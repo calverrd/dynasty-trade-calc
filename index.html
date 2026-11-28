@@ -2828,6 +2828,8 @@
       return { k: Math.round(k * 100) / 100, prior, fit, uneven: u, n: f.n };
     }
     function applyAutoAdj() { if (st.adjAuto) st.adj = autoAdjFor(st.src).k; }
+    // Each source at its own adjustment: on Auto that's the source's own Auto value, on manual the slider for all
+    function srcAdj(m) { return st.adjAuto ? autoAdjFor(m).k : st.adj; }
     // Fit every source on this league's recent trades (only once trade history is loaded)
     function refreshAutoFit() {
       if (!TRADE_HISTORY) return false;
@@ -3296,12 +3298,27 @@
       ['ktc', 'fc', 'blend'].forEach(m => {
         const mv = modeValues(m);
         if (!st.A.some(x => (mv.vals[x.id] || 0) > 0) || !st.B.some(x => (mv.vals[x.id] || 0) > 0)) return;
-        const e = evalIds(st.A.map(x => x.id), st.B.map(x => x.id), m);
+        const e = evalIds(st.A.map(x => x.id), st.B.map(x => x.id), m, srcAdj(m));
         nSrc++; srcVal[m] = (e.effB - e.effA) / Math.max(e.effA, e.effB, 1) * 100;
         if (e.gapPct <= st.fair) { cons.A.fair++; cons.B.fair++; return; }
         const w = e.effB > e.effA ? 'A' : 'B'; cons[w].win++; cons[other(w)].lose++;
       });
       const mixed = srcVal.ktc != null && srcVal.fc != null && Math.abs(srcVal.ktc - srcVal.fc) > 20;
+      // When most sources disagree with the selected one, the value line uses the median across sources
+      // (so one source's pick or player pricing can't carry a deal the other two call a loss)
+      const SRC_NM = { ktc: 'KTC', fc: 'FantasyCalc', blend: 'Blend' };
+      const sv = (m, x) => srcVal[m] == null ? null : (x === 'A' ? srcVal[m] : -srcVal[m]);
+      const verdictOf = n => Math.abs(n) <= st.fair ? 'fair' : n > 0 ? 'win' : 'lose';
+      const consVal = {};
+      sides.forEach(x => {
+        const vs = Object.keys(srcVal).map(m => sv(m, x)).sort((p, q) => p - q);
+        const counts = { win: cons[x].win, lose: cons[x].lose, fair: cons[x].fair };
+        const maj = nSrc >= 2 ? Object.keys(counts).find(k => counts[k] > nSrc / 2) : null;
+        const selV = sv(st.src, x);
+        const override = maj && selV != null && verdictOf(selV) !== maj;
+        consVal[x] = { maj, override, median: vs.length ? vs[vs.length >> 1] : null, majLose: maj === 'lose' && cons[x].lose < nSrc, majWin: maj === 'win' && cons[x].win < nSrc };
+      });
+      const srcList = x => ['ktc', 'fc', 'blend'].filter(m => srcVal[m] != null).map(m => { const n = sv(m, x); return `${SRC_NM[m]} ${Math.abs(n) <= st.fair ? 'fair' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}%`}`; });
       // Value in about 2 years (age curves; later picks mature), beyond today's value
       const send = { A: sideFacts(st.A), B: sideFacts(st.B) };
       const fut = {};
@@ -3341,10 +3358,14 @@
         const add = (c, txt, cat, pin) => R.push([c, txt, cat, !!pin]);
         const inArr = list[other(x)], outArr = list[x], inPl = players(inArr), outPl = players(outArr);
         // value: inside the fair range a gap counts lightly; beyond it, the excess counts in full
-        const v = val[x], vc = Math.abs(v) <= st.fair ? v * 0.3 : Math.sign(v) * (Math.abs(v) - st.fair * 0.7);
-        add(vc, Math.abs(v) <= st.fair ? `Value is close (${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%), inside your ${st.fair}% fair range.` : v > 0 ? `Gets more value: +${v.toFixed(1)}%.` : `Gives up value: −${Math.abs(v).toFixed(1)}%.`, 'value');
+        const cv = consVal[x];
+        const v = cv.override ? cv.median : val[x], vc = Math.abs(v) <= st.fair ? v * 0.3 : Math.sign(v) * (Math.abs(v) - st.fair * 0.7);
+        if (cv.override) add(vc, `Value across all ${nSrc} sources (median): ${Math.abs(v) <= st.fair ? 'close' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%`} (${srcList(x).join(', ')}). ${SRC_NM[st.src]} alone ${verdictOf(sv(st.src, x)) === 'fair' ? 'calls it fair' : verdictOf(sv(st.src, x)) === 'win' ? 'has this side ahead' : 'has this side behind'}, but the other two disagree.`, 'value');
+        else add(vc, Math.abs(v) <= st.fair ? `Value is close (${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%), inside your ${st.fair}% fair range.` : v > 0 ? `Gets more value: +${v.toFixed(1)}%.` : `Gives up value: −${Math.abs(v).toFixed(1)}%.`, 'value');
         if (nSrc >= 2 && cons[x].lose === nSrc) add(-2, `All ${nSrc} value sources (KTC, FantasyCalc, blend) have this side losing.`, 'agree');
         else if (nSrc >= 2 && cons[x].win === nSrc) add(2, `All ${nSrc} value sources agree this side comes out ahead.`, 'agree');
+        else if (cv.majLose && !cv.override) add(-1, `${cons[x].lose} of ${nSrc} value sources have this side losing (${srcList(x).join(', ')}).`, 'agree', true);
+        else if (cv.majWin && !cv.override) add(1, `${cons[x].win} of ${nSrc} value sources have this side ahead (${srcList(x).join(', ')}).`, 'agree');
         else if (nSrc >= 2 && cons[x].win && cons[x].lose) add(0, 'The value sources disagree on who wins.', 'agree');
         if (ctx) {
           // this season: incoming players who are out long-term don't count, for any timeline
@@ -3390,7 +3411,7 @@
           add(c, `${depthC > 0 ? 'Shallow' : 'Deep'} league (${nTeams} teams × ${startN} starters): ${dn < 0 ? (depthC > 0 ? 'consolidating into fewer, better players pays here' : 'consolidating gives up depth that wins weeks here') : (depthC > 0 ? 'extra pieces are easy to replace here' : 'extra starters have real value here')}.`, 'depth');
         }
         const f = fut[x];
-        if (Math.abs(f) >= 3) add(wFut * clamp(f, -25, 25) * 0.5, `${f > 0 ? 'Ages better' : 'Ages worse'}: about ${f > 0 ? '+' : '−'}${Math.abs(f).toFixed(0)}% vs today's value in 2 years${A0 === 'rebuild' ? ', which matters most for a rebuilder' : A0 === 'contender' ? ', which matters less for a contender' : ''}.`, 'fut');
+        if (Math.abs(f) >= 3) add(wFut * clamp(f, -25, 25) * (mixed ? 0.25 : 0.5), `${f > 0 ? 'Ages better' : 'Ages worse'}: about ${f > 0 ? '+' : '−'}${Math.abs(f).toFixed(0)}% vs today's value in 2 years${A0 === 'rebuild' ? ', which matters most for a rebuilder' : A0 === 'contender' ? ', which matters less for a contender' : ''}.${mixed ? ` (on ${SRC_NM[st.src]} values; KTC and FantasyCalc split sharply on this deal, so this counts half)` : ''}`, 'fut');
         // rebuilder age check: share of incoming player value at or past each position's decline age (light; 2-yr value already prices most of it)
         const inAged = inPl.filter(p => Number(p.age) > 0), inVal = inAged.reduce((t0, p) => t0 + (V[p.id] || 0), 0);
         if (A0 === 'rebuild' && inVal > 0) {
@@ -3406,19 +3427,26 @@
         // big 30-day moves only (±15%), on players worth 1,000+
         inPl.forEach(p => { const m = move30(p); if (m != null && Math.abs(m) >= 15 && (V[p.id] || 0) >= 1000) add(m > 0 ? -0.5 : 0.5, m > 0 ? `Buying ${p.name} near a 30-day high (+${m.toFixed(0)}%).` : `Buying the dip on ${p.name} (−${Math.abs(m).toFixed(0)}% in 30 days).`, 'trend'); });
         outPl.forEach(p => { const m = move30(p); if (m != null && Math.abs(m) >= 15 && (V[p.id] || 0) >= 1000) add(m > 0 ? 0.5 : -0.5, m > 0 ? `Selling ${p.name} after a +${m.toFixed(0)}% run in 30 days.` : `Selling ${p.name} after a −${Math.abs(m).toFixed(0)}% drop in 30 days.`, 'trend'); });
-        const score = R.reduce((t0, r) => t0 + r[0], 0);
+        const score0 = R.reduce((t0, r) => t0 + r[0], 0);
+        // most sources say this side loses: never Take it / Lean yes
+        // any source still has this side losing (the red banner is up): no outright Take it
+        const steep = Object.keys(srcVal).map(m => [m, sv(m, x)]).filter(([, n]) => n < -st.fair).sort((p, q) => p[1] - q[1])[0];
+        const score = (cv.maj === 'lose' && score0 >= 1.5) ? 1.4 : (steep && score0 >= 5) ? 4.9 : score0, capped = score !== score0;
         const call = score >= 5 ? ['Take it', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'] : score >= 1.5 ? ['Lean yes', 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'] : score > -1.5 ? ['Coin flip', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'] : score > -5 ? ['Lean no: counter', 'bg-amber-500/15 text-amber-800 dark:text-amber-300'] : ['Pass', 'bg-rose-500/15 text-rose-700 dark:text-rose-300'];
         // top 4 by weight, but an injury note always shows (it explains the lineup number)
         const ranked = R.slice().sort((p, q) => Math.abs(q[0]) - Math.abs(p[0])), pinned = ranked.filter(r => r[3]);
         const why = [...ranked.filter(r => !r[3]).slice(0, Math.max(0, 4 - pinned.length)), ...pinned];
         const byCat = {}; R.forEach(r => { byCat[r[2]] = (byCat[r[2]] || 0) + r[0]; });
-        take[x] = { score, call, why, arch, byCat };
+        if (capped) why.push([0, cv.maj === 'lose'
+          ? `Capped at Coin flip: ${cons[x].lose} of ${nSrc} value sources have this side losing (score would be ${score0 >= 0 ? '+' : '−'}${Math.abs(score0).toFixed(1)}).`
+          : `Capped at Lean yes: ${SRC_NM[steep[0]]} still has this side down ${Math.abs(steep[1]).toFixed(1)}% (score would be +${score0.toFixed(1)}).`, 'agree', true]);
+        take[x] = { score, score0, capped, call, why, arch, byCat, top: ranked.find(r => r[0] > 0) };
       });
       const mine = teams ? (st.tA === ME ? 'A' : st.tB === ME ? 'B' : null) : null;
       const best = take.A.score >= take.B.score ? 'A' : 'B';
       const both = take.A.score >= 1.5 && take.B.score >= 1.5;
       const gap = Math.abs(take.A.score - take.B.score);
-      const plus = (take[best].why.filter(r => r[0] > 0)[0] || [])[1] || '';
+      const plus = (take[best].top || [])[1] || '';
       const bottom = both ? `Works for both teams: ${esc(nm.A)} and ${esc(nm.B)} each come out ahead on what they need.`
         : take.A.score <= -1.5 && take.B.score <= -1.5 ? `Bad for both: neither side comes out ahead once timeline and fit are counted.`
         : (gap < 2 || (Math.abs(take.A.score) < 1.5 && Math.abs(take.B.score) < 1.5)) ? `Close call: neither side is clearly better off once timeline and fit are counted.`
@@ -3429,7 +3457,7 @@
       if (mine) {
         const me = take[mine], them = take[other(mine)], c = me.call[0];
         let tip = '';
-        if ((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) {
+        if (((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) || consVal[mine].maj === 'lose') {
           const need = (5 - me.score) / 100 * maxT;   // ~1 point per 1% of value beyond the fair range
           const pk = P.filter(p => p.pick && V[p.id] > 0).sort((p, q) => Math.abs(V[p.id] - need) - Math.abs(V[q.id] - need))[0];
           // a pick the other team actually owns, closest to the target, becomes a one-click add
@@ -3437,6 +3465,27 @@
           const own = theirPks.sort((p, q) => Math.abs(V[p] - need) - Math.abs(V[q] - need))[0];
           const btn = own != null ? ` <button type="button" data-flipadd="${own}" data-flipside="${other(mine)}" class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="The pick they own closest to the target">+ Ask for ${esc(P[own].name)} (${fmt(V[own])}, closest pick they own)</button>` : '';
           tip = ` To flip it to Take it, ask for about <strong>+${fmt(Math.round(need / 50) * 50)}</strong> more value${own == null && pk ? ` (roughly ${esc(pk.name)})` : ''}.${btn || ' Or use the balance suggestions above.'}`;
+          // Most sources say you lose: the counter has to clear that, not just the selected source's score.
+          // Try each pick they own (cheapest first) and offer the first that leaves no majority calling it a loss.
+          if (consVal[mine].maj === 'lose' && teams) {
+            const loses = addId => {
+              const ids = { A: st.A.map(e => e.id), B: st.B.map(e => e.id) };
+              ids[other(mine)] = [...ids[other(mine)], addId];
+              let n = 0, l = 0;
+              ['ktc', 'fc', 'blend'].forEach(m => {
+                const mv = modeValues(m);
+                if (!ids.A.some(id => (mv.vals[id] || 0) > 0) || !ids.B.some(id => (mv.vals[id] || 0) > 0)) return;
+                const e = evalIds(ids.A, ids.B, m, srcAdj(m)); n++;
+                if (e.gapPct > st.fair && (mine === 'A' ? e.effA > e.effB : e.effB > e.effA)) l++;
+              });
+              return l > n / 2;
+            };
+            const fix = theirPks.slice().sort((p, q) => V[p] - V[q]).find(id => !loses(id));
+            const fbtn = fix != null ? ` <button type="button" data-flipadd="${fix}" data-flipside="${other(mine)}" class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="The cheapest pick they own that stops most value sources from calling this a loss">+ Ask for ${esc(P[fix].name)} (${fmt(V[fix])})</button>` : '';
+            tip = fix != null
+              ? ` ${cons[mine].lose} of ${nSrc} value sources have you losing. The cheapest pick they own that fixes that:${fbtn}`
+              : ` ${cons[mine].lose} of ${nSrc} value sources have you losing, and no single pick they own fixes that. Ask for a player, or use the balance suggestions above.`;
+          }
         } else if ((c === 'Take it' || c === 'Lean yes') && them.call[0] === 'Pass') tip = ' Strong for you, but likely rejected: their side reads as a Pass. Consider sweetening it a little.';
         else if ((c === 'Take it' || c === 'Lean yes') && (them.call[0] === 'Take it' || them.call[0] === 'Lean yes')) tip = ' Good for both sides, so it has a real chance of being accepted.';
         youLine = `<div class="text-xs"><strong>For you (${esc(nm[mine])}):</strong> ${c}.${tip}</div>`;
@@ -3447,7 +3496,8 @@
         const cb = document.getElementById('consensusBox');
         if (cb && !cb.classList.contains('hidden')) cb.insertAdjacentHTML('beforeend', `<div id="timelineCue" class="mt-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-[11px] font-semibold">Value is fine, but the timeline or fit doesn't work for you (${esc(take[mine].call[0])}): see “Would you take it?” below.</div>`);
       }
-      const pill = mixed ? ['Mixed market', 'KTC and FantasyCalc disagree by more than 20 points on this deal', 'bg-amber-500/15 text-amber-800 dark:text-amber-300']
+      const pv = mine || 'A', pkV = sv('ktc', pv), pfV = sv('fc', pv), pctT = n => Math.abs(n) <= st.fair ? 'fair' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}%`;
+      const pill = mixed ? [`Mixed market: KTC ${pctT(pkV)} vs FC ${pctT(pfV)}`, `KTC and FantasyCalc disagree by more than 20 points on this deal (from ${nm[pv]}'s side)`, 'bg-amber-500/15 text-amber-800 dark:text-amber-300']
         : !teams ? ['Value-only read', 'Pick both teams to add timeline, lineup, fit and roster spots', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]']
         : !HAS_RDV() ? ['No redraft values', 'FantasyCalc redraft values did not load, so "this season" uses the dynasty starting lineup', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'] : null;
       const sgn = n => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}`;
@@ -3484,7 +3534,7 @@
         const mv = modeValues(m);
         const a = st.A.map(x => mv.vals[x.id] || 0), b = st.B.map(x => mv.vals[x.id] || 0);
         if (!a.some(v => v > 0) || !b.some(v => v > 0)) return { m, label, nodata: true };
-        const ev = evalIds(st.A.map(x => x.id), st.B.map(x => x.id), m);
+        const ev = evalIds(st.A.map(x => x.id), st.B.map(x => x.id), m, srcAdj(m));
         const fair = ev.gapPct <= st.fair;
         // "winner" = the side that comes out ahead = the side RECEIVING more (the other side sends more)
         const winner = fair ? null : (ev.effB > ev.effA ? 'A' : 'B');
