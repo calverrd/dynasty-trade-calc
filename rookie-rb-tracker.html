@@ -723,7 +723,7 @@
       const inProg = DATA.filter(p => p.yr === CUR && p.td8 < 7).length;
       document.getElementById('modeNote').textContent = m === 8
         ? (inProg ? `${CUR} rookies: some teams haven't played 8 games yet (shown as TBD).` : 'Team games 1–8. Most accurate view.')
-        : m === 9 ? 'His 4 most recent games played (for past classes: the end of his rookie year). Catches mid-season takeovers; least predictive view.' : 'Early read after his team\'s 4th game.';
+        : m === 9 ? 'His 4 most recent games played (for past classes: the end of his rookie year). Catches mid-season takeovers; least predictive view.' : 'Early read after his team\'s 4th game.' + (mvExpired(CUR) ? ` CHEAP / PRICEY are off for the rest of the ${CUR} season (they only run Weeks 5–8).` : '');
       if (m !== 8 && /^w[4-7]$/.test(st.k)) st.k = 'tot';
       document.querySelectorAll('.glbl').forEach(el => { const i = +el.dataset.i; el.textContent = m === 9 ? (i < 4 ? `L${i + 1}` : '') : `G${i + 1}`; });
       if (st.y2) {
@@ -736,6 +736,8 @@
       render();
     }
     const CUR = Math.max(...DATA.map(p => p.yr));
+    // CHEAP / PRICEY filters say when they're off (after Week 8), so an empty list doesn't look broken
+    if (mvExpired(CUR)) document.querySelectorAll('#tagf option[value="cheap"], #tagf option[value="pricey"]').forEach(o => { o.textContent += ' (off until Weeks 5–8)'; });
     document.querySelectorAll('.mode-btn').forEach(b => b.addEventListener('click', () => { const m = +b.dataset.mode; if (!(st.y2 && (m === 4 || m === 8))) setY2(false, true); setMode(m); }));
     function setY2(on, quiet) {
       st.y2 = on;
