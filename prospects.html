@@ -77,6 +77,7 @@
         </div>
         <select id="tierf" class="px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option value="">All tiers</option></select>
         <select id="typef" class="px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option value="">All types</option></select>
+        <button type="button" id="diffBtn" aria-pressed="false" class="px-3 py-2 rounded-lg text-sm font-semibold border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 aria-pressed:bg-amber-500/15 aria-pressed:border-amber-500/60 aria-pressed:text-amber-800 dark:aria-pressed:text-amber-300" title="Only prospects whose projected tier differs from your Nov 18 board">Differs from board <span id="diffN" class="text-xs font-normal text-slate-500 dark:text-slate-400"></span></button>
         <input id="search" type="search" placeholder="Search prospect…" class="px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 w-full sm:w-56" />
         <span id="count" class="text-xs text-slate-500 dark:text-slate-400"></span>
         <button type="button" id="resetAll" hidden class="text-xs font-semibold px-2.5 py-1.5 rounded-lg border border-amber-500/60 text-amber-800 dark:text-amber-300 bg-amber-500/10 hover:bg-amber-500/20">Reset all pick edits</button>
@@ -277,7 +278,7 @@
 
     }
     // prospect list
-    const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set() };
+    const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set(), diff: false };
     function detail(p) {
       const list = (D.players[`${p.pos}|${p.type}|${p.tier}`] || []);
       const [lA, lB, lC] = labels(p.pos);
@@ -312,6 +313,7 @@
     const tierSel = document.getElementById('tierf');
     D.tiers.forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; tierSel.appendChild(o); });
     tierSel.addEventListener('change', e => { st.tier = e.target.value; st.edit = null; st.frozen = null; render(); });
+    document.getElementById('diffBtn').addEventListener('click', e => { st.diff = !st.diff; e.currentTarget.setAttribute('aria-pressed', String(st.diff)); st.edit = null; st.frozen = null; render(); });
     const tierPill = t => `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded ${{ Cornerstone: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Elite: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', Upside: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Depth: 'bg-amber-500/20 text-amber-700 dark:text-amber-300', Clogger: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' }[t] || ''}">${esc(t)}</span>`;
     const tsel = document.getElementById('typef');
     [...new Set(D.pros.map(p => p.pos + '|' + p.type))].sort((a, b) => ORDER.indexOf(a.split('|')[0]) - ORDER.indexOf(b.split('|')[0])).forEach(k => {
@@ -341,7 +343,8 @@
     }
     function render() {
       recompute();
-      let rows = D.pros.filter(p => (!st.pos || p.pos === st.pos) && (!st.tier || p.tier === st.tier) && (!st.type || p.pos + '|' + p.type === st.type) && (!st.q || p.n.toLowerCase().includes(st.q)))
+      document.getElementById('diffN').textContent = `(${D.pros.filter(p => p.tier !== p.boardTier).length})`;
+      let rows = D.pros.filter(p => (!st.diff || p.tier !== p.boardTier) && (!st.pos || p.pos === st.pos) && (!st.tier || p.tier === st.tier) && (!st.type || p.pos + '|' + p.type === st.type) && (!st.q || p.n.toLowerCase().includes(st.q)))
         .sort((a, b) => {
           const va = a[st.k], vb = b[st.k];
           if (va === vb) return a.n.localeCompare(b.n);

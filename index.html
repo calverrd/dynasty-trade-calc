@@ -3380,10 +3380,20 @@
         if ((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) {
           const need = (5 - me.score) / 100 * maxT;   // ~1 point per 1% of value beyond the fair range
           const pk = P.filter(p => p.pick && V[p.id] > 0).sort((p, q) => Math.abs(V[p.id] - need) - Math.abs(V[q.id] - need))[0];
-          tip = ` To flip it to Take it, ask for about <strong>+${fmt(Math.round(need / 50) * 50)}</strong> more value${pk ? ` (roughly ${esc(pk.name)})` : ''}, or use the balance suggestions above.`;
+          // a pick the other team actually owns, closest to the target, becomes a one-click add
+          const theirPks = teams ? (T[key[other(mine)]].pk || []).map(([id]) => id).filter(id => V[id] > 0 && !list[other(mine)].some(e => e.id === id)) : [];
+          const own = theirPks.sort((p, q) => Math.abs(V[p] - need) - Math.abs(V[q] - need))[0];
+          const btn = own != null ? ` <button type="button" data-flipadd="${own}" data-flipside="${other(mine)}" class="ml-1 px-2 py-0.5 rounded-lg text-[11px] font-bold bg-purple-500/12 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 cursor-pointer" title="The pick they own closest to the target">+ Ask for ${esc(P[own].name)} (${fmt(V[own])}, closest pick they own)</button>` : '';
+          tip = ` To flip it to Take it, ask for about <strong>+${fmt(Math.round(need / 50) * 50)}</strong> more value${own == null && pk ? ` (roughly ${esc(pk.name)})` : ''}.${btn || ' Or use the balance suggestions above.'}`;
         } else if ((c === 'Take it' || c === 'Lean yes') && them.call[0] === 'Pass') tip = ' Strong for you, but likely rejected: their side reads as a Pass. Consider sweetening it a little.';
         else if ((c === 'Take it' || c === 'Lean yes') && (them.call[0] === 'Take it' || them.call[0] === 'Lean yes')) tip = ' Good for both sides, so it has a real chance of being accepted.';
         youLine = `<div class="text-xs"><strong>For you (${esc(nm[mine])}):</strong> ${c}.${tip}</div>`;
+      }
+      // Keep the offer banner above from contradicting this card: value fine, timeline/fit says no
+      document.getElementById('timelineCue')?.remove();
+      if (mine && cons[mine].lose === 0 && val[mine] >= -st.fair && (take[mine].call[0].startsWith('Lean no') || take[mine].call[0] === 'Pass')) {
+        const cb = document.getElementById('consensusBox');
+        if (cb && !cb.classList.contains('hidden')) cb.insertAdjacentHTML('beforeend', `<div id="timelineCue" class="mt-1.5 px-3 py-1.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-[11px] font-semibold">Value is fine, but the timeline or fit doesn't work for you (${esc(take[mine].call[0])}): see “Would you take it?” below.</div>`);
       }
       const pill = mixed ? ['Mixed market', 'KTC and FantasyCalc disagree by more than 20 points on this deal', 'bg-amber-500/15 text-amber-800 dark:text-amber-300']
         : !teams ? ['Value-only read', 'Pick both teams to add timeline, lineup, fit and roster spots', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]']
@@ -5586,6 +5596,8 @@
           document.getElementById(side === 'A' ? 'dropA' : 'dropB').classList.add('hidden');
           return;
         }
+        const flipBtn = e.target.closest('[data-flipadd]');
+        if (flipBtn) { addAssetToSide(flipBtn.dataset.flipside, Number(flipBtn.dataset.flipadd)); return; }
         const fixBtn = e.target.closest('[data-fix]');
         if (fixBtn) {
           addAssetToSide(fixBtn.dataset.fix, Number(fixBtn.dataset.id));
