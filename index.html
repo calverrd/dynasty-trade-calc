@@ -107,10 +107,13 @@
             <span>KTC <strong id="blendLbl" class="text-[#111827] dark:text-white">50%</strong></span>
             <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
           </label>
-          <label class="flex items-center gap-1.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]" title="Value adjustment for the side giving up the better single asset, matched to KeepTradeCut's calculator. ×1.00 = KTC, 0 = off.">
-            <span>Value adj. <strong id="adjLbl" class="text-[#111827] dark:text-white">×1.00</strong></span>
-            <input id="adjSlider" type="range" min="0" max="1.5" step="0.05" value="1" class="w-16 accent-blue-600 cursor-pointer" />
-          </label>
+          <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
+            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto starts from a default for each value source (KTC ×1.00, Blend ×0.50, FC ×0.15) and moves toward your league's recent trades as more uneven trades come in.">
+              <span>Value adj. <strong id="adjLbl" class="text-[#111827] dark:text-white">×1.00</strong></span>
+              <input id="adjSlider" type="range" min="0" max="1.5" step="0.05" value="1" class="w-16 accent-blue-600 cursor-pointer" />
+            </label>
+            <span id="adjNote" class="text-[10px]"></span>
+          </span>
           <label class="flex items-center gap-1.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]" title="A trade within this % gap is graded Fair">
             <span>Fair ±<strong id="fairLbl" class="text-[#111827] dark:text-white">5%</strong></span>
             <input id="fairSlider" type="range" min="2" max="15" step="1" value="5" class="w-14 accent-blue-600 cursor-pointer" />
@@ -836,6 +839,7 @@
       src: 'blend',
       w: 50,
       adj: 1.0,   // value-adjustment strength (replaces the old per-asset stud exponent)
+      adjAuto: true, // Auto: source default shrunk toward this league's fit (see autoAdjFor)
       fair: 5,    // % gap still graded Fair
       theme: 'system',
       tab: 'calc',
@@ -1420,7 +1424,7 @@
     function save() {
       try {
         localStorage.setItem(STATE_KEY, JSON.stringify({
-          src: st.src, w: st.w, adj: st.adj, adjModel: 'ktc', fair: st.fair, theme: st.theme
+          src: st.src, w: st.w, adj: st.adj, adjModel: 'ktc', adjAuto: st.adjAuto, fair: st.fair, theme: st.theme
         }));
       } catch (e) {}
     }
@@ -1430,7 +1434,8 @@
         const raw = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
         if (raw.src) st.src = raw.src;
         if (typeof raw.w === 'number') st.w = raw.w;
-        if (typeof raw.adj === 'number' && raw.adjModel === 'ktc') st.adj = raw.adj;
+        // Older saves have no adjAuto key: they move to Auto (a manual setting is kept only once the slider is dragged again)
+        if (typeof raw.adj === 'number' && raw.adjModel === 'ktc' && raw.adjAuto === false) { st.adj = raw.adj; st.adjAuto = false; }
         if (typeof raw.fair === 'number') st.fair = raw.fair;
         if (raw.theme) st.theme = raw.theme;
       } catch (e) {}
@@ -1487,6 +1492,8 @@
 
     function applyActiveLeagueConfig() {
       ME = activeLeague.me || 'calverrd';
+      loadAutoFit();
+      applyAutoAdj();
       const titleEl = document.getElementById('headerTitle');
       const subEl = document.getElementById('headerSubtitle');
       const sel = document.getElementById('leagueSel');
@@ -2403,7 +2410,9 @@
         PICK_LOOKUP = pickLookup;
         SLOT_BY_RID = slotByRosterId;
         RID_TO_KEY = rosterIdToKey;
-        TRADE_HISTORY = null; // re-load for the newly synced league when the League tab is opened
+        TRADE_HISTORY = null; // re-load for the newly synced league (in the background when Auto is on)
+        loadAutoFit();
+        applyAutoAdj();
         owners = Object.keys(T).sort((a, b) => T[a].n.localeCompare(T[b].n));
 
         // Match ME to actual key
@@ -2450,6 +2459,7 @@
         }
         if (!isAuto) toast(`Synced ${activeLeague.name}!`);
         loadHistory().then(() => { if (HISTORY) all(); });
+        if (st.adjAuto) loadTradeHistory();
       } catch (err) {
         console.error('Sync error:', err);
         if (pill) {
@@ -2758,7 +2768,9 @@
       } finally {
         TRADE_HISTORY_LOADING = false;
       }
+      if (refreshAutoFit()) { all(); return; }
       renderTradeHistory();
+      syncControls();
     }
     function tradeAssetValue(kind, a) {
       if (kind === 'player') {
@@ -2794,6 +2806,46 @@
       }
       return { t, sides, verdict, when: new Date(t.status_updated || t.created || 0) };
     }
+    // ---- Auto value adjustment ----
+    // Each source starts from its own default (KTC's calculator uses x1.00; FantasyCalc's steeper curve
+    // already prices studs, so it starts near 0; Blend sits between) and moves toward this league's
+    // best fit by uneven / (uneven + 10): 5 uneven trades = a third of the way, 10 = half, 30 = three quarters.
+    const ADJ_PRIOR = { ktc: 1.0, blend: 0.5, fc: 0.15 };
+    const ADJ_SHRINK_N = 10;
+    let AUTO_FIT = null; // { league, w, n, uneven, fit: { ktc, fc, blend } } (fit is {} when too few trades)
+    const autoFitKey = () => `dtc_autoadj_${activeLeague.id}`;
+    function loadAutoFit() {
+      AUTO_FIT = null;
+      try { const f = JSON.parse(localStorage.getItem(autoFitKey()) || 'null'); if (f && f.league === activeLeague.id && f.fit) AUTO_FIT = f; } catch (e) {}
+    }
+    function autoAdjFor(src) {
+      const prior = ADJ_PRIOR[src] ?? 1;
+      const f = AUTO_FIT;
+      const fit = f && f.league === activeLeague.id && (src !== 'blend' || f.w === st.w) ? f.fit[src] : null;
+      if (fit == null) return { k: prior, prior, fit: null, uneven: 0, n: f && f.league === activeLeague.id ? f.n : null };
+      const u = f.uneven || 0;
+      const k = prior + (fit - prior) * u / (u + ADJ_SHRINK_N);
+      return { k: Math.round(k * 100) / 100, prior, fit, uneven: u, n: f.n };
+    }
+    function applyAutoAdj() { if (st.adjAuto) st.adj = autoAdjFor(st.src).k; }
+    // Fit every source on this league's recent trades (only once trade history is loaded)
+    function refreshAutoFit() {
+      if (!TRADE_HISTORY) return false;
+      const cal = calibrateAdj(TRADE_HISTORY.map(gradeTrade));
+      AUTO_FIT = { league: activeLeague.id, w: st.w, n: cal.n, uneven: cal.uneven || 0,
+        fit: cal.best == null ? {} : { ktc: cal.bestK, fc: cal.bestF, blend: cal.bestB } };
+      try { localStorage.setItem(autoFitKey(), JSON.stringify(AUTO_FIT)); } catch (e) {}
+      const before = st.adj;
+      applyAutoAdj();
+      return Math.abs(before - st.adj) > 1e-9;
+    }
+    function autoAdjNote() {
+      const a = autoAdjFor(st.src);
+      if (a.fit != null) return `fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'}`;
+      if (a.n != null) return 'too few recent trades to fit — source default';
+      return 'source default until league trades load';
+    }
+
     // Which value-adjustment strength makes this league's recent real trades look fairest?
     // Only 2-team trades from the last 120 days where every asset still has a value are used
     // (values are today's, so older trades say more about value changes than about the formula).
@@ -2823,7 +2875,7 @@
         }
         return b.k;
       };
-      const bestK = bestFor('ktc'), bestF = bestFor('fc');
+      const bestK = bestFor('ktc'), bestF = bestFor('fc'), bestB = bestFor('blend');
       // Which value source (at the current adjustment) makes these trades look fairest?
       const sources = [['ktc', 'KTC'], ['fc', 'FantasyCalc'], ['blend', `Blend (${st.w}% KTC)`]].map(([m, label]) => {
         const mv = modeValues(m);
@@ -2831,7 +2883,7 @@
         const gaps = usable.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m).gapPct);
         return { m, label, med: median(gaps), fairShare: gaps.filter(x => x <= st.fair).length / gaps.length };
       }).sort((a, b) => a.med - b.med);
-      return { n: usable.length, uneven, bestK, bestF, best: best.k, bestMed: best.med, ktcMed: at(1), offMed: at(0), curMed: at(Math.round(st.adj * 20) / 20), sources };
+      return { n: usable.length, uneven, bestK, bestF, bestB, best: best.k, bestMed: best.med, ktcMed: at(1), offMed: at(0), curMed: at(Math.round(st.adj * 20) / 20), sources };
     }
 
     function renderTradeHistory() {
@@ -2863,8 +2915,8 @@
             <div>Median gap between sides: <strong>${cal.ktcMed.toFixed(1)}%</strong> at KTC’s setting (×1.00) · <strong>${cal.offMed.toFixed(1)}%</strong> with no adjustment · best fit <strong>×${cal.best.toFixed(2)}</strong> (${cal.bestMed.toFixed(1)}%).</div>
             <div class="text-[#5d6672] dark:text-[#98a2ae]">Only uneven trades (like 1-for-2) move with this setting: <strong>${cal.uneven}</strong> of the ${cal.n}${cal.uneven < 10 ? ' — too few to pin the setting down; treat the best fit as rough' : ''}. Graded on each source alone, KTC fits best at ×${cal.bestK.toFixed(2)} and FantasyCalc at ×${cal.bestF.toFixed(2)}.</div>
             <div class="text-[#5d6672] dark:text-[#98a2ae]">${Math.abs(cal.best - 1) <= 0.15 ? 'Your league trades about the way KTC’s adjustment expects.' : cal.best < 1 ? 'Your league pays less of a premium for studs than KTC assumes.' : 'Your league pays more of a premium for studs than KTC assumes.'} Accepted trades aren’t all fair, so treat this as a sanity check — a small sample can swing it.
-              ${Math.abs(cal.best - st.adj) > 0.001 ? `<button type="button" data-useadj="${cal.best}" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Use ×${cal.best.toFixed(2)}</button>` : ''}
-              ${Math.abs(st.adj - 1) > 0.001 ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
+              ${(() => { const a = autoAdjFor(st.src); return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>×${a.k.toFixed(2)}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(starts at ×${a.prior.toFixed(2)} and moves ${a.fit != null ? Math.round(100 * a.uneven / (a.uneven + ADJ_SHRINK_N)) : 0}% of the way to the best fit, based on ${a.uneven} uneven trades)</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Apply best fit (Auto ×${a.k.toFixed(2)})</button>`}</span>`; })()}
+              ${Math.abs(st.adj - 1) > 0.001 || st.adjAuto ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
             <div class="pt-1 border-t border-blue-500/15"><strong>Which source fits your league best</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap on the same trades, adj. ×${st.adj.toFixed(2)} — lower = closer to what your league mates accept)</span></div>
             <div class="flex flex-wrap gap-1.5">${cal.sources.map((r, i) => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${i === 0 ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-800 dark:text-emerald-200' : 'border-[#e3e6eb] dark:border-[#2a3039]'}">${i === 0 ? '★ ' : ''}${esc(r.label)}: ${r.med.toFixed(1)}% · ${Math.round(r.fairShare * 100)}% graded fair</span>`).join('')}
               ${cal.sources[0].m !== st.src ? `<button type="button" data-usesrc="${cal.sources[0].m}" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Use ${esc(cal.sources[0].label.split(' (')[0])}</button>` : ''}</div>
@@ -4597,7 +4649,11 @@
       const bs = document.getElementById('blendSlider');
       if (bs) bs.value = st.w;
       const al = document.getElementById('adjLbl');
-      if (al) al.textContent = `×${Number(st.adj).toFixed(2)}${Math.abs(st.adj - 1) < 0.001 ? ' (KTC)' : ''}`;
+      if (al) al.textContent = `${st.adjAuto ? 'Auto ' : ''}×${Number(st.adj).toFixed(2)}${!st.adjAuto && Math.abs(st.adj - 1) < 0.001 ? ' (KTC)' : ''}`;
+      const an = document.getElementById('adjNote');
+      if (an) an.innerHTML = st.adjAuto
+        ? `(${esc(autoAdjNote())})`
+        : `<button type="button" id="adjBackAuto" class="font-semibold underline text-blue-700 dark:text-blue-300 hover:text-blue-600 cursor-pointer">Back to auto</button>`;
       const as = document.getElementById('adjSlider');
       if (as) as.value = st.adj;
       const fl = document.getElementById('fairLbl');
@@ -5377,10 +5433,16 @@
       });
 
       document.querySelectorAll('.src-btn').forEach(btn => {
-        btn.addEventListener('click', () => { st.src = btn.dataset.src; recompute(); });
+        btn.addEventListener('click', () => { st.src = btn.dataset.src; applyAutoAdj(); recompute(); });
       });
-      document.getElementById('blendSlider')?.addEventListener('input', e => { st.w = Number(e.target.value); MODE_CACHE = {}; recompute(); });
-      document.getElementById('adjSlider')?.addEventListener('input', e => { st.adj = Number(e.target.value); all(); });
+      document.getElementById('blendSlider')?.addEventListener('input', e => { st.w = Number(e.target.value); MODE_CACHE = {}; if (st.src === 'blend' && st.adjAuto && !refreshAutoFit()) applyAutoAdj(); recompute(); });
+      document.getElementById('adjSlider')?.addEventListener('input', e => { st.adj = Number(e.target.value); st.adjAuto = false; all(); });
+      document.getElementById('adjNote')?.addEventListener('click', e => {
+        if (!e.target.closest('#adjBackAuto')) return;
+        st.adjAuto = true; applyAutoAdj(); all();
+        toast(`Value adjustment back to Auto ×${st.adj.toFixed(2)}`);
+        if (!TRADE_HISTORY) loadTradeHistory();
+      });
       document.getElementById('fairSlider')?.addEventListener('input', e => { st.fair = Number(e.target.value); all(); });
       document.getElementById('btnWaiverTrend')?.addEventListener('click', () => { st.waiverSort = st.waiverSort === 'trend' ? 'value' : 'trend'; syncControls(); renderScout(); });
       document.querySelectorAll('.movers-btn').forEach(b => b.addEventListener('click', () => { st.moversDays = Number(b.dataset.movers); renderMovers(); }));
@@ -5559,9 +5621,10 @@
         }
         const useAdj = e.target.closest('[data-useadj]');
         if (useAdj) {
-          st.adj = Number(useAdj.dataset.useadj);
+          if (useAdj.dataset.useadj === 'auto') { st.adjAuto = true; applyAutoAdj(); }
+          else { st.adj = Number(useAdj.dataset.useadj); st.adjAuto = false; }
           all();
-          toast(`Value adjustment set to ×${st.adj.toFixed(2)}`);
+          toast(`Value adjustment set to ${st.adjAuto ? 'Auto ' : ''}×${st.adj.toFixed(2)}`);
           return;
         }
         const thBtn = e.target.closest('[data-thfilter]');
