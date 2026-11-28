@@ -291,8 +291,8 @@
       <div id="verdictCard" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <div class="text-[11px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">Trade Verdict</div>
-            <div id="verdictHeadline" class="text-base sm:text-lg font-extrabold">Add players or picks to evaluate a trade</div>
+            <div class="text-[11px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">Market check <span id="verdictSrc" class="normal-case tracking-normal font-semibold"></span></div>
+            <div id="verdictHeadline" class="text-sm sm:text-base font-bold">Add players or picks to evaluate a trade</div>
           </div>
           <div id="verdictBadge" class="px-3 py-1 rounded-full text-xs font-extrabold bg-[#f6f7f9] dark:bg-[#0f1216] text-[#5d6672] dark:text-[#98a2ae] self-start sm:self-center">
             Waiting
@@ -310,7 +310,7 @@
       </div>
 
       <!-- "Would you take it?" card: value + timeline + lineup + future value + fit -->
-      <div id="tradeTake" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3"></div>
+      <div id="tradeTake" class="hidden bg-white dark:bg-[#171b21] border-2 border-blue-500/45 dark:border-blue-400/40 shadow-sm rounded-xl p-4 space-y-3"></div>
 
       <!-- Real-Time Trade Analysis Card (Value + Hit Rate / Repeater %) -->
       <div id="tradeAnalysis" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3"></div>
@@ -3139,6 +3139,8 @@
       document.getElementById('rawB').textContent = ev.vaB >= 1 ? `Raw ${fmt(rawB)} · +${fmt(ev.vaB)} value adj.` : `Raw: ${fmt(rawB)}`;
 
       const hl = document.getElementById('verdictHeadline');
+      const vs = document.getElementById('verdictSrc');
+      if (vs) vs.textContent = `· ${st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : `Blend (${st.w}% KTC)`} values`;
       const badge = document.getElementById('verdictBadge');
       const det = document.getElementById('verdictDetails');
       const chips = document.getElementById('balanceChips');
@@ -3442,15 +3444,35 @@
           : `Capped at Lean yes: ${SRC_NM[steep[0]]} still has this side down ${Math.abs(steep[1]).toFixed(1)}% (score would be +${score0.toFixed(1)}).`, 'agree', true]);
         take[x] = { score, score0, capped, call, why, arch, byCat, top: ranked.find(r => r[0] > 0) };
       });
+      // Short, plain-English version of a reason for the headline (the full line with numbers stays in the card)
+      const shortReason = (r, x) => {
+        if (!r) return '';
+        const [c, t, cat] = r, A0 = take[x].arch.archetype, pos = c > 0;
+        const nameIn = re => (t.match(re) || [])[1];
+        switch (cat) {
+          case 'value': return pos ? (/^Value across/.test(t) ? 'comes out ahead on most value sources' : 'gets more value') : 'gives up value';
+          case 'agree': return pos ? (/^All /.test(t) ? 'every value source has this side ahead' : 'most value sources have this side ahead') : 'most value sources have this side losing';
+          case 'now': return pos ? "makes this season's lineup stronger" : "weakens this season's lineup";
+          case 'fit': { const ps = nameIn(/: (QB|RB|WR|TE) /) || nameIn(/: (QB|RB|WR|TE) drops/); return pos ? `fixes a weak spot${ps ? ` at ${ps}` : ''}` : `opens a hole${ps ? ` at ${ps}` : ''}`; }
+          case 'roster': return pos ? 'no roster cuts needed' : 'forces a roster cut';
+          case 'picks': return A0 === 'rebuild' ? 'adds future picks a rebuilder can wait on' : pos ? 'moves future picks for help now' : 'takes on picks that pay off later';
+          case 'depth': return /^Shallow/.test(t) ? 'consolidating pays in a shallow league' : 'extra starters pay in a deep league';
+          case 'fut': return pos ? 'younger value that should hold up better' : 'value that should fade sooner';
+          case 'age': return 'takes on aging players';
+          case 'rookie': { const n = nameIn(/(?:Selling high on|buying) ([^:]+?)(?::| at)/); return pos ? `sells ${n || 'a rookie'} at a pricey peak` : `buys ${n || 'a rookie'} at a pricey peak`; }
+          case 'trend': { const n = nameIn(/^(?:Selling|Buying the dip on|Buying) (.+?) (?:after|near|\()/); return /^Selling/.test(t) ? `sells ${n} ${/run/.test(t) ? 'high' : 'low'}` : /dip/.test(t) ? `buys the dip on ${n}` : `buys ${n} near a high`; }
+          default: return t.replace(/\.$/, '');
+        }
+      };
       const mine = teams ? (st.tA === ME ? 'A' : st.tB === ME ? 'B' : null) : null;
       const best = take.A.score >= take.B.score ? 'A' : 'B';
       const both = take.A.score >= 1.5 && take.B.score >= 1.5;
       const gap = Math.abs(take.A.score - take.B.score);
-      const plus = (take[best].top || [])[1] || '';
+      const plusRaw = shortReason(take[best].top, best), plus = plusRaw ? plusRaw.charAt(0).toUpperCase() + plusRaw.slice(1) + '.' : '';
       const bottom = both ? `Works for both teams: ${esc(nm.A)} and ${esc(nm.B)} each come out ahead on what they need.`
         : take.A.score <= -1.5 && take.B.score <= -1.5 ? `Bad for both: neither side comes out ahead once timeline and fit are counted.`
         : (gap < 2 || (Math.abs(take.A.score) < 1.5 && Math.abs(take.B.score) < 1.5)) ? `Close call: neither side is clearly better off once timeline and fit are counted.`
-        : take[best].score < 1.5 ? `Neither side is a clear yes. The better side is <strong>${esc(nm[best])}</strong>${plus ? `: ${esc(plus.replace(/\.$/, ''))}` : ''}.`
+        : take[best].score < 1.5 ? `Neither side is a clear yes. The better side is <strong>${esc(nm[best])}</strong>${plusRaw ? `: ${esc(plusRaw)}` : ''}.`
         : `The side I'd take: <strong>${esc(nm[best])}</strong>. ${esc(plus)}`;
       // "What flips this": value the user's side would need, matched to a pick; acceptance cue when it's lopsided for them
       let youLine = '';
@@ -3513,8 +3535,8 @@
           </details>
         </div>`;
       el.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-2">
-          <div class="min-w-0"><div class="text-[11px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">Would you take it?</div>
-          <div class="text-sm sm:text-base font-extrabold">${bottom}</div></div>
+          <div class="min-w-0"><div class="text-[11px] uppercase tracking-wider font-bold text-blue-700 dark:text-blue-300">Would you take it? · Your verdict (value + fit)</div>
+          <div class="text-base sm:text-lg font-extrabold leading-snug">${bottom}</div></div>
           ${pill ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${pill[2]}" title="${esc(pill[1])}">${pill[0]}</span>` : ''}
         </div>
         ${youLine}
@@ -3522,6 +3544,12 @@
         <div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">A rules-based read, not a prediction: value and whether the sources agree, each team's timeline (Contender cares most about this season, Rebuild about value in 2 years), lineup change (long-term injuries left out), positional ranks, roster spots, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth.${teams ? '' : ' <strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.'}</div>`;
     }
 
+    // Market-check status as an inline pill on the same row as the source chips (ring, not border, so the
+    // Copy summary button, which reads the bordered chips, doesn't pick it up)
+    function inlineBanner(html) {
+      if (!html) return '';
+      return html.replace(/^<div class="px-3 py-2 rounded-lg ([^"]*)"/, (m, cls) => `<span class="px-2.5 py-1 rounded-lg ring-1 ${cls.replace(/\bborder border-/, 'ring-').replace(/\bborder-/g, 'ring-')}"`).replace(/<\/div>$/, '</span>');
+    }
     // ---- Consensus check: grade the trade under KTC, FantasyCalc and the blend at once ----
     function renderConsensus(nA, nB) {
       const box = document.getElementById('consensusBox');
@@ -3577,7 +3605,7 @@
         const over = valid.filter(r => r.winner === mySide && r.gap > rejectAt);
         const lopsided = valid.length && over.length === valid.length;
         if (losses.length) {
-          banner = `<div class="px-3 py-2 rounded-lg bg-rose-500/12 border border-rose-500/35 text-rose-800 dark:text-rose-200 text-xs font-bold">⚠ ${losses.length} of ${valid.length} value source${valid.length > 1 ? 's' : ''} say you lose this trade (${esc(losses.map(r => r.label.split(' (')[0]).join(', '))}). Ask for more or pass.</div>`;
+          banner = `<div class="px-3 py-2 rounded-lg bg-rose-500/12 border border-rose-500/35 text-rose-800 dark:text-rose-200 text-xs font-bold">⚠ ${losses.length} of ${valid.length} source${valid.length > 1 ? 's' : ''} say${valid.length > 1 ? '' : 's'} you lose — ask for more or pass.</div>`;
         } else if (allFair) {
           banner = thinData
             ? `<div class="px-3 py-2 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-xs font-bold">✓ Looks fair under every source — but some values below come from only one source, so the sources aren’t truly independent here.</div>`
@@ -3599,9 +3627,8 @@
       }
       box.classList.remove('hidden');
       box.innerHTML = `<div class="space-y-1.5">
-          ${banner || ''}
+          <div class="flex flex-wrap items-center gap-1.5">${inlineBanner(banner)}<span class="text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae] ml-0.5">All sources</span>${results.map(chip).join('')}</div>
           ${noteHtml}
-          <div class="flex flex-wrap items-center gap-1.5"><span class="text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Consensus check</span>${results.map(chip).join('')}</div>
         </div>`;
     }
 
