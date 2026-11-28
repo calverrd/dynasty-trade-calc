@@ -306,6 +306,9 @@
         <div id="lineupImpactBox" class="hidden pt-2 border-t border-[#eef0f4] dark:border-[#232933] text-xs space-y-2"></div>
       </div>
 
+      <!-- "Would you take it?" card: value + timeline + lineup + future value + fit -->
+      <div id="tradeTake" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3"></div>
+
       <!-- Real-Time Trade Analysis Card (Value + Hit Rate / Repeater %) -->
       <div id="tradeAnalysis" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3"></div>
 
@@ -494,6 +497,14 @@
           <div>
             <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">🔎 Best Available Free Agents (Waiver Scanner)</h2>
             <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Highest-value unrostered players in your active league based on live Sleeper rosters.</p>
+            <div class="mt-1.5 flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Rank free agents for">
+                <button type="button" data-wmode="compete" class="wmode-btn px-2.5 py-1.5 font-semibold cursor-pointer" title="Win now: this season's value (FantasyCalc redraft), your weak starting spots, handcuffs; long-term injuries sink">Compete</button>
+                <button type="button" data-wmode="balanced" class="wmode-btn px-2.5 py-1.5 font-semibold cursor-pointer" title="Dynasty value, the original ranking">Balanced</button>
+                <button type="button" data-wmode="rebuild" class="wmode-btn px-2.5 py-1.5 font-semibold cursor-pointer" title="Value in about 2 years (the trade card's age curves); aging vets sink; injured young players stay as IR stashes">Rebuild</button>
+              </div>
+              <span id="wmodeNote" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"></span>
+            </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <input id="waiverSearch" type="search" placeholder="Search free agents…"
@@ -508,6 +519,7 @@
             <button type="button" id="btnWaiverTrend" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] cursor-pointer" title="Sort by Sleeper adds in the last 24 hours">🔥 Trending</button>
           </div>
         </div>
+        <div id="waiverDrop" class="hidden text-xs px-3 py-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]"></div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
@@ -2044,6 +2056,7 @@
         id: String(d.league_id || leagueId),
         name: d.name || `Sleeper League ${leagueId}`,
         numTeams: Number(d.total_rosters) || 12,
+        rosterCap: (d.roster_positions || []).filter(s => s !== 'IR' && s !== 'TAXI').length || null,   // starters + bench
         isSf,
         ppr: typeof sc.rec === 'number' ? sc.rec : 1,
         tep: typeof sc.bonus_rec_te === 'number' ? sc.bonus_rec_te : 0,
@@ -2350,6 +2363,8 @@
             mpf,
             slot: slotByRosterId[r.roster_id] || 1,
             ids,
+            res: (r.reserve || []).map(sid => sleeperIdToPid.get(String(sid))).filter(x => x !== undefined),   // IR slot
+            tx: (r.taxi || []).map(sid => sleeperIdToPid.get(String(sid))).filter(x => x !== undefined),
             pk: []
           };
         });
@@ -3089,6 +3104,7 @@
         lineupBox.classList.add('hidden');
         analysisEl.classList.add('hidden');
         renderConsensus('', '');
+        renderTradeTake('', '', 0, 0);
         return;
       }
 
@@ -3171,8 +3187,218 @@
         lineupBox.classList.add('hidden');
       }
 
+      renderTradeTake(nA, nB, totA, totB);
       // Real-Time Trade Analysis Card (Value + Repeater %)
       renderTradeAnalysis(nA, nB, totA, totB, rawA, rawB, pct, diff);
+    }
+
+    // ---- "Would you take it?" — a rules-based read for each side. Weighs value (and whether KTC, FantasyCalc and
+    // the blend agree), each team's timeline (Contender / Retool / Rebuild), this-season lineup change (IR / PUP /
+    // suspended players don't count for this season), value in about 2 years, positional fit (league ranks before → after),
+    // roster spots and cuts, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth.
+    // Weights are judgment calls, not a fitted model; the card says so and shows its math.
+    const TAKE_OLD_AGE = { RB: 26, WR: 28, TE: 29, QB: 31 };   // at or past these ages a player's value is in its decline years
+    // Market flag for a rookie: live rules v2 PRICEY only (CHEAP stays neutral). One place to swap in the January score.
+    function rookieMarketFlag(p, sigs) {
+      const x = sigs.find(y => y.p === p);
+      return x && x.mv && x.mv.flag === 'pricey' ? { flag: 'pricey', both: !!x.mv.both } : null;
+    }
+    // 30-day price move (%): KTC history when 30 days are saved, else FantasyCalc's own 30-day trend
+    function move30(p) {
+      if (!p || p.pick) return null;
+      try {
+        const ser = histSeries(p, 30, listMode());
+        if (ser.length >= 2 && (new Date(ser[ser.length - 1].d) - new Date(ser[0].d)) / 864e5 >= 29.5 && ser[0].v > 0) return (ser[ser.length - 1].v - ser[0].v) / ser[0].v * 100;
+      } catch (e) { /* history not loaded */ }
+      const base = (Number(p.fRaw) || 0) - (p.fcTrend30 || 0);
+      return p.fcTrend30 && base > 0 ? p.fcTrend30 / base * 100 : null;
+    }
+    // Out for the season or many weeks: in the team's IR slot, or IR / PUP / suspended on the depth chart
+    function longOut(pid, ownerKey) {
+      const t = T[ownerKey];
+      if (t && (t.res || []).includes(pid)) return 'currently in an IR slot';
+      const p = P[pid];
+      if (DEPTH && p && p.sid) for (const list of Object.values(DEPTH.teams)) { const e = list.find(z => z.sid === p.sid); if (e && /^(IR|PUP|Sus)/i.test(e.inj || '')) return /^Sus/i.test(e.inj) ? 'suspended' : `on ${e.inj}`; }
+      return null;
+    }
+    function renderTradeTake(nA, nB, totA, totB) {
+      const el = document.getElementById('tradeTake');
+      if (!el) return;
+      if (!st.A.length || !st.B.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      el.classList.remove('hidden');
+      if (!HISTORY_TRIED) loadHistory().then(() => { if (HISTORY && st.A.length && st.B.length) renderTradeTake(nA, nB, ...(e => [e.effA, e.effB])(evalTrade(st.A, st.B))); });
+      const sides = ['A', 'B'], other = x => x === 'A' ? 'B' : 'A';
+      const nm = { A: nA, B: nB }, key = { A: st.tA, B: st.tB }, list = { A: st.A, B: st.B };
+      const teams = !!(st.tA && st.tB && T[st.tA] && T[st.tB] && st.tA !== st.tB);
+      const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+      const maxT = Math.max(totA, totB, 1);
+      const val = { A: (totB - totA) / maxT * 100, B: (totA - totB) / maxT * 100 };   // % value gained (received − sent)
+      const players = arr => arr.map(e => P[e.id]).filter(p => p && !p.pick);
+      // How many value sources agree, and how far apart KTC and FantasyCalc are
+      const cons = { A: { win: 0, lose: 0, fair: 0 }, B: { win: 0, lose: 0, fair: 0 } }, srcVal = {};
+      let nSrc = 0;
+      ['ktc', 'fc', 'blend'].forEach(m => {
+        const mv = modeValues(m);
+        if (!st.A.some(x => (mv.vals[x.id] || 0) > 0) || !st.B.some(x => (mv.vals[x.id] || 0) > 0)) return;
+        const e = evalIds(st.A.map(x => x.id), st.B.map(x => x.id), m);
+        nSrc++; srcVal[m] = (e.effB - e.effA) / Math.max(e.effA, e.effB, 1) * 100;
+        if (e.gapPct <= st.fair) { cons.A.fair++; cons.B.fair++; return; }
+        const w = e.effB > e.effA ? 'A' : 'B'; cons[w].win++; cons[other(w)].lose++;
+      });
+      const mixed = srcVal.ktc != null && srcVal.fc != null && Math.abs(srcVal.ktc - srcVal.fc) > 20;
+      // Value in about 2 years (age curves; later picks mature), beyond today's value
+      const send = { A: sideFacts(st.A), B: sideFacts(st.B) };
+      const fut = {};
+      sides.forEach(x => { const g = send[other(x)].in2, s0 = send[x].in2; fut[x] = (g - s0) / Math.max(g, s0, 1) * 100 - val[x]; });
+      // League depth: teams × starters (12 × 10 = neutral)
+      const startN = (activeLeague.slots || []).length || 10, nTeams = owners.length || activeLeague.numTeams || 12, depth = nTeams * startN;
+      const depthC = clamp(2 * (120 - depth) / 120, -1.5, 1.5);   // + shallow (consolidating pays), − deep (extra starters pay)
+      const sigs = (() => { try { return signalPlayers(); } catch (e) { return []; } })();
+      // Team context: strength before / after (this-season lineup leaves out players who are out long-term)
+      let ctx = null;
+      if (teams) {
+        const give = { A: new Set(st.A.map(x => x.id)), B: new Set(st.B.map(x => x.id)) };
+        const after = {}, before = {}, afterIds = {};
+        owners.forEach(o => {
+          const t = T[o]; let ids = (t.ids || []).slice(), pks = (t.pk || []).map(([id]) => id);
+          before[o] = teamStrength(ids, pks);
+          const sd = o === st.tA ? 'A' : o === st.tB ? 'B' : null;
+          if (sd) {
+            const recv = list[other(sd)];
+            ids = ids.filter(id => !give[sd].has(id)).concat(recv.filter(x => !P[x.id]?.pick).map(x => x.id));
+            pks = pks.filter(id => !give[sd].has(id)).concat(recv.filter(x => P[x.id]?.pick).map(x => x.id));
+            afterIds[o] = ids;
+          }
+          after[o] = teamStrength(ids, pks);
+        });
+        const rk = (map, k, cat) => 1 + owners.filter(o => (map[o][cat] || 0) > (map[k][cat] || 0)).length;
+        ctx = { before, after, afterIds, rk, n: owners.length, nowCat: HAS_RDV() ? 'NOW' : 'START' };
+      }
+      const POSS = ['QB', 'RB', 'WR', 'TE'];
+      const W = { contender: [1.0, 0.25], retool: [0.5, 0.5], rebuild: [0.15, 1.0], neutral: [0.5, 0.5] };
+      const CAT = { value: 'Value', agree: 'Sources', now: 'This season', fut: '2-yr value', fit: 'Fit', age: 'Aging', roster: 'Roster / cuts', rookie: 'Rookie flag', trend: '30-day move', picks: 'Pick timing', depth: 'League depth' };
+      const take = {};
+      sides.forEach(x => {
+        const k = key[x], arch = teams ? teamArchetype(k) : { archetype: 'neutral', label: '' }, A0 = arch.archetype;
+        const [wNow, wFut] = W[A0] || W.neutral;
+        const R = [];   // [contribution, text, category]
+        const add = (c, txt, cat) => R.push([c, txt, cat]);
+        const inArr = list[other(x)], outArr = list[x], inPl = players(inArr), outPl = players(outArr);
+        // value: inside the fair range a gap counts lightly; beyond it, the excess counts in full
+        const v = val[x], vc = Math.abs(v) <= st.fair ? v * 0.3 : Math.sign(v) * (Math.abs(v) - st.fair * 0.7);
+        add(vc, Math.abs(v) <= st.fair ? `Value is close (${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%), inside your ${st.fair}% fair range.` : v > 0 ? `Gets more value: +${v.toFixed(1)}%.` : `Gives up value: −${Math.abs(v).toFixed(1)}%.`, 'value');
+        if (nSrc >= 2 && cons[x].lose === nSrc) add(-2, `All ${nSrc} value sources (KTC, FantasyCalc, blend) have this side losing.`, 'agree');
+        else if (nSrc >= 2 && cons[x].win === nSrc) add(2, `All ${nSrc} value sources agree this side comes out ahead.`, 'agree');
+        else if (nSrc >= 2 && cons[x].win && cons[x].lose) add(0, 'The value sources disagree on who wins.', 'agree');
+        if (ctx) {
+          // this season: incoming players who are out long-term don't count, for any timeline
+          const hurt = inPl.map(p => [p, longOut(p.id, key[other(x)])]).filter(([, w]) => w);
+          const nowAfter = hurt.length ? teamStrength(ctx.afterIds[k].filter(id => !hurt.some(([p]) => p.id === id)), [])[ctx.nowCat] : ctx.after[k][ctx.nowCat];
+          const b = ctx.before[k][ctx.nowCat] || 1, nowPct = ((nowAfter || 0) - b) / b * 100;
+          const lbl = ctx.nowCat === 'NOW' ? 'this-season lineup (FantasyCalc redraft)' : 'starting lineup';
+          if (Math.abs(nowPct) >= 1) add(wNow * clamp(nowPct, -25, 25) * 0.6, `${nowPct > 0 ? 'Stronger' : 'Weaker'} ${lbl}: ${nowPct > 0 ? '+' : '−'}${Math.abs(nowPct).toFixed(0)}%${A0 === 'contender' ? ', which matters most for a contender' : A0 === 'rebuild' ? ', which matters little for a rebuilder' : ''}.`, 'now');
+          if (hurt.length && A0 !== 'rebuild') add(-0.5 * hurt.length, `${hurt.map(([p, w]) => `${p.name} is ${w}`).join('; ')}: discounted for this season (left out of the lineup change).`, 'now');
+          // positional fit
+          const n = ctx.n, pr = POSS.map(pos => ({ pos, r0: ctx.rk(ctx.before, k, pos), r1: ctx.rk(ctx.after, k, pos) }));
+          const weakest = pr.slice().sort((p, q) => q.r0 - p.r0)[0];
+          const fixed = pr.filter(p => p.r0 > n * 0.6 && p.r1 <= p.r0 - 2).sort((p, q) => (q.r0 - q.r1) - (p.r0 - p.r1))[0];
+          const broke = pr.filter(p => p.r0 <= n / 2 && p.r1 > n * 0.75).sort((p, q) => (q.r1 - q.r0) - (p.r1 - p.r0))[0];
+          if (fixed) add(3, `Fixes a weak spot: ${fixed.pos} #${fixed.r0} → #${fixed.r1}${fixed.pos === weakest.pos ? ' (their worst position)' : ''}.`, 'fit');
+          if (broke) add(-3, `Opens a hole: ${broke.pos} drops #${broke.r0} → #${broke.r1} of ${n}.`, 'fit');
+          // roster spots: on uneven deals, who gets cut and who actually starts
+          const net = inPl.length - outPl.length, t = T[k];
+          if (net > 0 && activeLeague.rosterCap) {
+            const active = (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
+            const open = Math.max(0, activeLeague.rosterCap - active), cuts = Math.max(0, net - open);
+            if (cuts) {
+              const lu = new Set(solveLineup(ctx.afterIds[k]).filled.map(f => f.id));
+              const pool = ctx.afterIds[k].filter(id => !lu.has(id) && !inPl.some(p => p.id === id) && !(t.res || []).includes(id) && !(t.tx || []).includes(id))
+                .sort((p, q) => (V[p] || 0) - (V[q] || 0)).slice(0, cuts);
+              const cost = pool.reduce((s0, id) => s0 + (V[id] || 0), 0);
+              if (pool.length) add(-Math.min(6, cost / maxT * 100 * 0.6), `Has to cut ${pool.map(id => P[id]?.name).filter(Boolean).join(', ')} to make room (${fmt(cost)} value).`, 'roster');
+            } else if (net > 0) add(0, `Has ${open} open roster spot${open === 1 ? '' : 's'}, so no cuts needed.`, 'roster');
+          }
+          if (inPl.length >= 2) {
+            const lu = new Set(solveLineup(ctx.afterIds[k]).filled.map(f => f.id)), starts = inPl.filter(p => lu.has(p.id)).length;
+            if (starts < inPl.length) add(A0 === 'rebuild' ? 0 : -0.5 * (inPl.length - starts), `Only ${starts} of ${inPl.length} incoming players start${key[x] === ME ? ' for you' : ''}.`, 'roster');
+          }
+          // pick timing: picks two or more drafts out count a little less for teams playing now
+          const far = arr => arr.filter(e => P[e.id]?.pick && P[e.id].year && P[e.id].year > DRAFT_YEARS[0]).reduce((s0, e) => s0 + (V[e.id] || 0), 0);
+          const farNet = far(inArr) - far(outArr), pw = { contender: -0.15, retool: -0.08, rebuild: 0.05 }[A0] || 0;
+          if (Math.abs(farNet) >= 800 && pw) add(pw * farNet / maxT * 100, `Pick timing: ${farNet > 0 ? 'takes on' : 'gives up'} ${fmt(Math.abs(farNet))} in ${DRAFT_YEARS[1]}+ picks, ${A0 === 'rebuild' ? 'which a rebuilder can wait on' : 'which count a bit less for a team playing now'}.`, 'picks');
+        }
+        // league depth on uneven deals: consolidating pays in shallow leagues, extra starters in deep ones
+        const dn = inPl.length - outPl.length;
+        if (dn !== 0 && Math.abs(depthC) >= 0.3) {
+          const c = dn < 0 ? depthC : -depthC;
+          add(c, `${depthC > 0 ? 'Shallow' : 'Deep'} league (${nTeams} teams × ${startN} starters): ${dn < 0 ? (depthC > 0 ? 'consolidating into fewer, better players pays here' : 'consolidating gives up depth that wins weeks here') : (depthC > 0 ? 'extra pieces are easy to replace here' : 'extra starters have real value here')}.`, 'depth');
+        }
+        const f = fut[x];
+        if (Math.abs(f) >= 3) add(wFut * clamp(f, -25, 25) * 0.5, `${f > 0 ? 'Ages better' : 'Ages worse'}: about ${f > 0 ? '+' : '−'}${Math.abs(f).toFixed(0)}% vs today's value in 2 years${A0 === 'rebuild' ? ', which matters most for a rebuilder' : A0 === 'contender' ? ', which matters less for a contender' : ''}.`, 'fut');
+        // rebuilder age check: share of incoming player value at or past each position's decline age (light; 2-yr value already prices most of it)
+        const inAged = inPl.filter(p => Number(p.age) > 0), inVal = inAged.reduce((t0, p) => t0 + (V[p.id] || 0), 0);
+        if (A0 === 'rebuild' && inVal > 0) {
+          const old = inAged.filter(p => Number(p.age) >= (TAKE_OLD_AGE[p.pos] || 99));
+          const share = old.reduce((t0, p) => t0 + (V[p.id] || 0), 0) / inVal;
+          if (share >= 0.25) add(-2 * share, `A rebuilding team taking on aging value: ${old.map(p => `${p.name} (${p.pos}, ${Number(p.age).toFixed(0)})`).join(', ')}${share < 0.99 ? `, ${Math.round(share * 100)}% of what it receives` : ''}.`, 'age');
+        }
+        const ageIn = send[other(x)].avgAge;
+        if (A0 === 'contender' && inPl.length && ageIn && ageIn <= 23 && send[other(x)].picks === 0 && ctx && ctx.after[k][ctx.nowCat] < ctx.before[k][ctx.nowCat]) add(-1, `A contender taking young players (avg age ${ageIn.toFixed(1)}) who won't help much this year.`, 'age');
+        // rookie market flag (live rules v2 PRICEY)
+        inPl.forEach(p => { const m = rookieMarketFlag(p, sigs); if (m) add(-1.5, `Caution: buying ${p.name} at a PRICEY premium (KTC ranks him well above his rookie odds${m.both ? '; FantasyCalc agrees' : ''}).`, 'rookie'); });
+        outPl.forEach(p => { const m = rookieMarketFlag(p, sigs); if (m) add(1.5, `Selling high on ${p.name}: PRICEY (KTC ranks him well above his rookie odds${m.both ? '; FantasyCalc agrees' : ''}).`, 'rookie'); });
+        // big 30-day moves only (±15%), on players worth 1,000+
+        inPl.forEach(p => { const m = move30(p); if (m != null && Math.abs(m) >= 15 && (V[p.id] || 0) >= 1000) add(m > 0 ? -0.5 : 0.5, m > 0 ? `Buying ${p.name} near a 30-day high (+${m.toFixed(0)}%).` : `Buying the dip on ${p.name} (−${Math.abs(m).toFixed(0)}% in 30 days).`, 'trend'); });
+        outPl.forEach(p => { const m = move30(p); if (m != null && Math.abs(m) >= 15 && (V[p.id] || 0) >= 1000) add(m > 0 ? 0.5 : -0.5, m > 0 ? `Selling ${p.name} after a +${m.toFixed(0)}% run in 30 days.` : `Selling ${p.name} after a −${Math.abs(m).toFixed(0)}% drop in 30 days.`, 'trend'); });
+        const score = R.reduce((t0, r) => t0 + r[0], 0);
+        const call = score >= 5 ? ['Take it', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'] : score >= 1.5 ? ['Lean yes', 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'] : score > -1.5 ? ['Coin flip', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'] : score > -5 ? ['Lean no: counter', 'bg-amber-500/15 text-amber-800 dark:text-amber-300'] : ['Pass', 'bg-rose-500/15 text-rose-700 dark:text-rose-300'];
+        const why = R.slice().sort((p, q) => Math.abs(q[0]) - Math.abs(p[0])).slice(0, 4);
+        const byCat = {}; R.forEach(r => { byCat[r[2]] = (byCat[r[2]] || 0) + r[0]; });
+        take[x] = { score, call, why, arch, byCat };
+      });
+      const mine = teams ? (st.tA === ME ? 'A' : st.tB === ME ? 'B' : null) : null;
+      const best = take.A.score >= take.B.score ? 'A' : 'B';
+      const both = take.A.score >= 1.5 && take.B.score >= 1.5;
+      const gap = Math.abs(take.A.score - take.B.score);
+      const plus = (take[best].why.filter(r => r[0] > 0)[0] || [])[1] || '';
+      const bottom = both ? `Works for both teams: ${esc(nm.A)} and ${esc(nm.B)} each come out ahead on what they need.`
+        : take.A.score <= -1.5 && take.B.score <= -1.5 ? `Bad for both: neither side comes out ahead once timeline and fit are counted.`
+        : (gap < 2 || (Math.abs(take.A.score) < 1.5 && Math.abs(take.B.score) < 1.5)) ? `Close call: neither side is clearly better off once timeline and fit are counted.`
+        : take[best].score < 1.5 ? `Neither side is a clear yes. The better side is <strong>${esc(nm[best])}</strong>${plus ? `: ${esc(plus.replace(/\.$/, ''))}` : ''}.`
+        : `The side I'd take: <strong>${esc(nm[best])}</strong>. ${esc(plus)}`;
+      // "What flips this": value the user's side would need, matched to a pick; acceptance cue when it's lopsided for them
+      let youLine = '';
+      if (mine) {
+        const me = take[mine], them = take[other(mine)], c = me.call[0];
+        let tip = '';
+        if ((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) {
+          const need = (5 - me.score) / 100 * maxT;   // ~1 point per 1% of value beyond the fair range
+          const pk = P.filter(p => p.pick && V[p.id] > 0).sort((p, q) => Math.abs(V[p.id] - need) - Math.abs(V[q.id] - need))[0];
+          tip = ` To flip it to Take it, ask for about <strong>+${fmt(Math.round(need / 50) * 50)}</strong> more value${pk ? ` (roughly ${esc(pk.name)})` : ''}, or use the balance suggestions above.`;
+        } else if ((c === 'Take it' || c === 'Lean yes') && them.call[0] === 'Pass') tip = ' Strong for you, but likely rejected: their side reads as a Pass. Consider sweetening it a little.';
+        else if ((c === 'Take it' || c === 'Lean yes') && (them.call[0] === 'Take it' || them.call[0] === 'Lean yes')) tip = ' Good for both sides, so it has a real chance of being accepted.';
+        youLine = `<div class="text-xs"><strong>For you (${esc(nm[mine])}):</strong> ${c}.${tip}</div>`;
+      }
+      const pill = mixed ? ['Mixed market', 'KTC and FantasyCalc disagree by more than 20 points on this deal', 'bg-amber-500/15 text-amber-800 dark:text-amber-300']
+        : !teams ? ['Value-only read', 'Pick both teams to add timeline, lineup, fit and roster spots', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]']
+        : !HAS_RDV() ? ['No redraft values', 'FantasyCalc redraft values did not load, so "this season" uses the dynasty starting lineup', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'] : null;
+      const sgn = n => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}`;
+      const card = x => `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5 min-w-0">
+          <div class="flex flex-wrap items-center gap-2"><span class="font-bold ${x === 'A' ? 'text-blue-600 dark:text-blue-400' : 'text-indigo-600 dark:text-indigo-400'}">${esc(nm[x])}</span>${take[x].arch.label ? `<span class="text-[10px] px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540] text-[#5d6672] dark:text-[#98a2ae]">${esc(take[x].arch.label)}</span>` : ''}${key[x] === ME && teams ? '<span class="text-[10px] px-1 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300">you</span>' : ''}<span class="ml-auto px-2 py-0.5 rounded-full text-[11px] font-extrabold ${take[x].call[1]}">${take[x].call[0]}</span></div>
+          <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">${take[x].why.map(r => `<li>${r[1]}</li>`).join('')}</ul>
+          <details class="text-[11px]"><summary class="cursor-pointer select-none font-semibold text-sky-700 dark:text-sky-300">See the math</summary>
+            <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums text-[#3d4652] dark:text-[#c3cad3]">${Object.entries(take[x].byCat).filter(([, c]) => Math.abs(c) >= 0.05).map(([c, n]) => `<span>${CAT[c] || c} <strong>${sgn(n)}</strong></span>`).join('')}<span>→ total <strong>${sgn(take[x].score)}</strong></span></div>
+            <div class="mt-0.5 text-[10px] text-[#5d6672] dark:text-[#98a2ae]">Take it ≥ +5 · Lean yes ≥ +1.5 · Coin flip · Lean no ≤ −1.5 · Pass ≤ −5. Value counts about 1 point per 1% beyond the fair range.</div>
+          </details>
+        </div>`;
+      el.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-2">
+          <div class="min-w-0"><div class="text-[11px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">Would you take it?</div>
+          <div class="text-sm sm:text-base font-extrabold">${bottom}</div></div>
+          ${pill ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${pill[2]}" title="${esc(pill[1])}">${pill[0]}</span>` : ''}
+        </div>
+        ${youLine}
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${card('A')}${card('B')}</div>
+        <div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">A rules-based read, not a prediction: value and whether the sources agree, each team's timeline (Contender cares most about this season, Rebuild about value in 2 years), lineup change (long-term injuries left out), positional ranks, roster spots, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth.${teams ? '' : ' <strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.'}</div>`;
     }
 
     // ---- Consensus check: grade the trade under KTC, FantasyCalc and the blend at once ----
@@ -4137,6 +4363,46 @@
     }
 
     // ============================================================================
+    // Waiver mode: Compete / Balanced / Rebuild. 'auto' follows your team's timeline (the League tab's rule).
+    function waiverMode() {
+      let pick = 'auto';
+      try { pick = localStorage.getItem(`dtc_wmode_${activeLeague.id}`) || 'auto'; } catch (e) { /* storage off */ }
+      const arch = owners.length && T[ME] ? teamArchetype(ME).archetype : null;
+      const auto = arch === 'contender' ? 'compete' : arch === 'rebuild' ? 'rebuild' : 'balanced';
+      return { mode: pick === 'auto' ? auto : pick, auto, pick, arch };
+    }
+    // One line above the list: who you'd likely drop for an add, by mode (IR and taxi players never count)
+    function renderWaiverDrop(mode) {
+      const el = document.getElementById('waiverDrop');
+      if (!el) return;
+      const t = T[ME];
+      if (!t || !owners.length) { el.classList.add('hidden'); return; }
+      const res = new Set(t.res || []), tx = new Set(t.tx || []);
+      const active = (t.ids || []).filter(id => !res.has(id) && !tx.has(id));
+      const open = activeLeague.rosterCap ? activeLeague.rosterCap - active.length : null;
+      const lu = new Set(solveLineup(t.ids || []).filled.map(f => f.id));
+      const bench = active.filter(id => !lu.has(id) && P[id] && !P[id].pick);
+      const twoYr = id => { const p = P[id], v = V[id] || 0, a = Number(p.age) || 0; return a ? v * ageMult(p.pos, a) * ageMult(p.pos, a + 1) : v; };
+      // Compete: the higher of this-season and dynasty value, so a stash with little redraft value is never cut before a low-value vet
+      const keyFn = mode === 'compete' ? (id => Math.max(HAS_RDV() ? (P[id].rdv || 0) : 0, V[id] || 0)) : mode === 'rebuild' ? twoYr : (id => V[id] || 0);
+      const low = bench.slice().sort((a, b) => keyFn(a) - keyFn(b) || (Number(P[b].age) || 0) - (Number(P[a].age) || 0))[0];
+      const lbl = { compete: 'lowest value now or long-term', rebuild: 'lowest value in 2 years', balanced: 'lowest dynasty value' }[mode];
+      const nmMode = { compete: 'Compete', rebuild: 'Rebuild', balanced: 'Balanced' }[mode];
+      el.classList.remove('hidden');
+      el.innerHTML = open != null && open > 0
+        ? `<strong>${open} open roster spot${open === 1 ? '' : 's'}</strong>: you can add without dropping anyone.`
+        : low ? `<strong>Likely drop (${nmMode}):</strong> ${esc(P[low].name)} (${P[low].pos}${P[low].age ? `, ${Number(P[low].age).toFixed(0)}` : ''}), your ${lbl} on the bench. IR and taxi players aren't counted.`
+        : 'No bench players to drop.';
+    }
+    function syncWaiverMode() {
+      const W = waiverMode();
+      document.querySelectorAll('.wmode-btn').forEach(b => { const on = b.dataset.wmode === W.mode; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+      const note = document.getElementById('wmodeNote');
+      if (note) note.innerHTML = W.pick === 'auto'
+        ? `${W.mode === 'compete' && !HAS_RDV() ? 'Redraft values unavailable, so Compete ranks by dynasty value. ' : ''}Auto: ${W.arch ? `your team reads as ${{ contender: 'a contender', rebuild: 'rebuilding', retool: 'in between (Retool)' }[W.arch] || 'balanced'}` : 'no team synced'}`
+        : `${W.mode === 'compete' && !HAS_RDV() ? 'Redraft values unavailable, so Compete ranks by dynasty value. ' : ''}<button type="button" id="wmodeAuto" class="underline cursor-pointer">Back to auto (${{ compete: 'Compete', rebuild: 'Rebuild', balanced: 'Balanced' }[W.auto]})</button>`;
+    }
+
     // 11B. SCOUT & WAIVERS RENDERER (FREE AGENTS)
     // ============================================================================
     function renderScout() {
@@ -4144,14 +4410,67 @@
       const wBody = document.getElementById('waiverBody');
       if (wBody) {
         const wq = normName(st.waiverQ);
-        const fas = P.filter(p => {
+        const W = waiverMode();
+        const mode = W.mode, tags = new Map(), score = new Map();
+        const pool = P.filter(p => {
           if (p.pick || OWN[p.id]) return false;
           if (st.waiverPos !== 'ALL' && p.pos !== st.waiverPos) return false;
           if (wq && !normName(`${p.name} ${p.team} ${p.pos}`).includes(wq)) return false;
           return true;
-        }).sort((a, b) => st.waiverSort === 'trend'
-          ? ((TRENDING.get(String(b.sleeperId)) || 0) - (TRENDING.get(String(a.sleeperId)) || 0)) || (V[b.id] - V[a.id])
-          : V[b.id] - V[a.id]);
+        });
+        if (mode !== 'balanced') {
+          // context for the mode: your weak positions, your starting RBs (handcuffs), rookie classes
+          const me = T[ME], n = owners.length;
+          const weak = new Set();
+          let myStartRB = [];
+          if (me && n >= 4) {
+            const str = {};
+            owners.forEach(o => { str[o] = teamStrength(T[o].ids || [], []); });
+            // your two weakest positions, if they rank in the league's bottom third
+            ['QB', 'RB', 'WR', 'TE'].map(pos => [pos, 1 + owners.filter(o => str[o][pos] > str[ME][pos]).length]).filter(([, r]) => r > n * 2 / 3)
+              .sort((x, y) => y[1] - x[1]).slice(0, 2).forEach(([pos]) => weak.add(pos));
+            const lu = new Set(solveLineup(me.ids || []).filled.map(f => f.id));
+            myStartRB = (me.ids || []).filter(id => lu.has(id) && P[id]?.pos === 'RB').map(id => P[id]);
+          }
+          const sigs = (() => { try { return signalPlayers(); } catch (e) { return []; } })();
+          const cls = new Map(sigs.map(x => [x.p.id, x.s.yr]));
+          pool.forEach(p => {
+            const tg = [], v = V[p.id] || 0, age = Number(p.age) || 0, out = longOut(p.id, null);
+            let sc;
+            if (mode === 'compete') {
+              // With redraft values loaded, players who have one rank above players who don't (two scales never mix);
+              // without the feed at all, everyone ranks by dynasty value.
+              const live = HAS_RDV(), hasR = live && p.rdv > 0;
+              sc = hasR ? p.rdv : v;
+              let cuff = false;
+              if (weak.has(p.pos)) { sc *= 1.25; tg.push([`Fills ${p.pos} need`, 'emerald']); }
+              if (p.pos === 'RB' && DEPTH && p.team && myStartRB.length) {
+                const list = DEPTH.teams[p.team] || [], mine = myStartRB.find(r => r.team === p.team);
+                if (mine && list.findIndex(e => e.sid === p.sid) === 1) { sc *= 1.15; cuff = true; tg.push([`Handcuff to ${mine.name}`, 'sky']); }
+              }
+              if (out) { sc *= 0.3; tg.push([`${out.replace(/^currently /, '')}: no help this season`, 'rose']); }
+              if (live && !hasR) sc = (cuff ? -1e6 : -2e6) + sc;   // lower tier; your handcuffs lead it
+            } else {
+              sc = age ? v * ageMult(p.pos, age) * ageMult(p.pos, age + 1) : v;   // value in about 2 years
+              const old = age && age >= (TAKE_OLD_AGE[p.pos] || 99);
+              if (old) { sc *= 0.4; tg.push(['Aging vet', 'rose']); }
+              if (out && !old) tg.push(['IR stash', 'sky']);
+              const y = cls.get(p.id);
+              if (y && SIGNALS && y === SIGNALS.season) tg.push(['Rookie', 'emerald']);
+              else if (y && SIGNALS && y === SIGNALS.season - 1) tg.push(['Yr 2', 'emerald']);
+              const m = move30(p);
+              if (m != null && m >= 15 && v >= 300) tg.push([`30d riser +${m.toFixed(0)}%`, 'emerald']);
+            }
+            score.set(p.id, sc); tags.set(p.id, tg);
+          });
+        }
+        const sv = p => mode === 'balanced' ? (V[p.id] || 0) : (score.get(p.id) || 0);
+        const fas = pool.sort((a, b) => st.waiverSort === 'trend'
+          ? ((TRENDING.get(String(b.sleeperId)) || 0) - (TRENDING.get(String(a.sleeperId)) || 0)) || (sv(b) - sv(a))
+          : sv(b) - sv(a));
+        renderWaiverDrop(mode);
+        const CHIP = { emerald: 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300', rose: 'bg-rose-500/12 text-rose-700 dark:text-rose-300', sky: 'bg-sky-500/12 text-sky-700 dark:text-sky-300' };
+        const chip = ([t, c]) => `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold ${CHIP[c]}">${esc(t)}</span>`;
 
         if (!fas.length) {
           wBody.innerHTML = `<tr><td colspan="5" class="py-5 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">No unrostered players match this filter.</td></tr>`;
@@ -4163,20 +4482,23 @@
             else if (V[p.id] >= 1200) note = 'Immediate flex / spot start';
             const tr = TRENDING.get(String(p.sleeperId));
             if (tr) note = `🔥 ${fmt(tr)} Sleeper adds (24h) · ${note}`;
+            const sub = mode === 'compete' ? (HAS_RDV() ? (p.rdv > 0 ? `Redraft ${fmt(p.rdv)}` : 'No redraft value') : '') : mode === 'rebuild' ? `2-yr ${fmt(Math.round(score.get(p.id) || 0))}` : '';
+            const tg = tags.get(p.id) || [];
             return `<tr class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]">
               <td class="py-2 pr-2 font-semibold text-[#5d6672] dark:text-[#98a2ae]">${idx + 1}</td>
               <td class="py-2 pr-2">
                 <div class="flex items-center gap-2">
                   ${posTag(p.pos)}
-                  <div>
+                  <div class="min-w-0">
                     <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${trendBadge(p)}
                     <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}</div>
+                    ${tg.length ? `<div class="flex flex-wrap gap-y-1 -ml-1 mt-0.5">${tg.map(chip).join('')}</div>` : ''}
                   </div>
                 </div>
               </td>
               <td class="py-2 pr-2 hidden sm:table-cell">${bucketBadge(p)}</td>
               <td class="py-2 pr-2 hidden md:table-cell text-xs text-[#5d6672] dark:text-[#98a2ae]">${esc(note)}</td>
-              <td class="py-2 pl-2 text-right font-extrabold">${fmt(V[p.id])}</td>
+              <td class="py-2 pl-2 text-right"><div class="font-extrabold">${fmt(V[p.id])}</div>${sub ? `<div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">${sub}</div>` : ''}</td>
             </tr>`;
           }).join('');
         }
@@ -4241,6 +4563,7 @@
     // 12. CONTROLS SYNC & TAB NAVIGATION
     // ============================================================================
     function syncControls() {
+      syncWaiverMode();
       document.querySelectorAll('.src-btn').forEach(btn => {
         const act = btn.dataset.src === st.src;
         btn.classList.toggle('bg-blue-600', act);
@@ -5076,6 +5399,15 @@
         renderLeague();
       });
       document.getElementById('waiverSearch')?.addEventListener('input', e => { st.waiverQ = e.target.value; renderScout(); });
+      document.querySelectorAll('.wmode-btn').forEach(b => b.addEventListener('click', () => {
+        try { localStorage.setItem(`dtc_wmode_${activeLeague.id}`, b.dataset.wmode === waiverMode().auto ? 'auto' : b.dataset.wmode); } catch (e) { /* storage off */ }
+        syncWaiverMode(); renderScout();
+      }));
+      document.getElementById('wmodeNote')?.addEventListener('click', e => {
+        if (!e.target.closest('#wmodeAuto')) return;
+        try { localStorage.removeItem(`dtc_wmode_${activeLeague.id}`); } catch (err) { /* storage off */ }
+        syncWaiverMode(); renderScout();
+      });
       document.querySelectorAll('.wpos-btn').forEach(btn => {
         btn.addEventListener('click', () => { st.waiverPos = btn.dataset.wpos; syncControls(); renderScout(); });
       });

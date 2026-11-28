@@ -98,7 +98,7 @@
         </table>
       </div>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap a prospect to see the past players in his bucket, grouped by how they turned out. <strong>Draft-capital odds</strong> come from draft position alone, which out-predicted every college stat we tested (target share, yards per team pass attempt, breakout age, Combine speed, and more). WRs use their rank among WRs drafted (WR1, WR2…), everyone else the overall pick. Before the draft the pick is the consensus big-board rank (NFL Mock Draft Database, top 100, Nov 24, 2026); players outside it get the historical rate for picks 101+. After the April draft it switches to the real picks automatically. Projected picks are rough, so treat pre-draft odds as a range. Where the two columns disagree is worth a look: a high bucket with weak draft capital, or the reverse. Board source: your prospects board export, Nov 18, 2026.</p>
-      <p class="text-[11px] text-slate-500 dark:text-slate-400"><strong>Projected tier rule</strong> (from your Hit Rates sheet, 2006–2025 drafts: Round 4+ was Clogger 100% of the time, Round 3 Depth 219 of 220, Round 2 Upside or Depth 201 of 203): before the draft, picks 1–32 count as Round 1, 33–64 Round 2, 65–102 Round 3, and <strong>103+ as Round 4+ (Clogger)</strong>. Round 4 started between picks 101 and 107 in 2018–2026 (101 in 2026) because of compensatory picks; after the draft the real rounds are used. Round 1 is Elite at QB pick 1, RB 1–12, WR 1–10 or TE 1–4 (the sheet's best-fitting cutoffs; a Cornerstone stays Cornerstone) and Upside for the rest of Round 1. Round 2 keeps Upside or Depth from your board; a board Clogger becomes Depth and an Elite or Cornerstone becomes Upside. Players outside the consensus top 100 keep their board tier unless you give them a pick.</p>
+      <p class="text-[11px] text-slate-500 dark:text-slate-400"><strong>Projected tier rule</strong> (from your Hit Rates sheet, 2006–2025 drafts: Round 4+ was Clogger 100% of the time, Round 3 Depth 219 of 220, Round 2 Upside or Depth 201 of 203): before the draft, picks 1–32 count as Round 1, 33–64 Round 2, 65–102 Round 3, and <strong>103+ as Round 4+ (Clogger)</strong>. Round 4 started between picks 101 and 107 in 2018–2026 (101 in 2026) because of compensatory picks; after the draft the real rounds are used. Round 1 is Elite at QB pick 1, RB 1–12, WR 1–10 or TE 1–4 (the sheet's best-fitting cutoffs; a Cornerstone stays Cornerstone) and Upside for the rest of Round 1. Round 2 keeps Upside or Depth from your board; a board Clogger becomes Depth and an Elite or Cornerstone becomes Upside. Players outside the consensus top 100 count as Round 4+ (Clogger) unless you give them a pick.</p>
     </section>
   </main>
 
@@ -134,7 +134,7 @@
     const roundOf = p => (p.dcSrc === 'drafted' && p.dcRd) ? p.dcRd : p.dcPick <= 32 ? 1 : p.dcPick <= 64 ? 2 : p.dcPick < R4_PICK ? 3 : 4;
     function projTier(p) {
       const b = p.boardTier;
-      if (!p.dcPick) return p.dcSrc === 'undrafted' ? 'Clogger' : b;
+      if (!p.dcPick) return (p.dcSrc === 'undrafted' || p.dcSrc === 'out') ? 'Clogger' : b;  // outside the consensus top 100 = projected Round 4+
       const r = roundOf(p);
       if (r >= 4) return 'Clogger';
       if (r === 3) return 'Depth';
@@ -144,6 +144,8 @@
     }
     const tierWhy = p => {
       if (p.tier === p.boardTier) return '';
+      if (p.dcSrc === 'out') return `Board tier ${p.boardTier}; outside the consensus top 100, so projected Round 4+ (pick ${R4_PICK} or later), where your buckets are always Clogger. Tap the pick to test a different slot.`;
+      if (p.dcSrc === 'undrafted') return `Board tier ${p.boardTier}; went undrafted`;
       const r = roundOf(p);
       return `Board tier ${p.boardTier}; ${p.dcSrc === 'drafted' ? 'drafted' : 'projected'} pick #${p.dcPick} is Round ${r >= 4 ? '4+' : r}, where your buckets ${r >= 4 ? 'are always Clogger' : r === 3 ? 'are Depth' : r === 2 ? 'are Upside or Depth' : `are Elite through pick ${ELITE_CUT[p.pos]}, then Upside`}`;
     };
