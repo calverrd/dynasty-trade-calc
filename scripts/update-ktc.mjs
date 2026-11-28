@@ -127,7 +127,7 @@ async function sleeperPlayers() {
 }
 
 // depth.json: every NFL team's RBs in Sleeper depth-chart order, with injury status, for the hub's
-// handcuff and stash cards. Small (about 30 KB) so the browser never needs Sleeper's 5 MB players file.
+// handcuff and stash cards, plus every QB/RB/WR/TE out long-term (IR / PUP / NFI / suspended). Small (about 30 KB) so the browser never needs Sleeper's 5 MB players file.
 export function buildDepth(all) {
   const teams = {};
   for (const [id, p] of Object.entries(all || {})) {
@@ -146,7 +146,15 @@ export function buildDepth(all) {
     teams[t].sort((a, b) => a.o - b.o || a.n.localeCompare(b.n));
     teams[t] = teams[t].slice(0, 5);
   }
-  return { updatedAt: new Date().toISOString(), teams };
+  // Long-term absences at every skill position (Sleeper: IR, PUP, NFI, Sus); weekly Out / Questionable / Doubtful
+  // and NA (practice squad) are left out. Keyed by Sleeper id. About 100 players.
+  const out = {};
+  for (const [id, p] of Object.entries(all || {})) {
+    if (!["QB", "RB", "WR", "TE"].includes(p.position)) continue;
+    const s = p.injury_status || (/injured reserve|physically unable/i.test(p.status || "") ? "IR" : "");
+    if (/^(IR|PUP|NFI|Sus)/i.test(s)) out[id] = s;
+  }
+  return { updatedAt: new Date().toISOString(), teams, out };
 }
 
 function sleeperIndex(all) {
