@@ -85,7 +85,7 @@
       <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-2 pt-1 border-t border-[#eef0f4] dark:border-[#202630]">
         <nav class="flex items-center gap-1 overflow-x-auto no-scrollbar" aria-label="Primary Tabs">
           <a href="#chart" data-tab="chart" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Trade chart</a>
-          <a href="#calc" data-tab="calc" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Trade calculator</a>
+          <a href="#calc" data-tab="calc" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Trade calculator<span id="calcCount" class="hidden ml-1 px-1.5 rounded-full bg-emerald-600 text-white text-[10px] align-middle"></span></a>
           <a href="#league" data-tab="league" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">League</a>
           <a href="#scout" data-tab="scout" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Scout &amp; Waivers</a>
           <a href="#buckets" data-tab="buckets" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Profile Buckets</a>
@@ -162,7 +162,13 @@
               <button type="button" data-pos="PICK" class="pos-filter px-2.5 py-1.5 font-semibold cursor-pointer">Pick</button>
             </div>
           </div>
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="chartSort" title="Sort the chart" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
+              <option value="value">Sort: Value</option>
+              <option value="ktc">Sort: Crowd higher (KTC)</option>
+              <option value="fc">Sort: Trades higher (FC)</option>
+              <option value="move">Sort: Biggest 7-day move</option>
+            </select>
             <select id="chartOwnerFilter"
               class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[190px] truncate cursor-pointer">
             </select>
@@ -179,6 +185,7 @@
                 <th class="py-2 pr-2 hidden sm:table-cell">Owner</th>
                 <th class="py-2 pr-2 hidden md:table-cell">Hit / Repeater Bucket</th>
                 <th class="py-2 pr-2 text-right hidden lg:table-cell">KTC / FC</th>
+                <th class="py-2 pr-2 text-right hidden sm:table-cell" title="(KTC − FantasyCalc on KTC's scale) ÷ the larger. + = the crowd (KTC) values him more; − = completed trades (FantasyCalc) do. Assets under 1,000 or valued by one source only show —.">KTC vs FC</th>
                 <th class="py-2 pr-2 text-right">Value</th>
                 <th class="py-2 pl-2 text-right">Add</th>
               </tr>
@@ -1194,6 +1201,19 @@
       el.classList.remove('hidden');
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+    function toastAction(msg, label, fn, ms) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.innerHTML = `<span>${esc(msg)}</span> <button type="button" class="ml-2 underline cursor-pointer">${esc(label)}</button>`;
+      el.classList.remove('hidden');
+      el.querySelector('button').onclick = () => { el.classList.add('hidden'); fn(); };
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), ms || 8000);
+    }
+    function calcToast(msg) {
+      if (st.tab === 'calc') { toast(msg); return; }
+      toastAction(msg, 'Open calculator', () => switchTab('calc'), 4500);
     }
     function copyText(txt) {
       try {
@@ -3020,7 +3040,7 @@
 
       const cf = document.getElementById('chartOwnerFilter');
       if (cf) {
-        cf.innerHTML = `<option value="ALL">All Owners</option><option value="FA">Free Agents Only</option>` +
+        cf.innerHTML = `<option value="ALL">All Owners</option>${T[ME] ? '<option value="__ME">My team</option>' : ''}<option value="FA">Free Agents Only</option>${owners.length >= 4 ? '<option value="__CONT">Contenders</option><option value="__REB">Rebuilders</option>' : ''}` +
           owners.map(o => `<option value="${esc(o)}">${esc(T[o].n)}</option>`).join('');
         cf.value = st.ownerFilter;
       }
@@ -3073,48 +3093,140 @@
     // ============================================================================
     // 10. RENDERERS: TRADE CHART, CALCULATOR, ANALYSIS, IDEAS
     // ============================================================================
+    // KTC vs FantasyCalc on the same (rank-matched) scale, in % of the larger; null when one source is missing or it's under 1,000
+    function mktSpread(p) {
+      if (!p || p.est || !(Number(p.k) > 0) || !(Number(p.fRaw) > 0) || !(Number(p.f) > 0)) return null;
+      const m = Math.max(p.k, p.f);
+      return m < 1000 ? null : (p.k - p.f) / m * 100;
+    }
+    // Who holds an asset: a player's owner; for picks every team holding that pick row (generic future picks are shared)
+    function chartOwners() {
+      const pk = {};
+      owners.forEach(o => (T[o].pk || []).forEach(([id]) => { (pk[id] = pk[id] || []).push(o); }));
+      return id => P[id]?.pick ? [...new Set(pk[id] || [])] : (OWN[id] ? [OWN[id]] : []);
+    }
+    function shortTeam(o) { const n = T[o]?.n || ''; return n.length > 12 ? n.slice(0, 11) + '…' : n; }
+    function ownerLabel(id, whoOf) {
+      const w = whoOf(id);
+      if (!owners.length) return P[id]?.pick ? 'Draft Pick' : '';
+      if (!w.length) return P[id]?.pick ? 'Draft Pick' : 'FA';
+      if (w.length === 1) return w[0] === ME ? 'You' : shortTeam(w[0]);
+      return w.includes(ME) ? `You +${w.length - 1}` : `${w.length} teams`;
+    }
+    // 7-day change on the active source (or "since <date>" while history is short), plus a 30-day change once there
+    // are 30 days of snapshots, otherwise FantasyCalc's own 30-day trend
+    function chartTrendTags(p) {
+      if (!p || p.pick) return '';
+      const tag = (d, lbl) => d ? `<span class="text-[10px] font-bold ${d > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}" title="${esc(lbl)} change">${d > 0 ? '+' : '−'}${fmt(Math.abs(d))} · ${esc(lbl)}</span>` : '';
+      const m = listMode(), t7 = trendWindow(p, 7, m), t30 = trendWindow(p, 30, m);
+      const a = t7 && t7.delta ? tag(t7.delta, t7.full ? '7d' : `since ${shortDate(t7.from)}`) : '';
+      const b = t30 && t30.full && t30.delta ? tag(t30.delta, '30d') : p.fcTrend30 ? tag(Math.round(p.fcTrend30), 'FC 30d') : '';
+      return [a, b].filter(Boolean).join(' ');
+    }
     function renderChart() {
       const tbody = document.getElementById('chartBody');
       if (!tbody) return;
       const q = normName(st.q);
+      const whoOf = chartOwners();
+      const arch = o => teamArchetype(o).archetype;
       const list = P.filter(p => {
         if (p.alt) return false;   // Early / Late future-pick variants live only in the calculator's tier chips
         if (st.pos !== 'ALL' && p.pos !== st.pos) return false;
-        if (st.ownerFilter === 'FA' && (p.pick || OWN[p.id])) return false;
-        if (st.ownerFilter !== 'ALL' && st.ownerFilter !== 'FA' && OWN[p.id] !== st.ownerFilter) return false;
+        const w = whoOf(p.id);
+        if (st.ownerFilter === 'FA' && (p.pick || w.length)) return false;
+        if (st.ownerFilter === '__ME' && !w.includes(ME)) return false;
+        if (st.ownerFilter === '__CONT' && !w.some(o => arch(o) === 'contender')) return false;
+        if (st.ownerFilter === '__REB' && !w.some(o => arch(o) === 'rebuild')) return false;
+        if (!['ALL', 'FA', '__ME', '__CONT', '__REB'].includes(st.ownerFilter) && !w.includes(st.ownerFilter)) return false;
         if (q && !normName(`${p.name} ${p.team} ${p.pos}`).includes(q)) return false;
         return true;
-      }).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0));
+      });
+      // sort the whole filtered pool first, then show the top 150; for spread / move sorts, assets without a number go last
+      const sortKey = st.chartSort || 'value';
+      const byVal = (a, b) => (V[b.id] || 0) - (V[a.id] || 0);
+      if (sortKey === 'value') list.sort(byVal);
+      else {
+        const key = new Map(list.map(p => {
+          if (sortKey === 'move') { const t = p.pick ? null : trendWindow(p, 7, listMode()); return [p.id, t && t.delta ? Math.abs(t.delta) : null]; }
+          const sp = mktSpread(p); return [p.id, sp == null ? null : (sortKey === 'ktc' ? sp : -sp)];
+        }));
+        list.sort((a, b) => { const x = key.get(a.id), y = key.get(b.id); if (x == null || y == null) return (x == null) - (y == null) || byVal(a, b); return y - x || byVal(a, b); });
+      }
 
       const cnt = document.getElementById('chartCount');
       if (cnt) cnt.textContent = `${list.length} assets`;
+      const cs = document.getElementById('chartSort');
+      if (cs) cs.value = sortKey;
       // Positional rank (WR1, QB2, ...) by current value among every player at that position, whatever the filters
       const posRank = {}, seen = {};
       P.filter(p => !p.pick).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).forEach(p => { seen[p.pos] = (seen[p.pos] || 0) + 1; posRank[p.id] = seen[p.pos]; });
+      const spreadTxt = p => { const sp = mktSpread(p); if (sp == null) return '<span class="text-[#98a2ae]">—</span>'; const r = Math.round(sp); return `<span class="font-bold ${Math.abs(r) < 10 ? 'text-[#5d6672] dark:text-[#98a2ae]' : r > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="${r > 0 ? 'Crowd (KTC) values him more' : r < 0 ? 'Completed trades (FantasyCalc) value him more' : 'Sources agree'}">${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}%</span>`; };
+      const smartable = id => owners.length && whoOf(id).length === 1;   // one clear owner: route automatically
 
-      tbody.innerHTML = list.slice(0, 150).map((p, idx) => `
+      tbody.innerHTML = list.slice(0, 150).map((p, idx) => {
+        const own = ownerLabel(p.id, whoOf), sp = mktSpread(p), tt = chartTrendTags(p);
+        return `
         <tr class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]">
           <td class="py-2 pr-2 font-semibold text-[#5d6672] dark:text-[#98a2ae]">${idx + 1}</td>
           <td class="py-2 pr-2">
             <div class="flex items-center gap-2">
               ${posTag(p.pos, posRank[p.id] ? `${p.pos}${posRank[p.id]}` : '')}
-              <div>
-                <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${trendBadge(p)}
-                <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${p.pick ? 'Draft Pick' : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`}</div>
+              <div class="min-w-0">
+                <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>
+                <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${p.pick ? 'Draft Pick' : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`}${own ? `<span class="sm:hidden"> · ${esc(own)}</span>` : ''}${sp != null && Math.abs(sp) >= 10 ? `<span class="sm:hidden"> · KTC vs FC ${spreadTxt(p)}</span>` : ''}</div>
+                ${tt ? `<div class="flex flex-wrap gap-x-2">${tt}</div>` : ''}
               </div>
             </div>
           </td>
-          <td class="py-2 pr-2 hidden sm:table-cell text-xs text-[#5d6672] dark:text-[#98a2ae] truncate max-w-[140px]">${esc(ownTxt(p.id))}</td>
+          <td class="py-2 pr-2 hidden sm:table-cell text-xs text-[#5d6672] dark:text-[#98a2ae] truncate max-w-[140px]">${esc(owners.length ? ownTxtChart(p.id, whoOf) : ownTxt(p.id))}</td>
           <td class="py-2 pr-2 hidden md:table-cell">${bucketBadge(p)}${sellBadge(p)}</td>
           <td class="py-2 pr-2 text-right hidden lg:table-cell text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${p.k ? fmt(p.k) : '—'} / ${p.fRaw ? fmt(p.fRaw) : '—'}</td>
+          <td class="py-2 pr-2 text-right hidden sm:table-cell text-[11px]">${spreadTxt(p)}</td>
           <td class="py-2 pr-2 text-right font-extrabold">${fmt(V[p.id])}</td>
           <td class="py-2 pl-2 text-right whitespace-nowrap">
-            <button type="button" data-addside="A" data-id="${p.id}" class="px-2 py-1 rounded-md text-[11px] font-bold bg-blue-600/12 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white cursor-pointer">+A</button>
+            ${smartable(p.id) ? `<button type="button" data-smartadd="${p.id}" title="Add to the calculator: your assets go on your side, another team's go on the partner side" class="px-2 py-1 rounded-md text-[11px] font-bold bg-emerald-600/12 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white cursor-pointer">+ Calc</button>` : ''}
+            <span class="${smartable(p.id) ? 'hidden sm:inline' : ''}">
+            <button type="button" data-addside="A" data-id="${p.id}" class="px-2 py-1 rounded-md text-[11px] font-bold bg-blue-600/12 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white cursor-pointer ml-1">+A</button>
             <button type="button" data-addside="B" data-id="${p.id}" class="px-2 py-1 rounded-md text-[11px] font-bold bg-indigo-600/12 hover:bg-indigo-600 text-indigo-700 dark:text-indigo-300 hover:text-white cursor-pointer ml-1">+B</button>
+            </span>
           </td>
-        </tr>`).join('');
+        </tr>`;
+      }).join('');
     }
-
+    function ownTxtChart(id, whoOf) {
+      const w = whoOf(id);
+      if (!w.length) return P[id]?.pick ? 'Draft Pick' : 'Free Agent';
+      if (w.length === 1) return T[w[0]].n;
+      return w.includes(ME) ? `You + ${w.length - 1} other teams` : `${w.length} teams`;
+    }
+    // Smart add from the chart: yours → your side; another team's → the partner side (making them the partner when
+    // that side is empty). If the partner side already holds a different team's assets, ask before switching.
+    function smartAddToCalc(id) {
+      const w = chartOwners()(id);
+      if (w.length !== 1) return;
+      const o = w[0], p = P[id];
+      const via = p.pick ? (((T[o].pk || []).find(([pid]) => pid === id) || [])[1] || '') : '';
+      const mySide = st.tA === ME ? 'A' : st.tB === ME ? 'B' : 'A', theirSide = mySide === 'A' ? 'B' : 'A';
+      const tKey = s0 => s0 === 'A' ? 'tA' : 'tB', list = s0 => s0 === 'A' ? st.A : st.B;
+      if (o === ME) {
+        if (!st[tKey(mySide)]) st[tKey(mySide)] = ME;
+        addAssetToSide(mySide, id, via);
+        calcToast(`Added ${p.name} to your side`);
+        return;
+      }
+      const cur = st[tKey(theirSide)];
+      if (cur && cur !== o && list(theirSide).length) {
+        toastAction(`The other side has ${T[cur].n}'s assets. Switch the partner to ${T[o].n} and add ${p.name}?`, `Switch to ${T[o].n}`, () => {
+          list(theirSide).length = 0; st[tKey(theirSide)] = o; if (!st[tKey(mySide)] && T[ME]) st[tKey(mySide)] = ME;
+          addAssetToSide(theirSide, id, via); calcToast(`Partner switched to ${T[o].n}; added ${p.name}`);
+        });
+        return;
+      }
+      st[tKey(theirSide)] = o;
+      if (!st[tKey(mySide)] && T[ME]) st[tKey(mySide)] = ME;
+      addAssetToSide(theirSide, id, via);
+      calcToast(`Added ${p.name} to ${T[o].n}'s side`);
+    }
     // Early / Mid / Late chips on a generic future pick in the calculator (Mid = the generic row)
     function pickTierChips(p, side, idx) {
       if (!p || !p.pick || p.slot || !p.year || p.year <= DRAFT_YEARS[0] || !(p.rd <= 4)) return '';
@@ -4911,6 +5023,8 @@
     // ============================================================================
     function syncControls() {
       syncWaiverMode();
+      const cc = document.getElementById('calcCount');
+      if (cc) { const n = st.A.length + st.B.length; cc.textContent = n; cc.classList.toggle('hidden', !n); }
       syncIdeaTol();
       document.querySelectorAll('.src-btn').forEach(btn => {
         const act = btn.dataset.src === st.src;
@@ -5736,6 +5850,7 @@
         btn.addEventListener('click', () => { st.pos = btn.dataset.pos; syncControls(); renderChart(); });
       });
       document.getElementById('chartOwnerFilter')?.addEventListener('change', e => { st.ownerFilter = e.target.value; renderChart(); });
+      document.getElementById('chartSort')?.addEventListener('change', e => { st.chartSort = e.target.value; renderChart(); });
 
       document.querySelectorAll('.lfilter-btn').forEach(btn => {
         btn.addEventListener('click', () => { st.leagueFilter = btn.dataset.lfilter; syncControls(); renderLeague(); });
@@ -5917,6 +6032,8 @@
           renderTradeHistory();
           return;
         }
+        const smBtn = e.target.closest('[data-smartadd]');
+        if (smBtn) { smartAddToCalc(Number(smBtn.dataset.smartadd)); return; }
         const ptBtn = e.target.closest('[data-ptier]');
         if (ptBtn) {
           const [sd, i, id] = ptBtn.dataset.ptier.split('|');
@@ -5927,7 +6044,7 @@
         const addBtn = e.target.closest('[data-addside]');
         if (addBtn) {
           addAssetToSide(addBtn.dataset.addside, Number(addBtn.dataset.id));
-          toast(`Added ${P[Number(addBtn.dataset.id)]?.name} to Side ${addBtn.dataset.addside}`);
+          calcToast(`Added ${P[Number(addBtn.dataset.id)]?.name} to Side ${addBtn.dataset.addside}`);
           return;
         }
         const rmBtn = e.target.closest('[data-rmside]');
