@@ -2634,7 +2634,7 @@
           <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">#${rank} of ${posB.length} ${esc(b.pos)} buckets by hit rate</span>
         </div>
         <h2 id="bucketModalTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">${esc(b.name)}</h2>
-        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${b.n} historical players · ${vets.length} named here${b.extraHistoricalBusts ? ` + ${b.extraHistoricalBusts} unnamed historical busts` : ''}${rookies.length ? ` · ${rookies.length} in the 2026 class` : ''}</p>`;
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${b.n}${smallSample(b.n)} historical players · ${vets.length} named here${b.extraHistoricalBusts ? ` + ${b.extraHistoricalBusts} unnamed historical busts` : ''}${rookies.length ? ` · ${rookies.length} in the 2026 class` : ''}</p>`;
 
       // --- Stat tiles vs position average ---
       const tiles = [
@@ -2711,7 +2711,7 @@
       const th = cols.map(([k, l, a]) => `<th class="bm-sort py-2 px-2 ${a} ${bm.sort === k ? 'text-sky-600 dark:text-sky-400' : ''}" data-bm-sort="${k}">${esc(l)} ${bm.sort === k ? (bm.dir === 1 ? '▲' : '▼') : ''}</th>`).join('');
       const tr = players.map(p => `
         <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer ${flt && flt.hl && markCount(p, flt.i) >= flt.hl ? 'bg-emerald-500/10' : ''}" data-bm-player="${esc(p.id)}">
-          <td class="py-1.5 px-2 font-semibold whitespace-nowrap">${esc(p.name)}${ownerBadge(p)}</td>
+          <td class="py-1.5 px-2 font-semibold whitespace-nowrap">${esc(p.name)}${ownerBadge(p)}${liveTag(p)}</td>
           <td class="py-1.5 px-2 text-right tabular-nums">${p.year}</td>
           <td class="py-1.5 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${sm(p.status).badgeCls}">${esc(sm(p.status).label)}</span></td>
           ${b.noNear ? '' : `<td class="py-1.5 px-2 text-right tabular-nums">${scCell(p, p.near)}</td>`}
@@ -2743,7 +2743,7 @@
 
         ${rookies.length ? `<section class="space-y-2">
           <h3 class="text-sm font-extrabold">2026 class in this bucket</h3>
-          <div class="flex flex-wrap gap-1.5">${rookies.map(r => `<span class="inline-flex items-center">${renderPlayerChip(r)}${ownerBadge(r)}</span>`).join('')}</div>
+          <div class="flex flex-wrap gap-1.5">${rookies.map(r => `<span class="inline-flex items-center">${renderPlayerChip(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}</div>
         </section>` : ''}
 
         <section id="bmTable" class="space-y-2 scroll-mt-2">
@@ -2809,6 +2809,28 @@
       return `<span class="ml-1 inline-flex items-center gap-1 align-middle"><span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 max-w-[6rem] truncate" title="${esc(t.n)}${t.fit != null ? ` · Fit ${t.fit}` : ''}">${esc(t.n)}</span><button type="button" data-bm-offer="${esc(p.name)}" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer" title="Open the trade calculator with the best-fitting package">Offer</button></span>`;
     }
 
+    // Live market from the hub (Profile Buckets inside the calculator): value on the hub's source, and the Trade Chart's
+    // KTC vs FantasyCalc split (sent by the hub, never recomputed here). "+ Calc" asks the hub to add the player.
+    function hubRow(p) {
+      if (!CMP.hub || !p || !p.name) return null;
+      return CMP.hub.players[`${p.pos}|${cmpNorm(p.name)}`] || null;
+    }
+    function myOwner(p) { if (!LEAGUE) return null; const o = leagueKey[lkey(p.name)]; return o ? (LEAGUE.teams[o] || { n: o }) : null; }
+    function liveTag(p) {
+      const v = hubRow(p);
+      if (!v) return '';
+      const sp = v[6];
+      const spl = sp != null && Math.abs(sp) >= 10 ? `<span class="text-[10px] font-bold ${sp > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="KTC vs FantasyCalc (rank-matched), same as the Trade Chart">KTC ${sp > 0 ? '+' : '−'}${Math.abs(sp)}%</span>` : '';
+      const add = myOwner(p) ? `<button type="button" data-hub-add="${esc(p.name)}" data-hub-pos="${esc(p.pos)}" class="text-[10px] font-bold px-1.5 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white cursor-pointer" title="Add to the trade calculator (yours go on your side; another team's go on theirs)">+ Calc</button>` : '';
+      return ` <span class="inline-flex items-center gap-1 align-middle"><span class="text-[10px] tabular-nums text-slate-500 dark:text-slate-400" title="${esc(CMP.hub.short || 'Value')} in the calculator">${Number(v[0]).toLocaleString()}</span>${spl}${add}</span>`;
+    }
+    const smallSample = n => n >= 5 && n < 15 ? `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Fewer than 15 historical players: one or two outcomes move these rates a lot">Small sample</span>` : '';
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-hub-add]');
+      if (!a) return;
+      e.stopPropagation(); e.preventDefault();
+      try { window.parent.postMessage({ type: 'dtc-smart-add', name: a.dataset.hubAdd, pos: a.dataset.hubPos }, location.origin); } catch (err) {}
+    }, true);
     bucketModalEl.addEventListener('click', e => {
       if (e.target === bucketModalEl) return closeBucketModal();
       const of = e.target.closest('[data-bm-offer]');
@@ -3460,7 +3482,7 @@
     // The hub's values (message "dtc-values"): key = position | letters-only name, value = [value, KTC, FantasyCalc, ...]
     function hubOf(d) {
       const names = [d.p.name, d.tr?.n].filter(Boolean).map(cmpNorm);
-      for (const n of names) { const v = CMP.hub.players[`${d.p.pos}|${n}`]; if (v) return { v: v[0], k: v[1] || null, f: v[2] || null }; }
+      for (const n of names) { const v = CMP.hub.players[`${d.p.pos}|${n}`]; if (v) return { v: v[0], k: v[1] || null, f: v[2] || null, s: v[6] ?? null }; }
       return {};
     }
     const mktOf = (d, m) => {
@@ -3510,7 +3532,7 @@
             else if (-diff >= (n >= 3 ? 2 : 1)) flag = `<span class="text-[10px] font-bold px-1.5 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">priced above his odds</span>`;
           }
           const nf = v => v ? v.toLocaleString() : '—';
-          const mkt = m ? ` <span class="text-[11px] text-slate-500 dark:text-slate-400">· market #${mr || '—'} (${esc(m.short)} ${nf(x.mv?.v)}: KTC ${nf(x.mv?.k)} / FC ${nf(x.mv?.f)}${x.mv?.v && !x.mv?.f && m.short !== 'KTC' ? ', KTC only' : ''})</span> ${flag}` : '';
+          const mkt = m ? ` <span class="text-[11px] text-slate-500 dark:text-slate-400">· market #${mr || '—'} (${esc(m.short)} ${nf(x.mv?.v)}: KTC ${nf(x.mv?.k)} / FC ${nf(x.mv?.f)}${x.mv?.v && !x.mv?.f && m.short !== 'KTC' ? ', KTC only' : ''}${x.mv?.s != null ? ` · KTC vs FC ${x.mv.s > 0 ? '+' : x.mv.s < 0 ? '−' : ''}${Math.abs(x.mv.s)}%` : ''})</span> ${flag}` : '';
           return `<div class="flex flex-wrap items-baseline gap-x-2 py-1 border-t border-slate-100 dark:border-slate-800">
             <span class="font-extrabold tabular-nums w-5">#${i + 1}</span>
             <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${POS_META[x.d.p.pos].badgeCls}">${x.d.p.pos}</span>
@@ -3690,6 +3712,7 @@
             <span>to</span><label for="mxYhi" class="sr-only">Latest draft class</label><select id="mxYhi" class="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-1 py-1 text-xs font-bold" ${MX.pos === 'WR_RAW' ? 'disabled' : ''}>${yOpts(yHi)}</select>
             ${yr ? '<button type="button" id="mxYreset" class="font-bold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer">All years</button>' : ''}</span>
           <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"><input id="mxTiny" type="checkbox" class="accent-sky-600" ${MX.hideTiny ? 'checked' : ''}> Hide empty / tiny (n&lt;5)</label>
+          ${LEAGUE ? `<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"><input id="mxMine" type="checkbox" class="accent-sky-600" ${MX.mine ? 'checked' : ''}> My roster</label>` : ''}
           <span id="mxCount" class="text-[11px] text-slate-500"></span>
         </div>`;
       const cb = document.getElementById('mxCompact'); if (cb) cb.checked = MX.compact;
@@ -3735,6 +3758,9 @@
         });
       }
       if (MX.hideTiny) rows = rows.filter(r => r.n >= 5);
+      // My roster: only buckets holding one of your current players (names listed under the bucket)
+      const mineIn = name => { const bk = BUCKETS.find(x => x.pos === posKey && x.name === name); return bk && LEAGUE ? bk.players.filter(p => { const t = myOwner(p); return t && t.me; }) : []; };
+      if (MX.mine && LEAGUE) rows = rows.filter(r => mineIn(r.name).length);
       const sorting = MX.sort && (MX.sort === 'name' || MX.sort === 'n' || cols.some(x => x.k === MX.sort));
       if (sorting) {
         const g = MX.sort === 'name' ? (r => r.name) : MX.sort === 'n' ? (r => r.n) : cols.find(x => x.k === MX.sort).g;
@@ -3752,8 +3778,10 @@
       let lastTier = null;
       rows.forEach(r => {
         const b = MX.pos === 'WR_RAW' ? null : BUCKETS.find(x => x.pos === posKey && x.name === r.name);
-        const nm = b ? `<button type="button" data-open-bucket="${esc(b.id)}" class="font-bold text-left hover:underline cursor-pointer">${esc(r.name)}</button>` : `<span class="font-bold">${esc(r.name)}</span>`;
-        const tag = r.n === 0 ? '<span class="px-1 rounded border border-slate-300 dark:border-slate-600 text-slate-500">empty</span>' : r.n < 10 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">n&lt;10</span>' : '';
+        const mine = MX.mine && LEAGUE ? mineIn(r.name) : [];
+        const nm = (b ? `<button type="button" data-open-bucket="${esc(b.id)}" class="font-bold text-left hover:underline cursor-pointer">${esc(r.name)}</button>` : `<span class="font-bold">${esc(r.name)}</span>`)
+          + (mine.length ? `<div class="text-[10px] font-semibold text-blue-700 dark:text-blue-300">You: ${mine.map(p => esc(p.name)).join(', ')}</div>` : '');
+        const tag = r.n === 0 ? '<span class="px-1 rounded border border-slate-300 dark:border-slate-600 text-slate-500">empty</span>' : r.n < 5 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Under 5 players: the bucket card falls back to tier-wide rates">n&lt;5</span>' : r.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 historical players">small sample</span>' : '';
         const newTier = !sorting && r.tier !== lastTier; lastTier = r.tier;
         h += `<tr class="${newTier ? 'border-t-2 border-slate-200 dark:border-slate-700' : 'border-t border-slate-100 dark:border-slate-800'}">
           <td class="px-2 py-1.5 sticky left-0 bg-white dark:bg-slate-900 z-10 min-w-[7rem] sm:whitespace-nowrap"><div class="leading-tight">${nm}</div><div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${MX_TIER_CLS[r.tier] || ''}">${esc(r.tier)}</span><span class="text-slate-500">${r.hits}/${r.n}</span>${tag}</div>${mxHits.has(r.name) ? `<div class="flex flex-col items-start gap-0.5 mt-1">${mxHits.get(r.name).slice(0, 4).map(p => `<span class="inline-flex items-center text-[11px]"><button type="button" data-player-id="${esc(p.id)}" class="font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer">${esc(p.name)} <span class="text-slate-500">'${String(p.year).slice(2)}</span></button>${ownerBadge(p)}</span>`).join('')}${mxHits.get(r.name).length > 4 ? `<span class="text-[10px] text-slate-500">+${mxHits.get(r.name).length - 4} more</span>` : ''}</div>` : ''}</td>
@@ -3778,6 +3806,7 @@
       tabs.addEventListener('input', e => { if (e.target.id === 'mxQ') { MX.q = e.target.value; const pos = e.target.selectionStart; renderMatrix(); const q = document.getElementById('mxQ'); q.focus(); q.setSelectionRange(pos, pos); } });
       tabs.addEventListener('change', e => {
         if (e.target.id === 'mxTiny') { MX.hideTiny = e.target.checked; renderMatrix(); }
+        if (e.target.id === 'mxMine') { MX.mine = e.target.checked; renderMatrix(); }
         if (e.target.id === 'mxYlo' || e.target.id === 'mxYhi') {
           let lo = Number(document.getElementById('mxYlo').value), hi = Number(document.getElementById('mxYhi').value);
           if (lo > hi) { if (e.target.id === 'mxYlo') hi = lo; else lo = hi; }
@@ -3839,6 +3868,8 @@
         if (e.data && e.data.type === 'dtc-values' && e.data.players) {
           CMP.hub = { players: e.data.players, label: e.data.label || 'Blend', short: e.data.short || 'Blend', fmt: e.data.fmt || 'SF', league: e.data.league || '' };
           if (CMP.ids.some(Boolean)) renderCompare();
+          // rows show live value / split / + Calc: refresh what's on screen
+          try { renderMatrix(); if (bm.id && !bucketModalEl.classList.contains('hidden')) openBucketModal(bm.id, bm.filter, bm.years); } catch (err) {}
           return;
         }
         if (e.data && e.data.type === 'dtc-open-bucket') {   // from the hub's player popup
