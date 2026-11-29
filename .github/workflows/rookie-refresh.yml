@@ -45,23 +45,15 @@ jobs:
             exit 1
           fi
 
-      # Stats tab data (data/stats/YYYY.json). Its own checks keep the old file for any season that fails them,
-      # and a failure here never blocks the rookie-tab commit below. Completed seasons are built once and kept.
-      - name: Build Stats tab data (data/stats)
-        continue-on-error: true
-        timeout-minutes: 45
-        run: python scripts/build_stats.py nflverse_raw data/stats
-
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add rookie-wr-tracker.html rookie-rb-tracker.html rookie-te-tracker.html ppg.json signals.json bf.json data/player-context.json
-          git add data/stats 2>/dev/null || true
           if git diff --cached --quiet; then
             echo "No changes."
             exit 0
           fi
-          git commit -m "Refresh rookie tabs and Stats data from nflverse ($(date -u +%F))"
+          git commit -m "Refresh rookie tabs from nflverse ($(date -u +%F))"
           git pull --rebase origin main
           git push origin HEAD:main
