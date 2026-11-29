@@ -163,6 +163,10 @@
             </div>
           </div>
           <div class="flex flex-wrap items-center gap-2">
+            <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Chart view">
+              <button type="button" data-cview="table" class="cview-btn px-2.5 py-1.5 font-semibold cursor-pointer">Table</button>
+              <button type="button" data-cview="grid" class="cview-btn px-2.5 py-1.5 font-semibold cursor-pointer">Tier Grid</button>
+            </div>
             <select id="chartSort" title="Sort the chart" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5 text-xs font-semibold cursor-pointer">
               <option value="value">Sort: Value</option>
               <option value="ktc">Sort: Crowd higher (KTC)</option>
@@ -176,7 +180,8 @@
           </div>
         </div>
 
-        <div class="overflow-x-auto">
+        <div id="chartGrid" class="hidden"></div>
+        <div id="chartTableWrap" class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="border-b border-[#e3e6eb] dark:border-[#2a3039] text-[11px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
@@ -3123,6 +3128,84 @@
       const b = t30 && t30.full && t30.delta ? tag(t30.delta, '30d') : p.fcTrend30 ? tag(Math.round(p.fcTrend30), 'FC 30d') : '';
       return [a, b].filter(Boolean).join(' ');
     }
+    // ---- Tier Grid: QB / RB / WR / TE / Picks in fixed value bands ----
+    // Bands sit on the KTC scale; FantasyCalc is placed by its rank-matched value so a player's row only changes when
+    // the sources really disagree. Chips show the active source's own number (raw FantasyCalc on FC).
+    const TIER_FLOORS = [7200, 6100, 5150, 4350, 3650, 3050, 2800, 2550, 2300, 2100, 1900, 1700, 1500, 1350, 1200, 1000];
+    function chartView() {
+      if (!st.chartView) { try { st.chartView = localStorage.getItem('dtc_chart_view') || 'table'; } catch (e) { st.chartView = 'table'; } }
+      return st.chartView === 'grid' ? 'grid' : 'table';
+    }
+    function tierScaleVal(p) {
+      if (st.src === 'ktc') return Number(p.k) || Number(p.f) || 0;
+      if (st.src === 'fc') return Number(p.f) || Number(p.k) || 0;
+      return V[p.id] || 0;
+    }
+    function renderTierGrid(list, whoOf) {
+      const box = document.getElementById('chartGrid');
+      if (!box) return;
+      document.getElementById('chartTableWrap')?.classList.add('hidden');
+      box.classList.remove('hidden');
+      st.gridOpen = st.gridOpen || new Set();
+      const COLS = ['QB', 'RB', 'WR', 'TE', 'PICK'], LBL = { QB: 'QB', RB: 'RB', WR: 'WR', TE: 'TE', PICK: 'Picks' };
+      const cols = st.pos === 'ALL' ? COLS : COLS.filter(c => c === st.pos);
+      const rows = TIER_FLOORS.map(() => ({ QB: [], RB: [], WR: [], TE: [], PICK: [] }));
+      let below = 0;
+      list.forEach(p => {
+        const t = TIER_FLOORS.findIndex(f => tierScaleVal(p) >= f);
+        if (t < 0) { below++; return; }
+        const c = p.pick ? 'PICK' : p.pos;
+        if (rows[t][c]) rows[t][c].push(p);
+      });
+      rows.forEach(r => COLS.forEach(c => r[c].sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0))));
+      const fcMode = st.src === 'fc';
+      const rng = i => {
+        const lo = TIER_FLOORS[i], hi = i ? TIER_FLOORS[i - 1] : null;
+        const cv = v => fcMode ? Math.round(FC_SCALE.toFc(v)) : v;
+        return hi ? `${fmt(cv(lo))}–${fmt(Math.max(cv(lo), cv(hi) - 1))}` : `${fmt(cv(lo))}+`;
+      };
+      const chip = p => {
+        const own0 = ownerLabel(p.id, whoOf), one = owners.length && whoOf(p.id).length === 1;
+        const own = /^(You|FA)/.test(own0) ? own0 : '';   // other owners in the tooltip, so names stay readable
+        return `<span title="${esc(owners.length ? ownTxtChart(p.id, whoOf) : '')}" class="inline-flex items-center gap-1 max-w-full px-1.5 py-1 rounded-md bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-[11px]">
+          <button type="button" data-player="${p.id}" class="font-semibold truncate hover:underline cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500 rounded">${esc(p.name)}</button>
+          <span class="text-[#5d6672] dark:text-[#98a2ae] shrink-0">${fmt(V[p.id])}${own ? ` · ${esc(own)}` : ''}</span>
+          ${one ? `<button type="button" data-smartadd="${p.id}" aria-label="Add ${esc(p.name)} to the calculator" class="shrink-0 px-1 rounded font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white cursor-pointer">+</button>` : ''}</span>`;
+      };
+      // slotted next-draft picks group by round inside a tier ("2027 2nd ×9"); click to expand
+      const cellHtml = (items, key, col) => {
+        let units = items.map(p => ({ p }));
+        if (col === 'PICK') {
+          const groups = {}, out = [];
+          items.forEach(p => { if (p.slot && p.year) { const g = `${p.year}|${p.rd}`; (groups[g] = groups[g] || []).push(p); } else out.push({ p }); });
+          Object.entries(groups).forEach(([g, ps]) => {
+            if (ps.length < 3 || st.gridOpen.has(`${key}|g${g}`)) ps.forEach(p => out.push({ p }));
+            else { const [y, rd] = g.split('|'); out.push({ group: `${key}|g${g}`, label: `${y} ${ORD_NAME[Number(rd)] || rd} ×${ps.length}`, v: Math.max(...ps.map(p => V[p.id] || 0)) }); }
+          });
+          units = out.sort((a, b) => (b.v ?? V[b.p.id] ?? 0) - (a.v ?? V[a.p.id] ?? 0));
+        }
+        const open = st.gridOpen.has(key), cap = 6, shown = open ? units : units.slice(0, cap);
+        return shown.map(u => u.group ? `<button type="button" data-gridopen="${esc(u.group)}" class="px-1.5 py-1 rounded-md text-[11px] font-semibold border border-dashed border-purple-500/40 text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 cursor-pointer">${esc(u.label)} ▸</button>` : chip(u.p)).join('')
+          + (units.length > cap ? `<button type="button" data-gridopen="${esc(key)}" class="px-1.5 py-1 rounded-md text-[11px] font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/10 cursor-pointer">${open ? 'Show less' : `+${units.length - cap} more`}</button>` : '');
+      };
+      const used = rows.map((r, i) => i).filter(i => cols.some(c => rows[i][c].length));
+      const note = `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-2">Bands are fixed on KTC's scale${fcMode ? '; on FantasyCalc each player is placed by his rank-matched value, chips show FantasyCalc\'s own numbers, and band ranges are shown in FantasyCalc terms (tiers aligned across sources)' : ''}. ${below ? `${below} assets under 1,000 are left out; switch to Table to see them.` : ''}${st.chartSort && st.chartSort !== 'value' ? ' Sorting applies to Table view only.' : ''}</div>`;
+      if (!used.length) { box.innerHTML = note + '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No assets of 1,000+ match these filters.</div>'; return; }
+      // desktop: one row per tier, one column per position
+      const gridCls = cols.length === 5 ? 'sm:grid-cols-[96px_repeat(5,minmax(0,1fr))]' : 'sm:grid-cols-[96px_minmax(0,1fr)]';
+      const desk = `<div class="hidden sm:grid ${gridCls} gap-x-2 text-xs">
+          <div class="sticky top-0 z-10 bg-white dark:bg-[#171b21] py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Tier</div>
+          ${cols.map(c => `<div class="sticky top-0 z-10 bg-white dark:bg-[#171b21] py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">${LBL[c]}</div>`).join('')}
+          ${used.map(i => `<div class="py-2 border-t border-[#eef0f4] dark:border-[#232933]"><div class="font-extrabold">Tier ${i + 1}</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${rng(i)}</div></div>
+            ${cols.map(c => `<div class="py-2 border-t border-[#eef0f4] dark:border-[#232933] flex flex-wrap content-start gap-1 min-w-0">${cellHtml(rows[i][c], `${i}|${c}`, c)}</div>`).join('')}`).join('')}
+        </div>`;
+      // phones: stacked tier cards, only the positions present
+      const mob = `<div class="sm:hidden space-y-2">${used.map(i => `<div class="p-2.5 rounded-xl border border-[#e3e6eb] dark:border-[#2a3039]">
+          <div class="flex items-baseline justify-between mb-1"><span class="text-xs font-extrabold">Tier ${i + 1}</span><span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${rng(i)}</span></div>
+          ${cols.filter(c => rows[i][c].length).map(c => `<div class="flex gap-1.5 py-1"><span class="w-9 shrink-0 text-[10px] font-bold uppercase text-[#5d6672] dark:text-[#98a2ae] pt-1">${LBL[c]}</span><div class="flex flex-wrap gap-1 min-w-0">${cellHtml(rows[i][c], `${i}|${c}`, c)}</div></div>`).join('')}
+        </div>`).join('')}</div>`;
+      box.innerHTML = note + desk + mob;
+    }
     function renderChart() {
       const tbody = document.getElementById('chartBody');
       if (!tbody) return;
@@ -3141,6 +3224,9 @@
         if (q && !normName(`${p.name} ${p.team} ${p.pos}`).includes(q)) return false;
         return true;
       });
+      if (chartView() === 'grid') { renderTierGrid(list, whoOf); return; }
+      document.getElementById('chartGrid')?.classList.add('hidden');
+      document.getElementById('chartTableWrap')?.classList.remove('hidden');
       // sort the whole filtered pool first, then show the top 150; for spread / move sorts, assets without a number go last
       const sortKey = st.chartSort || 'value';
       const byVal = (a, b) => (V[b.id] || 0) - (V[a.id] || 0);
@@ -5023,6 +5109,8 @@
     // ============================================================================
     function syncControls() {
       syncWaiverMode();
+      document.querySelectorAll('.cview-btn').forEach(b => { const on = b.dataset.cview === chartView(); b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
+      const csel = document.getElementById('chartSort'); if (csel) csel.disabled = chartView() === 'grid';
       const cc = document.getElementById('calcCount');
       if (cc) { const n = st.A.length + st.B.length; cc.textContent = n; cc.classList.toggle('hidden', !n); }
       syncIdeaTol();
@@ -5851,6 +5939,21 @@
       });
       document.getElementById('chartOwnerFilter')?.addEventListener('change', e => { st.ownerFilter = e.target.value; renderChart(); });
       document.getElementById('chartSort')?.addEventListener('change', e => { st.chartSort = e.target.value; renderChart(); });
+      document.querySelectorAll('.cview-btn').forEach(b => b.addEventListener('click', () => {
+        st.chartView = b.dataset.cview;
+        try { localStorage.setItem('dtc_chart_view', st.chartView); } catch (e) {}
+        // phones open the grid on one position (All is one tap away)
+        if (st.chartView === 'grid' && st.pos === 'ALL' && window.innerWidth < 640) st.pos = 'QB';
+        syncControls(); renderChart();
+      }));
+      document.getElementById('chartGrid')?.addEventListener('click', e => {
+        const g = e.target.closest('[data-gridopen]');
+        if (!g) return;
+        st.gridOpen = st.gridOpen || new Set();
+        const k = g.dataset.gridopen;
+        st.gridOpen.has(k) ? st.gridOpen.delete(k) : st.gridOpen.add(k);
+        renderChart();
+      });
 
       document.querySelectorAll('.lfilter-btn').forEach(btn => {
         btn.addEventListener('click', () => { st.leagueFilter = btn.dataset.lfilter; syncControls(); renderLeague(); });
