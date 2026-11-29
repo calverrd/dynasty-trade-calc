@@ -170,10 +170,12 @@ def build(y):
     # play-by-play: long TDs (40+/50+) and dropbacks (for routes)
     long_td = None
     drop = None
+    pbp_fum = None
     pbp_path = os.path.join(RAW, f"play_by_play_{y}.csv.gz")
     if get(EXTRA["pbp"](y), pbp_path, optional=True):
         use = ["game_id", "play_id", "week", "season_type", "yards_gained", "pass_touchdown", "rush_touchdown",
-               "passer_player_id", "receiver_player_id", "rusher_player_id", "qb_dropback"]
+               "passer_player_id", "receiver_player_id", "rusher_player_id", "qb_dropback",
+               "fumble", "fumble_lost", "fumbled_1_player_id", "fumbled_2_player_id"]
         pbp = pd.read_csv(pbp_path, usecols=lambda c: c in use, low_memory=False)
         pbp = pbp[pbp.season_type == "REG"]
         yds = pd.to_numeric(pbp.yards_gained, errors="coerce").fillna(0)
@@ -187,10 +189,27 @@ def build(y):
         for p in parts:
             long_td = p if long_td is None else long_td.merge(p, on=["id", "w"], how="outer")
         drop = pbp[pbp.qb_dropback == 1][["game_id", "play_id", "week"]]
+        # Fumbles from play-by-play: the weekly stats leave out fumbles on kick and punt returns, which Sleeper scores
+        # (fumble lost = the fumbler's team lost it). Replaces fum / fl for every player with pbp coverage.
+        if {"fumbled_1_player_id", "fumble_lost"} <= set(pbp.columns):
+            fparts = []
+            for c in ("fumbled_1_player_id", "fumbled_2_player_id"):
+                if c in pbp.columns:
+                    f = pbp.dropna(subset=[c])
+                    fparts.append(pd.DataFrame({"id": f[c], "w": f.week.astype(int), "fum_p": 1,
+                                                "fl_p": pd.to_numeric(f.fumble_lost, errors="coerce").fillna(0).astype(int) if c == "fumbled_1_player_id" else 0}))
+            if fparts:
+                fb = pd.concat(fparts).groupby(["id", "w"])[["fum_p", "fl_p"]].sum().reset_index()
+                pbp_fum = fb
     else:
         print(f"  {y}: no play-by-play; long-TD bonuses and routes left at 0")
     if long_td is not None:
         d = d.merge(long_td, on=["id", "w"], how="left")
+    if pbp_fum is not None:
+        d = d.merge(pbp_fum, on=["id", "w"], how="left")
+        d["fum"] = d.fum_p.fillna(0)
+        d["fl"] = d.fl_p.fillna(0)
+        d = d.drop(columns=["fum_p", "fl_p"])
 
     # routes (past seasons): participation offense players on dropbacks
     if drop is not None and FINAL.get(y):
