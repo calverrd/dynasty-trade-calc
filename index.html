@@ -40,6 +40,8 @@
     .dark .pos-TE { background: rgba(245, 158, 11, 0.22); color: #fbbf24; }
     .pos-PICK { background: rgba(139, 92, 246, 0.14); color: #7c3aed; }
     .dark .pos-PICK { background: rgba(139, 92, 246, 0.22); color: #a78bfa; }
+    /* Phones: once you scroll, the header keeps only the title row and the tabs (league, source and sliders come back at the top) */
+    @media (max-width: 639px) { header.hdr-compact [data-hdr-extra] { display: none !important; } }
   </style>
 </head>
 <body class="bg-[#f4f6f9] dark:bg-[#0d1015] text-[#111827] dark:text-[#eef2f6] min-h-screen antialiased">
@@ -58,11 +60,11 @@
               <h1 id="headerTitle" class="text-sm sm:text-base font-extrabold tracking-tight truncate">Planet of the DynastyIM Apes</h1>
               <span id="syncPill" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25">Ready</span>
             </div>
-            <p id="headerSubtitle" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] truncate">12-Team · Superflex · 1.0 PPR · 0.5 TEP · Start 11</p>
+            <p id="headerSubtitle" data-hdr-extra class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] truncate">12-Team · Superflex · 1.0 PPR · 0.5 TEP · Start 11</p>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 flex-wrap">
+        <div data-hdr-extra class="flex items-center gap-1.5 flex-wrap">
           <select id="leagueSel" aria-label="Select Sleeper League"
             class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[190px] sm:max-w-[230px] truncate cursor-pointer">
           </select>
@@ -95,7 +97,7 @@
           <a href="#about" data-tab="about" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">How it works</a>
         </nav>
 
-        <div class="flex flex-wrap items-center gap-2 text-xs">
+        <div data-hdr-extra class="flex flex-wrap items-center gap-2 text-xs">
           <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]">
             <button type="button" data-src="blend" class="src-btn px-2 py-1 font-semibold cursor-pointer">Blend</button>
             <button type="button" data-src="ktc" class="src-btn px-2 py-1 font-semibold cursor-pointer">KTC</button>
@@ -457,12 +459,18 @@
 
     <!-- ==================== TAB 4: SCOUT & WAIVERS (RADAR + FREE AGENTS) ==================== -->
     <section id="view-scout" class="hidden space-y-4">
+      <nav class="sm:hidden flex gap-1.5 overflow-x-auto text-[11px] font-bold" aria-label="Jump to section">
+        <a href="#scoutBuys" data-scoutjump="scoutBuys" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Buys &amp; sells</a>
+        <a href="#scoutMovers" data-scoutjump="scoutMovers" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Movers</a>
+        <a href="#scoutStash" data-scoutjump="scoutStash" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Stashes</a>
+        <a href="#scoutWaivers" data-scoutjump="scoutWaivers" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Waivers</a>
+      </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
         <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells — one list:</strong> every backtested signal on the site (WR BUY, Year 2 JUMPED, CHEAP / PRICEY, SELL NOW / SELL WINDOW) with each player's odds of 12+ and 14+ PPG and his class average. Buys are on other rosters, sells on yours; tick Whole league to see everyone. Open "What each signal is worth" for the backtest numbers.</li><li><strong>Risers and Fallers:</strong> the biggest recent value moves on rostered players in your league.</li><li><strong>Backfield Stash Alerts:</strong> free-agent RB2s behind aging starters, worth a bench spot before the starter gets hurt or falls off.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
       </details>
       <!-- Buys & sells: every backtested signal on the site in one list, with each player's odds -->
-      <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
+      <div id="scoutBuys" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3 scroll-mt-14">
         <div class="flex flex-wrap items-start justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold">📋 Buys &amp; sells — one list</h2>
@@ -489,15 +497,22 @@
       </div>
 
       <!-- Risers & Fallers -->
-      <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
+      <div id="scoutMovers" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3 scroll-mt-14">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div>
-            <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">📈 Risers &amp; Fallers (League Rosters)</h2>
-            <p id="moversSub" class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Biggest KTC value changes for rostered players. Click a player for his graphs.</p>
+            <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">📈 Risers &amp; Fallers</h2>
+            <p id="moversSub" class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Biggest value changes. Click a player for his graphs.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+          <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Whose players">
+            <button type="button" data-mwho="all" class="movers-who px-2.5 py-1.5 font-semibold cursor-pointer">All</button>
+            <button type="button" data-mwho="me" class="movers-who px-2.5 py-1.5 font-semibold cursor-pointer">My team</button>
+            <button type="button" data-mwho="fa" class="movers-who px-2.5 py-1.5 font-semibold cursor-pointer">Free agents</button>
           </div>
           <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]">
             <button type="button" data-movers="7" class="movers-btn px-2.5 py-1.5 font-semibold cursor-pointer">7 days</button>
             <button type="button" data-movers="30" class="movers-btn px-2.5 py-1.5 font-semibold cursor-pointer">30 days</button>
+          </div>
           </div>
         </div>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
@@ -507,7 +522,7 @@
       </div>
 
       <!-- Backfield stash alerts -->
-      <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5">
+      <div id="scoutStash" class="scroll-mt-14 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5">
         <div>
           <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">🧲 Backfield Stash Alerts</h2>
           <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Unrostered RB2s behind starters aged 27+ (the age RBs usually fall off). Next-man-up is ranked by value, not the official depth chart.</p>
@@ -516,7 +531,7 @@
       </div>
 
       <!-- Best Available Free Agents / Waiver Scanner -->
-      <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
+      <div id="scoutWaivers" class="scroll-mt-14 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">🔎 Best Available Free Agents (Waiver Scanner)</h2>
@@ -1011,7 +1026,7 @@
       'Depth Committee': ['James Conner', 'Kareem Hunt', 'Nick Chubb', 'Josh Jacobs', 'Miles Sanders', 'Damien Harris', 'Alexander Mattison', 'Cam Akers', 'Zack Moss', 'Javonte Williams', 'Trey Sermon', 'James Cook', 'Brian Robinson', 'Tyrion Davis-Price', 'Zach Charbonnet', 'Tyjae Spears', 'Tank Bigsby', 'Kendre Miller', 'Blake Corum', 'Trey Benson', 'Jonathon Brooks', 'MarShawn Lloyd', 'TreVeyon Henderson', 'Quinshon Judkins', 'RJ Harvey', 'Kaleb Johnson', 'Jadarian Price', 'Kaelon Black'],
       'Clogger Bellcow': ['Jeremy McNichols', 'Eno Benjamin', 'Kenneth Gainwell', 'Deuce Vaughn'],
       'Clogger Workhorse': ['Aaron Jones', 'Tony Pollard', 'Justice Hill', 'Chuba Hubbard', 'Kyren Williams', 'Tyler Allgeier', 'Tyler Badie', 'Isaiah Spiller', 'Evan Hull', 'DeWayne McBride', 'Bucky Irving', 'Braelon Allen', 'Dylan Laube', 'Cam Skattebo', 'Ollie Gordon', 'LeQuint Allen', 'Tahj Brooks', 'Damien Martinez'],
-      'Clogger Committee': ['Latavius Murray', 'Samaje Perine', 'Jamaal Williams', 'Ty Johnson', 'Joshua Kelley', 'DeeJay Dallas', 'Rhamondre Stevenson', 'Michael Carter', 'Elijah Mitchell', 'Kene Nwangwu', 'Khalil Herbert', 'Chris Evans', 'Isiah Pacheco', 'Jerome Ford', 'Dameon Pierce', 'Zamir White', 'Hassan Haskins', 'Pierre Strong', 'Ty Chandler', 'Chase Brown', 'Chris Rodriguez', 'Roschon Johnson', 'Israel Abanikanda', 'Eric Gray', 'Zach Evans', 'Kenny McIntosh', 'Tyrone Tracy', 'Kimani Vidal', 'Jaylen Wright', 'Isaiah Davis', 'Ray Davis', 'Audric Estime', 'Will Shipley', 'Isaac Guerendo', 'Rasheen Ali', 'Keilan Robinson', 'Jase McClellan', 'Jawhar Jordan', 'Bhayshul Tuten', 'Kyle Monangai', 'Woody Marks', 'Jacory Croskey-Merritt', 'Dylan Sampson', 'Devin Neal', 'Brashard Smith', 'Jaydon Blue', 'Trevor Etienne', 'DJ Giddens', 'Jordan James', 'Jarquez Hunter', 'Phil Mafah', 'Kalel Mullings', 'Mike Washington', 'Jonah Coleman', 'Emmett Johnson', 'Nicholas Singleton', 'Kaytron Allen', 'Demond Claiborne', 'Seth McGowan', 'Adam Randall', 'Jamarion Miller'],
+      'Clogger Committee': ['Travis Homer', 'Latavius Murray', 'Samaje Perine', 'Jamaal Williams', 'Ty Johnson', 'Joshua Kelley', 'DeeJay Dallas', 'Rhamondre Stevenson', 'Michael Carter', 'Elijah Mitchell', 'Kene Nwangwu', 'Khalil Herbert', 'Chris Evans', 'Isiah Pacheco', 'Jerome Ford', 'Dameon Pierce', 'Zamir White', 'Hassan Haskins', 'Pierre Strong', 'Ty Chandler', 'Chase Brown', 'Chris Rodriguez', 'Roschon Johnson', 'Israel Abanikanda', 'Eric Gray', 'Zach Evans', 'Kenny McIntosh', 'Tyrone Tracy', 'Kimani Vidal', 'Jaylen Wright', 'Isaiah Davis', 'Ray Davis', 'Audric Estime', 'Will Shipley', 'Isaac Guerendo', 'Rasheen Ali', 'Keilan Robinson', 'Jase McClellan', 'Jawhar Jordan', 'Bhayshul Tuten', 'Kyle Monangai', 'Woody Marks', 'Jacory Croskey-Merritt', 'Dylan Sampson', 'Devin Neal', 'Brashard Smith', 'Jaydon Blue', 'Trevor Etienne', 'DJ Giddens', 'Jordan James', 'Jarquez Hunter', 'Phil Mafah', 'Kalel Mullings', 'Mike Washington', 'Jonah Coleman', 'Emmett Johnson', 'Nicholas Singleton', 'Kaytron Allen', 'Demond Claiborne', 'Seth McGowan', 'Adam Randall', 'Jamarion Miller'],
 
       // ---- WR (Size-Adjusted) ----
       'Cornerstone Alpha Hog': ['JaMarr Chase'],
@@ -1147,7 +1162,17 @@
     // bucket (no bar for value-based guesses).
     let BUCKET_BAR = null;
     fetch(`./data/bucket-stats.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d && d.buckets) { BUCKET_BAR = d.buckets; sendDraftCtx(); try { if (st.pm && st.pm.id != null) renderPlayerModal(); } catch (e) { /* not open */ } }
+      if (d && d.buckets) {
+        BUCKET_BAR = d.buckets;
+        // the explorer's bucket file is the source of truth for hit / 2+ season / repeat rates (the table above is
+        // only a fallback until it loads), so every tab shows the same numbers as Profile Buckets
+        Object.entries(d.buckets).forEach(([k, b]) => {
+          const nm = k.split('|')[1];
+          if (BUCKET_STATS[nm] && b) BUCKET_STATS[nm] = { ...BUCKET_STATS[nm], hit: b.hit ?? BUCKET_STATS[nm].hit, rep2: b.twoPlus ?? BUCKET_STATS[nm].rep2, cond: b.rep ?? BUCKET_STATS[nm].cond };
+        });
+        sendDraftCtx();
+        try { if (P.length) all(); } catch (e) { /* not ready yet */ }
+      }
     }).catch(() => {});
     function bucketBar(p) {
       if (!p || p.pick || !BUCKET_BAR) return '';
@@ -2100,6 +2125,7 @@
         name: d.name || `Sleeper League ${leagueId}`,
         numTeams: Number(d.total_rosters) || 12,
         rosterCap: (d.roster_positions || []).filter(s => s !== 'IR' && s !== 'TAXI').length || null,   // starters + bench
+        irSlots: (d.roster_positions || []).filter(s => s === 'IR').length,
         isSf,
         ppr: typeof sc.rec === 'number' ? sc.rec : 1,
         tep: typeof sc.bonus_rec_te === 'number' ? sc.bonus_rec_te : 0,
@@ -3654,9 +3680,7 @@
             const active = (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
             const open = Math.max(0, activeLeague.rosterCap - active), cuts = Math.max(0, net - open);
             if (cuts) {
-              const lu = new Set(solveLineup(ctx.afterIds[k]).filled.map(f => f.id));
-              const pool = ctx.afterIds[k].filter(id => !lu.has(id) && !inPl.some(p => p.id === id) && !(t.res || []).includes(id) && !(t.tx || []).includes(id))
-                .sort((p, q) => (V[p] || 0) - (V[q] || 0)).slice(0, cuts);
+              const pool = benchCutOrder(k, ctx.afterIds[k], archMode(A0), inPl.map(p => p.id)).slice(0, cuts);
               const cost = pool.reduce((s0, id) => s0 + (V[id] || 0), 0);
               if (pool.length) add(-Math.min(6, cost / maxT * 100 * 0.6), `Has to cut ${pool.map(id => P[id]?.name).filter(Boolean).join(', ')} to make room (${fmt(cost)} value).`, 'roster');
             } else if (net > 0) add(0, `Has ${open} open roster spot${open === 1 ? '' : 's'}, so no cuts needed.`, 'roster');
@@ -4914,6 +4938,19 @@
       const auto = arch === 'contender' ? 'compete' : arch === 'rebuild' ? 'rebuild' : 'balanced';
       return { mode: pick === 'auto' ? auto : pick, auto, pick, arch };
     }
+    // Shared "who goes" ranking for a full roster: bench players (not starting, not IR / taxi, not just acquired), lowest first.
+    // Compete: the higher of this-season and dynasty value (a stash with little redraft value is never cut before a low vet);
+    // Rebuild: value in about 2 years; Balanced: dynasty value. Used by the waiver drop line and the trade card's cut check.
+    function benchCutOrder(teamKey, ids, mode, keepIds) {
+      const t = T[teamKey] || {}, res = new Set(t.res || []), tx = new Set(t.tx || []), keep = new Set(keepIds || []);
+      const lu = new Set(solveLineup(ids).filled.map(f => f.id));
+      const twoYr = id => { const p = P[id], v = V[id] || 0, a = Number(p.age) || 0; return a ? v * ageMult(p.pos, a) * ageMult(p.pos, a + 1) : v; };
+      const keyFn = mode === 'compete' ? (id => Math.max(HAS_RDV() ? (P[id].rdv || 0) : 0, V[id] || 0)) : mode === 'rebuild' ? twoYr : (id => V[id] || 0);
+      return ids.filter(id => P[id] && !P[id].pick && !lu.has(id) && !res.has(id) && !tx.has(id) && !keep.has(id))
+        .sort((a, b) => keyFn(a) - keyFn(b) || (Number(P[b].age) || 0) - (Number(P[a].age) || 0));
+    }
+    function irOpenSlots(teamKey) { const n = Number(activeLeague.irSlots) || 0; return n ? Math.max(0, n - ((T[teamKey] || {}).res || []).length) : 0; }
+    const archMode = a => a === 'contender' ? 'compete' : a === 'rebuild' ? 'rebuild' : 'balanced';
     // One line above the list: who you'd likely drop for an add, by mode (IR and taxi players never count)
     function renderWaiverDrop(mode) {
       const el = document.getElementById('waiverDrop');
@@ -4923,18 +4960,14 @@
       const res = new Set(t.res || []), tx = new Set(t.tx || []);
       const active = (t.ids || []).filter(id => !res.has(id) && !tx.has(id));
       const open = activeLeague.rosterCap ? activeLeague.rosterCap - active.length : null;
-      const lu = new Set(solveLineup(t.ids || []).filled.map(f => f.id));
-      const bench = active.filter(id => !lu.has(id) && P[id] && !P[id].pick);
-      const twoYr = id => { const p = P[id], v = V[id] || 0, a = Number(p.age) || 0; return a ? v * ageMult(p.pos, a) * ageMult(p.pos, a + 1) : v; };
-      // Compete: the higher of this-season and dynasty value, so a stash with little redraft value is never cut before a low-value vet
-      const keyFn = mode === 'compete' ? (id => Math.max(HAS_RDV() ? (P[id].rdv || 0) : 0, V[id] || 0)) : mode === 'rebuild' ? twoYr : (id => V[id] || 0);
-      const low = bench.slice().sort((a, b) => keyFn(a) - keyFn(b) || (Number(P[b].age) || 0) - (Number(P[a].age) || 0))[0];
+      const low = benchCutOrder(ME, t.ids || [], mode)[0];
+      const irOpen = irOpenSlots(ME);
       const lbl = { compete: 'lowest value now or long-term', rebuild: 'lowest value in 2 years', balanced: 'lowest dynasty value' }[mode];
       const nmMode = { compete: 'Compete', rebuild: 'Rebuild', balanced: 'Balanced' }[mode];
       el.classList.remove('hidden');
       el.innerHTML = open != null && open > 0
-        ? `<strong>${open} open roster spot${open === 1 ? '' : 's'}</strong>: you can add without dropping anyone.`
-        : low ? `<strong>Likely drop (${nmMode}):</strong> ${esc(P[low].name)} (${P[low].pos}${P[low].age ? `, ${Number(P[low].age).toFixed(0)}` : ''}), your ${lbl} on the bench. IR and taxi players aren't counted.`
+        ? `<strong>${open} open roster spot${open === 1 ? '' : 's'}</strong>: you can add without dropping anyone.${irOpen ? ` Plus <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong> for a player tagged as out (if Sleeper allows him there).` : ''}`
+        : low ? `<strong>Likely drop (${nmMode}):</strong> ${esc(P[low].name)} (${P[low].pos}${P[low].age ? `, ${Number(P[low].age).toFixed(0)}` : ''}), your ${lbl} on the bench. IR and taxi players aren't counted. The trade card uses the same rule for cuts.${irOpen ? ` You also have <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong>: a player tagged as out can go there with no drop (if Sleeper allows him).` : ''}`
         : 'No bench players to drop.';
     }
     function syncWaiverMode() {
@@ -4946,6 +4979,9 @@
         : `${W.mode === 'compete' && !HAS_RDV() ? 'Redraft values unavailable, so Compete ranks by dynasty value. ' : ''}<button type="button" id="wmodeAuto" class="underline cursor-pointer">Back to auto (${{ compete: 'Compete', rebuild: 'Rebuild', balanced: 'Balanced' }[W.auto]})</button>`;
     }
 
+    // Phones: long Scout lists show their top rows with a "Show all" button
+    function scoutCap(key, full, phone) { return window.innerWidth < 640 && !(st.scoutAll || {})[key] ? phone : full; }
+    function scoutMore(key, n) { return `<button type="button" data-scoutall="${key}" class="w-full py-1.5 rounded-lg text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-dashed border-blue-500/40 hover:bg-blue-500/10 cursor-pointer">Show all ${n}</button>`; }
     // 11B. SCOUT & WAIVERS RENDERER (FREE AGENTS)
     // ============================================================================
     function renderScout() {
@@ -4954,7 +4990,7 @@
       if (wBody) {
         const wq = normName(st.waiverQ);
         const W = waiverMode();
-        const mode = W.mode, tags = new Map(), score = new Map();
+        const mode = W.mode, tags = new Map(), score = new Map(), irOpen = owners.length && T[ME] ? irOpenSlots(ME) : 0;
         const pool = P.filter(p => {
           if (p.pick || OWN[p.id]) return false;
           if (st.waiverPos !== 'ALL' && p.pos !== st.waiverPos) return false;
@@ -4991,13 +5027,13 @@
                 const list = DEPTH.teams[p.team] || [], mine = myStartRB.find(r => r.team === p.team);
                 if (mine && list.findIndex(e => e.sid === String(p.sid || p.sleeperId || '')) === 1) { sc *= 1.15; cuff = true; tg.push([`Handcuff to ${mine.name}`, 'sky']); }
               }
-              if (out) { sc *= 0.3; tg.push([`${out.replace(/^currently /, '')}: no help this season`, 'rose']); }
+              if (out) { sc *= 0.3; tg.push([`${out.replace(/^currently /, '')}: no help this season`, 'rose']); if (irOpen) tg.push(['Open IR slot: stash with no drop', 'sky']); }
               if (live && !hasR) sc = (cuff ? -1e6 : -2e6) + sc;   // lower tier; your handcuffs lead it
             } else {
               sc = age ? v * ageMult(p.pos, age) * ageMult(p.pos, age + 1) : v;   // value in about 2 years
               const old = age && age >= (TAKE_OLD_AGE[p.pos] || 99);
               if (old) { sc *= 0.4; tg.push(['Aging vet', 'rose']); }
-              if (out && !old) tg.push(['IR stash', 'sky']);
+              if (out && !old) tg.push([irOpen ? 'IR stash · open IR slot, no drop' : 'IR stash', 'sky']);
               const y = cls.get(p.id);
               if (y && SIGNALS && y === SIGNALS.season) tg.push(['Rookie', 'emerald']);
               else if (y && SIGNALS && y === SIGNALS.season - 1) tg.push(['Yr 2', 'emerald']);
@@ -5020,7 +5056,7 @@
         } else {
           const tierBreak = mode === 'compete' && HAS_RDV() && st.waiverSort !== 'trend' ? fas.slice(0, 50).findIndex(p => !(p.rdv > 0)) : -1;
           const divider = `<tr><td colspan="5" class="py-1.5 px-2 text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae] bg-[#f6f7f9] dark:bg-[#0f1216]">${tierBreak === 0 ? 'No free agent here has a FantasyCalc redraft value (common in deep leagues): ranked by dynasty value, your RB handcuffs first.' : 'No redraft value below: no active redraft market, so ranked by dynasty value, your RB handcuffs first.'}</td></tr>`;
-          wBody.innerHTML = fas.slice(0, 50).map((p, idx) => (idx === tierBreak ? divider : '') + (() => {
+          wBody.innerHTML = fas.slice(0, scoutCap('w', 50, 12)).map((p, idx) => (idx === tierBreak ? divider : '') + (() => {
             let note = 'Depth stash';
             if (p.pos === 'QB' && useSfValues(activeLeague)) note = 'High-scarcity QB stash';
             else if (p.age && p.age <= 24.5) note = `Young upside (Age ${Number(p.age).toFixed(1)})`;
@@ -5045,7 +5081,7 @@
               <td class="py-2 pr-2 hidden md:table-cell text-xs text-[#5d6672] dark:text-[#98a2ae]">${esc(note)}</td>
               <td class="py-2 pl-2 text-right"><div class="font-extrabold">${fmt(V[p.id])}</div>${sub ? `<div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">${sub}</div>` : ''}</td>
             </tr>`;
-          })()).join('');
+          })()).join('') + (Math.min(fas.length, 50) > scoutCap('w', 50, 12) ? `<tr><td colspan="5" class="py-2 text-center">${scoutMore('w', Math.min(fas.length, 50))}</td></tr>` : '');
         }
       }
     }
@@ -5054,12 +5090,15 @@
       const rEl = document.getElementById('risersList'), fEl = document.getElementById('fallersList');
       if (!rEl || !fEl) return;
       const days = Number(st.moversDays || 7);
-      const rostered = P.filter(p => !p.pick && OWN[p.id]);
+      const who = st.moversWho || 'all';
+      // players worth 1,000+ (now or at the start of the window), so cheap backups' jumps don't fill the list
+      const pool0 = P.filter(p => !p.pick && (who === 'fa' ? !OWN[p.id] : who === 'me' ? OWN[p.id] === ME : true));
       const lm = listMode();
-      let rows = rostered.map(p => ({ p, t: trendWindow(p, days, lm) })).filter(x => x.t && x.t.delta);
+      let rows = pool0.map(p => ({ p, t: trendWindow(p, days, lm) })).filter(x => x.t && x.t.delta && Math.max(V[x.p.id] || 0, (V[x.p.id] || 0) - x.t.delta) >= 1000);
+      const rostered = pool0;
       let src = 'ktc';
       if (!rows.length) {
-        rows = rostered.filter(p => p.fcTrend30).map(p => ({ p, t: { delta: Math.round(p.fcTrend30), full: true } }));
+        rows = rostered.filter(p => p.fcTrend30 && Math.max(V[p.id] || 0, (V[p.id] || 0) - p.fcTrend30) >= 1000).map(p => ({ p, t: { delta: Math.round(p.fcTrend30), full: true } }));
         src = 'fc';
       }
       const sub = document.getElementById('moversSub');
@@ -5071,13 +5110,14 @@
       }
       const row = x => `<button type="button" data-player="${x.p.id}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs text-left cursor-pointer hover:border-blue-500/50">
           <span class="flex items-center gap-1.5 min-w-0">${posTag(x.p.pos)} <span class="font-semibold truncate">${esc(x.p.name)}</span> <span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] truncate">${esc(ownTxt(x.p.id))}</span></span>
-          <span class="font-extrabold shrink-0 ${x.t.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${x.t.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.t.delta))}${src === 'fc' ? ' <span class="font-semibold opacity-70">FC</span>' : ''}</span>
+          <span class="font-extrabold shrink-0 ${x.t.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${(() => { const base = (V[x.p.id] || 0) - x.t.delta; return base > 0 ? `<span class="font-semibold text-[10px] mr-1">${x.t.delta > 0 ? '+' : '−'}${Math.round(Math.abs(x.t.delta) / base * 100)}%</span>` : ''; })()}${x.t.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.t.delta))}${src === 'fc' ? ' <span class="font-semibold opacity-70">FC</span>' : ''}</span>
         </button>`;
       const ups = rows.filter(x => x.t.delta > 0).sort((a, b) => b.t.delta - a.t.delta).slice(0, 8);
       const downs = rows.filter(x => x.t.delta < 0).sort((a, b) => a.t.delta - b.t.delta).slice(0, 8);
       const empty = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-2">None yet.</div>';
       rEl.innerHTML = ups.length ? ups.map(row).join('') : empty;
       fEl.innerHTML = downs.length ? downs.map(row).join('') : empty;
+      document.querySelectorAll('.movers-who').forEach(b => { const on = b.dataset.mwho === who; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); });
       document.querySelectorAll('.movers-btn').forEach(b => {
         const act = Number(b.dataset.movers) === days;
         b.classList.toggle('bg-blue-600', act);
@@ -5310,12 +5350,12 @@
           <div class="min-w-0 space-y-0.5">
             <div class="flex flex-wrap items-center gap-1.5">${posTag(r.p.pos)}<button type="button" data-player="${r.p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(r.p.name)}</button><span class="text-[11px] font-bold ${MUTED}">${fmt(V[r.p.id])}</span>${r.cls ? `<span class="text-[10px] ${MUTED}" title="Draft class and round">${r.cls}</span>` : ''}${r.chips.map(([c, t]) => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c === 'MIXED' ? 'bg-amber-400/20 text-amber-800 dark:text-amber-300' : kind === 'buy' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}" title="${esc(t)}">${c} · ${esc(t)}</span>`).join('')}</div>
             <div class="text-[11px]">${r.odds || `<span class="${MUTED}">no model odds (he already has a 12+ season, or too few games)</span>`}</div>
-            ${owners.length ? `<div class="text-[10px] ${MUTED}">${r.o ? (r.o === ME ? 'Your roster' : `On ${esc(T[r.o]?.n || r.o)}`) : 'Free agent'}</div>` : ''}
+            ${owners.length ? `<div class="text-[10px] ${MUTED}">${r.o ? (r.o === ME ? 'Your roster' : `On ${esc(T[r.o]?.n || r.o)}${(() => { const a = T[r.o] ? teamArchetype(r.o).archetype : ''; return a === 'contender' ? ' (contender)' : a === 'rebuild' ? ' (rebuilding)' : a === 'retool' ? ' (retool)' : ''; })()}`) : 'Free agent'}</div>` : ''}
           </div>
           ${kind === 'buy' && r.o && r.o !== ME ? `<button type="button" data-acquire="${r.p.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shrink-0 cursor-pointer">Offer →</button>`
             : kind === 'sell' && r.o === ME ? `<button type="button" data-radaridea="${r.p.id}" data-radarteam="${esc(ME)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0 cursor-pointer">Find trades →</button>` : ''}
         </div>`;
-      const col = (title, list, kind, empty) => `<div class="space-y-2"><h3 class="text-xs font-extrabold uppercase tracking-wider ${kind === 'buy' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${title} <span class="${MUTED} font-semibold normal-case tracking-normal">(${list.length})</span></h3>${list.length ? list.slice(0, 15).map((r, i, a) => (i === 0 || a[i - 1].tier !== r.tier ? `<div class="pt-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${TIER[r.tier][kind === 'buy' ? 1 : 2]}">${TIER[r.tier][0]}</span></div>` : '') + row(r, kind)).join('') : `<div class="text-xs ${MUTED} py-2">${empty}</div>`}</div>`;
+      const col = (title, list, kind, empty) => `<div class="space-y-2"><h3 class="text-xs font-extrabold uppercase tracking-wider ${kind === 'buy' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${title} <span class="${MUTED} font-semibold normal-case tracking-normal">(${list.length})</span></h3>${list.length ? list.slice(0, scoutCap('bs', 15, 4)).map((r, i, a) => (i === 0 || a[i - 1].tier !== r.tier ? `<div class="pt-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${TIER[r.tier][kind === 'buy' ? 1 : 2]}">${TIER[r.tier][0]}</span></div>` : '') + row(r, kind)).join('') : `<div class="text-xs ${MUTED} py-2">${empty}</div>`}${list.length > scoutCap('bs', 15, 4) ? scoutMore('bs', Math.min(list.length, 15)) : ''}</div>`;
       if (!SIGNALS) { el.innerHTML = `<div class="text-xs ${MUTED} py-2 lg:col-span-2">Loading rookie signals…</div>`; return; }
       const who = winPick === 'auto' ? `Your team reads as ${{ rebuild: '<strong>rebuilding</strong>', contender: 'a <strong>contender</strong>', retool: '<strong>in between</strong> (Retool)' }[myArch] || '<strong>balanced</strong>'} (League tab rule)` : `Set to <strong>${myArch === 'rebuild' ? 'Rebuilder' : 'Contender'}</strong>`;
       const how = { rebuild: 'aging veterans move to the top of Sell and SELL WINDOW counts as Act now.', contender: 'rookies already scoring 12+ this season move up Buy (Act now), and SELL WINDOW veterans drop to Solid move (they still help this year).' }[myArch] || 'no reordering.';
@@ -5889,6 +5929,16 @@
     }
 
     function wireEvents() {
+      // phone header: compact after scrolling down, full again near the top (gap between the two avoids flicker)
+      const hdr = document.querySelector('header');
+      const hdrSync = () => {
+        if (!hdr) return;
+        if (window.innerWidth >= 640) { hdr.classList.remove('hdr-compact'); return; }
+        if (window.scrollY > 120) hdr.classList.add('hdr-compact');
+        else if (window.scrollY < 24) hdr.classList.remove('hdr-compact');
+      };
+      window.addEventListener('scroll', hdrSync, { passive: true });
+      window.addEventListener('resize', hdrSync);
       document.querySelectorAll('[data-tab]').forEach(a => {
         a.addEventListener('click', e => {
           e.preventDefault();
@@ -5923,6 +5973,7 @@
       document.getElementById('fairSlider')?.addEventListener('input', e => { st.fair = Number(e.target.value); all(); });
       document.getElementById('btnWaiverTrend')?.addEventListener('click', () => { st.waiverSort = st.waiverSort === 'trend' ? 'value' : 'trend'; syncControls(); renderScout(); });
       document.querySelectorAll('.movers-btn').forEach(b => b.addEventListener('click', () => { st.moversDays = Number(b.dataset.movers); renderMovers(); }));
+      document.querySelectorAll('.movers-who').forEach(b => b.addEventListener('click', () => { st.moversWho = b.dataset.mwho; renderMovers(); }));
       const playerModal = document.getElementById('playerModal');
       document.getElementById('btnClosePlayer')?.addEventListener('click', () => playerModal.classList.add('hidden'));
       playerModal?.addEventListener('click', e => {
@@ -6135,6 +6186,16 @@
           renderTradeHistory();
           return;
         }
+        const sj = e.target.closest('[data-scoutjump]');
+        if (sj) {
+          e.preventDefault();
+          const el = document.getElementById(sj.dataset.scoutjump), hd = document.querySelector('header');
+          // land just below the sticky page header
+          if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (hd ? hd.getBoundingClientRect().height : 0) - 8, behavior: 'smooth' });
+          return;
+        }
+        const saBtn = e.target.closest('[data-scoutall]');
+        if (saBtn) { st.scoutAll = st.scoutAll || {}; st.scoutAll[saBtn.dataset.scoutall] = true; renderScout(); try { renderBuySell(); } catch (err) {} return; }
         const smBtn = e.target.closest('[data-smartadd]');
         if (smBtn) { smartAddToCalc(Number(smBtn.dataset.smartadd)); return; }
         const ptBtn = e.target.closest('[data-ptier]');
