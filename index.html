@@ -6181,6 +6181,7 @@
     // STATS TAB: nflverse weekly rows (data/stats/YYYY.json), scored with the active league's own Sleeper rules
     // ============================================================================
     const STATS = { index: null, files: {}, loading: {}, err: '' };
+    let STATS_HEAT_TOTALS = true;   // color totals by their per-game rate (hover shows it)
     const STV = { season: null, view: 'season', week: null, pos: 'ALL', owner: 'all', minG: 4, q: '', sort: 'ppg', dir: -1, open: null, show: 50 };
     async function statsLoad(y) {
       if (y == null) {
@@ -6238,6 +6239,7 @@
       a.td = a.ptd + a.rtd + a.ctd; a.epag = a.g ? a.epa / a.g : 0; a.xfpg = a.g ? a.xfp / a.g : 0;
       a.tprr = a.rt ? a.tgt / a.rt : 0; a.yprr = a.rt ? a.cy / a.rt : 0; a.tps = a.snp ? a.tgt / a.snp : 0;
       a.cmpatt = a.att ? `${a.cmp}/${a.att}` : '';
+      if (a.g) ['car', 'ry', 'rtd', 'tgt', 'rec', 'cy', 'ctd', 'td', 'py', 'ptd', 'int', 'att'].forEach(k => { a[k + '_pg'] = a[k] / a.g; });
       return a;
     }
     function statsFmt(k, v) {
@@ -6293,7 +6295,8 @@
       });
       // heat: percentile within position among qualifying rows (3+ games in Season / Last 4, 20%+ snaps in a single week)
       const cols = [...(ST_COLS[STV.pos] || ST_COLS.ALL), ...((STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
-      const heatKeys = ['ppg', ...cols.filter(c => c[3]).map(c => c[0])];
+      const TOT = { car: 1, ry: 1, rtd: 1, tgt: 1, rec: 1, cy: 1, ctd: 1, td: 1, py: 1, ptd: 1, int: -1, cmpatt: 1 };
+      const heatKeys = ['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...(STATS_HEAT_TOTALS ? cols.filter(c => TOT[c[0]]).map(c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : [])];
       const qual = r => STV.view === 'week' ? r.a.snpp >= 20 : r.a.g >= 3;
       const pct = {};
       ['QB', 'RB', 'WR', 'TE'].forEach(ps => heatKeys.forEach(k => {
@@ -6303,9 +6306,14 @@
       const heat = (r, k) => {
         const vals = pct[r.pos + k], v = r.a[k];
         if (!qual(r) || !vals || vals.length < 5 || !(v > 0)) return '';
-        let i = 0; while (i < vals.length && vals[i] <= v) i++;
-        const p = i / vals.length;
-        return p >= 0.85 ? 'bg-emerald-500/30' : p >= 0.65 ? 'bg-emerald-500/12' : p <= 0.2 ? 'bg-rose-500/15' : '';
+        const flip = k === 'int_pg';   // fewer INTs is better
+        let lo = 0; while (lo < vals.length && vals[lo] < v) lo++;
+        let hi = lo; while (hi < vals.length && vals[hi] <= v) hi++;
+        let p = vals.length > 1 ? ((lo + hi - 1) / 2) / (vals.length - 1) : 0.5;   // 0 = lowest, 1 = highest
+        if (flip) p = 1 - p;
+        // full gradient: red (bottom) → clear (middle) → green (top); see-through so it reads in light and dark
+        const t = (p - 0.5) * 2;
+        return t >= 0 ? ` style="background-color:rgba(16,185,129,${(0.04 + 0.34 * t).toFixed(3)})"` : ` style="background-color:rgba(244,63,94,${(0.04 + 0.24 * -t).toFixed(3)})"`;
       };
       // a single game in the log: colored against the same position's per-game rates, when he played 20%+ of snaps
       const heatGame = (pos, a, k) => (a.snpp >= 20 || (!a.snpp && a.g)) ? heat({ pos, a: { ...a, g: 3, snpp: Math.max(a.snpp, 20) } }, k) : '';
@@ -6333,21 +6341,21 @@
         const one = x => statsAgg(r.pl, [x], sc, r.pos);
         return `<tr class="st-log"><td colspan="${4 + cols.length + (valCols ? 3 : 0)}" class="p-0"><div class="overflow-x-auto bg-[#f6f7f9] dark:bg-[#0f1216] p-2">
           <table class="text-[11px] w-max"><thead><tr class="text-[10px] uppercase text-[#5d6672] dark:text-[#98a2ae]"><th class="px-2 py-1 text-left">Wk</th>${lc.map(c => `<th class="px-2 py-1 text-right">${c[1]}</th>`).join('')}</tr></thead><tbody>
-          ${rowsW.map(x => { const a = one(x); return `<tr><td class="px-2 py-1 font-semibold">${x.w}</td>${lc.map(c => `<td class="px-2 py-1 text-right ${c[3] || c[0] === 'pts' ? heatGame(r.pos, a, c[0] === 'pts' ? 'ppg' : c[0]) : ''}">${c[0] === 'opp' ? esc(x.opp || '') : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')}
+          ${rowsW.map(x => { const a = one(x); return `<tr><td class="px-2 py-1 font-semibold">${x.w}</td>${lc.map(c => `<td class="px-2 py-1 text-right"${c[3] || c[0] === 'pts' ? heatGame(r.pos, a, c[0] === 'pts' ? 'ppg' : c[0]) : ''}>${c[0] === 'opp' ? esc(x.opp || '') : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')}
           <tr class="font-bold border-t border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td>${lc.map(c => `<td class="px-2 py-1 text-right">${c[0] === 'opp' ? `${r.a.g} G` : statsFmt(c[0], r.a[c[0]])}</td>`).join('')}</tr>
           </tbody></table></div></td></tr>`;
       };
       const body = shown.map((r, i) => `<tr class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]">
           <td class="st-pin px-2 py-1.5"><button type="button" data-statsopen="${esc(r.pl.gid)}" class="text-left font-semibold hover:underline cursor-pointer" title="Week-by-week log">${STV.open === r.pl.gid ? '▾' : '▸'} ${esc(r.pl.n)}</button><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${i + 1}. ${r.pos} · ${esc(r.team || '')}${tagOwn(r)}</div></td>
-          <td class="px-2 py-1.5 text-right">${r.a.g}</td><td class="px-2 py-1.5 text-right font-bold">${statsFmt('pts', r.a.pts)}</td><td class="px-2 py-1.5 text-right font-bold ${heat(r, 'ppg')}">${statsFmt('ppg', r.a.ppg)}</td>
-          ${cols.map(c => `<td class="px-2 py-1.5 text-right ${c[3] ? heat(r, c[0]) : ''}">${statsFmt(c[0], r.a[c[0]])}</td>`).join('')}
+          <td class="px-2 py-1.5 text-right">${r.a.g}</td><td class="px-2 py-1.5 text-right font-bold">${statsFmt('pts', r.a.pts)}</td><td class="px-2 py-1.5 text-right font-bold"${heat(r, 'ppg')}>${statsFmt('ppg', r.a.ppg)}</td>
+          ${cols.map(c => `<td class="px-2 py-1.5 text-right"${c[3] ? heat(r, c[0]) : STATS_HEAT_TOTALS && TOT[c[0]] ? heat(r, (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : ''}${STATS_HEAT_TOTALS && TOT[c[0]] && r.a.g ? ` title="${(r.a[(c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg'] || 0).toFixed(1)} per game"` : ''}>${statsFmt(c[0], r.a[c[0]])}</td>`).join('')}
           ${valCols ? `<td class="px-2 py-1.5 text-right">${r.vp ? fmt(V[r.pid] || 0) : '—'}</td><td class="px-2 py-1.5 text-right text-[11px]">${spTag(r)}</td><td class="px-2 py-1.5 text-right">${r.vp && r.own && r.own !== ME ? `<button type="button" data-smartadd="${r.pid}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600/12 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white cursor-pointer">+ Calc</button>` : r.vp && r.own === ME ? `<button type="button" data-smartadd="${r.pid}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600/12 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white cursor-pointer">+ Calc</button>` : ''}</td>` : ''}
         </tr>${STV.open === r.pl.gid ? logRow(r) : ''}`).join('');
       box.innerHTML = rowsOut.length
         ? `<table class="stats-tbl w-full min-w-max text-xs" style="border-collapse:separate;border-spacing:0"><thead>${head}</thead><tbody>${body}</tbody></table>${rowsOut.length > shown.length ? `<button type="button" data-statsmore="1" class="w-full py-2 text-xs font-bold border-t border-[#e3e6eb] dark:border-[#2a3039] cursor-pointer">Show more (${rowsOut.length - shown.length} more)</button>` : ''}`
         : `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">No players match these filters.</div>`;
       const note = document.getElementById('statsNote');
-      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): green top third, red bottom fifth.${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
+      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): red (low) to green (high), in a smooth gradient; totals are colored by their per-game rate (hover for it).${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
     }
     function wireStats() {
       document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
