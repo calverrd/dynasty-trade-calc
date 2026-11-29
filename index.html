@@ -2164,6 +2164,51 @@
     let FC_CAPPED = false;
     const ORD_NAME = ['', '1st', '2nd', '3rd', '4th', '5th'];
 
+    // ---- Stats: score nflverse weekly rows (data/stats/YYYY.json) with a league's own Sleeper scoring_settings ----
+    // Standard full PPR when no league is synced. Rows are the file's `cols` order, turned into objects by statsRowObj.
+    const STATS_STD_SC = { pass_yd: 0.04, pass_td: 4, pass_int: -2, pass_2pt: 2, rush_yd: 0.1, rush_td: 6, rush_2pt: 2, rec: 1, rec_yd: 0.1, rec_td: 6, rec_2pt: 2, fum_lost: -2 };
+    const STATS_LINEAR = { pass_cmp: 'cmp', pass_att: 'att', pass_yd: 'py', pass_td: 'ptd', pass_int: 'int', pass_2pt: 'p2', pass_fd: 'pfd',
+      rush_att: 'car', rush_yd: 'ry', rush_td: 'rtd', rush_2pt: 'r2', rush_fd: 'rfd',
+      rec: 'rec', rec_yd: 'cy', rec_td: 'ctd', rec_2pt: 'c2', rec_fd: 'cfd', fum: 'fum', fum_lost: 'fl', st_td: 'sttd',
+      pass_td_40p: 'ptd40', pass_td_50p: 'ptd50', rush_td_40p: 'rtd40', rush_td_50p: 'rtd50', rec_td_40p: 'ctd40', rec_td_50p: 'ctd50' };
+    // Per-game yardage bonuses. Sleeper lists them as ranges (100–199, 200+), so by default a 200-yard game earns only the
+    // 200+ bonus; STATS_BONUS_STACK = true pays both. To be confirmed against Sleeper's own weekly points.
+    let STATS_BONUS_STACK = false;
+    const STATS_BONUS = [['bonus_pass_yd_300', 'py', 300, 'bonus_pass_yd_400'], ['bonus_pass_yd_400', 'py', 400, null],
+      ['bonus_rush_yd_100', 'ry', 100, 'bonus_rush_yd_200'], ['bonus_rush_yd_200', 'ry', 200, null],
+      ['bonus_rec_yd_100', 'cy', 100, 'bonus_rec_yd_200'], ['bonus_rec_yd_200', 'cy', 200, null],
+      ['bonus_rush_rec_yd_100', 'rry', 100, 'bonus_rush_rec_yd_200'], ['bonus_rush_rec_yd_200', 'rry', 200, null]];
+    const STATS_NEXT_CUT = { bonus_pass_yd_400: 400, bonus_rush_yd_200: 200, bonus_rec_yd_200: 200, bonus_rush_rec_yd_200: 200 };
+    const STATS_POS_REC = { bonus_rec_te: 'TE', bonus_rec_rb: 'RB', bonus_rec_wr: 'WR' };
+    const STATS_OFF_RE = /^(pass_|rush_|rec($|_)|bonus_(pass|rush|rec|fd)|fum($|_lost)|st_td$)/;
+    function statsScoringOf(sc) {
+      const out = {};
+      Object.entries(sc || {}).forEach(([k, v]) => { if (typeof v === 'number' && v !== 0 && STATS_OFF_RE.test(k)) out[k] = v; });
+      return out;
+    }
+    // Offensive keys a league scores that the stats rows can't count (shown on the tab so a total is never silently off)
+    function statsScoringGaps(sc) {
+      const known = new Set([...Object.keys(STATS_LINEAR), 'pass_inc', ...STATS_BONUS.map(b => b[0]), ...Object.keys(STATS_POS_REC)]);
+      return Object.keys(sc || {}).filter(k => !known.has(k));
+    }
+    function statsRowObj(cols, row) { const o = {}; cols.forEach((c, i) => { o[c] = row[i]; }); return o; }
+    function statsPoints(r, pos, sc) {
+      sc = sc && Object.keys(sc).length ? sc : STATS_STD_SC;
+      let pts = 0;
+      for (const k in STATS_LINEAR) if (sc[k]) pts += sc[k] * (Number(r[STATS_LINEAR[k]]) || 0);
+      if (sc.pass_inc) pts += sc.pass_inc * Math.max(0, (Number(r.att) || 0) - (Number(r.cmp) || 0));
+      for (const k in STATS_POS_REC) if (sc[k] && pos === STATS_POS_REC[k]) pts += sc[k] * (Number(r.rec) || 0);
+      const rry = (Number(r.ry) || 0) + (Number(r.cy) || 0);
+      STATS_BONUS.forEach(([k, stat, cut, next]) => {
+        if (!sc[k]) return;
+        const v = stat === 'rry' ? rry : (Number(r[stat]) || 0);
+        if (v < cut) return;
+        if (!STATS_BONUS_STACK && next && sc[next] && v >= STATS_NEXT_CUT[next]) return;   // the higher range pays instead
+        pts += sc[k];
+      });
+      return Math.round(pts * 100) / 100;
+    }
+
     async function fetchSleeperLeagueMeta(leagueId) {
       const res = await fetch(`https://api.sleeper.app/v1/league/${leagueId}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -2181,6 +2226,7 @@
         isSf,
         ppr: typeof sc.rec === 'number' ? sc.rec : 1,
         tep: typeof sc.bonus_rec_te === 'number' ? sc.bonus_rec_te : 0,
+        sc: statsScoringOf(sc),   // the offensive scoring rules (nonzero only), for the Stats tab
         rounds: Number(d.settings?.draft_rounds) || 4,
         playoffWeekStart: Number(d.settings?.playoff_week_start) || 15,
         playoffTeams: Number(d.settings?.playoff_teams) || 6,
