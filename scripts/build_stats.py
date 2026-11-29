@@ -1,0 +1,277 @@
+#!/usr/bin/env python3
+"""Build the Stats tab's per-season files from nflverse.
+
+Usage: python scripts/build_stats.py RAW_DIR OUT_DIR [--rebuild]
+
+RAW_DIR is the folder fetch_nflverse.py fills (games.csv, players.csv, stats_player_week_YYYY.csv,
+snap_counts_YYYY.csv). This script downloads the few extra files it needs into the same folder, only for the
+seasons it builds: play-by-play (long-TD counts, and dropbacks for route counts), participation (route counts,
+past seasons only), ffopportunity expected points (xFP, optional) and the DynastyProcess player-ID table
+(gsis -> Sleeper ID).
+
+Writes OUT_DIR/YYYY.json (one row per player per regular-season game, QB/RB/WR/TE) and OUT_DIR/index.json.
+Raw box-score stats only: fantasy points are scored in the browser with each league's own Sleeper
+scoring_settings, so per-game bonuses (100-yard games, 50+ yard TDs) are counted from these rows.
+
+Past seasons are final once every regular-season game is played; a final season's file is never rewritten
+unless --rebuild is given. Each file is checked before it is written (rows present, no more than a 15% drop
+in players vs the file it replaces); a failed check leaves the old file in place and exits 1.
+
+Route counts ("routes (on-field dropbacks)") = dropbacks the player was on the field for, from nflverse
+participation x play-by-play. For TEs and RBs that includes snaps spent pass-blocking. Participation data
+is published after each season, so the current season has no routes.
+"""
+import gzip
+import json
+import math
+import os
+import sys
+import time
+import urllib.request
+from datetime import datetime, timezone
+
+import pandas as pd
+
+RAW, OUT = sys.argv[1], sys.argv[2]
+REBUILD = "--rebuild" in sys.argv
+FIRST = 2016                      # first season with participation (route) data
+POS = ("QB", "RB", "WR", "TE")
+MAX_DROP = 0.15
+MIN_FINAL = int(os.environ.get("STATS_MIN_FINAL", "400"))   # players a completed season must have (tests lower it)
+TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
+REL = "https://github.com/nflverse/nflverse-data/releases/download"
+EXTRA = {
+    "pbp": lambda y: f"{REL}/pbp/play_by_play_{y}.csv.gz",
+    "part": lambda y: f"{REL}/pbp_participation/pbp_participation_{y}.csv",
+    "ep": lambda y: f"https://github.com/ffverse/ffopportunity/releases/download/latest-data/ep_weekly_{y}.csv",
+}
+IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
+os.makedirs(OUT, exist_ok=True)
+
+# Columns of each weekly row, in order. Strings: tm, opp. Everything else is a number (0 when missing).
+COLS = ["w", "tm", "opp",
+        "cmp", "att", "py", "ptd", "int", "p2", "pfd",
+        "car", "ry", "rtd", "r2", "rfd",
+        "tgt", "rec", "cy", "ctd", "c2", "cfd",
+        "fum", "fl", "sttd",
+        "ptd40", "ptd50", "rtd40", "rtd50", "ctd40", "ctd50",
+        "snp", "snpp", "tsh", "ay", "aysh", "wopr", "epa", "xfp", "rt"]
+
+
+def get(url, path, optional=False):
+    """Download to path (kept for later runs in the same job). Returns False if optional and unavailable."""
+    if os.path.exists(path) and os.path.getsize(path) > 0:
+        return True
+    for attempt in range(4):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "dynasty-trade-calc-stats"})
+            with urllib.request.urlopen(req, timeout=180) as r, open(path, "wb") as f:
+                f.write(r.read())
+            return True
+        except Exception as e:  # noqa: BLE001
+            if optional and getattr(e, "code", None) == 404:
+                print(f"  (not available: {url})")
+                return False
+            if attempt == 3:
+                if optional:
+                    print(f"  (skipped after retries: {url}: {e})")
+                    return False
+                raise
+            print(f"  retry {url}: {e}")
+            time.sleep(5 * (attempt + 1))
+    return False
+
+
+def col(df, *names, default=0):
+    """First column that exists, as a numeric Series (missing -> default)."""
+    for n in names:
+        if n in df.columns:
+            return pd.to_numeric(df[n], errors="coerce").fillna(default)
+    return pd.Series(default, index=df.index, dtype="float64")
+
+
+def num(v, nd=0):
+    if v is None or (isinstance(v, float) and math.isnan(v)):
+        return 0
+    v = round(float(v), nd)
+    return int(v) if nd == 0 or v == int(v) else v
+
+
+# ------------------------------------------------------------ season status
+gm = pd.read_csv(f"{RAW}/games.csv", low_memory=False)
+gm = gm[(gm.game_type == "REG") & (gm.season >= FIRST)]
+played = gm[gm.home_score.notna()]
+CUR = int(played.season.max())
+FINAL = {int(s): bool(g.home_score.notna().all()) for s, g in gm.groupby("season")}
+
+# ------------------------------------------------------------ IDs: gsis -> pfr (snaps), gsis -> sleeper
+pl = pd.read_csv(f"{RAW}/players.csv", low_memory=False)
+pfr2gsis = pl[["pfr_id", "gsis_id"]].dropna().drop_duplicates("pfr_id")
+sleeper = {}
+ids_path = os.path.join(RAW, "db_playerids.csv")
+if get(IDS_URL, ids_path, optional=True):
+    ids = pd.read_csv(ids_path, low_memory=False, dtype=str)
+    if {"gsis_id", "sleeper_id"} <= set(ids.columns):
+        ids = ids.dropna(subset=["gsis_id", "sleeper_id"])
+        sleeper = dict(zip(ids.gsis_id, ids.sleeper_id.str.replace(r"\.0$", "", regex=True)))
+if "sleeper_id" in pl.columns:   # nflverse's own table, if it carries Sleeper IDs, fills any gaps
+    for g, s in pl[["gsis_id", "sleeper_id"]].dropna().itertuples(index=False):
+        sleeper.setdefault(g, str(s).replace(".0", ""))
+print(f"current season {CUR}; {len(sleeper)} gsis->Sleeper IDs")
+
+
+def old_file(y):
+    p = os.path.join(OUT, f"{y}.json")
+    try:
+        with open(p, encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return None
+
+
+def build(y):
+    wk = pd.read_csv(f"{RAW}/stats_player_week_{y}.csv", low_memory=False)
+    wk = wk[wk.season_type == "REG"].copy()
+    pos = wk["position"] if "position" in wk else wk.get("position_group")
+    wk = wk[pos.isin(POS)].copy()
+    team = wk["team"] if "team" in wk else wk.get("recent_team")
+    d = pd.DataFrame({
+        "id": wk.player_id, "w": col(wk, "week").astype(int),
+        "tm": team.replace(TEAM).fillna(""), "opp": (wk["opponent_team"] if "opponent_team" in wk else pd.Series("", index=wk.index)).replace(TEAM).fillna(""),
+        "cmp": col(wk, "completions"), "att": col(wk, "attempts"), "py": col(wk, "passing_yards"),
+        "ptd": col(wk, "passing_tds"), "int": col(wk, "passing_interceptions", "interceptions"),
+        "p2": col(wk, "passing_2pt_conversions"), "pfd": col(wk, "passing_first_downs"),
+        "car": col(wk, "carries"), "ry": col(wk, "rushing_yards"), "rtd": col(wk, "rushing_tds"),
+        "r2": col(wk, "rushing_2pt_conversions"), "rfd": col(wk, "rushing_first_downs"),
+        "tgt": col(wk, "targets"), "rec": col(wk, "receptions"), "cy": col(wk, "receiving_yards"),
+        "ctd": col(wk, "receiving_tds"), "c2": col(wk, "receiving_2pt_conversions"), "cfd": col(wk, "receiving_first_downs"),
+        "fum": col(wk, "sack_fumbles") + col(wk, "rushing_fumbles") + col(wk, "receiving_fumbles"),
+        "fl": col(wk, "sack_fumbles_lost") + col(wk, "rushing_fumbles_lost") + col(wk, "receiving_fumbles_lost"),
+        "sttd": col(wk, "special_teams_tds"),
+        "tsh": col(wk, "target_share"), "ay": col(wk, "receiving_air_yards"), "aysh": col(wk, "air_yards_share"),
+        "wopr": col(wk, "wopr"),
+        "epa": col(wk, "passing_epa") + col(wk, "rushing_epa") + col(wk, "receiving_epa"),
+    })
+    meta = {r.player_id: (r.player_display_name if "player_display_name" in wk else r.player_name, p)
+            for r, p in zip(wk.itertuples(index=False), pos.loc[wk.index])}
+
+    # snaps (PFR ids -> gsis)
+    try:
+        sn = pd.read_csv(f"{RAW}/snap_counts_{y}.csv", low_memory=False)
+        sn = sn[sn.game_type == "REG"].merge(pfr2gsis, left_on="pfr_player_id", right_on="pfr_id", how="inner")
+        sn = sn.drop_duplicates(["gsis_id", "week"])
+        pct = pd.to_numeric(sn.offense_pct, errors="coerce").fillna(0)
+        sn = pd.DataFrame({"id": sn.gsis_id, "w": sn.week.astype(int), "snp": pd.to_numeric(sn.offense_snaps, errors="coerce").fillna(0),
+                           "snpp": (pct * 100 if pct.max() <= 1.5 else pct)})
+        d = d.merge(sn, on=["id", "w"], how="left")
+    except FileNotFoundError:
+        d["snp"], d["snpp"] = 0, 0
+
+    # play-by-play: long TDs (40+/50+) and dropbacks (for routes)
+    long_td = None
+    drop = None
+    pbp_path = os.path.join(RAW, f"play_by_play_{y}.csv.gz")
+    if get(EXTRA["pbp"](y), pbp_path, optional=True):
+        use = ["game_id", "play_id", "week", "season_type", "yards_gained", "pass_touchdown", "rush_touchdown",
+               "passer_player_id", "receiver_player_id", "rusher_player_id", "qb_dropback"]
+        pbp = pd.read_csv(pbp_path, usecols=lambda c: c in use, low_memory=False)
+        pbp = pbp[pbp.season_type == "REG"]
+        yds = pd.to_numeric(pbp.yards_gained, errors="coerce").fillna(0)
+        parts = []
+        for flag, who, key in (("pass_touchdown", "passer_player_id", "ptd"), ("pass_touchdown", "receiver_player_id", "ctd"),
+                               ("rush_touchdown", "rusher_player_id", "rtd")):
+            for cut in (40, 50):
+                hit = pbp[(pbp[flag] == 1) & (yds >= cut)].dropna(subset=[who])
+                if len(hit):
+                    parts.append(hit.groupby([who, "week"]).size().rename(f"{key}{cut}").reset_index().rename(columns={who: "id", "week": "w"}))
+        for p in parts:
+            long_td = p if long_td is None else long_td.merge(p, on=["id", "w"], how="outer")
+        drop = pbp[pbp.qb_dropback == 1][["game_id", "play_id", "week"]]
+    else:
+        print(f"  {y}: no play-by-play; long-TD bonuses and routes left at 0")
+    if long_td is not None:
+        d = d.merge(long_td, on=["id", "w"], how="left")
+
+    # routes (past seasons): participation offense players on dropbacks
+    if drop is not None and FINAL.get(y):
+        part_path = os.path.join(RAW, f"pbp_participation_{y}.csv")
+        if get(EXTRA["part"](y), part_path, optional=True):
+            pt = pd.read_csv(part_path, usecols=lambda c: c in ("nflverse_game_id", "play_id", "offense_players"), low_memory=False)
+            pt = pt.merge(drop, left_on=["nflverse_game_id", "play_id"], right_on=["game_id", "play_id"])
+            pt = pt.dropna(subset=["offense_players"]).assign(id=lambda x: x.offense_players.str.split(";")).explode("id")
+            rt = pt.groupby(["id", "week"]).size().rename("rt").reset_index().rename(columns={"week": "w"})
+            d = d.merge(rt, on=["id", "w"], how="left")
+
+    # expected fantasy points (optional)
+    ep_path = os.path.join(RAW, f"ep_weekly_{y}.csv")
+    if get(EXTRA["ep"](y), ep_path, optional=True):
+        ep = pd.read_csv(ep_path, low_memory=False)
+        xcol = next((c for c in ("total_fantasy_points_exp", "fantasy_points_ppr_exp") if c in ep.columns), None)
+        if xcol and "player_id" in ep.columns and "week" in ep.columns:
+            ep = ep[["player_id", "week", xcol]].rename(columns={"player_id": "id", "week": "w", xcol: "xfp"})
+            ep["w"] = pd.to_numeric(ep.w, errors="coerce")
+            d = d.merge(ep.dropna(subset=["w"]).astype({"w": int}).drop_duplicates(["id", "w"]), on=["id", "w"], how="left")
+
+    for c in COLS:
+        if c not in d.columns:
+            d[c] = 0
+    d = d.sort_values(["id", "w"])
+    rounding = {"snpp": 1, "tsh": 3, "aysh": 3, "wopr": 3, "epa": 2, "xfp": 1}
+    players = {}
+    for pid, g in d.groupby("id"):
+        name, p = meta.get(pid, ("", ""))
+        rows = []
+        for r in g.itertuples(index=False):
+            rows.append([num(getattr(r, c), rounding.get(c, 0)) if c not in ("tm", "opp") else (getattr(r, c) or "") for c in COLS])
+        o = {"n": name, "pos": p, "rows": rows}
+        if pid in sleeper:
+            o["sl"] = sleeper[pid]
+        players[pid] = o
+    return {"season": y, "final": FINAL.get(y, False), "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+            "weeks": int(d.w.max()) if len(d) else 0, "cols": COLS, "players": players}
+
+
+def check(y, new, old):
+    n = len(new["players"])
+    if n == 0:
+        return f"{y}: no players"
+    if sum(len(p["rows"]) for p in new["players"].values()) < n:
+        return f"{y}: empty rows"
+    if old and old.get("players") and n < (1 - MAX_DROP) * len(old["players"]):
+        return f"{y}: {n} players, down from {len(old['players'])}"
+    if new["final"] and n < MIN_FINAL:
+        return f"{y}: only {n} players in a completed season"
+    return None
+
+
+problems, index = [], []
+for y in sorted(FINAL):
+    old = old_file(y)
+    if old and old.get("final") and not REBUILD:
+        index.append({"season": y, "final": True, "built": old.get("built"), "weeks": old.get("weeks")})
+        continue
+    print(f"building {y}…")
+    new = build(y)
+    bad = check(y, new, old)
+    if bad:
+        problems.append(bad)
+        if old:
+            index.append({"season": y, "final": bool(old.get("final")), "built": old.get("built"), "weeks": old.get("weeks")})
+        continue
+    path = os.path.join(OUT, f"{y}.json")
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(new, f, separators=(",", ":"))
+    os.replace(path + ".tmp", path)
+    raw = os.path.getsize(path)
+    with open(path, "rb") as f:
+        gz = len(gzip.compress(f.read()))
+    print(f"  {y}: {len(new['players'])} players, {sum(len(p['rows']) for p in new['players'].values())} games, "
+          f"{raw // 1024} KB ({gz // 1024} KB gzipped), Sleeper IDs on {sum('sl' in p for p in new['players'].values())}")
+    index.append({"season": y, "final": new["final"], "built": new["built"], "weeks": new["weeks"]})
+
+with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
+    json.dump({"current": CUR, "cols": COLS, "seasons": sorted(index, key=lambda s: -s["season"])}, f, separators=(",", ":"))
+
+if problems:
+    print("::error::Stats build problems (old files kept):\n  " + "\n  ".join(problems))
+    sys.exit(1)
