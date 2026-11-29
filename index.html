@@ -372,6 +372,13 @@
 
     <!-- ==================== TAB 3: LEAGUE (POWER RANKINGS & PARTNER MATCHER) ==================== -->
     <section id="view-league" class="hidden space-y-4">
+      <nav class="sm:hidden flex gap-1.5 overflow-x-auto text-[11px] font-bold" aria-label="Jump to section">
+        <a href="#draftOrderStrip" data-scoutjump="draftOrderStrip" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Draft order</a>
+        <a href="#leagueFilterBar" data-scoutjump="leagueFilterBar" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Rankings</a>
+        <a href="#timelineCard" data-scoutjump="timelineCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Timeline</a>
+        <a href="#pickGridCard" data-scoutjump="pickGridCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Picks</a>
+        <a href="#tradeHistoryBox" data-scoutjump="tradeHistoryBox" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Trades</a>
+      </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
         <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects next year's rookie draft. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your starters at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Power rankings:</strong> click any column to sort. Position columns rank each team's value at that spot; Fit scores how well a team's surpluses match your needs; Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Bubble teams (25–75%) are the likeliest buyers for veterans; unlucky teams with a strong lineup but poor odds may sell theirs.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Handcuffs:</strong> backups for your RB1s held elsewhere, and backups you hold that another team's RB1 needs (easy throw-ins).</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
@@ -422,16 +429,16 @@
                 <th class="py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="rank" title="Sort by power rank">#<span class="lsort-arrow"></span></th>
                 <th class="py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="team" title="Sort by team name">Team<span class="lsort-arrow"></span></th>
                 <th class="py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="profile" title="Group by Contender / Retool / Rebuild">Partner Profile &amp; Needs<span class="lsort-arrow"></span></th>
-                <th class="py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="record" title="Sort by win % (points for breaks ties)">Record<span class="lsort-arrow"></span></th>
-                <th class="py-2 px-1.5 text-right cursor-pointer select-none hover:text-blue-600" data-lsort="mpf" title="Max PF: points the best possible lineup would have scored. Shows true weekly strength better than record.">Max PF<span class="lsort-arrow"></span></th>
+                <th class="hidden sm:table-cell py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="record" title="Sort by win % (points for breaks ties)">Record<span class="lsort-arrow"></span></th>
+                <th class="hidden sm:table-cell py-2 px-1.5 text-right cursor-pointer select-none hover:text-blue-600" data-lsort="mpf" title="Max PF: points the best possible lineup would have scored. Shows true weekly strength better than record.">Max PF<span class="lsort-arrow"></span></th>
                 <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="posQB" title="Sort by QB rank (value of QBs on roster)">QB<span class="lsort-arrow"></span></th>
                 <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="posRB" title="Sort by RB rank (value of RBs on roster)">RB<span class="lsort-arrow"></span></th>
                 <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="posWR" title="Sort by WR rank (value of WRs on roster)">WR<span class="lsort-arrow"></span></th>
                 <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="posTE" title="Sort by TE rank (value of TEs on roster)">TE<span class="lsort-arrow"></span></th>
-                <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="age" title="Value-weighted roster age (players only)">Age<span class="lsort-arrow"></span></th>
+                <th class="hidden sm:table-cell py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="age" title="Value-weighted roster age (players only)">Age<span class="lsort-arrow"></span></th>
                 <th class="py-2 px-1.5 text-center cursor-pointer select-none hover:text-blue-600" data-lsort="fit" title="How well this team's needs and surpluses complement yours (0-100)">Fit<span class="lsort-arrow"></span></th>
                 <th class="py-2 px-1.5 text-right cursor-pointer select-none hover:text-blue-600" data-lsort="now" title="Win-now: best starting lineup by FantasyCalc redraft (this-season) value. Separates real contenders from rosters full of future value.">Win Now<span class="lsort-arrow"></span></th>
-                <th class="py-2 pr-2 text-right cursor-pointer select-none hover:text-blue-600" data-lsort="start" title="Sort by starting lineup value">Start Value<span class="lsort-arrow"></span></th>
+                <th class="hidden sm:table-cell py-2 pr-2 text-right cursor-pointer select-none hover:text-blue-600" data-lsort="start" title="Sort by starting lineup value">Start Value<span class="lsort-arrow"></span></th>
                 <th class="py-2 pr-2 text-right hidden sm:table-cell cursor-pointer select-none hover:text-blue-600" data-lsort="picks" title="Sort by draft pick value">Picks<span class="lsort-arrow"></span></th>
                 <th class="py-2 pr-2 text-right cursor-pointer select-none hover:text-blue-600" data-lsort="total" title="Sort by total value">Total Value<span class="lsort-arrow"></span></th>
                 <th class="py-2 pl-2 text-right">Action</th>
@@ -1993,7 +2000,7 @@
           if (p && !p.pick && a > 0 && v > 0) { ageW += a * v; ageV += v; }
         });
         const age = ageV ? ageW / ageV : null;
-        const winNow = HAS_RDV() ? solveLineup(t.ids || [], id => (P[id] && P[id].rdv) || 0).total : null;
+        const winNow = HAS_RDV() ? solveLineup((t.ids || []).filter(id => !longOut(id, o)), id => (P[id] && P[id].rdv) || 0).total : null;   // long-term injured left out, as on the trade card
         return { o, t, startVal, posTotals, totalVal, count27First, arch, age, winNow };
       }).sort((a, b) => b.totalVal - a.totalVal);
 
@@ -2909,11 +2916,18 @@
       if (sides.length === 2) {
         const ev = evalIds(sides[0].got.map(x => x.id), sides[1].got.map(x => x.id), st.src);
         sides[0].eff = ev.effA; sides[1].eff = ev.effB;
+        // the same three-source check as the trade card: each source at its own adjustment
+        // (evalIds(A, B): A = what side 0 received, so the side whose package is bigger came out ahead)
+        const by = {};
+        ['ktc', 'fc', 'blend'].forEach(m => { const e = evalIds(sides[0].got.map(x => x.id), sides[1].got.map(x => x.id), m, srcAdj(m)); by[m] = (e.effA - e.effB) / Math.max(e.effA, e.effB, 1) * 100; });
+        const call = v => Math.abs(v) <= st.fair ? 'fair' : v > 0 ? 0 : 1;
+        const calls = Object.values(by).map(call), w0 = calls.filter(c => c === 0).length, w1 = calls.filter(c => c === 1).length, fr = calls.filter(c => c === 'fair').length;
+        var cons = { by, w0, w1, fair: fr, mixed: Math.abs(by.ktc - by.fc) > 20 };
         verdict = ev.gapPct <= st.fair ? { fair: true, gap: ev.gapPct } : { fair: false, winner: ev.effA > ev.effB ? 0 : 1, gap: ev.gapPct };
       } else {
         sides.forEach(sd => { sd.eff = sd.raw; });
       }
-      return { t, sides, verdict, when: new Date(t.status_updated || t.created || 0) };
+      return { t, sides, verdict, cons: typeof cons !== 'undefined' ? cons : null, when: new Date(t.status_updated || t.created || 0) };
     }
     // ---- Auto value adjustment ----
     // Each source starts from its own default (KTC's calculator uses x1.00; FantasyCalc's steeper curve
@@ -3035,7 +3049,8 @@
           </div>`;
       const filt = st.thFilter || 'ALL';
       const list = graded.filter(g => filt === 'ALL' || g.sides.some(sd => sd.key === filt));
-      box.innerHTML = `${calHtml}
+      const calFold = window.innerWidth < 640 ? `<details class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] px-2.5 py-2 text-xs"><summary class="cursor-pointer font-bold">Value adjustment &amp; source check</summary><div class="pt-2">${calHtml}</div></details>` : calHtml;
+      box.innerHTML = `${calFold}
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead><tr class="border-b border-[#e3e6eb] dark:border-[#2a3039] text-[11px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
@@ -3053,16 +3068,18 @@
           <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${filt === 'ALL' ? `${graded.length} trades` : `${list.length} trades involving ${esc(sum[filt]?.name || '')} · <button type="button" data-thfilter="ALL" class="font-bold text-blue-600 dark:text-blue-400 cursor-pointer">show all</button>`}</div>
         </div>
         <div class="space-y-2 max-h-[32rem] overflow-y-auto pr-1">
-          ${list.slice(0, 60).map(g => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs space-y-1.5">
+          ${list.slice(0, scoutCap('th', 60, 5)).map(g => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-[#5d6672] dark:text-[#98a2ae]">${g.when.getTime() ? esc(g.when.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })) : ''}</span>
               ${g.verdict ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${g.verdict.fair ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${g.verdict.fair ? `Fair (${g.verdict.gap.toFixed(1)}%)` : `${esc(g.sides[g.verdict.winner].name)} won by ${g.verdict.gap.toFixed(1)}%`}</span>` : '<span class="text-[10px] font-bold text-[#5d6672]">Multi-team</span>'}
             </div>
+            ${g.cons ? `<div class="flex flex-wrap items-center gap-1.5">${(() => { const c = g.cons, nm = i => esc(g.sides[i].name); const txt = c.w0 === 3 ? `All 3 sources: ${nm(0)} won` : c.w1 === 3 ? `All 3 sources: ${nm(1)} won` : c.fair === 3 ? 'All 3 sources: fair' : c.w0 >= 2 ? `2 of 3 sources: ${nm(0)} won` : c.w1 >= 2 ? `2 of 3 sources: ${nm(1)} won` : c.fair >= 2 ? '2 of 3 sources: fair' : 'Sources split'; const one = c.w0 === 3 || c.w1 === 3 || c.fair === 3; return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${one ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'}" title="KTC ${c.by.ktc >= 0 ? '+' : '−'}${Math.abs(c.by.ktc).toFixed(1)}% · FantasyCalc ${c.by.fc >= 0 ? '+' : '−'}${Math.abs(c.by.fc).toFixed(1)}% · Blend ${c.by.blend >= 0 ? '+' : '−'}${Math.abs(c.by.blend).toFixed(1)}% (+ = ${nm(0)} ahead)">${txt}</span>${c.mixed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300">Mixed market</span>' : ''}`; })()}${g.sides.every(sd => sd.key) && g.sides.some(sd => sd.got.some(a => a.id != null)) ? `<button type="button" data-thopen="${esc(g.t.transaction_id)}" class="ml-auto px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white cursor-pointer">Open in calculator</button>` : ''}</div>` : ''}
             <div class="grid grid-cols-1 sm:grid-cols-${Math.min(3, g.sides.length)} gap-2">
               ${g.sides.map(sd => `<div><div class="font-bold">${esc(sd.name)} got <span class="font-extrabold">${fmt(sd.eff)}</span>${Math.round(sd.raw) !== Math.round(sd.eff) ? ` <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">(raw ${fmt(sd.raw)})</span>` : ''}</div>
                 <div class="text-[#374151] dark:text-[#cbd5e1]">${sd.got.length ? sd.got.map(a => `${a.id != null ? `<button type="button" data-player="${a.id}" class="hover:underline cursor-pointer">${esc(a.name)}</button>` : esc(a.name)} <span class="text-[#5d6672] dark:text-[#98a2ae]">${a.v ? fmt(a.v) : ''}</span>`).join(' · ') : 'Nothing'}</div></div>`).join('')}
             </div>
           </div>`).join('')}
+          ${list.length > scoutCap('th', 60, 5) ? scoutMore('th', Math.min(list.length, 60)) : ''}
         </div>
         <p class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Graded with today’s values and your current Value adj. / Fair settings — it shows who came out ahead <em>now</em>, not who won at the time. Picks already used in a past draft show as 0.</p>`;
     }
@@ -3995,7 +4012,8 @@
       out.PICK = pickIds.reduce((s, id) => s + (V[id] || 0), 0);
       out.START = lu.total;
       out.TOTAL = ids.reduce((s, id) => s + (V[id] || 0), 0) + out.PICK;
-      out.NOW = solveLineup(ids, id => (P[id] && P[id].rdv) || 0).total;
+      // this season: players out long-term (IR slot, or IR / PUP / NFI / Sus on the depth file) can't help; weekly Out / Q still count
+      out.NOW = solveLineup(ids.filter(id => !longOut(id, OWN[id])), id => (P[id] && P[id].rdv) || 0).total;
       return out;
     }
     // Playoff / bye / title odds before → after the trade in the calculator, for both teams
@@ -4054,11 +4072,11 @@
         const arrow = r1 < r0 ? '▲' : '▼';
         return `<td class="py-1 px-1.5 text-center whitespace-nowrap ${cls}">${r0 === r1 ? `#${r0}` : `#${r0} → <strong>${arrow} #${r1}</strong>`}</td>`;
       };
-      const row = key => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-2 font-semibold whitespace-nowrap">${esc(T[key].n)}${key === ME ? ' <span class="text-[10px] px-1 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cats.map(([c]) => cell(key, c)).join('')}</tr>`;
+      const row = key => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-2 font-semibold whitespace-nowrap sticky left-0 z-10 bg-white dark:bg-[#171b21]">${esc(T[key].n)}${key === ME ? ' <span class="text-[10px] px-1 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cats.map(([c]) => cell(key, c)).join('')}</tr>`;
       return `<div class="pt-1">
-        <div class="font-bold mb-1">League rank before → after (of ${n})</div>
+        <div class="font-bold mb-1">League rank before → after (of ${n}) <span class="sm:hidden font-normal text-[10px] text-[#5d6672] dark:text-[#98a2ae]">· swipe for more →</span></div>
         <div class="overflow-x-auto"><table class="w-full text-[11px] sm:text-xs border-collapse">
-          <thead><tr class="text-[10px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]"><th class="text-left py-1 pr-2">Team</th>${cats.map(([, l]) => `<th class="py-1 px-1.5 text-center font-semibold">${l}</th>`).join('')}</tr></thead>
+          <thead><tr class="text-[10px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]"><th class="text-left py-1 pr-2 sticky left-0 z-10 bg-white dark:bg-[#171b21]">Team</th>${cats.map(([, l]) => `<th class="py-1 px-1.5 text-center font-semibold">${l}</th>`).join('')}</tr></thead>
           <tbody>${row(st.tA)}${row(st.tB)}</tbody>
         </table></div>
         <div class="text-[10px] mt-1 text-[#5d6672] dark:text-[#98a2ae]">Position ranks match the League tab (total value at each position). Starting lineup ranks each team's best lineup by dynasty value${HAS_RDV() ? '; Win now uses FantasyCalc redraft (this-season) value' : ''}. Screenshot this to pitch the deal.</div>
@@ -4877,14 +4895,15 @@
           detail = `<tr class="bg-[#f6f7f9]/80 dark:bg-[#0f1216]/70">
             <td colspan="16" class="p-0"><div data-teamdetail="1" class="sticky left-0 p-3 space-y-3">
               <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">${posCards}</div>
+              ${r.o !== ME && fit[r.o] && (fit[r.o].send || fit[r.o].recv) ? `<div class="text-xs"><strong>What you give each other:</strong> ${fit[r.o].send ? `your ${esc(fit[r.o].send === 'PICK' ? 'picks' : fit[r.o].send + 's')} fill their thin spot` : 'no clear surplus of yours fills a need of theirs'}; ${fit[r.o].recv ? `their ${esc(fit[r.o].recv === 'PICK' ? 'picks' : fit[r.o].recv + 's')} fill yours` : 'nothing of theirs fills a clear need of yours'}. <button type="button" data-ideapartner="${esc(r.o)}" class="ml-1 font-bold text-blue-700 dark:text-blue-300 underline cursor-pointer">Find trades with ${esc(r.t.n)}</button></div>` : ''}
               ${sortBar}
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div>
                   <div class="font-bold mb-1.5">Roster (${pl.length})</div>
                   <div class="space-y-1 max-h-56 overflow-y-auto pr-1">
                     ${pl.map(id => `${posHead(id)}<div class="flex items-center justify-between gap-2 py-1 border-b border-[#e3e6eb] dark:border-[#232933]">
-                      <span class="flex items-center gap-1.5 min-w-0">${posTag(P[id].pos)} <span class="font-semibold truncate">${esc(P[id].name)}</span></span>
-                      <span class="font-bold">${fmt(V[id])}</span>
+                      <span class="flex items-center gap-1.5 min-w-0">${posTag(P[id].pos)} <span class="min-w-0"><button type="button" data-player="${id}" class="font-semibold truncate hover:underline cursor-pointer text-left">${esc(P[id].name)}</button>${(() => { const b = getBucket(P[id]); return b && !b.guess && b.hit != null ? `<span class="ml-1 text-[10px] text-[#5d6672] dark:text-[#98a2ae]" title="${esc(b.name)} (Profile Buckets)">${Math.round(b.hit)}% hit · ${Math.round(b.cond)}% rep</span>` : ''; })()}${(() => { const sp = mktSpread(P[id]); return sp != null && Math.abs(sp) >= 10 ? `<span class="ml-1 text-[10px] font-bold ${sp > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="KTC vs FantasyCalc (Trade Chart)">KTC ${sp > 0 ? '+' : '−'}${Math.abs(Math.round(sp))}%</span>` : ''; })()}</span></span>
+                      <span class="flex items-center gap-1.5 shrink-0"><span class="font-bold">${fmt(V[id])}</span><button type="button" data-smartadd="${id}" title="Add to the calculator" class="px-1.5 rounded text-[10px] font-bold bg-emerald-600/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white cursor-pointer">+ Calc</button></span>
                     </div>`).join('')}
                   </div>
                 </div>
@@ -4911,17 +4930,17 @@
               ${pickPill}
             </div>
           </td>
-          <td class="py-2.5 pr-2 text-xs text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">${esc(r.t.r || '0-0')}</td>
-          <td class="py-2.5 px-1.5 text-right text-xs tabular-nums whitespace-nowrap" title="Max PF ${fmt(r.t.mpf || 0)} (best possible lineup every week) · actual PF ${fmt(r.t.pf || 0)}${r.t.mpf ? ` · ${Math.round(100 * (r.t.pf || 0) / r.t.mpf)}% of max` : ''}">${r.t.mpf ? `<span class="font-semibold ${mpfRank[r.o] <= topQ ? 'text-emerald-600 dark:text-emerald-400' : mpfRank[r.o] >= botQ ? 'text-rose-600 dark:text-rose-400' : ''}">${fmt(r.t.mpf)}</span><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">#${mpfRank[r.o]}</div>` : '—'}</td>
+          <td class="hidden sm:table-cell py-2.5 pr-2 text-xs text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">${esc(r.t.r || '0-0')}</td>
+          <td class="hidden sm:table-cell py-2.5 px-1.5 text-right text-xs tabular-nums whitespace-nowrap" title="Max PF ${fmt(r.t.mpf || 0)} (best possible lineup every week) · actual PF ${fmt(r.t.pf || 0)}${r.t.mpf ? ` · ${Math.round(100 * (r.t.pf || 0) / r.t.mpf)}% of max` : ''}">${r.t.mpf ? `<span class="font-semibold ${mpfRank[r.o] <= topQ ? 'text-emerald-600 dark:text-emerald-400' : mpfRank[r.o] >= botQ ? 'text-rose-600 dark:text-rose-400' : ''}">${fmt(r.t.mpf)}</span><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">#${mpfRank[r.o]}</div>` : '—'}</td>
           ${['QB', 'RB', 'WR', 'TE'].map(pos => {
             const rk = posRanks[pos][r.o];
             const c = rk <= topQ ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : rk >= botQ ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'text-[#5d6672] dark:text-[#98a2ae]';
             return `<td class="py-2.5 px-1.5 text-center"><span class="inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-bold tabular-nums ${c}" title="${pos}: ${fmt(r.posTotals[pos])} value · #${rk} of ${nTeams}">#${rk}</span></td>`;
           }).join('')}
-          <td class="py-2.5 px-1.5 text-center text-xs tabular-nums ${r.age == null ? '' : r.age <= youngCut ? 'text-sky-600 dark:text-sky-400 font-bold' : r.age >= oldCut ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}" title="Value-weighted roster age${r.age <= youngCut ? ' · one of the youngest rosters' : r.age >= oldCut ? ' · one of the oldest rosters' : ''}">${r.age == null ? '—' : r.age.toFixed(1)}</td>
+          <td class="hidden sm:table-cell py-2.5 px-1.5 text-center text-xs tabular-nums ${r.age == null ? '' : r.age <= youngCut ? 'text-sky-600 dark:text-sky-400 font-bold' : r.age >= oldCut ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}" title="Value-weighted roster age${r.age <= youngCut ? ' · one of the youngest rosters' : r.age >= oldCut ? ' · one of the oldest rosters' : ''}">${r.age == null ? '—' : r.age.toFixed(1)}</td>
           <td class="py-2.5 px-1.5 text-center">${r.o === ME ? '<span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">you</span>' : fit[r.o] ? `<div class="inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-extrabold tabular-nums ${fit[r.o].score >= 70 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : fit[r.o].score >= 40 ? 'text-blue-700 dark:text-blue-300' : 'text-[#5d6672] dark:text-[#98a2ae]'}" title="Fit with your roster (0-100, best partner = 100)">${fit[r.o].score}</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap mt-0.5">${fit[r.o].send ? `you→${fit[r.o].send}` : ''}${fit[r.o].send && fit[r.o].recv ? ' · ' : ''}${fit[r.o].recv ? `${fit[r.o].recv}→you` : ''}</div>` : '—'}</td>
           <td class="py-2.5 px-1.5 text-right text-xs tabular-nums whitespace-nowrap" title="Best lineup by FantasyCalc redraft (this-season) value">${hasRdv && r.winNow != null ? `<span class="font-semibold ${nowRank[r.o] <= topQ ? 'text-emerald-600 dark:text-emerald-400' : nowRank[r.o] >= botQ ? 'text-rose-600 dark:text-rose-400' : ''}">${fmt(r.winNow)}</span><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">#${nowRank[r.o]}</div>` : '—'}</td>
-          <td class="py-2.5 pr-2 text-right font-semibold">${fmt(r.startVal)}</td>
+          <td class="hidden sm:table-cell py-2.5 pr-2 text-right font-semibold">${fmt(r.startVal)}</td>
           <td class="py-2.5 pr-2 text-right hidden sm:table-cell text-[#5d6672] dark:text-[#98a2ae]">${fmt(r.posTotals.PICK)}</td>
           <td class="py-2.5 pr-2 text-right font-extrabold">${fmt(r.totalVal)}</td>
           <td class="py-2.5 pl-2 text-right">
@@ -5446,6 +5465,12 @@
           (grid[o][k] = grid[o][k] || []).push(via === 'own' ? 'own' : via);
         });
       });
+      // Teams whose own future 1sts could land early: an aging roster (value-weighted age in the league's top quarter)
+      // or a thin starting lineup (bottom quarter of the league). A flag, not a projection.
+      const prof = (() => { try { return getLeaguePartnerProfiles().rows; } catch (e) { return []; } })();
+      const q = Math.max(1, Math.round(prof.length / 4)), weakOrigin = {};
+      prof.filter(r => r.age != null).sort((a, b) => b.age - a.age).slice(0, q).forEach(r => { weakOrigin[r.o] = `aging, avg ${r.age.toFixed(1)}`; });
+      prof.slice().sort((a, b) => a.startVal - b.startVal).slice(0, q).forEach(r => { weakOrigin[r.o] = weakOrigin[r.o] ? `${weakOrigin[r.o]}, thin lineup` : 'thin lineup'; });
       const firsts = o => DRAFT_YEARS.reduce((s, y) => s + ((grid[o][`${y}_1`] || []).length), 0);
       const byFirsts = owners.slice().sort((a, b) => firsts(b) - firsts(a) || (T[a].slot || 99) - (T[b].slot || 99));
       const cell = (o, y, rd) => {
@@ -5453,9 +5478,10 @@
         const n = v.length, others = v.filter(x => x !== 'own');
         const cls = n === 0 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300' : n >= 2 ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-extrabold' : '';
         const tip = n ? v.map(x => (x === 'own' ? 'own pick' : `via ${x}`)).join(', ') : 'traded away';
-        return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}</td>`;
+        const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x === 'own' ? o : owners.find(k => T[k].n === x)).filter(k => k && weakOrigin[k]) : [];
+        return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${T[k].n} (${weakOrigin[k]})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
       };
-      el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks). Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts.`) +
+      el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks). Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st from a team with an aging roster or a thin lineup, so it could land early (hover for whose).`) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="text-left py-1 pr-2">Team</th>${cols.map(([y, rd]) => `<th class="px-1 text-center">'${String(y).slice(2)} ${ORD_NAME[rd]}</th>`).join('')}<th class="px-1 text-center">1sts</th></tr></thead>
           <tbody>${byFirsts.map(o => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-2 font-semibold whitespace-nowrap">${esc(T[o].n)}${o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cols.map(([y, rd]) => cell(o, y, rd)).join('')}<td class="px-1 text-center font-extrabold">${firsts(o)}</td></tr>`).join('')}</tbody>
@@ -5535,7 +5561,7 @@
         `<div class="grid md:grid-cols-3 gap-3 text-xs">
           <div><div class="font-bold mb-1">Your RB1s without their backup</div>${mine.length ? mine.map(b => line(b, `behind your ${starter(b)} · held by <strong>${esc(whoOwns(b.rb2.own))}</strong>`)).join('') : `<div class="${MUTED}">Every RB1 you own has his backup on your roster.</div>`}</div>
           <div><div class="font-bold mb-1">Sweeteners you hold</div>${sweet.length ? sweet.map(b => line(b, `backs up ${starter(b)} on <strong>${esc(whoOwns(b.rb1.own))}</strong>: an easy add-on when you trade with them`)).join('') : `<div class="${MUTED}">You don't hold another team's RB1 backup.</div>`}</div>
-          <div><div class="font-bold mb-1">Split around the league</div>${league.length ? league.slice(0, 8).map(b => line(b, `backs up ${starter(b)} (${esc(whoOwns(b.rb1.own))}) but is on <strong>${esc(whoOwns(b.rb2.own))}</strong>`)).join('') : `<div class="${MUTED}">No split backfields.</div>`}</div>
+          <div><div class="font-bold mb-1">Split around the league</div>${league.length ? league.slice(0, scoutCap('hc', 8, 3)).map(b => line(b, `backs up ${starter(b)} (${esc(whoOwns(b.rb1.own))}) but is on <strong>${esc(whoOwns(b.rb2.own))}</strong>`)).join('') + (Math.min(league.length, 8) > scoutCap('hc', 8, 3) ? scoutMore('hc', Math.min(league.length, 8)) : '') : `<div class="${MUTED}">No split backfields.</div>`}</div>
         </div>`;
     }
     function renderStashAlerts() {
@@ -6200,12 +6226,25 @@
         if (sj) {
           e.preventDefault();
           const el = document.getElementById(sj.dataset.scoutjump), hd = document.querySelector('header');
+          if (hd && window.innerWidth < 640) hd.classList.add('hdr-compact');   // it will be compact once we've scrolled
           // land just below the sticky page header
           if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - (hd ? hd.getBoundingClientRect().height : 0) - 8, behavior: 'smooth' });
           return;
         }
         const saBtn = e.target.closest('[data-scoutall]');
-        if (saBtn) { st.scoutAll = st.scoutAll || {}; st.scoutAll[saBtn.dataset.scoutall] = true; renderScout(); try { renderBuySell(); } catch (err) {} return; }
+        if (saBtn) { st.scoutAll = st.scoutAll || {}; st.scoutAll[saBtn.dataset.scoutall] = true; renderScout(); try { renderBuySell(); renderTradeHistory(); renderHandcuffs(); } catch (err) {} return; }
+        const thOpen = e.target.closest('[data-thopen]');
+        if (thOpen && TRADE_HISTORY) {
+          const t = TRADE_HISTORY.find(x => x.transaction_id === thOpen.dataset.thopen), g = t && gradeTrade(t);
+          if (g && g.sides.length === 2) {
+            // side A = the first team: it sent what the second team received
+            const asItems = sd => sd.got.filter(a => a.id != null).map(a => ({ id: a.id, via: '' }));
+            st.tA = g.sides[0].key; st.tB = g.sides[1].key; st.A = asItems(g.sides[1]); st.B = asItems(g.sides[0]);
+            populateDropdowns(); switchTab('calc'); all();
+            toast('Loaded at today\'s values; players no longer valued are left out');
+          }
+          return;
+        }
         const smBtn = e.target.closest('[data-smartadd]');
         if (smBtn) { smartAddToCalc(Number(smBtn.dataset.smartadd)); return; }
         const ptBtn = e.target.closest('[data-ptier]');
