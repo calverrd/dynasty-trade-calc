@@ -42,6 +42,12 @@
     .dark .pos-PICK { background: rgba(139, 92, 246, 0.22); color: #a78bfa; }
     /* Phones: once you scroll, the header keeps only the title row and the tabs (league, source and sliders come back at the top) */
     @media (max-width: 639px) { header.hdr-compact [data-hdr-extra] { display: none !important; } }
+    /* How it works rules table: pinned Rule column with an opaque background so scrolled cells don't show through */
+    .about-rules .about-pin { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: inset -1px 0 #e3e6eb; min-width: 128px; max-width: 150px; }
+    .dark .about-rules .about-pin { background: #171b21; box-shadow: inset -1px 0 #2a3039; }
+    .about-rules td, .about-rules th { border-bottom: 1px solid #eef0f3; vertical-align: top; }
+    .dark .about-rules td, .dark .about-rules th { border-bottom-color: #232933; }
+    .about-rules tr:last-child td { border-bottom: 0; }
   </style>
 </head>
 <body class="bg-[#f4f6f9] dark:bg-[#0d1015] text-[#111827] dark:text-[#eef2f6] min-h-screen antialiased">
@@ -621,38 +627,63 @@
 
     <!-- ==================== TAB 6: HOW IT WORKS ==================== -->
     <section id="view-about" class="hidden space-y-4">
-      <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-5 space-y-4 text-xs sm:text-sm leading-relaxed">
-        <h2 class="text-base sm:text-lg font-extrabold">How This Calculator Works</h2>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-3.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5">
-            <h3 class="font-bold">1. Automatic Live Sync (Zero AI Cost)</h3>
-            <p class="text-[#5d6672] dark:text-[#98a2ae]">Every time you load the page, it automatically pulls live rosters, standings, and traded picks from the <strong>Sleeper API</strong> and dynasty values from <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="underline"><strong>FantasyCalc</strong></a> (a once-a-day cached copy, per FantasyCalc's API terms; 12-team values). All trade verdicts, repeater analyses, and trade ideas run 100% locally in your browser.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5">
-            <h3 class="font-bold">2. Multi-League &amp; 24-Team Scaling</h3>
-            <p class="text-[#5d6672] dark:text-[#98a2ae]">When a league starts <strong>20+ QBs weekly</strong> (such as a 24-team 1-QB league), QB scarcity matches a 12-team Superflex, so it automatically switches to Superflex QB values. Draft picks are also scaled to their true overall pick range (e.g., a 24-team Late 1st = picks #17–24).</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5">
-            <h3 class="font-bold">3. Value Adjustment (matched to KTC)</h3>
-            <p class="text-[#5d6672] dark:text-[#98a2ae]">Like KeepTradeCut, every asset gets a hidden "raw adjustment" that grows faster than its value (≈10% of value for depth pieces, up to ≈42% for the best player). The side with the bigger raw total is giving up the better piece, so it is credited a <strong>value adjustment</strong> equal to the extra value the other side would need to add. The adjustment changes smoothly, so a tiny change in values can't swing the verdict. <strong>Blend</strong> grades the trade under KTC and under FantasyCalc separately and mixes each side's share by the blend weight, so a Blend verdict always falls between the two. The formula uses KTC's own exponents with constants fitted to KTC's published numbers. <strong>Value adj. ×1.00</strong> = KTC; lower it to soften, 0 turns it off. The League tab shows which setting best fits your league's real trades. Deals inside the <strong>Fair ±</strong> range (default 5% of the larger side) are graded Fair. The <strong>Consensus check</strong> grades every trade under KTC, FantasyCalc and the blend at once and warns you if any of them says your side loses.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5">
-            <h3 class="font-bold">4. Hit Rate &amp; Repeater % Model</h3>
-            <p class="text-[#5d6672] dark:text-[#98a2ae]">Players are grouped into historical dynasty buckets (e.g., <em>Upside Konami QB</em>, <em>Elite Alpha WR</em>, <em>Clogger Committee RB</em>) to flag sell-high arbitrage opportunities where market value is high but multi-season repeater probability is low.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5">
-            <h3 class="font-bold">5. Values &amp; Blending</h3>
-            <p class="text-[#5d6672] dark:text-[#98a2ae]">KTC values come from <code>ktc.json</code> (updated daily by a GitHub Action). Players are matched to FantasyCalc by Sleeper ID, then name; KTC players FantasyCalc doesn't list are kept. Before blending, FantasyCalc values are rank-matched onto KTC's scale, and FC tight ends get the same TE-premium lift KTC gives that player. The Trade chart's KTC / FC column shows both as published. FantasyCalc values come from a once-a-day cached copy at 12 teams, for every league size (FantasyCalc's terms ask that responses be cached and shared; 8–14-team values differ by about 1%, at most 3%).</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5">
-            <h3 class="font-bold">6. Draft Picks</h3>
-            <p class="text-[#5d6672] dark:text-[#98a2ae]">Pick values come from KTC's and FantasyCalc's own pick values (Early / Mid / Late anchors), interpolated to each pick's projected slot for the next draft (e.g. 1.03) and to mid-round for later years. In leagues bigger than 12 teams a pick is priced by its overall pick number.</p>
-          </div>
-          <div class="p-3.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5">
-            <h3 class="font-bold">7. Trends &amp; History</h3>
-            <p class="text-[#5d6672] dark:text-[#98a2ae]">Click any player for his KTC value and positional-rank graphs. The daily update saves a snapshot to <code>ktc-history.json</code>, so the graphs fill in over time; until a week of history exists, FantasyCalc's published 30-day change is shown. The League tab grades every Sleeper trade (this season and last) at today's values.</p>
-          </div>
+      <nav class="sm:hidden flex gap-1.5 overflow-x-auto text-[11px] font-semibold" aria-label="Jump to a section">
+        <a href="#aboutStatusCard" data-scoutjump="aboutStatusCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Status</a>
+        <a href="#aboutRules" data-scoutjump="aboutRules" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Rules</a>
+        <a href="#aboutBadges" data-scoutjump="aboutBadges" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Badges</a>
+        <a href="#aboutLimits" data-scoutjump="aboutLimits" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Limits</a>
+      </nav>
+      <div id="aboutStatusCard" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2 text-xs sm:text-sm">
+        <h2 class="text-base sm:text-lg font-extrabold">How it works: reference</h2>
+        <p class="text-[#5d6672] dark:text-[#98a2ae]">Every rule and threshold the verdicts and badges use, as the code runs today. The status row is read from what this page has already loaded.</p>
+        <div id="aboutStatus" class="flex flex-wrap gap-1.5 text-[11px] sm:text-xs"></div>
+      </div>
+      <div id="aboutRules" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3 text-xs sm:text-sm">
+        <h3 class="font-extrabold">Rules</h3>
+        <div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]">
+          <table class="about-rules w-full min-w-[620px] text-left text-[11px] sm:text-xs leading-snug" style="border-collapse:separate;border-spacing:0">
+            <thead class="text-[10px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
+              <tr><th class="about-pin px-2.5 py-2 font-bold">Rule</th><th class="px-2.5 py-2 font-bold">Number</th><th class="px-2.5 py-2 font-bold">Where it shows</th></tr>
+            </thead>
+            <tbody id="aboutRulesBody"></tbody>
+          </table>
         </div>
+        <p class="sm:hidden text-[10px] text-[#5d6672] dark:text-[#98a2ae]">swipe the table for more →</p>
+        <details class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] px-3 py-2">
+          <summary class="cursor-pointer font-bold">Show the math</summary>
+          <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] font-mono text-[11px] leading-relaxed">
+            <li>Auto adj = start + (league fit − start) × uneven ÷ (uneven + 10). Start: KTC 1.00 · Blend 0.50 · FC 0.15.</li>
+            <li>Value adjustment: each asset's raw adjustment grows faster than its value (≈10% of value for depth, up to ≈42% for the best player); the side with the bigger raw total is credited the extra the other side would need to add.</li>
+            <li>Spread % = (KTC − rank-matched FC) ÷ max(KTC, FC) × 100. Blank under 1,000 or when only one source lists him.</li>
+            <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
+            <li>Roster spot: ±min(6, value of the cut or of the top free agents ÷ larger side × 60).</li>
+            <li>Team tag: Contender = win% ≥ 58% (4+ games), or ≥ 50% with a top-quarter lineup; Rebuild = win% ≤ 36%, or ≤ 42% with a bottom-35% lineup; else Retool. Under 4 games, lineup rank alone (top / bottom third).</li>
+          </ul>
+        </details>
+      </div>
+      <div id="aboutBadges" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2 text-xs sm:text-sm">
+        <h3 class="font-extrabold">Badges</h3>
+        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] sm:text-xs">
+          <div><dt class="inline font-bold">PRICEY / CHEAP</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">KTC ranks a rookie far above / below his odds; shown Weeks 5–8 only.</dd></div>
+          <div><dt class="inline font-bold">Mixed market</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">KTC and FC disagree on the deal by more than 20 points.</dd></div>
+          <div><dt class="inline font-bold text-amber-700 dark:text-amber-300">Amber split</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">KTC (crowd) higher than FC.</dd></div>
+          <div><dt class="inline font-bold text-sky-700 dark:text-sky-300">Blue split</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">FC (completed trades) higher than KTC.</dd></div>
+          <div><dt class="inline font-bold">Small sample</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Bucket of 5–14 historical players; under 5 uses tier-wide rates.</dd></div>
+          <div><dt class="inline font-bold">You / FA</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Owner on Tier Grid chips; other owners are in the tooltip.</dd></div>
+          <div><dt class="inline font-bold">Contender / Retool / Rebuild</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Team tag from record plus lineup rank (math above); tilts Scout lists and the card.</dd></div>
+          <div><dt class="inline font-bold">⚑ on a pick</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Future 1st owned by a top-quarter-age or bottom-quarter-lineup roster.</dd></div>
+        </dl>
+      </div>
+      <div id="aboutLimits" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2 text-xs sm:text-sm">
+        <h3 class="font-extrabold">Known limits &amp; Jan 11 queue</h3>
+        <ul class="list-disc pl-5 space-y-1 text-[11px] sm:text-xs text-[#3d4652] dark:text-[#c3cad3]">
+          <li>No manager tendencies: it can't know who overpays, who won't trade, or who wants what.</li>
+          <li>Weekly Out / Questionable players still count in lineups; only long-term IR / PUP / NFI / Sus are dropped.</li>
+          <li>Trade History grades past deals at today's values, so it carries hindsight.</li>
+          <li>Jan 11 Track 5: 2-year future-pick curve on KTC and FC.</li>
+          <li>Jan 11 Track 6: card weight backtest, including Start-N PAR vs slot-aware lineups.</li>
+          <li>After Week 18: Model B / rules v2 audit (frozen until then).</li>
+        </ul>
       </div>
     </section>
   </main>
@@ -1191,7 +1222,7 @@
       const pct = v => v == null ? '—' : `${Number(v).toFixed(0)}%`;
       return `<button type="button" data-openbucket="${esc(p.pos)}|${esc(b.name)}" class="mt-2 w-full text-left cursor-pointer group" title="Open the ${esc(b.name)} bucket on the Profile Buckets tab">
           <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800">${seg(s.hit * k, 'bg-emerald-500', 'text-slate-950', `Hit (${s.hitLbl} PPG)`)}${seg(s.starter * k, 'bg-amber-400', 'text-slate-950', `Starter only (${s.starterLbl} PPG)`)}${seg(s.bust * k, 'bg-rose-500', 'text-white', 'Bust')}</div>
-          <div class="mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span class="font-semibold text-[#111827] dark:text-white group-hover:underline">${esc(b.name)}</span> · Hit (${s.hitLbl}) ${pct(s.hit)} · Elite (${s.eliteLbl}) ${pct(s.elite)} · Repeater ${pct(s.rep)} · n = ${s.n}${s.n < 10 ? ' (small sample)' : ''}</div>
+          <div class="mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span class="font-semibold text-[#111827] dark:text-white group-hover:underline">${esc(b.name)}</span> · Hit (${s.hitLbl}) ${pct(s.hit)} · Elite (${s.eliteLbl}) ${pct(s.elite)} · Repeater ${pct(s.rep)} · n = ${s.n}${s.n >= 5 && s.n < 15 ? ' (small sample)' : ''}</div>
         </button>`;
     }
     function bucketBadge(p) {
@@ -1651,6 +1682,7 @@
       all();
       sendValuesToFrames();
       sendDraftCtx();
+      if (st.tab === 'about') { try { renderAbout(); } catch (e) {} }
     }
 
     // FC -> KTC scale mapping built from players both sources value (quantile matching).
@@ -2593,6 +2625,7 @@
           if (dates.length) FC_HISTORY = { dates, days: d.days, rankCache: {} };
         }
       } catch (e) { /* FantasyCalc history starts once the daily update has saved it */ }
+      if (st.tab === 'about') { try { renderAbout(); } catch (e) {} }
     }
     let FC_HISTORY = null;
     // FantasyCalc value on a past date, in this league's format (12- or 16-team file, KTC TE lift applied)
@@ -5888,6 +5921,48 @@
     }
     window.addEventListener('resize', pinRookieBar);
     try { new ResizeObserver(pinRookieBar).observe(document.querySelector('header')); } catch (e) {}   // header height changes after sync
+    // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
+    function renderAbout() {
+      const box = document.getElementById('aboutStatus'), body = document.getElementById('aboutRulesBody');
+      if (!box || !body) return;
+      const dash = '—', day = d => { try { return d ? new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric' }) : dash; } catch (e) { return dash; } };
+      const synced = owners.length > 0;
+      const pill = (k, v, tip) => `<span class="px-2 py-1 rounded-full border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216]"${tip ? ` title="${esc(tip)}"` : ''}><span class="text-[#5d6672] dark:text-[#98a2ae]">${k}</span> <strong>${v}</strong></span>`;
+      const draftRule = l => l.draftOrder === 'maxpf' ? 'lowest Max PF first' : l.draftLottery ? 'standings + weighted lottery' : 'standings';
+      const hist = HISTORY && HISTORY.dates ? Math.min(30, HISTORY.dates.length) : null;
+      const lg = activeLeague || {};
+      const fmtLg = synced ? `${esc(lg.name || 'League')} · ${lg.numTeams || dash}T · ${useSfValues(lg) ? (lg.isSf ? 'SF' : '1-QB, SF values') : '1-QB'}${lg.tep ? ` · ${lg.tep} TEP` : ''}` : dash;
+      const auto = src => { try { return autoAdjFor(src).k.toFixed(2); } catch (e) { return dash; } };
+      box.innerHTML = [
+        pill('KTC', P.length && KTC_UPDATED_AT ? day(KTC_UPDATED_AT) : dash, 'Last KTC update loaded (ktc.json)'),
+        pill('FC', P.length && FC_UPDATED ? day(FC_UPDATED) : dash, 'Last FantasyCalc cache loaded (data/fc)'),
+        pill('Local history', hist == null ? dash : `${hist} / 30 days`, 'Days of KTC snapshots in ktc-history.json; native 7d trends need 7, 30d trends need 30'),
+        pill('League', fmtLg),
+        pill('Draft', synced ? draftRule(lg) : dash),
+        pill('Auto', synced ? `KTC ×${auto('ktc')} · FC ×${auto('fc')} · Blend ×${auto('blend')}` : dash, st.adjAuto ? 'Auto values for this league' : `Auto values for this league (you're on manual ×${Number(st.adj).toFixed(2)})`)
+      ].join('');
+      const leaguesDraft = (savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).map(l => `${esc(l.name || l.id)}: ${draftRule(l)}`).join(' · ');
+      const R = [
+        ['Values', 'KTC from ktc.json (daily); FantasyCalc from a daily 12-team cache, rank-matched onto KTC\'s scale; FC TEs get the TE lift KTC gives that player', 'Every tab'],
+        ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
+        ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two', 'Calculator, Finder'],
+        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · Blend ×0.50 · FC ×0.15, moved toward the league fit as uneven trades come in (math below)', 'Calculator, Finder, League'],
+        ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
+        ['Consensus caps', '2–3 sources say you lose → Coin flip at best. 1 source says you lose by more than Fair → Lean yes at best. Value line uses the median when sources split', 'Card, Finder'],
+        ['2-year edge', 'Adjusted values, today and in 2 years', 'Card, Finder'],
+        ['Roster spots', 'Only when the roster is full: up to −6 pts for a forced cut, up to +6 for opening a spot (top free agents)', 'Card, Finder, Scout cut check'],
+        ['Lineup filter', 'Drops long-term IR slot / IR / PUP / NFI / Sus; weekly Out and Questionable stay in', 'Card, League Win Now, partner profiles'],
+        ['Finder window', '±3 / ±5 / ±10% (separate from Fair ±); Even = within ±2%', 'Trade Finder'],
+        ['KTC vs FC spread', 'Needs 1,000+ on both sources; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
+        ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on the matched scale; chips show raw FC on FC', 'Chart'],
+        ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick`, 'Calculator, Chart, League'],
+        ['Draft order', leaguesDraft + ((savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
+        ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
+        ['Buckets', 'Rates from data/bucket-stats.json; Small sample = 5–14 players; under 5 uses tier-wide rates', 'Player popup, drawer, Profile Buckets'],
+        ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend', 'League']
+      ];
+      body.innerHTML = R.map(r => `<tr><th scope="row" class="about-pin px-2.5 py-2 font-bold">${r[0]}</th><td class="px-2.5 py-2">${r[1]}</td><td class="px-2.5 py-2 text-[#5d6672] dark:text-[#98a2ae]">${r[2]}</td></tr>`).join('');
+    }
     function switchTab(tab) {
       if (!['chart', 'calc', 'league', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(tab)) tab = 'calc';
       st.tab = tab;
@@ -5908,6 +5983,7 @@
       });
       if (isRookie) { try { localStorage.setItem('dtv_rookie_pos', tab); } catch (e) {} }
       if (isRookie) pinRookieBar();
+      if (tab === 'about') { try { renderAbout(); } catch (e) {} }
       if (tab === 'buckets') loadBucketsFrame();
       if (tab === 'rookies') loadRookiesFrame();
       if (tab === 'rbs') loadRbsFrame();
