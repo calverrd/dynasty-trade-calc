@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "47 14 * 1,9-12 2"
   workflow_dispatch:
+    inputs:
+      rebuild:
+        description: "Rebuild completed seasons too (after a change to build_stats.py)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -37,7 +42,7 @@ jobs:
       - name: Build data/stats
         id: build
         continue-on-error: true
-        run: python scripts/build_stats.py nflverse_raw data/stats
+        run: python scripts/build_stats.py nflverse_raw data/stats ${{ inputs.rebuild && '--rebuild' || '' }}
 
       - name: Commit if anything changed
         run: |
