@@ -343,6 +343,15 @@
             <option value="PICK">Target Pos: Picks</option>
           </select>
         </div>
+        <div class="flex flex-wrap items-center gap-1.5 text-[11px]" title="Only show ideas whose value gap (on the selected source) is within this range. Separate from the calculator's Fair ± setting.">
+          <span class="font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Value window</span>
+          <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]">
+            <button type="button" data-ideatol="3" class="idea-tol-btn px-2.5 py-1 font-semibold cursor-pointer">±3%</button>
+            <button type="button" data-ideatol="5" class="idea-tol-btn px-2.5 py-1 font-semibold cursor-pointer">±5%</button>
+            <button type="button" data-ideatol="10" class="idea-tol-btn px-2.5 py-1 font-semibold cursor-pointer">±10%</button>
+          </div>
+          <span class="text-[#5d6672] dark:text-[#98a2ae]">Even = within ±2% · Edge = you get more · Pay = you give more</span>
+        </div>
         <div id="ideaList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
@@ -1568,7 +1577,9 @@
       return MODE_CACHE[mode];
     }
 
+    let VALUES_REV = 0;
     function recompute() {
+      VALUES_REV++;
       V = P.map(p => valueFor(p, st.src));
       V_MAX = 0;
       MODE_CACHE = {};
@@ -3281,12 +3292,13 @@
       if (!s) for (const list of Object.values(DEPTH.teams || {})) { const e = list.find(z => z.sid === sid); if (e && /^(IR|PUP|NFI|Sus)/i.test(e.inj || '')) { s = e.inj; break; } }
       return s ? (/^Sus/i.test(s) ? 'suspended' : `on ${s}`) : null;
     }
-    function renderTradeTake(nA, nB, totA, totB) {
-      const el = document.getElementById('tradeTake');
-      if (!el) return;
-      if (!st.A.length || !st.B.length) { el.classList.add('hidden'); el.innerHTML = ''; return; }
-      el.classList.remove('hidden');
-      if (!HISTORY_TRIED) loadHistory().then(() => { if (HISTORY && st.A.length && st.B.length) renderTradeTake(nA, nB, ...(e => [e.effA, e.effB])(evalTrade(st.A, st.B))); });
+    // dry = true: score only (used by the idea finder), no DOM changes; returns { take, reason }
+    function renderTradeTake(nA, nB, totA, totB, dry) {
+      const el = dry ? null : document.getElementById('tradeTake');
+      if (!dry && !el) return;
+      if (!st.A.length || !st.B.length) { if (el) { el.classList.add('hidden'); el.innerHTML = ''; } return null; }
+      if (el) el.classList.remove('hidden');
+      if (!dry && !HISTORY_TRIED) loadHistory().then(() => { if (HISTORY && st.A.length && st.B.length) renderTradeTake(nA, nB, ...(e => [e.effA, e.effB])(evalTrade(st.A, st.B))); });
       const sides = ['A', 'B'], other = x => x === 'A' ? 'B' : 'A';
       const nm = { A: nA, B: nB }, key = { A: st.tA, B: st.tB }, list = { A: st.A, B: st.B };
       const teams = !!(st.tA && st.tB && T[st.tA] && T[st.tB] && st.tA !== st.tB);
@@ -3324,7 +3336,10 @@
       // Value in about 2 years (age curves; later picks mature), beyond today's value
       const send = { A: sideFacts(st.A), B: sideFacts(st.B) };
       const fut = {};
-      sides.forEach(x => { const g = send[other(x)].in2, s0 = send[x].in2; fut[x] = (g - s0) / Math.max(g, s0, 1) * 100 - val[x]; });
+      // change in this side's raw edge from today to 2 years (raw both times, so the value adjustment on uneven
+      // deals isn't mistaken for aging)
+      const rawPct = (g, s0) => (g - s0) / Math.max(g, s0, 1) * 100;
+      sides.forEach(x => { fut[x] = rawPct(send[other(x)].in2, send[x].in2) - rawPct(send[other(x)].now, send[x].now); });
       // League depth: teams × starters (12 × 10 = neutral)
       const startN = (activeLeague.slots || []).length || 10, nTeams = owners.length || activeLeague.numTeams || 12, depth = nTeams * startN;
       const depthC = clamp(2 * (120 - depth) / 120, -1.5, 1.5);   // + shallow (consolidating pays), − deep (extra starters pay)
@@ -3336,8 +3351,8 @@
         const after = {}, before = {}, afterIds = {};
         owners.forEach(o => {
           const t = T[o]; let ids = (t.ids || []).slice(), pks = (t.pk || []).map(([id]) => id);
-          before[o] = teamStrength(ids, pks);
           const sd = o === st.tA ? 'A' : o === st.tB ? 'B' : null;
+          before[o] = teamStrengthCached(o, ids, pks);
           if (sd) {
             const recv = list[other(sd)];
             ids = ids.filter(id => !give[sd].has(id)).concat(recv.filter(x => !P[x.id]?.pick).map(x => x.id));
@@ -3457,13 +3472,14 @@
           case 'roster': return pos ? 'no roster cuts needed' : 'forces a roster cut';
           case 'picks': return A0 === 'rebuild' ? 'adds future picks a rebuilder can wait on' : pos ? 'moves future picks for help now' : 'takes on picks that pay off later';
           case 'depth': return /^Shallow/.test(t) ? 'consolidating pays in a shallow league' : 'extra starters pay in a deep league';
-          case 'fut': return pos ? 'younger value that should hold up better' : 'value that should fade sooner';
+          case 'fut': return pos ? 'more value in 2 years' : 'less value in 2 years';
           case 'age': return 'takes on aging players';
           case 'rookie': { const n = nameIn(/(?:Selling high on|buying) ([^:]+?)(?::| at)/); return pos ? `sells ${n || 'a rookie'} at a pricey peak` : `buys ${n || 'a rookie'} at a pricey peak`; }
           case 'trend': { const n = nameIn(/^(?:Selling|Buying the dip on|Buying) (.+?) (?:after|near|\()/); return /^Selling/.test(t) ? `sells ${n} ${/run/.test(t) ? 'high' : 'low'}` : /dip/.test(t) ? `buys the dip on ${n}` : `buys ${n} near a high`; }
           default: return t.replace(/\.$/, '');
         }
       };
+      if (dry) return { take, reason: shortReason(take.A.top, 'A'), reasonThem: shortReason(take.B.top, 'B') };
       const mine = teams ? (st.tA === ME ? 'A' : st.tB === ME ? 'B' : null) : null;
       const best = take.A.score >= take.B.score ? 'A' : 'B';
       const both = take.A.score >= 1.5 && take.B.score >= 1.5;
@@ -3646,6 +3662,14 @@
         TE: Math.max(1, c('TE'))
       };
     }
+    // A team's current strength only changes when values or its roster change: cache it per values revision
+    const TS_CACHE = new Map();
+    function teamStrengthCached(o, ids, pks) {
+      const k = `${o}|${VALUES_REV}|${ids.length}|${pks.length}|${ids[0]}|${ids[ids.length - 1]}`;
+      let v = TS_CACHE.get(k);
+      if (!v) { if (TS_CACHE.size > 400) TS_CACHE.clear(); v = teamStrength(ids, pks); TS_CACHE.set(k, v); }
+      return v;
+    }
     function teamStrength(ids, pickIds) {
       // Position strength = value of the players who actually start at that position in the
       // optimal lineup (so a TE or QB filling a FLEX / SUPER_FLEX spot counts for his position).
@@ -3823,6 +3847,74 @@
     // ============================================================================
     // Trade Finder (acquire mode): packages from my roster for one target player, ranked by value
     // fit and by whether what I send fills the partner's weak positions without opening holes on my side.
+    // ---- Idea finder value window (±3 / ±5 / ±10%), separate from the calculator's Fair ± ----
+    let IDEA_GAP_CACHE = new Map();   // partner-mode source gaps, so switching the value window doesn't re-grade every package
+    // ---- Run idea-finder candidates through the "Would you take it?" card (same code, dry mode) ----
+    const IDEA_TAKE_CACHE = new Map();
+    function ideaCard(tKey, partner, send, recv) {
+      const key = `${tKey}>${partner}|${send.map(x => x.id).join(',')}|${recv.map(x => x.id).join(',')}|${VALUES_REV}|${st.src}|${st.w}|${st.adj}|${st.adjAuto}|${st.fair}`;
+      if (IDEA_TAKE_CACHE.has(key)) return IDEA_TAKE_CACHE.get(key);
+      const keep = { A: st.A, B: st.B, tA: st.tA, tB: st.tB };
+      let out = null;
+      try {
+        st.A = send.map(x => ({ ...x })); st.B = recv.map(x => ({ ...x })); st.tA = tKey; st.tB = partner;
+        const ev = evalIds(send.map(x => x.id), recv.map(x => x.id), st.src);
+        const r = renderTradeTake(T[tKey].n, T[partner].n, ev.effA, ev.effB, true);
+        if (r) out = { me: r.take.A.call[0], them: r.take.B.call[0], meScore: r.take.A.score, themScore: r.take.B.score, reason: r.reason, reasonThem: r.reasonThem };
+      } catch (e) { console.error(e); }
+      finally { st.A = keep.A; st.B = keep.B; st.tA = keep.tA; st.tB = keep.tB; }
+      if (IDEA_TAKE_CACHE.size > 5000) IDEA_TAKE_CACHE.clear();
+      IDEA_TAKE_CACHE.set(key, out);
+      return out;
+    }
+    const CALL_RANK = { 'Take it': 0, 'Lean yes': 1, 'Coin flip': 2 };
+    // Score the best raw candidates with the card, drop what the card rejects, rank by your verdict.
+    // Strict: you Take it / Lean yes and they not Pass. Coin flips for you come in only with the toggle.
+    function cardFilterIdeas(ideas, tKey, partnerOf, maxCheck) {
+      const pool = ideas.slice(0, maxCheck || 400);
+      pool.forEach(x => { x.card = ideaCard(tKey, partnerOf(x), x.send, x.recv); });
+      // main list: you Take it / Lean yes, they Coin flip or better; "close" adds your Coin flips and their Lean no (never a Pass)
+      const themOk = x => CALL_RANK[x.card.them] != null;
+      const ok = x => x.card && x.card.them !== 'Pass' && CALL_RANK[x.card.me] != null;
+      const strict = pool.filter(x => ok(x) && CALL_RANK[x.card.me] <= 1 && themOk(x));
+      const coin = pool.filter(x => ok(x) && !(CALL_RANK[x.card.me] <= 1 && themOk(x)));
+      const list = (st.ideaCoin ? strict.concat(coin) : strict)
+        .sort((a, b) => themOk(b) - themOk(a) || CALL_RANK[a.card.me] - CALL_RANK[b.card.me] || b.card.meScore - a.card.meScore || b.card.themScore - a.card.themScore);
+      list._stats = { checked: pool.length, strict: strict.length, coin: coin.length };
+      return list;
+    }
+    function ideaVerdictStrip(card, pillsOnly) {
+      if (!card) return '';
+      const cls = c => c === 'Take it' || c === 'Lean yes' ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : c === 'Coin flip' ? 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300';
+      return `<div class="flex flex-wrap items-center gap-1 text-[10px] font-bold"><span class="px-1.5 py-0.5 rounded ${cls(card.me)}">You: ${esc(card.me)}</span><span class="px-1.5 py-0.5 rounded ${cls(card.them)}">Them: ${esc(card.them)}</span></div>${!pillsOnly && (card.reason || card.reasonThem) ? `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] leading-snug">${card.reason ? `<div><strong>Why you'd take it:</strong> ${esc(card.reason)}</div>` : ''}${card.reasonThem ? `<div><strong>Why they might:</strong> ${esc(card.reasonThem)}</div>` : ''}</div>` : ''}`;
+    }
+    function ideaCardNote(stats) {
+      if (!stats) return '';
+      const few = stats.strict < 3 && stats.coin > 0;
+      return `<div class="col-span-full flex flex-wrap items-center gap-2 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Checked the top ${stats.checked} value matches with the "Would you take it?" card: ${stats.strict} are Take it / Lean yes for you and at least a Coin flip for them${stats.coin ? `; ${stats.coin} more are close (your Coin flip, or their Lean no)` : ''}.${stats.coin ? ` <button type="button" data-ideacoin="1" class="px-2 py-0.5 rounded-md font-bold ${st.ideaCoin ? 'bg-blue-600 text-white' : few ? 'bg-amber-500/15 text-amber-800 dark:text-amber-300' : 'border border-[#d6dbe3] dark:border-[#2e3540]'} cursor-pointer">${st.ideaCoin ? '✓ Showing close ideas' : 'Include close ideas'}</button>` : ''}</div>`;
+    }
+    function ideaTol() {
+      if (st.ideaTol == null) { try { st.ideaTol = Number(localStorage.getItem('dtc_idea_tol')) || 5; } catch (e) { st.ideaTol = 5; } }
+      return [3, 5, 10].includes(st.ideaTol) ? st.ideaTol : 5;
+    }
+    function syncIdeaTol() {
+      document.querySelectorAll('.idea-tol-btn').forEach(b => {
+        const on = Number(b.dataset.ideatol) === ideaTol();
+        b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on);
+      });
+    }
+    // Signed gaps on all three sources, each at its own adjustment (+ = the receiving-"recv" side gets more)
+    function ideaSrcGaps(send, recv) {
+      const a = send.map(y => y.id), b = recv.map(y => y.id);
+      return ['ktc', 'fc', 'blend'].map(m => { const ev = evalIds(a, b, m, srcAdj(m)); return (ev.effB - ev.effA) / Math.max(ev.effA, ev.effB, 1) * 100; });
+    }
+    // Direction tag + gap, and a Mixed-market flag when KTC and FantasyCalc split by 20+ points
+    function ideaGapTag(g, send, recv, who) {
+      const t = Math.abs(g) <= 2 ? ['Even', 'text-emerald-600 dark:text-emerald-400'] : g > 0 ? ['Edge', 'text-blue-600 dark:text-blue-400'] : ['Pay', 'text-amber-600 dark:text-amber-400'];
+      const sg = ideaSrcGaps(send, recv), mixed = Math.abs(sg[0] - sg[1]) > 20;
+      const pct = `${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}%`;
+      return `<span class="flex items-center gap-1 shrink-0">${mixed ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold" title="KTC ${sg[0] >= 0 ? '+' : '−'}${Math.abs(sg[0]).toFixed(1)}% vs FantasyCalc ${sg[1] >= 0 ? '+' : '−'}${Math.abs(sg[1]).toFixed(1)}% for ${esc(who)}">Mixed market</span>` : ''}<span class="text-[11px] font-bold ${t[1]}" title="+ means ${esc(who)} receives more value">${t[0]} ${pct}</span></span>`;
+    }
     function acquireIdeas(targetId) {
       const o = OWN[targetId];
       if (o === undefined || o === ME || !T[ME] || !T[o]) return [];
@@ -3852,7 +3944,7 @@
         .sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0))
         .slice(0, 28);
       const recv = [{ id: Number(targetId) }];
-      const tol = Math.max(6, st.fair * 2.2);
+      const tol = ideaTol();
       const ideas = [];
       const push = (send, type) => {
         const ev = evalTrade(send, recv);
@@ -3867,8 +3959,10 @@
         push([{ ...mine[i] }, { ...mine[j] }], '2-for-1');
       }
       ideas.sort((a, b) => b.score - a.score);
+      const ranked = cardFilterIdeas(ideas, ME, () => o);
       const seen = new Set(), top = [];
-      for (const x of ideas) {
+      top._stats = ranked._stats;
+      for (const x of ranked) {
         const k = x.send.map(y => y.id).sort().join('_');
         if (seen.has(k)) continue;
         seen.add(k); top.push(x);
@@ -3919,15 +4013,24 @@
       }
       const rejectAt = Math.max(12, st.fair * 2);
       const SRC = ['ktc', 'fc', 'blend'], SRC_L = { ktc: 'KTC', fc: 'FantasyCalc', blend: 'Blend' };
+      // per-source adjustment, fixed for this run; cached gaps are keyed to it (and to the values in play)
+      const kBy = { ktc: srcAdj('ktc'), fc: srcAdj('fc'), blend: srcAdj('blend') };
+      const gapSig = `${kBy.ktc}/${kBy.fc}/${kBy.blend}/${st.w}/${VALUES_REV}`;
       const curI = Math.max(0, SRC.indexOf(st.src));
       // Signed gap per source (+ = meKey receives more), with the value adjustment applied
       const gapsOf = (send, recv) => {
         const a = send.map(y => y.id), b = recv.map(y => y.id);
-        const K = evalIds(a, b, 'ktc'), F = evalIds(a, b, 'fc');
-        return [K, F, mixEvals(K, F)].map(ev => (ev.effB - ev.effA) / Math.max(ev.effA, ev.effB, 1) * 100);
+        const key = `${a.join(',')}|${b.join(',')}|${gapSig}`;
+        const hit = IDEA_GAP_CACHE.get(key);
+        if (hit) return hit;
+        const out = ['ktc', 'fc', 'blend'].map(m => { const ev = evalIds(a, b, m, kBy[m]); return (ev.effB - ev.effA) / Math.max(ev.effA, ev.effB, 1) * 100; });
+        if (IDEA_GAP_CACHE.size > 200000) IDEA_GAP_CACHE.clear();
+        IDEA_GAP_CACHE.set(key, out);
+        return out;
       };
-      const outBy = g => g < -st.fair ? -st.fair - g : g > rejectAt ? g - rejectAt : 0;   // distance outside the sendable window
-      const ideas = [];
+      let win = ideaTol();
+      const outBy = g => g < -win ? -win - g : g > Math.min(win, rejectAt) ? g - Math.min(win, rejectAt) : 0;   // distance outside the chosen value window
+      const ideas = [], pkSeen = new Set();
       const sum = arr => arr.reduce((a, x) => a + (V[x.id] || 0), 0);
       const fitsOf = (send, recv) => ({
         my: recv.reduce((a, x) => a + fitFor(x.id, meKey, partner), 0),
@@ -3972,6 +4075,9 @@
           if (v < -st.fair) warn.push(`${SRC_L[SRC[i]]} says you lose by ${(-v).toFixed(0)}%`);
           else if (v > rejectAt) warn.push(`${SRC_L[SRC[i]]} says you win by ${v.toFixed(0)}% (may be rejected)`);
         });
+        const pk = `${send.map(y => y.id).sort().join(',')}>${recv.map(y => y.id).sort().join(',')}`;
+        if (pkSeen.has(pk)) return;
+        pkSeen.add(pk);
         ideas.push({ partner, type, send, recv, gapPct: g[curI], score, myFit: f.my, theirFit: f.their, warn });
       };
       // Try a package; if it's close but off on the selected source, add the one sweetener from the short
@@ -4000,21 +4106,27 @@
       // With a focus player, only packages that contain it are built (same shapes, same sweeteners)
       const okS = arr => !F || focus.side !== 'send' || arr.some(x => x.id === F.id);
       const okR = arr => !F || focus.side !== 'recv' || arr.some(x => x.id === F.id);
-      mine.forEach(a => theirs.forEach(b => { if (okS([a]) && okR([b])) tryPkg([{ ...a }], [{ ...b }], '1-for-1'); }));
-      for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) theirs.forEach(b => {
-        if (!okS([mine[i], mine[j]]) || !okR([b])) return;
-        const t = P[mine[i].id].pick || P[mine[j].id].pick ? 'Player + pick' : '2-for-1';
-        tryPkg([{ ...mine[i] }, { ...mine[j] }], [{ ...b }], t);
-      });
-      for (let i = 0; i < theirs.length; i++) for (let j = i + 1; j < theirs.length; j++) mine.forEach(a => {
-        if (!okS([a]) || !okR([theirs[i], theirs[j]])) return;
-        const t = P[theirs[i].id].pick || P[theirs[j].id].pick ? 'Get player + pick' : '1-for-2';
-        tryPkg([{ ...a }], [{ ...theirs[i] }, { ...theirs[j] }], t);
+      // Build at every window up to the chosen one, so a wider window never loses the sweetened deals a tighter one finds
+      [3, 5, 10].filter(w => w <= ideaTol()).forEach(w => {
+        win = w;
+        mine.forEach(a => theirs.forEach(b => { if (okS([a]) && okR([b])) tryPkg([{ ...a }], [{ ...b }], '1-for-1'); }));
+        for (let i = 0; i < mine.length; i++) for (let j = i + 1; j < mine.length; j++) theirs.forEach(b => {
+          if (!okS([mine[i], mine[j]]) || !okR([b])) return;
+          const t = P[mine[i].id].pick || P[mine[j].id].pick ? 'Player + pick' : '2-for-1';
+          tryPkg([{ ...mine[i] }, { ...mine[j] }], [{ ...b }], t);
+        });
+        for (let i = 0; i < theirs.length; i++) for (let j = i + 1; j < theirs.length; j++) mine.forEach(a => {
+          if (!okS([a]) || !okR([theirs[i], theirs[j]])) return;
+          const t = P[theirs[i].id].pick || P[theirs[j].id].pick ? 'Get player + pick' : '1-for-2';
+          tryPkg([{ ...a }], [{ ...theirs[i] }, { ...theirs[j] }], t);
+        });
       });
       ideas.sort((a, b) => (a.warn.length > 0) - (b.warn.length > 0) || b.score - a.score);   // passes-all first
+      const ranked = cardFilterIdeas(ideas, meKey, () => partner);
       // Variety: each asset at most twice, no repeated package
       const used = {}, seen = new Set(), top = [];
-      for (const x of ideas) {
+      top._stats = ranked._stats;
+      for (const x of ranked) {
         const ids = [...x.send, ...x.recv].map(y => y.id);
         const k = ids.slice().sort().join('_');
         if (seen.has(k) || ids.some(id => (used[id] || 0) >= 2 && !(F && id === F.id))) continue;   // the focus player may repeat
@@ -4097,18 +4209,18 @@
           <span><strong>Ideas with ${esc(T[partnerKey].n)}</strong> (${esc(archL(partnerKey))}) for ${esc(T[tKey0].n)} (${esc(archL(tKey0))}). Only these two rosters. Ranked by how well each side fills its weak positions without opening new holes, and by each team's timeline. Ideas marked ✓ pass the offer check under all three sources; any others are labeled with the source that disagrees.</span>
           <button type="button" data-clearpartner="1" class="px-2 py-1 rounded-md font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/15 cursor-pointer">✕ Back to one-player mode</button>
         </div>`;
-        listEl.innerHTML = head + (top.length ? top.map((idea, idx) => {
+        listEl.innerHTML = head + ideaCardNote(top._stats) + (top.length ? top.map((idea, idx) => {
           const g = idea.gapPct;
-          const gCls = Math.abs(g) <= st.fair ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400';
           const nm = arr => arr.map(x => `${P[x.id].name}${x.via && x.via !== 'own' ? ` (${x.via})` : ''}`).join(' + ');
           return `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex flex-col justify-between gap-2">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">${idea.warn && idea.warn.length ? '' : '<span class="text-emerald-600 dark:text-emerald-400" title="Passes the offer check under KTC, FantasyCalc and Blend">✓ </span>'}${esc(idea.type)}</span>
-                <span class="text-[11px] font-bold ${gCls}" title="+ means ${esc(T[tKey0].n)} receives more value">${g >= 0 ? '+' : ''}${g.toFixed(1)}%</span>
+                ${ideaGapTag(g, idea.send, idea.recv, T[tKey0].n)}
               </div>
               <div class="text-xs"><strong>Send:</strong> ${esc(nm(idea.send))}</div>
               <div class="text-xs"><strong>Get:</strong> ${esc(nm(idea.recv))}</div>
+              ${ideaVerdictStrip(idea.card, true)}
               <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>For you:</strong> ${esc(idea.whyMe)}</div>
               <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>For them:</strong> ${esc(idea.whyThem)}</div>
               ${idea.warn && idea.warn.length ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">⚠ ${esc(idea.warn.join(' · '))}</div>` : ''}
@@ -4116,7 +4228,7 @@
             </div>
             <button type="button" data-loadidea="${idx}" class="w-full py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Load in calculator (offer check + DM pitch) →</button>
           </div>`;
-        }).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${focus && P[focus.id] ? `No fair deals found involving ${esc(P[focus.id].name)} with ${esc(T[partnerKey].n)}. Try another player, set Focus back to Any player, or widen the Fair ± slider.` : 'No fair deals that help both teams. Try Target Pos "Any", or widen the Fair ± slider.'}</div>`);
+        }).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${focus && P[focus.id] ? `No fair deals found involving ${esc(P[focus.id].name)} with ${esc(T[partnerKey].n)}. Try another player, set Focus back to Any player, or widen the value window (now ±${ideaTol()}%).` : `No deals within ±${ideaTol()}% that help both teams. Try Target Pos "Any", or widen the value window.`}</div>`);
         listEl._ideas.partner = partnerKey;
         fillIdeaOdds();
         return;
@@ -4129,21 +4241,21 @@
           <span><strong>Trade Finder:</strong> packages from your roster for <strong>${esc(tp.name)}</strong> (${esc(T[o].n)}). Ranked by value match, then by whether you send positions they're short on without weakening your own thin spots.</span>
           <button type="button" data-clearacquire="1" class="px-2 py-1 rounded-md font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/15 cursor-pointer">✕ Back to idea finder</button>
         </div>`;
-        listEl.innerHTML = head + (top.length ? top.map((idea, idx) => {
+        listEl.innerHTML = head + ideaCardNote(top._stats) + (top.length ? top.map((idea, idx) => {
           const g = idea.gapPct;
-          const gCls = Math.abs(g) <= st.fair ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400';
           return `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex flex-col justify-between gap-2">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">${esc(idea.type)} · ${esc(T[o].n)}</span>
-                <span class="text-[11px] font-bold ${gCls}" title="+ means you receive more value">${g >= 0 ? '+' : ''}${g.toFixed(1)}%</span>
+                ${ideaGapTag(g, idea.send, [{ id: st.acquire }], 'you')}
               </div>
               <div class="text-xs"><strong>Send:</strong> ${esc(idea.send.map(x => `${P[x.id].name}${x.via && x.via !== 'own' ? ` (${x.via})` : ''}`).join(' + '))}</div>
               <div class="text-xs"><strong>Get:</strong> ${esc(tp.name)}</div>
+              ${ideaVerdictStrip(idea.card)}
             </div>
             <button type="button" data-loadidea="${idx}" class="w-full py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Load in calculator →</button>
           </div>`;
-        }).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No fair 1-for-1 or 2-for-1 packages from your roster for ${esc(tp.name)}. Try adding a pick in the calculator.</div>`);
+        }).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No 1-for-1 or 2-for-1 packages from your roster for ${esc(tp.name)} within ±${ideaTol()}%.${ideaTol() < 10 ? ' Try a wider value window, or' : ' Try'} adding a pick in the calculator.</div>`);
         return;
       }
       const tKey = document.getElementById('ideaTeamSel')?.value;
@@ -4186,7 +4298,7 @@
 
           // 1-for-1 match (within ~2× the Fair range)
           const gap1 = Math.abs(cV - baseV) / Math.max(baseV, cV, 1);
-          if (gap1 <= Math.max(0.08, st.fair * 2.2 / 100)) {
+          if (gap1 <= ideaTol() / 100) {
             let score = 50 - gap1 * 200;
             if (goal === 'repeater') {
               if (cp.pick && cp.rd <= 2) score += 28;
@@ -4215,7 +4327,7 @@
               const e2 = evalTrade([{ id: pId }], [cand, { id: pkId }]);
               if (!kEv || e2.gapPct < kEv.gapPct) { kEv = e2; kicker = [pkId, via]; }
             });
-            if (kicker && kEv.gapPct <= st.fair * 2.4) {
+            if (kicker && kEv.gapPct <= ideaTol()) {
               const gap2 = kEv.gapPct / 100;
               const totRecv = kEv.effB;
               let score = 48 - gap2 * 180;
@@ -4239,7 +4351,7 @@
               const e3 = evalTrade([{ id: pId }, a], [cand]);
               if (!best || e3.gapPct < best.ev.gapPct) best = { a, ev: e3 };
             });
-            if (best && best.ev.gapPct <= st.fair * 2) {
+            if (best && best.ev.gapPct <= ideaTol()) {
               let score = 46 - best.ev.gapPct * 1.8;
               if (goal === 'winnow') score += 22;
               if (goal === 'repeater' && cb.cond !== null && baseB.cond !== null) score += (cb.cond - baseB.cond) * 0.6;
@@ -4263,10 +4375,12 @@
         ideas.forEach(x => { x.score += (fitMap[x.partner]?.score || 0) * 0.15; });   // favor partners whose needs fit yours
       }
       ideas.sort((a, b) => b.score - a.score);
+      const ranked = cardFilterIdeas(ideas, tKey, x => x.partner);
       // Deduplicate by partner + primary target
       const seen = new Set();
       const top = [];
-      for (const idObj of ideas) {
+      top._stats = ranked._stats;
+      for (const idObj of ranked) {
         const k = `${idObj.partner}_${idObj.recv[0].id}`;
         if (!seen.has(k)) { seen.add(k); top.push(idObj); }
         if (top.length >= 6) break;
@@ -4274,22 +4388,22 @@
 
       listEl._ideas = { tKey, top };
       if (!top.length) {
-        listEl.innerHTML = `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No close fair-value matches found for ${esc(baseP.name)} with this position filter. Try setting Target Pos to "Any".</div>`;
+        listEl.innerHTML = ideaCardNote(top._stats) + `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No matches within ±${ideaTol()}% for ${esc(baseP.name)} with this position filter. ${ideaTol() < 10 ? 'Try a wider value window or' : 'Try'} setting Target Pos to "Any".</div>`;
         return;
       }
 
-      listEl.innerHTML = top.map((idea, idx) => {
+      listEl.innerHTML = ideaCardNote(top._stats) + top.map((idea, idx) => {
         const recvTxt = idea.recv.map(x => `${P[x.id].name}${x.via && x.via !== 'own' ? ` (${x.via})` : ''}`).join(' + ');
         const g = idea.gapPct;
-        const gCls = Math.abs(g) <= st.fair ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400';
         return `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex flex-col justify-between gap-2">
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2">
               <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">${esc(idea.type)} · ${esc(T[idea.partner].n)}</span>
-              <span class="text-[11px] font-bold ${gCls}">${g >= 0 ? '+' : ''}${g.toFixed(1)}%</span>
+              ${ideaGapTag(g, idea.send, idea.recv, T[tKey].n)}
             </div>
             <div class="text-xs"><strong>Send:</strong> ${esc(idea.send.map(x => `${P[x.id].name}${x.via && x.via !== 'own' ? ` (${x.via})` : ''}`).join(' + '))}</div>
             <div class="text-xs"><strong>Get:</strong> ${esc(recvTxt)}</div>
+            ${ideaVerdictStrip(idea.card)}
             <div class="pt-0.5">${bucketBadge(P[idea.recv[0].id])}</div>
           </div>
           <button type="button" data-loadidea="${idx}"
@@ -4714,6 +4828,7 @@
     // ============================================================================
     function syncControls() {
       syncWaiverMode();
+      syncIdeaTol();
       document.querySelectorAll('.src-btn').forEach(btn => {
         const act = btn.dataset.src === st.src;
         btn.classList.toggle('bg-blue-600', act);
@@ -5593,6 +5708,15 @@
       });
 
       document.getElementById('ideaTeamSel')?.addEventListener('change', () => { st.acquire = null; populateIdeaSelectors(); renderTradeIdeas(); });
+      document.getElementById('ideaList')?.addEventListener('click', e => {
+        if (!e.target.closest('[data-ideacoin]')) return;
+        st.ideaCoin = !st.ideaCoin; renderTradeIdeas();
+      });
+      document.querySelectorAll('.idea-tol-btn').forEach(b => b.addEventListener('click', () => {
+        st.ideaTol = Number(b.dataset.ideatol);
+        try { localStorage.setItem('dtc_idea_tol', String(st.ideaTol)); } catch (e) {}
+        syncIdeaTol(); renderTradeIdeas();
+      }));
       document.getElementById('ideaPartnerSel')?.addEventListener('change', () => { st.acquire = null; populateIdeaSelectors(); renderTradeIdeas(); });
       document.getElementById('ideaFocusSel')?.addEventListener('change', () => { st.acquire = null; renderTradeIdeas(); });
       ['ideaPlayerSel', 'ideaGoalSel', 'ideaPosSel'].forEach(id => document.getElementById(id)?.addEventListener('change', () => { st.acquire = null; renderTradeIdeas(); }));
