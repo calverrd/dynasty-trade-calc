@@ -4355,6 +4355,7 @@
     const CALL_RANK = { 'Take it': 0, 'Lean yes': 1, 'Coin flip': 2 };
     // Score the best raw candidates with the card, drop what the card rejects, rank by your verdict.
     // Strict: you Take it / Lean yes and they not Pass. Coin flips for you come in only with the toggle.
+    const ideaGoalScore = x => (typeof x.score === 'number' && isFinite(x.score) ? Math.round(x.score) : 0);   // whole points, so near-ties fall to the card
     function cardFilterIdeas(ideas, tKey, partnerOf, maxCheck) {
       const pool = ideas.slice(0, maxCheck || 400);
       pool.forEach(x => { x.card = ideaCard(tKey, partnerOf(x), x.send, x.recv); });
@@ -4364,7 +4365,8 @@
       const strict = pool.filter(x => ok(x) && CALL_RANK[x.card.me] <= 1 && themOk(x));
       const coin = pool.filter(x => ok(x) && !(CALL_RANK[x.card.me] <= 1 && themOk(x)));
       const list = (st.ideaCoin ? strict.concat(coin) : strict)
-        .sort((a, b) => themOk(b) - themOk(a) || CALL_RANK[a.card.me] - CALL_RANK[b.card.me] || b.card.meScore - a.card.meScore || b.card.themScore - a.card.themScore);
+        // the card sets the tiers (they'd consider it, then your call); inside a tier the Goal box decides the order
+        .sort((a, b) => themOk(b) - themOk(a) || CALL_RANK[a.card.me] - CALL_RANK[b.card.me] || ideaGoalScore(b) - ideaGoalScore(a) || b.card.meScore - a.card.meScore || b.card.themScore - a.card.themScore);
       list._stats = { checked: pool.length, strict: strict.length, coin: coin.length };
       return list;
     }
@@ -4720,7 +4722,7 @@
       // at most 2 per team, so one partner can't fill the list
       const pool = [];
       A.teams.forEach(o => (A.per[o] || []).filter(pass).slice(0, 2).forEach(x => pool.push(x)));
-      pool.sort((a, b) => strict(b) - strict(a) || themOk(b) - themOk(a) || CALL_RANK[a.card.me] - CALL_RANK[b.card.me] || b.card.meScore - a.card.meScore || b.card.themScore - a.card.themScore);
+      pool.sort((a, b) => strict(b) - strict(a) || themOk(b) - themOk(a) || CALL_RANK[a.card.me] - CALL_RANK[b.card.me] || ideaGoalScore(b) - ideaGoalScore(a) || b.card.meScore - a.card.meScore || b.card.themScore - a.card.themScore);
       const top = pool.slice(0, A.show);
       listEl._ideas = { tKey: A.tKey, top };
       const total = A.teams.length, busy = A.done < total;
@@ -6181,6 +6183,7 @@
     // STATS TAB: nflverse weekly rows (data/stats/YYYY.json), scored with the active league's own Sleeper rules
     // ============================================================================
     const STATS = { index: null, files: {}, loading: {}, err: '' };
+    const ST_HEAT = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];   // Profile Buckets' red / yellow / green
     let STATS_HEAT_TOTALS = true;   // color totals by their per-game rate (hover shows it)
     const STV = { season: null, view: 'season', week: null, pos: 'ALL', owner: 'all', minG: 4, q: '', sort: 'ppg', dir: -1, open: null, show: 50 };
     async function statsLoad(y) {
@@ -6219,7 +6222,7 @@
     }
     // column sets: [key, label, title, heat?]
     const ST_COLS = {
-      QB: [['cmpatt', 'Cmp/Att'], ['py', 'Pa Yd'], ['ptd', 'Pa TD'], ['int', 'INT'], ['ry', 'Ru Yd'], ['rtd', 'Ru TD'], ['epag', 'EPA/G', 'Expected points added per game (passing + rushing)', 1], ['snpp', 'Snap%', 'Average offensive snap share', 1]],
+      QB: [['cmpatt', 'Cmp/Att'], ['py', 'Pa Yd'], ['ptd', 'Pa TD'], ['int', 'INT'], ['ry', 'Ru Yd'], ['rtd', 'Ru TD'], ['epag', 'EPA/G', 'Expected points added per game (passing + rushing)', 1], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
       RB: [['car', 'Car'], ['ry', 'Ru Yd'], ['rtd', 'Ru TD'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['ctd', 'Re TD'], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['tsh', 'Tgt%', 'Average share of team targets', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
       WR: [['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['ctd', 'Re TD'], ['tsh', 'Tgt%', 'Average share of team targets', 1], ['aysh', 'AY%', 'Average share of team air yards', 1], ['wopr', 'WOPR', 'Weighted opportunity rating (1.5 × target share + 0.7 × air-yard share)', 1], ['adot', 'aDOT', 'Average depth of target (air yards ÷ targets)', 1], ['ypt', 'Y/Tgt', 'Receiving yards per target', 1], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
       ALL: [['car', 'Car'], ['ry', 'Ru Yd'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['td', 'TD'], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]]
@@ -6294,7 +6297,8 @@
         rowsOut.push({ pl, pid, vp, pos, own, a: statsAgg(pl, rows, sc, pos), team: rows[rows.length - 1].tm });
       });
       // heat: percentile within position among qualifying rows (3+ games in Season / Last 4, 20%+ snaps in a single week)
-      const cols = [...(ST_COLS[STV.pos] || ST_COLS.ALL), ...((STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
+      const cols0 = [...(ST_COLS[STV.pos] || ST_COLS.ALL), ...((STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
+      const cols = [...cols0.filter(c => c[0] === 'xfpg'), ...cols0.filter(c => c[0] !== 'xfpg')];   // xFP/G next to PPG: over / under-performers side by side
       const TOT = { car: 1, ry: 1, rtd: 1, tgt: 1, rec: 1, cy: 1, ctd: 1, td: 1, py: 1, ptd: 1, int: -1, cmpatt: 1 };
       const heatKeys = ['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...(STATS_HEAT_TOTALS ? cols.filter(c => TOT[c[0]]).map(c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : [])];
       const qual = r => STV.view === 'week' ? r.a.snpp >= 20 : r.a.g >= 3;
@@ -6311,9 +6315,10 @@
         let hi = lo; while (hi < vals.length && vals[hi] <= v) hi++;
         let p = vals.length > 1 ? ((lo + hi - 1) / 2) / (vals.length - 1) : 0.5;   // 0 = lowest, 1 = highest
         if (flip) p = 1 - p;
-        // full gradient: red (bottom) → clear (middle) → green (top); see-through so it reads in light and dark
-        const t = (p - 0.5) * 2;
-        return t >= 0 ? ` style="background-color:rgba(16,185,129,${(0.04 + 0.34 * t).toFixed(3)})"` : ` style="background-color:rgba(244,63,94,${(0.04 + 0.24 * -t).toFixed(3)})"`;
+        // same solid scale as Profile Buckets: red (bottom) → yellow (middle) → green (top), dark text in light and dark mode
+        const t = Math.max(0, Math.min(1, p)) * 2, i = Math.min(1, Math.floor(t)), f = t - i;
+        const c = ST_HEAT[i].map((x, k) => Math.round(x + (ST_HEAT[i + 1][k] - x) * f));
+        return ` style="background-color:rgb(${c.join(',')});color:#111827"`;
       };
       // a single game in the log: colored against the same position's per-game rates, when he played 20%+ of snaps
       const heatGame = (pos, a, k) => (a.snpp >= 20 || (!a.snpp && a.g)) ? heat({ pos, a: { ...a, g: 3, snpp: Math.max(a.snpp, 20) } }, k) : '';
@@ -6355,7 +6360,7 @@
         ? `<table class="stats-tbl w-full min-w-max text-xs" style="border-collapse:separate;border-spacing:0"><thead>${head}</thead><tbody>${body}</tbody></table>${rowsOut.length > shown.length ? `<button type="button" data-statsmore="1" class="w-full py-2 text-xs font-bold border-t border-[#e3e6eb] dark:border-[#2a3039] cursor-pointer">Show more (${rowsOut.length - shown.length} more)</button>` : ''}`
         : `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">No players match these filters.</div>`;
       const note = document.getElementById('statsNote');
-      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): red (low) to green (high), in a smooth gradient; totals are colored by their per-game rate (hover for it).${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
+      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): red (low) through yellow to green (high); totals are colored by their per-game rate (hover for it).${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
     }
     function wireStats() {
       document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
