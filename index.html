@@ -213,7 +213,7 @@
     <section id="view-calc" class="space-y-4">
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Pick the two teams</strong> at the top (your team is usually side A), then add players or picks to each side with the search boxes or the roster quick-add.</li><li><strong>Read the verdict:</strong> it compares the two sides after the value adjustment (which accounts for getting the best player). Within the Fair ±% slider counts as fair; otherwise the suggestions show what to add to the short side.</li><li><strong>Before → after ranks:</strong> the table shows how each team's QB / RB / WR / TE ranks, starting lineup, win-now and total value would move. Tap <strong>Copy DM pitch</strong> under it for a ready-to-send Sleeper message.</li><li><strong>Picks</strong> show their elite / starter / bust odds under the name, based on where that pick is projected to land. Players in a sell window are tagged.</li><li><strong>Trade ideas:</strong> pick one of your players in the idea finder for fair offers from teams whose needs fit yours, or pick a team in the first box (or tap <strong>Ideas</strong> on the League tab) for up to 12 deals between just you and that team, ranked by what each side needs. To go after a specific player, tap <strong>Offer</strong> on a rookie or bucket tab, or <strong>Find offers for him</strong> on his player card, and the Trade Finder loads the best-fitting package.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Pick the two teams</strong> at the top (your team is usually side A), then add players or picks to each side with the search boxes or the roster quick-add.</li><li><strong>Read the verdict:</strong> it compares the two sides after the value adjustment (which accounts for getting the best player). Within the Fair ±% slider counts as fair; otherwise the suggestions show what to add to the short side.</li><li><strong>Before → after ranks:</strong> the table shows how each team's QB / RB / WR / TE ranks, starting lineup, win-now and total value would move. Tap <strong>Copy trade note</strong> under it for a short note to paste into the Sleeper offer.</li><li><strong>Picks</strong> show their elite / starter / bust odds under the name, based on where that pick is projected to land. Players in a sell window are tagged.</li><li><strong>Trade ideas:</strong> pick one of your players in the idea finder for fair offers from teams whose needs fit yours, or pick a team in the first box (or tap <strong>Ideas</strong> on the League tab) for up to 12 deals between just you and that team, ranked by what each side needs. To go after a specific player, tap <strong>Offer</strong> on a rookie or bucket tab, or <strong>Find offers for him</strong> on his player card, and the Trade Finder loads the best-fitting package.</li></ul>
       </details>
       <!-- Top Action Bar -->
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -3629,7 +3629,7 @@
           <span><strong>Start-${startN} Impact:</strong></span>
           <span>${esc(nA)}: <strong class="${dA >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${dA >= 0 ? '+' : ''}${fmt(dA)}</strong></span>
           <span>${esc(nB)}: <strong class="${dB >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${dB >= 0 ? '+' : ''}${fmt(dB)}</strong></span>
-        </div>${tradeOddsStrip(sendAIds, sendBIds)}${impact}<div class="pt-2 flex flex-wrap items-center gap-2"><button type="button" data-copypitch="1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Copy DM pitch</button><span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">A short Sleeper message: what each side gets, how their position ranks improve, and why it fits their window. Your internal tags stay out of it.</span></div>`;
+        </div>${tradeOddsStrip(sendAIds, sendBIds)}${impact}<div class="pt-2 flex flex-wrap items-center gap-2"><button type="button" data-copypitch="1" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Copy trade note</button><span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">A short note for the Sleeper offer: what the trade does for their roster, in plain words. No rankings or internal tags.</span></div>`;
       } else {
         lineupBox.classList.add('hidden');
       }
@@ -4712,7 +4712,7 @@
               ${idea.warn && idea.warn.length ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">⚠ ${esc(idea.warn.join(' · '))}</div>` : ''}
               <div data-ideaodds="${idx}"></div>
             </div>
-            <button type="button" data-loadidea="${idx}" class="w-full py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Load in calculator (offer check + DM pitch) →</button>
+            <button type="button" data-loadidea="${idx}" class="w-full py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Load in calculator (offer check + trade note) →</button>
           </div>`;
         }).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${focus && P[focus.id] ? `No fair deals found involving ${esc(P[focus.id].name)} with ${esc(T[partnerKey].n)}. Try another player, set Focus back to Any player, or widen the value window (now ±${ideaTol()}%).` : `No deals within ±${ideaTol()}% that help both teams. Try Target Pos "Any", or widen the value window.`}</div>`);
         listEl._ideas.partner = partnerKey;
@@ -5985,35 +5985,59 @@
         </table></div>`;
     }
 
-    // ---- Copy a short DM pitch for the trade in the calculator ----
+    // ---- Copy a short trade note for the trade in the calculator ----
+    // Just the note to send with a Sleeper offer: no greeting or asset list (the offer shows those), no internal ranks,
+    // no Early/Mid/Late pick tags; one or two plain sentences on what the other side gets out of it (position room, lineup now, youth / picks) and, when it fits, why I'd do it.
+    function pitchList(arr) { return arr.length <= 1 ? (arr[0] || '') : arr.length === 2 ? `${arr[0]} and ${arr[1]}` : `${arr.slice(0, -1).join(', ')} and ${arr[arr.length - 1]}`; }
     function buildPitch() {
       if (!st.tA || !st.tB || !T[st.tA] || !T[st.tB] || !st.A.length || !st.B.length) return '';
       const mySide = st.tB === ME ? 'B' : 'A';
-      const them = mySide === 'A' ? st.tB : st.tA;
-      const theyGet = (mySide === 'A' ? st.A : st.B).map(x => P[x.id]?.name).filter(Boolean);
-      const iGet = (mySide === 'A' ? st.B : st.A).map(x => P[x.id]?.name).filter(Boolean);
-      const give = new Set((mySide === 'A' ? st.B : st.A).map(x => x.id));   // what THEY send
-      const recv = (mySide === 'A' ? st.A : st.B).map(x => x.id);            // what THEY receive
-      const t = T[them];
-      const idsAfter = (t.ids || []).filter(id => !give.has(id)).concat(recv.filter(id => !P[id]?.pick));
-      const pksAfter = (t.pk || []).map(([id]) => id).filter(id => !give.has(id)).concat(recv.filter(id => P[id]?.pick));
-      const before = {}, after = {};
-      owners.forEach(o => { before[o] = teamStrength(T[o].ids || [], (T[o].pk || []).map(([id]) => id)); after[o] = before[o]; });
-      after[them] = teamStrength(idsAfter, pksAfter);
-      const rank = (map, cat) => 1 + owners.filter(o => (map[o][cat] || 0) > (map[them][cat] || 0)).length;
-      const bullets = [];
-      const ups = ['QB', 'RB', 'WR', 'TE'].map(c => [c, rank(before, c), rank(after, c)]).filter(([, a, b]) => b < a).sort((x, y) => (x[2] - x[1]) - (y[2] - y[1]));
-      if (ups.length) bullets.push(`Your ${ups.slice(0, 2).map(([c, a, b]) => `${c} room goes from #${a} to #${b}`).join(' and ')} in the league`);
-      const nowGain = (after[them].NOW || 0) - (before[them].NOW || 0);
-      if (HAS_RDV() && nowGain > 0) bullets.push(`Your best lineup this season gets stronger (win-now #${rank(before, 'NOW')} → #${rank(after, 'NOW')})`);
+      const me = mySide === 'A' ? st.tA : st.tB, them = mySide === 'A' ? st.tB : st.tA;
+      const recv = (mySide === 'A' ? st.A : st.B).map(x => x.id);            // what THEY receive (= what I send)
+      const mine = (mySide === 'A' ? st.B : st.A).map(x => x.id);            // what I receive
+      const give = new Set(mine);
+      const after = (key, out, inn) => {
+        const o = new Set(out), t = T[key];
+        return teamStrength((t.ids || []).filter(id => !o.has(id)).concat(inn.filter(id => !P[id]?.pick)),
+          (t.pk || []).map(([id]) => id).filter(id => !o.has(id)).concat(inn.filter(id => P[id]?.pick)));
+      };
+      const before = {};
+      owners.forEach(o => { before[o] = teamStrength(T[o].ids || [], (T[o].pk || []).map(([id]) => id)); });
+      const themAfter = after(them, mine, recv), meAfter = T[me] ? after(me, recv, mine) : null;
+      const rankIn = (cat, v) => 1 + owners.filter(o => o !== them && (before[o][cat] || 0) > v).length;
+      // their position rooms that climb in the league (kept internal; only the room name reaches the message)
+      const ups = ['QB', 'RB', 'WR', 'TE'].map(c => [c, rankIn(c, before[them][c] || 0) - rankIn(c, themAfter[c] || 0)]).filter(([, d]) => d > 0).sort((a, b) => b[1] - a[1]);
+      const nowGain = HAS_RDV() ? (themAfter.NOW || 0) - (before[them].NOW || 0) : 0;
+      const myNowGain = HAS_RDV() && meAfter && before[me] ? (meAfter.NOW || 0) - (before[me].NOW || 0) : 0;
       const arch = teamArchetype(them).archetype;
-      const pickIn = recv.filter(id => P[id]?.pick).length;
       const ageOf = ids => { let a = 0, v = 0; ids.forEach(id => { const p = P[id]; if (p && !p.pick && p.age) { a += p.age * (V[id] || 0); v += V[id] || 0; } }); return v ? a / v : null; };
-      const youngIn = ageOf(recv), oldOut = ageOf([...give]);
-      if (arch === 'contender' && !bullets.some(b => b.includes('this season'))) bullets.push('Adds help for a title run this year');
-      if (arch === 'rebuild' && (pickIn || (youngIn && oldOut && youngIn < oldOut - 1))) bullets.push(pickIn ? 'Adds draft capital for your rebuild' : 'Gets younger for your rebuild');
-      const first = t.u || (t.n || 'there').split(' ')[0];
-      return `Hey ${first}, trade idea for you:\n\nYou get: ${theyGet.join(', ')}\nI get: ${iGet.join(', ')}\n\n${bullets.slice(0, 3).map(b => `• ${b}`).join('\n')}${bullets.length ? '\n\n' : ''}Open to tweaks if you want to adjust it.`;
+      const pickIn = recv.some(id => P[id]?.pick), youngIn = ageOf(recv), oldOut = ageOf(mine);
+      const younger = youngIn && oldOut ? youngIn < oldOut - 1 : false;
+      const state = PLAYOFF.data?.state, wk = Number(state?.week) || 0, regEnd = PLAYOFF.data?.regEnd || 14;
+      const inSeason = state ? state.season_type === 'regular' && wk >= 1 && wk <= regEnd : null;
+      const lineupTxt = inSeason === false ? 'makes your starting lineup stronger for next season'
+        : inSeason && wk >= 9 ? 'helps your starting lineup for the stretch run' : 'gives you an immediate weekly lineup upgrade';
+      const posTxt = ups.length ? (ups.length >= 2 && ups[1][1] >= 2 ? `gives your ${ups[0][0]} and ${ups[1][0]} rooms a real boost`
+        : ups[0][1] >= 2 ? `gives your ${ups[0][0]} room a real boost` : `adds starting depth at ${ups[0][0]}`) : '';
+      const futureTxt = pickIn && younger ? 'gives you younger upside and future draft capital to build around'
+        : pickIn ? 'adds future draft capital to build around' : younger ? 'gives you younger upside to build around' : '';
+      const perks = arch === 'rebuild'
+        ? [futureTxt, posTxt, nowGain > 0 ? lineupTxt : ''].filter(Boolean)
+        : [posTxt, nowGain > 0 ? lineupTxt : '', futureTxt].filter(Boolean);
+      // my side, only when it reads naturally: waiting on picks / young players, or filling a need now
+      const later = mine.filter(id => P[id]?.pick || (Number(P[id]?.age) && P[id].age <= 24.5));
+      const lastName = id => { const n = (P[id]?.name || '').replace(/\s+(Jr\.?|Sr\.?|II|III|IV|V)$/i, '').split(' '); return n[n.length - 1]; };
+      let closer = '';
+      if (later.length && later.length === mine.length && myNowGain <= 0) {   // nothing I get helps my lineup this season
+        const pl = later.filter(id => !P[id]?.pick).map(lastName), pk = later.filter(id => P[id]?.pick).length;
+        const bits = [...pl, ...(pk ? [pk === 1 ? 'a future pick' : 'future picks'] : [])];
+        closer = `while I'm willing to wait on ${bits.length <= 2 ? pitchList(bits) : 'the future pieces'}`;
+      } else if (myNowGain > 0) closer = 'while filling a spot I need right now';
+      // two perks at most; one if the first already has an "and" in it, and never two "gives ..." in a row
+      let two = perks.slice(0, perks[0] && perks[0].includes(' and ') ? 1 : 2);
+      if (two.length === 2 && two[0].split(' ')[0] === two[1].split(' ')[0]) two[1] = two[1].replace(/^gives your (\w+(?: and \w+)?) rooms? a real boost$/, (m, r) => `boosts your ${r} ${r.includes(' and ') ? 'rooms' : 'room'}`).replace(/^gives you an immediate weekly lineup upgrade$/, 'upgrades your weekly lineup right away').replace(/^gives you (.*)$/, 'adds $1');
+      const body = perks.length ? `Figured this ${pitchList(two)}${closer ? `, ${closer}` : ''}.` : `Figured this could work for both of us${closer ? `, ${closer}` : ''}.`;
+      return `${body} Open to tweaking it if you're interested.`;   // the offer itself already shows who gets what
     }
 
     function all() {
