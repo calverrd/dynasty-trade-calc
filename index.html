@@ -3156,16 +3156,16 @@
         const fit = curTeam === ME ? computeFit(getLeaguePartnerProfiles().rows) : {};
         const others = owners.filter(o => o !== curTeam)
           .sort((a, b) => ((fit[b]?.score ?? -1) - (fit[a]?.score ?? -1)) || T[a].n.localeCompare(T[b].n));
-        ptSel.innerHTML = `<option value="">Mode: shop one player (all teams)</option>` +
+        ptSel.innerHTML = `<option value="">Mode: shop one player (all teams)</option><option value="__all">Mode: all my players (all teams)</option>` +
           others.map(o => `<option value="${esc(o)}">Ideas with: ${esc(T[o].n)}${fit[o] ? ` · fit ${fit[o].score}` : ''}</option>`).join('');
-        ptSel.value = others.includes(prev) ? prev : '';
+        ptSel.value = others.includes(prev) || prev === '__all' ? prev : '';
         pSel.disabled = !!ptSel.value;
         pSel.classList.toggle('opacity-50', !!ptSel.value);
         // One-team mode: "Focus player" builds ideas around one of your assets (to move) or one of theirs (to target)
         const fSel = document.getElementById('ideaFocusSel');
         if (fSel) {
-          const partner = ptSel.value;
-          pSel.classList.toggle('hidden', !!partner);
+          const partner = ptSel.value === '__all' ? '' : ptSel.value;   // all-teams mode has no focus player
+          pSel.classList.toggle('hidden', !!ptSel.value);
           fSel.classList.toggle('hidden', !partner);
           if (partner) {
             const prevF = fSel.value;
@@ -4341,7 +4341,7 @@
     // incoming assets fill its weak positions (value vs league average) without opening new holes,
     // and by each team's contend / rebuild timeline. Value-balanced with the current source + adjustment.
     // focus (optional): { side: 'send' | 'recv', id } — every idea is built around that asset (seeded, not filtered)
-    function partnerIdeas(meKey, partner, posF, goal, focus) {
+    function partnerIdeas(meKey, partner, posF, goal, focus, maxCheck, poolN) {
       if (!T[meKey] || !T[partner] || meKey === partner) return [];
       const { rows, posRanks } = getLeaguePartnerProfiles();
       const FIT_POS = ['QB', 'RB', 'WR', 'TE'];
@@ -4370,7 +4370,7 @@
       const assetsOf = key => [
         ...(T[key].ids || []).filter(id => P[id] && (V[id] || 0) >= 700).map(id => ({ id, via: '' })),
         ...(T[key].pk || []).filter(([id]) => P[id] && (V[id] || 0) >= 700).map(([id, via]) => ({ id, via }))
-      ].sort((x, y) => (V[y.id] || 0) - (V[x.id] || 0)).slice(0, 30);
+      ].sort((x, y) => (V[y.id] || 0) - (V[x.id] || 0)).slice(0, poolN || 30);   // all-teams mode uses a smaller pool per team
       const mine = assetsOf(meKey), theirs = assetsOf(partner);
       const F = focus ? { id: focus.id, via: focus.side === 'send' ? ((T[meKey].pk || []).find(([id]) => id === focus.id) || [])[1] || '' : ((T[partner].pk || []).find(([id]) => id === focus.id) || [])[1] || '' } : null;
       if (F) {   // the focused asset is always in play, even if it's outside the usual top-30 / 700+ pool
@@ -4488,7 +4488,7 @@
         });
       });
       ideas.sort((a, b) => (a.warn.length > 0) - (b.warn.length > 0) || b.score - a.score);   // passes-all first
-      const ranked = cardFilterIdeas(ideas, meKey, () => partner);
+      const ranked = cardFilterIdeas(ideas, meKey, () => partner, maxCheck);
       // Variety: each asset at most twice, no repeated package
       const used = {}, seen = new Set(), top = [];
       top._stats = ranked._stats;
@@ -4557,10 +4557,81 @@
       setTimeout(step, 0);
     }
 
+    // ---- All my players × every team: the one-team finder run team by team, merged into one list ----
+    // Runs a team per step (results fill in as it goes), keeps the close ideas too so the toggle is instant, and is
+    // remembered until values, rosters or a setting change. Any re-render with different settings starts a new run.
+    let ALL_IDEAS = null, ALL_RUN = 0;
+    const ALL_CHECK = 150, ALL_POOL = 20;   // per team: card checks and top assets per side (one-team mode: 400 and 30)
+    function renderAllIdeas(listEl) {
+      const tKey = document.getElementById('ideaTeamSel')?.value;
+      if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">Sync league rosters to generate tailored trade ideas.</div>`; return; }
+      const posF = document.getElementById('ideaPosSel')?.value || 'ALL', goal = document.getElementById('ideaGoalSel')?.value || 'repeater';
+      const key = [VALUES_REV, tKey, posF, goal, ideaTol(), owners.join(',')].join('|');
+      if (!ALL_IDEAS || ALL_IDEAS.key !== key) {
+        const run = ++ALL_RUN;
+        const teams = owners.filter(o => o !== tKey);
+        ALL_IDEAS = { key, tKey, teams, done: 0, per: {}, stats: { checked: 0, strict: 0, coin: 0 }, show: 12 };
+        const A = ALL_IDEAS;
+        const step = () => {
+          if (run !== ALL_RUN || ALL_IDEAS !== A) return;   // settings changed: this run is stale
+          const o = A.teams[A.done];
+          const keepCoin = st.ideaCoin; st.ideaCoin = true;   // keep close ideas too; the toggle filters later
+          try {
+            const top = partnerIdeas(tKey, o, posF, goal, null, ALL_CHECK, ALL_POOL);
+            top.forEach(x => { x.partner = o; });
+            A.per[o] = top;
+            const s0 = top._stats || {};
+            A.stats.checked += s0.checked || 0; A.stats.strict += s0.strict || 0; A.stats.coin += s0.coin || 0;
+          } catch (e) { A.per[o] = []; } finally { st.ideaCoin = keepCoin; }
+          A.done++;
+          const l = document.getElementById('ideaList'), ps = document.getElementById('ideaPartnerSel');
+          if (l && ps && ps.value === '__all' && st.acquire == null) drawAllIdeas(l);
+          if (A.done < A.teams.length) setTimeout(step, 30);
+        };
+        setTimeout(step, 30);
+      }
+      drawAllIdeas(listEl);
+    }
+    function drawAllIdeas(listEl) {
+      const A = ALL_IDEAS;
+      if (!A) return;
+      const themOk = x => CALL_RANK[x.card.them] != null;
+      const strict = x => CALL_RANK[x.card.me] <= 1 && themOk(x);
+      const pass = x => x.card && (st.ideaCoin || strict(x));
+      // at most 2 per team, so one partner can't fill the list
+      const pool = [];
+      A.teams.forEach(o => (A.per[o] || []).filter(pass).slice(0, 2).forEach(x => pool.push(x)));
+      pool.sort((a, b) => strict(b) - strict(a) || themOk(b) - themOk(a) || CALL_RANK[a.card.me] - CALL_RANK[b.card.me] || b.card.meScore - a.card.meScore || b.card.themScore - a.card.themScore);
+      const top = pool.slice(0, A.show);
+      listEl._ideas = { tKey: A.tKey, top };
+      const total = A.teams.length, busy = A.done < total;
+      const head = `<div class="col-span-full flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/25 text-xs">
+          <span><strong>All of ${esc(T[A.tKey].n)}'s players, every team.</strong> ${busy ? `Checked ${A.done} of ${total} teams · ${pool.length} idea${pool.length === 1 ? '' : 's'} so far…` : `Checked all ${total} teams.`} At most 2 ideas per team; best for you first, then the ones they're likeliest to take.</span>
+          <button type="button" data-clearpartner="1" class="px-2 py-1 rounded-md font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/15 cursor-pointer">✕ Back to one-player mode</button>
+        </div>`;
+      const nm = arr => arr.map(x => `${P[x.id].name}${x.via && x.via !== 'own' ? ` (${x.via})` : ''}`).join(' + ');
+      listEl.innerHTML = head + ideaCardNote(A.stats) + (top.length ? top.map((idea, idx) => `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex flex-col justify-between gap-2">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">${idea.warn && idea.warn.length ? '' : '<span class="text-emerald-600 dark:text-emerald-400" title="Passes the offer check under KTC, FantasyCalc and Blend">✓ </span>'}${esc(idea.type)} · ${esc(T[idea.partner].n)}</span>
+                ${ideaGapTag(idea.gapPct, idea.send, idea.recv, T[A.tKey].n)}
+              </div>
+              <div class="text-xs"><strong>Send:</strong> ${esc(nm(idea.send))}</div>
+              <div class="text-xs"><strong>Get:</strong> ${esc(nm(idea.recv))}</div>
+              ${ideaVerdictStrip(idea.card, true)}
+              <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>For you:</strong> ${esc(idea.whyMe)}</div>
+              <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>For them:</strong> ${esc(idea.whyThem)}</div>
+              ${idea.warn && idea.warn.length ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">⚠ ${esc(idea.warn.join(' · '))}</div>` : ''}
+            </div>
+            <button type="button" data-loadidea="${idx}" class="w-full py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Load in calculator →</button>
+          </div>`).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${busy ? 'Checking…' : `No trades that both sides would take within ±${ideaTol()}%. Try Include close ideas, a wider value window, or Target Pos "Any".`}</div>`)
+        + (pool.length > top.length ? `<button type="button" data-allmore="1" class="col-span-full py-1.5 rounded-lg text-xs font-bold border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">Show more (${pool.length - top.length} more)</button>` : '');
+    }
     function renderTradeIdeas() {
       const listEl = document.getElementById('ideaList');
       const partnerSel = document.getElementById('ideaPartnerSel');
       const partnerKey = partnerSel?.value || '';
+      if (listEl && st.acquire == null && partnerKey === '__all') { renderAllIdeas(listEl); return; }
       if (listEl && st.acquire == null && partnerKey && T[partnerKey]) {
         const tKey0 = document.getElementById('ideaTeamSel')?.value;
         const posF0 = document.getElementById('ideaPosSel')?.value || 'ALL';
@@ -6173,6 +6244,7 @@
 
       document.getElementById('ideaTeamSel')?.addEventListener('change', () => { st.acquire = null; populateIdeaSelectors(); renderTradeIdeas(); });
       document.getElementById('ideaList')?.addEventListener('click', e => {
+        if (e.target.closest('[data-allmore]')) { if (ALL_IDEAS) { ALL_IDEAS.show += 12; drawAllIdeas(document.getElementById('ideaList')); } return; }
         if (!e.target.closest('[data-ideacoin]')) return;
         st.ideaCoin = !st.ideaCoin; renderTradeIdeas();
       });
