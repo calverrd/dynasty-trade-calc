@@ -45,6 +45,12 @@
     /* How it works rules table: pinned Rule column with an opaque background so scrolled cells don't show through */
     .about-rules .about-pin { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: inset -1px 0 #e3e6eb; min-width: 128px; max-width: 150px; }
     .dark .about-rules .about-pin { background: #171b21; box-shadow: inset -1px 0 #2a3039; }
+    /* Stats tab: pinned Player column (opaque, so scrolled cells don't show through) */
+    .stats-tbl .st-pin { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: inset -1px 0 #e3e6eb; min-width: 150px; max-width: 190px; }
+    .dark .stats-tbl .st-pin { background: #171b21; box-shadow: inset -1px 0 #2a3039; }
+    .stats-tbl td, .stats-tbl th { border-bottom: 1px solid #eef0f3; white-space: nowrap; }
+    .dark .stats-tbl td, .dark .stats-tbl th { border-bottom-color: #232933; }
+    .stats-tbl tr.st-log td { white-space: normal; }
     .about-rules td, .about-rules th { border-bottom: 1px solid #eef0f3; vertical-align: top; }
     .dark .about-rules td, .dark .about-rules th { border-bottom-color: #232933; }
     .about-rules tr:last-child td { border-bottom: 0; }
@@ -95,6 +101,7 @@
           <a href="#chart" data-tab="chart" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Trade chart</a>
           <a href="#calc" data-tab="calc" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Trade calculator<span id="calcCount" class="hidden ml-1 px-1.5 rounded-full bg-emerald-600 text-white text-[10px] align-middle"></span></a>
           <a href="#league" data-tab="league" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">League</a>
+          <a href="#stats" data-tab="stats" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Stats</a>
           <a href="#scout" data-tab="scout" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Scout &amp; Waivers</a>
           <a href="#buckets" data-tab="buckets" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Profile Buckets</a>
           <a href="#rookies" data-tab="rookies" data-group="rookies" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Rookies</a>
@@ -471,6 +478,40 @@
     </section>
 
     <!-- ==================== TAB 4: SCOUT & WAIVERS (RADAR + FREE AGENTS) ==================== -->
+    <section id="view-stats" class="hidden space-y-3">
+      <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 class="text-base sm:text-lg font-extrabold">Stats</h2>
+          <span id="statsScoring" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"></span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <select id="statsSeason" aria-label="Season" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold"></select>
+          <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Range">
+            <button type="button" data-statsview="season" class="px-2.5 py-1.5 font-semibold cursor-pointer">Season</button>
+            <button type="button" data-statsview="last4" class="px-2.5 py-1.5 font-semibold cursor-pointer">Last 4</button>
+            <button type="button" data-statsview="week" class="px-2.5 py-1.5 font-semibold cursor-pointer">Week</button>
+          </div>
+          <select id="statsWeek" aria-label="Week" class="hidden bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold"></select>
+          <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Position">
+            <button type="button" data-statspos="ALL" class="px-2.5 py-1.5 font-semibold cursor-pointer">All</button>
+            <button type="button" data-statspos="QB" class="px-2.5 py-1.5 font-semibold cursor-pointer">QB</button>
+            <button type="button" data-statspos="RB" class="px-2.5 py-1.5 font-semibold cursor-pointer">RB</button>
+            <button type="button" data-statspos="WR" class="px-2.5 py-1.5 font-semibold cursor-pointer">WR</button>
+            <button type="button" data-statspos="TE" class="px-2.5 py-1.5 font-semibold cursor-pointer">TE</button>
+          </div>
+          <select id="statsOwner" aria-label="Owner" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold">
+            <option value="all">All players</option><option value="mine">My team</option><option value="fa">Free agents</option>
+          </select>
+          <select id="statsMinG" aria-label="Minimum games" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold">
+            <option value="1">Any games</option><option value="2">2+ games</option><option value="4" selected>4+ games</option><option value="6">6+ games</option><option value="8">8+ games</option>
+          </select>
+          <input id="statsSearch" type="search" placeholder="Search players…" class="w-full sm:w-48 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-3 py-1.5" />
+        </div>
+        <div id="statsNote" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"></div>
+        <div id="statsBox" class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"></div>
+        <p class="sm:hidden text-[10px] text-[#5d6672] dark:text-[#98a2ae]">swipe the table for more →</p>
+      </div>
+    </section>
     <section id="view-scout" class="hidden space-y-4">
       <nav class="sm:hidden flex gap-1.5 overflow-x-auto text-[11px] font-bold" aria-label="Jump to section">
         <a href="#scoutBuys" data-scoutjump="scoutBuys" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Buys &amp; sells</a>
@@ -1686,6 +1727,7 @@
       { const f = document.getElementById('pickOddsFmt');   // the pick-odds graph is built from a superflex order only
         if (f) { const sf = useSfValues(activeLeague); f.textContent = sf ? 'Superflex order' : 'Superflex order · 1QB odds coming Jan 11';
           f.title = sf ? 'Built from a 12-team superflex rookie draft order, which matches this league' : 'This league is valued as 1QB, but these odds come from a superflex rookie draft order (QBs go earlier). 1QB odds are queued for the Jan 11 audit.'; } }
+      if (st.tab === 'stats') { try { renderStats(); } catch (e) { console.error(e); } }
     }
 
     // FC -> KTC scale mapping built from players both sources value (quantile matching).
@@ -3447,6 +3489,34 @@
       if (!st[tKey(mySide)] && T[ME]) st[tKey(mySide)] = ME;
       addAssetToSide(theirSide, id, via);
       calcToast(`Added ${p.name} to ${T[o].n}'s side`);
+    }
+    // Trade Chart "+A" / "+B": another team's asset put on the side that isn't yours makes that side's team follow its
+    // owner (the partner dropdown moves with it), the same as "+ Calc". Your own assets, free agents, a side set to your
+    // team, or no synced league: added as asked, teams untouched. The dropdowns stay free to change by hand afterwards.
+    function chartAddToSide(side, id) {
+      const p = P[id];
+      if (!p) return;
+      const w = owners.length ? chartOwners()(id) : [];
+      const o = w.length === 1 ? w[0] : null;
+      const tk = side === 'A' ? 'tA' : 'tB', otherK = side === 'A' ? 'tB' : 'tA', list = side === 'A' ? st.A : st.B;
+      const via = o && p.pick ? (((T[o].pk || []).find(([pid]) => pid === id) || [])[1] || '') : '';
+      if (o && o !== ME && T[o] && st[tk] !== ME && st[tk] !== o) {
+        const go = () => {
+          if (list.length) list.length = 0;   // assets of the old partner can't stay on this side
+          st[tk] = o;
+          if ((!st[otherK] || st[otherK] === o) && T[ME]) st[otherK] = ME;
+          addAssetToSide(side, id, via);
+          calcToast(`Added ${p.name}; Side ${side} is now ${T[o].n}`);
+        };
+        if (list.length && st[tk] && T[st[tk]]) {
+          toastAction(`Side ${side} has ${T[st[tk]].n}'s assets. Switch it to ${T[o].n} and add ${p.name}?`, `Switch to ${T[o].n}`, go);
+          return;
+        }
+        go();
+        return;
+      }
+      addAssetToSide(side, id, via);
+      calcToast(`Added ${p.name} to Side ${side}`);
     }
     // Early / Mid / Late chips on a generic future pick in the calculator (Mid = the generic row)
     function pickTierChips(p, side, idx) {
@@ -6107,10 +6177,197 @@
       ];
       body.innerHTML = R.map(r => `<tr><th scope="row" class="about-pin px-2.5 py-2 font-bold">${r[0]}</th><td class="px-2.5 py-2">${r[1]}</td><td class="px-2.5 py-2 text-[#5d6672] dark:text-[#98a2ae]">${r[2]}</td></tr>`).join('');
     }
+    // ============================================================================
+    // STATS TAB: nflverse weekly rows (data/stats/YYYY.json), scored with the active league's own Sleeper rules
+    // ============================================================================
+    const STATS = { index: null, files: {}, loading: {}, err: '' };
+    const STV = { season: null, view: 'season', week: null, pos: 'ALL', owner: 'all', minG: 4, q: '', sort: 'ppg', dir: -1, open: null, show: 50 };
+    async function statsLoad(y) {
+      if (y == null) {
+        if (STATS.index || STATS.loading.idx) return;
+        STATS.loading.idx = true;
+        try { STATS.index = await (await fetch('data/stats/index.json', { cache: 'no-cache' })).json(); } catch (e) { STATS.err = 'Stats data isn’t available yet.'; }
+        STATS.loading.idx = false;
+        renderStats();
+        return;
+      }
+      if (STATS.files[y] || STATS.loading[y]) return;
+      STATS.loading[y] = true;
+      try {
+        const d = await (await fetch(`data/stats/${y}.json`, { cache: 'no-cache' })).json();
+        const players = [];
+        Object.entries(d.players).forEach(([gid, pl]) => players.push({ gid, n: pl.n, pos: pl.pos, sl: pl.sl || '', rows: pl.rows.map(r => statsRowObj(d.cols, r)) }));
+        STATS.files[y] = { season: d.season, final: d.final, weeks: d.weeks, built: d.built, players };
+      } catch (e) { STATS.err = `Couldn’t load ${y} stats.`; }
+      STATS.loading[y] = false;
+      if (st.tab === 'stats') renderStats();
+    }
+    // value-pool player for a stats player (Sleeper ID), so current-season rows get value, owner and + Calc
+    let STATS_PMAP = { rev: -1, map: new Map() };
+    function statsPid(sl) {
+      if (STATS_PMAP.rev !== VALUES_REV) {
+        const m = new Map();
+        P.forEach(p => { if (p && !p.pick && p.sleeperId) m.set(String(p.sleeperId), p.id); });
+        STATS_PMAP = { rev: VALUES_REV, map: m };
+      }
+      return sl ? STATS_PMAP.map.get(String(sl)) : undefined;
+    }
+    function statsScoringNow() {
+      const sc = owners.length && activeLeague && activeLeague.sc && Object.keys(activeLeague.sc).length ? activeLeague.sc : null;
+      return { sc: sc || STATS_STD_SC, league: sc ? (activeLeague.name || 'your league') : '', gaps: sc ? statsScoringGaps(sc) : [] };
+    }
+    // column sets: [key, label, title, heat?]
+    const ST_COLS = {
+      QB: [['cmpatt', 'Cmp/Att'], ['py', 'Pa Yd'], ['ptd', 'Pa TD'], ['int', 'INT'], ['ry', 'Ru Yd'], ['rtd', 'Ru TD'], ['epag', 'EPA/G', 'Expected points added per game (passing + rushing)', 1], ['snpp', 'Snap%', 'Average offensive snap share', 1]],
+      RB: [['car', 'Car'], ['ry', 'Ru Yd'], ['rtd', 'Ru TD'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['ctd', 'Re TD'], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['tsh', 'Tgt%', 'Average share of team targets', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
+      WR: [['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['ctd', 'Re TD'], ['tsh', 'Tgt%', 'Average share of team targets', 1], ['aysh', 'AY%', 'Average share of team air yards', 1], ['wopr', 'WOPR', 'Weighted opportunity rating (1.5 × target share + 0.7 × air-yard share)', 1], ['adot', 'aDOT', 'Average depth of target (air yards ÷ targets)', 1], ['ypt', 'Y/Tgt', 'Receiving yards per target', 1], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
+      ALL: [['car', 'Car'], ['ry', 'Ru Yd'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['td', 'TD'], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]]
+    };
+    ST_COLS.TE = ST_COLS.WR;
+    const ST_ROUTE_COLS = [['tprr', 'TPRR', 'Targets per route; routes = dropbacks he was on the field for (includes pass-blocking snaps)', 1], ['yprr', 'YPRR', 'Receiving yards per route; routes = dropbacks he was on the field for (includes pass-blocking snaps)', 1]];
+    const ST_SNAP_COLS = [['tps', 'Tgt/Snap', 'Targets per offensive snap (per-snap, not per route: no route data in season)', 1]];
+    function statsAgg(pl, rows, sc, pos) {
+      const a = { g: rows.length, pts: 0 }, sum = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0);
+      ['cmp', 'att', 'py', 'ptd', 'int', 'car', 'ry', 'rtd', 'tgt', 'rec', 'cy', 'ctd', 'ay', 'rt', 'snp', 'epa', 'xfp', 'fl'].forEach(k => { a[k] = sum(k); });
+      rows.forEach(r => { r._pts = statsPoints(r, pos, sc); a.pts += r._pts; });
+      a.pts = Math.round(a.pts * 10) / 10;
+      const avg = k => { const v = rows.filter(r => Number(r[k]) > 0); return v.length ? v.reduce((t, r) => t + Number(r[k]), 0) / v.length : 0; };
+      a.ppg = a.g ? a.pts / a.g : 0;
+      a.snpp = avg('snpp'); a.tsh = avg('tsh') * 100; a.aysh = avg('aysh') * 100; a.wopr = avg('wopr');
+      a.adot = a.tgt ? a.ay / a.tgt : 0; a.ypt = a.tgt ? a.cy / a.tgt : 0;
+      a.td = a.ptd + a.rtd + a.ctd; a.epag = a.g ? a.epa / a.g : 0; a.xfpg = a.g ? a.xfp / a.g : 0;
+      a.tprr = a.rt ? a.tgt / a.rt : 0; a.yprr = a.rt ? a.cy / a.rt : 0; a.tps = a.snp ? a.tgt / a.snp : 0;
+      a.cmpatt = a.att ? `${a.cmp}/${a.att}` : '';
+      return a;
+    }
+    function statsFmt(k, v) {
+      if (k === 'cmpatt') return v || '—';
+      if (['snpp', 'tsh', 'aysh'].includes(k)) return v ? `${Math.round(v)}%` : '—';
+      if (['wopr', 'tprr', 'tps'].includes(k)) return v ? v.toFixed(2) : '—';
+      if (['adot', 'ypt', 'yprr', 'epag', 'xfpg', 'ppg'].includes(k)) return v ? v.toFixed(1) : '—';
+      if (k === 'pts') return v ? (Math.round(v * 10) / 10).toFixed(1) : '0.0';
+      return Math.round(Number(v) || 0).toLocaleString();
+    }
+    function renderStats() {
+      const box = document.getElementById('statsBox');
+      if (!box) return;
+      if (!STATS.index) { box.innerHTML = `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">${STATS.err || 'Loading stats…'}</div>`; statsLoad(); return; }
+      const seasons = STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season);
+      if (STV.season == null || !seasons.includes(STV.season)) STV.season = seasons[0];
+      const sSel = document.getElementById('statsSeason');
+      if (sSel && sSel.options.length !== seasons.length) sSel.innerHTML = seasons.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (sSel) sSel.value = String(STV.season);
+      const F = STATS.files[STV.season];
+      if (!F) { box.innerHTML = `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">${STATS.err || `Loading ${STV.season}…`}</div>`; statsLoad(STV.season); return; }
+      const wSel = document.getElementById('statsWeek');
+      if (wSel) {
+        if (wSel.options.length !== F.weeks || wSel.dataset.season !== String(F.season)) { wSel.innerHTML = Array.from({ length: F.weeks }, (_, i) => `<option value="${i + 1}">Week ${i + 1}</option>`).join(''); wSel.dataset.season = String(F.season); }
+        if (!STV.week || STV.week > F.weeks) STV.week = F.weeks;
+        wSel.value = String(STV.week);
+        wSel.classList.toggle('hidden', STV.view !== 'week');
+      }
+      document.querySelectorAll('[data-statsview]').forEach(b => { const on = b.dataset.statsview === STV.view; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
+      document.querySelectorAll('[data-statspos]').forEach(b => { const on = b.dataset.statspos === STV.pos; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
+      const oSel = document.getElementById('statsOwner'); if (oSel) { oSel.value = STV.owner; oSel.disabled = !owners.length; }
+      const mSel = document.getElementById('statsMinG'); if (mSel) { mSel.value = String(STV.minG); mSel.disabled = STV.view === 'week'; }
+      const { sc, league, gaps } = statsScoringNow();
+      const scEl = document.getElementById('statsScoring');
+      if (scEl) scEl.textContent = league ? `Points: ${league} scoring${gaps.length ? ` (not counted: ${gaps.join(', ')})` : ''}` : 'Points: standard full PPR (sync a league to use its scoring)';
+      const current = F.season === STATS.index.current && !F.final;
+      const hasRoutes = F.players.some(pl => pl.rows.some(r => r.rt > 0));
+      const lo = STV.view === 'week' ? STV.week : STV.view === 'last4' ? Math.max(1, F.weeks - 3) : 1, hi = STV.view === 'week' ? STV.week : F.weeks;
+      const minG = STV.view === 'week' ? 1 : STV.view === 'last4' ? Math.min(STV.minG, 3) : STV.minG;   // byes: 3 of the last 4 weeks counts
+      const q = STV.q.trim().toLowerCase();
+      const rowsOut = [];
+      F.players.forEach(pl => {
+        const pid = statsPid(pl.sl), vp = pid != null ? P[pid] : null;
+        const pos = (vp && ['QB', 'RB', 'WR', 'TE'].includes(vp.pos)) ? vp.pos : pl.pos;   // Sleeper's position decides TE bonuses
+        if (STV.pos !== 'ALL' && pos !== STV.pos) return;
+        if (q && !pl.n.toLowerCase().includes(q)) return;
+        const own = vp && current ? OWN[pid] : null;
+        if (owners.length && current && STV.owner === 'mine' && own !== ME) return;
+        if (owners.length && current && STV.owner === 'fa' && own) return;
+        const rows = pl.rows.filter(r => r.w >= lo && r.w <= hi);
+        if (rows.length < minG || !rows.length) return;
+        rowsOut.push({ pl, pid, vp, pos, own, a: statsAgg(pl, rows, sc, pos), team: rows[rows.length - 1].tm });
+      });
+      // heat: percentile within position among qualifying rows (3+ games in Season / Last 4, 20%+ snaps in a single week)
+      const cols = [...(ST_COLS[STV.pos] || ST_COLS.ALL), ...((STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
+      const heatKeys = ['ppg', ...cols.filter(c => c[3]).map(c => c[0])];
+      const qual = r => STV.view === 'week' ? r.a.snpp >= 20 : r.a.g >= 3;
+      const pct = {};
+      ['QB', 'RB', 'WR', 'TE'].forEach(ps => heatKeys.forEach(k => {
+        const vals = rowsOut.filter(r => r.pos === ps && qual(r) && r.a[k] > 0).map(r => r.a[k]).sort((x, y) => x - y);
+        pct[ps + k] = vals;
+      }));
+      const heat = (r, k) => {
+        const vals = pct[r.pos + k], v = r.a[k];
+        if (!qual(r) || !vals || vals.length < 5 || !(v > 0)) return '';
+        let i = 0; while (i < vals.length && vals[i] <= v) i++;
+        const p = i / vals.length;
+        return p >= 0.85 ? 'bg-emerald-500/30' : p >= 0.65 ? 'bg-emerald-500/12' : p <= 0.2 ? 'bg-rose-500/15' : '';
+      };
+      // a single game in the log: colored against the same position's per-game rates, when he played 20%+ of snaps
+      const heatGame = (pos, a, k) => (a.snpp >= 20 || (!a.snpp && a.g)) ? heat({ pos, a: { ...a, g: 3, snpp: Math.max(a.snpp, 20) } }, k) : '';
+      const sortKey = STV.sort === 'cmpatt' ? 'att' : STV.sort, dir = STV.dir;
+      rowsOut.sort((x, y) => {
+        const a = sortKey === 'name' ? x.pl.n : sortKey === 'val' ? (V[x.pid] || 0) : x.a[sortKey] ?? 0;
+        const b = sortKey === 'name' ? y.pl.n : sortKey === 'val' ? (V[y.pid] || 0) : y.a[sortKey] ?? 0;
+        return (typeof a === 'string' ? a.localeCompare(b) : (a - b)) * dir || y.a.pts - x.a.pts;
+      });
+      const phone = window.innerWidth < 640, cap = phone ? STV.show : Math.max(STV.show, 150);
+      const shown = rowsOut.slice(0, cap);
+      const valCols = current && owners.length;
+      const th = (k, label, title, cls = '') => `<th class="px-2 py-2 text-right font-bold cursor-pointer select-none ${cls}" data-statssort="${k}"${title ? ` title="${esc(title)}"` : ''}>${label}${STV.sort === k ? (STV.dir < 0 ? ' ▾' : ' ▴') : ''}</th>`;
+      const head = `<tr class="text-[10px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
+          <th class="st-pin px-2 py-2 text-left font-bold cursor-pointer" data-statssort="name">Player</th>
+          ${th('g', 'G')}${th('pts', 'Pts', 'Fantasy points with the scoring shown above')}${th('ppg', 'PPG')}
+          ${cols.map(c => th(c[0], c[1], c[2])).join('')}
+          ${valCols ? th('val', 'Value', 'Dynasty value on the active source') + '<th class="px-2 py-2 text-right font-bold" title="KTC vs FantasyCalc, rank-matched; shown at 10%+ (1,000+ on both)">Split</th><th class="px-2 py-2"></th>' : ''}
+        </tr>`;
+      const tagOwn = r => !owners.length || !current || !r.vp ? '' : r.own === ME ? '<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold">You</span>' : r.own ? `<span class="ml-1 text-[9px] text-[#5d6672] dark:text-[#98a2ae]">${esc(shortTeam(r.own))}</span>` : '<span class="ml-1 px-1 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">FA</span>';
+      const spTag = r => { if (!r.vp) return ''; const sp = mktSpread(r.vp); if (sp == null || Math.abs(sp) < 10) return '<span class="text-[#98a2ae]">—</span>'; const x = Math.round(sp); return `<span class="font-bold ${x > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="${x > 0 ? 'Crowd (KTC) values him more' : 'Completed trades (FantasyCalc) value him more'}">${x > 0 ? '+' : '−'}${Math.abs(x)}%</span>`; };
+      const logRow = r => {
+        const lc = [['opp', 'Opp'], ['pts', 'Pts'], ...cols.filter(c => c[0] !== 'cmpatt' || r.pos === 'QB')];
+        const rowsW = r.pl.rows.filter(x => x.w >= lo && x.w <= hi);
+        const one = x => statsAgg(r.pl, [x], sc, r.pos);
+        return `<tr class="st-log"><td colspan="${4 + cols.length + (valCols ? 3 : 0)}" class="p-0"><div class="overflow-x-auto bg-[#f6f7f9] dark:bg-[#0f1216] p-2">
+          <table class="text-[11px] w-max"><thead><tr class="text-[10px] uppercase text-[#5d6672] dark:text-[#98a2ae]"><th class="px-2 py-1 text-left">Wk</th>${lc.map(c => `<th class="px-2 py-1 text-right">${c[1]}</th>`).join('')}</tr></thead><tbody>
+          ${rowsW.map(x => { const a = one(x); return `<tr><td class="px-2 py-1 font-semibold">${x.w}</td>${lc.map(c => `<td class="px-2 py-1 text-right ${c[3] || c[0] === 'pts' ? heatGame(r.pos, a, c[0] === 'pts' ? 'ppg' : c[0]) : ''}">${c[0] === 'opp' ? esc(x.opp || '') : statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')}
+          <tr class="font-bold border-t border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td>${lc.map(c => `<td class="px-2 py-1 text-right">${c[0] === 'opp' ? `${r.a.g} G` : statsFmt(c[0], r.a[c[0]])}</td>`).join('')}</tr>
+          </tbody></table></div></td></tr>`;
+      };
+      const body = shown.map((r, i) => `<tr class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]">
+          <td class="st-pin px-2 py-1.5"><button type="button" data-statsopen="${esc(r.pl.gid)}" class="text-left font-semibold hover:underline cursor-pointer" title="Week-by-week log">${STV.open === r.pl.gid ? '▾' : '▸'} ${esc(r.pl.n)}</button><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${i + 1}. ${r.pos} · ${esc(r.team || '')}${tagOwn(r)}</div></td>
+          <td class="px-2 py-1.5 text-right">${r.a.g}</td><td class="px-2 py-1.5 text-right font-bold">${statsFmt('pts', r.a.pts)}</td><td class="px-2 py-1.5 text-right font-bold ${heat(r, 'ppg')}">${statsFmt('ppg', r.a.ppg)}</td>
+          ${cols.map(c => `<td class="px-2 py-1.5 text-right ${c[3] ? heat(r, c[0]) : ''}">${statsFmt(c[0], r.a[c[0]])}</td>`).join('')}
+          ${valCols ? `<td class="px-2 py-1.5 text-right">${r.vp ? fmt(V[r.pid] || 0) : '—'}</td><td class="px-2 py-1.5 text-right text-[11px]">${spTag(r)}</td><td class="px-2 py-1.5 text-right">${r.vp && r.own && r.own !== ME ? `<button type="button" data-smartadd="${r.pid}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600/12 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white cursor-pointer">+ Calc</button>` : r.vp && r.own === ME ? `<button type="button" data-smartadd="${r.pid}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600/12 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white cursor-pointer">+ Calc</button>` : ''}</td>` : ''}
+        </tr>${STV.open === r.pl.gid ? logRow(r) : ''}`).join('');
+      box.innerHTML = rowsOut.length
+        ? `<table class="stats-tbl w-full min-w-max text-xs" style="border-collapse:separate;border-spacing:0"><thead>${head}</thead><tbody>${body}</tbody></table>${rowsOut.length > shown.length ? `<button type="button" data-statsmore="1" class="w-full py-2 text-xs font-bold border-t border-[#e3e6eb] dark:border-[#2a3039] cursor-pointer">Show more (${rowsOut.length - shown.length} more)</button>` : ''}`
+        : `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">No players match these filters.</div>`;
+      const note = document.getElementById('statsNote');
+      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): green top third, red bottom fifth.${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
+    }
+    function wireStats() {
+      document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
+      document.getElementById('statsWeek')?.addEventListener('change', e => { STV.week = Number(e.target.value); renderStats(); });
+      document.getElementById('statsOwner')?.addEventListener('change', e => { STV.owner = e.target.value; STV.show = 50; renderStats(); });
+      document.getElementById('statsMinG')?.addEventListener('change', e => { STV.minG = Number(e.target.value); renderStats(); });
+      let t = null;
+      document.getElementById('statsSearch')?.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { STV.q = e.target.value; STV.show = 50; renderStats(); }, 150); });
+      document.getElementById('view-stats')?.addEventListener('click', e => {
+        const v = e.target.closest('[data-statsview]'); if (v) { STV.view = v.dataset.statsview; if (STV.view === 'week' && STV.sort === 'ppg') STV.sort = 'pts'; if (STV.view !== 'week' && STV.sort === 'pts') STV.sort = 'ppg'; renderStats(); return; }
+        const ps = e.target.closest('[data-statspos]'); if (ps) { STV.pos = ps.dataset.statspos; if (!['g', 'pts', 'ppg', 'name', 'val'].includes(STV.sort)) STV.sort = STV.view === 'week' ? 'pts' : 'ppg'; STV.show = 50; renderStats(); return; }
+        const so = e.target.closest('[data-statssort]'); if (so) { const k = so.dataset.statssort; if (STV.sort === k) STV.dir = -STV.dir; else { STV.sort = k; STV.dir = k === 'name' ? 1 : -1; } renderStats(); return; }
+        const op = e.target.closest('[data-statsopen]'); if (op) { STV.open = STV.open === op.dataset.statsopen ? null : op.dataset.statsopen; renderStats(); return; }
+        if (e.target.closest('[data-statsmore]')) { STV.show += 50; renderStats(); }
+      });
+    }
     function switchTab(tab) {
-      if (!['chart', 'calc', 'league', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(tab)) tab = 'calc';
+      if (!['chart', 'calc', 'league', 'stats', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(tab)) tab = 'calc';
       st.tab = tab;
-      ['chart', 'calc', 'league', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].forEach(t => {
+      ['chart', 'calc', 'league', 'stats', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].forEach(t => {
         const sec = document.getElementById(`view-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tab);
       });
@@ -6128,6 +6385,7 @@
       if (isRookie) { try { localStorage.setItem('dtv_rookie_pos', tab); } catch (e) {} }
       if (isRookie) pinRookieBar();
       if (tab === 'about') { try { renderAbout(); } catch (e) {} }
+      if (tab === 'stats') { try { renderStats(); } catch (e) { console.error(e); } }
       if (tab === 'buckets') loadBucketsFrame();
       if (tab === 'rookies') loadRookiesFrame();
       if (tab === 'rbs') loadRbsFrame();
@@ -6295,6 +6553,7 @@
         btn.addEventListener('click', () => { st.waiverPos = btn.dataset.wpos; syncControls(); renderScout(); });
       });
 
+      wireStats();
       document.getElementById('teamASel')?.addEventListener('change', e => { st.tA = e.target.value; all(); });
       document.getElementById('teamBSel')?.addEventListener('change', e => { st.tB = e.target.value; all(); });
 
@@ -6476,11 +6735,7 @@
           return;
         }
         const addBtn = e.target.closest('[data-addside]');
-        if (addBtn) {
-          addAssetToSide(addBtn.dataset.addside, Number(addBtn.dataset.id));
-          calcToast(`Added ${P[Number(addBtn.dataset.id)]?.name} to Side ${addBtn.dataset.addside}`);
-          return;
-        }
+        if (addBtn) { chartAddToSide(addBtn.dataset.addside, Number(addBtn.dataset.id)); return; }
         const rmBtn = e.target.closest('[data-rmside]');
         if (rmBtn) {
           const arr = rmBtn.dataset.rmside === 'A' ? st.A : st.B;
@@ -6665,7 +6920,7 @@
       wireEvents();
       loadFallbackDataset();
       const initialHash = (location.hash || '').replace('#', '');
-      switchTab(['chart', 'calc', 'league', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(initialHash) ? initialHash : 'calc');
+      switchTab(['chart', 'calc', 'league', 'stats', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(initialHash) ? initialHash : 'calc');
       syncLiveSleeperAndFC(true);
     });
   })();
