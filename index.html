@@ -2293,6 +2293,26 @@
         };
         for (let rd = 1; rd <= maxRd; rd++) for (let sl = 1; sl <= nTeams; sl++) addPick(y0, rd, sl);
         [y0 + 1, y0 + 2].forEach(yr => { for (let rd = 1; rd <= maxRd; rd++) addPick(yr, rd, 0); });
+        // Early / Late versions of each generic future pick, for the calculator's tier chips (not listed anywhere else).
+        // KTC prices future tiers directly; FantasyCalc only has one number per round, so its Early / Late use
+        // KTC's own Early:Mid and Late:Mid ratios. The generic row is the Mid version.
+        [y0 + 1, y0 + 2].forEach(yr => { for (let rd = 1; rd <= Math.min(maxRd, 4); rd++) {
+          const base = newP[pickLookup[`${yr}_${rd}_0`]];
+          if (!base) continue;
+          ['Early', 'Late'].forEach(tierName => {
+            const sl = nTeams * TIER_FRAC[tierName] + 0.5;
+            const kMid = pickValueFrom(ktcPickTable, yr, rd, null, nTeams), kT = pickValueFrom(ktcPickTable, yr, rd, sl, nTeams);
+            const ratio = kMid > 0 && kT > 0 ? kT / kMid : 1;
+            const pid = newP.length;
+            newP.push({
+              ...base, id: pid, tier: tierName, alt: true, baseId: base.id,
+              name: `${yr} ${ORD_NAME[rd] || ''} (${tierName})`,
+              k: Math.round((base.k || 0) * ratio), fRaw: Math.round((base.fRaw || 0) * ratio), f: Math.round((base.f || 0) * ratio),
+              ktcKey: `${yr} ${tierName} ${ORD_NAME[rd] || ''}|RDP`
+            });
+            pickLookup[`${yr}_${rd}_${tierName[0]}`] = pid;
+          });
+        } });
 
         // 4. Map Sleeper Rosters, Standings & Traded Picks
         const userMap = new Map();
@@ -2732,6 +2752,22 @@
       if (pos === 'TE') return a <= 24 ? 1.08 : a <= 27 ? 1.03 : a <= 29.5 ? 1.0 : a <= 30.5 ? 0.92 : a <= 31.5 ? 0.84 : 0.74;
       return 1;
     }
+    // One asset's value in about 2 years (players: age curve; later-year picks mature toward the next draft's slot)
+    function in2Of(id) {
+      const p = P[id];
+      if (!p) return 0;
+      const v = V[id] || 0;
+      if (p.pick) {
+        if (p.year && p.year > DRAFT_YEARS[0]) {
+          const nT = owners.length || 12, tSlot = p.tier === 'Early' ? Math.max(1, Math.round(nT * TIER_FRAC.Early)) : p.tier === 'Late' ? Math.round(nT * TIER_FRAC.Late) : Math.ceil(nT / 2);
+          const mid = PICK_LOOKUP[`${DRAFT_YEARS[0]}_${p.rd}_${tSlot}`];
+          return Math.max(v, (mid !== undefined ? V[mid] : 0) || 0);
+        }
+        return v;
+      }
+      if (!p.age) return v;
+      return v * ageMult(p.pos, p.age) * ageMult(p.pos, Number(p.age) + 1);
+    }
     function sideFacts(arr) {
       const pl = arr.map(x => P[x.id]).filter(p => p && !p.pick);
       const ages = pl.map(p => Number(p.age)).filter(a => a > 0);
@@ -2744,7 +2780,8 @@
           // Later-year picks gain value as their draft approaches: in 2 years they are worth about
           // what a mid-round pick in the next draft is worth today. Next-draft picks are held flat.
           if (p.year && p.year > DRAFT_YEARS[0]) {
-            const mid = PICK_LOOKUP[`${DRAFT_YEARS[0]}_${p.rd}_${Math.ceil((owners.length || 12) / 2)}`];
+            const nT = owners.length || 12, tSlot = p.tier === 'Early' ? Math.max(1, Math.round(nT * TIER_FRAC.Early)) : p.tier === 'Late' ? Math.round(nT * TIER_FRAC.Late) : Math.ceil(nT / 2);
+            const mid = PICK_LOOKUP[`${DRAFT_YEARS[0]}_${p.rd}_${tSlot}`];
             return s + Math.max(v, (mid !== undefined ? V[mid] : 0) || 0);
           }
           return s + v;
@@ -3041,6 +3078,7 @@
       if (!tbody) return;
       const q = normName(st.q);
       const list = P.filter(p => {
+        if (p.alt) return false;   // Early / Late future-pick variants live only in the calculator's tier chips
         if (st.pos !== 'ALL' && p.pos !== st.pos) return false;
         if (st.ownerFilter === 'FA' && (p.pick || OWN[p.id])) return false;
         if (st.ownerFilter !== 'ALL' && st.ownerFilter !== 'FA' && OWN[p.id] !== st.ownerFilter) return false;
@@ -3077,6 +3115,14 @@
         </tr>`).join('');
     }
 
+    // Early / Mid / Late chips on a generic future pick in the calculator (Mid = the generic row)
+    function pickTierChips(p, side, idx) {
+      if (!p || !p.pick || p.slot || !p.year || p.year <= DRAFT_YEARS[0] || !(p.rd <= 4)) return '';
+      const baseId = p.alt ? p.baseId : p.id, cur = p.alt ? p.tier : 'Mid';
+      const ids = { Early: PICK_LOOKUP[`${p.year}_${p.rd}_E`], Mid: baseId, Late: PICK_LOOKUP[`${p.year}_${p.rd}_L`] };
+      if (ids.Early === undefined || ids.Late === undefined) return '';
+      return `<div class="mt-1 inline-flex rounded-md border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[10px] font-bold" role="group" aria-label="Projected pick tier">${['Early', 'Mid', 'Late'].map(t => `<button type="button" data-ptier="${side}|${idx}|${ids[t]}" aria-pressed="${t === cur}" title="Treat this pick as ${t.toLowerCase()} in its round (${fmt(V[ids[t]] || 0)})" class="px-1.5 py-0.5 cursor-pointer ${t === cur ? 'bg-purple-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae] hover:bg-purple-500/15'}">${t}</button>`).join('')}</div>`;
+    }
     function renderSideAssets(side) {
       const arr = side === 'A' ? st.A : st.B;
       const el = document.getElementById(side === 'A' ? 'listA' : 'listB');
@@ -3094,6 +3140,7 @@
             <div class="min-w-0">
               <div class="text-xs font-bold truncate"><button type="button" data-player="${p.id}" class="hover:underline cursor-pointer">${esc(p.name)}</button>${item.via && item.via !== 'own' ? ` <span class="font-normal text-[#5d6672]">(${esc(item.via)})</span>` : ''}${trendBadge(p)}</div>
               <div class="mt-0.5">${p.pick ? pickOddsHtml(p) || bucketBadge(p) : bucketBadge(p) + sellBadge(p)}</div>
+              ${pickTierChips(p, side, idx)}
             </div>
           </div>
           <div class="flex items-center gap-2 shrink-0">
@@ -3213,7 +3260,7 @@
         const shortSide = diff > 0 ? 'A' : 'B';
         // Picks that would bring the deal inside the Fair range once the value adjustment is applied
         const seenNames = new Set();
-        const pickCands = P.filter(p => p.pick && V[p.id] > 0)
+        const pickCands = P.filter(p => p.pick && !p.alt && V[p.id] > 0)
           .map(p => {
             const A2 = shortSide === 'A' ? [...st.A, { id: p.id }] : st.A;
             const B2 = shortSide === 'B' ? [...st.B, { id: p.id }] : st.B;
@@ -3336,10 +3383,12 @@
       // Value in about 2 years (age curves; later picks mature), beyond today's value
       const send = { A: sideFacts(st.A), B: sideFacts(st.B) };
       const fut = {};
-      // change in this side's raw edge from today to 2 years (raw both times, so the value adjustment on uneven
-      // deals isn't mistaken for aging)
-      const rawPct = (g, s0) => (g - s0) / Math.max(g, s0, 1) * 100;
-      sides.forEach(x => { fut[x] = rawPct(send[other(x)].in2, send[x].in2) - rawPct(send[other(x)].now, send[x].now); });
+      // change in this side's edge from today to 2 years, both with the same value adjustment, so the adjustment
+      // on uneven deals isn't mistaken for aging and a small extra piece counts the same small amount both times
+      const e2 = (() => { try { return evalValues(st.A.map(e => in2Of(e.id)), st.B.map(e => in2Of(e.id)), srcAdj(st.src), modeValues(st.src).max); } catch (err) { return null; } })();
+      const e0 = (() => { try { return evalValues(st.A.map(e => V[e.id] || 0), st.B.map(e => V[e.id] || 0), srcAdj(st.src), modeValues(st.src).max); } catch (err) { return null; } })();
+      const edge = (e, x) => !e ? 0 : (x === 'A' ? e.effB - e.effA : e.effA - e.effB) / Math.max(e.effA, e.effB, 1) * 100;
+      sides.forEach(x => { fut[x] = edge(e2, x) - edge(e0, x); });
       // League depth: teams × starters (12 × 10 = neutral)
       const startN = (activeLeague.slots || []).length || 10, nTeams = owners.length || activeLeague.numTeams || 12, depth = nTeams * startN;
       const depthC = clamp(2 * (120 - depth) / 120, -1.5, 1.5);   // + shallow (consolidating pays), − deep (extra starters pay)
@@ -3376,7 +3425,9 @@
         const inArr = list[other(x)], outArr = list[x], inPl = players(inArr), outPl = players(outArr);
         // value: inside the fair range a gap counts lightly; beyond it, the excess counts in full
         const cv = consVal[x];
-        const v = cv.override ? cv.median : val[x], vc = Math.abs(v) <= st.fair ? v * 0.3 : Math.sign(v) * (Math.abs(v) - st.fair * 0.7);
+        // value counts ~0.3 points per 1% inside the fair range, ~1 point per 1% beyond it
+        const squeeze = z => Math.abs(z) <= st.fair ? z * 0.3 : Math.sign(z) * (Math.abs(z) - st.fair * 0.7);
+        const v = cv.override ? cv.median : val[x], vc = squeeze(v);
         if (cv.override) add(vc, `Value across all ${nSrc} sources (median): ${Math.abs(v) <= st.fair ? 'close' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%`} (${srcList(x).join(', ')}). ${SRC_NM[st.src]} alone ${verdictOf(sv(st.src, x)) === 'fair' ? 'calls it fair' : verdictOf(sv(st.src, x)) === 'win' ? 'has this side ahead' : 'has this side behind'}, but the other two disagree.`, 'value');
         else add(vc, Math.abs(v) <= st.fair ? `Value is close (${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%), inside your ${st.fair}% fair range.` : v > 0 ? `Gets more value: +${v.toFixed(1)}%.` : `Gives up value: −${Math.abs(v).toFixed(1)}%.`, 'value');
         if (nSrc >= 2 && cons[x].lose === nSrc) add(-2, `All ${nSrc} value sources (KTC, FantasyCalc, blend) have this side losing.`, 'agree');
@@ -3412,6 +3463,17 @@
               if (pool.length) add(-Math.min(6, cost / maxT * 100 * 0.6), `Has to cut ${pool.map(id => P[id]?.name).filter(Boolean).join(', ')} to make room (${fmt(cost)} value).`, 'roster');
             } else if (net > 0) add(0, `Has ${open} open roster spot${open === 1 ? '' : 's'}, so no cuts needed.`, 'roster');
           }
+          // the mirror: sending more players than you get back opens roster spots, worth the best free agents
+          // you'd add with them (only when the roster is full today; with open spots you could add them anyway)
+          if (net < 0 && activeLeague.rosterCap) {
+            const active = (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
+            const open = Math.max(0, activeLeague.rosterCap - active);
+            if (open === 0) {
+              const fas = topFreeAgents(A0, -net);
+              const gain = fas.reduce((s0, id) => s0 + (V[id] || 0), 0);
+              if (fas.length) add(Math.min(6, gain / maxT * 100 * 0.6), `Opens ${-net === 1 ? 'a roster spot' : `${-net} roster spots`}: top free agent${fas.length > 1 ? 's' : ''} for a ${A0 === 'contender' ? 'contender' : A0 === 'rebuild' ? 'rebuilder' : 'team like this'}: ${fas.map(id => P[id].name).join(', ')} (${fmt(gain)} value).`, 'roster');
+            } else add(0, `Already has ${open} open roster spot${open === 1 ? '' : 's'}, so the extra ${-net === 1 ? 'spot adds' : 'spots add'} little.`, 'roster');
+          }
           if (inPl.length >= 2) {
             const lu = new Set(solveLineup(ctx.afterIds[k]).filled.map(f => f.id)), starts = inPl.filter(p => lu.has(p.id)).length;
             if (starts < inPl.length) add(A0 === 'rebuild' ? 0 : -0.5 * (inPl.length - starts), `Only ${starts} of ${inPl.length} incoming players start${key[x] === ME ? ' for you' : ''}.`, 'roster');
@@ -3428,7 +3490,10 @@
           add(c, `${depthC > 0 ? 'Shallow' : 'Deep'} league (${nTeams} teams × ${startN} starters): ${dn < 0 ? (depthC > 0 ? 'consolidating into fewer, better players pays here' : 'consolidating gives up depth that wins weeks here') : (depthC > 0 ? 'extra pieces are easy to replace here' : 'extra starters have real value here')}.`, 'depth');
         }
         const f = fut[x];
-        if (Math.abs(f) >= 3) add(wFut * clamp(f, -25, 25) * (mixed ? 0.25 : 0.5), `${f > 0 ? 'Ages better' : 'Ages worse'}: about ${f > 0 ? '+' : '−'}${Math.abs(f).toFixed(0)}% vs today's value in 2 years${A0 === 'rebuild' ? ', which matters most for a rebuilder' : A0 === 'contender' ? ', which matters less for a contender' : ''}.${mixed ? ` (on ${SRC_NM[st.src]} values; KTC and FantasyCalc split sharply on this deal, so this counts half)` : ''}`, 'fut');
+        // the 2-year edge is squeezed together with today's value (same fair-range rule), so an extra piece you
+        // receive can never lower your score through this line; it shows as the difference it makes
+        const fPts = wFut * clamp(f, -25, 25) * (mixed ? 0.25 : 0.5);
+        if (Math.abs(f) >= 3) add(squeeze(v + fPts) - vc, `${f > 0 ? 'Ages better' : 'Ages worse'}: about ${f > 0 ? '+' : '−'}${Math.abs(f).toFixed(0)}% vs today's value in 2 years${A0 === 'rebuild' ? ', which matters most for a rebuilder' : A0 === 'contender' ? ', which matters less for a contender' : ''}.${mixed ? ` (on ${SRC_NM[st.src]} values; KTC and FantasyCalc split sharply on this deal, so this counts half)` : ''}`, 'fut');
         // rebuilder age check: share of incoming player value at or past each position's decline age (light; 2-yr value already prices most of it)
         const inAged = inPl.filter(p => Number(p.age) > 0), inVal = inAged.reduce((t0, p) => t0 + (V[p.id] || 0), 0);
         if (A0 === 'rebuild' && inVal > 0) {
@@ -3497,7 +3562,7 @@
         let tip = '';
         if (((c.startsWith('Lean no') || c === 'Pass') && me.score > -15) || consVal[mine].maj === 'lose') {
           const need = (5 - me.score) / 100 * maxT;   // ~1 point per 1% of value beyond the fair range
-          const pk = P.filter(p => p.pick && V[p.id] > 0).sort((p, q) => Math.abs(V[p.id] - need) - Math.abs(V[q.id] - need))[0];
+          const pk = P.filter(p => p.pick && !p.alt && V[p.id] > 0).sort((p, q) => Math.abs(V[p.id] - need) - Math.abs(V[q.id] - need))[0];
           // a pick the other team actually owns, closest to the target, becomes a one-click add
           const theirPks = teams ? (T[key[other(mine)]].pk || []).map(([id]) => id).filter(id => V[id] > 0 && !list[other(mine)].some(e => e.id === id)) : [];
           const own = theirPks.sort((p, q) => Math.abs(V[p] - need) - Math.abs(V[q] - need))[0];
@@ -3661,6 +3726,24 @@
         WR: c('WR') + Math.ceil((flex + wrrb) / 2) + rec,
         TE: Math.max(1, c('TE'))
       };
+    }
+    // Best free agents for a team's timeline (contender: this season; rebuilder: value in 2 years, no aging vets;
+    // otherwise dynasty value). Long-term injured players are skipped. Cached per values revision.
+    const FA_CACHE = {};
+    function topFreeAgents(arch, n) {
+      const mode = arch === 'contender' ? 'compete' : arch === 'rebuild' ? 'rebuild' : 'balanced';
+      const k = `${mode}|${VALUES_REV}`;
+      if (!FA_CACHE[k]) {
+        const sc = p => {
+          const v = V[p.id] || 0, a = Number(p.age) || 0;
+          if (mode === 'compete') return HAS_RDV() ? (p.rdv || 0) : v;
+          if (mode === 'rebuild') return a >= (TAKE_OLD_AGE[p.pos] || 99) ? 0 : (a ? v * ageMult(p.pos, a) * ageMult(p.pos, a + 1) : v);
+          return v;
+        };
+        FA_CACHE[k] = P.filter(p => p && !p.pick && !OWN[p.id] && (V[p.id] || 0) > 0 && !longOut(p.id, null))
+          .map(p => [p.id, sc(p)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6).map(x => x[0]);
+      }
+      return FA_CACHE[k].slice(0, n);
     }
     // A team's current strength only changes when values or its roster change: cache it per values revision
     const TS_CACHE = new Map();
@@ -5832,6 +5915,13 @@
         if (thBtn) {
           st.thFilter = thBtn.dataset.thfilter === st.thFilter ? 'ALL' : thBtn.dataset.thfilter;
           renderTradeHistory();
+          return;
+        }
+        const ptBtn = e.target.closest('[data-ptier]');
+        if (ptBtn) {
+          const [sd, i, id] = ptBtn.dataset.ptier.split('|');
+          const arr = sd === 'A' ? st.A : st.B, it = arr[Number(i)];
+          if (it && P[Number(id)]) { it.id = Number(id); all(); }
           return;
         }
         const addBtn = e.target.closest('[data-addside]');
