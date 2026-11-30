@@ -1,0 +1,91 @@
+Rookie pick odds, built 2026-11-30. Classes 2015-2023, outcomes from completed seasons through 2025. 714 drafted QB/RB/WR/TE.
+
+SUPERFLEX, as on the site now:
+  picks  1-4   elite  56%  starter  31%  bust  14%  (hit 87%)
+  picks  5-8   elite  50%  starter  15%  bust  35%  (hit 65%)
+  picks  9-12  elite  36%  starter  29%  bust  35%  (hit 65%)
+  picks 13-18  elite  30%  starter  24%  bust  46%  (hit 54%)
+  picks 19-24  elite  24%  starter  11%  bust  65%  (hit 35%)
+  picks 25-36  elite  10%  starter  13%  bust  77%  (hit 23%)
+  picks 37-48  elite   6%  starter   6%  bust  88%  (hit 12%)
+  picks 49-    elite   4%  starter   2%  bust  94%  (hit 6%)
+
+SUPERFLEX rebuilt here (PPR), QBs per class in picks 1-4 / 1-12: 2.0 / 3.22
+ raw:
+  picks  1-4   n=36  elite  53%  starter  33%  hit 86%
+  picks  5-8   n=36  elite  50%  starter  11%  hit 61%
+  picks  9-12  n=36  elite  36%  starter  31%  hit 67%
+  picks 13-18  n=54  elite  28%  starter  22%  hit 50%
+  picks 19-24  n=54  elite  24%  starter   7%  hit 31%
+  picks 25-36  n=108 elite  11%  starter  11%  hit 22%
+  picks 37-48  n=108 elite   5%  starter   6%  hit 11%
+  picks 49-    n=282 elite   4%  starter   2%  hit 6%
+ smoothed:
+  picks  1-4   elite  53%  starter  33%  bust  14%  (hit 86%)
+  picks  5-8   elite  50%  starter  14%  bust  36%  (hit 64%)
+  picks  9-12  elite  36%  starter  28%  bust  36%  (hit 64%)
+  picks 13-18  elite  28%  starter  22%  bust  50%  (hit 50%)
+  picks 19-24  elite  24%  starter   7%  bust  69%  (hit 31%)
+  picks 25-36  elite  11%  starter  11%  bust  78%  (hit 22%)
+  picks 37-48  elite   5%  starter   5%  bust  90%  (hit 10%)
+  picks 49-    elite   4%  starter   2%  bust  94%  (hit 6%)
+
+SUPERFLEX rebuilt here (TE +0.5/catch), QBs per class in picks 1-4 / 1-12: 2.0 / 3.22
+ raw:
+  picks  1-4   n=36  elite  56%  starter  31%  hit 87%
+  picks  5-8   n=36  elite  50%  starter  14%  hit 64%
+  picks  9-12  n=36  elite  36%  starter  33%  hit 69%
+  picks 13-18  n=54  elite  30%  starter  22%  hit 52%
+  picks 19-24  n=54  elite  24%  starter   9%  hit 33%
+  picks 25-36  n=108 elite  11%  starter  14%  hit 25%
+  picks 37-48  n=108 elite   5%  starter   6%  hit 11%
+  picks 49-    n=282 elite   4%  starter   2%  hit 6%
+ smoothed:
+  picks  1-4   elite  56%  starter  30%  bust  14%  (hit 86%)
+  picks  5-8   elite  50%  starter  17%  bust  33%  (hit 67%)
+  picks  9-12  elite  36%  starter  31%  bust  33%  (hit 67%)
+  picks 13-18  elite  30%  starter  22%  bust  48%  (hit 52%)
+  picks 19-24  elite  24%  starter   9%  bust  67%  (hit 33%)
+  picks 25-36  elite  11%  starter  14%  bust  75%  (hit 25%)
+  picks 37-48  elite   5%  starter   6%  bust  89%  (hit 11%)
+  picks 49-    elite   4%  starter   2%  bust  94%  (hit 6%)
+
+1QB: QBs moved down N picks. QBs per class in rookie picks 1-4 / 1-12 for each N:
+  N=0   2.00 / 3.22
+  N=16  0.78 / 2.89
+  N=24  0.11 / 2.56
+  N=32  0.00 / 1.78
+  N=40  0.00 / 0.89   <- used
+  N=48  0.00 / 0.44
+  N=64  0.00 / 0.11
+  N=96  0.00 / 0.00
+
+1QB (QBs down 40 picks, PPR):
+ raw:
+  picks  1-4   n=36  elite  67%  starter  17%  hit 84%
+  picks  5-8   n=36  elite  47%  starter  22%  hit 69%
+  picks  9-12  n=36  elite  36%  starter  22%  hit 58%
+  picks 13-18  n=54  elite  20%  starter  31%  hit 51%
+  picks 19-24  n=54  elite  24%  starter   6%  hit 30%
+  picks 25-36  n=108 elite  10%  starter  12%  hit 22%
+  picks 37-48  n=108 elite   6%  starter   6%  hit 12%
+  picks 49-    n=282 elite   3%  starter   2%  hit 5%
+ smoothed (what the site shows):
+  picks  1-4   elite  67%  starter  16%  bust  17%  (hit 83%)
+  picks  5-8   elite  47%  starter  22%  bust  31%  (hit 69%)
+  picks  9-12  elite  36%  starter  22%  bust  42%  (hit 58%)
+  picks 13-18  elite  20%  starter  32%  bust  48%  (hit 52%)
+  picks 19-24  elite  24%  starter   6%  bust  70%  (hit 30%)
+  picks 25-36  elite  10%  starter  12%  bust  78%  (hit 22%)
+  picks 37-48  elite   6%  starter   6%  bust  88%  (hit 12%)
+  picks 49-    elite   3%  starter   3%  bust  94%  (hit 6%)
+
+1QB with TE +0.5/catch (for reference):
+  picks  1-4   elite  69%  starter  17%  bust  14%  (hit 86%)
+  picks  5-8   elite  47%  starter  25%  bust  28%  (hit 72%)
+  picks  9-12  elite  36%  starter  22%  bust  42%  (hit 58%)
+  picks 13-18  elite  22%  starter  34%  bust  44%  (hit 56%)
+  picks 19-24  elite  24%  starter   7%  bust  69%  (hit 31%)
+  picks 25-36  elite  10%  starter  14%  bust  76%  (hit 24%)
+  picks 37-48  elite   6%  starter   7%  bust  87%  (hit 13%)
+  picks 49-    elite   4%  starter   2%  bust  94%  (hit 6%)
