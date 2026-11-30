@@ -4233,8 +4233,8 @@
       const startN = (activeLeague.slots || []).length || 10;
       const cl = x => Math.max(0.65, Math.min(1.25, x));
       const fb = { k: Math.round(cl(Math.sqrt(startN / 11)) * 100) / 100, cv: null, weeks: 0 };
-      const d = PLAYOFF.data;
-      if (!d || !String(PLAYOFF.key).startsWith(`${activeLeague.id}|`)) return fb;
+      const d = playoffData();
+      if (!d) return fb;
       const ck = `${PLAYOFF.key}|${startN}`;
       if (LS_CACHE.key === ck) return LS_CACHE.v;
       let G = 0;
@@ -4277,7 +4277,7 @@
     // Playoff / bye / title odds before → after the trade in the calculator, for both teams
     function tradeOddsStrip(sendAIds, sendBIds) {
       if (owners.length < 4 || !activeLeague.id || !st.A.length || !st.B.length) return '';
-      if (!PLAYOFF.data) { loadPlayoffData(); return `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Loading playoff odds…</div>`; }
+      if (!playoffData()) { return `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Loading playoff odds…</div>`; }
       const idsA = [...(T[st.tA].ids || []).filter(id => !sendAIds.has(id)), ...sendBIds];
       const idsB = [...(T[st.tB].ids || []).filter(id => !sendBIds.has(id)), ...sendAIds];
       const x = tradeOddsImpact([{ key: st.tA, idsAfter: idsA }, { key: st.tB, idsAfter: idsB }]);
@@ -4753,7 +4753,7 @@
       const info = listEl && listEl._ideas;
       if (!info || !info.partner || !info.top || !info.top.length) return;
       if (owners.length < 4 || !activeLeague.id) return;
-      if (!PLAYOFF.data) { loadPlayoffData(); return; }
+      if (!playoffData()) return;
       const m = playoffModel();
       if (!m || m.left === 0) return;
       const run = ++IDEA_ODDS_RUN;
@@ -5913,6 +5913,13 @@
 
     // ---- Playoff odds (simulates the rest of the regular season) ----
     let PLAYOFF = { key: '', data: null, loading: false };
+    // This league's matchups, or null (and a reload starts) when what's loaded belongs to another league. Before Nov 30
+    // a league switch kept the first league's weeks, so playoff odds ran on the wrong league's scores until a reload.
+    function playoffData() {
+      if (PLAYOFF.data && String(PLAYOFF.key).startsWith(`${activeLeague.id}|`)) return PLAYOFF.data;
+      if (activeLeague.id && !PLAYOFF.loading) loadPlayoffData();
+      return null;
+    }
     async function loadPlayoffData() {
       const lg = activeLeague;
       const key = `${lg.id}|${owners.length}|${Object.values(T).map(t => t.r).join(',')}`;
@@ -5939,7 +5946,7 @@
     const PO_N = 2000;
     let PO_MODEL = { key: '', m: null };
     function playoffModel() {
-      const d = PLAYOFF.data;
+      const d = playoffData();
       if (!d) return null;
       const keys = owners.slice();
       const n = keys.length;
@@ -6138,9 +6145,8 @@
       if (!el) return;
       if (owners.length < 4 || !activeLeague.id) { el.classList.add('hidden'); return; }
       el.classList.remove('hidden');
-      if (!PLAYOFF.data || PLAYOFF.loading) {
+      if (!playoffData() || PLAYOFF.loading) {
         el.innerHTML = cardHead('Playoff odds', 'Loading this season\'s matchups from Sleeper…');
-        loadPlayoffData();
         return;
       }
       const sim = simulatePlayoffs();
@@ -6193,7 +6199,7 @@
       const ageOf = ids => { let a = 0, v = 0; ids.forEach(id => { const p = P[id]; if (p && !p.pick && p.age) { a += p.age * (V[id] || 0); v += V[id] || 0; } }); return v ? a / v : null; };
       const pickIn = recv.some(id => P[id]?.pick), youngIn = ageOf(recv), oldOut = ageOf(mine);
       const younger = youngIn && oldOut ? youngIn < oldOut - 1 : false;
-      const state = PLAYOFF.data?.state, wk = Number(state?.week) || 0, regEnd = PLAYOFF.data?.regEnd || 14;
+      const pd = playoffData(), state = pd?.state, wk = Number(state?.week) || 0, regEnd = pd?.regEnd || 14;
       const inSeason = state ? state.season_type === 'regular' && wk >= 1 && wk <= regEnd : null;
       const lineupTxt = inSeason === false ? 'makes your starting lineup stronger for next season'
         : inSeason && wk >= 9 ? 'helps your starting lineup for the stretch run' : 'gives you an immediate weekly lineup upgrade';
