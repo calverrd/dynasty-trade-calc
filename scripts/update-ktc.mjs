@@ -19,6 +19,7 @@ const SLEEPER_PLAYERS = "https://api.sleeper.app/v1/players/nfl";
 const OUT = "ktc.json";
 const HISTORY = "ktc-history.json";
 const DEPTH = "depth.json";
+const NAMES = "data/sleeper-names.json";
 const DRAFT_OUT = "draft_latest.json";
 const DRAFT_CSV = "https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv";
 const HISTORY_DAYS = 120;
@@ -155,6 +156,27 @@ export function buildDepth(all) {
     if (/^(IR|PUP|NFI|Sus)/i.test(s)) out[id] = s;
   }
   return { updatedAt: new Date().toISOString(), teams, out };
+}
+
+// data/sleeper-names.json: Sleeper id -> [name, position, team] for every fantasy-position player who is active, on a
+// team, or ranked, so the League tab's Matchups box score can name kickers, defenses and deep bench players without
+// the browser downloading Sleeper's full players file. Team defenses have no full_name: "Philadelphia Eagles", else
+// the team code. Built from the same once-a-day download as depth.json.
+const NAME_POS = new Set(["QB", "RB", "WR", "TE", "K", "DEF"]);
+export function buildNames(all) {
+  const p = {};
+  for (const [id, x] of Object.entries(all || {})) {
+    const pos = x.position || (x.fantasy_positions || [])[0];
+    if (!NAME_POS.has(pos)) continue;
+    const ranked = Number.isFinite(Number(x.search_rank)) && Number(x.search_rank) < 9999999;
+    if (!x.active && !x.team && !ranked) continue;
+    const n = pos === "DEF"
+      ? (`${x.first_name || ""} ${x.last_name || ""}`.trim() || id)
+      : (x.full_name || `${x.first_name || ""} ${x.last_name || ""}`.trim());
+    if (!n) continue;
+    p[id] = [n, pos, x.team || ""];
+  }
+  return { updatedAt: new Date().toISOString(), count: Object.keys(p).length, p };
 }
 
 function sleeperIndex(all) {
@@ -307,6 +329,12 @@ async function main() {
     const depth = buildDepth(all);
     writeFileSync(DEPTH, JSON.stringify(depth) + "\n");
     console.log(`Wrote ${DEPTH}: ${Object.keys(depth.teams).length} teams`);
+    try {
+      const names = buildNames(all);
+      // a short or broken download keeps yesterday's file
+      if (names.count >= 1500) { writeFileSync(NAMES, JSON.stringify(names) + "\n"); console.log(`Wrote ${NAMES}: ${names.count} players`); }
+      else console.warn(`Skipped ${NAMES}: only ${names.count} players`);
+    } catch (e) { console.warn(`${NAMES} failed (${e.message})`); }
   }
   const players = normalize(raw, sleeperIndex(all));
   if (players.length < MIN_PLAYERS) {
