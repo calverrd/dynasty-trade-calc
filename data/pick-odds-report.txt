@@ -60,27 +60,37 @@ SUPERFLEX rebuilt here (TE +0.5/catch), QBs per class in picks 1-4 / 1-12: 2.0 /
   N=64  0.00 / 0.11
   N=96  0.00 / 0.00
 
-1QB (QBs down 40 picks, PPR):
+1QB (QBs down 40 picks, TE +0.5/catch, QB Starter 18+ PPG):
  raw:
-  picks  1-4   n=36  elite  67%  starter  17%  hit 84%
-  picks  5-8   n=36  elite  47%  starter  22%  hit 69%
+  picks  1-4   n=36  elite  69%  starter  17%  hit 86%
+  picks  5-8   n=36  elite  47%  starter  25%  hit 72%
   picks  9-12  n=36  elite  36%  starter  22%  hit 58%
-  picks 13-18  n=54  elite  20%  starter  31%  hit 51%
-  picks 19-24  n=54  elite  24%  starter   6%  hit 30%
-  picks 25-36  n=108 elite  10%  starter  12%  hit 22%
+  picks 13-18  n=54  elite  22%  starter  30%  hit 52%
+  picks 19-24  n=54  elite  24%  starter   7%  hit 31%
+  picks 25-36  n=108 elite  10%  starter  13%  hit 23%
   picks 37-48  n=108 elite   6%  starter   6%  hit 12%
-  picks 49-    n=282 elite   3%  starter   2%  hit 5%
+  picks 49-    n=282 elite   4%  starter   2%  hit 6%
  smoothed (what the site shows):
-  picks  1-4   elite  67%  starter  16%  bust  17%  (hit 83%)
-  picks  5-8   elite  47%  starter  22%  bust  31%  (hit 69%)
+  picks  1-4   elite  69%  starter  17%  bust  14%  (hit 86%)
+  picks  5-8   elite  47%  starter  25%  bust  28%  (hit 72%)
   picks  9-12  elite  36%  starter  22%  bust  42%  (hit 58%)
-  picks 13-18  elite  20%  starter  32%  bust  48%  (hit 52%)
-  picks 19-24  elite  24%  starter   6%  bust  70%  (hit 30%)
-  picks 25-36  elite  10%  starter  12%  bust  78%  (hit 22%)
-  picks 37-48  elite   6%  starter   6%  bust  88%  (hit 12%)
-  picks 49-    elite   3%  starter   3%  bust  94%  (hit 6%)
+  picks 13-18  elite  22%  starter  30%  bust  48%  (hit 52%)
+  picks 19-24  elite  24%  starter   7%  bust  69%  (hit 31%)
+  picks 25-36  elite  10%  starter  13%  bust  77%  (hit 23%)
+  picks 37-48  elite   6%  starter   7%  bust  87%  (hit 13%)
+  picks 49-    elite   4%  starter   1%  bust  95%  (hit 5%)
 
-1QB with TE +0.5/catch (for reference):
+1QB with the superflex QB Starter bar (16+), for comparison:
+ raw:
+  picks  1-4   n=36  elite  69%  starter  17%  hit 86%
+  picks  5-8   n=36  elite  47%  starter  25%  hit 72%
+  picks  9-12  n=36  elite  36%  starter  22%  hit 58%
+  picks 13-18  n=54  elite  22%  starter  33%  hit 55%
+  picks 19-24  n=54  elite  24%  starter   7%  hit 31%
+  picks 25-36  n=108 elite  10%  starter  14%  hit 24%
+  picks 37-48  n=108 elite   6%  starter   6%  hit 12%
+  picks 49-    n=282 elite   4%  starter   2%  hit 6%
+ smoothed:
   picks  1-4   elite  69%  starter  17%  bust  14%  (hit 86%)
   picks  5-8   elite  47%  starter  25%  bust  28%  (hit 72%)
   picks  9-12  elite  36%  starter  22%  bust  42%  (hit 58%)
