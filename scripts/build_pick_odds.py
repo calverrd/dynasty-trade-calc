@@ -33,6 +33,8 @@ CLASSES = range(2015, 2024)
 GROUPS = [(1, 4), (5, 8), (9, 12), (13, 18), (19, 24), (25, 36), (37, 48), (49, 9999)]
 ELITE = {"QB": 20, "WR": 14, "RB": 15, "TE": 17}
 START = {"QB": 16, "WR": 12, "RB": 12, "TE": 12}
+QB_START_1QB = 18   # 1QB only: a 16-17 PPG QB is a superflex starter but about a QB2 in a 12-team 1QB league
+TE_PREM = True      # TEs scored with +0.5 per catch: this reproduces the superflex table on the site
 RB_UP = 18
 SHIFTS = [0, 16, 24, 32, 40, 48, 64, 96]
 SITE_SF = [[1, 4, 56, 31, 14], [5, 8, 50, 15, 35], [9, 12, 36, 29, 35], [13, 18, 30, 24, 46], [19, 24, 24, 11, 65],
@@ -71,9 +73,10 @@ best_ppr = (ss.ppr / ss.gp).groupby(ss.player_id).max().to_dict()
 best_tep = (ss.tep / ss.gp).groupby(ss.player_id).max().to_dict()
 
 
-def outcome(r, te_prem):
+def outcome(r, te_prem, one_qb=False):
     b = (best_tep if (te_prem and r.position == "TE") else best_ppr).get(r.gid, 0) or 0
-    return "elite" if b >= ELITE[r.position] else "starter" if b >= START[r.position] else "bust"
+    st = QB_START_1QB if (one_qb and r.position == "QB") else START[r.position]
+    return "elite" if b >= ELITE[r.position] else "starter" if b >= st else "bust"
 
 
 def order(df, qb_shift):
@@ -134,13 +137,18 @@ for te_prem in (False, True):
     sf = order(dd, 0)
     t = table(sf)
     res[("sf", te_prem)] = (t, smooth(t), qb_spread(sf))
+    d1 = dp.copy()
+    d1["out"] = [outcome(r, te_prem, one_qb=True) for r in d1.itertuples(index=False)]
     for sh in SHIFTS:
-        o = order(dd, sh)
+        o = order(d1, sh)
         t2 = table(o)
         res[(sh, te_prem)] = (t2, smooth(t2), qb_spread(o))
+        o16 = order(dd, sh)   # same order with the superflex QB bar, for comparison
+        t3 = table(o16)
+        res[(sh, te_prem, "qb16")] = (t3, smooth(t3), qb_spread(o16))
 
 # 1QB shift: about one QB per class in picks 1-12 (closest to 1.0; ties go to the larger shift)
-cands = [(abs(res[(sh, False)][2][1] - 1.0), -sh, sh) for sh in SHIFTS if sh > 0]
+cands = [(abs(res[(sh, TE_PREM)][2][1] - 1.0), -sh, sh) for sh in SHIFTS if sh > 0]
 QB_SHIFT = sorted(cands)[0][2]
 
 
@@ -158,18 +166,19 @@ for te_prem in (False, True):
     rep.append(f"\nSUPERFLEX rebuilt here ({'TE +0.5/catch' if te_prem else 'PPR'}), QBs per class in picks 1-4 / 1-12: {q[0]} / {q[1]}\n raw:\n{fmt_raw(t)}\n smoothed:\n{fmt(sm)}")
 rep.append("\n1QB: QBs moved down N picks. QBs per class in rookie picks 1-4 / 1-12 for each N:")
 for sh in SHIFTS:
-    q = res[(sh, False)][2]
+    q = res[(sh, TE_PREM)][2]
     rep.append(f"  N={sh:<3} {q[0]:.2f} / {q[1]:.2f}{'   <- used' if sh == QB_SHIFT else ''}")
-t, sm, q = res[(QB_SHIFT, False)]
-rep.append(f"\n1QB (QBs down {QB_SHIFT} picks, PPR):\n raw:\n{fmt_raw(t)}\n smoothed (what the site shows):\n{fmt(sm)}")
-t2, sm2, _ = res[(QB_SHIFT, True)]
-rep.append(f"\n1QB with TE +0.5/catch (for reference):\n{fmt(sm2)}")
+t, sm, q = res[(QB_SHIFT, TE_PREM)]
+rep.append(f"\n1QB (QBs down {QB_SHIFT} picks, {'TE +0.5/catch' if TE_PREM else 'PPR'}, QB Starter {QB_START_1QB}+ PPG):\n raw:\n{fmt_raw(t)}\n smoothed (what the site shows):\n{fmt(sm)}")
+t3, sm3, _ = res[(QB_SHIFT, TE_PREM, "qb16")]
+rep.append(f"\n1QB with the superflex QB Starter bar (16+), for comparison:\n raw:\n{fmt_raw(t3)}\n smoothed:\n{fmt(sm3)}")
 
-sf_t, sf_sm, sf_q = res[("sf", False)]
+sf_t, sf_sm, sf_q = res[("sf", TE_PREM)]
 data = {
     "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
     "classes": [min(CLASSES), max(CLASSES)], "seasonsThrough": int(max(done)),
-    "definitions": {"elite": ELITE, "starter": START, "minGames": 8, "scoring": "PPR, best completed regular season",
+    "definitions": {"elite": ELITE, "starter": START, "qbStarter1qb": QB_START_1QB, "minGames": 8,
+                    "scoring": "PPR" + (" (TE +0.5/catch)" if TE_PREM else "") + ", best completed regular season",
                     "rbUp": RB_UP, "qbDown1qb": QB_SHIFT},
     "columns": ["lo", "hi", "elite", "starter", "bust"],
     "sf": SITE_SF,
@@ -177,7 +186,7 @@ data = {
     "audit": {"sfRebuiltRaw": sf_t, "sfRebuiltSmoothed": sf_sm, "oneQbRaw": t,
               "qbPerClass": {"sf": {"top4": sf_q[0], "top12": sf_q[1]}, "oneQb": {"top4": q[0], "top12": q[1]}}},
 }
-for r in data["audit"]["sfRebuiltRaw"] + data["audit"]["oneQbRaw"]:
+for r in data["audit"]["sfRebuiltRaw"] + [x for x in data["audit"]["oneQbRaw"] if x is not None]:
     r.pop("_e", None)
     r.pop("_s", None)
 with open(OUT, "w", encoding="utf-8") as f:
