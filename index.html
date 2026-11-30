@@ -1499,7 +1499,22 @@
         });
       } catch (e) { /* values not ready */ }
       const label = st.src === 'blend' ? `Blend (${st.w}% KTC)` : (SRC_NAME[st.src] || 'KTC');
-      try { fr.contentWindow.postMessage({ type: 'dtc-draft-ctx', leagueId: activeLeague.id, me: ME, slotByRid: SLOT_BY_RID, nextSeason: DRAFT_YEARS[0], values, valueLabel: label, sf: !!useSfValues(activeLeague), vetPool: !!LEAGUE_RULES[activeLeague.id]?.vetPool, orderNote: BRACKET_NOTE }, location.origin); } catch (e) {}
+      // next draft's slots for the board: exact value per (round, pick in round) in the active source, the pick-odds table
+      // (rows [first, last overall pick, Elite, Starter, Bust]) and, in lottery leagues, the exact lottery odds
+      let pk = null;
+      try {
+        const y = DRAFT_YEARS[0], N = owners.length || activeLeague.numTeams || 12, val = {};
+        for (let rd = 1; rd <= 8; rd++) {
+          if (PICK_LOOKUP[`${y}_${rd}_1`] === undefined) break;
+          val[rd] = [0];
+          for (let sl = 1; sl <= N; sl++) { const p = P[PICK_LOOKUP[`${y}_${rd}_${sl}`]]; val[rd][sl] = p ? Math.round(p.ex ? valueFor({ ...p, ...p.ex }, st.src) : (V[p.id] || 0)) : 0; }
+        }
+        const chips = activeLeague.draftLottery && activeLeague.draftOrder !== 'maxpf' ? LEAGUE_RULES[activeLeague.id]?.lottery : null;
+        const T0 = pickOddsTable();
+        pk = { year: y, N, val, odds: (T0 || []).map(r => [r[0], r[1], r[2], r[3], r[4]]), oddsLabel: pickOddsIs1qb() ? '1QB' : 'superflex',
+          lot: chips && chips.length <= N ? { n: chips.length, chips: chips.slice(), dist: lotteryDist(chips) } : null };
+      } catch (e) { pk = null; }
+      try { fr.contentWindow.postMessage({ type: 'dtc-draft-ctx', pk, leagueId: activeLeague.id, me: ME, slotByRid: SLOT_BY_RID, nextSeason: DRAFT_YEARS[0], values, valueLabel: label, sf: !!useSfValues(activeLeague), vetPool: !!LEAGUE_RULES[activeLeague.id]?.vetPool, orderNote: BRACKET_NOTE }, location.origin); } catch (e) {}
     }
 
     // ---- Rookie TEs iframe ----
@@ -2512,7 +2527,10 @@
             k: Math.round((kv || (fv ? 0 : fallback)) * lm),
             fRaw: Math.round((fv || (kv ? 0 : fallback)) * lm),
             f: Math.round((fv ? FC_SCALE.toKtc(fv) : (kv ? 0 : fallback)) * lm),
-            est: !kv && !fv, lgMult: lm, ...(lot ? { lot } : {}),
+            est: !kv && !fv, lgMult: lm, ...(lot ? { lot, ex: (() => {   // this slot's own value, without the lottery average (Draft Board)
+              const kx = pickValueFrom(ktcPickTable, year, rd, slot, nTeams), fx = pickValueFrom(fcPickTable, year, rd, slot, nTeams);
+              return { k: Math.round(kx * lm), fRaw: Math.round(fx * lm), f: Math.round((fx ? FC_SCALE.toKtc(fx) : 0) * lm) };
+            })() } : {}),
             ktcKey: `${year} ${tier} ${ORD_NAME[rd] || ''}|RDP`
           });
           pickLookup[`${year}_${rd}_${slot || 0}`] = pid;
@@ -5480,6 +5498,10 @@
       const sl = x => x === 'SUPER_FLEX' ? 'SF' : x === 'WRRB_FLEX' || x === 'REC_FLEX' ? 'FLEX' : x;
       cands.forEach(p => {
         if (!(val(p.id) > 0) || longOut(p.id, null)) return;
+        // hasn't played lately (cut, practice squad, healthy scratch): never a "starts" tag. Sleeper's own practice-squad
+        // flag is almost never set, so this goes by the Stats data: newest week minus his last game > 3, from Week 4 on.
+        const u = U ? U.get(sidOf(p)) : null;
+        if (u && u.maxW >= 4 && u.maxW - u.lastW > 3) { out.set(p.id, { label: `Hasn't played since Wk ${u.lastW}`, c: 'rose' }); return; }
         const inH = solveLineup(healthy.concat([p.id]), val).filled.find(f => f.id === p.id);
         const bye = !!(wk && wk.bye.has(teamKey(p.team))), off = offWk(p.id);
         const inW = off ? null : solveLineup(thisWk.concat([p.id]), val).filled.find(f => f.id === p.id);
@@ -6492,7 +6514,8 @@
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values"', 'League'],
         ['Playoff paths', 'From the same 2,000 simulated seasons: playoff odds if a team wins or loses next week, and if it wins out (shown when 20+ seasons take that path, else "needs … + help"); 5–95% teams, plus "In / Out in every simulation" at the ends', 'League'],
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Role change: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
-        ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G at your position\'s redraft-per-xFP rate). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
+        ['Draft Board', 'Each open pick shows its value in the active source and Elite / Starter / Bust odds (the pick-odds table for this league\'s format); in a lottery league the lottery picks show the average over where the lottery can send them. Lottery: the exact odds per team and a one-draw simulator; What-if: tap two teams to swap slots. Picks move with their original team; both orders stay in your browser', 'Draft Board'],
+        ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G at your position\'s redraft-per-xFP rate). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
         ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points on 99.8% of player-weeks); yardage bonuses are ranges and don\'t stack', 'Stats']
       ];
       body.innerHTML = R.map(r => `<tr><th scope="row" class="about-pin px-2.5 py-2 font-bold">${r[0]}</th><td class="px-2.5 py-2">${r[1]}</td><td class="px-2.5 py-2 text-[#5d6672] dark:text-[#98a2ae]">${r[2]}</td></tr>`).join('');

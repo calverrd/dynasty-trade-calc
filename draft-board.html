@@ -23,6 +23,9 @@
     .on-clock { animation: clock 1.6s ease-in-out infinite; }
     @keyframes findp { 0%, 100% { box-shadow: 0 0 0 3px #f59e0b; } 50% { box-shadow: 0 0 0 6px rgba(245,158,11,.35); } }
     .find-hit { animation: findp 1.2s ease-in-out 4; box-shadow: 0 0 0 3px #f59e0b; opacity: 1 !important; }
+    /* pick value heat, same red → yellow → green as the hub's League tab (solid in light, 34% in dark) */
+    .lg-heat { background: rgb(var(--hc)); color: #111827; }
+    .dark .lg-heat { background: rgba(var(--hc), 0.34); color: #f3f4f6; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
@@ -49,6 +52,8 @@
       <button id="rpAll" class="px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800">Show all</button>
     </div>
 
+    <div id="modes" class="hidden flex flex-wrap items-center gap-2 text-xs"></div>
+    <div id="lotpanel" class="hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 text-xs"></div>
     <div id="chips" class="flex flex-wrap gap-1.5"></div>
     <div id="summary" class="hidden flex flex-wrap items-center gap-2 rounded-xl border border-violet-300 dark:border-violet-500/40 bg-violet-50 dark:bg-violet-500/10 px-3 py-2 text-sm"></div>
 
@@ -113,6 +118,54 @@
     loadStars();
     const pkKey = p => `${p.metadata?.position}|${keyName(pickName(p))}`;
     let pollTimer = null, tickTimer = null;
+
+    // ---------- pick values, odds and order modes (Nov 30) ----------
+    // CTX.pk from the hub: { year, N, val: { round: [_, value of pick 1 … N in the round] } (active value source; lottery
+    // picks at their own slot's value), odds: [[first, last overall pick, Elite, Starter, Bust]], lot: { n, chips, dist } }.
+    // Modes (projected board only): Projected = the hub's order, lottery slots averaged over where they can land;
+    // Lottery = one simulated draw with the real chips; What-if = tap two teams to swap slots. Picks move with their
+    // original team; nothing leaves this browser tab.
+    const ORD = { mode: 'proj', lotOrder: null, wiOrder: null, swapSel: null, key: '', rd: 'ALL' };
+    const fmtK = v => v >= 9950 ? (v / 1000).toFixed(0) + 'k' : v >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v || 0));
+    function oddsAt(no) { const T = CTX.pk && CTX.pk.odds; const r = T && T.find(x => no >= x[0] && no <= x[1]); return r ? [r[2], r[3], r[4]] : null; }
+    function cellStats(M, c) {
+      const pk = CTX.pk;
+      if (!pk || M.season !== pk.year || !pk.val || !pk.val[c.r]) return null;
+      const row = pk.val[c.r], L = pk.lot && ORD.mode === 'proj' && !M.d ? pk.lot.n : 0;
+      if (L && c.inRound <= L && pk.lot.dist[c.inRound - 1]) {
+        let v = 0, ok = true; const o = [0, 0, 0];
+        pk.lot.dist[c.inRound - 1].forEach((q, j) => { v += q * (row[j + 1] || 0); const od = oddsAt((c.r - 1) * M.N + j + 1); if (od) od.forEach((x, i) => { o[i] += q * x; }); else ok = false; });
+        return { v, odds: ok ? o.map(x => Math.round(x)) : null, avg: true };
+      }
+      return { v: row[c.inRound] || 0, odds: oddsAt(c.no), avg: false };
+    }
+    function heatScale(vals) {
+      const a = vals.filter(Number.isFinite).sort((x, y) => x - y);
+      const q = p => { if (!a.length) return 0; const h = (a.length - 1) * p, l = Math.floor(h); return a[l] + (a[Math.min(a.length - 1, l + 1)] - a[l]) * (h - l); };
+      const lo = q(0.05), hi = q(0.95);
+      return v => (hi - lo > 1e-9 ? (v - lo) / (hi - lo) : 0.5);
+    }
+    function heatStyle(t) {
+      const x = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0.5)) * 2, i = Math.min(1, Math.floor(x)), f = x - i;
+      const H = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];
+      return ` style="--hc:${H[i].map((c, k) => Math.round(c + (H[i + 1][k] - c) * f)).join(',')}"`;
+    }
+    const esbBar = o => o ? `<div class="flex h-[3px] rounded-sm overflow-hidden mt-0.5" title="Elite ${o[0]}% · Starter ${o[1]}% · Bust ${o[2]}%"><div class="bg-emerald-500" style="width:${o[0]}%"></div><div class="bg-amber-400" style="width:${o[1]}%"></div><div class="bg-rose-500" style="width:${o[2]}%"></div></div>` : '';
+    function runLottery(M) {
+      const pk = CTX.pk; if (!pk || !pk.lot) return;
+      const L = pk.lot.n, chips = pk.lot.chips, proj = M.projSlotRid, left = [], land = {};
+      for (let s0 = 1; s0 <= L; s0++) left.push(s0);
+      for (let pick = L; pick >= 1; pick--) {   // drawn for the last lottery pick first; the last team left gets 1.01
+        if (left.length === 1) { land[left[0]] = pick; break; }
+        const tot = left.reduce((a, s0) => a + chips[s0 - 1], 0);
+        let x = Math.random() * tot, i = 0;
+        for (; i < left.length - 1; i++) { x -= chips[left[i] - 1]; if (x <= 0) break; }
+        land[left[i]] = pick; left.splice(i, 1);
+      }
+      const o = { ...proj };
+      for (let s0 = 1; s0 <= L; s0++) o[land[s0]] = proj[s0];
+      Object.assign(ORD, { mode: 'lot', lotOrder: o, key: JSON.stringify(proj), swapSel: null });
+    }
 
     const getJSON = async (path) => {
       const r = await fetch(API + path, { cache: 'no-store' });
@@ -231,6 +284,12 @@
         orderSrc = 'projected order (worst record first)';
       }
 
+      const projSlotRid = { ...slotRid };
+      if (!d && ORD.mode !== 'proj') {
+        if (ORD.key !== JSON.stringify(slotRid)) Object.assign(ORD, { mode: 'proj', lotOrder: null, wiOrder: null, swapSel: null });   // projected order moved: start over
+        else if (ORD.mode === 'lot' && ORD.lotOrder) { slotRid = { ...ORD.lotOrder }; orderSrc = 'one simulated lottery draw (this visit only; Reset goes back)'; }
+        else if (ORD.mode === 'whatif' && ORD.wiOrder) { slotRid = { ...ORD.wiOrder }; orderSrc = 'your what-if order (this visit only; Reset goes back)'; }
+      }
       // who owns each (round, original roster) right now
       const tp = d ? (S.traded.length ? S.traded : S.leagueTraded.filter(t => Number(t.season) === season)) : S.leagueTraded.filter(t => Number(t.season) === season);
       const ownerOf = {}; tp.forEach(t => { ownerOf[`${t.round}:${t.roster_id}`] = Number(t.owner_id); });
@@ -259,7 +318,7 @@
         }
         rows.push({ r, fwd, cells });
       }
-      return { N, R, type, rev, season, team, slotRid, orderSrc, rows, madeCount, madeShown, total, clock, d };
+      return { N, R, type, rev, season, team, slotRid, projSlotRid, orderSrc, rows, madeCount, madeShown, total, clock, d };
     }
 
     // ---------- Phase 2: player pool, Best Available, ghost picks ----------
@@ -380,14 +439,43 @@
         $('#rpAll').classList.toggle('hidden', S.replay == null);
       }
 
+      // pick values + Elite / Starter / Bust for every slot (next draft only), heat over the open picks
+      const STT = {};
+      M.rows.forEach(row => row.cells.forEach(c => { if (c) { const x = cellStats(M, c); if (x) STT[c.no] = x; } }));
+      const openVals = M.rows.flatMap(row => row.cells.filter(c => c && !c.made && STT[c.no]).map(c => STT[c.no].v));
+      const heat = heatScale(openVals);
+      const pk = CTX.pk, canMode = !d && pk && M.season === pk.year;
+      const mb = $('#modes'), lp = $('#lotpanel');
+      if (canMode) {
+        const btn = (m, t, tip) => `<button data-mode="${m}" title="${esc(tip)}" class="px-2.5 py-1 font-semibold ${ORD.mode === m ? 'bg-violet-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200'}">${t}</button>`;
+        mb.innerHTML = `<span class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden">${btn('proj', 'Projected', 'The hub\'s projected order')}${pk.lot ? btn('lot', 'Lottery', 'Lottery odds and one simulated draw') : ''}${btn('whatif', 'What-if', 'Tap two teams to swap their slots')}</span>`
+          + (pk.lot && ORD.mode !== 'whatif' ? `<button data-mode="draw" class="px-2.5 py-1 rounded-lg font-semibold bg-sky-600 hover:bg-sky-700 text-white">🎲 ${ORD.mode === 'lot' ? 'Draw again' : 'Run lottery'}</button>` : '')
+          + (ORD.mode !== 'proj' ? `<button data-mode="reset" class="px-2.5 py-1 rounded-lg font-semibold border border-slate-300 dark:border-slate-700">Reset</button>` : '')
+          + `<span class="text-slate-500 dark:text-slate-400">${ORD.mode === 'whatif' ? (ORD.swapSel ? `Now tap the team to swap with ${esc(name(M.slotRid[ORD.swapSel]))} (slot ${ORD.swapSel}).` : 'Tap a team (column header, or a team name on a phone), then another, to swap their slots.') : ORD.mode === 'lot' ? 'One simulated lottery; values and odds are now exact for each slot.' : pk.lot ? `Lottery picks (1–${pk.lot.n}) show the average over where the lottery can send them.` : ''} Values: ${esc(VALUE_LABEL || 'active source')}; odds: ${esc(pk.oddsLabel || '')} pick-odds table.</span>`;
+        mb.classList.remove('hidden');
+      } else mb.classList.add('hidden');
+      if (canMode && pk.lot && ORD.mode !== 'whatif') {
+        const L = pk.lot.n, proj = M.projSlotRid, drawn = {};
+        if (ORD.mode === 'lot' && ORD.lotOrder) Object.entries(ORD.lotOrder).forEach(([sl, rid]) => { drawn[rid] = Number(sl); });
+        const rowsL = [];
+        for (let s0 = 1; s0 <= L; s0++) {
+          const rid = proj[s0], dist = pk.lot.dist[s0 - 1] || [];
+          const ex = dist.reduce((a, q, j) => a + q * (j + 1), 0), top3 = (dist[0] || 0) + (dist[1] || 0) + (dist[2] || 0);
+          rowsL.push(`<div class="flex items-center gap-2 py-1 border-t border-slate-100 dark:border-slate-800 first:border-0"><span class="num w-5 text-slate-400">${s0}</span><span class="font-semibold truncate min-w-0 flex-1 ${rid === me ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(name(rid))}</span><span class="num text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Lottery chips">${pk.lot.chips[s0 - 1]} chip${pk.lot.chips[s0 - 1] === 1 ? '' : 's'}</span><span class="num whitespace-nowrap">1.01 <b>${Math.round(100 * (dist[0] || 0))}%</b></span><span class="num whitespace-nowrap hidden sm:inline">top 3 <b>${Math.round(100 * top3)}%</b></span><span class="num whitespace-nowrap text-slate-500 dark:text-slate-400">avg ${ex.toFixed(1)}</span>${drawn[rid] ? `<span class="num whitespace-nowrap px-1.5 rounded bg-sky-600 text-white font-bold">→ 1.${String(drawn[rid]).padStart(2, '0')}</span>` : ''}</div>`);
+        }
+        lp.innerHTML = `<div class="font-bold mb-1">Lottery odds <span class="font-normal text-slate-500 dark:text-slate-400">(exact; chips drawn for 1.${String(L).padStart(2, '0')} first, the last team left gets 1.01; the draw sets every round)</span></div>${rowsL.join('')}`;
+        lp.classList.remove('hidden');
+      } else lp.classList.add('hidden');
+
       // team chips: draft order, with each team's pick count
-      const count = {};
+      const count = {}, tot = {};
+      M.rows.forEach(row => row.cells.forEach(c => { if (c && STT[c.no]) tot[c.owner] = (tot[c.owner] || 0) + STT[c.no].v; }));
       M.rows.forEach(row => row.cells.forEach(c => { if (c) count[c.owner] = (count[c.owner] || 0) + 1; }));
       const chips = [];
       for (let s = 1; s <= M.N; s++) {
         const rid = M.slotRid[s]; if (rid == null) continue;
         const on = hl === rid, mine = rid === me;
-        chips.push(`<button data-hl="${rid}" aria-pressed="${on}" title="${esc(M.team[rid]?.tn || '')} · slot ${s} · ${count[rid] || 0} picks" class="px-2 py-1 rounded-lg text-xs font-semibold border transition ${on ? 'bg-violet-600 border-violet-600 text-white' : mine ? 'border-violet-400 text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-900' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-violet-400'}">${s}. ${esc(short(name(rid), 16))} <span class="num opacity-70">${count[rid] || 0}</span></button>`);
+        chips.push(`<button data-hl="${rid}" aria-pressed="${on}" title="${esc(M.team[rid]?.tn || '')} · slot ${s} · ${count[rid] || 0} picks${tot[rid] != null ? ` · ${M.season} picks total ${Math.round(tot[rid]).toLocaleString()} (${VALUE_LABEL || 'value'})` : ''}" class="px-2 py-1 rounded-lg text-xs font-semibold border transition ${on ? 'bg-violet-600 border-violet-600 text-white' : mine ? 'border-violet-400 text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-900' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-violet-400'}">${s}. ${esc(short(name(rid), 16))} <span class="num opacity-70">${count[rid] || 0}</span>${tot[rid] != null ? ` <span class="num opacity-70">· ${fmtK(tot[rid])}</span>` : ''}</button>`);
       }
       // teams that own picks but no slot (shouldn't happen, but traded-in orphans stay clickable)
       Object.keys(count).map(Number).filter(rid => !Object.values(M.slotRid).includes(rid)).forEach(rid => chips.push(`<button data-hl="${rid}" class="px-2 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700">${esc(name(rid))} ${count[rid]}</button>`));
@@ -415,10 +503,11 @@
 
       // grid: columns = draft slots (like Sleeper), rows = rounds
       const W = M.N > 14 ? 'w-[6.25rem]' : 'w-[7.25rem]';
+      const PHONE = window.innerWidth < 640;
       const head = [];
       for (let s = 1; s <= M.N; s++) {
         const rid = M.slotRid[s];
-        head.push(`<th class="p-0.5 align-bottom"><button data-hl="${rid}" title="${esc(M.team[rid]?.tn || '')}" class="${W} truncate text-left px-1 py-0.5 rounded text-[10px] font-semibold ${hl === rid ? 'bg-violet-600 text-white' : rid === me ? 'text-violet-700 dark:text-violet-300' : 'text-slate-500 dark:text-slate-400 hover:bg-violet-500/15'}">${s}. ${esc(short(name(rid), M.N > 14 ? 12 : 14))}</button></th>`);
+        head.push(`<th class="p-0.5 align-bottom"><button ${ORD.mode === 'whatif' && canMode ? `data-swap="${s}"` : `data-hl="${rid}"`} title="${esc(M.team[rid]?.tn || '')}" class="${W} truncate text-left px-1 py-0.5 rounded text-[10px] font-semibold ${hl === rid ? 'bg-violet-600 text-white' : rid === me ? 'text-violet-700 dark:text-violet-300' : 'text-slate-500 dark:text-slate-400 hover:bg-violet-500/15'}">${s}. ${esc(short(name(rid), M.N > 14 ? 12 : 14))}</button></th>`);
       }
       const body = M.rows.map(row => {
         const cells = [];
@@ -446,14 +535,17 @@
                          : 'border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60';
           const hlCls = mine ? 'ring-2 ring-violet-500 shadow-md shadow-violet-500/30' : hl != null && !onClock ? 'opacity-30 hover:opacity-70' : 'hover:ring-1 hover:ring-violet-400';
           const gh = !p && GH.g[c.no];
-          const title = `${c.label} (#${c.no}) · ${name(c.owner)}${traded ? ` via ${name(c.orig)}` : ''}${p ? ` · ${pickName(p)} ${pos || ''}` : onClock ? ' · on the clock' : ' · open'}${gh ? ` · ghost pick: ${gh.name} (best left by market rank, not a real pick)` : ''}`;
+          const title = `${c.label} (#${c.no}) · ${name(c.owner)}${STT[c.no] && STT[c.no].odds ? ` · ${STT[c.no].avg ? '~' : ''}${Math.round(STT[c.no].v).toLocaleString()} · Elite ${STT[c.no].odds[0]}% / Starter ${STT[c.no].odds[1]}% / Bust ${STT[c.no].odds[2]}%` : ''}${traded ? ` via ${name(c.orig)}` : ''}${p ? ` · ${pickName(p)} ${pos || ''}` : onClock ? ' · on the clock' : ' · open'}${gh ? ` · ghost pick: ${gh.name} (best left by market rank, not a real pick)` : ''}`;
           const found = FIND && ckey === FIND;
-          cells.push(`<td class="p-0.5 align-top"><div data-hl="${c.owner}" ${found ? 'data-found="1"' : ''} title="${esc(title)}" class="${W} h-[3.4rem] cursor-pointer transition-opacity rounded px-1.5 py-1 text-[11px] leading-tight ${base} ${hlCls} ${onClock ? 'on-clock' : ''} ${found ? 'find-hit' : ''}">
-            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-400 num">${c.label}</span><span class="ml-auto"></span>${badge}</div>${inner}</div></td>`);
+          const sx = STT[c.no];
+          const vPill = sx && !p ? `<span class="lg-heat num px-1 rounded text-[9px] font-bold"${heatStyle(heat(sx.v))} title="${sx.avg ? 'Average over where the lottery can send this pick' : 'Value of this slot'} (${esc(VALUE_LABEL || 'value')})">${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>` : '';
+          cells.push(`<td class="p-0.5 align-top"><div data-hl="${c.owner}" ${found ? 'data-found="1"' : ''} title="${esc(title)}" class="${W} h-[3.4rem] cursor-pointer transition-opacity rounded px-1.5 py-1 text-[11px] leading-tight overflow-hidden ${base} ${hlCls} ${onClock ? 'on-clock' : ''} ${found ? 'find-hit' : ''}">
+            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? esbBar(sx.odds) : ''}</div></td>`);
         }
         return `<tr><td class="rd-col bg-white dark:bg-slate-900 pr-1.5 pl-1 text-[11px] font-semibold text-slate-500 align-middle whitespace-nowrap">Rd ${row.r}${M.type === 'snake' ? (row.fwd ? ' →' : ' ←') : ''}</td>${cells.join('')}</tr>`;
       }).join('');
-      $('#board').innerHTML = `<table class="border-separate" style="border-spacing:0"><thead><tr><th class="rd-col bg-white dark:bg-slate-900"></th>${head.join('')}</tr></thead><tbody>${body}</tbody></table>`;
+      if (PHONE) { $('#board').innerHTML = phoneList(M, STT, heat, GH, me, hl, name); }
+      else $('#board').innerHTML = `<table class="border-separate" style="border-spacing:0"><thead><tr><th class="rd-col bg-white dark:bg-slate-900"></th>${head.join('')}</tr></thead><tbody>${body}</tbody></table>`;
       if (FIND_SCROLL) {
         FIND_SCROLL = false;
         const el = $('#board [data-found]');
@@ -466,6 +558,33 @@
       if (S.err) notes.push(`⚠ ${S.err}`);
       $('#note').textContent = notes.join(' ');
       post();
+    }
+    // Phones: one column, round by round, with round / my-picks filters (a 24-team board is 96 picks). The board lives in
+    // an iframe that grows to its full height, so a sticky bar can't stick; "on the clock" leads the list instead.
+    function phoneList(M, STT, heat, GH, me, hl, name) {
+      const f = ORD.rd, pills = ['ALL', ...M.rows.map(r => String(r.r)), 'ME'];
+      const pill = k => `<button data-rdf="${k}" class="px-2.5 py-1 rounded-lg text-xs font-semibold border ${f === k ? 'bg-violet-600 border-violet-600 text-white' : 'border-slate-300 dark:border-slate-700'}">${k === 'ALL' ? 'All' : k === 'ME' ? 'My picks' : 'R' + k}</button>`;
+      const all = M.rows.flatMap(row => row.cells.filter(Boolean)).sort((a, b) => a.no - b.no);
+      const shown = all.filter(c => f === 'ALL' ? true : f === 'ME' ? c.owner === me : String(c.r) === f);
+      const clock = M.clock ? all.find(c => c.no === M.clock) : null;
+      const swapOn = ORD.mode === 'whatif' && !M.d;
+      const slotOf = rid => Number(Object.keys(M.slotRid).find(k => M.slotRid[k] === rid));
+      const row = c => {
+        const p = c.made, pos = p?.metadata?.position, sx = STT[c.no], g = !p && GH.g[c.no], traded = c.owner !== c.orig;
+        const who = swapOn ? `<button data-swap="${slotOf(c.orig)}" class="font-semibold underline decoration-dotted ${ORD.swapSel === slotOf(c.orig) ? 'text-sky-600' : ''}">${esc(short(name(c.owner), 20))}</button>` : `<span class="font-semibold ${c.owner === me ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(short(name(c.owner), 20))}</span>`;
+        const what = p ? `<span class="${POS[pos]?.txt || ''} font-semibold">${esc(pickName(p))}</span> <span class="text-slate-400">${esc(pos || '')}</span>` : g ? `<span class="italic ${POS[g.pos].txt}">ghost: ${esc(g.name)}</span>` : '';
+        return `<div class="flex items-start gap-2 py-1.5 border-t border-slate-100 dark:border-slate-800 ${hl != null && c.owner !== hl ? 'opacity-40' : ''}">
+          <span class="num text-[11px] text-slate-400 w-9 shrink-0 pt-0.5">${c.label}</span>
+          <div class="min-w-0 flex-1 text-xs">${who}${traded ? ` <span class="text-[10px] text-slate-400">via ${esc(short(name(c.orig), 14))}</span>` : ''}${what ? `<div class="truncate">${what}</div>` : ''}${sx && !p ? esbBar(sx.odds) : ''}</div>
+          ${sx && !p ? `<div class="text-right shrink-0"><span class="lg-heat num px-1.5 rounded text-[11px] font-bold"${heatStyle(heat(sx.v))}>${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>${sx.odds ? `<div class="num text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${sx.odds[0]}/${sx.odds[1]}/${sx.odds[2]}</div>` : ''}</div>` : ''}
+        </div>`;
+      };
+      return `<div class="space-y-2 p-1">
+        ${clock ? `<div class="rounded-lg bg-sky-600 text-white px-3 py-2 text-sm font-bold">On the clock: ${clock.label} · ${esc(name(clock.owner))}</div>` : ''}
+        <div class="flex flex-wrap gap-1.5">${pills.map(pill).join('')}</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400">Value · Elite / Starter / Bust %${M.d ? '' : ' (~ = lottery average)'}</div>
+        <div>${shown.map(row).join('') || '<div class="text-xs text-slate-500 py-2">No picks match.</div>'}</div>
+      </div>`;
     }
     function renderRail(M, PL, GH, me, madeAt, name) {
       const rail = $('#rail');
@@ -548,6 +667,30 @@
       render();
     });
     document.addEventListener('click', e => {
+      const m = e.target.closest('[data-mode]'), sw = e.target.closest('[data-swap]'), rf = e.target.closest('[data-rdf]');
+      if (rf) { ORD.rd = rf.dataset.rdf; render(); return; }
+      const M = (m || sw) ? model() : null;
+      if (!M) return;
+      if (m) {
+        const v = m.dataset.mode, key = JSON.stringify(M.projSlotRid);
+        if (v === 'reset' || v === 'proj') Object.assign(ORD, { mode: 'proj', lotOrder: null, wiOrder: null, swapSel: null });
+        else if (v === 'draw') runLottery(M);
+        else if (v === 'lot') Object.assign(ORD, { mode: 'lot', key, swapSel: null });
+        else if (v === 'whatif') Object.assign(ORD, { mode: 'whatif', key, wiOrder: { ...M.slotRid }, swapSel: null });   // start from what's on screen
+        render(); return;
+      }
+      if (sw && ORD.mode === 'whatif' && ORD.wiOrder) {
+        e.stopPropagation();
+        const s0 = Number(sw.dataset.swap);
+        if (ORD.swapSel == null) ORD.swapSel = s0;
+        else if (ORD.swapSel === s0) ORD.swapSel = null;
+        else { const o = ORD.wiOrder, t = o[ORD.swapSel]; o[ORD.swapSel] = o[s0]; o[s0] = t; ORD.swapSel = null; }
+        render();
+      }
+    });
+    let rsz = null;
+    window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(render, 150); });
+    document.addEventListener('click', e => {
       const b = e.target.closest('[data-opt]'); if (!b) return;
       if (b.dataset.opt === 'more') OPT.more = true; else { OPT[b.dataset.opt] = b.dataset.val; OPT.more = false; }
       saveOpt(); render();
@@ -598,6 +741,7 @@
           const c = e.data, changed = c.leagueId && c.leagueId !== CTX.leagueId;
           CTX = { leagueId: c.leagueId || CTX.leagueId, me: String(c.me || CTX.me).toLowerCase(), slotByRid: c.slotByRid || null, nextSeason: Number(c.nextSeason) || null, sf: c.sf !== false, vetPool: !!c.vetPool, orderNote: c.orderNote || '' };
           if (c.values && Object.keys(c.values).length) { VALUES = c.values; VALUE_LABEL = c.valueLabel || ''; }
+          CTX.pk = c.pk || null;
           if (changed || !S.league) loadLeague(); else { buildDraftSelect(); render(); }
         }
       });
