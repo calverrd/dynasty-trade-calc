@@ -1577,6 +1577,13 @@
         smartAddToCalc(p.id);
         return;
       }
+      if (e.data.type === 'dtc-open-player') {   // ⓘ next to a rookie tracker name: the same player card as the Trade Chart
+        const k = keyName(e.data.name);
+        const p = P.find(q => q && !q.pick && !q.alt && (!e.data.pos || q.pos === e.data.pos) && keyName(q.name) === k);
+        if (!p) { toast(`${e.data.name} isn't in the current values`); return; }
+        openPlayerModal(p.id);
+        return;
+      }
       if (e.data.type !== 'dtc-build-offer') return;
       const key = normName(e.data.name);
       const pid = Object.keys(OWN).find(id => P[id] && !P[id].pick && normName(P[id].name) === key);
@@ -2107,7 +2114,11 @@
         rows.forEach(r => { teams[r.o] = { n: r.t.n, me: r.o === ME, arch: r.arch.label, fit: fit[r.o] ? fit[r.o].score : null, send: fit[r.o]?.send || null, recv: fit[r.o]?.recv || null }; });
         const players = {};
         Object.entries(OWN).forEach(([pid, o]) => { const p = P[pid]; if (p && !p.pick) players[normName(p.name)] = o; });
-        const msg = { type: 'dtc-league', league: activeLeague.name || '', teams, players };
+        // Profile Buckets "My roster": each of your players' bucket from the same lookup the trade card and chart use
+        // (guess = not in the bucket sheet, placed by value tier)
+        const mine = (T[ME]?.ids || []).map(id => P[id]).filter(p => p && !p.pick && ['QB', 'RB', 'WR', 'TE'].includes(p.pos))
+          .map(p => { const b = getBucket(p); return { n: p.name, pos: p.pos, b: b.name, guess: !!b.guess, v: Math.round(V[p.id] || 0), hit: b.hit, rep: b.rep2 }; });
+        const msg = { type: 'dtc-league', league: activeLeague.name || '', teams, players, mine };
         ['rookies-frame', 'rbs-frame', 'tes-frame', 'buckets-frame'].forEach(id => {
           const fr = document.getElementById(id);
           if (fr && fr.getAttribute('src') && fr.contentWindow) fr.contentWindow.postMessage(msg, location.origin);
@@ -6193,7 +6204,11 @@
     const winNowOf = ids => solveLineup(ids || [], id => (P[id] && P[id].rdv) || 0).total;   // picks count 0 this season
     const PO_N = 2000;
     let PO_MODEL = { key: '', m: null };
-    function playoffModel() {
+    // A matchup's score: Sleeper's commissioner override when there is one
+    const ptsOf = m => Number(m.custom_points != null ? m.custom_points : m.points) || 0;
+    // asOf (week-by-week trend only): { G, w, pf, N } replays the season from the end of week G with records and points
+    // rebuilt from the matchups and N runs; not cached, and today's rosters still set the Win Now term
+    function playoffModel(asOf) {
       const d = playoffData();
       if (!d) return null;
       const keys = owners.slice();
@@ -6204,7 +6219,7 @@
       const quota = rules && rules.quota && hasDiv ? rules.quota : null;
       const bracket = rules && rules.bracket && hasDiv ? rules.bracket : null;
       const key = `${PLAYOFF.key}|${keys.map(k => `${T[k].r}:${Math.round(wn[k])}:${Math.round(T[k].pf || 0)}:${T[k].div || 0}`).join(',')}|${activeLeague.playoffType}|${activeLeague.playoffReseed}|${quota ? JSON.stringify(quota) : ''}|${bracket ? JSON.stringify(bracket) : ''}`;
-      if (PO_MODEL.key === key) return PO_MODEL.m;
+      if (!asOf && PO_MODEL.key === key) return PO_MODEL.m;
       const rec = k => { const [w = 0, l = 0, t = 0] = String(T[k].r || '0-0').split('-').map(Number); return { w, l, t, g: w + l + t }; };
       // Weeks played = the last week with matchup points, minus the NFL week still in progress.
       // (Wins + losses can't be used: leagues with a median game log two results a week.)
@@ -6213,10 +6228,12 @@
       const stw = d.state && String(d.state.season) === String(activeLeague.season) && d.state.season_type === 'regular' ? Number(d.state.week) : null;
       if (stw && G >= stw) G = stw - 1;
       G = Math.min(G, d.regEnd);
+      if (asOf) G = asOf.G;
+      const N = asOf ? asOf.N : PO_N;
       const keyByRid = {}; keys.forEach(k => { keyByRid[T[k].rid] = k; });
       const ix = {}; keys.forEach((k, i) => { ix[k] = i; });
       const scores = {}; keys.forEach(k => { scores[k] = []; });
-      for (let w = 1; w <= Math.min(G, d.regEnd); w++) (d.weeks[w - 1] || []).forEach(m => { const k = keyByRid[m.roster_id]; if (k && m.points != null) scores[k].push(Number(m.points) || 0); });
+      for (let w = 1; w <= Math.min(G, d.regEnd); w++) (d.weeks[w - 1] || []).forEach(m => { const k = keyByRid[m.roster_id]; if (k && m.points != null) scores[k].push(ptsOf(m)); });
       const all = Object.values(scores).flat();
       const mean = all.length ? all.reduce((a, b) => a + b, 0) / all.length : 110;
       let ss = 0, cnt = 0;
@@ -6262,15 +6279,16 @@
       // Pre-drawn standard normals: regular-season score and Max PF noise per team-week, and playoff score per team-week
       const rnd = mulberry32(hashStr(`${activeLeague.id}|${G}|${left}|${n}`));
       const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); while (!v) v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-      const Z = new Float32Array(PO_N * left * n), Zm = new Float32Array(PO_N * left * n), Zp = new Float32Array(PO_N * PW * n);
+      const Z = new Float32Array(N * left * n), Zm = new Float32Array(N * left * n), Zp = new Float32Array(N * PW * n);
       for (let i = 0; i < Z.length; i++) { Z[i] = gauss(); Zm[i] = gauss(); }
       for (let i = 0; i < Zp.length; i++) Zp[i] = gauss();
       const w0 = new Float64Array(n), pf0 = new Float64Array(n), mp0 = new Float64Array(n);
-      keys.forEach((k, i) => { const r = rec(k); w0[i] = r.w + 0.5 * r.t; pf0[i] = T[k].pf || 0; mp0[i] = T[k].mpf || 0; });
+      keys.forEach((k, i) => { const r = rec(k); w0[i] = asOf ? asOf.w[k] : r.w + 0.5 * r.t; pf0[i] = asOf ? asOf.pf[k] : T[k].pf || 0; mp0[i] = asOf ? 0 : T[k].mpf || 0; });
       const div = Int32Array.from(keys, k => T[k].div || 0);
-      const m = { keys, ix, n, G, regEnd: d.regEnd, left, remaining, pt, byes, S, R, wpr, PW, order, mu, mpg, sd, mean, wn, wnMean, wPpg, wFrac, ptsPerWn, quota, div, Z, Zm, Zp, w0, pf0, mp0,
+      const m = { N, keys, ix, n, G, regEnd: d.regEnd, left, remaining, pt, byes, S, R, wpr, PW, order, mu, mpg, sd, mean, wn, wnMean, wPpg, wFrac, ptsPerWn, quota, div, Z, Zm, Zp, w0, pf0, mp0,
         median: !!activeLeague.median, maxpf: activeLeague.draftOrder === 'maxpf', reseed: !!activeLeague.playoffReseed && !bracket, bracket, rulesText: rules && rules.text, hideLast: !!(rules && rules.hideLast && hasDiv) };
       m.base = runPlayoffSim(m, mu);
+      if (asOf) return m;
       PO_MODEL = { key, m };
       return m;
     }
@@ -6298,7 +6316,8 @@
       // paths for the playoff card: playoff runs given a win / loss next week, and given winning every remaining game
       const nW = new Float64Array(n), cW = new Float64Array(n), nL = new Float64Array(n), cL = new Float64Array(n), nA = new Float64Array(n), cA = new Float64Array(n);
       const wonNext = new Int8Array(n), lostAny = new Uint8Array(n), inPo = new Uint8Array(n);
-      for (let i = 0; i < PO_N; i++) {
+      const NN = m.N || PO_N;
+      for (let i = 0; i < NN; i++) {
         w.set(w0); pf.set(pf0); mp.set(mp0); wonNext.fill(-1); lostAny.fill(0);
         for (let j = 0; j < left; j++) {
           const base = (i * left + j) * n;
@@ -6366,7 +6385,7 @@
           title[slots[0]]++;
         }
       }
-      const pct = x => Math.round(1000 * x / PO_N) / 10;
+      const pct = x => Math.round(1000 * x / NN) / 10;
       return { po: Array.from(po, pct), bye: Array.from(bye, pct), title: Array.from(title, pct), last: Array.from(last, pct),
         poN: Array.from(po), cond: { nW: Array.from(nW), cW: Array.from(cW), nL: Array.from(nL), cL: Array.from(cL), nA: Array.from(nA), cA: Array.from(cA) } };
     }
@@ -6400,6 +6419,93 @@
       m.keys.forEach((k, i) => { res[k] = { po: Math.round(m.base.po[i]), bye: Math.round(m.base.bye[i]), title: Math.round(m.base.title[i]), last: Math.round(m.base.last[i]),
         poN: m.base.poN[i], cond: c ? { nW: c.nW[i], cW: c.cW[i], nL: c.nL[i], cL: c.cL[i], nA: c.nA[i], cA: c.cA[i] } : null }; });
       return { res, G: m.G, regEnd: m.regEnd, pt: m.pt, byes: m.byes, left: m.left, quota: m.quota, rulesText: m.rulesText, hideLast: m.hideLast, sd: Math.round(m.sd), wn: m.wn, wPpg: Math.round(100 * m.wPpg) };
+    }
+    // ---- Week-by-week playoff odds trend (League tab, computed only when opened) ----
+    // Each past week g (from Week 3): records and points rebuilt from Sleeper's matchups through g (commissioner overrides
+    // and the median game included), today's rosters for the Win Now term, 500 runs. The last point is the card's own
+    // 2,000-run number. Off when the rebuilt records don't match Sleeper's standings.
+    const PO_TREND_N = 500, PO_TREND_FROM = 3;
+    let PO_TREND = { key: '', on: false, busy: false, pts: null, err: '', done: 0, total: 0, open: null };
+    function rebuildRecords(d, upto) {
+      const keyByRid = {}; owners.forEach(k => { keyByRid[T[k].rid] = k; });
+      const w = {}, pf = {}; owners.forEach(k => { w[k] = 0; pf[k] = 0; });
+      for (let wk = 1; wk <= upto; wk++) {
+        const ms = (d.weeks[wk - 1] || []).filter(m => keyByRid[m.roster_id] && m.points != null);
+        const byM = {};
+        ms.forEach(m => { pf[keyByRid[m.roster_id]] += ptsOf(m); if (m.matchup_id) (byM[m.matchup_id] = byM[m.matchup_id] || []).push(m); });
+        Object.values(byM).forEach(pr => {
+          if (pr.length !== 2) return;
+          const ka = keyByRid[pr[0].roster_id], kb = keyByRid[pr[1].roster_id], sa = ptsOf(pr[0]), sb = ptsOf(pr[1]);
+          if (sa > sb) w[ka]++; else if (sb > sa) w[kb]++; else { w[ka] += 0.5; w[kb] += 0.5; }
+        });
+        if (activeLeague.median && ms.length) {   // Sleeper's extra weekly game against the league median
+          const v = ms.map(ptsOf).sort((x, y) => x - y);
+          const mid = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+          ms.forEach(m => { const x = ptsOf(m), k = keyByRid[m.roster_id]; if (x > mid) w[k]++; else if (x === mid) w[k] += 0.5; });
+        }
+      }
+      return { w, pf };
+    }
+    function startPlayoffTrend() {
+      const live = playoffModel(), d = playoffData();
+      if (!live || !d) return;
+      const key = PO_MODEL.key;
+      if (PO_TREND.key === key && (PO_TREND.pts || PO_TREND.busy || PO_TREND.err)) return;
+      PO_TREND = { ...PO_TREND, key, busy: true, pts: null, err: '', done: 0, total: 0 };
+      const G = live.G;
+      if (G <= PO_TREND_FROM) { PO_TREND.busy = false; PO_TREND.err = 'early'; renderPlayoffCard(); return; }
+      const chk = rebuildRecords(d, G);
+      const bad = owners.filter(k => { const [w = 0, , t = 0] = String(T[k].r || '0-0').split('-').map(Number); return Math.abs(chk.w[k] - (w + 0.5 * t)) > 1e-9; });
+      if (bad.length) { PO_TREND.busy = false; PO_TREND.err = `mismatch:${bad.length}`; renderPlayoffCard(); return; }
+      const weeks = []; for (let g = PO_TREND_FROM; g < G; g++) weeks.push(g);
+      PO_TREND.total = weeks.length;
+      const pts = {}; owners.forEach(k => { pts[k] = []; });
+      const step = () => {
+        if (PO_TREND.key !== key) return;   // league or standings changed: the next render starts over
+        const g = weeks.shift();
+        if (g == null) {
+          live.keys.forEach((k, i) => pts[k].push([G, live.base.po[i]]));
+          PO_TREND.pts = pts; PO_TREND.busy = false; renderPlayoffCard(); return;
+        }
+        try {
+          const r = rebuildRecords(d, g), m = playoffModel({ G: g, w: r.w, pf: r.pf, N: PO_TREND_N });
+          if (m) m.keys.forEach((k, i) => pts[k].push([g, m.base.po[i]]));
+        } catch (e) { console.error(e); }
+        PO_TREND.done++; renderPlayoffCard(); setTimeout(step, 0);
+      };
+      renderPlayoffCard(); setTimeout(step, 0);
+    }
+    function trendSpark(pts, w, h) {
+      if (!pts || pts.length < 2) return '';
+      const x = i => (i / (pts.length - 1)) * (w - 4) + 2, y = v => h - 2 - (v / 100) * (h - 4);
+      const d = pts.map(([, v], i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+      const last = pts[pts.length - 1][1], first = pts[0][1];
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="inline-block align-middle ${last >= first ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(50).toFixed(1)}" y2="${y(50).toFixed(1)}" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="2 2"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="2" fill="currentColor"/></svg>`;
+    }
+    function trendBig(k) {
+      const pts = PO_TREND.pts && PO_TREND.pts[k];
+      if (!pts || pts.length < 2) return '';
+      const W = 560, H = 150, L = 30, B = 20, x = i => L + (i / (pts.length - 1)) * (W - L - 10), y = v => 8 + (1 - v / 100) * (H - B - 8);
+      const grid = [0, 25, 50, 75, 100].map(v => `<line x1="${L}" x2="${W - 10}" y1="${y(v)}" y2="${y(v)}" stroke="currentColor" stroke-opacity="0.12"/><text x="${L - 4}" y="${y(v) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.6">${v}%</text>`).join('');
+      const path = pts.map(([, v], i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
+      const dots = pts.map(([g, v], i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(v).toFixed(1)}" r="2.5" fill="currentColor"><title>Wk ${g}: ${v}%</title></circle><text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity="0.6">${g}</text>`).join('');
+      return `<div class="mt-2 p-2 rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><div class="flex items-center justify-between text-[11px] font-semibold"><span>${esc(T[k].n)}: playoff odds after each week</span><button type="button" data-potrendteam="${esc(k)}" class="px-1.5 rounded hover:bg-[#eef0f4] dark:hover:bg-[#232933]" aria-label="Close">✕</button></div>
+        <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto text-blue-600 dark:text-blue-400" role="img" aria-label="${esc(T[k].n)} playoff odds by week">${grid}<path d="${path}" fill="none" stroke="currentColor" stroke-width="2"/>${dots}</svg>
+        <div class="text-[10px] ${MUTED}">${pts.map(([g, v]) => `Wk ${g} ${Math.round(v)}%`).join(' · ')}</div></div>`;
+    }
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-potrend]');
+      if (t) { PO_TREND.on = !PO_TREND.on; if (PO_TREND.on) startPlayoffTrend(); renderPlayoffCard(); return; }
+      const tt = e.target.closest('[data-potrendteam]');
+      if (tt) { PO_TREND.open = PO_TREND.open === tt.dataset.potrendteam ? null : tt.dataset.potrendteam; renderPlayoffCard(); }
+    });
+    function trendBar(sim) {
+      if (sim.G <= PO_TREND_FROM) return `<div class="text-[11px] ${MUTED}">Week-by-week trend starts after Week ${PO_TREND_FROM}.</div>`;
+      const cur = PO_TREND.key === PO_MODEL.key;
+      const st0 = !PO_TREND.on ? '' : !cur || PO_TREND.busy ? `Replaying past weeks… ${PO_TREND.done}/${PO_TREND.total || '…'}`
+        : PO_TREND.err.startsWith('mismatch') ? `Trend off: records rebuilt from Sleeper's matchups don't match the standings for ${PO_TREND.err.split(':')[1]} team(s).`
+        : PO_TREND.pts ? `Replayed with today's rosters: records and points through each week (Week ${PO_TREND_FROM} on), ${PO_TREND_N} runs per past week; the last point is this card's 2,000-run number. Tap a line to enlarge.` : '';
+      return `<div class="flex flex-wrap items-center gap-2 text-[11px]"><button type="button" data-potrend="1" class="px-2 py-1 rounded-lg font-bold border border-[#d6dbe3] dark:border-[#2e3540] hover:bg-[#eef0f4] dark:hover:bg-[#232933]">${PO_TREND.on ? 'Hide trend' : '📈 Week-by-week trend'}</button>${st0 ? `<span class="${MUTED}">${st0}</span>` : ''}</div>`;
     }
     function renderPlayoffCard() {
       const el = document.getElementById('playoffCard');
@@ -6439,11 +6545,14 @@
       };
       const bar = x => `<div class="flex items-center gap-1.5 justify-end"><span class="tabular-nums font-semibold w-8 text-right">${x}%</span><div class="w-12 h-1.5 rounded bg-[#e3e6eb] dark:bg-[#2a3039] overflow-hidden hidden sm:block"><div class="h-full bg-blue-600" style="width:${x}%"></div></div></div>`;
       const keys = owners.slice().sort((a, b) => sim.res[b].po - sim.res[a].po || sim.res[b].bye - sim.res[a].bye);
+      if (PO_TREND.on && PO_TREND.key !== PO_MODEL.key) setTimeout(startPlayoffTrend, 0);   // standings changed while open
+      const showTrend = PO_TREND.on && PO_TREND.key === PO_MODEL.key && !!PO_TREND.pts;
       el.innerHTML = cardHead('Playoff odds', `${sim.left} regular-season week${sim.left === 1 ? '' : 's'} left; ${sim.rulesText ? esc(sim.rulesText) : sim.quota ? `${sim.quota.map(q => `top ${q[1]} of the ${esc(q[2])}`).join(' and ')} make the playoffs, seeded in that order` : `top ${sim.pt} make the playoffs`}${sim.byes ? ` (top ${sim.byes} get byes)` : ''}. 2,000 simulations of the remaining Sleeper matchups and the playoff bracket${activeLeague.playoffReseed ? ' (re-seeded each round)' : ''}${activeLeague.playoffType === 2 ? ', two weeks per round' : activeLeague.playoffType === 1 ? ', two-week final' : ''}; the same seeded seasons are replayed for every trade check, so a trade's change is never random noise. Each team's weekly score is drawn around a blend of its points per game so far (${sim.wPpg}% weight, growing each week) and its Win Now lineup, with this league's week-to-week spread (±${sim.sd})${activeLeague.median ? ', plus the weekly game against the league median' : ''}. ${sim.hideLast ? 'Picks 1–4 go to the Toilet Bowl among the four teams that miss the playoffs, so there\'s no 1.01 column.' : activeLeague.draftLottery ? 'Last place % is the chance of finishing last, which gets the best lottery odds (1 chip: about a 53% shot at the 1.01). Pick values use the lottery odds for each team\'s current projected slot.' : `${lastLbl} % is the chance of the 1.01 under your draft-order setting.`} <strong>Bubble</strong> teams (25–75%) are the most likely to pay for veterans; <strong>unlucky</strong> teams (top-5 Win Now, under 15%) may sell theirs.`) +
+        trendBar(sim) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
-          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="text-left py-1 pr-2">Team</th><th class="px-1.5 text-left">Record</th><th class="px-1.5 text-right">Playoffs</th>${sim.byes ? '<th class="px-1.5 text-right">Bye</th>' : ''}<th class="px-1.5 text-right">Title</th>${sim.hideLast ? '' : `<th class="px-1.5 text-right">${lastLbl}</th>`}<th class="pl-2 text-left">Trade read</th></tr></thead>
-          <tbody>${keys.map(k => { const r = sim.res[k]; const f = flag(k); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1.5 pr-2"><div class="font-semibold whitespace-nowrap">${esc(T[k].n)}${k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</div>${(p0 => p0 ? `<div class="text-[10px] font-normal ${MUTED} leading-snug">${esc(p0)}</div>` : '')(path(k))}</td><td class="px-1.5 ${MUTED} whitespace-nowrap">${esc(T[k].r)}</td><td class="px-1.5">${bar(r.po)}</td>${sim.byes ? `<td class="px-1.5 text-right tabular-nums">${r.bye}%</td>` : ''}<td class="px-1.5 text-right tabular-nums">${r.title}%</td>${sim.hideLast ? '' : `<td class="px-1.5 text-right tabular-nums">${r.last}%</td>`}<td class="pl-2">${f ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${f[1]}">${f[0]}</span>` : ''}</td></tr>`; }).join('')}</tbody>
-        </table></div>`;
+          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="text-left py-1 pr-2">Team</th><th class="px-1.5 text-left">Record</th><th class="px-1.5 text-right">Playoffs</th>${showTrend ? '<th class="px-1.5 text-left">Trend</th>' : ''}${sim.byes ? '<th class="px-1.5 text-right">Bye</th>' : ''}<th class="px-1.5 text-right">Title</th>${sim.hideLast ? '' : `<th class="px-1.5 text-right">${lastLbl}</th>`}<th class="pl-2 text-left">Trade read</th></tr></thead>
+          <tbody>${keys.map(k => { const r = sim.res[k]; const f = flag(k); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1.5 pr-2"><div class="font-semibold whitespace-nowrap">${esc(T[k].n)}${k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</div>${(p0 => p0 ? `<div class="text-[10px] font-normal ${MUTED} leading-snug">${esc(p0)}</div>` : '')(path(k))}</td><td class="px-1.5 ${MUTED} whitespace-nowrap">${esc(T[k].r)}</td><td class="px-1.5">${bar(r.po)}</td>${showTrend ? `<td class="px-1.5"><button type="button" data-potrendteam="${esc(k)}" class="rounded hover:bg-[#eef0f4] dark:hover:bg-[#232933] cursor-pointer" title="${esc((PO_TREND.pts[k] || []).map(([g, v]) => `Wk ${g}: ${Math.round(v)}%`).join(' · '))}" aria-label="${esc(T[k].n)} playoff odds trend">${trendSpark(PO_TREND.pts[k], 56, 18)}</button></td>` : ''}${sim.byes ? `<td class="px-1.5 text-right tabular-nums">${r.bye}%</td>` : ''}<td class="px-1.5 text-right tabular-nums">${r.title}%</td>${sim.hideLast ? '' : `<td class="px-1.5 text-right tabular-nums">${r.last}%</td>`}<td class="pl-2">${f ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${f[1]}">${f[0]}</span>` : ''}</td></tr>`; }).join('')}</tbody>
+        </table></div>` + (showTrend && PO_TREND.open && T[PO_TREND.open] ? trendBig(PO_TREND.open) : '');
     }
 
     // ---- Copy a short trade note for the trade in the calculator ----
@@ -6529,6 +6638,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Nov 30', 'League: week-by-week playoff odds trend (replayed from Sleeper\'s matchups). Profile Buckets: My roster card. Rookies: phone cards, ⓘ player card, Model B odds checkpoints (Wk 4 / Wk 8 / Now).'],
       ['Nov 30', 'Calculator: split-market banner names KTC vs FantasyCalc, plus a one-line "why" on the trade card. Chart: ⚡ where sources disagree, Pick view in draft order with odds. Stats: ± xFP over / under view.'],
       ['Nov 30', 'Draft Board: pick values and Elite / Starter / Bust odds in every cell, DDD lottery odds and simulator, what-if swaps, phone list.'],
       ['Nov 30', 'Scout: usage line, role change / fluke badges, starts-for-you with byes, drop pairing, "hasn\'t played since" guard. League: playoff paths.'],
@@ -6573,6 +6683,9 @@
         ['KTC vs FC spread', 'Needs 1,000+ on both sources; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
         ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Likely rejected. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
+        ['Playoff trend', 'Opened on the League tab. Each week from Week 3: records and points rebuilt from Sleeper\'s matchups (commissioner overrides and the median game counted), today\'s rosters for Win Now, 500 runs; the last point is the card\'s 2,000-run number. Off if the rebuilt records don\'t match Sleeper\'s standings', 'League'],
+        ['My roster (buckets)', 'Your players by position and bucket, from the same bucket lookup as the trade card; est. = not in the bucket sheet, placed by value tier', 'Profile Buckets'],
+        ['Rookie odds checkpoints', 'Model B odds from signals.json at the checkpoints that exist: WR Wk 4 → Wk 8, RB Wk 4 → Wk 8 → Now, TE Wk 8 → Now (current class only)', 'Rookies'],
         ['± xFP', 'Full-PPR points per game minus xFP/G (standard PPR so league bonuses don\'t skew it). ▲ / ▼ at ±3 and 20%+ of xFP/G; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ xFP/G', 'Stats'],
         ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on the matched scale; chips show raw FC on FC', 'Chart'],
         ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick`, 'Calculator, Chart, League'],

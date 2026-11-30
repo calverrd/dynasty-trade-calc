@@ -205,6 +205,9 @@
   <!-- ==================== MAIN WORKSPACE ==================== -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
+    <!-- My roster (league synced in the hub): your players by position and bucket -->
+    <section id="mineSection" aria-label="My roster by bucket" class="hidden rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5"></section>
+
     <!-- Bucket matrix: every bucket's rates from the owner's Hit Rates sheet, one table per position -->
     <section id="matrixSection" aria-label="Bucket matrix" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -2801,8 +2804,47 @@
       Object.keys(leagueKey).forEach(k => delete leagueKey[k]);
       if (LEAGUE) Object.entries(LEAGUE.players).forEach(([n, o]) => { leagueKey[n.replace(/[^a-z]/g, '')] = o; });
       if (bm.id) renderBucketModal();
+      renderMine();
       renderMatrix();
       if (state.modalPlayerId) { const mp = PLAYER_BY_ID.get(state.modalPlayerId); if (mp) document.getElementById('modalDraftYear').innerHTML = `Draft Class: ${mp.year}${ownerBadge(mp)}`; }
+    }
+    // My roster: count, hit % and repeat % per bucket, players as chips (tap = that bucket's popup). Rates come from this
+    // page's own bucket table when the bucket is in it (same numbers as the matrix), else from the hub. Open by default
+    // on desktop, collapsed on phones so the matrix stays near the top; the user's own toggle sticks after that.
+    let MINE_OPEN = null;
+    function renderMine() {
+      const sec = document.getElementById('mineSection');
+      if (!sec) return;
+      const mine = LEAGUE && Array.isArray(LEAGUE.mine) ? LEAGUE.mine : [];
+      if (!mine.length) { sec.classList.add('hidden'); sec.innerHTML = ''; return; }
+      sec.classList.remove('hidden');
+      if (MINE_OPEN == null) MINE_OPEN = window.innerWidth >= 640;
+      const groups = {};
+      mine.forEach(p => { const k = `${p.pos}|${p.b}`; (groups[k] = groups[k] || { pos: p.pos, b: p.b, ps: [] }).ps.push(p); });
+      const rows = Object.values(groups).map(g => {
+        const bk = BUCKETS.find(x => x.pos === g.pos && x.name === g.b);
+        return { ...g, bk, hit: bk ? bk.hitPct : g.ps[0].hit, rep: bk ? bk.repPct : g.ps[0].rep };
+      });
+      const POS = ['QB', 'RB', 'WR', 'TE'];
+      const f1 = v => v == null || !Number.isFinite(Number(v)) ? '—' : `${Math.round(Number(v))}%`;
+      const est = mine.filter(p => p.guess).length;
+      const body = POS.map(pos => {
+        const rs = rows.filter(r => r.pos === pos).sort((a, b) => (Number(b.hit) || 0) - (Number(a.hit) || 0) || b.ps.length - a.ps.length);
+        if (!rs.length) return '';
+        return `<div class="space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${pos} · ${rs.reduce((t, r) => t + r.ps.length, 0)}</div>
+          ${rs.map(r => `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1.5 border-t border-slate-100 dark:border-slate-800">
+            ${r.bk ? `<button type="button" data-open-bucket="${esc(r.bk.id)}" class="font-bold text-xs text-sky-700 dark:text-sky-300 hover:underline cursor-pointer">${esc(r.b)}</button>` : `<span class="font-bold text-xs">${esc(r.b)}</span>`}
+            <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${r.ps.length} · ${f1(r.hit)} hit · ${f1(r.rep)} repeat</span>
+            <span class="basis-full sm:basis-auto flex flex-wrap gap-1">${r.ps.sort((a, b) => b.v - a.v).map(p => `<button type="button" ${r.bk ? `data-open-bucket="${esc(r.bk.id)}"` : ''} class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 ${r.bk ? 'hover:bg-blue-500/20 cursor-pointer' : ''}" title="${esc(p.n)}: ${esc(r.b)}${p.guess ? ' (estimated from his value tier: not in the bucket sheet)' : ''}">${esc(p.n)}${p.guess ? ' <span class="opacity-70 font-normal">est.</span>' : ''}</button>`).join('')}</span>
+          </div>`).join('')}</div>`;
+      }).join('');
+      sec.innerHTML = `<details id="mineDetails" ${MINE_OPEN ? 'open' : ''}>
+        <summary class="cursor-pointer select-none"><span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">My roster</span>
+          <span class="ml-1 text-xs text-slate-600 dark:text-slate-400">${mine.length} players in ${rows.length} buckets${est ? ` · ${est} est.` : ''}${LEAGUE.league ? ` · ${esc(LEAGUE.league)}` : ''}</span></summary>
+        <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">The same bucket the trade card and chart use for each of your players. Hit and repeat rates are the bucket's (tap a bucket or player to open it). <b>est.</b> = not in the bucket sheet, placed by his value tier.</p>
+        <div class="mt-2 grid gap-3 sm:grid-cols-2">${body}</div>
+      </details>`;
+      sec.querySelector('#mineDetails').addEventListener('toggle', e => { MINE_OPEN = e.target.open; });
     }
     function ownerBadge(p) {
       if (!LEAGUE) return '';

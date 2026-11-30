@@ -184,7 +184,7 @@
       <div id="outcome" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-3 py-2.5"></div>
     </div>
 
-    <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+    <div class="hidden sm:block overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
       <table class="w-full text-xs sm:text-sm">
         <thead class="text-[10px] sm:text-[11px] uppercase sm:tracking-wide whitespace-nowrap text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-900/80 border-b border-slate-200 dark:border-slate-800">
           <tr>
@@ -209,6 +209,8 @@
         <tbody id="rows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
       </table>
     </div>
+    <div id="phoneSort" class="sm:hidden"></div>
+    <div id="rowsCards" class="sm:hidden space-y-2"></div>
 
     <p class="text-[11px] leading-relaxed text-slate-500 dark:text-slate-400">
       G1–G8 = his team's 1st–8th games (byes skipped). DNP = his team played but he had no offensive snap or touch; TBD = not played yet. In Last 4 games, columns are his 4 most recent games played (hover for the game number). "2g" next to Usage = games played; one-game scores are dimmed and sort below everyone with 2+ games. Tap a score for carries–targets–yards–TDs. Tiers use completed nflverse seasons of 8+ games; the season in progress never counts until it's finished.
@@ -223,9 +225,9 @@
     const EMBEDDED = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
 
     const TIERS = {
-      green:  { label: '15+ PPG season', pill: 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-500/20 dark:text-emerald-200 dark:border-emerald-500/40' },
-      yellow: { label: 'Starter: best season 12–14.9 PPG', pill: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-400/20 dark:text-amber-200 dark:border-amber-400/40' },
-      red:    { label: 'Never 12+ PPG',  pill: 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-500/20 dark:text-rose-200 dark:border-rose-500/40' },
+      green:  { label: '15+ PPG season', pill: 'bg-emerald-100 text-emerald-900 border-emerald-300 dark:bg-emerald-500/[.34] dark:text-emerald-200 dark:border-emerald-500/40' },
+      yellow: { label: 'Starter: best season 12–14.9 PPG', pill: 'bg-amber-100 text-amber-900 border-amber-300 dark:bg-amber-400/[.34] dark:text-amber-200 dark:border-amber-400/40' },
+      red:    { label: 'Never 12+ PPG',  pill: 'bg-rose-100 text-rose-900 border-rose-300 dark:bg-rose-500/[.34] dark:text-rose-200 dark:border-rose-500/40' },
       tbd:    { label: 'Too early (2025–26)', pill: 'bg-slate-100 text-slate-700 border-slate-300 dark:bg-slate-700/40 dark:text-slate-200 dark:border-slate-600' }
     };
 
@@ -357,8 +359,8 @@
       return usageCore(p);
     }
     function usageCore(p) {
-      const cls = p.u >= 20 ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/20 dark:text-emerald-200'
-        : p.u >= 14 ? 'bg-amber-100 text-amber-900 dark:bg-amber-400/20 dark:text-amber-200'
+      const cls = p.u >= 20 ? 'bg-emerald-100 text-emerald-900 dark:bg-emerald-500/[.34] dark:text-emerald-200'
+        : p.u >= 14 ? 'bg-amber-100 text-amber-900 dark:bg-amber-400/[.34] dark:text-amber-200'
         : 'bg-slate-100 text-slate-600 dark:bg-slate-700/50 dark:text-slate-300';
       const gp = p.g < FULL() ? `<span class="text-[10px] text-slate-400 ml-1" title="Games played in this window">${p.g}g</span>` : '';
       const faint = p.g <= SMALL() ? ' opacity-50' : '';
@@ -656,6 +658,95 @@
         ownOk(p)
       );
     }
+
+    // ---- Phone cards, hub player card, odds checkpoints (UI only; the daily refresh replaces just the DATA line) ----
+    // Under 640px the table is rebuilt as stacked cards from the rows render() just drew, so every number, tag and
+    // CHEAP / PRICEY line is the table's own HTML. Taps inside a card are forwarded to the matching table element.
+    const RK_POS = 'RB';
+    // Model B odds at its checkpoints (signals.json, current class): only the checkpoints that exist per position
+    // (WR: Wk 4 → Wk 8; RB: Wk 4 → Wk 8 → Now; TE: Wk 8 → Now). Display only.
+    let RK_ODDS = null;
+    fetch('signals.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
+      if (!d || !Array.isArray(d.players)) return;
+      RK_ODDS = { season: d.season, by: new Map() };
+      d.players.forEach(x => { if (x.pos === RK_POS && x.hp && Object.keys(x.hp).length) RK_ODDS.by.set(normName(x.n), x); });
+      render();
+    }).catch(() => {});
+    const RK_CK = { WR: ['4', '8'], RB: ['4', '8', 'L'], TE: ['8', 'L'] }[RK_POS] || ['4', '8'];
+    function rkOddsLine(p) {
+      if (!RK_ODDS || !p || p.yr !== RK_ODDS.season) return '';
+      const x = RK_ODDS.by.get(normName(p.n));
+      if (!x) return '';
+      const pts = RK_CK.filter(k => x.hp[k] != null).map(k => [k === 'L' ? 'Now' : `Wk ${k}`, x.hp[k]]);
+      if (pts.length < 2) return '';
+      const d = pts[pts.length - 1][1] - pts[0][1];
+      const tip = `Model B odds of ${RK_POS === 'TE' ? 'a 12+ PPG season' : 'a 12+ PPG season in Years 1–3'} at each checkpoint (signals.json). ${RK_POS === 'WR' ? 'WRs have Week 4 and Week 8 checkpoints only (no latest yet).' : RK_POS === 'TE' ? 'TEs start at Week 8.' : ''}`;
+      return `<div class="rk-odds text-[10px] mt-0.5 pl-0.5 text-slate-500 dark:text-slate-400 whitespace-nowrap" title="${esc(tip)}">12+ odds: ${pts.map(([l, v]) => `${l} <b class="text-slate-700 dark:text-slate-200">${v}%</b>`).join(' → ')}${Math.abs(d) >= 5 ? ` <span class="font-bold ${d > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</span>` : ''}</div>`;
+    }
+    function afterRender() {
+      const tb = document.getElementById('rows');
+      // name block extras: odds checkpoints, and (embedded) a button that opens the hub's player card
+      tb.querySelectorAll('button[data-open]').forEach(b => {
+        const p = DATA[+b.dataset.open], td = b.closest('td');
+        if (!p || !td || td.dataset.rk) return;
+        td.dataset.rk = '1';
+        if (EMBEDDED) b.insertAdjacentHTML('afterend', `<button type="button" data-hubcard="${esc(p.n)}" class="ml-0.5 px-1 rounded text-[10px] font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-500/15 cursor-pointer align-middle" title="Open ${esc(p.n)}'s player card (value, bucket, owner)" aria-label="Open ${esc(p.n)}'s player card">ⓘ</button>`);
+        const ol = rkOddsLine(p);
+        if (ol) td.insertAdjacentHTML('beforeend', ol);
+      });
+      const box = document.getElementById('rowsCards'), sortBox = document.getElementById('phoneSort');
+      if (!box) return;
+      if (window.innerWidth >= 640) { box.innerHTML = ''; if (sortBox) sortBox.innerHTML = ''; return; }
+      const ths = [...tb.closest('table').querySelectorAll('thead th')];
+      const shown = ths.map(th => getComputedStyle(th).display !== 'none');
+      const label = th => (th.querySelector('.wlbl') ? 'Wk ' + th.querySelector('.wlbl').textContent.replace(/\D/g, '') : th.textContent.replace(/[▲▼↕]/g, '').trim());
+      const cards = [];
+      [...tb.children].forEach(tr => {
+        const tds = [...tr.children];
+        if (tds.length === 1) {   // comps / empty row
+          if (cards.length && tds[0].colSpan > 1 && tr.previousElementSibling) cards[cards.length - 1] += `<div class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 text-[11px]">${tds[0].innerHTML}</div>`;
+          else cards.push(`<div class="text-center text-sm text-slate-500 py-4">${tds[0].innerHTML}</div>`);
+          return;
+        }
+        const weeks = [], facts = [];
+        tds.forEach((td, i) => {
+          if (i === 0 || !ths[i] || !shown[i]) return;
+          const k = ths[i].dataset.k || '';
+          if (/^w\d$/.test(k)) weeks.push(`<div class="flex flex-col items-center min-w-[2rem]"><span class="text-[9px] text-slate-400">${esc(label(ths[i]))}</span><span class="text-xs ${td.className.replace(/\b(text-right|py-\S+|px-\S+|sm:\S+)\b/g, '')}" title="${esc(td.title || '')}">${td.innerHTML}</span></div>`);
+          else facts.push(`<div class="min-w-0"><div class="text-[9px] uppercase tracking-wide text-slate-400">${esc(label(ths[i]))}</div><div class="text-xs">${td.innerHTML}</div></div>`);
+        });
+        cards.push(`<div class="rk-card rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-2.5">
+          <div class="text-xs">${tds[0].innerHTML}</div>
+          ${weeks.length ? `<div class="mt-1.5 flex flex-wrap gap-x-1 gap-y-1 tabular-nums">${weeks.join('')}</div>` : ''}
+          <div class="mt-1.5 grid grid-cols-3 gap-x-2 gap-y-1.5">${facts.join('')}</div>
+        </div>`);
+      });
+      box.innerHTML = cards.join('');
+      if (sortBox) {
+        const sortable = ths.filter((th, i) => th.classList.contains('sortable') && shown[i] && !/^w\d$/.test(th.dataset.k || ''));
+        const cur = ths.find(th => th.classList.contains('sorted'));
+        sortBox.innerHTML = `<label class="flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300">Sort
+          <select id="phoneSortSel" class="flex-1 px-2 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700">${sortable.map(th => `<option value="${esc(th.dataset.k)}" ${cur === th ? 'selected' : ''}>${esc(label(th))}</option>`).join('')}${cur && !sortable.includes(cur) ? `<option value="${esc(cur.dataset.k)}" selected>${esc(label(cur))}</option>` : ''}</select>
+          <button type="button" id="phoneSortDir" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-bold" aria-label="Flip sort direction">${cur ? cur.querySelector('.arrow')?.textContent || '↕' : '↕'}</button></label>`;
+      }
+    }
+    document.addEventListener('change', e => {
+      if (e.target.id !== 'phoneSortSel') return;
+      document.querySelector(`#rows`).closest('table').querySelector(`th.sortable[data-k="${e.target.value}"]`)?.click();
+    });
+    document.addEventListener('click', e => {
+      const hc = e.target.closest('[data-hubcard]');
+      if (hc) { e.preventDefault(); e.stopPropagation(); try { window.parent.postMessage({ type: 'dtc-open-player', name: hc.dataset.hubcard, pos: RK_POS }, location.origin); } catch (err) {} return; }
+      if (e.target.closest('#phoneSortDir')) { document.querySelector('#rows').closest('table').querySelector('th.sortable.sorted')?.click(); return; }
+      const card = e.target.closest('#rowsCards');
+      if (!card) return;
+      const el = e.target.closest('button, a, [data-open], [data-offer]');
+      if (!el || el.tagName === 'A' && el.getAttribute('href') && !el.getAttribute('href').startsWith('#')) return;
+      const twin = [...document.querySelectorAll(`#rows ${el.tagName}`)].find(x => x.outerHTML === el.outerHTML);
+      if (twin) { e.preventDefault(); twin.click(); }
+    }, true);
+    let rkW = window.innerWidth;
+    window.addEventListener('resize', () => { const w = window.innerWidth; if ((w < 640) !== (rkW < 640)) { rkW = w; render(); } else rkW = w; });
     function render() {
       computeMvm();
       const rows = DATA.filter(p => passes(p)).sort(cmp);
@@ -690,6 +781,7 @@
           ${LEAGUE ? `<td class="owncol py-2 px-2 sm:px-3 whitespace-nowrap">${ownerCell(p)}</td>` : ''}
         </tr>${st.open.has(p.i) ? detailRow(p) : ''}`;
       }).join('') || `<tr><td colspan="${NCOLS()}" class="py-6 text-center text-sm text-slate-500">No players match these filters.</td></tr>`;
+      try { afterRender(); } catch (e) { console.error(e); }
     }
 
     // ---- Theme (owned by index.html when embedded) ----
