@@ -701,6 +701,7 @@
             <li>Spread % = (KTC − rank-matched FC) ÷ max(KTC, FC) × 100. Blank under 1,000 or when only one source lists him.</li>
             <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
             <li>Roster spot: ±min(6, value of the cut or of the top free agents ÷ larger side × 60).</li>
+            <li>This-season line: weight × clamp(lineup % change × scale, ±25) × 0.6; scale = clamp(0.178 ÷ CV, 0.65, 1.25), CV = within-team weekly SD ÷ mean weekly score this season (3+ weeks), else √(starters ÷ 11).</li>
             <li>Team tag: Contender = win% ≥ 58% (4+ games), or ≥ 50% with a top-quarter lineup; Rebuild = win% ≤ 36%, or ≤ 42% with a bottom-35% lineup; else Retool. Under 4 games, lineup rank alone (top / bottom third).</li>
           </ul>
         </details>
@@ -1946,7 +1947,9 @@
     // ============================================================================
     // 7. LINEUP SOLVER & TEAM ARCHETYPES
     // ============================================================================
-    function solveLineup(playerIds, valOf) {
+    // fillOf(slot), optional: value for a starting slot nobody on the roster can fill (the Trade Card passes the
+    // league's waiver level, so trading away your only QB costs QB − waiver QB, not the whole QB)
+    function solveLineup(playerIds, valOf, fillOf) {
       const vf = valOf || (id => V[id] || 0);
       const slots = (activeLeague.slots && activeLeague.slots.length)
         ? activeLeague.slots
@@ -1976,7 +1979,8 @@
           used.add(match.id);
           filled.push({ slot, id: match.id, val: vf(match.id) });
         } else {
-          filled.push({ slot, id: null, val: 0 });
+          const fv = fillOf ? (fillOf(slot) || 0) : 0;
+          filled.push({ slot, id: null, val: fv, waiver: fv > 0 });
         }
       });
 
@@ -3850,14 +3854,14 @@
         owners.forEach(o => {
           const t = T[o]; let ids = (t.ids || []).slice(), pks = (t.pk || []).map(([id]) => id);
           const sd = o === st.tA ? 'A' : o === st.tB ? 'B' : null;
-          before[o] = teamStrengthCached(o, ids, pks);
+          before[o] = teamStrengthCached(o, ids, pks, true);
           if (sd) {
             const recv = list[other(sd)];
             ids = ids.filter(id => !give[sd].has(id)).concat(recv.filter(x => !P[x.id]?.pick).map(x => x.id));
             pks = pks.filter(id => !give[sd].has(id)).concat(recv.filter(x => P[x.id]?.pick).map(x => x.id));
             afterIds[o] = ids;
           }
-          after[o] = teamStrength(ids, pks);
+          after[o] = teamStrength(ids, pks, true);
         });
         const rk = (map, k, cat) => 1 + owners.filter(o => (map[o][cat] || 0) > (map[k][cat] || 0)).length;
         ctx = { before, after, afterIds, rk, n: owners.length, nowCat: HAS_RDV() ? 'NOW' : 'START' };
@@ -3887,10 +3891,11 @@
         if (ctx) {
           // this season: incoming players who are out long-term don't count, for any timeline
           const hurt = inPl.map(p => [p, longOut(p.id, key[other(x)])]).filter(([, w]) => w);
-          const nowAfter = hurt.length ? teamStrength(ctx.afterIds[k].filter(id => !hurt.some(([p]) => p.id === id)), [])[ctx.nowCat] : ctx.after[k][ctx.nowCat];
+          const nowAfter = hurt.length ? teamStrength(ctx.afterIds[k].filter(id => !hurt.some(([p]) => p.id === id)), [], true)[ctx.nowCat] : ctx.after[k][ctx.nowCat];
           const b = ctx.before[k][ctx.nowCat] || 1, nowPct = ((nowAfter || 0) - b) / b * 100;
           const lbl = ctx.nowCat === 'NOW' ? 'this-season lineup (FantasyCalc redraft)' : 'starting lineup';
-          if (Math.abs(nowPct) >= 1) add(wNow * clamp(nowPct, -25, 25) * 0.6, `${nowPct > 0 ? 'Stronger' : 'Weaker'} ${lbl}: ${nowPct > 0 ? '+' : '−'}${Math.abs(nowPct).toFixed(0)}%${A0 === 'contender' ? ', which matters most for a contender' : A0 === 'rebuild' ? ', which matters little for a rebuilder' : ''}.`, 'now');
+          const lsc = lineupScale().k;   // scaled before the ±25% cap; the text keeps the plain % change
+          if (Math.abs(nowPct) >= 1) add(wNow * clamp(nowPct * lsc, -25, 25) * 0.6, `${nowPct > 0 ? 'Stronger' : 'Weaker'} ${lbl}: ${nowPct > 0 ? '+' : '−'}${Math.abs(nowPct).toFixed(0)}%${A0 === 'contender' ? ', which matters most for a contender' : A0 === 'rebuild' ? ', which matters little for a rebuilder' : ''}.`, 'now');
           if (hurt.length && A0 !== 'rebuild') add(-0.5 * hurt.length, `${hurt.map(([p, w]) => `${p.name} is ${w}`).join('; ')}: discounted for this season (left out of the lineup change).`, 'now', true);
           // positional fit
           const n = ctx.n, pr = POSS.map(pos => ({ pos, r0: ctx.rk(ctx.before, k, pos), r1: ctx.rk(ctx.after, k, pos) }));
@@ -4192,15 +4197,70 @@
       }
       return FA_CACHE[k].slice(0, n);
     }
-    // A team's current strength only changes when values or its roster change: cache it per values revision
-    const TS_CACHE = new Map();
-    function teamStrengthCached(o, ids, pks) {
-      const k = `${o}|${VALUES_REV}|${ids.length}|${pks.length}|${ids[0]}|${ids[ids.length - 1]}`;
-      let v = TS_CACHE.get(k);
-      if (!v) { if (TS_CACHE.size > 400) TS_CACHE.clear(); v = teamStrength(ids, pks); TS_CACHE.set(k, v); }
+    // Waiver level at each position, on redraft value ('rdv', this season) or dynasty value ('dyn'): the 2nd-best
+    // (median of the top 3) unrostered, healthy player, so one hurt stash or odd listing doesn't set it. FantasyCalc's
+    // redraft list stops around 200 players, all usually rostered, so with fewer than 3 valued free agents it falls back
+    // to the replacement-rank player league-wide: teams × starting slots at that position (superflex counts as QB) + half
+    // a team, the same baseline as the Track 6 backtest.
+    const REP_CACHE = new Map();
+    function waiverLevel(kind) {
+      const k = `${kind}|${VALUES_REV}|${activeLeague.id}|${Object.keys(OWN).length}`;
+      if (!REP_CACHE.has(k)) {
+        if (REP_CACHE.size > 12) REP_CACHE.clear();
+        const out = {}, val = p => kind === 'rdv' ? (p.rdv || 0) : (V[p.id] || 0);
+        const slots = activeLeague.slots || [], nT = owners.length || activeLeague.numTeams || 12;
+        ['QB', 'RB', 'WR', 'TE'].forEach(pos => {
+          const vs = P.filter(p => p && !p.pick && p.pos === pos && !OWN[p.id] && !longOut(p.id, null)).map(val).filter(v => v > 0).sort((a, b) => b - a).slice(0, 3);
+          if (vs.length >= 3) { out[pos] = vs[1]; return; }
+          const all = P.filter(p => p && !p.pick && p.pos === pos).map(val).filter(v => v > 0).sort((a, b) => b - a);
+          const ded = slots.filter(x => x === pos || (pos === 'QB' && x === 'SUPER_FLEX')).length;
+          const rank = nT * ded + Math.ceil(nT / 2);
+          out[pos] = all.length ? all[Math.min(all.length, rank) - 1] : 0;
+        });
+        REP_CACHE.set(k, out);
+      }
+      return REP_CACHE.get(k);
+    }
+    const SLOT_POS = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], FLEX: ['RB', 'WR', 'TE'], WRRB_FLEX: ['RB', 'WR'], REC_FLEX: ['WR', 'TE'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'] };
+    function waiverFill(kind) { const r = waiverLevel(kind); return slot => Math.max(0, ...(SLOT_POS[slot] || []).map(pos => r[pos] || 0)); }
+    // Trade Card lineup scaling (Track 6, Nov 29-30). A 1% stronger lineup moves win odds more where weekly scores swing
+    // less relative to their size, so the "This season" line is scaled by 0.178 ÷ CV, CV = within-team weekly SD ÷
+    // mean weekly score from this season's Sleeper matchups. 0.178 is Apes' real CV (Weeks 1-11, 2026), so Apes stays
+    // ×1.00; DDD (0.253) ×0.70, LFFL (0.250, kickers and defenses included) ×0.71. Clamped 0.65–1.25; before 3
+    // completed weeks (or before matchups load) it's √(starters ÷ 11), so a 7-starter league starts at ×0.80.
+    let LS_CACHE = { key: '', v: null };
+    function lineupScale() {
+      const startN = (activeLeague.slots || []).length || 10;
+      const cl = x => Math.max(0.65, Math.min(1.25, x));
+      const fb = { k: Math.round(cl(Math.sqrt(startN / 11)) * 100) / 100, cv: null, weeks: 0 };
+      const d = PLAYOFF.data;
+      if (!d || !String(PLAYOFF.key).startsWith(`${activeLeague.id}|`)) return fb;
+      const ck = `${PLAYOFF.key}|${startN}`;
+      if (LS_CACHE.key === ck) return LS_CACHE.v;
+      let G = 0;
+      d.weeks.forEach((wk, i) => { if ((wk || []).some(m => Number(m.points) > 0)) G = i + 1; });
+      const stw = d.state && String(d.state.season) === String(activeLeague.season) && d.state.season_type === 'regular' ? Number(d.state.week) : null;
+      if (stw && G >= stw) G = stw - 1;
+      G = Math.min(G, d.regEnd);
+      const by = {};
+      for (let w = 1; w <= G; w++) (d.weeks[w - 1] || []).forEach(m => { if (m.points != null && m.roster_id != null) (by[m.roster_id] = by[m.roster_id] || []).push(Number(m.points) || 0); });
+      let ss = 0, cnt = 0, sum = 0;
+      Object.values(by).forEach(sc => { const m = sc.reduce((a, b) => a + b, 0) / sc.length; sc.forEach(x => { ss += (x - m) ** 2; sum += x; cnt++; }); });
+      const mean = cnt ? sum / cnt : 0, cv = mean > 0 ? Math.sqrt(ss / cnt) / mean : 0;
+      const v = G >= 3 && cnt > 10 && cv > 0 ? { k: Math.round(cl(0.178 / cv) * 100) / 100, cv, weeks: G } : fb;
+      LS_CACHE = { key: ck, v };
       return v;
     }
-    function teamStrength(ids, pickIds) {
+    // A team's current strength only changes when values or its roster change: cache it per values revision
+    const TS_CACHE = new Map();
+    function teamStrengthCached(o, ids, pks, fill) {
+      const k = `${o}|${VALUES_REV}|${ids.length}|${pks.length}|${ids[0]}|${ids[ids.length - 1]}|${fill ? 1 : 0}`;
+      let v = TS_CACHE.get(k);
+      if (!v) { if (TS_CACHE.size > 400) TS_CACHE.clear(); v = teamStrength(ids, pks, fill); TS_CACHE.set(k, v); }
+      return v;
+    }
+    // fill: empty starting slots count at the league's waiver level (Trade Card); off for the League tab ranks
+    function teamStrength(ids, pickIds, fill) {
       // Position strength = value of the players who actually start at that position in the
       // optimal lineup (so a TE or QB filling a FLEX / SUPER_FLEX spot counts for his position).
       // Same basis as the League tab's QB/RB/WR/TE columns: total value at each position
@@ -4208,10 +4268,10 @@
       const out = { QB: 0, RB: 0, WR: 0, TE: 0 };
       ids.forEach(id => { const p = P[id]; if (p && !p.pick && out[p.pos] !== undefined) out[p.pos] += V[id] || 0; });
       out.PICK = pickIds.reduce((s, id) => s + (V[id] || 0), 0);
-      out.START = lu.total;
+      out.START = fill ? solveLineup(ids, null, waiverFill('dyn')).total : lu.total;
       out.TOTAL = ids.reduce((s, id) => s + (V[id] || 0), 0) + out.PICK;
       // this season: players out long-term (IR slot, or IR / PUP / NFI / Sus on the depth file) can't help; weekly Out / Q still count
-      out.NOW = solveLineup(ids.filter(id => !longOut(id, OWN[id])), id => (P[id] && P[id].rdv) || 0).total;
+      out.NOW = solveLineup(ids.filter(id => !longOut(id, OWN[id])), id => (P[id] && P[id].rdv) || 0, fill ? waiverFill('rdv') : null).total;
       return out;
     }
     // Playoff / bye / title odds before → after the trade in the calculator, for both teams
@@ -6215,6 +6275,7 @@
         ['Consensus caps', '2–3 sources say you lose → Coin flip at best. 1 source says you lose by more than Fair → Lean yes at best. Value line uses the median when sources split', 'Card, Finder'],
         ['2-year edge', 'Adjusted values, today and in 2 years', 'Card, Finder'],
         ['Roster spots', 'Only when the roster is full: up to −6 pts for a forced cut, up to +6 for opening a spot (top free agents)', 'Card, Finder, Scout cut check'],
+        ['This-season lineup', (() => { const ls = synced ? lineupScale() : null; return `Best lineup on FantasyCalc redraft value, % change × timeline weight × 0.6, scaled by how much this league's weekly scores swing (0.178 ÷ CV, Apes' real CV; ${ls ? (ls.cv ? `this league ×${ls.k.toFixed(2)}, CV ${ls.cv.toFixed(3)} from ${ls.weeks} weeks` : `this league ×${ls.k.toFixed(2)} until 3 weeks of matchups load`) : 'Start-7 ×0.80 until matchups load'}). An empty starting slot counts at the waiver level, not 0: the 2nd-best unrostered player at that position, or the replacement-rank player (teams × starting slots + half a team) when free agents have no redraft value`; })(), 'Card, Finder'],
         ['Lineup filter', 'Drops long-term IR slot / IR / PUP / NFI / Sus; weekly Out and Questionable stay in', 'Card, League Win Now, partner profiles'],
         ['Finder window', '±3 / ±5 / ±10% (separate from Fair ±); Even = within ±2%', 'Trade Finder'],
         ['KTC vs FC spread', 'Needs 1,000+ on both sources; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
@@ -6223,7 +6284,8 @@
         ['Draft order', leaguesDraft + ((savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
         ['Buckets', 'Rates from data/bucket-stats.json; Small sample = 5–14 players; under 5 uses tier-wide rates', 'Player popup, drawer, Profile Buckets'],
-        ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend', 'League']
+        ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend', 'League'],
+        ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points on 99.8% of player-weeks); yardage bonuses are ranges and don\'t stack', 'Stats']
       ];
       body.innerHTML = R.map(r => `<tr><th scope="row" class="about-pin px-2.5 py-2 font-bold">${r[0]}</th><td class="px-2.5 py-2">${r[1]}</td><td class="px-2.5 py-2 text-[#5d6672] dark:text-[#98a2ae]">${r[2]}</td></tr>`).join('');
     }
