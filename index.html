@@ -3591,7 +3591,15 @@
       renderRosterQuickAdd('A');
       renderRosterQuickAdd('B');
 
-      const ev = evalTrade(st.A, st.B);
+      const ev0 = evalTrade(st.A, st.B);
+      // Blend grades each side on KTC and FantasyCalc separately and mixes the shares, on its own point scale. For the
+      // totals shown, put that scale on the rows' scale (sum of the assets' Blend values); every share, gap and verdict
+      // is unchanged, only the size of the numbers.
+      let ev = ev0;
+      if (st.src === 'blend') {
+        const rowSum = [...st.A, ...st.B].reduce((t, x) => t + (V[x.id] || 0), 0), k = ev0.rawA + ev0.rawB > 0 ? rowSum / (ev0.rawA + ev0.rawB) : 1;
+        ev = { ...ev0, rawA: ev0.rawA * k, rawB: ev0.rawB * k, effA: ev0.effA * k, effB: ev0.effB * k, vaA: ev0.vaA * k, vaB: ev0.vaB * k };
+      }
       const rawA = ev.rawA, rawB = ev.rawB, totA = ev.effA, totB = ev.effB;
 
       document.getElementById('totA').textContent = fmt(totA);
@@ -3704,7 +3712,7 @@
         lineupBox.classList.add('hidden');
       }
 
-      renderTradeTake(nA, nB, totA, totB);
+      renderTradeTake(nA, nB, ev0.effA, ev0.effB);   // the card keeps the grading scale (the finder uses the same)
       // Real-Time Trade Analysis Card (Value + Repeater %)
       renderTradeAnalysis(nA, nB, totA, totB, rawA, rawB, pct, diff);
     }
