@@ -16,8 +16,9 @@ Method (the same as the superflex table that has been on the Trade Chart since N
     others 12+; Bust = neither. PPR scoring (the report also shows TEs with +0.5 per catch).
   * Groups: rookie picks 1-4, 5-8, 9-12, 13-18, 19-24, 25-36, 37-48, 49+ (12-team).
   * "smoothed": if a later group hits (Elite + Starter) more often than an earlier one, the two are pooled so the odds
-    never rise later in the draft (the superflex table did this once, for picks 5-8 vs 9-12). Elite stays as measured
-    unless it would exceed the pooled hit rate.
+    never rise later in the draft (the superflex table did this once, for picks 5-8 vs 9-12). Superflex: Elite stays as
+    measured unless it would exceed the pooled hit rate. 1QB: Elite is pooled the same way on its own (Starter =
+    Hit - Elite), so a later group never shows a higher Elite rate either.
 
 The superflex table is rebuilt too and compared with the one on the site, so the method can be audited.
 """
@@ -99,9 +100,9 @@ def table(d):
     return out
 
 
-def smooth(t):
-    """Pool adjacent groups when a later one hits more often (pool-adjacent-violators on the hit rate)."""
-    blocks = [{"idx": [i], "n": r["n"], "h": r["_e"] + r["_s"]} for i, r in enumerate(t)]
+def pav(t, key):
+    """Pool-adjacent-violators: pooled rate per group (in %), so a later group never beats an earlier one on t[i][key]."""
+    blocks = [{"idx": [i], "n": r["n"], "h": key(r)} for i, r in enumerate(t)]
     i = 0
     while i < len(blocks) - 1:
         a, b = blocks[i], blocks[i + 1]
@@ -111,13 +112,22 @@ def smooth(t):
             i = max(i - 1, 0)
         else:
             i += 1
-    res = []
+    out = [0] * len(t)
     for bl in blocks:
-        hit = round(100 * bl["h"] / bl["n"]) if bl["n"] else 0
         for j in bl["idx"]:
-            r = t[j]
-            e = min(r["elite"], hit)
-            res.append([r["lo"], r["hi"], e, hit - e, 100 - hit])
+            out[j] = round(100 * bl["h"] / bl["n"]) if bl["n"] else 0
+    return out
+
+
+def smooth(t, elite_too=False):
+    """Pool adjacent groups when a later one hits more often. With elite_too (1QB), Elite is pooled the same way on
+    its own, so it never rises later in the draft either; Hit and Bust are unchanged and Starter = Hit - Elite."""
+    hit = pav(t, lambda r: r["_e"] + r["_s"])
+    eli = pav(t, lambda r: r["_e"]) if elite_too else [r["elite"] for r in t]
+    res = []
+    for r, h, e in zip(t, hit, eli):
+        e = min(e, h)
+        res.append([r["lo"], r["hi"], e, h - e, 100 - h])
     return res
 
 
@@ -142,10 +152,10 @@ for te_prem in (False, True):
     for sh in SHIFTS:
         o = order(d1, sh)
         t2 = table(o)
-        res[(sh, te_prem)] = (t2, smooth(t2), qb_spread(o))
+        res[(sh, te_prem)] = (t2, smooth(t2, elite_too=True), qb_spread(o))
         o16 = order(dd, sh)   # same order with the superflex QB bar, for comparison
         t3 = table(o16)
-        res[(sh, te_prem, "qb16")] = (t3, smooth(t3), qb_spread(o16))
+        res[(sh, te_prem, "qb16")] = (t3, smooth(t3, elite_too=True), qb_spread(o16))
 
 # 1QB shift: about one QB per class in picks 1-12 (closest to 1.0; ties go to the larger shift)
 cands = [(abs(res[(sh, TE_PREM)][2][1] - 1.0), -sh, sh) for sh in SHIFTS if sh > 0]
