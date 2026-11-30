@@ -2582,8 +2582,12 @@
         const rect = window.frameElement.getBoundingClientRect();
         const hdr = pw.document.querySelector('header');
         const topEdge = Math.max(0, hdr ? hdr.getBoundingClientRect().bottom : 0);
-        const visTop = Math.max(0, topEdge - rect.top);
-        const visH = Math.max(320, Math.min(pw.innerHeight, rect.bottom) - Math.max(topEdge, rect.top));
+        // The parent page is zoomed on desktop (html { zoom: 1.1 }), so its measurements are in a different unit than
+        // this frame's CSS pixels: convert by the frame's on-page height vs its own viewport height (1 when unzoomed).
+        // Without this the popup drifted down by 10% of how far the frame was scrolled (Nov 29).
+        const k = rect.height > 0 && window.innerHeight > 0 ? rect.height / window.innerHeight : 1;
+        const visTop = Math.max(0, topEdge - rect.top) / k;
+        const visH = Math.max(320, (Math.min(pw.innerHeight, rect.bottom) - Math.max(topEdge, rect.top)) / k);
         Object.assign(modalEl.style, { top: `${visTop}px`, bottom: 'auto', height: `${visH}px` });
         if (panel) panel.style.maxHeight = `${Math.round(visH * 0.94)}px`;
       } catch (e) {
