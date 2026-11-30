@@ -2970,14 +2970,27 @@
     }
 
     // ---- Quick facts: average age and a rough 2-year value estimate per side ----
-    function ageMult(pos, age) {
-      if (!age) return 1;
-      const a = Number(age);
-      if (pos === 'QB') return a <= 26 ? 1.05 : a <= 31 ? 1.0 : a <= 33 ? 0.93 : a <= 35 ? 0.85 : 0.75;
-      if (pos === 'RB') return a <= 22.5 ? 1.08 : a <= 24.5 ? 1.0 : a <= 25.5 ? 0.92 : a <= 26.5 ? 0.84 : a <= 27.5 ? 0.74 : 0.64;
-      if (pos === 'WR') return a <= 23 ? 1.08 : a <= 25 ? 1.03 : a <= 27.5 ? 1.0 : a <= 28.5 ? 0.93 : a <= 29.5 ? 0.86 : a <= 30.5 ? 0.79 : 0.7;
-      if (pos === 'TE') return a <= 24 ? 1.08 : a <= 27 ? 1.03 : a <= 29.5 ? 1.0 : a <= 30.5 ? 0.92 : a <= 31.5 ? 0.84 : 0.74;
-      return 1;
+    // Share of today's market value a player keeps 2 years out, by age 21..35 (Track 5, Nov 30 2026). Fitted on
+    // DynastyProcess's consensus history (Nov 2020 → Nov 2024 starts, superflex and 1QB pooled, 1QB QBs left out), ranks
+    // put on today's KTC scale, players worth 3,000+. Each age's median 2-year change ÷ the median for all positions at
+    // 21–23 (0.84: the slide every top player shows, about what a next-draft pick does too). Ages with 15+ players
+    // blend that median with a smooth decay curve (1.00 to a peak age, then a fixed yearly rate fitted per position),
+    // trusting the median n ÷ (n + 20); thinner ages follow the curve, so old ages step down instead of sitting on flat
+    // shelves; then forced flat-or-falling. 21 / 22 get 1.03 / 1.01. Market value fades before scoring does: WRs and TEs
+    // from 26, QBs from 31, RBs from 23. TE past 29: ×0.935 a year (WR/QB-like; the TE curve alone fell only ×0.98 a
+    // year, set by 31–35-year-olds with 2–7 players each, mostly Kelce and Kittle). Past 35: −15% a year. The one 2-year helper for the Trade Card's 2-year
+    // edge, "Est. in 2 yrs" and the Finder's rebuild sort.
+    const AGE_2Y = {
+      QB: [1.03, 1.01, 1.00, 0.99, 0.99, 0.99, 0.99, 0.99, 0.99, 0.93, 0.86, 0.80, 0.74, 0.69, 0.64],
+      RB: [1.03, 1.01, 0.95, 0.88, 0.84, 0.74, 0.71, 0.56, 0.56, 0.51, 0.46, 0.42, 0.38, 0.35, 0.31],
+      WR: [1.03, 1.01, 1.00, 1.00, 1.00, 0.95, 0.81, 0.79, 0.78, 0.75, 0.72, 0.62, 0.58, 0.55, 0.51],
+      TE: [1.03, 1.01, 1.00, 1.00, 0.99, 0.91, 0.88, 0.88, 0.88, 0.82, 0.77, 0.72, 0.67, 0.63, 0.59]
+    };
+    function age2y(pos, age) {
+      const t = AGE_2Y[pos], a = Number(age);
+      if (!a || !t) return 1;
+      const x = Math.max(0, Math.min(14, a - 21.5)), i = Math.min(13, Math.floor(x)), f = x - i;   // each age's cell is centred on age + 0.5
+      return (t[i] + (t[i + 1] - t[i]) * f) * (a > 35 ? Math.pow(0.85, a - 35) : 1);
     }
     // One asset's value in about 2 years (players: age curve; later-year picks mature toward the next draft's slot)
     function in2Of(id) {
@@ -2993,7 +3006,7 @@
         return v;
       }
       if (!p.age) return v;
-      return v * ageMult(p.pos, p.age) * ageMult(p.pos, Number(p.age) + 1);
+      return v * age2y(p.pos, p.age);
     }
     function sideFacts(arr) {
       const pl = arr.map(x => P[x.id]).filter(p => p && !p.pick);
@@ -3014,7 +3027,7 @@
           return s + v;
         }
         if (!p.age) return s + v;
-        return s + v * ageMult(p.pos, p.age) * ageMult(p.pos, Number(p.age) + 1);
+        return s + v * age2y(p.pos, p.age);
       }, 0);
       return { avgAge: ages.length ? ages.reduce((s, a) => s + a, 0) / ages.length : null, picks: arr.length - pl.length, now, in2 };
     }
@@ -3706,7 +3719,7 @@
           <div><strong>Quick facts — ${esc(nA)} sends:</strong> ${factTxt(fA)}</div>
           <div><strong>${esc(nB)} sends:</strong> ${factTxt(fB)}</div>
         </div>
-        <div class="text-[10px] mt-0.5 opacity-80">“Est. in 2 yrs” is a rough age-curve estimate (RBs fade from ~25, WRs ~28, TEs ~30, QBs ~32); later-year picks rise to today’s value of a mid-round pick in your league’s next draft (pick ${Math.ceil((owners.length || 12) / 2)} of ${owners.length || 12}${(owners.length || 12) !== 12 ? `, priced like a 12-team ${Math.ceil(Math.ceil((owners.length || 12) / 2) / 12)}.${String(Math.ceil((owners.length || 12) / 2) - (Math.ceil(Math.ceil((owners.length || 12) / 2) / 12) - 1) * 12).padStart(2, '0')}` : ''}), next-draft picks are held flat.</div>`;
+        <div class="text-[10px] mt-0.5 opacity-80">“Est. in 2 yrs” is a rough age-curve estimate (market value fades: RBs from ~23, WRs and TEs from ~26, QBs from ~31); later-year picks rise to today’s value of a mid-round pick in your league’s next draft (pick ${Math.ceil((owners.length || 12) / 2)} of ${owners.length || 12}${(owners.length || 12) !== 12 ? `, priced like a 12-team ${Math.ceil(Math.ceil((owners.length || 12) / 2) / 12)}.${String(Math.ceil((owners.length || 12) / 2) - (Math.ceil(Math.ceil((owners.length || 12) / 2) / 12) - 1) * 12).padStart(2, '0')}` : ''}), next-draft picks are held flat.</div>`;
 
       // Balancing suggestion chips if gap > 5%
       if (pct > st.fair) {
@@ -4189,7 +4202,7 @@
         const sc = p => {
           const v = V[p.id] || 0, a = Number(p.age) || 0;
           if (mode === 'compete') return HAS_RDV() ? (p.rdv || 0) : v;
-          if (mode === 'rebuild') return a >= (TAKE_OLD_AGE[p.pos] || 99) ? 0 : (a ? v * ageMult(p.pos, a) * ageMult(p.pos, a + 1) : v);
+          if (mode === 'rebuild') return a >= (TAKE_OLD_AGE[p.pos] || 99) ? 0 : (a ? v * age2y(p.pos, a) : v);
           return v;
         };
         FA_CACHE[k] = P.filter(p => p && !p.pick && !OWN[p.id] && (V[p.id] || 0) > 0 && !longOut(p.id, null))
@@ -5306,7 +5319,7 @@
     function benchCutOrder(teamKey, ids, mode, keepIds) {
       const t = T[teamKey] || {}, res = new Set(t.res || []), tx = new Set(t.tx || []), keep = new Set(keepIds || []);
       const lu = new Set(solveLineup(ids).filled.map(f => f.id));
-      const twoYr = id => { const p = P[id], v = V[id] || 0, a = Number(p.age) || 0; return a ? v * ageMult(p.pos, a) * ageMult(p.pos, a + 1) : v; };
+      const twoYr = id => { const p = P[id], v = V[id] || 0, a = Number(p.age) || 0; return a ? v * age2y(p.pos, a) : v; };
       const keyFn = mode === 'compete' ? (id => Math.max(HAS_RDV() ? (P[id].rdv || 0) : 0, V[id] || 0)) : mode === 'rebuild' ? twoYr : (id => V[id] || 0);
       return ids.filter(id => P[id] && !P[id].pick && !lu.has(id) && !res.has(id) && !tx.has(id) && !keep.has(id))
         .sort((a, b) => keyFn(a) - keyFn(b) || (Number(P[b].age) || 0) - (Number(P[a].age) || 0));
@@ -5392,7 +5405,7 @@
               if (out) { sc *= 0.3; tg.push([`${out.replace(/^currently /, '')}: no help this season`, 'rose']); if (irOpen) tg.push(['Open IR slot: stash with no drop', 'sky']); }
               if (live && !hasR) sc = (cuff ? -1e6 : -2e6) + sc;   // lower tier; your handcuffs lead it
             } else {
-              sc = age ? v * ageMult(p.pos, age) * ageMult(p.pos, age + 1) : v;   // value in about 2 years
+              sc = age ? v * age2y(p.pos, age) : v;   // value in about 2 years
               const old = age && age >= (TAKE_OLD_AGE[p.pos] || 99);
               if (old) { sc *= 0.4; tg.push(['Aging vet', 'rose']); }
               if (out && !old) tg.push([irOpen ? 'IR stash · open IR slot, no drop' : 'IR stash', 'sky']);
@@ -6279,7 +6292,7 @@
         ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · Blend ×0.50 · FC ×0.15, moved toward the league fit as uneven trades come in; Blend never below ×0.40, or ×0.50 in leagues that start 8 or fewer (math below)', 'Calculator, Finder, League'],
         ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
         ['Consensus caps', '2–3 sources say you lose → Coin flip at best. 1 source says you lose by more than Fair → Lean yes at best. Value line uses the median when sources split', 'Card, Finder'],
-        ['2-year edge', 'Adjusted values, today and in 2 years', 'Card, Finder'],
+        ['2-year edge', 'Adjusted values, today and in 2 years. Players: value × the share of market value players that age kept 2 years later in DynastyProcess history 2020–2024 (fades from ~23 for RBs, ~26 for WRs and TEs, ~31 for QBs; thin old ages follow a smooth decay; 21–22 get 3% / 1%). Picks: the next draft held flat, later years rise to today\'s next-draft pick at the same round and tier', 'Card, Finder, Est. in 2 yrs, Finder rebuild sort'],
         ['Roster spots', 'Only when the roster is full: up to −6 pts for a forced cut, up to +6 for opening a spot (top free agents)', 'Card, Finder, Scout cut check'],
         ['This-season lineup', (() => { const ls = synced ? lineupScale() : null; return `Best lineup on FantasyCalc redraft value, % change × timeline weight × 0.6, scaled by how much this league's weekly scores swing (0.178 ÷ CV, Apes' real CV; ${ls ? (ls.cv ? `this league ×${ls.k.toFixed(2)}, CV ${ls.cv.toFixed(3)} from ${ls.weeks} weeks` : `this league ×${ls.k.toFixed(2)} until 3 weeks of matchups load`) : 'Start-7 ×0.80 until matchups load'}). An empty starting slot counts at the waiver level, not 0: the 2nd-best unrostered player at that position, or the replacement-rank player (teams × starting slots + half a team) when free agents have no redraft value`; })(), 'Card, Finder'],
         ['Lineup filter', 'Drops long-term IR slot / IR / PUP / NFI / Sus; weekly Out and Questionable stay in', 'Card, League Win Now, partner profiles'],
