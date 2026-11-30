@@ -390,6 +390,7 @@
     <section id="view-league" class="hidden space-y-4">
       <nav class="sm:hidden flex gap-1.5 overflow-x-auto text-[11px] font-bold" aria-label="Jump to section">
         <a href="#draftOrderStrip" data-scoutjump="draftOrderStrip" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Draft order</a>
+        <a href="#matchupsCard" data-scoutjump="matchupsCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Matchups</a>
         <a href="#leagueFilterBar" data-scoutjump="leagueFilterBar" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Rankings</a>
         <a href="#timelineCard" data-scoutjump="timelineCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Timeline</a>
         <a href="#pickGridCard" data-scoutjump="pickGridCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Picks</a>
@@ -419,6 +420,9 @@
 
       <!-- Sell windows on my roster -->
       <div id="sellCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
+
+      <!-- Weekly matchups (scoreboard, win chances, box scores) -->
+      <div id="matchupsCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5 scroll-mt-28"></div>
 
       <!-- Playoff odds + bubble buyers -->
       <div id="playoffCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
@@ -484,9 +488,17 @@
     <section id="view-stats" class="hidden space-y-3">
       <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-3 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 class="text-base sm:text-lg font-extrabold">Stats</h2>
+          <div class="flex items-center gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold">Stats</h2>
+            <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216] text-xs" role="group" aria-label="Stats view">
+              <button type="button" data-statssub="players" class="px-2.5 py-1 font-semibold cursor-pointer">Players</button>
+              <button type="button" data-statssub="stream" class="px-2.5 py-1 font-semibold cursor-pointer">Stream Finder</button>
+            </div>
+          </div>
           <span id="statsScoring" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"></span>
         </div>
+        <div id="streamPane" class="hidden space-y-2"></div>
+        <div id="statsPlayersPane" class="space-y-3">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <select id="statsSeason" aria-label="Season" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold"></select>
           <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Range">
@@ -516,6 +528,7 @@
         <div id="statsNote" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"></div>
         <div id="statsBox" class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"></div>
         <p class="sm:hidden text-[10px] text-[#5d6672] dark:text-[#98a2ae]">swipe the table for more →</p>
+        </div>
       </div>
     </section>
     <section id="view-scout" class="hidden space-y-4">
@@ -2349,6 +2362,8 @@
         // leagues (checked Nov 25; Dirty Double Dozen's 2025 bracket ran 3 one-week rounds). 1 / 2 are unverified guesses.
         playoffType: Number(d.settings?.playoff_round_type) || 0,   // 0 one week per round, 1 two-week final (assumed), 2 two weeks per round (assumed)
         playoffReseed: Number(d.settings?.playoff_seed_type) === 1,
+        losersType: Number(d.settings?.playoff_type) || 0,   // losers bracket: 0 = Toilet Bowl, 1 = Consolation
+        startSlots: (d.roster_positions || []).filter(s => !['BN', 'IR', 'TAXI'].includes(s)),   // every starting slot, K / DEF included (Matchups box score)
         season: Number(d.season) || null,
         prevId: d.previous_league_id ? String(d.previous_league_id) : '',
         slots: slots.length ? slots : ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX']
@@ -5454,6 +5469,7 @@
       try { const r = await fetch(`https://api.sleeper.app/schedule/nfl/regular/${season}`); data = r.ok ? await r.json() : null; } catch (e) { data = null; }
       SCHED = { season, data: Array.isArray(data) ? data : null, loading: false };
       if (st.tab === 'scout') renderScout();
+      if (st.tab === 'stats' && STV.sub === 'stream') renderStats();
     }
     const sidOf = p => String((p && (p.sid || p.sleeperId)) || '');   // KTC rows carry sid, FantasyCalc rows sleeperId
     const TEAM_ALIAS = { LA: 'LAR', JAC: 'JAX', WSH: 'WAS', LVR: 'LV', OAK: 'LV', SD: 'LAC', STL: 'LAR' };
@@ -6192,6 +6208,7 @@
         const state = await fetch('https://api.sleeper.app/v1/state/nfl').then(r => (r.ok ? r.json() : null)).catch(() => null);
         PLAYOFF = { key, data: { weeks, regEnd, state }, loading: false };
         renderPlayoffCard();
+        try { renderMatchups(); } catch (e) { console.error(e); }
         try { renderCalc(); fillIdeaOdds(); } catch (e) { console.error(e); }
       } catch (e) {
         PLAYOFF.loading = false;
@@ -6420,6 +6437,196 @@
         poN: m.base.poN[i], cond: c ? { nW: c.nW[i], cW: c.cW[i], nL: c.nL[i], cL: c.cL[i], nA: c.nA[i], cA: c.cA[i] } : null }; });
       return { res, G: m.G, regEnd: m.regEnd, pt: m.pt, byes: m.byes, left: m.left, quota: m.quota, rulesText: m.rulesText, hideLast: m.hideLast, sd: Math.round(m.sd), wn: m.wn, wPpg: Math.round(100 * m.wPpg) };
     }
+    // ---- Weekly matchups (League tab) ----
+    // Regular-season weeks reuse the matchups the playoff card already loaded; playoff weeks are fetched the first
+    // time you step to them. Scores use Sleeper's commissioner override when there is one. Win chances come from the
+    // playoff model (each team's expected weekly score and the league's weekly spread), so no extra simulations.
+    let MU = { lid: '', week: null, all: false, open: null, cache: {}, fresh: {}, at: {}, loading: {}, br: {}, names: null, namesLoading: false, sidMap: null, sidP: null };
+    const muCdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
+      const q = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z >= 0 ? 1 - q : q; };
+    function muNameOf(sid) {
+      if (!sid || sid === '0') return null;
+      if (MU.sidP !== P) { MU.sidMap = new Map(); P.forEach((p, i) => { if (p && p.sleeperId) MU.sidMap.set(String(p.sleeperId), i); }); MU.sidP = P; }
+      const pid = MU.sidMap.get(String(sid));
+      if (pid != null && P[pid]) return { n: P[pid].name, pos: P[pid].pos, tm: P[pid].team || '' };
+      const x = MU.names && MU.names.p && MU.names.p[sid];
+      if (x) return { n: x[0], pos: x[1] || '', tm: x[2] || '' };
+      if (/^[A-Z]{2,3}$/.test(sid)) return { n: `${sid} DEF`, pos: 'DEF', tm: sid };
+      return { n: `#${sid}`, pos: '', tm: '' };
+    }
+    function muEnsureNames() {
+      if (MU.names || MU.namesLoading) return;
+      MU.namesLoading = true;
+      fetch('./data/sleeper-names.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); });
+    }
+    function muBrackets(lid) {
+      if (MU.br[lid]) return MU.br[lid].data;
+      MU.br[lid] = { data: null };
+      // Sleeper's docs spell the second one loses_bracket; the real endpoint is losers_bracket
+      Promise.all(['winners_bracket', 'losers_bracket'].map(b => fetch(`https://api.sleeper.app/v1/league/${lid}/${b}`).then(r => (r.ok ? r.json() : [])).catch(() => [])))
+        .then(([w, l]) => { MU.br[lid].data = { w: Array.isArray(w) ? w : [], l: Array.isArray(l) ? l : [] }; if (activeLeague.id === lid) renderMatchups(); });
+      return null;
+    }
+    function muFetchWeek(lid, w, fresh) {
+      const k = `${lid}|${w}`;
+      if (MU.loading[k]) return;
+      MU.loading[k] = true;
+      fetch(`https://api.sleeper.app/v1/league/${lid}/matchups/${w}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : [])).catch(() => [])
+        .then(j => { MU.loading[k] = false; (fresh ? MU.fresh : MU.cache)[k] = Array.isArray(j) ? j : []; MU.at[k] = new Date(); if (activeLeague.id === lid) renderMatchups(); });
+    }
+    function renderMatchups() {
+      const el = document.getElementById('matchupsCard');
+      if (!el) return;
+      const lg = activeLeague, lid = lg.id;
+      if (owners.length < 2 || !lid) { el.classList.add('hidden'); return; }
+      el.classList.remove('hidden');
+      if (MU.lid !== lid) MU = { ...MU, lid, week: null, all: false, open: null };
+      const d = playoffData();
+      if (!d) { el.innerHTML = cardHead('Matchups', 'Loading this season\'s matchups from Sleeper…'); return; }
+      const regEnd = d.regEnd, pws = regEnd + 1, rt = Number(lg.playoffType) || 0;
+      const nR = Math.max(1, Math.ceil(Math.log2(Math.max(2, Number(lg.playoffTeams) || 6))));
+      const lastWk = regEnd + (rt === 2 ? nR * 2 : rt === 1 ? nR + 1 : nR);
+      const st = d.state || {}, sw = Number(st.week) || 0;
+      const sameSeason = !st.season || !lg.season || String(st.season) === String(lg.season);
+      const seasonOver = !sameSeason || st.season_type === 'off' || sw > lastWk;
+      if (MU.week == null) MU.week = seasonOver ? lastWk : Math.min(Math.max(1, sw), lastWk);
+      const w = Math.min(Math.max(1, MU.week), lastWk);
+      const k = `${lid}|${w}`;
+      let data = MU.fresh[k] || (w <= regEnd ? d.weeks[w - 1] : MU.cache[k]);
+      if (!data) { muFetchWeek(lid, w, false); data = null; }
+      const isPo = w > regEnd;
+      // round and "Week 1 of 2" for two-week rounds (round length is Sleeper's playoff_round_type)
+      const r = !isPo ? 0 : rt === 2 ? Math.floor((w - pws) / 2) + 1 : Math.min(w - pws + 1, nR);
+      const wkOf = !isPo ? 0 : rt === 2 ? ((w - pws) % 2) + 1 : rt === 1 && r === nR ? w - (pws + nR - 1) + 1 : 0;
+      const posted = !!data && data.some(m => ptsOf(m) > 0);
+      const status = seasonOver || w < sw ? 'final' : w === sw && posted ? 'live' : 'upcoming';
+      const m = playoffModel();
+      const sim = !isPo && status !== 'final' && m && w === m.G + 1 ? simulatePlayoffs() : null;   // stakes: next week only
+      const keyByRid = {}; owners.forEach(o => { keyByRid[T[o].rid] = o; });
+      const groups = {}, bye = [];
+      (data || []).forEach(x => { const o = keyByRid[x.roster_id]; if (!o) return; if (x.matchup_id == null) bye.push(x); else (groups[x.matchup_id] = groups[x.matchup_id] || []).push(x); });
+      const mineOf = g => g.some(x => keyByRid[x.roster_id] === ME);
+      const games = Object.entries(groups).map(([id, g]) => ({ id, g: g.sort((a, b) => (keyByRid[b.roster_id] === ME) - (keyByRid[a.roster_id] === ME)) }))
+        .sort((a, b) => mineOf(b.g) - mineOf(a.g) || Number(a.id) - Number(b.id));
+      // median line (median-game leagues, regular season, once points are in)
+      let med = null;
+      if (lg.median && !isPo && status !== 'upcoming' && data) {
+        const v = data.filter(x => keyByRid[x.roster_id] && x.points != null).map(ptsOf).sort((a, b) => a - b);
+        if (v.length) med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
+      }
+      const br = isPo ? muBrackets(lid) : null;
+      const brLabel = (a, b) => {
+        if (!br) return '';
+        const hit = arr => arr.find(e => Number(e.r) === r && ((e.t1 === a && e.t2 === b) || (e.t1 === b && e.t2 === a)));
+        const wn = hit(br.w), ls = hit(br.l);
+        if (wn) return wn.p === 1 ? 'Championship' : wn.p === 3 ? '3rd-place game' : wn.p ? `${wn.p}th-place game` : `Playoffs R${r}`;
+        if (ls) return `${Number(lg.losersType) === 1 ? 'Consolation' : 'Toilet Bowl'} R${r}`;
+        return '';
+      };
+      // Order: your game first, then by importance. Upcoming / live: (playoff swing A + B) × closeness
+      // (1 − |win chance − 50%| × 2), then closeness, then combined expected points; the top game with a 10+ point
+      // combined swing is Game of the Week. Final: playoff games before consolation, then closest margin. No "upset"
+      // tag: the only pre-game numbers available are today's, not what the model said that week.
+      const swingOf = o => { const c = sim && sim.res[o] && sim.res[o].cond; return c && c.nW >= 20 && c.nL >= 20 ? Math.max(0, 100 * (c.cW / c.nW - c.cL / c.nL)) : 0; };
+      games.forEach(x => {
+        const [a, b] = x.g, ka = keyByRid[a.roster_id], kb = b ? keyByRid[b.roster_id] : null;
+        x.pa = null; x.mu = 0;
+        if (b && m) { const ia = m.ix[ka], ib = m.ix[kb]; if (ia != null && ib != null) { x.pa = muCdf((m.mu[ia] - m.mu[ib]) / (m.sd * Math.SQRT2)); x.mu = m.mu[ia] + m.mu[ib]; } }
+        x.close = x.pa == null ? 0 : 1 - Math.abs(x.pa - 0.5) * 2;
+        x.sw = b ? swingOf(ka) + swingOf(kb) : 0;
+        x.imp = x.sw * x.close;
+        x.margin = b ? Math.abs(ptsOf(a) - ptsOf(b)) : 1e9;
+        x.lbl = isPo && b ? brLabel(a.roster_id, b.roster_id) : '';
+        x.tier = !isPo ? 0 : /^(Championship|Playoffs)/.test(x.lbl) ? 0 : /place/.test(x.lbl) ? 1 : x.lbl ? 2 : 3;
+      });
+      const rest = games.filter(x => !mineOf(x.g)), mineG = games.filter(x => mineOf(x.g));
+      if (status === 'final') rest.sort((a, b) => a.tier - b.tier || a.margin - b.margin);
+      else rest.sort((a, b) => a.tier - b.tier || b.imp - a.imp || b.close - a.close || b.mu - a.mu);
+      games.splice(0, games.length, ...mineG, ...rest);
+      const gotw = status !== 'final' ? games.filter(x => x.sw >= 10).sort((a, b) => b.imp - a.imp)[0] : null;
+      const tight = status === 'final' && rest.length ? rest.filter(x => x.g[1]).sort((a, b) => a.margin - b.margin)[0] : null;
+      const f1 = x => (Math.round(x * 100) / 100).toFixed(2);
+      const pct = x => (x < 0.005 ? '<1%' : x > 0.995 ? '>99%' : `${Math.round(x * 100)}%`);
+      const nm = o => `${esc(T[o].n)}${o === ME ? ' <span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold align-middle">YOU</span>' : ''}`;
+      const box = g => {
+        if (!MU.names) muEnsureNames();
+        const slots = (lg.startSlots && lg.startSlots.length ? lg.startSlots : []).map(x => x.replace('SUPER_FLEX', 'SF').replace('WRRB_FLEX', 'W/R').replace('REC_FLEX', 'W/T'));
+        const side = x => {
+          const sts = x.starters || [], sp = x.starters_points || [], pp = x.players_points || {};
+          const stSet = new Set(sts.filter(id => id && id !== '0'));
+          const bench = (x.players || []).filter(id => !stSet.has(id)).reduce((t, id) => t + (Number(pp[id]) || 0), 0);
+          const rows = sts.map((id, i) => {
+            const p = muNameOf(id), pts = Number(sp[i] != null ? sp[i] : pp[id]) || 0;
+            return `<div class="flex items-baseline gap-1.5 py-0.5"><span class="w-8 shrink-0 text-[9px] font-bold ${MUTED}">${esc(slots[i] || '')}</span>${p
+              ? `<span class="truncate min-w-0 flex-1">${esc(p.n)}${p.pos && p.pos !== slots[i] ? ` <span class="text-[9px] ${MUTED}">${esc(p.pos)}</span>` : ''}</span><span class="tabular-nums font-semibold">${f1(pts)}</span>`
+              : `<span class="flex-1 italic text-rose-600 dark:text-rose-400">Empty</span><span class="tabular-nums">0</span>`}</div>`;
+          }).join('');
+          return `<div class="min-w-0"><div class="font-bold text-[11px] mb-0.5 truncate">${esc(T[keyByRid[x.roster_id]].n)}</div>${rows || `<div class="${MUTED}">No lineup set yet.</div>`}
+            <div class="flex justify-between pt-1 mt-1 border-t border-[#e3e6eb] dark:border-[#2a3039] ${MUTED}"><span>Bench</span><span class="tabular-nums">${f1(bench)}</span></div></div>`;
+        };
+        return `<div class="mt-2 pt-2 border-t border-[#e3e6eb] dark:border-[#2a3039] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">${g.map(side).join('')}</div>`;
+      };
+      const card = x => {
+        const { id, g } = x, [a, b] = g, ka = keyByRid[a.roster_id], kb = b ? keyByRid[b.roster_id] : null;
+        const sa = ptsOf(a), sb = b ? ptsOf(b) : 0;
+        const pa = status !== 'final' ? x.pa : null;
+        const done = status === 'final' && b && (sa > 0 || sb > 0);
+        const winA = done && sa > sb, winB = done && sb > sa;
+        const side = (o, sc, p, win, lose) => {
+          let tag = '';
+          if (med != null && status !== 'upcoming') tag = sc > med ? '<span class="ml-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-400">Beat median</span>' : sc === med ? '<span class="ml-1 text-[9px] font-bold text-amber-700 dark:text-amber-300">Tied median</span>' : '';
+          let stake = '';
+          if (sim && sim.res[o] && sim.res[o].cond) { const c = sim.res[o].cond; if (c.nW >= 20 && c.nL >= 20) { const sg = Math.round(100 * (c.cW / c.nW - c.cL / c.nL)); if (sg >= 10) stake = `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-300">Playoff swing: +${sg} pts (win ${Math.round(100 * c.cW / c.nW)}% · loss ${Math.round(100 * c.cL / c.nL)}%)</div>`; } }
+          return `<div class="flex items-center gap-2 ${lose ? 'opacity-60' : ''}"><div class="min-w-0 flex-1"><div class="truncate text-xs ${win ? 'font-extrabold' : 'font-semibold'}">${nm(o)}${tag}</div>${stake}</div>
+            ${status === 'upcoming' ? '' : `<span class="tabular-nums text-sm ${win ? 'font-extrabold' : 'font-semibold'}">${f1(sc)}</span>`}
+            ${p != null ? `<span class="w-12 text-right tabular-nums text-[11px] ${status === 'live' ? MUTED : 'font-bold'}" title="${status === 'live' ? 'Pre-game win chance' : 'Win chance'}: expected weekly score ± this league's weekly spread (the playoff model)">${pct(p)}</span>` : ''}</div>`;
+        };
+        const label = [x.lbl, x === gotw ? '★ Game of the Week' : '', x === tight ? 'Closest finish' : ''].filter(Boolean).join(' · ');
+        const margin = done ? `${esc(T[winA ? ka : kb].n)} by ${f1(Math.abs(sa - sb))}` : '';
+        const open = MU.open === `${w}|${id}`;
+        return `<div class="rounded-lg border ${mineOf(g) ? 'border-blue-500/50' : 'border-[#e3e6eb] dark:border-[#2a3039]'} p-2.5">
+          <button type="button" data-mu-open="${w}|${esc(id)}" class="w-full text-left space-y-1 cursor-pointer" aria-expanded="${open}">
+            ${label || mineOf(g) ? `<div class="text-[10px] font-bold uppercase tracking-wider ${MUTED}">${[mineOf(g) ? 'Your matchup' : '', esc(label)].filter(Boolean).join(' · ')}</div>` : ''}
+            ${side(ka, sa, pa, winA, winB)}
+            ${b ? side(kb, sb, pa != null ? 1 - pa : null, winB, winA) : `<div class="text-[11px] ${MUTED}">No opponent listed</div>`}
+            <div class="flex justify-between text-[10px] ${MUTED}"><span>${margin}${status === 'live' ? 'In progress' : ''}${status === 'upcoming' && pa != null ? 'Win chances (playoff model)' : ''}</span><span>${open ? 'Hide box score ▴' : 'Box score ▾'}</span></div>
+          </button>
+          ${open ? box(g) : ''}
+        </div>`;
+      };
+      const phone = window.innerWidth < 640;
+      const shown = phone && !MU.all ? games.filter(x => mineOf(x.g)).concat(games.some(x => mineOf(x.g)) ? [] : games.slice(0, 1)) : games;
+      const sub = [isPo ? `Playoffs${r ? ` · Round ${r}` : ''}${wkOf ? ` · Week ${wkOf} of 2` : ''}` : 'Regular season',
+        status === 'final' ? 'Final' : status === 'live' ? 'In progress' : 'Upcoming',
+        med != null ? `Median ${f1(med)}` : ''].filter(Boolean).join(' · ');
+      const canRefresh = !seasonOver && w >= sw && w <= sw + 0;
+      const at = MU.at[k];
+      el.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-2">${cardHead('Matchups', sub)}
+        <div class="flex items-center gap-1 text-xs">
+          <button type="button" data-mu-week="${w - 1}" ${w <= 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] font-bold disabled:opacity-30" aria-label="Previous week">‹</button>
+          <span class="px-1.5 font-bold tabular-nums">Wk ${w}</span>
+          <button type="button" data-mu-week="${w + 1}" ${w >= lastWk ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] font-bold disabled:opacity-30" aria-label="Next week">›</button>
+          ${canRefresh ? `<button type="button" data-mu-refresh="${w}" class="ml-1 px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] font-semibold" title="Reload this week's scores from Sleeper">↻ Refresh</button>` : ''}
+        </div></div>
+        ${canRefresh && at ? `<div class="text-[10px] ${MUTED}">Updated ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div>` : ''}
+        ${!data ? `<div class="text-xs ${MUTED}">Loading Week ${w} from Sleeper…</div>` : !games.length && !bye.length ? `<div class="text-xs ${MUTED}">No matchups for Week ${w} yet.</div>` : `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${shown.map(card).join('')}</div>
+        ${phone && games.length > shown.length ? `<button type="button" data-mu-all="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${games.length} games</button>` : phone && MU.all && games.length > 1 ? `<button type="button" data-mu-all="0" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show only my matchup</button>` : ''}
+        ${bye.length ? `<div class="text-[11px] ${MUTED}"><span class="font-bold">On bye / not playing:</span> ${bye.map(x => esc(T[keyByRid[x.roster_id]].n)).join(', ')}</div>` : ''}`}`;
+    }
+    document.addEventListener('click', e => {
+      const wk = e.target.closest('[data-mu-week]');
+      if (wk && !wk.disabled) { MU.week = Number(wk.dataset.muWeek); MU.open = null; renderMatchups(); return; }
+      const op = e.target.closest('[data-mu-open]');
+      if (op) { MU.open = MU.open === op.dataset.muOpen ? null : op.dataset.muOpen; renderMatchups(); return; }
+      const al = e.target.closest('[data-mu-all]');
+      if (al) { MU.all = al.dataset.muAll === '1'; renderMatchups(); return; }
+      const rf = e.target.closest('[data-mu-refresh]');
+      if (rf) { rf.disabled = true; rf.textContent = '↻ …'; muFetchWeek(activeLeague.id, Number(rf.dataset.muRefresh), true); }
+    });
+    let muW = window.innerWidth;
+    window.addEventListener('resize', () => { if ((window.innerWidth < 640) !== (muW < 640)) { muW = window.innerWidth; renderMatchups(); } else muW = window.innerWidth; });
     // ---- Week-by-week playoff odds trend (League tab, computed only when opened) ----
     // Each past week g (from Week 3): records and points rebuilt from Sleeper's matchups through g (commissioner overrides
     // and the median game included), today's rosters for the Win Now term, 500 runs. The last point is the card's own
@@ -6617,7 +6824,7 @@
       renderTradeIdeas();
       renderLeague();
       renderSellCard();
-      try { renderPlayoffCard(); renderTimeline(); renderPickGrid(); renderHandcuffs(); } catch (e) { console.error(e); }
+      try { renderPlayoffCard(); renderMatchups(); renderTimeline(); renderPickGrid(); renderHandcuffs(); } catch (e) { console.error(e); }
       sendLeagueToFrames();
       renderScout();
       try { renderBuySell(); renderStashAlerts(); } catch (e) { console.error(e); }
@@ -6638,6 +6845,8 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Nov 30', 'Stats: Stream Finder (NFL strength of schedule for QB / RB / WR / TE by week window, in your league\'s scoring).'],
+      ['Nov 30', 'League: Matchups card (any week, your game first, win chances, playoff swing, median line, tap for the box score; playoff weeks labeled from Sleeper\'s brackets).'],
       ['Nov 30', 'League: week-by-week playoff odds trend (replayed from Sleeper\'s matchups). Profile Buckets: My roster card. Rookies: phone cards, ⓘ player card, Model B odds checkpoints (Wk 4 / Wk 8 / Now).'],
       ['Nov 30', 'Calculator: split-market banner names KTC vs FantasyCalc, plus a one-line "why" on the trade card. Chart: ⚡ where sources disagree, Pick view in draft order with odds. Stats: ± xFP over / under view.'],
       ['Nov 30', 'Draft Board: pick values and Elite / Starter / Bust odds in every cell, DDD lottery odds and simulator, what-if swaps, phone list.'],
@@ -6683,6 +6892,8 @@
         ['KTC vs FC spread', 'Needs 1,000+ on both sources; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
         ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Likely rejected. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
+        ['Stream Finder', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed. Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced)', 'Stats → Stream Finder'],
+        ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation)', 'League'],
         ['Playoff trend', 'Opened on the League tab. Each week from Week 3: records and points rebuilt from Sleeper\'s matchups (commissioner overrides and the median game counted), today\'s rosters for Win Now, 500 runs; the last point is the card\'s 2,000-run number. Off if the rebuilt records don\'t match Sleeper\'s standings', 'League'],
         ['My roster (buckets)', 'Your players by position and bucket, from the same bucket lookup as the trade card; est. = not in the bucket sheet, placed by value tier', 'Profile Buckets'],
         ['Rookie odds checkpoints', 'Model B odds from signals.json at the checkpoints that exist: WR Wk 4 → Wk 8, RB Wk 4 → Wk 8 → Now, TE Wk 8 → Now (current class only)', 'Rookies'],
@@ -6803,9 +7014,191 @@
       if (k === 'pts') return v ? (Math.round(v * 10) / 10).toFixed(1) : '0.0';
       return Math.round(Number(v) || 0).toLocaleString();
     }
+    // ---- Stream Finder (Stats → Stream Finder): NFL strength of schedule by position ----
+    // PAE (points above expectation) for defense D at position X, game w against offense O: what O's players at X scored
+    // that week (league scoring, every player at X) minus O's average at X in its other games. Every played game counts
+    // even when nobody at X scored (seeded from all rows, so a TE shutout is a 0, not a missing game). A defense's rating
+    // is its average PAE (or raw points allowed) over the season or its last 4 games; rank 1 = toughest, 32 = easiest.
+    // A team's window score averages its opponents' ratings over the selected weeks, byes skipped.
+    let SF = { pos: 'QB', preset: null, from: 1, to: 17, metric: 'pae', form: 'full', dir: 'easy', mine: false, all: false, open: null, cache: { key: '', d: null } };
+    const SF_POS = ['QB', 'RB', 'WR', 'TE'];
+    function leagueChampWeek() {   // the synced league's last playoff week (same rule as the Matchups card); 17 unsynced
+      const lg = activeLeague;
+      if (!lg || !lg.id || !owners.length) return { start: 15, end: 17 };
+      const pws = Number(lg.playoffWeekStart) || 15, rt = Number(lg.playoffType) || 0;
+      const nR = Math.max(1, Math.ceil(Math.log2(Math.max(2, Number(lg.playoffTeams) || 6))));
+      return { start: pws, end: Math.min(18, pws - 1 + (rt === 2 ? nR * 2 : rt === 1 ? nR + 1 : nR)) };
+    }
+    function sfModel(F, sc) {
+      const key = `${F.season}|${F.weeks}|${JSON.stringify(sc)}|${P.length}`;
+      if (SF.cache.key === key) return SF.cache.d;
+      const games = new Map();   // "TM|w" -> { tm, opp, w, pts: {QB,RB,WR,TE} }
+      F.players.forEach(pl => pl.rows.forEach(r => {
+        const tm = teamKey(r.tm), opp = teamKey(r.opp), k = `${tm}|${r.w}`;
+        if (tm && opp && !games.has(k)) games.set(k, { tm, opp, w: r.w, pts: { QB: 0, RB: 0, WR: 0, TE: 0 } });
+      }));
+      F.players.forEach(pl => {
+        const pid = statsPid(pl.sl), vp = pid != null ? P[pid] : null;
+        const pos = (vp && SF_POS.includes(vp.pos)) ? vp.pos : pl.pos;
+        if (!SF_POS.includes(pos)) return;
+        pl.rows.forEach(r => { const g = games.get(`${teamKey(r.tm)}|${r.w}`); if (g) g.pts[pos] += statsPoints(r, pos, sc); });
+      });
+      const off = {};   // offense -> pos -> [{w, pts}]
+      games.forEach(g => { const o = (off[g.tm] = off[g.tm] || {}); SF_POS.forEach(x => (o[x] = o[x] || []).push({ w: g.w, pts: g.pts[x] })); });
+      const lgAvg = {}; SF_POS.forEach(x => { const all = []; Object.values(off).forEach(o => (o[x] || []).forEach(e => all.push(e.pts))); lgAvg[x] = all.length ? all.reduce((a, b) => a + b, 0) / all.length : 0; });
+      const def = {};   // defense -> pos -> [{w, fpa, pae}]
+      games.forEach(g => {
+        const d = (def[g.opp] = def[g.opp] || {});
+        SF_POS.forEach(x => {
+          const others = (off[g.tm][x] || []).filter(e => e.w !== g.w);
+          const exp = others.length ? others.reduce((a, e) => a + e.pts, 0) / others.length : lgAvg[x];
+          (d[x] = d[x] || []).push({ w: g.w, fpa: g.pts[x], pae: g.pts[x] - exp });
+        });
+      });
+      Object.values(def).forEach(d => SF_POS.forEach(x => (d[x] || []).sort((a, b) => a.w - b.w)));
+      SF.cache = { key, d: { def, weeks: F.weeks, lgAvg } };
+      return SF.cache.d;
+    }
+    function renderStream() {
+      const pane = document.getElementById('streamPane');
+      if (!pane || !STATS.index) return;
+      const cur = STATS.index.current, F = STATS.files[cur];
+      if (!F) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">Loading ${cur}…</div>`; statsLoad(cur); return; }
+      if (SCHED.season !== cur) loadSched(cur);
+      const sched = SCHED.season === cur ? SCHED.data : null;
+      if (!sched) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${SCHED.loading ? 'Loading the NFL schedule…' : 'The NFL schedule could not be loaded from Sleeper.'}</div>`; if (!SCHED.loading) setTimeout(() => { if (SCHED.season !== cur) loadSched(cur); }, 0); return; }
+      const { sc } = statsScoringNow();
+      const M = sfModel(F, sc);
+      const pos = SF.pos, phone = window.innerWidth < 640;
+      // weeks: this week = first week with a game after today; presets
+      const t0 = new Date(), iso = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
+      const futW = sched.filter(g => String(g.date) > iso).map(g => Number(g.week) || 99);
+      const thisW = futW.length ? Math.min(...futW) : Math.min(18, (F.weeks || 0) + 1);
+      const po = leagueChampWeek();
+      const PRE = { this: [thisW, thisW], next3: [thisW, Math.min(18, thisW + 2)], next4: [thisW, Math.min(18, thisW + 3)], ros: [thisW, Math.max(thisW, po.end)], playoffs: [po.start, po.end] };
+      if (SF.preset == null && SF.from === 1 && SF.to === 17) SF.preset = 'next4';
+      if (SF.preset && PRE[SF.preset]) [SF.from, SF.to] = PRE[SF.preset];
+      const lo = Math.min(SF.from, SF.to), hi = Math.max(SF.from, SF.to);
+      // defense ratings at this position
+      const rate = {};
+      Object.entries(M.def).forEach(([d, byPos]) => {
+        const L = (byPos[pos] || []), use = SF.form === 'last4' ? L.slice(-4) : L;
+        if (!use.length) return;
+        rate[d] = { v: use.reduce((a, e) => a + e[SF.metric], 0) / use.length, n: use.length };
+      });
+      const ord = Object.keys(rate).sort((a, b) => rate[a].v - rate[b].v);   // lowest allowed = toughest = rank 1
+      ord.forEach((d, i) => { rate[d].rk = i + 1; });
+      const nD = ord.length;
+      const teams = [...new Set(sched.flatMap(g => [teamKey(g.home), teamKey(g.away)]))].filter(Boolean);
+      const gameOf = (tm, w) => sched.find(g => Number(g.week) === w && (teamKey(g.home) === tm || teamKey(g.away) === tm));
+      const byeOf = tm => { for (let w = 1; w <= 18; w++) if (sched.some(g => Number(g.week) === w) && !gameOf(tm, w)) return w; return null; };
+      // my players at this position, by NFL team; top free agents there
+      const synced = owners.length > 0;
+      const mineBy = {}, faBy = {};
+      if (synced) P.forEach((p, i) => {
+        if (!p || p.pick || p.pos !== pos || !p.team) return;
+        const tm = teamKey(p.team);
+        if (OWN[i] === ME) (mineBy[tm] = mineBy[tm] || []).push(p);
+        else if (!OWN[i]) (faBy[tm] = faBy[tm] || []).push(p);
+      });
+      const rows = teams.map(tm => {
+        const cells = [];
+        let sum = 0, n = 0;
+        for (let w = lo; w <= hi; w++) {
+          const g = gameOf(tm, w);
+          if (!g) { cells.push({ w, bye: true }); continue; }
+          const away = teamKey(g.away) === tm, opp = away ? teamKey(g.home) : teamKey(g.away), r = rate[opp];
+          cells.push({ w, opp, away, r });
+          if (r) { sum += r.v; n++; }
+        }
+        return { tm, cells, avg: n ? sum / n : null, n, bye: byeOf(tm), mine: mineBy[tm] || [], fa: (faBy[tm] || []).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).slice(0, 3) };
+      });
+      rows.sort((a, b) => (a.n === 0) - (b.n === 0) || (SF.dir === 'easy' ? b.avg - a.avg : a.avg - b.avg) || a.tm.localeCompare(b.tm));
+      rows.forEach((r, i) => { r.rank = r.n ? i + 1 : null; });
+      const list = SF.mine && synced ? rows.filter(r => r.mine.length) : rows;
+      const show = phone && !SF.all && !SF.mine ? list.slice(0, 12) : list;
+      const avgT = heatScale(rows.filter(r => r.n).map(r => r.avg));
+      const fmt1 = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
+      const valTxt = v => (SF.metric === 'pae' ? fmt1(v) : v.toFixed(1));
+      const formTxt = SF.form === 'last4' ? 'last 4 games' : 'season';
+      const tipOf = c => c.bye ? `Week ${c.w}: bye` : !c.r ? `Week ${c.w}: ${c.away ? '@' : 'vs '}${c.opp} (no ${pos} data for this defense yet)` :
+        `Week ${c.w}: ${c.away ? '@' : 'vs '}${c.opp}. ${c.opp} allows ${SF.metric === 'pae' ? `${fmt1(c.r.v)} ${pos} pts vs expectation` : `${c.r.v.toFixed(1)} ${pos} pts`} a game (${formTxt}, ${c.r.n} game${c.r.n === 1 ? '' : 's'}); rank ${c.r.rk} of ${nD} (${nD} = easiest)`;
+      const cellHtml = c => c.bye ? `<div class="text-[10px] font-bold ${MUTED}">BYE</div>` : !c.r ? `<div class="text-[10px]">${c.away ? '@' : ''}${c.opp}</div>` :
+        `<div class="text-[10px] font-bold leading-tight">${c.away ? '@' : ''}${c.opp}</div><div class="text-[9px] leading-tight tabular-nums">${c.r.rk} · ${valTxt(c.r.v)}</div>`;
+      const heatCell = c => (c.r ? ` data-heat${heatStyle((c.r.rk - 1) / Math.max(1, nD - 1))}` : '');
+      const pill = (attr, val, on, label) => `<button type="button" ${attr}="${val}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${on ? 'bg-blue-600 text-white' : ''}" aria-pressed="${on}">${label}</button>`;
+      const grp = (inner, lbl) => `<div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${lbl}">${inner}</div>`;
+      const wkOpts = sel => Array.from({ length: 18 }, (_, i) => `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>Wk ${i + 1}</option>`).join('');
+      const selCls = 'bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold';
+      const small = (M.weeks || 0) <= 3;
+      const detail = r => `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px] space-y-1">
+          <div><span class="font-bold">Your ${pos}s on ${r.tm}:</span> ${r.mine.length ? r.mine.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button>`).join(', ') : `<span class="${MUTED}">none</span>`}</div>
+          <div><span class="font-bold">Top free agents:</span> ${r.fa.length ? r.fa.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button> <span class="${MUTED}">${fmt(V[p.id] || 0)}</span>`).join(', ') : `<span class="${MUTED}">none valued</span>`}</div></div>`;
+      const myBadge = r => (synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="You roster ${r.mine.map(p => p.name).join(', ')}">MY ${r.mine.length}</span>` : '');
+      const controls = `<div class="flex flex-wrap items-center gap-2 text-xs">
+          ${grp(SF_POS.map(x => pill('data-sfpos', x, SF.pos === x, x)).join(''), 'Position')}
+          ${grp([['this', 'This week'], ['next3', 'Next 3'], ['next4', 'Next 4'], ['ros', 'Rest of season'], ['playoffs', 'Playoffs']].map(([k, l]) => pill('data-sfpre', k, SF.preset === k, l)).join(''), 'Week window')}
+          <label class="inline-flex items-center gap-1"><select id="sfFrom" aria-label="From week" class="${selCls}">${wkOpts(lo)}</select>→<select id="sfTo" aria-label="To week" class="${selCls}">${wkOpts(hi)}</select></label>
+          ${grp(pill('data-sfmetric', 'pae', SF.metric === 'pae', 'PAE') + pill('data-sfmetric', 'fpa', SF.metric === 'fpa', 'Raw FPA'), 'Metric')}
+          ${grp(pill('data-sfform', 'full', SF.form === 'full', 'Season') + pill('data-sfform', 'last4', SF.form === 'last4', 'Last 4'), 'Defense form')}
+          ${grp(pill('data-sfdir', 'easy', SF.dir === 'easy', 'Easiest first') + pill('data-sfdir', 'tough', SF.dir === 'tough', 'Toughest first'), 'Sort')}
+          ${synced ? grp(pill('data-sfmine', '1', SF.mine, 'My players'), 'My players') : ''}
+        </div>
+        <div class="text-[11px] ${MUTED}">Weeks ${lo}–${hi} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ' Playoffs = Weeks 15–17 (sync a league for its own).' : ''}</div>`;
+      let body;
+      if (phone) {
+        body = `<div class="space-y-2">${show.map(r => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2">
+            <button type="button" data-sfteam="${r.tm}" class="w-full flex items-center gap-2 text-left cursor-pointer">
+              <span class="w-6 text-xs font-bold tabular-nums ${MUTED}">${r.rank ?? '—'}</span>
+              <span class="font-extrabold text-sm">${r.tm}</span>${myBadge(r)}
+              <span class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</span>
+              <span class="ml-auto px-1.5 rounded text-xs font-bold tabular-nums"${r.n ? ` data-heat${heatStyle(avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span>
+            </button>
+            <div class="mt-1.5 flex flex-wrap gap-1">${r.cells.map(c => `<div class="min-w-[3rem] px-1 py-0.5 rounded text-center" title="${esc(tipOf(c))}"${heatCell(c)}><div class="text-[8px] ${MUTED}">Wk ${c.w}</div>${cellHtml(c)}</div>`).join('')}</div>
+            ${SF.open === r.tm && synced ? detail(r) : ''}</div>`).join('')}</div>
+          ${!SF.mine && list.length > show.length ? `<button type="button" data-sfall="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${list.length}</button>` : ''}`;
+      } else {
+        const sticky = 'sticky z-10 bg-white dark:bg-[#171b21]';
+        body = `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="text-xs border-collapse">
+          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="${sticky} left-0 text-left px-2 py-1.5 min-w-[7.5rem]">Team</th><th class="${sticky} left-[7.5rem] px-1.5 text-right w-10">Rank</th><th class="${sticky} left-[10rem] px-1.5 text-right w-14 border-r border-[#e3e6eb] dark:border-[#2a3039]">Avg</th>${Array.from({ length: hi - lo + 1 }, (_, i) => `<th class="px-1 text-center min-w-[3.5rem]">Wk ${lo + i}</th>`).join('')}</tr></thead>
+          <tbody>${list.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]">
+            <td class="${sticky} left-0 px-2 py-1"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>
+            <td class="${sticky} left-[7.5rem] px-1.5 text-right tabular-nums font-bold">${r.rank ?? '—'}</td>
+            <td class="${sticky} left-[10rem] px-1.5 text-right tabular-nums font-bold border-r border-[#e3e6eb] dark:border-[#2a3039]"><span class="px-1 rounded"${r.n ? ` data-heat${heatStyle(avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span></td>
+            ${r.cells.map(c => `<td class="px-1 py-1 text-center" title="${esc(tipOf(c))}"${heatCell(c)}>${cellHtml(c)}</td>`).join('')}</tr>${SF.open === r.tm && synced ? `<tr><td colspan="${3 + hi - lo + 1}" class="px-2 pb-2"><div class="sticky left-2 max-w-[24rem]">${detail(r)}</div></td></tr>` : ''}`).join('')}</tbody></table></div>`;
+      }
+      pane.innerHTML = controls + (SF.mine && !list.length ? `<div class="p-3 text-xs ${MUTED}">You don't roster a ${pos} on an NFL team.</div>` : body);
+    }
+    document.addEventListener('change', e => {
+      if (e.target.id === 'sfFrom' || e.target.id === 'sfTo') { SF.preset = null; SF[e.target.id === 'sfFrom' ? 'from' : 'to'] = Number(e.target.value); renderStream(); }
+    });
+    document.addEventListener('click', e => {
+      if (!e.target.closest('#streamPane')) return;
+      const a = e.target.closest('[data-sfpos],[data-sfpre],[data-sfmetric],[data-sfform],[data-sfdir],[data-sfmine],[data-sfall],[data-sfteam]');
+      if (!a) return;
+      const d = a.dataset;
+      if (d.sfpos) SF.pos = d.sfpos;
+      else if (d.sfpre) SF.preset = d.sfpre;
+      else if (d.sfmetric) SF.metric = d.sfmetric;
+      else if (d.sfform) SF.form = d.sfform;
+      else if (d.sfdir) SF.dir = d.sfdir;
+      else if (d.sfmine) SF.mine = !SF.mine;
+      else if (d.sfall) SF.all = true;
+      else if (d.sfteam) SF.open = SF.open === d.sfteam ? null : d.sfteam;
+      renderStream();
+    });
     function renderStats() {
       const box = document.getElementById('statsBox');
       if (!box) return;
+      // Players | Stream Finder
+      STV.sub = STV.sub || 'players';
+      document.querySelectorAll('[data-statssub]').forEach(b => { const on = b.dataset.statssub === STV.sub; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
+      document.getElementById('statsPlayersPane')?.classList.toggle('hidden', STV.sub !== 'players');
+      document.getElementById('streamPane')?.classList.toggle('hidden', STV.sub !== 'stream');
+      if (STV.sub === 'stream') {
+        if (!STATS.index) { document.getElementById('streamPane').innerHTML = `<div class="p-4 text-xs ${MUTED}">${STATS.err || 'Loading stats…'}</div>`; statsLoad(); return; }
+        renderStream(); return;
+      }
       if (!STATS.index) { box.innerHTML = `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">${STATS.err || 'Loading stats…'}</div>`; statsLoad(); return; }
       const seasons = STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season);
       if (STV.season == null || !seasons.includes(STV.season)) STV.season = seasons[0];
@@ -6934,6 +7327,7 @@
       let t = null;
       document.getElementById('statsSearch')?.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { STV.q = e.target.value; STV.show = 50; renderStats(); }, 150); });
       document.getElementById('view-stats')?.addEventListener('click', e => {
+        const sb = e.target.closest('[data-statssub]'); if (sb) { STV.sub = sb.dataset.statssub; renderStats(); return; }
         const v = e.target.closest('[data-statsview]'); if (v) { STV.view = v.dataset.statsview; if (STV.view === 'week' && (STV.sort === 'ppg' || STV.sort === 'dxp')) STV.sort = 'pts'; if (STV.view !== 'week' && STV.sort === 'pts') STV.sort = 'ppg'; renderStats(); return; }
         const ps = e.target.closest('[data-statspos]'); if (ps) { STV.pos = ps.dataset.statspos; if (!['g', 'pts', 'ppg', 'name', 'val', 'xfpg', 'dxp'].includes(STV.sort)) STV.sort = STV.view === 'week' ? 'pts' : 'ppg'; STV.show = 50; renderStats(); return; }
         const so = e.target.closest('[data-statssort]'); if (so) { const k = so.dataset.statssort; if (STV.sort === k) STV.dir = -STV.dir; else { STV.sort = k; STV.dir = k === 'name' ? 1 : -1; } renderStats(); return; }
