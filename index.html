@@ -123,7 +123,7 @@
             <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
           </label>
           <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
-            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto starts from a default for each value source (KTC ×1.00, Blend ×0.50, FC ×0.15) and moves toward your league's recent trades as more uneven trades come in.">
+            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto starts from a default for each value source (KTC ×1.00, Blend ×0.50, FC ×0.15) and moves toward your league's recent trades as more uneven trades come in. Blend's Auto never goes below ×0.40 (×0.50 in leagues that start 8 or fewer).">
               <span>Value adj. <strong id="adjLbl" class="text-[#111827] dark:text-white">×1.00</strong></span>
               <input id="adjSlider" type="range" min="0" max="1.5" step="0.05" value="1" class="w-16 accent-blue-600 cursor-pointer" />
             </label>
@@ -693,7 +693,7 @@
         <details class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] px-3 py-2">
           <summary class="cursor-pointer font-bold">Show the math</summary>
           <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] font-mono text-[11px] leading-relaxed">
-            <li>Auto adj = start + (league fit − start) × uneven ÷ (uneven + 10). Start: KTC 1.00 · Blend 0.50 · FC 0.15.</li>
+            <li>Auto adj = start + (league fit − start) × uneven ÷ (uneven + 25). Start: KTC 1.00 · Blend 0.50 · FC 0.15. Blend's Auto never drops below 0.40 (0.50 in leagues that start 8 or fewer).</li>
             <li>Value adjustment: each asset's raw adjustment grows faster than its value (≈10% of value for depth, up to ≈42% for the best player); the side with the bigger raw total is credited the extra the other side would need to add.</li>
             <li>Spread % = (KTC − rank-matched FC) ÷ max(KTC, FC) × 100. Blank under 1,000 or when only one source lists him.</li>
             <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
@@ -3084,9 +3084,15 @@
     // ---- Auto value adjustment ----
     // Each source starts from its own default (KTC's calculator uses x1.00; FantasyCalc's steeper curve
     // already prices studs, so it starts near 0; Blend sits between) and moves toward this league's
-    // best fit by uneven / (uneven + 10): 5 uneven trades = a third of the way, 10 = half, 30 = three quarters.
+    // best fit by uneven / (uneven + 25): 10 uneven trades = under a third of the way, 25 = half, 75 = three quarters.
+    // Blend's Auto never drops below x0.40, or x0.50 in leagues that start 8 or fewer (fewer starters make studs worth
+    // more, not less; LFFL's 9 trades alone had pulled it to x0.26, Nov 29).
     const ADJ_PRIOR = { ktc: 1.0, blend: 0.5, fc: 0.15 };
-    const ADJ_SHRINK_N = 10;
+    const ADJ_SHRINK_N = 25;
+    function adjFloor(src) {
+      if (src !== 'blend') return 0;
+      return ((activeLeague.slots || []).length || 10) <= 8 ? 0.5 : 0.4;
+    }
     let AUTO_FIT = null; // { league, w, n, uneven, fit: { ktc, fc, blend } } (fit is {} when too few trades)
     const autoFitKey = () => `dtc_autoadj_${activeLeague.id}`;
     function loadAutoFit() {
@@ -3097,10 +3103,11 @@
       const prior = ADJ_PRIOR[src] ?? 1;
       const f = AUTO_FIT;
       const fit = f && f.league === activeLeague.id && (src !== 'blend' || f.w === st.w) ? f.fit[src] : null;
-      if (fit == null) return { k: prior, prior, fit: null, uneven: 0, n: f && f.league === activeLeague.id ? f.n : null };
+      const floor = adjFloor(src);
+      if (fit == null) return { k: Math.max(floor, prior), prior, fit: null, uneven: 0, n: f && f.league === activeLeague.id ? f.n : null, floor, floored: false };
       const u = f.uneven || 0;
-      const k = prior + (fit - prior) * u / (u + ADJ_SHRINK_N);
-      return { k: Math.round(k * 100) / 100, prior, fit, uneven: u, n: f.n };
+      const k0 = Math.round((prior + (fit - prior) * u / (u + ADJ_SHRINK_N)) * 100) / 100;
+      return { k: Math.max(floor, k0), prior, fit, uneven: u, n: f.n, floor, floored: k0 < floor };
     }
     function applyAutoAdj() { if (st.adjAuto) st.adj = autoAdjFor(st.src).k; }
     // Each source at its own adjustment: on Auto that's the source's own Auto value, on manual the slider for all
@@ -3118,7 +3125,7 @@
     }
     function autoAdjNote() {
       const a = autoAdjFor(st.src);
-      if (a.fit != null) return `fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'}`;
+      if (a.fit != null) return a.floored ? `floor ×${a.floor.toFixed(2)}; the fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'} is lower` : `fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'}`;
       if (a.n != null) return 'too few recent trades to fit — source default';
       return 'source default until league trades load';
     }
@@ -3192,7 +3199,7 @@
             <div>Median gap between sides: <strong>${cal.ktcMed.toFixed(1)}%</strong> at KTC’s setting (×1.00) · <strong>${cal.offMed.toFixed(1)}%</strong> with no adjustment · best fit <strong>×${cal.best.toFixed(2)}</strong> (${cal.bestMed.toFixed(1)}%).</div>
             <div class="text-[#5d6672] dark:text-[#98a2ae]">Only uneven trades (like 1-for-2) move with this setting: <strong>${cal.uneven}</strong> of the ${cal.n}${cal.uneven < 10 ? ' — too few to pin the setting down; treat the best fit as rough' : ''}. Graded on each source alone, KTC fits best at ×${cal.bestK.toFixed(2)} and FantasyCalc at ×${cal.bestF.toFixed(2)}.</div>
             <div class="text-[#5d6672] dark:text-[#98a2ae]">${Math.abs(cal.best - 1) <= 0.15 ? 'Your league trades about the way KTC’s adjustment expects.' : cal.best < 1 ? 'Your league pays less of a premium for studs than KTC assumes.' : 'Your league pays more of a premium for studs than KTC assumes.'} Accepted trades aren’t all fair, so treat this as a sanity check — a small sample can swing it.
-              ${(() => { const a = autoAdjFor(st.src); return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>×${a.k.toFixed(2)}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(starts at ×${a.prior.toFixed(2)} and moves ${a.fit != null ? Math.round(100 * a.uneven / (a.uneven + ADJ_SHRINK_N)) : 0}% of the way to the best fit, based on ${a.uneven} uneven trades)</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Apply best fit (Auto ×${a.k.toFixed(2)})</button>`}</span>`; })()}
+              ${(() => { const a = autoAdjFor(st.src); return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>×${a.k.toFixed(2)}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(starts at ×${a.prior.toFixed(2)} and moves ${a.fit != null ? Math.round(100 * a.uneven / (a.uneven + ADJ_SHRINK_N)) : 0}% of the way to the best fit, based on ${a.uneven} uneven trades${a.floor ? `; never below ×${a.floor.toFixed(2)} for Blend in a ${(activeLeague.slots || []).length || 10}-starter league` : ''})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Apply best fit (Auto ×${a.k.toFixed(2)})</button>`}</span>`; })()}
               ${Math.abs(st.adj - 1) > 0.001 || st.adjAuto ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
             <div class="pt-1 border-t border-blue-500/15"><strong>Which source fits your league best</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap on the same trades, adj. ×${st.adj.toFixed(2)} — lower = closer to what your league mates accept)</span></div>
             <div class="flex flex-wrap gap-1.5">${cal.sources.map((r, i) => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${i === 0 ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-800 dark:text-emerald-200' : 'border-[#e3e6eb] dark:border-[#2a3039]'}">${i === 0 ? '★ ' : ''}${esc(r.label)}: ${r.med.toFixed(1)}% · ${Math.round(r.fairShare * 100)}% graded fair</span>`).join('')}
@@ -6198,7 +6205,7 @@
         ['Values', 'KTC from ktc.json (daily); FantasyCalc from a daily 12-team cache, rank-matched onto KTC\'s scale; FC TEs get the TE lift KTC gives that player', 'Every tab'],
         ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
         ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two', 'Calculator, Finder'],
-        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · Blend ×0.50 · FC ×0.15, moved toward the league fit as uneven trades come in (math below)', 'Calculator, Finder, League'],
+        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · Blend ×0.50 · FC ×0.15, moved toward the league fit as uneven trades come in; Blend never below ×0.40, or ×0.50 in leagues that start 8 or fewer (math below)', 'Calculator, Finder, League'],
         ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
         ['Consensus caps', '2–3 sources say you lose → Coin flip at best. 1 source says you lose by more than Fair → Lean yes at best. Value line uses the median when sources split', 'Card, Finder'],
         ['2-year edge', 'Adjusted values, today and in 2 years', 'Card, Finder'],
