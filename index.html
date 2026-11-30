@@ -54,6 +54,9 @@
     .about-rules td, .about-rules th { border-bottom: 1px solid #eef0f3; vertical-align: top; }
     .dark .about-rules td, .dark .about-rules th { border-bottom-color: #232933; }
     .about-rules tr:last-child td { border-bottom: 0; }
+    /* League tab heat cells (Max PF, QB–TE): continuous red → yellow → green set per cell in --hc (r, g, b) */
+    .lg-heat { background: rgb(var(--hc)); color: #111827; }
+    .dark .lg-heat { background: rgba(var(--hc), 0.34); color: #f3f4f6; }
   </style>
 </head>
 <body class="bg-[#f4f6f9] dark:bg-[#0d1015] text-[#111827] dark:text-[#eef2f6] min-h-screen antialiased">
@@ -425,7 +428,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold">League Power Rankings &amp; Trade Partner Matcher</h2>
-            <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Auto-tagged by Contender/Rebuild status, weakest starting position, and next-draft 1st ownership. QB–TE columns rank each team's value at that position (green = top quarter, red = bottom quarter). Age is value-weighted (blue = youngest quarter, amber = oldest). Fit (0–100) scores how well a team's surpluses and needs complement yours; "you→WR" means you can send them WR value they lack. Max PF is what each team's best possible lineup scored; it shows true strength better than record. Win Now ranks each team's best lineup by FantasyCalc redraft (this-season) value, so rosters stacked with future value don't look like contenders. Click a column header to sort, or a row to expand.</p>
+            <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Auto-tagged by Contender/Rebuild status, weakest starting position, and next-draft 1st ownership. QB–TE columns rank each team's value at that position; QB–TE and Max PF are shaded red → yellow → green from lowest to highest in the league. Age is value-weighted (blue = youngest quarter, amber = oldest). Fit (0–100) scores how well a team's surpluses and needs complement yours; "you→WR" means you can send them WR value they lack. Max PF is what each team's best possible lineup scored; it shows true strength better than record. Win Now ranks each team's best lineup by FantasyCalc redraft (this-season) value, so rosters stacked with future value don't look like contenders. Click a column header to sort, or a row to expand.</p>
           </div>
           <div id="leagueFilterBar" class="inline-flex flex-wrap rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]">
             <button type="button" data-lfilter="ALL" class="lfilter-btn px-2.5 py-1.5 font-semibold cursor-pointer">All</button>
@@ -5063,6 +5066,9 @@
       const mpfRank = {}, nowRank = {};
       allRows.slice().sort((a, b) => (b.t.mpf || 0) - (a.t.mpf || 0)).forEach((x, i) => { mpfRank[x.o] = i + 1; });
       allRows.slice().sort((a, b) => (b.winNow || 0) - (a.winNow || 0)).forEach((x, i) => { nowRank[x.o] = i + 1; });
+      // Heat colors for Max PF and QB–TE: scaled on the whole league (not the filtered rows), by value, not rank
+      const mpfHeat = heatScale(allRows.filter(x => x.t.mpf > 0).map(x => x.t.mpf));
+      const posHeat = Object.fromEntries(['QB', 'RB', 'WR', 'TE'].map(pos => [pos, heatScale(allRows.map(x => Number(x.posTotals[pos]) || 0))]));
       const ages = allRows.map(x => x.age).filter(a => a != null).sort((a, b) => a - b);
       const youngCut = ages[Math.max(0, Math.ceil(ages.length * 0.25) - 1)];
       const oldCut = ages[Math.min(ages.length - 1, Math.floor(ages.length * 0.75))];
@@ -5199,11 +5205,10 @@
             </div>
           </td>
           <td class="hidden sm:table-cell py-2.5 pr-2 text-xs text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">${esc(r.t.r || '0-0')}</td>
-          <td class="hidden sm:table-cell py-2.5 px-1.5 text-right text-xs tabular-nums whitespace-nowrap" title="Max PF ${fmt(r.t.mpf || 0)} (best possible lineup every week) · actual PF ${fmt(r.t.pf || 0)}${r.t.mpf ? ` · ${Math.round(100 * (r.t.pf || 0) / r.t.mpf)}% of max` : ''}">${r.t.mpf ? `<span class="font-semibold ${mpfRank[r.o] <= topQ ? 'text-emerald-600 dark:text-emerald-400' : mpfRank[r.o] >= botQ ? 'text-rose-600 dark:text-rose-400' : ''}">${fmt(r.t.mpf)}</span><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">#${mpfRank[r.o]}</div>` : '—'}</td>
+          <td class="hidden sm:table-cell py-2.5 px-1.5 text-right text-xs tabular-nums whitespace-nowrap" title="Max PF ${fmt(r.t.mpf || 0)} (best possible lineup every week) · actual PF ${fmt(r.t.pf || 0)}${r.t.mpf ? ` · ${Math.round(100 * (r.t.pf || 0) / r.t.mpf)}% of max` : ''}">${r.t.mpf ? `<span class="lg-heat inline-block px-1.5 py-0.5 rounded-md font-semibold"${heatStyle(mpfHeat(r.t.mpf))}>${fmt(r.t.mpf)}</span><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">#${mpfRank[r.o]}</div>` : '—'}</td>
           ${['QB', 'RB', 'WR', 'TE'].map(pos => {
             const rk = posRanks[pos][r.o];
-            const c = rk <= topQ ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : rk >= botQ ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'text-[#5d6672] dark:text-[#98a2ae]';
-            return `<td class="py-2.5 px-1.5 text-center"><span class="inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-bold tabular-nums ${c}" title="${pos}: ${fmt(r.posTotals[pos])} value · #${rk} of ${nTeams}">#${rk}</span></td>`;
+            return `<td class="py-2.5 px-1.5 text-center"><span class="lg-heat inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-bold tabular-nums"${heatStyle(posHeat[pos](Number(r.posTotals[pos]) || 0))} title="${pos}: ${fmt(r.posTotals[pos])} value · #${rk} of ${nTeams}">#${rk}</span></td>`;
           }).join('')}
           <td class="hidden sm:table-cell py-2.5 px-1.5 text-center text-xs tabular-nums ${r.age == null ? '' : r.age <= youngCut ? 'text-sky-600 dark:text-sky-400 font-bold' : r.age >= oldCut ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}" title="Value-weighted roster age${r.age <= youngCut ? ' · one of the youngest rosters' : r.age >= oldCut ? ' · one of the oldest rosters' : ''}">${r.age == null ? '—' : r.age.toFixed(1)}</td>
           <td class="py-2.5 px-1.5 text-center">${r.o === ME ? '<span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">you</span>' : fit[r.o] ? `<div class="inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-extrabold tabular-nums ${fit[r.o].score >= 70 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : fit[r.o].score >= 40 ? 'text-blue-700 dark:text-blue-300' : 'text-[#5d6672] dark:text-[#98a2ae]'}" title="Fit with your roster (0-100, best partner = 100)">${fit[r.o].score}</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap mt-0.5">${fit[r.o].send ? `you→${fit[r.o].send}` : ''}${fit[r.o].send && fit[r.o].recv ? ' · ' : ''}${fit[r.o].recv ? `${fit[r.o].recv}→you` : ''}</div>` : '—'}</td>
@@ -6227,6 +6232,21 @@
     // ============================================================================
     const STATS = { index: null, files: {}, loading: {}, err: '' };
     const ST_HEAT = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];   // Profile Buckets' red / yellow / green
+    // t 0 (lowest) → 0.5 → 1 (highest): #E67C73 → #FFD666 → #57BB8A, interpolated in RGB (Google Sheets 3-stop scale)
+    function lerpHeatColor(t) {
+      const x = Math.max(0, Math.min(1, Number.isFinite(t) ? t : 0.5)) * 2, i = Math.min(1, Math.floor(x)), f = x - i;
+      const H = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];   // same stops as ST_HEAT (kept local: hoisting-safe)
+      return H[i].map((c, k) => Math.round(c + (H[i + 1][k] - c) * f));
+    }
+    // Min-max scale clamped to the 5th–95th percentile, so one tanking or stacked team doesn't wash out the rest;
+    // all-equal columns sit at the middle (yellow)
+    function heatScale(vals) {
+      const a = vals.filter(Number.isFinite).sort((x, y) => x - y);
+      const q = p => { if (!a.length) return 0; const h = (a.length - 1) * p, l = Math.floor(h); return a[l] + (a[Math.min(a.length - 1, l + 1)] - a[l]) * (h - l); };
+      const lo = q(0.05), hi = q(0.95);
+      return v => (hi - lo > 1e-9 ? (v - lo) / (hi - lo) : 0.5);
+    }
+    function heatStyle(t) { return ` style="--hc:${lerpHeatColor(t).join(',')}"`; }
     let STATS_HEAT_TOTALS = true;   // color totals by their per-game rate (hover shows it)
     const STV = { season: null, view: 'season', week: null, pos: 'ALL', owner: 'all', minG: 4, q: '', sort: 'ppg', dir: -1, open: null, show: 50 };
     async function statsLoad(y) {
