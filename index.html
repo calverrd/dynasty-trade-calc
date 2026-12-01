@@ -2362,7 +2362,8 @@
         // leagues (checked Nov 25; Dirty Double Dozen's 2025 bracket ran 3 one-week rounds). 1 / 2 are unverified guesses.
         playoffType: Number(d.settings?.playoff_round_type) || 0,   // 0 one week per round, 1 two-week final (assumed), 2 two weeks per round (assumed)
         playoffReseed: Number(d.settings?.playoff_seed_type) === 1,
-        losersType: Number(d.settings?.playoff_type) || 0,   // losers bracket: 0 = Toilet Bowl, 1 = Consolation
+        losersType: Number(d.settings?.playoff_type) || 0,
+        defSc: Object.fromEntries(Object.entries(sc).filter(([k, v]) => typeof v === 'number' && /^(pts_allow|yds_allow|sack$|int$|fum_rec$|ff$|safe$|blk_kick$|def_td$|def_2pt$|def_st_)/.test(k))),   // DEF scoring (Stream Finder D/ST)   // losers bracket: 0 = Toilet Bowl, 1 = Consolation
         startSlots: (d.roster_positions || []).filter(s => !['BN', 'IR', 'TAXI'].includes(s)),   // every starting slot, K / DEF included (Matchups box score)
         season: Number(d.season) || null,
         prevId: d.previous_league_id ? String(d.previous_league_id) : '',
@@ -6845,6 +6846,8 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Nov 30', 'Stats: Stream Finder D/ST (defenses to stream by schedule, in your league\'s DEF scoring; MY / FA where your league starts a DEF).'],
+      ['Nov 30', 'Stats: Stream Finder now defaults to Raw FPA, which out-predicted PAE over 3–4 week windows in a 10-season backtest. PAE is still one tap away.'],
       ['Nov 30', 'Stats: Stream Finder (NFL strength of schedule for QB / RB / WR / TE by week window, in your league\'s scoring).'],
       ['Nov 30', 'League: Matchups card (any week, your game first, win chances, playoff swing, median line, tap for the box score; playoff weeks labeled from Sleeper\'s brackets).'],
       ['Nov 30', 'League: week-by-week playoff odds trend (replayed from Sleeper\'s matchups). Profile Buckets: My roster card. Rookies: phone cards, ⓘ player card, Model B odds checkpoints (Wk 4 / Wk 8 / Now).'],
@@ -6892,7 +6895,8 @@
         ['KTC vs FC spread', 'Needs 1,000+ on both sources; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
         ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Likely rejected. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
-        ['Stream Finder', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed. Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced)', 'Stats → Stream Finder'],
+        ['Stream Finder D/ST', 'Rows are defenses to stream; cells grade the offense faced. Per team-game DEF points from play-by-play in the league\'s DEF scoring (standard Sleeper DEF scoring where the league doesn\'t start a DEF). Points allowed excludes interception / fumble-return TDs against that team\'s own offense; special-teams plays use the def_st_* keys. Checked against LFFL\'s real DEF scores, Weeks 1–12: 170 of 175 exact. MY / FA badges and filters only where the league starts a DEF', 'Stats → Stream Finder'],
+        ['Stream Finder', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed (the default: in a 2016–2026 backtest, season Raw FPA predicted the next 3–4 weeks better than PAE, Last 4 or median ranks; for a single week they tie). Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced)', 'Stats → Stream Finder'],
         ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation)', 'League'],
         ['Playoff trend', 'Opened on the League tab. Each week from Week 3: records and points rebuilt from Sleeper\'s matchups (commissioner overrides and the median game counted), today\'s rosters for Win Now, 500 runs; the last point is the card\'s 2,000-run number. Off if the rebuilt records don\'t match Sleeper\'s standings', 'League'],
         ['My roster (buckets)', 'Your players by position and bucket, from the same bucket lookup as the trade card; est. = not in the bucket sheet, placed by value tier', 'Profile Buckets'],
@@ -6960,7 +6964,7 @@
         const d = await (await fetch(`data/stats/${y}.json`, { cache: 'no-cache' })).json();
         const players = [];
         Object.entries(d.players).forEach(([gid, pl]) => players.push({ gid, n: pl.n, pos: pl.pos, sl: pl.sl || '', rows: pl.rows.map(r => statsRowObj(d.cols, r)) }));
-        STATS.files[y] = { season: d.season, final: d.final, weeks: d.weeks, built: d.built, players };
+        STATS.files[y] = { season: d.season, final: d.final, weeks: d.weeks, built: d.built, players, def: d.def && Array.isArray(d.def.rows) ? d.def.rows.map(r => Object.fromEntries(d.def.cols.map((c, i) => [c, r[i]]))) : null };
       } catch (e) { STATS.err = `Couldn’t load ${y} stats.`; }
       STATS.loading[y] = false;
       if (st.tab === 'stats') renderStats();
@@ -7020,8 +7024,47 @@
     // even when nobody at X scored (seeded from all rows, so a TE shutout is a 0, not a missing game). A defense's rating
     // is its average PAE (or raw points allowed) over the season or its last 4 games; rank 1 = toughest, 32 = easiest.
     // A team's window score averages its opponents' ratings over the selected weeks, byes skipped.
-    let SF = { pos: 'QB', preset: null, from: 1, to: 17, metric: 'pae', form: 'full', dir: 'easy', mine: false, all: false, open: null, cache: { key: '', d: null } };
+    // Sleeper's standard DEF scoring (unsynced; Apes and DDD carry the same keys in their own settings)
+    const DEF_STD_SC = { sack: 1, int: 2, fum_rec: 2, ff: 1, safe: 2, blk_kick: 2, def_td: 6, def_2pt: 0, def_st_td: 6, def_st_ff: 1, def_st_fum_rec: 1,
+      pts_allow_0: 10, pts_allow_1_6: 7, pts_allow_7_13: 4, pts_allow_14_20: 1, pts_allow_21_27: 0, pts_allow_28_34: -1, pts_allow_35p: -4 };
+    function defScoringNow() {
+      const lg = activeLeague, synced = owners.length > 0 && lg && lg.id;
+      const startsDef = !!(synced && (lg.startSlots || []).includes('DEF'));
+      const own = synced && lg.defSc && Object.keys(lg.defSc).length ? lg.defSc : null;
+      return { sc: own || DEF_STD_SC, startsDef, label: startsDef && own ? `${lg.name || 'your league'} DEF scoring` : 'Standard DEF scoring' };
+    }
+    // One team-game of DEF points. Special-teams plays use Sleeper's def_st_* keys (not st_td / st_ff / st_fum_rec,
+    // which are for players' own return plays); fum_rec_td is not added on top of def_td (checked against LFFL).
+    function defPoints(r, sc) {
+      const k = x => Number(sc[x]) || 0, pa = r.pa, ya = r.ya;
+      let pts = k('sack') * r.sack + k('int') * r.int + k('fum_rec') * r.fr + k('ff') * r.ff + k('def_td') * r.dtd + k('safe') * r.sfty
+        + k('blk_kick') * r.blk + k('def_2pt') * r.d2pt + k('def_st_td') * r.sttd + k('def_st_fum_rec') * r.stfr + k('def_st_ff') * r.stff;
+      pts += pa <= 0 ? k('pts_allow_0') : pa <= 6 ? k('pts_allow_1_6') : pa <= 13 ? k('pts_allow_7_13') : pa <= 20 ? k('pts_allow_14_20') : pa <= 27 ? k('pts_allow_21_27') : pa <= 34 ? k('pts_allow_28_34') : k('pts_allow_35p');
+      pts += ya < 100 ? k('yds_allow_0_100') : ya < 200 ? k('yds_allow_100_199') : ya < 300 ? k('yds_allow_200_299') : ya < 350 ? k('yds_allow_300_349') : ya < 400 ? k('yds_allow_350_399') : ya < 450 ? k('yds_allow_400_449') : ya < 500 ? k('yds_allow_450_499') : ya < 550 ? k('yds_allow_500_549') : k('yds_allow_550p');
+      return pts + k('pts_allow') * pa + k('yds_allow') * ya;
+    }
+    // D/ST ratings grade OFFENSES: for offense O's game against defense D, Allowed = D's DEF points; Expected = D's
+    // average in its other games; PAE = Allowed − Expected. Rank 1 = toughest offense to play a D/ST against.
+    function sfDefModel(F, sc) {
+      const key = `def|${F.season}|${F.weeks}|${JSON.stringify(sc)}`;
+      if (SF.dcache && SF.dcache.key === key) return SF.dcache.d;
+      const games = F.def.map(r => ({ w: r.w, d: teamKey(r.tm), o: teamKey(r.opp), pts: defPoints(r, sc) }));
+      const byD = {}; games.forEach(g => (byD[g.d] = byD[g.d] || []).push(g));
+      const lgAvg = games.length ? games.reduce((a, g) => a + g.pts, 0) / games.length : 0;
+      const off = {};
+      games.forEach(g => {
+        const others = byD[g.d].filter(x => x.w !== g.w);
+        const exp = others.length ? others.reduce((a, x) => a + x.pts, 0) / others.length : lgAvg;
+        (off[g.o] = off[g.o] || []).push({ w: g.w, fpa: g.pts, pae: g.pts - exp });
+      });
+      Object.values(off).forEach(L => L.sort((a, b) => a.w - b.w));
+      const d = { def: Object.fromEntries(Object.entries(off).map(([o, L]) => [o, { DST: L }])), weeks: F.weeks };
+      SF.dcache = { key, d };
+      return d;
+    }
+    let SF = { pos: 'QB', preset: null, from: 1, to: 17, metric: 'fpa', form: 'full', dir: 'easy', mine: false, all: false, open: null, cache: { key: '', d: null } };
     const SF_POS = ['QB', 'RB', 'WR', 'TE'];
+    const SF_PILLS = ['QB', 'RB', 'WR', 'TE', 'DST'];
     function leagueChampWeek() {   // the synced league's last playoff week (same rule as the Matchups card); 17 unsynced
       const lg = activeLeague;
       if (!lg || !lg.id || !owners.length) return { start: 15, end: 17 };
@@ -7067,9 +7110,15 @@
       if (SCHED.season !== cur) loadSched(cur);
       const sched = SCHED.season === cur ? SCHED.data : null;
       if (!sched) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${SCHED.loading ? 'Loading the NFL schedule…' : 'The NFL schedule could not be loaded from Sleeper.'}</div>`; if (!SCHED.loading) setTimeout(() => { if (SCHED.season !== cur) loadSched(cur); }, 0); return; }
+      const pos = SF.pos, phone = window.innerWidth < 640, isDst = pos === 'DST';
+      const dsc = isDst ? defScoringNow() : null;
+      if (isDst && !(F.def && F.def.length)) {
+        pane.innerHTML = `<div class="flex flex-wrap items-center gap-2 text-xs"><div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Position">${SF_PILLS.map(x => `<button type="button" data-sfpos="${x}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${SF.pos === x ? 'bg-blue-600 text-white' : ''}">${x === 'DST' ? 'D/ST' : x}</button>`).join('')}</div></div>
+          <div class="p-4 text-xs ${MUTED}">D/ST stats populate on the next stats refresh (the weekly stats build adds team-defense rows). QB, RB, WR and TE work now.</div>`;
+        return;
+      }
       const { sc } = statsScoringNow();
-      const M = sfModel(F, sc);
-      const pos = SF.pos, phone = window.innerWidth < 640;
+      const M = isDst ? sfDefModel(F, dsc.sc) : sfModel(F, sc);
       // weeks: this week = first week with a game after today; presets
       const t0 = new Date(), iso = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
       const futW = sched.filter(g => String(g.date) > iso).map(g => Number(g.week) || 99);
@@ -7093,14 +7142,15 @@
       const gameOf = (tm, w) => sched.find(g => Number(g.week) === w && (teamKey(g.home) === tm || teamKey(g.away) === tm));
       const byeOf = tm => { for (let w = 1; w <= 18; w++) if (sched.some(g => Number(g.week) === w) && !gameOf(tm, w)) return w; return null; };
       // my players at this position, by NFL team; top free agents there
-      const synced = owners.length > 0;
+      const synced = owners.length > 0 && !isDst || !!(isDst && dsc.startsDef);   // D/ST roster ties only where the league starts a DEF
       const mineBy = {}, faBy = {};
-      if (synced) P.forEach((p, i) => {
+      if (synced && !isDst) P.forEach((p, i) => {
         if (!p || p.pick || p.pos !== pos || !p.team) return;
         const tm = teamKey(p.team);
         if (OWN[i] === ME) (mineBy[tm] = mineBy[tm] || []).push(p);
         else if (!OWN[i]) (faBy[tm] = faBy[tm] || []).push(p);
       });
+      const defOwn = tm => (isDst ? SID_OWNER[tm] || SID_OWNER[{ LAR: 'LA' }[tm]] || null : null);
       const rows = teams.map(tm => {
         const cells = [];
         let sum = 0, n = 0;
@@ -7111,17 +7161,19 @@
           cells.push({ w, opp, away, r });
           if (r) { sum += r.v; n++; }
         }
+        if (isDst) { const o = synced ? defOwn(tm) : null; return { tm, cells, avg: n ? sum / n : null, n, bye: byeOf(tm), own: o, mine: synced && o === ME ? [{ name: `${tm} D/ST` }] : [], avail: synced && !o, fa: [] }; }
         return { tm, cells, avg: n ? sum / n : null, n, bye: byeOf(tm), mine: mineBy[tm] || [], fa: (faBy[tm] || []).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).slice(0, 3) };
       });
       rows.sort((a, b) => (a.n === 0) - (b.n === 0) || (SF.dir === 'easy' ? b.avg - a.avg : a.avg - b.avg) || a.tm.localeCompare(b.tm));
       rows.forEach((r, i) => { r.rank = r.n ? i + 1 : null; });
-      const list = SF.mine && synced ? rows.filter(r => r.mine.length) : rows;
+      const list = SF.mine && synced ? rows.filter(r => r.mine.length) : SF.avail && synced && isDst ? rows.filter(r => r.avail) : rows;
       const show = phone && !SF.all && !SF.mine ? list.slice(0, 12) : list;
       const avgT = heatScale(rows.filter(r => r.n).map(r => r.avg));
       const fmt1 = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
       const valTxt = v => (SF.metric === 'pae' ? fmt1(v) : v.toFixed(1));
       const formTxt = SF.form === 'last4' ? 'last 4 games' : 'season';
-      const tipOf = c => c.bye ? `Week ${c.w}: bye` : !c.r ? `Week ${c.w}: ${c.away ? '@' : 'vs '}${c.opp} (no ${pos} data for this defense yet)` :
+      const tipOf = c => c.bye ? `Week ${c.w}: bye` : !c.r ? `Week ${c.w}: ${c.away ? '@' : 'vs '}${c.opp} (no ${isDst ? 'D/ST' : pos} data yet)` : isDst ?
+        `Week ${c.w}: ${c.away ? '@' : 'vs '}${c.opp} · #${c.r.rk} offense vs D/ST · ${SF.metric === 'pae' ? `${fmt1(c.r.v)} PAE` : `${c.r.v.toFixed(1)} D/ST pts allowed`} a game (${formTxt}, ${c.r.n} game${c.r.n === 1 ? '' : 's'}; ${nD} = easiest)` :
         `Week ${c.w}: ${c.away ? '@' : 'vs '}${c.opp}. ${c.opp} allows ${SF.metric === 'pae' ? `${fmt1(c.r.v)} ${pos} pts vs expectation` : `${c.r.v.toFixed(1)} ${pos} pts`} a game (${formTxt}, ${c.r.n} game${c.r.n === 1 ? '' : 's'}); rank ${c.r.rk} of ${nD} (${nD} = easiest)`;
       const cellHtml = c => c.bye ? `<div class="text-[10px] font-bold ${MUTED}">BYE</div>` : !c.r ? `<div class="text-[10px]">${c.away ? '@' : ''}${c.opp}</div>` :
         `<div class="text-[10px] font-bold leading-tight">${c.away ? '@' : ''}${c.opp}</div><div class="text-[9px] leading-tight tabular-nums">${c.r.rk} · ${valTxt(c.r.v)}</div>`;
@@ -7131,20 +7183,21 @@
       const wkOpts = sel => Array.from({ length: 18 }, (_, i) => `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>Wk ${i + 1}</option>`).join('');
       const selCls = 'bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold';
       const small = (M.weeks || 0) <= 3;
-      const detail = r => `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px] space-y-1">
+      const detail = r => isDst ? `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px]">${r.own ? `<span class="font-bold">${r.tm} D/ST</span> is on ${r.own === ME ? 'your roster' : esc((T[r.own] && T[r.own].n) || r.own)}.` : `<span class="font-bold">${r.tm} D/ST</span> is available.`}</div>` : `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px] space-y-1">
           <div><span class="font-bold">Your ${pos}s on ${r.tm}:</span> ${r.mine.length ? r.mine.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button>`).join(', ') : `<span class="${MUTED}">none</span>`}</div>
           <div><span class="font-bold">Top free agents:</span> ${r.fa.length ? r.fa.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button> <span class="${MUTED}">${fmt(V[p.id] || 0)}</span>`).join(', ') : `<span class="${MUTED}">none valued</span>`}</div></div>`;
-      const myBadge = r => (synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="You roster ${r.mine.map(p => p.name).join(', ')}">MY ${r.mine.length}</span>` : '');
+      const myBadge = r => (isDst ? (synced && r.mine.length ? '<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="Your D/ST">MY</span>' : synced && r.avail ? '<span class="ml-1 px-1 rounded bg-emerald-600 text-white text-[9px] font-bold" title="Not on any roster in this league">FA</span>' : '')
+        : synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="You roster ${r.mine.map(p => p.name).join(', ')}">MY ${r.mine.length}</span>` : '');
       const controls = `<div class="flex flex-wrap items-center gap-2 text-xs">
-          ${grp(SF_POS.map(x => pill('data-sfpos', x, SF.pos === x, x)).join(''), 'Position')}
+          ${grp(SF_PILLS.map(x => pill('data-sfpos', x, SF.pos === x, x === 'DST' ? 'D/ST' : x)).join(''), 'Position')}
           ${grp([['this', 'This week'], ['next3', 'Next 3'], ['next4', 'Next 4'], ['ros', 'Rest of season'], ['playoffs', 'Playoffs']].map(([k, l]) => pill('data-sfpre', k, SF.preset === k, l)).join(''), 'Week window')}
           <label class="inline-flex items-center gap-1"><select id="sfFrom" aria-label="From week" class="${selCls}">${wkOpts(lo)}</select>→<select id="sfTo" aria-label="To week" class="${selCls}">${wkOpts(hi)}</select></label>
-          ${grp(pill('data-sfmetric', 'pae', SF.metric === 'pae', 'PAE') + pill('data-sfmetric', 'fpa', SF.metric === 'fpa', 'Raw FPA'), 'Metric')}
+          ${grp(pill('data-sfmetric', 'fpa', SF.metric === 'fpa', 'Raw FPA') + pill('data-sfmetric', 'pae', SF.metric === 'pae', 'PAE'), 'Metric')}
           ${grp(pill('data-sfform', 'full', SF.form === 'full', 'Season') + pill('data-sfform', 'last4', SF.form === 'last4', 'Last 4'), 'Defense form')}
           ${grp(pill('data-sfdir', 'easy', SF.dir === 'easy', 'Easiest first') + pill('data-sfdir', 'tough', SF.dir === 'tough', 'Toughest first'), 'Sort')}
-          ${synced ? grp(pill('data-sfmine', '1', SF.mine, 'My players'), 'My players') : ''}
+          ${synced ? grp(pill('data-sfmine', '1', SF.mine, isDst ? 'My D/ST' : 'My players') + (isDst ? pill('data-sfavail', '1', SF.avail, 'Available') : ''), 'Roster filter') : ''}
         </div>
-        <div class="text-[11px] ${MUTED}">Weeks ${lo}–${hi} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ' Playoffs = Weeks 15–17 (sync a league for its own).' : ''}</div>`;
+        <div class="text-[11px] ${MUTED}">${isDst ? `Weeks ${lo}–${hi} · D/ST · rows are defenses to stream; cells grade the offense they face: ${SF.metric === 'pae' ? 'D/ST points above expectation that offense gives up (what each defense scored against it, minus that defense\'s average in its other games)' : 'D/ST points that offense gives up per game'}, ${formTxt} offense, ${dsc.label}. Cells: opponent, offense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points'}. Data through Week ${M.weeks}.` : `Weeks ${lo}–${hi} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ' Playoffs = Weeks 15–17 (sync a league for its own).' : ''}`}</div>`;
       let body;
       if (phone) {
         body = `<div class="space-y-2">${show.map(r => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2">
@@ -7167,22 +7220,23 @@
             <td class="${sticky} left-[10rem] px-1.5 text-right tabular-nums font-bold border-r border-[#e3e6eb] dark:border-[#2a3039]"><span class="px-1 rounded"${r.n ? ` data-heat${heatStyle(avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span></td>
             ${r.cells.map(c => `<td class="px-1 py-1 text-center" title="${esc(tipOf(c))}"${heatCell(c)}>${cellHtml(c)}</td>`).join('')}</tr>${SF.open === r.tm && synced ? `<tr><td colspan="${3 + hi - lo + 1}" class="px-2 pb-2"><div class="sticky left-2 max-w-[24rem]">${detail(r)}</div></td></tr>` : ''}`).join('')}</tbody></table></div>`;
       }
-      pane.innerHTML = controls + (SF.mine && !list.length ? `<div class="p-3 text-xs ${MUTED}">You don't roster a ${pos} on an NFL team.</div>` : body);
+      pane.innerHTML = controls + (!list.length && (SF.mine || SF.avail) ? `<div class="p-3 text-xs ${MUTED}">${isDst ? (SF.mine ? 'You don\'t roster a D/ST.' : 'No available D/ST.') : `You don't roster a ${pos} on an NFL team.`}</div>` : body);
     }
     document.addEventListener('change', e => {
       if (e.target.id === 'sfFrom' || e.target.id === 'sfTo') { SF.preset = null; SF[e.target.id === 'sfFrom' ? 'from' : 'to'] = Number(e.target.value); renderStream(); }
     });
     document.addEventListener('click', e => {
       if (!e.target.closest('#streamPane')) return;
-      const a = e.target.closest('[data-sfpos],[data-sfpre],[data-sfmetric],[data-sfform],[data-sfdir],[data-sfmine],[data-sfall],[data-sfteam]');
+      const a = e.target.closest('[data-sfpos],[data-sfpre],[data-sfmetric],[data-sfform],[data-sfdir],[data-sfmine],[data-sfavail],[data-sfall],[data-sfteam]');
       if (!a) return;
       const d = a.dataset;
-      if (d.sfpos) SF.pos = d.sfpos;
+      if (d.sfpos) { SF.pos = d.sfpos; if (SF.pos !== 'DST') SF.avail = false; SF.open = null; }
       else if (d.sfpre) SF.preset = d.sfpre;
       else if (d.sfmetric) SF.metric = d.sfmetric;
       else if (d.sfform) SF.form = d.sfform;
       else if (d.sfdir) SF.dir = d.sfdir;
-      else if (d.sfmine) SF.mine = !SF.mine;
+      else if (d.sfmine) { SF.mine = !SF.mine; if (SF.mine) SF.avail = false; }
+      else if (d.sfavail) { SF.avail = !SF.avail; if (SF.avail) SF.mine = false; }
       else if (d.sfall) SF.all = true;
       else if (d.sfteam) SF.open = SF.open === d.sfteam ? null : d.sfteam;
       renderStream();
