@@ -2812,6 +2812,17 @@
     // page's own bucket table when the bucket is in it (same numbers as the matrix), else from the hub. Open by default
     // on desktop, collapsed on phones so the matrix stays near the top; the user's own toggle sticks after that.
     let MINE_OPEN = null;
+    // hit-rate bar under each bucket: green share = hit %, colored by how good it is; repeat % alongside
+    function hitBar(hit, rep) {
+      const h0 = Number(hit), ok = Number.isFinite(h0), h = ok ? Math.round(h0) : 0, w = ok ? Math.max(0, Math.min(100, h0)) : 0;   // color by the shown (rounded) rate
+      const col = !ok ? '#94a3b8' : h >= 40 ? '#10b981' : h >= 20 ? '#84cc16' : h >= 10 ? '#f59e0b' : '#f43f5e';   // inline so it never depends on a generated class
+      const r = Number(rep);
+      return `<div class="basis-full flex items-center gap-2" title="Hit rate ${ok ? Math.round(h) + '%' : 'unknown'}${Number.isFinite(r) ? ` · repeat ${Math.round(r)}%` : ''}">
+        <div class="relative h-2.5 flex-1 max-w-[14rem] rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="absolute inset-y-0 left-0 rounded-full" style="width:${w}%;background:${col}"></div></div>
+        <span class="text-[11px] font-bold tabular-nums text-slate-700 dark:text-slate-200">${ok ? Math.round(h) + '% hit' : '— hit'}</span>
+        <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${Number.isFinite(r) ? Math.round(r) + '% repeat' : ''}</span>
+      </div>`;
+    }
     function renderMine() {
       const sec = document.getElementById('mineSection');
       if (!sec) return;
@@ -2834,14 +2845,15 @@
         return `<div class="space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${pos} · ${rs.reduce((t, r) => t + r.ps.length, 0)}</div>
           ${rs.map(r => `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1.5 border-t border-slate-100 dark:border-slate-800">
             ${r.bk ? `<button type="button" data-open-bucket="${esc(r.bk.id)}" class="font-bold text-xs text-sky-700 dark:text-sky-300 hover:underline cursor-pointer">${esc(r.b)}</button>` : `<span class="font-bold text-xs">${esc(r.b)}</span>`}
-            <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${r.ps.length} · ${f1(r.hit)} hit · ${f1(r.rep)} repeat</span>
+            <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${r.ps.length} player${r.ps.length === 1 ? '' : 's'}</span>
+            ${hitBar(r.hit, r.rep)}
             <span class="basis-full sm:basis-auto flex flex-wrap gap-1">${r.ps.sort((a, b) => b.v - a.v).map(p => `<button type="button" ${r.bk ? `data-open-bucket="${esc(r.bk.id)}"` : ''} class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 ${r.bk ? 'hover:bg-blue-500/20 cursor-pointer' : ''}" title="${esc(p.n)}: ${esc(r.b)}${p.guess ? ' (estimated from his value tier: not in the bucket sheet)' : ''}">${esc(p.n)}${p.guess ? ' <span class="opacity-70 font-normal">est.</span>' : ''}</button>`).join('')}</span>
           </div>`).join('')}</div>`;
       }).join('');
       sec.innerHTML = `<details id="mineDetails" ${MINE_OPEN ? 'open' : ''}>
         <summary class="cursor-pointer select-none"><span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">My roster</span>
           <span class="ml-1 text-xs text-slate-600 dark:text-slate-400">${mine.length} players in ${rows.length} buckets${est ? ` · ${est} est.` : ''}${LEAGUE.league ? ` · ${esc(LEAGUE.league)}` : ''}</span></summary>
-        <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">The same bucket the trade card and chart use for each of your players. Hit and repeat rates are the bucket's (tap a bucket or player to open it). <b>est.</b> = not in the bucket sheet, placed by his value tier.</p>
+        <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">The same bucket the trade card and chart use for each of your players. The bar under each bucket is its hit rate (green 40%+, lime 20%+, amber 10%+, red under 10%), with its repeat rate beside it; tap a bucket or player to open it. <b>est.</b> = not in the bucket sheet, placed by his value tier.</p>
         <div class="mt-2 grid gap-3 sm:grid-cols-2">${body}</div>
       </details>`;
       sec.querySelector('#mineDetails').addEventListener('toggle', e => { MINE_OPEN = e.target.open; });
