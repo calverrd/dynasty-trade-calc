@@ -42,6 +42,9 @@
     .dark .pos-PICK { background: rgba(139, 92, 246, 0.22); color: #a78bfa; }
     /* Phones: once you scroll, the header keeps only the title row and the tabs (league, source and sliders come back at the top) */
     @media (max-width: 639px) { header.hdr-compact [data-hdr-extra] { display: none !important; } }
+    /* Phones: the header is fixed and the page keeps its full height as padding, so collapsing it never moves the page
+       (in-flow, the ~200px collapse shoved content up, the scroll fell back under the threshold and it snapped open again) */
+    @media (max-width: 639px) { header { position: fixed !important; top: 0; left: 0; right: 0; } body { padding-top: var(--hdr-full, 0px); } }
     /* How it works rules table: pinned Rule column with an opaque background so scrolled cells don't show through */
     .about-rules .about-pin { position: sticky; left: 0; z-index: 1; background: #fff; box-shadow: inset -1px 0 #e3e6eb; min-width: 128px; max-width: 150px; }
     .dark .about-rules .about-pin { background: #171b21; box-shadow: inset -1px 0 #2a3039; }
@@ -7776,14 +7779,30 @@
     function wireEvents() {
       // phone header: compact after scrolling down, full again near the top (gap between the two avoids flicker)
       const hdr = document.querySelector('header');
+      // full and compact header heights (phones): the page is padded by the full height, so the header opens again only
+      // where the padding would otherwise show as a gap, and collapses a little past that (no layout change either way)
+      let hdrFull = 0, hdrCompact = 0;
+      const hdrMeasure = () => {
+        if (!hdr) return;
+        if (window.innerWidth >= 640) { document.documentElement.style.setProperty('--hdr-full', '0px'); return; }
+        const was = hdr.classList.contains('hdr-compact');
+        hdr.classList.remove('hdr-compact'); const full = hdr.offsetHeight;
+        hdr.classList.add('hdr-compact'); const comp = hdr.offsetHeight;
+        if (!was) hdr.classList.remove('hdr-compact');
+        if (full !== hdrFull) { hdrFull = full; document.documentElement.style.setProperty('--hdr-full', `${full}px`); }
+        hdrCompact = comp;
+      };
       const hdrSync = () => {
         if (!hdr) return;
         if (window.innerWidth >= 640) { hdr.classList.remove('hdr-compact'); return; }
-        if (window.scrollY > 120) hdr.classList.add('hdr-compact');
-        else if (window.scrollY < 24) hdr.classList.remove('hdr-compact');
+        const gap = Math.max(24, hdrFull - hdrCompact);
+        if (window.scrollY > gap + 40) hdr.classList.add('hdr-compact');
+        else if (window.scrollY < gap) hdr.classList.remove('hdr-compact');
       };
+      hdrMeasure();
       window.addEventListener('scroll', hdrSync, { passive: true });
-      window.addEventListener('resize', hdrSync);
+      window.addEventListener('resize', () => { hdrMeasure(); hdrSync(); });
+      try { new ResizeObserver(() => { const before = hdrFull; hdrMeasure(); if (before !== hdrFull) hdrSync(); }).observe(hdr); } catch (e) {}   // header grows after a league syncs
       document.querySelectorAll('[data-tab]').forEach(a => {
         a.addEventListener('click', e => {
           e.preventDefault();
