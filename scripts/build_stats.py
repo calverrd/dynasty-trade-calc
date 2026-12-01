@@ -10,6 +10,9 @@ past seasons only), ffopportunity expected points (xFP, optional) and the Dynast
 (gsis -> Sleeper ID).
 
 Writes OUT_DIR/YYYY.json (one row per player per regular-season game, QB/RB/WR/TE) and OUT_DIR/index.json.
+Each season file also carries a small "def" block: one row per team per game with the team-defense stats Sleeper's
+DEF scoring uses (counted from play-by-play; nflverse stats_team only for net yards allowed), for the Stream
+Finder's D/ST view. Optional: if play-by-play is missing the players are written as usual, without "def".
 Raw box-score stats only: fantasy points are scored in the browser with each league's own Sleeper
 scoring_settings, so per-game bonuses (100-yard games, 50+ yard TDs) are counted from these rows.
 
@@ -44,6 +47,7 @@ EXTRA = {
     "pbp": lambda y: f"{REL}/pbp/play_by_play_{y}.csv.gz",
     "part": lambda y: f"{REL}/pbp_participation/pbp_participation_{y}.csv",
     "ep": lambda y: f"https://github.com/ffverse/ffopportunity/releases/download/latest-data/ep_weekly_{y}.csv",
+    "team": lambda y: f"{REL}/stats_team/stats_team_week_{y}.csv",
 }
 IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
 os.makedirs(OUT, exist_ok=True)
@@ -127,6 +131,101 @@ def old_file(y):
             return json.load(f)
     except Exception:
         return None
+
+
+DEF_COLS = ["w", "tm", "opp", "pa", "ya", "sack", "int", "fr", "ff", "dtd", "sfty", "blk", "d2pt", "sttd", "stfr", "stff"]
+ST_PLAYS = ("punt", "kickoff", "field_goal", "extra_point")
+
+
+def build_def(pbp_gz, team_csv=None):
+    """One row per team per regular-season game: the stats Sleeper's DEF scoring uses, counted from play-by-play.
+
+    Defense and special teams are kept apart because Sleeper scores a DEF's special-teams plays with separate keys
+    (def_st_td / def_st_fum_rec / def_st_ff; LFFL sets them to 0). Checked Nov 30 against LFFL's real DEF scores,
+    Weeks 1-12: 170 of 175 exact.
+    pa:   opponent's final score minus 6 for each interception / fumble-return TD scored against this team's own
+          offense (Sleeper doesn't charge those to the D/ST; the PAT or 2-pt try after them still counts, and
+          special-teams return TDs count).
+    ya:   opponent's net yards: passing - |sack yards| + rushing (nflverse stats_team; play-by-play net yards when
+          that file is missing).
+    sack, int, fr (fumble recoveries), ff (forced fumbles), dtd (return TDs off the opponent's offense), sfty, blk
+    (blocked punts / FGs / PATs), d2pt (defensive 2-point returns); sttd / stfr / stff: return TDs, fumble
+    recoveries and forced fumbles on kicks and punts.
+    """
+    use = ["game_id", "week", "season_type", "home_team", "away_team", "posteam", "defteam", "play_type", "sack",
+           "interception", "fumble_lost", "touchdown", "td_team", "fumbled_1_team", "fumble_recovery_1_team",
+           "forced_fumble_player_1_team", "forced_fumble_player_2_team", "safety", "punt_blocked",
+           "field_goal_result", "extra_point_result", "defensive_two_point_conv", "yards_gained", "two_point_attempt",
+           "total_home_score", "total_away_score"]
+    p = pd.read_csv(pbp_gz, usecols=lambda c: c in use, low_memory=False)
+    p = p[p.season_type == "REG"].copy()
+    if p.empty:
+        return None
+    tm = lambda s: TEAM.get(s, s) if isinstance(s, str) else s
+    for c in ("home_team", "away_team", "posteam", "defteam", "td_team", "fumbled_1_team", "fumble_recovery_1_team",
+              "forced_fumble_player_1_team", "forced_fumble_player_2_team"):
+        if c in p.columns:
+            p[c] = p[c].map(tm)
+    fin = p.groupby("game_id").agg(week=("week", "max"), home=("home_team", "first"), away=("away_team", "first"),
+                                   hs=("total_home_score", "max"), aws=("total_away_score", "max")).reset_index()
+    z = lambda: dict(sack=0, int=0, fr=0, ff=0, dtd=0, sfty=0, blk=0, d2pt=0, sttd=0, stfr=0, stff=0, turn=0, nety=0)
+    acc = {}
+    side = lambda w, t: acc.setdefault((int(w), t), z())
+    col = lambda r, c: getattr(r, c, None)
+    for r in p.itertuples(index=False):
+        pos, d, w = col(r, "posteam"), col(r, "defteam"), r.week
+        if not isinstance(pos, str) or not isinstance(d, str):
+            continue
+        st = col(r, "play_type") in ST_PLAYS
+        if col(r, "play_type") in ("pass", "run") and col(r, "two_point_attempt") != 1:
+            side(w, pos)["nety"] += num(col(r, "yards_gained"))
+        if not st and col(r, "sack") == 1:
+            side(w, d)["sack"] += 1
+        if col(r, "interception") == 1:
+            side(w, d)["int"] += 1
+        fb, rec = col(r, "fumbled_1_team"), col(r, "fumble_recovery_1_team")
+        if isinstance(rec, str) and isinstance(fb, str) and rec != fb:
+            side(w, rec)["stfr" if st else "fr"] += 1
+        for c in ("forced_fumble_player_1_team", "forced_fumble_player_2_team"):
+            ft = col(r, c)
+            if isinstance(ft, str) and ft != fb:
+                side(w, ft)["stff" if st else "ff"] += 1
+        td = col(r, "td_team")
+        if col(r, "touchdown") == 1 and isinstance(td, str) and td != pos:
+            if st:
+                side(w, td)["sttd"] += 1
+            else:
+                side(w, td)["dtd"] += 1
+                if col(r, "interception") == 1 or col(r, "fumble_lost") == 1:
+                    side(w, pos)["turn"] += 1   # charged to the offense that gave it up: comes out of its D/ST's pa
+        if col(r, "safety") == 1 and not st:
+            side(w, d)["sfty"] += 1
+        if col(r, "punt_blocked") == 1 or col(r, "field_goal_result") == "blocked" or col(r, "extra_point_result") == "blocked":
+            side(w, d)["blk"] += 1
+        if col(r, "defensive_two_point_conv") == 1:
+            side(w, d)["d2pt"] += 1
+    ya = {}
+    if team_csv:
+        try:
+            t = pd.read_csv(team_csv, low_memory=False)
+            t = t[t.season_type == "REG"]
+            for r in t.itertuples(index=False):
+                ya[(int(r.week), tm(r.team))] = num(r.passing_yards) - abs(num(r.sack_yards_lost)) + num(r.rushing_yards)
+        except Exception as e:  # noqa: BLE001
+            print(f"  (stats_team unreadable, yards from play-by-play: {e})")
+    rows = []
+    for g in fin.itertuples(index=False):
+        if pd.isna(g.hs) or pd.isna(g.aws):
+            continue
+        for team, opp, opp_pts in ((g.home, g.away, g.aws), (g.away, g.home, g.hs)):
+            w = int(g.week)
+            a, o = acc.get((w, team), z()), acc.get((w, opp), z())
+            rows.append([w, team, opp, num(opp_pts) - 6 * a["turn"], ya.get((w, opp), o["nety"]), a["sack"], a["int"], a["fr"],
+                         a["ff"], a["dtd"], a["sfty"], a["blk"], a["d2pt"], a["sttd"], a["stfr"], a["stff"]])
+    rows.sort(key=lambda x: (x[0], x[1]))
+    print(f"  def: {len(rows)} team-games from play-by-play; {sum(v['turn'] for v in acc.values())} interception / "
+          f"fumble-return TDs taken out of points allowed; yards from {'stats_team' if ya else 'play-by-play'}")
+    return {"cols": DEF_COLS, "rows": rows} if rows else None
 
 
 def build(y):
@@ -246,8 +345,18 @@ def build(y):
         if pid in sleeper:
             o["sl"] = sleeper[pid]
         players[pid] = o
-    return {"season": y, "final": FINAL.get(y, False), "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
-            "weeks": int(d.w.max()) if len(d) else 0, "cols": COLS, "players": players}
+    out = {"season": y, "final": FINAL.get(y, False), "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+           "weeks": int(d.w.max()) if len(d) else 0, "cols": COLS, "players": players}
+    # team defense (D/ST Stream Finder): optional, never blocks the players
+    try:
+        if os.path.exists(pbp_path):
+            team_path = os.path.join(RAW, f"stats_team_week_{y}.csv")
+            dfb = build_def(pbp_path, team_path if get(EXTRA["team"](y), team_path, optional=True) else None)
+            if dfb:
+                out["def"] = dfb
+    except Exception as e:  # noqa: BLE001
+        print(f"  (def block skipped: {e})")
+    return out
 
 
 def check(y, new, old):
