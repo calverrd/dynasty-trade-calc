@@ -347,7 +347,7 @@ def build(y):
         players[pid] = o
     out = {"season": y, "final": FINAL.get(y, False), "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
            "weeks": int(d.w.max()) if len(d) else 0, "cols": COLS, "players": players}
-    # team defense (D/ST Stream Finder): optional, never blocks the players
+    # team defense (D/ST Schedule Edge): optional, never blocks the players
     try:
         if os.path.exists(pbp_path):
             team_path = os.path.join(RAW, f"stats_team_week_{y}.csv")
