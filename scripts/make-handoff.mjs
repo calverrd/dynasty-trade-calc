@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Build gemini-handoff.md: one file with the site's code plus small samples of every data file,
 // so an outside reviewer sees the real code and field names without megabytes of raw data.
-// Usage: node scripts/make-handoff.mjs [repoRoot] [outFile] [--pages]
+// Usage: node scripts/make-handoff.mjs [repoRoot] [outBase.md] [--pages]
+// Writes <outBase>-backend.md and <outBase>-ui-N.md (index.html split at section boundaries, about 280 KB max each).
 // The output is gitignored. Nothing here talks to the network.
 import fs from 'fs';
 import path from 'path';
@@ -63,7 +64,22 @@ function listData() {
   };
   walk(ROOT, false);
   walk(path.join(ROOT, 'data'), true);
-  return out.sort();
+  // folders of same-shape files (data/fc variants, one stats file per season, the daily signal log): keep the
+  // manifest / index plus the newest 1-2 files, and note how many were skipped
+  const byDir = {};
+  out.forEach(p => { (byDir[path.dirname(p)] = byDir[path.dirname(p)] || []).push(p); });
+  const keep = [], skipped = {};
+  for (const [dir, L] of Object.entries(byDir)) {
+    if (dir === ROOT || dir === path.join(ROOT, 'data') || L.length <= 3) { keep.push(...L); continue; }
+    const meta = L.filter(p => /(manifest|index)\.json$/.test(p));
+    const rest = L.filter(p => !meta.includes(p)).sort();
+    const pref = rest.filter(p => /fc-sf-ppr1-none\.json$/.test(p));
+    const newest = pref.length ? pref : rest.slice(-2);
+    keep.push(...meta, ...newest);
+    skipped[rel(dir)] = { total: L.length, shown: meta.length + newest.length };
+  }
+  listData.skipped = skipped;
+  return keep.sort();
 }
 
 // Keep the shape, cut the bulk: arrays -> first 2 items (+ count), objects with many keys -> first 3 keys (+ count),
@@ -104,39 +120,68 @@ function dataBlock(p) {
 
 const fence = p => (p.endsWith('.py') ? 'python' : /\.ya?ml$/.test(p) ? 'yaml' : p.endsWith('.html') ? 'html' : 'javascript');
 
-const commit = git('rev-parse --short HEAD') || git('rev-parse --short origin/main') || 'unknown';
+const commit = process.env.HANDOFF_COMMIT || git('rev-parse --short HEAD') || git('rev-parse --short origin/main') || 'unknown';
 const dirty = git('status --porcelain') ? ' (working tree has uncommitted changes)' : '';
 const code = listCode();
 const data = listData();
 
-let md = `# Dynasty trade calc: handoff for review
+const MAX = 280 * 1024;   // per file, so one upload never clips
+const header = part => `# Dynasty trade calc: handoff for review (${part})
 
 - Repo: calverrd/dynasty-trade-calc, live at https://calverrd.github.io/dynasty-trade-calc
 - Commit: ${commit}${dirty}
 - Built: ${new Date().toISOString()}
 - Main app: index.html, one page with tabs: Trade chart · Trade calculator · League · Stats (Players / Schedule Edge / Usage Chart) · Scout & Waivers (Injury fill-ins, Playoff schedule, Buys & sells, Risers / Fallers, Depth Charts, Best Available) · Profile Buckets (bucket-explorer.html) · Rookies (rookie-*-tracker.html) · Prospects · Draft Board · How it works
 - Frozen until the Jan 11 audit (review, don't propose edits): ${FROZEN.join('; ')}
-- Not in this file: prospects.html (frozen), ${PAGES ? '' : 'the other HTML pages (bucket-explorer, rookie trackers, draft board, keeper: big embedded data; rebuild with --pages), '} research / one-off backtest scripts, PFF data (never committed). Data files below are samples: arrays cut to 2 items, big objects to 3 keys, with counts.
+- Files in this handoff: ${'${FILES}'}
+`;
+const outs = [];   // [name, text]
+const base = OUT.replace(/\.md$/, '');
 
-## Contents
+// backend: data samples + scripts + workflows
+const backCode = code.filter(p => !p.endsWith('.html'));
+const sk = listData.skipped || {};
+let back = header('backend: data samples, scripts, workflows') + `
+- Not here: index.html and the other pages (the ui files), prospects.html (frozen), research / one-off backtest scripts, PFF data (never committed).
+- Data samples keep the shape and cut the bulk: arrays of records cut to 2 with a count, big objects to 3 keys; column lists stay whole.
+${Object.entries(sk).map(([d, v]) => `- ${d}/: ${v.total} files of the same shape, ${v.shown} shown`).join('\n')}
 
-### Code (${code.length} files)
-${code.map(p => `- ${rel(p)} (${kb(fs.statSync(p).size)})`).join('\n')}
-
-### Data samples (${data.length} files)
-${data.map(p => `- ${rel(p)} (${kb(fs.statSync(p).size)})`).join('\n')}
-
----
-
-## Data samples
+## Data samples (${data.length} files)
 
 ${data.map(dataBlock).join('\n')}
----
-
-## Code
+## Scripts and workflows (${backCode.length} files)
 
 `;
-for (const p of code) md += `### ${rel(p)}\n\n\`\`\`${fence(p)}\n${read(p)}\n\`\`\`\n\n`;
+for (const p of backCode) back += `### ${rel(p)}\n\n\`\`\`${fence(p)}\n${read(p)}\n\`\`\`\n\n`;
+outs.push([`${base}-backend.md`, back]);
 
-fs.writeFileSync(OUT, md);
-console.log(`${rel(OUT) || OUT}: ${kb(Buffer.byteLength(md))}, ${code.length} code files, ${data.length} data samples`);
+// ui: each page split at section comments ("// ---- ") or script / section tags, under MAX per file
+for (const p of code.filter(p => p.endsWith('.html'))) {
+  const lines = read(p).split('\n');
+  const cuts = [];   // [startLine, endLine)
+  let start = 0, size = 0, lastBreak = -1;
+  for (let i = 0; i < lines.length; i++) {
+    if (/^\s*(\/\/ ----|<script|<\/script>|<!-- )/.test(lines[i]) && i > start) lastBreak = i;
+    size += lines[i].length + 1;
+    if (size > MAX - 8 * 1024 && lastBreak > start) { cuts.push([start, lastBreak]); start = lastBreak; size = lines.slice(start, i + 1).join('\n').length; lastBreak = -1; }
+  }
+  cuts.push([start, lines.length]);
+  const stem = path.basename(p, '.html');
+  cuts.forEach(([a, b], k) => {
+    const nm = `${base}-${stem === 'index' ? 'ui' : stem}-${k + 1}.md`;
+    const txt = header(`${rel(p)} part ${k + 1} of ${cuts.length}, lines ${a + 1}–${b}`) + `
+- ${rel(p)} is ${kb(fs.statSync(p).size)} in all, split at section boundaries. Part ${k + 1} of ${cuts.length}${k + 1 < cuts.length ? '; the next part continues at line ' + (b + 1) : ''}.
+
+\`\`\`html
+${lines.slice(a, b).join('\n')}
+\`\`\`
+`;
+    outs.push([nm, txt]);
+  });
+}
+const names = outs.map(([n]) => path.basename(n)).join(', ');
+for (const [n, t] of outs) {
+  const final = t.replace('${FILES}', names);
+  fs.writeFileSync(n, final);
+  console.log(`${path.basename(n)}: ${kb(Buffer.byteLength(final))}`);
+}

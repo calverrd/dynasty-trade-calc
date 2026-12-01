@@ -164,7 +164,23 @@ export function buildDepth(all) {
 // [sleeperId, name, slot, order, injury, gsisId]; WRs keep Sleeper's LWR / RWR / SWR slot but share one order
 // (1, 2, 3 … across all three). Players without a depth-chart slot are left out. About 600 players.
 const CHART_SLOTS = new Set(["QB", "RB", "LWR", "RWR", "SWR", "TE"]);
-export function buildDepthChart(all) {
+// Sleeper fills gsis_id for only ~1 in 5 depth-chart players (mostly veterans). The weekly stats files carry each
+// player's Sleeper id (sl), so the newest ones fill the rest: that's what lets an unranked backup open his stats card.
+function statsGidBySleeper() {
+  const m = new Map();
+  try {
+    const idx = JSON.parse(readFileSync("data/stats/index.json", "utf8"));
+    const cur = Number(idx.current);
+    for (const y of [cur - 1, cur]) {   // older first, so the current season wins
+      const f = `data/stats/${y}.json`;
+      if (!existsSync(f)) continue;
+      const d = JSON.parse(readFileSync(f, "utf8"));
+      for (const [gid, pl] of Object.entries(d.players || {})) if (pl && pl.sl) m.set(String(pl.sl), gid);
+    }
+  } catch (e) { console.warn(`stats gid map skipped (${e.message})`); }
+  return m;
+}
+export function buildDepthChart(all, gidBySl = statsGidBySleeper()) {
   const teams = {};
   let count = 0;
   for (const [id, p] of Object.entries(all || {})) {
@@ -173,7 +189,7 @@ export function buildDepthChart(all) {
     if (!CHART_SLOTS.has(slot) || !Number.isFinite(order)) continue;
     const inj = p.injury_status || (/injured reserve|physically unable/i.test(p.status || "") ? "IR" : "");
     const n = p.full_name || `${p.first_name || ""} ${p.last_name || ""}`.trim();
-    (teams[p.team] = teams[p.team] || []).push([id, n, slot, order, inj || "", p.gsis_id ? String(p.gsis_id).trim() : ""]);
+    (teams[p.team] = teams[p.team] || []).push([id, n, slot, order, inj || "", p.gsis_id ? String(p.gsis_id).trim() : (gidBySl.get(String(id)) || "")]);
     count++;
   }
   for (const t of Object.keys(teams)) teams[t].sort((a, b) => a[3] - b[3] || a[1].localeCompare(b[1]));
