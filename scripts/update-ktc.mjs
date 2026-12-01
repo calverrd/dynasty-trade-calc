@@ -20,6 +20,7 @@ const OUT = "ktc.json";
 const HISTORY = "ktc-history.json";
 const DEPTH = "depth.json";
 const NAMES = "data/sleeper-names.json";
+const CHART = "data/depth-chart.json";
 const DRAFT_OUT = "draft_latest.json";
 const DRAFT_CSV = "https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv";
 const HISTORY_DAYS = 120;
@@ -158,7 +159,28 @@ export function buildDepth(all) {
   return { updatedAt: new Date().toISOString(), teams, out };
 }
 
-// data/sleeper-names.json: Sleeper id -> [name, position, team] for every fantasy-position player who is active, on a
+// data/depth-chart.json: every NFL team's QB / RB / WR / TE depth chart from Sleeper (the Scout tab's Depth Charts),
+// kept apart from depth.json, whose team lists the handcuff / stash / injury code reads as RBs only. Columns
+// [sleeperId, name, slot, order, injury, gsisId]; WRs keep Sleeper's LWR / RWR / SWR slot but share one order
+// (1, 2, 3 … across all three). Players without a depth-chart slot are left out. About 600 players.
+const CHART_SLOTS = new Set(["QB", "RB", "LWR", "RWR", "SWR", "TE"]);
+export function buildDepthChart(all) {
+  const teams = {};
+  let count = 0;
+  for (const [id, p] of Object.entries(all || {})) {
+    if (!["QB", "RB", "WR", "TE"].includes(p.position) || !p.team || !p.active) continue;
+    const slot = p.depth_chart_position, order = Number(p.depth_chart_order);
+    if (!CHART_SLOTS.has(slot) || !Number.isFinite(order)) continue;
+    const inj = p.injury_status || (/injured reserve|physically unable/i.test(p.status || "") ? "IR" : "");
+    const n = p.full_name || `${p.first_name || ""} ${p.last_name || ""}`.trim();
+    (teams[p.team] = teams[p.team] || []).push([id, n, slot, order, inj || "", p.gsis_id ? String(p.gsis_id).trim() : ""]);
+    count++;
+  }
+  for (const t of Object.keys(teams)) teams[t].sort((a, b) => a[3] - b[3] || a[1].localeCompare(b[1]));
+  return { updatedAt: new Date().toISOString(), count, cols: ["sid", "n", "slot", "o", "inj", "gid"], teams };
+}
+
+// data/sleeper-names.json: Sleeper id -> [name, position, team, yearsExp?] for every fantasy-position player who is active, on a
 // team, or ranked, so the League tab's Matchups box score can name kickers, defenses and deep bench players without
 // the browser downloading Sleeper's full players file. Team defenses have no full_name: "Philadelphia Eagles", else
 // the team code. Built from the same once-a-day download as depth.json.
@@ -174,7 +196,8 @@ export function buildNames(all) {
       ? (`${x.first_name || ""} ${x.last_name || ""}`.trim() || id)
       : (x.full_name || `${x.first_name || ""} ${x.last_name || ""}`.trim());
     if (!n) continue;
-    p[id] = [n, pos, x.team || ""];
+    const yx = Number(x.years_exp);
+    p[id] = Number.isFinite(yx) ? [n, pos, x.team || "", yx] : [n, pos, x.team || ""];   // 4th = Sleeper years_exp (0 = rookie; the Usage Chart's Rookies filter)
   }
   return { updatedAt: new Date().toISOString(), count: Object.keys(p).length, p };
 }
@@ -335,6 +358,12 @@ async function main() {
       if (names.count >= 1500) { writeFileSync(NAMES, JSON.stringify(names) + "\n"); console.log(`Wrote ${NAMES}: ${names.count} players`); }
       else console.warn(`Skipped ${NAMES}: only ${names.count} players`);
     } catch (e) { console.warn(`${NAMES} failed (${e.message})`); }
+    try {
+      const chart = buildDepthChart(all);
+      // a short or broken download keeps yesterday's file
+      if (chart.count >= 300 && Object.keys(chart.teams).length >= 30) { writeFileSync(CHART, JSON.stringify(chart) + "\n"); console.log(`Wrote ${CHART}: ${chart.count} players`); }
+      else console.warn(`Skipped ${CHART}: only ${chart.count} players`);
+    } catch (e) { console.warn(`${CHART} failed (${e.message})`); }
   }
   const players = normalize(raw, sleeperIndex(all));
   if (players.length < MIN_PLAYERS) {
