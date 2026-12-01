@@ -7412,6 +7412,7 @@
     // one line per metric, from the 2016–2025 backtest (Spearman vs future PPG, WR+TE)
     const UV_X_NOTE = { wopr: 'WOPR = 1.5 × target share + 0.7 × air-yard share. With target share, the best early-season buy-low signal for WRs / TEs in the backtest.', tsh: 'Share of team targets. Best predictor of rest-of-season PPG for WRs / TEs in the backtest; ignores how deep the targets are.', xfpg: 'Expected points from every carry and target, by down, distance and field position. The only fair one for RBs, and slightly the best of the three for next-season PPG.' };
     const UV_X = { wopr: 'WOPR', tsh: 'Target share', xfpg: 'xFP/G' };
+    const UV_HIT = [];   // dot centers in chart units, for taps that land near (not on) a dot
     function usageData() {
       const cur = STATS.index.current, F = STATS.files[cur];
       if (!F) return { F: null };
@@ -7507,16 +7508,18 @@
       want.forEach(p => { if (labelSet.has(p)) return; const cx = sx(p.x), cy = sy(p.y); if (placed.some(([px, py]) => Math.abs(px - cx) < (phone ? 44 : 70) && Math.abs(py - cy) < 11)) return; placed.push([cx, cy]); labelSet.add(p); });
       const short = nm => { const s2 = nm.split(' '); return s2.length > 1 ? `${s2[0][0]}. ${s2.slice(1).join(' ')}` : nm; };
       const order = pts.slice().sort((m, k) => (hl(m) - hl(k)) || (m.grp === 'mine') - (k.grp === 'mine'));
+      UV_HIT.length = 0;
       const dots = order.map(p => {
         const tip = `${p.name} (${p.team}) · ${xLab} ${fx(p.x)} · ${p.y.toFixed(1)} PPG · line ${p.fit.toFixed(1)} · ${p.res >= 0 ? '+' : '−'}${Math.abs(p.res).toFixed(1)} vs line · ${p.g} games · ${p.grp === 'mine' ? 'your roster' : p.grp === 'fa' ? 'free agent' : p.grp === 'other' ? 'rostered' : ''}`;
-        const r2 = hl(p) ? 5.5 : 3.8, cx = sx(p.x), cy = sy(p.y);
+        const r2 = (hl(p) ? 5.5 : 3.8) + (phone ? 0.8 : 0), cx = sx(p.x), cy = sy(p.y);
         const lab = labelSet.has(p) ? `<text x="${cx + (cx > W - 90 ? -6 : 6)}" y="${cy + 3}" text-anchor="${cx > W - 90 ? 'end' : 'start'}" font-size="${phone ? 8.5 : 9.5}" font-weight="600" fill="currentColor" fill-opacity="${dim(p) ? 0.3 : 0.9}" pointer-events="none">${esc(short(p.name))}</text>` : '';
         const fo = dim(p) ? 0.15 : p.grp === 'other' || p.grp === 'none' ? 0.55 : 0.9;
+        UV_HIT.push({ cx, cy, pid: p.pid, tip, on: !dim(p) });
         return `<g ${p.pid != null ? `data-player="${p.pid}" style="cursor:pointer"` : ''} data-uvtip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="${r2}" fill="${col(p)}" fill-opacity="${fo}" ${hl(p) ? 'stroke="currentColor" stroke-width="1.5"' : ''}/>${lab}</g>`;
       }).join('');
       const axis = `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" fill-opacity="0.75">${xLab}</text><text transform="translate(10 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" fill-opacity="0.75">PPG</text>`;
       const legend = synced ? `<div class="flex flex-wrap gap-3 text-[11px] ${MUTED}"><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#2563eb"></span> Your roster</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#059669"></span> Free agent</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle opacity-60" style="background:#64748b"></span> Other teams</span></div>` : '';
-      const svg = `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-1 text-[#1f2937] dark:text-[#d1d5db]" style="contain:layout paint;transform:translateZ(0)"><svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="touch-action:manipulation" text-rendering="optimizeSpeed" role="img" aria-label="${UV.pos} ${xLab} vs points per game">${grid}${tierSvg}${line}${zoneLab}${dots}${axis}</svg></div>`;
+      const svg = `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-1 text-[#1f2937] dark:text-[#d1d5db]" style="contain:layout paint;transform:translateZ(0)"><svg data-uvsvg="1" viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="touch-action:manipulation" text-rendering="optimizeSpeed" role="img" aria-label="${UV.pos} ${xLab} vs points per game">${grid}${tierSvg}${line}${zoneLab}${dots}${axis}</svg></div>`;
       // lists: biggest gaps from the line (respecting the highlight filter)
       const pool = wbSet ? [...wbSet] : UV.roster !== 'all' ? pts.filter(p => p.grp === UV.roster) : pts;
       const li = p => `<li class="flex items-baseline gap-1.5"><button type="button" ${p.pid != null ? `data-player="${p.pid}"` : ''} class="font-semibold hover:underline cursor-pointer text-left truncate">${esc(p.name)}</button><span class="${MUTED} text-[10px]">${esc(p.team)}${p.grp === 'mine' ? ' · yours' : p.grp === 'fa' ? ' · FA' : ''}</span><span class="ml-auto tabular-nums ${MUTED}">${fx(p.x)} · ${p.y.toFixed(1)}</span><span class="w-11 text-right tabular-nums font-bold ${p.res < 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${p.res >= 0 ? '+' : '−'}${Math.abs(p.res).toFixed(1)}</span></li>`;
@@ -7526,7 +7529,7 @@
         ? `<div class="grid gap-2">${box('Waiver breakouts to add', `(${xLab} · PPG · vs line)`, [...wbSet].slice(0, 10))}</div>${wbFallback ? `<div class="text-[11px] ${MUTED}">No free agent ${UV.pos} is at league-average usage or higher and below the line over the last 4 weeks, ${wbFallback === 1 ? 'so this uses the Below avg line (25th percentile) instead.' : 'or even at the Below avg line, so these are the 5 free agents with the most usage.'}</div>` : ''}`
         : `<div class="grid sm:grid-cols-2 gap-2">${box('Biggest buy-lows', `(${xLab} · PPG · vs line)`, buys)}${box('Biggest sell-highs', `(${xLab} · PPG · vs line)`, sells)}</div>`;
       const wbNote = UV.wb ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Waiver Breakouts: last 4 weeks, free agents whose points trail their ${xLab} (below the line), at league-average usage or higher when any qualify.</div>` : '';
-      const info = `<div id="uvInfo" class="text-[11px] font-semibold min-h-[1.25rem] truncate ${MUTED}">Hover a dot for details · tap one for the player card.</div>`;
+      const info = `<div id="uvInfo" class="text-[11px] font-semibold min-h-[1.25rem] truncate ${MUTED}">Hover a dot for details · tap one (or near one) for the player card.</div>`;
       pane.innerHTML = controls + xNote + wbNote + note + legend + info + svg + lists;
     }
     function renderStats() {
@@ -7673,9 +7676,22 @@
       document.getElementById('statsMinG')?.addEventListener('change', e => { STV.minG = Number(e.target.value); renderStats(); });
       document.getElementById('statsOU')?.addEventListener('change', e => { STV.ou = e.target.value; STV.show = 50; if (STV.ou !== 'all') { STV.sort = 'dxp'; STV.dir = STV.ou === 'over' ? -1 : 1; } renderStats(); });
       let t = null;
-      const uvInfo = e => { const g = e.target.closest && e.target.closest('[data-uvtip]'); const el = document.getElementById('uvInfo'); if (g && el) el.textContent = g.dataset.uvtip; };
-      document.getElementById('usagePane')?.addEventListener('mouseover', uvInfo);
-      document.getElementById('usagePane')?.addEventListener('touchstart', uvInfo, { passive: true });
+      document.getElementById('usagePane')?.addEventListener('pointerover', e => {
+        if (e.pointerType !== 'mouse') return;
+        const g = e.target.closest && e.target.closest('[data-uvtip]'), el = document.getElementById('uvInfo');
+        if (g && el) el.textContent = g.dataset.uvtip;
+      });
+      document.getElementById('usagePane')?.addEventListener('click', e => {
+        const svg = e.target.closest && e.target.closest('svg[data-uvsvg]');
+        if (!svg || e.target.closest('[data-player]')) return;   // a direct hit is handled by the global player-card handler
+        const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = vb.width / r.width;
+        const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, reach = 22 * k;   // ~22px finger radius on screen
+        let best = null, bd = Infinity;
+        UV_HIT.forEach(h => { const d = Math.hypot(h.cx - x, h.cy - y) - (h.on ? 0 : 6 * k); if (d < bd) { bd = d; best = h; } });
+        if (!best || bd > reach) return;
+        const el = document.getElementById('uvInfo'); if (el) el.textContent = best.tip;
+        if (best.pid != null) openPlayerModal(best.pid);
+      });
       let tu = null;
       document.getElementById('usagePane')?.addEventListener('input', e => { if (e.target.id !== 'uvSearch') return; clearTimeout(tu); tu = setTimeout(() => { UV.q = e.target.value; renderUsage(); const i = document.getElementById('uvSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 200); });
       document.getElementById('statsSearch')?.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { STV.q = e.target.value; STV.show = 50; renderStats(); }, 150); });
