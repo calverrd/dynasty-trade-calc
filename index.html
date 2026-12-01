@@ -6245,26 +6245,27 @@
         </div>`;
     }
     // ---- Scout → Depth Charts: data/depth-chart.json (daily, from Sleeper), loaded the first time the section renders ----
-    const DC = { view: 'pos', pos: 'RB', team: '', f: 'all', data: null, loading: false, err: '' };
+    const DC = { view: 'pos', pos: 'RB', team: '', f: 'all', data: null, loading: false, err: '', errAt: 0 };
     const DC_SLOTS = ['QB', 'RB', 'LWR', 'RWR', 'SWR', 'TE'];
     function dcLoad() {
-      if (DC.loading || DC.data || DC.err) return;
+      if (DC.loading || DC.data || (DC.err && Date.now() - DC.errAt < 60000)) return;   // retry a failed load after a minute
+      DC.err = '';
       DC.loading = true;
       fetch(`./data/depth-chart.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
         DC.loading = false;
-        if (!d || !d.teams || !d.cols) { DC.err = 'missing'; renderDepthCharts(); return; }
+        if (!d || !d.teams || !d.cols) { DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); return; }
         const ci = Object.fromEntries(d.cols.map((c, i) => [c, i])), teams = {};
         Object.entries(d.teams).forEach(([tm, rows]) => { teams[tm] = rows.map(r => ({ sid: String(r[ci.sid]), n: r[ci.n], slot: r[ci.slot], o: Number(r[ci.o]), inj: r[ci.inj] || '', gid: r[ci.gid] || '' })); });
         DC.data = { updatedAt: d.updatedAt, teams };
         renderDepthCharts();
-      }).catch(() => { DC.loading = false; DC.err = 'missing'; renderDepthCharts(); });
+      }).catch(() => { DC.loading = false; DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); });
     }
     function renderDepthCharts() {
       const el = document.getElementById('stashList');
       if (!el) return;
       if (!DC.data) {
         dcLoad();
-        el.innerHTML = `<div class="text-xs ${MUTED} py-2">${DC.err ? 'Depth charts appear after the next daily data run (5:17 AM Central).' : 'Loading depth charts…'}</div>`;
+        el.innerHTML = `<div class="text-xs ${MUTED} py-2">${DC.err ? 'Depth charts aren\'t available yet (they come from the 5:17 AM Central data run); checking again in a minute.' : 'Loading depth charts…'}</div>`;
         return;
       }
       const synced = owners.length > 0, phone = window.innerWidth < 640;
@@ -6301,13 +6302,18 @@
         const slots = DC.pos === 'WR' ? ['LWR', 'RWR', 'SWR'] : [DC.pos];
         const rows = teams.map(tm => {
           const L = sorted(DC.data.teams[tm].filter(e => slots.includes(e.slot))).slice(0, 4).map(enrich);
-          let stash = false;
-          if (DC.pos === 'RB' && synced && L[1] && !L[1].own) { const a = ageOf(L[0], tm); stash = !!(L[0] && ((L[0].inj && INJ_BAD.test(L[0].inj)) || (a && a >= 26.5))); }
+          // 🧲: the first healthy back behind the RB1 (an Out / IR backup is skipped), if he's unrostered and the RB1 is hurt or 27+
+          let stash = -1;
+          if (DC.pos === 'RB' && synced && L[0]) {
+            const a = ageOf(L[0], tm), why = (L[0].inj && INJ_BAD.test(L[0].inj)) || (a && a >= 26.5);
+            const k = L.findIndex((e, i) => i > 0 && !(e.inj && /^(Doubtful|Out|IR|PUP|Sus|NA|COV|NFI)/i.test(e.inj)));   // a Questionable backup still counts
+            if (why && k > 0 && !L[k].own) stash = k;
+          }
           return { tm, L, stash };
         });
         body = phone
-          ? `<div class="divide-y divide-[#eef0f4] dark:divide-[#232933]">${rows.map(r => `<div class="py-1.5 text-xs leading-relaxed"><span class="font-extrabold mr-1">${r.tm}</span>${r.L.map((e, i) => `<span class="${MUTED} text-[10px] ml-1.5">${i + 1}</span> ${nameHtml(e, { stash: r.stash && i === 1 })}`).join('')}</div>`).join('')}</div>`
-          : `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="w-full text-xs"><thead><tr class="text-[10px] uppercase ${MUTED} bg-[#f6f7f9] dark:bg-[#0f1216]"><th class="${th} w-14">Team</th>${[1, 2, 3, 4].map(i => `<th class="${th}">${DC.pos}${i}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1.5 font-extrabold">${r.tm}</td>${[0, 1, 2, 3].map(i => `<td class="px-2 py-1.5">${r.L[i] ? nameHtml(r.L[i], { stash: r.stash && i === 1 }) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+          ? `<div class="divide-y divide-[#eef0f4] dark:divide-[#232933]">${rows.map(r => `<div class="py-1.5 text-xs leading-relaxed"><span class="font-extrabold mr-1">${r.tm}</span>${r.L.map((e, i) => `<span class="${MUTED} text-[10px] ml-1.5">${i + 1}</span> ${nameHtml(e, { stash: r.stash === i })}`).join('')}</div>`).join('')}</div>`
+          : `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="w-full text-xs"><thead><tr class="text-[10px] uppercase ${MUTED} bg-[#f6f7f9] dark:bg-[#0f1216]"><th class="${th} w-14">Team</th>${[1, 2, 3, 4].map(i => `<th class="${th}">${DC.pos}${i}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1.5 font-extrabold">${r.tm}</td>${[0, 1, 2, 3].map(i => `<td class="px-2 py-1.5">${r.L[i] ? nameHtml(r.L[i], { stash: r.stash === i }) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       } else {
         const list = DC.team === 'ALL' ? teams : [DC.team].filter(t => DC.data.teams[t]);
         body = list.map(tm => {
@@ -7063,7 +7069,7 @@
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Role change: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
         ['Draft Board', 'Each open pick shows its value in the active source and Elite / Starter / Bust odds (the pick-odds table for this league\'s format); in a lottery league the lottery picks show the average over where the lottery can send them. Lottery: the exact odds per team and a one-draw simulator; What-if: tap two teams to swap slots. Picks move with their original team; both orders stay in your browser', 'Draft Board'],
         ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G at your position\'s redraft-per-xFP rate). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
-        ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (slots 1–4) or by team (QB, RB, LWR, RWR, SWR, TE). WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest. 🧲 = unrostered RB2 behind an injured or 27+ RB1 (replaced Backfield Stash Alerts)', 'Scout & Waivers'],
+        ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (slots 1–4) or by team (QB, RB, LWR, RWR, SWR, TE). WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest. 🧲 = the first healthy (not Out / IR) unrostered back behind an injured or 27+ RB1 (replaced Backfield Stash Alerts)', 'Scout & Waivers'],
         ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 2016) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
         ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff, in Sleeper depth-chart order with injury tags), WR 3, TE 1. QB / WR / TE starters = most pass attempts / snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Your players in blue (plus any other players of yours there), free agents in green with FA', 'Stats → Schedule Edge'],
         ['Usage Chart', 'x = usage, y = points per game in your league\'s scoring. WR/TE: WOPR (default), target share or xFP/G; RB: xFP/G only (WOPR ignores carries). Usage averages every game played. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game). Line = least-squares fit; below it = buy-low, above = sell-high. Dashed lines = 25th / 50th / 75th / 90th percentile of usage. Rookies only: shows first-year players (Sleeper years_exp 0; before that field is in data/sleeper-names.json, this year\'s drafted class), with the line still fit on everyone. Waiver Breakouts (synced leagues): last 4 weeks on WOPR (RB: xFP/G), free agents at or above median usage and below the line, most below first; if none, free agents above the 25th-percentile line and below the trend line; if still none, the 5 highest-usage free agents. Picked over a Trinity-style score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon', 'Stats → Usage Chart'],
