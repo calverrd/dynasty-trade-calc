@@ -769,11 +769,10 @@
           <li>No manager tendencies: it can't know who overpays, who won't trade, or who wants what.</li>
           <li>Weekly Out / Questionable players still count in lineups; only long-term IR / PUP / NFI / Sus are dropped.</li>
           <li>Trade History grades past deals at today's values, so it carries hindsight.</li>
-          <li>Jan 11 (after Week 18): Model B / rules v2 audit, including rookie breakout and YPRR checks and daily BREAKOUT logging (frozen until then).</li>
-          <li>Jan 11: 1QB pick aging.</li>
-          <li>Jan 11: WR latest odds.</li>
-          <li>Jan 11: Draft Board 2027 rookie rankings.</li>
-          <li>Jan 11 (optional): matchup-probability calibration.</li>
+          <li>Jan 11 (after Week 18): replace CHEAP / PRICEY cutoffs with a continuous odds-vs-market gap (Dec 1 pre-check, 2020–2025: Spearman +0.38 with the 12-month value change for rookies valued 1,000+), checked against the 2026 signal log.</li>
+          <li>Jan 11: re-test season-long RB xFP/G in Model B with 2026 added (Dec 1 pre-check: AUC 0.83 → 0.86, one win in ~40 comparisons).</li>
+          <li>Jan 11: next-draft pick aging: separate the November-to-draft-day rise (about +22% for 1sts in 1QB and superflex alike) from 2-year retention. No separate 1QB curve needed.</li>
+          <li>Jan 11: daily BREAKOUT logging in the signal log; refresh 2027 Prospects / Draft Board once underclassmen declare (mid-January).</li>
         </ul>
       </div>
     </section>
