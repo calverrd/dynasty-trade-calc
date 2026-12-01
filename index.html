@@ -768,9 +768,11 @@
           <li>No manager tendencies: it can't know who overpays, who won't trade, or who wants what.</li>
           <li>Weekly Out / Questionable players still count in lineups; only long-term IR / PUP / NFI / Sus are dropped.</li>
           <li>Trade History grades past deals at today's values, so it carries hindsight.</li>
-          <li>Jan 11 Track 5: 2-year future-pick curve on KTC and FC.</li>
-          <li>Jan 11 Track 6: card weight backtest, including Start-N PAR vs slot-aware lineups.</li>
-          <li>After Week 18: Model B / rules v2 audit (frozen until then).</li>
+          <li>Jan 11 (after Week 18): Model B / rules v2 audit, including rookie breakout and YPRR checks and daily BREAKOUT logging (frozen until then).</li>
+          <li>Jan 11: 1QB pick aging.</li>
+          <li>Jan 11: WR latest odds.</li>
+          <li>Jan 11: Draft Board 2027 rookie rankings.</li>
+          <li>Jan 11 (optional): matchup-probability calibration.</li>
         </ul>
       </div>
     </section>
@@ -6071,6 +6073,10 @@
         if (x.s.sig.includes('jump')) { chips.push(['Y2 JUMPED', x.s.pos === 'RB' ? '79% hit' : x.s.pos === 'TE' ? '33% hit' : '31% hit']); sc.push(x.s.pos === 'RB' ? 0.8 : 0.3); }
         if (x.m4 && x.m4.flag === 'cheap') { chips.push(['CHEAP', `worth a look · odds #${x.m4.hr} vs KTC #${x.m4.kr} of ${x.m4.n} · ${agree(x.m4)}`]); sc.push(x.m4.both ? 0.15 : 0.05); }
         const own = x.s.hp?.['8'] ?? x.s.hp?.['4'];
+        // Y2 JUMPED players had low rookie usage, so their rookie-model odds sit low (or blank once they hit); rank them by
+        // the jump's own backtested hit rate when that's higher. One number per player: a second tag adds nothing.
+        const y2Rate = x.s.sig.includes('jump') ? (x.s.pos === 'RB' ? 79 : x.s.pos === 'TE' ? 33 : 31) : null;
+        const rankOdds = y2Rate != null ? Math.max(own ?? 0, y2Rate) : own;
         const pricey = x.m4 && x.m4.flag === 'pricey';
         if (chips.length && pricey) chips.push(['MIXED', 'also PRICEY: the market already pays for it']);
         // contenders: a rookie already scoring this season (FantasyCalc redraft value) moves up a little
@@ -6078,7 +6084,7 @@
         const strong = x.s.sig.includes('buy') || x.s.sig.includes('jump');
         const btier = !strong || pricey ? 3 : myArch === 'contender' && SCORING(x) ? 1 : 2;
         const ppgNow = (r => r && r.s === SIGNALS.season ? r.ppg : null)(PPG[normName(x.p.name)]);
-        if (chips.length && (all || !mine)) buys.push({ p: x.p, o, chips, tier: btier, oddsKey: own ?? null, ppgKey: ppgNow, cls: `'${String(x.s.yr).slice(2)}${x.s.rd ? ` R${x.s.rd}` : ' UDFA'}`, odds: oddsTxt(x), score: sc.reduce((a, b) => a + b, 0) + nowTilt + (own != null ? own / 100 : (x.s.sig.includes('jump') && x.s.pos === 'RB' ? 0.79 : 0.3)) });
+        if (chips.length && (all || !mine)) buys.push({ p: x.p, o, chips, tier: btier, oddsKey: rankOdds ?? null, ppgKey: ppgNow, cls: `'${String(x.s.yr).slice(2)}${x.s.rd ? ` R${x.s.rd}` : ' UDFA'}`, odds: oddsTxt(x), score: sc.reduce((a, b) => a + b, 0) + nowTilt + (own != null ? own / 100 : (x.s.sig.includes('jump') && x.s.pos === 'RB' ? 0.79 : 0.3)) });
         const mixedSell = x.s.sig.includes('buy');
         if (pricey && (all || mine)) sells.push({ p: x.p, o, askKey: Math.max(x.p.f || 0, x.p.k || 0), oddsKey: own ?? null, tier: mixedSell ? 3 : x.m4.both ? 1 : 2, chips: [['PRICEY', `5 of 5 faded in the backtest · odds #${x.m4.hr} vs KTC #${x.m4.kr} of ${x.m4.n} · ${agree(x.m4)}`], ...(mixedSell ? [['MIXED', 'also a WR BUY: role ahead of his points']] : [])], odds: oddsTxt(x), score: x.m4.both ? 5.5 : 5 });
       });
@@ -6123,16 +6129,18 @@
         || asc(a.oddsKey, b.oddsKey)                                   // then lowest repeat odds
         || b.score - a.score);
       const TIER = { 1: ['Act now', 'bg-emerald-600 text-white', 'bg-rose-600 text-white'], 2: ['Solid move', 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', 'bg-rose-500/15 text-rose-800 dark:text-rose-300'], 3: ['Worth a look', 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200', 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'] };
+      // Buy rows lead with the odds the list is sorted by, plus the tier as a tag (the order mixes tiers)
+      const oddsBox = r => `<div class="shrink-0 w-12 text-center rounded-lg py-1 ${r.oddsKey != null ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-300'}" title="${r.oddsKey != null ? 'Chance of a 12+ PPR PPG season: rookie model (Years 1–3), Y2 JUMPED backtest rate when higher, BREAKOUT (next season)' : 'No odds for this player'}"><div class="text-sm font-extrabold leading-tight tabular-nums">${r.oddsKey != null ? Math.round(r.oddsKey) + '%' : '—'}</div><div class="text-[9px] font-bold leading-none opacity-80">12+ odds</div></div>`;
       const row = (r, kind) => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex items-center justify-between gap-2">
-          <div class="min-w-0 space-y-0.5">
-            <div class="flex flex-wrap items-center gap-1.5">${posTag(r.p.pos)}<button type="button" data-player="${r.p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(r.p.name)}</button><span class="text-[11px] font-bold ${MUTED}">${fmt(V[r.p.id])}</span>${r.cls ? `<span class="text-[10px] ${MUTED}" title="Draft class and round">${r.cls}</span>` : ''}${r.chips.map(([c, t]) => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c === 'MIXED' ? 'bg-amber-400/20 text-amber-800 dark:text-amber-300' : kind === 'buy' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}" title="${esc(t)}">${c} · ${esc(t)}</span>`).join('')}</div>
+          ${kind === 'buy' ? oddsBox(r) : ''}<div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">${posTag(r.p.pos)}<button type="button" data-player="${r.p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(r.p.name)}</button><span class="text-[11px] font-bold ${MUTED}">${fmt(V[r.p.id])}</span>${r.cls ? `<span class="text-[10px] ${MUTED}" title="Draft class and round">${r.cls}</span>` : ''}${kind === 'buy' ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider ${TIER[r.tier][1]}">${TIER[r.tier][0]}</span>` : ''}${r.chips.map(([c, t]) => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c === 'MIXED' ? 'bg-amber-400/20 text-amber-800 dark:text-amber-300' : kind === 'buy' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}" title="${esc(t)}">${c} · ${esc(t)}</span>`).join('')}</div>
             <div class="text-[11px]">${r.odds || `<span class="${MUTED}">no model odds (he already has a 12+ season, or too few games)</span>`}</div>
             ${owners.length ? `<div class="text-[10px] ${MUTED}">${r.o ? (r.o === ME ? 'Your roster' : `On ${esc(T[r.o]?.n || r.o)}${(() => { const a = T[r.o] ? teamArchetype(r.o).archetype : ''; return a === 'contender' ? ' (contender)' : a === 'rebuild' ? ' (rebuilding)' : a === 'retool' ? ' (retool)' : ''; })()}`) : 'Free agent'}</div>` : ''}
           </div>
           ${kind === 'buy' && r.o && r.o !== ME ? `<button type="button" data-acquire="${r.p.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shrink-0 cursor-pointer">Offer →</button>`
             : kind === 'sell' && r.o === ME ? `<button type="button" data-radaridea="${r.p.id}" data-radarteam="${esc(ME)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0 cursor-pointer">Find trades →</button>` : ''}
         </div>`;
-      const col = (title, list, kind, empty) => `<div class="space-y-2"><h3 class="text-xs font-extrabold uppercase tracking-wider ${kind === 'buy' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${title} <span class="${MUTED} font-semibold normal-case tracking-normal">(${list.length})</span></h3>${list.length ? list.slice(0, scoutCap('bs', 15, 4)).map((r, i, a) => (i === 0 || a[i - 1].tier !== r.tier ? `<div class="pt-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${TIER[r.tier][kind === 'buy' ? 1 : 2]}">${TIER[r.tier][0]}</span></div>` : '') + row(r, kind)).join('') : `<div class="text-xs ${MUTED} py-2">${empty}</div>`}${list.length > scoutCap('bs', 15, 4) ? scoutMore('bs', Math.min(list.length, 15)) : ''}</div>`;
+      const col = (title, list, kind, empty) => `<div class="space-y-2"><h3 class="text-xs font-extrabold uppercase tracking-wider ${kind === 'buy' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${title} <span class="${MUTED} font-semibold normal-case tracking-normal">(${list.length})</span></h3>${list.length ? list.slice(0, scoutCap('bs', 15, 4)).map((r, i, a) => (kind === 'sell' && (i === 0 || a[i - 1].tier !== r.tier) ? `<div class="pt-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${TIER[r.tier][kind === 'buy' ? 1 : 2]}">${TIER[r.tier][0]}</span></div>` : '') + row(r, kind)).join('') : `<div class="text-xs ${MUTED} py-2">${empty}</div>`}${list.length > scoutCap('bs', 15, 4) ? scoutMore('bs', Math.min(list.length, 15)) : ''}</div>`;
       if (!SIGNALS) { el.innerHTML = `<div class="text-xs ${MUTED} py-2 lg:col-span-2">Loading rookie signals…</div>`; return; }
       const who = winPick === 'auto' ? `Your team reads as ${{ rebuild: '<strong>rebuilding</strong>', contender: 'a <strong>contender</strong>', retool: '<strong>in between</strong> (Retool)' }[myArch] || '<strong>balanced</strong>'} (League tab rule)` : `Set to <strong>${myArch === 'rebuild' ? 'Rebuilder' : 'Contender'}</strong>`;
       const how = { rebuild: 'aging veterans move to the top of Sell and SELL WINDOW counts as Act now.', contender: 'rookies already scoring 12+ this season are tagged Act now in Buy, and SELL WINDOW veterans drop to Solid move (they still help this year).' }[myArch] || 'no reordering.';
@@ -6253,8 +6261,10 @@
       const bad = /^(Out|IR|PUP|Sus|Doubtful)/i.test(x.inj);
       return ` <span class="px-1 rounded text-[10px] font-bold ${bad ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${esc(x.inj)}</span>`;
     }
+    // bf.json uses nflverse team codes (Rams = LA); depth.json and Sleeper use LAR
+    const bfShare = (name, tm) => { if (!BFSH) return null; const k = normName(name); const v = BFSH[`${k}|${tm}`]; return v != null ? v : tm === 'LAR' ? BFSH[`${k}|LA`] : null; };
     function bfOf(x, tm) {
-      const v = BFSH && BFSH[`${normName(x.name)}|${tm}`];
+      const v = bfShare(x.name, tm);
       return v != null ? ` · ${Math.round(100 * v)}% of the backfield (last 4)` : '';
     }
     function backfields() {
@@ -6270,7 +6280,7 @@
           if (d.length < 2) return;
           // RB1 = depth-chart #1 (even if hurt: that's when his backup matters). RB2 = the next healthy back
           // (no IR / PUP / Out), unless one further down has clearly more of the work lately (+10 pts of share).
-          const share = x => (BFSH && BFSH[`${normName(x.n)}|${tm}`]) || 0;
+          const share = x => bfShare(x.n, tm) || 0;
           const healthy = d.slice(1).filter(x => !/^(IR|PUP|Out|Sus)/i.test(x.inj || ''));
           if (!healthy.length) return;
           let pick = healthy[0];
@@ -7855,14 +7865,14 @@
       pts.forEach(p => { p.fit = a + b * p.x; p.res = p.y - p.fit; });
       const xs = all.map(p => p.x).sort((m, k) => m - k), pct = q => xs.length ? xs[Math.min(xs.length - 1, Math.floor(q * (xs.length - 1)))] : 0;
       const tiers = [['Below avg', pct(0.25)], ['League avg', pct(0.5)], ['Above avg', pct(0.75)], ['Elite', pct(0.9)]];
-      return { F, pts, a, b, xk, lo, hi, synced, tiers };
+      return { F, pts, all, a, b, xk, lo, hi, synced, tiers };
     }
     function renderUsage() {
       const pane = document.getElementById('usagePane');
       if (!pane) return;
       const cur = STATS.index.current;
       if (!STATS.files[cur]) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">Loading ${cur}…</div>`; statsLoad(cur); return; }
-      const D = usageData(), { pts, a, b, xk, lo, hi, synced, tiers } = D;
+      const D = usageData(), { pts, all, a, b, xk, lo, hi, synced, tiers } = D;
       const phone = window.innerWidth < 640;
       if (!synced && UV.roster !== 'all') UV.roster = 'all';
       if (!synced) UV.wb = false;
@@ -7886,13 +7896,16 @@
       const rookNote = UV.rook ? `<div class="text-[11px] font-semibold text-violet-700 dark:text-violet-300">Rookies only: ${pts.length} ${UV.pos}${pts.length === 1 ? '' : 's'} in their first NFL season. The line and the dashed usage lines still use every qualified ${UV.pos}, so a rookie below the line is behind veterans with the same usage.</div>` : '';
       const boNote = UV.bo ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Breakout profile: round 1–2 WRs in their first 3 seasons with 60%+ snaps and 18%+ target share (${UV.win === 'last4' ? 'last 4 weeks' : 'season'}) but under 12 PPG this season. In 2018–2024, about half of WRs like this scored 12+ PPR a game the next season and about 1 in 3 scored 14+; the same usage from round 3+ picks: 12–22%. Check the price in your league: the backtest can't show whether the market already pays for it.</div>
         ${pts.length ? `<div class="text-[11px] ${MUTED}">${pts.slice().sort((p1, p2) => p2.bo.tsh - p1.bo.tsh).map(p => `<b class="${p.bo.strong ? 'text-emerald-700 dark:text-emerald-300' : ''}">${esc(p.name)}</b> (${esc(p.team)}, Rd ${p.bo.rd}, Yr ${p.bo.yr}: ${p.bo.tsh.toFixed(1)}% tgt · ${Math.round(p.bo.snp)}% snaps · ${p.bo.sppg.toFixed(1)} PPR PPG${p.grp === 'mine' ? ' · MY' : p.grp === 'fa' ? ' · FA' : ''})`).join(' · ')}</div>` : ''}` : '';
-      if (UV.bo && pts.length < 5) { pane.innerHTML = controls + xNote + boNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? '' : `No WRs fit the profile ${UV.win === 'last4' ? 'over the last 4 weeks. Try Season.' : 'this season. Try Last 4.'}`}</div>`; return; }
-      if (UV.rook && pts.length < 5) { pane.innerHTML = controls + xNote + rookNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? `Only ${pts.length} rookie ${UV.pos}${pts.length === 1 ? '' : 's'} qualify: ${pts.map(p => esc(p.name)).join(', ')}.` : `No rookie ${UV.pos}s qualify yet.`} Try Season instead of Last 4.</div>`; return; }
-      if (pts.length < 5) { pane.innerHTML = controls + xNote + note + `<div class="p-4 text-xs ${MUTED}">Not enough qualified players yet.</div>`; return; }
+      if (UV.bo && !pts.length) { pane.innerHTML = controls + xNote + boNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? '' : `No WRs fit the profile ${UV.win === 'last4' ? 'over the last 4 weeks. Try Season.' : 'this season. Try Last 4.'}`}</div>`; return; }
+      if (UV.rook && !pts.length) { pane.innerHTML = controls + xNote + rookNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? `Only ${pts.length} rookie ${UV.pos}${pts.length === 1 ? '' : 's'} qualify: ${pts.map(p => esc(p.name)).join(', ')}.` : `No rookie ${UV.pos}s qualify yet.`} Try Season instead of Last 4.</div>`; return; }
+      // a filter (Breakout profile / Rookies only) can leave a handful of dots: draw them as long as the full pool behind
+      // the line has 5+, and size the axes on that pool so the trend and usage-tier lines stay on the chart
+      const filtered = UV.bo || UV.rook, axisPool = filtered ? all : pts;
+      if ((filtered ? all.length : pts.length) < 5) { pane.innerHTML = controls + xNote + note + `<div class="p-4 text-xs ${MUTED}">Not enough qualified players yet.</div>`; return; }
       const q = UV.q.trim().toLowerCase();
       const W = phone ? 360 : 1000, H = phone ? 300 : 440, L = phone ? 34 : 44, R = 10, T = 18, B = 34;
-      const xmax = Math.max(...pts.map(p => p.x)) * 1.05, xmin = Math.min(0, Math.min(...pts.map(p => p.x)));
-      const ymax = Math.max(...pts.map(p => p.y)) * 1.08, ymin = Math.min(0, Math.min(...pts.map(p => p.y)));
+      const xmax = Math.max(...axisPool.map(p => p.x), ...tiers.map(t => t[1])) * 1.05, xmin = Math.min(0, Math.min(...axisPool.map(p => p.x)));
+      const ymax = Math.max(...axisPool.map(p => p.y)) * 1.08, ymin = Math.min(0, Math.min(...axisPool.map(p => p.y)));
       const sx = v => L + (v - xmin) / (xmax - xmin) * (W - L - R), sy = v => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B);
       const nice = (lo2, hi2, n2) => { const st = Math.pow(10, Math.floor(Math.log10((hi2 - lo2) / n2))), m = [1, 2, 5, 10].find(k => (hi2 - lo2) / (st * k) <= n2) * st; const out = []; for (let v = Math.ceil(lo2 / m) * m; v <= hi2 + 1e-9; v += m) out.push(+v.toFixed(6)); return out; };
       const grid = nice(ymin, ymax, 5).map(v => `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="currentColor" stroke-opacity="0.08"/><text x="${L - 4}" y="${sy(v) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.6" pointer-events="none">${v}</text>`).join('')
