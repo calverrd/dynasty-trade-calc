@@ -538,6 +538,7 @@
     </section>
     <section id="view-scout" class="hidden space-y-4">
       <nav class="sm:hidden flex gap-1.5 overflow-x-auto text-[11px] font-bold" aria-label="Jump to section">
+        <a href="#scoutPlayoff" data-scoutjump="scoutPlayoff" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Playoffs</a>
         <a href="#scoutBuys" data-scoutjump="scoutBuys" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Buys &amp; sells</a>
         <a href="#scoutMovers" data-scoutjump="scoutMovers" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Movers</a>
         <a href="#scoutStash" data-scoutjump="scoutStash" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Depth charts</a>
@@ -545,8 +546,12 @@
       </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells — one list:</strong> every backtested signal on the site (WR BUY, Year 2 JUMPED, CHEAP / PRICEY, SELL NOW / SELL WINDOW) with each player's odds of 12+ and 14+ PPG and his class average. Buys are on other rosters, sells on yours; tick Whole league to see everyone. Open "What each signal is worth" for the backtest numbers.</li><li><strong>Risers and Fallers:</strong> the biggest recent value moves on rostered players in your league.</li><li><strong>Depth Charts:</strong> every team's QB, RB, WR and TE depth chart, colored by who rosters each player, so open backups and handcuffs stand out. 🧲 marks a free-agent RB2 behind an injured or aging starter, worth a bench spot before the starter goes down.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells — one list:</strong> every backtested signal on the site (WR BUY, Year 2 JUMPED, CHEAP / PRICEY, SELL NOW / SELL WINDOW) with each player's odds of 12+ and 14+ PPG and his class average. Buys are on other rosters, sells on yours; tick Whole league to see everyone. Open "What each signal is worth" for the backtest numbers.</li><li><strong>Risers and Fallers:</strong> the biggest recent value moves on rostered players in your league.</li><li><strong>Injury fill-ins and Playoff Schedule (top):</strong> which starters are out and who replaces them, then your starters' playoff matchups with bench, free-agent and trade fixes for the tough weeks.</li><li><strong>Depth Charts:</strong> every team's QB, RB, WR and TE depth chart, colored by who rosters each player, so open backups and handcuffs stand out. 🧲 marks a free-agent RB2 behind an injured or aging starter, worth a bench spot before the starter goes down.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
       </details>
+      <!-- Injury fill-in alert (synced leagues): starters who are Out / IR / PUP / suspended, their backup, best free agents -->
+      <div id="scoutInjury" class="hidden"></div>
+      <!-- Playoff schedule planner (synced leagues): your starters' playoff-week matchups and fixes for the hard ones -->
+      <div id="scoutPlayoff" class="hidden scroll-mt-14 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
       <!-- Buys & sells: every backtested signal on the site in one list, with each player's odds -->
       <div id="scoutBuys" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3 scroll-mt-14">
         <div class="flex flex-wrap items-start justify-between gap-2">
@@ -698,6 +703,18 @@
         <a href="#aboutBadges" data-scoutjump="aboutBadges" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Badges</a>
         <a href="#aboutLimits" data-scoutjump="aboutLimits" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Limits</a>
       </nav>
+      <!-- short summary first; the full reference follows -->
+      <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2 text-xs sm:text-sm">
+        <h2 class="text-base sm:text-lg font-extrabold">The short version</h2>
+        <ul class="space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed">
+          <li><b>Values</b> blend KeepTradeCut and FantasyCalc (KTC share on the slider), refreshed every morning, and adjusted to your league's format once you sync it.</li>
+          <li><b>Trade calculator</b> adds a stud premium so two good players don't automatically beat one great one; within 5% is fair. <b>League</b> shows every roster, playoff odds, pick odds and this week's matchups.</li>
+          <li><b>Stats</b>: Players (every stat in your scoring), Schedule Edge (which matchups are easy, by position, from points allowed), Usage Chart (usage vs points: below the line = buy-low).</li>
+          <li><b>Scout &amp; Waivers</b>: injury fill-ins and your playoff schedule at the top, then backtested buy / sell signals, movers, depth charts and the waiver scanner.</li>
+          <li><b>Rookies, Profile Buckets, Prospects, Draft Board</b>: rookie usage models and historical hit rates by player profile, for dynasty decisions.</li>
+          <li><b>Rule of thumb</b>: every signal here was kept only if it held up in a backtest; where a choice was made (Raw FPA over PAE, WOPR over a Trinity-style score), the reason is in the reference below.</li>
+        </ul>
+      </div>
       <div id="aboutStatusCard" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2 text-xs sm:text-sm">
         <h2 class="text-base sm:text-lg font-extrabold">How it works: reference</h2>
         <p class="text-[#5d6672] dark:text-[#98a2ae]">Every rule and threshold the verdicts and badges use, as the code runs today. The status row is read from what this page has already loaded.</p>
@@ -2368,6 +2385,8 @@
         sc: statsScoringOf(sc),   // the offensive scoring rules (nonzero only), for the Stats tab
         rounds: Number(d.settings?.draft_rounds) || 4,
         playoffWeekStart: Number(d.settings?.playoff_week_start) || 15,
+        tradeDeadline: Number.isFinite(Number(d.settings?.trade_deadline)) ? Number(d.settings.trade_deadline) : null,   // last week trades are allowed (99 = none)
+        tradesOff: Number(d.settings?.disable_trades) === 1,   // commissioner turned trading off
         playoffTeams: Number(d.settings?.playoff_teams) || 6,
         median: Number(d.settings?.league_average_match) === 1,
         // Round length is playoff_round_type (playoff_type is the losers-bracket style). 0 = one week per round in both
@@ -6244,6 +6263,165 @@
           <div><div class="font-bold mb-1">Split around the league</div>${league.length ? league.slice(0, scoutCap('hc', 8, 3)).map(b => line(b, `backs up ${starter(b)} (${esc(whoOwns(b.rb1.own))}) but is on <strong>${esc(whoOwns(b.rb2.own))}</strong>`)).join('') + (Math.min(league.length, 8) > scoutCap('hc', 8, 3) ? scoutMore('hc', Math.min(league.length, 8)) : '') : `<div class="${MUTED}">No split backfields.</div>`}</div>
         </div>`;
     }
+    // ---- Shared: Schedule Edge ratings for any week, current injuries, recent usage ----
+    // Opponent rank vs a position (1 = most generous defense, 32 = stingiest), same math and metric as Schedule Edge
+    // (season form). For DEF the rank is the opposing offense, 1 = best for a D/ST.
+    let PP_CACHE = { key: '', d: null };
+    function ppReady() {
+      if (!STATS.index) { if (!STATS.loading.idx) statsLoad().then(() => { if (STATS.index) statsLoad(STATS.index.current); }); return null; }
+      const cur = STATS.index.current, F = STATS.files[cur];
+      if (!F) { statsLoad(cur); return null; }
+      if (SCHED.season !== cur) { loadSched(cur); return null; }
+      if (!SCHED.data || !SCHED.data.length) return null;
+      if (!DC.data) dcLoad();
+      return { F, sched: SCHED.data };
+    }
+    function ppData(R) {
+      const { F, sched } = R, { sc } = statsScoringNow(), dsc = defScoringNow();
+      const key = `${F.season}|${F.weeks}|${SF.metric}|${sched.length}|${JSON.stringify(sc)}|${P.length}|${VALUES_REV}`;
+      if (PP_CACHE.key === key) return PP_CACHE.d;
+      const M = sfModel(F, sc), rank = {};
+      ['QB', 'RB', 'WR', 'TE'].forEach(pos => {
+        const r = Object.entries(M.def).map(([d, bp]) => { const L = bp[pos] || []; return [d, L.length ? L.reduce((a, e) => a + e[SF.metric], 0) / L.length : 0]; }).sort((a, b) => b[1] - a[1]);
+        rank[pos] = Object.fromEntries(r.map(([d], i) => [d, i + 1]));
+      });
+      if (F.def) {
+        const D = sfDefModel(F, dsc.sc);
+        const r = Object.entries(D.def).map(([o, bp]) => { const L = bp.DST || []; return [o, L.length ? L.reduce((a, e) => a + e[SF.metric], 0) / L.length : 0]; }).sort((a, b) => b[1] - a[1]);
+        rank.DEF = Object.fromEntries(r.map(([o], i) => [o, i + 1]));
+      }
+      const opp = {};
+      sched.forEach(g => { const w = Number(g.week), h = teamKey(g.home), a = teamKey(g.away); opp[`${h}|${w}`] = { o: a, home: true }; opp[`${a}|${w}`] = { o: h, home: false }; });
+      // last-4 usage per value-pool player: WOPR (WR / TE), xFP per game (RB / QB)
+      const use = new Map(), lo = F.weeks - 3;
+      F.players.forEach(pl => {
+        const pid = statsPid(pl.sl); if (pid == null || !P[pid]) return;
+        const rows = pl.rows.filter(r => r.w >= lo); if (rows.length < 2) return;   // 2+ of the last 4 games, so one big game can't top the list
+        const pos = P[pid].pos, m = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / rows.length;
+        use.set(pid, pos === 'WR' || pos === 'TE' ? { v: m('wopr'), lab: 'WOPR', f: x => x.toFixed(2) } : { v: m('xfp'), lab: 'xFP/G', f: x => x.toFixed(1) });
+      });
+      PP_CACHE = { key, d: { rank, opp, use } };
+      return PP_CACHE.d;
+    }
+    // this week's tag: depth.json (RBs + long-term list), else depth-chart.json (every position)
+    function injNow(p) {
+      const a = weeklyInj(p); if (a) return a;
+      const sid = p && String(p.sid || p.sleeperId || ''); if (!sid || !DC.data) return '';
+      for (const list of Object.values(DC.data.teams)) { const e = list.find(z => z.sid === sid); if (e) return e.inj || ''; }
+      return '';
+    }
+    const ppGroup = slot => ({ LWR: 'WR', RWR: 'WR', SWR: 'WR' }[slot] || slot);
+    const ppCanPlay = (pos, slot) => slot === pos || (slot === 'FLEX' && ['RB', 'WR', 'TE'].includes(pos)) || (slot === 'SUPER_FLEX' && ['QB', 'RB', 'WR', 'TE'].includes(pos)) || (slot === 'WRRB_FLEX' && ['RB', 'WR'].includes(pos)) || (slot === 'REC_FLEX' && ['WR', 'TE'].includes(pos));
+    const ppSlotLab = slot => ({ SUPER_FLEX: 'SF', WRRB_FLEX: 'W/R', REC_FLEX: 'W/T' }[slot] || slot);
+    const ppVal = id => (HAS_RDV() ? (P[id] && P[id].rdv) || 0 : V[id] || 0);   // rest-of-season value when loaded, else dynasty value
+    const ppMine = () => (T[ME]?.ids || []).filter(id => P[id] && !P[id].pick && ['QB', 'RB', 'WR', 'TE'].includes(P[id].pos));
+    const ppOwnTag = id => { const o = OWN[id]; return o === ME ? '<span class="text-[9px] font-bold px-1 rounded bg-blue-600 text-white">MY</span>' : o ? `<span class="text-[10px] ${MUTED}">${esc(whoOwns(o))}</span>` : '<span class="text-[9px] font-bold text-emerald-700 dark:text-emerald-300">FA</span>'; };
+    const ppName = id => `<button type="button" data-player="${id}" class="font-semibold hover:underline cursor-pointer">${esc(P[id].name)}</button>`;
+    const ppChip = (rk, n = 32) => { if (rk == null) return `<span class="${MUTED}">—</span>`; const c = rk <= 8 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : rk > n - 8 ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]'; return `<span class="px-1 rounded font-bold tabular-nums ${c}">#${rk}</span>`; };
+
+    // ---- #2 Injury fill-in alert (top of Scout) ----
+    function renderInjuryAlert() {
+      const el = document.getElementById('scoutInjury');
+      if (!el) return;
+      if (!owners.length || !T[ME]) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      const R = ppReady(), D = R ? ppData(R) : null, wk = (waiverWeekInfo() || {}).week || null;
+      const starters = solveLineup(ppMine(), ppVal).filled.filter(f => f.id != null && P[f.id]);
+      const OUT = /^(Out|IR|PUP|Sus|NFI)/i, DBT = /^Doubtful/i, HURT = /^(Doubtful|Out|IR|PUP|Sus|NFI|NA|COV)/i;
+      const hit = starters.map(f => ({ ...f, p: P[f.id], inj: injNow(P[f.id]) })).filter(x => OUT.test(x.inj) || DBT.test(x.inj));
+      el.classList.remove('hidden');
+      if (!hit.length) {
+        el.innerHTML = `<div class="text-xs ${MUTED} px-1">✅ All starters healthy${wk ? ` for Week ${wk}` : ''} (no one Out, Doubtful, on IR or suspended).</div>`;
+        return;
+      }
+      const rows = hit.map(x => {
+        const p = x.p, pos = p.pos, tm = teamKey(p.team || ''), out = OUT.test(x.inj);
+        // backup: next healthy player at his spot on the depth chart (RB / QB: the top healthy one if he's off the chart)
+        let bk = '';
+        if (DC.data && DC.data.teams[tm]) {
+          const L = DC.data.teams[tm].filter(e => ppGroup(e.slot) === pos).sort((a, b) => a.o - b.o);
+          const sid = String(p.sid || p.sleeperId || ''), me = L.findIndex(e => e.sid === sid);
+          // WR: the receiver who moves into the 3-WR set (first healthy WR outside the healthy top 3, not counting him);
+          // other spots: the next healthy player behind him (RB / QB: the top healthy one if he's off the chart)
+          const ok = e => e.sid !== sid && !HURT.test(e.inj || '');
+          const nxt = pos === 'WR' ? L.filter(ok)[3 - (me >= 0 && me < 3 ? 1 : 0)] || L.filter(ok).slice(-1)[0]
+            : L.find((e, i) => (me >= 0 ? i > me : pos === 'RB' || pos === 'QB') && ok(e));
+          if (nxt) {
+            const bid = SLEEPER_TO_PID.get(nxt.sid), ok = bid != null && P[bid];
+            const tag = ok ? ppOwnTag(bid) : (SID_OWNER[nxt.sid] ? `<span class="text-[10px] ${MUTED}">${esc(whoOwns(SID_OWNER[nxt.sid]))}</span>` : '<span class="text-[9px] font-bold text-emerald-700 dark:text-emerald-300">FA</span>');
+            bk = `<div><span class="${MUTED}">Next up:</span> ${ok ? ppName(bid) : `<span class="font-semibold">${esc(nxt.n)}</span>`} ${tag}${nxt.inj ? ` <span class="text-[10px] text-amber-700 dark:text-amber-300">${esc(nxt.inj)}</span>` : ''}</div>`;
+          }
+        }
+        // best free agents at his position: last-4 usage, next game's matchup
+        let fas = '';
+        if (D) {
+          const L = P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === pos && P[i].team && !OWN[i] && D.use.get(i) && !HURT.test(injNow(P[i])) && (!wk || D.opp[`${teamKey(P[i].team)}|${wk}`]))   // skip players on bye this week
+            .sort((a, b) => D.use.get(b).v - D.use.get(a).v).slice(0, 3);
+          fas = L.length ? `<div><span class="${MUTED}">Best free agents:</span> ${L.map(i => { const u = D.use.get(i), g = wk ? D.opp[`${teamKey(P[i].team)}|${wk}`] : null; return `${ppName(i)} <span class="text-[10px] ${MUTED}">${u.lab} ${u.f(u.v)}${g ? ` · ${g.home ? '' : '@'}${g.o} ` : wk ? ' · bye' : ''}</span>${g ? ppChip(D.rank[pos] ? D.rank[pos][g.o] : null) : ''}`; }).join('<span class="' + MUTED + '"> · </span>')}</div>` : `<div class="${MUTED}">No free agent ${pos}s with recent usage.</div>`;
+        }
+        return `<div class="py-2 border-t first:border-t-0 border-rose-200/60 dark:border-rose-900/40 space-y-0.5 ${out ? '' : 'opacity-90'}">
+          <div class="flex flex-wrap items-baseline gap-1.5"><span class="text-[10px] font-bold ${MUTED} w-7">${ppSlotLab(x.slot)}</span>${ppName(x.id)}<span class="text-[10px] ${MUTED}">${esc(p.team || '')}</span><span class="px-1 rounded text-[10px] font-bold ${out ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${esc(x.inj)}</span></div>
+          <div class="pl-8 text-xs space-y-0.5">${bk}${fas}</div></div>`;
+      }).join('');
+      const nOut = hit.filter(x => OUT.test(x.inj)).length;
+      el.innerHTML = `<div class="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-xl px-4 py-3">
+        <h2 class="text-sm sm:text-base font-bold">🚑 Injury fill-ins${wk ? ` · Week ${wk}` : ''}</h2>
+        <p class="text-[11px] ${MUTED}">${nOut ? `${nOut} starter${nOut === 1 ? '' : 's'} Out, on IR or suspended` : ''}${nOut && hit.length > nOut ? ', ' : ''}${hit.length > nOut ? `${hit.length - nOut} Doubtful` : ''}. Starters = your best lineup by ${HAS_RDV() ? 'rest-of-season' : 'dynasty'} value. Free agents ranked by last-4 usage; the chip is that defense's rank vs the position (1 = easiest).</p>
+        ${rows}</div>`;
+      if ((!D || !DC.data) && PP.tries < 20) setTimeout(() => { if (st.tab === 'scout') renderInjuryAlert(); }, 1500);
+    }
+
+    // ---- #1 Playoff schedule planner ----
+    const PP = { tries: 0 };
+    function renderPlayoffPlanner() {
+      const el = document.getElementById('scoutPlayoff');
+      if (!el) return;
+      if (!owners.length || !T[ME]) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      el.classList.remove('hidden');
+      const R = ppReady(), D = R ? ppData(R) : null;
+      const { start, end } = leagueChampWeek(), weeks = []; for (let w = start; w <= Math.min(end, 18); w++) weeks.push(w);
+      const head = `<div><h2 class="text-sm sm:text-base font-bold">🏆 Playoff Schedule · Weeks ${start}–${end}</h2>
+        <p class="text-xs ${MUTED}">Your starters' playoff matchups, by the opposing defense's Schedule Edge rank vs the position (1 = easiest, green top 8, red bottom 8; ${SF.metric === 'pae' ? 'PAE' : 'Raw FPA'}, season form). Below the table, each red week or bye gets fixes: your bench first, then free agents, then trade targets while trades are open.</p></div>`;
+      if (!D) { el.innerHTML = head + `<div class="text-xs ${MUTED}">Loading schedule and stats…</div>`; if (PP.tries++ < 20) setTimeout(() => { if (st.tab === 'scout') renderPlayoffPlanner(); }, 1500); return; }
+      PP.tries = 0;
+      const wkNow = (waiverWeekInfo() || {}).week || 0, ddl = activeLeague.tradeDeadline;
+      // open through the deadline week: wkNow is the next week with games still to play, so it passes the deadline only once that week is over
+      const tradesOpen = activeLeague.tradesOff ? false : ddl == null ? null : (ddl >= 99 || wkNow <= ddl);
+      const mineIds = ppMine().filter(id => !longOut(id, ME));
+      const lineup = solveLineup(mineIds, ppVal).filled.filter(f => f.id != null && P[f.id]);
+      const used = new Set(lineup.map(f => f.id)), bench = mineIds.filter(id => !used.has(id));
+      const rk = (id, w) => { const p = P[id], g = D.opp[`${teamKey(p.team || '')}|${w}`]; return g ? { g, r: D.rank[p.pos] ? D.rank[p.pos][g.o] : null } : { g: null, r: null }; };
+      // DEF (leagues that start one): your D/ST(s) from the roster
+      const myDefs = (activeLeague.startSlots || []).includes('DEF') && D.rank.DEF ? Object.entries(SID_OWNER).filter(([sid, o]) => o === ME && /^[A-Z]{2,3}$/.test(sid)).map(([sid]) => teamKey(sid)) : [];
+      const weak = [];
+      const phone = window.innerWidth < 640, br = phone ? '<br>' : ' ', px = phone ? 'px-1' : 'px-2';
+      const cell = (w, r, isBye) => isBye ? `<td class="${px} py-1.5 text-center ${MUTED}">BYE</td>` : `<td class="${px} py-1.5 text-center whitespace-nowrap leading-tight"><span class="${MUTED} text-[10px]">${r.g.home ? '' : '@'}${r.g.o}</span>${br}${ppChip(r.r)}</td>`;
+      const shortNm = n => { const a = String(n).split(' '); return phone && a.length > 1 ? `${a[0][0]}. ${a.slice(1).join(' ')}` : n; };
+      const rowsHtml = lineup.map(f => {
+        const p = P[f.id];
+        const cells = weeks.map(w => { const r = rk(f.id, w); if (r.g && r.r != null && r.r > 24) weak.push({ id: f.id, slot: f.slot, w, r }); if (!r.g) weak.push({ id: f.id, slot: f.slot, w, r, bye: true }); return cell(w, r, !r.g); }).join('');
+        return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="${px} py-1.5 text-[10px] font-bold ${MUTED}">${ppSlotLab(f.slot)}</td><td class="${px} py-1.5 leading-tight"><button type="button" data-player="${f.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(shortNm(p.name))}</button> <span class="text-[10px] ${MUTED}">${esc(p.team || '')}</span></td>${cells}</tr>`;
+      }).join('') + myDefs.map(tm => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="${px} py-1.5 text-[10px] font-bold ${MUTED}">DEF</td><td class="${px} py-1.5 font-semibold">${tm} D/ST</td>${weeks.map(w => { const g = D.opp[`${tm}|${w}`]; return g ? `<td class="${px} py-1.5 text-center whitespace-nowrap leading-tight"><span class="${MUTED} text-[10px]">${g.home ? '' : '@'}${g.o}</span>${br}${ppChip(D.rank.DEF[g.o])}</td>` : `<td class="${px} py-1.5 text-center ${MUTED}">BYE</td>`; }).join('')}</tr>`).join('');
+      const table = `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="w-full text-xs"><thead><tr class="text-[10px] uppercase ${MUTED} bg-[#f6f7f9] dark:bg-[#0f1216]"><th class="${px} py-1.5 text-left w-8"></th><th class="${px} py-1.5 text-left">Starter</th>${weeks.map(w => `<th class="${px} py-1.5 text-center">Wk ${w}</th>`).join('')}</tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+      // fixes for each weak spot: (a) your bench, (b) free agents, (c) trade targets if trades are open
+      const fixes = weak.sort((a, b) => a.w - b.w || ppVal(b.id) - ppVal(a.id)).map(x => {
+        const p = P[x.id], pos = p.pos;
+        const ok = (id, w) => { const r = rk(id, w); return r.g && r.r != null && r.r <= 16 ? r : null; };
+        const b = bench.filter(id => ppCanPlay(P[id].pos, x.slot) && ok(id, x.w)).sort((m, k) => ppVal(k) - ppVal(m)).slice(0, 2);
+        const fa = P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === pos && P[i].team && !OWN[i] && D.use.get(i) && ok(i, x.w) && rk(i, x.w).r <= 10)
+          .sort((m, k) => D.use.get(k).v - D.use.get(m).v).slice(0, 3);
+        const tr = tradesOpen === false ? [] : P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === pos && OWN[i] && OWN[i] !== ME && ok(i, x.w) && rk(i, x.w).r <= 8)
+          .sort((m, k) => ppVal(k) - ppVal(m)).slice(0, 3);
+        const lst = (L, extra) => L.map(i => { const r = rk(i, x.w); return `${ppName(i)} <span class="text-[10px] ${MUTED}">${r.g.home ? '' : '@'}${r.g.o}</span> ${ppChip(r.r)}${extra ? ' ' + extra(i) : ''}`; }).join('<span class="' + MUTED + '"> · </span>');
+        const lines = [b.length ? `<div><span class="${MUTED}">Your bench:</span> ${lst(b)}</div>` : '',
+          fa.length ? `<div><span class="${MUTED}">Free agents:</span> ${lst(fa, i => `<span class="text-[10px] ${MUTED}">${D.use.get(i).lab} ${D.use.get(i).f(D.use.get(i).v)}</span>`)}</div>` : '',
+          tr.length ? `<div><span class="${MUTED}">Trade targets:</span> ${lst(tr, i => `<span class="text-[10px] ${MUTED}">${esc(whoOwns(OWN[i]))}</span>`)}</div>` : ''].filter(Boolean).join('');
+        return `<div class="py-2 border-t border-[#eef0f4] dark:border-[#232933]"><div class="flex flex-wrap items-baseline gap-1.5 text-xs"><span class="font-bold">Wk ${x.w}</span>${ppName(x.id)}${x.bye ? `<span class="${MUTED}">is on bye</span>` : `<span class="${MUTED} text-[10px]">${x.r.g.home ? 'vs' : '@'} ${x.r.g.o}</span> ${ppChip(x.r.r)}`}</div>
+          <div class="pl-3 text-xs space-y-0.5 mt-0.5">${lines || `<span class="${MUTED}">No easier option on your bench or among free agents that week.</span>`}</div></div>`;
+      }).join('');
+      const tradeNote = activeLeague.tradesOff ? 'Trading is turned off in this league, so no trade targets.' : tradesOpen === false ? `Trade deadline passed (Week ${ddl}), so no trade targets.` : tradesOpen === null ? 'Trade deadline unknown (re-sync the league to load it); trade targets shown.' : ddl >= 99 ? 'No trade deadline in this league.' : `Trades open through Week ${ddl}.`;
+      el.innerHTML = head + table + `<div><div class="text-xs font-bold">${weak.length ? `${weak.length} tough spot${weak.length === 1 ? '' : 's'} (bottom-8 matchup or bye)` : '✅ No bottom-8 matchups or byes for your starters in the playoffs.'}</div>${fixes}<div class="text-[10px] ${MUTED} mt-1">${tradeNote} Bench and free-agent options face a top-16 (free agents top-10, trade targets top-8) defense that week.</div></div>`;
+    }
+
     // ---- Scout → Depth Charts: data/depth-chart.json (daily, from Sleeper), loaded the first time the section renders ----
     const DC = { view: 'pos', pos: 'RB', team: '', f: 'all', data: null, loading: false, err: '', errAt: 0 };
     const DC_SLOTS = ['QB', 'RB', 'LWR', 'RWR', 'SWR', 'TE'];
@@ -6258,6 +6436,7 @@
         Object.entries(d.teams).forEach(([tm, rows]) => { teams[tm] = rows.map(r => ({ sid: String(r[ci.sid]), n: r[ci.n], slot: r[ci.slot], o: Number(r[ci.o]), inj: r[ci.inj] || '', gid: r[ci.gid] || '' })); });
         DC.data = { updatedAt: d.updatedAt, teams };
         renderDepthCharts();
+        if (st.tab === 'scout') { try { renderInjuryAlert(); } catch (e) {} }
       }).catch(() => { DC.loading = false; DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); });
     }
     function renderDepthCharts() {
@@ -6979,6 +7158,7 @@
       sendLeagueToFrames();
       renderScout();
       try { renderBuySell(); renderStashAlerts(); } catch (e) { console.error(e); }
+      try { renderInjuryAlert(); renderPlayoffPlanner(); } catch (e) { console.error(e); }
       renderMovers();
       renderTradeHistory();
       if (st.pm && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPlayerModal();
@@ -6997,6 +7177,7 @@
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
       ['Nov 30', 'Stats: Schedule Edge D/ST (defenses to stream by schedule, in your league\'s DEF scoring; MY / FA where your league starts a DEF).'],
+      ['Dec 1', 'Scout & Waivers: Injury fill-ins (starters Out / IR / suspended, who\'s next up, best free agents) and a Playoff Schedule for your starters with fixes for tough weeks. How it works opens with a short summary.'],
       ['Dec 1', 'Stats: Usage Chart has a Rookies only filter (trend line still uses every player).'],
       ['Nov 30', 'Scout & Waivers: Depth Charts (every team\'s QB / RB / WR / TE depth chart from Sleeper, by position or by team, colored by who rosters each player) replace Backfield Stash Alerts; the RB view still flags those stashes with 🧲.'],
       ['Nov 30', 'Stats: Usage Chart adds a one-tap Waiver Breakouts view and a one-line note on each usage metric.'],
@@ -7069,6 +7250,8 @@
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Role change: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
         ['Draft Board', 'Each open pick shows its value in the active source and Elite / Starter / Bust odds (the pick-odds table for this league\'s format); in a lottery league the lottery picks show the average over where the lottery can send them. Lottery: the exact odds per team and a one-draw simulator; What-if: tap two teams to swap slots. Picks move with their original team; both orders stay in your browser', 'Draft Board'],
         ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G at your position\'s redraft-per-xFP rate). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
+        ['Injury fill-ins', 'Top of Scout (synced): your starters (best lineup by rest-of-season value, dynasty value if not loaded) who are Out, on IR, PUP, suspended (red) or Doubtful (amber), never Questionable. Each shows who steps in on the Sleeper depth chart (MY / FA / owner): the next healthy player behind him, or for a WR the first healthy receiver outside the top 3, who moves into 3-WR sets and the 3 free agents at his position (not on bye) with the most usage over the last 4 games (2+ games played) (WOPR for WR / TE, xFP/G for RB / QB) with next game\'s Schedule Edge rank. Collapses to one line when everyone is healthy', 'Scout & Waivers'],
+        ['Playoff schedule', 'Scout (synced): your starters (long-term injured left out) for your league\'s playoff weeks, each graded by the opponent\'s Schedule Edge rank vs his position (1 = easiest; Raw FPA or PAE as set in Schedule Edge, season form); DEF rows use the D/ST ranking. A bottom-8 matchup or a bye is a tough spot, with fixes in order: your bench (top-16 matchup that week), free agents (top-10, ranked by last-4 usage), then other teams\' players (top-8, highest value first) only while trades are open: through the end of the deadline week, never when the commissioner has turned trading off', 'Scout & Waivers'],
         ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (slots 1–4) or by team (QB, RB, LWR, RWR, SWR, TE). WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest. 🧲 = the first healthy (not Out / IR) unrostered back behind an injured or 27+ RB1 (replaced Backfield Stash Alerts)', 'Scout & Waivers'],
         ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 2016) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
         ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff, in Sleeper depth-chart order with injury tags), WR 3, TE 1. QB / WR / TE starters = most pass attempts / snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Your players in blue (plus any other players of yours there), free agents in green with FA', 'Stats → Schedule Edge'],
