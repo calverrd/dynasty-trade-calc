@@ -1,11 +1,15 @@
 name: Refresh Stats tab data
 
 # Builds data/stats/YYYY.json (weekly nflverse rows per season) for the Stats tab. Its own workflow, so a problem in
-# the rookie refresh can't block it (and the reverse). Tuesdays at 9:47 AM Central (14:47 UTC), September through
-# January, plus a manual "Run workflow" button. Completed seasons are built once and kept.
+# the rookie refresh can't block it (and the reverse). Tuesdays 14:47 UTC (8:47 AM Central in winter, 9:47 in summer),
+# September through January, plus a manual "Run workflow" button. Completed seasons are built once and kept.
+# GitHub often starts scheduled runs late or skips them, so two backups follow (Tuesday afternoon, Wednesday morning);
+# a run with nothing new commits nothing.
 on:
   schedule:
     - cron: "47 14 * 1,9-12 2"
+    - cron: "13 20 * 1,9-12 2"
+    - cron: "13 13 * 1,9-12 3"
   workflow_dispatch:
     inputs:
       rebuild:
