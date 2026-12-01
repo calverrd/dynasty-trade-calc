@@ -746,7 +746,7 @@
             <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
             <li>Roster spot: ±min(6, value of the cut or of the top free agents ÷ larger side × 60).</li>
             <li>This-season line: weight × clamp(lineup % change × scale, ±25) × 0.6; scale = clamp(0.178 ÷ CV, 0.65, 1.25), CV = within-team weekly SD ÷ mean weekly score this season (3+ weeks), else √(starters ÷ 11).</li>
-            <li>Team tag: Contender = win% ≥ 58% (4+ games), or ≥ 50% with a top-quarter lineup; Rebuild = win% ≤ 36%, or ≤ 42% with a bottom-35% lineup; else Retool. Under 4 games, lineup rank alone (top / bottom third).</li>
+            <li>Team tag: Contender = win% ≥ 58% (4+ games), or ≥ 50% with a top-quarter lineup; Rebuild = win% ≤ 36%, or ≤ 42% with a bottom-35% lineup; else Retool. Under 4 games, lineup rank alone (top / bottom third). Lineup = this season's Win Now lineup (FantasyCalc redraft values, long-term injured left out), or dynasty starting value before redraft values load.</li>
           </ul>
         </details>
       </div>
@@ -2077,8 +2077,12 @@
       const [w, l] = String(t.r || '0-0').split('-').map(Number);
       const games = (w || 0) + (l || 0);
       const wp = games ? w / games : 0.5;
-      const startVal = solveLineup(t.ids || []).total;
-      const allStarts = owners.map(o => solveLineup(T[o]?.ids || []).total).sort((a, b) => b - a);
+      // lineup leg = this season's strength (Win Now: FantasyCalc redraft values, long-term injured left out, the
+      // Power Rankings measure) once redraft values are loaded; dynasty starting value before that
+      const live = HAS_RDV();
+      const lineupOf = o => { const ids = T[o]?.ids || []; return live ? solveLineup(ids.filter(id => !longOut(id, o)), id => (P[id] && P[id].rdv) || 0).total : solveLineup(ids).total; };
+      const startVal = lineupOf(ownerKey);
+      const allStarts = owners.map(lineupOf).sort((a, b) => b - a);
       const rankIdx = allStarts.indexOf(startVal);
       const pctRank = allStarts.length > 1 ? rankIdx / (allStarts.length - 1) : 0.5;
 
@@ -2545,6 +2549,10 @@
           const ratios = newP.filter(p => p.pos === 'TE' && p.teRatio).map(p => p.teRatio).sort((a, b) => a - b);
           const med = ratios.length ? ratios[ratios.length >> 1] : (1 + tep * 0.14);
           newP.forEach(p => { if (p.pos === 'TE' && p.fRaw) { p.fcTeMult = p.teRatio || med; p.fRaw = Math.round(p.fRaw * p.fcTeMult); } });
+          // Redraft (Win Now) values: FantasyCalc's own TE-premium files lift every TE by a flat ×1.149 (TE+, 0.5) or
+          // ×1.29 (TE++, 1.0) and change nothing else (checked Dec 1 on its cached files), so apply the same factor here
+          const rMult = tep >= 1 ? 1.29 : 1.149;
+          newP.forEach(p => { if (p.pos === 'TE' && p.rdv) p.rdv = Math.round(p.rdv * rMult); });
         }
 
         // Put FantasyCalc on KTC's scale before blending (rank-matched on players both sources value)
@@ -2853,6 +2861,9 @@
     function fcHistVal(p, date) {
       const row = FC_HISTORY && p.fcKey && FC_HISTORY.days[date] && FC_HISTORY.days[date][p.fcKey];
       if (!row) return null;
+      // 1QB leagues read the 1qb12 column (from Nov 25, 2026); a day without it returns null rather than a superflex
+      // value, so QBs never show a fake superflex-to-1QB drop in trends
+      if (!useSfValues(activeLeague)) { const q = row[2]; return q != null ? Math.round(q * (p.pos === 'TE' ? (p.fcTeMult || 1) : 1)) : null; }
       const n = activeLeague.numTeams || 12;
       const a = row[0], b = row[1] != null ? row[1] : row[0];
       const t = Math.max(0, Math.min(1, (n - 12) / 4));
@@ -5650,7 +5661,8 @@
         let pts = 0, td = 0, ppr = 0;
         rs.forEach(r => { pts += statsPoints(r, pos, scx); ppr += statsPoints(r, pos, STATS_STD_SC); td += 6 * ((Number(r.rtd) || 0) + (Number(r.ctd) || 0)) + tdPass * (Number(r.ptd) || 0); });
         const sn = rs.filter(r => Number(r.snpp) > 0);
-        return { g, ppg: pts / g, pprpg: ppr / g, td: pts > 0 ? td / pts : 0, xfpg: sum('xfp') / g, hasX: rs.some(r => Number(r.xfp) > 0),
+        const xr = rs.filter(r => !r.noX), xs = xr.reduce((t0, r) => t0 + (Number(r.xfp) || 0), 0), xp = xr.reduce((t0, r) => t0 + statsPoints(r, pos, STATS_STD_SC), 0);
+        return { g, ppg: pts / g, pprpg: xr.length ? xp / xr.length : 0, td: pts > 0 ? td / pts : 0, xfpg: xr.length ? xs / xr.length : 0, hasX: xr.some(r => Number(r.xfp) > 0),
           snpp: sn.length ? sn.reduce((t0, r) => t0 + Number(r.snpp), 0) / sn.length : null, tsh: 100 * sum('tsh') / g, carg: sum('car') / g };
       };
       f.players.forEach(pl => {
@@ -5707,6 +5719,25 @@
     // Redraft-scale value from usage, for players FantasyCalc gives no redraft value: recent xFP/G × the median
     // redraft-value-per-xFP of the lower half of rostered players at the position. Shared by "Starts for you"
     // and the Compete waiver ranking, so both read a player the same way.
+    // NFL weeks each team has played this season (from the stats file), for "missed his team's last N games"
+    let TEAM_WEEKS = { key: '', m: null };
+    function teamWeeks() {
+      const y = scoutSeason(), f = STATS.files[y];
+      if (!f) return null;
+      const key = `${y}|${f.built || ''}`;
+      if (TEAM_WEEKS.key === key) return TEAM_WEEKS.m;
+      const m = new Map();
+      f.players.forEach(pl => pl.rows.forEach(r => { const t = teamKey(r.tm || ''); if (t) (m.get(t) || m.set(t, new Set()).get(t)).add(Number(r.w)); }));
+      TEAM_WEEKS = { key, m };
+      return m;
+    }
+    // games his current team has played since his last game (byes don't count)
+    function missedTeamGames(p, u) {
+      const tw = teamWeeks(), t = teamKey(p.team || '');
+      if (!tw || !u || !t || !tw.has(t)) return 0;
+      let k = 0; tw.get(t).forEach(w => { if (w > u.lastW) k++; });
+      return k;
+    }
     function usageRedraft(U) {
       const xOf = id => { const u = U && P[id] ? U.get(sidOf(P[id])) : null; if (!u) return 0; const g = (u.last ? u.last.g : 0) + (u.prior ? u.prior.g : 0); return g ? ((u.last ? u.last.xfpg * u.last.g : 0) + (u.prior ? u.prior.xfpg * u.prior.g : 0)) / g : 0; };
       const rate = {};
@@ -5782,7 +5813,10 @@
               // With redraft values loaded, players who have one rank above players who don't (two scales never mix);
               // without the feed at all, everyone ranks by dynasty value.
               const live = HAS_RDV(), hasR = live && p.rdv > 0;
-              const u0 = U0 ? U0.get(sidOf(p)) : null, stale = !!(u0 && u0.maxW >= 4 && u0.maxW - u0.lastW > 3);
+              // inactive: no NFL team, or he's missed his team's last 2 games (byes skipped): practice-squad call-ups
+              // sent back down (Elijah Mitchell, Weeks 7–9) and healthy scratches drop down but stay listed
+              const u0 = U0 ? U0.get(sidOf(p)) : null, unsigned = !p.team || /^(FA|)$/i.test(String(p.team).trim());
+              const missed = u0 ? missedTeamGames(p, u0) : 0, stale = unsigned || missed >= 2;
               const est = live && !hasR && estOf && !stale ? estOf(p.id) : 0;
               if (est > 0) { estRdv.set(p.id, est); tg.push(['Usage-based value', 'sky']); }
               sc = hasR ? p.rdv : est > 0 ? est : v;
@@ -5793,7 +5827,7 @@
                 if (mine && list.findIndex(e => e.sid === String(p.sid || p.sleeperId || '')) === 1) { sc *= 1.15; cuff = true; tg.push([`Handcuff to ${mine.name}`, 'sky']); }
               }
               if (out) { sc *= 0.3; tg.push([`${out.replace(/^currently /, '')}: no help this season`, 'rose']); if (irOpen) tg.push(['Open IR slot: stash with no drop', 'sky']); }
-              if (stale && !out) sc *= 0.3;   // the row already says "Hasn't played since Wk N"
+              if (stale && !out) { sc *= 0.3; tg.push([unsigned ? 'No NFL team' : `Missed last ${missed} team games`, 'rose']); }
               if (live && !hasR && !(est > 0)) sc = (cuff ? -1e6 : -2e6) + sc;   // lower tier (no redraft value, no usage); your handcuffs lead it
             } else {
               sc = age ? v * age2y(p.pos, age) : v;   // value in about 2 years
@@ -6388,8 +6422,9 @@
         // effect (its average PAE vs D/ST): the same projection as Schedule Edge's D/ST sort
         const byD = {}; F.def.forEach(rw => { (byD[teamKey(rw.tm)] = byD[teamKey(rw.tm)] || []).push(rw); });
         dst = { own: {}, oeff: {} };
-        Object.entries(byD).forEach(([d, L]) => { dst.own[d] = L.reduce((a, rw) => a + defPoints(rw, dsc.sc), 0) / L.length; });
-        Object.entries(D.def).forEach(([o, bp]) => { const L = bp.DST || []; if (L.length) dst.oeff[o] = L.reduce((a, e) => a + e.pae, 0) / L.length; });
+        const lg = F.def.length ? F.def.reduce((a, rw) => a + defPoints(rw, dsc.sc), 0) / F.def.length : 0;   // shrunk as in Schedule Edge
+        Object.entries(byD).forEach(([d, L]) => { dst.own[d] = (L.reduce((a, rw) => a + defPoints(rw, dsc.sc), 0) + 16 * lg) / (L.length + 16); });
+        Object.entries(D.def).forEach(([o, bp]) => { const L = bp.DST || []; if (L.length) dst.oeff[o] = L.reduce((a, e) => a + e.pae, 0) / (L.length + 8); });
       }
       const opp = {};
       sched.forEach(g => { const w = Number(g.week), h = teamKey(g.home), a = teamKey(g.away); opp[`${h}|${w}`] = { o: a, home: true }; opp[`${a}|${w}`] = { o: h, home: false }; });
@@ -6399,7 +6434,8 @@
         const pid = statsPid(pl.sl); if (pid == null || !P[pid]) return;
         const rows = pl.rows.filter(r => r.w >= lo); if (rows.length < 2) return;   // 2+ of the last 4 games, so one big game can't top the list
         const pos = P[pid].pos, m = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / rows.length;
-        use.set(pid, pos === 'WR' || pos === 'TE' ? { v: m('wopr'), lab: 'WOPR', f: x => x.toFixed(2) } : { v: m('xfp'), lab: 'xFP/G', f: x => x.toFixed(1) });
+        const xr = rows.filter(r => !r.noX), mx = xr.length ? xr.reduce((t, r) => t + (Number(r.xfp) || 0), 0) / xr.length : 0;   // weeks with xFP only
+        use.set(pid, pos === 'WR' || pos === 'TE' ? { v: m('wopr'), lab: 'WOPR', f: x => x.toFixed(2) } : { v: mx, lab: 'xFP/G', f: x => x.toFixed(1) });
       });
       PP_CACHE = { key, d: { rank, opp, use, dst } };
       return PP_CACHE.d;
@@ -6718,7 +6754,9 @@
       const mean = all.length ? all.reduce((a, b) => a + b, 0) / all.length : 110;
       let ss = 0, cnt = 0;
       keys.forEach(k => { const sc = scores[k], m = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : mean; sc.forEach(x => { ss += (x - m) ** 2; cnt++; }); });
-      const sd = cnt > 10 ? Math.sqrt(ss / cnt) : 22;
+      // Bessel's correction (one team mean estimated per team): on 960 real head-to-head games in Apes / DDD / LFFL
+      // (this season + up to 3 earlier) it cut log loss 0.553 → 0.525 (Weeks 3–6: 0.711 → 0.632); favorites at 96% had won 90%
+      const sd = cnt > n + 10 ? Math.sqrt(ss / (cnt - n)) : 22;
       const wnMean = keys.reduce((a, k) => a + (wn[k] || 0), 0) / n;
       const wPpg = G / (G + 8);   // early on lean on the Win Now lineup, later on actual scoring
       // Points per Win Now: only the above-replacement part of scoring moves with lineup value (a lineup of waiver
@@ -7309,6 +7347,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 1', 'Accuracy pass (backtested): D/ST projections are shrunk toward average (error 6.13 → 5.67 points a game on 2016–2025, same ranking); playoff and matchup odds use Bessel-corrected weekly spread (log loss 0.553 → 0.525 on 960 real games in your leagues); TEs get the TE-premium lift on redraft (Win Now) values too (×1.149 at 0.5 TEP, ×1.29 at 1.0). Team tags rank lineups by this season\'s Win Now. Compete waivers drop players with no NFL team or who missed their team\'s last 2 games (tagged). 1QB leagues read 1QB FantasyCalc history. xFP figures skip a week whose expected points haven\'t published yet.'],
       ['Dec 1', 'Calculator: playoff odds before → after leave out IR / PUP / suspended players (like the Trade Card); a player can only be added to a trade once; balance chips list the short side\'s own picks first (· theirs); Trade Finder defaults to Closest Value Swaps, and its Repeater goal only counts Profile Buckets for players 25 and under; Structural Breakdown is folded under the verdict.'],
       ['Dec 1', 'Scout: Waiver Scanner Compete mode ranks free agents without a FantasyCalc redraft value by usage (recent xFP/G on the same scale) instead of dropping them to the bottom; new 📈 Usage sort; Role change cutoff no longer shifts when you search; Box-score fluke? compares PPR points to xFP. Injury fill-ins show your best bench replacement first. Playoff Schedule skips injured free agents and trade targets and, where you start a DEF, suggests free-agent D/STs by projected points for tough weeks. Stats: target share, air-yard share and WOPR average over every game played.'],
       ['Dec 1', 'Scout: Buys & sells orders Buy by best bet to hit (each player\'s 12+ odds, highest first). Two buy tags add no bonus.'],
@@ -7373,7 +7412,7 @@
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
         ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Likely rejected. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
         ['Breakout profile', 'Usage Chart, WRs: drafted in round 1–2 (data/player-context.json; undrafted never qualify), in NFL seasons 1–3, average snap share 60%+ and target share 18%+ over the chosen weeks, season PPG under 12 in standard PPR (the backtest\'s scoring; the chart still plots your league\'s). Backtest, 2018–2024 seasons → next season 12+ PPR PPG (fewer than 8 games counts as a miss): Weeks 9–12 usage 42% (13 of 31); season to date as of Week 4 / 8 / 12 / 17: 52 / 50 / 48 / 50%; about 1 in 3 reached 14+; round 3+ with the same usage 12–22%; all young WRs with 60%+ snaps about 20%. NFL year from draft year. Bold green = 8+ PPR PPG already. The trend line still uses every WR', 'Stats → Usage Chart'],
-        ['D/ST projected points', 'Default D/ST sort. Each game = the defense\'s own DEF points a game in your league\'s scoring (season, or last 4 with Last 4) + the opponent offense\'s effect (its average PAE vs D/ST: what defenses score against it above their own averages); summed over the window, byes 0. Shown as Proj (phone: blue number); each week\'s value is in the cell tooltip. Matchup only = the opponent ratings alone', 'Stats → Schedule Edge'],
+        ['D/ST projected points', 'Default D/ST sort. Each game = the defense\'s own DEF points a game in your league\'s scoring (season, or last 4 with Last 4) + the opponent offense\'s effect (its average PAE vs D/ST: what defenses score against it above their own averages); summed over the window, byes 0. Both are shrunk: own pace = (points + 16 × league D/ST average) ÷ (games + 16), opponent effect = PAE total ÷ (games + 8). In a 2016–2025 backtest (3,788 team-games) that cut the error from 6.13 to 5.67 points a game (guessing the league average: 5.81) with the same ranking; Season ranked better than Last 4. Shown as Proj (phone: blue number); each week\'s value is in the cell tooltip. Matchup only = the opponent ratings alone', 'Stats → Schedule Edge'],
         ['Schedule Edge D/ST', 'Rows are defenses to stream; cells grade the offense faced. Per team-game DEF points from play-by-play in the league\'s DEF scoring (standard Sleeper DEF scoring where the league doesn\'t start a DEF). Points allowed excludes interception / fumble-return TDs against that team\'s own offense; special-teams plays use the def_st_* keys. Checked against LFFL\'s real DEF scores, Weeks 1–12: 170 of 175 exact. MY / FA badges and filters only where the league starts a DEF', 'Stats → Schedule Edge'],
         ['Schedule Edge', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed (the default: in a 2016–2026 backtest, season Raw FPA predicted the next 3–4 weeks better than PAE, Last 4 or median ranks; for a single week they tie). Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced)', 'Stats → Schedule Edge'],
         ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation)', 'League'],
@@ -7452,7 +7491,11 @@
         const d = await (await fetch(`data/stats/${y}.json`, { cache: 'no-cache' })).json();
         const players = [];
         Object.entries(d.players).forEach(([gid, pl]) => players.push({ gid, n: pl.n, pos: pl.pos, sl: pl.sl || '', rows: pl.rows.map(r => statsRowObj(d.cols, r)) }));
-        STATS.files[y] = { season: d.season, final: d.final, weeks: d.weeks, built: d.built, players, def: d.def && Array.isArray(d.def.rows) ? d.def.rows.map(r => Object.fromEntries(d.def.cols.map((c, i) => [c, r[i]]))) : null };
+        // expected points (xFP, nflverse ffopportunity) can publish a week after the box scores: rows past the last
+        // week that has any xFP are marked, so xFP/G and ± xFP average only the weeks that have it
+        let xfpThru = 0; players.forEach(pl => pl.rows.forEach(r => { if (Number(r.xfp) > 0 && r.w > xfpThru) xfpThru = r.w; }));
+        if (xfpThru) players.forEach(pl => pl.rows.forEach(r => { if (r.w > xfpThru) r.noX = true; }));
+        STATS.files[y] = { season: d.season, final: d.final, weeks: d.weeks, xfpThru, built: d.built, players, def: d.def && Array.isArray(d.def.rows) ? d.def.rows.map(r => Object.fromEntries(d.def.cols.map((c, i) => [c, r[i]]))) : null };
       } catch (e) { STATS.err = `Couldn’t load ${y} stats.`; }
       STATS.loading[y] = false;
       if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(pmCurrent());
@@ -7495,8 +7538,9 @@
       const perG = k => (a.g ? sum(k) / a.g : 0);
       a.snpp = avg('snpp'); a.tsh = perG('tsh') * 100; a.aysh = perG('aysh') * 100; a.wopr = perG('wopr');
       a.adot = a.tgt ? a.ay / a.tgt : 0; a.ypt = a.tgt ? a.cy / a.tgt : 0;
-      a.td = a.ptd + a.rtd + a.ctd; a.epag = a.g ? a.epa / a.g : 0; a.xfpg = a.g ? a.xfp / a.g : 0;
-      if (a.g && a.xfp > 0) { const ppr = rows.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0); a.pprpg = ppr / a.g; a.dxp = a.pprpg - a.xfpg; }
+      const xr = rows.filter(r => !r.noX), xg = xr.length;   // weeks with xFP published
+      a.td = a.ptd + a.rtd + a.ctd; a.epag = a.g ? a.epa / a.g : 0; a.xfpg = xg ? xr.reduce((t, r) => t + (Number(r.xfp) || 0), 0) / xg : 0;
+      if (xg && a.xfp > 0) { const ppr = xr.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0); a.pprpg = ppr / xg; a.dxp = a.pprpg - a.xfpg; }
       a.tprr = a.rt ? a.tgt / a.rt : 0; a.yprr = a.rt ? a.cy / a.rt : 0; a.tps = a.snp ? a.tgt / a.snp : 0;
       a.cmpatt = a.att ? `${a.cmp}/${a.att}` : '';
       if (a.g) ['car', 'ry', 'rtd', 'tgt', 'rec', 'cy', 'ctd', 'td', 'py', 'ptd', 'int', 'att'].forEach(k => { a[k + '_pg'] = a[k] / a.g; });
@@ -7714,8 +7758,12 @@
       if (isDst) {
         const byD = {};
         F.def.forEach(r => { (byD[teamKey(r.tm)] = byD[teamKey(r.tm)] || []).push(r); });
-        Object.entries(byD).forEach(([d, L]) => { const u = (SF.form === 'last4' ? L.slice().sort((a, b) => a.w - b.w).slice(-4) : L); own[d] = u.reduce((a, r) => a + defPoints(r, dsc.sc), 0) / u.length; });
-        Object.entries(M.def).forEach(([o, bp]) => { const L = bp.DST || [], u = SF.form === 'last4' ? L.slice(-4) : L; if (u.length) oeff[o] = u.reduce((a, e) => a + e.pae, 0) / u.length; });
+        // Shrunk toward average (backtest Dec 1, 3,788 team-games 2016–2025): own pace toward the league's D/ST points
+        // a game with 16 games of weight, the opponent effect toward 0 with 8, by the games in the window (Last 4 shrinks
+        // harder). Error fell from worse than guessing the league average (RMSE 6.13 vs 5.81) to 5.67; ranking unchanged.
+        const lgAvg = F.def.length ? F.def.reduce((a, r) => a + defPoints(r, dsc.sc), 0) / F.def.length : 0;
+        Object.entries(byD).forEach(([d, L]) => { const u = (SF.form === 'last4' ? L.slice().sort((a, b) => a.w - b.w).slice(-4) : L); own[d] = (u.reduce((a, r) => a + defPoints(r, dsc.sc), 0) + 16 * lgAvg) / (u.length + 16); });
+        Object.entries(M.def).forEach(([o, bp]) => { const L = bp.DST || [], u = SF.form === 'last4' ? L.slice(-4) : L; if (u.length) oeff[o] = u.reduce((a, e) => a + e.pae, 0) / (u.length + 8); });
       }
       const teams = [...new Set(sched.flatMap(g => [teamKey(g.home), teamKey(g.away)]))].filter(Boolean);
       const gameOf = (tm, w) => sched.find(g => Number(g.week) === w && (teamKey(g.home) === tm || teamKey(g.away) === tm));
@@ -7792,7 +7840,7 @@
           ${grp(pill('data-sfdir', 'easy', SF.dir === 'easy', isDst && SF.dsort === 'proj' ? 'Best first' : 'Easiest first') + pill('data-sfdir', 'tough', SF.dir === 'tough', isDst && SF.dsort === 'proj' ? 'Worst first' : 'Toughest first'), 'Sort')}
           ${synced ? grp(pill('data-sfmine', '1', SF.mine, isDst ? 'My D/ST' : 'My players') + (isDst ? pill('data-sfavail', '1', SF.avail, 'Available') : ''), 'Roster filter') : ''}
         </div>
-        ${isDst ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">${SF.dsort === 'proj' ? `Sorted by projected D/ST points, a total for Weeks ${lo}–${hi} (a bye counts 0): each game = the defense's own points a game (${formTxt}) plus that opponent's effect. A good defense with decent matchups beats a weak one with soft matchups. "Matchup only" sorts by opponents alone.` : 'Sorted by matchup only (how generous the opponents are), ignoring how good each defense is. "Projected pts" adds that in.'}</div>` : ''}
+        ${isDst ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">${SF.dsort === 'proj' ? `Sorted by projected D/ST points, a total for Weeks ${lo}–${hi} (a bye counts 0): each game = the defense's own points a game (${formTxt}) plus that opponent's effect, both pulled toward average by how few games they rest on. A good defense with decent matchups beats a weak one with soft matchups. "Matchup only" sorts by opponents alone.` : 'Sorted by matchup only (how generous the opponents are), ignoring how good each defense is. "Projected pts" adds that in.'}</div>` : ''}
         <div class="text-[11px] ${MUTED}">${isDst ? `Weeks ${lo}–${hi} · D/ST · rows are defenses to stream; cells grade the offense they face: ${SF.metric === 'pae' ? 'D/ST points above expectation that offense gives up (what each defense scored against it, minus that defense\'s average in its other games)' : 'D/ST points that offense gives up per game'}, ${formTxt} offense, ${dsc.label}. Cells: opponent, offense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points'}. Data through Week ${M.weeks}.` : `Weeks ${lo}–${hi} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ' Playoffs = Weeks 15–17 (sync a league for its own).' : ''}`}</div>`;
       let body;
       if (phone) {
@@ -7912,7 +7960,8 @@
         if (rows.length < minG) return;
         const g = rows.length, mean = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / g;
         const ppg = rows.reduce((t, r) => t + statsPoints(r, pos, sc), 0) / g;
-        const u = { wopr: mean('wopr'), tsh: mean('tsh') * 100, xfpg: mean('xfp') };
+        const xr = rows.filter(r => !r.noX);
+        const u = { wopr: mean('wopr'), tsh: mean('tsh') * 100, xfpg: xr.length ? xr.reduce((t, r) => t + (Number(r.xfp) || 0), 0) / xr.length : 0 };
         // light usage floor so one-target backups don't pile up in the corner and bend the line
         if (pos === 'RB' ? u.xfpg < 4 : u.tsh < 6) return;
         const x = u[xk];
@@ -8171,7 +8220,7 @@
         ? `<table class="stats-tbl w-full min-w-max text-xs" style="border-collapse:separate;border-spacing:0"><thead>${head}</thead><tbody>${body}</tbody></table>${rowsOut.length > shown.length ? `<button type="button" data-statsmore="1" class="w-full py-2 text-xs font-bold border-t border-[#e3e6eb] dark:border-[#2a3039] cursor-pointer">Show more (${rowsOut.length - shown.length} more)</button>` : ''}`
         : `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">No players match these filters.</div>`;
       const note = document.getElementById('statsNote');
-      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): red (low) through yellow to green (high); totals are colored by their per-game rate (hover for it).${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
+      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`}${F.xfpThru && F.xfpThru < F.weeks && STV.view !== 'week' ? ` (xFP through Wk ${F.xfpThru})` : ''} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): red (low) through yellow to green (high); totals are colored by their per-game rate (hover for it).${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
     }
     function wireStats() {
       document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
