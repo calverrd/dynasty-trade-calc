@@ -492,7 +492,7 @@
             <h2 class="text-base sm:text-lg font-extrabold">Stats</h2>
             <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216] text-xs" role="group" aria-label="Stats view">
               <button type="button" data-statssub="players" class="px-2.5 py-1 font-semibold cursor-pointer">Players</button>
-              <button type="button" data-statssub="stream" class="px-2.5 py-1 font-semibold cursor-pointer">Stream Finder</button>
+              <button type="button" data-statssub="stream" class="px-2.5 py-1 font-semibold cursor-pointer">Schedule Edge</button>
             </div>
           </div>
           <span id="statsScoring" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"></span>
@@ -2363,7 +2363,7 @@
         playoffType: Number(d.settings?.playoff_round_type) || 0,   // 0 one week per round, 1 two-week final (assumed), 2 two weeks per round (assumed)
         playoffReseed: Number(d.settings?.playoff_seed_type) === 1,
         losersType: Number(d.settings?.playoff_type) || 0,
-        defSc: Object.fromEntries(Object.entries(sc).filter(([k, v]) => typeof v === 'number' && /^(pts_allow|yds_allow|sack$|int$|fum_rec$|ff$|safe$|blk_kick$|def_td$|def_2pt$|def_st_)/.test(k))),   // DEF scoring (Stream Finder D/ST)   // losers bracket: 0 = Toilet Bowl, 1 = Consolation
+        defSc: Object.fromEntries(Object.entries(sc).filter(([k, v]) => typeof v === 'number' && /^(pts_allow|yds_allow|sack$|int$|fum_rec$|ff$|safe$|blk_kick$|def_td$|def_2pt$|def_st_)/.test(k))),   // DEF scoring (Schedule Edge D/ST)   // losers bracket: 0 = Toilet Bowl, 1 = Consolation
         startSlots: (d.roster_positions || []).filter(s => !['BN', 'IR', 'TAXI'].includes(s)),   // every starting slot, K / DEF included (Matchups box score)
         season: Number(d.season) || null,
         prevId: d.previous_league_id ? String(d.previous_league_id) : '',
@@ -5709,7 +5709,7 @@
                   ${posTag(p.pos)}
                   <div class="min-w-0">
                     <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${trendBadge(p)}
-                    <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}</div>
+                    <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${schedEdgeChip(p)}</div>
                     ${usageLine(p)}
                     ${tg.length ? `<div class="flex flex-wrap gap-y-1 -ml-1 mt-0.5">${tg.map(chip).join('')}</div>` : ''}
                   </div>
@@ -6846,9 +6846,10 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Nov 30', 'Stats: Stream Finder D/ST (defenses to stream by schedule, in your league\'s DEF scoring; MY / FA where your league starts a DEF).'],
-      ['Nov 30', 'Stats: Stream Finder now defaults to Raw FPA, which out-predicted PAE over 3–4 week windows in a 10-season backtest. PAE is still one tap away.'],
-      ['Nov 30', 'Stats: Stream Finder (NFL strength of schedule for QB / RB / WR / TE by week window, in your league\'s scoring).'],
+      ['Nov 30', 'Stats: Schedule Edge D/ST (defenses to stream by schedule, in your league\'s DEF scoring; MY / FA where your league starts a DEF).'],
+      ['Nov 30', 'Scout: Waiver Scanner rows show a Sched #N chip (next-4-week Schedule Edge rank for that player\'s team and position). Stats: searching a name ignores the Min games filter.'],
+      ['Nov 30', 'Stats: Schedule Edge now defaults to Raw FPA, which out-predicted PAE over 3–4 week windows in a 10-season backtest. PAE is still one tap away.'],
+      ['Nov 30', 'Stats: Schedule Edge (NFL strength of schedule for QB / RB / WR / TE by week window, in your league\'s scoring).'],
       ['Nov 30', 'League: Matchups card (any week, your game first, win chances, playoff swing, median line, tap for the box score; playoff weeks labeled from Sleeper\'s brackets).'],
       ['Nov 30', 'League: week-by-week playoff odds trend (replayed from Sleeper\'s matchups). Profile Buckets: My roster card. Rookies: phone cards, ⓘ player card, Model B odds checkpoints (Wk 4 / Wk 8 / Now).'],
       ['Nov 30', 'Calculator: split-market banner names KTC vs FantasyCalc, plus a one-line "why" on the trade card. Chart: ⚡ where sources disagree, Pick view in draft order with odds. Stats: ± xFP over / under view.'],
@@ -6895,8 +6896,8 @@
         ['KTC vs FC spread', 'Needs 1,000+ on both sources; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
         ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Likely rejected. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
-        ['Stream Finder D/ST', 'Rows are defenses to stream; cells grade the offense faced. Per team-game DEF points from play-by-play in the league\'s DEF scoring (standard Sleeper DEF scoring where the league doesn\'t start a DEF). Points allowed excludes interception / fumble-return TDs against that team\'s own offense; special-teams plays use the def_st_* keys. Checked against LFFL\'s real DEF scores, Weeks 1–12: 170 of 175 exact. MY / FA badges and filters only where the league starts a DEF', 'Stats → Stream Finder'],
-        ['Stream Finder', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed (the default: in a 2016–2026 backtest, season Raw FPA predicted the next 3–4 weeks better than PAE, Last 4 or median ranks; for a single week they tie). Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced)', 'Stats → Stream Finder'],
+        ['Schedule Edge D/ST', 'Rows are defenses to stream; cells grade the offense faced. Per team-game DEF points from play-by-play in the league\'s DEF scoring (standard Sleeper DEF scoring where the league doesn\'t start a DEF). Points allowed excludes interception / fumble-return TDs against that team\'s own offense; special-teams plays use the def_st_* keys. Checked against LFFL\'s real DEF scores, Weeks 1–12: 170 of 175 exact. MY / FA badges and filters only where the league starts a DEF', 'Stats → Schedule Edge'],
+        ['Schedule Edge', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed (the default: in a 2016–2026 backtest, season Raw FPA predicted the next 3–4 weeks better than PAE, Last 4 or median ranks; for a single week they tie). Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced)', 'Stats → Schedule Edge'],
         ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation)', 'League'],
         ['Playoff trend', 'Opened on the League tab. Each week from Week 3: records and points rebuilt from Sleeper\'s matchups (commissioner overrides and the median game counted), today\'s rosters for Win Now, 500 runs; the last point is the card\'s 2,000-run number. Off if the rebuilt records don\'t match Sleeper\'s standings', 'League'],
         ['My roster (buckets)', 'Your players by position and bucket, from the same bucket lookup as the trade card; est. = not in the bucket sheet, placed by value tier', 'Profile Buckets'],
@@ -6912,6 +6913,8 @@
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Role change: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
         ['Draft Board', 'Each open pick shows its value in the active source and Elite / Starter / Bust odds (the pick-odds table for this league\'s format); in a lottery league the lottery picks show the average over where the lottery can send them. Lottery: the exact odds per team and a one-draw simulator; What-if: tap two teams to swap slots. Picks move with their original team; both orders stay in your browser', 'Draft Board'],
         ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G at your position\'s redraft-per-xFP rate). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
+        ['Stats search', 'Typing a name shows every player with 1+ game in the view, whatever the Min games setting (it greys out while you search)', 'Stats'],
+        ['Waiver schedule chip', 'Sched #N on each Waiver Scanner row = that player\'s NFL team\'s Schedule Edge rank at his position for the next 4 weeks (1 = easiest; green = top 8, red = bottom 8), in your league\'s scoring and the Schedule Edge metric', 'Scout & Waivers'],
         ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points on 99.8% of player-weeks); yardage bonuses are ranges and don\'t stack', 'Stats']
       ];
       const cards = document.getElementById('aboutRulesCards');
@@ -6968,6 +6971,7 @@
       } catch (e) { STATS.err = `Couldn’t load ${y} stats.`; }
       STATS.loading[y] = false;
       if (st.tab === 'stats') renderStats();
+      if (st.tab === 'scout') renderScout();
     }
     // value-pool player for a stats player (Sleeper ID), so current-season rows get value, owner and + Calc
     let STATS_PMAP = { rev: -1, map: new Map() };
@@ -7018,7 +7022,7 @@
       if (k === 'pts') return v ? (Math.round(v * 10) / 10).toFixed(1) : '0.0';
       return Math.round(Number(v) || 0).toLocaleString();
     }
-    // ---- Stream Finder (Stats → Stream Finder): NFL strength of schedule by position ----
+    // ---- Schedule Edge (Stats → Schedule Edge): NFL strength of schedule by position ----
     // PAE (points above expectation) for defense D at position X, game w against offense O: what O's players at X scored
     // that week (league scoring, every player at X) minus O's average at X in its other games. Every played game counts
     // even when nobody at X scored (seeded from all rows, so a TE shutout is a 0, not a missing game). A defense's rating
@@ -7101,6 +7105,45 @@
       Object.values(def).forEach(d => SF_POS.forEach(x => (d[x] || []).sort((a, b) => a.w - b.w)));
       SF.cache = { key, d: { def, weeks: F.weeks, lgAvg } };
       return SF.cache.d;
+    }
+    // Schedule Edge rank for the next 4 weeks, by NFL team, for one position (used by the Waiver Scanner).
+    // Same math as the Schedule Edge table: season ratings in the current metric, opponents averaged, byes skipped, 1 = easiest.
+    let SE_CACHE = { key: '', d: null };
+    function schedEdgeNext4(pos) {
+      if (!['QB', 'RB', 'WR', 'TE'].includes(pos)) return null;
+      if (!STATS.index) { if (!STATS.loading.idx) statsLoad().then(() => { if (STATS.index) statsLoad(STATS.index.current); }); return null; }
+      const cur = STATS.index.current, F = STATS.files[cur];
+      if (!F) { statsLoad(cur); return null; }
+      if (SCHED.season !== cur) { loadSched(cur); return null; }
+      const sched = SCHED.data;
+      if (!sched || !sched.length) return null;
+      const t0 = new Date(), iso = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
+      const futW = sched.filter(g => String(g.date) > iso).map(g => Number(g.week) || 99);
+      if (!futW.length) return null;
+      const lo = Math.min(...futW), hi = Math.min(18, lo + 3);
+      const { sc } = statsScoringNow();
+      const key = `${cur}|${F.weeks}|${pos}|${SF.metric}|${lo}|${sched.length}|${JSON.stringify(sc)}|${P.length}`;
+      if (SE_CACHE.key === key) return SE_CACHE.d;
+      const M = sfModel(F, sc), rate = {};
+      Object.entries(M.def).forEach(([d, bp]) => { const L = bp[pos] || []; if (L.length) rate[d] = L.reduce((a, e) => a + e[SF.metric], 0) / L.length; });
+      const out = {};
+      const teams = [...new Set(sched.flatMap(g => [teamKey(g.home), teamKey(g.away)]))].filter(Boolean);
+      const scored = teams.map(tm => {
+        let sum = 0, n = 0;
+        sched.forEach(g => { const w = Number(g.week); if (w < lo || w > hi) return; const h = teamKey(g.home), a = teamKey(g.away); const opp = h === tm ? a : a === tm ? h : null; if (opp && rate[opp] != null) { sum += rate[opp]; n++; } });
+        return { tm, n, avg: n ? sum / n : null };
+      }).filter(r => r.n).sort((a, b) => b.avg - a.avg);
+      scored.forEach((r, i) => { out[r.tm] = { rk: i + 1, nT: scored.length, n: r.n, lo, hi }; });
+      SE_CACHE = { key, d: out };
+      return out;
+    }
+    function schedEdgeChip(p) {
+      const m = p && p.team ? schedEdgeNext4(p.pos) : null, r = m && m[teamKey(p.team)];
+      if (!r) return '';
+      const good = r.rk <= 8, bad = r.rk > r.nT - 8;
+      const cls = good ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : bad ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]';
+      const tip = `Schedule Edge, Weeks ${r.lo}–${r.hi}: ${p.team}'s ${p.pos} schedule ranks #${r.rk} of ${r.nT} (1 = easiest; ${SF.metric === 'pae' ? 'PAE' : 'Raw FPA'}, season form, ${r.n} game${r.n === 1 ? '' : 's'})`;
+      return ` <span class="inline-block ml-1 px-1.5 rounded font-semibold whitespace-nowrap ${cls}" title="${esc(tip)}">Sched #${r.rk}</span>`;
     }
     function renderStream() {
       const pane = document.getElementById('streamPane');
@@ -7244,7 +7287,7 @@
     function renderStats() {
       const box = document.getElementById('statsBox');
       if (!box) return;
-      // Players | Stream Finder
+      // Players | Schedule Edge
       STV.sub = STV.sub || 'players';
       document.querySelectorAll('[data-statssub]').forEach(b => { const on = b.dataset.statssub === STV.sub; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
       document.getElementById('statsPlayersPane')?.classList.toggle('hidden', STV.sub !== 'players');
@@ -7272,15 +7315,16 @@
       document.querySelectorAll('[data-statspos]').forEach(b => { const on = b.dataset.statspos === STV.pos; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
       const oSel = document.getElementById('statsOwner'); if (oSel) { oSel.value = STV.owner; oSel.disabled = !owners.length; }
       const ouSel = document.getElementById('statsOU'); if (ouSel) { ouSel.value = STV.ou; ouSel.classList.toggle('hidden', STV.view === 'week'); ouSel.title = ST_DXP_TIP; }
-      const mSel = document.getElementById('statsMinG'); if (mSel) { mSel.value = String(STV.minG); mSel.disabled = STV.view === 'week'; }
+      const mSel = document.getElementById('statsMinG'); if (mSel) { mSel.value = String(STV.minG); mSel.disabled = STV.view === 'week' || !!STV.q.trim(); mSel.title = STV.q.trim() ? 'Search shows every player with 1+ game' : ''; }
       const { sc, league, gaps } = statsScoringNow();
       const scEl = document.getElementById('statsScoring');
       if (scEl) scEl.textContent = league ? `Points: ${league} scoring${gaps.length ? ` (not counted: ${gaps.join(', ')})` : ''}` : 'Points: standard full PPR (sync a league to use its scoring)';
       const current = F.season === STATS.index.current && !F.final;
       const hasRoutes = F.players.some(pl => pl.rows.some(r => r.rt > 0));
       const lo = STV.view === 'week' ? STV.week : STV.view === 'last4' ? Math.max(1, F.weeks - 3) : 1, hi = STV.view === 'week' ? STV.week : F.weeks;
-      const minG = STV.view === 'week' ? 1 : STV.view === 'last4' ? Math.min(STV.minG, 3) : STV.minG;   // byes: 3 of the last 4 weeks counts
       const q = STV.q.trim().toLowerCase();
+      // byes: 3 of the last 4 weeks counts; a typed search shows everyone with 1+ game, so part-timers can always be looked up
+      const minG = q || STV.view === 'week' ? 1 : STV.view === 'last4' ? Math.min(STV.minG, 3) : STV.minG;
       const rowsOut = [];
       F.players.forEach(pl => {
         const pid = statsPid(pl.sl), vp = pid != null ? P[pid] : null;
