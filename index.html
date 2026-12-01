@@ -2973,7 +2973,9 @@
       const area = `${line} L${X(pts.length - 1).toFixed(1)},${H - pb} L${X(0).toFixed(1)},${H - pb} Z`;
       const last = pts[pts.length - 1];
       const top = invert ? Math.max(1, Math.ceil(lo)) : Math.round(hi), bot = invert ? Math.floor(hi) : Math.round(lo);
-      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="${esc(label)} over time">
+      // hover / drag anywhere on the chart: the nearest day's point and label (see the shared pointer handler below)
+      const hov = pts.map((p, i) => [+X(i).toFixed(1), +Y(p.y).toFixed(1), `${shortDate(p.d)}: ${invert ? '#' + p.y : fmtY(p.y)}`]);
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" style="touch-action:pan-y" role="img" aria-label="${esc(label)} over time" data-lc="${esc(JSON.stringify(hov))}" data-lcw="${W}" data-lch="${H}" data-lcpt="${pt}" data-lcpb="${pb}">
         <line x1="${pl}" y1="${pt}" x2="${pl}" y2="${H - pb}" stroke="currentColor" stroke-opacity=".15"/>
         <line x1="${pl}" y1="${H - pb}" x2="${W - pr}" y2="${H - pb}" stroke="currentColor" stroke-opacity=".15"/>
         <text x="${pl - 6}" y="${pt + 8}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".6">${invert ? '#' + top : fmtY(top)}</text>
@@ -2982,9 +2984,41 @@
         <text x="${W - pr}" y="${H - 6}" text-anchor="end" font-size="11" fill="currentColor" fill-opacity=".6">${esc(shortDate(last.d))}</text>
         <path d="${area}" fill="${color}" fill-opacity=".10"/>
         <path d="${line}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-        ${pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${i === pts.length - 1 ? 4 : 2.2}" fill="${color}"><title>${esc(shortDate(p.d))}: ${invert ? '#' + p.y : fmtY(p.y)}</title></circle>`).join('')}
+        ${pts.map((p, i) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(p.y).toFixed(1)}" r="${i === pts.length - 1 ? 4 : 2.2}" fill="${color}"/>`).join('')}
+        <g data-lchov style="display:none" pointer-events="none">
+          <line x1="0" y1="${pt}" x2="0" y2="${H - pb}" stroke="currentColor" stroke-opacity=".35" stroke-dasharray="3 3"/>
+          <circle r="5.5" fill="${color}" stroke="white" stroke-width="2"/>
+          <rect height="22" rx="5" fill="#111827" fill-opacity=".9"/>
+          <text font-size="12" font-weight="700" fill="white"></text>
+        </g>
+        <rect x="${pl}" y="0" width="${W - pl - pr}" height="${H}" fill="transparent"/>
       </svg>`;
     }
+
+    // value / rank charts: pointer anywhere over a chart shows the nearest day (mouse hover, or tap / drag on phones)
+    let LC_ON = null;
+    function lcHover(e) {
+      const svg = e.target && e.target.closest ? e.target.closest('svg[data-lc]') : null;
+      if (LC_ON && LC_ON !== svg) { const g = LC_ON.querySelector('[data-lchov]'); if (g) g.style.display = 'none'; LC_ON = null; }
+      if (!svg) return;
+      let pts; try { pts = JSON.parse(svg.dataset.lc); } catch (x) { return; }
+      if (!pts.length) return;
+      const r = svg.getBoundingClientRect(), W = Number(svg.dataset.lcw), H = Number(svg.dataset.lch);
+      const x = (e.clientX - r.left) / r.width * W;
+      let k = 0; pts.forEach((q, i) => { if (Math.abs(q[0] - x) < Math.abs(pts[k][0] - x)) k = i; });
+      const [px, py, lab] = pts[k], g = svg.querySelector('[data-lchov]');
+      if (!g) return;
+      const [ln, dot, box, tx] = g.children;
+      ln.setAttribute('x1', px); ln.setAttribute('x2', px);
+      dot.setAttribute('cx', px); dot.setAttribute('cy', py);
+      tx.textContent = lab;
+      const tw = lab.length * 7 + 14, bx = Math.max(2, Math.min(W - tw - 2, px - tw / 2)), by = py - 34 < 2 ? py + 12 : py - 34;
+      box.setAttribute('x', bx); box.setAttribute('y', by); box.setAttribute('width', tw);
+      tx.setAttribute('x', bx + 7); tx.setAttribute('y', by + 15.5);
+      g.style.display = ''; LC_ON = svg;
+    }
+    document.addEventListener('pointermove', lcHover, { passive: true });
+    document.addEventListener('pointerdown', lcHover, { passive: true });
 
     // ---- Player value modal ----
     function openPlayerModal(id) {
