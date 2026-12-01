@@ -565,6 +565,7 @@
         <details class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><summary class="cursor-pointer font-semibold">What each signal is worth (backtests)</summary>
           <ul class="list-disc pl-5 mt-1.5 space-y-1 leading-relaxed">
             <li><strong>WR BUY</strong> (role ahead of points: usage 15+, PPG under 10): 13 of 21 historical BUYs reached 12+ PPG, against about 7 of 21 rookies with the same early PPG.</li>
+            <li><strong>BREAKOUT</strong> (WRs drafted in rounds 1–2, Years 1–3 by draft year, 60%+ snaps and 18%+ target share this season, under 12 standard-PPR PPG; 4+ games): flagged as of Week 4, 8, 12 or 17, 48–52% scored 12+ PPR a game the next season in 2018–2024 (players who missed time or lost the job count as misses), and about 1 in 3 scored 14+. At 8+ PPR PPG = Solid move; under 8 = Worth a look (2–3 such players per checkpoint, none hit). The same usage from round 3+ picks: 12–22%; all young full-time WRs: about 20%. Within two seasons: 14 of 22 (64%), against 19% for other young starters. A dip under 18% in the last 4 weeks didn't lower the odds. Draft slot inside rounds 1–2, Profile Bucket, size, draft age, breakout age, rookie vs Year 2–3 and an overlapping WR BUY added nothing measurable (every split 44–62% on 8–15 players). Odds are for next season, so it's a dynasty buy, not a lineup move.</li>
             <li><strong>Y2 JUMPED</strong> (second-year usage jump): 79% of RBs, 31% of WRs, 33% of TEs went on to a 12+ season.</li>
             <li><strong>When CHEAP / PRICEY show</strong>: Weeks 5–8 only. The backtest set them at Week 5 against Week 5 prices and found no edge by Week 9; later in the season the market has priced what happened since Week 4 (Nov 26 check: 5 of the 6 flags still showing in Week 12 were contradicted by Weeks 5–11 usage).</li>
             <li><strong>PRICEY</strong> (KTC ranks him far above his odds, Weeks 1–4): the strongest market signal we have. Rerun Nov 26 on 2020–2025 rookies: all 5 PRICEY rookies under the live rule lost value against similar rookies (median −60% at 12 months); with a looser cutoff, 17 PRICEY rookies trailed by 56% at 12 months (95% range −72% to −31%).</li>
@@ -6096,6 +6097,19 @@
         sells.push({ p, o, askKey: Math.max(p.f || 0, p.k || 0), oddsKey: si.odds, tier: si.flag === 'now' || myArch === 'rebuild' ? 1 : 2, chips: [[si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW', `age ${si.age.toFixed(1)}`]],
           odds: `<span class="font-bold">12+ next season ${si.odds}%</span> <span class="${MUTED}">(${si.k} of ${si.n} like him; ${si.ppg} PPG in ${si.season})</span>${ask}`, score: (si.flag === 'now' ? 3 : 2) + wTilt + (100 - si.odds) / 100 });
       });
+      // BREAKOUT (Usage Chart's Breakout profile, season to date): adds a chip to an existing buy row or its own row
+      const BO = breakoutNow();
+      if (BO) BO.forEach((b, id) => {
+        const p = P[id]; if (!p) return;
+        const o = OWN[p.id], mine = o === ME;
+        if (!all && mine) return;
+        const chip = ['BREAKOUT', `${b.strong ? 'about half hit' : 'too few like him to say'} · Rd ${b.rd}, Yr ${b.yr}: ${b.tsh.toFixed(1)}% targets, ${Math.round(b.snp)}% snaps, ${b.ppg.toFixed(1)} PPG`];
+        const ex = buys.find(r => r.p.id === p.id);
+        if (ex) { ex.chips.push(chip); if (b.strong) ex.tier = Math.min(ex.tier, 2); return; }
+        const ppgNow = (r => r && SIGNALS && r.s === SIGNALS.season ? r.ppg : null)(PPG[normName(p.name)]);
+        buys.push({ p, o, chips: [chip], tier: b.strong ? 2 : 3, oddsKey: b.strong ? 50 : null, ppgKey: ppgNow ?? b.ppg, cls: `Rd ${b.rd} · Yr ${b.yr}`,
+          odds: b.strong ? `<span class="font-bold">12+ next season ~50% · 14+ ~1 in 3</span> <span class="${MUTED}">(round 1–2 WRs with this usage, 2018–2024, at any point in the season; 64% within two seasons)</span>` : `<span class="font-bold">Under 8 PPR PPG</span> <span class="${MUTED}">(only 2–3 like him at each checkpoint in 2018–2024, none hit 12+: usage without any production yet)</span>`, score: 0.3 });
+      });
       // inside each tier, best to worst on numbers shown on the row; rows missing the number go last, then the old blended score
       const desc = (a, b) => (a == null) - (b == null) || (a != null && b != null ? b - a : 0);
       const asc = (a, b) => (a == null) - (b == null) || (a != null && b != null ? a - b : 0);
@@ -7210,6 +7224,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 1', 'Stats: Usage Chart Breakout profile filter (WRs): round 1–2 picks in years 1–3 with 60%+ snaps and 18%+ target share but under 12 PPR PPG. About half hit 12+ PPR PPG the next season in a 2018–2024 backtest. The same players show in Scout → Buys & sells as BREAKOUT (season to date).'],
       ['Dec 1', 'Stats: Schedule Edge D/ST now sorts by projected points by default (the defense\'s own scoring pace + its matchups), so a weak defense with soft opponents no longer tops the list. "Matchup only" keeps the old order.'],
       ['Nov 30', 'Stats: Schedule Edge D/ST (defenses to stream by schedule, in your league\'s DEF scoring; MY / FA where your league starts a DEF).'],
       ['Dec 1', 'Scout & Waivers: Injury fill-ins (starters Out / IR / suspended, who\'s next up, best free agents) and a Playoff Schedule for your starters with fixes for tough weeks. How it works opens with a short summary.'],
@@ -7268,6 +7283,7 @@
         ['KTC vs FC spread', 'Needs 1,000+ on both sources; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
         ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Likely rejected. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
+        ['Breakout profile', 'Usage Chart, WRs: drafted in round 1–2 (data/player-context.json; undrafted never qualify), in NFL seasons 1–3, average snap share 60%+ and target share 18%+ over the chosen weeks, season PPG under 12 in standard PPR (the backtest\'s scoring; the chart still plots your league\'s). Backtest, 2018–2024 seasons → next season 12+ PPR PPG (fewer than 8 games counts as a miss): Weeks 9–12 usage 42% (13 of 31); season to date as of Week 4 / 8 / 12 / 17: 52 / 50 / 48 / 50%; about 1 in 3 reached 14+; round 3+ with the same usage 12–22%; all young WRs with 60%+ snaps about 20%. NFL year from draft year. Bold green = 8+ PPR PPG already. The trend line still uses every WR', 'Stats → Usage Chart'],
         ['D/ST projected points', 'Default D/ST sort. Each game = the defense\'s own DEF points a game in your league\'s scoring (season, or last 4 with Last 4) + the opponent offense\'s effect (its average PAE vs D/ST: what defenses score against it above their own averages); summed over the window, byes 0. Shown as Proj (phone: blue number); each week\'s value is in the cell tooltip. Matchup only = the opponent ratings alone', 'Stats → Schedule Edge'],
         ['Schedule Edge D/ST', 'Rows are defenses to stream; cells grade the offense faced. Per team-game DEF points from play-by-play in the league\'s DEF scoring (standard Sleeper DEF scoring where the league doesn\'t start a DEF). Points allowed excludes interception / fumble-return TDs against that team\'s own offense; special-teams plays use the def_st_* keys. Checked against LFFL\'s real DEF scores, Weeks 1–12: 170 of 175 exact. MY / FA badges and filters only where the league starts a DEF', 'Stats → Schedule Edge'],
         ['Schedule Edge', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed (the default: in a 2016–2026 backtest, season Raw FPA predicted the next 3–4 weeks better than PAE, Last 4 or median ranks; for a single week they tie). Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced)', 'Stats → Schedule Edge'],
@@ -7737,7 +7753,45 @@
     // above = sell-high (points ahead of usage). Chosen over a Trinity-style score (target share + air-yard share +
     // YAC/catch): in a 2016–2025 backtest YAC/catch barely predicted future PPG and dragged the composite below plain
     // target share, WOPR and xFP/G. Usage is averaged over every game played (0-target games count).
-    const UV = { pos: 'WR', x: 'wopr', win: 'season', roster: 'all', q: '', wb: false, rook: false };
+    const UV = { pos: 'WR', x: 'wopr', win: 'season', roster: 'all', q: '', wb: false, rook: false, bo: false };
+    // Breakout profile (WRs): drafted in round 1-2, in his first 3 NFL seasons, 60%+ snaps and 18%+ target share in the
+    // chosen weeks, but under 12 standard-PPR PPG for the season. 2018-2024 backtest: 42% (Weeks 9-12 window) to 48-52%
+    // (season to date at Weeks 4/8/12/17) scored 12+ PPR a game the next season. Round 3+ picks: 12-22%. All young WRs: ~20%.
+    let UV_CTX = null, UV_CTX_LOADING = false;
+    // Season-to-date version for Scout → Buys & sells (season-long share tested as well as any 4-week window: 48-50%).
+    // Map of value-pool id → info; null while stats or draft rounds are still loading.
+    function breakoutNow() {
+      const cur = STATS.index && STATS.index.current, F = cur != null ? STATS.files[cur] : null;
+      if (cur == null) { statsLoad(); return null; }
+      if (!F) { statsLoad(cur); return null; }
+      if (!UV_CTX) { uvCtxEnsure(); return null; }
+      if (F.final) return new Map();
+      const { sc } = statsScoringNow(), season = F.season || cur, out = new Map();
+      F.players.forEach(pl => {
+        const pid = statsPid(pl.sl), vp = pid != null ? P[pid] : null;
+        if (!vp || vp.pos !== 'WR') return;
+        const c = UV_CTX[normName(vp.name)];
+        if (!c || !(c.rd >= 1 && c.rd <= 2) || season - c.yr > 2 || season < c.yr) return;
+        const rows = pl.rows.filter(r => (Number(r.snp) || 0) > 0);
+        if (rows.length < 4) return;
+        const g = rows.length, mean = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / g;
+        // the < 12 gate uses standard PPR (what the backtest used); the row shows the league's own PPG
+        const ppg = rows.reduce((t, r) => t + statsPoints(r, 'WR', sc), 0) / g, ppr = rows.reduce((t, r) => t + statsPoints(r, 'WR', STATS_STD_SC), 0) / g, snp = mean('snpp'), tsh = mean('tsh') * 100;
+        if (snp >= 60 && tsh >= 18 && ppr < 12) out.set(vp.id, { rd: c.rd, yr: season - c.yr + 1, g, ppg, ppr, snp, tsh, strong: ppr >= 8 });
+      });
+      return out;
+    }
+    function uvCtxEnsure() {
+      if (UV_CTX || UV_CTX_LOADING) return;
+      UV_CTX_LOADING = true;
+      fetch(`./data/player-context.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
+        const m = {};
+        ((j && j.rows && j.rows.WR) || []).forEach(r => { m[normName(r[0])] = { yr: r[1], rd: r[2] }; });
+        UV_CTX = m; UV_CTX_LOADING = false;
+        if (STV.sub === 'usage' && st.tab === 'stats') renderUsage();
+        if (st.tab === 'scout') { try { renderBuySell(); } catch (e) { console.error(e); } }
+      }).catch(() => { UV_CTX = {}; UV_CTX_LOADING = false; });
+    }
     // one line per metric, from the 2016–2025 backtest (Spearman vs future PPG, WR+TE)
     const UV_X_NOTE = { wopr: 'WOPR = 1.5 × target share + 0.7 × air-yard share. With target share, the best early-season buy-low signal for WRs / TEs in the backtest.', tsh: 'Share of team targets. Best predictor of rest-of-season PPG for WRs / TEs in the backtest; ignores how deep the targets are.', xfpg: 'Expected points from every carry and target, by down, distance and field position. The only fair one for RBs, and slightly the best of the three for next-season PPG.' };
     const UV_X = { wopr: 'WOPR', tsh: 'Target share', xfpg: 'xFP/G' };
@@ -7773,7 +7827,15 @@
         if (!(x > 0) && xk === 'xfpg') return;   // no expected-points data for this player
         const own = synced && pid != null ? OWN[pid] : null;
         if (UV.rook) { const nm = vp ? vp.name : pl.n; if (!uvIsRookie(pl, nm, F.season || cur)) { fitOnly.push({ x: u[xk], y: ppg }); return; } }
-        pts.push({ pl, pid, name: vp ? vp.name : pl.n, team: (rows[rows.length - 1] || {}).tm || '', g, x, y: ppg, own, grp: !synced ? 'none' : own === ME ? 'mine' : own ? 'other' : 'fa' });
+        let bo = null;
+        if (UV.bo && UV.pos === 'WR') {
+          const nm = vp ? vp.name : pl.n, c = UV_CTX ? UV_CTX[normName(nm)] : null, season = F.season || cur;
+          const allR = pl.rows.filter(r => r.w <= hi), sppg = allR.length ? allR.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0) / allR.length : 0;   // standard PPR, as backtested
+          const ok = c && c.rd >= 1 && c.rd <= 2 && season - c.yr <= 2 && season >= c.yr && mean('snpp') >= 60 && u.tsh >= 18 && sppg < 12;
+          if (!ok) { fitOnly.push({ x: u[xk], y: ppg }); return; }
+          bo = { rd: c.rd, yr: season - c.yr + 1, sppg, snp: mean('snpp'), tsh: u.tsh, strong: sppg >= 8 };
+        }
+        pts.push({ pl, pid, name: vp ? vp.name : pl.n, team: (rows[rows.length - 1] || {}).tm || '', g, x, y: ppg, own, bo, grp: !synced ? 'none' : own === ME ? 'mine' : own ? 'other' : 'fa' });
       });
       const all = pts.concat(fitOnly.filter(q => q.x > 0 || xk !== 'xfpg')), n = all.length;
       let a = 0, b = 0;
@@ -7797,6 +7859,8 @@
       if (!synced && UV.roster !== 'all') UV.roster = 'all';
       if (!synced) UV.wb = false;
       if (UV.rook && !MU.names) muEnsureNames();   // names file carries Sleeper years_exp
+      if (UV.pos !== 'WR') UV.bo = false;
+      if (UV.bo && !UV_CTX) { uvCtxEnsure(); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">Loading draft rounds…</div>`; return; }
       const pill = (attr, val, on, label, dis) => `<button type="button" ${attr}="${val}" ${dis ? 'disabled' : ''} class="px-2.5 py-1.5 font-semibold ${dis ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${on ? 'bg-blue-600 text-white' : ''}">${label}</button>`;
       const grp = (inner, label) => `<div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${label}">${inner}</div>`;
       const isRB = UV.pos === 'RB';
@@ -7804,7 +7868,7 @@
           ${grp(['WR', 'TE', 'RB'].map(x => pill('data-uvpos', x, UV.pos === x, x)).join(''), 'Position')}
           ${grp(Object.entries(UV_X).map(([k, l]) => pill('data-uvx', k, (isRB ? 'xfpg' : UV.x) === k, l, isRB && k !== 'xfpg').replace('<button ', `<button title="${esc(UV_X_NOTE[k])}" `)).join(''), 'Usage metric')}
           ${grp(pill('data-uvwin', 'season', UV.win === 'season', 'Season') + pill('data-uvwin', 'last4', UV.win === 'last4', 'Last 4'), 'Weeks')}
-          ${grp(pill('data-uvrook', '1', UV.rook, 'Rookies only'), 'Rookies')}
+          ${grp(pill('data-uvrook', '1', UV.rook, 'Rookies only') + pill('data-uvbo', '1', UV.bo, 'Breakout profile', UV.pos !== 'WR').replace('<button ', `<button title="${UV.pos === 'WR' ? 'Round 1-2 WRs in years 1-3 with 60%+ snaps and 18%+ target share but under 12 PPG' : 'WRs only (the backtest covered WRs)'}" `), 'Filters')}
           ${synced ? grp(pill('data-uvroster', 'mine', UV.roster === 'mine', 'My roster') + pill('data-uvroster', 'fa', UV.roster === 'fa', 'Free agents') + pill('data-uvwb', '1', UV.wb, 'Waiver Breakouts'), 'Highlight') : ''}
           <input id="uvSearch" type="search" placeholder="Find a player…" value="${esc(UV.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
         </div>`;
@@ -7812,6 +7876,9 @@
       const note = `<div class="text-[11px] ${MUTED}">${UV.pos}s with ${UV.win === 'last4' ? '2+ of the last 4 games' : '3+ games'} and ${isRB ? '4+ xFP a game' : '6%+ target share'} · Weeks ${lo}–${hi} · x = ${xLab}${isRB ? ' (RBs use xFP/G: WOPR ignores carries)' : ''}, y = points per game in ${synced ? 'your league\'s' : 'standard PPR'} scoring. Below the line = <b>buy-low</b> (usage ahead of points), above = <b>sell-high</b>. Tap a dot for the player card.</div>`;
       const xNote = `<div class="text-[11px] ${MUTED}"><b>Which to use:</b> WOPR for WR / TE buy-lows during the season (targets plus how far downfield they go; it led the backtest for the next few weeks). xFP/G for RBs always (WOPR ignores carries), and for any position when looking at next season, since it counts red-zone and goal-line work too. Target share is the simplest read on how much a receiver is being fed.</div>`;
       const rookNote = UV.rook ? `<div class="text-[11px] font-semibold text-violet-700 dark:text-violet-300">Rookies only: ${pts.length} ${UV.pos}${pts.length === 1 ? '' : 's'} in their first NFL season. The line and the dashed usage lines still use every qualified ${UV.pos}, so a rookie below the line is behind veterans with the same usage.</div>` : '';
+      const boNote = UV.bo ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Breakout profile: round 1–2 WRs in their first 3 seasons with 60%+ snaps and 18%+ target share (${UV.win === 'last4' ? 'last 4 weeks' : 'season'}) but under 12 PPG this season. In 2018–2024, about half of WRs like this scored 12+ PPR a game the next season and about 1 in 3 scored 14+; the same usage from round 3+ picks: 12–22%. Check the price in your league: the backtest can't show whether the market already pays for it.</div>
+        ${pts.length ? `<div class="text-[11px] ${MUTED}">${pts.slice().sort((p1, p2) => p2.bo.tsh - p1.bo.tsh).map(p => `<b class="${p.bo.strong ? 'text-emerald-700 dark:text-emerald-300' : ''}">${esc(p.name)}</b> (${esc(p.team)}, Rd ${p.bo.rd}, Yr ${p.bo.yr}: ${p.bo.tsh.toFixed(1)}% tgt · ${Math.round(p.bo.snp)}% snaps · ${p.bo.sppg.toFixed(1)} PPR PPG${p.grp === 'mine' ? ' · MY' : p.grp === 'fa' ? ' · FA' : ''})`).join(' · ')}</div>` : ''}` : '';
+      if (UV.bo && pts.length < 5) { pane.innerHTML = controls + xNote + boNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? '' : `No WRs fit the profile ${UV.win === 'last4' ? 'over the last 4 weeks. Try Season.' : 'this season. Try Last 4.'}`}</div>`; return; }
       if (UV.rook && pts.length < 5) { pane.innerHTML = controls + xNote + rookNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? `Only ${pts.length} rookie ${UV.pos}${pts.length === 1 ? '' : 's'} qualify: ${pts.map(p => esc(p.name)).join(', ')}.` : `No rookie ${UV.pos}s qualify yet.`} Try Season instead of Last 4.</div>`; return; }
       if (pts.length < 5) { pane.innerHTML = controls + xNote + note + `<div class="p-4 text-xs ${MUTED}">Not enough qualified players yet.</div>`; return; }
       const q = UV.q.trim().toLowerCase();
@@ -7872,7 +7939,7 @@
         : `<div class="grid sm:grid-cols-2 gap-2">${box('Biggest buy-lows', `(${xLab} · PPG · vs line)`, buys)}${box('Biggest sell-highs', `(${xLab} · PPG · vs line)`, sells)}</div>`;
       const wbNote = UV.wb ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Waiver Breakouts: last 4 weeks, free agents whose points trail their ${xLab} (below the line), at league-average usage or higher when any qualify.</div>` : '';
       const info = `<div id="uvInfo" class="text-[11px] font-semibold min-h-[1.25rem] truncate ${MUTED}">Hover a dot for details · tap one (or near one) for the player card.</div>`;
-      pane.innerHTML = controls + xNote + wbNote + rookNote + note + legend + info + svg + lists;
+      pane.innerHTML = controls + xNote + wbNote + rookNote + boNote + note + legend + info + svg + lists;
     }
     function renderStats() {
       const box = document.getElementById('statsBox');
@@ -8041,14 +8108,15 @@
       document.getElementById('statsSearch')?.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { STV.q = e.target.value; STV.show = 50; renderStats(); }, 150); });
       document.getElementById('view-stats')?.addEventListener('click', e => {
         const sb = e.target.closest('[data-statssub]'); if (sb) { STV.sub = sb.dataset.statssub; renderStats(); return; }
-        const uv = e.target.closest('[data-uvpos],[data-uvx],[data-uvwin],[data-uvroster],[data-uvwb],[data-uvrook]');
+        const uv = e.target.closest('[data-uvpos],[data-uvx],[data-uvwin],[data-uvroster],[data-uvwb],[data-uvrook],[data-uvbo]');
         if (uv && !uv.disabled) {
           const d = uv.dataset;
           if (d.uvpos) UV.pos = d.uvpos;
           else if (d.uvx) UV.x = d.uvx;
           else if (d.uvwin) UV.win = d.uvwin;
           else if (d.uvroster) { UV.roster = UV.roster === d.uvroster ? 'all' : d.uvroster; UV.wb = false; }
-          else if (d.uvrook) UV.rook = !UV.rook;
+          else if (d.uvrook) { UV.rook = !UV.rook; if (UV.rook) UV.bo = false; }
+          else if (d.uvbo) { UV.bo = !UV.bo; if (UV.bo) { UV.rook = false; UV.wb = false; } }
           else if (d.uvwb) { UV.wb = !UV.wb; if (UV.wb) { UV.win = 'last4'; UV.x = 'wopr'; UV.roster = 'all'; } }   // RBs stay on xFP/G
           renderUsage(); return;
         }
