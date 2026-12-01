@@ -6849,6 +6849,7 @@
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
       ['Nov 30', 'Stats: Schedule Edge D/ST (defenses to stream by schedule, in your league\'s DEF scoring; MY / FA where your league starts a DEF).'],
+      ['Nov 30', 'Stats: Schedule Edge lists every team\'s starters at the position (RB1 + handcuff for RBs), with your players and free agents marked.'],
       ['Nov 30', 'Stats: Usage Chart (usage vs points per game with a trend line: buy-lows below it, sell-highs above; WR/TE on WOPR, RBs on xFP/G; your roster and free agents highlighted).'],
       ['Nov 30', 'Scout: Waiver Scanner rows show a Sched #N chip (next-4-week Schedule Edge rank for that player\'s team and position). Stats: searching a name ignores the Min games filter.'],
       ['Nov 30', 'Stats: Schedule Edge now defaults to Raw FPA, which out-predicted PAE over 3–4 week windows in a 10-season backtest. PAE is still one tap away.'],
@@ -6916,6 +6917,7 @@
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Role change: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
         ['Draft Board', 'Each open pick shows its value in the active source and Elite / Starter / Bust odds (the pick-odds table for this league\'s format); in a lottery league the lottery picks show the average over where the lottery can send them. Lottery: the exact odds per team and a one-draw simulator; What-if: tap two teams to swap slots. Picks move with their original team; both orders stay in your browser', 'Draft Board'],
         ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G at your position\'s redraft-per-xFP rate). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
+        ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff, in Sleeper depth-chart order with injury tags), WR 3, TE 1. QB / WR / TE starters = most pass attempts / snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Your players in blue (plus any other players of yours there), free agents in green with FA', 'Stats → Schedule Edge'],
         ['Usage Chart', 'x = usage, y = points per game in your league\'s scoring. WR/TE: WOPR (default), target share or xFP/G; RB: xFP/G only (WOPR ignores carries). Usage averages every game played. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game). Line = least-squares fit; below it = buy-low, above = sell-high. Dashed lines = 25th / 50th / 75th / 90th percentile of usage. Picked over a Trinity-style score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon', 'Stats → Usage Chart'],
         ['Stats search', 'Typing a name shows every player with 1+ game in the view, whatever the Min games setting (it greys out while you search)', 'Stats'],
         ['Waiver schedule chip', 'Sched #N on each Waiver Scanner row = that player\'s NFL team\'s Schedule Edge rank at his position for the next 4 weeks (1 = easiest; green = top 8, red = bottom 8), in your league\'s scoring and the Schedule Edge metric', 'Scout & Waivers'],
@@ -7149,6 +7151,42 @@
       const tip = `Schedule Edge, Weeks ${r.lo}–${r.hi}: ${p.team}'s ${p.pos} schedule ranks #${r.rk} of ${r.nT} (1 = easiest; ${SF.metric === 'pae' ? 'PAE' : 'Raw FPA'}, season form, ${r.n} game${r.n === 1 ? '' : 's'})`;
       return ` <span class="inline-block ml-1 px-1.5 rounded font-semibold whitespace-nowrap ${cls}" title="${esc(tip)}">Sched #${r.rk}</span>`;
     }
+    // Starters at a position for every NFL team (Schedule Edge rows): RBs in depth.json order (RB1 + handcuff),
+    // otherwise by usage over the last 4 weeks of stats (QB: pass attempts; WR/TE: routes, or snaps where routes
+    // aren't in the data). Team = the player's current Sleeper team, so traded players move with them.
+    const SF_CREW_N = { QB: 1, RB: 2, WR: 3, TE: 1 };
+    let SF_CREW = { key: '', d: null };
+    function sfCrew(F, pos) {
+      const key = `${F.season}|${F.weeks}|${pos}|${P.length}|${VALUES_REV}|${DEPTH ? DEPTH.updatedAt : ''}`;
+      if (SF_CREW.key === key) return SF_CREW.d;
+      const use = new Map(), lo = F.weeks - 3;
+      F.players.forEach(pl => {
+        const pid = statsPid(pl.sl); if (pid == null) return;
+        const rows = pl.rows.filter(r => r.w >= lo);
+        const sum = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0);
+        const u = pos === 'QB' ? sum('att') : pos === 'RB' ? sum('car') + sum('tgt') : (sum('rt') || sum('snp'));
+        if (u > 0) use.set(pid, u);
+      });
+      const byTm = {};
+      P.forEach((p, i) => { if (!p || p.pick || p.pos !== pos || !p.team) return; (byTm[teamKey(p.team)] = byTm[teamKey(p.team)] || []).push(i); });
+      const out = {};
+      Object.entries(byTm).forEach(([tm, ids]) => {
+        let pick = [];
+        if (pos === 'RB' && DEPTH && DEPTH.teams && (DEPTH.teams[tm] || DEPTH.teams[{ LAR: 'LA' }[tm]])) {
+          (DEPTH.teams[tm] || DEPTH.teams[{ LAR: 'LA' }[tm]]).slice().sort((a, b) => a.o - b.o).forEach(x => {
+            const pid = x.sid ? SLEEPER_TO_PID.get(String(x.sid)) : undefined;
+            if (pid != null && P[pid] && pick.length < 2 && !pick.some(q => q.pid === pid)) pick.push({ pid, inj: x.inj || '' });
+          });
+        }
+        if (pick.length < SF_CREW_N[pos]) {
+          ids.filter(i => use.get(i) && !pick.some(q => q.pid === i)).sort((a, b) => use.get(b) - use.get(a) || (V[b] || 0) - (V[a] || 0))
+            .slice(0, SF_CREW_N[pos] - pick.length).forEach(i => pick.push({ pid: i, inj: '' }));
+        }
+        out[tm] = pick.map((q, k) => ({ ...q, name: P[q.pid].name, cuff: pos === 'RB' && k === 1 }));
+      });
+      SF_CREW = { key, d: out };
+      return out;
+    }
     function renderStream() {
       const pane = document.getElementById('streamPane');
       if (!pane || !STATS.index) return;
@@ -7236,7 +7274,17 @@
       const myBadge = r => (isDst ? (synced && r.mine.length ? '<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="Your D/ST">MY</span>' : synced && r.avail ? '<span class="ml-1 px-1 rounded bg-emerald-600 text-white text-[9px] font-bold" title="Not on any roster in this league">FA</span>' : '')
         : synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="You roster ${r.mine.map(p => p.name).join(', ')}">MY ${r.mine.length}</span>` : '');
       // your players on that team (offense positions), shown under the team name
-      const myNames = r => (!isDst && synced && r.mine.length ? r.mine.slice().sort((x, y) => (V[y.id] || 0) - (V[x.id] || 0)).map(p => `<button type="button" data-player="${p.id}" class="hover:underline cursor-pointer">${esc(p.name)}</button>`).join(', ') : '');
+      // starters (RB: + handcuff) for every team, your players in blue, free agents in green; your other players at the position after
+      const crew = !isDst ? sfCrew(F, pos) : {};
+      const myNames = r => {
+        if (isDst) return '';
+        const c = crew[r.tm] || [], tag = pid => (synced ? (OWN[pid] === ME ? 'mine' : OWN[pid] ? 'other' : 'fa') : 'none');
+        const one = (pid, extra) => { const t = tag(pid), cls = t === 'mine' ? 'font-bold text-blue-700 dark:text-blue-300' : t === 'fa' ? 'text-emerald-700 dark:text-emerald-300' : 'text-[#374151] dark:text-[#cbd5e1]';
+          return `<button type="button" data-player="${pid}" class="hover:underline cursor-pointer ${cls}" title="${esc(P[pid].name)}${t === 'mine' ? ' · your roster' : t === 'fa' ? ' · free agent' : ''}">${extra || ''}${esc(P[pid].name)}${t === 'fa' ? ' <span class="text-[9px] font-bold">FA</span>' : ''}</button>`; };
+        const parts = c.map(q => one(q.pid, q.cuff ? '<span class="' + MUTED + ' font-normal">cuff </span>' : '') + (q.inj ? ` <span class="text-[9px] font-bold text-rose-600 dark:text-rose-300">${esc(String(q.inj).slice(0, 4))}</span>` : ''));
+        const extra = synced ? r.mine.filter(p => !c.some(q => q.pid === p.id)).map(p => one(p.id)) : [];
+        return parts.concat(extra.length ? [`<span class="${MUTED}">+ yours:</span> ${extra.join(', ')}`] : []).join(', ');
+      };
       const controls = `<div class="flex flex-wrap items-center gap-2 text-xs">
           ${grp(SF_PILLS.map(x => pill('data-sfpos', x, SF.pos === x, x === 'DST' ? 'D/ST' : x)).join(''), 'Position')}
           ${grp([['this', 'This week'], ['next3', 'Next 3'], ['next4', 'Next 4'], ['ros', 'Rest of season'], ['playoffs', 'Playoffs']].map(([k, l]) => pill('data-sfpre', k, SF.preset === k, l)).join(''), 'Week window')}
@@ -7256,7 +7304,7 @@
               <span class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</span>
               <span class="ml-auto px-1.5 rounded text-xs font-bold tabular-nums"${r.n ? ` data-heat${heatStyle(avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span>
             </button>
-            ${myNames(r) ? `<div class="mt-0.5 pl-8 text-[11px] font-semibold text-blue-700 dark:text-blue-300">${myNames(r)}</div>` : ''}
+            ${myNames(r) ? `<div class="mt-0.5 pl-8 text-[11px] leading-snug">${myNames(r)}</div>` : ''}
             <div class="mt-1.5 flex flex-wrap gap-1">${r.cells.map(c => `<div class="min-w-[3rem] px-1 py-0.5 rounded text-center" title="${esc(tipOf(c))}"${heatCell(c)}><div class="text-[8px] ${MUTED}">Wk ${c.w}</div>${cellHtml(c)}</div>`).join('')}</div>
             ${SF.open === r.tm && synced ? detail(r) : ''}</div>`).join('')}</div>
           ${!SF.mine && list.length > show.length ? `<button type="button" data-sfall="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${list.length}</button>` : ''}`;
@@ -7265,7 +7313,7 @@
         body = `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="${sticky} left-0 text-left px-2 py-1.5 min-w-[7.5rem]">Team</th><th class="${sticky} left-[7.5rem] px-1.5 text-right w-10">Rank</th><th class="${sticky} left-[10rem] px-1.5 text-right w-14 border-r border-[#e3e6eb] dark:border-[#2a3039]">Avg</th>${Array.from({ length: hi - lo + 1 }, (_, i) => `<th class="px-1 text-center min-w-[3.5rem]">Wk ${lo + i}</th>`).join('')}</tr></thead>
           <tbody>${list.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]">
-            <td class="${sticky} left-0 px-2 py-1"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}${myNames(r) ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300 max-w-[11rem] leading-tight">${myNames(r)}</div>` : ''}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>
+            <td class="${sticky} left-0 px-2 py-1"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}${myNames(r) ? `<div class="text-[11px] max-w-[13rem] leading-snug">${myNames(r)}</div>` : ''}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>
             <td class="${sticky} left-[7.5rem] px-1.5 text-right tabular-nums font-bold">${r.rank ?? '—'}</td>
             <td class="${sticky} left-[10rem] px-1.5 text-right tabular-nums font-bold border-r border-[#e3e6eb] dark:border-[#2a3039]"><span class="px-1 rounded"${r.n ? ` data-heat${heatStyle(avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span></td>
             ${r.cells.map(c => `<td class="px-1 py-1 text-center" title="${esc(tipOf(c))}"${heatCell(c)}>${cellHtml(c)}</td>`).join('')}</tr>${SF.open === r.tm && synced ? `<tr><td colspan="${3 + hi - lo + 1}" class="px-2 pb-2"><div class="sticky left-2 max-w-[24rem]">${detail(r)}</div></td></tr>` : ''}`).join('')}</tbody></table></div>`;
