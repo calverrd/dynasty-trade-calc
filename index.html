@@ -7231,6 +7231,8 @@
           <div><span class="font-bold">Top free agents:</span> ${r.fa.length ? r.fa.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button> <span class="${MUTED}">${fmt(V[p.id] || 0)}</span>`).join(', ') : `<span class="${MUTED}">none valued</span>`}</div></div>`;
       const myBadge = r => (isDst ? (synced && r.mine.length ? '<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="Your D/ST">MY</span>' : synced && r.avail ? '<span class="ml-1 px-1 rounded bg-emerald-600 text-white text-[9px] font-bold" title="Not on any roster in this league">FA</span>' : '')
         : synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="You roster ${r.mine.map(p => p.name).join(', ')}">MY ${r.mine.length}</span>` : '');
+      // your players on that team (offense positions), shown under the team name
+      const myNames = r => (!isDst && synced && r.mine.length ? r.mine.slice().sort((x, y) => (V[y.id] || 0) - (V[x.id] || 0)).map(p => `<button type="button" data-player="${p.id}" class="hover:underline cursor-pointer">${esc(p.name)}</button>`).join(', ') : '');
       const controls = `<div class="flex flex-wrap items-center gap-2 text-xs">
           ${grp(SF_PILLS.map(x => pill('data-sfpos', x, SF.pos === x, x === 'DST' ? 'D/ST' : x)).join(''), 'Position')}
           ${grp([['this', 'This week'], ['next3', 'Next 3'], ['next4', 'Next 4'], ['ros', 'Rest of season'], ['playoffs', 'Playoffs']].map(([k, l]) => pill('data-sfpre', k, SF.preset === k, l)).join(''), 'Week window')}
@@ -7250,6 +7252,7 @@
               <span class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</span>
               <span class="ml-auto px-1.5 rounded text-xs font-bold tabular-nums"${r.n ? ` data-heat${heatStyle(avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span>
             </button>
+            ${myNames(r) ? `<div class="mt-0.5 pl-8 text-[11px] font-semibold text-blue-700 dark:text-blue-300">${myNames(r)}</div>` : ''}
             <div class="mt-1.5 flex flex-wrap gap-1">${r.cells.map(c => `<div class="min-w-[3rem] px-1 py-0.5 rounded text-center" title="${esc(tipOf(c))}"${heatCell(c)}><div class="text-[8px] ${MUTED}">Wk ${c.w}</div>${cellHtml(c)}</div>`).join('')}</div>
             ${SF.open === r.tm && synced ? detail(r) : ''}</div>`).join('')}</div>
           ${!SF.mine && list.length > show.length ? `<button type="button" data-sfall="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${list.length}</button>` : ''}`;
@@ -7258,7 +7261,7 @@
         body = `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="${sticky} left-0 text-left px-2 py-1.5 min-w-[7.5rem]">Team</th><th class="${sticky} left-[7.5rem] px-1.5 text-right w-10">Rank</th><th class="${sticky} left-[10rem] px-1.5 text-right w-14 border-r border-[#e3e6eb] dark:border-[#2a3039]">Avg</th>${Array.from({ length: hi - lo + 1 }, (_, i) => `<th class="px-1 text-center min-w-[3.5rem]">Wk ${lo + i}</th>`).join('')}</tr></thead>
           <tbody>${list.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]">
-            <td class="${sticky} left-0 px-2 py-1"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>
+            <td class="${sticky} left-0 px-2 py-1"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}${myNames(r) ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300 max-w-[11rem] leading-tight">${myNames(r)}</div>` : ''}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>
             <td class="${sticky} left-[7.5rem] px-1.5 text-right tabular-nums font-bold">${r.rank ?? '—'}</td>
             <td class="${sticky} left-[10rem] px-1.5 text-right tabular-nums font-bold border-r border-[#e3e6eb] dark:border-[#2a3039]"><span class="px-1 rounded"${r.n ? ` data-heat${heatStyle(avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span></td>
             ${r.cells.map(c => `<td class="px-1 py-1 text-center" title="${esc(tipOf(c))}"${heatCell(c)}>${cellHtml(c)}</td>`).join('')}</tr>${SF.open === r.tm && synced ? `<tr><td colspan="${3 + hi - lo + 1}" class="px-2 pb-2"><div class="sticky left-2 max-w-[24rem]">${detail(r)}</div></td></tr>` : ''}`).join('')}</tbody></table></div>`;
