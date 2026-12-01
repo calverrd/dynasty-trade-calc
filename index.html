@@ -2971,7 +2971,8 @@
     function openPlayerModal(id) {
       const p = P[id];
       if (!p) return;
-      st.pm = { id, range: st.pm?.range || 30, tab: st.pm?.tab || 'value', season: null };
+      st.pm = { id, range: st.pm?.range || 30, tab: (st.pm?.extra ? st.pm.keepTab : st.pm?.tab) || 'value', season: null };   // a stats-only card doesn't change the remembered tab
+      document.getElementById('pmStats')?.classList.remove('hidden');
       renderPlayerModal();
       document.getElementById('playerModal')?.classList.remove('hidden');
       if (!HISTORY && !HISTORY_TRIED) loadHistory().then(renderPlayerModal);
@@ -2981,6 +2982,17 @@
     function statsPlOf(F, pid) {
       if (!F._pm || F._pm.rev !== VALUES_REV) { const m = new Map(); F.players.forEach(pl => { const i = statsPid(pl.sl); if (i != null && !m.has(i)) m.set(i, pl); }); F._pm = { rev: VALUES_REV, m }; }
       return F._pm.m.get(pid) || null;
+    }
+    function statsPlFor(F, p) { return p && p.gid ? (F.players.find(pl => pl.gid === p.gid) || null) : statsPlOf(F, p.id); }
+    const pmCurrent = () => (st.pm ? st.pm.extra || P[st.pm.id] : null);
+    // players with stats but no KTC / FantasyCalc value (deep backups): a card with only the Stats view
+    function openStatsCard(x) {
+      st.pm = { id: null, extra: x, range: st.pm?.range || 30, tab: 'stats', keepTab: st.pm ? (st.pm.extra ? st.pm.keepTab : st.pm.tab) : 'value', season: null };
+      document.getElementById('pmHeader').innerHTML = `<div class="flex items-center gap-2 flex-wrap">${posTag(x.pos)}<h3 class="text-base sm:text-lg font-extrabold">${esc(x.name)}</h3></div><div class="text-xs ${MUTED} mt-0.5">${esc(x.team || 'FA')} · not in KTC or FantasyCalc values, so stats only</div>`;
+      ['pmStats', 'pmTabs', 'pmValueWrap'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
+      document.getElementById('pmStatsWrap')?.classList.remove('hidden');
+      renderPmStats(x);
+      document.getElementById('playerModal')?.classList.remove('hidden');
     }
     function renderPmStats(p) {
       const box = document.getElementById('pmStatsWrap');
@@ -2999,7 +3011,7 @@
         const missing = seasons.filter(y => !STATS.files[y]);
         missing.forEach(y => statsLoad(y));
         if (missing.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Loading ${seasons.length - missing.length} of ${seasons.length} seasons…</div>`; return; }
-        const rows = seasons.map(y => { const F = STATS.files[y], pl = statsPlOf(F, p.id); if (!pl || !pl.rows.length) return null; return { y, F, pl, a: statsAgg(pl, pl.rows, sc, pos === 'ALL' ? pl.pos : pos), tm: pl.rows[pl.rows.length - 1].tm }; }).filter(Boolean);
+        const rows = seasons.map(y => { const F = STATS.files[y], pl = statsPlFor(F, p); if (!pl || !pl.rows.length) return null; return { y, F, pl, a: statsAgg(pl, pl.rows, sc, pos === 'ALL' ? pl.pos : pos), tm: pl.rows[pl.rows.length - 1].tm }; }).filter(Boolean);
         if (!rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No NFL regular-season stats for ${esc(p.name)} since ${seasons[seasons.length - 1]}.</div>`; return; }
         const cols = colsFor(STATS.files[seasons[0]]).filter(c => c[0] !== 'tprr' && c[0] !== 'yprr' && c[0] !== 'tps');
         box.innerHTML = pills + tbl(`<th class="px-2 py-1 text-left">Season</th><th class="px-2 py-1 text-left">Tm</th><th class="${th}">G</th><th class="${th}">Pts</th><th class="${th}">PPG</th>${cols.map(c => `<th class="${th}"${c[2] ? ` title="${esc(c[2])}"` : ''}>${c[1]}</th>`).join('')}`,
@@ -3008,7 +3020,7 @@
       }
       const F = STATS.files[sel];
       if (!F) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Loading ${sel}…</div>`; statsLoad(sel); return; }
-      const pl = statsPlOf(F, p.id);
+      const pl = statsPlFor(F, p);
       if (!pl || !pl.rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No ${sel} regular-season stats for ${esc(p.name)}.</div>`; return; }
       const ps = pos === 'ALL' ? pl.pos : pos, cols = colsFor(F), A = statsAgg(pl, pl.rows, sc, ps);
       const chip = (v, l) => `<div class="px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]"><div class="text-sm font-extrabold">${v}</div><div class="text-[10px] ${MUTED}">${l}</div></div>`;
@@ -7024,7 +7036,7 @@
         STATS.loading.idx = true;
         try { STATS.index = await (await fetch('data/stats/index.json', { cache: 'no-cache' })).json(); } catch (e) { STATS.err = 'Stats data isn’t available yet.'; }
         STATS.loading.idx = false;
-        if (st.pm && st.pm.tab === 'stats') renderPmStats(P[st.pm.id]);
+        if (st.pm && st.pm.tab === 'stats') renderPmStats(pmCurrent());
         renderStats();
         return;
       }
@@ -7037,7 +7049,7 @@
         STATS.files[y] = { season: d.season, final: d.final, weeks: d.weeks, built: d.built, players, def: d.def && Array.isArray(d.def.rows) ? d.def.rows.map(r => Object.fromEntries(d.def.cols.map((c, i) => [c, r[i]]))) : null };
       } catch (e) { STATS.err = `Couldn’t load ${y} stats.`; }
       STATS.loading[y] = false;
-      if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(P[st.pm.id]);
+      if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(pmCurrent());
       if (st.tab === 'stats') renderStats();
       if (st.tab === 'scout') renderScout();
     }
@@ -7514,15 +7526,15 @@
         const r2 = (hl(p) ? 5.5 : 3.8) + (phone ? 0.8 : 0), cx = sx(p.x), cy = sy(p.y);
         const lab = labelSet.has(p) ? `<text x="${cx + (cx > W - 90 ? -6 : 6)}" y="${cy + 3}" text-anchor="${cx > W - 90 ? 'end' : 'start'}" font-size="${phone ? 8.5 : 9.5}" font-weight="600" fill="currentColor" fill-opacity="${dim(p) ? 0.3 : 0.9}" pointer-events="none">${esc(short(p.name))}</text>` : '';
         const fo = dim(p) ? 0.15 : p.grp === 'other' || p.grp === 'none' ? 0.55 : 0.9;
-        UV_HIT.push({ cx, cy, pid: p.pid, tip, on: !dim(p) });
-        return `<g ${p.pid != null ? `data-player="${p.pid}" style="cursor:pointer"` : ''} data-uvtip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="${r2}" fill="${col(p)}" fill-opacity="${fo}" ${hl(p) ? 'stroke="currentColor" stroke-width="1.5"' : ''}/>${lab}</g>`;
+        UV_HIT.push({ cx, cy, pid: p.pid, gid: p.pl.gid, name: p.name, pos: UV.pos, team: p.team, tip, on: !dim(p) });
+        return `<g ${p.pid != null ? `data-player="${p.pid}"` : `data-uvgid="${esc(p.pl.gid)}"`} style="cursor:pointer" data-uvtip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="${r2}" fill="${col(p)}" fill-opacity="${fo}" ${hl(p) ? 'stroke="currentColor" stroke-width="1.5"' : ''}/>${lab}</g>`;
       }).join('');
       const axis = `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" fill-opacity="0.75">${xLab}</text><text transform="translate(10 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" fill-opacity="0.75">PPG</text>`;
       const legend = synced ? `<div class="flex flex-wrap gap-3 text-[11px] ${MUTED}"><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#2563eb"></span> Your roster</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#059669"></span> Free agent</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle opacity-60" style="background:#64748b"></span> Other teams</span></div>` : '';
       const svg = `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-1 text-[#1f2937] dark:text-[#d1d5db]" style="contain:layout paint;transform:translateZ(0)"><svg data-uvsvg="1" viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="touch-action:manipulation" text-rendering="optimizeSpeed" role="img" aria-label="${UV.pos} ${xLab} vs points per game">${grid}${tierSvg}${line}${zoneLab}${dots}${axis}</svg></div>`;
       // lists: biggest gaps from the line (respecting the highlight filter)
       const pool = wbSet ? [...wbSet] : UV.roster !== 'all' ? pts.filter(p => p.grp === UV.roster) : pts;
-      const li = p => `<li class="flex items-baseline gap-1.5"><button type="button" ${p.pid != null ? `data-player="${p.pid}"` : ''} class="font-semibold hover:underline cursor-pointer text-left truncate">${esc(p.name)}</button><span class="${MUTED} text-[10px]">${esc(p.team)}${p.grp === 'mine' ? ' · yours' : p.grp === 'fa' ? ' · FA' : ''}</span><span class="ml-auto tabular-nums ${MUTED}">${fx(p.x)} · ${p.y.toFixed(1)}</span><span class="w-11 text-right tabular-nums font-bold ${p.res < 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${p.res >= 0 ? '+' : '−'}${Math.abs(p.res).toFixed(1)}</span></li>`;
+      const li = p => `<li class="flex items-baseline gap-1.5"><button type="button" ${p.pid != null ? `data-player="${p.pid}"` : `data-uvgid="${esc(p.pl.gid)}"`} class="font-semibold hover:underline cursor-pointer text-left truncate">${esc(p.name)}</button><span class="${MUTED} text-[10px]">${esc(p.team)}${p.grp === 'mine' ? ' · yours' : p.grp === 'fa' ? ' · FA' : ''}</span><span class="ml-auto tabular-nums ${MUTED}">${fx(p.x)} · ${p.y.toFixed(1)}</span><span class="w-11 text-right tabular-nums font-bold ${p.res < 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${p.res >= 0 ? '+' : '−'}${Math.abs(p.res).toFixed(1)}</span></li>`;
       const nL = phone ? 5 : 6, buys = pool.slice().sort((m, k) => m.res - k.res).slice(0, nL), sells = pool.slice().sort((m, k) => k.res - m.res).slice(0, nL);
       const box = (title, sub, L2) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2 min-w-0"><div class="text-xs font-bold">${title} <span class="font-normal ${MUTED}">${sub}</span></div><ul class="mt-1 space-y-0.5 text-xs">${L2.length ? L2.map(li).join('') : `<li class="${MUTED}">none</li>`}</ul></div>`;
       const lists = wbSet
@@ -7682,6 +7694,8 @@
         if (g && el) el.textContent = g.dataset.uvtip;
       });
       document.getElementById('usagePane')?.addEventListener('click', e => {
+        const sg = e.target.closest && e.target.closest('[data-uvgid]');
+        if (sg) { const h = UV_HIT.find(x => x.gid === sg.dataset.uvgid); if (h) openStatsCard({ gid: h.gid, name: h.name, pos: h.pos, team: h.team }); return; }
         const svg = e.target.closest && e.target.closest('svg[data-uvsvg]');
         if (!svg || e.target.closest('[data-player]')) return;   // a direct hit is handled by the global player-card handler
         const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = vb.width / r.width;
@@ -7690,7 +7704,7 @@
         UV_HIT.forEach(h => { const d = Math.hypot(h.cx - x, h.cy - y) - (h.on ? 0 : 6 * k); if (d < bd) { bd = d; best = h; } });
         if (!best || bd > reach) return;
         const el = document.getElementById('uvInfo'); if (el) el.textContent = best.tip;
-        if (best.pid != null) openPlayerModal(best.pid);
+        if (best.pid != null) openPlayerModal(best.pid); else openStatsCard({ gid: best.gid, name: best.name, pos: best.pos, team: best.team });
       });
       let tu = null;
       document.getElementById('usagePane')?.addEventListener('input', e => { if (e.target.id !== 'uvSearch') return; clearTimeout(tu); tu = setTimeout(() => { UV.q = e.target.value; renderUsage(); const i = document.getElementById('uvSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 200); });
@@ -7863,7 +7877,7 @@
       });
       document.addEventListener('keydown', e => { if (e.key === 'Escape') playerModal?.classList.add('hidden'); });
       document.querySelectorAll('[data-pmtab]').forEach(b => b.addEventListener('click', () => { if (st.pm) { st.pm.tab = b.dataset.pmtab; renderPlayerModal(); } }));
-      document.getElementById('pmStatsWrap')?.addEventListener('click', e => { const b = e.target.closest('[data-pmseason]'); if (b && st.pm) { e.stopPropagation(); st.pm.season = b.dataset.pmseason === 'career' ? 'career' : Number(b.dataset.pmseason); renderPmStats(P[st.pm.id]); } });
+      document.getElementById('pmStatsWrap')?.addEventListener('click', e => { const b = e.target.closest('[data-pmseason]'); if (b && st.pm) { e.stopPropagation(); st.pm.season = b.dataset.pmseason === 'career' ? 'career' : Number(b.dataset.pmseason); renderPmStats(pmCurrent()); } });
       document.querySelectorAll('[data-pmrange]').forEach(b => b.addEventListener('click', () => { if (st.pm) { st.pm.range = b.dataset.pmrange === 'all' ? 'all' : Number(b.dataset.pmrange); renderPlayerModal(); } }));
 
       document.getElementById('chartSearch')?.addEventListener('input', e => { st.q = e.target.value; renderChart(); });
