@@ -7584,7 +7584,7 @@
     // of team games played, RB: usage per game played, each with draft pick and game number). Past lines are each
     // class held out of its own fit; this season's are computed here from the weekly stats. Zone lines are fixed:
     // WR 75%, RB 80% (picked with classes held out), TE none (too few TEs).
-    const ROK = { data: null, loading: false, err: '', yr: null, cap: 'all', ax: 'full', show: 'all', sel: null, cache: {}, sort: 'default', dir: 'desc' };   // sort: list under the chart (default / pk / now / best)
+    const ROK = { data: null, loading: false, err: '', yr: null, cap: 'all', ax: 'full', show: 'all', sel: null, cache: {}, sort: 'default', dir: 'desc' };   // sort: list under the chart (default / pk / now / peak / zone / best)
     const ROK_POS = { rookies: 'WR', rbs: 'RB', tes: 'TE' };
     const ROK_CAP = { all: ['All', p => true], r1: ['Round 1', p => p <= 32], r12: ['Rounds 1–2', p => p <= 64], r2: ['Round 2', p => p > 32 && p <= 64], r3: ['Round 3', p => p > 64 && p <= 100], d3: ['Day 3 / UDFA', p => p > 100] };
     const ROK_TRACK = {
@@ -7815,14 +7815,18 @@
       const stRank = { buy: 0, watch: 1, '': 2 };
       // sort: default = status then odds (this season) / draft pick (past classes); pick, odds %, best PPG by header tap.
       // Players without a value (no odds yet, or no 8-game season) stay at the bottom either way.
-      if (!['default', 'pk', 'now', 'best'].includes(ROK.sort) || (isLive && ROK.sort === 'best')) { ROK.sort = 'default'; ROK.dir = 'desc'; }
+      if (!['default', 'pk', 'now', 'peak', 'zone', 'best'].includes(ROK.sort) || (isLive && ROK.sort === 'best') || (!line && ROK.sort === 'zone')) { ROK.sort = 'default'; ROK.dir = 'desc'; }
+      // Peak = highest reading from Game 4 on (the draft-day number left out); Zone = games at the hit-zone line or above
+      const M = new Map(vis.map(p => { const g = p.v.slice(1).filter(x => x != null); return [p, { peak: g.length ? Math.max(...g) : null, zone: g.length ? (line ? g.filter(x => x >= line).length : null) : null }]; }));
       const dirM = ROK.dir === 'asc' ? 1 : -1;
       const byPk = (a, b) => a.pk - b.pk || a.yr - b.yr;
       const nullLast = (va, vb) => (va == null) - (vb == null);
       const cmp = {
         default: (a, b) => isLive ? (stRank[S.get(a).st] - stRank[S.get(b).st]) || ((S.get(b).now || 0) - (S.get(a).now || 0)) : byPk(a, b),
         pk: (a, b) => dirM * byPk(a, b),
-        now: (a, b) => { const va = S.get(a).now, vb = S.get(b).now; return nullLast(va, vb) || (va !== vb ? dirM * (va - vb) : 0) || (isLive ? byPk(a, b) : nullLast(a.best, b.best) || (b.best || 0) - (a.best || 0)); },
+        now: (a, b) => { const va = S.get(a).now, vb = S.get(b).now; return nullLast(va, vb) || (va !== vb ? dirM * (va - vb) : 0) || ((M.get(b).peak ?? -1) - (M.get(a).peak ?? -1)) || (isLive ? byPk(a, b) : nullLast(a.best, b.best) || (b.best || 0) - (a.best || 0)); },
+        peak: (a, b) => { const va = M.get(a).peak, vb = M.get(b).peak; return nullLast(va, vb) || (va !== vb ? dirM * (va - vb) : 0) || ((S.get(b).now ?? -1) - (S.get(a).now ?? -1)) || byPk(a, b); },
+        zone: (a, b) => { const va = M.get(a).zone, vb = M.get(b).zone; return nullLast(va, vb) || (va !== vb ? dirM * (va - vb) : 0) || ((M.get(b).peak ?? -1) - (M.get(a).peak ?? -1)) || ((S.get(b).now ?? -1) - (S.get(a).now ?? -1)) || byPk(a, b); },
         best: (a, b) => nullLast(a.best, b.best) || (a.best !== b.best ? dirM * (a.best - b.best) : 0) || ((S.get(b).now ?? -1) - (S.get(a).now ?? -1)) || byPk(a, b),
       }[ROK.sort];
       const list = vis.slice().sort(cmp);
@@ -7830,25 +7834,28 @@
       const actK = ROK.sort === 'default' ? (isLive ? 'default' : 'pk') : ROK.sort, actD = ROK.sort === 'default' ? (isLive ? 'desc' : 'asc') : ROK.dir;
       const hcell = (k, label, cls, tip) => {
         const on = actK === k, arrow = on && k !== 'default' ? (actD === 'asc' ? ' ↑' : ' ↓') : '';
-        return `<button type="button" data-roksort="${k}" aria-sort="${on ? (k === 'default' ? 'other' : actD === 'asc' ? 'ascending' : 'descending') : 'none'}" title="${tip}" class="${cls} font-semibold ${on ? 'text-[#1e4fbf] dark:text-[#93b8ff]' : 'hover:text-[#1a1f26] dark:hover:text-[#e8ecf1]'}">${label}${arrow}</button>`;
+        return `<button type="button" data-roksort="${k}" aria-sort="${on ? (k === 'default' ? 'other' : actD === 'asc' ? 'ascending' : 'descending') : 'none'}" title="${tip}" class="${cls} whitespace-nowrap font-semibold ${on ? 'text-[#1e4fbf] dark:text-[#93b8ff]' : 'hover:text-[#1a1f26] dark:hover:text-[#e8ecf1]'}">${label}${arrow}</button>`;
       };
-      const headH = `<div class="sticky top-0 z-10 flex items-center gap-2 py-1.5 px-2 border-b border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#11151a] text-[11px] text-[#5d6672] dark:text-[#98a2ae]">
+      const headH = `<div class="sticky top-0 z-10 flex items-center gap-1.5 sm:gap-2 py-1.5 px-2 border-b border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#11151a] text-[11px] text-[#5d6672] dark:text-[#98a2ae]">
           ${hcell('pk', 'Player · #', 'min-w-0 flex-1 text-left', 'Sort by draft pick')}
-          <span class="shrink-0 w-14 text-right" title="Games played / team games">G</span>
-          ${hcell('now', 'Odds %', 'shrink-0 w-[4.5rem] text-right', isLive ? 'Sort by current odds' : 'Sort by final rookie-year odds')}
-          ${isLive ? hcell('default', 'Status', 'shrink-0 w-24 text-right', 'Likely hit, then Watch · new, then by odds') : hcell('best', 'Best', 'shrink-0 w-24 text-right', 'Sort by best PPG season (8+ games)')}</div>`;
+          ${hcell('now', isLive ? 'Now' : 'End', 'shrink-0 w-[3.4rem] sm:w-[3.6rem] text-right', isLive ? 'Sort by current odds' : 'Sort by final rookie-year odds (last game)')}
+          ${hcell('peak', 'Peak', 'shrink-0 w-10 text-right', 'Sort by highest odds from Game 4 on (draft-day odds left out)')}
+          ${line ? hcell('zone', 'Zone', 'shrink-0 w-10 text-right', `Sort by games at ${line}%+ (the hit zone)`) : ''}
+          ${isLive ? hcell('default', 'Status', 'shrink-0 w-[5rem] sm:w-[5.6rem] text-right', 'Likely hit, then Watch · new, then by odds') : hcell('best', 'Best', 'shrink-0 w-11 text-right', 'Sort by best PPG season (8+ games)')}</div>`;
       const chip = (p, s) => {
         if (p.live) return s.st === 'buy' ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-[#e3f4e6] text-[#1d6b2c] dark:bg-[#173a20] dark:text-[#8fe3a0]">LIKELY HIT</span>` : s.st === 'watch' ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-[#fdf1d6] text-[#8a5a00] dark:bg-[#3a2e12] dark:text-[#f5cf6b]">WATCH · NEW</span>` : '';
         const oc = rokOutcome(pos, p);
-        return `<span class="text-[11px] font-semibold" style="color:${C[oc] || C.sub}">${p.best != null ? 'best ' + p.best : ''}${oc === 'open' ? ' · open' : ''}</span>`;
+        return `<span class="text-xs sm:text-sm font-semibold tabular-nums" style="color:${C[oc] || C.sub}">${p.best != null ? p.best : '—'}</span>`;
       };
       const rowsH = list.map(p => {
         const s = S.get(p), id = p.n + p.yr, on = ROK.sel === id;
-        return `<button type="button" data-rk="${esc(id)}" class="w-full text-left flex items-center gap-2 py-1.5 px-2 border-b border-[#eef0f3] dark:border-[#232931] text-xs sm:text-sm ${on ? 'bg-[#eef4ff] dark:bg-[#1c2a40]' : ''}">
-          <span class="min-w-0 flex-1 truncate"><span class="font-semibold">${esc(p.n)}</span> <span class="text-[#5d6672] dark:text-[#98a2ae]">#${p.pk < 999 ? p.pk : 'UDFA'}${ROK.yr === 'all' ? ' · ' + p.yr : ''}</span>${p.bk ? ` <span class="hidden sm:inline px-1 rounded text-[10.5px] bg-[#f1f3f6] dark:bg-[#232931] text-[#5d6672] dark:text-[#98a2ae]" title="Profile Bucket (pre-draft)">${esc(p.bk)}</span>` : ''}</span>
-          <span class="shrink-0 w-14 text-right whitespace-nowrap tabular-nums text-[#5d6672] dark:text-[#98a2ae]" title="Games played / team games">${s.gp != null ? s.gp + '/' + s.tg + ' G' : (gi => gi >= 1 ? p.gp[gi] + '/' + p.tg[gi] + ' G' : '—')(p.gp.reduce((a, x, i) => x != null ? i : a, -1))}</span>
-          <span class="shrink-0 w-[4.5rem] whitespace-nowrap text-right tabular-nums font-bold">${s.now != null ? s.now + '%' : '—'} <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">${p.live && s.last < 1 ? '<span title="Fewer than 2 games played: draft-capital odds">draft</span>' : s.trend}</span></span>
-          <span class="shrink-0 w-24 text-right">${chip(p, s)}</span></button>`;
+        return `<button type="button" data-rk="${esc(id)}" class="w-full text-left flex items-center gap-1.5 sm:gap-2 py-1.5 px-2 border-b border-[#eef0f3] dark:border-[#232931] text-xs sm:text-sm ${on ? 'bg-[#eef4ff] dark:bg-[#1c2a40]' : ''}">
+          <span class="min-w-0 flex-1"><span class="block truncate"><span class="font-semibold">${esc(p.n)}</span>${p.bk ? ` <span class="hidden sm:inline px-1 rounded text-[10.5px] bg-[#f1f3f6] dark:bg-[#232931] text-[#5d6672] dark:text-[#98a2ae]" title="Profile Bucket (pre-draft)">${esc(p.bk)}</span>` : ''}</span>
+            <span class="block truncate text-[11px] tabular-nums text-[#5d6672] dark:text-[#98a2ae]">${p.pk < 999 ? '#' + p.pk : 'UDFA'}${ROK.yr === 'all' ? ' · ' + p.yr : ''} · <span title="Games played / team games">${s.gp != null ? s.gp + '/' + s.tg + ' G' : (gi => gi >= 1 ? p.gp[gi] + '/' + p.tg[gi] + ' G' : '0 G')(p.gp.reduce((a, x, i) => x != null ? i : a, -1))}</span>${p.live && s.last < 1 ? ' · <span title="Fewer than 2 games played: draft-capital odds">draft</span>' : ''}${!p.live && rokOutcome(pos, p) === 'open' ? ' · open' : ''}</span></span>
+          <span class="shrink-0 w-[3.4rem] sm:w-[3.6rem] whitespace-nowrap text-right tabular-nums font-bold">${s.now != null ? s.now + '%' : '—'}<span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">${s.trend ? ' ' + s.trend : ''}</span></span>
+          <span class="shrink-0 w-10 text-right tabular-nums">${M.get(p).peak != null ? M.get(p).peak : '—'}</span>
+          ${line ? `<span class="shrink-0 w-10 text-right tabular-nums${M.get(p).zone ? ' font-semibold' : ' text-[#5d6672] dark:text-[#98a2ae]'}">${M.get(p).zone ?? '—'}</span>` : ''}
+          <span class="shrink-0 ${isLive ? 'w-[5rem] sm:w-[5.6rem]' : 'w-11'} text-right">${chip(p, s)}</span></button>`;
       }).join('');
       const selP = vis.find(p => p.n + p.yr === ROK.sel);
       let readout = '';
@@ -7884,7 +7891,7 @@
         const k = el.dataset.roksort;   // actK / actD: the column and direction showing now
         if (k === 'default') { ROK.sort = 'default'; ROK.dir = 'desc'; }
         else if (k === actK) { ROK.sort = k; ROK.dir = actD === 'asc' ? 'desc' : 'asc'; }
-        else { ROK.sort = k; ROK.dir = k === 'pk' ? 'asc' : 'desc'; }
+        else { ROK.sort = k; ROK.dir = k === 'pk' ? 'asc' : 'desc'; }   // pick: earliest first; odds, peak, zone, best: highest first
         renderRookieOdds();
       }; });
     }
@@ -7897,7 +7904,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 2', 'Rookies weekly odds: the player list under the chart has a header you can tap to sort by draft pick, odds % or best PPG (Status on this season restores Likely hit first); tap again to flip the order. Players without a value stay at the bottom.'],
+      ['Dec 2', 'Rookies weekly odds: the player list under the chart has a header you can tap to sort by draft pick, odds % (Now, or End for past classes), Peak % (highest from Game 4 on), Zone (games at the hit-zone line, WR / RB) or best PPG (Status on this season restores Likely hit first); tap again to flip the order. Players without a value stay at the bottom. Games played moved under each name.'],
       ['Dec 2', 'Trade Idea Finder: the Your team setting also sets how each idea\'s verdict (Would you take it?) judges your side, so overridden deals aren\'t thrown out; it applies only when the Finder is set to your own team. Switching leagues clears the player you were targeting.'],
       ['Dec 2', 'Trade Idea Finder: a Partners filter (All / Contenders / Retool / Rebuild, the League tab\'s tags) for the all-teams modes; each partner\'s tag shows in the partner list and on idea cards. A Your team setting (Auto / Contender / Retool / Rebuild, saved per league) sets how the one-partner and all-my-players modes weigh what you get.'],
       ['Dec 2', 'Rookies weekly odds and About fixes (from a code review): the outcome bars count finished classes only (an unfinished class showed 100% hit), and "All settled classes" replaces the all-classes mix; a player picked on one tab no longer dims every line on another; the Hit zone axis count matches the chart; past players open on their rookie season; rookies with under 2 games say their odds are the draft read; TE weeks wait for snap counts; About rules updated (FC TE premium, KTC + FC consensus, Blend legs on Auto, draft order rules, Tier Grid, badges at 25 and under, new weekly odds row) with FC history and stats week pills.'],
