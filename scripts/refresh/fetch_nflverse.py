@@ -22,14 +22,24 @@ for y in range(2015, cur + 1):
     files[f"snap_counts_{y}.csv"] = f"{REL}/snap_counts/snap_counts_{y}.csv"
 
 
-def get(url, path):
+# The current season's weekly files don't exist until Week 1 is played (August and early September runs);
+# the scripts read seasons only through the last one with a game played, so a missing file there is fine.
+OPTIONAL = {f"stats_player_week_{cur}.csv", f"snap_counts_{cur}.csv"}
+
+
+def get(url, path, optional=False):
     for attempt in range(4):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "dynasty-trade-calc-refresh"})
-            with urllib.request.urlopen(req, timeout=120) as r, open(path, "wb") as f:
-                f.write(r.read())
-            return
+            with urllib.request.urlopen(req, timeout=120) as r:
+                data = r.read()
+            with open(path, "wb") as f:
+                f.write(data)
+            return True
         except Exception as e:  # noqa: BLE001
+            if optional and getattr(e, "code", None) == 404:
+                print(f"not published yet (404): {url}")
+                return False
             if attempt == 3:
                 raise
             print(f"retry {url}: {e}")
@@ -37,5 +47,5 @@ def get(url, path):
 
 
 for name, url in files.items():
-    get(url, os.path.join(OUT, name))
-    print("ok", name)
+    if get(url, os.path.join(OUT, name), optional=name in OPTIONAL):
+        print("ok", name)
