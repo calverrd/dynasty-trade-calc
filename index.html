@@ -1373,6 +1373,9 @@
         </button>`;
     }
     function bucketBadge(p) {
+      // past 25 a draft profile's hit / repeat rates say little about the next two years (the age curve and SELL tags
+      // do), so veterans show no badge; the player card keeps the profile bar as background
+      if (p && !p.pick && (Number(p.age) || 0) > 25) return '';
       const b = getBucket(p);
       if (b.tier === 'pick') {
         return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/12 text-purple-700 dark:text-purple-300">Insulated Pick</span>`;
@@ -7710,6 +7713,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 2', 'Profile Bucket badges show only for players 25 and under (chart, calculator, Scout, Trade Finder, player card header). Past 25 the age curve and SELL tags speak to the next two years; the player card still shows the profile bar as background.'],
       ['Dec 2', 'Trade chart fixes (from a code review): guessed Profile Buckets use the KTC scale, so they no longer change when you switch to FC; SELL tags find players whose names are spelled differently in the age data (e.g. Hollywood Brown); in 24-team DDD a future pick priced by one FantasyCalc anchor reads between rounds (a generic 1st is no longer priced as a mid 2nd); the Tier Grid places FantasyCalc chips by FantasyCalc\'s own number; rank history is cached per league and skips 1QB days before the 1QB column existed; + Calc / +A / +B check for duplicates first and ask before putting your player on another team\'s side; Contender / Rebuilder filters and search are faster; Tier Grid shows the count, the FantasyCalc cutoff, A / B buttons for shared picks and free agents, and stacked cards on tablets; tied FantasyCalc values map to the middle of the tie; KTC or FC rank counts only that source\'s players; the crowd / trades sorts use the same 1,500 rule as the ⚡ flag; on phones the bucket and SELL badges show under the name and ⚡ can be tapped.'],
       ['Dec 1', 'Calculator fixes (from a code review): Blend on Auto grades its KTC and FantasyCalc halves at their own Auto strengths, so Blend always lands between the two; the Trade Card and loss banner count only KTC and FantasyCalc as votes (Blend no longer turns a 1-to-1 split into "2 of 3"); Trade Finder 1-for-1 swaps are graded with the value adjustment like the calculator, and the Repeater goal works when shopping a player over 25; traded generic and Early / Late picks come off the sending team one for one in before → after ranks; FantasyCalc\'s TE premium uses its own flat factor, not KTC\'s; 24-team pick history uses the 12-team-mapped pick; search adds check for duplicates before switching teams.'],
       ['Dec 1', 'Calculator: picking another team\'s player from a side\'s search switches that side to his team again (when the side is empty or only has that team\'s assets). A side that already holds a different team\'s assets keeps its team and still takes the player, so you can put anyone on either side; the team dropdowns stay free to change.'],
