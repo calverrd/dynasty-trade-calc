@@ -4,7 +4,8 @@ Checks every file the workflow commits:
   - rookie-wr/rb/te-tracker.html: the `const DATA = [...]` line parses, has 100+ rows, and every row has a name,
     a class year and a tier
   - ppg.json: parses, has a season, 200+ players, and every PPG is a number from -10 to 70
-  - signals.json / bf.json: parse, have a season and a non-empty players list
+  - signals.json / bf.json: parse, have a season and a non-empty players list; within a season, no position
+    loses all its odds (hp) and bf.json keeps its teams
   - data/player-context.json: parses, WR/RB/TE rows match the tracker pages, 100+ veteran ages
 And against the last committed version (git HEAD): no file may lose more than 15% of its rows, and the season
 may not go backwards. A bad nflverse download or a parsing change then fails the run instead of publishing
@@ -119,6 +120,20 @@ for rel in ("signals.json", "bf.json"):
     season_check(rel, d, old)
     if old and old.get("season") == d.get("season") and pl:
         shrink(rel, len(pl), len(old.get("players") or []))
+
+# Within a season: a position whose rookies all lose their odds, or a backfield file that loses most of its teams,
+# fails the gate (on Nov 30 a step-order change left every RB without odds while the row count stayed the same)
+sig, old_sig = load("signals.json"), json_text(head("signals.json"))
+if sig and old_sig and sig.get("season") == old_sig.get("season"):
+    for pos in ("WR", "RB", "TE"):
+        n_new = sum(1 for r in sig.get("players") or [] if r.get("pos") == pos and r.get("hp"))
+        n_old = sum(1 for r in old_sig.get("players") or [] if r.get("pos") == pos and r.get("hp"))
+        if n_old and not n_new:
+            problems.append(f"signals.json: no {pos} has odds (hp) any more (was {n_old})")
+bf, old_bf = load("bf.json"), json_text(head("bf.json"))
+if bf and old_bf and bf.get("season") == old_bf.get("season"):
+    teams = lambda d: len({k.rsplit("|", 1)[-1] for k in (d.get("players") or {})})
+    shrink("bf.json teams", teams(bf), teams(old_bf))
 
 # data/player-context.json
 ctx = load("data/player-context.json")
