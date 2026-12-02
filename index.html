@@ -7503,9 +7503,9 @@
         if (pos === 'WR') cards.push(`<b style="color:${C.watch}">${nw}</b> Watch · new${pc(nw, pool.length)}`);
         const wk = Math.max(0, ...pool.map(p => S.get(p).game)); if (wk) cards.push(`<b>Game ${wk}</b> latest`);
       } else {
-        // bars follow every setting (class, draft capital, Show): rookie-pick-odds style outcome split and
-        // Profile Buckets style hit bars, finished players only (open / this season's players left out)
-        const src = shown, oc = src.map(p => rokOutcome(pos, p)), cnt = x => oc.filter(o => o === x).length;
+        // bars follow class and draft capital (Show only filters the lines): rookie-pick-odds style outcome split and
+        // one Profile Buckets style bar for the hit zone, finished players only (open / this season's players left out)
+        const src = pool, oc = src.map(p => rokOutcome(pos, p)), cnt = x => oc.filter(o => o === x).length;
         const nS = cnt('g') + cnt('y') + cnt('r'), nO = cnt('open');
         const bar = (label, tip, n, d, col, word) => {
           const h = Math.round(100 * n / d);
@@ -7526,16 +7526,7 @@
           const inz = (p, a, b) => p.v.some((x, i) => i >= a && i <= b && x != null && x >= line);
           const F = src.filter(fin), entered = F.filter(p => inz(p, 1, 14)), by6 = F.filter(p => inz(p, 1, 3));
           const lik = F.filter(p => p.v.some((x, i) => i >= 1 && x != null && x >= line && (pos !== 'WR' || i === 1 || (p.v[i - 1] != null && p.v[i - 1] >= line))));
-          if (ROK.show === 'all') {
-            if (entered.length) bars += bar(`Entered the hit zone (${line}%+)`, 'Finished players whose odds touched the zone at any game, and how many hit 12+', entered.filter(hit).length, entered.length, null, 'hit');
-            if (pos === 'WR' && lik.length) bars += bar('Reached Likely hit', 'In the zone at Game 4, or for 2+ straight games', lik.filter(hit).length, lik.length, null, 'hit');
-            if (by6.length) bars += bar('In the zone by Game 6', 'Entered the zone in his team\'s first 6 games', by6.filter(hit).length, by6.length, null, 'hit');
-          } else {
-            // one outcome group: how often the zone flagged them (hits) or wrongly flagged them (under 12)
-            const bad = ROK.show === 'r', col = bad ? '#f43f5e' : '#10b981';
-            bars += bar(bad ? 'Entered the zone (false signals)' : 'Caught by the hit zone', bad ? 'Never-12 players whose odds still touched the zone' : 'Of these hits, how many the zone flagged at some point', entered.length, F.length, col, bad ? 'flagged' : 'caught');
-            bars += bar(bad ? 'In the zone by Game 6 (false)' : 'Caught by Game 6', 'Entered the zone in his team\'s first 6 games', by6.length, F.length, col, bad ? 'flagged' : 'caught');
-          }
+          if (entered.length) bars += bar(`Entered the hit zone (${line}%+)`, 'Finished players whose odds reached the zone at any game in their rookie season, and how many hit 12+ PPG', entered.filter(hit).length, entered.length, null, 'hit');
         }
       }
       // chart
