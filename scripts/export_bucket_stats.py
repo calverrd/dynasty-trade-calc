@@ -19,7 +19,11 @@ def main():
     i = s.index("const RAW_BUCKETS = ["); j = s.index("\n    ];", i)
     f = lambda v: None if v == "null" else float(v)
     out = {}
-    for pos, name, n, hit, near, elite, two, rep, te12 in HEAD.findall(s[i:j]):
+    blk = s[i:j]
+    starts = [m.start() for m in HEAD.finditer(blk)] + [len(blk)]
+    for k, (pos, name, n, hit, near, elite, two, rep, te12) in enumerate(HEAD.findall(blk)):
+        # every named player, [name, draft year], so the hub looks players up from the same list the explorer shows
+        named = [[a, int(b)] for a, b in re.findall(r'\["([^"]+)", (\d{4})', blk[starts[k]:starts[k + 1]])]
         name = json.loads(name)
         hit, near = f(hit) or 0.0, f(near) or 0.0
         if pos == "TE" and not te12:
@@ -28,7 +32,7 @@ def main():
         out[f"{pos}|{name}"] = {
             "n": int(n), "hit": hit, "starter": 0.0 if no_near else max(0.0, round(near - hit, 1)),
             "bust": max(0.0, round(100 - near, 1)), "elite": f(elite), "rep": f(rep), "twoPlus": f(two),
-            "hitLbl": LBL[pos][1], "starterLbl": LBL[pos][0], "eliteLbl": LBL[pos][2],
+            "hitLbl": LBL[pos][1], "starterLbl": LBL[pos][0], "eliteLbl": LBL[pos][2], "named": named,
         }
     path = os.path.join(ROOT, "data", "bucket-stats.json")
     json.dump({"source": "bucket-explorer.html RAW_BUCKETS", "buckets": out}, open(path, "w"), separators=(",", ":"))
