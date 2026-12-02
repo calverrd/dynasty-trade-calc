@@ -395,6 +395,7 @@
         <a href="#draftOrderStrip" data-scoutjump="draftOrderStrip" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Draft order</a>
         <a href="#matchupsCard" data-scoutjump="matchupsCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Matchups</a>
         <a href="#leagueFilterBar" data-scoutjump="leagueFilterBar" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Rankings</a>
+        <a href="#playoffCard" data-scoutjump="playoffCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Playoffs</a>
         <a href="#timelineCard" data-scoutjump="timelineCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Timeline</a>
         <a href="#pickGridCard" data-scoutjump="pickGridCard" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Picks</a>
         <a href="#tradeHistoryBox" data-scoutjump="tradeHistoryBox" class="shrink-0 px-2.5 py-1.5 rounded-full border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#171b21]">Trades</a>
@@ -1849,6 +1850,7 @@
     let VALUES_REV = 0;
     function recompute() {
       VALUES_REV++;
+      ARCH_CACHE = {};
       V = P.map(p => valueFor(p, st.src));
       V_MAX = 0;
       MODE_CACHE = {};
@@ -1958,7 +1960,8 @@
       }
       // Auto: each leg at its own source's Auto strength (KTC ×1.00-ish, FC ×0.15-ish), so Blend always lands between the
       // KTC and FC verdicts shown beside it. A hand-set slider applies the one strength to both legs.
-      const kS = st.adjAuto ? srcAdj('ktc') : strength, fS = st.adjAuto ? srcAdj('fc') : strength;
+      const autoLegs = st.adjAuto && (strength == null || Math.abs(strength - srcAdj('blend')) < 1e-9);   // an explicit sweep value (calibration) is used as given
+      const kS = autoLegs ? srcAdj('ktc') : strength, fS = autoLegs ? srcAdj('fc') : strength;
       return mixEvals(evalIds(aIds, bIds, 'ktc', kS), evalIds(aIds, bIds, 'fc', fS));
     }
     // Blend = each source's SHARE of the trade, mixed by the blend weight: shareA = w·sA(KTC) + (1−w)·sA(FC).
@@ -2104,25 +2107,27 @@
       return { total, filled };
     }
 
+    let ARCH_CACHE = {};   // cleared at the start of every all() and on recompute
     function teamArchetype(ownerKey) {
       const t = T[ownerKey];
       if (!t) return { archetype: 'neutral', label: 'Balanced', team: { r: '0-0' } };
-      const [w, l] = String(t.r || '0-0').split('-').map(Number);
-      const games = (w || 0) + (l || 0);
-      const wp = games ? w / games : 0.5;
+      const [w = 0, l = 0, ti = 0] = String(t.r || '0-0').split('-').map(x => Number(x) || 0);
+      const results = w + l + ti, games = activeLeague.median ? results / 2 : results;   // median leagues log two results a week
+      const wp = results ? (w + 0.5 * ti) / results : 0.5;
       // lineup leg = this season's strength (Win Now: FantasyCalc redraft values, long-term injured left out, the
       // Power Rankings measure) once redraft values are loaded; dynasty starting value before that
       const live = HAS_RDV();
       const lineupOf = o => { const ids = T[o]?.ids || []; return live ? solveLineup(ids.filter(id => !longOut(id, o)), id => (P[id] && P[id].rdv) || 0).total : solveLineup(ids).total; };
       const startVal = lineupOf(ownerKey);
-      const allStarts = owners.map(lineupOf).sort((a, b) => b - a);
+      if (!ARCH_CACHE.starts || ARCH_CACHE.live !== live) ARCH_CACHE = { live, starts: owners.map(lineupOf).sort((a, b) => b - a) };   // once per render, not once per team
+      const allStarts = ARCH_CACHE.starts;
       const rankIdx = allStarts.indexOf(startVal);
       const pctRank = allStarts.length > 1 ? rankIdx / (allStarts.length - 1) : 0.5;
 
-      if ((games >= 4 && wp >= 0.58) || (games < 4 && pctRank <= 0.33) || (wp >= 0.5 && pctRank <= 0.25)) {
+      if ((games >= 4 && wp >= 0.58) || (games < 4 && pctRank <= 0.33) || (games >= 4 && wp >= 0.5 && pctRank <= 0.25)) {
         return { archetype: 'contender', label: 'Contender', team: t };
       }
-      if ((games >= 4 && wp <= 0.36) || (games < 4 && pctRank >= 0.67) || (wp <= 0.42 && pctRank >= 0.65)) {
+      if ((games >= 4 && wp <= 0.36) || (games < 4 && pctRank >= 0.67) || (games >= 4 && wp <= 0.42 && pctRank >= 0.65)) {
         return { archetype: 'rebuild', label: 'Rebuild', team: t };
       }
       return { archetype: 'retool', label: 'Retool', team: t };
@@ -3003,7 +3008,7 @@
       const ser = histSeries(p, days, mode);
       if (ser.length < 2) return null;
       const a = ser[0], b = ser[ser.length - 1];
-      return { delta: b.v - a.v, rankDelta: (a.r && b.r) ? a.r - b.r : null, from: a.d, to: b.d, full: (new Date(b.d) - new Date(a.d)) / 864e5 >= days - 0.5 };
+      return { delta: b.v - a.v, fromV: a.v, toV: b.v, rankDelta: (a.r && b.r) ? a.r - b.r : null, from: a.d, to: b.d, full: (new Date(b.d) - new Date(a.d)) / 864e5 >= days - 0.5 };
     }
     function shortDate(d) {
       try { return new Date(d + 'T12:00:00Z').toLocaleDateString([], { month: 'short', day: 'numeric' }); } catch (e) { return d; }
@@ -3098,7 +3103,7 @@
     // ---- Player card → Stats: this season week by week, any past season, or a career table (same columns and
     // league scoring as the Stats tab). Season files load on demand; Career loads every season.
     function statsPlOf(F, pid) {
-      if (!F._pm || F._pm.rev !== VALUES_REV) { const m = new Map(); F.players.forEach(pl => { const i = statsPid(pl.sl); if (i != null && !m.has(i)) m.set(i, pl); }); F._pm = { rev: VALUES_REV, m }; }
+      if (!F._pm || F._pm.rev !== VALUES_REV) { const m = new Map(); F.players.forEach(pl => { const i = statsPid(pl.sl, pl); if (i != null && !m.has(i)) m.set(i, pl); }); F._pm = { rev: VALUES_REV, m }; }
       return F._pm.m.get(pid) || null;
     }
     function statsPlFor(F, p) { return p && p.gid ? (F.players.find(pl => pl.gid === p.gid) || null) : statsPlOf(F, p.id); }
@@ -3327,7 +3332,11 @@
         (t.draft_picks || []).forEach(pk => { if (pk.owner_id === rid) got.push(tradeAssetValue('pick', pk)); });
         (t.waiver_budget || []).forEach(w => { if (w.receiver === rid) got.push({ name: `$${w.amount} FAAB`, v: 0, id: null, pos: 'FAAB' }); });
         const key = RID_TO_KEY[rid];
-        return { rid, name: key && T[key] ? T[key].n : `Roster ${rid}`, key, got, raw: got.reduce((s, x) => s + x.v, 0) };
+        // what this side sent (Sleeper: drops = player → the roster that gave him up; picks: previous_owner_id), so 3-team trades net correctly
+        const sent = [];
+        Object.entries(t.drops || {}).forEach(([sid, from]) => { if (from === rid && (t.adds || {})[sid] != null) sent.push(tradeAssetValue('player', sid)); });
+        (t.draft_picks || []).forEach(pk => { if (pk.previous_owner_id === rid) sent.push(tradeAssetValue('pick', pk)); });
+        return { rid, name: key && T[key] ? T[key].n : `Roster ${rid}`, key, got, sent, raw: got.reduce((s, x) => s + x.v, 0), sentRaw: sent.reduce((s, x) => s + x.v, 0) };
       });
       let verdict = null;
       if (sides.length === 2) {
@@ -3338,13 +3347,15 @@
         const by = {};
         ['ktc', 'fc', 'blend'].forEach(m => { const e = evalIds(sides[0].got.map(x => x.id), sides[1].got.map(x => x.id), m, srcAdj(m)); by[m] = (e.effA - e.effB) / Math.max(e.effA, e.effB, 1) * 100; });
         const call = v => Math.abs(v) <= st.fair ? 'fair' : v > 0 ? 0 : 1;
-        const calls = Object.values(by).map(call), w0 = calls.filter(c => c === 0).length, w1 = calls.filter(c => c === 1).length, fr = calls.filter(c => c === 'fair').length;
+        const calls = ['ktc', 'fc'].map(m => call(by[m])), w0 = calls.filter(c => c === 0).length, w1 = calls.filter(c => c === 1).length, fr = calls.filter(c => c === 'fair').length;
         var cons = { by, w0, w1, fair: fr, mixed: Math.abs(by.ktc - by.fc) > 20 };
         verdict = ev.gapPct <= st.fair ? { fair: true, gap: ev.gapPct } : { fair: false, winner: ev.effA > ev.effB ? 0 : 1, gap: ev.gapPct };
       } else {
         sides.forEach(sd => { sd.eff = sd.raw; });
       }
-      return { t, sides, verdict, cons: typeof cons !== 'undefined' ? cons : null, when: new Date(t.status_updated || t.created || 0) };
+      // assets valued at 0 (already-drafted picks, retired / unlisted players) would read as free: keep such trades out of totals
+      const incomplete = sides.some(sd => sd.got.some(a => !(a.v > 0) && a.pos !== 'FAAB'));
+      return { t, sides, verdict, incomplete, cons: typeof cons !== 'undefined' ? cons : null, when: new Date(t.status_updated || t.created || 0) };
     }
     // ---- Auto value adjustment ----
     // Each source starts from its own default (KTC's calculator uses x1.00; FantasyCalc's steeper curve
@@ -3444,13 +3455,15 @@
       const graded = TRADE_HISTORY.map(gradeTrade);
       // Per-manager summary: value received minus value sent, at today's values
       const sum = {};
+      let nIncomplete = 0;
       graded.forEach(g => {
-        const totalAll = g.sides.reduce((s, x) => s + x.eff, 0);
+        if (g.incomplete) { nIncomplete++; return; }
         g.sides.forEach(sd => {
           const k = sd.key || `rid${sd.rid}`;
           sum[k] = sum[k] || { name: sd.name, n: 0, net: 0, won: 0, lost: 0 };
           sum[k].n++;
-          const others = g.sides.length > 1 ? (totalAll - sd.eff) / (g.sides.length - 1) : 0;
+          // two teams: adjusted value received minus the other side's; 3+ teams: received minus what this side actually sent
+          const others = g.sides.length === 2 ? g.sides.find(x => x !== sd).eff : sd.sentRaw;
           sum[k].net += sd.eff - others;
           if (g.verdict && !g.verdict.fair) { if (g.sides[g.verdict.winner] === sd) sum[k].won++; else sum[k].lost++; }
         });
@@ -5452,7 +5465,7 @@
         const scaleNote = nTeams !== 12
           ? ` In a ${nTeams}-team league each pick is valued by its overall pick number (e.g. 1.${nTeams} = overall #${nTeams}, priced like a 12-team ${Math.ceil(nTeams / 12)}.${String(nTeams - (Math.ceil(nTeams / 12) - 1) * 12).padStart(2, '0')}).`
           : '';
-        draftSub.textContent = `${activeLeague.draftOrder === 'maxpf' ? 'Lowest Max PF picks first (Max PF = what the best possible lineup would have scored each week).' : activeLeague.draftLottery ? 'Projected by standings (worst record first, lower PF breaks ties); this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (hover a pick for its odds).' : 'Worst record picks first (lower PF breaks ties).'} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
+        draftSub.textContent = `${activeLeague.draftOrder === 'maxpf' ? 'Lowest Max PF picks first (Max PF = what the best possible lineup would have scored each week).' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties); this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (hover a pick for its odds).` : LEAGUE_RULES[activeLeague.id]?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.${BRACKET_NOTE ? ' ' + BRACKET_NOTE : ''}` : 'Worst record picks first (lower PF breaks ties).'} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
       }
 
       document.querySelectorAll('.draft-yr').forEach(el => { el.textContent = DRAFT_YEARS[0]; });
@@ -5596,7 +5609,7 @@
                   <div class="font-bold mb-1.5">Roster (${pl.length})</div>
                   <div class="space-y-1 max-h-56 overflow-y-auto pr-1">
                     ${pl.map(id => `${posHead(id)}<div class="flex items-center justify-between gap-2 py-1 border-b border-[#e3e6eb] dark:border-[#232933]">
-                      <span class="flex items-center gap-1.5 min-w-0">${posTag(P[id].pos)} <span class="min-w-0"><button type="button" data-player="${id}" class="font-semibold truncate hover:underline cursor-pointer text-left">${esc(P[id].name)}</button>${(() => { const b = getBucket(P[id]); return b && !b.guess && b.hit != null ? `<span class="ml-1 text-[10px] text-[#5d6672] dark:text-[#98a2ae]" title="${esc(b.name)} (Profile Buckets)">${Math.round(b.hit)}% hit · ${Math.round(b.cond)}% rep</span>` : ''; })()}${(() => { const sp = mktSpread(P[id]); return sp != null && Math.abs(sp) >= 10 ? `<span class="ml-1 text-[10px] font-bold ${sp > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="KTC vs FantasyCalc (Trade Chart)">KTC ${sp > 0 ? '+' : '−'}${Math.abs(Math.round(sp))}%</span>` : ''; })()}</span></span>
+                      <span class="flex items-center gap-1.5 min-w-0">${posTag(P[id].pos)} <span class="min-w-0"><button type="button" data-player="${id}" class="font-semibold truncate hover:underline cursor-pointer text-left">${esc(P[id].name)}</button>${(() => { const b = getBucket(P[id]); return b && !b.guess && b.hit != null && !((Number(P[id].age) || 0) > 25) ? `<span class="ml-1 text-[10px] text-[#5d6672] dark:text-[#98a2ae]" title="${esc(b.name)} (Profile Buckets)">${Math.round(b.hit)}% hit · ${Math.round(b.cond)}% rep</span>` : ''; })()}${(() => { const sp = mktSpread(P[id]); return sp != null && Math.abs(sp) >= 10 ? `<span class="ml-1 text-[10px] font-bold ${sp > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="KTC vs FantasyCalc (Trade Chart)">KTC ${sp > 0 ? '+' : '−'}${Math.abs(Math.round(sp))}%</span>` : ''; })()}</span></span>
                       <span class="flex items-center gap-1.5 shrink-0"><span class="font-bold">${fmt(V[id])}</span><button type="button" data-smartadd="${id}" title="Add to the calculator" class="px-1.5 rounded text-[10px] font-bold bg-emerald-600/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white cursor-pointer">+ Calc</button></span>
                     </div>`).join('')}
                   </div>
@@ -5630,7 +5643,7 @@
             const rk = posRanks[pos][r.o];
             return `<td class="py-2.5 px-1.5 text-center"><span class="lg-heat inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-bold tabular-nums"${heatStyle(posHeat[pos](Number(r.posTotals[pos]) || 0))} title="${pos}: ${fmt(r.posTotals[pos])} value · #${rk} of ${nTeams}">#${rk}</span></td>`;
           }).join('')}
-          <td class="hidden sm:table-cell py-2.5 px-1.5 text-center text-xs tabular-nums ${r.age == null ? '' : r.age <= youngCut ? 'text-sky-600 dark:text-sky-400 font-bold' : r.age >= oldCut ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}" title="Value-weighted roster age${r.age <= youngCut ? ' · one of the youngest rosters' : r.age >= oldCut ? ' · one of the oldest rosters' : ''}">${r.age == null ? '—' : r.age.toFixed(1)}</td>
+          <td class="hidden sm:table-cell py-2.5 px-1.5 text-center text-xs tabular-nums ${r.age == null ? '' : r.age <= youngCut ? 'text-sky-600 dark:text-sky-400 font-bold' : r.age >= oldCut ? 'text-amber-600 dark:text-amber-400 font-bold' : ''}" title="Value-weighted roster age${r.age == null ? '' : r.age <= youngCut ? ' · one of the youngest rosters' : r.age >= oldCut ? ' · one of the oldest rosters' : ''}">${r.age == null ? '—' : r.age.toFixed(1)}</td>
           <td class="py-2.5 px-1.5 text-center">${r.o === ME ? '<span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">you</span>' : fit[r.o] ? `<div class="inline-block min-w-[2.2rem] px-1.5 py-0.5 rounded-md text-xs font-extrabold tabular-nums ${fit[r.o].score >= 70 ? 'bg-blue-500/15 text-blue-700 dark:text-blue-300' : fit[r.o].score >= 40 ? 'text-blue-700 dark:text-blue-300' : 'text-[#5d6672] dark:text-[#98a2ae]'}" title="Fit with your roster (0-100, best partner = 100)">${fit[r.o].score}</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap mt-0.5">${fit[r.o].send ? `you→${fit[r.o].send}` : ''}${fit[r.o].send && fit[r.o].recv ? ' · ' : ''}${fit[r.o].recv ? `${fit[r.o].recv}→you` : ''}</div>` : '—'}</td>
           <td class="py-2.5 px-1.5 text-right text-xs tabular-nums whitespace-nowrap" title="Best lineup by FantasyCalc redraft (this-season) value">${hasRdv && r.winNow != null ? `<span class="font-semibold ${nowRank[r.o] <= topQ ? 'text-emerald-600 dark:text-emerald-400' : nowRank[r.o] >= botQ ? 'text-rose-600 dark:text-rose-400' : ''}">${fmt(r.winNow)}</span><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">#${nowRank[r.o]}</div>` : '—'}</td>
           <td class="hidden sm:table-cell py-2.5 pr-2 text-right font-semibold">${fmt(r.startVal)}</td>
@@ -5644,7 +5657,7 @@
       // Pin an opened team's detail to the visible width of the (sideways-scrolling) table, so on phones the value
       // column is on screen without swiping
       const det = tbody.querySelector('[data-teamdetail]');
-      if (det) { const box = tbody.closest('.overflow-x-auto') || tbody.parentElement; det.style.width = `${Math.max(280, box.clientWidth)}px`; }
+      if (det) { const box = tbody.closest('.overflow-x-auto') || tbody.parentElement; if (box.clientWidth) det.style.width = `${Math.max(280, box.clientWidth)}px`; }   // hidden tab: leave it, refit on open
       if (!window.__teamDetailResize) {   // keep it fitted after a rotation / resize
         window.__teamDetailResize = true;
         window.addEventListener('resize', () => { const d = document.querySelector('#leagueBody [data-teamdetail]'); if (d) d.style.width = `${Math.max(280, (d.closest('.overflow-x-auto') || d.parentElement).clientWidth)}px`; });
@@ -5665,7 +5678,8 @@
     // Rebuild: value in about 2 years; Balanced: dynasty value. Used by the waiver drop line and the trade card's cut check.
     function benchCutOrder(teamKey, ids, mode, keepIds) {
       const t = T[teamKey] || {}, res = new Set(t.res || []), tx = new Set(t.tx || []), keep = new Set(keepIds || []);
-      const lu = new Set(solveLineup(ids).filled.map(f => f.id));
+      // starters among players who can start (IR / taxi out); Compete solves on this-season value when it's loaded
+      const lu = new Set(solveLineup(ids.filter(id => !res.has(id) && !tx.has(id)), mode === 'compete' && HAS_RDV() ? (id => (P[id] && P[id].rdv) || 0) : undefined).filled.map(f => f.id));
       const twoYr = id => { const p = P[id], v = V[id] || 0, a = Number(p.age) || 0; return a ? v * age2y(p.pos, a) : v; };
       const keyFn = mode === 'compete' ? (id => Math.max(HAS_RDV() ? (P[id].rdv || 0) : 0, V[id] || 0)) : mode === 'rebuild' ? twoYr : (id => V[id] || 0);
       return ids.filter(id => P[id] && !P[id].pick && !lu.has(id) && !res.has(id) && !tx.has(id) && !keep.has(id))
@@ -5717,7 +5731,7 @@
       let data = null;
       try { const r = await fetch(`https://api.sleeper.app/schedule/nfl/regular/${season}`); data = r.ok ? await r.json() : null; } catch (e) { data = null; }
       SCHED = { season, data: Array.isArray(data) ? data : null, loading: false };
-      if (st.tab === 'scout') renderScout();
+      if (st.tab === 'scout') renderScoutTab();
       if (st.tab === 'stats' && STV.sub === 'stream') renderStats();
     }
     const sidOf = p => String((p && (p.sid || p.sleeperId)) || '');   // KTC rows carry sid, FantasyCalc rows sleeperId
@@ -5733,6 +5747,15 @@
       const all = new Set(d.flatMap(g => [teamKey(g.home), teamKey(g.away)]));
       return { week: wk, bye: new Set([...all].filter(x => !playing.has(x))) };
     }
+    // the NFL week being played now: the first week with a game today or later (Monday night counts); 19 once every
+    // regular-season game is past. Waivers use waiverWeekInfo (strictly after today) instead.
+    function activeWeekNow() {
+      const d = SCHED.data;
+      if (!d || !d.length) return null;
+      const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      const wk = d.filter(g => String(g.date) >= iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
+      return wk === 99 ? 19 : wk;
+    }
     // this week's injury tag from depth.json (Out / Doubtful / IR … keep a player out of "starts this week")
     function weeklyInj(p) {
       const sid = p && String(p.sid || p.sleeperId || '');
@@ -5747,7 +5770,7 @@
     let USAGE = { key: '', map: null };
     function usageMap() {
       const y = scoutSeason(), f = STATS.files[y];
-      if (!f) { if (!STATS.loading[y]) statsLoad(y).then(() => { if (st.tab === 'scout') renderScout(); }); return null; }
+      if (!f) { if (!STATS.loading[y]) statsLoad(y).then(() => { if (st.tab === 'scout') renderScoutTab(); }); return null; }
       const scx = statsScoringOf(statsScoringNow().sc), key = `${y}|${activeLeague.id}|${f.built || ''}|${owners.length}`;
       if (USAGE.key === key) return USAGE.map;
       const maxW = Number(f.weeks) || 0, m = new Map(), tdPass = Number(scx.pass_td) || 4;
@@ -5759,14 +5782,17 @@
         rs.forEach(r => { pts += statsPoints(r, pos, scx); ppr += statsPoints(r, pos, STATS_STD_SC); td += 6 * ((Number(r.rtd) || 0) + (Number(r.ctd) || 0)) + tdPass * (Number(r.ptd) || 0); });
         const sn = rs.filter(r => Number(r.snpp) > 0);
         const xr = rs.filter(r => !r.noX), xs = xr.reduce((t0, r) => t0 + (Number(r.xfp) || 0), 0), xp = xr.reduce((t0, r) => t0 + statsPoints(r, pos, STATS_STD_SC), 0);
-        return { g, ppg: pts / g, pprpg: xr.length ? xp / xr.length : 0, td: pts > 0 ? td / pts : 0, xfpg: xr.length ? xs / xr.length : 0, hasX: xr.some(r => Number(r.xfp) > 0),
+        // TD share over the same weeks as xFP (the fluke test compares them)
+        let ptsX = 0, tdX = 0; xr.forEach(r => { ptsX += statsPoints(r, pos, scx); tdX += 6 * ((Number(r.rtd) || 0) + (Number(r.ctd) || 0)) + tdPass * (Number(r.ptd) || 0); });
+        return { g, xg: xr.length, ppg: pts / g, pprpg: xr.length ? xp / xr.length : 0, td: ptsX > 0 ? tdX / ptsX : 0, xfpg: xr.length ? xs / xr.length : 0, hasX: xr.some(r => Number(r.xfp) > 0),
           snpp: sn.length ? sn.reduce((t0, r) => t0 + Number(r.snpp), 0) / sn.length : null, tsh: 100 * sum('tsh') / g, carg: sum('car') / g };
       };
       f.players.forEach(pl => {
-        if (!pl.sl) return;
+        const sid = pl.sl || (i => (i != null && P[i] ? sidOf(P[i]) : ''))(statsPid('', pl));   // no Sleeper ID yet: name + position
+        if (!sid) return;
         const rows = pl.rows.filter(r => (Number(r.snp) || 0) > 0 || (Number(r.car) || 0) + (Number(r.tgt) || 0) + (Number(r.att) || 0) > 0).sort((a, b) => a.w - b.w);
         if (!rows.length) return;
-        m.set(String(pl.sl), { pos: pl.pos, last: agg(rows.slice(-3), pl.pos), prior: agg(rows.slice(0, -3), pl.pos), lastW: rows[rows.length - 1].w, maxW });
+        m.set(String(sid), { pos: pl.pos, last: agg(rows.slice(-3), pl.pos), prior: agg(rows.slice(0, -3), pl.pos), lastW: rows[rows.length - 1].w, maxW });
       });
       USAGE = { key, map: m };
       return m;
@@ -5804,7 +5830,7 @@
           } else up = (L.snpp || 0) >= 50;
           if (top && up) b.role = true;
           // xFP is standard PPR, so the fluke test compares PPR points (TE premium / bonuses would otherwise inflate it)
-          else if (L.pprpg >= L.xfpg + 5 && L.pprpg >= 1.5 * L.xfpg && L.td >= 0.4) b.fluke = L.g >= 2 ? 'fluke' : 'spike';
+          else if (L.pprpg >= L.xfpg + 5 && L.pprpg >= 1.5 * L.xfpg && L.td >= 0.4) b.fluke = L.xg >= 2 ? 'fluke' : 'spike';
         }
         out.set(p.id, b);
       });
@@ -5861,6 +5887,9 @@
         // flag is almost never set, so this goes by the Stats data: newest week minus his last game > 3, from Week 4 on.
         const u = U ? U.get(sidOf(p)) : null;
         if (u && u.maxW >= 4 && u.maxW - u.lastW > 3) { out.set(p.id, { label: `Hasn't played since Wk ${u.lastW}`, c: 'rose' }); return; }
+        // no snaps all season (from Week 4), or missed his team's last 2+ games: no "starts" tag (the Compete list tags him inactive)
+        if (U && !u && (Number(STATS.files[scoutSeason()]?.weeks) || 0) >= 4) return;
+        if (u && missedTeamGames(p, u) >= 2) return;
         const inH = solveLineup(healthy.concat([p.id]), val).filled.find(f => f.id === p.id);
         const bye = !!(wk && wk.bye.has(teamKey(p.team))), off = offWk(p.id);
         const inW = off ? null : solveLineup(thisWk.concat([p.id]), val).filled.find(f => f.id === p.id);
@@ -5871,13 +5900,20 @@
       });
       return out;
     }
+    // every Scout section: when the tab opens, and when stats / schedule data land while it's showing
+    function renderScoutTab() {
+      renderScout();
+      try { renderBuySell(); renderStashAlerts(); } catch (e) { console.error(e); }
+      try { renderInjuryAlert(); renderPlayoffPlanner(); } catch (e) { console.error(e); }
+      try { renderMovers(); } catch (e) { console.error(e); }
+    }
     function renderScout() {
       // Best available free agents (the Sell-High / Buy-Low radars were retired Nov 26: never backtested)
       const wBody = document.getElementById('waiverBody');
       if (wBody) {
         const wq = normName(st.waiverQ);
         const W = waiverMode();
-        const mode = W.mode, tags = new Map(), score = new Map(), estRdv = new Map(), irOpen = owners.length && T[ME] ? irOpenSlots(ME) : 0;
+        const mode = W.mode, tags = new Map(), score = new Map(), two = new Map(), estRdv = new Map(), irOpen = owners.length && T[ME] ? irOpenSlots(ME) : 0;
         const pool = P.filter(p => {
           if (p.pick || OWN[p.id]) return false;
           if (st.waiverPos !== 'ALL' && p.pos !== st.waiverPos) return false;
@@ -5891,13 +5927,15 @@
           let myStartRB = [];
           if (me && n >= 4) {
             const str = {};
-            owners.forEach(o => { str[o] = teamStrength(T[o].ids || [], []); });
+            owners.forEach(o => { str[o] = teamStrengthCached(o, T[o].ids || [], []); });
             // your two weakest positions, if they rank in the league's bottom third
             ['QB', 'RB', 'WR', 'TE'].map(pos => [pos, 1 + owners.filter(o => str[o][pos] > str[ME][pos]).length]).filter(([, r]) => r > n * 2 / 3)
               .sort((x, y) => y[1] - x[1]).slice(0, 2).forEach(([pos]) => weak.add(pos));
-            const lu = new Set(solveLineup(me.ids || []).filled.map(f => f.id));
-            myStartRB = (me.ids || []).filter(id => lu.has(id) && P[id]?.pos === 'RB').map(id => P[id]);
+            const res = new Set(me.res || []), tx = new Set(me.tx || []), act = (me.ids || []).filter(id => !res.has(id) && !tx.has(id));
+            const lu = new Set(solveLineup(act, mode === 'compete' && HAS_RDV() ? (id => (P[id] && P[id].rdv) || 0) : undefined).filled.map(f => f.id));
+            myStartRB = act.filter(id => lu.has(id) && P[id]?.pos === 'RB').map(id => P[id]);
           }
+          const cuffs = new Map(); if (myStartRB.length) { try { backfields().forEach(b => cuffs.set(teamKey(b.tm), b)); } catch (e) { /* depth data not ready */ } }
           const sigs = (() => { try { return signalPlayers(); } catch (e) { return []; } })();
           const cls = new Map(sigs.map(x => [x.p.id, x.s.yr]));
           // Compete: free agents without a FantasyCalc redraft value get a usage-based one on the same scale
@@ -5919,15 +5957,17 @@
               sc = hasR ? p.rdv : est > 0 ? est : v;
               let cuff = false;
               if (weak.has(p.pos)) { sc *= 1.25; tg.push([`Fills ${p.pos} need`, 'emerald']); }
-              if (p.pos === 'RB' && DEPTH && p.team && myStartRB.length) {
-                const list = DEPTH.teams[p.team] || [], mine = myStartRB.find(r => r.team === p.team);
-                if (mine && list.findIndex(e => e.sid === String(p.sid || p.sleeperId || '')) === 1) { sc *= 1.15; cuff = true; tg.push([`Handcuff to ${mine.name}`, 'sky']); }
+              if (p.pos === 'RB' && p.team && myStartRB.length) {
+                // the League tab's handcuff: the next healthy back behind the RB1 (IR / PUP / Out / suspended skipped)
+                const tk = teamKey(p.team), mine = myStartRB.find(r => teamKey(r.team) === tk), bf = mine ? cuffs.get(tk) : null;
+                if (bf && bf.rb1.pid === mine.id && bf.rb2.sid === sidOf(p)) { sc *= 1.15; cuff = true; tg.push([`Handcuff to ${mine.name}`, 'sky']); }
               }
               if (out) { sc *= 0.3; tg.push([`${out.replace(/^currently /, '')}: no help this season`, 'rose']); if (irOpen) tg.push(['Open IR slot: stash with no drop', 'sky']); }
               if (stale && !out) { sc *= 0.3; tg.push([unsigned ? 'No NFL team' : `Missed last ${missed} team games`, 'rose']); }
               if (live && !hasR && !(est > 0)) sc = (cuff ? -1e6 : -2e6) + sc;   // lower tier (no redraft value, no usage); your handcuffs lead it
             } else {
               sc = age ? v * age2y(p.pos, age) : v;   // value in about 2 years
+              two.set(p.id, sc);   // shown as "2-yr" (the aging-vet penalty below only moves him down the list)
               const old = age && age >= (TAKE_OLD_AGE[p.pos] || 99);
               if (old) { sc *= 0.4; tg.push(['Aging vet', 'rose']); }
               if (out && !old) tg.push([irOpen ? 'IR stash · open IR slot, no drop' : 'IR stash', 'sky']);
@@ -5991,7 +6031,7 @@
             else if (V[p.id] >= 1200) note = 'Immediate flex / spot start';
             const tr = TRENDING.get(sidOf(p));
             if (tr) note = `🔥 ${fmt(tr)} Sleeper adds (24h) · ${note}`;
-            const sub = mode === 'compete' ? (HAS_RDV() ? (p.rdv > 0 ? `Redraft ${fmt(p.rdv)}` : 'No redraft value') : '') : mode === 'rebuild' ? `2-yr ${fmt(Math.round(score.get(p.id) || 0))}` : '';
+            const sub = mode === 'compete' ? (HAS_RDV() ? (p.rdv > 0 ? `Redraft ${fmt(p.rdv)}` : estRdv.has(p.id) ? `Est. ~${fmt(Math.round(estRdv.get(p.id)))}` : 'No redraft value') : '') : mode === 'rebuild' ? `2-yr ${fmt(Math.round(two.get(p.id) ?? score.get(p.id) ?? 0))}` : '';
             const tg = extraChips(p).concat(tags.get(p.id) || []);
             return `<tr class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]">
               <td class="py-2 pr-2 font-semibold text-[#5d6672] dark:text-[#98a2ae]">${idx + 1}</td>
@@ -6000,7 +6040,7 @@
                   ${posTag(p.pos)}
                   <div class="min-w-0">
                     <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${trendBadge(p)}
-                    <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${schedEdgeChip(p)}</div>
+                    <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${schedEdgeChip(p)}${TRENDING.get(sidOf(p)) ? `<span class="md:hidden"> · 🔥 ${fmt(TRENDING.get(sidOf(p)))} adds</span>` : ''}</div>
                     ${usageLine(p)}
                     ${tg.length ? `<div class="flex flex-wrap gap-y-1 -ml-1 mt-0.5">${tg.map(chip).join('')}</div>` : ''}
                   </div>
@@ -6023,11 +6063,12 @@
       // players worth 1,000+ (now or at the start of the window), so cheap backups' jumps don't fill the list
       const pool0 = P.filter(p => !p.pick && (who === 'fa' ? !OWN[p.id] : who === 'me' ? OWN[p.id] === ME : true));
       const lm = listMode();
-      let rows = pool0.map(p => ({ p, t: trendWindow(p, days, lm) })).filter(x => x.t && x.t.delta && Math.max(V[x.p.id] || 0, (V[x.p.id] || 0) - x.t.delta) >= 1000);
+      let rows = pool0.map(p => ({ p, t: trendWindow(p, days, lm) })).filter(x => x.t && x.t.delta && Math.max(x.t.fromV, x.t.toV) >= 1000);   // same scale as the change
       const rostered = pool0;
       let src = 'ktc';
       if (!rows.length) {
-        rows = rostered.filter(p => p.fcTrend30 && Math.max(V[p.id] || 0, (V[p.id] || 0) - p.fcTrend30) >= 1000).map(p => ({ p, t: { delta: Math.round(p.fcTrend30), full: true } }));
+        rows = rostered.map(p => { const to = Number(p.fRaw) || 0, d = Math.round(p.fcTrend30 || 0); return { p, t: { delta: d, full: true, fromV: to - d, toV: to } }; })
+          .filter(x => x.t.delta && Math.max(x.t.fromV, x.t.toV) >= 1000);   // FantasyCalc's own scale
         src = 'fc';
       }
       const sub = document.getElementById('moversSub');
@@ -6039,7 +6080,7 @@
       }
       const row = x => `<button type="button" data-player="${x.p.id}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs text-left cursor-pointer hover:border-blue-500/50">
           <span class="flex items-center gap-1.5 min-w-0">${posTag(x.p.pos)} <span class="font-semibold truncate">${esc(x.p.name)}</span> <span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] truncate">${esc(ownTxt(x.p.id))}</span></span>
-          <span class="font-extrabold shrink-0 ${x.t.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${(() => { const base = (V[x.p.id] || 0) - x.t.delta; return base > 0 ? `<span class="font-semibold text-[10px] mr-1">${x.t.delta > 0 ? '+' : '−'}${Math.round(Math.abs(x.t.delta) / base * 100)}%</span>` : ''; })()}${x.t.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.t.delta))}${src === 'fc' ? ' <span class="font-semibold opacity-70">FC</span>' : ''}</span>
+          <span class="font-extrabold shrink-0 ${x.t.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${(() => { const base = x.t.fromV; return base > 0 ? `<span class="font-semibold text-[10px] mr-1">${x.t.delta > 0 ? '+' : '−'}${Math.round(Math.abs(x.t.delta) / base * 100)}%</span>` : ''; })()}${x.t.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.t.delta))}${src === 'fc' ? ' <span class="font-semibold opacity-70">FC</span>' : ''}</span>
         </button>`;
       const ups = rows.filter(x => x.t.delta > 0).sort((a, b) => b.t.delta - a.t.delta).slice(0, 8);
       const downs = rows.filter(x => x.t.delta < 0).sort((a, b) => a.t.delta - b.t.delta).slice(0, 8);
@@ -6173,8 +6214,8 @@
     function signalPlayers() {
       if (!SIGNALS || !P.length) return [];
       const byName = new Map();
-      P.forEach(p => { if (!p.pick) byName.set(`${normName(p.name)}|${p.pos}`, p); });
-      const out = SIGNALS.players.map(s => ({ s, p: byName.get(`${normName(s.n)}|${s.pos}`) })).filter(x => x.p);
+      P.forEach(p => { if (p.pick) return; byName.set(`${normName(p.name)}|${p.pos}`, p); const ak = `${aliasKey(p.name)}|${p.pos}`; if (!byName.has(ak)) byName.set(ak, p); });
+      const out = SIGNALS.players.map(s => ({ s, p: byName.get(`${normName(s.n)}|${s.pos}`) || byName.get(`${aliasKey(s.n)}|${s.pos}`) })).filter(x => x.p);
       // Model vs market, same rule as the rookie tabs: odds rank vs KTC rank among unsettled rookies at the position
       ['WR', 'RB', 'TE'].forEach(pos => {
         const key = '4';
@@ -6229,7 +6270,7 @@
       let winPick = 'auto';
       try { winPick = localStorage.getItem(`dtc_bswin_${activeLeague.id}`) || 'auto'; } catch (e) { /* storage off */ }
       const myArch = winPick === 'auto' ? autoArch : winPick;
-      const SCORING = x => { const r = PPG[normName(x.p.name)]; return r && r.s === SIGNALS.season && r.ppg >= 12; };
+      const SCORING = x => { const r = PPG[normName(x.p.name)] || PPG[aliasKey(x.p.name)]; return r && r.s === SIGNALS.season && r.ppg >= 12; };
       const agree = m => m.both ? 'KTC + FC agree' : 'KTC only';
       xs.forEach(x => {
         const o = OWN[x.p.id], mine = o === ME;
@@ -6249,7 +6290,7 @@
         const nowTilt = myArch === 'contender' ? Math.min(0.3, (x.p.rdv || 0) / 10000) : 0;
         const strong = x.s.sig.includes('buy') || x.s.sig.includes('jump');
         const btier = !strong || pricey ? 3 : myArch === 'contender' && SCORING(x) ? 1 : 2;
-        const ppgNow = (r => r && r.s === SIGNALS.season ? r.ppg : null)(PPG[normName(x.p.name)]);
+        const ppgNow = (r => r && r.s === SIGNALS.season ? r.ppg : null)(PPG[normName(x.p.name)] || PPG[aliasKey(x.p.name)]);
         if (chips.length && (all || !mine)) buys.push({ p: x.p, o, chips, tier: btier, oddsKey: rankOdds ?? null, ppgKey: ppgNow, cls: `'${String(x.s.yr).slice(2)}${x.s.rd ? ` R${x.s.rd}` : ' UDFA'}`, odds: oddsTxt(x), score: sc.reduce((a, b) => a + b, 0) + nowTilt + (own != null ? own / 100 : (x.s.sig.includes('jump') && x.s.pos === 'RB' ? 0.79 : 0.3)) });
         const mixedSell = x.s.sig.includes('buy');
         if (pricey && (all || mine)) sells.push({ p: x.p, o, askKey: Math.max(x.p.f || 0, x.p.k || 0), oddsKey: own ?? null, tier: mixedSell ? 3 : x.m4.both ? 1 : 2, chips: [['PRICEY', `5 of 5 faded in the backtest · odds #${x.m4.hr} vs KTC #${x.m4.kr} of ${x.m4.n} · ${agree(x.m4)}`], ...(mixedSell ? [['MIXED', 'also a WR BUY: role ahead of his points']] : [])], odds: oddsTxt(x), score: x.m4.both ? 5.5 : 5 });
@@ -6262,7 +6303,7 @@
         if (!all && o !== ME) return;
         // Asking price: FantasyCalc comes from completed trades and has priced flagged veterans above KTC (12 of 15 on Nov 26)
         const ask = p.f > 0 && p.k > 0 ? (p.f >= p.k
-          ? `<div class="text-[11px]"><span class="font-bold">Ask: ${fmt(p.f)}</span> <span class="${MUTED}">FantasyCalc (real trades) vs KTC ${fmt(p.k)}; anchor on the FC price</span></div>`
+          ? `<div class="text-[11px]"><span class="font-bold">Ask: ${fmt(p.f)}</span> <span class="${MUTED}">FantasyCalc (real trades, on the KTC scale) vs KTC ${fmt(p.k)}; anchor on the FC price</span></div>`
           : `<div class="text-[11px]"><span class="font-bold">Ask: ${fmt(p.k)}</span> <span class="${MUTED}">KTC vs FantasyCalc ${fmt(p.f)}; trades value him lower, so KTC is the higher anchor</span></div>`) : '';
         // rebuilders sell aging veterans first; contenders can ride a SELL WINDOW player through this season
         const wTilt = myArch === 'rebuild' ? 1 : myArch === 'contender' && si.flag === 'window' ? -1 : 0;
@@ -6277,8 +6318,13 @@
         if (!all && mine) return;
         const chip = ['BREAKOUT', `${b.strong ? 'about half hit' : 'too few like him to say'} · Rd ${b.rd}, Yr ${b.yr}: ${b.tsh.toFixed(1)}% targets, ${Math.round(b.snp)}% snaps, ${b.ppg.toFixed(1)} PPG`];
         const ex = buys.find(r => r.p.id === p.id);
-        if (ex) { ex.chips.push(chip); if (b.strong) ex.tier = Math.min(ex.tier, 2); return; }
-        const ppgNow = (r => r && SIGNALS && r.s === SIGNALS.season ? r.ppg : null)(PPG[normName(p.name)]);
+        if (ex) {
+          ex.chips.push(chip);
+          // one number per player: the higher of his row's odds and the breakout rate; a MIXED (also PRICEY) row keeps its tier
+          if (b.strong && !ex.chips.some(c => c[0] === 'MIXED')) { ex.tier = Math.min(ex.tier, 2); ex.oddsKey = Math.max(ex.oddsKey ?? 0, 50); }
+          return;
+        }
+        const ppgNow = (r => r && SIGNALS && r.s === SIGNALS.season ? r.ppg : null)(PPG[normName(p.name)] || PPG[aliasKey(p.name)]);
         buys.push({ p, o, chips: [chip], tier: b.strong ? 2 : 3, oddsKey: b.strong ? 50 : null, ppgKey: ppgNow ?? b.ppg, cls: `Rd ${b.rd} · Yr ${b.yr}`,
           odds: b.strong ? `<span class="font-bold">12+ next season ~50% · 14+ ~1 in 3</span> <span class="${MUTED}">(round 1–2 WRs with this usage, 2018–2024, at any point in the season; 64% within two seasons)</span>` : `<span class="font-bold">Under 8 PPR PPG</span> <span class="${MUTED}">(only 2–3 like him at each checkpoint in 2018–2024, none hit 12+: usage without any production yet)</span>`, score: 0.3 });
       });
@@ -6344,7 +6390,7 @@
       el.classList.remove('hidden');
       if (!AGE_R) { el.innerHTML = cardHead('Team timeline', 'Loading age curves…'); return; }
       if (!HAS_RDV()) { el.innerHTML = cardHead('Team timeline', 'Needs FantasyCalc redraft (Win Now) values, which didn\'t load. Try Sync.'); return; }
-      const rows = owners.map(o => ({ o, s: [0, 1, 2].map(y => solveLineup(T[o].ids || [], id => projWinNow(id, y)).total) }));
+      const rows = owners.map(o => ({ o, s: [0, 1, 2].map(y => solveLineup((T[o].ids || []).filter(id => y || !longOut(id, o)), id => projWinNow(id, y)).total) }));   // Now = Win Now (long-term injured out); later years count them
       const avg = y => rows.reduce((a, r) => a + r.s[y], 0) / rows.length;
       const lg = [avg(0), avg(1), avg(2)];
       const rk = y => { const m = {}; rows.slice().sort((a, b) => b.s[y] - a.s[y]).forEach((r, i) => { m[r.o] = i + 1; }); return m; };
@@ -6359,12 +6405,12 @@
         return ['', ''];
       };
       // change vs the league average change, so a team that ages like the league reads 0%
-      const rel = (r, y) => { const x = Math.round(100 * ((r.s[y] / r.s[0]) / (lg[y] / lg[0]) - 1)); return `<span class="${x >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${x >= 0 ? '+' : ''}${x}%</span>`; };
+      const rel = (r, y) => { if (!(r.s[0] > 0 && lg[0] > 0 && lg[y] > 0)) return '—'; const x = Math.round(100 * ((r.s[y] / r.s[0]) / (lg[y] / lg[0]) - 1)); return `<span class="${x >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${x >= 0 ? '+' : ''}${x}%</span>`; };
       const cell = (r, y) => `<td class="py-1.5 px-1.5 text-right tabular-nums whitespace-nowrap"><span class="font-semibold">#${[r0, r1, r2][y][r.o]}</span>${y ? ` <span class="text-[10px]">${rel(r, y)}</span>` : ` <span class="text-[10px] ${MUTED}">${fmt(r.s[0])}</span>`}</td>`;
       el.innerHTML = cardHead('Team timeline', 'Each team\'s best Win Now lineup (FantasyCalc redraft values), projected 1 and 2 years out by aging every rostered player along historical production curves. % = change relative to the league as a whole. Current rosters only: future picks and rookies aren\'t included, so rebuilding teams with lots of picks will look weaker than they are. A rough guide to whose window is closing, not a forecast.') +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
-          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="text-left py-1 pr-2">Team</th><th class="text-right px-1.5">Now</th><th class="text-right px-1.5">${(activeLeague.season || 2026) + 1}</th><th class="text-right px-1.5">${(activeLeague.season || 2026) + 2}</th><th class="text-left pl-2">Trend</th></tr></thead>
-          <tbody>${rows.sort((a, b) => r0[a.o] - r0[b.o]).map(r => { const [lab, cls] = label(r); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1.5 pr-2 font-semibold whitespace-nowrap">${esc(T[r.o].n)}${r.o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cell(r, 0)}${cell(r, 1)}${cell(r, 2)}<td class="pl-2">${lab ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${cls}">${lab}</span>` : ''}</td></tr>`; }).join('')}</tbody>
+          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="text-right px-1.5">Now</th><th class="text-right px-1.5">${(activeLeague.season || 2026) + 1}</th><th class="text-right px-1.5">${(activeLeague.season || 2026) + 2}</th><th class="text-left pl-2">Trend</th></tr></thead>
+          <tbody>${rows.sort((a, b) => r0[a.o] - r0[b.o]).map(r => { const [lab, cls] = label(r); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1.5 pr-2 font-semibold whitespace-nowrap">${esc(T[r.o].n)}${r.o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cell(r, 0)}${cell(r, 1)}${cell(r, 2)}<td class="pl-2">${lab ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${cls}">${lab}</span>` : ''}</td></tr>`; }).join('')}</tbody>
         </table></div>`;
     }
 
@@ -6405,8 +6451,8 @@
       };
       el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks). Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st from a team with an aging roster or a thin lineup, so it could land early (hover for whose).`) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
-          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="text-left py-1 pr-2">Team</th>${cols.map(([y, rd]) => `<th class="px-1 text-center">'${String(y).slice(2)} ${ORD_NAME[rd]}</th>`).join('')}<th class="px-1 text-center">1sts</th></tr></thead>
-          <tbody>${byFirsts.map(o => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-2 font-semibold whitespace-nowrap">${esc(T[o].n)}${o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cols.map(([y, rd]) => cell(o, y, rd)).join('')}<td class="px-1 text-center font-extrabold">${firsts(o)}</td></tr>`).join('')}</tbody>
+          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th>${cols.map(([y, rd]) => `<th class="px-1 text-center">'${String(y).slice(2)} ${ORD_NAME[rd]}</th>`).join('')}<th class="px-1 text-center">1sts</th></tr></thead>
+          <tbody>${byFirsts.map(o => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1 pr-2 font-semibold whitespace-nowrap">${esc(T[o].n)}${o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cols.map(([y, rd]) => cell(o, y, rd)).join('')}<td class="px-1 text-center font-extrabold">${firsts(o)}</td></tr>`).join('')}</tbody>
         </table></div>`;
     }
 
@@ -6428,7 +6474,7 @@
       return ` <span class="px-1 rounded text-[10px] font-bold ${bad ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${esc(x.inj)}</span>`;
     }
     // bf.json uses nflverse team codes (Rams = LA); depth.json and Sleeper use LAR
-    const bfShare = (name, tm) => { if (!BFSH) return null; const k = normName(name); const v = BFSH[`${k}|${tm}`]; return v != null ? v : tm === 'LAR' ? BFSH[`${k}|LA`] : null; };
+    const bfShare = (name, tm) => { if (!BFSH) return null; for (const k of [normName(name), aliasKey(name)]) { const v = BFSH[`${k}|${tm}`] ?? (tm === 'LAR' ? BFSH[`${k}|LA`] : undefined); if (v != null) return v; } return null; };   // alias spellings too
     function bfOf(x, tm) {
       const v = bfShare(x.name, tm);
       return v != null ? ` · ${Math.round(100 * v)}% of the backfield (last 4)` : '';
@@ -6503,7 +6549,7 @@
     }
     function ppData(R) {
       const { F, sched } = R, { sc } = statsScoringNow(), dsc = defScoringNow();
-      const key = `${F.season}|${F.weeks}|${SF.metric}|${sched.length}|${JSON.stringify(sc)}|${P.length}|${VALUES_REV}`;
+      const key = `${F.season}|${F.weeks}|${SF.metric}|${sched.length}|${JSON.stringify(sc)}|${JSON.stringify(dsc.sc)}|${P.length}|${VALUES_REV}`;
       if (PP_CACHE.key === key) return PP_CACHE.d;
       const M = sfModel(F, sc), rank = {};
       let dst = null;
@@ -6528,7 +6574,7 @@
       // last-4 usage per value-pool player: WOPR (WR / TE), xFP per game (RB / QB)
       const use = new Map(), lo = F.weeks - 3;
       F.players.forEach(pl => {
-        const pid = statsPid(pl.sl); if (pid == null || !P[pid]) return;
+        const pid = statsPid(pl.sl, pl); if (pid == null || !P[pid]) return;
         const rows = pl.rows.filter(r => r.w >= lo); if (rows.length < 2) return;   // 2+ of the last 4 games, so one big game can't top the list
         const pos = P[pid].pos, m = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / rows.length;
         const xr = rows.filter(r => !r.noX), mx = xr.length ? xr.reduce((t, r) => t + (Number(r.xfp) || 0), 0) / xr.length : 0;   // weeks with xFP only
@@ -6549,6 +6595,7 @@
     const ppSlotLab = slot => ({ SUPER_FLEX: 'SF', WRRB_FLEX: 'W/R', REC_FLEX: 'W/T' }[slot] || slot);
     const ppVal = id => (HAS_RDV() ? (P[id] && P[id].rdv) || 0 : V[id] || 0);   // rest-of-season value when loaded, else dynasty value
     const ppMine = () => (T[ME]?.ids || []).filter(id => P[id] && !P[id].pick && ['QB', 'RB', 'WR', 'TE'].includes(P[id].pos));
+    const ppActive = () => { const t = T[ME] || {}, res = new Set(t.res || []), tx = new Set(t.tx || []); return ppMine().filter(id => !res.has(id) && !tx.has(id)); };   // can start this week
     const ppOwnTag = id => { const o = OWN[id]; return o === ME ? '<span class="text-[9px] font-bold px-1 rounded bg-blue-600 text-white">MY</span>' : o ? `<span class="text-[10px] ${MUTED}">${esc(whoOwns(o))}</span>` : '<span class="text-[9px] font-bold text-emerald-700 dark:text-emerald-300">FA</span>'; };
     const ppName = id => `<button type="button" data-player="${id}" class="font-semibold hover:underline cursor-pointer">${esc(P[id].name)}</button>`;
     const ppChip = (rk, n = 32) => { if (rk == null) return `<span class="${MUTED}">—</span>`; const c = rk <= 8 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : rk > n - 8 ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]'; return `<span class="px-1 rounded font-bold tabular-nums ${c}">#${rk}</span>`; };
@@ -6559,7 +6606,7 @@
       if (!el) return;
       if (!owners.length || !T[ME]) { el.classList.add('hidden'); el.innerHTML = ''; return; }
       const R = ppReady(), D = R ? ppData(R) : null, wk = (waiverWeekInfo() || {}).week || null;
-      const starters = solveLineup(ppMine(), ppVal).filled.filter(f => f.id != null && P[f.id]);
+      const starters = solveLineup(ppActive(), ppVal).filled.filter(f => f.id != null && P[f.id]);
       const OUT = /^(Out|IR|PUP|Sus|NFI)/i, DBT = /^Doubtful/i, HURT = /^(Doubtful|Out|IR|PUP|Sus|NFI|NA|COV)/i;
       const hit = starters.map(f => ({ ...f, p: P[f.id], inj: injNow(P[f.id]) })).filter(x => OUT.test(x.inj) || DBT.test(x.inj));
       el.classList.remove('hidden');
@@ -6570,16 +6617,17 @@
       // your own bench first: re-solve the lineup without the hurt starters (and anyone hurt or on bye this week);
       // whoever moves in at that starter's slot is the in-house fill-in
       const wki = waiverWeekInfo(), hitIds = new Set(hit.map(x => x.id)), startIds = new Set(starters.map(f => f.id));
-      const avail = ppMine().filter(id => !hitIds.has(id) && !HURT.test(injNow(P[id])) && !(wki && wki.bye.has(teamKey(P[id].team || ''))));
+      const avail = ppActive().filter(id => !hitIds.has(id) && !HURT.test(injNow(P[id])) && !(wki && wki.bye.has(teamKey(P[id].team || ''))));
       const entrants = solveLineup(avail, ppVal).filled.filter(f => f.id != null && P[f.id] && !startIds.has(f.id)), usedIn = new Set();
       const rows = hit.map(x => {
         const p = x.p, pos = p.pos, tm = teamKey(p.team || ''), out = OUT.test(x.inj);
-        const ent = entrants.find(f => f.slot === x.slot && !usedIn.has(f.id)) || entrants.find(f => !usedIn.has(f.id) && P[f.id].pos === pos);
+        const ent = entrants.find(f => f.slot === x.slot && !usedIn.has(f.id)) || entrants.find(f => !usedIn.has(f.id) && P[f.id].pos === pos)
+          || entrants.find(f => !usedIn.has(f.id));   // a FLEX / SF starter slid over to cover him; the bench player fills the flex
         let bench = '';
         if (ent) {
           usedIn.add(ent.id);
           const ep = P[ent.id], g = D && wk ? D.opp[`${teamKey(ep.team || '')}|${wk}`] : null;
-          bench = `<div><span class="${MUTED}">Your bench:</span> ${ppName(ent.id)} <span class="text-[10px] ${MUTED}">${esc(ep.pos)}${g ? ` · ${g.home ? '' : '@'}${g.o} ` : ''}</span>${g ? ppChip(D.rank[ep.pos] ? D.rank[ep.pos][g.o] : null) : ''}</div>`;
+          bench = `<div><span class="${MUTED}">Your bench:</span> ${ppName(ent.id)} <span class="text-[10px] ${MUTED}">${esc(ep.pos)}${ent.slot !== x.slot ? ` · into ${ppSlotLab(ent.slot)}` : ''}${g ? ` · ${g.home ? '' : '@'}${g.o} ` : ''}</span>${g ? ppChip(D.rank[ep.pos] ? D.rank[ep.pos][g.o] : null) : ''}</div>`;
         }
         // backup: next healthy player at his spot on the depth chart (RB / QB: the top healthy one if he's off the chart)
         let bk = '';
@@ -6629,10 +6677,11 @@
         <p class="text-xs ${MUTED}">Your starters' playoff matchups, by the opposing defense's Schedule Edge rank vs the position (1 = easiest, green top 8, red bottom 8; ${SF.metric === 'pae' ? 'PAE' : 'Raw FPA'}, season form). Below the table, each red week or bye gets fixes: your bench first, then free agents, then trade targets while trades are open.</p></div>`;
       if (!D) { el.innerHTML = head + `<div class="text-xs ${MUTED}">Loading schedule and stats…</div>`; if (PP.tries++ < 20) setTimeout(() => { if (st.tab === 'scout') renderPlayoffPlanner(); }, 1500); return; }
       PP.tries = 0;
-      const wkNow = (waiverWeekInfo() || {}).week || 0, ddl = activeLeague.tradeDeadline;
-      // open through the deadline week: wkNow is the next week with games still to play, so it passes the deadline only once that week is over
+      const wkNow = activeWeekNow() || 0, ddl = activeLeague.tradeDeadline;
+      // open through the deadline week: wkNow is the week being played (Monday night included), so it passes the deadline
+      // only once that week is over, and stays past it after Week 18 (19)
       const tradesOpen = activeLeague.tradesOff ? false : ddl == null ? null : (ddl >= 99 || wkNow <= ddl);
-      const mineIds = ppMine().filter(id => !longOut(id, ME));
+      const txIds = new Set(T[ME].tx || []), mineIds = ppMine().filter(id => !longOut(id, ME) && !txIds.has(id));   // taxi players can't start
       const lineup = solveLineup(mineIds, ppVal).filled.filter(f => f.id != null && P[f.id]);
       const used = new Set(lineup.map(f => f.id)), bench = mineIds.filter(id => !used.has(id));
       const rk = (id, w) => { const p = P[id], g = D.opp[`${teamKey(p.team || '')}|${w}`]; return g ? { g, r: D.rank[p.pos] ? D.rank[p.pos][g.o] : null } : { g: null, r: null }; };
@@ -6668,7 +6717,7 @@
       const defFix = [];
       if (myDefs.length && D.dst) {
         const pj = (tm, w) => { const g = D.opp[`${tm}|${w}`]; return g && D.dst.own[tm] != null ? D.dst.own[tm] + (D.dst.oeff[g.o] || 0) : null; };
-        const freeD = Object.keys(D.dst.own).filter(tm => !SID_OWNER[tm]);
+        const freeD = Object.keys(D.dst.own).filter(tm => !SID_OWNER[tm] && !SID_OWNER[{ LAR: 'LA' }[tm]]);
         myDefs.forEach(tm => weeks.forEach(w => {
           const g = D.opp[`${tm}|${w}`], r = g ? D.rank.DEF[g.o] : null;
           if (g && !(r > 24)) return;
@@ -6712,7 +6761,7 @@
       if (!synced && DC.f !== 'all') DC.f = 'all';
       const teams = Object.keys(DC.data.teams).sort();
       if (!DC.team) { const mine = synced ? P.find(p => p && !p.pick && OWN[p.id] === ME && p.team) : null; DC.team = mine && DC.data.teams[mine.team] ? mine.team : teams[0]; }
-      const enrich = e => { if (e.pid === undefined) { e.pid = SLEEPER_TO_PID.get(e.sid); if (e.pid != null && !P[e.pid]) e.pid = undefined; } e.own = synced ? SID_OWNER[e.sid] || (e.pid != null ? OWN[e.pid] : null) || null : null; return e; };
+      const enrich = e => { e.pid = SLEEPER_TO_PID.get(e.sid); if (e.pid != null && !P[e.pid]) e.pid = undefined; e.own = synced ? SID_OWNER[e.sid] || (e.pid != null ? OWN[e.pid] : null) || null : null; return e; };
       const val = e => (e.pid != null ? V[e.pid] || 0 : 0);
       const sorted = L => L.slice().sort((a, b) => a.o - b.o || val(b) - val(a));
       // Sleeper keeps an injured player in his depth slot; out-for-the-week players (Out / IR / PUP / Sus / NFI) move to
@@ -6814,7 +6863,7 @@
     // so a trade's odds change comes only from the two teams' new scoring means. A bench-only swap moves nothing.
     function mulberry32(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
     function hashStr(x) { let h = 2166136261; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
-    const winNowOf = ids => solveLineup((ids || []).filter(id => !longOut(id, OWN[id])), id => (P[id] && P[id].rdv) || 0).total;   // picks count 0 this season; IR / PUP / Sus players don't play (same as the Trade Card)
+    const winNowOf = ids => solveLineup((ids || []).filter(id => !longOut(id, OWN[id])), id => (P[id] && P[id].rdv) || 0, waiverFill('rdv')).total;   // empty slots at waiver level, as on the Trade Card   // picks count 0 this season; IR / PUP / Sus players don't play (same as the Trade Card)
     const PO_N = 2000;
     let PO_MODEL = { key: '', m: null };
     // A matchup's score: Sleeper's commissioner override when there is one
@@ -6831,7 +6880,7 @@
       const hasDiv = keys.some(k => T[k].div);   // rules only apply if Sleeper reports divisions
       const quota = rules && rules.quota && hasDiv ? rules.quota : null;
       const bracket = rules && rules.bracket && hasDiv ? rules.bracket : null;
-      const key = `${PLAYOFF.key}|${keys.map(k => `${T[k].r}:${Math.round(wn[k])}:${Math.round(T[k].pf || 0)}:${T[k].div || 0}`).join(',')}|${activeLeague.playoffType}|${activeLeague.playoffReseed}|${quota ? JSON.stringify(quota) : ''}|${bracket ? JSON.stringify(bracket) : ''}`;
+      const key = `${PLAYOFF.key}|${keys.map(k => `${T[k].r}:${Math.round(wn[k])}:${Math.round(T[k].pf || 0)}:${T[k].div || 0}`).join(',')}|${activeLeague.playoffType}|${activeLeague.playoffReseed}|${quota ? JSON.stringify(quota) : ''}|${bracket ? JSON.stringify(bracket) : ''}|${activeLeague.draftOrder || ''}|${activeLeague.median ? 1 : 0}|${activeLeague.playoffTeams || ''}`;
       if (!asOf && PO_MODEL.key === key) return PO_MODEL.m;
       const rec = k => { const [w = 0, l = 0, t = 0] = String(T[k].r || '0-0').split('-').map(Number); return { w, l, t, g: w + l + t }; };
       // Weeks played = the last week with matchup points, minus the NFL week still in progress.
@@ -6966,7 +7015,7 @@
         }
         for (let s2 = 0; s2 < byes; s2++) bye[seeds[s2]]++;
         let lastT = idx[n - 1];
-        if (maxpf) { lastT = 0; for (let t = 1; t < n; t++) if (mp[t] < mp[lastT]) lastT = t; }
+        if (maxpf) { lastT = -1; for (let t = 0; t < n; t++) if (!inPo[t] && (lastT < 0 || mp[t] < mp[lastT])) lastT = t; if (lastT < 0) lastT = idx[n - 1]; }   // the 1.01: lowest Max PF among non-playoff teams
         last[lastT]++;
         // Playoff bracket: higher seed wins a tie. Two-week rounds add both weeks.
         let wk = 0;
@@ -7087,7 +7136,7 @@
       const lastWk = regEnd + (rt === 2 ? nR * 2 : rt === 1 ? nR + 1 : nR);
       const st = d.state || {}, sw = Number(st.week) || 0;
       const sameSeason = !st.season || !lg.season || String(st.season) === String(lg.season);
-      const seasonOver = !sameSeason || st.season_type === 'off' || sw > lastWk;
+      const seasonOver = !sameSeason || st.season_type === 'off' || st.season_type === 'post' || sw > lastWk;   // NFL postseason: Sleeper's week restarts at 1
       if (MU.week == null) MU.week = seasonOver ? lastWk : Math.min(Math.max(1, sw), lastWk);
       const w = Math.min(Math.max(1, MU.week), lastWk);
       const k = `${lid}|${w}`;
@@ -7143,7 +7192,7 @@
       else rest.sort((a, b) => a.tier - b.tier || b.imp - a.imp || b.close - a.close || b.mu - a.mu);
       games.splice(0, games.length, ...mineG, ...rest);
       const gotw = status !== 'final' ? games.filter(x => x.sw >= 10).sort((a, b) => b.imp - a.imp)[0] : null;
-      const tight = status === 'final' && rest.length ? rest.filter(x => x.g[1]).sort((a, b) => a.margin - b.margin)[0] : null;
+      const tight = status === 'final' && games.length ? games.filter(x => x.g[1]).sort((a, b) => a.margin - b.margin)[0] : null;   // your game can be the closest too
       const f1 = x => (Math.round(x * 100) / 100).toFixed(2);
       const pct = x => (x < 0.005 ? '<1%' : x > 0.995 ? '>99%' : `${Math.round(x * 100)}%`);
       const nm = o => `${esc(T[o].n)}${o === ME ? ' <span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold align-middle">YOU</span>' : ''}`;
@@ -7181,7 +7230,7 @@
             ${p != null ? `<span class="w-12 text-right tabular-nums text-[11px] ${status === 'live' ? MUTED : 'font-bold'}" title="${status === 'live' ? 'Pre-game win chance' : 'Win chance'}: expected weekly score ± this league's weekly spread (the playoff model)">${pct(p)}</span>` : ''}</div>`;
         };
         const label = [x.lbl, x === gotw ? '★ Game of the Week' : '', x === tight ? 'Closest finish' : ''].filter(Boolean).join(' · ');
-        const margin = done ? `${esc(T[winA ? ka : kb].n)} by ${f1(Math.abs(sa - sb))}` : '';
+        const margin = done ? (sa === sb ? 'Tie' : `${esc(T[winA ? ka : kb].n)} by ${f1(Math.abs(sa - sb))}`) : '';
         const open = MU.open === `${w}|${id}`;
         return `<div class="rounded-lg border ${mineOf(g) ? 'border-blue-500/50' : 'border-[#e3e6eb] dark:border-[#2a3039]'} p-2.5">
           <button type="button" data-mu-open="${w}|${esc(id)}" class="w-full text-left space-y-1 cursor-pointer" aria-expanded="${open}">
@@ -7355,8 +7404,8 @@
       el.innerHTML = cardHead('Playoff odds', `${sim.left} regular-season week${sim.left === 1 ? '' : 's'} left; ${sim.rulesText ? esc(sim.rulesText) : sim.quota ? `${sim.quota.map(q => `top ${q[1]} of the ${esc(q[2])}`).join(' and ')} make the playoffs, seeded in that order` : `top ${sim.pt} make the playoffs`}${sim.byes ? ` (top ${sim.byes} get byes)` : ''}. 2,000 simulations of the remaining Sleeper matchups and the playoff bracket${activeLeague.playoffReseed ? ' (re-seeded each round)' : ''}${activeLeague.playoffType === 2 ? ', two weeks per round' : activeLeague.playoffType === 1 ? ', two-week final' : ''}; the same seeded seasons are replayed for every trade check, so a trade's change is never random noise. Each team's weekly score is drawn around a blend of its points per game so far (${sim.wPpg}% weight, growing each week) and its Win Now lineup, with this league's week-to-week spread (±${sim.sd})${activeLeague.median ? ', plus the weekly game against the league median' : ''}. ${sim.hideLast ? 'Picks 1–4 go to the Toilet Bowl among the four teams that miss the playoffs, so there\'s no 1.01 column.' : activeLeague.draftLottery ? 'Last place % is the chance of finishing last, which gets the best lottery odds (1 chip: about a 53% shot at the 1.01). Pick values use the lottery odds for each team\'s current projected slot.' : `${lastLbl} % is the chance of the 1.01 under your draft-order setting.`} <strong>Bubble</strong> teams (25–75%) are the most likely to pay for veterans; <strong>unlucky</strong> teams (top-5 Win Now, under 15%) may sell theirs.`) +
         trendBar(sim) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
-          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="text-left py-1 pr-2">Team</th><th class="px-1.5 text-left">Record</th><th class="px-1.5 text-right">Playoffs</th>${showTrend ? '<th class="px-1.5 text-left">Trend</th>' : ''}${sim.byes ? '<th class="px-1.5 text-right">Bye</th>' : ''}<th class="px-1.5 text-right">Title</th>${sim.hideLast ? '' : `<th class="px-1.5 text-right">${lastLbl}</th>`}<th class="pl-2 text-left">Trade read</th></tr></thead>
-          <tbody>${keys.map(k => { const r = sim.res[k]; const f = flag(k); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1.5 pr-2"><div class="font-semibold whitespace-nowrap">${esc(T[k].n)}${k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</div>${(p0 => p0 ? `<div class="text-[10px] font-normal ${MUTED} leading-snug">${esc(p0)}</div>` : '')(path(k))}</td><td class="px-1.5 ${MUTED} whitespace-nowrap">${esc(T[k].r)}</td><td class="px-1.5">${bar(r.po)}</td>${showTrend ? `<td class="px-1.5"><button type="button" data-potrendteam="${esc(k)}" class="rounded hover:bg-[#eef0f4] dark:hover:bg-[#232933] cursor-pointer" title="${esc((PO_TREND.pts[k] || []).map(([g, v]) => `Wk ${g}: ${Math.round(v)}%`).join(' · '))}" aria-label="${esc(T[k].n)} playoff odds trend">${trendSpark(PO_TREND.pts[k], 56, 18)}</button></td>` : ''}${sim.byes ? `<td class="px-1.5 text-right tabular-nums">${r.bye}%</td>` : ''}<td class="px-1.5 text-right tabular-nums">${r.title}%</td>${sim.hideLast ? '' : `<td class="px-1.5 text-right tabular-nums">${r.last}%</td>`}<td class="pl-2">${f ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${f[1]}">${f[0]}</span>` : ''}</td></tr>`; }).join('')}</tbody>
+          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="px-1.5 text-left">Record</th><th class="px-1.5 text-right">Playoffs</th>${showTrend ? '<th class="px-1.5 text-left">Trend</th>' : ''}${sim.byes ? '<th class="px-1.5 text-right">Bye</th>' : ''}<th class="px-1.5 text-right">Title</th>${sim.hideLast ? '' : `<th class="px-1.5 text-right">${lastLbl}</th>`}<th class="pl-2 text-left">Trade read</th></tr></thead>
+          <tbody>${keys.map(k => { const r = sim.res[k]; const f = flag(k); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1.5 pr-2"><div class="font-semibold whitespace-nowrap">${esc(T[k].n)}${k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</div>${(p0 => p0 ? `<div class="text-[10px] font-normal ${MUTED} leading-snug">${esc(p0)}</div>` : '')(path(k))}</td><td class="px-1.5 ${MUTED} whitespace-nowrap">${esc(T[k].r)}</td><td class="px-1.5">${bar(r.po)}</td>${showTrend ? `<td class="px-1.5"><button type="button" data-potrendteam="${esc(k)}" class="rounded hover:bg-[#eef0f4] dark:hover:bg-[#232933] cursor-pointer" title="${esc((PO_TREND.pts[k] || []).map(([g, v]) => `Wk ${g}: ${Math.round(v)}%`).join(' · '))}" aria-label="${esc(T[k].n)} playoff odds trend">${trendSpark(PO_TREND.pts[k], 56, 18)}</button></td>` : ''}${sim.byes ? `<td class="px-1.5 text-right tabular-nums">${r.bye}%</td>` : ''}<td class="px-1.5 text-right tabular-nums">${r.title}%</td>${sim.hideLast ? '' : `<td class="px-1.5 text-right tabular-nums">${r.last}%</td>`}<td class="pl-2">${f ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${f[1]}">${f[0]}</span>` : ''}</td></tr>`; }).join('')}</tbody>
         </table></div>` + (showTrend && PO_TREND.open && T[PO_TREND.open] ? trendBig(PO_TREND.open) : '');
     }
 
@@ -7416,6 +7465,7 @@
     }
 
     function all() {
+      ARCH_CACHE = {};
       syncControls();
       renderChart();
       renderCalc();
@@ -7424,10 +7474,7 @@
       renderSellCard();
       try { renderPlayoffCard(); renderMatchups(); renderTimeline(); renderPickGrid(); renderHandcuffs(); } catch (e) { console.error(e); }
       sendLeagueToFrames();
-      renderScout();
-      try { renderBuySell(); renderStashAlerts(); } catch (e) { console.error(e); }
-      try { renderInjuryAlert(); renderPlayoffPlanner(); } catch (e) { console.error(e); }
-      renderMovers();
+      if (st.tab === 'scout') renderScoutTab();   // on other tabs Scout renders when it's opened (switchTab)
       renderTradeHistory();
       if (st.pm && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPlayerModal();
       save();
@@ -7562,7 +7609,7 @@
     function rokOpen(p, pos) {
       const f = STATS.files[ROK.data.season];
       const sp = f && p.gid ? f.players.find(x => x.gid === p.gid) : null;
-      let pid = sp ? statsPid(sp.sl) : undefined;
+      let pid = sp ? statsPid(sp.sl, sp) : undefined;
       if (pid == null) {
         const nm = s => String(s || '').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, '').replace(/[^a-z]/g, '');
         const k = nm(p.n), hit = (Array.isArray(P) ? P : Object.values(P)).find(x => x && !x.pick && x.pos === pos && nm(x.name) === k);
@@ -7713,6 +7760,9 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 2', 'Scout fixes (from a code review): Scout now draws when you open it, so it no longer shows stale "Loading…" or missing usage / BREAKOUT rows after starting on another tab; depth charts open the right player after switching leagues; injury fill-ins ignore IR and taxi players and name the bench player when a flex starter slides over; the playoff planner keeps trades open through Monday night of the deadline week and closed after the season; Compete handcuffs skip backs on IR / PUP / suspended; drop suggestions never come from an IR or taxi player taking a lineup spot; BREAKOUT on a row lifts its odds; Movers percentages use the same value scale as the change; no "Starts for you" for players with no games or 2+ missed games.'],
+      ['Dec 2', 'Stats tab fixes (from a code review): heat colors rank each player against everyone at his position, so searching or filtering to free agents / your team no longer changes them; negative EPA/G and 0-INT QBs get colors; ± xFP needs 4+ games that have xFP; the Usage Chart on xFP/G compares PPG over the same weeks as xFP; the Breakout profile filter and Scout\'s BREAKOUT chip use one rule; Waiver Breakouts searches every free agent; taps pick the highlighted dot; Schedule Edge counts today\'s games in "This week" and skips RBs on IR / PUP / suspended; the search box keeps the phone keyboard open. Stats build: games a player was on the field but had no targets or carries now count as games played; kickoff return TDs and punt safeties count for D/ST.'],
+      ['Dec 2', 'League tab fixes (from a code review): the value-adjustment check on Blend works again (yesterday\'s Blend fix had frozen its sweep at ×0.00); Matchups handles the NFL postseason (no reset to Week 1); trade history nets 3-team trades by what each side actually sent and leaves trades with no-longer-valued assets (already-drafted picks, retired players) out of the totals; playoff odds fill empty lineup slots at waiver level like the Trade Card, refresh when you switch Standings / Max PF, and give the 1.01 (Max PF) only to non-playoff teams; DDD\'s draft note no longer shows raw code and LFFL\'s explains the Toilet Bowl; Team timeline\'s Now matches Win Now and shows — instead of NaN; team tags count ties, halve games in median leagues, and use lineup rank alone under 4 games; faster League rendering; tied matchups read Tie and your game can be the closest finish; backfield shares find alias spellings; phones get a Playoffs jump and pinned team names in the wide tables.'],
       ['Dec 2', 'Profile Bucket badges show only for players 25 and under (chart, calculator, Scout, Trade Finder, player card header). Past 25 the age curve and SELL tags speak to the next two years; the player card still shows the profile bar as background.'],
       ['Dec 2', 'Trade chart fixes (from a code review): guessed Profile Buckets use the KTC scale, so they no longer change when you switch to FC; SELL tags find players whose names are spelled differently in the age data (e.g. Hollywood Brown); in 24-team DDD a future pick priced by one FantasyCalc anchor reads between rounds (a generic 1st is no longer priced as a mid 2nd); the Tier Grid places FantasyCalc chips by FantasyCalc\'s own number; rank history is cached per league and skips 1QB days before the 1QB column existed; + Calc / +A / +B check for duplicates first and ask before putting your player on another team\'s side; Contender / Rebuilder filters and search are faster; Tier Grid shows the count, the FantasyCalc cutoff, A / B buttons for shared picks and free agents, and stacked cards on tablets; tied FantasyCalc values map to the middle of the tie; KTC or FC rank counts only that source\'s players; the crowd / trades sorts use the same 1,500 rule as the ⚡ flag; on phones the bucket and SELL badges show under the name and ⚡ can be tapped.'],
       ['Dec 1', 'Calculator fixes (from a code review): Blend on Auto grades its KTC and FantasyCalc halves at their own Auto strengths, so Blend always lands between the two; the Trade Card and loss banner count only KTC and FantasyCalc as votes (Blend no longer turns a 1-to-1 split into "2 of 3"); Trade Finder 1-for-1 swaps are graded with the value adjustment like the calculator, and the Repeater goal works when shopping a player over 25; traded generic and Early / Late picks come off the sending team one for one in before → after ranks; FantasyCalc\'s TE premium uses its own flat factor, not KTC\'s; 24-team pick history uses the 12-team-mapped pick; search adds check for duplicates before switching teams.'],
@@ -7855,6 +7905,7 @@
         STATS.loading.idx = false;
         if (st.pm && st.pm.tab === 'stats') renderPmStats(pmCurrent());
         renderStats();
+        if (st.tab === 'scout') { try { renderScoutTab(); } catch (e) { console.error(e); } }
         return;
       }
       if (STATS.files[y] || STATS.loading[y]) return;
@@ -7872,18 +7923,25 @@
       STATS.loading[y] = false;
       if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(pmCurrent());
       if (st.tab === 'stats') renderStats();
-      if (st.tab === 'scout') renderScout();
+      if (st.tab === 'scout') renderScoutTab();
       if (ROOKIE_TABS.includes(st.tab)) { try { renderRookieOdds(); } catch (e) { console.error(e); } }
     }
     // value-pool player for a stats player (Sleeper ID), so current-season rows get value, owner and + Calc
     let STATS_PMAP = { rev: -1, map: new Map() };
-    function statsPid(sl) {
+    function statsPid(sl, pl) {
       if (STATS_PMAP.rev !== VALUES_REV) {
-        const m = new Map();
-        P.forEach(p => { if (p && !p.pick && p.sleeperId) m.set(String(p.sleeperId), p.id); });
-        STATS_PMAP = { rev: VALUES_REV, map: m };
+        const m = new Map(), byName = new Map();
+        P.forEach(p => {
+          if (!p || p.pick) return;
+          if (p.sleeperId) m.set(String(p.sleeperId), p.id);
+          const k = aliasKey(p.name) + '|' + p.pos; byName.set(k, byName.has(k) ? -1 : p.id);   // -1 = two players share it
+        });
+        STATS_PMAP = { rev: VALUES_REV, map: m, byName };
       }
-      return sl ? STATS_PMAP.map.get(String(sl)) : undefined;
+      if (sl) return STATS_PMAP.map.get(String(sl));
+      // no Sleeper ID in the stats file yet (a new rookie the ID table hasn't mapped): match name + position, if unique
+      if (pl && pl.n) { const i = STATS_PMAP.byName.get(aliasKey(pl.n) + '|' + pl.pos); return i != null && i >= 0 ? i : undefined; }
+      return undefined;
     }
     function statsScoringNow() {
       const sc = owners.length && activeLeague && activeLeague.sc && Object.keys(activeLeague.sc).length ? activeLeague.sc : null;
@@ -7912,6 +7970,7 @@
       a.snpp = avg('snpp'); a.tsh = perG('tsh') * 100; a.aysh = perG('aysh') * 100; a.wopr = perG('wopr');
       a.adot = a.tgt ? a.ay / a.tgt : 0; a.ypt = a.tgt ? a.cy / a.tgt : 0;
       const xr = rows.filter(r => !r.noX), xg = xr.length;   // weeks with xFP published
+      a.xg = xg;
       a.td = a.ptd + a.rtd + a.ctd; a.epag = a.g ? a.epa / a.g : 0; a.xfpg = xg ? xr.reduce((t, r) => t + (Number(r.xfp) || 0), 0) / xg : 0;
       if (xg && a.xfp > 0) { const ppr = xr.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0); a.pprpg = ppr / xg; a.dxp = a.pprpg - a.xfpg; }
       a.tprr = a.rt ? a.tgt / a.rt : 0; a.yprr = a.rt ? a.cy / a.rt : 0; a.tps = a.snp ? a.tgt / a.snp : 0;
@@ -7991,7 +8050,7 @@
         if (tm && opp && !games.has(k)) games.set(k, { tm, opp, w: r.w, pts: { QB: 0, RB: 0, WR: 0, TE: 0 } });
       }));
       F.players.forEach(pl => {
-        const pid = statsPid(pl.sl), vp = pid != null ? P[pid] : null;
+        const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null;
         const pos = (vp && SF_POS.includes(vp.pos)) ? vp.pos : pl.pos;
         if (!SF_POS.includes(pos)) return;
         pl.rows.forEach(r => { const g = games.get(`${teamKey(r.tm)}|${r.w}`); if (g) g.pts[pos] += statsPoints(r, pos, sc); });
@@ -8024,7 +8083,7 @@
       const sched = SCHED.data;
       if (!sched || !sched.length) return null;
       const t0 = new Date(), iso = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
-      const futW = sched.filter(g => String(g.date) > iso).map(g => Number(g.week) || 99);
+      const futW = sched.filter(g => String(g.date) >= iso).map(g => Number(g.week) || 99);
       if (!futW.length) return null;
       const lo = Math.min(...futW), hi = Math.min(18, lo + 3);
       const { sc } = statsScoringNow();
@@ -8061,7 +8120,7 @@
       if (SF_CREW.key === key) return SF_CREW.d;
       const use = new Map(), lo = F.weeks - 3;
       F.players.forEach(pl => {
-        const pid = statsPid(pl.sl); if (pid == null) return;
+        const pid = statsPid(pl.sl, pl); if (pid == null) return;
         const rows = pl.rows.filter(r => r.w >= lo);
         const sum = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0);
         const u = pos === 'QB' ? sum('att') : pos === 'RB' ? sum('car') + sum('tgt') : (sum('rt') || sum('snp'));
@@ -8073,14 +8132,14 @@
       Object.entries(byTm).forEach(([tm, ids]) => {
         let pick = [];
         if (pos === 'RB' && DEPTH && DEPTH.teams && (DEPTH.teams[tm] || DEPTH.teams[{ LAR: 'LA' }[tm]])) {
-          (DEPTH.teams[tm] || DEPTH.teams[{ LAR: 'LA' }[tm]]).slice().sort((a, b) => a.o - b.o).forEach(x => {
+          (DEPTH.teams[tm] || DEPTH.teams[{ LAR: 'LA' }[tm]]).filter(x => x.o < 99 && !/^(IR|PUP|NFI|Sus)/i.test(x.inj || '')).sort((a, b) => a.o - b.o).forEach(x => {
             const pid = x.sid ? SLEEPER_TO_PID.get(String(x.sid)) : undefined;
             const ok = pid != null && P[pid];   // RBs outside the value pool still count (shown without a player card)
             if (pick.length < 2 && !pick.some(q => (ok ? q.pid === pid : q.name === x.n))) pick.push({ pid: ok ? pid : null, name: x.n, inj: x.inj || '' });
           });
         }
         if (pick.length < SF_CREW_N[pos]) {
-          ids.filter(i => use.get(i) && !pick.some(q => q.pid === i)).sort((a, b) => use.get(b) - use.get(a) || (V[b] || 0) - (V[a] || 0))
+          ids.filter(i => use.get(i) && !pick.some(q => q.pid === i) && !/^(IR|PUP|NFI|Sus)/i.test(injNow(P[i]) || '')).sort((a, b) => use.get(b) - use.get(a) || (V[b] || 0) - (V[a] || 0))
             .slice(0, SF_CREW_N[pos] - pick.length).forEach(i => pick.push({ pid: i, inj: '' }));
         }
         out[tm] = pick.map((q, k) => ({ ...q, name: q.pid != null ? P[q.pid].name : q.name, cuff: pos === 'RB' && k === 1 }));
@@ -8107,7 +8166,7 @@
       const M = isDst ? sfDefModel(F, dsc.sc) : sfModel(F, sc);
       // weeks: this week = first week with a game after today; presets
       const t0 = new Date(), iso = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
-      const futW = sched.filter(g => String(g.date) > iso).map(g => Number(g.week) || 99);
+      const futW = sched.filter(g => String(g.date) >= iso).map(g => Number(g.week) || 99);
       const thisW = futW.length ? Math.min(...futW) : Math.min(18, (F.weeks || 0) + 1);
       const po = leagueChampWeek();
       const PRE = { this: [thisW, thisW], next3: [thisW, Math.min(18, thisW + 2)], next4: [thisW, Math.min(18, thisW + 3)], ros: [thisW, Math.max(thisW, po.end)], playoffs: [po.start, po.end] };
@@ -8273,6 +8332,17 @@
     let UV_CTX = null, UV_CTX_LOADING = false;
     // Season-to-date version for Scout → Buys & sells (season-long share tested as well as any 4-week window: 48-50%).
     // Map of value-pool id → info; null while stats or draft rounds are still loading.
+    // Breakout profile (round 1-2 WR, years 1-3, 60%+ snaps and 18%+ target share, under 12 standard-PPR PPG this
+    // season). Snap and target share average over games with a snap count; Season needs 4+ such games.
+    function uvCtxGet(n) { return UV_CTX ? (UV_CTX[normName(n)] || UV_CTX[aliasKey(n)] || null) : null; }
+    function boProfile(c, season, winRows, seasonRows, minG) {
+      if (!c || !(c.rd >= 1 && c.rd <= 2) || season - c.yr > 2 || season < c.yr) return null;
+      const R = winRows.filter(r => (Number(r.snp) || 0) > 0), S = seasonRows.filter(r => (Number(r.snp) || 0) > 0);
+      if (R.length < minG || !S.length) return null;
+      const mean = k => R.reduce((t, r) => t + (Number(r[k]) || 0), 0) / R.length;
+      const snp = mean('snpp'), tsh = mean('tsh') * 100, sppg = S.reduce((t, r) => t + statsPoints(r, 'WR', STATS_STD_SC), 0) / S.length;   // standard PPR, as backtested
+      return snp >= 60 && tsh >= 18 && sppg < 12 ? { rd: c.rd, yr: season - c.yr + 1, g: R.length, snp, tsh, sppg, ppr: sppg, strong: sppg >= 8 } : null;
+    }
     function breakoutNow() {
       const cur = STATS.index && STATS.index.current, F = cur != null ? STATS.files[cur] : null;
       if (cur == null) { statsLoad(); return null; }
@@ -8281,16 +8351,13 @@
       if (F.final) return new Map();
       const { sc } = statsScoringNow(), season = F.season || cur, out = new Map();
       F.players.forEach(pl => {
-        const pid = statsPid(pl.sl), vp = pid != null ? P[pid] : null;
+        const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null;
         if (!vp || vp.pos !== 'WR') return;
-        const c = UV_CTX[normName(vp.name)];
-        if (!c || !(c.rd >= 1 && c.rd <= 2) || season - c.yr > 2 || season < c.yr) return;
-        const rows = pl.rows.filter(r => (Number(r.snp) || 0) > 0);
-        if (rows.length < 4) return;
-        const g = rows.length, mean = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / g;
+        const bo = boProfile(uvCtxGet(vp.name) || uvCtxGet(pl.n), season, pl.rows, pl.rows, 4);
+        if (!bo) return;
         // the < 12 gate uses standard PPR (what the backtest used); the row shows the league's own PPG
-        const ppg = rows.reduce((t, r) => t + statsPoints(r, 'WR', sc), 0) / g, ppr = rows.reduce((t, r) => t + statsPoints(r, 'WR', STATS_STD_SC), 0) / g, snp = mean('snpp'), tsh = mean('tsh') * 100;
-        if (snp >= 60 && tsh >= 18 && ppr < 12) out.set(vp.id, { rd: c.rd, yr: season - c.yr + 1, g, ppg, ppr, snp, tsh, strong: ppr >= 8 });
+        const rows = pl.rows.filter(r => (Number(r.snp) || 0) > 0);
+        out.set(vp.id, { ...bo, ppg: rows.reduce((t, r) => t + statsPoints(r, 'WR', sc), 0) / rows.length });
       });
       return out;
     }
@@ -8299,7 +8366,7 @@
       UV_CTX_LOADING = true;
       fetch(`./data/player-context.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(j => {
         const m = {};
-        ((j && j.rows && j.rows.WR) || []).forEach(r => { m[normName(r[0])] = { yr: r[1], rd: r[2] }; });
+        ((j && j.rows && j.rows.WR) || []).forEach(r => { const v = { yr: r[1], rd: r[2] }; m[normName(r[0])] = v; if (!m[aliasKey(r[0])]) m[aliasKey(r[0])] = v; });
         UV_CTX = m; UV_CTX_LOADING = false;
         if (STV.sub === 'usage' && st.tab === 'stats') renderUsage();
         if (st.tab === 'scout') { try { renderBuySell(); } catch (e) { console.error(e); } }
@@ -8329,14 +8396,17 @@
       const synced = owners.length > 0 && !F.final;
       const pts = [], fitOnly = [];   // with Rookies on, veterans still set the trend line but aren't drawn
       F.players.forEach(pl => {
-        const pid = statsPid(pl.sl), vp = pid != null ? P[pid] : null;
+        const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null;
         const pos = (vp && ['QB', 'RB', 'WR', 'TE'].includes(vp.pos)) ? vp.pos : pl.pos;
         if (pos !== UV.pos) return;
         const rows = pl.rows.filter(r => r.w >= lo && r.w <= hi);
         if (rows.length < minG) return;
-        const g = rows.length, mean = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / g;
-        const ppg = rows.reduce((t, r) => t + statsPoints(r, pos, sc), 0) / g;
         const xr = rows.filter(r => !r.noX);
+        // on xFP/G, points per game use the same weeks as xFP (it can publish a week after the box scores)
+        const pr = xk === 'xfpg' ? xr : rows;
+        if (pr.length < minG) return;
+        const g = pr.length, mean = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / rows.length;
+        const ppg = pr.reduce((t, r) => t + statsPoints(r, pos, sc), 0) / g;
         const u = { wopr: mean('wopr'), tsh: mean('tsh') * 100, xfpg: xr.length ? xr.reduce((t, r) => t + (Number(r.xfp) || 0), 0) / xr.length : 0 };
         // light usage floor so one-target backups don't pile up in the corner and bend the line
         if (pos === 'RB' ? u.xfpg < 4 : u.tsh < 6) return;
@@ -8346,11 +8416,9 @@
         if (UV.rook) { const nm = vp ? vp.name : pl.n; if (!uvIsRookie(pl, nm, F.season || cur)) { fitOnly.push({ x: u[xk], y: ppg }); return; } }
         let bo = null;
         if (UV.bo && UV.pos === 'WR') {
-          const nm = vp ? vp.name : pl.n, c = UV_CTX ? UV_CTX[normName(nm)] : null, season = F.season || cur;
-          const allR = pl.rows.filter(r => r.w <= hi), sppg = allR.length ? allR.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0) / allR.length : 0;   // standard PPR, as backtested
-          const ok = c && c.rd >= 1 && c.rd <= 2 && season - c.yr <= 2 && season >= c.yr && mean('snpp') >= 60 && u.tsh >= 18 && sppg < 12;
-          if (!ok) { fitOnly.push({ x: u[xk], y: ppg }); return; }
-          bo = { rd: c.rd, yr: season - c.yr + 1, sppg, snp: mean('snpp'), tsh: u.tsh, strong: sppg >= 8 };
+          const c = (vp && uvCtxGet(vp.name)) || uvCtxGet(pl.n), season = F.season || cur;
+          bo = boProfile(c, season, rows, pl.rows.filter(r => r.w <= hi), UV.win === 'season' ? 4 : minG);   // same rule as Scout's chip
+          if (!bo) { fitOnly.push({ x: u[xk], y: ppg }); return; }
         }
         pts.push({ pl, pid, name: vp ? vp.name : pl.n, team: (rows[rows.length - 1] || {}).tm || '', g, x, y: ppg, own, bo, grp: !synced ? 'none' : own === ME ? 'mine' : own ? 'other' : 'fa' });
       });
@@ -8366,12 +8434,14 @@
       const tiers = [['Below avg', pct(0.25)], ['League avg', pct(0.5)], ['Above avg', pct(0.75)], ['Elite', pct(0.9)]];
       return { F, pts, all, a, b, xk, lo, hi, minG, synced, tiers };
     }
+    let UV_BODY_ONLY = false;   // search typing: keep the controls (and the focused search box) in place
     function renderUsage() {
       const pane = document.getElementById('usagePane');
       if (!pane) return;
       const cur = STATS.index.current;
       if (!STATS.files[cur]) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">Loading ${cur}…</div>`; statsLoad(cur); return; }
       const D = usageData(), { pts, all, a, b, xk, lo, hi, minG, synced, tiers } = D;
+      const xLag = xk === 'xfpg' && D.F.xfpThru && D.F.xfpThru < hi ? D.F.xfpThru : 0;   // xFP publishes a week after the box scores
       const phone = window.innerWidth < 640;
       if (!synced && UV.roster !== 'all') UV.roster = 'all';
       if (!synced) UV.wb = false;
@@ -8391,18 +8461,23 @@
           ${synced ? grp(pill('data-uvroster', 'mine', UV.roster === 'mine', 'My roster') + pill('data-uvroster', 'fa', UV.roster === 'fa', 'Free agents') + pill('data-uvwb', '1', UV.wb, 'Waiver Breakouts'), 'Highlight') : ''}
           <input id="uvSearch" type="search" placeholder="Find a player…" value="${esc(UV.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
         </div>`;
+      const uvPut = rest => {
+        const bd = document.getElementById('uvBody');
+        if (UV_BODY_ONLY && bd && pane.contains(bd)) { bd.innerHTML = rest; return; }
+        pane.innerHTML = `<div id="uvCtl">${controls}</div><div id="uvBody" class="space-y-2">${rest}</div>`;
+      };
       const xLab = UV_X[xk], fx = v => xk === 'wopr' ? v.toFixed(2) : xk === 'tsh' ? `${v.toFixed(1)}%` : v.toFixed(1);
-      const note = `<div class="text-[11px] ${MUTED}">${UV.pos}s with ${UV.win === 'last4' ? '2+ of the last 4 games' : `${minG}+ game${minG === 1 ? '' : 's'}`} and ${isRB ? '4+ xFP a game' : '6%+ target share'} · Weeks ${lo}–${hi} · x = ${xLab}${isRB ? ' (RBs use xFP/G: WOPR ignores carries)' : ''}, y = points per game in ${synced ? 'your league\'s' : 'standard PPR'} scoring. Below the line = <b>buy-low</b> (usage ahead of points), above = <b>sell-high</b>. Tap a dot for the player card.</div>`;
+      const note = `<div class="text-[11px] ${MUTED}">${UV.pos}s with ${UV.win === 'last4' ? '2+ of the last 4 games' : `${minG}+ game${minG === 1 ? '' : 's'}`} and ${isRB ? '4+ xFP a game' : '6%+ target share'} · Weeks ${lo}–${hi}${xLag ? ` (xFP through Week ${xLag}, so PPG uses the same weeks)` : ''} · x = ${xLab}${isRB ? ' (RBs use xFP/G: WOPR ignores carries)' : ''}, y = points per game in ${synced ? 'your league\'s' : 'standard PPR'} scoring. Below the line = <b>buy-low</b> (usage ahead of points), above = <b>sell-high</b>. Tap a dot for the player card.</div>`;
       const xNote = `<div class="text-[11px] ${MUTED}"><b>Which to use:</b> WOPR for WR / TE buy-lows during the season (targets plus how far downfield they go; it led the backtest for the next few weeks). xFP/G for RBs always (WOPR ignores carries), and for any position when looking at next season, since it counts red-zone and goal-line work too. Target share is the simplest read on how much a receiver is being fed.</div>`;
       const rookNote = UV.rook ? `<div class="text-[11px] font-semibold text-violet-700 dark:text-violet-300">Rookies only: ${pts.length} ${UV.pos}${pts.length === 1 ? '' : 's'} in their first NFL season. The line and the dashed usage lines still use every qualified ${UV.pos}, so a rookie below the line is behind veterans with the same usage.</div>` : '';
       const boNote = UV.bo ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Breakout profile: round 1–2 WRs in their first 3 seasons with 60%+ snaps and 18%+ target share (${UV.win === 'last4' ? 'last 4 weeks' : UV.win === 'custom' ? `Weeks ${lo}–${hi}` : 'season'}) but under 12 PPG this season. In 2018–2024, about half of WRs like this scored 12+ PPR a game the next season and about 1 in 3 scored 14+; the same usage from round 3+ picks: 12–22%. Check the price in your league: the backtest can't show whether the market already pays for it.</div>
         ${pts.length ? `<div class="text-[11px] ${MUTED}">${pts.slice().sort((p1, p2) => p2.bo.tsh - p1.bo.tsh).map(p => `<b class="${p.bo.strong ? 'text-emerald-700 dark:text-emerald-300' : ''}">${esc(p.name)}</b> (${esc(p.team)}, Rd ${p.bo.rd}, Yr ${p.bo.yr}: ${p.bo.tsh.toFixed(1)}% tgt · ${Math.round(p.bo.snp)}% snaps · ${p.bo.sppg.toFixed(1)} PPR PPG${p.grp === 'mine' ? ' · MY' : p.grp === 'fa' ? ' · FA' : ''})`).join(' · ')}</div>` : ''}` : '';
-      if (UV.bo && !pts.length) { pane.innerHTML = controls + xNote + boNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? '' : `No WRs fit the profile ${UV.win === 'last4' ? 'over the last 4 weeks. Try Season.' : UV.win === 'custom' ? `in Weeks ${lo}–${hi}. Try a wider range.` : 'this season. Try Last 4.'}`}</div>`; return; }
-      if (UV.rook && !pts.length) { pane.innerHTML = controls + xNote + rookNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? `Only ${pts.length} rookie ${UV.pos}${pts.length === 1 ? '' : 's'} qualify: ${pts.map(p => esc(p.name)).join(', ')}.` : `No rookie ${UV.pos}s qualify yet.`} Try Season instead of Last 4.</div>`; return; }
+      if (UV.bo && !pts.length) { uvPut(xNote + boNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? '' : `No WRs fit the profile ${UV.win === 'last4' ? 'over the last 4 weeks. Try Season.' : UV.win === 'custom' ? `in Weeks ${lo}–${hi}. Try a wider range.` : 'this season. Try Last 4.'}`}</div>`); return; }
+      if (UV.rook && !pts.length) { uvPut(xNote + rookNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? `Only ${pts.length} rookie ${UV.pos}${pts.length === 1 ? '' : 's'} qualify: ${pts.map(p => esc(p.name)).join(', ')}.` : `No rookie ${UV.pos}s qualify yet.`} Try Season instead of Last 4.</div>`); return; }
       // a filter (Breakout profile / Rookies only) can leave a handful of dots: draw them as long as the full pool behind
       // the line has 5+, and size the axes on that pool so the trend and usage-tier lines stay on the chart
       const filtered = UV.bo || UV.rook, axisPool = filtered ? all : pts;
-      if ((filtered ? all.length : pts.length) < 5) { pane.innerHTML = controls + xNote + note + `<div class="p-4 text-xs ${MUTED}">Not enough qualified players yet.</div>`; return; }
+      if ((filtered ? all.length : pts.length) < 5) { uvPut(xNote + note + `<div class="p-4 text-xs ${MUTED}">Not enough qualified players yet.${xLag && lo > xLag ? ` xFP isn't published past Week ${xLag} yet.` : ''}</div>`); return; }
       const q = UV.q.trim().toLowerCase();
       const W = phone ? 360 : 1000, H = phone ? 300 : 440, L = phone ? 34 : 44, R = 10, T = 18, B = 34;
       const xmax = Math.max(...axisPool.map(p => p.x), ...tiers.map(t => t[1])) * 1.05, xmin = Math.min(0, Math.min(...axisPool.map(p => p.x)));
@@ -8456,12 +8531,13 @@
       const li = p => `<li class="flex items-baseline gap-1.5"><button type="button" ${p.pid != null ? `data-player="${p.pid}"` : `data-uvgid="${esc(p.pl.gid)}"`} class="font-semibold hover:underline cursor-pointer text-left truncate">${esc(p.name)}</button><span class="${MUTED} text-[10px]">${esc(p.team)}${p.grp === 'mine' ? ' · yours' : p.grp === 'fa' ? ' · FA' : ''}</span><span class="ml-auto tabular-nums ${MUTED}">${fx(p.x)} · ${p.y.toFixed(1)}</span><span class="w-11 text-right tabular-nums font-bold ${p.res < 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${p.res >= 0 ? '+' : '−'}${Math.abs(p.res).toFixed(1)}</span></li>`;
       const nL = phone ? 5 : 6, buys = pool.slice().sort((m, k) => m.res - k.res).slice(0, nL), sells = pool.slice().sort((m, k) => k.res - m.res).slice(0, nL);
       const box = (title, sub, L2) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2 min-w-0"><div class="text-xs font-bold">${title} <span class="font-normal ${MUTED}">${sub}</span></div><ul class="mt-1 space-y-0.5 text-xs">${L2.length ? L2.map(li).join('') : `<li class="${MUTED}">none</li>`}</ul></div>`;
+      const winTxt = UV.win === 'last4' ? 'over the last 4 weeks' : UV.win === 'custom' ? `in Weeks ${lo}–${hi}` : 'this season';
       const lists = wbSet
-        ? `<div class="grid gap-2">${box('Waiver breakouts to add', `(${xLab} · PPG · vs line)`, [...wbSet].slice(0, 10))}</div>${wbFallback ? `<div class="text-[11px] ${MUTED}">No free agent ${UV.pos} is at league-average usage or higher and below the line over the last 4 weeks, ${wbFallback === 1 ? 'so this uses the Below avg line (25th percentile) instead.' : 'or even at the Below avg line, so these are the 5 free agents with the most usage.'}</div>` : ''}`
+        ? `<div class="grid gap-2">${box('Waiver breakouts to add', `(${xLab} · PPG · vs line)`, [...wbSet].slice(0, 10))}</div>${wbFallback ? `<div class="text-[11px] ${MUTED}">No free agent ${UV.pos} is at league-average usage or higher and below the line ${winTxt}, ${wbFallback === 1 ? 'so this uses the Below avg line (25th percentile) instead.' : 'or even at the Below avg line, so these are the 5 free agents with the most usage.'}</div>` : ''}`
         : `<div class="grid sm:grid-cols-2 gap-2">${box('Biggest buy-lows', `(${xLab} · PPG · vs line)`, buys)}${box('Biggest sell-highs', `(${xLab} · PPG · vs line)`, sells)}</div>`;
-      const wbNote = UV.wb ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Waiver Breakouts: last 4 weeks, free agents whose points trail their ${xLab} (below the line), at league-average usage or higher when any qualify.</div>` : '';
+      const wbNote = UV.wb ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Waiver Breakouts: ${UV.win === 'last4' ? 'last 4 weeks' : UV.win === 'custom' ? `Weeks ${lo}–${hi}` : 'season'}, free agents whose points trail their ${xLab} (below the line), at league-average usage or higher when any qualify.</div>` : '';
       const info = `<div id="uvInfo" class="text-[11px] font-semibold min-h-[1.25rem] truncate ${MUTED}">Hover a dot for details · tap one (or near one) for the player card.</div>`;
-      pane.innerHTML = controls + xNote + wbNote + rookNote + boNote + note + legend + info + svg + lists;
+      uvPut(xNote + wbNote + rookNote + boNote + note + legend + info + svg + lists);
     }
     function renderStats() {
       const box = document.getElementById('statsBox');
@@ -8509,23 +8585,26 @@
       const q = STV.q.trim().toLowerCase();
       // byes: 3 of the last 4 weeks counts; a typed search shows everyone with 1+ game, so part-timers can always be looked up
       const minG = q || STV.view === 'week' ? 1 : STV.view === 'last4' ? Math.min(STV.minG, 3) : STV.minG;
-      const rowsOut = [];
+      const rowsOut = [], pool = [];   // pool: every player at the position in these weeks (heat colors rank against it)
       F.players.forEach(pl => {
-        const pid = statsPid(pl.sl), vp = pid != null ? P[pid] : null;
+        const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null;
         const pos = (vp && ['QB', 'RB', 'WR', 'TE'].includes(vp.pos)) ? vp.pos : pl.pos;   // Sleeper's position decides TE bonuses
         if (STV.pos !== 'ALL' && pos !== STV.pos) return;
-        if (q && !pl.n.toLowerCase().includes(q)) return;
+        const rows = pl.rows.filter(r => r.w >= lo && r.w <= hi);
+        if (!rows.length) return;
         const own = vp && current ? OWN[pid] : null;
+        const a = statsAgg(pl, rows, sc, pos);
+        const row = { pl, pid, vp, pos, own, a, team: rows[rows.length - 1].tm };
+        pool.push(row);
+        if (q && !pl.n.toLowerCase().includes(q) && !(vp && vp.name.toLowerCase().includes(q))) return;
         if (owners.length && current && STV.owner === 'mine' && own !== ME) return;
         if (owners.length && current && STV.owner === 'fa' && own) return;
-        const rows = pl.rows.filter(r => r.w >= lo && r.w <= hi);
-        if (rows.length < minG || !rows.length) return;
-        const a = statsAgg(pl, rows, sc, pos);
-        const ouOk = STV.view !== 'week' && a.dxp != null && a.g >= (STV.view === 'last4' ? ST_OU.minG4 : ST_OU.minG) && a.snpp >= ST_OU.snp && a.xfpg >= ST_OU.xfp;
+        if (rows.length < minG) return;
+        const ouOk = STV.view !== 'week' && a.dxp != null && a.xg >= (STV.view === 'last4' ? ST_OU.minG4 : ST_OU.minG) && a.snpp >= ST_OU.snp && a.xfpg >= ST_OU.xfp;
         a.ou = !ouOk ? '' : a.dxp >= ST_OU.gap && a.dxp >= ST_OU.rel * a.xfpg ? 'over' : -a.dxp >= ST_OU.gap && -a.dxp >= ST_OU.rel * a.xfpg ? 'under' : '';
         if (!ouOk) a.dxpQ = null; else a.dxpQ = a.dxp;   // sort key: only qualifying rows
         if (STV.view !== 'week' && STV.ou !== 'all' && a.ou !== STV.ou) return;
-        rowsOut.push({ pl, pid, vp, pos, own, a, team: rows[rows.length - 1].tm });
+        rowsOut.push(row);
       });
       // heat: percentile within position among qualifying rows (3+ games in Season / Last 4, 20%+ snaps in a single week)
       const cols0 = [...(ST_COLS[STV.pos] || ST_COLS.ALL), ...((STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
@@ -8533,14 +8612,16 @@
       const TOT = { car: 1, ry: 1, rtd: 1, tgt: 1, rec: 1, cy: 1, ctd: 1, td: 1, py: 1, ptd: 1, int: -1, cmpatt: 1 };
       const heatKeys = ['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...(STATS_HEAT_TOTALS ? cols.filter(c => TOT[c[0]]).map(c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : [])];
       const qual = r => STV.view === 'week' ? r.a.snpp >= 20 : r.a.g >= 3;
+      // which values get a color: EPA/G can be negative; 0 INTs is the best INT rate (for QBs who threw); else 0 = blank
+      const heatOk = (r, k) => { const v = r.a[k]; return k === 'epag' ? Number.isFinite(v) && v !== 0 : k === 'int_pg' ? r.a.att > 0 && v >= 0 : v > 0; };
       const pct = {};
       ['QB', 'RB', 'WR', 'TE'].forEach(ps => heatKeys.forEach(k => {
-        const vals = rowsOut.filter(r => r.pos === ps && qual(r) && r.a[k] > 0).map(r => r.a[k]).sort((x, y) => x - y);
+        const vals = pool.filter(r => r.pos === ps && qual(r) && heatOk(r, k)).map(r => r.a[k]).sort((x, y) => x - y);
         pct[ps + k] = vals;
       }));
       const heat = (r, k) => {
         const vals = pct[r.pos + k], v = r.a[k];
-        if (!qual(r) || !vals || vals.length < 5 || !(v > 0)) return '';
+        if (!qual(r) || !vals || vals.length < 5 || !heatOk(r, k)) return '';
         const flip = k === 'int_pg';   // fewer INTs is better
         let lo = 0; while (lo < vals.length && vals[lo] < v) lo++;
         let hi = lo; while (hi < vals.length && vals[hi] <= v) hi++;
@@ -8598,7 +8679,7 @@
         ? `<table class="stats-tbl w-full min-w-max text-xs" style="border-collapse:separate;border-spacing:0"><thead>${head}</thead><tbody>${body}</tbody></table>${rowsOut.length > shown.length ? `<button type="button" data-statsmore="1" class="w-full py-2 text-xs font-bold border-t border-[#e3e6eb] dark:border-[#2a3039] cursor-pointer">Show more (${rowsOut.length - shown.length} more)</button>` : ''}`
         : `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">No players match these filters.</div>`;
       const note = document.getElementById('statsNote');
-      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`}${F.xfpThru && F.xfpThru < F.weeks && STV.view !== 'week' ? ` (xFP through Wk ${F.xfpThru})` : ''} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): red (low) through yellow to green (high); totals are colored by their per-game rate (hover for it).${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
+      if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`}${F.xfpThru && F.xfpThru < hi ? (STV.view === 'week' ? ` (xFP not published yet for Week ${STV.week})` : ` (xFP through Wk ${F.xfpThru})`) : ''} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): red (low) through yellow to green (high); totals are colored by their per-game rate (hover for it).${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
     }
     function wireStats() {
       document.getElementById('statsSeason')?.addEventListener('change', e => { STV.season = Number(e.target.value); STV.open = null; STV.show = 50; renderStats(); });
@@ -8620,7 +8701,7 @@
         const r = svg.getBoundingClientRect(), vb = svg.viewBox.baseVal, k = vb.width / r.width;
         const x = (e.clientX - r.left) * k, y = (e.clientY - r.top) * k, reach = 22 * k;   // ~22px finger radius on screen
         let best = null, bd = Infinity;
-        UV_HIT.forEach(h => { const d = Math.hypot(h.cx - x, h.cy - y) - (h.on ? 0 : 6 * k); if (d < bd) { bd = d; best = h; } });
+        UV_HIT.forEach(h => { const d = Math.hypot(h.cx - x, h.cy - y) + (h.on ? 0 : 6 * k); if (d < bd) { bd = d; best = h; } });
         if (!best || bd > reach) return;
         const el = document.getElementById('uvInfo'); if (el) el.textContent = best.tip;
         if (best.pid != null) openPlayerModal(best.pid); else openStatsCard({ gid: best.gid, name: best.name, pos: best.pos, team: best.team });
@@ -8632,7 +8713,7 @@
         if (e.target.id === 'uvWlo') { UV.wlo = v; if (UV.whi && UV.whi < v) UV.whi = v; } else { UV.whi = v; if (UV.wlo > v) UV.wlo = v; }
         renderUsage();
       });
-      document.getElementById('usagePane')?.addEventListener('input', e => { if (e.target.id !== 'uvSearch') return; clearTimeout(tu); tu = setTimeout(() => { UV.q = e.target.value; renderUsage(); const i = document.getElementById('uvSearch'); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }, 200); });
+      document.getElementById('usagePane')?.addEventListener('input', e => { if (e.target.id !== 'uvSearch') return; clearTimeout(tu); tu = setTimeout(() => { UV.q = e.target.value; UV_BODY_ONLY = true; try { renderUsage(); } finally { UV_BODY_ONLY = false; } }, 200); });
       document.getElementById('statsSearch')?.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { STV.q = e.target.value; STV.show = 50; renderStats(); }, 150); });
       document.getElementById('view-stats')?.addEventListener('click', e => {
         const sb = e.target.closest('[data-statssub]'); if (sb) { STV.sub = sb.dataset.statssub; renderStats(); return; }
@@ -8645,7 +8726,7 @@
           else if (d.uvroster) { UV.roster = UV.roster === d.uvroster ? 'all' : d.uvroster; UV.wb = false; }
           else if (d.uvrook) { UV.rook = !UV.rook; if (UV.rook) UV.bo = false; }
           else if (d.uvbo) { UV.bo = !UV.bo; if (UV.bo) { UV.rook = false; UV.wb = false; } }
-          else if (d.uvwb) { UV.wb = !UV.wb; if (UV.wb) { UV.win = 'last4'; UV.x = 'wopr'; UV.roster = 'all'; } }   // RBs stay on xFP/G
+          else if (d.uvwb) { UV.wb = !UV.wb; if (UV.wb) { UV.win = 'last4'; UV.x = 'wopr'; UV.roster = 'all'; UV.bo = false; UV.rook = false; } }   // RBs stay on xFP/G
           renderUsage(); return;
         }
         const v = e.target.closest('[data-statsview]'); if (v) { STV.view = v.dataset.statsview; if (STV.view === 'week' && (STV.sort === 'ppg' || STV.sort === 'dxp')) STV.sort = 'pts'; if (STV.view !== 'week' && STV.sort === 'pts') STV.sort = 'ppg'; renderStats(); return; }
@@ -8677,6 +8758,7 @@
       if (isRookie) pinRookieBar();
       if (tab === 'about') { try { renderAbout(); } catch (e) {} }
       if (tab === 'stats') { try { renderStats(); } catch (e) { console.error(e); } }
+      if (tab === 'scout') { PP.tries = 0; try { renderScoutTab(); } catch (e) { console.error(e); } }
       if (tab === 'buckets') loadBucketsFrame();
       if (isRookie) { try { renderRookieOdds(); } catch (e) { console.error(e); } }
       if (tab === 'rookies' && legacyOpen('rookies-frame')) loadRookiesFrame();
@@ -8852,7 +8934,7 @@
         st.leagueSort = cur.k === k ? { k, dir: -cur.dir } : { k, dir: (k === 'rank' || k === 'team' || k === 'profile' || k === 'age' || k.startsWith('pos')) ? 1 : -1 };
         renderLeague();
       });
-      document.getElementById('waiverSearch')?.addEventListener('input', e => { st.waiverQ = e.target.value; renderScout(); });
+      let wq = null; document.getElementById('waiverSearch')?.addEventListener('input', e => { clearTimeout(wq); wq = setTimeout(() => { st.waiverQ = e.target.value; renderScout(); }, 150); });
       document.querySelectorAll('.wmode-btn').forEach(b => b.addEventListener('click', () => {
         try { localStorage.setItem(`dtc_wmode_${activeLeague.id}`, b.dataset.wmode === waiverMode().auto ? 'auto' : b.dataset.wmode); } catch (e) { /* storage off */ }
         syncWaiverMode(); renderScout();
