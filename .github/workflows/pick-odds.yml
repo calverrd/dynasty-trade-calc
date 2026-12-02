@@ -41,6 +41,12 @@ jobs:
             echo "No changes."
           else
             git commit -m "Rebuild rookie pick odds from nflverse ($(date -u +%F))"
-            git pull --rebase origin main
-            git push origin HEAD:main
+            # another workflow (or a manual commit) can land in between: rebase and retry, keeping this run's
+            # freshly built files if both touched the same one (e.g. data/player-context.json)
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
           fi
