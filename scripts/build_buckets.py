@@ -26,7 +26,9 @@ SECTIONS = [
 ]
 # Names the cards disambiguate (two players share a name in the data)
 RENAME = {("Steve Smith", 2007, "WR"): "Steve Smith NYG", ("Mike Williams", 2010, "WR"): "Mike Williams TB",
-          ("Zach Miller", 2009, "TE"): "Zach Miller CHI"}
+          ("Zach Miller", 2009, "TE"): "Zach Miller CHI", ("Kyle Williams", 2010, "WR"): "Kyle Williams SF",
+          ("Mike Thomas", 2009, "WR"): "Mike Thomas JAX",
+          ("Ben Skowreonek", 2021, "WR"): "Ben Skowronek"}   # last one: a typo in the sheet
 HEADERS = {"QB": "QB (near=16+, hit=20+, elite=24+)", "RB": "RB (near=12+, hit=15+, elite=18+)",
            "WR": "WR Size-Adjusted (near=12+, hit=14+, elite=16+, superElite=18+)",
            "TE": "TE 1.5 TEP (tuple: [name, year, 12+ seasons, 14+ seasons, 17+ seasons]; hit = 12+, no near tier)"}
