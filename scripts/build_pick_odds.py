@@ -64,8 +64,14 @@ wk = pd.concat(seasons, ignore_index=True)
 # completed seasons only (the newest file may be the season in progress)
 done = sorted(wk.season.unique())
 cur = max(done)
-if wk[wk.season == cur].week.max() < 17:
-    done = [s for s in done if s != cur]
+try:   # finished = every regular-season game has a score (18-week seasons have a Week 18)
+    gm = pd.read_csv(f"{RAW}/games.csv", low_memory=False)
+    gm = gm[gm.game_type == "REG"]
+    if not (gm[gm.season == cur].home_score.notna().all() and (gm.season == cur).any()):
+        done = [s for s in done if s != cur]
+except FileNotFoundError:
+    if wk[wk.season == cur].week.max() < 17:
+        done = [s for s in done if s != cur]
 wk = wk[wk.season.isin(done)]
 ss = wk.assign(tep=lambda x: x.fantasy_points_ppr + 0.5 * x.receptions.fillna(0)).groupby(["player_id", "season"]).agg(
     gp=("week", "count"), ppr=("fantasy_points_ppr", "sum"), tep=("tep", "sum")).reset_index()
