@@ -7481,7 +7481,7 @@
       const isLive = String(ROK.yr) === String(yr);
       // summary cards
       let bars = '';
-      let cards = [`<b>${pool.length}</b> player${pool.length === 1 ? '' : 's'}`];
+      let cards = [`<b>${shown.length}</b> player${shown.length === 1 ? '' : 's'}${shown.length !== pool.length ? ` of ${pool.length}` : ''}`];
       if (isLive) {
         const nb = pool.filter(p => S.get(p).st === 'buy').length, nw = pool.filter(p => S.get(p).st === 'watch').length;
         const pc = (a, b) => b ? ` (${Math.round(100 * a / b)}%)` : '';
@@ -7489,44 +7489,56 @@
         if (pos === 'WR') cards.push(`<b style="color:${C.watch}">${nw}</b> Watch · new${pc(nw, pool.length)}`);
         const wk = Math.max(0, ...pool.map(p => S.get(p).game)); if (wk) cards.push(`<b>Game ${wk}</b> latest`);
       } else {
-        const oc = pool.map(p => rokOutcome(pos, p));
-        const pc = (a, b) => b ? ` (${Math.round(100 * a / b)}%)` : '', cnt = x => oc.filter(o => o === x).length, N = oc.length;
-        // outcome split, same look as the rookie-pick odds (elite / starter / bust bar) and Profile Buckets (% hit)
+        // bars follow every setting (class, draft capital, Show): rookie-pick-odds style outcome split and
+        // Profile Buckets style hit bars, finished players only (open / this season's players left out)
+        const src = shown, oc = src.map(p => rokOutcome(pos, p)), cnt = x => oc.filter(o => o === x).length;
         const nS = cnt('g') + cnt('y') + cnt('r'), nO = cnt('open');
-        if (ROK.show === 'all' && nS) {
+        const bar = (label, tip, n, d, col, word) => {
+          const h = Math.round(100 * n / d);
+          col = col || (h >= 40 ? '#10b981' : h >= 20 ? '#84cc16' : h >= 10 ? '#f59e0b' : '#f43f5e');
+          return `<div class="flex flex-wrap items-center gap-x-2 gap-y-1" title="${tip}"><span class="text-xs w-full sm:w-auto sm:min-w-[13rem]"><strong>${label}</strong></span>
+            <div class="flex-1 max-w-[14rem] rounded-full bg-[#e3e6eb] dark:bg-[#2a3039] overflow-hidden" style="position:relative;height:10px;min-width:6rem"><div style="position:absolute;top:0;bottom:0;left:0;width:${h}%;background:${col};border-radius:9999px"></div></div>
+            <span class="text-[11px] font-bold tabular-nums">${h}% ${word}</span><span class="text-[11px] tabular-nums text-[#5d6672] dark:text-[#98a2ae]">${n} of ${d}</span></div>`;
+        };
+        if (nS) {
           const pct = x => 100 * cnt(x) / nS, hitP = Math.round(pct('g') + pct('y'));
           const seg = (bg, fg, w, tip) => w > 0 ? `<div class="flex items-center justify-center" style="width:${w}%;background:${bg};color:${fg}" title="${tip}">${w >= 9 ? Math.round(w) + '%' : ''}</div>` : '';
           bars += `<div><div class="flex justify-between text-xs mb-1"><span><strong>How they turned out</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${nS} finished${nO ? ` · ${nO} still open` : ''}</span></span><span class="font-bold">${hitP}% hit</span></div>
             <div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold">${seg('#059669', '#fff', pct('g'), `14+ PPG: ${cnt('g')}`)}${seg('#fbbf24', '#451a03', pct('y'), `12–14 PPG: ${cnt('y')}`)}${seg('#f43f5e', '#fff', pct('r'), `Never 12: ${cnt('r')}`)}</div>
             <div class="flex gap-3 mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#059669;margin-right:4px"></i>14+ PPG · ${cnt('g')}</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#fbbf24;margin-right:4px"></i>12–14 · ${cnt('y')}</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#f43f5e;margin-right:4px"></i>never 12 · ${cnt('r')}</span></div></div>`;
         }
-        if (ROK.show !== 'all' && line) {
-          const N = shown.length, inz = (p, a, b) => p.v.some((x, i) => i >= a && i <= b && x != null && x >= line);
-          const E = shown.filter(p => inz(p, 1, 14)).length, E6 = shown.filter(p => inz(p, 1, 3)).length, bad = ROK.show === 'r';
-          cards = [`<b>${N}${pc(N, pool.length)}</b> ${SHOW[ROK.show]} players`, `<b>${E} of ${N}${pc(E, N)}</b> ${bad ? 'entered the zone (false signals)' : 'entered the zone (flagged)'}`,
-            `<b>${E6} of ${N}${pc(E6, N)}</b> in the zone by Game 6${bad ? ' (false)' : ''}`, `<b>${N - E} of ${N}${pc(N - E, N)}</b> ${bad ? 'never entered (correctly passed)' : 'never entered (missed)'}`];
-        } else if (line) {
-          const everBuy = pool.filter(p => p.v.some((x, i) => i >= 1 && x != null && x >= line && (pos !== 'WR' || i === 1 || (p.v[i - 1] != null && p.v[i - 1] >= line)))).filter(p => rokOutcome(pos, p) !== 'open' && rokOutcome(pos, p) !== 'live');
-          const hb = everBuy.filter(p => ['g', 'y'].includes(rokOutcome(pos, p))).length;
-          if (everBuy.length) {
-            const h = Math.round(100 * hb / everBuy.length), col = h >= 40 ? '#10b981' : h >= 20 ? '#84cc16' : h >= 10 ? '#f59e0b' : '#f43f5e';
-            bars += `<div class="flex flex-wrap items-center gap-x-2 gap-y-1" title="Players who reached Likely hit at any point, and how many hit 12+"><span class="text-xs w-full sm:w-auto sm:min-w-[11rem]"><strong>Reached Likely hit</strong></span>
-              <div class="flex-1 max-w-[14rem] rounded-full bg-[#e3e6eb] dark:bg-[#2a3039] overflow-hidden" style="position:relative;height:10px;min-width:6rem"><div style="position:absolute;top:0;bottom:0;left:0;width:${h}%;background:${col};border-radius:9999px"></div></div>
-              <span class="text-[11px] font-bold tabular-nums">${h}% hit</span><span class="text-[11px] tabular-nums text-[#5d6672] dark:text-[#98a2ae]">${hb} of ${everBuy.length}</span></div>`;
+        if (line && nS) {
+          const fin = p => !['open', 'live'].includes(rokOutcome(pos, p)), hit = p => ['g', 'y'].includes(rokOutcome(pos, p));
+          const inz = (p, a, b) => p.v.some((x, i) => i >= a && i <= b && x != null && x >= line);
+          const F = src.filter(fin), entered = F.filter(p => inz(p, 1, 14)), by6 = F.filter(p => inz(p, 1, 3));
+          const lik = F.filter(p => p.v.some((x, i) => i >= 1 && x != null && x >= line && (pos !== 'WR' || i === 1 || (p.v[i - 1] != null && p.v[i - 1] >= line))));
+          if (ROK.show === 'all') {
+            if (entered.length) bars += bar(`Entered the hit zone (${line}%+)`, 'Finished players whose odds touched the zone at any game, and how many hit 12+', entered.filter(hit).length, entered.length, null, 'hit');
+            if (pos === 'WR' && lik.length) bars += bar('Reached Likely hit', 'In the zone at Game 4, or for 2+ straight games', lik.filter(hit).length, lik.length, null, 'hit');
+            if (by6.length) bars += bar('In the zone by Game 6', 'Entered the zone in his team\'s first 6 games', by6.filter(hit).length, by6.length, null, 'hit');
+          } else {
+            // one outcome group: how often the zone flagged them (hits) or wrongly flagged them (under 12)
+            const bad = ROK.show === 'r', col = bad ? '#f43f5e' : '#10b981';
+            bars += bar(bad ? 'Entered the zone (false signals)' : 'Caught by the hit zone', bad ? 'Never-12 players whose odds still touched the zone' : 'Of these hits, how many the zone flagged at some point', entered.length, F.length, col, bad ? 'flagged' : 'caught');
+            bars += bar(bad ? 'In the zone by Game 6 (false)' : 'Caught by Game 6', 'Entered the zone in his team\'s first 6 games', by6.length, F.length, col, bad ? 'flagged' : 'caught');
           }
         }
       }
       // chart
       const narrow = (host.clientWidth || 800) < 640;
-      const W = narrow ? 420 : 760, H = narrow ? 300 : 330, L = 34, R = narrow ? 58 : 70, T = 10, B = 28, pw = W - L - R, ph = H - T - B, lo = ROK.ax === 'zoom' ? 40 : 0;
-      const xs = i => L + pw * i / 14, ys = v => T + ph * (1 - (Math.max(v, lo) - lo) / (100 - lo));
+      const W = narrow ? 420 : 760, H = narrow ? 300 : 330, L = 34, R = narrow ? 58 : 70, T = 10, B = 28, pw = W - L - R, ph = H - T - B;
+      const ax = ROK.ax === 'zone' && !line ? 'full' : ROK.ax;   // TE has no zone: show the full axis, keep the choice for WR / RB
+      const lo = ax === 'zoom' ? 40 : ax === 'zone' ? line - 5 : 0, step = ax === 'zone' ? 5 : 10;
+      const vis = ax === 'zone' ? shown.filter(p => p.v.some((x, i) => i >= 1 && x != null && x >= line)) : shown;
+      const xs = i => L + pw * i / 14, ys = v => T + ph * (1 - (v - lo) / (100 - lo));
       let g = '';
-      for (let t = lo; t <= 100; t += 10) g += `<line x1="${L}" x2="${W - R}" y1="${ys(t)}" y2="${ys(t)}" stroke="${C.grid}"/><text x="${L - 6}" y="${ys(t) + 4}" text-anchor="end" font-size="11" fill="${C.sub}">${t}%</text>`;
+      for (let t = lo; t <= 100; t += step) g += `<line x1="${L}" x2="${W - R}" y1="${ys(t)}" y2="${ys(t)}" stroke="${C.grid}"/><text x="${L - 6}" y="${ys(t) + 4}" text-anchor="end" font-size="11" fill="${C.sub}">${t}%</text>`;
       for (let i = 0; i <= 14; i++) if (i === 0 || i % 2 === 1) g += `<text x="${xs(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${C.sub}">${i === 0 ? 'Draft' : 'G' + (i + 3)}</text>`;
       if (line) g += `<rect x="${xs(1)}" y="${ys(100)}" width="${xs(14) - xs(1)}" height="${ys(line) - ys(100)}" fill="${C.zone}"/><line x1="${xs(1)}" x2="${xs(14)}" y1="${ys(line)}" y2="${ys(line)}" stroke="${C.zl}" stroke-width="1.5"/><text x="${xs(14) + 4}" y="${ys(line) + 4}" font-size="11" fill="${C.zl}">${line}% zone</text>`;
       const colOf = p => { if (ROK.sel === p.n + p.yr) return C.hi; if (p.live) { const s = S.get(p).st; return s ? C[s] : C.none; } return C[rokOutcome(pos, p)]; };
-      const ord = shown.slice().sort((a, b) => (S.get(a).now || 0) - (S.get(b).now || 0));
-      const many = shown.length > 16;
+      g += `<clipPath id="rokclip-${pos}"><rect x="${L - 2}" y="${T - 4}" width="${W - L}" height="${ph + 6}"/></clipPath><g clip-path="url(#rokclip-${pos})">`;
+      const ord = vis.slice().sort((a, b) => (S.get(a).now || 0) - (S.get(b).now || 0));
+      const many = vis.length > 16;
       ord.forEach(p => {
         let d = '', pen = false;
         p.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? ' L' : ' M') + xs(i).toFixed(1) + ',' + ys(v).toFixed(1); pen = true; });
@@ -7537,12 +7549,13 @@
           if (p.v[li] != null) g += `<text x="${xs(li) + 5}" y="${ys(p.v[li]) + 4}" font-size="10.5" fill="${c}" opacity="${dim ? 0.3 : 1}">${esc(p.n.split(' ').filter(w => !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w)).slice(-1)[0])}</text>`;
         }
       });
+      g += '</g>';
       const legend = isLive
         ? (line ? `<span><i style="border-color:${C.buy}"></i>Likely hit${pos === 'WR' ? ' (in zone at Game 4, or 2+ straight games)' : ' (in zone)'}</span>` : '') + (pos === 'WR' ? `<span><i style="border-color:${C.watch}"></i>Watch · new (first game in the zone)</span>` : '') + `<span><i style="border-color:${C.none};border-top-style:dashed"></i>Not in zone</span>`
         : `<span><i style="border-color:${C.g}"></i>14+ PPG season</span><span><i style="border-color:${C.y}"></i>12–14</span><span><i style="border-color:${C.r};border-top-style:dashed"></i>Never 12</span>` + (shown.some(p => rokOutcome(pos, p) === 'open') ? `<span><i style="border-color:${C.open};border-top-style:dashed"></i>Still open (class not finished)</span>` : '');
       // list
       const stRank = { buy: 0, watch: 1, '': 2 };
-      const list = shown.slice().sort((a, b) => isLive ? (stRank[S.get(a).st] - stRank[S.get(b).st]) || ((S.get(b).now || 0) - (S.get(a).now || 0)) : a.pk - b.pk || a.yr - b.yr);
+      const list = vis.slice().sort((a, b) => isLive ? (stRank[S.get(a).st] - stRank[S.get(b).st]) || ((S.get(b).now || 0) - (S.get(a).now || 0)) : a.pk - b.pk || a.yr - b.yr);
       const chip = (p, s) => {
         if (p.live) return s.st === 'buy' ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-[#e3f4e6] text-[#1d6b2c] dark:bg-[#173a20] dark:text-[#8fe3a0]">LIKELY HIT</span>` : s.st === 'watch' ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-[#fdf1d6] text-[#8a5a00] dark:bg-[#3a2e12] dark:text-[#f5cf6b]">WATCH · NEW</span>` : '';
         const oc = rokOutcome(pos, p);
@@ -7556,7 +7569,7 @@
           <span class="shrink-0 w-[4.5rem] whitespace-nowrap text-right tabular-nums font-bold">${s.now != null ? s.now + '%' : '—'} <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">${s.trend}</span></span>
           <span class="shrink-0 w-24 text-right">${chip(p, s)}</span></button>`;
       }).join('');
-      const selP = shown.find(p => p.n + p.yr === ROK.sel);
+      const selP = vis.find(p => p.n + p.yr === ROK.sel);
       let readout = '';
       if (selP) {
         const s = S.get(selP), pts = selP.v.map((v, i) => v == null ? null : `${i ? 'G' + (i + 3) : 'Draft'} ${v}%${i && selP.gp[i] != null ? ' (' + selP.gp[i] + '/' + selP.tg[i] + ')' : ''}`).filter(Boolean);
@@ -7570,11 +7583,11 @@
           <label class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Class<br><select data-rok="yr" class="mt-1 text-sm rounded-lg border border-[#d4d9e0] dark:border-[#3a414b] bg-white dark:bg-[#11151a] px-2 py-1"><option value="${yr}"${String(ROK.yr) === String(yr) ? ' selected' : ''}>${yr} (live)</option>${years.map(y => `<option value="${y}"${String(ROK.yr) === String(y) ? ' selected' : ''}>${y}</option>`).join('')}<option value="all"${ROK.yr === 'all' ? ' selected' : ''}>All classes</option></select></label>
           <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Draft capital<div class="flex flex-wrap gap-1 mt-1">${Object.entries(ROK_CAP).map(([k, v]) => pill('cap', k, v[0], ROK.cap === k)).join('')}</div></div>
           <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Show<div class="flex flex-wrap gap-1 mt-1">${Object.entries(SHOW).map(([k, l]) => pill('show', k, l, ROK.show === k)).join('')}</div></div>
-          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Odds axis<div class="flex gap-1 mt-1">${pill('ax', 'full', '0–100%', ROK.ax === 'full')}${pill('ax', 'zoom', '40–100%', ROK.ax === 'zoom')}</div></div>
+          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Odds axis<div class="flex gap-1 mt-1">${pill('ax', 'full', '0–100%', ax === 'full')}${pill('ax', 'zoom', '40–100%', ax === 'zoom')}${line ? pill('ax', 'zone', `Hit zone (${line}%+)`, ax === 'zone') : ''}</div></div>
         </div>
         ${bars ? `<div class="space-y-2.5 max-w-2xl">${bars}</div>` : ''}
         <div class="flex flex-wrap gap-2">${cards.map(c => `<div class="rok-card px-3 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#11151a] text-xs text-[#5d6672] dark:text-[#98a2ae]">${c}</div>`).join('')}</div>
-        ${shown.length ? `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="${pos} rookie 12+ PPG odds by game">${g}</svg>` : `<p class="text-sm text-[#5d6672] dark:text-[#98a2ae] py-6 text-center">${isLive && !STATS.files[yr] ? 'Loading this season’s stats…' : 'No players match these filters.'}</p>`}
+        ${vis.length ? `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="${pos} rookie 12+ PPG odds by game">${g}</svg>` : `<p class="text-sm text-[#5d6672] dark:text-[#98a2ae] py-6 text-center">${isLive && !STATS.files[yr] ? 'Loading this season’s stats…' : 'No players match these filters.'}</p>`}
         <div class="rok-leg flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${legend}</div>
         ${readout}
         <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${ROK_TRACK[pos]} Tap a line or name to highlight it; arrows compare with two games earlier; n/N G = games played / team games.</p>
