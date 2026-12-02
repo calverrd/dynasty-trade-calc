@@ -191,14 +191,16 @@ def build_def(pbp_gz, team_csv=None):
             if isinstance(ft, str) and ft != fb:
                 side(w, ft)["stff" if st else "ff"] += 1
         td = col(r, "td_team")
-        if col(r, "touchdown") == 1 and isinstance(td, str) and td != pos:
-            if st:
-                side(w, td)["sttd"] += 1
-            else:
-                side(w, td)["dtd"] += 1
-                if col(r, "interception") == 1 or col(r, "fumble_lost") == 1:
-                    side(w, pos)["turn"] += 1   # charged to the offense that gave it up: comes out of its D/ST's pa
-        if col(r, "safety") == 1 and not st:
+        if col(r, "touchdown") == 1 and isinstance(td, str) and st:
+            # Kick and punt plays: any TD is a special-teams TD for the team that scored it. On kickoffs posteam is
+            # the receiving team, so a kickoff return TD has td_team == posteam (as does a muffed punt the punting
+            # team recovers in the end zone).
+            side(w, td)["sttd"] += 1
+        elif col(r, "touchdown") == 1 and isinstance(td, str) and td != pos:
+            side(w, td)["dtd"] += 1
+            if col(r, "interception") == 1 or col(r, "fumble_lost") == 1:
+                side(w, pos)["turn"] += 1   # charged to the offense that gave it up: comes out of its D/ST's pa
+        if col(r, "safety") == 1:   # incl. punts blocked out of the end zone and kickoff returners tackled in it
             side(w, d)["sfty"] += 1
         if col(r, "punt_blocked") == 1 or col(r, "field_goal_result") == "blocked" or col(r, "extra_point_result") == "blocked":
             side(w, d)["blk"] += 1
@@ -260,8 +262,32 @@ def build(y):
         sn = sn[sn.game_type == "REG"].merge(pfr2gsis, left_on="pfr_player_id", right_on="pfr_id", how="inner")
         sn = sn.drop_duplicates(["gsis_id", "week"])
         pct = pd.to_numeric(sn.offense_pct, errors="coerce").fillna(0)
+        raw_sn = sn
         sn = pd.DataFrame({"id": sn.gsis_id, "w": sn.week.astype(int), "snp": pd.to_numeric(sn.offense_snaps, errors="coerce").fillna(0),
                            "snpp": (pct * 100 if pct.max() <= 1.5 else pct)})
+        # Games a player was on the field for but never touched the box score (0 targets, 0 carries): the weekly stats
+        # have no row for them, so they'd be left out of games played and every per-game rate. Add them as 0-stat rows.
+        have = set(zip(d.id, d.w))
+        off = sn.snp > 0
+        add = sn[off & pd.Series([(i, w) not in have for i, w in zip(sn.id, sn.w)], index=sn.index)]
+        if len(add):
+            ppos = dict(zip(pl.gsis_id, pl.position))
+            pname = dict(zip(pl.gsis_id, pl.display_name)) if "display_name" in pl.columns else {}
+            src = raw_sn.loc[add.index]
+            apos = [ppos.get(g) if ppos.get(g) in POS else sp for g, sp in zip(src.gsis_id, src.position)]
+            keep = [p in POS for p in apos]
+            src, add = src[pd.Series(keep, index=src.index).values], add[pd.Series(keep, index=add.index).values]
+            apos = [p for p in apos if p in POS]
+            extra = pd.DataFrame({"id": add.id.values, "w": add.w.values,
+                                  "tm": src.team.replace(TEAM).fillna("").values,
+                                  "opp": src.opponent.replace(TEAM).fillna("").values})
+            d = pd.concat([d, extra], ignore_index=True)
+            for c in d.columns:
+                if c not in ("id", "tm", "opp"):
+                    d[c] = d[c].fillna(0)
+            for g, nm, p in zip(src.gsis_id, src.player, apos):
+                meta.setdefault(g, (pname.get(g) or nm, p))
+            print(f"  {y}: added {len(extra)} games played with no box-score stats (0 targets / carries)")
         d = d.merge(sn, on=["id", "w"], how="left")
     except FileNotFoundError:
         d["snp"], d["snpp"] = 0, 0
