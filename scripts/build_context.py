@@ -20,6 +20,21 @@ MIN_ROWS = 100
 FIELDS = ["n", "yr", "rd", "pk", "tm", "tier", "u", "u8", "g", "g8", "gL", "hp", "he", "tags", "bf8", "b3"]
 
 
+# Same pairs as NAME_ALIASES in index.html (FantasyCalc / Sleeper spelling -> KTC spelling), in norm() form;
+# each name maps to its other spellings
+_PAIRS = [("hollywood brown", "marquise brown"), ("chig okonkwo", "chigoziem okonkwo"), ("cameron ward", "cam ward"),
+          ("joshua palmer", "josh palmer"), ("gabe davis", "gabriel davis"), ("mitchell trubisky", "mitch trubisky"),
+          ("nathaniel dell", "tank dell"), ("ken walker", "kenneth walker"), ("joshua dobbs", "josh dobbs"),
+          ("jeffery wilson", "jeff wilson"), ("scotty miller", "scott miller"), ("olabisi johnson", "bisi johnson"),
+          ("kenny gainwell", "kenneth gainwell"), ("matt hibner", "matthew hibner"), ("kc concepcion", "kevin concepcion"),
+          ("jam miller", "jamarion miller")]
+VARIANTS = {}
+for _a, _b in _PAIRS:
+    _a, _b = re.sub(r"[^a-z]", "", _a), re.sub(r"[^a-z]", "", _b)
+    VARIANTS.setdefault(_a, set()).add(_b)
+    VARIANTS.setdefault(_b, set()).add(_a)
+
+
 def norm(s):
     s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
     s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b\.?", "", s)
@@ -67,8 +82,10 @@ def main():
         ppg = json.load(open(os.path.join(ROOT, "ppg.json"), encoding="utf-8"))
         for name, v in ppg.get("players", {}).items():
             key = f"{v.get('pos')}|{norm(name)}"
-            if key in ages:
-                s_, a_ = ages[key]
+            # spelling variants (FantasyCalc / Sleeper vs KTC), so e.g. "josh palmer" finds "Joshua Palmer"'s age
+            hit = next((k for k in [key] + [f"{v.get('pos')}|{x}" for x in VARIANTS.get(norm(name), ())] if k in ages), None)
+            if hit:
+                s_, a_ = ages[hit]
                 vets[key] = a_
                 src[s_] += 1
     except Exception as e:
