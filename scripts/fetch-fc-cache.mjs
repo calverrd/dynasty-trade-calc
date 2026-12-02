@@ -66,12 +66,22 @@ export function buildFile(dynRows, redRows, params, updated) {
   return { updated, params, fields: FIELDS, pickFields: PICK_FIELDS, players, picks };
 }
 
+// One retry on a timeout, network error or 5xx (a 4xx is a real answer); 30 s per try, so one hung request
+// can't use up the job's time before KTC runs
 async function getList(query) {
-  const res = await fetch(`${BASE}?${query}`, { headers: { Accept: "application/json" } });
-  if (!res.ok) throw new Error(`HTTP ${res.status}`);
-  const rows = await res.json();
-  if (!Array.isArray(rows)) throw new Error("not a list");
-  return rows;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      const res = await fetch(`${BASE}?${query}`, { headers: { Accept: "application/json" }, signal: AbortSignal.timeout(30000) });
+      if (!res.ok) { const e = new Error(`HTTP ${res.status}`); e.final = res.status < 500; throw e; }
+      const rows = await res.json();
+      if (!Array.isArray(rows)) throw Object.assign(new Error("not a list"), { final: true });
+      return rows;
+    } catch (e) {
+      if (e.final || attempt >= 2) throw e;
+      console.warn(`retrying ${query} (${e.message})`);
+      await sleep(5000);
+    }
+  }
 }
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
