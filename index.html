@@ -385,26 +385,6 @@
           </div>
           <span class="text-[#5d6672] dark:text-[#98a2ae]">Even = within ±2% · Edge = you get more · Pay = you give more</span>
         </div>
-        <div id="ideaArchRow" class="flex flex-wrap items-center gap-1.5 text-[11px]" title="All-teams modes only: which kinds of teams to look for trades with (the League tab's Contender / Retool / Rebuild tags)">
-          <span class="font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Partners</span>
-          <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]">
-            <button type="button" data-ideaarch="ALL" class="idea-arch-btn px-2.5 py-1 font-semibold cursor-pointer">All</button>
-            <button type="button" data-ideaarch="contender" class="idea-arch-btn px-2.5 py-1 font-semibold cursor-pointer">Contenders</button>
-            <button type="button" data-ideaarch="retool" class="idea-arch-btn px-2.5 py-1 font-semibold cursor-pointer">Retool</button>
-            <button type="button" data-ideaarch="rebuild" class="idea-arch-btn px-2.5 py-1 font-semibold cursor-pointer">Rebuild</button>
-          </div>
-          <span id="ideaArchNote" class="text-[#5d6672] dark:text-[#98a2ae]"></span>
-        </div>
-        <div id="ideaMeRow" class="flex flex-wrap items-center gap-1.5 text-[11px]" title="How the Finder treats your team's timeline when it weighs what each side gets (picks and young players for a rebuild, proven starters for a contender). Auto = the League tab's tag">
-          <span class="font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Your team</span>
-          <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]">
-            <button type="button" data-ideame="auto" class="idea-me-btn px-2.5 py-1 font-semibold cursor-pointer">Auto</button>
-            <button type="button" data-ideame="contender" class="idea-me-btn px-2.5 py-1 font-semibold cursor-pointer">Contender</button>
-            <button type="button" data-ideame="retool" class="idea-me-btn px-2.5 py-1 font-semibold cursor-pointer">Retool</button>
-            <button type="button" data-ideame="rebuild" class="idea-me-btn px-2.5 py-1 font-semibold cursor-pointer">Rebuild</button>
-          </div>
-          <span id="ideaMeNote" class="text-[#5d6672] dark:text-[#98a2ae]"></span>
-        </div>
         <div id="ideaList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
@@ -3160,7 +3140,7 @@
     const pmCurrent = () => (st.pm ? st.pm.extra || P[st.pm.id] : null);
     // players with stats but no KTC / FantasyCalc value (deep backups): a card with only the Stats view
     function openStatsCard(x) {
-      st.pm = { id: null, extra: x, range: st.pm?.range || 30, tab: 'stats', keepTab: st.pm ? (st.pm.extra ? st.pm.keepTab : st.pm.tab) : 'value', season: x.season ?? null };
+      st.pm = { id: null, extra: x, range: st.pm?.range || 30, tab: 'stats', keepTab: st.pm ? (st.pm.extra ? st.pm.keepTab : st.pm.tab) : 'value', season: null };
       document.getElementById('pmHeader').innerHTML = `<div class="flex items-center gap-2 flex-wrap">${posTag(x.pos)}<h3 class="text-base sm:text-lg font-extrabold">${esc(x.name)}</h3></div><div class="text-xs ${MUTED} mt-0.5">${esc(x.team || 'FA')} · not in KTC or FantasyCalc values, so stats only</div>`;
       ['pmStats', 'pmTabs', 'pmValueWrap'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
       document.getElementById('pmStatsWrap')?.classList.remove('hidden');
@@ -3358,7 +3338,6 @@
       }
       if (refreshAutoFit()) { all(); return; }
       renderTradeHistory();
-      if (st.tab === 'about') { try { renderAbout(); } catch (e) {} }   // the Auto pill reads the fit
       syncControls();
     }
     function tradeAssetValue(kind, a) {
@@ -3612,7 +3591,7 @@
         const others = owners.filter(o => o !== curTeam)
           .sort((a, b) => ((fit[b]?.score ?? -1) - (fit[a]?.score ?? -1)) || T[a].n.localeCompare(T[b].n));
         ptSel.innerHTML = `<option value="">Mode: shop one player (all teams)</option><option value="__all">Mode: all my players (all teams)</option>` +
-          others.map(o => `<option value="${esc(o)}">Ideas with: ${esc(T[o].n)}${archTag(o) ? ` · ${archTag(o)}` : ''}${fit[o] ? ` · fit ${fit[o].score}` : ''}</option>`).join('');
+          others.map(o => `<option value="${esc(o)}">Ideas with: ${esc(T[o].n)}${fit[o] ? ` · fit ${fit[o].score}` : ''}</option>`).join('');
         ptSel.value = others.includes(prev) || prev === '__all' ? prev : '';
         pSel.disabled = !!ptSel.value;
         pSel.classList.toggle('opacity-50', !!ptSel.value);
@@ -4914,37 +4893,6 @@
       if (st.ideaTol == null) { try { st.ideaTol = Number(localStorage.getItem('dtc_idea_tol')) || 5; } catch (e) { st.ideaTol = 5; } }
       return [3, 5, 10].includes(st.ideaTol) ? st.ideaTol : 5;
     }
-    // Partners filter (all-teams modes): which archetypes to trade with
-    const IDEA_ARCH_LBL = { contender: 'contending', retool: 'retooling', rebuild: 'rebuilding' };
-    const ideaArch = () => ['contender', 'retool', 'rebuild'].includes(st.ideaArch) ? st.ideaArch : 'ALL';
-    const ideaArchOk = o => ideaArch() === 'ALL' || teamArchetype(o).archetype === ideaArch();
-    const ideaArchTxt = () => ideaArch() === 'ALL' ? '' : ` with ${IDEA_ARCH_LBL[ideaArch()]} teams`;
-    const archTag = o => { const a = teamArchetype(o); return a.archetype === 'neutral' ? '' : a.label; };
-    // Your team's timeline in the Finder: Auto (League tab tag) or set by hand, saved per league
-    const ideaMe = () => { let v = 'auto'; try { v = localStorage.getItem(`dtc_ideame_${activeLeague.id}`) || 'auto'; } catch (e) { /* storage off */ } return ['contender', 'retool', 'rebuild'].includes(v) ? v : 'auto'; };
-    const ideaMeArch = k => ideaMe() !== 'auto' ? ideaMe() : teamArchetype(k).archetype;
-    function syncIdeaMe() {
-      const ps = document.getElementById('ideaPartnerSel'), tk = document.getElementById('ideaTeamSel')?.value;
-      // used where the Finder weighs fit for both teams: one partner, or all your players; shop-one-player follows the Goal menu
-      const off = st.acquire != null || !(ps && ps.value) || !owners.length;
-      document.querySelectorAll('.idea-me-btn').forEach(b => {
-        const on = b.dataset.ideame === ideaMe();
-        b.classList.toggle('bg-blue-600', on && !off); b.classList.toggle('text-white', on && !off);
-        b.disabled = off; b.classList.toggle('opacity-50', off); b.classList.toggle('cursor-pointer', !off);
-      });
-      const n = document.getElementById('ideaMeNote');
-      if (n) n.textContent = !owners.length ? '' : off ? 'Applies to one-partner and all-my-players modes (shop-one-player uses the Goal menu)' : ideaMe() === 'auto' && tk && T[tk] ? `Auto: ${teamArchetype(tk).label} (League tab)` : '';
-    }
-    function syncIdeaArch() {
-      const ps = document.getElementById('ideaPartnerSel'), off = st.acquire != null || !!(ps && ps.value && ps.value !== '__all');
-      document.querySelectorAll('.idea-arch-btn').forEach(b => {
-        const on = b.dataset.ideaarch === ideaArch();
-        b.classList.toggle('bg-blue-600', on && !off); b.classList.toggle('text-white', on && !off);
-        b.disabled = off; b.classList.toggle('opacity-50', off); b.classList.toggle('cursor-pointer', !off);
-      });
-      const n = document.getElementById('ideaArchNote');
-      if (n) n.textContent = off ? (st.acquire != null ? 'Applies to all-teams modes (you\'re targeting one player)' : 'Applies to all-teams modes (one partner picked)') : ideaArch() === 'ALL' ? '' : `${owners.filter(o => o !== (document.getElementById('ideaTeamSel')?.value || ME) && ideaArchOk(o)).length} teams`;
-    }
     function syncIdeaTol() {
       document.querySelectorAll('.idea-tol-btn').forEach(b => {
         const on = Number(b.dataset.ideatol) === ideaTol();
@@ -5031,7 +4979,7 @@
       FIT_POS.forEach(pos => { avg[pos] = rows.reduce((a, x) => a + x.posTotals[pos], 0) / Math.max(1, rows.length); });
       const devOf = key => { const r = rows.find(x => x.o === key); return Object.fromEntries(FIT_POS.map(pos => [pos, r && avg[pos] ? (r.posTotals[pos] - avg[pos]) / avg[pos] : 0])); };
       const dev = { [meKey]: devOf(meKey), [partner]: devOf(partner) };
-      const arch = { [meKey]: ideaMeArch(meKey), [partner]: teamArchetype(partner).archetype };   // your side: the Your team setting
+      const arch = { [meKey]: teamArchetype(meKey).archetype, [partner]: teamArchetype(partner).archetype };
       const n = owners.length;
       // How much an asset helps the team receiving it (giver = the team losing it)
       const fitFor = (id, recvr, giver) => {
@@ -5248,10 +5196,10 @@
       const tKey = document.getElementById('ideaTeamSel')?.value;
       if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">Sync league rosters to generate tailored trade ideas.</div>`; return; }
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL', goal = document.getElementById('ideaGoalSel')?.value || 'closest';
-      const key = [VALUES_REV, tKey, posF, goal, ideaTol(), ideaArch(), ideaMe(), owners.join(',')].join('|');
+      const key = [VALUES_REV, tKey, posF, goal, ideaTol(), owners.join(',')].join('|');
       if (!ALL_IDEAS || ALL_IDEAS.key !== key) {
         const run = ++ALL_RUN;
-        const teams = owners.filter(o => o !== tKey && ideaArchOk(o));   // Partners filter
+        const teams = owners.filter(o => o !== tKey);
         ALL_IDEAS = { key, tKey, teams, done: 0, per: {}, stats: { checked: 0, strict: 0, coin: 0 }, show: 12 };
         const A = ALL_IDEAS;
         const step = () => {
@@ -5270,7 +5218,6 @@
           if (l && ps && ps.value === '__all' && st.acquire == null) drawAllIdeas(l);
           if (A.done < A.teams.length) setTimeout(step, 30);
         };
-        if (!teams.length) { drawAllIdeas(listEl); return; }
         setTimeout(step, 30);
       }
       drawAllIdeas(listEl);
@@ -5289,14 +5236,14 @@
       listEl._ideas = { tKey: A.tKey, top };
       const total = A.teams.length, busy = A.done < total;
       const head = `<div class="col-span-full flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/25 text-xs">
-          <span><strong>All of ${esc(T[A.tKey].n)}'s players, every ${ideaArch() === 'ALL' ? '' : IDEA_ARCH_LBL[ideaArch()] + ' '}team.</strong> ${busy ? `Checked ${A.done} of ${total} teams · ${pool.length} idea${pool.length === 1 ? '' : 's'} so far…` : `Checked all ${total} teams.`} At most 2 ideas per team; best for you first, then the ones they're likeliest to take.</span>
+          <span><strong>All of ${esc(T[A.tKey].n)}'s players, every team.</strong> ${busy ? `Checked ${A.done} of ${total} teams · ${pool.length} idea${pool.length === 1 ? '' : 's'} so far…` : `Checked all ${total} teams.`} At most 2 ideas per team; best for you first, then the ones they're likeliest to take.</span>
           <button type="button" data-clearpartner="1" class="px-2 py-1 rounded-md font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/15 cursor-pointer">✕ Back to one-player mode</button>
         </div>`;
       const nm = arr => arr.map(x => `${P[x.id].name}${x.via && x.via !== 'own' ? ` (${x.via})` : ''}`).join(' + ');
       listEl.innerHTML = head + ideaCardNote(A.stats) + (top.length ? top.map((idea, idx) => `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex flex-col justify-between gap-2">
             <div class="space-y-1">
               <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">${idea.warn && idea.warn.length ? '' : '<span class="text-emerald-600 dark:text-emerald-400" title="Passes the offer check under KTC, FantasyCalc and Blend">✓ </span>'}${esc(idea.type)} · ${esc(T[idea.partner].n)}${archTag(idea.partner) ? ` <span class="normal-case font-semibold text-[#5d6672] dark:text-[#98a2ae]">(${archTag(idea.partner)})</span>` : ''}</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">${idea.warn && idea.warn.length ? '' : '<span class="text-emerald-600 dark:text-emerald-400" title="Passes the offer check under KTC, FantasyCalc and Blend">✓ </span>'}${esc(idea.type)} · ${esc(T[idea.partner].n)}</span>
                 ${ideaGapTag(idea.gapPct, idea.send, idea.recv, T[A.tKey].n)}
               </div>
               <div class="text-xs"><strong>Send:</strong> ${esc(nm(idea.send))}</div>
@@ -5307,14 +5254,13 @@
               ${idea.warn && idea.warn.length ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">⚠ ${esc(idea.warn.join(' · '))}</div>` : ''}
             </div>
             <button type="button" data-loadidea="${idx}" class="w-full py-1.5 rounded-lg text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Load in calculator →</button>
-          </div>`).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${busy ? 'Checking…' : !total ? `No ${IDEA_ARCH_LBL[ideaArch()] || ''} teams in this league right now. Try Partners: All.` : `No trades that both sides would take${ideaArchTxt()} within ±${ideaTol()}%. Try Include close ideas, a wider value window, or Target Pos "Any".`}</div>`)
+          </div>`).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${busy ? 'Checking…' : `No trades that both sides would take within ±${ideaTol()}%. Try Include close ideas, a wider value window, or Target Pos "Any".`}</div>`)
         + (pool.length > top.length ? `<button type="button" data-allmore="1" class="col-span-full py-1.5 rounded-lg text-xs font-bold border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">Show more (${pool.length - top.length} more)</button>` : '');
     }
     function renderTradeIdeas() {
       const listEl = document.getElementById('ideaList');
       const partnerSel = document.getElementById('ideaPartnerSel');
       const partnerKey = partnerSel?.value || '';
-      try { syncIdeaArch(); syncIdeaMe(); } catch (e) { /* league not synced */ }
       if (listEl && st.acquire == null && partnerKey === '__all') { renderAllIdeas(listEl); return; }
       if (listEl && st.acquire == null && partnerKey && T[partnerKey]) {
         const tKey0 = document.getElementById('ideaTeamSel')?.value;
@@ -5327,7 +5273,7 @@
         listEl._ideas = { tKey: tKey0, top };
         const archL = k => teamArchetype(k).label;
         const head = `<div class="col-span-full flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/25 text-xs">
-          <span><strong>Ideas with ${esc(T[partnerKey].n)}</strong> (${esc(archL(partnerKey))}) for ${esc(T[tKey0].n)} (${esc(ideaMe() === 'auto' ? archL(tKey0) : ({ contender: 'Contender', retool: 'Retool', rebuild: 'Rebuild' })[ideaMe()] + ', set by you')}). Only these two rosters. Ranked by how well each side fills its weak positions without opening new holes, and by each team's timeline. Ideas marked ✓ pass the offer check under all three sources; any others are labeled with the source that disagrees.</span>
+          <span><strong>Ideas with ${esc(T[partnerKey].n)}</strong> (${esc(archL(partnerKey))}) for ${esc(T[tKey0].n)} (${esc(archL(tKey0))}). Only these two rosters. Ranked by how well each side fills its weak positions without opening new holes, and by each team's timeline. Ideas marked ✓ pass the offer check under all three sources; any others are labeled with the source that disagrees.</span>
           <button type="button" data-clearpartner="1" class="px-2 py-1 rounded-md font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/15 cursor-pointer">✕ Back to one-player mode</button>
         </div>`;
         listEl.innerHTML = head + ideaCardNote(top._stats) + (top.length ? top.map((idea, idx) => {
@@ -5399,7 +5345,7 @@
       const ideas = [];
 
       owners.forEach(partner => {
-        if (partner === tKey || !ideaArchOk(partner)) return;   // Partners filter
+        if (partner === tKey) return;
         const pt = T[partner];
         if (!pt) return;
 
@@ -5509,7 +5455,7 @@
 
       listEl._ideas = { tKey, top };
       if (!top.length) {
-        listEl.innerHTML = ideaCardNote(top._stats) + `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No matches${ideaArchTxt()} within ±${ideaTol()}% for ${esc(baseP.name)} with this position filter. ${ideaTol() < 10 ? 'Try a wider value window or' : 'Try'} setting Target Pos to "Any".</div>`;
+        listEl.innerHTML = ideaCardNote(top._stats) + `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No matches within ±${ideaTol()}% for ${esc(baseP.name)} with this position filter. ${ideaTol() < 10 ? 'Try a wider value window or' : 'Try'} setting Target Pos to "Any".</div>`;
         return;
       }
 
@@ -5519,7 +5465,7 @@
         return `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex flex-col justify-between gap-2">
           <div class="space-y-1">
             <div class="flex items-center justify-between gap-2">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">${esc(idea.type)} · ${esc(T[idea.partner].n)}${archTag(idea.partner) ? ` <span class="normal-case font-semibold text-[#5d6672] dark:text-[#98a2ae]">(${archTag(idea.partner)})</span>` : ''}</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">${esc(idea.type)} · ${esc(T[idea.partner].n)}</span>
               ${ideaGapTag(g, idea.send, idea.recv, T[tKey].n)}
             </div>
             <div class="text-xs"><strong>Send:</strong> ${esc(idea.send.map(x => `${P[x.id].name}${x.via && x.via !== 'own' ? ` (${x.via})` : ''}`).join(' + '))}</div>
@@ -7574,7 +7520,7 @@
     // WR 75%, RB 80% (picked with classes held out), TE none (too few TEs).
     const ROK = { data: null, loading: false, err: '', yr: null, cap: 'all', ax: 'full', show: 'all', sel: null, cache: {} };
     const ROK_POS = { rookies: 'WR', rbs: 'RB', tes: 'TE' };
-    const ROK_CAP = { all: ['All', p => true], r1: ['Round 1', p => p <= 32], r12: ['Rounds 1–2', p => p <= 64], r2: ['Round 2', p => p > 32 && p <= 64], r3: ['Round 3', p => p > 64 && p <= 100], d3: ['Day 3 / UDFA', p => p > 100] };
+    const ROK_CAP = { all: ['All', p => true], r1: ['Round 1', p => p <= 32], r12: ['Rounds 1–2', p => p <= 64], r2: ['Round 2', p => p > 32 && p <= 64], r3: ['Round 3', p => p > 64 && p <= 100], d3: ['Day 3', p => p > 100] };
     const ROK_TRACK = {
       WR: 'Past classes, each held out: WRs in the Likely hit state hit 12+ PPR PPG about 92% of the time; Watch (first game in the zone, Game 5 on) about 79%. Players just above the 75% line hit 78–94% depending on the week.',
       RB: 'Past classes, each held out: RBs in the zone (80%+) hit 12+ PPR PPG about 87% of the time. RBs who just entered did as well, so RBs have no separate Watch state.',
@@ -7612,13 +7558,11 @@
     function rokLive(pos) {
       const yr = ROK.data.season, f = STATS.files[yr];
       if (!f) return null;
-      const key = pos + '|' + (f.built || '') + '|' + f.weeks + '|' + f.players.length;
+      const key = pos + '|' + (f.built || '') + '|' + f.players.length;
       if (ROK.cache[pos] && ROK.cache[pos].key === key) return ROK.cache[pos].rows;
       const tw = {};
       f.players.forEach(pl => pl.rows.forEach(r => { if (r.w <= 18 && r.tm) (tw[r.tm] = tw[r.tm] || new Set()).add(r.w); }));
-      // TE usage includes snap share: weeks after the newest snap counts would read as 0% snaps, so TEs stop there
-      let snapW = 0; if (pos === 'TE') f.players.forEach(pl => pl.rows.forEach(r => { if ((Number(r.snp) || 0) > 0 && r.w > snapW) snapW = r.w; }));
-      Object.keys(tw).forEach(t => { tw[t] = [...tw[t]].filter(w => pos !== 'TE' || !snapW || w <= snapW).sort((a, b) => a - b).slice(0, 17); });
+      Object.keys(tw).forEach(t => { tw[t] = [...tw[t]].sort((a, b) => a - b).slice(0, 17); });
       const byGid = new Map(f.players.map(pl => [pl.gid, pl]));
       const rows = (ROK.data.r26[pos] || []).map(([gid, n, pk, bk]) => {
         const lp = Math.log(pk < 999 ? pk : 262), v = Array(15).fill(null), gpA = Array(15).fill(null), tgA = Array(15).fill(null);
@@ -7698,12 +7642,11 @@
       let pid = sp ? statsPid(sp.sl, sp) : undefined;
       if (pid == null) {
         const nm = s => String(s || '').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, '').replace(/[^a-z]/g, '');
-        const k = nm(p.n), ka = aliasKey(p.n), all = Array.isArray(P) ? P : Object.values(P);
-        const hit = all.find(x => x && !x.pick && x.pos === pos && nm(x.name) === k) || all.find(x => x && !x.pick && x.pos === pos && aliasKey(x.name) === ka);
+        const k = nm(p.n), hit = (Array.isArray(P) ? P : Object.values(P)).find(x => x && !x.pick && x.pos === pos && nm(x.name) === k);
         if (hit) pid = hit.id;
       }
       if (pid != null && P[pid]) { openPlayerModal(pid); return; }
-      if (p.gid) openStatsCard({ gid: p.gid, name: p.n, pos, team: '', season: p.live ? null : p.yr });   // past players: their rookie season
+      if (p.gid) openStatsCard({ gid: p.gid, name: p.n, pos, team: '' });
     }
     function renderRookieOdds() {
       const pos = ROK_POS[st.tab]; if (!pos) return;
@@ -7712,12 +7655,9 @@
       const yr = ROK.data.season;
       if (!STATS.files[yr] && !STATS.loading[yr]) statsLoad(yr);
       const C = rokColors(), line = ROK.data.line[pos];
-      if (ROK.selPos !== pos) { ROK.sel = null; ROK.selPos = pos; }   // the WR / RB / TE tabs share ROK
       const live = rokLive(pos) || [], hist = rokHist(pos);
       const years = [...new Set(hist.map(p => p.yr))].sort((a, b) => b - a);
-      // "All settled": finished classes only (mixing in this season's live lines or unfinished classes skews the outcome
-      // bars, and live status colors would read as outcome colors)
-      const pool = (ROK.yr === 'all' ? hist.filter(p => p.settled) : String(ROK.yr) === String(yr) ? live : hist.filter(p => String(p.yr) === String(ROK.yr)))
+      const pool = (ROK.yr === 'all' ? hist.concat(live) : String(ROK.yr) === String(yr) ? live : hist.filter(p => String(p.yr) === String(ROK.yr)))
         .filter(p => ROK_CAP[ROK.cap][1](p.pk) && p.v.some(x => x != null));
       const S = new Map(pool.map(p => [p, rokStatus(pos, p)]));
       const isLiveV = String(ROK.yr) === String(yr);
@@ -7744,10 +7684,8 @@
       } else {
         // bars follow class and draft capital (Show only filters the lines): rookie-pick-odds style outcome split and
         // one Profile Buckets style bar for the hit zone, finished players only (open / this season's players left out)
-        // settled classes only: an unfinished class's early 12+ seasons count but its misses can't yet, so it would read 100%
-        const src = pool.filter(p => p.settled), oc = src.map(p => rokOutcome(pos, p));
-        const nS = oc.filter(x => rokHitOc(x) || x === 'r').length, unset = pool.filter(p => !p.live && !p.settled), nO = unset.length;
-        if (nO) { const early = unset.filter(p => rokHitOc(rokOutcome(pos, p))).length; cards.push(`<b>${nO}</b> from classes still open${early ? ` · ${early} already 12+` : ''} (not in the bars)`); }
+        const src = pool, oc = src.map(p => rokOutcome(pos, p)), cnt = x => oc.filter(o => o === x).length;
+        const nS = oc.filter(x => rokHitOc(x) || x === 'r').length, nO = cnt('open');
         const bar = (label, tip, n, d, col, word) => {
           const h = Math.round(100 * n / d);
           col = col || (h >= 40 ? '#10b981' : h >= 20 ? '#84cc16' : h >= 10 ? '#f59e0b' : '#f43f5e');
@@ -7755,10 +7693,10 @@
             <div class="flex-1 max-w-[14rem] rounded-full bg-[#e3e6eb] dark:bg-[#2a3039] overflow-hidden" style="position:relative;height:10px;min-width:6rem"><div style="position:absolute;top:0;bottom:0;left:0;width:${h}%;background:${col};border-radius:9999px"></div></div>
             <span class="text-[11px] font-bold tabular-nums">${h}% ${word}</span><span class="text-[11px] tabular-nums text-[#5d6672] dark:text-[#98a2ae]">${n} of ${d}</span></div>`;
         };
-        if (nS) bars += rokSplit(pos, src, 'How they turned out', n => `${n} finished`, (c, n) => {
+        if (nS) bars += rokSplit(pos, src, 'How they turned out', n => `${n} finished${nO ? ` · ${nO} still open` : ''}`, (c, n) => {
           const top = ROK_TIERS[pos][0]; return `${Math.round(100 * (n - c('r')) / n)}% hit 12+ · ${Math.round(100 * c(top.k) / n)}% ${top.lab}`; });
         if (line && nS) {
-          const fin = p => p.settled, hit = p => rokHitOc(rokOutcome(pos, p));
+          const fin = p => !['open', 'live'].includes(rokOutcome(pos, p)), hit = p => rokHitOc(rokOutcome(pos, p));
           const inz = (p, a, b) => p.v.some((x, i) => i >= a && i <= b && x != null && x >= line);
           const F = src.filter(fin), entered = F.filter(p => inz(p, 1, 14)), by6 = F.filter(p => inz(p, 1, 3));
           const lik = F.filter(p => p.v.some((x, i) => i >= 1 && x != null && x >= line && (pos !== 'WR' || i === 1 || (p.v[i - 1] != null && p.v[i - 1] >= line))));
@@ -7773,22 +7711,19 @@
       const ax = ROK.ax === 'zone' && !line ? 'full' : ROK.ax;   // TE has no zone: show the full axis, keep the choice for WR / RB
       const lo = ax === 'zoom' ? 40 : ax === 'zone' ? line - 5 : 0, step = ax === 'zone' ? 5 : 10;
       const vis = ax === 'zone' ? shown.filter(p => p.v.some((x, i) => i >= 1 && x != null && x >= line)) : shown;
-      if (ax === 'zone') cards[0] = `<b>${vis.length}</b> reached the hit zone · of ${shown.length} shown`;
       const xs = i => L + pw * i / 14, ys = v => T + ph * (1 - (v - lo) / (100 - lo));
       let g = '';
       for (let t = lo; t <= 100; t += step) g += `<line x1="${L}" x2="${W - R}" y1="${ys(t)}" y2="${ys(t)}" stroke="${C.grid}"/><text x="${L - 6}" y="${ys(t) + 4}" text-anchor="end" font-size="11" fill="${C.sub}">${t}%</text>`;
       for (let i = 0; i <= 14; i++) if (i === 0 || i % 2 === 1) g += `<text x="${xs(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${C.sub}">${i === 0 ? 'Draft' : 'G' + (i + 3)}</text>`;
       if (line) g += `<rect x="${xs(1)}" y="${ys(100)}" width="${xs(14) - xs(1)}" height="${ys(line) - ys(100)}" fill="${C.zone}"/><line x1="${xs(1)}" x2="${xs(14)}" y1="${ys(line)}" y2="${ys(line)}" stroke="${C.zl}" stroke-width="1.5"/><text x="${xs(14) + 4}" y="${ys(line) + 4}" font-size="11" fill="${C.zl}">${line}% zone</text>`;
-      const selOn = vis.some(p => p.n + p.yr === ROK.sel);   // the selected player is on the chart (else nothing dims)
-      const colOf = p => { if (selOn && ROK.sel === p.n + p.yr) return C.hi; if (p.live) { const s = S.get(p).st; return s ? C[s] : C.none; } return C[rokOutcome(pos, p)]; };
+      const colOf = p => { if (ROK.sel === p.n + p.yr) return C.hi; if (p.live) { const s = S.get(p).st; return s ? C[s] : C.none; } return C[rokOutcome(pos, p)]; };
       g += `<clipPath id="rokclip-${pos}"><rect x="${L - 2}" y="${T - 4}" width="${W - L}" height="${ph + 6}"/></clipPath><g clip-path="url(#rokclip-${pos})">`;
       const ord = vis.slice().sort((a, b) => (S.get(a).now || 0) - (S.get(b).now || 0));
       const many = vis.length > 16;
       ord.forEach(p => {
         let d = '', pen = false;
         p.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? ' L' : ' M') + xs(i).toFixed(1) + ',' + ys(v).toFixed(1); pen = true; });
-        const sel = selOn && ROK.sel === p.n + p.yr, dim = selOn && !sel, c = colOf(p), oc = rokOutcome(pos, p);
-        g += `<path d="${d}" fill="none" stroke="transparent" stroke-width="12" stroke-linejoin="round" stroke-linecap="round" data-rk="${esc(p.n + p.yr)}" style="cursor:pointer"/>`;   // tap target
+        const sel = ROK.sel === p.n + p.yr, dim = ROK.sel && !sel, c = colOf(p), oc = rokOutcome(pos, p);
         g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sel ? 3.5 : 1.7}" stroke-linejoin="round" stroke-linecap="round"${oc === 'r' || oc === 'open' || (p.live && !S.get(p).st) ? ' stroke-dasharray="5 4"' : ''} opacity="${dim ? 0.15 : 0.9}" data-rk="${esc(p.n + p.yr)}" style="cursor:pointer"><title>${esc(p.n)} · #${p.pk < 999 ? p.pk : 'UDFA'} · ${p.yr}</title></path>`;
         if (!many || sel || (p.live && S.get(p).st)) {
           const s = S.get(p), li = s.last >= 1 ? s.last : 0;
@@ -7811,22 +7746,22 @@
         const s = S.get(p), id = p.n + p.yr, on = ROK.sel === id;
         return `<button type="button" data-rk="${esc(id)}" class="w-full text-left flex items-center gap-2 py-1.5 px-2 border-b border-[#eef0f3] dark:border-[#232931] text-xs sm:text-sm ${on ? 'bg-[#eef4ff] dark:bg-[#1c2a40]' : ''}">
           <span class="min-w-0 flex-1 truncate"><span class="font-semibold">${esc(p.n)}</span> <span class="text-[#5d6672] dark:text-[#98a2ae]">#${p.pk < 999 ? p.pk : 'UDFA'}${ROK.yr === 'all' ? ' · ' + p.yr : ''}</span>${p.bk ? ` <span class="hidden sm:inline px-1 rounded text-[10.5px] bg-[#f1f3f6] dark:bg-[#232931] text-[#5d6672] dark:text-[#98a2ae]" title="Profile Bucket (pre-draft)">${esc(p.bk)}</span>` : ''}</span>
-          <span class="shrink-0 tabular-nums text-[#5d6672] dark:text-[#98a2ae]" title="Games played / team games">${s.gp != null ? s.gp + '/' + s.tg + ' G' : (gi => gi >= 1 ? p.gp[gi] + '/' + p.tg[gi] + ' G' : '—')(p.gp.reduce((a, x, i) => x != null ? i : a, -1))}</span>
-          <span class="shrink-0 w-[4.5rem] whitespace-nowrap text-right tabular-nums font-bold">${s.now != null ? s.now + '%' : '—'} <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">${p.live && s.last < 1 ? '<span title="Fewer than 2 games played: draft-capital odds">draft</span>' : s.trend}</span></span>
+          <span class="shrink-0 tabular-nums text-[#5d6672] dark:text-[#98a2ae]" title="Games played / team games">${s.gp != null ? s.gp + '/' + s.tg + ' G' : '—'}</span>
+          <span class="shrink-0 w-[4.5rem] whitespace-nowrap text-right tabular-nums font-bold">${s.now != null ? s.now + '%' : '—'} <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">${s.trend}</span></span>
           <span class="shrink-0 w-24 text-right">${chip(p, s)}</span></button>`;
       }).join('');
       const selP = vis.find(p => p.n + p.yr === ROK.sel);
       let readout = '';
       if (selP) {
         const s = S.get(selP), pts = selP.v.map((v, i) => v == null ? null : `${i ? 'G' + (i + 3) : 'Draft'} ${v}%${i && selP.gp[i] != null ? ' (' + selP.gp[i] + '/' + selP.tg[i] + ')' : ''}`).filter(Boolean);
-        readout = `<div class="text-xs text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><b>${esc(selP.n)}</b> · #${selP.pk < 999 ? selP.pk : 'UDFA'} · ${selP.yr}${selP.bk ? ' · ' + esc(selP.bk) : ''}${!selP.live && selP.best != null ? ' · best ' + selP.best + (pos === 'TE' ? ' PPG (1.5 TEP)' : ' PPR PPG') : ''} · now ${s.now}% ${s.trend}<br>${pts.join(' · ')}</div>`;
+        readout = `<div class="text-xs text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><b>${esc(selP.n)}</b> · #${selP.pk < 999 ? selP.pk : 'UDFA'} · ${selP.yr}${selP.bk ? ' · ' + esc(selP.bk) : ''}${!selP.live && selP.best != null ? ' · best ' + selP.best + ' PPR PPG' : ''} · now ${s.now}% ${s.trend}<br>${pts.join(' · ')}</div>`;
       }
       host.innerHTML = `<style>.rok-card>b{font-size:14px;margin-right:4px;color:#1a1f26}.dark .rok-card>b{color:#e8ecf1}.rok-leg i{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:6px}</style><div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-3 sm:p-4 space-y-3">
         <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2 class="text-base sm:text-lg font-extrabold">${pos} rookies: odds of a 12+ PPG season, week by week</h2>
           <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#eef4ff] text-[#1e4fbf] dark:bg-[#1c2a40] dark:text-[#93b8ff]">Preview · final re-check Jan 11</span></div>
         <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${pos === 'TE' ? '12+ PPG in any season (PPR with 1.5 points per TE catch; tiers 12 / 14 / 17).' : pos === 'RB' ? '12+ PPR PPG in any of Years 1–3 (tiers 12 / 15 / 18).' : '12+ PPR PPG in any of Years 1–3 (tiers 12 / 14).'} Draft = draft capital only; from Game 4 (his team's 4th game) the odds add usage${pos === 'RB' ? ' per game played' : ' per team game and games played'}. Past classes show what the chart said at the time (each class held out of the fit), colored by how the player turned out.</p>
         <div class="flex flex-wrap gap-x-4 gap-y-2 items-end">
-          <label class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Class<br><select data-rok="yr" class="mt-1 text-sm rounded-lg border border-[#d4d9e0] dark:border-[#3a414b] bg-white dark:bg-[#11151a] px-2 py-1"><option value="${yr}"${String(ROK.yr) === String(yr) ? ' selected' : ''}>${yr} (live)</option>${years.map(y => `<option value="${y}"${String(ROK.yr) === String(y) ? ' selected' : ''}>${y}</option>`).join('')}<option value="all"${ROK.yr === 'all' ? ' selected' : ''}>All settled classes</option></select></label>
+          <label class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Class<br><select data-rok="yr" class="mt-1 text-sm rounded-lg border border-[#d4d9e0] dark:border-[#3a414b] bg-white dark:bg-[#11151a] px-2 py-1"><option value="${yr}"${String(ROK.yr) === String(yr) ? ' selected' : ''}>${yr} (live)</option>${years.map(y => `<option value="${y}"${String(ROK.yr) === String(y) ? ' selected' : ''}>${y}</option>`).join('')}<option value="all"${ROK.yr === 'all' ? ' selected' : ''}>All classes</option></select></label>
           <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Draft capital<div class="flex flex-wrap gap-1 mt-1">${Object.entries(ROK_CAP).map(([k, v]) => pill('cap', k, v[0], ROK.cap === k)).join('')}</div></div>
           <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Show<div class="flex flex-wrap gap-1 mt-1">${Object.entries(SHOW).map(([k, l]) => pill('show', k, l, ROK.show === k)).join('')}</div></div>
           <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Odds axis<div class="flex gap-1 mt-1">${pill('ax', 'full', '0–100%', ax === 'full')}${pill('ax', 'zoom', '40–100%', ax === 'zoom')}${line ? pill('ax', 'zone', `Hit zone (${line}%+)`, ax === 'zone') : ''}</div></div>
@@ -7855,8 +7790,6 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 2', 'Trade Idea Finder: a Partners filter (All / Contenders / Retool / Rebuild, the League tab\'s tags) for the all-teams modes; each partner\'s tag shows in the partner list and on idea cards. A Your team setting (Auto / Contender / Retool / Rebuild, saved per league) sets how the one-partner and all-my-players modes weigh what you get.'],
-      ['Dec 2', 'Rookies weekly odds and About fixes (from a code review): the outcome bars count finished classes only (an unfinished class showed 100% hit), and "All settled classes" replaces the all-classes mix; a player picked on one tab no longer dims every line on another; the Hit zone axis count matches the chart; past players open on their rookie season; rookies with under 2 games say their odds are the draft read; TE weeks wait for snap counts; About rules updated (FC TE premium, KTC + FC consensus, Blend legs on Auto, draft order rules, Tier Grid, badges at 25 and under, new weekly odds row) with FC history and stats week pills.'],
       ['Dec 2', 'Draft and Profile Buckets fixes (from a code review): Draft — Apes projects the non-playoff teams by lowest Max PF and the playoff field after them; ties count as half a win; the Lottery button always runs a draw; estimates for unpriced rookies use the active value source; LFFL\'s veteran pool no longer shows old draft-profile odds or counts in the tier runout; live drafts no longer redraw every second; replay to the end resumes live sync; switching leagues starts the board fresh; spelling variants (KC / Kevin Concepcion) count as one player. Profile Buckets — owners, live values, + Calc and Offer now work for players the sheet spells differently; a TE never takes a WR bucket; the player card and My roster show the real repeat %; built-in rates match the sheet; Compare ranks rookies and veterans separately; 1QB leagues guess QB buckets on superflex values; the matrix search keeps the phone keyboard open.'],
       ['Dec 2', 'Scout fixes (from a code review): Scout now draws when you open it, so it no longer shows stale "Loading…" or missing usage / BREAKOUT rows after starting on another tab; depth charts open the right player after switching leagues; injury fill-ins ignore IR and taxi players and name the bench player when a flex starter slides over; the playoff planner keeps trades open through Monday night of the deadline week and closed after the season; Compete handcuffs skip backs on IR / PUP / suspended; drop suggestions never come from an IR or taxi player taking a lineup spot; BREAKOUT on a row lifts its odds; Movers percentages use the same value scale as the change; no "Starts for you" for players with no games or 2+ missed games.'],
       ['Dec 2', 'Stats tab fixes (from a code review): heat colors rank each player against everyone at his position, so searching or filtering to free agents / your team no longer changes them; negative EPA/G and 0-INT QBs get colors; ± xFP needs 4+ games that have xFP; the Usage Chart on xFP/G compares PPG over the same weeks as xFP; the Breakout profile filter and Scout\'s BREAKOUT chip use one rule; Waiver Breakouts searches every free agent; taps pick the highlighted dot; Schedule Edge counts today\'s games in "This week" and skips RBs on IR / PUP / suspended; the search box keeps the phone keyboard open. Stats build: games a player was on the field but had no targets or carries now count as games played; kickoff return TDs and punt safeties count for D/ST.'],
@@ -7899,35 +7832,30 @@
     function renderAbout() {
       const box = document.getElementById('aboutStatus'), body = document.getElementById('aboutRulesBody');
       if (!box || !body) return;
-      const dash = '—', day = d => { try { if (!d) return dash; const s = String(d); return new Date(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + 'T12:00:00Z' : s).toLocaleDateString([], { month: 'short', day: 'numeric' }); } catch (e) { return dash; } };   // date-only strings: noon UTC, so Central time doesn't show the day before
+      const dash = '—', day = d => { try { return d ? new Date(d).toLocaleDateString([], { month: 'short', day: 'numeric' }) : dash; } catch (e) { return dash; } };
       const synced = owners.length > 0;
       const pill = (k, v, tip) => `<span class="px-2 py-1 rounded-full border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216]"${tip ? ` title="${esc(tip)}"` : ''}><span class="text-[#5d6672] dark:text-[#98a2ae]">${k}</span> <strong>${v}</strong></span>`;
-      const draftRule = l => { const r = LEAGUE_RULES[l.id] || {};
-        if (l.draftOrder === 'maxpf') return 'lowest Max PF first among non-playoff teams, then the playoff field';
-        if (r.bracket) return 'Toilet Bowl for 1.01–1.04, then the playoff field worst-first (bracket results pin slots)';
-        return (r.quota ? 'teams outside the division playoff quotas first, ' : '') + (l.draftLottery ? 'standings + weighted lottery' : 'standings'); };
+      const draftRule = l => l.draftOrder === 'maxpf' ? 'lowest Max PF first' : l.draftLottery ? 'standings + weighted lottery' : 'standings';
       const hist = HISTORY && HISTORY.dates ? Math.min(30, HISTORY.dates.length) : null;
       const lg = activeLeague || {};
       const fmtLg = synced ? `${esc(lg.name || 'League')} · ${lg.numTeams || dash}T · ${useSfValues(lg) ? (lg.isSf ? 'SF' : '1-QB, SF values') : '1-QB'}${lg.tep ? ` · ${lg.tep} TEP` : ''}` : dash;
       const auto = src => { try { return autoAdjFor(src).k.toFixed(2); } catch (e) { return dash; } };
       box.innerHTML = [
-        pill('KTC', P.length && KTC_UPDATED_AT ? day(KTC_UPDATED_AT) : P.length && KTC_SOURCE === 'local' ? 'saved copy' : P.length && KTC_SOURCE === 'manual' ? 'pasted' : dash, 'Last KTC update loaded (ktc.json, or your saved / pasted copy)'),
+        pill('KTC', P.length && KTC_UPDATED_AT ? day(KTC_UPDATED_AT) : dash, 'Last KTC update loaded (ktc.json)'),
         pill('FC', P.length && FC_UPDATED ? day(FC_UPDATED) : dash, 'Last FantasyCalc cache loaded (data/fc)'),
         pill('Local history', hist == null ? dash : `${hist} / 30 days`, 'Days of KTC snapshots in ktc-history.json; native 7d trends need 7, 30d trends need 30'),
-        pill('FC history', FC_HISTORY && FC_HISTORY.dates ? `${Math.min(30, FC_HISTORY.dates.length)} / 30 days` : dash, 'Days of FantasyCalc snapshots in fc-history.json (1QB values since Dec 1)'),
-        pill('Stats', STATS.index && STATS.files[STATS.index.current] ? `Week ${STATS.files[STATS.index.current].weeks}` : dash, 'Latest week in this season\'s stats file (nflverse)'),
         pill('League', fmtLg),
         pill('Draft', synced ? draftRule(lg) : dash),
-        pill('Auto', synced ? `KTC ×${auto('ktc')} · FC ×${auto('fc')} · Blend: each leg at its own` : dash, st.adjAuto ? 'Auto values for this league' : `Auto values for this league (you're on manual ×${Number(st.adj).toFixed(2)})`)
+        pill('Auto', synced ? `KTC ×${auto('ktc')} · FC ×${auto('fc')} · Blend ×${auto('blend')}` : dash, st.adjAuto ? 'Auto values for this league' : `Auto values for this league (you're on manual ×${Number(st.adj).toFixed(2)})`)
       ].join('');
       const leaguesDraft = (savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).map(l => `${esc(l.name || l.id)}: ${draftRule(l)}`).join(' · ');
       const R = [
-        ['Values', 'KTC from ktc.json (daily); FantasyCalc from a daily 12-team cache, rank-matched onto KTC\'s scale; FC TEs get FantasyCalc\'s own flat TE premium (×1.149 at 0.5 TEP, ×1.29 at 1.0)', 'Every tab'],
+        ['Values', 'KTC from ktc.json (daily); FantasyCalc from a daily 12-team cache, rank-matched onto KTC\'s scale; FC TEs get the TE lift KTC gives that player', 'Every tab'],
         ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
         ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two', 'Calculator, Finder'],
-        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · FC ×0.15, moved toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor (its own ×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer, applies only when you set Blend by hand; math below)', 'Calculator, Finder, League'],
+        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · Blend ×0.50 · FC ×0.15, moved toward the league fit as uneven trades come in; Blend never below ×0.40, or ×0.50 in leagues that start 8 or fewer (math below)', 'Calculator, Finder, League'],
         ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
-        ['Consensus caps', 'KTC and FantasyCalc vote (Blend doesn\'t). Both say you lose → Coin flip at best. One says you lose by more than Fair → Lean yes at best ("split market"). Value line uses the median when sources split', 'Card, Finder'],
+        ['Consensus caps', '2–3 sources say you lose → Coin flip at best. 1 source says you lose by more than Fair → Lean yes at best. Value line uses the median when sources split', 'Card, Finder'],
         ['2-year edge', 'Adjusted values, today and in 2 years. Players: value × the share of market value players that age kept 2 years later in DynastyProcess history 2020–2024 (fades from ~23 for RBs, ~26 for WRs and TEs, ~31 for QBs; thin old ages follow a smooth decay; 21–22 get 3% / 1%). Picks: the next draft held flat, later years rise to today\'s next-draft pick at the same round and tier', 'Card, Finder, Est. in 2 yrs, Finder rebuild sort'],
         ['Roster spots', 'Only when the roster is full: up to −6 pts for a forced cut, up to +6 for opening a spot (top free agents)', 'Card, Finder, Scout cut check'],
         ['This-season lineup', (() => { const ls = synced ? lineupScale() : null; return `Best lineup on FantasyCalc redraft value, % change × timeline weight × 0.6, scaled by how much this league's weekly scores swing (0.178 ÷ CV, Apes' real CV; ${ls ? (ls.cv ? `this league ×${ls.k.toFixed(2)}, CV ${ls.cv.toFixed(3)} from ${ls.weeks} weeks` : `this league ×${ls.k.toFixed(2)} until 3 weeks of matchups load`) : 'Start-7 ×0.80 until matchups load'}). An empty starting slot counts at the waiver level, not 0: the 2nd-best unrostered player at that position, or the replacement-rank player (teams × starting slots + half a team) when free agents have no redraft value`; })(), 'Card, Finder'],
@@ -7943,25 +7871,24 @@
         ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation)', 'League'],
         ['Playoff trend', 'Opened on the League tab. Each week from Week 3: records and points rebuilt from Sleeper\'s matchups (commissioner overrides and the median game counted), today\'s rosters for Win Now, 500 runs; the last point is the card\'s 2,000-run number. Off if the rebuilt records don\'t match Sleeper\'s standings', 'League'],
         ['My roster (buckets)', 'Your players by position and bucket, from the same bucket lookup as the trade card; est. = not in the bucket sheet, placed by value tier', 'Profile Buckets'],
-        ['Rookie weekly odds', 'Chart at the top of the WR / RB / TE tabs: odds of a 12+ PPG season (WR / RB Years 1–3, TE any season) from draft capital and usage after each team game from Game 4 (2+ games played). Past classes from data/rookie-odds.json (each class held out of its own fit); this season scored from this season\'s stats. Hit zone WR 75%+ (Likely hit = in at Game 4 or 2+ straight games; Watch · new = first game in) and RB 80%+; TE has none. Outcome bars count finished classes only. Preview until the Jan 11 re-check', 'Rookies'],
         ['Rookie odds checkpoints', 'Model B odds from signals.json at the checkpoints that exist: WR Wk 4 → Wk 8, RB Wk 4 → Wk 8 → Now, TE Wk 8 → Now (current class only)', 'Rookies'],
         ['± xFP', 'Full-PPR points per game minus xFP/G (standard PPR so league bonuses don\'t skew it). ▲ / ▼ at ±3 and 20%+ of xFP/G; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ xFP/G', 'Stats'],
-        ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on KTC\'s scale; on FantasyCalc, players are placed by FantasyCalc\'s own value mapped onto that scale', 'Chart'],
+        ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on the matched scale; chips show raw FC on FC', 'Chart'],
         ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick`, 'Calculator, Chart, League'],
         ['Draft order', leaguesDraft + ((savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
-        ['Buckets', 'Rates from data/bucket-stats.json; Small sample = 5–14 players; under 5 uses tier-wide rates. Bucket badges show for players 25 and under (the player card keeps the bar)', 'Player popup, drawer, Profile Buckets'],
+        ['Buckets', 'Rates from data/bucket-stats.json; Small sample = 5–14 players; under 5 uses tier-wide rates', 'Player popup, drawer, Profile Buckets'],
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values"', 'League'],
         ['Playoff paths', 'From the same 2,000 simulated seasons: playoff odds if a team wins or loses next week, and if it wins out (shown when 20+ seasons take that path, else "needs … + help"); 5–95% teams, plus "In / Out in every simulation" at the ends', 'League'],
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Role change: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
         ['Draft Board', 'Each open pick shows its value in the active source and Elite / Starter / Bust odds (the pick-odds table for this league\'s format); in a lottery league the lottery picks show the average over where the lottery can send them. Lottery: the exact odds per team and a one-draw simulator; What-if: tap two teams to swap slots. Picks move with their original team; both orders stay in your browser', 'Draft Board'],
         ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G at your position\'s redraft-per-xFP rate). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
-        ['Injury fill-ins', 'Top of Scout (synced): your starters (best lineup by rest-of-season value, dynasty value if not loaded) who are Out, on IR, PUP, suspended (red) or Doubtful (amber), never Questionable. Each shows who steps in on the Sleeper depth chart (MY / FA / owner): the next healthy player behind him, or for a WR the first healthy receiver outside the top 3, who moves into 3-WR sets and the 3 free agents at his position (not on bye) with the most usage over the last 4 games (2+ games played) (WOPR for WR / TE, xFP/G for RB / QB) with next game\'s Schedule Edge rank. Collapses to one line when everyone is healthy. IR and taxi players are never starters or fill-ins; when a flex starter slides over to cover, the bench player who fills the flex is named', 'Scout & Waivers'],
+        ['Injury fill-ins', 'Top of Scout (synced): your starters (best lineup by rest-of-season value, dynasty value if not loaded) who are Out, on IR, PUP, suspended (red) or Doubtful (amber), never Questionable. Each shows who steps in on the Sleeper depth chart (MY / FA / owner): the next healthy player behind him, or for a WR the first healthy receiver outside the top 3, who moves into 3-WR sets and the 3 free agents at his position (not on bye) with the most usage over the last 4 games (2+ games played) (WOPR for WR / TE, xFP/G for RB / QB) with next game\'s Schedule Edge rank. Collapses to one line when everyone is healthy', 'Scout & Waivers'],
         ['Playoff schedule', 'Scout (synced): your starters (long-term injured left out) for your league\'s playoff weeks, each graded by the opponent\'s Schedule Edge rank vs his position (1 = easiest; Raw FPA or PAE as set in Schedule Edge, season form); DEF rows use the D/ST ranking. A bottom-8 matchup or a bye is a tough spot, with fixes in order: your bench (top-16 matchup that week), free agents (top-10, ranked by last-4 usage), then other teams\' players (top-8, highest value first) only while trades are open: through the end of the deadline week, never when the commissioner has turned trading off', 'Scout & Waivers'],
         ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (slots 1–4) or by team (QB, RB, LWR, RWR, SWR, TE). WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest. 🧲 = the first healthy (not Out / IR) unrostered back behind an injured or 27+ RB1 (replaced Backfield Stash Alerts)', 'Scout & Waivers'],
         ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 2016) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
-        ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff, in Sleeper depth-chart order with injury tags), WR 3, TE 1. QB / WR / TE starters = most pass attempts / snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Your players in blue (plus any other players of yours there), free agents in green with FA. RBs on IR / PUP / NFI / suspended are skipped', 'Stats → Schedule Edge'],
-        ['Usage Chart', 'x = usage, y = points per game in your league\'s scoring. WR/TE: WOPR (default), target share or xFP/G; RB: xFP/G only (WOPR ignores carries). Usage averages every game played. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game). Line = least-squares fit; below it = buy-low, above = sell-high. Dashed lines = 25th / 50th / 75th / 90th percentile of usage. Rookies only: shows first-year players (Sleeper years_exp 0; before that field is in data/sleeper-names.json, this year\'s drafted class), with the line still fit on everyone. Waiver Breakouts (synced leagues): last 4 weeks on WOPR (RB: xFP/G), free agents at or above median usage and below the line, most below first; if none, free agents above the 25th-percentile line and below the trend line; if still none, the 5 highest-usage free agents. Picked over a Trinity-style score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon. Weeks: Season, Last 4 or Custom (any range); on xFP/G, PPG uses the same weeks as xFP (it can publish a week after the box scores)', 'Stats → Usage Chart'],
+        ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff, in Sleeper depth-chart order with injury tags), WR 3, TE 1. QB / WR / TE starters = most pass attempts / snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Your players in blue (plus any other players of yours there), free agents in green with FA', 'Stats → Schedule Edge'],
+        ['Usage Chart', 'x = usage, y = points per game in your league\'s scoring. WR/TE: WOPR (default), target share or xFP/G; RB: xFP/G only (WOPR ignores carries). Usage averages every game played. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game). Line = least-squares fit; below it = buy-low, above = sell-high. Dashed lines = 25th / 50th / 75th / 90th percentile of usage. Rookies only: shows first-year players (Sleeper years_exp 0; before that field is in data/sleeper-names.json, this year\'s drafted class), with the line still fit on everyone. Waiver Breakouts (synced leagues): last 4 weeks on WOPR (RB: xFP/G), free agents at or above median usage and below the line, most below first; if none, free agents above the 25th-percentile line and below the trend line; if still none, the 5 highest-usage free agents. Picked over a Trinity-style score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon', 'Stats → Usage Chart'],
         ['Stats search', 'Typing a name shows every player with 1+ game in the view, whatever the Min games setting (it greys out while you search)', 'Stats'],
         ['Waiver schedule chip', 'Sched #N on each Waiver Scanner row = that player\'s NFL team\'s Schedule Edge rank at his position for the next 4 weeks (1 = easiest; green = top 8, red = bottom 8), in your league\'s scoring and the Schedule Edge metric', 'Scout & Waivers'],
         ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points on 99.8% of player-weeks); yardage bonuses are ranges and don\'t stack', 'Stats']
@@ -7971,8 +7898,7 @@
           <div class="flex items-baseline justify-between gap-2"><span class="font-bold">${r[0]}</span><span class="shrink-0 text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${r[2]}</span></div>
           <div class="break-words">${r[1]}</div></div>`).join('');
       const chg = document.getElementById('aboutChanges');
-      const MON = { Jan: 1, Feb: 2, Mar: 3, Apr: 4, May: 5, Jun: 6, Jul: 7, Aug: 8, Sep: 9, Oct: 10, Nov: 11, Dec: 12 }, dkey = d => { const [m, x] = String(d).split(' '); return (MON[m] || 0) * 100 + (Number(x) || 0); };
-      if (chg && !chg.childElementCount) chg.innerHTML = ABOUT_CHANGES.map((e, i) => [e, i]).sort((a, b) => dkey(b[0][0]) - dkey(a[0][0]) || a[1] - b[1]).map(x => x[0]).map(([d, t]) => `<li class="flex gap-2"><span class="shrink-0 w-12 font-semibold text-[#5d6672] dark:text-[#98a2ae]">${d}</span><span>${esc(t)}</span></li>`).join('');
+      if (chg && !chg.childElementCount) chg.innerHTML = ABOUT_CHANGES.map(([d, t]) => `<li class="flex gap-2"><span class="shrink-0 w-12 font-semibold text-[#5d6672] dark:text-[#98a2ae]">${d}</span><span>${esc(t)}</span></li>`).join('');
       body.innerHTML = R.map(r => `<tr><th scope="row" class="about-pin px-2.5 py-2 font-bold">${r[0]}</th><td class="px-2.5 py-2">${r[1]}</td><td class="px-2.5 py-2 text-[#5d6672] dark:text-[#98a2ae]">${r[2]}</td></tr>`).join('');
     }
     // ============================================================================
@@ -9080,18 +9006,6 @@
         if (!e.target.closest('[data-ideacoin]')) return;
         st.ideaCoin = !st.ideaCoin; renderTradeIdeas();
       });
-      try { st.ideaArch = localStorage.getItem('dtc_idea_arch') || 'ALL'; } catch (e) { st.ideaArch = 'ALL'; }
-      document.querySelectorAll('.idea-me-btn').forEach(b => b.addEventListener('click', () => {
-        if (b.disabled) return;
-        try { localStorage.setItem(`dtc_ideame_${activeLeague.id}`, b.dataset.ideame); } catch (e) {}
-        syncIdeaMe(); renderTradeIdeas();
-      }));
-      document.querySelectorAll('.idea-arch-btn').forEach(b => b.addEventListener('click', () => {
-        if (b.disabled) return;
-        st.ideaArch = b.dataset.ideaarch;
-        try { localStorage.setItem('dtc_idea_arch', st.ideaArch); } catch (e) {}
-        syncIdeaArch(); renderTradeIdeas();
-      }));
       document.querySelectorAll('.idea-tol-btn').forEach(b => b.addEventListener('click', () => {
         st.ideaTol = Number(b.dataset.ideatol);
         try { localStorage.setItem('dtc_idea_tol', String(st.ideaTol)); } catch (e) {}
