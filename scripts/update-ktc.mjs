@@ -11,7 +11,7 @@
 // Fails (non-zero exit) if every step comes up short, so a bad scrape
 // never overwrites good data.
 
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync, renameSync } from "node:fs";
 
 const URL = "https://keeptradecut.com/dynasty-rankings";
 const POOL_URL = "https://keeptradecut.com/dynasty-rankings/player-pool";
@@ -25,6 +25,18 @@ const DRAFT_OUT = "draft_latest.json";
 const DRAFT_CSV = "https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv";
 const HISTORY_DAYS = 120;
 const MIN_PLAYERS = 300;
+const MIN_VALUED = 250;      // players with both a superflex and a 1QB value (a renamed value field reads as all zeros)
+const MIN_TOP = 5000;        // KTC's top asset is 9999; a much lower top means a broken scrape
+const MIN_DEPTH_TEAMS = 30;  // depth.json: 32 NFL teams
+const MIN_DRAFT_PICKS = 40;  // draft_latest.json: a real draft has 100+ QB/RB/WR/TE picks
+const TIMEOUT_MS = 60000;    // per request, so one hung download can't use up the job's 15 minutes
+// Write to a temp file, check it parses, then swap it in (never leaves a half-written file)
+function writeAtomic(path, text) {
+  const tmp = path + ".tmp";
+  writeFileSync(tmp, text);
+  JSON.parse(readFileSync(tmp, "utf8"));
+  renameSync(tmp, path);
+}
 const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
   "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
@@ -119,7 +131,7 @@ export function mergeHistory(prev, dateKey, snap, keepDays = HISTORY_DAYS) {
 
 async function sleeperPlayers() {
   try {
-    const res = await fetch(SLEEPER_PLAYERS, { headers: { "User-Agent": UA } });
+    const res = await fetch(SLEEPER_PLAYERS, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     return await res.json();
   } catch (e) {
@@ -264,6 +276,7 @@ async function viaPool() {
       "Accept-Language": "en-US,en;q=0.9",
       Referer: URL,
     },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`player-pool HTTP ${res.status}`);
   const j = await res.json();
@@ -278,6 +291,7 @@ async function viaFetch() {
       Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       "Accept-Language": "en-US,en;q=0.9",
     },
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!res.ok) throw new Error(`HTTP ${res.status}`);
   const arr = extractPlayersArray(await res.text());
@@ -329,7 +343,7 @@ export const nnDraft = (s) => String(s || "").normalize("NFKD").replace(/[\u0300
   .replace(/['’.]/g, "").replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "").replace(/[^a-z0-9]+/g, " ").trim();
 async function writeDraft() {
   try {
-    const res = await fetch(DRAFT_CSV, { headers: { "User-Agent": UA } });
+    const res = await fetch(DRAFT_CSV, { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(TIMEOUT_MS) });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const rows = parseCsv(await res.text());
     const h = rows[0], ix = (k) => h.indexOf(k);
@@ -340,7 +354,10 @@ async function writeDraft() {
       if (Number(r[ix("season")]) !== season || !["QB", "RB", "WR", "TE"].includes(r[ix("position")])) continue;
       picks[`${nnDraft(r[ix("pfr_player_name")])}|${r[ix("position")]}`] = { pick: Number(r[ix("pick")]), rd: Number(r[ix("round")]) };
     }
-    writeFileSync(DRAFT_OUT, JSON.stringify({ season, updatedAt: new Date().toISOString(), picks }) + "\n");
+    const n = Object.keys(picks).length;
+    // nflverse can list a new year with only a few rows early; keep the old file until the draft is really there
+    if (n < MIN_DRAFT_PICKS) { console.warn(`Skipped ${DRAFT_OUT}: the ${season} draft has only ${n} QB/RB/WR/TE picks`); return; }
+    writeAtomic(DRAFT_OUT, JSON.stringify({ season, updatedAt: new Date().toISOString(), picks }) + "\n");
     console.log(`Wrote ${DRAFT_OUT}: ${season} draft, ${Object.keys(picks).length} QB/RB/WR/TE picks`);
   } catch (e) {
     console.warn(`Draft picks download failed (${e.message}); keeping the old ${DRAFT_OUT}`);
@@ -366,8 +383,9 @@ async function main() {
   const all = await sleeperPlayers();
   if (all) {
     const depth = buildDepth(all);
-    writeFileSync(DEPTH, JSON.stringify(depth) + "\n");
-    console.log(`Wrote ${DEPTH}: ${Object.keys(depth.teams).length} teams`);
+    // a short or broken download keeps yesterday's file (the handcuff, stash and injury cards read it)
+    if (Object.keys(depth.teams).length >= MIN_DEPTH_TEAMS) { writeAtomic(DEPTH, JSON.stringify(depth) + "\n"); console.log(`Wrote ${DEPTH}: ${Object.keys(depth.teams).length} teams`); }
+    else console.warn(`Skipped ${DEPTH}: only ${Object.keys(depth.teams).length} teams`);
     try {
       const names = buildNames(all);
       // a short or broken download keeps yesterday's file
@@ -381,14 +399,30 @@ async function main() {
       else console.warn(`Skipped ${CHART}: only ${chart.count} players`);
     } catch (e) { console.warn(`${CHART} failed (${e.message})`); }
   }
-  const players = normalize(raw, sleeperIndex(all));
+  // a short or empty players file counts as unavailable (keeps yesterday's Sleeper IDs below)
+  const allOk = all && Object.keys(all).length >= 1500 ? all : null;
+  const players = normalize(raw, sleeperIndex(allOk));
   if (players.length < MIN_PLAYERS) {
     throw new Error(`Only ${players.length} players parsed (need ${MIN_PLAYERS}+). Not writing ${OUT}.`);
+  }
+  const valued = players.filter((p) => p.superflexValues.value > 0 && p.oneQBValues.value > 0).length;
+  const top = Math.max(0, ...players.map((p) => p.superflexValues.value));
+  if (valued < MIN_VALUED || !(top > MIN_TOP)) {
+    throw new Error(`Values look broken: ${valued} players with both values (need ${MIN_VALUED}+), top superflex ${top} (need over ${MIN_TOP}). Not writing ${OUT}.`);
+  }
+  // Sleeper's players file unavailable today: keep yesterday's Sleeper IDs rather than dropping them all
+  if (!allOk && existsSync(OUT)) {
+    try {
+      const prevIds = new Map(JSON.parse(readFileSync(OUT, "utf8")).players.filter((p) => p.sleeperId).map((p) => [`${p.playerName}|${p.position}`, p.sleeperId]));
+      let kept = 0;
+      for (const p of players) { const sid = p.position !== "RDP" && prevIds.get(`${p.playerName}|${p.position}`); if (sid) { p.sleeperId = sid; kept++; } }
+      console.warn(`Sleeper IDs carried over from the previous ${OUT}: ${kept}`);
+    } catch (e) { console.warn(`Couldn't carry over Sleeper IDs (${e.message})`); }
   }
 
   const now = new Date();
   const data = { updatedAt: now.toISOString(), count: players.length, players };
-  writeFileSync(OUT, JSON.stringify(data, null, 2) + "\n");
+  writeAtomic(OUT, JSON.stringify(data, null, 2) + "\n");
   console.log(`Wrote ${OUT} with ${players.length} players (${players.filter((p) => p.sleeperId).length} with Sleeper IDs). Top: ${players[0].playerName}`);
 
   let prev = null;
@@ -397,7 +431,7 @@ async function main() {
   }
   const dateKey = now.toISOString().slice(0, 10);
   const hist = mergeHistory(prev, dateKey, snapshot(players));
-  writeFileSync(HISTORY, JSON.stringify(hist) + "\n");
+  writeAtomic(HISTORY, JSON.stringify(hist) + "\n");
   console.log(`Wrote ${HISTORY}: ${Object.keys(hist.days).length} day(s) of history`);
 }
 
