@@ -3802,6 +3802,29 @@
       addAssetToSide(side, id, via);
       calcToast(`Added ${p.name} to Side ${side}`);
     }
+    // Calculator search: another team's player makes that side's team follow his owner when the side is empty or holds
+    // only that owner's assets (the other side becomes yours if it was empty or the same team). If the side already has
+    // a different team's assets, the player is added anyway and the team is kept: mixing is allowed, and the team
+    // dropdowns stay free to change by hand.
+    function calcSearchAdd(side, id) {
+      const p = P[id];
+      if (!p) return;
+      const who = owners.length ? chartOwners() : null, w = who ? who(id) : [], o = w.length === 1 ? w[0] : null;
+      const tk = side === 'A' ? 'tA' : 'tB', otherK = side === 'A' ? 'tB' : 'tA', list = side === 'A' ? st.A : st.B;
+      const via = o && p.pick ? (((T[o].pk || []).find(([pid]) => pid === id) || [])[1] || '') : '';
+      const sideFits = list.every(x => { const ww = who ? who(x.id) : []; return !ww.length || (ww.length === 1 && ww[0] === o); });
+      if (o && T[o] && st[tk] !== o && !(o === ME && st[otherK] === ME) && sideFits) {
+        const was = st[tk];
+        st[tk] = o;
+        if (o !== ME && (!st[otherK] || st[otherK] === o || !(side === 'A' ? st.B : st.A).length) && T[ME]) st[otherK] = ME;
+        else if (o === ME && st[otherK] === ME) st[otherK] = was;
+        addAssetToSide(side, id, via);
+        calcToast(`Added ${p.name}; Side ${side} is now ${T[o].n}`);
+        return;
+      }
+      addAssetToSide(side, id, via);
+      if (o && T[o] && st[tk] && st[tk] !== o && T[st[tk]]) calcToast(`Added ${p.name} (${T[o].n}) to Side ${side}; kept ${T[st[tk]].n} as the team`);
+    }
     // Early / Mid / Late chips on a generic future pick in the calculator (Mid = the generic row)
     function pickTierChips(p, side, idx) {
       if (!p || !p.pick || p.slot || !p.year || p.year <= DRAFT_YEARS[0] || !(p.rd <= 4)) return '';
@@ -7621,6 +7644,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 1', 'Calculator: picking another team\'s player from a side\'s search switches that side to his team again (when the side is empty or only has that team\'s assets). A side that already holds a different team\'s assets keeps its team and still takes the player, so you can put anyone on either side; the team dropdowns stay free to change.'],
       ['Dec 1', 'Stats: Usage Chart Weeks has a Custom option to pick any week range (games needed scale with the range: 1 for 1–2 weeks, 2 for 3–4, else 3).'],
       ['Dec 1', 'Rookies: new weekly odds chart at the top of the WR / RB / TE tabs (Preview until the Jan 11 re-check). Each rookie\'s odds of a 12+ PPR PPG season (WR / RB: Years 1–3; TE: any season) from draft capital, then from his team\'s 4th game on with usage (WR / TE per team game plus games played, RB per game played). WRs at 75%+ show Likely hit once in the zone at Game 4 or for 2+ straight games, Watch on their first game in (Game 5 on); RBs at 80%+ show Likely hit; TEs get no badge. Show filter: Likely hit / Watch / Not in zone this season; 12+ hits, 14+, 12–14 or under 12 for past classes, with zone catch rates. Past classes (2016–2025) show what the chart said at the time, each class held out of the fit: Likely-hit WRs hit about 92%, Watch about 79%, zone RBs about 87%. The Week 4 / Week 8 tracker (Model B) is unchanged, folded underneath.'],
       ['Dec 1', 'Accuracy pass (backtested): D/ST projections are shrunk toward average (error 6.13 → 5.67 points a game on 2016–2025, same ranking); playoff and matchup odds use Bessel-corrected weekly spread (log loss 0.553 → 0.525 on 960 real games in your leagues); TEs get the TE-premium lift on redraft (Win Now) values too (×1.149 at 0.5 TEP, ×1.29 at 1.0). Team tags rank lineups by this season\'s Win Now. Compete waivers drop players with no NFL team or who missed their team\'s last 2 games (tagged). 1QB leagues read 1QB FantasyCalc history. xFP figures skip a week whose expected points haven\'t published yet.'],
@@ -8968,7 +8992,7 @@
         const dropBtn = e.target.closest('[data-pickdrop]');
         if (dropBtn) {
           const side = dropBtn.dataset.pickdrop;
-          addAssetToSide(side, Number(dropBtn.dataset.id));
+          calcSearchAdd(side, Number(dropBtn.dataset.id));
           document.getElementById(side === 'A' ? 'searchA' : 'searchB').value = '';
           document.getElementById(side === 'A' ? 'dropA' : 'dropB').classList.add('hidden');
           return;
