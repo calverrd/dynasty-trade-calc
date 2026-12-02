@@ -1220,7 +1220,7 @@
       let bName = NAMED_BUCKETS[key] || NAMED_BUCKETS[aliasKey(p.name)], guess = false;   // FantasyCalc vs sheet spelling
       if (!bName) {
         guess = true;
-        const v = V[p.id] || p.f || p.k || 0;
+        const v = Number(p.k) || Number(p.f) || 0;   // KTC scale (FC rank-matched), so the guess doesn't change with the source toggle
         if (p.pos === 'QB') bName = v >= 6800 ? 'Elite Pocket' : v >= 2800 ? 'Depth Pocket' : 'Clogger Pocket';
         else if (p.pos === 'RB') bName = v >= 6800 ? 'Elite Bellcow' : v >= 4200 ? 'Upside Workhorse' : v >= 2400 ? 'Depth Committee' : 'Clogger Committee';
         else if (p.pos === 'WR') bName = v >= 6800 ? 'Elite Alpha Hog' : v >= 4200 ? 'Upside Alpha Runt' : v >= 2000 ? 'Depth Alpha Runt' : 'Clogger Beta Runt';
@@ -1311,7 +1311,7 @@
     let SELL = null;
     function sellInfo(p) {
       if (!p || p.pick || !p.age) return null;
-      const r = PPG[normName(p.name)];
+      const r = PPG[normName(p.name)] || PPG[aliasKey(p.name)];   // FantasyCalc / Sleeper spelling vs ppg.json
       const cfg = SELL && SELL[p.pos];
       if (!r || !cfg || r.pos !== p.pos || r.ppg < 12) return null;
       const age = Number(p.age);
@@ -1871,6 +1871,10 @@
         if (x <= from[n - 1]) return to[n - 1] * (x / from[n - 1]);
         let lo = 0, hi = n - 1; // from is descending
         while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (from[mid] >= x) lo = mid; else hi = mid; }
+        if (from[lo] === x) {   // tied values: the middle of the tie block, not its bottom
+          let a = lo; while (a > 0 && from[a - 1] === x) a--;
+          return (to[a] + to[lo]) / 2;
+        }
         const t = (from[lo] - x) / ((from[lo] - from[hi]) || 1);
         return to[lo] + (to[hi] - to[lo]) * t;
       };
@@ -2039,6 +2043,17 @@
         return Math.round(base * Math.pow(0.6, rd12 - last) * (1 - 0.15 * frac));
       }
       if (!yt[rd12]) return 0;
+      // a round priced by one generic anchor (FantasyCalc's future years): read it on the overall-pick axis between the
+      // neighbouring rounds' anchors, so a 24-team generic 1st (overall #12.5, the 1.12 / 2.01 turn) isn't priced as a
+      // mid 2nd (#18.5)
+      if (yt[rd12].length === 1) {
+        const pts = [rd12 - 1, rd12, rd12 + 1].filter(r => yt[r]).flatMap(r => yt[r].map(([f, v]) => [(r - 1) * 12 + f * 12 + 0.5, v])).sort((a, b) => a[0] - b[0]);
+        const x = overall;
+        if (pts.length > 1 && x > pts[0][0] && x < pts[pts.length - 1][0]) {
+          const i = pts.findIndex(q => q[0] >= x), [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
+          return Math.round(y0 + (y1 - y0) * (x - x0) / ((x1 - x0) || 1));
+        }
+      }
       return anchorValue(yt[rd12], Math.max(0, Math.min(1, frac)));
     }
 
@@ -2896,9 +2911,16 @@
       const v = srcHistVal0(p, date, mode);
       return v != null && p.pick && p.lgMult && p.lgMult !== 1 ? Math.round(v * p.lgMult) : v;
     }
+    // 1QB leagues: does this FantasyCalc snapshot carry the 1QB column at all? (it starts Nov 25, 2026)
+    function fcHas1qb(date) {
+      const c = FC_HISTORY.has1qb || (FC_HISTORY.has1qb = {});
+      if (!(date in c)) { const day = FC_HISTORY.days[date] || {}; c[date] = Object.values(day).some(r => r && r[2] != null); }
+      return c[date];
+    }
     function srcHistVal0(p, date, mode) {
       if (mode === 'ktc') return p.ktcKey ? histVal(p.ktcKey, p.pos, date) : null;
       if (!FC_HISTORY || !FC_HISTORY.days[date]) return null;
+      if (!useSfValues(activeLeague) && !fcHas1qb(date)) return null;   // otherwise KTC-only players would rank alone that day
       const k = p.ktcKey && HISTORY ? histVal(p.ktcKey, p.pos, date) : null;
       const f = fcHistVal(p, date);
       const hasF = Number(p.fRaw) > 0 && !p.est, hasK = Number(p.k) > 0 && !p.est;
@@ -2912,7 +2934,7 @@
     }
     function srcRankOn(date, p, mode) {
       if (mode === 'ktc') return posRankOn(date, p.pos, p.ktcKey);
-      const ck = `${date}|${p.pos}|${mode}|${st.w}|${histCol(p.pos)}`;
+      const ck = `${activeLeague.id || ''}|${VALUES_REV}|${date}|${p.pos}|${mode}|${st.w}|${histCol(p.pos)}`;   // per league: ranks use this league's P[] and values
       let m = FC_HISTORY.rankCache[ck];
       if (!m) {
         m = new Map();
@@ -2925,7 +2947,7 @@
     const SRC_NAME = { ktc: 'KTC', fc: 'FantasyCalc', blend: 'Blend' };
     // Graph the calculator's own source when there's enough saved history for it; otherwise KTC
     function listMode() {
-      return st.src !== 'ktc' && FC_HISTORY && FC_HISTORY.dates.length >= 2 ? st.src : 'ktc';
+      return st.src !== 'ktc' && FC_HISTORY && (useSfValues(activeLeague) ? FC_HISTORY.dates.length : FC_HISTORY.dates.filter(fcHas1qb).length) >= 2 ? st.src : 'ktc';
     }
     function graphMode(p) {
       if (listMode() === 'ktc' || !p || p.pick) return 'ktc';
@@ -3565,7 +3587,7 @@
       const r = Math.round(sp);
       if (Math.abs(r) < 20) return '';
       const tip = `Sources disagree: KTC ${fmt(p.k)} · FantasyCalc ${fmt(p.f)} on KTC's scale (${fmt(p.fRaw)} as published) · ${r > 0 ? `KTC ${r}% higher` : `FantasyCalc ${-r}% higher`}`;
-      return `<span class="ml-1 text-[11px] text-amber-600 dark:text-amber-400 cursor-help" title="${esc(tip)}" aria-label="${esc(tip)}">⚡</span>`;
+      return `<button type="button" data-mktwhy="${esc(tip)}" class="ml-1 text-[11px] text-amber-600 dark:text-amber-400 cursor-help" title="${esc(tip)}" aria-label="${esc(tip)}">⚡</button>`;
     }
     // Who holds an asset: a player's owner; for picks every team holding that pick row (generic future picks are shared)
     function chartOwners() {
@@ -3601,7 +3623,7 @@
     }
     function tierScaleVal(p) {
       if (st.src === 'ktc') return Number(p.k) || Number(p.f) || 0;
-      if (st.src === 'fc') return Number(p.f) || Number(p.k) || 0;
+      if (st.src === 'fc') return Number(p.fRaw) > 0 ? FC_SCALE.toKtc(Number(p.fRaw)) : (Number(p.f) || Number(p.k) || 0);   // FantasyCalc's own number on KTC's scale, matching the chip and band labels
       return V[p.id] || 0;
     }
     function renderTierGrid(list, whoOf) {
@@ -3633,6 +3655,7 @@
         return `<span title="${esc(owners.length ? ownTxtChart(p.id, whoOf) : '')}" class="inline-flex items-center gap-1 max-w-full px-1.5 py-1 rounded-md bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-[11px]">
           <button type="button" data-player="${p.id}" class="font-semibold truncate hover:underline cursor-pointer text-left focus:outline-none focus:ring-2 focus:ring-blue-500 rounded">${esc(p.name)}</button>${mktFlagHtml(p)}
           <span class="text-[#5d6672] dark:text-[#98a2ae] shrink-0">${fmt(V[p.id])}${own ? ` · ${esc(own)}` : ''}</span>
+          ${!one ? `<button type="button" data-addside="A" data-id="${p.id}" aria-label="Add ${esc(p.name)} to Side A" class="shrink-0 px-1 rounded text-[10px] font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white">A</button><button type="button" data-addside="B" data-id="${p.id}" aria-label="Add ${esc(p.name)} to Side B" class="shrink-0 px-1 rounded text-[10px] font-bold text-indigo-700 dark:text-indigo-300 hover:bg-indigo-600 hover:text-white">B</button>` : ''}
           ${one ? `<button type="button" data-smartadd="${p.id}" aria-label="Add ${esc(p.name)} to the calculator" class="shrink-0 px-1 rounded font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white cursor-pointer">+</button>` : ''}</span>`;
       };
       // slotted next-draft picks group by round inside a tier ("2027 2nd ×9"); click to expand
@@ -3652,18 +3675,18 @@
           + (units.length > cap ? `<button type="button" data-gridopen="${esc(key)}" class="px-1.5 py-1 rounded-md text-[11px] font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/10 cursor-pointer">${open ? 'Show less' : `+${units.length - cap} more`}</button>` : '');
       };
       const used = rows.map((r, i) => i).filter(i => cols.some(c => rows[i][c].length));
-      const note = `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-2">Bands are fixed on KTC's scale${fcMode ? '; on FantasyCalc each player is placed by his rank-matched value, chips show FantasyCalc\'s own numbers, and band ranges are shown in FantasyCalc terms (tiers aligned across sources)' : ''}. ${below ? `${below} assets under 1,000 are left out; switch to Table to see them.` : ''}${st.chartSort && st.chartSort !== 'value' ? ' Sorting applies to Table view only.' : ''}</div>`;
+      const note = `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-2">Bands are fixed on KTC's scale${fcMode ? '; on FantasyCalc each player is placed by his rank-matched value, chips show FantasyCalc\'s own numbers, and band ranges are shown in FantasyCalc terms (tiers aligned across sources)' : ''}. ${below ? `${below} assets under ${fmt(fcMode ? Math.round(FC_SCALE.toFc(1000)) : 1000)}${fcMode ? ' (FantasyCalc)' : ''} are left out; switch to Table to see them.` : ''}${st.chartSort && st.chartSort !== 'value' ? ' Sorting applies to Table view only.' : ''}</div>`;
       if (!used.length) { box.innerHTML = note + '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No assets of 1,000+ match these filters.</div>'; return; }
       // desktop: one row per tier, one column per position
-      const gridCls = cols.length === 5 ? 'sm:grid-cols-[96px_repeat(5,minmax(0,1fr))]' : 'sm:grid-cols-[96px_minmax(0,1fr)]';
-      const desk = `<div class="hidden sm:grid ${gridCls} gap-x-2 text-xs">
+      const wide = cols.length === 5, gridCls = wide ? 'lg:grid-cols-[96px_repeat(5,minmax(0,1fr))]' : 'sm:grid-cols-[96px_minmax(0,1fr)]';   // 5 columns from 1024px; tablets get the stacked cards
+      const desk = `<div class="hidden ${wide ? 'lg:grid' : 'sm:grid'} ${gridCls} gap-x-2 text-xs">
           <div class="sticky top-0 z-10 bg-white dark:bg-[#171b21] py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Tier</div>
           ${cols.map(c => `<div class="sticky top-0 z-10 bg-white dark:bg-[#171b21] py-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">${LBL[c]}</div>`).join('')}
           ${used.map(i => `<div class="py-2 border-t border-[#eef0f4] dark:border-[#232933]"><div class="font-extrabold">Tier ${i + 1}</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${rng(i)}</div></div>
             ${cols.map(c => `<div class="py-2 border-t border-[#eef0f4] dark:border-[#232933] flex flex-wrap content-start gap-1 min-w-0">${cellHtml(rows[i][c], `${i}|${c}`, c)}</div>`).join('')}`).join('')}
         </div>`;
       // phones: stacked tier cards, only the positions present
-      const mob = `<div class="sm:hidden space-y-2">${used.map(i => `<div class="p-2.5 rounded-xl border border-[#e3e6eb] dark:border-[#2a3039]">
+      const mob = `<div class="${wide ? 'lg:hidden' : 'sm:hidden'} space-y-2">${used.map(i => `<div class="p-2.5 rounded-xl border border-[#e3e6eb] dark:border-[#2a3039]">
           <div class="flex items-baseline justify-between mb-1"><span class="text-xs font-extrabold">Tier ${i + 1}</span><span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${rng(i)}</span></div>
           ${cols.filter(c => rows[i][c].length).map(c => `<div class="flex gap-1.5 py-1"><span class="w-9 shrink-0 text-[10px] font-bold uppercase text-[#5d6672] dark:text-[#98a2ae] pt-1">${LBL[c]}</span><div class="flex flex-wrap gap-1 min-w-0">${cellHtml(rows[i][c], `${i}|${c}`, c)}</div></div>`).join('')}
         </div>`).join('')}</div>`;
@@ -3674,7 +3697,7 @@
       if (!tbody) return;
       const q = normName(st.q);
       const whoOf = chartOwners();
-      const arch = o => teamArchetype(o).archetype;
+      const archM = new Map(), arch = o => { if (!archM.has(o)) archM.set(o, teamArchetype(o).archetype); return archM.get(o); };   // once per render
       const list = P.filter(p => {
         if (p.alt) return false;   // Early / Late future-pick variants live only in the calculator's tier chips
         if (st.pos !== 'ALL' && p.pos !== st.pos) return false;
@@ -3687,7 +3710,7 @@
         if (q && !normName(`${p.name} ${p.team} ${p.pos}`).includes(q)) return false;
         return true;
       });
-      if (chartView() === 'grid') { renderTierGrid(list, whoOf); return; }
+      if (chartView() === 'grid') { const c0 = document.getElementById('chartCount'); if (c0) c0.textContent = `${list.length} assets`; renderTierGrid(list, whoOf); return; }
       document.getElementById('chartGrid')?.classList.add('hidden');
       document.getElementById('chartTableWrap')?.classList.remove('hidden');
       // sort the whole filtered pool first, then show the top 150; for spread / move sorts, assets without a number go last
@@ -3700,7 +3723,7 @@
       else {
         const key = new Map(list.map(p => {
           if (sortKey === 'move') { const t = p.pick ? null : trendWindow(p, 7, listMode()); return [p.id, t && t.delta ? Math.abs(t.delta) : null]; }
-          const sp = mktSpread(p); return [p.id, sp == null ? null : (sortKey === 'ktc' ? sp : -sp)];
+          const sp = (p.k >= 1500 && p.f >= 1500) ? mktSpread(p) : null; return [p.id, sp == null ? null : (sortKey === 'ktc' ? sp : -sp)];   // same 1,500 rule as the ⚡ flag
         }));
         list.sort((a, b) => { const x = key.get(a.id), y = key.get(b.id); if (x == null || y == null) return (x == null) - (y == null) || byVal(a, b); return y - x || byVal(a, b); });
       }
@@ -3714,7 +3737,7 @@
       if (cs) cs.value = sortKey;
       // Positional rank (WR1, QB2, ...) by current value among every player at that position, whatever the filters
       const posRank = {}, seen = {};
-      P.filter(p => !p.pick).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).forEach(p => { seen[p.pos] = (seen[p.pos] || 0) + 1; posRank[p.id] = seen[p.pos]; });
+      P.filter(p => !p.pick && (st.src === 'ktc' ? Number(p.k) > 0 : st.src === 'fc' ? Number(p.fRaw) > 0 : (V[p.id] || 0) > 0)).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).forEach(p => { seen[p.pos] = (seen[p.pos] || 0) + 1; posRank[p.id] = seen[p.pos]; });   // pure KTC / FC: only players that source prices
       const spreadTxt = p => { const sp = mktSpread(p); if (sp == null) return '<span class="text-[#98a2ae]">—</span>'; const r = Math.round(sp); return `<span class="font-bold ${Math.abs(r) < 10 ? 'text-[#5d6672] dark:text-[#98a2ae]' : r > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="${r > 0 ? 'Crowd (KTC) values him more' : r < 0 ? 'Completed trades (FantasyCalc) value him more' : 'Sources agree'}">${r > 0 ? '+' : r < 0 ? '−' : ''}${Math.abs(r)}%</span>`; };
       const smartable = id => owners.length && whoOf(id).length === 1;   // one clear owner: route automatically
 
@@ -3730,6 +3753,7 @@
                 <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${mktFlagHtml(p)}
                 <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${p.pick ? `Draft Pick${p.lot ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(lotteryText(p)) + '">~ lottery avg</span>' : ''}${viaOf[p.id] ? ` · via ${esc(viaOf[p.id])}` : ''}${p.est ? ' · estimate (no source prices it)' : ''}` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`}${own ? `<span class="sm:hidden"> · ${esc(own)}</span>` : ''}${sp != null && Math.abs(sp) >= 10 ? `<span class="sm:hidden"> · KTC vs FC ${spreadTxt(p)}</span>` : ''}</div>
                 ${tt ? `<div class="flex flex-wrap gap-x-2">${tt}</div>` : ''}
+                <div class="md:hidden">${bucketBadge(p)}${sellBadge(p)}</div>
                 ${pickView && p.pick && !p.est && p.rd && p.rd <= 4 ? `<div class="mt-0.5">${pickOddsHtml(p, true)}</div>` : ''}
               </div>
             </div>
@@ -3749,6 +3773,7 @@
         </tr>`;
       }).join('');
     }
+    document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mktwhy]'); if (b) { e.stopPropagation(); toast(b.dataset.mktwhy); } }, true);   // ⚡ reason on phones (no hover)
     function ownTxtChart(id, whoOf) {
       const w = whoOf(id);
       if (!w.length) return P[id]?.pick ? 'Draft Pick' : 'Free Agent';
@@ -3761,11 +3786,19 @@
       const w = chartOwners()(id);
       if (w.length !== 1) return;
       const o = w[0], p = P[id];
+      if (!p.pick && [...st.A, ...st.B].some(x => x.id === Number(id))) { calcToast(`${p.name} is already in this trade`); return; }   // before any team change
       const via = p.pick ? (((T[o].pk || []).find(([pid]) => pid === id) || [])[1] || '') : '';
       const mySide = st.tA === ME ? 'A' : st.tB === ME ? 'B' : 'A', theirSide = mySide === 'A' ? 'B' : 'A';
       const tKey = s0 => s0 === 'A' ? 'tA' : 'tB', list = s0 => s0 === 'A' ? st.A : st.B;
       if (o === ME) {
-        if (!st[tKey(mySide)]) st[tKey(mySide)] = ME;
+        const cur0 = st[tKey(mySide)];
+        if (cur0 && cur0 !== ME && list(mySide).length && T[cur0]) {   // neither side is yours and that side has another team's assets
+          toastAction(`Side ${mySide} has ${T[cur0].n}'s assets. Switch it to your team and add ${p.name}?`, 'Switch to my team', () => {
+            list(mySide).length = 0; st[tKey(mySide)] = ME; addAssetToSide(mySide, id, via); calcToast(`Side ${mySide} is now your team; added ${p.name}`);
+          });
+          return;
+        }
+        st[tKey(mySide)] = ME;
         addAssetToSide(mySide, id, via);
         calcToast(`Added ${p.name} to your side`);
         return;
@@ -3792,6 +3825,7 @@
       const w = owners.length ? chartOwners()(id) : [];
       const o = w.length === 1 ? w[0] : null;
       const tk = side === 'A' ? 'tA' : 'tB', otherK = side === 'A' ? 'tB' : 'tA', list = side === 'A' ? st.A : st.B;
+      if (!p.pick && [...st.A, ...st.B].some(x => x.id === Number(id))) { calcToast(`${p.name} is already in this trade`); return; }   // before any team change
       const via = o && p.pick ? (((T[o].pk || []).find(([pid]) => pid === id) || [])[1] || '') : '';
       if (o && o !== ME && T[o] && st[tk] !== ME && st[tk] !== o) {
         const go = () => {
@@ -7676,6 +7710,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 2', 'Trade chart fixes (from a code review): guessed Profile Buckets use the KTC scale, so they no longer change when you switch to FC; SELL tags find players whose names are spelled differently in the age data (e.g. Hollywood Brown); in 24-team DDD a future pick priced by one FantasyCalc anchor reads between rounds (a generic 1st is no longer priced as a mid 2nd); the Tier Grid places FantasyCalc chips by FantasyCalc\'s own number; rank history is cached per league and skips 1QB days before the 1QB column existed; + Calc / +A / +B check for duplicates first and ask before putting your player on another team\'s side; Contender / Rebuilder filters and search are faster; Tier Grid shows the count, the FantasyCalc cutoff, A / B buttons for shared picks and free agents, and stacked cards on tablets; tied FantasyCalc values map to the middle of the tie; KTC or FC rank counts only that source\'s players; the crowd / trades sorts use the same 1,500 rule as the ⚡ flag; on phones the bucket and SELL badges show under the name and ⚡ can be tapped.'],
       ['Dec 1', 'Calculator fixes (from a code review): Blend on Auto grades its KTC and FantasyCalc halves at their own Auto strengths, so Blend always lands between the two; the Trade Card and loss banner count only KTC and FantasyCalc as votes (Blend no longer turns a 1-to-1 split into "2 of 3"); Trade Finder 1-for-1 swaps are graded with the value adjustment like the calculator, and the Repeater goal works when shopping a player over 25; traded generic and Early / Late picks come off the sending team one for one in before → after ranks; FantasyCalc\'s TE premium uses its own flat factor, not KTC\'s; 24-team pick history uses the 12-team-mapped pick; search adds check for duplicates before switching teams.'],
       ['Dec 1', 'Calculator: picking another team\'s player from a side\'s search switches that side to his team again (when the side is empty or only has that team\'s assets). A side that already holds a different team\'s assets keeps its team and still takes the player, so you can put anyone on either side; the team dropdowns stay free to change.'],
       ['Dec 1', 'Stats: Usage Chart Weeks has a Custom option to pick any week range (games needed scale with the range: 1 for 1–2 weeks, 2 for 3–4, else 3).'],
@@ -8772,7 +8807,7 @@
       document.getElementById('pmStatsWrap')?.addEventListener('click', e => { const b = e.target.closest('[data-pmseason]'); if (b && st.pm) { e.stopPropagation(); st.pm.season = b.dataset.pmseason === 'career' ? 'career' : Number(b.dataset.pmseason); renderPmStats(pmCurrent()); } });
       document.querySelectorAll('[data-pmrange]').forEach(b => b.addEventListener('click', () => { if (st.pm) { st.pm.range = b.dataset.pmrange === 'all' ? 'all' : Number(b.dataset.pmrange); renderPlayerModal(); } }));
 
-      document.getElementById('chartSearch')?.addEventListener('input', e => { st.q = e.target.value; renderChart(); });
+      let chartQT = 0; document.getElementById('chartSearch')?.addEventListener('input', e => { st.q = e.target.value; clearTimeout(chartQT); chartQT = setTimeout(renderChart, 120); });
       document.querySelectorAll('.pos-filter').forEach(btn => {
         btn.addEventListener('click', () => { st.pos = btn.dataset.pos; syncControls(); renderChart(); });
       });
