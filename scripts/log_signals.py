@@ -41,6 +41,55 @@ def key(name):   # same matching key as check_names.py / the hub's value hand-of
     return re.sub(r"[^a-z]", "", s)
 
 
+# FantasyCalc / Sleeper spelling <-> KTC spelling, the pairs in the hub's NAME_ALIASES (normName form, with spaces)
+ALIAS_PAIRS = [("hollywood brown", "marquise brown"), ("chig okonkwo", "chigoziem okonkwo"), ("cameron ward", "cam ward"),
+               ("joshua palmer", "josh palmer"), ("gabe davis", "gabriel davis"), ("mitchell trubisky", "mitch trubisky"),
+               ("nathaniel dell", "tank dell"), ("ken walker", "kenneth walker"), ("joshua dobbs", "josh dobbs"),
+               ("jeffery wilson", "jeff wilson"), ("scotty miller", "scott miller"), ("olabisi johnson", "bisi johnson"),
+               ("kenny gainwell", "kenneth gainwell"), ("matt hibner", "matthew hibner"),
+               ("kc concepcion", "kevin concepcion"), ("jam miller", "jamarion miller")]
+SPELLINGS = {}
+for _a, _b in ALIAS_PAIRS:
+    SPELLINGS.setdefault(_a, []).append(_b)
+    SPELLINGS.setdefault(_b, []).append(_a)
+
+
+def norm_name(name):   # the hub's normName (ppg.json keys)
+    s = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", "", re.sub(r"['’.]", "", s)))).strip()
+
+
+def scale_map(pairs):
+    """The hub's buildScaleMap(): FantasyCalc -> KTC by quantile over assets both sources value."""
+    fcv = sorted((a for a, b in pairs if a > 0), reverse=True)
+    ktv = sorted((b for a, b in pairs if b > 0), reverse=True)
+    n = min(len(fcv), len(ktv))
+    if n < 25:
+        return lambda x: x
+    F, K = fcv[:n], ktv[:n]
+
+    def to_ktc(x):
+        if x >= F[0]:
+            return K[0] * (x / F[0])
+        if x <= F[-1]:
+            return K[-1] * (x / F[-1])
+        lo, hi = 0, n - 1
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if F[mid] >= x:
+                lo = mid
+            else:
+                hi = mid
+        if F[lo] == x:   # tied values: the middle of the tie block
+            a = lo
+            while a > 0 and F[a - 1] == x:
+                a -= 1
+            return (K[a] + K[lo]) / 2
+        t = (F[lo] - x) / ((F[lo] - F[hi]) or 1)
+        return K[lo] + (K[hi] - K[lo]) * t
+    return to_ktc
+
+
 def load(path):
     with open(os.path.join(ROOT, path), encoding="utf-8") as f:
         return json.load(f)
@@ -75,7 +124,7 @@ def main():
             rows[k] = {
                 "name": m.get("name") or name, "pos": pos, "team": m.get("team") or (f[ci["team"]] if f else None),
                 "sid": m.get("sid") or (f[ci["sleeperId"]] if f else None),
-                "age": m.get("age") or (f[ci["age"]] if f else None),
+                "age": (f[ci["age"]] if f else None) or m.get("age"),   # FantasyCalc first, like the hub
                 "ktc_sf": m.get("ktc_sf"), "ktc_1qb": m.get("ktc_1qb"),
                 "fc_sf": f[ci["val"]] if f else None, "fc_redraft": f[ci["rval"]] if f else None,
                 "flags": [],
@@ -93,12 +142,9 @@ def main():
             r["flags"] += tags
 
     # CHEAP / PRICEY: the hub's signalPlayers() rule on KTC superflex
-    # FantasyCalc on the KTC scale (same rank, KTC's value at that rank), so the 500-point / 15% gap reads the same
-    kv_all = sorted((v["ktc_sf"] or 0 for v in K.values()), reverse=True)
-    fv_all = sorted((r[ci["val"]] or 0 for r in fc["players"]), reverse=True)
-    def fc_on_ktc(v):
-        i = sum(1 for x in fv_all if x > v)
-        return kv_all[min(len(kv_all) - 1, int(i * len(kv_all) / max(1, len(fv_all))))]
+    # FantasyCalc on the KTC scale, mapped the way the hub does (quantiles over players both sources value; picks
+    # left out), so the 500-point / 15% gap reads the same
+    fc_on_ktc = scale_map([(F[k][ci["val"]] or 0, m["ktc_sf"] or 0) for k, m in K.items() if k in F and m["pos"] != "RDP"])
     fc_flags = {}
     for pos in ("WR", "RB", "TE"):
         fpool = []
@@ -116,7 +162,7 @@ def main():
             fr = next(j for j, x in enumerate(by_f) if x[0] is s) + 1
             gap = fr - (i + 1)
             big = abs(fv - by_f[i][1]) >= max(500, 0.15 * fv)
-            fc_flags[s["n"]] = ("CHEAP" if gap >= th else "PRICEY" if gap <= -th else "") if big else ""
+            fc_flags[f"{pos}|{key(s['n'])}"] = ("CHEAP" if gap >= th else "PRICEY" if gap <= -th else "") if big else ""
     for pos in ("WR", "RB", "TE"):
         pool = []
         for s in players:
@@ -143,7 +189,7 @@ def main():
             r = row(pos, s["n"])
             if flag and not stale:
                 r["flags"].append(flag)
-            r["mv"] = {"odds_rank": i + 1, "ktc_rank": kr, "pool": n, "fc_flag": fc_flags.get(s["n"], ""),
+            r["mv"] = {"odds_rank": i + 1, "ktc_rank": kr, "pool": n, "fc_flag": fc_flags.get(f"{pos}|{key(s['n'])}", ""),
                        "flag": flag or "", "stale": stale}
 
     # comparison group: every rookie on the rookie tabs this season and last (the WR BUY / JUMP / MISSED classes)
@@ -159,10 +205,15 @@ def main():
                       "hp": s.get("hp"), "he": s.get("he"), "usage4": s.get("u"), "usage8": s.get("u8")})
 
     # ---- veteran sells (sellInfo) ----
-    for k, m in K.items():
+    # every player either source values (the hub's pool is both), FantasyCalc age first, ppg.json under either spelling
+    vets = {k: {"name": m["name"], "pos": m["pos"], "age": m.get("age")} for k, m in K.items()}
+    for k, f in F.items():
+        v = vets.setdefault(k, {"name": f[ci["name"]], "pos": f[ci["pos"]], "age": None})
+        v["age"] = f[ci["age"]] or v["age"]
+    for k, m in vets.items():
         pos, age = m["pos"], m.get("age")
-        p = ppg.get(re.sub(r"\s+", " ", re.sub(r"[^a-z0-9]+", " ", re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", "",
-                    re.sub(r"['’.]", "", unicodedata.normalize("NFKD", m["name"] or "").encode("ascii", "ignore").decode().lower())))).strip())
+        nn0 = norm_name(m["name"])
+        p = next((ppg[x] for x in [nn0] + SPELLINGS.get(nn0, []) if x in ppg), None)
         cfg = sell.get(pos)
         if not p or not cfg or not age or p.get("pos") != pos or p.get("ppg", 0) < 12:
             continue
