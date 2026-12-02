@@ -7422,14 +7422,14 @@
             }
           }
         }
-        return { n, yr, pk, bk, live: true, v, gp: gpA, tg: tgA };
+        return { n, yr, pk, bk, gid, live: true, v, gp: gpA, tg: tgA };
       });
       ROK.cache[pos] = { key, rows };
       return rows;
     }
     function rokHist(pos) {
       if (ROK.cache['h' + pos]) return ROK.cache['h' + pos];
-      const out = (ROK.data.hist[pos] || []).map(([n, yr, pk, best, settled, bk, v, gp]) => ({ n, yr, pk, best, settled: !!settled, bk, v, gp, tg: v.map((_, i) => i ? i + 3 : null) }));
+      const out = (ROK.data.hist[pos] || []).map(([n, yr, pk, best, settled, bk, v, gp, gid]) => ({ n, yr, pk, best, settled: !!settled, bk, v, gp, gid: gid || '', tg: v.map((_, i) => i ? i + 3 : null) }));
       return (ROK.cache['h' + pos] = out);
     }
     // status at the latest landmark: WR Likely hit = in zone at Game 4 or 2+ straight games; Watch = first game in (Game 5+)
@@ -7454,6 +7454,20 @@
       const dark = document.documentElement.classList.contains('dark');
       return dark ? { g: '#3fcf5a', y: '#f2b51d', r: '#ef6b6b', open: '#8a93a0', buy: '#3fcf5a', watch: '#f2b51d', none: '#7d8794', hi: '#60a5fa', grid: '#2a3039', sub: '#98a2ae', zone: 'rgba(63,207,90,0.12)', zl: '#7ccf5e' }
         : { g: '#1f9e3a', y: '#d99a00', r: '#d64545', open: '#9aa3ad', buy: '#1f9e3a', watch: '#d99a00', none: '#7d8794', hi: '#2563eb', grid: '#e3e6eb', sub: '#5d6672', zone: 'rgba(31,158,58,0.10)', zl: '#3b8a2a' };
+    }
+    // open the same player card as the rest of the site: value-pool player via his Sleeper ID (this season's stats
+    // file maps stats ID → Sleeper ID), else a name + position match, else a stats-only card
+    function rokOpen(p, pos) {
+      const f = STATS.files[ROK.data.season];
+      const sp = f && p.gid ? f.players.find(x => x.gid === p.gid) : null;
+      let pid = sp ? statsPid(sp.sl) : undefined;
+      if (pid == null) {
+        const nm = s => String(s || '').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, '').replace(/[^a-z]/g, '');
+        const k = nm(p.n), hit = (Array.isArray(P) ? P : Object.values(P)).find(x => x && !x.pick && x.pos === pos && nm(x.name) === k);
+        if (hit) pid = hit.id;
+      }
+      if (pid != null && P[pid]) { openPlayerModal(pid); return; }
+      if (p.gid) openStatsCard({ gid: p.gid, name: p.n, pos, team: '' });
     }
     function renderRookieOdds() {
       const pos = ROK_POS[st.tab]; if (!pos) return;
@@ -7590,7 +7604,7 @@
         ${vis.length ? `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="${pos} rookie 12+ PPG odds by game">${g}</svg>` : `<p class="text-sm text-[#5d6672] dark:text-[#98a2ae] py-6 text-center">${isLive && !STATS.files[yr] ? 'Loading this season’s stats…' : 'No players match these filters.'}</p>`}
         <div class="rok-leg flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${legend}</div>
         ${readout}
-        <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${ROK_TRACK[pos]} Tap a line or name to highlight it; arrows compare with two games earlier; n/N G = games played / team games.</p>
+        <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${ROK_TRACK[pos]} Tap a line or name to highlight it and open his player card; arrows compare with two games earlier; n/N G = games played / team games.</p>
         <div class="max-h-[420px] overflow-y-auto rounded-lg border border-[#eef0f3] dark:border-[#232931]">${rowsH || ''}</div>
       </div>`;
       host.querySelectorAll('[data-rok]').forEach(el => {
@@ -7598,7 +7612,7 @@
         if (grp === 'yr') el.onchange = () => { ROK.yr = el.value; ROK.sel = null; ROK.show = 'all'; renderRookieOdds(); };
         else el.onclick = () => { ROK[grp] = el.dataset.v; renderRookieOdds(); };
       });
-      host.querySelectorAll('[data-rk]').forEach(el => { el.onclick = () => { ROK.sel = ROK.sel === el.dataset.rk ? null : el.dataset.rk; renderRookieOdds(); }; });
+      host.querySelectorAll('[data-rk]').forEach(el => { el.onclick = () => { const id = el.dataset.rk, p = vis.find(q => q.n + q.yr === id); ROK.sel = id; renderRookieOdds(); if (p) rokOpen(p, pos); }; });
     }
     function pinRookieBar() {   // sit just under the sticky header, whatever its height on this screen
       const bar = document.getElementById('rookiePosBar'), hd = document.querySelector('header');
