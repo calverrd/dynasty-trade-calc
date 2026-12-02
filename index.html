@@ -4260,7 +4260,7 @@
       const CAT = { value: 'Value', agree: 'Sources', now: 'This season', fut: '2-yr value', fit: 'Fit', age: 'Aging', roster: 'Roster / cuts', rookie: 'Rookie flag', trend: '30-day move', picks: 'Pick timing', depth: 'League depth' };
       const take = {}, nowP = {};   // nowP: this-season lineup % change per side, for the one-line "why"
       sides.forEach(x => {
-        const k = key[x], arch = teams ? teamArchetype(k) : { archetype: 'neutral', label: '' }, A0 = arch.archetype;
+        const k = key[x], arch = teams ? takeArch(k) : { archetype: 'neutral', label: '' }, A0 = arch.archetype;
         const [wNow, wFut] = W[A0] || W.neutral;
         const R = [];   // [contribution, text, category]
         const add = (c, txt, cat, pin) => R.push([c, txt, cat, !!pin]);
@@ -4866,18 +4866,25 @@
     let IDEA_GAP_CACHE = new Map();   // partner-mode source gaps, so switching the value window doesn't re-grade every package
     // ---- Run idea-finder candidates through the "Would you take it?" card (same code, dry mode) ----
     const IDEA_TAKE_CACHE = new Map();
-    function ideaCard(tKey, partner, send, recv) {
-      const key = `${tKey}>${partner}|${send.map(x => x.id).join(',')}|${recv.map(x => x.id).join(',')}|${VALUES_REV}|${st.src}|${st.w}|${st.adj}|${st.adjAuto}|${st.fair}`;
+    // The Finder's Your team setting, while ideaCard grades a package: { ownerKey: archetype }; null elsewhere
+    let TAKE_ARCH = null;
+    function takeArch(k) {
+      const a = teamArchetype(k), o = TAKE_ARCH && TAKE_ARCH[k];
+      return o && o !== a.archetype ? { ...a, archetype: o, label: { contender: 'Contender', retool: 'Retool', rebuild: 'Rebuild' }[o] } : a;
+    }
+    function ideaCard(tKey, partner, send, recv, meArch) {
+      const key = `${tKey}>${partner}|${meArch || ''}|${send.map(x => x.id).join(',')}|${recv.map(x => x.id).join(',')}|${VALUES_REV}|${st.src}|${st.w}|${st.adj}|${st.adjAuto}|${st.fair}`;
       if (IDEA_TAKE_CACHE.has(key)) return IDEA_TAKE_CACHE.get(key);
       const keep = { A: st.A, B: st.B, tA: st.tA, tB: st.tB };
       let out = null;
       try {
         st.A = send.map(x => ({ ...x })); st.B = recv.map(x => ({ ...x })); st.tA = tKey; st.tB = partner;
+        TAKE_ARCH = meArch ? { [tKey]: meArch } : null;
         const ev = evalIds(send.map(x => x.id), recv.map(x => x.id), st.src);
         const r = renderTradeTake(T[tKey].n, T[partner].n, ev.effA, ev.effB, true);
         if (r) out = { me: r.take.A.call[0], them: r.take.B.call[0], meScore: r.take.A.score, themScore: r.take.B.score, reason: r.reason, reasonThem: r.reasonThem };
       } catch (e) { console.error(e); }
-      finally { st.A = keep.A; st.B = keep.B; st.tA = keep.tA; st.tB = keep.tB; }
+      finally { st.A = keep.A; st.B = keep.B; st.tA = keep.tA; st.tB = keep.tB; TAKE_ARCH = null; }
       if (IDEA_TAKE_CACHE.size > 5000) IDEA_TAKE_CACHE.clear();
       IDEA_TAKE_CACHE.set(key, out);
       return out;
@@ -4886,9 +4893,9 @@
     // Score the best raw candidates with the card, drop what the card rejects, rank by your verdict.
     // Strict: you Take it / Lean yes and they not Pass. Coin flips for you come in only with the toggle.
     const ideaGoalScore = x => (typeof x.score === 'number' && isFinite(x.score) ? Math.round(x.score) : 0);   // whole points, so near-ties fall to the card
-    function cardFilterIdeas(ideas, tKey, partnerOf, maxCheck) {
+    function cardFilterIdeas(ideas, tKey, partnerOf, maxCheck, meArch) {
       const pool = ideas.slice(0, maxCheck || 400);
-      pool.forEach(x => { x.card = ideaCard(tKey, partnerOf(x), x.send, x.recv); });
+      pool.forEach(x => { x.card = ideaCard(tKey, partnerOf(x), x.send, x.recv, meArch); });
       // main list: you Take it / Lean yes, they Coin flip or better; "close" adds your Coin flips and their Lean no (never a Pass)
       const themOk = x => CALL_RANK[x.card.them] != null;
       const ok = x => x.card && x.card.them !== 'Pass' && CALL_RANK[x.card.me] != null;
@@ -4922,28 +4929,29 @@
     const archTag = o => { const a = teamArchetype(o); return a.archetype === 'neutral' ? '' : a.label; };
     // Your team's timeline in the Finder: Auto (League tab tag) or set by hand, saved per league
     const ideaMe = () => { let v = 'auto'; try { v = localStorage.getItem(`dtc_ideame_${activeLeague.id}`) || 'auto'; } catch (e) { /* storage off */ } return ['contender', 'retool', 'rebuild'].includes(v) ? v : 'auto'; };
-    const ideaMeArch = k => ideaMe() !== 'auto' ? ideaMe() : teamArchetype(k).archetype;
+    const ideaMeArch = k => ideaMe() !== 'auto' && k === ME ? ideaMe() : teamArchetype(k).archetype;   // only your own team
     function syncIdeaMe() {
       const ps = document.getElementById('ideaPartnerSel'), tk = document.getElementById('ideaTeamSel')?.value;
       // used where the Finder weighs fit for both teams: one partner, or all your players; shop-one-player follows the Goal menu
-      const off = st.acquire != null || !(ps && ps.value) || !owners.length;
+      const notMe = !!(tk && ME && tk !== ME);
+      const off = st.acquire != null || !(ps && ps.value) || !owners.length || notMe;
       document.querySelectorAll('.idea-me-btn').forEach(b => {
         const on = b.dataset.ideame === ideaMe();
         b.classList.toggle('bg-blue-600', on && !off); b.classList.toggle('text-white', on && !off);
         b.disabled = off; b.classList.toggle('opacity-50', off); b.classList.toggle('cursor-pointer', !off);
       });
       const n = document.getElementById('ideaMeNote');
-      if (n) n.textContent = !owners.length ? '' : off ? 'Applies to one-partner and all-my-players modes (shop-one-player uses the Goal menu)' : ideaMe() === 'auto' && tk && T[tk] ? `Auto: ${teamArchetype(tk).label} (League tab)` : '';
+      if (n) n.textContent = !owners.length ? '' : notMe && st.acquire == null && ps && ps.value ? `Applies when the Finder is set to your team (it's on ${T[tk] ? T[tk].n : 'another team'})` : off ? 'Applies to one-partner and all-my-players modes (shop-one-player uses the Goal menu)' : ideaMe() === 'auto' && tk && T[tk] ? `Auto: ${teamArchetype(tk).label} (League tab)` : '';
     }
     function syncIdeaArch() {
-      const ps = document.getElementById('ideaPartnerSel'), off = st.acquire != null || !!(ps && ps.value && ps.value !== '__all');
+      const ps = document.getElementById('ideaPartnerSel'), off = !owners.length || st.acquire != null || !!(ps && ps.value && ps.value !== '__all');
       document.querySelectorAll('.idea-arch-btn').forEach(b => {
         const on = b.dataset.ideaarch === ideaArch();
         b.classList.toggle('bg-blue-600', on && !off); b.classList.toggle('text-white', on && !off);
         b.disabled = off; b.classList.toggle('opacity-50', off); b.classList.toggle('cursor-pointer', !off);
       });
       const n = document.getElementById('ideaArchNote');
-      if (n) n.textContent = off ? (st.acquire != null ? 'Applies to all-teams modes (you\'re targeting one player)' : 'Applies to all-teams modes (one partner picked)') : ideaArch() === 'ALL' ? '' : `${owners.filter(o => o !== (document.getElementById('ideaTeamSel')?.value || ME) && ideaArchOk(o)).length} teams`;
+      if (n) n.textContent = !owners.length ? '' : off ? (st.acquire != null ? 'Applies to all-teams modes (you\'re targeting one player)' : 'Applies to all-teams modes (one partner picked)') : ideaArch() === 'ALL' ? '' : `${owners.filter(o => o !== (document.getElementById('ideaTeamSel')?.value || ME) && ideaArchOk(o)).length} teams`;
     }
     function syncIdeaTol() {
       document.querySelectorAll('.idea-tol-btn').forEach(b => {
@@ -5170,7 +5178,7 @@
         });
       });
       ideas.sort((a, b) => (a.warn.length > 0) - (b.warn.length > 0) || b.score - a.score);   // passes-all first
-      const ranked = cardFilterIdeas(ideas, meKey, () => partner, maxCheck);
+      const ranked = cardFilterIdeas(ideas, meKey, () => partner, maxCheck, arch[meKey]);
       // Variety: each asset at most twice, no repeated package
       const used = {}, seen = new Set(), top = [];
       top._stats = ranked._stats;
@@ -5248,7 +5256,7 @@
       const tKey = document.getElementById('ideaTeamSel')?.value;
       if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">Sync league rosters to generate tailored trade ideas.</div>`; return; }
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL', goal = document.getElementById('ideaGoalSel')?.value || 'closest';
-      const key = [VALUES_REV, tKey, posF, goal, ideaTol(), ideaArch(), ideaMe(), owners.join(',')].join('|');
+      const key = [VALUES_REV, tKey, posF, goal, ideaTol(), ideaArch(), ideaMeArch(tKey), owners.join(',')].join('|');
       if (!ALL_IDEAS || ALL_IDEAS.key !== key) {
         const run = ++ALL_RUN;
         const teams = owners.filter(o => o !== tKey && ideaArchOk(o));   // Partners filter
@@ -5327,7 +5335,7 @@
         listEl._ideas = { tKey: tKey0, top };
         const archL = k => teamArchetype(k).label;
         const head = `<div class="col-span-full flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-lg bg-blue-500/10 border border-blue-500/25 text-xs">
-          <span><strong>Ideas with ${esc(T[partnerKey].n)}</strong> (${esc(archL(partnerKey))}) for ${esc(T[tKey0].n)} (${esc(ideaMe() === 'auto' ? archL(tKey0) : ({ contender: 'Contender', retool: 'Retool', rebuild: 'Rebuild' })[ideaMe()] + ', set by you')}). Only these two rosters. Ranked by how well each side fills its weak positions without opening new holes, and by each team's timeline. Ideas marked ✓ pass the offer check under all three sources; any others are labeled with the source that disagrees.</span>
+          <span><strong>Ideas with ${esc(T[partnerKey].n)}</strong> (${esc(archL(partnerKey))}) for ${esc(T[tKey0].n)} (${esc(ideaMe() === 'auto' || tKey0 !== ME ? archL(tKey0) : ({ contender: 'Contender', retool: 'Retool', rebuild: 'Rebuild' })[ideaMe()] + ', set by you')}). Only these two rosters. Ranked by how well each side fills its weak positions without opening new holes, and by each team's timeline. Ideas marked ✓ pass the offer check under all three sources; any others are labeled with the source that disagrees.</span>
           <button type="button" data-clearpartner="1" class="px-2 py-1 rounded-md font-bold text-blue-700 dark:text-blue-300 hover:bg-blue-500/15 cursor-pointer">✕ Back to one-player mode</button>
         </div>`;
         listEl.innerHTML = head + ideaCardNote(top._stats) + (top.length ? top.map((idea, idx) => {
@@ -5508,6 +5516,10 @@
       }
 
       listEl._ideas = { tKey, top };
+      if (!top.length && ideaArch() !== 'ALL' && !owners.some(o => o !== tKey && ideaArchOk(o))) {
+        listEl.innerHTML = `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No ${IDEA_ARCH_LBL[ideaArch()]} teams in this league right now (League tab tags). Try Partners: All.</div>`;
+        return;
+      }
       if (!top.length) {
         listEl.innerHTML = ideaCardNote(top._stats) + `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No matches${ideaArchTxt()} within ±${ideaTol()}% for ${esc(baseP.name)} with this position filter. ${ideaTol() < 10 ? 'Try a wider value window or' : 'Try'} setting Target Pos to "Any".</div>`;
         return;
@@ -7855,6 +7867,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 2', 'Trade Idea Finder: the Your team setting also sets how each idea\'s verdict (Would you take it?) judges your side, so overridden deals aren\'t thrown out; it applies only when the Finder is set to your own team. Switching leagues clears the player you were targeting.'],
       ['Dec 2', 'Trade Idea Finder: a Partners filter (All / Contenders / Retool / Rebuild, the League tab\'s tags) for the all-teams modes; each partner\'s tag shows in the partner list and on idea cards. A Your team setting (Auto / Contender / Retool / Rebuild, saved per league) sets how the one-partner and all-my-players modes weigh what you get.'],
       ['Dec 2', 'Rookies weekly odds and About fixes (from a code review): the outcome bars count finished classes only (an unfinished class showed 100% hit), and "All settled classes" replaces the all-classes mix; a player picked on one tab no longer dims every line on another; the Hit zone axis count matches the chart; past players open on their rookie season; rookies with under 2 games say their odds are the draft read; TE weeks wait for snap counts; About rules updated (FC TE premium, KTC + FC consensus, Blend legs on Auto, draft order rules, Tier Grid, badges at 25 and under, new weekly odds row) with FC history and stats week pills.'],
       ['Dec 2', 'Draft and Profile Buckets fixes (from a code review): Draft — Apes projects the non-playoff teams by lowest Max PF and the playoff field after them; ties count as half a win; the Lottery button always runs a draw; estimates for unpriced rookies use the active value source; LFFL\'s veteran pool no longer shows old draft-profile odds or counts in the tier runout; live drafts no longer redraw every second; replay to the end resumes live sync; switching leagues starts the board fresh; spelling variants (KC / Kevin Concepcion) count as one player. Profile Buckets — owners, live values, + Calc and Offer now work for players the sheet spells differently; a TE never takes a WR bucket; the player card and My roster show the real repeat %; built-in rates match the sheet; Compare ranks rookies and veterans separately; 1QB leagues guess QB buckets on superflex values; the matrix search keeps the phone keyboard open.'],
@@ -9106,6 +9119,7 @@
         if (found) {
           activeLeague = { ...found };
           st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null;
+          st.acquire = null; ALL_IDEAS = null; ALL_RUN++;   // Trade Idea Finder: no stale scan or target from the old league
           saveLeaguesToStorage();
           applyActiveLeagueConfig();
           syncLiveSleeperAndFC(false);
