@@ -28,6 +28,8 @@ jobs:
           node-version: "24"
 
       - name: Install Playwright (Chromium) for the browser fallback
+        # only the third KTC source needs it; an apt / Playwright outage shouldn't stop the daily update
+        continue-on-error: true
         run: |
           npm install --no-save --no-package-lock playwright@1
           npx playwright install --with-deps chromium
@@ -87,8 +89,14 @@ jobs:
             exit 0
           fi
           git commit -m "Update KTC/FC values $(date -u +%Y-%m-%d)"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # another workflow (or a manual commit) can land in between: rebase and retry, keeping this run's
+          # freshly built files if both touched the same one (e.g. data/player-context.json)
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
+            git rebase --abort 2>/dev/null || true
+            if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+            sleep $((i * 15))
+          done
 
       - name: Flag a FantasyCalc failure (after KTC data is saved)
         if: ${{ !cancelled() && (steps.fc.outcome == 'failure' || steps.fccache.outcome == 'failure') }}
