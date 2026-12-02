@@ -7480,6 +7480,7 @@
       const pill = (grp, k, l, on) => `<button type="button" data-rok="${grp}" data-v="${k}" aria-pressed="${on}" class="px-2.5 py-1 rounded-full text-xs font-semibold border ${on ? '' : 'border-[#d4d9e0] dark:border-[#3a414b] text-[#3d4652] dark:text-[#c3cad3]'}"${on ? ' style="background:#2563eb;border-color:#2563eb;color:#fff"' : ''}>${l}</button>`;
       const isLive = String(ROK.yr) === String(yr);
       // summary cards
+      let bars = '';
       let cards = [`<b>${pool.length}</b> player${pool.length === 1 ? '' : 's'}`];
       if (isLive) {
         const nb = pool.filter(p => S.get(p).st === 'buy').length, nw = pool.filter(p => S.get(p).st === 'watch').length;
@@ -7490,8 +7491,15 @@
       } else {
         const oc = pool.map(p => rokOutcome(pos, p));
         const pc = (a, b) => b ? ` (${Math.round(100 * a / b)}%)` : '', cnt = x => oc.filter(o => o === x).length, N = oc.length;
-        cards.push(`<b style="color:${C.g}">${cnt('g')}</b> 14+ PPG${pc(cnt('g'), N)}`, `<b style="color:${C.y}">${cnt('y')}</b> 12–14${pc(cnt('y'), N)}`, `<b style="color:${C.r}">${cnt('r')}</b> never 12${pc(cnt('r'), N)}`);
-        if (oc.includes('open')) cards.push(`<b>${oc.filter(x => x === 'open').length}</b> still open`);
+        // outcome split, same look as the rookie-pick odds (elite / starter / bust bar) and Profile Buckets (% hit)
+        const nS = cnt('g') + cnt('y') + cnt('r'), nO = cnt('open');
+        if (ROK.show === 'all' && nS) {
+          const pct = x => 100 * cnt(x) / nS, hitP = Math.round(pct('g') + pct('y'));
+          const seg = (bg, fg, w, tip) => w > 0 ? `<div class="flex items-center justify-center" style="width:${w}%;background:${bg};color:${fg}" title="${tip}">${w >= 9 ? Math.round(w) + '%' : ''}</div>` : '';
+          bars += `<div><div class="flex justify-between text-xs mb-1"><span><strong>How they turned out</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${nS} finished${nO ? ` · ${nO} still open` : ''}</span></span><span class="font-bold">${hitP}% hit</span></div>
+            <div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold">${seg('#059669', '#fff', pct('g'), `14+ PPG: ${cnt('g')}`)}${seg('#fbbf24', '#451a03', pct('y'), `12–14 PPG: ${cnt('y')}`)}${seg('#f43f5e', '#fff', pct('r'), `Never 12: ${cnt('r')}`)}</div>
+            <div class="flex gap-3 mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#059669;margin-right:4px"></i>14+ PPG · ${cnt('g')}</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#fbbf24;margin-right:4px"></i>12–14 · ${cnt('y')}</span><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#f43f5e;margin-right:4px"></i>never 12 · ${cnt('r')}</span></div></div>`;
+        }
         if (ROK.show !== 'all' && line) {
           const N = shown.length, inz = (p, a, b) => p.v.some((x, i) => i >= a && i <= b && x != null && x >= line);
           const E = shown.filter(p => inz(p, 1, 14)).length, E6 = shown.filter(p => inz(p, 1, 3)).length, bad = ROK.show === 'r';
@@ -7500,7 +7508,12 @@
         } else if (line) {
           const everBuy = pool.filter(p => p.v.some((x, i) => i >= 1 && x != null && x >= line && (pos !== 'WR' || i === 1 || (p.v[i - 1] != null && p.v[i - 1] >= line)))).filter(p => rokOutcome(pos, p) !== 'open' && rokOutcome(pos, p) !== 'live');
           const hb = everBuy.filter(p => ['g', 'y'].includes(rokOutcome(pos, p))).length;
-          if (everBuy.length) cards.push(`<b>${hb} of ${everBuy.length}${pc(hb, everBuy.length)}</b> reached Likely hit and hit 12+`);
+          if (everBuy.length) {
+            const h = Math.round(100 * hb / everBuy.length), col = h >= 40 ? '#10b981' : h >= 20 ? '#84cc16' : h >= 10 ? '#f59e0b' : '#f43f5e';
+            bars += `<div class="flex flex-wrap items-center gap-x-2 gap-y-1" title="Players who reached Likely hit at any point, and how many hit 12+"><span class="text-xs w-full sm:w-auto sm:min-w-[11rem]"><strong>Reached Likely hit</strong></span>
+              <div class="flex-1 max-w-[14rem] rounded-full bg-[#e3e6eb] dark:bg-[#2a3039] overflow-hidden" style="position:relative;height:10px;min-width:6rem"><div style="position:absolute;top:0;bottom:0;left:0;width:${h}%;background:${col};border-radius:9999px"></div></div>
+              <span class="text-[11px] font-bold tabular-nums">${h}% hit</span><span class="text-[11px] tabular-nums text-[#5d6672] dark:text-[#98a2ae]">${hb} of ${everBuy.length}</span></div>`;
+          }
         }
       }
       // chart
@@ -7559,6 +7572,7 @@
           <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Show<div class="flex flex-wrap gap-1 mt-1">${Object.entries(SHOW).map(([k, l]) => pill('show', k, l, ROK.show === k)).join('')}</div></div>
           <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Odds axis<div class="flex gap-1 mt-1">${pill('ax', 'full', '0–100%', ROK.ax === 'full')}${pill('ax', 'zoom', '40–100%', ROK.ax === 'zoom')}</div></div>
         </div>
+        ${bars ? `<div class="space-y-2.5 max-w-2xl">${bars}</div>` : ''}
         <div class="flex flex-wrap gap-2">${cards.map(c => `<div class="rok-card px-3 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#11151a] text-xs text-[#5d6672] dark:text-[#98a2ae]">${c}</div>`).join('')}</div>
         ${shown.length ? `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="${pos} rookie 12+ PPG odds by game">${g}</svg>` : `<p class="text-sm text-[#5d6672] dark:text-[#98a2ae] py-6 text-center">${isLive && !STATS.files[yr] ? 'Loading this season’s stats…' : 'No players match these filters.'}</p>`}
         <div class="rok-leg flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${legend}</div>
