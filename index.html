@@ -668,15 +668,23 @@
     </section>
 
     <!-- ==================== TAB: ROOKIE WR WEEKS 1-4 (rookie-wr-tracker.html, lazy iframe) ==================== -->
-    <section id="view-rookies" class="hidden">
-      <iframe id="rookies-frame" data-src="./rookie-wr-tracker.html" title="Rookie WR Weeks 1-4 Tracker"
-        class="w-full border-0 rounded-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
+    <section id="view-rookies" class="hidden space-y-3">
+      <div class="rok-odds" data-pos="WR"></div>
+      <details class="rok-legacy bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl" data-frame="rookies-frame">
+        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, PRICEY / CHEAP, weekly table</span></summary>
+        <iframe id="rookies-frame" data-src="./rookie-wr-tracker.html" title="Rookie WR Weeks 1-4 Tracker"
+          class="w-full border-0 rounded-b-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
+      </details>
     </section>
 
     <!-- ==================== TAB: ROOKIE RB USAGE (rookie-rb-tracker.html, lazy iframe) ==================== -->
-    <section id="view-rbs" class="hidden">
-      <iframe id="rbs-frame" data-src="./rookie-rb-tracker.html" title="Rookie RB Usage Tracker"
-        class="w-full border-0 rounded-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
+    <section id="view-rbs" class="hidden space-y-3">
+      <div class="rok-odds" data-pos="RB"></div>
+      <details class="rok-legacy bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl" data-frame="rbs-frame">
+        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, PRICEY / CHEAP, weekly table</span></summary>
+        <iframe id="rbs-frame" data-src="./rookie-rb-tracker.html" title="Rookie RB Usage Tracker"
+          class="w-full border-0 rounded-b-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
+      </details>
     </section>
 
     <!-- ==================== TAB: 2027 PROSPECTS (prospects.html, lazy iframe) ==================== -->
@@ -692,9 +700,13 @@
     </section>
 
     <!-- ==================== TAB: ROOKIE TE USAGE (rookie-te-tracker.html, lazy iframe) ==================== -->
-    <section id="view-tes" class="hidden">
-      <iframe id="tes-frame" data-src="./rookie-te-tracker.html" title="Rookie TE Usage Tracker"
-        class="w-full border-0 rounded-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
+    <section id="view-tes" class="hidden space-y-3">
+      <div class="rok-odds" data-pos="TE"></div>
+      <details class="rok-legacy bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl" data-frame="tes-frame">
+        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, PRICEY / CHEAP, weekly table</span></summary>
+        <iframe id="tes-frame" data-src="./rookie-te-tracker.html" title="Rookie TE Usage Tracker"
+          class="w-full border-0 rounded-b-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
+      </details>
     </section>
 
     <!-- ==================== TAB 6: HOW IT WORKS ==================== -->
@@ -769,7 +781,7 @@
           <li>No manager tendencies: it can't know who overpays, who won't trade, or who wants what.</li>
           <li>Weekly Out / Questionable players still count in lineups; only long-term IR / PUP / NFI / Sus are dropped.</li>
           <li>Trade History grades past deals at today's values, so it carries hindsight.</li>
-          <li>Jan 11 (after Week 18): replace CHEAP / PRICEY cutoffs with a continuous odds-vs-market gap (Dec 1 pre-check, 2020–2025: Spearman +0.38 with the 12-month value change for rookies valued 1,000+), checked against the 2026 signal log.</li>
+          <li>Jan 11 (after Week 18): replace CHEAP / PRICEY cutoffs with a continuous odds-vs-market gap for the early-season window only (Dec 1 pre-check, 2020–2025, rookies valued 1,000+: Spearman +0.57 with the 12-month value change after Week 4, +0.20 after Week 8, about 0 by Weeks 12–16), checked against the 2026 signal log; also test whether a late-season WR odds window revives it.</li>
           <li>Jan 11: re-test season-long RB xFP/G in Model B with 2026 added (Dec 1 pre-check: AUC 0.83 → 0.86, one win in ~40 comparisons).</li>
           <li>Jan 11: next-draft pick aging: separate the November-to-draft-day rise (about +22% for 1sts in 1QB and superflex alike) from 2-year retention. No separate 1QB curve needed.</li>
           <li>Jan 11: daily BREAKOUT logging in the signal log; refresh 2027 Prospects / Draft Board once underclassmen declare (mid-January).</li>
@@ -1681,6 +1693,7 @@
       syncTesFrameTheme();
       syncProsFrameTheme();
       syncDraftFrameTheme();
+      try { if (ROOKIE_TABS.includes(st.tab)) renderRookieOdds(); } catch (e) {}
     }
 
     function save() {
@@ -7337,6 +7350,229 @@
 
     const ROOKIE_TABS = ['rookies', 'rbs', 'tes'];
     function lastRookieTab() { try { const t = localStorage.getItem('dtv_rookie_pos'); return ROOKIE_TABS.includes(t) ? t : 'rookies'; } catch (e) { return 'rookies'; } }
+
+    // ---- Rookies tab: weekly 12+ PPG odds chart (data/rookie-odds.json + this season's data/stats) ----
+    // Models fit offline on settled classes (WR / RB 2016-2023, TE 2016-2024; WR / TE: usage per team game + share
+    // of team games played, RB: usage per game played, each with draft pick and game number). Past lines are each
+    // class held out of its own fit; this season's are computed here from the weekly stats. Zone lines are fixed:
+    // WR 75%, RB 80% (picked with classes held out), TE none (too few TEs).
+    const ROK = { data: null, loading: false, err: '', yr: null, cap: 'all', ax: 'full', show: 'all', sel: null, cache: {} };
+    const ROK_POS = { rookies: 'WR', rbs: 'RB', tes: 'TE' };
+    const ROK_CAP = { all: ['All', p => true], r1: ['Round 1', p => p <= 32], r12: ['Rounds 1–2', p => p <= 64], r2: ['Round 2', p => p > 32 && p <= 64], r3: ['Round 3', p => p > 64 && p <= 100], d3: ['Day 3', p => p > 100] };
+    const ROK_TRACK = {
+      WR: 'Past classes, each held out: WRs in the Likely hit state hit 12+ PPR PPG about 92% of the time; Watch (first game in the zone, Game 5 on) about 79%. Players just above the 75% line hit 78–94% depending on the week.',
+      RB: 'Past classes, each held out: RBs in the zone (80%+) hit 12+ PPR PPG about 87% of the time. RBs who just entered did as well, so RBs have no separate Watch state.',
+      TE: 'No zone for TEs: only 8–9 rookie TEs have ever reached 80%+, and about 75% of them hit 12+ in a season. Read the line as a trend, not a buy call.'
+    };
+    function legacyOpen(frameId) { const d = document.querySelector(`details.rok-legacy[data-frame="${frameId}"]`); return !!(d && d.open); }
+    document.querySelectorAll('details.rok-legacy').forEach(d => d.addEventListener('toggle', () => {
+      if (!d.open) return;
+      const f = d.dataset.frame;
+      if (f === 'rookies-frame') loadRookiesFrame(); else if (f === 'rbs-frame') loadRbsFrame(); else if (f === 'tes-frame') loadTesFrame();
+    }));
+    async function rokLoad() {
+      if (ROK.data || ROK.loading) return;
+      ROK.loading = true;
+      try { ROK.data = await (await fetch('data/rookie-odds.json', { cache: 'no-cache' })).json(); ROK.yr = String(ROK.data.season); }
+      catch (e) { ROK.err = 'Odds data isn’t available yet.'; }
+      ROK.loading = false;
+      if (ROOKIE_TABS.includes(st.tab)) renderRookieOdds();
+    }
+    function rokProb(pos, k, lp, U, A) {
+      const m = ROK.data.model[pos], t = k / 17, act = k ? 1 : 0;
+      const x = [t, t * t, lp, lp * t, act];
+      if (m.variant === 'base') x.push(U, U * t); else x.push(U, U * t, A, A * t);
+      let z = m.b[0];
+      x.forEach((v, i) => { z += m.b[i + 1] * (v - m.mu[i]) / m.sd[i]; });
+      return 1 / (1 + Math.exp(-Math.max(-30, Math.min(30, z))));
+    }
+    function rokUsage(pos, r) {
+      const n = k => Number(r[k]) || 0;
+      if (pos === 'WR') return 2.2 * n('tgt') + n('rec') + 0.12 * n('cy') + 0.5 * n('ctd');
+      if (pos === 'RB') return n('car') + 2.5 * n('tgt');
+      return n('tgt') + 10 * n('snpp') / 100;
+    }
+    // this season's rookies: odds at Draft (pick only) and at each team game 4+ (needs 2+ games played)
+    function rokLive(pos) {
+      const yr = ROK.data.season, f = STATS.files[yr];
+      if (!f) return null;
+      const key = pos + '|' + (f.built || '') + '|' + f.players.length;
+      if (ROK.cache[pos] && ROK.cache[pos].key === key) return ROK.cache[pos].rows;
+      const tw = {};
+      f.players.forEach(pl => pl.rows.forEach(r => { if (r.w <= 18 && r.tm) (tw[r.tm] = tw[r.tm] || new Set()).add(r.w); }));
+      Object.keys(tw).forEach(t => { tw[t] = [...tw[t]].sort((a, b) => a - b).slice(0, 17); });
+      const byGid = new Map(f.players.map(pl => [pl.gid, pl]));
+      const rows = (ROK.data.r26[pos] || []).map(([gid, n, pk, bk]) => {
+        const lp = Math.log(pk < 999 ? pk : 262), v = Array(15).fill(null), gpA = Array(15).fill(null), tgA = Array(15).fill(null);
+        v[0] = Math.round(100 * rokProb(pos, 0, lp, 0, 1));
+        const pl = byGid.get(gid);
+        if (pl) {
+          const played = new Map();
+          pl.rows.forEach(r => { if ((Number(r.snp) || 0) > 0 || (Number(r.tgt) || 0) + (Number(r.car) || 0) > 0) played.set(r.w, r); });
+          if (played.size) {
+            const cnt = {}; played.forEach(r => { cnt[r.tm] = (cnt[r.tm] || 0) + 1; });
+            const tm = Object.entries(cnt).sort((a, b) => b[1] - a[1])[0][0], weeks = tw[tm] || [];
+            for (let k = 4; k <= weeks.length && k <= 17; k++) {
+              const R = weeks.slice(0, k).filter(w => played.has(w)).map(w => played.get(w));
+              const gp = R.length, su = R.reduce((a, r) => a + rokUsage(pos, r), 0);
+              gpA[k - 3] = gp; tgA[k - 3] = k;
+              if (gp < 2) continue;
+              const U = pos === 'RB' ? su / gp : su / k;
+              v[k - 3] = Math.round(100 * rokProb(pos, k, lp, U, gp / k));
+            }
+          }
+        }
+        return { n, yr, pk, bk, live: true, v, gp: gpA, tg: tgA };
+      });
+      ROK.cache[pos] = { key, rows };
+      return rows;
+    }
+    function rokHist(pos) {
+      if (ROK.cache['h' + pos]) return ROK.cache['h' + pos];
+      const out = (ROK.data.hist[pos] || []).map(([n, yr, pk, best, settled, bk, v, gp]) => ({ n, yr, pk, best, settled: !!settled, bk, v, gp, tg: v.map((_, i) => i ? i + 3 : null) }));
+      return (ROK.cache['h' + pos] = out);
+    }
+    // status at the latest landmark: WR Likely hit = in zone at Game 4 or 2+ straight games; Watch = first game in (Game 5+)
+    function rokStatus(pos, p) {
+      const line = ROK.data.line[pos];
+      let last = -1; for (let i = p.v.length - 1; i >= 1; i--) if (p.v[i] != null) { last = i; break; }
+      const now = last >= 1 ? p.v[last] : p.v[0];
+      let streak = 0; for (let i = last; i >= 1; i--) { if (p.v[i] == null) continue; if (p.v[i] >= line) streak++; else break; }
+      let prev = null; for (let i = last - 2; i >= 1 && prev == null; i--) if (p.v[i] != null) prev = p.v[i];
+      const trend = prev == null || last < 1 ? '' : now - prev >= 4 ? '↑' : prev - now >= 4 ? '↓' : '→';
+      let st = '';
+      if (line && last >= 1 && now >= line) st = pos !== 'WR' || last === 1 || streak >= 2 ? 'buy' : 'watch';
+      return { now, last, streak, trend, st, game: last >= 1 ? last + 3 : 0, gp: last >= 1 ? p.gp[last] : null, tg: last >= 1 ? p.tg[last] : null };
+    }
+    function rokOutcome(pos, p) {   // past players: 14+ / 12-14 / never 12 (open = class not finished and no 12+ yet)
+      if (p.live) return 'live';
+      if (p.best != null && p.best >= 14) return 'g';
+      if (p.best != null && p.best >= 12) return 'y';
+      return p.settled ? 'r' : 'open';
+    }
+    function rokColors() {
+      const dark = document.documentElement.classList.contains('dark');
+      return dark ? { g: '#3fcf5a', y: '#f2b51d', r: '#ef6b6b', open: '#8a93a0', buy: '#3fcf5a', watch: '#f2b51d', none: '#7d8794', hi: '#60a5fa', grid: '#2a3039', sub: '#98a2ae', zone: 'rgba(63,207,90,0.12)', zl: '#7ccf5e' }
+        : { g: '#1f9e3a', y: '#d99a00', r: '#d64545', open: '#9aa3ad', buy: '#1f9e3a', watch: '#d99a00', none: '#7d8794', hi: '#2563eb', grid: '#e3e6eb', sub: '#5d6672', zone: 'rgba(31,158,58,0.10)', zl: '#3b8a2a' };
+    }
+    function renderRookieOdds() {
+      const pos = ROK_POS[st.tab]; if (!pos) return;
+      const host = document.querySelector(`.rok-odds[data-pos="${pos}"]`); if (!host) return;
+      if (!ROK.data) { host.innerHTML = `<div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 text-sm text-[#5d6672] dark:text-[#98a2ae]">${ROK.err || 'Loading weekly odds…'}</div>`; rokLoad(); return; }
+      const yr = ROK.data.season;
+      if (!STATS.files[yr] && !STATS.loading[yr]) statsLoad(yr);
+      const C = rokColors(), line = ROK.data.line[pos];
+      const live = rokLive(pos) || [], hist = rokHist(pos);
+      const years = [...new Set(hist.map(p => p.yr))].sort((a, b) => b - a);
+      const pool = (ROK.yr === 'all' ? hist.concat(live) : String(ROK.yr) === String(yr) ? live : hist.filter(p => String(p.yr) === String(ROK.yr)))
+        .filter(p => ROK_CAP[ROK.cap][1](p.pk) && p.v.some(x => x != null));
+      const S = new Map(pool.map(p => [p, rokStatus(pos, p)]));
+      const isLiveV = String(ROK.yr) === String(yr);
+      const SHOW = isLiveV ? { all: 'All', buy: 'Likely hit', ...(pos === 'WR' ? { watch: 'Watch · new' } : {}), none: 'Not in zone' } : { all: 'All', hit: 'All 12+ (hits)', g: '14+', y: '12–14', r: 'Under 12' };
+      if (!SHOW[ROK.show]) ROK.show = 'all';
+      const showOk = p => {
+        if (ROK.show === 'all') return true;
+        if (isLiveV) return ROK.show === 'none' ? !S.get(p).st : S.get(p).st === ROK.show;
+        const oc = rokOutcome(pos, p);
+        return ROK.show === 'hit' ? (oc === 'g' || oc === 'y') : oc === ROK.show;
+      };
+      const shown = pool.filter(showOk);
+      const pill = (grp, k, l, on) => `<button type="button" data-rok="${grp}" data-v="${k}" aria-pressed="${on}" class="px-2.5 py-1 rounded-full text-xs font-semibold border ${on ? '' : 'border-[#d4d9e0] dark:border-[#3a414b] text-[#3d4652] dark:text-[#c3cad3]'}"${on ? ' style="background:#2563eb;border-color:#2563eb;color:#fff"' : ''}>${l}</button>`;
+      const isLive = String(ROK.yr) === String(yr);
+      // summary cards
+      let cards = [`<b>${pool.length}</b> player${pool.length === 1 ? '' : 's'}`];
+      if (isLive) {
+        const nb = pool.filter(p => S.get(p).st === 'buy').length, nw = pool.filter(p => S.get(p).st === 'watch').length;
+        const pc = (a, b) => b ? ` (${Math.round(100 * a / b)}%)` : '';
+        if (line) cards.push(`<b style="color:${C.buy}">${nb}</b> Likely hit${pc(nb, pool.length)}`);
+        if (pos === 'WR') cards.push(`<b style="color:${C.watch}">${nw}</b> Watch · new${pc(nw, pool.length)}`);
+        const wk = Math.max(0, ...pool.map(p => S.get(p).game)); if (wk) cards.push(`<b>Game ${wk}</b> latest`);
+      } else {
+        const oc = pool.map(p => rokOutcome(pos, p));
+        const pc = (a, b) => b ? ` (${Math.round(100 * a / b)}%)` : '', cnt = x => oc.filter(o => o === x).length, N = oc.length;
+        cards.push(`<b style="color:${C.g}">${cnt('g')}</b> 14+ PPG${pc(cnt('g'), N)}`, `<b style="color:${C.y}">${cnt('y')}</b> 12–14${pc(cnt('y'), N)}`, `<b style="color:${C.r}">${cnt('r')}</b> never 12${pc(cnt('r'), N)}`);
+        if (oc.includes('open')) cards.push(`<b>${oc.filter(x => x === 'open').length}</b> still open`);
+        if (ROK.show !== 'all' && line) {
+          const N = shown.length, inz = (p, a, b) => p.v.some((x, i) => i >= a && i <= b && x != null && x >= line);
+          const E = shown.filter(p => inz(p, 1, 14)).length, E6 = shown.filter(p => inz(p, 1, 3)).length, bad = ROK.show === 'r';
+          cards = [`<b>${N}${pc(N, pool.length)}</b> ${SHOW[ROK.show]} players`, `<b>${E} of ${N}${pc(E, N)}</b> ${bad ? 'entered the zone (false signals)' : 'entered the zone (flagged)'}`,
+            `<b>${E6} of ${N}${pc(E6, N)}</b> in the zone by Game 6${bad ? ' (false)' : ''}`, `<b>${N - E} of ${N}${pc(N - E, N)}</b> ${bad ? 'never entered (correctly passed)' : 'never entered (missed)'}`];
+        } else if (line) {
+          const everBuy = pool.filter(p => p.v.some((x, i) => i >= 1 && x != null && x >= line && (pos !== 'WR' || i === 1 || (p.v[i - 1] != null && p.v[i - 1] >= line)))).filter(p => rokOutcome(pos, p) !== 'open' && rokOutcome(pos, p) !== 'live');
+          const hb = everBuy.filter(p => ['g', 'y'].includes(rokOutcome(pos, p))).length;
+          if (everBuy.length) cards.push(`<b>${hb} of ${everBuy.length}${pc(hb, everBuy.length)}</b> reached Likely hit and hit 12+`);
+        }
+      }
+      // chart
+      const narrow = (host.clientWidth || 800) < 640;
+      const W = narrow ? 420 : 760, H = narrow ? 300 : 330, L = 34, R = narrow ? 58 : 70, T = 10, B = 28, pw = W - L - R, ph = H - T - B, lo = ROK.ax === 'zoom' ? 40 : 0;
+      const xs = i => L + pw * i / 14, ys = v => T + ph * (1 - (Math.max(v, lo) - lo) / (100 - lo));
+      let g = '';
+      for (let t = lo; t <= 100; t += 10) g += `<line x1="${L}" x2="${W - R}" y1="${ys(t)}" y2="${ys(t)}" stroke="${C.grid}"/><text x="${L - 6}" y="${ys(t) + 4}" text-anchor="end" font-size="11" fill="${C.sub}">${t}%</text>`;
+      for (let i = 0; i <= 14; i++) if (i === 0 || i % 2 === 1) g += `<text x="${xs(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="${C.sub}">${i === 0 ? 'Draft' : 'G' + (i + 3)}</text>`;
+      if (line) g += `<rect x="${xs(1)}" y="${ys(100)}" width="${xs(14) - xs(1)}" height="${ys(line) - ys(100)}" fill="${C.zone}"/><line x1="${xs(1)}" x2="${xs(14)}" y1="${ys(line)}" y2="${ys(line)}" stroke="${C.zl}" stroke-width="1.5"/><text x="${xs(14) + 4}" y="${ys(line) + 4}" font-size="11" fill="${C.zl}">${line}% zone</text>`;
+      const colOf = p => { if (ROK.sel === p.n + p.yr) return C.hi; if (p.live) { const s = S.get(p).st; return s ? C[s] : C.none; } return C[rokOutcome(pos, p)]; };
+      const ord = shown.slice().sort((a, b) => (S.get(a).now || 0) - (S.get(b).now || 0));
+      const many = shown.length > 16;
+      ord.forEach(p => {
+        let d = '', pen = false;
+        p.v.forEach((v, i) => { if (v == null) { pen = false; return; } d += (pen ? ' L' : ' M') + xs(i).toFixed(1) + ',' + ys(v).toFixed(1); pen = true; });
+        const sel = ROK.sel === p.n + p.yr, dim = ROK.sel && !sel, c = colOf(p), oc = rokOutcome(pos, p);
+        g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="${sel ? 3.5 : 1.7}" stroke-linejoin="round" stroke-linecap="round"${oc === 'r' || oc === 'open' || (p.live && !S.get(p).st) ? ' stroke-dasharray="5 4"' : ''} opacity="${dim ? 0.15 : 0.9}" data-rk="${esc(p.n + p.yr)}" style="cursor:pointer"><title>${esc(p.n)} · #${p.pk < 999 ? p.pk : 'UDFA'} · ${p.yr}</title></path>`;
+        if (!many || sel || (p.live && S.get(p).st)) {
+          const s = S.get(p), li = s.last >= 1 ? s.last : 0;
+          if (p.v[li] != null) g += `<text x="${xs(li) + 5}" y="${ys(p.v[li]) + 4}" font-size="10.5" fill="${c}" opacity="${dim ? 0.3 : 1}">${esc(p.n.split(' ').filter(w => !/^(Jr\.?|Sr\.?|II|III|IV)$/.test(w)).slice(-1)[0])}</text>`;
+        }
+      });
+      const legend = isLive
+        ? (line ? `<span><i style="border-color:${C.buy}"></i>Likely hit${pos === 'WR' ? ' (in zone at Game 4, or 2+ straight games)' : ' (in zone)'}</span>` : '') + (pos === 'WR' ? `<span><i style="border-color:${C.watch}"></i>Watch · new (first game in the zone)</span>` : '') + `<span><i style="border-color:${C.none};border-top-style:dashed"></i>Not in zone</span>`
+        : `<span><i style="border-color:${C.g}"></i>14+ PPG season</span><span><i style="border-color:${C.y}"></i>12–14</span><span><i style="border-color:${C.r};border-top-style:dashed"></i>Never 12</span>` + (shown.some(p => rokOutcome(pos, p) === 'open') ? `<span><i style="border-color:${C.open};border-top-style:dashed"></i>Still open (class not finished)</span>` : '');
+      // list
+      const stRank = { buy: 0, watch: 1, '': 2 };
+      const list = shown.slice().sort((a, b) => isLive ? (stRank[S.get(a).st] - stRank[S.get(b).st]) || ((S.get(b).now || 0) - (S.get(a).now || 0)) : a.pk - b.pk || a.yr - b.yr);
+      const chip = (p, s) => {
+        if (p.live) return s.st === 'buy' ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-[#e3f4e6] text-[#1d6b2c] dark:bg-[#173a20] dark:text-[#8fe3a0]">LIKELY HIT</span>` : s.st === 'watch' ? `<span class="px-1.5 py-0.5 rounded text-[11px] font-bold bg-[#fdf1d6] text-[#8a5a00] dark:bg-[#3a2e12] dark:text-[#f5cf6b]">WATCH · NEW</span>` : '';
+        const oc = rokOutcome(pos, p);
+        return `<span class="text-[11px] font-semibold" style="color:${C[oc] || C.sub}">${p.best != null ? 'best ' + p.best : ''}${oc === 'open' ? ' · open' : ''}</span>`;
+      };
+      const rowsH = list.map(p => {
+        const s = S.get(p), id = p.n + p.yr, on = ROK.sel === id;
+        return `<button type="button" data-rk="${esc(id)}" class="w-full text-left flex items-center gap-2 py-1.5 px-2 border-b border-[#eef0f3] dark:border-[#232931] text-xs sm:text-sm ${on ? 'bg-[#eef4ff] dark:bg-[#1c2a40]' : ''}">
+          <span class="min-w-0 flex-1 truncate"><span class="font-semibold">${esc(p.n)}</span> <span class="text-[#5d6672] dark:text-[#98a2ae]">#${p.pk < 999 ? p.pk : 'UDFA'}${ROK.yr === 'all' ? ' · ' + p.yr : ''}</span>${p.bk ? ` <span class="hidden sm:inline px-1 rounded text-[10.5px] bg-[#f1f3f6] dark:bg-[#232931] text-[#5d6672] dark:text-[#98a2ae]" title="Profile Bucket (pre-draft)">${esc(p.bk)}</span>` : ''}</span>
+          <span class="shrink-0 tabular-nums text-[#5d6672] dark:text-[#98a2ae]" title="Games played / team games">${s.gp != null ? s.gp + '/' + s.tg + ' G' : '—'}</span>
+          <span class="shrink-0 w-[4.5rem] whitespace-nowrap text-right tabular-nums font-bold">${s.now != null ? s.now + '%' : '—'} <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">${s.trend}</span></span>
+          <span class="shrink-0 w-24 text-right">${chip(p, s)}</span></button>`;
+      }).join('');
+      const selP = shown.find(p => p.n + p.yr === ROK.sel);
+      let readout = '';
+      if (selP) {
+        const s = S.get(selP), pts = selP.v.map((v, i) => v == null ? null : `${i ? 'G' + (i + 3) : 'Draft'} ${v}%${i && selP.gp[i] != null ? ' (' + selP.gp[i] + '/' + selP.tg[i] + ')' : ''}`).filter(Boolean);
+        readout = `<div class="text-xs text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><b>${esc(selP.n)}</b> · #${selP.pk < 999 ? selP.pk : 'UDFA'} · ${selP.yr}${selP.bk ? ' · ' + esc(selP.bk) : ''}${!selP.live && selP.best != null ? ' · best ' + selP.best + ' PPR PPG' : ''} · now ${s.now}% ${s.trend}<br>${pts.join(' · ')}</div>`;
+      }
+      host.innerHTML = `<style>.rok-card>b{font-size:14px;margin-right:4px;color:#1a1f26}.dark .rok-card>b{color:#e8ecf1}.rok-leg i{display:inline-block;width:16px;border-top:2px solid;vertical-align:middle;margin-right:6px}</style><div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-3 sm:p-4 space-y-3">
+        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1"><h2 class="text-base sm:text-lg font-extrabold">${pos} rookies: odds of a 12+ PPG season, week by week</h2>
+          <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#eef4ff] text-[#1e4fbf] dark:bg-[#1c2a40] dark:text-[#93b8ff]">Preview · final re-check Jan 11</span></div>
+        <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${pos === 'TE' ? '12+ PPR PPG in any season.' : '12+ PPR PPG in any of Years 1–3.'} Draft = draft capital only; from Game 4 (his team's 4th game) the odds add usage${pos === 'RB' ? ' per game played' : ' per team game and games played'}. Past classes show what the chart said at the time (each class held out of the fit), colored by how the player turned out.</p>
+        <div class="flex flex-wrap gap-x-4 gap-y-2 items-end">
+          <label class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Class<br><select data-rok="yr" class="mt-1 text-sm rounded-lg border border-[#d4d9e0] dark:border-[#3a414b] bg-white dark:bg-[#11151a] px-2 py-1"><option value="${yr}"${String(ROK.yr) === String(yr) ? ' selected' : ''}>${yr} (live)</option>${years.map(y => `<option value="${y}"${String(ROK.yr) === String(y) ? ' selected' : ''}>${y}</option>`).join('')}<option value="all"${ROK.yr === 'all' ? ' selected' : ''}>All classes</option></select></label>
+          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Draft capital<div class="flex flex-wrap gap-1 mt-1">${Object.entries(ROK_CAP).map(([k, v]) => pill('cap', k, v[0], ROK.cap === k)).join('')}</div></div>
+          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Show<div class="flex flex-wrap gap-1 mt-1">${Object.entries(SHOW).map(([k, l]) => pill('show', k, l, ROK.show === k)).join('')}</div></div>
+          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Odds axis<div class="flex gap-1 mt-1">${pill('ax', 'full', '0–100%', ROK.ax === 'full')}${pill('ax', 'zoom', '40–100%', ROK.ax === 'zoom')}</div></div>
+        </div>
+        <div class="flex flex-wrap gap-2">${cards.map(c => `<div class="rok-card px-3 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#11151a] text-xs text-[#5d6672] dark:text-[#98a2ae]">${c}</div>`).join('')}</div>
+        ${shown.length ? `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto block" role="img" aria-label="${pos} rookie 12+ PPG odds by game">${g}</svg>` : `<p class="text-sm text-[#5d6672] dark:text-[#98a2ae] py-6 text-center">${isLive && !STATS.files[yr] ? 'Loading this season’s stats…' : 'No players match these filters.'}</p>`}
+        <div class="rok-leg flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${legend}</div>
+        ${readout}
+        <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${ROK_TRACK[pos]} Tap a line or name to highlight it; arrows compare with two games earlier; n/N G = games played / team games.</p>
+        <div class="max-h-[420px] overflow-y-auto rounded-lg border border-[#eef0f3] dark:border-[#232931]">${rowsH || ''}</div>
+      </div>`;
+      host.querySelectorAll('[data-rok]').forEach(el => {
+        const grp = el.dataset.rok;
+        if (grp === 'yr') el.onchange = () => { ROK.yr = el.value; ROK.sel = null; ROK.show = 'all'; renderRookieOdds(); };
+        else el.onclick = () => { ROK[grp] = el.dataset.v; renderRookieOdds(); };
+      });
+      host.querySelectorAll('[data-rk]').forEach(el => { el.onclick = () => { ROK.sel = ROK.sel === el.dataset.rk ? null : el.dataset.rk; renderRookieOdds(); }; });
+    }
     function pinRookieBar() {   // sit just under the sticky header, whatever its height on this screen
       const bar = document.getElementById('rookiePosBar'), hd = document.querySelector('header');
       if (bar && hd) bar.style.top = hd.offsetHeight + 'px';
@@ -7346,6 +7582,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 1', 'Rookies: new weekly odds chart at the top of the WR / RB / TE tabs (Preview until the Jan 11 re-check). Each rookie\'s odds of a 12+ PPR PPG season (WR / RB: Years 1–3; TE: any season) from draft capital, then from his team\'s 4th game on with usage (WR / TE per team game plus games played, RB per game played). WRs at 75%+ show Likely hit once in the zone at Game 4 or for 2+ straight games, Watch on their first game in (Game 5 on); RBs at 80%+ show Likely hit; TEs get no badge. Show filter: Likely hit / Watch / Not in zone this season; 12+ hits, 14+, 12–14 or under 12 for past classes, with zone catch rates. Past classes (2016–2025) show what the chart said at the time, each class held out of the fit: Likely-hit WRs hit about 92%, Watch about 79%, zone RBs about 87%. The Week 4 / Week 8 tracker (Model B) is unchanged, folded underneath.'],
       ['Dec 1', 'Accuracy pass (backtested): D/ST projections are shrunk toward average (error 6.13 → 5.67 points a game on 2016–2025, same ranking); playoff and matchup odds use Bessel-corrected weekly spread (log loss 0.553 → 0.525 on 960 real games in your leagues); TEs get the TE-premium lift on redraft (Win Now) values too (×1.149 at 0.5 TEP, ×1.29 at 1.0). Team tags rank lineups by this season\'s Win Now. Compete waivers drop players with no NFL team or who missed their team\'s last 2 games (tagged). 1QB leagues read 1QB FantasyCalc history. xFP figures skip a week whose expected points haven\'t published yet.'],
       ['Dec 1', 'Calculator: playoff odds before → after leave out IR / PUP / suspended players (like the Trade Card); a player can only be added to a trade once; balance chips list the short side\'s own picks first (· theirs); Trade Finder defaults to Closest Value Swaps, and its Repeater goal only counts Profile Buckets for players 25 and under; Structural Breakdown is folded under the verdict.'],
       ['Dec 1', 'Scout: Waiver Scanner Compete mode ranks free agents without a FantasyCalc redraft value by usage (recent xFP/G on the same scale) instead of dropping them to the bottom; new 📈 Usage sort; Role change cutoff no longer shifts when you search; Box-score fluke? compares PPR points to xFP. Injury fill-ins show your best bench replacement first. Playoff Schedule skips injured free agents and trade targets and, where you start a DEF, suggests free-agent D/STs by projected points for tough weeks. Stats: target share, air-yard share and WOPR average over every game played.'],
@@ -7500,6 +7737,7 @@
       if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(pmCurrent());
       if (st.tab === 'stats') renderStats();
       if (st.tab === 'scout') renderScout();
+      if (ROOKIE_TABS.includes(st.tab)) { try { renderRookieOdds(); } catch (e) { console.error(e); } }
     }
     // value-pool player for a stats player (Sleeper ID), so current-season rows get value, owner and + Calc
     let STATS_PMAP = { rev: -1, map: new Map() };
@@ -8293,9 +8531,10 @@
       if (tab === 'about') { try { renderAbout(); } catch (e) {} }
       if (tab === 'stats') { try { renderStats(); } catch (e) { console.error(e); } }
       if (tab === 'buckets') loadBucketsFrame();
-      if (tab === 'rookies') loadRookiesFrame();
-      if (tab === 'rbs') loadRbsFrame();
-      if (tab === 'tes') loadTesFrame();
+      if (isRookie) { try { renderRookieOdds(); } catch (e) { console.error(e); } }
+      if (tab === 'rookies' && legacyOpen('rookies-frame')) loadRookiesFrame();
+      if (tab === 'rbs' && legacyOpen('rbs-frame')) loadRbsFrame();
+      if (tab === 'tes' && legacyOpen('tes-frame')) loadTesFrame();
       if (tab === 'pros') loadProsFrame();
       if (tab === 'draft') loadDraftFrame();
       if (tab === 'league') loadTradeHistory();
