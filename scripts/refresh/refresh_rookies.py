@@ -58,7 +58,7 @@ sn["team"] = sn.team.replace(TEAM)
 dp = pd.read_csv(f"{RAW}/draft_picks.csv", low_memory=False)
 dp["team"] = dp.team.replace(TEAM)
 pl = pd.read_csv(f"{RAW}/players.csv", low_memory=False)
-pfr2gsis = pl[["pfr_id", "gsis_id"]].dropna()
+pfr2gsis = pl[["pfr_id", "gsis_id"]].dropna().drop_duplicates("pfr_id")   # one gsis per pfr id, so a duplicate row never double-counts snaps
 sn = sn.merge(pfr2gsis, left_on="pfr_player_id", right_on="pfr_id", how="left")
 
 # team game order (byes skipped)
