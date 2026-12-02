@@ -1683,7 +1683,7 @@
           ["Jalen Camp", 2021, 0, 0, 0, 0],
           ["Racey McMath", 2021, 0, 0, 0, 0],
           ["Seth Williams", 2021, 0, 0, 0, 0],
-          ["Ben Skowreonek", 2021, 0, 0, 0, 0],
+          ["Ben Skowronek", 2021, 0, 0, 0, 0],
           ["Kawaan Baker", 2021, 0, 0, 0, 0],
           ["Erik Ezukanma", 2022, 0, 0, 0, 0],
           ["Michael Woods II", 2022, 0, 0, 0, 0],
@@ -1759,7 +1759,7 @@
           ["Adrian Arrington", 2008, 0, 0, 0, 0],
           ["Julian Edelman", 2009, 6, 6, 2, 1],
           ["Brian Hartline", 2009, 1, 0, 0, 0],
-          ["Mike Thomas", 2009, 0, 0, 0, 0],
+          ["Mike Thomas JAX", 2009, 0, 0, 0, 0],
           ["Louis Murphy", 2009, 0, 0, 0, 0],
           ["Johnny Knox", 2009, 0, 0, 0, 0],
           ["Jarett Dillard", 2009, 0, 0, 0, 0],
@@ -1770,7 +1770,7 @@
           ["Jacoby Ford", 2010, 0, 0, 0, 0],
           ["Mardy Gilyard", 2010, 0, 0, 0, 0],
           ["David Reed", 2010, 0, 0, 0, 0],
-          ["Kyle Williams", 2010, 0, 0, 0, 0],
+          ["Kyle Williams SF", 2010, 0, 0, 0, 0],
           ["Trindon Holliday", 2010, 0, 0, 0, 0],
           ["Marc Mariani", 2010, 0, 0, 0, 0],
           ["Terrence Austin", 2010, 0, 0, 0, 0],
@@ -2384,6 +2384,17 @@
         .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
     }
 
+    // Name variants from the hub's alias table (sheet vs Sleeper / KTC / FantasyCalc spellings, e.g. Kevin = KC Concepcion,
+    // Gabriel = Gabe Davis). Letters-only keys, like every name lookup on this page. Sent with the hub's messages.
+    let NAME_VAR = new Map();
+    const letterKey = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z]/g, '');
+    function setAliases(a) {
+      if (!a || typeof a !== 'object') return;
+      const m = new Map(), link = (x, y) => { if (!m.has(x)) m.set(x, new Set()); m.get(x).add(y); };
+      Object.entries(a).forEach(([k, v]) => { const x = letterKey(k), y = letterKey(v); if (x && y && x !== y) { link(x, y); link(y, x); } });
+      NAME_VAR = m;
+    }
+    const nameKeys = n => { const k = letterKey(n), s = new Set([k]); (NAME_VAR.get(k) || []).forEach(x => { s.add(x); (NAME_VAR.get(x) || []).forEach(y => s.add(y)); }); return [...s]; };
     function normStr(s) {
       return String(s || '').toLowerCase()
         .replace(/['’.]/g, '')
@@ -2434,6 +2445,7 @@
       if (p.status === 'bust') return `0 seasons at ${m.nearLbl || m.hitLbl}`;
       const parts = [];
       if (p.hit > 0) parts.push(`${p.hit}x ${m.hitLbl.replace(' PPG', '')}`);
+      if (p.pos === 'TE' && p.te14 > 0) parts.push(`${p.te14}x 14+`);
       if (p.elite > 0) parts.push(`${p.elite}x ${m.eliteLbl.replace(' PPG', '')}`);
       if (p.pos === 'WR' && p.superElite > 0) parts.push(`${p.superElite}x 18+`);
       if (!m.nearLbl) { /* TE: no near tier */ }
@@ -2628,7 +2640,9 @@
       const pm = POS_META[b.pos];
       const posB = BUCKETS.filter(x => x.pos === b.pos);
       const nTot = posB.reduce((a, x) => a + x.n, 0) || 1;
-      const avg = k => posB.reduce((a, x) => a + x[k] * x.n, 0) / nTot;
+      // Repeater is "of hitters", so its position average weights each bucket by its hitters (buckets with none left out)
+      const hitters = x => x.n * x.hitPct / 100;
+      const avg = k => { if (k !== 'repPct') return posB.reduce((a, x) => a + x[k] * x.n, 0) / nTot; const H = posB.filter(x => hitters(x) > 0); const w = H.reduce((a, x) => a + hitters(x), 0); return w ? H.reduce((a, x) => a + x[k] * hitters(x), 0) / w : 0; };
       const ranked = [...posB].sort((x, y) => y.hitPct - x.hitPct || y.n - x.n);
       const rank = ranked.findIndex(x => x.id === b.id) + 1;
       const vets = b.players.filter(p => !p.isRookie);
@@ -2646,17 +2660,18 @@
       // --- Stat tiles vs position average ---
       const tiles = [
         ['Hit', 'hitPct', `${pm.hitLbl}`, 'text-emerald-700 dark:text-emerald-400'],
-        ...(b.noNear ? [] : [['Starter only', 'nearOnlyPct', pm.nearLbl, 'text-amber-400 dark:text-amber-400']]),
+        ...(b.noNear ? [] : [['Starter only', 'nearOnlyPct', pm.nearLbl, 'text-amber-700 dark:text-amber-400']]),
         ['Bust', 'bustPct', 'never reached starter level', 'text-rose-700 dark:text-rose-400'],
         ['Elite', 'elitePct', pm.eliteLbl, 'text-sky-700 dark:text-sky-400'],
         ['2+ seasons', 'twoPlusPct', `hit ${hitLbl} twice+`, 'text-indigo-700 dark:text-indigo-400'],
         ['Repeater', 'repPct', 'of hitters, % who hit again', 'text-violet-700 dark:text-violet-400'],
       ].map(([lbl, k, sub, cls]) => {
-        const v = b[k], a = avg(k), d = v - a;
+        const none = k === 'repPct' && !(hitters(b) > 0);   // no hitters: nothing to repeat
+        const v = b[k], a = avg(k), d = none ? 0 : v - a;
         const good = k === 'bustPct' ? d < 0 : d > 0;
-        const dTxt = Math.abs(d) < 0.5 ? 'about average' : `${d > 0 ? '+' : ''}${d.toFixed(1)} vs ${esc(b.pos)} avg`;
+        const dTxt = none ? 'no hitters yet' : Math.abs(d) < 0.5 ? 'about average' : `${d > 0 ? '+' : ''}${d.toFixed(1)} vs ${esc(b.pos)} avg`;
         return `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3">
-          <div class="text-xl font-extrabold ${cls}">${v.toFixed(1)}%</div>
+          <div class="text-xl font-extrabold ${cls}">${none ? '—' : v.toFixed(1) + '%'}</div>
           <div class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${esc(lbl)}</div>
           <div class="text-[10px] text-slate-500 dark:text-slate-400">${esc(sub)}</div>
           <div class="text-[10px] font-bold mt-1 ${Math.abs(d) < 0.5 ? 'text-slate-500' : good ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${dTxt}</div>
@@ -2776,6 +2791,8 @@
     }
 
     let bucketLastFocus = null;
+    // scroll the popup's own body to its player table (scrollIntoView would also scroll the hub page around the frame)
+    function bmScrollToTable() { const t = document.getElementById('bmTable'); if (t) bucketModalBody.scrollTop += t.getBoundingClientRect().top - bucketModalBody.getBoundingClientRect().top; }
     function openBucketModal(id, filter, years) {
       if (!BUCKET_BY_ID.has(id)) return;
       if (!bm.id) bucketLastFocus = document.activeElement;
@@ -2785,7 +2802,7 @@
       bucketModalEl.classList.remove('modal-closed'); bucketModalEl.classList.add('modal-open');
       document.body.style.overflow = 'hidden'; setParentScrollLock(true);
       bucketModalBody.scrollTop = 0;
-      if (bm.filter) setTimeout(() => document.getElementById('bmTable')?.scrollIntoView({ block: 'start' }), 60);   // jump to the filtered list
+      if (bm.filter) setTimeout(() => bmScrollToTable(), 60);   // jump to the filtered list
       setTimeout(() => document.getElementById('bucketModalClose')?.focus(), 50);
     }
     function closeBucketModal(restoreFocus = true) {
@@ -2797,12 +2814,14 @@
     }
     // ---- League overlay (sent by index.html): who rosters each player + one-tap offer ----
     let LEAGUE = null;
-    const leagueKey = {};
+    const leagueKey = {}, leagueKeyPos = {};
     const lkey = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z]/g, '');
     function setLeague(msg) {
       LEAGUE = msg && msg.teams && msg.players ? msg : null;
-      Object.keys(leagueKey).forEach(k => delete leagueKey[k]);
+      Object.keys(leagueKey).forEach(k => delete leagueKey[k]); Object.keys(leagueKeyPos).forEach(k => delete leagueKeyPos[k]);
+      if (msg && msg.aliases) setAliases(msg.aliases);
       if (LEAGUE) Object.entries(LEAGUE.players).forEach(([n, o]) => { leagueKey[n.replace(/[^a-z]/g, '')] = o; });
+      if (LEAGUE && LEAGUE.playersPos) Object.entries(LEAGUE.playersPos).forEach(([k, o]) => { const [ps, n] = k.split('|'); leagueKeyPos[`${ps}|${letterKey(n)}`] = o; });
       if (bm.id) renderBucketModal();
       renderMine();
       renderMatrix();
@@ -2858,22 +2877,31 @@
       </details>`;
       sec.querySelector('#mineDetails').addEventListener('toggle', e => { MINE_OPEN = e.target.open; });
     }
+    // owner of a sheet player in the synced league: same position first, then the name alone; any spelling variant
+    function leagueOwnerKey(p) {
+      if (!LEAGUE || !p) return null;
+      const ks = nameKeys(p.name);
+      for (const k of ks) { const o = leagueKeyPos[`${p.pos}|${k}`]; if (o) return o; }
+      for (const k of ks) { const o = leagueKey[k]; if (o) return o; }
+      return null;
+    }
     function ownerBadge(p) {
       if (!LEAGUE) return '';
-      const o = leagueKey[lkey(p.name)];
+      const o = leagueOwnerKey(p);
       if (!o) return (p.isRookie || p.year >= 2025) ? '<span class="ml-1 text-[10px] font-bold text-emerald-600 dark:text-emerald-400" title="Not on a roster in your league">FA</span>' : '';
       const t = LEAGUE.teams[o] || { n: o };
       if (t.me) return '<span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>';
-      return `<span class="ml-1 inline-flex items-center gap-1 align-middle"><span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 max-w-[6rem] truncate" title="${esc(t.n)}${t.fit != null ? ` · Fit ${t.fit}` : ''}">${esc(t.n)}</span><button type="button" data-bm-offer="${esc(p.name)}" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer" title="Open the trade calculator with the best-fitting package">Offer</button></span>`;
+      return `<span class="ml-1 inline-flex items-center gap-1 align-middle"><span class="text-[10px] font-semibold text-slate-500 dark:text-slate-400 max-w-[6rem] truncate" title="${esc(t.n)}${t.fit != null ? ` · Fit ${t.fit}` : ''}">${esc(t.n)}</span><button type="button" data-bm-offer="${esc(p.name)}" data-bm-pos="${esc(p.pos)}" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer" title="Open the trade calculator with the best-fitting package">Offer</button></span>`;
     }
 
     // Live market from the hub (Profile Buckets inside the calculator): value on the hub's source, and the Trade Chart's
     // KTC vs FantasyCalc split (sent by the hub, never recomputed here). "+ Calc" asks the hub to add the player.
     function hubRow(p) {
       if (!CMP.hub || !p || !p.name) return null;
-      return CMP.hub.players[`${p.pos}|${cmpNorm(p.name)}`] || null;
+      for (const k of nameKeys(p.name)) { const v = CMP.hub.players[`${p.pos}|${k}`]; if (v) return v; }
+      return null;
     }
-    function myOwner(p) { if (!LEAGUE) return null; const o = leagueKey[lkey(p.name)]; return o ? (LEAGUE.teams[o] || { n: o }) : null; }
+    function myOwner(p) { if (!LEAGUE) return null; const o = leagueOwnerKey(p); return o ? (LEAGUE.teams[o] || { n: o }) : null; }
     function liveTag(p) {
       const v = hubRow(p);
       if (!v) return '';
@@ -2892,11 +2920,11 @@
     bucketModalEl.addEventListener('click', e => {
       if (e.target === bucketModalEl) return closeBucketModal();
       const of = e.target.closest('[data-bm-offer]');
-      if (of) { e.stopPropagation(); try { window.parent.postMessage({ type: 'dtc-build-offer', name: of.dataset.bmOffer }, location.origin); } catch (err) {} return; }
+      if (of) { e.stopPropagation(); try { window.parent.postMessage({ type: 'dtc-build-offer', name: of.dataset.bmOffer, pos: of.dataset.bmPos || '' }, location.origin); } catch (err) {} return; }
       const s = e.target.closest('[data-bm-sort]');
       if (s) { const k = s.dataset.bmSort; if (bm.sort === k) bm.dir *= -1; else { bm.sort = k; bm.dir = (k === 'name') ? 1 : -1; } renderBucketModal(); return; }
-      if (e.target.closest('[data-bm-clearyears]')) { bm.years = null; renderBucketModal(); document.getElementById('bmTable')?.scrollIntoView({ block: 'start' }); return; }
-      if (e.target.closest('[data-bm-clearfilter]')) { bm.filter = null; renderBucketModal(); document.getElementById('bmTable')?.scrollIntoView({ block: 'start' }); return; }
+      if (e.target.closest('[data-bm-clearyears]')) { bm.years = null; renderBucketModal(); bmScrollToTable(); return; }
+      if (e.target.closest('[data-bm-clearfilter]')) { bm.filter = null; renderBucketModal(); bmScrollToTable(); return; }
       const sw = e.target.closest('[data-bm-switch]');
       if (sw) { bm.id = sw.dataset.bmSwitch; bm.sort = 'outcome'; bm.dir = -1; bm.filter = null; bm.years = null; renderBucketModal(); bucketModalBody.scrollTop = 0; return; }
       const pl = e.target.closest('[data-bm-player], [data-player-id]');
@@ -2977,6 +3005,7 @@
           { lbl: pm.eliteLbl, val: p.elite, cls: p.elite > 0 ? 'bg-sky-100 dark:bg-sky-500/20 text-sky-950 dark:text-sky-200 border-sky-300 dark:border-sky-500/40' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700' }
         ];
         if (!pm.nearLbl) tiers = tiers.filter(t => t.lbl);
+        if (p.pos === 'TE') tiers.splice(1, 0, { lbl: '14+ PPG', val: p.te14, cls: p.te14 > 0 ? 'bg-teal-100 dark:bg-teal-500/20 text-teal-950 dark:text-teal-200 border-teal-300 dark:border-teal-500/40' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 border-slate-200 dark:border-slate-700' });
         if (p.pos === 'WR') {
           tiers.push({
             lbl: '18+ PPG',
@@ -3002,7 +3031,7 @@
 
       document.getElementById('modalProbLegend').innerHTML = `
         <span class="text-emerald-700 dark:text-emerald-400">● Hit Odds: ${b.hitPct.toFixed(1)}%</span>
-        ${b.noNear ? '' : `<span class="text-amber-400 dark:text-amber-400">● Starter Only: ${b.nearOnlyPct.toFixed(1)}%</span>`}
+        ${b.noNear ? '' : `<span class="text-amber-700 dark:text-amber-400">● Starter Only: ${b.nearOnlyPct.toFixed(1)}%</span>`}
         <span class="text-rose-700 dark:text-rose-400">● Bust Odds: ${b.bustPct.toFixed(1)}%</span>
       `;
 
@@ -3011,7 +3040,7 @@
       document.getElementById('modalKpiGrid').className = `grid grid-cols-2 ${b.noNear ? 'sm:grid-cols-4' : 'sm:grid-cols-5'} gap-2.5 pt-1`;
       const nearKpi = b.noNear ? '' : `
         <div class="rounded-xl bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-500/30 p-2.5 text-center">
-          <div class="text-base sm:text-lg font-extrabold text-amber-400 dark:text-amber-400">${b.nearOnlyPct.toFixed(1)}%</div>
+          <div class="text-base sm:text-lg font-extrabold text-amber-700 dark:text-amber-400">${b.nearOnlyPct.toFixed(1)}%</div>
           <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">Starter Only</div>
         </div>`;
       document.getElementById('modalKpiGrid').innerHTML = `
@@ -3107,13 +3136,13 @@
         sections.push(`
           <div class="rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-500/30 p-3.5 space-y-2.5">
             <div class="flex items-center justify-between gap-2">
-              <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 dark:text-amber-400">
+              <h4 class="text-xs font-extrabold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 Starters (${nears.length})
               </h4>
-              <span class="text-[10px] font-bold text-amber-400 dark:text-amber-400">${esc(pm.nearLbl)} only</span>
+              <span class="text-[10px] font-bold text-amber-700 dark:text-amber-400">${esc(pm.nearLbl)} only</span>
             </div>
             <div class="space-y-1.5 max-h-64 overflow-y-auto pr-1">
-              ${nears.length ? nears.map(x => compRow(x, 'text-amber-400 dark:text-amber-400')).join('') : '<p class="text-xs italic text-slate-500 dark:text-slate-400">No starter-only players in this bucket.</p>'}
+              ${nears.length ? nears.map(x => compRow(x, 'text-amber-700 dark:text-amber-400')).join('') : '<p class="text-xs italic text-slate-500 dark:text-slate-400">No starter-only players in this bucket.</p>'}
             </div>
           </div>`);
       }
@@ -3213,7 +3242,7 @@
       // Delegated Clicks (Player Chips, Search Results, Bust Expander, Modal Switch)
       document.addEventListener('click', e => {
         const offerBtn = e.target.closest('[data-bm-offer]');
-        if (offerBtn) { try { window.parent.postMessage({ type: 'dtc-build-offer', name: offerBtn.dataset.bmOffer }, location.origin); } catch (err) {} return; }
+        if (offerBtn) { try { window.parent.postMessage({ type: 'dtc-build-offer', name: offerBtn.dataset.bmOffer, pos: offerBtn.dataset.bmPos || '' }, location.origin); } catch (err) {} return; }
         const searchBtn = e.target.closest('[data-search-pid]');
         if (searchBtn) {
           const pid = searchBtn.dataset.searchPid;
@@ -3321,7 +3350,7 @@
       if (!cfg) return { why: p.pos === 'QB' ? 'not modeled for QBs' : 'not loaded' };
       if (!pg || pg.pos !== p.pos) return { why: 'no PPG on file this season' };
       if (pg.ppg < 12) return { why: `under 12 PPG this season (${Number(pg.ppg).toFixed(1)})` };
-      const age = Number(ex.ages[`${p.pos}|${cmpNorm(p.name)}`]);
+      const age = Number(nameKeys(p.name).map(k => ex.ages[`${p.pos}|${k}`]).find(Boolean));
       if (!age) return { why: 'age not on file' };
       const i = cfg.ages.filter(a => age >= a).length;
       const [k, n] = (pg.ppg >= cfg.med ? cfg.top : cfg.bot)[i];
@@ -3335,8 +3364,8 @@
     function trackRow(p, ex) {
       const d = ex?.track[p.pos];
       if (!d) return null;
-      const k = cmpNorm(p.name);
-      const exact = d.find(x => cmpNorm(x.n) === k && Math.abs(x.yr - p.year) <= 1);
+      const ks = new Set(nameKeys(p.name));
+      const exact = d.find(x => ks.has(cmpNorm(x.n)) && Math.abs(x.yr - p.year) <= 1);
       if (exact) return exact;
       // Name variants between the bucket sheet and the rookie tabs (e.g. "Kevin Concepcion" = "KC Concepcion"):
       // same class, same last name, same first initial, and only one such player
@@ -3440,7 +3469,7 @@
       const fb = b.n < 5 ? tierWide(p.pos, tierOf(b.name)) : null;
       const tr = trackRow(p, ex);
       const nm2 = tr && tr.n !== p.name ? tr.n : null;   // the rookie tab's spelling, if different
-      const look = map => map?.get(`${p.pos}|${cmpNorm(p.name)}`) || (nm2 && map?.get(`${p.pos}|${cmpNorm(nm2)}`)) || null;
+      const look = map => { for (const k of [...nameKeys(p.name), ...(nm2 ? nameKeys(nm2) : [])]) { const v = map?.get(`${p.pos}|${k}`); if (v) return v; } return null; };
       const sg = look(ex?.sigBy);
       const pg = look(ex?.ppgBy);
       // Comps and odds always come from his own bucket: the player type (e.g. Konami vs Pocket) is the point of
@@ -3448,7 +3477,7 @@
       const others = b.players.filter(x => x.id !== p.id && !x.isRookie);
       const hits = others.filter(x => x.hit > 0).sort((x, y) => (y.elite - x.elite) || (y.hit - x.hit)).slice(0, 4);
       const busts = others.filter(x => x.status === 'bust').sort((x, y) => y.year - x.year).slice(0, 3);
-      const early = !!(tr && ex && tr.yr > ex.settledYr[p.pos]);
+      const early = !!(tr && ex && tr.yr > ex.settledYr[p.pos]) || !!p.isRookie;
       // Within-class WR draft rank (WR1 = first WR taken that year)
       const wrRank = (p.pos === 'WR' && tr && tr.pk) ? 1 + ex.track.WR.filter(x => x.yr === tr.yr && x.pk && x.pk < tr.pk).length : null;
       // Current class = newest year on the rookie tabs; older unsettled players are sophomores (odds are from their rookie year)
@@ -3539,12 +3568,12 @@
     }
     // The hub's values (message "dtc-values"): key = position | letters-only name, value = [value, KTC, FantasyCalc, ...]
     function hubOf(d) {
-      const names = [d.p.name, d.tr?.n].filter(Boolean).map(cmpNorm);
+      const names = [d.p.name, d.tr?.n].filter(Boolean).flatMap(nameKeys);
       for (const n of names) { const v = CMP.hub.players[`${d.p.pos}|${n}`]; if (v) return { v: v[0], k: v[1] || null, f: v[2] || null, s: v[6] ?? null }; }
       return {};
     }
     const mktOf = (d, m) => {
-      const names = [d.p.name, d.tr?.n].filter(Boolean).map(cmpNorm);   // bucket names can differ (Kevin vs KC Concepcion)
+      const names = [d.p.name, d.tr?.n].filter(Boolean).flatMap(nameKeys);   // bucket names can differ (Kevin vs KC Concepcion)
       const find = map => { for (const n of names) { const v = map.get(`${d.p.pos}|${n}`); if (v) return v; } return null; };
       return { k: find(m.k), f: find(m.f), v: find(m.b) };
     };
@@ -3574,12 +3603,12 @@
       const m = CMP.market ? (CMP.hub || CMP.mkt) : null;
       const mrank = {};
       if (m) {
-        const vals = ranked.map(x => ({ x, v: m === CMP.hub ? hubOf(x.d) : mktOf(x.d, m) }));
-        vals.filter(y => y.v.v).sort((a, b) => b.v.v - a.v.v).forEach((y, i) => { mrank[y.x.d.p.id] = i + 1; });
-        vals.forEach(y => { y.x.mv = y.v; });
+        ranked.forEach(x => { x.mv = m === CMP.hub ? hubOf(x.d) : mktOf(x.d, m); });
       }
       const list = (items, head) => {
         const sorted = items.slice().sort((a, b) => b.o.p - a.o.p);
+        // market rank among the players in this list only (a veteran in the other list doesn't push rookies down)
+        if (m) { Object.keys(mrank).forEach(k => delete mrank[k]); items.filter(y => y.mv && y.mv.v).sort((a, b) => b.mv.v - a.mv.v).forEach((y, i) => { mrank[y.d.p.id] = i + 1; }); }
         const n = sorted.length;
         return `<div class="pt-1"><div class="text-[11px] text-slate-500 dark:text-slate-400 pb-1">${head}</div>${sorted.map((x, i) => {
           const mr = mrank[x.d.p.id];
@@ -3631,7 +3660,7 @@
         out.innerHTML = `<div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-3"><span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-sky-500 border-t-transparent animate-spin"></span>Loading usage, draft history and age curves (first time only)…</div>`;
         await cmpLoadExtras();
       }
-      if (CMP.market && !CMP.mkt) { CMP.mkt = await cmpLoadMarket(CMP.mktFmt); }
+      if (CMP.market && !CMP.hub && !CMP.mkt) { CMP.mkt = await cmpLoadMarket(CMP.mktFmt); }   // inside the hub its own values are used
       const ex = CMP.extra;
       const ds = players.map(p => cmpPlayerData(p, ex));
       const N = ds.length;
@@ -3761,7 +3790,7 @@
       const yOpts = v => { let o = ''; for (let y = yMin; y <= yMax; y++) o += `<option value="${y}" ${y === v ? 'selected' : ''}>${y}</option>`; return o; };
       const yr = MX.pos === 'WR_RAW' ? null : mxYears();
       if (!tiers.includes(MX.tier)) MX.tier = 'All';
-      tabs.innerHTML = `<div class="flex flex-wrap gap-1.5">${MX_TABS.map(([k, l]) => `<button type="button" data-mxpos="${k}" class="${pill(MX.pos === k)}">${l} <span class="opacity-70 font-semibold">${BUCKET_MATRIX[k].rows.length}</span></button>`).join('')}</div>
+      if (!(MX_KEEP_CTL && document.getElementById('mxQ'))) tabs.innerHTML = `<div class="flex flex-wrap gap-1.5">${MX_TABS.map(([k, l]) => `<button type="button" data-mxpos="${k}" class="${pill(MX.pos === k)}">${l} <span class="opacity-70 font-semibold">${BUCKET_MATRIX[k].rows.length}</span></button>`).join('')}</div>
         <div class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-[10px] font-bold uppercase tracking-wide text-slate-500 mr-1">Tier</span>${tiers.map(t => `<button type="button" data-mxtier="${t}" class="${pill(MX.tier === t)}">${t}</button>`).join('')}</div>
         <div class="flex flex-wrap items-center gap-x-3 gap-y-2 mt-2">
           <input id="mxQ" type="search" placeholder="Search buckets or players (e.g. Alpha, Lemon)" value="${esc(MX.q)}" class="flex-1 min-w-[10rem] max-w-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs">
@@ -3770,7 +3799,7 @@
             <span>to</span><label for="mxYhi" class="sr-only">Latest draft class</label><select id="mxYhi" class="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-1 py-1 text-xs font-bold" ${MX.pos === 'WR_RAW' ? 'disabled' : ''}>${yOpts(yHi)}</select>
             ${yr ? '<button type="button" id="mxYreset" class="font-bold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer">All years</button>' : ''}</span>
           <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"><input id="mxTiny" type="checkbox" class="accent-sky-600" ${MX.hideTiny ? 'checked' : ''}> Hide empty / tiny (n&lt;5)</label>
-          ${LEAGUE ? `<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"><input id="mxMine" type="checkbox" class="accent-sky-600" ${MX.mine ? 'checked' : ''}> My roster</label>` : ''}
+          ${LEAGUE ? `<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"><input id="mxMine" type="checkbox" class="accent-sky-600" ${MX.mine && MX.pos !== 'WR_RAW' ? 'checked' : ''} ${MX.pos === 'WR_RAW' ? 'disabled title="WR (raw) buckets have no named players"' : ''}> My roster</label>` : ''}
           <span id="mxCount" class="text-[11px] text-slate-500"></span>
         </div>`;
       const cb = document.getElementById('mxCompact'); if (cb) cb.checked = MX.compact;
@@ -3787,7 +3816,7 @@
         const c = HEAT[i].map((x, k) => Math.round(x + (HEAT[i + 1][k] - x) * f));
         return `background: rgb(${c.join(',')}); color: #111827`;
       };
-      const G = '16,185,129', A = '245,158,11', S = '14,165,233';
+      const G = '16,185,129', A = '245,158,11', S = '14,165,233', teHit = MX.pos === 'TE';   // TE: 12+ is the hit mark
       // column model: key -> getter
       const cols = [
         { k: 'hitRate', f: { i: sec.marks.indexOf(hit), min: 1, label: `${hit} PPG hitters` }, g: r => r.hitRate, grp: 'hit', label: `Headline (${hit})`, tip: 'Share of the bucket with a season at the hit mark', hue: G, bold: 1, keep: 1 },
@@ -3795,9 +3824,9 @@
         ...sec.marks.map((m, i) => ({ k: 'm' + i, f: { i, min: 1, label: `a ${m} PPG season` }, g: r => r.rates[i], grp: 'ceil', label: m, tip: `Share with a season at ${m} PPG`, hue: S })),
         { k: 'low2', f: { i: 0, min: 2, label: `2+ seasons at ${low}` }, g: r => r.low2, grp: 'rep', label: `${low} (2+ yrs)`, tip: `Share of the bucket with 2+ seasons at ${low}` },
         { k: 'low3', f: { i: 0, min: 3, label: `3+ seasons at ${low}` }, g: r => r.low3, grp: 'rep', label: `${low} (3+ yrs)`, tip: `Share of the bucket with 3+ seasons at ${low}` },
-        { k: 'lowRep', f: { i: 0, min: 1, hl: 2, label: `${low} hitters (repeaters in green)` }, g: r => r.lowRep, grp: 'rep', label: `${low} Repeater`, tip: `Of the players with a ${low} season, the share who did it in 2+ seasons`, hue: A, bold: 1, keep: 1, line: 'border-amber-500' },
+        { k: 'lowRep', f: { i: 0, min: 1, hl: 2, label: `${low} hitters (repeaters in green)` }, g: r => r.lowRep, grp: 'rep', label: `${low} Repeater`, tip: `Of the players with a ${low} season, the share who did it in 2+ seasons${teHit ? '. This is the TE Repeater % in the bucket detail.' : ''}`, hue: teHit ? G : A, bold: 1, keep: 1, line: teHit ? 'border-emerald-500' : 'border-amber-500' },
         { k: 'hit2', f: { i: 1, min: 2, label: `2+ seasons at ${rep2}` }, g: r => r.hit2, grp: 'rep', label: `${rep2} (2+ yrs)`, tip: `Share of the bucket with 2+ seasons at ${rep2}` },
-        { k: 'hitRep', f: { i: 1, min: 1, hl: 2, label: `${rep2} hitters (repeaters in green)` }, g: r => r.hitRep, grp: 'rep', label: `${rep2} Repeater`, tip: `Of the players with a ${rep2} season, the share who did it in 2+ seasons. ${MX.pos === 'TE' ? 'TE buckets use the 12+ column instead.' : 'This is the Repeater % in the bucket detail.'}`, hue: G, bold: 1, keep: 1, line: 'border-emerald-500' },
+        { k: 'hitRep', f: { i: 1, min: 1, hl: 2, label: `${rep2} hitters (repeaters in green)` }, g: r => r.hitRep, grp: 'rep', label: `${rep2} Repeater`, tip: `Of the players with a ${rep2} season, the share who did it in 2+ seasons. ${MX.pos === 'TE' ? 'TE buckets use the 12+ column instead.' : 'This is the Repeater % in the bucket detail.'}`, hue: teHit ? A : G, bold: 1, keep: 1, line: teHit ? 'border-amber-500' : 'border-emerald-500' },
       ].filter(x => !c || x.keep);
       let rows = yr ? mxRecompute(sec, posKey, yr) : sec.rows.slice();
       if (MX.tier !== 'All') rows = rows.filter(r => r.tier === MX.tier);
@@ -3818,7 +3847,7 @@
       if (MX.hideTiny) rows = rows.filter(r => r.n >= 5);
       // My roster: only buckets holding one of your current players (names listed under the bucket)
       const mineIn = name => { const bk = BUCKETS.find(x => x.pos === posKey && x.name === name); return bk && LEAGUE ? bk.players.filter(p => { const t = myOwner(p); return t && t.me; }) : []; };
-      if (MX.mine && LEAGUE) rows = rows.filter(r => mineIn(r.name).length);
+      if (MX.mine && LEAGUE && MX.pos !== 'WR_RAW') rows = rows.filter(r => mineIn(r.name).length);
       const sorting = MX.sort && (MX.sort === 'name' || MX.sort === 'n' || cols.some(x => x.k === MX.sort));
       if (sorting) {
         const g = MX.sort === 'name' ? (r => r.name) : MX.sort === 'n' ? (r => r.n) : cols.find(x => x.k === MX.sort).g;
@@ -3854,6 +3883,7 @@
       out.innerHTML = h;
       const cnt = document.getElementById('mxCount'); if (cnt) cnt.textContent = `Showing ${rows.length} of ${sec.rows.length} buckets`;
     }
+    let MX_KEEP_CTL = false;   // typing in the search box: leave the controls (and the focused box) alone
     function wireMatrix() {
       const tabs = document.getElementById('mxPos'), out = document.getElementById('mxOut');
       if (!tabs) return;
@@ -3861,7 +3891,7 @@
         const b = e.target.closest('[data-mxpos]'); if (b) { MX.pos = b.dataset.mxpos; MX.tier = 'All'; MX.sort = null; renderMatrix(); return; }
         const t = e.target.closest('[data-mxtier]'); if (t) { MX.tier = t.dataset.mxtier; renderMatrix(); }
       });
-      tabs.addEventListener('input', e => { if (e.target.id === 'mxQ') { MX.q = e.target.value; const pos = e.target.selectionStart; renderMatrix(); const q = document.getElementById('mxQ'); q.focus(); q.setSelectionRange(pos, pos); } });
+      tabs.addEventListener('input', e => { if (e.target.id === 'mxQ') { MX.q = e.target.value; MX_KEEP_CTL = true; try { renderMatrix(); } finally { MX_KEEP_CTL = false; } } });
       tabs.addEventListener('change', e => {
         if (e.target.id === 'mxTiny') { MX.hideTiny = e.target.checked; renderMatrix(); }
         if (e.target.id === 'mxMine') { MX.mine = e.target.checked; renderMatrix(); }
@@ -3924,10 +3954,11 @@
         if (e.origin !== location.origin) return;
         if (e.data && e.data.type === 'dtc-league') { setLeague(e.data); return; }
         if (e.data && e.data.type === 'dtc-values' && e.data.players) {
+          if (e.data.aliases) setAliases(e.data.aliases);
           CMP.hub = { players: e.data.players, label: e.data.label || 'Blend', short: e.data.short || 'Blend', fmt: e.data.fmt || 'SF', league: e.data.league || '' };
           if (CMP.ids.some(Boolean)) renderCompare();
           // rows show live value / split / + Calc: refresh what's on screen
-          try { renderMatrix(); if (bm.id && !bucketModalEl.classList.contains('hidden')) openBucketModal(bm.id, bm.filter, bm.years); } catch (err) {}
+          try { renderMatrix(); if (bm.id && !bucketModalEl.classList.contains('hidden')) renderBucketModal(); /* keep its sort, scroll and focus */ } catch (err) {}
           return;
         }
         if (e.data && e.data.type === 'dtc-open-bucket') {   // from the hub's player popup
