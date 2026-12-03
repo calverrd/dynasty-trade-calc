@@ -210,7 +210,7 @@
             <span id="chartCount" class="text-xs text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap"></span>
           </div>
         </div>
-        <div id="chartStratNote" class="hidden -mt-1 mb-2 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold">BETA</span> <b>C:</b> contender, <b>R:</b> rebuilder. Buy / Hold / Sell from where a player ranks at his position on dynasty value vs FantasyCalc redraft value, with injury (IR / PUP / Sus), age-cliff and Profile Bucket checks. Rules trimmed after a 2020–2025 backtest (FantasyPros / DynastyProcess history); still a prototype. Hover or tap a tag for the reason.</div>
+        <div id="chartStratNote" class="hidden -mt-1 mb-2 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold">BETA</span> <b>C:</b> contender, <b>R:</b> rebuilder. Buy / Hold / Sell from where a player ranks at his position on dynasty value vs FantasyCalc redraft value, with injury (IR / PUP / Sus), age-cliff and Profile Bucket checks. Rules trimmed after a 2020–2025 backtest (FantasyPros / DynastyProcess history); still a prototype. Hover or tap a tag for the reason and that rule's 2020–25 track record.</div>
 
         <div id="chartGrid" class="hidden"></div>
         <div id="chartTableWrap" class="overflow-x-auto">
@@ -3234,7 +3234,7 @@
       const posLbl = p.pick ? 'Pick' : p.pos;
       document.getElementById('pmHeader').innerHTML = `
         <div class="flex items-center gap-2 flex-wrap">${posTag(p.pos)}<h3 class="text-base sm:text-lg font-extrabold">${esc(p.name)}</h3>${p.pick ? pickOddsHtml(p) : bucketBadge(p) + sellBadge(p)}${!p.pick && OWN[p.id] !== undefined && OWN[p.id] !== ME && T[ME] ? `<button type="button" data-findpkg="${p.id}" class="ml-auto px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Find offers for him →</button>` : ''}</div>
-        <div class="text-xs text-[#5d6672] dark:text-[#98a2ae] mt-0.5">${p.pick ? `Projected ${esc(p.tier || 'mid')} pick · KTC history uses its “${esc((p.ktcKey || '').split('|')[0])}” value` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${sellLine(p)}`} · ${esc(ownTxt(p.id))}</div>${bucketBar(p)}${(t => t ? `<div class="mt-1.5 text-[11px] leading-snug text-[#3d4652] dark:text-[#c3cad3]"><div class="flex flex-wrap items-center gap-1 mb-0.5">${stratPills(p, true)}<span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold text-[10px]">BETA</span></div><div><b>Contender:</b> ${esc(t.whyC)}</div><div><b>Rebuilder:</b> ${esc(t.whyR)}</div></div>` : '')(!p.pick && strategyTagMap() ? strategyTagMap().get(p.id) : null)}`;
+        <div class="text-xs text-[#5d6672] dark:text-[#98a2ae] mt-0.5">${p.pick ? `Projected ${esc(p.tier || 'mid')} pick · KTC history uses its “${esc((p.ktcKey || '').split('|')[0])}” value` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${sellLine(p)}`} · ${esc(ownTxt(p.id))}</div>${bucketBar(p)}${(t => t ? `<div class="mt-1.5 text-[11px] leading-snug text-[#3d4652] dark:text-[#c3cad3]"><div class="flex flex-wrap items-center gap-1 mb-0.5">${stratPills(p, true)}<span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold text-[10px]">BETA</span></div><div><b>Contender:</b> ${esc(t.whyC)}${t.kc ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kc))}</div>` : ''}</div><div class="mt-0.5"><b>Rebuilder:</b> ${esc(t.whyR)}${t.kr ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kr))}${STRAT_INSAMPLE[t.kr] ? ` · partly in-sample (the ${STRAT_INSAMPLE[t.kr]} came from these same seasons)` : ''}</div>` : ''}</div>${t.c === 'SELL' && t.r === 'SELL' ? `<div class="mt-0.5 text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]"><b>Double sell:</b> ${esc(stratTrack('dsell'))}</div>` : ''}</div>` : '')(!p.pick && strategyTagMap() ? strategyTagMap().get(p.id) : null)}`;
       const t7 = trendWindow(p, 7, gm), t30 = trendWindow(p, 30, gm);
       const chg = (t, lbl) => {
         if (!t) return `<div class="text-sm font-extrabold text-[#5d6672] dark:text-[#98a2ae]">—</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${lbl}: not enough history yet</div>`;
@@ -3814,10 +3814,10 @@
         const age = Number(p.age) || null, lo = longOut(p.id, OWN[p.id]);
         const rk = p.rdv > 0 ? `Redraft ${p.pos}${rr} vs dynasty ${p.pos}${dr} (${gap > 0 ? '+' : ''}${gap})` : `No redraft value vs dynasty ${p.pos}${dr}`;
         // Contender
-        let c = 'HOLD', whyC = `Priced about right for this season: ${rk}`;
-        if (lo && v >= 2500) { c = 'SELL'; whyC = `Out long-term (${lo}): no points this season, still dynasty value`; }
-        else if (v >= 2000 && (gap <= -th || (dr <= cap && rr > cap))) { c = 'SELL'; whyC = `You pay for the future, not this season's points: ${rk}`; }
-        else if (!lo && rr <= cap && (gap >= th || (rr <= 8 && gap >= 4) || (rr <= 12 && dr >= 16))) { c = 'BUY'; whyC = `Win-now points for a dynasty price: ${rk}`; }
+        let c = 'HOLD', whyC = `Priced about right for this season: ${rk}`, kc = '';
+        if (lo && v >= 2500) { c = 'SELL'; kc = 'csell_ir'; whyC = `Out long-term (${lo}): no points this season, still dynasty value`; }
+        else if (v >= 2000 && (gap <= -th || (dr <= cap && rr > cap))) { c = 'SELL'; kc = 'csell_gap'; whyC = `You pay for the future, not this season's points: ${rk}`; }
+        else if (!lo && rr <= cap && (gap >= th || (rr <= 8 && gap >= 4) || (rr <= 12 && dr >= 16))) { c = 'BUY'; kc = gap >= th ? 'cbuy_gap' : rr <= 8 && gap >= 4 ? 'cbuy_top8' : 'cbuy_top12'; whyC = `Win-now points for a dynasty price: ${rk}`; }
         // quality gate for rebuilder buys
         const b = getBucket(p), s = sig.get(p.id), sg = s && s.sig ? String(s.sig) : '';
         const odds = s && s.hp ? (s.hp['8'] ?? s.hp['4'] ?? null) : null;
@@ -3830,28 +3830,47 @@
         const qWhy = b && b.tier === 'high' && !b.guess && yrsIn != null && yrsIn <= 2 ? `${b.name} bucket, Year ${Math.max(1, yrsIn)}` : sg.includes('buy') ? 'WR BUY signal' : sg.includes('jump') ? 'Y2 JUMPED signal' : odds != null && odds >= 60 ? `rookie odds ${odds}%` : '';
         const q = !!qWhy;
         // Rebuilder
-        let r = 'HOLD', whyR = `Young core or fair price: ${rk}`;
+        let r = 'HOLD', whyR = `Young core or fair price: ${rk}`, kr = '';
         const si = sellInfo(p);
-        if (lo && age != null && age <= YOUNG_IR[p.pos] && v >= 3500) { r = 'BUY'; whyR = `Young and out long-term (${lo}): buy the injury discount; his lost points don't cost a rebuilder`; }
-        else if (age != null && age <= YOUNG[p.pos] && gap <= -4 && q) { r = 'BUY'; whyR = `Young, priced on his future (${qWhy}): ${rk}`; }
-        else if (si && si.flag) { r = 'SELL'; whyR = `Age cliff: SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'} (${si.odds}% of similar players repeat 12+ PPG)`; }
+        if (lo && age != null && age <= YOUNG_IR[p.pos] && v >= 3500) { r = 'BUY'; kr = 'rbuy_ir'; whyR = `Young and out long-term (${lo}): buy the injury discount; his lost points don't cost a rebuilder`; }
+        else if (age != null && age <= YOUNG[p.pos] && gap <= -4 && q) { r = 'BUY'; kr = qWhy.includes('bucket') ? 'rbuy_bucket' : 'live'; whyR = `Young, priced on his future (${qWhy}): ${rk}`; }
+        else if (si && si.flag) { r = 'SELL'; kr = 'rsell_age'; whyR = `Age cliff: SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'} (${si.odds}% of similar players repeat 12+ PPG)`; }
         // (backtest: no "productive RB" sell and no RBs in the win-now gap sell; RBs held their value there)
-        else if (gap >= th && ((p.pos === 'WR' || p.pos === 'TE') && age >= 26 || (p.pos === 'QB' && age >= 29))) { r = 'SELL'; whyR = `Worth more to a contender this season than in dynasty: ${rk}`; }
-        else if (c === 'SELL' && !lo && !q && yrsIn != null && yrsIn >= 3) { r = 'SELL'; whyR = `Year ${yrsIn}, dynasty price ahead of the production and no profile or usage signal backing it${b && b.tier === 'high' && !b.guess ? ` (the ${b.name} bucket counts in Years 1–2 only)` : ''}: ${rk}`; }
-        map.set(p.id, { c, r, whyC, whyR, gap, dr, rr });
+        else if (gap >= th && ((p.pos === 'WR' || p.pos === 'TE') && age >= 26 || (p.pos === 'QB' && age >= 29))) { r = 'SELL'; kr = 'rsell_gap'; whyR = `Worth more to a contender this season than in dynasty: ${rk}`; }
+        else if (c === 'SELL' && !lo && !q && yrsIn != null && yrsIn >= 3) { r = 'SELL'; kr = 'rsell_gate'; whyR = `Year ${yrsIn}, dynasty price ahead of the production and no profile or usage signal backing it${b && b.tier === 'high' && !b.guess ? ` (the ${b.name} bucket counts in Years 1–2 only)` : ''}: ${rk}`; }
+        map.set(p.id, { c, r, whyC, whyR, kc, kr, gap, dr, rr });
       });
       STRAT_MEMO = { key, map };
       return map;
     }
+    // 2020–2025 backtest of the trimmed rules (DynastyProcess / FantasyPros history, superflex, Weeks 5 / 9 / 12):
+    // [% right, average edge, player-snapshots, metric]. Right = beat (buys) or trailed (sells) the median Hold player at
+    // the same position, value band and week: C: on rest-of-season points per team game; R: on dynasty value change
+    // (12 months; IR star dip at 6 months, the pre-draft rebound).
+    const STRAT_TRACK = {
+      cbuy_gap: [67, 2.0, 781, 'pts'], cbuy_top8: [63, 1.5, 49, 'pts'], cbuy_top12: [86, 1.5, 7, 'pts'],
+      csell_ir: [100, -10.3, 116, 'pts'], csell_gap: [72, -2.2, 1429, 'pts'],
+      rbuy_ir: [69, 8.0, 42, 'v6'], rbuy_bucket: [59, 8.3, 228, 'v12'],
+      rsell_age: [73, -14.0, 275, 'v12'], rsell_gap: [53, -5.1, 661, 'v12'], rsell_gate: [70, -9.7, 556, 'v12'], dsell: [71, -10.3, 597, 'v12']
+    };
+    function stratTrack(k) {
+      if (k === 'live') return 'Not in the 2020–25 test (live usage / rookie-odds signal, no history)';
+      const t = STRAT_TRACK[k];
+      if (!t) return '';
+      const [w, e, n, m] = t;
+      const edge = m === 'pts' ? `${e > 0 ? '+' : '−'}${Math.abs(e).toFixed(1)} ROS pts/g` : `${e > 0 ? '+' : '−'}${Math.abs(e)}% value at ${m === 'v6' ? '6' : '12'} mo`;
+      return `2020–25 test: ${k === 'csell_ir' ? 'scored below' : e > 0 ? 'beat' : 'trailed'} same-tier Hold ${w}% of the time (${edge}, n=${n})${n < 60 ? ', small sample' : ''}${k === 'csell_ir' ? '; by definition, he isn\'t playing' : ''}`;
+    }
+    const STRAT_INSAMPLE = { rsell_age: 'age-cliff table', rbuy_bucket: 'bucket hit rates' };
     function stratPills(p, big) {   // big = player card (all four); chart rows show Buy / Sell only
       const m = strategyTagMap(), t = m && m.get(p.id);
       if (!t) return '';
       const cls = x => x === 'BUY' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : x === 'SELL' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-slate-400/15 text-[#5d6672] dark:text-[#98a2ae]';
-      const pill = (k, x, why) => (!big && x === 'HOLD') ? '' : `<span data-stratwhy="${esc(`${k === 'C' ? 'Contender' : 'Rebuilder'} ${x}: ${why}`)}" data-tip="${esc(why)}" class="strat-pill relative px-1 rounded ${big ? 'text-[11px] py-0.5' : 'text-[10px]'} font-bold whitespace-nowrap cursor-help ${cls(x)}">${k}:${x}</span>`;
+      const pill = (k, x, why0) => { if (!big && x === 'HOLD') return ''; const tr = stratTrack(k === 'C' ? t.kc : t.kr), why = tr ? `${why0}\n${tr}` : why0; return `<span data-stratwhy="${esc(`${k === 'C' ? 'Contender' : 'Rebuilder'} ${x}: ${why}`)}" data-tip="${esc(why)}" class="strat-pill relative px-1 rounded ${big ? 'text-[11px] py-0.5' : 'text-[10px]'} font-bold whitespace-nowrap cursor-help ${cls(x)}">${k}:${x}</span>`; };
       return pill('C', t.c, t.whyC) + pill('R', t.r, t.whyR);
     }
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-stratwhy]'); if (b) { e.stopPropagation(); toast(b.dataset.stratwhy); } }, true);   // reason on phones (no hover)
-    (() => { const css = document.createElement('style'); css.textContent = `@media (hover:hover){.strat-pill:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 4px);z-index:50;width:max-content;max-width:min(260px,70vw);white-space:normal;font-weight:500;font-size:11px;line-height:1.35;padding:6px 8px;border-radius:6px;background:#1a1f26;color:#f6f7f9;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}.dark .strat-pill:hover::after{background:#e8ecf1;color:#1a1f26}}`; document.head.appendChild(css); })();
+    (() => { const css = document.createElement('style'); css.textContent = `@media (hover:hover){.strat-pill:hover::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + 4px);z-index:50;width:max-content;max-width:min(300px,70vw);white-space:pre-line;font-weight:500;font-size:11px;line-height:1.35;padding:6px 8px;border-radius:6px;background:#1a1f26;color:#f6f7f9;box-shadow:0 4px 14px rgba(0,0,0,.25);pointer-events:none}.dark .strat-pill:hover::after{background:#e8ecf1;color:#1a1f26}}`; document.head.appendChild(css); })();
     function renderChart() {
       const tbody = document.getElementById('chartBody');
       if (!tbody) return;
@@ -8006,6 +8025,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 2', 'Trade Chart (beta): each C: / R: tag\'s tooltip and the player card now show that rule\'s 2020–25 track record (how often it beat or trailed same-position, same-value Hold players, the average edge, and the sample size).'],
       ['Dec 2', 'Trade Chart (beta): C: (contender) and R: (rebuilder) Buy / Hold / Sell tags on each player, from dynasty rank vs FantasyCalc redraft rank at the position plus injury, age-cliff and Profile Bucket checks, with a Strategy filter (incl. C: Buy + R: Sell trade matches). Rules trimmed after a 2020–2025 backtest (no value-only rebuilder buys; rebuilder sells on Year 3+ players, age cliffs and older WR / TE / QB win-now gaps). Still a beta; the reason is in the tag\'s tooltip and the player card.'],
       ['Dec 2', 'Rookies weekly odds: the player list under the chart has a header you can tap to sort by draft pick, odds % (Now, or End for past classes), Peak % (highest from Game 4 on), Zone (games at the hit-zone line, WR / RB) or best PPG (Status on this season restores Likely hit first); tap again to flip the order. Players without a value stay at the bottom. Games played moved under each name.'],
       ['Dec 2', 'Trade Idea Finder: the Your team setting also sets how each idea\'s verdict (Would you take it?) judges your side, so overridden deals aren\'t thrown out; it applies only when the Finder is set to your own team. Switching leagues clears the player you were targeting.'],
