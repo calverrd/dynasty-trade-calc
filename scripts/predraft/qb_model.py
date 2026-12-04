@@ -1,14 +1,21 @@
 """QB Prospect Model -> data/predraft-qb.json (Profile Buckets page, QB on the WR / RB / TE / QB toggle).
 
-L2 logistic on log(draft pick) + final-season carry share, one fit per target: P(20+ PPG season) and P(16+) in Years
+L2 logistic on log(draft pick) + final-season rushing-yard share, one fit per target: P(20+ PPG season) and P(16+) in Years
 1-3 (8+ games, 6-point passing TDs); a class is settled once it has three NFL seasons. C = 0.3. (Not the RB / TE ridge-on-Years-1-3 setup: most QBs don't start in Years 1-2, which mutes rushing.) Drafted QBs only, 2011 on; a class is settled once it has three NFL seasons. Settled
 classes get leave-one-draft-class-out odds; newer classes use the full fit. Tiers by P(20+): Blue Chip 70+,
 Cornerstone 40-70, Contributor 20-40, Upside 10-20, Longshot under 10.
 
-Carry share = his rushing attempts per game / his team's rushing attempts per game, in his last college season with 6+
-games (ESPN box scores; college rushing includes sacks and scrambles). Type label from the same number: Konami 25%+,
-Scramble 12-25%, Pocket under 12%. Tested on QBs drafted 2011-2021: it beat draft pick alone and the legacy QB buckets
-on 16+ / 20+ / 24+ seasons; college passing efficiency, draft age and other rushing stats added nothing beyond it.
+Rushing-yard share = his rushing yards per game / his team's rushing yards per game, sacks taken out of both, in his
+last college season with 6+ games. College stats count sacks as runs, so with them in, a sacked pocket passer looks
+like a runner by carries (Goff 2015: 12.8% of team carries) and a scrambler behind a bad line looks like a statue by
+yards (Caleb 2023: 8.8%). Box scores: ESPN; sacks: ESPN play-by-play (sack plays by passer id). Seasons whose
+play-by-play doesn't mark sacks (2013; a season still filling in) use 0.795 x the sacks-in share + 0.079 (fit on
+2010-2024 QBs, r 0.94, residual sd 0.04).
+Tested Dec 4 2026, LOSO, 129 QBs (2011-2023 classes minus 2014): 20+ AUC carries 0.847, yards with sacks 0.859, yards
+without sacks 0.860 (Brier skill 0.361 / 0.377 / 0.377); 16+ AUC 0.861 / 0.868 / 0.871. Yards beat carries in
+85-93% of class bootstraps; with vs without sacks is a coin flip, so without (the cleaner read of running) won.
+Type label from the same number: Konami 25%+, Scramble 12-25%, Pocket under 12%. Earlier tests: college passing
+efficiency and draft age added nothing.
 
 Sources: nflverse draft picks + weekly stats, sportsdataverse college box scores. History: data/qb-cs.csv.
 Current class: data/qb-board.json (overall big-board rank -> projected pick; unranked = typical pick for his spot on
@@ -62,8 +69,48 @@ def nfl_seasons(last):
     return out
 
 
+PBP = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download/espn_cfb_pbp/play_by_play_{y}.csv"
+SACK_MIN = 2000          # a full FBS season has ~3,000+ sacks; fewer = play-by-play not marking them (use the fallback)
+
+
+def pbp_sacks(y):
+    """ESPN play-by-play -> sacks per (game, passer): [game_id, athlete_id, sk, sky (yards, negative)], or None when the
+    season's file is missing or doesn't mark sacks. Cached as a small CSV (the source file is ~0.5 GB)."""
+    f = os.path.join(CACHE, f"sacks_{y}.csv")
+    fresh = y >= date.today().year - 1
+    if os.path.exists(f) and not (fresh and os.path.getmtime(f) < __import__("time").time() - 6 * 86400):
+        d = pd.read_csv(f)
+    else:
+        big = os.path.join(CACHE, f"pbp_{y}.csv")
+        try:
+            os.makedirs(CACHE, exist_ok=True)
+            with urllib.request.urlopen(PBP.format(y=y), timeout=900) as r, open(big, "wb") as o:
+                while True:
+                    b = r.read(1 << 22)
+                    if not b:
+                        break
+                    o.write(b)
+            parts = []
+            for ch in pd.read_csv(big, low_memory=False, usecols=["game_id", "type.text", "passer_player_id", "yds_sacked"], chunksize=500000):
+                k = ch[(ch["type.text"] == "Sack") & ch.passer_player_id.notna()]
+                parts.append(k.groupby(["game_id", "passer_player_id"]).agg(sk=("yds_sacked", "size"), sky=("yds_sacked", "sum")).reset_index())
+            d = pd.concat(parts).groupby(["game_id", "passer_player_id"], as_index=False)[["sk", "sky"]].sum().rename(columns={"passer_player_id": "athlete_id"})
+            d.to_csv(f, index=False)
+        except Exception as e:  # noqa: BLE001
+            print(f"  play-by-play {y}: not available ({e}); sacks estimated")
+            return None
+        finally:
+            if os.path.exists(big):
+                os.remove(big)
+    if d.sk.sum() < SACK_MIN:
+        print(f"  play-by-play {y}: only {int(d.sk.sum())} sacks marked; sacks estimated")
+        return None
+    d["athlete_id"] = d.athlete_id.astype(float).astype(int)
+    return d
+
+
 def carry_share(pairs):
-    """(name, draft season) -> final-season carry share (last college season with 6+ games; None without one)."""
+    """(name, draft season) -> final-season rushing-yard share (last college season with 6+ games; None without one)."""
     need = {}
     for nm, s in pairs:
         need.setdefault(int(s), []).append(nm)
@@ -73,22 +120,37 @@ def carry_share(pairs):
         for y in range(s - 6, s):
             try:
                 p = csv("espn_cfb_player_box", "player_box", y)
-                tb = csv("espn_cfb_team_box", "team_box", y)[["completionAttempts", "rushingAttempts", "team_id", "game_id", "season"]]
+                tb = csv("espn_cfb_team_box", "team_box", y)[["completionAttempts", "rushingAttempts", "rushingYards", "team_id", "game_id", "season"]]
             except Exception as e:
                 print(f"  college {y}: not available ({e}); skipped")
                 continue
-            PB.append(p[p.category.isin(["passing", "rushing"])][["athlete_id", "athlete_name", "team_id", "game_id", "season", "completions/passingAttempts", "rushingAttempts"]])
+            PB.append(p[p.category.isin(["passing", "rushing"])][["athlete_id", "athlete_name", "team_id", "game_id", "season", "completions/passingAttempts", "rushingAttempts", "rushingYards"]])
             TB.append(tb)
         if not PB:
             continue
         PB, TB = pd.concat(PB), pd.concat(TB)
         PB["att"] = pd.to_numeric(PB["completions/passingAttempts"].astype(str).str.split("/").str[1], errors="coerce")
         PB["ra"] = pd.to_numeric(PB.rushingAttempts, errors="coerce")
+        PB["ry"] = pd.to_numeric(PB.rushingYards, errors="coerce")
         TB["tra"] = pd.to_numeric(TB.rushingAttempts, errors="coerce")
+        TB["try"] = pd.to_numeric(TB.rushingYards, errors="coerce")
         TB = TB[TB.tra.notna()]
-        tg = TB.groupby(["season", "team_id"]).agg(tg=("game_id", "nunique"), tra=("tra", "sum")).reset_index()
-        g = PB.groupby(["season", "athlete_id", "team_id", "game_id"]).agg(att=("att", "sum"), ra=("ra", "sum")).reset_index()
-        ps = g.groupby(["season", "athlete_id", "team_id"]).agg(games=("game_id", "nunique"), att=("att", "sum"), ra=("ra", "sum")).reset_index().merge(tg, on=["season", "team_id"])
+        g = PB.groupby(["season", "athlete_id", "team_id", "game_id"]).agg(att=("att", "sum"), ra=("ra", "sum"), ry=("ry", "sum")).reset_index()
+        # sacks (only the final season is used, but which season that is depends on the player: load each as needed)
+        SK, ok = [], set()
+        for y in sorted(g.season.unique()):
+            if y < s - 2:
+                continue
+            d = pbp_sacks(int(y))
+            if d is not None:
+                SK.append(d); ok.add(int(y))
+        SK = pd.concat(SK) if SK else pd.DataFrame(columns=["game_id", "athlete_id", "sk", "sky"])
+        g["athlete_id"] = g.athlete_id.astype(int)
+        g = g.merge(SK, on=["game_id", "athlete_id"], how="left").fillna({"sk": 0, "sky": 0})
+        tsk = g.groupby(["game_id", "team_id"], as_index=False)[["sk", "sky"]].sum().rename(columns={"sk": "tsk", "sky": "tsky"})
+        TB = TB.merge(tsk, on=["game_id", "team_id"], how="left").fillna({"tsk": 0, "tsky": 0})
+        tg = TB.groupby(["season", "team_id"]).agg(tg=("game_id", "nunique"), tra=("tra", "sum"), tryd=("try", "sum"), tsky=("tsky", "sum")).reset_index()
+        ps = g.groupby(["season", "athlete_id", "team_id"]).agg(games=("game_id", "nunique"), att=("att", "sum"), ra=("ra", "sum"), ry=("ry", "sum"), sky=("sky", "sum")).reset_index().merge(tg, on=["season", "team_id"])
         ps["nk"] = ps.athlete_id.map(PB.groupby("athlete_id").athlete_name.last().map(norm))
         for nm in names:
             q = ps[(ps.nk == norm(nm)) & (ps.att > 0)]
@@ -105,7 +167,11 @@ def carry_share(pairs):
             if q6.empty:   # no 6-game season: a cameo sample would invent a type, so leave it to the imputation
                 continue
             f = q6.iloc[-1]
-            out[(nm, s)] = float(f.ra / f.games / (f.tra / f.tg)) if f.tra else None
+            if int(f.season) in ok:   # sacks out of his yards and his team's (sky is negative)
+                ty = f.tryd - f.tsky
+                out[(nm, s)] = float((f.ry - f.sky) / f.games / (ty / f.tg)) if ty > 0 else None
+            else:                     # play-by-play without sacks: estimate from the sacks-in share
+                out[(nm, s)] = float(0.795 * (f.ry / f.games / (f.tryd / f.tg)) + 0.079) if f.tryd > 0 else None
     return out
 
 
@@ -209,10 +275,10 @@ def main():
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.cs * 100) if not pd.isna(r.cs) else None, r.ty if isinstance(r.ty, str) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
              r1(r.b2s), ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, None, None, r1(r.pe)] for r in w.itertuples()]
     out = dict(version=f"qb-v1 {today.isoformat()}", pos="QB", head=HEAD, second=SECOND, elite=ELITE, marks=MARKS, b2m=MARKS, tep=False, last_b2s=int(b2s_max), window="Years 1-3", lcs=int(lcs), scoring="6-pt passing TDs",
-               model=dict(cols=["log_pick", "carry_share"], up=dict(coef=np.round(m.coef_[0], 4).tolist(), intercept=round(float(m.intercept_[0]), 4)),
+               model=dict(cols=["log_pick", "rush_yard_share"], up=dict(coef=np.round(m.coef_[0], 4).tolist(), intercept=round(float(m.intercept_[0]), 4)),
                           safe=dict(coef=np.round(m2.coef_[0], 4).tolist(), intercept=round(float(m2.intercept_[0]), 4)),
                           mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
-                          types="Konami 25%+ carry share, Scramble 12-25%, Pocket under 12%",
+                          types="Konami 20%+ rushing-yard share, Scramble 10-20%, Pocket under 10%",
                           note="L2 logistic (C 0.3) per target on standardized inputs; refit on every run"),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
                tiers=TIERS, fields=FIELDS, rows=rows)
