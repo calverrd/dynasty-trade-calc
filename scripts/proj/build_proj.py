@@ -285,7 +285,7 @@ def main():
             v.append(round(float(r.proj6), 2))
         P[r.sleeper_id] = v
     doc = {"season": cur, "week": wk, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-           "blend": BLEND, "note": "ours: [PPR, QB 6-pt-TD points]; the page blends with Sleeper's projection",
+           "blend": BLEND, "teams": sorted(teams_todo),   # teams still to play this week (others' players are locked) "note": "ours: [PPR, QB 6-pt-TD points]; the page blends with Sleeper's projection",
            "p": P}
     if len(P) < 150:
         print(f"Only {len(P)} players projected; not writing.")
