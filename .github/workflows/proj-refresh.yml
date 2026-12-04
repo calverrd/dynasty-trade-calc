@@ -3,6 +3,8 @@ name: Weekly projections
 # Builds data/proj.json (scripts/proj/build_proj.py): our projection for every active QB / RB / WR / TE for the next
 # unplayed week, from nflverse box scores, snaps, xFP, injury reports and Vegas lines. The page blends it with
 # Sleeper's projection (fetched live) in each league's scoring.
+# Each run also freezes a snapshot of ours + Sleeper's projection and injury status (data/projlog) for the live
+# scorecard (scripts/proj/scorecard.py), graded per team from its last snapshot before kickoff.
 # Runs Tuesday (new lines), Thursday, Saturday (Friday injury designations) and Sunday morning (late news),
 # September through January, plus a manual "Run workflow" button.
 on:
@@ -44,11 +46,17 @@ jobs:
       - name: Build data/proj.json
         run: python scripts/proj/build_proj.py proj_raw data/proj.json
 
+      # live scorecard: grades each finished week's frozen pre-kickoff snapshots (data/projlog) against box scores;
+      # re-grades every week on every run, so Monday-night stats and stat corrections land on the next run
+      - name: Grade finished weeks (data/proj-scorecard.json)
+        continue-on-error: true
+        run: python scripts/proj/scorecard.py proj_raw data
+
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/proj.json data/lines-log.csv
+          git add data/proj.json data/lines-log.csv data/projlog data/proj-scorecard.json
           if git diff --cached --quiet; then
             echo "No changes."
           else
