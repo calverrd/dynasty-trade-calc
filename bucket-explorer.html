@@ -214,17 +214,23 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
 
-    <!-- WR Prospect Model: draft capital + early declare + early breakout (scripts: research only; data/predraft-wr.json) -->
-    <section id="wrModelSection" aria-label="WR prospect model" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">WR Prospect Model <span class="ml-1 align-middle px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-sky-500/15 text-sky-700 dark:text-sky-300">Draft capital + early breakout</span></h2>
-          <p class="text-xs text-slate-600 dark:text-slate-400">Every WR drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 14+ PPG season. Inputs: where he went among WRs in his draft, whether he declared early, and whether he broke out by age 20. Draft position carries most of the signal. Historical rates are out-of-sample: each class is scored by a model that never saw it. Tap a tier or any number for the players behind it.</p>
+    <!-- Prospect Models: WR (draft capital + early breakout), RB (draft capital + reception share), TE (draft capital). Data: data/predraft-{wr,rb,te}.json -->
+    <section id="wrModelSection" aria-label="Prospect models" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+      <div class="flex flex-wrap items-start justify-between gap-2">
+        <div class="min-w-0 space-y-1">
+          <div class="flex flex-wrap items-center gap-2">
+            <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white"><span id="wrmTitle">WR</span> Prospect Model</h2>
+            <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-bold" role="group" aria-label="Position">
+              <button type="button" data-wrm-pos-btn="WR" class="wrm-pos px-3 py-1" aria-pressed="true">WR</button><button type="button" data-wrm-pos-btn="RB" class="wrm-pos px-3 py-1" aria-pressed="false">RB</button><button type="button" data-wrm-pos-btn="TE" class="wrm-pos px-3 py-1" aria-pressed="false">TE</button><button type="button" data-wrm-pos-btn="QB" class="wrm-pos px-3 py-1" aria-pressed="false">QB</button>
+            </div>
+            <span id="wrmBadge" class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-sky-500/15 text-sky-700 dark:text-sky-300">Draft capital + early breakout</span>
+          </div>
+          <p id="wrmBlurb" class="text-xs text-slate-600 dark:text-slate-400"></p>
         </div>
         <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none"><input id="wrmCompact" type="checkbox" class="accent-sky-600"> Compact</label>
       </div>
       <div id="wrmCtl"></div>
-      <div id="wrmOut" class="overflow-x-auto -mx-1 px-1"><p class="text-xs text-slate-500 dark:text-slate-400 py-2">Loading the WR model…</p></div>
+      <div id="wrmOut" class="overflow-x-auto -mx-1 px-1"><p class="text-xs text-slate-500 dark:text-slate-400 py-2">Loading the prospect model…</p></div>
     </section>
 
     <!-- Player Comparison (value-free) -->
@@ -3507,7 +3513,8 @@
     }
     function cmpPlayerData(p, ex) {
       const b = p.bucketId ? BUCKET_BY_ID.get(p.bucketId) : null;
-      const wm = wrmFind(p);
+      const wm = wrmFind(p); let pm = !wm && (p.pos === 'RB' || p.pos === 'TE' || p.pos === 'QB') ? wrmFind(p, true) : null;
+      if (pm && !pm.tier) pm = null;   // no big-board rank yet: no model odds to show   // pm: RB / TE model row (shown as a tier pill; odds stay on the bucket for now)
       const fb = b && b.n < 5 && !wm ? tierWide(p.pos, tierOf(b.name)) : null;
       const tr = trackRow(p, ex);
       const nm2 = tr && tr.n !== p.name ? tr.n : null;   // the rookie tab's spelling, if different
@@ -3525,7 +3532,7 @@
       // Current class = newest year on the rookie tabs; older unsettled players are sophomores (odds are from their rookie year)
       const newest = ex?.track[p.pos]?.length ? Math.max(...ex.track[p.pos].map(x => x.yr)) : null;
       return { p, b, fb, tr, sg, pg, hits, busts, early, wrRank, soph: !!(tr && newest && tr.yr < newest), tb: early ? typBestCmp(p.pos, tr, ex) : null, base: draftBaseline(p, tr, ex),
-        wm, wc: wm ? wrmComps(wm) : null,
+        wm, pm, wc: wm ? wrmComps(wm) : null,
         // WRs: the prospect model's odds (12+ / 14+, any season) replace the bucket's; other positions keep their bucket
         safe: wm ? wm.p12 : b ? safeOf(b) : null, up: wm ? wm.p14 : b ? upOf(b) : null, rep: b ? b.repPct : null };
     }
@@ -3706,7 +3713,7 @@
         out.innerHTML = `<div class="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400 py-3"><span class="inline-block w-3.5 h-3.5 rounded-full border-2 border-sky-500 border-t-transparent animate-spin"></span>Loading usage, draft history and age curves (first time only)…</div>`;
         await cmpLoadExtras();
       }
-      if (!WRM.data && !WRM.failed) await wrmLoad();
+      if (!wrmS('WR').data && !wrmS('WR').failed) await wrmLoad('WR');
       if (CMP.market && !CMP.hub && !CMP.mkt) { CMP.mkt = await cmpLoadMarket(CMP.mktFmt); }   // inside the hub its own values are used
       const ex = CMP.extra;
       const ds = players.map(p => cmpPlayerData(p, ex));
@@ -3715,9 +3722,10 @@
       const up = CMP.mode === 'upside';
       const head = d => `<div class="flex flex-wrap items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${POS_META[d.p.pos].badgeCls}">${d.p.pos}</span><span class="font-extrabold text-slate-900 dark:text-white text-[13px] sm:text-sm leading-tight" style="overflow-wrap:anywhere">${esc(d.p.name)}</span></div>
         <div class="text-[11px] text-slate-500 dark:text-slate-400">${d.p.year} class${d.tr && d.tr.rd != null ? ` · Rd ${d.tr.rd} · #${d.tr.pk}${d.wrRank ? ` · WR${d.wrRank}` : ''}` : d.tr ? ' · undrafted' : ''}${d.tr?.tm ? ` · ${esc(d.tr.tm)}` : ''}</div>
-        ${d.wm ? `<button type="button" data-wrm-tier="${esc(d.wm.tier)}" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.wm.tier]} hover:underline cursor-pointer text-left">${esc(d.wm.tier)} · ${d.wm.p14.toFixed(1)}% 14+</button>` : ''}
-        ${d.b ? `<button type="button" data-open-bucket="${esc(d.b.id)}" class="mt-1 max-w-full text-[11px] ${d.wm ? 'font-semibold text-slate-500 dark:text-slate-400 px-1' : 'font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800'} hover:underline cursor-pointer text-left" style="overflow-wrap:anywhere">${d.wm ? 'Legacy bucket: ' : ''}${esc(d.b.name)} · n=${d.b.n}</button>` : ''}
-        ${d.fb ? `<div class="text-[10px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Small sample (n=${d.b.n}) — treat as a lean, not a rule</div>` : ''}${!d.b && !d.wm ? '<div class="text-[10px] text-slate-400">No bucket or model row</div>' : ''}`;
+        ${d.wm ? `<button type="button" data-wrm-tier="${esc(d.wm.tier)}" data-wrm-pos="WR" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.wm.tier]} hover:underline cursor-pointer text-left">${esc(d.wm.tier)} · ${d.wm.p14.toFixed(1)}% 14+</button>` : ''}
+        ${d.pm ? `<button type="button" data-wrm-tier="${esc(d.pm.tier)}" data-wrm-pos="${d.p.pos}" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.pm.tier]} hover:underline cursor-pointer text-left" title="${d.p.pos} Prospect Model tier (the odds below are still from his legacy profile bucket)">${d.p.pos} model: ${esc(d.pm.tier)} · ${d.pm.p14.toFixed(1)}% ${wrmCfg(d.p.pos).head}+</button>` : ''}
+        ${d.b ? `<button type="button" data-open-bucket="${esc(d.b.id)}" class="mt-1 max-w-full text-[11px] ${d.wm || d.pm ? 'font-semibold text-slate-500 dark:text-slate-400 px-1' : 'font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800'} hover:underline cursor-pointer text-left" style="overflow-wrap:anywhere">${d.wm || d.pm ? 'Legacy bucket: ' : ''}${esc(d.b.name)} · n=${d.b.n}</button>` : ''}
+        ${d.fb ? `<div class="text-[10px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Small sample (n=${d.b.n}) — treat as a lean, not a rule</div>` : ''}${!d.b && !d.wm && !d.pm ? '<div class="text-[10px] text-slate-400">No bucket or model row</div>' : ''}`;
       let h = (N >= 2 ? rankSummary(ds, ex) : '');
       h += `<div class="grid gap-x-2 sm:gap-x-3 gap-3 items-start pb-2 pt-2" ${cmpGrid(N)}><div></div>${ds.map(d => `<div class="min-w-0">${head(d)}</div>`).join('')}</div>`;
       const samePos = N >= 2 && ds.every(d => d.p.pos === ds[0].p.pos && !d.fb);
@@ -3726,13 +3734,14 @@
       const lineUp = cmpBar('Upside', each(d => d.up), each(d => d.wm ? '14+ PPG' : upLbl(d.p.pos)), samePos);
       h += cmpStrip(allWm ? 'WR Prospect Model odds' : anyWm ? 'Odds (WRs: prospect model · others: profile bucket)' : 'Profile bucket odds', (up ? lineUp + lineSafe : lineSafe + lineUp) + (ds.some(d => d.rep != null) ? cmpBar(anyWm ? 'Repeat (legacy bucket: 2+ hit seasons, of hitters)' : 'Repeat (2+ hit seasons, of hitters)', each(d => d.rep), each(() => null), samePos) : '')
         + (anyWm ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">WR odds: chance of a 12+ / 14+ PPG season from draft position among WRs, early declare and early breakout (out-of-sample for settled classes). Tap the tier for its players.</p>` : '')
+        + (ds.some(d => d.pm) ? `<p class="text-[10px] text-amber-700 dark:text-amber-300 pt-1">RB / TE / QB odds here still come from the legacy profile bucket; the new Prospect Model tier is the colored pill under the name (tap it for the model's players).</p>` : '')
         + (N >= 2 && !samePos ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">${ds.some(d => d.p.pos !== ds[0].p.pos) ? 'Different positions have different PPG bars' : 'A bucket is a small sample'}, so no "leads by" marks.</p>` : ''));
       const compTxt = list => list.map(x => `${esc(x.name)} <span class="text-slate-400">${x.year}</span>`).join(', ') || '—';
       if (ds.some(d => d.fb)) h += cmpRow('Tier average (reference)', each(d => d.fb ? `<span class="text-slate-500 dark:text-slate-400">All ${esc(tierOf(d.b.name))} ${d.p.pos}s, any type (n=${d.fb.n}): ${d.fb.safe.toFixed(0)}% safe · ${d.fb.up.toFixed(0)}% upside — different play styles mixed, reference only</span>` : '—'));
       if (anyWm) {
         const inputs = d => d.wm ? `${d.wm.pk ? `WR${d.wm.rk} <span class="text-slate-400">(pick #${d.wm.pk})</span>` : 'Undrafted'} · Early declare: <strong>${d.wm.ed ? 'Yes' : 'No'}</strong> · Breakout age: <strong>${d.wm.bo != null ? d.wm.bo.toFixed(1) : 'none'}</strong>${d.wm.eb ? ' <span class="text-[10px] font-extrabold px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">EARLY BO</span>' : ''}` : '—';
         const bsc = d => d.wm ? (d.wm.bsp != null ? `<strong>${Math.round(d.wm.bsp)}</strong>th pctl <span class="text-slate-400">(context only)</span>` : '<span class="text-slate-400">no college data</span>') : '—';
-        const tb = d => { if (!d.wm || !WRM.data) return '—'; const st = wrmTierStats(d.wm.tier, ...wrmYearsAll()); return st.b2n ? [10, 12, 14, 16].map(t => `&gt;${t}: <strong>${Math.round(100 * st.b2[WRM_B2S.indexOf(t)])}%</strong>`).join(' · ') + ` <span class="text-slate-400">(n=${st.b2n})</span>` : '—'; };
+        const tb = d => { if (!d.wm || !wrmS('WR').data) return '—'; const st = wrmTierStats(d.wm.tier, ...wrmYearsAll(wrmS('WR')), 'WR'); return st.b2n ? [10, 12, 14, 16].map(t => `&gt;${t}: <strong>${Math.round(100 * st.b2[WRM_B2S.indexOf(t)])}%</strong>`).join(' · ') + ` <span class="text-slate-400">(n=${st.b2n})</span>` : '—'; };
         const cm = list => list.map(x => `${esc(x.n)} <span class="text-slate-400">${x.yr} · ${x.b2s.toFixed(1)}</span>`).join(', ') || '—';
         const scm = d => d.wm ? wrmStatComps(d.wm).map(x => `<span class="whitespace-nowrap">${esc(x.n)} <span class="text-slate-400">'${String(x.yr).slice(2)} WR${x.rk}</span></span> <span class="text-[10px] font-bold px-1 rounded ${x.b2s >= 14 ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : x.b2s >= 10 ? 'bg-amber-400/20 text-amber-800 dark:text-amber-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}" title="Best two of his first three seasons, averaged; seasons above 14 PPG">${x.b2s.toFixed(1)} · ${(x.sc6 || [])[2] ?? 0}× &gt;14</span>`).join('<br>') : '—';
         h += cmpStrip('WR Prospect Model', cmpRow('Statistical comps <span class="font-normal text-slate-400">(draft slot, Breakout Score, breakout age, early declare, size)</span>', each(scm)) + cmpRow('Model inputs', each(inputs)) + cmpRow('College production (JJ-style Breakout Score)', each(bsc)) + cmpRow('Tier best 2-yr avg, Years 1–3', each(tb))
@@ -3974,33 +3983,58 @@
     // leave-one-draft-class-out odds (oof = 1), so every historical rate on this page is out-of-sample; 2025–26 use the
     // full-pool fit (oof = 0). Tiers by P(14+): Blue Chip 70+, Cornerstone 40–70, Contributor 20–40, Upside 10–20, Longshot.
     // =========================================================================
-    const WRM = { data: null, rows: [], byKey: new Map(), ylo: null, yhi: null, q: '', compact: (typeof window !== 'undefined' && window.innerWidth < 640), loading: null, repOpen: false };   // repOpen: the repeater columns, collapsed sideways by default
+    // Positions share one chart and modal; WRM.data / rows / byKey always point at the position on screen (WRM.pos).
+    // Row idx is unique across positions (WR 0+, RB 10000+, TE 20000+) so Compare can take any of them.
+    const WRM = { pos: 'WR', store: {}, ylo: null, yhi: null, q: '', compact: (typeof window !== 'undefined' && window.innerWidth < 640), repOpen: false };   // repOpen: the repeater columns, collapsed sideways by default
+    const wrmS = (p = WRM.pos) => WRM.store[p] || (WRM.store[p] = { data: null, rows: [], byKey: new Map(), loading: null, failed: false });
+    Object.defineProperties(WRM, { data: { get: () => wrmS().data }, rows: { get: () => wrmS().rows }, byKey: { get: () => wrmS().byKey }, failed: { get: () => wrmS().failed } });
     const WRM_TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
     const WRM_CLS = { 'Blue Chip': 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', Cornerstone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', Contributor: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', Upside: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', Longshot: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' };
     const WRM_B2S = [10, 12, 14, 16, 18, 20];
-    function wrmLoad() {
-      if (WRM.data) return Promise.resolve(WRM.data);
-      if (WRM.loading) return WRM.loading;
-      WRM.loading = fetch('./data/predraft-wr.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
-        if (!d || !d.rows) { WRM.failed = true; return null; }
+    const WRM_BASE = {
+      WR: { file: 'wr', off: 0, head: 14, second: 12, marks: [10, 12, 14, 16, 18, 20], b2m: WRM_B2S, unit: 'PPR', lastB2: 2023, badge: 'Draft capital + early breakout', eg: 'Cornerstone, Tyson',
+        blurb: "Every WR drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 14+ PPG season. Inputs: where he went among WRs in his draft, whether he declared early, and whether he broke out by age 20. Draft position carries most of the signal. Historical rates are out-of-sample: each class is scored by a model that never saw it. Tap a tier or any number for the players behind it.",
+        test: 'Tested against draft position alone on held-out classes: a little better (14+ PPG Brier 0.102 vs 0.107; Rounds 1–3 AUC 0.70 vs 0.67) and better than the legacy WR buckets (AUC 0.85 vs 0.80), but most of the signal is draft capital.' },
+      RB: { file: 'rb', off: 10000, unit: 'PPR', badge: 'Draft capital + reception share', eg: 'Cornerstone, Baugh',
+        blurb: "Every RB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 15+ PPG season. Inputs: his draft pick and his reception share (his catches per game / his team's completions per game, final college season with 6+ games). Draft position carries most of the signal; reception share sharpens Rounds 1–3. Historical rates are out-of-sample. Tap a tier or any number for the players behind it.",
+        test: 'Tested on held-out classes: 15+ PPG AUC 0.80 vs 0.78 for draft pick alone, Rounds 1–3 AUC 0.77 vs 0.73; the legacy RB buckets scored 0.73 on the same players. No gain on Day 3 picks. Age- and schedule-adjusted stats, yards per team play, Speed Score and size were tested and added nothing.' },
+      TE: { file: 'te', off: 20000, unit: '1.5 TEP', badge: 'Draft capital only · 1.5 TEP', eg: 'Cornerstone, Green',
+        blurb: "Every TE drafted since 2011 (plus the upcoming class), grouped by the chance of a 12+ PPG season, scored 1.5 TEP (PPR + 0.5 per catch). Draft pick is the only input: no college stat (target share, reception share, yards per team pass attempt, early declare, draft age, size) beat draft capital alone on held-out classes, so this shows what draft capital says. Four tiers instead of five (fewer TEs): Blue Chip 50%+, Cornerstone 25–50%, Upside 10–25%, Longshot under 10%. Tap a tier or any number for the players behind it.",
+        test: 'Draft capital alone, held-out classes: 12+ PPG (1.5 TEP) AUC 0.83.' },
+      QB: { file: 'qb', off: 30000, unit: 'fantasy', badge: 'Draft capital + rushing', eg: 'Cornerstone, Hurts',
+        blurb: "Every QB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 20+ PPG season in his first five seasons (8+ games). Inputs: his draft pick and his carry share (his rushing attempts per game / his team's, final college season with 6+ games). Rushing is where QB ceiling comes from: NFL teams draft on passing, so college passing adds nothing once the pick is known, but rushing does. Type: Konami 25%+ carry share, Scramble 12–25%, Pocket under 12%. Historical rates are out-of-sample. Tap a tier or any number for the players behind it.",
+        test: 'Tested on QBs drafted 2011–2021: 20+ PPG AUC 0.88 vs 0.81 for draft pick alone and 0.81 for the legacy QB buckets; 24+ AUC 0.95 vs 0.64 and 0.79. Small sample (14 QBs with a 20+ season), so treat single rates loosely.' },
+    };
+    // Position config: static text + the marks the data file carries
+    const wrmCfg = (p = WRM.pos) => { const b = WRM_BASE[p], d = wrmS(p).data; return d && p !== 'WR' ? Object.assign({}, b, { head: d.head, second: d.second, marks: d.marks, b2m: d.b2m, lastB2: d.last_b2s || 2023 }) : b; };
+    function wrmLoad(p = WRM.pos) {
+      const S = wrmS(p);
+      if (S.data) return Promise.resolve(S.data);
+      if (S.loading) return S.loading;
+      const B = WRM_BASE[p];
+      S.loading = fetch(`./data/predraft-${B.file}.json`, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null).then(d => {
+        if (!d || !d.rows) { S.failed = true; S.loading = null; return null; }
         const F = d.fields;
-        WRM.rows = d.rows.map((r, i) => {
+        S.rows = d.rows.map((r, i) => {
           const o = Object.fromEntries(F.map((f, j) => [f, r[j]]));
-          return Object.assign(o, { idx: i, pos: 'WR', name: o.n, year: o.yr, isRookie: o.oof === 0, settled: o.up != null, norm: normStr(o.n) });
+          if (p !== 'WR') { o.p14 = o.ph; o.p12 = o.p2; }   // headline / second odds under the WR field names the chart uses
+          return Object.assign(o, { idx: B.off + i, pos: p, name: o.n, year: o.yr, isRookie: o.oof === 0, settled: o.up != null, norm: normStr(o.n) });
         });
-        WRM.rows.forEach(o => WRM.byKey.set(`${letterKey(o.n)}|${o.yr}`, o));
-        WRM.data = d;
+        S.rows.forEach(o => { S.byKey.set(`${letterKey(o.n)}|${o.yr}`, o); WRM_ROW.set(o.idx, o); });
+        S.data = d;
         return d;
       });
-      return WRM.loading;
+      return S.loading;
     }
+    const WRM_ROW = new Map();   // idx -> row, every loaded position
     // A WR from the bucket sheet (or any name) -> his model row: same draft class, any spelling variant the hub sent
-    function wrmFind(p) {
-      if (!p || p.pos !== 'WR' || !WRM.data) return null;
-      for (const k of nameKeys(p.name)) { const r = WRM.byKey.get(`${k}|${p.year}`); if (r) return r; }
+    function wrmFind(p, any = false) {   // Compare's model rows are WR only; any = true matches RB / TE too
+      if (!p || (!any && p.pos !== 'WR')) return null;
+      const S = WRM.store[p.pos]; if (!S || !S.data) return null;
+      for (const k of nameKeys(p.name)) { const r = S.byKey.get(`${k}|${p.year}`); if (r) return r; }
       return null;
     }
-    const wrmYearsAll = () => { const ys = WRM.rows.map(r => r.yr); return ys.length ? [Math.min(...ys), Math.max(...ys)] : [2011, 2027]; };
+    const wrmYearsAll = (S = wrmS()) => { const ys = S.rows.map(r => r.yr); return ys.length ? [Math.min(...ys), Math.max(...ys)] : [2011, 2027]; };
     const wrmRange = () => { const [a, b] = wrmYearsAll(); return [WRM.ylo ?? a, WRM.yhi ?? b]; };
     const wrmLastScored = () => Math.max(...WRM.rows.filter(r => r.settled).map(r => r.yr));
     const wrmRookieYears = () => [...new Set(WRM.rows.filter(r => !r.settled).map(r => r.yr))].sort();
@@ -4008,18 +4042,20 @@
     // else nflverse (8+ games). Only settled classes count toward any rate; newer classes are listed, never scored.
     const WRM_MARKS = ['12+', '14+', '16+', '18+'];
     function wrmCounts(r) { const c = r.sc6 || []; return [c[1] ?? 0, c[2] ?? 0, c[3] ?? 0, c[4] ?? 0]; }   // seasons above 12 / 14 / 16 / 18 PPG (nflverse, 8+ games)
-    function wrmTierStats(tier, lo, hi) {
-      const set = WRM.rows.filter(r => r.tier === tier && r.settled && r.yr >= lo && r.yr <= hi);
+    function wrmTierStats(tier, lo, hi, p = WRM.pos) {
+      const S = wrmS(p), C = wrmCfg(p), ROWS = S.rows;
+      const set = ROWS.filter(r => r.tier === tier && r.settled && r.yr >= lo && r.yr <= hi);
       const n = set.length, c = r => wrmCounts(r), sh = k => n ? k / n : null;
       const at = (i, m) => set.filter(r => c(r)[i] >= m).length;
       const rep = i => { const h = set.filter(r => c(r)[i] >= 1); return h.length ? h.filter(r => c(r)[i] >= 2).length / h.length : null; };
-      const t = WRM.data.tiers.find(x => x.name === tier);
+      const t = S.data.tiers.find(x => x.name === tier);
       return { tier, t, set, n, hits: at(1, 1), model: n ? set.reduce((a, r) => a + r.p14, 0) / n / 100 : null,
         rates: WRM_MARKS.map((m, i) => sh(at(i, 1))), over: [0, 1, 2, 3, 4, 5].map(i => sh(set.filter(r => (r.sc6 || [])[i] >= 1).length)),
-        b2n: set.filter(r => r.b2s != null).length, b2: WRM_B2S.map(t => { const b = set.filter(r => r.b2s != null); return b.length ? b.filter(r => r.b2s > t).length / b.length : null; }), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
-        rook: [...new Set(WRM.rows.filter(r => r.tier === tier && !r.settled && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, WRM.rows.filter(r => r.tier === tier && !r.settled && r.yr === y).length]) };
+        b2n: set.filter(r => r.b2s != null).length, b2: C.b2m.map(t => { const b = set.filter(r => r.b2s != null); return b.length ? b.filter(r => r.b2s > t).length / b.length : null; }), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
+        rook: [...new Set(ROWS.filter(r => r.tier === tier && !r.settled && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, ROWS.filter(r => r.tier === tier && !r.settled && r.yr === y).length]) };
     }
-    const wrmRangeTxt = t => t.min >= 70 ? '≥70%' : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`;
+    const wrmRangeTxt = t => t.max >= 100 ? `≥${t.min}%` : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`;
+    const wrmTiers = () => (WRM.data && WRM.data.tiers ? WRM.data.tiers.map(t => t.name) : WRM_TIERS);   // TE has four
     function wrmHeat(v) {
       if (v == null) return '';
       const HEAT = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];
@@ -4028,40 +4064,38 @@
       return `background: rgb(${c.join(',')}); color: #111827`;
     }
     const wrmPct = v => v == null ? '<span class="text-slate-400">—</span>' : `${(v * 100).toFixed(1)}%`;
-    const wrmProj = r => r.st === 'proj' ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Projected: WR rank from the consensus big board until the draft">PROJ</span>' : '';
+    const wrmProj = r => r.st === 'proj' ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Projected draft capital (consensus big board) until the draft">PROJ</span>' : '';
     let WRM_KEEP_CTL = false;
     function renderWRM() {
       const out = document.getElementById('wrmOut'), ctl = document.getElementById('wrmCtl');
       if (!out || !ctl) return;
-      if (!WRM.data) { out.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-2">${WRM.failed ? 'The WR model data didn\'t load. Refresh to try again.' : 'Loading the WR model…'}</p>`; return; }
+      wrmHeader();
+      if (!WRM.data) { out.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-2">${WRM.failed ? `The ${WRM.pos} model data didn't load. Refresh to try again.` : `Loading the ${WRM.pos} model…`}</p>`; return; }
+      const M = wrmCfg(), PS = WRM.pos + 's', [m0, m1, m2] = M.marks.slice(1, 4);
       const [yMin, yMax] = wrmYearsAll(), [lo, hi] = wrmRange(), filtered = lo > yMin || hi < yMax;
       const newest = wrmRookieYears(), firstNew = newest.length ? newest[0] : yMax + 1;
       const yOpts = v => { let o = ''; for (let y = yMin; y <= yMax; y++) o += `<option value="${y}" ${y === v ? 'selected' : ''}>${y}${y >= firstNew ? ' (not scored)' : ''}</option>`; return o; };
-      if (!(WRM_KEEP_CTL && document.getElementById('wrmQ'))) ctl.innerHTML = `<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <input id="wrmQ" type="search" placeholder="Search tiers or WRs (e.g. Cornerstone, Tyson)" value="${esc(WRM.q)}" class="flex-1 min-w-[10rem] max-w-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs">
+      if (!(WRM_KEEP_CTL && document.getElementById('wrmQ') && ctl.dataset.pos === WRM.pos)) ctl.innerHTML = `<div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <input id="wrmQ" type="search" placeholder="Search tiers or ${PS} (e.g. ${M.eg})" value="${esc(WRM.q)}" class="flex-1 min-w-[10rem] max-w-xs rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2.5 py-1.5 text-xs">
           <span class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300"><span class="font-semibold">Draft class</span>
             <label for="wrmYlo" class="sr-only">Earliest draft class</label><select id="wrmYlo" class="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-1 py-1 text-xs font-bold">${yOpts(lo)}</select>
             <span>to</span><label for="wrmYhi" class="sr-only">Latest draft class</label><select id="wrmYhi" class="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-1 py-1 text-xs font-bold">${yOpts(hi)}</select>
             ${filtered ? '<button type="button" id="wrmYreset" class="font-bold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer">All years</button>' : ''}</span>
           <span id="wrmCount" class="text-[11px] text-slate-500"></span>
         </div>`;
+      ctl.dataset.pos = WRM.pos;
       const cb = document.getElementById('wrmCompact'); if (cb) cb.checked = WRM.compact;
       const c = WRM.compact, G = 'g', A = 'a';
       // Same columns as the legacy bucket matrix: hit rate, single-season ceiling, longevity & repeaters
       const cols = [
         // Model & hit rates: the model's average P(14+) next to the share who actually had a season above each PPG mark
-        { k: 'model', g: s => s.model, grp: 'hit', label: 'Model 14+', tip: 'Average model chance of a 14+ PPG season for the tier, made before results (out-of-sample)', keep: 1 },
-        ...[10, 12, 14, 16, 18, 20].map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `>${t}`, tip: `Share of the tier with at least one season above ${t} PPR PPG (8+ games, regular season)`, bold: t === 14 ? 1 : 0, keep: t === 14 ? 1 : 0 })),
-        ...WRM_B2S.map((t, i) => ({ k: 'b' + t, g: s => s.b2[i], f: { src: 'b2s', t, label: `Best 2-yr avg > ${t} PPG` }, grp: 'b2s', label: `>${t}`, tip: `Best two of his first three seasons, averaged, above ${t} PPR PPG (7+ games, weeks 1–17; a shorter season counts as 0). Classes through 2023.` })),
-        { k: 'low2', g: s => s.low2, f: { i: 0, min: 2, label: '2+ seasons above 12' }, grp: 'rep', label: '>12 (2+ yrs)', tip: 'Share of the tier with 2+ seasons at 12+' },
-        { k: 'low3', g: s => s.low3, f: { i: 0, min: 3, label: '3+ seasons above 12' }, grp: 'rep', label: '>12 (3+ yrs)', tip: 'Share of the tier with 3+ seasons at 12+' },
-        { k: 'lowRep', g: s => s.lowRep, f: { i: 0, min: 1, hl: 2, label: 'seasons above 12 (repeaters in green)' }, grp: 'rep', label: '>12 Repeater', tip: 'Of the players with a season above 12, the share who did it in 2+ seasons', bold: 1, keep: 1, line: 'border-amber-500' },
-        { k: 'hit2', g: s => s.hit2, f: { i: 1, min: 2, label: '2+ seasons above 14' }, grp: 'rep', label: '>14 (2+ yrs)', tip: 'Share of the tier with 2+ seasons at 14+' },
-        { k: 'hitRep', g: s => s.hitRep, f: { i: 1, min: 1, hl: 2, label: 'seasons above 14 (repeaters in green)' }, grp: 'rep', label: '>14 Repeater', tip: 'Of the players with a season above 14, the share who did it in 2+ seasons', bold: 1, keep: 1, line: 'border-emerald-500' },
-      ].filter(x => (!c || x.keep) && (x.grp !== 'rep' || WRM.repOpen));
-      const repShut = !WRM.repOpen;
+        ...M.marks.map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `>${t}`, tip: `Share of the tier with at least one season above ${t} ${M.unit} PPG (8+ games, regular season)`, bold: i === 2 ? 1 : 0, keep: i === 2 ? 1 : 0 })),
+        ...M.b2m.map((t, i) => ({ k: 'b' + t, g: s => s.b2[i], f: { src: 'b2s', t, label: `Best 2-yr avg > ${t} PPG` }, grp: 'b2s', label: `>${t}`, tip: `Best two of his first three seasons, averaged, above ${t} ${M.unit} PPG (7+ games, weeks 1–17; a shorter season counts as 0). Classes through ${M.lastB2}.` })),
+        { k: 'hitRep', g: s => s.hitRep, f: { i: 1, min: 1, hl: 2, label: `seasons above ${m1} (repeaters in green)` }, grp: 'rep', label: `Repeat &gt;${m1}`, tip: `Of the players who had a hit season (above ${m1} PPG), the share who did it again in a second season`, bold: 1, keep: 1 },
+      ].filter(x => !c || x.keep);
+      const repShut = false;   // one Repeat column, always shown (the old collapsible repeater group is gone)
       const qn = normStr(WRM.q), q = WRM.q.trim().toLowerCase();
-      let tiers = WRM_TIERS.map(t => wrmTierStats(t, lo, hi));
+      let tiers = wrmTiers().map(t => wrmTierStats(t, lo, hi));
       const hitsOf = {};
       if (q) tiers = tiers.filter(s => {
         if (s.tier.toLowerCase().includes(q)) return true;
@@ -4072,7 +4106,7 @@
       });
       const gTh = (gk, t, cls) => { const n = cols.filter(x => x.grp === gk).length; return n ? `<th colspan="${n}" class="px-2 pt-2 pb-1 text-center text-[10px] font-extrabold uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 ${cls}">${t}</th>` : ''; };
       let h = `<table class="w-full text-xs tabular-nums border-collapse"><thead>
-        <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('hit', 'Model', 'text-slate-600 dark:text-slate-300')}${gTh('ceil', 'Hit rates: share with a season above', 'text-emerald-600 dark:text-emerald-400')}${gTh('b2s', `Best 2 seasons avg, Years 1–3 (through ${Math.min(hi, 2023)})`, 'text-sky-600 dark:text-sky-400')}${repShut ? `<th rowspan="2" class="px-1 pt-2 pb-1 text-center align-bottom border-l border-slate-200 dark:border-slate-700"><button type="button" data-wrm-rep class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600 dark:text-violet-400 hover:underline cursor-pointer whitespace-nowrap" aria-expanded="false" title="Show the longevity &amp; repeater columns">Repeaters ▸</button></th>` : gTh('rep', '<button type="button" data-wrm-rep class="uppercase hover:underline cursor-pointer" aria-expanded="true" title="Collapse the repeater columns">Longevity &amp; repeaters ◂</button>', 'text-violet-600 dark:text-violet-400')}</tr>
+        <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('ceil', 'Hit rates: share with a season above', 'text-emerald-600 dark:text-emerald-400')}${gTh('b2s', `Best 2 seasons avg, Years 1–3 (through ${Math.min(hi, M.lastB2)})`, 'text-sky-600 dark:text-sky-400')}${gTh('rep', 'Hit again', 'text-violet-600 dark:text-violet-400')}</tr>
         <tr class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
         <th class="px-2 py-1.5 text-left font-bold sticky left-0 bg-white dark:bg-slate-900 z-10">Tier · n</th>
         ${cols.map((x, i) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold ${c ? 'whitespace-normal sm:whitespace-nowrap' : 'whitespace-nowrap'} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="${esc(x.tip)}"><span class="${x.line ? 'border-b-2 ' + x.line : ''}">${x.label}</span></th>`).join('')}
@@ -4082,7 +4116,7 @@
         const found = hitsOf[s.tier] || [];
         h += `<tr class="border-t-2 border-slate-200 dark:border-slate-700">
           <td class="px-2 py-1.5 sticky left-0 bg-white dark:bg-slate-900 z-10 min-w-[8rem] sm:whitespace-nowrap">
-            <div class="flex items-center gap-2 leading-tight"><button type="button" data-wrm-tier="${esc(s.tier)}" class="font-bold text-left hover:underline cursor-pointer" title="Every player in this tier">${esc(s.tier)}</button>${s.n ? (() => { const h = 100 * s.rates[1], st = 100 * (s.rates[0] - s.rates[1]), bu = 100 - h - st; return `<span class="w-16 sm:w-24 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex shrink-0" title="Hit (season above 14) ${h.toFixed(1)}% · Starter only (above 12) ${st.toFixed(1)}% · Bust ${bu.toFixed(1)}%" aria-label="Hit ${h.toFixed(0)}%, starter ${st.toFixed(0)}%, bust ${bu.toFixed(0)}%"><span class="block h-full bg-emerald-500" style="width:${h}%"></span><span class="block h-full bg-amber-400" style="width:${st}%"></span><span class="block h-full bg-rose-500" style="width:${bu}%"></span></span>`; })() : ''}</div>
+            <div class="flex items-center gap-2 leading-tight"><button type="button" data-wrm-tier="${esc(s.tier)}" class="font-bold text-left hover:underline cursor-pointer" title="Every player in this tier">${esc(s.tier)}</button>${s.n ? (() => { const h = 100 * s.rates[1], st = 100 * (s.rates[0] - s.rates[1]), bu = 100 - h - st; return `<span class="w-16 sm:w-24 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex shrink-0" title="Hit (season above ${m1}) ${h.toFixed(1)}% · Starter only (above ${m0}) ${st.toFixed(1)}% · Bust ${bu.toFixed(1)}%" aria-label="Hit ${h.toFixed(0)}%, starter ${st.toFixed(0)}%, bust ${bu.toFixed(0)}%"><span class="block h-full bg-emerald-500" style="width:${h}%"></span><span class="block h-full bg-amber-400" style="width:${st}%"></span><span class="block h-full bg-rose-500" style="width:${bu}%"></span></span>`; })() : ''}</div>
             <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${WRM_CLS[s.tier]}">${wrmRangeTxt(s.t)}</span><span class="text-slate-500">${s.hits}/${s.n}</span>${s.n && s.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 players: one or two outcomes move these rates a lot">small sample</span>' : ''}${rk}</div>
             ${found.length ? `<div class="flex flex-col items-start gap-0.5 mt-1">${found.slice(0, 4).map(r => `<span class="inline-flex items-center text-[11px]"><button type="button" data-wrm-cmp="${r.idx}" class="font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer" title="Compare him">${esc(r.n)} <span class="text-slate-500">'${String(r.yr).slice(2)} · ${Math.round(r.p14)}%</span></button>${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}${found.length > 4 ? `<span class="text-[10px] text-slate-500">+${found.length - 4} more</span>` : ''}</div>` : ''}
           </td>
@@ -4093,10 +4127,24 @@
       const scored = WRM.rows.filter(r => r.settled && r.yr >= lo && r.yr <= hi).length, listed = WRM.rows.filter(r => !r.settled && r.yr >= lo && r.yr <= hi).length;
       const cur = WRM.data.current;
       h += `</tbody></table>
-        <p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">${scored} scored drafted WRs${listed ? `; ${listed} from ${newest.filter(y => y >= lo && y <= hi).join(', ')} listed in the tiers but not counted (too few NFL seasons)` : ''}. Model 14+ = the model's average odds for the tier; the hit-rate columns = the share who actually had a season above each PPG mark (nflverse, 8+ games), so the two side by side show how well the odds hold up. The tier bar, repeater columns and popups count the same seasons, so every number on this chart agrees (the legacy drawer keeps the Hit Rates sheet's counts). Repeater = of players who reached the mark, the share who did it in 2+ seasons. Odds for scored classes are out-of-sample.${cur && cur.phase === 'projected' ? ` The ${cur.season} class is graded on projected draft capital (consensus big board${cur.board ? `, ${esc(cur.board)}` : ''}; PROJ) and is re-graded as the board moves, then finalized after the draft.` : ''} Tested against draft position alone on held-out classes: a little better (14+ PPG Brier 0.102 vs 0.107; Rounds 1–3 AUC 0.70 vs 0.67) and better than the legacy WR buckets (AUC 0.85 vs 0.80), but most of the signal is draft capital.</p>`;
+        <p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">${scored} scored drafted ${PS}${listed ? `; ${listed} from ${newest.filter(y => y >= lo && y <= hi).join(', ')} listed in the tiers but not counted (too few NFL seasons)` : ''}. Tiers are set by the model's odds of a ${M.head}+ PPG season; the hit-rate columns = the share who actually had a season above each ${M.unit} PPG mark (nflverse, 8+ games). Each tier's average odds are in its popup. The tier bar, Repeat column and popups count the same seasons, so every number on this chart agrees (the legacy drawer keeps the Hit Rates sheet's counts). Repeat = of the players who had a hit season (above ${m1} PPG), the share who had a second one. Odds for scored classes are out-of-sample.${cur && cur.phase === 'projected' ? ` The ${cur.season} class is graded on projected draft capital (${WRM.pos !== 'WR' && cur.source ? esc(cur.source) : 'consensus big board'}${cur.board ? `, ${esc(cur.board)}` : ''}; PROJ) and is re-graded as the board moves, then finalized after the draft.` : ''} ${M.test}</p>`;
       if (filtered) h = `<div class="mb-2 flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Drafted ${lo}–${hi}</span><span class="text-[11px] text-slate-500 dark:text-slate-400">${scored ? 'Every rate recomputed for those classes. Small samples move a lot; check n.' : 'No class in this range has enough NFL seasons to score yet: tap a tier to see its players.'}</span></div>` + h;
       out.innerHTML = h;
       const cnt = document.getElementById('wrmCount'); if (cnt) cnt.textContent = `${scored} scored${listed ? ` · ${listed} not yet scored` : ''}`;
+      // Upcoming-class players without a big-board rank have no odds yet (the model would otherwise read list order as a pick)
+      const pend = WRM.rows.filter(r => !r.tier && r.st === 'proj' && r.yr >= lo && r.yr <= hi);
+      if (pend.length) out.insertAdjacentHTML('beforeend', `<details class="mt-1 text-[11px] text-slate-500 dark:text-slate-400"><summary class="cursor-pointer font-semibold">${pend.length} ${pend[0].yr} ${PS} waiting for a big-board rank (no odds or tier until one is added)</summary><p class="pt-1">${pend.map(r => `<button type="button" data-wrm-cmp="${r.idx}" class="hover:underline cursor-pointer">${esc(r.n)}</button>${WRM.pos === 'QB' && r.ty ? ` <span class="text-slate-400">(${r.ty}${r.cs != null ? ` · ${r.cs.toFixed(0)}% carries` : ''})</span>` : WRM.pos === 'RB' && r.rs != null ? ` <span class="text-slate-400">(${r.rs.toFixed(1)}% rec share)</span>` : ''}`).join(', ')}</p></details>`);
+    }
+    function wrmHeader() {
+      const B = WRM_BASE[WRM.pos], set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
+      set('wrmTitle', WRM.pos); set('wrmBadge', B.badge); set('wrmBlurb', B.blurb);
+      document.querySelectorAll('[data-wrm-pos-btn]').forEach(b => { const on = b.dataset.wrmPosBtn === WRM.pos; b.setAttribute('aria-pressed', on); b.className = `wrm-pos px-3 py-1 cursor-pointer ${on ? 'bg-sky-600 text-white' : 'bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}`; });
+    }
+    function wrmSetPos(p) {
+      if (!WRM_BASE[p] || p === WRM.pos) return Promise.resolve();
+      WRM.pos = p; WRM.ylo = WRM.yhi = null; WRM.q = '';
+      renderWRM();
+      return wrmLoad(p).then(() => { renderWRM(); wrmAddCompare(); });
     }
     function wireWRM() {
       const ctl = document.getElementById('wrmCtl'), out = document.getElementById('wrmOut');
@@ -4110,15 +4158,16 @@
         }
       });
       ctl.addEventListener('click', e => { if (e.target.id === 'wrmYreset') { WRM.ylo = WRM.yhi = null; renderWRM(); } });
-      out.addEventListener('click', e => { if (e.target.closest('[data-wrm-rep]')) { WRM.repOpen = !WRM.repOpen; renderWRM(); } });
+      document.querySelectorAll('[data-wrm-pos-btn]').forEach(b => b.addEventListener('click', () => wrmSetPos(b.dataset.wrmPosBtn)));
       document.getElementById('wrmCompact')?.addEventListener('change', e => { WRM.compact = e.target.checked; renderWRM(); });
       renderWRM();
-      wrmLoad().then(() => { renderWRM(); wrmAddCompare(); if (CMP.ids.some(Boolean)) renderCompare(); });
+      wrmLoad('WR').then(() => { renderWRM(); wrmAddCompare(); if (CMP.ids.some(Boolean)) renderCompare(); });
+      Promise.all([wrmLoad('RB'), wrmLoad('TE'), wrmLoad('QB')]).then(() => wrmAddCompare());   // so RB / TE / QB model rows can be sent to Compare
     }
     // Clicks anywhere on the page: open a tier (with an optional cell filter) or send a WR to Compare
     document.addEventListener('click', e => {
       const t = e.target.closest('[data-wrm-tier]');
-      if (t && !e.target.closest('#wrmModal')) { let f = null; try { f = t.dataset.wrmF ? JSON.parse(t.dataset.wrmF) : null; } catch (err) {} openWRMModal(t.dataset.wrmTier, f); return; }
+      if (t && !e.target.closest('#wrmModal')) { let f = null; try { f = t.dataset.wrmF ? JSON.parse(t.dataset.wrmF) : null; } catch (err) {} const go = () => openWRMModal(t.dataset.wrmTier, f); if (t.dataset.wrmPos && t.dataset.wrmPos !== WRM.pos) wrmSetPos(t.dataset.wrmPos).then(go); else go(); return; }
       const cpb = e.target.closest('[data-wrm-cmp]');
       if (cpb && !e.target.closest('#wrmModal')) { wrmToCompare(Number(cpb.dataset.wrmCmp)); }
     });
@@ -4127,32 +4176,34 @@
     const wrmModalEl = document.getElementById('wrmModal'), wrmModalBody = document.getElementById('wrmModalBody');
     const wm = { tier: null, f: null, sort: 'p14', dir: -1, allYears: false, ppg: false };   // ppg: season columns >10 … >20 (nflverse) instead of 12+ … 18+ (sheet)
     let wrmLastFocus = null;
-    const wrmOutcome = r => { if (!r.settled) return ['Pending', 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200']; const c = wrmCounts(r); return c[1] >= 1 ? ['>14 hit', 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950'] : c[0] >= 1 ? ['>12', 'bg-amber-400 text-slate-950'] : ['Miss', 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white']; };
+    const wrmOutcome = r => { if (!r.settled) return ['Pending', 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200', 0]; const c = wrmCounts(r), mk = wrmCfg(r.pos).marks; return c[1] >= 1 ? [`>${mk[2]} hit`, 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950', 3] : c[0] >= 1 ? [`>${mk[1]}`, 'bg-amber-400 text-slate-950', 2] : ['Miss', 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white', 1]; };
     function renderWRMModal() {
       if (!wm.tier || !WRM.data) return;
       const [lo, hi] = wm.allYears ? wrmYearsAll() : wrmRange(), [yMin, yMax] = wrmYearsAll(), yrF = lo > yMin || hi < yMax;
-      const s = wrmTierStats(wm.tier, lo, hi), ff = wm.f;
+      const s = wrmTierStats(wm.tier, lo, hi), ff = wm.f, M = wrmCfg(), POS = WRM.pos, [m0, m1, m2] = M.marks.slice(1, 4);
       const inR = r => r.yr >= lo && r.yr <= hi;
       const rook = WRM.rows.filter(r => r.tier === wm.tier && !r.settled && inR(r)).sort((a, b) => b.yr - a.yr || b.p14 - a.p14);
       document.getElementById('wrmModalHeader').innerHTML = `
-        <div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold tracking-wide bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 border border-sky-300 dark:border-sky-500/35">WR Prospect Model</span>
-          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${WRM_CLS[wm.tier]}">P(14+) ${wrmRangeTxt(s.t)}</span></div>
+        <div class="flex flex-wrap items-center gap-2"><span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold tracking-wide bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 border border-sky-300 dark:border-sky-500/35">${POS} Prospect Model</span>
+          <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${WRM_CLS[wm.tier]}">P(${M.head}+) ${wrmRangeTxt(s.t)}</span></div>
         <h2 id="wrmModalTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">${esc(wm.tier)}</h2>
-        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${s.n} scored WRs (${lo}–${Math.min(hi, wrmLastScored())})${s.n && s.n < 15 ? ' · small sample' : ''}${rook.length ? ` · ${s.rook.map(([y, n]) => `${n} in the ${y} class (not scored)`).join(', ')}` : ''}</p>`;
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${s.n} scored ${POS}s (${lo}–${Math.min(hi, wrmLastScored())})${s.n && s.n < 15 ? ' · small sample' : ''}${rook.length ? ` · ${s.rook.map(([y, n]) => `${n} in the ${y} class (not scored)`).join(', ')}` : ''}</p>`;
       const tile = (v, lbl, sub, cls) => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3"><div class="text-xl font-extrabold ${cls}">${v == null ? '—' : (v * 100).toFixed(1) + '%'}</div><div class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${lbl}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${sub}</div></div>`;
-      const tiles = tile(s.rates[1], 'Hit (>14)', `${s.hits} of ${s.n}`, 'text-emerald-700 dark:text-emerald-400') + tile(s.rates[0], 'Season >12', 'starter level', 'text-amber-700 dark:text-amber-400') + tile(s.rates[2], 'Season >16', 'elite', 'text-sky-700 dark:text-sky-400')
-        + tile(s.hit2, '2+ seasons >14', 'of the tier', 'text-indigo-700 dark:text-indigo-400') + tile(s.hitRep, '>14 Repeater', 'of >14 hitters', 'text-violet-700 dark:text-violet-400') + tile(s.model, 'Model odds', 'average P(14+)', 'text-slate-700 dark:text-slate-200');
+      const tiles = tile(s.rates[1], `Hit (>${m1})`, `${s.hits} of ${s.n}`, 'text-emerald-700 dark:text-emerald-400') + tile(s.rates[0], `Season >${m0}`, 'starter level', 'text-amber-700 dark:text-amber-400') + tile(s.rates[2], `Season >${m2}`, 'elite', 'text-sky-700 dark:text-sky-400')
+        + tile(s.hit2, `2+ seasons >${m1}`, 'of the tier', 'text-indigo-700 dark:text-indigo-400') + tile(s.hitRep, `>${m1} Repeater`, `of >${m1} hitters`, 'text-violet-700 dark:text-violet-400') + tile(s.model, 'Model odds', `average P(${M.head}+)`, 'text-slate-700 dark:text-slate-200');
       const scoredIn = WRM.rows.filter(r => r.tier === wm.tier && r.settled && inR(r));
       const cnt = (r, f) => f.src === 't' ? ((r.sc6 || [])[f.i] ?? 0) : wrmCounts(r)[f.i];
       const baseF = ff && ff.src === 'b2s' ? scoredIn.filter(r => r.b2s != null) : scoredIn;
       const list = ff ? (ff.src === 'b2s' ? baseF.filter(r => r.b2s > ff.t) : scoredIn.filter(r => cnt(r, ff) >= ff.min)) : scoredIn.concat(rook);
-      const key = { n: r => r.norm, yr: r => r.yr, pk: r => r.pk ?? 999, ed: r => r.ed, bo: r => r.bo ?? 99, p14: r => r.p14, p12: r => r.p12, s0: r => r.settled ? wrmCounts(r)[0] : -1, s1: r => r.settled ? wrmCounts(r)[1] : -1, s2: r => r.settled ? wrmCounts(r)[2] : -1, s3: r => r.settled ? wrmCounts(r)[3] : -1, t0: r => r.settled ? (r.sc6 || [])[0] ?? 0 : -1, t1: r => r.settled ? (r.sc6 || [])[1] ?? 0 : -1, t2: r => r.settled ? (r.sc6 || [])[2] ?? 0 : -1, t3: r => r.settled ? (r.sc6 || [])[3] ?? 0 : -1, t4: r => r.settled ? (r.sc6 || [])[4] ?? 0 : -1, t5: r => r.settled ? (r.sc6 || [])[5] ?? 0 : -1, b2s: r => r.b2s ?? -1, bsp: r => r.bsp ?? -1, out: r => { const o = wrmOutcome(r)[0]; return { '>14 hit': 3, '>12': 2, Miss: 1, Pending: 0 }[o]; } }[wm.sort];
+      const key = { n: r => r.norm, yr: r => r.yr, pk: r => r.pk ?? 999, ed: r => r.ed, bo: r => r.bo ?? 99, p14: r => r.p14, p12: r => r.p12, s0: r => r.settled ? wrmCounts(r)[0] : -1, s1: r => r.settled ? wrmCounts(r)[1] : -1, s2: r => r.settled ? wrmCounts(r)[2] : -1, s3: r => r.settled ? wrmCounts(r)[3] : -1, t0: r => r.settled ? (r.sc6 || [])[0] ?? 0 : -1, t1: r => r.settled ? (r.sc6 || [])[1] ?? 0 : -1, t2: r => r.settled ? (r.sc6 || [])[2] ?? 0 : -1, t3: r => r.settled ? (r.sc6 || [])[3] ?? 0 : -1, t4: r => r.settled ? (r.sc6 || [])[4] ?? 0 : -1, t5: r => r.settled ? (r.sc6 || [])[5] ?? 0 : -1, b2s: r => r.b2s ?? -1, bsp: r => r.bsp ?? -1, rs: r => r.rs ?? -1, cs: r => r.cs ?? -1, ty: r => ({ Konami: 3, Scramble: 2, Pocket: 1 }[r.ty] || 0), out: r => wrmOutcome(r)[2] }[wm.sort];
       const sorted = list.slice().sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * wm.dir || (b.p14 - a.p14); });
-      const COLS = [['n', 'Player', 'text-left'], ['p14', 'P(14+)', 'text-right'], ['p12', 'P(12+)', 'text-right'], ['yr', 'Draft', 'text-right'], ['pk', 'Pick · WR#', 'text-right'], ['out', 'Outcome', 'text-left'], ...[10, 12, 14, 16, 18, 20].map((t, i) => ['t' + i, `>${t}`, 'text-right']), ['ed', 'Early dec.', 'text-center'], ['bo', 'BO age', 'text-right'], ['b2s', 'Best 2-yr', 'text-right'], ['bsp', 'Breakout pctl', 'text-right']];
-      const th = COLS.map(([k, l, a]) => `<th class="bm-sort py-2 px-2 ${a} whitespace-nowrap ${wm.sort === k ? 'text-sky-600 dark:text-sky-400' : ''}" data-wrm-sort="${k}">${esc(l)} ${wm.sort === k ? (wm.dir === 1 ? '▲' : '▼') : ''}</th>`).join('');
+      const XC = POS === 'WR' ? [['ed', 'Early dec.', 'text-center'], ['bo', 'BO age', 'text-right'], ['b2s', 'Best 2-yr', 'text-right'], ['bsp', 'Breakout pctl', 'text-right']] : POS === 'RB' ? [['rs', 'Rec share', 'text-right'], ['b2s', 'Best 2-yr', 'text-right']] : POS === 'QB' ? [['cs', 'Carry share', 'text-right'], ['ty', 'Type', 'text-left'], ['b2s', 'Best 2-yr', 'text-right']] : [['b2s', 'Best 2-yr', 'text-right']];
+      const COLS = [['n', 'Player', 'text-left'], ['p14', `P(${M.head}+)`, 'text-right'], ['p12', `P(${M.second}+)`, 'text-right'], ['yr', 'Draft', 'text-right'], ['pk', `Pick · ${POS}#`, 'text-right'], ['out', 'Outcome', 'text-left'], ...M.marks.map((t, i) => ['t' + i, `>${t}`, 'text-right']), ...XC];
+      const TIP = { p12: POS === 'TE' ? 'Rare outcome (about 5% of drafted TEs, roughly 10 in 14 classes): a rough estimate. P(12+) is the main number.' : '' };
+      const th = COLS.map(([k, l, a]) => `<th class="bm-sort py-2 px-2 ${a} whitespace-nowrap ${wm.sort === k ? 'text-sky-600 dark:text-sky-400' : ''}" data-wrm-sort="${k}"${TIP[k] ? ` title="${esc(TIP[k])}"` : ''}>${esc(l)} ${wm.sort === k ? (wm.dir === 1 ? '▲' : '▼') : ''}</th>`).join('');
       const f1 = v => v == null ? '<span class="text-slate-400">—</span>' : Number(v).toFixed(1);
       const sc = (r, n) => !r.settled ? '–' : `<span class="sc ${n <= 0 ? 'sc0' : n === 1 ? 'sc1' : n <= 3 ? 'sc2' : n <= 6 ? 'sc4' : 'sc7'}">${n}</span>`;
-      const pickTxt = r => r.st === 'proj' ? `<span class="text-amber-700 dark:text-amber-300" title="Projected from the consensus big board">proj. WR${r.rk}${r.bd ? ` (board #${r.bd})` : ''}</span>` : r.pk ? `#${r.pk} · WR${r.rk}` : '<span class="text-slate-400">undrafted</span>';
+      const pickTxt = r => r.st === 'proj' ? (POS === 'WR' ? `<span class="text-amber-700 dark:text-amber-300" title="Projected from the consensus big board">proj. WR${r.rk}${r.bd ? ` (board #${r.bd})` : ''}</span>` : `<span class="text-amber-700 dark:text-amber-300" title="${r.bd ? 'Projected pick = his overall consensus big-board rank' : `Not on the big board yet: projected from his spot on the ${POS} list (the median pick of the ${POS}${r.rk} taken, 2011–2024)`}">${r.bd ? `proj. #${r.ep} · ${POS}${r.rk} (board)` : `est. #${r.ep} · ${POS}${r.rk} · no board rank`}</span>`) : r.pk ? `#${r.pk} · ${POS}${r.rk}` : '<span class="text-slate-400">undrafted</span>';
       const tr = sorted.slice(0, 400).map(r => { const [ol, oc] = wrmOutcome(r), c = wrmCounts(r); return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer ${ff && ff.hl && r.settled && cnt(r, ff) >= ff.hl ? 'bg-emerald-500/10' : ''}" data-wrm-row="${r.idx}" title="Compare ${esc(r.n)}">
           <td class="py-1.5 px-2 font-semibold whitespace-nowrap">${esc(r.n)}${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</td>
           <td class="py-1.5 px-2 text-right tabular-nums font-bold">${Math.round(r.p14)}%</td>
@@ -4161,12 +4212,12 @@
           <td class="py-1.5 px-2 text-right tabular-nums whitespace-nowrap">${pickTxt(r)}</td>
           <td class="py-1.5 px-2"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${oc}">${ol}</span></td>
           ${[0, 1, 2, 3, 4, 5].map(i => `<td class="py-1.5 px-2 text-right tabular-nums ${i === 2 ? 'font-bold' : ''}">${sc(r, (r.sc6 || [])[i] ?? 0)}</td>`).join('')}
-          <td class="py-1.5 px-2 text-center">${r.ed ? 'Yes' : '<span class="text-slate-400">No</span>'}</td>
-          <td class="py-1.5 px-2 text-right tabular-nums">${r.bo != null ? `${r.bo.toFixed(1)}${r.eb ? ' <span class="text-[9px] font-extrabold text-emerald-600 dark:text-emerald-400">EARLY</span>' : ''}` : '<span class="text-slate-400">none</span>'}</td>
+          ${POS === 'WR' ? `<td class="py-1.5 px-2 text-center">${r.ed ? 'Yes' : '<span class="text-slate-400">No</span>'}</td>
+          <td class="py-1.5 px-2 text-right tabular-nums">${r.bo != null ? `${r.bo.toFixed(1)}${r.eb ? ' <span class="text-[9px] font-extrabold text-emerald-600 dark:text-emerald-400">EARLY</span>' : ''}` : '<span class="text-slate-400">none</span>'}</td>` : POS === 'RB' ? `<td class="py-1.5 px-2 text-right tabular-nums">${r.rs != null ? r.rs.toFixed(1) + '%' : '<span class="text-slate-400" title="No college box scores (often FCS): the model uses the typical value">—</span>'}</td>` : POS === 'QB' ? `<td class="py-1.5 px-2 text-right tabular-nums">${r.cs != null ? r.cs.toFixed(1) + '%' : '<span class="text-slate-400" title="No college box scores: the model uses the typical value">—</span>'}</td><td class="py-1.5 px-2">${r.ty ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${{ Konami: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Scramble: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Pocket: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' }[r.ty]}">${r.ty}</span>` : '<span class="text-slate-400">—</span>'}</td>` : ''}
           <td class="py-1.5 px-2 text-right tabular-nums">${f1(r.b2s)}</td>
-          <td class="py-1.5 px-2 text-right tabular-nums">${r.bsp != null ? Math.round(r.bsp) : '<span class="text-slate-400">—</span>'}</td></tr>`; }).join('');
+          ${POS === 'WR' ? `<td class="py-1.5 px-2 text-right tabular-nums">${r.bsp != null ? Math.round(r.bsp) : '<span class="text-slate-400">—</span>'}</td>` : ''}</tr>`; }).join('');
       const repNote = ff && ff.hl ? (() => { const h = list.filter(r => cnt(r, ff) >= ff.hl).length; return `<span class="text-[11px] text-slate-500 dark:text-slate-400">Green = did it in 2+ seasons: ${h} of ${list.length}${list.length ? ` (${(100 * h / list.length).toFixed(1)}%)` : ''}</span>`; })() : '';
-      const switcher = WRM_TIERS.map(t => { const x = wrmTierStats(t, lo, hi); const v = x.rates[1] == null ? 0 : x.rates[1] * 100; return `<button type="button" data-wrm-switch="${esc(t)}" class="w-full flex items-center gap-2 text-left text-xs px-2 py-1 rounded-lg cursor-pointer ${t === wm.tier ? 'bg-sky-100 dark:bg-sky-500/20 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
+      const switcher = wrmTiers().map(t => { const x = wrmTierStats(t, lo, hi); const v = x.rates[1] == null ? 0 : x.rates[1] * 100; return `<button type="button" data-wrm-switch="${esc(t)}" class="w-full flex items-center gap-2 text-left text-xs px-2 py-1 rounded-lg cursor-pointer ${t === wm.tier ? 'bg-sky-100 dark:bg-sky-500/20 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
           <span class="flex-1 truncate">${esc(t)} <span class="text-slate-400 font-normal">${wrmRangeTxt(x.t)}</span></span>
           <span class="w-24 sm:w-40 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden"><span class="block h-full bg-emerald-500" style="width:${v}%"></span></span>
           <span class="w-14 text-right tabular-nums">${x.rates[1] == null ? '—' : v.toFixed(0) + '%'}</span><span class="w-12 text-right text-slate-400 tabular-nums">n=${x.n}</span></button>`; }).join('');
@@ -4184,13 +4235,13 @@
             <thead class="bg-slate-50 dark:bg-slate-950/60 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400"><tr>${th}</tr></thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${tr}</tbody></table></div>
           ${sorted.length > 400 ? `<p class="text-[11px] text-slate-500">Showing the first 400 of ${sorted.length}; sort or filter to see the rest.</p>` : ''}
-          <p class="text-[10px] text-slate-500 dark:text-slate-400">&gt;10 … &gt;20 = seasons above that PPR PPG (nflverse, 8+ games, regular season), the same counts the chart uses. BO age = breakout age (first college season with 20%+ of his team's receiving yards); EARLY = by age 20. Best 2-yr = best two of his first three seasons, averaged. Breakout pctl = a JJ Zachariason-style Breakout Score (receiving yards per team pass attempt, prorated, adjusted for schedule and age), context only: it isn't in the odds. PROJ = projected draft capital (consensus big board) until the draft; prospect ages are estimated until then.</p>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">&gt;${M.marks[0]} … &gt;${M.marks[5]} = seasons above that ${M.unit} PPG (nflverse, 8+ games, regular season), the same counts the chart uses. ${POS === 'QB' ? 'Carry share = his rushing attempts per game / his team\'s, final college season with 6+ games (college rushing counts sacks and scrambles). Type from it: Konami 25%+, Scramble 12–25%, Pocket under 12%. Best 2-yr = best two of his first three seasons, averaged (many QBs sit early, so the odds and season counts use Years 1–5). PROJ = projected draft capital until the draft: his overall big-board rank, or if he isn\'t on it, the typical pick for his spot on the QB list.' : ''}${POS === 'RB' ? 'Rec share = his catches per game / his team\'s completions per game in his final college season with 6+ games (— = no box scores, e.g. FCS; the model uses the typical value). Best 2-yr = best two of his first three seasons, averaged. PROJ = projected draft capital until the draft: his overall consensus big-board rank, or if he isn\'t on it, the typical pick for his spot on the RB list.' : POS === 'TE' ? `Best 2-yr = best two of his first three seasons, averaged (1.5 TEP). Odds come from draft pick alone. PROJ = projected draft capital until the draft: his overall consensus big-board rank, or if he isn't on it, the typical pick for his spot on the TE list.` : ''}${POS === 'WR' ? `BO age = breakout age (first college season with 20%+ of his team's receiving yards); EARLY = by age 20. Best 2-yr = best two of his first three seasons, averaged. Breakout pctl = a JJ Zachariason-style Breakout Score (receiving yards per team pass attempt, prorated, adjusted for schedule and age), context only: it isn't in the odds. PROJ = projected draft capital (consensus big board) until the draft; prospect ages are estimated until then.` : ''}</p>
         </section>
-        <section class="space-y-1.5"><h3 class="text-sm font-extrabold">Every tier by hit rate (14+)</h3><div class="space-y-0.5">${switcher}</div></section>`;
+        <section class="space-y-1.5"><h3 class="text-sm font-extrabold">Every tier by hit rate (&gt;${m1})</h3><div class="space-y-0.5">${switcher}</div></section>`;
     }
     function wrmScrollToTable() { const t = document.getElementById('wrmTable'); if (t) wrmModalBody.scrollTop += t.getBoundingClientRect().top - wrmModalBody.getBoundingClientRect().top; }
     function openWRMModal(tier, f) {
-      if (!WRM.data || !WRM_TIERS.includes(tier)) return;
+      if (!WRM.data || !wrmTiers().includes(tier)) return;
       if (!wm.tier) wrmLastFocus = document.activeElement;
       wm.tier = tier; wm.f = f || null; wm.sort = 'p14'; wm.dir = -1; wm.allYears = false; if (f && f.src === 'b2s') wm.sort = 'b2s';
       renderWRMModal();
@@ -4228,18 +4279,17 @@
     // ---- Compare hooks: every model WR can be picked; WRs show the model's odds, inputs and tier comps ----
     const WRM_PID = new Map();   // model row idx -> Compare player id
     function wrmAddCompare() {
-      if (!WRM.data || WRM.addedCmp) return;
-      WRM.addedCmp = true;
-      const have = new Map();
-      ALL_PLAYERS.filter(p => p.pos === 'WR').forEach(p => { const r = wrmFind(p); if (r) { have.set(r.idx, p.id); } });
       const list = document.getElementById('cmpList'), extra = [];
-      WRM.rows.forEach(r => {
+      ['WR', 'RB', 'TE', 'QB'].forEach(pos => { const S = WRM.store[pos]; if (!S || !S.data || S.addedCmp) return; S.addedCmp = true;
+      const have = new Map();
+      ALL_PLAYERS.filter(p => p.pos === pos).forEach(p => { const r = wrmFind(p, true); if (r) { have.set(r.idx, p.id); } });
+      S.rows.forEach(r => {
         if (have.has(r.idx)) { WRM_PID.set(r.idx, have.get(r.idx)); return; }
-        const p = { id: `wrm_${r.idx}`, name: r.n, norm: r.norm, year: r.yr, pos: 'WR', bucketId: null, bucketName: null, isRookie: !r.settled, near: 0, hit: 0, elite: 0, superElite: 0, te14: 0, status: r.settled ? (r.up ? 'hit' : 'bust') : 'rookie', wrmOnly: true };
+        const p = { id: `wrm_${r.idx}`, name: r.n, norm: r.norm, year: r.yr, pos, bucketId: null, bucketName: null, isRookie: !r.settled, near: 0, hit: 0, elite: 0, superElite: 0, te14: 0, status: r.settled ? (r.up ? 'hit' : 'bust') : 'rookie', wrmOnly: true };
         PLAYER_BY_ID.set(p.id, p); WRM_PID.set(r.idx, p.id);
         const label = cmpLabel(p);
         if (!CMP_BY_LABEL.has(label)) { CMP_BY_LABEL.set(label, p.id); extra.push(`<option value="${esc(label)}"></option>`); }
-      });
+      }); });
       if (list && extra.length) list.insertAdjacentHTML('beforeend', extra.join(''));
     }
     function wrmToCompare(idx) {
@@ -4256,15 +4306,15 @@
     const WRM_CW = [['lr', 2], ['bsp', 1], ['bo', 1], ['ed', 0.5], ['wt', 0.75], ['ht', 0.5]];
     function wrmVec(r) { return { lr: r.rk ? Math.log(r.rk + 2) : null, bsp: r.bsp, bo: r.bo, ed: r.ed, wt: r.wt, ht: r.ht }; }
     function wrmStatComps(r, k = 3) {
-      const pool = WRM.rows.filter(x => x.b2s != null && x.idx !== r.idx && x.rk);
-      if (!WRM._sd) { WRM._sd = {}; WRM_CW.forEach(([f]) => { const v = pool.map(x => wrmVec(x)[f]).filter(v => v != null); const m = v.reduce((a, b) => a + b, 0) / v.length; WRM._sd[f] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1; }); }
+      const S = wrmS('WR'), pool = S.rows.filter(x => x.b2s != null && x.idx !== r.idx && x.rk);
+      if (!S._sd) { S._sd = {}; WRM_CW.forEach(([f]) => { const v = pool.map(x => wrmVec(x)[f]).filter(v => v != null); const m = v.reduce((a, b) => a + b, 0) / v.length; S._sd[f] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / v.length) || 1; }); }
       const a = wrmVec(r);
-      return pool.map(x => { const b = wrmVec(x); let d = 0, w = 0; WRM_CW.forEach(([f, wt]) => { if (a[f] != null && b[f] != null) { d += wt * ((a[f] - b[f]) / WRM._sd[f]) ** 2; w += wt; } }); return { x, d: w ? Math.sqrt(d / w) : 99 }; })
+      return pool.map(x => { const b = wrmVec(x); let d = 0, w = 0; WRM_CW.forEach(([f, wt]) => { if (a[f] != null && b[f] != null) { d += wt * ((a[f] - b[f]) / S._sd[f]) ** 2; w += wt; } }); return { x, d: w ? Math.sqrt(d / w) : 99 }; })
         .sort((p, q) => p.d - q.d).slice(0, k).map(p => p.x);
     }
     // Same-tier comps: best 2-yr hits (14+) and the misses with the highest odds, excluding the player himself
     function wrmComps(r) {
-      const pool = WRM.rows.filter(x => x.tier === r.tier && x.settled && x.idx !== r.idx);
+      const pool = wrmS('WR').rows.filter(x => x.tier === r.tier && x.settled && x.idx !== r.idx);
       const hits = pool.filter(x => x.b2s != null && x.b2s > 14).sort((a, b) => b.b2s - a.b2s).slice(0, 4);
       const miss = pool.filter(x => x.b2s != null && x.b2s < 10 && x.up !== 1).sort((a, b) => b.p14 - a.p14).slice(0, 3);
       return { hits, miss };
