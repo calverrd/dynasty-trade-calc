@@ -1,0 +1,1 @@
+{"updated":"2026-12-04T23:15Z","note":"Grades the frozen pre-kickoff snapshots in data/projlog/<season>-w<week>.json (written by build_proj.py on every\nTue / Thu / Sat / Sun run) against the week's real box scores, for our model, Sleeper, and the blend the site shows.","weeks":{"2026-13":{"season":2026,"week":13,"status":"waiting for final scores"}}}
