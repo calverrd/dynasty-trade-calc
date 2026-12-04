@@ -38,3 +38,12 @@ Tried and dropped: wind / temperature (worse), bigger boosting (same), boosting 
 
 Caveats: nflverse lines are closing lines, so live accuracy will be a little worse. Players ruled Out / Doubtful
 get no projection; Sleeper injury status Out / IR / Suspended / PUP sets the projection to 0.
+
+## Live scorecard (from Week 13, 2026)
+
+`build_proj.py` freezes each run's projections (ours + Sleeper's, with Sleeper's injury status) in
+`data/projlog/<season>-w<week>.json`. `scorecard.py` grades every finished week into `data/proj-scorecard.json`:
+each team from its last snapshot before its own kickoff, players listed Out / IR / Suspended / PUP dropped, MAE /
+RMSE / bias / start-sit by position for ours, Sleeper and the blend (QBs also at 6-pt passing TDs), plus the week's
+first (usually Tuesday) snapshot vs the final one on the same players. Week 13: KC / LAR played Thursday before the
+first snapshot, so they're skipped.

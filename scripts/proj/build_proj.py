@@ -285,7 +285,8 @@ def main():
             v.append(round(float(r.proj6), 2))
         P[r.sleeper_id] = v
     doc = {"season": cur, "week": wk, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-           "blend": BLEND, "teams": sorted(teams_todo),   # teams still to play this week (others' players are locked) "note": "ours: [PPR, QB 6-pt-TD points]; the page blends with Sleeper's projection",
+           "blend": BLEND, "teams": sorted(teams_todo),   # teams still to play this week (others' players are locked)
+           "note": "ours: [PPR, QB 6-pt-TD points]; the page blends with Sleeper's projection",
            "p": P}
     if len(P) < 150:
         print(f"Only {len(P)} players projected; not writing.")
@@ -298,6 +299,46 @@ def main():
     snap.insert(0, "run", doc["built"])
     snap.to_csv(log, mode="a", header=not os.path.exists(log), index=False)
     print(f"Wrote {OUT}: {len(P)} players, {cur} week {wk}")
+    snapshot(doc, todo)
+
+
+SLEEPER = "https://api.sleeper.com/projections/nfl/{s}/{w}?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE"
+QB6 = {"pass_yd": 0.04, "pass_td": 6, "pass_int": -4, "rush_yd": 0.1, "rush_td": 6, "fum_lost": -2}
+TEAM_FIX = {"LAR": "LA"}   # Sleeper code -> nflverse code
+
+
+def snapshot(doc, todo):
+    """Freeze this run's projections for the live scorecard (scripts/proj/scorecard.py): ours + Sleeper's projection
+    and injury status per player, appended to data/projlog/<season>-w<week>.json. The scorecard grades each team
+    from its last snapshot before kickoff, and the week's first snapshot separately (weekday vs closing lines)."""
+    try:
+        req = urllib.request.Request(SLEEPER.format(s=doc["season"], w=doc["week"]), headers={"User-Agent": "dynasty-trade-calc-proj"})
+        with urllib.request.urlopen(req, timeout=120) as r:
+            sl = json.loads(r.read())
+    except Exception as e:  # noqa: BLE001
+        print(f"  Sleeper projections not available ({e}); snapshot has ours only")
+        sl = []
+    S = {}
+    for x in sl if isinstance(sl, list) else []:
+        st, pl = x.get("stats") or {}, x.get("player") or {}
+        if x.get("player_id") and st.get("pts_ppr") is not None:
+            q6 = sum(v * float(st.get(k) or 0) for k, v in QB6.items())
+            S[str(x["player_id"])] = [round(float(st["pts_ppr"]), 2), round(q6, 2) if pl.get("position") == "QB" else None,
+                                      pl.get("injury_status") or "", TEAM_FIX.get(x.get("team") or "", x.get("team") or ""), pl.get("position") or ""]
+    rows = {}
+    for sid in set(doc["p"]) | set(S):
+        o = doc["p"].get(sid) or [None]
+        s_ = S.get(sid) or [None, None, "", "", ""]
+        rows[sid] = [o[0], o[1] if len(o) > 1 else None, s_[0], s_[1], s_[2], s_[3], s_[4]]
+    d = os.path.join(os.path.dirname(OUT), "projlog")
+    os.makedirs(d, exist_ok=True)
+    f = os.path.join(d, f"{doc['season']}-w{doc['week']:02d}.json")
+    log = json.load(open(f)) if os.path.exists(f) else {"season": doc["season"], "week": doc["week"], "blend": doc["blend"],
+                                                          "fields": ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos"], "snaps": []}
+    log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "p": rows})
+    with open(f, "w") as fh:
+        json.dump(log, fh, separators=(",", ":"))
+    print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")
 
 
 if __name__ == "__main__":
