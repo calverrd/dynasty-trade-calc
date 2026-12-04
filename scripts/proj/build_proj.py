@@ -223,8 +223,11 @@ def main():
         inj["season"] = pd.to_numeric(inj.season).astype(int); inj["week"] = pd.to_numeric(inj.week).astype(int)
         inj["player_id"] = inj.gsis_id.astype(str)
         out = inj[inj.report_status.isin(["Out", "Doubtful"])][["season", "week", "player_id"]].drop_duplicates()
-        hist = df[["season", "week", "player_id", "team", "target_share_std", "carry_share_std"]].sort_values("week")
+        # his latest real game before that week; only teammates who played in the last 3 weeks count (a player out
+        # longer has had his targets absorbed into teammates' recent shares already; tested: MAE -0.003, n.s.)
+        hist = df[df.fut == 0][["season", "week", "player_id", "team", "target_share_std", "carry_share_std"]].assign(lastw=lambda x: x.week).sort_values("week")
         iv = pd.merge_asof(out.sort_values("week"), hist, on="week", by=["season", "player_id"], direction="backward").dropna(subset=["team"])
+        iv = iv[iv.week - iv.lastw <= 3]
         vac = iv.groupby(["season", "week", "team"], as_index=False)[["target_share_std", "carry_share_std"]].sum()
         vac.columns = ["season", "week", "team", "vts", "vcs"]
         df = df.merge(vac, on=["season", "week", "team"], how="left")
@@ -289,6 +292,11 @@ def main():
         sys.exit(1)
     with open(OUT, "w") as f:
         json.dump(doc, f, separators=(",", ":"))
+    # line snapshot for this run (closing lines vs run-day lines, checked next offseason)
+    log = os.path.join(os.path.dirname(OUT), "lines-log.csv")
+    snap = todo[["season", "week", "home_team", "away_team", "spread_line", "total_line"]].copy()
+    snap.insert(0, "run", doc["built"])
+    snap.to_csv(log, mode="a", header=not os.path.exists(log), index=False)
     print(f"Wrote {OUT}: {len(P)} players, {cur} week {wk}")
 
 
