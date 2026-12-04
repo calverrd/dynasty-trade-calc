@@ -23,7 +23,8 @@ from wr_model import P, CACHE, NFLV, TIERS, norm, csv  # noqa: E402
 from rbte_model import UNDRAFTED  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 
-FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "cs", "ty", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt"]
+FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "cs", "ty", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "pe"]
+ELITE = 24   # extra column: P(24+ PPG in Years 1-3), an "elite season" read beside the 20+ headline (tiers stay on 20+)
 MARKS = [12, 16, 20, 22, 24, 26]   # index 1 = second mark (16), index 2 = headline (20): the chart reads them by position
 HEAD, SECOND = 20, 16
 FIRST = 2011
@@ -172,31 +173,33 @@ def main():
     best = np.array([o[2] for o in oc])
     w["up"] = np.where(settled, (best > HEAD).astype(float), np.nan)      # same ">" as the chart's season counts
     w["safe"] = np.where(settled, (best > SECOND).astype(float), np.nan)
+    w["el"] = np.where(settled, (best > ELITE).astype(float), np.nan)
     w["log_pick"] = np.log(w.ep.astype(float))
     w = w.reset_index(drop=True)
     X = w[["log_pick", "cs"]].astype(float).values
     yrs = w.yr.values.astype(int)
     settled = w.up.notna().values
-    ys = [w.up.values.astype(float), w.safe.values.astype(float)]
-    ph, p2 = np.full(len(w), np.nan), np.full(len(w), np.nan)
+    ys = [w.up.values.astype(float), w.safe.values.astype(float), w.el.values.astype(float)]
+    ph, p2, pe = np.full(len(w), np.nan), np.full(len(w), np.nan), np.full(len(w), np.nan)
     def fitp(tr, te, y):
         med = np.nanmedian(X[tr], 0); Xf = np.where(np.isnan(X), med, X); mu, sd = Xf[tr].mean(0), Xf[tr].std(0) + 1e-9
         lr = LogisticRegression(C=0.3, max_iter=2000).fit((Xf[tr] - mu) / sd, y[tr].astype(int))
         return lr.predict_proba((Xf[te] - mu) / sd)[:, 1] * 100, lr, (med, mu, sd)
     for yr in sorted(set(yrs[settled])):   # leave one draft class out
         te = settled & (yrs == yr); tr = settled & (yrs != yr)
-        ph[te], p2[te] = fitp(tr, te, ys[0])[0], fitp(tr, te, ys[1])[0]
+        ph[te], p2[te], pe[te] = fitp(tr, te, ys[0])[0], fitp(tr, te, ys[1])[0], fitp(tr, te, ys[2])[0]
     U = ~settled
     tgt = U if U.any() else settled
     a, m, s = fitp(settled, tgt, ys[0]); b, m2, _ = fitp(settled, tgt, ys[1])
+    c = fitp(settled, tgt, ys[2])[0]
     if U.any():
-        ph[U], p2[U] = a, b
-    w["ph"], w["p2"] = ph, p2
+        ph[U], p2[U], pe[U] = a, b, c
+    w["ph"], w["p2"], w["pe"] = ph, p2, pe
     w["oof"] = settled.astype(int)
     w.loc[settled, "st"] = "oof"
     w.loc[U & (w.st.fillna("") == ""), "st"] = "fit"
     pend = (w.st == "proj") & w.bd.isna()   # no big-board rank: no odds or tier until one is added
-    w.loc[pend, ["ph", "p2"]] = np.nan
+    w.loc[pend, ["ph", "p2", "pe"]] = np.nan
     w["tier"] = w.ph.map(lambda p: None if pd.isna(p) else next((t["name"] for t in TIERS if p >= t["min"]), "Longshot"))
     w["ty"] = w.cs.map(qtype)
     w = w.sort_values(["yr", "ep", "class_rank"], na_position="last")
@@ -204,8 +207,8 @@ def main():
     r1 = lambda v: None if pd.isna(v) else round(float(v), 1)
     ri = lambda v: None if pd.isna(v) else int(v)
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.cs * 100) if not pd.isna(r.cs) else None, r.ty if isinstance(r.ty, str) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
-             r1(r.b2s), ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, None, None] for r in w.itertuples()]
-    out = dict(version=f"qb-v1 {today.isoformat()}", pos="QB", head=HEAD, second=SECOND, marks=MARKS, b2m=MARKS, tep=False, last_b2s=int(b2s_max), window="Years 1-3", lcs=int(lcs), scoring="6-pt passing TDs",
+             r1(r.b2s), ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, None, None, r1(r.pe)] for r in w.itertuples()]
+    out = dict(version=f"qb-v1 {today.isoformat()}", pos="QB", head=HEAD, second=SECOND, elite=ELITE, marks=MARKS, b2m=MARKS, tep=False, last_b2s=int(b2s_max), window="Years 1-3", lcs=int(lcs), scoring="6-pt passing TDs",
                model=dict(cols=["log_pick", "carry_share"], up=dict(coef=np.round(m.coef_[0], 4).tolist(), intercept=round(float(m.intercept_[0]), 4)),
                           safe=dict(coef=np.round(m2.coef_[0], 4).tolist(), intercept=round(float(m2.intercept_[0]), 4)),
                           mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
