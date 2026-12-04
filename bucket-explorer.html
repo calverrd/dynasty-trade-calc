@@ -3973,7 +3973,7 @@
     // leave-one-draft-class-out odds (oof = 1), so every historical rate on this page is out-of-sample; 2025–26 use the
     // full-pool fit (oof = 0). Tiers by P(14+): Blue Chip 70+, Cornerstone 40–70, Contributor 20–40, Upside 10–20, Longshot.
     // =========================================================================
-    const WRM = { data: null, rows: [], byKey: new Map(), ylo: null, yhi: null, q: '', compact: (typeof window !== 'undefined' && window.innerWidth < 640), loading: null };
+    const WRM = { data: null, rows: [], byKey: new Map(), ylo: null, yhi: null, q: '', compact: (typeof window !== 'undefined' && window.innerWidth < 640), loading: null, repOpen: false };   // repOpen: the repeater columns, collapsed sideways by default
     const WRM_TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
     const WRM_CLS = { 'Blue Chip': 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', Cornerstone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', Contributor: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', Upside: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', Longshot: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' };
     const WRM_B2S = [10, 12, 14, 16, 18, 20];
@@ -4018,7 +4018,8 @@
       const rep = i => { const h = set.filter(r => c(r)[i] >= 1); return h.length ? h.filter(r => c(r)[i] >= 2).length / h.length : null; };
       const t = WRM.data.tiers.find(x => x.name === tier);
       return { tier, t, set, n, hits: at(1, 1), model: n ? set.reduce((a, r) => a + r.p14, 0) / n / 100 : null,
-        rates: WRM_MARKS.map((m, i) => sh(at(i, 1))), over: [0, 1, 2, 3, 4, 5].map(i => sh(set.filter(r => (r.sc6 || [])[i] >= 1).length)), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
+        rates: WRM_MARKS.map((m, i) => sh(at(i, 1))), over: [0, 1, 2, 3, 4, 5].map(i => sh(set.filter(r => (r.sc6 || [])[i] >= 1).length)),
+        b2n: set.filter(r => r.b2s != null).length, b2: WRM_B2S.map(t => { const b = set.filter(r => r.b2s != null); return b.length ? b.filter(r => r.b2s > t).length / b.length : null; }), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
         rook: [...new Set(WRM.rows.filter(r => r.tier === tier && !r.settled && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, WRM.rows.filter(r => r.tier === tier && !r.settled && r.yr === y).length]) };
     }
     const wrmRangeTxt = t => t.min >= 70 ? '≥70%' : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`;
@@ -4054,12 +4055,14 @@
         // Model & hit rates: the model's average P(14+) next to the share who actually had a season above each PPG mark
         { k: 'model', g: s => s.model, grp: 'hit', label: 'Model 14+', tip: 'Average model chance of a 14+ PPG season for the tier, made before results (out-of-sample)', keep: 1 },
         ...[10, 12, 14, 16, 18, 20].map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `>${t}`, tip: `Share of the tier with at least one season above ${t} PPR PPG (8+ games, regular season)`, bold: t === 14 ? 1 : 0, keep: t === 14 ? 1 : 0 })),
+        ...WRM_B2S.map((t, i) => ({ k: 'b' + t, g: s => s.b2[i], f: { src: 'b2s', t, label: `Best 2-yr avg > ${t} PPG` }, grp: 'b2s', label: `>${t}`, tip: `Best two of his first three seasons, averaged, above ${t} PPR PPG (7+ games, weeks 1–17; a shorter season counts as 0). Classes through 2023.` })),
         { k: 'low2', g: s => s.low2, f: { i: 0, min: 2, label: '2+ seasons at 12+' }, grp: 'rep', label: '12+ (2+ yrs)', tip: 'Share of the tier with 2+ seasons at 12+' },
         { k: 'low3', g: s => s.low3, f: { i: 0, min: 3, label: '3+ seasons at 12+' }, grp: 'rep', label: '12+ (3+ yrs)', tip: 'Share of the tier with 3+ seasons at 12+' },
         { k: 'lowRep', g: s => s.lowRep, f: { i: 0, min: 1, hl: 2, label: '12+ hitters (repeaters in green)' }, grp: 'rep', label: '12+ Repeater', tip: 'Of the players with a 12+ season, the share who did it in 2+ seasons', bold: 1, keep: 1, line: 'border-amber-500' },
         { k: 'hit2', g: s => s.hit2, f: { i: 1, min: 2, label: '2+ seasons at 14+' }, grp: 'rep', label: '14+ (2+ yrs)', tip: 'Share of the tier with 2+ seasons at 14+' },
         { k: 'hitRep', g: s => s.hitRep, f: { i: 1, min: 1, hl: 2, label: '14+ hitters (repeaters in green)' }, grp: 'rep', label: '14+ Repeater', tip: 'Of the players with a 14+ season, the share who did it in 2+ seasons', bold: 1, keep: 1, line: 'border-emerald-500' },
-      ].filter(x => !c || x.keep);
+      ].filter(x => (!c || x.keep) && (x.grp !== 'rep' || WRM.repOpen));
+      const repShut = !WRM.repOpen;
       const qn = normStr(WRM.q), q = WRM.q.trim().toLowerCase();
       let tiers = WRM_TIERS.map(t => wrmTierStats(t, lo, hi));
       const hitsOf = {};
@@ -4072,7 +4075,7 @@
       });
       const gTh = (gk, t, cls) => { const n = cols.filter(x => x.grp === gk).length; return n ? `<th colspan="${n}" class="px-2 pt-2 pb-1 text-center text-[10px] font-extrabold uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 ${cls}">${t}</th>` : ''; };
       let h = `<table class="w-full text-xs tabular-nums border-collapse"><thead>
-        <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('hit', 'Model', 'text-slate-600 dark:text-slate-300')}${gTh('ceil', 'Hit rates: share with a season above', 'text-emerald-600 dark:text-emerald-400')}${gTh('rep', 'Longevity &amp; repeaters', 'text-violet-600 dark:text-violet-400')}</tr>
+        <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('hit', 'Model', 'text-slate-600 dark:text-slate-300')}${gTh('ceil', 'Hit rates: share with a season above', 'text-emerald-600 dark:text-emerald-400')}${gTh('b2s', `Best 2 seasons avg, Years 1–3 (through ${Math.min(hi, 2023)})`, 'text-sky-600 dark:text-sky-400')}${repShut ? `<th rowspan="2" class="px-1 pt-2 pb-1 text-center align-bottom border-l border-slate-200 dark:border-slate-700"><button type="button" data-wrm-rep class="text-[10px] font-extrabold uppercase tracking-wider text-violet-600 dark:text-violet-400 hover:underline cursor-pointer whitespace-nowrap" aria-expanded="false" title="Show the longevity &amp; repeater columns">Repeaters ▸</button></th>` : gTh('rep', '<button type="button" data-wrm-rep class="uppercase hover:underline cursor-pointer" aria-expanded="true" title="Collapse the repeater columns">Longevity &amp; repeaters ◂</button>', 'text-violet-600 dark:text-violet-400')}</tr>
         <tr class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
         <th class="px-2 py-1.5 text-left font-bold sticky left-0 bg-white dark:bg-slate-900 z-10">Tier · n</th>
         ${cols.map((x, i) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold ${c ? 'whitespace-normal sm:whitespace-nowrap' : 'whitespace-nowrap'} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="${esc(x.tip)}"><span class="${x.line ? 'border-b-2 ' + x.line : ''}">${x.label}</span></th>`).join('')}
@@ -4086,10 +4089,10 @@
             <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${WRM_CLS[s.tier]}">${wrmRangeTxt(s.t)}</span><span class="text-slate-500">${s.hits}/${s.n}</span>${s.n && s.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 players: one or two outcomes move these rates a lot">small sample</span>' : ''}${rk}</div>
             ${found.length ? `<div class="flex flex-col items-start gap-0.5 mt-1">${found.slice(0, 4).map(r => `<span class="inline-flex items-center text-[11px]"><button type="button" data-wrm-cmp="${r.idx}" class="font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer" title="Compare him">${esc(r.n)} <span class="text-slate-500">'${String(r.yr).slice(2)} · ${Math.round(r.p14)}%</span></button>${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}${found.length > 4 ? `<span class="text-[10px] text-slate-500">+${found.length - 4} more</span>` : ''}</div>` : ''}
           </td>
-          ${cols.map((x, i) => { const v = x.g(s); return `<td class="px-1.5 sm:px-2 py-1.5 text-right ${x.bold ? 'font-bold' : ''} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-100 dark:border-slate-800' : ''}" style="${wrmHeat(v)}">${x.f && v != null ? `<button type="button" data-wrm-tier="${esc(s.tier)}" data-wrm-f='${JSON.stringify(x.f)}' class="cursor-pointer hover:underline" title="Show the players behind this number">${wrmPct(v)}</button>` : wrmPct(v)}</td>`; }).join('')}
+          ${cols.map((x, i) => { const v = x.g(s); return `<td class="px-1.5 sm:px-2 py-1.5 text-right ${x.bold ? 'font-bold' : ''} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-100 dark:border-slate-800' : ''}" style="${wrmHeat(v)}">${x.f && v != null ? `<button type="button" data-wrm-tier="${esc(s.tier)}" data-wrm-f='${JSON.stringify(x.f)}' class="cursor-pointer hover:underline" title="Show the players behind this number">${wrmPct(v)}</button>` : wrmPct(v)}</td>`; }).join('')}${repShut ? '<td class="border-l border-slate-100 dark:border-slate-800"></td>' : ''}
         </tr>`;
       });
-      if (!tiers.length) h += `<tr><td colspan="${cols.length + 1}" class="px-2 py-4 text-center text-slate-500">No tiers match.</td></tr>`;
+      if (!tiers.length) h += `<tr><td colspan="${cols.length + 2}" class="px-2 py-4 text-center text-slate-500">No tiers match.</td></tr>`;
       const scored = WRM.rows.filter(r => r.settled && r.yr >= lo && r.yr <= hi).length, listed = WRM.rows.filter(r => !r.settled && r.yr >= lo && r.yr <= hi).length;
       const cur = WRM.data.current;
       h += `</tbody></table>
@@ -4110,6 +4113,7 @@
         }
       });
       ctl.addEventListener('click', e => { if (e.target.id === 'wrmYreset') { WRM.ylo = WRM.yhi = null; renderWRM(); } });
+      out.addEventListener('click', e => { if (e.target.closest('[data-wrm-rep]')) { WRM.repOpen = !WRM.repOpen; renderWRM(); } });
       document.getElementById('wrmCompact')?.addEventListener('change', e => { WRM.compact = e.target.checked; renderWRM(); });
       renderWRM();
       wrmLoad().then(() => { renderWRM(); wrmAddCompare(); if (CMP.ids.some(Boolean)) renderCompare(); });
@@ -4143,7 +4147,8 @@
         + tile(s.hit2, '2+ seasons at 14+', 'of the tier', 'text-indigo-700 dark:text-indigo-400') + tile(s.hitRep, '14+ Repeater', 'of 14+ hitters', 'text-violet-700 dark:text-violet-400') + tile(s.model, 'Model odds', 'average P(14+)', 'text-slate-700 dark:text-slate-200');
       const scoredIn = WRM.rows.filter(r => r.tier === wm.tier && r.settled && inR(r));
       const cnt = (r, f) => f.src === 't' ? ((r.sc6 || [])[f.i] ?? 0) : wrmCounts(r)[f.i];
-      const list = ff ? scoredIn.filter(r => cnt(r, ff) >= ff.min) : scoredIn.concat(rook);
+      const baseF = ff && ff.src === 'b2s' ? scoredIn.filter(r => r.b2s != null) : scoredIn;
+      const list = ff ? (ff.src === 'b2s' ? baseF.filter(r => r.b2s > ff.t) : scoredIn.filter(r => cnt(r, ff) >= ff.min)) : scoredIn.concat(rook);
       const key = { n: r => r.norm, yr: r => r.yr, pk: r => r.pk ?? 999, ed: r => r.ed, bo: r => r.bo ?? 99, p14: r => r.p14, p12: r => r.p12, s0: r => r.settled ? wrmCounts(r)[0] : -1, s1: r => r.settled ? wrmCounts(r)[1] : -1, s2: r => r.settled ? wrmCounts(r)[2] : -1, s3: r => r.settled ? wrmCounts(r)[3] : -1, t0: r => r.settled ? (r.sc6 || [])[0] ?? 0 : -1, t1: r => r.settled ? (r.sc6 || [])[1] ?? 0 : -1, t2: r => r.settled ? (r.sc6 || [])[2] ?? 0 : -1, t3: r => r.settled ? (r.sc6 || [])[3] ?? 0 : -1, t4: r => r.settled ? (r.sc6 || [])[4] ?? 0 : -1, t5: r => r.settled ? (r.sc6 || [])[5] ?? 0 : -1, b2s: r => r.b2s ?? -1, bsp: r => r.bsp ?? -1, out: r => { const o = wrmOutcome(r)[0]; return { '14+ hit': 3, '12+': 2, Miss: 1, Pending: 0 }[o]; } }[wm.sort];
       const sorted = list.slice().sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * wm.dir || (b.p14 - a.p14); });
       const COLS = [['n', 'Player', 'text-left'], ['yr', 'Draft', 'text-right'], ['pk', 'Pick · WR#', 'text-right'], ['out', 'Outcome', 'text-left'], ...(wm.ppg ? [10, 12, 14, 16, 18, 20].map((t, i) => ['t' + i, `>${t}`, 'text-right']) : [['s0', '12+ seasons', 'text-right'], ['s1', '14+ seasons', 'text-right'], ['s2', '16+ seasons', 'text-right'], ['s3', '18+ seasons', 'text-right']]), ['p14', 'P(14+)', 'text-right'], ['p12', 'P(12+)', 'text-right'], ['ed', 'Early dec.', 'text-center'], ['bo', 'BO age', 'text-right'], ['b2s', 'Best 2-yr', 'text-right'], ['bsp', 'Breakout pctl', 'text-right']];
@@ -4180,7 +4185,7 @@
               <button type="button" data-wrm-ppg="1" aria-pressed="${wm.ppg}" class="px-2.5 py-1 cursor-pointer ${wm.ppg ? 'bg-sky-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'}">PPG seasons &gt;10 … &gt;20</button>
             </div></div>
           ${yrF && !wm.allYears ? `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Drafted ${lo}–${hi}</span><button type="button" data-wrm-allyears class="px-2 py-1 rounded-lg font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">All draft classes</button></div>` : ''}
-          ${ff ? `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">Showing: ${esc(ff.label)} · ${list.length} of ${scoredIn.length}</span>${repNote}<button type="button" data-wrm-clear class="px-2 py-1 rounded-lg font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Show all in tier</button></div>` : ''}
+          ${ff ? `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">Showing: ${esc(ff.label)} · ${list.length} of ${baseF.length}</span>${ff.src === 'b2s' ? '<span class="text-[11px] text-slate-500 dark:text-slate-400">Classes with three NFL seasons only (through 2023).</span>' : ''}${repNote}<button type="button" data-wrm-clear class="px-2 py-1 rounded-lg font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Show all in tier</button></div>` : ''}
           <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800"><table class="w-full text-xs">
             <thead class="bg-slate-50 dark:bg-slate-950/60 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400"><tr>${th}</tr></thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${tr}</tbody></table></div>
@@ -4193,7 +4198,7 @@
     function openWRMModal(tier, f) {
       if (!WRM.data || !WRM_TIERS.includes(tier)) return;
       if (!wm.tier) wrmLastFocus = document.activeElement;
-      wm.tier = tier; wm.f = f || null; wm.sort = 'p14'; wm.dir = -1; wm.allYears = false; if (f) wm.ppg = f.src === 't';
+      wm.tier = tier; wm.f = f || null; wm.sort = 'p14'; wm.dir = -1; wm.allYears = false; if (f) wm.ppg = f.src === 't'; if (f && f.src === 'b2s') wm.sort = 'b2s';
       renderWRMModal();
       positionModalForEmbed(wrmModalEl, 'wrmModalPanel');
       wrmModalEl.classList.remove('modal-closed'); wrmModalEl.classList.add('modal-open');
