@@ -1,0 +1,188 @@
+{
+ "season": 2027,
+ "updated": "2026-12-04",
+ "source": "Prospects tab order (no consensus big-board ranks yet)",
+ "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
+ "players": [
+  {
+   "name": "Trey'Dez Green",
+   "rank": null
+  },
+  {
+   "name": "Luke Dehnicke",
+   "rank": null
+  },
+  {
+   "name": "DJ Vonnahme",
+   "rank": null
+  },
+  {
+   "name": "Kari Ashley",
+   "rank": null
+  },
+  {
+   "name": "Luke Reynolds",
+   "rank": null
+  },
+  {
+   "name": "Patrick Overmyer",
+   "rank": null
+  },
+  {
+   "name": "Caleb Odom",
+   "rank": null
+  },
+  {
+   "name": "Eric Olsen",
+   "rank": null
+  },
+  {
+   "name": "Willie Rodriguez",
+   "rank": null
+  },
+  {
+   "name": "Hogan Hansen",
+   "rank": null
+  },
+  {
+   "name": "Eli Finley",
+   "rank": null
+  },
+  {
+   "name": "Josh Schuchts",
+   "rank": null
+  },
+  {
+   "name": "Jamari Johnson",
+   "rank": null
+  },
+  {
+   "name": "Cade Keith",
+   "rank": null
+  },
+  {
+   "name": "Jelani Thurman",
+   "rank": null
+  },
+  {
+   "name": "Benjamin Brahmer",
+   "rank": null
+  },
+  {
+   "name": "Jacob Harris",
+   "rank": null
+  },
+  {
+   "name": "Peter Clarke",
+   "rank": null
+  },
+  {
+   "name": "Elija Lofton",
+   "rank": null
+  },
+  {
+   "name": "Ethan Davis",
+   "rank": null
+  },
+  {
+   "name": "Terrance Carter",
+   "rank": null
+  },
+  {
+   "name": "Hunter Tipton",
+   "rank": null
+  },
+  {
+   "name": "Matt Wagner",
+   "rank": null
+  },
+  {
+   "name": "Decker DeGraaf",
+   "rank": null
+  },
+  {
+   "name": "Walker Lyons",
+   "rank": null
+  },
+  {
+   "name": "Cole Keller",
+   "rank": null
+  },
+  {
+   "name": "Randy Pittman Jr",
+   "rank": null
+  },
+  {
+   "name": "Brett Norfleet",
+   "rank": null
+  },
+  {
+   "name": "Garrett Oakley",
+   "rank": null
+  },
+  {
+   "name": "Mason Mini",
+   "rank": null
+  },
+  {
+   "name": "Benji Blackburn",
+   "rank": null
+  },
+  {
+   "name": "Hunter Andrews",
+   "rank": null
+  },
+  {
+   "name": "Dylan Wade",
+   "rank": null
+  },
+  {
+   "name": "Lawson Luckie",
+   "rank": null
+  },
+  {
+   "name": "Dorian Fleming",
+   "rank": null
+  },
+  {
+   "name": "Christian Bentancur",
+   "rank": null
+  },
+  {
+   "name": "Jeron Askren",
+   "rank": null
+  },
+  {
+   "name": "Jeremiah Hasley",
+   "rank": null
+  },
+  {
+   "name": "Luke Harpring",
+   "rank": null
+  },
+  {
+   "name": "Jaden Reddell",
+   "rank": null
+  },
+  {
+   "name": "Landen Thomas",
+   "rank": null
+  },
+  {
+   "name": "Dorian Thomas",
+   "rank": null
+  },
+  {
+   "name": "Jayvontay Conner",
+   "rank": null
+  },
+  {
+   "name": "Jaleel Skinner",
+   "rank": null
+  },
+  {
+   "name": "Juice Vereen",
+   "rank": null
+  }
+ ]
+}
