@@ -4194,7 +4194,20 @@
       const scoredIn = WRM.rows.filter(r => r.tier === wm.tier && r.settled && inR(r));
       const cnt = (r, f) => f.src === 't' ? ((r.sc6 || [])[f.i] ?? 0) : wrmCounts(r)[f.i];
       const baseF = ff && ff.src === 'b2s' ? scoredIn.filter(r => r.b2s != null) : scoredIn;
-      const list = ff ? (ff.src === 'b2s' ? baseF.filter(r => r.b2s > ff.t) : scoredIn.filter(r => cnt(r, ff) >= ff.min)) : scoredIn.concat(rook);
+      const list0 = ff ? (ff.src === 'b2s' ? baseF.filter(r => r.b2s > ff.t) : scoredIn.filter(r => cnt(r, ff) >= ff.min)) : scoredIn.concat(rook);
+      const list = POS === 'QB' && wm.ty ? list0.filter(r => r.ty === wm.ty) : list0;
+      // QB: hit / starter / bust by type (Konami / Scramble / Pocket) within this tier, scored classes only
+      const TYC = { Konami: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Scramble: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Pocket: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' };
+      const typeBars = POS !== 'QB' ? '' : `<section class="space-y-1.5"><h3 class="text-sm font-extrabold">By QB type <span class="font-normal text-slate-500 dark:text-slate-400">· tap one to filter the players</span></h3><div class="space-y-1">${['Konami', 'Scramble', 'Pocket'].map(t => {
+          const g = scoredIn.filter(r => r.ty === t), n = g.length, c = r => wrmCounts(r);
+          const hit = g.filter(r => c(r)[1] >= 1).length, st = g.filter(r => c(r)[0] >= 1 && c(r)[1] < 1).length, top = g.filter(r => (r.sc6 || [])[4] >= 1).length;
+          const h = n ? 100 * hit / n : 0, sp = n ? 100 * st / n : 0, bu = n ? 100 - h - sp : 0;
+          return `<button type="button" data-wrm-ty="${t}" class="w-full flex items-center gap-2 text-left text-xs px-2 py-1 rounded-lg cursor-pointer ${wm.ty === t ? 'bg-sky-100 dark:bg-sky-500/20' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}" ${n ? '' : 'disabled'}>
+            <span class="w-20 shrink-0"><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${TYC[t]}">${t}</span></span>
+            <span class="flex-1 h-3 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex" title="Hit (season above ${m1}) ${h.toFixed(1)}% · Starter only (above ${m0}) ${sp.toFixed(1)}% · Bust ${bu.toFixed(1)}%">${n ? `<span class="block h-full bg-emerald-500" style="width:${h}%"></span><span class="block h-full bg-amber-400" style="width:${sp}%"></span><span class="block h-full bg-rose-500" style="width:${bu}%"></span>` : ''}</span>
+            <span class="w-24 sm:w-40 shrink-0 text-right tabular-nums">${n ? `<strong>${h.toFixed(0)}%</strong> hit · ${(100 * top / n).toFixed(0)}% &gt;${M.marks[4]}` : '<span class="text-slate-400">none</span>'}</span>
+            <span class="w-10 shrink-0 text-right text-slate-400 tabular-nums">n=${n}</span></button>`; }).join('')}</div>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">Green = hit (a season above ${m1} PPG in Years 1–5), amber = starter only (above ${m0}), red = neither. Scored classes in this tier only; small groups swing a lot, so check n.</p></section>`;
       const key = { n: r => r.norm, yr: r => r.yr, pk: r => r.pk ?? 999, ed: r => r.ed, bo: r => r.bo ?? 99, p14: r => r.p14, p12: r => r.p12, s0: r => r.settled ? wrmCounts(r)[0] : -1, s1: r => r.settled ? wrmCounts(r)[1] : -1, s2: r => r.settled ? wrmCounts(r)[2] : -1, s3: r => r.settled ? wrmCounts(r)[3] : -1, t0: r => r.settled ? (r.sc6 || [])[0] ?? 0 : -1, t1: r => r.settled ? (r.sc6 || [])[1] ?? 0 : -1, t2: r => r.settled ? (r.sc6 || [])[2] ?? 0 : -1, t3: r => r.settled ? (r.sc6 || [])[3] ?? 0 : -1, t4: r => r.settled ? (r.sc6 || [])[4] ?? 0 : -1, t5: r => r.settled ? (r.sc6 || [])[5] ?? 0 : -1, b2s: r => r.b2s ?? -1, bsp: r => r.bsp ?? -1, rs: r => r.rs ?? -1, cs: r => r.cs ?? -1, ty: r => ({ Konami: 3, Scramble: 2, Pocket: 1 }[r.ty] || 0), out: r => wrmOutcome(r)[2] }[wm.sort];
       const sorted = list.slice().sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * wm.dir || (b.p14 - a.p14); });
       const XC = POS === 'WR' ? [['ed', 'Early dec.', 'text-center'], ['bo', 'BO age', 'text-right'], ['b2s', 'Best 2-yr', 'text-right'], ['bsp', 'Breakout pctl', 'text-right']] : POS === 'RB' ? [['rs', 'Rec share', 'text-right'], ['b2s', 'Best 2-yr', 'text-right']] : POS === 'QB' ? [['cs', 'Carry share', 'text-right'], ['ty', 'Type', 'text-left'], ['b2s', 'Best 2-yr', 'text-right']] : [['b2s', 'Best 2-yr', 'text-right']];
@@ -4222,6 +4235,7 @@
           <span class="w-24 sm:w-40 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden"><span class="block h-full bg-emerald-500" style="width:${v}%"></span></span>
           <span class="w-14 text-right tabular-nums">${x.rates[1] == null ? '—' : v.toFixed(0) + '%'}</span><span class="w-12 text-right text-slate-400 tabular-nums">n=${x.n}</span></button>`; }).join('');
       wrmModalBody.innerHTML = `
+        ${typeBars}
         <section class="space-y-2"><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">${tiles}</div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">Rates count scored classes only (${lo}–${Math.min(hi, wrmLastScored())}); newer classes are listed but haven't played enough seasons to count.</p></section>
         ${rook.length ? `<section class="space-y-2"><h3 class="text-sm font-extrabold">${[...new Set(rook.map(r => r.yr))].join(' &amp; ')} class${new Set(rook.map(r => r.yr)).size > 1 ? 'es' : ''} in this tier <span class="font-normal text-slate-500 dark:text-slate-400">(not scored)</span></h3>
@@ -4230,6 +4244,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-extrabold">${ff ? 'Players' : 'All players'} <span class="font-normal text-slate-500 dark:text-slate-400">· tap a column to sort, tap a player to compare him</span></h3>
             </div>
           ${yrF && !wm.allYears ? `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Drafted ${lo}–${hi}</span><button type="button" data-wrm-allyears class="px-2 py-1 rounded-lg font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">All draft classes</button></div>` : ''}
+          ${POS === 'QB' && wm.ty ? `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold ${TYC[wm.ty]}">${wm.ty} QBs only · ${list.length}</span><button type="button" data-wrm-ty="" class="px-2 py-1 rounded-lg font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">All types</button></div>` : ''}
           ${ff ? `<div class="flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-sky-500/15 text-sky-700 dark:text-sky-300">Showing: ${esc(ff.label)} · ${list.length} of ${baseF.length}</span>${ff.src === 'b2s' ? '<span class="text-[11px] text-slate-500 dark:text-slate-400">Classes with three NFL seasons only (through 2023).</span>' : ''}${repNote}<button type="button" data-wrm-clear class="px-2 py-1 rounded-lg font-bold border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer">Show all in tier</button></div>` : ''}
           <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800"><table class="w-full text-xs">
             <thead class="bg-slate-50 dark:bg-slate-950/60 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400"><tr>${th}</tr></thead>
@@ -4243,7 +4258,7 @@
     function openWRMModal(tier, f) {
       if (!WRM.data || !wrmTiers().includes(tier)) return;
       if (!wm.tier) wrmLastFocus = document.activeElement;
-      wm.tier = tier; wm.f = f || null; wm.sort = 'p14'; wm.dir = -1; wm.allYears = false; if (f && f.src === 'b2s') wm.sort = 'b2s';
+      wm.tier = tier; wm.f = f || null; wm.ty = null; wm.sort = 'p14'; wm.dir = -1; wm.allYears = false; if (f && f.src === 'b2s') wm.sort = 'b2s';
       renderWRMModal();
       positionModalForEmbed(wrmModalEl, 'wrmModalPanel');
       wrmModalEl.classList.remove('modal-closed'); wrmModalEl.classList.add('modal-open');
@@ -4267,9 +4282,11 @@
       const s = e.target.closest('[data-wrm-sort]');
       if (s) { const k = s.dataset.wrmSort; if (wm.sort === k) wm.dir *= -1; else { wm.sort = k; wm.dir = (k === 'n' || k === 'pk' || k === 'bo' || k === 'yr') ? 1 : -1; } renderWRMModal(); return; }
       if (e.target.closest('[data-wrm-clear]')) { wm.f = null; renderWRMModal(); wrmScrollToTable(); return; }
+      const tyb = e.target.closest('[data-wrm-ty]');
+      if (tyb) { wm.ty = tyb.dataset.wrmTy && wm.ty !== tyb.dataset.wrmTy ? tyb.dataset.wrmTy : null; renderWRMModal(); if (wm.ty) wrmScrollToTable(); return; }
       if (e.target.closest('[data-wrm-allyears]')) { wm.allYears = true; renderWRMModal(); wrmScrollToTable(); return; }
       const sw = e.target.closest('[data-wrm-switch]');
-      if (sw) { wm.tier = sw.dataset.wrmSwitch; wm.f = null; wm.sort = 'p14'; wm.dir = -1; renderWRMModal(); wrmModalBody.scrollTop = 0; return; }
+      if (sw) { wm.tier = sw.dataset.wrmSwitch; wm.f = null; wm.ty = null; wm.sort = 'p14'; wm.dir = -1; renderWRMModal(); wrmModalBody.scrollTop = 0; return; }
       const row = e.target.closest('[data-wrm-row]');
       if (row) { closeWRMModal(false); wrmToCompare(Number(row.dataset.wrmRow)); }
     });
