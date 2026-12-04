@@ -1402,7 +1402,60 @@
         try { if (P.length) all(); } catch (e) { /* not ready yet */ }
       }
     }).catch(() => {});
+    // ---- Prospect-model tiers (data/predraft-{wr,rb,te,qb}.json, the Profile Buckets model view) ----
+    // The player card shows the model tier and the tier's real outcomes (Hit = a season at the headline PPG mark,
+    // Starter = only the mark below it, Bust = neither) instead of the legacy bucket; players the model doesn't
+    // cover (drafted before 2011, undrafted) keep the legacy bar.
+    const MODEL_LCS = (() => { const d = new Date(); return d.getFullYear() - (d.getMonth() >= 2 ? 1 : 2); })();
+    const MODEL = {};   // pos -> { head, second, by: {key: row}, tiers: {name: {n, hit, starter, bust}} }
+    ['WR', 'RB', 'TE', 'QB'].forEach(pos => {
+      fetch(`./data/predraft-${pos.toLowerCase()}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
+        if (!d || !d.rows || !d.fields) return;
+        const F = d.fields, ix = k => F.indexOf(k);
+        const head = d.head || 14, marks = d.marks || [10, 12, 14, 16, 18, 20], hi = Math.max(1, marks.indexOf(head));
+        const pk = pos === 'WR' ? 'p14' : 'ph';
+        const by = {}, tiers = {};
+        d.rows.forEach(a => {
+          const r = { n: a[ix('n')], yr: a[ix('yr')], tier: a[ix('tier')], odds: a[ix(pk)], up: a[ix('up')], sc6: a[ix('sc6')] || [], st: a[ix('st')] };
+          if (!r.tier) return;
+          [normName(r.n), aliasKey(r.n)].forEach(k => { if (!by[k] || by[k].yr < r.yr) by[k] = r; });
+          if (!(r.up != null || r.yr <= MODEL_LCS)) return;   // rated: a finished NFL season (same rule as Profile Buckets)
+          const t = tiers[r.tier] || (tiers[r.tier] = { n: 0, hit: 0, starter: 0 });
+          t.n++;
+          if ((r.sc6[hi] || 0) >= 1) t.hit++; else if ((r.sc6[hi - 1] || 0) >= 1) t.starter++;
+        });
+        MODEL[pos] = { head, low: marks[hi - 1], by, tiers, names: (d.tiers || []).map(t => t.name) };
+        try { if (P.length) all(); } catch (e) { /* not ready yet */ }
+      }).catch(() => {});
+    });
+    function modelRow(p) {
+      const M = p && !p.pick && MODEL[p.pos];
+      if (!M) return null;
+      const r = M.by[normName(p.name)] || M.by[aliasKey(p.name)];
+      return r ? { M, r } : null;
+    }
+    const MODEL_TIER_CLS = { 'Blue Chip': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', 'Cornerstone': 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300', 'Contributor': 'bg-amber-500/12 text-amber-800 dark:text-amber-300', 'Upside': 'bg-orange-500/12 text-orange-700 dark:text-orange-300', 'Longshot': 'bg-rose-500/12 text-rose-700 dark:text-rose-300' };
+    function modelBar(p) {
+      const m = modelRow(p);
+      if (!m) return null;
+      const { M, r } = m, t = M.tiers[r.tier];
+      if (!t || !t.n) return null;
+      const hit = t.hit / t.n * 100, st = t.starter / t.n * 100, bust = 100 - hit - st;
+      const seg = (v, cls, ink, lbl) => v > 0 ? `<div class="${cls} h-full flex items-center justify-center overflow-hidden text-[10px] font-extrabold ${ink} whitespace-nowrap" style="width:${v}%" title="${lbl}: ${v.toFixed(1)}%">${v >= 9 ? v.toFixed(0) + '%' : ''}</div>` : '';
+      const own = r.odds != null ? ` · his odds ${Math.round(r.odds)}%` : '';
+      return `<button type="button" data-openmodel="${esc(p.pos)}|${esc(r.tier)}" class="mt-2 w-full text-left cursor-pointer group" title="Open the ${esc(r.tier)} tier of the ${esc(p.pos)} model on the Profile Buckets tab">
+          <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800">${seg(hit, 'bg-emerald-500', 'text-slate-950', `Hit (${M.head}+ PPG)`)}${seg(st, 'bg-amber-400', 'text-slate-950', `Starter only (${M.low}–${M.head} PPG)`)}${seg(bust, 'bg-rose-500', 'text-white', 'Bust')}</div>
+          <div class="mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span class="font-semibold text-[#111827] dark:text-white group-hover:underline">${esc(r.tier)} (${r.yr} ${esc(p.pos)} model)</span>${own} to hit ${M.head}+ · tier: Hit ${hit.toFixed(0)}% · Starter (${M.low}+) ${st.toFixed(0)}% · n = ${t.n}${t.n < 15 ? ' (small sample)' : ''}</div>
+        </button>`;
+    }
+    function modelBadge(p) {
+      const m = modelRow(p);
+      if (!m || m.r.odds == null) return null;
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${MODEL_TIER_CLS[m.r.tier] || MODEL_TIER_CLS.Contributor}" title="${m.r.yr} ${esc(p.pos)} prospect model: ${Math.round(m.r.odds)}% odds of a ${m.M.head}+ PPG season">${esc(m.r.tier)} · ${Math.round(m.r.odds)}% hit</span>`;
+    }
+
     function bucketBar(p) {
+      { const mb = modelBar(p); if (mb) return mb; }
       if (!p || p.pick || !BUCKET_BAR) return '';
       const b = getBucket(p);
       const s = !b.guess && BUCKET_BAR[`${p.pos}|${b.name}`];
@@ -1419,6 +1472,7 @@
       // past 25 a draft profile's hit / repeat rates say little about the next two years (the age curve and SELL tags
       // do), so veterans show no badge; the player card keeps the profile bar as background
       if (p && !p.pick && (Number(p.age) || 0) > 25) return '';
+      { const mb = modelBadge(p); if (mb) return mb; }
       const b = getBucket(p);
       if (b.tier === 'pick') {
         return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-500/12 text-purple-700 dark:text-purple-300">Insulated Pick</span>`;
@@ -1670,7 +1724,7 @@
     function sendPendingBucket() {
       const fr = document.getElementById('buckets-frame');
       if (!PENDING_BUCKET || !fr || !BUCKETS_READY) return;   // not loaded yet: sent when the frame posts 'dtc-ready'
-      try { fr.contentWindow.postMessage({ type: 'dtc-open-bucket', ...PENDING_BUCKET }, location.origin); } catch (e) { return; }
+      try { fr.contentWindow.postMessage({ type: PENDING_BUCKET.kind === 'model' ? 'dtc-open-model' : 'dtc-open-bucket', ...PENDING_BUCKET }, location.origin); } catch (e) { return; }
       PENDING_BUCKET = null;
     }
     // Embedded pages ask for league data ('dtc-ready') or a pre-loaded offer ('dtc-build-offer', name)
@@ -9501,6 +9555,16 @@
           const o = openRow.dataset.openrow;
           st.open = st.open === o ? null : o;
           renderLeague();
+          return;
+        }
+        const omBtn = e.target.closest('[data-openmodel]');
+        if (omBtn) {
+          const [pos, tier] = omBtn.dataset.openmodel.split('|');
+          PENDING_BUCKET = { kind: 'model', pos, tier };
+          document.getElementById('playerModal')?.classList.add('hidden');
+          window.scrollTo(0, 0);
+          switchTab('buckets');
+          sendPendingBucket();
           return;
         }
         const obBtn = e.target.closest('[data-openbucket]');
