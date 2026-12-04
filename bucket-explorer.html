@@ -231,6 +231,7 @@
       </div>
       <div id="wrmCtl"></div>
       <div id="wrmOut" class="overflow-x-auto -mx-1 px-1"><p class="text-xs text-slate-500 dark:text-slate-400 py-2">Loading the prospect model…</p></div>
+      <div id="wrmClass" class="mt-5 pt-4 border-t border-slate-200 dark:border-slate-800"></div>
     </section>
 
     <!-- Player Comparison (value-free) -->
@@ -4185,6 +4186,64 @@
       if (c[1] >= 1) return [`>${mk[2]} hit`, 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950', 3];
       if (!r.settled) return c[0] >= 1 ? [`>${mk[1]} so far`, 'bg-amber-400/60 text-slate-950', 1.5] : ['Pending', 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200', 0];
       return c[0] >= 1 ? [`>${mk[1]}`, 'bg-amber-400 text-slate-950', 2] : ['Miss', 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white', 1]; };
+    // ---- Draft class view: every modeled player from one draft year, all four positions ----
+    const WRC = { yr: null, pos: 'ALL' };
+    function renderWRMClass() {
+      const el = document.getElementById('wrmClass');
+      if (!el) return;
+      const P4 = ['WR', 'RB', 'TE', 'QB'];
+      const need = P4.filter(p => !wrmS(p).data && !wrmS(p).failed);
+      if (need.length) { el.innerHTML = '<p class="text-xs text-slate-500 dark:text-slate-400 py-2">Loading draft classes…</p>'; Promise.all(need.map(p => wrmLoad(p))).then(renderWRMClass); return; }
+      const all = P4.flatMap(p => wrmS(p).rows || []);
+      if (!all.length) { el.innerHTML = ''; return; }
+      const years = [...new Set(all.map(r => r.yr))].sort((a, b) => b - a);
+      if (WRC.yr == null || !years.includes(WRC.yr)) WRC.yr = Math.max(...all.filter(r => r.st !== 'proj').map(r => r.yr));
+      let rows = all.filter(r => r.yr === WRC.yr && (WRC.pos === 'ALL' || r.pos === WRC.pos));
+      rows.sort((a, b) => (b.p14 ?? -1) - (a.p14 ?? -1) || (a.pk ?? a.bd ?? 999) - (b.pk ?? b.bd ?? 999));
+      const counts = {}; all.filter(r => r.yr === WRC.yr).forEach(r => { counts[r.pos] = (counts[r.pos] || 0) + 1; });
+      const pill = (v, on, lbl) => `<button type="button" data-wrcpos="${v}" class="px-2.5 py-1 font-semibold cursor-pointer ${on ? 'bg-sky-600 text-white' : ''}">${lbl}</button>`;
+      const pct = v => v == null ? '<span class="text-slate-400">—</span>' : `${Math.floor(v)}%`;   // floor: a 69.6% Cornerstone never reads as 70%
+      const proj = rows.some(r => r.st === 'proj');
+      const note = r => {
+        if (r.pos === 'QB') return r.ty ? `${esc(r.ty)}${r.cs != null ? ` · ${(+r.cs).toFixed(0)}% carries` : ''}` : '';
+        if (r.pos === 'RB') return r.rs != null ? `${(+r.rs).toFixed(1)}% rec share` : '';
+        if (r.pos === 'WR') return [r.rk ? `WR${r.rk} ${r.st === 'proj' ? 'on the board' : 'drafted'}` : '', r.ed ? 'early declare' : '', r.eb ? 'breakout ≤20' : ''].filter(Boolean).join(' · ');
+        return '';
+      };
+      const th = 'px-2 py-1.5 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
+      const body = rows.map(r => {
+        const C = wrmCfg(r.pos), oc = r.st === 'proj' ? null : wrmOutcome(r);
+        const pick = r.st === 'proj' ? (r.bd ? `Board #${r.bd} <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300">PROJ</span>` : '<span class="text-slate-400">no rank yet</span>') : (r.pk ? `Rd ${r.rd} · #${r.pk}` : '—');
+        return `<tr class="border-t border-slate-200 dark:border-slate-800 ${r.tier ? 'hover:bg-slate-50 dark:hover:bg-slate-800/40 cursor-pointer' : ''}" ${r.tier ? `data-wrcopen="${r.pos}|${esc(r.tier)}"` : ''}>
+          <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${esc(r.n)}</td>
+          <td class="px-2 py-1.5">${r.pos}</td>
+          <td class="px-2 py-1.5 whitespace-nowrap tabular-nums">${pick}</td>
+          <td class="px-2 py-1.5">${r.tier ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${WRM_CLS[r.tier] || ''}">${esc(r.tier)}</span>` : '<span class="text-slate-400">—</span>'}</td>
+          <td class="px-2 py-1.5 text-right tabular-nums font-bold" title="Chance of a ${C.head}+ PPG season">${pct(r.p14)} <span class="text-[9px] font-normal text-slate-500">${C.head}+</span></td>
+          <td class="px-2 py-1.5 text-right tabular-nums" title="Chance of a ${C.second}+ PPG season">${pct(r.p12)} <span class="text-[9px] text-slate-500">${C.second}+</span></td>
+          <td class="px-2 py-1.5 text-[11px] text-slate-600 dark:text-slate-400">${note(r)}</td>
+          <td class="px-2 py-1.5">${oc ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${oc[1]}">${oc[0]}</span>` : '<span class="text-[10px] text-slate-400">not drafted yet</span>'}</td></tr>`;
+      }).join('');
+      el.innerHTML = `<div class="flex flex-wrap items-center gap-2 mb-2">
+          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Draft class</h3>
+          <select id="wrcYear" aria-label="Draft year" class="text-xs bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg px-2 py-1">${years.map(y => `<option value="${y}"${y === WRC.yr ? ' selected' : ''}>${y}</option>`).join('')}</select>
+          <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs" role="group" aria-label="Position">${pill('ALL', WRC.pos === 'ALL', 'All')}${P4.map(p => pill(p, WRC.pos === p, `${p}${counts[p] ? ` ${counts[p]}` : ''}`)).join('')}</div>
+        </div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models cover from the ${WRC.yr} class, by the model's odds of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ in Years 1–3). Outcome: green = hit, amber = the next mark down only, red = neither; “so far” / Pending = still inside his window.${proj ? ' PROJ = upcoming class, using the consensus big-board rank as his pick until the draft.' : ''} Tap a row to open his tier.</p>
+        <div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-xs"><thead><tr><th class="${th}">Player</th><th class="${th}">Pos</th><th class="${th}">Pick</th><th class="${th}">Tier</th><th class="${th} text-right">Hit odds</th><th class="${th} text-right">2nd mark</th><th class="${th}">Profile</th><th class="${th}">Outcome</th></tr></thead>
+        <tbody>${body || '<tr><td colspan="8" class="p-3 text-slate-500">No players.</td></tr>'}</tbody></table></div>`;
+    }
+    function wireWRMClass() {
+      const el = document.getElementById('wrmClass');
+      if (!el) return;
+      el.addEventListener('change', e => { if (e.target.id === 'wrcYear') { WRC.yr = Number(e.target.value); renderWRMClass(); } });
+      el.addEventListener('click', e => {
+        const b = e.target.closest('[data-wrcpos]'); if (b) { WRC.pos = b.dataset.wrcpos; renderWRMClass(); return; }
+        const r = e.target.closest('[data-wrcopen]');
+        if (r) { const [pos, tier] = r.dataset.wrcopen.split('|'); wrmLoad(pos).then(() => wrmSetPos(pos)).then(() => { try { renderWRM(); } catch (err) {} openWRMModal(tier); }); }
+      });
+      renderWRMClass();
+    }
     function renderWRMModal() {
       if (!wm.tier || !WRM.data) return;
       const [lo, hi] = wm.allYears ? wrmYearsAll() : wrmRange(), [yMin, yMax] = wrmYearsAll(), yrF = lo > yMin || hi < yMax;
@@ -4436,6 +4495,7 @@
       wireCompare();
       wireMatrix();
       wireWRM();
+      wireWRMClass();
       initEmbedded();
     }
 

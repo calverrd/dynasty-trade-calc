@@ -530,12 +530,14 @@
               <button type="button" data-statssub="players" class="px-2.5 py-1 font-semibold cursor-pointer">Players</button>
               <button type="button" data-statssub="stream" class="px-2.5 py-1 font-semibold cursor-pointer">Schedule Edge</button>
               <button type="button" data-statssub="usage" class="px-2.5 py-1 font-semibold cursor-pointer">Usage Chart</button>
+              <button type="button" data-statssub="proj" class="px-2.5 py-1 font-semibold cursor-pointer">Projections</button>
             </div>
           </div>
           <span id="statsScoring" class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"></span>
         </div>
         <div id="streamPane" class="hidden space-y-2"></div>
         <div id="usagePane" class="hidden space-y-2"></div>
+        <div id="projPane" class="hidden space-y-2"></div>
         <div id="statsPlayersPane" class="space-y-3">
         <div class="flex flex-wrap items-center gap-2 text-xs">
           <select id="statsSeason" aria-label="Season" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold"></select>
@@ -1434,7 +1436,7 @@
       const r = M.by[normName(p.name)] || M.by[aliasKey(p.name)];
       return r ? { M, r } : null;
     }
-    const MODEL_TIER_CLS = { 'Blue Chip': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', 'Cornerstone': 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300', 'Contributor': 'bg-amber-500/12 text-amber-800 dark:text-amber-300', 'Upside': 'bg-orange-500/12 text-orange-700 dark:text-orange-300', 'Longshot': 'bg-rose-500/12 text-rose-700 dark:text-rose-300' };
+    const MODEL_TIER_CLS = { 'Blue Chip': 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', Cornerstone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', Contributor: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', Upside: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', Longshot: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' };   // same colors as the Profile Buckets model tiers
     function modelBar(p) {
       const m = modelRow(p);
       if (!m) return null;
@@ -1442,7 +1444,7 @@
       if (!t || !t.n) return null;
       const hit = t.hit / t.n * 100, st = t.starter / t.n * 100, bust = 100 - hit - st;
       const seg = (v, cls, ink, lbl) => v > 0 ? `<div class="${cls} h-full flex items-center justify-center overflow-hidden text-[10px] font-extrabold ${ink} whitespace-nowrap" style="width:${v}%" title="${lbl}: ${v.toFixed(1)}%">${v >= 9 ? v.toFixed(0) + '%' : ''}</div>` : '';
-      const own = r.odds != null ? ` · his odds ${Math.round(r.odds)}%` : '';
+      const own = r.odds != null ? ` · his odds ${Math.floor(r.odds)}%` : '';
       return `<button type="button" data-openmodel="${esc(p.pos)}|${esc(r.tier)}" class="mt-2 w-full text-left cursor-pointer group" title="Open the ${esc(r.tier)} tier of the ${esc(p.pos)} model on the Profile Buckets tab">
           <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800">${seg(hit, 'bg-emerald-500', 'text-slate-950', `Hit (${M.head}+ PPG)`)}${seg(st, 'bg-amber-400', 'text-slate-950', `Starter only (${M.low}–${M.head} PPG)`)}${seg(bust, 'bg-rose-500', 'text-white', 'Bust')}</div>
           <div class="mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span class="font-semibold text-[#111827] dark:text-white group-hover:underline">${esc(r.tier)} (${r.yr} ${esc(p.pos)} model)</span>${own} to hit ${M.head}+ · tier: Hit ${hit.toFixed(0)}% · Starter (${M.low}+) ${st.toFixed(0)}% · n = ${t.n}${t.n < 15 ? ' (small sample)' : ''}</div>
@@ -1451,7 +1453,7 @@
     function modelBadge(p) {
       const m = modelRow(p);
       if (!m || m.r.odds == null) return null;
-      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${MODEL_TIER_CLS[m.r.tier] || MODEL_TIER_CLS.Contributor}" title="${m.r.yr} ${esc(p.pos)} prospect model: ${Math.round(m.r.odds)}% odds of a ${m.M.head}+ PPG season">${esc(m.r.tier)} · ${Math.round(m.r.odds)}% hit</span>`;
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${MODEL_TIER_CLS[m.r.tier] || MODEL_TIER_CLS.Contributor}" title="${m.r.yr} ${esc(p.pos)} prospect model: ${Math.floor(m.r.odds)}% odds of a ${m.M.head}+ PPG season">${esc(m.r.tier)} · ${Math.floor(m.r.odds)}% hit</span>`;
     }
 
     function bucketBar(p) {
@@ -7401,11 +7403,18 @@
       // (1 − |win chance − 50%| × 2), then closeness, then combined expected points; the top game with a 10+ point
       // combined swing is Game of the Week. Final: playoff games before consolation, then closest margin. No "upset"
       // tag: the only pre-game numbers available are today's, not what the model said that week.
+      // projected lineups (this week's projections, before the games are final): totals and win chances
+      if (status !== 'final') projLoad();
+      const pjOn = status !== 'final' && PROJ.doc && PROJ.sl && Number(PROJ.wk) === w;
+      const pjTot = x => { if (!pjOn) return null; const ids = (x.starters || []).filter(id => id && id !== '0'); if (!ids.length) return null;
+        return ids.reduce((t, id) => { const q = projOf(id, lg.sc && Object.keys(lg.sc).length ? lg.sc : null); return t + (q ? q.v : 0); }, 0); };
       const swingOf = o => { const c = sim && sim.res[o] && sim.res[o].cond; return c && c.nW >= 20 && c.nL >= 20 ? Math.max(0, 100 * (c.cW / c.nW - c.cL / c.nL)) : 0; };
       games.forEach(x => {
         const [a, b] = x.g, ka = keyByRid[a.roster_id], kb = b ? keyByRid[b.roster_id] : null;
         x.pa = null; x.mu = 0;
         if (b && m) { const ia = m.ix[ka], ib = m.ix[kb]; if (ia != null && ib != null) { x.pa = muCdf((m.mu[ia] - m.mu[ib]) / (m.sd * Math.SQRT2)); x.mu = m.mu[ia] + m.mu[ib]; } }
+        x.pjA = pjTot(a); x.pjB = b ? pjTot(b) : null;
+        if (x.pjA != null && x.pjB != null && status === 'upcoming') { const sd = m ? m.sd : 25; x.pa = muCdf((x.pjA - x.pjB) / (sd * Math.SQRT2)); x.mu = x.pjA + x.pjB; x.pjUsed = true; }
         x.close = x.pa == null ? 0 : 1 - Math.abs(x.pa - 0.5) * 2;
         x.sw = b ? swingOf(ka) + swingOf(kb) : 0;
         x.imp = x.sw * x.close;
@@ -7431,9 +7440,11 @@
           const bench = (x.players || []).filter(id => !stSet.has(id)).reduce((t, id) => t + (Number(pp[id]) || 0), 0);
           const rows = sts.map((id, i) => {
             const p = muNameOf(id), pts = Number(sp[i] != null ? sp[i] : pp[id]) || 0;
+            const pq = pjOn && id && id !== '0' ? projOf(id, lg.sc && Object.keys(lg.sc).length ? lg.sc : null) : null;
+            const pjc = pjOn ? `<span class="w-9 text-right tabular-nums text-[10px] ${MUTED}" title="Projected">${pq ? pq.v.toFixed(1) : '—'}</span>` : '';
             return `<div class="flex items-baseline gap-1.5 py-0.5"><span class="w-8 shrink-0 text-[9px] font-bold ${MUTED}">${esc(slots[i] || '')}</span>${p
-              ? `<span class="truncate min-w-0 flex-1">${esc(p.n)}${p.pos && p.pos !== slots[i] ? ` <span class="text-[9px] ${MUTED}">${esc(p.pos)}</span>` : ''}</span><span class="tabular-nums font-semibold">${f1(pts)}</span>`
-              : `<span class="flex-1 italic text-rose-600 dark:text-rose-400">Empty</span><span class="tabular-nums">0</span>`}</div>`;
+              ? `<span class="truncate min-w-0 flex-1">${esc(p.n)}${p.pos && p.pos !== slots[i] ? ` <span class="text-[9px] ${MUTED}">${esc(p.pos)}</span>` : ''}</span>${pjc}<span class="tabular-nums font-semibold">${f1(pts)}</span>`
+              : `<span class="flex-1 italic text-rose-600 dark:text-rose-400">Empty</span>${pjc}<span class="tabular-nums">0</span>`}</div>`;
           }).join('');
           return `<div class="min-w-0"><div class="font-bold text-[11px] mb-0.5 truncate">${esc(T[keyByRid[x.roster_id]].n)}</div>${rows || `<div class="${MUTED}">No lineup set yet.</div>`}
             <div class="flex justify-between pt-1 mt-1 border-t border-[#e3e6eb] dark:border-[#2a3039] ${MUTED}"><span>Bench</span><span class="tabular-nums">${f1(bench)}</span></div></div>`;
@@ -7446,12 +7457,13 @@
         const pa = status !== 'final' ? x.pa : null;
         const done = status === 'final' && b && (sa > 0 || sb > 0);
         const winA = done && sa > sb, winB = done && sb > sa;
-        const side = (o, sc, p, win, lose) => {
+        const side = (o, sc, p, win, lose, pj) => {
           let tag = '';
           if (med != null && status !== 'upcoming') tag = sc > med ? '<span class="ml-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-400">Beat median</span>' : sc === med ? '<span class="ml-1 text-[9px] font-bold text-amber-700 dark:text-amber-300">Tied median</span>' : '';
           let stake = '';
           if (sim && sim.res[o] && sim.res[o].cond) { const c = sim.res[o].cond; if (c.nW >= 20 && c.nL >= 20) { const sg = Math.round(100 * (c.cW / c.nW - c.cL / c.nL)); if (sg >= 10) stake = `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-300">Playoff swing: +${sg} pts (win ${Math.round(100 * c.cW / c.nW)}% · loss ${Math.round(100 * c.cL / c.nL)}%)</div>`; } }
           return `<div class="flex items-center gap-2 ${lose ? 'opacity-60' : ''}"><div class="min-w-0 flex-1"><div class="truncate text-xs ${win ? 'font-extrabold' : 'font-semibold'}">${nm(o)}${tag}</div>${stake}</div>
+            ${pj != null ? `<span class="tabular-nums text-[11px] ${MUTED}" title="Projected points for the current starters (this week's projections)">proj ${pj.toFixed(1)}</span>` : ''}
             ${status === 'upcoming' ? '' : `<span class="tabular-nums text-sm ${win ? 'font-extrabold' : 'font-semibold'}">${f1(sc)}</span>`}
             ${p != null ? `<span class="w-12 text-right tabular-nums text-[11px] ${status === 'live' ? MUTED : 'font-bold'}" title="${status === 'live' ? 'Pre-game win chance' : 'Win chance'}: expected weekly score ± this league's weekly spread (the playoff model)">${pct(p)}</span>` : ''}</div>`;
         };
@@ -7461,9 +7473,9 @@
         return `<div class="rounded-lg border ${mineOf(g) ? 'border-blue-500/50' : 'border-[#e3e6eb] dark:border-[#2a3039]'} p-2.5">
           <button type="button" data-mu-open="${w}|${esc(id)}" class="w-full text-left space-y-1 cursor-pointer" aria-expanded="${open}">
             ${label || mineOf(g) ? `<div class="text-[10px] font-bold uppercase tracking-wider ${MUTED}">${[mineOf(g) ? 'Your matchup' : '', esc(label)].filter(Boolean).join(' · ')}</div>` : ''}
-            ${side(ka, sa, pa, winA, winB)}
-            ${b ? side(kb, sb, pa != null ? 1 - pa : null, winB, winA) : `<div class="text-[11px] ${MUTED}">No opponent listed</div>`}
-            <div class="flex justify-between text-[10px] ${MUTED}"><span>${margin}${status === 'live' ? 'In progress' : ''}${status === 'upcoming' && pa != null ? 'Win chances (playoff model)' : ''}</span><span>${open ? 'Hide box score ▴' : 'Box score ▾'}</span></div>
+            ${side(ka, sa, pa, winA, winB, x.pjA)}
+            ${b ? side(kb, sb, pa != null ? 1 - pa : null, winB, winA, x.pjB) : `<div class="text-[11px] ${MUTED}">No opponent listed</div>`}
+            <div class="flex justify-between text-[10px] ${MUTED}"><span>${margin}${status === 'live' ? 'In progress' : ''}${status === 'upcoming' && pa != null ? (x.pjUsed ? 'Win chances (projected lineups)' : 'Win chances (playoff model)') : ''}</span><span>${open ? 'Hide box score ▴' : 'Box score ▾'}</span></div>
           </button>
           ${open ? box(g) : ''}
         </div>`;
@@ -8034,6 +8046,8 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 4', 'Weekly projections: Stats → Projections ranks every QB / RB / WR / TE for the coming week in your league\'s scoring, and Matchups (League tab) shows each lineup\'s projected total and win chance before kickoff. Each player is Sleeper\'s projection moved part of the way toward ours (recent scoring, usage, Vegas lines, matchup, teammates out). In a 2026 backtest the blend missed by 4.65 points per player vs Sleeper\'s 4.70.'],
+      ['Dec 4', 'Player cards show the prospect-model tier (and that tier\'s real hit / starter / bust split) instead of the legacy bucket; tap it to open the tier. Profile Buckets adds a Draft class table: pick a year to see every modeled player, his tier, odds and how he turned out. QB model now uses 6-point passing TDs and a Years 1–3 window; hit rates count every player with a finished NFL season.'],
       ['Dec 4', 'Stats: a Usage score (0–100) for RBs, WRs and TEs, next to PPG and xFP/G, plus Rush% for RBs. It says what a player\'s role should produce over his next four games, from snap share, rush share, target share, air-yard share and PPR points per game (fit on 2016–2025 games); the small number beside it is that PPR PPG, and hovering explains it. Over four-game stretches it predicts the next four better than PPG or xFP/G; use the Last 4 view. The ± column now measures RBs / WRs / TEs against Usage instead of xFP/G (▲ over = likely to cool off, ▼ under = likely to pick up); QBs stay on ± xFP.'],
       ['Dec 4', 'Profile Buckets: RB, TE and QB Prospect Models join the WR one (toggle WR / RB / TE / QB above the chart). QBs are tiered by their chance of a 20+ PPG season from draft pick and college carry share (his share of his team\'s rushing attempts, final season), and typed Konami (25%+), Scramble (12–25%) or Pocket (under 12%): rushing is where QB ceiling comes from, and it beat both draft pick alone and the old QB buckets in testing. RBs are tiered by their chance of a 15+ PPG season from draft pick and reception share (catches per game / team completions per game, final college season); TEs by their chance of a 12+ PPG season (1.5 TEP) from draft pick alone, since no college or athletic stat beat draft capital in testing. Same tiers (four for TEs, which have fewer players), clickable cells and player popups as WRs; rates for past classes are out-of-sample. The 2027 classes are graded on projected draft capital and re-graded daily until the draft.'],
       ['Dec 3', 'Profile Buckets: a WR Prospect Model leads the tab. Every WR drafted since 2011 sits in one of five tiers (Blue Chip, Cornerstone, Contributor, Upside, Longshot) by his chance of a 14+ PPG season, from where he went among WRs in his draft, early declare and early breakout. Rates for past classes are out-of-sample; tap any number for its players. Compare uses it for WRs (odds, inputs, tier comps) and ranks WR rookies without NFL games by it. The original bucket matrix moved into a drawer below.'],
@@ -8858,6 +8872,111 @@
       const info = `<div id="uvInfo" class="text-[11px] font-semibold min-h-[1.25rem] truncate ${MUTED}">Hover a dot for details · tap one (or near one) for the player card.</div>`;
       uvPut(xNote + wbNote + rookNote + boNote + note + legend + info + svg + lists);
     }
+    // ---- Weekly projections (Stats tab "Projections" view + Matchups) ----
+    // data/proj.json (scripts/proj/build_proj.py, weekly Action): our PPR projection per Sleeper id ([PPR, QB 6-pt-TD]).
+    // Sleeper's own projection is fetched live. Each player = Sleeper's projection in the league's scoring, moved toward
+    // ours by the position's blend share: final = Sleeper(league) + w × (ours − Sleeper(same scoring as ours)).
+    // Backtest, 2026 weeks 1-12 (blend shares fit on 2025): average miss 4.65 PPR points vs Sleeper 4.70, ours 4.81.
+    const PROJ = { doc: null, sl: null, wk: null, loading: false, err: '', pos: 'ALL', owner: 'all', q: '', show: 60 };
+    const PROJ_POS = ['QB', 'RB', 'WR', 'TE'];
+    function projLoad() {
+      if (PROJ.doc || PROJ.loading) return;
+      PROJ.loading = true;
+      fetch(`./data/proj.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(async doc => {
+        let season = doc && doc.season, week = doc && doc.week;
+        if (!doc) {   // no file yet: Sleeper alone for the current NFL week
+          const s = await fetch('https://api.sleeper.app/v1/state/nfl').then(r => (r.ok ? r.json() : null)).catch(() => null);
+          season = s && Number(s.season); week = s && Number(s.week);
+        }
+        if (!season || !week) { PROJ.err = 'Projections aren\'t available right now.'; PROJ.loading = false; projRerender(); return; }
+        const q = PROJ_POS.map(p => `position[]=${p}`).join('&');
+        const sl = await fetch(`https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular&${q}`).then(r => (r.ok ? r.json() : [])).catch(() => []);
+        const m = {};
+        (Array.isArray(sl) ? sl : []).forEach(x => { if (x && x.player_id && x.stats) m[String(x.player_id)] = x; });
+        PROJ.doc = doc || { season, week, p: {}, blend: {} }; PROJ.sl = m; PROJ.wk = week; PROJ.loading = false;
+        if (!Object.keys(m).length && !doc) PROJ.err = 'Sleeper\'s projections didn\'t load.';
+        projRerender();
+      });
+    }
+    function projRerender() {
+      try { if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); } catch (e) {}
+      try { renderMatchups(); } catch (e) {}
+    }
+    const PROJ_BLEND = { QB: 0.6, RB: 0.25, WR: 0.3, TE: 0.45 };
+    // points from a Sleeper projection's stats in a scoring map (its stat keys are Sleeper's scoring keys)
+    function projPts(stats, sc) { let t = 0; for (const k in sc) { const v = Number(stats[k]); if (v) t += sc[k] * v; } return t; }
+    const PROJ_QB6 = { pass_yd: 0.04, pass_td: 6, pass_int: -4, rush_yd: 0.1, rush_td: 6, fum_lost: -2 };
+    // one player's projection in the league's scoring: { v, sl, ours, pos, team, opp, inj } or null
+    function projOf(sid, sc) {
+      if (!PROJ.doc || !PROJ.sl) return null;
+      sid = String(sid);
+      const s = PROJ.sl[sid], o = PROJ.doc.p ? PROJ.doc.p[sid] : null;
+      const pos = s && s.player ? s.player.position : (muNameOf(sid) || {}).pos;
+      if (!PROJ_POS.includes(pos) || (!s && !o)) return null;
+      sc = sc || STATS_STD_SC;
+      const w = (PROJ.doc.blend && PROJ.doc.blend[pos] != null ? PROJ.doc.blend[pos] : PROJ_BLEND[pos]) || 0;
+      const six = pos === 'QB' && (Number(sc.pass_td) || 0) >= 5 && o && o[1] != null;
+      let v, slv = null;
+      if (s && s.stats) {
+        slv = projPts(s.stats, sc);
+        if (o) v = slv + w * (six ? o[1] - projPts(s.stats, PROJ_QB6) : o[0] - (Number(s.stats.pts_ppr) || 0));
+        else v = slv;
+      } else {
+        v = six ? o[1] : o[0];
+      }
+      const inj = s && s.player && s.player.injury_status ? s.player.injury_status : '';
+      if (/^(Out|IR|Sus|PUP)/i.test(inj)) v = 0;
+      return { v: Math.max(0, Math.round(v * 10) / 10), sl: slv == null ? null : Math.round(slv * 10) / 10, ours: o ? o[0] : null, pos,
+        team: (s && s.team) || (muNameOf(sid) || {}).tm || '', opp: (s && s.opponent) || '', inj };
+    }
+    function renderProj() {
+      const pane = document.getElementById('projPane');
+      if (!pane) return;
+      if (!PROJ.doc) { projLoad(); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${PROJ.err || 'Loading this week\'s projections…'}</div>`; return; }
+      const { sc, league } = statsScoringNow();
+      const sid2p = new Map(); P.forEach(p => { if (p && p.sleeperId) sid2p.set(String(p.sleeperId), p); });
+      const ownerOf = sid => { const p = sid2p.get(sid); return p && OWN[p.id] !== undefined ? OWN[p.id] : null; };
+      let rows = Object.keys(PROJ.sl).concat(Object.keys(PROJ.doc.p || {}).filter(k => !PROJ.sl[k]))
+        .map(sid => { const x = projOf(sid, sc); if (!x) return null; const nm = (PROJ.sl[sid] && PROJ.sl[sid].player) ? `${PROJ.sl[sid].player.first_name} ${PROJ.sl[sid].player.last_name}` : (muNameOf(sid) || {}).n; return { sid, nm, ...x, own: ownerOf(sid) }; })
+        .filter(r => r && r.nm && (r.v > 0.5 || r.ours));
+      if (PROJ.pos === 'FLEX') rows = rows.filter(r => r.pos !== 'QB');
+      else if (PROJ.pos !== 'ALL') rows = rows.filter(r => r.pos === PROJ.pos);
+      if (PROJ.owner === 'mine') rows = rows.filter(r => r.own === ME);
+      else if (PROJ.owner === 'fa') rows = rows.filter(r => r.own == null);
+      else if (PROJ.owner !== 'all') rows = rows.filter(r => r.own === PROJ.owner);
+      const q = PROJ.q.trim().toLowerCase();
+      if (q) rows = rows.filter(r => r.nm.toLowerCase().includes(q));
+      rows.sort((a, b) => b.v - a.v);
+      const posRank = {}; const rk = {};
+      rows.forEach(r => { posRank[r.pos] = (posRank[r.pos] || 0) + 1; rk[r.sid] = posRank[r.pos]; });
+      const pill = (attr, val, on, label) => `<button type="button" ${attr}="${val}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${on ? 'bg-blue-600 text-white' : ''}">${label}</button>`;
+      const grp = (inner, label) => `<div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${label}">${inner}</div>`;
+      const ownOpts = owners.length ? `<select id="projOwner" aria-label="Rosters" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5">
+          <option value="all"${PROJ.owner === 'all' ? ' selected' : ''}>All players</option><option value="mine"${PROJ.owner === 'mine' ? ' selected' : ''}>My roster</option><option value="fa"${PROJ.owner === 'fa' ? ' selected' : ''}>Free agents</option>
+          ${owners.filter(o => o !== ME).map(o => `<option value="${esc(o)}"${PROJ.owner === o ? ' selected' : ''}>${esc(T[o].n)}</option>`).join('')}</select>` : '';
+      const d = PROJ.doc, hasOurs = d.p && Object.keys(d.p).length;
+      const head = `<div class="flex flex-wrap items-center gap-2 text-xs">
+          ${grp(['ALL', 'QB', 'RB', 'WR', 'TE', 'FLEX'].map(x => pill('data-projpos', x, PROJ.pos === x, x === 'ALL' ? 'All' : x)).join(''), 'Position')}
+          ${ownOpts}
+          <input id="projSearch" type="search" placeholder="Find a player…" value="${esc(PROJ.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
+        </div>
+        <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${league ? `${esc(league)} scoring` : 'full PPR (sync a league for its scoring)'}. ${hasOurs ? `Sleeper's projection moved toward ours (usage, recent scoring, Vegas lines, matchup, teammates out): ${PROJ_POS.map(p => `${p} ${Math.round(100 * ((d.blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}%`).join(', ')} ours. Backtest (2026 Weeks 1–12): misses 4.65 points per player vs Sleeper's 4.70.${d.built ? ` Built ${esc(d.built.slice(0, 10))}.` : ''}` : 'Our model\'s file isn\'t posted yet, so these are Sleeper\'s alone.'}</div>`;
+      const th = 'px-2 py-1.5 text-left font-bold text-[10px] uppercase tracking-wider';
+      const body = rows.slice(0, PROJ.show).map((r, i) => {
+        const o = r.own != null && T[r.own] ? T[r.own].n : '';
+        return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]">
+          <td class="px-2 py-1 tabular-nums ${MUTED}">${i + 1}</td>
+          <td class="px-2 py-1"><span class="font-semibold">${esc(r.nm)}</span> <span class="text-[10px] ${MUTED}">${esc(r.pos)}${rk[r.sid]} · ${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}</span>${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</td>
+          <td class="px-2 py-1 text-right tabular-nums font-extrabold">${r.v.toFixed(1)}</td>
+          <td class="px-2 py-1 text-right tabular-nums ${MUTED}">${r.sl == null ? '—' : r.sl.toFixed(1)}</td>
+          <td class="px-2 py-1 text-right tabular-nums ${MUTED}" title="Our model, full PPR">${r.ours == null ? '—' : r.ours.toFixed(1)}</td>
+          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (owners.length ? 'FA' : '')}</td></tr>`;
+      }).join('');
+      const more = rows.length > PROJ.show ? `<button type="button" data-projmore="1" class="mt-2 px-3 py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-semibold cursor-pointer">Show more (${rows.length - PROJ.show} left)</button>` : '';
+      pane.innerHTML = head + `<div class="overflow-x-auto"><table class="w-full text-xs"><thead><tr>
+          <th class="${th}">#</th><th class="${th}">Player</th><th class="${th} text-right">Proj</th><th class="${th} text-right" title="Sleeper's projection in this scoring">Sleeper</th><th class="${th} text-right" title="Our model alone, full PPR">Ours (PPR)</th><th class="${th}">Roster</th>
+        </tr></thead><tbody>${body || `<tr><td colspan="6" class="p-4 ${MUTED}">No players match.</td></tr>`}</tbody></table></div>${more}`;
+    }
     function renderStats() {
       const box = document.getElementById('statsBox');
       if (!box) return;
@@ -8867,6 +8986,8 @@
       document.getElementById('statsPlayersPane')?.classList.toggle('hidden', STV.sub !== 'players');
       document.getElementById('streamPane')?.classList.toggle('hidden', STV.sub !== 'stream');
       document.getElementById('usagePane')?.classList.toggle('hidden', STV.sub !== 'usage');
+      document.getElementById('projPane')?.classList.toggle('hidden', STV.sub !== 'proj');
+      if (STV.sub === 'proj') { renderProj(); return; }
       if (STV.sub === 'usage') {
         if (!STATS.index) { document.getElementById('usagePane').innerHTML = `<div class="p-4 text-xs ${MUTED}">${STATS.err || 'Loading stats…'}</div>`; statsLoad(); return; }
         renderUsage(); return;
@@ -9040,9 +9161,14 @@
         renderUsage();
       });
       document.getElementById('usagePane')?.addEventListener('input', e => { if (e.target.id !== 'uvSearch') return; clearTimeout(tu); tu = setTimeout(() => { UV.q = e.target.value; UV_BODY_ONLY = true; try { renderUsage(); } finally { UV_BODY_ONLY = false; } }, 200); });
+      let tpj = null;
+      document.getElementById('projPane')?.addEventListener('input', e => { if (e.target.id !== 'projSearch') return; clearTimeout(tpj); tpj = setTimeout(() => { PROJ.q = e.target.value; PROJ.show = 60; renderProj(); const el = document.getElementById('projSearch'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 200); });
+      document.getElementById('projPane')?.addEventListener('change', e => { if (e.target.id === 'projOwner') { PROJ.owner = e.target.value; PROJ.show = 60; renderProj(); } });
       document.getElementById('statsSearch')?.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { STV.q = e.target.value; STV.show = 50; renderStats(); }, 150); });
       document.getElementById('view-stats')?.addEventListener('click', e => {
         const sb = e.target.closest('[data-statssub]'); if (sb) { STV.sub = sb.dataset.statssub; renderStats(); return; }
+        const pjp = e.target.closest('[data-projpos]'); if (pjp) { PROJ.pos = pjp.dataset.projpos; PROJ.show = 60; renderProj(); return; }
+        if (e.target.closest('[data-projmore]')) { PROJ.show += 60; renderProj(); return; }
         const uv = e.target.closest('[data-uvpos],[data-uvx],[data-uvwin],[data-uvroster],[data-uvwb],[data-uvrook],[data-uvbo]');
         if (uv && !uv.disabled) {
           const d = uv.dataset;
