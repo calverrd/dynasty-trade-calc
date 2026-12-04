@@ -1,7 +1,7 @@
-"""WR Prospect Model: writes data/predraft-wr.json for the Profile Buckets tab.
+"""WR Prospect Model: writes data/predraft-wr.json for the Profile Buckets tab. Drafted WRs only (2011 on).
 
 Model: L2 logistic (C=0.2) on three inputs, refit from settled classes on every run:
-  log_rank       log(WR rank in his draft class + 2)  (undrafted = WRs drafted + 6)
+  log_rank       log(WR rank in his draft class + 2)
   early_declare  3 or fewer college seasons with 6+ games, or under 21.5 at the draft
   early_breakout breakout age <= 20.0 (first 6+ game season with 20%+ of team receiving yards; none = 21.5)
 Targets: 14+ PPG season (up) and 12+ PPG season (safe), from data/predraft_dataset.csv (Hit Rates sheet, nflverse fallback).
@@ -140,7 +140,7 @@ def current_class(season, names):
 
 def main():
     ds = pd.read_csv(P("data", "predraft_dataset.csv"))
-    w = ds[ds.pos == "WR"].copy()
+    w = ds[(ds.pos == "WR") & ds.pick.notna()].copy()   # drafted WRs only (no undrafted WR 2011-2024 ever had a 14+ season)
     w["eb"] = (w.breakout_age.fillna(21.5) <= 20.0).astype(float)
     w.loc[w.breakout_age >= 23.9, "breakout_age"] = np.nan   # 24.0 = no breakout season found
     w["st"], w["bd"] = "", None
@@ -160,12 +160,11 @@ def main():
         if done:
             rank = {n: i + 1 for i, (_, _, n) in enumerate(wrp)}
             pk = {n: (p, rd) for p, rd, n in wrp}
-            pool = {norm(x): x for x in names}
-            for _, _, n in wrp:
-                pool.setdefault(n, n.title())
+            byk = {norm(x): x for x in names}
+            pool = {n: byk.get(n, n.title()) for _, _, n in wrp}   # drafted only: board WRs who went undrafted drop off
             for k, nm in pool.items():
                 p, rd = pk.get(k, (None, None))
-                rows.append(dict(name=nm, pick=p, rd=rd, class_rank=rank.get(k, len(wrp) + 6), bd=None))
+                rows.append(dict(name=nm, pick=p, rd=rd, class_rank=rank[k], bd=None))
         else:
             ranked = [r for r in board["wr"] if r.get("rank")]
             ranked.sort(key=lambda r: r["rank"])
