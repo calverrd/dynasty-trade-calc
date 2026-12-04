@@ -1,0 +1,58 @@
+name: WR Prospect Model
+
+# Re-grades the WR Prospect Model (data/predraft-wr.json, Profile Buckets tab) whenever its inputs change:
+#   data/wr-board.json      projected draft capital for the upcoming class (consensus big board, updated by hand)
+#   draft_latest.json       real picks once the draft happens (written daily by Update KeepTradeCut Values)
+#   data/predraft_dataset.csv  history + outcomes (rebuilt Feb 20 and May 3 by Build Pre-Draft Prospect Dataset)
+# Commits only when the grades change.
+on:
+  schedule:
+    # 12:41 UTC every day (about 6:41 AM Central), after the daily values update
+    - cron: "41 12 * * *"
+  push:
+    branches: [main]
+    paths: ["data/wr-board.json"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: wr-model
+  cancel-in-progress: false
+
+jobs:
+  grade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install pandas numpy scikit-learn
+
+      - name: Cache college and NFL data
+        uses: actions/cache@v4
+        with:
+          path: .cache/cfb
+          key: wrm-${{ github.run_id }}
+          restore-keys: wrm-
+
+      - name: Grade
+        run: python scripts/predraft/wr_model.py
+
+      - name: Commit if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/predraft-wr.json
+          if git diff --cached --quiet; then echo "No change."; exit 0; fi
+          git commit -m "WR Prospect Model: re-grade ($(date -u +%F))"
+          git pull --rebase origin main
+          git push origin HEAD:main
