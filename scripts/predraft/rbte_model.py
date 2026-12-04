@@ -2,7 +2,8 @@
 
 RB: ridge (alpha 5) on log(draft pick) + final-season reception share, fit to log(1 + best two-year PPG average in
     Years 1-3); the score is turned into P(15+) and P(12+) with a 1-feature logistic fit on held-out scores.
-TE: same, draft pick only (no college stat beat draft capital in testing); P(12+) and P(17+), 1.5 TEP.
+TE (v2, Dec 2026): direct L2 logistic per target, 1.5 TEP: P(12+) on log(pick) + lbs over 258; P(17+) adds final-season
+    receiving-yard share capped at 22% (see TE_HEAVY below).
 Drafted players only. Settled classes get leave-one-draft-class-out odds (every rate on the page is out-of-sample);
 newer classes use the full fit. Tiers by the headline odds: Blue Chip 70+, Cornerstone 40-70, Contributor 20-40,
 Upside 10-20, Longshot under 10 (same as the WR model). TE: four tiers (smaller sample): Blue Chip 50+,
@@ -33,7 +34,15 @@ CFG = {
     "RB": dict(cols=["log_pick", "rs"], head=("up", 15), second=("safe", 12), marks=[10, 12, 15, 18, 20, 22], b2m=[10, 12, 14, 16, 18, 20], tep=False),
     "TE": dict(cols=["log_pick"], head=("safe", 12), second=("up", 17), marks=[8, 10, 12, 14, 17, 20], b2m=[8, 10, 12, 14, 16, 18], tep=True),
 }
-FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt"]
+# TE odds (Dec 4 2026): direct L2 logistic per target instead of the ridge-on-best-2yr setup.
+#   P(12+) = log(pick) + heavy;  P(17+) = log(pick) + heavy + receiving-yard share capped at 22%.
+#   heavy = pounds over 258 (in-line blockers); share = final college season's share of team receiving yards.
+# LOSO on 195 TEs (2011-24): 12+ AUC 0.857 vs pick 0.840 (log loss better in 94% of class bootstraps); 17+ AUC 0.801
+# vs 0.718 (log loss better 100%); ranked probability score over <8 / 8-12 / 12-17 / 17+ better 91%. Tested and
+# dropped: linear share for 12+, ratio to team WR1, 1.5 TEP fantasy share, consistency, gadget carries, vertical
+# floor, play-by-play first-down / 3rd-down / 15+ yd / between-20s / EPA shares, RAS, HaSS and ZAP-style interactions.
+TE_HEAVY, TE_CAP, TE_C = 258, 0.22, 0.3
+FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms"]
 UNDRAFTED = 262
 
 
@@ -102,6 +111,84 @@ def rec_share_current(season, names):
     return out
 
 
+def te_yard_share(season, names):
+    """TE elite signal: final-season (6+ games) share of his team's receiving yards, seasons season-6 .. season-1.
+    Shown on the page beside the odds, not in them: 2011-24 TEs at 20%+ reached 17+ PPG 11% of the time, 15-20% 5%,
+    under 15% 0 of 71 (every 17+ TE had 17%+). Tested as a model input: no gain at 12+ (AUC 0.830 vs pick 0.840),
+    17+ AUC 0.786 vs 0.718 but on 10 elite TEs, so it stays a displayed signal."""
+    PB = []
+    for y in range(season - 6, season):
+        try:
+            p = csv("espn_cfb_player_box", "player_box", y)
+        except Exception as e:  # noqa: BLE001
+            print(f"  college {y}: not available ({e}); skipped")
+            continue
+        PB.append(p[p.category == "receiving"][["athlete_id", "athlete_name", "team_id", "game_id", "season", "receivingYards"]])
+    if not PB:
+        return {n: None for n in names}
+    PB = pd.concat(PB)
+    PB["yds"] = pd.to_numeric(PB.receivingYards, errors="coerce").fillna(0)
+    tm = PB.groupby(["season", "team_id"]).agg(t_games=("game_id", "nunique"), t_yds=("yds", "sum")).reset_index()
+    ps = PB.groupby(["season", "athlete_id", "team_id"]).agg(games=("game_id", "nunique"), yds=("yds", "sum")).reset_index().merge(tm, on=["season", "team_id"])
+    ps["nk"] = ps.athlete_id.map(PB.groupby("athlete_id").athlete_name.last().map(norm))
+    out = {}
+    for nm in names:
+        q = ps[ps.nk == norm(nm)]
+        rec = q
+        for y in (season - 1, season - 2):   # same name, several players: the one who played most recently, then most yards
+            if (q.season == y).any():
+                rec = q[q.season == y]; break
+        if rec.empty:
+            out[nm] = None
+            continue
+        aid = q[q.athlete_id.isin(rec.athlete_id)].groupby("athlete_id").yds.sum().idxmax()
+        q = q[(q.athlete_id == aid) & (q.games >= 6) & (q.t_yds > 0)].sort_values("season")
+        out[nm] = None if q.empty else float((q.yds / q.games / (q.t_yds / q.t_games)).iloc[-1])
+    return out
+
+
+def combine_wt(season, names):
+    """Combine weight for a class's TEs (nflverse combine file), for players the dataset doesn't have yet."""
+    try:
+        f = os.path.join(CACHE, "combine.csv")
+        if not os.path.exists(f) or os.path.getmtime(f) < __import__("time").time() - 6 * 86400:
+            os.makedirs(CACHE, exist_ok=True)
+            open(f, "wb").write(urllib.request.urlopen(f"{NFLV}/combine/combine.csv", timeout=180).read())
+        c = pd.read_csv(f, low_memory=False)
+        c = c[(c.pos == "TE") & (c.season == season)]
+        m = dict(zip(c.player_name.map(norm), pd.to_numeric(c.wt, errors="coerce")))
+        return {n: m.get(norm(n)) for n in names}
+    except Exception as e:  # noqa: BLE001
+        print(f"  combine {season}: not available ({e})")
+        return {}
+
+
+def te_odds(w, settled, yrs):
+    """TE P(12+) and P(17+): leave-one-class-out for settled classes, full fit for the rest."""
+    wt = w.wt.astype(float)
+    heavy = (wt - TE_HEAVY).clip(lower=0).values            # missing weight -> imputed below (median: not heavy)
+    cap = w.ms.astype(float).clip(upper=TE_CAP).values
+    X12 = np.column_stack([w.log_pick.values, heavy]); X17 = np.column_stack([w.log_pick.values, heavy, cap])
+    y12, y17 = w.safe.astype(float).values, w.up.astype(float).values
+    def fitp(X, y, tr, te):
+        med = np.nanmedian(X[tr], 0); Xf = np.where(np.isnan(X), med, X); mu, sd = Xf[tr].mean(0), Xf[tr].std(0) + 1e-9
+        lr = LogisticRegression(C=TE_C, max_iter=2000).fit((Xf[tr] - mu) / sd, y[tr].astype(int))
+        return lr.predict_proba((Xf[te] - mu) / sd)[:, 1] * 100, lr
+    p12, p17 = np.full(len(w), np.nan), np.full(len(w), np.nan)
+    for yr in sorted(set(yrs[settled])):
+        te = settled & (yrs == yr); tr = settled & (yrs != yr)
+        p12[te] = fitp(X12, y12, tr, te)[0]; p17[te] = fitp(X17, y17, tr, te)[0]
+    U = ~settled
+    a, m12 = fitp(X12, y12, settled, U if U.any() else settled)
+    b, m17 = fitp(X17, y17, settled, U if U.any() else settled)
+    if U.any():
+        p12[U], p17[U] = a, b
+    p17 = np.minimum(p17, p12)   # 17+ can't be likelier than 12+
+    cal = [dict(target="12+", cols=["log_pick", f"lbs_over_{TE_HEAVY}"], coef=np.round(m12.coef_[0], 4).tolist(), intercept=round(float(m12.intercept_[0]), 4)),
+           dict(target="17+", cols=["log_pick", f"lbs_over_{TE_HEAVY}", f"rec_yd_share_cap_{TE_CAP}"], coef=np.round(m17.coef_[0], 4).tolist(), intercept=round(float(m17.intercept_[0]), 4))]
+    return p12, p17, cal
+
+
 def pick_ladder(ds, pos):
     """Median overall pick of the Nth player drafted at the position (settled classes)."""
     d = ds[(ds.pos == pos) & ds.pick.notna()].copy()
@@ -156,6 +243,13 @@ def build(pos, ds, drafted):
         for y in sorted(set(w[w.rs.isna() & (w.yr > rsh.yr.max())].yr.astype(int))):
             got = rec_share_current(y, list(w[w.yr == y].name))
             w.loc[w.yr == y, "rs"] = w[w.yr == y].name.map(got)
+    w["ms"] = np.nan
+    if pos == "TE":   # elite signal (display only): history file, then box scores for newer classes
+        msh = pd.read_csv(P("data", "te-ms.csv"))
+        w["ms"] = (w.name.map(norm) + "|" + w.yr.astype(int).astype(str)).map(dict(zip(msh.name.map(norm) + "|" + msh.yr.astype(str), msh.ms)))
+        for y in sorted(set(w[w.ms.isna() & (w.yr > msh.yr.max())].yr.astype(int))):
+            got = te_yard_share(y, list(w[w.yr == y].name))
+            w.loc[w.yr == y, "ms"] = w[w.yr == y].name.map(got)
     w["st"], w["bd"], w["ep"] = "", None, w.pick
     w["class_rank"] = w.groupby("yr").pick.rank(method="first")
     board = json.load(open(P("data", f"{pos.lower()}-board.json")))
@@ -182,8 +276,10 @@ def build(pos, ds, drafted):
                 ep = min(ep, UNDRAFTED); prev = ep
                 rows.append(dict(name=r["name"], pick=None, rd=None, ep=ep, class_rank=i + 1, bd=r.get("rank")))
         rs = rec_share_current(C, [r["name"] for r in rows]) if "rs" in cfg["cols"] else {}
+        ms = te_yard_share(C, [r["name"] for r in rows]) if pos == "TE" else {}
+        cw = combine_wt(C, [r["name"] for r in rows]) if pos == "TE" else {}
         for r in rows:
-            r.update(pos=pos, yr=C, rs=rs.get(r["name"]), up=np.nan, safe=np.nan, b2s=np.nan, st="final" if done else "proj")
+            r.update(pos=pos, yr=C, rs=rs.get(r["name"]), ms=ms.get(r["name"]), wt=cw.get(r["name"]), up=np.nan, safe=np.nan, b2s=np.nan, st="final" if done else "proj")
         w = pd.concat([w, pd.DataFrame(rows)], ignore_index=True)
     w["log_pick"] = np.log(w.ep.astype(float))
     w = w.reset_index(drop=True)
@@ -204,6 +300,13 @@ def build(pos, ds, drafted):
         ph[U], p2[U] = a, b
     else:
         _, m, s, cal = calibrated(X, b2, yrs, ys, settled, settled)
+    if pos == "TE":   # direct logistic with weight (and capped receiving share for 17+): see TE_HEAVY above
+        if w.wt.isna().any():   # classes the dataset doesn't cover yet: combine weights
+            for y in sorted(set(w[w.wt.isna()].yr.astype(int))):
+                cw = combine_wt(y, list(w[(w.yr == y) & w.wt.isna()].name))
+                idx = w.index[(w.yr == y) & w.wt.isna()]
+                w.loc[idx, "wt"] = w.loc[idx, "name"].map(cw)
+        ph, p2, cal = te_odds(w, settled, yrs)
     w["ph"], w["p2"] = ph, p2
     w["oof"] = settled.astype(int)
     w.loc[settled, "st"] = "oof"
@@ -221,12 +324,12 @@ def build(pos, ds, drafted):
     ri = lambda v: None if pd.isna(v) else int(v)
     last_b2s = int(w[w.b2s.notna()].yr.max()) if w.b2s.notna().any() else None
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.rs * 100) if not pd.isna(r.rs) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
-             r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, ri(r.ht), ri(r.wt)] for r in w.itertuples()]
-    out = dict(version=f"{pos.lower()}-v1 {date.today().isoformat()}", pos=pos,
+             r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, ri(r.ht), ri(r.wt), None if pd.isna(r.ms) else round(float(r.ms), 4)] for r in w.itertuples()]
+    out = dict(version=f"{pos.lower()}-{'v2' if pos == 'TE' else 'v1'} {date.today().isoformat()}", pos=pos,
                head=cfg["head"][1], second=cfg["second"][1], marks=cfg["marks"], b2m=cfg["b2m"], tep=cfg["tep"], last_b2s=last_b2s,
                model=dict(cols=cfg["cols"], coef=np.round(m.coef_, 4).tolist(), intercept=round(float(m.intercept_), 4), mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
                           calib={cfg["head"][0]: cal[0], cfg["second"][0]: cal[1]},
-                          note="ridge (alpha 5) on log(1 + best 2-yr avg), calibrated to odds by a logistic on held-out scores; refit from settled classes on every run"),
+                          note=("TE: direct L2 logistic (C 0.3) per target: 12+ on log(pick) + lbs over 258; 17+ adds final-season receiving-yard share capped at 22% (calib holds the coefficients; the ridge fields are unused for TE)" if pos == "TE" else "ridge (alpha 5) on log(1 + best 2-yr avg), calibrated to odds by a logistic on held-out scores; refit from settled classes on every run")),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
                tiers=TT, fields=FIELDS, rows=rows)
     new = json.dumps(out, separators=(",", ":"), allow_nan=False)   # a NaN would break the page's JSON parse
