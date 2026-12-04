@@ -434,7 +434,7 @@
       </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects next year's rookie draft. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your starters at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Power rankings:</strong> click any column to sort. Position columns rank each team's value at that spot; Fit scores how well a team's surpluses match your needs; Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Bubble teams (25–75%) are the likeliest buyers for veterans; unlucky teams with a strong lineup but poor odds may sell theirs.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Handcuffs:</strong> backups for your RB1s held elsewhere, and backups you hold that another team's RB1 needs (easy throw-ins).</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects next year's rookie draft. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your starters at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Power rankings:</strong> click any column to sort. Position columns rank each team's value at that spot; Fit scores how well a team's surpluses match your needs; Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Bubble teams (25–75%) are the likeliest buyers for veterans; unlucky teams with a strong lineup but poor odds may sell theirs.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
       </details>
       <!-- 2027 Draft Order Strip -->
       <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5">
@@ -505,10 +505,9 @@
         </div>
       </div>
 
-      <!-- Team timeline, pick ownership, handcuffs -->
+      <!-- Team timeline, pick ownership -->
       <div id="timelineCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
       <div id="pickGridCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
-      <div id="handcuffCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
 
       <!-- League Trade History (graded at today's values) -->
       <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
@@ -6487,7 +6486,7 @@
     }
 
     // ============================================================================
-    // 11C. LEAGUE EXTRAS: PLAYOFF ODDS, TEAM TIMELINE, PICK GRID, HANDCUFFS (+ Scout: rookie targets, stashes)
+    // 11C. LEAGUE EXTRAS: PLAYOFF ODDS, TEAM TIMELINE, PICK GRID (+ Scout: rookie targets, stashes)
     // ============================================================================
     const cardHead = (title, sub) => `<div><h2 class="text-sm font-bold">${title}</h2>${sub ? `<p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${sub}</p>` : ''}</div>`;
     const MUTED = 'text-[#5d6672] dark:text-[#98a2ae]';
@@ -6810,25 +6809,6 @@
     }
     const whoOwns = o => (o ? (o === ME ? 'you' : T[o]?.n || o) : 'free agent');
     const rbName = x => (x.pid !== undefined ? `<button type="button" data-player="${x.pid}" class="font-semibold hover:underline cursor-pointer">${esc(x.name)}</button>` : `<span class="font-semibold">${esc(x.name)}</span>`);
-    function renderHandcuffs() {
-      const el = document.getElementById('handcuffCard');
-      if (!el) return;
-      if (!owners.length || !T[ME]) { el.classList.add('hidden'); return; }
-      el.classList.remove('hidden');
-      const bfs = backfields().filter(b => b.rb1.own);
-      const src = bfs[0]?.src === 'depth' ? "Sleeper's depth charts (updated daily), with injury status" : `value order (${HAS_RDV() ? 'FantasyCalc redraft' : 'dynasty'}), since today's depth charts didn't load`;
-      const line = (b, txt) => `<div class="py-1 border-b border-[#eef0f4] dark:border-[#232933]">${rbName(b.rb2)}${injTag(b.rb2)} <span class="${MUTED}">(${esc(b.tm)} RB2${bfOf(b.rb2, b.tm)})</span> ${txt}</div>`;
-      const starter = b => `${esc(b.rb1.name)}${injTag(b.rb1)}`;
-      const mine = bfs.filter(b => b.rb1.own === ME && b.rb2.own !== ME);
-      const sweet = bfs.filter(b => b.rb2.own === ME && b.rb1.own !== ME);
-      const league = bfs.filter(b => b.rb1.own !== ME && b.rb2.own && b.rb2.own !== b.rb1.own && b.rb2.own !== ME);
-      el.innerHTML = cardHead('Handcuffs', `Each NFL team's RB1 and RB2 from ${src}. Backfield % is each back's share of his team's RB carries and targets over its last 4 games. Use it to find insurance and easy throw-ins.`) +
-        `<div class="grid md:grid-cols-3 gap-3 text-xs">
-          <div><div class="font-bold mb-1">Your RB1s without their backup</div>${mine.length ? mine.map(b => line(b, `behind your ${starter(b)} · held by <strong>${esc(whoOwns(b.rb2.own))}</strong>`)).join('') : `<div class="${MUTED}">Every RB1 you own has his backup on your roster.</div>`}</div>
-          <div><div class="font-bold mb-1">Sweeteners you hold</div>${sweet.length ? sweet.map(b => line(b, `backs up ${starter(b)} on <strong>${esc(whoOwns(b.rb1.own))}</strong>: an easy add-on when you trade with them`)).join('') : `<div class="${MUTED}">You don't hold another team's RB1 backup.</div>`}</div>
-          <div><div class="font-bold mb-1">Split around the league</div>${league.length ? league.slice(0, scoutCap('hc', 8, 3)).map(b => line(b, `backs up ${starter(b)} (${esc(whoOwns(b.rb1.own))}) but is on <strong>${esc(whoOwns(b.rb2.own))}</strong>`)).join('') + (Math.min(league.length, 8) > scoutCap('hc', 8, 3) ? scoutMore('hc', Math.min(league.length, 8)) : '') : `<div class="${MUTED}">No split backfields.</div>`}</div>
-        </div>`;
-    }
     // ---- Shared: Schedule Edge ratings for any week, current injuries, recent usage ----
     // Opponent rank vs a position (1 = most generous defense, 32 = stingiest), same math and metric as Schedule Edge
     // (season form). For DEF the rank is the opposing offense, 1 = best for a D/ST.
@@ -7757,7 +7737,7 @@
       renderTradeIdeas();
       renderLeague();
       renderSellCard();
-      try { renderPlayoffCard(); renderMatchups(); renderTimeline(); renderPickGrid(); renderHandcuffs(); } catch (e) { console.error(e); }
+      try { renderPlayoffCard(); renderMatchups(); renderTimeline(); renderPickGrid(); } catch (e) { console.error(e); }
       sendLeagueToFrames();
       if (st.tab === 'scout') renderScoutTab();   // on other tabs Scout renders when it's opened (switchTab)
       renderTradeHistory();
@@ -8093,6 +8073,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 4', 'League tab: removed the Handcuffs card (Scout covers backup RBs).'],
       ['Dec 4', 'Matchups: each game shows the projected score, total and margin, and the box score shows each side\'s projected starters. A Lineup check above the games compares the lineup you set in Sleeper with the best projected lineup and lists who to start and bench.'],
       ['Dec 4', 'Weekly projections: Stats → Projections ranks every QB / RB / WR / TE for the coming week in your league\'s scoring, and Matchups (League tab) shows each lineup\'s projected total and win chance before kickoff. Each player is Sleeper\'s projection moved part of the way toward ours (recent scoring, usage, Vegas lines, matchup, teammates out). In a 2026 backtest the blend missed by 4.65 points per player vs Sleeper\'s 4.70.'],
       ['Dec 4', 'Player cards show the prospect-model tier (and that tier\'s real hit / starter / bust split) instead of the legacy bucket; tap it to open the tier. Profile Buckets adds a Draft class table: pick a year to see every modeled player, his tier, odds and how he turned out. QB model now uses 6-point passing TDs and a Years 1–3 window; hit rates count every player with a finished NFL season.'],
@@ -9621,7 +9602,7 @@
           return;
         }
         const saBtn = e.target.closest('[data-scoutall]');
-        if (saBtn) { st.scoutAll = st.scoutAll || {}; st.scoutAll[saBtn.dataset.scoutall] = true; renderScout(); try { renderBuySell(); renderTradeHistory(); renderHandcuffs(); } catch (err) {} return; }
+        if (saBtn) { st.scoutAll = st.scoutAll || {}; st.scoutAll[saBtn.dataset.scoutall] = true; renderScout(); try { renderBuySell(); renderTradeHistory(); } catch (err) {} return; }
         const thOpen = e.target.closest('[data-thopen]');
         if (thOpen && TRADE_HISTORY) {
           const t = TRADE_HISTORY.find(x => x.transaction_id === thOpen.dataset.thopen), g = t && gradeTrade(t);
