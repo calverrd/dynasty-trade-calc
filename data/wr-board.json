@@ -1,0 +1,328 @@
+{
+ "season": 2027,
+ "updated": "2026-11-24",
+ "source": "NFL Mock Draft Database consensus big board (top 100); WRs not on it keep the Prospects tab's order",
+ "note": "rank = overall consensus big-board rank; null = not in the consensus top 100. Edit this file to re-grade the class; the WR model workflow picks it up the same day.",
+ "wr": [
+  {
+   "name": "Jeremiah Smith",
+   "rank": 1
+  },
+  {
+   "name": "Charlie Becker",
+   "rank": 8
+  },
+  {
+   "name": "KJ Duff",
+   "rank": 41
+  },
+  {
+   "name": "Wyatt Young",
+   "rank": 76
+  },
+  {
+   "name": "Nick Marsh",
+   "rank": 19
+  },
+  {
+   "name": "Ryan Wingo",
+   "rank": 71
+  },
+  {
+   "name": "Ryan Coleman-Williams",
+   "rank": null
+  },
+  {
+   "name": "Mario Craver",
+   "rank": 99
+  },
+  {
+   "name": "Mike Matthews",
+   "rank": null
+  },
+  {
+   "name": "Jeremiah McClellan",
+   "rank": null
+  },
+  {
+   "name": "Cam Coleman",
+   "rank": 17
+  },
+  {
+   "name": "Danny Scudero",
+   "rank": null
+  },
+  {
+   "name": "Jordan Shipp",
+   "rank": null
+  },
+  {
+   "name": "Terrell Anderson",
+   "rank": null
+  },
+  {
+   "name": "Ashton Bethel-Roman",
+   "rank": null
+  },
+  {
+   "name": "Kwazi Gilmer",
+   "rank": null
+  },
+  {
+   "name": "Bryant Wesco Jr",
+   "rank": null
+  },
+  {
+   "name": "Amare Thomas",
+   "rank": 96
+  },
+  {
+   "name": "Cade Wolford",
+   "rank": null
+  },
+  {
+   "name": "Jordan Faison",
+   "rank": null
+  },
+  {
+   "name": "Joseph Williams",
+   "rank": null
+  },
+  {
+   "name": "Chris Durr Jr",
+   "rank": null
+  },
+  {
+   "name": "Braylon Staley",
+   "rank": null
+  },
+  {
+   "name": "Griffin Wilde",
+   "rank": null
+  },
+  {
+   "name": "Carlos Hernandez",
+   "rank": null
+  },
+  {
+   "name": "Anthony Evans III",
+   "rank": null
+  },
+  {
+   "name": "Cayden Lee",
+   "rank": null
+  },
+  {
+   "name": "Isiah Canion",
+   "rank": null
+  },
+  {
+   "name": "Jayce Brown",
+   "rank": null
+  },
+  {
+   "name": "Emmett Mosley V",
+   "rank": null
+  },
+  {
+   "name": "Lawayne McCoy",
+   "rank": null
+  },
+  {
+   "name": "Collin Dixon",
+   "rank": null
+  },
+  {
+   "name": "Deuce Alexander",
+   "rank": 65
+  },
+  {
+   "name": "Micah Gilbert",
+   "rank": null
+  },
+  {
+   "name": "Tre Richardson",
+   "rank": null
+  },
+  {
+   "name": "Jackson Harris",
+   "rank": 30
+  },
+  {
+   "name": "Malcolm Simmons",
+   "rank": null
+  },
+  {
+   "name": "Yannick Smith",
+   "rank": null
+  },
+  {
+   "name": "Junior Sherrill",
+   "rank": 87
+  },
+  {
+   "name": "Keshaun Singleton",
+   "rank": null
+  },
+  {
+   "name": "TJ Moore",
+   "rank": null
+  },
+  {
+   "name": "Jacory Barney Jr",
+   "rank": null
+  },
+  {
+   "name": "Duce Robinson",
+   "rank": null
+  },
+  {
+   "name": "Sean Wilson",
+   "rank": null
+  },
+  {
+   "name": "Que'Sean Brown",
+   "rank": null
+  },
+  {
+   "name": "Beau Sparks",
+   "rank": null
+  },
+  {
+   "name": "Chris Dawn Jr",
+   "rank": null
+  },
+  {
+   "name": "Kenny Johnson",
+   "rank": null
+  },
+  {
+   "name": "Micahi Danzy",
+   "rank": null
+  },
+  {
+   "name": "Chris Barnes",
+   "rank": null
+  },
+  {
+   "name": "Reece Vander Zee",
+   "rank": null
+  },
+  {
+   "name": "Reed Harris",
+   "rank": 40
+  },
+  {
+   "name": "Tre Brown III",
+   "rank": null
+  },
+  {
+   "name": "Devin McCuin",
+   "rank": null
+  },
+  {
+   "name": "Yamir Knight",
+   "rank": null
+  },
+  {
+   "name": "Marcel Williams",
+   "rank": null
+  },
+  {
+   "name": "Landon Ellis",
+   "rank": null
+  },
+  {
+   "name": "Chase Hendricks",
+   "rank": null
+  },
+  {
+   "name": "Brett Eskildsen",
+   "rank": null
+  },
+  {
+   "name": "Asaad Waseem",
+   "rank": null
+  },
+  {
+   "name": "Parker Kingston",
+   "rank": null
+  },
+  {
+   "name": "Omarion Miller",
+   "rank": null
+  },
+  {
+   "name": "Isaiah Sategna III",
+   "rank": null
+  },
+  {
+   "name": "Braden Pegan",
+   "rank": null
+  },
+  {
+   "name": "Kelby Valsin",
+   "rank": null
+  },
+  {
+   "name": "Umari Hatcher",
+   "rank": null
+  },
+  {
+   "name": "Zion Booker",
+   "rank": null
+  },
+  {
+   "name": "Ian Strong",
+   "rank": null
+  },
+  {
+   "name": "Micah Hudson",
+   "rank": null
+  },
+  {
+   "name": "DeAndre Moore Jr",
+   "rank": null
+  },
+  {
+   "name": "Cooper Barkate",
+   "rank": null
+  },
+  {
+   "name": "Chauncy Cobb",
+   "rank": null
+  },
+  {
+   "name": "Isaiah Johnson",
+   "rank": null
+  },
+  {
+   "name": "Nyck Harbor",
+   "rank": null
+  },
+  {
+   "name": "Parker Livingstone",
+   "rank": null
+  },
+  {
+   "name": "Easton Messer",
+   "rank": null
+  },
+  {
+   "name": "Dre'lon Miller",
+   "rank": null
+  },
+  {
+   "name": "Jordan Dwyer",
+   "rank": null
+  },
+  {
+   "name": "Jordan Napier",
+   "rank": null
+  },
+  {
+   "name": "Eugene Wilson III",
+   "rank": null
+  }
+ ]
+}
