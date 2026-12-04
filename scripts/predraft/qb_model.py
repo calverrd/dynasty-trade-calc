@@ -1,7 +1,7 @@
 """QB Prospect Model -> data/predraft-qb.json (Profile Buckets page, QB on the WR / RB / TE / QB toggle).
 
 L2 logistic on log(draft pick) + final-season carry share, one fit per target: P(20+ PPG season) and P(16+) in Years
-1-5 (8+ games); a class is settled once it has five NFL seasons. C = 0.3 (beat 0.1 / 0.2 on held-out Brier). (Not the RB / TE ridge-on-Years-1-3 setup: most QBs don't start in Years 1-2, which mutes rushing.) Drafted QBs only, 2011 on; a class is settled once it has three NFL seasons. Settled
+1-3 (8+ games, 6-point passing TDs); a class is settled once it has three NFL seasons. C = 0.3. (Not the RB / TE ridge-on-Years-1-3 setup: most QBs don't start in Years 1-2, which mutes rushing.) Drafted QBs only, 2011 on; a class is settled once it has three NFL seasons. Settled
 classes get leave-one-draft-class-out odds; newer classes use the full fit. Tiers by P(20+): Blue Chip 70+,
 Cornerstone 40-70, Contributor 20-40, Upside 10-20, Longshot under 10.
 
@@ -52,9 +52,10 @@ def nfl_seasons(last):
         if not os.path.exists(f):
             os.makedirs(CACHE, exist_ok=True)
             open(f, "wb").write(urllib.request.urlopen(f"{NFLV}/stats_player/stats_player_week_{y}.csv", timeout=180).read())
-        k = pd.read_csv(f, low_memory=False, usecols=["player_id", "season_type", "fantasy_points_ppr", "week"])
+        k = pd.read_csv(f, low_memory=False, usecols=["player_id", "season_type", "fantasy_points_ppr", "passing_tds", "week"])
         k = k[k.season_type == "REG"]
-        k = k.assign(p=k.fantasy_points_ppr.fillna(0)).groupby("player_id").agg(g=("week", "count"), p=("p", "sum"))
+        # 6-point passing TDs (nflverse scores 4): the league's QB scoring, and what the legacy QB buckets used
+        k = k.assign(p=k.fantasy_points_ppr.fillna(0) + 2 * k.passing_tds.fillna(0)).groupby("player_id").agg(g=("week", "count"), p=("p", "sum"))
         for pid, r in k[k.g >= 8].iterrows():
             out.setdefault(pid, {})[y] = r.p / r.g
     return out
@@ -117,8 +118,8 @@ def ladder(hist):
 def main():
     today = date.today()
     lcs = today.year - (1 if today.month >= 3 else 2)   # last completed NFL season
-    settled_max = lcs - 4                                # five NFL seasons played (targets use Years 1-5)
-    b2s_max = lcs - 2                                    # best 2-yr avg needs Years 1-3
+    settled_max = lcs - 2                                # three NFL seasons played (targets use Years 1-3)
+    b2s_max = lcs - 2
     dp = draft_picks()
     w = dp[["name", "yr", "pick", "rd", "gsis"]].copy()
     hist = pd.read_csv(P("data", "qb-cs.csv"))
@@ -162,8 +163,8 @@ def main():
     def outc(g, y):
         s = NS.get(g, {}) if isinstance(g, str) else {}
         first3 = sorted([s.get(y + i, 0.0) for i in range(3)], reverse=True)
-        y5 = [v for k, v in s.items() if y <= k <= y + 4]   # Years 1-5: the window the odds predict
-        return [sum(1 for v in y5 if v > t) for t in MARKS], (first3[0] + first3[1]) / 2, max(y5) if y5 else 0.0
+        y3 = [v for k, v in s.items() if y <= k <= y + 2]   # Years 1-3: the window the odds predict
+        return [sum(1 for v in s.values() if v > t) for t in MARKS], (first3[0] + first3[1]) / 2, max(y3) if y3 else 0.0
     oc = [outc(g, int(y)) for g, y in zip(w.gsis, w.yr)]
     w["sc6"] = [o[0] for o in oc]
     settled = (w.yr <= settled_max).values
@@ -204,7 +205,7 @@ def main():
     ri = lambda v: None if pd.isna(v) else int(v)
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.cs * 100) if not pd.isna(r.cs) else None, r.ty if isinstance(r.ty, str) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
              r1(r.b2s), ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, None, None] for r in w.itertuples()]
-    out = dict(version=f"qb-v1 {today.isoformat()}", pos="QB", head=HEAD, second=SECOND, marks=MARKS, b2m=MARKS, tep=False, last_b2s=int(b2s_max), window="Years 1-5",
+    out = dict(version=f"qb-v1 {today.isoformat()}", pos="QB", head=HEAD, second=SECOND, marks=MARKS, b2m=MARKS, tep=False, last_b2s=int(b2s_max), window="Years 1-3", lcs=int(lcs), scoring="6-pt passing TDs",
                model=dict(cols=["log_pick", "carry_share"], up=dict(coef=np.round(m.coef_[0], 4).tolist(), intercept=round(float(m.intercept_[0]), 4)),
                           safe=dict(coef=np.round(m2.coef_[0], 4).tolist(), intercept=round(float(m2.intercept_[0]), 4)),
                           mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
