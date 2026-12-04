@@ -7350,6 +7350,51 @@
       fetch(`https://api.sleeper.app/v1/league/${lid}/matchups/${w}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : [])).catch(() => [])
         .then(j => { MU.loading[k] = false; (fresh ? MU.fresh : MU.cache)[k] = Array.isArray(j) ? j : []; MU.at[k] = new Date(); if (activeLeague.id === lid) renderMatchups(); });
     }
+    // ---- Lineup check (Matchups): best projected lineup for your team vs the one set in Sleeper ----
+    // Greedy fill in order of how restrictive a slot is (QB, RB, WR, TE, then W/R, W/T, FLEX, SUPER_FLEX), which is
+    // optimal for these nested slot types. K / DEF stay as set (no projections). Players whose team already played or
+    // kicked off this week (not in proj.json's teams list) stay where they are.
+    const MU_ELIG = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], WRRB_FLEX: ['RB', 'WR'], REC_FLEX: ['WR', 'TE'], FLEX: ['RB', 'WR', 'TE'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'] };
+    const MU_TM = { LAR: 'LA' };   // Sleeper team codes that differ from nflverse's
+    const MU_ORDER = ['QB', 'RB', 'WR', 'TE', 'WRRB_FLEX', 'REC_FLEX', 'FLEX', 'SUPER_FLEX'];
+    function muLineupCheck(x, lg) {
+      if (!x || !PROJ.doc) return '';
+      const sc = lg.sc && Object.keys(lg.sc).length ? lg.sc : null;
+      const slots = lg.startSlots && lg.startSlots.length ? lg.startSlots : [];
+      const starters = x.starters || [];
+      if (!slots.length || !starters.length) return '';
+      const teams = Array.isArray(PROJ.doc.teams) ? new Set(PROJ.doc.teams) : null;
+      const info = id => { const q = id && id !== '0' ? projOf(id, sc) : null; const n = muNameOf(id); return { id, q, v: q ? q.v : 0, pos: q ? q.pos : (n && n.pos) || '', name: n ? n.n : id, locked: !!(teams && q && q.team && !teams.has(MU_TM[q.team] || q.team)) }; };
+      const reserve = new Set([...(x.reserve || []), ...(x.taxi || [])]);
+      const pool = (x.players || []).filter(id => !reserve.has(id)).map(info);
+      const byId = new Map(pool.map(p => [p.id, p]));
+      const cur = starters.map((id, i) => ({ slot: slots[i], p: byId.get(id) || (id && id !== '0' ? info(id) : null) }));
+      const best = cur.map(c => ({ slot: c.slot, p: null }));
+      const used = new Set();
+      // keep K / DEF / unknown slots and locked starters as they are
+      cur.forEach((c, i) => { if (!MU_ELIG[c.slot] || (c.p && c.p.locked)) { best[i].p = c.p; if (c.p) used.add(c.p.id); } });
+      MU_ORDER.forEach(sl => best.forEach((b, i) => {
+        if (b.slot !== sl || b.p) return;
+        const pick = pool.filter(p => !used.has(p.id) && !p.locked && MU_ELIG[sl].includes(p.pos)).sort((a, c) => c.v - a.v)[0];
+        if (pick) { b.p = pick; used.add(pick.id); }
+      }));
+      const tot = arr => arr.reduce((t, c) => t + (c.p && MU_ELIG[c.slot] ? c.p.v : 0), 0);
+      const curT = tot(cur), bestT = tot(best), gain = bestT - curT;
+      const curIds = new Set(cur.filter(c => c.p && MU_ELIG[c.slot]).map(c => c.p.id)), bestIds = new Set(best.filter(c => c.p && MU_ELIG[c.slot]).map(c => c.p.id));
+      const ins = best.filter(c => c.p && MU_ELIG[c.slot] && !curIds.has(c.p.id)).map(c => c.p).sort((a, b) => b.v - a.v);
+      const outs = cur.filter(c => c.p && MU_ELIG[c.slot] && !bestIds.has(c.p.id)).map(c => c.p).sort((a, b) => a.v - b.v);
+      const empty = cur.filter(c => MU_ELIG[c.slot] && !c.p).length;
+      const tag = p => `${esc(p.name)} <span class="${MUTED}">${esc(p.pos)} ${p.v.toFixed(1)}${p.q && p.q.inj ? ` · ${esc(p.q.inj)}` : ''}</span>`;
+      const fix = gain >= 0.1 || empty;
+      const lines = `<li><b>Start</b> ${ins.map(tag).join(', ')}</li>${outs.length ? `<li><b>Bench</b> ${outs.map(tag).join(', ')}</li>` : ''}${empty ? `<li>${empty} empty starting slot${empty > 1 ? 's' : ''} filled</li>` : ''}`;
+      const zeros = cur.filter(c => c.p && MU_ELIG[c.slot] && c.p.v === 0 && !c.p.locked && bestIds.has(c.p.id)).map(c => c.p);
+      return `<div class="rounded-lg border ${fix ? 'border-amber-500/50 bg-amber-500/5' : 'border-emerald-500/40 bg-emerald-500/5'} p-2.5 text-xs space-y-1">
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-bold">Your lineup check</span><span class="tabular-nums ${MUTED}">Set ${curT.toFixed(1)} · best ${bestT.toFixed(1)}${gain >= 0.1 ? ` <b class="text-amber-700 dark:text-amber-300">(+${gain.toFixed(1)})</b>` : ''}</span></div>
+        ${fix ? `<ul class="list-disc pl-4 space-y-0.5">${lines}</ul>` : `<div>Your starters are already the best projected lineup.</div>`}
+        ${zeros.length ? `<div class="text-rose-700 dark:text-rose-300">Projected 0: ${zeros.map(p => esc(p.name)).join(', ')} (check status; no better option on the bench).</div>` : ''}
+        <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set.</div>
+      </div>`;
+    }
     function renderMatchups() {
       const el = document.getElementById('matchupsCard');
       if (!el) return;
@@ -7447,7 +7492,7 @@
               : `<span class="flex-1 italic text-rose-600 dark:text-rose-400">Empty</span>${pjc}<span class="tabular-nums">0</span>`}</div>`;
           }).join('');
           return `<div class="min-w-0"><div class="font-bold text-[11px] mb-0.5 truncate">${esc(T[keyByRid[x.roster_id]].n)}</div>${rows || `<div class="${MUTED}">No lineup set yet.</div>`}
-            <div class="flex justify-between pt-1 mt-1 border-t border-[#e3e6eb] dark:border-[#2a3039] ${MUTED}"><span>Bench</span><span class="tabular-nums">${f1(bench)}</span></div></div>`;
+            <div class="flex justify-between pt-1 mt-1 border-t border-[#e3e6eb] dark:border-[#2a3039] ${MUTED}"><span>Bench</span><span class="tabular-nums">${f1(bench)}</span></div>${pjOn ? (() => { const t = pjTot(x); return t != null ? `<div class="flex justify-between ${MUTED}"><span>Projected starters</span><span class="tabular-nums font-semibold">${t.toFixed(1)}</span></div>` : ''; })() : ''}</div>`;
         };
         return `<div class="mt-2 pt-2 border-t border-[#e3e6eb] dark:border-[#2a3039] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[11px]">${g.map(side).join('')}</div>`;
       };
@@ -7475,6 +7520,7 @@
             ${label || mineOf(g) ? `<div class="text-[10px] font-bold uppercase tracking-wider ${MUTED}">${[mineOf(g) ? 'Your matchup' : '', esc(label)].filter(Boolean).join(' · ')}</div>` : ''}
             ${side(ka, sa, pa, winA, winB, x.pjA)}
             ${b ? side(kb, sb, pa != null ? 1 - pa : null, winB, winA, x.pjB) : `<div class="text-[11px] ${MUTED}">No opponent listed</div>`}
+            ${x.pjA != null && x.pjB != null ? `<div class="text-[11px] font-semibold">Projected ${x.pjA.toFixed(1)} – ${x.pjB.toFixed(1)} <span class="${MUTED} font-normal">· total ${(x.pjA + x.pjB).toFixed(1)} · ${Math.abs(x.pjA - x.pjB) < 0.05 ? 'even' : `${esc(T[x.pjA > x.pjB ? ka : kb].n)} by ${Math.abs(x.pjA - x.pjB).toFixed(1)}`}</span></div>` : ''}
             <div class="flex justify-between text-[10px] ${MUTED}"><span>${margin}${status === 'live' ? 'In progress' : ''}${status === 'upcoming' && pa != null ? (x.pjUsed ? 'Win chances (projected lineups)' : 'Win chances (playoff model)') : ''}</span><span>${open ? 'Hide box score ▴' : 'Box score ▾'}</span></div>
           </button>
           ${open ? box(g) : ''}
@@ -7496,6 +7542,7 @@
         </div></div>
         ${canRefresh && at ? `<div class="text-[10px] ${MUTED}">Updated ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div>` : ''}
         ${!data ? `<div class="text-xs ${MUTED}">Loading Week ${w} from Sleeper…</div>` : !games.length && !bye.length ? `<div class="text-xs ${MUTED}">No matchups for Week ${w} yet.</div>` : `
+        ${pjOn ? muLineupCheck((data || []).find(x => keyByRid[x.roster_id] === ME), lg) : ''}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${shown.map(card).join('')}</div>
         ${phone && games.length > shown.length ? `<button type="button" data-mu-all="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${games.length} games</button>` : phone && MU.all && games.length > 1 ? `<button type="button" data-mu-all="0" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show only my matchup</button>` : ''}
         ${bye.length ? `<div class="text-[11px] ${MUTED}"><span class="font-bold">On bye / not playing:</span> ${bye.map(x => esc(T[keyByRid[x.roster_id]].n)).join(', ')}</div>` : ''}`}`;
@@ -8046,6 +8093,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 4', 'Matchups: each game shows the projected score, total and margin, and the box score shows each side\'s projected starters. A Lineup check above the games compares the lineup you set in Sleeper with the best projected lineup and lists who to start and bench.'],
       ['Dec 4', 'Weekly projections: Stats → Projections ranks every QB / RB / WR / TE for the coming week in your league\'s scoring, and Matchups (League tab) shows each lineup\'s projected total and win chance before kickoff. Each player is Sleeper\'s projection moved part of the way toward ours (recent scoring, usage, Vegas lines, matchup, teammates out). In a 2026 backtest the blend missed by 4.65 points per player vs Sleeper\'s 4.70.'],
       ['Dec 4', 'Player cards show the prospect-model tier (and that tier\'s real hit / starter / bust split) instead of the legacy bucket; tap it to open the tier. Profile Buckets adds a Draft class table: pick a year to see every modeled player, his tier, odds and how he turned out. QB model now uses 6-point passing TDs and a Years 1–3 window; hit rates count every player with a finished NFL season.'],
       ['Dec 4', 'Stats: a Usage score (0–100) for RBs, WRs and TEs, next to PPG and xFP/G, plus Rush% for RBs. It says what a player\'s role should produce over his next four games, from snap share, rush share, target share, air-yard share and PPR points per game (fit on 2016–2025 games); the small number beside it is that PPR PPG, and hovering explains it. Over four-game stretches it predicts the next four better than PPG or xFP/G; use the Last 4 view. The ± column now measures RBs / WRs / TEs against Usage instead of xFP/G (▲ over = likely to cool off, ▼ under = likely to pick up); QBs stay on ± xFP.'],
