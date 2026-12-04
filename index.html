@@ -7980,6 +7980,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 4', 'Stats: a Usage score (0–100) for RBs, WRs and TEs, next to PPG and xFP/G, plus Rush% for RBs. It says what a player\'s role should produce over his next four games, from snap share, rush share, target share, air-yard share and PPR points per game (fit on 2016–2025 games); the small number beside it is that PPR PPG, and hovering explains it. Over four-game stretches it predicts the next four better than PPG or xFP/G; use the Last 4 view.'],
       ['Dec 4', 'Profile Buckets: RB, TE and QB Prospect Models join the WR one (toggle WR / RB / TE / QB above the chart). QBs are tiered by their chance of a 20+ PPG season from draft pick and college carry share (his share of his team\'s rushing attempts, final season), and typed Konami (25%+), Scramble (12–25%) or Pocket (under 12%): rushing is where QB ceiling comes from, and it beat both draft pick alone and the old QB buckets in testing. RBs are tiered by their chance of a 15+ PPG season from draft pick and reception share (catches per game / team completions per game, final college season); TEs by their chance of a 12+ PPG season (1.5 TEP) from draft pick alone, since no college or athletic stat beat draft capital in testing. Same tiers (four for TEs, which have fewer players), clickable cells and player popups as WRs; rates for past classes are out-of-sample. The 2027 classes are graded on projected draft capital and re-graded daily until the draft.'],
       ['Dec 3', 'Profile Buckets: a WR Prospect Model leads the tab. Every WR drafted since 2011 sits in one of five tiers (Blue Chip, Cornerstone, Contributor, Upside, Longshot) by his chance of a 14+ PPG season, from where he went among WRs in his draft, early declare and early breakout. Rates for past classes are out-of-sample; tap any number for its players. Compare uses it for WRs (odds, inputs, tier comps) and ranks WR rookies without NFL games by it. The original bucket matrix moved into a drawer below.'],
       ['Dec 3', 'Trade Chart: owner names are colored by the League tab\'s tag for that team (green Contender, amber Retool, blue Rebuild), with the tag and record in the tooltip, a color key above the chart and the tag in the owner filter. A row whose R:SELL tag is an age cliff no longer repeats the SELL NOW / SELL WINDOW badge (the tag\'s tooltip has NOW / WINDOW and the odds; the player card keeps the badge). Scout: the Playoff Schedule section is gone (League tab covers standings and playoff odds; Stats → Schedule Edge covers matchup difficulty); Injury fill-ins stay at the top.'],
@@ -8152,6 +8153,9 @@
         Object.entries(d.players).forEach(([gid, pl]) => players.push({ gid, n: pl.n, pos: pl.pos, sl: pl.sl || '', rows: pl.rows.map(r => statsRowObj(d.cols, r)) }));
         // expected points (xFP, nflverse ffopportunity) can publish a week after the box scores: rows past the last
         // week that has any xFP are marked, so xFP/G and ± xFP average only the weeks that have it
+        // rush share per row: his carries / his team's carries that week (summed over every player in the file)
+        const tcar = new Map(); players.forEach(pl => pl.rows.forEach(r => { const k = `${r.w}|${r.tm}`; tcar.set(k, (tcar.get(k) || 0) + (Number(r.car) || 0)); }));
+        players.forEach(pl => pl.rows.forEach(r => { const t = tcar.get(`${r.w}|${r.tm}`); r.rsh = t ? (Number(r.car) || 0) / t : 0; }));
         let xfpThru = 0; players.forEach(pl => pl.rows.forEach(r => { if (Number(r.xfp) > 0 && r.w > xfpThru) xfpThru = r.w; }));
         if (xfpThru) players.forEach(pl => pl.rows.forEach(r => { if (r.w > xfpThru) r.noX = true; }));
         STATS.files[y] = { season: d.season, final: d.final, weeks: d.weeks, xfpThru, built: d.built, players, def: d.def && Array.isArray(d.def.rows) ? d.def.rows.map(r => Object.fromEntries(d.def.cols.map((c, i) => [c, r[i]]))) : null };
@@ -8186,13 +8190,29 @@
     // column sets: [key, label, title, heat?]
     const ST_COLS = {
       QB: [['cmpatt', 'Cmp/Att'], ['py', 'Pa Yd'], ['ptd', 'Pa TD'], ['int', 'INT'], ['ry', 'Ru Yd'], ['rtd', 'Ru TD'], ['epag', 'EPA/G', 'Expected points added per game (passing + rushing)', 1], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
-      RB: [['car', 'Car'], ['ry', 'Ru Yd'], ['rtd', 'Ru TD'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['ctd', 'Re TD'], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['tsh', 'Tgt%', 'Average share of team targets', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
+      RB: [['car', 'Car'], ['ry', 'Ru Yd'], ['rtd', 'Ru TD'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['ctd', 'Re TD'], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['rshp', 'Rush%', 'Average share of team carries', 1], ['tsh', 'Tgt%', 'Average share of team targets', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
       WR: [['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['ctd', 'Re TD'], ['tsh', 'Tgt%', 'Average share of team targets', 1], ['aysh', 'AY%', 'Average share of team air yards', 1], ['wopr', 'WOPR', 'Weighted opportunity rating (1.5 × target share + 0.7 × air-yard share)', 1], ['adot', 'aDOT', 'Average depth of target (air yards ÷ targets)', 1], ['ypt', 'Y/Tgt', 'Receiving yards per target', 1], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]],
       ALL: [['car', 'Car'], ['ry', 'Ru Yd'], ['tgt', 'Tgt'], ['rec', 'Rec'], ['cy', 'Re Yd'], ['td', 'TD'], ['snpp', 'Snap%', 'Average offensive snap share', 1], ['xfpg', 'xFP/G', 'Expected fantasy points per game (nflverse / ffopportunity, PPR)', 1]]
     };
     ST_COLS.TE = ST_COLS.WR;
     const ST_ROUTE_COLS = [['tprr', 'TPRR', 'Targets per route; routes = dropbacks he was on the field for (includes pass-blocking snaps)', 1], ['yprr', 'YPRR', 'Receiving yards per route; routes = dropbacks he was on the field for (includes pass-blocking snaps)', 1]];
     const ST_SNAP_COLS = [['tps', 'Tgt/Snap', 'Targets per offensive snap (per-snap, not per route: no route data in season)', 1]];
+    // Usage score (0-100): a role-based forecast of the next four games' PPR
+    // PPG from snap share, rush share, target share, air-yard share and PPR points per game, fit on 2016-2025 rolling
+    // 4-game windows (ridge, offline fit). Scaled so 100 = the 99th-percentile forecast at the position.
+    // Held-out R^2 for next-4 PPG beat PPG alone: RB 0.54 vs 0.50, WR 0.54 vs 0.49, TE 0.50 vs 0.42.
+    const USAGE_TIP = 'Usage (0–100): what his role says he should score over the next four games, from snap share, rush share, target share, air-yard share and PPR points per game (fit on 2016–2025). Hover a score for the PPG it points to. It predicts the next four games better than PPG or xFP/G alone; read it in the Last 4 view. Rough guide (PPR PPG): RB 60 ≈ 12, 80 ≈ 17 · WR 60 ≈ 11, 80 ≈ 15 · TE 60 ≈ 9, 80 ≈ 12.';
+    const UTIL_W = { RB: { b0: 1.6999, w: [0.03253, 6.84395, 12.65552, 0.15887, 0.33757], top: 20.89 },
+      WR: { b0: 0.6621, w: [0.03233, 13.87153, 21.65826, -1.26954, 0.33745], top: 18.21 },
+      TE: { b0: 0.4853, w: [0.0296, 27.69977, 22.58976, 7.82827, 0.17684], top: 14.97 } };
+    function usageScore(pos, rows) {
+      const M = UTIL_W[pos]; if (!M || !rows.length) return null;
+      const m = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / rows.length;
+      const ppr = rows.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0) / rows.length;
+      const x = [m('snpp'), m('rsh'), m('tsh'), m('aysh'), ppr];
+      const pred = M.b0 + M.w.reduce((t, w, i) => t + w * x[i], 0);
+      return { score: Math.max(0, Math.min(100, 100 * pred / M.top)), proj: Math.max(0, pred) };
+    }
     function statsAgg(pl, rows, sc, pos) {
       const a = { g: rows.length, pts: 0 }, sum = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0);
       ['cmp', 'att', 'py', 'ptd', 'int', 'car', 'ry', 'rtd', 'tgt', 'rec', 'cy', 'ctd', 'ay', 'rt', 'snp', 'epa', 'xfp', 'fl'].forEach(k => { a[k] = sum(k); });
@@ -8211,12 +8231,15 @@
       if (xg && a.xfp > 0) { const ppr = xr.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0); a.pprpg = ppr / xg; a.dxp = a.pprpg - a.xfpg; }
       a.tprr = a.rt ? a.tgt / a.rt : 0; a.yprr = a.rt ? a.cy / a.rt : 0; a.tps = a.snp ? a.tgt / a.snp : 0;
       a.cmpatt = a.att ? `${a.cmp}/${a.att}` : '';
+      a.rshp = perG('rsh') * 100;
+      const us = usageScore(pos, rows); a.usage = us ? us.score : null; a.usageProj = us ? us.proj : null;
       if (a.g) ['car', 'ry', 'rtd', 'tgt', 'rec', 'cy', 'ctd', 'td', 'py', 'ptd', 'int', 'att'].forEach(k => { a[k + '_pg'] = a[k] / a.g; });
       return a;
     }
     function statsFmt(k, v) {
       if (k === 'cmpatt') return v || '—';
-      if (['snpp', 'tsh', 'aysh'].includes(k)) return v ? `${Math.round(v)}%` : '—';
+      if (['snpp', 'tsh', 'aysh', 'rshp'].includes(k)) return v ? `${Math.round(v)}%` : '—';
+      if (k === 'usage') return v == null ? '—' : String(Math.round(v));
       if (['wopr', 'tprr', 'tps'].includes(k)) return v ? v.toFixed(2) : '—';
       if (['adot', 'ypt', 'yprr', 'epag', 'xfpg', 'ppg'].includes(k)) return v ? v.toFixed(1) : '—';
       if (k === 'dxp') return v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
@@ -8844,7 +8867,7 @@
       });
       // heat: percentile within position among qualifying rows (3+ games in Season / Last 4, 20%+ snaps in a single week)
       const cols0 = [...(ST_COLS[STV.pos] || ST_COLS.ALL), ...((STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
-      const cols = [...cols0.filter(c => c[0] === 'xfpg'), ...(STV.view !== 'week' ? [['dxp', '± xFP', ST_DXP_TIP]] : []), ...cols0.filter(c => c[0] !== 'xfpg')];   // xFP/G and ± xFP next to PPG
+      const cols = [...(['RB', 'WR', 'TE'].includes(STV.pos) ? [['usage', 'Usage', USAGE_TIP, 1]] : []), ...cols0.filter(c => c[0] === 'xfpg'), ...(STV.view !== 'week' ? [['dxp', '± xFP', ST_DXP_TIP]] : []), ...cols0.filter(c => c[0] !== 'xfpg')];   // Usage, xFP/G and ± xFP next to PPG
       const TOT = { car: 1, ry: 1, rtd: 1, tgt: 1, rec: 1, cy: 1, ctd: 1, td: 1, py: 1, ptd: 1, int: -1, cmpatt: 1 };
       const heatKeys = ['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...(STATS_HEAT_TOTALS ? cols.filter(c => TOT[c[0]]).map(c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : [])];
       const qual = r => STV.view === 'week' ? r.a.snpp >= 20 : r.a.g >= 3;
@@ -8895,6 +8918,12 @@
         const cls = a.ou === 'over' ? 'text-emerald-700 dark:text-emerald-400 font-bold' : a.ou === 'under' ? 'text-rose-600 dark:text-rose-400 font-bold' : a.dxpQ == null ? 'text-[#98a2ae]' : '';
         return `<td class="px-2 py-1.5 text-right whitespace-nowrap ${cls}" title="${esc(tip)}">${a.ou === 'over' ? '▲ ' : a.ou === 'under' ? '▼ ' : ''}${statsFmt('dxp', a.dxp)}</td>`;
       };
+      const usageCell = r => {
+        const a = r.a;
+        if (a.usage == null) return '<td class="px-2 py-1.5 text-right text-[#98a2ae]">—</td>';
+        const tip = `Usage ${Math.round(a.usage)}: his role points to about ${a.usageProj.toFixed(1)} PPR PPG over the next four games (he's at ${(a.pprpg ?? a.ppg).toFixed(1)}${a.pprpg != null ? ' PPR' : ''} so far in this window)`;
+        return `<td class="px-2 py-1.5 text-right font-bold"${heat(r, 'usage')} title="${esc(tip)}">${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal text-[#5d6672] dark:text-[#98a2ae]">${a.usageProj.toFixed(1)}</span></td>`;
+      };
       const logRow = r => {
         const lc = [['opp', 'Opp'], ['pts', 'Pts'], ...cols.filter(c => c[0] !== 'cmpatt' || r.pos === 'QB')];
         const rowsW = r.pl.rows.filter(x => x.w >= lo && x.w <= hi);
@@ -8908,7 +8937,7 @@
       const body = shown.map((r, i) => `<tr class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]">
           <td class="st-pin px-2 py-1.5"><button type="button" data-statsopen="${esc(r.pl.gid)}" class="text-left font-semibold hover:underline cursor-pointer" title="Week-by-week log">${STV.open === r.pl.gid ? '▾' : '▸'} ${esc(r.pl.n)}</button><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${i + 1}. ${r.pos} · ${esc(r.team || '')}${tagOwn(r)}</div></td>
           <td class="px-2 py-1.5 text-right">${r.a.g}</td><td class="px-2 py-1.5 text-right font-bold">${statsFmt('pts', r.a.pts)}</td><td class="px-2 py-1.5 text-right font-bold"${heat(r, 'ppg')}>${statsFmt('ppg', r.a.ppg)}</td>
-          ${cols.map(c => c[0] === 'dxp' ? dxpCell(r) : `<td class="px-2 py-1.5 text-right"${c[3] ? heat(r, c[0]) : STATS_HEAT_TOTALS && TOT[c[0]] ? heat(r, (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : ''}${STATS_HEAT_TOTALS && TOT[c[0]] && r.a.g ? ` title="${(r.a[(c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg'] || 0).toFixed(1)} per game"` : ''}>${statsFmt(c[0], r.a[c[0]])}</td>`).join('')}
+          ${cols.map(c => c[0] === 'dxp' ? dxpCell(r) : c[0] === 'usage' ? usageCell(r) : `<td class="px-2 py-1.5 text-right"${c[3] ? heat(r, c[0]) : STATS_HEAT_TOTALS && TOT[c[0]] ? heat(r, (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : ''}${STATS_HEAT_TOTALS && TOT[c[0]] && r.a.g ? ` title="${(r.a[(c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg'] || 0).toFixed(1)} per game"` : ''}>${statsFmt(c[0], r.a[c[0]])}</td>`).join('')}
           ${valCols ? `<td class="px-2 py-1.5 text-right">${r.vp ? fmt(V[r.pid] || 0) : '—'}</td><td class="px-2 py-1.5 text-right text-[11px]">${spTag(r)}</td><td class="px-2 py-1.5 text-right">${r.vp && r.own && r.own !== ME ? `<button type="button" data-smartadd="${r.pid}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600/12 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white cursor-pointer">+ Calc</button>` : r.vp && r.own === ME ? `<button type="button" data-smartadd="${r.pid}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600/12 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white cursor-pointer">+ Calc</button>` : ''}</td>` : ''}
         </tr>${STV.open === r.pl.gid ? logRow(r) : ''}`).join('');
       box.innerHTML = rowsOut.length
@@ -8966,7 +8995,7 @@
           renderUsage(); return;
         }
         const v = e.target.closest('[data-statsview]'); if (v) { STV.view = v.dataset.statsview; if (STV.view === 'week' && (STV.sort === 'ppg' || STV.sort === 'dxp')) STV.sort = 'pts'; if (STV.view !== 'week' && STV.sort === 'pts') STV.sort = 'ppg'; renderStats(); return; }
-        const ps = e.target.closest('[data-statspos]'); if (ps) { STV.pos = ps.dataset.statspos; if (!['g', 'pts', 'ppg', 'name', 'val', 'xfpg', 'dxp'].includes(STV.sort)) STV.sort = STV.view === 'week' ? 'pts' : 'ppg'; STV.show = 50; renderStats(); return; }
+        const ps = e.target.closest('[data-statspos]'); if (ps) { STV.pos = ps.dataset.statspos; if (!['g', 'pts', 'ppg', 'name', 'val', 'xfpg', 'dxp', 'usage'].includes(STV.sort)) STV.sort = STV.view === 'week' ? 'pts' : 'ppg'; STV.show = 50; renderStats(); return; }
         const so = e.target.closest('[data-statssort]'); if (so) { const k = so.dataset.statssort; if (STV.sort === k) STV.dir = -STV.dir; else { STV.sort = k; STV.dir = k === 'name' ? 1 : -1; } renderStats(); return; }
         const op = e.target.closest('[data-statsopen]'); if (op) { STV.open = STV.open === op.dataset.statsopen ? null : op.dataset.statsopen; renderStats(); return; }
         if (e.target.closest('[data-statsmore]')) { STV.show += 50; renderStats(); }

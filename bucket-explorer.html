@@ -4176,7 +4176,12 @@
     const wrmModalEl = document.getElementById('wrmModal'), wrmModalBody = document.getElementById('wrmModalBody');
     const wm = { tier: null, f: null, sort: 'p14', dir: -1, allYears: false, ppg: false };   // ppg: season columns >10 … >20 (nflverse) instead of 12+ … 18+ (sheet)
     let wrmLastFocus = null;
-    const wrmOutcome = r => { if (!r.settled) return ['Pending', 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200', 0]; const c = wrmCounts(r), mk = wrmCfg(r.pos).marks; return c[1] >= 1 ? [`>${mk[2]} hit`, 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950', 3] : c[0] >= 1 ? [`>${mk[1]}`, 'bg-amber-400 text-slate-950', 2] : ['Miss', 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white', 1]; };
+    // A hit season can't be undone, so a player from a not-yet-scored class who already hit shows as a hit; anyone else
+    // in those classes is still open ("so far" / Pending). Rates still count finished classes only.
+    const wrmOutcome = r => { const c = wrmCounts(r), mk = wrmCfg(r.pos).marks;
+      if (c[1] >= 1) return [`>${mk[2]} hit`, 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950', 3];
+      if (!r.settled) return c[0] >= 1 ? [`>${mk[1]} so far`, 'bg-amber-400/60 text-slate-950', 1.5] : ['Pending', 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200', 0];
+      return c[0] >= 1 ? [`>${mk[1]}`, 'bg-amber-400 text-slate-950', 2] : ['Miss', 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white', 1]; };
     function renderWRMModal() {
       if (!wm.tier || !WRM.data) return;
       const [lo, hi] = wm.allYears ? wrmYearsAll() : wrmRange(), [yMin, yMax] = wrmYearsAll(), yrF = lo > yMin || hi < yMax;
@@ -4215,7 +4220,7 @@
       const TIP = { p12: POS === 'TE' ? 'Rare outcome (about 5% of drafted TEs, roughly 10 in 14 classes): a rough estimate. P(12+) is the main number.' : '' };
       const th = COLS.map(([k, l, a]) => `<th class="bm-sort py-2 px-2 ${a} whitespace-nowrap ${wm.sort === k ? 'text-sky-600 dark:text-sky-400' : ''}" data-wrm-sort="${k}"${TIP[k] ? ` title="${esc(TIP[k])}"` : ''}>${esc(l)} ${wm.sort === k ? (wm.dir === 1 ? '▲' : '▼') : ''}</th>`).join('');
       const f1 = v => v == null ? '<span class="text-slate-400">—</span>' : Number(v).toFixed(1);
-      const sc = (r, n) => !r.settled ? '–' : `<span class="sc ${n <= 0 ? 'sc0' : n === 1 ? 'sc1' : n <= 3 ? 'sc2' : n <= 6 ? 'sc4' : 'sc7'}">${n}</span>`;
+      const sc = (r, n) => !r.settled && !n ? '–' : `<span class="sc ${n <= 0 ? 'sc0' : n === 1 ? 'sc1' : n <= 3 ? 'sc2' : n <= 6 ? 'sc4' : 'sc7'}">${n}</span>`;
       const pickTxt = r => r.st === 'proj' ? (POS === 'WR' ? `<span class="text-amber-700 dark:text-amber-300" title="Projected from the consensus big board">proj. WR${r.rk}${r.bd ? ` (board #${r.bd})` : ''}</span>` : `<span class="text-amber-700 dark:text-amber-300" title="${r.bd ? 'Projected pick = his overall consensus big-board rank' : `Not on the big board yet: projected from his spot on the ${POS} list (the median pick of the ${POS}${r.rk} taken, 2011–2024)`}">${r.bd ? `proj. #${r.ep} · ${POS}${r.rk} (board)` : `est. #${r.ep} · ${POS}${r.rk} · no board rank`}</span>`) : r.pk ? `#${r.pk} · ${POS}${r.rk}` : '<span class="text-slate-400">undrafted</span>';
       const tr = sorted.slice(0, 400).map(r => { const [ol, oc] = wrmOutcome(r), c = wrmCounts(r); return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer ${ff && ff.hl && r.settled && cnt(r, ff) >= ff.hl ? 'bg-emerald-500/10' : ''}" data-wrm-row="${r.idx}" title="Compare ${esc(r.n)}">
           <td class="py-1.5 px-2 font-semibold whitespace-nowrap">${esc(r.n)}${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</td>
@@ -4237,9 +4242,9 @@
       wrmModalBody.innerHTML = `
         ${typeBars}
         <section class="space-y-2"><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">${tiles}</div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Rates count scored classes only (${lo}–${Math.min(hi, wrmLastScored())}); newer classes are listed but haven't played enough seasons to count.</p></section>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Rates count scored classes only (${lo}–${Math.min(hi, wrmLastScored())}); newer classes are listed but haven't played enough seasons to count. A newer player who already had a hit season shows as a hit (it can't be undone), but isn't added to the rates: his classmates who haven't hit yet are still open.</p></section>
         ${rook.length ? `<section class="space-y-2"><h3 class="text-sm font-extrabold">${[...new Set(rook.map(r => r.yr))].join(' &amp; ')} class${new Set(rook.map(r => r.yr)).size > 1 ? 'es' : ''} in this tier <span class="font-normal text-slate-500 dark:text-slate-400">(not scored)</span></h3>
-          <div class="flex flex-wrap gap-1.5">${rook.map(r => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs"><button type="button" data-wrm-row="${r.idx}" class="font-semibold hover:underline cursor-pointer">${esc(r.n)}</button><span class="text-slate-500">'${String(r.yr).slice(2)} · ${Math.round(r.p14)}%</span>${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}</div></section>` : ''}
+          <div class="flex flex-wrap gap-1.5">${rook.map(r => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs"><button type="button" data-wrm-row="${r.idx}" class="font-semibold hover:underline cursor-pointer">${esc(r.n)}</button><span class="text-slate-500">'${String(r.yr).slice(2)} · ${Math.round(r.p14)}%</span>${wrmCounts(r)[1] >= 1 ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950" title="Already had a hit season">HIT</span>' : ''}${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}</div></section>` : ''}
         <section id="wrmTable" class="space-y-2 scroll-mt-2">
           <div class="flex flex-wrap items-center justify-between gap-2"><h3 class="text-sm font-extrabold">${ff ? 'Players' : 'All players'} <span class="font-normal text-slate-500 dark:text-slate-400">· tap a column to sort, tap a player to compare him</span></h3>
             </div>
