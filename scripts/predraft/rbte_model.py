@@ -1,0 +1,251 @@
+"""RB and TE Prospect Models -> data/predraft-rb.json, data/predraft-te.json (Profile Buckets page).
+
+RB: ridge (alpha 5) on log(draft pick) + final-season reception share, fit to log(1 + best two-year PPG average in
+    Years 1-3); the score is turned into P(15+) and P(12+) with a 1-feature logistic fit on held-out scores.
+TE: same, draft pick only (no college stat beat draft capital in testing); P(12+) and P(17+), 1.5 TEP.
+Drafted players only. Settled classes get leave-one-draft-class-out odds (every rate on the page is out-of-sample);
+newer classes use the full fit. Tiers by the headline odds: Blue Chip 70+, Cornerstone 40-70, Contributor 20-40,
+Upside 10-20, Longshot under 10 (same as the WR model). TE: four tiers (smaller sample): Blue Chip 50+,
+Cornerstone 25-50, Upside 10-25, Longshot under 10.
+
+Reception share = his receptions per game / his team's completions per game, in his last college season with 6+
+games (else the one before). History: data/rb-rs.csv. Current class: ESPN box scores (sportsdataverse releases).
+
+Current class (data/rb-board.json, data/te-board.json):
+  before the draft: projected pick = the overall consensus big-board rank; a player without one gets the historical
+                    median pick of the Nth player drafted at his position (N = his spot on the board, kept below the
+                    ranked players). Never positional rank as a pick.
+  after the draft:  real picks from draft_latest.json (40+ picks = draft done); grades final, undrafted drop off.
+"""
+import json, math, os, re, sys, urllib.request
+from datetime import date
+import numpy as np, pandas as pd
+from sklearn.linear_model import LogisticRegression, Ridge
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from wr_model import P, CACHE, NFLV, TIERS, norm, csv  # noqa: E402
+
+# TE: four tiers (smaller sample, as in JJ's TE table), cut on P(12+)
+TE_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", min=25, max=50), dict(name="Upside", min=10, max=25),
+            dict(name="Longshot", min=0, max=10)]
+
+CFG = {
+    "RB": dict(cols=["log_pick", "rs"], head=("up", 15), second=("safe", 12), marks=[10, 12, 15, 18, 20, 22], b2m=[10, 12, 14, 16, 18, 20], tep=False),
+    "TE": dict(cols=["log_pick"], head=("safe", 12), second=("up", 17), marks=[8, 10, 12, 14, 17, 20], b2m=[8, 10, 12, 14, 16, 18], tep=True),
+}
+FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt"]
+UNDRAFTED = 262
+
+
+def season_counts(first, last, marks, tep):
+    """gsis_id -> seasons above each PPG mark (REG season, 8+ games; TE scored 1.5 TEP)."""
+    out = {}
+    for y in range(first, last + 1):
+        f = os.path.join(CACHE, f"stats_player_week_{y}.csv")
+        if not os.path.exists(f):
+            os.makedirs(CACHE, exist_ok=True)
+            open(f, "wb").write(urllib.request.urlopen(f"{NFLV}/stats_player/stats_player_week_{y}.csv", timeout=180).read())
+        k = pd.read_csv(f, low_memory=False, usecols=["player_id", "season_type", "fantasy_points_ppr", "receptions", "week"])
+        k = k[k.season_type == "REG"]
+        k["pts"] = k.fantasy_points_ppr.fillna(0) + (0.5 * k.receptions.fillna(0) if tep else 0)
+        k = k.groupby("player_id").agg(g=("week", "count"), p=("pts", "sum"))
+        k = k[k.g >= 8]
+        for pid, v in (k.p / k.g).items():
+            c = out.setdefault(pid, [0] * len(marks))
+            for i, t in enumerate(marks):
+                c[i] += int(v > t)
+    return out
+
+
+def rec_share_current(season, names):
+    """Final-season (6+ games) reception share for board players, seasons season-6 .. season-1."""
+    PB, TB = [], []
+    for y in range(season - 6, season):
+        try:   # a season not published yet (board rolled over before it was played): skip it
+            p = csv("espn_cfb_player_box", "player_box", y)
+            tb = csv("espn_cfb_team_box", "team_box", y)[["completionAttempts", "team_id", "game_id", "season"]]
+        except Exception as e:
+            print(f"  college {y}: not available ({e}); skipped")
+            continue
+        p = p[p.category.isin(["receiving", "rushing"])][["athlete_id", "athlete_name", "team_id", "game_id", "season", "receptions", "receivingYards", "rushingYards"]]
+        PB.append(p)
+        TB.append(tb)
+    if not PB:
+        return {n: None for n in names}
+    PB, TB = pd.concat(PB), pd.concat(TB)
+    for c in ("receptions", "receivingYards", "rushingYards"):
+        PB[c] = pd.to_numeric(PB[c], errors="coerce").fillna(0)
+    TB["cmp"] = pd.to_numeric(TB.completionAttempts.astype(str).str.split("/").str[0], errors="coerce")
+    TB = TB[TB.cmp.notna()]   # an unreadable box score would count the game but not its completions
+    tg = TB.groupby(["season", "team_id"]).agg(t_games=("game_id", "nunique"), t_cmp=("cmp", "sum")).reset_index()
+    g = PB.groupby(["season", "athlete_id", "team_id", "game_id"]).agg(rec=("receptions", "sum"), yds=("receivingYards", "sum"), ry=("rushingYards", "sum")).reset_index()
+    ps = g.groupby(["season", "athlete_id", "team_id"]).agg(games=("game_id", "nunique"), rec=("rec", "sum"), yds=("yds", "sum"), ry=("ry", "sum")).reset_index().merge(tg, on=["season", "team_id"])
+    ps["nk"] = ps.athlete_id.map(PB.groupby("athlete_id").athlete_name.last().map(norm))
+    out = {}
+    for nm in names:
+        q = ps[ps.nk == norm(nm)]
+        if q.empty:
+            out[nm] = None
+            continue
+        # Same name, several players: prefer one who played in the class's last college season (then the one
+        # before), then the most rushing yards (it's an RB), then the most scrimmage yards.
+        rec = q
+        for y in (season - 1, season - 2):
+            if (q.season == y).any():
+                rec = q[q.season == y]; break
+        if (rec.ry > 0).any():   # a same-name WR who played that season shouldn't beat the RB
+            rec = rec[rec.ry > 0]
+        cand = q[q.athlete_id.isin(rec.athlete_id)]
+        aid = cand.groupby("athlete_id").agg(ry=("ry", "sum"), v=("yds", "sum")).assign(v=lambda x: x.ry + x.v).sort_values(["ry", "v"], ascending=False).index[0]
+        q = q[(q.athlete_id == aid) & (q.games >= 6) & (q.t_cmp > 0)].sort_values("season")
+        out[nm] = None if q.empty else float((q.rec / q.games / (q.t_cmp / q.t_games)).iloc[-1])
+    return out
+
+
+def pick_ladder(ds, pos):
+    """Median overall pick of the Nth player drafted at the position (settled classes)."""
+    d = ds[(ds.pos == pos) & ds.pick.notna()].copy()
+    d["n"] = d.groupby("yr").pick.rank(method="first")
+    m = d.groupby("n").pick.median()
+    return [float(m[i]) for i in sorted(m.index) if (d.n == i).groupby(d.yr).any().sum() >= len(d.yr.unique()) / 2]
+
+
+def zfit(X):
+    med = np.nanmedian(X, 0)
+    Xf = np.where(np.isnan(X), med, X)
+    mu, sd = Xf.mean(0), Xf.std(0) + 1e-9
+    return med, mu, sd
+
+
+def zapp(X, s):
+    med, mu, sd = s
+    return (np.where(np.isnan(X), med, X) - mu) / sd
+
+
+def scores(X, b2, yrs, train, test):
+    """Ridge on b2-known training rows -> scores for test rows."""
+    k = train & ~np.isnan(b2)
+    s = zfit(X[k])
+    m = Ridge(alpha=5).fit(zapp(X[k], s), b2[k])
+    return m.predict(zapp(X[test], s)), m, s
+
+
+def calibrated(X, b2, yrs, ys, train, test):
+    """Held-out-class ridge scores inside the training classes -> logistic for each target -> odds for test rows."""
+    inner = np.full(len(X), np.nan)
+    for y2 in sorted(set(yrs[train])):
+        inner[train & (yrs == y2)] = scores(X, b2, yrs, train & (yrs != y2), train & (yrs == y2))[0]
+    st, m, s = scores(X, b2, yrs, train, test)
+    out, cal = [], []
+    for y in ys:
+        k = train & ~np.isnan(y)
+        lr = LogisticRegression(C=1.0).fit(inner[k].reshape(-1, 1), y[k].astype(int))
+        out.append(lr.predict_proba(st.reshape(-1, 1))[:, 1] * 100)
+        cal.append(dict(coef=round(float(lr.coef_[0][0]), 4), intercept=round(float(lr.intercept_[0]), 4)))
+    return out, m, s, cal
+
+
+def build(pos, ds, drafted):
+    cfg = CFG[pos]
+    w = ds[(ds.pos == pos) & ds.pick.notna()].copy()
+    w["rs"] = np.nan
+    if "rs" in cfg["cols"]:
+        rsh = pd.read_csv(P("data", "rb-rs.csv"))
+        w["rs"] = (w.name.map(norm) + "|" + w.yr.astype(int).astype(str)).map(dict(zip(rsh.name.map(norm) + "|" + rsh.yr.astype(str), rsh.rs)))
+    if "rs" in cfg["cols"]:   # classes newer than data/rb-rs.csv (e.g. added by the May rebuild): from box scores
+        for y in sorted(set(w[w.rs.isna() & (w.yr > rsh.yr.max())].yr.astype(int))):
+            got = rec_share_current(y, list(w[w.yr == y].name))
+            w.loc[w.yr == y, "rs"] = w[w.yr == y].name.map(got)
+    w["st"], w["bd"], w["ep"] = "", None, w.pick
+    w["class_rank"] = w.groupby("yr").pick.rank(method="first")
+    board = json.load(open(P("data", f"{pos.lower()}-board.json")))
+    C = int(board["season"])
+    phase = "dataset"
+    if not (w.yr == C).any():
+        picks = drafted.get("picks", {}) if int(drafted.get("season", 0)) == C else {}
+        pp = sorted([(v["pick"], v.get("rd"), k.split("|")[0]) for k, v in picks.items() if k.endswith("|" + pos)])
+        done = len(picks) >= 40
+        phase = "final" if done else "projected"
+        names = [r["name"] for r in board["players"]]
+        rows = []
+        if done:
+            byk = {norm(x): x for x in names}
+            for i, (p, rd, k) in enumerate(pp):
+                rows.append(dict(name=byk.get(k, k.title()), pick=p, rd=rd, ep=p, class_rank=i + 1, bd=None))
+        else:
+            lad = pick_ladder(ds[ds.up.notna()], pos)
+            ranked = sorted([r for r in board["players"] if r.get("rank")], key=lambda r: r["rank"])
+            rest = [r for r in board["players"] if not r.get("rank")]
+            prev = 0
+            for i, r in enumerate(ranked + rest):
+                ep = float(r["rank"]) if r.get("rank") else max(lad[i] if i < len(lad) else UNDRAFTED, prev + 1)
+                ep = min(ep, UNDRAFTED); prev = ep
+                rows.append(dict(name=r["name"], pick=None, rd=None, ep=ep, class_rank=i + 1, bd=r.get("rank")))
+        rs = rec_share_current(C, [r["name"] for r in rows]) if "rs" in cfg["cols"] else {}
+        for r in rows:
+            r.update(pos=pos, yr=C, rs=rs.get(r["name"]), up=np.nan, safe=np.nan, b2s=np.nan, st="final" if done else "proj")
+        w = pd.concat([w, pd.DataFrame(rows)], ignore_index=True)
+    w["log_pick"] = np.log(w.ep.astype(float))
+    w = w.reset_index(drop=True)
+    X = w[cfg["cols"]].astype(float).values
+    b2 = np.where(w.yr <= w[w.b2s.notna()].yr.max(), np.log1p(w.b2s.fillna(0)), np.nan) if w.b2s.notna().any() else np.full(len(w), np.nan)
+    b2 = np.where(w.up.notna(), b2, np.nan)
+    yrs = w.yr.values.astype(int)
+    settled = w.up.notna().values
+    ys = [w[cfg["head"][0]].astype(float).values, w[cfg["second"][0]].astype(float).values]
+    ph, p2 = np.full(len(w), np.nan), np.full(len(w), np.nan)
+    for yr in sorted(set(yrs[settled])):
+        te = settled & (yrs == yr)
+        (a, b), _, _, _ = calibrated(X, b2, yrs, ys, settled & (yrs != yr), te)
+        ph[te], p2[te] = a, b
+    U = ~settled
+    if U.any():
+        (a, b), m, s, cal = calibrated(X, b2, yrs, ys, settled, U)
+        ph[U], p2[U] = a, b
+    else:
+        _, m, s, cal = calibrated(X, b2, yrs, ys, settled, settled)
+    w["ph"], w["p2"] = ph, p2
+    w["oof"] = settled.astype(int)
+    w.loc[settled, "st"] = "oof"
+    w.loc[U & (w.st.fillna("") == ""), "st"] = "fit"
+    lcs = date.today().year - (1 if date.today().month >= 3 else 2)
+    SC = season_counts(2011, lcs, cfg["marks"], cfg["tep"])
+    w["sc6"] = [SC.get(g, [0] * 6) if isinstance(g, str) else [0] * 6 for g in w.gsis]
+    TT = TE_TIERS if pos == "TE" else TIERS
+    pend = (w.st == "proj") & w.bd.isna()   # no big-board rank: no odds or tier until one is added
+    w.loc[pend, ["ph", "p2"]] = np.nan
+    w["tier"] = w.ph.map(lambda p: None if pd.isna(p) else next((t["name"] for t in TT if p >= t["min"]), "Longshot"))
+    w = w.sort_values(["yr", "ep", "class_rank"], na_position="last")
+    assert not w.duplicated(["name", "yr"]).any()
+    r1 = lambda v: None if pd.isna(v) else round(float(v), 1)
+    ri = lambda v: None if pd.isna(v) else int(v)
+    last_b2s = int(w[w.b2s.notna()].yr.max()) if w.b2s.notna().any() else None
+    rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.rs * 100) if not pd.isna(r.rs) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
+             r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, ri(r.ht), ri(r.wt)] for r in w.itertuples()]
+    out = dict(version=f"{pos.lower()}-v1 {date.today().isoformat()}", pos=pos,
+               head=cfg["head"][1], second=cfg["second"][1], marks=cfg["marks"], b2m=cfg["b2m"], tep=cfg["tep"], last_b2s=last_b2s,
+               model=dict(cols=cfg["cols"], coef=np.round(m.coef_, 4).tolist(), intercept=round(float(m.intercept_), 4), mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
+                          calib={cfg["head"][0]: cal[0], cfg["second"][0]: cal[1]},
+                          note="ridge (alpha 5) on log(1 + best 2-yr avg), calibrated to odds by a logistic on held-out scores; refit from settled classes on every run"),
+               current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
+               tiers=TT, fields=FIELDS, rows=rows)
+    new = json.dumps(out, separators=(",", ":"), allow_nan=False)   # a NaN would break the page's JSON parse
+    f = P("data", f"predraft-{pos.lower()}.json")
+    old = open(f).read() if os.path.exists(f) else ""
+    strip = lambda s: re.sub(r'"version":"[^"]*",', "", s)
+    if strip(old) == strip(new):
+        print(f"{pos}: no change."); return
+    open(f, "w").write(new)
+    cur = w[w.yr == C].sort_values("ph", ascending=False); graded = cur[cur.ph.notna()]
+    print(f"{pos}: wrote {len(rows)} rows; class {C} {phase}: {len(graded)} graded, {int(cur.ph.isna().sum())} waiting for a board rank" + (": " + ", ".join(f"{r.name} {r.ph:.0f}%" for r in graded.head(6).itertuples()) if len(graded) else ""))
+
+
+def main():
+    ds = pd.read_csv(P("data", "predraft_dataset.csv"))
+    drafted = json.load(open(P("draft_latest.json"))) if os.path.exists(P("draft_latest.json")) else {}
+    for pos in sys.argv[1:] or ["RB", "TE"]:
+        build(pos, ds, drafted)
+
+
+if __name__ == "__main__":
+    main()
