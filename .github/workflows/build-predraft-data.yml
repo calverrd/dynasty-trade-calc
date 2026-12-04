@@ -1,6 +1,11 @@
 name: Build Pre-Draft Prospect Dataset
 
 on:
+  schedule:
+    # Feb 20: last season's results settle (update scripts/refresh/sheet_tiers.json from the Hit Rates sheet first)
+    # May 3: the new draft class joins (nflverse draft picks are in by then)
+    - cron: "23 9 20 2 *"
+    - cron: "23 9 3 5 *"
   workflow_dispatch:
     inputs:
       mode:
@@ -32,16 +37,20 @@ jobs:
         run: pip install pandas numpy pyarrow scikit-learn openpyxl
 
       - name: Discover college data sources
-        if: inputs.mode == 'discover'
+        if: github.event_name != 'schedule' && inputs.mode == 'discover'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/predraft/discover.py | tee predraft_discover.txt
 
       - name: Build dataset and validation report
-        if: inputs.mode == 'build'
+        if: github.event_name == 'schedule' || inputs.mode == 'build'
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/predraft/build.py
+
+      - name: Re-grade the WR Prospect Model on the new dataset
+        if: github.event_name == 'schedule' || inputs.mode == 'build'
+        run: python scripts/predraft/wr_model.py
 
       - name: Commit outputs
         run: |
@@ -51,6 +60,6 @@ jobs:
           [ -f predraft_discover.txt ] && mv predraft_discover.txt data/predraft_discover.txt
           git add data/ || true
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
-          git commit -m "Pre-draft data: ${{ inputs.mode }} ($(date -u +%F))"
+          git commit -m "Pre-draft data: ${{ inputs.mode || 'build' }} ($(date -u +%F))"
           git pull --rebase origin main
           git push origin HEAD:main
