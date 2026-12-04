@@ -1,7 +1,10 @@
-name: WR Prospect Model
+name: Prospect Models (WR / RB / TE / QB)
 
-# Re-grades the WR Prospect Model (data/predraft-wr.json, Profile Buckets tab) whenever its inputs change:
-#   data/wr-board.json      projected draft capital for the upcoming class (consensus big board, updated by hand)
+# Re-grades the Prospect Models (data/predraft-wr.json, -rb, -te, -qb; Profile Buckets tab)
+# whenever their inputs change:
+#   data/wr-board.json, rb-board.json, te-board.json, qb-board.json   projected draft capital for the upcoming class (consensus
+#                           big board, updated by hand)
+#   data/rb-rs.csv, qb-cs.csv   RB reception share and QB carry share history
 #   draft_latest.json       real picks once the draft happens (written daily by Update KeepTradeCut Values)
 #   data/predraft_dataset.csv  history + outcomes (rebuilt Feb 20 and May 3 by Build Pre-Draft Prospect Dataset)
 # Commits only when the grades change.
@@ -11,7 +14,7 @@ on:
     - cron: "41 12 * * *"
   push:
     branches: [main]
-    paths: ["data/wr-board.json"]
+    paths: ["data/wr-board.json", "data/rb-board.json", "data/te-board.json", "data/qb-board.json", "data/rb-rs.csv", "data/qb-cs.csv"]
   workflow_dispatch:
 
 permissions:
@@ -44,15 +47,23 @@ jobs:
           key: wrm-${{ github.run_id }}
           restore-keys: wrm-
 
-      - name: Grade
+      - name: Grade WRs
         run: python scripts/predraft/wr_model.py
+
+      - name: Grade RBs and TEs
+        continue-on-error: true   # a failure here never blocks the WR grades
+        run: python scripts/predraft/rbte_model.py
+
+      - name: Grade QBs
+        continue-on-error: true
+        run: python scripts/predraft/qb_model.py
 
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/predraft-wr.json
+          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
-          git commit -m "WR Prospect Model: re-grade ($(date -u +%F))"
+          git commit -m "Prospect Models: re-grade ($(date -u +%F))"
           git pull --rebase origin main
           git push origin HEAD:main
