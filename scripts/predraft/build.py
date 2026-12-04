@@ -27,7 +27,13 @@ def say(*a):
 
 NFLV = "https://github.com/nflverse/nflverse-data/releases/download"
 SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
-FIRST, LAST_SETTLED, LAST = int(os.environ.get("PD_FIRST", "2011")), 2024, 2026
+# Classes roll forward by date: the last completed NFL season ends in February; a new draft class joins in May
+from datetime import date as _date
+_T = _date.today()
+_LCS = _T.year - (1 if _T.month >= 3 else 2)              # last completed NFL season (2025 in Dec 2026)
+FIRST = int(os.environ.get("PD_FIRST", "2011"))
+LAST_SETTLED = int(os.environ.get("PD_SETTLED", _LCS - 1))  # classes with 2+ seasons count as settled (2024 in Dec 2026)
+LAST = int(os.environ.get("PD_LAST", _T.year if _T.month >= 5 else _T.year - 1))   # newest draft class in the pool
 POSS = ("WR", "RB", "TE")
 UP = {"WR": 14, "RB": 15, "TE": 17}
 
@@ -128,13 +134,13 @@ for r in df.itertuples():
         safe.append(1 if b >= 12 else 0); up.append(1 if b >= UP[r.pos] else 0); src.append("nflverse")
 df["safe"], df["up"], df["outcome_src"] = safe, up, src
 def b2s(g, yr):
-    if not isinstance(g, str) or yr > 2023:
+    if not isinstance(g, str) or yr > LAST_SETTLED - 1:   # needs three seasons
         return np.nan
     v = sorted([PPG17.get((g, yr + k), 0.0) for k in range(3)], reverse=True)
     return (v[0] + v[1]) / 2
 df["b2s"] = [b2s(g, y) for g, y in zip(df.gsis, df.yr)]
 # undrafted / unmatched with no NFL id: 0 if the class is complete
-df.loc[df.b2s.isna() & (df.yr <= 2023), "b2s"] = 0.0
+df.loc[df.b2s.isna() & (df.yr <= LAST_SETTLED - 1), "b2s"] = 0.0
 st = df[df.yr <= LAST_SETTLED]
 say(f"\nOutcomes 2015-{LAST_SETTLED}: {len(st)} players; source: {st.outcome_src.value_counts().to_dict()}; "
     f"safe rate {st.safe.mean():.1%}, upside rate {st.up.mean():.1%}")
