@@ -5,7 +5,8 @@ The Prospects tab (prospects.html) and the Draft Board read one consensus big bo
 rank, top 100): `const BOARD = {...}` and `BOARD_DATE` in prospects.html. data/wr-board.json already carries those
 ranks; data/qb-board.json, rb-board.json and te-board.json didn't, so every 2027 QB / RB / TE stayed "Pending" in the
 Prospect Models. This copies the overall rank into each player's `rank` where it is empty. A rank someone typed into the
-board file by hand is never overwritten; players outside the consensus top 100 stay unranked (Pending).
+board file by hand is never overwritten. Ranks this script copied are tagged "rank_src": "consensus" and follow the board:
+updated when the consensus rank moves, cleared back to unranked (Pending) when a player drops out of the top 100.
 
 prospects.html is only read (it stays frozen until the Jan 11 audit). The Prospect Models workflow runs this before
 grading, so a new consensus board on the Prospects tab reaches the models the same day.
@@ -36,19 +37,25 @@ def main():
         path = os.path.join(ROOT, "data", f"{pos}-board.json")
         b = json.load(open(path))
         added = []
+        cleared = []
         for p in b.get("players", []):
             r = board.get(norm(p.get("name")))
-            if r and not p.get("rank"):
-                p["rank"] = int(r)
+            if p.get("rank_src") == "consensus":   # a rank this script copied earlier: follow the board, or clear it
+                if r and int(r) != p.get("rank"):
+                    p["rank"] = int(r); added.append(f"{p['name']} #{r}")
+                elif not r:
+                    p["rank"] = None; p.pop("rank_src", None); cleared.append(p["name"])
+            elif r and not p.get("rank"):            # empty: copy it and mark it as synced (hand-typed ranks have no rank_src)
+                p["rank"] = int(r); p["rank_src"] = "consensus"
                 added.append(f"{p['name']} #{r}")
         ranked = sum(1 for p in b.get("players", []) if p.get("rank"))
         if ranked:
             b["source"] = (f"NFL Mock Draft Database consensus big board (top 100, via the Prospects tab, {date}); "
                            f"{pos.upper()}s not on it keep the Prospects tab's order")
-        if added:
+        if added or cleared:
             json.dump(b, open(path, "w"), indent=1, ensure_ascii=False)
             open(path, "a").write("\n")
-        print(f"{pos}: {len(added)} ranks added ({ranked} ranked of {len(b.get('players', []))})" + (": " + ", ".join(added[:8]) if added else ""))
+        print(f"{pos}: {len(added)} ranks added / updated, {len(cleared)} cleared ({ranked} ranked of {len(b.get('players', []))})" + (": " + ", ".join(added[:8]) if added else ""))
 
 
 if __name__ == "__main__":
