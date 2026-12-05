@@ -203,6 +203,9 @@ for pos in ["WR", "RB", "TE"]:
     if sm:
         a, b = held_out(H, N, (H.best >= sm).astype(int).values)
         H["p12"], N["p12"] = a, b
+        # (Dec 2026 audit) separate fits can put the hit odds above the starter odds (86 rows, e.g. Breece Hall 2022
+        # 73.6 vs 68.4): a hit season is a starter season, so cap the hit odds at the starter odds
+        H["p"], N["p"] = np.minimum(H.p, H.p12), np.minimum(N.p, N.p12)
     a, b = held_out(H, N, H.best.values.astype(float), "median")
     H["proj"], N["proj"] = a, b
     A = pd.concat([H, N], ignore_index=True)
@@ -248,5 +251,5 @@ for pos in ["WR", "RB", "TE"]:
     print(f"{pos}: hit {hm}+, trained {int(H.yr.min())}-{int(H.yr.max())} ({out['pos'][pos]['n_train']} players), proj PPG MAE {proj_mae}; "
           f"season-end tiers " + " ".join(f"{t['t']} n={t['n']} >{hm}={t['over'][MARKS.index(hm) if hm in MARKS else 2]}%" for t in tiers))
 with open(OUT, "w") as f:
-    json.dump(out, f, separators=(",", ":"))
+    json.dump(out, f, separators=(",", ":"), allow_nan=False)
 print(f"Wrote {OUT}: season {CUR} through week {THROUGH}")
