@@ -8056,7 +8056,7 @@
           <td class="px-2 py-1.5">${tierCell(p)}</td>
           ${live ? '' : `<td class="px-2 py-1.5 text-right tabular-nums">${p.best != null ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${p.best >= D.mark ? 'bg-[#1f9e3a] text-white' : 'bg-[#e3e6eb] dark:bg-[#2a3039]'}">${p.best.toFixed(1)}</span>` : p.y2 != null ? `<span class="${sub} text-[10px]">Y2 ${p.y2.toFixed(1)}, Y3 pending</span>` : `<span class="${sub} text-[10px]">pending</span>`}</td>`}</tr>`;
       }).join('');
-      const tt = P.tiers, tr = tt.map((t, i) => { const [, lo, hi] = D.tiers[i]; return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]"><td class="px-2 py-1"><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${Y2_TIER[t.t]}">${t.t}</span> <span class="${sub} text-[10px]">${hi >= 100 ? lo + '%+' : lo + '–' + hi + '%'}</span></td><td class="px-2 py-1 text-right tabular-nums ${sub}">${t.n}</td>${t.over.map(v => `<td class="px-2 py-1 text-right tabular-nums">${v == null ? '—' : Math.round(v) + '%'}</td>`).join('')}</tr>`; }).join('');
+      const tt = P.tiers, tr = tt.map((t, i) => { const [, lo, hi] = D.tiers[i]; return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]"><td class="px-2 py-1 whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${Y2_TIER[t.t]}">${t.t}</span> <span class="${sub} text-[10px]">${hi >= 100 ? lo + '%+' : lo + '–' + hi + '%'}</span></td><td class="px-2 py-1 text-right tabular-nums ${sub}">${t.n}</td>${t.over.map(v => `<td class="px-2 py-1 text-right tabular-nums font-semibold"${v == null ? '' : ` data-heat${heatStyle(v / 100)}`}>${v == null ? '—' : Math.round(v) + '%'}</td>`).join('')}</tr>`; }).join('');
       host.innerHTML = `<div class="${card} p-3 sm:p-4">
         <div class="flex flex-wrap items-center gap-2 mb-1">
           <h3 class="text-sm sm:text-base font-extrabold">Year 2 odds · ${pos}</h3>
@@ -8070,7 +8070,7 @@
         <tbody>${body || `<tr><td colspan="10" class="p-3 ${sub}">No ${pos}s in this class.</td></tr>`}</tbody></table></div>
         <details class="mt-2"><summary class="cursor-pointer text-[11px] font-bold">How the season-end tiers have done (${P.classes[0]}–${P.classes[1]} classes, held out)</summary>
           <div class="overflow-x-auto"><table class="text-xs mt-1"><thead><tr>${th('', 'Tier')}${th('', 'n', 1)}${D.marks.map(m => th('', `>${m}`, 1)).join('')}</tr></thead><tbody>${tr}</tbody></table></div>
-          <p class="text-[10px] ${sub} mt-1">Share whose best Year 2–3 season (${unit}, 8+ games) beat each mark. Players with 5 or fewer rookie games are left out.</p></details>
+          <p class="text-[10px] ${sub} mt-1">Same color scale as the Profile Buckets matrix (0% red → 50% yellow → 100% green). Share whose best Year 2–3 season (${unit}, 8+ games) beat each mark. Players with 5 or fewer rookie games are left out.</p></details>
       </div>`;
       host.querySelector('.y2-year').onchange = e => { Y2.yr = Number(e.target.value); renderY2(pos); };
       host.querySelectorAll('[data-y2sort]').forEach(el => { el.onclick = () => { Y2.sort = el.dataset.y2sort; renderY2(pos); }; });
