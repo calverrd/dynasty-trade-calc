@@ -1,12 +1,12 @@
 {
  "season": 2027,
  "updated": "2026-12-04",
- "source": "Prospects tab order (no consensus big-board ranks yet)",
+ "source": "NFL Mock Draft Database consensus big board (top 100, via the Prospects tab, Nov 24, 2026); RBs not on it keep the Prospects tab's order",
  "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "Jadan Baugh",
-   "rank": null
+   "rank": 25
   },
   {
    "name": "J'Koby Williams",
@@ -14,15 +14,15 @@
   },
   {
    "name": "Wayshawn Parker",
-   "rank": null
+   "rank": 97
   },
   {
    "name": "Ahmad Hardy",
-   "rank": null
+   "rank": 86
   },
   {
    "name": "Kewan Lacy",
-   "rank": null
+   "rank": 57
   },
   {
    "name": "Jahiem White",
@@ -30,7 +30,7 @@
   },
   {
    "name": "Dylan Riley",
-   "rank": null
+   "rank": 95
   },
   {
    "name": "Antwan Raymond",
@@ -42,7 +42,7 @@
   },
   {
    "name": "Isaac Brown",
-   "rank": null
+   "rank": 92
   },
   {
    "name": "Cameron Dickey",

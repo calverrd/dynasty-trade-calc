@@ -1,12 +1,12 @@
 {
  "season": 2027,
  "updated": "2026-12-04",
- "source": "Prospects tab order (no consensus big-board ranks yet)",
+ "source": "NFL Mock Draft Database consensus big board (top 100, via the Prospects tab, Nov 24, 2026); QBs not on it keep the Prospects tab's order",
  "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "CJ Carr",
-   "rank": null
+   "rank": 7
   },
   {
    "name": "Michael Hawkins Jr",
@@ -18,7 +18,7 @@
   },
   {
    "name": "Drew Mestemaker",
-   "rank": null
+   "rank": 3
   },
   {
    "name": "Brad Jackson",
@@ -34,7 +34,7 @@
   },
   {
    "name": "Darian Mensah",
-   "rank": null
+   "rank": 9
   },
   {
    "name": "Aaron Philo",
@@ -54,7 +54,7 @@
   },
   {
    "name": "Dante Moore",
-   "rank": null
+   "rank": 23
   },
   {
    "name": "Conner Weigman",
@@ -66,7 +66,7 @@
   },
   {
    "name": "Arch Manning",
-   "rank": null
+   "rank": 16
   },
   {
    "name": "Avery Johnson",
@@ -90,7 +90,7 @@
   },
   {
    "name": "Trinidad Chambliss",
-   "rank": null
+   "rank": 21
   },
   {
    "name": "Aidan Chiles",
@@ -98,11 +98,11 @@
   },
   {
    "name": "Brendan Sorsby",
-   "rank": null
+   "rank": 85
   },
   {
    "name": "Jayden Maiava",
-   "rank": null
+   "rank": 64
   },
   {
    "name": "Austin Simmons",
@@ -126,7 +126,7 @@
   },
   {
    "name": "LaNorris Sellers",
-   "rank": null
+   "rank": 32
   },
   {
    "name": "Jackson Arnold",
