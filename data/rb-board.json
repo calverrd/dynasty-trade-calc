@@ -6,7 +6,8 @@
  "players": [
   {
    "name": "Jadan Baugh",
-   "rank": 25
+   "rank": 25,
+   "rank_src": "consensus"
   },
   {
    "name": "J'Koby Williams",
@@ -14,15 +15,18 @@
   },
   {
    "name": "Wayshawn Parker",
-   "rank": 97
+   "rank": 97,
+   "rank_src": "consensus"
   },
   {
    "name": "Ahmad Hardy",
-   "rank": 86
+   "rank": 86,
+   "rank_src": "consensus"
   },
   {
    "name": "Kewan Lacy",
-   "rank": 57
+   "rank": 57,
+   "rank_src": "consensus"
   },
   {
    "name": "Jahiem White",
@@ -30,7 +34,8 @@
   },
   {
    "name": "Dylan Riley",
-   "rank": 95
+   "rank": 95,
+   "rank_src": "consensus"
   },
   {
    "name": "Antwan Raymond",
@@ -42,7 +47,8 @@
   },
   {
    "name": "Isaac Brown",
-   "rank": 92
+   "rank": 92,
+   "rank_src": "consensus"
   },
   {
    "name": "Cameron Dickey",
