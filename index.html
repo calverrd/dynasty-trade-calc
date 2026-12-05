@@ -44,6 +44,8 @@
     @media (max-width: 639px) { header.hdr-compact [data-hdr-extra] { display: none !important; } }
     /* value settings row: folded to one line (the FantasyCalc / KTC attribution always stays visible) */
     #valBar.vals-folded > :not(.vals-keep) { display: none !important; }
+    #valBar.vals-folded { flex-direction: column; align-items: flex-start; gap: 2px; }
+    @media (min-width: 640px) { #valBar { max-width: 620px; } }
     /* Phones: the header is fixed and the page keeps its full height as padding, so collapsing it never moves the page
        (in-flow, the ~200px collapse shoved content up, the scroll fell back under the threshold and it snapped open again) */
     @media (max-width: 639px) { header { position: fixed !important; top: 0; left: 0; right: 0; } body { padding-top: var(--hdr-full, 0px); } }
@@ -84,6 +86,33 @@
           </div>
         </div>
 
+        <div id="valBar" data-hdr-extra class="flex flex-wrap items-center gap-2 text-xs sm:mr-auto sm:ml-3">
+          <button type="button" id="valToggle" class="vals-keep inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px] font-semibold cursor-pointer" aria-expanded="false" aria-controls="valBar" title="Show or hide the value settings">
+            <span id="valToggleIco">▸</span><span id="valSummary">Value settings</span>
+          </button>
+          <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]">
+            <button type="button" data-src="blend" class="src-btn px-2 py-1 font-semibold cursor-pointer">Blend</button>
+            <button type="button" data-src="ktc" class="src-btn px-2 py-1 font-semibold cursor-pointer">KTC</button>
+            <button type="button" data-src="fc" class="src-btn px-2 py-1 font-semibold cursor-pointer">FC</button>
+          </div>
+          <!-- Attribution (FantasyCalc API terms: a visible FantasyCalc link near the data, in the static HTML) -->
+          <span class="vals-keep text-[11px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">Values: <a href="https://keeptradecut.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">FantasyCalc</a></span>
+          <label id="blendWrap" class="flex items-center gap-1.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
+            <span>KTC <strong id="blendLbl" class="text-[#111827] dark:text-white">50%</strong></span>
+            <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
+          </label>
+          <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
+            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto starts from a default for each value source (KTC ×1.00, Blend ×0.50, FC ×0.15) and moves toward your league's recent trades as more uneven trades come in. Blend's Auto never goes below ×0.40 (×0.50 in leagues that start 8 or fewer).">
+              <span>Value adj. <strong id="adjLbl" class="text-[#111827] dark:text-white">×1.00</strong></span>
+              <input id="adjSlider" type="range" min="0" max="1.5" step="0.05" value="1" class="w-16 accent-blue-600 cursor-pointer" />
+            </label>
+            <span id="adjNote" class="text-[10px]"></span>
+          </span>
+          <label class="flex items-center gap-1.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]" title="A trade within this % gap is graded Fair">
+            <span>Fair ±<strong id="fairLbl" class="text-[#111827] dark:text-white">5%</strong></span>
+            <input id="fairSlider" type="range" min="2" max="15" step="1" value="5" class="w-14 accent-blue-600 cursor-pointer" />
+          </label>
+        </div>
         <div data-hdr-extra class="flex items-center gap-1.5 flex-wrap">
           <select id="leagueSel" aria-label="Select Sleeper League"
             class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[190px] sm:max-w-[230px] truncate cursor-pointer">
@@ -118,33 +147,6 @@
           <a href="#about" data-tab="about" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">How it works</a>
         </nav>
 
-        <div id="valBar" data-hdr-extra class="flex flex-wrap items-center gap-2 text-xs">
-          <button type="button" id="valToggle" class="vals-keep inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px] font-semibold cursor-pointer" aria-expanded="false" aria-controls="valBar" title="Show or hide the value settings">
-            <span id="valToggleIco">▸</span><span id="valSummary">Value settings</span>
-          </button>
-          <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]">
-            <button type="button" data-src="blend" class="src-btn px-2 py-1 font-semibold cursor-pointer">Blend</button>
-            <button type="button" data-src="ktc" class="src-btn px-2 py-1 font-semibold cursor-pointer">KTC</button>
-            <button type="button" data-src="fc" class="src-btn px-2 py-1 font-semibold cursor-pointer">FC</button>
-          </div>
-          <!-- Attribution (FantasyCalc API terms: a visible FantasyCalc link near the data, in the static HTML) -->
-          <span class="vals-keep text-[11px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">Values: <a href="https://keeptradecut.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">FantasyCalc</a></span>
-          <label id="blendWrap" class="flex items-center gap-1.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
-            <span>KTC <strong id="blendLbl" class="text-[#111827] dark:text-white">50%</strong></span>
-            <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
-          </label>
-          <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
-            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto starts from a default for each value source (KTC ×1.00, Blend ×0.50, FC ×0.15) and moves toward your league's recent trades as more uneven trades come in. Blend's Auto never goes below ×0.40 (×0.50 in leagues that start 8 or fewer).">
-              <span>Value adj. <strong id="adjLbl" class="text-[#111827] dark:text-white">×1.00</strong></span>
-              <input id="adjSlider" type="range" min="0" max="1.5" step="0.05" value="1" class="w-16 accent-blue-600 cursor-pointer" />
-            </label>
-            <span id="adjNote" class="text-[10px]"></span>
-          </span>
-          <label class="flex items-center gap-1.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]" title="A trade within this % gap is graded Fair">
-            <span>Fair ±<strong id="fairLbl" class="text-[#111827] dark:text-white">5%</strong></span>
-            <input id="fairSlider" type="range" min="2" max="15" step="1" value="5" class="w-14 accent-blue-600 cursor-pointer" />
-          </label>
-        </div>
       </div>
     </div>
   </header>
