@@ -42,6 +42,8 @@
     .dark .pos-PICK { background: rgba(139, 92, 246, 0.22); color: #a78bfa; }
     /* Phones: once you scroll, the header keeps only the title row and the tabs (league, source and sliders come back at the top) */
     @media (max-width: 639px) { header.hdr-compact [data-hdr-extra] { display: none !important; } }
+    /* value settings row: folded to one line (the FantasyCalc / KTC attribution always stays visible) */
+    #valBar.vals-folded > :not(.vals-keep) { display: none !important; }
     /* Phones: the header is fixed and the page keeps its full height as padding, so collapsing it never moves the page
        (in-flow, the ~200px collapse shoved content up, the scroll fell back under the threshold and it snapped open again) */
     @media (max-width: 639px) { header { position: fixed !important; top: 0; left: 0; right: 0; } body { padding-top: var(--hdr-full, 0px); } }
@@ -116,14 +118,17 @@
           <a href="#about" data-tab="about" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">How it works</a>
         </nav>
 
-        <div data-hdr-extra class="flex flex-wrap items-center gap-2 text-xs">
+        <div id="valBar" data-hdr-extra class="flex flex-wrap items-center gap-2 text-xs">
+          <button type="button" id="valToggle" class="vals-keep inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px] font-semibold cursor-pointer" aria-expanded="false" aria-controls="valBar" title="Show or hide the value settings">
+            <span id="valToggleIco">▸</span><span id="valSummary">Value settings</span>
+          </button>
           <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]">
             <button type="button" data-src="blend" class="src-btn px-2 py-1 font-semibold cursor-pointer">Blend</button>
             <button type="button" data-src="ktc" class="src-btn px-2 py-1 font-semibold cursor-pointer">KTC</button>
             <button type="button" data-src="fc" class="src-btn px-2 py-1 font-semibold cursor-pointer">FC</button>
           </div>
           <!-- Attribution (FantasyCalc API terms: a visible FantasyCalc link near the data, in the static HTML) -->
-          <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">Values: <a href="https://keeptradecut.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">FantasyCalc</a></span>
+          <span class="vals-keep text-[11px] text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap">Values: <a href="https://keeptradecut.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">KeepTradeCut</a> + <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="font-semibold underline hover:text-blue-600">FantasyCalc</a></span>
           <label id="blendWrap" class="flex items-center gap-1.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
             <span>KTC <strong id="blendLbl" class="text-[#111827] dark:text-white">50%</strong></span>
             <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
@@ -1815,6 +1820,14 @@
       try { if (ROOKIE_TABS.includes(st.tab)) renderRookieOdds(); } catch (e) {}
     }
 
+    // value settings row: folded by default to save header space; remembered per browser
+    (function valFold() {
+      const bar = document.getElementById('valBar'), btn = document.getElementById('valToggle'); if (!bar || !btn) return;
+      let open = false; try { open = localStorage.getItem('dtv_vals_open') === '1'; } catch (e) {}
+      const apply = () => { bar.classList.toggle('vals-folded', !open); btn.setAttribute('aria-expanded', String(open)); document.getElementById('valToggleIco').textContent = open ? '▾' : '▸'; };
+      btn.addEventListener('click', () => { open = !open; try { localStorage.setItem('dtv_vals_open', open ? '1' : '0'); } catch (e) {} apply(); });
+      apply();
+    })();
     function save() {
       try {
         localStorage.setItem(STATE_KEY, JSON.stringify({
@@ -6451,6 +6464,8 @@
       if (as) as.value = st.adj;
       const fl = document.getElementById('fairLbl');
       if (fl) fl.textContent = `${st.fair}%`;
+      const vs = document.getElementById('valSummary');
+      if (vs) vs.textContent = `${st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase()} · adj ${st.adjAuto ? 'Auto ' : ''}×${Number(st.adj).toFixed(2)} · Fair ±${st.fair}%`;
       const fs = document.getElementById('fairSlider');
       if (fs) fs.value = st.fair;
       const wt = document.getElementById('btnWaiverTrend');
@@ -8159,6 +8174,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 4', 'Header: the value settings row (Blend / KTC / FC, KTC %, Value adj., Fair ±) folds to one line showing the current settings; tap it to open. Profile Buckets Compare now runs on the new models: Prospect Model odds at every position (QB adds elite 24+), statistical comps, model inputs and tier rates for WR / RB / TE / QB, and a Year 2 odds strip; rookies are ranked by Year 2 odds once they have 2+ games (before that by the Prospect Model). The legacy Weeks 1–4 usage strip is gone from Compare.'],
       ['Dec 4', 'Rookies (WR / RB / TE tabs): new Year 2 odds card on top: the chance of a 12+ PPG season in Year 2 or Year 3 (the rookie year never counts), updated after every game from Game 4. RB uses the prospect model\'s odds + PPG to date (beat the old inputs on every held-out class test, 2011–2023); WR and TE use the old inputs refit to this target. Season-end tiers A–D lock after Week 18, with how past tiers did. The Game 4 model (12+ in Years 1–3) is unchanged and folded below it until the Jan 11 audit.'],
       ['Dec 4', 'Profile Buckets: the Draft class table has a Tier view: pick a tier to list every player the models put in it, all draft classes, with odds, profile and outcome, plus the tier\'s hit rate Every column header sorts (tap again to flip, a third time to reset).'],
       ['Dec 4', 'Profile Buckets: tapping a WR, RB, TE or QB now shows Statistical Comps in place of the legacy bucket\'s Range of Outcomes list: the 3 past players at his position (drafted 2011–2023) whose pre-draft profile is closest on the prospect model\'s inputs (draft slot weighted most, plus the model\'s production input and size), each with his best two of Years 1–3 averaged. Tap a comp to open him.'],
