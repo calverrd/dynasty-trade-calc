@@ -2855,61 +2855,9 @@
       if (LEAGUE) Object.entries(LEAGUE.players).forEach(([n, o]) => { leagueKey[n.replace(/[^a-z]/g, '')] = o; });
       if (LEAGUE && LEAGUE.playersPos) Object.entries(LEAGUE.playersPos).forEach(([k, o]) => { const [ps, n] = k.split('|'); leagueKeyPos[`${ps}|${letterKey(n)}`] = o; });
       if (bm.id) renderBucketModal();
-      renderMine();
       renderMatrix();
       try { renderWRM(); if (wm.tier) renderWRMModal(); } catch (err) {}
       if (state.modalPlayerId) { const mp = PLAYER_BY_ID.get(state.modalPlayerId); if (mp) document.getElementById('modalDraftYear').innerHTML = `Draft Class: ${mp.year}${ownerBadge(mp)}`; }
-    }
-    // My roster (Dec 2026, model): your players grouped by prospect-model tier, with that tier's record (hit / starter
-    // only / bust, every rated class) and each player's current read from the hub's lifecycle: pre-draft odds before 2
-    // NFL games, Year 2 odds in Years 1-3 (WR / RB / TE), else his career count over the mark. Tap a tier or player to
-    // open that tier's players. Open by default on desktop, collapsed on phones; the user's own toggle sticks after that.
-    let MINE_OPEN = null;
-    const MINE_TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
-    function tierBar(hit, st, n) {
-      if (hit == null) return '<div class="basis-full text-[11px] text-slate-500 dark:text-slate-400">No rated class in this tier yet</div>';
-      const bu = Math.max(0, 100 - hit - st), seg = (v, c) => v > 0 ? `<span class="block h-full" style="width:${v}%;background:${c}"></span>` : '';
-      return `<div class="basis-full flex items-center gap-2" title="Every rated player in this tier: hit ${hit}% · starter only ${st}% · bust ${bu}% (n = ${n})">
-        <span class="h-2.5 flex-1 max-w-[14rem] rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex">${seg(hit, '#10b981')}${seg(st, '#fbbf24')}${seg(bu, '#f43f5e')}</span>
-        <span class="text-[11px] font-bold tabular-nums text-slate-700 dark:text-slate-200">${hit}% hit</span>
-        <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${st}% starter · n ${n}${n < 15 ? ' (small)' : ''}</span>
-      </div>`;
-    }
-    function mineRead(p) {
-      if (!p.tier) return { t: 'no model row', tip: 'Undrafted or a pre-2011 class: no prospect-model row' };
-      if (p.y2 != null && p.st === 'y2') return { t: `Y2 ${p.y2}% ${p.y2m}+`, tip: `Year 2 odds: ${p.y2}% chance of a ${p.y2m}+ PPG season in Year 2 or 3${p.y2t ? ` · tier ${p.y2t}` : ''}${p.thin ? ' · thin: 5 or fewer games' : ''}`, faded: p.thin };
-      if (p.st === 'pre') return { t: p.odds != null ? `pre ${p.odds}%` : 'pending', tip: `Pre-draft odds of a ${p.head}+ PPG season${p.odds == null ? ': no consensus rank yet' : ''}` };
-      return { t: `${p.car}× ${p.head}+`, tip: `Seasons over ${p.head} PPG (8+ games) since his ${p.yr} rookie year${p.early ? ' (already hit in Years 1-3)' : ''}` };
-    }
-    function renderMine() {
-      const sec = document.getElementById('mineSection');
-      if (!sec) return;
-      const mine = LEAGUE && Array.isArray(LEAGUE.mine) ? LEAGUE.mine : [];
-      if (!mine.length || !('tier' in mine[0])) { sec.classList.add('hidden'); sec.innerHTML = ''; return; }   // old hub message: nothing to show
-      sec.classList.remove('hidden');
-      if (MINE_OPEN == null) MINE_OPEN = window.innerWidth >= 640;
-      const groups = {};
-      mine.forEach(p => { const k = `${p.pos}|${p.tier || ''}`; (groups[k] = groups[k] || { pos: p.pos, tier: p.tier, ps: [], hit: p.tHit, st: p.tSt, n: p.tN }).ps.push(p); });
-      const rows = Object.values(groups), ti = t => t ? (MINE_TIERS.indexOf(t) + 1 || 9) : 99;
-      const nm = mine.filter(p => !p.tier).length;
-      const body = ['QB', 'RB', 'WR', 'TE'].map(pos => {
-        const rs = rows.filter(r => r.pos === pos).sort((a, b) => ti(a.tier) - ti(b.tier));
-        if (!rs.length) return '';
-        return `<div class="space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${pos} · ${rs.reduce((t, r) => t + r.ps.length, 0)}</div>
-          ${rs.map(r => `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1.5 border-t border-slate-100 dark:border-slate-800">
-            ${r.tier ? `<button type="button" data-wrm-tier="${esc(r.tier)}" data-wrm-pos="${pos}" class="font-bold text-xs px-1.5 py-0.5 rounded-md ${WRM_CLS[r.tier] || ''} hover:underline cursor-pointer" title="Every ${pos} in this prospect-model tier">${esc(r.tier)}</button>` : '<span class="font-bold text-xs text-slate-500 dark:text-slate-400">No model row</span>'}
-            <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${r.ps.length} player${r.ps.length === 1 ? '' : 's'}</span>
-            ${r.tier ? tierBar(r.hit, r.st, r.n) : ''}
-            <span class="basis-full sm:basis-auto flex flex-wrap gap-1">${r.ps.sort((a, b) => b.v - a.v).map(p => { const d = mineRead(p); return `<button type="button" ${r.tier ? `data-wrm-tier="${esc(r.tier)}" data-wrm-pos="${pos}"` : ''} class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 ${r.tier ? 'hover:bg-blue-500/20 cursor-pointer' : ''} ${d.faded ? 'opacity-60' : ''}" title="${esc(p.n)}: ${esc(d.tip)}">${esc(p.n)} <span class="font-normal opacity-80 tabular-nums">${esc(d.t)}</span></button>`; }).join('')}</span>
-          </div>`).join('')}</div>`;
-      }).join('');
-      sec.innerHTML = `<details id="mineDetails" ${MINE_OPEN ? 'open' : ''}>
-        <summary class="cursor-pointer select-none"><span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">My roster</span>
-          <span class="ml-1 text-xs text-slate-600 dark:text-slate-400">${mine.length} players in ${rows.length} model tiers${nm ? ` · ${nm} with no model row` : ''}${LEAGUE.league ? ` · ${esc(LEAGUE.league)}` : ''}</span></summary>
-        <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Your players by prospect-model tier. The bar is that tier's record across every rated class (green hit, amber starter only, red bust). Beside each name is his current read: <b>pre</b> = pre-draft odds (before 2 NFL games), <b>Y2</b> = Year 2 odds of a hit season in Year 2 or 3 (faded = 5 or fewer games), <b>N×</b> = seasons over the mark so far. Tap a tier or player to open that tier.</p>
-        <div class="mt-2 grid gap-3 sm:grid-cols-2">${body}</div>
-      </details>`;
-      sec.querySelector('#mineDetails').addEventListener('toggle', e => { MINE_OPEN = e.target.open; });
     }
     // owner of a sheet player in the synced league: same position first, then the name alone; any spelling variant
     function leagueOwnerKey(p) {
