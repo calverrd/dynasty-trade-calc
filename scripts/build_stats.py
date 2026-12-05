@@ -59,7 +59,12 @@ COLS = ["w", "tm", "opp",
         "tgt", "rec", "cy", "ctd", "c2", "cfd",
         "fum", "fl", "sttd",
         "ptd40", "ptd50", "rtd40", "rtd50", "ctd40", "ctd50",
-        "snp", "snpp", "tsh", "ay", "aysh", "wopr", "epa", "xfp", "rt"]
+        "snp", "snpp", "tsh", "ay", "aysh", "wopr", "epa", "xfp", "rt",
+        # (Dec 2026, appended so earlier indices never shift) ffopportunity expected components, for league-scoring
+        # parity of xFP/G on the page: expected receptions, pass TDs, INTs, rush + rec TDs (QB: pass + rush), and the
+        # passing / rushing parts of xFP. null (like xfp) when ep_weekly has no row for that player-game.
+        "rec_x", "ptd_x", "int_x", "td_x", "pxfp", "rxfp"]
+EP_COLS = ["xfp", "rec_x", "ptd_x", "int_x", "td_x", "pxfp", "rxfp"]   # written as null (not 0) when unmatched
 
 
 def get(url, path, optional=False):
@@ -282,6 +287,7 @@ def build(y):
             for r, p in zip(wk.itertuples(index=False), pos.loc[wk.index])}
 
     # snaps (PFR ids -> gsis)
+    snap_cov = set()
     try:
         sn = pd.read_csv(f"{RAW}/snap_counts_{y}.csv", low_memory=False)
         sn = sn[sn.game_type == "REG"].merge(pfr2gsis, left_on="pfr_player_id", right_on="pfr_id", how="inner")
@@ -314,6 +320,7 @@ def build(y):
                 meta.setdefault(g, (pname.get(g) or nm, p))
             print(f"  {y}: added {len(extra)} games played with no box-score stats (0 targets / carries)")
         d = d.merge(sn, on=["id", "w"], how="left")
+        snap_cov = set(zip(raw_sn.team.replace(TEAM), raw_sn.week.astype(int)))   # team-weeks with snap counts
     except FileNotFoundError:
         d["snp"], d["snpp"] = 0, 0
 
@@ -360,6 +367,15 @@ def build(y):
         d["fum"] = d.fum_p.fillna(0)
         d["fl"] = d.fl_p.fillna(0)
         d = d.drop(columns=["fum_p", "fl_p"])
+    # (Dec 2026) Special-teams-only appearances: the weekly stats list some players with no offensive snap and nothing
+    # that scores (returners, coverage players). They aren't offensive games, so they'd cut xFP/G, PPG and every
+    # per-game rate (2026: 199 rows, e.g. Max Hurleman Week 12). Dropped only where snap counts exist for that
+    # team-week (snap files can lag Monday night; then every row is kept). A return fumble lost or return TD keeps the row.
+    zero = d[["att", "car", "tgt", "rec", "py", "ry", "cy", "ptd", "rtd", "ctd", "int", "fl", "sttd"]].fillna(0).abs().sum(axis=1).eq(0)
+    ghost = d.snp.fillna(0).eq(0) & zero & pd.Series([(t, w) in snap_cov for t, w in zip(d.tm, d.w)], index=d.index)
+    if ghost.any():
+        print(f"  {y}: dropped {int(ghost.sum())} special-teams-only rows (0 offensive snaps, nothing scored)")
+        d = d[~ghost].copy()
 
     # routes (past seasons): participation offense players on dropbacks
     if drop is not None and FINAL.get(y):
@@ -377,21 +393,36 @@ def build(y):
         ep = pd.read_csv(ep_path, low_memory=False)
         xcol = next((c for c in ("total_fantasy_points_exp", "fantasy_points_ppr_exp") if c in ep.columns), None)
         if xcol and "player_id" in ep.columns and "week" in ep.columns:
-            ep = ep[["player_id", "week", xcol]].rename(columns={"player_id": "id", "week": "w", xcol: "xfp"})
-            ep["w"] = pd.to_numeric(ep.w, errors="coerce")
-            d = d.merge(ep.dropna(subset=["w"]).astype({"w": int}).drop_duplicates(["id", "w"]), on=["id", "w"], how="left")
+            e = ep[["player_id", "week"]].rename(columns={"player_id": "id", "week": "w"})
+            e["xfp"] = pd.to_numeric(ep[xcol], errors="coerce")
+            ecol = lambda c: pd.to_numeric(ep[c], errors="coerce").fillna(0) if c in ep.columns else 0.0
+            e["rec_x"], e["ptd_x"], e["int_x"] = ecol("receptions_exp"), ecol("pass_touchdown_exp"), ecol("pass_interception_exp")
+            qb = ep["position"].eq("QB") if "position" in ep.columns else False
+            e["td_x"] = ecol("rush_touchdown_exp") + ecol("rec_touchdown_exp") + (ecol("pass_touchdown_exp") * qb if "position" in ep.columns else 0)
+            e["pxfp"], e["rxfp"] = ecol("pass_fantasy_points_exp"), ecol("rush_fantasy_points_exp")
+            e["w"] = pd.to_numeric(e.w, errors="coerce")
+            d = d.merge(e.dropna(subset=["w"]).astype({"w": int}).drop_duplicates(["id", "w"]), on=["id", "w"], how="left")
+            # no ep row: 0 when ep_weekly has that team's game (he had no opportunity), null when it doesn't (not
+            # published yet, e.g. Monday night): null rows stay out of xFP/G on the page
+            if "posteam" in ep.columns:
+                epcov = set(zip(ep.posteam.replace(TEAM), pd.to_numeric(ep.week, errors="coerce")))
+                hasg = pd.Series([(t, w) in epcov for t, w in zip(d.tm, d.w)], index=d.index)
+                for c in EP_COLS:
+                    d.loc[d[c].isna() & hasg, c] = 0.0
 
     for c in COLS:
         if c not in d.columns:
-            d[c] = 0
+            d[c] = None if c in EP_COLS else 0   # no ep_weekly file at all: xFP unknown, not 0
     d = d.sort_values(["id", "w"])
-    rounding = {"snpp": 1, "tsh": 3, "aysh": 3, "wopr": 3, "epa": 2, "xfp": 1}
+    rounding = {"snpp": 1, "tsh": 3, "aysh": 3, "wopr": 3, "epa": 2, "xfp": 1, "rec_x": 2, "ptd_x": 3, "int_x": 3, "td_x": 3, "pxfp": 1, "rxfp": 1}
     players = {}
     for pid, g in d.groupby("id"):
         name, p = meta.get(pid, ("", ""))
         rows = []
         for r in g.itertuples(index=False):
-            rows.append([num(getattr(r, c), rounding.get(c, 0)) if c not in ("tm", "opp") else (getattr(r, c) or "") for c in COLS])
+            rows.append([(getattr(r, c) or "") if c in ("tm", "opp") else
+                         (None if c in EP_COLS and (getattr(r, c) is None or pd.isna(getattr(r, c))) else num(getattr(r, c), rounding.get(c, 0)))
+                         for c in COLS])
         o = {"n": name, "pos": p, "rows": rows}
         if pid in sleeper:
             o["sl"] = sleeper[pid]
@@ -441,7 +472,7 @@ for y in sorted(FINAL):
         continue
     path = os.path.join(OUT, f"{y}.json")
     with open(path + ".tmp", "w", encoding="utf-8") as f:
-        json.dump(new, f, separators=(",", ":"))
+        json.dump(new, f, separators=(",", ":"), allow_nan=False)
     os.replace(path + ".tmp", path)
     raw = os.path.getsize(path)
     with open(path, "rb") as f:
@@ -451,7 +482,7 @@ for y in sorted(FINAL):
     index.append({"season": y, "final": new["final"], "built": new["built"], "weeks": new["weeks"]})
 
 with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
-    json.dump({"current": CUR, "cols": COLS, "seasons": sorted(index, key=lambda s: -s["season"])}, f, separators=(",", ":"))
+    json.dump({"current": CUR, "cols": COLS, "seasons": sorted(index, key=lambda s: -s["season"])}, f, separators=(",", ":"), allow_nan=False)
 
 if problems:
     print("::error::Stats build problems (old files kept):\n  " + "\n  ".join(problems))
