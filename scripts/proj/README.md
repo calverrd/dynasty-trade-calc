@@ -47,3 +47,26 @@ each team from its last snapshot before its own kickoff, players listed Out / IR
 RMSE / bias / start-sit by position for ours, Sleeper and the blend (QBs also at 6-pt passing TDs), plus the week's
 first (usually Tuesday) snapshot vs the final one on the same players. Week 13: KC / LAR played Thursday before the
 first snapshot, so they're skipped.
+
+## Betting lines for Schedule Edge (Dec 2026)
+
+`build_lines.py` writes `data/lines.json` (this season's games, nflverse `spread_line` / `total_line` / roof) on the same
+runs. Stats → Schedule Edge uses it for D/ST and K: a posted line gives the implied team totals; games without one use
+team ratings from each team's last 6 posted lines (+0.8 home). Backtest 2016–2025 (each season fit on earlier ones):
+D/ST weekly ranking 0.31 with the line vs 0.23 without; 4-week windows 0.30 vs 0.23 (better in 99.8% of season
+bootstraps). K: implied team total + dome + team kicking pace 0.17 vs 0.10 for pace alone.
+
+Graded against Sleeper's archived projections (api.sleeper.com/projections, pts_std), 2023-2025 Weeks 4-18, 45 weeks,
+our models fit only on earlier seasons (standard scoring; rank = within-week Spearman; pairs = share of two-team
+comparisons ordered right):
+
+| | Rank | Pairs | Avg miss |
+|---|---|---|---|
+| K: ours | 0.171 | 56.6% | 3.76 |
+| K: Sleeper | 0.107 | 53.9% | 3.77 |
+| K: team pace alone | 0.089 | 53.6% | 3.83 |
+| D/ST: new (line) | 0.337 | 63.0% | 4.01 |
+| D/ST: Sleeper | 0.305 | 61.6% | 4.17 |
+| D/ST: old (own + opponent) | 0.241 | 59.2% | 4.11 |
+
+Ours beat Sleeper's weekly ranking in 99.7% (K) and 99.4% (D/ST) of week bootstraps.
