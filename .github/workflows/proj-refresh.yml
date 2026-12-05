@@ -52,11 +52,17 @@ jobs:
         continue-on-error: true
         run: python scripts/proj/scorecard.py proj_raw data
 
+      # Year 2 rookie odds (scripts/y2/y2_model.py): 12+ PPG in Year 2 or 3, after every game; separate from the frozen
+      # Game 4 rookie model (data/rookie-odds.json), which this step never touches
+      - name: Year 2 rookie odds (data/rookie-y2.json)
+        continue-on-error: true
+        run: python scripts/y2/y2_model.py proj_raw data/rookie-y2.json
+
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/proj.json data/lines-log.csv data/projlog data/proj-scorecard.json
+          git add data/proj.json data/lines-log.csv data/projlog data/proj-scorecard.json data/rookie-y2.json
           if git diff --cached --quiet; then
             echo "No changes."
           else
