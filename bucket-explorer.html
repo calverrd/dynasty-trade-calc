@@ -4202,7 +4202,7 @@
       return `<span class="whitespace-nowrap" title="${tip}">${v.toFixed(0)}% <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${cls}">${compact ? lbl : (lbl === 'None' ? 'No elite signal' : lbl + ' elite signal')}</span></span>`;
     }
     // ---- Draft class view: every modeled player from one draft year, all four positions ----
-    const WRC = { yr: null, pos: 'ALL', mode: 'class', tier: 'Blue Chip' };   // mode: 'class' = one draft year, 'tier' = one tier, every year
+    const WRC = { yr: null, pos: 'ALL', mode: 'class', tier: 'Blue Chip', sort: null, dir: -1 };   // sort: column key (null = default order), dir: -1 desc / 1 asc   // mode: 'class' = one draft year, 'tier' = one tier, every year
     function renderWRMClass() {
       const el = document.getElementById('wrmClass');
       if (!el) return;
@@ -4220,6 +4220,22 @@
       const inView = r => byTier ? r.tier === WRC.tier : r.yr === WRC.yr;
       let rows = all.filter(r => inView(r) && posOk(r));
       rows.sort((a, b) => (byTier ? b.yr - a.yr : 0) || (b.p14 ?? -1) - (a.p14 ?? -1) || (a.pk ?? a.bd ?? 999) - (b.pk ?? b.bd ?? 999));
+      // header sort (stable on top of the default order); blanks always last
+      const TORD = t => { const i = WRM_TIERS.indexOf(t); return i < 0 ? null : WRM_TIERS.length - i; };
+      const SK = {
+        n: r => r.n, pos: r => r.pos, yr: r => r.yr, pk: r => r.pk ?? r.bd ?? null, tier: r => TORD(r.tier), hit: r => r.p14,
+        st: r => r.pos === 'TE' ? null : r.p12, el: r => r.pos === 'TE' ? r.p12 : r.pos === 'QB' ? r.pe : null,
+        prof: r => r.pos === 'TE' ? r.ms : r.pos === 'RB' ? r.rs : r.pos === 'QB' ? r.cs : (r.eb ? 2 : 0) + (r.ed ? 1 : 0) - (r.rk || 99) / 100,
+        oc: r => r.st === 'proj' ? null : wrmOutcome(r)[2] };
+      if (WRC.sort && SK[WRC.sort]) {
+        const f = SK[WRC.sort], d = WRC.dir;
+        rows = rows.map((r, i) => [r, i]).sort(([a, i], [b, j]) => {
+          const x = f(a), y = f(b), bx = x == null || x === '', by = y == null || y === '';
+          if (bx || by) return bx === by ? i - j : bx ? 1 : -1;
+          const c = typeof x === 'string' ? x.localeCompare(y) : x - y;
+          return c ? c * d : i - j;
+        }).map(([r]) => r);
+      }
       const counts = {}; all.filter(inView).forEach(r => { counts[r.pos] = (counts[r.pos] || 0) + 1; });
       // tier view: hit rate over players who have finished at least one NFL season (same rule as the tier charts)
       const rated = byTier ? rows.filter(r => r.rated) : [], hitN = rated.filter(r => wrmCounts(r)[1] >= 1).length;
@@ -4234,6 +4250,7 @@
         return '';
       };
       const th = 'px-2 py-1.5 text-left text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400';
+      const sth = (k, lbl, right) => `<th class="${th}${right ? ' text-right' : ''} cursor-pointer select-none whitespace-nowrap hover:text-slate-900 dark:hover:text-white" data-wrcsort="${k}" title="Sort by ${lbl.toLowerCase()}">${lbl}${WRC.sort === k ? (WRC.dir < 0 ? ' ▾' : ' ▴') : ''}</th>`;
       const body = rows.map(r => {
         const C = wrmCfg(r.pos), oc = r.st === 'proj' ? null : wrmOutcome(r);
         const pick = r.st === 'proj' ? (r.bd ? `Board #${r.bd} <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300">PROJ</span>` : '<span class="text-slate-400">no rank yet</span>') : (r.pk ? `Rd ${r.rd} · #${r.pk}` : '—');
@@ -4256,8 +4273,8 @@
           <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs" role="group" aria-label="Position">${pill('ALL', WRC.pos === 'ALL', 'All')}${P4.map(p => pill(p, WRC.pos === p, `${p}${counts[p] ? ` ${counts[p]}` : ''}`)).join('')}</div>
         </div>
         ${byTier ? `<p class="text-xs font-bold text-slate-800 dark:text-slate-100 mb-1">${rows.length} ${esc(WRC.tier)} ${WRC.pos === 'ALL' ? 'players' : WRC.pos + 's'}, newest class first${rated.length ? ` · ${hitN} of ${rated.length} with a finished NFL season hit (${Math.round(100 * hitN / rated.length)}%)` : ''}</p>` : ''}
-        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">${byTier ? `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models put in ${esc(WRC.tier)}, all draft classes (tiers are cut separately for each position; past classes use out-of-sample odds)` : `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models cover from the ${WRC.yr} class`}, by the model's odds of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ in Years 1–3 with 6-point passing TDs). Starter odds: WR / RB 12+, QB 16+. Elite odds: TE 17+, QB 24+. Outcome: green = hit, amber = starter level only (WR / RB 12+, TE 10+, QB 16+), red = neither; “so far” / Pending = still inside his window.${proj ? ' PROJ = upcoming class, using the consensus big-board rank as his pick until the draft.' : ''} Tap a row to open his tier.</p>
-        <div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-xs"><thead><tr><th class="${th}">Player</th><th class="${th}">Pos</th>${byTier ? `<th class="${th}">Year</th>` : ''}<th class="${th}">Pick</th><th class="${th}">Tier</th><th class="${th} text-right">Hit odds</th><th class="${th} text-right">Starter odds</th><th class="${th} text-right">Elite odds</th><th class="${th}">Profile</th><th class="${th}">Outcome</th></tr></thead>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">${byTier ? `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models put in ${esc(WRC.tier)}, all draft classes (tiers are cut separately for each position; past classes use out-of-sample odds)` : `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models cover from the ${WRC.yr} class`}, by the model's odds of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ in Years 1–3 with 6-point passing TDs). Starter odds: WR / RB 12+, QB 16+. Elite odds: TE 17+, QB 24+. Outcome: green = hit, amber = starter level only (WR / RB 12+, TE 10+, QB 16+), red = neither; “so far” / Pending = still inside his window.${proj ? ' PROJ = upcoming class, using the consensus big-board rank as his pick until the draft.' : ''} Tap a column header to sort (again to flip, a third time to reset); tap a row to open his tier.</p>
+        <div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-xs"><thead><tr>${sth('n', 'Player')}${sth('pos', 'Pos')}${byTier ? sth('yr', 'Year') : ''}${sth('pk', 'Pick')}${sth('tier', 'Tier')}${sth('hit', 'Hit odds', 1)}${sth('st', 'Starter odds', 1)}${sth('el', 'Elite odds', 1)}${sth('prof', 'Profile')}${sth('oc', 'Outcome')}</tr></thead>
         <tbody>${body || '<tr><td colspan="10" class="p-3 text-slate-500">No players.</td></tr>'}</tbody></table></div>`;
     }
     function wireWRMClass() {
@@ -4266,6 +4283,10 @@
       el.addEventListener('change', e => { if (e.target.id === 'wrcYear') { WRC.yr = Number(e.target.value); renderWRMClass(); } else if (e.target.id === 'wrcTier') { WRC.tier = e.target.value; renderWRMClass(); } });
       el.addEventListener('click', e => {
         const mb = e.target.closest('[data-wrcmode]'); if (mb) { WRC.mode = mb.dataset.wrcmode; renderWRMClass(); return; }
+        const sb = e.target.closest('[data-wrcsort]');
+        if (sb) { const k = sb.dataset.wrcsort, asc = k === 'n' || k === 'pos' || k === 'pk';   // first click: names / picks A→Z, numbers high→low; third click resets
+          if (WRC.sort !== k) { WRC.sort = k; WRC.dir = asc ? 1 : -1; } else if (WRC.dir === (asc ? 1 : -1)) WRC.dir = -WRC.dir; else WRC.sort = null;
+          renderWRMClass(); return; }
         const b = e.target.closest('[data-wrcpos]'); if (b) { WRC.pos = b.dataset.wrcpos; renderWRMClass(); return; }
         const r = e.target.closest('[data-wrcopen]');
         if (r) { const [pos, tier] = r.dataset.wrcopen.split('|'); wrmLoad(pos).then(() => wrmSetPos(pos)).then(() => { try { renderWRM(); } catch (err) {} openWRMModal(tier); }); }
