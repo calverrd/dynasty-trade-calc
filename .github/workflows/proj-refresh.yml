@@ -58,11 +58,16 @@ jobs:
         continue-on-error: true
         run: python scripts/y2/y2_model.py proj_raw data/rookie-y2.json
 
+      # weekly odds + market snapshot (O6): validation data for the planned buy / sell reads; never fails the run
+      - name: Year 2 odds + market log (data/y2-log)
+        continue-on-error: true
+        run: python scripts/y2/log_y2.py .
+
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/proj.json data/lines-log.csv data/projlog data/proj-scorecard.json data/rookie-y2.json
+          git add data/proj.json data/lines-log.csv data/projlog data/proj-scorecard.json data/rookie-y2.json data/y2-log
           if git diff --cached --quiet; then
             echo "No changes."
           else
