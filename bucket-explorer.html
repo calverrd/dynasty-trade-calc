@@ -3100,6 +3100,7 @@
       wrmLoad(p.pos).then(() => {
         if (state.modalPlayerId !== undefined && state.modalPlayerId !== id) return;
         const r = wrmFind(p, true); if (!r) return;
+        if (r.st === 'proj' && r.bd == null) return;   // unranked prospect (Pending): his draft slot is only a pick-ladder guess, so no comps (Dec 2026 audit)
         const comps = wrmStatComps(r); if (!comps.length) return;
         const C = wrmCfg(p.pos), head = C.head, b2 = C.lastB2;
         const mapId = x => { const m = ALL_PLAYERS.find(q => q.pos === p.pos && q.year === x.yr && wrmFind(q, true) === x); return m ? m.id : null; };
@@ -3777,7 +3778,7 @@
         const bsc = d => d.wm ? (d.wm.bsp != null ? `<strong>${Math.round(d.wm.bsp)}</strong>th pctl <span class="text-slate-400">(context only)</span>` : '<span class="text-slate-400">no college data</span>') : '—';
         const tb = d => { if (!d.wm || !wrmS(d.p.pos).data) return '—'; const C = wrmCfg(d.p.pos), st = wrmTierStats(d.wm.tier, ...wrmYearsAll(wrmS(d.p.pos)), d.p.pos); return st.b2n ? C.b2m.slice(0, 4).map((t, i) => `&gt;${t}: <strong>${Math.round(100 * st.b2[i])}%</strong>`).join(' · ') + ` <span class="text-slate-400">(n=${st.b2n})</span>` : '—'; };
         const cm = list => list.map(x => `${esc(x.n)} <span class="text-slate-400">${x.yr} · ${x.b2s.toFixed(1)}</span>`).join(', ') || '—';
-        const scm = d => { if (!d.wm) return '—'; const hd = wrmCfg(d.p.pos).head;
+        const scm = d => { if (!d.wm) return '—'; if (d.wm.st === 'proj' && d.wm.bd == null) return '<span class="text-slate-400">no rank yet</span>'; const hd = wrmCfg(d.p.pos).head;
           return wrmStatComps(d.wm).map(x => `<span class="whitespace-nowrap">${esc(x.n)} <span class="text-slate-400">'${String(x.yr).slice(2)} ${x.pos === 'WR' ? 'WR' + x.rk : '#' + x.pk}</span></span> <span class="text-[10px] font-bold px-1 rounded ${x.b2s >= hd ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : x.b2s >= hd * 0.75 ? 'bg-amber-400/20 text-amber-800 dark:text-amber-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}" title="Best two of his first three seasons, averaged; seasons above ${hd} PPG">${x.b2s.toFixed(1)} · ${(x.sc6 || [])[2] ?? 0}× &gt;${hd}</span>`).join('<br>'); };
         h += cmpStrip(allWm && ds.every(d => d.p.pos === 'WR') ? 'WR Prospect Model' : 'Prospect Model', cmpRow('Statistical comps <span class="font-normal text-slate-400">(nearest past players on the model\'s inputs)</span>', each(scm)) + cmpRow('Model inputs', each(inputs)) + (ds.some(d => d.wm && d.p.pos === 'WR') ? cmpRow('College production (JJ-style Breakout Score, WRs)', each(bsc)) : '') + cmpRow('Tier best 2-yr avg, Years 1–3', each(tb))
           + cmpRow('Same-tier hits (best 2-yr avg)', each(d => d.wc ? cm(d.wc.hits) : '—')) + cmpRow('Same-tier misses', each(d => d.wc ? cm(d.wc.miss) : '—')));
