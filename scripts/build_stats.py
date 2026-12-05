@@ -230,9 +230,34 @@ def build_def(pbp_gz, team_csv=None):
     return {"cols": DEF_COLS, "rows": rows} if rows else None
 
 
+K_COLS = ["w", "tm", "opp", "f0", "f20", "f30", "f40", "f50", "f60", "fmiss", "xpm", "xpmiss", "fgyd"]
+
+
+def build_k(wk):
+    """Team kicking by game (Schedule Edge K, Dec 2026): FGs made by distance, FG misses, PATs, total made-FG yards.
+    One row per team-game, every kicker the team used summed; scored in each league's own K scoring on the page."""
+    pos = wk["position"] if "position" in wk else wk.get("position_group")
+    k = wk[pos == "K"].copy()
+    if k.empty:
+        return []
+    team = (k["team"] if "team" in k else k.get("recent_team")).replace(TEAM).fillna("")
+    opp = (k["opponent_team"] if "opponent_team" in k else pd.Series("", index=k.index)).replace(TEAM).fillna("")
+    d = pd.DataFrame({"w": col(k, "week").astype(int), "tm": team, "opp": opp,
+                      "f0": col(k, "fg_made_0_19"), "f20": col(k, "fg_made_20_29"),
+                      "f30": col(k, "fg_made_30_39"), "f40": col(k, "fg_made_40_49"), "f50": col(k, "fg_made_50_59"),
+                      "f60": col(k, "fg_made_60_"), "fmiss": col(k, "fg_missed"), "xpm": col(k, "pat_made"),
+                      "xpmiss": col(k, "pat_missed"), "fgyd": col(k, "fg_made_distance")})
+    d = d[d.tm != ""].groupby(["w", "tm", "opp"], as_index=False).sum(numeric_only=True)
+    return [[int(r.w), r.tm, r.opp] + [int(getattr(r, c)) for c in K_COLS[3:]] for r in d.itertuples(index=False)]
+
+
 def build(y):
     wk = pd.read_csv(f"{RAW}/stats_player_week_{y}.csv", low_memory=False)
     wk = wk[wk.season_type == "REG"].copy()
+    try:
+        k_rows = build_k(wk)
+    except Exception as e:  # noqa: BLE001  (K block is optional, never blocks the players)
+        print(f"  (K block skipped: {e})"); k_rows = []
     pos = wk["position"] if "position" in wk else wk.get("position_group")
     wk = wk[pos.isin(POS)].copy()
     team = wk["team"] if "team" in wk else wk.get("recent_team")
@@ -373,6 +398,8 @@ def build(y):
         players[pid] = o
     out = {"season": y, "final": FINAL.get(y, False), "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
            "weeks": int(d.w.max()) if len(d) else 0, "cols": COLS, "players": players}
+    if k_rows:
+        out["k_cols"], out["k"] = K_COLS, k_rows
     # team defense (D/ST Schedule Edge): optional, never blocks the players
     try:
         if os.path.exists(pbp_path):
