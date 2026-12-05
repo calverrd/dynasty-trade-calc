@@ -208,18 +208,25 @@ def main():
     S["st"] = "oof"
     U.loc[U.st.fillna("") == "", "st"] = "fit"
     A = pd.concat([S, U]).sort_values(["yr", "pick", "class_rank"], na_position="last")
-    A["tier"] = A.p14.map(tier)
+    # (Dec 2026 audit) separate up / safe fits can put P(14+) above P(12+) (17 rows, all under 4%): a 14+ season is a
+    # 12+ season, so cap the 14+ odds at the 12+ odds
+    A["p14"] = np.minimum(A.p14, A.p12)
+    # unranked prospects (not in the consensus top 100) are Pending, like RB / TE / QB: their draft slot would only be
+    # the Prospects tab's order, not a projection
+    pend = (A.st == "proj") & A.bd.isna()
+    A.loc[pend, ["p14", "p12"]] = np.nan
+    A["tier"] = A.p14.map(lambda v: None if pd.isna(v) else tier(v))
     assert not A.duplicated(["name", "yr"]).any()
     r1 = lambda v: None if pd.isna(v) else round(float(v), 1)
     ri = lambda v: None if pd.isna(v) else int(v)
     last_b2s = int(A[A.b2s.notna()].yr.max()) if A.b2s.notna().any() else None
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), int(r.early_declare), r1(r.breakout_age), int(r.eb), r1(r.p14), r1(r.p12),
-             r.tier, r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r1(r.bsp), r.st, ri(r.bd), r.sc, r.sc6, ri(r.ht), ri(r.wt)] for r in A.itertuples()]
+             r.tier if isinstance(r.tier, str) else None, r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r1(r.bsp), r.st, ri(r.bd), r.sc, r.sc6, ri(r.ht), ri(r.wt)] for r in A.itertuples()]
     out = dict(version=f"wr-v2 {date.today().isoformat()}",
                model=dict(cols=["log_rank", "early_declare", "early_breakout"], **model, note="L2 logistic C=0.2; early_breakout = breakout age <= 20.0 (missing = 21.5); refit from settled classes on every run"),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
                tiers=TIERS, fields=FIELDS, rows=rows)
-    new = json.dumps(out, separators=(",", ":"))
+    new = json.dumps(out, separators=(",", ":"), allow_nan=False)
     f = P("data", "predraft-wr.json")
     old = open(f).read() if os.path.exists(f) else ""
     strip = lambda s: re.sub(r'"version":"[^"]*",', "", s)

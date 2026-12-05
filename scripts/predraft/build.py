@@ -364,7 +364,7 @@ for pos in POSS:
                 med = {c: float(x[c].astype(float).median()) for c in final_cols}
                 MODELS[f"{pos}|{tgt}"] = dict(cols=final_cols, mu=mu.tolist(), sd=sd.tolist(), coef=m.coef_[0].tolist(),
                                               intercept=float(m.intercept_[0]), median=med, auc=float(roc_auc_score(y, pf)), n=int(len(x)))
-json.dump(MODELS, open(f"{OUT}/predraft_models.json", "w"), indent=1)
+json.dump(MODELS, open(f"{OUT}/predraft_models.json", "w"), indent=1, allow_nan=False)
 
 # ------------------------------------------------------------------ continuous target: best two seasons, years 1-3
 from sklearn.linear_model import Ridge

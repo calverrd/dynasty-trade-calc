@@ -278,7 +278,7 @@ def main():
                model=dict(cols=["log_pick", "rush_yard_share"], up=dict(coef=np.round(m.coef_[0], 4).tolist(), intercept=round(float(m.intercept_[0]), 4)),
                           safe=dict(coef=np.round(m2.coef_[0], 4).tolist(), intercept=round(float(m2.intercept_[0]), 4)),
                           mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
-                          types="Konami 20%+ rushing-yard share, Scramble 10-20%, Pocket under 10%",
+                          types="Konami 25%+ rushing-yard share, Scramble 12-25%, Pocket under 12%",
                           note="L2 logistic (C 0.3) per target on standardized inputs; refit on every run"),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
                tiers=TIERS, fields=FIELDS, rows=rows)
