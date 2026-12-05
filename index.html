@@ -364,7 +364,7 @@
       <!-- "Would you take it?" card: value + timeline + lineup + future value + fit -->
       <div id="tradeTake" class="hidden bg-white dark:bg-[#171b21] border-2 border-blue-500/45 dark:border-blue-400/40 shadow-sm rounded-xl p-4 space-y-3"></div>
 
-      <!-- Real-Time Trade Analysis Card (Value + Hit Rate / Repeater %) -->
+      <!-- Real-Time Trade Analysis Card (value + model read: young core / veterans) -->
       <div id="tradeAnalysis" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3"></div>
 
       <!-- Player Trade Idea Finder -->
@@ -382,7 +382,7 @@
           <select id="ideaFocusSel" title="Build every idea around one player: one of yours to move, or one of theirs to target" class="hidden max-w-full bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer"></select>
           <select id="ideaGoalSel" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer">
             <option value="closest" selected>Goal: Closest Value Swaps</option>
-            <option value="repeater">Goal: Upgrade Hit &amp; Repeater % (25 and under)</option>
+            <option value="repeater">Goal: Upgrade Young-Core Hit Odds (Years 0–3 + picks)</option>
             <option value="rebuild">Goal: Rebuild (Youth + Picks)</option>
             <option value="winnow">Goal: Win-Now Production</option>
           </select>
@@ -1267,7 +1267,8 @@
     // Profile Buckets are career odds for a draft profile, so they only speak to young players: past 25 the bucket's
     // repeater rate says nothing about the next two years (the age curve and SELL signals do). Trade Finder's
     // repeater goal uses this, so a 31-year-old in a strong bucket no longer reads as an upgrade on a 23-year-old.
-    function youngCond(p) { return p && !p.pick && (Number(p.age) || 0) > 25 ? null : getBucket(p).cond; }
+    // (Dec 4) the Trade Finder's young-core goal scores on youngScore() (new models, Years 0-3) instead of bucket repeater %
+    function youngCond(p) { return youngScore(p); }
     function getBucket(p) {
       if (!p) return { name: 'Unknown', hit: null, rep2: null, cond: null, tier: 'mid' };
       if (p.pick || p.pos === 'PICK') return { name: 'Draft Capital', ...BUCKET_STATS['Draft Capital'] };
@@ -1468,9 +1469,48 @@
       const m = modelRow(p); if (!m) return null;
       const S = Y2IDX.season || (MODEL_LCS + 1), yr = m.r.yr;
       if (yr <= S - 3) return { stage: 'vet', m };
+      // already had a completed season over his hit mark (Years 1-2): show that record, not a forecast
       const y = Y2IDX.by[`${p.pos}|${normName(p.name)}`] || Y2IDX.by[`${p.pos}|${aliasKey(p.name)}`];
+      const hiI = Math.max(1, (MODEL_MARKS[p.pos] || []).indexOf(m.M.head));
+      if (((m.r.sc6 || [])[hiI] || 0) >= 1) return { stage: 'vet', m, early: true, y: y && y.yr === yr && y.now != null ? y : null };
       if (y && y.yr === yr && y.now != null) return { stage: 'y2', m, y };
       return { stage: 'pre', m };
+    }
+    // Young-core odds (Years 0-3 + rookie picks): Year 2 hit odds once he has 2+ NFL games (WR / RB / TE), else the
+    // prospect model's odds; picks = the pick-odds table's elite share at that slot. Year 4+ / no model row: null.
+    function pickHitOdds(p) {
+      if (!p || !p.pick || !p.rd) return null;
+      const o = pickOverall(p), ODDS = pickOddsTable();
+      if (p.lot) { const base = (p.rd - 1) * (activeLeague.numTeams || 12); let e = 0; p.lot.forEach((q, j) => { const r = ODDS.find(x => base + j + 1 >= x[0] && base + j + 1 <= x[1]); if (r) e += q * r[2]; }); return Math.round(e); }
+      const b = ODDS.find(r => o >= r[0] && o <= r[1]);
+      return b ? b[2] : null;
+    }
+    function youngOdds(p) {
+      if (!p) return null;
+      if (p.pick) { const e = pickHitOdds(p); return e == null ? null : { odds: e, src: 'pick', lbl: `pick: ${e}% elite` }; }
+      const L = lifeStage(p);
+      if (!L || (L.stage === 'vet' && !L.early)) return null;   // Years 1-3 who already hit stay young core (odds below)
+      const yy = L.stage === 'y2' ? L.y : L.early ? L.y : null;
+      if (yy) return { odds: yy.now, src: 'y2', lbl: `Year 2 ${Math.round(yy.now)}% ${yy.mark}+`, L: { ...L, y: yy } };
+      return L.m.r.odds == null ? null : { odds: L.m.r.odds, src: 'pre', lbl: `pre-draft ${Math.floor(L.m.r.odds)}% ${L.m.M.head}+`, L };
+    }
+    // the hit marks differ by position (WR 14 / RB 15 / TE 12 / QB 20), so cross-position comparisons use his percentile
+    // among the young players at his position on the value list (0-100), not the raw odds
+    const YS_CACHE = { key: '', pct: {} };
+    function youngScore(p) {
+      if (!p || p.pick) return null;
+      const y = youngOdds(p); if (!y) return null;
+      const key = `${P.length}|${Object.keys(MODEL).length}|${Y2IDX.season}`;
+      if (YS_CACHE.key !== key) {
+        YS_CACHE.key = key; YS_CACHE.pct = {};
+        const by = {};
+        P.forEach(q => { if (q.pick || !V[q.id]) return; const o = youngOdds(q); if (o) (by[q.pos] = by[q.pos] || []).push(o.odds); });
+        Object.entries(by).forEach(([pos, a]) => { YS_CACHE.pct[pos] = a.sort((x, z) => x - z); });
+      }
+      const a = YS_CACHE.pct[p.pos]; if (!a || a.length < 5) return null;
+      let lo = 0; while (lo < a.length && a[lo] < y.odds) lo++;
+      let hi = lo; while (hi < a.length && a[hi] <= y.odds) hi++;
+      return Math.round(100 * ((lo + hi - 1) / 2) / (a.length - 1));
     }
     function careerBadge(p, m) {
       const hi = m.M.names ? Math.max(1, ((MODEL_MARKS[p.pos] || []).indexOf(m.M.head))) : 2, n = (m.r.sc6 || [])[hi] || 0;
@@ -1479,7 +1519,7 @@
     function y2Badge(p, y) {
       const tip = `Year 2 odds: ${Math.round(y.now)}% chance of a ${y.mark}+ PPG season in Year 2 or 3${y.now12 != null ? ` · ${y.starter}+ ${Math.round(y.now12)}%` : ''}${y.proj != null ? ` · projected ${y.proj.toFixed(1)} PPG` : ''} · ${y.gp} of ${y.k} rookie games${y.fin ? ' (final)' : ''}${y.thin ? ' · thin: 5 or fewer games' : ''}`;
       const cls = y.now >= 50 ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : y.now >= 25 ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300';
-      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls} ${y.thin ? 'opacity-60' : ''}" title="${esc(tip)}">Year 2 · ${Math.round(y.now)}% ${y.mark}+</span>`;
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls} ${y.thin ? 'opacity-60' : ''}" title="${esc(tip)}">Y2–3 · ${Math.round(y.now)}% ${y.mark}+</span>`;
     }
     function modelRow(p) {
       const M = p && !p.pick && MODEL[p.pos];
@@ -1509,8 +1549,8 @@
 
     function bucketBar(p) {
       { const mb = modelBar(p); if (mb) { const L = lifeStage(p);
-          const extra = L && L.stage === 'y2' ? `<div class="mt-1 text-[11px] text-[#3d4652] dark:text-[#c3cad3]">${y2Badge(p, L.y)} <span class="text-[#5d6672] dark:text-[#98a2ae]">${L.y.now12 != null ? `${L.y.starter}+ in Year 2–3: ${Math.round(L.y.now12)}% · ` : ''}${L.y.proj != null ? `projected best Year 2–3: ${L.y.proj.toFixed(1)} PPG · ` : ''}${L.y.gp} of ${L.y.k} rookie games${L.y.fin ? ' (final)' : ''}</span></div>`
-            : L && L.stage === 'vet' ? `<div class="mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${careerBadge(p, L.m)} seasons over ${L.m.M.head} PPG since ${L.m.r.yr} (Year 4+: his record and the age table above matter more than draft odds)</div>` : '';
+          const extra = L && (L.stage === 'y2' || (L.early && L.y)) ? (L.early ? `<div class="mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${careerBadge(p, L.m)} seasons over ${L.m.M.head} PPG since ${L.m.r.yr} (he has already hit the mark)</div>` : '') +  `<div class="mt-1 text-[11px] text-[#3d4652] dark:text-[#c3cad3]">${y2Badge(p, L.y)} <span class="text-[#5d6672] dark:text-[#98a2ae]">${L.y.now12 != null ? `${L.y.starter}+ in Year 2–3: ${Math.round(L.y.now12)}% · ` : ''}${L.y.proj != null ? `projected best Year 2–3: ${L.y.proj.toFixed(1)} PPG · ` : ''}${L.y.gp} of ${L.y.k} rookie games${L.y.fin ? ' (final)' : ''}</span></div>`
+            : L && L.stage === 'vet' ? `<div class="mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${careerBadge(p, L.m)} seasons over ${L.m.M.head} PPG since ${L.m.r.yr} (${L.early ? 'he has already hit the mark' : 'Year 4+'}: his record and the age table above matter more than draft odds)</div>` : '';
           return mb + extra; } }
       // legacy profile-bucket bar retired (Dec 4): players the models don't cover show nothing here
       if (true) return '';
@@ -1728,14 +1768,14 @@
       try {
         P.forEach(p => {
           if (p.pick || !V[p.id]) return;
-          // draft-profile odds only for players 25 and under (the badge rule): an older veteran's draft bucket says
-          // little now (LFFL's draft pool takes unrostered veterans)
-          const young = !((Number(p.age) || 0) > 25);
-          const b = getBucket(p), s = young && !b.guess && BUCKET_BAR ? BUCKET_BAR[`${p.pos}|${b.name}`] : null;
-          // [value, bucket, hit %, n, rostered in this league (1/0), name, age]; keyed by the alias-table spelling
+          // (Dec 4) model odds, not the legacy bucket: Years 0-3 get youngOdds() (Year 2 odds after 2+ NFL games, else the
+          // prospect model); Year 4+ (LFFL's veteran pool) gets none. The board loads predraft-*.json itself for prospects.
+          const y = youngOdds(p), L = y && y.L;
+          // [value, label, hit %, n (null: model odds), rostered in this league (1/0), name, age, source]; keyed by the alias-table spelling
           const k = `${p.pos}|${keyName(aliasKey(p.name))}`, v = Math.round(V[p.id]);
           if (values[k] && values[k][0] >= v) return;   // two players, one key: keep the higher-valued one
-          values[k] = [v, young && !b.guess ? b.name : null, s && s.n ? Math.round(s.hit) : null, s && s.n ? s.n : null, OWN[p.id] ? 1 : 0, p.name, p.age ? Number(p.age) : null];
+          const lab = y ? (y.src === 'y2' ? `Year 2 odds (${L.y.mark}+ in Years 2–3)` : `${L.m.r.tier} · ${p.pos} model (${L.m.M.head}+)`) : null;
+          values[k] = [v, lab, y ? Math.round(y.odds) : null, null, OWN[p.id] ? 1 : 0, p.name, p.age ? Number(p.age) : null, y ? y.src : null];
         });
       } catch (e) { /* values not ready */ }
       const label = st.src === 'blend' ? `Blend (${st.w}% KTC)` : (SRC_NAME[st.src] || 'KTC');
@@ -3943,7 +3983,7 @@
         else if (v >= 2000 && (gap <= -th || (dr <= cap && rr > cap))) { c = 'SELL'; kc = 'csell_gap'; whyC = `You pay for the future, not this season's points: ${rk}`; }
         else if (!lo && rr <= cap && (gap >= th || (rr <= 8 && gap >= 4) || (rr <= 12 && dr >= 16))) { c = 'BUY'; kc = gap >= th ? 'cbuy_gap' : rr <= 8 && gap >= 4 ? 'cbuy_top8' : 'cbuy_top12'; whyC = `Win-now points for a dynasty price: ${rk}`; }
         // quality gate for rebuilder buys
-        const b = getBucket(p), s = sig.get(p.id), sg = s && s.sig ? String(s.sig) : '';
+        const s = sig.get(p.id), sg = s && s.sig ? String(s.sig) : '';
         const odds = s && s.hp ? (s.hp['8'] ?? s.hp['4'] ?? null) : null;
         // Profile Bucket counts only in Years 1–2 (a pre-draft profile says less once he's played). No value-based pass:
         // in the 2020–2025 backtest, R:BUY on value alone lost 5% more value over 12 months than same-value holds.
@@ -3951,17 +3991,20 @@
         const dy = NAMED_YEAR[`${p.pos}|${normName(p.name)}`] || NAMED_YEAR[`${p.pos}|${aliasKey(p.name)}`] || null;
         const sidX = String(p.sid || p.sleeperId || ''), ex = STRAT_EXP && sidX ? STRAT_EXP[sidX] : null;
         const yrsIn = dy ? nowSeason - dy + 1 : ex != null ? ex + 1 : null;   // Year 1 = rookie season
-        const qWhy = b && b.tier === 'high' && !b.guess && yrsIn != null && yrsIn <= 2 ? `${b.name} bucket, Year ${Math.max(1, yrsIn)}` : sg.includes('buy') ? 'WR BUY signal' : sg.includes('jump') ? 'Y2 JUMPED signal' : odds != null && odds >= 60 ? `rookie odds ${odds}%` : '';
+        // (Dec 4) model gate replaces the profile-bucket gate: Years 0-3 with Year 2 hit odds 50%+ (tier A) or, before 2
+        // NFL games, a Blue Chip / Cornerstone prospect-model tier. Not in the 2020-25 backtest (that tested the bucket gate).
+        const yo = youngOdds(p), mg = yo && (yo.src === 'y2' ? yo.odds >= 50 : yo.src === 'pre' && ['Blue Chip', 'Cornerstone'].includes(yo.L.m.r.tier));
+        const qWhy = mg ? (yo.src === 'y2' ? `Year 2 odds ${Math.round(yo.odds)}% (${yo.L.y.mark}+)` : `${yo.L.m.r.tier} prospect tier`) : sg.includes('buy') ? 'WR BUY signal' : sg.includes('jump') ? 'Y2 JUMPED signal' : odds != null && odds >= 60 ? `rookie odds ${odds}%` : '';
         const q = !!qWhy;
         // Rebuilder
         let r = 'HOLD', whyR = `Young core or fair price: ${rk}`, kr = '';
         const si = sellInfo(p);
         if (lo && age != null && age <= YOUNG_IR[p.pos] && v >= 3500) { r = 'BUY'; kr = 'rbuy_ir'; whyR = `Young and out long-term (${lo}): buy the injury discount; his lost points don't cost a rebuilder`; }
-        else if (age != null && age <= YOUNG[p.pos] && gap <= -4 && q) { r = 'BUY'; kr = qWhy.includes('bucket') ? 'rbuy_bucket' : 'live'; whyR = `Young, priced on his future (${qWhy}): ${rk}`; }
+        else if (age != null && age <= YOUNG[p.pos] && gap <= -4 && q) { r = 'BUY'; kr = 'live'; whyR = `Young, priced on his future (${qWhy}): ${rk}`; }
         else if (si && si.flag) { r = 'SELL'; kr = 'rsell_age'; whyR = `Age cliff: SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'} (${si.odds}% of similar players repeat 12+ PPG)`; }
         // (backtest: no "productive RB" sell and no RBs in the win-now gap sell; RBs held their value there)
         else if (gap >= th && ((p.pos === 'WR' || p.pos === 'TE') && age >= 26 || (p.pos === 'QB' && age >= 29))) { r = 'SELL'; kr = 'rsell_gap'; whyR = `Worth more to a contender this season than in dynasty: ${rk}`; }
-        else if (c === 'SELL' && !lo && !q && yrsIn != null && yrsIn >= 3) { r = 'SELL'; kr = 'rsell_gate'; whyR = `Year ${yrsIn}, dynasty price ahead of the production and no profile or usage signal backing it${b && b.tier === 'high' && !b.guess ? ` (the ${b.name} bucket counts in Years 1–2 only)` : ''}: ${rk}`; }
+        else if (c === 'SELL' && !lo && !q && yrsIn != null && yrsIn >= 3) { r = 'SELL'; kr = 'rsell_gate'; whyR = `Year ${yrsIn}, dynasty price ahead of the production and no model or usage signal backing it: ${rk}`; }
         map.set(p.id, { c, r, whyC, whyR, kc, kr, gap, dr, rr });
       });
       STRAT_MEMO = { key, map };
@@ -4409,7 +4452,7 @@
       }
 
       renderTradeTake(nA, nB, ev0.effA, ev0.effB);   // the card keeps the grading scale (the finder uses the same)
-      // Real-Time Trade Analysis Card (Value + Repeater %)
+      // Real-Time Trade Analysis Card (value + model read)
       renderTradeAnalysis(nA, nB, totA, totB, rawA, rawB, pct, diff);
     }
 
@@ -5031,98 +5074,76 @@
       </div>`;
     }
 
-    function sideRepeaterStats(arr) {
-      let playerVal = 0, pickVal = 0, wHit = 0, wCond = 0;
-      const highRep = [], lowRep = [];
+    // (Dec 4) Model read of a trade side, new models only, two separate lines (never one blended average):
+    //  Young core = Years 0-3 players + rookie picks: expected hits (sum of hit odds: Year 2 odds once he has 2+ games,
+    //    else the prospect model; picks = the pick-odds table's elite share) and the value-weighted average.
+    //  Veterans = Year 4+: value-weighted age-table odds of 12+ PPG next season, and SELL flags.
+    //  Notes: Model vs market for young players (soft labels until data/y2-log validates them).
+    function sideModelStats(arr) {
+      const out = { yVal: 0, yW: 0, yHits: 0, yN: 0, vVal: 0, vW: 0, vN: 0, sells: [], priceHigh: [], priceLow: [], ppgSell: [], other: 0 };
       arr.forEach(x => {
-        const p = P[x.id];
-        if (!p) return;
-        const v = V[p.id] || 0;
-        if (p.pick) { pickVal += v; return; }
-        const b = getBucket(p);
-        playerVal += v;
-        if (b.hit !== null) wHit += b.hit * v;
-        if (b.cond !== null) wCond += b.cond * v;
-        if (b.cond !== null && b.cond >= 72) highRep.push(`${p.name} (${b.cond.toFixed(0)}%)`);
-        if (b.cond !== null && b.cond <= 45 && v >= 1500) lowRep.push(`${p.name} (${b.cond.toFixed(0)}%)`);
+        const p = P[x.id]; if (!p) return;
+        const v = V[p.id] || 0, y = youngOdds(p);
+        if (y) { out.yN++; out.yVal += v; out.yW += y.odds * v; out.yHits += y.odds / 100;
+          if (!p.pick) {
+            const sc = youngScore(p), mkt = posValuePct(p);
+            if (sc != null && mkt != null && mkt - sc >= 35 && v >= 2500) out.priceHigh.push(`${p.name} (${y.lbl}, value ${mkt}th pctl)`);
+            if (sc != null && mkt != null && sc - mkt >= 35) out.priceLow.push(`${p.name} (${y.lbl}, value ${mkt}th pctl)`);
+            if (y.src === 'y2' && y.L.y.ppg != null && y.L.y.ppg >= 0.85 * y.L.y.mark && y.odds < 25 && !y.L.y.thin) out.ppgSell.push(`${p.name} (${y.L.y.ppg.toFixed(1)} rookie PPG, Year 2 odds ${Math.round(y.odds)}%)`);
+          }
+          return; }
+        const si = sellInfo(p);
+        if (si) { out.vN++; out.vVal += v; out.vW += si.odds * v; if (si.flag) out.sells.push(`${p.name} (SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'}, ${si.odds}% repeat 12+)`); }
+        else out.other++;
       });
-      return {
-        playerVal,
-        pickVal,
-        avgHit: playerVal ? wHit / playerVal : null,
-        avgCond: playerVal ? wCond / playerVal : null,
-        highRep,
-        lowRep
-      };
+      out.yAvg = out.yVal ? out.yW / out.yVal : null;
+      out.vAvg = out.vVal ? out.vW / out.vVal : null;
+      return out;
+    }
+    // his dynasty value's percentile among the young (Years 0-3) players at his position, for the Model vs market notes
+    const VP_CACHE = { key: '', a: {} };
+    function posValuePct(p) {
+      const key = `${P.length}|${st.src}|${st.w}|${Object.keys(MODEL).length}|${Y2IDX.season}`;
+      if (VP_CACHE.key !== key) { VP_CACHE.key = key; VP_CACHE.a = {}; P.forEach(q => { if (q.pick || !V[q.id] || !youngOdds(q)) return; (VP_CACHE.a[q.pos] = VP_CACHE.a[q.pos] || []).push(V[q.id]); }); Object.values(VP_CACHE.a).forEach(a => a.sort((x, z) => x - z)); }
+      const a = VP_CACHE.a[p.pos], v = V[p.id]; if (!a || a.length < 5 || !v) return null;
+      let lo = 0; while (lo < a.length && a[lo] < v) lo++;
+      let hi = lo; while (hi < a.length && a[hi] <= v) hi++;
+      return Math.round(100 * ((lo + hi - 1) / 2) / (a.length - 1));
     }
 
     function renderTradeAnalysis(nA, nB, totA, totB, rawA, rawB, pct, diff) {
       const el = document.getElementById('tradeAnalysis');
       if (!el) return;
       el.classList.remove('hidden');
-
-      const sA = sideRepeaterStats(st.A); // What Side A SENDS
-      const sB = sideRepeaterStats(st.B); // What Side A RECEIVES
-
+      const sA = sideModelStats(st.A); // what side A sends (side B receives)
+      const sB = sideModelStats(st.B); // what side A receives
+      const dHits = sB.yHits - sA.yHits;   // + = A gains young-core expected hits
+      let tag = 'Even young core', tagCls = 'bg-blue-500/15 text-blue-700 dark:text-blue-300';
+      if (Math.abs(dHits) >= 0.3) { tag = `Young-core edge: ${dHits > 0 ? nA : nB} +${Math.abs(dHits).toFixed(1)} expected hits`; tagCls = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'; }
+      else if (!sA.yN && !sB.yN) { tag = 'Veterans only'; tagCls = 'bg-slate-400/15 text-[#5d6672] dark:text-[#98a2ae]'; }
       const bullets = [];
-      // Sell-high arbitrage detection
-      const arbSellA = sA.lowRep.length && (sB.highRep.length || sB.pickVal >= 2500);
-      const arbSellB = sB.lowRep.length && (sA.highRep.length || sA.pickVal >= 2500);
-
-      let tag = 'Balanced Swap', tagCls = 'bg-blue-500/15 text-blue-700 dark:text-blue-300';
-      if (arbSellA && diff >= -totA * 0.08) {
-        tag = 'Smart Arbitrage Win for ' + nA;
-        tagCls = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-        bullets.push(`<strong>Sell-High Arbitrage:</strong> ${esc(nA)} pivots off fragile/low-repeater value (${esc(sA.lowRep.join(', '))}) into insulated draft capital or proven repeaters.`);
-      } else if (arbSellB && diff <= totB * 0.08) {
-        tag = 'Smart Arbitrage Win for ' + nB;
-        tagCls = 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
-        bullets.push(`<strong>Sell-High Arbitrage:</strong> ${esc(nB)} pivots off fragile/low-repeater value (${esc(sB.lowRep.join(', '))}) into higher-certainty assets.`);
-      } else if (pct > 6 && ((diff > 0 && sB.lowRep.length) || (diff < 0 && sA.lowRep.length))) {
-        tag = 'Value Win, Repeater Risk';
-        tagCls = 'bg-amber-500/15 text-amber-800 dark:text-amber-300';
-      } else if (pct > 5) {
-        tag = 'Value-Driven Edge';
-        tagCls = 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300';
-      }
-
-      if (sB.highRep.length) bullets.push(`<strong>${esc(nA)} gains High-Confidence Repeaters:</strong> ${esc(sB.highRep.join(', '))}.`);
-      if (sA.highRep.length) bullets.push(`<strong>${esc(nB)} gains High-Confidence Repeaters:</strong> ${esc(sA.highRep.join(', '))}.`);
+      const note = (lbl, side, list) => { if (list.length) bullets.push(`<strong>${lbl}</strong> (${esc(side)} receives): ${esc(list.join('; '))}.`); };
+      note('Priced high for his odds', nA, sB.priceHigh); note('Priced high for his odds', nB, sA.priceHigh);
+      note('Priced low for his odds', nA, sB.priceLow); note('Priced low for his odds', nB, sA.priceLow);
+      note('Rookie production ahead of his Year 2 odds', nA, sB.ppgSell); note('Rookie production ahead of his Year 2 odds', nB, sA.ppgSell);
+      note('Age-table sell flag', nA, sB.sells); note('Age-table sell flag', nB, sA.sells);
       if (st.A.length !== st.B.length) {
         const consolidator = st.A.length > st.B.length ? nA : nB;
         const evC = evalTrade(st.A, st.B);
         const adjAmt = Math.max(evC.vaA, evC.vaB);
-        bullets.push(`<strong>Consolidation:</strong> ${esc(consolidator)} consolidates ${Math.max(st.A.length, st.B.length)} assets into ${Math.min(st.A.length, st.B.length)}${adjAmt >= 1 ? ` — KTC-style value adjustment of ${fmt(adjAmt)} credited to the side with the better single asset (×${Number(st.adj).toFixed(2)})` : ''}.`);
+        bullets.push(`<strong>Consolidation:</strong> ${esc(consolidator)} consolidates ${Math.max(st.A.length, st.B.length)} assets into ${Math.min(st.A.length, st.B.length)}${adjAmt >= 1 ? ` — KTC-style value adjustment of ${fmt(adjAmt)} credited to the side getting the best player` : ''}.`);
       }
-      if (!bullets.length) bullets.push('Both sides exchange similar repeater stability and market value—decision comes down to roster need and contender/rebuild timeline.');
-
-      el.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-[11px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">Value + Repeater % Trade Analysis</div>
-            <h3 class="text-sm sm:text-base font-extrabold">Structural Breakdown</h3>
-          </div>
-          <span class="px-2.5 py-1 rounded-full text-xs font-extrabold ${tagCls}">${esc(tag)}</span>
-        </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-          <div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1">
-            <div class="font-bold text-blue-600 dark:text-blue-400">${esc(nA)} Receives</div>
-            <div>Adjusted Value: <strong>${fmt(totB)}</strong> (Raw ${fmt(rawB)})</div>
-            <div>Avg Player Repeater: <strong>${sB.avgCond !== null ? sB.avgCond.toFixed(0) + '%' : 'Picks Only'}</strong>${sB.avgHit !== null ? ` · Hit ${sB.avgHit.toFixed(0)}%` : ''}</div>
-            <div>Insulated Pick Capital: <strong>${fmt(sB.pickVal)}</strong></div>
-          </div>
-          <div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1">
-            <div class="font-bold text-indigo-600 dark:text-indigo-400">${esc(nB)} Receives</div>
-            <div>Adjusted Value: <strong>${fmt(totA)}</strong> (Raw ${fmt(rawA)})</div>
-            <div>Avg Player Repeater: <strong>${sA.avgCond !== null ? sA.avgCond.toFixed(0) + '%' : 'Picks Only'}</strong>${sA.avgHit !== null ? ` · Hit ${sA.avgHit.toFixed(0)}%` : ''}</div>
-            <div>Insulated Pick Capital: <strong>${fmt(sA.pickVal)}</strong></div>
-          </div>
-        </div>
-        <ul class="list-disc pl-5 space-y-1 text-xs text-[#374151] dark:text-[#cbd5e1]">
-          ${bullets.map(b => `<li>${b}</li>`).join('')}
-        </ul>`;
-      // Older bucket-based read: kept one tap away, folded so it doesn't compete with "Would you take it?"
-      el.innerHTML = `<details><summary class="cursor-pointer text-xs font-bold text-[#5d6672] dark:text-[#98a2ae]">Structural Breakdown (Profile Bucket read, older) · <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${tagCls}">${esc(tag)}</span> <span class="font-normal">· "Would you take it?" above is the main verdict</span></summary><div class="space-y-3 mt-3">${el.innerHTML}</div></details>`;
+      if (!bullets.length) bullets.push('No model or market flags on either side: it comes down to value, roster need and timeline.');
+      const side = (who, cls, s, tot, raw) => `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1">
+            <div class="font-bold ${cls}">${esc(who)} Receives</div>
+            <div>Adjusted Value: <strong>${fmt(tot)}</strong> (Raw ${fmt(raw)})</div>
+            <div title="Years 0–3 players + rookie picks: Year 2 hit odds (2+ NFL games), else the prospect model; picks = elite share at the slot. Expected hits = the odds added up">Young core: ${s.yN ? `<strong>${s.yHits.toFixed(1)}</strong> expected hits · avg odds ${s.yAvg != null ? Math.round(s.yAvg) + '%' : '—'} <span class="text-[#5d6672] dark:text-[#98a2ae]">(${s.yN} asset${s.yN === 1 ? '' : 's'})</span>` : '<span class="text-[#5d6672] dark:text-[#98a2ae]">none</span>'}</div>
+            <div title="Year 4+ players: share of similar players (position, age, PPG) who posted 12+ PPG again the next season, value-weighted">Veterans, next-season 12+: ${s.vN ? `<strong>${Math.round(s.vAvg)}%</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${s.vN} player${s.vN === 1 ? '' : 's'})</span>` : '<span class="text-[#5d6672] dark:text-[#98a2ae]">none</span>'}</div>
+          </div>`;
+      el.innerHTML = `<details><summary class="cursor-pointer text-xs font-bold text-[#5d6672] dark:text-[#98a2ae]">Model read (young core + veterans) · <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${tagCls}">${esc(tag)}</span> <span class="font-normal">· "Would you take it?" above is the main verdict</span></summary><div class="space-y-3 mt-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">${side(nA, 'text-blue-600 dark:text-blue-400', sB, totB, rawB)}${side(nB, 'text-indigo-600 dark:text-indigo-400', sA, totA, rawA)}</div>
+        <ul class="list-disc pl-5 space-y-1 text-xs text-[#374151] dark:text-[#cbd5e1]">${bullets.map(b => `<li>${b}</li>`).join('')}</ul>
+        <p class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">Young core and veterans are different questions (a hit season in Years 1–3 vs 12+ again next season), so they're never averaged together. "Priced high / low": his model odds vs his value among young players at his position (35+ percentile points apart); unvalidated labels until the weekly odds + market log has a season behind it.</p></div></details>`;
     }
 
     // ============================================================================
@@ -8342,6 +8363,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 4', 'Trade logic on the new models: the calculator\'s read shows young core (Years 0–3 + rookie picks: expected hits and average odds) and veterans (age table, next-season 12+) as separate lines, with Priced high / low for his odds, rookie production ahead of his Year 2 odds, and age-table SELL notes. Trade Finder\'s goal is now Upgrade Young-Core Hit Odds (within-position percentile of the model odds). The Rebuilder BUY gate uses Year 2 odds 50%+ or a Blue Chip / Cornerstone prospect tier (not part of the 2020–25 backtest). Draft Board odds come from the Prospect Model (Pending when unranked). Badges: Y2–3 · odds, and players who already hit the mark show their count (e.g. 2× 12+).'],
       ['Dec 4', 'New-model badges site-wide (Trade Chart, calculator, Scout, Trade Finder, player card): the legacy profile-bucket badge and its age-25 rule are gone. By NFL experience: before 2 NFL games the Prospect Model tier + odds; Years 1–3 the Year 2 odds (WR / RB / TE); Year 4+ his seasons over the hit mark, with the age table\'s SELL badges beside it. The player card adds Year 2 odds, starter odds and projected PPG under the pre-draft tier. Rookies: Starter odds (WR / RB 12+, TE 10+) sit left of the hit odds; the tier table taps open its past players, WR tier A is split 75%+ / 50–75%, and a second table grades the same players by starter odds.'],
       ['Dec 4', 'Rookies · Year 2 odds now use the Profile Buckets hit marks (WR 14+, RB 15+, TE 12+ at 1.5 TEP) for the headline odds, tiers and charts, with starter odds (WR / RB 12+) and a projected best Year 2–3 PPG beside them (the middle outcome, like JJ\'s expected max).'],
       ['Dec 4', 'Rookies · Year 2 odds: tap a trend line for a full-size chart of his odds by game (tier cut lines, pre-draft odds, games played), or 📈 All trends for every player in the class and position layered on one chart (hover or tap to highlight one).'],
