@@ -48,7 +48,7 @@ jobs:
           restore-keys: wrm-
 
       # copy the shared consensus big-board ranks (Prospects tab) into the QB / RB / TE boards; hand-typed ranks are kept
-      - name: Sync consensus ranks into the QB / RB / TE boards
+      - name: Sync consensus ranks into the QB / RB / TE / WR boards
         continue-on-error: true
         run: python scripts/predraft/sync_boards.py .
 
@@ -67,7 +67,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/qb-board.json data/rb-board.json data/te-board.json
+          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Prospect Models: re-grade ($(date -u +%F))"
           git pull --rebase origin main

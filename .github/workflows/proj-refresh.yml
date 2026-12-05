@@ -51,6 +51,12 @@ jobs:
         continue-on-error: true
         run: python scripts/proj/build_lines.py proj_raw data/lines.json
 
+      # K and D/ST: freeze ours + Sleeper's pre-kickoff projections (data/projlog/*-kdst.json) and grade finished weeks
+      # (data/kdst-scorecard.json): live check of the 2023-2025 backtest, incl. weekday vs closing lines
+      - name: K / D/ST snapshot + scorecard
+        continue-on-error: true
+        run: python scripts/proj/kdst_log.py proj_raw data
+
       # live scorecard: grades each finished week's frozen pre-kickoff snapshots (data/projlog) against box scores;
       # re-grades every week on every run, so Monday-night stats and stat corrections land on the next run
       - name: Grade finished weeks (data/proj-scorecard.json)
@@ -72,7 +78,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/rookie-y2.json data/y2-log
+          git add data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log
           if git diff --cached --quiet; then
             echo "No changes."
           else
