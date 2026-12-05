@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Year 2 rookie model: weekly odds that a rookie WR / RB / TE has a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP; 8+ games)
-in Year 2 or Year 3, starter odds (WR / RB 12+), and a projected PPG (median best Year 2-3 season, like JJ's expected max).
+in Year 2 or Year 3, starter odds (WR / RB 12+, TE 10+), and a projected PPG (median best Year 2-3 season, like JJ's expected max).
 
 Usage: python scripts/y2/y2_model.py RAW_DIR data/rookie-y2.json   (downloads nflverse files into RAW_DIR; shares
 the cache names build_proj.py uses)
@@ -162,7 +162,7 @@ def X_(D, cols):
 
 
 HIT = {"WR": 14, "RB": 15, "TE": 12}        # Year 2 hit marks = the Profile Buckets / prospect-model hit marks
-STARTER = {"WR": 12, "RB": 12}              # second number (starter level); TEs: hit mark only
+STARTER = {"WR": 12, "RB": 12, "TE": 10}     # starter level (Profile Buckets: WR / RB 12+, TE 10+ at 1.5 TEP)
 
 
 def fit(D, y, kind="logit"):

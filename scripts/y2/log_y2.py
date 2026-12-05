@@ -1,0 +1,91 @@
+#!/usr/bin/env python3
+"""Weekly Year 2 / prospect odds + market log (O6): validation data for the planned buy / sell reads (O1-O3).
+
+Point-in-time market prices can't be rebuilt later (ktc.json and data/fc/ are overwritten every day), so each run keeps
+a dated snapshot of every young WR / RB / TE / QB (this season's rookies, the two classes before them, and the next
+draft class) with what the models said that day and what the market paid.
+
+Per player: name, pos, draft year, pick, prospect-model tier + odds (data/predraft-*.json), Year 2 hit odds, 12+ odds,
+projected PPG, games / team games (data/rookie-y2.json), KTC superflex + 1QB (ktc.json), FantasyCalc superflex PPR
+(data/fc/fc-sf-ppr1-none.json).
+
+Writes data/y2-log/YYYY-MM-DD.json (UTC date; a rerun the same day overwrites). Separate from data/signal-log (that one
+stays untouched for the Jan 11 audit). Never fails the workflow.
+Usage: python3 scripts/y2/log_y2.py [repo root]
+"""
+import datetime, json, os, re, sys, unicodedata
+
+ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+POS_FILES = {"WR": "wr", "RB": "rb", "TE": "te", "QB": "qb"}
+ALIASES = {"kc concepcion": "kevin concepcion", "kevin concepcion": "kc concepcion", "jam miller": "jamarion miller",
+           "jamarion miller": "jam miller", "cameron ward": "cam ward", "cam ward": "cameron ward"}
+
+
+def key(name):   # letters only, suffixes dropped (same key as scripts/log_signals.py)
+    s = unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b\.?", "", s)
+    return re.sub(r"[^a-z]", "", s)
+
+
+def keys(name):
+    s = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower())).strip()
+    out = [key(name)]
+    if s in ALIASES:
+        out.append(key(ALIASES[s]))
+    return out
+
+
+def load(rel):
+    with open(os.path.join(ROOT, rel)) as f:
+        return json.load(f)
+
+
+def main():
+    y2 = load("data/rookie-y2.json")
+    season = int(y2["season"])
+    ktc = load("ktc.json")
+    fc = load("data/fc/fc-sf-ppr1-none.json")
+    K = {}
+    for p in ktc.get("players", []):
+        K[f"{p.get('position')}|{key(p.get('playerName'))}"] = ((p.get("superflexValues") or {}).get("value"), (p.get("oneQBValues") or {}).get("value"))
+    ci = {f: i for i, f in enumerate(fc.get("fields", []))}
+    F = {f"{r[ci['pos']]}|{key(r[ci['name']])}": r[ci["val"]] for r in fc.get("players", [])}
+    Y = {}
+    for pos, P in (y2.get("pos") or {}).items():
+        for r in P["players"]:
+            Y[(pos, r["yr"], key(r["n"]))] = r
+    rows = []
+    for pos, f in POS_FILES.items():
+        d = load(f"data/predraft-{f}.json")
+        fl = d["fields"]
+        for a in d["rows"]:
+            o = dict(zip(fl, a))
+            yr = o["yr"]
+            if not (season - 2 <= yr <= season + 1):
+                continue
+            yy = Y.get((pos, yr, key(o["n"])))
+            mk = next((K[f"{pos}|{k}"] for k in keys(o["n"]) if f"{pos}|{k}" in K), (None, None))
+            fv = next((F[f"{pos}|{k}"] for k in keys(o["n"]) if f"{pos}|{k}" in F), None)
+            rows.append({"name": o["n"], "pos": pos, "draft_yr": yr, "pick": o.get("pk"), "board": o.get("bd"),
+                         "pd_tier": o.get("tier"), "pd_odds": o.get("p14") if pos == "WR" else o.get("ph"),
+                         "y2_hit": yy and yy.get("now"), "y2_12": yy and yy.get("now12"), "y2_proj": yy and yy.get("proj"),
+                         "gp": yy and yy.get("gp"), "team_games": yy and yy.get("k"), "rookie_ppg": yy and yy.get("ppg"),
+                         "ktc_sf": mk[0], "ktc_1qb": mk[1], "fc_sf": fv})
+    today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    out = {"date": today, "log_schema": 1, "season": season, "through_week": y2.get("through"),
+           "marks": {pos: (y2["pos"][pos]["mark"] if pos in y2.get("pos", {}) else None) for pos in POS_FILES},
+           "sources": {"y2_built": y2.get("built"), "ktc_updated": ktc.get("updatedAt"), "fc_updated": fc.get("updated")},
+           "count": len(rows), "players": sorted(rows, key=lambda r: (r["pos"], -r["draft_yr"], -(r["ktc_sf"] or 0)))}
+    os.makedirs(os.path.join(ROOT, "data/y2-log"), exist_ok=True)
+    path = os.path.join(ROOT, "data/y2-log", f"{today}.json")
+    with open(path, "w") as f:
+        json.dump(out, f, separators=(",", ":"))
+    nomkt = sum(1 for r in rows if r["ktc_sf"] is None and r["fc_sf"] is None and r["pick"])
+    print(f"Wrote {path}: {len(rows)} players ({nomkt} drafted with no market value), season {season} through Week {out['through_week']}")
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except Exception as e:  # noqa: BLE001  the log must never fail the workflow
+        print(f"y2 log skipped: {e}")
