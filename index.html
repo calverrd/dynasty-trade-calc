@@ -774,7 +774,7 @@
         <ul class="space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed">
           <li><b>Values</b> blend KeepTradeCut and FantasyCalc (KTC share on the slider), refreshed every morning, and adjusted to your league's format once you sync it.</li>
           <li><b>Trade calculator</b> adds a stud premium so two good players don't automatically beat one great one; within 5% is fair. <b>League</b> shows every roster, playoff odds, pick odds and this week's matchups.</li>
-          <li><b>Stats</b>: Players (every stat in your scoring), Schedule Edge (which matchups are easy, by position, from points allowed), Usage Chart (usage vs points: below the line = buy-low).</li>
+          <li><b>Stats</b>: Players (every stat in your scoring), Schedule Edge (which matchups are easy, by position, from points allowed), Usage Chart (10 views in one menu; the default, xFP/G vs PPG, puts buy-lows below the diagonal).</li>
           <li><b>Scout &amp; Waivers</b>: injury fill-ins at the top, then backtested buy / sell signals, movers, depth charts and the waiver scanner.</li>
           <li><b>Rookies, Profile Buckets, Prospects, Draft Board</b>: rookie usage models and historical hit rates by player profile, for dynasty decisions. Profile Buckets opens with the Prospect Models, with a WR / RB / TE / QB toggle: every player drafted since 2011, tiered by his odds of a big season (WRs: draft capital, early declare, early breakout; RBs: draft capital and reception share; TEs: draft capital alone, 1.5 TEP; QBs: draft capital and college carry share, typed Konami / Scramble / Pocket); the original QB / RB / WR / TE bucket matrix is in the drawer below it.</li>
           <li><b>Rule of thumb</b>: every signal here was kept only if it held up in a backtest; where a choice was made (Raw FPA over PAE, WOPR over a Trinity-style score), the reason is in the reference below.</li>
@@ -8415,6 +8415,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 5', 'Stats: the Usage Chart is one menu of 10 views, now with QBs: xFP/G vs PPG (default, buy-lows below the diagonal), Role Forecast vs PPG, WOPR, target share, role split (WR / TE target vs air-yard share, RB workhorse / satellite, QB passing vs rushing), role momentum (season vs last 4), dynasty value vs opportunity (by age), floor vs ceiling, TD regression, and team environment (tap a team to see its players). All / My roster / Free agents highlight on every player view.'],
       ['Dec 4', 'Schedule Edge + projections, after Subvertadown\'s D/ST and kicker research: D/ST projected points now use the betting line (opponent implied team total), with team ratings from recent lines for weeks without one (marked ~); 2016–2025 backtest, weekly ranking 0.31 vs 0.23, 4-week windows 0.30 vs 0.23. New K on Schedule Edge and Stats → Projections: implied team total + dome + team kicking pace, in your league\'s K scoring; graded on 2023–2025 against Sleeper\'s own kicker projections, weekly ranking 0.17 vs 0.11 and the better of two kickers 56.6% vs 53.9%. The new D/ST projection also beat Sleeper\'s D/ST projections there (ranking 0.34 vs 0.31, the better of two defenses 63.0% vs 61.6%; the old projection 0.24). Projections: the Proj column is shaded green → red within each position.'],
       ['Dec 4', 'New models, Phase 3: the Profile Buckets player popup leads with model odds (his odds, his tier\'s record, Year 2 odds for the newest classes); the legacy bucket gauge sits below it as a closed archive. Player cards get a Statistical comps link and soft Priced high / Priced low labels (value vs model odds, within the same position and stage). Rookies whose PPG is near the hit mark while Year 2 odds are under 25% are flagged "PPG ahead of odds". League tab: new Young Core column (expected hits among Years 0–3 players and rookie picks) beside Win Now. Rebuilder BUY: a Year 1–3 player who already hit his mark passes the quality gate (QBs too).'],
       ['Dec 4', 'Trade logic on the new models: the calculator\'s read shows young core (Years 0–3 + rookie picks: expected hits and average odds) and veterans (age table, next-season 12+) as separate lines, with Priced high / low for his odds, rookie production ahead of his Year 2 odds, and age-table SELL notes. Trade Finder\'s goal is now Upgrade Young-Core Hit Odds (within-position percentile of the model odds). The Rebuilder BUY gate uses Year 2 odds 50%+ or a Blue Chip / Cornerstone prospect tier (not part of the 2020–25 backtest). Draft Board odds come from the Prospect Model (Pending when unranked). Badges: Y2–3 · odds, and players who already hit the mark show their count (e.g. 2× 12+).'],
@@ -8545,7 +8546,7 @@
         ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (slots 1–4) or by team (QB, RB, LWR, RWR, SWR, TE). WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest. 🧲 = the first healthy (not Out / IR) unrostered back behind an injured or 27+ RB1 (replaced Backfield Stash Alerts)', 'Scout & Waivers'],
         ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 2016) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
         ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff, in Sleeper depth-chart order with injury tags), WR 3, TE 1. QB / WR / TE starters = most pass attempts / snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Your players in blue (plus any other players of yours there), free agents in green with FA. RBs on IR / PUP / NFI / suspended are skipped', 'Stats → Schedule Edge'],
-        ['Usage Chart', 'x = usage, y = points per game in your league\'s scoring. WR/TE: WOPR (default), target share or xFP/G; RB: xFP/G only (WOPR ignores carries). Usage averages every game played. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game). Line = least-squares fit; below it = buy-low, above = sell-high. Dashed lines = 25th / 50th / 75th / 90th percentile of usage. Rookies only: shows first-year players (Sleeper years_exp 0; before that field is in data/sleeper-names.json, this year\'s drafted class), with the line still fit on everyone. Waiver Breakouts (synced leagues): last 4 weeks on WOPR (RB: xFP/G), free agents at or above median usage and below the line, most below first; if none, free agents above the 25th-percentile line and below the trend line; if still none, the 5 highest-usage free agents. Picked over a Trinity-style score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon. Weeks: Season, Last 4 or Custom (any range); on xFP/G, PPG uses the same weeks as xFP (it can publish a week after the box scores)', 'Stats → Usage Chart'],
+        ['Usage Chart', 'One menu, 10 views, QB / RB / WR / TE. xFP/G vs PPG (default): league-scored expected points a game vs points a game on the same partial scoring (rec, TE premium, pass TD, INT), the Players table\'s ± xFP; diagonal = break-even, below = buy-low. Role Forecast vs PPG (RB / WR / TE): the next-4-games forecast vs PPR PPG. WOPR vs PPG and Target share vs PPG (WR / TE): least-squares trend line, dashed lines = 25th / 50th / 75th / 90th percentile of usage. Role split: WR / TE target share vs air-yard share with WOPR 0.3 / 0.5 / 0.7 bands; RB share of team RB carries vs target share (Workhorse 50%+ and 10%+, Grinder, Satellite, Committee); QB passing vs rushing xFP/G. Role momentum: season vs last-4 xFP/G (or Role Forecast), 4+ games with xFP and 2+ in the last 4 weeks, usage floor met in the season or the last 4. Dynasty value vs opportunity: xFP/G vs site value, colored by age (24 or younger, 25–27, 28+), trend line. Floor vs ceiling: PPG vs weekly standard deviation (4+ games), boom weeks QB 25+, RB / WR 20+, TE 15+ league points. TD regression: expected TDs a game (ffopportunity, QBs include passing) vs actual. Team environment: pass rate vs team xFP/G; tap a team to filter the Players table. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game; QB: 15+ pass attempts). A view that doesn\'t fit the position shows xFP/G vs PPG. Rookies only, Breakout profile and Waiver Breakouts sit on the four buy-low views: Rookies only shows first-year players (Sleeper years_exp 0) with lines still fit on everyone; Waiver Breakouts (synced leagues): last 4 weeks (WR / TE on WOPR, RB / QB on xFP/G), free agents at or above median usage and below the line, most below first; if none, above the 25th percentile; if still none, the 5 highest-usage free agents. Highlight: All / My roster / Free agents dims everyone else. Picked over a Trinity-style score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon. Weeks: Season, Last 4 or Custom (any range); on xFP/G, PPG uses the same weeks as xFP (it can publish a week after the box scores)', 'Stats → Usage Chart'],
         ['Stats search', 'Typing a name shows every player with 1+ game in the view, whatever the Min games setting (it greys out while you search)', 'Stats'],
         ['Waiver schedule chip', 'Sched #N on each Waiver Scanner row = that player\'s NFL team\'s Schedule Edge rank at his position for the next 4 weeks (1 = easiest; green = top 8, red = bottom 8), in your league\'s scoring and the Schedule Edge metric', 'Scout & Waivers'],
         ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points on 99.8% of player-weeks); yardage bonuses are ranges and don\'t stack', 'Stats']
@@ -8580,7 +8581,7 @@
     }
     function heatStyle(t) { return ` style="--hc:${lerpHeatColor(t).join(',')}"`; }
     let STATS_HEAT_TOTALS = true;   // color totals by their per-game rate (hover shows it)
-    const STV = { season: null, view: 'season', week: null, pos: 'ALL', owner: 'all', minG: 4, q: '', sort: 'ppg', dir: -1, open: null, show: 50, ou: 'all' };
+    const STV = { season: null, view: 'season', week: null, pos: 'ALL', owner: 'all', minG: 4, q: '', sort: 'ppg', dir: -1, open: null, show: 50, ou: 'all', team: '' };   // team: set from the Usage Chart's Team environment view
     // ± xFP (over / under-performing usage): full-PPR points per game minus xFP/G. Both on standard PPR (xFP's own
     // scale) so a league's TE premium or 6-pt pass TDs don't skew it; the PPG column stays in league scoring. Checked on
     // 2026 Weeks 1-12 (4+ G, 40%+ snaps, 5+ xFP/G): median ≈ 0 at every position, 10th-90th percentile about −3 to +3.
@@ -9194,7 +9195,7 @@
     // above = sell-high (points ahead of usage). Chosen over a Trinity-style score (target share + air-yard share +
     // YAC/catch): in a 2016–2025 backtest YAC/catch barely predicted future PPG and dragged the composite below plain
     // target share, WOPR and xFP/G. Usage is averaged over every game played (0-target games count).
-    const UV = { pos: 'WR', x: 'wopr', win: 'season', wlo: 1, whi: null, roster: 'all', q: '', wb: false, rook: false, bo: false };
+    const UV = { pos: 'WR', view: 'xfp', mom: 'xfp', win: 'season', wlo: 1, whi: null, roster: 'all', q: '', wb: false, rook: false, bo: false };
     // Breakout profile (WRs): drafted in round 1-2, in his first 3 NFL seasons, 60%+ snaps and 18%+ target share in the
     // chosen weeks, but under 12 standard-PPR PPG for the season. 2018-2024 backtest: 42% (Weeks 9-12 window) to 48-52%
     // (season to date at Weeks 4/8/12/17) scored 12+ PPR a game the next season. Round 3+ picks: 12-22%. All young WRs: ~20%.
@@ -9241,9 +9242,26 @@
         if (st.tab === 'scout') { try { renderBuySell(); } catch (e) { console.error(e); } }
       }).catch(() => { UV_CTX = {}; UV_CTX_LOADING = false; });
     }
-    // one line per metric, from the 2016–2025 backtest (Spearman vs future PPG, WR+TE)
-    const UV_X_NOTE = { wopr: 'WOPR = 1.5 × target share + 0.7 × air-yard share. With target share, the best early-season buy-low signal for WRs / TEs in the backtest.', tsh: 'Share of team targets. Best predictor of rest-of-season PPG for WRs / TEs in the backtest; ignores how deep the targets are.', xfpg: 'Expected points from every carry and target, by down, distance and field position. The only fair one for RBs, and slightly the best of the three for next-season PPG.' };
-    const UV_X = { wopr: 'WOPR', tsh: 'Target share', xfpg: 'xFP/G' };
+    // ---- Chart views (Dec 2026): one select replaces the metric pills. Default stays xFP/G vs PPG (the buy-low /
+    // sell-high read, same numbers as the Players table's ± xFP). Each entry: [key, label, one-line how-to-read].
+    const UV_VIEWS = [
+      ['xfp', 'xFP/G vs PPG', 'x = expected points a game from his carries and targets, y = points a game, both in your league\'s rec / TE premium / pass TD / INT values (the Players table\'s ± xFP). Below the diagonal = buy-low (role ahead of points), above = sell-high.'],
+      ['role', 'Role Forecast vs PPG', 'x = the Role Forecast (snaps, rush share, target share, air-yard share and PPR PPG: the next-4-games forecast), y = PPR PPG. Above the diagonal = scoring ahead of what the role forecasts. About 38% of the forecast is his own PPG, so gaps here are smaller than on xFP/G.'],
+      ['wopr', 'WOPR vs PPG', 'WOPR = 1.5 × target share + 0.7 × air-yard share. With target share, the best early-season buy-low signal for WRs / TEs in the 2016–2025 backtest. Line = trend over every qualified player.'],
+      ['tsh', 'Target share vs PPG', 'Share of team targets. Best predictor of rest-of-season PPG for WRs / TEs in the backtest; ignores how deep the targets are. Line = trend over every qualified player.'],
+      ['split', 'Role split', 'What kind of role. WR / TE: target share vs air-yard share (dashed = WOPR 0.3 / 0.5 / 0.7). RB: share of his team\'s RB carries vs target share. QB: passing vs rushing xFP/G.'],
+      ['mom', 'Role momentum (season vs last 4)', 'x = season xFP/G, y = his last 4 games (4+ games with xFP, 2+ of them in the last 4 weeks; the usage floor can be met in either window, so late breakouts show). Above the diagonal = role growing, below = shrinking.'],
+      ['value', 'Dynasty value vs opportunity', 'x = xFP/G, y = his value on this site (KTC + FantasyCalc blend). Dot color = age. Below the trend line = cheap for the role he has now.'],
+      ['floor', 'Floor vs ceiling', 'x = points a game, y = week-to-week spread (standard deviation, 4+ games). Low and right = steady scorer; high = boom / bust. Boom = a week at or above the position\'s boom line.'],
+      ['td', 'TD regression', 'x = expected TDs a game (from where his carries and targets happen; QBs include passing TDs), y = actual TDs a game. Above the diagonal = scoring TDs faster than his usage supports (sell), below = due (buy).'],
+      ['team', 'Team environment', 'One dot per team: pass rate (pass attempts / (pass attempts + carries); scrambles count as carries) vs team xFP/G (QB / RB / WR / TE expected points a game). Tap a team to see its players in the Players table.'],
+    ];
+    const UV_SPLIT_NOTE = { WR: 'Target share vs air-yard share: up and to the right = a bigger, deeper role. Dashed lines = WOPR 0.3 / 0.5 / 0.7 (1.5 × target share + 0.7 × air-yard share).', RB: 'Share of his team\'s RB carries vs target share. Workhorse = 50%+ of the carries and 10%+ of the targets; Grinder = carries without targets; Satellite = targets without the carries.', QB: 'Passing vs rushing xFP/G (expected points from his throws and from his carries, in your league\'s pass TD / INT values). Rushing xFP is the steadier floor.' };
+    UV_SPLIT_NOTE.TE = UV_SPLIT_NOTE.WR;
+    const UV_POS_OK = { role: ['RB', 'WR', 'TE'], wopr: ['WR', 'TE'], tsh: ['WR', 'TE'] };   // views not listed: every position
+    const UV_RES_VIEWS = ['xfp', 'role', 'wopr', 'tsh'];   // buy-low / sell-high views: Rookies, Breakout profile, Waiver Breakouts
+    const UV_BOOM = { QB: 25, RB: 20, WR: 20, TE: 15 };   // league points in a week that count as a boom week (Floor vs ceiling)
+    const UV_AGE = [[24, '#059669', '24 or younger'], [27, '#2563eb', '25–27'], [99, '#ea580c', '28+']];
     const UV_HIT = [];   // dot centers in chart units, for taps that land near (not on) a dot
     // Rookies: Sleeper years_exp = 0 (data/sleeper-names.json, 4th column) for the current season; until that column
     // exists, this season's drafted class from signals.json (misses undrafted rookies)
@@ -9253,56 +9271,141 @@
       const yr = Number(SIGNALS && SIGNALS.season) || season;
       return !!(SIGNALS && SIGNALS.players && SIGNALS.players.some(r => r.yr === season && normName(r.n) === normName(name)) && yr >= season);
     }
-    function usageData() {
-      const cur = STATS.index.current, F = STATS.files[cur];
-      if (!F) return { F: null };
-      const { sc } = statsScoringNow();
-      const xk = UV.pos === 'RB' ? 'xfpg' : UV.x;
+    // the view actually drawn: a view that doesn't fit the position falls back to xFP/G vs PPG
+    function uvView() {
+      const ok = UV_POS_OK[UV.view];
+      return ok && !ok.includes(UV.pos) && UV.view !== 'team' ? 'xfp' : UV.view;
+    }
+    function uvWindow(F) {
       // Weeks: whole season, last 4, or a custom range (games needed scale with the range: 1 for 1-2 weeks, 2 for 3-4, else 3)
       let lo = 1, hi = F.weeks, minG = 3;
       if (UV.win === 'last4') { lo = Math.max(1, F.weeks - 3); minG = 2; }
       else if (UV.win === 'custom') { hi = Math.max(1, Math.min(UV.whi || F.weeks, F.weeks)); lo = Math.max(1, Math.min(UV.wlo || 1, hi)); const span = hi - lo + 1; minG = span <= 2 ? 1 : span <= 4 ? 2 : 3; }
+      return { lo, hi, minG };
+    }
+    const uvMean = (a, f) => (a.length ? a.reduce((t, r) => t + f(r), 0) / a.length : 0);
+    // every number any player view needs, for one player over the chosen weeks (null below the usage floor)
+    function uvAgg(pl, pos, rows, sc, psx, rbCar, noFloor) {
+      const xr = rows.filter(r => !r.noX), n = k => r => Number(r[k]) || 0;
+      const wk = rows.map(r => ({ w: r.w, p: statsPoints(r, pos, sc) }));
+      const ppgL = uvMean(wk, q => q.p);
+      const a = {
+        g: rows.length, xg: xr.length, ppgL, ppr: uvMean(rows, r => statsPoints(r, pos, STATS_STD_SC)),
+        xfpg: uvMean(xr, r => xfpLeague(r, pos, psx)), ppgPar: uvMean(xr, r => statsPoints(r, pos, psx)),
+        wopr: uvMean(rows, n('wopr')), tsh: uvMean(rows, n('tsh')) * 100, aysh: uvMean(rows, n('aysh')) * 100,
+        att: uvMean(rows, n('att')),
+        rbcs: uvMean(rows, r => { const t = rbCar.get(`${r.w}|${r.tm}`); return t ? 100 * (Number(r.car) || 0) / t : 0; }),
+        px: uvMean(xr, r => (Number(r.pxfp) || 0) + (psx.pass_td - 4) * (Number(r.ptd_x) || 0) + (psx.pass_int + 2) * (Number(r.int_x) || 0)),
+        rx: uvMean(xr, n('rxfp')),
+        tdx: uvMean(xr, n('td_x')), tda: uvMean(xr, r => (Number(r.rtd) || 0) + (Number(r.ctd) || 0) + (pos === 'QB' ? Number(r.ptd) || 0 : 0)),
+        hasEp: xr.some(r => r.rec_x != null || r.td_x != null),
+      };
+      const us = usageScore(pos, rows); a.role = us ? us.proj : null;
+      if (wk.length >= 2) { const v = wk.reduce((t, q) => t + (q.p - ppgL) ** 2, 0) / (wk.length - 1); a.sd = Math.sqrt(v); }
+      const lo = wk.reduce((m, q) => (q.p < m.p ? q : m), wk[0]), hi = wk.reduce((m, q) => (q.p > m.p ? q : m), wk[0]);
+      a.min = lo; a.max = hi; a.boom = wk.length ? 100 * wk.filter(q => q.p >= UV_BOOM[pos]).length / wk.length : 0;
+      // light usage floor so one-target backups and kneel-down QBs don't pile up in a corner and bend the lines
+      a.floorOk = pos === 'QB' ? a.att >= 15 : pos === 'RB' ? a.xfpg >= 4 : a.tsh >= 6;
+      return a.floorOk || noFloor ? a : null;
+    }
+    function usageData() {
+      const cur = STATS.index.current, F = STATS.files[cur];
+      if (!F) return { F: null };
+      const { sc } = statsScoringNow(), psx = xfpParitySc(sc), view = uvView();
+      const { lo, hi, minG } = uvWindow(F);
       const synced = owners.length > 0 && !F.final;
-      const pts = [], fitOnly = [];   // with Rookies on, veterans still set the trend line but aren't drawn
+      const posOf = pl => { const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null; return (vp && ['QB', 'RB', 'WR', 'TE'].includes(vp.pos)) ? vp.pos : pl.pos; };
+      // team RB carries by week (Role split, RBs): his carries / every RB carry his team had that week
+      const rbCar = new Map();
+      F.players.forEach(pl => { if (posOf(pl) !== 'RB') return; pl.rows.forEach(r => { const k = `${r.w}|${r.tm}`; rbCar.set(k, (rbCar.get(k) || 0) + (Number(r.car) || 0)); }); });
+      const pts = [], fitOnly = [];   // with Rookies / Breakout on, everyone else still sets the trend line but isn't drawn
+      const m4 = Math.max(1, F.weeks - 3);
+      F.players.forEach(pl => {
+        const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null, pos = posOf(pl);
+        if (pos !== UV.pos) return;
+        let x, y, a, ex = {};
+        if (view === 'mom') {
+          // season vs last 4 (fixed windows): 4+ games with xFP, 2+ of them in the last 4 weeks
+          const S = pl.rows.filter(r => r.w <= F.weeks), L4 = S.filter(r => r.w >= m4);
+          if (S.filter(r => !r.noX).length < 4 || L4.filter(r => !r.noX).length < 2) return;
+          // usage floor on the season OR the last 4: late breakouts and collapsing roles both show, season-long backups don't
+          a = uvAgg(pl, pos, S, sc, psx, rbCar, true); const b4 = uvAgg(pl, pos, L4, sc, psx, rbCar, true);
+          if (!a.floorOk && !b4.floorOk) return;
+          const useRole = UV.mom === 'role' && pos !== 'QB';
+          x = useRole ? a.role : a.xfpg; y = useRole ? b4.role : b4.xfpg;
+          if (x == null || y == null || !(x > 0)) return;
+          ex = { l4g: L4.length };
+        } else {
+          const rows = pl.rows.filter(r => r.w >= lo && r.w <= hi);
+          const need = view === 'floor' ? Math.max(4, minG) : minG;
+          if (rows.length < need) return;
+          a = uvAgg(pl, pos, rows, sc, psx, rbCar); if (!a) return;
+          const xView = ['xfp', 'mom', 'value', 'td'].includes(view) || (view === 'split' && pos === 'QB');
+          if (xView && a.xg < need) return;   // expected points publish a week after the box scores
+          if (view === 'xfp') { if (!(a.xfpg > 0)) return; x = a.xfpg; y = a.ppgPar; }
+          else if (view === 'role') { if (a.role == null) return; x = a.role; y = a.ppr; }
+          else if (view === 'wopr') { x = a.wopr; y = a.ppgL; }
+          else if (view === 'tsh') { x = a.tsh; y = a.ppgL; }
+          else if (view === 'split') { if (pos === 'QB') { if (!a.hasEp) return; x = a.px; y = a.rx; } else if (pos === 'RB') { x = a.rbcs; y = a.tsh; } else { x = a.tsh; y = a.aysh; } }
+          else if (view === 'value') { if (pid == null || !(V[pid] > 0) || !(a.xfpg > 0)) return; x = a.xfpg; y = V[pid]; ex.age = Number(vp.age) || null; }
+          else if (view === 'floor') { if (a.sd == null) return; x = a.ppgL; y = a.sd; }
+          else if (view === 'td') { if (!a.hasEp) return; x = a.tdx; y = a.tda; }
+        }
+        const own = synced && pid != null ? OWN[pid] : null, name = vp ? vp.name : pl.n;
+        const team = (pl.rows.filter(r => r.w <= hi).slice(-1)[0] || pl.rows[pl.rows.length - 1] || {}).tm || '';
+        const keep = { x, y };
+        if (UV_RES_VIEWS.includes(view)) {
+          if (UV.rook && !uvIsRookie(pl, name, F.season || cur)) { fitOnly.push(keep); return; }
+          let bo = null;
+          if (UV.bo && UV.pos === 'WR') {
+            const c = (vp && uvCtxGet(vp.name)) || uvCtxGet(pl.n);
+            bo = boProfile(c, F.season || cur, pl.rows.filter(r => r.w >= lo && r.w <= hi), pl.rows.filter(r => r.w <= hi), UV.win === 'season' ? 4 : minG);   // same rule as Scout's chip
+            if (!bo) { fitOnly.push(keep); return; }
+          }
+          ex.bo = bo;
+        }
+        pts.push({ pl, pid, name, team, g: a.g, a, x, y, own, ...ex, grp: !synced ? 'none' : own === ME ? 'mine' : own ? 'other' : 'fa' });
+      });
+      const all = pts.concat(fitOnly), N = all.length;
+      // least-squares trend (WOPR / target share / value views); the diagonal views measure against y = x instead
+      let a0 = 0, b0 = 0;
+      if (N >= 3) {
+        const mx = all.reduce((t, p) => t + p.x, 0) / N, my = all.reduce((t, p) => t + p.y, 0) / N;
+        const sxx = all.reduce((t, p) => t + (p.x - mx) ** 2, 0), sxy = all.reduce((t, p) => t + (p.x - mx) * (p.y - my), 0);
+        b0 = sxx ? sxy / sxx : 0; a0 = my - b0 * mx;
+      }
+      const line = ['wopr', 'tsh', 'value'].includes(view) ? 'fit' : ['xfp', 'role', 'mom', 'td'].includes(view) ? 'diag' : 'none';
+      pts.forEach(p => { p.fit = line === 'fit' ? a0 + b0 * p.x : line === 'diag' ? p.x : null; p.res = p.fit == null ? null : p.y - p.fit; });
+      const xs = all.map(p => p.x).sort((m, k) => m - k), pct = q => xs.length ? xs[Math.min(xs.length - 1, Math.floor(q * (xs.length - 1)))] : 0;
+      const tiers = ['wopr', 'tsh'].includes(view) ? [['Below avg', pct(0.25)], ['League avg', pct(0.5)], ['Above avg', pct(0.75)], ['Elite', pct(0.9)]] : [];
+      return { F, view, pts, all, a: a0, b: b0, line, lo, hi, minG, synced, tiers };
+    }
+    // Team environment: one row per team over the chosen weeks
+    function uvTeams(F, lo, hi) {
+      const { sc } = statsScoringNow(), psx = xfpParitySc(sc), T = new Map();
       F.players.forEach(pl => {
         const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null;
         const pos = (vp && ['QB', 'RB', 'WR', 'TE'].includes(vp.pos)) ? vp.pos : pl.pos;
-        if (pos !== UV.pos) return;
-        const rows = pl.rows.filter(r => r.w >= lo && r.w <= hi);
-        if (rows.length < minG) return;
-        const xr = rows.filter(r => !r.noX);
-        // on xFP/G, points per game use the same weeks as xFP (it can publish a week after the box scores)
-        const pr = xk === 'xfpg' ? xr : rows;
-        if (pr.length < minG) return;
-        const g = pr.length, mean = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / rows.length;
-        const ppg = pr.reduce((t, r) => t + statsPoints(r, pos, sc), 0) / g;
-        const psx = xfpParitySc(sc);   // xFP/G in the league's rec / TE-premium / pass-TD / INT values, like the Players table
-        const u = { wopr: mean('wopr'), tsh: mean('tsh') * 100, xfpg: xr.length ? xr.reduce((t, r) => t + xfpLeague(r, pos, psx), 0) / xr.length : 0 };
-        // light usage floor so one-target backups don't pile up in the corner and bend the line
-        if (pos === 'RB' ? u.xfpg < 4 : u.tsh < 6) return;
-        const x = u[xk];
-        if (!(x > 0) && xk === 'xfpg') return;   // no expected-points data for this player
-        const own = synced && pid != null ? OWN[pid] : null;
-        if (UV.rook) { const nm = vp ? vp.name : pl.n; if (!uvIsRookie(pl, nm, F.season || cur)) { fitOnly.push({ x: u[xk], y: ppg }); return; } }
-        let bo = null;
-        if (UV.bo && UV.pos === 'WR') {
-          const c = (vp && uvCtxGet(vp.name)) || uvCtxGet(pl.n), season = F.season || cur;
-          bo = boProfile(c, season, rows, pl.rows.filter(r => r.w <= hi), UV.win === 'season' ? 4 : minG);   // same rule as Scout's chip
-          if (!bo) { fitOnly.push({ x: u[xk], y: ppg }); return; }
-        }
-        pts.push({ pl, pid, name: vp ? vp.name : pl.n, team: (rows[rows.length - 1] || {}).tm || '', g, x, y: ppg, own, bo, grp: !synced ? 'none' : own === ME ? 'mine' : own ? 'other' : 'fa' });
+        pl.rows.forEach(r => {
+          if (r.w < lo || r.w > hi || !r.tm) return;
+          const t = T.get(r.tm) || { tm: r.tm, wk: new Set(), xw: new Set(), att: 0, car: 0, xfp: 0, tgt: { QB: 0, RB: 0, WR: 0, TE: 0 } };
+          t.wk.add(r.w); t.att += Number(r.att) || 0; t.car += Number(r.car) || 0; t.tgt[pos] = (t.tgt[pos] || 0) + (Number(r.tgt) || 0);
+          if (!r.noX) { t.xw.add(r.w); t.xfp += xfpLeague(r, pos, psx); }
+          T.set(r.tm, t);
+        });
       });
-      const all = pts.concat(fitOnly.filter(q => q.x > 0 || xk !== 'xfpg')), n = all.length;
-      let a = 0, b = 0;
-      if (n >= 3) {
-        const mx = all.reduce((t, p) => t + p.x, 0) / n, my = all.reduce((t, p) => t + p.y, 0) / n;
-        const sxx = all.reduce((t, p) => t + (p.x - mx) ** 2, 0), sxy = all.reduce((t, p) => t + (p.x - mx) * (p.y - my), 0);
-        b = sxx ? sxy / sxx : 0; a = my - b * mx;
-      }
-      pts.forEach(p => { p.fit = a + b * p.x; p.res = p.y - p.fit; });
-      const xs = all.map(p => p.x).sort((m, k) => m - k), pct = q => xs.length ? xs[Math.min(xs.length - 1, Math.floor(q * (xs.length - 1)))] : 0;
-      const tiers = [['Below avg', pct(0.25)], ['League avg', pct(0.5)], ['Above avg', pct(0.75)], ['Elite', pct(0.9)]];
-      return { F, pts, all, a, b, xk, lo, hi, minG, synced, tiers };
+      return [...T.values()].filter(t => t.wk.size && t.att + t.car > 0).map(t => {
+        const tg = t.tgt.RB + t.tgt.WR + t.tgt.TE || 1;
+        return { tm: t.tm, g: t.wk.size, x: 100 * t.att / (t.att + t.car), y: t.xw.size ? t.xfp / t.xw.size : 0, plays: (t.att + t.car) / t.wk.size,
+          split: { WR: 100 * t.tgt.WR / tg, RB: 100 * t.tgt.RB / tg, TE: 100 * t.tgt.TE / tg } };
+      }).filter(t => t.y > 0);
+    }
+    // Team environment: a team dot (tapped on or near) opens the Players table filtered to that team
+    function uvOpenTeam(tm) {
+      if (!tm) return;
+      STV.team = tm; STV.sub = 'players'; STV.pos = 'ALL'; STV.q = ''; STV.show = 50;
+      const se = document.getElementById('statsSearch'); if (se) se.value = '';
+      renderStats();
     }
     let UV_BODY_ONLY = false;   // search typing: keep the controls (and the focused search box) in place
     function renderUsage() {
@@ -9310,104 +9413,222 @@
       if (!pane) return;
       const cur = STATS.index.current;
       if (!STATS.files[cur]) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">Loading ${cur}…</div>`; statsLoad(cur); return; }
-      const D = usageData(), { pts, all, a, b, xk, lo, hi, minG, synced, tiers } = D;
-      const xLag = xk === 'xfpg' && D.F.xfpThru && D.F.xfpThru < hi ? D.F.xfpThru : 0;   // xFP publishes a week after the box scores
-      const phone = window.innerWidth < 640;
-      if (!synced && UV.roster !== 'all') UV.roster = 'all';
-      if (!synced) UV.wb = false;
+      const F0 = STATS.files[cur], phone = window.innerWidth < 640, view = uvView(), isTeam = view === 'team';
+      const synced0 = owners.length > 0 && !F0.final;
+      if (!synced0 && UV.roster !== 'all') UV.roster = 'all';
+      if (!synced0 || !UV_RES_VIEWS.includes(view)) UV.wb = false;
+      if (!UV_RES_VIEWS.includes(view)) { UV.rook = false; UV.bo = false; }
       if (UV.rook && !MU.names) muEnsureNames();   // names file carries Sleeper years_exp
       if (UV.pos !== 'WR') UV.bo = false;
       if (UV.bo && !UV_CTX) { uvCtxEnsure(); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">Loading draft rounds…</div>`; return; }
-      const pill = (attr, val, on, label, dis) => `<button type="button" ${attr}="${val}" ${dis ? 'disabled' : ''} class="px-2.5 py-1.5 font-semibold ${dis ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${on ? 'bg-blue-600 text-white' : ''}">${label}</button>`;
+      const pill = (attr, val, on, label, dis, title) => `<button type="button" ${attr}="${val}" ${dis ? 'disabled' : ''} ${title ? `title="${esc(title)}"` : ''} aria-pressed="${on ? 'true' : 'false'}" class="px-2.5 py-1.5 font-semibold ${dis ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer'} ${on ? 'bg-blue-600 text-white' : ''}">${label}</button>`;
       const grp = (inner, label) => `<div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${label}">${inner}</div>`;
-      const isRB = UV.pos === 'RB';
+      const selCls = 'bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold';
+      const { lo, hi } = uvWindow(F0);
+      const viewSel = `<select id="uvView" aria-label="Chart view" class="${selCls} max-w-[15rem]">${UV_VIEWS.map(([k, l]) => { const ok = !UV_POS_OK[k] || UV_POS_OK[k].includes(UV.pos); return `<option value="${k}"${UV.view === k ? ' selected' : ''}${ok ? '' : ' disabled'}>${esc(l)}${ok ? '' : ` (${UV_POS_OK[k].join(' / ')})`}</option>`; }).join('')}</select>`;
       const controls = `<div class="flex flex-wrap items-center gap-2 text-xs">
-          ${grp(['WR', 'TE', 'RB'].map(x => pill('data-uvpos', x, UV.pos === x, x)).join(''), 'Position')}
-          ${grp(Object.entries(UV_X).map(([k, l]) => pill('data-uvx', k, (isRB ? 'xfpg' : UV.x) === k, l, isRB && k !== 'xfpg').replace('<button ', `<button title="${esc(UV_X_NOTE[k])}" `)).join(''), 'Usage metric')}
-          ${grp(pill('data-uvwin', 'season', UV.win === 'season', 'Season') + pill('data-uvwin', 'last4', UV.win === 'last4', 'Last 4') + pill('data-uvwin', 'custom', UV.win === 'custom', 'Custom'), 'Weeks')}
-          ${UV.win === 'custom' ? (() => { const nW = STATS.files[cur].weeks || 1, opt = (sel) => Array.from({ length: nW }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${i + 1}</option>`).join('');
+          ${viewSel}
+          ${isTeam ? '' : grp(['WR', 'TE', 'RB', 'QB'].map(x => pill('data-uvpos', x, UV.pos === x, x)).join(''), 'Position')}
+          ${view === 'mom' ? grp(pill('data-uvmom', 'xfp', UV.mom !== 'role' || UV.pos === 'QB', 'xFP/G') + pill('data-uvmom', 'role', UV.mom === 'role' && UV.pos !== 'QB', 'Role Fcst', UV.pos === 'QB', UV.pos === 'QB' ? 'No Role Forecast for QBs' : 'Season vs last-4 Role Forecast'), 'Measure')
+            : grp(pill('data-uvwin', 'season', UV.win === 'season', 'Season') + pill('data-uvwin', 'last4', UV.win === 'last4', 'Last 4') + pill('data-uvwin', 'custom', UV.win === 'custom', 'Custom'), 'Weeks')}
+          ${view !== 'mom' && UV.win === 'custom' ? (() => { const nW = F0.weeks || 1, opt = (sel) => Array.from({ length: nW }, (_, i) => `<option value="${i + 1}"${i + 1 === sel ? ' selected' : ''}>${i + 1}</option>`).join('');
             return `<span class="inline-flex items-center gap-1">Weeks <select id="uvWlo" aria-label="First week" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-1.5 py-1">${opt(lo)}</select> to <select id="uvWhi" aria-label="Last week" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-1.5 py-1">${opt(hi)}</select></span>`; })() : ''}
-          ${grp(pill('data-uvrook', '1', UV.rook, 'Rookies only') + pill('data-uvbo', '1', UV.bo, 'Breakout profile', UV.pos !== 'WR').replace('<button ', `<button title="${UV.pos === 'WR' ? 'Round 1-2 WRs in years 1-3 with 60%+ snaps and 18%+ target share but under 12 PPG' : 'WRs only (the backtest covered WRs)'}" `), 'Filters')}
-          ${synced ? grp(pill('data-uvroster', 'mine', UV.roster === 'mine', 'My roster') + pill('data-uvroster', 'fa', UV.roster === 'fa', 'Free agents') + pill('data-uvwb', '1', UV.wb, 'Waiver Breakouts'), 'Highlight') : ''}
-          <input id="uvSearch" type="search" placeholder="Find a player…" value="${esc(UV.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
+          ${UV_RES_VIEWS.includes(view) ? grp(pill('data-uvrook', '1', UV.rook, 'Rookies only') + pill('data-uvbo', '1', UV.bo, 'Breakout profile', UV.pos !== 'WR', UV.pos === 'WR' ? 'Round 1-2 WRs in years 1-3 with 60%+ snaps and 18%+ target share but under 12 PPG' : 'WRs only (the backtest covered WRs)'), 'Filters') : ''}
+          ${synced0 && !isTeam ? grp(pill('data-uvroster', 'all', UV.roster === 'all' && !UV.wb, 'All') + pill('data-uvroster', 'mine', UV.roster === 'mine', 'My roster') + pill('data-uvroster', 'fa', UV.roster === 'fa', 'Free agents') + (UV_RES_VIEWS.includes(view) ? pill('data-uvwb', '1', UV.wb, 'Waiver Breakouts') : ''), 'Highlight') : ''}
+          ${isTeam ? '' : `<input id="uvSearch" type="search" placeholder="Find a player…" value="${esc(UV.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />`}
         </div>`;
       const uvPut = rest => {
         const bd = document.getElementById('uvBody');
         if (UV_BODY_ONLY && bd && pane.contains(bd)) { bd.innerHTML = rest; return; }
         pane.innerHTML = `<div id="uvCtl">${controls}</div><div id="uvBody" class="space-y-2">${rest}</div>`;
       };
-      const xLab = UV_X[xk], fx = v => xk === 'wopr' ? v.toFixed(2) : xk === 'tsh' ? `${v.toFixed(1)}%` : v.toFixed(1);
-      const note = `<div class="text-[11px] ${MUTED}">${UV.pos}s with ${UV.win === 'last4' ? '2+ of the last 4 games' : `${minG}+ game${minG === 1 ? '' : 's'}`} and ${isRB ? '4+ xFP a game' : '6%+ target share'} · Weeks ${lo}–${hi}${xLag ? ` (xFP through Week ${xLag}, so PPG uses the same weeks)` : ''} · x = ${xLab}${isRB ? ' (RBs use xFP/G: WOPR ignores carries)' : ''}, y = points per game in ${synced ? 'your league\'s' : 'standard PPR'} scoring. Below the line = <b>buy-low</b> (usage ahead of points), above = <b>sell-high</b>. Tap a dot for the player card.</div>`;
-      const xNote = `<div class="text-[11px] ${MUTED}"><b>Which to use:</b> WOPR for WR / TE buy-lows during the season (targets plus how far downfield they go; it led the backtest for the next few weeks). xFP/G for RBs always (WOPR ignores carries), and for any position when looking at next season, since it counts red-zone and goal-line work too. Target share is the simplest read on how much a receiver is being fed.</div>`;
-      const rookNote = UV.rook ? `<div class="text-[11px] font-semibold text-violet-700 dark:text-violet-300">Rookies only: ${pts.length} ${UV.pos}${pts.length === 1 ? '' : 's'} in their first NFL season. The line and the dashed usage lines still use every qualified ${UV.pos}, so a rookie below the line is behind veterans with the same usage.</div>` : '';
-      const boNote = UV.bo ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Breakout profile: round 1–2 WRs in their first 3 seasons with 60%+ snaps and 18%+ target share (${UV.win === 'last4' ? 'last 4 weeks' : UV.win === 'custom' ? `Weeks ${lo}–${hi}` : 'season'}) but under 12 PPG this season. In 2018–2024, about half of WRs like this scored 12+ PPR a game the next season and about 1 in 3 scored 14+; the same usage from round 3+ picks: 12–22%. Check the price in your league: the backtest can't show whether the market already pays for it.</div>
+      const viewNote = `<div class="text-[11px] ${MUTED}"><b>${esc((UV_VIEWS.find(v => v[0] === view) || [])[1] || '')}:</b> ${view === 'split' ? UV_SPLIT_NOTE[UV.pos] : (UV_VIEWS.find(v => v[0] === view) || [])[2] || ''}</div>`;
+      const fellBack = view !== UV.view ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300">${esc((UV_VIEWS.find(v => v[0] === UV.view) || [])[1])} covers ${UV_POS_OK[UV.view].join(' / ')}s, so ${UV.pos}s show xFP/G vs PPG.</div>` : '';
+      const xLagOf = F => (F.xfpThru && F.xfpThru < hi ? F.xfpThru : 0);
+      // ---- shared plot pieces ----
+      const W = phone ? 360 : 1000, H = phone ? 300 : 440, L = phone ? 40 : 52, R = 10, T = 18, B = 34;
+      const nice = (lo2, hi2, n2) => { if (!(hi2 > lo2)) return [lo2]; const st = Math.pow(10, Math.floor(Math.log10((hi2 - lo2) / n2))), m = [1, 2, 5, 10].find(k => (hi2 - lo2) / (st * k) <= n2) * st; const out = []; for (let v = Math.ceil(lo2 / m) * m; v <= hi2 + 1e-9; v += m) out.push(+v.toFixed(6)); return out; };
+      const kfmt = v => (Math.abs(v) >= 1000 ? `${+(v / 1000).toFixed(1)}k` : String(v));
+      const axes = (xmin, xmax, ymin, ymax, xl, yl, xt, yt) => {
+        const sx = v => L + (v - xmin) / (xmax - xmin) * (W - L - R), sy = v => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B);
+        const grid = nice(ymin, ymax, 5).map(v => `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="currentColor" stroke-opacity="0.08"/><text x="${L - 4}" y="${sy(v) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.6" pointer-events="none">${(yt || kfmt)(v)}</text>`).join('')
+          + nice(xmin, xmax, phone ? 4 : 7).map(v => `<text x="${sx(v)}" y="${H - B + 12}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity="0.6" pointer-events="none">${(xt || kfmt)(v)}</text>`).join('');
+        const lab = `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" fill-opacity="0.75">${xl}</text><text transform="translate(10 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" fill-opacity="0.75">${yl}</text>`;
+        return { sx, sy, grid, lab };
+      };
+      const svgWrap = (inner, aria) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-1 text-[#1f2937] dark:text-[#d1d5db]" style="contain:layout paint;transform:translateZ(0)"><svg data-uvsvg="1" viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="touch-action:manipulation" text-rendering="optimizeSpeed" role="img" aria-label="${esc(aria)}">${inner}</svg></div>`;
+      const box = (title, sub, inner) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2 min-w-0"><div class="text-xs font-bold">${title} <span class="font-normal ${MUTED}">${sub}</span></div><ul class="mt-1 space-y-0.5 text-xs">${inner || `<li class="${MUTED}">none</li>`}</ul></div>`;
+      const info = `<div id="uvInfo" class="text-[11px] font-semibold min-h-[1.25rem] truncate ${MUTED}">Hover a dot for details · tap one (or near one) for ${isTeam ? 'that team\'s players' : 'the player card'}.</div>`;
+      UV_HIT.length = 0;
+      // ---- Team environment ----
+      if (isTeam) {
+        const TM = uvTeams(F0, lo, hi), xLag = xLagOf(F0);
+        if (TM.length < 5) { uvPut(viewNote + `<div class="p-4 text-xs ${MUTED}">Not enough games yet.</div>`); return; }
+        const xs = TM.map(t => t.x), ys = TM.map(t => t.y);
+        const xmin = Math.floor(Math.min(...xs) - 2), xmax = Math.ceil(Math.max(...xs) + 2), ymin = Math.floor(Math.min(...ys) - 3), ymax = Math.ceil(Math.max(...ys) + 3);
+        const { sx, sy, grid, lab } = axes(xmin, xmax, ymin, ymax, 'Pass rate', 'Team xFP/G', v => `${v}%`);
+        const med = a => { const s = a.slice().sort((p, q) => p - q); return s[Math.floor(s.length / 2)]; }, mx = med(xs), my = med(ys);
+        const cross = `<line x1="${sx(mx)}" x2="${sx(mx)}" y1="${T}" y2="${H - B}" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 3"/><line x1="${L}" x2="${W - R}" y1="${sy(my)}" y2="${sy(my)}" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 3"/>`
+          + `<text x="${W - R - 4}" y="${T + 12}" text-anchor="end" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="#059669" fill-opacity="0.8">Pass-heavy, high-volume ↗</text><text x="${L + 6}" y="${H - B - 6}" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="#e11d48" fill-opacity="0.7">↙ Run-first, low-volume</text>`;
+        const myTm = synced0 && ME != null ? (() => { const c = new Map(); Object.entries(OWN).forEach(([pid, o]) => { if (o === ME && P[pid] && P[pid].team) c.set(P[pid].team, (c.get(P[pid].team) || 0) + 1); }); return c; })() : null;
+        const dots = TM.map(t => {
+          const tip = `${t.tm} · pass rate ${t.x.toFixed(1)}% · team xFP/G ${t.y.toFixed(1)} · ${t.plays.toFixed(1)} plays a game · targets: WR ${t.split.WR.toFixed(0)}% / RB ${t.split.RB.toFixed(0)}% / TE ${t.split.TE.toFixed(0)}% · ${t.g} games${myTm && myTm.get(t.tm) ? ` · ${myTm.get(t.tm)} of your players` : ''}`;
+          const cx = sx(t.x), cy = sy(t.y);
+          UV_HIT.push({ kind: 'team', cx, cy, team: t.tm, tip, on: true });
+          return `<g data-uvteam="${esc(t.tm)}" style="cursor:pointer" data-uvtip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="${phone ? 7.5 : 10.5}" fill="#475569" fill-opacity="0.75" stroke="rgba(255,255,255,0.4)" stroke-width="0.8"/><text x="${cx}" y="${cy + (phone ? 2.3 : 3)}" text-anchor="middle" font-size="${phone ? 6.5 : 8.5}" font-weight="700" fill="#fff" pointer-events="none">${esc(t.tm)}</text></g>`;
+        }).join('');
+        const li = (t, v) => `<li class="flex items-baseline gap-1.5"><button type="button" data-uvteam="${esc(t.tm)}" class="font-semibold hover:underline cursor-pointer">${esc(t.tm)}</button><span class="${MUTED} text-[10px]">${t.plays.toFixed(0)} plays/G · WR ${t.split.WR.toFixed(0)}% / RB ${t.split.RB.toFixed(0)}% / TE ${t.split.TE.toFixed(0)}% of targets</span><span class="ml-auto tabular-nums font-bold">${v}</span></li>`;
+        const topX = TM.slice().sort((p, q) => q.y - p.y).slice(0, 6), topP = TM.slice().sort((p, q) => q.x - p.x).slice(0, 6);
+        const note = `<div class="text-[11px] ${MUTED}">${TM.length} teams · Weeks ${lo}–${hi}${xLag ? ` (xFP through Week ${xLag})` : ''} · team xFP/G in your league's rec / TE / pass TD / INT values.</div>`;
+        uvPut(viewNote + note + info + svgWrap(grid + cross + dots + lab, 'Team pass rate vs team xFP/G')
+          + `<div class="grid sm:grid-cols-2 gap-2">${box('Most team xFP/G', '(expected points a game)', topX.map(t => li(t, t.y.toFixed(1))).join(''))}${box('Highest pass rate', '(pass attempts share of plays)', topP.map(t => li(t, `${t.x.toFixed(1)}%`)).join(''))}</div>`);
+        return;
+      }
+      // ---- player views ----
+      const D = usageData(), { pts, all, a, b, line, minG, synced, tiers } = D;
+      const momX = view === 'mom' && (UV.mom !== 'role' || UV.pos === 'QB');
+      const xLag = ['xfp', 'value', 'td'].includes(view) || (view === 'split' && UV.pos === 'QB') ? xLagOf(D.F) : momX && D.F.xfpThru && D.F.xfpThru < D.F.weeks ? D.F.xfpThru : 0;
+      const isRes = UV_RES_VIEWS.includes(view);
+      const pctF = v => `${v.toFixed(1)}%`, f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
+      const C = {
+        xfp: { xl: 'xFP/G', yl: 'PPG', fx: f1, fy: f1, zone: ['↑ Sell-high (PPG ahead of xFP)', 'Buy-low (xFP ahead of PPG) ↓'], lists: ['Biggest buy-lows', 'Biggest sell-highs'], sub: '(xFP/G · PPG · ± xFP)' },
+        role: { xl: 'Role Forecast (PPR PPG)', yl: 'PPR PPG', fx: f1, fy: f1, zone: ['↑ Scoring ahead of the role', 'Role ahead of the scoring ↓'], lists: ['Role ahead of points', 'Points ahead of role'], sub: '(Role Fcst · PPR PPG · gap)' },
+        wopr: { xl: 'WOPR', yl: 'PPG', fx: f2, fy: f1, zone: ['↑ Sell-high (PPG > usage)', 'Buy-low (usage > PPG) ↓'], lists: ['Biggest buy-lows', 'Biggest sell-highs'], sub: '(WOPR · PPG · vs line)' },
+        tsh: { xl: 'Target share', yl: 'PPG', fx: pctF, fy: f1, xt: v => `${v}%`, zone: ['↑ Sell-high (PPG > usage)', 'Buy-low (usage > PPG) ↓'], lists: ['Biggest buy-lows', 'Biggest sell-highs'], sub: '(target share · PPG · vs line)' },
+        mom: { xl: `Season ${UV.mom === 'role' && UV.pos !== 'QB' ? 'Role Fcst' : 'xFP/G'}`, yl: `Last 4 ${UV.mom === 'role' && UV.pos !== 'QB' ? 'Role Fcst' : 'xFP/G'}`, fx: f1, fy: f1, zone: ['↑ Role growing', 'Role shrinking ↓'], lists: ['Rising roles', 'Fading roles'], sub: '(season · last 4 · change)', up: true },
+        value: { xl: 'xFP/G', yl: 'Value', fx: f1, fy: v => fmt(v), zone: ['↑ Priced above the role', 'Cheap for the role ↓'], lists: ['Cheap for the opportunity', 'Pricey for the opportunity'], sub: '(xFP/G · value · vs line)' },
+        floor: { xl: 'PPG', yl: 'Weekly spread (SD)', fx: f1, fy: f1 },
+        td: { xl: 'Expected TDs a game', yl: 'TDs a game', fx: f2, fy: f2, zone: ['↑ TD-lucky (sell)', 'Due for TDs (buy) ↓'], lists: ['Due for TDs', 'TD-lucky'], sub: '(expected · actual TDs a game · gap)' },
+        split: UV.pos === 'QB' ? { xl: 'Passing xFP/G', yl: 'Rushing xFP/G', fx: f1, fy: f1 } : UV.pos === 'RB' ? { xl: 'Share of team RB carries', yl: 'Target share', fx: pctF, fy: pctF, xt: v => `${v}%`, yt: v => `${v}%` } : { xl: 'Target share', yl: 'Air-yard share', fx: pctF, fy: pctF, xt: v => `${v}%`, yt: v => `${v}%` },
+      }[view];
+      const winTxt = view === 'mom' ? 'season vs last 4 games' : UV.win === 'last4' ? 'last 4 weeks' : UV.win === 'custom' ? `Weeks ${lo}–${hi}` : 'season';
+      const floorTxt = UV.pos === 'QB' ? '15+ pass attempts a game' : UV.pos === 'RB' ? '4+ xFP a game' : '6%+ target share';
+      // which scoring the axes use: expected points in league values (xFP views), standard PPR (Role Forecast), league
+      // points (WOPR / target share / floor), or none (shares, raw TD counts)
+      const lgS = synced ? 'your league\'s' : 'standard PPR';
+      const scoreTxt = view === 'xfp' || view === 'value' || (view === 'mom' && momX) || (view === 'split' && UV.pos === 'QB') ? `expected points in ${lgS} scoring`
+        : view === 'role' || view === 'mom' ? 'standard PPR on both axes' : ['wopr', 'tsh', 'floor'].includes(view) ? `points in ${lgS} scoring` : '';
+      const note = `<div class="text-[11px] ${MUTED}">${UV.pos}s with ${view === 'mom' ? '4+ games with xFP (2+ in the last 4 weeks) and the usage floor in the season or the last 4' : view === 'floor' ? `${Math.max(4, minG)}+ games` : UV.win === 'last4' ? '2+ of the last 4 games' : `${minG}+ game${minG === 1 ? '' : 's'}`} and ${floorTxt} · ${view === 'mom' ? `Weeks 1–${D.F.weeks}` : `Weeks ${lo}–${hi}`}${xLag ? (view === 'mom' ? ` (xFP through Week ${xLag}, so the last 4 count ${Math.max(0, xLag - D.F.weeks + 4)} weeks with xFP)` : ` (xFP through Week ${xLag}, so PPG uses the same weeks)`) : ''}${scoreTxt ? ` · ${scoreTxt}` : ''}. Tap a dot for the player card.</div>`;
+      const rookNote = UV.rook ? `<div class="text-[11px] font-semibold text-violet-700 dark:text-violet-300">Rookies only: ${pts.length} ${UV.pos}${pts.length === 1 ? '' : 's'} in their first NFL season. ${line === 'fit' ? `The line and the dashed usage lines still use every qualified ${UV.pos}, so a rookie below the line is behind veterans with the same usage.` : 'The diagonal is the same for everyone.'}</div>` : '';
+      const boNote = UV.bo ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Breakout profile: round 1–2 WRs in their first 3 seasons with 60%+ snaps and 18%+ target share (${winTxt}) but under 12 PPG this season. In 2018–2024, about half of WRs like this scored 12+ PPR a game the next season and about 1 in 3 scored 14+; the same usage from round 3+ picks: 12–22%. Check the price in your league: the backtest can't show whether the market already pays for it.</div>
         ${pts.length ? `<div class="text-[11px] ${MUTED}">${pts.slice().sort((p1, p2) => p2.bo.tsh - p1.bo.tsh).map(p => `<b class="${p.bo.strong ? 'text-emerald-700 dark:text-emerald-300' : ''}">${esc(p.name)}</b> (${esc(p.team)}, Rd ${p.bo.rd}, Yr ${p.bo.yr}: ${p.bo.tsh.toFixed(1)}% tgt · ${Math.round(p.bo.snp)}% snaps · ${p.bo.sppg.toFixed(1)} PPR PPG${p.grp === 'mine' ? ' · MY' : p.grp === 'fa' ? ' · FA' : ''})`).join(' · ')}</div>` : ''}` : '';
-      if (UV.bo && !pts.length) { uvPut(xNote + boNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? '' : `No WRs fit the profile ${UV.win === 'last4' ? 'over the last 4 weeks. Try Season.' : UV.win === 'custom' ? `in Weeks ${lo}–${hi}. Try a wider range.` : 'this season. Try Last 4.'}`}</div>`); return; }
-      if (UV.rook && !pts.length) { uvPut(xNote + rookNote + note + `<div class="p-4 text-xs ${MUTED}">${pts.length ? `Only ${pts.length} rookie ${UV.pos}${pts.length === 1 ? '' : 's'} qualify: ${pts.map(p => esc(p.name)).join(', ')}.` : `No rookie ${UV.pos}s qualify yet.`} Try Season instead of Last 4.</div>`); return; }
+      const head = viewNote + fellBack;
+      if (UV.bo && !pts.length) { uvPut(head + boNote + note + `<div class="p-4 text-xs ${MUTED}">No WRs fit the profile ${UV.win === 'last4' ? 'over the last 4 weeks. Try Season.' : UV.win === 'custom' ? `in Weeks ${lo}–${hi}. Try a wider range.` : 'this season. Try Last 4.'}</div>`); return; }
+      if (UV.rook && !pts.length) { uvPut(head + rookNote + note + `<div class="p-4 text-xs ${MUTED}">No rookie ${UV.pos}s qualify yet. Try Season instead of Last 4.</div>`); return; }
       // a filter (Breakout profile / Rookies only) can leave a handful of dots: draw them as long as the full pool behind
       // the line has 5+, and size the axes on that pool so the trend and usage-tier lines stay on the chart
       const filtered = UV.bo || UV.rook, axisPool = filtered ? all : pts;
-      if ((filtered ? all.length : pts.length) < 5) { uvPut(xNote + note + `<div class="p-4 text-xs ${MUTED}">Not enough qualified players yet.${xLag && lo > xLag ? ` xFP isn't published past Week ${xLag} yet.` : ''}</div>`); return; }
+      if ((filtered ? all.length : pts.length) < 5) { uvPut(head + note + `<div class="p-4 text-xs ${MUTED}">Not enough qualified players yet.${xLag && lo > xLag ? ` xFP isn't published past Week ${xLag} yet.` : ''}</div>`); return; }
       const q = UV.q.trim().toLowerCase();
-      const W = phone ? 360 : 1000, H = phone ? 300 : 440, L = phone ? 34 : 44, R = 10, T = 18, B = 34;
-      const xmax = Math.max(...axisPool.map(p => p.x), ...tiers.map(t => t[1])) * 1.05, xmin = Math.min(0, Math.min(...axisPool.map(p => p.x)));
-      const ymax = Math.max(...axisPool.map(p => p.y)) * 1.08, ymin = Math.min(0, Math.min(...axisPool.map(p => p.y)));
-      const sx = v => L + (v - xmin) / (xmax - xmin) * (W - L - R), sy = v => T + (1 - (v - ymin) / (ymax - ymin)) * (H - T - B);
-      const nice = (lo2, hi2, n2) => { const st = Math.pow(10, Math.floor(Math.log10((hi2 - lo2) / n2))), m = [1, 2, 5, 10].find(k => (hi2 - lo2) / (st * k) <= n2) * st; const out = []; for (let v = Math.ceil(lo2 / m) * m; v <= hi2 + 1e-9; v += m) out.push(+v.toFixed(6)); return out; };
-      const grid = nice(ymin, ymax, 5).map(v => `<line x1="${L}" x2="${W - R}" y1="${sy(v)}" y2="${sy(v)}" stroke="currentColor" stroke-opacity="0.08"/><text x="${L - 4}" y="${sy(v) + 3}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.6" pointer-events="none">${v}</text>`).join('')
-        + nice(xmin, xmax, phone ? 4 : 7).map(v => `<text x="${sx(v)}" y="${H - B + 12}" text-anchor="middle" font-size="9" fill="currentColor" fill-opacity="0.6" pointer-events="none">${xk === 'tsh' ? v + '%' : v}</text>`).join('');
+      // axes: the diagonal views share one range on both axes, so y = x is the true break-even line
+      let xmin, xmax, ymin, ymax;
+      const ax = axisPool.map(p => p.x), ay = axisPool.map(p => p.y);
+      if (line === 'diag') { xmin = ymin = Math.min(0, ...ax, ...ay); xmax = ymax = Math.max(...ax, ...ay) * 1.06; }
+      else {
+        xmax = Math.max(...ax, ...tiers.map(t => t[1])) * 1.05; xmin = Math.min(0, ...ax);
+        ymax = Math.max(...ay) * 1.08; ymin = Math.min(0, ...ay);
+        if (view === 'split' && UV.pos !== 'QB' && UV.pos !== 'RB') ymin = Math.min(ymin, -2);
+      }
+      if (!(xmax > xmin)) xmax = xmin + 1; if (!(ymax > ymin)) ymax = ymin + 1;
+      const { sx, sy, grid, lab } = axes(xmin, xmax, ymin, ymax, C.xl, C.yl, C.xt, C.yt);
       const tierCol = ['#ef4444', '#3b82f6', '#22c55e', '#eab308'];
-      const tierSvg = tiers.map(([lab, v], i) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H - B}" stroke="${tierCol[i]}" stroke-opacity="0.55" stroke-dasharray="3 3"/>${phone && i % 2 ? '' : `<text x="${sx(v) + 2}" y="${T - 5 + (i % 2) * 0}" font-size="8.5" fill="${tierCol[i]}">${lab}</text>`}`).join('');
-      const x0 = b > 0 ? Math.max(xmin, (ymin - a) / b) : xmin, x1 = b > 0 ? Math.min(xmax, (ymax - a) / b) : xmax;   // keep the line inside the plot
-      const line = `<line x1="${sx(x0)}" y1="${sy(a + b * x0)}" x2="${sx(x1)}" y2="${sy(a + b * x1)}" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.75"/>`;
-      // zone labels in the empty corners: upper-left = points ahead of usage, lower-right = usage ahead of points
-      const zoneLab = `<text x="${L + 6}" y="${T + 14}" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="#e11d48" fill-opacity="0.7">↑ Sell-high (PPG &gt; usage)</text><text x="${W - R - 4}" y="${H - B - 6}" text-anchor="end" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="#059669" fill-opacity="0.8">Buy-low (usage &gt; PPG) ↓</text>`;
-      // Waiver Breakouts: free agents at or above median usage who sit below the line; if none, the 5 highest-usage free agents
-      // Free agents rarely reach median usage, so step down: median+ and below the line → 25th percentile+ and below
-      // the line → the 5 free agents with the most usage
+      const tierSvg = tiers.map(([lb, v], i) => `<line x1="${sx(v)}" x2="${sx(v)}" y1="${T}" y2="${H - B}" stroke="${tierCol[i]}" stroke-opacity="0.55" stroke-dasharray="3 3"/>${phone && i % 2 ? '' : `<text x="${sx(v) + 2}" y="${T - 5}" font-size="8.5" fill="${tierCol[i]}">${lb}</text>`}`).join('');
+      let guide = '';
+      if (line === 'fit') { const x0 = b > 0 ? Math.max(xmin, (ymin - a) / b) : xmin, x1 = b > 0 ? Math.min(xmax, (ymax - a) / b) : xmax; guide = `<line x1="${sx(x0)}" y1="${sy(a + b * x0)}" x2="${sx(x1)}" y2="${sy(a + b * x1)}" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.75"/>`; }
+      else if (line === 'diag') guide = `<line x1="${sx(xmin)}" y1="${sy(ymin)}" x2="${sx(xmax)}" y2="${sy(ymax)}" stroke="currentColor" stroke-width="1.5" stroke-opacity="0.6"/><text x="${sx(xmax) - 4}" y="${sy(ymax) + 12}" text-anchor="end" font-size="9" fill="currentColor" fill-opacity="0.55">y = x</text>`;
+      else if (view === 'split' && UV.pos === 'RB') {
+        const qx = Math.min(Math.max(50, xmin), xmax), qy = Math.min(Math.max(10, ymin), ymax), fs = phone ? 8.5 : 10;
+        guide = `<line x1="${sx(qx)}" x2="${sx(qx)}" y1="${T}" y2="${H - B}" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3"/><line x1="${L}" x2="${W - R}" y1="${sy(qy)}" y2="${sy(qy)}" stroke="currentColor" stroke-opacity="0.3" stroke-dasharray="3 3"/>`
+          + `<text x="${W - R - 4}" y="${T + 12}" text-anchor="end" font-size="${fs}" font-weight="700" fill="#059669" fill-opacity="0.85">Workhorse</text><text x="${W - R - 4}" y="${H - B - 6}" text-anchor="end" font-size="${fs}" font-weight="700" fill="#b45309" fill-opacity="0.85">Grinder</text><text x="${L + 6}" y="${T + 12}" font-size="${fs}" font-weight="700" fill="#2563eb" fill-opacity="0.85">Satellite</text><text x="${L + 6}" y="${H - B - 6}" font-size="${fs}" font-weight="700" fill="currentColor" fill-opacity="0.45">Committee / backup</text>`;
+      } else if (view === 'split' && UV.pos !== 'QB') {
+        // WOPR bands: 1.5 × target share + 0.7 × air-yard share = c (shares as fractions; axes in %)
+        guide = [0.3, 0.5, 0.7].map(c => { const yAt = xv => (100 * c - 1.5 * xv) / 0.7, xa = Math.max(xmin, (100 * c - 0.7 * ymax) / 1.5), xb = Math.min(xmax, (100 * c - 0.7 * ymin) / 1.5);
+          if (!(xb > xa)) return '';
+          const seg = Math.hypot(sx(xb) - sx(xa), sy(yAt(xb)) - sy(yAt(xa))), nearR = sx(xa) > W - R - 55;   // label at the top-left end; flipped left near the right edge
+          const lb = seg < 40 ? '' : `<text x="${nearR ? sx(xa) - 3 : sx(xa) + 3}" y="${sy(yAt(xa)) + 10}" ${nearR ? 'text-anchor="end"' : ''} font-size="8.5" fill="#7c3aed" fill-opacity="0.8">WOPR ${c}</text>`;
+          return `<line x1="${sx(xa)}" y1="${sy(yAt(xa))}" x2="${sx(xb)}" y2="${sy(yAt(xb))}" stroke="#7c3aed" stroke-opacity="0.45" stroke-dasharray="4 3"/>${lb}`; }).join('');
+      } else if (view === 'floor' || (view === 'split' && UV.pos === 'QB')) {
+        const med = arr => { const s = arr.slice().sort((p, k) => p - k); return s[Math.floor(s.length / 2)]; }, mx = med(pts.map(p => p.x)), my = med(pts.map(p => p.y));
+        guide = `<line x1="${sx(mx)}" x2="${sx(mx)}" y1="${T}" y2="${H - B}" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 3"/><line x1="${L}" x2="${W - R}" y1="${sy(my)}" y2="${sy(my)}" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="3 3"/>`
+          + (view === 'floor' ? `<text x="${W - R - 4}" y="${H - B - 6}" text-anchor="end" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="#059669" fill-opacity="0.8">Steady scorers ↘</text><text x="${W - R - 4}" y="${T + 12}" text-anchor="end" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="#7c3aed" fill-opacity="0.75">Boom / bust ↗</text>`
+            : `<text x="${L + 6}" y="${T + 12}" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="#059669" fill-opacity="0.8">↑ Rushing floor</text>`);
+      }
+      const zoneLab = C.zone ? `<text x="${L + 6}" y="${T + 14}" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="${C.up ? '#059669' : '#e11d48'}" fill-opacity="0.75">${C.zone[0]}</text><text x="${W - R - 4}" y="${H - B - 6}" text-anchor="end" font-size="${phone ? 8.5 : 10}" font-weight="600" fill="${C.up ? '#e11d48' : '#059669'}" fill-opacity="0.8">${C.zone[1]}</text>` : '';
+      // Waiver Breakouts: free agents at or above median usage who sit below the line; if none, step down to the 25th
+      // percentile, then the 5 free agents with the most usage
       let wbSet = null, wbFallback = 0;
-      if (UV.wb) {
+      if (UV.wb && isRes) {
+        const xs2 = all.map(p => p.x).sort((m, k) => m - k), pc = qq => xs2[Math.min(xs2.length - 1, Math.floor(qq * (xs2.length - 1)))];
         const fas = pts.filter(p => p.grp === 'fa'), below = cut => fas.filter(p => p.x >= cut && p.res < 0).sort((m, k) => m.res - k.res);
-        let L2 = below(tiers[1][1]);
-        if (!L2.length) { wbFallback = 1; L2 = below(tiers[0][1]); }
+        let L2 = below(pc(0.5));
+        if (!L2.length) { wbFallback = 1; L2 = below(pc(0.25)); }
         if (!L2.length) { wbFallback = 2; L2 = fas.slice().sort((m, k) => k.x - m.x).slice(0, 5); }
         wbSet = new Set(L2);
       }
       const hl = p => (q && p.name.toLowerCase().includes(q)) || (wbSet ? wbSet.has(p) : UV.roster !== 'all' && p.grp === UV.roster);
       const dim = p => (wbSet || UV.roster !== 'all' || q) && !hl(p);
-      const col = p => p.grp === 'mine' ? '#2563eb' : p.grp === 'fa' ? '#059669' : '#64748b';
-      // labels: biggest outliers either side plus highlighted players (fewer on phones)
-      const byRes = pts.slice().sort((m, k) => m.res - k.res), nOut = phone ? 2 : 4;
-      const topY = pts.slice().sort((m, k) => k.y - m.y).slice(0, phone ? 2 : 3);
-      const want = [...pts.filter(p => hl(p)).slice(0, phone ? 6 : 14), ...byRes.slice(0, nOut), ...byRes.slice(-nOut), ...topY];
+      const ageCol = p => (p.age ? UV_AGE.find(([mx]) => p.age <= mx)[1] : '#94a3b8');
+      const col = p => view === 'value' ? ageCol(p) : p.grp === 'mine' ? '#2563eb' : p.grp === 'fa' ? '#059669' : '#64748b';
+      // labels: outliers either side of the line (or the corners when there is no line) plus highlighted players
+      const nOut = phone ? 2 : 4, by = f => pts.slice().sort((m, k) => f(m) - f(k));
+      const ext = isRes || line !== 'none' ? [...by(p => p.res).slice(0, nOut), ...by(p => p.res).slice(-nOut), ...by(p => -p.y).slice(0, phone ? 2 : 3)]
+        : [...by(p => -p.y).slice(0, phone ? 3 : 5), ...by(p => -p.x).slice(0, phone ? 3 : 5), ...(view === 'floor' ? by(p => p.y - p.x).slice(0, 2) : [])];
+      const want = [...pts.filter(p => hl(p)).slice(0, phone ? 6 : 14), ...ext];
       const labelSet = new Set(), placed = [];   // skip a label that would sit on top of one already placed
       want.forEach(p => { if (labelSet.has(p)) return; const cx = sx(p.x), cy = sy(p.y); if (placed.some(([px, py]) => Math.abs(px - cx) < (phone ? 44 : 70) && Math.abs(py - cy) < 11)) return; placed.push([cx, cy]); labelSet.add(p); });
       const short = nm => { const s2 = nm.split(' '); return s2.length > 1 ? `${s2[0][0]}. ${s2.slice(1).join(' ')}` : nm; };
+      const sgn = v => `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(view === 'td' ? 2 : 1)}`;
+      const tipOf = p => {
+        const who = p.grp === 'mine' ? ' · your roster' : p.grp === 'fa' ? ' · free agent' : p.grp === 'other' ? ' · rostered' : '';
+        const A = p.a;
+        const body = view === 'xfp' ? `xFP/G ${f1(p.x)} · PPG ${f1(p.y)} · ± xFP ${sgn(p.res)}`
+          : view === 'role' ? `Role Fcst ${f1(p.x)} · PPR PPG ${f1(p.y)} · ${sgn(p.res)}`
+          : view === 'wopr' || view === 'tsh' ? `${C.xl} ${C.fx(p.x)} · ${f1(p.y)} PPG · line ${f1(p.fit)} · ${sgn(p.res)} vs line`
+          : view === 'mom' ? `${C.xl} ${f1(p.x)} → ${C.yl} ${f1(p.y)} (${sgn(p.res)})`
+          : view === 'value' ? `xFP/G ${f1(p.x)} · value ${fmt(p.y)} · age ${p.age || '?'}`
+          : view === 'floor' ? `PPG ${f1(p.x)} · SD ${f1(p.y)} · boom ${Math.round(A.boom)}% (${UV_BOOM[UV.pos]}+) · low Wk ${A.min.w} ${f1(A.min.p)} · high Wk ${A.max.w} ${f1(A.max.p)}`
+          : view === 'td' ? `expected TDs/G ${f2(p.x)} · actual ${f2(p.y)} · ${sgn(p.res)}`
+          : UV.pos === 'QB' ? `passing xFP/G ${f1(p.x)} · rushing xFP/G ${f1(p.y)}` : UV.pos === 'RB' ? `${f1(p.x)}% of team RB carries · ${f1(p.y)}% target share` : `target share ${f1(p.x)}% · air-yard share ${f1(p.y)}% · WOPR ${f2(A.wopr)}`;
+        return `${p.name} (${p.team}) · ${body} · ${view === 'mom' ? `${p.g} games (${p.l4g} in the last 4 weeks)` : `${p.g} games`}${who}`;
+      };
       const order = pts.slice().sort((m, k) => (hl(m) - hl(k)) || (m.grp === 'mine') - (k.grp === 'mine'));
-      UV_HIT.length = 0;
       const dots = order.map(p => {
-        const tip = `${p.name} (${p.team}) · ${xLab} ${fx(p.x)} · ${p.y.toFixed(1)} PPG · line ${p.fit.toFixed(1)} · ${p.res >= 0 ? '+' : '−'}${Math.abs(p.res).toFixed(1)} vs line · ${p.g} games · ${p.grp === 'mine' ? 'your roster' : p.grp === 'fa' ? 'free agent' : p.grp === 'other' ? 'rostered' : ''}`;
-        const r2 = (hl(p) ? 5.5 : 3.8) + (phone ? 0.8 : 0), cx = sx(p.x), cy = sy(p.y);
-        const lab = labelSet.has(p) ? `<text x="${cx + (cx > W - 90 ? -6 : 6)}" y="${cy + 3}" text-anchor="${cx > W - 90 ? 'end' : 'start'}" font-size="${phone ? 8.5 : 9.5}" font-weight="600" fill="currentColor" fill-opacity="${dim(p) ? 0.3 : 0.9}" pointer-events="none">${esc(short(p.name))}</text>` : '';
-        const fo = dim(p) ? 0.15 : p.grp === 'other' || p.grp === 'none' ? 0.55 : 0.9;
+        const tip = tipOf(p), r2 = (hl(p) ? 5.5 : 3.8) + (phone ? 0.8 : 0), cx = sx(p.x), cy = sy(p.y);
+        const lb = labelSet.has(p) ? `<text x="${cx + (cx > W - 90 ? -6 : 6)}" y="${cy + 3}" text-anchor="${cx > W - 90 ? 'end' : 'start'}" font-size="${phone ? 8.5 : 9.5}" font-weight="600" fill="currentColor" fill-opacity="${dim(p) ? 0.3 : 0.9}" pointer-events="none">${esc(short(p.name))}</text>` : '';
+        // dimmed (filtered out) ~22% so the highlighted players stand out; value view keeps age colors, roster by outline
+        const fo = dim(p) ? 0.22 : view === 'value' ? 0.8 : p.grp === 'other' || p.grp === 'none' ? 0.55 : 0.9;
+        const ring = hl(p) || (view === 'value' && p.grp === 'mine') ? 'stroke="currentColor" stroke-width="1.5"' : '';
         UV_HIT.push({ cx, cy, pid: p.pid, gid: p.pl.gid, name: p.name, pos: UV.pos, team: p.team, tip, on: !dim(p) });
-        return `<g ${p.pid != null ? `data-player="${p.pid}"` : `data-uvgid="${esc(p.pl.gid)}"`} style="cursor:pointer" data-uvtip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="${r2}" fill="${col(p)}" fill-opacity="${fo}" ${hl(p) ? 'stroke="currentColor" stroke-width="1.5"' : ''}/>${lab}</g>`;
+        return `<g ${p.pid != null ? `data-player="${p.pid}"` : `data-uvgid="${esc(p.pl.gid)}"`} style="cursor:pointer" data-uvtip="${esc(tip)}"><circle cx="${cx}" cy="${cy}" r="${r2}" fill="${col(p)}" fill-opacity="${fo}" ${ring}/>${lb}</g>`;
       }).join('');
-      const axis = `<text x="${(L + W - R) / 2}" y="${H - 4}" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" fill-opacity="0.75">${xLab}</text><text transform="translate(10 ${(T + H - B) / 2}) rotate(-90)" text-anchor="middle" font-size="10" font-weight="700" fill="currentColor" fill-opacity="0.75">PPG</text>`;
-      const legend = synced ? `<div class="flex flex-wrap gap-3 text-[11px] ${MUTED}"><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#2563eb"></span> Your roster</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#059669"></span> Free agent</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle opacity-60" style="background:#64748b"></span> Other teams</span></div>` : '';
-      const svg = `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-1 text-[#1f2937] dark:text-[#d1d5db]" style="contain:layout paint;transform:translateZ(0)"><svg data-uvsvg="1" viewBox="0 0 ${W} ${H}" class="w-full h-auto block" style="touch-action:manipulation" text-rendering="optimizeSpeed" role="img" aria-label="${UV.pos} ${xLab} vs points per game">${grid}${tierSvg}${line}${zoneLab}${dots}${axis}</svg></div>`;
-      // lists: biggest gaps from the line (respecting the highlight filter)
+      const legend = view === 'value'
+        ? `<div class="flex flex-wrap gap-3 text-[11px] ${MUTED}">${UV_AGE.map(([, c, l]) => `<span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:${c}"></span> Age ${l}</span>`).join('')}${synced ? '<span>· outlined = your roster</span>' : ''}</div>`
+        : synced ? `<div class="flex flex-wrap gap-3 text-[11px] ${MUTED}"><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#2563eb"></span> Your roster</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle" style="background:#059669"></span> Free agent</span><span><span class="inline-block w-2.5 h-2.5 rounded-full align-middle opacity-60" style="background:#64748b"></span> Other teams</span></div>` : '';
+      const svg = svgWrap(grid + tierSvg + guide + zoneLab + dots + lab, `${UV.pos} ${C.xl} vs ${C.yl}`);
+      // lists (respect the highlight filter)
       const pool = wbSet ? [...wbSet] : UV.roster !== 'all' ? pts.filter(p => p.grp === UV.roster) : pts;
-      const li = p => `<li class="flex items-baseline gap-1.5"><button type="button" ${p.pid != null ? `data-player="${p.pid}"` : `data-uvgid="${esc(p.pl.gid)}"`} class="font-semibold hover:underline cursor-pointer text-left truncate">${esc(p.name)}</button><span class="${MUTED} text-[10px]">${esc(p.team)}${p.grp === 'mine' ? ' · yours' : p.grp === 'fa' ? ' · FA' : ''}</span><span class="ml-auto tabular-nums ${MUTED}">${fx(p.x)} · ${p.y.toFixed(1)}</span><span class="w-11 text-right tabular-nums font-bold ${p.res < 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${p.res >= 0 ? '+' : '−'}${Math.abs(p.res).toFixed(1)}</span></li>`;
-      const nL = phone ? 5 : 6, buys = pool.slice().sort((m, k) => m.res - k.res).slice(0, nL), sells = pool.slice().sort((m, k) => k.res - m.res).slice(0, nL);
-      const box = (title, sub, L2) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2 min-w-0"><div class="text-xs font-bold">${title} <span class="font-normal ${MUTED}">${sub}</span></div><ul class="mt-1 space-y-0.5 text-xs">${L2.length ? L2.map(li).join('') : `<li class="${MUTED}">none</li>`}</ul></div>`;
-      const winTxt = UV.win === 'last4' ? 'over the last 4 weeks' : UV.win === 'custom' ? `in Weeks ${lo}–${hi}` : 'this season';
-      const lists = wbSet
-        ? `<div class="grid gap-2">${box('Waiver breakouts to add', `(${xLab} · PPG · vs line)`, [...wbSet].slice(0, 10))}</div>${wbFallback ? `<div class="text-[11px] ${MUTED}">No free agent ${UV.pos} is at league-average usage or higher and below the line ${winTxt}, ${wbFallback === 1 ? 'so this uses the Below avg line (25th percentile) instead.' : 'or even at the Below avg line, so these are the 5 free agents with the most usage.'}</div>` : ''}`
-        : `<div class="grid sm:grid-cols-2 gap-2">${box('Biggest buy-lows', `(${xLab} · PPG · vs line)`, buys)}${box('Biggest sell-highs', `(${xLab} · PPG · vs line)`, sells)}</div>`;
-      const wbNote = UV.wb ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Waiver Breakouts: ${UV.win === 'last4' ? 'last 4 weeks' : UV.win === 'custom' ? `Weeks ${lo}–${hi}` : 'season'}, free agents whose points trail their ${xLab} (below the line), at league-average usage or higher when any qualify.</div>` : '';
-      const info = `<div id="uvInfo" class="text-[11px] font-semibold min-h-[1.25rem] truncate ${MUTED}">Hover a dot for details · tap one (or near one) for the player card.</div>`;
-      uvPut(xNote + wbNote + rookNote + boNote + note + legend + info + svg + lists);
+      const nL = phone ? 5 : 6;
+      const li = (p, mid, right, good) => `<li class="flex items-baseline gap-1.5"><button type="button" ${p.pid != null ? `data-player="${p.pid}"` : `data-uvgid="${esc(p.pl.gid)}"`} class="font-semibold hover:underline cursor-pointer text-left truncate">${esc(p.name)}</button><span class="${MUTED} text-[10px]">${esc(p.team)}${p.grp === 'mine' ? ' · yours' : p.grp === 'fa' ? ' · FA' : ''}</span><span class="ml-auto tabular-nums ${MUTED}">${mid}</span>${right === '' ? '' : `<span class="w-14 text-right tabular-nums font-bold ${good == null ? '' : good ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}">${right}</span>`}</li>`;
+      let lists = '';
+      if (line !== 'none') {
+        const resRow = p => li(p, `${C.fx(p.x)} · ${C.fy(p.y)}`, view === 'value' ? `${p.res >= 0 ? '+' : '−'}${fmt(Math.abs(p.res))}` : sgn(p.res), C.up ? p.res >= 0 : p.res < 0);
+        const lowRes = pool.slice().sort((m, k) => m.res - k.res).slice(0, nL), highRes = pool.slice().sort((m, k) => k.res - m.res).slice(0, nL);
+        const first = C.up ? highRes : lowRes, second = C.up ? lowRes : highRes;
+        lists = wbSet
+          ? `<div class="grid gap-2">${box('Waiver breakouts to add', C.sub, [...wbSet].slice(0, 10).map(resRow).join(''))}</div>${wbFallback ? `<div class="text-[11px] ${MUTED}">No free agent ${UV.pos} is at league-average usage or higher and below the line (${winTxt}), ${wbFallback === 1 ? 'so this uses the 25th percentile of usage instead.' : 'or even at the 25th percentile, so these are the 5 free agents with the most usage.'}</div>` : ''}`
+          : `<div class="grid sm:grid-cols-2 gap-2">${box(C.lists[0], C.sub, first.map(resRow).join(''))}${box(C.lists[1], C.sub, second.map(resRow).join(''))}</div>`;
+      } else if (view === 'floor') {
+        const fl = pool.slice().sort((m, k) => (k.x - k.y) - (m.x - m.y)).slice(0, nL), ce = pool.slice().sort((m, k) => (k.x + k.y) - (m.x + m.y)).slice(0, nL);
+        lists = `<div class="grid sm:grid-cols-2 gap-2">${box('Highest floors', '(PPG · SD · PPG − SD)', fl.map(p => li(p, `${f1(p.x)} · ${f1(p.y)}`, f1(p.x - p.y), true)).join(''))}${box('Highest ceilings', '(PPG · SD · PPG + SD)', ce.map(p => li(p, `${f1(p.x)} · ${f1(p.y)}`, f1(p.x + p.y), null)).join(''))}</div>`;
+      } else if (view === 'split') {
+        const A2 = UV.pos === 'QB' ? [['Most rushing xFP/G', p => p.y, p => f1(p.y)], ['Most passing xFP/G', p => p.x, p => f1(p.x)]]
+          : UV.pos === 'RB' ? [['Workhorses', p => (p.x >= 50 && p.y >= 10 ? p.x + 3 * p.y : -1e9), p => `${Math.round(p.x)}% / ${Math.round(p.y)}%`], ['Satellite backs', p => (p.x < 50 ? p.y : -1e9), p => `${Math.round(p.x)}% / ${Math.round(p.y)}%`]]
+          : [['Highest WOPR', p => p.a.wopr, p => f2(p.a.wopr)], ['Downfield roles', p => p.y - p.x, p => `${sgn(p.y - p.x)}%`]];
+        const sub = UV.pos === 'QB' ? '(passing · rushing xFP/G)' : UV.pos === 'RB' ? '(carry share · target share)' : ['(target · air-yard share · WOPR)', '(target · air-yard share · air-yard minus target share)'];
+        lists = `<div class="grid sm:grid-cols-2 gap-2">${A2.map(([t, key, show], i) => box(t, Array.isArray(sub) ? sub[i] : sub, pool.slice().sort((m, k) => key(k) - key(m)).filter(p => key(p) > -1e8).slice(0, nL).map(p => li(p, `${C.fx(p.x)} · ${C.fy(p.y)}`, UV.pos === 'RB' || UV.pos === 'QB' ? '' : show(p), null)).join(''))).join('')}</div>`;
+      }
+      const wbNote = wbSet ? `<div class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-300">Waiver Breakouts (${winTxt}): free agents whose points trail the line, at league-average usage or higher when any qualify.</div>` : '';
+      uvPut(head + wbNote + rookNote + boNote + note + legend + info + svg + lists);
     }
     // ---- Weekly projections (Stats tab "Projections" view + Matchups) ----
     // data/proj.json (scripts/proj/build_proj.py, weekly Action): our PPR projection per Sleeper id ([PPR, QB 6-pt-TD]).
@@ -9613,6 +9834,7 @@
         const row = { pl, pid, vp, pos, own, a, team: rows[rows.length - 1].tm };
         pool.push(row);
         if (q && !pl.n.toLowerCase().includes(q) && !(vp && vp.name.toLowerCase().includes(q))) return;
+        if (STV.team && row.team !== STV.team) return;
         if (owners.length && current && STV.owner === 'mine' && own !== ME) return;
         if (owners.length && current && STV.owner === 'fa' && own) return;
         if (rows.length < minG) return;
@@ -9698,9 +9920,10 @@
           ${cols.map(c => c[0] === 'dxp' ? dxpCell(r) : c[0] === 'usage' ? usageCell(r) : `<td class="px-2 py-1.5 text-right"${c[3] ? heat(r, c[0]) : STATS_HEAT_TOTALS && TOT[c[0]] ? heat(r, (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : ''}${STATS_HEAT_TOTALS && TOT[c[0]] && r.a.g ? ` title="${(r.a[(c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg'] || 0).toFixed(1)} per game"` : ''}>${statsFmt(c[0], r.a[c[0]])}</td>`).join('')}
           ${valCols ? `<td class="px-2 py-1.5 text-right">${r.vp ? fmt(V[r.pid] || 0) : '—'}</td><td class="px-2 py-1.5 text-right text-[11px]">${spTag(r)}</td><td class="px-2 py-1.5 text-right">${r.vp && r.own && r.own !== ME ? `<button type="button" data-smartadd="${r.pid}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-600/12 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white cursor-pointer">+ Calc</button>` : r.vp && r.own === ME ? `<button type="button" data-smartadd="${r.pid}" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-blue-600/12 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white cursor-pointer">+ Calc</button>` : ''}</td>` : ''}
         </tr>${STV.open === r.pl.gid ? logRow(r) : ''}`).join('');
-      box.innerHTML = rowsOut.length
+      const teamChip = STV.team ? `<div class="flex items-center gap-2 px-2 py-1.5 text-xs border-b border-[#e3e6eb] dark:border-[#2a3039]"><span class="font-semibold">Team: ${esc(STV.team)}</span><button type="button" data-statsteamclear="1" class="px-2 py-0.5 rounded-md border border-[#d6dbe3] dark:border-[#2e3540] font-semibold cursor-pointer" aria-label="Show every team">× All teams</button></div>` : '';
+      box.innerHTML = teamChip + (rowsOut.length
         ? `<table class="stats-tbl w-full min-w-max text-xs" style="border-collapse:separate;border-spacing:0"><thead>${head}</thead><tbody>${body}</tbody></table>${rowsOut.length > shown.length ? `<button type="button" data-statsmore="1" class="w-full py-2 text-xs font-bold border-t border-[#e3e6eb] dark:border-[#2a3039] cursor-pointer">Show more (${rowsOut.length - shown.length} more)</button>` : ''}`
-        : `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">No players match these filters.</div>`;
+        : `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">No players match these filters.</div>`);
       const note = document.getElementById('statsNote');
       if (note) note.textContent = `${STV.view === 'week' ? `Week ${STV.week}` : STV.view === 'last4' ? `Weeks ${lo}–${hi}` : `${F.season}${F.final ? '' : ` through Week ${F.weeks}`}`}${F.xfpThru && F.xfpThru < hi ? (STV.view === 'week' ? ` (xFP not published yet for Week ${STV.week})` : ` (xFP through Wk ${F.xfpThru})`) : ''} · ${rowsOut.length} players · regular season, nflverse${F.built ? ` (updated ${F.built})` : ''}. Colors compare players at the same position (${STV.view === 'week' ? '20%+ snaps' : '3+ games'}): red (low) through yellow to green (high); totals are colored by their per-game rate (hover for it).${hasRoutes ? ' Routes = dropbacks he was on the field for (includes pass-blocking snaps).' : (STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? ' No route data in season, so Tgt/Snap is per snap.' : ''}${!current && owners.length && STV.owner !== 'all' ? ' Owner filter applies to the current season only.' : ''}`;
     }
@@ -9717,6 +9940,7 @@
         if (g && el) el.textContent = g.dataset.uvtip;
       });
       document.getElementById('usagePane')?.addEventListener('click', e => {
+        if (e.target.closest && e.target.closest('[data-uvteam]')) return;   // a team dot: the Stats tab handler opens its players
         const sg = e.target.closest && e.target.closest('[data-uvgid]');
         if (sg) { const h = UV_HIT.find(x => x.gid === sg.dataset.uvgid); if (h) openStatsCard({ gid: h.gid, name: h.name, pos: h.pos, team: h.team }); return; }
         const svg = e.target.closest && e.target.closest('svg[data-uvsvg]');
@@ -9727,10 +9951,12 @@
         UV_HIT.forEach(h => { const d = Math.hypot(h.cx - x, h.cy - y) + (h.on ? 0 : 6 * k); if (d < bd) { bd = d; best = h; } });
         if (!best || bd > reach) return;
         const el = document.getElementById('uvInfo'); if (el) el.textContent = best.tip;
+        if (best.kind === 'team') { uvOpenTeam(best.team); return; }   // a tap near a team dot (Team environment)
         if (best.pid != null) openPlayerModal(best.pid); else openStatsCard({ gid: best.gid, name: best.name, pos: best.pos, team: best.team });
       });
       let tu = null;
       document.getElementById('usagePane')?.addEventListener('change', e => {
+        if (e.target.id === 'uvView') { UV.view = e.target.value; renderUsage(); return; }
         if (e.target.id !== 'uvWlo' && e.target.id !== 'uvWhi') return;
         const v = Number(e.target.value);
         if (e.target.id === 'uvWlo') { UV.wlo = v; if (UV.whi && UV.whi < v) UV.whi = v; } else { UV.whi = v; if (UV.wlo > v) UV.wlo = v; }
@@ -9745,16 +9971,19 @@
         const sb = e.target.closest('[data-statssub]'); if (sb) { STV.sub = sb.dataset.statssub; renderStats(); return; }
         const pjp = e.target.closest('[data-projpos]'); if (pjp) { PROJ.pos = pjp.dataset.projpos; PROJ.show = 60; renderProj(); return; }
         if (e.target.closest('[data-projmore]')) { PROJ.show += 60; renderProj(); return; }
-        const uv = e.target.closest('[data-uvpos],[data-uvx],[data-uvwin],[data-uvroster],[data-uvwb],[data-uvrook],[data-uvbo]');
+        const ut = e.target.closest('[data-uvteam]');
+        if (ut) { uvOpenTeam(ut.dataset.uvteam); return; }
+        if (e.target.closest('[data-statsteamclear]')) { STV.team = ''; STV.show = 50; renderStats(); return; }
+        const uv = e.target.closest('[data-uvpos],[data-uvmom],[data-uvwin],[data-uvroster],[data-uvwb],[data-uvrook],[data-uvbo]');
         if (uv && !uv.disabled) {
           const d = uv.dataset;
           if (d.uvpos) UV.pos = d.uvpos;
-          else if (d.uvx) UV.x = d.uvx;
+          else if (d.uvmom) UV.mom = d.uvmom;
           else if (d.uvwin) UV.win = d.uvwin;
           else if (d.uvroster) { UV.roster = UV.roster === d.uvroster ? 'all' : d.uvroster; UV.wb = false; }
           else if (d.uvrook) { UV.rook = !UV.rook; if (UV.rook) UV.bo = false; }
           else if (d.uvbo) { UV.bo = !UV.bo; if (UV.bo) { UV.rook = false; UV.wb = false; } }
-          else if (d.uvwb) { UV.wb = !UV.wb; if (UV.wb) { UV.win = 'last4'; UV.x = 'wopr'; UV.roster = 'all'; UV.bo = false; UV.rook = false; } }   // RBs stay on xFP/G
+          else if (d.uvwb) { UV.wb = !UV.wb; if (UV.wb) { UV.win = 'last4'; UV.view = ['WR', 'TE'].includes(UV.pos) ? 'wopr' : 'xfp'; UV.roster = 'all'; UV.bo = false; UV.rook = false; } }   // WR / TE on WOPR (as backtested); RB / QB on xFP/G
           renderUsage(); return;
         }
         const v = e.target.closest('[data-statsview]'); if (v) { STV.view = v.dataset.statsview; if (STV.view === 'week' && (STV.sort === 'ppg' || STV.sort === 'dxp')) STV.sort = 'pts'; if (STV.view !== 'week' && STV.sort === 'pts') STV.sort = 'ppg'; renderStats(); return; }
