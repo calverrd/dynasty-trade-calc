@@ -55,16 +55,26 @@ def def_points(r):
     return pts
 
 
-def load_stats(season):
+def load_stats(season, with_players=False):
     f = os.path.join(DATA, "stats", f"{season}.json")
     if not os.path.exists(f):
-        return [], []
+        return ([], [], {}) if with_players else ([], [])
     d = json.load(open(f))
     K = [dict(zip(d["k_cols"], r)) for r in d.get("k", [])] if d.get("k_cols") else []
     D = [dict(zip(d["def"]["cols"], r)) for r in d["def"]["rows"]] if isinstance(d.get("def"), dict) else []
     for r in K + D:
         r["tm"], r["opp"] = tk(r["tm"]), tk(r["opp"])
-    return K, D
+    if not with_players:
+        return K, D
+    # teams with offensive player rows, by week: the K block and the player rows come from the same nflverse file
+    # (stats_player_week), the D/ST block from play-by-play, so these say whether the K side of a game is loaded
+    C = d.get("cols", []); iw, it = (C.index("w"), C.index("tm")) if "w" in C and "tm" in C else (None, None)
+    PT = {}
+    if iw is not None:
+        for pl in d.get("players", {}).values():
+            for r in pl["rows"]:
+                PT.setdefault(int(r[iw]), set()).add(tk(r[it]))
+    return K, D, PT
 
 
 def lines_index(lines):
@@ -205,10 +215,14 @@ def grade():
             except (TypeError, ValueError):
                 continue
             ko[tk(r.home_team)] = ko[tk(r.away_team)] = t
-        K, D = load_stats(season)
+        K, D, PT = load_stats(season, with_players=True)
         ak = {r["tm"]: k_points(r) for r in K if r["w"] == week}
         ad = {r["tm"]: def_points(r) for r in D if r["w"] == week}
-        if not (ko and len(ad) >= len(ko) - 1 and len(ak) >= len(ko) - 1):
+        pt = PT.get(week, set())
+        # (Dec 2026 audit) the week waits until both sources have (nearly) every team: D/ST rows (play-by-play) and
+        # offensive player rows (stats_player_week, the same file as the K rows). K rows themselves are not counted, so
+        # two shutouts with no kick attempts can't hold a week back
+        if not (ko and len(set(ad) & set(ko)) >= len(ko) - 1 and len(pt & set(ko)) >= len(ko) - 1):
             out["weeks"][key] = wait
             continue
         snaps = sorted(log["snaps"], key=lambda s: s["run"])
@@ -218,8 +232,9 @@ def grade():
             if not pre:
                 continue
             fin, first = pre[-1]["t"][tm], pre[0]["t"][tm]
-            # a team with a D/ST row but no K row played and attempted no kick: 0 K points, not missing
-            rows["K"].append({"team": tm, "actual": ak.get(tm, 0 if tm in ad else None), "ours": fin[0], "sleeper": fin[1], "ours_first": first[0], "sleeper_first": first[1]})
+            # no K row but the team's player rows (same file) are loaded: it attempted no kick, 0 K points. No player
+            # rows yet (that file lags): missing, never a 0
+            rows["K"].append({"team": tm, "actual": ak.get(tm, 0 if tm in pt else None), "ours": fin[0], "sleeper": fin[1], "ours_first": first[0], "sleeper_first": first[1]})
             rows["DST"].append({"team": tm, "actual": ad.get(tm), "ours": fin[2], "sleeper": fin[3], "ours_first": first[2], "sleeper_first": first[3]})
         out["weeks"][key] = {"season": season, "week": week, "status": "graded",
                              **{k: {p: metrics(v, p) for p in ("ours", "sleeper", "ours_first", "sleeper_first")} for k, v in rows.items()}}
