@@ -344,8 +344,13 @@
       <!-- Modal Scrollable Body -->
       <div id="modalBodyScroll" class="overflow-y-auto p-5 space-y-5">
 
-        <!-- Historical Odds & Probability Gauge -->
-        <div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4 space-y-3.5">
+        <!-- Prospect model + Year 2 odds (Dec 2026), filled by renderModalModel -->
+        <div id="modalModel" class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4 space-y-3"></div>
+
+        <!-- Legacy bucket gauge: read-only archive (the model above replaces it) -->
+        <details id="modalLegacy" class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4">
+          <summary class="cursor-pointer select-none text-[11px] font-bold text-slate-500 dark:text-slate-400">Legacy profile bucket (archive)</summary>
+          <div class="mt-3 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
               Historical Bucket Probability Gauge
@@ -361,7 +366,8 @@
 
           <!-- 5 Key Probability KPI Cards -->
           <div id="modalKpiGrid" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 pt-1"></div>
-        </div>
+          </div>
+        </details>
 
         <!-- Prospect-model statistical comps (WR / RB / TE / QB), filled by renderModalStatComps -->
         <div id="modalStatComps" class="hidden"></div>
@@ -2854,52 +2860,53 @@
       try { renderWRM(); if (wm.tier) renderWRMModal(); } catch (err) {}
       if (state.modalPlayerId) { const mp = PLAYER_BY_ID.get(state.modalPlayerId); if (mp) document.getElementById('modalDraftYear').innerHTML = `Draft Class: ${mp.year}${ownerBadge(mp)}`; }
     }
-    // My roster: count, hit % and repeat % per bucket, players as chips (tap = that bucket's popup). Rates come from this
-    // page's own bucket table when the bucket is in it (same numbers as the matrix), else from the hub. Open by default
-    // on desktop, collapsed on phones so the matrix stays near the top; the user's own toggle sticks after that.
+    // My roster (Dec 2026, model): your players grouped by prospect-model tier, with that tier's record (hit / starter
+    // only / bust, every rated class) and each player's current read from the hub's lifecycle: pre-draft odds before 2
+    // NFL games, Year 2 odds in Years 1-3 (WR / RB / TE), else his career count over the mark. Tap a tier or player to
+    // open that tier's players. Open by default on desktop, collapsed on phones; the user's own toggle sticks after that.
     let MINE_OPEN = null;
-    // hit-rate bar under each bucket: green share = hit %, colored by how good it is; repeat % alongside
-    function hitBar(hit, rep) {
-      const h0 = Number(hit), ok = Number.isFinite(h0), h = ok ? Math.round(h0) : 0, w = ok ? Math.max(0, Math.min(100, h0)) : 0;   // color by the shown (rounded) rate
-      const col = !ok ? '#94a3b8' : h >= 40 ? '#10b981' : h >= 20 ? '#84cc16' : h >= 10 ? '#f59e0b' : '#f43f5e';   // inline so it never depends on a generated class
-      const r = Number(rep);
-      return `<div class="basis-full flex items-center gap-2" title="Hit rate ${ok ? Math.round(h) + '%' : 'unknown'}${Number.isFinite(r) ? ` · repeat ${Math.round(r)}%` : ''}">
-        <div class="relative h-2.5 flex-1 max-w-[14rem] rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden"><div class="absolute inset-y-0 left-0 rounded-full" style="width:${w}%;background:${col}"></div></div>
-        <span class="text-[11px] font-bold tabular-nums text-slate-700 dark:text-slate-200">${ok ? Math.round(h) + '% hit' : '— hit'}</span>
-        <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${Number.isFinite(r) ? Math.round(r) + '% repeat' : ''}</span>
+    const MINE_TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
+    function tierBar(hit, st, n) {
+      if (hit == null) return '<div class="basis-full text-[11px] text-slate-500 dark:text-slate-400">No rated class in this tier yet</div>';
+      const bu = Math.max(0, 100 - hit - st), seg = (v, c) => v > 0 ? `<span class="block h-full" style="width:${v}%;background:${c}"></span>` : '';
+      return `<div class="basis-full flex items-center gap-2" title="Every rated player in this tier: hit ${hit}% · starter only ${st}% · bust ${bu}% (n = ${n})">
+        <span class="h-2.5 flex-1 max-w-[14rem] rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden flex">${seg(hit, '#10b981')}${seg(st, '#fbbf24')}${seg(bu, '#f43f5e')}</span>
+        <span class="text-[11px] font-bold tabular-nums text-slate-700 dark:text-slate-200">${hit}% hit</span>
+        <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${st}% starter · n ${n}${n < 15 ? ' (small)' : ''}</span>
       </div>`;
+    }
+    function mineRead(p) {
+      if (!p.tier) return { t: 'no model row', tip: 'Undrafted or a pre-2011 class: no prospect-model row' };
+      if (p.y2 != null && p.st === 'y2') return { t: `Y2 ${p.y2}% ${p.y2m}+`, tip: `Year 2 odds: ${p.y2}% chance of a ${p.y2m}+ PPG season in Year 2 or 3${p.y2t ? ` · tier ${p.y2t}` : ''}${p.thin ? ' · thin: 5 or fewer games' : ''}`, faded: p.thin };
+      if (p.st === 'pre') return { t: p.odds != null ? `pre ${p.odds}%` : 'pending', tip: `Pre-draft odds of a ${p.head}+ PPG season${p.odds == null ? ': no consensus rank yet' : ''}` };
+      return { t: `${p.car}× ${p.head}+`, tip: `Seasons over ${p.head} PPG (8+ games) since his ${p.yr} rookie year${p.early ? ' (already hit in Years 1-3)' : ''}` };
     }
     function renderMine() {
       const sec = document.getElementById('mineSection');
       if (!sec) return;
       const mine = LEAGUE && Array.isArray(LEAGUE.mine) ? LEAGUE.mine : [];
-      if (!mine.length) { sec.classList.add('hidden'); sec.innerHTML = ''; return; }
+      if (!mine.length || !('tier' in mine[0])) { sec.classList.add('hidden'); sec.innerHTML = ''; return; }   // old hub message: nothing to show
       sec.classList.remove('hidden');
       if (MINE_OPEN == null) MINE_OPEN = window.innerWidth >= 640;
       const groups = {};
-      mine.forEach(p => { const k = `${p.pos}|${p.b}`; (groups[k] = groups[k] || { pos: p.pos, b: p.b, ps: [] }).ps.push(p); });
-      const rows = Object.values(groups).map(g => {
-        const bk = BUCKETS.find(x => x.pos === g.pos && x.name === g.b);
-        return { ...g, bk, hit: bk ? bk.hitPct : g.ps[0].hit, rep: bk ? bk.repPct : g.ps[0].rep };
-      });
-      const POS = ['QB', 'RB', 'WR', 'TE'];
-      const f1 = v => v == null || !Number.isFinite(Number(v)) ? '—' : `${Math.round(Number(v))}%`;
-      const est = mine.filter(p => p.guess).length;
-      const body = POS.map(pos => {
-        const rs = rows.filter(r => r.pos === pos).sort((a, b) => (Number(b.hit) || 0) - (Number(a.hit) || 0) || b.ps.length - a.ps.length);
+      mine.forEach(p => { const k = `${p.pos}|${p.tier || ''}`; (groups[k] = groups[k] || { pos: p.pos, tier: p.tier, ps: [], hit: p.tHit, st: p.tSt, n: p.tN }).ps.push(p); });
+      const rows = Object.values(groups), ti = t => t ? (MINE_TIERS.indexOf(t) + 1 || 9) : 99;
+      const nm = mine.filter(p => !p.tier).length;
+      const body = ['QB', 'RB', 'WR', 'TE'].map(pos => {
+        const rs = rows.filter(r => r.pos === pos).sort((a, b) => ti(a.tier) - ti(b.tier));
         if (!rs.length) return '';
         return `<div class="space-y-1.5"><div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">${pos} · ${rs.reduce((t, r) => t + r.ps.length, 0)}</div>
           ${rs.map(r => `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1 py-1.5 border-t border-slate-100 dark:border-slate-800">
-            ${r.bk ? `<button type="button" data-open-bucket="${esc(r.bk.id)}" class="font-bold text-xs text-sky-700 dark:text-sky-300 hover:underline cursor-pointer">${esc(r.b)}</button>` : `<span class="font-bold text-xs">${esc(r.b)}</span>`}
+            ${r.tier ? `<button type="button" data-wrm-tier="${esc(r.tier)}" data-wrm-pos="${pos}" class="font-bold text-xs px-1.5 py-0.5 rounded-md ${WRM_CLS[r.tier] || ''} hover:underline cursor-pointer" title="Every ${pos} in this prospect-model tier">${esc(r.tier)}</button>` : '<span class="font-bold text-xs text-slate-500 dark:text-slate-400">No model row</span>'}
             <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400">${r.ps.length} player${r.ps.length === 1 ? '' : 's'}</span>
-            ${hitBar(r.hit, r.rep)}
-            <span class="basis-full sm:basis-auto flex flex-wrap gap-1">${r.ps.sort((a, b) => b.v - a.v).map(p => `<button type="button" ${r.bk ? `data-open-bucket="${esc(r.bk.id)}"` : ''} class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 ${r.bk ? 'hover:bg-blue-500/20 cursor-pointer' : ''}" title="${esc(p.n)}: ${esc(r.b)}${p.guess ? ' (estimated from his value tier: not in the bucket sheet)' : ''}">${esc(p.n)}${p.guess ? ' <span class="opacity-70 font-normal">est.</span>' : ''}</button>`).join('')}</span>
+            ${r.tier ? tierBar(r.hit, r.st, r.n) : ''}
+            <span class="basis-full sm:basis-auto flex flex-wrap gap-1">${r.ps.sort((a, b) => b.v - a.v).map(p => { const d = mineRead(p); return `<button type="button" ${r.tier ? `data-wrm-tier="${esc(r.tier)}" data-wrm-pos="${pos}"` : ''} class="px-1.5 py-0.5 rounded-md text-[11px] font-semibold bg-blue-500/10 text-blue-700 dark:text-blue-300 ${r.tier ? 'hover:bg-blue-500/20 cursor-pointer' : ''} ${d.faded ? 'opacity-60' : ''}" title="${esc(p.n)}: ${esc(d.tip)}">${esc(p.n)} <span class="font-normal opacity-80 tabular-nums">${esc(d.t)}</span></button>`; }).join('')}</span>
           </div>`).join('')}</div>`;
       }).join('');
       sec.innerHTML = `<details id="mineDetails" ${MINE_OPEN ? 'open' : ''}>
         <summary class="cursor-pointer select-none"><span class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">My roster</span>
-          <span class="ml-1 text-xs text-slate-600 dark:text-slate-400">${mine.length} players in ${rows.length} buckets${est ? ` · ${est} est.` : ''}${LEAGUE.league ? ` · ${esc(LEAGUE.league)}` : ''}</span></summary>
-        <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">The same bucket the trade card and chart use for each of your players. The bar under each bucket is its hit rate (green 40%+, lime 20%+, amber 10%+, red under 10%), with its repeat rate beside it; tap a bucket or player to open it. <b>est.</b> = not in the bucket sheet, placed by his value tier.</p>
+          <span class="ml-1 text-xs text-slate-600 dark:text-slate-400">${mine.length} players in ${rows.length} model tiers${nm ? ` · ${nm} with no model row` : ''}${LEAGUE.league ? ` · ${esc(LEAGUE.league)}` : ''}</span></summary>
+        <p class="mt-2 text-[11px] text-slate-500 dark:text-slate-400">Your players by prospect-model tier. The bar is that tier's record across every rated class (green hit, amber starter only, red bust). Beside each name is his current read: <b>pre</b> = pre-draft odds (before 2 NFL games), <b>Y2</b> = Year 2 odds of a hit season in Year 2 or 3 (faded = 5 or fewer games), <b>N×</b> = seasons over the mark so far. Tap a tier or player to open that tier.</p>
         <div class="mt-2 grid gap-3 sm:grid-cols-2">${body}</div>
       </details>`;
       sec.querySelector('#mineDetails').addEventListener('toggle', e => { MINE_OPEN = e.target.open; });
@@ -3009,7 +3016,9 @@
       posBadge.className = `px-2 py-0.5 rounded-md text-[11px] font-extrabold tracking-wide ${pm.badgeCls}`;
       posBadge.textContent = pm.label;
 
-      document.getElementById('modalBucketBadge').textContent = b.name;
+      document.getElementById('modalBucketBadge').textContent = `Legacy: ${b.name}`;
+      document.getElementById('modalBucketBadge').title = 'Legacy profile bucket (archive): the prospect model below replaces it';
+      document.getElementById('modalLegacy').open = false;
 
       const statBadge = document.getElementById('modalStatusBadge');
       statBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${sm.badgeCls}`;
@@ -3023,7 +3032,7 @@
       if (p.isRookie) {
         seasonsEl.innerHTML = `
           <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-sky-100 dark:bg-sky-500/20 text-sky-900 dark:text-sky-200 border border-sky-300 dark:border-sky-500/40">
-            2026 Rookie Prospect — Historical Bucket Projection Shown Below
+            Rookie — model odds below
           </span>`;
       } else {
         let tiers = [
@@ -3092,7 +3101,45 @@
         </div>
       `;
 
+      renderModalModel(p);
       renderModalStatComps(p);   // the bucket's Range of Outcomes comps were removed Dec 4 (legacy buckets; the prospect models' comps replace them)
+    }
+
+    // Model odds (Dec 2026): his prospect-model tier and odds, that tier's record across every rated class, and, for the
+    // two newest NFL classes, his Year 2 odds (data/rookie-y2.json). Replaces the legacy bucket gauge (archived below it).
+    function renderModalModel(p) {
+      const el = document.getElementById('modalModel'); if (!el) return;
+      const id = p.id, f1 = v => v == null ? '—' : `${(v * 100).toFixed(0)}%`;
+      el.innerHTML = '<div class="text-[11px] text-slate-500 dark:text-slate-400">Loading model odds…</div>';
+      if (!WRM_BASE[p.pos]) { el.innerHTML = ''; return; }
+      Promise.all([wrmLoad(p.pos), y2Load()]).then(() => {
+        if (state.modalPlayerId !== id) return;
+        const r = wrmFind(p, true);
+        if (!r || !r.tier) { el.innerHTML = `<div class="text-xs text-slate-600 dark:text-slate-300"><b>No prospect-model row</b> for ${esc(p.name)} (undrafted, a pre-2011 class, or no consensus rank yet). The legacy bucket below is the only read.</div>`; return; }
+        const C = wrmCfg(p.pos), mk = cmpMk(r), ts = wrmTierStats(r.tier, 0, 9999, p.pos);
+        const hit = ts.rates[1], so = ts.rates[0] != null && hit != null ? ts.rates[0] - hit : null, bu = ts.rates[0] != null ? 1 - ts.rates[0] : null;
+        const seg = (v, c, ink) => v > 0 ? `<div class="${c} h-full flex items-center justify-center text-[10px] font-extrabold ${ink} overflow-hidden" style="width:${v * 100}%">${v >= 0.12 ? (v * 100).toFixed(0) + '%' : ''}</div>` : '';
+        const y = y2Find(p), car = r.rated ? (r.sc6 || [])[Math.max(1, (C.marks || []).indexOf(C.head))] : null;
+        const kpi = (v, lbl, cls, tip) => `<div class="rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-2.5 text-center" ${tip ? `title="${esc(tip)}"` : ''}><div class="text-base sm:text-lg font-extrabold ${cls}">${v}</div><div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">${lbl}</div></div>`;
+        const headUp = mk.uLbl === `${C.head}+`;   // head mark first (TE: 12+ before 17+)
+        const kp = [
+          kpi(mk.up != null ? `${Number(mk.up).toFixed(0)}%` : '—', `His odds ${mk.uLbl}`, 'text-violet-700 dark:text-violet-300', `Prospect model: his pre-draft odds of a ${mk.uLbl} PPG season`),
+          kpi(mk.safe != null ? `${Number(mk.safe).toFixed(0)}%` : '—', `His odds ${mk.sLbl}`, 'text-sky-700 dark:text-sky-300', `Prospect model: his pre-draft odds of a ${mk.sLbl} PPG season`),
+        ];
+        if (!headUp) kp.reverse();
+        kp.push(
+          kpi(f1(hit), `Tier hit (${C.head}+)`, 'text-emerald-600 dark:text-emerald-400', `Share of rated ${r.tier} ${p.pos}s with a season over ${C.head} PPG`),
+          kpi(f1(so), 'Tier starter only', 'text-amber-700 dark:text-amber-400', 'Share whose best season cleared the lower mark but not the hit mark'),
+          kpi(f1(bu), 'Tier bust', 'text-rose-600 dark:text-rose-400', 'Share with neither'));
+        const y2 = y && y.now != null ? `<div class="rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs ${y.thin ? 'opacity-70' : ''}">
+            <b class="text-slate-900 dark:text-white">Year 2 odds:</b> <b class="text-emerald-700 dark:text-emerald-300">${Math.round(y.now)}%</b> chance of a ${Y2C.data.pos[p.pos].mark}+ PPG season in Year 2 or 3${y.now12 != null ? ` · ${Y2C.data.pos[p.pos].starter}+ ${Math.round(y.now12)}%` : ''}${y.proj != null ? ` · projected ${y.proj.toFixed(1)} PPG` : ''}${y.tier && !y.thin ? ` · tier ${esc(y.tier)}` : ''}
+            <span class="text-slate-500 dark:text-slate-400"> · ${y.gp} of ${y.k} rookie games${y.ppg != null ? `, ${y.ppg.toFixed(1)} PPG` : ''}${y.thin ? ' · thin: 5 or fewer games' : ''}</span></div>` : '';
+        el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Model odds <span class="ml-1 normal-case tracking-normal text-[11px] font-bold px-1.5 py-0.5 rounded ${WRM_CLS[r.tier] || ''}">${esc(r.tier)}</span></h3>
+            <span class="text-xs font-bold text-slate-600 dark:text-slate-400">Tier n = ${ts.n}${ts.n < 15 ? ' (small)' : ''}${car != null ? ` · his record: ${car}× ${C.head}+` : ''}</span></div>
+          <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800 shadow-inner" title="${esc(r.tier)} tier, every rated class: hit / starter only / bust">${seg(hit, 'bg-emerald-500', 'text-slate-950')}${seg(so, 'bg-amber-400', 'text-slate-950')}${seg(bu, 'bg-rose-500', 'text-white')}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">${kp.join('')}</div>${y2}`;
+      });
     }
 
     // Statistical comps from the prospect model (JJ-style): the 3 past players at his position with three NFL seasons
@@ -4572,6 +4619,13 @@
         if (e.data && e.data.type === 'dtc-open-model' && WRM_BASE[e.data.pos]) {   // from the hub's player popup (model tier bar)
           const pos = e.data.pos, tier = e.data.tier;
           wrmLoad(pos).then(() => wrmSetPos(pos)).then(() => { try { renderWRM(); } catch (err) {} openWRMModal(tier); });
+          return;
+        }
+        if (e.data && e.data.type === 'dtc-open-comps' && WRM_BASE[e.data.pos]) {   // hub player card "Statistical comps": his modal, scrolled to the comps
+          const { pos, name, yr } = e.data, ks = new Set(nameKeys(name));
+          const m = ALL_PLAYERS.find(q => q.pos === pos && q.year === yr && nameKeys(q.name).some(k => ks.has(k)) && BUCKET_BY_ID.get(q.bucketId));
+          if (m) { openPlayerModal(m.id); const go = (n) => { const c = document.getElementById('modalStatComps'); if (c && !c.classList.contains('hidden')) c.scrollIntoView({ block: 'start' }); else if (n) setTimeout(() => go(n - 1), 150); }; setTimeout(() => go(20), 100); }
+          else wrmLoad(pos).then(() => wrmSetPos(pos)).then(() => { const r = wrmFind({ pos, name, year: yr }, true); try { renderWRM(); } catch (err) {} if (r && r.tier) openWRMModal(r.tier); });   // not in the bucket sheet: his tier
           return;
         }
         if (e.data && e.data.type === 'dtc-open-bucket') {   // from the hub's player popup
