@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Year 2 rookie model: weekly odds that a rookie WR / RB / TE has a 12+ PPG season (8+ games) in Year 2 or Year 3.
+"""Year 2 rookie model: weekly odds that a rookie WR / RB / TE has a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP; 8+ games)
+in Year 2 or Year 3, starter odds (WR / RB 12+), and a projected PPG (median best Year 2-3 season, like JJ's expected max).
 
 Usage: python scripts/y2/y2_model.py RAW_DIR data/rookie-y2.json   (downloads nflverse files into RAW_DIR; shares
 the cache names build_proj.py uses)
@@ -28,15 +29,15 @@ from datetime import datetime, timezone
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LogisticRegression
+from sklearn.linear_model import LogisticRegression, QuantileRegressor
 
 RAW, OUT = sys.argv[1], sys.argv[2]
 DATA = os.path.dirname(OUT) or "data"
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
 FIRST, FIRST_SNAP = 2011, 2013
-C, MARK = 0.3, 12
-MARKS = [8, 10, 12, 14, 16, 18]
+C = 0.3
+MARKS = [8, 10, 12, 14, 15, 16, 18]
 TIERS = [("A", 50, 101), ("B", 25, 50), ("C", 10, 25), ("D", 0, 10)]
 FEAT = {"RB": ["pdl", "ppg", "A"], "WR": ["lp", "U", "A"], "TE": ["lp", "U", "A"]}
 os.makedirs(RAW, exist_ok=True)
@@ -160,52 +161,75 @@ def X_(D, cols):
     return X.values
 
 
-def fit(D, y):
+HIT = {"WR": 14, "RB": 15, "TE": 12}        # Year 2 hit marks = the Profile Buckets / prospect-model hit marks
+STARTER = {"WR": 12, "RB": 12}              # second number (starter level); TEs: hit mark only
+
+
+def fit(D, y, kind="logit"):
     X = X_(D, FEAT[D.pos.iloc[0]])
     mu, sd = X.mean(0), X.std(0) + 1e-9
-    return LogisticRegression(C=C, max_iter=4000).fit((X - mu) / sd, y), mu, sd
+    if kind == "logit":
+        return LogisticRegression(C=C, max_iter=4000).fit((X - mu) / sd, y), mu, sd, kind
+    # projected PPG: median of his best Year 2-3 season (0 when he never had an 8-game season), like JJ's expected max
+    return QuantileRegressor(quantile=0.5, alpha=0.01, solver="highs").fit((X - mu) / sd, y), mu, sd, kind
 
 
 def pred(M, D):
-    m, mu, sd = M
-    return m.predict_proba((X_(D, FEAT[D.pos.iloc[0]]) - mu) / sd)[:, 1]
+    m, mu, sd, kind = M
+    Z = (X_(D, FEAT[D.pos.iloc[0]]) - mu) / sd
+    return m.predict_proba(Z)[:, 1] if kind == "logit" else np.clip(m.predict(Z), 0, None)
+
+
+def held_out(H, N, y, kind="logit"):
+    """past classes: each scored by a fit that never saw its class; classes still inside Years 2-3: the full fit"""
+    ph = np.full(len(H), np.nan)
+    for c in sorted(H.yr.unique()):
+        tr, te = (H.yr != c).values, (H.yr == c).values
+        ph[te] = pred(fit(H[tr], y[tr], kind), H[te])
+    pn = pred(fit(H, y, kind), N) if len(N) else np.array([])
+    return ph, pn
 
 
 tier_of = lambda p: next(t for t, lo, hi in TIERS if lo <= p < hi)
 out = {"built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "season": CUR, "through": THROUGH, "last_done": LAST_DONE,
-       "mark": MARK, "marks": MARKS, "tiers": [[t, lo, min(hi, 100)] for t, lo, hi in TIERS], "pos": {}}
+       "mark": 12, "marks": MARKS, "tiers": [[t, lo, min(hi, 100)] for t, lo, hi in TIERS], "pos": {}}
 for pos in ["WR", "RB", "TE"]:
     P = F[(F.pos == pos) & F.scored & (F.snapdata | (pos != "TE"))].reset_index(drop=True)
     H = P[P.done & (P.yr <= LAST_DONE - 2)].reset_index(drop=True)
-    y = (H.best >= MARK).astype(int).values
-    H["p"] = np.nan
-    for c in sorted(H.yr.unique()):   # held out by class
-        tr, te = (H.yr != c).values, (H.yr == c).values
-        H.loc[te, "p"] = pred(fit(H[tr], y[tr]), H[te])
-    M = fit(H, y)
-    N = P[~P.yr.isin(H.yr.unique())].reset_index(drop=True)   # classes still inside Year 2-3: full fit
-    if len(N):
-        N["p"] = pred(M, N)
+    N = P[~P.yr.isin(H.yr.unique())].reset_index(drop=True)   # classes still inside Year 2-3
+    hm, sm = HIT[pos], STARTER.get(pos)
+    a, b = held_out(H, N, (H.best >= hm).astype(int).values)
+    H["p"], N["p"] = a, b
+    if sm:
+        a, b = held_out(H, N, (H.best >= sm).astype(int).values)
+        H["p12"], N["p12"] = a, b
+    a, b = held_out(H, N, H.best.values.astype(float), "median")
+    H["proj"], N["proj"] = a, b
     A = pd.concat([H, N], ignore_index=True)
     A["p"] = (100 * A.p).round(1)
+    if sm:
+        A["p12"] = (100 * A.p12).round(1)
     # season-end tiers, past classes (held out): best Year 2-3 PPG over each mark
     E = H[H.fin & (H.gp > 5)].copy()
     E["p"] = 100 * E.p
     tiers = []
     for t, lo, hi in TIERS:
-        s = E[(E.p >= lo) & (E.p < hi)].best
-        tiers.append({"t": t, "n": int(len(s)), "over": [round(100 * float((s > v).mean()), 1) if len(s) else None for v in MARKS]})
+        sb = E[(E.p >= lo) & (E.p < hi)].best
+        tiers.append({"t": t, "n": int(len(sb)), "over": [round(100 * float((sb > v).mean()), 1) if len(sb) else None for v in MARKS]})
+    # projected PPG check, season end (held out): median miss vs the actual best Year 2-3 season
+    proj_mae = round(float(np.mean(np.abs(E.proj - E.best))), 2)
     # per player: odds after each team game 4..17
     players = []
     for gid, d in A.groupby("gid"):
         d = d.sort_values("k")
         r0 = d.iloc[-1]
         v = [None] * 14
-        for k, p in zip(d.k, d.p):
-            v[int(k) - 4] = float(p)
+        for k, pv in zip(d.k, d.p):
+            v[int(k) - 4] = float(pv)
         fin = bool(r0.fin)
         players.append({"n": r0.n, "yr": int(r0.yr), "pk": int(r0.pk), "gid": gid, "pd": None if pd.isna(r0.pd) else round(float(r0.pd), 1),
-                        "ptier": r0.ptier, "v": v, "now": float(r0.p), "k": int(r0.k), "gp": int(r0.gp), "ppg": round(float(r0.ppg), 1),
+                        "ptier": r0.ptier, "v": v, "now": float(r0.p), "now12": float(r0.p12) if sm else None, "proj": round(float(r0.proj), 1),
+                        "k": int(r0.k), "gp": int(r0.gp), "ppg": round(float(r0.ppg), 1),
                         "fin": fin, "thin": int(r0.gp) <= 5, "tier": tier_of(r0.p) if fin and int(r0.gp) > 5 else None,
                         "best": round(float(r0.best), 1) if r0.done else None, "y2": None if r0.y2 is None or pd.isna(r0.y2) else round(float(r0.y2), 1),
                         "settled": bool(r0.done)})
@@ -213,16 +237,16 @@ for pos in ["WR", "RB", "TE"]:
     seen = {p["gid"] for p in players}
     for r in F[(F.pos == pos) & (F.yr == CUR) & ~F.gid.isin(seen)].drop_duplicates("gid").itertuples():
         players.append({"n": r.n, "yr": CUR, "pk": int(r.pk), "gid": r.gid, "pd": None if pd.isna(r.pd) else round(float(r.pd), 1), "ptier": r.ptier,
-                        "v": [None] * 14, "now": None, "k": int(F[F.gid == r.gid].k.max()), "gp": int(F[F.gid == r.gid].gp.max()), "ppg": None,
+                        "v": [None] * 14, "now": None, "now12": None, "proj": None, "k": int(F[F.gid == r.gid].k.max()), "gp": int(F[F.gid == r.gid].gp.max()), "ppg": None,
                         "fin": False, "tier": None, "best": None, "y2": None, "settled": False})
     players.sort(key=lambda p: (-p["yr"], -(p["now"] or -1)))
     ll = lambda yy, pp: float(-np.mean(yy * np.log(np.clip(pp, 1e-4, 1)) + (1 - yy) * np.log(np.clip(1 - pp, 1e-4, 1))))
     hk = H[H.k == 8]
-    out["pos"][pos] = {"feat": FEAT[pos], "classes": [int(H.yr.min()), int(H.yr.max())], "n_train": int(H.gid.nunique()),
-                       "hits": int((H.drop_duplicates("gid").best >= MARK).sum()), "tiers": tiers,
-                       "ll_g8": round(ll((hk.best >= MARK).astype(int).values, hk.p.values), 3), "players": players}
-    print(f"{pos}: trained {int(H.yr.min())}-{int(H.yr.max())} ({out['pos'][pos]['n_train']} players), {len(players)} rows; "
-          f"season-end tiers " + " ".join(f"{t['t']} n={t['n']} 12+={t['over'][2]}%" for t in tiers))
+    out["pos"][pos] = {"feat": FEAT[pos], "mark": hm, "starter": sm, "classes": [int(H.yr.min()), int(H.yr.max())], "n_train": int(H.gid.nunique()),
+                       "hits": int((H.drop_duplicates("gid").best >= hm).sum()), "tiers": tiers, "proj_mae": proj_mae,
+                       "ll_g8": round(ll((hk.best >= hm).astype(int).values, hk.p.values), 3), "players": players}
+    print(f"{pos}: hit {hm}+, trained {int(H.yr.min())}-{int(H.yr.max())} ({out['pos'][pos]['n_train']} players), proj PPG MAE {proj_mae}; "
+          f"season-end tiers " + " ".join(f"{t['t']} n={t['n']} >{hm}={t['over'][MARKS.index(hm) if hm in MARKS else 2]}%" for t in tiers))
 with open(OUT, "w") as f:
     json.dump(out, f, separators=(",", ":"))
 print(f"Wrote {OUT}: season {CUR} through week {THROUGH}")
