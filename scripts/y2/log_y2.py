@@ -79,7 +79,7 @@ def main():
     os.makedirs(os.path.join(ROOT, "data/y2-log"), exist_ok=True)
     path = os.path.join(ROOT, "data/y2-log", f"{today}.json")
     with open(path, "w") as f:
-        json.dump(out, f, separators=(",", ":"))
+        json.dump(out, f, separators=(",", ":"), allow_nan=False)
     nomkt = sum(1 for r in rows if r["ktc_sf"] is None and r["fc_sf"] is None and r["pick"])
     print(f"Wrote {path}: {len(rows)} players ({nomkt} drafted with no market value), season {season} through Week {out['through_week']}")
 
