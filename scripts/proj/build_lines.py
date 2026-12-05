@@ -29,7 +29,7 @@ def main(raw, out):
            "note": "spread = expected home margin (nflverse spread_line); null = no line posted yet",
            "g": rows}
     with open(out, "w") as f:
-        json.dump(doc, f, separators=(",", ":"))
+        json.dump(doc, f, separators=(",", ":"), allow_nan=False)
     print(f"lines.json: {cur}, {len(rows)} games, {sum(r[3] is not None for r in rows)} with a line")
 
 

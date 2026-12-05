@@ -42,10 +42,13 @@ ET = ZoneInfo("America/New_York")
 def kickoffs(games, season, week):
     g = games[(games.season == season) & (games.week == week) & (games.game_type == "REG")]
     ko = {}
-    for r in g.itertuples():
-        t = datetime.strptime(f"{r.gameday} {r.gametime}", "%Y-%m-%d %H:%M").replace(tzinfo=ET).astimezone(timezone.utc)
-        ko[r.home_team] = ko[r.away_team] = t
     done = len(g) > 0 and g.home_score.notna().all()
+    for r in g.itertuples():
+        try:   # (Dec 2026 audit) a TBD / missing kickoff (Week 18 flex) skips that game instead of failing the run
+            t = datetime.strptime(f"{r.gameday} {r.gametime}", "%Y-%m-%d %H:%M").replace(tzinfo=ET).astimezone(timezone.utc)
+        except (TypeError, ValueError):
+            continue   # its teams have no kickoff, so they land in teams_skipped (same as kdst_log.py)
+        ko[r.home_team] = ko[r.away_team] = t
     return ko, done, set(g.home_team) | set(g.away_team)
 
 
@@ -75,11 +78,16 @@ def grade(df, cols):
 def main():
     games = pd.read_csv(os.path.join(RAW, "games.csv"), low_memory=False)
     ids = pd.read_csv(os.path.join(RAW, "db_playerids.csv"), low_memory=False)[["gsis_id", "sleeper_id"]].dropna()
-    ids["sleeper_id"] = pd.to_numeric(ids.sleeper_id, errors="coerce").dropna().astype(int).astype(str)
-    g2s = dict(zip(ids.gsis_id.astype(str), ids.sleeper_id))
+    ids["sleeper_id"] = pd.to_numeric(ids.sleeper_id, errors="coerce")
+    ids = ids[ids.sleeper_id.notna()]   # (Dec 2026 audit) non-numeric ids dropped before mapping (they mapped to NaN)
+    g2s = dict(zip(ids.gsis_id.astype(str), ids.sleeper_id.astype(int).astype(str)))
     weeks = {}
     for f in sorted(glob.glob(os.path.join(DATA, "projlog", "*.json"))):
+        if f.endswith("-kdst.json"):   # (Dec 2026 audit) K / D/ST snapshots share the folder; kdst_log.py grades those
+            continue
         log = json.load(open(f))
+        if "blend" not in log:
+            continue
         season, week, w = int(log["season"]), int(log["week"]), log["blend"]
         ko, done, teams = kickoffs(games, season, week)
         sf = os.path.join(RAW, f"stats_{season}.csv")
@@ -142,7 +150,7 @@ def main():
         weeks[f"{season}-{week}"] = wk
     out = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "note": __doc__.split("\n\n")[1], "weeks": weeks}
     with open(os.path.join(DATA, "proj-scorecard.json"), "w") as f:
-        json.dump(out, f, separators=(",", ":"))
+        json.dump(out, f, separators=(",", ":"), allow_nan=False)
     print(f"scorecard: {sum(1 for v in weeks.values() if v.get('status') == 'graded')} graded week(s), {len(weeks)} logged")
 
 

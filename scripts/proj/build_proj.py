@@ -292,7 +292,7 @@ def main():
         print(f"Only {len(P)} players projected; not writing.")
         sys.exit(1)
     with open(OUT, "w") as f:
-        json.dump(doc, f, separators=(",", ":"))
+        json.dump(doc, f, separators=(",", ":"), allow_nan=False)
     # line snapshot for this run (closing lines vs run-day lines, checked next offseason)
     log = os.path.join(os.path.dirname(OUT), "lines-log.csv")
     snap = todo[["season", "week", "home_team", "away_team", "spread_line", "total_line"]].copy()
@@ -337,7 +337,7 @@ def snapshot(doc, todo):
                                                           "fields": ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos"], "snaps": []}
     log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "p": rows})
     with open(f, "w") as fh:
-        json.dump(log, fh, separators=(",", ":"))
+        json.dump(log, fh, separators=(",", ":"), allow_nan=False)
     print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")
 
 
