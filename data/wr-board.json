@@ -1,7 +1,7 @@
 {
  "season": 2027,
  "updated": "2026-11-24",
- "source": "NFL Mock Draft Database consensus big board (top 100); WRs not on it keep the Prospects tab's order",
+ "source": "NFL Mock Draft Database consensus big board (top 100, via the Prospects tab, Nov 24, 2026); WRs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = overall consensus big-board rank; null = not in the consensus top 100. Edit this file to re-grade the class; the WR model workflow picks it up the same day.",
  "wr": [
   {
@@ -30,7 +30,8 @@
   },
   {
    "name": "Ryan Coleman-Williams",
-   "rank": null
+   "rank": 36,
+   "rank_src": "consensus"
   },
   {
    "name": "Mario Craver",
@@ -70,7 +71,8 @@
   },
   {
    "name": "Bryant Wesco Jr",
-   "rank": null
+   "rank": 91,
+   "rank_src": "consensus"
   },
   {
    "name": "Amare Thomas",
