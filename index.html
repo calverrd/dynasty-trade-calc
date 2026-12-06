@@ -3041,6 +3041,7 @@
 
           const w = r.settings?.wins || 0;
           const l = r.settings?.losses || 0;
+          const ti = r.settings?.ties || 0;   // (Dec 5 audit) kept in the record: the playoff model, the trend's record check, team archetype and the Record sort all read wins-losses-ties
           const pf = Math.round((r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100);
           const mpf = Math.round((r.settings?.ppts || 0) + (r.settings?.ppts_decimal || 0) / 100);
 
@@ -3049,7 +3050,7 @@
             u: uname,
             rid: r.roster_id,
             div: Number(r.settings?.division) || 0,
-            r: `${w}-${l}`,
+            r: `${w}-${l}${ti ? `-${ti}` : ''}`,
             pf,
             mpf,
             slot: slotByRosterId[r.roster_id] || 1,
@@ -3793,9 +3794,9 @@
           ${list.slice(0, scoutCap('th', 60, 5)).map(g => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-[#5d6672] dark:text-[#98a2ae]">${g.when.getTime() ? esc(g.when.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })) : ''}${g.when.getTime() && Date.now() - g.when.getTime() > 30 * 864e5 ? ' <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#eef0f3] dark:bg-[#232933]" title="Graded at today\'s values, not the values on the trade date: players have moved since. Trade-date values arrive once the local value history covers it (about late March 2027).">today\'s values</span>' : ''}</span>
-              ${g.verdict ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${g.verdict.fair ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${g.verdict.fair ? `Fair (${g.verdict.gap.toFixed(1)}%)` : `${esc(g.sides[g.verdict.winner].name)} won by ${g.verdict.gap.toFixed(1)}%`}</span>` : '<span class="text-[10px] font-bold text-[#5d6672]">Multi-team</span>'}
+              ${g.incomplete ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eef0f3] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]" title="An asset in this trade has no value today (a pick already used in a draft, or a player no longer listed), so the trade is not graded and is left out of the table above.">Not graded</span>' : g.verdict ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${g.verdict.fair ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${g.verdict.fair ? `Fair (${g.verdict.gap.toFixed(1)}%)` : `${esc(g.sides[g.verdict.winner].name)} won by ${g.verdict.gap.toFixed(1)}%`}</span>` : '<span class="text-[10px] font-bold text-[#5d6672]">Multi-team</span>'}
             </div>
-            ${g.cons ? `<div class="flex flex-wrap items-center gap-1.5">${(() => { const c = g.cons, nm = i => esc(g.sides[i].name); const txt = c.w0 === 3 ? `All 3 sources: ${nm(0)} won` : c.w1 === 3 ? `All 3 sources: ${nm(1)} won` : c.fair === 3 ? 'All 3 sources: fair' : c.w0 >= 2 ? `2 of 3 sources: ${nm(0)} won` : c.w1 >= 2 ? `2 of 3 sources: ${nm(1)} won` : c.fair >= 2 ? '2 of 3 sources: fair' : 'Sources split'; const one = c.w0 === 3 || c.w1 === 3 || c.fair === 3; return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${one ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'}" title="KTC ${c.by.ktc >= 0 ? '+' : '−'}${Math.abs(c.by.ktc).toFixed(1)}% · FantasyCalc ${c.by.fc >= 0 ? '+' : '−'}${Math.abs(c.by.fc).toFixed(1)}% · Blend ${c.by.blend >= 0 ? '+' : '−'}${Math.abs(c.by.blend).toFixed(1)}% (+ = ${nm(0)} ahead)">${txt}</span>${c.mixed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300">Mixed market</span>' : ''}`; })()}${g.sides.every(sd => sd.key) && g.sides.some(sd => sd.got.some(a => a.id != null)) ? `<button type="button" data-thopen="${esc(g.t.transaction_id)}" class="ml-auto px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white cursor-pointer">Open in calculator</button>` : ''}</div>` : ''}
+            ${g.cons ? `<div class="flex flex-wrap items-center gap-1.5">${g.incomplete ? '' : (() => { const c = g.cons, nm = i => esc(g.sides[i].name); const txt = c.w0 === 3 ? `All 3 sources: ${nm(0)} won` : c.w1 === 3 ? `All 3 sources: ${nm(1)} won` : c.fair === 3 ? 'All 3 sources: fair' : c.w0 >= 2 ? `2 of 3 sources: ${nm(0)} won` : c.w1 >= 2 ? `2 of 3 sources: ${nm(1)} won` : c.fair >= 2 ? '2 of 3 sources: fair' : 'Sources split'; const one = c.w0 === 3 || c.w1 === 3 || c.fair === 3; return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${one ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'}" title="KTC ${c.by.ktc >= 0 ? '+' : '−'}${Math.abs(c.by.ktc).toFixed(1)}% · FantasyCalc ${c.by.fc >= 0 ? '+' : '−'}${Math.abs(c.by.fc).toFixed(1)}% · Blend ${c.by.blend >= 0 ? '+' : '−'}${Math.abs(c.by.blend).toFixed(1)}% (+ = ${nm(0)} ahead)">${txt}</span>${c.mixed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300">Mixed market</span>' : ''}`; })()}${g.sides.every(sd => sd.key) && g.sides.some(sd => sd.got.some(a => a.id != null)) ? `<button type="button" data-thopen="${esc(g.t.transaction_id)}" class="ml-auto px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white cursor-pointer">Open in calculator</button>` : ''}</div>` : ''}
             <div class="grid grid-cols-1 sm:grid-cols-${Math.min(3, g.sides.length)} gap-2">
               ${g.sides.map(sd => `<div><div class="font-bold">${esc(sd.name)} got <span class="font-extrabold">${fmt(sd.eff)}</span>${Math.round(sd.raw) !== Math.round(sd.eff) ? ` <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">(raw ${fmt(sd.raw)})</span>` : ''}</div>
                 <div class="text-[#374151] dark:text-[#cbd5e1]">${sd.got.length ? sd.got.map(a => `${a.id != null ? `<button type="button" data-player="${a.id}" class="hover:underline cursor-pointer">${esc(a.name)}</button>` : esc(a.name)} <span class="text-[#5d6672] dark:text-[#98a2ae]">${a.v ? fmt(a.v) : ''}</span>`).join(' · ') : 'Nothing'}</div></div>`).join('')}
@@ -6208,6 +6209,7 @@
       SCHED = { season, data: Array.isArray(data) ? data : null, loading: false };
       if (st.tab === 'scout') renderScoutTab();
       if (st.tab === 'stats' && STV.sub === 'stream') renderStats();
+      muRedrawX();
     }
     const sidOf = p => String((p && (p.sid || p.sleeperId)) || '');   // KTC rows carry sid, FantasyCalc rows sleeperId
     const TEAM_ALIAS = { LA: 'LAR', JAC: 'JAX', WSH: 'WAS', LVR: 'LV', OAK: 'LV', SD: 'LAC', STL: 'LAR' };
@@ -6245,7 +6247,7 @@
     let USAGE = { key: '', map: null };
     function usageMap() {
       const y = scoutSeason(), f = STATS.files[y];
-      if (!f) { if (!STATS.loading[y]) statsLoad(y).then(() => { if (st.tab === 'scout') renderScoutTab(); }); return null; }
+      if (!f) { if (!STATS.loading[y]) statsLoad(y).then(() => { if (st.tab === 'scout' && STATS.files[y]) renderScoutTab(); }); return null; }   // (Dec 6) redraw only when the file arrived: see statsLoad's 30 s wait
       const scx = statsScoringOf(statsScoringNow().sc), key = `${y}|${activeLeague.id}|${f.built || ''}|${owners.length}`;
       if (USAGE.key === key) return USAGE.map;
       const maxW = Number(f.weeks) || 0, m = new Map(), tdPass = Number(scx.pass_td) || 4;
@@ -7473,7 +7475,7 @@
       if (!m) return null;
       const res = {};
       const c = m.base.cond;
-      m.keys.forEach((k, i) => { res[k] = { po: Math.round(m.base.po[i]), bye: Math.round(m.base.bye[i]), title: Math.round(m.base.title[i]), last: Math.round(m.base.last[i]),
+      m.keys.forEach((k, i) => { res[k] = { po: Math.round(m.base.po[i]), bye: Math.round(m.base.bye[i]), title: Math.round(m.base.title[i]), last: Math.round(m.base.last[i]), raw: { po: m.base.po[i], bye: m.base.bye[i], title: m.base.title[i], last: m.base.last[i] },
         poN: m.base.poN[i], cond: c ? { nW: c.nW[i], cW: c.cW[i], nL: c.nL[i], cL: c.cL[i], nA: c.nA[i], cA: c.cA[i] } : null }; });
       return { res, G: m.G, regEnd: m.regEnd, pt: m.pt, byes: m.byes, left: m.left, quota: m.quota, rulesText: m.rulesText, hideLast: m.hideLast, sd: Math.round(m.sd), wn: m.wn, wPpg: Math.round(100 * m.wPpg) };
     }
@@ -7481,7 +7483,7 @@
     // Regular-season weeks reuse the matchups the playoff card already loaded; playoff weeks are fetched the first
     // time you step to them. Scores use Sleeper's commissioner override when there is one. Win chances come from the
     // playoff model (each team's expected weekly score and the league's weekly spread), so no extra simulations.
-    let MU = { lid: '', week: null, all: false, open: null, cache: {}, fresh: {}, at: {}, loading: {}, br: {}, names: null, namesLoading: false, sidMap: null, sidP: null };
+    let MU = { lid: '', week: null, all: false, open: null, cache: {}, fresh: {}, at: {}, loading: {}, br: {}, names: null, namesLoading: false, sidMap: null, sidP: null, needX: false };
     const muCdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
       const q = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z >= 0 ? 1 - q : q; };
     function muNameOf(sid) {
@@ -7560,6 +7562,37 @@
         <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set.</div>
       </div>`;
     }
+    // (Dec 5 audit) Matchups: a kicker or team defense in a starting slot counts in the projected totals (they added 0).
+    // K = the Stats → Projections K number (our kicker model for his team's top kicker, else Sleeper's own); DEF = the
+    // Schedule Edge D/ST projection for that team this week (season form); both in the league's own K / DEF scoring.
+    // The stats file, the NFL schedule and the betting lines load the first time a lineup holds one, then the card redraws.
+    function muTeamProjFor(w) {
+      let kMap = null, DP = null;
+      return sid => {
+        sid = String(sid);
+        const isDef = /^[A-Z]{2,3}$/.test(sid), isK = !isDef && !!(PROJ.slK && PROJ.slK[sid]);
+        if (!isDef && !isK) return null;
+        const cur = STATS.index ? STATS.index.current : null, F = cur != null ? STATS.files[cur] : null;
+        if (!F || !LINES.data || (isDef && SCHED.season !== cur)) {
+          MU.needX = true;
+          if (!STATS.index) statsLoad(); else if (!F) statsLoad(cur);
+          linesLoad();
+          if (isDef && cur != null && SCHED.season !== cur) loadSched(cur);
+          if (isDef) return null;   // a kicker falls back to Sleeper's number until our model's inputs are in
+        }
+        if (isK) {
+          if (!kMap) { kMap = {}; projKRows(kScoringNow().sc, () => {}).forEach(r => { kMap[r.sid] = r; }); }
+          return kMap[sid] ? { v: kMap[sid].v, pos: 'K' } : null;
+        }
+        if (!F.def || !F.def.length) return null;
+        const tm = teamKey(sid), g = (SCHED.data || []).find(x => Number(x.week) === w && (teamKey(x.home) === tm || teamKey(x.away) === tm));
+        if (!g) return null;   // bye
+        if (!DP) DP = dstProjector(F, defScoringNow().sc, false, linesIdx());
+        const o = DP.projOf(tm, teamKey(g.home) === tm ? teamKey(g.away) : teamKey(g.home), w);
+        return o ? { v: Math.max(0, Math.round(o.pj * 10) / 10), pos: 'DEF' } : null;
+      };
+    }
+    function muRedrawX() { if (MU.needX) { try { renderMatchups(); } catch (e) { /* card not on screen */ } } }
     function renderMatchups() {
       const el = document.getElementById('matchupsCard');
       if (!el) return;
@@ -7616,8 +7649,10 @@
       // projected lineups (this week's projections, before the games are final): totals and win chances
       if (status !== 'final') projLoad();
       const pjOn = status !== 'final' && PROJ.doc && PROJ.sl && Number(PROJ.wk) === w;
+      const scL = lg.sc && Object.keys(lg.sc).length ? lg.sc : null, xProj = pjOn ? muTeamProjFor(w) : null;
+      const muProj = id => projOf(id, scL) || (xProj ? xProj(id) : null);   // QB / RB / WR / TE, else a kicker or team defense
       const pjTot = x => { if (!pjOn) return null; const ids = (x.starters || []).filter(id => id && id !== '0'); if (!ids.length) return null;
-        return ids.reduce((t, id) => { const q = projOf(id, lg.sc && Object.keys(lg.sc).length ? lg.sc : null); return t + (q ? q.v : 0); }, 0); };
+        return ids.reduce((t, id) => { const q = muProj(id); return t + (q ? q.v : 0); }, 0); };
       const swingOf = o => { const c = sim && sim.res[o] && sim.res[o].cond; return c && c.nW >= 20 && c.nL >= 20 ? Math.max(0, 100 * (c.cW / c.nW - c.cL / c.nL)) : 0; };
       games.forEach(x => {
         const [a, b] = x.g, ka = keyByRid[a.roster_id], kb = b ? keyByRid[b.roster_id] : null;
@@ -7650,7 +7685,7 @@
           const bench = (x.players || []).filter(id => !stSet.has(id)).reduce((t, id) => t + (Number(pp[id]) || 0), 0);
           const rows = sts.map((id, i) => {
             const p = muNameOf(id), pts = Number(sp[i] != null ? sp[i] : pp[id]) || 0;
-            const pq = pjOn && id && id !== '0' ? projOf(id, lg.sc && Object.keys(lg.sc).length ? lg.sc : null) : null;
+            const pq = pjOn && id && id !== '0' ? muProj(id) : null;
             const pjc = pjOn ? `<span class="w-9 text-right tabular-nums text-[10px] ${MUTED}" title="Projected">${pq ? pq.v.toFixed(1) : '—'}</span>` : '';
             return `<div class="flex items-baseline gap-1.5 py-0.5"><span class="w-8 shrink-0 text-[9px] font-bold ${MUTED}">${esc(slots[i] || '')}</span>${p
               ? `<span class="truncate min-w-0 flex-1">${esc(p.n)}${p.pos && p.pos !== slots[i] ? ` <span class="text-[9px] ${MUTED}">${esc(p.pos)}</span>` : ''}</span>${pjc}<span class="tabular-nums font-semibold">${f1(pts)}</span>`
@@ -7847,7 +7882,9 @@
         else if (c.nW < 20) parts.push('needs a win + help');
         return parts.join(' · ');
       };
-      const bar = x => `<div class="flex items-center gap-1.5 justify-end"><span class="tabular-nums font-semibold w-8 text-right">${x}%</span><div class="w-12 h-1.5 rounded bg-[#e3e6eb] dark:bg-[#2a3039] overflow-hidden hidden sm:block"><div class="h-full bg-blue-600" style="width:${x}%"></div></div></div>`;
+      // (Dec 5 audit) whole percents, except the ends: above 0 but rounding to 0 prints <1%, below 100 but rounding to 100 prints >99%
+      const pcT = (r, key) => { const v = r[key], raw = r.raw ? r.raw[key] : v; return v === 0 && raw > 0 ? '<1' : v === 100 && raw < 100 ? '>99' : String(v); };
+      const bar = (x, t) => `<div class="flex items-center gap-1.5 justify-end"><span class="tabular-nums font-semibold w-8 text-right">${t == null ? x : esc(t)}%</span><div class="w-12 h-1.5 rounded bg-[#e3e6eb] dark:bg-[#2a3039] overflow-hidden hidden sm:block"><div class="h-full bg-blue-600" style="width:${x}%"></div></div></div>`;
       const keys = owners.slice().sort((a, b) => sim.res[b].po - sim.res[a].po || sim.res[b].bye - sim.res[a].bye);
       if (PO_TREND.on && PO_TREND.key !== PO_MODEL.key) setTimeout(startPlayoffTrend, 0);   // standings changed while open
       const showTrend = PO_TREND.on && PO_TREND.key === PO_MODEL.key && !!PO_TREND.pts;
@@ -7855,7 +7892,7 @@
         trendBar(sim) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="px-1.5 text-left">Record</th><th class="px-1.5 text-right">Playoffs</th>${showTrend ? '<th class="px-1.5 text-left">Trend</th>' : ''}${sim.byes ? '<th class="px-1.5 text-right">Bye</th>' : ''}<th class="px-1.5 text-right">Title</th>${sim.hideLast ? '' : `<th class="px-1.5 text-right">${lastLbl}</th>`}<th class="pl-2 text-left">Trade read</th></tr></thead>
-          <tbody>${keys.map(k => { const r = sim.res[k]; const f = flag(k); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1.5 pr-2"><div class="font-semibold whitespace-nowrap">${esc(T[k].n)}${k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</div>${(p0 => p0 ? `<div class="text-[10px] font-normal ${MUTED} leading-snug">${esc(p0)}</div>` : '')(path(k))}</td><td class="px-1.5 ${MUTED} whitespace-nowrap">${esc(T[k].r)}</td><td class="px-1.5">${bar(r.po)}</td>${showTrend ? `<td class="px-1.5"><button type="button" data-potrendteam="${esc(k)}" class="rounded hover:bg-[#eef0f4] dark:hover:bg-[#232933] cursor-pointer" title="${esc((PO_TREND.pts[k] || []).map(([g, v]) => `Wk ${g}: ${Math.round(v)}%`).join(' · '))}" aria-label="${esc(T[k].n)} playoff odds trend">${trendSpark(PO_TREND.pts[k], 56, 18)}</button></td>` : ''}${sim.byes ? `<td class="px-1.5 text-right tabular-nums">${r.bye}%</td>` : ''}<td class="px-1.5 text-right tabular-nums">${r.title}%</td>${sim.hideLast ? '' : `<td class="px-1.5 text-right tabular-nums">${r.last}%</td>`}<td class="pl-2">${f ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${f[1]}">${f[0]}</span>` : ''}</td></tr>`; }).join('')}</tbody>
+          <tbody>${keys.map(k => { const r = sim.res[k]; const f = flag(k); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1.5 pr-2"><div class="font-semibold whitespace-nowrap">${esc(T[k].n)}${k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</div>${(p0 => p0 ? `<div class="text-[10px] font-normal ${MUTED} leading-snug">${esc(p0)}</div>` : '')(path(k))}</td><td class="px-1.5 ${MUTED} whitespace-nowrap">${esc(T[k].r)}</td><td class="px-1.5">${bar(r.po, pcT(r, 'po'))}</td>${showTrend ? `<td class="px-1.5"><button type="button" data-potrendteam="${esc(k)}" class="rounded hover:bg-[#eef0f4] dark:hover:bg-[#232933] cursor-pointer" title="${esc((PO_TREND.pts[k] || []).map(([g, v]) => `Wk ${g}: ${Math.round(v)}%`).join(' · '))}" aria-label="${esc(T[k].n)} playoff odds trend">${trendSpark(PO_TREND.pts[k], 56, 18)}</button></td>` : ''}${sim.byes ? `<td class="px-1.5 text-right tabular-nums">${esc(pcT(r, 'bye'))}%</td>` : ''}<td class="px-1.5 text-right tabular-nums">${esc(pcT(r, 'title'))}%</td>${sim.hideLast ? '' : `<td class="px-1.5 text-right tabular-nums">${esc(pcT(r, 'last'))}%</td>`}<td class="pl-2">${f ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${f[1]}">${f[0]}</span>` : ''}</td></tr>`; }).join('')}</tbody>
         </table></div>` + (showTrend && PO_TREND.open && T[PO_TREND.open] ? trendBig(PO_TREND.open) : '');
     }
 
@@ -8455,6 +8492,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 5', 'League / Stats audit fixes. Rostered players who aren\'t on the value list now show their team (they read as free agents) on Stats → Players, Projections and the Usage Chart, and My team / My roster include them. Desktop: Show more on the Players table works on the first click. A tied game stays in the record (7-4-1), so the playoff model counts the half win and the playoff trend keeps running. Matchups: kickers and team defenses count in the projected totals. Role Forecast hover text shows his PPR points beside the PPR forecast (TEs showed the TE-premium number). Trade history: a trade with a pick already used or an unlisted player says Not graded instead of naming a winner. Playoff odds print <1% and >99% instead of 0% and 100% for a team that is still alive or can still miss. A stats file that fails to load is retried after 30 seconds instead of over and over.'],
       ['Dec 5', 'Calculator / Chart audit fixes. Blend: a side\'s Raw total is now the sum of the rows shown (it sat on a different scale), with one value adjustment on the side the two markets favor; verdicts and gap % are unchanged. Players only FantasyCalc lists no longer borrow a converted number as their KTC value (KTC\'s lowest listed value at the position at most). Bam / Zonovan Knight is one player. Trade Chart table: Show more past 150 rows. A specific pick (2027 1.03) can be in a trade once. Trade history counts all three sources. The Auto label in Blend shows what runs (KTC ×1.00 / FC ×0.15).'],
       ['Dec 5', 'Stats: ± xFP (▲ Over / ▼ Under) and the Usage Chart now say what the 2016–2025 backtest found: a rest-of-season points read, not a dynasty buy / sell. ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), but ▲ players\' dynasty values kept rising and ▼ players\' kept falling over the next 12 months. Chart labels say xFP / usage ahead of points instead of buy-low / sell-high.'],
       ['Dec 5', 'Stats: the Usage Chart is one menu of 10 views, now with QBs: xFP/G vs PPG (default), Role Forecast vs PPG, WOPR, target share, role split (WR / TE target vs air-yard share, RB workhorse / satellite, QB passing vs rushing), role momentum (season vs last 4), dynasty value vs opportunity (by age), floor vs ceiling, TD regression, and team environment (tap a team to see its players). All / My roster / Free agents highlight on every player view.'],
@@ -8606,7 +8644,7 @@
     // ============================================================================
     // STATS TAB: nflverse weekly rows (data/stats/YYYY.json), scored with the active league's own Sleeper rules
     // ============================================================================
-    const STATS = { index: null, files: {}, loading: {}, err: '' };
+    const STATS = { index: null, files: {}, loading: {}, err: '', fail: {} };   // fail: when a load last failed (statsLoad waits 30 s before retrying)
     const ST_HEAT = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];   // Profile Buckets' red / yellow / green
     // t 0 (lowest) → 0.5 → 1 (highest): #E67C73 → #FFD666 → #57BB8A, interpolated in RGB (Google Sheets 3-stop scale)
     function lerpHeatColor(t) {
@@ -8632,13 +8670,18 @@
     const ST_DXU_TIP = 'PPR PPG minus the PPR PPG his Usage score points to (RB / WR / TE; QBs: minus xFP/G). Above it = likely to cool off over the next four games, below = likely to pick up: it called those moves better than ± xFP in 2016–2025 games. ▲ Over / ▼ Under at ±3 and 20%+, with 4+ games (3 in Last 4), 40%+ snaps and 5+ expected PPG.';
     const ST_DXP_TIP = 'PPG minus xFP/G, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage and first-down bonuses left out of both sides). ▲ Over / ▼ Under at ±3 and 20%+ of xFP/G, with 4+ games (3 in Last 4), 40%+ snaps and 5+ xFP/G. A rest-of-season points read, not a dynasty buy / sell. In 2016–2025, ▲ WRs and TEs scored about 1.5–2 PPG less the rest of the season than players with the same PPG, and ▼ WRs and QBs about 1–1.5 more; RB flags didn\'t hold. Dynasty values went the other way: over the next 12 months ▲ players gained on similarly valued players and ▼ players lost ground (2020–2025).';
     async function statsLoad(y) {
+      // (Dec 5 audit) a failed load is not retried for 30 s: every pane that draws without data calls statsLoad(), and
+      // statsLoad() redraws the panes when it ends, so a missing file used to be requested again without pause
+      const fk = y == null ? 'idx' : y;
+      if (STATS.fail[fk] && Date.now() - STATS.fail[fk] < 30000) return;
       if (y == null) {
         if (STATS.index || STATS.loading.idx) return;
         STATS.loading.idx = true;
-        try { STATS.index = await (await fetch('data/stats/index.json', { cache: 'no-cache' })).json(); } catch (e) { STATS.err = 'Stats data isn’t available yet.'; }
+        try { STATS.index = await (await fetch('data/stats/index.json', { cache: 'no-cache' })).json(); } catch (e) { STATS.err = 'Stats data isn’t available yet.'; STATS.fail.idx = Date.now(); }
         STATS.loading.idx = false;
         if (st.pm && st.pm.tab === 'stats') renderPmStats(pmCurrent());
         renderStats();
+        if (STATS.index) muRedrawX();
         if (st.tab === 'scout') { try { renderScoutTab(); } catch (e) { console.error(e); } }
         return;
       }
@@ -8658,10 +8701,11 @@
         players.forEach(pl => pl.rows.forEach(r => { if ((xfpThru && r.w > xfpThru) || r.xfp == null) r.noX = true; }));
         STATS.files[y] = { season: d.season, final: d.final, weeks: d.weeks, xfpThru, built: d.built, players, def: d.def && Array.isArray(d.def.rows) ? d.def.rows.map(r => Object.fromEntries(d.def.cols.map((c, i) => [c, r[i]]))) : null,
           k: Array.isArray(d.k) && Array.isArray(d.k_cols) ? d.k.map(r => Object.fromEntries(d.k_cols.map((c, i) => [c, r[i]]))) : null };
-      } catch (e) { STATS.err = `Couldn’t load ${y} stats.`; }
+      } catch (e) { STATS.err = `Couldn’t load ${y} stats.`; STATS.fail[y] = Date.now(); }
       STATS.loading[y] = false;
       if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(pmCurrent());
       if (st.tab === 'stats') renderStats();
+      if (STATS.files[y]) muRedrawX();
       if (st.tab === 'scout') renderScoutTab();
       if (ROOKIE_TABS.includes(st.tab)) { try { renderRookieOdds(); } catch (e) { console.error(e); } }
     }
@@ -8818,6 +8862,7 @@
       fetch('./data/lines.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(d => {
         LINES.data = d || { g: [] }; LINES.loading = false; LINES.cache = null;
         try { if (STV.sub === 'proj') renderProj(); else if (STV.sub === 'stream') renderStream(); } catch (e) { /* not ready */ }
+        muRedrawX();
       });
     }
     function linesIdx() {
@@ -8907,6 +8952,27 @@
       const d = { def: Object.fromEntries(Object.entries(off).map(([o, L]) => [o, { DST: L }])), weeks: F.weeks };
       SF.dcache = { key, d };
       return d;
+    }
+    // D/ST projection (Schedule Edge D/ST and the Matchups card) = the defense's own D/ST points a game (league scoring,
+    // season or last 4) + the opponent's effect (offense PAE: what D/STs score against it above their own averages).
+    // Shrunk toward average (backtest Dec 1, 3,788 team-games 2016–2025): own pace toward the league's D/ST points
+    // a game with 16 games of weight, the opponent effect toward 0 with 8, by the games in the window (Last 4 shrinks
+    // harder). Error fell from worse than guessing the league average (RMSE 6.13 vs 5.81) to 5.67; ranking unchanged.
+    // (Dec 2026) + the betting line: opponent implied team total, after Subvertadown. Fit on 2016-2025 team-games
+    // (standard scoring, centered, s = league / standard average): pts = avg + 0.172 (own - avg) + 0.15 opp effect
+    // - 0.406 s (opp implied - league implied) - 0.062 s. Weekly ranking 0.31 vs 0.23 without the line; over 4-week
+    // windows (posted lines, then ratings) 0.30 vs 0.23, better in 99.8% of season bootstraps.
+    function dstProjector(F, sc, last4, LX) {
+      const M = sfDefModel(F, sc), own = {}, oeff = {}, byD = {};
+      F.def.forEach(r => { (byD[teamKey(r.tm)] = byD[teamKey(r.tm)] || []).push(r); });
+      const lgAvg = F.def.length ? F.def.reduce((a, r) => a + defPoints(r, sc), 0) / F.def.length : 0;
+      Object.entries(byD).forEach(([d, L]) => { const u = (last4 ? L.slice().sort((a, b) => a.w - b.w).slice(-4) : L); own[d] = (u.reduce((a, r) => a + defPoints(r, sc), 0) + 16 * lgAvg) / (u.length + 16); });
+      Object.entries(M.def).forEach(([o, bp]) => { const L = bp.DST || [], u = last4 ? L.slice(-4) : L; if (u.length) oeff[o] = u.reduce((a, e) => a + e.pae, 0) / (u.length + 8); });
+      const s = lgAvg / 6.16;
+      const projOf = (tm, opp, w) => { if (own[tm] == null) return null; const ln = LX && LX.by[`${tm}|${w}`];
+        if (!ln) return { pj: own[tm] + (oeff[opp] || 0), ln: null };   // lines file missing: the old projection
+        return { pj: lgAvg + 0.172 * (own[tm] - lgAvg) + 0.15 * (oeff[opp] || 0) - s * (0.406 * (ln.opp - LX.lgi) + 0.062), ln }; };
+      return { own, oeff, lgAvg, projOf };
     }
     let SF = { pos: 'QB', preset: null, from: 1, to: 17, metric: 'fpa', form: 'full', dir: 'easy', dsort: 'proj', mine: false, all: false, open: null, cache: { key: '', d: null } };
     const SF_POS = ['QB', 'RB', 'WR', 'TE'];
@@ -9074,23 +9140,8 @@
       const own = {}, oeff = {};
       let projOf = () => null, lgP = 0;
       if (isDst) {
-        const byD = {};
-        F.def.forEach(r => { (byD[teamKey(r.tm)] = byD[teamKey(r.tm)] || []).push(r); });
-        // Shrunk toward average (backtest Dec 1, 3,788 team-games 2016–2025): own pace toward the league's D/ST points
-        // a game with 16 games of weight, the opponent effect toward 0 with 8, by the games in the window (Last 4 shrinks
-        // harder). Error fell from worse than guessing the league average (RMSE 6.13 vs 5.81) to 5.67; ranking unchanged.
-        const lgAvg = F.def.length ? F.def.reduce((a, r) => a + defPoints(r, dsc.sc), 0) / F.def.length : 0;
-        Object.entries(byD).forEach(([d, L]) => { const u = (SF.form === 'last4' ? L.slice().sort((a, b) => a.w - b.w).slice(-4) : L); own[d] = (u.reduce((a, r) => a + defPoints(r, dsc.sc), 0) + 16 * lgAvg) / (u.length + 16); });
-        Object.entries(M.def).forEach(([o, bp]) => { const L = bp.DST || [], u = SF.form === 'last4' ? L.slice(-4) : L; if (u.length) oeff[o] = u.reduce((a, e) => a + e.pae, 0) / (u.length + 8); });
-        // (Dec 2026) + the betting line: opponent implied team total, after Subvertadown. Fit on 2016-2025 team-games
-        // (standard scoring, centered, s = league / standard average): pts = avg + 0.172 (own - avg) + 0.15 opp effect
-        // - 0.406 s (opp implied - league implied) - 0.062 s. Weekly ranking 0.31 vs 0.23 without the line; over 4-week
-        // windows (posted lines, then ratings) 0.30 vs 0.23, better in 99.8% of season bootstraps.
-        lgP = lgAvg;
-        const s = lgAvg / 6.16;
-        projOf = (tm, opp, w) => { if (own[tm] == null) return null; const ln = LX && LX.by[`${tm}|${w}`];
-          if (!ln) return { pj: own[tm] + (oeff[opp] || 0), ln: null };   // lines file missing: the old projection
-          return { pj: lgAvg + 0.172 * (own[tm] - lgAvg) + 0.15 * (oeff[opp] || 0) - s * (0.406 * (ln.opp - LX.lgi) + 0.062), ln }; };
+        const DP = dstProjector(F, dsc.sc, SF.form === 'last4', LX);   // (Dec 5) shared with the Matchups card
+        lgP = DP.lgAvg; Object.assign(own, DP.own); Object.assign(oeff, DP.oeff); projOf = DP.projOf;
       } else if (isK) {
         const KP = kProjector(F, ksc.sc, SF.form === 'last4');
         lgP = KP.lgK; Object.assign(own, KP.own); projOf = KP.projOf;
@@ -9394,7 +9445,7 @@
           else if (view === 'floor') { if (a.sd == null) return; x = a.ppgL; y = a.sd; }
           else if (view === 'td') { if (!a.hasEp) return; x = a.tdx; y = a.tda; }
         }
-        const own = synced && pid != null ? OWN[pid] : null, name = vp ? vp.name : pl.n;
+        const own = !synced ? null : pid != null ? OWN[pid] : (pl.sl && SID_OWNER[String(pl.sl)]) || null, name = vp ? vp.name : pl.n;   // (Dec 5 audit) Sleeper roster for players outside the value list
         const team = (pl.rows.filter(r => r.w <= hi).slice(-1)[0] || pl.rows[pl.rows.length - 1] || {}).tm || '';
         const keep = { x, y };
         if (UV_RES_VIEWS.includes(view)) {
@@ -9767,7 +9818,7 @@
       if (!PROJ.doc) { projLoad(); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${PROJ.err || 'Loading this week\'s projections…'}</div>`; return; }
       const { sc, league } = statsScoringNow();
       const sid2p = new Map(); P.forEach(p => { if (p && p.sleeperId) sid2p.set(String(p.sleeperId), p); });
-      const ownerOf = sid => { const p = sid2p.get(sid); return p && OWN[p.id] !== undefined ? OWN[p.id] : null; };
+      const ownerOf = sid => { const p = sid2p.get(sid); return p && OWN[p.id] !== undefined ? OWN[p.id] : (SID_OWNER[sid] ?? null); };   // (Dec 5 audit) Sleeper roster when he isn't on the value list
       const isKP = PROJ.pos === 'K', ksc = kScoringNow();
       let kNote = '';
       let rows = isKP ? projKRows(ksc.sc, n => { kNote = n; }) : Object.keys(PROJ.sl).concat(Object.keys(PROJ.doc.p || {}).filter(k => !PROJ.sl[k]))
@@ -9872,7 +9923,7 @@
         if (STV.pos !== 'ALL' && pos !== STV.pos) return;
         const rows = pl.rows.filter(r => r.w >= lo && r.w <= hi);
         if (!rows.length) return;
-        const own = vp && current ? OWN[pid] : null;
+        const own = !current ? null : vp ? OWN[pid] : (pl.sl && SID_OWNER[String(pl.sl)]) || null;   // (Dec 5 audit) rostered players outside the value list still belong to a team
         const a = statsAgg(pl, rows, sc, pos);
         const row = { pl, pid, vp, pos, own, a, team: rows[rows.length - 1].tm };
         pool.push(row);
@@ -9932,7 +9983,7 @@
           ${cols.map(c => th(c[0], c[1], c[2])).join('')}
           ${valCols ? th('val', 'Value', 'Dynasty value on the active source') + '<th class="px-2 py-2 text-right font-bold" title="KTC vs FantasyCalc, rank-matched; shown at 10%+ (1,000+ on both)">Split</th><th class="px-2 py-2"></th>' : ''}
         </tr>`;
-      const tagOwn = r => !owners.length || !current || !r.vp ? '' : r.own === ME ? '<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold">You</span>' : r.own ? `<span class="ml-1 text-[9px] text-[#5d6672] dark:text-[#98a2ae]">${esc(shortTeam(r.own))}</span>` : '<span class="ml-1 px-1 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">FA</span>';
+      const tagOwn = r => !owners.length || !current || !(r.vp || r.pl.sl) ? '' : r.own === ME ? '<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold">You</span>' : r.own ? `<span class="ml-1 text-[9px] text-[#5d6672] dark:text-[#98a2ae]">${esc(shortTeam(r.own))}</span>` : '<span class="ml-1 px-1 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">FA</span>';
       const spTag = r => { if (!r.vp) return ''; const sp = mktSpread(r.vp); if (sp == null || Math.abs(sp) < 10) return '<span class="text-[#98a2ae]">—</span>'; const x = Math.round(sp); return `<span class="font-bold ${x > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="${x > 0 ? 'Crowd (KTC) values him more' : 'Completed trades (FantasyCalc) value him more'}">${x > 0 ? '+' : '−'}${Math.abs(x)}%</span>`; };
       const dxpCell = r => {
         const a = r.a;
@@ -9944,7 +9995,7 @@
       const usageCell = r => {
         const a = r.a;
         if (a.usage == null) return '<td class="px-2 py-1.5 text-right text-[#98a2ae]">—</td>';
-        const tip = `Role Forecast ${Math.round(a.usage)}: his role and scoring so far point to about ${a.usageProj.toFixed(1)} PPR PPG over the next four games (he's at ${(a.pprpg ?? a.ppg).toFixed(1)}${a.pprpg != null ? ' PPR' : ''} so far in this window)`;
+        const tip = `Role Forecast ${Math.round(a.usage)}: his role and scoring so far point to about ${a.usageProj.toFixed(1)} PPR PPG over the next four games (he's at ${a.uppr.toFixed(1)} PPR so far in this window)`;
         return `<td class="px-2 py-1.5 text-right font-bold"${heat(r, 'usage')} title="${esc(tip)}">${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal text-[#5d6672] dark:text-[#98a2ae]">${a.usageProj.toFixed(1)}</span></td>`;
       };
       const logRow = r => {
@@ -10033,7 +10084,7 @@
         const ps = e.target.closest('[data-statspos]'); if (ps) { STV.pos = ps.dataset.statspos; if (!['g', 'pts', 'ppg', 'name', 'val', 'xfpg', 'dxp', 'usage'].includes(STV.sort)) STV.sort = STV.view === 'week' ? 'pts' : 'ppg'; STV.show = 50; renderStats(); return; }
         const so = e.target.closest('[data-statssort]'); if (so) { const k = so.dataset.statssort; if (STV.sort === k) STV.dir = -STV.dir; else { STV.sort = k; STV.dir = k === 'name' ? 1 : -1; } renderStats(); return; }
         const op = e.target.closest('[data-statsopen]'); if (op) { STV.open = STV.open === op.dataset.statsopen ? null : op.dataset.statsopen; renderStats(); return; }
-        if (e.target.closest('[data-statsmore]')) { STV.show += 50; renderStats(); }
+        if (e.target.closest('[data-statsmore]')) { STV.show = Math.max(STV.show, window.innerWidth < 640 ? 0 : 150) + 50; renderStats(); }   // (Dec 5 audit) desktop already shows 150
       });
     }
     function switchTab(tab) {
