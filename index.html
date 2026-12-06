@@ -1429,7 +1429,10 @@
     // The player card shows the model tier and the tier's real outcomes (Hit = a season at the headline PPG mark,
     // Starter = only the mark below it, Bust = neither) instead of the legacy bucket; players the model doesn't
     // cover (drafted before 2011, undrafted) keep the legacy bar.
-    const MODEL_LCS = (() => { const d = new Date(); return d.getFullYear() - (d.getMonth() >= 2 ? 1 : 2); })();
+    const MODEL_LCS = (() => { const d = new Date(); return d.getFullYear() - (d.getMonth() >= 2 ? 1 : 2); })();   // calendar guess: only the fallback for "which season is it" below
+    // Which classes have finished a season comes from each model file (its "lcs" stamp, else the newest class with a
+    // counted season), the same rule as Profile Buckets, so the card and the tier popup can't disagree after March 1
+    const modelFileLcs = d => { if (Number.isFinite(d.lcs)) return d.lcs; const si = d.fields.indexOf('sc6'), yi = d.fields.indexOf('yr'); let m = 0; d.rows.forEach(r => { if (r[yi] > m && (r[si] || []).some(v => v > 0)) m = r[yi]; }); return m || 2025; };
     const MODEL = {};   // pos -> { head, second, by: {key: row}, tiers: {name: {n, hit, starter, bust}} }
     const MODEL_MARKS = {};   // pos -> the PPG marks behind each row's sc6 season counts
     ['WR', 'RB', 'TE', 'QB'].forEach(pos => {
@@ -1438,12 +1441,12 @@
         const F = d.fields, ix = k => F.indexOf(k);
         const head = d.head || 14, marks = d.marks || [10, 12, 14, 16, 18, 20], hi = Math.max(1, marks.indexOf(head));
         const pk = pos === 'WR' ? 'p14' : 'ph';
-        const by = {}, tiers = {};
+        const by = {}, tiers = {}, lcs = modelFileLcs(d);
         d.rows.forEach(a => {
           const r = { n: a[ix('n')], yr: a[ix('yr')], tier: a[ix('tier')], odds: a[ix(pk)], up: a[ix('up')], sc6: a[ix('sc6')] || [], st: a[ix('st')] };
           if (!r.tier) return;
           [normName(r.n), aliasKey(r.n)].forEach(k => { if (!by[k] || by[k].yr < r.yr) by[k] = r; });
-          if (!(r.up != null || r.yr <= MODEL_LCS)) return;   // rated: a finished NFL season (same rule as Profile Buckets)
+          if (!(r.up != null || r.yr <= lcs)) return;   // rated: a finished NFL season (same rule as Profile Buckets)
           const t = tiers[r.tier] || (tiers[r.tier] = { n: 0, hit: 0, starter: 0 });
           t.n++;
           if ((r.sc6[hi] || 0) >= 1) t.hit++; else if ((r.sc6[hi - 1] || 0) >= 1) t.starter++;
@@ -8576,7 +8579,7 @@
         ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick`, 'Calculator, Chart, League'],
         ['Draft order', leaguesDraft + ((savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
-        ['Buckets', 'Rates from data/bucket-stats.json; Small sample = 5–14 players; under 5 uses tier-wide rates. Bucket badges show for players 25 and under (the player card keeps the bar)', 'Player popup, drawer, Profile Buckets'],
+        ['Buckets', 'Legacy bucket rates come from data/bucket-stats.json (Small sample = 5–14 players). Since Dec 4 the player card and badges show the Prospect Model tier, Year 2 odds or career hit seasons instead of a bucket bar; the buckets themselves are in the Profile Buckets legacy drawer', 'Profile Buckets'],
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values"', 'League'],
         ['Playoff paths', 'From the same 2,000 simulated seasons: playoff odds if a team wins or loses next week, and if it wins out (shown when 20+ seasons take that path, else "needs … + help"); 5–95% teams, plus "In / Out in every simulation" at the ends', 'League'],
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Role change: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
