@@ -649,7 +649,7 @@
       <div id="scoutStash" class="scroll-mt-14 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5">
         <div>
           <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">📋 Depth Charts</h2>
-          <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Every NFL team's QB, RB, WR and TE depth chart from Sleeper, updated each morning. 🧲 = an unrostered RB2 behind an injured or 27+ starter (the old Stash Alerts).</p>
+          <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Every NFL team's QB, RB, WR and TE depth chart from Sleeper, updated each morning. 🧲 = an unrostered RB2 behind a starter who is injured or 26.5 or older (the old Stash Alerts).</p>
         </div>
         <div id="stashList"></div>
       </div>
@@ -6346,7 +6346,11 @@
         const low = rs.slice(0, Math.max(1, Math.floor(rs.length / 2))).map(p => { const x = xOf(p.id); return x > 0 ? p.rdv / x : null; }).filter(v => v != null).sort((a, b) => a - b);
         rate[pos] = low.length ? low[Math.floor(low.length / 2)] : 0;
       });
-      return id => { const p = P[id]; if (!p || p.pick) return 0; if (p.rdv > 0) return p.rdv; const x = xOf(id); return x > 0 ? x * (rate[p.pos] || 0) : 0; };
+      // (Dec 6) small samples count for less: xFP/G x games / (games + 1). Tuned on waiver-type players in 2016-2024 and
+      // checked on 2025 and 2026: per 1.0 of xFP/G, a one-game player went on to score about two-thirds of what a
+      // 5+ game player did over the next 4 weeks. The per-position rate above is unchanged.
+      const gOf = id => { const u = U && P[id] ? U.get(sidOf(P[id])) : null; return u ? (u.last ? u.last.g : 0) + (u.prior ? u.prior.g : 0) : 0; };
+      return id => { const p = P[id]; if (!p || p.pick) return 0; if (p.rdv > 0) return p.rdv; const x = xOf(id), g = gOf(id); return x > 0 && g > 0 ? x * (g / (g + 1)) * (rate[p.pos] || 0) : 0; };
     }
     function lineupFit(cands, U) {
       const me = T[ME];
@@ -6416,7 +6420,7 @@
           const sigs = (() => { try { return signalPlayers(); } catch (e) { return []; } })();
           const cls = new Map(sigs.map(x => [x.p.id, x.s.yr]));
           // Compete: free agents without a FantasyCalc redraft value get a usage-based one on the same scale
-          // (recent xFP/G × what rostered players at his position are worth per xFP), as "Starts for you" does
+          // (xFP/G × games / (games + 1) × what rostered players at his position are worth per xFP), as "Starts for you" does
           const U0 = mode === 'compete' ? usageMap() : null, estOf = U0 ? usageRedraft(U0) : null;
           pool.forEach(p => {
             const tg = [], v = V[p.id] || 0, age = Number(p.age) || 0, out = longOut(p.id, null);
@@ -6543,24 +6547,29 @@
       let rows = pool0.map(p => ({ p, t: trendWindow(p, days, lm) })).filter(x => x.t && x.t.delta && Math.max(x.t.fromV, x.t.toV) >= 1000);   // same scale as the change
       const rostered = pool0;
       let src = 'ktc';
-      if (!rows.length) {
+      // (Dec 6) FantasyCalc's own 30-day change only stands in when no history is saved for this source at all;
+      // history with nobody moving 1,000+ is an empty list and says so
+      const anyHist = rows.length > 0 || P.some(p => !p.pick && trendWindow(p, days, lm));
+      if (!rows.length && !anyHist) {
         rows = rostered.map(p => { const to = Number(p.fRaw) || 0, d = Math.round(p.fcTrend30 || 0); return { p, t: { delta: d, full: true, fromV: to - d, toV: to } }; })
           .filter(x => x.t.delta && Math.max(x.t.fromV, x.t.toV) >= 1000);   // FantasyCalc's own scale
         src = 'fc';
       }
+      const ups = rows.filter(x => x.t.delta > 0).sort((a, b) => b.t.delta - a.t.delta).slice(0, 8);
+      const downs = rows.filter(x => x.t.delta < 0).sort((a, b) => a.t.delta - b.t.delta).slice(0, 8);
       const sub = document.getElementById('moversSub');
       if (sub) {
-        const span = rows.find(r => r.t.from);
+        // (Dec 6) the window comes from the players listed, not from whichever row happens to be first
+        const listed = ups.concat(downs), part = listed.filter(x => !x.t.full && x.t.from);
         sub.textContent = src === 'fc'
           ? 'Not enough saved KTC history yet, so this shows FantasyCalc’s 30-day change. KTC 7-day and 30-day movers appear as daily snapshots build up.'
-          : `${SRC_NAME[lm]} value change over ${span && !span.t.full ? `the ${(lm === 'ktc' ? HISTORY : FC_HISTORY).dates.length} days saved so far (since ${shortDate(span.t.from)})` : `the last ${days} days`}. Click a player for his graphs.`;
+          : !listed.length ? `No ${who === 'fa' ? 'free agent' : who === 'me' ? 'player on your roster' : 'player'} worth 1,000+ moved over the last ${days} days (${SRC_NAME[lm]} values).`
+          : `${SRC_NAME[lm]} value change over ${part.length === listed.length ? `the ${(lm === 'ktc' ? HISTORY : FC_HISTORY).dates.length} days saved so far (since ${shortDate(part.map(x => x.t.from).sort()[0])})` : `the last ${days} days${part.length ? ` (${part.length} of the ${listed.length} listed ${part.length === 1 ? 'has' : 'have'} fewer saved days)` : ''}`}. Click a player for his graphs.`;
       }
       const row = x => `<button type="button" data-player="${x.p.id}" class="w-full flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs text-left cursor-pointer hover:border-blue-500/50">
           <span class="flex items-center gap-1.5 min-w-0">${posTag(x.p.pos)} <span class="font-semibold truncate">${esc(x.p.name)}</span> <span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] truncate">${esc(ownTxt(x.p.id))}</span></span>
           <span class="font-extrabold shrink-0 ${x.t.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${(() => { const base = x.t.fromV; return base > 0 ? `<span class="font-semibold text-[10px] mr-1">${x.t.delta > 0 ? '+' : '−'}${Math.round(Math.abs(x.t.delta) / base * 100)}%</span>` : ''; })()}${x.t.delta > 0 ? '+' : '−'}${fmt(Math.abs(x.t.delta))}${src === 'fc' ? ' <span class="font-semibold opacity-70">FC</span>' : ''}</span>
         </button>`;
-      const ups = rows.filter(x => x.t.delta > 0).sort((a, b) => b.t.delta - a.t.delta).slice(0, 8);
-      const downs = rows.filter(x => x.t.delta < 0).sort((a, b) => a.t.delta - b.t.delta).slice(0, 8);
       const empty = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-2">None yet.</div>';
       rEl.innerHTML = ups.length ? ups.map(row).join('') : empty;
       fEl.innerHTML = downs.length ? downs.map(row).join('') : empty;
@@ -6833,7 +6842,9 @@
           ${kind === 'buy' && r.o && r.o !== ME ? `<button type="button" data-acquire="${r.p.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shrink-0 cursor-pointer">Offer →</button>`
             : kind === 'sell' && r.o === ME ? `<button type="button" data-radaridea="${r.p.id}" data-radarteam="${esc(ME)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0 cursor-pointer">Find trades →</button>` : ''}
         </div>`;
-      const col = (title, list, kind, empty) => `<div class="space-y-2"><h3 class="text-xs font-extrabold uppercase tracking-wider ${kind === 'buy' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${title} <span class="${MUTED} font-semibold normal-case tracking-normal">(${list.length})</span></h3>${list.length ? list.slice(0, scoutCap('bs', 15, 4)).map((r, i, a) => (kind === 'sell' && (i === 0 || a[i - 1].tier !== r.tier) ? `<div class="pt-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${TIER[r.tier][kind === 'buy' ? 1 : 2]}">${TIER[r.tier][0]}</span></div>` : '') + row(r, kind)).join('') : `<div class="text-xs ${MUTED} py-2">${empty}</div>`}${list.length > scoutCap('bs', 15, 4) ? scoutMore('bs', Math.min(list.length, 15)) : ''}</div>`;
+      // (Dec 6) 15 rows (4 on a phone) until Show all, then the whole list: a 16th row could never be shown
+      const bsCap = list => ((st.scoutAll || {}).bs ? list.length : scoutCap('bs', 15, 4));
+      const col = (title, list, kind, empty) => `<div class="space-y-2"><h3 class="text-xs font-extrabold uppercase tracking-wider ${kind === 'buy' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${title} <span class="${MUTED} font-semibold normal-case tracking-normal">(${list.length})</span></h3>${list.length ? list.slice(0, bsCap(list)).map((r, i, a) => (kind === 'sell' && (i === 0 || a[i - 1].tier !== r.tier) ? `<div class="pt-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${TIER[r.tier][kind === 'buy' ? 1 : 2]}">${TIER[r.tier][0]}</span></div>` : '') + row(r, kind)).join('') : `<div class="text-xs ${MUTED} py-2">${empty}</div>`}${list.length > bsCap(list) ? scoutMore('bs', list.length) : ''}</div>`;
       if (!SIGNALS) { el.innerHTML = `<div class="text-xs ${MUTED} py-2 lg:col-span-2">Loading rookie signals…</div>`; return; }
       const who = winPick === 'auto' ? `Your team reads as ${{ rebuild: '<strong>rebuilding</strong>', contender: 'a <strong>contender</strong>', retool: '<strong>in between</strong> (Retool)' }[myArch] || '<strong>balanced</strong>'} (League tab rule)` : `Set to <strong>${myArch === 'rebuild' ? 'Rebuilder' : 'Contender'}</strong>`;
       const how = { rebuild: 'aging veterans move to the top of Sell and SELL WINDOW counts as Act now.', contender: 'rookies already scoring 12+ this season are tagged Act now in Buy, and SELL WINDOW veterans drop to Solid move (they still help this year).' }[myArch] || 'no reordering.';
@@ -7095,10 +7106,11 @@
         if (DC.data && DC.data.teams[tm]) {
           const L = DC.data.teams[tm].filter(e => ppGroup(e.slot) === pos).sort((a, b) => a.o - b.o);
           const sid = String(p.sid || p.sleeperId || ''), me = L.findIndex(e => e.sid === sid);
-          // WR: the receiver who moves into the 3-WR set (first healthy WR outside the healthy top 3, not counting him);
+          // WR: the receiver who moves into the 3-WR set (first healthy WR outside the healthy top 3, not counting him;
+          // (Dec 6) off the chart altogether, the chart has already moved up, so that is the 3rd healthy WR, not the 4th);
           // other spots: the next healthy player behind him (RB / QB: the top healthy one if he's off the chart)
           const ok = e => e.sid !== sid && !HURT.test(e.inj || '');
-          const nxt = pos === 'WR' ? L.filter(ok)[3 - (me >= 0 && me < 3 ? 1 : 0)] || L.filter(ok).slice(-1)[0]
+          const nxt = pos === 'WR' ? L.filter(ok)[me >= 3 ? 3 : 2] || L.filter(ok).slice(-1)[0]
             : L.find((e, i) => (me >= 0 ? i > me : pos === 'RB' || pos === 'QB') && ok(e));
           if (nxt) {
             const bid = SLEEPER_TO_PID.get(nxt.sid), ok = bid != null && P[bid];
@@ -7190,7 +7202,7 @@
         const slots = DC.pos === 'WR' ? ['LWR', 'RWR', 'SWR'] : [DC.pos];
         const rows = teams.map(tm => {
           const L0 = sorted(DC.data.teams[tm].filter(e => slots.includes(e.slot))).slice(0, 4).map(enrich), L = L0;   // Sleeper order (🧲 reads it)
-          // 🧲: the first healthy back behind the RB1 (an Out / IR backup is skipped), if he's unrostered and the RB1 is hurt or 27+
+          // 🧲: the first healthy back behind the RB1 (an Out / IR backup is skipped), if he's unrostered and the RB1 is hurt or 26.5+
           let stash = -1;
           if (DC.pos === 'RB' && synced && L[0]) {
             const a = ageOf(L[0], tm), why = (L[0].inj && INJ_BAD.test(L[0].inj)) || (a && a >= 26.5);
@@ -8492,6 +8504,8 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 6', 'Scout & Waivers audit fixes. Compete mode: a free agent\'s usage-based value now counts small samples for less (xFP/G × games / (games + 1)); on 2016–2026 waiver-type players, a one-game player went on to score about two-thirds as much per xFP as one with 5+ games. Buys & sells: Show all now shows the whole list (a 16th row could never appear, and the button did nothing on desktop). Risers & Fallers: the subtitle\'s window comes from the players listed, and a pool where nobody moved 1,000+ says so (it said there wasn\'t enough KTC history). Injury fill-ins: Next up for a receiver who is off Sleeper\'s depth chart names the 3rd healthy receiver, not the 4th. Depth Charts: the 🧲 note says 26.5 or older, which is the rule.'],
+      ['Dec 6', 'Draft Board: better value estimates for prospects with no market value yet. The fit now counts last year\'s drafted players the market has given up on, which ranked the next class better in all six class-to-class tests. A prospect outside the consensus top 100 is no longer valued as pick 160 (that made 60 RBs worth more than a 4.01 and filled the late ghost rounds with RBs): the Nth one at a position gets the pick where last year\'s Nth player at that position after pick 100 went, and shows — once that list runs out. Run alerts say Contributor-or-better (the tiers they count), and four smaller labels are fixed.'],
       ['Dec 5', 'League / Stats audit fixes. Rostered players who aren\'t on the value list now show their team (they read as free agents) on Stats → Players, Projections and the Usage Chart, and My team / My roster include them. Desktop: Show more on the Players table works on the first click. A tied game stays in the record (7-4-1), so the playoff model counts the half win and the playoff trend keeps running. Matchups: kickers and team defenses count in the projected totals. Role Forecast hover text shows his PPR points beside the PPR forecast (TEs showed the TE-premium number). Trade history: a trade with a pick already used or an unlisted player says Not graded instead of naming a winner. Playoff odds print <1% and >99% instead of 0% and 100% for a team that is still alive or can still miss. A stats file that fails to load is retried after 30 seconds instead of over and over.'],
       ['Dec 5', 'Calculator / Chart audit fixes. Blend: a side\'s Raw total is now the sum of the rows shown (it sat on a different scale), with one value adjustment on the side the two markets favor; verdicts and gap % are unchanged. Players only FantasyCalc lists no longer borrow a converted number as their KTC value (KTC\'s lowest listed value at the position at most). Bam / Zonovan Knight is one player. Trade Chart table: Show more past 150 rows. A specific pick (2027 1.03) can be in a trade once. Trade history counts all three sources. The Auto label in Blend shows what runs (KTC ×1.00 / FC ×0.15).'],
       ['Dec 5', 'Stats: ± xFP (▲ Over / ▼ Under) and the Usage Chart now say what the 2016–2025 backtest found: a rest-of-season points read, not a dynasty buy / sell. ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), but ▲ players\' dynasty values kept rising and ▼ players\' kept falling over the next 12 months. Chart labels say xFP / usage ahead of points instead of buy-low / sell-high.'],
