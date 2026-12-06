@@ -4523,6 +4523,7 @@
     // suspended players don't count for this season), value in about 2 years, positional fit (league ranks before → after),
     // roster spots and cuts, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth.
     // Weights are judgment calls, not a fitted model; the card says so and shows its math.
+    const TAKE_CTX = { asked: false, key: '', tw: null, by: null };   // this season's games per team and per player, for the card's "Worth knowing" lines
     const TAKE_OLD_AGE = { RB: 26, WR: 28, TE: 29, QB: 31 };   // at or past these ages a player's value is in its decline years
     // Market flag for a rookie: live rules v2 PRICEY only (CHEAP stays neutral). One place to swap in the January score.
     function rookieMarketFlag(p, sigs) {
@@ -4761,6 +4762,58 @@
         }
       };
       if (dry) return { take, reason: shortReason(take.A.top, 'A'), reasonThem: shortReason(take.B.top, 'B') };
+      // (Dec 6) "Worth knowing": facts about what each side receives. Text only: built after the scores and verdicts above
+      // (and after the dry run the Trade Finder uses), so nothing here can change a call. Players worth 1,500+ only, up to 4.
+      //   rookie odds  this season's rookies: Year 2-3 hit odds now, the pre-draft number when it moved 15+ points, the number
+      //                four team games ago when that moved 15+, and the rookie pick closest to his price (no buy / sell call)
+      //   age          rebuilding side only: the age curve's 2-year share of today's value when it is 90% or less
+      //   role         RB listed second or lower on his team's depth chart; under 50% of snaps over his last 4 games;
+      //                2+ of his team's games missed; hasn't played in his team's last 2+ games; a long-term injury list
+      const ctxSeason = scoutSeason(), ctxF = STATS.files[ctxSeason];
+      if (!ctxF && !TAKE_CTX.asked) { TAKE_CTX.asked = true; statsLoad(ctxSeason).then(() => { if (STATS.files[ctxSeason] && st.A.length && st.B.length) { try { renderTradeTake(nA, nB, ...(e => [e.gradeA ?? e.effA, e.gradeB ?? e.effB])(evalTrade(st.A, st.B))); } catch (e) { /* card not on screen */ } } }); }
+      if (ctxF && TAKE_CTX.key !== `${ctxSeason}|${ctxF.built || ''}|${VALUES_REV}`) {
+        const tw = {}, by = new Map();
+        ctxF.players.forEach(pl => { pl.rows.forEach(r => { (tw[r.tm] = tw[r.tm] || new Set()).add(r.w); }); const pid = statsPid(pl.sl, pl); if (pid != null && pl.rows.length) by.set(pid, pl.rows.slice().sort((a, b) => a.w - b.w)); });
+        TAKE_CTX.key = `${ctxSeason}|${ctxF.built || ''}|${VALUES_REV}`; TAKE_CTX.tw = tw; TAKE_CTX.by = by;
+      }
+      const ctxPicks = P.filter(p => p && p.pick && !p.alt && V[p.id] > 0);
+      const ctxLines = x => {
+        const A0 = take[x].arch.archetype, inP = players(list[other(x)]).filter(p => (V[p.id] || 0) >= 1500).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).slice(0, 4);
+        const out = [];
+        inP.forEach(p => {
+          const bits = [];
+          const y = Y2IDX.by[`${p.pos}|${normName(p.name)}`] || Y2IDX.by[`${p.pos}|${aliasKey(p.name)}`];
+          if (y && y.yr === Y2IDX.season && y.now != null) {
+            const hist = (y.v || []).filter(v => v != null), ago = hist.length >= 5 ? hist[hist.length - 5] : null;
+            const pk = ctxPicks.slice().sort((a, b) => Math.abs(V[a.id] - V[p.id]) - Math.abs(V[b.id] - V[p.id]))[0];
+            const moved = [y.pd != null && Math.abs(y.now - y.pd) >= 15 ? `${Math.round(y.pd)}% before the draft` : '', ago != null && Math.abs(y.now - ago) >= 15 ? `${Math.round(ago)}% four team games ago` : ''].filter(Boolean);
+            bits.push(`${Math.round(y.now)}% for a ${y.mark}+ PPG season in Year 2–3${moved.length ? ` (${moved.join(', ')})` : ''}${y.thin ? ', on few games' : ''}${pk ? `; priced near a ${esc(pk.name)}` : ''}`);
+          }
+          if (A0 === 'rebuild' && Number(p.age) > 0) {
+            const k2 = age2y(p.pos, p.age), named = take[x].why.some(r => r[2] === 'age' && r[1].includes(p.name));
+            if (k2 <= 0.9 && !named) bits.push(`at ${Number(p.age).toFixed(1)}, the age curve keeps about ${Math.round(k2 * 100)}% of his value over 2 years`);
+          }
+          const sid = String(p.sid || p.sleeperId || ''), lt = DEPTH && DEPTH.out && sid ? DEPTH.out[sid] : null;
+          if (lt && !take[x].why.some(r => r[2] === 'now' && r[1].includes(p.name))) bits.push(`on ${esc(String(lt))}`);
+          if (p.pos === 'RB' && DEPTH && sid && !lt) {
+            for (const [tm, L] of Object.entries(DEPTH.teams || {})) { const e = L.find(z => z.sid === sid); if (e && e.o >= 2 && e.o < 99) { const top = L.find(z => z.o === 1); bits.push(`listed RB${e.o} for ${esc(tm)}${top ? ` behind ${esc(top.n)}` : ''}`); break; } }
+          }
+          const rows = ctxF && TAKE_CTX.by ? TAKE_CTX.by.get(p.id) : null;
+          if (rows && !lt) {
+            const l4 = rows.slice(-4).filter(r => Number(r.snpp) > 0), sn = l4.length ? l4.reduce((t0, r) => t0 + Number(r.snpp), 0) / l4.length : null;
+            if (p.pos !== 'QB' && l4.length >= 2 && sn < 50) bits.push(`${Math.round(sn)}% of snaps over his last ${l4.length} games`);
+            const tm = rows[rows.length - 1].tm, weeks = [...(TAKE_CTX.tw[tm] || [])].sort((a, b) => a - b), lastW = rows[rows.length - 1].w;
+            const miss = weeks.length - rows.filter(r => r.tm === tm).length, since = weeks.filter(w => w > lastW).length;
+            if (since >= 2) bits.push(`hasn't played since Week ${lastW} (${since} ${esc(tm)} games)`);
+            else if (rows.every(r => r.tm === tm) && miss >= 2) bits.push(`missed ${miss} of ${esc(tm)}'s ${weeks.length} games`);
+          }
+          if (bits.length) out.push(`<li><strong>${esc(p.name)}:</strong> ${bits.join('; ').replace(/\.$/, '')}.</li>`);
+        });
+        const links = players(list[other(x)]).slice().sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).slice(0, 4).map(p => `<a href="./trades.html?q=${encodeURIComponent(p.name)}" target="_blank" rel="noopener" class="underline decoration-dotted">${esc(p.name)} ↗</a>`);
+        return (out.length ? `<div class="text-[11px] sm:text-xs"><div class="font-semibold text-[#5d6672] dark:text-[#98a2ae]">Worth knowing (not scored)</div><ul class="list-disc pl-4 space-y-0.5">${out.join('')}</ul></div>` : '')
+          + (links.length ? `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Real trades: ${links.join(' · ')}</div>` : '');
+      };
+      const ctxHtml = { A: ctxLines('A'), B: ctxLines('B') };
       const mine = teams ? (st.tA === ME ? 'A' : st.tB === ME ? 'B' : null) : null;
       const best = take.A.score >= take.B.score ? 'A' : 'B';
       const both = take.A.score >= 1.5 && take.B.score >= 1.5;
@@ -4837,6 +4890,7 @@
       const card = x => `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2"><span class="font-bold ${x === 'A' ? 'text-blue-600 dark:text-blue-400' : 'text-indigo-600 dark:text-indigo-400'}">${esc(nm[x])}</span>${take[x].arch.label ? `<span class="text-[10px] px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540] text-[#5d6672] dark:text-[#98a2ae]">${esc(take[x].arch.label)}</span>` : ''}${key[x] === ME && teams ? '<span class="text-[10px] px-1 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300">you</span>' : ''}<span class="ml-auto px-2 py-0.5 rounded-full text-[11px] font-extrabold ${take[x].call[1]}">${take[x].call[0]}</span></div>
           <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">${take[x].why.map(r => `<li>${r[1]}</li>`).join('')}</ul>
+          ${ctxHtml[x]}
           <details class="text-[11px]"><summary class="cursor-pointer select-none font-semibold text-sky-700 dark:text-sky-300">See the math</summary>
             <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums text-[#3d4652] dark:text-[#c3cad3]">${Object.entries(take[x].byCat).filter(([, c]) => Math.abs(c) >= 0.05).map(([c, n]) => `<span>${CAT[c] || c} <strong>${sgn(n)}</strong></span>`).join('')}<span>→ total <strong>${sgn(take[x].score)}</strong></span></div>
             <div class="mt-0.5 text-[10px] text-[#5d6672] dark:text-[#98a2ae]">Take it ≥ +5 · Lean yes ≥ +1.5 · Coin flip · Lean no ≤ −1.5 · Pass ≤ −5. Value counts about 1 point per 1% beyond the fair range.${offNote}</div>
@@ -4849,7 +4903,7 @@
         </div>
         ${youLine}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${card('A')}${card('B')}</div>
-        <div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">A rules-based read, not a prediction: value and whether the sources agree, each team's timeline (Contender cares most about this season, Rebuild about value in 2 years), lineup change (long-term injuries left out), positional ranks, roster spots, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth.${teams ? '' : ' <strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.'}</div>`;
+        <div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">A rules-based read, not a prediction: value and whether the sources agree, each team's timeline (Contender cares most about this season, Rebuild about value in 2 years), lineup change (long-term injuries left out), positional ranks, roster spots, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth. “Worth knowing” lines are facts about the players received (rookie odds, age curve, role, games missed) and are not scored.${teams ? '' : ' <strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.'}</div>`;
     }
 
     // Market-check status as an inline pill on the same row as the source chips (ring, not border, so the
@@ -8504,6 +8558,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 6', 'Calculator → Would you take it?: new "Worth knowing (not scored)" lines for the players each side receives (worth 1,500+). This season\'s rookies: Year 2–3 hit odds now, what they were before the draft or four team games ago when they moved 15+ points, and the rookie pick closest to his price. Rebuilding side: players whose value the age curve cuts to 90% or less in 2 years. Role: RBs listed second or lower on the depth chart, under 50% of snaps over the last 4 games, 2+ team games missed, or not played in the team\'s last 2+ games. Plus a Real trades link per player to the new trade log. These are facts only: scores, verdicts and Trade Finder results are unchanged.'],
       ['Dec 6', 'Scout & Waivers audit fixes. Compete mode: a free agent\'s usage-based value now counts small samples for less (xFP/G × games / (games + 1)); on 2016–2026 waiver-type players, a one-game player went on to score about two-thirds as much per xFP as one with 5+ games. Buys & sells: Show all now shows the whole list (a 16th row could never appear, and the button did nothing on desktop). Risers & Fallers: the subtitle\'s window comes from the players listed, and a pool where nobody moved 1,000+ says so (it said there wasn\'t enough KTC history). Injury fill-ins: Next up for a receiver who is off Sleeper\'s depth chart names the 3rd healthy receiver, not the 4th. Depth Charts: the 🧲 note says 26.5 or older, which is the rule.'],
       ['Dec 6', 'Draft Board: better value estimates for prospects with no market value yet. The fit now counts last year\'s drafted players the market has given up on, which ranked the next class better in all six class-to-class tests. A prospect outside the consensus top 100 is no longer valued as pick 160 (that made 60 RBs worth more than a 4.01 and filled the late ghost rounds with RBs): the Nth one at a position gets the pick where last year\'s Nth player at that position after pick 100 went, and shows — once that list runs out. Run alerts say Contributor-or-better (the tiers they count), and four smaller labels are fixed.'],
       ['Dec 5', 'League / Stats audit fixes. Rostered players who aren\'t on the value list now show their team (they read as free agents) on Stats → Players, Projections and the Usage Chart, and My team / My roster include them. Desktop: Show more on the Players table works on the first click. A tied game stays in the record (7-4-1), so the playoff model counts the half win and the playoff trend keeps running. Matchups: kickers and team defenses count in the projected totals. Role Forecast hover text shows his PPR points beside the PPR forecast (TEs showed the TE-premium number). Trade history: a trade with a pick already used or an unlisted player says Not graded instead of naming a winner. Playoff odds print <1% and >99% instead of 0% and 100% for a team that is still alive or can still miss. A stats file that fails to load is retried after 30 seconds instead of over and over.'],
