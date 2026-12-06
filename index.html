@@ -237,6 +237,7 @@
             </thead>
             <tbody id="chartBody" class="divide-y divide-[#eef0f4] dark:divide-[#232933]"></tbody>
           </table>
+          <div id="chartMore"></div>
         </div>
       </div>
     </section>
@@ -2064,9 +2065,14 @@
       const k = Number(p.k) || 0;
       const fRaw = Number(p.fRaw != null ? p.fRaw : p.f) || 0;
       const fK = Number(p.f) || 0;
-      if (mode === 'ktc') return k || fK;
+      // p.kFloor (players only): KTC ranks 500 assets and he isn't one of them, so KTC's own value is below its
+      // lowest-listed player at his position. His KTC leg is that floor at most, not FantasyCalc's number converted by
+      // rank (which put unranked backup QBs at 1,000-2,200 in KTC and Blend). FantasyCalc mode is untouched.
+      const kCap = !k && fK && p.kFloor > 0 ? Math.min(fK, p.kFloor) : 0;
+      if (mode === 'ktc') return k || kCap || fK;
       if (mode === 'fc') return fRaw || (k ? Math.round(FC_SCALE.toFc(k)) : 0);
       if (k && fK) return Math.round((k * (st.w / 100)) + (fK * (1 - st.w / 100)));
+      if (kCap) return Math.round((kCap * (st.w / 100)) + (fK * (1 - st.w / 100)));
       return fK || k;
     }
     // Values for every asset under a given source (used by the consensus check); cached per recompute
@@ -2196,7 +2202,22 @@
       // KTC and FC verdicts shown beside it. A hand-set slider applies the one strength to both legs.
       const autoLegs = st.adjAuto && (strength == null || Math.abs(strength - srcAdj('blend')) < 1e-9);   // an explicit sweep value (calibration) is used as given
       const kS = autoLegs ? srcAdj('ktc') : strength, fS = autoLegs ? srcAdj('fc') : strength;
-      return mixEvals(evalIds(aIds, bIds, 'ktc', kS), evalIds(aIds, bIds, 'fc', fS));
+      return blendOnRows(mixEvals(evalIds(aIds, bIds, 'ktc', kS), evalIds(aIds, bIds, 'fc', fS)), aIds, bIds);
+    }
+    // Blend totals on the rows' scale (Dec 5 audit). mixEvals gives the verdict: each side's share of the trade, mixed
+    // from KTC's and FantasyCalc's own grading. Its point totals sat on a scale of their own (FantasyCalc's steeper
+    // curve shrinks them), so a side's "Raw" was not the sum of the Blend values shown on its rows, in the calculator,
+    // and the trade history. Here raw = the sum of each side's Blend row values, and one side gets the adjustment that
+    // puts the two totals at exactly mixEvals' share. The share, so the gap %, the winner and every verdict, is
+    // unchanged. gradeA / gradeB keep mixEvals' own totals for the "Would you take it?" card and the Trade Finder,
+    // whose pick-timing, roster-cut and "ask for about +X" lines were tuned on that scale (review: Jan 11).
+    function blendOnRows(M, aIds, bIds) {
+      const bv = modeValues('blend').vals, sum = ids => ids.reduce((t, i) => t + ((i != null && bv[i]) || 0), 0);
+      const rawA = sum(aIds), rawB = sum(bIds), tot = M.effA + M.effB, s = tot > 0 ? M.effA / tot : 0.5;
+      if (!(rawA > 0) || !(rawB > 0) || !(s > 0) || !(s < 1)) return { rawA, rawB, vaA: 0, vaB: 0, effA: rawA, effB: rawB, gapPct: rawA > 0 || rawB > 0 ? Math.abs(rawA - rawB) / Math.max(rawA, rawB, 1) * 100 : 0, gradeA: M.effA, gradeB: M.effB };
+      let vaA = 0, vaB = 0;
+      if (s * (rawA + rawB) > rawA) vaA = s * rawB / (1 - s) - rawA; else vaB = (1 - s) * rawA / s - rawB;
+      return { rawA, rawB, vaA, vaB, effA: rawA + vaA, effB: rawB + vaB, gapPct: M.gapPct, gradeA: M.effA, gradeB: M.effB };
     }
     // Blend = each source's SHARE of the trade, mixed by the blend weight: shareA = w·sA(KTC) + (1−w)·sA(FC).
     // A convex mix of shares, so the Blend verdict always lies between KTC's and FC's, and each source
@@ -2540,7 +2561,7 @@
       'nathaniel dell': 'tank dell', 'ken walker': 'kenneth walker', 'kenneth walker': 'kenneth walker',
       'joshua dobbs': 'josh dobbs', 'dj chark': 'dj chark', 'tutu atwell': 'tutu atwell', 'jeffery wilson': 'jeff wilson',
       'cedrick wilson': 'cedrick wilson', 'scotty miller': 'scott miller', 'olabisi johnson': 'bisi johnson',
-      'kenny gainwell': 'kenneth gainwell', 'matt hibner': 'matthew hibner',
+      'kenny gainwell': 'kenneth gainwell', 'matt hibner': 'matthew hibner', 'zonovan knight': 'bam knight',
       'kc concepcion': 'kevin concepcion', 'jam miller': 'jamarion miller'   // bucket lists use the full first names
     };
     function aliasKey(n) { const k = normName(n); return NAME_ALIASES[k] || k; }
@@ -2817,6 +2838,15 @@
             if (it.sid && !sleeperIdToPid.has(it.sid)) sleeperIdToPid.set(it.sid, pid);
             ktcCount++;
           });
+        }
+
+        // KTC floor for players only FantasyCalc lists (valueFor): the lowest KTC value listed at his position in this
+        // league's format (KTC's pool is cut by its superflex value, so an unlisted player sits below every listed one
+        // at his position). Only when the full pool loaded.
+        if (ktcIdx && ktcIdx.list.length >= 300) {
+          const kMin = {};
+          ktcIdx.list.forEach(it => { if (it.val > 0 && !(kMin[it.pos] <= it.val)) kMin[it.pos] = it.val; });
+          newP.forEach(p => { if (!p.pick && !(p.k > 0) && p.fRaw > 0 && kMin[p.pos] > 0) p.kFloor = kMin[p.pos]; });
         }
 
         // TE premium for FantasyCalc values: use KTC's own TE-premium lift for that player (median for others)
@@ -3595,7 +3625,7 @@
         const by = {};
         ['ktc', 'fc', 'blend'].forEach(m => { const e = evalIds(sides[0].got.map(x => x.id), sides[1].got.map(x => x.id), m, srcAdj(m)); by[m] = (e.effA - e.effB) / Math.max(e.effA, e.effB, 1) * 100; });
         const call = v => Math.abs(v) <= st.fair ? 'fair' : v > 0 ? 0 : 1;
-        const calls = ['ktc', 'fc'].map(m => call(by[m])), w0 = calls.filter(c => c === 0).length, w1 = calls.filter(c => c === 1).length, fr = calls.filter(c => c === 'fair').length;
+        const calls = ['ktc', 'fc', 'blend'].map(m => call(by[m])), w0 = calls.filter(c => c === 0).length, w1 = calls.filter(c => c === 1).length, fr = calls.filter(c => c === 'fair').length;   // all three, as the label counts them (Blend sits between KTC and FC, so two markets agreeing means three)
         var cons = { by, w0, w1, fair: fr, mixed: Math.abs(by.ktc - by.fc) > 20 };
         verdict = ev.gapPct <= st.fair ? { fair: true, gap: ev.gapPct } : { fair: false, winner: ev.effA > ev.effB ? 0 : 1, gap: ev.gapPct };
       } else {
@@ -3725,7 +3755,11 @@
             <div>Median gap between sides: <strong>${cal.ktcMed.toFixed(1)}%</strong> at KTC’s setting (×1.00) · <strong>${cal.offMed.toFixed(1)}%</strong> with no adjustment · best fit <strong>×${cal.best.toFixed(2)}</strong> (${cal.bestMed.toFixed(1)}%).</div>
             <div class="text-[#5d6672] dark:text-[#98a2ae]">Only uneven trades (like 1-for-2) move with this setting: <strong>${cal.uneven}</strong> of the ${cal.n}${cal.uneven < 10 ? ' — too few to pin the setting down; treat the best fit as rough' : ''}. Graded on each source alone, KTC fits best at ×${cal.bestK.toFixed(2)} and FantasyCalc at ×${cal.bestF.toFixed(2)}.</div>
             <div class="text-[#5d6672] dark:text-[#98a2ae]">${Math.abs(cal.best - 1) <= 0.15 ? 'Your league trades about the way KTC’s adjustment expects.' : cal.best < 1 ? 'Your league pays less of a premium for studs than KTC assumes.' : 'Your league pays more of a premium for studs than KTC assumes.'} Accepted trades aren’t all fair, so treat this as a sanity check — a small sample can swing it.
-              ${(() => { const a = autoAdjFor(st.src); return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>×${a.k.toFixed(2)}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(starts at ×${a.prior.toFixed(2)} and moves ${a.fit != null ? Math.round(100 * a.uneven / (a.uneven + ADJ_SHRINK_N)) : 0}% of the way to the best fit, based on ${a.uneven} uneven trades${a.floor ? `; never below ×${a.floor.toFixed(2)} for Blend in a ${(activeLeague.slots || []).length || 10}-starter league` : ''})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Apply best fit (Auto ×${a.k.toFixed(2)})</button>`}</span>`; })()}
+              ${(() => { const a = autoAdjFor(st.src), bl = st.src === 'blend', aK = autoAdjFor('ktc'), aF = autoAdjFor('fc'), pctOf = z => z.fit != null ? Math.round(100 * z.uneven / (z.uneven + ADJ_SHRINK_N)) : 0;
+                const kTxt = bl ? `KTC ×${aK.k.toFixed(2)} / FC ×${aF.k.toFixed(2)}` : `×${a.k.toFixed(2)}`;
+                const why = bl ? `Blend grades the KTC half at KTC's Auto and the FantasyCalc half at FantasyCalc's; each starts at its default (×${aK.prior.toFixed(2)} / ×${aF.prior.toFixed(2)}) and moves ${pctOf(aK)}% of the way to its best fit, based on ${aK.uneven} uneven trades`
+                  : `starts at ×${a.prior.toFixed(2)} and moves ${pctOf(a)}% of the way to the best fit, based on ${a.uneven} uneven trades`;
+                return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>${kTxt}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${why})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Apply best fit (Auto ${kTxt})</button>`}</span>`; })()}
               ${Math.abs(st.adj - 1) > 0.001 || st.adjAuto ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
             <div class="pt-1 border-t border-blue-500/15"><strong>Which source fits your league best</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap on the same trades, adj. ×${st.adj.toFixed(2)} — lower = closer to what your league mates accept)</span></div>
             <div class="flex flex-wrap gap-1.5">${cal.sources.map((r, i) => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${i === 0 ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-800 dark:text-emerald-200' : 'border-[#e3e6eb] dark:border-[#2a3039]'}">${i === 0 ? '★ ' : ''}${esc(r.label)}: ${r.med.toFixed(1)}% · ${Math.round(r.fairShare * 100)}% graded fair</span>`).join('')}
@@ -3886,7 +3920,7 @@
       return st.chartView === 'grid' ? 'grid' : 'table';
     }
     function tierScaleVal(p) {
-      if (st.src === 'ktc') return Number(p.k) || Number(p.f) || 0;
+      if (st.src === 'ktc') return Number(p.k) || V[p.id] || Number(p.f) || 0;   // V: FantasyCalc-only players at their capped KTC value
       if (st.src === 'fc') return Number(p.fRaw) > 0 ? FC_SCALE.toKtc(Number(p.fRaw)) : (Number(p.f) || Number(p.k) || 0);   // FantasyCalc's own number on KTC's scale, matching the chip and band labels
       return V[p.id] || 0;
     }
@@ -4092,7 +4126,7 @@
       if (chartView() === 'grid') { const c0 = document.getElementById('chartCount'); if (c0) c0.textContent = `${list.length} assets`; renderTierGrid(list, whoOf); return; }
       document.getElementById('chartGrid')?.classList.add('hidden');
       document.getElementById('chartTableWrap')?.classList.remove('hidden');
-      // sort the whole filtered pool first, then show the top 150; for spread / move sorts, assets without a number go last
+      // sort the whole filtered pool first, then show 150 at a time (Show more); for spread / move sorts, assets without a number go last
       const sortKey = st.chartSort || 'value';
       const byVal = (a, b) => (V[b.id] || 0) - (V[a.id] || 0);
       // Pick view on the Value sort: draft order (year, round, slot; a year's generic picks after its slotted ones)
@@ -4107,8 +4141,14 @@
         list.sort((a, b) => { const x = key.get(a.id), y = key.get(b.id); if (x == null || y == null) return (x == null) - (y == null) || byVal(a, b); return y - x || byVal(a, b); });
       }
 
+      // 150 rows at a time; any change of filter, sort or source starts again at 150
+      const showSig = [st.pos, st.ownerFilter, q, sortKey, sf0, st.src].join('|');
+      if (st.chartShowSig !== showSig) { st.chartShowSig = showSig; st.chartShow = 150; }
+      const showN = Math.min(list.length, st.chartShow || 150);
       const cnt = document.getElementById('chartCount');
-      if (cnt) cnt.textContent = `${list.length} assets${pickView && sortKey === 'value' ? ' · draft order' : ''}`;
+      if (cnt) cnt.textContent = `${showN < list.length ? `Showing ${showN} of ${list.length}` : `${list.length}`} assets${pickView && sortKey === 'value' ? ' · draft order' : ''}`;
+      const moreEl = document.getElementById('chartMore');
+      if (moreEl) moreEl.innerHTML = showN < list.length ? `<button type="button" data-chartmore="1" class="w-full py-2 text-xs font-bold border-t border-[#e3e6eb] dark:border-[#2a3039] cursor-pointer">Show more (${list.length - showN} more)</button>` : '';
       // who a pick came from ("via"), for the Pick view
       const viaOf = {};
       if (pickView) owners.forEach(o => (T[o].pk || []).forEach(([id, via]) => { if (via && via !== 'own' && P[id]?.slot) viaOf[id] = via; }));
@@ -4122,7 +4162,7 @@
       // SELL NOW / SELL WINDOW badge: left off rows whose R:SELL tag is that same age cliff (its tooltip carries NOW / WINDOW and the odds)
       const chartSell = p => { const t = stratM && stratM.get(p.id); return t && t.r === 'SELL' && t.kr === 'rsell_age' ? '' : sellBadge(p); };
 
-      tbody.innerHTML = list.slice(0, 150).map((p, idx) => {
+      tbody.innerHTML = list.slice(0, showN).map((p, idx) => {
         const own = ownerLabel(p.id, whoOf), sp = mktSpread(p), tt = chartTrendTags(p);
         return `
         <tr class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]">
@@ -4187,7 +4227,7 @@
       const w = chartOwners()(id);
       if (w.length !== 1) return;
       const o = w[0], p = P[id];
-      if (!p.pick && [...st.A, ...st.B].some(x => x.id === Number(id))) { calcToast(`${p.name} is already in this trade`); return; }   // before any team change
+      if (inTradeOnce(id)) { calcToast(`${p.name} is already in this trade`); return; }   // before any team change
       const via = p.pick ? (((T[o].pk || []).find(([pid]) => pid === id) || [])[1] || '') : '';
       const mySide = st.tA === ME ? 'A' : st.tB === ME ? 'B' : 'A', theirSide = mySide === 'A' ? 'B' : 'A';
       const tKey = s0 => s0 === 'A' ? 'tA' : 'tB', list = s0 => s0 === 'A' ? st.A : st.B;
@@ -4226,7 +4266,7 @@
       const w = owners.length ? chartOwners()(id) : [];
       const o = w.length === 1 ? w[0] : null;
       const tk = side === 'A' ? 'tA' : 'tB', otherK = side === 'A' ? 'tB' : 'tA', list = side === 'A' ? st.A : st.B;
-      if (!p.pick && [...st.A, ...st.B].some(x => x.id === Number(id))) { calcToast(`${p.name} is already in this trade`); return; }   // before any team change
+      if (inTradeOnce(id)) { calcToast(`${p.name} is already in this trade`); return; }   // before any team change
       const via = o && p.pick ? (((T[o].pk || []).find(([pid]) => pid === id) || [])[1] || '') : '';
       if (o && o !== ME && T[o] && st[tk] !== ME && st[tk] !== o) {
         const go = () => {
@@ -4253,7 +4293,7 @@
     function calcSearchAdd(side, id) {
       const p = P[id];
       if (!p) return;
-      if (!p.pick && [...st.A, ...st.B].some(x => x.id === Number(id))) { calcToast(`${p.name} is already in this trade`); return; }   // before any team change
+      if (inTradeOnce(id)) { calcToast(`${p.name} is already in this trade`); return; }   // before any team change
       const who = owners.length ? chartOwners() : null, w = who ? who(id) : [], o = w.length === 1 ? w[0] : null;
       const tk = side === 'A' ? 'tA' : 'tB', otherK = side === 'A' ? 'tB' : 'tA', list = side === 'A' ? st.A : st.B;
       const via = o && p.pick ? (((T[o].pk || []).find(([pid]) => pid === id) || [])[1] || '') : '';
@@ -4348,14 +4388,8 @@
       renderRosterQuickAdd('B');
 
       const ev0 = evalTrade(st.A, st.B);
-      // Blend grades each side on KTC and FantasyCalc separately and mixes the shares, on its own point scale. For the
-      // totals shown, put that scale on the rows' scale (sum of the assets' Blend values); every share, gap and verdict
-      // is unchanged, only the size of the numbers.
-      let ev = ev0;
-      if (st.src === 'blend') {
-        const rowSum = [...st.A, ...st.B].reduce((t, x) => t + (V[x.id] || 0), 0), k = ev0.rawA + ev0.rawB > 0 ? rowSum / (ev0.rawA + ev0.rawB) : 1;
-        ev = { ...ev0, rawA: ev0.rawA * k, rawB: ev0.rawB * k, effA: ev0.effA * k, effB: ev0.effB * k, vaA: ev0.vaA * k, vaB: ev0.vaB * k };
-      }
+      // Blend: evalIds already returns totals on the rows' scale (raw = the sum of each side's Blend values; blendOnRows)
+      const ev = ev0;
       const rawA = ev.rawA, rawB = ev.rawB, totA = ev.effA, totB = ev.effB;
 
       document.getElementById('totA').textContent = fmt(totA);
@@ -4415,7 +4449,8 @@
 
       const fA = sideFacts(st.A), fB = sideFacts(st.B);
       const factTxt = (f) => `${f.avgAge ? `avg age ${f.avgAge.toFixed(1)}` : 'no players'}${f.picks ? ` · ${f.picks} pick${f.picks > 1 ? 's' : ''}` : ''} · est. in 2 yrs <strong>${fmt(f.in2)}</strong> (${f.now ? `${f.in2 >= f.now ? '+' : '−'}${Math.abs((f.in2 / f.now - 1) * 100).toFixed(0)}%` : '—'})`;
-      det.innerHTML = `${esc(nA)} sends <strong>${fmt(totA)}</strong>${ev.vaA >= 1 ? ` (raw ${fmt(rawA)} + ${fmt(ev.vaA)} value adjustment for the stronger single piece)` : ''} · ${esc(nB)} sends <strong>${fmt(totB)}</strong>${ev.vaB >= 1 ? ` (raw ${fmt(rawB)} + ${fmt(ev.vaB)} value adjustment for the stronger single piece)` : ''} · Fair within ±${st.fair}%
+      const adjWhy = st.src === 'blend' ? 'value adjustment from grading on KTC and FantasyCalc separately, mostly for the best single piece' : 'value adjustment for the stronger single piece';
+      det.innerHTML = `${esc(nA)} sends <strong>${fmt(totA)}</strong>${ev.vaA >= 1 ? ` (raw ${fmt(rawA)} + ${fmt(ev.vaA)} ${adjWhy})` : ''} · ${esc(nB)} sends <strong>${fmt(totB)}</strong>${ev.vaB >= 1 ? ` (raw ${fmt(rawB)} + ${fmt(ev.vaB)} ${adjWhy})` : ''} · Fair within ±${st.fair}%
         <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
           <div><strong>Quick facts — ${esc(nA)} sends:</strong> ${factTxt(fA)}</div>
           <div><strong>${esc(nB)} sends:</strong> ${factTxt(fB)}</div>
@@ -4474,7 +4509,7 @@
         lineupBox.classList.add('hidden');
       }
 
-      renderTradeTake(nA, nB, ev0.effA, ev0.effB);   // the card keeps the grading scale (the finder uses the same)
+      renderTradeTake(nA, nB, ev0.gradeA ?? ev0.effA, ev0.gradeB ?? ev0.effB);   // the card keeps the grading scale (the finder uses the same)
       // Real-Time Trade Analysis Card (value + model read)
       renderTradeAnalysis(nA, nB, totA, totB, rawA, rawB, pct, diff);
     }
@@ -4518,7 +4553,7 @@
       if (!dry && !el) return;
       if (!st.A.length || !st.B.length) { if (el) { el.classList.add('hidden'); el.innerHTML = ''; } return null; }
       if (el) el.classList.remove('hidden');
-      if (!dry && !HISTORY_TRIED) loadHistory().then(() => { if (HISTORY && st.A.length && st.B.length) renderTradeTake(nA, nB, ...(e => [e.effA, e.effB])(evalTrade(st.A, st.B))); });
+      if (!dry && !HISTORY_TRIED) loadHistory().then(() => { if (HISTORY && st.A.length && st.B.length) renderTradeTake(nA, nB, ...(e => [e.gradeA ?? e.effA, e.gradeB ?? e.effB])(evalTrade(st.A, st.B))); });
       const sides = ['A', 'B'], other = x => x === 'A' ? 'B' : 'A';
       const nm = { A: nA, B: nB }, key = { A: st.tA, B: st.tB }, list = { A: st.A, B: st.B };
       const teams = !!(st.tA && st.tB && T[st.tA] && T[st.tB] && st.tA !== st.tB);
@@ -4857,7 +4892,7 @@
         if (!p) return;
         const hasK = Number(p.k) > 0 && !p.est, hasF = Number(p.fRaw != null ? p.fRaw : p.f) > 0 && !p.est;
         if (p.est || (!hasK && !hasF)) notes.push(`${p.name}: no source values this — using an estimated pick curve`);
-        else if (!hasK) notes.push(`${p.name}: only FantasyCalc values him — KTC and Blend use a converted FC number`);
+        else if (!hasK) notes.push(p.kFloor ? `${p.name}: only FantasyCalc values him — KTC doesn't rank him, so KTC uses its lowest listed ${p.pos} value (${fmt(p.kFloor)}) and Blend mixes that with FantasyCalc's` : `${p.name}: only FantasyCalc values him — KTC and Blend use a converted FC number`);
         else if (!hasF) notes.push(`${p.name}: only KTC values ${p.pick ? 'this pick' : 'him'} — FantasyCalc and Blend use a converted KTC number`);
       });
       const noteHtml = notes.length
@@ -5217,7 +5252,7 @@
         st.A = send.map(x => ({ ...x })); st.B = recv.map(x => ({ ...x })); st.tA = tKey; st.tB = partner;
         TAKE_ARCH = meArch ? { [tKey]: meArch } : null;
         const ev = evalIds(send.map(x => x.id), recv.map(x => x.id), st.src);
-        const r = renderTradeTake(T[tKey].n, T[partner].n, ev.effA, ev.effB, true);
+        const r = renderTradeTake(T[tKey].n, T[partner].n, ev.gradeA ?? ev.effA, ev.gradeB ?? ev.effB, true);
         if (r) out = { me: r.take.A.call[0], them: r.take.B.call[0], meScore: r.take.A.score, themScore: r.take.B.score, reason: r.reason, reasonThem: r.reasonThem };
       } catch (e) { console.error(e); }
       finally { st.A = keep.A; st.B = keep.B; st.tA = keep.tA; st.tB = keep.tB; TAKE_ARCH = null; }
@@ -6573,7 +6608,9 @@
       const bs = document.getElementById('blendSlider');
       if (bs) bs.value = st.w;
       const al = document.getElementById('adjLbl');
-      if (al) al.textContent = `${st.adjAuto ? 'Auto ' : ''}×${Number(st.adj).toFixed(2)}${!st.adjAuto && Math.abs(st.adj - 1) < 0.001 ? ' (KTC)' : ''}`;
+      // Blend on Auto grades the KTC half at KTC's Auto value and the FantasyCalc half at FantasyCalc's: say so
+      const blendAuto = st.adjAuto && st.src === 'blend', legsTxt = blendAuto ? `KTC ×${srcAdj('ktc').toFixed(2)} / FC ×${srcAdj('fc').toFixed(2)}` : '';
+      if (al) al.textContent = blendAuto ? `Auto: ${legsTxt}` : `${st.adjAuto ? 'Auto ' : ''}×${Number(st.adj).toFixed(2)}${!st.adjAuto && Math.abs(st.adj - 1) < 0.001 ? ' (KTC)' : ''}`;
       const an = document.getElementById('adjNote');
       if (an) an.innerHTML = st.adjAuto
         ? `(${esc(autoAdjNote())})`
@@ -6583,7 +6620,7 @@
       const fl = document.getElementById('fairLbl');
       if (fl) fl.textContent = `${st.fair}%`;
       const vs = document.getElementById('valSummary');
-      if (vs) vs.textContent = `${st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase()} · adj ${st.adjAuto ? 'Auto ' : ''}×${Number(st.adj).toFixed(2)} · Fair ±${st.fair}%`;
+      if (vs) vs.textContent = `${st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase()} · adj ${blendAuto ? `Auto ${legsTxt}` : `${st.adjAuto ? 'Auto ' : ''}×${Number(st.adj).toFixed(2)}`} · Fair ±${st.fair}%`;
       const fs = document.getElementById('fairSlider');
       if (fs) fs.value = st.fair;
       const wt = document.getElementById('btnWaiverTrend');
@@ -8415,6 +8452,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 5', 'Calculator / Chart audit fixes. Blend: a side\'s Raw total is now the sum of the rows shown (it sat on a different scale), with one value adjustment on the side the two markets favor; verdicts and gap % are unchanged. Players only FantasyCalc lists no longer borrow a converted number as their KTC value (KTC\'s lowest listed value at the position at most). Bam / Zonovan Knight is one player. Trade Chart table: Show more past 150 rows. A specific pick (2027 1.03) can be in a trade once. Trade history counts all three sources. The Auto label in Blend shows what runs (KTC ×1.00 / FC ×0.15).'],
       ['Dec 5', 'Stats: ± xFP (▲ Over / ▼ Under) and the Usage Chart now say what the 2016–2025 backtest found: a rest-of-season points read, not a dynasty buy / sell. ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), but ▲ players\' dynasty values kept rising and ▼ players\' kept falling over the next 12 months. Chart labels say xFP / usage ahead of points instead of buy-low / sell-high.'],
       ['Dec 5', 'Stats: the Usage Chart is one menu of 10 views, now with QBs: xFP/G vs PPG (default), Role Forecast vs PPG, WOPR, target share, role split (WR / TE target vs air-yard share, RB workhorse / satellite, QB passing vs rushing), role momentum (season vs last 4), dynasty value vs opportunity (by age), floor vs ceiling, TD regression, and team environment (tap a team to see its players). All / My roster / Free agents highlight on every player view.'],
       ['Dec 4', 'Schedule Edge + projections, after Subvertadown\'s D/ST and kicker research: D/ST projected points now use the betting line (opponent implied team total), with team ratings from recent lines for weeks without one (marked ~); 2016–2025 backtest, weekly ranking 0.31 vs 0.23, 4-week windows 0.30 vs 0.23. New K on Schedule Edge and Stats → Projections: implied team total + dome + team kicking pace, in your league\'s K scoring; graded on 2023–2025 against Sleeper\'s own kicker projections, weekly ranking 0.17 vs 0.11 and the better of two kickers 56.6% vs 53.9%. The new D/ST projection also beat Sleeper\'s D/ST projections there (ranking 0.34 vs 0.31, the better of two defenses 63.0% vs 61.6%; the old projection 0.24). Projections: the Proj column is shaded green → red within each position.'],
@@ -8510,7 +8548,8 @@
       const R = [
         ['Values', 'KTC from ktc.json (daily); FantasyCalc from a daily 12-team cache, rank-matched onto KTC\'s scale; FC TEs get FantasyCalc\'s own flat TE premium (×1.149 at 0.5 TEP, ×1.29 at 1.0)', 'Every tab'],
         ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
-        ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two', 'Calculator, Finder'],
+        ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two. Totals: Raw = the sum of the side\'s Blend row values; one side gets the adjustment that puts the totals at that mixed verdict', 'Calculator, Finder'],
+        ['FantasyCalc-only players', 'A player FantasyCalc lists but KTC doesn\'t rank (KTC ranks 500 assets): his KTC value is KTC\'s lowest listed value at his position at most, and Blend mixes that with FantasyCalc\'s. FantasyCalc mode shows FantasyCalc\'s own number', 'Chart, Calculator'],
         ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · FC ×0.15, moved toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor (its own ×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer, applies only when you set Blend by hand; math below)', 'Calculator, Finder, League'],
         ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
         ['Consensus caps', 'KTC and FantasyCalc vote (Blend doesn\'t). Both say you lose → Coin flip at best. One says you lose by more than Fair → Lean yes at best ("split market"). Value line uses the median when sources split', 'Card, Finder'],
@@ -10062,11 +10101,15 @@
     // ============================================================================
     // 14. EVENT WIRING & INITIALIZATION
     // ============================================================================
+    // A player, or one specific pick (2027 1.03), can be in the trade once; generic future picks can repeat (two 2028 1sts)
+    function inTradeOnce(id) {
+      const p = P[id];
+      return !!p && (!p.pick || p.slot > 0) && [...st.A, ...st.B].some(x => x.id === Number(id));
+    }
     function addAssetToSide(side, id, via = '') {
       const arr = side === 'A' ? st.A : st.B;
       if (!P[id]) return;
-      // a player can be in the trade once; generic future picks can repeat (two 2027 1sts)
-      if (!P[id].pick && [...st.A, ...st.B].some(x => x.id === Number(id))) { calcToast(`${P[id].name} is already in this trade`); return; }
+      if (inTradeOnce(id)) { calcToast(`${P[id].name} is already in this trade`); return; }
       arr.push({ id: Number(id), via });
       if (!P[id].pick && OWN[id]) {
         if (side === 'A' && !st.tA) st.tA = OWN[id];
@@ -10360,7 +10403,7 @@
           if (useAdj.dataset.useadj === 'auto') { st.adjAuto = true; applyAutoAdj(); }
           else { st.adj = Number(useAdj.dataset.useadj); st.adjAuto = false; }
           all();
-          toast(`Value adjustment set to ${st.adjAuto ? 'Auto ' : ''}×${st.adj.toFixed(2)}`);
+          toast(`Value adjustment set to ${st.adjAuto && st.src === 'blend' ? `Auto: KTC ×${srcAdj('ktc').toFixed(2)} / FC ×${srcAdj('fc').toFixed(2)}` : `${st.adjAuto ? 'Auto ' : ''}×${st.adj.toFixed(2)}`}`);
           return;
         }
         const thBtn = e.target.closest('[data-thfilter]');
@@ -10392,6 +10435,7 @@
           }
           return;
         }
+        if (e.target.closest('[data-chartmore]')) { st.chartShow = (st.chartShow || 150) + 150; renderChart(); return; }
         const smBtn = e.target.closest('[data-smartadd]');
         if (smBtn) { smartAddToCalc(Number(smBtn.dataset.smartadd)); return; }
         const ptBtn = e.target.closest('[data-ptier]');
