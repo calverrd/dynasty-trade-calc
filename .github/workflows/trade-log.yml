@@ -1,0 +1,56 @@
+name: Trade log
+
+# Completed trades from public Sleeper dynasty leagues -> data/trades/ (searched on trades.html). A log only: no values are
+# built from it. The league list grows by up to 300 a run until it reaches 3,000.
+on:
+  schedule:
+    - cron: "23 9 * * *"     # daily, 09:23 UTC (before the 11:17 value job)
+  workflow_dispatch:
+    inputs:
+      new_per_run:
+        description: "New leagues to add this run (use 20 for a first look)"
+        default: "300"
+      sample:
+        description: "Known leagues whose managers are looked up (use 5 for a first look)"
+        default: "30"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trade-log
+  cancel-in-progress: false
+
+jobs:
+  crawl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Read new trades
+        env:
+          TRADE_NEW_PER_RUN: ${{ inputs.new_per_run || '300' }}
+          TRADE_SAMPLE: ${{ inputs.sample || '30' }}
+        run: python scripts/trades/crawl_trades.py .
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/trades
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "Trade log ($(date -u +%F))"
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi
