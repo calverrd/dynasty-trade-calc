@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trade Log — real dynasty trades</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#14181d; --mut:#5d6672; --line:#e3e6eb; --acc:#2563eb; --chip:#eef0f4; --hit:#fff3c4; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#0f1216; --card:#171b21; --ink:#e8ebef; --mut:#98a2ae; --line:#2a3039; --acc:#7aa7ff; --chip:#232933; --hit:#4a3d0a; } }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
+  main { max-width:860px; margin:0 auto; padding:14px 12px 60px; }
+  h1 { font-size:20px; margin:0 0 2px; } a { color:var(--acc); }
+  .sub { color:var(--mut); font-size:12.5px; margin-bottom:12px; }
+  .bar { display:grid; grid-template-columns:1fr; gap:8px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:2; }
+  input, select { width:100%; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-height:44px; }
+  .filters { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  @media (min-width:640px) { .filters { grid-template-columns:repeat(5,1fr); } }
+  .count { color:var(--mut); font-size:12.5px; margin:8px 2px; }
+  .t { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .meta { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; color:var(--mut); margin-bottom:6px; }
+  .chip { background:var(--chip); border-radius:6px; padding:1px 6px; font-weight:600; }
+  .sides { display:grid; grid-template-columns:1fr; gap:8px; }
+  @media (min-width:560px) { .sides.two { grid-template-columns:1fr 1fr; } }
+  .side b { display:block; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--mut); margin-bottom:2px; }
+  .a { display:block; } .a small { color:var(--mut); } .a.hit { background:var(--hit); border-radius:4px; padding:0 3px; margin:0 -3px; }
+  button { font:inherit; min-height:44px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  .empty { color:var(--mut); padding:24px 4px; text-align:center; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Trade Log</h1>
+  <div class="sub" id="sub">Loading…</div>
+  <div class="bar">
+    <input id="q" type="search" placeholder="Player or pick (e.g. Jonah Coleman, 2027 1st)" autocomplete="off" list="names" aria-label="Search trades">
+    <datalist id="names"></datalist>
+    <div class="filters">
+      <select id="fQb" aria-label="QB format"><option value="">QB: any</option><option value="2">Superflex / 2QB</option><option value="1">1QB</option></select>
+      <select id="fTep" aria-label="TE premium"><option value="">TE premium: any</option><option value="y">TE premium</option><option value="n">No TE premium</option></select>
+      <select id="fSize" aria-label="League size"><option value="">Teams: any</option><option value="10">10 or fewer</option><option value="12">12</option><option value="14">14 or more</option></select>
+      <select id="fDays" aria-label="How recent"><option value="30">Last 30 days</option><option value="7">Last 7 days</option><option value="90">Last 90 days</option><option value="">All loaded</option></select>
+      <select id="fShape" aria-label="Trade size"><option value="">Any size</option><option value="1">1-for-1</option><option value="s">3 assets or fewer</option></select>
+    </div>
+  </div>
+  <div class="count" id="count"></div>
+  <div id="list"></div>
+  <div style="text-align:center;margin-top:10px"><button id="more" hidden>Show more</button> <button id="older" hidden>Load an older month</button></div>
+  <div class="sub" style="margin-top:18px">Completed trades from public Sleeper dynasty leagues, read once a day. A log, not a value: no usernames or league names are stored. Picks show the draft year and round only. <a href="./index.html">Back to the hub</a></div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
+  const norm = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+  let IDX = null, NAMES = {}, ROWS = [], loaded = new Set(), monthsLeft = [], show = 60;
+  const get = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+  const pName = id => (NAMES[id] ? NAMES[id][0] : '#' + id);
+  const pickTxt = k => { const [y, r] = String(k).split('.'); return `${y} ${ORD[+r] || r + 'th'}`; };
+  const assets = s => s[0].map(id => ({ txt: pName(id), sm: NAMES[id] ? [NAMES[id][1], NAMES[id][2]].filter(Boolean).join(' · ') : '', key: norm(pName(id)) }))
+    .concat(s[1].map(k => ({ txt: pickTxt(k), sm: 'pick', key: norm(pickTxt(k)) })), s[2] ? [{ txt: `$${s[2]} FAAB`, sm: '', key: 'faab' }] : []);
+  async function loadMonth(m) {
+    if (loaded.has(m)) return; loaded.add(m);
+    const d = await get(`./data/trades/${m}.json`); if (!d || !Array.isArray(d.rows)) return;
+    d.rows.forEach(r => ROWS.push({ id: r[0], t: r[1], qb: r[2], tep: r[3], teams: r[4], ppr: r[5], bb: r[6], sides: r[7].map(assets) }));
+    ROWS.sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1));
+  }
+  function render() {
+    const q = norm($('q').value), qb = $('fQb').value, tep = $('fTep').value, size = $('fSize').value, days = +$('fDays').value || 0, shape = $('fShape').value;
+    const now = Date.now() / 1000, terms = q ? q.split(' ') : [];
+    const hitA = a => terms.length > 0 && terms.every(w => a.key.includes(w));
+    const out = ROWS.filter(r => {
+      if (qb && String(r.qb) !== qb) return false;
+      if (tep && (tep === 'y') !== (r.tep > 0)) return false;
+      if (size && !(size === '10' ? r.teams <= 10 : size === '12' ? r.teams === 12 : r.teams >= 14)) return false;
+      if (days && now - r.t > days * 86400) return false;
+      const n = r.sides.reduce((t, s) => t + s.length, 0);
+      if (shape === '1' && !(r.sides.length === 2 && r.sides.every(s => s.length === 1))) return false;
+      if (shape === 's' && n > 3) return false;
+      return !terms.length || r.sides.some(s => s.some(hitA));
+    });
+    $('count').textContent = ROWS.length ? `${out.length.toLocaleString()} trade${out.length === 1 ? '' : 's'} match${out.length === 1 ? 'es' : ''}${out.length > show ? `, showing the newest ${show}` : ''}.` : '';
+    $('list').innerHTML = out.length ? out.slice(0, show).map(r => {
+      const d = new Date(r.t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const chips = [r.qb === 2 ? 'Superflex' : '1QB', r.teams + ' teams', r.tep > 0 ? `TE +${r.tep}` : '', r.ppr === 1 ? 'PPR' : r.ppr === 0.5 ? 'Half PPR' : r.ppr === 0 ? 'Standard' : r.ppr + ' PPR', r.bb ? 'Best ball' : ''].filter(Boolean);
+      return `<div class="t"><div class="meta"><span>${esc(d)}</span>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div><div class="sides ${r.sides.length === 2 ? 'two' : ''}">${r.sides.map((s, i) =>
+        `<div class="side"><b>Team ${String.fromCharCode(65 + i)} received</b>${s.length ? s.map(a => `<span class="a${hitA(a) ? ' hit' : ''}">${esc(a.txt)}${a.sm ? ` <small>${esc(a.sm)}</small>` : ''}</span>`).join('') : '<span class="a"><small>nothing</small></span>'}</div>`).join('')}</div></div>`;
+    }).join('') : `<div class="empty">${ROWS.length ? `No trades match. Try a wider time window or fewer filters${monthsLeft.length ? ', or load an older month below' : ''}.` : 'No trades saved yet.'}</div>`;
+    $('more').hidden = out.length <= show; $('older').hidden = !monthsLeft.length;
+    if (monthsLeft.length) $('older').textContent = `Load ${monthsLeft[0]}`;
+  }
+  async function start() {
+    [IDX, NAMES] = await Promise.all([get('./data/trades/index.json'), get('./data/trades/names.json')]); NAMES = NAMES || {};
+    if (!IDX || !IDX.months) { $('sub').textContent = 'The trade log has not been built yet.'; render(); return; }
+    const ms = Object.keys(IDX.months).sort().reverse(); monthsLeft = ms.slice(2);
+    await Promise.all(ms.slice(0, 2).map(loadMonth));
+    const up = new Date(IDX.updated.replace('Z', ':00Z')), age = (Date.now() - up) / 864e5;
+    $('sub').innerHTML = `${Number(IDX.trades).toLocaleString()} trades from ${Number(IDX.leagues).toLocaleString()} dynasty leagues. Updated ${esc(up.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}${age > 3 ? ` <b style="color:#b45309">(${Math.floor(age)} days ago: the daily job may be failing)</b>` : ''}.`;
+    $('names').innerHTML = Object.values(NAMES).map(n => n[0]).sort().filter((v, i, a) => v !== a[i - 1]).map(n => `<option value="${esc(n)}">`).join('');
+    const p = new URLSearchParams(location.search).get('q'); if (p) $('q').value = p;
+    render();
+  }
+  let tm; $('q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { show = 60; render(); }, 120); });
+  ['fQb', 'fTep', 'fSize', 'fDays', 'fShape'].forEach(id => $(id).addEventListener('change', () => { show = 60; render(); }));
+  $('more').addEventListener('click', () => { show += 60; render(); });
+  $('older').addEventListener('click', async () => { const m = monthsLeft.shift(); if (m) { await loadMonth(m); if (+$('fDays').value > 0) $('fDays').value = ''; show = 60; render(); } });
+  start();
+})();
+</script>
+</body>
+</html>
