@@ -1,0 +1,48 @@
+name: Snapshot the rookie class
+
+# Saves a dated copy of the upcoming class (board, consensus ranks, Prospect Model odds, KTC values, rookie pick values)
+# to data/snapshots/, from files already in the repo. Monthly, and weekly from April to June. These are what next
+# year's Draft Board estimate and ghost picks get tested against. A snapshot is never overwritten.
+on:
+  schedule:
+    - cron: "37 13 1 * *"      # the 1st of every month
+    - cron: "37 13 * 4-6 1"    # Mondays, April to June
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: snapshot-class
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Write the snapshot
+        run: python scripts/snapshot_class.py .
+
+      - name: Commit if a snapshot was written
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/snapshots
+          if git diff --cached --quiet; then
+            echo "No new snapshot."
+          else
+            git commit -m "Rookie class snapshot ($(date -u +%F))"
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi
