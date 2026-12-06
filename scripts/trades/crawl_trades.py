@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Trade log: completed trades from public Sleeper dynasty leagues -> data/trades/ (searchable on trades.html).
+
+No values are built from this; it is a log to search. Standard library only. Sleeper's public read API, no key.
+What is stored per trade: Sleeper transaction id, time, the league's format (QB slots, TE premium, teams, PPR, best ball) and
+what each side received (player ids, picks as season.round, FAAB). No usernames, team names, user ids or league names.
+
+How leagues are found (no user list is kept): each run takes a random sample of leagues it already knows, lists their
+managers, and looks up those managers' other dynasty leagues this season. New leagues get the whole season back-filled
+once; after that every run reads the current and previous week.
+
+Files: data/trades/leagues.json (league id -> format, season, added, last read), data/trades/YYYY-MM.json (one month of trades),
+data/trades/names.json (id -> name, position, team for players that appear), data/trades/index.json (counts, built time).
+Month files only grow: a trade already saved is never rewritten or dropped. Every write is temp file -> re-read -> replace.
+
+usage: python scripts/trades/crawl_trades.py <repo root>
+env: SLEEPER_BASE (tests), TRADE_MAX_LEAGUES (3000), TRADE_NEW_PER_RUN (300), TRADE_SAMPLE (30), TRADE_RATE (5 calls / second),
+     TRADE_MINUTES (25: stop starting new work after this long)
+"""
+import json, os, random, sys, time, threading, urllib.request, urllib.error
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+
+ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+BASE = os.environ.get("SLEEPER_BASE", "https://api.sleeper.app/v1")
+MAX_LEAGUES = int(os.environ.get("TRADE_MAX_LEAGUES", 3000))   # 3,000 x 2 weeks = 6,000 calls, about 20 of the 25 minutes
+NEW_PER_RUN = int(os.environ.get("TRADE_NEW_PER_RUN", 300))
+SAMPLE = int(os.environ.get("TRADE_SAMPLE", 30))
+RATE = float(os.environ.get("TRADE_RATE", 5))          # Sleeper asks for under 1,000 calls a minute; this is 300
+MINUTES = float(os.environ.get("TRADE_MINUTES", 25))
+SEEDS = ["1334642025076621312", "1312492943805779968", "1312070951269076992"]
+OUT = os.path.join(ROOT, "data", "trades")
+T0 = time.time(); CALLS = [0, 0]; _lock = threading.Lock(); _next = [0.0]
+
+
+def get(path, tries=3, timeout=20):
+    """GET with a shared rate limit. Returns parsed JSON, or None after the retries (404 = None at once)."""
+    for k in range(tries):
+        with _lock:
+            wait = _next[0] - time.time(); _next[0] = max(time.time(), _next[0]) + 1.0 / RATE
+        if wait > 0: time.sleep(wait)
+        try:
+            CALLS[0] += 1
+            with urllib.request.urlopen(urllib.request.Request(BASE + path, headers={"User-Agent": "dynasty-trade-calc trade log"}), timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except urllib.error.HTTPError as e:
+            if e.code == 404: return None
+            if e.code == 429: time.sleep(20 * (k + 1))
+        except Exception:
+            pass
+        time.sleep(1.5 * (k + 1))
+    CALLS[1] += 1
+    return None
+
+
+def load(name, default):
+    """A file that is not there yet gives the default. A file that is there but unreadable stops the run (it is never replaced)."""
+    try:
+        with open(os.path.join(OUT, name), encoding="utf-8") as f: return json.load(f)
+    except FileNotFoundError:
+        return default
+
+
+def save(name, doc):
+    os.makedirs(OUT, exist_ok=True)
+    path = os.path.join(OUT, name); tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f: json.dump(doc, f, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
+    with open(tmp, encoding="utf-8") as f: json.load(f)
+    os.replace(tmp, path)
+
+
+def fmt(lg):
+    """League format from a Sleeper league object: [qb slots (2 = superflex or 2 QB), TE premium, teams, PPR, best ball]."""
+    rp = lg.get("roster_positions") or []; sc = lg.get("scoring_settings") or {}; st = lg.get("settings") or {}
+    qb = 2 if ("SUPER_FLEX" in rp or rp.count("QB") >= 2) else 1
+    return [qb, round(float(sc.get("bonus_rec_te") or 0), 2), int(lg.get("total_rosters") or 0), round(float(sc.get("rec") or 0), 2), int(st.get("best_ball") or 0)]
+
+
+def is_dynasty(lg, season):
+    st = lg.get("settings") or {}
+    return (str(lg.get("season")) == str(season) and int(st.get("type") or 0) == 2 and lg.get("sport", "nfl") == "nfl"
+            and lg.get("status") in ("in_season", "post_season", "complete", "drafting", "pre_draft") and 8 <= int(lg.get("total_rosters") or 0) <= 32)
+
+
+def trade_row(t, f):
+    """One completed trade -> [id, unix seconds, qb, tep, teams, ppr, best ball, sides]; side = [player ids, picks, FAAB received]."""
+    if t.get("type") != "trade" or t.get("status") != "complete": return None
+    rids = [r for r in (t.get("roster_ids") or [])]
+    if len(rids) < 2: return None
+    side = {r: [[], [], 0] for r in rids}
+    for pid, r in (t.get("adds") or {}).items():
+        if r in side: side[r][0].append(str(pid))
+    for p in (t.get("draft_picks") or []):
+        if p.get("owner_id") in side: side[p["owner_id"]][1].append(f"{p.get('season')}.{p.get('round')}")
+    for w in (t.get("waiver_budget") or []):
+        if w.get("receiver") in side: side[w["receiver"]][2] += int(w.get("amount") or 0)
+    sides = [[sorted(s[0]), sorted(s[1]), s[2]] for s in (side[r] for r in rids)]
+    if sum(1 for s in sides if s[0] or s[1] or s[2]) < 2: return None      # one-sided or empty: not a real swap
+    ts = int((t.get("status_updated") or t.get("created") or 0) / 1000)
+    return [str(t.get("transaction_id")), ts] + f + [sides]
+
+
+def main():
+    state = get("/state/nfl")
+    if not state or not state.get("league_season"):
+        sys.exit("Sleeper state not readable; nothing written")
+    season = str(state["league_season"]); week = int(state.get("week") or 0)
+    stype = state.get("season_type")
+    # regular season: this week and last. NFL playoffs (same league season, Sleeper's week restarts): week 1 and the last weeks,
+    # and a new league is back-filled over all 18. Off / pre season: week 1, where Sleeper files offseason moves.
+    rounds = sorted({max(1, week), max(1, week - 1)}) if stype == "regular" else [1, 17, 18] if stype == "post" else [1]
+    last_round = max(rounds) if stype != "post" else 18
+    leagues = load("leagues.json", {})          # id -> {f: format, s: season, a: date added, b: 1 once back-filled}
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    budget_ok = lambda: time.time() - T0 < MINUTES * 60
+
+    # 1. seeds
+    for lid in SEEDS:
+        if lid not in leagues:
+            lg = get(f"/league/{lid}")
+            if lg and is_dynasty(lg, season): leagues[lid] = {"f": fmt(lg), "s": season, "a": today}
+    # 2. discovery: managers of a random sample of known leagues -> their other dynasty leagues this season
+    cur = [l for l, v in leagues.items() if v.get("s") == season]
+    room = min(NEW_PER_RUN, MAX_LEAGUES - len(cur)); found = {}
+    if room > 0:
+        src = random.sample(sorted(leagues), min(SAMPLE, len(leagues)))
+        with ThreadPoolExecutor(4) as ex: ulists = list(ex.map(lambda l: get(f"/league/{l}/users") or [], src))
+        uids = sorted({str(u.get("user_id")) for ul in ulists for u in ul if u.get("user_id")}); random.shuffle(uids)
+        for i in range(0, len(uids), 8):
+            if len(found) >= room or not budget_ok(): break
+            with ThreadPoolExecutor(4) as ex: res = list(ex.map(lambda u: get(f"/user/{u}/leagues/nfl/{season}") or [], uids[i:i + 8]))
+            for lgs in res:
+                for lg in lgs:
+                    lid = str(lg.get("league_id"))
+                    if lid not in leagues and lid not in found and is_dynasty(lg, season): found[lid] = {"f": fmt(lg), "s": season, "a": today}
+        for lid in list(found)[:room]: leagues[lid] = found[lid]
+    # 3. transactions: whole season for leagues not back-filled yet, else the current and previous week
+    # Least recently read first (never-read first, ties shuffled), each league's weeks together, so a run that hits the time
+    # limit leaves the freshest leagues for next time instead of the same ones every day.
+    order = [l for l, v in leagues.items() if v.get("s") == season]; random.shuffle(order); order.sort(key=lambda l: leagues[l].get("r", 0))
+    jobs = []
+    for lid in order:
+        for r in (range(1, last_round + 1) if not leagues[lid].get("b") else rounds): jobs.append((lid, r))
+    rows = {}; done = {}; failed = 0; skipped_n = 0; now = int(time.time())
+    def work(job):
+        lid, r = job
+        if not budget_ok(): return lid, r, None, True
+        return lid, r, get(f"/league/{lid}/transactions/{r}"), False
+    with ThreadPoolExecutor(4) as ex:
+        for lid, r, tx, skipped in ex.map(work, jobs):
+            if skipped: skipped_n += 1; done.setdefault(lid, []).append(False); continue
+            if tx is None: failed += 1; done.setdefault(lid, []).append(False); continue
+            done.setdefault(lid, []).append(True)
+            for t in tx:
+                row = trade_row(t, leagues[lid]["f"])
+                if row and row[1] > 0: rows[row[0]] = row
+    for lid, oks in done.items():
+        if all(oks): leagues[lid]["b"] = 1; leagues[lid]["r"] = now
+    tried = len(jobs) - skipped_n
+    if tried and failed > tried * 0.5:
+        sys.exit(f"{failed} of {tried} transaction calls failed; nothing written")
+    # 4. merge into month files (only ever adds)
+    by_month = {}
+    for row in rows.values(): by_month.setdefault(datetime.fromtimestamp(row[1], timezone.utc).strftime("%Y-%m"), []).append(row)
+    added = 0
+    for m, new in sorted(by_month.items()):
+        doc = load(f"{m}.json", {"fields": ["id", "t", "qb", "tep", "teams", "ppr", "bb", "sides"], "rows": []})
+        have = {r[0] for r in doc["rows"]}; fresh = [r for r in new if r[0] not in have]
+        if fresh:
+            doc["rows"] = sorted(doc["rows"] + fresh, key=lambda r: (r[1], r[0])); save(f"{m}.json", doc); added += len(fresh)
+    # 5. names: every player id in every saved month that has no name yet (so a failed lookup is retried next run).
+    #    The repo's own data/sleeper-names.json first; Sleeper's big player list (about 15 MB, 60 s allowed) only for the rest.
+    os.makedirs(OUT, exist_ok=True)   # a first run that finds no trades has not made the folder yet
+    names = load("names.json", {}); ids = set()
+    for fn in os.listdir(OUT):
+        if len(fn) == 12 and fn[4] == "-" and fn.endswith(".json"):
+            for r in load(fn, {"rows": []})["rows"]:
+                for s in r[7]: ids.update(s[0])
+    missing = ids - set(names)
+    if missing:
+        try:
+            with open(os.path.join(ROOT, "data", "sleeper-names.json"), encoding="utf-8") as f: local = (json.load(f) or {}).get("p") or {}
+        except (OSError, ValueError):
+            local = {}
+        for pid in list(missing):
+            x = local.get(pid)
+            if x and x[0]: names[pid] = [x[0], x[1] or "", x[2] or ""]; missing.discard(pid)
+        allp = get("/players/nfl", timeout=60) if missing else None
+        for pid in list(missing):
+            p = (allp or {}).get(pid)
+            if p: names[pid] = [((p.get("first_name") or "") + " " + (p.get("last_name") or "")).strip() or pid, p.get("position") or "", p.get("team") or ""]; missing.discard(pid)
+        save("names.json", names)
+    save("leagues.json", leagues)
+    months = {}
+    for fn in sorted(os.listdir(OUT)):   # month files only
+        if len(fn) == 12 and fn[4] == "-" and fn.endswith(".json"): months[fn[:7]] = len(load(fn, {"rows": []})["rows"])
+    save("index.json", {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "season": season, "week": week,
+                        "leagues": sum(1 for v in leagues.values() if v.get("s") == season), "trades": sum(months.values()), "months": months})
+    print(f"season {season} week {week}: {len(leagues)} leagues ({len(found)} found, {min(len(found), max(room, 0))} added), {len(jobs)} transaction calls "
+          f"({failed} failed, {skipped_n} left for next run), {added} new trades, {len(missing)} names missing, {sum(months.values())} total; {CALLS[0]} API calls in {time.time() - T0:.0f}s")
+
+
+if __name__ == "__main__":
+    main()
