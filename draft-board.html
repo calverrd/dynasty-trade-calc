@@ -282,7 +282,7 @@
       if (Object.keys(slotRid).length < N && CTX.slotByRid && Object.keys(CTX.slotByRid).length) {
         slotRid = {};
         Object.entries(CTX.slotByRid).forEach(([rid, s]) => { slotRid[s] = Number(rid); });
-        orderSrc = `projected order (standings + lottery odds, from the hub)${CTX.orderNote ? '; ' + CTX.orderNote : ''}`;
+        orderSrc = `projected order (${CTX.pk && CTX.pk.lot ? 'standings + lottery odds, from the hub' : "from the hub's League tab"})${CTX.orderNote ? '; ' + CTX.orderNote : ''}`;
       }
       if (Object.keys(slotRid).length < N) {
         // standalone fallback: worst record picks first
@@ -346,21 +346,50 @@
     const byMarket = (a, b) => ((b.val ?? b.est ?? -1) - (a.val ?? a.est ?? -1)) || (a.board ?? 9999) - (b.board ?? 9999) || (a.ord ?? 9999) - (b.ord ?? 9999) || tierIx(a.tier) - tierIx(b.tier) || a.name.localeCompare(b.name);
     // Estimated value before a class has KTC/FC values: what last year's rookies drafted at that NFL pick are worth now,
     // in this league's format (1QB or superflex). Per position, log(value) = a + b·log(pick), fit on draft_latest.json
-    // picks × ktc.json values. The projected pick is the consensus big-board rank; players outside it count as pick 160.
+    // picks × ktc.json values. The projected pick is the consensus big-board rank. (Dec 6) A prospect outside it is no longer
+    // pick 160 for everyone: the Nth one at a position (your board's order) gets the pick where last class's Nth player at
+    // that position after pick 100 went, and none once that list runs out (207 unranked prospects, ~47 such picks a year).
     let EST = null;   // { sf: {QB:[b,a],…}, oneqb: {…}, season, n }
     // vals: pos|key → [superflex value, 1QB value]
+    // (Dec 6) The fit counts every drafted QB/RB/WR/TE of last class: one with no listed value counts at the floor (the
+    // 2nd-percentile listed value) instead of being left out, which had made late picks look too valuable. Each
+    // position's slope is pulled toward the all-position slope, (n x own + 8 x shared) / (n + 8); the estimate is still
+    // capped at the class's top value at the position, and one scale factor makes the fitted class add up to its real
+    // total. late[pos] = last class's picks after 100 at the position, in order (see pool()).
     function fitEst(draft, vals) {
-      const out0 = {};
-      const pts = { QB: [], RB: [], WR: [], TE: [] };
+      const P4 = ['QB', 'RB', 'WR', 'TE'], rows = [];
       Object.entries(draft.picks || {}).forEach(([k, v]) => {
         const i = k.lastIndexOf('|'), pos = k.slice(i + 1), p = vals[`${pos}|${keyName(k.slice(0, i))}`];
-        if (p && pts[pos] && v.pick) pts[pos].push([Math.log(v.pick), Math.log(Math.max(1, p[0] || 1)), Math.log(Math.max(1, p[1] || 1))]);
+        if (POS[pos] && v.pick) rows.push({ pos, pick: v.pick, x: Math.log(v.pick), v: [(p && p[0]) || 0, (p && p[1]) || 0] });
       });
-      out0.max = {}; Object.entries(pts).forEach(([pos, a]) => { out0.max[pos] = { sf: Math.max(...a.map(r => Math.exp(r[1])), 0), oneqb: Math.max(...a.map(r => Math.exp(r[2])), 0) }; });
-      const line = (xs, ys) => { const n = xs.length, mx = xs.reduce((a, b) => a + b, 0) / n, my = ys.reduce((a, b) => a + b, 0) / n;
-        let sxy = 0, sxx = 0; xs.forEach((x, i) => { sxy += (x - mx) * (ys[i] - my); sxx += (x - mx) ** 2; }); const b = sxx ? sxy / sxx : 0; return [b, my - b * mx]; };
-      const out = Object.assign(out0, { sf: {}, oneqb: {}, season: draft.season, n: {} });
-      Object.entries(pts).forEach(([pos, a]) => { out.n[pos] = a.length; if (a.length >= 4) { out.sf[pos] = line(a.map(r => r[0]), a.map(r => r[1])); out.oneqb[pos] = line(a.map(r => r[0]), a.map(r => r[2])); } });
+      const out = { sf: {}, oneqb: {}, season: draft.season, n: {}, max: {}, late: {} };
+      P4.forEach(pos => {
+        const a = rows.filter(r => r.pos === pos);
+        out.n[pos] = a.length;
+        out.max[pos] = { sf: Math.max(0, ...a.map(r => r.v[0])), oneqb: Math.max(0, ...a.map(r => r.v[1])) };
+        out.late[pos] = a.map(r => r.pick).filter(p => p > 100).sort((x, y) => x - y);
+      });
+      ['sf', 'oneqb'].forEach((key, c) => {
+        const listed = Object.values(vals).map(p => p[c]).filter(v => v > 0).sort((x, y) => x - y);
+        if (!listed.length || !rows.some(r => r.v[c] > 0)) return;
+        const floor = listed[Math.floor(0.02 * (listed.length - 1))];
+        const y = r => Math.log(Math.max(1, r.v[c] > 0 ? r.v[c] : floor));
+        const st = {}; let SXY = 0, SXX = 0;
+        P4.forEach(pos => {
+          const a = rows.filter(r => r.pos === pos), n = a.length; if (!n) return;
+          const mx = a.reduce((t, r) => t + r.x, 0) / n, my = a.reduce((t, r) => t + y(r), 0) / n;
+          let sxy = 0, sxx = 0; a.forEach(r => { sxy += (r.x - mx) * (y(r) - my); sxx += (r.x - mx) ** 2; });
+          st[pos] = { n, mx, my, sxy, sxx }; SXY += sxy; SXX += sxx;
+        });
+        const shared = SXX ? SXY / SXX : 0, f = {};
+        P4.forEach(pos => { const s = st[pos]; if (!s || s.n < 4) return; const b = (s.n * (s.sxx ? s.sxy / s.sxx : shared) + 8 * shared) / (s.n + 8); f[pos] = [b, s.my - b * s.mx]; });
+        const fitted = s => rows.reduce((t, r) => { const q = f[r.pos]; return q ? t + Math.min(out.max[r.pos][key] || Infinity, s * Math.exp(q[1] + q[0] * r.x)) : t; }, 0);
+        const target = rows.reduce((t, r) => t + (f[r.pos] ? r.v[c] : 0), 0);
+        let lo = 0.5, hi = 2;
+        for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fitted(m) < target) lo = m; else hi = m; }
+        Object.keys(f).forEach(pos => { f[pos][1] += Math.log((lo + hi) / 2); });
+        out[key] = f;
+      });
       return out;
     }
     const ktcVals = ktc => { const m = {}; (ktc.players || []).forEach(p => { m[`${p.position}|${keyName(p.playerName)}`] = [p.superflexValues?.value, p.oneQBValues?.value]; }); return m; };
@@ -387,7 +416,12 @@
         const k = `${pos}|${keyName(name)}`;
         ent.set(k, Object.assign(ent.get(k) || { k, pos, name }, extra));
       };
-      if (PROS) PROS.pros.forEach((p, i) => { if (p.yr === M.season) { const bb = PROS.board[keyName(p.n)] ?? null; add(p.pos, p.n, { tier: p.tier, type: p.type, board: bb, ord: i + 1, est: estFor(p.pos, bb || 160) }); } });
+      const lateN = {};
+      if (PROS) PROS.pros.forEach((p, i) => { if (p.yr === M.season) {
+        const bb = PROS.board[keyName(p.n)] ?? null, late = bb ? null : (lateN[p.pos] = (lateN[p.pos] || 0) + 1);
+        const pk = bb || (EST && EST.late && EST.late[p.pos] && EST.late[p.pos][late - 1]) || null;
+        add(p.pos, p.n, { tier: p.tier, type: p.type, board: bb, ord: i + 1, est: pk ? estFor(p.pos, pk) : null, estPick: pk, late });
+      } });
       S.picks.forEach(p => add(p.metadata?.position, pickName(p), {}));
       // leagues whose draft also takes unrostered veterans (LFFL): every valued player not on a roster in this league
       if (CTX.vetPool && VALUES) Object.entries(VALUES).forEach(([k, v]) => {
@@ -500,7 +534,7 @@
       for (let s = 1; s <= M.N; s++) {
         const rid = M.slotRid[s]; if (rid == null) continue;
         const on = hl === rid, mine = rid === me;
-        chips.push(`<button data-hl="${rid}" aria-pressed="${on}" title="${esc(M.team[rid]?.tn || '')} · slot ${s} · ${count[rid] || 0} picks${tot[rid] != null ? ` · ${M.season} picks total ${Math.round(tot[rid]).toLocaleString()} (${VALUE_LABEL || 'value'})` : ''}" class="px-2 py-1 rounded-lg text-xs font-semibold border transition ${on ? 'bg-violet-600 border-violet-600 text-white' : mine ? 'border-violet-400 text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-900' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-violet-400'}">${s}. ${esc(short(name(rid), 16))} <span class="num opacity-70">${count[rid] || 0}</span>${tot[rid] != null ? ` <span class="num opacity-70">· ${fmtK(tot[rid])}</span>` : ''}</button>`);
+        chips.push(`<button data-hl="${rid}" aria-pressed="${on}" title="${esc(M.team[rid]?.tn || '')} · slot ${s} · ${count[rid] || 0} pick${count[rid] === 1 ? '' : 's'}${tot[rid] != null ? ` · ${M.season} picks total ${Math.round(tot[rid]).toLocaleString()} (${VALUE_LABEL || 'value'})` : ''}" class="px-2 py-1 rounded-lg text-xs font-semibold border transition ${on ? 'bg-violet-600 border-violet-600 text-white' : mine ? 'border-violet-400 text-violet-700 dark:text-violet-300 bg-white dark:bg-slate-900' : 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-200 hover:border-violet-400'}">${s}. ${esc(short(name(rid), 16))} <span class="num opacity-70">${count[rid] || 0}</span>${tot[rid] != null ? ` <span class="num opacity-70">· ${fmtK(tot[rid])}</span>` : ''}</button>`);
       }
       // teams that own picks but no slot (shouldn't happen, but traded-in orphans stay clickable)
       Object.keys(count).map(Number).filter(rid => !Object.values(M.slotRid).includes(rid)).forEach(rid => chips.push(`<button data-hl="${rid}" class="px-2 py-1 rounded-lg text-xs font-semibold border border-slate-300 dark:border-slate-700">${esc(name(rid))} ${count[rid]}</button>`));
@@ -609,7 +643,7 @@
       return `<div class="space-y-2 p-1">
         ${clock ? `<div class="rounded-lg bg-sky-600 text-white px-3 py-2 text-sm font-bold">On the clock: ${clock.label} · ${esc(name(clock.owner))}</div>` : ''}
         <div class="flex flex-wrap gap-1.5">${pills.map(pill).join('')}</div>
-        <div class="text-[10px] text-slate-500 dark:text-slate-400">Value · Elite / Starter / Bust %${M.d ? '' : ' (~ = lottery average)'}</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400">Value · Elite / Starter / Bust %${!M.d && CTX.pk && CTX.pk.lot && ORD.mode === 'proj' ? ' (~ = lottery average)' : ''}</div>
         <div>${shown.map(row).join('') || '<div class="text-xs text-slate-500 py-2">No picks match.</div>'}</div>
       </div>`;
     }
@@ -620,7 +654,7 @@
       const starred = [...STARS].map(k => PL.all.get(k)).filter(Boolean).sort((a, b) => !!madeAt[a.k] - !!madeAt[b.k] || byMarket(a, b));
       const shown = OPT.more ? list : list.slice(0, 24);
       const fmt = CTX.sf ? 'superflex' : '1QB';
-      const est = `an estimate (~): what ${EST && EST.season} rookies drafted at his projected pick (consensus big board; pick 160 if unranked) are worth now in ${fmt}`;
+      const est = `an estimate (~): what ${EST && EST.season} rookies drafted at his projected pick (consensus big-board rank; outside the top 100, where last year's matching player at his position went) are worth now in ${fmt}`;
       const basis = PL.hasEst ? (PL.hasVal ? `${VALUE_LABEL || 'KTC'} value where it exists, otherwise ${est}; ties by your prospect board's order` : `${est}, since there are no ${M.season} rookie values yet; ties by your prospect board's order`)
         : PL.hasVal ? `${VALUE_LABEL || 'KTC'} value` : `your prospect board's order (no ${M.season} values or estimates yet)`;
       const btn = (k, v, t) => `<button data-opt="${k}" data-val="${v}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${OPT[k] === v ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${t}</button>`;
@@ -634,14 +668,14 @@
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>
           <div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[12.5px] font-semibold truncate">${esc(e.name)}</span>${at ? `<span class="shrink-0 px-1 rounded text-[9px] font-bold num ${mine ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}" title="Ghost pick: projected to go at ${at.label}${mine ? ' (your pick)' : ''}">${at.label}</span>` : ''}</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : esc(e.bucket || 'no model odds')}</div></div>
-          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick${e.board ? ' #' + e.board : ' (unranked: 160)'}` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
+          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? ' (consensus big board)' : ` (outside the top 100: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} outside the top 100 on your board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? e.hit + '% hit' : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
       rail.innerHTML = `<div class="flex items-baseline gap-2"><h2 class="text-sm font-extrabold">Best available</h2><span class="text-xs text-slate-500">${list.length}${OPT.pos !== 'ALL' ? ' ' + OPT.pos : ''}</span></div>
         <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">${OPT.sort === 'odds' ? 'Sorted by hit odds; # is still the market rank' : `Ranked by ${esc(basis)}`}. Hit % = the model's odds of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+): the Prospect Model for draft prospects, Year 2 odds (Years 2–3) once a player has 2+ NFL games. Pending = no big-board rank yet. Marks differ by position, so compare odds within a position.</p>
         <div class="flex flex-wrap gap-1 mt-2">${btn('sort', 'market', 'Market')}${btn('sort', 'odds', 'Hit odds')}<span class="w-2"></span>${CTX.vetPool ? btn('who', 'ALL', 'Everyone') + btn('who', 'ROOK', 'Rookies') + btn('who', 'VET', 'Veterans') + '<span class="w-2"></span>' : ''}${['ALL', 'QB', 'RB', 'WR', 'TE'].map(p => btn('pos', p, p === 'ALL' ? 'All' : p)).join('')}</div>
         ${CTX.vetPool ? '<p class="mt-1.5 text-[10.5px] text-slate-500 dark:text-slate-400">This league drafts unrostered veterans too: everyone valued and not on a roster here is in the pool (rosters as of the hub\'s last sync; players dropped mid-draft appear after the next sync).</p>' : ''}
-        ${OPT.sort === 'odds' && OPT.pos === 'ALL' ? '<p class="mt-1.5 text-[10.5px] leading-snug rounded bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 px-2 py-1">Each position uses its own hit line (QB 20+, RB 15+, WR 14+; TE 12+ for players named in Profile Buckets, 14+ for prospect-board odds). Pick a position to compare like with like.</p>' : ''}
+        ${OPT.sort === 'odds' && OPT.pos === 'ALL' ? '<p class="mt-1.5 text-[10.5px] leading-snug rounded bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 px-2 py-1">Each position uses its own hit line (QB 20+, RB 15+, WR 14+, TE 12+ at 1.5 TEP). Pick a position to compare like with like.</p>' : ''}
         <div class="mt-2">
           ${starred.length ? `<div class="text-[10.5px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 mt-1">★ Your targets (${starred.length})</div><div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${starred.map(row).join('')}</div><div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mt-2">Everyone else</div>` : '<p class="text-[10.5px] text-slate-400 mb-1">☆ Star 4–6 targets to pin them here (saved for this league).</p>'}
           ${shown.length ? `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${shown.map(row).join('')}</div>` : `<div class="text-xs text-slate-500 py-3">${PL.size ? 'Everyone in the pool has been drafted.' : `No ${M.season} player list yet. Prospects come from the Prospects tab; drafted players appear as picks are made.`}</div>`}
@@ -662,7 +696,7 @@
         : away === 0 ? `<b>${who} next pick: <span class="num">${next.label}</span></b> <span class="text-slate-500">(#${next.no})</span> · up first`
         : `<b>${who} next pick: <span class="num">${next.label}</span></b> <span class="text-slate-500">(#${next.no})</span> · <b class="num">${away}</b> pick${away === 1 ? '' : 's'} away`;
       const then = mine.slice(1, 4).map(c => c.label).join(', ');
-      // runout: Upside-or-better players at each position now, and how many the market-rank projection leaves at this pick
+      // runout: Contributor-or-better players at each position now, and how many the market-rank projection leaves at this pick
       const alerts = [];
       ['QB', 'RB', 'WR', 'TE'].forEach(pos => {
         const top = PL.avail.filter(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2);   // the rookie class, not the veteran pool
@@ -670,10 +704,10 @@
         const left = top.filter(e => !(G.at[e.k] && G.at[e.k].no < next.no));
         if (left.length <= 2) alerts.push({ pos, now: top.length, left });
       });
-      const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} Upside-or-better left now, ~${a.left.length} by ${next.label}` : 'Upside-or-better all gone'}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
+      const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} Contributor-or-better left now, ~${a.left.length} by ${next.label}` : 'Contributor-or-better all gone'}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
       box.innerHTML = `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">${head}${then ? `<span class="text-slate-500 text-xs">then ${then}</span>` : ''}</div>
         ${alerts.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5"><span class="text-[11px] font-bold text-slate-500">Tier runout:</span>${alerts.map(chip).join('')}</div>
-          <p class="text-[10.5px] text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are within position (Cornerstone / Elite / Upside), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">No position is projected to run out of Upside-or-better players before ${next.label}.</p>`}`;
+          <p class="text-[10.5px] text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">No position is projected to run out of Contributor-or-better players before ${next.label}.</p>`}`;
       box.classList.remove('hidden');
     }
     const pickName = p => [p.metadata?.first_name, p.metadata?.last_name].filter(Boolean).join(' ') || `Player ${p.player_id}`;
