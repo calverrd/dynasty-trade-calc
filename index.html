@@ -4868,6 +4868,25 @@
         if (nowP[x] != null && Math.abs(nowP[x]) >= 1) parts.push(`this-season lineup ${pc(nowP[x])}`);
         return `<div class="text-xs text-[#3d4652] dark:text-[#c3cad3]" title="Value: % of the bigger side gained (received − sent). 2 years: the same trade on 2-year values minus today's. Lineup: this side's starting lineup, after vs before (the plain % change; the score scales it by this league's weekly swing)."><strong>${mine ? 'Why' : `Why, for ${esc(nm[x])}`}:</strong> ${parts.join(' · ')}</div>`;
       })();
+      // (Dec 6) Four reads, kept apart, for the same side as the one-line "why" (yours, else the better side). Display only:
+      // Market = that line's value %; Hold = its 2-year number (age curves); This season = its lineup %; Hit = expected hits
+      // received minus sent (the Model read's Young core, same sideModelStats). Green / red past the thresholds the
+      // card already uses (fair range, 3%, 1%, 0.3 hits). Year 2-3 odds from an earlier rookie class are named: they are the
+      // frozen end-of-rookie-year numbers until the January rework.
+      const readStrip = (() => {
+        const x = whyX, cv0 = consVal[x], v = cv0.override ? cv0.median : val[x];
+        const sIn = sideModelStats(list[other(x)]), sOut = sideModelStats(list[x]), dH = sIn.yHits - sOut.yHits;
+        const stale = list[other(x)].concat(list[x]).map(e => P[e.id]).filter(p => p && !p.pick).filter(p => { const yo = youngOdds(p); return yo && yo.src === 'y2' && yo.L && yo.L.y && Y2IDX.season && yo.L.y.yr < Y2IDX.season; }).map(p => p.name);
+        const z = (n, eps) => Math.abs(n) < eps ? 0 : n;   // a hair under zero prints as +0.0, never −0.0
+        const pc = n0 => { const n = z(n0, 0.05); return `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(Math.abs(n) < 10 ? 1 : 0)}%`; };
+        const tone = (n, th) => Math.abs(n) < th ? 'text-[#3d4652] dark:text-[#c3cad3]' : n > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300';
+        const cell = (lbl, big, cls, sub, tip) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] px-2.5 py-1.5 min-w-0" title="${esc(tip)}"><div class="text-[10px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">${lbl}</div><div class="text-sm font-extrabold tabular-nums ${cls}">${big}</div><div class="text-[10px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">${sub}</div></div>`;
+        const cells = [cell('Market', pc(v), tone(v, st.fair + 1e-9), `value today · ${cv0.override ? 'median of the sources' : SRC_NM[st.src]}`, 'Who wins on price today: % of the bigger side gained (received − sent). Inside your fair range counts as even.'),
+          cell('Hold', pc(fut[x]), tone(fut[x], 3), 'change in that edge in 2 years · age curves', "Whose value lasts: the same trade on 2-year values minus today's. Players age on the position's curve; later picks move toward the next draft."),
+          cell('Hit', sIn.yN || sOut.yN ? `${z(dH, 0.05) >= 0 ? '+' : '−'}${Math.abs(z(dH, 0.05)).toFixed(1)}` : '—', sIn.yN || sOut.yN ? tone(dH, 0.3) : 'text-[#5d6672] dark:text-[#98a2ae]', sIn.yN || sOut.yN ? `expected hits · get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : 'no young players or picks in the deal', 'Who gets more likely starters: expected hits = hit odds added up for Years 0–3 players and rookie picks received, minus those sent (the Model read below). Veterans are not in this number.')];
+        if (nowP[x] != null) cells.push(cell('This season', pc(nowP[x]), tone(nowP[x], 1), `${mine ? 'your' : 'this side’s'} starting lineup, after vs before`, "This side's starting lineup after the trade vs before (long-term injuries left out)."));
+        return `<div class="mt-1.5"><div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-1"><strong>${mine ? 'For you' : esc(nm[x])}</strong>, ${cells.length === 4 ? 'four' : 'three'} separate reads (the call is scored mostly on Market and your timeline):</div><div class="grid grid-cols-2 ${cells.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5">${cells.join('')}</div>${stale.length ? `<div class="mt-1 text-[10px] text-amber-800 dark:text-amber-300">Hit uses last season's end-of-rookie-year odds for ${esc(stale.join(', '))}; those are being reworked, so read it loosely.</div>` : ''}</div>`;
+      })();
       // "What flips this": value the user's side would need, matched to a pick; acceptance cue when it's lopsided for them
       let youLine = '';
       if (mine) {
@@ -4931,7 +4950,7 @@
         </div>`;
       el.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0"><div class="text-[11px] uppercase tracking-wider font-bold text-blue-700 dark:text-blue-300">Would you take it? · Your verdict (value + fit)</div>
-          <div class="text-base sm:text-lg font-extrabold leading-snug">${bottom}</div>${whyLine}</div>
+          <div class="text-base sm:text-lg font-extrabold leading-snug">${bottom}</div>${readStrip}</div>
           ${pill ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold ${pill[2]}" title="${esc(pill[1])}">${pill[0]}</span>` : ''}
         </div>
         ${youLine}
@@ -8619,6 +8638,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 6', 'Calculator → Would you take it?: the one-line "Why" is now separate reads for your side. Market: who wins on price today. Hold: how that edge changes in 2 years on the age curves. Hit: expected hits you get minus those you give (each player\'s or pick\'s hit odds added up). This season: your starting lineup after vs before, when both teams are picked. Same numbers the card and the Model read already used, shown apart so a value win that ages badly or brings back long shots is easy to see. The Take it / Pass call is unchanged.'],
       ['Dec 6', 'Trades tab: the Trade chart and Trade calculator tabs are now one Trades tab with three views: Calculator, Value chart and Real trades. Real trades is the new searchable log of completed trades from public Sleeper dynasty leagues (player or pick, superflex / 1QB, TE premium, league size, how recent). It is a log, not a value source. The Real trades links on the trade card open it searched for that player.'],
       ['Dec 6', 'Matchups → Your lineup check now says how sure each start / sit call is. Every suggested change shows the projected gap and how often the higher projection has actually scored more at that gap, graded on 55,795 past calls from 2025 and 2026: about 52% under 1 point (a coin flip), 56% at 1–2, 59% at 2–3, 64% at 3–4, 67% at 4–6. New Close calls line: bench players within a coin flip of a starter, so you know where your own read matters more than the projection.'],
       ['Dec 6', 'Calculator → Would you take it?: new "Worth knowing (not scored)" lines for the players each side receives (worth 1,500+). This season\'s rookies: Year 2–3 hit odds now, what they were before the draft or four team games ago when they moved 15+ points, and the rookie pick closest to his price. Rebuilding side: players whose value the age curve cuts to 90% or less in 2 years. Role: RBs listed second or lower on the depth chart, under 50% of snaps over the last 4 games, 2+ team games missed, or not played in the team\'s last 2+ games. Plus a Real trades link per player to the new trade log. These are facts only: scores, verdicts and Trade Finder results are unchanged.'],
