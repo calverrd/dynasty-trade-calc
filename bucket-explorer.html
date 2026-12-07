@@ -4045,7 +4045,7 @@
     const wrmS = (p = WRM.pos) => WRM.store[p] || (WRM.store[p] = { data: null, rows: [], byKey: new Map(), loading: null, failed: false });
     Object.defineProperties(WRM, { data: { get: () => wrmS().data }, rows: { get: () => wrmS().rows }, byKey: { get: () => wrmS().byKey }, failed: { get: () => wrmS().failed } });
     const WRM_TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
-    const WRM_CLS = { 'Blue Chip': 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', Cornerstone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', Contributor: 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', Upside: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', Longshot: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' };
+    const WRM_CLS = { 'Blue Chip': 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', Cornerstone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', Contributor: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', Upside: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', Longshot: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' };
     const WRM_B2S = [10, 12, 14, 16, 18, 20];
     const WRM_BASE = {
       WR: { file: 'wr', off: 0, head: 14, second: 12, marks: [10, 12, 14, 16, 18, 20], b2m: WRM_B2S, unit: 'PPR', lastB2: 2023, badge: 'Draft capital + early breakout', eg: 'Cornerstone, Tyson',
