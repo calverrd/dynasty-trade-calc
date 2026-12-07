@@ -1,31 +1,32 @@
 {
  "season": 2027,
  "updated": "2026-12-04",
- "source": "NFL Mock Draft Database consensus big board (top 100, via the Prospects tab, Nov 24, 2026); RBs not on it keep the Prospects tab's order",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-07; RBs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "Jadan Baugh",
-   "rank": 25,
+   "rank": 14,
    "rank_src": "consensus"
   },
   {
    "name": "J'Koby Williams",
-   "rank": null
+   "rank": 196,
+   "rank_src": "consensus"
   },
   {
    "name": "Wayshawn Parker",
-   "rank": 97,
+   "rank": 106,
    "rank_src": "consensus"
   },
   {
    "name": "Ahmad Hardy",
-   "rank": 86,
+   "rank": 52,
    "rank_src": "consensus"
   },
   {
    "name": "Kewan Lacy",
-   "rank": 57,
+   "rank": 49,
    "rank_src": "consensus"
   },
   {
@@ -34,12 +35,13 @@
   },
   {
    "name": "Dylan Riley",
-   "rank": 95,
+   "rank": 171,
    "rank_src": "consensus"
   },
   {
    "name": "Antwan Raymond",
-   "rank": null
+   "rank": 138,
+   "rank_src": "consensus"
   },
   {
    "name": "Turbo Richard",
@@ -47,7 +49,7 @@
   },
   {
    "name": "Isaac Brown",
-   "rank": 92,
+   "rank": 93,
    "rank_src": "consensus"
   },
   {
@@ -68,7 +70,8 @@
   },
   {
    "name": "Cam Cook",
-   "rank": null
+   "rank": 188,
+   "rank_src": "consensus"
   },
   {
    "name": "Chauncey Bowens",
@@ -76,11 +79,13 @@
   },
   {
    "name": "DeSean Bishop",
-   "rank": null
+   "rank": 157,
+   "rank_src": "consensus"
   },
   {
    "name": "Wayne Knight",
-   "rank": null
+   "rank": 175,
+   "rank_src": "consensus"
   },
   {
    "name": "Rodney Fields Jr",
@@ -88,27 +93,33 @@
   },
   {
    "name": "Mark Fletcher Jr",
-   "rank": null
+   "rank": 129,
+   "rank_src": "consensus"
   },
   {
    "name": "Fluff Bothwell",
-   "rank": null
+   "rank": 224,
+   "rank_src": "consensus"
   },
   {
    "name": "Nate Frazier",
-   "rank": null
+   "rank": 86,
+   "rank_src": "consensus"
   },
   {
    "name": "Justice Haynes",
-   "rank": null
+   "rank": 134,
+   "rank_src": "consensus"
   },
   {
    "name": "LJ Martin",
-   "rank": null
+   "rank": 91,
+   "rank_src": "consensus"
   },
   {
    "name": "Jamal Roberts",
-   "rank": null
+   "rank": 184,
+   "rank_src": "consensus"
   },
   {
    "name": "Adam Mohammed",
@@ -128,7 +139,8 @@
   },
   {
    "name": "Daylan Smothers",
-   "rank": null
+   "rank": 169,
+   "rank_src": "consensus"
   },
   {
    "name": "Kendrick Raphael",
@@ -236,7 +248,8 @@
   },
   {
    "name": "Raleek Brown",
-   "rank": null
+   "rank": 132,
+   "rank_src": "consensus"
   },
   {
    "name": "Tre Wisner",
@@ -252,7 +265,8 @@
   },
   {
    "name": "Keyjuan Brown",
-   "rank": null
+   "rank": 216,
+   "rank_src": "consensus"
   },
   {
    "name": "Malachi Hosley",

@@ -1,12 +1,12 @@
 {
  "season": 2027,
  "updated": "2026-12-04",
- "source": "NFL Mock Draft Database consensus big board (top 100, via the Prospects tab, Nov 24, 2026); QBs not on it keep the Prospects tab's order",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-07; QBs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "CJ Carr",
-   "rank": 7,
+   "rank": 9,
    "rank_src": "consensus"
   },
   {
@@ -15,11 +15,12 @@
   },
   {
    "name": "Julian Sayin",
-   "rank": null
+   "rank": 97,
+   "rank_src": "consensus"
   },
   {
    "name": "Drew Mestemaker",
-   "rank": 3,
+   "rank": 6,
    "rank_src": "consensus"
   },
   {
@@ -36,7 +37,7 @@
   },
   {
    "name": "Darian Mensah",
-   "rank": 9,
+   "rank": 18,
    "rank_src": "consensus"
   },
   {
@@ -53,16 +54,18 @@
   },
   {
    "name": "Sam Leavitt",
-   "rank": null
+   "rank": 151,
+   "rank_src": "consensus"
   },
   {
    "name": "Dante Moore",
-   "rank": 23,
+   "rank": 21,
    "rank_src": "consensus"
   },
   {
    "name": "Conner Weigman",
-   "rank": null
+   "rank": 234,
+   "rank_src": "consensus"
   },
   {
    "name": "Gio Lopez",
@@ -91,30 +94,33 @@
   },
   {
    "name": "CJ Bailey",
-   "rank": null
+   "rank": 197,
+   "rank_src": "consensus"
   },
   {
    "name": "Trinidad Chambliss",
-   "rank": 21,
+   "rank": 30,
    "rank_src": "consensus"
   },
   {
    "name": "Aidan Chiles",
-   "rank": null
+   "rank": 205,
+   "rank_src": "consensus"
   },
   {
    "name": "Brendan Sorsby",
-   "rank": 85,
+   "rank": 110,
    "rank_src": "consensus"
   },
   {
    "name": "Jayden Maiava",
-   "rank": 64,
+   "rank": 104,
    "rank_src": "consensus"
   },
   {
    "name": "Austin Simmons",
-   "rank": null
+   "rank": 29,
+   "rank_src": "consensus"
   },
   {
    "name": "Ethan Grunkemeyer",
@@ -126,7 +132,8 @@
   },
   {
    "name": "Josh Hoover",
-   "rank": null
+   "rank": 206,
+   "rank_src": "consensus"
   },
   {
    "name": "Marcus Stokes",
@@ -134,7 +141,7 @@
   },
   {
    "name": "LaNorris Sellers",
-   "rank": 32,
+   "rank": 56,
    "rank_src": "consensus"
   },
   {
@@ -171,11 +178,13 @@
   },
   {
    "name": "DJ Lagway",
-   "rank": null
+   "rank": 202,
+   "rank_src": "consensus"
   },
   {
    "name": "Drake Lindsey",
-   "rank": null
+   "rank": 258,
+   "rank_src": "consensus"
   },
   {
    "name": "Micah Alejado",
@@ -183,7 +192,8 @@
   },
   {
    "name": "Nico Iamaleava",
-   "rank": null
+   "rank": 209,
+   "rank_src": "consensus"
   },
   {
    "name": "JJ Kohl",

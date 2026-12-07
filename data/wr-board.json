@@ -1,7 +1,7 @@
 {
  "season": 2027,
  "updated": "2026-11-24",
- "source": "NFL Mock Draft Database consensus big board (top 100, via the Prospects tab, Nov 24, 2026); WRs not on it are Pending in the Prospect Models (no odds until ranked)",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-07; WRs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = overall consensus big-board rank; null = not in the consensus top 100. Edit this file to re-grade the class; the WR model workflow picks it up the same day.",
  "wr": [
   {
@@ -30,7 +30,7 @@
   },
   {
    "name": "Ryan Coleman-Williams",
-   "rank": 36,
+   "rank": 60,
    "rank_src": "consensus"
   },
   {
@@ -39,7 +39,8 @@
   },
   {
    "name": "Mike Matthews",
-   "rank": null
+   "rank": 144,
+   "rank_src": "consensus"
   },
   {
    "name": "Jeremiah McClellan",
@@ -71,7 +72,7 @@
   },
   {
    "name": "Bryant Wesco Jr",
-   "rank": 91,
+   "rank": 79,
    "rank_src": "consensus"
   },
   {
@@ -84,7 +85,8 @@
   },
   {
    "name": "Jordan Faison",
-   "rank": null
+   "rank": 128,
+   "rank_src": "consensus"
   },
   {
    "name": "Joseph Williams",
@@ -96,15 +98,18 @@
   },
   {
    "name": "Braylon Staley",
-   "rank": null
+   "rank": 244,
+   "rank_src": "consensus"
   },
   {
    "name": "Griffin Wilde",
-   "rank": null
+   "rank": 165,
+   "rank_src": "consensus"
   },
   {
    "name": "Carlos Hernandez",
-   "rank": null
+   "rank": 156,
+   "rank_src": "consensus"
   },
   {
    "name": "Anthony Evans III",
@@ -144,7 +149,8 @@
   },
   {
    "name": "Tre Richardson",
-   "rank": null
+   "rank": 142,
+   "rank_src": "consensus"
   },
   {
    "name": "Jackson Harris",
@@ -168,7 +174,8 @@
   },
   {
    "name": "TJ Moore",
-   "rank": null
+   "rank": 145,
+   "rank_src": "consensus"
   },
   {
    "name": "Jacory Barney Jr",
@@ -176,7 +183,8 @@
   },
   {
    "name": "Duce Robinson",
-   "rank": null
+   "rank": 135,
+   "rank_src": "consensus"
   },
   {
    "name": "Sean Wilson",
@@ -184,7 +192,8 @@
   },
   {
    "name": "Que'Sean Brown",
-   "rank": null
+   "rank": 243,
+   "rank_src": "consensus"
   },
   {
    "name": "Beau Sparks",
@@ -196,7 +205,8 @@
   },
   {
    "name": "Kenny Johnson",
-   "rank": null
+   "rank": 253,
+   "rank_src": "consensus"
   },
   {
    "name": "Micahi Danzy",
@@ -220,7 +230,8 @@
   },
   {
    "name": "Devin McCuin",
-   "rank": null
+   "rank": 222,
+   "rank_src": "consensus"
   },
   {
    "name": "Yamir Knight",
@@ -252,11 +263,13 @@
   },
   {
    "name": "Omarion Miller",
-   "rank": null
+   "rank": 118,
+   "rank_src": "consensus"
   },
   {
    "name": "Isaiah Sategna III",
-   "rank": null
+   "rank": 166,
+   "rank_src": "consensus"
   },
   {
    "name": "Braden Pegan",
@@ -276,7 +289,8 @@
   },
   {
    "name": "Ian Strong",
-   "rank": null
+   "rank": 210,
+   "rank_src": "consensus"
   },
   {
    "name": "Micah Hudson",
@@ -284,11 +298,13 @@
   },
   {
    "name": "DeAndre Moore Jr",
-   "rank": null
+   "rank": 257,
+   "rank_src": "consensus"
   },
   {
    "name": "Cooper Barkate",
-   "rank": null
+   "rank": 119,
+   "rank_src": "consensus"
   },
   {
    "name": "Chauncy Cobb",
@@ -300,7 +316,8 @@
   },
   {
    "name": "Nyck Harbor",
-   "rank": null
+   "rank": 146,
+   "rank_src": "consensus"
   },
   {
    "name": "Parker Livingstone",
