@@ -418,10 +418,10 @@
       };
       const lateN = {};
       if (PROS) PROS.pros.forEach((p, i) => { if (p.yr === M.season) {
-        // the rank the models were graded at, so this tab, Prospects and Profile Buckets agree; the
-        // board scraped from prospects.html is the fallback for a player the models have no row for
+        // the rank the models were graded at: the one place a consensus rank lives, so this tab, Prospects
+        // and Profile Buckets cannot disagree
         const mb = MODEL_DB[`${p.pos}|${keyName(p.n)}`];
-        const bb = (mb && mb.yr === M.season && mb.bd != null ? mb.bd : PROS.board[keyName(p.n)]) ?? null,
+        const bb = (mb && mb.yr === M.season && mb.bd != null ? mb.bd : null),
           late = bb ? null : (lateN[p.pos] = (lateN[p.pos] || 0) + 1);
         const pk = bb || (EST && EST.late && EST.late[p.pos] && EST.late[p.pos][late - 1]) || null;
         add(p.pos, p.n, { tier: p.tier, type: p.type, board: bb, ord: i + 1, est: pk ? estFor(p.pos, pk) : null, estPick: pk, late });
@@ -783,13 +783,12 @@
       $('#status').textContent = S.paused ? `Live · auto-sync off · ${ago}s ago` : `● Live · synced ${ago}s ago`;
     }, 1000);
 
-    // the prospect list comes from the Prospects tab's page; its BOARD is only the fallback for ranks now
+    // the prospect list comes from the Prospects tab's page; every consensus rank comes from the model files
     fetch(`./prospects.html?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
-      const d = t.match(/const D = (\{.*?\});\n/s), b = t.match(/const BOARD = (\{.*?\});/s);
+      const d = t.match(/const D = (\{.*?\});\n/s);
       if (!d) return;
-      const D = JSON.parse(d[1]), board = {};
-      if (b) Object.entries(JSON.parse(b[1])).forEach(([n, r]) => { board[keyName(n)] = r; });
-      PROS = { pros: D.pros || [], stats: D.stats || [], board };
+      const D = JSON.parse(d[1]);
+      PROS = { pros: D.pros || [], stats: D.stats || [] };
       render();
     }).catch(() => {});
     Promise.all([fetch(`./draft_latest.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)), fetch(`./ktc.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null))])

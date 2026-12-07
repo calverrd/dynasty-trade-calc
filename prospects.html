@@ -85,8 +85,7 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const ORDER = ['QB', 'RB', 'WR', 'TE'];
     const SEASON = Math.max(...D.pros.map(p => p.yr));   // the class the page is about
-    const BOARD = {"jeremiah smith": 1, "drew mestemaker": 3, "cj carr": 7, "charlie becker": 8, "darian mensah": 9, "arch manning": 16, "cam coleman": 17, "nick marsh": 19, "trinidad chambliss": 21, "dante moore": 23, "jadan baugh": 25, "treydez green": 26, "jamari johnson": 29, "jackson harris": 30, "lanorris sellers": 32, "ryan coleman williams": 36, "reed harris": 40, "kj duff": 41, "luke reynolds": 48, "kewan lacy": 57, "jayden maiava": 64, "deuce alexander": 65, "ryan wingo": 71, "wyatt young": 76, "brendan sorsby": 85, "ahmad hardy": 86, "junior sherrill": 87, "bryant wesco": 91, "isaac brown": 92, "dylan riley": 95, "amare thomas": 96, "wayshawn parker": 97, "mario craver": 99};
-    let BOARD_DATE = 'Nov 24, 2026';   // replaced by the model files' own board date once they load
+    let BOARD_DATE = '';   // the date of the board the models were graded at, read from the model files
     let DRAFT = null;
     // ---- Prospect Models (data/predraft-*.json): the same files the Profile Buckets tab and the hub badges read ----
     const PM = {};   // pos -> { d, cur: { name key: row }, hist: [settled rows], head, second, marks, tiers }
@@ -135,7 +134,7 @@
       D.pros.forEach(p => {
         const a = DRAFT && DRAFT.picks[nn(p.n) + '|' + p.pos];
         const mr = PM[p.pos] && PM[p.pos].cur[nn(p.n)];      // the rank the models were actually graded at
-        p.dcCons = mr && mr.bd != null ? mr.bd : (BOARD[nn(p.n)] || null); p.dcRd = null;
+        p.dcCons = mr && mr.bd != null ? mr.bd : null; p.dcRd = null;
         if (a) { p.dcPick = a.pick; p.dcRd = a.rd || null; p.dcSrc = 'drafted'; }
         else if (DRAFT) { p.dcPick = null; p.dcSrc = 'undrafted'; }
         else if (OV[okey(p)]) { p.dcPick = OV[okey(p)]; p.dcSrc = 'edit'; }
@@ -174,7 +173,7 @@
       }
       if (p.dcSrc === 'drafted' || p.dcSrc === 'proj') {
         const est = p.dcSrc === 'proj';
-        return `<div class="font-semibold tabular-nums whitespace-nowrap"${est ? ` title="Estimate: consensus big-board rank (${BOARD_DATE}); boards shift a lot before the April draft. Tap to change it."` : ''}>${btn(`${est ? '<span class="text-slate-400 font-normal">proj.</span> ' : ''}#${p.dcPick}`)}</div><div class="text-[10px] text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank}` : ''}${p.dcRank && est ? ' · ' : ''}${est ? 'est.' : p.dcRd ? `Rd ${p.dcRd}` : ''}</div>`;
+        return `<div class="font-semibold tabular-nums whitespace-nowrap"${est ? ` title="Estimate: consensus big-board rank${BOARD_DATE ? ` (${BOARD_DATE})` : ''}; boards shift a lot before the April draft. Tap to change it."` : ''}>${btn(`${est ? '<span class="text-slate-400 font-normal">proj.</span> ' : ''}#${p.dcPick}`)}</div><div class="text-[10px] text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank}` : ''}${p.dcRank && est ? ' · ' : ''}${est ? 'est.' : p.dcRd ? `Rd ${p.dcRd}` : ''}</div>`;
       }
       return `<div class="text-[10px] text-slate-400 whitespace-nowrap">${p.dcSrc === 'undrafted' ? 'Undrafted' : btn('No board slot')}</div>`;
     }
@@ -402,7 +401,7 @@
     Promise.all(Object.entries(FILES).map(([pos, f]) => fetch(`./data/predraft-${f}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.rows && d.model && d.tiers) pmLoad(pos, d); }).catch(() => {}))).then(() => {
       const bd = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.board).find(Boolean);
       if (bd) BOARD_DATE = bd;
-      const c = PM.WR && PM.WR.d.current; document.getElementById('srcNote').textContent = Object.keys(PM).length < 4 ? `Model files loaded for ${Object.keys(PM).join(', ') || 'no positions'}; the others show no odds.` : c ? `Model board date: ${c.board}. Page board: ${BOARD_DATE}.` : '';
+      const c = PM.WR && PM.WR.d.current; document.getElementById('srcNote').textContent = Object.keys(PM).length < 4 ? `Model files loaded for ${Object.keys(PM).join(', ') || 'no positions'}; the others show no odds.` : c ? `Consensus board: ${c.board}.` : '';
       render();
     });
     fetch(`./draft_latest.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
