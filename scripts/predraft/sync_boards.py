@@ -7,9 +7,11 @@ Names that the big board carries but our board files do not are listed, not adde
 his college production before the models can score him, and a nickname the board uses ("Hollywood Smothers"
 for Daylan Smothers) would otherwise look like a new player. ALIAS holds the ones already sorted out.
 
-This copies the overall rank into each board file's `rank` where it is empty. A rank someone typed in by hand is
-never overwritten. Ranks this script copied are tagged "rank_src": "consensus" and follow the board: updated when
-the consensus rank moves, cleared back to unranked (Pending) when a player drops off it. Each file's `updated` is
+Every player follows the board unless he is pinned: give him "pin": true and his rank is left exactly as typed,
+and the run prints who is pinned so a frozen rank is never a surprise. Everyone else is updated when the
+consensus rank moves and cleared back to unranked (Pending) when he drops off the board. Before Dec 2026 a bare
+rank with no "rank_src" was treated as a hand pin, which silently froze 13 WRs at ranks typed in November; a pin
+is now something you ask for rather than something you get by having edited the file once. Each file's `updated` is
 set to the board's date, because the models publish it as current.board and the pages show it as the board date.
 
 The Prospects tab and the Draft Board read every consensus rank out of data/predraft-*.json, which is graded from
@@ -66,18 +68,18 @@ def main():
         path = os.path.join(ROOT, "data", f"{pos}-board.json")
         b = json.load(open(path))
         lst = b.get("players") if "players" in b else b.get("wr", [])   # wr-board.json keeps its list under "wr"
-        added = []
-        cleared = []
+        added, cleared, pinned = [], [], []
         for p in lst:
             r = board.get(norm(p.get("name")))
-            if p.get("rank_src") == "consensus":   # a rank this script copied earlier: follow the board, or clear it
-                if r and int(r) != p.get("rank"):
+            if p.get("pin"):          # pinned by hand: the board never touches him, and the pin is printed so it is never silent
+                pinned.append(f"{p['name']} #{p.get('rank')}")
+                continue
+            if r:
+                if int(r) != p.get("rank"):
                     p["rank"] = int(r); added.append(f"{p['name']} #{r}")
-                elif not r:
-                    p["rank"] = None; p.pop("rank_src", None); cleared.append(p["name"])
-            elif r and not p.get("rank"):            # empty: copy it and mark it as synced (hand-typed ranks have no rank_src)
-                p["rank"] = int(r); p["rank_src"] = "consensus"
-                added.append(f"{p['name']} #{r}")
+                p["rank_src"] = "consensus"
+            elif p.get("rank") is not None:          # off the board now: back to unranked (Pending)
+                p["rank"] = None; p.pop("rank_src", None); cleared.append(p["name"])
         ranked = sum(1 for p in lst if p.get("rank"))
         # "updated" is what the models publish as current.board and the page shows as the board date, so it has to
         # move when the board does, even on a week when no rank changed
@@ -88,6 +90,8 @@ def main():
             json.dump(b, open(path, "w"), indent=1, ensure_ascii=False, allow_nan=False)
             open(path, "a").write("\n")
         print(f"{pos}: {len(added)} ranks added / updated, {len(cleared)} cleared, dated {b.get('updated')} ({ranked} ranked of {len(lst)})" + (": " + ", ".join(added[:8]) if added else ""))
+        if pinned:
+            print(f"     {len(pinned)} pinned by hand, left alone: " + ", ".join(pinned[:10]) + (f" (+{len(pinned) - 10} more)" if len(pinned) > 10 else ""))
         if raw:   # names the big board has that our file does not: a human call, never added automatically
             ours = {norm(x.get("name")) for x in lst}
             new = [x["n"] for x in raw.get("players", []) if x["pos"] == pos.upper() and norm(x["n"]) not in ours and norm(x["n"]) not in ALIAS]
