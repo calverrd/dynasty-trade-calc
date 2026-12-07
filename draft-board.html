@@ -333,11 +333,11 @@
     // ---------- Phase 2: player pool, Best Available, ghost picks ----------
     // (Dec 4) prospect-model tiers (data/predraft-*.json) replace the legacy profile tiers; the top three drive run alerts
     const TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
-    const MODEL_DB = {};   // pos|keyName -> { tier, odds, head, yr } (newest class wins)
+    const MODEL_DB = {};   // pos|keyName -> { tier, odds, head, yr, bd } (newest class wins)
     ['WR', 'RB', 'TE', 'QB'].forEach(pos => fetch(`./data/predraft-${pos.toLowerCase()}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (!d || !d.rows) return;
       const F = d.fields, ix = k => F.indexOf(k), oc = pos === 'WR' ? 'p14' : 'ph', head = pos === 'WR' ? 14 : d.head;
-      d.rows.forEach(a => { const k = `${pos}|${keyName(a[ix('n')])}`, yr = a[ix('yr')]; if (!MODEL_DB[k] || MODEL_DB[k].yr < yr) MODEL_DB[k] = { tier: a[ix('tier')], odds: a[ix(oc)], head, yr }; });
+      d.rows.forEach(a => { const k = `${pos}|${keyName(a[ix('n')])}`, yr = a[ix('yr')]; if (!MODEL_DB[k] || MODEL_DB[k].yr < yr) MODEL_DB[k] = { tier: a[ix('tier')], odds: a[ix(oc)], head, yr, bd: a[ix('bd')] }; });
       try { render(); } catch (e) { /* not ready */ }
     }).catch(() => {}));
     const tierIx = t => { const i = TIERS.indexOf(t); return i < 0 ? 9 : i; };
@@ -418,7 +418,11 @@
       };
       const lateN = {};
       if (PROS) PROS.pros.forEach((p, i) => { if (p.yr === M.season) {
-        const bb = PROS.board[keyName(p.n)] ?? null, late = bb ? null : (lateN[p.pos] = (lateN[p.pos] || 0) + 1);
+        // the rank the models were graded at, so this tab, Prospects and Profile Buckets agree; the
+        // board scraped from prospects.html is the fallback for a player the models have no row for
+        const mb = MODEL_DB[`${p.pos}|${keyName(p.n)}`];
+        const bb = (mb && mb.yr === M.season && mb.bd != null ? mb.bd : PROS.board[keyName(p.n)]) ?? null,
+          late = bb ? null : (lateN[p.pos] = (lateN[p.pos] || 0) + 1);
         const pk = bb || (EST && EST.late && EST.late[p.pos] && EST.late[p.pos][late - 1]) || null;
         add(p.pos, p.n, { tier: p.tier, type: p.type, board: bb, ord: i + 1, est: pk ? estFor(p.pos, pk) : null, estPick: pk, late });
       } });
@@ -654,7 +658,7 @@
       const starred = [...STARS].map(k => PL.all.get(k)).filter(Boolean).sort((a, b) => !!madeAt[a.k] - !!madeAt[b.k] || byMarket(a, b));
       const shown = OPT.more ? list : list.slice(0, 24);
       const fmt = CTX.sf ? 'superflex' : '1QB';
-      const est = `an estimate (~): what ${EST && EST.season} rookies drafted at his projected pick (consensus big-board rank; outside the top 100, where last year's matching player at his position went) are worth now in ${fmt}`;
+      const est = `an estimate (~): what ${EST && EST.season} rookies drafted at his projected pick (consensus big-board rank; with no board slot, where last year's matching player at his position went) are worth now in ${fmt}`;
       const basis = PL.hasEst ? (PL.hasVal ? `${VALUE_LABEL || 'KTC'} value where it exists, otherwise ${est}; ties by your prospect board's order` : `${est}, since there are no ${M.season} rookie values yet; ties by your prospect board's order`)
         : PL.hasVal ? `${VALUE_LABEL || 'KTC'} value` : `your prospect board's order (no ${M.season} values or estimates yet)`;
       const btn = (k, v, t) => `<button data-opt="${k}" data-val="${v}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${OPT[k] === v ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${t}</button>`;
@@ -668,7 +672,7 @@
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>
           <div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[12.5px] font-semibold truncate">${esc(e.name)}</span>${at ? `<span class="shrink-0 px-1 rounded text-[9px] font-bold num ${mine ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}" title="Ghost pick: projected to go at ${at.label}${mine ? ' (your pick)' : ''}">${at.label}</span>` : ''}</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : esc(e.bucket || 'no model odds')}</div></div>
-          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? ' (consensus big board)' : ` (outside the top 100: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} outside the top 100 on your board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
+          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? ' (consensus big board)' : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? e.hit + '% hit' : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
       rail.innerHTML = `<div class="flex items-baseline gap-2"><h2 class="text-sm font-extrabold">Best available</h2><span class="text-xs text-slate-500">${list.length}${OPT.pos !== 'ALL' ? ' ' + OPT.pos : ''}</span></div>
@@ -779,7 +783,7 @@
       $('#status').textContent = S.paused ? `Live · auto-sync off · ${ago}s ago` : `● Live · synced ${ago}s ago`;
     }, 1000);
 
-    // prospects list + big board come from the Prospects tab's page (one source of truth)
+    // the prospect list comes from the Prospects tab's page; its BOARD is only the fallback for ranks now
     fetch(`./prospects.html?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.text() : '')).then(t => {
       const d = t.match(/const D = (\{.*?\});\n/s), b = t.match(/const BOARD = (\{.*?\});/s);
       if (!d) return;
