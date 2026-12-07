@@ -16,6 +16,11 @@ on:
     branches: [main]
     paths: ["data/wr-board.json", "data/rb-board.json", "data/te-board.json", "data/qb-board.json", "data/rb-rs.csv", "data/qb-cs.csv"]
   workflow_dispatch:
+    inputs:
+      board_check:
+        description: "Only report what the big-board fetch parses; write nothing"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -47,7 +52,15 @@ jobs:
           key: wrm-${{ github.run_id }}
           restore-keys: wrm-
 
-      # copy the shared consensus big-board ranks (Prospects tab) into the QB / RB / TE boards; hand-typed ranks are kept
+      # refresh data/board-consensus.json from bigboard.cc (Mondays, or on a manual run; never on push, which
+      # this job's own commit of the board files would otherwise retrigger). It checks its own parse and
+      # leaves the committed board in place if anything looks wrong, so a layout change there cannot move our ranks.
+      - name: Refresh the consensus big board
+        if: github.event.schedule == '41 12 * * 1' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        run: python scripts/predraft/fetch_board.py . ${{ inputs.board_check && '--check' || '' }}
+
+      # copy the shared consensus big-board ranks into the QB / RB / TE / WR boards; hand-typed ranks are kept
       - name: Sync consensus ranks into the QB / RB / TE / WR boards
         continue-on-error: true
         run: python scripts/predraft/sync_boards.py .
@@ -67,7 +80,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json
+          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json data/board-consensus.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Prospect Models: re-grade ($(date -u +%F))"
           git pull --rebase origin main
