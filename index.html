@@ -138,6 +138,7 @@
           <a href="#calc" data-tab="calc" data-group="trade" class="tab-btn active px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Trades<span id="calcCount" class="hidden ml-1 px-1.5 rounded-full bg-emerald-600 text-white text-[10px] align-middle"></span></a>
           <a href="#league" data-tab="league" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">League</a>
           <a href="#stats" data-tab="stats" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Stats</a>
+          <a href="#report" data-tab="report" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Report</a>
           <a href="#scout" data-tab="scout" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Scout &amp; Waivers</a>
           <a href="#buckets" data-tab="buckets" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Profile Buckets</a>
           <a href="#rookies" data-tab="rookies" data-group="rookies" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Rookies</a>
@@ -212,7 +213,7 @@
             <select id="chartOwnerFilter"
               class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[190px] truncate cursor-pointer">
             </select>
-            <select id="chartStrat" title="Contender (C) / Rebuilder (R) tags, beta: dynasty rank vs redraft rank at the position, plus injury, age and Profile Bucket checks"
+            <select id="chartStrat" title="Contender (C) / Rebuilder (R) tags, beta: dynasty rank vs redraft rank at the position, plus injury, age and model-odds checks (prospect model before 2 NFL games, Year 2 odds after)"
               class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5 text-xs font-semibold max-w-[190px] truncate cursor-pointer">
               <option value="ALL">Strategy: All</option>
               <option value="cBUY">C: Buy</option>
@@ -742,6 +743,12 @@
         <iframe id="rbs-frame" data-src="./rookie-rb-tracker.html" title="Rookie RB Usage Tracker"
           class="w-full border-0 rounded-b-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
       </details>
+    </section>
+
+    <!-- ==================== TAB: REPORT (report.html, the Weekly Report; lazy iframe) ==================== -->
+    <section id="view-report" class="hidden">
+      <iframe id="report-frame" data-src="./report.html" title="Weekly Report"
+        class="w-full border-0 rounded-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
     </section>
 
     <!-- ==================== TAB: 2027 PROSPECTS (prospects.html, lazy iframe) ==================== -->
@@ -1784,6 +1791,21 @@
     var FRAME_TOKEN = Date.now().toString(36);
     function freshSrc(u) { return u + (u.includes('?') ? '&' : '?') + 'v=' + FRAME_TOKEN; }
 
+    // ---- Report iframe (Weekly Report) ----
+    function loadReportFrame() {
+      const fr = document.getElementById('report-frame');
+      if (!fr || fr.getAttribute('src')) return;
+      fr.addEventListener('load', () => { syncReportFrameTheme(); sendLeagueToFrames(); });
+      fr.src = freshSrc(fr.dataset.src);
+    }
+    function syncReportFrameTheme() {
+      const fr = document.getElementById('report-frame');
+      if (!fr || !fr.getAttribute('src')) return;
+      const dark = document.documentElement.classList.contains('dark');
+      try { fr.contentWindow.postMessage({ type: 'dtc-theme', theme: dark ? 'dark' : 'light' }, '*'); } catch (e) {}
+      try { fr.contentDocument.documentElement.classList.toggle('dark', dark); } catch (e) {}
+    }
+
     // ---- Prospects iframe ----
     function loadProsFrame() {
       const fr = document.getElementById('pros-frame');
@@ -1959,6 +1981,7 @@
       else if (e.data.frame === 'rbs') resizeRbsFrame(e.data.height);
       else if (e.data.frame === 'tes') resizeTesFrame(e.data.height);
       else if (e.data.frame === 'draft') { const fr = document.getElementById('draft-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
+      else if (e.data.frame === 'report') { const fr = document.getElementById('report-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
       else if (e.data.frame === 'pros') { const fr = document.getElementById('pros-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200) fr.style.height = `${n}px`; }
       else resizeBucketsFrame(e.data.height);
     });
@@ -1975,6 +1998,7 @@
       syncRbsFrameTheme();
       syncTesFrameTheme();
       syncProsFrameTheme();
+      syncReportFrameTheme();
       syncDraftFrameTheme();
       syncTradesFrameTheme();
       try { if (ROOKIE_TABS.includes(st.tab)) renderRookieOdds(); } catch (e) {}
@@ -2516,7 +2540,7 @@
         const playersPos = {};   // Profile Buckets: the same owners by position, so namesakes at other positions don't collide
         Object.entries(OWN).forEach(([pid, o]) => { const p = P[pid]; if (p && !p.pick) { players[normName(p.name)] = o; playersPos[`${p.pos}|${normName(p.name)}`] = o; } });
         const msg = { type: 'dtc-league', league: activeLeague.name || '', teams, players, playersPos, aliases: NAME_ALIASES };
-        ['rookies-frame', 'rbs-frame', 'tes-frame', 'buckets-frame'].forEach(id => {
+        ['rookies-frame', 'rbs-frame', 'tes-frame', 'buckets-frame', 'report-frame'].forEach(id => {
           const fr = document.getElementById(id);
           if (fr && fr.getAttribute('src') && fr.contentWindow) fr.contentWindow.postMessage(msg, location.origin);
         });
@@ -4105,7 +4129,7 @@
         // NFL games, a Blue Chip / Cornerstone prospect-model tier. A Year 1-3 player (QBs too) who already hit his headline
         // mark passes outright, whatever his pre-draft tier. Not in the 2020-25 backtest (that tested the bucket gate).
         const yo = youngOdds(p), hitE = !!(yo && yo.L && yo.L.early), mg = yo && (hitE || (yo.src === 'y2' ? yo.odds >= 50 : yo.src === 'pre' && ['Blue Chip', 'Cornerstone'].includes(yo.L.m.r.tier)));
-        const qWhy = mg ? (hitE ? `already hit ${yo.L.m.M.head}+ in Years 1-3` : yo.src === 'y2' ? (yo.L.y.s2on ? `${y2Lbl(yo.L.y)}, live through team game ${yo.L.y.s2_thru}` : `Year 2 odds ${Math.round(yo.odds)}% at ${yo.L.y.mark}+${yo.L.y.yr < Y2IDX.season ? `, set after his ${yo.L.y.yr} rookie year` : ''}`) : `${yo.L.m.r.tier} prospect tier`) : sg.includes('buy') ? 'WR BUY signal' : sg.includes('jump') ? 'Y2 JUMPED signal' : odds != null && odds >= 60 && !(yo && yo.L && yo.L.y && yo.L.y.s2on) ? `rookie odds ${odds}%` : '';
+        const qWhy = mg ? (hitE ? `already hit ${yo.L.m.M.head}+ in Years 1-3` : yo.src === 'y2' ? (yo.L.y.s2on ? `${y2Lbl(yo.L.y)}, live through team game ${yo.L.y.s2_thru}` : `Year 2 odds ${Math.round(yo.odds)}% at ${yo.L.y.mark}+${yo.L.y.yr < Y2IDX.season ? `, set after his ${yo.L.y.yr} rookie year` : ''}`) : `${yo.L.m.r.tier} prospect tier`) : sg.includes('buy') ? 'WR BUY signal' : sg.includes('jump') ? 'Y2 JUMPED signal' : odds != null && odds >= 60 && !(yo && yo.src === 'y2') ? `rookie odds ${odds}%` : '';
         const q = !!qWhy;
         // Rebuilder
         let r = 'HOLD', whyR = `Young core or fair price: ${rk}`, kr = '';
@@ -5934,7 +5958,6 @@
 
       const baseP = P[pId];
       const baseV = V[pId] || 0;
-      const baseB = getBucket(baseP);
       const myAssets = [
         ...(T[tKey].ids || []).filter(id => P[id] && id !== pId).map(id => ({ id, via: '' })),
         ...(T[tKey].pk || []).filter(([id]) => P[id]).map(([id, via]) => ({ id, via }))
@@ -5958,7 +5981,6 @@
           if (posF !== 'ALL' && cp.pos !== posF) return;
 
           const cV = V[cand.id] || 0;
-          const cb = getBucket(cp);
 
           // 1-for-1 match (within ~2× the Fair range)
           const ev1 = evalTrade([{ id: pId }], [cand]), gap1 = ev1.gapPct / 100;   // same grading as the calculator
@@ -8446,7 +8468,8 @@
       const th = (k, lbl, right) => `<th class="px-2 py-1.5 ${right ? 'text-right' : 'text-left'} text-[10px] font-bold uppercase tracking-wider ${sub} ${k ? 'cursor-pointer' : ''}" ${k ? `data-y2sort="${k}"` : ''}>${lbl}${Y2.sort === k ? ' ▾' : ''}</th>`;
       const body = rows.map(p => {
         const pv = prev(p), d = p.now != null && pv != null ? p.now - pv : null;
-        const now = p.now == null ? `<span class="${sub}">—</span>` : `<b class="${p.thin ? 'opacity-50' : ''}">${Math.round(p.now)}%</b>`;
+        const lv = p.s2 != null && p.s2_stage && p.s2_stage !== 'hold' ? `<div class="text-[10px] font-semibold whitespace-nowrap ${p.s2_stage === 'settled' || p.s2 >= 50 ? 'text-[#1f9e3a] dark:text-[#3fcf5a]' : p.s2 >= 25 ? 'text-amber-700 dark:text-amber-300' : 'text-[#d64545] dark:text-[#ef6b6b]'}" title="Live odds this season (the number the badges and the trade card use): ${p.s2_stage === 'settled' ? 'he hit the mark in Year 2' : `${Math.round(p.s2)}% ${p.s2_stage === 'y3' ? 'to finish this season at the mark' : p.s2_stage === 'offseason' ? 'for Year 3' : 'this year or next'}`}, on ${p.s2_ppg} PPG in ${p.s2_g} games through team game ${p.s2_thru}. The big number above it is where he stood at the end of his rookie year.">${p.s2_stage === 'settled' ? 'hit in Yr 2' : `live ${Math.round(p.s2)}%`}</div>` : '';
+        const now = p.now == null ? `<span class="${sub}">—</span>` : `<b class="${p.thin ? 'opacity-50' : ''}">${Math.round(p.now)}%</b>${lv}`;
         return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039] hover:bg-[#f6f7f9] dark:hover:bg-[#1d2229] cursor-pointer" data-y2open="${esc(p.gid)}">
           <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${esc(p.n)}</td>
           ${P.starter ? `<td class="px-2 py-1.5 text-right tabular-nums text-[#5d6672] dark:text-[#98a2ae] ${p.thin ? 'opacity-50' : ''}" title="Starter odds: chance of a ${P.starter}+ PPG season in Year 2 or 3">${p.now12 != null ? Math.round(p.now12) + '%' : '—'}</td>` : ''}
@@ -8691,6 +8714,9 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 6', 'New Report tab: a Weekly Report. The numbers are rebuilt every Tuesday; a short written column on what last week changed sits on top once it is written (the page says so when it is not in yet). The numbers: role risers and fallers (Role Forecast over the last 3 games against the rest of the season), expected-points leaders, who is running hot or cold against their workload, carries inside the 10 and end-zone targets, rookie and Year 2-3 odds on the move, and team pass-rate and pace trends. With a league loaded you can filter to your roster or to free agents. Each riser and faller shows an Expect next number: graded on 2019-2025, a flagged riser kept only about 43% of his points jump and a faller about 53% of his drop, so the page plans around that instead of the hot stretch. Hot players gave back about 72% of their extra points; cold players closed only about 26% of the gap.'],
+      ['Dec 6', 'Alignment pass. Rookies tabs: last year\'s class now shows this season\'s live odds under the end-of-rookie-year number. Rebuilder BUY: the old Game 4 rookie-odds signal no longer earns a BUY for any player who has Year 2 model odds (it was already off for second- and third-year players). CHEAP / PRICEY stay on the Game 4 odds: tested against the Year 2 model on 2020-2025 rookies, the old odds tracked later value changes at least as well, and the flags only run in Weeks 5-8.'],
+      ['Dec 6', 'Prospects tab: now uses the Prospect Models, the same tiers and odds as Profile Buckets (Blue Chip, Cornerstone, Contributor, Upside, Longshot), in place of the old type-and-tier bucket rates. Each prospect shows his model tier, his hit odds and the second mark. Prospects outside the consensus top 100 show Pending until you give them a pick. Changing a projected pick recalculates the odds with the model formula. The top table shows how each tier has done in past classes.'],
       ['Dec 6', 'Trade Idea Finder: the Rebuild goal now ranks ideas on Hold, how your edge changes in about 2 years on the age curves, instead of fixed age cutoffs (24 and under good, 28 and over bad). A 25-year-old RB and a 25-year-old WR no longer count the same. Picks keep their bonus. Every idea also shows a Hold chip next to Hit when the change is 3 points or more. Hold was tested on 2020-25 values: in even trades the side it favoured was ahead 59% of the time after a year and 64% after two.'],
       ['Dec 6', 'Trade Idea Finder: every idea now shows a Hit chip, the expected hits you get minus the ones you give (hover or tap for each player\'s and pick\'s odds). New goal, Chance at a Hit, ranks ideas that bring back more hit odds than you send, with extra credit for a player or pick at 30%+ or 50%+. It only reorders ideas the "Would you take it?" card already accepts, so price still has to work. Hit is still not part of the Take it / Pass score.'],
       ['Dec 6', 'Year 2–3 odds are now live. Second- and third-year WRs, RBs and TEs used to keep the odds set at the end of their rookie year; they now move with this season\'s games (RB / WR from team game 4, TE from game 8). Year 2 players show the chance of a hit this year or next; Year 3 players show "This season"; a player who hit in Year 2 shows "Hit in Year 2". The badges, the trade card\'s Hit read, the League young-core count and the Rebuilder BUY tags use the live number, and last year\'s rookie-odds signal no longer earns a BUY once a live number exists. The Rookies tab still shows each class\'s rookie-year odds. Trade scores and Take it / Pass calls are unchanged.'],
@@ -10297,9 +10323,9 @@
       });
     }
     function switchTab(tab) {
-      if (!['chart', 'calc', 'trades', 'league', 'stats', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(tab)) tab = 'calc';
+      if (!['chart', 'calc', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(tab)) tab = 'calc';
       st.tab = tab;
-      ['chart', 'calc', 'trades', 'league', 'stats', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].forEach(t => {
+      ['chart', 'calc', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].forEach(t => {
         const sec = document.getElementById(`view-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tab);
       });
@@ -10335,6 +10361,7 @@
       if (tab === 'rbs' && legacyOpen('rbs-frame')) loadRbsFrame();
       if (tab === 'tes' && legacyOpen('tes-frame')) loadTesFrame();
       if (tab === 'pros') loadProsFrame();
+      if (tab === 'report') loadReportFrame();
       if (tab === 'draft') loadDraftFrame();
       if (tab === 'league') loadTradeHistory();
       try { history.replaceState(null, '', `#${tab}`); } catch (e) {}
@@ -10928,7 +10955,7 @@
       wireEvents();
       loadFallbackDataset();
       const initialHash = (location.hash || '').replace('#', '');
-      switchTab(['chart', 'calc', 'trades', 'league', 'stats', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(initialHash) ? initialHash : 'calc');
+      switchTab(['chart', 'calc', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(initialHash) ? initialHash : 'calc');
       syncLiveSleeperAndFC(true);
     });
   })();

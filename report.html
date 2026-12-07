@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Weekly Report</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root { --bg:#f8fafc; --card:#fff; --line:#e2e8f0; --ink:#0f172a; --mute:#64748b; --soft:#f1f5f9; --up:#047857; --upbg:#d1fae5; --dn:#be123c; --dnbg:#ffe4e6; --am:#b45309; --ambg:#fef3c7; --vi:#6d28d9; --vibg:#ede9fe; --blue:#2563eb; --bluebg:#dbeafe; }
+    .dark { --bg:#020617; --card:#0f172a; --line:#1e293b; --ink:#f1f5f9; --mute:#94a3b8; --soft:#1e293b; --up:#34d399; --upbg:rgba(16,185,129,.15); --dn:#fb7185; --dnbg:rgba(244,63,94,.15); --am:#fbbf24; --ambg:rgba(245,158,11,.15); --vi:#a78bfa; --vibg:rgba(139,92,246,.18); --blue:#60a5fa; --bluebg:rgba(59,130,246,.18); }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font-family:'Montserrat',system-ui,-apple-system,sans-serif; font-size:14px; line-height:1.5; -webkit-font-smoothing:antialiased; }
+    main { max-width:1100px; margin:0 auto; padding:18px 12px 28px; }
+    h1 { font-size:20px; font-weight:800; margin:0; letter-spacing:-.01em; }
+    h2 { font-size:16px; font-weight:800; margin:0 0 2px; }
+    h3 { font-size:15px; font-weight:800; margin:0; }
+    p { margin:0; }
+    .mute { color:var(--mute); } .sm { font-size:12px; } .xs { font-size:11px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; }
+    section { margin-top:16px; }
+    .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    select, button { font:inherit; color:inherit; }
+    select { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; font-weight:600; font-size:13px; }
+    .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+    .seg button { background:var(--card); border:0; padding:6px 10px; font-size:12px; font-weight:700; cursor:pointer; }
+    .seg button[aria-pressed="true"] { background:#2563eb; color:#fff; }
+    button:focus-visible, select:focus-visible, summary:focus-visible { outline:2px solid #38bdf8; outline-offset:2px; }
+    .pill { display:inline-block; font-size:10px; font-weight:800; letter-spacing:.04em; padding:2px 7px; border-radius:999px; white-space:nowrap; background:var(--soft); color:var(--mute); }
+    .pill.up { background:var(--upbg); color:var(--up); } .pill.dn { background:var(--dnbg); color:var(--dn); } .pill.am { background:var(--ambg); color:var(--am); } .pill.vi { background:var(--vibg); color:var(--vi); } .pill.me { background:var(--bluebg); color:var(--blue); }
+    .art h2 { font-size:19px; line-height:1.25; }
+    .art .dek { color:var(--mute); margin-top:6px; }
+    .take { border-top:1px solid var(--line); margin-top:14px; padding-top:14px; }
+    .take .hd { display:flex; gap:8px; align-items:flex-start; justify-content:space-between; }
+    .take p { margin-top:8px; }
+    .grid { display:grid; gap:10px; grid-template-columns:1fr; margin-top:10px; }
+    @media (min-width:760px) { .grid { grid-template-columns:1fr 1fr; } .two { display:grid; grid-template-columns:1fr 1fr; gap:14px; } .two > * + * { margin-top:0 !important; } }
+    .two > * + * { margin-top:16px; }
+    .mv .top { display:flex; justify-content:space-between; gap:8px; align-items:flex-start; }
+    .mv .nm { font-weight:800; font-size:15px; }
+    .track { position:relative; height:8px; border-radius:999px; background:var(--soft); margin:8px 0 4px; }
+    .track i { position:absolute; top:0; bottom:0; border-radius:999px; }
+    .track b { position:absolute; top:-3px; width:2px; height:14px; background:var(--mute); }
+    .kv { display:flex; flex-wrap:wrap; gap:4px 14px; margin-top:6px; font-size:12px; }
+    .kv b { font-size:14px; }
+    .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+    .chips span { font-size:11px; background:var(--soft); border-radius:6px; padding:2px 6px; }
+    .note { margin-top:8px; font-size:13px; }
+    details.log { margin-top:8px; } details.log summary { cursor:pointer; font-size:12px; font-weight:700; color:var(--mute); }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th { text-align:right; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--mute); padding:5px 4px; border-bottom:1px solid var(--line); }
+    td { text-align:right; padding:6px 4px; border-bottom:1px solid var(--line); font-variant-numeric:tabular-nums; }
+    th:first-child, td:first-child { text-align:left; } tr:last-child td { border-bottom:0; }
+    td .n { font-weight:700; } td .t { color:var(--mute); font-size:11px; }
+    .pos { color:var(--up); font-weight:700; } .neg { color:var(--dn); font-weight:700; }
+    .more { margin-top:10px; width:100%; background:var(--soft); border:1px solid var(--line); border-radius:8px; padding:8px; font-size:12px; font-weight:700; cursor:pointer; }
+    .hint { font-size:12px; color:var(--mute); margin-top:2px; }
+    .banner { border:1px solid var(--line); background:var(--soft); border-radius:10px; padding:10px 12px; font-size:13px; }
+    details.how summary { cursor:pointer; font-weight:800; } details.how p { margin-top:8px; font-size:13px; }
+    a { color:var(--blue); } ul.src { margin:8px 0 0; padding-left:18px; font-size:12px; }
+    #jump button { font-size:11px; font-weight:700; background:var(--soft); border:1px solid var(--line); border-radius:999px; padding:4px 10px; cursor:pointer; }
+    .empty { font-size:12px; color:var(--mute); padding:8px 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Weekly Report</h1>
+      <p id="sub" class="hint">Loading&hellip;</p>
+      <div class="bar">
+        <label class="xs mute" for="ed">Edition</label>
+        <select id="ed" aria-label="Edition"></select>
+        <div id="ownSeg" class="seg" role="group" aria-label="Whose players" hidden>
+          <button type="button" data-own="all" aria-pressed="true">All</button>
+          <button type="button" data-own="me" aria-pressed="false">My roster</button>
+          <button type="button" data-own="fa" aria-pressed="false">Free agents</button>
+        </div>
+      </div>
+    </header>
+    <nav id="jump" class="chips" aria-label="Jump to a section" style="margin-top:10px" hidden></nav>
+    <div id="app"></div>
+  </main>
+  <script>
+    const $ = s => document.querySelector(s);
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const f1 = v => (v == null || isNaN(v) ? '–' : Number(v).toFixed(1));
+    const sg = v => (v > 0 ? '+' : '') + f1(v);
+    const pct = v => (v == null ? '–' : Math.round(v) + '%');
+    function normName(s) {
+      return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    }
+    const key = n => normName(n).replace(/[^a-z]/g, '');
+    let IDX = null, ED = null, ART = null, LEAGUE = null, OWNKEY = {};
+    const st = { own: 'all', xmode: 'season', open: {} };
+    const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', 'SELL HIGH': 'am', WATCH: 'am', HOLD: '', INJURY: 'vi' };
+    const pill = t => (t ? `<span class="pill ${TAG[t] || ''}">${esc(t)}</span>` : '');
+
+    // ---- league ownership from the hub ----
+    function setLeague(msg) {
+      LEAGUE = msg && msg.teams && msg.players ? msg : null; OWNKEY = {};
+      if (LEAGUE) {
+        Object.entries(LEAGUE.players).forEach(([n, o]) => { OWNKEY[n.replace(/[^a-z]/g, '')] = o; });
+        Object.entries(LEAGUE.aliases || {}).forEach(([a, b]) => { const ka = a.replace(/[^a-z]/g, ''), kb = b.replace(/[^a-z]/g, ''); if (OWNKEY[kb] && !OWNKEY[ka]) OWNKEY[ka] = OWNKEY[kb]; else if (OWNKEY[ka] && !OWNKEY[kb]) OWNKEY[kb] = OWNKEY[ka]; });
+      }
+      $('#ownSeg').hidden = !LEAGUE;
+      if (!LEAGUE) st.own = 'all';
+      render();
+    }
+    function own(n) { if (!LEAGUE) return null; const o = OWNKEY[key(n)]; return o ? (LEAGUE.teams[o] && LEAGUE.teams[o].me ? 'me' : 'other') : 'fa'; }
+    function ownOk(n) { if (!LEAGUE || st.own === 'all') return true; return own(n) === st.own; }
+    function ownPill(n, long) {
+      const o = own(n); if (!o) return '';
+      if (o === 'me') return ' <span class="pill me">YOU</span>';
+      if (o === 'fa') return ' <span class="pill up">FA</span>';
+      if (!long) return '';
+      const t = LEAGUE.teams[OWNKEY[key(n)]]; return t ? ` <span class="xs mute">${esc(t.n)}</span>` : '';
+    }
+    const who = (n, pos, tm) => `<span class="n">${esc(n)}</span>${ownPill(n)}<div class="t">${esc(pos)} &middot; ${esc(tm)}</div>`;
+    const none = '<div class="empty">Nobody on this list matches the filter.</div>';
+
+    // ---- sections ----
+    function article() {
+      if (!ART) return `<section><div class="banner">The written column for Week ${ED.week} is not in yet. Every number below is current through Week ${ED.recap}.</div></section>`;
+      const tk = (ART.takeaways || []).map((t, i) => `<div class="take"><div class="hd"><h3>${i + 1}. ${esc(t.h)}</h3>${pill(t.tag)}</div>${(t.p || []).map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('');
+      return `<section class="card art"><div class="xs mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Week ${ED.week} column</div><h2>${esc(ART.title)}</h2><p class="dek">${esc(ART.dek || '')}</p>${tk}</section>`;
+    }
+    function moverCard(m, dir) {
+      const note = ART && ART.notes && ART.notes[m.n], col = dir === 'up' ? 'var(--up)' : 'var(--dn)';
+      const lo = Math.min(m.was, m.now), hi = Math.max(m.was, m.now);
+      const log = `<details class="log"><summary>Last ${m.log.length} games</summary><table><thead><tr><th>Wk</th><th>Opp</th><th>Snap</th><th>Car</th><th>Tgt</th><th>Pts</th><th>XFP</th></tr></thead><tbody>${m.log.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}%</td><td>${r[3]}</td><td>${r[4]}</td><td>${f1(r[5])}</td><td>${f1(r[6])}</td></tr>`).join('')}</tbody></table></details>`;
+      return `<article class="card mv"><div class="top"><div><span class="nm">${esc(m.n)}</span>${ownPill(m.n, true)}<div class="xs mute">${esc(m.pos)} &middot; ${esc(m.tm)}${m.lim ? ' &middot; <span style="color:var(--vi);font-weight:700">under half his usual snaps last game</span>' : ''}</div></div>${note ? pill(note.tag) : ''}</div>
+        <div class="track" role="img" aria-label="Role score ${f1(m.was)} to ${f1(m.now)}"><i style="left:${lo}%;width:${Math.max(hi - lo, 1)}%;background:${col}"></i><b style="left:${m.was}%"></b></div>
+        <div class="kv"><span>Role <b>${Math.round(m.was)} &rarr; ${Math.round(m.now)}</b></span>${note && note.tag === 'OUT' ? '' : `<span>Expect next <b>${f1(m.exp)}</b> PPG</span>`}<span class="mute">last ${m.g_now}: ${f1(m.fp_now)} PPG on ${f1(m.xfp_now)} XFP</span></div>
+        ${m.why.length ? `<div class="chips">${m.why.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
+        ${note ? `<p class="note">${esc(note.t)}</p>` : ''}${log}</article>`;
+    }
+    function movers(dir) {
+      const nt = (ART && ART.notes) || {}, all = (ED[dir] || []).filter(m => ownOk(m.n)).map((m, i) => [m, i]).sort((a, b) => (nt[b[0].n] ? 1 : 0) - (nt[a[0].n] ? 1 : 0) || a[1] - b[1]).map(x => x[0]), k = 'mv' + dir, show = st.open[k] ? all : all.slice(0, 6), g = ED.graded || {};
+      const head = dir === 'up' ? ['Role risers', `Role score over his last 3 games against the rest of his season. Graded on ${g.seasons}: a flagged riser kept about ${g.up_kept}% of his points jump over his next games, so "Expect next" is the number to plan around, not his hot stretch. Players with a write-up are listed first.`]
+        : ['Role fallers', `Same test, other direction. A flagged faller kept about ${g.down_kept}% of his drop, and ${g.down_under}% scored under their season average afterward. Drops stick more than jumps.`];
+      return `<section><h2>${head[0]}</h2><p class="hint">${head[1]}</p>${all.length ? `<div class="grid">${show.map(m => moverCard(m, dir)).join('')}</div>` : none}${all.length > 6 ? `<button class="more" data-open="${k}">${st.open[k] ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}</section>`;
+    }
+    function moreNotes() {
+      if (!ART || !ART.notes) return '';
+      const on = new Set([...(ED.up || []), ...(ED.down || [])].map(m => m.n));
+      const rest = Object.entries(ART.notes).filter(([n]) => !on.has(n) && ownOk(n));
+      if (!rest.length) return '';
+      return `<section><h2>More notes</h2><div class="grid">${rest.map(([n, x]) => `<article class="card mv"><div class="top"><div><span class="nm">${esc(n)}</span>${ownPill(n, true)}</div>${pill(x.tag)}</div><p class="note">${esc(x.t)}</p></article>`).join('')}</div></section>`;
+    }
+    function xfp() {
+      const wk = st.xmode === 'week', rows = (wk ? ED.xfp_week : ED.xfp_season).map((r, i) => ({ i: i + 1, n: r[0], pos: r[1], tm: r[2], g: wk ? null : r[3], fp: wk ? r[3] : r[4], x: wk ? r[4] : r[5] })).filter(r => ownOk(r.n));
+      const show = st.open.xfp ? rows : rows.slice(0, 10);
+      const body = show.map(r => { const d = r.fp - r.x; return `<tr><td>${who(r.n, r.pos, r.tm)}</td><td class="mute">${r.i}</td><td><b>${f1(r.x)}</b></td><td>${f1(r.fp)}</td><td class="${d >= 0 ? 'pos' : 'neg'}">${sg(d)}</td></tr>`; }).join('');
+      return `<section class="card"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap"><h2>Expected points leaders</h2><div class="seg" role="group" aria-label="Expected points window"><button type="button" data-x="season" aria-pressed="${!wk}">Season, per game</button><button type="button" data-x="week" aria-pressed="${wk}">Week ${ED.recap}</button></div></div>
+        <p class="hint">XFP is what an average player scores on the same carries and targets (PPR). It measures workload, not talent.${wk ? '' : ` ${ED.min_games}+ games.`}</p>
+        ${rows.length ? `<table style="margin-top:8px"><thead><tr><th>Player</th><th>#</th><th>XFP</th><th>Pts</th><th>+/&minus;</th></tr></thead><tbody>${body}</tbody></table>` : none}${rows.length > 10 ? `<button class="more" data-open="xfp">${st.open.xfp ? 'Show top 10' : `Show all ${rows.length}`}</button>` : ''}</section>`;
+    }
+    function reg() {
+      const g = ED.graded || {};
+      const tb = L => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP/G</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td>${who(x[0], x[1], x[2])}</td><td class="mute">${x[3]}</td><td>${f1(x[4])}</td><td>${f1(x[5])}</td><td class="${d >= 0 ? 'pos' : 'neg'}">${sg(d)}</td></tr>`; }).join('')}</tbody></table>` : none; };
+      return `<section class="two"><div class="card"><h2>Running hot</h2><p class="hint">Scoring the most over their workload (10+ XFP a game). On ${g.seasons}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here. The sell-high list.</p>${tb(ED.hot)}</div>
+        <div class="card"><h2>Running cold</h2><p class="hint">Scoring the least for their workload. The rebound is weaker than people expect: this group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here. Buy the workload, not a full bounce.</p>${tb(ED.cold)}</div></section>`;
+    }
+    function scoring() {
+      if (!ED.i10) return '';
+      const tb = (L, h) => { const r = L.filter(x => ownOk(x[0])).slice(0, st.open.gl ? 15 : 8); return r.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Last 3 wks</th><th>${h}</th><th>Season</th></tr></thead><tbody>${r.map(x => `<tr><td>${who(x[0], x[1], x[2])}</td><td><b>${x[3]}</b></td><td>${x[4]}%</td><td class="mute">${x[5]}</td></tr>`).join('')}</tbody></table>` : none; };
+      return `<section class="two"><div class="card"><h2>Carries inside the 10</h2><p class="hint">Where rushing touchdowns come from. Share is of his team's running-back carries inside the 10 over the last 3 weeks.</p>${tb(ED.i10, 'RB share')}</div>
+        <div class="card"><h2>End-zone targets</h2><p class="hint">Targets thrown into the end zone. Share is of his team's end-zone targets over the last 3 weeks.</p>${tb(ED.ez || [], 'Team share')}</div></section><button class="more" data-open="gl">${st.open.gl ? 'Show top 8' : 'Show top 15'}</button>`;
+    }
+    function odds() {
+      const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
+      if (!(ED.rookies || []).length && !(ED.live || []).length) return '';
+      const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Yr 2' : x.stage === 'y2' ? ', Yr 2-3' : ' mark');
+      const row = (x, a, b) => { const d = b - a; return `<tr><td>${who(x.n, x.pos, lbl(x))}</td><td class="mute">${pct(a)}</td><td><b>${x.stage === 'settled' ? 'hit' : pct(b)}</b></td><td class="${d >= 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${Math.round(d)}</td></tr>`; };
+      return `<section class="two"><div class="card"><h2>Rookie odds on the move</h2><p class="hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<table style="margin-top:6px"><thead><tr><th>Rookie</th><th>4 gms ago</th><th>Now</th><th>Chg</th></tr></thead><tbody>${rk.map(x => row(x, x.ago4, x.now)).join('')}</tbody></table>` : none}</div>
+        <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number. Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
+    }
+    function teams() {
+      if (!ED.teams || !ED.teams.length) return '';
+      const T = ED.teams.map(t => ({ tm: t[0], pg: t[1], pg3: t[2], oe: t[3], oe3: t[4], d: t[4] - t[3], dp: t[2] - t[1] }));
+      const tb = (L, f) => `<table style="margin-top:6px"><thead><tr><th>Team</th><th>Season</th><th>Last 3</th><th>Chg</th></tr></thead><tbody>${L.map(t => `<tr><td><span class="n">${esc(t.tm)}</span></td>${f(t)}</tr>`).join('')}</tbody></table>`;
+      const oe = t => `<td class="mute">${sg(t.oe)}%</td><td><b>${sg(t.oe3)}%</b></td><td class="${t.d >= 0 ? 'pos' : 'neg'}">${sg(t.d)}</td>`, pg = t => `<td class="mute">${f1(t.pg)}</td><td><b>${f1(t.pg3)}</b></td><td class="${t.dp >= 0 ? 'pos' : 'neg'}">${sg(t.dp)}</td>`;
+      const by = (k, n) => [...T].sort((a, b) => b[k] - a[k]).slice(0, n), lo = (k, n) => [...T].sort((a, b) => a[k] - b[k]).slice(0, n);
+      return `<section class="card"><h2>Team trends</h2><p class="hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. Plays are offensive plays a game.</p>
+        <div class="two" style="margin-top:10px"><div><h3 class="sm">Throwing more</h3>${tb(by('d', 5), oe)}</div><div><h3 class="sm">Running more</h3>${tb(lo('d', 5), oe)}</div>
+        <div><h3 class="sm">More plays</h3>${tb(by('dp', 5), pg)}</div><div><h3 class="sm">Fewer plays</h3>${tb(lo('dp', 5), pg)}</div></div></section>`;
+    }
+    function how() {
+      const g = ED.graded || {}, m = g.mae || { up: [], down: [] };
+      const web = (ART && ART.sources || []).filter(s => /^https?:\/\//i.test(String(s && s[1] || '')));   // anything else (javascript:, data:) is shown as plain text, never a link
+      const src = web.length ? `<p><strong>News behind this week's column</strong></p><ul class="src">${web.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a></li>`).join('')}</ul>` : '';
+      return `<section class="card"><details class="how"><summary>How this is built and graded</summary>
+        <p><strong>The numbers</strong> are rebuilt every Tuesday from free play-by-play data. Nothing on this page is typed in by hand except the column at the top.</p>
+        <p><strong>Role score</strong> is the Role Forecast from the Stats tab: snap share, share of team carries, target share, air-yard share and points per game, scaled 0 to 100. A riser or faller moved at least 8 points between his last 3 games and his earlier games.</p>
+        <p><strong>Expect next</strong> answers &ldquo;how much of the change is real?&rdquo; It takes his earlier expected points and adds ${Math.round(100 * (ED.keep || {}).up)}% of the change for a riser or ${Math.round(100 * (ED.keep || {}).down)}% for a faller. Those shares were fitted on 2019&ndash;2022 and checked on 2023&ndash;2025, where the number missed by ${f1(m.up[0])} points a game for risers (season average: ${f1(m.up[1])}) and ${f1(m.down[0])} for fallers (season average: ${f1(m.down[1])}).</p>
+        <p><strong>Graded on ${esc(g.seasons)}:</strong> ${g.up_n} flagged risers kept ${g.up_kept}% of their jump and ${g.up_beat}% beat their own season average afterward. ${g.down_n} fallers kept ${g.down_kept}% of their drop. Hot players gave back ${g.hot_back}% of their extra points. Cold players closed ${g.cold_closed}% of their gap.</p>
+        <p><strong>The column</strong> is written from these numbers plus that week's injury and depth-chart news. It can be wrong where the news is still developing.</p>${src}</details></section>`;
+    }
+    function render() {
+      if (!ED) return;
+      const d = ED.built ? new Date(ED.built) : null;
+      $('#sub').textContent = `Week ${ED.week}, ${ED.season}: what Week ${ED.recap} changed. PPR scoring.${d && !isNaN(d) ? ' Numbers built ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '.' : ''}`;
+      document.querySelectorAll('#ownSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.own === st.own)));
+      const parts = [['Column', article()], ['Risers', movers('up')], ['Fallers', movers('down')], ['', moreNotes()], ['Expected points', xfp()], ['Hot and cold', reg()], ['Scoring chances', scoring()], ['Odds', odds()], ['Teams', teams()], ['', how()]];
+      $('#app').innerHTML = parts.map(([l, h], i) => (h ? `<div id="sec${i}">${h}</div>` : '')).join('');
+      $('#jump').innerHTML = parts.map(([l, h], i) => (l && h ? `<button type="button" data-jump="sec${i}">${l}</button>` : '')).join(''); $('#jump').hidden = false;
+    }
+    document.addEventListener('click', e => {
+      const j = e.target.closest('[data-jump]'); if (j) { const el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+      const o = e.target.closest('[data-own]'); if (o) { st.own = o.dataset.own; render(); return; }
+      const x = e.target.closest('[data-x]'); if (x) { st.xmode = x.dataset.x; st.open.xfp = false; render(); return; }
+      const m = e.target.closest('[data-open]'); if (m) { st.open[m.dataset.open] = !st.open[m.dataset.open]; render(); }
+    });
+
+    // ---- data ----
+    async function getJSON(u) { const r = await fetch(u, { cache: 'no-store' }); if (!r.ok) throw new Error(`${u}: ${r.status}`); return r.json(); }
+    async function loadEdition(e) {
+      ED = null; ART = null; st.open = {};
+      try {
+        const ed = await getJSON('./data/reports/' + e.file);
+        if (!ed || !Array.isArray(ed.xfp_season) || !Array.isArray(ed.up)) throw new Error('edition file is not in the expected shape');
+        let art = null;
+        if (e.article) { try { art = await getJSON('./data/reports/' + e.file.replace(/\.json$/, '.article.json')); if (!art || !art.title) art = null; } catch (err) { art = null; } }
+        ED = ed; ART = art; render();
+      } catch (err) { $('#sub').textContent = ''; $('#app').innerHTML = `<section><div class="banner">This edition could not be loaded (${esc(err.message)}). Try another edition or reload.</div></section>`; }
+    }
+    async function init() {
+      try {
+        IDX = await getJSON('./data/reports/index.json');
+        const eds = (IDX && IDX.editions) || [];
+        if (!eds.length) throw new Error('no editions yet');
+        $('#ed').innerHTML = eds.map((e, i) => `<option value="${i}">${e.season} Week ${e.week}${e.article ? '' : ' (numbers only)'}</option>`).join('');
+        $('#ed').addEventListener('change', ev => loadEdition(eds[+ev.target.value]));
+        await loadEdition(eds[0]);
+      } catch (err) { $('#sub').textContent = ''; $('#app').innerHTML = `<section><div class="banner">No Weekly Report yet. The first edition is built on the Tuesday after Week 3 (${esc(err.message)}).</div></section>`; }
+    }
+    // ---- hub messaging ----
+    window.addEventListener('message', e => {
+      if (e.origin !== location.origin || !e.data) return;
+      if (e.data.type === 'dtc-league') { setLeague(e.data); return; }
+      if (e.data.type === 'dtc-theme') document.documentElement.classList.toggle('dark', e.data.theme === 'dark');
+    });
+    if (window.parent !== window) {
+      try { window.parent.postMessage({ type: 'dtc-ready' }, location.origin); } catch (e) {}
+      const post = () => { try { window.parent.postMessage({ type: 'dtc-height', frame: 'report', height: document.body.offsetHeight }, location.origin); } catch (e) {} };
+      if ('ResizeObserver' in window) new ResizeObserver(post).observe(document.body);
+      window.addEventListener('load', post);
+    }
+    init();
+  </script>
+</body>
+</html>
