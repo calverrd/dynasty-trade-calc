@@ -32,7 +32,7 @@
       <div class="px-4 pb-4 space-y-2 leading-relaxed text-slate-700 dark:text-slate-300">
         <p><strong>Tier and odds come from the Prospect Models</strong> on the Profile Buckets tab: WR (board rank among WRs, early declare, breakout by 20), RB (pick + reception share), TE (pick + weight; the 17+ odds add receiving-yard share), QB (pick + rushing-yard share). The big number is the chance of a hit season: 14+ PPG for WRs, 15+ for RBs, 12+ for TEs (1.5 TEP), 20+ for QBs (6-point passing TDs). The small number is the second mark (WR 12+, RB 12+, TE 17+, QB 16+).</p>
         <p><strong>Tiers:</strong> Blue Chip 70%+, Cornerstone 40&ndash;70%, Contributor 20&ndash;40%, Upside 10&ndash;20%, Longshot under 10%. TEs use four: Blue Chip 50%+, Cornerstone 25&ndash;50%, Upside 10&ndash;25%, Longshot under 10%.</p>
-        <p><strong>Pending</strong> means he is not on the consensus top-100 big board yet, so the model has no draft slot to work with. Tap <em>Outside top 100</em> to give him a pick and see his odds.</p>
+        <p><strong>Pending</strong> means the consensus big board does not place him inside the draft yet, so the model has no slot to work with. Tap <em>No board slot</em> to give him a pick and see his odds.</p>
         <p><strong>Tap a projected pick to change it.</strong> The odds are recalculated with the model's own formula; a WR's odds also depend on how many WRs go before him, so moving one WR can move the others. Edits stay in this browser only. The <strong>Type</strong> column is your Hit Rates sheet label (QBs: the model's rushing type); it no longer changes the odds.</p>
       </div>
     </details>
@@ -86,7 +86,7 @@
     const ORDER = ['QB', 'RB', 'WR', 'TE'];
     const SEASON = Math.max(...D.pros.map(p => p.yr));   // the class the page is about
     const BOARD = {"jeremiah smith": 1, "drew mestemaker": 3, "cj carr": 7, "charlie becker": 8, "darian mensah": 9, "arch manning": 16, "cam coleman": 17, "nick marsh": 19, "trinidad chambliss": 21, "dante moore": 23, "jadan baugh": 25, "treydez green": 26, "jamari johnson": 29, "jackson harris": 30, "lanorris sellers": 32, "ryan coleman williams": 36, "reed harris": 40, "kj duff": 41, "luke reynolds": 48, "kewan lacy": 57, "jayden maiava": 64, "deuce alexander": 65, "ryan wingo": 71, "wyatt young": 76, "brendan sorsby": 85, "ahmad hardy": 86, "junior sherrill": 87, "bryant wesco": 91, "isaac brown": 92, "dylan riley": 95, "amare thomas": 96, "wayshawn parker": 97, "mario craver": 99};
-    const BOARD_DATE = 'Nov 24, 2026';
+    let BOARD_DATE = 'Nov 24, 2026';   // replaced by the model files' own board date once they load
     let DRAFT = null;
     // ---- Prospect Models (data/predraft-*.json): the same files the Profile Buckets tab and the hub badges read ----
     const PM = {};   // pos -> { d, cur: { name key: row }, hist: [settled rows], head, second, marks, tiers }
@@ -134,7 +134,8 @@
     function computeDC() {
       D.pros.forEach(p => {
         const a = DRAFT && DRAFT.picks[nn(p.n) + '|' + p.pos];
-        p.dcCons = BOARD[nn(p.n)] || null; p.dcRd = null;
+        const mr = PM[p.pos] && PM[p.pos].cur[nn(p.n)];      // the rank the models were actually graded at
+        p.dcCons = mr && mr.bd != null ? mr.bd : (BOARD[nn(p.n)] || null); p.dcRd = null;
         if (a) { p.dcPick = a.pick; p.dcRd = a.rd || null; p.dcSrc = 'drafted'; }
         else if (DRAFT) { p.dcPick = null; p.dcSrc = 'undrafted'; }
         else if (OV[okey(p)]) { p.dcPick = OV[okey(p)]; p.dcSrc = 'edit'; }
@@ -159,7 +160,7 @@
       else if (p.dcPick) { const o = pmOdds(p.pos, r, p.dcPick, p.dcRank);
         if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `Recalculated with the model's formula at ${p.dcSrc === 'edit' ? 'your edited ' : ''}pick #${p.dcPick}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
         else p.why = p.pos === 'TE' && r.wt > 258 ? 'Weight over 258 lb: the page cannot rescale his odds; see Profile Buckets after the next model run' : 'No odds at this pick'; }
-      else p.why = 'Pending: not on the consensus top-100 board, so no draft slot yet. Tap "Outside top 100" to try one.';
+      else p.why = 'Pending: the consensus board does not place him inside the draft, so no slot yet. Tap "No board slot" to try one.';
       if (p.hit != null) p.mtier = tierOf(p.pos, p.hit);
       const ti = p.mtier && P ? P.tiers.findIndex(t => t.name === p.mtier) : -1;
       p.tierRank = ti < 0 ? 99 : ti;
@@ -175,7 +176,7 @@
         const est = p.dcSrc === 'proj';
         return `<div class="font-semibold tabular-nums whitespace-nowrap"${est ? ` title="Estimate: consensus big-board rank (${BOARD_DATE}); boards shift a lot before the April draft. Tap to change it."` : ''}>${btn(`${est ? '<span class="text-slate-400 font-normal">proj.</span> ' : ''}#${p.dcPick}`)}</div><div class="text-[10px] text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank}` : ''}${p.dcRank && est ? ' · ' : ''}${est ? 'est.' : p.dcRd ? `Rd ${p.dcRd}` : ''}</div>`;
       }
-      return `<div class="text-[10px] text-slate-400 whitespace-nowrap">${p.dcSrc === 'undrafted' ? 'Undrafted' : btn('Outside top 100')}</div>`;
+      return `<div class="text-[10px] text-slate-400 whitespace-nowrap">${p.dcSrc === 'undrafted' ? 'Undrafted' : btn('No board slot')}</div>`;
     }
     function editorRow(p) {
       const v = p.dcPick || p.dcCons || 120;
@@ -187,7 +188,7 @@
           <input id="${id}n" data-pk="num" type="number" inputmode="numeric" min="1" max="257" step="1" value="${v}" class="w-20 px-2 py-1.5 rounded-lg text-sm tabular-nums bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700" />
           <label for="${id}r" class="sr-only">Projected pick slider, 1 to 257</label>
           <input id="${id}r" data-pk="range" type="range" min="1" max="257" step="1" value="${v}" class="flex-1 min-w-[10rem] accent-sky-600" />
-          <span class="text-slate-500 dark:text-slate-400" data-pk="hint">${p.dcCons ? `Consensus #${p.dcCons}` : 'Not in the consensus top 100'}</span>
+          <span class="text-slate-500 dark:text-slate-400" data-pk="hint">${p.dcCons ? `Consensus #${p.dcCons}` : 'Not on the consensus board'}</span>
           <span class="flex gap-2 ml-auto">
             <button type="button" data-pk="reset" class="px-2.5 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 font-semibold">${p.dcCons ? 'Reset to consensus' : 'Clear'}</button>
             <button type="button" data-pk="done" class="px-2.5 py-1.5 rounded-lg bg-sky-600 text-white font-semibold">Done</button>
@@ -323,7 +324,7 @@
         if (dt) dt.outerHTML = detail(p);
       });
       const ep = st.edit && byName(st.edit), hint = tb.querySelector('[data-pk="hint"]');
-      if (ep && hint) hint.textContent = `${ep.dcCons ? `Consensus #${ep.dcCons}` : 'Not in the consensus top 100'} · now ${ep.mtier || 'no tier'}${ep.hit != null ? `, ${Math.round(ep.hit)}%` : ''}`;
+      if (ep && hint) hint.textContent = `${ep.dcCons ? `Consensus #${ep.dcCons}` : 'Not on the consensus board'} · now ${ep.mtier || 'no tier'}${ep.hit != null ? `, ${Math.round(ep.hit)}%` : ''}`;
       syncResetAll(); renderTop();
     }
     function openEditor(n) {
@@ -399,6 +400,8 @@
     render();
     const FILES = { WR: 'wr', RB: 'rb', TE: 'te', QB: 'qb' };
     Promise.all(Object.entries(FILES).map(([pos, f]) => fetch(`./data/predraft-${f}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.rows && d.model && d.tiers) pmLoad(pos, d); }).catch(() => {}))).then(() => {
+      const bd = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.board).find(Boolean);
+      if (bd) BOARD_DATE = bd;
       const c = PM.WR && PM.WR.d.current; document.getElementById('srcNote').textContent = Object.keys(PM).length < 4 ? `Model files loaded for ${Object.keys(PM).join(', ') || 'no positions'}; the others show no odds.` : c ? `Model board date: ${c.board}. Page board: ${BOARD_DATE}.` : '';
       render();
     });
