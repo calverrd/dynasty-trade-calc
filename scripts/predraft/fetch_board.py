@@ -46,25 +46,30 @@ def text_of(html):
 
 
 def parse(html, pos):
-    """A row reads: overall rank, then POSn, then the name, then the school. Rank and POSn anchor it."""
+    """A row reads: overall rank, the name, POSn, then the school, height, weight. POSn anchors it.
+
+    The name is the cell BEFORE POSn and the rank the number before that; the school follows POSn. Reading
+    forward instead returns the school for every player, which is what the first live run did, so the order
+    here is not a detail: it is the whole parse.
+    """
     lines, out, seen = text_of(html), [], set()
     for i, ln in enumerate(lines):
         m = re.fullmatch(rf"{pos}(\d{{1,3}})", ln)                      # the position-rank cell, e.g. WR12
         if not m:
             continue
+        name = lines[i - 1] if i else ""                                # the name sits just before it
         rank = None
-        for back in range(1, 4):                                        # the overall rank sits just before it
+        for back in range(2, 5):                                        # the overall rank sits just before the name
             if i - back >= 0 and re.fullmatch(r"\d{1,3}", lines[i - back]):
                 rank = int(lines[i - back]); break
-        nxt = [x for x in lines[i + 1:i + 5] if not re.fullmatch(r"[\d.%'\"\s-]*", x)]
-        if rank is None or not nxt:
+        if rank is None:
             continue
-        name = nxt[0]
         if not re.fullmatch(r"[A-Za-z][A-Za-z'’.\- ]{2,40}", name) or norm(name) in seen:
             continue
         seen.add(norm(name))
+        after = [x for x in lines[i + 1:i + 3] if not re.fullmatch(r"[\d.%'\"\s-]*", x)]
         out.append(dict(n=name, pos=pos, rank=rank, posrank=int(m.group(1)),
-                        school=nxt[1] if len(nxt) > 1 and re.fullmatch(r"[A-Za-z][A-Za-z'’.&\- ()]{1,30}", nxt[1]) else ""))
+                        school=after[0] if after and re.fullmatch(r"[A-Za-z][A-Za-z'’.&\- ()]{1,30}", after[0]) else ""))
     return out
 
 
