@@ -113,6 +113,17 @@
     const keyName = s => { const k = keyName0(s); return ALIAS[k] || k; };
     function setAliases(a) { const m = {}; Object.entries(a || {}).forEach(([x, y]) => { const kx = keyName0(x), ky = keyName0(y); if (kx && ky && kx !== ky) m[kx] = ky; }); ALIAS = m; }
     let VALUES = null, VALUE_LABEL = '', PROS = null, VALUES_FROM_HUB = false;
+    // Tapping a projected pick on the Prospects tab writes an override here. Reading it means one edit moves both
+    // tabs, so shuffling the board actually reorders Best available and the ghost picks. Its key is the Prospects
+    // tab's own normalisation, which keeps digits and spaces, not keyName0 above.
+    const OV_KEY = 'dtc_pros_pick_v1';
+    const ovName = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+      .replace(/['\u2019.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    let PICK_OV = {};
+    const readOV = () => { try { PICK_OV = JSON.parse(localStorage.getItem(OV_KEY) || '{}') || {}; } catch (e) { PICK_OV = {}; } };
+    readOV();
+    // the Prospects tab writes from a sibling iframe, so the edit arrives as a storage event rather than a reload
+    window.addEventListener('storage', e => { if (e.key === OV_KEY) { readOV(); try { render(); } catch (err) { /* not ready */ } } });
     const OPT = Object.assign({ ghost: true, sort: 'market', pos: 'ALL', who: 'ALL', more: false }, store.get('dtc_db_opts', {}));
     const saveOpt = () => store.set('dtc_db_opts', { ghost: OPT.ghost, sort: OPT.sort, pos: OPT.pos, who: OPT.who });
     // starred targets, per league; click-to-find target (a player key)
@@ -362,13 +373,19 @@
         const i = k.lastIndexOf('|'), pos = k.slice(i + 1), p = vals[`${pos}|${keyName(k.slice(0, i))}`];
         if (POS[pos] && v.pick) rows.push({ pos, pick: v.pick, x: Math.log(v.pick), v: [(p && p[0]) || 0, (p && p[1]) || 0] });
       });
-      const out = { sf: {}, oneqb: {}, season: draft.season, n: {}, max: {}, late: {} };
+      const out = { sf: {}, oneqb: {}, season: draft.season, n: {}, max: {}, cap: {}, late: {} };
       P4.forEach(pos => {
         const a = rows.filter(r => r.pos === pos);
         out.n[pos] = a.length;
         out.max[pos] = { sf: Math.max(0, ...a.map(r => r.v[0])), oneqb: Math.max(0, ...a.map(r => r.v[1])) };
         out.late[pos] = a.map(r => r.pick).filter(p => p > 100).sort((x, y) => x - y);
       });
+      // One ceiling for the shown estimate, not one per position: last class's best rookie anywhere. A cap per
+      // position flattens every prospect above its knee onto the same number, and then the order between two
+      // flattened players is decided by which position happened to produce the richer rookie last year rather
+      // than by this class -- which is how an RB at #14 came out above the WR at #1. The fit's own scaling below
+      // still uses the per-position max, which is what it was solved against.
+      ['sf', 'oneqb'].forEach(k => { out.cap[k] = Math.max(0, ...P4.map(pos => out.max[pos][k] || 0)); });
       ['sf', 'oneqb'].forEach((key, c) => {
         const listed = Object.values(vals).map(p => p[c]).filter(v => v > 0).sort((x, y) => x - y);
         if (!listed.length || !rows.some(r => r.v[c] > 0)) return;
@@ -397,7 +414,7 @@
     let DRAFT_LATEST = null, KTC_RAW = null;
     function refit() { if (!DRAFT_LATEST) return; EST = VALUES_FROM_HUB ? fitEst(DRAFT_LATEST, hubVals()) : KTC_RAW ? fitEst(DRAFT_LATEST, ktcVals(KTC_RAW)) : null; }
     const estFor = (pos, pick) => { const k = CTX.sf ? 'sf' : 'oneqb', f = EST && EST[k][pos]; if (!f) return null;
-      const v = Math.exp(f[1] + f[0] * Math.log(pick)), cap = EST.max[pos]?.[k] || v; return Math.round(Math.min(v, cap)); };   // capped at last class's top value at the position
+      const v = Math.exp(f[1] + f[0] * Math.log(pick)), cap = EST.cap?.[k] || v; return Math.round(Math.min(v, cap)); };   // capped at last class's best rookie at any position
     const byOdds = (a, b) => (b.hit ?? -1) - (a.hit ?? -1) || byMarket(a, b);
     // a prospect's odds from his tier + type, like the Prospects tab: the bucket when it has 5+ past players, else the whole tier, else the whole type
     function prosOdds(e) {
@@ -421,10 +438,11 @@
         // the rank the models were graded at: the one place a consensus rank lives, so this tab, Prospects
         // and Profile Buckets cannot disagree
         const mb = MODEL_DB[`${p.pos}|${keyName(p.n)}`];
-        const bb = (mb && mb.yr === M.season && mb.bd != null ? mb.bd : null),
+        const ov = PICK_OV[`${p.pos}|${ovName(p.n)}`] || null;      // your own pick, set on the Prospects tab
+        const bb = ov || (mb && mb.yr === M.season && mb.bd != null ? mb.bd : null),
           late = bb ? null : (lateN[p.pos] = (lateN[p.pos] || 0) + 1);
         const pk = bb || (EST && EST.late && EST.late[p.pos] && EST.late[p.pos][late - 1]) || null;
-        add(p.pos, p.n, { tier: p.tier, type: p.type, board: bb, ord: i + 1, est: pk ? estFor(p.pos, pk) : null, estPick: pk, late });
+        add(p.pos, p.n, { tier: p.tier, type: p.type, board: bb, ovPick: !!ov, ord: i + 1, est: pk ? estFor(p.pos, pk) : null, estPick: pk, late });
       } });
       S.picks.forEach(p => add(p.metadata?.position, pickName(p), {}));
       // leagues whose draft also takes unrostered veterans (LFFL): every valued player not on a roster in this league
@@ -672,7 +690,7 @@
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>
           <div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[12.5px] font-semibold truncate">${esc(e.name)}</span>${at ? `<span class="shrink-0 px-1 rounded text-[9px] font-bold num ${mine ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}" title="Ghost pick: projected to go at ${at.label}${mine ? ' (your pick)' : ''}">${at.label}</span>` : ''}</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : esc(e.bucket || 'no model odds')}</div></div>
-          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? ' (consensus big board)' : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
+          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? (e.ovPick ? ' (your pick, set on Prospects)' : ' (consensus big board)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? e.hit + '% hit' : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
       rail.innerHTML = `<div class="flex items-baseline gap-2"><h2 class="text-sm font-extrabold">Best available</h2><span class="text-xs text-slate-500">${list.length}${OPT.pos !== 'ALL' ? ' ' + OPT.pos : ''}</span></div>
