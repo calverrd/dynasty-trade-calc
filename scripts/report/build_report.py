@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Weekly Report fact pack: everything on the Weekly tab that is a number.
+
+Usage: python scripts/report/build_report.py RAW_DIR REPO_DIR
+Reads   data/stats/<season>.json (weekly rows; the newest finished week = the week recapped),
+        data/rookie-y2.json (rookie odds by team game; live Year 2-3 odds),
+        RAW_DIR/play_by_play_<season>.csv.gz if build_stats.py left it there (goal-line / end-zone work, team trends).
+Writes  data/reports/<season>-w<NN>.json (NN = the week being previewed = recap week + 1) and data/reports/index.json.
+The written column for an edition lives in data/reports/<season>-w<NN>.article.json and is never touched here.
+Nothing is written unless the checks at the bottom pass; an existing edition for the same week is replaced.
+
+Role score = the site's Role Forecast (index.html UTIL_W): snap share, rush share, target share, air-yard share and PPR
+points per game -> forecast PPR PPG over the next four games, scaled 0-100. "Now" = his last 3 games played inside the
+last 4 weeks; "before" = his earlier games this season (3+ needed)."""
+import json, os, sys, math
+from datetime import datetime, timezone
+
+UTIL_W = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757], top=20.89),
+          "WR": dict(b0=0.6621, w=[0.03233, 13.87153, 21.65826, -1.26954, 0.33745], top=18.21),
+          "TE": dict(b0=0.4853, w=[0.0296, 27.69977, 22.58976, 7.82827, 0.17684], top=14.97)}
+# Graded on 2019-2025 (bt/bt_report.py, bt/bt_fit.py in the audit packet): a flagged riser keeps well under half of his jump, a faller
+# a little over half. KEEP = share of the XFP change that carried into the next 2-3 games, fitted on 2019-2022 and tested on 2023-2025
+# (error 3.65 / 3.54 PPG against 3.96 / 4.03 for season PPG and 4.14 / 3.67 for the raw role forecast).
+KEEP = dict(up=0.40, down=0.58)
+GRADED = dict(seasons="2019-2025", up_n=778, up_kept=43, up_beat=54, down_n=730, down_kept=53, down_under=64, hot_n=691, hot_back=72, hot_less=74, cold_n=660, cold_closed=26, cold_more=50,
+              mae=dict(up=[3.65, 3.96], down=[3.54, 4.03]))
+r1 = lambda v: None if v is None or (isinstance(v, float) and math.isnan(v)) else round(float(v), 1)
+
+
+def ppr(r):
+    return (0.04 * r["py"] + 4 * r["ptd"] - 2 * r["int"] + 0.1 * (r["ry"] + r["cy"]) + 6 * (r["rtd"] + r["ctd"] + r["sttd"])
+            + r["rec"] + 2 * (r["p2"] + r["r2"] + r["c2"]) - 2 * r["fl"])
+
+
+def load_stats(ROOT, season):
+    d = json.load(open(os.path.join(ROOT, f"data/stats/{season}.json"))); C = d["cols"]; P = {}
+    for pid, p in d["players"].items():
+        rows = [dict(zip(C, [0 if v is None else v for v in r])) for r in p["rows"]]
+        for r in rows: r["fp"] = ppr(r)
+        P[pid] = dict(n=p["n"], pos=p["pos"], sl=p.get("sl"), rows=sorted(rows, key=lambda r: r["w"]))
+    return d, P
+
+
+def role(pos, rows, tcar):
+    M = UTIL_W.get(pos)
+    if not M or not rows: return None
+    m = lambda k: sum(float(r[k] or 0) for r in rows) / len(rows)
+    rsh = sum((r["car"] / tcar[(r["w"], r["tm"])]) if tcar.get((r["w"], r["tm"])) else 0 for r in rows) / len(rows)
+    x = [m("snpp"), rsh, m("tsh"), m("aysh"), m("fp")]
+    pred = M["b0"] + sum(w * v for w, v in zip(M["w"], x))
+    return dict(score=max(0, min(100, 100 * pred / M["top"])), proj=max(0, pred), snap=x[0], rsh=x[1], tsh=x[2], fp=x[4], xfp=m("xfp"))
+
+
+def team_carries(P):
+    t = {}
+    for p in P.values():
+        for r in p["rows"]: t[(r["w"], r["tm"])] = t.get((r["w"], r["tm"]), 0) + r["car"]
+    return t
+
+
+def season_lines(SK, W, min_g):
+    """(player, games, PPG, XFP per game) through week W for everyone with min_g games."""
+    out = []
+    for p in SK:
+        g = [r for r in p["rows"] if r["w"] <= W]
+        if len(g) >= min_g: out.append((p, len(g), sum(r["fp"] for r in g) / len(g), sum(r["xfp"] for r in g) / len(g)))
+    return out
+
+
+def movers(SK, W, tcar):
+    """Role score now (last 3 games played inside the last 4 weeks) against his earlier games this season."""
+    mov = []
+    for p in SK:
+        rows = [r for r in p["rows"] if r["w"] <= W]
+        now = [r for r in rows if W - 3 <= r["w"]][-3:]
+        if len(now) < 2 or now[-1]["w"] < W - 1: continue                     # played in at least 2 of the last 4 weeks, incl. one of the last 2
+        before = [r for r in rows if r["w"] < now[0]["w"]]
+        if len(before) < 3: continue
+        a, b = role(p["pos"], now, tcar), role(p["pos"], before, tcar)
+        if max(a["score"], b["score"]) < 35: continue
+        why = []
+        if abs(a["snap"] - b["snap"]) >= 10: why.append(f"snap share {b['snap']:.0f}% to {a['snap']:.0f}%")
+        if p["pos"] == "RB" and abs(a["rsh"] - b["rsh"]) >= 0.08: why.append(f"share of team carries {100 * b['rsh']:.0f}% to {100 * a['rsh']:.0f}%")
+        if abs(a["tsh"] - b["tsh"]) >= 0.04: why.append(f"target share {100 * b['tsh']:.0f}% to {100 * a['tsh']:.0f}%")
+        if abs(a["fp"] - b["fp"]) >= 4: why.append(f"PPG {b['fp']:.1f} to {a['fp']:.1f}")
+        log = [[r["w"], r["opp"], int(round(r["snpp"])), int(r["car"]), int(r["tgt"]), r1(r["fp"]), r1(r["xfp"])] for r in rows[-4:]]
+        lim = bool(b["snap"] >= 40 and rows[-1]["snpp"] <= 0.5 * b["snap"])                 # his newest game was under half his usual snaps: hurt, benched or eased in
+        mov.append(dict(n=p["n"], pos=p["pos"], tm=rows[-1]["tm"], now=r1(a["score"]), was=r1(b["score"]), d=r1(a["score"] - b["score"]), proj=r1(a["proj"]), g_now=len(now), g_was=len(before),
+                        xfp_now=r1(a["xfp"]), xfp_was=r1(b["xfp"]), fp_now=r1(a["fp"]), fp_was=r1(b["fp"]),
+                        lim=lim, exp=r1(b["xfp"] + KEEP["up" if a["score"] >= b["score"] else "down"] * (a["xfp"] - b["xfp"])), why=why, log=log))
+    return mov
+
+
+def main():
+    RAW, ROOT = sys.argv[1], sys.argv[2]
+    seasons = sorted(int(f[:4]) for f in os.listdir(os.path.join(ROOT, "data/stats")) if f[:4].isdigit() and f.endswith(".json"))
+    season = seasons[-1]; d, P = load_stats(ROOT, season); W = int(d["weeks"])
+    if d.get("final"): print(f"{season} is final: no weekly edition"); return
+    if W < 3: print("fewer than 3 weeks played: no edition yet"); return
+    tcar = team_carries(P)
+    SK = [p for p in P.values() if p["pos"] in ("RB", "WR", "TE")]
+    tm_of = lambda p: p["rows"][-1]["tm"]
+    # --- expected points: last week, season ---
+    wk = [(p, next((r for r in p["rows"] if r["w"] == W), None)) for p in SK]
+    xw = sorted([(p, r) for p, r in wk if r], key=lambda t: -t[1]["xfp"])[:25]
+    xfp_week = [[p["n"], p["pos"], r["tm"], r1(r["fp"]), r1(r["xfp"])] for p, r in xw]
+    min_g = max(3, math.ceil(W / 2)); seas = season_lines(SK, W, min_g)
+    xfp_season = [[p["n"], p["pos"], tm_of(p), g, r1(f), r1(x)] for p, g, f, x in sorted(seas, key=lambda t: -t[3])[:25]]
+    vol = [t for t in seas if t[3] >= 10]
+    cold = [[p["n"], p["pos"], tm_of(p), g, r1(f), r1(x)] for p, g, f, x in sorted(vol, key=lambda t: t[2] - t[3])[:12]]
+    hot = [[p["n"], p["pos"], tm_of(p), g, r1(f), r1(x)] for p, g, f, x in sorted(vol, key=lambda t: t[3] - t[2])[:12]]
+    mov = movers(SK, W, tcar)
+    up = sorted([m for m in mov if m["d"] >= 8], key=lambda m: -m["d"])[:15]; down = sorted([m for m in mov if m["d"] <= -8], key=lambda m: m["d"])[:15]
+    # --- odds ---
+    y2 = json.load(open(os.path.join(ROOT, "data/rookie-y2.json"))); rook, live = [], []
+    for pos, PP in y2["pos"].items():
+        for q in PP["players"]:
+            if q["yr"] == y2["season"] and q.get("now") is not None and not q.get("thin"):
+                v = [x for x in (q.get("v") or []) if x is not None]
+                if len(v) >= 2: rook.append(dict(n=q["n"], pos=pos, mark=PP["mark"], now=r1(q["now"]), last=r1(v[-2]), ago4=r1(v[-5]) if len(v) >= 5 else None, pd=r1(q.get("pd")), ppg=r1(q.get("ppg")), gp=q.get("gp")))
+            if q.get("s2") is not None and q.get("s2_stage") in ("y2", "y3", "settled"):
+                live.append(dict(n=q["n"], pos=pos, mark=PP["mark"], yr=q["yr"], was=r1(q["now"]), now=r1(q["s2"]), stage=q["s2_stage"], ppg=r1(q.get("s2_ppg")), g=q.get("s2_g")))
+    rook_m = sorted([x for x in rook if x["ago4"] is not None and abs(x["now"] - x["ago4"]) >= 10], key=lambda x: -(x["now"] - x["ago4"]))
+    live_m = sorted([x for x in live if abs(x["now"] - x["was"]) >= 25 and max(x["now"], x["was"]) >= 40], key=lambda x: -(x["now"] - x["was"]))
+    out = dict(season=season, week=W + 1, recap=W, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), scoring="PPR", min_games=min_g,
+               xfp_week=xfp_week, xfp_season=xfp_season, cold=cold, hot=hot, up=up, down=down, rookies=rook_m, live=live_m, odds_through=y2.get("through"), graded=GRADED, keep=KEEP)
+    # --- play-by-play: goal-line and end-zone work, team trends ---
+    pbp = os.path.join(RAW, f"play_by_play_{season}.csv.gz")
+    if os.path.exists(pbp):
+        try:
+            import pandas as pd
+            use = ["season_type", "week", "posteam", "play_type", "pass_oe", "yardline_100", "air_yards", "rusher_player_id", "receiver_player_id", "qb_kneel", "qb_scramble", "two_point_attempt"]
+            q = pd.read_csv(pbp, usecols=lambda c: c in use, low_memory=False); q = q[(q.season_type == "REG") & (q.week <= W) & q.posteam.notna() & (q.two_point_attempt != 1)]
+            pos = {pid: p["pos"] for pid, p in P.items()}; nm = {pid: p["n"] for pid, p in P.items()}
+            ru = q[(q.play_type == "run") & q.rusher_player_id.notna() & (q.qb_kneel != 1) & (q.qb_scramble != 1) & (q.yardline_100 <= 10)]
+            ru = ru[ru.rusher_player_id.map(pos) == "RB"]
+            ta = q[(q.play_type == "pass") & q.receiver_player_id.notna() & (q.air_yards >= q.yardline_100)]
+            def board(dd, col, n):
+                rec = dd[dd.week > W - 3].groupby([col, "posteam"]).size().rename("r").reset_index(); sea = dd.groupby(col).size().rename("s")
+                tt = dd[dd.week > W - 3].groupby("posteam").size().rename("t")
+                rec = rec.join(sea, on=col).join(tt, on="posteam").sort_values(["r", "s"], ascending=False).head(n)
+                return [[nm[getattr(r, col)], pos.get(getattr(r, col), ""), r.posteam, int(r.r), int(round(100 * r.r / r.t)), int(r.s)] for r in rec.itertuples(index=False) if getattr(r, col) in nm]
+            out["i10"] = board(ru, "rusher_player_id", 15); out["ez"] = board(ta, "receiver_player_id", 15)
+            pl = q[q.play_type.isin(["run", "pass"])]; g = pl.groupby(["posteam", "week"]).size(); tr = []
+            for tm in sorted(pl.posteam.unique()):
+                a = pl[pl.posteam == tm]; b = a[a.week > W - 3]
+                if a.week.nunique() < 3 or b.week.nunique() < 2: continue
+                tr.append([tm, r1(len(a) / a.week.nunique()), r1(len(b) / b.week.nunique()), r1(a.pass_oe.mean()), r1(b.pass_oe.mean())])
+            out["teams"] = tr
+        except Exception as e:      # the tab still works without these sections
+            print(f"play-by-play sections skipped: {e}")
+    # --- checks, then write ---
+    if len(xfp_week) < 20 or len(xfp_season) < 20: sys.exit("too few players in the expected-points tables; nothing written")
+    if any(v is None for row in xfp_week + xfp_season for v in row): sys.exit("a missing value in the expected-points tables; nothing written")
+    rep = os.path.join(ROOT, "data/reports"); os.makedirs(rep, exist_ok=True); name = f"{season}-w{W + 1:02d}.json"
+    old = os.path.join(rep, name)
+    if os.path.exists(old):                                                      # a rerun with nothing new leaves the file (and git) alone
+        try:
+            prev = json.load(open(old)); same = {k: v for k, v in prev.items() if k != "built"} == json.loads(json.dumps({k: v for k, v in out.items() if k != "built"}))
+        except Exception: same = False
+        if same: out["built"] = prev["built"]
+    tmp = os.path.join(rep, name + ".tmp")
+    with open(tmp, "w") as f: json.dump(out, f, separators=(",", ":"), allow_nan=False)
+    json.load(open(tmp)); os.replace(tmp, os.path.join(rep, name))
+    eds = sorted(f for f in os.listdir(rep) if f[:4].isdigit() and f.endswith(".json") and not f.endswith(".article.json"))
+    idx = [dict(file=f, season=int(f[:4]), week=int(f[6:8]), article=os.path.exists(os.path.join(rep, f[:-5] + ".article.json"))) for f in eds]
+    with open(os.path.join(rep, "index.json"), "w") as f: json.dump(dict(editions=sorted(idx, key=lambda e: (-e["season"], -e["week"]))), f, separators=(",", ":"))
+    print(f"wrote data/reports/{name}: recap week {W}; movers up {len(up)} down {len(down)}; rookies {len(rook_m)}; live {len(live_m)}; pbp sections {'yes' if 'i10' in out else 'no'}")
+
+
+if __name__ == "__main__":
+    main()
