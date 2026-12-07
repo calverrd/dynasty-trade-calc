@@ -1018,6 +1018,20 @@
         me: 'calverrd',
         qbValMode: 'auto',
         draftOrder: 'standings'
+      },
+      {
+        // Built in so it's on every device (a league added with + League lives only in that browser's storage)
+        id: '1312088363624300544',
+        name: 'Game of Inches',
+        numTeams: 12,
+        isSf: false,
+        ppr: 0.5,
+        tep: 0,
+        rounds: 5,
+        slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX'],
+        me: 'MarcChiefari',          // owner, Dec 7: taking this team over; calverrd is not in this league
+        qbValMode: 'auto',
+        draftOrder: 'standings'
       }
     ];
 
@@ -2762,7 +2776,10 @@
         name: d.name || `Sleeper League ${leagueId}`,
         numTeams: Number(d.total_rosters) || 12,
         rosterCap: (d.roster_positions || []).filter(s => s !== 'IR' && s !== 'TAXI').length || null,   // starters + bench
-        irSlots: (d.roster_positions || []).filter(s => s === 'IR').length,
+        // Sleeper puts IR either in roster_positions or in settings.reserve_slots, and all four of these
+        // leagues use the second, so reading only the first reported 0 everywhere, Apes and Game of Inches
+        // included, and the drop advice never offered an IR stash it had room for
+        irSlots: (d.roster_positions || []).filter(s => s === 'IR').length || Number((d.settings || {}).reserve_slots) || 0,
         isSf,
         ppr: typeof sc.rec === 'number' ? sc.rec : 1,
         tep: typeof sc.bonus_rec_te === 'number' ? sc.bonus_rec_te : 0,
@@ -3180,6 +3197,11 @@
         else {
           const foundMe = owners.find(k => k.includes(meLower) || T[k].n.toLowerCase().includes(meLower));
           ME = foundMe || owners[0] || '';
+          // falling back silently showed someone else's roster as yours, which is worse than showing nothing:
+          // when + League prefills your usual username and you are not in that league, nothing said so
+          if (!foundMe && ME) {
+            toast(`"${activeLeague.me || 'calverrd'}" is not a team in ${activeLeague.name}; showing ${(T[ME] || {}).n || ME} as yours. Set your username under + League.`);
+          }
         }
 
 
@@ -6770,7 +6792,10 @@
         return `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex items-center justify-between gap-2 text-xs">
           <div class="min-w-0">
             <div class="font-bold truncate">${esc(lg.name)}</div>
-            <div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">ID: ${esc(lg.id)} · ${lg.numTeams}T · User: ${esc(lg.me || 'calverrd')}</div>
+            <div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] flex items-center gap-1 flex-wrap">ID: ${esc(lg.id)} · ${lg.numTeams}T · <label>User:
+              <input type="text" data-meinput="${esc(lg.id)}" value="${esc(lg.me || 'calverrd')}" size="12" spellcheck="false" autocapitalize="off"
+                aria-label="Your Sleeper username in ${esc(lg.name)}"
+                class="bg-white dark:bg-[#171b21] border border-[#d6dbe3] dark:border-[#2e3540] rounded px-1 py-0.5 text-[10px] font-semibold w-28" /></label></div>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <button type="button" data-qbtoggle="${esc(lg.id)}" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 cursor-pointer">${qbTxt}</button>
@@ -10624,6 +10649,23 @@
         leagueModal.classList.remove('hidden');
       });
       document.getElementById('btnCloseLeagueModal')?.addEventListener('click', () => leagueModal.classList.add('hidden'));
+      // the username on a saved league. Before this, taking over a team meant deleting the league and adding it
+      // back, which threw away its QB mode and draft-order setting with it.
+      document.getElementById('savedLeaguesList')?.addEventListener('change', e => {
+        const box = e.target.closest('[data-meinput]');
+        if (!box) return;
+        const lg = savedLeagues.find(l => l.id === box.dataset.meinput);
+        const next = box.value.trim();
+        if (!lg || !next || next === lg.me) { if (lg) box.value = lg.me || 'calverrd'; return; }
+        lg.me = next;
+        saveLeaguesToStorage();
+        if (lg.id === activeLeague.id) {
+          activeLeague = { ...activeLeague, me: next };
+          syncLiveSleeperAndFC(false);          // re-resolves who "you" are, and says so if the name is not in the league
+        }
+        toast(`${lg.name}: you are now ${next}.`);
+        renderSavedLeaguesModal();
+      });
       document.getElementById('btnAddLeague')?.addEventListener('click', async () => {
         const raw = (document.getElementById('newLeagueInput')?.value || '').trim();
         const user = (document.getElementById('newLeagueUser')?.value || 'calverrd').trim();
@@ -10918,6 +10960,8 @@
           }
           return;
         }
+        const meBox = e.target.closest('[data-meinput]');
+        if (meBox) return;                      // typing in the username field is handled on change, not on click
         const qbToggle = e.target.closest('[data-qbtoggle]');
         if (qbToggle) {
           const lg = savedLeagues.find(l => l.id === qbToggle.dataset.qbtoggle);
