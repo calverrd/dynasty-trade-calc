@@ -393,7 +393,7 @@
             <option value="closest" selected>Goal: Closest Value Swaps</option>
             <option value="repeater">Goal: Upgrade Young-Core Hit Odds (Years 0–3 + picks)</option>
             <option value="hit">Goal: Chance at a Hit (hit odds you get vs give)</option>
-            <option value="rebuild">Goal: Rebuild (Youth + Picks)</option>
+            <option value="rebuild">Goal: Rebuild (Holds Value + Picks)</option>
             <option value="winnow">Goal: Win-Now Production</option>
           </select>
           <select id="ideaPosSel" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer">
@@ -4811,7 +4811,7 @@
           default: return t.replace(/\.$/, '');
         }
       };
-      if (dry) return { take, reason: shortReason(take.A.top, 'A'), reasonThem: shortReason(take.B.top, 'B') };
+      if (dry) return { take, reason: shortReason(take.A.top, 'A'), reasonThem: shortReason(take.B.top, 'B'), fut };
       // (Dec 6) "Worth knowing": facts about what each side receives. Text only: built after the scores and verdicts above
       // (and after the dry run the Trade Finder uses), so nothing here can change a call. Players worth 1,500+ only, up to 4.
       //   rookie odds  this season's rookies: Year 2-3 hit odds now, the pre-draft number when it moved 15+ points, the number
@@ -5378,6 +5378,18 @@
       const g = side(recv), v = side(send), sm = a => a.reduce((t, x) => t + x[1] / 100, 0);
       return { get: sm(g), give: sm(v), d: sm(g) - sm(v), best: g.length ? Math.max(...g.map(x => x[1])) : 0, gl: g, vl: v };
     }
+    function ideaHold(send, recv) {
+      try {
+        const adj = srcAdj(st.src), mx = modeValues(st.src).max, ed = q => (q.effB - q.effA) / Math.max(q.effA, q.effB, 1) * 100;
+        return ed(evalValues(send.map(x => in2Of(x.id)), recv.map(x => in2Of(x.id)), adj, mx)) - ed(evalValues(send.map(x => V[x.id] || 0), recv.map(x => V[x.id] || 0), adj, mx));
+      } catch (e) { return 0; }
+    }
+    // Rebuild goal (Dec 2026): ranks on the Hold read instead of age cutoffs (24.5 / 27 / 28). Hold is the read the 2020-25
+    // backtest supports (favoured side ahead 59% after a year, 64% after two); 0.8 points per Hold point, capped at +-25
+    function ideaHoldBonus(ideas) {
+      if ((document.getElementById('ideaGoalSel')?.value || 'closest') !== 'rebuild') return;
+      ideas.forEach(x => { x.score += 0.8 * Math.max(-25, Math.min(25, ideaHold(x.send, x.recv))); });
+    }
     function ideaHitBonus(ideas) {
       if ((document.getElementById('ideaGoalSel')?.value || 'closest') !== 'hit') return;
       ideas.forEach(x => { const h = ideaHit(x.send, x.recv); x.score += Math.max(-25, Math.min(30, h.d * 25)) + (h.best >= 50 ? 8 : h.best >= 30 ? 3 : 0); });
@@ -5392,7 +5404,7 @@
         TAKE_ARCH = meArch ? { [tKey]: meArch } : null;
         const ev = evalIds(send.map(x => x.id), recv.map(x => x.id), st.src);
         const r = renderTradeTake(T[tKey].n, T[partner].n, ev.gradeA ?? ev.effA, ev.gradeB ?? ev.effB, true);
-        if (r) out = { me: r.take.A.call[0], them: r.take.B.call[0], meScore: r.take.A.score, themScore: r.take.B.score, reason: r.reason, reasonThem: r.reasonThem, hit: ideaHit(send, recv) };
+        if (r) out = { me: r.take.A.call[0], them: r.take.B.call[0], meScore: r.take.A.score, themScore: r.take.B.score, reason: r.reason, reasonThem: r.reasonThem, hit: ideaHit(send, recv), hold: r.fut ? r.fut.A : null };
       } catch (e) { console.error(e); }
       finally { st.A = keep.A; st.B = keep.B; st.tA = keep.tA; st.tB = keep.tB; TAKE_ARCH = null; }
       if (IDEA_TAKE_CACHE.size > 5000) IDEA_TAKE_CACHE.clear();
@@ -5417,6 +5429,11 @@
       list._stats = { checked: pool.length, strict: strict.length, coin: coin.length };
       return list;
     }
+    function ideaHoldChip(f) {
+      if (f == null || !isFinite(f) || Math.abs(f) < 3) return '';   // under 3 points the card does not mention aging either
+      const c = f > 0 ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300';
+      return `<span class="px-1.5 py-0.5 rounded ${c}" title="Hold: how your edge in this trade changes in about 2 years on the age curves (later-year picks mature toward their slot). Already part of the Take it / Pass score, weighted most for a rebuilder. In 2020-25, when Hold favoured a side by 5+ in an even trade, that side was ahead 59% after a year and 64% after two.">Hold ${f > 0 ? '+' : '−'}${Math.abs(f).toFixed(0)}</span>`;
+    }
     function ideaHitChip(h) {
       if (!h || (h.get < 0.05 && h.give < 0.05)) return '';
       const d = Math.abs(h.d) < 0.05 ? 0 : h.d, ls = a => a.map(x => `${x[0]} ${Math.round(x[1])}%`).join(', ') || 'none';
@@ -5426,7 +5443,7 @@
     function ideaVerdictStrip(card, pillsOnly) {
       if (!card) return '';
       const cls = c => c === 'Take it' || c === 'Lean yes' ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : c === 'Coin flip' ? 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300';
-      return `<div class="flex flex-wrap items-center gap-1 text-[10px] font-bold"><span class="px-1.5 py-0.5 rounded ${cls(card.me)}">You: ${esc(card.me)}</span><span class="px-1.5 py-0.5 rounded ${cls(card.them)}">Them: ${esc(card.them)}</span>${ideaHitChip(card.hit)}</div>${!pillsOnly && (card.reason || card.reasonThem) ? `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] leading-snug">${card.reason ? `<div><strong>Why you'd take it:</strong> ${esc(card.reason)}</div>` : ''}${card.reasonThem ? `<div><strong>Why they might:</strong> ${esc(card.reasonThem)}</div>` : ''}</div>` : ''}`;
+      return `<div class="flex flex-wrap items-center gap-1 text-[10px] font-bold"><span class="px-1.5 py-0.5 rounded ${cls(card.me)}">You: ${esc(card.me)}</span><span class="px-1.5 py-0.5 rounded ${cls(card.them)}">Them: ${esc(card.them)}</span>${ideaHoldChip(card.hold)}${ideaHitChip(card.hit)}</div>${!pillsOnly && (card.reason || card.reasonThem) ? `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] leading-snug">${card.reason ? `<div><strong>Why you'd take it:</strong> ${esc(card.reason)}</div>` : ''}${card.reasonThem ? `<div><strong>Why they might:</strong> ${esc(card.reasonThem)}</div>` : ''}</div>` : ''}`;
     }
     function ideaCardNote(stats) {
       if (!stats) return '';
@@ -5530,7 +5547,7 @@
         if ((V[mine[i].id] || 0) + (V[mine[j].id] || 0) < tV * 0.8) continue;
         push([{ ...mine[i] }, { ...mine[j] }], '2-for-1');
       }
-      ideaHitBonus(ideas);
+      ideaHitBonus(ideas); ideaHoldBonus(ideas);
       ideas.sort((a, b) => b.score - a.score);
       const ranked = cardFilterIdeas(ideas, ME, () => o);
       const seen = new Set(), top = [];
@@ -5618,8 +5635,8 @@
           const cg = cond(recv), cs = cond(send);
           if (cg.length) b += (Math.max(...cg) - (cs.length ? Math.max(...cs) : 50)) * 0.25;
         } else if (goal === 'rebuild') {
-          recv.forEach(x => { if (P[x.id].pick) b += (P[x.id].rd || 9) <= 2 ? 8 : 3; else if (age(x) && age(x) <= 24.5) b += 6; else if (age(x) >= 28) b -= 8; });
-          send.forEach(x => { if (!P[x.id].pick && age(x) >= 27) b += 4; if (P[x.id].pick) b -= 4; });
+          recv.forEach(x => { if (P[x.id].pick) b += (P[x.id].rd || 9) <= 2 ? 8 : 3; });   // age now comes from the Hold read (ideaHoldBonus)
+          send.forEach(x => { if (P[x.id].pick) b -= 4; });
         } else if (goal === 'winnow') {
           recv.forEach(x => { if (P[x.id].pick) b -= 8; else if ((V[x.id] || 0) >= 3500) b += 8; });
           send.forEach(x => { if (P[x.id].pick) b += 3; else if (age(x) && age(x) <= 23 && (V[x.id] || 0) < 3500) b += 2; });
@@ -5694,7 +5711,7 @@
           tryPkg([{ ...a }], [{ ...theirs[i] }, { ...theirs[j] }], t);
         });
       });
-      ideaHitBonus(ideas);
+      ideaHitBonus(ideas); ideaHoldBonus(ideas);
       ideas.sort((a, b) => (a.warn.length > 0) - (b.warn.length > 0) || b.score - a.score);   // passes-all first
       const ranked = cardFilterIdeas(ideas, meKey, () => partner, maxCheck, arch[meKey]);
       // Variety: each asset at most twice, no repeated package
@@ -5953,8 +5970,7 @@
               if (cp.pick && cp.rd <= 2) { const ps = pickYoungScore(cp, baseP); if (ps != null) score += (ps - (youngCond(baseP) ?? 50)) * 0.7; }
               else if (youngCond(cp) != null) score += (youngCond(cp) - (youngCond(baseP) ?? 50)) * 0.7;
             } else if (goal === 'rebuild') {
-              if (cp.pick) score += 30;
-              else if (cp.age && cp.age <= 24.5) score += 22;
+              if (cp.pick) score += 30;   // age now comes from the Hold read (ideaHoldBonus)
             } else if (goal === 'winnow') {
               if (!cp.pick && V[cand.id] >= 3500) score += 20;
             }
@@ -6004,7 +6020,6 @@
               let score = 46 - best.ev.gapPct * 1.8;
               if (goal === 'winnow') score += 22;
               if (goal === 'repeater' && youngCond(cp) != null) score += (youngCond(cp) - (youngCond(baseP) ?? 50)) * 0.6;
-              if (goal === 'rebuild' && cp.age && cp.age <= 24.5) score += 12;
               if (goal === 'rebuild' && P[best.a.id]?.pick) score -= 15;
               ideas.push({
                 partner,
@@ -6023,7 +6038,7 @@
         const fitMap = computeFit(getLeaguePartnerProfiles().rows);
         ideas.forEach(x => { x.score += (fitMap[x.partner]?.score || 0) * 0.15; });   // favor partners whose needs fit yours
       }
-      ideaHitBonus(ideas);
+      ideaHitBonus(ideas); ideaHoldBonus(ideas);
       ideas.sort((a, b) => b.score - a.score);
       const ranked = cardFilterIdeas(ideas, tKey, x => x.partner);
       // Deduplicate by partner + primary target
@@ -8676,6 +8691,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 6', 'Trade Idea Finder: the Rebuild goal now ranks ideas on Hold, how your edge changes in about 2 years on the age curves, instead of fixed age cutoffs (24 and under good, 28 and over bad). A 25-year-old RB and a 25-year-old WR no longer count the same. Picks keep their bonus. Every idea also shows a Hold chip next to Hit when the change is 3 points or more. Hold was tested on 2020-25 values: in even trades the side it favoured was ahead 59% of the time after a year and 64% after two.'],
       ['Dec 6', 'Trade Idea Finder: every idea now shows a Hit chip, the expected hits you get minus the ones you give (hover or tap for each player\'s and pick\'s odds). New goal, Chance at a Hit, ranks ideas that bring back more hit odds than you send, with extra credit for a player or pick at 30%+ or 50%+. It only reorders ideas the "Would you take it?" card already accepts, so price still has to work. Hit is still not part of the Take it / Pass score.'],
       ['Dec 6', 'Year 2–3 odds are now live. Second- and third-year WRs, RBs and TEs used to keep the odds set at the end of their rookie year; they now move with this season\'s games (RB / WR from team game 4, TE from game 8). Year 2 players show the chance of a hit this year or next; Year 3 players show "This season"; a player who hit in Year 2 shows "Hit in Year 2". The badges, the trade card\'s Hit read, the League young-core count and the Rebuilder BUY tags use the live number, and last year\'s rookie-odds signal no longer earns a BUY once a live number exists. The Rookies tab still shows each class\'s rookie-year odds. Trade scores and Take it / Pass calls are unchanged.'],
       ['Dec 6', 'Calculator → Would you take it?: the one-line "Why" is now separate reads for your side. Market: who wins on price today. Hold: how that edge changes in 2 years on the age curves. Hit: expected hits you get minus those you give (each player\'s or pick\'s hit odds added up). This season: your starting lineup after vs before, when both teams are picked. Same numbers the card and the Model read already used, shown apart so a value win that ages badly or brings back long shots is easy to see. The Take it / Pass call is unchanged.'],
