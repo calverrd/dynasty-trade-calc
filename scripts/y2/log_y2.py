@@ -54,6 +54,14 @@ def main():
     for pos, P in (y2.get("pos") or {}).items():
         for r in P["players"]:
             Y[(pos, r["yr"], key(r["n"]))] = r
+    # RB depth-chart slot today (depth.json, Sleeper order): saved so "listed RB3 or lower" can be graded on later classes
+    RBD = {}
+    try:
+        for team, lst in (load("depth.json").get("teams") or {}).items():
+            for r in lst:
+                RBD[key(r.get("n"))] = r.get("o")
+    except Exception:
+        RBD = {}
     rows = []
     for pos, f in POS_FILES.items():
         d = load(f"data/predraft-{f}.json")
@@ -68,7 +76,7 @@ def main():
             fv = next((F[f"{pos}|{k}"] for k in keys(o["n"]) if f"{pos}|{k}" in F), None)
             rows.append({"name": o["n"], "pos": pos, "draft_yr": yr, "pick": o.get("pk"), "board": o.get("bd"),
                          "pd_tier": o.get("tier"), "pd_odds": o.get("p14") if pos == "WR" else o.get("ph"),
-                         "y2_hit": yy and yy.get("now"), "y2_12": yy and yy.get("now12"), "y2_proj": yy and yy.get("proj"),
+                         "y2_hit": yy and yy.get("now"), "y2_live": yy and yy.get("s2"), "y2_live_stage": yy and yy.get("s2_stage"), "rb_depth": RBD.get(key(o["n"])) if pos == "RB" else None, "y2_12": yy and yy.get("now12"), "y2_proj": yy and yy.get("proj"),
                          "gp": yy and yy.get("gp"), "team_games": yy and yy.get("k"), "rookie_ppg": yy and yy.get("ppg"),
                          "ktc_sf": mk[0], "ktc_1qb": mk[1], "fc_sf": fv})
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
