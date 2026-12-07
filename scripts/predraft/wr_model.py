@@ -211,7 +211,7 @@ def main():
     # (Dec 2026 audit) separate up / safe fits can put P(14+) above P(12+) (17 rows, all under 4%): a 14+ season is a
     # 12+ season, so cap the 14+ odds at the 12+ odds
     A["p14"] = np.minimum(A.p14, A.p12)
-    # unranked prospects (not in the consensus top 100) are Pending, like RB / TE / QB: their draft slot would only be
+    # unranked prospects (not on the consensus board) are Pending, like RB / TE / QB: their draft slot would only be
     # the Prospects tab's order, not a projection
     pend = (A.st == "proj") & A.bd.isna()
     A.loc[pend, ["p14", "p12"]] = np.nan

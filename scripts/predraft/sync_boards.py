@@ -7,15 +7,14 @@ Names that the big board carries but our board files do not are listed, not adde
 his college production before the models can score him, and a nickname the board uses ("Hollywood Smothers"
 for Daylan Smothers) would otherwise look like a new player. ALIAS holds the ones already sorted out.
 
-The Prospects tab (prospects.html) and the Draft Board read one consensus big board (NFL Mock Draft Database, overall
-rank, top 100): `const BOARD = {...}` and `BOARD_DATE` in prospects.html. data/wr-board.json already carries those
-ranks by hand (two were missing in Dec 2026); data/qb-board.json, rb-board.json and te-board.json didn't, so every 2027
-QB / RB / TE stayed "Pending" in the Prospect Models. All four are synced: this copies the overall rank into each
-player's `rank` where it is empty. A rank someone typed into the board file by hand is never overwritten. Ranks this script copied are tagged "rank_src": "consensus" and follow the board:
-updated when the consensus rank moves, cleared back to unranked (Pending) when a player drops out of the top 100.
+This copies the overall rank into each board file's `rank` where it is empty. A rank someone typed in by hand is
+never overwritten. Ranks this script copied are tagged "rank_src": "consensus" and follow the board: updated when
+the consensus rank moves, cleared back to unranked (Pending) when a player drops off it. Each file's `updated` is
+set to the board's date, because the models publish it as current.board and the pages show it as the board date.
 
-prospects.html is only read (it stays frozen until the Jan 11 audit). The Prospect Models workflow runs this before
-grading, so a new consensus board on the Prospects tab reaches the models the same day.
+The Prospects tab and the Draft Board read every consensus rank out of data/predraft-*.json, which is graded from
+these files, so there is one source for a rank and nothing to keep in step by hand. The Prospect Models workflow
+runs this before grading, so a newly fetched board reaches the models the same day.
 Usage: python3 scripts/predraft/sync_boards.py [repo root]
 """
 import json, os, re, sys, unicodedata
@@ -40,28 +39,24 @@ def norm(s):   # prospects.html BOARD keys: lowercase names with spaces
 
 
 def load_board():
-    """data/board-consensus.json if it is there, otherwise the board typed into prospects.html."""
+    """data/board-consensus.json: the one consensus board, refreshed weekly by fetch_board.py and committed."""
     f = os.path.join(ROOT, "data", "board-consensus.json")
-    if os.path.exists(f):
-        d = json.load(open(f))
-        board = {norm(p["n"]): p["rank"] for p in d.get("players", []) if p.get("rank") and p["rank"] <= MAX_RANK}
-        deep = sum(1 for p in d.get("players", []) if (p.get("rank") or 0) > MAX_RANK)
-        if deep:
-            print(f"{deep} names ranked past {MAX_RANK} left unranked: deeper than any pick the models were trained on")
-        if board:
-            return board, f"{d.get('source', 'consensus big board')}, {d.get('board_date', '')}".strip(", "), d
-    html = open(os.path.join(ROOT, "prospects.html"), encoding="utf-8").read()
-    m = re.search(r"const BOARD = (\{.*?\});", html, re.S)
-    d = re.search(r"const BOARD_DATE = '([^']*)'", html)
-    if not m:
+    if not os.path.exists(f):
         return {}, "", None
-    return {norm(k): v for k, v in json.loads(m.group(1)).items()}, f"NFL Mock Draft Database consensus big board (top 100, via the Prospects tab, {d.group(1) if d else ''})", None
+    d = json.load(open(f))
+    board = {norm(p["n"]): p["rank"] for p in d.get("players", []) if p.get("rank") and p["rank"] <= MAX_RANK}
+    deep = sum(1 for p in d.get("players", []) if (p.get("rank") or 0) > MAX_RANK)
+    if deep:
+        print(f"{deep} names ranked past {MAX_RANK} left unranked: deeper than any pick the models were trained on")
+    if not board:
+        return {}, "", None
+    return board, f"{d.get('source', 'consensus big board')}, {d.get('board_date', '')}".strip(", "), d
 
 
 def main():
     board, src, raw = load_board()
     if not board:
-        print("no consensus board found in data/board-consensus.json or prospects.html; nothing to sync")
+        print("no usable board in data/board-consensus.json; nothing to sync")
         return
     board.update({a: board[b] for a, b in ALIAS.items() if b in board})       # let our name find the board's nickname
     board.update({b: board[a] for a, b in ALIAS.items() if a in board and b not in board})
@@ -84,11 +79,15 @@ def main():
                 p["rank"] = int(r); p["rank_src"] = "consensus"
                 added.append(f"{p['name']} #{r}")
         ranked = sum(1 for p in lst if p.get("rank"))
-        if added or cleared:
+        # "updated" is what the models publish as current.board and the page shows as the board date, so it has to
+        # move when the board does, even on a week when no rank changed
+        if added or cleared or (date and b.get("updated") != date):
+            if date:
+                b["updated"] = date
             b["source"] = f"{src}; {pos.upper()}s not on it are Pending in the Prospect Models (no odds until ranked)"
             json.dump(b, open(path, "w"), indent=1, ensure_ascii=False, allow_nan=False)
             open(path, "a").write("\n")
-        print(f"{pos}: {len(added)} ranks added / updated, {len(cleared)} cleared ({ranked} ranked of {len(lst)})" + (": " + ", ".join(added[:8]) if added else ""))
+        print(f"{pos}: {len(added)} ranks added / updated, {len(cleared)} cleared, dated {b.get('updated')} ({ranked} ranked of {len(lst)})" + (": " + ", ".join(added[:8]) if added else ""))
         if raw:   # names the big board has that our file does not: a human call, never added automatically
             ours = {norm(x.get("name")) for x in lst}
             new = [x["n"] for x in raw.get("players", []) if x["pos"] == pos.upper() and norm(x["n"]) not in ours and norm(x["n"]) not in ALIAS]
