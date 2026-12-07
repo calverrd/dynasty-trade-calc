@@ -69,6 +69,12 @@ jobs:
         continue-on-error: true
         run: python scripts/y2/y2_model.py proj_raw data/rookie-y2.json
 
+      # Stage 2 (scripts/y2/y2_stage2.py): live odds for Year 2 / Year 3 players, added to the same file as s2* fields.
+      # If it fails the file keeps the step above's output (no s2 fields) and the page falls back to the frozen number
+      - name: Year 2 stage 2, live odds for Year 2-3 players (data/rookie-y2.json)
+        continue-on-error: true
+        run: python scripts/y2/y2_stage2.py proj_raw data/rookie-y2.json
+
       # weekly odds + market snapshot (O6): validation data for the planned buy / sell reads; never fails the run
       - name: Year 2 odds + market log (data/y2-log)
         continue-on-error: true
