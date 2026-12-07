@@ -1,32 +1,38 @@
 {
  "season": 2027,
- "updated": "2026-11-24",
+ "updated": "2026-12-07",
  "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-07; WRs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = overall consensus big-board rank; null = not on the consensus board. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the WR model workflow picks it up the same day.",
  "wr": [
   {
    "name": "Jeremiah Smith",
-   "rank": 1
+   "rank": 1,
+   "rank_src": "consensus"
   },
   {
    "name": "Charlie Becker",
-   "rank": 8
+   "rank": 5,
+   "rank_src": "consensus"
   },
   {
    "name": "KJ Duff",
-   "rank": 41
+   "rank": 42,
+   "rank_src": "consensus"
   },
   {
    "name": "Wyatt Young",
-   "rank": 76
+   "rank": 63,
+   "rank_src": "consensus"
   },
   {
    "name": "Nick Marsh",
-   "rank": 19
+   "rank": 17,
+   "rank_src": "consensus"
   },
   {
    "name": "Ryan Wingo",
-   "rank": 71
+   "rank": 77,
+   "rank_src": "consensus"
   },
   {
    "name": "Ryan Coleman-Williams",
@@ -35,7 +41,8 @@
   },
   {
    "name": "Mario Craver",
-   "rank": 99
+   "rank": 92,
+   "rank_src": "consensus"
   },
   {
    "name": "Mike Matthews",
@@ -48,7 +55,8 @@
   },
   {
    "name": "Cam Coleman",
-   "rank": 17
+   "rank": 24,
+   "rank_src": "consensus"
   },
   {
    "name": "Danny Scudero",
@@ -77,7 +85,8 @@
   },
   {
    "name": "Amare Thomas",
-   "rank": 96
+   "rank": 83,
+   "rank_src": "consensus"
   },
   {
    "name": "Cade Wolford",
@@ -141,7 +150,8 @@
   },
   {
    "name": "Deuce Alexander",
-   "rank": 65
+   "rank": 68,
+   "rank_src": "consensus"
   },
   {
    "name": "Micah Gilbert",
@@ -154,7 +164,8 @@
   },
   {
    "name": "Jackson Harris",
-   "rank": 30
+   "rank": 34,
+   "rank_src": "consensus"
   },
   {
    "name": "Malcolm Simmons",
@@ -166,7 +177,8 @@
   },
   {
    "name": "Junior Sherrill",
-   "rank": 87
+   "rank": 99,
+   "rank_src": "consensus"
   },
   {
    "name": "Keshaun Singleton",
@@ -222,7 +234,8 @@
   },
   {
    "name": "Reed Harris",
-   "rank": 40
+   "rank": 46,
+   "rank_src": "consensus"
   },
   {
    "name": "Tre Brown III",
