@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Fetch the consensus big board for the upcoming class into data/board-consensus.json.
+
+Source: bigboard.cc, which aggregates public analyst boards and whose robots.txt allows the HTML pages
+(it disallows only *.json, which this script never requests). One page per skill position:
+  https://bigboard.cc/positions/<year>-{quarterback,running-back,wide-receiver,tight-end}-rankings.html
+Each row carries the overall big-board rank, the position rank, the player and his school; the models want
+the overall rank, which is their estimate of draft capital before the draft.
+
+The parse is deliberately tag-blind: the page is stripped to text and read with a regex, so a change to the
+markup does not break it. Nothing is written unless the result passes every check below, so a bad fetch or a
+changed layout leaves the committed board in place and the job prints why.
+
+  python scripts/predraft/fetch_board.py [repo root] [--year 2027] [--from-dir DIR] [--check]
+
+  --from-dir  read <pos>.html out of DIR instead of the network (for testing a saved copy)
+  --check     parse and report, write nothing
+"""
+import json
+import os
+import re
+import sys
+import unicodedata
+import urllib.request
+from datetime import datetime, timezone
+
+POS = {"QB": "quarterback", "RB": "running-back", "WR": "wide-receiver", "TE": "tight-end"}
+URL = "https://bigboard.cc/positions/{year}-{slug}-rankings.html"
+MIN_TOTAL, MIN_POS, KEEP_KNOWN = 100, 15, 0.6       # the checks: total, per position, and overlap with the file on disk
+
+
+def norm(s):
+    s = unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()
+    s = re.sub(r"['’.]", "", s)
+    s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b", "", s)
+    return re.sub(r"\s+", " ", re.sub(r"[^a-z ]", " ", s)).strip()
+
+
+def text_of(html):
+    """Tag-blind: drop script and style, turn every tag into a line break, unescape, collapse blank lines."""
+    h = re.sub(r"(?is)<(script|style)[^>]*>.*?</\1>", " ", html)
+    h = re.sub(r"(?s)<[^>]+>", "\n", h)
+    for a, b in (("&amp;", "&"), ("&#39;", "'"), ("&rsquo;", "’"), ("&nbsp;", " "), ("&quot;", '"'), ("&lt;", "<"), ("&gt;", ">")):
+        h = h.replace(a, b)
+    return [ln.strip() for ln in h.split("\n") if ln.strip()]
+
+
+def parse(html, pos):
+    """A row reads: overall rank, then POSn, then the name, then the school. Rank and POSn anchor it."""
+    lines, out, seen = text_of(html), [], set()
+    for i, ln in enumerate(lines):
+        m = re.fullmatch(rf"{pos}(\d{{1,3}})", ln)                      # the position-rank cell, e.g. WR12
+        if not m:
+            continue
+        rank = None
+        for back in range(1, 4):                                        # the overall rank sits just before it
+            if i - back >= 0 and re.fullmatch(r"\d{1,3}", lines[i - back]):
+                rank = int(lines[i - back]); break
+        nxt = [x for x in lines[i + 1:i + 5] if not re.fullmatch(r"[\d.%'\"\s-]*", x)]
+        if rank is None or not nxt:
+            continue
+        name = nxt[0]
+        if not re.fullmatch(r"[A-Za-z][A-Za-z'’.\- ]{2,40}", name) or norm(name) in seen:
+            continue
+        seen.add(norm(name))
+        out.append(dict(n=name, pos=pos, rank=rank, posrank=int(m.group(1)),
+                        school=nxt[1] if len(nxt) > 1 and re.fullmatch(r"[A-Za-z][A-Za-z'’.&\- ()]{1,30}", nxt[1]) else ""))
+    return out
+
+
+def main():
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    flags = {a.split("=")[0]: (a.split("=", 1)[1] if "=" in a else True) for a in sys.argv[1:] if a.startswith("--")}
+    root = args[0] if args else "."
+    out_path = os.path.join(root, "data", "board-consensus.json")
+    prev = json.load(open(out_path)) if os.path.exists(out_path) else {"players": []}
+    year = int(flags.get("--year") or (prev.get("draft_class") or datetime.now(timezone.utc).year + 1))
+
+    players, failed = [], []
+    for pos, slug in POS.items():
+        try:
+            if flags.get("--from-dir"):
+                html = open(os.path.join(flags["--from-dir"], f"{pos.lower()}.html"), encoding="utf-8", errors="replace").read()
+            else:
+                req = urllib.request.Request(URL.format(year=year, slug=slug), headers={"User-Agent": "dynasty-trade-calc board sync (github.com/calverrd/dynasty-trade-calc)"})
+                with urllib.request.urlopen(req, timeout=60) as r:
+                    html = r.read().decode("utf-8", "replace")
+            got = parse(html, pos)
+            print(f"  {pos}: parsed {len(got)}" + (f" (ranks {min(p['rank'] for p in got)}-{max(p['rank'] for p in got)}, e.g. {got[0]['n']} #{got[0]['rank']})" if got else ""))
+            if len(got) < MIN_POS:
+                failed.append(f"{pos}: only {len(got)} parsed, expected at least {MIN_POS}")
+            players += got
+        except Exception as e:                                           # noqa: BLE001
+            failed.append(f"{pos}: {e}")
+
+    if len(players) < MIN_TOTAL:
+        failed.append(f"only {len(players)} players in all, expected at least {MIN_TOTAL}")
+    known = {norm(p["n"]) for p in prev.get("players", [])}
+    if known:
+        kept = len(known & {norm(p["n"]) for p in players}) / len(known)
+        print(f"  overlap with the board on disk: {kept:.0%} of {len(known)} names")
+        if kept < KEEP_KNOWN:
+            failed.append(f"only {kept:.0%} of the names on disk came back, expected at least {KEEP_KNOWN:.0%}")
+    if failed:
+        print("not written, the board on disk stands:\n  " + "\n  ".join(failed))
+        print(f"::warning::the consensus board was not refreshed ({failed[0]})")
+        return
+    if flags.get("--check"):
+        print(f"--check: {len(players)} players parsed cleanly, nothing written")
+        return
+
+    players.sort(key=lambda p: p["rank"])
+    was = {norm(p["n"]): p["rank"] for p in prev.get("players", [])}
+    moved = [f"{p['n']} {was[norm(p['n'])]}->{p['rank']}" for p in players if norm(p["n"]) in was and was[norm(p["n"])] != p["rank"]]
+    new = [p["n"] for p in players if norm(p["n"]) not in was]
+    gone = [p["n"] for p in prev.get("players", []) if norm(p["n"]) not in {norm(x["n"]) for x in players}]
+    out = dict(source="bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards)".replace("2027", str(year)),
+               url=URL.format(year=year, slug="{quarterback,running-back,wide-receiver,tight-end}"),
+               note="Skill positions only. Overall rank is the big board's own; posrank is its position rank. "
+                    "Written by scripts/predraft/fetch_board.py; data/*-board.json ranks are synced from here by sync_boards.py.",
+               draft_class=year, board_date=datetime.now(timezone.utc).strftime("%Y-%m-%d"),
+               fetched=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+               counts={p: sum(1 for x in players if x["pos"] == p) for p in POS}, players=players)
+    if {k: v for k, v in out.items() if k not in ("fetched", "board_date")} == {k: v for k, v in prev.items() if k not in ("fetched", "board_date")}:
+        print(f"no change: {len(players)} players, same ranks as the file on disk")
+        return
+    tmp = out_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=1, ensure_ascii=False, allow_nan=False); f.write("\n")
+    json.load(open(tmp)); os.replace(tmp, out_path)
+    print(f"wrote data/board-consensus.json: {len(players)} players {out['counts']}; {len(moved)} moved, {len(new)} new, {len(gone)} dropped off")
+    for lab, xs in (("moved", moved), ("new", new), ("dropped off", gone)):
+        if xs:
+            print(f"  {lab}: " + ", ".join(xs[:12]) + (f" (+{len(xs) - 12} more)" if len(xs) > 12 else ""))
+
+
+if __name__ == "__main__":
+    main()
