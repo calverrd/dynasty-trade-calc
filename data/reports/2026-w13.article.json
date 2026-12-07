@@ -1,0 +1,169 @@
+{
+ "season": 2026,
+ "week": 13,
+ "written": "2026-12-01",
+ "by": "Claude",
+ "title": "Three new lead backs, and only two of them are safe",
+ "dek": "Week 12 handed backfields to Jonah Coleman, Blake Corum and Emmett Johnson. The role numbers say Coleman and Corum earned theirs. Johnson is borrowing his.",
+ "takeaways": [
+  {
+   "h": "Jonah Coleman owns Denver's backfield",
+   "tag": "UPGRADE",
+   "who": [
+    "Jonah Coleman",
+    "J.K. Dobbins"
+   ],
+   "p": [
+    "Over his last three games Coleman's snap share went from 40% to 76%, his share of Denver's carries from 30% to 65% and his target share from 9% to 17%. His role score moved from 47 to 89. In the Week 12 loss at Pittsburgh he still drew 15 carries and 10 targets, worth 19.5 expected points on a night the offense scored five.",
+    "J.K. Dobbins is down to a role score of 16. RJ Harvey is due back from injured reserve this week, and that should cost Coleman some of the passing work: another reason to plan closer to the expect-next number of 13.5 than the 23.0 he has averaged lately. (Expect next is the historical regression blend; it does not know about Harvey.)",
+    "Dynasty: his rookie hit odds went from 18% to 43% in four games. Hold. A dip when Harvey returns is the time to ask about him, not the time to sell."
+   ]
+  },
+  {
+   "h": "Blake Corum has passed Kyren Williams, at least while the toe is bad",
+   "tag": "UPGRADE",
+   "who": [
+    "Blake Corum",
+    "Kyren Williams"
+   ],
+   "p": [
+    "Corum got the start against Green Bay and carried 32 times on 74% of the snaps. His 27.2 expected points led every back, receiver and tight end in Week 12. Role score 44 to 72.",
+    "Williams has reportedly been playing through turf toe for about a month. His share of the carries fell from 54% to 34%, but his target share rose from 13% to 18%, so he is still the passing-down back. Role score 74 to 55.",
+    "The open question is what happens when Williams is healthy. Corum is the back to start now. Williams is a downgrade, not a drop."
+   ]
+  },
+  {
+   "h": "Emmett Johnson's three starts came with Kenneth Walker out",
+   "tag": "SELL HIGH",
+   "who": [
+    "Emmett Johnson",
+    "Kenneth Walker III"
+   ],
+   "p": [
+    "Johnson's numbers over the three starts are a starter's: 89% of the snaps, 80% of the carries, 26.3 points a game. His role score reads 100.",
+    "Every one of those games came while Kenneth Walker sat with a groin strain, and Walker was the league's fourth-highest volume player before he got hurt (21.9 expected points a game). Walker was back at practice last week. When he plays, most of this role goes back to him. Expect-next for Johnson: 10.5.",
+    "Redraft: sell this week if anyone will pay for the 26. Dynasty: a fifth-round rookie whose hit odds moved from 13% to 23%. Worth keeping as Walker's backup, not worth paying starter prices for."
+   ]
+  }
+ ],
+ "notes": {
+  "Emmett Johnson": {
+   "tag": "SELL HIGH",
+   "t": "Takeaway 3. All three starts came with Kenneth Walker out with a groin strain."
+  },
+  "Jonah Coleman": {
+   "tag": "UPGRADE",
+   "t": "Takeaway 1. Denver's lead back. Hold through RJ Harvey's return."
+  },
+  "Blake Corum": {
+   "tag": "UPGRADE",
+   "t": "Takeaway 2. Started and carried 32 times against Green Bay. The Rams back to start now."
+  },
+  "Kyren Williams": {
+   "tag": "DOWNGRADE",
+   "t": "Takeaway 2. Playing through turf toe. Still the passing-down back, so a downgrade and not a drop."
+  },
+  "Omarion Hampton": {
+   "tag": "UPGRADE",
+   "t": "Kimani Vidal sprained his MCL against the Patriots and is expected to miss multiple weeks. Hampton took 22 carries on 68% of the snaps (17.9 expected points). The backfield is his for now. His season has been thin enough that the Year 2 model has him at 14% live, so these next games matter for his dynasty price."
+  },
+  "Chuba Hubbard": {
+   "tag": "HOLD",
+   "t": "The role is as good as it gets: 85% of Carolina's carries and 16 carries inside the 10 over the last three weeks, most in the league. He is also scoring 4.7 points a game more than his workload predicts. Players that far over have given back about 70% of the extra. A rebuilding team should take a contender's best offer."
+  },
+  "Bucky Irving": {
+   "tag": "HOLD",
+   "t": "Carries share up from 57% to 75%. His 29.7 in Week 12 came on 11.9 expected points, so do not project the 25.7 average forward. Live Year 3 odds are 96%."
+  },
+  "George Pickens": {
+   "tag": "UPGRADE",
+   "t": "A 33% target share over the last three games, up from 21%, with 27.5 expected points a game. Week 12 was the quiet one (11.7 on 17.9 expected) and the volume was still there."
+  },
+  "Ollie Gordon II": {
+   "tag": "UPGRADE",
+   "t": "The targets finally showed up: 7 in Week 12 on 84% of the snaps. Malik Washington's torn ACL takes a 24% target share out of Miami's short passing game, and Gordon is in line for some of it."
+  },
+  "Ladd McConkey": {
+   "tag": "HOLD",
+   "t": "Target share is back to 29% over his last two games, but Week 12 came with a backup quarterback and produced 5.8 points. The role is recovering faster than the points. The Year 3 model has all but written off this season (3% live)."
+  },
+  "Sam Roush": {
+   "tag": "WATCH",
+   "t": "With Colston Loveland hurt in the first quarter, the rookie played 91% of the snaps and saw five targets. Cole Kmet is already out for the year. A tight-end-premium add for as long as Loveland sits."
+  },
+  "Chimere Dike": {
+   "tag": "WATCH",
+   "t": "Snap share from 21% to 89% and target share from 5% to 19%. Eight targets and 13.0 expected points in Week 12. Short-area work, so the ceiling is modest."
+  },
+  "Colston Loveland": {
+   "tag": "INJURY",
+   "t": "His drop on this list is an injury, not a demotion. He sprained his knee in the first quarter on Thanksgiving, is week-to-week, and the Bears do not plan to put him on injured reserve. Before it he was playing 86% of the snaps with a 20% target share. Dynasty: a buy if his manager is nervous."
+  },
+  "Malik Washington": {
+   "tag": "OUT",
+   "t": "Torn ACL against the Jets. Out for the season."
+  },
+  "Jaylen Warren": {
+   "tag": "DOWNGRADE",
+   "t": "Twenty carries for 46 yards against Denver in the first game after Pittsburgh cut Aaron Rodgers, while Rico Dowdle ran 11 times for 71. Warren's share of the carries is down from 63% to 47% over three games."
+  },
+  "Dalton Kincaid": {
+   "tag": "DOWNGRADE",
+   "t": "Snap share 66% to 45%, target share 18% to 12%. He played 38% of the snaps in Week 12. Not startable until that turns."
+  },
+  "Xavier Worthy": {
+   "tag": "DOWNGRADE",
+   "t": "Still on the field (79% of the snaps in Week 12) but his target share has halved, from 19% to 10%. Zero points on three targets against Buffalo. The Year 3 model has him near 0% live."
+  },
+  "J.K. Dobbins": {
+   "tag": "DROP",
+   "t": "One carry in his last game. Coleman has the job."
+  },
+  "Travis Etienne": {
+   "tag": "WATCH",
+   "t": "25.1 expected points in Week 12, fifth in the league, and 11.9 actual. He has 78% of the Saints' carries inside the 10 over three weeks. The volume is real. History says a cold player closes only about a quarter of the gap, so buy the workload, not a full rebound."
+  },
+  "Matthew Golden": {
+   "tag": "BUY",
+   "t": "Sixth in the league in expected points a game (18.8) and still 2.4 under it at 16.4. The Year 2 model has him at 96% live, up from 7% at the end of his rookie year. Of the cold list, he is the one with elite volume behind it."
+  }
+ },
+ "sources": [
+  [
+   "Yardbarker: what to expect from Jonah Coleman (Harvey's return)",
+   "https://www.yardbarker.com/nfl/articles/what_to_expect_from_jonah_coleman_here_on_out/s1_17659_44662649"
+  ],
+  [
+   "RotoWire: Kyren Williams overshadowed by Corum",
+   "https://www.rotowire.com/football/headlines/kyren-williams-news-completely-overshadowed-by-corum-649902"
+  ],
+  [
+   "Yardbarker: Kyren Williams dealing with turf toe",
+   "https://www.yardbarker.com/nfl/articles/rams_rb_kyren_williams_dealing_with_turf_toe/s1_14819_44625043"
+  ],
+  [
+   "TSN: Chiefs rule Walker (groin) out against Bills",
+   "https://www.tsn.ca/nfl/article/chiefs-rule-rb-walker-iii-groin-out-for-showdown-vs-bills-n1-50594656/"
+  ],
+  [
+   "Fantasy Footballers: Kimani Vidal expected to miss time",
+   "https://www.thefantasyfootballers.com/news/650706/kimani-vidal-expected-to-miss-time-due-to-knee-injury/"
+  ],
+  [
+   "Chicago Bears: Loveland week-to-week",
+   "https://www.chicagobears.com/news/colston-loveland-week-to-week-with-knee-injury"
+  ],
+  [
+   "Sun-Times: what changes with Loveland out",
+   "https://chicago.suntimes.com/bears/2026/11/30/bears-colston-loveland-out-knee-injury-ben-johnson-change-stephen-carlson-sam-roush-nfl-jaguars"
+  ],
+  [
+   "TSN: Malik Washington torn ACL",
+   "https://www.tsn.ca/nfl/article/dolphins-third-year-wr-washington-suffered-torn-acl-in-loss-to-jets-n1-50645695/"
+  ],
+  [
+   "RotoWire: Jaylen Warren held in check",
+   "https://www.rotowire.com/football/headlines/jaylen-warren-news-held-in-check-against-denver-650190"
+  ]
+ ]
+}
