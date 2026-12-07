@@ -392,6 +392,7 @@
           <select id="ideaGoalSel" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer">
             <option value="closest" selected>Goal: Closest Value Swaps</option>
             <option value="repeater">Goal: Upgrade Young-Core Hit Odds (Years 0–3 + picks)</option>
+            <option value="hit">Goal: Chance at a Hit (hit odds you get vs give)</option>
             <option value="rebuild">Goal: Rebuild (Youth + Picks)</option>
             <option value="winnow">Goal: Win-Now Production</option>
           </select>
@@ -5369,8 +5370,20 @@
       const a = teamArchetype(k), o = TAKE_ARCH && TAKE_ARCH[k];
       return o && o !== a.archetype ? { ...a, archetype: o, label: { contender: 'Contender', retool: 'Retool', rebuild: 'Rebuild' }[o] } : a;
     }
+    // Hit read for a Finder idea: expected hits you get minus give (each young player's or pick's hit odds added up, the
+    // same sum as the trade card's Hit read), plus the best single odds coming back. Display on every idea; ranks only
+    // under the 'Chance at a Hit' goal, and only inside the card's tiers (a Pass never becomes an idea)
+    function ideaHit(send, recv) {
+      const side = arr => arr.map(x => { const p = P[x.id], y = p && youngOdds(p); return y ? [p.name, y.odds] : null; }).filter(Boolean);
+      const g = side(recv), v = side(send), sm = a => a.reduce((t, x) => t + x[1] / 100, 0);
+      return { get: sm(g), give: sm(v), d: sm(g) - sm(v), best: g.length ? Math.max(...g.map(x => x[1])) : 0, gl: g, vl: v };
+    }
+    function ideaHitBonus(ideas) {
+      if ((document.getElementById('ideaGoalSel')?.value || 'closest') !== 'hit') return;
+      ideas.forEach(x => { const h = ideaHit(x.send, x.recv); x.score += Math.max(-25, Math.min(30, h.d * 25)) + (h.best >= 50 ? 8 : h.best >= 30 ? 3 : 0); });
+    }
     function ideaCard(tKey, partner, send, recv, meArch) {
-      const key = `${tKey}>${partner}|${meArch || ''}|${send.map(x => x.id).join(',')}|${recv.map(x => x.id).join(',')}|${VALUES_REV}|${st.src}|${st.w}|${st.adj}|${st.adjAuto}|${st.fair}`;
+      const key = `${tKey}>${partner}|${meArch || ''}|${send.map(x => x.id).join(',')}|${recv.map(x => x.id).join(',')}|${VALUES_REV}|${st.src}|${st.w}|${st.adj}|${st.adjAuto}|${st.fair}|${Y2IDX.rev}`;
       if (IDEA_TAKE_CACHE.has(key)) return IDEA_TAKE_CACHE.get(key);
       const keep = { A: st.A, B: st.B, tA: st.tA, tB: st.tB };
       let out = null;
@@ -5379,7 +5392,7 @@
         TAKE_ARCH = meArch ? { [tKey]: meArch } : null;
         const ev = evalIds(send.map(x => x.id), recv.map(x => x.id), st.src);
         const r = renderTradeTake(T[tKey].n, T[partner].n, ev.gradeA ?? ev.effA, ev.gradeB ?? ev.effB, true);
-        if (r) out = { me: r.take.A.call[0], them: r.take.B.call[0], meScore: r.take.A.score, themScore: r.take.B.score, reason: r.reason, reasonThem: r.reasonThem };
+        if (r) out = { me: r.take.A.call[0], them: r.take.B.call[0], meScore: r.take.A.score, themScore: r.take.B.score, reason: r.reason, reasonThem: r.reasonThem, hit: ideaHit(send, recv) };
       } catch (e) { console.error(e); }
       finally { st.A = keep.A; st.B = keep.B; st.tA = keep.tA; st.tB = keep.tB; TAKE_ARCH = null; }
       if (IDEA_TAKE_CACHE.size > 5000) IDEA_TAKE_CACHE.clear();
@@ -5404,10 +5417,16 @@
       list._stats = { checked: pool.length, strict: strict.length, coin: coin.length };
       return list;
     }
+    function ideaHitChip(h) {
+      if (!h || (h.get < 0.05 && h.give < 0.05)) return '';
+      const d = Math.abs(h.d) < 0.05 ? 0 : h.d, ls = a => a.map(x => `${x[0]} ${Math.round(x[1])}%`).join(', ') || 'none';
+      const c = d >= 0.15 ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : d <= -0.15 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]';
+      return `<span class="px-1.5 py-0.5 rounded ${c}" title="${esc(`Expected hits (each young player's or pick's hit odds added up; not scored in Take it / Pass). You get ${h.get.toFixed(1)}: ${ls(h.gl)}. You give ${h.give.toFixed(1)}: ${ls(h.vl)}.`)}">Hit ${d >= 0 ? '+' : '−'}${Math.abs(d).toFixed(1)}</span>`;
+    }
     function ideaVerdictStrip(card, pillsOnly) {
       if (!card) return '';
       const cls = c => c === 'Take it' || c === 'Lean yes' ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : c === 'Coin flip' ? 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]' : 'bg-rose-500/12 text-rose-700 dark:text-rose-300';
-      return `<div class="flex flex-wrap items-center gap-1 text-[10px] font-bold"><span class="px-1.5 py-0.5 rounded ${cls(card.me)}">You: ${esc(card.me)}</span><span class="px-1.5 py-0.5 rounded ${cls(card.them)}">Them: ${esc(card.them)}</span></div>${!pillsOnly && (card.reason || card.reasonThem) ? `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] leading-snug">${card.reason ? `<div><strong>Why you'd take it:</strong> ${esc(card.reason)}</div>` : ''}${card.reasonThem ? `<div><strong>Why they might:</strong> ${esc(card.reasonThem)}</div>` : ''}</div>` : ''}`;
+      return `<div class="flex flex-wrap items-center gap-1 text-[10px] font-bold"><span class="px-1.5 py-0.5 rounded ${cls(card.me)}">You: ${esc(card.me)}</span><span class="px-1.5 py-0.5 rounded ${cls(card.them)}">Them: ${esc(card.them)}</span>${ideaHitChip(card.hit)}</div>${!pillsOnly && (card.reason || card.reasonThem) ? `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] leading-snug">${card.reason ? `<div><strong>Why you'd take it:</strong> ${esc(card.reason)}</div>` : ''}${card.reasonThem ? `<div><strong>Why they might:</strong> ${esc(card.reasonThem)}</div>` : ''}</div>` : ''}`;
     }
     function ideaCardNote(stats) {
       if (!stats) return '';
@@ -5511,6 +5530,7 @@
         if ((V[mine[i].id] || 0) + (V[mine[j].id] || 0) < tV * 0.8) continue;
         push([{ ...mine[i] }, { ...mine[j] }], '2-for-1');
       }
+      ideaHitBonus(ideas);
       ideas.sort((a, b) => b.score - a.score);
       const ranked = cardFilterIdeas(ideas, ME, () => o);
       const seen = new Set(), top = [];
@@ -5674,6 +5694,7 @@
           tryPkg([{ ...a }], [{ ...theirs[i] }, { ...theirs[j] }], t);
         });
       });
+      ideaHitBonus(ideas);
       ideas.sort((a, b) => (a.warn.length > 0) - (b.warn.length > 0) || b.score - a.score);   // passes-all first
       const ranked = cardFilterIdeas(ideas, meKey, () => partner, maxCheck, arch[meKey]);
       // Variety: each asset at most twice, no repeated package
@@ -6002,6 +6023,7 @@
         const fitMap = computeFit(getLeaguePartnerProfiles().rows);
         ideas.forEach(x => { x.score += (fitMap[x.partner]?.score || 0) * 0.15; });   // favor partners whose needs fit yours
       }
+      ideaHitBonus(ideas);
       ideas.sort((a, b) => b.score - a.score);
       const ranked = cardFilterIdeas(ideas, tKey, x => x.partner);
       // Deduplicate by partner + primary target
@@ -8654,6 +8676,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 6', 'Trade Idea Finder: every idea now shows a Hit chip, the expected hits you get minus the ones you give (hover or tap for each player\'s and pick\'s odds). New goal, Chance at a Hit, ranks ideas that bring back more hit odds than you send, with extra credit for a player or pick at 30%+ or 50%+. It only reorders ideas the "Would you take it?" card already accepts, so price still has to work. Hit is still not part of the Take it / Pass score.'],
       ['Dec 6', 'Year 2–3 odds are now live. Second- and third-year WRs, RBs and TEs used to keep the odds set at the end of their rookie year; they now move with this season\'s games (RB / WR from team game 4, TE from game 8). Year 2 players show the chance of a hit this year or next; Year 3 players show "This season"; a player who hit in Year 2 shows "Hit in Year 2". The badges, the trade card\'s Hit read, the League young-core count and the Rebuilder BUY tags use the live number, and last year\'s rookie-odds signal no longer earns a BUY once a live number exists. The Rookies tab still shows each class\'s rookie-year odds. Trade scores and Take it / Pass calls are unchanged.'],
       ['Dec 6', 'Calculator → Would you take it?: the one-line "Why" is now separate reads for your side. Market: who wins on price today. Hold: how that edge changes in 2 years on the age curves. Hit: expected hits you get minus those you give (each player\'s or pick\'s hit odds added up). This season: your starting lineup after vs before, when both teams are picked. Same numbers the card and the Model read already used, shown apart so a value win that ages badly or brings back long shots is easy to see. The Take it / Pass call is unchanged.'],
       ['Dec 6', 'Trades tab: the Trade chart and Trade calculator tabs are now one Trades tab with three views: Calculator, Value chart and Real trades. Real trades is the new searchable log of completed trades from public Sleeper dynasty leagues (player or pick, superflex / 1QB, TE premium, league size, how recent). It is a log, not a value source. The Real trades links on the trade card open it searched for that player.'],
