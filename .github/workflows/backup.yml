@@ -1,0 +1,99 @@
+name: Back up the repo
+
+# A copy of everything: all 490-odd commits and every file in them, packed into one
+# git bundle and kept as a downloadable artifact. Runs early Sunday morning and on demand.
+#
+# What this protects against: a bad commit, a workflow writing garbage over good data,
+# a file or a folder deleted by mistake, the repo itself deleted. Any of those can be
+# restored from a bundle with: git clone dynasty-trade-calc-YYYY-MM-DD.bundle
+#
+# What it does NOT protect against: losing the GitHub account, since the artifact lives
+# on GitHub too, and artifacts are deleted after the retention window below. For a copy
+# that survives that, download a bundle now and then and keep it somewhere else; it is
+# a single file of about 6 MB.
+on:
+  schedule:
+    - cron: "23 7 * * 0"          # Sunday, 1:23am Central. Off the hour, since runs on the hour get queued.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  bundle:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0          # every commit, not just the tip: a shallow checkout would bundle one commit
+
+      - name: Pack the repository into a bundle
+        id: pack
+        run: |
+          set -euo pipefail
+          day=$(date -u +%Y-%m-%d)
+          name="dynasty-trade-calc-$day.bundle"
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "day=$day" >> "$GITHUB_OUTPUT"
+          git bundle create "$name" --all
+
+      - name: Prove the bundle restores
+        run: |
+          set -euo pipefail
+          # A bundle that cannot be cloned is not a backup. Note that `git bundle verify` is not
+          # enough on its own: it reads the header and the prerequisites, and it passes a bundle
+          # whose pack has been truncated (tested). Only an actual clone unpacks every object, so
+          # that is the real check, and the restored tree must match the one being backed up.
+          git bundle verify "${{ steps.pack.outputs.name }}"
+          git clone -q "${{ steps.pack.outputs.name }}" restored
+          want=$(git rev-parse HEAD^{tree})
+          got=$(git -C restored rev-parse HEAD^{tree})
+          if [ "$want" != "$got" ]; then
+            echo "::error::the restored tree $got does not match this checkout $want"; exit 1
+          fi
+          # --all bundles remote-tracking refs too, so every branch on GitHub is in here, not just
+          # main. Compare the commit counts to catch a branch that failed to make it in.
+          nc=$(git -C restored rev-list --count --all)
+          want_nc=$(git rev-list --count --all)
+          if [ "$nc" != "$want_nc" ]; then
+            echo "::error::the bundle holds $nc commits, this checkout has $want_nc: a ref is missing"; exit 1
+          fi
+          nf=$(git -C restored ls-files | wc -l)
+          echo "commits=$nc" >> "$GITHUB_ENV"
+          echo "files=$nf"   >> "$GITHUB_ENV"
+          rm -rf restored
+
+      - name: Write the manifest
+        run: |
+          set -euo pipefail
+          {
+            echo "dynasty-trade-calc backup"
+            echo "taken     $(date -u '+%Y-%m-%d %H:%M UTC')"
+            echo "commit    ${GITHUB_SHA}"
+            echo "commits   ${commits}"
+            echo "files     ${files}"
+            echo "bundle    ${{ steps.pack.outputs.name }} ($(du -h '${{ steps.pack.outputs.name }}' | cut -f1))"
+            echo
+            echo "To restore the whole repository, history and all:"
+            echo "  git clone ${{ steps.pack.outputs.name }} dynasty-trade-calc"
+            echo "Then push it to a new empty GitHub repo:"
+            echo "  cd dynasty-trade-calc"
+            echo "  git remote set-url origin https://github.com/<you>/<new-repo>.git"
+            echo "  git push origin --all && git push origin --tags"
+            echo "Do NOT use git push --mirror here. Cloning a bundle leaves refs/remotes/origin/*"
+            echo "behind, and --mirror pushes those into the new repo as junk refs (tested)."
+            echo "Then turn Pages back on in Settings, serving from main at the root, and the site is back."
+            echo
+            echo "main is what Pages serves. If you only need the current files and not the history,"
+            echo "GitHub's Code -> Download ZIP on a live repo is simpler than restoring a bundle."
+          } > MANIFEST.txt
+          cat MANIFEST.txt >> "$GITHUB_STEP_SUMMARY"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ steps.pack.outputs.day }}
+          path: |
+            ${{ steps.pack.outputs.name }}
+            MANIFEST.txt
+          retention-days: 90      # the longest a workflow artifact can be kept
+          compression-level: 0    # the bundle is already packed; re-zipping it only costs time
