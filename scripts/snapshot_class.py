@@ -2,7 +2,8 @@
 """Dated snapshot of the upcoming rookie class, so next year's Draft Board estimate and ghost picks can be tested
 against what was known before the NFL draft and at rookie-draft time.
 
-Reads only files already in the repo (no network): prospects.html (board, consensus ranks), data/predraft-*.json
+Reads only files already in the repo (no network): prospects.html (the prospect list), data/predraft-*.json
+(consensus ranks and the board date)
 (Prospect Model tier and odds), ktc.json (player values and rookie pick values), draft_latest.json (real NFL picks
 once the class is drafted). Writes data/snapshots/class-<year>-<period>.json, where period is the month (YYYY-MM), or
 the ISO week (YYYY-Www) from April to June when values move fastest. A snapshot that already exists is never
@@ -33,12 +34,10 @@ def load(rel):
 
 def main():
     html = open(os.path.join(ROOT, "prospects.html"), encoding="utf-8").read()
-    m, b, bd = (re.search(r"const D = (\{.*?\});\n", html, re.S), re.search(r"const BOARD = (\{.*?\});", html, re.S),
-                re.search(r"const BOARD_DATE = '([^']+)'", html))
+    m = re.search(r"const D = (\{.*?\});\n", html, re.S)
     if not m:
-        sys.exit("prospects.html: board not found; no snapshot written")
+        sys.exit("prospects.html: prospect list not found; no snapshot written")
     pros = json.loads(m.group(1)).get("pros") or []
-    board = {key(n): r for n, r in (json.loads(b.group(1)) if b else {}).items()}
     year = max((p.get("yr") or 0) for p in pros) if pros else 0
     pros = [p for p in pros if p.get("yr") == year]
     if len(pros) < MIN_PROSPECTS:
@@ -55,7 +54,9 @@ def main():
     picks = [[p["playerName"], (p.get("superflexValues") or {}).get("value"), (p.get("oneQBValues") or {}).get("value")]
              for p in kp if p.get("position") == "RDP" and str(p.get("playerName", "")).startswith(str(year))]
 
-    model = {}
+    # the models are the one source for the consensus rank and the date of the board they were graded at;
+    # a snapshot is what next year's estimates get tested against, so a wrong or missing date is worse than none
+    model, board, board_date = {}, {}, None
     for pos in ("WR", "RB", "TE", "QB"):
         try:
             d = load(f"data/predraft-{pos.lower()}.json")
@@ -63,9 +64,17 @@ def main():
             continue
         F = d["fields"]
         oc = "p14" if pos == "WR" else "ph"
+        board_date = board_date or ((d.get("current") or {}).get("board") or None)
         for a in d["rows"]:
             if a[F.index("yr")] == year:
-                model[(pos, key(a[F.index("n")]))] = [a[F.index("tier")], a[F.index(oc)]]
+                k = (pos, key(a[F.index("n")]))
+                model[k] = [a[F.index("tier")], a[F.index(oc)]]
+                if a[F.index("bd")] is not None:
+                    board[k] = a[F.index("bd")]
+    if not board_date:
+        sys.exit("no board date in data/predraft-*.json (current.board); no snapshot written")
+    if not board:
+        sys.exit("no consensus ranks in data/predraft-*.json; no snapshot written")
 
     drafted = {}
     try:
@@ -83,7 +92,7 @@ def main():
         mt, mo = model.get(k, [None, None])
         sf, one = val.get(k, [None, None])
         pk, rd = drafted.get(k, [None, None])
-        rows.append([p["n"], p["pos"], i + 1, p.get("tier"), p.get("type"), board.get(key(p["n"])), mt, mo, sf, one, pk, rd])
+        rows.append([p["n"], p["pos"], i + 1, p.get("tier"), p.get("type"), board.get(k), mt, mo, sf, one, pk, rd])
 
     period = f"{TODAY.isocalendar()[0]}-W{TODAY.isocalendar()[1]:02d}" if 4 <= TODAY.month <= 6 else TODAY.strftime("%Y-%m")
     out_dir = os.path.join(ROOT, "data", "snapshots")
@@ -92,7 +101,7 @@ def main():
     if os.path.exists(path):
         print(f"{path} already exists; nothing to do")
         return
-    doc = {"class": year, "date": TODAY.isoformat(), "period": period, "board_date": bd.group(1) if bd else None,
+    doc = {"class": year, "date": TODAY.isoformat(), "period": period, "board_date": board_date,
            "ktc_updated": ktc.get("updatedAt"), "nfl_draft_done": bool(drafted),
            "fields": ["name", "pos", "board_order", "board_tier", "board_type", "consensus_rank", "model_tier", "model_odds",
                       "ktc_sf", "ktc_1qb", "nfl_pick", "nfl_round"],
