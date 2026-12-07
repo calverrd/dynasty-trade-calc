@@ -1,7 +1,13 @@
 #!/usr/bin/env python3
 """Weekly Report fact pack: everything on the Weekly tab that is a number.
 
-Usage: python scripts/report/build_report.py RAW_DIR REPO_DIR
+Usage: python scripts/report/build_report.py RAW_DIR REPO_DIR [--stale-ok]
+
+The rookie and Year 2-3 odds come from a different workflow (Weekly projections, which runs about 40 minutes
+after the Tuesday stats build). Without --stale-ok an edition is not published while those odds are still behind
+the week it recaps, so the odds tables can never be a week older than the rest of the page; last week's edition
+stays up until they catch up. The last run of the week passes --stale-ok so a failed projections run cannot
+hold back an edition altogether.
 Reads   data/stats/<season>.json (weekly rows; the newest finished week = the week recapped),
         data/rookie-y2.json (rookie odds by team game; live Year 2-3 odds),
         RAW_DIR/play_by_play_<season>.csv.gz if build_stats.py left it there (goal-line / end-zone work, team trends).
@@ -18,12 +24,14 @@ from datetime import datetime, timezone
 UTIL_W = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757], top=20.89),
           "WR": dict(b0=0.6621, w=[0.03233, 13.87153, 21.65826, -1.26954, 0.33745], top=18.21),
           "TE": dict(b0=0.4853, w=[0.0296, 27.69977, 22.58976, 7.82827, 0.17684], top=14.97)}
-# Graded on 2019-2025 (bt/bt_report.py, bt/bt_fit.py in the audit packet): a flagged riser keeps well under half of his jump, a faller
-# a little over half. KEEP = share of the XFP change that carried into the next 2-3 games, fitted on 2019-2022 and tested on 2023-2025
-# (error 3.65 / 3.54 PPG against 3.96 / 4.03 for season PPG and 4.14 / 3.67 for the raw role forecast).
-KEEP = dict(up=0.40, down=0.58)
-GRADED = dict(seasons="2019-2025", up_n=778, up_kept=43, up_beat=54, down_n=730, down_kept=53, down_under=64, hot_n=691, hot_back=72, hot_less=74, cold_n=660, cold_closed=26, cold_more=50,
-              mae=dict(up=[3.65, 3.96], down=[3.54, 4.03]))
+# Graded on 2016-2025, every recap week 5-13 (bt/bt_report.py, bt/bt_fit.py, bt/bt_use.py in the audit packet): a flagged riser keeps
+# well under half of his jump, a faller a little over half. KEEP = share of the XFP change that carried into the next 2-3 games, fitted
+# on 2016-2022 and tested on 2023-2025 (error 3.59 / 3.54 PPG against 3.96 / 4.03 for season PPG and 4.14 / 3.67 for the raw role
+# forecast). up_base / down_base: how often a flagged player goes on to average 12+ over those games, against 35% for everyone who has
+# a role score at all - a riser flag says his own level moved, not that he is now a better bet than the field.
+KEEP = dict(up=0.46, down=0.58)
+GRADED = dict(seasons="2016-2025", up_n=1119, up_kept=44, up_beat=54, up_base=33, down_n=1043, down_kept=53, down_under=63, down_bust=47, field_base=35, field_bust=40,
+              hot_n=991, hot_back=76, hot_less=74, cold_n=960, cold_closed=19, cold_more=49, mae=dict(up=[3.59, 3.96], down=[3.54, 4.03]))
 r1 = lambda v: None if v is None or (isinstance(v, float) and math.isnan(v)) else round(float(v), 1)
 
 
@@ -92,7 +100,9 @@ def movers(SK, W, tcar):
 
 
 def main():
-    RAW, ROOT = sys.argv[1], sys.argv[2]
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]; flags = {a for a in sys.argv[1:] if a.startswith("--")}
+    RAW, ROOT = args[0], args[1]
+    assert not (flags - {"--stale-ok"}), f"unknown flag: {sorted(flags - {'--stale-ok'})}"
     seasons = sorted(int(f[:4]) for f in os.listdir(os.path.join(ROOT, "data/stats")) if f[:4].isdigit() and f.endswith(".json"))
     season = seasons[-1]; d, P = load_stats(ROOT, season); W = int(d["weeks"])
     if d.get("final"): print(f"{season} is final: no weekly edition"); return
@@ -152,6 +162,10 @@ def main():
     # --- checks, then write ---
     if len(xfp_week) < 20 or len(xfp_season) < 20: sys.exit("too few players in the expected-points tables; nothing written")
     if any(v is None for row in xfp_week + xfp_season for v in row): sys.exit("a missing value in the expected-points tables; nothing written")
+    ot = y2.get("through")
+    if ot is not None and ot < W and "--stale-ok" not in flags:
+        print(f"the Year 2 odds are only through week {ot} and this edition recaps week {W}; keeping the edition that is up. "
+              f"The next run after the projections workflow publishes it (or pass --stale-ok)."); return
     rep = os.path.join(ROOT, "data/reports"); os.makedirs(rep, exist_ok=True); name = f"{season}-w{W + 1:02d}.json"
     old = os.path.join(rep, name)
     if os.path.exists(old):                                                      # a rerun with nothing new leaves the file (and git) alone
