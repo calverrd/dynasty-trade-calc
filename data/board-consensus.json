@@ -1,0 +1,1227 @@
+{
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards)",
+ "url": "https://bigboard.cc/positions/2027-{quarterback,running-back,wide-receiver,tight-end}-rankings.html",
+ "note": "Skill positions only. Overall rank is the big board's own; posrank is its position rank. Written by scripts/predraft/fetch_board.py; data/*-board.json ranks are synced from here by sync_boards.py.",
+ "draft_class": 2027,
+ "board_date": "2026-12-07",
+ "fetched": "2026-12-07T14:45Z",
+ "counts": {
+  "QB": 34,
+  "RB": 44,
+  "WR": 64,
+  "TE": 31
+ },
+ "players": [
+  {
+   "n": "Jeremiah Smith",
+   "pos": "WR",
+   "rank": 1,
+   "posrank": 1,
+   "school": "Ohio State"
+  },
+  {
+   "n": "Charlie Becker",
+   "pos": "WR",
+   "rank": 5,
+   "posrank": 2,
+   "school": "Indiana"
+  },
+  {
+   "n": "Drew Mestemaker",
+   "pos": "QB",
+   "rank": 6,
+   "posrank": 1,
+   "school": "Oklahoma State"
+  },
+  {
+   "n": "CJ Carr",
+   "pos": "QB",
+   "rank": 9,
+   "posrank": 2,
+   "school": "Notre Dame"
+  },
+  {
+   "n": "Jadan Baugh",
+   "pos": "RB",
+   "rank": 14,
+   "posrank": 1,
+   "school": "Florida"
+  },
+  {
+   "n": "Arch Manning",
+   "pos": "QB",
+   "rank": 16,
+   "posrank": 3,
+   "school": "Texas"
+  },
+  {
+   "n": "Nick Marsh",
+   "pos": "WR",
+   "rank": 17,
+   "posrank": 3,
+   "school": "Indiana"
+  },
+  {
+   "n": "Darian Mensah",
+   "pos": "QB",
+   "rank": 18,
+   "posrank": 4,
+   "school": "Miami"
+  },
+  {
+   "n": "Dante Moore",
+   "pos": "QB",
+   "rank": 21,
+   "posrank": 5,
+   "school": "Oregon"
+  },
+  {
+   "n": "Cam Coleman",
+   "pos": "WR",
+   "rank": 24,
+   "posrank": 4,
+   "school": "Texas"
+  },
+  {
+   "n": "TreyDez Green",
+   "pos": "TE",
+   "rank": 26,
+   "posrank": 1,
+   "school": "LSU"
+  },
+  {
+   "n": "Austin Simmons",
+   "pos": "QB",
+   "rank": 29,
+   "posrank": 6,
+   "school": "Missouri"
+  },
+  {
+   "n": "Trinidad Chambliss",
+   "pos": "QB",
+   "rank": 30,
+   "posrank": 7,
+   "school": "Ole Miss"
+  },
+  {
+   "n": "Jamari Johnson",
+   "pos": "TE",
+   "rank": 32,
+   "posrank": 2,
+   "school": "Oregon"
+  },
+  {
+   "n": "Jackson Harris",
+   "pos": "WR",
+   "rank": 34,
+   "posrank": 5,
+   "school": "LSU"
+  },
+  {
+   "n": "KJ Duff",
+   "pos": "WR",
+   "rank": 42,
+   "posrank": 6,
+   "school": "Rutgers"
+  },
+  {
+   "n": "Reed Harris",
+   "pos": "WR",
+   "rank": 46,
+   "posrank": 7,
+   "school": "Boston College"
+  },
+  {
+   "n": "Kewan Lacy",
+   "pos": "RB",
+   "rank": 49,
+   "posrank": 2,
+   "school": "Ole Miss"
+  },
+  {
+   "n": "Ahmad Hardy",
+   "pos": "RB",
+   "rank": 52,
+   "posrank": 3,
+   "school": "Missouri"
+  },
+  {
+   "n": "Luke Reynolds",
+   "pos": "TE",
+   "rank": 55,
+   "posrank": 3,
+   "school": "Virginia Tech"
+  },
+  {
+   "n": "LaNorris Sellers",
+   "pos": "QB",
+   "rank": 56,
+   "posrank": 8,
+   "school": "South Carolina"
+  },
+  {
+   "n": "Ryan Coleman-Williams",
+   "pos": "WR",
+   "rank": 60,
+   "posrank": 8,
+   "school": "Alabama"
+  },
+  {
+   "n": "Wyatt Young",
+   "pos": "WR",
+   "rank": 63,
+   "posrank": 9,
+   "school": "Oklahoma State"
+  },
+  {
+   "n": "Deuce Alexander",
+   "pos": "WR",
+   "rank": 68,
+   "posrank": 10,
+   "school": "Ole Miss"
+  },
+  {
+   "n": "Ryan Wingo",
+   "pos": "WR",
+   "rank": 77,
+   "posrank": 11,
+   "school": "Texas"
+  },
+  {
+   "n": "Bryant Wesco",
+   "pos": "WR",
+   "rank": 79,
+   "posrank": 12,
+   "school": "Clemson"
+  },
+  {
+   "n": "Amare Thomas",
+   "pos": "WR",
+   "rank": 83,
+   "posrank": 13,
+   "school": "Houston"
+  },
+  {
+   "n": "Nate Frazier",
+   "pos": "RB",
+   "rank": 86,
+   "posrank": 4,
+   "school": "Georgia"
+  },
+  {
+   "n": "LJ Martin",
+   "pos": "RB",
+   "rank": 91,
+   "posrank": 5,
+   "school": "BYU"
+  },
+  {
+   "n": "Mario Craver",
+   "pos": "WR",
+   "rank": 92,
+   "posrank": 14,
+   "school": "Texas A&M"
+  },
+  {
+   "n": "Isaac Brown",
+   "pos": "RB",
+   "rank": 93,
+   "posrank": 6,
+   "school": "Louisville"
+  },
+  {
+   "n": "Julian Sayin",
+   "pos": "QB",
+   "rank": 97,
+   "posrank": 9,
+   "school": "Ohio State"
+  },
+  {
+   "n": "Junior Sherrill",
+   "pos": "WR",
+   "rank": 99,
+   "posrank": 15,
+   "school": "Vanderbilt"
+  },
+  {
+   "n": "Jayden Maiava",
+   "pos": "QB",
+   "rank": 104,
+   "posrank": 10,
+   "school": "USC"
+  },
+  {
+   "n": "Wayshawn Parker",
+   "pos": "RB",
+   "rank": 106,
+   "posrank": 7,
+   "school": "Utah"
+  },
+  {
+   "n": "Brendan Sorsby",
+   "pos": "QB",
+   "rank": 110,
+   "posrank": 11,
+   "school": "Texas Tech"
+  },
+  {
+   "n": "Omarion Miller",
+   "pos": "WR",
+   "rank": 118,
+   "posrank": 16,
+   "school": "Arizona State"
+  },
+  {
+   "n": "Cooper Barkate",
+   "pos": "WR",
+   "rank": 119,
+   "posrank": 17,
+   "school": "Miami"
+  },
+  {
+   "n": "Jordan Faison",
+   "pos": "WR",
+   "rank": 128,
+   "posrank": 18,
+   "school": "Notre Dame"
+  },
+  {
+   "n": "Mark Fletcher",
+   "pos": "RB",
+   "rank": 129,
+   "posrank": 8,
+   "school": "Miami"
+  },
+  {
+   "n": "Chris Marshall",
+   "pos": "WR",
+   "rank": 130,
+   "posrank": 19,
+   "school": "Arkansas"
+  },
+  {
+   "n": "Terrance Carter",
+   "pos": "TE",
+   "rank": 131,
+   "posrank": 4,
+   "school": "Texas Tech"
+  },
+  {
+   "n": "Raleek Brown",
+   "pos": "RB",
+   "rank": 132,
+   "posrank": 9,
+   "school": "Texas"
+  },
+  {
+   "n": "Justice Haynes",
+   "pos": "RB",
+   "rank": 134,
+   "posrank": 10,
+   "school": "Georgia Tech"
+  },
+  {
+   "n": "Duce Robinson",
+   "pos": "WR",
+   "rank": 135,
+   "posrank": 20,
+   "school": "Florida State"
+  },
+  {
+   "n": "Antwan Raymond",
+   "pos": "RB",
+   "rank": 138,
+   "posrank": 11,
+   "school": "Rutgers"
+  },
+  {
+   "n": "DJ Vonnahme",
+   "pos": "TE",
+   "rank": 139,
+   "posrank": 5,
+   "school": "Iowa"
+  },
+  {
+   "n": "Tre Richardson",
+   "pos": "WR",
+   "rank": 142,
+   "posrank": 21,
+   "school": "Louisville"
+  },
+  {
+   "n": "Mike Matthews",
+   "pos": "WR",
+   "rank": 144,
+   "posrank": 22,
+   "school": "Tennessee"
+  },
+  {
+   "n": "TJ Moore",
+   "pos": "WR",
+   "rank": 145,
+   "posrank": 23,
+   "school": "Clemson"
+  },
+  {
+   "n": "Nyck Harbor",
+   "pos": "WR",
+   "rank": 146,
+   "posrank": 24,
+   "school": "South Carolina"
+  },
+  {
+   "n": "Sam Leavitt",
+   "pos": "QB",
+   "rank": 151,
+   "posrank": 12,
+   "school": "LSU"
+  },
+  {
+   "n": "Carlos Hernandez",
+   "pos": "WR",
+   "rank": 156,
+   "posrank": 25,
+   "school": "Wake Forest"
+  },
+  {
+   "n": "DeSean Bishop",
+   "pos": "RB",
+   "rank": 157,
+   "posrank": 12,
+   "school": "Tennessee"
+  },
+  {
+   "n": "Griffin Wilde",
+   "pos": "WR",
+   "rank": 165,
+   "posrank": 26,
+   "school": "Northwestern"
+  },
+  {
+   "n": "Isaiah Sategna",
+   "pos": "WR",
+   "rank": 166,
+   "posrank": 27,
+   "school": "Oklahoma"
+  },
+  {
+   "n": "Willie Rodriguez",
+   "pos": "TE",
+   "rank": 167,
+   "posrank": 6,
+   "school": "Kentucky"
+  },
+  {
+   "n": "Hollywood Smothers",
+   "pos": "RB",
+   "rank": 169,
+   "posrank": 13,
+   "school": "Alabama"
+  },
+  {
+   "n": "Dylan Riley",
+   "pos": "RB",
+   "rank": 171,
+   "posrank": 14,
+   "school": "Boise State"
+  },
+  {
+   "n": "Lawson Luckie",
+   "pos": "TE",
+   "rank": 172,
+   "posrank": 7,
+   "school": "Georgia"
+  },
+  {
+   "n": "Peter Clarke",
+   "pos": "TE",
+   "rank": 174,
+   "posrank": 8,
+   "school": "Temple"
+  },
+  {
+   "n": "Wayne Knight",
+   "pos": "RB",
+   "rank": 175,
+   "posrank": 15,
+   "school": "UCLA"
+  },
+  {
+   "n": "Jamal Roberts",
+   "pos": "RB",
+   "rank": 184,
+   "posrank": 16,
+   "school": "Missouri"
+  },
+  {
+   "n": "Cam Cook",
+   "pos": "RB",
+   "rank": 188,
+   "posrank": 17,
+   "school": "West Virginia"
+  },
+  {
+   "n": "Andrew Rappleyea",
+   "pos": "TE",
+   "rank": 190,
+   "posrank": 9,
+   "school": "Penn State"
+  },
+  {
+   "n": "JKoby Williams",
+   "pos": "RB",
+   "rank": 196,
+   "posrank": 18,
+   "school": "Texas Tech"
+  },
+  {
+   "n": "CJ Bailey",
+   "pos": "QB",
+   "rank": 197,
+   "posrank": 13,
+   "school": "NC State"
+  },
+  {
+   "n": "Benjamin Brahmer",
+   "pos": "TE",
+   "rank": 201,
+   "posrank": 10,
+   "school": "Penn State"
+  },
+  {
+   "n": "DJ Lagway",
+   "pos": "QB",
+   "rank": 202,
+   "posrank": 14,
+   "school": "Baylor"
+  },
+  {
+   "n": "Aidan Chiles",
+   "pos": "QB",
+   "rank": 205,
+   "posrank": 15,
+   "school": "Michigan State"
+  },
+  {
+   "n": "Josh Hoover",
+   "pos": "QB",
+   "rank": 206,
+   "posrank": 16,
+   "school": "Indiana"
+  },
+  {
+   "n": "Nico Iamaleava",
+   "pos": "QB",
+   "rank": 209,
+   "posrank": 17,
+   "school": "UCLA"
+  },
+  {
+   "n": "Ian Strong",
+   "pos": "WR",
+   "rank": 210,
+   "posrank": 28,
+   "school": "California"
+  },
+  {
+   "n": "Keyjuan Brown",
+   "pos": "RB",
+   "rank": 216,
+   "posrank": 19,
+   "school": "Louisville"
+  },
+  {
+   "n": "Devin McCuin",
+   "pos": "WR",
+   "rank": 222,
+   "posrank": 29,
+   "school": "Ohio State"
+  },
+  {
+   "n": "Fluff Bothwell",
+   "pos": "RB",
+   "rank": 224,
+   "posrank": 20,
+   "school": "Mississippi State"
+  },
+  {
+   "n": "Conner Weigman",
+   "pos": "QB",
+   "rank": 234,
+   "posrank": 18,
+   "school": "Houston"
+  },
+  {
+   "n": "Jeremiah Hasley",
+   "pos": "TE",
+   "rank": 235,
+   "posrank": 11,
+   "school": "Duke"
+  },
+  {
+   "n": "Eric Singleton",
+   "pos": "WR",
+   "rank": 241,
+   "posrank": 30,
+   "school": "Florida"
+  },
+  {
+   "n": "QueSean Brown",
+   "pos": "WR",
+   "rank": 243,
+   "posrank": 31,
+   "school": "Virginia Tech"
+  },
+  {
+   "n": "Braylon Staley",
+   "pos": "WR",
+   "rank": 244,
+   "posrank": 32,
+   "school": "Tennessee"
+  },
+  {
+   "n": "Rocky Beers",
+   "pos": "TE",
+   "rank": 249,
+   "posrank": 12,
+   "school": "Oklahoma"
+  },
+  {
+   "n": "Kenny Johnson",
+   "pos": "WR",
+   "rank": 253,
+   "posrank": 33,
+   "school": "Texas Tech"
+  },
+  {
+   "n": "Jaden Craig",
+   "pos": "QB",
+   "rank": 254,
+   "posrank": 19,
+   "school": "TCU"
+  },
+  {
+   "n": "DeAndre Moore",
+   "pos": "WR",
+   "rank": 257,
+   "posrank": 34,
+   "school": "Colorado"
+  },
+  {
+   "n": "Drake Lindsey",
+   "pos": "QB",
+   "rank": 258,
+   "posrank": 20,
+   "school": "Minnesota"
+  },
+  {
+   "n": "Evan Stewart",
+   "pos": "WR",
+   "rank": 260,
+   "posrank": 35,
+   "school": "Oregon"
+  },
+  {
+   "n": "Chris Corbo",
+   "pos": "TE",
+   "rank": 265,
+   "posrank": 13,
+   "school": "Georgia Tech"
+  },
+  {
+   "n": "Quintrevion Wisner",
+   "pos": "RB",
+   "rank": 266,
+   "posrank": 21,
+   "school": "Florida State"
+  },
+  {
+   "n": "Collin Dixon",
+   "pos": "WR",
+   "rank": 269,
+   "posrank": 36,
+   "school": "Illinois"
+  },
+  {
+   "n": "Bryson Washington",
+   "pos": "RB",
+   "rank": 273,
+   "posrank": 22,
+   "school": "Baylor"
+  },
+  {
+   "n": "Byrum Brown",
+   "pos": "QB",
+   "rank": 274,
+   "posrank": 21,
+   "school": "Auburn"
+  },
+  {
+   "n": "Waymond Jordan",
+   "pos": "RB",
+   "rank": 275,
+   "posrank": 23,
+   "school": "USC"
+  },
+  {
+   "n": "Jelani Thurman",
+   "pos": "TE",
+   "rank": 277,
+   "posrank": 14,
+   "school": "North Carolina"
+  },
+  {
+   "n": "Alex Honig",
+   "pos": "TE",
+   "rank": 279,
+   "posrank": 15,
+   "school": "Northwestern"
+  },
+  {
+   "n": "CJ Baxter",
+   "pos": "RB",
+   "rank": 280,
+   "posrank": 24,
+   "school": "Kentucky"
+  },
+  {
+   "n": "Gunner Stockton",
+   "pos": "QB",
+   "rank": 281,
+   "posrank": 22,
+   "school": "Georgia"
+  },
+  {
+   "n": "Patrick Overmyer",
+   "pos": "TE",
+   "rank": 283,
+   "posrank": 16,
+   "school": "Houston"
+  },
+  {
+   "n": "Demond Williams",
+   "pos": "QB",
+   "rank": 285,
+   "posrank": 23,
+   "school": "Washington"
+  },
+  {
+   "n": "Cayden Lee",
+   "pos": "WR",
+   "rank": 287,
+   "posrank": 37,
+   "school": "Missouri"
+  },
+  {
+   "n": "Jaden Greathouse",
+   "pos": "WR",
+   "rank": 293,
+   "posrank": 38,
+   "school": "Notre Dame"
+  },
+  {
+   "n": "Tony Diaz",
+   "pos": "WR",
+   "rank": 294,
+   "posrank": 39,
+   "school": "Iowa"
+  },
+  {
+   "n": "Anthony Evans",
+   "pos": "WR",
+   "rank": 299,
+   "posrank": 40,
+   "school": "Mississippi State"
+  },
+  {
+   "n": "Lincoln Kienholz",
+   "pos": "QB",
+   "rank": 301,
+   "posrank": 24,
+   "school": "Louisville"
+  },
+  {
+   "n": "Justin Bowick",
+   "pos": "WR",
+   "rank": 306,
+   "posrank": 41,
+   "school": "Oklahoma State"
+  },
+  {
+   "n": "Garrett Oakley",
+   "pos": "TE",
+   "rank": 307,
+   "posrank": 17,
+   "school": "Kansas State"
+  },
+  {
+   "n": "Jayce Brown",
+   "pos": "WR",
+   "rank": 309,
+   "posrank": 42,
+   "school": "LSU"
+  },
+  {
+   "n": "Theo Melin Ohrstrom",
+   "pos": "TE",
+   "rank": 311,
+   "posrank": 18,
+   "school": "SMU"
+  },
+  {
+   "n": "Trell Harris",
+   "pos": "WR",
+   "rank": 313,
+   "posrank": 43,
+   "school": "Oklahoma"
+  },
+  {
+   "n": "John Mateer",
+   "pos": "QB",
+   "rank": 314,
+   "posrank": 25,
+   "school": "Oklahoma"
+  },
+  {
+   "n": "Brody Foley",
+   "pos": "TE",
+   "rank": 329,
+   "posrank": 19,
+   "school": "Louisville"
+  },
+  {
+   "n": "Decker DeGraaf",
+   "pos": "TE",
+   "rank": 332,
+   "posrank": 20,
+   "school": "Washington"
+  },
+  {
+   "n": "Jeremiah Cobb",
+   "pos": "RB",
+   "rank": 334,
+   "posrank": 25,
+   "school": "Auburn"
+  },
+  {
+   "n": "Elija Lofton",
+   "pos": "TE",
+   "rank": 336,
+   "posrank": 21,
+   "school": "Miami"
+  },
+  {
+   "n": "Umari Hatcher",
+   "pos": "WR",
+   "rank": 337,
+   "posrank": 44,
+   "school": "Syracuse"
+  },
+  {
+   "n": "Devon Dampier",
+   "pos": "QB",
+   "rank": 345,
+   "posrank": 26,
+   "school": "Utah"
+  },
+  {
+   "n": "Brett Norfleet",
+   "pos": "TE",
+   "rank": 346,
+   "posrank": 22,
+   "school": "Missouri"
+  },
+  {
+   "n": "Emmett Mosley",
+   "pos": "WR",
+   "rank": 347,
+   "posrank": 45,
+   "school": "Texas"
+  },
+  {
+   "n": "Darius Taylor",
+   "pos": "RB",
+   "rank": 352,
+   "posrank": 26,
+   "school": "Minnesota"
+  },
+  {
+   "n": "Isaiah Horton",
+   "pos": "WR",
+   "rank": 355,
+   "posrank": 46,
+   "school": "Texas A&M"
+  },
+  {
+   "n": "Jordan Marshall",
+   "pos": "RB",
+   "rank": 361,
+   "posrank": 27,
+   "school": "Michigan"
+  },
+  {
+   "n": "Kevin Jennings",
+   "pos": "QB",
+   "rank": 364,
+   "posrank": 27,
+   "school": "SMU"
+  },
+  {
+   "n": "Eli Gillman",
+   "pos": "RB",
+   "rank": 369,
+   "posrank": 28,
+   "school": "Montana"
+  },
+  {
+   "n": "Kendrick Raphael",
+   "pos": "RB",
+   "rank": 371,
+   "posrank": 29,
+   "school": "SMU"
+  },
+  {
+   "n": "Gio Lopez",
+   "pos": "QB",
+   "rank": 372,
+   "posrank": 28,
+   "school": "Wake Forest"
+  },
+  {
+   "n": "Jalen Buckley",
+   "pos": "RB",
+   "rank": 377,
+   "posrank": 30,
+   "school": "Western Michigan"
+  },
+  {
+   "n": "Chris Durr",
+   "pos": "WR",
+   "rank": 381,
+   "posrank": 47,
+   "school": "Maryland"
+  },
+  {
+   "n": "Makhi Hughes",
+   "pos": "RB",
+   "rank": 382,
+   "posrank": 31,
+   "school": "Houston"
+  },
+  {
+   "n": "Eli Finley",
+   "pos": "TE",
+   "rank": 387,
+   "posrank": 23,
+   "school": "Louisiana Tech"
+  },
+  {
+   "n": "Cam Edwards",
+   "pos": "RB",
+   "rank": 388,
+   "posrank": 32,
+   "school": "Michigan State"
+  },
+  {
+   "n": "Dorian Thomas",
+   "pos": "TE",
+   "rank": 390,
+   "posrank": 24,
+   "school": "California"
+  },
+  {
+   "n": "Yamir Knight",
+   "pos": "WR",
+   "rank": 391,
+   "posrank": 48,
+   "school": "SMU"
+  },
+  {
+   "n": "Eli Holstein",
+   "pos": "QB",
+   "rank": 392,
+   "posrank": 29,
+   "school": "Virginia"
+  },
+  {
+   "n": "Cam Vaughn",
+   "pos": "WR",
+   "rank": 393,
+   "posrank": 49,
+   "school": "West Virginia"
+  },
+  {
+   "n": "Caleb Odom",
+   "pos": "TE",
+   "rank": 394,
+   "posrank": 25,
+   "school": "Ole Miss"
+  },
+  {
+   "n": "London Humphreys",
+   "pos": "WR",
+   "rank": 395,
+   "posrank": 50,
+   "school": "Georgia"
+  },
+  {
+   "n": "Eugene Wilson",
+   "pos": "WR",
+   "rank": 398,
+   "posrank": 51,
+   "school": "LSU"
+  },
+  {
+   "n": "Turbo Richard",
+   "pos": "RB",
+   "rank": 401,
+   "posrank": 33,
+   "school": "Indiana"
+  },
+  {
+   "n": "Ethan Davis",
+   "pos": "TE",
+   "rank": 405,
+   "posrank": 26,
+   "school": "Tennessee"
+  },
+  {
+   "n": "Danny Scudero",
+   "pos": "WR",
+   "rank": 406,
+   "posrank": 52,
+   "school": "Colorado"
+  },
+  {
+   "n": "Jordan Dwyer",
+   "pos": "WR",
+   "rank": 407,
+   "posrank": 53,
+   "school": "TCU"
+  },
+  {
+   "n": "Kamari Moulton",
+   "pos": "RB",
+   "rank": 414,
+   "posrank": 34,
+   "school": "Iowa"
+  },
+  {
+   "n": "Lawayne McCoy",
+   "pos": "WR",
+   "rank": 417,
+   "posrank": 54,
+   "school": "Louisville"
+  },
+  {
+   "n": "Kenji Christian",
+   "pos": "RB",
+   "rank": 421,
+   "posrank": 35,
+   "school": "UConn"
+  },
+  {
+   "n": "Dylan Wade",
+   "pos": "TE",
+   "rank": 423,
+   "posrank": 27,
+   "school": "UCF"
+  },
+  {
+   "n": "Noah Fifita",
+   "pos": "QB",
+   "rank": 424,
+   "posrank": 30,
+   "school": "Arizona"
+  },
+  {
+   "n": "Michael Masunas",
+   "pos": "TE",
+   "rank": 427,
+   "posrank": 28,
+   "school": "Texas"
+  },
+  {
+   "n": "Keshaun Singleton",
+   "pos": "WR",
+   "rank": 428,
+   "posrank": 55,
+   "school": "Auburn"
+  },
+  {
+   "n": "Javon Tracy",
+   "pos": "WR",
+   "rank": 431,
+   "posrank": 56,
+   "school": "Minnesota"
+  },
+  {
+   "n": "Gabe Burkle",
+   "pos": "TE",
+   "rank": 433,
+   "posrank": 29,
+   "school": "Penn State"
+  },
+  {
+   "n": "Nic Anderson",
+   "pos": "WR",
+   "rank": 437,
+   "posrank": 57,
+   "school": "Kentucky"
+  },
+  {
+   "n": "Nyziah Hunter",
+   "pos": "WR",
+   "rank": 439,
+   "posrank": 58,
+   "school": "Nebraska"
+  },
+  {
+   "n": "Steve Angeli",
+   "pos": "QB",
+   "rank": 443,
+   "posrank": 31,
+   "school": "Syracuse"
+  },
+  {
+   "n": "Walker Eget",
+   "pos": "QB",
+   "rank": 444,
+   "posrank": 32,
+   "school": "Duke"
+  },
+  {
+   "n": "Micahi Danzy",
+   "pos": "WR",
+   "rank": 445,
+   "posrank": 59,
+   "school": "Florida State"
+  },
+  {
+   "n": "Malachi Hosley",
+   "pos": "RB",
+   "rank": 446,
+   "posrank": 36,
+   "school": "Georgia Tech"
+  },
+  {
+   "n": "Carson Hansen",
+   "pos": "RB",
+   "rank": 449,
+   "posrank": 37,
+   "school": "Penn State"
+  },
+  {
+   "n": "Brandon Inniss",
+   "pos": "WR",
+   "rank": 451,
+   "posrank": 60,
+   "school": "Ohio State"
+  },
+  {
+   "n": "Charles Pierre",
+   "pos": "RB",
+   "rank": 452,
+   "posrank": 38,
+   "school": "South Dakota"
+  },
+  {
+   "n": "Jayden Scott",
+   "pos": "RB",
+   "rank": 453,
+   "posrank": 39,
+   "school": "NC State"
+  },
+  {
+   "n": "Shazz Preston",
+   "pos": "WR",
+   "rank": 460,
+   "posrank": 61,
+   "school": "Tulane"
+  },
+  {
+   "n": "Johntay Cook",
+   "pos": "WR",
+   "rank": 461,
+   "posrank": 62,
+   "school": "Ole Miss"
+  },
+  {
+   "n": "Jaden Platt",
+   "pos": "TE",
+   "rank": 466,
+   "posrank": 30,
+   "school": "Arkansas"
+  },
+  {
+   "n": "Luke Hasz",
+   "pos": "TE",
+   "rank": 468,
+   "posrank": 31,
+   "school": "Ole Miss"
+  },
+  {
+   "n": "Abu Sama",
+   "pos": "RB",
+   "rank": 469,
+   "posrank": 40,
+   "school": "Wisconsin"
+  },
+  {
+   "n": "Dylan Lonergan",
+   "pos": "QB",
+   "rank": 478,
+   "posrank": 33,
+   "school": "Boston College"
+  },
+  {
+   "n": "Nitro Tuggle",
+   "pos": "WR",
+   "rank": 480,
+   "posrank": 63,
+   "school": "Purdue"
+  },
+  {
+   "n": "Dylan Edwards",
+   "pos": "RB",
+   "rank": 491,
+   "posrank": 41,
+   "school": "Kansas"
+  },
+  {
+   "n": "Louis Brown",
+   "pos": "WR",
+   "rank": 492,
+   "posrank": 64,
+   "school": "Baylor"
+  },
+  {
+   "n": "Rocco Becht",
+   "pos": "QB",
+   "rank": 493,
+   "posrank": 34,
+   "school": "Penn State"
+  },
+  {
+   "n": "Jahiem White",
+   "pos": "RB",
+   "rank": 494,
+   "posrank": 42,
+   "school": "North Texas"
+  },
+  {
+   "n": "Rueben Owens",
+   "pos": "RB",
+   "rank": 497,
+   "posrank": 43,
+   "school": "Texas A&M"
+  },
+  {
+   "n": "Quinten Joyner",
+   "pos": "RB",
+   "rank": 498,
+   "posrank": 44,
+   "school": "Texas Tech"
+  }
+ ]
+}
