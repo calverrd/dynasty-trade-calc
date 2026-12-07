@@ -3,17 +3,23 @@ name: Refresh Stats tab data
 # Builds data/stats/YYYY.json (weekly nflverse rows per season) for the Stats tab. Its own workflow, so a problem in
 # the rookie refresh can't block it (and the reverse). Tuesdays 14:47 UTC (8:47 AM Central in winter, 9:47 in summer),
 # September through January, plus a manual "Run workflow" button. Completed seasons are built once and kept.
-# GitHub often starts scheduled runs late or skips them, so two backups follow (Tuesday afternoon, Wednesday morning);
-# a run with nothing new commits nothing.
+# GitHub often starts scheduled runs late or skips them, so backups follow (Tuesday mid-morning and afternoon,
+# Wednesday morning); a run with nothing new commits nothing. The mid-morning run is also the first one after the
+# Weekly projections workflow refreshes the Year 2 odds, which is when the Weekly Report below can publish.
 on:
   schedule:
     - cron: "47 14 * 1,9-12 2"
+    - cron: "11 16 * 1,9-12 2"
     - cron: "13 20 * 1,9-12 2"
     - cron: "13 13 * 1,9-12 3"
   workflow_dispatch:
     inputs:
       rebuild:
         description: "Rebuild completed seasons too (after a change to build_stats.py)"
+        type: boolean
+        default: false
+      stale_ok:
+        description: "Publish the Weekly Report even if the Year 2 odds are still a week behind"
         type: boolean
         default: false
 
@@ -51,10 +57,13 @@ jobs:
       # Weekly Report fact pack (Report tab): data/reports/<season>-wNN.json + index.json, from the stats just built, the
       # rookie odds file and the play-by-play build_stats.py downloaded. It checks its own output before writing and never
       # touches the written column (*.article.json). A failure here leaves last week's edition up and does not stop the commit.
+      # It also keeps the edition that is up while data/rookie-y2.json is still behind the week being recapped, so the odds
+      # tables can never be a week older than the rest of the page; the Wednesday run passes --stale-ok so a failed
+      # projections workflow cannot hold an edition back altogether.
       - name: Build the Weekly Report numbers
         id: report
         continue-on-error: true
-        run: python scripts/report/build_report.py nflverse_raw .
+        run: python scripts/report/build_report.py nflverse_raw . ${{ (github.event.schedule == '13 13 * 1,9-12 3' || inputs.stale_ok) && '--stale-ok' || '' }}
 
       - name: Commit if anything changed
         run: |
