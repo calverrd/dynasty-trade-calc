@@ -6,7 +6,9 @@
 <title>Trade Log — real dynasty trades</title>
 <style>
   :root { --bg:#f6f7f9; --card:#fff; --ink:#14181d; --mut:#5d6672; --line:#e3e6eb; --acc:#2563eb; --chip:#eef0f4; --hit:#fff3c4; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#0f1216; --card:#171b21; --ink:#e8ebef; --mut:#98a2ae; --line:#2a3039; --acc:#7aa7ff; --chip:#232933; --hit:#4a3d0a; } }
+  @media (prefers-color-scheme: dark) { :root:not(.light) { --bg:#0f1216; --card:#171b21; --ink:#e8ebef; --mut:#98a2ae; --line:#2a3039; --acc:#7aa7ff; --chip:#232933; --hit:#4a3d0a; } }
+  :root.dark { --bg:#0f1216; --card:#171b21; --ink:#e8ebef; --mut:#98a2ae; --line:#2a3039; --acc:#7aa7ff; --chip:#232933; --hit:#4a3d0a; }   /* set by the hub when this page is shown inside it */
+  .embed h1, .embed .back { display:none; } .embed main { padding-top:4px; }
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   main { max-width:860px; margin:0 auto; padding:14px 12px 60px; }
@@ -46,7 +48,7 @@
   <div class="count" id="count"></div>
   <div id="list"></div>
   <div style="text-align:center;margin-top:10px"><button id="more" hidden>Show more</button> <button id="older" hidden>Load an older month</button></div>
-  <div class="sub" style="margin-top:18px">Completed trades from public Sleeper dynasty leagues, read once a day. A log, not a value: no usernames or league names are stored. Picks show the draft year and round only. <a href="./index.html">Back to the hub</a></div>
+  <div class="sub" style="margin-top:18px">Completed trades from public Sleeper dynasty leagues, read once a day. A log, not a value: no usernames or league names are stored. Picks show the draft year and round only. <a class="back" href="./index.html">Back to the hub</a></div>
 </main>
 <script>
 (() => {
@@ -97,13 +99,14 @@
     const up = new Date(IDX.updated.replace('Z', ':00Z')), age = (Date.now() - up) / 864e5;
     $('sub').innerHTML = `${Number(IDX.trades).toLocaleString()} trades from ${Number(IDX.leagues).toLocaleString()} dynasty leagues. Updated ${esc(up.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}${age > 3 ? ` <b style="color:#b45309">(${Math.floor(age)} days ago: the daily job may be failing)</b>` : ''}.`;
     $('names').innerHTML = Object.values(NAMES).map(n => n[0]).sort().filter((v, i, a) => v !== a[i - 1]).map(n => `<option value="${esc(n)}">`).join('');
-    const p = new URLSearchParams(location.search).get('q'); if (p) $('q').value = p;
+    const p = new URLSearchParams(location.search).get('q'); if (p) { $('q').value = p; $('fDays').value = ''; }   // a search that arrives by link looks at everything loaded
     render();
   }
   let tm; $('q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { show = 60; render(); }, 120); });
   ['fQb', 'fTep', 'fSize', 'fDays', 'fShape'].forEach(id => $(id).addEventListener('change', () => { show = 60; render(); }));
   $('more').addEventListener('click', () => { show += 60; render(); });
   $('older').addEventListener('click', async () => { const m = monthsLeft.shift(); if (m) { await loadMonth(m); if (+$('fDays').value > 0) $('fDays').value = ''; show = 60; render(); } });
+  if (new URLSearchParams(location.search).get('embed')) document.documentElement.classList.add('embed');
   start();
 })();
 </script>
