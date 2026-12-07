@@ -2,7 +2,7 @@
  "season": 2027,
  "updated": "2026-11-24",
  "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-07; WRs not on it are Pending in the Prospect Models (no odds until ranked)",
- "note": "rank = overall consensus big-board rank; null = not on the consensus board. Edit this file to re-grade the class; the WR model workflow picks it up the same day.",
+ "note": "rank = overall consensus big-board rank; null = not on the consensus board. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the WR model workflow picks it up the same day.",
  "wr": [
   {
    "name": "Jeremiah Smith",

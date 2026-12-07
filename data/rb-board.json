@@ -2,7 +2,7 @@
  "season": 2027,
  "updated": "2026-12-04",
  "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-07; RBs not on it are Pending in the Prospect Models (no odds until ranked)",
- "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
+ "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "Jadan Baugh",
