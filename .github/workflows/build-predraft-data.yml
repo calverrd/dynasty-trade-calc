@@ -71,5 +71,12 @@ jobs:
           git add data/ || true
           if git diff --cached --quiet; then echo "Nothing to commit."; exit 0; fi
           git commit -m "Pre-draft data: ${{ inputs.mode || 'build' }} ($(date -u +%F))"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          # Another workflow, or a push of yours, can move main while this job is grading. Without a retry the
+          # work is computed, committed locally and then dropped on a rejected push, and the only sign is a red
+          # run you have to go looking for. Same three tries the other data jobs use.
+          for i in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+            git rebase --abort 2>/dev/null || true
+            if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+            sleep $((i * 15))
+          done
