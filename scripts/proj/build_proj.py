@@ -289,7 +289,13 @@ def main():
            "note": "ours: [PPR, QB 6-pt-TD points]; the page blends with Sleeper's projection",
            "p": P}
     if len(P) < 150:
-        print(f"Only {len(P)} players projected; not writing.")
+        # late in the week (Sunday night, Monday) only a few teams are left: that is normal, not a failure. Keep the file
+        # from earlier in the week and let the rest of the workflow run (scorecards, Year 2 odds). 9+ players a team is
+        # what a healthy run produces (57 for 4 teams on Dec 6 2026); fewer than that, or many teams left, is a real problem
+        if len(teams_todo) <= 8 and len(P) >= 9 * len(teams_todo):
+            print(f"Only {len(teams_todo)} teams left this week ({len(P)} players); keeping the existing file.")
+            sys.exit(0)
+        print(f"Only {len(P)} players projected for {len(teams_todo)} teams; not writing.")
         sys.exit(1)
     with open(OUT, "w") as f:
         json.dump(doc, f, separators=(",", ":"), allow_nan=False)
