@@ -5662,14 +5662,14 @@
       FIT_POS.forEach(pos => { avg[pos] = rows.reduce((a, x) => a + x.posTotals[pos], 0) / Math.max(1, rows.length); });
       const devOf = key => { const r = rows.find(x => x.o === key); return Object.fromEntries(FIT_POS.map(pos => [pos, r && avg[pos] ? (r.posTotals[pos] - avg[pos]) / avg[pos] : 0])); };
       const md = devOf(ME), td = devOf(o);
-      const tPos = P[targetId].pos;
+      const tPos = P[targetId].pos, meHole = ideaMeArch(ME) === 'rebuild' ? 0.3 : 1;
       const posBonus = id => {
         const p = P[id];
         if (!p) return 0;
         if (p.pick) return 2;                                             // picks are neutral-positive
         let b = 0;
         if (td[p.pos] < 0) b += 10 * Math.min(1, -td[p.pos] * 2);         // fills their hole
-        if (md[p.pos] < 0) b -= 10 * Math.min(1, -md[p.pos] * 2);         // opens a hole for me
+        if (md[p.pos] < 0) b -= 10 * Math.min(1, -md[p.pos] * 2) * meHole;  // opens a hole for me (30% when you're rebuilding, as in partner mode)
         if (p.pos === tPos) b -= 3;                                       // sending the same position back is a weaker pitch
         return b;
       };
@@ -5731,12 +5731,20 @@
         let b = 0;
         if (dev[recvr][p.pos] < 0) b += 10 * Math.min(1, -dev[recvr][p.pos] * 2);   // fills a hole
         else b -= 4 * Math.min(1, dev[recvr][p.pos]);                                // already deep there
-        if (dev[giver][p.pos] < 0) b -= 6 * Math.min(1, -dev[giver][p.pos] * 2);    // opens a hole for the giver
+        // (the hole this opens for the giver is the giver's cost: holeCost below, on the giver's own side)
         const age = Number(p.age) || 0;
         if (a === 'rebuild' && age >= 28) b -= 5;
         if (a === 'rebuild' && age && age <= 24.5) b += 3;
         if (a === 'contender' && age && age <= 23 && (V[id] || 0) < 3000) b -= 2;
         return b;
+      };
+      // (Dec 8) Opening a hole is the GIVER's cost, so it now counts against the giving side's own fit. It used to be
+      // added to the receiver's fit, so a deal that thinned YOUR weak room was dropped as "bad for them" (their fit
+      // under -4). A rebuilding giver pays 30% of it: thinning this season's lineup is part of a rebuild.
+      const holeCost = (id, giver) => {
+        const p = P[id];
+        if (!p || p.pick || !(dev[giver][p.pos] < 0)) return 0;
+        return 6 * Math.min(1, -dev[giver][p.pos] * 2) * (arch[giver] === 'rebuild' ? 0.3 : 1);
       };
       const assetsOf = key => [
         ...(T[key].ids || []).filter(id => P[id] && (V[id] || 0) >= 700).map(id => ({ id, via: '' })),
@@ -5770,8 +5778,8 @@
       const ideas = [], pkSeen = new Set();
       const sum = arr => arr.reduce((a, x) => a + (V[x.id] || 0), 0);
       const fitsOf = (send, recv) => ({
-        my: recv.reduce((a, x) => a + fitFor(x.id, meKey, partner), 0),
-        their: send.reduce((a, x) => a + fitFor(x.id, partner, meKey), 0)
+        my: recv.reduce((a, x) => a + fitFor(x.id, meKey, partner), 0) - send.reduce((a, x) => a + holeCost(x.id, meKey), 0),
+        their: send.reduce((a, x) => a + fitFor(x.id, partner, meKey), 0) - recv.reduce((a, x) => a + holeCost(x.id, partner), 0)
       });
       // The Goal box reshapes the ranking (what you GET vs what you SEND), as it does in one-player mode
       const goalBonus = (send, recv) => {
@@ -8840,6 +8848,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Trade Finder: the cost of opening a hole now counts against the team giving the player up (it was counted against the team receiving him, so a deal that thinned your own weak room was dropped as bad for THEM), and a rebuilding team pays 30% of it, since thinning this season\'s lineup is part of a rebuild. Coleman for Fannin in Apes was being dropped this way.'],
       ['Dec 8', 'Calculator → League rank before → after: a Starters | All players switch (Starters by default, remembered). Starters ranks each position by the players who start there in each team\'s best lineup, a TE in a FLEX counting as TE, so adding a top TE to a one-TE room shows the starting jump; All players is total value at each position, starters and bench, as before and as on the League tab.'],
       ['Dec 8', 'Calculator → Would you take it?: "Worth knowing" now leads with Sleeper\'s injury details for a player who is out, doubtful, on IR or PUP (body part and notes, e.g. "out, per Sleeper: knee (ACL)"), refreshed daily. A torn ACL or Achilles also gets the time from his last game to next season\'s opener against the usual 9 to 12 month return (a rule of thumb, not graded), and a rookie\'s Year 2–3 odds say they don\'t count the injury. A rookie whose price and odds disagree now says so: "2nd of 26 2026 WRs by price, 9th by these odds" (shown when the ranks are 3+ apart and his odds are 10+ points from the odds at his price rank).'],
       ['Dec 8', 'Calculator → Would you take it?: a rebuilder now counts the whole 2-year change in a side\'s edge (it counted half), and the line reads "Loses ground in 2 years: edge +18% today, about +8% then".'],
