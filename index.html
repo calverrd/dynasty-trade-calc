@@ -5323,7 +5323,13 @@
       const out = { QB: 0, RB: 0, WR: 0, TE: 0 };
       ids.forEach(id => { const p = P[id]; if (p && !p.pick && out[p.pos] !== undefined) out[p.pos] += V[id] || 0; });
       out.PICK = pickIds.reduce((s, id) => s + (V[id] || 0), 0);
-      out.START = (fill ? solveLineup(ids, null, waiverFill('dyn')) : solveLineup(ids)).total;
+      const lu = fill ? solveLineup(ids, null, waiverFill('dyn')) : solveLineup(ids);
+      out.START = lu.total;
+      // (Dec 8) S_QB / S_RB / S_WR / S_TE: value of the players who start at each position in that same best lineup
+      // (a TE in a FLEX counts as TE; waiver-filled empty slots count for no position). Only the trade rank table's
+      // "Starters" view reads them; QB / RB / WR / TE above stay total value (League tab, fit scoring, pitch).
+      out.S_QB = 0; out.S_RB = 0; out.S_WR = 0; out.S_TE = 0;
+      lu.filled.forEach(f => { const p = f.id != null ? P[f.id] : null; if (p && out['S_' + p.pos] !== undefined) out['S_' + p.pos] += f.val; });
       out.TOTAL = ids.reduce((s, id) => s + (V[id] || 0), 0) + out.PICK;
       // this season: players out long-term (IR slot, or IR / PUP / NFI / Sus on the depth file) can't help; weekly Out / Q still count
       out.NOW = solveLineup(ids.filter(id => !longOut(id, OWN[id])), id => (P[id] && P[id].rdv) || 0, fill ? waiverFill('rdv') : null).total;
@@ -5376,7 +5382,11 @@
         const ra = rosterAfter(o);
         after[o] = teamStrength(ra.ids, ra.pks);
       });
-      const cats = [['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE'], ['START', 'Starting lineup'], ...(HAS_RDV() ? [['NOW', 'Win now']] : []), ['PICK', 'Draft capital'], ['TOTAL', 'Total value']];
+      // (Dec 8) position columns: Starters (default; value starting at each position in the best lineup) or All players
+      // (total value at each position, the League tab's basis). Remembered per browser.
+      if (!st.rankBasis) { try { st.rankBasis = localStorage.getItem('dtc_rank_basis') === 'all' ? 'all' : 'start'; } catch (e) { st.rankBasis = 'start'; } }
+      const sb = st.rankBasis === 'start', pc = k => (sb ? 'S_' : '') + k;
+      const cats = [[pc('QB'), 'QB'], [pc('RB'), 'RB'], [pc('WR'), 'WR'], [pc('TE'), 'TE'], ['START', 'Starting lineup'], ...(HAS_RDV() ? [['NOW', 'Win now']] : []), ['PICK', 'Draft capital'], ['TOTAL', 'Total value']];
       const rankOf = (map, key, cat) => 1 + owners.filter(o => (map[o][cat] || 0) > (map[key][cat] || 0)).length;
       const n = owners.length;
       const cell = (key, cat) => {
@@ -5387,12 +5397,12 @@
       };
       const row = key => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-2 font-semibold whitespace-nowrap sticky left-0 z-10 bg-white dark:bg-[#171b21]">${esc(T[key].n)}${key === ME ? ' <span class="text-[10px] px-1 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cats.map(([c]) => cell(key, c)).join('')}</tr>`;
       return `<div class="pt-1">
-        <div class="font-bold mb-1">League rank before → after (of ${n}) <span class="sm:hidden font-normal text-[10px] text-[#5d6672] dark:text-[#98a2ae]">· swipe for more →</span></div>
+        <div class="font-bold mb-1 flex flex-wrap items-center gap-x-2 gap-y-1"><span>League rank before → after (of ${n})</span><span class="inline-flex rounded-md border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[10px] font-semibold bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Position ranks count">${[['start', 'Starters', 'Value of the players who start at each position in each team\'s best lineup (a TE in a FLEX counts as TE)'], ['all', 'All players', 'Total value of every player at each position, starters and bench (the League tab\'s basis)']].map(([k, l, t]) => `<button type="button" data-rankbasis="${k}" aria-pressed="${st.rankBasis === k}" title="${esc(t)}" class="px-2 py-0.5 cursor-pointer ${st.rankBasis === k ? 'bg-blue-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae]'}">${l}</button>`).join('')}</span><span class="sm:hidden font-normal text-[10px] text-[#5d6672] dark:text-[#98a2ae]">· swipe for more →</span></div>
         <div class="overflow-x-auto"><table class="w-full text-[11px] sm:text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]"><th class="text-left py-1 pr-2 sticky left-0 z-10 bg-white dark:bg-[#171b21]">Team</th>${cats.map(([, l]) => `<th class="py-1 px-1.5 text-center font-semibold">${l}</th>`).join('')}</tr></thead>
           <tbody>${row(st.tA)}${row(st.tB)}</tbody>
         </table></div>
-        <div class="text-[10px] mt-1 text-[#5d6672] dark:text-[#98a2ae]">Position ranks match the League tab (total value at each position). Starting lineup ranks each team's best lineup by dynasty value${HAS_RDV() ? '; Win now uses FantasyCalc redraft (this-season) value' : ''}. Screenshot this to pitch the deal.</div>
+        <div class="text-[10px] mt-1 text-[#5d6672] dark:text-[#98a2ae]">${sb ? 'Position ranks count the players who start there in each team\'s best lineup (a TE in a FLEX counts as TE); All players ranks total value at each position, like the League tab.' : 'Position ranks are total value at each position, starters and bench, like the League tab; Starters counts only the players who start there.'} Starting lineup ranks each team's best lineup by dynasty value${HAS_RDV() ? '; Win now uses FantasyCalc redraft (this-season) value' : ''}. Screenshot this to pitch the deal.</div>
       </div>`;
     }
 
@@ -8830,6 +8840,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Calculator → League rank before → after: a Starters | All players switch (Starters by default, remembered). Starters ranks each position by the players who start there in each team\'s best lineup, a TE in a FLEX counting as TE, so adding a top TE to a one-TE room shows the starting jump; All players is total value at each position, starters and bench, as before and as on the League tab.'],
       ['Dec 8', 'Calculator → Would you take it?: "Worth knowing" now leads with Sleeper\'s injury details for a player who is out, doubtful, on IR or PUP (body part and notes, e.g. "out, per Sleeper: knee (ACL)"), refreshed daily. A torn ACL or Achilles also gets the time from his last game to next season\'s opener against the usual 9 to 12 month return (a rule of thumb, not graded), and a rookie\'s Year 2–3 odds say they don\'t count the injury. A rookie whose price and odds disagree now says so: "2nd of 26 2026 WRs by price, 9th by these odds" (shown when the ranks are 3+ apart and his odds are 10+ points from the odds at his price rank).'],
       ['Dec 8', 'Calculator → Would you take it?: a rebuilder now counts the whole 2-year change in a side\'s edge (it counted half), and the line reads "Loses ground in 2 years: edge +18% today, about +8% then".'],
       ['Dec 8', 'Weekly Report: the column on top is now written automatically every Tuesday from the week\'s numbers (role jumps and drops, borrowed roles, hot and cold, starter odds for the next five weeks). Every number in it comes from the data; it does not read the news.'],
@@ -11136,6 +11147,8 @@
           document.getElementById('tradeIdeasSection')?.scrollIntoView({ behavior: 'smooth' });
           return;
         }
+        const rbBtn = e.target.closest('[data-rankbasis]');
+        if (rbBtn) { st.rankBasis = rbBtn.dataset.rankbasis === 'all' ? 'all' : 'start'; try { localStorage.setItem('dtc_rank_basis', st.rankBasis); } catch (e2) {} renderCalc(); return; }
         const pitchBtn = e.target.closest('[data-copypitch]');
         if (pitchBtn) { const txt = buildPitch(); if (txt) copyText(txt); else toast('Add players to both sides first.'); return; }
         const acqBtn = e.target.closest('[data-acquire]');
