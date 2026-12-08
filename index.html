@@ -19,6 +19,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./newlook.css">
+<script src="./newlook.js"></script>
   <style>
     /* desktop reads like 110% browser zoom; embedded tabs (iframes) scale with it, phones unchanged */
     @media (min-width: 1024px) { html { zoom: 1.1; } }
@@ -145,6 +147,7 @@
           <a href="#pros" data-tab="pros" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Prospects</a>
           <a href="#draft" data-tab="draft" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Draft Board</a>
           <a href="#about" data-tab="about" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">How it works</a>
+          <button id="btnLook" type="button" aria-pressed="false" title="Switch between Classic and the New look (restyle only: same layout)" class="ml-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae] ring-1 ring-inset ring-[#d6dbe3] dark:ring-[#2e3540] cursor-pointer">New look</button>
         </nav>
 
       </div>
@@ -10499,6 +10502,16 @@
         applyTheme();
         save();
       });
+
+      // Classic / New look (Dec 7): newlook.js owns the setting (localStorage dtc_look, shared with every embedded
+      // page through the storage event); this button only flips and shows it. Classic is the default.
+      (function lookBtn() {
+        const b = document.getElementById('btnLook'); if (!b || !window.dtcLook) return;
+        const show = () => b.setAttribute('aria-pressed', String(window.dtcLook.isNew()));
+        b.addEventListener('click', () => { window.dtcLook.set(!window.dtcLook.isNew()); show(); });
+        window.addEventListener('storage', (e) => { if (e.key === 'dtc_look') show(); });   // flipped in another tab
+        show();
+      })();
 
       document.querySelectorAll('.src-btn').forEach(btn => {
         btn.addEventListener('click', () => { st.src = btn.dataset.src; applyAutoAdj(); recompute(); });
