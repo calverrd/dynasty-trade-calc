@@ -2231,6 +2231,9 @@
       V = P.map(p => valueFor(p, st.src));
       V_MAX = 0;
       MODE_CACHE = {};
+      // (Dec 8) the Finder's player / partner / focus menus show values and sort by them: refill them whenever values change
+      // (they were filled once, before the first values existed, so the live menu showed "(QB · 0)" and sorted at random)
+      populateIdeaSelectors();
       all();
       sendValuesToFrames();
       sendDraftCtx();
@@ -3257,8 +3260,7 @@
         if (!st.radarTeam || !T[st.radarTeam]) st.radarTeam = st.tA;
 
         populateDropdowns();
-        populateIdeaSelectors();
-        recompute();
+        recompute();   // also fills the Finder's menus, once values exist
 
         const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         const ktcDateStr = KTC_UPDATED_AT ? new Date(KTC_UPDATED_AT).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
@@ -4809,8 +4811,12 @@
           const weakest = pr.slice().sort((p, q) => q.r0 - p.r0)[0];
           const fixed = pr.filter(p => p.r0 > n * 0.6 && p.r1 <= p.r0 - 2).sort((p, q) => (q.r0 - q.r1) - (p.r0 - p.r1))[0];
           const broke = pr.filter(p => p.r0 <= n / 2 && p.r1 > n * 0.75).sort((p, q) => (q.r1 - q.r0) - (p.r1 - p.r0))[0];
-          if (fixed) add(3, `Fixes a weak spot: ${fixed.pos} #${fixed.r0} → #${fixed.r1}${fixed.pos === weakest.pos ? ' (their worst position)' : ''}.`, 'fit');
-          if (broke) add(-3, `Opens a hole: ${broke.pos} drops #${broke.r0} → #${broke.r1} of ${n}.`, 'fit');
+          // (Dec 8) these ranks are by total value at the position (the rank table's "All players" view); the table opens on
+          // "Starters", so the line names its basis and adds the starting rank when that moves differently
+          const startTxt = q => { const s0 = ctx.rk(ctx.before, k, 'S_' + q.pos), s1 = ctx.rk(ctx.after, k, 'S_' + q.pos);
+            return s0 === q.r0 && s1 === q.r1 ? '' : s0 === s1 ? ` (starting ${q.pos} stays #${s0})` : ` (starting ${q.pos}: #${s0} → #${s1})`; };
+          if (fixed) add(3, `Fixes a weak spot: ${fixed.pos} #${fixed.r0} → #${fixed.r1} by total ${fixed.pos} value${startTxt(fixed)}${fixed.pos === weakest.pos ? ', their worst position' : ''}.`, 'fit');
+          if (broke) add(-3, `Opens a hole: ${broke.pos} drops #${broke.r0} → #${broke.r1} of ${n} by total ${broke.pos} value${startTxt(broke)}.`, 'fit');
           // roster spots: on uneven deals, who gets cut and who actually starts
           const net = inPl.length - outPl.length, t = T[k];
           if (net > 0 && activeLeague.rosterCap) {
@@ -8848,6 +8854,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Trade Idea Finder: the player, partner and focus menus now show real values and sort by them (they were filled before values loaded, so most players read "· 0" and the order was off). "Would you take it?": a "Fixes a weak spot" / "Opens a hole" line now says its rank is by total value at the position (the rank table\'s All players view) and adds the starting rank when it moves differently, e.g. TE #12 → #10 by total TE value (starting TE: #12 → #7).'],
       ['Dec 8', 'Trade Finder: the cost of opening a hole now counts against the team giving the player up (it was counted against the team receiving him, so a deal that thinned your own weak room was dropped as bad for THEM), and a rebuilding team pays 30% of it, since thinning this season\'s lineup is part of a rebuild. Coleman for Fannin in Apes was being dropped this way.'],
       ['Dec 8', 'Calculator → League rank before → after: a Starters | All players switch (Starters by default, remembered). Starters ranks each position by the players who start there in each team\'s best lineup, a TE in a FLEX counting as TE, so adding a top TE to a one-TE room shows the starting jump; All players is total value at each position, starters and bench, as before and as on the League tab.'],
       ['Dec 8', 'Calculator → Would you take it?: "Worth knowing" now leads with Sleeper\'s injury details for a player who is out, doubtful, on IR or PUP (body part and notes, e.g. "out, per Sleeper: knee (ACL)"), refreshed daily. A torn ACL or Achilles also gets the time from his last game to next season\'s opener against the usual 9 to 12 month return (a rule of thumb, not graded), and a rookie\'s Year 2–3 odds say they don\'t count the injury. A rookie whose price and odds disagree now says so: "2nd of 26 2026 WRs by price, 9th by these odds" (shown when the ranks are 3+ apart and his odds are 10+ points from the odds at his price rank).'],
