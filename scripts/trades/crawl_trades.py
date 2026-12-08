@@ -10,10 +10,11 @@ managers, and looks up those managers' other dynasty leagues this season. New le
 once; after that every run reads the current and previous week.
 
 Files: data/trades/leagues.json (league id -> format, season, added, last read), data/trades/YYYY-MM.json (one month of trades),
-data/trades/names.json (id -> name, position, team for players that appear), data/trades/index.json (counts, built time).
+data/trades/names.json (id -> name, position, team for players that appear), data/trades/index.json (counts, built time),
+data/trades/counts.json (player id -> [trades with him, trades with him in the last 30 days]; the hub's player card).
 Month files only grow: a trade already saved is never rewritten or dropped. Every write is temp file -> re-read -> replace.
 
-usage: python scripts/trades/crawl_trades.py <repo root>
+usage: python scripts/trades/crawl_trades.py <repo root> [--counts]   (--counts: rebuild counts.json only, no API calls)
 env: SLEEPER_BASE (tests), TRADE_MAX_LEAGUES (3000), TRADE_NEW_PER_RUN (300), TRADE_SAMPLE (30), TRADE_RATE (5 calls / second),
      TRADE_MINUTES (25: stop starting new work after this long)
 """
@@ -98,6 +99,23 @@ def trade_row(t, f):
     if sum(1 for s in sides if s[0] or s[1] or s[2]) < 2: return None      # one-sided or empty: not a real swap
     ts = int((t.get("status_updated") or t.get("created") or 0) / 1000)
     return [str(t.get("transaction_id")), ts] + f + [sides]
+
+
+def write_counts(now=None):
+    """counts.json: for every player id in the saved months, how many logged trades include him, all months and the last 30
+    days (by trade time). One count per trade, whichever side he is on. Picks are left out (the log keeps season.round only)."""
+    now = now or time.time()
+    c, total, first = {}, 0, None
+    for fn in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
+        if not (len(fn) == 12 and fn[4] == "-" and fn.endswith(".json")): continue
+        for r in load(fn, {"rows": []})["rows"]:
+            total += 1; first = r[1] if first is None else min(first, r[1])
+            recent = 1 if now - r[1] <= 30 * 86400 else 0
+            for pid in {x for s in r[7] for x in s[0]}:
+                e = c.setdefault(pid, [0, 0]); e[0] += 1; e[1] += recent
+    save("counts.json", {"built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "trades": total,
+                         "from": datetime.fromtimestamp(first, timezone.utc).strftime("%Y-%m-%d") if first else None, "c": c})
+    return total, len(c)
 
 
 def main():
@@ -196,9 +214,13 @@ def main():
         if len(fn) == 12 and fn[4] == "-" and fn.endswith(".json"): months[fn[:7]] = len(load(fn, {"rows": []})["rows"])
     save("index.json", {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "season": season, "week": week,
                         "leagues": sum(1 for v in leagues.values() if v.get("s") == season), "trades": sum(months.values()), "months": months})
+    write_counts()
     print(f"season {season} week {week}: {len(leagues)} leagues ({len(found)} found, {min(len(found), max(room, 0))} added), {len(jobs)} transaction calls "
           f"({failed} failed, {skipped_n} left for next run), {added} new trades, {len(missing)} names missing, {sum(months.values())} total; {CALLS[0]} API calls in {time.time() - T0:.0f}s")
 
 
 if __name__ == "__main__":
-    main()
+    if "--counts" in sys.argv[2:]:
+        print("counts.json: %d trades, %d players" % write_counts())
+    else:
+        main()
