@@ -1,6 +1,6 @@
 # Weekly projections
 
-`build_proj.py` writes `data/proj.json` (run by `.github/workflows/proj-refresh.yml`, Tue / Thu / Sat / Sun in season).
+`build_proj.py` writes `data/proj.json` (run by `.github/workflows/proj-refresh.yml` Thu / Sat / Sun in season, and on Tuesdays by `.github/workflows/stats-refresh.yml`, right after the stats build and before the Weekly Report).
 The page (Stats tab → Projections, League tab → Matchups) blends it with Sleeper's own projection in each league's scoring:
 
     final = Sleeper (league scoring) + w × (ours − Sleeper (PPR))        QBs in 6-pt passing TD leagues use the 6-pt versions
