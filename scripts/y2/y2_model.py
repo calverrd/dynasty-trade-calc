@@ -9,7 +9,8 @@ Separate from the frozen weekly rookie model (data/rookie-odds.json, 12+ in Year
 rookie season in the outcome. After each of his team's games from Game 4 on (2+ games played), odds from:
   RB: logit(prospect-model odds, data/predraft-rb.json; held out by class for past classes) + PPR points per game
       played to date + share of team games played
-  WR: log(pick) + usage per team game (2.2 x targets + catches + 0.12 x yards + 0.5 x TDs) + share of games played
+  WR: logit(prospect-model odds, data/predraft-wr.json; held out by class for past classes, as RB does)
+      + usage per team game (2.2 x targets + catches + 0.12 x yards + 0.5 x TDs) + share of games played
   TE: log(pick) + (targets + 10 x snap share) per team game + share of games played, scored 1.5 TEP
 Each input also enters times t = game / 17, plus t and t^2 (one pooled fit across games, like the live model).
 L2 logistic, C = 0.3. Classes 2011-2023 (TE 2013-2023: snap counts). Research Dec 4 2026 (~/y2): RB beats the
@@ -39,7 +40,11 @@ FIRST, FIRST_SNAP = 2011, 2013
 C = 0.3
 MARKS = [8, 10, 12, 14, 15, 16, 18]
 TIERS = [("A", 50, 101), ("B", 25, 50), ("C", 10, 25), ("D", 0, 10)]
-FEAT = {"RB": ["pdl", "ppg", "A"], "WR": ["lp", "U", "A"], "TE": ["lp", "U", "A"]}
+# WR moved from lp (log draft pick) to pdl (our own pre-draft odds) on Dec 7 2026: held out by class, pdl beats lp
+# on AUC and Brier in 97% of class bootstraps and in both eras, and adding lp back alongside it is worse than pdl
+# alone. TE stays on lp: same direction but 75% on Brier over 118 players, which is not enough. RB was already pdl,
+# and running that one backwards is a wash (56%), which is what says the result is about WR and not the harness.
+FEAT = {"RB": ["pdl", "ppg", "A"], "WR": ["pdl", "U", "A"], "TE": ["lp", "U", "A"]}
 os.makedirs(RAW, exist_ok=True)
 
 
