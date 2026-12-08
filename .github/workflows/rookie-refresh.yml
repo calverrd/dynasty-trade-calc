@@ -1,9 +1,9 @@
 name: Refresh rookie tabs
 
-# Tuesdays at 9:17 AM Central (14:17 UTC), September through January, plus a manual "Run workflow" button.
+# Manual "Run workflow" button only. The Tuesday rebuild now runs inside stats-refresh.yml's Tuesday refresh (four time
+# slots, from the same nflverse download), so a late or skipped GitHub start no longer leaves these tabs a week stale;
+# its rookie steps are copies of the ones below: keep the two in step.
 on:
-  schedule:
-    - cron: "17 14 * 1,9-12 2"
   workflow_dispatch:
 
 permissions:

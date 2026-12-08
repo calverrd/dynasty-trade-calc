@@ -55,13 +55,23 @@ jobs:
       # refresh data/board-consensus.json from bigboard.cc (Mondays, or on a manual run; never on push, which
       # this job's own commit of the board files would otherwise retrigger). It checks its own parse and
       # leaves the committed board in place if anything looks wrong, so a layout change there cannot move our ranks.
+      # (Dec 8) The Monday check was github.event.schedule == '41 12 * * 1', but the only schedule is the daily
+      # '41 12 * * *', so it never matched and the board refreshed only on manual runs. Monday is now read from the
+      # run's UTC date (the daily slot is 12:41 UTC, so a late start stays on the same UTC day for 11 hours).
       - name: Refresh the consensus big board
-        if: github.event.schedule == '41 12 * * 1' || github.event_name == 'workflow_dispatch'
+        id: board
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
-        run: python scripts/predraft/fetch_board.py . ${{ inputs.board_check && '--check' || '' }}
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ]; then
+            python scripts/predraft/fetch_board.py . ${{ inputs.board_check && '--check' || '' }}
+          else
+            echo "Not Monday (UTC): the board refreshes on Mondays or on a manual run."
+          fi
 
       # copy the shared consensus big-board ranks into the QB / RB / TE / WR boards; hand-typed ranks are kept
       - name: Sync consensus ranks into the QB / RB / TE / WR boards
+        id: sync
         continue-on-error: true
         run: python scripts/predraft/sync_boards.py .
 
@@ -69,10 +79,12 @@ jobs:
         run: python scripts/predraft/wr_model.py
 
       - name: Grade RBs and TEs
+        id: rbte
         continue-on-error: true   # a failure here never blocks the WR grades
         run: python scripts/predraft/rbte_model.py
 
       - name: Grade QBs
+        id: qb
         continue-on-error: true
         run: python scripts/predraft/qb_model.py
 
@@ -92,3 +104,11 @@ jobs:
             if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
             sleep $((i * 15))
           done
+
+      # (Dec 8) The steps above that may fail without stopping the run: report any that did, after the commit, so GitHub
+      # emails and the badge isn't green (the WR grades were already saved if they worked).
+      - name: Report a failed board refresh, board sync or RB / TE / QB grade
+        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure') }}
+        run: |
+          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}); what worked was saved."
+          exit 1

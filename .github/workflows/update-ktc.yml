@@ -3,6 +3,12 @@ on:
   schedule:
     # 11:17 UTC every day (about 5:17 AM Central)
     - cron: "17 11 * * *"
+    # (Dec 8) backup, 15:43 UTC (about 9:43 AM Central): GitHub starts scheduled runs late or skips them (Dec 8: 65-80
+    # minutes late across every job). The gate job below makes it do nothing when today's values are already saved
+    # (ktc.json updatedAt = today, UTC), so a normal day still makes one update and one round of FantasyCalc requests.
+    # A second update on the same day would be safe anyway: ktc-history.json, fc-history.json and data/signal-log/
+    # all key by UTC date and replace that day's entry.
+    - cron: "43 15 * * *"
   workflow_dispatch:
 
 permissions:
@@ -13,7 +19,30 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # the backup slot only: skip when the morning run already saved today's values
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      skip: ${{ steps.today.outputs.skip }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          sparse-checkout: ktc.json
+          sparse-checkout-cone-mode: false
+      - name: Were today's values already saved?
+        id: today
+        run: |
+          if [ "${{ github.event.schedule }}" != "43 15 * * *" ]; then echo "skip=false" >> "$GITHUB_OUTPUT"; echo "not the backup slot: run"; exit 0; fi
+          d=$(python3 -c "import json; print(str(json.load(open('ktc.json')).get('updatedAt', ''))[:10])" 2>/dev/null || echo "")
+          today=$(date -u +%F)
+          if [ "$d" = "$today" ]; then echo "skip=true" >> "$GITHUB_OUTPUT"; echo "ktc.json already updated today ($d): backup slot skips"
+          else echo "skip=false" >> "$GITHUB_OUTPUT"; echo "ktc.json last updated ${d:-never}, today is $today: backup slot runs"; fi
+
   update-ktc:
+    needs: gate
+    if: needs.gate.outputs.skip != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -51,12 +80,14 @@ jobs:
 
       # Same-day ages for the comparison tool (FantasyCalc first, KTC fallback), so its age bands match the hub's
       - name: Rebuild data/player-context.json
+        id: context
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: python3 scripts/build_context.py .
 
       # Report current rookies that KTC or FantasyCalc can't be matched to by name (log only, never fails)
       - name: Check rookie name matches
+        id: names
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: python3 scripts/check_names.py .
@@ -64,6 +95,7 @@ jobs:
       # Point-in-time record of every flagged player (WR BUY, Y2 JUMPED, MISSED TIME, CHEAP, PRICEY, SELL NOW/WINDOW)
       # with today's KTC, FantasyCalc and model odds, for later forward-testing. Log only; never fails the run.
       - name: Log today's signals (data/signal-log/)
+        id: signals
         if: ${{ !cancelled() }}
         continue-on-error: true
         run: python3 scripts/log_signals.py .
@@ -102,4 +134,12 @@ jobs:
         if: ${{ !cancelled() && (steps.fc.outcome == 'failure' || steps.fccache.outcome == 'failure') }}
         run: |
           echo "::error::FantasyCalc cache (${{ steps.fccache.outcome }}) or snapshot (${{ steps.fc.outcome }}) failed today; KTC data was still saved and any failed cache file kept yesterday's version."
+          exit 1
+
+      # (Dec 8) the other steps that may fail without stopping the run (the Playwright install is left out on purpose: it is
+      # only the third KTC source's tool, and if KTC needs it and it's missing, the scrape step itself fails the run)
+      - name: Flag a failed context, name check or signal log (after the data is saved)
+        if: ${{ !cancelled() && (steps.context.outcome == 'failure' || steps.names.outcome == 'failure' || steps.signals.outcome == 'failure') }}
+        run: |
+          echo "::error::A step failed today (player context ${{ steps.context.outcome }}, rookie name check ${{ steps.names.outcome }}, signal log ${{ steps.signals.outcome }}); KTC and FantasyCalc data were still saved."
           exit 1

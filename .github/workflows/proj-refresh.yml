@@ -45,39 +45,46 @@ jobs:
           restore-keys: proj-raw-
 
       - name: Build data/proj.json
+        id: proj
         run: python scripts/proj/build_proj.py proj_raw data/proj.json
 
       # betting lines for Schedule Edge D/ST and K (data/lines.json, from the games.csv build_proj just downloaded)
       - name: Lines (data/lines.json)
+        id: lines
         continue-on-error: true
         run: python scripts/proj/build_lines.py proj_raw data/lines.json
 
       # K and D/ST: freeze ours + Sleeper's pre-kickoff projections (data/projlog/*-kdst.json) and grade finished weeks
       # (data/kdst-scorecard.json): live check of the 2023-2025 backtest, incl. weekday vs closing lines
       - name: K / D/ST snapshot + scorecard
+        id: kdst
         continue-on-error: true
         run: python scripts/proj/kdst_log.py proj_raw data
 
       # live scorecard: grades each finished week's frozen pre-kickoff snapshots (data/projlog) against box scores;
       # re-grades every week on every run, so Monday-night stats and stat corrections land on the next run
       - name: Grade finished weeks (data/proj-scorecard.json)
+        id: grade
         continue-on-error: true
         run: python scripts/proj/scorecard.py proj_raw data
 
       # Year 2 rookie odds (scripts/y2/y2_model.py): 12+ PPG in Year 2 or 3, after every game; separate from the frozen
       # Game 4 rookie model (data/rookie-odds.json), which this step never touches
       - name: Year 2 rookie odds (data/rookie-y2.json)
+        id: y2
         continue-on-error: true
         run: python scripts/y2/y2_model.py proj_raw data/rookie-y2.json
 
       # Stage 2 (scripts/y2/y2_stage2.py): live odds for Year 2 / Year 3 players, added to the same file as s2* fields.
       # If it fails the file keeps the step above's output (no s2 fields) and the page falls back to the frozen number
       - name: Year 2 stage 2, live odds for Year 2-3 players (data/rookie-y2.json)
+        id: y2s2
         continue-on-error: true
         run: python scripts/y2/y2_stage2.py proj_raw data/rookie-y2.json
 
       # weekly odds + market snapshot (O6): validation data for the planned buy / sell reads; never fails the run
       - name: Year 2 odds + market log (data/y2-log)
+        id: y2log
         continue-on-error: true
         run: python scripts/y2/log_y2.py .
 
@@ -97,3 +104,11 @@ jobs:
               sleep $((i * 15))
             done
           fi
+
+      # (Dec 8) The steps above that may fail without stopping the run: report any that did, after the commit, so GitHub
+      # emails and the badge isn't green. outcome, not conclusion (continue-on-error turns a failure's conclusion into success).
+      - name: Report a failed projections step
+        if: ${{ !cancelled() && (steps.lines.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure') }}
+        run: |
+          echo "::error::A projections step failed this run (lines ${{ steps.lines.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}); data/proj.json and everything that worked were saved."
+          exit 1
