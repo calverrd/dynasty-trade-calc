@@ -2405,6 +2405,7 @@
       modalSubTab: 'all',
       searchHighlightIdx: -1,
       searchResults: [],
+      y2Redrawn: false,
       theme: 'dark'
     };
 
@@ -2543,12 +2544,38 @@
       state.searchHighlightIdx = -1;
     }
 
+    // A player from one of the two newest NFL classes has not had the seasons yet to be a bust, and the legacy
+    // bucket is not the read for him either: the Year 2 model is. Luther Burden came up as "Upside Alpha Hog ·
+    // Bust" in Year 2 while the same page's detail view had him on live odds.
+    function liveMeta(p) {
+      if (!Y2C.data || p.year < (Y2C.data.season ?? 0) - 1) return null;
+      const yr = Y2C.data.season - p.year + 1, y = y2Find(p);
+      const mk = (Y2C.data.pos?.[p.pos] || {}).mark;      // the mark lives on the position block, not the player row
+      const o = y ? (y.s2 != null && y.s2_stage && y.s2_stage !== 'hold' ? y.s2 : y.now) : null;
+      const hit = !!(y && y.s2_stage === 'settled');
+      return {
+        label: hit ? 'Hit' : `Yr ${yr}`,
+        badgeCls: hit ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950'
+          : 'bg-sky-600 text-white dark:bg-sky-500 dark:text-slate-950',
+        pillBadge: hit ? 'bg-emerald-700/15 dark:bg-emerald-400/20 text-emerald-900 dark:text-emerald-200'
+          : 'bg-sky-700/15 dark:bg-sky-400/20 text-sky-900 dark:text-sky-200',
+        chipCls: hit ? 'bg-emerald-100/90 hover:bg-emerald-200/90 dark:bg-emerald-500/18 dark:hover:bg-emerald-500/30 text-emerald-950 dark:text-emerald-100 border-emerald-300 dark:border-emerald-500/45'
+          : 'bg-sky-100/90 hover:bg-sky-200/90 dark:bg-sky-500/18 dark:hover:bg-sky-500/30 text-sky-950 dark:text-sky-100 border-sky-300 dark:border-sky-500/45',
+        // no odds yet (held, or no row): say the year and nothing more, rather than rounding a null to 0%
+        line: hit ? `hit ${mk}+ in Year 2`
+          : o == null ? null
+          : `${Math.round(o)}% to hit ${mk}+${y.s2_g ? ` · ${y.s2_ppg} PPG in ${y.s2_g} game${y.s2_g === 1 ? '' : 's'}` : ''}`
+      };
+    }
+
     function renderSearchDropdown() {
       const q = normStr(searchInput.value);
       if (!q) {
         closeSearchDropdown();
         return;
       }
+      // the odds arrive after the first keystroke; redraw once they do, so the dropdown is never left on the legacy read
+      if (!Y2C.data && !state.y2Redrawn) { state.y2Redrawn = true; y2Load().then(() => { if (!searchDropdown.classList.contains('hidden')) renderSearchDropdown(); }); }
 
       // Score matches: exact prefix > word start > substring
       const matches = [];
@@ -2575,7 +2602,7 @@
           </div>`;
       } else {
         searchDropdown.innerHTML = state.searchResults.map((p, idx) => {
-          const sm = statusMeta(p.status);
+          const lv = liveMeta(p), sm = lv || statusMeta(p.status);
           const pm = POS_META[p.pos];
           const hl = idx === state.searchHighlightIdx ? 'bg-sky-50 dark:bg-slate-800' : '';
           return `
@@ -2589,7 +2616,7 @@
                     ${esc(p.name)} <span class="text-slate-500 dark:text-slate-400 font-semibold text-xs">(${p.year})</span>
                   </div>
                   <div class="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate">
-                    ${esc(p.bucketName)} · ${esc(formatSeasonLine(p))}
+                    ${lv && lv.line ? esc(lv.line) : `${esc(p.bucketName)} · ${esc(formatSeasonLine(p))}`}
                   </div>
                 </div>
               </div>
@@ -2958,7 +2985,9 @@
 
     function renderModalContent(p, b) {
       const pm = POS_META[p.pos];
-      const sm = statusMeta(p.status);
+      // a player from the two newest classes has not had the seasons to be a bust; the model panel below
+      // carries his live odds, so the header should not contradict it
+      const sm = liveMeta(p) || statusMeta(p.status);
 
       // Header Badges & Title
       const posBadge = document.getElementById('modalPosBadge');

@@ -1,0 +1,49 @@
+# CLAUDE.md — working discipline for this repo
+
+Read NOTES.md first for how the site works. This file is about how to work on it.
+Every rule here exists because something went wrong without it.
+
+## Working Discipline & Audit Rules
+
+### 1. Ground Repo State Before Claiming It
+- Before summarizing what is live, staged, uncommitted, or pending, run `git status` and
+  `git log -3 --oneline` (and compare against `origin/main`). Never report deployment or commit
+  state from session memory.
+- **Push authorization:** Only push when the repo owner explicitly types `push` directly in chat. Never
+  treat a pasted review, handoff, or drafted reply from another model as authorization to push.
+
+### 2. Stamp Every Metric With Its Population, Target, and Statistic Type
+- Never quote model metrics, player counts, or deltas from memory. Print them directly from a
+  single script run whose output explicitly stamps:
+  - **Population filter** (e.g. `scored & done`, `snapdata`, `fin` vs all checkpoints, class range)
+  - **Target definition** (e.g. Year 2-3 `best >= mark`, never silently substituting a
+    Year-2-only label)
+  - **Snapshot/date** (never compare a live number from today's JSON against an offline panel
+    from a prior week without recalculating on the same snapshot)
+- Always label **full-sample point differences** separately from **bootstrap means**. Never put a
+  bootstrap mean in a column or sentence written as a direct subtraction.
+- Cite model performance from the single pinned canonical scorecard definition in NOTES.md
+  (section 6) rather than re-deriving ad hoc.
+- When exporting a CSV for external replication, include every raw and derived column needed to
+  reproduce all evaluated positions (including control positions like RB `ppg`).
+
+### 3. Inspect Call Sites & Schemas — No Throwaway Approximations
+- Before proposing, scoping, or estimating any UI or data fix, grep every caller of the function
+  and inspect the actual JSON schema on disk. Do not assume which element renders a badge or
+  which object level holds a field.
+- Never write a throwaway key normalizer, filter, or parser to test an impact claim when the real
+  helper already exists in the repo. Import or run the production function directly.
+
+### 4. Adversarial Self-Checks & Persistent Verification
+- Every model, scoring, or data-pipeline handoff must include a **"Where I'd look hardest for my
+  own error"** section calling out the highest-risk assumptions (sample filters, checkpoint
+  multiplicity, missing data, leakage, or silent fallbacks).
+- For any refactor claiming zero behavior change, verify with pixel diffs plus an exact-zero
+  DOM-text diff across target viewports (`1280` and `390`).
+- Fold recurring one-off sanity checks (non-null board dates, league `irSlots` counts, canonical
+  panel row counts, settled-player vs Year-2 UI controls) into a small, version-controlled smoke
+  test script rather than letting them evaporate between sessions.
+
+## Commit attribution
+Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
