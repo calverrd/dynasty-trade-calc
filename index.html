@@ -109,6 +109,50 @@
     html.nl #ideaSheetMount select { width: 100%; min-height: 44px; border-radius: .75rem; }
     html.nl #ideaSheetMount :is(.idea-tol-btn, .idea-arch-btn, .idea-me-btn) { min-height: 40px; }
     html.nl [data-loadidea] { min-height: 44px; border-radius: .75rem; }
+
+    /* ---- Value chart, New look (Dec 8, Gemini's design). Classic only meets the hide rules on the first line. ---- */
+    #chartFiltersBtn, #chartStratToggle, #pickOddsDescToggle, #chartMobList { display: none; }
+    html.nl :is(#chartStratToggle, #pickOddsDescToggle) { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font-size: 11px; font-weight: 600; color: #697480; cursor: pointer; }
+    html.nl.dark :is(#chartStratToggle, #pickOddsDescToggle) { color: #98a3af; }
+    html.nl :is(#chartStratToggle, #pickOddsDescToggle)::after { content: '▸'; }
+    html.nl :is(#chartStratToggle, #pickOddsDescToggle)[aria-expanded="true"]::after { content: '▾'; }
+    html.nl #chartStratToggle.hidden { display: none; }
+    html.nl :is(#chartStratNote, #pickOddsDesc).nl-closed { display: none; }
+    html.nl #chartActiveChips:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    html.nl :is(#chartSearch, #chartSort, #chartOwnerFilter, #chartStrat) { min-height: 40px; border-radius: .75rem; }
+    html.nl :is(#chartPosGroup .pos-filter, #chartViewGroup .cview-btn) { min-height: 40px; }
+    html.nl #chartBody td:nth-child(n+5):nth-child(-n+7), html.nl #chartBody td:first-child { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    html.nl #chartBody :is([data-smartadd], [data-addside]) { min-height: 32px; padding-left: 10px; padding-right: 10px; border-radius: .6rem; }
+    html.nl [data-chartmore] { min-height: 44px; }
+    @media (max-width: 639px) {
+      html.nl #chartFiltersBtn { display: inline-flex; min-height: 44px; }
+      html.nl #chartSearch { flex: 1 1 0; width: auto; min-width: 0; min-height: 44px; }
+      html.nl #chartPosGroup { flex-basis: 100%; display: flex; gap: 6px; overflow-x: auto; border: 0; background: transparent; scrollbar-width: none; }
+      html.nl #chartPosGroup::-webkit-scrollbar { display: none; }
+      html.nl #chartPosGroup .pos-filter { min-height: 44px; flex-shrink: 0; padding: 0 16px; border-radius: .75rem; border: 1px solid #e3e6eb; }
+      html.nl.dark #chartPosGroup .pos-filter { border-color: #262b33; }
+      html.nl #chartPosGroup .pos-filter:not(.bg-blue-600) { background: #f8f9fb; }
+      html.nl.dark #chartPosGroup .pos-filter:not(.bg-blue-600) { background: #1a1e24; }
+      html.nl #chartSheetMount :is(select, #chartViewGroup) { width: 100%; min-height: 44px; }
+      html.nl #chartSheetMount #chartViewGroup { display: grid; grid-template-columns: 1fr 1fr; }
+      html.nl #chartSheetMount .cview-btn { min-height: 44px; }
+      html.nl #chartMobList { display: block; margin: 0 -16px; }
+      html.nl #chartTableWrap { overflow: visible; }   /* the table is hidden on phones; the edge-to-edge list must not be clipped */
+      html.nl :is(#chartStratToggle, #pickOddsDescToggle) { min-height: 44px; }
+      html.nl #chartTableWrap > table { display: none; }
+      html.nl #chartGrid :is([data-addside], [data-smartadd]) { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+      html.nl #chartGrid [data-gridopen] { min-height: 44px; }
+    }
+    /* phone rows: two lines, details in place */
+    html.nl .cm-row { padding: 8px 12px; border-top: 1px solid #e9ecf0; }
+    html.nl.dark .cm-row { border-top-color: #1f242b; }
+    html.nl .cm-row:first-child { border-top: 0; }
+    html.nl .cm-row.cm-open { background: #f8f9fb; }
+    html.nl.dark .cm-row.cm-open { background: rgba(26, 30, 36, .7); }
+    html.nl .cm-det { display: none; }
+    html.nl .cm-row.cm-open .cm-det { display: block; }
+    html.nl :is(.cm-rk, .cm-val, .cm-num) { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    html.nl .cm-add { min-width: 44px; min-height: 44px; border-radius: .75rem; }
   </style>
 </head>
 <body class="bg-[#f4f6f9] dark:bg-[#0d1015] text-[#111827] dark:text-[#eef2f6] min-h-screen antialiased">
@@ -252,7 +296,8 @@
       </details>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4">
         <summary class="cursor-pointer text-sm font-extrabold">What a rookie pick usually becomes <span id="pickOddsFmt" class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#eef0f3] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Superflex order</span></summary>
-        <p id="pickOddsDesc" class="text-xs text-[#5d6672] dark:text-[#98a2ae] mt-1 mb-3">2015–2023 rookie QBs, WRs, RBs and TEs in a 12-team superflex draft order. There's no historical rookie ADP here, so the order is NFL draft slot with RBs moved up 18 picks (fantasy drafts take Round 2 RBs like Breece Hall and Jonathan Taylor in the 1st). That puts about two QBs in each class's top four. Elite = QB 20+, WR 14+, RB 15+, TE 17+ PPG in a completed season; Starter = QB 16+, others 12+; Bust = neither. The same odds show under every pick in the trade calculator. Samples are small: about 36 players in each 1st-round group (9 classes × 4 picks), 54 in each 2nd-round group. Raw, picks 5–8 hit 12+ slightly less often than 9–12 (64% vs 67%, a two-player difference), so those two are averaged to 65% to keep the odds from rising later in the round; their Elite rates are left as measured.</p>
+        <button type="button" id="pickOddsDescToggle" aria-expanded="false" aria-controls="pickOddsDesc">Method &amp; sample notes (2015–2023)</button>
+        <p id="pickOddsDesc" class="nl-closed text-xs text-[#5d6672] dark:text-[#98a2ae] mt-1 mb-3">2015–2023 rookie QBs, WRs, RBs and TEs in a 12-team superflex draft order. There's no historical rookie ADP here, so the order is NFL draft slot with RBs moved up 18 picks (fantasy drafts take Round 2 RBs like Breece Hall and Jonathan Taylor in the 1st). That puts about two QBs in each class's top four. Elite = QB 20+, WR 14+, RB 15+, TE 17+ PPG in a completed season; Starter = QB 16+, others 12+; Bust = neither. The same odds show under every pick in the trade calculator. Samples are small: about 36 players in each 1st-round group (9 classes × 4 picks), 54 in each 2nd-round group. Raw, picks 5–8 hit 12+ slightly less often than 9–12 (64% vs 67%, a two-player difference), so those two are averaged to 65% to keep the odds from rising later in the round; their Elite rates are left as measured.</p>
         <div class="flex gap-3 text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-2"><span><span class="inline-block w-2 h-2 rounded-sm bg-emerald-600 mr-1"></span>Elite</span><span><span class="inline-block w-2 h-2 rounded-sm bg-amber-400 mr-1"></span>Starter</span><span><span class="inline-block w-2 h-2 rounded-sm bg-rose-500 mr-1"></span>Bust</span></div>
         <div id="pickOddsGrid" class="grid sm:grid-cols-2 gap-x-6 gap-y-2.5"><div><div class="flex justify-between text-xs mb-1"><span><strong>Early 1st</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">rookie picks 1–4</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">87% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:56%">56%</div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:31%">31%</div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:14%">14%</div></div></div><div><div class="flex justify-between text-xs mb-1"><span><strong>Mid 1st</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">rookie picks 5–8</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">65% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:50%">50%</div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:15%">15%</div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:35%">35%</div></div></div><div><div class="flex justify-between text-xs mb-1"><span><strong>Late 1st</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">rookie picks 9–12</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">65% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:36%">36%</div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:29%">29%</div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:35%">35%</div></div></div><div><div class="flex justify-between text-xs mb-1"><span><strong>Early 2nd</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">rookie picks 13–18</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">54% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:30%">30%</div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:24%">24%</div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:46%">46%</div></div></div><div><div class="flex justify-between text-xs mb-1"><span><strong>Late 2nd</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">rookie picks 19–24</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">35% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:24%">24%</div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:11%">11%</div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:65%">65%</div></div></div><div><div class="flex justify-between text-xs mb-1"><span><strong>3rd</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">rookie picks 25–36</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">23% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:10%">10%</div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:13%">13%</div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:77%">77%</div></div></div><div><div class="flex justify-between text-xs mb-1"><span><strong>4th</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">rookie picks 37–48</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">12% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:6%"></div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:6%"></div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:88%">88%</div></div></div></div>
       </details>
@@ -261,7 +306,8 @@
           <div class="flex flex-wrap items-center gap-2">
             <input id="chartSearch" type="search" placeholder="Search players or picks…"
               class="w-full sm:w-60 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
-            <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]">
+            <button type="button" id="chartFiltersBtn" aria-haspopup="dialog" aria-expanded="false" class="shrink-0 px-3 rounded-xl text-xs font-semibold border border-[#e3e6eb] dark:border-[#262b33] bg-[#f8f9fb] dark:bg-[#1a1e24] items-center gap-1.5 cursor-pointer"><span>Filters</span><span id="chartFiltersBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white tabular-nums">0</span></button>
+            <div id="chartPosGroup" class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]">
               <button type="button" data-pos="ALL" class="pos-filter px-2.5 py-1.5 font-semibold cursor-pointer">All</button>
               <button type="button" data-pos="QB" class="pos-filter px-2.5 py-1.5 font-semibold cursor-pointer">QB</button>
               <button type="button" data-pos="RB" class="pos-filter px-2.5 py-1.5 font-semibold cursor-pointer">RB</button>
@@ -270,8 +316,8 @@
               <button type="button" data-pos="PICK" class="pos-filter px-2.5 py-1.5 font-semibold cursor-pointer">Pick</button>
             </div>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Chart view">
+          <div id="chartCtlRight" class="flex flex-wrap items-center gap-2">
+            <div id="chartViewGroup" class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Chart view">
               <button type="button" data-cview="table" class="cview-btn px-2.5 py-1.5 font-semibold cursor-pointer">Table</button>
               <button type="button" data-cview="grid" class="cview-btn px-2.5 py-1.5 font-semibold cursor-pointer">Tier Grid</button>
             </div>
@@ -297,11 +343,14 @@
             <span id="chartCount" class="text-xs text-[#5d6672] dark:text-[#98a2ae] whitespace-nowrap"></span>
           </div>
         </div>
+        <div id="chartActiveChips" hidden></div>
         <div id="chartOwnerKey" class="hidden -mt-1 mb-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span>Owner colors (League tab):</span><span class="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Contender</span><span class="inline-flex items-center gap-1 text-amber-700 dark:text-amber-300 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Retool</span><span class="inline-flex items-center gap-1 text-blue-700 dark:text-blue-300 font-semibold"><span class="w-1.5 h-1.5 rounded-full bg-blue-500"></span>Rebuild</span></div>
+        <button type="button" id="chartStratToggle" aria-expanded="false" aria-controls="chartStratNote"><span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold">BETA</span> About Strategy tags (C: contender, R: rebuilder)</button>
         <div id="chartStratNote" class="hidden -mt-1 mb-2 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold">BETA</span> <b>C:</b> contender, <b>R:</b> rebuilder. Buy / Hold / Sell from where a player ranks at his position on dynasty value vs FantasyCalc redraft value, with injury (IR / PUP / Sus), age-cliff and Profile Bucket checks. Rules trimmed after a 2020–2025 backtest (FantasyPros / DynastyProcess history); still a prototype. Hover or tap a tag for the reason and that rule's 2020–25 track record.</div>
 
         <div id="chartGrid" class="hidden"></div>
         <div id="chartTableWrap" class="overflow-x-auto">
+          <div id="chartMobList"></div>
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr class="border-b border-[#e3e6eb] dark:border-[#2a3039] text-[11px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
@@ -1049,6 +1098,15 @@
       <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">Trade idea filters</h3><button type="button" id="ideaSheetClose" aria-label="Close filters" class="w-11 h-11 inline-flex items-center justify-center rounded-xl text-lg text-[#697480] cursor-pointer">&times;</button></div>
       <div id="ideaSheetMount" class="space-y-3"></div>
       <button type="button" id="ideaSheetDone" class="w-full min-h-[44px] rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Done</button>
+    </div>
+  </div>
+  <!-- (Dec 8) Value chart, New look on phones: View / Sort / Owner / Strategy (moved here from the page by syncChartMount) -->
+  <div id="chartFilterSheet" class="hidden fixed inset-0 z-[65] flex items-end justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Chart filters and view">
+    <div class="w-full max-w-md rounded-t-3xl bg-white dark:bg-[#111418] border-t border-[#e3e6eb] dark:border-[#262b33] p-4 space-y-3 shadow-2xl max-h-[84vh] overflow-y-auto" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
+      <div class="w-10 h-1 rounded-full bg-[#d6dbe3] dark:bg-[#2e3540] mx-auto"></div>
+      <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">Chart filters &amp; view</h3><button type="button" id="chartSheetClose" aria-label="Close filters" class="w-11 h-11 inline-flex items-center justify-center rounded-xl text-lg text-[#697480] cursor-pointer">&times;</button></div>
+      <div id="chartSheetMount" class="space-y-3 text-xs"></div>
+      <div class="grid grid-cols-2 gap-2"><button type="button" id="chartSheetReset" class="min-h-[44px] rounded-xl border border-[#e3e6eb] dark:border-[#262b33] bg-[#f8f9fb] dark:bg-[#1a1e24] text-xs font-bold cursor-pointer">Reset</button><button type="button" id="chartSheetDone" class="min-h-[44px] rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Done</button></div>
     </div>
   </div>
   <nav id="nlBar" class="hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#e3e6eb] dark:border-[#2a3039] bg-white/95 dark:bg-[#0f1216]/95 backdrop-blur" aria-label="Sections"><button type="button" data-nlsheet="team" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>My Team</button><button type="button" data-nlsheet="models" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Models</button><button type="button" data-nlsheet="weekly" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Weekly</button><button type="button" data-nlsheet="more" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>More</button></nav>
@@ -4315,6 +4373,11 @@
       if (sn) sn.classList.toggle('hidden', !stratM);
       document.getElementById('chartOwnerKey')?.classList.toggle('hidden', !owners.length);
       const sf0 = stratM ? (st.chartStrat || 'ALL') : 'ALL';
+      // (Dec 8) New look: the BETA note folds behind "About Strategy tags" (open while a Strategy filter is on)
+      { const tg = document.getElementById('chartStratToggle'), open = !!st.chartStratOpen || sf0 !== 'ALL';
+        if (sn) sn.classList.toggle('nl-closed', !open);
+        if (tg) { tg.classList.toggle('hidden', !stratM); tg.setAttribute('aria-expanded', String(open)); } }
+      chartFilterUi();
       const list = P.filter(p => {
         if (p.alt) return false;   // Early / Late future-pick variants live only in the calculator's tier chips
         if (st.pos !== 'ALL' && p.pos !== st.pos) return false;
@@ -4401,6 +4464,81 @@
           </td>
         </tr>`;
       }).join('');
+      // (Dec 8) New look on phones: two-line rows (rank, badge, name, owner, the strongest signal, value, one add button);
+      // tapping a row opens its details in place: team and age, moves, KTC / FC, KTC vs FC, model odds, Strategy, all adds
+      const mob = document.getElementById('chartMobList');
+      if (mob && !NLON()) { if (mob.innerHTML) mob.innerHTML = ''; }
+      else if (mob) {
+        const subTxt = p => p.pick ? `Draft Pick${p.lot ? ' · <span class="font-semibold text-sky-700 dark:text-sky-300" title="' + esc(lotteryText(p)) + '">~ lottery avg</span>' : ''}${viaOf[p.id] ? ` · via ${esc(viaOf[p.id])}` : ''}${p.est ? ' · estimate (no source prices it)' : ''}` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${p.ktcOnly ? ' · KTC only' : ''}`;
+        const MUT = 'text-[#697480] dark:text-[#98a3af]';
+        mob.innerHTML = list.length ? list.slice(0, showN).map((p, idx) => {
+          const own = owners.length ? ownerCellHtml(p.id, whoOf, archFull) : '', tt = chartTrendTags(p), pills = p.pick ? '' : stratPills(p), badge = bucketBadge(p) + chartSell(p);
+          const sig = pills || badge || tt, smart = smartable(p.id), open = st.chartExp === p.id;
+          const add = (attr, lbl, cls) => `<button type="button" ${attr} data-id="${p.id}" class="cm-add px-2.5 text-xs font-extrabold cursor-pointer ${cls}">${lbl}</button>`;
+          return `<div class="cm-row${open ? ' cm-open' : ''}" data-cid="${p.id}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0 flex-1 cursor-pointer" data-cexp="1">
+                <div class="flex items-center gap-1.5 min-w-0"><span class="cm-rk text-[10.5px] ${MUT} w-6 shrink-0">${idx + 1}</span>${posTag(p.pos, posRank[p.id] ? `${p.pos}${posRank[p.id]}` : '')}<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline text-left cursor-pointer">${esc(p.name)}</button>${mktFlagHtml(p)}</div>
+                <div class="flex items-center gap-1.5 mt-0.5 pl-7 text-[11px] min-w-0">${own ? `<span class="min-w-0 shrink-0 max-w-[48%] truncate">${own}</span>` : ''}${own && sig ? `<span class="${MUT}">·</span>` : ''}${sig ? `<span class="flex items-center gap-1 min-w-0 overflow-hidden whitespace-nowrap">${sig}</span>` : ''}</div>
+                ${pickView && p.pick && !p.est && p.rd && p.rd <= 4 ? `<div class="mt-1 pl-7">${pickOddsHtml(p, true)}</div>` : ''}
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <button type="button" data-cexp="1" aria-expanded="${open}" class="text-right pr-1 cursor-pointer"><div class="cm-val text-sm font-extrabold">${fmt(V[p.id])}</div><div class="cm-more text-[10px] ${MUT}">${open ? 'Less ▴' : 'Details ▾'}</div></button>
+                ${smart ? add(`data-smartadd="${p.id}"`, '+ Calc', 'bg-emerald-600/12 text-emerald-700 dark:text-emerald-300') : add('data-addside="A"', '+A', 'bg-blue-600/12 text-blue-700 dark:text-blue-300')}
+              </div>
+            </div>
+            <div class="cm-det mt-2 pt-2 pl-7 border-t border-[#e3e6eb] dark:border-[#262b33] space-y-1.5 text-[11.5px]">
+              <div class="flex flex-wrap gap-x-3 gap-y-1 ${MUT}"><span>${subTxt(p)}</span>${tt}</div>
+              <div class="flex flex-wrap gap-x-3 gap-y-1"><span>KTC / FC: <strong class="cm-num">${p.k ? fmt(p.k) : '—'} / ${p.fRaw ? fmt(p.fRaw) : '—'}</strong></span><span>KTC vs FC: <span class="cm-num">${spreadTxt(p)}</span></span></div>
+              ${badge ? `<div class="flex flex-wrap items-center gap-1">Model: ${badge}</div>` : ''}
+              ${pills ? `<div class="flex flex-wrap items-center gap-1">Strategy: ${pills}</div>` : ''}
+              ${own ? `<div class="flex flex-wrap items-center gap-1">Owner: ${owners.length && ownerTag(p.id, whoOf, archFull) ? ownerCellHtml(p.id, whoOf, archFull) : esc(ownTxtChart(p.id, whoOf))}</div>` : ''}
+              <div class="flex items-center gap-1.5 pt-0.5">${smart ? add(`data-smartadd="${p.id}"`, '+ Calc', 'flex-1 bg-emerald-600 text-white') : ''}${add('data-addside="A"', '+ Side A', 'flex-1 bg-blue-600/12 text-blue-700 dark:text-blue-300')}${add('data-addside="B"', '+ Side B', 'flex-1 bg-indigo-600/12 text-indigo-700 dark:text-indigo-300')}</div>
+            </div>
+          </div>`;
+        }).join('') : `<div class="py-10 px-4 text-center space-y-2.5"><div class="text-sm font-bold">No players or picks match.</div><div class="text-xs ${MUT}">Clear the search or filters to see the full chart.</div><button type="button" data-chartclear="1" class="min-h-[44px] px-4 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Clear search &amp; filters</button></div>`;
+        if (!list.length) tbody.innerHTML = `<tr><td colspan="8"><div class="py-10 px-4 text-center space-y-2.5"><div class="text-sm font-bold">No players or picks match.</div><div class="text-xs ${MUT}">Clear the search or filters to see the full chart.</div><button type="button" data-chartclear="1" class="min-h-[44px] px-4 rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Clear search &amp; filters</button></div></td></tr>`;
+      }
+    }
+    // (Dec 8) New look Value chart on phones: the Filters button's count, the active-filter chips, and the sheet
+    function chartFilterUi() {
+      const b = document.getElementById('chartFiltersBadge'), w = document.getElementById('chartActiveChips');
+      if (!b || !w) return;
+      const optTxt = id => { const el = document.getElementById(id); return el && el.selectedOptions[0] ? el.selectedOptions[0].textContent : ''; };
+      const chips = [];
+      if ((st.chartSort || 'value') !== 'value') chips.push(['sort', optTxt('chartSort')]);
+      if (st.ownerFilter && st.ownerFilter !== 'ALL') chips.push(['owner', `Owner: ${optTxt('chartOwnerFilter')}`]);
+      if (st.chartStrat && st.chartStrat !== 'ALL') chips.push(['strat', `Strategy: ${optTxt('chartStrat')}`]);
+      if (chartView() === 'grid') chips.push(['view', 'View: Tier Grid']);
+      b.textContent = String(chips.length); b.classList.toggle('hidden', !chips.length);
+      const on = NLON() && window.innerWidth < 640 && chips.length > 0;
+      w.hidden = !on;
+      w.innerHTML = on ? chips.map(([k, t]) => `<button type="button" data-chartchip="${k}" class="min-h-[44px] inline-flex items-center cursor-pointer" aria-label="Remove: ${esc(t)}"><span class="py-1.5 px-2.5 rounded-full text-[11px] font-semibold bg-blue-600/12 text-blue-700 dark:text-blue-300">${esc(t)} ×</span></button>`).join('') : '';
+    }
+    function chartReset(k) {   // k: sort / owner / strat / view, or all of them
+      const all = !k;
+      if (all || k === 'sort') st.chartSort = 'value';
+      if (all || k === 'owner') { st.ownerFilter = 'ALL'; const o = document.getElementById('chartOwnerFilter'); if (o) o.value = 'ALL'; }
+      if (all || k === 'strat') st.chartStrat = 'ALL';
+      if ((all || k === 'view') && chartView() === 'grid') { document.querySelector('.cview-btn[data-cview="table"]')?.click(); return; }
+      renderChart();
+    }
+    function syncChartMount() {
+      const mount = document.getElementById('chartSheetMount'), right = document.getElementById('chartCtlRight'), cnt = document.getElementById('chartCount');
+      const parts = ['chartViewGroup', 'chartSort', 'chartOwnerFilter', 'chartStrat'].map(id => document.getElementById(id));
+      if (!mount || !right || !cnt || parts.some(x => !x)) return;
+      const phone = NLON() && window.innerWidth < 640;
+      if (phone && !mount.contains(parts[0])) {
+        const LBL = ['View', 'Sort', 'Owner', 'Strategy (BETA)'];
+        parts.forEach((x, i) => { const f = document.createElement('div'); const l = document.createElement('div'); l.className = 'font-semibold mb-1 text-[#697480] dark:text-[#98a3af]'; l.textContent = LBL[i]; f.append(l, x); mount.appendChild(f); });
+      } else if (!phone && mount.contains(parts[0])) {
+        cnt.before(...parts); mount.innerHTML = ''; chartSheet(false);
+      }
+      chartFilterUi();
+    }
+    function chartSheet(on) {
+      document.getElementById('chartFilterSheet')?.classList.toggle('hidden', !on);
+      document.getElementById('chartFiltersBtn')?.setAttribute('aria-expanded', String(!!on));
     }
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-mktwhy]'); if (b) { e.stopPropagation(); toast(b.dataset.mktwhy); } }, true);   // ⚡ reason on phones (no hover)
     // Trade Chart owner color = the League tab's tag for that team (same teamArchetype(), same green / amber / blue)
@@ -8952,6 +9090,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Value chart, New look: on a phone each player is a two-line row (rank, position rank, name, value, owner and his model or Strategy tag) with "+ Calc" and a Details button that opens KTC / FantasyCalc, moves, model, Strategy and + Side A / B in place. Search, a Filters button (View, Sort, Owner and Strategy in a sheet, with a count) and scrollable position pills sit on top; active filters show as removable chips. The Strategy note and the rookie-pick method notes fold away, an empty search offers "Clear search & filters", and Tier Grid buttons are full-size tap targets. Classic is unchanged.'],
       ['Dec 8', 'Trade Calc, New look: "Would you take it?" now comes right under the two sides (before the market card, now "Market & sources"), the four buttons fit one row on a phone, remove / add / pick-tier buttons are full-size tap targets, the long notes fold away ("About Est. in 2 yrs", "How this rules-based read works"), the rank table shows only what changes on a phone (all columns one tap away), the Idea Finder\'s settings sit behind a Filters button on a phone, and the roster list names the team ("Browse TMNT roster & picks"). Classic is unchanged.'],
       ['Dec 8', 'Trade Idea Finder: the player, partner and focus menus now show real values and sort by them (they were filled before values loaded, so most players read "· 0" and the order was off). "Would you take it?": a "Fixes a weak spot" / "Opens a hole" line now says its rank is by total value at the position (the rank table\'s All players view) and adds the starting rank when it moves differently, e.g. TE #12 → #10 by total TE value (starting TE: #12 → #7).'],
       ['Dec 8', 'Trade Finder: the cost of opening a hole now counts against the team giving the player up (it was counted against the team receiving him, so a deal that thinned your own weak room was dropped as bad for THEM), and a rebuilding team pays 30% of it, since thinning this season\'s lineup is part of a rebuild. Coleman for Fannin in Apes was being dropped this way.'],
@@ -10729,7 +10868,7 @@
         const b = document.getElementById('btnLook'); if (!b || !window.dtcLook) return;
         const show = () => b.setAttribute('aria-pressed', String(window.dtcLook.isNew()));
         // (Dec 8) a few Trade Calc pieces are built differently in each look (folded notes, the phone rank rows, the Finder sheet): redraw
-        const redraw = () => { try { syncIdeaMount(); all(); } catch (e) { console.error(e); } };
+        const redraw = () => { try { syncIdeaMount(); syncChartMount(); all(); } catch (e) { console.error(e); } };
         b.addEventListener('click', () => { window.dtcLook.set(!window.dtcLook.isNew()); show(); redraw(); });
         document.querySelectorAll('[data-look-toggle]').forEach(x => x.addEventListener('click', () => {   // New look's own switch(es)
           document.getElementById('nlSheet')?.classList.add('hidden'); window.dtcLook.set(!window.dtcLook.isNew()); show(); redraw(); }));
@@ -10947,8 +11086,29 @@
       ['ideaSheetClose', 'ideaSheetDone'].forEach(id => document.getElementById(id)?.addEventListener('click', () => ideaSheet(false)));
       document.getElementById('ideaFilterSheet')?.addEventListener('click', e => { if (e.target.id === 'ideaFilterSheet') ideaSheet(false); });
       document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('ideaFilterSheet')?.classList.contains('hidden')) ideaSheet(false); });
-      { let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(syncIdeaMount, 120); }); }
+      { let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { syncIdeaMount(); syncChartMount(); }, 120); }); }
       syncIdeaMount();
+      // (Dec 8) New look Value chart: Filters sheet, chips, phone row details, the two folds, the empty state's Clear
+      document.getElementById('chartFiltersBtn')?.addEventListener('click', () => chartSheet(true));
+      ['chartSheetClose', 'chartSheetDone'].forEach(id => document.getElementById(id)?.addEventListener('click', () => chartSheet(false)));
+      document.getElementById('chartSheetReset')?.addEventListener('click', () => chartReset());
+      document.getElementById('chartFilterSheet')?.addEventListener('click', e => { if (e.target.id === 'chartFilterSheet') chartSheet(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('chartFilterSheet')?.classList.contains('hidden')) chartSheet(false); });
+      document.getElementById('chartActiveChips')?.addEventListener('click', e => { const c = e.target.closest('[data-chartchip]'); if (c) chartReset(c.dataset.chartchip); });
+      document.getElementById('chartMobList')?.addEventListener('click', e => {
+        const b = e.target.closest('button'); if (b && !b.hasAttribute('data-cexp')) return;   // name, ⚡, Strategy and add buttons do their own thing
+        const row = e.target.closest('[data-cexp]') && e.target.closest('[data-cid]'); if (!row) return;
+        const open = !row.classList.contains('cm-open');
+        document.querySelectorAll('#chartMobList .cm-open').forEach(x => { x.classList.remove('cm-open'); const m = x.querySelector('.cm-more'); if (m) m.textContent = 'Details ▾'; x.querySelectorAll('button[data-cexp]').forEach(y => y.setAttribute('aria-expanded', 'false')); });
+        if (open) { row.classList.add('cm-open'); const m = row.querySelector('.cm-more'); if (m) m.textContent = 'Less ▴'; row.querySelectorAll('button[data-cexp]').forEach(y => y.setAttribute('aria-expanded', 'true')); }
+        st.chartExp = open ? Number(row.dataset.cid) : null;
+      });
+      document.getElementById('view-chart')?.addEventListener('click', e => {
+        if (e.target.closest('[data-chartclear]')) { st.q = ''; const q = document.getElementById('chartSearch'); if (q) q.value = ''; st.pos = 'ALL'; chartReset(); syncControls(); return; }
+        if (e.target.closest('#chartStratToggle')) { const sn = document.getElementById('chartStratNote'); st.chartStratOpen = !!(sn && sn.classList.contains('nl-closed')); renderChart(); return; }
+        if (e.target.closest('#pickOddsDescToggle')) { const d = document.getElementById('pickOddsDesc'), t = document.getElementById('pickOddsDescToggle'); if (d && t) { const closed = d.classList.toggle('nl-closed'); t.setAttribute('aria-expanded', String(!closed)); } }
+      });
+      syncChartMount();
       document.getElementById('ideaList')?.addEventListener('click', e => {
         if (e.target.closest('[data-allmore]')) { if (ALL_IDEAS) { ALL_IDEAS.show += 12; drawAllIdeas(document.getElementById('ideaList')); } return; }
         if (!e.target.closest('[data-ideacoin]')) return;
