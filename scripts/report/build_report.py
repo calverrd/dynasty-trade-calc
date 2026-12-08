@@ -43,6 +43,18 @@ UTIL_W = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757]
 # a role score at all - a riser flag says his own level moved, not that he is now a better bet than the field.
 # hot / cold (Dec 8): re-graded with the live rule that a listed player played in one of his team's last 2 games (493 inactive
 # player-weeks left out before ranking over 2016-2025); was hot_n 991, back 76%, less 74%; cold_n 960, closed 19%, more 49%.
+# (Dec 8, 2026) trade value after a flag, so the page and the column can say what a list means for a dynasty trade, not
+# only for points. 2020-2025 seasons, recap weeks 5-13, the same lists rebuilt independently (~/rptaudit/regrade.py, which
+# reproduces hot_n / hot_back / hot_less / cold_* exactly and up / down within 5 players); DynastyProcess value_2qb from the
+# first snapshot on or after the Tuesday after the recap week, +6 weeks and +6 months; excess = his log change minus the
+# median of peers (same position, value within +/-25%, age within +/-2, not on that list). Medians, %:
+#   risers +20 at 6 weeks (90% +8 to +36), +42 at 6 months (+16 to +66), both halves, RB and WR; borrowed roles whose
+#   starter came back +31 (38 players): every kind of riser gained value. Running hot +8 / +16 (both halves): their points
+#   dip but their values keep rising, so they are not a dynasty sell. Running cold -8 at 6 weeks (-14 to -3, both halves).
+#   Fallers -4 at 6 weeks, 0 at 6 months. Points control: players scoring as much as the hot list (within 1.5 PPG, 10+ XFP,
+#   not flagged) also scored less from there 66% of the time; the hot list's extra drop is about 0.6 PPG.
+VALUE = dict(seasons="2020-2025", up_6w=20, up_6m=42, up_n=220, up_back_6w=31, up_back_n=38, hot_6w=8, hot_6m=16, hot_n=198,
+             cold_6w=-8, cold_n=216, down_6w=-4, down_6m=0, hot_ctl_less=66, hot_extra=0.6)
 KEEP = dict(up=0.46, down=0.58)
 GRADED = dict(seasons="2016-2025", up_n=1119, up_kept=44, up_beat=54, up_base=33, down_n=1043, down_kept=53, down_under=63, down_bust=47, field_base=35, field_bust=40,
               hot_n=1019, hot_back=71, hot_less=72, cold_n=1003, cold_closed=21, cold_more=50, mae=dict(up=[3.59, 3.96], down=[3.54, 4.03]))
@@ -166,7 +178,7 @@ def main():
     rook_m = sorted([x for x in rook if x["ago4"] is not None and abs(x["now"] - x["ago4"]) >= 10], key=lambda x: -(x["now"] - x["ago4"]))
     live_m = sorted([x for x in live if abs(x["now"] - x["was"]) >= 25 and max(x["now"], x["was"]) >= 40], key=lambda x: -(x["now"] - x["was"]))
     out = dict(season=season, week=W + 1, recap=W, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), scoring="PPR", min_games=min_g,
-               xfp_week=xfp_week, xfp_season=xfp_season, cold=cold, hot=hot, up=up, down=down, rookies=rook_m, live=live_m, odds_through=y2.get("through"), graded=GRADED, keep=KEEP)
+               xfp_week=xfp_week, xfp_season=xfp_season, cold=cold, hot=hot, up=up, down=down, rookies=rook_m, live=live_m, odds_through=y2.get("through"), graded=dict(GRADED, value=VALUE), keep=KEEP)
     # --- play-by-play: goal-line and end-zone work, team trends ---
     pbp = os.path.join(RAW, f"play_by_play_{season}.csv.gz")
     if os.path.exists(pbp):

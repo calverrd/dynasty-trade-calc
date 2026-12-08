@@ -10,13 +10,16 @@ Writes  data/reports/<season>-wNN.article.json with "auto": true, and sets the e
 A column without "auto" (written by hand) is never replaced unless --force. --out writes somewhere else (a dry run).
 
 What it says, and why (the rates quoted are the edition's own graded numbers, 2016-2025):
- - Biggest role jumps -> UPGRADE: plan on "expect next", because risers keep under half their jump.
-   A jump that came while the team's usual player at that position (bigger role before) missed those games:
-   SELL HIGH if he is healthy again (a borrowed role), HOLD while he is still listed out.
+ - Biggest role jumps -> BUY: plan on "expect next" for points (risers keep under half their jump), but their trade values
+   kept rising after the flag (graded value block, Dec 8 2026). A jump that came while the team's usual player at that
+   position (bigger role before) missed those games -> HOLD: plan on less once he plays, but don't rush to sell (risers
+   whose starter came back still gained value). Small roles (expect under 8) -> WATCH.
  - Biggest role drops -> DOWNGRADE (drops stick more than jumps). Newest game under half his usual snaps -> WATCH,
    or INJURY when Sleeper lists him.
  - A riser and a faller on the same team and position share one takeaway.
- - Running hot (most points over workload) -> SELL HIGH; running cold on a big workload -> BUY (the workload).
+ - Running hot (most points over workload) -> HOLD: his points likely dip, but values of players running hot kept rising,
+   so it is not a dynasty sell. Running cold on a big workload -> SELL: the points rebound is small and their values kept
+   sliding. (Until Dec 8 2026 these were SELL HIGH and BUY; the value grading reversed both.)
  - Rookie or Year 2-3 hit odds that moved a lot -> a dynasty line on that player.
  - Starter odds for each featured mover: the chance he scores like a top-24 RB / WR (top-12 TE) over the next five weeks,
    from Expect next and his season PPG against this week's cut line (logistic, scripts/report/bt_odds.py). Fit on
@@ -178,6 +181,9 @@ def main():
         if k not in G: sys.exit(f"graded.{k} missing from the edition; no column written")
     # the graded rates and the week numbers are data too
     for v in [W, W + 1, 8] + [G[k] for k in G if isinstance(G[k], (int, float))] + re.findall(r"\d+", str(G.get("seasons", "2016-2025"))): C.used.add(str(v))
+    # (Dec 8) trade value after a flag (build_report.py VALUE); older editions don't have it and keep the points-only text
+    V = G.get("value") or {}
+    for v in [abs(V[k]) for k in V if isinstance(V[k], (int, float))] + re.findall(r"\d+", str(V.get("seasons", ""))): C.used.add(str(v))
 
     big = lambda m: max(m["xfp_now"] or 0, m["xfp_was"] or 0) >= 8
     imp = lambda m: abs(m["d"]) * max(m["xfp_now"] or 0, m["xfp_was"] or 0)
@@ -191,7 +197,8 @@ def main():
         so = starter_odds(S, CUT, m, W)
         if not so: return None
         pct, k = so
-        return f"Next five weeks: about a {C.pc(pct)} chance he scores like a top-{C.n(k, 0)} {m['pos']}."
+        pp = C.pc(pct)
+        return f"Next five weeks: about {a_n(pp[:-1])} {pp} chance he scores like a top-{C.n(k, 0)} {m['pos']}."
 
     def up_take(m, pair=None):
         b = borrowed(S, DI, m, W)
@@ -201,10 +208,10 @@ def main():
         if pair:
             p.append(f"{pair['n']} went the other way: {why(C, pair) or 'a smaller role'}, role score {C.n(pair['was'], 0)} to {C.n(pair['now'], 0)}.")
         if b and not b["out"]:
-            tag = "SELL HIGH"
+            tag = "HOLD"
             p.append(f"Most of this came while {b['n']} missed {('all ' + C.n(b['games'], 0)) if b['missed'] == b['games'] else (C.n(b['missed'], 0) + ' of those ' + C.n(b['games'], 0))} games. {b['n']} averaged {C.n(b['xfp'])} expected points a game before that, "
-                     f"and Sleeper no longer lists him as out{' and has him ahead on the depth chart' if b['ahead'] else ''}. That makes this a borrowed role: "
-                     f"if anyone will pay for the {C.n(m['fp_now'])} points a game, this is the week to sell.")
+                     f"and Sleeper no longer lists him as out{' and has him ahead on the depth chart' if b['ahead'] else ''}. That makes this a borrowed role: plan on less once {b['n']} plays."
+                     + (f" Don't rush to sell, though: on {V['seasons']}, risers whose starter came back still gained trade value, {C.pc(V['up_back_6w'])} more than similar players over the next six weeks." if V else ""))
             h = f"{m['n']}'s bigger role came with {b['n']} out"
         elif b:
             tag = "HOLD"
@@ -212,11 +219,13 @@ def main():
                      f"start him, but it is borrowed, not won.")
             h = f"{m['n']} has the {TEAM.get(m['tm'], m['tm'])} role while {b['n']} is out"
         else:
-            tag = "UPGRADE" if (m["exp"] or 0) >= 8 else "WATCH"          # a bigger role that is still small: watch, not start
+            tag = "BUY" if (m["exp"] or 0) >= 8 else "WATCH"          # a bigger role that is still small: watch, not start
             h = (f"{m['n']} has passed {pair['n']}" if pair and m["now"] > pair["now"] else
                  f"{m['n']} is closing on {pair['n']}" if pair else f"{m['n']} is getting a bigger role")
         p.append(f"Plan on about {C.n(m['exp'])} points a game from here, not the {C.n(m['fp_now'])} he has averaged lately: on {G.get('seasons', '2016-2025')}, "
                  f"flagged risers kept about {C.pc(G['up_kept'])} of their jump and {C.pc(G['up_beat'])} beat their own season average afterward.")
+        if V and not b: p.append(f"For a dynasty trade, the market is slow on this: on {V['seasons']}, flagged risers' trade values beat similar players (same position, age "
+                                 f"and price) by {C.pc(V['up_6w'])} over the next six weeks and {C.pc(V['up_6m'])} over six months. Buy before the price catches up.")
         ol = odds_line(m)
         if ol: p.append(ol)
         dy = dynasty(C, E, m["n"])
@@ -240,7 +249,8 @@ def main():
         else:
             tag, h = "DOWNGRADE", f"{m['n']} is losing work"
         p.append(f"Drops stick more than jumps: on {G.get('seasons', '2016-2025')}, {C.pc(G['down_bust'])} of flagged fallers went under 8 points a game over the next "
-                 f"two to three games, against {C.pc(G['field_bust'])} of everyone. Expect about {C.n(m['exp'])} a game.")
+                 f"two to three games, against {C.pc(G['field_bust'])} of everyone. Expect about {C.n(m['exp'])} a game."
+                 + (f" His trade value is mostly priced already: flagged fallers trailed similar players by only {C.pc(abs(V['down_6w']))} over the next six weeks." if V else ""))
         ol = odds_line(m)
         if ol: p.append(ol)
         dy = dynasty(C, E, m["n"])
@@ -254,21 +264,27 @@ def main():
         pair = next((x for x in downs if x["tm"] == m["tm"] and x["pos"] == m["pos"] and x["n"] not in seen), None)
         up_take(m, pair)
     for m in [x for x in downs if x["n"] not in seen][:2]: down_take(m)
-    # 5: running hot (sell), 6: running cold on a big workload (buy the workload)
+    # 5: running hot (hold: points dip, value keeps rising), 6: running cold on a big workload (sell: values keep sliding)
     hot = next((r for r in E.get("hot") or [] if r[0] not in seen and r[3] >= 6 and r[4] - r[5] >= 4 and not OUTISH.match(status(r[0], r[1], r[2]))), None)
     if hot:
         n_, pos, tm, g, fp, xfp = hot
-        takes.append(dict(h=f"{n_} is scoring well over his workload", tag="SELL HIGH", who=[n_], p=[
-            f"{n_} has scored {C.n(fp)} points a game on a workload worth {C.n(xfp)} ({g} games). On {G.get('seasons', '2016-2025')}, players running this hot gave back "
-            f"about {C.pc(G['hot_back'])} of the extra and {C.pc(G['hot_less'])} scored less from here. Sell if your league prices him on the {C.n(fp)}."]))
-        C.used.add(str(g)); notes[n_] = dict(tag="SELL HIGH", t=f"Takeaway {len(takes)}. {C.n(fp)} points a game on {a_n(C.n(xfp))} {C.n(xfp)}-point workload."); seen.add(n_)
+        hp = [f"{n_} has scored {C.n(fp)} points a game on a workload worth {C.n(xfp)} ({g} games). On {G.get('seasons', '2016-2025')}, players running this hot gave back "
+              f"about {C.pc(G['hot_back'])} of the extra and {C.pc(G['hot_less'])} scored less from here"
+              + (f", though so did {C.pc(V['hot_ctl_less'])} of players scoring as much without the gap. Plan on less for your lineup." if V else ". Plan on less for your lineup.")]
+        if V: hp.append(f"Don't sell him on that: on {V['seasons']}, the trade values of players running this hot kept rising, {C.pc(V['hot_6w'])} more than similar players "
+                        f"(same position, age and price) over the next six weeks and {C.pc(V['hot_6m'])} over six months.")
+        takes.append(dict(h=f"{n_} is scoring well over his workload", tag="HOLD", who=[n_], p=hp))
+        C.used.add(str(g)); notes[n_] = dict(tag="HOLD", t=f"Takeaway {len(takes)}. {C.n(fp)} points a game on {a_n(C.n(xfp))} {C.n(xfp)}-point workload."); seen.add(n_)
     cold = next((r for r in E.get("cold") or [] if r[0] not in seen and r[3] >= 6 and r[5] >= 12 and r[5] - r[4] >= 3 and not OUTISH.match(status(r[0], r[1], r[2]))), None)
     if cold:
         n_, pos, tm, g, fp, xfp = cold
-        takes.append(dict(h=f"{n_}'s workload is better than his points", tag="BUY", who=[n_], p=[
-            f"{n_} has a workload worth {C.n(xfp)} points a game but has scored {C.n(fp)} ({g} games). Players this cold closed only about {C.pc(G['cold_closed'])} "
-            f"of the gap and {C.pc(G['cold_more'])} scored more from here: buy the workload at a discount, not a full bounce back."]))
-        C.used.add(str(g)); notes[n_] = dict(tag="BUY", t=f"Takeaway {len(takes)}. {a_n(C.n(xfp)).capitalize()} {C.n(xfp)}-point workload, {C.n(fp)} points a game."); seen.add(n_)
+        cp = [f"{n_} has a workload worth {C.n(xfp)} points a game but has scored {C.n(fp)} ({g} games). Players this cold closed only about {C.pc(G['cold_closed'])} "
+              f"of the gap and {C.pc(G['cold_more'])} scored more from here, so don't count on a bounce."]
+        if V: cp.append(f"The market doesn't wait for one either: on {V['seasons']}, their trade values kept sliding, {C.pc(abs(V['cold_6w']))} behind similar players "
+                        f"over the next six weeks. Don't buy the dip; if he's yours, sell while the workload still props up his price.")
+        tag_c = "SELL" if V else "WATCH"
+        takes.append(dict(h=f"{n_}'s points are lagging his workload", tag=tag_c, who=[n_], p=cp))
+        C.used.add(str(g)); notes[n_] = dict(tag=tag_c, t=f"Takeaway {len(takes)}. {a_n(C.n(xfp)).capitalize()} {C.n(xfp)}-point workload, {C.n(fp)} points a game."); seen.add(n_)
     # role score moved but the workload went the other way: the points moved it (a hot or cold stretch), say so
     for m in (E.get("up") or []) + (E.get("down") or []):
         if m["n"] in seen or m["n"] in notes: continue
@@ -284,9 +300,9 @@ def main():
     for m in ups[2:10]:
         if m["n"] in seen or m["n"] in notes: continue
         b = borrowed(S, DI, m, W)
-        if b and not b["out"]: notes[m["n"]] = dict(tag="SELL HIGH", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}, mostly while {b['n']} missed games. {b['n']} is no longer listed out.")
+        if b and not b["out"]: notes[m["n"]] = dict(tag="HOLD", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}, mostly while {b['n']} missed games. {b['n']} is no longer listed out: plan on less, but don't rush to sell.")
         elif b: notes[m["n"]] = dict(tag="HOLD", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)} with {b['n']} listed {b['inj']}. Borrowed while {b['n']} is out.")
-        else: notes[m["n"]] = dict(tag="UPGRADE" if (m["exp"] or 0) >= 8 else "WATCH", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}. Plan on about {C.n(m['exp'])} a game.")
+        else: notes[m["n"]] = dict(tag="BUY" if (m["exp"] or 0) >= 8 else "WATCH", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}. Plan on about {C.n(m['exp'])} a game.")
     for m in downs[2:10]:
         if m["n"] in seen or m["n"] in notes: continue
         st_ = status(m["n"], m["pos"], m["tm"], m); dep = dict(inj=st_) if st_ else None
@@ -308,7 +324,7 @@ def main():
     names = " ".join(set([t2 for t in takes for t2 in t["who"]] + list(notes)))
     bad = [t for t in re.findall(r"\d+(?:\.\d+)?", text) if t not in C.used and t not in re.findall(r"\d+", names)]
     if bad: sys.exit(f"self-check failed, numbers not from the data: {sorted(set(bad))}; no column written")
-    tags = {"UPGRADE", "DOWNGRADE", "SELL HIGH", "BUY", "HOLD", "WATCH", "INJURY"}
+    tags = {"UPGRADE", "DOWNGRADE", "SELL HIGH", "SELL", "BUY", "HOLD", "WATCH", "INJURY"}
     assert all(t["tag"] in tags for t in takes) and all(v["tag"] in tags for v in notes.values())
     tmp = art_path + ".tmp"
     with open(tmp, "w") as f: json.dump(art, f, ensure_ascii=False, separators=(",", ":"))
