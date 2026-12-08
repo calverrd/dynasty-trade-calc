@@ -126,7 +126,7 @@
     function article() {
       if (!ART) return `<section><div class="banner">The written column for Week ${ED.week} is not in yet. Every number below is current through Week ${ED.recap}.</div></section>`;
       const tk = (ART.takeaways || []).map((t, i) => `<div class="take"><div class="hd"><h3>${i + 1}. ${esc(t.h)}</h3>${pill(t.tag)}</div>${(t.p || []).map(x => `<p>${esc(x)}</p>`).join('')}</div>`).join('');
-      return `<section class="card art"><div class="xs mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Week ${ED.week} column</div><h2>${esc(ART.title)}</h2><p class="dek">${esc(ART.dek || '')}</p>${tk}</section>`;
+      return `<section class="card art"><div class="xs mute" style="font-weight:700;text-transform:uppercase;letter-spacing:.05em">Week ${ED.week} column</div><h2>${esc(ART.title)}</h2><p class="dek">${esc(ART.dek || '')}</p>${ART.auto ? `<p class="hint">Written automatically from this week's numbers and Sleeper's injury list; it does not read the news. The rates quoted are this report's own grades on ${esc((ED.graded || {}).seasons || '2016-2025')}. "Next five weeks" odds were fitted on 2016-2021 risers and fallers and tested on 2022-2025: in most ranges they were within 10 points of what happened, and off by up to 16 in the worst.</p>` : ''}${tk}</section>`;
     }
     function moverCard(m, dir) {
       const note = ART && ART.notes && ART.notes[m.n], col = dir === 'up' ? 'var(--up)' : 'var(--dn)';

@@ -149,6 +149,31 @@
           <a href="#about" data-tab="about" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">How it works</a>
           <button id="btnLook" type="button" aria-pressed="false" title="Switch between Classic and the New look (restyle only: same layout)" class="ml-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae] ring-1 ring-inset ring-[#d6dbe3] dark:ring-[#2e3540] cursor-pointer">New look</button>
         </nav>
+        <!-- New look (Dec 8): three menus instead of the tab row. Hidden in Classic (newlook.css shows it under html.nl);
+             every link is a normal [data-tab] link, so switchTab() routes and highlights it like the Classic tabs. -->
+        <nav id="nlNav" class="hidden items-center gap-1.5" aria-label="Sections">
+          <div class="nl-desk items-center gap-1.5 w-full">
+          <div class="relative">
+            <button type="button" class="nl-trig h-9 px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae] hover:bg-[#f0f2f5] dark:hover:bg-[#1e242d] cursor-pointer" data-nlgroup="team" aria-haspopup="true" aria-expanded="false"><span class="nl-trig-lbl">My Team</span><svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="nl-menu hidden absolute left-0 top-full mt-1.5 w-72 rounded-2xl bg-white dark:bg-[#232933] border border-[#d6dbe3] dark:border-[#2e3540] shadow-2xl p-1.5 z-50" data-nlmenu="team"><a href="#league" data-tab="league" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">League</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Matchups, rankings, playoffs, picks and trades</span></a><a href="#calc" data-tab="calc" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Trade Calc</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Value both sides; “Would you take it?”</span></a><a href="#chart" data-tab="chart" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Trade Chart</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Every player and pick by value</span></a><a href="#trades" data-tab="trades" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Trade Log</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Search real dynasty trades</span></a><a href="./keeper.html" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Keeper ↗</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Keeper trade calculator (opens its own page)</span></a></div>
+          </div><div class="relative">
+            <button type="button" class="nl-trig h-9 px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae] hover:bg-[#f0f2f5] dark:hover:bg-[#1e242d] cursor-pointer" data-nlgroup="models" aria-haspopup="true" aria-expanded="false"><span class="nl-trig-lbl">Models</span><svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="nl-menu hidden absolute left-0 top-full mt-1.5 w-72 rounded-2xl bg-white dark:bg-[#232933] border border-[#d6dbe3] dark:border-[#2e3540] shadow-2xl p-1.5 z-50" data-nlmenu="models"><a href="#rookies" data-tab="rookies" data-group="rookies" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Rookies</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Year 2–3 hit odds, WR / RB / TE</span></a><a href="#pros" data-tab="pros" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Prospects</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">The 2027 class: odds by profile</span></a><a href="#draft" data-tab="draft" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Draft Board</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Best available for your rookie draft</span></a><a href="#buckets" data-tab="buckets" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Profile Buckets</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Hit rates, repeaters and comps by profile</span></a></div>
+          </div><div class="relative">
+            <button type="button" class="nl-trig h-9 px-3 rounded-lg text-[13px] font-semibold inline-flex items-center gap-1.5 whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae] hover:bg-[#f0f2f5] dark:hover:bg-[#1e242d] cursor-pointer" data-nlgroup="weekly" aria-haspopup="true" aria-expanded="false"><span class="nl-trig-lbl">Weekly</span><svg class="w-3.5 h-3.5 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg></button>
+            <div class="nl-menu hidden absolute left-0 top-full mt-1.5 w-72 rounded-2xl bg-white dark:bg-[#232933] border border-[#d6dbe3] dark:border-[#2e3540] shadow-2xl p-1.5 z-50" data-nlmenu="weekly"><a href="#scout" data-tab="scout" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Scout &amp; Waivers</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Buys and sells, movers, depth charts, waivers</span></a><a href="#stats" data-tab="stats" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Stats</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Weekly and season stats</span></a><a href="#report" data-tab="report" class="nl-item flex flex-col gap-0.5 px-2.5 py-2 rounded-xl hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Weekly Report</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Risers, fallers and expected-points leaders</span></a></div>
+          </div>
+          <div class="ml-auto flex items-center gap-1.5">
+            <button type="button" data-nlsearch class="h-9 px-2.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#0f1216] inline-flex items-center gap-2 text-xs text-[#5d6672] dark:text-[#98a2ae] hover:text-[#1a1f26] dark:hover:text-white cursor-pointer" title="Jump to a page or player (/)"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><span>Search</span><kbd class="px-1.5 rounded border border-[#d6dbe3] dark:border-[#2e3540] text-[10px]">/</kbd></button>
+            <a href="#about" data-tab="about" class="nl-help w-9 h-9 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-white dark:bg-[#0f1216] inline-flex items-center justify-center text-sm font-bold text-[#5d6672] dark:text-[#98a2ae]" title="How it works">?</a>
+            <button type="button" data-look-toggle aria-pressed="true" title="Switch back to the Classic look" class="h-9 px-3 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap bg-[#1d5fd1] text-white cursor-pointer">New look</button>
+          </div>
+          </div>
+          <div class="nl-mob items-center gap-1.5 w-full overflow-x-auto no-scrollbar py-0.5">
+            <button type="button" data-nlsearch aria-label="Search pages and players" class="shrink-0 w-8 h-8 rounded-full bg-[#f0f2f5] dark:bg-[#232933] inline-flex items-center justify-center text-[#5d6672] dark:text-[#98a2ae]"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></button>
+            <a href="#league" data-tab="league" data-nlg="team" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">League</a><a href="#calc" data-tab="calc" data-nlg="team" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Trade Calc</a><a href="#chart" data-tab="chart" data-nlg="team" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Trade Chart</a><a href="#trades" data-tab="trades" data-nlg="team" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Trade Log</a><a href="#rookies" data-tab="rookies" data-group="rookies" data-nlg="models" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Rookies</a><a href="#pros" data-tab="pros" data-nlg="models" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Prospects</a><a href="#draft" data-tab="draft" data-nlg="models" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Draft Board</a><a href="#buckets" data-tab="buckets" data-nlg="models" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Profile Buckets</a><a href="#scout" data-tab="scout" data-nlg="weekly" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Scout &amp; Waivers</a><a href="#stats" data-tab="stats" data-nlg="weekly" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Stats</a><a href="#report" data-tab="report" data-nlg="weekly" class="nl-pill hidden shrink-0 px-2.5 py-1 rounded-full text-[11.5px] font-semibold whitespace-nowrap bg-[#f0f2f5] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]">Weekly Report</a>
+          </div>
+        </nav>
 
       </div>
     </div>
@@ -965,6 +990,24 @@
   </div>
 
   <!-- Toast Container -->
+
+  <!-- New look navigation layers (Dec 8). All hidden in Classic. The backdrop sits under the header (z-30) and over
+       the page, so a tap anywhere else, including inside an embedded page, closes an open menu. -->
+  <div id="nlBackdrop" class="hidden fixed inset-0 z-[29]" aria-hidden="true"></div>
+  <nav id="nlBar" class="hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#e3e6eb] dark:border-[#2a3039] bg-white/95 dark:bg-[#0f1216]/95 backdrop-blur" aria-label="Sections"><button type="button" data-nlsheet="team" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>My Team</button><button type="button" data-nlsheet="models" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Models</button><button type="button" data-nlsheet="weekly" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Weekly</button><button type="button" data-nlsheet="more" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>More</button></nav>
+  <div id="nlSheet" class="hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Sections">
+    <div data-nlclose class="absolute inset-0 bg-black/50"></div>
+    <div class="nl-sheet-panel absolute bottom-0 inset-x-0 rounded-t-3xl bg-white dark:bg-[#171b21] border-t border-[#d6dbe3] dark:border-[#2e3540] p-4 shadow-2xl max-h-[85vh] overflow-y-auto">
+      <div class="w-10 h-1 rounded-full bg-[#d6dbe3] dark:bg-[#2e3540] mx-auto mb-3"></div><div data-nlsheetgroup="team" class="hidden"><div class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">My Team</div><div class="space-y-1.5"><a href="#league" data-tab="league" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">League</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Matchups, rankings, playoffs, picks and trades</span></span></a><a href="#calc" data-tab="calc" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Trade Calc</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Value both sides; “Would you take it?”</span></span></a><a href="#chart" data-tab="chart" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Trade Chart</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Every player and pick by value</span></span></a><a href="#trades" data-tab="trades" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Trade Log</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Search real dynasty trades</span></span></a><a href="./keeper.html" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Keeper ↗</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Keeper trade calculator (opens its own page)</span></span></a></div></div><div data-nlsheetgroup="models" class="hidden"><div class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Models</div><div class="space-y-1.5"><a href="#rookies" data-tab="rookies" data-group="rookies" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Rookies</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Year 2–3 hit odds, WR / RB / TE</span></span></a><a href="#pros" data-tab="pros" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Prospects</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">The 2027 class: odds by profile</span></span></a><a href="#draft" data-tab="draft" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Draft Board</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Best available for your rookie draft</span></span></a><a href="#buckets" data-tab="buckets" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Profile Buckets</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Hit rates, repeaters and comps by profile</span></span></a></div></div><div data-nlsheetgroup="weekly" class="hidden"><div class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Weekly</div><div class="space-y-1.5"><a href="#scout" data-tab="scout" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Scout &amp; Waivers</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Buys and sells, movers, depth charts, waivers</span></span></a><a href="#stats" data-tab="stats" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Stats</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Weekly and season stats</span></span></a><a href="#report" data-tab="report" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="flex flex-col"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Weekly Report</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">Risers, fallers and expected-points leaders</span></span></a></div></div><div data-nlsheetgroup="more" class="hidden"><div class="px-1 pb-2 text-[11px] font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">More</div><div class="space-y-1.5"><a href="#about" data-tab="about" class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933]"><span class="nl-it-t text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">How it works</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">?</span></a><button type="button" data-nltheme class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933] w-full text-left"><span class="text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Light / dark</span><span class="nl-theme-lbl text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]"></span></button><button type="button" data-look-toggle class="nl-sitem flex items-center justify-between gap-3 min-h-[48px] px-3 py-2 rounded-xl bg-[#f6f7f9] dark:bg-[#232933] w-full text-left"><span class="text-xs font-semibold text-[#1a1f26] dark:text-[#e8ecf1]">Back to the Classic look</span><span class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">New look is on</span></button></div></div>
+    </div>
+  </div>
+  <div id="nlPalette" class="hidden fixed inset-0 z-[70]" role="dialog" aria-modal="true" aria-label="Search pages and players">
+    <div data-nlclose class="absolute inset-0 bg-black/50"></div>
+    <div class="relative mx-auto mt-16 w-[min(32rem,calc(100%-2rem))] rounded-2xl bg-white dark:bg-[#171b21] border border-[#d6dbe3] dark:border-[#2e3540] shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-2 px-4 py-3 border-b border-[#e3e6eb] dark:border-[#2a3039] text-[#5d6672] dark:text-[#98a2ae]"><svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><input id="nlPalInput" type="text" autocomplete="off" spellcheck="false" placeholder="Jump to a page or player" class="flex-1 min-w-0 bg-transparent text-sm text-[#1a1f26] dark:text-[#e8ecf1] outline-none"><kbd class="px-1.5 rounded border border-[#d6dbe3] dark:border-[#2e3540] text-[10px]">Esc</kbd></div>
+      <div id="nlPalList" class="max-h-[60vh] overflow-y-auto py-1" role="listbox"></div>
+    </div>
+  </div>
   <div id="toast" class="hidden fixed bottom-4 right-4 z-50 px-4 py-2.5 rounded-xl bg-[#111827] dark:bg-white text-white dark:text-[#111827] text-xs font-bold shadow-xl"></div>
 
   <!-- ==================== APPLICATION SCRIPT ==================== -->
@@ -4808,8 +4851,11 @@
         const f = fut[x];
         // the 2-year edge is squeezed together with today's value (same fair-range rule), so an extra piece you
         // receive can never lower your score through this line; it shows as the difference it makes
-        const fPts = wFut * clamp(f, -25, 25) * (mixed ? 0.25 : 0.5);
-        if (Math.abs(f) >= 3) add(squeeze(v + fPts) - vc, `${f > 0 ? 'Ages better' : 'Ages worse'}: about ${f > 0 ? '+' : '−'}${Math.abs(f).toFixed(0)}% vs today's value in 2 years${A0 === 'rebuild' ? ', which matters most for a rebuilder' : A0 === 'contender' ? ', which matters less for a contender' : ''}.${mixed ? ` (on ${SRC_NM[st.src]} values; KTC and FantasyCalc split sharply on this deal, so this counts half)` : ''}`, 'fut');
+        // a rebuilder counts the whole 2-year change (Dec 8: it counted half, so a deal whose edge shrank from +18% to +8%
+        // still scored mostly on the +18%); everyone else keeps half. A sharp KTC / FantasyCalc split halves it again.
+        const fK = A0 === 'rebuild' ? 1 : 0.5, fPts = wFut * clamp(f, -25, 25) * fK * (mixed ? 0.5 : 1);
+        const sg = n => `${Math.round(n) >= 0 ? '+' : '−'}${Math.abs(Math.round(n))}%`;
+        if (Math.abs(f) >= 3) add(squeeze(v + fPts) - vc, `${f > 0 ? 'Holds up better' : 'Loses ground'} in 2 years: edge ${sg(v)} today, about ${sg(v + f)} then (age curves)${A0 === 'rebuild' ? ', which matters most for a rebuilder' : A0 === 'contender' ? ', which matters less for a contender' : ''}.${mixed ? ` (on ${SRC_NM[st.src]} values; KTC and FantasyCalc split sharply on this deal, so this counts half)` : ''}`, 'fut');
         // rebuilder age check: share of incoming player value at or past each position's decline age (light; 2-yr value already prices most of it)
         const inAged = inPl.filter(p => Number(p.age) > 0), inVal = inAged.reduce((t0, p) => t0 + (V[p.id] || 0), 0);
         if (A0 === 'rebuild' && inVal > 0) {
@@ -4853,7 +4899,7 @@
           case 'roster': return pos ? 'no roster cuts needed' : 'forces a roster cut';
           case 'picks': return A0 === 'rebuild' ? 'adds future picks a rebuilder can wait on' : pos ? 'moves future picks for help now' : 'takes on picks that pay off later';
           case 'depth': return /^Shallow/.test(t) ? 'consolidating pays in a shallow league' : 'extra starters pay in a deep league';
-          case 'fut': return pos ? 'more value in 2 years' : 'less value in 2 years';
+          case 'fut': return pos ? 'holds up better in 2 years' : 'loses ground in 2 years';
           case 'age': return 'takes on aging players';
           case 'rookie': { const n = nameIn(/(?:Selling high on|buying) ([^:]+?)(?::| at)/); return pos ? `sells ${n || 'a rookie'} at a pricey peak` : `buys ${n || 'a rookie'} at a pricey peak`; }
           case 'trend': { const n = nameIn(/^(?:Selling|Buying the dip on|Buying) (.+?) (?:after|near|\()/); return /^Selling/.test(t) ? `sells ${n} ${/run/.test(t) ? 'high' : 'low'}` : /dip/.test(t) ? `buys the dip on ${n}` : `buys ${n} near a high`; }
@@ -4948,7 +4994,7 @@
         const tone = (n, th) => Math.abs(n) < th ? 'text-[#3d4652] dark:text-[#c3cad3]' : n > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300';
         const cell = (lbl, big, cls, sub, tip) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] px-2.5 py-1.5 min-w-0" title="${esc(tip)}"><div class="text-[10px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">${lbl}</div><div class="text-sm font-extrabold tabular-nums ${cls}">${big}</div><div class="text-[10px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">${sub}</div></div>`;
         const cells = [cell('Market', pc(v), tone(v, st.fair + 1e-9), `value today · ${cv0.override ? 'median of the sources' : SRC_NM[st.src]}`, 'Who wins on price today: % of the bigger side gained (received − sent). Inside your fair range counts as even.'),
-          cell('Hold', pc(fut[x]), tone(fut[x], 3), 'change in that edge in 2 years · age curves', "Whose value lasts: the same trade on 2-year values minus today's. Players age on the position's curve; later picks move toward the next draft."),
+          cell('Hold', pc(fut[x]), tone(fut[x], 3), `edge ${pc(v)} today → ${pc(v + fut[x])} in 2 years · age curves`, "How the edge changes in 2 years: the same trade on 2-year values minus today's. A minus means the edge shrinks, not that this side loses value outright. Players age on the position's curve; later picks move toward the next draft."),
           cell('Hit', sIn.yN || sOut.yN ? `${z(dH, 0.05) >= 0 ? '+' : '−'}${Math.abs(z(dH, 0.05)).toFixed(1)}` : '—', sIn.yN || sOut.yN ? tone(dH, 0.3) : 'text-[#5d6672] dark:text-[#98a2ae]', sIn.yN || sOut.yN ? `expected hits · get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : 'no young players or picks in the deal', 'Who gets more likely starters: expected hits = hit odds added up for Years 0–3 players and rookie picks received, minus those sent (the Model read below). Veterans are not in this number.')];
         if (nowP[x] != null) cells.push(cell('This season', pc(nowP[x]), tone(nowP[x], 1), `${mine ? 'your' : 'this side’s'} starting lineup, after vs before`, "This side's starting lineup after the trade vs before (long-term injuries left out)."));
         return `<div class="mt-1.5"><div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-1"><strong>${mine ? 'For you' : esc(nm[x])}</strong>, ${cells.length === 4 ? 'four' : 'three'} separate reads (the call is scored mostly on Market and your timeline):</div><div class="grid grid-cols-2 ${cells.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5">${cells.join('')}</div>${stale.length ? `<div class="mt-1 text-[10px] text-amber-800 dark:text-amber-300">Hit uses last season's end-of-rookie-year odds for ${esc(stale.join(', '))}: too early this season to move them, so read it loosely.</div>` : ''}</div>`;
@@ -10356,6 +10402,7 @@
         if (e.target.closest('[data-statsmore]')) { STV.show = Math.max(STV.show, window.innerWidth < 640 ? 0 : 150) + 50; renderStats(); }   // (Dec 5 audit) desktop already shows 150
       });
     }
+    let nlSync = null;   // set by wireEvents (New look menus)
     function switchTab(tab) {
       if (!['chart', 'calc', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(tab)) tab = 'calc';
       st.tab = tab;
@@ -10398,6 +10445,7 @@
       if (tab === 'report') loadReportFrame();
       if (tab === 'draft') loadDraftFrame();
       if (tab === 'league') loadTradeHistory();
+      try { nlSync && nlSync(tab); } catch (e) { console.error(e); }   // New look menus (no-op in Classic: all hidden)
       try { history.replaceState(null, '', `#${tab}`); } catch (e) {}
     }
 
@@ -10509,8 +10557,109 @@
         const b = document.getElementById('btnLook'); if (!b || !window.dtcLook) return;
         const show = () => b.setAttribute('aria-pressed', String(window.dtcLook.isNew()));
         b.addEventListener('click', () => { window.dtcLook.set(!window.dtcLook.isNew()); show(); });
+        document.querySelectorAll('[data-look-toggle]').forEach(x => x.addEventListener('click', () => {   // New look's own switch(es)
+          document.getElementById('nlSheet')?.classList.add('hidden'); window.dtcLook.set(!window.dtcLook.isNew()); show(); }));
         window.addEventListener('storage', (e) => { if (e.key === 'dtc_look') show(); });   // flipped in another tab
         show();
+      })();
+
+      // New look menus (Dec 8): My Team / Models / Weekly in the header, a bottom bar + sheet on phones, and a "/"
+      // search for pages and players. Everything here is hidden in Classic, and the "/" key only works in New look.
+      (function nlNav() {
+        const H = document.documentElement, isNl = () => H.classList.contains('nl');
+        const nav = document.getElementById('nlNav'), back = document.getElementById('nlBackdrop'), bar = document.getElementById('nlBar');
+        const sheet = document.getElementById('nlSheet'), pal = document.getElementById('nlPalette');
+        const inp = document.getElementById('nlPalInput'), list = document.getElementById('nlPalList');
+        if (!nav || !back || !bar || !sheet || !pal || !inp || !list) return;
+        const GROUP = { league: 'team', calc: 'team', chart: 'team', trades: 'team', rookies: 'models', rbs: 'models', tes: 'models',
+          pros: 'models', draft: 'models', buckets: 'models', scout: 'weekly', stats: 'weekly', report: 'weekly' };
+        const LABEL = { league: 'League', calc: 'Trade Calc', chart: 'Trade Chart', trades: 'Trade Log', rookies: 'Rookies', rbs: 'Rookies',
+          tes: 'Rookies', pros: 'Prospects', draft: 'Draft Board', buckets: 'Profile Buckets', scout: 'Scout & Waivers', stats: 'Stats',
+          report: 'Weekly Report', about: 'How it works' };
+        const GNAME = { team: 'My Team', models: 'Models', weekly: 'Weekly' };
+        const closeMenus = () => {
+          nav.querySelectorAll('.nl-menu').forEach(m => m.classList.add('hidden'));
+          nav.querySelectorAll('.nl-trig').forEach(t => t.setAttribute('aria-expanded', 'false'));
+          back.classList.add('hidden');
+        };
+        const closeSheet = () => sheet.classList.add('hidden');
+        const closePal = () => { pal.classList.add('hidden'); if (document.activeElement === inp) inp.blur(); };   // else the next "/" lands in the hidden box
+        const closeAll = () => { closeMenus(); closeSheet(); closePal(); };
+        nav.querySelectorAll('.nl-trig').forEach(t => t.addEventListener('click', () => {
+          const wasOpen = t.getAttribute('aria-expanded') === 'true';
+          closeMenus(); if (wasOpen) return;
+          nav.querySelector(`[data-nlmenu="${t.dataset.nlgroup}"]`)?.classList.remove('hidden');
+          t.setAttribute('aria-expanded', 'true'); back.classList.remove('hidden');
+        }));
+        back.addEventListener('click', closeMenus);
+        window.addEventListener('scroll', () => { if (!back.classList.contains('hidden')) closeMenus(); }, { passive: true });
+        window.addEventListener('blur', closeMenus);   // focus moved into an embedded page
+        window.addEventListener('resize', closeMenus);
+        bar.querySelectorAll('[data-nlsheet]').forEach(btn => btn.addEventListener('click', () => {
+          const g = btn.dataset.nlsheet;
+          if (!sheet.classList.contains('hidden') && sheet.dataset.open === g) { closeSheet(); return; }
+          sheet.dataset.open = g;
+          sheet.querySelectorAll('[data-nlsheetgroup]').forEach(x => x.classList.toggle('hidden', x.dataset.nlsheetgroup !== g));
+          const tl = sheet.querySelector('.nl-theme-lbl'); if (tl) tl.textContent = H.classList.contains('dark') ? 'Dark' : 'Light';
+          closeMenus(); closePal(); sheet.classList.remove('hidden');
+        }));
+        sheet.querySelector('[data-nltheme]')?.addEventListener('click', () => {
+          document.getElementById('btnTheme')?.click();
+          const tl = sheet.querySelector('.nl-theme-lbl'); if (tl) tl.textContent = H.classList.contains('dark') ? 'Dark' : 'Light';
+        });
+        document.querySelectorAll('#nlSheet [data-nlclose], #nlPalette [data-nlclose]').forEach(x => x.addEventListener('click', () => { closeSheet(); closePal(); }));
+
+        // search: pages first, then players from the current value pool (opens the same player card as the Trade Chart)
+        const PAGES = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'about'];
+        let res = [], sel = 0;
+        const draw = () => {
+          const q = normName(inp.value);
+          const pg = PAGES.filter(t => !q || normName(LABEL[t]).includes(q) || t.includes(q)).map(t => ({ t }));
+          const pl = q.length < 2 ? [] : P.filter(x => x && !x.pick && !x.alt && x.name && normName(x.name).includes(q))
+            .sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).slice(0, 8).map(x => ({ id: x.id }));
+          res = q ? pl.concat(pg).slice(0, 10) : pg;
+          sel = Math.min(sel, Math.max(0, res.length - 1));
+          list.innerHTML = res.length ? res.map((r, i) => r.t
+            ? `<button type="button" data-i="${i}" class="nl-res w-full px-4 py-2.5 text-left flex items-center justify-between gap-2 text-xs${i === sel ? ' nl-sel' : ''}"><span class="font-semibold">${esc(LABEL[r.t])}</span><span class="text-[10px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">${esc(GNAME[GROUP[r.t]] || 'Help')}</span></button>`
+            : `<button type="button" data-i="${i}" class="nl-res w-full px-4 py-2.5 text-left flex items-center justify-between gap-2 text-xs${i === sel ? ' nl-sel' : ''}"><span class="flex items-center gap-2 min-w-0">${posTag(P[r.id].pos)}<span class="font-semibold truncate">${esc(P[r.id].name)}</span></span><span class="shrink-0 text-[#5d6672] dark:text-[#98a2ae]">${fmt(V[r.id])}</span></button>`).join('')
+            : '<div class="px-4 py-6 text-center text-xs text-[#5d6672] dark:text-[#98a2ae]">No page or player matches</div>';
+        };
+        const go = i => {
+          const r = res[i]; if (!r) return; closePal();
+          if (r.t) switchTab(r.t === 'rookies' ? lastRookieTab() : r.t); else openPlayerModal(r.id);
+        };
+        const openPal = () => { if (!isNl()) return; closeMenus(); closeSheet(); inp.value = ''; sel = 0; draw(); pal.classList.remove('hidden'); inp.focus(); };
+        document.querySelectorAll('[data-nlsearch]').forEach(x => x.addEventListener('click', openPal));
+        inp.addEventListener('input', () => { sel = 0; draw(); });
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'ArrowDown') { e.preventDefault(); sel = Math.min(res.length - 1, sel + 1); draw(); }
+          else if (e.key === 'ArrowUp') { e.preventDefault(); sel = Math.max(0, sel - 1); draw(); }
+          else if (e.key === 'Enter') { e.preventDefault(); go(sel); }
+        });
+        list.addEventListener('click', e => { const b = e.target.closest('[data-i]'); if (b) go(Number(b.dataset.i)); });
+        document.addEventListener('keydown', e => {
+          if (!isNl()) return;
+          if (e.key === 'Escape') { closeAll(); return; }
+          if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
+          const a = document.activeElement;
+          if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
+          if (!document.getElementById('playerModal')?.classList.contains('hidden')) return;
+          e.preventDefault(); openPal();
+        });
+
+        nlSync = tab => {
+          const g = GROUP[tab] || null;
+          nav.querySelectorAll('.nl-trig').forEach(t => {
+            const on = t.dataset.nlgroup === g;
+            t.classList.toggle('nl-on', on);
+            t.querySelector('.nl-trig-lbl').textContent = GNAME[t.dataset.nlgroup] + (on ? ` · ${LABEL[tab]}` : '');
+          });
+          nav.querySelectorAll('.nl-pill').forEach(x => x.classList.toggle('hidden', x.dataset.nlg !== g));
+          bar.querySelectorAll('[data-nlsheet]').forEach(x => x.classList.toggle('nl-on', x.dataset.nlsheet === (g || 'more')));
+          closeAll();
+          const pa = nav.querySelector('.nl-pill.active'), strip = nav.querySelector('.nl-mob');   // keep the current pill in view (no page scroll)
+          if (pa && strip && strip.offsetParent) strip.scrollLeft = Math.max(0, pa.offsetLeft - strip.offsetLeft - 48);
+        };
       })();
 
       document.querySelectorAll('.src-btn').forEach(btn => {
