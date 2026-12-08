@@ -66,6 +66,49 @@
     /* League tab heat cells (Max PF, QB–TE): continuous red → yellow → green set per cell in --hc (r, g, b) */
     .lg-heat, [data-heat] { background: rgb(var(--hc)); color: #111827; }
     .dark .lg-heat, .dark [data-heat] { background: rgba(var(--hc), 0.34); color: #f3f4f6; }
+
+    /* ---- Trade Calc, New look (Dec 8, Gemini's design). Classic matches none of these except the two hide rules. ---- */
+    .nl-lbl, #ideaMobBar { display: none; }
+    html.nl .cl-lbl { display: none; } html.nl .nl-lbl { display: inline; }
+    /* answer first: "Would you take it?" above the Market check, actions above "How to use" (CSS order: Classic's DOM is unchanged) */
+    html.nl #view-calc:not(.hidden) { display: flex; flex-direction: column; gap: 1rem; }
+    html.nl #view-calc:not(.hidden) > * { margin-top: 0 !important; margin-bottom: 0 !important; order: 3; }
+    html.nl #view-calc:not(.hidden) > #calcActions { order: 1; } html.nl #view-calc:not(.hidden) > #calcHowTo { order: 2; }
+    html.nl .calc-results-stack { display: flex; flex-direction: column; gap: 1rem; }
+    html.nl .calc-results-stack > * { margin-top: 0 !important; margin-bottom: 0 !important; }
+    html.nl #tradeTake { order: 1; } html.nl #verdictCard { order: 2; } html.nl #tradeAnalysis { order: 3; }
+    /* one row of actions on phones, 44 px targets */
+    html.nl #calcActions button { min-height: 44px; border-radius: .75rem; }
+    @media (max-width: 639px) {
+      html.nl #calcActions > div:first-child { display: none; }
+      html.nl #calcActions > div:last-child { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); width: 100%; gap: 6px; }
+      html.nl #calcActions button { padding-left: 6px; padding-right: 6px; white-space: nowrap; }
+    }
+    /* builder */
+    html.nl #calcSideA { border-top: 2px solid #2563eb; } html.nl #calcSideB { border-top: 2px solid #4f46e5; }
+    html.nl.dark #calcSideA { border-top-color: #3b82f6; } html.nl.dark #calcSideB { border-top-color: #6366f1; }
+    html.nl :is(#totA, #totB) { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; font-size: 1.125rem; line-height: 1.3; }
+    html.nl :is(#rawA, #rawB, .calc-val) { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    html.nl :is(#teamASel, #teamBSel, #searchA, #searchB) { min-height: 44px; border-radius: .75rem; }
+    html.nl .calc-asset { border-radius: .75rem; padding: 8px 6px 8px 10px; }
+    html.nl .calc-rm { width: 44px; height: 44px; border-radius: .75rem; background: transparent; color: #697480; }
+    html.nl .calc-rm:hover { background: rgba(244, 63, 94, .1); color: #e11d48; }
+    html.nl .calc-tier { border-radius: .5rem; font-size: 11px; }
+    html.nl .calc-tier button { min-height: 44px; padding: 0 12px; }
+    html.nl .calc-add { width: 44px; height: 44px; border-radius: .6rem; font-size: 14px; }
+    html.nl [data-pickdrop] { min-height: 44px; }
+    html.nl :is(#balanceChips button, [data-flipadd]) { min-height: 44px; border-radius: .75rem; padding-left: 12px; padding-right: 12px; }
+    html.nl #tradeTake .take-you { background: rgba(37, 99, 235, .08); border: 1px solid rgba(37, 99, 235, .25); border-radius: .75rem; padding: 10px 12px; font-weight: 600; }
+    html.nl.dark #tradeTake .take-you { background: rgba(96, 165, 250, .1); border-color: rgba(96, 165, 250, .3); }
+    html.nl .nl-fold > summary { padding: 6px 0; }
+    html.nl .rk-swipe { display: none; }   /* New look folds the wide rank table on phones instead */
+    /* the Idea Finder: player menu + Filters button on phones, the rest in a sheet */
+    @media (max-width: 639px) { html.nl #ideaMobBar { display: flex; } }
+    html.nl #ideaMobBar :is(select, button) { min-height: 44px; }
+    html.nl #ideaMobSlot select { width: 100%; min-width: 0; border-radius: .75rem; }
+    html.nl #ideaSheetMount select { width: 100%; min-height: 44px; border-radius: .75rem; }
+    html.nl #ideaSheetMount :is(.idea-tol-btn, .idea-arch-btn, .idea-me-btn) { min-height: 40px; }
+    html.nl [data-loadidea] { min-height: 44px; border-radius: .75rem; }
   </style>
 </head>
 <body class="bg-[#f4f6f9] dark:bg-[#0d1015] text-[#111827] dark:text-[#eef2f6] min-h-screen antialiased">
@@ -281,19 +324,19 @@
 
     <!-- ==================== TAB 2: TRADE CALCULATOR ==================== -->
     <section id="view-calc" class="space-y-4">
-      <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
+      <details id="calcHowTo" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
         <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Pick the two teams</strong> at the top (your team is usually side A), then add players or picks to each side with the search boxes or the roster quick-add.</li><li><strong>Read the verdict:</strong> it compares the two sides after the value adjustment (which accounts for getting the best player). Within the Fair ±% slider counts as fair; otherwise the suggestions show what to add to the short side.</li><li><strong>Before → after ranks:</strong> the table shows how each team's QB / RB / WR / TE ranks, starting lineup, win-now and total value would move. Tap <strong>Copy trade note</strong> under it for a short note to paste into the Sleeper offer.</li><li><strong>Picks</strong> show their elite / starter / bust odds under the name, based on where that pick is projected to land. Players in a sell window are tagged.</li><li><strong>Trade ideas:</strong> pick one of your players in the idea finder for fair offers from teams whose needs fit yours, or pick a team in the first box (or tap <strong>Ideas</strong> on the League tab) for up to 12 deals between just you and that team, ranked by what each side needs. To go after a specific player, tap <strong>Offer</strong> on a rookie or bucket tab, or <strong>Find offers for him</strong> on his player card, and the Trade Finder loads the best-fitting package.</li></ul>
       </details>
       <!-- Top Action Bar -->
-      <div class="flex flex-wrap items-center justify-between gap-2">
+      <div id="calcActions" class="flex flex-wrap items-center justify-between gap-2">
         <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">
           Build a deal below, inspect the <strong>Value + Repeater Analysis</strong>, or jump to automated trade ideas.
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btnJumpIdeas" type="button"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 cursor-pointer">
-            💡 Trade ideas
+            <span class="cl-lbl">💡 Trade ideas</span><span class="nl-lbl">💡 Ideas</span>
           </button>
           <button id="btnSwapSides" type="button"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#171b21] hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d] border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">
@@ -301,7 +344,7 @@
           </button>
           <button id="btnCopySummary" type="button"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white dark:bg-[#171b21] hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d] border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">
-            📋 Copy summary
+            <span class="cl-lbl">📋 Copy summary</span><span class="nl-lbl">📋 Copy</span>
           </button>
           <button id="btnClearTrade" type="button"
             class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/25 cursor-pointer">
@@ -313,7 +356,7 @@
       <!-- Two-Side Trade Builder -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <!-- SIDE A -->
-        <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
+        <div id="calcSideA" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-blue-600 text-white">SIDE A SENDS</span>
@@ -345,7 +388,7 @@
         </div>
 
         <!-- SIDE B -->
-        <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
+        <div id="calcSideB" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
               <span class="px-2 py-0.5 rounded-md text-[11px] font-extrabold bg-indigo-600 text-white">SIDE B SENDS</span>
@@ -377,6 +420,8 @@
         </div>
       </div>
 
+      <!-- (Dec 8) Results. Classic: same order and spacing as before; New look puts "Would you take it?" first with CSS order -->
+      <div class="calc-results-stack space-y-4">
       <!-- Trade Verdict Card -->
       <div id="verdictCard" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -404,6 +449,7 @@
 
       <!-- Real-Time Trade Analysis Card (value + model read: young core / veterans) -->
       <div id="tradeAnalysis" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3"></div>
+      </div>
 
       <!-- Player Trade Idea Finder -->
       <div id="tradeIdeasSection" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
@@ -413,7 +459,9 @@
             <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Pick any player to generate fair 1-for-1, player + pick, and 2-for-1 upgrade offers using live league rosters. When you're shopping your own player, partners whose needs fit yours rank higher. To go after a specific player, tap <strong>Offer</strong> next to him on the Rookie WR, RB or TE tabs, in a Profile Bucket, or in his player card.</p>
           </div>
         </div>
-        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
+        <!-- New look, phones: the player menu + a Filters button; the other controls move into #ideaFilterSheet (Classic: hidden) -->
+        <div id="ideaMobBar" class="items-center gap-2"><div id="ideaMobSlot" class="flex-1 min-w-0 flex"></div><button type="button" id="ideaFiltersBtn" aria-haspopup="dialog" aria-expanded="false" class="shrink-0 px-3 rounded-xl text-xs font-semibold border border-[#e3e6eb] dark:border-[#262b33] bg-[#f8f9fb] dark:bg-[#1a1e24] inline-flex items-center gap-1.5 cursor-pointer"><span>Filters</span><span id="ideaFiltersBadge" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white tabular-nums">0</span></button></div>
+        <div id="ideaSelGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">
           <select id="ideaPartnerSel" title="Pick one team to get ideas between your roster and theirs, based on both teams' needs" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer"></select>
           <select id="ideaTeamSel" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer"></select>
           <select id="ideaPlayerSel" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-2 text-xs font-semibold cursor-pointer"></select>
@@ -434,7 +482,7 @@
             <option value="PICK">Target Pos: Picks</option>
           </select>
         </div>
-        <div class="flex flex-wrap items-center gap-1.5 text-[11px]" title="Only show ideas whose value gap (on the selected source) is within this range. Separate from the calculator's Fair ± setting.">
+        <div id="ideaTolRow" class="flex flex-wrap items-center gap-1.5 text-[11px]" title="Only show ideas whose value gap (on the selected source) is within this range. Separate from the calculator's Fair ± setting.">
           <span class="font-bold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">Value window</span>
           <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]">
             <button type="button" data-ideatol="3" class="idea-tol-btn px-2.5 py-1 font-semibold cursor-pointer">±3%</button>
@@ -994,6 +1042,15 @@
   <!-- New look navigation layers (Dec 8). All hidden in Classic. The backdrop sits under the header (z-30) and over
        the page, so a tap anywhere else, including inside an embedded page, closes an open menu. -->
   <div id="nlBackdrop" class="hidden fixed inset-0 z-[29]" aria-hidden="true"></div>
+  <!-- (Dec 8) Trade Calc, New look on phones: the Idea Finder's filters (moved here from the page by syncIdeaMount) -->
+  <div id="ideaFilterSheet" class="hidden fixed inset-0 z-[65] flex items-end justify-center bg-black/50" role="dialog" aria-modal="true" aria-label="Trade idea filters">
+    <div class="w-full max-w-md rounded-t-3xl bg-white dark:bg-[#111418] border-t border-[#e3e6eb] dark:border-[#262b33] p-4 space-y-3 shadow-2xl max-h-[82vh] overflow-y-auto" style="padding-bottom:calc(1rem + env(safe-area-inset-bottom))">
+      <div class="w-10 h-1 rounded-full bg-[#d6dbe3] dark:bg-[#2e3540] mx-auto"></div>
+      <div class="flex items-center justify-between"><h3 class="text-sm font-extrabold">Trade idea filters</h3><button type="button" id="ideaSheetClose" aria-label="Close filters" class="w-11 h-11 inline-flex items-center justify-center rounded-xl text-lg text-[#697480] cursor-pointer">&times;</button></div>
+      <div id="ideaSheetMount" class="space-y-3"></div>
+      <button type="button" id="ideaSheetDone" class="w-full min-h-[44px] rounded-xl bg-blue-600 text-white text-xs font-bold cursor-pointer">Done</button>
+    </div>
+  </div>
   <nav id="nlBar" class="hidden fixed bottom-0 inset-x-0 z-40 border-t border-[#e3e6eb] dark:border-[#2a3039] bg-white/95 dark:bg-[#0f1216]/95 backdrop-blur" aria-label="Sections"><button type="button" data-nlsheet="team" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>My Team</button><button type="button" data-nlsheet="models" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>Models</button><button type="button" data-nlsheet="weekly" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Weekly</button><button type="button" data-nlsheet="more" class="nl-tab flex-1 flex flex-col items-center justify-center gap-0.5 text-[10.5px] font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>More</button></nav>
   <div id="nlSheet" class="hidden fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Sections">
     <div data-nlclose class="absolute inset-0 bg-black/50"></div>
@@ -1725,6 +1782,7 @@
         .replace(/[^a-z0-9]+/g, ' ')
         .trim();
     }
+    function NLON() { return document.documentElement.classList.contains('nl'); }   // New look on (newlook.js sets html.nl)
     function posTag(pos, label) {
       const p = String(pos || 'WR').toUpperCase();
       return `<span class="pos-${p} px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wide shrink-0">${esc(label || p)}</span>`;
@@ -4468,7 +4526,7 @@
       const baseId = p.alt ? p.baseId : p.id, cur = p.alt ? p.tier : 'Mid';
       const ids = { Early: PICK_LOOKUP[`${p.year}_${p.rd}_E`], Mid: baseId, Late: PICK_LOOKUP[`${p.year}_${p.rd}_L`] };
       if (ids.Early === undefined || ids.Late === undefined) return '';
-      return `<div class="mt-1 inline-flex rounded-md border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[10px] font-bold" role="group" aria-label="Projected pick tier">${['Early', 'Mid', 'Late'].map(t => `<button type="button" data-ptier="${side}|${idx}|${ids[t]}" aria-pressed="${t === cur}" title="Treat this pick as ${t.toLowerCase()} in its round (${fmt(V[ids[t]] || 0)})" class="px-1.5 py-0.5 cursor-pointer ${t === cur ? 'bg-purple-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae] hover:bg-purple-500/15'}">${t}</button>`).join('')}</div>`;
+      return `<div class="calc-tier mt-1 inline-flex rounded-md border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[10px] font-bold" role="group" aria-label="Projected pick tier">${['Early', 'Mid', 'Late'].map(t => `<button type="button" data-ptier="${side}|${idx}|${ids[t]}" aria-pressed="${t === cur}" title="Treat this pick as ${t.toLowerCase()} in its round (${fmt(V[ids[t]] || 0)})" class="px-1.5 py-0.5 cursor-pointer ${t === cur ? 'bg-purple-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae] hover:bg-purple-500/15'}">${t}</button>`).join('')}</div>`;
     }
     function renderSideAssets(side) {
       const arr = side === 'A' ? st.A : st.B;
@@ -4481,7 +4539,7 @@
       el.innerHTML = arr.map((item, idx) => {
         const p = P[item.id];
         if (!p) return '';
-        return `<div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]">
+        return `<div class="calc-asset flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]">
           <div class="flex items-center gap-2 min-w-0">
             ${posTag(p.pos)}
             <div class="min-w-0">
@@ -4492,10 +4550,10 @@
           </div>
           <div class="flex items-center gap-2 shrink-0">
             <div class="text-right">
-              <div class="text-xs font-extrabold">${fmt(V[p.id])}</div>
+              <div class="calc-val text-xs font-extrabold">${fmt(V[p.id])}</div>
               <div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${p.pick ? 'pick' : esc(p.pos)}${p.age ? ` · ${Number(p.age).toFixed(1)}y` : ''}</div>
             </div>
-            <button type="button" data-rmside="${side}" data-idx="${idx}" class="w-6 h-6 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold cursor-pointer">✕</button>
+            <button type="button" data-rmside="${side}" data-idx="${idx}" aria-label="Remove ${esc(p.name)}" class="calc-rm w-6 h-6 rounded-md bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-bold cursor-pointer">✕</button>
           </div>
         </div>`;
       }).join('');
@@ -4517,13 +4575,13 @@
         ...pl.map(id => `<div class="flex items-center justify-between gap-2 py-1 px-2 rounded hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d] text-xs">
           <span class="flex items-center gap-1.5 min-w-0">${posTag(P[id].pos)} <span class="font-semibold truncate">${esc(P[id].name)}</span></span>
           <span class="flex items-center gap-2 shrink-0"><span class="text-[#5d6672] dark:text-[#98a2ae]">${fmt(V[id])}</span>
-            <button type="button" data-radd="${side}" data-id="${id}" class="px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white font-bold cursor-pointer">+</button>
+            <button type="button" data-radd="${side}" data-id="${id}" class="calc-add px-2 py-0.5 rounded bg-blue-600/15 hover:bg-blue-600 text-blue-700 dark:text-blue-300 hover:text-white font-bold cursor-pointer">+</button>
           </span>
         </div>`),
         ...pks.map(([id, via]) => `<div class="flex items-center justify-between gap-2 py-1 px-2 rounded hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d] text-xs">
           <span class="flex items-center gap-1.5 min-w-0">${posTag('PICK')} <span class="font-semibold truncate">${esc(P[id].name)}${via && via !== 'own' ? ` (${esc(via)})` : ''}</span></span>
           <span class="flex items-center gap-2 shrink-0"><span class="text-[#5d6672] dark:text-[#98a2ae]">${fmt(V[id])}</span>
-            <button type="button" data-radd="${side}" data-id="${id}" data-via="${esc(via)}" class="px-2 py-0.5 rounded bg-purple-600/15 hover:bg-purple-600 text-purple-700 dark:text-purple-300 hover:text-white font-bold cursor-pointer">+</button>
+            <button type="button" data-radd="${side}" data-id="${id}" data-via="${esc(via)}" class="calc-add px-2 py-0.5 rounded bg-purple-600/15 hover:bg-purple-600 text-purple-700 dark:text-purple-300 hover:text-white font-bold cursor-pointer">+</button>
           </span>
         </div>`)
       ].join('');
@@ -4603,7 +4661,7 @@
           <div><strong>Quick facts — ${esc(nA)} sends:</strong> ${factTxt(fA)}</div>
           <div><strong>${esc(nB)} sends:</strong> ${factTxt(fB)}</div>
         </div>
-        <div class="text-[10px] mt-0.5 opacity-80">“Est. in 2 yrs” is a rough age-curve estimate (market value fades: RBs from ~23, WRs and TEs from ~26, QBs from ~31); later-year picks rise to today’s value of a mid-round pick in your league’s next draft (pick ${Math.ceil((owners.length || 12) / 2)} of ${owners.length || 12}${(owners.length || 12) !== 12 ? `, priced like a 12-team ${Math.ceil(Math.ceil((owners.length || 12) / 2) / 12)}.${String(Math.ceil((owners.length || 12) / 2) - (Math.ceil(Math.ceil((owners.length || 12) / 2) / 12) - 1) * 12).padStart(2, '0')}` : ''}), next-draft picks are held flat.</div>`;
+        ${NLON() ? '<details class="nl-fold text-[10px] mt-0.5 opacity-80"><summary class="cursor-pointer select-none font-semibold">About “Est. in 2 yrs”</summary>' : '<div class="text-[10px] mt-0.5 opacity-80">'}“Est. in 2 yrs” is a rough age-curve estimate (market value fades: RBs from ~23, WRs and TEs from ~26, QBs from ~31); later-year picks rise to today’s value of a mid-round pick in your league’s next draft (pick ${Math.ceil((owners.length || 12) / 2)} of ${owners.length || 12}${(owners.length || 12) !== 12 ? `, priced like a 12-team ${Math.ceil(Math.ceil((owners.length || 12) / 2) / 12)}.${String(Math.ceil((owners.length || 12) / 2) - (Math.ceil(Math.ceil((owners.length || 12) / 2) / 12) - 1) * 12).padStart(2, '0')}` : ''}), next-draft picks are held flat.${NLON() ? '</details>' : '</div>'}`;
 
       // Balancing suggestion chips if gap > 5%
       if (pct > st.fair) {
@@ -5083,7 +5141,7 @@
           }
         } else if ((c === 'Take it' || c === 'Lean yes') && them.call[0] === 'Pass') tip = ' Strong for you, but likely rejected: their side reads as a Pass. Consider sweetening it a little.';
         else if ((c === 'Take it' || c === 'Lean yes') && (them.call[0] === 'Take it' || them.call[0] === 'Lean yes')) tip = ' Good for both sides, so it has a real chance of being accepted.';
-        youLine = `<div class="text-xs"><strong>For you (${esc(nm[mine])}):</strong> ${c}.${tip}</div>`;
+        youLine = `<div class="take-you text-xs"><strong>For you (${esc(nm[mine])}):</strong> ${c}.${tip}</div>`;
       }
       // Keep the offer banner above from contradicting this card: value fine, timeline/fit says no
       document.getElementById('timelineCue')?.remove();
@@ -5115,7 +5173,7 @@
         </div>
         ${youLine}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${card('A')}${card('B')}</div>
-        <div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">A rules-based read, not a prediction: value and whether the sources agree, each team's timeline (Contender cares most about this season, Rebuild about value in 2 years), lineup change (long-term injuries left out), positional ranks, roster spots, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth. “Worth knowing” lines are facts about the players received (rookie odds, age curve, role, games missed) and are not scored.${teams ? '' : ' <strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.'}</div>`;
+        ${NLON() ? '<details class="nl-fold text-[10px] text-[#5d6672] dark:text-[#98a2ae]"><summary class="cursor-pointer select-none font-semibold">How this rules-based read works</summary>' : '<div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">'}A rules-based read, not a prediction: value and whether the sources agree, each team's timeline (Contender cares most about this season, Rebuild about value in 2 years), lineup change (long-term injuries left out), positional ranks, roster spots, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth. “Worth knowing” lines are facts about the players received (rookie odds, age curve, role, games missed) and are not scored.${NLON() ? `</details>${teams ? '' : '<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.</div>'}` : `${teams ? '' : ' <strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.'}</div>`}`;
     }
 
     // Market-check status as an inline pill on the same row as the source chips (ring, not border, so the
@@ -5402,12 +5460,20 @@
         return `<td class="py-1 px-1.5 text-center whitespace-nowrap ${cls}">${r0 === r1 ? `#${r0}` : `#${r0} → <strong>${arrow} #${r1}</strong>`}</td>`;
       };
       const row = key => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-2 font-semibold whitespace-nowrap sticky left-0 z-10 bg-white dark:bg-[#171b21]">${esc(T[key].n)}${key === ME ? ' <span class="text-[10px] px-1 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cats.map(([c]) => cell(key, c)).join('')}</tr>`;
-      return `<div class="pt-1">
-        <div class="font-bold mb-1 flex flex-wrap items-center gap-x-2 gap-y-1"><span>League rank before → after (of ${n})</span><span class="inline-flex rounded-md border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[10px] font-semibold bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Position ranks count">${[['start', 'Starters', 'Value of the players who start at each position in each team\'s best lineup (a TE in a FLEX counts as TE)'], ['all', 'All players', 'Total value of every player at each position, starters and bench (the League tab\'s basis)']].map(([k, l, t]) => `<button type="button" data-rankbasis="${k}" aria-pressed="${st.rankBasis === k}" title="${esc(t)}" class="px-2 py-0.5 cursor-pointer ${st.rankBasis === k ? 'bg-blue-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae]'}">${l}</button>`).join('')}</span><span class="sm:hidden font-normal text-[10px] text-[#5d6672] dark:text-[#98a2ae]">· swipe for more →</span></div>
-        <div class="overflow-x-auto"><table class="w-full text-[11px] sm:text-xs border-collapse">
+      const tbl = `<div class="overflow-x-auto"><table class="w-full text-[11px] sm:text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]"><th class="text-left py-1 pr-2 sticky left-0 z-10 bg-white dark:bg-[#171b21]">Team</th>${cats.map(([, l]) => `<th class="py-1 px-1.5 text-center font-semibold">${l}</th>`).join('')}</tr></thead>
           <tbody>${row(st.tA)}${row(st.tB)}</tbody>
-        </table></div>
+        </table></div>`;
+      // (Dec 8) New look on phones: the cells that change first, the full table one tap away (8 columns don't fit 390 px)
+      const moved = key => cats.map(([c, l]) => { const r0 = rankOf(before, key, c), r1 = rankOf(after, key, c);
+        return r0 === r1 ? '' : `<span class="${r1 < r0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'} whitespace-nowrap">${l} #${r0} → ${r1 < r0 ? '▲' : '▼'} #${r1}</span>`; }).filter(Boolean);
+      const phoneRow = key => { const m = moved(key); return `<div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-xl border border-[#e3e6eb] dark:border-[#262b33] bg-[#f8f9fb] dark:bg-[#1a1e24] px-2.5 py-2"><span class="font-semibold">${esc(T[key].n)}${key === ME ? ' <span class="text-[10px] px-1 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</span><span class="flex flex-wrap gap-x-2.5 gap-y-0.5 tabular-nums">${m.length ? m.join('') : '<span class="text-[#5d6672] dark:text-[#98a2ae]">no rank changes</span>'}</span></div>`; };
+      const tblOut = NLON() ? `<div class="sm:hidden space-y-1.5">${phoneRow(st.tA)}${phoneRow(st.tB)}</div>
+        <details class="nl-fold sm:hidden mt-1.5 text-[11px]"><summary class="cursor-pointer select-none font-semibold text-blue-600 dark:text-blue-400">Show all ${cats.length} columns</summary><div class="mt-1.5">${tbl}</div></details>
+        <div class="hidden sm:block">${tbl}</div>` : tbl;
+      return `<div class="pt-1">
+        <div class="font-bold mb-1 flex flex-wrap items-center gap-x-2 gap-y-1"><span>League rank before → after (of ${n})</span><span class="inline-flex rounded-md border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[10px] font-semibold bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Position ranks count">${[['start', 'Starters', 'Value of the players who start at each position in each team\'s best lineup (a TE in a FLEX counts as TE)'], ['all', 'All players', 'Total value of every player at each position, starters and bench (the League tab\'s basis)']].map(([k, l, t]) => `<button type="button" data-rankbasis="${k}" aria-pressed="${st.rankBasis === k}" title="${esc(t)}" class="px-2 py-0.5 cursor-pointer ${st.rankBasis === k ? 'bg-blue-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae]'}">${l}</button>`).join('')}</span><span class="rk-swipe sm:hidden font-normal text-[10px] text-[#5d6672] dark:text-[#98a2ae]">· swipe for more →</span></div>
+        ${tblOut}
         <div class="text-[10px] mt-1 text-[#5d6672] dark:text-[#98a2ae]">${sb ? 'Position ranks count the players who start there in each team\'s best lineup (a TE in a FLEX counts as TE); All players ranks total value at each position, like the League tab.' : 'Position ranks are total value at each position, starters and bench, like the League tab; Starters counts only the players who start there.'} Starting lineup ranks each team's best lineup by dynasty value${HAS_RDV() ? '; Win now uses FantasyCalc redraft (this-season) value' : ''}. Screenshot this to pitch the deal.</div>
       </div>`;
     }
@@ -6014,7 +6080,37 @@
           </div>`).join('') : `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${busy ? 'Checking…' : !total ? `No ${IDEA_ARCH_LBL[ideaArch()] || ''} teams in this league right now. Try Partners: All.` : `No trades that both sides would take${ideaArchTxt()} within ±${ideaTol()}%. Try Include close ideas, a wider value window, or Target Pos "Any".`}</div>`)
         + (pool.length > top.length ? `<button type="button" data-allmore="1" class="col-span-full py-1.5 rounded-lg text-xs font-bold border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">Show more (${pool.length - top.length} more)</button>` : '');
     }
+    // (Dec 8) New look on phones: the Idea Finder shows the player menu + a Filters button, and the other controls move
+    // into #ideaFilterSheet (the same elements, so ids and listeners stay). Classic and wider screens: everything inline.
+    function syncIdeaMount() {
+      const slot = document.getElementById('ideaMobSlot'), mount = document.getElementById('ideaSheetMount'), grid = document.getElementById('ideaSelGrid'), list = document.getElementById('ideaList');
+      if (!slot || !mount || !grid || !list) return;
+      const rows = ['ideaTolRow', 'ideaArchRow', 'ideaMeRow'].map(id => document.getElementById(id)).filter(Boolean);
+      const sels = ['ideaPartnerSel', 'ideaTeamSel', 'ideaPlayerSel', 'ideaFocusSel', 'ideaGoalSel', 'ideaPosSel'].map(id => document.getElementById(id)).filter(Boolean);
+      const phone = NLON() && window.innerWidth < 640;
+      if (phone && grid.parentElement !== mount) {
+        ['ideaPlayerSel', 'ideaFocusSel'].forEach(id => { const x = document.getElementById(id); if (x) slot.appendChild(x); });
+        mount.append(grid, ...rows);
+      } else if (!phone && grid.parentElement === mount) {
+        sels.forEach(x => grid.appendChild(x));   // back in their order
+        list.before(grid, ...rows);
+        ideaSheet(false);
+      }
+      ideaBadge();
+    }
+    function ideaSheet(on) {
+      document.getElementById('ideaFilterSheet')?.classList.toggle('hidden', !on);
+      document.getElementById('ideaFiltersBtn')?.setAttribute('aria-expanded', String(!!on));
+    }
+    function ideaBadge() {   // how many Finder settings are off their defaults (shown on the phone Filters button)
+      const b = document.getElementById('ideaFiltersBadge'); if (!b) return;
+      const v = id => (document.getElementById(id) || {}).value;
+      const n = [v('ideaPartnerSel'), v('ideaTeamSel') && v('ideaTeamSel') !== ME, (v('ideaGoalSel') || 'closest') !== 'closest', (v('ideaPosSel') || 'ALL') !== 'ALL',
+        ideaTol() !== 5, ideaArch() !== 'ALL', ideaMe() !== 'auto'].filter(Boolean).length;
+      b.textContent = String(n); b.classList.toggle('hidden', !n);
+    }
     function renderTradeIdeas() {
+      ideaBadge();
       const listEl = document.getElementById('ideaList');
       const partnerSel = document.getElementById('ideaPartnerSel');
       const partnerKey = partnerSel?.value || '';
@@ -8854,6 +8950,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Trade Calc, New look: "Would you take it?" now comes right under the two sides (before the Market check), the four buttons fit one row on a phone, remove / add / pick-tier buttons are full-size tap targets, the long notes fold away ("About Est. in 2 yrs", "How this rules-based read works"), the rank table shows only what changes on a phone (all columns one tap away), and the Idea Finder\'s settings sit behind a Filters button on a phone. Classic is unchanged.'],
       ['Dec 8', 'Trade Idea Finder: the player, partner and focus menus now show real values and sort by them (they were filled before values loaded, so most players read "· 0" and the order was off). "Would you take it?": a "Fixes a weak spot" / "Opens a hole" line now says its rank is by total value at the position (the rank table\'s All players view) and adds the starting rank when it moves differently, e.g. TE #12 → #10 by total TE value (starting TE: #12 → #7).'],
       ['Dec 8', 'Trade Finder: the cost of opening a hole now counts against the team giving the player up (it was counted against the team receiving him, so a deal that thinned your own weak room was dropped as bad for THEM), and a rebuilding team pays 30% of it, since thinning this season\'s lineup is part of a rebuild. Coleman for Fannin in Apes was being dropped this way.'],
       ['Dec 8', 'Calculator → League rank before → after: a Starters | All players switch (Starters by default, remembered). Starters ranks each position by the players who start there in each team\'s best lineup, a TE in a FLEX counting as TE, so adding a top TE to a one-TE room shows the starting jump; All players is total value at each position, starters and bench, as before and as on the League tab.'],
@@ -10629,10 +10726,12 @@
       (function lookBtn() {
         const b = document.getElementById('btnLook'); if (!b || !window.dtcLook) return;
         const show = () => b.setAttribute('aria-pressed', String(window.dtcLook.isNew()));
-        b.addEventListener('click', () => { window.dtcLook.set(!window.dtcLook.isNew()); show(); });
+        // (Dec 8) a few Trade Calc pieces are built differently in each look (folded notes, the phone rank rows, the Finder sheet): redraw
+        const redraw = () => { try { syncIdeaMount(); all(); } catch (e) { console.error(e); } };
+        b.addEventListener('click', () => { window.dtcLook.set(!window.dtcLook.isNew()); show(); redraw(); });
         document.querySelectorAll('[data-look-toggle]').forEach(x => x.addEventListener('click', () => {   // New look's own switch(es)
-          document.getElementById('nlSheet')?.classList.add('hidden'); window.dtcLook.set(!window.dtcLook.isNew()); show(); }));
-        window.addEventListener('storage', (e) => { if (e.key === 'dtc_look') show(); });   // flipped in another tab
+          document.getElementById('nlSheet')?.classList.add('hidden'); window.dtcLook.set(!window.dtcLook.isNew()); show(); redraw(); }));
+        window.addEventListener('storage', (e) => { if (e.key === 'dtc_look') { show(); redraw(); } });   // flipped in another tab
         show();
       })();
 
@@ -10841,6 +10940,13 @@
       });
 
       document.getElementById('ideaTeamSel')?.addEventListener('change', () => { st.acquire = null; populateIdeaSelectors(); renderTradeIdeas(); });
+      // (Dec 8) New look phone Finder: Filters sheet
+      document.getElementById('ideaFiltersBtn')?.addEventListener('click', () => ideaSheet(true));
+      ['ideaSheetClose', 'ideaSheetDone'].forEach(id => document.getElementById(id)?.addEventListener('click', () => ideaSheet(false)));
+      document.getElementById('ideaFilterSheet')?.addEventListener('click', e => { if (e.target.id === 'ideaFilterSheet') ideaSheet(false); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape' && !document.getElementById('ideaFilterSheet')?.classList.contains('hidden')) ideaSheet(false); });
+      { let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(syncIdeaMount, 120); }); }
+      syncIdeaMount();
       document.getElementById('ideaList')?.addEventListener('click', e => {
         if (e.target.closest('[data-allmore]')) { if (ALL_IDEAS) { ALL_IDEAS.show += 12; drawAllIdeas(document.getElementById('ideaList')); } return; }
         if (!e.target.closest('[data-ideacoin]')) return;
