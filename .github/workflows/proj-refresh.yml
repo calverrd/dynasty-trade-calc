@@ -5,11 +5,12 @@ name: Weekly projections
 # Sleeper's projection (fetched live) in each league's scoring.
 # Each run also freezes a snapshot of ours + Sleeper's projection and injury status (data/projlog) for the live
 # scorecard (scripts/proj/scorecard.py), graded per team from its last snapshot before kickoff.
-# Runs Tuesday (new lines), Thursday, Saturday (Friday injury designations) and Sunday morning (late news),
-# September through January, plus a manual "Run workflow" button.
+# Runs Thursday, Saturday (Friday injury designations) and Sunday morning (late news), September through January,
+# plus a manual "Run workflow" button. Tuesday (new lines + the Year 2 odds the Weekly Report needs) is now part of
+# stats-refresh.yml's Tuesday refresh, right after the stats build, so the two can't drift apart on GitHub's clock.
+# Its projections steps are copies of the ones below: keep the two in step.
 on:
   schedule:
-    - cron: "23 15 * 1,9-12 2"
     - cron: "23 14 * 1,9-12 4"
     - cron: "23 15 * 1,9-12 6"
     - cron: "7 15 * 1,9-12 0"

@@ -1,11 +1,16 @@
-name: Refresh Stats tab data
+name: Tuesday refresh (stats, projections, Weekly Report)
 
-# Builds data/stats/YYYY.json (weekly nflverse rows per season) for the Stats tab. Its own workflow, so a problem in
-# the rookie refresh can't block it (and the reverse). Tuesdays 14:47 UTC (8:47 AM Central in winter, 9:47 in summer),
-# September through January, plus a manual "Run workflow" button. Completed seasons are built once and kept.
-# GitHub often starts scheduled runs late or skips them, so backups follow (Tuesday mid-morning and afternoon,
-# Wednesday morning); a run with nothing new commits nothing. The mid-morning run is also the first one after the
-# Weekly projections workflow refreshes the Year 2 odds, which is when the Weekly Report below can publish.
+# One run, in order: (1) data/stats/YYYY.json (weekly nflverse rows per season) for the Stats tab, (2) the Weekly
+# projections steps, incl. the Year 2 rookie odds (data/rookie-y2.json), and (3) the Weekly Report numbers and column,
+# which need both. They used to be two workflows on separate clocks (stats 14:47 UTC, projections 15:23), so when
+# GitHub started one late or skipped it the Report waited for the next slot (Dec 8: neither had started an hour late).
+# Tuesdays 14:47 UTC (8:47 AM Central in winter, 9:47 in summer), September through January, plus a manual
+# "Run workflow" button. GitHub often starts scheduled runs late or skips them, so backups follow (Tuesday mid-morning
+# and afternoon, Wednesday morning); each backup does the whole chain again, commits nothing when nothing is new, and
+# skips the projections steps once the Year 2 odds cover the latest stats week and data/proj.json was already built
+# that day (scripts/refresh/weekly_state.py).
+# Completed seasons are built once and kept. Thursday / Saturday / Sunday projections stay in proj-refresh.yml; the
+# projections steps below are copies of that file's steps: keep the two in step.
 on:
   schedule:
     - cron: "47 14 * 1,9-12 2"
@@ -22,6 +27,10 @@ on:
         description: "Publish the Weekly Report even if the Year 2 odds are still a week behind"
         type: boolean
         default: false
+      force_proj:
+        description: "Run the projections steps even if the Year 2 odds are already current"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -33,7 +42,7 @@ concurrency:
 jobs:
   stats:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v6
 
@@ -42,8 +51,9 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install pandas numpy
+        run: pip install pandas numpy scikit-learn
 
+      # ---------------- 1. Stats ----------------
       - name: Download nflverse data
         run: python scripts/refresh/fetch_nflverse.py nflverse_raw
 
@@ -54,12 +64,64 @@ jobs:
         continue-on-error: true
         run: python scripts/build_stats.py nflverse_raw data/stats ${{ inputs.rebuild && '--rebuild' || '' }}
 
-      # Weekly Report fact pack (Report tab): data/reports/<season>-wNN.json + index.json, from the stats just built, the
-      # rookie odds file and the play-by-play build_stats.py downloaded. It checks its own output before writing and never
+      # ---------------- 2. Projections (same steps as proj-refresh.yml) ----------------
+      # proj=true when data/rookie-y2.json stops before the last stats week (or a manual run ticks force_proj)
+      - name: Are the Year 2 odds behind the stats?
+        id: state
+        run: python scripts/refresh/weekly_state.py .
+
+      # past seasons' nflverse files don't change: cache them between runs (same cache as proj-refresh.yml)
+      - uses: actions/cache@v4
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        with:
+          path: proj_raw
+          key: proj-raw-${{ github.run_id }}
+          restore-keys: proj-raw-
+
+      - name: Build data/proj.json
+        id: proj
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/proj/build_proj.py proj_raw data/proj.json
+
+      - name: Lines (data/lines.json)
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/proj/build_lines.py proj_raw data/lines.json
+
+      - name: K / D/ST snapshot + scorecard
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/proj/kdst_log.py proj_raw data
+
+      - name: Grade finished weeks (data/proj-scorecard.json)
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/proj/scorecard.py proj_raw data
+
+      - name: Year 2 rookie odds (data/rookie-y2.json)
+        id: y2
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/y2/y2_model.py proj_raw data/rookie-y2.json
+
+      - name: Year 2 stage 2, live odds for Year 2-3 players (data/rookie-y2.json)
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/y2/y2_stage2.py proj_raw data/rookie-y2.json
+
+      - name: Year 2 odds + market log (data/y2-log)
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/y2/log_y2.py .
+
+      # ---------------- 3. Weekly Report ----------------
+      # Weekly Report fact pack (Report tab): data/reports/<season>-wNN.json + index.json, from the stats and Year 2 odds
+      # built above and the play-by-play build_stats.py downloaded. It checks its own output before writing and never
       # touches the written column (*.article.json). A failure here leaves last week's edition up and does not stop the commit.
       # It also keeps the edition that is up while data/rookie-y2.json is still behind the week being recapped, so the odds
       # tables can never be a week older than the rest of the page; the Wednesday run passes --stale-ok so a failed
-      # projections workflow cannot hold an edition back altogether.
+      # projections step cannot hold an edition back altogether.
       - name: Build the Weekly Report numbers
         id: report
         continue-on-error: true
@@ -78,10 +140,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/stats data/reports
+          # the projections outputs (same list as proj-refresh.yml); each added only if it exists, so one missing file
+          # can't make git add skip the rest
+          for p in data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log; do
+            if [ -e "$p" ]; then git add "$p"; fi
+          done
           if git diff --cached --quiet; then
             echo "No changes."
           else
-            git commit -m "Refresh Stats tab data from nflverse ($(date -u +%F))"
+            git commit -m "Tuesday refresh: stats, projections, Weekly Report ($(date -u +%F))"
             # another workflow (or a manual commit) can land in between: rebase and retry, keeping this run's
             # freshly built files if both touched the same one (e.g. data/player-context.json)
             for i in 1 2 3; do
@@ -92,7 +159,13 @@ jobs:
             done
           fi
 
-      # These two fail the run on purpose (after the commit), so GitHub emails instead of showing a green run.
+      # These fail the run on purpose (after the commit), so GitHub emails instead of showing a green run.
+      - name: Report a failed projections build
+        if: steps.proj.outcome == 'failure' || steps.y2.outcome == 'failure'
+        run: |
+          echo "::error::The projections or Year 2 odds were not rebuilt this run (see the Build data/proj.json and Year 2 rookie odds logs); the Weekly Report waits for the Year 2 odds."
+          exit 1
+
       - name: Report a failed Weekly Report build
         if: steps.report.outcome == 'failure'
         run: |
