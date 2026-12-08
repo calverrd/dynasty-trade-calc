@@ -59,10 +59,14 @@ class Col:
         return text
 
 
-def load_stats(root, season):
+def _br():
     sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-    import build_report as br                               # the same loader and PPR scoring as the edition
-    return br.load_stats(root, season)[1]
+    import build_report as br                               # the same loader, PPR scoring and Sleeper statuses as the edition
+    return br
+
+
+def load_stats(root, season):
+    return _br().load_stats(root, season)[1]
 
 
 def cut_lines(S, W):
@@ -158,6 +162,16 @@ def main():
         if not cur.get("auto"): print(f"{os.path.basename(art_path)} was written by hand; leaving it"); return
     season, W = E["season"], E["recap"]
     S, DI = load_stats(ROOT, season), depth_index(ROOT)
+    # (Dec 8) Sleeper's status, every player: depth.json (all IR / PUP / NFI / Sus / Out / Doubtful players), then the depth
+    # chart's injury column (only players with a depth-chart slot, so IR players are often missing there)
+    INJ = _br().sleeper_injuries(ROOT)
+    def status(n, pos, tm, m=None):
+        if m is not None and m.get("inj"): return m["inj"]
+        for gid, p in S.items():
+            if p["n"] == n and p["pos"] == pos and p["rows"] and p["rows"][-1]["tm"] == tm:
+                st = INJ.get(str(p.get("sl") or ""), [""])[0]
+                return st or (DI.get(gid) or {}).get("inj", "")
+        return ""
     CUT = cut_lines(S, W)
     G, C = E.get("graded") or {}, Col()
     for k in ("up_kept", "up_beat", "down_kept", "down_bust", "field_bust", "hot_back", "hot_less", "cold_closed", "cold_more"):
@@ -168,7 +182,8 @@ def main():
     big = lambda m: max(m["xfp_now"] or 0, m["xfp_was"] or 0) >= 8
     imp = lambda m: abs(m["d"]) * max(m["xfp_now"] or 0, m["xfp_was"] or 0)
     # a role score also moves with points scored; only call it more (less) work when the workload itself moved the same way
-    ups = sorted([m for m in E.get("up") or [] if big(m) and (m["xfp_now"] or 0) > (m["xfp_was"] or 0)], key=imp, reverse=True)
+    ups = sorted([m for m in E.get("up") or [] if big(m) and (m["xfp_now"] or 0) > (m["xfp_was"] or 0)
+                  and not OUTISH.match(status(m["n"], m["pos"], m["tm"], m))], key=imp, reverse=True)
     downs = sorted([m for m in E.get("down") or [] if big(m) and (m["xfp_now"] or 0) < (m["xfp_was"] or 0)], key=imp, reverse=True)
     takes, notes, seen = [], {}, set()
 
@@ -213,7 +228,7 @@ def main():
         seen.update([m["n"]] + ([pair["n"]] if pair else []))
 
     def down_take(m):
-        dep = DI.get((find(S, m)[0]) or "")
+        st_ = status(m["n"], m["pos"], m["tm"], m); dep = dict(inj=st_) if st_ else None
         p = [f"Over his last {C.n(m['g_now'], 0)} games: {why(C, m) or 'a smaller role'}. Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}, "
              f"{C.n(m['xfp_now'])} expected points a game (it was {C.n(m['xfp_was'])})."]
         if dep and dep["inj"]:
@@ -240,14 +255,14 @@ def main():
         up_take(m, pair)
     for m in [x for x in downs if x["n"] not in seen][:2]: down_take(m)
     # 5: running hot (sell), 6: running cold on a big workload (buy the workload)
-    hot = next((r for r in E.get("hot") or [] if r[0] not in seen and r[3] >= 6 and r[4] - r[5] >= 4), None)
+    hot = next((r for r in E.get("hot") or [] if r[0] not in seen and r[3] >= 6 and r[4] - r[5] >= 4 and not OUTISH.match(status(r[0], r[1], r[2]))), None)
     if hot:
         n_, pos, tm, g, fp, xfp = hot
         takes.append(dict(h=f"{n_} is scoring well over his workload", tag="SELL HIGH", who=[n_], p=[
             f"{n_} has scored {C.n(fp)} points a game on a workload worth {C.n(xfp)} ({g} games). On {G.get('seasons', '2016-2025')}, players running this hot gave back "
             f"about {C.pc(G['hot_back'])} of the extra and {C.pc(G['hot_less'])} scored less from here. Sell if your league prices him on the {C.n(fp)}."]))
         C.used.add(str(g)); notes[n_] = dict(tag="SELL HIGH", t=f"Takeaway {len(takes)}. {C.n(fp)} points a game on {a_n(C.n(xfp))} {C.n(xfp)}-point workload."); seen.add(n_)
-    cold = next((r for r in E.get("cold") or [] if r[0] not in seen and r[3] >= 6 and r[5] >= 12 and r[5] - r[4] >= 3), None)
+    cold = next((r for r in E.get("cold") or [] if r[0] not in seen and r[3] >= 6 and r[5] >= 12 and r[5] - r[4] >= 3 and not OUTISH.match(status(r[0], r[1], r[2]))), None)
     if cold:
         n_, pos, tm, g, fp, xfp = cold
         takes.append(dict(h=f"{n_}'s workload is better than his points", tag="BUY", who=[n_], p=[
@@ -260,6 +275,11 @@ def main():
         if (m["d"] > 0) != ((m["xfp_now"] or 0) > (m["xfp_was"] or 0)):
             notes[m["n"]] = dict(tag="HOLD", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}, but his workload went the other way "
                                                f"({C.n(m['xfp_was'])} to {C.n(m['xfp_now'])} expected points a game): the points moved it, not the role.")
+    # risers Sleeper lists out (weekly Out / Doubtful; long-term ones never reach the edition): say so, no plan-on number
+    for m in E.get("up") or []:
+        st_ = status(m["n"], m["pos"], m["tm"], m)
+        if OUTISH.match(st_) and m["n"] not in seen and m["n"] not in notes:
+            notes[m["n"]] = dict(tag="INJURY", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}, but Sleeper lists him {st_}.")
     # short notes on the rest of the movers, for the Risers / Fallers cards
     for m in ups[2:10]:
         if m["n"] in seen or m["n"] in notes: continue
@@ -269,7 +289,7 @@ def main():
         else: notes[m["n"]] = dict(tag="UPGRADE" if (m["exp"] or 0) >= 8 else "WATCH", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}. Plan on about {C.n(m['exp'])} a game.")
     for m in downs[2:10]:
         if m["n"] in seen or m["n"] in notes: continue
-        dep = DI.get((find(S, m)[0]) or "")
+        st_ = status(m["n"], m["pos"], m["tm"], m); dep = dict(inj=st_) if st_ else None
         if dep and dep["inj"]: notes[m["n"]] = dict(tag="INJURY", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}. Listed {dep['inj']} on Sleeper.")
         elif m.get("lim"): notes[m["n"]] = dict(tag="WATCH", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}; his newest game was under half his usual snaps.")
         else: notes[m["n"]] = dict(tag="DOWNGRADE", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}. Expect about {C.n(m['exp'])} a game.")

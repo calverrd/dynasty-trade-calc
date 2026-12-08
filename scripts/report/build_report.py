@@ -3,8 +3,8 @@
 
 Usage: python scripts/report/build_report.py RAW_DIR REPO_DIR [--stale-ok]
 
-The rookie and Year 2-3 odds come from a different workflow (Weekly projections, which runs about 40 minutes
-after the Tuesday stats build). Without --stale-ok an edition is not published while those odds are still behind
+The rookie and Year 2-3 odds come from the projections steps, which the Tuesday refresh (stats-refresh.yml) runs right
+after the stats build and before this script. Without --stale-ok an edition is not published while those odds are still behind
 the week it recaps, so the odds tables can never be a week older than the rest of the page; last week's edition
 stays up until they catch up. The last run of the week passes --stale-ok so a failed projections run cannot
 hold back an edition altogether.
@@ -18,8 +18,20 @@ Nothing is written unless the checks at the bottom pass; an existing edition for
 Role score = the site's Role Forecast (index.html UTIL_W): snap share, rush share, target share, air-yard share and PPR
 points per game -> forecast PPR PPG over the next four games, scaled 0-100. "Now" = his last 3 games played inside the
 last 4 weeks; "before" = his earlier games this season (3+ needed)."""
-import json, os, sys, math
+import json, os, re, sys, math
 from datetime import datetime, timezone
+
+LONG_OUT = re.compile(r"^(IR|PUP|NFI|Sus)", re.I)   # Sleeper's long-term statuses (weekly Out / Doubtful / Questionable aren't)
+
+
+def sleeper_injuries(ROOT):
+    """depth.json (update-ktc, every morning): Sleeper id -> [status, body part, notes]. Older files only have the long-term
+    'out' map (id -> status). Missing or unreadable: {} (nobody filtered, as before Dec 8)."""
+    try: d = json.load(open(os.path.join(ROOT, "depth.json")))
+    except Exception: return {}
+    inj = {str(k): list(v) for k, v in (d.get("inj") or {}).items()}
+    for k, v in (d.get("out") or {}).items(): inj.setdefault(str(k), [str(v), "", ""])
+    return inj
 
 UTIL_W = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757], top=20.89),
           "WR": dict(b0=0.6621, w=[0.03233, 13.87153, 21.65826, -1.26954, 0.33745], top=18.21),
@@ -29,9 +41,11 @@ UTIL_W = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757]
 # on 2016-2022 and tested on 2023-2025 (error 3.59 / 3.54 PPG against 3.96 / 4.03 for season PPG and 4.14 / 3.67 for the raw role
 # forecast). up_base / down_base: how often a flagged player goes on to average 12+ over those games, against 35% for everyone who has
 # a role score at all - a riser flag says his own level moved, not that he is now a better bet than the field.
+# hot / cold (Dec 8): re-graded with the live rule that a listed player played in one of his team's last 2 games (493 inactive
+# player-weeks left out before ranking over 2016-2025); was hot_n 991, back 76%, less 74%; cold_n 960, closed 19%, more 49%.
 KEEP = dict(up=0.46, down=0.58)
 GRADED = dict(seasons="2016-2025", up_n=1119, up_kept=44, up_beat=54, up_base=33, down_n=1043, down_kept=53, down_under=63, down_bust=47, field_base=35, field_bust=40,
-              hot_n=991, hot_back=76, hot_less=74, cold_n=960, cold_closed=19, cold_more=49, mae=dict(up=[3.59, 3.96], down=[3.54, 4.03]))
+              hot_n=1019, hot_back=71, hot_less=72, cold_n=1003, cold_closed=21, cold_more=50, mae=dict(up=[3.59, 3.96], down=[3.54, 4.03]))
 r1 = lambda v: None if v is None or (isinstance(v, float) and math.isnan(v)) else round(float(v), 1)
 
 
@@ -116,11 +130,30 @@ def main():
     xfp_week = [[p["n"], p["pos"], r["tm"], r1(r["fp"]), r1(r["xfp"])] for p, r in xw]
     min_g = max(3, math.ceil(W / 2)); seas = season_lines(SK, W, min_g)
     xfp_season = [[p["n"], p["pos"], tm_of(p), g, r1(f), r1(x)] for p, g, f, x in sorted(seas, key=lambda t: -t[3])[:25]]
-    vol = [t for t in seas if t[3] >= 10]
+    # (Dec 8) who can still play: running hot / cold and the risers only list players who played in one of their team's last
+    # 2 games and aren't on Sleeper's long-term list (IR / PUP / NFI / Sus, depth.json, refreshed every morning). Week 14 2026
+    # called Michael Wilson (out for the season since Week 9) a BUY and Chimere Dike (IR, shoulder surgery) a riser. The
+    # grading only ever counted players who played again, so the live lists now match it (GRADED hot / cold re-run with
+    # the games rule; Sleeper's list has no history to grade). Fallers keep the injured: an injury is why they fell.
+    inj = sleeper_injuries(ROOT)
+    out_lt = lambda p: bool(LONG_OUT.match(inj.get(str(p.get("sl") or ""), [""])[0]))
+    tw = {}
+    for q in SK:
+        for r in q["rows"]:
+            if r["w"] <= W: tw.setdefault(r["tm"], set()).add(r["w"])
+    def active(p):
+        rows = [r for r in p["rows"] if r["w"] <= W]
+        if not rows: return False
+        last2 = sorted(tw.get(rows[-1]["tm"], ()))[-2:]
+        return any(r["w"] in last2 and r["tm"] == rows[-1]["tm"] for r in rows)
+    vol = [t for t in seas if t[3] >= 10 and active(t[0]) and not out_lt(t[0])]
     cold = [[p["n"], p["pos"], tm_of(p), g, r1(f), r1(x)] for p, g, f, x in sorted(vol, key=lambda t: t[2] - t[3])[:12]]
     hot = [[p["n"], p["pos"], tm_of(p), g, r1(f), r1(x)] for p, g, f, x in sorted(vol, key=lambda t: t[3] - t[2])[:12]]
     mov = movers(SK, W, tcar)
-    up = sorted([m for m in mov if m["d"] >= 8], key=lambda m: -m["d"])[:15]; down = sorted([m for m in mov if m["d"] <= -8], key=lambda m: m["d"])[:15]
+    for m in mov:   # Sleeper's status for every mover ("" when healthy), for the page and the column
+        q = next((p for p in SK if p["n"] == m["n"] and p["pos"] == m["pos"] and p["rows"] and p["rows"][-1]["tm"] == m["tm"]), None)
+        m["inj"] = inj.get(str((q or {}).get("sl") or ""), [""])[0]
+    up = sorted([m for m in mov if m["d"] >= 8 and not LONG_OUT.match(m["inj"])], key=lambda m: -m["d"])[:15]; down = sorted([m for m in mov if m["d"] <= -8], key=lambda m: m["d"])[:15]
     # --- odds ---
     y2 = json.load(open(os.path.join(ROOT, "data/rookie-y2.json"))); rook, live = [], []
     for pos, PP in y2["pos"].items():
