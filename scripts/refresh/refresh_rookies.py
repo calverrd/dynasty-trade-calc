@@ -421,7 +421,7 @@ def write_ppg():
 
 write_ppg()
 
-# Devon's Hit Rates sheet (his scoring) is the source of truth for career tiers when a player is in it.
+# The repo owner's Hit Rates sheet (their scoring) is the source of truth for career tiers when a player is in it.
 # sheet_tiers.json: "POS|normalized name|class" -> [12+ seasons, mid seasons, elite seasons]
 # (WR 12/14/14, RB 12/15/15, TE 12/14/17). Players not in the sheet keep the nflverse tier.
 SHEET_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sheet_tiers.json")
