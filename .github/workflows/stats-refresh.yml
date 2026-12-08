@@ -65,6 +65,14 @@ jobs:
         continue-on-error: true
         run: python scripts/report/build_report.py nflverse_raw . ${{ (github.event.schedule == '13 13 * 1,9-12 3' || inputs.stale_ok) && '--stale-ok' || '' }}
 
+      # The written column (*.article.json): scripts/report/write_column.py writes it from the edition just built (role
+      # jumps and drops, running hot and cold, starter odds, Sleeper injury list). A column written by hand is never
+      # replaced. If its self-check fails nothing is written and the tab shows the numbers alone.
+      - name: Write the Weekly Report column
+        id: column
+        continue-on-error: true
+        run: python scripts/report/write_column.py .
+
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
@@ -84,9 +92,18 @@ jobs:
             done
           fi
 
+      # These two fail the run on purpose (after the commit), so GitHub emails instead of showing a green run.
       - name: Report a failed Weekly Report build
         if: steps.report.outcome == 'failure'
-        run: echo "::warning::The Weekly Report numbers were not rebuilt this run; the last edition is still up (see the step log)."
+        run: |
+          echo "::error::The Weekly Report numbers were not rebuilt this run; the last edition is still up (see the step log)."
+          exit 1
+
+      - name: Report a failed Weekly Report column
+        if: steps.column.outcome == 'failure'
+        run: |
+          echo "::error::The Weekly Report column was not written this run; the tab shows the numbers alone (see the step log)."
+          exit 1
 
       - name: Report a failed season
         if: steps.build.outcome == 'failure'
