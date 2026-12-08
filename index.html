@@ -4914,7 +4914,30 @@
       //   age          rebuilding side only: the age curve's 2-year share of today's value when it is 90% or less
       //   role         RB listed second or lower on his team's depth chart; under 50% of snaps over his last 4 games;
       //                2+ of his team's games missed; hasn't played in his team's last 2+ games; a long-term injury list
+      //   injury       (Dec 8, listed first) Sleeper's status, body part and notes from depth.json inj (daily): "out, per
+      //                Sleeper: knee (ACL)". A torn ACL or Achilles (notes not a sprain / strain) adds the time from his
+      //                last game this season to next season's opener (Week 1 = the Sunday after Labor Day) against the
+      //                usual 9-12 month return, a rule of thumb, not graded: under 9 months "likely to miss the start",
+      //                9 to 11 "the start is at risk", 11+ no call. His last game is the earliest he can have been hurt,
+      //                so the gap is the most time he can have. The rookie odds line then says it doesn't count the injury.
       const ctxSeason = scoutSeason(), ctxF = STATS.files[ctxSeason];
+      const INJ_ST = [[/^IR/i, 'on IR'], [/^PUP/i, 'on PUP'], [/^NFI/i, 'on NFI'], [/^Sus/i, 'suspended'], [/^Out/i, 'out'], [/^Doubtful/i, 'doubtful']];
+      const nflSun = (s, w) => { const d = new Date(Date.UTC(s, 8, 1)); while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1); d.setUTCDate(d.getUTCDate() + 6 + 7 * (w - 1)); return d; };
+      const injNote = (ij, rows, season) => {
+        const [st0, bp0, nt] = ij.map(v => String(v || '')), hit = INJ_ST.find(([re]) => re.test(st0));
+        if (!hit) return null;   // Questionable or anything else: Sleeper keeps old body parts on healthy players
+        const lbl = hit[1], hurt = !!bp0 && !/^(coach|personal|illness|rest|not injury)/i.test(bp0);
+        if (!hurt && !/^(IR|PUP|NFI|Sus)/i.test(st0)) return null;   // out for a coach's decision or personal reasons: the stats lines cover it
+        const bp = hurt ? bp0.split(' - ').map((s, i) => (i ? `(${s})` : /^Achilles/i.test(s) ? s : s.toLowerCase())).join(' ') : '';
+        const kind = /ACL/i.test(bp0) ? 'ACL' : /Achilles/i.test(bp0) ? 'Achilles' : null, long = !!kind && !/sprain|strain|sore|tendin/i.test(nt);
+        let t = `${esc(lbl)}${bp ? `, per Sleeper: ${esc(bp)}${nt ? `, ${esc(nt.toLowerCase())}` : ''}` : ''}`, lastW = null;
+        if (long && rows && rows.length) {
+          lastW = rows[rows.length - 1].w;
+          const m = (nflSun(season + 1, 1) - nflSun(season, lastW)) / (864e5 * 30.44), nx = season + 1;
+          t += `; last played Week ${lastW}, about ${Math.floor(m)} months before the ${nx} opener, and ${kind} returns usually take 9–12 months${m < 9 ? `, so he's likely to miss the start of ${nx}` : m < 11 ? `, so the start of ${nx} is at risk` : ''}`;
+        } else if (long) t += `; ${kind} returns usually take 9–12 months`;
+        return { t, long, lastW, bp: !!bp };
+      };
       if (!ctxF && !TAKE_CTX.asked) { TAKE_CTX.asked = true; statsLoad(ctxSeason).then(() => { if (STATS.files[ctxSeason] && st.A.length && st.B.length) { try { renderTradeTake(nA, nB, ...(e => [e.gradeA ?? e.effA, e.gradeB ?? e.effB])(evalTrade(st.A, st.B))); } catch (e) { /* card not on screen */ } } }); }
       if (ctxF && TAKE_CTX.key !== `${ctxSeason}|${ctxF.built || ''}|${VALUES_REV}`) {
         const tw = {}, by = new Map();
@@ -4922,34 +4945,53 @@
         TAKE_CTX.key = `${ctxSeason}|${ctxF.built || ''}|${VALUES_REV}`; TAKE_CTX.tw = tw; TAKE_CTX.by = by;
       }
       const ctxPicks = P.filter(p => p && p.pick && !p.alt && V[p.id] > 0);
+      // (Dec 8) market vs model for a rookie: among this class's players at his position that have both a value here and
+      // Year 2-3 odds, his rank by value against his rank by odds. Shown when the two are 3+ places apart (6+ players)
+      // AND his odds are 10+ points from the class's odds at his price rank (the 2nd-priced WR against the 2nd-best
+      // odds), so near-zero odds shuffling ranks at the bottom of a class never shows:
+      // "2nd of 26 2026 WRs by price, 9th by these odds" = the market likes him more than the odds do.
+      const PEER = new Map(), ordS = n => n + ((n % 100 >= 11 && n % 100 <= 13) ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] || 'th'));
+      const peerRank = (p, y) => {
+        const k = `${p.pos}|${y.yr}`;
+        if (!PEER.has(k)) PEER.set(k, P.filter(q => q && !q.pick && !q.alt && q.pos === p.pos && (V[q.id] || 0) > 0).map(q => {
+          const z = Y2IDX.by[`${q.pos}|${normName(q.name)}`] || Y2IDX.by[`${q.pos}|${aliasKey(q.name)}`];
+          return z && z.yr === y.yr && z.now != null ? [q.id, V[q.id], z.now] : null;
+        }).filter(Boolean));
+        const L = PEER.get(k);
+        if (L.length < 6 || !L.some(r => r[0] === p.id)) return null;
+        const rv = 1 + L.filter(r => r[1] > V[p.id]).length, ro = 1 + L.filter(r => r[2] > y.now).length, at = L.map(r => r[2]).sort((a, b) => b - a)[rv - 1];
+        return Math.abs(rv - ro) >= 3 && Math.abs(y.now - at) >= 10 ? { n: L.length, rv, ro } : null;
+      };
       const ctxLines = x => {
         const A0 = take[x].arch.archetype, inP = players(list[other(x)]).filter(p => (V[p.id] || 0) >= 1500).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0)).slice(0, 4);
         const out = [];
         inP.forEach(p => {
           const bits = [];
+          const sid = String(p.sid || p.sleeperId || ''), lt = DEPTH && DEPTH.out && sid ? DEPTH.out[sid] : null;
+          const rows = ctxF && TAKE_CTX.by ? TAKE_CTX.by.get(p.id) : null, named = take[x].why.some(r => r[2] === 'now' && r[1].includes(p.name));
+          const ij = DEPTH && DEPTH.inj && sid ? DEPTH.inj[sid] : null, inj = ij ? injNote(ij, rows, ctxSeason) : null;
+          if (inj && (inj.bp || !named)) bits.push(inj.t);
+          else if (!ij && lt && !named) bits.push(`on ${esc(String(lt))}`);   // a depth.json from before Dec 8 (no inj)
           const y = Y2IDX.by[`${p.pos}|${normName(p.name)}`] || Y2IDX.by[`${p.pos}|${aliasKey(p.name)}`];
           if (y && y.yr === Y2IDX.season && y.now != null) {
             const hist = (y.v || []).filter(v => v != null), ago = hist.length >= 5 ? hist[hist.length - 5] : null;
             const pk = ctxPicks.slice().sort((a, b) => Math.abs(V[a.id] - V[p.id]) - Math.abs(V[b.id] - V[p.id]))[0];
             const moved = [y.pd != null && Math.abs(y.now - y.pd) >= 15 ? `${Math.round(y.pd)}% before the draft` : '', ago != null && Math.abs(y.now - ago) >= 15 ? `${Math.round(ago)}% four team games ago` : ''].filter(Boolean);
-            bits.push(`${Math.round(y.now)}% for a ${y.mark}+ PPG season in Year 2–3${moved.length ? ` (${moved.join(', ')})` : ''}${y.thin ? ', on few games' : ''}${pk ? `; priced near a ${esc(pk.name)}` : ''}`);
+            bits.push(`${Math.round(y.now)}% for a ${y.mark}+ PPG season in Year 2–3${moved.length ? ` (${moved.join(', ')})` : ''}${y.thin ? ', on few games' : ''}${inj && (inj.long || /^(IR|PUP|NFI)/i.test(String(ij[0]))) ? ', not counting the injury' : ''}${pk ? `; priced near a ${esc(pk.name)}` : ''}${(pr => pr ? `; ${ordS(pr.rv)} of ${pr.n} ${y.yr} ${esc(p.pos)}s by price, ${ordS(pr.ro)} by these odds` : '')(peerRank(p, y))}`);
           }
           if (A0 === 'rebuild' && Number(p.age) > 0) {
             const k2 = age2y(p.pos, p.age), named = take[x].why.some(r => r[2] === 'age' && r[1].includes(p.name));
             if (k2 <= 0.9 && !named) bits.push(`at ${Number(p.age).toFixed(1)}, the age curve keeps about ${Math.round(k2 * 100)}% of his value over 2 years`);
           }
-          const sid = String(p.sid || p.sleeperId || ''), lt = DEPTH && DEPTH.out && sid ? DEPTH.out[sid] : null;
-          if (lt && !take[x].why.some(r => r[2] === 'now' && r[1].includes(p.name))) bits.push(`on ${esc(String(lt))}`);
           if (p.pos === 'RB' && DEPTH && sid && !lt) {
             for (const [tm, L] of Object.entries(DEPTH.teams || {})) { const e = L.find(z => z.sid === sid); if (e && e.o >= 2 && e.o < 99) { const top = L.find(z => z.o === 1); bits.push(`listed RB${e.o} for ${esc(tm)}${top ? ` behind ${esc(top.n)}` : ''}`); break; } }
           }
-          const rows = ctxF && TAKE_CTX.by ? TAKE_CTX.by.get(p.id) : null;
           if (rows && !lt) {
             const l4 = rows.slice(-4).filter(r => Number(r.snpp) > 0), sn = l4.length ? l4.reduce((t0, r) => t0 + Number(r.snpp), 0) / l4.length : null;
             if (p.pos !== 'QB' && l4.length >= 2 && sn < 50) bits.push(`${Math.round(sn)}% of snaps over his last ${l4.length} games`);
             const tm = rows[rows.length - 1].tm, weeks = [...(TAKE_CTX.tw[tm] || [])].sort((a, b) => a - b), lastW = rows[rows.length - 1].w;
             const miss = weeks.length - rows.filter(r => r.tm === tm).length, since = weeks.filter(w => w > lastW).length;
-            if (since >= 2) bits.push(`hasn't played since Week ${lastW} (${since} ${esc(tm)} games)`);
+            if (since >= 2 && !(inj && inj.lastW != null)) bits.push(`hasn't played since Week ${lastW} (${since} ${esc(tm)} games)`);
             else if (rows.every(r => r.tm === tm) && miss >= 2) bits.push(`missed ${miss} of ${esc(tm)}'s ${weeks.length} games`);
           }
           if (bits.length) out.push(`<li><strong>${esc(p.name)}:</strong> ${bits.join('; ').replace(/\.$/, '')}.</li>`);
@@ -8788,6 +8830,10 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Calculator → Would you take it?: "Worth knowing" now leads with Sleeper\'s injury details for a player who is out, doubtful, on IR or PUP (body part and notes, e.g. "out, per Sleeper: knee (ACL)"), refreshed daily. A torn ACL or Achilles also gets the time from his last game to next season\'s opener against the usual 9 to 12 month return (a rule of thumb, not graded), and a rookie\'s Year 2–3 odds say they don\'t count the injury. A rookie whose price and odds disagree now says so: "2nd of 26 2026 WRs by price, 9th by these odds" (shown when the ranks are 3+ apart and his odds are 10+ points from the odds at his price rank).'],
+      ['Dec 8', 'Calculator → Would you take it?: a rebuilder now counts the whole 2-year change in a side\'s edge (it counted half), and the line reads "Loses ground in 2 years: edge +18% today, about +8% then".'],
+      ['Dec 8', 'Weekly Report: the column on top is now written automatically every Tuesday from the week\'s numbers (role jumps and drops, borrowed roles, hot and cold, starter odds for the next five weeks). Every number in it comes from the data; it does not read the news.'],
+      ['Dec 8', 'New look: a My Team / Models / Weekly menu row, a bottom bar and sheet on phones, and "/" to search pages and players. Classic is unchanged.'],
       ['Dec 7', 'Year 2 model, WR: it now starts from the WR prospect model\'s own odds instead of raw draft pick. A receiver\'s pre-draft grade was being thrown away after his rookie year and replaced with where he was picked, which punished a well-regarded prospect who had a quiet rookie season. Held out by draft class, the change wins on both ranking and calibration in 97% of class bootstraps and in both eras, the tier bands land closer to their own hit rates, and the projected-PPG error drops. Tight ends keep using draft pick: the same change points the right way there but is not yet clear enough on 118 players. The numbers move when the projections job next runs.'],
       ['Dec 7', 'The consensus big board refreshes itself: a weekly job reads the 2027 board from bigboard.cc into data/board-consensus.json and the Prospect Models re-grade from it, instead of a list typed in by hand. A rank deeper than pick 262 is left unranked, because no player the models learned from was picked later than that. The Prospects tab now takes each projected pick from the model files, so it shows the same rank as Profile Buckets.'],
       ['Dec 7', 'Prospects tab: the tier table is now the same matrix Profile Buckets uses. Each tier shows the share of past players who reached every PPG mark, the share whose best two seasons averaged above each mark, and how often a player who reached the headline mark did it again, with the hit bar, the sample size and a small-sample flag on the row.'],
