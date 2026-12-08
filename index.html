@@ -143,6 +143,34 @@
       html.nl #chartGrid :is([data-addside], [data-smartadd]) { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
       html.nl #chartGrid [data-gridopen] { min-height: 44px; }
     }
+    /* (Dec 8) New look player card (#pmn; only ever shown in New look) */
+    #pmn { --pmn-card: #ffffff; }
+    html.dark #pmn { --pmn-card: #111418; }
+    #pmn .pmn-44 { min-width: 44px; min-height: 44px; }
+    #pmn .pmn-h44 { min-height: 44px; }
+    #pmn .pmn-panel { background: #fff; border: 1px solid #e9ecf0; border-radius: 1rem; box-shadow: 0 1px 2px rgba(16,24,40,.04), 0 2px 8px -2px rgba(16,24,40,.07); }
+    html.dark #pmn .pmn-panel { background: #111418; border-color: #1f242b; box-shadow: none; }
+    #pmn .pmn-tile { background: #f8f9fb; border: 1px solid #e3e6eb; border-radius: .875rem; }
+    html.dark #pmn .pmn-tile { background: #171b21; border-color: #262b33; }
+    #pmn .pmn-lbl { font-size: 10px; line-height: 1.3; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: #697480; }
+    html.dark #pmn .pmn-lbl { color: #98a3af; }
+    #pmn .pmn-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+    #pmn details > summary { list-style: none; cursor: pointer; }
+    #pmn details > summary::-webkit-details-marker { display: none; }
+    #pmn details > summary::before { content: '▸'; margin-right: 6px; }
+    #pmn details[open] > summary::before { content: '▾'; }
+    /* Stats tab (renderPmStats): season chips scroll in one row at 44 px; the week table's first three columns stay put */
+    #pmnStatsWrap > div:first-child { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    #pmnStatsWrap > div:first-child::-webkit-scrollbar { display: none; }
+    #pmnStatsWrap > div:first-child > [data-pmseason] { min-height: 44px; padding: 0 12px; flex-shrink: 0; border-radius: .75rem; }
+    #pmnStatsWrap table :is(th, td):nth-child(-n+3) { position: sticky; z-index: 1; background: var(--pmn-card); }
+    #pmnStatsWrap table thead :is(th, td):nth-child(-n+3) { background: #f6f7f9; }
+    html.dark #pmnStatsWrap table thead :is(th, td):nth-child(-n+3) { background: #0f1216; }
+    #pmnStatsWrap table :is(th, td):nth-child(1) { left: 0; width: 52px; min-width: 52px; max-width: 52px; }
+    #pmnStatsWrap table :is(th, td):nth-child(2) { left: 52px; width: 52px; min-width: 52px; max-width: 52px; }
+    #pmnStatsWrap table :is(th, td):nth-child(3) { left: 104px; width: 56px; min-width: 56px; max-width: 56px; box-shadow: inset -1px 0 #e3e6eb; }
+    html.dark #pmnStatsWrap table :is(th, td):nth-child(3) { box-shadow: inset -1px 0 #262b33; }
+    html.nl #toast { z-index: 70; }
     /* phone rows: two lines, details in place */
     html.nl .cm-row { padding: 8px 12px; border-top: 1px solid #e9ecf0; }
     html.nl.dark .cm-row { border-top-color: #1f242b; }
@@ -1085,6 +1113,32 @@
       </div>
     </div>
   </div>
+  <!-- (Dec 8) New look player card, Gemini's unified card: a right-side drawer (a full-height sheet on phones) with
+       Overview (the snapshot) · Value · Outlook · Stats. Classic keeps #playerModal; openPlayerModal picks one by look. -->
+  <div id="pmn" class="hidden fixed inset-0 z-[68]" role="dialog" aria-modal="true" aria-labelledby="pmnName">
+    <div id="pmnBack" class="absolute inset-0 bg-[rgba(5,8,13,0.62)] backdrop-blur-[3px]"></div>
+    <div id="pmnDrawer" class="absolute top-0 right-0 bottom-0 w-full sm:w-[520px] flex flex-col bg-[#f3f5f7] dark:bg-[#0b0d10] text-[#14181d] dark:text-[#f3f5f7] sm:border-l border-[#e3e6eb] dark:border-[#262b33] shadow-2xl">
+      <div class="shrink-0 px-4 pt-3.5 pb-3 border-b border-[#e3e6eb] dark:border-[#262b33]">
+        <div class="flex items-start justify-between gap-2">
+          <div id="pmnHeader" class="min-w-0 flex-1"></div>
+          <button id="pmnClose" type="button" aria-label="Close" class="pmn-44 shrink-0 inline-flex items-center justify-center rounded-xl border border-[#e3e6eb] dark:border-[#262b33] bg-white dark:bg-[#171b21] text-sm font-bold text-[#697480] dark:text-[#98a3af] hover:text-[#14181d] dark:hover:text-white cursor-pointer">✕</button>
+        </div>
+        <div id="pmnTabs" class="mt-3 grid grid-cols-4 gap-1 p-1 rounded-xl bg-[#e9ecf0] dark:bg-[#171b21] text-xs font-semibold" role="tablist" aria-label="Player card view">
+          <button type="button" role="tab" data-pmntab="overview">Overview</button>
+          <button type="button" role="tab" data-pmntab="value">Value</button>
+          <button type="button" role="tab" data-pmntab="outlook">Outlook</button>
+          <button type="button" role="tab" data-pmntab="stats">Stats</button>
+        </div>
+      </div>
+      <div id="pmnScroll" class="flex-1 overflow-y-auto overscroll-contain px-4 py-3.5">
+        <div id="pmnOverview" class="space-y-3"></div>
+        <div id="pmnValue" class="hidden space-y-3"></div>
+        <div id="pmnOutlook" class="hidden space-y-3"></div>
+        <div id="pmnStatsWrap" class="hidden space-y-3"></div>
+      </div>
+      <div id="pmnFoot" class="shrink-0 px-4 pt-2.5 pb-[calc(10px+env(safe-area-inset-bottom))] border-t border-[#e3e6eb] dark:border-[#262b33] flex items-center gap-1.5"></div>
+    </div>
+  </div>
 
   <!-- Toast Container -->
 
@@ -1636,17 +1690,18 @@
         const F = d.fields, ix = k => F.indexOf(k);
         const head = d.head || 14, marks = d.marks || [10, 12, 14, 16, 18, 20], hi = Math.max(1, marks.indexOf(head));
         const pk = pos === 'WR' ? 'p14' : 'ph';
-        const by = {}, tiers = {}, lcs = modelFileLcs(d);
+        const by = {}, tiers = {}, lcs = modelFileLcs(d), rows = [];
         d.rows.forEach(a => {
           const r = { n: a[ix('n')], yr: a[ix('yr')], tier: a[ix('tier')], odds: a[ix(pk)], up: a[ix('up')], sc6: a[ix('sc6')] || [], st: a[ix('st')] };
           if (!r.tier) return;
           [normName(r.n), aliasKey(r.n)].forEach(k => { if (!by[k] || by[k].yr < r.yr) by[k] = r; });
+          rows.push({ tier: r.tier, yr: r.yr, rated: r.up != null || r.yr <= lcs, sc6: r.sc6, b2s: ix('b2s') >= 0 ? a[ix('b2s')] : null });   // (Dec 8) the New look card's tier rows
           if (!(r.up != null || r.yr <= lcs)) return;   // rated: a finished NFL season (same rule as Profile Buckets)
           const t = tiers[r.tier] || (tiers[r.tier] = { n: 0, hit: 0, starter: 0 });
           t.n++;
           if ((r.sc6[hi] || 0) >= 1) t.hit++; else if ((r.sc6[hi - 1] || 0) >= 1) t.starter++;
         });
-        MODEL[pos] = { head, low: marks[hi - 1], by, tiers, names: (d.tiers || []).map(t => t.name) };
+        MODEL[pos] = { head, low: marks[hi - 1], by, tiers, names: (d.tiers || []).map(t => t.name), rows, bands: d.tiers || [], b2m: d.b2m || [10, 12, 14, 16, 18, 20], lastB2: d.last_b2s || 2023 };
         MODEL_MARKS[pos] = marks;
         try { if (P.length) all(); } catch (e) { /* not ready yet */ }
       }).catch(() => {});
@@ -3636,6 +3691,7 @@
       const p = P[id];
       if (!p) return;
       st.pm = { id, range: st.pm?.range || 30, tab: (st.pm?.extra ? st.pm.keepTab : st.pm?.tab) || 'value', season: null };   // a stats-only card doesn't change the remembered tab
+      if (NLON()) { st.pm.nlTab = 'overview'; st.pm.curve = 'y2'; renderPmNl(); pmnShow(); if (!HISTORY && !HISTORY_TRIED) loadHistory().then(renderPlayerModal); return; }   // (Dec 8) New look: the unified card
       document.getElementById('pmStats')?.classList.remove('hidden');
       renderPlayerModal();
       document.getElementById('playerModal')?.classList.remove('hidden');
@@ -3652,6 +3708,7 @@
     // players with stats but no KTC / FantasyCalc value (deep backups): a card with only the Stats view
     function openStatsCard(x) {
       st.pm = { id: null, extra: x, range: st.pm?.range || 30, tab: 'stats', keepTab: st.pm ? (st.pm.extra ? st.pm.keepTab : st.pm.tab) : 'value', season: x.season ?? null };
+      if (NLON()) { st.pm.nlTab = 'stats'; renderPmNl(); pmnShow(); return; }
       document.getElementById('pmHeader').innerHTML = `<div class="flex items-center gap-2 flex-wrap">${posTag(x.pos)}<h3 class="text-base sm:text-lg font-extrabold">${esc(x.name)}</h3></div><div class="text-xs ${MUTED} mt-0.5">${esc(x.team || 'FA')} · not in KTC or FantasyCalc values, so stats only</div>`;
       ['pmStats', 'pmTabs', 'pmValueWrap'].forEach(id => document.getElementById(id)?.classList.add('hidden'));
       document.getElementById('pmStatsWrap')?.classList.remove('hidden');
@@ -3659,7 +3716,7 @@
       document.getElementById('playerModal')?.classList.remove('hidden');
     }
     function renderPmStats(p) {
-      const box = document.getElementById('pmStatsWrap');
+      const box = document.getElementById(NLON() ? 'pmnStatsWrap' : 'pmStatsWrap');
       if (!box || !p) return;
       if (!STATS.index) { box.innerHTML = `<div class="text-xs ${MUTED}">${STATS.err || 'Loading stats…'}</div>`; statsLoad(); return; }
       const seasons = STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season).sort((a, b) => b - a);
@@ -3695,6 +3752,7 @@
     }
     function renderPlayerModal() {
       if (!st.pm) return;
+      if (NLON()) { renderPmNl(); return; }
       const p = P[st.pm.id];
       if (!p) return;
       const range = st.pm.range;
@@ -3735,18 +3793,368 @@
       });
       document.getElementById('pmValueChart').innerHTML = lineChartSvg(ser.map(x => ({ d: x.d, y: x.v })), { color: '#2563eb', label: `${gName} value` });
       document.getElementById('pmRankChart').innerHTML = lineChartSvg(ser.filter(x => x.r).map(x => ({ d: x.d, y: x.r })), { invert: true, color: '#7c3aed', label: `${posLbl} rank`, fmtY: v => '#' + v });
+      document.getElementById('pmNote').textContent = pmNoteTxt(p, gm, gName);
+    }
+    // the value / rank graphs' footnote (both looks)
+    function pmNoteTxt(p, gm, gName) {
       const nDays = HISTORY ? HISTORY.dates.length : 0;
       const fcDays = FC_HISTORY ? FC_HISTORY.dates.length : 0;
       const srcNote = st.src !== 'ktc' && gm === 'ktc' && !p.pick
         ? ` These graphs show KTC only: ${SRC_NAME[st.src]} history ${fcDays ? `has ${fcDays} day${fcDays === 1 ? '' : 's'} saved` : 'started saving with the daily update'} and switches on once there are 2+ days.`
         : gm !== 'ktc' ? ` Graphs show your calculator source (${gName}), rebuilt from each day’s saved KTC and FantasyCalc values.` : '';
-      document.getElementById('pmNote').textContent = (gm !== 'ktc'
+      return (gm !== 'ktc'
         ? `Positional rank is the player’s rank at his position among the calculator’s players under ${gName} (lower is better).`
         : !p.ktcKey
         ? 'This asset is not on KeepTradeCut, so there is no KTC value history for it.'
         : nDays < 30
           ? `Graphs use KeepTradeCut values saved by the daily update (${nDays} day${nDays === 1 ? '' : 's'} saved so far${HISTORY ? `, since ${shortDate(HISTORY.dates[0])}` : ''}). 7-day graphs fill in after a week and 30-day graphs after a month.${p.fcTrend30 ? ' FantasyCalc’s published 30-day change is shown above in the meantime.' : ''}`
           : 'Positional rank is the player’s rank among KTC players at his position in your league’s format (lower is better).') + srcNote;
+    }
+    // ---- (Dec 8) New look player card (#pmn): Gemini's unified card, one snapshot of everything the site knows ----
+    // Overview = the snapshot (value, Contender / Rebuilder, signals, the young-player odds curve, this season, his
+    // record, his profile tier, next-year odds); Value = market numbers and the value / rank graphs; Outlook = the model
+    // and record panels plus signals; Stats = the same tables as Classic (renderPmStats). Picks: Value only; players
+    // with stats but no value: Stats only. Classic keeps #playerModal.
+    const PMN_MUT = 'text-[#697480] dark:text-[#98a3af]';
+    const PMN_TONE = { up: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', down: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', amber: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', flat: 'bg-[#e9ecf0] dark:bg-[#232933] text-[#697480] dark:text-[#98a3af]', blue: 'bg-blue-600/15 text-blue-700 dark:text-blue-300' };
+    const pmnEl = () => document.getElementById('pmn');
+    function pmIsOpen() { const a = document.getElementById('playerModal'), b = pmnEl(); return !!((a && !a.classList.contains('hidden')) || (b && !b.classList.contains('hidden'))); }
+    function closePm() { document.getElementById('playerModal')?.classList.add('hidden'); pmnEl()?.classList.add('hidden'); }
+    function pmnShow() { const m = pmnEl(); if (!m) return; m.classList.remove('hidden'); const sc = document.getElementById('pmnScroll'); if (sc) sc.scrollTop = 0; }
+    const pmnLbl = t => `<div class="pmn-lbl">${t}</div>`;
+    const pmnChip = (t, tone) => `<span class="pmn-mono px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap ${PMN_TONE[tone] || PMN_TONE.flat}">${t}</span>`;
+    const pmnPct1 = v => v == null ? '—' : `${(v * 100).toFixed(1)}%`;
+    // his rank at his position by the calculator's value (the Value chart's rule)
+    function pmnPosRank(p) {
+      if (!p || p.pick) return null;
+      const ok = q => !q.pick && q.pos === p.pos && (st.src === 'ktc' ? Number(q.k) > 0 : st.src === 'fc' ? Number(q.fRaw) > 0 : (V[q.id] || 0) > 0);
+      if (!ok(p)) return null;
+      const list = P.filter(ok).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0));
+      const i = list.indexOf(p);
+      return i < 0 ? null : i + 1;
+    }
+    // injury status (Sleeper, via the daily depth file): shown for IR / PUP / NFI / suspended / out / doubtful / questionable
+    function pmnInj(p) {
+      const s = String(injNow(p) || '');
+      if (!/^(IR|PUP|NFI|Sus|Out|Doubtful|Questionable)/i.test(s)) return '';
+      const sid = String(p.sid || p.sleeperId || ''), ij = DEPTH && DEPTH.inj && sid ? DEPTH.inj[sid] : null;
+      const bp = ij && ij[1] && !/^(coach|personal|illness|rest|not injury)/i.test(String(ij[1])) ? String(ij[1]).split(' - ').map((x, i) => (i ? `(${x})` : x.toLowerCase())).join(' ') : '';
+      return `${s}${bp ? ` · ${bp}` : ''}`;
+    }
+    function pmnHeaderHtml(p, kind) {
+      const nm = `<h2 id="pmnName" class="text-base sm:text-lg font-extrabold tracking-tight">${esc(p.name)}</h2>`;
+      if (kind === 'stats') return `<div class="flex items-center gap-2 flex-wrap">${nm}${posTag(p.pos)}</div><div class="pmn-mono text-[11px] ${PMN_MUT} mt-0.5">${esc(p.team || 'FA')} · not in KTC or FantasyCalc values, so stats only</div>`;
+      const inj = kind === 'player' ? pmnInj(p) : '';
+      const si = kind === 'player' ? sellInfo(p) : null;
+      const sell = si && si.flag ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${si.flag === 'now' ? PMN_TONE.down : PMN_TONE.amber}" title="${p.pos}, age ${si.age.toFixed(1)}, ${si.ppg} PPG in ${si.season}: historically ${si.odds}% of players like this (${si.k} of ${si.n}) posted 12+ PPG again the next season">${si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'} · ${si.odds}%</span>` : '';
+      const m = kind === 'player' ? modelRow(p) : null, rk = pmnPosRank(p);
+      const sub = kind === 'pick'
+        ? `Draft pick · Projected ${esc(p.tier || 'mid')} pick`
+        : [esc(p.team || 'FA'), p.age ? `Age ${Number(p.age).toFixed(1)}` : '', m ? `${m.r.yr} Class` : '', rk ? `${p.pos}${rk}` : ''].filter(Boolean).join(' · ');
+      const who = owners.length ? chartOwners()(p.id) : [];
+      const own = who.length ? who.map(o => { const a = OWN_ARCH[teamArchetype(o).archetype] || OWN_ARCH.retool, arch = teamArchetype(o).archetype;
+          return `<span class="inline-flex items-center gap-1.5"><span aria-hidden="true" class="w-1.5 h-1.5 rounded-full ${a.dot}"></span><span class="font-semibold ${o === ME ? 'text-blue-700 dark:text-blue-300' : ''}">${esc(T[o].n)}${o === ME ? ' (you)' : ''}</span><span class="${PMN_MUT}">(${arch ? arch[0].toUpperCase() + arch.slice(1) : ''})</span></span>`; }).join('<span class="' + PMN_MUT + '"> · </span>')
+        : owners.length && !p.pick ? `<span class="${PMN_MUT}">Free agent</span>` : '';
+      return `<div class="flex items-center gap-2 flex-wrap">${nm}${posTag(p.pos)}${inj ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${PMN_TONE.down}">${esc(inj)}</span>` : ''}${sell}</div>
+        <div class="pmn-mono text-[11px] ${PMN_MUT} mt-0.5">${sub}</div>${own ? `<div class="flex flex-wrap items-center gap-x-1.5 text-[11px] mt-1">${own}</div>` : ''}`;
+    }
+    function pmnValuePanel(p) {
+      const gm = graphMode(p), t7 = trendWindow(p, 7, gm);
+      const src = st.src === 'blend' ? `Blend (${st.w}% KTC)` : SRC_NAME[st.src];
+      const d = t7 && t7.delta ? pmnChip(`${t7.delta > 0 ? '+' : '−'}${fmt(Math.abs(t7.delta))} ${t7.full ? '7d' : `since ${shortDate(t7.from)}`}`, t7.delta > 0 ? 'up' : 'down') : '';
+      const in2 = !p.pick && p.age ? in2Of(p.id) : null;
+      return `<div class="pmn-panel p-3.5 flex items-center justify-between gap-2">
+          <div class="min-w-0">${pmnLbl(`Calculator value · ${esc(src)}`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap"><span class="pmn-mono text-2xl font-extrabold">${fmt(V[p.id])}</span>${d}</div></div>
+          ${in2 != null ? `<div class="text-right shrink-0" title="His value in about 2 years from the age curve (share of today's value kept 2 years out, by position and age; DynastyProcess consensus history, players worth 3,000+)">${pmnLbl('Est. in 2 yrs')}<div class="pmn-mono text-sm font-extrabold mt-0.5">${fmt(in2)}</div></div>` : ''}
+        </div>`;
+    }
+    function pmnStratPanel(p) {
+      const m = !p.pick ? strategyTagMap() : null, t = m && m.get(p.id);
+      if (!t) return '';
+      const cls = x => x === 'BUY' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' : x === 'SELL' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30' : 'bg-[#e9ecf0] dark:bg-[#232933] text-[#697480] dark:text-[#98a3af] border-[#d6dbe3] dark:border-[#2e3540]';
+      const tile = (l, x) => `<div class="pmn-tile px-3 py-2 flex items-center justify-between gap-2"><span class="pmn-lbl">${l}</span><span class="px-2 py-0.5 rounded-md border text-[11px] font-extrabold ${cls(x)}">${x}</span></div>`;
+      const trC = t.kc ? stratTrack(t.kc) : '', trR = t.kr ? stratTrack(t.kr) : '';
+      return `<div class="pmn-panel p-3.5 space-y-2">
+          <div class="flex items-center justify-between">${pmnLbl('Strategy call')}<span class="px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 text-[9.5px] font-bold">BETA</span></div>
+          <div class="grid grid-cols-2 gap-2">${tile('Contender', t.c)}${tile('Rebuilder', t.r)}</div>
+          <details class="text-[11px] ${PMN_MUT}"><summary class="pmn-h44 flex items-center font-semibold select-none">Reasons &amp; 2020–25 track record</summary>
+            <div class="mt-1 space-y-1.5 leading-relaxed">
+              <div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Contender:</strong> ${esc(t.whyC)}${trC ? `<div class="text-[10.5px] opacity-80">${esc(trC)}</div>` : ''}</div>
+              <div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Rebuilder:</strong> ${esc(t.whyR)}${trR ? `<div class="text-[10.5px] opacity-80">${esc(trR)}${STRAT_INSAMPLE[t.kr] ? ` · partly in-sample (the ${STRAT_INSAMPLE[t.kr]} came from these same seasons)` : ''}</div>` : ''}</div>
+              ${t.c === 'SELL' && t.r === 'SELL' ? `<div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Double sell:</strong> ${esc(stratTrack('dsell'))}</div>` : ''}
+              <div class="text-[10.5px]">C: contender, R: rebuilder. Buy / Hold / Sell from where he ranks at his position on dynasty value vs FantasyCalc redraft value, with injury, age-cliff and profile checks; still a prototype.</div>
+            </div></details>
+        </div>`;
+    }
+    // Scout signals and the source split: chips with their record, only when present
+    function pmnSignalList(p) {
+      if (!p || p.pick) return [];
+      const out = [];
+      let x = null; try { x = (signalPlayers() || []).find(z => z.p.id === p.id); } catch (e) { /* signals not loaded */ }
+      const buyish = x && (x.s.sig.includes('buy') || x.s.sig.includes('jump'));
+      if (x && x.s.sig.includes('buy')) out.push(['WR BUY', '13 of 21 historical BUYs reached 12+ PPG', 'up']);
+      if (x && x.s.sig.includes('jump')) out.push(['Y2 JUMPED', `${x.s.pos === 'RB' ? 79 : x.s.pos === 'TE' ? 33 : 31}% hit`, 'up']);
+      const mv = x && x.mv;
+      if (mv && mv.flag === 'cheap') out.push(['CHEAP', `worth a look · odds #${mv.hr} vs KTC #${mv.kr} of ${mv.n} · ${mv.both ? 'KTC + FC agree' : 'KTC only'}`, 'up']);
+      if (mv && mv.flag === 'pricey') out.push(['PRICEY', `5 of 5 faded in the backtest · odds #${mv.hr} vs KTC #${mv.kr} of ${mv.n}`, 'down']);
+      if (buyish && mv && mv.flag === 'pricey') out.push(['MIXED', 'a buy signal, but the market already pays for it', 'amber']);
+      let bo = null; try { const B = breakoutNow(); bo = B && B.get(p.id); } catch (e) { /* usage not loaded */ }
+      if (bo) out.push(['BREAKOUT', `${bo.strong ? 'about half hit' : 'too few like him to say'} · Rd ${bo.rd}, Yr ${bo.yr}: ${bo.tsh.toFixed(1)}% targets, ${Math.round(bo.snp)}% snaps, ${bo.ppg.toFixed(1)} PPG`, 'up']);
+      const pt = typeof priceTag === 'function' ? priceTag(p) : null;
+      if (pt) out.push([pt.t === 'high' ? 'PRICED HIGH' : 'PRICED LOW', `among ${pt.grp}: value ${pt.vp}th percentile, model odds ${pt.op}th (a soft label, not yet validated)`, pt.t === 'high' ? 'down' : 'up']);
+      const L = lifeStage(p);
+      if (L && L.y && y2Ahead(L.y)) out.push(['PPG AHEAD OF ODDS', `${L.y.ppg.toFixed(1)} rookie PPG is near his ${L.y.mark}+ mark, but his Year 2 odds are ${Math.round(L.y.now)}%`, 'amber']);
+      const sp = mktSpread(p);
+      if (sp != null && p.k >= 1500 && p.f >= 1500 && Math.abs(Math.round(sp)) >= 20) { const r = Math.round(sp); out.push(['⚡ SOURCES DISAGREE', `KTC ${fmt(p.k)} vs FantasyCalc ${fmt(p.f)} on KTC's scale: ${r > 0 ? `KTC ${r}% higher` : `FantasyCalc ${-r}% higher`}`, 'amber']); }
+      return out;
+    }
+    function pmnSignalsPanel(p, onlyIfAny) {
+      const L = pmnSignalList(p);
+      if (!L.length && onlyIfAny) return '';
+      return `<div class="pmn-panel p-3.5 space-y-2">${pmnLbl('Scout signals')}${L.length ? `<div class="space-y-1.5">${L.map(([k, why, tone]) => `<div class="flex items-start gap-2 text-[11px]"><span class="shrink-0 px-2 py-0.5 rounded-md font-extrabold text-[10.5px] ${PMN_TONE[tone]}">${k}</span><span class="${PMN_MUT} leading-snug pt-0.5">${esc(why)}</span></div>`).join('')}</div>` : `<div class="text-xs ${PMN_MUT}">No Scout signals on him right now, and KTC and FantasyCalc agree.</div>`}</div>`;
+    }
+    // the Tate-style line chart: gridlines, soft fill, labeled first / last point
+    function pmnCurveSvg(pts, opts = {}) {
+      if (!pts.length) return '';
+      const W = 440, H = 138, L = 34, R = 14, Tp = 14, B = 22, lo = opts.min ?? 0, hi = opts.max ?? 100, col = opts.color || '#10b981';
+      const X = i => L + (pts.length < 2 ? (W - L - R) : i / (pts.length - 1) * (W - L - R)), Y = v => Tp + (1 - (Math.max(lo, Math.min(hi, v)) - lo) / Math.max(1, hi - lo)) * (H - Tp - B);
+      const poly = pts.map(([, v], i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(' '), gid = 'pmng' + Math.random().toString(36).slice(2, 7);
+      const ref = opts.ref != null ? `<line x1="${L}" y1="${Y(opts.ref).toFixed(1)}" x2="${W - R}" y2="${Y(opts.ref).toFixed(1)}" stroke="#f59e0b" stroke-dasharray="4 3" opacity=".85"/><text x="${W - R}" y="${(Y(opts.ref) - 4).toFixed(1)}" text-anchor="end" font-size="9.5" fill="#d97706" font-family="JetBrains Mono,monospace">${esc(opts.refLbl || '')}</text>` : '';
+      return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto overflow-visible" role="img" aria-label="${esc(opts.aria || '')}">
+        <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${col}" stop-opacity=".28"/><stop offset="100%" stop-color="${col}" stop-opacity=".01"/></linearGradient></defs>
+        ${[hi, (hi + lo) / 2, lo].map(t => `<line x1="${L}" y1="${Y(t).toFixed(1)}" x2="${W - R}" y2="${Y(t).toFixed(1)}" stroke="currentColor" stroke-opacity=".12" stroke-dasharray="3 3"/><text x="${L - 5}" y="${(Y(t) + 3).toFixed(1)}" text-anchor="end" font-size="9.5" fill="currentColor" opacity=".55" font-family="JetBrains Mono,monospace">${t}%</text>`).join('')}
+        ${ref}
+        ${pts.length > 1 ? `<polygon points="${X(0).toFixed(1)},${H - B} ${poly} ${X(pts.length - 1).toFixed(1)},${H - B}" fill="url(#${gid})"/><polyline points="${poly}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` : ''}
+        ${pts.map(([lb, v], i) => { const last = i === pts.length - 1; return `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="${last ? 4.5 : 2.5}" style="fill:${last ? col : 'var(--pmn-card)'}" stroke="${col}" stroke-width="2"><title>${esc(lb)}: ${v}%</title></circle>`; }).join('')}
+        <text x="${L}" y="${H - 5}" font-size="9.5" fill="currentColor" opacity=".55" font-family="JetBrains Mono,monospace">${esc(pts[0][0])}</text>
+        <text x="${W - R}" y="${H - 5}" text-anchor="end" font-size="9.5" fill="currentColor" opacity=".55" font-family="JetBrains Mono,monospace">${esc(pts[pts.length - 1][0])}</text>
+      </svg>`;
+    }
+    // the Rookies tab's weekly odds for this season's rookies (12+ PPR PPG in Years 1-3; TE any season)
+    function pmnRookieOdds(p, y) {
+      if (!['WR', 'RB', 'TE'].includes(p.pos)) return null;
+      if (!ROK.data) { if (!ROK.loading && !ROK.err) rokLoad().then(() => { if (ROK.data && NLON() && pmIsOpen()) renderPmNl(); }); return null; }
+      if (!ROK.data.r26 || !ROK.data.r26[p.pos]) return null;
+      if (!STATS.files[ROK.data.season]) { statsLoad(ROK.data.season); return null; }
+      const row = (rokLive(p.pos) || []).find(r => (y && y.gid && r.gid === y.gid) || normName(r.n) === normName(p.name));
+      if (!row) return null;
+      const s = rokStatus(p.pos, row);
+      const pts = row.v.map((v, i) => v == null ? null : [i ? `G${i + 3}` : 'Pre', v]).filter(Boolean);
+      return { ...s, pts, line: ROK.data.line[p.pos] };
+    }
+    function pmnCurvePanel(p) {
+      const L = lifeStage(p), y = L && L.y;
+      if (!y || y.s2on || !Array.isArray(y.v)) return '';
+      const yp = y.v.map((v, i) => v == null ? null : [`G${i + 4}`, Math.round(v * 10) / 10]).filter(Boolean);
+      const r12 = pmnRookieOdds(p, y);
+      if (!yp.length && !r12) return '';
+      const mode = st.pm.curve === 'r12' && r12 ? 'r12' : yp.length ? 'y2' : 'r12';
+      const isR = mode === 'r12';
+      const prev = yp.length > 1 ? yp[yp.length - 2][1] : null, last = yp.length ? yp[yp.length - 1][1] : null;
+      const dl = prev != null ? Math.round((last - prev) * 10) / 10 : null;
+      const head = isR
+        ? `<span class="pmn-mono text-2xl font-extrabold text-blue-700 dark:text-blue-300">${Math.round(r12.now)}%</span>${r12.trend ? pmnChip(r12.trend, r12.trend === '↑' ? 'up' : r12.trend === '↓' ? 'down' : 'flat') : ''}`
+        : `<span class="pmn-mono text-2xl font-extrabold ${last >= 50 ? 'text-emerald-600 dark:text-emerald-400' : last >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}">${last.toFixed(1)}%</span>${dl != null ? pmnChip(`${dl >= 0 ? '▲' : '▼'} ${dl >= 0 ? '+' : '−'}${Math.abs(dl).toFixed(1)}`, dl > 0 ? 'up' : dl < 0 ? 'down' : 'flat') : ''}`;
+      const lastLbl = isR ? (r12.pts.length ? `${r12.pts[r12.pts.length - 1][0]}: ${Math.round(r12.now)}%` : '') : `${yp[yp.length - 1][0]}: ${last.toFixed(1)}%`;
+      const toggle = r12 && yp.length ? `<div class="grid grid-cols-2 gap-1 p-1 rounded-xl pmn-tile text-[11px] font-bold" role="group" aria-label="Which odds">
+          <button type="button" data-pmncurve="y2" aria-pressed="${!isR}" class="pmn-h44 rounded-lg cursor-pointer ${!isR ? 'bg-blue-600 text-white' : PMN_MUT}">Year 2–3 · ${y.mark}+</button>
+          <button type="button" data-pmncurve="r12" aria-pressed="${isR}" class="pmn-h44 rounded-lg cursor-pointer ${isR ? 'bg-blue-600 text-white' : PMN_MUT}">Years 1–3 · 12+</button></div>` : '';
+      const lineTxt = isR ? (r12.st === 'buy' ? `Likely hit: over the ${r12.line}% line for ${r12.streak} straight team game${r12.streak === 1 ? '' : 's'}`
+          : r12.st === 'watch' ? `Watch: over the ${r12.line}% line for the first time (WRs need 2 straight)` : r12.line ? `"Likely hit" line for ${p.pos}s: ${r12.line}% (not reached)` : 'TEs have no "likely hit" line') : '';
+      const tiles = isR
+        ? `<div class="pmn-tile px-3 py-2">${pmnLbl('Target')}<div class="pmn-mono text-xs font-extrabold mt-0.5">12+ PPG in Years 1–3${p.pos === 'TE' ? ' (any season)' : ''}</div></div><div class="pmn-tile px-3 py-2">${pmnLbl('Games')}<div class="pmn-mono text-xs font-extrabold mt-0.5">${r12.gp != null ? `${r12.gp} of ${r12.tg}` : '—'}</div></div>`
+        : `<div class="pmn-tile px-3 py-2">${pmnLbl('Pre-draft prior')}<div class="pmn-mono text-xs font-extrabold mt-0.5">${y.pd != null ? `${Number(y.pd).toFixed(1)}%` : '—'}${y.ptier ? ` ${esc(y.ptier)}` : ''}</div></div><div class="pmn-tile px-3 py-2">${pmnLbl(`${y.starter || 12}+ Y2–3 · Proj best`)}<div class="pmn-mono text-xs font-extrabold mt-0.5">${y.now12 != null ? `${Math.round(y.now12 * 10) / 10}%` : '—'} · ${y.proj != null ? `${y.proj.toFixed(1)} PPG` : '—'}</div></div>`;
+      return `<div class="pmn-panel p-3.5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">${pmnLbl(isR ? 'Rookie weekly odds · 12+ PPG (Years 1–3)' : `Year 2–3 hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div></div>
+            <div class="text-right pmn-mono text-xs shrink-0"><div class="font-bold">${y.ppg != null ? `${Number(y.ppg).toFixed(1)} PPG` : '—'}</div><div class="text-[10.5px] ${PMN_MUT}">${y.gp != null ? `${y.gp} of ${y.k} games` : ''}</div></div>
+          </div>
+          ${toggle}
+          <div class="pmn-tile p-3 space-y-1.5 text-[#697480] dark:text-[#98a3af]">
+            <div class="flex items-center justify-between">${pmnLbl('Weekly hit-odds curve')}<span class="pmn-mono text-[10.5px] font-bold ${isR ? 'text-blue-700 dark:text-blue-300' : 'text-emerald-700 dark:text-emerald-400'}">${esc(lastLbl)}</span></div>
+            ${pmnCurveSvg(isR ? r12.pts : yp, { color: isR ? '#3b82f6' : '#10b981', ref: isR && r12.line ? r12.line : null, refLbl: isR && r12.line ? `${p.pos} likely hit ${r12.line}%` : '', aria: isR ? 'Rookie weekly odds after each team game' : 'Year 2–3 hit odds after each team game' })}
+          </div>
+          <div class="grid grid-cols-2 gap-2">${tiles}</div>
+          <p class="text-[10.5px] ${PMN_MUT} leading-snug">${isR ? esc(lineTxt) + '. ' : ''}${isR ? 'Re-figured after each of his team’s games from his usage (Rookies tab).' : `Chance of a ${y.mark}+ PPG season (8+ games) in Year 2 or Year 3, after each of his team’s games from Game 4; the rookie season never counts. Same mark as Profile Buckets.`}</p>
+        </div>`;
+    }
+    // Year 2 / Year 3 players whose odds move with this season's games
+    function pmnLivePanel(p) {
+      const L = lifeStage(p), y = L && L.y;
+      if (!y || !y.s2on) return '';
+      const s2 = y.s2_stage, r = Math.round(y.now), m = y.mark;
+      const tip = s2 === 'settled' ? `Had a ${m}+ PPG season (8+ games) in Year 2 · ${y2Live(y)}`
+        : s2 === 'y3' ? `Year 3, live: ${r}% chance he finishes this season at ${m}+ PPG (8+ games) · ${y2Live(y)}`
+        : s2 === 'offseason' ? `Missed ${m}+ in Year 2: ${r}% chance of a ${m}+ PPG season in Year 3 · ${y2Live(y)}`
+        : `Year 2, live: ${r}% chance of a ${m}+ PPG season this year or next · this season ${Math.round(y.s2_this)}% · next season if he misses ${Math.round(y.s2_next)}% · ${y2Live(y)}`;
+      const big = s2 === 'settled' ? `Hit ${m}+ in Year 2` : `${r}%`, tone = s2 === 'settled' || r >= 50 ? 'text-emerald-600 dark:text-emerald-400' : r >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
+      return `<div class="pmn-panel p-3.5 space-y-1">${pmnLbl(`${s2 === 'y3' ? 'This season' : s2 === 'offseason' ? 'Year 3' : 'Year 2–3'} hit odds · ${m}+ PPG (live)`)}<div class="pmn-mono text-2xl font-extrabold ${tone}">${big}</div><div class="text-[11px] ${PMN_MUT} leading-snug">${esc(tip)}</div></div>`;
+    }
+    // this season's line from the Stats tab files (league scoring)
+    function pmnSeasonAgg(p) {
+      if (!STATS.index) { statsLoad(); return null; }
+      const yrs = STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season).sort((a, b) => b - a), y = yrs[0];
+      if (y == null) return null;
+      const F = STATS.files[y];
+      if (!F) { statsLoad(y); return null; }
+      const pl = statsPlFor(F, p);
+      if (!pl || !pl.rows.length) return { y, none: true };
+      const { sc } = statsScoringNow(), pos = ['QB', 'RB', 'WR', 'TE'].includes(p.pos) ? p.pos : pl.pos;
+      return { y, pos, A: statsAgg(pl, pl.rows, sc, pos) };
+    }
+    function pmnSeasonPanel(p) {
+      const S = pmnSeasonAgg(p);
+      if (!S) return `<div class="pmn-panel p-3.5">${pmnLbl('This season')}<div class="text-xs ${PMN_MUT} mt-1">Loading stats…</div></div>`;
+      if (S.none) return `<div class="pmn-panel p-3.5">${pmnLbl(`This season · ${S.y}`)}<div class="text-xs ${PMN_MUT} mt-1">No ${S.y} regular-season games.</div></div>`;
+      const A = S.A, f = statsFmt;
+      const dx = A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? ` (${f('dxp', A.dxp)} ${A.dxBase === 'usage' ? '± usage' : '± xFP'})` : '';
+      const U = { RB: [['snpp', 'Snaps'], ['rshp', 'Rush share'], ['tsh', 'Target share']], WR: [['tsh', 'Target share'], ['aysh', 'Air-yards share'], ['snpp', 'Snaps']], TE: [['tsh', 'Target share'], ['aysh', 'Air-yards share'], ['snpp', 'Snaps']], QB: [['epag', 'EPA/G'], ['ry', 'Rush yd'], ['snpp', 'Snaps']] }[S.pos] || [];
+      const use = U.filter(([k]) => A[k] != null && A[k] !== '').map(([k, l]) => `${l} ${f(k, A[k])}`).join(' · ');
+      return `<div class="pmn-panel p-3.5 space-y-1.5">${pmnLbl(`This season · ${S.y}`)}
+          <div class="pmn-mono text-xs font-bold">${A.g} G · ${f('ppg', A.ppg)} PPG · ${f('pts', A.pts)} pts${A.xfpg ? ` · ${f('xfpg', A.xfpg)} xFP/G${dx}` : ''}</div>
+          ${use ? `<div class="pmn-mono text-[11px] ${PMN_MUT}">${use}</div>` : ''}
+          <div class="text-[10px] ${PMN_MUT}">Regular season, nflverse · points in ${owners.length ? 'your league’s' : 'standard PPR'} scoring · week by week on the Stats tab.</div>
+        </div>`;
+    }
+    const PMN_UNIT = { WR: 'PPR', RB: 'PPR', TE: '1.5 TEP', QB: '6-pt passing TDs' };
+    // his seasons at each of the model's six PPG marks (8+ games, since his rookie year)
+    function pmnLadderPanel(p) {
+      const m = modelRow(p);
+      if (!m) return '';
+      const { M, r } = m, marks = MODEL_MARKS[p.pos] || [], hi = Math.max(1, marks.indexOf(M.head)), sc = r.sc6 || [];
+      const cur = Y2IDX.season || (MODEL_LCS + 1);
+      if (r.yr >= cur && !sc.some(v => v > 0)) {
+        const S = pmnSeasonAgg(p), A = S && !S.none ? S.A : null;
+        return `<div class="pmn-panel p-3.5 space-y-1">${pmnLbl('Seasons at each PPG level (8+ games)')}<div class="text-xs font-semibold">No completed season yet${A ? ` (${statsFmt('ppg', A.ppg)} PPG in ${A.g} game${A.g === 1 ? '' : 's'} this season)` : ''}</div></div>`;
+      }
+      const L = lifeStage(p);
+      const note = L && L.stage === 'vet' && !L.early ? 'Year 4+: his record and the age table matter more than draft odds.' : L && L.early ? 'He has already hit the headline mark.' : '';
+      return `<div class="pmn-panel p-3.5 space-y-2">
+          <div class="flex items-center justify-between gap-2">${pmnLbl('Seasons at each PPG level (8+ games)')}<span class="pmn-mono text-xs font-extrabold ${sc[hi] ? 'text-emerald-600 dark:text-emerald-400' : PMN_MUT}">${sc[hi] || 0}× ${M.head}+ since ${r.yr}</span></div>
+          <div class="grid grid-cols-6 gap-1 text-center pmn-mono">${marks.map((mk, i) => { const h = i === hi, n = sc[i] || 0;
+            return `<div class="rounded-lg py-1.5 ${h ? 'bg-emerald-500/15 border border-emerald-500/40' : 'pmn-tile'}"><div class="text-[9.5px] ${h ? 'font-extrabold text-emerald-700 dark:text-emerald-400' : PMN_MUT}">${mk}+</div><div class="text-sm font-extrabold mt-0.5 ${n ? '' : 'opacity-40'}">${n}</div></div>`; }).join('')}</div>
+          <div class="text-[10.5px] ${PMN_MUT}">${PMN_UNIT[p.pos] || 'PPR'}, regular season${note ? ` · ${note}` : ''}</div>
+        </div>`;
+    }
+    // a model tier's row: the Profile Buckets model table's numbers (same rows, same rules)
+    function modelTierStats(pos, tier) {
+      const M = MODEL[pos];
+      if (!M || !M.rows) return null;
+      const C = M._ts || (M._ts = {});
+      if (C[tier]) return C[tier];
+      const marks = MODEL_MARKS[pos] || [], hi = Math.max(1, marks.indexOf(M.head));
+      const set = M.rows.filter(r => r.tier === tier && r.rated), n = set.length, sc = r => r.sc6 || [];
+      const over = [0, 1, 2, 3, 4, 5].map(i => n ? set.filter(r => (sc(r)[i] || 0) >= 1).length / n : null);
+      const B = set.filter(r => r.b2s != null);
+      const b2 = M.b2m.map(t => B.length ? B.filter(r => r.b2s > t).length / B.length : null);
+      const hit = set.filter(r => (sc(r)[hi] || 0) >= 1);
+      const rep = hit.length ? hit.filter(r => sc(r)[hi] >= 2).length / hit.length : null;
+      const rook = {}; M.rows.forEach(r => { if (r.tier === tier && !r.rated) rook[r.yr] = (rook[r.yr] || 0) + 1; });
+      const t = (M.bands || []).find(b => b.name === tier);
+      const band = t ? (t.max >= 100 ? `≥${t.min}%` : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`) : '';
+      return (C[tier] = { n, hits: hit.length, over, b2, rep, rook, band });
+    }
+    function pmnTierPanel(p) {
+      const m = modelRow(p);
+      if (!m) return '';
+      const { M, r } = m, S = modelTierStats(p.pos, r.tier);
+      if (!S || !S.n) return '';
+      const marks = MODEL_MARKS[p.pos] || [], hi = Math.max(1, marks.indexOf(M.head));
+      const cell = (lb, v, h) => `<div class="rounded-lg py-1.5 px-0.5 ${h ? 'bg-blue-600/15 border border-blue-500/40' : 'pmn-tile'}"><div class="text-[9.5px] ${h ? 'font-extrabold text-blue-700 dark:text-blue-300' : PMN_MUT}">&gt;${lb}</div><div class="text-[11px] font-extrabold mt-0.5">${pmnPct1(v)}</div></div>`;
+      const up = Object.keys(S.rook).sort().map(y => `${S.rook[y]} in '${String(y).slice(2)}`).join(' · ');
+      const his = r.odds != null ? `his odds ${Math.floor(r.odds)}% to hit ${M.head}+` : 'his odds: pending a big-board rank';
+      return `<div class="pmn-panel p-3.5 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">${pmnLbl(`Profile tier · ${r.yr} ${p.pos} model`)}<div class="flex items-center gap-2 mt-0.5 flex-wrap"><strong class="text-sm">${esc(r.tier)}</strong>${S.band ? `<span class="pmn-mono text-[11px] px-1.5 py-0.5 rounded ${PMN_TONE.blue} font-bold">${S.band}</span>` : ''}<span class="pmn-mono text-xs ${PMN_MUT}">${his}</span></div></div>
+            <span class="pmn-mono text-[11px] ${PMN_MUT} shrink-0 text-right" title="Tier players who had a ${M.head}+ PPG season / tier players with a finished NFL season">${S.hits}/${S.n}${S.n < 15 ? '<br>small sample' : ''}</span>
+          </div>
+          <div>${pmnLbl('Tier share with a season above')}<div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1.5">${marks.map((mk, i) => cell(mk, S.over[i], i === hi)).join('')}</div></div>
+          <div class="flex items-center justify-between gap-2 text-[11px] ${PMN_MUT}"><span>Hit again (${M.head}+ in a second season): <strong class="pmn-mono text-[#14181d] dark:text-[#f3f5f7]">${pmnPct1(S.rep)}</strong></span>${up ? `<span class="pmn-mono text-right">${up}</span>` : ''}</div>
+          <details class="text-[11px] ${PMN_MUT} border-t border-[#e3e6eb] dark:border-[#262b33]"><summary class="pmn-h44 flex items-center font-semibold select-none">Best 2 seasons avg (Years 1–3) &amp; population</summary>
+            <div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1">${M.b2m.map((t, i) => `<div class="pmn-tile rounded-lg py-1 px-0.5"><div class="text-[9.5px]">&gt;${t}</div><div class="text-[11px] font-bold text-[#14181d] dark:text-[#f3f5f7]">${pmnPct1(S.b2[i])}</div></div>`).join('')}</div>
+            <p class="mt-2 text-[10.5px] leading-relaxed">Population: every ${p.pos} drafted since 2011 in this tier with a finished NFL season (n = ${S.n}); seasons of 8+ games, regular season, ${PMN_UNIT[p.pos] || 'PPR'}. Best 2 seasons: the best two of his first three seasons averaged (7+ games), classes through ${M.lastB2}. The headline mark (${M.head}+) is the model's hit.</p>
+          </details>
+          <div class="grid ${r.odds != null ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
+            <button type="button" data-openmodel="${esc(p.pos)}|${esc(r.tier)}" class="pmn-h44 rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">Open ${esc(r.tier)} tier →</button>
+            ${r.odds != null ? `<button type="button" data-opencomps="${esc(p.pos)}|${esc(p.name)}|${r.yr}" class="pmn-h44 rounded-xl pmn-tile text-xs font-bold text-violet-700 dark:text-violet-300 cursor-pointer">Statistical comps →</button>` : ''}
+          </div>
+        </div>`;
+    }
+    function pmnAgePanel(p) {
+      const si = !p.pick ? sellInfo(p) : null;
+      if (!si) return '';
+      return `<div class="pmn-panel p-3.5 space-y-1">${pmnLbl('Next-year odds (age table)')}<div class="text-xs font-semibold"><span class="pmn-mono font-extrabold">${si.odds}%</span> to repeat 12+ PPG next season (${si.k} of ${si.n} similar players; ${si.ppg} PPG in ${si.season})</div><div class="text-[10.5px] ${PMN_MUT}">Similar = same position, age band and PPG level, 2015–2024 seasons (8+ games).</div></div>`;
+    }
+    function pmnPickOdds(p) {
+      if (!p || !p.pick || !p.rd) return null;
+      const o = pickOverall(p), ODDS = pickOddsTable();
+      let b = ODDS.find(r => o >= r[0] && o <= r[1]);
+      if (!b) return null;
+      if (p.lot) { const mix = [0, 0, 0], base = (p.rd - 1) * (activeLeague.numTeams || 12); p.lot.forEach((q, j) => { const r = ODDS.find(x => base + j + 1 >= x[0] && base + j + 1 <= x[1]); if (r) [2, 3, 4].forEach((c, i) => { mix[i] += q * r[c]; }); }); b = [0, 0, ...mix.map(Math.round)]; }
+      return { o, e: b[2], s: b[3], bu: b[4] };
+    }
+    function pmnRenderValue(p) {
+      const box = document.getElementById('pmnValue');
+      const gm = graphMode(p), gName = gm === 'blend' ? `Blend (${st.w}% KTC)` : SRC_NAME[gm];
+      const range = st.pm.range, days = range === 'all' ? 0 : Number(range), ser = histSeries(p, days, gm);
+      const t7 = trendWindow(p, 7, gm), t30 = trendWindow(p, 30, gm), posLbl = p.pick ? 'Pick' : p.pos;
+      const mv = t => t ? `${t.delta >= 0 ? '+' : '−'}${fmt(Math.abs(t.delta))}${t.rankDelta ? ` (${t.rankDelta > 0 ? '▲' : '▼'}${Math.abs(t.rankDelta)} ${posLbl} rank)` : ''}` : '—';
+      const tone = t => !t || !t.delta ? '' : t.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
+      const sp = mktSpread(p);
+      const tiles = [
+        ['Calculator value', fmt(V[p.id]), st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase(), ''],
+        ['KTC / FantasyCalc', `${p.k ? fmt(p.k) : '—'} / ${p.fRaw ? fmt(p.fRaw) : '—'}`, `as published${sp != null ? ` · KTC vs FC ${sp > 0 ? '+' : sp < 0 ? '−' : ''}${Math.abs(Math.round(sp))}%` : ''}`, ''],
+        [`${SRC_NAME[gm]} ${t7 && !t7.full ? `since ${shortDate(t7.from)}` : '7 days'}`, mv(t7), t7 ? '' : 'not enough history yet', tone(t7)],
+        [`${SRC_NAME[gm]} ${t30 && !t30.full ? `since ${shortDate(t30.from)}` : '30 days'}`, mv(t30), p.fcTrend30 ? `FC 30d: ${p.fcTrend30 > 0 ? '+' : '−'}${fmt(Math.abs(p.fcTrend30))}` : t30 ? '' : 'not enough history yet', tone(t30)]
+      ].map(([k, v, s, c]) => `<div class="pmn-panel p-3">${pmnLbl(esc(k))}<div class="pmn-mono text-base font-extrabold mt-0.5 ${c}">${v}</div>${s ? `<div class="pmn-mono text-[10.5px] ${PMN_MUT}">${esc(s)}</div>` : ''}</div>`).join('');
+      let pick = '';
+      const po = pmnPickOdds(p);
+      if (po) {
+        const lt = lotteryText(p);
+        pick = `<div class="pmn-panel p-3.5 space-y-2">${pmnLbl('What a pick here usually becomes')}
+            <div class="flex h-4 rounded-md overflow-hidden pmn-mono text-[10px] font-bold"><div class="bg-emerald-600 text-white flex items-center justify-center" style="width:${po.e}%">${po.e >= 9 ? po.e + '%' : ''}</div><div class="bg-amber-400 text-amber-950 flex items-center justify-center" style="width:${po.s}%">${po.s >= 9 ? po.s + '%' : ''}</div><div class="bg-rose-500 text-white flex items-center justify-center" style="width:${po.bu}%">${po.bu >= 9 ? po.bu + '%' : ''}</div></div>
+            <div class="text-xs font-semibold"><span class="text-emerald-700 dark:text-emerald-400">${po.e}% elite</span> · <span class="text-amber-700 dark:text-amber-400">${po.s}% starter</span> · <span class="text-rose-700 dark:text-rose-400">${po.bu}% bust</span></div>
+            <div class="text-[11px] ${PMN_MUT} leading-snug">Rookie pick ~#${po.o} overall${!p.slot ? ` (${p.tier ? `${esc(p.tier.toLowerCase())} estimate` : 'mid-round estimate'})` : ''} · ${pickOddsIs1qb() ? '1QB' : 'superflex'} pick-odds table (2015–2023 classes). KTC history uses its “${esc((p.ktcKey || '').split('|')[0])}” value.${lt ? ` ${esc(lt)}` : ''}</div>
+          </div>`;
+      }
+      const rg = ['7', '30', 'all'].map(k => `<button type="button" data-pmnrange="${k}" aria-pressed="${String(range) === k}" class="pmn-h44 px-3 font-semibold cursor-pointer ${String(range) === k ? 'bg-blue-600 text-white' : ''}">${k === 'all' ? 'All' : k + 'D'}</button>`).join('');
+      box.innerHTML = `<div class="grid grid-cols-2 gap-2">${tiles}</div>${pick}
+        <div class="pmn-panel p-3.5 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">${pmnLbl(`${esc(gName)} value`)}<div class="inline-flex rounded-lg border border-[#e3e6eb] dark:border-[#262b33] overflow-hidden text-[11px] pmn-tile">${rg}</div></div>
+          <div class="${PMN_MUT}">${lineChartSvg(ser.map(x => ({ d: x.d, y: x.v })), { color: '#2563eb', label: `${gName} value` })}</div>
+        </div>
+        <div class="pmn-panel p-3.5 space-y-2"><div class="flex items-center justify-between gap-2">${pmnLbl('Positional rank')}<span class="text-[10.5px] ${PMN_MUT}">higher = better</span></div>
+          <div class="${PMN_MUT}">${lineChartSvg(ser.filter(x => x.r).map(x => ({ d: x.d, y: x.r })), { invert: true, color: '#7c3aed', label: `${posLbl} rank`, fmtY: v => '#' + v })}</div></div>
+        <p class="text-[11px] ${PMN_MUT} leading-relaxed">${esc(pmNoteTxt(p, gm, gName))}</p>`;
+    }
+    function pmnFootHtml(p, kind) {
+      if (kind === 'stats') return '';
+      const b = [`<button type="button" data-pmnadd="calc" class="pmn-h44 flex-1 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">+ Calc</button>`,
+        `<button type="button" data-pmnadd="A" aria-label="Add to side A" class="pmn-44 px-3 rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">+A</button>`,
+        `<button type="button" data-pmnadd="B" aria-label="Add to side B" class="pmn-44 px-3 rounded-xl pmn-tile text-xs font-bold text-indigo-700 dark:text-indigo-300 cursor-pointer">+B</button>`];
+      if (kind === 'player' && OWN[p.id] !== undefined && OWN[p.id] !== ME && T[ME]) b.push(`<button type="button" data-findpkg="${p.id}" class="pmn-h44 flex-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer">Find offers →</button>`);
+      return b.join('');
+    }
+    function renderPmNl() {
+      if (!st.pm) return;
+      const x = st.pm.extra, p = x || P[st.pm.id];
+      if (!p) return;
+      const kind = x ? 'stats' : p.pick ? 'pick' : 'player';
+      const tabs = kind === 'player' ? ['overview', 'value', 'outlook', 'stats'] : kind === 'pick' ? ['value'] : ['stats'];
+      let tab = st.pm.nlTab || tabs[0];
+      if (!tabs.includes(tab)) tab = tabs[0];
+      st.pm.nlTab = tab;
+      const bar = document.getElementById('pmnTabs');
+      bar.classList.toggle('hidden', tabs.length < 2);
+      bar.querySelectorAll('[data-pmntab]').forEach(b => { const on = b.dataset.pmntab === tab; b.setAttribute('aria-selected', String(on)); b.className = `pmn-h44 rounded-lg cursor-pointer ${on ? 'bg-blue-600 text-white' : PMN_MUT}`; });
+      document.getElementById('pmnHeader').innerHTML = pmnHeaderHtml(p, kind);
+      [['pmnOverview', 'overview'], ['pmnValue', 'value'], ['pmnOutlook', 'outlook'], ['pmnStatsWrap', 'stats']].forEach(([id, t]) => document.getElementById(id).classList.toggle('hidden', tab !== t));
+      if (tab === 'overview') document.getElementById('pmnOverview').innerHTML = [pmnValuePanel(p), pmnStratPanel(p), pmnSignalsPanel(p, true), pmnCurvePanel(p), pmnLivePanel(p), pmnSeasonPanel(p), pmnLadderPanel(p), pmnTierPanel(p), pmnAgePanel(p)].filter(Boolean).join('');
+      if (tab === 'value') pmnRenderValue(p);
+      if (tab === 'outlook') document.getElementById('pmnOutlook').innerHTML = [pmnCurvePanel(p), pmnLivePanel(p), pmnTierPanel(p), pmnLadderPanel(p), pmnAgePanel(p), pmnSignalsPanel(p, false)].filter(Boolean).join('');
+      if (tab === 'stats') renderPmStats(p);
+      const foot = document.getElementById('pmnFoot'), fh = pmnFootHtml(p, kind);
+      foot.innerHTML = fh; foot.classList.toggle('hidden', !fh);
     }
 
     // ---- Sleeper trending adds (waiver scanner) ----
@@ -8559,7 +8967,7 @@
       sendLeagueToFrames();
       if (st.tab === 'scout') renderScoutTab();   // on other tabs Scout renders when it's opened (switchTab)
       renderTradeHistory();
-      if (st.pm && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPlayerModal();
+      if (st.pm && pmIsOpen()) renderPlayerModal();
       save();
     }
 
@@ -9090,6 +9498,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Player card, New look: one card in a side drawer (a full-height sheet on phones) with Overview, Value, Outlook and Stats. Overview is the snapshot: value with its 7-day move and 2-year estimate, Contender / Rebuilder calls with reasons, Scout signals, a rookie\'s Year 2–3 hit odds after each game (with a switch to the 12+ rookie odds), this season\'s stats line, his seasons at each PPG level, his profile tier\'s full hit-rate row from Profile Buckets, and next-year odds. + Calc, + A, + B and Find offers sit at the bottom. Classic is unchanged.'],
       ['Dec 8', 'Value chart, New look: on a phone each player is a two-line row (rank, position rank, name, value, owner and his model or Strategy tag) with "+ Calc" and a Details button that opens KTC / FantasyCalc, moves, model, Strategy and + Side A / B in place. Search, a Filters button (View, Sort, Owner and Strategy in a sheet, with a count) and scrollable position pills sit on top; active filters show as removable chips. The Strategy note and the rookie-pick method notes fold away, an empty search offers "Clear search & filters", and Tier Grid buttons are full-size tap targets. Classic is unchanged.'],
       ['Dec 8', 'Trade Calc, New look: "Would you take it?" now comes right under the two sides (before the market card, now "Market & sources"), the four buttons fit one row on a phone, remove / add / pick-tier buttons are full-size tap targets, the long notes fold away ("About Est. in 2 yrs", "How this rules-based read works"), the rank table shows only what changes on a phone (all columns one tap away), the Idea Finder\'s settings sit behind a Filters button on a phone, and the roster list names the team ("Browse TMNT roster & picks"). Classic is unchanged.'],
       ['Dec 8', 'Trade Idea Finder: the player, partner and focus menus now show real values and sort by them (they were filled before values loaded, so most players read "· 0" and the order was off). "Would you take it?": a "Fixes a weak spot" / "Opens a hole" line now says its rank is by total value at the position (the rank table\'s All players view) and adds the starting rank when it moves differently, e.g. TE #12 → #10 by total TE value (starting TE: #12 → #7).'],
@@ -9306,6 +9715,7 @@
         try { STATS.index = await (await fetch('data/stats/index.json', { cache: 'no-cache' })).json(); } catch (e) { STATS.err = 'Stats data isn’t available yet.'; STATS.fail.idx = Date.now(); }
         STATS.loading.idx = false;
         if (st.pm && st.pm.tab === 'stats') renderPmStats(pmCurrent());
+        if (st.pm && NLON() && pmIsOpen()) renderPmNl();
         renderStats();
         if (STATS.index) muRedrawX();
         if (st.tab === 'scout') { try { renderScoutTab(); } catch (e) { console.error(e); } }
@@ -9330,6 +9740,7 @@
       } catch (e) { STATS.err = `Couldn’t load ${y} stats.`; STATS.fail[y] = Date.now(); }
       STATS.loading[y] = false;
       if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(pmCurrent());
+      if (st.pm && NLON() && pmIsOpen()) renderPmNl();   // (Dec 8) the New look card's season line, ladder and rookie odds
       if (st.tab === 'stats') renderStats();
       if (STATS.files[y]) muRedrawX();
       if (st.tab === 'scout') renderScoutTab();
@@ -10956,7 +11367,7 @@
           if (e.key !== '/' || e.metaKey || e.ctrlKey || e.altKey) return;
           const a = document.activeElement;
           if (a && (/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) || a.isContentEditable)) return;
-          if (!document.getElementById('playerModal')?.classList.contains('hidden')) return;
+          if (pmIsOpen()) return;
           e.preventDefault(); openPal();
         });
 
@@ -10998,7 +11409,23 @@
         const fb = e.target.closest('[data-findpkg]');
         if (fb) { playerModal.classList.add('hidden'); startAcquire(Number(fb.dataset.findpkg)); }
       });
-      document.addEventListener('keydown', e => { if (e.key === 'Escape') playerModal?.classList.add('hidden'); });
+      document.addEventListener('keydown', e => { if (e.key === 'Escape') closePm(); });
+      // (Dec 8) the New look card
+      document.getElementById('pmnClose')?.addEventListener('click', closePm);
+      document.getElementById('pmnBack')?.addEventListener('click', closePm);
+      pmnEl()?.addEventListener('click', e => {
+        const tb = e.target.closest('[data-pmntab]');
+        if (tb && st.pm) { st.pm.nlTab = tb.dataset.pmntab; renderPmNl(); const sc = document.getElementById('pmnScroll'); if (sc) sc.scrollTop = 0; return; }
+        const rg = e.target.closest('[data-pmnrange]');
+        if (rg && st.pm) { st.pm.range = rg.dataset.pmnrange === 'all' ? 'all' : Number(rg.dataset.pmnrange); renderPmNl(); return; }
+        const cv = e.target.closest('[data-pmncurve]');
+        if (cv && st.pm) { st.pm.curve = cv.dataset.pmncurve; renderPmNl(); return; }
+        const ad = e.target.closest('[data-pmnadd]');
+        if (ad && st.pm && st.pm.id != null) { const id = st.pm.id, k = ad.dataset.pmnadd; closePm(); if (k === 'calc') smartAddToCalc(id); else chartAddToSide(k, id); return; }
+        const fb = e.target.closest('[data-findpkg]');
+        if (fb) { closePm(); startAcquire(Number(fb.dataset.findpkg)); }
+      });
+      document.getElementById('pmnStatsWrap')?.addEventListener('click', e => { const b = e.target.closest('[data-pmseason]'); if (b && st.pm) { e.stopPropagation(); st.pm.season = b.dataset.pmseason === 'career' ? 'career' : Number(b.dataset.pmseason); renderPmStats(pmCurrent()); } });
       document.querySelectorAll('[data-pmtab]').forEach(b => b.addEventListener('click', () => { if (st.pm) { st.pm.tab = b.dataset.pmtab; renderPlayerModal(); } }));
       document.getElementById('pmStatsWrap')?.addEventListener('click', e => { const b = e.target.closest('[data-pmseason]'); if (b && st.pm) { e.stopPropagation(); st.pm.season = b.dataset.pmseason === 'career' ? 'career' : Number(b.dataset.pmseason); renderPmStats(pmCurrent()); } });
       document.querySelectorAll('[data-pmrange]').forEach(b => b.addEventListener('click', () => { if (st.pm) { st.pm.range = b.dataset.pmrange === 'all' ? 'all' : Number(b.dataset.pmrange); renderPlayerModal(); } }));
@@ -11391,7 +11818,7 @@
         if (omBtn) {
           const [pos, tier] = omBtn.dataset.openmodel.split('|');
           PENDING_BUCKET = { kind: 'model', pos, tier };
-          document.getElementById('playerModal')?.classList.add('hidden');
+          closePm();
           window.scrollTo(0, 0);
           switchTab('buckets');
           sendPendingBucket();
@@ -11401,7 +11828,7 @@
         if (ocBtn) {
           const [pos, name, yr] = ocBtn.dataset.opencomps.split('|');
           PENDING_BUCKET = { kind: 'comps', pos, name, yr: Number(yr) };
-          document.getElementById('playerModal')?.classList.add('hidden');
+          closePm();
           window.scrollTo(0, 0);
           switchTab('buckets');
           sendPendingBucket();
@@ -11411,7 +11838,7 @@
         if (obBtn) {
           const [pos, name] = obBtn.dataset.openbucket.split('|');
           PENDING_BUCKET = { pos, name };
-          document.getElementById('playerModal')?.classList.add('hidden');
+          closePm();
           window.scrollTo(0, 0);
           switchTab('buckets');
           sendPendingBucket();
