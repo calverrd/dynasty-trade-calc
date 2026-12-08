@@ -168,7 +168,17 @@ export function buildDepth(all) {
     const s = p.injury_status || (/injured reserve|physically unable/i.test(p.status || "") ? "IR" : "");
     if (/^(IR|PUP|NFI|Sus)/i.test(s)) out[id] = s;
   }
-  return { updatedAt: new Date().toISOString(), teams, out };
+  // inj: Sleeper's injury details for every QB/RB/WR/TE listed IR, PUP, NFI, Sus, Out or Doubtful, keyed by Sleeper id:
+  // [status, body part, notes], e.g. ["Out", "Knee - ACL", ""] or ["IR", "Knee - ACL", "Surgery"]. Questionable is left
+  // out: Sleeper keeps an old body part on healthy players (a past ACL on a Questionable tag). The trade card's
+  // "Worth knowing" line reads it. About 260 players, under 10 KB.
+  const inj = {};
+  for (const [id, p] of Object.entries(all || {})) {
+    if (!["QB", "RB", "WR", "TE"].includes(p.position)) continue;
+    const s = p.injury_status || (/injured reserve|physically unable/i.test(p.status || "") ? "IR" : "");
+    if (/^(IR|PUP|NFI|Sus|Out|Doubtful)/i.test(s)) inj[id] = [s, String(p.injury_body_part || ""), String(p.injury_notes || "")];
+  }
+  return { updatedAt: new Date().toISOString(), teams, out, inj };
 }
 
 // data/depth-chart.json: every NFL team's QB / RB / WR / TE depth chart from Sleeper (the Scout tab's Depth Charts),
