@@ -6,30 +6,878 @@
 <title>Trade Log — real dynasty trades</title>
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
+<script>
+  // New look uses Inter (the hub's font); Classic keeps the system font, so Inter loads only when the New look is on
+  (function () {
+    function inter() {
+      if (!document.documentElement.classList.contains('nl') || document.getElementById('nl-inter')) return;
+      var l = document.createElement('link'); l.id = 'nl-inter'; l.rel = 'stylesheet';
+      l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap';
+      (document.head || document.documentElement).appendChild(l);
+    }
+    inter(); window.addEventListener('storage', function (e) { if (e.key === 'dtc_look') setTimeout(inter); });
+  })();
+</script>
 <style>
-  :root { --bg:#f6f7f9; --card:#fff; --ink:#14181d; --mut:#5d6672; --line:#e3e6eb; --acc:#2563eb; --chip:#eef0f4; --hit:#fff3c4; }
-  @media (prefers-color-scheme: dark) { :root:not(.light) { --bg:#0f1216; --card:#171b21; --ink:#e8ebef; --mut:#98a2ae; --line:#2a3039; --acc:#7aa7ff; --chip:#232933; --hit:#4a3d0a; } }
-  :root.dark { --bg:#0f1216; --card:#171b21; --ink:#e8ebef; --mut:#98a2ae; --line:#2a3039; --acc:#7aa7ff; --chip:#232933; --hit:#4a3d0a; }   /* set by the hub when this page is shown inside it */
-  .embed h1, .embed .back { display:none; } .embed main { padding-top:4px; }
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#14181d; --mut:#5d6672; --line:#e3e6eb; --acc:#2563eb; --chip:#eef0f4; --hit:#fff3c4; --hit2:#dce8ff; }
+  @media (prefers-color-scheme: dark) { :root:not(.light) { --bg:#0f1216; --card:#171b21; --ink:#e8ebef; --mut:#98a2ae; --line:#2a3039; --acc:#7aa7ff; --chip:#232933; --hit:#4a3d0a; --hit2:#1d3357; } }
+  :root.dark { --bg:#0f1216; --card:#171b21; --ink:#e8ebef; --mut:#98a2ae; --line:#2a3039; --acc:#7aa7ff; --chip:#232933; --hit:#4a3d0a; --hit2:#1d3357; }   /* set by the hub when this page is shown inside it */
   * { box-sizing: border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
-  main { max-width:860px; margin:0 auto; padding:14px 12px 60px; }
-  h1 { font-size:20px; margin:0 0 2px; } a { color:var(--acc); }
-  .sub { color:var(--mut); font-size:12.5px; margin-bottom:12px; }
-  .bar { display:grid; grid-template-columns:1fr; gap:8px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:2; }
-  input, select { width:100%; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-height:44px; }
-  .filters { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
-  @media (min-width:640px) { .filters { grid-template-columns:repeat(5,1fr); } }
-  .count { color:var(--mut); font-size:12.5px; margin:8px 2px; }
-  .t { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
-  .meta { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; color:var(--mut); margin-bottom:6px; }
-  .chip { background:var(--chip); border-radius:6px; padding:1px 6px; font-weight:600; }
-  .sides { display:grid; grid-template-columns:1fr; gap:8px; }
-  @media (min-width:560px) { .sides.two { grid-template-columns:1fr 1fr; } }
-  .side b { display:block; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--mut); margin-bottom:2px; }
-  .a { display:block; } .a small { color:var(--mut); } .a.hit { background:var(--hit); border-radius:4px; padding:0 3px; margin:0 -3px; }
-  button { font:inherit; min-height:44px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
-  .empty { color:var(--mut); padding:24px 4px; text-align:center; }
+
+  /* ---- Classic look (no html.nl): today's page, plus the second search row ---- */
+  html:not(.nl).embed h1, html:not(.nl).embed .back { display:none; } html:not(.nl).embed main { padding-top:4px; }
+  html:not(.nl) main { max-width:860px; margin:0 auto; padding:14px 12px 60px; }
+  html:not(.nl) h1 { font-size:20px; margin:0 0 2px; } html:not(.nl) a { color:var(--acc); }
+  html:not(.nl) .sub { color:var(--mut); font-size:12.5px; margin-bottom:12px; }
+  html:not(.nl) .bar { display:grid; grid-template-columns:1fr; gap:8px; position:sticky; top:0; background:var(--bg); padding:8px 0; z-index:2; }
+  html:not(.nl) input, html:not(.nl) select { width:100%; font:inherit; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:10px 12px; min-height:44px; }
+  html:not(.nl) .filters { display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+  @media (min-width:640px) { html:not(.nl) .filters { grid-template-columns:repeat(5,1fr); } }
+  html:not(.nl) .count { color:var(--mut); font-size:12.5px; margin:8px 2px; }
+  html:not(.nl) .t { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  html:not(.nl) .meta { display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:12px; color:var(--mut); margin-bottom:6px; }
+  html:not(.nl) .chip { background:var(--chip); border-radius:6px; padding:1px 6px; font-weight:600; }
+  html:not(.nl) .sides { display:grid; grid-template-columns:1fr; gap:8px; }
+  @media (min-width:560px) { html:not(.nl) .sides.two { grid-template-columns:1fr 1fr; } }
+  html:not(.nl) .side b { display:block; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--mut); margin-bottom:2px; }
+  html:not(.nl) .a { display:block; } html:not(.nl) .a small { color:var(--mut); } html:not(.nl) .a.hit { background:var(--hit); border-radius:4px; padding:0 3px; margin:0 -3px; }
+  html:not(.nl) .a.hit2 { background:var(--hit2); border-radius:4px; padding:0 3px; margin:0 -3px; }
+  html:not(.nl) button { font:inherit; min-height:44px; padding:8px 14px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; }
+  html:not(.nl) .empty { color:var(--mut); padding:24px 4px; text-align:center; }
+  html:not(.nl) .empty-cta { margin-top:10px; }
+  html:not(.nl) .paging { text-align:center; margin-top:10px; }
+  html:not(.nl) .foot { color:var(--mut); font-size:12.5px; margin-bottom:12px; margin-top:18px; }
+  html:not(.nl) .search-row { display:flex; } html:not(.nl) .field-wrap { flex:1; min-width:0; }
+  html:not(.nl) :is(.field-icon, .clear-x, .filter-toggle-btn, .active-chips, .sheet-backdrop) { display:none !important; }
+  html:not(.nl) .q2-row { display:flex; flex-wrap:wrap; gap:8px; }
+  html:not(.nl) .q2-input-group { display:flex; gap:8px; flex:1 1 260px; min-width:0; }
+  html:not(.nl) .swap-btn { padding:8px 12px; }
+  html:not(.nl) .q2mode { display:flex; gap:8px; flex:1 1 auto; }
+  html:not(.nl) .q2mode button { flex:1; white-space:nowrap; }
+  html:not(.nl) .q2mode button[aria-pressed="true"] { background:var(--acc); border-color:var(--acc); color:#fff; }
+
+  /* ---- New look (html.nl), from Gemini's Dec 8 design ---- */
+  @media (max-width:767px) { html.nl body { padding-bottom:env(safe-area-inset-bottom); } }   /* newlook.css pads for the hub's bottom bar; this page has none */
+  html.nl .filter-badge[hidden] { display:none; }
+  /* In the hub the iframe is as tall as the page, so a fixed bottom sheet would open thousands of px down: open it as a card at the Filters button */
+  html.nl.embed .sheet-backdrop { align-items: flex-start; padding: 12px; }
+  html.nl.embed .sheet-panel { border-radius: 1.25rem; border: 1px solid var(--line); }
+  html.nl.embed .sheet-handle { display: none; }
+  html.nl .bar input::-webkit-calendar-picker-indicator { display:none !important; }   /* Chrome's datalist arrow; the clear x sits there */
+  /* =========================================================================
+     New look CSS (everything under html.nl)
+     ========================================================================= */
+  html.nl {
+    --bg: #f3f5f7;
+    --card: #ffffff;
+    --raised: #f8f9fa;
+    --ink: #14181c;
+    --ink2: #3b4450;
+    --mut: #697480;
+    --line: #e3e6eb;
+    --card-line: #e9ecf0;
+    --acc: #2563eb;
+    --acc-soft: rgba(37, 99, 235, 0.10);
+    --chip: #eef1f5;
+    --chip-line: #dde2e9;
+    --hit-bg: rgba(245, 158, 11, 0.14);
+    --hit-bar: #d97706;
+    --hit2-bg: rgba(37, 99, 235, 0.11);
+    --hit2-bar: #2563eb;
+    --warn-bg: rgba(217, 119, 6, 0.11);
+    --warn-ink: #b45309;
+    --warn-line: rgba(217, 119, 6, 0.30);
+    --shadow: 0 1px 2px rgba(16, 24, 40, .04), 0 2px 8px -2px rgba(16, 24, 40, .07);
+    --bar-glass: rgba(243, 245, 247, 0.92);
+    --r-card: 1rem;
+    --r-panel: 1.25rem;
+  }
+
+  html.nl.dark {
+    --bg: #0b0d10;
+    --card: #111418;
+    --raised: #1a1e24;
+    --ink: #f3f5f7;
+    --ink2: #cbd5e1;
+    --mut: #98a3af;
+    --line: #262b33;
+    --card-line: #1f242b;
+    --acc: #60a5fa;
+    --acc-soft: rgba(96, 165, 250, 0.14);
+    --chip: #1a1e24;
+    --chip-line: #262b33;
+    --hit-bg: rgba(245, 158, 11, 0.16);
+    --hit-bar: #f59e0b;
+    --hit2-bg: rgba(96, 165, 250, 0.16);
+    --hit2-bar: #60a5fa;
+    --warn-bg: rgba(245, 158, 11, 0.14);
+    --warn-ink: #fbbf24;
+    --warn-line: rgba(245, 158, 11, 0.30);
+    --shadow: none;
+    --bar-glass: rgba(11, 13, 16, 0.92);
+  }
+
+  html.nl main {
+    max-width: 880px;
+    margin: 0 auto;
+    padding: 18px 14px 64px;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 14.5px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  /* Embedded mode (?embed=1) */
+  html.nl.embed h1,
+  html.nl.embed .back { display: none; }
+  html.nl.embed main { padding-top: 6px; }
+
+  /* Typography */
+  html.nl h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin: 0 0 4px;
+    color: var(--ink);
+  }
+  html.nl a { color: var(--acc); text-decoration: none; }
+  html.nl a:hover { text-decoration: underline; }
+
+  html.nl .mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+
+  /* Section A: Page Header & Stale Warning */
+  html.nl .sub {
+    color: var(--mut);
+    font-size: 13px;
+    margin: 0 0 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  html.nl .stale-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-line);
+    color: var(--warn-ink);
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  /* Section B: Sticky Search + Filters Bar */
+  html.nl .bar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--bar-glass);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    padding: 10px 0 10px;
+    margin: 0 -2px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border-bottom: 1px solid transparent;
+  }
+
+  html.nl .search-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  html.nl .field-wrap {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+  }
+  html.nl .field-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 16px;
+    height: 16px;
+    color: var(--mut);
+    pointer-events: none;
+  }
+  html.nl .bar input[type="search"] {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 36px 10px 36px;
+    font: 500 14px/1.3 'Inter', system-ui, sans-serif;
+    color: var(--ink);
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    outline: none;
+    transition: border-color 120ms ease, box-shadow 120ms ease;
+    -webkit-appearance: none;
+  }
+  html.nl .bar input[type="search"]::placeholder { color: var(--mut); font-weight: 400; }
+  html.nl .bar input[type="search"]:focus {
+    border-color: var(--acc);
+    box-shadow: 0 0 0 3px var(--acc-soft);
+  }
+  html.nl .bar input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; }
+
+  html.nl .clear-x {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    border: 0;
+    background: transparent;
+    color: var(--mut);
+    border-radius: 8px;
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  html.nl .clear-x:hover { color: var(--ink); background: var(--raised); }
+  html.nl .clear-x[hidden] { display: none; }
+
+  /* Custom Autocomplete Popover */
+  html.nl .ac-menu {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: calc(100% + 4px);
+    z-index: 40;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: 0 12px 32px -6px rgba(0, 0, 0, 0.35);
+    padding: 4px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  html.nl .ac-menu[hidden] { display: none; }
+  html.nl .ac-item {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--ink);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    text-align: left;
+    font: 500 13.5px/1.2 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  html.nl .ac-item:hover,
+  html.nl .ac-item.ac-active {
+    background: var(--raised);
+  }
+  html.nl .ac-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--mut);
+    flex-shrink: 0;
+  }
+
+  /* Section B2: Two-Player Search Row */
+  html.nl .q2-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  html.nl .q2-input-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex: 1 1 240px;
+    min-width: 0;
+  }
+  html.nl .swap-btn {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--mut);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 120ms ease, color 120ms ease;
+  }
+  html.nl .swap-btn:hover { border-color: var(--acc); color: var(--ink); }
+
+  /* Two-way mode switch (#q2mode) */
+  html.nl .q2mode {
+    display: inline-flex;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 3px;
+    gap: 3px;
+    flex-shrink: 0;
+  }
+  html.nl .q2mode button {
+    min-height: 38px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    color: var(--mut);
+    font: 600 12.5px/1.1 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 120ms ease, color 120ms ease;
+  }
+  html.nl .q2mode button:hover { color: var(--ink); }
+  html.nl .q2mode button[aria-pressed="true"] {
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  /* Filters Button (Phone only) */
+  html.nl .filter-toggle-btn {
+    display: none;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 600 13px/1 'Inter', system-ui, sans-serif;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+  html.nl .filter-toggle-btn.has-active {
+    border-color: var(--acc);
+    background: var(--acc-soft);
+    color: var(--acc);
+  }
+  html.nl .filter-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #2563eb;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  /* Desktop Inline Filters (5-col grid) */
+  html.nl .filters-inline {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+  }
+  html.nl .filters-inline select,
+  html.nl .sheet-filters select {
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 28px 8px 10px;
+    font: 500 13px/1.2 'Inter', system-ui, sans-serif;
+    color: var(--ink);
+    background-color: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    outline: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23697480' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 10px center;
+  }
+  html.nl .filters-inline select.is-active,
+  html.nl .sheet-filters select.is-active {
+    border-color: var(--acc);
+    background-color: var(--acc-soft);
+    color: var(--ink);
+    font-weight: 600;
+  }
+  html.nl .filters-inline select:focus,
+  html.nl .sheet-filters select:focus {
+    border-color: var(--acc);
+    box-shadow: 0 0 0 3px var(--acc-soft);
+  }
+
+  /* Active Removable Filter Chips */
+  html.nl .active-chips {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  html.nl .active-chips[hidden] { display: none; }
+  html.nl .fchip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--acc-soft);
+    border: 1px solid color-mix(in srgb, var(--acc) 35%, transparent);
+    color: var(--acc);
+    font: 600 12px/1 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  html.nl .fchip:hover { opacity: 0.85; }
+  html.nl .fchip-clear {
+    border: 0;
+    background: transparent;
+    color: var(--mut);
+    font: 600 12px/1 'Inter', system-ui, sans-serif;
+    padding: 6px 6px;
+    cursor: pointer;
+  }
+  html.nl .fchip-clear:hover { color: var(--ink); text-decoration: underline; }
+
+  /* Section C: Result Count Line */
+  html.nl .count {
+    color: var(--mut);
+    font-size: 13px;
+    margin: 6px 2px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  html.nl .count strong { color: var(--ink); font-weight: 600; }
+  html.nl .count-note {
+    font-size: 11.5px;
+    color: var(--mut);
+  }
+
+  /* Section D: Trade Card (.t) — Flat, Repeatable Single Template */
+  html.nl .t {
+    background: var(--card);
+    border: 1px solid var(--card-line);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow);
+    padding: 13px 15px;
+    margin-bottom: 10px;
+  }
+  html.nl .meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    padding-bottom: 10px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid var(--card-line);
+  }
+  html.nl .meta-date {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink2);
+    margin-right: 4px;
+  }
+  html.nl .chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 600;
+    line-height: 1.35;
+    background: var(--chip);
+    border: 1px solid var(--chip-line);
+    color: var(--mut);
+    white-space: nowrap;
+  }
+  /* Scannable priority chips: Superflex, League Size, TE Premium */
+  html.nl .chip-key {
+    color: var(--ink);
+    border-color: var(--line);
+  }
+  html.nl .chip-sf {
+    background: var(--acc-soft);
+    border-color: color-mix(in srgb, var(--acc) 32%, transparent);
+    color: var(--acc);
+  }
+  html.nl .chip-tep {
+    background: rgba(245, 158, 11, 0.12);
+    border-color: rgba(245, 158, 11, 0.30);
+    color: #b45309;
+  }
+  html.nl.dark .chip-tep {
+    color: #fbbf24;
+  }
+
+  /* Sides Layout */
+  html.nl .sides {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  html.nl .sides.two {
+    grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr);
+    gap: 12px;
+    align-items: stretch;
+  }
+  html.nl .side {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  html.nl .sides:not(.two) .side {
+    background: var(--raised);
+    border: 1px solid var(--card-line);
+    border-radius: 12px;
+    padding: 10px 12px;
+  }
+  html.nl .side b {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--mut);
+    margin-bottom: 3px;
+  }
+
+  /* Quiet Divider / Swap Arrow between Team A and Team B */
+  html.nl .vs-sep {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    color: var(--mut);
+    user-select: none;
+  }
+  html.nl .vs-sep::before {
+    content: '';
+    position: absolute;
+    top: 4px;
+    bottom: 4px;
+    width: 1px;
+    background: var(--card-line);
+  }
+  html.nl .vs-icon {
+    position: relative;
+    z-index: 1;
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    background: var(--raised);
+    border: 1px solid var(--card-line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    color: var(--mut);
+  }
+
+  /* Asset Row (.a) — Never truncates or hides assets */
+  html.nl .a {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 3px 6px;
+    margin: 0 -6px;
+    border-radius: 7px;
+    border-left: 2.5px solid transparent;
+    line-height: 1.35;
+  }
+  html.nl .a-name {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  html.nl .a-name.is-mono {
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 13.5px;
+  }
+  html.nl .a small {
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  /* Dual Search Hit Highlights */
+  html.nl .a.hit {
+    background: var(--hit-bg);
+    border-left-color: var(--hit-bar);
+  }
+  html.nl .a.hit2 {
+    background: var(--hit2-bg);
+    border-left-color: var(--hit2-bar);
+  }
+
+  /* Position & Asset Type Badges (1px inset outline, JetBrains Mono) */
+  html.nl .pos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 32px;
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 38%, transparent);
+    flex-shrink: 0;
+  }
+  html.nl .pos-QB   { background: rgba(244, 63, 94, 0.11);  color: #e11d48; }
+  html.nl .pos-RB   { background: rgba(16, 185, 129, 0.11); color: #059669; }
+  html.nl .pos-WR   { background: rgba(14, 165, 233, 0.11); color: #0284c7; }
+  html.nl .pos-TE   { background: rgba(245, 158, 11, 0.12); color: #b45309; }
+  html.nl .pos-PICK { background: rgba(139, 92, 246, 0.11); color: #7c3aed; }
+  html.nl .pos-FAAB { background: rgba(20, 184, 166, 0.11); color: #0f766e; }
+
+  html.nl.dark .pos-QB   { background: rgba(244, 63, 94, 0.15);  color: #fb7185; }
+  html.nl.dark .pos-RB   { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+  html.nl.dark .pos-WR   { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+  html.nl.dark .pos-TE   { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+  html.nl.dark .pos-PICK { background: rgba(139, 92, 246, 0.16); color: #a78bfa; }
+  html.nl.dark .pos-FAAB { background: rgba(20, 184, 166, 0.15); color: #2dd4bf; }
+
+  /* Section E: Paging Buttons */
+  html.nl .paging {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  html.nl .paging button {
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--ink);
+    font: 600 13.5px/1 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  html.nl .paging button:hover {
+    border-color: var(--acc);
+    background: var(--acc-soft);
+    color: var(--acc);
+  }
+  html.nl .paging button[hidden] { display: none; }
+
+  /* Section F: Empty & Edge States + Loading Skeletons */
+  html.nl .empty {
+    background: var(--card);
+    border: 1px dashed var(--line);
+    border-radius: var(--r-panel);
+    padding: 28px 18px;
+    text-align: center;
+    color: var(--mut);
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  html.nl .empty strong { color: var(--ink); }
+  html.nl .empty-cta {
+    margin-top: 14px;
+    min-height: 44px;
+    padding: 10px 18px;
+    border-radius: 12px;
+    border: 0;
+    background: #2563eb;
+    color: #ffffff;
+    font: 600 13.5px/1.2 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  html.nl .empty-cta:hover { background: #1d4ed8; }
+
+  html.nl .skel-line {
+    height: 12px;
+    border-radius: 6px;
+    background: var(--raised);
+    margin-bottom: 8px;
+  }
+
+  /* Section G: Footer */
+  html.nl .foot {
+    margin-top: 24px;
+    padding-top: 14px;
+    border-top: 1px solid var(--card-line);
+    color: var(--mut);
+    font-size: 12.5px;
+    line-height: 1.55;
+  }
+  html.nl .foot .back {
+    display: inline-block;
+    margin-left: 6px;
+    font-weight: 600;
+  }
+
+  /* Phone Bottom Filter Sheet */
+  html.nl .sheet-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 150;
+    background: rgba(0, 0, 0, 0.55);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  html.nl .sheet-backdrop[hidden] { display: none; }
+  html.nl .sheet-panel {
+    width: 100%;
+    max-width: 520px;
+    background: var(--card);
+    border-top: 1px solid var(--line);
+    border-radius: 20px 20px 0 0;
+    padding: 12px 16px 20px;
+    box-shadow: 0 -12px 36px rgba(0, 0, 0, 0.4);
+  }
+  html.nl .sheet-handle {
+    width: 40px;
+    height: 4px;
+    border-radius: 999px;
+    background: var(--line);
+    margin: 0 auto 12px;
+  }
+  html.nl .sheet-hd {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  html.nl .sheet-hd h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  html.nl .sheet-filters {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  html.nl .sheet-field label {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mut);
+    margin-bottom: 4px;
+  }
+  html.nl .sheet-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  html.nl .sheet-actions button {
+    flex: 1;
+    min-height: 44px;
+    border-radius: 12px;
+    font: 600 13.5px/1 'Inter', system-ui, sans-serif;
+    cursor: pointer;
+  }
+  html.nl .btn-reset {
+    border: 1px solid var(--line);
+    background: var(--raised);
+    color: var(--ink);
+  }
+  html.nl .btn-done {
+    border: 0;
+    background: #2563eb;
+    color: #ffffff;
+  }
+
+  /* =========================================================================
+     Phone rules (< 640 px, < 560 px)
+     ========================================================================= */
+  @media (max-width: 639px) {
+    html.nl .filter-toggle-btn { display: inline-flex; }
+    html.nl .filters-inline { display: none; }
+    html.nl .q2mode { width: 100%; }
+    html.nl .q2mode button { flex: 1; }
+  }
+  @media (max-width: 559px) {
+    html.nl .sides.two {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    html.nl .vs-sep {
+      flex-direction: row;
+      height: 22px;
+    }
+    html.nl .vs-sep::before {
+      top: 50%;
+      bottom: auto;
+      left: 0;
+      right: 0;
+      width: auto;
+      height: 1px;
+    }
+  }
+  /* Standalone page (no html.dark / html.light from the hub): follow the system setting */
+  @media (prefers-color-scheme: dark) {
+    html.nl:not(.light) {
+        --bg: #0b0d10;
+        --card: #111418;
+        --raised: #1a1e24;
+        --ink: #f3f5f7;
+        --ink2: #cbd5e1;
+        --mut: #98a3af;
+        --line: #262b33;
+        --card-line: #1f242b;
+        --acc: #60a5fa;
+        --acc-soft: rgba(96, 165, 250, 0.14);
+        --chip: #1a1e24;
+        --chip-line: #262b33;
+        --hit-bg: rgba(245, 158, 11, 0.16);
+        --hit-bar: #f59e0b;
+        --hit2-bg: rgba(96, 165, 250, 0.16);
+        --hit2-bar: #60a5fa;
+        --warn-bg: rgba(245, 158, 11, 0.14);
+        --warn-ink: #fbbf24;
+        --warn-line: rgba(245, 158, 11, 0.30);
+        --shadow: none;
+        --bar-glass: rgba(11, 13, 16, 0.92);
+      }
+    html.nl:not(.light) .chip-tep {
+        color: #fbbf24;
+      }
+    html.nl:not(.light) .pos-QB   { background: rgba(244, 63, 94, 0.15);  color: #fb7185; }
+    html.nl:not(.light) .pos-RB   { background: rgba(16, 185, 129, 0.15); color: #34d399; }
+    html.nl:not(.light) .pos-WR   { background: rgba(14, 165, 233, 0.15); color: #38bdf8; }
+    html.nl:not(.light) .pos-TE   { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    html.nl:not(.light) .pos-PICK { background: rgba(139, 92, 246, 0.16); color: #a78bfa; }
+    html.nl:not(.light) .pos-FAAB { background: rgba(20, 184, 166, 0.15); color: #2dd4bf; }
+  }
 </style>
 </head>
 <body>
@@ -37,78 +885,241 @@
   <h1>Trade Log</h1>
   <div class="sub" id="sub">Loading…</div>
   <div class="bar">
-    <input id="q" type="search" placeholder="Player or pick (e.g. Jonah Coleman, 2027 1st)" autocomplete="off" list="names" aria-label="Search trades">
+    <div class="search-row">
+      <div class="field-wrap">
+        <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+        <input id="q" type="search" placeholder="Player or pick (e.g. Jonah Coleman, 2027 1st)" autocomplete="off" list="names" aria-label="Search trades">
+        <button type="button" id="qClear" class="clear-x" aria-label="Clear the first search" hidden>&times;</button>
+      </div>
+      <button type="button" id="openFiltersBtn" class="filter-toggle-btn" aria-haspopup="dialog" aria-expanded="false">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"></line><line x1="7" y1="12" x2="17" y2="12"></line><line x1="10" y1="18" x2="14" y2="18"></line></svg>
+        <span>Filters</span><span id="filterBadge" class="filter-badge" hidden>0</span>
+      </button>
+    </div>
     <datalist id="names"></datalist>
-    <div class="filters">
+    <div class="q2-row">
+      <div class="q2-input-group">
+        <div class="field-wrap">
+          <svg class="field-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          <input id="q2" type="search" placeholder="…and another player or pick (optional)" autocomplete="off" list="names" aria-label="Second player or pick">
+          <button type="button" id="q2Clear" class="clear-x" aria-label="Clear the second search" hidden>&times;</button>
+        </div>
+        <button type="button" id="swapBtn" class="swap-btn" title="Swap the two searches" aria-label="Swap the two searches">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><line x1="3" y1="5" x2="21" y2="5"></line><polyline points="7 23 3 19 7 15"></polyline><line x1="21" y1="19" x2="3" y2="19"></line></svg>
+        </button>
+      </div>
+      <div id="q2mode" class="q2mode" role="group" aria-label="How the two must appear">
+        <button type="button" data-mode="versus" aria-pressed="true">For each other</button>
+        <button type="button" data-mode="same" aria-pressed="false">In the same trade</button>
+      </div>
+    </div>
+    <div id="inlineFiltersMount" class="filters filters-inline">
       <select id="fQb" aria-label="QB format"><option value="">QB: any</option><option value="2">Superflex / 2QB</option><option value="1">1QB</option></select>
       <select id="fTep" aria-label="TE premium"><option value="">TE premium: any</option><option value="y">TE premium</option><option value="n">No TE premium</option></select>
       <select id="fSize" aria-label="League size"><option value="">Teams: any</option><option value="10">10 or fewer</option><option value="12">12</option><option value="14">14 or more</option></select>
       <select id="fDays" aria-label="How recent"><option value="30">Last 30 days</option><option value="7">Last 7 days</option><option value="90">Last 90 days</option><option value="">All loaded</option></select>
       <select id="fShape" aria-label="Trade size"><option value="">Any size</option><option value="1">1-for-1</option><option value="s">3 assets or fewer</option></select>
     </div>
+    <div id="activeChips" class="active-chips" hidden></div>
   </div>
   <div class="count" id="count"></div>
   <div id="list"></div>
-  <div style="text-align:center;margin-top:10px"><button id="more" hidden>Show more</button> <button id="older" hidden>Load an older month</button></div>
-  <div class="sub" style="margin-top:18px">Completed trades from public Sleeper dynasty leagues, read once a day. A log, not a value: no usernames or league names are stored. Picks show the draft year and round only. <a class="back" href="./index.html">Back to the hub</a></div>
+  <div class="paging"><button type="button" id="more" hidden>Show more</button> <button type="button" id="older" hidden>Load an older month</button></div>
+  <div class="foot">Completed trades from public Sleeper dynasty leagues, read once a day. A log, not a value: no usernames or league names are stored. Picks show the draft year and round only. <a class="back" href="./index.html">Back to the hub</a></div>
 </main>
+<div id="filterSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Filter trades" hidden>
+  <div class="sheet-panel">
+    <div class="sheet-handle"></div>
+    <div class="sheet-hd"><h2>Filters</h2><button type="button" id="closeSheetX" class="clear-x" style="position:static;transform:none" aria-label="Close filters">&times;</button></div>
+    <div id="sheetFiltersMount" class="sheet-filters"></div>
+    <div class="sheet-actions"><button type="button" id="sheetResetBtn" class="btn-reset">Reset</button><button type="button" id="sheetDoneBtn" class="btn-done">Done</button></div>
+  </div>
+</div>
 <script>
 (() => {
   const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th'];
   const norm = s => String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
-  let IDX = null, NAMES = {}, ROWS = [], loaded = new Set(), monthsLeft = [], show = 60;
+  const NL = () => document.documentElement.classList.contains('nl');
+  const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const monthTxt = m => { const [y, mo] = String(m).split('-'); return MON[+mo - 1] ? `${MON[+mo - 1]} ${y}` : m; };   // "2026-11" -> "Nov 2026"
+  let IDX = null, NAMES = {}, NAME_OF = {}, ROWS = [], loaded = new Set(), monthsLeft = [], show = 60, started = false, mode = 'versus', allLoad = null;
   const get = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const pName = id => (NAMES[id] ? NAMES[id][0] : '#' + id);
   const pickTxt = k => { const [y, r] = String(k).split('.'); return `${y} ${ORD[+r] || r + 'th'}`; };
-  const assets = s => s[0].map(id => ({ txt: pName(id), sm: NAMES[id] ? [NAMES[id][1], NAMES[id][2]].filter(Boolean).join(' · ') : '', key: norm(pName(id)) }))
-    .concat(s[1].map(k => ({ txt: pickTxt(k), sm: 'pick', key: norm(pickTxt(k)) })), s[2] ? [{ txt: `$${s[2]} FAAB`, sm: '', key: 'faab' }] : []);
+  // one asset: txt + sm (Classic line), pos / tm / kind (New look row), key (search)
+  const assets = s => s[0].map(id => { const n = NAMES[id] || []; return { txt: pName(id), sm: n.length ? [n[1], n[2]].filter(Boolean).join(' · ') : '', pos: n[1] || '', tm: n[2] || '', kind: 'p', key: norm(pName(id)) }; })
+    .concat(s[1].map(k => ({ txt: pickTxt(k), sm: 'pick', pos: 'PICK', tm: 'pick', kind: 'pick', key: norm(pickTxt(k)) })),
+      s[2] ? [{ txt: `$${s[2]} FAAB`, sm: '', pos: 'FAAB', tm: '', kind: 'faab', key: 'faab' }] : []);
   async function loadMonth(m) {
     if (loaded.has(m)) return; loaded.add(m);
     const d = await get(`./data/trades/${m}.json`); if (!d || !Array.isArray(d.rows)) return;
     d.rows.forEach(r => ROWS.push({ id: r[0], t: r[1], qb: r[2], tep: r[3], teams: r[4], ppr: r[5], bb: r[6], sides: r[7].map(assets) }));
     ROWS.sort((a, b) => b.t - a.t || (a.id < b.id ? 1 : -1));
   }
+
+  // ---- filters: the five selects live inline, or (New look, under 640 px) in the bottom sheet ----
+  const FILTER_IDS = ['fQb', 'fTep', 'fSize', 'fDays', 'fShape'];
+  const FILTER_LABELS = { fQb: 'QB format', fTep: 'TE premium', fSize: 'League size', fDays: 'How recent', fShape: 'Trade size' };
+  const DEF = id => (id === 'fDays' ? '30' : '');
+  const PH = { q: ['Player or pick (e.g. Jonah Coleman, 2027 1st)', 'Player or pick'], q2: ['…and another player or pick (optional)', '…and another (optional)'] };
+  function syncFilterMount() {
+    const inSheet = NL() && window.innerWidth < 640, sheet = $('sheetFiltersMount'), inline = $('inlineFiltersMount');
+    Object.keys(PH).forEach(id => { $(id).placeholder = PH[id][inSheet ? 1 : 0]; });   // phone New look: the Filters button leaves less room
+    if (inSheet && !sheet.children.length) {
+      FILTER_IDS.forEach(id => { const w = document.createElement('div'); w.className = 'sheet-field'; const l = document.createElement('label'); l.setAttribute('for', id); l.textContent = FILTER_LABELS[id]; w.append(l, $(id)); sheet.appendChild(w); });
+    } else if (!inSheet && sheet.children.length) {
+      FILTER_IDS.forEach(id => inline.appendChild($(id))); sheet.innerHTML = '';
+    }
+    if (!inSheet) openSheet(false);
+  }
+  function openSheet(on) {
+    // embedded: this frame has no scroll of its own, so the button's top is its place on the page; the card opens there,
+    // where the reader just tapped (a fixed 12 px from the frame top can sit under the hub's sticky header)
+    if (on && document.documentElement.classList.contains('embed')) document.querySelector('#filterSheet .sheet-panel').style.marginTop = Math.max(0, Math.round($('openFiltersBtn').getBoundingClientRect().top - 12)) + 'px';
+    $('filterSheet').hidden = !on; $('openFiltersBtn').setAttribute('aria-expanded', String(on));
+  }
+  function resetFilters() { FILTER_IDS.forEach(id => { $(id).value = DEF(id); }); }
+  function filterChips() {
+    const v = id => $(id).value, out = [];
+    if (v('fQb')) out.push(['fQb', v('fQb') === '2' ? 'Superflex' : '1QB']);
+    if (v('fTep')) out.push(['fTep', v('fTep') === 'y' ? 'TE premium' : 'No TE premium']);
+    if (v('fSize')) out.push(['fSize', v('fSize') === '10' ? '10 or fewer teams' : v('fSize') === '12' ? '12 teams' : '14+ teams']);
+    if (v('fDays') !== '30') out.push(['fDays', v('fDays') === '7' ? 'Last 7 days' : v('fDays') === '90' ? 'Last 90 days' : 'All loaded']);
+    if (v('fShape')) out.push(['fShape', v('fShape') === '1' ? '1-for-1' : '3 assets or fewer']);
+    return out;
+  }
+  function renderChips() {   // New look: active filters as removable chips + the count on the Filters button
+    const chips = filterChips();
+    FILTER_IDS.forEach(id => $(id).classList.toggle('is-active', $(id).value !== DEF(id)));
+    $('filterBadge').textContent = String(chips.length); $('filterBadge').hidden = !chips.length;
+    $('openFiltersBtn').classList.toggle('has-active', chips.length > 0);
+    const w = $('activeChips'); w.hidden = !chips.length;
+    w.innerHTML = chips.length ? chips.map(([id, t]) => `<button type="button" class="fchip" data-clear-filter="${id}" aria-label="Remove filter: ${esc(t)}">${esc(t)} <span aria-hidden="true">&times;</span></button>`).join('')
+      + '<button type="button" class="fchip-clear" data-clear-all="1">Clear all</button>' : '';
+  }
+
+  // ---- search: one box, or two ("for each other" = on different sides; "in the same trade" = anywhere in it) ----
+  const terms = s => { const q = norm(s); return q ? q.split(' ') : []; };
+  const hitOf = (a, t) => t.length > 0 && t.every(w => a.key.includes(w));
+  function pairMatch(r, t1, t2, m) {
+    const s1 = r.sides.map((s, i) => (s.some(a => hitOf(a, t1)) ? i : -1)).filter(i => i >= 0);
+    const s2 = r.sides.map((s, i) => (s.some(a => hitOf(a, t2)) ? i : -1)).filter(i => i >= 0);
+    if (!s1.length || !s2.length) return false;
+    return m === 'same' || s1.some(i => s2.some(j => i !== j));
+  }
+  const shown = raw => NAME_OF[norm(raw)] || raw.trim();   // "harold fannin jr" -> "Harold Fannin Jr."
+  const dot = t => (/[.!?]$/.test(t) ? t : t + '.');   // one period, even after "Jr."
+  const passes = (r, f, now) => {
+    if (f.qb && String(r.qb) !== f.qb) return false;
+    if (f.tep && (f.tep === 'y') !== (r.tep > 0)) return false;
+    if (f.size && !(f.size === '10' ? r.teams <= 10 : f.size === '12' ? r.teams === 12 : r.teams >= 14)) return false;
+    if (f.days && now - r.t > f.days * 86400) return false;
+    const n = r.sides.reduce((t, s) => t + s.length, 0);
+    if (f.shape === '1' && !(r.sides.length === 2 && r.sides.every(s => s.length === 1))) return false;
+    if (f.shape === 's' && n > 3) return false;
+    return true;
+  };
+  const dateTxt = r => new Date(r.t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+  const pprTxt = r => (r.ppr === 1 ? 'PPR' : r.ppr === 0.5 ? 'Half PPR' : r.ppr === 0 ? 'Standard' : r.ppr + ' PPR');
+  function cardClassic(r, cls) {
+    const chips = [r.qb === 2 ? 'Superflex' : '1QB', r.teams + ' teams', r.tep > 0 ? `TE +${r.tep}` : '', pprTxt(r), r.bb ? 'Best ball' : ''].filter(Boolean);
+    return `<div class="t"><div class="meta"><span>${esc(dateTxt(r))}</span>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div><div class="sides ${r.sides.length === 2 ? 'two' : ''}">${r.sides.map((s, i) =>
+      `<div class="side"><b>Team ${String.fromCharCode(65 + i)} received</b>${s.length ? s.map(a => `<span class="a${cls(a)}">${esc(a.txt)}${a.sm ? ` <small>${esc(a.sm)}</small>` : ''}</span>`).join('') : '<span class="a"><small>nothing</small></span>'}</div>`).join('')}</div></div>`;
+  }
+  function cardNew(r, cls) {
+    const chips = [[r.qb === 2 ? 'Superflex' : '1QB', r.qb === 2 ? 'chip chip-sf' : 'chip chip-key'], [`${r.teams} teams`, 'chip chip-key'],
+      r.tep > 0 ? [`TE +${r.tep}`, 'chip chip-tep'] : null, [pprTxt(r), 'chip'], r.bb ? ['Best ball', 'chip'] : null].filter(Boolean);
+    const side = (s, i) => `<div class="side"><b>Team ${String.fromCharCode(65 + i)} received</b>${s.length ? s.map(a =>
+      `<span class="a${cls(a)}">${a.pos ? `<span class="pos pos-${esc(a.pos)}">${esc(a.pos)}</span>` : ''}<span class="a-name${a.kind === 'p' ? '' : ' is-mono'}">${esc(a.txt)}</span>${a.tm ? `<small>${esc(a.tm)}</small>` : ''}</span>`).join('') : '<span class="a"><small>nothing</small></span>'}</div>`;
+    const two = r.sides.length === 2;
+    return `<article class="t"><div class="meta"><span class="meta-date">${esc(dateTxt(r))}</span>${chips.map(([t, c]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div><div class="sides${two ? ' two' : ''}">${two
+      ? `${side(r.sides[0], 0)}<div class="vs-sep" aria-hidden="true"><span class="vs-icon">&#8644;</span></div>${side(r.sides[1], 1)}` : r.sides.map(side).join('')}</div></article>`;
+  }
+  function renderHeader() {
+    if (!IDX || !IDX.months) { $('sub').textContent = started ? 'The trade log has not been built yet.' : 'Loading…'; return; }
+    const up = new Date(IDX.updated.replace('Z', ':00Z')), age = (Date.now() - up) / 864e5, upTxt = esc(up.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+    const nT = Number(IDX.trades).toLocaleString(), nL = Number(IDX.leagues).toLocaleString();
+    $('sub').innerHTML = NL()
+      ? `<span><span class="mono">${nT}</span> trades from <span class="mono">${nL}</span> dynasty leagues. Updated ${upTxt}${age > 3 ? '' : '.'}</span>${age > 3 ? `<span class="stale-badge">${Math.floor(age)} days ago: the daily job may be failing</span>` : ''}`
+      : `${nT} trades from ${nL} dynasty leagues. Updated ${upTxt}${age > 3 ? ` <b style="color:#b45309">(${Math.floor(age)} days ago: the daily job may be failing)</b>` : ''}.`;
+  }
   function render() {
-    const q = norm($('q').value), qb = $('fQb').value, tep = $('fTep').value, size = $('fSize').value, days = +$('fDays').value || 0, shape = $('fShape').value;
-    const now = Date.now() / 1000, terms = q ? q.split(' ') : [];
-    const hitA = a => terms.length > 0 && terms.every(w => a.key.includes(w));
-    const out = ROWS.filter(r => {
-      if (qb && String(r.qb) !== qb) return false;
-      if (tep && (tep === 'y') !== (r.tep > 0)) return false;
-      if (size && !(size === '10' ? r.teams <= 10 : size === '12' ? r.teams === 12 : r.teams >= 14)) return false;
-      if (days && now - r.t > days * 86400) return false;
-      const n = r.sides.reduce((t, s) => t + s.length, 0);
-      if (shape === '1' && !(r.sides.length === 2 && r.sides.every(s => s.length === 1))) return false;
-      if (shape === 's' && n > 3) return false;
-      return !terms.length || r.sides.some(s => s.some(hitA));
-    });
-    $('count').textContent = ROWS.length ? `${out.length.toLocaleString()} trade${out.length === 1 ? '' : 's'} match${out.length === 1 ? 'es' : ''}${out.length > show ? `, showing the newest ${show}` : ''}.` : '';
-    $('list').innerHTML = out.length ? out.slice(0, show).map(r => {
-      const d = new Date(r.t * 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-      const chips = [r.qb === 2 ? 'Superflex' : '1QB', r.teams + ' teams', r.tep > 0 ? `TE +${r.tep}` : '', r.ppr === 1 ? 'PPR' : r.ppr === 0.5 ? 'Half PPR' : r.ppr === 0 ? 'Standard' : r.ppr + ' PPR', r.bb ? 'Best ball' : ''].filter(Boolean);
-      return `<div class="t"><div class="meta"><span>${esc(d)}</span>${chips.map(c => `<span class="chip">${esc(c)}</span>`).join('')}</div><div class="sides ${r.sides.length === 2 ? 'two' : ''}">${r.sides.map((s, i) =>
-        `<div class="side"><b>Team ${String.fromCharCode(65 + i)} received</b>${s.length ? s.map(a => `<span class="a${hitA(a) ? ' hit' : ''}">${esc(a.txt)}${a.sm ? ` <small>${esc(a.sm)}</small>` : ''}</span>`).join('') : '<span class="a"><small>nothing</small></span>'}</div>`).join('')}</div></div>`;
-    }).join('') : `<div class="empty">${ROWS.length ? `No trades match. Try a wider time window or fewer filters${monthsLeft.length ? ', or load an older month below' : ''}.` : 'No trades saved yet.'}</div>`;
-    $('more').hidden = out.length <= show; $('older').hidden = !monthsLeft.length;
-    if (monthsLeft.length) $('older').textContent = `Load ${monthsLeft[0]}`;
+    const nl = NL(), raw1 = $('q').value, raw2 = $('q2').value, t1 = terms(raw1), t2 = terms(raw2), two = t1.length > 0 && t2.length > 0;
+    $('qClear').hidden = !raw1; $('q2Clear').hidden = !raw2;
+    $('q2mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    renderChips();
+    if (!started) return;   // data still loading: keep the loading state
+    if (two && monthsLeft.length) {   // a pair is rare: search every month, not just the newest two
+      if (+$('fDays').value > 0) $('fDays').value = '';
+      if (!allLoad) allLoad = Promise.all(monthsLeft.splice(0).map(loadMonth)).then(() => { allLoad = 'done'; render(); });
+    }
+    if (allLoad && allLoad !== 'done') { $('count').textContent = 'Loading every month…'; return; }
+    if (!IDX || !IDX.months) {   // nothing built yet
+      $('count').textContent = ''; $('list').innerHTML = `<div class="empty">${nl ? 'The trade log has not been built yet.' : 'No trades saved yet.'}</div>`; $('more').hidden = $('older').hidden = true; return;
+    }
+    const f = { qb: $('fQb').value, tep: $('fTep').value, size: $('fSize').value, days: +$('fDays').value || 0, shape: $('fShape').value }, now = Date.now() / 1000;
+    const one = t1.length ? t1 : t2;   // a single search can sit in either box
+    const pool = ROWS.filter(r => passes(r, f, now));
+    const out = two ? pool.filter(r => pairMatch(r, t1, t2, mode)) : one.length ? pool.filter(r => r.sides.some(s => s.some(a => hitOf(a, one)))) : pool;
+    const alt = two && !out.length && mode === 'versus' ? pool.filter(r => pairMatch(r, t1, t2, 'same')).length : 0;   // all on one side
+    const cls = a => (hitOf(a, t1) ? ' hit' : hitOf(a, t2) ? ' hit2' : '');
+    const n = out.length, more = n > show ? `, showing the newest ${show}` : '', s = n === 1 ? '' : 's';
+    const n1 = shown(raw1), n2 = shown(raw2), single = shown(t1.length ? raw1 : raw2);
+    if (!ROWS.length) $('count').textContent = '';
+    else if (nl) {
+      const N = `<strong class="mono">${n.toLocaleString()}</strong>`;
+      const end = more ? `${more}.` : (two ? (/\.$/.test(n2) ? '' : '.') : '.');
+      $('count').innerHTML = `<span>${two ? (mode === 'versus' ? `${N} trade${s}: <strong>${esc(n1)}</strong> for <strong>${esc(n2)}</strong>` : `${N} trade${s} with both <strong>${esc(n1)}</strong> and <strong>${esc(n2)}</strong>`)
+        : one.length ? `${N} trade${s} match${n === 1 ? 'es' : ''} “<strong>${esc(single)}</strong>”` : `${N} trade${s} match${n === 1 ? 'es' : ''}`}${end}</span>`;
+    } else {
+      $('count').textContent = two ? dot(`${n.toLocaleString()} trade${s}${mode === 'versus' ? `: ${n1} for ${n2}` : ` with both ${n1} and ${n2}`}${more}`)
+        : `${n.toLocaleString()} trade${s} match${n === 1 ? 'es' : ''}${more}.`;
+    }
+    const card = nl ? cardNew : cardClassic;
+    $('list').innerHTML = n ? out.slice(0, show).map(r => card(r, cls)).join('')
+      : alt ? `<div class="empty"><div>No trades with <strong>${esc(n1)}</strong> for <strong>${esc(n2)}</strong>${/\.$/.test(n2) ? '' : '.'}</div><div style="margin-top:4px"><strong class="mono">${alt}</strong> trade${alt === 1 ? ' has' : 's have'} both on the same side.</div><button type="button" id="switchToSameBtn" class="empty-cta">Show ${alt === 1 ? 'it' : `${alt} same-side trades`}</button></div>`
+      : `<div class="empty">${ROWS.length ? `No trades match. Try a wider time window or fewer filters${monthsLeft.length ? ', or load an older month below' : ''}.` : 'No trades saved yet.'}</div>`;
+    $('more').hidden = n <= show; $('older').hidden = !monthsLeft.length;
+    if (monthsLeft.length) $('older').textContent = `Load ${nl ? monthTxt(monthsLeft[0]) : monthsLeft[0]}`;
   }
   async function start() {
-    [IDX, NAMES] = await Promise.all([get('./data/trades/index.json'), get('./data/trades/names.json')]); NAMES = NAMES || {};
-    if (!IDX || !IDX.months) { $('sub').textContent = 'The trade log has not been built yet.'; render(); return; }
+    if (NL()) $('list').innerHTML = [45, 82, 66].map(() => '<div class="t" aria-hidden="true"><div class="skel-line" style="width:45%"></div><div class="skel-line" style="width:82%"></div><div class="skel-line" style="width:66%;margin-bottom:0"></div></div>').join('');
+    [IDX, NAMES] = await Promise.all([get('./data/trades/index.json'), get('./data/trades/names.json')]); NAMES = NAMES || {}; started = true;
+    Object.values(NAMES).forEach(v => { if (v && v[0]) NAME_OF[norm(v[0])] = v[0]; });
+    if (!IDX || !IDX.months) { renderHeader(); render(); return; }
     const ms = Object.keys(IDX.months).sort().reverse(); monthsLeft = ms.slice(2);
     await Promise.all(ms.slice(0, 2).map(loadMonth));
-    const up = new Date(IDX.updated.replace('Z', ':00Z')), age = (Date.now() - up) / 864e5;
-    $('sub').innerHTML = `${Number(IDX.trades).toLocaleString()} trades from ${Number(IDX.leagues).toLocaleString()} dynasty leagues. Updated ${esc(up.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }))}${age > 3 ? ` <b style="color:#b45309">(${Math.floor(age)} days ago: the daily job may be failing)</b>` : ''}.`;
+    renderHeader();
     $('names').innerHTML = Object.values(NAMES).map(n => n[0]).sort().filter((v, i, a) => v !== a[i - 1]).map(n => `<option value="${esc(n)}">`).join('');
-    const p = new URLSearchParams(location.search).get('q'); if (p) { $('q').value = p; $('fDays').value = ''; }   // a search that arrives by link looks at everything loaded
+    const p = new URLSearchParams(location.search), q1 = p.get('q'), q2 = p.get('q2');   // a search that arrives by link looks at everything loaded
+    if (q1 || q2) { if (q1) $('q').value = q1; if (q2) $('q2').value = q2; $('fDays').value = ''; }
+    if (p.get('mode') === 'same') mode = 'same';
     render();
   }
-  let tm; $('q').addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(() => { show = 60; render(); }, 120); });
-  ['fQb', 'fTep', 'fSize', 'fDays', 'fShape'].forEach(id => $(id).addEventListener('change', () => { show = 60; render(); }));
+  const again = () => { show = 60; render(); };
+  let tm; ['q', 'q2'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(again, 120); }));
+  FILTER_IDS.forEach(id => $(id).addEventListener('change', again));
+  $('qClear').addEventListener('click', () => { $('q').value = ''; $('q').focus(); again(); });
+  $('q2Clear').addEventListener('click', () => { $('q2').value = ''; $('q2').focus(); again(); });
+  $('swapBtn').addEventListener('click', () => { const a = $('q').value; $('q').value = $('q2').value; $('q2').value = a; again(); });
+  $('q2mode').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (b) { mode = b.dataset.mode; again(); } });
+  $('list').addEventListener('click', e => { if (e.target.closest('#switchToSameBtn')) { mode = 'same'; again(); } });
+  $('activeChips').addEventListener('click', e => {
+    const c = e.target.closest('[data-clear-filter]');
+    if (c) { $(c.dataset.clearFilter).value = DEF(c.dataset.clearFilter); again(); } else if (e.target.closest('[data-clear-all]')) { resetFilters(); again(); }
+  });
+  $('openFiltersBtn').addEventListener('click', () => openSheet(true));
+  ['closeSheetX', 'sheetDoneBtn'].forEach(id => $(id).addEventListener('click', () => openSheet(false)));
+  $('sheetResetBtn').addEventListener('click', () => { resetFilters(); again(); });
+  $('filterSheet').addEventListener('click', e => { if (e.target === $('filterSheet')) openSheet(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('filterSheet').hidden) openSheet(false); });
   $('more').addEventListener('click', () => { show += 60; render(); });
   $('older').addEventListener('click', async () => { const m = monthsLeft.shift(); if (m) { await loadMonth(m); if (+$('fDays').value > 0) $('fDays').value = ''; show = 60; render(); } });
+  let rz; window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(syncFilterMount, 100); });
+  window.addEventListener('storage', e => { if (e.key === 'dtc_look') setTimeout(() => { syncFilterMount(); renderHeader(); render(); }); });   // look switched in another tab or the hub
   if (new URLSearchParams(location.search).get('embed')) document.documentElement.classList.add('embed');
+  syncFilterMount();
   start();
 })();
 </script>
