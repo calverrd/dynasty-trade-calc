@@ -251,6 +251,8 @@
 
     // prospect list
     const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set() };
+    function inHub() { try { return window.self !== window.top; } catch (e) { return true; } }
+    window.addEventListener('storage', e => { if (e.key === 'dtc_look') setTimeout(render); });   // (Dec 8) the card button follows a look switch
     function detail(p) {
       const P = PM[p.pos], chip = (r, dim) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] ${dim ? 'text-slate-500' : ''}">${esc(r.n)} <span class="text-slate-400">'${String(r.yr).slice(2)}</span></span>`;
       let body = `<div class="text-[11px] text-slate-400">${esc(p.why || 'No model tier yet.')}</div>`;
@@ -258,7 +260,9 @@
         const grp = (lvl, title, cls) => { const xs = list.filter(r => hitsOf(P, r) === lvl); return xs.length ? `<div><div class="text-[11px] font-bold mb-1 ${cls}">${title} (${xs.length})</div><div class="flex flex-wrap gap-1">${xs.map(r => chip(r)).join('')}</div></div>` : ''; };
         const miss = list.filter(r => hitsOf(P, r) === 0);
         body = `<div class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Past <strong>${esc(p.mtier)}</strong> ${p.pos}s from finished classes (${list.length}), newest first. ${esc(p.why)}.</div><div class="space-y-2">${grp(2, `${hi}+ PPG season`, 'text-emerald-700 dark:text-emerald-300')}${grp(1, `${lo}+ but not ${hi}+`, 'text-amber-700 dark:text-amber-300')}${miss.length ? `<details><summary class="cursor-pointer text-[11px] font-bold text-rose-600 dark:text-rose-400">Never reached ${lo}+ (${miss.length})</summary><div class="flex flex-wrap gap-1 mt-1">${miss.map(r => chip(r, true)).join('')}</div></details>` : ''}</div>`; }
-      return `<tr data-detail="${esc(p.n)}" class="bg-slate-50 dark:bg-slate-800/40"><td colspan="5" class="px-3 py-3">${body}</td></tr>`;
+      // (Dec 8) New look inside the hub: open the hub's player card (same odds and tier as this row)
+      const card = inHub() && document.documentElement.classList.contains('nl') ? `<button type="button" data-pcard="${esc(p.n)}" class="mt-3 min-h-[44px] px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Player card →</button>` : '';
+      return `<tr data-detail="${esc(p.n)}" class="bg-slate-50 dark:bg-slate-800/40"><td colspan="5" class="px-3 py-3">${body}${card}</td></tr>`;
     }
     function recompute() { computeDC(); D.pros.forEach(model); }
     const tierSel = document.getElementById('tierf');
@@ -377,6 +381,8 @@
     }));
     tsel.addEventListener('change', e => { st.type = e.target.value; st.edit = null; st.frozen = null; render(); });
     document.getElementById('rows').addEventListener('click', e => {
+      const pc = e.target.closest('[data-pcard]');
+      if (pc) { e.stopPropagation(); const p = byName(pc.dataset.pcard); if (p) { try { window.parent.postMessage({ type: 'dtc-open-player', name: p.n, pos: p.pos, yr: p.yr, hit: p.hit, second: p.second, tier: p.mtier, why: p.why }, location.origin); } catch (err) { /* not in the hub */ } } return; }
       const eb = e.target.closest('[data-edit]');
       if (eb) { e.stopPropagation(); st.edit === eb.dataset.edit ? closeEditor(false) : (st.edit && closeEditor(false), openEditor(eb.dataset.edit)); return; }
       const rb = e.target.closest('[data-reset]');

@@ -616,6 +616,9 @@
     font-weight: 600;
     color: var(--ink);
   }
+  /* (Dec 8) inside the hub: a player's name opens the hub's player card (a 44 px tap area, same look as the name) */
+  html.nl button.a-card { font: inherit; font-weight: 600; color: var(--ink); background: none; border: 0; padding: 12px 0; margin: -12px 0; text-align: left; cursor: pointer; }
+  html.nl button.a-card:hover { text-decoration: underline; }
   html.nl .a-name.is-mono {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 13.5px;
@@ -944,11 +947,12 @@
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const monthTxt = m => { const [y, mo] = String(m).split('-'); return MON[+mo - 1] ? `${MON[+mo - 1]} ${y}` : m; };   // "2026-11" -> "Nov 2026"
   let IDX = null, NAMES = {}, NAME_OF = {}, ROWS = [], loaded = new Set(), monthsLeft = [], show = 60, started = false, mode = 'versus', allLoad = null;
+  const IN_HUB = (() => { try { return window.self !== window.top && !!new URLSearchParams(location.search).get('embed'); } catch (e) { return false; } })();   // (Dec 8) names open the hub's card
   const get = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const pName = id => (NAMES[id] ? NAMES[id][0] : '#' + id);
   const pickTxt = k => { const [y, r] = String(k).split('.'); return `${y} ${ORD[+r] || r + 'th'}`; };
   // one asset: txt + sm (Classic line), pos / tm / kind (New look row), key (search)
-  const assets = s => s[0].map(id => { const n = NAMES[id] || []; return { txt: pName(id), sm: n.length ? [n[1], n[2]].filter(Boolean).join(' · ') : '', pos: n[1] || '', tm: n[2] || '', kind: 'p', key: norm(pName(id)) }; })
+  const assets = s => s[0].map(id => { const n = NAMES[id] || []; return { id, txt: pName(id), sm: n.length ? [n[1], n[2]].filter(Boolean).join(' · ') : '', pos: n[1] || '', tm: n[2] || '', kind: 'p', key: norm(pName(id)) }; })
     .concat(s[1].map(k => ({ txt: pickTxt(k), sm: 'pick', pos: 'PICK', tm: 'pick', kind: 'pick', key: norm(pickTxt(k)) })),
       s[2] ? [{ txt: `$${s[2]} FAAB`, sm: '', pos: 'FAAB', tm: '', kind: 'faab', key: 'faab' }] : []);
   async function loadMonth(m) {
@@ -1031,7 +1035,7 @@
     const chips = [[r.qb === 2 ? 'Superflex' : '1QB', r.qb === 2 ? 'chip chip-sf' : 'chip chip-key'], [`${r.teams} teams`, 'chip chip-key'],
       r.tep > 0 ? [`TE +${r.tep}`, 'chip chip-tep'] : null, [pprTxt(r), 'chip'], r.bb ? ['Best ball', 'chip'] : null].filter(Boolean);
     const side = (s, i) => `<div class="side"><b>Team ${String.fromCharCode(65 + i)} received</b>${s.length ? s.map(a =>
-      `<span class="a${cls(a)}">${a.pos ? `<span class="pos pos-${esc(a.pos)}">${esc(a.pos)}</span>` : ''}<span class="a-name${a.kind === 'p' ? '' : ' is-mono'}">${esc(a.txt)}</span>${a.tm ? `<small>${esc(a.tm)}</small>` : ''}</span>`).join('') : '<span class="a"><small>nothing</small></span>'}</div>`;
+      `<span class="a${cls(a)}">${a.pos ? `<span class="pos pos-${esc(a.pos)}">${esc(a.pos)}</span>` : ''}${a.kind === 'p' && IN_HUB && NAMES[a.id] ? `<button type="button" class="a-name a-card" data-psid="${esc(a.id)}" aria-label="${esc(a.txt)}: open his player card">${esc(a.txt)}</button>` : `<span class="a-name${a.kind === 'p' ? '' : ' is-mono'}">${esc(a.txt)}</span>`}${a.tm ? `<small>${esc(a.tm)}</small>` : ''}</span>`).join('') : '<span class="a"><small>nothing</small></span>'}</div>`;
     const two = r.sides.length === 2;
     return `<article class="t"><div class="meta"><span class="meta-date">${esc(dateTxt(r))}</span>${chips.map(([t, c]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div><div class="sides${two ? ' two' : ''}">${two
       ? `${side(r.sides[0], 0)}<div class="vs-sep" aria-hidden="true"><span class="vs-icon">&#8644;</span></div>${side(r.sides[1], 1)}` : r.sides.map(side).join('')}</div></article>`;
@@ -1094,6 +1098,10 @@
     $('names').innerHTML = Object.values(NAMES).map(n => n[0]).sort().filter((v, i, a) => v !== a[i - 1]).map(n => `<option value="${esc(n)}">`).join('');
     const p = new URLSearchParams(location.search), q1 = p.get('q'), q2 = p.get('q2');   // a search that arrives by link looks at everything loaded
     if (q1 || q2) { if (q1) $('q').value = q1; if (q2) $('q2').value = q2; $('fDays').value = ''; }
+    // (Dec 8) the hub's player card: pid = his Sleeper id (searched under this log's own spelling of his name), all = every
+    // month, so the list matches the card's "in N logged trades"
+    const pid = p.get('pid'); if (pid && NAMES[pid] && NAMES[pid][0]) { $('q').value = NAMES[pid][0]; $('fDays').value = ''; }
+    if (p.get('all') && monthsLeft.length) { $('fDays').value = ''; allLoad = Promise.all(monthsLeft.splice(0).map(loadMonth)).then(() => { allLoad = 'done'; render(); }); }
     if (p.get('mode') === 'same') mode = 'same';
     render();
   }
@@ -1104,7 +1112,11 @@
   $('q2Clear').addEventListener('click', () => { $('q2').value = ''; $('q2').focus(); again(); });
   $('swapBtn').addEventListener('click', () => { const a = $('q').value; $('q').value = $('q2').value; $('q2').value = a; again(); });
   $('q2mode').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (b) { mode = b.dataset.mode; again(); } });
-  $('list').addEventListener('click', e => { if (e.target.closest('#switchToSameBtn')) { mode = 'same'; again(); } });
+  $('list').addEventListener('click', e => {
+    if (e.target.closest('#switchToSameBtn')) { mode = 'same'; again(); return; }
+    const pc = e.target.closest('[data-psid]');   // (Dec 8) the hub opens his player card
+    if (pc && NAMES[pc.dataset.psid]) { const n = NAMES[pc.dataset.psid]; try { window.parent.postMessage({ type: 'dtc-open-player', sid: pc.dataset.psid, name: n[0], pos: n[1] || '' }, location.origin); } catch (err) { /* not in the hub */ } }
+  });
   $('activeChips').addEventListener('click', e => {
     const c = e.target.closest('[data-clear-filter]');
     if (c) { $(c.dataset.clearFilter).value = DEF(c.dataset.clearFilter); again(); } else if (e.target.closest('[data-clear-all]')) { resetFilters(); again(); }

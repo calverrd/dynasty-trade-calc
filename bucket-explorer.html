@@ -2943,11 +2943,17 @@
       if (pl) { const pid = pl.dataset.bmPlayer || pl.dataset.playerId; closeBucketModal(false); openPlayerModal(pid, true); }
     });
     document.getElementById('bucketModalClose').addEventListener('click', () => closeBucketModal());
+    window.addEventListener('message', e => { if (e.origin === location.origin && e.data && e.data.type === 'dtc-open-player-miss' && e.data.ref) openPlayerModal(e.data.ref, true, true); });
     document.addEventListener('keydown', e => { if (e.key === 'Escape' && bm.id && !state.modalPlayerId) closeBucketModal(); });
 
-    function openPlayerModal(playerId, resetSubTab = true) {
+    function openPlayerModal(playerId, resetSubTab = true, here = false) {
       const p = PLAYER_BY_ID.get(playerId);
       if (!p) return;
+      // (Dec 8) New look inside the hub: the hub's one player card; the hub sends back dtc-open-player-miss when it has no
+      // card for him (classes before the model's 2011 start), and this page's own card opens. Opened on its own: own card.
+      if (!here && document.documentElement.classList.contains('nl') && window.parent !== window) {
+        try { window.parent.postMessage({ type: 'dtc-open-player', name: p.name, pos: p.pos, yr: p.year, ref: playerId }, location.origin); return; } catch (e) { /* fall through to this page's card */ }
+      }
       const b = BUCKET_BY_ID.get(p.bucketId);
       if (!b) return;
 
