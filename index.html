@@ -170,6 +170,18 @@
     html.dark #pmn .pmn-tile { background: #171b21; border-color: #262b33; }
     #pmn .pmn-lbl { font-size: 10px; line-height: 1.3; text-transform: uppercase; letter-spacing: .05em; font-weight: 700; color: #697480; }
     html.dark #pmn .pmn-lbl { color: #98a3af; }
+    #pmn .pmn-head { box-shadow: inset 0 0 0 2px #2563eb; }
+    html.dark #pmn .pmn-head { box-shadow: inset 0 0 0 2px #60a5fa; }
+    /* seasons at a PPG level: 0 = the heatmap red, then greens that darken with each season (7+ darkest); text 4.5:1+ */
+    #pmn .pmn-s0 { background: rgb(230,124,115); color: #111827; }
+    #pmn .pmn-s1 { background: #c6ead0; color: #111827; } #pmn .pmn-s2 { background: #a3d6b7; color: #111827; }
+    #pmn .pmn-s3 { background: #7fc09d; color: #111827; } #pmn .pmn-s4 { background: #5aa983; color: #111827; }
+    #pmn .pmn-s5 { background: #2e7d5b; color: #fff; } #pmn .pmn-s6 { background: #1d6a4b; color: #fff; } #pmn .pmn-s7 { background: #0b5a3d; color: #fff; }
+    html.dark #pmn .pmn-s0 { background: rgba(230,124,115,.34); color: #f3f4f6; }
+    html.dark #pmn .pmn-s1 { background: rgba(4,120,87,.22); color: #f3f4f6; } html.dark #pmn .pmn-s2 { background: rgba(4,120,87,.34); color: #f3f4f6; }
+    html.dark #pmn .pmn-s3 { background: rgba(4,120,87,.46); color: #f3f4f6; } html.dark #pmn .pmn-s4 { background: rgba(4,120,87,.58); color: #f3f4f6; }
+    html.dark #pmn .pmn-s5 { background: rgba(4,120,87,.70); color: #f3f4f6; } html.dark #pmn .pmn-s6 { background: rgba(4,120,87,.82); color: #f3f4f6; }
+    html.dark #pmn .pmn-s7 { background: rgba(4,120,87,.94); color: #f3f4f6; }
     #pmn .pmn-mono { font-family: 'JetBrains Mono', ui-monospace, monospace; font-variant-numeric: tabular-nums; }
     #pmn details > summary { list-style: none; cursor: pointer; }
     #pmn details > summary::-webkit-details-marker { display: none; }
@@ -186,6 +198,10 @@
     #pmnStatsWrap table :is(th, td):nth-child(2) { left: 52px; width: 52px; min-width: 52px; max-width: 52px; }
     #pmnStatsWrap table :is(th, td):nth-child(3) { left: 104px; width: 56px; min-width: 56px; max-width: 56px; box-shadow: inset -1px 0 #e3e6eb; }
     html.dark #pmnStatsWrap table :is(th, td):nth-child(3) { box-shadow: inset -1px 0 #262b33; }
+    /* (Dec 8) a pinned heat cell (Pts) keeps its heat color; dark mode layers the translucent heat over the card color so
+       the columns scrolling under it stay hidden */
+    #pmnStatsWrap table :is(th, td):nth-child(-n+3)[data-heat] { background: rgb(var(--hc)); }
+    html.dark #pmnStatsWrap table :is(th, td):nth-child(-n+3)[data-heat] { background: linear-gradient(rgba(var(--hc), .34), rgba(var(--hc), .34)), var(--pmn-card); }
     html.nl #toast { z-index: 70; }
     /* phone rows: two lines, details in place */
     html.nl .cm-row { padding: 8px 12px; border-top: 1px solid #e9ecf0; }
@@ -767,34 +783,28 @@
       </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells — one list:</strong> every backtested signal on the site (WR BUY, Year 2 JUMPED, CHEAP / PRICEY, SELL NOW / SELL WINDOW) with each player's odds of 12+ and 14+ PPG and his class average. Buys are on other rosters, sells on yours; tick Whole league to see everyone. Open "What each signal is worth" for the backtest numbers.</li><li><strong>Risers and Fallers:</strong> the biggest recent value moves on rostered players in your league.</li><li><strong>Injury fill-ins (top):</strong> which starters are out and who replaces them (your bench, the next man up on the depth chart, or the best free agents). For playoff matchups, see Stats → Schedule Edge.</li><li><strong>Depth Charts:</strong> every team's QB, RB, WR and TE depth chart, colored by who rosters each player, so open backups and handcuffs stand out. 🧲 marks a free-agent RB2 behind an injured or aging starter, worth a bench spot before the starter goes down.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells:</strong> one card per signal that held up when we re-tested everything on past seasons: role risers to buy, age sells, running-cold players to sell, running-hot players to hold, and the young players whose odds moved. Each card shows its record. Open "How each card was tested" for the numbers and what was retired.</li><li><strong>Risers and Fallers:</strong> the biggest recent value moves on rostered players in your league.</li><li><strong>Injury fill-ins (top):</strong> which starters are out and who replaces them (your bench, the next man up on the depth chart, or the best free agents). For playoff matchups, see Stats → Schedule Edge.</li><li><strong>Depth Charts:</strong> every team's QB, RB, WR and TE depth chart, colored by who rosters each player, so open backups and handcuffs stand out. 🧲 marks a free-agent RB2 behind an injured or aging starter, worth a bench spot before the starter goes down.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
       </details>
       <!-- Injury fill-in alert (synced leagues): starters who are Out / IR / PUP / suspended, their backup, best free agents -->
       <div id="scoutInjury" class="hidden"></div>
-      <!-- Buys & sells: every backtested signal on the site in one list, with each player's odds -->
+      <!-- Buys & sells (Dec 8 rebuild): one card per signal that held up in the Scout re-tests, each with its record -->
       <div id="scoutBuys" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3 scroll-mt-14">
-        <div class="flex flex-wrap items-start justify-between gap-2">
-          <div>
-            <h2 class="text-sm sm:text-base font-bold">📋 Buys &amp; sells — one list</h2>
-            <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Only signals that held up in our backtests, each with the player's odds: rookies' chance of a 12+ / 14+ PPG season (WR &amp; RB in Years 1–3, TE any season), veterans' chance of 12+ PPG again next season. Buys are on other rosters or free agents, sells are on your roster.</p>
-          </div>
-          <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#5d6672] dark:text-[#98a2ae] cursor-pointer"><input id="bsAll" type="checkbox" class="accent-blue-600"> Whole league</label>
+        <div>
+          <h2 class="text-sm sm:text-base font-bold">📋 Buys &amp; sells</h2>
+          <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">One card per signal that held up when we re-tested everything on past seasons (Dec 2026). Each card says what it predicts, over what stretch, and how it has done. Suggested shows buys from other rosters and free agents, and sells and holds from your roster.</p>
         </div>
-        <div id="buySellBox" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></div>
-        <details class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><summary class="cursor-pointer font-semibold">What each signal is worth (backtests)</summary>
+        <div id="buySellBox" class="grid grid-cols-1 lg:grid-cols-2 gap-3"></div>
+        <details class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><summary class="cursor-pointer font-semibold">How each card was tested, and what was retired</summary>
           <ul class="list-disc pl-5 mt-1.5 space-y-1 leading-relaxed">
-            <li><strong>WR BUY</strong> (role ahead of points: usage 15+, PPG under 10): 13 of 21 historical BUYs reached 12+ PPG, against about 7 of 21 rookies with the same early PPG.</li>
-            <li><strong>BREAKOUT</strong> (WRs drafted in rounds 1–2, Years 1–3 by draft year, 60%+ snaps and 18%+ target share this season, under 12 standard-PPR PPG; 4+ games): flagged as of Week 4, 8, 12 or 17, 48–52% scored 12+ PPR a game the next season in 2018–2024 (players who missed time or lost the job count as misses), and about 1 in 3 scored 14+. At 8+ PPR PPG = Solid move; under 8 = Worth a look (2–3 such players per checkpoint, none hit). The same usage from round 3+ picks: 12–22%; all young full-time WRs: about 20%. Within two seasons: 14 of 22 (64%), against 19% for other young starters. A dip under 18% in the last 4 weeks didn't lower the odds. Draft slot inside rounds 1–2, Profile Bucket, size, draft age, breakout age, rookie vs Year 2–3 and an overlapping WR BUY added nothing measurable (every split 44–62% on 8–15 players). Odds are for next season, so it's a dynasty buy, not a lineup move.</li>
-            <li><strong>Y2 JUMPED</strong> (second-year usage jump): 79% of RBs, 31% of WRs, 33% of TEs went on to a 12+ season.</li>
-            <li><strong>When CHEAP / PRICEY show</strong>: Weeks 5–8 only. The backtest set them at Week 5 against Week 5 prices and found no edge by Week 9; later in the season the market has priced what happened since Week 4 (Nov 26 check: 5 of the 6 flags still showing in Week 12 were contradicted by Weeks 5–11 usage).</li>
-            <li><strong>PRICEY</strong> (KTC ranks him far above his odds, Weeks 1–4): the strongest market signal we have. Rerun Nov 26 on 2020–2025 rookies: all 5 PRICEY rookies under the live rule lost value against similar rookies (median −60% at 12 months); with a looser cutoff, 17 PRICEY rookies trailed by 56% at 12 months (95% range −72% to −31%).</li>
-            <li><strong>CHEAP</strong> (KTC ranks him far below his odds, Weeks 1–4): worth a look, not a buy call. On average CHEAP rookies gained (+53% at 12 months), but the range runs from −29% to +253%: big hits (Puka Nacua, Chase Claypool) and busts. Nearly every CHEAP flag is a 3rd-round-or-later pick, so draft round doesn't separate them.</li>
-            <li><strong>KTC + FC agree / KTC only</strong>: the CHEAP / PRICEY rule run again on FantasyCalc values. A flag that holds on both is ranked a little higher; the daily signal log will show whether consensus flags do better.</li>
-            <li><strong>Ask price on SELL rows</strong>: FantasyCalc values come from completed trades and price most flagged veterans above KTC (12 of 15 on Nov 26), so the higher of the two is shown as your asking price.</li>
-            <li><strong>Contender / rebuild tilt</strong>: your team's League-tab tag reorders the lists (rebuilders: aging veterans first in Sell; contenders: this-season scorers tagged Act now in Buy, SELL WINDOW players down in Sell). Buy is always ordered best bet to hit first: each player's own 12+ odds, highest first (rows without odds last). A player with two buy tags gets no bonus: in the backtests a second tag didn't raise the odds. Nothing is hidden.</li>
-            <li><strong>SELL NOW / SELL WINDOW</strong> (age curve, 2015–2024): veterans with 12+ PPG at that position, age and PPG level; the % is how many posted 12+ again the next season.</li>
-            <li><strong>MIXED</strong>: a player with both a buy and a sell signal (for example a WR BUY whose KTC price is already PRICEY) shows in both lists with this tag. PRICEY is the better-tested of the two.</li>
-            <li><strong>Act now / Solid move / Worth a look</strong>: urgency tiers, not a score. Act now = the best-tested sell signals (PRICEY with KTC + FC agreeing, SELL NOW, SELL WINDOW when rebuilding) and, for contenders, WR BUY / Y2 JUMPED players already scoring 12+ this season. Solid move = the other WR BUY / Y2 JUMPED buys, PRICEY on KTC only, SELL WINDOW when not rebuilding. Worth a look = CHEAP and MIXED. Each row keeps its own odds and backtest numbers. The retired Sell-High / Buy-Low radars were never backtested.</li>
+            <li><strong>Trade value test</strong> (the Weekly Report cards): every recap week 5–13 of 2020–2025, each flagged player's DynastyProcess value from the first update after that week, six weeks and six months later, against players of the same position, age within 2 years and value within 25% who weren't flagged. Points numbers are the report's own grading, 2016–2025, which we rebuilt independently and matched.</li>
+            <li><strong>Buy · role risers</strong>: values beat similar players by about 20% over six weeks and 42% over six months, in both halves (2020–22, 2023–25) and at RB and WR, borrowed roles included (their values rose too). The market is slow to price a role change.</li>
+            <li><strong>Hold · running hot</strong>: the report used to call this the sell-high list. Their points do dip (72% scored less, but so did 66% of players scoring as much), while their values kept rising (+8% over six weeks, +16% over six months, both halves). So it's a hold, not a sell.</li>
+            <li><strong>Sell-lean · running cold</strong>: values kept sliding (−8% over six weeks, both halves); the points barely bounce (50% scored more).</li>
+            <li><strong>Role fallers</strong> are not a card: their values were already priced (−4% over six weeks, even by six months).</li>
+            <li><strong>Sell · age</strong> (SELL NOW / SELL WINDOW, 2015–2024 table; ask price = the higher of FantasyCalc and KTC, since trades price most of them above KTC): kept as is. The 2025 flags checked against 2026 so far did better than the table expected; it gets refit after Week 18.</li>
+            <li><strong>Young players · live odds</strong>: the Year 2–3 model's odds are well calibrated, but the market prices them about right (no edge from the odds-vs-price gap, 2020–25) and a rising line adds nothing beyond the odds, so this card is information only.</li>
+            <li><strong>Retired Dec 8, 2026</strong>, none beat the odds the site already shows (out of sample, both halves) or similar-priced classmates on value: <strong>WR BUY</strong> (BUYs hit 4 times against 6.0 expected from the odds; value +4% vs classmates, untagged classmates +8%), <strong>Y2 JUMPED</strong> (no gain over his rookie-end odds plus Year 2 PPG; value +29% vs classmates but 0% in 2023–25), <strong>BREAKOUT</strong> (15 hits against 18.3 expected; value range included zero), <strong>CHEAP / PRICEY</strong> (the tags the site showed: CHEAP +4% at 12 months and its players hit less often than unflagged ones; on the Year 2–3 odds the edge was all 2020–22) and the card's <strong>Priced high / Priced low</strong> labels (the same odds-vs-price idea after Week 8, where no edge showed). Their old records (e.g. 13 of 21 BUYs hit) were real but described players the odds already rated highly.</li>
+            <li><strong>Candidate for January</strong>: rookie WRs whose odds rose after Game 8 gained value over the next year (2020–24, both halves). It shows only if it passes a fresh check.</li>
           </ul>
         </details>
       </div>
@@ -894,7 +904,7 @@
         <div class="rok-odds px-2 pb-2" data-pos="WR"></div>
       </details>
       <details class="rok-legacy bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl" data-frame="rookies-frame">
-        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, PRICEY / CHEAP, weekly table</span></summary>
+        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, weekly table</span></summary>
         <iframe id="rookies-frame" data-src="./rookie-wr-tracker.html" title="Rookie WR Weeks 1-4 Tracker"
           class="w-full border-0 rounded-b-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
       </details>
@@ -908,7 +918,7 @@
         <div class="rok-odds px-2 pb-2" data-pos="RB"></div>
       </details>
       <details class="rok-legacy bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl" data-frame="rbs-frame">
-        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, PRICEY / CHEAP, weekly table</span></summary>
+        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, weekly table</span></summary>
         <iframe id="rbs-frame" data-src="./rookie-rb-tracker.html" title="Rookie RB Usage Tracker"
           class="w-full border-0 rounded-b-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
       </details>
@@ -944,7 +954,7 @@
         <div class="rok-odds px-2 pb-2" data-pos="TE"></div>
       </details>
       <details class="rok-legacy bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl" data-frame="tes-frame">
-        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, PRICEY / CHEAP, weekly table</span></summary>
+        <summary class="cursor-pointer px-4 py-3 text-xs sm:text-sm font-bold">Legacy Week 4 / Week 8 tracker (Model B, frozen until Jan 11) <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">· tags, weekly table</span></summary>
         <iframe id="tes-frame" data-src="./rookie-te-tracker.html" title="Rookie TE Usage Tracker"
           class="w-full border-0 rounded-b-xl" style="min-height: calc(100vh - 140px); height: 1400px;"></iframe>
       </details>
@@ -1006,7 +1016,6 @@
       <div id="aboutBadges" class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2 text-xs sm:text-sm">
         <h3 class="font-extrabold">Badges</h3>
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5 text-[11px] sm:text-xs">
-          <div><dt class="inline font-bold">PRICEY / CHEAP</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">KTC ranks a rookie far above / below his odds; shown Weeks 5–8 only.</dd></div>
           <div><dt class="inline font-bold">Mixed market</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">KTC and FC disagree on the deal by more than 20 points.</dd></div>
           <div><dt class="inline font-bold text-amber-700 dark:text-amber-300">Amber split</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">KTC (crowd) higher than FC.</dd></div>
           <div><dt class="inline font-bold text-sky-700 dark:text-sky-300">Blue split</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">FC (completed trades) higher than KTC.</dd></div>
@@ -1022,7 +1031,7 @@
           <li>No manager tendencies: it can't know who overpays, who won't trade, or who wants what.</li>
           <li>Weekly Out / Questionable players still count in lineups; only long-term IR / PUP / NFI / Sus are dropped.</li>
           <li>Trade History grades past deals at today's values, so it carries hindsight.</li>
-          <li>Jan 11 (after Week 18): replace CHEAP / PRICEY cutoffs with a continuous odds-vs-market gap for the early-season window only (Dec 1 pre-check, 2020–2025, rookies valued 1,000+: Spearman +0.57 with the 12-month value change after Week 4, +0.20 after Week 8, about 0 by Weeks 12–16), checked against the 2026 signal log; also test whether a late-season WR odds window revives it.</li>
+          <li>October 2027: re-test the retired CHEAP / PRICEY idea (odds vs price) on the Year 2–3 odds once the 2026 class's Week 5 flags have 12 months of prices.</li>
           <li>Jan 11: re-test season-long RB xFP/G in Model B with 2026 added (Dec 1 pre-check: AUC 0.83 → 0.86, one win in ~40 comparisons).</li>
           <li>Jan 11: next-draft pick aging: separate the November-to-draft-day rise (about +22% for 1sts in 1QB and superflex alike) from 2-year retention. No separate 1QB curve needed.</li>
           <li>Jan 11: daily BREAKOUT logging in the signal log; refresh 2027 Prospects / Draft Board once underclassmen declare (mid-January).</li>
@@ -1713,7 +1722,8 @@
           [normName(r.n), aliasKey(r.n)].forEach(k => { if (!by[k] || by[k].yr < r.yr) by[k] = r; });
           // (Dec 8) the New look card: tier rows, and retired players / prospects (draft slot, size, second-mark odds)
           const g = k => (ix(k) >= 0 ? a[ix(k)] : null);
-          Object.assign(r, { rated: r.up != null || r.yr <= lcs, b2s: g('b2s'), pk: g('pk'), rd: g('rd'), rk: g('rk'), ht: g('ht'), wt: g('wt'), odds2: g(pos === 'WR' ? 'p12' : 'p2') });
+          Object.assign(r, { rated: r.up != null || r.yr <= lcs, b2s: g('b2s'), pk: g('pk'), rd: g('rd'), rk: g('rk'), ht: g('ht'), wt: g('wt'), odds2: g(pos === 'WR' ? 'p12' : 'p2'),
+            ep: g('ep'), bd: g('bd'), bsp: g('bsp'), bo: g('bo'), ed: g('ed'), rs: g('rs'), ms: g('ms'), cs: g('cs'), ty: g('ty') });   // + the statistical comps' inputs; QB type
           rows.push(r);
           if (!(r.up != null || r.yr <= lcs)) return;   // rated: a finished NFL season (same rule as Profile Buckets)
           const t = tiers[r.tier] || (tiers[r.tier] = { n: 0, hit: 0, starter: 0 });
@@ -2168,6 +2178,13 @@
       if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`;
     }
 
+    // a player in the current values by Sleeper id, else by name (+ position, + draft class when sent: an older player with
+    // a current player's name)
+    function playerByRef(d) {
+      const k = keyName(d.name), sameYr = q => { if (!d.yr) return true; const m = modelRow(q); return !m || m.r.yr === d.yr; };
+      return (d.sid && P.find(q => q && !q.pick && !q.alt && String(q.sleeperId || '') === String(d.sid)))
+        || P.find(q => q && !q.pick && !q.alt && (!d.pos || q.pos === d.pos) && keyName(q.name) === k && sameYr(q)) || null;
+    }
     // Player popup → Profile Buckets: open one bucket's detail in the buckets frame (sent now if loaded, else on 'dtc-ready')
     let PENDING_BUCKET = null, BUCKETS_READY = false;
     function sendPendingBucket() {
@@ -2195,9 +2212,7 @@
       if (e.data.type === 'dtc-open-player') {   // ⓘ next to a rookie tracker name: the same player card as the Trade Chart
         // (Dec 8) also Profile Buckets, Prospects and the Trade Log (New look): by Sleeper id when sent, the draft class must
         // match when sent (an older player with a current player's name), and a model-only card when the values lack him
-        const d = e.data, k = keyName(d.name), sameYr = q => { if (!d.yr) return true; const m = modelRow(q); return !m || m.r.yr === d.yr; };
-        const p = (d.sid && P.find(q => q && !q.pick && !q.alt && String(q.sleeperId || '') === String(d.sid)))
-          || P.find(q => q && !q.pick && !q.alt && (!d.pos || q.pos === d.pos) && keyName(q.name) === k && sameYr(q));
+        const d = e.data, p = playerByRef(d);
         if (p) { openPlayerModal(p.id); return; }
         if (NLON() && d.pos && openModelCard(d)) return;
         if (d.ref && e.source) { try { e.source.postMessage({ type: 'dtc-open-player-miss', ref: d.ref }, location.origin); return; } catch (err) { /* toast below */ } }   // Profile Buckets opens its own card
@@ -3739,6 +3754,49 @@
       renderPmStats(x);
       document.getElementById('playerModal')?.classList.remove('hidden');
     }
+    // (Dec 8) New look card, Stats tab: the Stats tab's colors and its Role Forecast (Usage) column. Same rules as
+    // renderStats in its Season view at his position: a number's percentile within his position among that season's
+    // players with 3+ games (heat-flagged columns, PPG, and counting totals by their per-game rate); a single game against
+    // the same pool when he played 20%+ of snaps (the Stats tab's week-by-week log). Pools cached per season / position /
+    // scoring. Classic's card is unchanged.
+    const PMN_ST_HEAT = new Map(), PMN_TOT = { car: 1, ry: 1, rtd: 1, tgt: 1, rec: 1, cy: 1, ctd: 1, td: 1, py: 1, ptd: 1, int: -1, cmpatt: 1 };
+    const pmnTotKey = c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg';
+    const pmnHeatOk = (a, k) => { const v = a[k]; return k === 'epag' ? Number.isFinite(v) && v !== 0 : k === 'int_pg' ? a.att > 0 && v >= 0 : v > 0; };
+    function pmnStatsHeat(F, sc, pos, cols) {
+      if (!['QB', 'RB', 'WR', 'TE'].includes(pos)) return null;
+      const keys = ['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...cols.filter(c => PMN_TOT[c[0]]).map(pmnTotKey)];
+      const ck = `${F.season}|${F.weeks}|${pos}|${keys.join(',')}|${JSON.stringify(sc)}`;
+      let pct = PMN_ST_HEAT.get(ck);
+      if (!pct) {
+        const pool = [];
+        F.players.forEach(pl => {
+          const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null;
+          if (((vp && ['QB', 'RB', 'WR', 'TE'].includes(vp.pos)) ? vp.pos : pl.pos) !== pos) return;
+          const rows = pl.rows.filter(r => r.w >= 1 && r.w <= F.weeks);
+          if (rows.length) pool.push(statsAgg(pl, rows, sc, pos));
+        });
+        pct = {};
+        keys.forEach(k => { pct[k] = pool.filter(a => a.g >= 3 && pmnHeatOk(a, k)).map(a => a[k]).sort((x, y) => x - y); });
+        PMN_ST_HEAT.set(ck, pct);
+      }
+      const heat = (a, k) => {
+        const vals = pct[k], v = a[k];
+        if (!(a.g >= 3) || !vals || vals.length < 5 || !pmnHeatOk(a, k)) return '';
+        let lo = 0; while (lo < vals.length && vals[lo] < v) lo++;
+        let hi = lo; while (hi < vals.length && vals[hi] <= v) hi++;
+        let t = vals.length > 1 ? ((lo + hi - 1) / 2) / (vals.length - 1) : 0.5;
+        if (k === 'int_pg') t = 1 - t;   // fewer INTs is better
+        return ` data-heat${heatStyle(t)}`;
+      };
+      const game = (a, k) => ((a.snpp >= 20 || (!a.snpp && a.g)) ? heat({ ...a, g: 3, snpp: Math.max(a.snpp, 20) }, k) : '');
+      // a season line (the Total row, a career row): the same cells the Stats tab colors, totals with their per-game rate
+      const line = (a, c) => (c[3] ? heat(a, c[0]) : PMN_TOT[c[0]] ? heat(a, pmnTotKey(c)) + (a.g ? ` title="${(a[pmnTotKey(c)] || 0).toFixed(1)} per game"` : '') : '');
+      return { heat, game, line };
+    }
+    // the card's columns: Role Forecast (RB / WR / TE) and xFP/G first, next to points, as on the Stats tab
+    const pmnStatsCols = (cols, pos) => [...(['RB', 'WR', 'TE'].includes(pos) ? [['usage', 'Role Fcst', USAGE_TIP, 1]] : []), ...cols.filter(c => c[0] === 'xfpg'), ...cols.filter(c => c[0] !== 'xfpg')];
+    const pmnUsageVal = a => (a.usage == null ? '—' : `${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal opacity-75">${a.usageProj.toFixed(1)}</span>`);
+    const pmnUsageTip = a => (a.usage == null ? '' : ` title="${esc(`Role Forecast ${Math.round(a.usage)}: his role and scoring so far point to about ${a.usageProj.toFixed(1)} PPR PPG over the next four games (he's at ${a.uppr.toFixed(1)} PPR so far in this window)`)}"`);
     function renderPmStats(p) {
       const box = document.getElementById(NLON() ? 'pmnStatsWrap' : 'pmStatsWrap');
       if (!box || !p) return;
@@ -3751,27 +3809,32 @@
       const pills = `<div class="flex flex-wrap gap-1 text-xs">${seasons.map(y => `<button type="button" data-pmseason="${y}" class="px-2 py-1 rounded-md border border-[#d6dbe3] dark:border-[#2e3540] font-semibold cursor-pointer ${sel === y ? 'bg-blue-600 text-white border-blue-600' : 'bg-[#f6f7f9] dark:bg-[#0f1216]'}">${y}</button>`).join('')}<button type="button" data-pmseason="career" class="px-2 py-1 rounded-md border border-[#d6dbe3] dark:border-[#2e3540] font-semibold cursor-pointer ${sel === 'career' ? 'bg-blue-600 text-white border-blue-600' : 'bg-[#f6f7f9] dark:bg-[#0f1216]'}">Career</button></div>`;
       const th = 'px-2 py-1 text-right', tbl = (head, body) => `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="text-[11px] w-max min-w-full"><thead><tr class="text-[10px] uppercase ${MUTED} bg-[#f6f7f9] dark:bg-[#0f1216]">${head}</tr></thead><tbody>${body}</tbody></table></div>`;
       const colsFor = F => { const hasR = F.players.some(pl => pl.rows.some(r => r.rt > 0)); return [...(ST_COLS[pos] || ST_COLS.ALL), ...(['WR', 'TE', 'RB'].includes(pos) ? (hasR ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])]; };
-      const foot = `<div class="text-[10px] ${MUTED}">Regular season, nflverse · points in ${owners.length ? 'your league\'s' : 'standard PPR'} scoring.</div>`;
+      const foot = `<div class="text-[10px] ${MUTED}">Regular season, nflverse · points in ${owners.length ? 'your league\'s' : 'standard PPR'} scoring.${NLON() ? ' Colors: where he ranks at his position that season (red = bottom, yellow = middle, green = top), among players with 3+ games; a single game is colored when he played 20%+ of snaps; totals by their per-game rate. Same scale as the Stats tab. Role Fcst: the Stats tab\'s Role Forecast (0–100) with the PPR PPG it points to over the next four games.' : ''}</div>`;
       if (sel === 'career') {
         const missing = seasons.filter(y => !STATS.files[y]);
         missing.forEach(y => statsLoad(y));
         if (missing.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Loading ${seasons.length - missing.length} of ${seasons.length} seasons…</div>`; return; }
         const rows = seasons.map(y => { const F = STATS.files[y], pl = statsPlFor(F, p); if (!pl || !pl.rows.length) return null; return { y, F, pl, a: statsAgg(pl, pl.rows, sc, pos === 'ALL' ? pl.pos : pos), tm: pl.rows[pl.rows.length - 1].tm }; }).filter(Boolean);
         if (!rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No NFL regular-season stats for ${esc(p.name)} since ${seasons[seasons.length - 1]}.</div>`; return; }
-        const cols = colsFor(STATS.files[seasons[0]]).filter(c => c[0] !== 'tprr' && c[0] !== 'yprr' && c[0] !== 'tps');
+        const cols0 = colsFor(STATS.files[seasons[0]]).filter(c => c[0] !== 'tprr' && c[0] !== 'yprr' && c[0] !== 'tps'), NL = NLON(), cols = NL ? pmnStatsCols(cols0, pos) : cols0;
+        rows.forEach(r => { r.hz = NL ? pmnStatsHeat(r.F, sc, pos === 'ALL' ? r.pl.pos : pos, cols) : null; });
+        const cv = (r, c) => (NL && c[0] === 'usage' ? pmnUsageVal(r.a) : statsFmt(c[0], r.a[c[0]]));
         box.innerHTML = pills + tbl(`<th class="px-2 py-1 text-left">Season</th><th class="px-2 py-1 text-left">Tm</th><th class="${th}">G</th><th class="${th}">Pts</th><th class="${th}">PPG</th>${cols.map(c => `<th class="${th}"${c[2] ? ` title="${esc(c[2])}"` : ''}>${c[1]}</th>`).join('')}`,
-          rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold"><button type="button" data-pmseason="${r.y}" class="hover:underline cursor-pointer">${r.y}</button></td><td class="px-2 py-1">${esc(r.tm || '')}</td><td class="${th}">${r.a.g}</td><td class="${th}">${statsFmt('pts', r.a.pts)}</td><td class="${th} font-bold">${statsFmt('ppg', r.a.ppg)}</td>${cols.map(c => `<td class="${th}">${statsFmt(c[0], r.a[c[0]])}</td>`).join('')}</tr>`).join('')) + foot;
+          rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold"><button type="button" data-pmseason="${r.y}" class="hover:underline cursor-pointer">${r.y}</button></td><td class="px-2 py-1">${esc(r.tm || '')}</td><td class="${th}">${r.a.g}</td><td class="${th}">${statsFmt('pts', r.a.pts)}</td><td class="${th} font-bold"${r.hz ? r.hz.heat(r.a, 'ppg') : ''}>${statsFmt('ppg', r.a.ppg)}</td>${cols.map(c => `<td class="${th}"${r.hz ? r.hz.line(r.a, c) : ''}${NL && c[0] === 'usage' ? pmnUsageTip(r.a) : ''}>${cv(r, c)}</td>`).join('')}</tr>`).join('')) + foot;
         return;
       }
       const F = STATS.files[sel];
       if (!F) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Loading ${sel}…</div>`; statsLoad(sel); return; }
       const pl = statsPlFor(F, p);
       if (!pl || !pl.rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No ${sel} regular-season stats for ${esc(p.name)}.</div>`; return; }
-      const ps = pos === 'ALL' ? pl.pos : pos, cols = colsFor(F), A = statsAgg(pl, pl.rows, sc, ps);
+      const NL = NLON(), ps = pos === 'ALL' ? pl.pos : pos, cols = NL ? pmnStatsCols(colsFor(F), ps) : colsFor(F), A = statsAgg(pl, pl.rows, sc, ps);
+      const hz = NL ? pmnStatsHeat(F, sc, ps, cols) : null;
+      // New look: a colored chip (no tile background; label inherits the heat text color)
+      const chipH = (v, l, h, tip) => (h ? `<div class="px-2.5 py-1.5 rounded-lg border border-transparent"${h}${tip || ''}><div class="text-sm font-extrabold">${v}</div><div class="text-[10px] opacity-80">${l}</div></div>` : chip(v, l));
       const chip = (v, l) => `<div class="px-2.5 py-1.5 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]"><div class="text-sm font-extrabold">${v}</div><div class="text-[10px] ${MUTED}">${l}</div></div>`;
-      const sum = `<div class="flex flex-wrap gap-2">${chip(A.g, 'Games')}${chip(statsFmt('ppg', A.ppg), 'PPG')}${chip(statsFmt('pts', A.pts), 'Points')}${A.xfpg ? chip(statsFmt('xfpg', A.xfpg), 'xFP/G') : ''}${A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? chip(statsFmt('dxp', A.dxp), A.dxBase === 'usage' ? '± Usage (PPR)' : '± xFP (PPR)') : ''}</div>`;
-      const body = pl.rows.map(x => { const a = statsAgg(pl, [x], sc, ps); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold">${x.w}</td><td class="px-2 py-1">${esc(x.opp || '')}</td><td class="${th} font-bold">${statsFmt('pts', a.pts)}</td>${cols.map(c => `<td class="${th}">${statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')
-        + `<tr class="font-bold border-t-2 border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td><td class="px-2 py-1">${A.g} G</td><td class="${th}">${statsFmt('pts', A.pts)}</td>${cols.map(c => `<td class="${th}">${statsFmt(c[0], A[c[0]])}</td>`).join('')}</tr>`;
+      const sum = `<div class="flex flex-wrap gap-2">${chip(A.g, 'Games')}${hz ? chipH(statsFmt('ppg', A.ppg), 'PPG', hz.heat(A, 'ppg')) : chip(statsFmt('ppg', A.ppg), 'PPG')}${chip(statsFmt('pts', A.pts), 'Points')}${hz && A.usage != null ? chipH(pmnUsageVal(A), 'Role Fcst (next 4)', hz.heat(A, 'usage'), pmnUsageTip(A)) : ''}${A.xfpg ? (hz ? chipH(statsFmt('xfpg', A.xfpg), 'xFP/G', hz.heat(A, 'xfpg')) : chip(statsFmt('xfpg', A.xfpg), 'xFP/G')) : ''}${A.dxp != null && (A.dxBase === 'usage' || A.xfp > 0) ? chip(statsFmt('dxp', A.dxp), A.dxBase === 'usage' ? '± Usage (PPR)' : '± xFP (PPR)') : ''}</div>`;
+      const body = pl.rows.map(x => { const a = statsAgg(pl, [x], sc, ps); return `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold">${x.w}</td><td class="px-2 py-1">${esc(x.opp || '')}</td><td class="${th} font-bold"${hz ? hz.game(a, 'ppg') : ''}>${statsFmt('pts', a.pts)}</td>${cols.map(c => `<td class="${th}"${hz && c[3] ? hz.game(a, c[0]) : ''}>${statsFmt(c[0], a[c[0]])}</td>`).join('')}</tr>`; }).join('')
+        + `<tr class="font-bold border-t-2 border-[#d6dbe3] dark:border-[#2e3540]"><td class="px-2 py-1">Total</td><td class="px-2 py-1">${A.g} G</td><td class="${th}"${hz ? hz.heat(A, 'ppg') + ` title="${statsFmt('ppg', A.ppg)} PPG"` : ''}>${statsFmt('pts', A.pts)}</td>${cols.map(c => `<td class="${th}"${hz ? hz.line(A, c) : ''}${hz && c[0] === 'usage' ? pmnUsageTip(A) : ''}>${hz && c[0] === 'usage' ? pmnUsageVal(A) : statsFmt(c[0], A[c[0]])}</td>`).join('')}</tr>`;
       box.innerHTML = pills + sum + tbl(`<th class="px-2 py-1 text-left">Wk</th><th class="px-2 py-1 text-left">Opp</th><th class="${th}">Pts</th>${cols.map(c => `<th class="${th}"${c[2] ? ` title="${esc(c[2])}"` : ''}>${c[1]}</th>`).join('')}`, body) + foot;
     }
     function renderPlayerModal() {
@@ -3823,7 +3886,13 @@
     function pmNoteTxt(p, gm, gName) {
       const nDays = HISTORY ? HISTORY.dates.length : 0;
       const fcDays = FC_HISTORY ? FC_HISTORY.dates.length : 0;
-      const srcNote = st.src !== 'ktc' && gm === 'ktc' && !p.pick
+      // (Dec 8) the reason a card graphs KTC while the calculator uses Blend / FantasyCalc: picks (FantasyCalc history saves
+      // players only), a player with under 2 saved FantasyCalc days, or the whole history still under 2 days
+      const srcNote = st.src !== 'ktc' && gm === 'ktc' && p.pick
+        ? ` Picks graph KTC values: the saved FantasyCalc history covers players only.`
+        : st.src !== 'ktc' && gm === 'ktc' && listMode() !== 'ktc'
+        ? ` These graphs show KTC: the saved FantasyCalc history has fewer than 2 days for him, so ${SRC_NAME[st.src]} can't be rebuilt yet.`
+        : st.src !== 'ktc' && gm === 'ktc'
         ? ` These graphs show KTC only: ${SRC_NAME[st.src]} history ${fcDays ? `has ${fcDays} day${fcDays === 1 ? '' : 's'} saved` : 'started saving with the daily update'} and switches on once there are 2+ days.`
         : gm !== 'ktc' ? ` Graphs show your calculator source (${gName}), rebuilt from each day’s saved KTC and FantasyCalc values.` : '';
       return (gm !== 'ktc'
@@ -3848,6 +3917,9 @@
     const pmnLbl = t => `<div class="pmn-lbl">${t}</div>`;
     const pmnChip = (t, tone) => `<span class="pmn-mono px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap ${PMN_TONE[tone] || PMN_TONE.flat}">${t}</span>`;
     const pmnPct1 = v => v == null ? '—' : `${(v * 100).toFixed(1)}%`;
+    // (Dec 8) the site's heatmap scale for a share (0% red → 50% yellow → 100% green): the shared data-heat CSS, solid in
+    // light mode and 34% translucent with light text in dark mode, the same as the Stats tab and Profile Buckets
+    const pmnHeat = v => (v == null ? '' : ` data-heat${heatStyle(v)}`);
     // his rank at his position by the calculator's value (the Value chart's rule)
     function pmnPosRank(p) {
       if (!p || p.pick) return null;
@@ -3923,18 +3995,17 @@
     function pmnSignalList(p) {
       if (!p || p.pick) return [];
       const out = [];
-      let x = null; try { x = (signalPlayers() || []).find(z => z.p.id === p.id); } catch (e) { /* signals not loaded */ }
-      const buyish = x && (x.s.sig.includes('buy') || x.s.sig.includes('jump'));
-      if (x && x.s.sig.includes('buy')) out.push(['WR BUY', '13 of 21 historical BUYs reached 12+ PPG', 'up']);
-      if (x && x.s.sig.includes('jump')) out.push(['Y2 JUMPED', `${x.s.pos === 'RB' ? 79 : x.s.pos === 'TE' ? 33 : 31}% hit`, 'up']);
-      const mv = x && x.mv;
-      if (mv && mv.flag === 'cheap') out.push(['CHEAP', `worth a look · odds #${mv.hr} vs KTC #${mv.kr} of ${mv.n} · ${mv.both ? 'KTC + FC agree' : 'KTC only'}`, 'up']);
-      if (mv && mv.flag === 'pricey') out.push(['PRICEY', `5 of 5 faded in the backtest · odds #${mv.hr} vs KTC #${mv.kr} of ${mv.n}`, 'down']);
-      if (buyish && mv && mv.flag === 'pricey') out.push(['MIXED', 'a buy signal, but the market already pays for it', 'amber']);
-      let bo = null; try { const B = breakoutNow(); bo = B && B.get(p.id); } catch (e) { /* usage not loaded */ }
-      if (bo) out.push(['BREAKOUT', `${bo.strong ? 'about half hit' : 'too few like him to say'} · Rd ${bo.rd}, Yr ${bo.yr}: ${bo.tsh.toFixed(1)}% targets, ${Math.round(bo.snp)}% snaps, ${bo.ppg.toFixed(1)} PPG`, 'up']);
-      const pt = typeof priceTag === 'function' ? priceTag(p) : null;
-      if (pt) out.push([pt.t === 'high' ? 'PRICED HIGH' : 'PRICED LOW', `among ${pt.grp}: value ${pt.vp}th percentile, model odds ${pt.op}th (a soft label, not yet validated)`, pt.t === 'high' ? 'down' : 'up']);
+      // (Dec 8) the Scout cards he is on this week (Weekly Report lists, graded on trade value); WR BUY, Y2 JUMPED, BREAKOUT
+      // and Priced high / low are retired (Scout tests 1-5)
+      scoutReportLoad();
+      const R = SCOUT_RPT && SCOUT_RPT.ed, VG = R && R.graded && R.graded.value;
+      const onList = L => (L || []).find(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos; return pos === p.pos && (normName(n) === normName(p.name) || aliasKey(n) === aliasKey(p.name)); });
+      if (R) {
+        const u = onList(R.up), h = onList(R.hot), c = onList(R.cold);
+        if (u) out.push(['ROLE RISER · BUY', `Weekly Report Week ${R.recap}: role ${Math.round(u.was)} → ${Math.round(u.now)}, expect ${u.exp != null ? u.exp.toFixed(1) : '—'} PPG next${VG ? `; risers' trade values beat similar players by ${VG.up_6w}% over six weeks (${VG.seasons})` : ''}`, 'up']);
+        if (h) out.push(['RUNNING HOT · HOLD', `${h[4].toFixed(1)} PPG on a ${h[5].toFixed(1)}-point workload: plan on fewer points${VG ? `, but don't sell on it (values kept rising, ${VG.hot_6w}% over six weeks)` : ''}`, 'amber']);
+        if (c) out.push(['RUNNING COLD · SELL-LEAN', `${c[4].toFixed(1)} PPG on a ${c[5].toFixed(1)}-point workload${VG ? `; values kept sliding, ${Math.abs(VG.cold_6w)}% behind similar players over six weeks` : ''}`, 'down']);
+      }
       const L = lifeStage(p);
       if (L && L.y && y2Ahead(L.y)) out.push(['PPG AHEAD OF ODDS', `${L.y.ppg.toFixed(1)} rookie PPG is near his ${L.y.mark}+ mark, but his Year 2 odds are ${Math.round(L.y.now)}%`, 'amber']);
       const sp = mktSpread(p);
@@ -3966,6 +4037,21 @@
     // the Year 2 model's odds for this season's rookies: a hit season in Year 2 or Year 3 (the rookie year never counts),
     // after each of his team's games from Game 4. (Dec 8) The Rookies tab's separate 12+ Years 1-3 odds were dropped from
     // the card (Devon: one live model, Years 2-3).
+    // (Dec 8) pre-draft vs now at the same PPG marks (the hit mark and the starter mark), so the two numbers on a row
+    // measure the same thing: pre-draft = the profile model (data/predraft-*.json; Years 1-3), now = the Year 2-3 model.
+    // The pre-draft starter odds exist when the profile model's second mark is the Year 2-3 starter mark (WR / RB 12+;
+    // the TE profile model's second mark is 17+, so TE shows a dash for 10+).
+    function pmnPriorTable(p, y) {
+      const M = MODEL[p.pos], m = pmnModel(p), r = m && m.r;
+      const pre2 = M && r && M.second === (y.starter || 12) && r.odds2 != null ? Number(r.odds2) : null;
+      const f = v => (v == null ? '—' : `${(Math.round(v * 10) / 10).toFixed(1)}%`);
+      const row = (mk, a, b) => `<tr class="border-t border-[#e3e6eb] dark:border-[#262b33]"><td class="py-1.5 pr-2 font-bold">${mk}+ PPG</td><td class="py-1.5 px-2 text-right"${pmnHeat(a == null ? null : a / 100)}>${f(a)}</td><td class="py-1.5 pl-2 text-right"${pmnHeat(b == null ? null : b / 100)}>${f(b)}</td></tr>`;
+      return `<div class="pmn-tile px-3 py-2">
+            <table class="w-full pmn-mono text-xs"><thead><tr class="text-[10px] uppercase tracking-wider ${PMN_MUT}"><th class="text-left font-semibold pb-1">Mark</th><th class="text-right font-semibold pb-1 px-2">Pre-draft<br><span class="normal-case tracking-normal font-normal">Yrs 1–3</span></th><th class="text-right font-semibold pb-1 pl-2">Now<br><span class="normal-case tracking-normal font-normal">Yrs 2–3</span></th></tr></thead>
+            <tbody>${row(y.mark, y.pd != null ? Number(y.pd) : null, y.now != null ? Number(y.now) : null)}${row(y.starter || 12, pre2, y.now12 != null ? Number(y.now12) : null)}</tbody></table>
+            <div class="flex justify-between gap-2 text-[10.5px] ${PMN_MUT} mt-1.5"><span>${y.ptier ? `Profile tier: <strong class="text-[#14181d] dark:text-[#f3f5f7]">${esc(y.ptier)}</strong>` : ''}</span><span>Proj best Y2–3: <strong class="text-[#14181d] dark:text-[#f3f5f7]">${y.proj != null ? `${y.proj.toFixed(1)} PPG` : '—'}</strong></span></div>
+          </div>`;
+    }
     function pmnCurvePanel(p) {
       const L = lifeStage(p), y = L && L.y;
       if (!y || y.s2on || !Array.isArray(y.v)) return '';
@@ -3983,8 +4069,8 @@
             <div class="flex items-center justify-between">${pmnLbl('Weekly hit-odds curve')}<span class="pmn-mono text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">${esc(`${yp[yp.length - 1][0]}: ${last.toFixed(1)}%`)}</span></div>
             ${pmnCurveSvg(yp, { color: '#10b981', aria: 'Year 2–3 hit odds after each team game' })}
           </div>
-          <div class="grid grid-cols-2 gap-2"><div class="pmn-tile px-3 py-2">${pmnLbl('Pre-draft prior')}<div class="pmn-mono text-xs font-extrabold mt-0.5">${y.pd != null ? `${Number(y.pd).toFixed(1)}%` : '—'}${y.ptier ? ` ${esc(y.ptier)}` : ''}</div></div><div class="pmn-tile px-3 py-2">${pmnLbl(`${y.starter || 12}+ Y2–3 · Proj best`)}<div class="pmn-mono text-xs font-extrabold mt-0.5">${y.now12 != null ? `${Math.round(y.now12 * 10) / 10}%` : '—'} · ${y.proj != null ? `${y.proj.toFixed(1)} PPG` : '—'}</div></div></div>
-          <p class="text-[10.5px] ${PMN_MUT} leading-snug">Chance of a ${y.mark}+ PPG season (8+ games) in Year 2 or Year 3, after each of his team’s games from Game 4; the rookie season never counts. Same mark as Profile Buckets. ${y.starter || 12}+ Y2–3: the same model’s odds of a ${y.starter || 12}+ season in Year 2 or 3. Proj best: its middle guess for his best Year 2–3 season.</p>
+          ${pmnPriorTable(p, y)}
+          <p class="text-[10.5px] ${PMN_MUT} leading-snug">Chance of a ${y.mark}+ PPG season (8+ games) in Year 2 or Year 3, after each of his team’s games from Game 4; the rookie season never counts. Same mark as Profile Buckets. The table puts each PPG mark side by side: pre-draft = the profile model's odds before any NFL games (Years 1–3, so the rookie year counts); now = this model's odds for Year 2 or 3. Proj best: its middle guess for his best Year 2–3 season.</p>
         </div>`;
     }
     // Year 2 / Year 3 players whose odds move with this season's games
@@ -4040,7 +4126,7 @@
       return `<div class="pmn-panel p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2">${pmnLbl('Seasons at each PPG level (8+ games)')}<span class="pmn-mono text-xs font-extrabold ${sc[hi] ? 'text-emerald-600 dark:text-emerald-400' : PMN_MUT}">${sc[hi] || 0}× ${M.head}+ since ${r.yr}</span></div>
           <div class="grid grid-cols-6 gap-1 text-center pmn-mono">${marks.map((mk, i) => { const h = i === hi, n = sc[i] || 0;
-            return `<div class="rounded-lg py-1.5 ${h ? 'bg-emerald-500/15 border border-emerald-500/40' : 'pmn-tile'}"><div class="text-[9.5px] ${h ? 'font-extrabold text-emerald-700 dark:text-emerald-400' : PMN_MUT}">${mk}+</div><div class="text-sm font-extrabold mt-0.5 ${n ? '' : 'opacity-40'}">${n}</div></div>`; }).join('')}</div>
+            return `<div class="rounded-lg py-1.5 pmn-s${Math.min(n, 7)} ${h ? 'pmn-head' : ''}" title="${n} season${n === 1 ? '' : 's'} at ${mk}+ PPG${h ? ' (the headline mark)' : ''}"><div class="text-[9.5px] ${h ? 'font-extrabold' : 'font-semibold opacity-80'}">${mk}+</div><div class="text-sm font-extrabold mt-0.5">${n}</div></div>`; }).join('')}</div>
           <div class="text-[10.5px] ${PMN_MUT}">${PMN_UNIT[p.pos] || 'PPR'}, regular season${note ? ` · ${note}` : ''}</div>
         </div>`;
     }
@@ -4062,31 +4148,77 @@
       const band = t ? (t.max >= 100 ? `≥${t.min}%` : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`) : '';
       return (C[tier] = { n, hits: hit.length, over, b2, rep, rook, band });
     }
+    const PMN_QTY = { Konami: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Scramble: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Pocket: 'bg-slate-500/15 text-slate-600 dark:text-slate-300' };
+    const PMN_QTY_TIP = { Konami: 'college rushing-yard share 25%+', Scramble: 'college rushing-yard share 12–25%', Pocket: 'college rushing-yard share under 12%' };
     function pmnTierPanel(p) {
       const m = pmnModel(p);
       if (!m) return '';
       const { M, r } = m, tierN = (p.pros && p.pros.tier) || r.tier, S = modelTierStats(p.pos, tierN);
       if (!S || !S.n) return '';
+      // (Dec 8) QBs: Konami / Scramble / Pocket (college rushing-yard share 25%+ / 12-25% / under 12%) beside the tier, and
+      // how QBs of his type in this tier did (same count as Profile Buckets' "By QB type": rated players, a season at the
+      // headline mark)
+      const qty = p.pos === 'QB' && r.ty ? r.ty : null, hiQ = Math.max(1, (MODEL_MARKS.QB || []).indexOf(M.head));
+      const qg = qty ? M.rows.filter(x => x.tier === tierN && x.ty === qty && x.rated) : [], qh = qg.filter(x => (x.sc6[hiQ] || 0) >= 1).length;
+      const qChip = qty ? `<span class="pmn-mono text-[11px] px-1.5 py-0.5 rounded font-bold ${PMN_QTY[qty] || PMN_TONE.flat}" title="${esc(PMN_QTY_TIP[qty] || '')}">${esc(qty)}</span>` : '';
       const marks = MODEL_MARKS[p.pos] || [], hi = Math.max(1, marks.indexOf(M.head));
-      const cell = (lb, v, h) => `<div class="rounded-lg py-1.5 px-0.5 ${h ? 'bg-blue-600/15 border border-blue-500/40' : 'pmn-tile'}"><div class="text-[9.5px] ${h ? 'font-extrabold text-blue-700 dark:text-blue-300' : PMN_MUT}">&gt;${lb}</div><div class="text-[11px] font-extrabold mt-0.5">${pmnPct1(v)}</div></div>`;
+      const cell = (lb, v, h) => `<div class="rounded-lg py-1.5 px-0.5 ${h ? 'pmn-head' : ''} ${v == null ? 'pmn-tile' : ''}"${pmnHeat(v)}><div class="text-[9.5px] ${h ? 'font-extrabold' : 'font-semibold opacity-80'}">&gt;${lb}</div><div class="text-[11px] font-extrabold mt-0.5">${pmnPct1(v)}</div></div>`;
       const up = Object.keys(S.rook).sort().map(y => `${S.rook[y]} in '${String(y).slice(2)}`).join(' · ');
       const ov = p.pros && p.pros.hit != null ? p.pros.hit : null;
       const his = ov != null ? `his odds ${Math.floor(ov)}% to hit ${M.head}+` : r.odds != null ? `his odds ${Math.floor(r.odds)}% to hit ${M.head}+` : 'his odds: pending a big-board rank';
       return `<div class="pmn-panel p-3.5 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">${pmnLbl(`Profile tier · ${r.yr} ${p.pos} model`)}<div class="flex items-center gap-2 mt-0.5 flex-wrap"><strong class="text-sm">${esc(tierN)}</strong>${S.band ? `<span class="pmn-mono text-[11px] px-1.5 py-0.5 rounded ${PMN_TONE.blue} font-bold">${S.band}</span>` : ''}<span class="pmn-mono text-xs ${PMN_MUT}">${his}</span></div></div>
+            <div class="min-w-0">${pmnLbl(`Profile tier · ${r.yr} ${p.pos} model`)}<div class="flex items-center gap-2 mt-0.5 flex-wrap"><strong class="text-sm">${esc(tierN)}</strong>${qChip}${S.band ? `<span class="pmn-mono text-[11px] px-1.5 py-0.5 rounded ${PMN_TONE.blue} font-bold">${S.band}</span>` : ''}<span class="pmn-mono text-xs ${PMN_MUT}">${his}</span></div></div>
             <span class="pmn-mono text-[11px] ${PMN_MUT} shrink-0 text-right" title="Tier players who had a ${M.head}+ PPG season / tier players with a finished NFL season">${S.hits}/${S.n}${S.n < 15 ? '<br>small sample' : ''}</span>
           </div>
-          <div>${pmnLbl('Tier share with a season above')}<div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1.5">${marks.map((mk, i) => cell(mk, S.over[i], i === hi)).join('')}</div></div>
+          <div>${pmnLbl('Tier share with a season above <span class="normal-case font-normal tracking-normal">(red 0% → yellow 50% → green 100%)</span>')}<div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1.5">${marks.map((mk, i) => cell(mk, S.over[i], i === hi)).join('')}</div></div>
+          ${qty ? `<div class="text-[11px] ${PMN_MUT}">${esc(qty)} QBs in ${esc(tierN)}: <strong class="pmn-mono text-[#14181d] dark:text-[#f3f5f7]">${qg.length ? `${qh} of ${qg.length}` : 'none yet'}</strong>${qg.length ? ` had a ${M.head}+ season` : ''}${qg.length && qg.length < 5 ? ' (small sample)' : ''} · ${esc(PMN_QTY_TIP[qty] || '')}</div>` : ''}
           <div class="flex items-center justify-between gap-2 text-[11px] ${PMN_MUT}"><span>Hit again (${M.head}+ in a second season): <strong class="pmn-mono text-[#14181d] dark:text-[#f3f5f7]">${pmnPct1(S.rep)}</strong></span>${up ? `<span class="pmn-mono text-right">${up}</span>` : ''}</div>
           <details class="text-[11px] ${PMN_MUT} border-t border-[#e3e6eb] dark:border-[#262b33]"><summary class="pmn-h44 flex items-center font-semibold select-none">Best 2 seasons avg (Years 1–3) &amp; population</summary>
-            <div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1">${M.b2m.map((t, i) => `<div class="pmn-tile rounded-lg py-1 px-0.5"><div class="text-[9.5px]">&gt;${t}</div><div class="text-[11px] font-bold text-[#14181d] dark:text-[#f3f5f7]">${pmnPct1(S.b2[i])}</div></div>`).join('')}</div>
+            <div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1">${M.b2m.map((t, i) => `<div class="rounded-lg py-1 px-0.5 ${S.b2[i] == null ? 'pmn-tile' : ''}"${pmnHeat(S.b2[i])}><div class="text-[9.5px] font-semibold opacity-80">&gt;${t}</div><div class="text-[11px] font-bold">${pmnPct1(S.b2[i])}</div></div>`).join('')}</div>
             <p class="mt-2 text-[10.5px] leading-relaxed">Population: every ${p.pos} drafted since 2011 in this tier with a finished NFL season (n = ${S.n}); seasons of 8+ games, regular season, ${PMN_UNIT[p.pos] || 'PPR'}. Best 2 seasons: the best two of his first three seasons averaged (7+ games), classes through ${M.lastB2}. The headline mark (${M.head}+) is the model's hit.</p>
           </details>
-          <div class="grid ${r.odds != null ? 'grid-cols-2' : 'grid-cols-1'} gap-2">
-            <button type="button" data-openmodel="${esc(p.pos)}|${esc(tierN)}" class="pmn-h44 rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">Open ${esc(tierN)} tier →</button>
-            ${r.odds != null ? `<button type="button" data-opencomps="${esc(p.pos)}|${esc(p.name)}|${r.yr}" class="pmn-h44 rounded-xl pmn-tile text-xs font-bold text-violet-700 dark:text-violet-300 cursor-pointer">Statistical comps →</button>` : ''}
-          </div>
+          <button type="button" data-openmodel="${esc(p.pos)}|${esc(tierN)}" class="pmn-h44 w-full rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">Open ${esc(tierN)} tier →</button>
+        </div>`;
+    }
+    // (Dec 8) Statistical comps in the card (the button used to hand off to Profile Buckets, whose popup now opens this
+    // card, so the comps never showed). Same inputs, weights and distance as Profile Buckets' comps: the 3 past players at
+    // his position with a Best-2 average (drafted 2011 to the newest class with three seasons) whose pre-draft profile is
+    // closest; each input scaled by its spread across that pool, weighted, root-mean-square.
+    const PMN_LP = v => (v ? Math.log(v) : null);
+    const PMN_CF = {
+      WR: { w: [['lr', 2], ['bsp', 1], ['bo', 1], ['ed', 0.5], ['wt', 0.75], ['ht', 0.5]], v: r => ({ lr: r.rk ? Math.log(r.rk + 2) : null, bsp: r.bsp, bo: r.bo, ed: r.ed, wt: r.wt, ht: r.ht }), label: 'WR draft slot, Breakout Score, breakout age, early declare, size' },
+      RB: { w: [['lp', 2], ['rs', 1], ['wt', 0.75], ['ht', 0.5]], v: r => ({ lp: PMN_LP(r.ep || r.pk), rs: r.rs, wt: r.wt, ht: r.ht }), label: 'draft pick, reception share, size' },
+      TE: { w: [['lp', 2], ['wt', 1], ['ms', 1], ['ht', 0.5]], v: r => ({ lp: PMN_LP(r.ep || r.pk), wt: r.wt, ms: r.ms, ht: r.ht }), label: 'draft pick, weight, receiving-yard share, height' },
+      QB: { w: [['lp', 2], ['cs', 1.5], ['wt', 0.5], ['ht', 0.5]], v: r => ({ lp: PMN_LP(r.ep || r.pk), cs: r.cs, wt: r.wt, ht: r.ht }), label: 'draft pick, rushing-yard share' },
+    };
+    function pmnStatComps(pos, M, r, k = 3) {
+      const CF = PMN_CF[pos]; if (!CF || !M || !M.rows) return [];
+      const pool = M.rows.filter(x => x.b2s != null && (pos === 'WR' ? x.rk : (x.ep || x.pk)));
+      if (!M._sd) { M._sd = {}; CF.w.forEach(([f]) => { const v = pool.map(x => CF.v(x)[f]).filter(v => v != null); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); M._sd[f] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1; }); }
+      const a = CF.v(r);
+      return pool.filter(x => x !== r).map(x => { const b = CF.v(x); let d = 0, w = 0; CF.w.forEach(([f, wt]) => { if (a[f] != null && b[f] != null) { d += wt * ((a[f] - b[f]) / M._sd[f]) ** 2; w += wt; } }); return { x, d: w >= 2 ? Math.sqrt(d / w) : 99 }; })
+        .sort((p, q) => p.d - q.d).slice(0, k).map(p => p.x);
+    }
+    function pmnCompsPanel(p) {
+      const m = pmnModel(p);
+      if (!m || !PMN_CF[p.pos]) return '';
+      const { M, r } = m;
+      if (r.st === 'proj' && r.bd == null) return '';   // unranked prospect: his slot is only a pick-ladder guess (same rule as Profile Buckets)
+      const comps = pmnStatComps(p.pos, M, r);
+      if (!comps.length) return '';
+      const marks = MODEL_MARKS[p.pos] || [], hi = Math.max(1, marks.indexOf(M.head)), hd = M.head;
+      // badge: the heatmap scale's three stops (Best-2 at the hit mark = green, within 75% of it = yellow, below = red)
+      const bg = v => pmnHeat(v >= hd ? 1 : v >= hd * 0.75 ? 0.5 : 0);
+      const slot = x => (p.pos === 'WR' && x.rk ? `WR${x.rk} drafted` : x.pk ? `pick ${x.pk}` : 'undrafted');
+      const row = x => { const n = (x.sc6 || [])[hi] || 0;
+        return `<button type="button" data-pmncomp="${esc(p.pos)}|${esc(x.n)}|${x.yr}" class="pmn-tile w-full min-h-[44px] rounded-xl px-3 py-1.5 flex items-center justify-between gap-2 text-left cursor-pointer">
+            <span class="min-w-0"><span class="block text-[13px] font-bold truncate">${esc(x.n)}</span><span class="block pmn-mono text-[10.5px] ${PMN_MUT}">${x.yr} · ${slot(x)}${x.tier ? ` · ${esc(x.tier)}` : ''}</span></span>
+            <span class="shrink-0 flex items-center gap-1.5"><span class="pmn-mono text-[11px] font-extrabold rounded-md px-1.5 py-0.5"${bg(x.b2s)} title="Best two of his first three seasons, averaged">${x.b2s.toFixed(1)}</span><span class="pmn-mono text-[11px] font-bold ${PMN_MUT}" title="Seasons at ${hd}+ PPG (8+ games)">${n}× ${hd}+</span><span class="${PMN_MUT}" aria-hidden="true">›</span></span></button>`; };
+      return `<div class="pmn-panel p-3.5 space-y-2">
+          ${pmnLbl('Statistical comps · closest pre-draft profiles')}
+          <div class="space-y-1.5">${comps.map(row).join('')}</div>
+          <p class="text-[10.5px] ${PMN_MUT} leading-snug">The 3 past ${esc(p.pos)}s (drafted 2011–${M.lastB2}) whose pre-draft profile is closest on the ${esc(p.pos)} model's inputs: ${esc(PMN_CF[p.pos].label)}. Badge: best two of Years 1–3 averaged (green = ${hd}+, yellow = ${(hd * 0.75).toFixed(1)}+, red = below); then his seasons at ${hd}+ PPG. Tap one for his card.</p>
         </div>`;
     }
     function pmnAgePanel(p) {
@@ -4110,9 +4242,12 @@
       const mv = t => t ? `${t.delta >= 0 ? '+' : '−'}${fmt(Math.abs(t.delta))}${t.rankDelta ? ` (${t.rankDelta > 0 ? '▲' : '▼'}${Math.abs(t.rankDelta)} ${posLbl} rank)` : ''}` : '—';
       const tone = t => !t || !t.delta ? '' : t.delta > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400';
       const sp = mktSpread(p);
+      // (Dec 8) the blend's two legs: FantasyCalc goes onto KTC's scale by rank first (valueFor), so a player both sources
+      // rank at the same spot blends to exactly his KTC value. Show the math so that doesn't read as "KTC only".
+      const kL = Number(p.k) || 0, fL = Number(p.f) || 0, legs = st.src === 'blend' && !p.pick && kL && fL;
       const tiles = [
-        ['Calculator value', fmt(V[p.id]), st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase(), ''],
-        ['KTC / FantasyCalc', `${p.k ? fmt(p.k) : '—'} / ${p.fRaw ? fmt(p.fRaw) : '—'}`, `as published${sp != null ? ` · KTC vs FC ${sp > 0 ? '+' : sp < 0 ? '−' : ''}${Math.abs(Math.round(sp))}%` : ''}`, ''],
+        ['Calculator value', fmt(V[p.id]), legs ? `${st.w}% × KTC ${fmt(kL)} + ${100 - st.w}% × FC ${fmt(fL)}` : st.src === 'blend' ? `Blend ${st.w}% KTC` : st.src.toUpperCase(), ''],
+        ['KTC / FantasyCalc', `${p.k ? fmt(p.k) : '—'} / ${p.fRaw ? fmt(p.fRaw) : '—'}`, `as published${fL && p.fRaw && st.src !== 'ktc' ? ` · FC ${fmt(p.fRaw)} = ${fmt(fL)} on KTC's scale` : ''}${sp != null ? ` · KTC vs FC ${sp > 0 ? '+' : sp < 0 ? '−' : ''}${Math.abs(Math.round(sp))}%` : ''}`, ''],
         [`${SRC_NAME[gm]} ${t7 && !t7.full ? `since ${shortDate(t7.from)}` : '7 days'}`, mv(t7), t7 ? '' : 'not enough history yet', tone(t7)],
         [`${SRC_NAME[gm]} ${t30 && !t30.full ? `since ${shortDate(t30.from)}` : '30 days'}`, mv(t30), p.fcTrend30 ? `FC 30d: ${p.fcTrend30 > 0 ? '+' : '−'}${fmt(Math.abs(p.fcTrend30))}` : t30 ? '' : 'not enough history yet', tone(t30)]
       ].map(([k, v, s, c]) => `<div class="pmn-panel p-3">${pmnLbl(esc(k))}<div class="pmn-mono text-base font-extrabold mt-0.5 ${c}">${v}</div>${s ? `<div class="pmn-mono text-[10.5px] ${PMN_MUT}">${esc(s)}</div>` : ''}</div>`).join('');
@@ -4127,9 +4262,11 @@
           </div>`;
       }
       const rg = ['7', '30', 'all'].map(k => `<button type="button" data-pmnrange="${k}" aria-pressed="${String(range) === k}" class="pmn-h44 px-3 font-semibold cursor-pointer ${String(range) === k ? 'bg-blue-600 text-white' : ''}">${k === 'all' ? 'All' : k + 'D'}</button>`).join('');
-      box.innerHTML = `<div class="grid grid-cols-2 gap-2">${tiles}</div>${pick}${pmnTradesPanel(p)}
+      const blendWhy = legs ? `<p class="text-[10.5px] ${PMN_MUT} leading-snug px-0.5">Blend: FantasyCalc is first put on KTC's scale by rank (the KTC value at his FantasyCalc rank), then the two are averaged ${st.w} / ${100 - st.w}.${kL === fL ? ' Both sources rank him at the same spot, so his blend equals his KTC value.' : ''} The trends and graph below use the same blend.</p>` : '';
+      const ktcWhy = gm === 'ktc' && st.src !== 'ktc' ? (p.pick ? 'picks: KTC history only' : 'not enough FantasyCalc history for him') : '';
+      box.innerHTML = `<div class="grid grid-cols-2 gap-2">${tiles}</div>${blendWhy}${pick}${pmnTradesPanel(p)}
         <div class="pmn-panel p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">${pmnLbl(`${esc(gName)} value`)}<div class="inline-flex rounded-lg border border-[#e3e6eb] dark:border-[#262b33] overflow-hidden text-[11px] pmn-tile">${rg}</div></div>
+          <div class="flex items-center justify-between gap-2">${pmnLbl(`${esc(gName)} value${ktcWhy ? ` <span class="normal-case font-normal tracking-normal">(${ktcWhy})</span>` : ''}`)}<div class="inline-flex rounded-lg border border-[#e3e6eb] dark:border-[#262b33] overflow-hidden text-[11px] pmn-tile">${rg}</div></div>
           <div class="${PMN_MUT}">${lineChartSvg(ser.map(x => ({ d: x.d, y: x.v })), { color: '#2563eb', label: `${gName} value` })}</div>
         </div>
         <div class="pmn-panel p-3.5 space-y-2"><div class="flex items-center justify-between gap-2">${pmnLbl('Positional rank')}<span class="text-[10.5px] ${PMN_MUT}">higher = better</span></div>
@@ -4212,12 +4349,12 @@
       bar.querySelectorAll('[data-pmntab]').forEach(b => { const on = b.dataset.pmntab === tab; b.setAttribute('aria-selected', String(on)); b.className = `pmn-h44 rounded-lg cursor-pointer ${on ? 'bg-blue-600 text-white' : PMN_MUT}${tabs.includes(b.dataset.pmntab) ? '' : ' hidden'}`; });
       document.getElementById('pmnHeader').innerHTML = pmnHeaderHtml(p, kind);
       [['pmnOverview', 'overview'], ['pmnValue', 'value'], ['pmnOutlook', 'outlook'], ['pmnStatsWrap', 'stats']].forEach(([id, t]) => document.getElementById(id).classList.toggle('hidden', tab !== t));
-      if (tab === 'overview') document.getElementById('pmnOverview').innerHTML = (kind === 'prospect' ? [pmnProspectPanel(p), pmnTierPanel(p)]
-        : kind === 'hist' ? [pmnLadderPanel(p), pmnTierPanel(p)]
-        : [pmnValuePanel(p), pmnStratPanel(p), pmnSignalsPanel(p, true), pmnCurvePanel(p), pmnLivePanel(p), pmnSeasonPanel(p), pmnLadderPanel(p), pmnTierPanel(p), pmnAgePanel(p)]).filter(Boolean).join('');
+      if (tab === 'overview') document.getElementById('pmnOverview').innerHTML = (kind === 'prospect' ? [pmnProspectPanel(p), pmnTierPanel(p), pmnCompsPanel(p)]
+        : kind === 'hist' ? [pmnLadderPanel(p), pmnTierPanel(p), pmnCompsPanel(p)]
+        : [pmnValuePanel(p), pmnStratPanel(p), pmnSignalsPanel(p, true), pmnCurvePanel(p), pmnLivePanel(p), pmnSeasonPanel(p), pmnLadderPanel(p), pmnTierPanel(p), pmnCompsPanel(p), pmnAgePanel(p)]).filter(Boolean).join('');
       if (tab === 'value') pmnRenderValue(p);
-      if (tab === 'outlook') document.getElementById('pmnOutlook').innerHTML = (kind === 'hist' ? [pmnTierPanel(p), pmnLadderPanel(p)]
-        : [pmnCurvePanel(p), pmnLivePanel(p), pmnTierPanel(p), pmnLadderPanel(p), pmnAgePanel(p), pmnSignalsPanel(p, false)]).filter(Boolean).join('');
+      if (tab === 'outlook') document.getElementById('pmnOutlook').innerHTML = (kind === 'hist' ? [pmnTierPanel(p), pmnCompsPanel(p), pmnLadderPanel(p)]
+        : [pmnCurvePanel(p), pmnLivePanel(p), pmnTierPanel(p), pmnCompsPanel(p), pmnLadderPanel(p), pmnAgePanel(p), pmnSignalsPanel(p, false)]).filter(Boolean).join('');
       if (tab === 'stats') renderPmStats(p);
       const foot = document.getElementById('pmnFoot'), fh = pmnFootHtml(p, kind);
       foot.innerHTML = fh; foot.classList.toggle('hidden', !fh);
@@ -5337,15 +5474,10 @@
     // ---- "Would you take it?" — a rules-based read for each side. Weighs value (and whether KTC, FantasyCalc and
     // the blend agree), each team's timeline (Contender / Retool / Rebuild), this-season lineup change (IR / PUP /
     // suspended players don't count for this season), value in about 2 years, positional fit (league ranks before → after),
-    // roster spots and cuts, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth.
+    // roster spots and cuts, big 30-day price moves, pick timing and league depth.
     // Weights are judgment calls, not a fitted model; the card says so and shows its math.
     const TAKE_CTX = { asked: false, key: '', tw: null, by: null };   // this season's games per team and per player, for the card's "Worth knowing" lines
     const TAKE_OLD_AGE = { RB: 26, WR: 28, TE: 29, QB: 31 };   // at or past these ages a player's value is in its decline years
-    // Market flag for a rookie: live rules v2 PRICEY only (CHEAP stays neutral). One place to swap in the January score.
-    function rookieMarketFlag(p, sigs) {
-      const x = sigs.find(y => y.p === p);
-      return x && x.mv && x.mv.flag === 'pricey' ? { flag: 'pricey', both: !!x.mv.both } : null;
-    }
     // 30-day price move (%): KTC history when 30 days are saved, else FantasyCalc's own 30-day trend
     function move30(p) {
       if (!p || p.pick) return null;
@@ -5423,7 +5555,6 @@
       // League depth: teams × starters (12 × 10 = neutral)
       const startN = (activeLeague.slots || []).length || 10, nTeams = owners.length || activeLeague.numTeams || 12, depth = nTeams * startN;
       const depthC = clamp(2 * (120 - depth) / 120, -1.5, 1.5);   // + shallow (consolidating pays), − deep (extra starters pay)
-      const sigs = (() => { try { return signalPlayers(); } catch (e) { return []; } })();
       // Team context: strength before / after (this-season lineup leaves out players who are out long-term)
       let ctx = null;
       if (teams) {
@@ -5543,9 +5674,6 @@
         }
         const ageIn = send[other(x)].avgAge;
         if (A0 === 'contender' && inPl.length && ageIn && ageIn <= 23 && send[other(x)].picks === 0 && ctx && ctx.after[k][ctx.nowCat] < ctx.before[k][ctx.nowCat]) add(-1, `A contender taking young players (avg age ${ageIn.toFixed(1)}) who won't help much this year.`, 'age');
-        // rookie market flag (live rules v2 PRICEY)
-        inPl.forEach(p => { const m = rookieMarketFlag(p, sigs); if (m) add(-1.5, `Caution: buying ${p.name} at a PRICEY premium (KTC ranks him well above his rookie odds${m.both ? '; FantasyCalc agrees' : ''}).`, 'rookie'); });
-        outPl.forEach(p => { const m = rookieMarketFlag(p, sigs); if (m) add(1.5, `Selling high on ${p.name}: PRICEY (KTC ranks him well above his rookie odds${m.both ? '; FantasyCalc agrees' : ''}).`, 'rookie'); });
         // big 30-day moves only (±15%), on players worth 1,000+
         inPl.forEach(p => { const m = move30(p); if (m != null && Math.abs(m) >= 15 && (V[p.id] || 0) >= 1000) add(m > 0 ? -0.5 : 0.5, m > 0 ? `Buying ${p.name} near a 30-day high (+${m.toFixed(0)}%).` : `Buying the dip on ${p.name} (−${Math.abs(m).toFixed(0)}% in 30 days).`, 'trend'); });
         outPl.forEach(p => { const m = move30(p); if (m != null && Math.abs(m) >= 15 && (V[p.id] || 0) >= 1000) add(m > 0 ? 0.5 : -0.5, m > 0 ? `Selling ${p.name} after a +${m.toFixed(0)}% run in 30 days.` : `Selling ${p.name} after a −${Math.abs(m).toFixed(0)}% drop in 30 days.`, 'trend'); });
@@ -5768,16 +5896,13 @@
         : !teams ? ['Value-only read', 'Pick both teams to add timeline, lineup, fit and roster spots', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]']
         : !HAS_RDV() ? ['No redraft values', 'FantasyCalc redraft values did not load, so "this season" uses the dynasty starting lineup', 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'] : null;
       const sgn = n => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}`;
-      // rookie PRICEY flags only run Weeks 5–8: say so when a current-class rookie is in the deal outside that window
-      const curRookie = SIGNALS && [...st.A, ...st.B].some(e => sigs.some(y => y.p.id === e.id && y.s.yr === SIGNALS.season));
-      const offNote = curRookie && mvExpired(SIGNALS.season) ? ` Rookie PRICEY flags are off for the rest of the ${SIGNALS.season} season (they only run Weeks 5–8).` : '';
       const card = x => `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1.5 min-w-0">
           <div class="flex flex-wrap items-center gap-2"><span class="font-bold ${x === 'A' ? 'text-blue-600 dark:text-blue-400' : 'text-indigo-600 dark:text-indigo-400'}">${esc(nm[x])}</span>${take[x].arch.label ? `<span class="text-[10px] px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540] text-[#5d6672] dark:text-[#98a2ae]">${esc(take[x].arch.label)}</span>` : ''}${key[x] === ME && teams ? '<span class="text-[10px] px-1 py-0.5 rounded bg-blue-500/10 text-blue-700 dark:text-blue-300">you</span>' : ''}<span class="ml-auto px-2 py-0.5 rounded-full text-[11px] font-extrabold ${take[x].call[1]}">${take[x].call[0]}</span></div>
           <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">${take[x].why.map(r => `<li>${r[1]}</li>`).join('')}</ul>
           ${ctxHtml[x]}
           <details class="text-[11px]"><summary class="cursor-pointer select-none font-semibold text-sky-700 dark:text-sky-300">See the math</summary>
             <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums text-[#3d4652] dark:text-[#c3cad3]">${Object.entries(take[x].byCat).filter(([, c]) => Math.abs(c) >= 0.05).map(([c, n]) => `<span>${CAT[c] || c} <strong>${sgn(n)}</strong></span>`).join('')}<span>→ total <strong>${sgn(take[x].score)}</strong></span></div>
-            <div class="mt-0.5 text-[10px] text-[#5d6672] dark:text-[#98a2ae]">Take it ≥ +5 · Lean yes ≥ +1.5 · Coin flip · Lean no ≤ −1.5 · Pass ≤ −5. Value counts about 1 point per 1% beyond the fair range.${offNote}</div>
+            <div class="mt-0.5 text-[10px] text-[#5d6672] dark:text-[#98a2ae]">Take it ≥ +5 · Lean yes ≥ +1.5 · Coin flip · Lean no ≤ −1.5 · Pass ≤ −5. Value counts about 1 point per 1% beyond the fair range.</div>
           </details>
         </div>`;
       el.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-2">
@@ -5787,7 +5912,7 @@
         </div>
         ${youLine}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${card('A')}${card('B')}</div>
-        ${NLON() ? '<details class="nl-fold text-[10px] text-[#5d6672] dark:text-[#98a2ae]"><summary class="cursor-pointer select-none font-semibold">How this rules-based read works</summary>' : '<div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">'}A rules-based read, not a prediction: value and whether the sources agree, each team's timeline (Contender cares most about this season, Rebuild about value in 2 years), lineup change (long-term injuries left out), positional ranks, roster spots, live rookie PRICEY flags, big 30-day price moves, pick timing and league depth. “Worth knowing” lines are facts about the players received (rookie odds, age curve, role, games missed) and are not scored.${NLON() ? `</details>${teams ? '' : '<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.</div>'}` : `${teams ? '' : ' <strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.'}</div>`}`;
+        ${NLON() ? '<details class="nl-fold text-[10px] text-[#5d6672] dark:text-[#98a2ae]"><summary class="cursor-pointer select-none font-semibold">How this rules-based read works</summary>' : '<div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">'}A rules-based read, not a prediction: value and whether the sources agree, each team's timeline (Contender cares most about this season, Rebuild about value in 2 years), lineup change (long-term injuries left out), positional ranks, roster spots, big 30-day price moves, pick timing and league depth. “Worth knowing” lines are facts about the players received (rookie odds, age curve, role, games missed) and are not scored.${NLON() ? `</details>${teams ? '' : '<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.</div>'}` : `${teams ? '' : ' <strong>Pick both teams above</strong> to add timeline, lineup, fit and roster spots.'}</div>`}`;
     }
 
     // Market-check status as an inline pill on the same row as the source chips (ring, not border, so the
@@ -6127,6 +6252,9 @@
     // value 2500+ (cheap players can't be meaningfully overpriced). Groups under 5: none.
     const PT_CACHE = { key: '', g: {} };
     function priceTag(p) {
+      // (Dec 8) retired with the other value-vs-odds labels: Scout test 1 found no edge for odds-vs-price after Week 8 (the
+      // window these used: this season's rookies with 6+ games). Kept as a stub so its callers show nothing.
+      if (true) return null;
       if (!p || p.pick) return null;
       const key = `${P.length}|${st.src}|${st.w}|${Object.keys(MODEL).length}|${Y2IDX.season}`;
       const gk = q => { if (!q || q.pick || !V[q.id] || q.pos === 'QB') return null; const y = youngOdds(q); const yy = y && y.src === 'y2' && y.L && y.L.y;
@@ -7723,166 +7851,123 @@
     fetch(`./signals.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (d && d.players) { SIGNALS = d; try { all(); } catch (e) { /* app not ready yet */ } }
     }).catch(() => {});
-    // CHEAP / PRICEY are only backtested at Week 5 (Weeks 1–4 usage vs the market then) and found no edge by Week 9,
-    // so they run Weeks 5–8 only: off from the Tuesday after Week 8 (Week 1 = the Thursday after Labor Day). Calendar,
-    // not games played, so a rookie who stopped playing expires with everyone else. Same rule in scripts/log_signals.py.
-    function mvExpired(cls) {
-      const d = new Date(cls, 8, 1);
-      while (d.getDay() !== 1) d.setDate(d.getDate() + 1);   // Labor Day
-      d.setDate(d.getDate() + 3 + 54);                       // Week 1 Thursday + 54 days = Tuesday after Week 8
-      return Date.now() >= d.getTime();
-    }
     function signalPlayers() {
       if (!SIGNALS || !P.length) return [];
       const byName = new Map();
       P.forEach(p => { if (p.pick) return; byName.set(`${normName(p.name)}|${p.pos}`, p); const ak = `${aliasKey(p.name)}|${p.pos}`; if (!byName.has(ak)) byName.set(ak, p); });
       const out = SIGNALS.players.map(s => ({ s, p: byName.get(`${normName(s.n)}|${s.pos}`) || byName.get(`${aliasKey(s.n)}|${s.pos}`) })).filter(x => x.p);
-      // Model vs market, same rule as the rookie tabs: odds rank vs KTC rank among unsettled rookies at the position
-      ['WR', 'RB', 'TE'].forEach(pos => {
-        const key = '4';
-        // current rookie class only, Weeks 1–4 odds (the window the CHEAP/PRICEY backtest validated), same rule as the rookie tabs (rank gap + a real value gap)
-        const pool = out.filter(x => x.s.pos === pos && x.s.yr === SIGNALS.season && x.s.hp && x.s.hp[key] != null && x.p.k > 0);
-        const n = pool.length;
-        if (n < 6) return;
-        const th = Math.max(3, Math.round(n * 0.2));
-        const byK = pool.slice().sort((a, b) => b.p.k - a.p.k);
-        pool.slice().sort((a, b) => b.s.hp[key] - a.s.hp[key] || b.p.k - a.p.k).forEach((x, i) => {
-          const kr = byK.indexOf(x) + 1, gap = kr - (i + 1);
-          const kAt = byK[i].p.k, big = Math.abs(x.p.k - kAt) >= Math.max(500, 0.15 * x.p.k);
-          x.mv = { hp: x.s.hp[key], now: x.s.hp['8'] ?? x.s.hp[key], hr: i + 1, kr, n, flag: big ? (gap >= th ? 'cheap' : gap <= -th ? 'pricey' : '') : '' };
-        });
-        // Same rule on FantasyCalc (on the KTC scale): a flag that holds on both sources is a consensus flag
-        const fpool = pool.filter(x => x.p.f > 0), fn = fpool.length;
-        if (fn >= 6) {
-          const fth = Math.max(3, Math.round(fn * 0.2)), byF = fpool.slice().sort((a, b) => b.p.f - a.p.f);
-          fpool.slice().sort((a, b) => b.s.hp[key] - a.s.hp[key] || b.p.f - a.p.f).forEach((x, i) => {
-            const fr = byF.indexOf(x) + 1, gap = fr - (i + 1), big = Math.abs(x.p.f - byF[i].p.f) >= Math.max(500, 0.15 * x.p.f);
-            x.mv.fflag = big ? (gap >= fth ? 'cheap' : gap <= -fth ? 'pricey' : '') : '';
-            x.mv.fr = fr;
-          });
-        }
-        pool.forEach(x => { x.mv.both = !!x.mv.flag && x.mv.fflag === x.mv.flag; });
-        if (mvExpired(SIGNALS.season)) pool.forEach(x => { x.mv.staleFlag = x.mv.flag; x.mv.flag = ''; x.mv.fflag = ''; x.mv.both = false; x.mv.expired = true; });
-      });
+      // (Dec 8) the CHEAP / PRICEY market flags (odds rank vs KTC rank) are retired: Scout test 1, 2020-2025 classes
       return out;
     }
 
     // ---- Buys & sells: one list of every backtested signal, with odds ----
+    // ---- (Dec 8) Buys & sells, rebuilt on the Scout re-tests: one card per signal that held up, each with what it predicts
+    // and its record. Cards: Buy (Weekly Report role risers), Age sells (SELL NOW / WINDOW), Sell-lean (running cold), Hold
+    // (running hot) and Young players (Year 2-3 odds, information only). The rookie tags (WR BUY, Y2 JUMPED, BREAKOUT, CHEAP /
+    // PRICEY) were retired: none beat the odds the site already shows or similar-priced classmates on value (Scout tests 1-5).
+    // Report lists and their grading come from the newest edition (data/reports/), its column from <edition>.article.json.
+    let SCOUT_RPT = null, SCOUT_RPT_TRIED = false;
+    function scoutReportLoad() {
+      if (SCOUT_RPT_TRIED) return; SCOUT_RPT_TRIED = true;
+      fetch(`./data/reports/index.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(async idx => {
+        const e = idx && idx.editions && idx.editions[0]; if (!e) return;
+        const ed = await fetch(`./data/reports/${e.file}?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+        const art = e.article ? await fetch(`./data/reports/${e.file.replace('.json', '.article.json')}?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : null;
+        if (ed) { SCOUT_RPT = { ed, art, file: e.file }; try { renderBuySell(); } catch (err) { console.error(err); } }
+      }).catch(() => {});
+    }
+    // the 2025 flags re-checked against 2026 so far (Scout test 5, Dec 8, through Week 13): the age table looked too pessimistic
+    const SELL_CHECK = { thru: 13, n: 12, hit: 8, exp: 3.7 };
     function renderBuySell() {
       const el = document.getElementById('buySellBox');
       if (!el) return;
-      const all = document.getElementById('bsAll')?.checked || !owners.length || !T[ME];
-      const xs = signalPlayers();
-      // CHEAP / PRICEY from signalPlayers (Weeks 1–4 odds vs KTC rank, the rookie tabs' rule)
-      xs.forEach(x => { x.m4 = x.mv; });
-      const ELB = { WR: '14+', RB: '15+' };
-      // class average odds (same position, class and view) so each player's odds read against a baseline
-      const avgOf = (pos, yr, k) => { const v = xs.filter(y => y.s.pos === pos && y.s.yr === yr && y.s.hp && y.s.hp[k] != null).map(y => y.s.hp[k]); return v.length ? Math.round(v.reduce((a, b) => a + b, 0) / v.length) : null; };
-      const oddsTxt = x => {
-        const hp = x.s.hp || {}, he = x.s.he || {}, k = hp['8'] != null ? '8' : '4', v = hp[k];
-        if (v == null) return '';
-        const e = he[k] != null && ELB[x.s.pos] ? (v < 5 ? '&lt;5%' : `${Math.min(he[k], v)}%`) : null;
-        const avg = avgOf(x.s.pos, x.s.yr, k);
-        return `<span class="font-bold">12+ ${v}%</span>${e ? ` · <span class="font-bold">${ELB[x.s.pos]} ${e}</span>` : ''} <span class="${MUTED}">(${x.s.pos === 'TE' ? 'any season' : 'Yrs 1–3'}, ${k === '8' ? 'Games 1–8' : 'Weeks 1–4'}${avg != null ? `; ${x.s.yr} ${x.s.pos} average ${avg}%` : ''})</span>`;
-      };
-      const buys = [], sells = [];
-      // Contender / rebuild tilt from your own team's archetype (the League tab's rule): reorders, never hides
-      const autoArch = owners.length && T[ME] ? teamArchetype(ME).archetype : 'neutral';
+      scoutReportLoad();
+      const synced = owners.length && T[ME];
+      let view = 'suggested';
+      try { view = localStorage.getItem('dtc_bsview') || 'suggested'; } catch (e) { /* storage off */ }
+      if (!synced) view = 'all';
+      const autoArch = synced ? teamArchetype(ME).archetype : 'neutral';
       let winPick = 'auto';
       try { winPick = localStorage.getItem(`dtc_bswin_${activeLeague.id}`) || 'auto'; } catch (e) { /* storage off */ }
       const myArch = winPick === 'auto' ? autoArch : winPick;
-      const SCORING = x => { const r = PPG[normName(x.p.name)] || PPG[aliasKey(x.p.name)]; return r && r.s === SIGNALS.season && r.ppg >= 12; };
-      const agree = m => m.both ? 'KTC + FC agree' : 'KTC only';
-      xs.forEach(x => {
-        const o = OWN[x.p.id], mine = o === ME;
-        const chips = [], sc = [];
-        // ranked by the player's own odds first (a signal on a 10% player is still a 10% player), signal strength second
-        if (x.s.sig.includes('buy')) { chips.push(['WR BUY', '13 of 21 hit']); sc.push(0.3); }
-        if (x.s.sig.includes('jump')) { chips.push(['Y2 JUMPED', x.s.pos === 'RB' ? '79% hit' : x.s.pos === 'TE' ? '33% hit' : '31% hit']); sc.push(x.s.pos === 'RB' ? 0.8 : 0.3); }
-        if (x.m4 && x.m4.flag === 'cheap') { chips.push(['CHEAP', `worth a look · odds #${x.m4.hr} vs KTC #${x.m4.kr} of ${x.m4.n} · ${agree(x.m4)}`]); sc.push(x.m4.both ? 0.15 : 0.05); }
-        const own = x.s.hp?.['8'] ?? x.s.hp?.['4'];
-        // Y2 JUMPED players had low rookie usage, so their rookie-model odds sit low (or blank once they hit); rank them by
-        // the jump's own backtested hit rate when that's higher. One number per player: a second tag adds nothing.
-        const y2Rate = x.s.sig.includes('jump') ? (x.s.pos === 'RB' ? 79 : x.s.pos === 'TE' ? 33 : 31) : null;
-        const rankOdds = y2Rate != null ? Math.max(own ?? 0, y2Rate) : own;
-        const pricey = x.m4 && x.m4.flag === 'pricey';
-        if (chips.length && pricey) chips.push(['MIXED', 'also PRICEY: the market already pays for it']);
-        // contenders: a rookie already scoring this season (FantasyCalc redraft value) moves up a little
-        const nowTilt = myArch === 'contender' ? Math.min(0.3, (x.p.rdv || 0) / 10000) : 0;
-        const strong = x.s.sig.includes('buy') || x.s.sig.includes('jump');
-        const btier = !strong || pricey ? 3 : myArch === 'contender' && SCORING(x) ? 1 : 2;
-        const ppgNow = (r => r && r.s === SIGNALS.season ? r.ppg : null)(PPG[normName(x.p.name)] || PPG[aliasKey(x.p.name)]);
-        if (chips.length && (all || !mine)) buys.push({ p: x.p, o, chips, tier: btier, oddsKey: rankOdds ?? null, ppgKey: ppgNow, cls: `'${String(x.s.yr).slice(2)}${x.s.rd ? ` R${x.s.rd}` : ' UDFA'}`, odds: oddsTxt(x), score: sc.reduce((a, b) => a + b, 0) + nowTilt + (own != null ? own / 100 : (x.s.sig.includes('jump') && x.s.pos === 'RB' ? 0.79 : 0.3)) });
-        const mixedSell = x.s.sig.includes('buy');
-        if (pricey && (all || mine)) sells.push({ p: x.p, o, askKey: Math.max(x.p.f || 0, x.p.k || 0), oddsKey: own ?? null, tier: mixedSell ? 3 : x.m4.both ? 1 : 2, chips: [['PRICEY', `5 of 5 faded in the backtest · odds #${x.m4.hr} vs KTC #${x.m4.kr} of ${x.m4.n} · ${agree(x.m4)}`], ...(mixedSell ? [['MIXED', 'also a WR BUY: role ahead of his points']] : [])], odds: oddsTxt(x), score: x.m4.both ? 5.5 : 5 });
-      });
-      P.forEach(p => {
-        if (p.pick) return;
-        const si = sellInfo(p);
-        if (!si || !si.flag) return;
-        const o = OWN[p.id];
-        if (!all && o !== ME) return;
-        // Asking price: FantasyCalc comes from completed trades and has priced flagged veterans above KTC (12 of 15 on Nov 26)
-        const ask = p.f > 0 && p.k > 0 ? (p.f >= p.k
-          ? `<div class="text-[11px]"><span class="font-bold">Ask: ${fmt(p.f)}</span> <span class="${MUTED}">FantasyCalc (real trades, on the KTC scale) vs KTC ${fmt(p.k)}; anchor on the FC price</span></div>`
-          : `<div class="text-[11px]"><span class="font-bold">Ask: ${fmt(p.k)}</span> <span class="${MUTED}">KTC vs FantasyCalc ${fmt(p.f)}; trades value him lower, so KTC is the higher anchor</span></div>`) : '';
-        // rebuilders sell aging veterans first; contenders can ride a SELL WINDOW player through this season
-        const wTilt = myArch === 'rebuild' ? 1 : myArch === 'contender' && si.flag === 'window' ? -1 : 0;
-        sells.push({ p, o, askKey: Math.max(p.f || 0, p.k || 0), oddsKey: si.odds, tier: si.flag === 'now' || myArch === 'rebuild' ? 1 : 2, chips: [[si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW', `age ${si.age.toFixed(1)}`]],
-          odds: `<span class="font-bold">12+ next season ${si.odds}%</span> <span class="${MUTED}">(${si.k} of ${si.n} like him; ${si.ppg} PPG in ${si.season})</span>${ask}`, score: (si.flag === 'now' ? 3 : 2) + wTilt + (100 - si.odds) / 100 });
-      });
-      // BREAKOUT (Usage Chart's Breakout profile, season to date): adds a chip to an existing buy row or its own row
-      const BO = breakoutNow();
-      if (BO) BO.forEach((b, id) => {
-        const p = P[id]; if (!p) return;
-        const o = OWN[p.id], mine = o === ME;
-        if (!all && mine) return;
-        const chip = ['BREAKOUT', `${b.strong ? 'about half hit' : 'too few like him to say'} · Rd ${b.rd}, Yr ${b.yr}: ${b.tsh.toFixed(1)}% targets, ${Math.round(b.snp)}% snaps, ${b.ppg.toFixed(1)} PPG`];
-        const ex = buys.find(r => r.p.id === p.id);
-        if (ex) {
-          ex.chips.push(chip);
-          // one number per player: the higher of his row's odds and the breakout rate; a MIXED (also PRICEY) row keeps its tier
-          if (b.strong && !ex.chips.some(c => c[0] === 'MIXED')) { ex.tier = Math.min(ex.tier, 2); ex.oddsKey = Math.max(ex.oddsKey ?? 0, 50); }
-          return;
-        }
-        const ppgNow = (r => r && SIGNALS && r.s === SIGNALS.season ? r.ppg : null)(PPG[normName(p.name)] || PPG[aliasKey(p.name)]);
-        buys.push({ p, o, chips: [chip], tier: b.strong ? 2 : 3, oddsKey: b.strong ? 50 : null, ppgKey: ppgNow ?? b.ppg, cls: `Rd ${b.rd} · Yr ${b.yr}`,
-          odds: b.strong ? `<span class="font-bold">12+ next season ~50% · 14+ ~1 in 3</span> <span class="${MUTED}">(round 1–2 WRs with this usage, 2018–2024, at any point in the season; 64% within two seasons)</span>` : `<span class="font-bold">Under 8 PPR PPG</span> <span class="${MUTED}">(only 2–3 like him at each checkpoint in 2018–2024, none hit 12+: usage without any production yet)</span>`, score: 0.3 });
-      });
-      // inside each tier, best to worst on numbers shown on the row; rows missing the number go last, then the old blended score
-      const desc = (a, b) => (a == null) - (b == null) || (a != null && b != null ? b - a : 0);
-      const asc = (a, b) => (a == null) - (b == null) || (a != null && b != null ? a - b : 0);
-      // Buys: best bet to hit first (the row's own 12+ odds; one number per player, a second tag adds nothing),
-      // then tier, then the old blended score. Rows without odds go last.
-      buys.sort((a, b) => desc(a.oddsKey, b.oddsKey)
-        || a.tier - b.tier
-        || b.score - a.score);
-      sells.sort((a, b) => a.tier - b.tier
-        || b.askKey - a.askKey                                         // biggest return first: max(FC, KTC)
-        || asc(a.oddsKey, b.oddsKey)                                   // then lowest repeat odds
-        || b.score - a.score);
-      const TIER = { 1: ['Act now', 'bg-emerald-600 text-white', 'bg-rose-600 text-white'], 2: ['Solid move', 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', 'bg-rose-500/15 text-rose-800 dark:text-rose-300'], 3: ['Worth a look', 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200', 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'] };
-      // Buy rows lead with the odds the list is sorted by, plus the tier as a tag (the order mixes tiers)
-      const oddsBox = r => `<div class="shrink-0 w-12 text-center rounded-lg py-1 ${r.oddsKey != null ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-500 dark:bg-slate-700 dark:text-slate-300'}" title="${r.oddsKey != null ? 'Chance of a 12+ PPR PPG season: rookie model (Years 1–3), Y2 JUMPED backtest rate when higher, BREAKOUT (next season)' : 'No odds for this player'}"><div class="text-sm font-extrabold leading-tight tabular-nums">${r.oddsKey != null ? Math.round(r.oddsKey) + '%' : '—'}</div><div class="text-[9px] font-bold leading-none opacity-80">12+ odds</div></div>`;
-      const row = (r, kind) => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex items-center justify-between gap-2">
-          ${kind === 'buy' ? oddsBox(r) : ''}<div class="min-w-0 flex-1 space-y-0.5">
-            <div class="flex flex-wrap items-center gap-1.5">${posTag(r.p.pos)}<button type="button" data-player="${r.p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(r.p.name)}</button><span class="text-[11px] font-bold ${MUTED}">${fmt(V[r.p.id])}</span>${r.cls ? `<span class="text-[10px] ${MUTED}" title="Draft class and round">${r.cls}</span>` : ''}${kind === 'buy' ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-extrabold uppercase tracking-wider ${TIER[r.tier][1]}">${TIER[r.tier][0]}</span>` : ''}${r.chips.map(([c, t]) => `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c === 'MIXED' ? 'bg-amber-400/20 text-amber-800 dark:text-amber-300' : kind === 'buy' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}" title="${esc(t)}">${c} · ${esc(t)}</span>`).join('')}</div>
-            <div class="text-[11px]">${r.odds || `<span class="${MUTED}">no model odds (he already has a 12+ season, or too few games)</span>`}</div>
-            ${owners.length ? `<div class="text-[10px] ${MUTED}">${r.o ? (r.o === ME ? 'Your roster' : `On ${esc(T[r.o]?.n || r.o)}${(() => { const a = T[r.o] ? teamArchetype(r.o).archetype : ''; return a === 'contender' ? ' (contender)' : a === 'rebuild' ? ' (rebuilding)' : a === 'retool' ? ' (retool)' : ''; })()}`) : 'Free agent'}</div>` : ''}
-          </div>
-          ${kind === 'buy' && r.o && r.o !== ME ? `<button type="button" data-acquire="${r.p.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shrink-0 cursor-pointer">Offer →</button>`
-            : kind === 'sell' && r.o === ME ? `<button type="button" data-radaridea="${r.p.id}" data-radarteam="${esc(ME)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0 cursor-pointer">Find trades →</button>` : ''}
-        </div>`;
-      // (Dec 6) 15 rows (4 on a phone) until Show all, then the whole list: a 16th row could never be shown
-      const bsCap = list => ((st.scoutAll || {}).bs ? list.length : scoutCap('bs', 15, 4));
-      const col = (title, list, kind, empty) => `<div class="space-y-2"><h3 class="text-xs font-extrabold uppercase tracking-wider ${kind === 'buy' ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${title} <span class="${MUTED} font-semibold normal-case tracking-normal">(${list.length})</span></h3>${list.length ? list.slice(0, bsCap(list)).map((r, i, a) => (kind === 'sell' && (i === 0 || a[i - 1].tier !== r.tier) ? `<div class="pt-1"><span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider ${TIER[r.tier][kind === 'buy' ? 1 : 2]}">${TIER[r.tier][0]}</span></div>` : '') + row(r, kind)).join('') : `<div class="text-xs ${MUTED} py-2">${empty}</div>`}${list.length > bsCap(list) ? scoutMore('bs', list.length) : ''}</div>`;
-      if (!SIGNALS) { el.innerHTML = `<div class="text-xs ${MUTED} py-2 lg:col-span-2">Loading rookie signals…</div>`; return; }
+      const R = SCOUT_RPT && SCOUT_RPT.ed, ART = SCOUT_RPT && SCOUT_RPT.art, G = (R && R.graded) || {}, VG = G.value || null;
+      const notes = (ART && ART.notes) || {};
+      const byName = (n, pos) => P.find(q => q && !q.pick && !q.alt && q.pos === pos && normName(q.name) === normName(n)) || P.find(q => q && !q.pick && !q.alt && q.pos === pos && aliasKey(q.name) === aliasKey(n)) || null;
+      // which rows a card shows: buys from other rosters + free agents and sells / holds from yours (suggested), or a filter
+      const keep = (o, side) => view === 'all' ? true : view === 'mine' ? o === ME : side === 'buy' ? o !== ME : o === ME;
+      const ownTxt = o => (!owners.length ? '' : !o ? 'Free agent' : o === ME ? 'Your roster' : `On ${esc(T[o]?.n || o)}`);
+      const rowHtml = (p, o, main, sub, act) => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex items-center justify-between gap-2 min-h-[44px]">
+          <div class="min-w-0 flex-1 space-y-0.5">
+            <div class="flex flex-wrap items-center gap-1.5">${posTag(p ? p.pos : '')}${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(p.name)}</button><span class="text-[11px] font-bold ${MUTED}">${fmt(V[p.id])}</span>` : ''}</div>
+            <div class="text-[11px]">${main}</div>${sub ? `<div class="text-[10.5px] ${MUTED}">${sub}</div>` : ''}${owners.length ? `<div class="text-[10px] ${MUTED}">${ownTxt(o)}</div>` : ''}
+          </div>${act || ''}</div>`;
+      const offerBtn = p => `<button type="button" data-acquire="${p.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shrink-0 cursor-pointer min-h-[36px]">Offer →</button>`;
+      const findBtn = p => `<button type="button" data-radaridea="${p.id}" data-radarteam="${esc(ME)}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-500/30 shrink-0 cursor-pointer min-h-[36px]">Find offers →</button>`;
+      const reportRows = (list, side, line) => (list || []).map(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos, p = byName(n, pos); return p ? { p, o: OWN[p.id], r } : null; })
+        .filter(x => x && keep(x.o, side) && (V[x.p.id] || 0) > 0);
+      const cards = {};
+      const card = (key, title, tone, horizon, rec, rows, empty, src) => {
+        const cap = (st.scoutAll || {})['bs_' + key] ? rows.length : scoutCap('bs_' + key, 8, 4);
+        const toneC = { buy: 'text-emerald-700 dark:text-emerald-400', sell: 'text-rose-700 dark:text-rose-400', hold: 'text-amber-700 dark:text-amber-300', info: 'text-blue-700 dark:text-blue-300' }[tone];
+        cards[key] = `<div class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] p-3 space-y-2" data-bscard="${key}">
+            <div class="flex items-baseline justify-between gap-2"><h3 class="text-xs font-extrabold uppercase tracking-wider ${toneC}">${title} <span class="normal-case tracking-normal font-semibold ${MUTED}">· ${horizon}</span></h3><span class="text-[10px] ${MUTED} shrink-0">${src}</span></div>
+            <p class="text-[11px] ${MUTED} leading-snug">${rec}</p>
+            ${rows.length ? `<div class="space-y-1.5">${rows.slice(0, cap).join('')}</div>${rows.length > cap ? scoutMore('bs_' + key, rows.length) : ''}` : `<div class="text-[11px] ${MUTED} py-1">${empty}</div>`}
+          </div>`;
+      };
+      const rptWk = R ? `Weekly Report, Week ${R.recap}` : 'Weekly Report';
+      const notYet = R ? '' : 'Loading the Weekly Report…';
+      // 1. Buy: role risers
+      const up = R ? reportRows(R.up, 'buy') : [];
+      card('buy', 'Buy · role risers', 'buy', 'next 6 weeks to 6 months', VG
+        ? `Role score up 8+ over his last 3 games. On ${VG.seasons}, flagged risers' trade values beat similar players (same position, age and price) by ${VG.up_6w}% over the next six weeks and ${VG.up_6m}% over six months (${VG.up_n} flags, both halves), borrowed roles included. For points, plan on "expect next": risers kept about ${G.up_kept}% of the jump.`
+        : `Role score up 8+ over his last 3 games.${G.up_kept ? ` Risers kept about ${G.up_kept}% of the jump in points.` : ''}`,
+        up.map(x => { const m = x.r, nt = notes[m.n];
+          return rowHtml(x.p, x.o, `Role ${Math.round(m.was)} → ${Math.round(m.now)} · expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`, nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '')) : esc((m.why || []).join('; ')), x.o && x.o !== ME ? offerBtn(x.p) : ''); }),
+        notYet || (view === 'mine' ? 'No role risers on your roster this week.' : 'No role risers on other rosters this week.'), rptWk);
+      // 2. Age sells
+      const sells = [];
+      P.forEach(p => { if (!p || p.pick) return; const si = sellInfo(p); if (!si || !si.flag) return; const o = OWN[p.id]; if (!keep(o, 'sell')) return;
+        sells.push({ p, o, si, ask: Math.max(p.f || 0, p.k || 0) }); });
+      sells.sort((a, b) => (a.si.flag === 'now' ? 0 : 1) - (b.si.flag === 'now' ? 0 : 1) || b.ask - a.ask);
+      card('age', 'Sell · age', 'sell', 'next season',
+        `His chance of 12+ PPG again next season, from players of the same position, age and PPG (2015–24). RBs from 27, WRs from 29 (under 15 PPG) or 31, TEs from 31 (under 14.4). Check on 2026 so far (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} flagged starters repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected, so the table may be too pessimistic; it gets refit after Week 18.`,
+        sells.map(x => rowHtml(x.p, x.o, `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${x.si.flag === 'now' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'}</span> age ${x.si.age.toFixed(1)} · ${x.si.odds}% repeat 12+ (${x.si.k} of ${x.si.n} like him)`,
+          `${x.si.ppg} PPG in ${x.si.season}${x.p.f > 0 && x.p.k > 0 ? ` · ask ${fmt(Math.max(x.p.f, x.p.k))} (${x.p.f >= x.p.k ? 'FantasyCalc' : 'KTC'}, the higher price)` : ''}`, x.o === ME ? findBtn(x.p) : '')),
+        view === 'mine' || view === 'suggested' ? 'No age sells on your roster right now.' : 'No age sells right now.', 'Age table');
+      // 3. Sell-lean: running cold
+      const cold = R ? reportRows(R.cold, 'sell') : [];
+      card('cold', 'Sell-lean · running cold', 'sell', 'next 6 weeks', VG
+        ? `Scoring the least for his workload (10+ expected points a game). On ${VG.seasons}, their trade values kept sliding: ${Math.abs(VG.cold_6w)}% behind similar players over the next six weeks (${VG.cold_n} flags, both halves). The points barely bounce: ${G.cold_more}% scored more from there. Don't buy the dip.`
+        : 'Scoring the least for his workload.',
+        cold.map(x => { const r = x.r; return rowHtml(x.p, x.o, `${r[4].toFixed(1)} PPG on a ${r[5].toFixed(1)}-point workload · ${r[3]} G`, '', x.o === ME ? findBtn(x.p) : ''); }),
+        notYet || (view === 'all' ? 'Nobody on the list is rostered here.' : view === 'mine' || view === 'suggested' ? 'Nobody on your roster is on the list this week.' : 'Nobody on other rosters is on the list.'), rptWk);
+      // 4. Hold: running hot
+      const hot = R ? reportRows(R.hot, 'sell') : [];
+      card('hot', "Hold · running hot", 'hold', 'points dip, price doesn\'t', VG
+        ? `Scoring the most over his workload. Plan on fewer points: ${G.hot_less}% scored less from there (so did ${VG.hot_ctl_less}% of players scoring as much without the gap). Don't sell on it: on ${VG.seasons}, their trade values kept rising, ${VG.hot_6w}% more than similar players over six weeks and ${VG.hot_6m}% over six months (${VG.hot_n} flags, both halves).`
+        : 'Scoring the most over his workload.',
+        hot.map(x => { const r = x.r; return rowHtml(x.p, x.o, `${r[4].toFixed(1)} PPG on a ${r[5].toFixed(1)}-point workload · ${r[3]} G`, '', ''); }),
+        notYet || (view === 'all' ? 'Nobody on the list is rostered here.' : view === 'mine' || view === 'suggested' ? 'Nobody on your roster is on the list this week.' : 'Nobody on other rosters is on the list.'), rptWk);
+      // 5. Young players: Year 2-3 odds (information): this week's movers from the report, then the rest by odds
+      const young = [];
+      if (R) {
+        (R.rookies || []).forEach(m => { const p = byName(m.n, m.pos); if (p && keep(OWN[p.id], 'buy')) young.push({ p, o: OWN[p.id], d: m.now - (m.ago4 ?? m.now), txt: `${m.now.toFixed(0)}% for ${m.mark}+ in Years 2–3 · ${m.ago4 != null ? `${m.now - m.ago4 >= 0 ? '+' : '−'}${Math.abs(m.now - m.ago4).toFixed(0)} in 4 games` : ''}`, sub: `Rookie · ${m.gp} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG · pre-draft ${m.pd != null ? m.pd.toFixed(0) + '%' : '—'}` }); });
+        (R.live || []).forEach(m => { const p = byName(m.n, m.pos); if (p && keep(OWN[p.id], 'buy')) young.push({ p, o: OWN[p.id], d: m.now - m.was, txt: `${m.now.toFixed(0)}% for ${m.mark}+ ${m.stage === 'y3' ? 'this season' : 'in Year 2 or 3'} · was ${m.was.toFixed(0)}% after his rookie year`, sub: `${m.stage === 'y3' ? 'Year 3' : m.stage === 'settled' ? 'Hit in Year 2' : 'Year 2'} · ${m.g} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG` }); });
+      }
+      young.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
+      card('young', 'Young players · live odds', 'info', 'information, not a call',
+        `This week's biggest moves in the Year 2–3 odds (rookies over their last 4 games; Year 2 and 3 players since their rookie year). The market prices these odds about right (2020–25 test), and a rising line doesn't predict more than the odds already say, so read them as information, not a buy or sell.`,
+        young.map(x => rowHtml(x.p, x.o, x.txt, x.sub, '')), notYet || 'No big odds moves this week.', 'Year 2–3 model');
+      const order = myArch === 'rebuild' ? ['age', 'buy', 'cold', 'young', 'hot'] : myArch === 'contender' ? ['buy', 'hot', 'cold', 'age', 'young'] : ['buy', 'age', 'cold', 'hot', 'young'];
       const who = winPick === 'auto' ? `Your team reads as ${{ rebuild: '<strong>rebuilding</strong>', contender: 'a <strong>contender</strong>', retool: '<strong>in between</strong> (Retool)' }[myArch] || '<strong>balanced</strong>'} (League tab rule)` : `Set to <strong>${myArch === 'rebuild' ? 'Rebuilder' : 'Contender'}</strong>`;
-      const how = { rebuild: 'aging veterans move to the top of Sell and SELL WINDOW counts as Act now.', contender: 'rookies already scoring 12+ this season are tagged Act now in Buy, and SELL WINDOW veterans drop to Solid move (they still help this year).' }[myArch] || 'no reordering.';
-      const pill = (v, t) => `<button type="button" data-bswin="${v}" class="px-2.5 py-1 font-semibold cursor-pointer ${winPick === v ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${t}</button>`;
-      const expiredNote = mvExpired(SIGNALS.season) ? `<div class="lg:col-span-2 text-[11px] ${MUTED}">CHEAP / PRICEY only run Weeks 5–8, the window the backtest supports; they're off for the rest of the ${SIGNALS.season} season.</div>` : '';
-      const bar = (owners.length ? `<div class="lg:col-span-2 flex flex-wrap items-center gap-2 text-[11px] ${MUTED}"><span class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[11px]">${pill('auto', 'Auto')}${pill('rebuild', 'Rebuilder')}${pill('contender', 'Contender')}</span><span>${who}: ${how} Nothing is hidden.</span></div>` : '') + expiredNote;
-      el.innerHTML = bar + col('Buy', buys, 'buy', all ? 'No buy signals right now.' : 'No buy signals on other rosters right now.') + col('Sell', sells, 'sell', all ? 'No sell signals right now.' : 'No sell signals on your roster right now.');
+      const pill = (v, t) => `<button type="button" data-bswin="${v}" class="px-2.5 py-1.5 font-semibold cursor-pointer min-h-[36px] ${winPick === v ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${t}</button>`;
+      const vpill = (v, t) => `<button type="button" data-bsview="${v}" class="px-2.5 py-1.5 font-semibold cursor-pointer min-h-[36px] ${view === v ? 'bg-blue-600 text-white' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">${t}</button>`;
+      const bar = synced ? `<div class="lg:col-span-2 flex flex-wrap items-center gap-2 text-[11px] ${MUTED}">
+          <span class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[11px]">${vpill('suggested', 'Suggested')}${vpill('mine', 'Your roster')}${vpill('all', 'Whole league')}</span>
+          <span class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-[11px]">${pill('auto', 'Auto')}${pill('rebuild', 'Rebuilder')}${pill('contender', 'Contender')}</span>
+          <span>${view === 'suggested' ? 'Buys from other rosters and free agents; sells and holds from your roster. ' : ''}${who}: ${myArch === 'rebuild' ? 'age sells first.' : myArch === 'contender' ? 'buys and this month\'s holds first.' : 'buys first.'}</span></div>` : '';
+      el.innerHTML = bar + order.map(k => cards[k]).join('');
     }
 
 
@@ -9565,6 +9650,10 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Scout: Buys & sells rebuilt as one card per signal that held up in the re-tests, each with its record: Buy (Weekly Report role risers: their trade values beat similar players by about 20% over six weeks and 42% over six months, 2020–25), Sell (age), Sell-lean (running cold: values kept sliding), Hold (running hot: the points dip but values kept rising) and Young players (Year 2–3 odds moves, information only). Retired: WR BUY, Y2 JUMPED, BREAKOUT and the card\'s Priced high / Priced low labels (none beat the odds already shown or similar-priced classmates). Weekly Report: the running hot list is no longer called the sell-high list, running cold is no longer a buy, and the column tags risers BUY, running hot HOLD and running cold SELL.'],
+      ['Dec 8', 'Player card, New look: QBs show their type (Konami, Scramble or Pocket, from college rushing-yard share) beside the profile tier, with how QBs of that type in that tier did. Value tab: the Calculator value shows the blend math (KTC and FantasyCalc on KTC\'s scale), since FantasyCalc is converted by rank and a player both sources rank at the same spot blends to exactly his KTC value; a graph that has to use KTC says why (picks, or too little FantasyCalc history for him). The graph footnote gives the same reason in both looks.'],
+      ['Dec 8', 'Scout: the CHEAP / PRICEY rookie tags are retired everywhere (Scout Buys & sells, the player card, the Trade Calc read, the Rookies trackers and their filters). A re-test on the 2020–2025 classes found the tags the site showed did no better than unflagged rookies (CHEAP players hit less often), and moving them to the Year 2–3 odds only worked in 2020–22. The trackers keep the odds-vs-KTC rank line as information. Details: Scout tab → What each signal is worth.'],
+      ['Dec 8', 'Player card, New look: Statistical comps now show in the card (the button only opened Profile Buckets, which no longer showed them): the 3 past players at his position whose pre-draft profile is closest, the same comps as Profile Buckets, each with his best two of Years 1–3 averaged and his seasons at the hit mark; tap one for his card. Colors: seasons at each PPG level run from red (none) to darker greens the more seasons he had; the tier share strip and its Best 2 seasons row use the site heatmap (red 0% → yellow 50% → green 100%), on Overview and Outlook. The Stats tab uses the Stats tab colors (each number ranked at his position that season; a game when he played 20%+ of snaps) and adds the Role Forecast (0–100) for RBs, WRs and TEs, with the PPR PPG it points to. Classic is unchanged.'],
       ['Dec 8', 'Player card, New look: the Value tab says how many logged real trades included him (and in the last 30 days), with "See his trades" opening the Trade Log on every month of his trades; players the values don\'t carry get a card too (retired players: record, pre-draft tier and stats; 2027 prospects: big-board rank and model odds); names on the Trade Log, the Prospects page ("Player card" in an open row) and Profile Buckets open this card; + Calc shows only for players with one clear owner; the card shows one young-player model, the Year 2–3 odds (the 12+ Years 1–3 switch is gone). Trade Calc, New look: Side B is orange. Rookies tab: the "Did the odds come true?" check tables are reworded.'],
       ['Dec 8', 'Player card, New look: one card in a side drawer (a full-height sheet on phones) with Overview, Value, Outlook and Stats. Overview is the snapshot: value with its 7-day move and 2-year estimate, Contender / Rebuilder calls with reasons, Scout signals, a rookie\'s Year 2–3 hit odds after each game (with a switch to the 12+ rookie odds), this season\'s stats line, his seasons at each PPG level, his profile tier\'s full hit-rate row from Profile Buckets, and next-year odds. + Calc, + A, + B and Find offers sit at the bottom. Classic is unchanged.'],
       ['Dec 8', 'Value chart, New look: on a phone each player is a two-line row (rank, position rank, name, value, owner and his model or Strategy tag) with "+ Calc" and a Details button that opens KTC / FantasyCalc, moves, model, Strategy and + Side A / B in place. Search, a Filters button (View, Sort, Owner and Strategy in a sheet, with a count) and scrollable position pills sit on top; active filters show as removable chips. The Strategy note and the rookie-pick method notes fold away, an empty search offers "Clear search & filters", and Tier Grid buttons are full-size tap targets. Classic is unchanged.'],
@@ -11524,11 +11613,12 @@
       });
 
       document.getElementById('buySellBox')?.addEventListener('click', e => {
+        const bv = e.target.closest('[data-bsview]');
+        if (bv) { try { localStorage.setItem('dtc_bsview', bv.dataset.bsview); } catch (err) { /* storage off */ } try { renderBuySell(); } catch (err) { console.error(err); } return; }
         const b = e.target.closest('[data-bswin]'); if (!b) return;
         try { localStorage.setItem(`dtc_bswin_${activeLeague.id}`, b.dataset.bswin); } catch (err) { /* storage off */ }
         renderBuySell();
       });
-      document.getElementById('bsAll')?.addEventListener('change', () => { try { renderBuySell(); } catch (e) { console.error(e); } });
       document.getElementById('leagueHead')?.addEventListener('click', e => {
         const th = e.target.closest('[data-lsort]');
         if (!th) return;
@@ -11888,6 +11978,14 @@
           window.scrollTo(0, 0);
           switchTab('buckets');
           sendPendingBucket();
+          return;
+        }
+        const pcBtn = e.target.closest('[data-pmncomp]');
+        if (pcBtn) {
+          const [pos, name, yr] = pcBtn.dataset.pmncomp.split('|'), d = { pos, name, yr: Number(yr) };
+          const q = playerByRef(d);
+          if (q) openPlayerModal(q.id); else if (!openModelCard(d)) toast(`No card for ${name}`);
+          const sc = document.getElementById('pmnScroll'); if (sc) sc.scrollTop = 0;
           return;
         }
         const ocBtn = e.target.closest('[data-opencomps]');

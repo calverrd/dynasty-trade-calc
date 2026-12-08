@@ -96,7 +96,14 @@
     const key = n => normName(n).replace(/[^a-z]/g, '');
     let IDX = null, ED = null, ART = null, LEAGUE = null, OWNKEY = {};
     const st = { own: 'all', xmode: 'season', open: {} };
-    const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', 'SELL HIGH': 'am', WATCH: 'am', HOLD: '', INJURY: 'vi' };
+    const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', SELL: 'dn', 'SELL HIGH': 'am', WATCH: 'am', HOLD: '', INJURY: 'vi' };
+    // (Dec 8) trade value after a flag (edition graded.value; older editions don't have it): one sentence per list
+    const valTxt = (g, k) => { const v = g && g.value; if (!v) return '';
+      if (k === 'up') return ` <strong>For a dynasty trade:</strong> on ${v.seasons}, flagged risers' trade values beat similar players (same position, age and price) by ${v.up_6w}% over the next six weeks and ${v.up_6m}% over six months, borrowed roles included. The market is slow on role changes: this is the buy list.`;
+      if (k === 'down') return ` Their trade value is mostly priced already: flagged fallers trailed similar players by only ${Math.abs(v.down_6w)}% over the next six weeks and were even by six months.`;
+      if (k === 'hot') return ` But ${v.hot_ctl_less}% of players scoring as much without the gap scored less too, and their trade values kept rising (${v.hot_6w}% more than similar players over six weeks, ${v.hot_6m}% over six months). Plan on fewer points; don't sell him on it.`;
+      if (k === 'cold') return ` And their trade values kept sliding: ${Math.abs(v.cold_6w)}% behind similar players over the next six weeks. Don't buy the dip.`;
+      return ''; };
     const pill = t => (t ? `<span class="pill ${TAG[t] || ''}">${esc(t)}</span>` : '');
 
     // ---- league ownership from the hub ----
@@ -140,8 +147,8 @@
     }
     function movers(dir) {
       const nt = (ART && ART.notes) || {}, all = (ED[dir] || []).filter(m => ownOk(m.n)).map((m, i) => [m, i]).sort((a, b) => (nt[b[0].n] ? 1 : 0) - (nt[a[0].n] ? 1 : 0) || a[1] - b[1]).map(x => x[0]), k = 'mv' + dir, show = st.open[k] ? all : all.slice(0, 6), g = ED.graded || {};
-      const head = dir === 'up' ? ['Role risers', `Role score over his last 3 games against the rest of his season. Graded on ${g.seasons}: a flagged riser kept about ${g.up_kept}% of his points jump over his next games, so "Expect next" is the number to plan around, not his hot stretch. A flag says his own level moved, not that he is now a better bet than the field: ${g.up_base}% of flagged risers average 12+ over those games, against ${g.field_base}% of everyone with a role score. Players with a write-up are listed first.`]
-        : ['Role fallers', `Same test, other direction. A flagged faller kept about ${g.down_kept}% of his drop, and ${g.down_under}% scored under their season average afterward. Drops stick more than jumps, which makes this the more useful of the two lists: ${g.down_bust}% go under 8 points over the next 2-3 games, against ${g.field_bust}% of the field.`];
+      const head = dir === 'up' ? ['Role risers', `Role score over his last 3 games against the rest of his season. Graded on ${g.seasons}: a flagged riser kept about ${g.up_kept}% of his points jump over his next games, so "Expect next" is the number to plan around, not his hot stretch. A flag says his own level moved, not that he is now a better bet than the field: ${g.up_base}% of flagged risers average 12+ over those games, against ${g.field_base}% of everyone with a role score.${valTxt(g, 'up')} Players with a write-up are listed first.`]
+        : ['Role fallers', `Same test, other direction. A flagged faller kept about ${g.down_kept}% of his drop, and ${g.down_under}% scored under their season average afterward. Drops stick more than jumps, which makes this the more useful of the two lists: ${g.down_bust}% go under 8 points over the next 2-3 games, against ${g.field_bust}% of the field.${valTxt(g, 'down')}`];
       return `<section><h2>${head[0]}</h2><p class="hint">${head[1]}</p>${all.length ? `<div class="grid">${show.map(m => moverCard(m, dir)).join('')}</div>` : none}${all.length > 6 ? `<button class="more" data-open="${k}">${st.open[k] ? 'Show fewer' : `Show all ${all.length}`}</button>` : ''}</section>`;
     }
     function moreNotes() {
@@ -162,8 +169,8 @@
     function reg() {
       const g = ED.graded || {};
       const tb = L => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP/G</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td>${who(x[0], x[1], x[2])}</td><td class="mute">${x[3]}</td><td>${f1(x[4])}</td><td>${f1(x[5])}</td><td class="${d >= 0 ? 'pos' : 'neg'}">${sg(d)}</td></tr>`; }).join('')}</tbody></table>` : none; };
-      return `<section class="two"><div class="card"><h2>Running hot</h2><p class="hint">Scoring the most over their workload (10+ XFP a game). On ${g.seasons}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here. The sell-high list.</p>${tb(ED.hot)}</div>
-        <div class="card"><h2>Running cold</h2><p class="hint">Scoring the least for their workload. The rebound is weaker than people expect: this group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here. Buy the workload, not a full bounce.</p>${tb(ED.cold)}</div></section>`;
+      return `<section class="two"><div class="card"><h2>Running hot</h2><p class="hint">Scoring the most over their workload (10+ XFP a game). On ${g.seasons}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here.${g.value ? valTxt(g, 'hot') : ' The sell-high list.'}</p>${tb(ED.hot)}</div>
+        <div class="card"><h2>Running cold</h2><p class="hint">Scoring the least for their workload. The rebound is weaker than people expect: this group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${g.value ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce.'}</p>${tb(ED.cold)}</div></section>`;
     }
     function scoring() {
       if (!ED.i10) return '';
@@ -198,7 +205,8 @@
         <p><strong>Role score</strong> is the Role Forecast from the Stats tab: snap share, share of team carries, target share, air-yard share and points per game, scaled 0 to 100. A riser or faller moved at least 8 points between his last 3 games and his earlier games.</p>
         <p><strong>Expect next</strong> answers &ldquo;how much of the change is real?&rdquo; It takes his earlier expected points and adds ${Math.round(100 * (ED.keep || {}).up)}% of the change for a riser or ${Math.round(100 * (ED.keep || {}).down)}% for a faller. Those shares were fitted on 2016&ndash;2022 and checked on 2023&ndash;2025, where the number missed by ${f1(m.up[0])} points a game for risers (season average: ${f1(m.up[1])}) and ${f1(m.down[0])} for fallers (season average: ${f1(m.down[1])}).</p>
         <p><strong>Graded on ${esc(g.seasons)}</strong>, every recap week of every season: ${(g.up_n || 0).toLocaleString()} flagged risers kept ${g.up_kept}% of their jump and ${g.up_beat}% beat their own season average afterward. ${(g.down_n || 0).toLocaleString()} fallers kept ${g.down_kept}% of their drop and ${g.down_under}% scored under theirs. Hot players gave back ${g.hot_back}% of their extra points. Cold players closed ${g.cold_closed}% of their gap.</p>
-        <p><strong>What a flag is not:</strong> over those same games ${g.up_base}% of flagged risers went on to average 12+ points, against ${g.field_base}% of every player with a role score &mdash; so a riser is about as good a bet as anyone else on a roster, and the flag is telling you his own level changed, not that he has become a good play. The faller list carries more: ${g.down_bust}% of them went under 8 points, against ${g.field_bust}% of the field.</p>
+        <p><strong>What a flag is not:</strong> over those same games ${g.up_base}% of flagged risers went on to average 12+ points, against ${g.field_base}% of every player with a role score &mdash; so a riser is about as good a bet as anyone else on a roster, and the flag is telling you his own level changed, not that he has become a good play. The faller list carries more: ${g.down_bust}% of them went under 8 points, against ${g.field_bust}% of the field.</p>${g.value ? `
+        <p><strong>Trade value after a flag</strong> (${esc(g.value.seasons)}, DynastyProcess values from the first update after the recap week, against players of the same position, age within 2 years and value within 25% who weren't flagged): risers +${g.value.up_6w}% over six weeks and +${g.value.up_6m}% over six months (${g.value.up_n} flags); running hot +${g.value.hot_6w}% and +${g.value.hot_6m}% (${g.value.hot_n}); running cold &minus;${Math.abs(g.value.cold_6w)}% over six weeks (${g.value.cold_n}); fallers &minus;${Math.abs(g.value.down_6w)}% over six weeks and even by six months. Points and trade value disagree for the hot list: the points dip, the price doesn't. So the column tags risers BUY, running hot HOLD and running cold SELL.</p>` : ''}
         <p><strong>The column</strong> is written from these numbers plus that week's injury and depth-chart news. It can be wrong where the news is still developing.</p>${src}</details></section>`;
     }
     function render() {
