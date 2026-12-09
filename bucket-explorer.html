@@ -158,6 +158,13 @@
     html.nl .bk-more { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid #d6dbe3; font-size: 12px; font-weight: 700; }
     html.nl.dark .bk-more { border-color: #2e3540; }
     @media (max-width: 639px) {
+      /* (Dec 9 audit PD-06) 44 px tap targets: tier names and player names in the chart and the class list, the position
+         pills' width, the card / modal close buttons and the legacy fold (the Compact checkbox's label is already 44) */
+      html.nl :is(#wrmOut, #mxOut, #wrmClass) :is([data-wrm-tier], [data-wrm-cmp], [data-open-bucket]) { min-height: 44px; min-width: 44px; }
+      html.nl .wrm-pos { min-width: 44px; }
+      html.nl :is(#bucketModalClose, #wrmModalClose, #modalCloseBtn) { width: 44px; height: 44px; }
+      html.nl #modalFooterCloseBtn { min-height: 44px; }
+      html.nl summary.bk-sum { padding-block: max(0px, calc((44px - 1lh) / 2)); }
       /* tier chart → one card per tier; every number is a tile that opens the players behind it */
       html.nl #wrmOut table, html.nl #wrmOut tbody { display: block; width: 100%; }
       html.nl #wrmOut thead { display: none; }
@@ -432,7 +439,7 @@
 
         <!-- Legacy bucket gauge: read-only archive (the model above replaces it) -->
         <details id="modalLegacy" class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 p-4">
-          <summary class="cursor-pointer select-none text-[11px] font-bold text-slate-500 dark:text-slate-400">Legacy profile bucket (archive)</summary>
+          <summary class="bk-sum cursor-pointer select-none text-[11px] font-bold text-slate-500 dark:text-slate-400">Legacy profile bucket (archive)</summary>
           <div class="mt-3 space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">
@@ -4254,6 +4261,9 @@
       const rep = i => { const h = set.filter(r => c(r)[i] >= 1); return h.length ? h.filter(r => c(r)[i] >= 2).length / h.length : null; };
       const t = S.data.tiers.find(x => x.name === tier);
       return { tier, t, set, n, hits: at(1, 1), model: n ? set.reduce((a, r) => a + r.p14, 0) / n / 100 : null,
+        // (Dec 9 audit PD-03) the event the odds predict (a season at the mark in Years 1–3: the file's up / safe flags),
+        // [headline, second], over the tier's settled players; the Hit rates columns count any season of his career
+        tgt: ({ WR: ['up', 'safe'], RB: ['up', 'safe'], TE: ['safe', 'up'], QB: ['up', 'safe'] }[p] || []).map(f => { const z = set.filter(r => r[f] != null); return z.length ? z.filter(r => r[f] === 1).length / z.length : null; }),
         rates: WRM_MARKS.map((m, i) => sh(at(i, 1))), over: [0, 1, 2, 3, 4, 5].map(i => sh(set.filter(r => (r.sc6 || [])[i] >= 1).length)),
         b2n: set.filter(r => r.b2s != null).length, b2: C.b2m.map(t => { const b = set.filter(r => r.b2s != null); return b.length ? b.filter(r => r.b2s > t).length / b.length : null; }), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
         rook: [...new Set(ROWS.filter(r => r.tier === tier && !r.rated && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, ROWS.filter(r => r.tier === tier && !r.rated && r.yr === y).length]) };
@@ -4294,6 +4304,8 @@
       const cols = [
         // Model & hit rates: the model's average P(14+) next to the share who actually had a season above each PPG mark
         ...M.marks.map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `>${t}`, tip: `Share of the tier with at least one season above ${t} ${M.unit} PPG (8+ games, regular season)`, bold: i === 2 ? 1 : 0, keep: i === 2 ? 1 : 0 })),
+        // (PD-03) what the odds predict: a season at the headline / second mark in Years 1–3
+        ...[M.head, M.second].map((t, i) => ({ k: 'tg' + i, g: s => s.tgt[i], grp: 'tgt', label: `${t}+${i === 0 ? ' ★' : ''}`, tip: `Share of the tier's settled players with a ${t}+ ${M.unit} PPG season in Years 1–3: the event the ${i === 0 ? 'headline' : 'second'} odds predict`, bold: i === 0 ? 1 : 0, keep: i === 0 ? 1 : 0 })),
         ...M.b2m.map((t, i) => ({ k: 'b' + t, g: s => s.b2[i], f: { src: 'b2s', t, label: `Best 2-yr avg > ${t} PPG` }, grp: 'b2s', label: `>${t}`, tip: `Best two of his first three seasons, averaged, above ${t} ${M.unit} PPG (7+ games, weeks 1–17; a shorter season counts as 0). Classes through ${M.lastB2}.` })),
         { k: 'hitRep', g: s => s.hitRep, f: { i: 1, min: 1, hl: 2, label: `seasons above ${m1} (repeaters in green)` }, grp: 'rep', label: `Repeat &gt;${m1}`, tip: `Of the players who had a hit season (above ${m1} PPG), the share who did it again in a second season`, bold: 1, keep: 1 },
       ].filter(x => !c || x.keep);
@@ -4310,7 +4322,7 @@
       });
       const gTh = (gk, t, cls) => { const n = cols.filter(x => x.grp === gk).length; return n ? `<th colspan="${n}" class="px-2 pt-2 pb-1 text-center text-[10px] font-extrabold uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 ${cls}">${t}</th>` : ''; };
       let h = `<table class="w-full text-xs tabular-nums border-collapse"><thead>
-        <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('ceil', 'Hit rates: share with a season above', 'text-emerald-600 dark:text-emerald-400')}${gTh('b2s', `Best 2 seasons avg, Years 1–3 (through ${Math.min(hi, M.lastB2)})`, 'text-sky-600 dark:text-sky-400')}${gTh('rep', 'Hit again', 'text-violet-600 dark:text-violet-400')}</tr>
+        <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('ceil', 'Hit rates: share with a season above, any year of his career', 'text-emerald-600 dark:text-emerald-400')}${gTh('tgt', 'What the odds predict: Years 1–3', 'text-amber-600 dark:text-amber-400')}${gTh('b2s', `Best 2 seasons avg, Years 1–3 (through ${Math.min(hi, M.lastB2)})`, 'text-sky-600 dark:text-sky-400')}${gTh('rep', 'Hit again', 'text-violet-600 dark:text-violet-400')}</tr>
         <tr class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
         <th class="px-2 py-1.5 text-left font-bold sticky left-0 bg-white dark:bg-slate-900 z-10">Tier · n</th>
         ${cols.map((x, i) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold ${c ? 'whitespace-normal sm:whitespace-nowrap' : 'whitespace-nowrap'} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="${esc(x.tip)}"><span class="${x.line ? 'border-b-2 ' + x.line : ''}">${x.label}</span></th>`).join('')}
@@ -4801,7 +4813,7 @@
       const hr = tb.tHead ? tb.tHead.rows : [];
       if (hr.length === 2) {
         const grp = [];
-        [...hr[0].cells].slice(1).forEach(th => { const t = th.textContent.trim(), g = /^Hit rates/i.test(t) ? 'Season ' : /^Best 2/i.test(t) ? 'Best 2 ' : ''; for (let i = 0; i < (th.colSpan || 1); i++) grp.push(g); });
+        [...hr[0].cells].slice(1).forEach(th => { const t = th.textContent.trim(), g = /^Hit rates/i.test(t) ? 'Season ' : /^What the odds/i.test(t) ? 'Yrs 1–3 ' : /^Best 2/i.test(t) ? 'Best 2 ' : ''; for (let i = 0; i < (th.colSpan || 1); i++) grp.push(g); });
         const labs = [...hr[1].cells].slice(1).map((th, i) => (grp[i] || '') + th.textContent.trim().replace(/\s+/g, ' '));
         [...tb.tBodies[0].rows].forEach(tr => { [...tr.cells].slice(1).forEach((td, i) => { if (labs[i]) td.dataset.lab = labs[i]; }); });
       }

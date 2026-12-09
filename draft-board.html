@@ -293,7 +293,7 @@
       if (!key) { key = document.createElement('details'); key.id = 'dbNlKey'; $('#board').before(key); }
       const q1 = CTX.pk && CTX.pk.oddsLabel === '1QB', lot = !M.d && CTX.pk && CTX.pk.lot && ORD.mode === 'proj';
       const kh = `<summary><span><span class="sw db-e"></span>Elite</span><span><span class="sw db-s"></span>Starter</span><span><span class="sw db-b"></span>Bust</span><b>Hit = Elite + Starter</b><span class="ml-auto font-semibold text-sky-700 dark:text-sky-400">What's this? ▾</span></summary>
-        <p>Each open pick's bar is what rookies taken at that spot went on to do: QBs, RBs, WRs and TEs from the 2015–23 classes, in a ${q1 ? '1QB' : 'superflex'} rookie draft order (the hub's pick-odds table; the same odds show under picks in the trade calculator).</p>
+        <p>Each open pick's bar is what rookies taken at that spot went on to do: QBs, RBs, WRs and TEs from the 2015–23 classes${CTX.pk && CTX.pk.thru ? `, seasons through ${CTX.pk.thru} (so the 2023 class has had ${CTX.pk.thru - 2022} seasons to hit and the 2015 class ${CTX.pk.thru - 2014})` : ''}, in a ${q1 ? '1QB' : 'superflex'} rookie draft order (the hub's pick-odds table; the same odds show under picks in the trade calculator).</p>
         <p><b>Elite</b>: a season of QB 20+, RB 15+, WR 14+ or TE 17+ PPG (8+ games; PPR, TE +0.5 per catch). <b>Starter</b>: QB ${q1 ? 18 : 16}+, RB / WR / TE 12+. <b>Bust</b>: neither. <b>Hit</b> = Elite + Starter.</p>
         <p>The coloured chip is the pick's trade value (${esc(VALUE_LABEL || 'active source')}), red to green across the open picks.${lot ? ' ~ = averaged over where the lottery can send the pick.' : ''}</p>`;
       if (kh !== NLX.key) { key.innerHTML = kh; NLX.key = kh; }

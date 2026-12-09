@@ -114,13 +114,38 @@ Main features and where they live:
 
 ## 4. Data files and workflows
 
+Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and scheduled runs often start 1–2 hours late):
+
+| Workflow | When | Runs | Commits |
+|---|---|---|---|
+| `update-ktc.yml` (Update KeepTradeCut Values Daily) | daily 11:17, backup run 15:43 (does nothing if the first ran) | `scripts/fetch-fc-cache.mjs`, `update-fc.mjs`, `update-ktc.mjs`, `build_context.py`, `check_names.py`, `log_signals.py` | `ktc.json`, `ktc-history.json`, `depth.json`, `draft_latest.json`, `data/fc/*`, `fc-history.json`, `data/sleeper-names.json`, `data/depth-chart.json`, `data/player-context.json`, `data/signal-log` (each JSON only if it parses) |
+| `trade-log.yml` (Trade log) | daily 09:23 | `scripts/trades/crawl_trades.py` (league list in the Actions cache, `.trade-state`) | `data/trades` only |
+| `wr-model.yml` (Prospect Models) | daily 12:41; the big board refreshes Mondays or on a manual run | `fetch_board.py`, `sync_boards.py`, `wr_model.py`, `rbte_model.py`, `qb_model.py`, `b2s_proj.py` | `data/predraft-{wr,rb,te,qb,b2s}.json`, the four `data/*-board.json`, `data/board-consensus.json` |
+| `stats-refresh.yml` (Tuesday refresh) | Jan and Sep–Dec: Tue 14:47, 16:11, 20:13 and Wed 13:13 (the Wednesday run allows a stale week) | `fetch_nflverse.py`, `build_stats.py`, `weekly_state.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py`, the projections steps below, `build_report.py`, then `write_column.py` only after a new edition | `data/stats`, `data/reports`, the rookie tabs + `ppg.json` / `signals.json` / `bf.json` / `data/player-context.json` / `data/refresh-state.json` (only if their gate passed), and the projections outputs |
+| `proj-refresh.yml` (Weekly projections) | Jan and Sep–Dec: Thu 14:23, Sat 15:23, Sun 15:07 | `scripts/proj/build_proj.py`, `build_lines.py`, `kdst_log.py`, `scorecard.py`, `scripts/y2/y2_model.py`, `y2_stage2.py`, `log_y2.py` | `data/proj.json`, `data/lines.json`, `data/lines-log.csv`, `data/projlog`, `data/proj-scorecard.json`, `data/kdst-scorecard.json`, `data/rookie-y2.json`, `data/y2-log` |
+| `snapshot-class.yml` | the 1st of every month 13:37, plus Mondays Apr–Jun | `scripts/snapshot_class.py` (repo files only) | `data/snapshots` |
+| `backup.yml` | Sunday 07:23 | `git bundle` of every commit | nothing: a downloadable artifact |
+| `build-predraft-data.yml` | Feb 20 and May 3, 09:23, plus manual | `discover.py`, `build.py`, the three models | `data/predraft_*` and the model files |
+| `rookie-refresh.yml` | manual only (the Tuesday refresh took over its schedule) | `fetch_nflverse.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py` | the rookie tabs, `ppg.json`, `signals.json`, `bf.json`, `data/player-context.json` |
+| `pick-odds.yml` | manual | `fetch_nflverse.py`, `scripts/build_pick_odds.py` | `data/pick-odds.json`, `data/pick-odds-report.txt` |
+| `backtest-market.yml` | manual (inputs first_class, last_class, min_gap, min_value) | `scripts/backtest_market.py` | nothing (run summary) |
+
+Shared files: the Tuesday refresh and Weekly projections both write the projections outputs and push with `git pull --rebase -X
+theirs` (the run's copy wins a conflict). Since Dec 9 (A-05) each run first prints a warning naming any of its files that main
+also changed while it ran. Weekly files the pages check against Sleeper's current week (A-03): `data/proj.json` (Projections
+and Matchups say when this week's file isn't built) and `data/stats` (Stats says when the newest week is missing). `depth.json`
+is dropped by the pages after 4 days, but it comes from the same daily job as `ktc.json`, whose header pill turns "KTC stale"
+after 48 hours, so the pill warns first.
+
+What each file holds:
+
 | File | Written by | What it holds |
 |---|---|---|
-| `ktc.json`, `ktc-history.json` | `update-ktc.yml`, daily at 11:17 UTC | KTC values (Playwright fallback, since a plain fetch gets bot-blocked); 120 days of history |
+| `ktc.json`, `ktc-history.json` | `update-ktc.yml`, daily at 11:17 UTC (15:43 backup run) | KTC values (Playwright fallback, since a plain fetch gets bot-blocked); 120 days of history |
 | `data/fc/*.json` + `data/fc/manifest.json` | same workflow, via `scripts/fetch-fc-cache.mjs` (runs first) | The site's only FantasyCalc source: pages never call `api.fantasycalc.com` (FC terms: cache and reuse across users). 18 files `fc-{1qb|sf}-ppr{0|05|1}-{none|tep1|tep2}.json`, all at 12 teams, overwritten daily. Each: `updated`, `params`, `fields` (`sleeperId, name, pos, team, age, val, rval, t30`), `players`, `pickFields` (`name, val, fcId`), `picks`. `val` = dynasty value; `rval` = the `isDynasty=false` value (TE premium included), else the dynasty payload's `redraftValue`. 36 GETs a day, 0.75 s apart. A failed format keeps yesterday's file (marked `stale` in the manifest) and fails the run. ~22 KB per file (~5 KB gzipped). |
 | `fc-history.json` | same workflow, via `scripts/update-fc.mjs` (reads `data/fc/fc-sf-ppr1-none.json`, no API call) | FantasyCalc dynasty SF values for 12 and 16 teams, keyed `sid:<SleeperID>`, 120 days. First day saved Nov 25. FC currently returns identical values for 12 and 16 teams. |
 | `depth.json`, `draft_latest.json` | same workflow | RB depth charts and injuries; nflverse draft picks |
-| `ppg.json`, `signals.json`, `bf.json`, rookie-tab `DATA` | `rookie-refresh.yml` (Tuesdays in Sep–Jan, plus manual), via `scripts/refresh/refresh_rookies.py` | Veteran PPG, rookie signals, buckets |
+| `ppg.json`, `signals.json`, `bf.json`, rookie-tab `DATA` | the Tuesday refresh (`stats-refresh.yml`); `rookie-refresh.yml` is manual only now; both via `scripts/refresh/refresh_rookies.py` | Veteran PPG, rookie signals, buckets |
 | `data/player-context.json` | `scripts/build_context.py`: after the Tuesday rookie refresh, and daily in `update-ktc.yml` (after the FC cache and KTC) | Slim copy of the three rookie tabs' `DATA` (`fields` + one array per row) plus veteran ages (`vets`, `"POS|normname": age`). Ages use the hub's order: FantasyCalc `maybeAge` (from `data/fc/fc-sf-ppr1-none.json`) first, then `ktc.json`, so both pages put a player in the same age band (Nov 25: 306 FC, 43 KTC). ~100 KB, 29 KB gzipped. Read by the comparison tool instead of the rookie pages (~1.4 MB). |
 | `data/age-curves.json` | by hand (static; rebuild only if the nflverse study is rerun) | `sell.table` (next-season 12+ odds by position / age band / above-median PPG, cells `[hits, players]`) and `ageCurves.table` (next-season PPG retention by age). One copy, read by `index.html` (SELL badges, team timeline) and `bucket-explorer.html` (comparison). |
 | `data/predraft_*` | `build-predraft-data.yml` (manual; discover or build mode) | Pre-draft prospect dataset |
@@ -153,11 +178,17 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
     The "add" numbers match KTC exactly; the second trade's value adjustment itself is 6863.72, which the page rounds to
     6,864 where KTC shows +6863 (KTC drops the decimals). One point, display only (Dec 9, Trades audit T-06).
 - **Fair:** within ±5% of the bigger side by default (slider).
-- **Offer check:** grades the trade under KTC, FC and Blend at once.
-  - Red: any source says you lose.
-  - Green "Safe to send": every source says fair. It's downgraded when an asset is priced by only one source.
-  - Amber "Likely rejected": every source says you win by more than max(12%, 2 × Fair).
-  - Amber "Might be rejected": any one source says so.
+- **Offer check** (`renderConsensus`; rewritten from the code Dec 9, audit R10-02): grades the trade under KTC, FC and Blend,
+  but the red and amber calls use the two real markets only, KTC and FantasyCalc ("Blend isn't a third market"). The
+  line for "win by too much" is max(12%, 2 × Fair). Six states, checked in this order:
+  - Red: KTC or FantasyCalc (or both) says you lose.
+  - Green "Safe to send": every source, Blend included, calls it fair (within ±Fair). When an asset is priced by only one
+    source it reads "Looks fair under every source — but some values below come from only one source" instead.
+  - Amber "Likely rejected": KTC and FantasyCalc both say you win by more than the line.
+  - Amber "Split market": one of them says you win by more than the line and the two are 20+ points apart; names what
+    the other source's users see (fair / a smaller edge / favors them).
+  - Amber "Might be rejected": one of them says you win by more than the line, the two within 20 points.
+  - Green "No value source says you lose this trade — N of 3 say you win it": everything else (a normal winning offer).
 - **League check:** grades the league's recent Sleeper trades (last 120 days, at today's values). It shows which adjustment setting and which source fit what leaguemates actually accept.
 - **Picks:**
   - The next draft has per-slot values, from KTC/FC early/mid/late anchors interpolated by projected slot.
@@ -258,6 +289,29 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **Public history and league ids (Dec 9 round 2, A-01 / A-02; owner's call, not changed).** Patch 86 took the trade log's
+  league list and raw Sleeper transaction ids off main, but every earlier commit still has them (e.g. 25ea265:
+  data/trades/leagues.json, 923 league ids). Removing them needs a history rewrite (git filter-repo) and a force-push,
+  which the web-upload push can't do; it would also change every commit id. League ids that stay in the repo on
+  purpose: index.html DEFAULT_LEAGUES and LEAGUE_RULES (the site needs them to open the default leagues without a
+  sign-in) and the crawler's three SEEDS (scripts/trades/crawl_trades.py; they could move to a repository variable).
+- **Backtests behind two Stats lines are scripts now (R11-01).** scripts/backtests/role_forecast_blend.py reproduces the
+  Role Forecast v2 numbers exactly (held-out seasons: RB 3.39 vs 3.44, WR 3.16 vs 3.24, TE 2.45 vs 2.50; better in 8 /
+  9 / 9 of 10; fit on earlier seasons only: 7 of 9, 8 of 9, 6 of 8). scripts/backtests/breakout_profile.py re-runs the
+  breakout profile with the page's own rule (boProfile): the Dec 1 script wasn't kept, so the page now quotes this run
+  (Weeks 9–12 42%, 14 of 33; season to date at Week 4 / 8 / 12 / 17: 61 / 59 / 52 / 48%; round 3+ 15–21%; every year
+  1–3 WR with 60%+ snaps under 12 PPG 22–25%). The old season-to-date line (52 / 50 / 48 / 50%) doesn't reproduce.
+- **Prospects audit, Dec 9 (PD-01 to PD-06).** PD-01: sync_boards.py writes each ranked row's board position rank
+  ("posrank") and the three models take the current class rank from it (wr_model.class_ranks, imported by rbte / qb);
+  unranked (Pending) rows follow after. Six board players inside the draft were added by hand (names checked against
+  the board; none is a nickname of a listed player): WR Chris Marshall, Eric Singleton, Evan Stewart; TE Andrew
+  Rappleyea, Rocky Beers; QB Jaden Craig. sync_boards still lists, and doesn't add, board names our files lack (a human
+  call: nicknames). They're also on the Prospects list (prospects.html D.pros, appended at the bottom of the owner's
+  order with the default types WR Runt, TE Gifted, QB Pocket; QB type shows the file's own once graded). The page's
+  WR class rank counts board WRs from the model file that the list doesn't carry. Offline model run on the Dec 5
+  cache: the six get odds (all Longshot), 14 WRs move down one or two class ranks (odds 0.1–0.8 points lower), no tier
+  changes, TE / QB rk shifts only. PD-03: the tier tables (Prospects, Profile Buckets) add "What the odds predict:
+  Years 1–3" from the files' up / safe flags (headline field: WR / RB / QB up, TE safe). P-04 stays deferred.
 - **Stats audit, Dec 9 (ST-01 to ST-07).** ST-01: the 99.8% scoring match was re-measured by the audit with the page's own
   statsPoints against Sleeper's matchup points, 2026 Weeks 1–13, rostered QB / RB / WR / TE: 99.4–99.6% in the four
   leagues (to 0.05 points; most misses under 2 points). The rule now says "about 99.5%". ST-02: our QB projection is one
