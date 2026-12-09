@@ -205,7 +205,7 @@ added, see below) is what would make this block independently verifiable.
 |-----|---------|---------|---------|---------|
 | WR  | 315     | `pdl`   | 0.8929  | 0.9141  |
 | TE  | 118     | `lp`    | 0.8530  | 0.8930  |
-| RB  | 222     | `pdl`   | pending | pending |
+| RB  | 222     | `pdl`   | 0.7911  | 0.7945  |
 | QB  | 84      | `pdl`   | 0.7455  | 0.8047  |
 
 **QB (added Dec 9, patch 81):** population = drafted QBs with 2+ rookie games (scored); mark 20 with 6-point passing TDs
@@ -215,14 +215,13 @@ added, see below) is what would make this block independently verifiable.
 **Capped vs uncapped (Dec 9 audit, script rerun with print lines on the same cached data).** The WR and TE rows above are
 the hit model BEFORE the "hit odds <= starter odds" cap; the odds the site shows are after it. AUC_fin, uncapped / capped:
 WR 0.9141 / 0.9137, TE 0.8930 / 0.8940, QB 0.8041 / 0.8047 (the QB row above is the capped one), RB 0.7945 / 0.7945. RB's
-figure is from the script itself, so it no longer depends on the export; it stays unquoted on the site until the owner
-pins it. An earlier note here that "the file method gives TE 0.9065" was a rounding artifact: one TE's 11.98 best was
+figure is from the script itself (scripts/y2/y2_model.py rerun with print lines, same cached data), so it no longer
+depends on the export. Pinned Dec 9 (patch 83) and quoted on How it works as RB 0.79. An earlier note here that "the file method gives TE 0.9065" was a rounding artifact: one TE's 11.98 best was
 written to the file as 12.0 and counted as a hit. Since patch 82 the file never rounds a PPG up onto a mark (`shown()`).
 
-**RB is pending for a reason, not an oversight.** The replication export has no `ppg` column and
-RB's FEAT needs it, so RB cannot be reproduced from that CSV at all — any outside RB figure rests
-on a reconstructed `ppg`. Fix by adding `ppg` to the export, or compute RB in-repo and treat the
-CSV as WR/TE only. Until then RB's number is unpinned and should not be quoted.
+**RB (pinned Dec 9, patch 83).** It was pending because the replication export has no `ppg` column, which RB's FEAT
+needs. It is now computed in-repo by the build script itself (see "Capped vs uncapped" above), so the export isn't needed
+for RB. The export remains WR / TE only.
 
 **The mistake this block prevents** (Dec 7, mine): filtering `y2done` with a Year-2-only label
 gives WR 0.877 / RB 0.779 / TE 0.806 on 161-108 players. That is a different *question*, not a
