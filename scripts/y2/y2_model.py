@@ -196,6 +196,46 @@ def held_out(H, N, y, kind="logit"):
 
 
 tier_of = lambda p: next(t for t, lo, hi in TIERS if lo <= p < hi)
+
+
+def blurb(H, M, r0, hm):
+    """(Dec 8 2026) What sits behind one rookie's odds, for the Rookies tab's line under each card (classes still in Years
+    2-3 only). Everything is measured against past rookies at his position (the held-out classes, H) after the same
+    number of team games (16 at most: before 2021 a season had 16):
+      pu / pa  percentile of his usage per team game (RB: PPR points per game) / share of games played
+      dr       each input's pull on his hit odds, in points: his odds minus his odds with that one input set to the
+               past rookies' average at this point (full fit, before the hit <= starter cap), largest first; games played
+               is left out when its pull runs against the obvious direction (see below)
+      cm, c10  the three past rookies closest to him on the model's inputs (standardised, same game count) with their
+               best Year 2-3 PPG, and how many of the ten closest reached the hit mark"""
+    feat = FEAT[r0.pos]
+    kk_ = min(int(r0.k), 16)
+    Hk = H[H.k == kk_].drop_duplicates("gid")
+    if len(Hk) < 20:
+        return None
+    one = pd.DataFrame([r0])
+    base = float(pred(M, one)[0])
+    dr = []
+    for f in feat:
+        cf = one.copy()
+        cf[f] = float(Hk[f].mean())
+        v = 100 * (base - float(pred(M, cf)[0]))
+        # usage is per TEAM game, so with usage held fixed the fit can score more games played as a minus (and fewer as
+        # a plus); "held back by games played" for a rookie who played every game reads as nonsense, so games played
+        # only counts as a reason when it points the obvious way (missed games down, a full season up)
+        if f == "A" and (float(r0.A) - float(Hk.A.mean())) * v < 0:
+            continue
+        dr.append([f, round(v, 1)])
+    dr.sort(key=lambda x: -abs(x[1]))
+    pct = lambda c: int(round(100 * float((Hk[c] < float(getattr(r0, c))).mean())))
+    use = "ppg" if r0.pos == "RB" else "U"
+    Z = Hk[feat].astype(float)
+    mu, sd = Z.mean(), Z.std() + 1e-9
+    d = (((Z - mu) / sd - (one[feat].astype(float).iloc[0] - mu) / sd) ** 2).sum(axis=1) ** 0.5
+    near = Hk.assign(dist=d.values).sort_values("dist").head(10)
+    return {"k": kk_, "n": int(len(Hk)), "pu": pct(use), "pa": pct("A"), "dr": dr,
+            "cm": [[x.n, int(x.yr), round(float(x.best), 1)] for x in near.head(3).itertuples()],
+            "c10": int((near.best >= hm).sum())}
 out = {"built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "season": CUR, "through": THROUGH, "last_done": LAST_DONE,
        "mark": 12, "marks": MARKS, "tiers": [[t, lo, min(hi, 100)] for t, lo, hi in TIERS], "pos": {}}
 for pos in ["WR", "RB", "TE"]:
@@ -205,6 +245,7 @@ for pos in ["WR", "RB", "TE"]:
     hm, sm = HIT[pos], STARTER.get(pos)
     a, b = held_out(H, N, (H.best >= hm).astype(int).values)
     H["p"], N["p"] = a, b
+    M_hit = fit(H, (H.best >= hm).astype(int).values)   # the full fit the current classes are scored by, for blurb()
     if sm:
         a, b = held_out(H, N, (H.best >= sm).astype(int).values)
         H["p12"], N["p12"] = a, b
@@ -235,12 +276,13 @@ for pos in ["WR", "RB", "TE"]:
         for k, pv in zip(d.k, d.p):
             v[int(k) - 4] = float(pv)
         fin = bool(r0.fin)
+        bl = None if r0.done else blurb(H, M_hit, r0, hm)
         players.append({"n": r0.n, "yr": int(r0.yr), "pk": int(r0.pk), "gid": gid, "pd": None if pd.isna(r0.pd) else round(float(r0.pd), 1),
                         "ptier": r0.ptier, "v": v, "now": float(r0.p), "now12": float(r0.p12) if sm else None, "proj": round(float(r0.proj), 1),
                         "k": int(r0.k), "gp": int(r0.gp), "ppg": round(float(r0.ppg), 1),
                         "fin": fin, "thin": int(r0.gp) <= 5, "tier": tier_of(r0.p) if fin and int(r0.gp) > 5 else None,
                         "best": round(float(r0.best), 1) if r0.done else None, "y2": None if r0.y2 is None or pd.isna(r0.y2) else round(float(r0.y2), 1),
-                        "settled": bool(r0.done)})
+                        "settled": bool(r0.done), **({"bl": bl} if bl else {})})
     # this season's rookies with 0-1 games (or under 4 team games): prospect-model odds only
     seen = {p["gid"] for p in players}
     for r in F[(F.pos == pos) & (F.yr == CUR) & ~F.gid.isin(seen)].drop_duplicates("gid").itertuples():
