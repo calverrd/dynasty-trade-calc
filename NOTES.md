@@ -258,6 +258,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **Stats audit, Dec 9 (ST-01 to ST-07).** ST-01: the 99.8% scoring match was re-measured by the audit with the page's own
+  statsPoints against Sleeper's matchup points, 2026 Weeks 1–13, rostered QB / RB / WR / TE: 99.4–99.6% in the four
+  leagues (to 0.05 points; most misses under 2 points). The rule now says "about 99.5%". ST-02: our QB projection is one
+  number at 6 per passing TD and −4 per INT (build_proj.py qb6); in a −2 INT league the INT part of "ours − Sleeper"
+  is on that scale (a fraction of a point). The real fix is a second target at −2 INT in build_proj.py (and a choice by
+  the league's pass_int on the page); worth doing with the January plumbing cleanup. ST-03: sfPills() and the
+  Projections K pill follow the synced league's starting slots (all pills before a sync); a saved D/ST or K choice in a
+  league that doesn't start it falls back to QB / All.
 - **League audit, Dec 9 (L-01 to L-12).** Trade History: gradeTrade marks `faabOnly` (a side got only FAAB) as
   incomplete (Not graded, out of the manager totals); `faab` adds a note that FAAB isn't valued. **Not changed:**
   calibrateAdj / refreshAutoFit still count FAAB-only trades (their filter keeps `a.pos === 'FAAB'`), so the Auto value
