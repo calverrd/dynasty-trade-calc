@@ -48,7 +48,8 @@ Every page has `<meta name="robots" content="noindex, nofollow">` in its `<head>
 - League
 - Scout & Waivers
 - Profile Buckets
-- Rookies (one tab; a WR / RB / TE switcher, `#rookiePosBar`, over the three tracker iframes. Internal tab ids stay `rookies` / `rbs` / `tes`, so those hashes still open the right position; the Rookies tab reopens the last one, `dtv_rookie_pos`.)
+- Rookies (one tab; a WR / RB / TE switcher, `#rookiePosBar`, over the three Year 2–3 odds cards, `renderY2`. Internal tab ids stay `rookies` / `rbs` / `tes`, so those hashes still open the right position; the Rookies tab reopens the last one, `dtv_rookie_pos`.)
+    - **Retired Dec 9 (patch 79):** the two folds under each card: the Game 4 weekly odds chart (`renderRookieOdds`, `ROK`, data/rookie-odds.json; 12+ PPG in Years 1–3) and the Model B Week 4 / Week 8 tracker iframes (rookie-wr/rb/te-tracker.html). The hub no longer loads either. The tracker pages, rookie-odds.json and the refresh steps that write them stay until the January cleanup (two workflows to edit). `rokOpen(p, pos, yr)` now takes the Year 2–3 data's season and loads that stats file on the first tap.
 - Prospects
 - How it works
 
