@@ -4002,7 +4002,9 @@
       const onList = L => (L || []).find(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos; return pos === p.pos && (normName(n) === normName(p.name) || aliasKey(n) === aliasKey(p.name)); });
       if (R) {
         const u = onList(R.up), h = onList(R.hot), c = onList(R.cold);
-        if (u) out.push(['ROLE RISER · BUY', `Weekly Report Week ${R.recap}: role ${Math.round(u.was)} → ${Math.round(u.now)}, expect ${u.exp != null ? u.exp.toFixed(1) : '—'} PPG next${VG ? `; risers' trade values beat similar players by ${VG.up_6w}% over six weeks (${VG.seasons})` : ''}`, 'up']);
+        const LG = R.graded && R.graded.late, uo = !!(u && LG && u.late && u.late.off), ul = u ? rptLateTxt(u) : '';
+        if (u && uo) out.push(['ROLE RISER · WAIT A GAME', `Weekly Report Week ${R.recap}: role ${Math.round(u.was)} → ${Math.round(u.now)}, expect ${u.exp != null ? u.exp.toFixed(1) : '—'} PPG next. ${ul}. Risers whose newest game fell off like that beat similar players' trade values by only ${LG.off_6w}% over six weeks, against ${LG.clean_6w}%${VG ? ` (${VG.seasons})` : ''}`, 'amber']);
+        else if (u) out.push(['ROLE RISER · BUY', `Weekly Report Week ${R.recap}: role ${Math.round(u.was)} → ${Math.round(u.now)}, expect ${u.exp != null ? u.exp.toFixed(1) : '—'} PPG next${VG ? `; risers' trade values beat similar players by ${VG.up_6w}% over six weeks (${VG.seasons})` : ''}${ul ? `. ${ul}` : ''}`, 'up']);
         if (h) out.push(['RUNNING HOT · HOLD', `${h[4].toFixed(1)} PPG on a ${h[5].toFixed(1)}-point workload: plan on fewer points${VG ? `, but don't sell on it (values kept rising, ${VG.hot_6w}% over six weeks)` : ''}`, 'amber']);
         if (c) out.push(['RUNNING COLD · SELL-LEAN', `${c[4].toFixed(1)} PPG on a ${c[5].toFixed(1)}-point workload${VG ? `; values kept sliding, ${Math.abs(VG.cold_6w)}% behind similar players over six weeks` : ''}`, 'down']);
       }
@@ -7867,6 +7869,16 @@
     // PRICEY) were retired: none beat the odds the site already shows or similar-priced classmates on value (Scout tests 1-5).
     // Report lists and their grading come from the newest edition (data/reports/), its column from <edition>.article.json.
     let SCOUT_RPT = null, SCOUT_RPT_TRIED = false;
+    // (Dec 8, patch 61) a riser's newest game from the Weekly Report (build_report.py newest_game): his snap share or that game's
+    // role score 15+ under his other recent games ("fell off": values beat similar players by only 4% over six weeks, against 26%,
+    // graded.late), or a teammate at his position back in it (a points caution, 35 risers). Plain text; callers escape it.
+    function rptLateTxt(m) {
+      const z = m && m.late; if (!z) return '';
+      const b = [];
+      if (z.snap <= z.snap_was - 15) b.push(`${z.snap}% snaps (${z.snap_was}% before)`);
+      if (z.role <= z.role_was - 15) b.push(`role ${z.role} (${z.role_was} before)`);
+      return [z.off ? `Newest game (Wk ${z.w}): ${b.join(', ')}` : '', z.back ? `${z.back} back in Wk ${z.w}` : ''].filter(Boolean).join(' · ');
+    }
     function scoutReportLoad() {
       if (SCOUT_RPT_TRIED) return; SCOUT_RPT_TRIED = true;
       fetch(`./data/reports/index.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(async idx => {
@@ -7920,10 +7932,12 @@
       // 1. Buy: role risers
       const up = R ? reportRows(R.up, 'buy') : [];
       card('buy', 'Buy · role risers', 'buy', 'next 6 weeks to 6 months', VG
-        ? `Role score up 8+ over his last 3 games. On ${VG.seasons}, flagged risers' trade values beat similar players (same position, age and price) by ${VG.up_6w}% over the next six weeks and ${VG.up_6m}% over six months (${VG.up_n} flags, both halves), borrowed roles included. For points, plan on "expect next": risers kept about ${G.up_kept}% of the jump.`
+        ? `Role score up 8+ over his last 3 games. On ${VG.seasons}, flagged risers' trade values beat similar players (same position, age and price) by ${VG.up_6w}% over the next six weeks and ${VG.up_6m}% over six months (${VG.up_n} flags, both halves), borrowed roles included. For points, plan on "expect next": risers kept about ${G.up_kept}% of the jump.${G.late ? ` Risers whose newest game fell off (snap share or that game's role score 15+ under his other recent games) are listed last, marked Wait a game: their values beat similar players by only ${G.late.off_6w}% over six weeks, against ${G.late.clean_6w}% (both halves).` : ''}`
         : `Role score up 8+ over his last 3 games.${G.up_kept ? ` Risers kept about ${G.up_kept}% of the jump in points.` : ''}`,
-        up.map(x => { const m = x.r, nt = notes[m.n];
-          return rowHtml(x.p, x.o, `Role ${Math.round(m.was)} → ${Math.round(m.now)} · expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`, nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '')) : esc((m.why || []).join('; ')), x.o && x.o !== ME ? offerBtn(x.p) : ''); }),
+        up.map((x, i) => [x, i]).sort((a, b) => (a[0].r.late && a[0].r.late.off && G.late ? 1 : 0) - (b[0].r.late && b[0].r.late.off && G.late ? 1 : 0) || a[1] - b[1]).map(([x]) => { const m = x.r, nt = notes[m.n], off = !!(G.late && m.late && m.late.off);
+          const lt = rptLateTxt(m), rg = (m.log || []).length && m.log[0].length > 7 ? `Role by game: ${m.log.map(r => `Wk ${r[0]} <b>${r[7]}</b>`).join(' · ')}` : '';
+          return rowHtml(x.p, x.o, `${off ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400/20 text-amber-800 dark:text-amber-300">WAIT A GAME</span> ' : ''}Role ${Math.round(m.was)} → ${Math.round(m.now)} · expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`,
+            (nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '')) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME ? offerBtn(x.p) : ''); }),
         notYet || (view === 'mine' ? 'No role risers on your roster this week.' : 'No role risers on other rosters this week.'), rptWk);
       // 2. Age sells
       const sells = [];
@@ -9650,6 +9664,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Weekly Report and Scout: each role riser now gets a newest-game check. When his newest game fell off (snap share or that game\'s role score 15+ under his other recent games), risers\' trade values beat similar players by only 4% over six weeks, against 26% for the rest (2020–2025, both halves), so the column tags him WATCH (wait a game), Scout lists him last on the Buy card marked Wait a game, and the player card says so. A teammate at his position back in that game is shown too, as a points note (35 past risers, too few to grade value). Riser rows show his role score game by game, and the Report\'s game log has a Role column. Expect next is unchanged: a lower number for these risers was tried and did worse on 2023–2025.'],
       ['Dec 8', 'Scout: Buys & sells rebuilt as one card per signal that held up in the re-tests, each with its record: Buy (Weekly Report role risers: their trade values beat similar players by about 20% over six weeks and 42% over six months, 2020–25), Sell (age), Sell-lean (running cold: values kept sliding), Hold (running hot: the points dip but values kept rising) and Young players (Year 2–3 odds moves, information only). Retired: WR BUY, Y2 JUMPED, BREAKOUT and the card\'s Priced high / Priced low labels (none beat the odds already shown or similar-priced classmates). Weekly Report: the running hot list is no longer called the sell-high list, running cold is no longer a buy, and the column tags risers BUY, running hot HOLD and running cold SELL.'],
       ['Dec 8', 'Player card, New look: QBs show their type (Konami, Scramble or Pocket, from college rushing-yard share) beside the profile tier, with how QBs of that type in that tier did. Value tab: the Calculator value shows the blend math (KTC and FantasyCalc on KTC\'s scale), since FantasyCalc is converted by rank and a player both sources rank at the same spot blends to exactly his KTC value; a graph that has to use KTC says why (picks, or too little FantasyCalc history for him). The graph footnote gives the same reason in both looks.'],
       ['Dec 8', 'Scout: the CHEAP / PRICEY rookie tags are retired everywhere (Scout Buys & sells, the player card, the Trade Calc read, the Rookies trackers and their filters). A re-test on the 2020–2025 classes found the tags the site showed did no better than unflagged rookies (CHEAP players hit less often), and moving them to the Year 2–3 odds only worked in 2020–22. The trackers keep the odds-vs-KTC rank line as information. Details: Scout tab → What each signal is worth.'],
@@ -9938,7 +9953,7 @@
     // PPG from snap share, rush share, target share, air-yard share and PPR points per game, fit on 2016-2025 rolling
     // 4-game windows (ridge, offline fit). Scaled so 100 = the 99th-percentile forecast at the position.
     // Held-out R^2 for next-4 PPG beat PPG alone: RB 0.54 vs 0.50, WR 0.54 vs 0.49, TE 0.50 vs 0.42.
-    const USAGE_TIP = 'Role Forecast, next 4 games (0–100): a forecast of his PPR PPG over the next four games from snap share, rush share, target share, air-yard share AND his PPR points per game so far (about 38% of the RB / WR weight), fit on 2016–2025. Not a pure opportunity measure; ± xFP is the opportunity read. Hover a score for the PPG it points to. It predicted the next four games better than PPG or xFP/G alone in 2017–2025 (refit on earlier seasons each year). Rough guide (PPR PPG): RB 60 ≈ 12, 80 ≈ 17 · WR 60 ≈ 11, 80 ≈ 15 · TE 60 ≈ 9, 80 ≈ 12.';
+    const USAGE_TIP = 'Role Forecast, next 4 games (0–100): a forecast of his PPR PPG over the next four games from snap share, rush share, target share, air-yard share AND his PPR points per game so far (about 38% of the RB / WR weight), fit on 2016–2025. Not a pure opportunity measure; ± xFP is the opportunity read. Hover a score for the PPG it points to. It predicted the next four games better than PPG or xFP/G alone in 2017–2025 (refit on earlier seasons each year). Rough guide (PPR PPG): RB 60 ≈ 12, 80 ≈ 17 · WR 60 ≈ 11, 80 ≈ 15 · TE 60 ≈ 9, 80 ≈ 12. For a trade: a jump of 8+ over his last 3 games makes him a Weekly Report role riser, and risers\' trade values beat similar players by about 20% over six weeks (2020–2025), unless his newest game fell off (Scout → Buys & sells).';
     const UTIL_W = { RB: { b0: 1.6999, w: [0.03253, 6.84395, 12.65552, 0.15887, 0.33757], top: 20.89 },
       WR: { b0: 0.6621, w: [0.03233, 13.87153, 21.65826, -1.26954, 0.33745], top: 18.21 },
       TE: { b0: 0.4853, w: [0.0296, 27.69977, 22.58976, 7.82827, 0.17684], top: 14.97 } };

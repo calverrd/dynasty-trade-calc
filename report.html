@@ -50,6 +50,7 @@
     .chips { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
     .chips span { font-size:11px; background:var(--soft); border-radius:6px; padding:2px 6px; }
     .note { margin-top:8px; font-size:13px; }
+    .late { margin-top:6px; font-size:12px; font-weight:700; color:var(--vi); }
     details.log { margin-top:8px; } details.log summary { cursor:pointer; font-size:12px; font-weight:700; color:var(--mute); }
     table { width:100%; border-collapse:collapse; font-size:12.5px; }
     th { text-align:right; font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.03em; color:var(--mute); padding:5px 4px; border-bottom:1px solid var(--line); }
@@ -99,11 +100,20 @@
     const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', SELL: 'dn', 'SELL HIGH': 'am', WATCH: 'am', HOLD: '', INJURY: 'vi' };
     // (Dec 8) trade value after a flag (edition graded.value; older editions don't have it): one sentence per list
     const valTxt = (g, k) => { const v = g && g.value; if (!v) return '';
-      if (k === 'up') return ` <strong>For a dynasty trade:</strong> on ${v.seasons}, flagged risers' trade values beat similar players (same position, age and price) by ${v.up_6w}% over the next six weeks and ${v.up_6m}% over six months, borrowed roles included. The market is slow on role changes: this is the buy list.`;
+      if (k === 'up') return ` <strong>For a dynasty trade:</strong> on ${v.seasons}, flagged risers' trade values beat similar players (same position, age and price) by ${v.up_6w}% over the next six weeks and ${v.up_6m}% over six months, borrowed roles included. The market is slow on role changes: this is the buy list.${lateTxt(g)}`;
       if (k === 'down') return ` Their trade value is mostly priced already: flagged fallers trailed similar players by only ${Math.abs(v.down_6w)}% over the next six weeks and were even by six months.`;
       if (k === 'hot') return ` But ${v.hot_ctl_less}% of players scoring as much without the gap scored less too, and their trade values kept rising (${v.hot_6w}% more than similar players over six weeks, ${v.hot_6m}% over six months). Plan on fewer points; don't sell him on it.`;
       if (k === 'cold') return ` And their trade values kept sliding: ${Math.abs(v.cold_6w)}% behind similar players over the next six weeks. Don't buy the dip.`;
       return ''; };
+    // (Dec 8, patch 61) what a riser's newest game says (build_report.py newest_game, graded in graded.late)
+    const lateTxt = g => { const L = g && g.late, v = g && g.value; if (!L || !v) return '';
+      return ` <strong>Check his newest game:</strong> when it fell off (snap share or that game's role score 15+ under his other recent games), risers' trade values beat similar players by only ${L.off_6w}% over six weeks, against ${L.clean_6w}% for the rest (${v.seasons}, both halves), and they kept ${L.off_kept}% of their points jump against ${L.clean_kept}%. Those say wait a game. "Expect next" already counts that game.`; };
+    const lateLine = m => { const z = m.late; if (!z) return '';
+      const b = [];
+      if (z.snap <= z.snap_was - 15) b.push(`${z.snap}% snaps (${z.snap_was}% before)`);
+      if (z.role <= z.role_was - 15) b.push(`role ${z.role} (${z.role_was} before)`);
+      const t = [z.off ? `Newest game (Week ${z.w}): ${b.join(', ')}` : '', z.back ? `${esc(z.back)} back in Week ${z.w}` : ''].filter(Boolean).join(' &middot; ');
+      return t ? `<div class="late">${t}</div>` : ''; };
     const pill = t => (t ? `<span class="pill ${TAG[t] || ''}">${esc(t)}</span>` : '');
 
     // ---- league ownership from the hub ----
@@ -138,12 +148,13 @@
     function moverCard(m, dir) {
       const note = ART && ART.notes && ART.notes[m.n], col = dir === 'up' ? 'var(--up)' : 'var(--dn)';
       const lo = Math.min(m.was, m.now), hi = Math.max(m.was, m.now);
-      const log = `<details class="log"><summary>Last ${m.log.length} games</summary><table><thead><tr><th>Wk</th><th>Opp</th><th>Snap</th><th>Car</th><th>Tgt</th><th>Pts</th><th>XFP</th></tr></thead><tbody>${m.log.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td><td>${r[2]}%</td><td>${r[3]}</td><td>${r[4]}</td><td>${f1(r[5])}</td><td>${f1(r[6])}</td></tr>`).join('')}</tbody></table></details>`;
+      const rc = m.log.length && m.log[0].length > 7;   // that game's role score (editions from Dec 8 on)
+      const log = `<details class="log"><summary>Last ${m.log.length} games</summary><table><thead><tr><th>Wk</th><th>Opp</th>${rc ? '<th>Role</th>' : ''}<th>Snap</th><th>Car</th><th>Tgt</th><th>Pts</th><th>XFP</th></tr></thead><tbody>${m.log.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td>${rc ? `<td>${r[7]}</td>` : ''}<td>${r[2]}%</td><td>${r[3]}</td><td>${r[4]}</td><td>${f1(r[5])}</td><td>${f1(r[6])}</td></tr>`).join('')}</tbody></table></details>`;
       return `<article class="card mv"><div class="top"><div><span class="nm">${esc(m.n)}</span>${ownPill(m.n, true)}<div class="xs mute">${esc(m.pos)} &middot; ${esc(m.tm)}${m.lim ? ' &middot; <span style="color:var(--vi);font-weight:700">under half his usual snaps last game</span>' : ''}</div></div>${note ? pill(note.tag) : ''}</div>
         <div class="track" role="img" aria-label="Role score ${f1(m.was)} to ${f1(m.now)}"><i style="left:${lo}%;width:${Math.max(hi - lo, 1)}%;background:${col}"></i><b style="left:${m.was}%"></b></div>
         <div class="kv"><span>Role <b>${Math.round(m.was)} &rarr; ${Math.round(m.now)}</b></span>${note && note.tag === 'OUT' ? '' : `<span>Expect next <b>${f1(m.exp)}</b> PPG</span>`}<span class="mute">last ${m.g_now}: ${f1(m.fp_now)} PPG on ${f1(m.xfp_now)} XFP</span></div>
         ${m.why.length ? `<div class="chips">${m.why.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
-        ${note ? `<p class="note">${esc(note.t)}</p>` : ''}${log}</article>`;
+        ${dir === 'up' ? lateLine(m) : ''}${note ? `<p class="note">${esc(note.t)}</p>` : ''}${log}</article>`;
     }
     function movers(dir) {
       const nt = (ART && ART.notes) || {}, all = (ED[dir] || []).filter(m => ownOk(m.n)).map((m, i) => [m, i]).sort((a, b) => (nt[b[0].n] ? 1 : 0) - (nt[a[0].n] ? 1 : 0) || a[1] - b[1]).map(x => x[0]), k = 'mv' + dir, show = st.open[k] ? all : all.slice(0, 6), g = ED.graded || {};
@@ -206,7 +217,8 @@
         <p><strong>Expect next</strong> answers &ldquo;how much of the change is real?&rdquo; It takes his earlier expected points and adds ${Math.round(100 * (ED.keep || {}).up)}% of the change for a riser or ${Math.round(100 * (ED.keep || {}).down)}% for a faller. Those shares were fitted on 2016&ndash;2022 and checked on 2023&ndash;2025, where the number missed by ${f1(m.up[0])} points a game for risers (season average: ${f1(m.up[1])}) and ${f1(m.down[0])} for fallers (season average: ${f1(m.down[1])}).</p>
         <p><strong>Graded on ${esc(g.seasons)}</strong>, every recap week of every season: ${(g.up_n || 0).toLocaleString()} flagged risers kept ${g.up_kept}% of their jump and ${g.up_beat}% beat their own season average afterward. ${(g.down_n || 0).toLocaleString()} fallers kept ${g.down_kept}% of their drop and ${g.down_under}% scored under theirs. Hot players gave back ${g.hot_back}% of their extra points. Cold players closed ${g.cold_closed}% of their gap.</p>
         <p><strong>What a flag is not:</strong> over those same games ${g.up_base}% of flagged risers went on to average 12+ points, against ${g.field_base}% of every player with a role score &mdash; so a riser is about as good a bet as anyone else on a roster, and the flag is telling you his own level changed, not that he has become a good play. The faller list carries more: ${g.down_bust}% of them went under 8 points, against ${g.field_bust}% of the field.</p>${g.value ? `
-        <p><strong>Trade value after a flag</strong> (${esc(g.value.seasons)}, DynastyProcess values from the first update after the recap week, against players of the same position, age within 2 years and value within 25% who weren't flagged): risers +${g.value.up_6w}% over six weeks and +${g.value.up_6m}% over six months (${g.value.up_n} flags); running hot +${g.value.hot_6w}% and +${g.value.hot_6m}% (${g.value.hot_n}); running cold &minus;${Math.abs(g.value.cold_6w)}% over six weeks (${g.value.cold_n}); fallers &minus;${Math.abs(g.value.down_6w)}% over six weeks and even by six months. Points and trade value disagree for the hot list: the points dip, the price doesn't. So the column tags risers BUY, running hot HOLD and running cold SELL.</p>` : ''}
+        <p><strong>Trade value after a flag</strong> (${esc(g.value.seasons)}, DynastyProcess values from the first update after the recap week, against players of the same position, age within 2 years and value within 25% who weren't flagged): risers +${g.value.up_6w}% over six weeks and +${g.value.up_6m}% over six months (${g.value.up_n} flags); running hot +${g.value.hot_6w}% and +${g.value.hot_6m}% (${g.value.hot_n}); running cold &minus;${Math.abs(g.value.cold_6w)}% over six weeks (${g.value.cold_n}); fallers &minus;${Math.abs(g.value.down_6w)}% over six weeks and even by six months. Points and trade value disagree for the hot list: the points dip, the price doesn't. So the column tags risers BUY, running hot HOLD and running cold SELL.</p>` : ''}${g.late && g.value ? `
+        <p><strong>A riser's newest game</strong> (added Dec 8): ${g.late.off_n} of the graded risers had a newest game that fell off, meaning snap share or that game's role score 15+ under his other recent games. Their trade values beat similar players by ${g.late.off_6w}% over six weeks and ${g.late.off_6m}% over six months, against ${g.late.clean_6w}% and ${g.late.clean_6m}% for the rest (${g.late.off_vn} of them had a price; both halves of ${esc(g.value.seasons)} agree), and ${g.late.off_beat}% beat their peers against ${g.late.clean_beat}%. So the column tags them WATCH, wait a game (HOLD stays HOLD when the role was borrowed). ${g.late.back_n} risers whose teammate at the position came back in the newest game kept ${g.late.back_kept}% of their points jump, too few to grade their trade value, so that is shown as information. A lower &ldquo;Expect next&rdquo; for flagged risers was fit on 2016&ndash;2022 and did worse on 2023&ndash;2025 both times it was tried, so it is one rule for every riser.</p>` : ''}
         <p><strong>The column</strong> is written from these numbers plus that week's injury and depth-chart news. It can be wrong where the news is still developing.</p>${src}</details></section>`;
     }
     function render() {
