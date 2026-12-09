@@ -259,7 +259,23 @@
        Built under html.nl only (scNlAfter); scNlOff() removes it in Classic, where none of these rules match. ---- */
     html.nl #view-scout:not(.hidden) { display: flex; flex-direction: column; gap: .875rem; }
     html.nl #view-scout:not(.hidden) > * { margin-top: 0 !important; margin-bottom: 0 !important; order: 5; }
-    html.nl #view-scout > :is(nav, details) { display: none; }
+    html.nl #view-scout > nav { display: none; }
+    /* (Dec 9 Scout audit S-10) "How to use this tab" stays in New look, under the sub-tabs, styled like the card folds */
+    html.nl #view-scout > details { order: 4; background: #fff; border: 1px solid #e3e6eb; border-radius: .75rem; padding: 4px 14px; }
+    html.nl.dark #view-scout > details { background: #111418; border-color: #262b33; }
+    html.nl #view-scout > details > summary { min-height: 44px; display: flex; align-items: center; }
+    /* (S-06) 44 px tap targets on phones: names, the cards' "Record and method", the Depth pills, the waiver filters */
+    @media (max-width: 639.98px) {
+      html.nl #view-scout button[data-player] { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
+      html.nl #view-scout details.nl-fold > summary { min-height: 44px; display: flex; align-items: center; }
+      html.nl #view-scout :is([data-dcview], [data-dcpos], [data-dcf]) { min-height: 44px; }
+      html.nl #view-scout .wpos-btn { min-width: 44px; }
+      html.nl #view-scout [data-wexp] { min-height: 44px; min-width: 44px; }
+      html.nl #view-scout :is([data-scoutall]) { min-height: 44px; }
+      html.nl #view-scout :is([data-dcpos], [data-mwho], .movers-who) { min-width: 44px; }
+      /* depth-chart names sit in tight rows: a taller hit area by padding with a matching negative margin, so rows don't grow */
+      html.nl #scoutStash button:is([data-dcgid], [data-player], .cursor-default) { padding-block: 12px; margin-block: -12px; }
+    }
     html.nl #view-scout > #scStrip { order: 1; } html.nl #view-scout > #scoutInjury { order: 2; } html.nl #view-scout > #scTabs { order: 3; }
     html.nl #view-scout[data-scsub="signals"] > [data-scsec]:not([data-scsec="signals"]),
     html.nl #view-scout[data-scsub="waivers"] > [data-scsec]:not([data-scsec="waivers"]),
@@ -892,7 +908,7 @@
       </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells:</strong> one card per signal that held up when we re-tested everything on past seasons: role risers to buy, age sells, running-cold players to sell, running-hot players to hold, and the young players whose odds moved. Each card shows its record. Open "How each card was tested" for the numbers and what was retired.</li><li><strong>Risers and Fallers:</strong> the biggest recent value moves on rostered players in your league.</li><li><strong>Injury fill-ins (top):</strong> which starters are out and who replaces them (your bench, the next man up on the depth chart, or the best free agents). For playoff matchups, see Stats → Schedule Edge.</li><li><strong>Depth Charts:</strong> every team's QB, RB, WR and TE depth chart, colored by who rosters each player, so open backups and handcuffs stand out. 🧲 marks a free-agent RB2 behind an injured or aging starter, worth a bench spot before the starter goes down.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells:</strong> one card per signal that held up when we re-tested everything on past seasons: role risers to buy, age sells, running-cold players to sell, running-hot players to hold, and the young players whose odds moved. Each card shows its record. Open "How each card was tested" for the numbers and what was retired.</li><li><strong>Value movers (Risers and Fallers):</strong> the biggest trade-value changes over 7 or 30 days for players worth 1,000+: rostered players, free agents too on "All". Not the Weekly Report's role-score movers.</li><li><strong>Injury fill-ins (top):</strong> which starters are out and who replaces them (your bench, the next man up on the depth chart, or the best free agents). For playoff matchups, see Stats → Schedule Edge.</li><li><strong>Depth Charts:</strong> every team's QB, RB, WR and TE depth chart, colored by who rosters each player, so open backups and handcuffs stand out. 🧲 marks a free-agent RB2 behind an injured or aging starter, worth a bench spot before the starter goes down.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
       </details>
       <!-- Injury fill-in alert (synced leagues): starters who are Out / IR / PUP / suspended, their backup, best free agents -->
       <div id="scoutInjury" class="hidden"></div>
@@ -923,7 +939,8 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div>
             <h2 class="text-sm sm:text-base font-bold flex items-center gap-1.5">📈 Risers &amp; Fallers</h2>
-            <p id="moversSub" class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Biggest value changes. Click a player for his graphs.</p>
+            <p id="moversSub" class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Biggest trade-value changes. Click a player for his graphs.</p>
+            <p class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Value movers, not role movers: for role-score risers and fallers see the Weekly Report.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
           <div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Whose players">
@@ -990,12 +1007,13 @@
                 <th class="py-2 pr-2">Player</th>
                 <th class="py-2 pr-2 hidden sm:table-cell" title="Prospect model before 2 NFL games · Year 2 odds in Years 1–3 · career hit seasons from Year 4">Model odds</th>
                 <th class="py-2 pr-2 hidden md:table-cell">Waiver Note</th>
-                <th class="py-2 pl-2 text-right">Value</th>
+                <th id="waiverValTh" class="py-2 pl-2 text-right">Value</th>
               </tr>
             </thead>
             <tbody id="waiverBody" class="divide-y divide-[#eef0f4] dark:divide-[#232933]"></tbody>
           </table>
         </div>
+        <p id="waiverKdst" class="hidden mt-2 text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Kickers and team defenses aren't in this list (they have no dynasty values): Stats → Schedule Edge ranks them each week.</p>
       </div>
     </section>
 
@@ -6337,7 +6355,7 @@
       };
       // (Dec 9 Trades audit T-08) out in every one of the 2,000 seasons, before and after: one line instead of 0% → 0% ±0
       const outAll = r => r.po.before === 0 && r.po.after === 0;
-      const row = r => outAll(r) ? `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span></td><td colspan="${m.byes ? 3 : 2}" class="py-1 px-0.5 sm:px-1.5 text-center text-[#5d6672] dark:text-[#98a2ae]">Out in every simulation, before and after</td></tr>` : `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span>${r.key === ME ? '<span class="sm:ml-1 text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>
+      const row = r => outAll(r) ? `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span>${r.key === ME ? '<span class="sm:ml-1 text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td><td colspan="${m.byes ? 3 : 2}" class="py-1 px-0.5 sm:px-1.5 text-center text-[#5d6672] dark:text-[#98a2ae]">Out in every simulation, before and after</td></tr>` : `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span>${r.key === ME ? '<span class="sm:ml-1 text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>
         ${cell(r.po, r.po.before >= 95 && r.po.after >= 95)}${m.byes ? cell(r.bye) : ''}${cell(r.title)}</tr>`;
       return `<div class="pt-1">
         <div class="font-bold mb-1">Playoff odds before → after</div>
@@ -7897,10 +7915,12 @@
     // four sub-tabs (Signals · Waivers · Depth · Movers) instead of one 7,300 px page, flat signal cards with tag pills,
     // two-chip waiver rows, a handcuff filter and a phone risers / fallers switch. Built at runtime under html.nl only;
     // scNlOff() takes every piece out again, so Classic's markup is untouched.
-    const SC_SUBS = [['signals', 'Signals'], ['waivers', 'Waivers'], ['depth', 'Depth'], ['movers', 'Movers']];
+    const SC_SUBS = [['signals', 'Signals'], ['waivers', 'Waivers'], ['depth', 'Depth'], ['movers', 'Value movers']];   // (S-07) not the report's role movers
     const SC_TAGS = { BUY: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', 'WAIT A GAME': 'bg-amber-400/20 text-amber-800 dark:text-amber-300',
       'SELL NOW': 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'SELL WINDOW': 'bg-amber-400/20 text-amber-800 dark:text-amber-300',
-      'SELL-LEAN': 'bg-rose-500/15 text-rose-700 dark:text-rose-300', HOLD: 'bg-amber-400/20 text-amber-800 dark:text-amber-300', INFO: 'bg-blue-600/15 text-blue-700 dark:text-blue-300' };
+      'SELL-LEAN': 'bg-rose-500/15 text-rose-700 dark:text-rose-300', HOLD: 'bg-amber-400/20 text-amber-800 dark:text-amber-300', INFO: 'bg-blue-600/15 text-blue-700 dark:text-blue-300',
+      // (Dec 9 Scout audit S-02) the Weekly Report column's own calls, shown on a riser when the column makes one
+      WATCH: 'bg-amber-400/20 text-amber-800 dark:text-amber-300', INJURY: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', DOWNGRADE: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', SELL: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
     const scTag = t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wide ${SC_TAGS[t] || ''}">${t}</span>`;
     function scSub() { let s = 'signals'; try { s = localStorage.getItem('dtc_scsub') || 'signals'; } catch (e) { /* storage off */ } return SC_SUBS.some(x => x[0] === s) ? s : 'signals'; }
     function scNlOff() {
@@ -7954,9 +7974,9 @@
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           ${tile('data-scjump="inj"', 'Injured starters', S.inj == null ? 'Checking…' : S.inj ? `${S.inj} out · fill-ins` : 'All healthy', S.inj ? 'tap for who fills in' : '', S.inj ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400')}
-          ${tile('data-scsub="signals"', 'Buy · role risers', S.rpt ? `${S.buy} target${S.buy === 1 ? '' : 's'}` : 'Loading…', S.rpt ? (S.wait ? `+${S.wait} to wait a game on` : 'on other rosters or free') : '', 'text-emerald-600 dark:text-emerald-400')}
+          ${tile('data-scsub="signals"', 'Buy · role risers', S.rpt ? `${S.buy} target${S.buy === 1 ? '' : 's'}` : 'Loading…', S.rpt ? (S.wait ? `+${S.wait} to hold or wait on` : 'on other rosters or free') : '', 'text-emerald-600 dark:text-emerald-400')}
           ${tile('data-scsub="signals"', 'Sell / hold · yours', S.rpt ? `${sells} sell${sells === 1 ? '' : 's'} · ${S.hot} hold` : 'Loading…', S.rpt ? `${S.age} age · ${S.cold} running cold` : '')}
-          ${tile('data-scsub="depth" data-sccuff="1"', 'Open handcuffs', cuffs == null ? 'Loading…' : `${cuffs} 🧲 RB2${cuffs === 1 ? '' : 's'}`, 'free, behind a hurt or 26.5+ RB1', 'text-blue-700 dark:text-blue-300')}
+          ${tile('data-scsub="depth" data-sccuff="1"', 'Open handcuffs', cuffs == null ? 'Loading…' : `${cuffs} 🧲 RB2${cuffs === 1 ? '' : 's'}`, 'free, RB1 hurt or 26.5+', 'text-blue-700 dark:text-blue-300')}
         </div>`;
     }
     function scMovBar() {
@@ -8091,6 +8111,9 @@
         // Usage sort: expected fantasy points a game over his last 3 games (xFP/G, standard PPR: one scale for every position)
         const Uq = st.waiverSort === 'usage' ? usageMap() : null;
         const xq = p => { const u = Uq ? Uq.get(sidOf(p)) : null; return u && u.last && u.lastW >= u.maxW - 3 ? u.last.xfpg : -1; };
+        document.getElementById('waiverKdst')?.classList.toggle('hidden', !(activeLeague.slots || []).some(x => x === 'K' || x === 'DEF'));   // (S-13) leagues that start K / DEF
+        const vth = document.getElementById('waiverValTh');   // (Dec 9 Scout audit S-13) say what the list is ranked by
+        if (vth) vth.textContent = st.waiverSort === 'trend' || st.waiverSort === 'usage' ? 'Value' : mode === 'rebuild' ? 'Value · ranked by 2-yr' : mode === 'compete' && HAS_RDV() ? 'Value · ranked by redraft' : 'Value';
         const fas = pool.sort((a, b) => st.waiverSort === 'trend'
           ? ((TRENDING.get(sidOf(b)) || 0) - (TRENDING.get(sidOf(a)) || 0)) || (sv(b) - sv(a))
           : st.waiverSort === 'usage' ? (xq(b) - xq(a)) || (sv(b) - sv(a))
@@ -8112,7 +8135,7 @@
           const L = b.u.last;
           if (!L) return '';
           const old = b.u.lastW < b.u.maxW - 3 ? ` · last played Wk ${b.u.lastW}` : '';
-          const parts = [L.snpp != null ? `Snap ${Math.round(L.snpp)}%` : '', p.pos === 'RB' ? `${L.carg.toFixed(1)} car/g` : p.pos !== 'QB' ? `Tgt ${Math.round(L.tsh)}%` : '', `${L.ppg.toFixed(1)} PPG`].filter(Boolean);
+          const parts = [L.snpp != null ? `Snap ${Math.round(L.snpp)}%` : '', p.pos === 'RB' ? `${L.carg.toFixed(1)} car/g` : p.pos !== 'QB' ? `Tgt ${Math.round(L.tsh)}%` : '', `${(Math.abs(L.ppg) < 0.05 ? 0 : L.ppg).toFixed(1)} PPG`].filter(Boolean);   // (S-13) a slightly negative game isn't "-0.0"
           const x = L.hasX ? `<span class="lg-heat px-1 rounded font-semibold"${heatStyle(xHeat[p.pos](L.xfpg))} title="Expected fantasy points per game (nflverse xFP, PPR), last ${L.g} game${L.g === 1 ? '' : 's'}">xFP ${L.xfpg.toFixed(1)}</span>` : '';
           return `<div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span title="Last ${L.g} game${L.g === 1 ? '' : 's'} played">L${L.g}:</span> ${esc(parts.join(' · '))} ${x}${esc(old)}</div>`;
         };
@@ -8133,7 +8156,10 @@
           const divider = `<tr><td colspan="5" class="py-1.5 px-2 text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae] bg-[#f6f7f9] dark:bg-[#0f1216]">${tierBreak === 0 ? 'No free agent here has a FantasyCalc redraft value (common in deep leagues): ranked by dynasty value, your RB handcuffs first.' : 'No redraft value below: no active redraft market, so ranked by dynasty value, your RB handcuffs first.'}</td></tr>`;
           wBody.innerHTML = fas.slice(0, ((st.scoutAll || {}).w ? 50 : scoutCap('w', NLON() ? 20 : 50, 12))).map((p, idx) => (idx === tierBreak ? divider : '') + (() => {
             let note = 'Depth stash';
-            if (p.pos === 'QB' && useSfValues(activeLeague)) note = 'High-scarcity QB stash';
+            // (Dec 9 Scout audit S-05) not for a QB with no NFL team, one tagged out, or one who played earlier this season
+            // but not in the last 3 weeks (a backup with no snaps yet is the classic superflex stash and keeps it)
+            const qb = ub.get(p.id), idleQb = !!(qb && !qb.none && qb.u && qb.u.lastW < qb.u.maxW - 3);
+            if (p.pos === 'QB' && useSfValues(activeLeague) && p.team && p.team !== 'FA' && !/^(IR|PUP|NFI|Sus|Out)/i.test(injNow(p) || '') && !idleQb) note = 'High-scarcity QB stash';
             else if (p.age && p.age <= 24.5) note = `Young upside (Age ${Number(p.age).toFixed(1)})`;
             else if (V[p.id] >= 1200) note = 'Immediate flex / spot start';
             const tr = TRENDING.get(sidOf(p));
@@ -8383,14 +8409,18 @@
       const keep = (o, side) => view === 'all' ? true : view === 'mine' ? o === ME : side === 'buy' ? o !== ME : o === ME;
       const ownTxt = o => (!owners.length ? '' : !o ? 'Free agent' : o === ME ? 'Your roster' : `On ${esc(T[o]?.n || o)}`);
       const NL = NLON();   // (Dec 8) New look: flat signal cards, tag pills, 44 px controls (Classic strings unchanged)
-      const rowHtml = (p, o, main, sub, act, tag) => NL ? `<div class="px-3.5 py-2.5 flex items-start justify-between gap-2${tag === 'WAIT A GAME' ? ' bg-amber-500/[0.05]' : ''}">
+      // (Dec 9 Scout audit S-09) Sleeper's status on the row (the cards are built from Tuesday's edition); S-03: the other
+      // cards the same player sits on, with their horizons, so two calls on one player are visible side by side
+      const injC = p => { const s0 = p ? String(injNow(p) || '') : ''; return /^(IR|PUP|NFI|Sus|Out|Doubtful|Questionable)/i.test(s0) ? injTag({ inj: s0.split(' ')[0] }) : ''; };
+      const ALSO = {}, alsoC = (p, key) => (p && ALSO[p.id] ? ALSO[p.id].filter(a => a.key !== key).map(a => ` <span class="px-1 rounded text-[10px] font-bold border border-current/30 ${MUTED}" title="Also on ${esc(a.card)}">also ${esc(a.tag)} · ${esc(a.hz)}</span>`).join('') : '');
+      const rowHtml = (p, o, main, sub, act, tag, key) => NL ? `<div class="px-3.5 py-2.5 flex items-start justify-between gap-2${tag === 'WAIT A GAME' ? ' bg-amber-500/[0.05]' : ''}">
           <div class="min-w-0 flex-1 space-y-0.5">
-            <div class="flex flex-wrap items-center gap-1.5">${posTag(p ? p.pos : '')}${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(p.name)}</button><span class="text-[11px] font-bold tabular-nums ${MUTED}">${fmt(V[p.id])}</span>` : ''}${tag ? scTag(tag) : ''}</div>
+            <div class="flex flex-wrap items-center gap-1.5">${posTag(p ? p.pos : '')}${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(p.name)}</button><span class="text-[11px] font-bold tabular-nums ${MUTED}">${fmt(V[p.id])}</span>` : ''}${injC(p)}${alsoC(p, key)}${tag ? scTag(tag) : ''}</div>
             <div class="text-[11px] font-semibold">${main}</div>${sub ? `<div class="text-[10.5px] ${MUTED}">${sub}</div>` : ''}${owners.length ? `<div class="text-[10.5px] ${o === ME ? 'font-semibold text-blue-700 dark:text-blue-300' : MUTED}">${ownTxt(o)}</div>` : ''}
           </div>${act || ''}</div>`
         : `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] flex items-center justify-between gap-2 min-h-[44px]">
           <div class="min-w-0 flex-1 space-y-0.5">
-            <div class="flex flex-wrap items-center gap-1.5">${posTag(p ? p.pos : '')}${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(p.name)}</button><span class="text-[11px] font-bold ${MUTED}">${fmt(V[p.id])}</span>` : ''}</div>
+            <div class="flex flex-wrap items-center gap-1.5">${posTag(p ? p.pos : '')}${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold hover:underline cursor-pointer text-left">${esc(p.name)}</button><span class="text-[11px] font-bold ${MUTED}">${fmt(V[p.id])}</span>` : ''}${injC(p)}${alsoC(p, key)}</div>
             <div class="text-[11px]">${main}</div>${sub ? `<div class="text-[10.5px] ${MUTED}">${sub}</div>` : ''}${owners.length ? `<div class="text-[10px] ${MUTED}">${ownTxt(o)}</div>` : ''}
           </div>${act || ''}</div>`;
       const offerBtn = p => `<button type="button" data-acquire="${p.id}" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shrink-0 cursor-pointer ${NL ? 'min-h-[44px]' : 'min-h-[36px]'}">Offer →</button>`;
@@ -8422,17 +8452,29 @@
       };
       const rptWk = R ? `Weekly Report, Week ${R.recap}` : 'Weekly Report';
       const notYet = R ? '' : 'Loading the Weekly Report…';
+      // (Dec 9 Scout audit S-02) a riser's tag: the Weekly Report column's own call when it makes one (HOLD = a borrowed
+      // role, WATCH = a small role or, when his newest game fell off, WAIT A GAME), else this card's rule
+      const riserTag = m => { const t = notes[m.n] && notes[m.n].tag, off = !!(G.late && m.late && m.late.off); return t ? (t === 'WATCH' && off ? 'WAIT A GAME' : t) : off ? 'WAIT A GAME' : 'BUY'; };
+      // (S-03) every card a player sits on, whatever the view
+      const allRows = list => (list || []).map(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos, q = byName(n, pos); return q ? { p: q, r } : null; }).filter(Boolean);
+      const addAlso = (q, key, card0, tag, hz) => { (ALSO[q.id] = ALSO[q.id] || []).push({ key, card: card0, tag, hz }); };
+      if (R) {
+        allRows(R.up).forEach(x => addAlso(x.p, 'buy', 'Buy · role risers', riserTag(x.r), '6 wks–6 mo'));
+        allRows(R.cold).forEach(x => addAlso(x.p, 'cold', 'Sell-lean · running cold', 'SELL-LEAN', '6 wks'));
+        allRows(R.hot).forEach(x => addAlso(x.p, 'hot', 'Hold · running hot', 'HOLD', 'points dip'));
+      }
+      P.forEach(q => { if (q && !q.pick) { const si = sellInfo(q); if (si && si.flag) addAlso(q, 'age', 'Sell · age', si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW', 'next season'); } });
       // 1. Buy: role risers
       const up = R ? reportRows(R.up, 'buy') : [];
       card('buy', 'Buy · role risers', 'buy', 'next 6 weeks to 6 months', VG
         ? `Role score up 8+ over his last 3 games. On ${VG.seasons}, flagged risers' trade values beat similar players (same position, age and price) by ${VG.up_6w}% over the next six weeks and ${VG.up_6m}% over six months (${VG.up_n} flags, both halves), borrowed roles included. For points, plan on "expect next": risers kept about ${G.up_kept}% of the jump.${G.late ? ` Risers whose newest game fell off (snap share or that game's role score 15+ under his other recent games) are listed last, marked Wait a game: their values beat similar players by only ${G.late.off_6w}% over six weeks, against ${G.late.clean_6w}% (both halves).` : ''}`
         : `Role score up 8+ over his last 3 games.${G.up_kept ? ` Risers kept about ${G.up_kept}% of the jump in points.` : ''}`,
-        up.map((x, i) => [x, i]).sort((a, b) => (a[0].r.late && a[0].r.late.off && G.late ? 1 : 0) - (b[0].r.late && b[0].r.late.off && G.late ? 1 : 0) || a[1] - b[1]).map(([x]) => { const m = x.r, nt = notes[m.n], off = !!(G.late && m.late && m.late.off);
+        up.map((x, i) => [x, i]).sort((a, b) => { const k = x => ({ BUY: 0, 'WAIT A GAME': 2 }[riserTag(x.r)] ?? 1); return k(a[0]) - k(b[0]) || a[1] - b[1]; }).map(([x]) => { const m = x.r, nt = notes[m.n], off = !!(G.late && m.late && m.late.off), tg = riserTag(m);
           const lt = rptLateTxt(m), rg = (m.log || []).length && m.log[0].length > 7 ? `Role by game: ${m.log.map(r => `Wk ${r[0]} <b>${r[7]}</b>`).join(' · ')}` : '';
-          return rowHtml(x.p, x.o, `${off && !NL ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-400/20 text-amber-800 dark:text-amber-300">WAIT A GAME</span> ' : ''}Role ${Math.round(m.was)} → ${Math.round(m.now)} · expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`,
-            (nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '')) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME ? offerBtn(x.p) : '', off ? 'WAIT A GAME' : 'BUY'); }),
+          return rowHtml(x.p, x.o, `${tg !== 'BUY' && !NL ? scTag(tg) + ' ' : ''}Role ${Math.round(m.was)} → ${Math.round(m.now)} · expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`,
+            (nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '')) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME && tg === 'BUY' ? offerBtn(x.p) : '', tg, 'buy'); }),
         notYet || (view === 'mine' ? 'No role risers on your roster this week.' : 'No role risers on other rosters this week.'), rptWk,
-        VG ? `Trade values beat similar players by ${VG.up_6w}% over six weeks and ${VG.up_6m}% over six months.${G.late ? ' Risers whose newest game fell off are listed last.' : ''}` : 'Role score up 8+ over his last 3 games.');
+        (VG ? `Trade values beat similar players by ${VG.up_6w}% over six weeks and ${VG.up_6m}% over six months.` : 'Role score up 8+ over his last 3 games.') + ' Tags follow the Weekly Report column when it makes a call (HOLD: borrowed role; WATCH: small role); otherwise BUY, or WAIT A GAME when his newest game fell off (listed last).');
       // 2. Age sells
       const sells = [];
       P.forEach(p => { if (!p || p.pick) return; const si = sellInfo(p); if (!si || !si.flag) return; const o = OWN[p.id]; if (!keep(o, 'sell')) return;
@@ -8441,7 +8483,7 @@
       card('age', 'Sell · age', 'sell', 'next season',
         `His chance of 12+ PPG again next season, from players of the same position, age and PPG (2015–24). RBs from 27, WRs from 29 (under 15 PPG) or 31, TEs from 31 (under 14.4). Check on 2026 so far (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} flagged starters repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected, so the table may be too pessimistic; it gets refit after Week 18.`,
         sells.map(x => rowHtml(x.p, x.o, `${NL ? '' : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${x.si.flag === 'now' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'}</span> `}age ${x.si.age.toFixed(1)} · ${x.si.odds}% repeat 12+ (${x.si.k} of ${x.si.n} like him)`,
-          `${x.si.ppg} PPG in ${x.si.season}${x.p.f > 0 && x.p.k > 0 ? ` · ask ${fmt(Math.max(x.p.f, x.p.k))} (${x.p.f >= x.p.k ? 'FantasyCalc' : 'KTC'}, the higher price)` : ''}`, x.o === ME ? findBtn(x.p) : '', x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW')),
+          `${x.si.ppg} PPG in ${x.si.season}${x.p.f > 0 && x.p.k > 0 ? ` · ask ${fmt(Math.max(x.p.f, x.p.k))} (${x.p.f >= x.p.k ? 'FantasyCalc' : 'KTC'}, the higher price)` : ''}`, x.o === ME ? findBtn(x.p) : '', x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW', 'age')),
         view === 'mine' || view === 'suggested' ? 'No age sells on your roster right now.' : 'No age sells right now.', 'Age table',
         `Past his position's age cliff. 2026 check (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected; refit after Week 18.`);
       // 3. Sell-lean: running cold
@@ -8449,7 +8491,7 @@
       card('cold', 'Sell-lean · running cold', 'sell', 'next 6 weeks', VG
         ? `Scoring the least for his workload (10+ expected points a game). On ${VG.seasons}, their trade values kept sliding: ${Math.abs(VG.cold_6w)}% behind similar players over the next six weeks (${VG.cold_n} flags, both halves). The points barely bounce: ${G.cold_more}% scored more from there. Don't buy the dip.`
         : 'Scoring the least for his workload.',
-        cold.map(x => { const r = x.r; return rowHtml(x.p, x.o, `${r[4].toFixed(1)} PPG on a ${r[5].toFixed(1)}-point workload · ${r[3]} G`, '', x.o === ME ? findBtn(x.p) : '', 'SELL-LEAN'); }),
+        cold.map(x => { const r = x.r; return rowHtml(x.p, x.o, `${r[4].toFixed(1)} PPG on a ${r[5].toFixed(1)}-point workload · ${r[3]} G`, '', x.o === ME ? findBtn(x.p) : '', 'SELL-LEAN', 'cold'); }),
         notYet || (view === 'all' ? 'Nobody on the list is rostered here.' : view === 'mine' || view === 'suggested' ? 'Nobody on your roster is on the list this week.' : 'Nobody on other rosters is on the list.'), rptWk,
         VG ? `Trade values slid ${Math.abs(VG.cold_6w)}% behind similar players over six weeks; only ${G.cold_more}% scored more.` : 'Scoring the least for his workload.');
       // 4. Hold: running hot
@@ -8457,19 +8499,20 @@
       card('hot', "Hold · running hot", 'hold', 'points dip, price doesn\'t', VG
         ? `Scoring the most over his workload. Plan on fewer points: ${G.hot_less}% scored less from there (so did ${VG.hot_ctl_less}% of players scoring as much without the gap). Don't sell on it: on ${VG.seasons}, their trade values kept rising, ${VG.hot_6w}% more than similar players over six weeks and ${VG.hot_6m}% over six months (${VG.hot_n} flags, both halves).`
         : 'Scoring the most over his workload.',
-        hot.map(x => { const r = x.r; return rowHtml(x.p, x.o, `${r[4].toFixed(1)} PPG on a ${r[5].toFixed(1)}-point workload · ${r[3]} G`, '', '', 'HOLD'); }),
+        hot.map(x => { const r = x.r; return rowHtml(x.p, x.o, `${r[4].toFixed(1)} PPG on a ${r[5].toFixed(1)}-point workload · ${r[3]} G`, '', '', 'HOLD', 'hot'); }),
         notYet || (view === 'all' ? 'Nobody on the list is rostered here.' : view === 'mine' || view === 'suggested' ? 'Nobody on your roster is on the list this week.' : 'Nobody on other rosters is on the list.'), rptWk,
         VG ? `Points dip (${G.hot_less}% scored less), but trade values rose ${VG.hot_6w}% over six weeks and ${VG.hot_6m}% over six months.` : 'Scoring the most over his workload.');
-      // 5. Young players: Year 2-3 odds (information): this week's movers from the report, then the rest by odds
+      // 5. Young players: Year 2-3 odds (information): this week's movers from the report, then the rest by odds.
+      // (Dec 9 Scout audit S-14) not a buy list, so every view shows every row (yours included)
       const young = [];
       if (R) {
-        (R.rookies || []).forEach(m => { const p = byName(m.n, m.pos); if (p && keep(OWN[p.id], 'buy')) young.push({ p, o: OWN[p.id], d: m.now - (m.ago4 ?? m.now), txt: `${m.now.toFixed(0)}% for ${m.mark}+ in Years 2–3 · ${m.ago4 != null ? `${m.now - m.ago4 >= 0 ? '+' : '−'}${Math.abs(m.now - m.ago4).toFixed(0)} in 4 games` : ''}`, sub: `Rookie · ${m.gp} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG · pre-draft ${m.pd != null ? m.pd.toFixed(0) + '%' : '—'}` }); });
-        (R.live || []).forEach(m => { const p = byName(m.n, m.pos); if (p && keep(OWN[p.id], 'buy')) young.push({ p, o: OWN[p.id], d: m.now - m.was, txt: `${m.now.toFixed(0)}% for ${m.mark}+ ${m.stage === 'y3' ? 'this season' : 'in Year 2 or 3'} · was ${m.was.toFixed(0)}% after his rookie year`, sub: `${m.stage === 'y3' ? 'Year 3' : m.stage === 'settled' ? 'Hit in Year 2' : 'Year 2'} · ${m.g} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG` }); });
+        (R.rookies || []).forEach(m => { const p = byName(m.n, m.pos); if (p) young.push({ p, o: OWN[p.id], d: m.now - (m.ago4 ?? m.now), txt: `${m.now.toFixed(0)}% for ${m.mark}+ in Years 2–3 · ${m.ago4 != null ? `${m.now - m.ago4 >= 0 ? '+' : '−'}${Math.abs(m.now - m.ago4).toFixed(0)} in 4 games` : ''}`, sub: `Rookie · ${m.gp} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG · pre-draft ${m.pd != null ? m.pd.toFixed(0) + '%' : '—'}` }); });
+        (R.live || []).forEach(m => { const p = byName(m.n, m.pos); if (p) young.push({ p, o: OWN[p.id], d: m.now - m.was, txt: `${m.now.toFixed(0)}% for ${m.mark}+ ${m.stage === 'y3' ? 'this season' : 'in Year 2 or 3'} · was ${m.was.toFixed(0)}% after his rookie year`, sub: `${m.stage === 'y3' ? 'Year 3' : m.stage === 'settled' ? 'Hit in Year 2' : 'Year 2'} · ${m.g} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG` }); });
       }
       young.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
       card('young', 'Young players · live odds', 'info', 'information, not a call',
         `This week's biggest moves in the Year 2–3 odds (rookies over their last 4 games; Year 2 and 3 players since their rookie year). The market prices these odds about right (2020–25 test), and a rising line doesn't predict more than the odds already say, so read them as information, not a buy or sell.`,
-        young.map(x => rowHtml(x.p, x.o, x.txt, x.sub, '', 'INFO')), notYet || 'No big odds moves this week.', 'Year 2–3 model',
+        young.map(x => rowHtml(x.p, x.o, x.txt, x.sub, '', 'INFO', 'young')), notYet || 'No big odds moves this week.', 'Year 2–3 model',
         'This week\'s biggest Year 2–3 odds moves. The market prices these odds about right, so read them as information, not a call.');
       const order = myArch === 'rebuild' ? ['age', 'buy', 'cold', 'young', 'hot'] : myArch === 'contender' ? ['buy', 'hot', 'cold', 'age', 'young'] : ['buy', 'age', 'cold', 'hot', 'young'];
       const who = winPick === 'auto' ? `Your team reads as ${{ rebuild: '<strong>rebuilding</strong>', contender: 'a <strong>contender</strong>', retool: '<strong>in between</strong> (Retool)' }[myArch] || '<strong>balanced</strong>'} (League tab rule)` : `Set to <strong>${myArch === 'rebuild' ? 'Rebuilder' : 'Contender'}</strong>`;
@@ -8491,8 +8534,8 @@
       // (Dec 8) counts for the New look "for my team this week" strip, whatever the view
       if (NL) {
         const all0 = list => (list || []).map(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos, p = byName(n, pos); return p && (V[p.id] || 0) > 0 ? { p, o: OWN[p.id], r } : null; }).filter(Boolean);
-        const ups = R ? all0(R.up).filter(x => x.o !== ME) : [], offOf = x => !!(G.late && x.r.late && x.r.late.off);
-        Object.assign(SC_NL, { rpt: !!R, buy: ups.filter(x => !offOf(x)).length, wait: ups.filter(offOf).length,
+        const ups = R ? all0(R.up).filter(x => x.o !== ME) : [];   // (S-02) BUY = the riser's own tag
+        Object.assign(SC_NL, { rpt: !!R, buy: ups.filter(x => riserTag(x.r) === 'BUY').length, wait: ups.filter(x => riserTag(x.r) !== 'BUY').length,
           cold: R ? all0(R.cold).filter(x => x.o === ME).length : 0, hot: R ? all0(R.hot).filter(x => x.o === ME).length : 0,
           age: synced ? P.filter(p => p && !p.pick && OWN[p.id] === ME && (sellInfo(p) || {}).flag).length : 0 });
         scStrip();
@@ -8866,7 +8909,9 @@
       if (DC.view === 'pos') {
         const slots = DC.pos === 'WR' ? ['LWR', 'RWR', 'SWR'] : [DC.pos];
         const rows = teams.map(tm => {
-          const L0 = sorted(DC.data.teams[tm].filter(e => slots.includes(e.slot))).slice(0, 4).map(enrich), L = L0;   // Sleeper order (🧲 reads it)
+          // (Dec 9 Scout audit S-11) the whole position in Sleeper's order (🧲 reads it); the four shown are healthy first, so a
+          // hurt player no longer takes the place of a healthy fifth (hurt ones fill any places left, dimmed, at the end)
+          const L0 = sorted(DC.data.teams[tm].filter(e => slots.includes(e.slot))).map(enrich), L = L0;
           // 🧲: the first healthy back behind the RB1 (an Out / IR backup is skipped), if he's unrostered and the RB1 is hurt or 26.5+
           let stash = -1;
           if (DC.pos === 'RB' && synced && L[0]) {
@@ -8874,7 +8919,7 @@
             const k = L.findIndex((e, i) => i > 0 && !(e.inj && /^(Doubtful|Out|IR|PUP|Sus|NA|COV|NFI)/i.test(e.inj)));   // a Questionable backup still counts
             if (why && k > 0 && !L[k].own) stash = k;
           }
-          const S = healthyFirst(L0);
+          const S = healthyFirst(L0).slice(0, 4);
           return { tm, L: S, stash: stash >= 0 ? S.indexOf(L0[stash]) : -1 };
         }).filter(r => !NL || nlf === 'all' || (nlf === 'cuff' ? r.stash >= 0 : nlf === 'mine' ? r.L.some(e => e.own === ME) : r.L.some(e => !e.own)));
         if (NL && !rows.length) body = `<div class="text-xs ${MUTED} py-2">${nlf === 'cuff' ? 'No open RB handcuffs right now (an unrostered RB2 behind a starter who is hurt or 26.5 or older).' : nlf === 'mine' ? 'None of your players are on these depth charts.' : 'No free agents on these depth charts.'}</div>`;
@@ -8885,7 +8930,7 @@
       } else {
         const list = DC.team === 'ALL' ? teams : [DC.team].filter(t => DC.data.teams[t]);
         body = list.map(tm => {
-          const bySlot = DC_SLOTS.map(sl => ({ sl, L: healthyFirst(sorted(DC.data.teams[tm].filter(e => e.slot === sl)).slice(0, 4).map(enrich)) }));
+          const bySlot = DC_SLOTS.map(sl => ({ sl, L: healthyFirst(sorted(DC.data.teams[tm].filter(e => e.slot === sl)).map(enrich)).slice(0, 4) }));   // (S-11)
           return phone
             ? `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] p-2 text-xs"><div class="font-extrabold mb-1">${tm}</div>${bySlot.map(x => `<div class="leading-relaxed"><span class="inline-block w-9 font-bold ${MUTED}">${x.sl}</span>${x.L.map((e, i) => `${i ? '<span class="' + MUTED + '"> · </span>' : ''}${nameHtml(e)}`).join('')}</div>`).join('')}</div>`
             : `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="w-full text-xs"><thead><tr class="text-[10px] uppercase ${MUTED} bg-[#f6f7f9] dark:bg-[#0f1216]"><th class="${th} w-14">${tm}</th>${[1, 2, 3, 4].map(i => `<th class="${th}">Player ${i}</th>`).join('')}</tr></thead><tbody>${bySlot.map(x => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1.5 font-bold ${MUTED}">${x.sl}</td>${[0, 1, 2, 3].map(i => `<td class="px-2 py-1.5">${x.L[i] ? nameHtml(x.L[i]) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
@@ -10032,6 +10077,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 9', 'Scout, audit fixes. One call per player across Scout and the Weekly Report: a role riser on Scout now carries the column\'s own tag when it gives one (HOLD for a borrowed role, WATCH for a small one), and running cold reads SELL-LEAN on both pages. A player who sits on two cards says so ("also SELL-LEAN · 6 wks"), and rows show his Sleeper injury status. The Young players card shows every row in every view (it\'s information, not a buy list). Depth charts show four healthy players first, so a hurt player no longer hides a healthy fifth. Waivers: the QB stash note only for QBs on an NFL team who aren\'t out or idle, no "-0.0 PPG", the Value column names its ranking, and leagues with K / DEF say those aren\'t listed. Movers is now "Value movers" and says it isn\'t the report\'s role movers; "How to use this tab" is back in the New look; 44 px tap targets on phones.'],
       ['Dec 9', 'Trades, audit fixes. Adding a second player from the same team to the other side no longer relabels the first side as yours: a side that holds a player its team doesn\'t roster now says so, and the lineup, roster and playoff reads stay off until it\'s fixed. Roster spots are counted from Sleeper\'s own roster (kickers, defenses and unvalued players included), so Waivers and the trade card no longer see open spots on a full roster. The Trade Log\'s count names its time window ("26 trades in the last 30 days"), and the log no longer publishes Sleeper league ids or trade ids (the crawler keeps its league list privately). One set of names for the three views (Trade Calc, Trade Chart, Trade Log); a team out of the playoffs in every simulated season reads that way instead of 0% → 0%; 44 px tap targets on phones for the header pills and the Trades views.'],
       ['Dec 9', 'Weekly Report, audit fixes. The next Tuesday build no longer stops on the QBs who sat as rookies (their live odds now start from their pre-draft odds, labelled so); without this fix no new edition would have come out. The column\'s subtitle counts every riser and faller (52 and 53 this week), not the 15 it shows. An edition keeps the odds it was built with, so last week\'s doesn\'t pick up games from the week after. Injured movers show their Sleeper status and no points plan or starter odds when on IR or Out; a player\'s own tag from the column now sits beside his name on the running hot and cold lists; older editions say their hot / cold tags were reversed on Dec 8. The fold says the column is automatic, that the role score is the last-3-games version, and which weeks were graded. Team trends say "season", Rams are LAR, the frame no longer flickers or shows a second scrollbar on desktop, names and the roster filter are 44 px on phones, owners match by position, and the header says the injury list is as of the build. The column step runs only after a new edition is written.'],
       ['Dec 9', 'How it works, audit fixes. Report card: Prospect Models are now graded live against plain draft order (the models lead it by about 0.00–0.02 AUC, so "Edges draft order"; the old lines compared them with a fitted pick-only model, which made the gain look bigger), and Profile Buckets says the same. Weekly Report starter odds show the simple baseline they match (season PPG alone), Weekly projections read "Edges Sleeper", the Hold read uses age curves that never saw the test season (58% · 61%, was 59% · 64%), Role Forecast shows its average misses, the Year 2–3 card says its AUC pools all classes and what it predicts, and finish ranges note that top-24 odds of 90%+ ran about 10 points high. New Strategy call rule and badges (C: / R:, plus FAIR / SLIGHT EDGE / LOPSIDED, QB types, thin, ▲); badge chips in the colors the site uses. The KTC vs FC spread rule matches the code (1,000+ on either source). Search covers everything a card shows, plus updates, limits and Show the math. The changelog keeps its order into January; the Stats chip shows when this page opens first; Classic\'s short version, limits and coming-up list match the New look. Rookies: a season just under any table mark (15.96 at 16+) no longer counts at it.'],
@@ -10357,10 +10403,10 @@
     // Badges & tags, one glossary (colors as on the pages that show them)
     const AB_BADGES = [
       ['Scout and Weekly Report', [
-        ['BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', 'Role riser: his role score jumped over his last 3 games. Values beat similar players by about 20% over six weeks.'],
+        ['BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', 'Role riser: his role score jumped over his last 3 games. Values beat similar players by about 20% over six weeks. Scout shows the Weekly Report column\'s own tag for a riser when it gives one (HOLD, WATCH), so both pages make the same call.'],
         ['WAIT A GAME', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'A riser whose newest game fell off (snap share or role score 15+ under his other recent games). Wait one game.'],
         ['HOLD', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'Running hot (points over his workload: they usually dip, but values kept rising), or a role borrowed while a teammate is out.'],
-        ['SELL-LEAN · SELL', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Running cold on a big workload: values kept sliding (−8% over six weeks) and points barely bounce.'],
+        ['SELL-LEAN', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Running cold on a big workload: values kept sliding (−8% over six weeks) and points barely bounce. The same word on Scout and the Weekly Report since Dec 9 (the report said SELL).'],
         ['SELL NOW · SELL WINDOW', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'At the age where players like him usually decline, with his odds to post 12+ PPG again next season.'],
         ['WATCH', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'Weekly Report: a small rising role, or newest game under half his usual snaps.'],
         ['DOWNGRADE', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Weekly Report: one of the biggest role drops (drops stick more than jumps).'],

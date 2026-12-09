@@ -219,13 +219,13 @@
     const HURT = m => !!(m && /^(IR|PUP|NFI|Sus|Out)/i.test(m.inj || ''));   // (Dec 9 audit W-06) Sleeper's status as of the build   // (Dec 9 audit W-13) nflverse writes the Rams as LA; the site says LAR
     let IDX = null, ED = null, ART = null, LEAGUE = null, OWNKEY = {}, OWNPOS = {}, NAMEPOS = {};
     const st = { own: 'all', xmode: 'season', open: {} };
-    const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', SELL: 'dn', 'SELL HIGH': 'am', WATCH: 'am', HOLD: '', INJURY: 'vi' };
+    const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', SELL: 'dn', 'SELL-LEAN': 'dn', 'SELL HIGH': 'am', WATCH: 'am', HOLD: '', INJURY: 'vi' };
     // (Dec 8) trade value after a flag (edition graded.value; older editions don't have it): one sentence per list
     const valTxt = (g, k) => { const v = g && g.value; if (!v) return '';
       if (k === 'up') return ` <strong>For a dynasty trade:</strong> on ${v.seasons}, flagged risers' trade values beat similar players (same position, age and price) by ${v.up_6w}% over the next six weeks and ${v.up_6m}% over six months, borrowed roles included. The market is slow on role changes: this is the buy list.${lateTxt(g)}`;
       if (k === 'down') return ` Their trade value is mostly priced already: flagged fallers trailed similar players by only ${Math.abs(v.down_6w)}% over the next six weeks and were even by six months.`;
       if (k === 'hot') return ` But ${v.hot_ctl_less}% of players scoring as much without the gap scored less too, and their trade values kept rising (${v.hot_6w}% more than similar players over six weeks, ${v.hot_6m}% over six months). Plan on fewer points; don't sell him on it.`;
-      if (k === 'cold') return ` And their trade values kept sliding: ${Math.abs(v.cold_6w)}% behind similar players over the next six weeks. Don't buy the dip.`;
+      if (k === 'cold') return ` And their trade values kept sliding: ${Math.abs(v.cold_6w)}% behind similar players over the next six weeks. Don't buy the dip; if he's yours, lean toward selling (SELL-LEAN: the edge is the slide, not a points collapse).`;
       return ''; };
     // (Dec 8, patch 61) what a riser's newest game says (build_report.py newest_game, graded in graded.late)
     const lateTxt = g => { const L = g && g.late, v = g && g.value; if (!L || !v) return '';
@@ -308,7 +308,7 @@
       const own1 = (n, lt) => { const t = ART && ART.notes && ART.notes[n] && ART.notes[n].tag; return t && t !== lt ? ' ' + pill(t) : ''; };   // (Dec 9 audit W-07)
       const tb = (L, lt) => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP/G</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td>${who(x[0], x[1], x[2])}${own1(x[0], lt)}</td><td class="mute">${x[3]}</td><td>${f1(x[4])}</td><td>${f1(x[5])}</td><td class="${d >= 0 ? 'pos' : 'neg'}">${sg(d)}</td></tr>`; }).join('')}</tbody></table>` : none; };
       return `<section class="two"><div class="card"><h2>Running hot</h2><p class="hint">Scoring the most over their workload (10+ XFP a game). On ${g.seasons}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here.${g.value ? valTxt(g, 'hot') : ' The sell-high list. (This tag predates the Dec 8 re-test on trade values: running hot is now HOLD.)'} The tag is for the list; a player's own tag from the column, when it differs, is beside his name.</p>${tb(ED.hot, g.value ? 'HOLD' : 'SELL HIGH')}</div>
-        <div class="card"><h2>Running cold</h2><p class="hint">Scoring the least for their workload. The rebound is weaker than people expect: this group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${g.value ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce. (This tag predates the Dec 8 re-test on trade values: running cold is now SELL.)'}</p>${tb(ED.cold, g.value ? 'SELL' : 'BUY')}</div></section>`;
+        <div class="card"><h2>Running cold</h2><p class="hint">Scoring the least for their workload. The rebound is weaker than people expect: this group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${g.value ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce. (This tag predates the Dec 8 re-test on trade values: running cold is now SELL-LEAN.)'} The tag is for the list; a player's own tag from the column, when it differs, is beside his name.</p>${tb(ED.cold, g.value ? 'SELL-LEAN' : 'BUY')}</div></section>`;
     }
     function scoring() {
       if (!ED.i10) return '';
@@ -356,7 +356,7 @@
     const NL_TABS = [['summary', 'Summary'], ['movers', 'Movers'], ['workload', 'Workload'], ['odds', 'Odds & Teams']];
     st.tab = (() => { try { const t = localStorage.getItem('dtc_rptsub'); return NL_TABS.some(x => x[0] === t) ? t : 'summary'; } catch (e) { return 'summary'; } })();
     st.mv = 'up'; st.hc = 'hot'; st.sc = 'i10';
-    const N_TAG = { UPGRADE: 't-up', BUY: 't-up', DOWNGRADE: 't-dn', DROP: 't-dn', OUT: 't-dn', SELL: 't-dn', 'SELL HIGH': 't-am', WATCH: 't-am', 'WAIT A GAME': 't-am', HOLD: '', INJURY: 't-vi' };
+    const N_TAG = { UPGRADE: 't-up', BUY: 't-up', DOWNGRADE: 't-dn', DROP: 't-dn', OUT: 't-dn', SELL: 't-dn', 'SELL-LEAN': 't-dn', 'SELL HIGH': 't-am', WATCH: 't-am', 'WAIT A GAME': 't-am', HOLD: '', INJURY: 't-vi' };
     // WATCH on a riser whose newest game fell off is Scout's "WAIT A GAME" (same signal, same words); other WATCH tags
     // (a small role, an under-half-snaps faller) stay WATCH
     const nTagOf = (t, m) => (t === 'WATCH' && m && m.late && m.late.off ? 'WAIT A GAME' : t);
@@ -396,12 +396,12 @@
     }
     function nRecords() {   // the lists' track records once, instead of inside every takeaway
       const g = ED.graded || {}, v = g.value, L = g.late && v ? g.late : null; if (g.up_kept == null) return '';
-      const sumTxt = v ? `Risers +${v.up_6w}% (6 wks) &middot; Hot HOLD +${v.hot_6w}% &middot; Cold SELL ${v.cold_6w}%` : `Risers keep ${g.up_kept}% &middot; fallers ${g.down_kept}%`;
+      const sumTxt = v ? `Risers +${v.up_6w}% (6 wks) &middot; Hot HOLD +${v.hot_6w}% &middot; Cold SELL-LEAN ${v.cold_6w}%` : `Risers keep ${g.up_kept}% &middot; fallers ${g.down_kept}%`;
       return `<section class="n-card n-rec" style="padding:4px 14px"><details class="n-fold"><summary style="justify-content:space-between;font-weight:600"><span><b style="color:var(--nl-ink)">Track records</b> <span class="n-mono" style="font-size:10.5px">(${esc(g.seasons)}${v ? ' / ' + esc(v.seasons) : ''})</span>: ${sumTxt}</span></summary><ul>
         <li><b>Role risers</b> kept ${g.up_kept}% of their points jump; ${g.up_base}% went on to average 12+, against ${g.field_base}% of everyone.${v ? ` Trade values beat similar players (same position, age and price) by ${v.up_6w}% over six weeks and ${v.up_6m}% over six months` + (L ? `, but only ${L.off_6w}% when his newest game fell off (WAIT A GAME).` : '.') : ''}</li>
         <li><b>Role fallers</b> kept ${g.down_kept}% of their drop; ${g.down_bust}% went under 8 points over the next 2-3 games, against ${g.field_bust}% of everyone.${v ? ` Trade value is mostly priced: ${v.down_6w}% over six weeks, even by six months.` : ''}</li>
         <li><b>Running hot</b> gave back ${g.hot_back}% of the extra and ${g.hot_less}% scored less${v ? ` (${v.hot_ctl_less}% of players scoring as much without the gap did too), but trade values rose ${v.hot_6w}% over six weeks and ${v.hot_6m}% over six months: HOLD.` : '.'}</li>
-        <li><b>Running cold</b> closed ${g.cold_closed}% of the gap and ${g.cold_more}% scored more${v ? `; trade values slid ${Math.abs(v.cold_6w)}% over six weeks: SELL.` : '.'}</li></ul></details></section>`;
+        <li><b>Running cold</b> closed ${g.cold_closed}% of the gap and ${g.cold_more}% scored more${v ? `; trade values slid ${Math.abs(v.cold_6w)}% over six weeks: SELL-LEAN.` : '.'}</li></ul></details></section>`;
     }
     const N_BOIL = /^(Plan on about|For a dynasty trade|Drops stick more|Next five weeks:)|flagged (risers|fallers)/;
     function nTake(t, i) {
@@ -454,11 +454,11 @@
         <p class="n-hint">XFP is what an average player scores on the same carries and targets (PPR). It measures workload, not talent.${wk ? '' : ` ${ED.min_games}+ games.`}</p>
         ${rows.length ? `<table class="n-tbl"><thead><tr><th>#</th><th class="l">Player</th><th>XFP</th><th>Pts</th><th>+/&minus;</th></tr></thead><tbody>${show.map(r => { const d = r.fp - r.x; return `<tr><td class="n-mut">${r.i}</td><td class="n-who">${nWho(r.n, r.pos, r.tm)}</td><td><b>${f1(r.x)}</b></td><td>${f1(r.fp)}</td><td class="${d >= 0 ? 'n-up' : 'n-dn'}"><b>${sg(d)}</b></td></tr>`; }).join('')}</tbody></table>` : nNone}
         ${rows.length > 10 ? `<button type="button" class="n-more" data-open="xfp">${st.open.xfp ? 'Show top 10' : `Show all ${rows.length}`}</button>` : ''}</section>`;
-      const own1 = (n, lt) => { const t = ART && ART.notes && ART.notes[n] && ART.notes[n].tag; return t && t !== lt ? `<div style="margin-top:2px">${nTag(t)}</div>` : ''; };   // (Dec 9 audit W-07)
+      const own1 = (n, lt) => { const t = ART && ART.notes && ART.notes[n] && ART.notes[n].tag; const m = nMover(n)[1], t2 = t === 'WATCH' && m && m.late && m.late.off ? 'WAIT A GAME' : t; return t && t2 !== lt ? `<div style="margin-top:2px">${nTag(t2, m)}</div>` : ''; };   // (Dec 9 audit W-07; Gemini: a fell-off riser reads WAIT A GAME)
       const tb = (L, lt) => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table class="n-tbl"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td class="n-who">${nWho(x[0], x[1], x[2])}${own1(x[0], lt)}</td><td class="n-mut">${x[3]}</td><td><b>${f1(x[4])}</b></td><td class="n-mut">${f1(x[5])}</td><td class="${d >= 0 ? 'n-up' : 'n-dn'}"><b>${sg(d)}</b></td></tr>`; }).join('')}</tbody></table>` : nNone; };
-      const hc = `${nSeg('data-hc', st.hc, [['hot', `Running hot &middot; ${v ? 'HOLD' : 'SELL HIGH'}`, 'on-am'], ['cold', `Running cold &middot; ${v ? 'SELL' : 'BUY'}`, 'on-dn']])}<div class="n-pair">
+      const hc = `${nSeg('data-hc', st.hc, [['hot', `Running hot &middot; ${v ? 'HOLD' : 'SELL HIGH'}`, 'on-am'], ['cold', `Running cold &middot; ${v ? 'SELL-LEAN' : 'BUY'}`, 'on-dn']])}<div class="n-pair">
         <section class="n-card${st.hc === 'hot' ? '' : ' n-mobhide'}" style="border-top:2px solid #f59e0b"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running hot</h2>${nTag(v ? 'HOLD' : 'SELL HIGH')}</div><p class="n-hint">Scoring the most over their workload (10+ XFP a game). On ${esc(g.seasons)}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here.${v ? valTxt(g, 'hot') : ' The sell-high list. (This tag predates the Dec 8 re-test on trade values: running hot is now HOLD.)'} The tag is for the list; a player's own tag from the column, when it differs, is under his name.</p>${tb(ED.hot, v ? 'HOLD' : 'SELL HIGH')}</section>
-        <section class="n-card${st.hc === 'cold' ? '' : ' n-mobhide'}" style="border-top:2px solid #f43f5e"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running cold</h2>${nTag(v ? 'SELL' : 'BUY')}</div><p class="n-hint">Scoring the least for their workload. This group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${v ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce. (This tag predates the Dec 8 re-test on trade values: running cold is now SELL.)'}</p>${tb(ED.cold, v ? 'SELL' : 'BUY')}</section></div>`;
+        <section class="n-card${st.hc === 'cold' ? '' : ' n-mobhide'}" style="border-top:2px solid #f43f5e"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running cold</h2>${nTag(v ? 'SELL-LEAN' : 'BUY')}</div><p class="n-hint">Scoring the least for their workload. This group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${v ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce. (This tag predates the Dec 8 re-test on trade values: running cold is now SELL-LEAN.)'} The tag is for the list; a player's own tag from the column, when it differs, is under his name.</p>${tb(ED.cold, v ? 'SELL-LEAN' : 'BUY')}</section></div>`;
       let sc = '';
       if (ED.i10) {
         const glN = Math.max(...[ED.i10, ED.ez || []].map(L => L.filter(x => ownOk(x[0])).length));   // (Dec 9) longest filtered list

@@ -258,6 +258,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **One vocabulary, Scout and the Weekly Report (Dec 9, Scout audit S-02 / S-08; Devon didn't object to the proposal,
+  so it went in as proposed).** Running cold = SELL-LEAN everywhere (report.html, write_column.py's takeaway tag,
+  Scout). A riser's Scout tag = the column's note tag when the column gives him one (BUY / HOLD borrowed role / WATCH
+  small role, WATCH → WAIT A GAME when his newest game fell off), else Scout's own rule (BUY, or WAIT A GAME). The
+  Offer button and the strip's "targets" count only BUY. Rows that sit on two cards show "also <tag> · <horizon>".
+- **Young players card and QBs (S-04).** The card reads the Weekly Report edition; QBs appear with the first edition
+  built after patch 85 (the Week 14 edition's odds are frozen without them).
+
 - **Trade log privacy (Dec 9, Trades audit T-02, owner's call: keep it private).** The crawler's league list (Sleeper
   league ids: each returns that league's name, managers and rosters from Sleeper's public API) moved out of
   data/trades/ into crawler state ($TRADE_STATE, default .trade-state/leagues.json), kept between runs in the Actions
