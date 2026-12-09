@@ -20,6 +20,36 @@
     .pos-btn[aria-pressed="true"], .odds-btn[aria-pressed="true"] { background: #2563eb; color: #fff; }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: #0ea5e9; }
+    /* ---- New look (Dec 8, Gemini's Models design). Only under html.nl (newlook.js); Classic unchanged. The board leads
+       (a Board | Tier track records switch), "How to read this" starts closed, 44px controls, and on phones each table
+       row becomes a card (CSS only, so the pick editor and the player lists work as before). ---- */
+    html.nl body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    html.nl header > p:not(#prNlSub) { display: none; }
+    html.nl main[data-prsub="board"] > section:nth-of-type(1), html.nl main[data-prsub="tiers"] > section:nth-of-type(2) { display: none; }
+    html.nl [role="group"][aria-label="Position"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; border-radius: 12px; }
+    html.nl .pos-btn { min-height: 44px; }
+    html.nl #tierf, html.nl #typef, html.nl #search, html.nl #resetAll { min-height: 44px; border-radius: 12px; }
+    html.nl #search { flex: 1 1 150px; }
+    @media (max-width: 639.98px) {
+      html.nl main > section:nth-of-type(2) thead { display: none; }
+      html.nl #rows, html.nl #rows > tr, html.nl #rows > tr > td { display: block; }
+      html.nl #rows > :not([hidden]) ~ :not([hidden]) { border-top-width: 0; }
+      html.nl #rows > tr[data-open] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pos name odds" "tier tier pick"; column-gap: 8px; row-gap: 8px; align-items: center; padding: 10px 12px; margin-top: 8px; border: 1px solid #e3e6eb; border-radius: 12px; background: #f6f7f9; }
+      html.nl.dark #rows > tr[data-open] { border-color: #262b33; background: #0f1216; }
+      html.nl #rows > tr[data-open] > td { padding: 0 !important; }
+      html.nl #rows > tr[data-open] > td:nth-child(1) { grid-area: name; white-space: normal; min-width: 0; }
+      html.nl #rows > tr[data-open] > td:nth-child(2) { grid-area: pos; }
+      html.nl #rows > tr[data-open] > td:nth-child(3) { grid-area: tier; }
+      html.nl #rows > tr[data-open] > td:nth-child(4) { grid-area: odds; text-align: right; }
+      html.nl #rows > tr[data-open] > td:nth-child(5) { grid-area: pick; text-align: right; }
+      html.nl #rows td[data-c="tier"] > div { display: none; }
+      html.nl #rows td[data-c="odds"] > div > span:first-child { font-size: 15px; font-weight: 800; }
+      html.nl #rows .pk-edit { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin: 0; border: 1px solid #d6dbe3; border-radius: 12px; background: #fff; text-decoration: none; }
+      html.nl.dark #rows .pk-edit { border-color: #2e3540; background: #111418; }
+      html.nl #rows [data-reset] { min-width: 32px; min-height: 32px; }
+      html.nl #rows > tr[data-editor], html.nl #rows > tr[data-detail] { margin-top: 4px; border-radius: 12px; }
+      html.nl #rows > tr[data-detail] > td { padding: 12px !important; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
@@ -214,6 +244,7 @@
         : `<td class="px-1.5 sm:px-2 py-1.5 text-right tabular-nums ${n < 15 ? 'opacity-60' : ''}" style="background:${heat(v)};color:#0f172a">${Math.round(v * 100)}%</td>`;
       const grpTh = (t, n, cls) => `<th colspan="${n}" class="px-2 pt-2 pb-1 text-center text-[10px] font-extrabold uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 ${cls}">${t}</th>`;
       let h = '';
+      if (NLON() && PHONE()) { host.innerHTML = prTiersPhone(); return; }
       ORDER.filter(pos => PM[pos]).forEach(pos => {
         const P = PM[pos], M = P.marks, hi = Math.max(P.head, P.second), lo = Math.min(P.head, P.second);
         const lastB2 = Math.max(...P.hist.filter(r => r.b2s != null).map(r => r.yr), 0);
@@ -250,7 +281,8 @@
     }
 
     // prospect list
-    const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set() };
+    const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set(), more: 1, mk: {} };
+    const NLON = () => document.documentElement.classList.contains('nl'), PHONE = () => window.innerWidth < 640;
     function inHub() { try { return window.self !== window.top; } catch (e) { return true; } }
     window.addEventListener('storage', e => { if (e.key === 'dtc_look') setTimeout(render); });   // (Dec 8) the card button follows a look switch
     function detail(p) {
@@ -264,6 +296,57 @@
       const card = inHub() && document.documentElement.classList.contains('nl') ? `<button type="button" data-pcard="${esc(p.n)}" class="mt-3 min-h-[44px] px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Player card →</button>` : '';
       return `<tr data-detail="${esc(p.n)}" class="bg-slate-50 dark:bg-slate-800/40"><td colspan="5" class="px-3 py-3">${body}${card}</td></tr>`;
     }
+
+    // ---- New look (Dec 8, Gemini's Models design): extra pieces added here and taken out in Classic ----
+    function prTiersPhone() {   // the tier matrix, one mark at a time (phones): tier, n, the hit rate at that mark, repeat, this class
+      const card = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/40';
+      return ORDER.filter(pos => PM[pos]).map(pos => {
+        const P = PM[pos], M = P.marks, k = st.mk[pos] != null ? st.mk[pos] : Math.max(0, M.indexOf(P.head));
+        const rows = P.tiers.map(t => { const set = P.hist.filter(r => r.tier === t.name), n = set.length, c = r => r.sc6 || [];
+          const v = n ? set.filter(r => (c(r)[k] || 0) >= 1).length / n : null, hit = set.filter(r => (c(r)[M.indexOf(P.head)] || 0) >= 1);
+          const rep = hit.length ? hit.filter(r => (c(r)[M.indexOf(P.head)] || 0) >= 2).length / hit.length : null, now = D.pros.filter(x => x.pos === pos && x.mtier === t.name).length;
+          return `<div class="${card} px-3 py-2.5 flex items-center justify-between gap-2"><div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap">${tierPill(t.name)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${t.max >= 100 ? '≥' + t.min + '%' : (t.min === 0 ? '<' + t.max + '%' : t.min + '–' + t.max + '%')} · n=${n}</span>${n && n < 15 ? '<span class="text-[10px] px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">small sample</span>' : ''}</div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${rep != null ? `Repeat ${P.head}+: ${Math.round(rep * 100)}%` : ''}${now ? `${rep != null ? ' · ' : ''}<span class="font-bold text-indigo-700 dark:text-indigo-300">${now} in '${String(SEASON).slice(2)}</span>` : ''}</div></div>
+            <div class="shrink-0 px-3 py-1.5 rounded-lg text-sm font-extrabold tabular-nums ${n && n < 15 ? 'opacity-60' : ''}" style="${v == null ? '' : `background:${heat(v)};color:#0f172a`}">${v == null ? '—' : Math.round(v * 100) + '%'}</div></div>`; }).join('');
+        return `<div class="mt-4 first:mt-0 space-y-2"><div class="flex items-center gap-2">${posTag(pos)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${P.hist.length} drafted ${pos}s from finished classes · share with a season above</span></div>
+          <div class="flex gap-1 overflow-x-auto pb-0.5">${M.map((m, i) => `<button type="button" data-prmark="${pos}|${i}" class="shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-bold ${i === k ? 'bg-blue-600 text-white' : 'border border-slate-300 dark:border-slate-700'}">${m}+ PPG${m === P.head ? ' ★' : ''}</button>`).join('')}</div>
+          <div class="space-y-1.5">${rows}</div>
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">★ = the headline mark (${P.head}+${unit(pos)}). Best-2-season and full tables on a wider screen.</p></div>`; }).join('');
+    }
+    function prNl(all) {
+      const main = document.querySelector('main'), det = document.querySelector('main > details'), sec = document.querySelectorAll('main > section');
+      if (!NLON()) {   // Classic: take every added piece out again
+        ['prNlSub', 'prNlTabs', 'prMore'].forEach(id => document.getElementById(id)?.remove());
+        main.removeAttribute('data-prsub');
+        if (det && det.dataset.nlclosed) { det.open = true; delete det.dataset.nlclosed; }
+        return;
+      }
+      if (!document.getElementById('nl-inter')) { const l = document.createElement('link'); l.id = 'nl-inter'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'; document.head.appendChild(l); }
+      if (det && !det.dataset.nlclosed && !st.nlSeen) { det.open = false; det.dataset.nlclosed = '1'; }   // "How to read this" starts closed
+      st.nlSeen = true;
+      if (!st.sub) { try { st.sub = localStorage.getItem('dtc_prsub') === 'tiers' ? 'tiers' : 'board'; } catch (e) { st.sub = 'board'; } }
+      main.dataset.prsub = st.sub;
+      const h1 = document.querySelector('header h1');
+      let sub = document.getElementById('prNlSub');
+      if (!sub) { sub = document.createElement('p'); sub.id = 'prNlSub'; sub.className = 'text-[11px] text-slate-500 dark:text-slate-400 mt-0.5'; h1.after(sub); }
+      sub.textContent = `${BOARD_DATE ? `Consensus board ${BOARD_DATE} · ` : ''}${D.pros.length} prospects · tier and odds from the Prospect Models`;
+      let tabs = document.getElementById('prNlTabs');
+      if (!tabs) { tabs = document.createElement('div'); tabs.id = 'prNlTabs'; tabs.setAttribute('role', 'tablist'); tabs.className = 'grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold'; sec[0].before(tabs); }
+      tabs.innerHTML = [['board', `Prospect board (${D.pros.length})`], ['tiers', 'Tier track records']].map(([k, l]) => `<button type="button" role="tab" data-prsub="${k}" aria-selected="${st.sub === k}" class="min-h-[44px] rounded-lg ${st.sub === k ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${l}</button>`).join('');
+      let more = document.getElementById('prMore');
+      const need = !st.frozen && all > (st.shown || []).length;
+      if (need && !more) { more = document.createElement('button'); more.type = 'button'; more.id = 'prMore'; more.className = 'w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs font-bold text-blue-600 dark:text-blue-400'; document.getElementById('srcNote').before(more); }
+      if (need) more.textContent = `Show more (${(st.shown || []).length} of ${all})`; else if (more) more.remove();
+    }
+    document.addEventListener('click', e => {
+      const t = e.target.closest('#prNlTabs [data-prsub]'); if (t) { st.sub = t.dataset.prsub; try { localStorage.setItem('dtc_prsub', st.sub); } catch (err) {} render(); return; }
+      if (e.target.closest('#prMore')) { st.more += 1; render(); return; }
+      const mk = e.target.closest('[data-prmark]'); if (mk) { const [pos, i] = mk.dataset.prmark.split('|'); st.mk[pos] = +i; renderTop(); }
+    });
+    { let w = window.innerWidth; window.addEventListener('resize', () => { const was = w < 640; w = window.innerWidth; if (NLON() && (w < 640) !== was && !st.edit) render(); }); }
+    new MutationObserver(() => { if ((st.lastNl || false) !== NLON()) { st.lastNl = NLON(); render(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    st.lastNl = NLON();
     function recompute() { computeDC(); D.pros.forEach(model); }
     const tierSel = document.getElementById('tierf');
     ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot', 'Pending'].forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; tierSel.appendChild(o); });
@@ -311,10 +394,11 @@
           return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * st.dir;
         });
       if (st.frozen) rows = st.frozen.map(byName).filter(Boolean);
+      const all = rows.length; if (NLON() && !st.frozen) rows = rows.slice(0, (PHONE() ? 25 : 50) * st.more);   // (Dec 8) New look: 25 cards at a time on phones, 50 rows on wider screens
       st.shown = rows.map(p => p.n);
       document.getElementById('count').textContent = `${rows.length} of ${D.pros.length} prospects`;
       document.getElementById('rows').innerHTML = rows.map(rowHtml).join('');
-      syncResetAll(); renderTop();
+      syncResetAll(); renderTop(); prNl(all);
     }
     // live update while editing: recompute and patch cells in place (no re-sort, the editor stays mounted)
     function patch() {
