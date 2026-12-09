@@ -258,6 +258,16 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **League audit, Dec 9 (L-01 to L-12).** Trade History: gradeTrade marks `faabOnly` (a side got only FAAB) as
+  incomplete (Not graded, out of the manager totals); `faab` adds a note that FAAB isn't valued. **Not changed:**
+  calibrateAdj / refreshAutoFit still count FAAB-only trades (their filter keeps `a.pos === 'FAAB'`), so the Auto value
+  adjustment is unchanged; dropping them would move the fit, and the test harness has no real trades to measure it.
+  Decide with a live measurement first (on the site: calibrateAdj over all graded trades vs the same without FAAB-only ones). "(previous manager)": loadTradeHistory
+  reads both seasons' rosters; a roster id whose owner_id differs between last season and now is in TRADE_PREV_MGR, and
+  that roster's side of last season's trades gets the label, key null (no team link) and no totals. Value rank (was
+  Power rank) = total roster value, picks included. Playoff odds vs Matchups win chance (L-04): two models on purpose
+  (season strength vs this week's projections); the card now says so. Which one the swing line should use is the
+  owner's call.
 - **One vocabulary, Scout and the Weekly Report (Dec 9, Scout audit S-02 / S-08; Devon didn't object to the proposal,
   so it went in as proposed).** Running cold = SELL-LEAN everywhere (report.html, write_column.py's takeaway tag,
   Scout). A riser's Scout tag = the column's note tag when the column gives him one (BUY / HOLD borrowed role / WATCH

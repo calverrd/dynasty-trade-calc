@@ -254,6 +254,14 @@
       html.nl #view-league .lg-tblwrap { display: none; }
       html.nl #draftOrderStrip.lg-fold > :nth-child(n+13) { display: none; }
     }
+    /* (Dec 9 League audit L-12) 44 px tap targets on phones: the folds (padding, so the marker stays), the Season week
+       arrows, Refresh and "Show all N games", and History's buttons. Names inside the trade cards grow their hit area
+       with padding and a matching negative margin, so the cards don't get taller. */
+    @media (max-width: 639.98px) {
+      html.nl #view-league details > summary { padding-block: max(0px, calc((44px - 1lh) / 2)); }
+      html.nl #view-league :is([data-mu-week], [data-mu-refresh], [data-mu-all], [data-useadj], [data-usesrc], [data-thopen]) { min-height: 44px; min-width: 44px; }
+      html.nl #tradeHistoryBox button[data-player] { padding-block: 14px; margin-block: -14px; }
+    }
     /* ---- Scout tab, New look (Dec 8, Gemini's design): a "for my team this week" strip, four sub-tabs, flat signal cards
        with tag pills, a folding injury card, two-chip waiver rows, a handcuff filter and a phone risers / fallers switch.
        Built under html.nl only (scNlAfter); scNlOff() removes it in Classic, where none of these rules match. ---- */
@@ -762,7 +770,7 @@
       </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects next year's rookie draft. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your starters at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Power rankings:</strong> click any column to sort. Position columns rank each team's value at that spot; Fit scores how well a team's surpluses match your needs; Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Bubble teams (25–75%) are the likeliest buyers for veterans; unlucky teams with a strong lineup but poor odds may sell theirs.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects next year's rookie draft. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your starters at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Power rankings:</strong> the rank is total roster value, players plus picks; click any column to sort. Position columns rank each team's value at that spot; Fit scores how well a team's surpluses match your needs; Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Bubble teams (25–75%) are the likeliest buyers for veterans; unlucky teams with a strong lineup but poor odds may sell theirs.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
       </details>
       <!-- 2027 Draft Order Strip -->
       <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5">
@@ -796,7 +804,7 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-2">
           <div>
             <h2 class="text-sm font-bold">League Power Rankings &amp; Trade Partner Matcher</h2>
-            <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Auto-tagged by Contender/Rebuild status, weakest starting position, and next-draft 1st ownership. QB–TE columns rank each team's value at that position; QB–TE and Max PF are shaded red → yellow → green from lowest to highest in the league. Age is value-weighted (blue = youngest quarter, amber = oldest). Fit (0–100) scores how well a team's surpluses and needs complement yours; "you→WR" means you can send them WR value they lack. Max PF is what each team's best possible lineup scored; it shows true strength better than record. Win Now ranks each team's best lineup by FantasyCalc redraft (this-season) value, so rosters stacked with future value don't look like contenders. Young Core is the other side: expected hits among Years 0–3 players and rookie picks (sum of their projected hit odds; a Year 1–3 player who already hit counts at his odds, not as 1; small number = players counted). Click a column header to sort, or a row to expand.</p>
+            <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Rank (#) = total roster value today, players plus picks (the active value source), highest first: a value rank, not a record or strength-of-schedule rank. Auto-tagged by Contender/Rebuild status, weakest starting position, and next-draft 1st ownership. QB–TE columns rank each team's value at that position; QB–TE and Max PF are shaded red → yellow → green from lowest to highest in the league. Age is value-weighted (blue = youngest quarter, amber = oldest). Fit (0–100) scores how well a team's surpluses and needs complement yours; "you→WR" means you can send them WR value they lack. Max PF is what each team's best possible lineup scored; it shows true strength better than record. Win Now ranks each team's best lineup by FantasyCalc redraft (this-season) value, so rosters stacked with future value don't look like contenders. Young Core is the other side: expected hits among Years 0–3 players and rookie picks (sum of their projected hit odds; a Year 1–3 player who already hit counts at his odds, not as 1; small number = players counted). Click a column header to sort, or a row to expand.</p>
           </div>
           <div id="leagueFilterBar" class="inline-flex flex-wrap rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden text-xs bg-[#f6f7f9] dark:bg-[#0f1216]">
             <button type="button" data-lfilter="ALL" class="lfilter-btn px-2.5 py-1.5 font-semibold cursor-pointer">All</button>
@@ -810,7 +818,7 @@
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead>
               <tr id="leagueHead" class="border-b border-[#e3e6eb] dark:border-[#2a3039] text-[11px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
-                <th class="py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="rank" title="Sort by power rank">#<span class="lsort-arrow"></span></th>
+                <th class="py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="rank" title="Sort by value rank (total roster value)">#<span class="lsort-arrow"></span></th>
                 <th class="py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="team" title="Sort by team name">Team<span class="lsort-arrow"></span></th>
                 <th class="py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="profile" title="Group by Contender / Retool / Rebuild">Partner Profile &amp; Needs<span class="lsort-arrow"></span></th>
                 <th class="hidden sm:table-cell py-2 pr-2 cursor-pointer select-none hover:text-blue-600" data-lsort="record" title="Sort by win % (points for breaks ties)">Record<span class="lsort-arrow"></span></th>
@@ -4622,6 +4630,7 @@
     // ---- League trade history from Sleeper, graded at today's values ----
     let TRADE_HISTORY = null;
     let TRADE_HISTORY_LOADING = false;
+    let TRADE_PREV_MGR = new Set();   // roster ids whose manager changed since last season (L-03)
     async function loadTradeHistory() {
       if (TRADE_HISTORY || TRADE_HISTORY_LOADING || !owners.length) return;
       TRADE_HISTORY_LOADING = true;
@@ -4632,8 +4641,14 @@
         if (activeLeague.prevId) leagues.push({ id: activeLeague.prevId, season: activeLeague.season ? activeLeague.season - 1 : null });
         const reqs = [];
         leagues.forEach(lg => { for (let wk = 0; wk <= 18; wk++) reqs.push(fetch(`https://api.sleeper.app/v1/league/${lg.id}/transactions/${wk}`).then(r => r.ok ? r.json() : []).catch(() => []).then(a => (a || []).map(t => ({ ...t, _season: lg.season })))); });
+        // (Dec 9 League audit L-03) who held each roster last season: a roster that changed hands keeps last season's
+        // trades out of the new manager's name and totals
+        const own = await Promise.all(leagues.map(lg => fetch(`https://api.sleeper.app/v1/league/${lg.id}/rosters`).then(r => (r.ok ? r.json() : [])).catch(() => [])));
         const all = (await Promise.all(reqs)).flat();
         if (leagueId !== activeLeague.id) return; // league switched while loading
+        const ownOf = L => new Map((L || []).map(r => [r.roster_id, String(r.owner_id || '')]));
+        const cur = ownOf(own[0]), prev = own[1] ? ownOf(own[1]) : null;
+        TRADE_PREV_MGR = new Set(prev ? [...prev].filter(([rid, o]) => o && cur.get(rid) && cur.get(rid) !== o).map(([rid]) => rid) : []);
         const seen = new Set();
         TRADE_HISTORY = all
           .filter(t => t && t.type === 'trade' && t.status === 'complete' && !seen.has(t.transaction_id) && seen.add(t.transaction_id))
@@ -4674,7 +4689,8 @@
         const sent = [];
         Object.entries(t.drops || {}).forEach(([sid, from]) => { if (from === rid && (t.adds || {})[sid] != null) sent.push(tradeAssetValue('player', sid)); });
         (t.draft_picks || []).forEach(pk => { if (pk.previous_owner_id === rid) sent.push(tradeAssetValue('pick', pk)); });
-        return { rid, name: key && T[key] ? T[key].n : `Roster ${rid}`, key, got, sent, raw: got.reduce((s, x) => s + x.v, 0), sentRaw: sent.reduce((s, x) => s + x.v, 0) };
+        const prevMgr = !!(activeLeague.season && Number(t._season) === Number(activeLeague.season) - 1 && TRADE_PREV_MGR.has(rid));   // (L-03)
+        return { rid, name: prevMgr ? `${key && T[key] ? T[key].n : `Roster ${rid}`} (previous manager)` : key && T[key] ? T[key].n : `Roster ${rid}`, key: prevMgr ? null : key, prevMgr, got, sent, raw: got.reduce((s, x) => s + x.v, 0), sentRaw: sent.reduce((s, x) => s + x.v, 0) };
       });
       let verdict = null;
       if (sides.length === 2) {
@@ -4691,9 +4707,12 @@
       } else {
         sides.forEach(sd => { sd.eff = sd.raw; });
       }
-      // assets valued at 0 (already-drafted picks, retired / unlisted players) would read as free: keep such trades out of totals
-      const incomplete = sides.some(sd => sd.got.some(a => !(a.v > 0) && a.pos !== 'FAAB'));
-      return { t, sides, verdict, incomplete, cons: typeof cons !== 'undefined' ? cons : null, when: new Date(t.status_updated || t.created || 0) };
+      // assets valued at 0 (already-drafted picks, retired / unlisted players) would read as free: keep such trades out of totals.
+      // (Dec 9 League audit L-01) the same for a side that received only FAAB (FAAB has no value on this site): a player for
+      // $5 read as "won by 100%". A trade where FAAB only balanced the deal is graded, with a note that FAAB isn't counted.
+      const faabOnly = sides.some(sd => sd.got.length && sd.got.every(a => a.pos === 'FAAB')), faab = sides.some(sd => sd.got.some(a => a.pos === 'FAAB'));
+      const incomplete = faabOnly || sides.some(sd => sd.got.some(a => !(a.v > 0) && a.pos !== 'FAAB'));
+      return { t, sides, verdict, incomplete, faabOnly, faab, cons: typeof cons !== 'undefined' ? cons : null, when: new Date(t.status_updated || t.created || 0) };
     }
     // ---- Auto value adjustment ----
     // Each source starts from its own default (KTC's calculator uses x1.00; FantasyCalc's steeper curve
@@ -4797,6 +4816,7 @@
       graded.forEach(g => {
         if (g.incomplete) { nIncomplete++; return; }
         g.sides.forEach(sd => {
+          if (sd.prevMgr) return;   // (L-03) last season, before this roster changed hands
           const k = sd.key || `rid${sd.rid}`;
           sum[k] = sum[k] || { name: sd.name, n: 0, net: 0, won: 0, lost: 0 };
           sum[k].n++;
@@ -4828,6 +4848,8 @@
           </div>`;
       const filt = st.thFilter || 'ALL';
       const list = graded.filter(g => filt === 'ALL' || g.sides.some(sd => sd.key === filt));
+      // (Dec 9 League audit L-02) "Show all" shows all: 60 on wide screens and 5 on phones until it's tapped, then every trade
+      const thCap = (st.scoutAll || {}).th ? list.length : scoutCap('th', 60, 5);
       const calFold = window.innerWidth < 640 ? `<details class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] px-2.5 py-2 text-xs"><summary class="cursor-pointer font-bold">Value adjustment &amp; source check</summary><div class="pt-2">${calHtml}</div></details>` : calHtml;
       box.innerHTML = `${calFold}
         <div class="overflow-x-auto">
@@ -4847,18 +4869,19 @@
           <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${filt === 'ALL' ? `${graded.length} trades` : `${list.length} trades involving ${esc(sum[filt]?.name || '')} · <button type="button" data-thfilter="ALL" class="font-bold text-blue-600 dark:text-blue-400 cursor-pointer">show all</button>`}</div>
         </div>
         <div class="space-y-2 max-h-[32rem] overflow-y-auto pr-1">
-          ${list.slice(0, scoutCap('th', 60, 5)).map(g => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs space-y-1.5">
+          ${list.slice(0, thCap).map(g => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <span class="font-semibold text-[#5d6672] dark:text-[#98a2ae]">${g.when.getTime() ? esc(g.when.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })) : ''}${g.when.getTime() && Date.now() - g.when.getTime() > 30 * 864e5 ? ' <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#eef0f3] dark:bg-[#232933]" title="Graded at today\'s values, not the values on the trade date: players have moved since. Trade-date values arrive once the local value history covers it (about late March 2027).">today\'s values</span>' : ''}</span>
-              ${g.incomplete ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eef0f3] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]" title="An asset in this trade has no value today (a pick already used in a draft, or a player no longer listed), so the trade is not graded and is left out of the table above.">Not graded</span>' : g.verdict ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${g.verdict.fair ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${g.verdict.fair ? `Fair (${g.verdict.gap.toFixed(1)}%)` : `${esc(g.sides[g.verdict.winner].name)} won by ${g.verdict.gap.toFixed(1)}%`}</span>` : '<span class="text-[10px] font-bold text-[#5d6672]">Multi-team</span>'}
+              ${g.incomplete ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eef0f3] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]" title="${g.faabOnly ? 'One side received only FAAB, which has no value on this site' : 'An asset in this trade has no value today (a pick already used in a draft, or a player no longer listed)'}, so the trade is not graded and is left out of the table above.">Not graded${g.faabOnly ? ' · FAAB only' : ''}</span>` : g.verdict ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${g.verdict.fair ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${g.verdict.fair ? `Fair (${g.verdict.gap.toFixed(1)}%)` : `${esc(g.sides[g.verdict.winner].name)} won by ${g.verdict.gap.toFixed(1)}%`}</span>` : '<span class="text-[10px] font-bold text-[#5d6672]">Multi-team</span>'}
             </div>
             ${g.cons ? `<div class="flex flex-wrap items-center gap-1.5">${g.incomplete ? '' : (() => { const c = g.cons, nm = i => esc(g.sides[i].name); const txt = c.w0 === 3 ? `All 3 sources: ${nm(0)} won` : c.w1 === 3 ? `All 3 sources: ${nm(1)} won` : c.fair === 3 ? 'All 3 sources: fair' : c.w0 >= 2 ? `2 of 3 sources: ${nm(0)} won` : c.w1 >= 2 ? `2 of 3 sources: ${nm(1)} won` : c.fair >= 2 ? '2 of 3 sources: fair' : 'Sources split'; const one = c.w0 === 3 || c.w1 === 3 || c.fair === 3; return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${one ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'}" title="KTC ${c.by.ktc >= 0 ? '+' : '−'}${Math.abs(c.by.ktc).toFixed(1)}% · FantasyCalc ${c.by.fc >= 0 ? '+' : '−'}${Math.abs(c.by.fc).toFixed(1)}% · Blend ${c.by.blend >= 0 ? '+' : '−'}${Math.abs(c.by.blend).toFixed(1)}% (+ = ${nm(0)} ahead)">${txt}</span>${c.mixed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300">Mixed market</span>' : ''}`; })()}${g.sides.every(sd => sd.key) && g.sides.some(sd => sd.got.some(a => a.id != null)) ? `<button type="button" data-thopen="${esc(g.t.transaction_id)}" class="ml-auto px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white cursor-pointer">Open in calculator</button>` : ''}</div>` : ''}
             <div class="grid grid-cols-1 sm:grid-cols-${Math.min(3, g.sides.length)} gap-2">
               ${g.sides.map(sd => `<div><div class="font-bold">${esc(sd.name)} got <span class="font-extrabold">${fmt(sd.eff)}</span>${Math.round(sd.raw) !== Math.round(sd.eff) ? ` <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">(raw ${fmt(sd.raw)})</span>` : ''}</div>
                 <div class="text-[#374151] dark:text-[#cbd5e1]">${sd.got.length ? sd.got.map(a => `${a.id != null ? `<button type="button" data-player="${a.id}" class="hover:underline cursor-pointer">${esc(a.name)}</button>` : esc(a.name)} <span class="text-[#5d6672] dark:text-[#98a2ae]">${a.v ? fmt(a.v) : ''}</span>`).join(' · ') : 'Nothing'}</div></div>`).join('')}
             </div>
+          ${g.faab && !g.faabOnly ? '<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">FAAB has no value on this site, so the grade leaves it out.</div>' : ''}
           </div>`).join('')}
-          ${list.length > scoutCap('th', 60, 5) ? scoutMore('th', Math.min(list.length, 60)) : ''}
+          ${list.length > thCap ? scoutMore('th', list.length) : ''}
         </div>
         <p class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Graded with today’s values and your current Value adj. / Fair settings — it shows who came out ahead <em>now</em>, not who won at the time. Picks already used in a past draft show as 0.</p>`;
     }
@@ -7298,7 +7321,7 @@
         const scaleNote = nTeams !== 12
           ? ` In a ${nTeams}-team league each pick is valued by its overall pick number (e.g. 1.${nTeams} = overall #${nTeams}, priced like a 12-team ${Math.ceil(nTeams / 12)}.${String(nTeams - (Math.ceil(nTeams / 12) - 1) * 12).padStart(2, '0')}).`
           : '';
-        draftSub.textContent = `${activeLeague.draftOrder === 'maxpf' ? 'Lowest Max PF picks first (Max PF = what the best possible lineup would have scored each week).' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties); this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (hover a pick for its odds).` : LEAGUE_RULES[activeLeague.id]?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.${BRACKET_NOTE ? ' ' + BRACKET_NOTE : ''}` : 'Worst record picks first (lower PF breaks ties).'} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
+        draftSub.textContent = `${activeLeague.draftOrder === 'maxpf' ? 'Lowest Max PF picks first (Max PF = what the best possible lineup would have scored each week).' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties); this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (the Draft Board has each slot's lottery odds).` : LEAGUE_RULES[activeLeague.id]?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.${BRACKET_NOTE ? ' ' + BRACKET_NOTE : ''}` : 'Worst record picks first (lower PF breaks ties).'} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
       }
 
       document.querySelectorAll('.draft-yr').forEach(el => { el.textContent = DRAFT_YEARS[0]; });
@@ -7515,7 +7538,8 @@
     // the table uses; lgNlOff() takes every piece out again, so Classic's markup is untouched.
     let LG_NL = null, LG_DRAFT_ALL = false;   // the last render's rows / Fit (renderMatchups redraws the snapshot)
     const LG_SUBS = [['rankings', 'Rankings'], ['season', 'Season'], ['draft', 'Draft &amp; Picks'], ['history', 'History']];
-    const LG_SORTS = [['rank', 'Power rank'], ['total', 'Total value'], ['fit', 'Best trade fit'], ['now', 'Win Now'], ['young', 'Young core'], ['mpf', 'Max PF'], ['age', 'Youngest roster'], ['record', 'Record']];
+    // (Dec 9 League audit L-05) "Total value" was the same order as Value rank, so it's gone
+    const LG_SORTS = [['rank', 'Value rank (total value)'], ['fit', 'Best trade fit'], ['now', 'Win Now'], ['young', 'Young core'], ['mpf', 'Max PF'], ['age', 'Youngest roster'], ['record', 'Record']];
     function lgSub() { let s = 'rankings'; try { s = localStorage.getItem('dtc_lgsub') || 'rankings'; } catch (e) { /* storage off */ } return LG_SUBS.some(x => x[0] === s) ? s : 'rankings'; }
     function lgSecs() {   // each card of the tab: [element, sub-tab, order inside it]
       const card = id => { const el = document.getElementById(id); return el ? el.closest('#view-league > *') : null; };
@@ -7583,7 +7607,7 @@
           ${tile('draft', `${DRAFT_YEARS[0]} 1st`, pickVal, pickNote)}
           ${tile('season', muLbl, muVal, muNote)}
           ${best ? tile('rankings', 'Best trade fit', `${esc(best.t.n)} <span class="text-blue-700 dark:text-blue-300">${fb.score}</span>`, fitNote, ` data-lgopen="${esc(best.o)}"`) : tile('rankings', 'Best trade fit', '—', '')}
-          ${tile('rankings', 'Power rank', `#${rk} of ${c.allRows.length}`, `${fmt(me.totalVal)} total value`)}
+          ${tile('rankings', 'Value rank', `#${rk} of ${c.allRows.length}`, `${fmt(me.totalVal)} total value`)}
         </div>`;
     }
     function lgNlAfter(c) {
@@ -7722,7 +7746,7 @@
 
     // Phones: long Scout lists show their top rows with a "Show all" button
     function scoutCap(key, full, phone) { return window.innerWidth < 640 && !(st.scoutAll || {})[key] ? phone : full; }
-    function scoutMore(key, n) { return `<button type="button" data-scoutall="${key}" class="w-full py-1.5 rounded-lg text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-dashed border-blue-500/40 hover:bg-blue-500/10 cursor-pointer">Show all ${n}</button>`; }
+    function scoutMore(key, n) { return `<button type="button" data-scoutall="${key}" class="w-full min-h-[44px] sm:min-h-0 py-1.5 rounded-lg text-[11px] font-bold text-blue-700 dark:text-blue-300 border border-dashed border-blue-500/40 hover:bg-blue-500/10 cursor-pointer">Show all ${n}</button>`; }
     // 11B. SCOUT & WAIVERS RENDERER (FREE AGENTS)
     // ============================================================================
     // ---- Scout: this season's usage (Stats files), the NFL schedule (byes) and lineup fit (Nov 30) ----
@@ -7920,7 +7944,7 @@
       'SELL NOW': 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'SELL WINDOW': 'bg-amber-400/20 text-amber-800 dark:text-amber-300',
       'SELL-LEAN': 'bg-rose-500/15 text-rose-700 dark:text-rose-300', HOLD: 'bg-amber-400/20 text-amber-800 dark:text-amber-300', INFO: 'bg-blue-600/15 text-blue-700 dark:text-blue-300',
       // (Dec 9 Scout audit S-02) the Weekly Report column's own calls, shown on a riser when the column makes one
-      WATCH: 'bg-amber-400/20 text-amber-800 dark:text-amber-300', INJURY: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', DOWNGRADE: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', SELL: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
+      WATCH: 'bg-amber-400/20 text-amber-800 dark:text-amber-300', INJURY: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', DOWNGRADE: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', SELL: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
     const scTag = t => `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wide ${SC_TAGS[t] || ''}">${t}</span>`;
     function scSub() { let s = 'signals'; try { s = localStorage.getItem('dtc_scsub') || 'signals'; } catch (e) { /* storage off */ } return SC_SUBS.some(x => x[0] === s) ? s : 'signals'; }
     function scNlOff() {
@@ -9297,21 +9321,23 @@
       // Pairing (rev 2): two passes, and a pair is only ever "higher projection over lower". Same position first, the highest
       // incoming player with the highest benched starter he beats; then whoever is left across positions that share a slot.
       // (One pass let a TE headed for FLEX take the benched WR, leaving a WR "over" an RB who was projected higher.)
-      const left = outs.filter(b => b.v > 0).sort((p, q) => q.v - p.v), swaps = [], rest = [];
+      const left = outs.slice().sort((p, q) => q.v - p.v), swaps = [], rest = [];   // (Dec 9 League audit L-08) a 0-projected starter too
       const shareSlot = (a, b) => slots.some(sl => MU_ELIG[sl] && MU_ELIG[sl].includes(a.pos) && MU_ELIG[sl].includes(b.pos));   // a real either / or: some slot takes both
       ins.forEach(a => { const k = left.findIndex(b => b.pos === a.pos && a.v > b.v); if (k >= 0) swaps.push([a, left.splice(k, 1)[0]]); else rest.push(a); });
       rest.forEach(a => { const k = left.findIndex(b => shareSlot(a, b) && a.v > b.v); if (k >= 0) swaps.push([a, left.splice(k, 1)[0]]); });
-      const swapL = swaps.filter(([a, b]) => a.v > 0 && b.v > 0 && a.v > b.v).map(([a, b]) => { const o = muCall(a, b); return `<li>${esc(a.name)} over ${esc(b.name)}: +${o.gap.toFixed(1)}, ${callTxt(o)}${why(a, b)}</li>`; }).join('');
+      const swapL = swaps.filter(([a, b]) => a.v > 0 && a.v > b.v).map(([a, b]) => { if (!(b.v > 0)) return `<li>${esc(a.name)} over ${esc(b.name)}: +${a.v.toFixed(1)} <span class="${MUTED}">(${esc(b.name)} projects 0${b.q && b.q.inj ? `, ${esc(b.q.inj)}` : ''})</span></li>`;
+        const o = muCall(a, b); return `<li>${esc(a.name)} over ${esc(b.name)}: +${o.gap.toFixed(1)}, ${callTxt(o)}${why(a, b)}</li>`; }).join('');
       // close calls left on the bench: a bench player within a coin flip of the weakest starter he could replace
       const bench = pool.filter(p => !bestIds.has(p.id) && !p.locked && p.v > 0), seenB = new Set(), close = [];
       best.forEach(c => { if (!c.p || !MU_ELIG[c.slot] || c.p.locked || !(c.p.v > 0)) return; bench.forEach(b => { if (!MU_ELIG[c.slot].includes(b.pos) || b.v > c.p.v) return; const o = muCall(c.p, b); if (o.pct < 54) close.push({ a: c.p, b, o }); }); });
-      const closeL = close.sort((p, q) => p.o.gap - q.o.gap).filter(z => !seenB.has(z.b.id) && seenB.add(z.b.id)).slice(0, 3);
+      const swapped = new Set(swaps.map(([a, b]) => `${a.id}|${b.id}`));   // (L-08) a suggested swap isn't listed again as a close call
+      const closeL = close.sort((p, q) => p.o.gap - q.o.gap).filter(z => !swapped.has(`${z.a.id}|${z.b.id}`)).filter(z => !seenB.has(z.b.id) && seenB.add(z.b.id)).slice(0, 3);
       return `<div class="rounded-lg border ${fix ? 'border-amber-500/50 bg-amber-500/5' : 'border-emerald-500/40 bg-emerald-500/5'} p-2.5 text-xs space-y-1">
-        <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-bold">Your lineup check</span><span class="tabular-nums ${MUTED}">Set ${curT.toFixed(1)} · best ${bestT.toFixed(1)}${gain >= 0.1 ? ` <b class="text-amber-700 dark:text-amber-300">(+${gain.toFixed(1)})</b>` : ''}</span></div>
+        <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-bold">Your lineup check</span><span class="tabular-nums ${MUTED}">Set ${curT.toFixed(1)} · best ${bestT.toFixed(1)}${gain >= 0.1 ? ` <b class="text-amber-700 dark:text-amber-300">(+${gain.toFixed(1)})</b>` : ''}${slots.some(x => x === 'K' || x === 'DEF') ? ' · without K / DEF' : ''}</span></div>
         ${fix ? `<ul class="list-disc pl-4 space-y-0.5">${lines}${swapL}</ul>` : `<div>Your starters are already the best projected lineup.</div>`}
         ${closeL.length ? `<div><b>Close call${closeL.length > 1 ? 's' : ''}:</b> ${closeL.map(z => `${esc(z.a.name)}${z.a.q && z.a.q.inj ? ` (${esc(z.a.q.inj)})` : ''} over ${esc(z.b.name)}${z.b.q && z.b.q.inj ? ` (${esc(z.b.q.inj)})` : ''} (+${z.o.gap.toFixed(1)}, ${z.o.pct}%)`).join('; ')}. Either is fine; go with your read.</div>` : ''}
         ${zeros.length ? `<div class="text-rose-700 dark:text-rose-300">Projected 0: ${zeros.map(p => esc(p.name)).join(', ')} (check status; no better option on the bench).</div>` : ''}
-        <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set. The % is how often the higher projection has scored more at that gap (55,795 past calls, 2025–2026): about 52% under 1 point, 56% at 1–2, 59% at 2–3, 64% at 3–4, 67% at 4–6 (shown as 70%+ past 6 points, where past calls are few).</div>
+        <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set, and the Set / best totals leave K / DEF out (Matchups' totals include them). The % is how often the higher projection has scored more at that gap (55,795 past calls, 2025–2026): about 52% under 1 point, 56% at 1–2, 59% at 2–3, 64% at 3–4, 67% at 4–6 (shown as 70%+ past 6 points, where past calls are few).</div>
       </div>`;
     }
     // (Dec 5 audit) Matchups: a kicker or team defense in a starting slot counts in the projected totals (they added 0).
@@ -9463,7 +9489,7 @@
           let tag = '';
           if (med != null && status !== 'upcoming') tag = sc > med ? '<span class="ml-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-400">Beat median</span>' : sc === med ? '<span class="ml-1 text-[9px] font-bold text-amber-700 dark:text-amber-300">Tied median</span>' : '';
           let stake = '';
-          if (sim && sim.res[o] && sim.res[o].cond) { const c = sim.res[o].cond; if (c.nW >= 20 && c.nL >= 20) { const sg = Math.round(100 * (c.cW / c.nW - c.cL / c.nL)); if (sg >= 10) stake = `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-300">Playoff swing: +${sg} pts (win ${Math.round(100 * c.cW / c.nW)}% · loss ${Math.round(100 * c.cL / c.nL)}%)</div>`; } }
+          if (sim && sim.res[o] && sim.res[o].cond) { const c = sim.res[o].cond; if (c.nW >= 20 && c.nL >= 20) { const sg = Math.round(100 * (c.cW / c.nW - c.cL / c.nL)); if (sg >= 10) stake = `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-300"><span title="From the Playoff odds simulation (season-strength model), not this card's projected win chance">Playoff swing: +${sg} pts (playoff odds if they win ${Math.round(100 * c.cW / c.nW)}% · lose ${Math.round(100 * c.cL / c.nL)}%; season-strength model)</span></div>`; } }
           return `<div class="flex items-center gap-2 ${lose ? 'opacity-60' : ''}"><div class="min-w-0 flex-1"><div class="truncate text-xs ${win ? 'font-extrabold' : 'font-semibold'}">${nm(o)}${tag}</div>${stake}</div>
             ${pj != null ? `<span class="tabular-nums text-[11px] ${MUTED}" title="Projected points for the current starters (this week's projections)">proj ${pj.toFixed(1)}</span>` : ''}
             ${status === 'upcoming' ? '' : `<span class="tabular-nums text-sm ${win ? 'font-extrabold' : 'font-semibold'}">${f1(sc)}</span>`}
@@ -9577,7 +9603,7 @@
       const x = i => (i / (pts.length - 1)) * (w - 4) + 2, y = v => h - 2 - (v / 100) * (h - 4);
       const d = pts.map(([, v], i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join('');
       const last = pts[pts.length - 1][1], first = pts[0][1];
-      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="inline-block align-middle ${last >= first ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(50).toFixed(1)}" y2="${y(50).toFixed(1)}" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="2 2"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="2" fill="currentColor"/></svg>`;
+      return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" class="inline-block align-middle ${last > first + 0.5 ? 'text-emerald-600 dark:text-emerald-400' : last < first - 0.5 ? 'text-rose-600 dark:text-rose-400' : 'text-[#5d6672] dark:text-[#98a2ae]'}" aria-hidden="true"><line x1="0" x2="${w}" y1="${y(50).toFixed(1)}" y2="${y(50).toFixed(1)}" stroke="currentColor" stroke-opacity="0.18" stroke-dasharray="2 2"/><path d="${d}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="${x(pts.length - 1).toFixed(1)}" cy="${y(last).toFixed(1)}" r="2" fill="currentColor"/></svg>`;
     }
     function trendBig(k) {
       const pts = PO_TREND.pts && PO_TREND.pts[k];
@@ -9601,8 +9627,8 @@
       const cur = PO_TREND.key === PO_MODEL.key;
       const st0 = !PO_TREND.on ? '' : !cur || PO_TREND.busy ? `Replaying past weeks… ${PO_TREND.done}/${PO_TREND.total || '…'}`
         : PO_TREND.err.startsWith('mismatch') ? `Trend off: records rebuilt from Sleeper's matchups don't match the standings for ${PO_TREND.err.split(':')[1]} team(s).`
-        : PO_TREND.pts ? `Replayed with today's rosters: records and points through each week (Week ${PO_TREND_FROM} on), ${PO_TREND_N} runs per past week; the last point is this card's 2,000-run number. Tap a line to enlarge.` : '';
-      return `<div class="flex flex-wrap items-center gap-2 text-[11px]"><button type="button" data-potrend="1" class="px-2 py-1 rounded-lg font-bold border border-[#d6dbe3] dark:border-[#2e3540] hover:bg-[#eef0f4] dark:hover:bg-[#232933]">${PO_TREND.on ? 'Hide trend' : '📈 Week-by-week trend'}</button>${st0 ? `<span class="${MUTED}">${st0}</span>` : ''}</div>`;
+        : PO_TREND.pts ? `Replayed with today's rosters: records and points through each week (Week ${PO_TREND_FROM} on), ${PO_TREND_N} runs per past week; the last point is this card's 2,000-run number. Line color: green = higher than at Week ${PO_TREND_FROM}, red = lower, grey = no change. Tap a line to enlarge.` : '';
+      return `<div class="flex flex-wrap items-center gap-2 text-[11px]"><button type="button" data-potrend="1" class="min-h-[44px] sm:min-h-0 px-2 py-1 rounded-lg font-bold border border-[#d6dbe3] dark:border-[#2e3540] hover:bg-[#eef0f4] dark:hover:bg-[#232933]">${PO_TREND.on ? 'Hide trend' : '📈 Week-by-week trend'}</button>${st0 ? `<span class="${MUTED}">${st0}</span>` : ''}</div>`;
     }
     function renderPlayoffCard() {
       const el = document.getElementById('playoffCard');
@@ -9633,7 +9659,7 @@
         if (r.poN >= PO_N) return 'In every simulation';
         if (r.poN <= 0) return 'Out in every simulation';
         if (r.po < 5 || r.po > 95) return '';
-        const pc = (a, b) => `${Math.round(100 * a / b)}%`, parts = [];
+        const pc = (a, b) => { const v = 100 * a / b, r = Math.round(v); return `${r === 0 && v > 0 ? '<1' : r === 100 && v < 100 ? '>99' : r}%`; }, parts = [];   // (L-09) <1% / >99% like the columns
         if (c.nW >= 20) parts.push(`Win Wk ${sim.G + 1} → ${pc(c.cW, c.nW)}`);
         if (c.nL >= 20) parts.push(`loss → ${pc(c.cL, c.nL)}`);
         if (sim.left > 1) parts.push(c.nA >= 20 ? `win out → ${pc(c.cA, c.nA)}` : 'needs to win out + help');
@@ -9646,7 +9672,7 @@
       const keys = owners.slice().sort((a, b) => sim.res[b].po - sim.res[a].po || sim.res[b].bye - sim.res[a].bye);
       if (PO_TREND.on && PO_TREND.key !== PO_MODEL.key) setTimeout(startPlayoffTrend, 0);   // standings changed while open
       const showTrend = PO_TREND.on && PO_TREND.key === PO_MODEL.key && !!PO_TREND.pts;
-      el.innerHTML = cardHead('Playoff odds', `${sim.left} regular-season week${sim.left === 1 ? '' : 's'} left; ${sim.rulesText ? esc(sim.rulesText) : sim.quota ? `${sim.quota.map(q => `top ${q[1]} of the ${esc(q[2])}`).join(' and ')} make the playoffs, seeded in that order` : `top ${sim.pt} make the playoffs`}${sim.byes ? ` (top ${sim.byes} get byes)` : ''}. 2,000 simulations of the remaining Sleeper matchups and the playoff bracket${activeLeague.playoffReseed ? ' (re-seeded each round)' : ''}${activeLeague.playoffType === 2 ? ', two weeks per round' : activeLeague.playoffType === 1 ? ', two-week final' : ''}; the same seeded seasons are replayed for every trade check, so a trade's change is never random noise. Each team's weekly score is drawn around a blend of its points per game so far (${sim.wPpg}% weight, growing each week) and its Win Now lineup, with this league's week-to-week spread (±${sim.sd})${activeLeague.median ? ', plus the weekly game against the league median' : ''}. ${sim.hideLast ? 'Picks 1–4 go to the Toilet Bowl among the four teams that miss the playoffs, so there\'s no 1.01 column.' : activeLeague.draftLottery ? 'Last place % is the chance of finishing last, which gets the best lottery odds (1 chip: about a 53% shot at the 1.01). Pick values use the lottery odds for each team\'s current projected slot.' : `${lastLbl} % is the chance of the 1.01 under your draft-order setting.`} <strong>Bubble</strong> teams (25–75%) are the most likely to pay for veterans; <strong>unlucky</strong> teams (top-5 Win Now, under 15%) may sell theirs.`) +
+      el.innerHTML = cardHead('Playoff odds', `${sim.left} regular-season week${sim.left === 1 ? '' : 's'} left; ${sim.rulesText ? esc(sim.rulesText) : sim.quota ? `${sim.quota.map(q => `top ${q[1]} of the ${esc(q[2])}`).join(' and ')} make the playoffs, seeded in that order` : `top ${sim.pt} make the playoffs`}${sim.byes ? ` (top ${sim.byes} get byes)` : ''}. 2,000 simulations of the remaining Sleeper matchups and the playoff bracket${activeLeague.playoffReseed ? ' (re-seeded each round)' : ''}${activeLeague.playoffType === 2 ? ', two weeks per round' : activeLeague.playoffType === 1 ? ', two-week final' : ''}; the same seeded seasons are replayed for every trade check, so a trade's change is never random noise. Each team's weekly score is drawn around a blend of its points per game so far (${sim.wPpg}% weight, growing each week) and its Win Now lineup, with this league's week-to-week spread (±${sim.sd})${activeLeague.median ? ', plus the weekly game against the league median' : ''}. This season-strength model doesn't read this week's projected lineups, so its odds (and the Matchups card's "playoff swing") can disagree with the Matchups card's projected win chance for the same game. ${sim.hideLast ? 'Picks 1–4 go to the Toilet Bowl among the four teams that miss the playoffs, so there\'s no 1.01 column.' : activeLeague.draftLottery ? 'Last place % is the chance of finishing last, which gets the best lottery odds (1 chip: about a 53% shot at the 1.01). Pick values use the lottery odds for each team\'s current projected slot.' : `${lastLbl} % is the chance of the 1.01 under your draft-order setting.`} <strong>Bubble</strong> teams (25–75%) are the most likely to pay for veterans; <strong>unlucky</strong> teams (top-5 Win Now, under 15%) may sell theirs.`) +
         trendBar(sim) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="px-1.5 text-left">Record</th><th class="px-1.5 text-right">Playoffs</th>${showTrend ? '<th class="px-1.5 text-left">Trend</th>' : ''}${sim.byes ? '<th class="px-1.5 text-right">Bye</th>' : ''}<th class="px-1.5 text-right">Title</th>${sim.hideLast ? '' : `<th class="px-1.5 text-right">${lastLbl}</th>`}<th class="pl-2 text-left">Trade read</th></tr></thead>
@@ -10077,6 +10103,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 9', 'League, audit fixes. Trade History no longer grades a trade where one side got only FAAB (FAAB has no value here, so a player for $10 read as "won by 100%"); it shows Not graded, and a trade where FAAB only balanced the deal notes that the grade leaves FAAB out. "Show all" now shows every trade (it stopped at 60). Last season\'s trades on a roster that changed hands are labelled "(previous manager)" and stay out of the new manager\'s totals. "Power rank" is now "Value rank" and says it is total roster value, picks included (the duplicate Total value sort is gone). The Playoff odds card says its season-strength odds can disagree with Matchups\' projected win chance, and the swing line names its model. Your lineup check: in K / DEF leagues the Set / best totals say they leave K / DEF out; a starter projected 0 gets his own swap line, and a suggested swap isn\'t repeated as a close call. Playoff paths print <1% / >99% like the columns; the trend lines are gray when flat and have a color key. The lottery sentence points to the Draft Board for slot odds. Rules: the lineup filter drops anyone in an IR slot; playoff paths show for 5–95% teams. 44 px tap targets on phones. Scout\'s INJURY tag is violet, as on the Weekly Report.'],
       ['Dec 9', 'Scout, audit fixes. One call per player across Scout and the Weekly Report: a role riser on Scout now carries the column\'s own tag when it gives one (HOLD for a borrowed role, WATCH for a small one), and running cold reads SELL-LEAN on both pages. A player who sits on two cards says so ("also SELL-LEAN · 6 wks"), and rows show his Sleeper injury status. The Young players card shows every row in every view (it\'s information, not a buy list). Depth charts show four healthy players first, so a hurt player no longer hides a healthy fifth. Waivers: the QB stash note only for QBs on an NFL team who aren\'t out or idle, no "-0.0 PPG", the Value column names its ranking, and leagues with K / DEF say those aren\'t listed. Movers is now "Value movers" and says it isn\'t the report\'s role movers; "How to use this tab" is back in the New look; 44 px tap targets on phones.'],
       ['Dec 9', 'Trades, audit fixes. Adding a second player from the same team to the other side no longer relabels the first side as yours: a side that holds a player its team doesn\'t roster now says so, and the lineup, roster and playoff reads stay off until it\'s fixed. Roster spots are counted from Sleeper\'s own roster (kickers, defenses and unvalued players included), so Waivers and the trade card no longer see open spots on a full roster. The Trade Log\'s count names its time window ("26 trades in the last 30 days"), and the log no longer publishes Sleeper league ids or trade ids (the crawler keeps its league list privately). One set of names for the three views (Trade Calc, Trade Chart, Trade Log); a team out of the playoffs in every simulated season reads that way instead of 0% → 0%; 44 px tap targets on phones for the header pills and the Trades views.'],
       ['Dec 9', 'Weekly Report, audit fixes. The next Tuesday build no longer stops on the QBs who sat as rookies (their live odds now start from their pre-draft odds, labelled so); without this fix no new edition would have come out. The column\'s subtitle counts every riser and faller (52 and 53 this week), not the 15 it shows. An edition keeps the odds it was built with, so last week\'s doesn\'t pick up games from the week after. Injured movers show their Sleeper status and no points plan or starter odds when on IR or Out; a player\'s own tag from the column now sits beside his name on the running hot and cold lists; older editions say their hot / cold tags were reversed on Dec 8. The fold says the column is automatic, that the role score is the last-3-games version, and which weeks were graded. Team trends say "season", Rams are LAR, the frame no longer flickers or shows a second scrollbar on desktop, names and the roster filter are 44 px on phones, owners match by position, and the header says the injury list is as of the build. The column step runs only after a new edition is written.'],
@@ -10249,7 +10276,7 @@
         ['2-year edge', 'Adjusted values, today and in 2 years. Players: value × the share of market value players that age kept 2 years later in DynastyProcess history 2020–2024 (fades from ~23 for RBs, ~26 for WRs and TEs, ~31 for QBs; thin old ages follow a smooth decay; 21–22 get 3% / 1%). Picks: the next draft held flat, later years rise to today\'s next-draft pick at the same round and tier', 'Card, Finder, Est. in 2 yrs, Finder rebuild sort'],
         ['Roster spots', 'Only when the roster is full: up to −6 pts for a forced cut, up to +6 for opening a spot (top free agents)', 'Card, Finder, Scout cut check'],
         ['This-season lineup', (() => { const ls = synced ? lineupScale() : null; return `Best lineup on FantasyCalc redraft value, % change × timeline weight × 0.6, scaled by how much this league's weekly scores swing (0.178 ÷ CV, Apes' real CV; ${ls ? (ls.cv ? `this league ×${ls.k.toFixed(2)}, CV ${ls.cv.toFixed(3)} from ${ls.weeks} weeks` : `this league ×${ls.k.toFixed(2)} until 3 weeks of matchups load`) : 'Start-7 ×0.80 until matchups load'}). An empty starting slot counts at the waiver level, not 0: the 2nd-best unrostered player at that position, or the replacement-rank player (teams × starting slots + half a team) when free agents have no redraft value`; })(), 'Card, Finder'],
-        ['Lineup filter', 'Drops long-term IR slot / IR / PUP / NFI / Sus; weekly Out and Questionable stay in', 'Card, League Win Now, partner profiles'],
+        ['Lineup filter', 'Drops anyone in a team\'s IR slot (whatever his status) and long-term IR / PUP / NFI / Sus; weekly Out and Questionable elsewhere on the roster stay in', 'Card, League Win Now, partner profiles'],
         ['Finder window', '±3 / ±5 / ±10% (separate from Fair ±); Even = within ±2%', 'Trade Finder'],
         ['KTC vs FC spread', 'Needs 1,000+ on at least one source (the larger of the two) and a value on both; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
@@ -10270,7 +10297,7 @@
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
         ['Buckets', 'Legacy bucket rates come from data/bucket-stats.json (Small sample = 5–14 players). Since Dec 4 the player card and badges show the Prospect Model tier, Year 2 odds or career hit seasons instead of a bucket bar; the buckets themselves are in the Profile Buckets legacy drawer', 'Profile Buckets'],
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values". A trade with a pick that has already been used, or a player no longer on the value list, is marked Not graded and left out of the manager totals', 'League'],
-        ['Playoff paths', 'From the same 2,000 simulated seasons: playoff odds if a team wins or loses next week, and if it wins out (shown when 20+ seasons take that path, else "needs … + help"); 5–95% teams, plus "In / Out in every simulation" at the ends', 'League'],
+        ['Playoff paths', 'From the same 2,000 simulated seasons: playoff odds if a team wins or loses next week, and if it wins out (shown when 20+ seasons take that path, else "needs … + help"). The path line shows only for teams between 5% and 95%; above or below that, the odds column says it (with "In / Out in every simulation" at the very ends). Percents print <1% / >99% rather than 0 / 100 when a few seasons go the other way', 'League'],
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Role change: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
         ['Draft Board', 'Each open pick shows its value in the active source and Elite / Starter / Bust odds (the pick-odds table for this league\'s format); in a lottery league the lottery picks show the average over where the lottery can send them. Lottery: the exact odds per team and a one-draw simulator; What-if: tap two teams to swap slots. Picks move with their original team; both orders stay in your browser. Best available ranks prospects by market value, or before a class has values by an estimate (~): what last year\'s rookies drafted at his projected NFL pick are worth now. Projected pick = consensus big-board rank; with no slot on that board, the Nth prospect at a position (your board\'s order) gets the pick where last year\'s Nth player at that position after pick 100 went, and none once that list runs out (—). Ghost picks fill each open pick with the best player left in that order: a projection, not real picks', 'Draft Board'],
         ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G × games / (games + 1) at your position\'s redraft-per-xFP rate, so a one- or two-game sample counts for less). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
@@ -10287,7 +10314,7 @@
         ['Year 2–3 odds', 'Rookies: odds of a hit season in Year 2 or 3 (8+ games; WR 14+, RB 15+ PPR, TE 12+ at 1.5 TEP, QB 20+ with 6-point passing TDs) after each team game from Game 4. Inputs: WR our pre-draft odds + usage per team game + share of games played; RB pre-draft odds + PPR points per game + share of games; TE draft pick + usage + share of games; QB pre-draft odds + points per game played + share of games. Logistic fit on classes 2011–2023 (TE 2013–2023), each class scored by a fit that never saw it. QBs who sat as rookies (0–1 games) keep their pre-draft odds until Game 4 of Year 2. Season-end tiers: A 50%+, B 25–50, C 10–25, D under 10. After the rookie season the odds keep updating through Years 2 and 3 with what he has done since: each new season, a player holds his end-of-rookie-year odds until his team\'s Game 4 (TEs: Game 8), then the live number starts. The line under each player: what lifted or held back his odds, his usage and PPG percentiles, and the past rookies closest to him (context, not a second set of odds)', 'Rookies'],
         ['Prospect Models', 'Every WR / RB / TE / QB drafted since 2011 plus the next class, tiered by his odds of a big season: WR 14+ PPR (draft slot among WRs, early declare, early breakout), RB 15+ (draft pick, college reception share), TE 12+ at 1.5 TEP (draft pick, weight), QB 20+ with 6-pt passing TDs (draft pick, college rushing-yard share). Tiers: Blue Chip 70%+, Cornerstone 40–70, Contributor 20–40, Upside 10–20, Longshot under 10 (TEs: Blue Chip 50%+, Cornerstone 25–50, Upside 10–25, Longshot under 10). Past classes are scored out of sample; until the draft the next class uses his consensus big-board rank as the pick', 'Prospects, Profile Buckets'],
         ['Projected best two seasons', 'Prospects and the Draft Board rail: his projected best two of Years 1–3 (PPR PPG; TE +0.5 per catch), a ridge fit on draft capital plus one college production stat per position. Finished classes are scored by a fit that never saw their class. It orders a class about as well as draft pick alone (a little better at QB); its use is putting a points number on the slot (grade table on Prospects)', 'Prospects, Draft Board'],
-        ['Weekly Report', 'Every Tuesday, written from the edition\'s own numbers (it does not read the news): role risers → BUY (WATCH when the role is small; HOLD when it was borrowed while a teammate missed games; WATCH, wait a game, when his newest game fell off), role drops → DOWNGRADE, running hot → HOLD, running cold on a big workload → SELL, big moves in rookie and Year 2–3 odds. Starter odds for each mover: his chance to score like a top-24 RB / WR (top-12 TE) over the next five weeks', 'Weekly Report'],
+        ['Weekly Report', 'Every Tuesday, written from the edition\'s own numbers (it does not read the news): role risers → BUY (WATCH when the role is small; HOLD when it was borrowed while a teammate missed games; WATCH, wait a game, when his newest game fell off), role drops → DOWNGRADE, running hot → HOLD, running cold on a big workload → SELL-LEAN, big moves in rookie and Year 2–3 odds. Starter odds for each mover: his chance to score like a top-24 RB / WR (top-12 TE) over the next five weeks', 'Weekly Report'],
         ['Buys & sells', 'Scout & Waivers: one card per signal that held up when re-tested on 2020–2025 trade values: Buy · role risers, Sell · age (SELL NOW / SELL WINDOW), Sell-lean · running cold, Hold · running hot, and Young players · live odds (information only). WR BUY, Y2 JUMPED, BREAKOUT and CHEAP / PRICEY were retired on Dec 8, 2026', 'Scout & Waivers'],
         ['Player card', 'New look: one card with Overview, Value, Outlook and Stats. Rest-of-season finish ranges (RB / WR / TE): from his Role Forecast and the weeks left, how the 100 past player-weeks (2016–2025) with the nearest forecast finished at his position by PPR PPG (top 6 / 7–12 / 13–24 / 25–36 / 37+, or under half the weeks played)', 'Player card'],
         ['Strategy call (beta)', 'BUY / HOLD / SELL for a contender (C:) and a rebuilder (R:), from where he ranks at his position on dynasty value vs FantasyCalc redraft value (counted to QB 16 (24 in superflex), RB 36, WR 48, TE 18; a gap means 5+ places for QB / TE, 6+ for RB / WR). No tag under 1,500 when he ranks outside the redraft count. Contender: SELL when he is worth 2,000+ and ranks that much higher in dynasty than in redraft, or inside the count in dynasty but outside it in redraft (or is out long-term at 2,500+); BUY when he is inside the redraft count and ranks that much higher there (or top 8 in redraft by 4+, or top 12 in redraft and 16th or worse in dynasty). Rebuilder: BUY a young player (RB 23.5 or under, WR / TE 25.5, QB 26.5) priced 4+ places higher in dynasty when a model backs him (Year 2 odds 50%+, a Blue Chip / Cornerstone prospect before 2 NFL games, or a hit season already), or a young player worth 3,500+ who is out long-term (RB 24.5 or under, WR / TE 27, QB 29); SELL on an age-table flag (SELL NOW / SELL WINDOW), a WR / TE 26+ or QB 29+ ranking that much higher in redraft, or a Year 3+ contender SELL with no model or usage signal behind him. Each tag\'s tooltip has that rule\'s 2020–2025 track record. Not the same as Scout\'s BUY / SELL signals', 'Player card, Trade Chart']
@@ -10325,7 +10352,7 @@
       '2-year edge': ['team', 'calc', 'The same trade on values 2 years out, from how players of each age held value in 2020–2024.'],
       'Roster spots': ['team', 'calc', 'With a full roster, a forced cut costs up to 6 points; opening a spot earns up to 6.'],
       'This-season lineup': ['team', 'calc', 'How the trade changes your best starting lineup this season, scaled to how much your league\'s scores swing.'],
-      'Lineup filter': ['team', 'league', 'Lineups leave out long-term IR / PUP / NFI / suspended players; weekly Out and Questionable stay in.'],
+      'Lineup filter': ['team', 'league', 'Lineups leave out anyone in an IR slot and long-term IR / PUP / NFI / suspended players; weekly Out and Questionable stay in.'],
       'Finder window': ['team', 'calc', 'The Trade Finder searches within ±3 / 5 / 10%; Even = within ±2%.'],
       'KTC vs FC spread': ['values', 'chart', 'How far KTC and FantasyCalc disagree on a player (1,000+ on either source; tagged at 10%+).'],
       'Sources disagree ⚡': ['values', 'chart', '⚡ when the two sources are 20%+ apart on a player both value at 1,500+.'],
