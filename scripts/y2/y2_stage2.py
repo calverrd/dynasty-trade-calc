@@ -15,7 +15,11 @@ Two small logistic models per position (WR / RB C = 0.3, TE C = 0.1), fit on eve
   N  hits NEXT season, for a player who misses this one: fit only on players who missed in Year 2.
 Year 2 in season:  odds = F + (1 - F) x N  (exact: N is conditional on missing).   After Year 2: 100 if he hit, else N.
 Year 3 (missed Year 2):  odds = F, a this-season number.
-Held until there is something to read: RB / WR before team game 4 and TE before team game 8 keep the previous number.
+Held until there is something to read: RB / WR / QB before team game 4 and TE before team game 8 keep the previous number.
+QB (Dec 9 2026): mark 20+ with 6-point passing TDs (PPR + 2 x passing TDs; games = weekly stat rows, as y2_model.py's best
+  season and the QB prospect model count them), C = 0.3.
+  QBs who sat as rookies (0-1 games, listed by y2_model.py with "sat") start from their prospect-model odds, with a "sat" input
+  so the fit can price them apart, and last season's PPG taken as 12 for the 3-game pull. Validation: ~/y2qb/s2_live.py.
 Offline validation (Dec 6 2026, ~/y2s2): held out by class 2011-2023 and fit on earlier classes only 2017-2023.
 
 Fields added to each Year 2 / Year 3 player:  s2 (odds, %), s2_stage ('y2' | 'y3' | 'offseason' | 'settled' | 'hold'),
@@ -35,12 +39,16 @@ from sklearn.linear_model import LogisticRegression
 
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
-HIT = {"WR": 14, "RB": 15, "TE": 12}
-C_POS = {"WR": 0.3, "RB": 0.3, "TE": 0.1}
-FIRST_K = {"WR": 4, "RB": 4, "TE": 8}        # first team game at which the in-season number replaces the previous one
+HIT = {"WR": 14, "RB": 15, "TE": 12, "QB": 20}
+C_POS = {"WR": 0.3, "RB": 0.3, "TE": 0.1, "QB": 0.3}
+FIRST_K = {"WR": 4, "RB": 4, "TE": 8, "QB": 4}        # first team game at which the in-season number replaces the previous one
+POS = ("WR", "RB", "TE", "QB")
+SAT_PRIOR = 12.0   # QB sitters: the "last season" PPG for the 3-game pull (they have none)
 PRIOR_G = 3
 FX = ["l0", "l0_t", "m", "cush", "avail", "t", "m_t", "cush_t", "avail_t", "y3", "clinch", "cl_m"]
 NX = ["l0", "l0_t", "sp", "avail", "t", "sp_t", "avail_t"]
+FXP = {p: FX + (["sat"] if p == "QB" else []) for p in POS}   # QB adds the sat flag (rookie-year sitters start from pre-draft odds)
+NXP = {p: NX + (["sat"] if p == "QB" else []) for p in POS}
 
 
 def get(raw, url, name, fresh_hours=None):
@@ -80,8 +88,9 @@ def load_inputs(raw, first=2011):
     for s in range(first, cur + 1):
         fresh = 3 if s == cur and not done[s] else None
         d = pd.read_csv(get(raw, f"{REL}/stats_player/stats_player_week_{s}.csv", f"stats_{s}.csv", fresh), low_memory=False,
-                        usecols=["player_id", "season", "week", "season_type", "team", "receptions", "fantasy_points_ppr"])
+                        usecols=["player_id", "season", "week", "season_type", "team", "receptions", "fantasy_points_ppr", "passing_tds"])
         d = d[d.season_type == "REG"].copy(); d["tep"] = d.fantasy_points_ppr + 0.5 * d.receptions.fillna(0); d["team"] = d.team.replace(TEAM)
+        d["qbp"] = d.fantasy_points_ppr + 2 * d.passing_tds.fillna(0)                 # QB scoring: 6-point passing TDs
         for gid, x in d.groupby("player_id"): weekly[(gid, s)] = x.sort_values("week")
     return tw, done, started, cur, weekly
 
@@ -91,12 +100,15 @@ def build_panel(Y, tw, done, started, weekly):
     finished seasons, plus the latest state (live = 1) for a season in progress."""
     lg = lambda p: float(np.log(np.clip(p, 0.005, 0.995) / (1 - np.clip(p, 0.005, 0.995))))
     rows = []
-    for pos in ("WR", "RB", "TE"):
-        col = "tep" if pos == "TE" else "fantasy_points_ppr"
+    for pos in POS:
+        if pos not in Y["pos"]: continue
+        col = {"TE": "tep", "QB": "qbp"}.get(pos, "fantasy_points_ppr")
         for p in Y["pos"][pos]["players"]:
-            if p.get("now") is None: continue
+            sat = int(bool(p.get("sat")) and p.get("now") is None and p.get("pd") is not None)
+            if p.get("now") is None and not sat: continue
+            p0 = p["pd"] / 100 if sat else p["now"] / 100
             d0 = weekly.get((p["gid"], p["yr"])); team = d0.team.iloc[-1] if d0 is not None and len(d0) else None
-            prev_ppg = p.get("ppg") or 0.0; hit_prev = 0
+            prev_ppg = SAT_PRIOR if sat else (p.get("ppg") or 0.0); hit_prev = 0
             for si, season in ((2, p["yr"] + 1), (3, p["yr"] + 2)):
                 if not started.get(season, False): break
                 d = weekly.get((p["gid"], season)); has = d is not None and len(d) > 0
@@ -109,7 +121,7 @@ def build_panel(Y, tw, done, started, weekly):
                 fin_g = len(d) if has else 0; fin_ppg = float(d[col].mean()) if has else 0.0
                 team_done = fin_season or len(weeks) >= total
                 hit_s = int(team_done and fin_g >= 8 and fin_ppg >= HIT[pos])
-                base = dict(pos=pos, gid=p["gid"], n=p["n"], yr=p["yr"], si=si, season=season, total=total, done=fin_season, p0=p["now"] / 100, l0=lg(p["now"] / 100),
+                base = dict(pos=pos, gid=p["gid"], n=p["n"], yr=p["yr"], si=si, season=season, total=total, done=fin_season, p0=p0, l0=lg(p0), sat=sat,
                             prev_ppg=prev_ppg, hit_prev=hit_prev, fin_g=fin_g, fin_ppg=fin_ppg, hit_s=hit_s, mark=HIT[pos])
                 def state(k):
                     wk = weeks[k - 1]; x = d[d.week <= wk] if has else None; g = len(x) if x is not None else 0; pts = float(x[col].sum()) if g else 0.0
@@ -151,26 +163,30 @@ def _fit(X, y, w, C):
 def fit_models(train, c_pos=None):
     """train: feats() rows of finished seasons only."""
     c_pos = c_pos or C_POS; out = {}
-    for pos in ("WR", "RB", "TE"):
+    for pos in POS:
         P = train[(train.pos == pos) & (train.live == 0) & train.done]
+        if pos == "QB" and not len(P): continue                               # no QB block in the file: the others run as before
         Fr = P[(P.end == 0) & ((P.si == 2) | (P.hit_prev == 0)) & (P.imposs == 0)]
         Nr = P[(P.si == 2) & (P.hit2 == 0) & P.hit3.notna()]
-        if Fr.hit_s.sum() < 8 or Nr.hit3.sum() < 5: raise ValueError(f"{pos}: too few hits to fit ({int(Fr.hit_s.sum())} / {int(Nr.hit3.sum())})")
-        out[pos] = (_fit(Fr[FX].values, Fr.hit_s.values, (1 / Fr.groupby(["gid", "si"]).k.transform("size")).values, c_pos[pos]),
-                    _fit(Nr[NX].values, Nr.hit3.astype(int).values, (1 / Nr.groupby("gid").k.transform("size")).values, c_pos[pos]))
+        if Fr.hit_s.sum() < 8 or Nr.hit3.sum() < 5:
+            if pos == "QB":   # (Dec 9) QBs are few: a thin year skips QB stage 2 rather than every position's
+                print(f"stage 2: QB skipped, too few hits to fit ({int(Fr.hit_s.sum())} / {int(Nr.hit3.sum())})"); continue
+            raise ValueError(f"{pos}: too few hits to fit ({int(Fr.hit_s.sum())} / {int(Nr.hit3.sum())})")
+        out[pos] = (_fit(Fr[FXP[pos]].values, Fr.hit_s.values, (1 / Fr.groupby(["gid", "si"]).k.transform("size")).values, c_pos[pos]),
+                    _fit(Nr[NXP[pos]].values, Nr.hit3.astype(int).values, (1 / Nr.groupby("gid").k.transform("size")).values, c_pos[pos]))
     return out
 
 
 def apply_models(M, R):
     """Returns (odds, F, N) for feats() rows R."""
     p = np.full(len(R), np.nan); f = np.full(len(R), np.nan); nx = np.full(len(R), np.nan)
-    for pos in ("WR", "RB", "TE"):
+    for pos in POS:
         i = (R.pos == pos).values
-        if not i.any(): continue
+        if not i.any() or pos not in M: continue
         Fm, Nm = M[pos]; S = R[i]
         known = ((S.g >= 8) & (S.ppg >= S.mark)).astype(float)
-        F = np.where(S.over == 1, known, np.where(S.imposs == 1, 0.0, Fm(S[FX].values)))
-        Nn = Nm(S[NX].values)
+        F = np.where(S.over == 1, known, np.where(S.imposs == 1, 0.0, Fm(S[FXP[pos]].values)))
+        Nn = Nm(S[NXP[pos]].values)
         f[i] = F; nx[i] = Nn; p[i] = np.where(S.si == 2, F + (1 - F) * Nn, F)
     return p, f, nx
 
@@ -184,6 +200,7 @@ def stage2(Y, tw, done, started, weekly):
     e2 = D[(D.si == 2) & (D.end == 1)].drop_duplicates("gid").set_index("gid")
     e2 = e2.assign(Nend=apply_models(M, e2)[2]) if len(e2) else e2
     out = {}; r1 = lambda v: round(float(np.clip(v, 0, 1)) * 100, 1)
+    last = last[last.s2.notna()]                                              # a position with no model (QB skipped) gets no s2
     for r in last.itertuples():
         y3_started = started.get(r.yr + 2, False); y3_done = done.get(r.yr + 2, False)
         if r.si == 3 and y3_done: continue                                    # past Year 3: the veteran model takes over
@@ -212,7 +229,8 @@ def main():
     if len(fields) < 20: sys.exit(f"stage 2: only {len(fields)} players; file left as it was")
     if not all(isinstance(v, float) and 0 <= v <= 100 for v in vals): sys.exit("stage 2: an odds value is out of range; file left as it was")
     n = 0
-    for pos in ("WR", "RB", "TE"):
+    for pos in POS:
+        if pos not in Y["pos"]: continue
         for p in Y["pos"][pos]["players"]:
             for k in ("s2", "s2_stage", "s2_this", "s2_next", "s2_thru", "s2_g", "s2_ppg"): p.pop(k, None)
             if p["gid"] in fields: p.update(fields[p["gid"]]); n += 1
