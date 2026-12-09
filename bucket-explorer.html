@@ -108,6 +108,86 @@
     html.embedded body { min-height: 0 !important; }
     html.embedded #themeToggleMobile,
     html.embedded #themeToggleDesktop { display: none !important; }
+
+    /* ---- New look (Dec 9, Gemini's Models design, page 4 of 4). Only under html.nl (newlook.js); Classic unchanged.
+       One-line header, a Models | Classes | Compare | Legacy bar, the model's method text folded, phone cards for the
+       tier chart and the class list, 44px controls. ---- */
+    html.nl body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    html.nl header > div { padding-top: 10px; padding-bottom: 10px; }
+    html.nl header h1 + p { display: none; }
+    html.nl header h1 { font-size: 17px; }
+    html.nl header .w-10.h-10 { width: 32px; height: 32px; font-size: 12px; border-radius: 9px; }
+    html.nl #globalSearch { min-height: 44px; }
+    html.nl header details > summary { min-height: 44px; display: flex; align-items: center; }
+    html.nl main { padding-top: 12px; }
+    html.nl main > * + * { margin-top: 12px !important; }
+    html.nl #bkNlTabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; padding: 4px; border-radius: 12px; background: #e9ecf0; font-size: 12px; font-weight: 700; }
+    html.nl.dark #bkNlTabs { background: #171b21; }
+    html.nl #bkNlTabs button { min-height: 44px; border-radius: 9px; color: #697480; }
+    html.nl.dark #bkNlTabs button { color: #98a3af; }
+    html.nl #bkNlTabs button[aria-selected="true"] { background: #2563eb; color: #fff; }
+    html.nl main[data-bksub="models"] #wrmClass,
+    html.nl main[data-bksub="classes"] #wrModelSection > :not(#wrmClass),
+    html.nl main:is([data-bksub="models"], [data-bksub="classes"]) :is(#cmpSection, #legacyMatrixDetails),
+    html.nl main[data-bksub="compare"] :is(#wrModelSection, #legacyMatrixDetails),
+    html.nl main[data-bksub="legacy"] :is(#wrModelSection, #cmpSection) { display: none !important; }
+    html.nl main[data-bksub="classes"] #wrmClass { margin-top: 0; padding-top: 0; border-top: 0; }
+    html.nl main[data-bksub="legacy"] #legacyMatrixDetails > summary > span + span { display: none; }   /* "Tap to expand": it opens with its tab */
+    html.nl #wrmBlurb, html.nl #wrmOut > p.pt-2, html.nl #cmpSection > div:first-child p, html.nl #legacyColorKey, html.nl #matrixSection > div:first-child p { display: none; }
+    html.nl #cmpOut button { min-height: 32px; }
+    html.nl #bkNlLegHow #legacyColorKey { display: flex; }
+    html.nl .bk-fold > summary { min-height: 44px; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12px; font-weight: 700; list-style: none; }
+    html.nl .bk-fold > summary::-webkit-details-marker { display: none; }
+    html.nl .bk-fold > summary::after { content: '▾'; font-size: 10px; opacity: .7; }
+    html.nl .bk-fold[open] > summary::after { content: '▴'; }
+    html.nl .bk-fold { border: 1px solid #e3e6eb; border-radius: 12px; padding: 0 12px; background: #f6f7f9; }
+    html.nl.dark .bk-fold { border-color: #2a3039; background: #0f1216; }
+    html.nl .bk-fold > :not(summary) { font-size: 11.5px; line-height: 1.5; color: #4b5563; padding-bottom: 10px; margin: 0; }
+    html.nl.dark .bk-fold > :not(summary) { color: #b6bfca; }
+    /* 44px controls (32px for the numbers inside the desktop tables) */
+    html.nl .wrm-pos, html.nl .cmp-mode, html.nl [data-wrcmode], html.nl [data-wrcpos], html.nl [data-mxpos], html.nl [data-mxtier] { min-height: 44px; padding-left: 12px; padding-right: 12px; }
+    html.nl :is(#wrmQ, #mxQ, #wrmYlo, #wrmYhi, #mxYlo, #mxYhi, #wrcYear, #wrcTier, #cmpA, #cmpB, #cmpC, #cmpD) { min-height: 44px; border-radius: 12px; }
+    html.nl :is(#cmpMktFmt) { min-height: 36px; }
+    html.nl :is(#wrmYreset, #mxYreset) { min-height: 44px; padding: 0 6px; }
+    html.nl label:has(> :is(#wrmCompact, #mxCompact, #mxTiny, #cmpMkt)) { min-height: 44px; }
+    html.nl #wrmOut details > summary, html.nl #legacyMatrixDetails > summary { min-height: 44px; display: flex; align-items: center; }
+    html.nl #wrmOut details > summary::after { content: '▾'; margin-left: 6px; font-size: 10px; opacity: .7; }
+    html.nl #wrmOut details[open] > summary::after { content: '▴'; }
+    html.nl :is(#wrmOut, #mxOut) :is([data-wrm-f], [data-mx-filter], [data-wrm-tier], [data-open-bucket], [data-mxsort], [data-wrm-cmp]) { min-height: 32px; display: inline-flex; align-items: center; }
+    html.nl #mxOut th [data-mxsort] { min-height: 32px; }
+    html.nl .bk-more { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid #d6dbe3; font-size: 12px; font-weight: 700; }
+    html.nl.dark .bk-more { border-color: #2e3540; }
+    @media (max-width: 639px) {
+      /* tier chart → one card per tier; every number is a tile that opens the players behind it */
+      html.nl #wrmOut table, html.nl #wrmOut tbody { display: block; width: 100%; }
+      html.nl #wrmOut thead { display: none; }
+      html.nl #wrmOut tbody > tr { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px; margin-bottom: 8px; border: 1px solid #e3e6eb; border-radius: 14px; background: #fff; }
+      html.nl.dark #wrmOut tbody > tr { border-color: #262b33; background: #0f1216; }
+      html.nl #wrmOut tbody > tr > td:first-child { flex: 1 1 100%; position: static; padding: 0 0 2px; background: transparent !important; min-width: 0; }
+      html.nl #wrmOut tbody > tr > td[data-lab] { flex: 1 1 76px; position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; min-height: 52px; padding: 7px 2px 0; border-radius: 10px; text-align: center; border: 0 !important; font-size: 14px; }
+      html.nl #wrmOut td[data-lab]::before { content: attr(data-lab); font: 700 9.5px 'Inter', system-ui, sans-serif; text-transform: uppercase; letter-spacing: .03em; opacity: .75; }
+      html.nl #wrmOut td[data-lab] > button { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px; border-radius: 10px; }
+      /* class list → one card per player (tap = his tier, as before); first 25, then Show all */
+      html.nl #wrmClass table, html.nl #wrmClass tbody { display: block; }
+      html.nl #wrmClass thead { display: none; }
+      html.nl #wrmClass tbody > tr { display: grid; grid-template-columns: max-content max-content max-content minmax(0, 1fr) auto; column-gap: 8px; row-gap: 3px; align-items: center; padding: 10px 12px; margin-top: 8px; border: 1px solid #e3e6eb; border-radius: 12px; background: #fff; }
+      html.nl.dark #wrmClass tbody > tr { border-color: #262b33; background: #0f1216; }
+      html.nl #wrmClass tbody > tr > td { padding: 0 !important; white-space: nowrap; }
+      html.nl #wrmClass td[data-c="n"] { grid-column: 1 / 5; grid-row: 1; white-space: normal; font-size: 13.5px; font-weight: 800; }
+      html.nl #wrmClass td[data-c="hit"] { grid-column: 5; grid-row: 1 / 3; font-size: 16px; }
+      html.nl #wrmClass td[data-c="pos"] { grid-column: 1; grid-row: 2; font-weight: 700; }
+      html.nl #wrmClass td[data-c="yr"] { grid-column: 2; grid-row: 2; }
+      html.nl #wrmClass td[data-c="pk"] { grid-column: 3; grid-row: 2; }
+      html.nl #wrmClass td[data-c="tier"] { grid-column: 4; grid-row: 2; overflow: hidden; text-overflow: ellipsis; }
+      html.nl #wrmClass td[data-c="st"] { grid-column: 1 / 4; grid-row: 3; text-align: left; }
+      html.nl #wrmClass td[data-c="el"] { grid-column: 4; grid-row: 3; text-align: left; }
+      html.nl #wrmClass td[data-c="st"]::before { content: 'Starter '; color: #697480; }
+      html.nl #wrmClass td[data-c="el"]::before { content: 'Elite '; color: #697480; }
+      html.nl #wrmClass td[data-c="oc"] { grid-column: 5; grid-row: 3; justify-self: end; }
+      html.nl #wrmClass td[data-c="prof"] { grid-column: 1 / -1; grid-row: 4; white-space: normal; }
+      html.nl #wrmClass td[data-c="prof"]:empty { display: none; }
+      html.nl #wrmClass tr.bk-hide { display: none; }
+    }
   </style>
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen antialiased selection:bg-sky-500/30">
@@ -4239,6 +4319,7 @@
       // Upcoming-class players without a big-board rank have no odds yet (the model would otherwise read list order as a pick)
       const pend = WRM.rows.filter(r => !r.tier && r.st === 'proj' && r.yr >= lo && r.yr <= hi);
       if (pend.length) out.insertAdjacentHTML('beforeend', `<details class="mt-1 text-[11px] text-slate-500 dark:text-slate-400"><summary class="cursor-pointer font-semibold">${pend.length} ${pend[0].yr} ${PS} waiting for a big-board rank (no odds or tier until one is added)</summary><p class="pt-1">${pend.map(r => `<button type="button" data-wrm-cmp="${r.idx}" class="hover:underline cursor-pointer">${esc(r.n)}</button>${WRM.pos === 'QB' && r.ty ? ` <span class="text-slate-400">(${r.ty}${r.cs != null ? ` · ${r.cs.toFixed(0)}% carries` : ''})</span>` : WRM.pos === 'RB' && r.rs != null ? ` <span class="text-slate-400">(${r.rs.toFixed(1)}% rec share)</span>` : ''}`).join(', ')}</p></details>`);
+      if (NLON()) bkNlWrm();
     }
     function wrmHeader() {
       const B = WRM_BASE[WRM.pos], set = (id, v) => { const e = document.getElementById(id); if (e && e.textContent !== v) e.textContent = v; };
@@ -4371,6 +4452,7 @@
         <p class="text-[11px] text-slate-500 dark:text-slate-400 mb-1">${byTier ? `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models put in ${esc(WRC.tier)}, all draft classes (tiers are cut separately for each position; past classes use out-of-sample odds)` : `Every ${WRC.pos === 'ALL' ? 'WR, RB, TE and QB' : WRC.pos} the models cover from the ${WRC.yr} class`}, by the model's odds of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ in Years 1–3 with 6-point passing TDs). Starter odds: WR / RB 12+, QB 16+. Elite odds: TE 17+, QB 24+. Outcome: green = hit, amber = starter level only (WR / RB 12+, TE 10+, QB 16+), red = neither; “so far” / Pending = still inside his window.${proj ? ' PROJ = upcoming class, using the consensus big-board rank as his pick until the draft.' : ''} Tap a column header to sort (again to flip, a third time to reset); tap a row to open his tier.</p>
         <div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-xs"><thead><tr>${sth('n', 'Player')}${sth('pos', 'Pos')}${byTier ? sth('yr', 'Year') : ''}${sth('pk', 'Pick')}${sth('tier', 'Tier')}${sth('hit', 'Hit odds', 1)}${sth('st', 'Starter odds', 1)}${sth('el', 'Elite odds', 1)}${sth('prof', 'Profile')}${sth('oc', 'Outcome')}</tr></thead>
         <tbody>${body || '<tr><td colspan="10" class="p-3 text-slate-500">No players.</td></tr>'}</tbody></table></div>`;
+      if (NLON()) bkNlClass();
     }
     function wireWRMClass() {
       const el = document.getElementById('wrmClass');
@@ -4528,6 +4610,7 @@
       let slot = CMP.ids.indexOf(id);
       if (slot < 0) { slot = CMP.ids.findIndex(x => !x); if (slot < 0) slot = 3; CMP.ids[slot] = id; const inp = document.getElementById(['cmpA', 'cmpB', 'cmpC', 'cmpD'][slot]); if (inp) inp.value = cmpLabel(p); }
       renderCompare();
+      if (NLON()) bkNlSub('compare');   // New look: Compare is its own tab
       try { document.getElementById('cmpSection').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) {}
     }
     // Statistical comps (JJ-style): the 3 past WRs with three NFL seasons whose profile is closest: WR draft slot
@@ -4648,6 +4731,93 @@
       post();
     }
 
+    // =========================================================================
+    // NEW LOOK (Dec 9, Gemini's Models design, page 4 of 4; the html.nl CSS in <head>). Classic never runs any of this:
+    // every piece is added after a render when html.nl is on, and taken away (with a redraw) when it goes off.
+    // =========================================================================
+    const NLON = () => document.documentElement.classList.contains('nl');
+    const NLB = { sub: null, classAll: false, lastNl: null, phone: null, openedLegacy: false, tested: false, classHow: false };
+    const bkPhone = () => window.innerWidth < 640;
+    function bkNlSub(k) {
+      NLB.sub = k; try { localStorage.setItem('dtc_bksub', k); } catch (e) {}
+      bkNl();
+    }
+    function bkNl() {
+      const main = document.querySelector('main'), h1 = document.querySelector('header h1'), lg = document.getElementById('legacyMatrixDetails');
+      if (!NLON()) {
+        ['bkNlTabs', 'bkNlTested', 'bkNlCmpHow', 'bkNlLegHow'].forEach(id => document.getElementById(id)?.remove());
+        main.removeAttribute('data-bksub');
+        if (h1 && h1.dataset.cl != null) { const cl = h1.dataset.cl; h1.removeAttribute('data-cl'); h1.innerHTML = cl; }
+        if (NLB.openedLegacy && lg) { lg.open = false; NLB.openedLegacy = false; }
+        return;
+      }
+      if (h1 && h1.dataset.cl == null) { h1.dataset.cl = h1.innerHTML; h1.textContent = 'Profile Buckets'; }
+      if (!NLB.sub) { try { NLB.sub = localStorage.getItem('dtc_bksub'); } catch (e) {} if (!['models', 'classes', 'compare', 'legacy'].includes(NLB.sub)) NLB.sub = 'models'; }
+      main.dataset.bksub = NLB.sub;
+      let tabs = document.getElementById('bkNlTabs');
+      if (!tabs) { tabs = document.createElement('div'); tabs.id = 'bkNlTabs'; tabs.setAttribute('role', 'tablist'); main.prepend(tabs); }
+      tabs.innerHTML = [['models', 'Models'], ['classes', 'Classes'], ['compare', 'Compare'], ['legacy', 'Legacy']].map(([k, l]) => `<button type="button" role="tab" data-bksub="${k}" aria-selected="${NLB.sub === k}">${l}</button>`).join('');
+      // method text folded: Compare's paragraph, and the legacy colour key + matrix paragraph (copies; the originals are
+      // only hidden, so Classic is untouched)
+      const cmpP = document.querySelector('#cmpSection > div:first-child p');
+      if (cmpP && !document.getElementById('bkNlCmpHow')) {
+        const f = document.createElement('details'); f.id = 'bkNlCmpHow'; f.className = 'bk-fold';
+        f.innerHTML = `<summary>How the ranking works</summary><p>${cmpP.innerHTML}</p>`; cmpP.closest('#cmpSection > div').after(f);
+      }
+      const key = document.getElementById('legacyColorKey'), mxP = document.querySelector('#matrixSection > div:first-child p');
+      if (key && mxP && !document.getElementById('bkNlLegHow')) {
+        const f = document.createElement('details'); f.id = 'bkNlLegHow'; f.className = 'bk-fold mt-3';
+        f.innerHTML = `<summary>Colour key and how to read the matrix</summary><p>${mxP.innerHTML}</p>`;
+        const k = key.cloneNode(true); k.removeAttribute('id'); k.classList.add('pb-3'); f.appendChild(k);
+        document.getElementById('matrixSection').before(f);
+      }
+      // Legacy: the drawer opens with its tab (and closes again if the look goes back to Classic)
+      if (NLB.sub === 'legacy' && lg && !lg.open) { lg.open = true; NLB.openedLegacy = true; }
+    }
+    // the tier chart: label each number for the phone cards; the paragraph and the test footnote go into one fold
+    function bkNlWrm() {
+      const out = document.getElementById('wrmOut'), tb = out && out.querySelector('table');
+      if (!tb) return;
+      const hr = tb.tHead ? tb.tHead.rows : [];
+      if (hr.length === 2) {
+        const grp = [];
+        [...hr[0].cells].slice(1).forEach(th => { const t = th.textContent.trim(), g = /^Hit rates/i.test(t) ? 'Season ' : /^Best 2/i.test(t) ? 'Best 2 ' : ''; for (let i = 0; i < (th.colSpan || 1); i++) grp.push(g); });
+        const labs = [...hr[1].cells].slice(1).map((th, i) => (grp[i] || '') + th.textContent.trim().replace(/\s+/g, ' '));
+        [...tb.tBodies[0].rows].forEach(tr => { [...tr.cells].slice(1).forEach((td, i) => { if (labs[i]) td.dataset.lab = labs[i]; }); });
+      }
+      let f = document.getElementById('bkNlTested');
+      if (!f) { f = document.createElement('details'); f.id = 'bkNlTested'; f.className = 'bk-fold'; f.addEventListener('toggle', () => { NLB.tested = f.open; }); out.after(f); }
+      const foot = out.querySelector(':scope > p.pt-2'), cnt = document.getElementById('wrmCount'), bl = document.getElementById('wrmBlurb');
+      f.innerHTML = `<summary>How this model was tested${cnt && cnt.textContent ? ` · ${esc(cnt.textContent)}` : ''}</summary><p>${esc(bl ? bl.textContent : '')}</p>${foot ? `<p>${foot.innerHTML}</p>` : ''}`;
+      f.open = NLB.tested;
+    }
+    // the class list: name each cell for the phone cards, fold the paragraph, and show 25 players on a phone before Show all
+    function bkNlClass() {
+      const el = document.getElementById('wrmClass'), tb = el && el.querySelector('table');
+      if (!tb) return;
+      const keys = [...tb.querySelectorAll('thead th')].map(th => th.dataset.wrcsort);
+      const rows = [...tb.tBodies[0].rows];
+      rows.forEach(tr => { if (tr.cells.length === keys.length) [...tr.cells].forEach((td, i) => { td.dataset.c = keys[i]; }); });
+      const para = [...el.querySelectorAll(':scope > p')].find(p => /by the model's odds of a hit season/.test(p.textContent));
+      if (para) {
+        const f = document.createElement('details'); f.className = 'bk-fold mb-2'; f.open = NLB.classHow;
+        f.addEventListener('toggle', () => { NLB.classHow = f.open; });
+        f.innerHTML = '<summary>How to read this list</summary>'; para.className = ''; para.before(f); f.appendChild(para);
+      }
+      if (bkPhone() && !NLB.classAll && rows.length > 25) {
+        rows.slice(25).forEach(tr => tr.classList.add('bk-hide'));
+        tb.parentElement.insertAdjacentHTML('afterend', `<button type="button" id="bkNlMore" class="bk-more">Showing 25 of ${rows.length} · Show all</button>`);
+      }
+    }
+    document.addEventListener('click', e => {
+      const t = e.target.closest('#bkNlTabs [data-bksub]'); if (t) { bkNlSub(t.dataset.bksub); return; }
+      if (e.target.closest('#bkNlMore')) { NLB.classAll = true; renderWRMClass(); }
+    });
+    // the look switch and crossing the phone width redraw the pieces that change
+    function bkNlRedraw() { bkNl(); try { renderWRM(); } catch (e) {} try { renderWRMClass(); } catch (e) {} }
+    new MutationObserver(() => { if (NLB.lastNl !== NLON()) { NLB.lastNl = NLON(); bkNlRedraw(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    window.addEventListener('resize', () => { if (NLON() && NLB.phone !== bkPhone()) { NLB.phone = bkPhone(); try { renderWRMClass(); } catch (e) {} } });
+
     function init() {
       try {
         const savedTheme = localStorage.getItem('dpbe_theme_v1');
@@ -4661,6 +4831,8 @@
       wireWRM();
       wireWRMClass();
       initEmbedded();
+      NLB.lastNl = NLON(); NLB.phone = bkPhone();
+      if (NLON()) bkNl();
     }
 
     window.addEventListener('DOMContentLoaded', init);

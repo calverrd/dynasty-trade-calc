@@ -27,7 +27,7 @@
     html.nl header > p:not(#prNlSub) { display: none; }
     html.nl main[data-prsub="board"] > section:nth-of-type(1), html.nl main[data-prsub="tiers"] > section:nth-of-type(2) { display: none; }
     html.nl [role="group"][aria-label="Position"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; border-radius: 12px; }
-    html.nl .pos-btn { min-height: 44px; }
+    html.nl .pos-btn, html.nl [data-b2pos] { min-height: 44px; }
     html.nl #tierf, html.nl #typef, html.nl #search, html.nl #resetAll { min-height: 44px; border-radius: 12px; }
     html.nl #search { flex: 1 1 150px; }
     @media (max-width: 639.98px) {
@@ -75,6 +75,7 @@
         <p class="text-xs text-slate-500 dark:text-slate-400">Drafted players from finished classes, each scored by a model that never saw his class. The same matrix the Profile Buckets tab uses. Colors run red (0%) to yellow (50%) to green (100%); a rate worked out on fewer than 15 players is faded. The bar beside each tier: green reached the headline mark, yellow only the lower mark, red neither. Best 2 seasons covers the players who have a best-two-season average on file. The indigo chip under a tier counts this class at its current projected picks.</p>
       </div>
       <div id="tierTbl" class="space-y-1"></div>
+      <div id="b2Grade" class="pt-3 border-t border-slate-200 dark:border-slate-800"></div>
     </section>
 
     <section class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
@@ -193,9 +194,47 @@
         else p.why = p.pos === 'TE' && r.wt > 258 ? 'Weight over 258 lb: the page cannot rescale his odds; see Profile Buckets after the next model run' : 'No odds at this pick'; }
       else p.why = 'Pending: the consensus board does not place him inside the draft, so no slot yet. Tap "No board slot" to try one.';
       if (p.hit != null) p.mtier = tierOf(p.pos, p.hit);
+      p.b2 = null;
+      if (r && p.hit != null && B2 && B2[p.pos]) {
+        const fv = (B2ROWS[p.pos] || {})[nn(p.n) + '|' + r.yr];
+        if (fv != null && (r.st !== 'proj' || (p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)))) p.b2 = fv;
+        else if (p.dcPick) { const v = b2Calc(p.pos, r, p.dcPick, p.dcRank); p.b2 = v == null ? null : Math.round(v * 10) / 10; }
+      }
       const ti = p.mtier && P ? P.tiers.findIndex(t => t.name === p.mtier) : -1;
       p.tierRank = ti < 0 ? 99 : ti;
       p.typeLbl = p.pos === 'QB' && r && r.ty ? r.ty : p.type;
+    }
+    // (Dec 9) Projected best two seasons (data/predraft-b2s.json, written by scripts/predraft/b2s_proj.py after the
+    // model runs): his best two of Years 1-3 averaged, PPR PPG. Recalculated here with the file's own ridge formula
+    // when a pick is edited, like the odds.
+    let B2 = null; const B2ROWS = {};
+    fetch('./data/predraft-b2s.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
+      if (!d || !d.pos) return;
+      B2 = d.pos;
+      Object.entries(d.pos).forEach(([pos, v]) => { const m = B2ROWS[pos] = {}; (v.rows || []).forEach(([n, yr, pb]) => { m[nn(n) + '|' + yr] = pb; }); });
+      try { render(); } catch (e) { /* not ready yet: the first render picks it up */ }
+    }).catch(() => {});
+    function b2Calc(pos, r, pick, wrRank) {
+      const B = B2 && B2[pos]; if (!B || !r) return null;
+      const M = B.model, x0 = pos === 'WR' ? (wrRank ? Math.log(wrRank + 2) : null) : (pick ? Math.log(pick) : null);
+      if (x0 == null) return null;
+      const prod = { WR: r.bsp, RB: r.rs, TE: r.ms, QB: r.cs }[pos], xs = [x0, prod == null ? M.impute[1] : prod];
+      return Math.max(0, M.intercept + M.coef.reduce((s, c, i) => s + c * (xs[i] - M.mu[i]) / M.sd[i], 0));
+    }
+    function renderB2Grade() {
+      const host = document.getElementById('b2Grade'); if (!host) return;
+      const ps = ORDER.filter(x => B2 && B2[x]);
+      if (!ps.length) { host.innerHTML = ''; return; }
+      if (!ps.includes(st.b2pos)) st.b2pos = ps.includes('WR') ? 'WR' : ps[0];
+      const pos = st.b2pos, B = B2[pos], g = B.grade, f1 = v => v.toFixed(1), f2 = v => v.toFixed(2);
+      const same = Math.abs(g.rank - g.rank_pick) < 0.01;
+      const rows = g.bands.map(([lo, hi, n, ap, aa, p10]) => `<tr class="border-t border-slate-200 dark:border-slate-800"><td class="py-1.5 pr-2 whitespace-nowrap">${hi == null ? lo + '+' : lo + '–' + hi}</td><td class="py-1.5 px-2 text-right tabular-nums">${n}</td><td class="py-1.5 px-2 text-right tabular-nums">${f1(ap)}</td><td class="py-1.5 px-2 text-right tabular-nums font-bold">${f1(aa)}</td><td class="py-1.5 pl-2 text-right tabular-nums">${Math.round(p10)}%</td></tr>`).join('');
+      host.innerHTML = `<h3 class="text-sm font-bold">How well the projected best two seasons did</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">The "Proj best 2 yrs" number on the list below: his best two of Years 1–3 averaged, PPR PPG${pos === 'TE' ? ' (TE +0.5 per catch)' : ''}. Checked on every drafted ${pos} from the ${B.classes[0]}–${B.classes[1]} classes (${B.n}), each projected by a fit that never saw his class, against what he actually averaged. Inputs: ${esc(B.label)}.</p>
+        <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-semibold mt-2" role="group" aria-label="Position">${ps.map(x => `<button type="button" data-b2pos="${x}" aria-pressed="${x === pos}" class="px-3 py-1.5 ${x === pos ? 'bg-sky-600 text-white' : ''}">${x}</button>`).join('')}</div>
+        <div class="flex flex-wrap gap-x-5 gap-y-1 text-xs mt-2"><span>Orders each class: <b class="tabular-nums">${f2(g.rank)}</b> <span class="text-slate-500 dark:text-slate-400">(draft pick alone ${f2(g.rank_pick)}; the hit odds ${f2(g.rank_odds)})</span></span><span>Typical miss: <b class="tabular-nums">${f1(g.mae)} PPG</b> <span class="text-slate-500 dark:text-slate-400">(pick alone ${f1(g.mae_pick)})</span></span></div>
+        <div class="overflow-x-auto"><table class="w-full text-xs mt-2 max-w-xl"><thead><tr class="text-[10px] uppercase tracking-wider text-slate-500 dark:text-slate-400"><th class="text-left py-1 pr-2">Proj PPG</th><th class="text-right py-1 px-2">n</th><th class="text-right py-1 px-2" title="Average projection in the band">Avg proj</th><th class="text-right py-1 px-2" title="What they actually averaged">Actual</th><th class="text-right py-1 pl-2" title="Share whose actual best-2 average reached 10+ PPG">10+</th></tr></thead><tbody>${rows}</tbody></table></div>
+        <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">"Orders each class" = rank correlation with what they actually averaged, inside each class, then averaged (1 = perfect order). The projection is mostly draft capital: it orders a class ${same ? 'about as well as' : 'a little better than'} draft pick alone and lands ${g.mae < g.mae_pick ? 'a little closer in points' : 'about as close in points'}; most of its value is putting a points number on the slot.</p>`;
     }
     function pickCell(p) {
       const ed = !DRAFT && (p.dcSrc === 'proj' || p.dcSrc === 'edit' || p.dcSrc === 'out');
@@ -281,7 +320,7 @@
     }
 
     // prospect list
-    const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set(), more: 1, mk: {} };
+    const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set(), more: 1, mk: {}, b2pos: 'WR' };
     const NLON = () => document.documentElement.classList.contains('nl'), PHONE = () => window.innerWidth < 640;
     function inHub() { try { return window.self !== window.top; } catch (e) { return true; } }
     window.addEventListener('storage', e => { if (e.key === 'dtc_look') setTimeout(render); });   // (Dec 8) the card button follows a look switch
@@ -342,6 +381,7 @@
     document.addEventListener('click', e => {
       const t = e.target.closest('#prNlTabs [data-prsub]'); if (t) { st.sub = t.dataset.prsub; try { localStorage.setItem('dtc_prsub', st.sub); } catch (err) {} render(); return; }
       if (e.target.closest('#prMore')) { st.more += 1; render(); return; }
+      const b2p = e.target.closest('[data-b2pos]'); if (b2p) { st.b2pos = b2p.dataset.b2pos; renderB2Grade(); return; }
       const mk = e.target.closest('[data-prmark]'); if (mk) { const [pos, i] = mk.dataset.prmark.split('|'); st.mk[pos] = +i; renderTop(); }
     });
     { let w = window.innerWidth; window.addEventListener('resize', () => { const was = w < 640; w = window.innerWidth; if (NLON() && (w < 640) !== was && !st.edit) render(); }); }
@@ -366,7 +406,7 @@
       // phones: the odds column sits off-screen until you scroll sideways, so the headline odds repeat under the tier pill
       tier: p => (PM[p.pos] ? tierPill(p.mtier) + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.round(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-400">—</span>'),
       odds: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
-        return `<div class="whitespace-nowrap"><span class="font-bold tabular-nums ${oddsCls(p.hit)}">${Math.round(p.hit)}%</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">${P.head}+</span>${p.second != null ? ` <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400 ml-1">${Math.round(p.second)}% ${P.second}+</span>` : ''}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}</div>`; },
+        return `<div class="whitespace-nowrap"><span class="font-bold tabular-nums ${oddsCls(p.hit)}">${Math.round(p.hit)}%</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">${P.head}+</span>${p.second != null ? ` <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400 ml-1">${Math.round(p.second)}% ${P.second}+</span>` : ''}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}</div>${p.b2 != null ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Projected best two seasons, Years 1–3 (PPR PPG${p.pos === 'TE' ? ', TE +0.5 per catch' : ''}): how well it did is under Tier track records">Proj best 2 yrs <b class="tabular-nums text-slate-700 dark:text-slate-200">${p.b2.toFixed(1)}</b> PPG</div>` : ''}`; },
       pick: p => pickCell(p)
     };
     const byName = n => D.pros.find(p => p.n === n);
@@ -398,7 +438,7 @@
       st.shown = rows.map(p => p.n);
       document.getElementById('count').textContent = `${rows.length} of ${D.pros.length} prospects`;
       document.getElementById('rows').innerHTML = rows.map(rowHtml).join('');
-      syncResetAll(); renderTop(); prNl(all);
+      syncResetAll(); renderTop(); renderB2Grade(); prNl(all);
     }
     // live update while editing: recompute and patch cells in place (no re-sort, the editor stays mounted)
     function patch() {

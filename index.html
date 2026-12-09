@@ -1435,6 +1435,28 @@
     let OWN = {};
     let owners = [];
     let V = [];
+    // (Dec 9) Every player's NFL team comes from Sleeper's player list (data/sleeper-names.json, refreshed daily:
+    // Sleeper id -> [name, pos, team, years]; '' = free agent). FantasyCalc's team field lags cuts and trades
+    // (Dec 9: Rodgers still PIT, Daniel Jones still IND, Aiyuk still SF), and Schedule Edge, depth charts and player
+    // cards all read p.team. Players Sleeper doesn't list keep their source team.
+    let SL_TEAM = null;   // Map: Sleeper id -> current team code ('' = free agent)
+    function slTeamApply() {
+      if (!SL_TEAM) return 0;
+      let n = 0;
+      P.forEach(p => {
+        if (!p || p.pick || !p.sleeperId) return;
+        const t = SL_TEAM.get(String(p.sleeperId));
+        if (t === undefined) return;
+        const tm = t || 'FA';
+        if (p.team !== tm) { p.team = tm; n++; }
+      });
+      return n;
+    }
+    fetch('./data/sleeper-names.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => {
+      if (!j || !j.p) return;
+      SL_TEAM = new Map(Object.entries(j.p).map(([sid, x]) => [sid, x && x[2] ? String(x[2]) : '']));
+      if (P.length && slTeamApply()) recompute();
+    });
 
     const st = {
       src: 'blend',
@@ -3204,6 +3226,7 @@
         P.push(copy);
       });
       if (LIVE_KTC_ARRAY) applyKtcArrayToP(LIVE_KTC_ARRAY);
+      slTeamApply();
       owners = [];
       recompute();
     }
@@ -3565,6 +3588,7 @@
         });
 
         P = newP;
+        slTeamApply();
         T = newT;
         OWN = newOWN;
         SID_OWNER = newSidOwner;
@@ -8790,6 +8814,7 @@
         DC.data = { updatedAt: d.updatedAt, teams };
         renderDepthCharts();
         if (st.tab === 'scout') { try { renderInjuryAlert(); } catch (e) {} }
+        if (st.tab === 'stats' && SF.pos === 'QB') { try { renderStream(); } catch (e) {} }   // Schedule Edge QB starters
       }).catch(() => { DC.loading = false; DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); });
     }
     function renderDepthCharts() {
@@ -10274,6 +10299,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 9', 'Fix: every player\'s NFL team now comes from Sleeper\'s player list (refreshed daily). FantasyCalc\'s team field lagged cuts and trades, so Schedule Edge still showed Aaron Rodgers on the Steelers and Daniel Jones on the Colts (also Aiyuk, Dobbins, Tua and a few others). Schedule Edge QB rows now use Sleeper\'s depth chart, so a starter listed Out (Penix, Shough, Beck) gives way to the QB taking his place, with injury tags as on RB rows.'],
       ['Dec 8', 'Rookies, New look (Gemini\'s Models design): on phones each player is a card (hit odds, the move since his last game, starter odds, Proj, games, PPG, trend), 12 at a time; the biggest rise and drop since the last game on top; All / On my roster / Free agents with owner pills when a league is synced; the method folded. Desktop keeps the table.'],
       ['Dec 8', 'Stats → Projections: Compare two players. Type two names to see this week\'s projections side by side, who is higher and by how much, where Sleeper and our model split, and how big a typical miss is at those positions.'],
       ['Dec 8', 'The New look is now the default on every page. To go back, tap New look in the header (phones: Back to the Classic look in the menu); that choice is remembered on this device.'],
@@ -10455,7 +10481,7 @@
         ['Injury fill-ins', 'Top of Scout (synced): your starters (best lineup by rest-of-season value, dynasty value if not loaded) who are Out, on IR, PUP, suspended (red) or Doubtful (amber), never Questionable. Each shows who steps in on the Sleeper depth chart (MY / FA / owner): the next healthy player behind him, or for a WR the first healthy receiver outside the top 3, who moves into 3-WR sets (the 3rd healthy receiver when he is already off the depth chart) and the 3 free agents at his position (not on bye) with the most usage over the last 4 games (2+ games played) (WOPR for WR / TE, xFP/G for RB / QB) with next game\'s Schedule Edge rank. Collapses to one line when everyone is healthy. IR and taxi players are never starters or fill-ins; when a flex starter slides over to cover, the bench player who fills the flex is named', 'Scout & Waivers'],
         ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (slots 1–4) or by team (QB, RB, LWR, RWR, SWR, TE). WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest. 🧲 = the first healthy (not Out / IR) unrostered back behind an RB1 who is injured or 26.5 or older (replaced Backfield Stash Alerts)', 'Scout & Waivers'],
         ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 2016) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
-        ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff, in Sleeper depth-chart order with injury tags), WR 3, TE 1. QB / WR / TE starters = most pass attempts / snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Your players in blue (plus any other players of yours there), free agents in green with FA. RBs on IR / PUP / NFI / suspended are skipped', 'Stats → Schedule Edge'],
+        ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff), WR 3, TE 1. QB and RB come from Sleeper\'s depth chart in its order, with injury tags (QB from the daily depth chart; if it hasn\'t loaded, the most pass attempts over the last 4 weeks). WR / TE starters = most snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Every player\'s team comes from Sleeper\'s player list, refreshed daily, so cuts and trades show the next morning. Your players in blue (plus any other players of yours there), free agents in green with FA. QBs and RBs on IR / PUP / NFI / suspended are skipped', 'Stats → Schedule Edge'],
         ['Usage Chart', 'One menu, 10 views, QB / RB / WR / TE. xFP/G vs PPG (default): league-scored expected points a game vs points a game on the same partial scoring (rec, TE premium, pass TD, INT), the Players table\'s ± xFP; diagonal = break-even, below = role ahead of points (a rest-of-season points read, not a dynasty buy). Role Forecast vs PPG (RB / WR / TE): the next-4-games forecast vs PPR PPG. WOPR vs PPG and Target share vs PPG (WR / TE): least-squares trend line, dashed lines = 25th / 50th / 75th / 90th percentile of usage. Role split: WR / TE target share vs air-yard share with WOPR 0.3 / 0.5 / 0.7 bands; RB share of team RB carries vs target share (Workhorse 50%+ and 10%+, Grinder, Satellite, Committee); QB passing vs rushing xFP/G. Role momentum: season vs last-4 xFP/G (or Role Forecast), 4+ games with xFP and 2+ in the last 4 weeks, usage floor met in the season or the last 4. Dynasty value vs opportunity: xFP/G vs site value, colored by age (24 or younger, 25–27, 28+), trend line. Floor vs ceiling: PPG vs weekly standard deviation (4+ games), boom weeks QB 25+, RB / WR 20+, TE 15+ league points. TD regression: expected TDs a game (ffopportunity, QBs include passing) vs actual. Team environment: pass rate vs team xFP/G; tap a team to filter the Players table. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game; QB: 15+ pass attempts). A view that doesn\'t fit the position shows xFP/G vs PPG. Rookies only, Breakout profile and Waiver Breakouts sit on the four usage-vs-points views: Rookies only shows first-year players (Sleeper years_exp 0) with lines still fit on everyone; Waiver Breakouts (synced leagues): last 4 weeks (WR / TE on WOPR, RB / QB on xFP/G), free agents at or above median usage and below the line, most below first; if none, above the 25th percentile; if still none, the 5 highest-usage free agents. Highlight: All / My roster / Free agents dims everyone else. Picked over a Trinity-style score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon. Weeks: Season, Last 4 or Custom (any range); on xFP/G, PPG uses the same weeks as xFP (it can publish a week after the box scores)', 'Stats → Usage Chart'],
         ['Stats search', 'Typing a name shows every player with 1+ game in the view, whatever the Min games setting (it greys out while you search)', 'Stats'],
         ['Waiver schedule chip', 'Sched #N on each Waiver Scanner row = that player\'s NFL team\'s Schedule Edge rank at his position for the next 4 weeks (1 = easiest; green = top 8, red = bottom 8), in your league\'s scoring and the Schedule Edge metric', 'Scout & Waivers'],
@@ -10899,12 +10925,15 @@
       return ` <span class="inline-block ml-1 px-1.5 rounded font-semibold whitespace-nowrap ${cls}" title="${esc(tip)}">Sched #${r.rk}</span>`;
     }
     // Starters at a position for every NFL team (Schedule Edge rows): RBs in depth.json order (RB1 + handcuff),
-    // otherwise by usage over the last 4 weeks of stats (QB: pass attempts; WR/TE: routes, or snaps where routes
-    // aren't in the data). Team = the player's current Sleeper team, so traded players move with them.
+    // QBs in Sleeper's depth-chart order (data/depth-chart.json; Dec 9: last-4 attempts showed a QB who had been cut,
+    // or one listed Out behind the new starter), otherwise by usage over the last 4 weeks of stats (QB without a depth
+    // chart: pass attempts; WR/TE: routes, or snaps where routes aren't in the data). Team = the player's current Sleeper
+    // team (slTeamApply), so traded and released players move with them.
     const SF_CREW_N = { QB: 1, RB: 2, WR: 3, TE: 1 };
     let SF_CREW = { key: '', d: null };
     function sfCrew(F, pos) {
-      const key = `${F.season}|${F.weeks}|${pos}|${P.length}|${VALUES_REV}|${DEPTH ? DEPTH.updatedAt : ''}`;
+      if (pos === 'QB' && !DC.data) dcLoad();
+      const key = `${F.season}|${F.weeks}|${pos}|${P.length}|${VALUES_REV}|${DEPTH ? DEPTH.updatedAt : ''}|${DC.data ? DC.data.updatedAt : ''}`;
       if (SF_CREW.key === key) return SF_CREW.d;
       const use = new Map(), lo = F.weeks - 3;
       F.players.forEach(pl => {
@@ -10924,6 +10953,14 @@
             const pid = x.sid ? SLEEPER_TO_PID.get(String(x.sid)) : undefined;
             const ok = pid != null && P[pid];   // RBs outside the value pool still count (shown without a player card)
             if (pick.length < 2 && !pick.some(q => (ok ? q.pid === pid : q.name === x.n))) pick.push({ pid: ok ? pid : null, name: x.n, inj: x.inj || '' });
+          });
+        }
+        const dcRows = pos === 'QB' && DC.data && DC.data.teams ? (DC.data.teams[tm] || DC.data.teams[{ LA: 'LAR', LAR: 'LA' }[tm]]) : null;
+        if (dcRows) {
+          dcRows.filter(x => x.slot === 'QB' && x.o < 99 && !/^(IR|PUP|NFI|Sus)/i.test(x.inj || '')).sort((a, b) => a.o - b.o).slice(0, 1).forEach(x => {
+            const pid = x.sid ? SLEEPER_TO_PID.get(String(x.sid)) : undefined;
+            const ok = pid != null && P[pid];   // a starter outside the value pool still shows (without a player card)
+            pick.push({ pid: ok ? pid : null, name: x.n, inj: x.inj || '' });
           });
         }
         if (pick.length < SF_CREW_N[pos]) {

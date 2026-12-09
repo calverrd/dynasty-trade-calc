@@ -516,6 +516,13 @@
       d.rows.forEach(a => { const k = `${pos}|${keyName(a[ix('n')])}`, yr = a[ix('yr')]; if (!MODEL_DB[k] || MODEL_DB[k].yr < yr) MODEL_DB[k] = { tier: a[ix('tier')], odds: a[ix(oc)], head, yr, bd: a[ix('bd')] }; });
       try { render(); } catch (e) { /* not ready */ }
     }).catch(() => {}));
+    // (Dec 9) projected best two seasons, Years 1-3 PPR PPG (data/predraft-b2s.json; graded on the Prospects tab)
+    const B2DB = {};   // pos|keyName -> { yr, pb } (newest class wins)
+    fetch('./data/predraft-b2s.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
+      if (!d || !d.pos) return;
+      Object.entries(d.pos).forEach(([pos, v]) => (v.rows || []).forEach(([n, yr, pb]) => { const k = `${pos}|${keyName(n)}`; if (!B2DB[k] || B2DB[k].yr < yr) B2DB[k] = { yr, pb }; }));
+      try { render(); } catch (e) { /* not ready */ }
+    }).catch(() => {});
     const tierIx = t => { const i = TIERS.indexOf(t); return i < 0 ? 9 : i; };
     // market value → consensus big-board rank → your prospect board's order (tier-sorted, Prospects tab) → tier → name
     // market value (or, before a class has values, the estimate below) → your prospect board's order → tier → name
@@ -625,6 +632,7 @@
         // unranked prospect is "Pending" (hit stays null: sorts last, never read as 0%). No legacy-bucket fallback.
         const md = MODEL_DB[e.k];
         e.tier = md ? md.tier : null; e.hit = null; e.n = null; e.src = null; e.bucket = null;
+        const b2 = B2DB[e.k]; e.b2 = b2 && md && b2.yr === md.yr && md.odds != null ? b2.pb : null;
         if (v && v[2] != null) { e.hit = v[2]; e.src = v[1]; e.bucket = v[1]; }
         else if (md && md.odds != null) { e.hit = Math.round(md.odds); e.src = `${e.pos} Prospect Model, ${md.head}+ PPG in Years 1–3`; e.bucket = `${md.tier} · ${e.pos} model`; }
         else if (md) { e.bucket = 'Pending (no board rank yet)'; e.src = 'Pending'; }
@@ -850,13 +858,13 @@
       const row = e => {
         const at = GH.at[e.k], mine = at && at.owner === me, gone = madeAt[e.k], on = STARS.has(e.k);
         const hitCls = e.hit == null ? 'text-slate-400' : e.hit >= 50 ? 'text-emerald-600 dark:text-emerald-400' : e.hit >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
-        const tip = `${e.name} · ${e.pos}${e.bucket ? ' · ' + e.bucket : ''}${e.hit != null ? ` · hit ${e.hit}% (${e.src})` : e.src === 'Pending' ? ' · model odds pending (no board rank yet)' : ' · no model odds'}${e.val ? ' · value ' + fmtV(e.val) : ''}${e.board ? ' · big board #' + e.board : ''}`;
+        const tip = `${e.name} · ${e.pos}${e.bucket ? ' · ' + e.bucket : ''}${e.hit != null ? ` · hit ${e.hit}% (${e.src})` : e.src === 'Pending' ? ' · model odds pending (no board rank yet)' : ' · no model odds'}${e.b2 != null ? ` · projected best 2 yrs ${e.b2.toFixed(1)} PPG` : ''}${e.val ? ' · value ' + fmtV(e.val) : ''}${e.board ? ' · big board #' + e.board : ''}`;
         return `<div data-find="${esc(e.k)}" class="flex items-center gap-1.5 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0 cursor-pointer rounded hover:bg-slate-50 dark:hover:bg-slate-800/60 ${FIND === e.k ? 'bg-amber-50 dark:bg-amber-500/10' : ''} ${gone ? 'opacity-55' : ''}" title="${esc(tip)} · click to find him on the board">
           <button data-star="${esc(e.k)}" aria-pressed="${on}" aria-label="${on ? 'Unstar' : 'Star'} ${esc(e.name)}" class="shrink-0 w-5 text-[15px] leading-none ${on ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">${on ? '★' : '☆'}</button>
           <span class="w-6 shrink-0 text-right num text-[11px] text-slate-400">${gone ? '' : e.mk}</span>
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>
           <div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[12.5px] font-semibold truncate">${esc(e.name)}</span>${at ? `<span class="shrink-0 px-1 rounded text-[9px] font-bold num ${mine ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}" title="Ghost pick: projected to go at ${at.label}${mine ? ' (your pick)' : ''}">${at.label}</span>` : ''}</div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : NLON() && TIER_CLS[e.tier] ? `${tierChip(e.tier)} ${esc(String(e.bucket || '').replace(e.tier + ' · ', ''))}` : esc(e.bucket || 'no model odds')}</div></div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : NLON() && TIER_CLS[e.tier] ? `${tierChip(e.tier)} ${esc(String(e.bucket || '').replace(e.tier + ' · ', ''))}` : esc(e.bucket || 'no model odds')}${!gone && e.b2 != null ? ` · proj <span class="num">${e.b2.toFixed(1)}</span>` : ''}</div></div>
           <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? (e.ovPick ? ' (your pick, set on Prospects)' : ' (consensus big board)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? e.hit + '% hit' : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
