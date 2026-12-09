@@ -48,7 +48,8 @@ Every page has `<meta name="robots" content="noindex, nofollow">` in its `<head>
 - League
 - Scout & Waivers
 - Profile Buckets
-- Rookies (one tab; a WR / RB / TE switcher, `#rookiePosBar`, over the three Year 2–3 odds cards, `renderY2`. Internal tab ids stay `rookies` / `rbs` / `tes`, so those hashes still open the right position; the Rookies tab reopens the last one, `dtv_rookie_pos`.)
+- Rookies (one tab; a QB / WR / RB / TE switcher, `#rookiePosBar`, over the four Year 2–3 odds cards, `renderY2`. Internal tab ids stay `qbs` / `rookies` / `rbs` / `tes`, so those hashes still open the right position; the Rookies tab reopens the last one, `dtv_rookie_pos`.)
+    - **QB (Dec 9, patch 81):** y2_model.py QB block (20+ / 16+ with 6-point passing TDs; a game = a pass or a carry; pdl + ppg + A) and y2_stage2.py QB (F + N; QBs who sat as rookies are listed with `sat` and start from their pre-draft odds, with a `sat` input). The Rookies card reads per-position marks (`P.marks`, QB 12-26) where the file's shared `marks` lack the QB mark.
     - **Retired Dec 9 (patch 79):** the two folds under each card: the Game 4 weekly odds chart (`renderRookieOdds`, `ROK`, data/rookie-odds.json; 12+ PPG in Years 1–3) and the Model B Week 4 / Week 8 tracker iframes (rookie-wr/rb/te-tracker.html). The hub no longer loads either. The tracker pages, rookie-odds.json and the refresh steps that write them stay until the January cleanup (two workflows to edit). `rokOpen(p, pos, yr)` now takes the Year 2–3 data's season and loads that stats file on the first tap.
 - Prospects
 - How it works
@@ -205,6 +206,13 @@ added, see below) is what would make this block independently verifiable.
 | WR  | 315     | `pdl`   | 0.8929  | 0.9141  |
 | TE  | 118     | `lp`    | 0.8530  | 0.8930  |
 | RB  | 222     | `pdl`   | pending | pending |
+| QB  | 84      | `pdl`   | 0.7455  | 0.8047  |
+
+**QB (added Dec 9, patch 81):** computed from data/rookie-y2.json's QB block as shipped (held-out `now`, fin rows, classes
+2011-2023), the same file method that gives WR 0.9141 to four decimals. Population = drafted QBs with 2+ rookie games
+(scored); mark 20 with 6-point passing TDs (PPR + 2 x passing TDs). Inputs pdl + ppg + A. On the 16+ starter mark: 0.90.
+Raw pre-draft odds on the same 84: AUC_fin 0.739. Research: ~/y2qb (local). (The same file method gives TE 0.9065, not
+the pinned 0.8930; the TE row above stays as pinned until someone reconciles the two.)
 
 **RB is pending for a reason, not an oversight.** The replication export has no `ppg` column and
 RB's FEAT needs it, so RB cannot be reproduced from that CSV at all — any outside RB figure rests
