@@ -88,11 +88,17 @@ jobs:
         continue-on-error: true
         run: python scripts/predraft/qb_model.py
 
+      # projected best two seasons (Years 1-3 PPG) from the four files above; graded on the Prospects tab
+      - name: Project best two seasons
+        id: b2s
+        continue-on-error: true   # a failure here never blocks the grades
+        run: python scripts/predraft/b2s_proj.py .
+
       - name: Commit if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json data/board-consensus.json
+          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/predraft-b2s.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json data/board-consensus.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Prospect Models: re-grade ($(date -u +%F))"
           # Another workflow, or a push of yours, can move main while this job is grading. Without a retry the
