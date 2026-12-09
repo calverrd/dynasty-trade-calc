@@ -72,7 +72,7 @@
     <section class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
       <div>
         <h2 class="text-sm font-bold">How each model tier has done</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Drafted players from finished classes, each scored by a model that never saw his class. The same matrix the Profile Buckets tab uses. Colors run red (0%) to yellow (50%) to green (100%); a rate worked out on fewer than 15 players is faded. Best 2 seasons covers the players who have a best-two-season average on file. The indigo chip under a tier counts this class at its current projected picks.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Drafted players from finished classes, each scored by a model that never saw his class. The same matrix the Profile Buckets tab uses. Colors run red (0%) to yellow (50%) to green (100%); a rate worked out on fewer than 15 players is faded. The bar beside each tier: green reached the headline mark, yellow only the lower mark, red neither. Best 2 seasons covers the players who have a best-two-season average on file. The indigo chip under a tier counts this class at its current projected picks.</p>
       </div>
       <div id="tierTbl" class="space-y-1"></div>
     </section>
@@ -267,7 +267,7 @@
           const pHit = n ? 100 * sh(hits) : 0, pStart = n ? 100 * (sh(at(M.indexOf(lo), 1)) - sh(hits)) : 0;
           h += `<tr class="border-t-2 border-slate-200 dark:border-slate-700">
             <td class="px-2 py-1.5 ${sticky} min-w-[9rem] sm:whitespace-nowrap">
-              <div class="flex items-center gap-2 leading-tight"><span class="font-bold">${esc(t.name)}</span>${n ? `<span class="w-16 sm:w-24 h-2.5 rounded bg-slate-200 dark:bg-slate-700 overflow-hidden inline-flex" title="${Math.round(pHit)}% reached ${P.head}+, ${Math.round(pStart)}% only ${lo}+"><span style="width:${pHit}%" class="bg-emerald-500"></span><span style="width:${pStart}%" class="bg-amber-400"></span></span>` : ''}</div>
+              <div class="flex items-center gap-2 leading-tight"><span class="font-bold">${esc(t.name)}</span>${n ? `<span class="w-16 sm:w-24 h-2.5 rounded bg-rose-500 overflow-hidden inline-flex" title="${Math.round(pHit)}% reached ${P.head}+, ${Math.round(pStart)}% only ${lo}+, ${Math.max(0, 100 - Math.round(pHit) - Math.round(pStart))}% neither"><span style="width:${pHit}%" class="bg-emerald-500"></span><span style="width:${pStart}%" class="bg-amber-400"></span></span>` : ''}</div>
               <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${TIER_CLS[t.name] || ''}">${t.max >= 100 ? '\u2265' + t.min + '%' : (t.min === 0 ? '<' + t.max + '%' : t.min + '\u2013' + t.max + '%')}</span><span class="text-slate-500">${hits}/${n}</span>${n && n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 players: one or two outcomes move these rates a lot">small sample</span>' : ''}${now ? `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold" title="In this tier in the upcoming class, not counted in the rates">${now} in '${String(SEASON).slice(2)}</span>` : ''}</div>
             </td>
             ${M.map((m, k) => cell(n ? sh(at(k, 1)) : null, n)).join('')}

@@ -28,6 +28,87 @@
     /* pick value heat, same red → yellow → green as the hub's League tab (solid in light, 34% in dark) */
     .lg-heat { background: rgb(var(--hc)); color: #111827; }
     .dark .lg-heat { background: rgba(var(--hc), 0.34); color: #f3f4f6; }
+    /* ---- New look (Dec 8, Gemini's Models design, page 3 of 4). Only under html.nl (newlook.js); Classic unchanged.
+       "Your next pick" leads; phones get a team select instead of the chip wall and a Board | Best available switch;
+       the Elite / Starter / Bust bar is green / yellow / red with its numbers on it, plus Elite + Starter = hit. ---- */
+    html.nl body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    html.nl main { display: flex; flex-direction: column; gap: .75rem; }
+    html.nl main > * { margin-top: 0 !important; }
+    html.nl main > header { order: -2; }
+    html.nl #nextpick { order: -1; border-left: 4px solid #2563eb; border-radius: 1rem; padding: 12px 14px; }
+    html.nl.dark #nextpick { border-left-color: #3b82f6; }
+    html.nl #draftSel, html.nl #syncBtn, html.nl #pauseBtn { min-height: 44px; border-radius: 12px; padding: 0 12px; }
+    html.nl #status { border-radius: 8px; }
+    html.nl #replay button { min-height: 44px; min-width: 44px; border-radius: 12px; }
+    html.nl #modes button { min-height: 44px; padding: 0 12px; }
+    html.nl #modes > span:first-child { border-radius: 12px; }
+    html.nl #modes > button { border-radius: 12px; }
+    html.nl #summary [data-hl="none"] { min-height: 44px; padding: 0 12px; border-radius: 12px; }
+    html.nl #chips [data-hl] { min-height: 36px; border-radius: 10px; }
+    html.nl #board th button { min-height: 34px; }
+    html.nl #rpSlider { min-height: 44px; }
+    html.nl label:has(> #ghostChk) { min-height: 44px; }
+    html.nl #rail [data-opt] { min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 12px; }
+    html.nl #rail [data-star] { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 18px; }
+    html.nl #rail [data-find] { padding-top: 2px; padding-bottom: 2px; }
+    html.nl #board td > div[data-hl] { height: 4.3rem; }
+    /* newlook.css sets number leaves to 0.95em of their parent, which blew the rail's 9-11px numbers up to ~15px */
+    html.nl .num.text-\[9px\], html.nl .num.text-\[10px\] { font-size: 10px; }
+    html.nl .num.text-\[11px\] { font-size: 11px; }
+    html.nl .num.text-xs { font-size: 12px; }
+    html.nl .db-ctl { display: flex; }
+    html.nl .db-ctl select { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; padding: 0 10px; font-size: 13px; font-weight: 600; border: 1px solid #d6dbe3; background: #fff; }
+    html.nl.dark .db-ctl select { border-color: #2e3540; background: #111418; color: #f3f5f7; }
+    html.nl #dbNlSub { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #e9ecf0; font-size: 13px; font-weight: 700; }
+    html.nl.dark #dbNlSub { background: #171b21; }
+    html.nl #dbNlSub button { min-height: 44px; border-radius: 9px; color: #697480; }
+    html.nl.dark #dbNlSub button { color: #98a3af; }
+    html.nl #dbNlSub button[aria-selected="true"] { background: #2563eb; color: #fff; }
+    @media (min-width: 640px) { html.nl #dbNlSub, html.nl #dbNlTeam { display: none; } }
+    @media (max-width: 639px) {
+      html.nl #chips { display: none; }
+      html.nl main[data-dbsub="board"] #rail, html.nl main[data-dbsub="avail"] div:has(> div > #board) { display: none; }
+    }
+    /* the bar: same colours as the hub's pick-odds graph (emerald / amber / rose), numbers on the segments */
+    html.nl .db-esb { display: flex; height: 16px; border-radius: 5px; overflow: hidden; font: 700 10px/16px 'JetBrains Mono', ui-monospace, monospace; }
+    html.nl .db-esb > i { font-style: normal; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+    html.nl .db-esb.db-sm { height: 12px; line-height: 12px; font-size: 9px; border-radius: 4px; }
+    html.nl .db-e { background: #059669; color: #fff; }
+    html.nl .db-s { background: #fbbf24; color: #451a03; }
+    html.nl .db-b { background: #f43f5e; color: #fff; }
+    html.nl .db-barrow { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+    html.nl .db-barrow > .db-esb { flex: 1; min-width: 0; }
+    html.nl .db-hit { flex: none; font: 700 11px 'JetBrains Mono', ui-monospace, monospace; color: #14181d; }
+    html.nl.dark .db-hit { color: #f3f5f7; }
+    html.nl .db-hit small { font: 600 10px 'Inter', system-ui, sans-serif; color: #697480; }
+    html.nl.dark .db-hit small { color: #98a3af; }
+    html.nl .db-cellbar { display: flex; align-items: center; gap: 3px; margin-top: 3px; }
+    html.nl .db-cellbar > .db-esb { flex: 1; min-width: 0; }
+    html.nl .db-cellbar > span { flex: none; font: 700 9px 'JetBrains Mono', ui-monospace, monospace; }
+    html.nl #dbNlKey { margin: 0 2px 8px; font-size: 12px; color: #4b5563; }
+    html.nl.dark #dbNlKey { color: #b6bfca; }
+    html.nl #dbNlKey summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; cursor: pointer; list-style: none; }
+    html.nl #dbNlKey summary::-webkit-details-marker { display: none; }
+    html.nl #dbNlKey .sw { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; }
+    html.nl #dbNlKey p { margin: 0 0 6px; line-height: 1.45; }
+    /* phone pick cards */
+    html.nl .db-pk { border: 1px solid #e3e6eb; border-radius: 12px; padding: 10px 12px; background: #fff; }
+    html.nl.dark .db-pk { border-color: #262b33; background: #0f1216; }
+    html.nl .db-pk + .db-pk { margin-top: 8px; }
+    html.nl .db-pk.db-me { box-shadow: inset 4px 0 0 #7c3aed; }
+    html.nl .db-pk.db-clock { border-color: #0ea5e9; box-shadow: 0 0 0 2px rgba(56,189,248,.55); }
+    html.nl .db-pk.db-clock.db-me { box-shadow: inset 4px 0 0 #7c3aed, 0 0 0 2px rgba(56,189,248,.55); }
+    html.nl .db-pk.db-dim { opacity: .5; }
+    html.nl .db-tag { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 5px; font-size: 10px; font-weight: 800; letter-spacing: .02em; }
+    html.nl .db-rds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+    html.nl .db-rds::-webkit-scrollbar { display: none; }
+    html.nl .db-rds button { flex: none; min-height: 44px; padding: 0 14px; border-radius: 12px; font-size: 12px; font-weight: 700; border: 1px solid #d6dbe3; }
+    html.nl.dark .db-rds button { border-color: #2e3540; }
+    html.nl .db-rds button[aria-pressed="true"] { background: #7c3aed; border-color: #7c3aed; color: #fff; }
+    html.nl .db-swap { min-height: 44px; padding: 0 10px; margin: -6px 0; border-radius: 10px; border: 1px dashed #94a3b8; font-weight: 700; }
+    html.nl .db-swap[aria-pressed="true"] { border-style: solid; border-color: #0284c7; color: #0284c7; background: rgba(14,165,233,.1); }
+    html.nl .db-more { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid #d6dbe3; font-size: 12px; font-weight: 700; }
+    html.nl.dark .db-more { border-color: #2e3540; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
@@ -170,6 +251,88 @@
       return ` style="--hc:${H[i].map((c, k) => Math.round(c + (H[i + 1][k] - c) * f)).join(',')}"`;
     }
     const esbBar = o => o ? `<div class="flex h-[3px] rounded-sm overflow-hidden mt-0.5" title="Elite ${o[0]}% · Starter ${o[1]}% · Bust ${o[2]}%"><div class="bg-emerald-500" style="width:${o[0]}%"></div><div class="bg-amber-400" style="width:${o[1]}%"></div><div class="bg-rose-500" style="width:${o[2]}%"></div></div>` : '';
+    // ---------- New look (Dec 8, Gemini's Models design; the html.nl CSS above). Classic never reaches any of this. ----------
+    const NLON = () => document.documentElement.classList.contains('nl');
+    const NLX = { sub: null, all: false, lastNl: null, team: '', key: '' };
+    // prospect-model tier colours, as on the Prospects tab (Blue Chip blue, Cornerstone green)
+    const TIER_CLS = { 'Blue Chip': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Cornerstone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', Contributor: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Upside: 'bg-amber-500/20 text-amber-700 dark:text-amber-300', Longshot: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
+    const tierChip = t => TIER_CLS[t] ? `<span class="db-tag ${TIER_CLS[t]}">${esc(t)}</span>` : '';
+    // the Elite / Starter / Bust bar with its numbers on the segments (a segment too thin for its number leaves it to the
+    // tooltip and the legend); sm = the desktop grid cell
+    const esbNl = (o, sm) => o ? `<div class="db-esb${sm ? ' db-sm' : ''}" role="img" aria-label="Elite ${o[0]}%, Starter ${o[1]}%, Bust ${o[2]}%" title="Elite ${o[0]}% · Starter ${o[1]}% · Bust ${o[2]}%">${[[o[0], 'e'], [o[1], 's'], [o[2], 'b']].map(([v, k]) => v > 0 ? `<i class="db-${k}" style="width:${v}%">${v >= (sm ? 22 : 12) ? v + (sm ? '' : '%') : ''}</i>` : '').join('')}</div>` : '';
+    const hitOf = o => o[0] + o[1];
+    const posTag = pos => POS[pos] ? `<span class="db-tag ${POS[pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[pos].txt}">${pos}</span>` : '';
+    function dbNlOff() {
+      ['dbNlSub', 'dbNlTeam', 'dbNlKey'].forEach(id => document.getElementById(id)?.remove());
+      document.querySelector('main').removeAttribute('data-dbsub');
+      NLX.team = ''; NLX.key = '';
+    }
+    function dbNlOn(M, x) {
+      const main = document.querySelector('main');
+      if (!document.getElementById('nl-inter')) { const l = document.createElement('link'); l.id = 'nl-inter'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap'; document.head.appendChild(l); }
+      if (!NLX.sub) { try { NLX.sub = localStorage.getItem('dtc_dbsub') === 'avail' ? 'avail' : 'board'; } catch (e) { NLX.sub = 'board'; } }
+      main.dataset.dbsub = NLX.sub;
+      // phones: a team select instead of the chip wall (same data-hl highlight, same saved choice)
+      let tw = document.getElementById('dbNlTeam');
+      if (!tw) { tw = document.createElement('div'); tw.id = 'dbNlTeam'; tw.className = 'db-ctl'; tw.innerHTML = '<select id="dbNlTeamSel" aria-label="Highlight a team\'s picks"></select>'; $('#chips').after(tw); }
+      const opts = [`<option value="ALL">All ${M.N} teams · ${M.total} picks</option>`];
+      for (let s = 1; s <= M.N; s++) {
+        const rid = M.slotRid[s]; if (rid == null) continue;
+        opts.push(`<option value="${rid}">${s}. ${esc(x.name(rid))}${rid === x.me ? ' (you)' : ''} · ${x.count[rid] || 0} pick${x.count[rid] === 1 ? '' : 's'}${x.tot[rid] != null ? ` · ${fmtK(x.tot[rid])}` : ''}</option>`);
+      }
+      const oh = opts.join(''), sel = tw.firstElementChild;
+      if (oh !== NLX.team) { sel.innerHTML = oh; NLX.team = oh; }   // a live redraw doesn't close an open picker
+      sel.value = x.hl == null ? 'ALL' : String(x.hl);
+      // phones: Board | Best available
+      let sw = document.getElementById('dbNlSub');
+      if (!sw) { sw = document.createElement('div'); sw.id = 'dbNlSub'; sw.setAttribute('role', 'tablist'); $('#rail').parentElement.before(sw); }
+      sw.innerHTML = [['board', `Board (${M.total})`], ['avail', `Best available (${x.avail})`]].map(([k, l]) => `<button type="button" role="tab" data-dbsub="${k}" aria-selected="${NLX.sub === k}">${l}</button>`).join('');
+      // what the bar means, above the board (kept across redraws, so it stays open)
+      let key = document.getElementById('dbNlKey');
+      if (!x.odds) { key?.remove(); NLX.key = ''; return; }
+      if (!key) { key = document.createElement('details'); key.id = 'dbNlKey'; $('#board').before(key); }
+      const q1 = CTX.pk && CTX.pk.oddsLabel === '1QB', lot = !M.d && CTX.pk && CTX.pk.lot && ORD.mode === 'proj';
+      const kh = `<summary><span><span class="sw db-e"></span>Elite</span><span><span class="sw db-s"></span>Starter</span><span><span class="sw db-b"></span>Bust</span><b>Hit = Elite + Starter</b><span class="ml-auto font-semibold text-sky-700 dark:text-sky-400">What's this? ▾</span></summary>
+        <p>Each open pick's bar is what rookies taken at that spot went on to do: QBs, RBs, WRs and TEs from the 2015–23 classes, in a ${q1 ? '1QB' : 'superflex'} rookie draft order (the hub's pick-odds table; the same odds show under picks in the trade calculator).</p>
+        <p><b>Elite</b>: a season of QB 20+, RB 15+, WR 14+ or TE 17+ PPG (8+ games; PPR, TE +0.5 per catch). <b>Starter</b>: QB ${q1 ? 18 : 16}+, RB / WR / TE 12+. <b>Bust</b>: neither. <b>Hit</b> = Elite + Starter.</p>
+        <p>The coloured chip is the pick's trade value (${esc(VALUE_LABEL || 'active source')}), red to green across the open picks.${lot ? ' ~ = averaged over where the lottery can send the pick.' : ''}</p>`;
+      if (kh !== NLX.key) { key.innerHTML = kh; NLX.key = kh; }
+    }
+    // Phones, New look: compact pick cards; with All, the 12 picks around the next open one, then Show all
+    function phoneListNl(M, STT, heat, GH, me, hl, name) {
+      const f = ORD.rd, keys = ['ALL', ...M.rows.map(r => String(r.r)), 'ME'];
+      const pill = k => `<button type="button" data-rdf="${k}" aria-pressed="${f === k}">${k === 'ALL' ? 'All' : k === 'ME' ? 'My picks' : 'R' + k}</button>`;
+      const all = M.rows.flatMap(row => row.cells.filter(Boolean)).sort((a, b) => a.no - b.no);
+      const list = all.filter(c => f === 'ALL' ? true : f === 'ME' ? c.owner === me : String(c.r) === f);
+      let shown = list;
+      if (f === 'ALL' && !NLX.all && list.length > 14) { const i0 = list.findIndex(c => !c.made), from = i0 < 0 ? 0 : Math.max(0, Math.min(i0 - 2, list.length - 12)); shown = list.slice(from, from + 12); }
+      const clock = M.clock ? all.find(c => c.no === M.clock) : null;
+      const swapOn = ORD.mode === 'whatif' && !M.d;
+      const slotOf = rid => Number(Object.keys(M.slotRid).find(k => M.slotRid[k] === rid));
+      const card = c => {
+        const p = c.made, pos = p?.metadata?.position, sx = STT[c.no], g = !p && GH.g[c.no], traded = c.owner !== c.orig;
+        const k = p ? pkKey(p) : g ? g.k : null, found = FIND && k === FIND, star = k && STARS.has(k) ? '<span class="text-amber-500" title="Starred target">★</span> ' : '';
+        const mine = c.owner === me, onClock = M.clock === c.no;
+        const who = swapOn ? `<button type="button" data-swap="${slotOf(c.orig)}" aria-pressed="${ORD.swapSel === slotOf(c.orig)}" class="db-swap text-xs min-w-0 truncate" title="Swap ${esc(name(c.orig))}'s slot">${esc(short(name(c.orig), 18))} ⇄</button>`
+          : `<b class="text-[13px] truncate min-w-0 ${mine ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(short(name(c.owner), 22))}</b>`;
+        const what = p ? `<span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Picked</span>${posTag(pos)}<b class="truncate">${star}${esc(pickName(p))}</b>`
+          : g ? `<span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Ghost</span>${posTag(g.pos)}<span class="italic font-semibold truncate">${star}${esc(g.name)}</span>`
+          : onClock ? '<span class="font-bold text-sky-700 dark:text-sky-300">On the clock</span>' : '<span class="text-slate-500 dark:text-slate-400">Open</span>';
+        const cls = ['db-pk', mine ? 'db-me' : '', onClock ? 'db-clock' : '', found ? 'find-hit' : '', hl != null && c.owner !== hl && !found ? 'db-dim' : ''].filter(Boolean).join(' ');
+        return `<div ${found ? 'data-found="1" ' : ''}class="${cls}">
+          <div class="flex items-center gap-1.5 min-w-0"><span class="num text-xs font-extrabold text-violet-700 dark:text-violet-300">${c.label}</span>${who}${mine && !swapOn ? '<span class="db-tag bg-violet-600 text-white">YOU</span>' : ''}${onClock ? '<span class="db-tag bg-sky-600 text-white">ON CLOCK</span>' : ''}${sx && !p ? `<span class="ml-auto shrink-0 lg-heat num px-1.5 rounded text-[11px] font-bold"${heatStyle(heat(sx.v))} title="${sx.avg ? 'Average over where the lottery can send this pick' : 'Value of this slot'} (${esc(VALUE_LABEL || 'value')})">${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>` : ''}</div>
+          ${traded ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">via ${esc(short(name(c.orig), 22))}</div>` : ''}
+          <div class="flex items-center gap-1.5 mt-1 text-xs min-w-0">${what}</div>
+          ${sx && !p && sx.odds ? `<div class="db-barrow">${esbNl(sx.odds)}<span class="db-hit">${hitOf(sx.odds)}% <small>hit</small></span></div>` : ''}
+        </div>`;
+      };
+      return `<div class="p-1">
+        ${clock ? `<div class="rounded-lg bg-sky-600 text-white px-3 py-2 text-sm font-bold mb-2">On the clock: ${clock.label} · ${esc(name(clock.owner))}</div>` : ''}
+        <div class="db-rds mb-2">${keys.map(pill).join('')}</div>
+        <div>${shown.map(card).join('') || '<div class="text-xs text-slate-500 py-2">No picks match.</div>'}</div>
+        ${shown.length < list.length ? `<button type="button" data-dbmore class="db-more">Picks ${shown[0].label}–${shown[shown.length - 1].label} · Show all ${list.length}</button>` : ''}
+      </div>`;
+    }
     function runLottery(M) {
       const pk = CTX.pk; if (!pk || !pk.lot) return;
       const L = pk.lot.n, chips = pk.lot.chips, proj = M.projSlotRid, left = [], land = {};
@@ -485,6 +648,7 @@
     // ---------- render ----------
     function render() {
       const M = model();
+      if (!NLON()) dbNlOff();
       $('#syncBtn').disabled = S.loading;
       if (!M) { $('#sub').textContent = S.err || 'Loading…'; $('#status').textContent = S.err ? 'Error' : '…'; post(); return; }
       const me = meRid(M);
@@ -623,11 +787,11 @@
           const sx = STT[c.no];
           const vPill = sx && !p ? `<span class="lg-heat num px-1 rounded text-[9px] font-bold"${heatStyle(heat(sx.v))} title="${sx.avg ? 'Average over where the lottery can send this pick' : 'Value of this slot'} (${esc(VALUE_LABEL || 'value')})">${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>` : '';
           cells.push(`<td class="p-0.5 align-top"><div data-hl="${c.owner}" ${found ? 'data-found="1"' : ''} title="${esc(title)}" class="${W} h-[3.4rem] cursor-pointer transition-opacity rounded px-1.5 py-1 text-[11px] leading-tight overflow-hidden ${base} ${hlCls} ${onClock ? 'on-clock' : ''} ${found ? 'find-hit' : ''}">
-            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? esbBar(sx.odds) : ''}</div></td>`);
+            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? (NLON() ? (sx.odds ? `<div class="db-cellbar">${esbNl(sx.odds, true)}<span>${hitOf(sx.odds)}%</span></div>` : '') : esbBar(sx.odds)) : ''}</div></td>`);
         }
         return `<tr><td class="rd-col bg-white dark:bg-slate-900 pr-1.5 pl-1 text-[11px] font-semibold text-slate-500 align-middle whitespace-nowrap">Rd ${row.r}${M.type === 'snake' ? (row.fwd ? ' →' : ' ←') : ''}</td>${cells.join('')}</tr>`;
       }).join('');
-      if (PHONE) { $('#board').innerHTML = phoneList(M, STT, heat, GH, me, hl, name); }
+      if (PHONE) { $('#board').innerHTML = NLON() ? phoneListNl(M, STT, heat, GH, me, hl, name) : phoneList(M, STT, heat, GH, me, hl, name); }
       else $('#board').innerHTML = `<table class="border-separate" style="border-spacing:0"><thead><tr><th class="rd-col bg-white dark:bg-slate-900"></th>${head.join('')}</tr></thead><tbody>${body}</tbody></table>`;
       if (FIND_SCROLL) {
         FIND_SCROLL = false;
@@ -641,6 +805,7 @@
       if (d && d.status === 'drafting') notes.push(`Auto-sync every ${POLL_MS / 1000} s while the draft is live${S.paused ? ' (paused by you)' : ''}.`);
       if (S.err) notes.push(`⚠ ${S.err}`);
       $('#note').textContent = notes.join(' ');
+      if (NLON()) dbNlOn(M, { count, tot, me, hl, name, avail: PL.avail.length, odds: Object.values(STT).some(x => x.odds) });
       post();
     }
     // Phones: one column, round by round, with round / my-picks filters (a 24-team board is 96 picks). The board lives in
@@ -691,7 +856,7 @@
           <span class="w-6 shrink-0 text-right num text-[11px] text-slate-400">${gone ? '' : e.mk}</span>
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>
           <div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[12.5px] font-semibold truncate">${esc(e.name)}</span>${at ? `<span class="shrink-0 px-1 rounded text-[9px] font-bold num ${mine ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}" title="Ghost pick: projected to go at ${at.label}${mine ? ' (your pick)' : ''}">${at.label}</span>` : ''}</div>
-            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : esc(e.bucket || 'no model odds')}</div></div>
+            <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : NLON() && TIER_CLS[e.tier] ? `${tierChip(e.tier)} ${esc(String(e.bucket || '').replace(e.tier + ' · ', ''))}` : esc(e.bucket || 'no model odds')}</div></div>
           <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? (e.ovPick ? ' (your pick, set on Prospects)' : ' (consensus big board)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? e.hit + '% hit' : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
@@ -775,6 +940,26 @@
     });
     let rsz = null;
     window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(render, 150); });
+    // New look: Board | Best available, Show all, the team select; finding a player from Best available on a phone
+    // jumps to the board, where he is
+    document.addEventListener('click', e => {
+      const t = e.target.closest('#dbNlSub [data-dbsub]');
+      if (t) { NLX.sub = t.dataset.dbsub; try { localStorage.setItem('dtc_dbsub', NLX.sub); } catch (err) {} render(); return; }
+      if (e.target.closest('[data-dbmore]')) { NLX.all = true; render(); }
+    });
+    document.addEventListener('click', e => {
+      if (!NLON() || window.innerWidth >= 640 || e.target.closest('[data-star]')) return;
+      const f = e.target.closest('[data-find]');
+      if (f && FIND !== f.dataset.find) { NLX.sub = 'board'; NLX.all = true; ORD.rd = 'ALL'; document.querySelector('main').dataset.dbsub = 'board'; }
+    }, true);
+    document.addEventListener('change', e => {
+      if (e.target.id !== 'dbNlTeamSel') return;
+      S.hl = e.target.value === 'ALL' ? null : Number(e.target.value);
+      store.set(`dtc_db_hl_${CTX.leagueId}`, S.hl);
+      render();
+    });
+    new MutationObserver(() => { if (NLX.lastNl !== NLON()) { NLX.lastNl = NLON(); try { render(); } catch (err) { /* not ready */ } } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+    NLX.lastNl = NLON();
     document.addEventListener('click', e => {
       const b = e.target.closest('[data-opt]'); if (!b) return;
       if (b.dataset.opt === 'more') OPT.more = true; else { OPT[b.dataset.opt] = b.dataset.val; OPT.more = false; }
