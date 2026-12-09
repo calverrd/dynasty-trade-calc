@@ -53,11 +53,21 @@ UTIL_W = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757]
 #   dip but their values keep rising, so they are not a dynasty sell. Running cold -8 at 6 weeks (-14 to -3, both halves).
 #   Fallers -4 at 6 weeks, 0 at 6 months. Points control: players scoring as much as the hot list (within 1.5 PPG, 10+ XFP,
 #   not flagged) also scored less from there 66% of the time; the hot list's extra drop is about 0.6 PPG.
+# (Dec 8, patch 61) late: what a riser's newest game says (newest_game()). Same 2016-2025 riser lists (~/rptaudit/latest61b.py,
+# 1,116 risers; trade values 2020-2025 as in VALUE below). Fell off (newest-game snaps or role score 15+ under his other window
+# games): 298 risers kept 37% of their points jump against 49% for clean risers (2016-20: 31 vs 49; 2021-25: 41 vs 49), and their
+# trade values beat similar players by +4% at 6 weeks against +26% (2020-22: +0 vs +25, n 20; 2023-25: +5 vs +27, n 34), +20% vs
+# +47% at 6 months; 56% beat their peers at 6 weeks against 73%. Teammate back without falling off: 35 risers, kept 27% (too few
+# with a price to grade value: 9). Variants tried before settling: snaps only, teammate back only, either (value +30%: the
+# teammate-back group's values rose, hiding the fade), role drop only, snaps-or-role-drop (kept). Expect next was left alone:
+# a lower XFP keep share for flagged risers (0.28-0.29, fit 2016-22) did worse on 2023-25 for both versions (~/p61/fit61*.py).
 VALUE = dict(seasons="2020-2025", up_6w=20, up_6m=42, up_n=220, up_back_6w=31, up_back_n=38, hot_6w=8, hot_6m=16, hot_n=198,
              cold_6w=-8, cold_n=216, down_6w=-4, down_6m=0, hot_ctl_less=66, hot_extra=0.6)
 KEEP = dict(up=0.46, down=0.58)
 GRADED = dict(seasons="2016-2025", up_n=1119, up_kept=44, up_beat=54, up_base=33, down_n=1043, down_kept=53, down_under=63, down_bust=47, field_base=35, field_bust=40,
-              hot_n=1019, hot_back=71, hot_less=72, cold_n=1003, cold_closed=21, cold_more=50, mae=dict(up=[3.59, 3.96], down=[3.54, 4.03]))
+              hot_n=1019, hot_back=71, hot_less=72, cold_n=1003, cold_closed=21, cold_more=50, mae=dict(up=[3.59, 3.96], down=[3.54, 4.03]),
+              late=dict(off_n=298, off_kept=37, clean_kept=49, off_6w=4, clean_6w=26, off_6m=20, clean_6m=47, off_vn=54, off_beat=56, clean_beat=73,
+                        back_n=35, back_kept=27))
 r1 = lambda v: None if v is None or (isinstance(v, float) and math.isnan(v)) else round(float(v), 1)
 
 
@@ -101,6 +111,30 @@ def season_lines(SK, W, min_g):
     return out
 
 
+def newest_game(p, SK, now, tcar):
+    """(Dec 8, patch 61) What a riser's newest game says, or None. 'off': he fell off in it - snap share or that game's role score
+    15+ under his other window games. 'back': a teammate at his position with a real role before the window (2+ games, 5+ XFP a
+    game) missed his other window games and played the newest one. Graded in GRADED late (2016-2025 risers, values 2020-2025):
+    'off' risers' trade values barely beat similar players over the next six weeks (+4% against +26%, both halves), so the
+    column says wait a game and the Scout tab ranks them after the rest; 'back' is a points caution only (35 risers). Neither
+    changes 'expect next': a lower keep share for them was fit on 2016-2022 and did worse on 2023-2025 (~/p61/fit61*.py)."""
+    if len(now) < 2: return None
+    nw, ea = now[-1], now[:-1]
+    was = sum(r["snpp"] for r in ea) / len(ea)
+    rn = role(p["pos"], [nw], tcar)["score"]; rw = sum(role(p["pos"], [r], tcar)["score"] for r in ea) / len(ea)
+    fade, drop, back, bx = nw["snpp"] <= was - 15, rn <= rw - 15, None, 0
+    if len(ea) >= 2:
+        for q in SK:
+            if q is p or q["pos"] != p["pos"]: continue
+            qr = [r for r in q["rows"] if r["tm"] == nw["tm"]]
+            qb = [r for r in qr if r["w"] < now[0]["w"]]
+            if len(qb) < 2: continue
+            x = sum(r["xfp"] for r in qb) / len(qb); qw = {r["w"] for r in qr}
+            if x >= 5 and x > bx and all(r["w"] not in qw for r in ea) and nw["w"] in qw: back, bx = q["n"], x
+    if not (fade or drop or back): return None
+    return dict(w=nw["w"], off=bool(fade or drop), snap=int(round(nw["snpp"])), snap_was=int(round(was)), role=int(round(rn)), role_was=int(round(rw)), back=back)
+
+
 def movers(SK, W, tcar):
     """Role score now (last 3 games played inside the last 4 weeks) against his earlier games this season."""
     mov = []
@@ -117,11 +151,12 @@ def movers(SK, W, tcar):
         if p["pos"] == "RB" and abs(a["rsh"] - b["rsh"]) >= 0.08: why.append(f"share of team carries {100 * b['rsh']:.0f}% to {100 * a['rsh']:.0f}%")
         if abs(a["tsh"] - b["tsh"]) >= 0.04: why.append(f"target share {100 * b['tsh']:.0f}% to {100 * a['tsh']:.0f}%")
         if abs(a["fp"] - b["fp"]) >= 4: why.append(f"PPG {b['fp']:.1f} to {a['fp']:.1f}")
-        log = [[r["w"], r["opp"], int(round(r["snpp"])), int(r["car"]), int(r["tgt"]), r1(r["fp"]), r1(r["xfp"])] for r in rows[-4:]]
+        log = [[r["w"], r["opp"], int(round(r["snpp"])), int(r["car"]), int(r["tgt"]), r1(r["fp"]), r1(r["xfp"]), int(round(role(p["pos"], [r], tcar)["score"]))] for r in rows[-4:]]   # last col: that game's role score
         lim = bool(b["snap"] >= 40 and rows[-1]["snpp"] <= 0.5 * b["snap"])                 # his newest game was under half his usual snaps: hurt, benched or eased in
+        late = newest_game(p, SK, now, tcar) if a["score"] > b["score"] else None        # graded on risers only
         mov.append(dict(n=p["n"], pos=p["pos"], tm=rows[-1]["tm"], now=r1(a["score"]), was=r1(b["score"]), d=r1(a["score"] - b["score"]), proj=r1(a["proj"]), g_now=len(now), g_was=len(before),
                         xfp_now=r1(a["xfp"]), xfp_was=r1(b["xfp"]), fp_now=r1(a["fp"]), fp_was=r1(b["fp"]),
-                        lim=lim, exp=r1(b["xfp"] + KEEP["up" if a["score"] >= b["score"] else "down"] * (a["xfp"] - b["xfp"])), why=why, log=log))
+                        lim=lim, late=late, exp=r1(b["xfp"] + KEEP["up" if a["score"] >= b["score"] else "down"] * (a["xfp"] - b["xfp"])), why=why, log=log))
     return mov
 
 

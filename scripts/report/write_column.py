@@ -14,6 +14,10 @@ What it says, and why (the rates quoted are the edition's own graded numbers, 20
    kept rising after the flag (graded value block, Dec 8 2026). A jump that came while the team's usual player at that
    position (bigger role before) missed those games -> HOLD: plan on less once he plays, but don't rush to sell (risers
    whose starter came back still gained value). Small roles (expect under 8) -> WATCH.
+ - (Dec 8, patch 61) A riser whose newest game fell off (snap share or that game's role score 15+ under his other recent
+   games) -> WATCH, "wait a game": those risers' trade values beat similar players by about 4% over six weeks against 26%
+   for the rest (2020-2025, both halves; GRADED late in build_report.py). A teammate back in his newest game is a points
+   caution only (35 risers, too few to grade value). Expect next is the same rule for every riser.
  - Biggest role drops -> DOWNGRADE (drops stick more than jumps). Newest game under half his usual snaps -> WATCH,
    or INJURY when Sleeper lists him.
  - A riser and a faller on the same team and position share one takeaway.
@@ -185,6 +189,31 @@ def main():
     V = G.get("value") or {}
     for v in [abs(V[k]) for k in V if isinstance(V[k], (int, float))] + re.findall(r"\d+", str(V.get("seasons", ""))): C.used.add(str(v))
 
+    # (Dec 8, patch 61) what a riser's newest game says (build_report.py newest_game; GRADED late). Older editions have no "late".
+    L = G.get("late") or {}
+    for v in [L[k] for k in L if isinstance(L[k], (int, float))]: C.used.add(str(v))
+
+    def late_bits(z):
+        b_ = []
+        if z["snap"] <= z["snap_was"] - 15: b_.append(f"{C.pc(z['snap'])} of snaps ({C.pc(z['snap_was'])} in his other recent games)")
+        if z["role"] <= z["role_was"] - 15: b_.append(f"a role score of {C.n(z['role'], 0)} ({C.n(z['role_was'], 0)} before it)")
+        return " and ".join(b_)
+
+    def late_txt(m, skip_back=None):
+        """(sentence or None, fell off?) for a riser's newest game."""
+        z = m.get("late")
+        if not z or not L: return None, False
+        out = []
+        if z["off"]:
+            out.append(f"One caution: in Week {C.n(z['w'], 0)}, his newest game, he had {late_bits(z)}. Risers whose newest game fell off like this kept "
+                       f"about {C.pc(L['off_kept'])} of their points jump ({C.pc(L['clean_kept'])} for the rest, {G.get('seasons', '2016-2025')}), and their trade values beat "
+                       f"similar players by only {C.pc(L['off_6w'])} over the next six weeks, against {C.pc(L['clean_6w'])} for the rest"
+                       + (f" ({V['seasons']}, both halves)" if V else "") + ". Expect next already counts that game. Wait a game before you buy.")
+        if z.get("back") and z["back"] != skip_back:
+            out.append(f"{z['back']} played again in Week {C.n(z['w'], 0)}. Risers whose teammate came back like that kept about {C.pc(L['back_kept'])} of their points jump "
+                       f"({C.n(L['back_n'], 0)} risers, {G.get('seasons', '2016-2025')}), too few to say what it does to trade value.")
+        return (" ".join(out) or None), bool(z["off"])
+
     big = lambda m: max(m["xfp_now"] or 0, m["xfp_was"] or 0) >= 8
     imp = lambda m: abs(m["d"]) * max(m["xfp_now"] or 0, m["xfp_was"] or 0)
     # a role score also moves with points scored; only call it more (less) work when the workload itself moved the same way
@@ -203,6 +232,7 @@ def main():
     def up_take(m, pair=None):
         b = borrowed(S, DI, m, W)
         if b and pair and b["n"] == pair["n"]: pair = None        # he mostly missed those games: a borrowed role, not a lost one
+        lt, off = late_txt(m, skip_back=b["n"] if b else None)
         p = [f"Over his last {C.n(m['g_now'], 0)} games: {why(C, m) or 'a steadier role'}. His role score went from {C.n(m['was'], 0)} to {C.n(m['now'], 0)}, "
              f"worth {C.n(m['xfp_now'])} expected points a game (it was {C.n(m['xfp_was'])})."]
         if pair:
@@ -219,20 +249,22 @@ def main():
                      f"start him, but it is borrowed, not won.")
             h = f"{m['n']} has the {TEAM.get(m['tm'], m['tm'])} role while {b['n']} is out"
         else:
-            tag = "BUY" if (m["exp"] or 0) >= 8 else "WATCH"          # a bigger role that is still small: watch, not start
+            tag = "BUY" if (m["exp"] or 0) >= 8 and not off else "WATCH"          # a bigger role that is still small, or one that fell off in his newest game: watch
             h = (f"{m['n']} has passed {pair['n']}" if pair and m["now"] > pair["now"] else
                  f"{m['n']} is closing on {pair['n']}" if pair else f"{m['n']} is getting a bigger role")
+            if off: h += f", but Week {C.n(m['late']['w'], 0)} fell off"
         p.append(f"Plan on about {C.n(m['exp'])} points a game from here, not the {C.n(m['fp_now'])} he has averaged lately: on {G.get('seasons', '2016-2025')}, "
                  f"flagged risers kept about {C.pc(G['up_kept'])} of their jump and {C.pc(G['up_beat'])} beat their own season average afterward.")
-        if V and not b: p.append(f"For a dynasty trade, the market is slow on this: on {V['seasons']}, flagged risers' trade values beat similar players (same position, age "
+        if V and not b and not off: p.append(f"For a dynasty trade, the market is slow on this: on {V['seasons']}, flagged risers' trade values beat similar players (same position, age "
                                  f"and price) by {C.pc(V['up_6w'])} over the next six weeks and {C.pc(V['up_6m'])} over six months. Buy before the price catches up.")
+        if lt: p.append(lt)
         ol = odds_line(m)
         if ol: p.append(ol)
         dy = dynasty(C, E, m["n"])
         if dy: p.append(dy)
         takes.append(dict(h=h, tag=tag, who=[m["n"]] + ([pair["n"]] if pair else []) + ([b["n"]] if b else []), p=p))
         k = len(takes)
-        notes[m["n"]] = dict(tag=tag, t=f"Takeaway {k}. Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}; expect about {C.n(m['exp'])} a game.")
+        notes[m["n"]] = dict(tag=tag, t=f"Takeaway {k}. Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}; expect about {C.n(m['exp'])} a game." + (" His newest game fell off: wait a game." if off else ""))   # the specifics show beside the note (report.html / Scout)
         if pair: notes[pair["n"]] = dict(tag="DOWNGRADE", t=f"Takeaway {k}. Role score {C.n(pair['was'], 0)} to {C.n(pair['now'], 0)} as {m['n']} took work.")
         seen.update([m["n"]] + ([pair["n"]] if pair else []))
 
@@ -302,7 +334,11 @@ def main():
         b = borrowed(S, DI, m, W)
         if b and not b["out"]: notes[m["n"]] = dict(tag="HOLD", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}, mostly while {b['n']} missed games. {b['n']} is no longer listed out: plan on less, but don't rush to sell.")
         elif b: notes[m["n"]] = dict(tag="HOLD", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)} with {b['n']} listed {b['inj']}. Borrowed while {b['n']} is out.")
-        else: notes[m["n"]] = dict(tag="BUY" if (m["exp"] or 0) >= 8 else "WATCH", t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}. Plan on about {C.n(m['exp'])} a game.")
+        else:
+            z = (m.get("late") or {}) if L else {}
+            notes[m["n"]] = dict(tag="BUY" if (m["exp"] or 0) >= 8 and not z.get("off") else "WATCH",
+                                 t=f"Role score {C.n(m['was'], 0)} to {C.n(m['now'], 0)}. Plan on about {C.n(m['exp'])} a game."
+                                 + (" His newest game fell off: wait a game." if z.get("off") else ""))
     for m in downs[2:10]:
         if m["n"] in seen or m["n"] in notes: continue
         st_ = status(m["n"], m["pos"], m["tm"], m); dep = dict(inj=st_) if st_ else None
