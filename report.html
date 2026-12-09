@@ -298,9 +298,10 @@
     }
     function scoring() {
       if (!ED.i10) return '';
+      const glN = Math.max(...[ED.i10, ED.ez || []].map(L => L.filter(x => ownOk(x[0])).length));   // (Dec 9) longest filtered list
       const tb = (L, h) => { const r = L.filter(x => ownOk(x[0])).slice(0, st.open.gl ? 15 : 8); return r.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Last 3 wks</th><th>${h}</th><th>Season</th></tr></thead><tbody>${r.map(x => `<tr><td>${who(x[0], x[1], x[2])}</td><td><b>${x[3]}</b></td><td>${x[4]}%</td><td class="mute">${x[5]}</td></tr>`).join('')}</tbody></table>` : none; };
       return `<section class="two"><div class="card"><h2>Carries inside the 10</h2><p class="hint">Where rushing touchdowns come from. Share is of his team's running-back carries inside the 10 over the last 3 weeks.</p>${tb(ED.i10, 'RB share')}</div>
-        <div class="card"><h2>End-zone targets</h2><p class="hint">Targets thrown into the end zone. Share is of his team's end-zone targets over the last 3 weeks.</p>${tb(ED.ez || [], 'Team share')}</div></section><button class="more" data-open="gl">${st.open.gl ? 'Show top 8' : 'Show top 15'}</button>`;
+        <div class="card"><h2>End-zone targets</h2><p class="hint">Targets thrown into the end zone. Share is of his team's end-zone targets over the last 3 weeks.</p>${tb(ED.ez || [], 'Team share')}</div></section>${glN > 8 ? `<button class="more" data-open="gl">${st.open.gl ? 'Show top 8' : glN > 15 ? 'Show top 15' : `Show all ${glN}`}</button>` : ''}`;
     }
     function odds() {
       const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
@@ -408,7 +409,7 @@
           <section class="n-card"><div class="n-hrow"><h2 class="n-h2">Top Week ${ED.recap} role moves</h2><button type="button" class="n-link" data-tab="movers">All ${(ED.up || []).length + (ED.down || []).length} movers &rarr;</button></div>${top ? `<div class="n-grid2">${top}</div>` : nNone}</section>${nRecords()}`;
       }
       const tk = (ART.takeaways || []).map((t, i) => [t, i]).filter(([t]) => !(t.who || []).length || (t.who || []).some(n => ownOk(n)));
-      const strip = `<section class="n-card"><div class="n-hrow"><h2 class="n-h2">Week ${ED.week} in one screen</h2><span class="n-mono n-mut" style="font-size:10.5px">${(ART.takeaways || []).length} takeaways</span></div>
+      const strip = `<section class="n-card"><div class="n-hrow"><h2 class="n-h2">Week ${ED.week} in one screen</h2><span class="n-mono n-mut" style="font-size:10.5px">${tk.length}${tk.length !== (ART.takeaways || []).length ? ` of ${(ART.takeaways || []).length}` : ''} takeaways</span></div>
         ${tk.length ? `<div class="n-strip">${tk.map(([t, i]) => { const nm = (t.who || [])[0] || '', m = nm ? nMover(nm)[1] : null, ps = m ? m.pos : nm ? nPosOf(nm) : ''; return `<button type="button" data-tk="${i}"><span class="n-line" style="flex-wrap:nowrap">${nPos(ps)}<strong>${esc(nm || t.h)}</strong></span>${nTag(t.tag, m)}</button>`; }).join('')}</div>` : nNone}</section>`;
       const col = `<section class="n-card"><div class="n-kick">Week ${ED.week} column${ART.auto ? ' &middot; written from the numbers' : ''}</div><h2 class="n-h2" style="font-size:15px;margin-top:2px">${esc(ART.title)}</h2>${ART.dek ? `<p class="n-hint" style="font-size:12px">${esc(ART.dek)}</p>` : ''}
         ${ART.auto ? `<details class="n-fold"><summary style="font-size:11px">How the column is written</summary><p class="n-hint" style="margin:0 0 6px">Written automatically from this week's numbers and Sleeper's injury list; it does not read the news. The rates quoted are this report's own grades on ${esc(g.seasons || '2016-2025')}. "Next five weeks" odds were fitted on 2016-2021 risers and fallers and tested on 2022-2025: in most ranges they were within 10 points of what happened, and off by up to 16 in the worst.</p></details>` : ''}
@@ -445,11 +446,12 @@
         <section class="n-card${st.hc === 'cold' ? '' : ' n-mobhide'}" style="border-top:2px solid #f43f5e"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running cold</h2>${nTag(v ? 'SELL' : 'BUY')}</div><p class="n-hint">Scoring the least for their workload. This group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${v ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce.'}</p>${tb(ED.cold)}</section></div>`;
       let sc = '';
       if (ED.i10) {
+        const glN = Math.max(...[ED.i10, ED.ez || []].map(L => L.filter(x => ownOk(x[0])).length));   // (Dec 9) longest filtered list
         const t2 = (L, h) => { const r = L.filter(x => ownOk(x[0])).slice(0, st.open.gl ? 15 : 8); return r.length ? `<table class="n-tbl"><thead><tr><th>Player</th><th>Last 3</th><th>${h}</th><th>Season</th></tr></thead><tbody>${r.map(x => `<tr><td class="n-who">${nWho(x[0], x[1], x[2])}</td><td><b>${x[3]}</b></td><td>${x[4]}%</td><td class="n-mut">${x[5]}</td></tr>`).join('')}</tbody></table>` : nNone; };
         sc = `${nSeg('data-sc', st.sc, [['i10', 'Carries inside 10', 'on'], ['ez', 'End-zone targets', 'on']])}<div class="n-pair">
           <section class="n-card${st.sc === 'i10' ? '' : ' n-mobhide'}"><h2 class="n-h2">Carries inside the 10</h2><p class="n-hint">Where rushing touchdowns come from. Share is of his team's running-back carries inside the 10 over the last 3 weeks.</p>${t2(ED.i10, 'RB share')}</section>
           <section class="n-card${st.sc === 'ez' ? '' : ' n-mobhide'}"><h2 class="n-h2">End-zone targets</h2><p class="n-hint">Targets thrown into the end zone. Share is of his team's end-zone targets over the last 3 weeks.</p>${t2(ED.ez || [], 'Team share')}</section></div>
-          <button type="button" class="n-more" data-open="gl">${st.open.gl ? 'Show top 8' : 'Show top 15'}</button>`;
+          ${glN > 8 ? `<button type="button" class="n-more" data-open="gl">${st.open.gl ? 'Show top 8' : glN > 15 ? 'Show top 15' : `Show all ${glN}`}</button>` : ''}`;
       }
       return xf + hc + sc;
     }
