@@ -215,10 +215,11 @@ tier_of = lambda p: next(t for t, lo, hi in TIERS if lo <= p < hi)
 def shown(v, pos):
     """(Dec 9 audit) A PPG as the page shows it: 1 decimal, but never rounded UP onto the hit or starter mark (11.98 at a
     12 mark is written 11.9, not 12.0). The page's badges, tier bars, tables and lists all test this number with >=, so a
-    season under the mark can't display as a hit, and every count on the page agrees with the build's."""
+    season under the mark can't display as a hit, and every count on the page agrees with the build's.
+    (Dec 9, How it works audit) every table mark too (8+ ... 18+, QB 12+ ... 26+), so a 15.96 isn't counted at 16+."""
     r = round(float(v), 1)
-    for m in (HIT[pos], STARTER.get(pos)):
-        if m is not None and r >= m > float(v):
+    for m in {HIT[pos], STARTER.get(pos), *POS_MARKS.get(pos, MARKS)}:
+        if m is not None and r >= m and m - float(v) > 1e-9:   # 1e-9: a sum that lands a hair under the mark is on it
             r = round(m - 0.1, 1)
     return r
 
