@@ -220,6 +220,18 @@
     html.nl #view-league:not(.hidden) > * { margin-top: 0 !important; margin-bottom: 0 !important; order: 5; }
     html.nl #view-league > :is(nav, details) { display: none; }
     html.nl #view-league > #lgSnap { order: 1; } html.nl #view-league > #lgTabs { order: 2; } html.nl #view-league > #lgEmpty { order: 3; }
+    /* (Dec 9 Trades audit T-04) 44 px tap targets on phones: the header's nav pills and search, and the Trade Calc / Trade
+       Chart folds and small controls. Folds keep their marker (padding, not flex); inline links and the ⚡ grow their hit
+       area with padding and a matching negative margin, so the text doesn't move. */
+    @media (max-width: 639.98px) {
+      html.nl .nl-pill { min-height: 44px; display: inline-flex; align-items: center; }
+      html.nl [data-nlsearch] { min-width: 44px; min-height: 44px; }
+      html.nl :is(#view-calc, #view-chart) summary { padding-block: max(0px, calc((44px - 1lh) / 2)); }
+      html.nl :is(#view-calc, #view-chart) button[data-player] { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; }
+      html.nl :is(#view-calc, #view-chart) :is([data-rankbasis], [data-copypitch], [data-ideacoin], [data-cexp]) { min-height: 44px; }
+      html.nl #view-calc a[data-trq] { padding-block: 15px; margin-block: -15px; }
+      html.nl #view-chart [data-mktwhy] { padding: 14px; margin: -14px; position: relative; }
+    }
     html.nl #view-league > [data-lgo="1"] { order: 3; } html.nl #view-league > [data-lgo="2"] { order: 4; } html.nl #view-league > [data-lgo="3"] { order: 5; }
     html.nl #view-league[data-lgsub="none"] > [data-lgsec],
     html.nl #view-league[data-lgsub="rankings"] > [data-lgsec]:not([data-lgsec="rankings"]),
@@ -439,9 +451,9 @@
     <!-- (Dec 6) Trades = three views under one tab: calculator, value chart, real trades (trades.html) -->
     <div id="tradeBar" class="sticky top-0 z-20 -mx-1 px-1 py-1.5 bg-[#f6f7f9]/95 dark:bg-[#0f1216]/95 backdrop-blur">
       <div role="group" aria-label="Trades view" class="grid grid-cols-3 sm:inline-grid sm:grid-cols-3 gap-1 p-1 rounded-xl bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039]">
-        <button type="button" data-tradetab="calc" class="trade-sub min-h-[44px] sm:min-h-0 px-3 sm:px-5 py-2 rounded-lg text-sm font-extrabold cursor-pointer whitespace-nowrap">Calculator</button>
-        <button type="button" data-tradetab="chart" class="trade-sub min-h-[44px] sm:min-h-0 px-3 sm:px-5 py-2 rounded-lg text-sm font-extrabold cursor-pointer whitespace-nowrap">Value chart</button>
-        <button type="button" data-tradetab="trades" class="trade-sub min-h-[44px] sm:min-h-0 px-3 sm:px-5 py-2 rounded-lg text-sm font-extrabold cursor-pointer whitespace-nowrap">Real trades</button>
+        <button type="button" data-tradetab="calc" class="trade-sub min-h-[44px] sm:min-h-0 px-3 sm:px-5 py-2 rounded-lg text-sm font-extrabold cursor-pointer whitespace-nowrap">Trade Calc</button>
+        <button type="button" data-tradetab="chart" class="trade-sub min-h-[44px] sm:min-h-0 px-3 sm:px-5 py-2 rounded-lg text-sm font-extrabold cursor-pointer whitespace-nowrap">Trade Chart</button>
+        <button type="button" data-tradetab="trades" class="trade-sub min-h-[44px] sm:min-h-0 px-3 sm:px-5 py-2 rounded-lg text-sm font-extrabold cursor-pointer whitespace-nowrap">Trade Log</button>
       </div>
     </div>
 
@@ -3493,6 +3505,9 @@
             ids,
             res: (r.reserve || []).map(sid => sleeperIdToPid.get(String(sid))).filter(x => x !== undefined),   // IR slot
             tx: (r.taxi || []).map(sid => sleeperIdToPid.get(String(sid))).filter(x => x !== undefined),
+            // (Dec 9 Scout audit S-01) players filling roster spots, counted from Sleeper's own list (reserve and taxi out).
+            // ids / res / tx keep only valued players, so kickers, defenses and unvalued players were missing from the count.
+            nAct: (r.players || []).filter(sid => !(r.reserve || []).includes(sid) && !(r.taxi || []).includes(sid)).length,
             pk: []
           };
         });
@@ -5397,6 +5412,18 @@
     // only that owner's assets (the other side becomes yours if it was empty or the same team). If the side already has
     // a different team's assets, the player is added anyway and the team is kept: mixing is allowed, and the team
     // dropdowns stay free to change by hand.
+    // (Dec 9 Trades audit T-01) a player on a side whose team doesn't roster him: the lineup, roster-spot, playoff-odds and
+    // "for you" reads assume each side sends its own players, so they are left out and the card says why. Picks skipped.
+    function calcOwnMismatch() {
+      if (!owners.length) return [];
+      const who = chartOwners(), out = [];
+      [['A', st.tA, st.A], ['B', st.tB, st.B]].forEach(([sd, t, L]) => {
+        if (!t || !T[t]) return;
+        L.forEach(x => { const p = P[x.id]; if (!p || p.pick) return; if (!who(x.id).includes(t)) out.push([sd, p.name, T[t].n]); });
+      });
+      return out;
+    }
+    const calcOwnNote = mm => `<div class="text-xs font-semibold text-amber-700 dark:text-amber-300">${mm.slice(0, 2).map(([sd, n, tn]) => `Side ${sd} holds ${esc(n)}, who isn't on ${esc(tn)}.`).join(' ')}${mm.length > 2 ? ` (+${mm.length - 2} more)` : ''} Lineup, roster and playoff reads are off until each side holds only its team's players.</div>`;
     function calcSearchAdd(side, id) {
       const p = P[id];
       if (!p) return;
@@ -5408,12 +5435,14 @@
       const sideFits = list.every(x => { const ww = who ? who(x.id) : []; return !ww.length || ww.includes(o); });   // a generic pick several teams own doesn't block
       // your own player on the side opposite yours: swap the two teams, but only while your side is still empty
       const swapMine = o === ME && st[otherK] === ME && !otherList.length;
-      if (o && T[o] && st[tk] !== o && (o !== ME || st[otherK] !== ME || swapMine) && sideFits) {
+      // (Dec 9 Trades audit T-01) a team already holding assets on the other side stays there: this side doesn't take it
+      const takenOther = st[otherK] === o && otherList.length > 0;
+      if (o && T[o] && st[tk] !== o && (o !== ME || st[otherK] !== ME || swapMine) && sideFits && !takenOther) {
         const was = st[tk];
         st[tk] = o;
         if (swapMine) st[otherK] = was;
-        // the other side becomes yours when it's unset, was this same team, or is the untouched default (no assets yet)
-        else if (o !== ME && (!st[otherK] || st[otherK] === o || !otherList.length) && T[ME]) st[otherK] = ME;
+        // the other side becomes yours when it's unset or still empty (a side with assets keeps its team)
+        else if (o !== ME && (!st[otherK] || !otherList.length) && T[ME]) st[otherK] = ME;
         addAssetToSide(side, id, via);
         calcToast(`Added ${p.name}; Side ${side} is now ${T[o].n}`);
         return;
@@ -5598,7 +5627,9 @@
       }
 
       // Starting Lineup Impact + league positional ranks before/after (if both teams selected)
-      if (st.tA && st.tB && T[st.tA] && T[st.tB] && st.tA !== st.tB) {
+      const ownMM = calcOwnMismatch();
+      if (ownMM.length && st.tA && st.tB && T[st.tA] && T[st.tB]) { lineupBox.classList.remove('hidden'); lineupBox.innerHTML = calcOwnNote(ownMM); }
+      else if (st.tA && st.tB && T[st.tA] && T[st.tB] && st.tA !== st.tB) {
         const sendAIds = new Set(st.A.filter(x => !P[x.id]?.pick).map(x => x.id));
         const sendBIds = new Set(st.B.filter(x => !P[x.id]?.pick).map(x => x.id));
         const preA = solveLineup(T[st.tA].ids).total;
@@ -5661,7 +5692,7 @@
       if (!dry && !HISTORY_TRIED) loadHistory().then(() => { if (HISTORY && st.A.length && st.B.length) renderTradeTake(nA, nB, ...(e => [e.gradeA ?? e.effA, e.gradeB ?? e.effB])(evalTrade(st.A, st.B))); });
       const sides = ['A', 'B'], other = x => x === 'A' ? 'B' : 'A';
       const nm = { A: nA, B: nB }, key = { A: st.tA, B: st.tB }, list = { A: st.A, B: st.B };
-      const teams = !!(st.tA && st.tB && T[st.tA] && T[st.tB] && st.tA !== st.tB);
+      const teams = !!(st.tA && st.tB && T[st.tA] && T[st.tB] && st.tA !== st.tB) && !calcOwnMismatch().length;   // (Dec 9, T-01)
       const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
       const maxT = Math.max(totA, totB, 1);
       const val = { A: (totB - totA) / maxT * 100, B: (totA - totB) / maxT * 100 };   // % value gained (received − sent)
@@ -5775,7 +5806,7 @@
           // roster spots: on uneven deals, who gets cut and who actually starts
           const net = inPl.length - outPl.length, t = T[k];
           if (net > 0 && activeLeague.rosterCap) {
-            const active = (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
+            const active = t.nAct != null ? t.nAct : (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
             const open = Math.max(0, activeLeague.rosterCap - active), cuts = Math.max(0, net - open);
             if (cuts) {
               const pool = benchCutOrder(k, ctx.afterIds[k], archMode(A0), inPl.map(p => p.id)).slice(0, cuts);
@@ -5786,7 +5817,7 @@
           // the mirror: sending more players than you get back opens roster spots, worth the best free agents
           // you'd add with them (only when the roster is full today; with open spots you could add them anyway)
           if (net < 0 && activeLeague.rosterCap) {
-            const active = (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
+            const active = t.nAct != null ? t.nAct : (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
             const open = Math.max(0, activeLeague.rosterCap - active);
             if (open === 0) {
               const fas = topFreeAgents(A0, -net);
@@ -6304,7 +6335,9 @@
         // Phones: before → after on one line, the change under it, so all three columns fit at 375–390px
         return `<td class="py-1 px-0.5 sm:px-1.5 text-center tabular-nums leading-tight sm:whitespace-nowrap ${muted ? 'opacity-60' : ''}"><span class="whitespace-nowrap">${Math.round(c.before)}%<span class="mx-0.5 sm:mx-1">→</span><strong>${Math.round(c.after)}%</strong></span><span class="block sm:inline sm:ml-1 ${cls} font-bold">${Math.abs(d) < 0.5 ? '±0' : (d > 0 ? '+' : '') + d.toFixed(1)}</span></td>`;
       };
-      const row = r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span>${r.key === ME ? '<span class="sm:ml-1 text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>
+      // (Dec 9 Trades audit T-08) out in every one of the 2,000 seasons, before and after: one line instead of 0% → 0% ±0
+      const outAll = r => r.po.before === 0 && r.po.after === 0;
+      const row = r => outAll(r) ? `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span></td><td colspan="${m.byes ? 3 : 2}" class="py-1 px-0.5 sm:px-1.5 text-center text-[#5d6672] dark:text-[#98a2ae]">Out in every simulation, before and after</td></tr>` : `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="py-1 pr-1 sm:pr-2 font-semibold"><span class="block max-w-[5.5rem] sm:max-w-none truncate sm:inline" title="${esc(T[r.key].n)}">${esc(T[r.key].n)}</span>${r.key === ME ? '<span class="sm:ml-1 text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>
         ${cell(r.po, r.po.before >= 95 && r.po.after >= 95)}${m.byes ? cell(r.bye) : ''}${cell(r.title)}</tr>`;
       return `<div class="pt-1">
         <div class="font-bold mb-1">Playoff odds before → after</div>
@@ -7649,7 +7682,7 @@
       if (!t || !owners.length) { el.classList.add('hidden'); return; }
       const res = new Set(t.res || []), tx = new Set(t.tx || []);
       const active = (t.ids || []).filter(id => !res.has(id) && !tx.has(id));
-      const open = activeLeague.rosterCap ? activeLeague.rosterCap - active.length : null;
+      const open = activeLeague.rosterCap ? activeLeague.rosterCap - (t.nAct != null ? t.nAct : active.length) : null;   // (Dec 9, S-01)
       const low = benchCutOrder(ME, t.ids || [], mode)[0];
       const irOpen = irOpenSlots(ME);
       const lbl = { compete: 'lowest value now or long-term', rebuild: 'lowest value in 2 years', balanced: 'lowest dynasty value' }[mode];
@@ -9999,6 +10032,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 9', 'Trades, audit fixes. Adding a second player from the same team to the other side no longer relabels the first side as yours: a side that holds a player its team doesn\'t roster now says so, and the lineup, roster and playoff reads stay off until it\'s fixed. Roster spots are counted from Sleeper\'s own roster (kickers, defenses and unvalued players included), so Waivers and the trade card no longer see open spots on a full roster. The Trade Log\'s count names its time window ("26 trades in the last 30 days"), and the log no longer publishes Sleeper league ids or trade ids (the crawler keeps its league list privately). One set of names for the three views (Trade Calc, Trade Chart, Trade Log); a team out of the playoffs in every simulated season reads that way instead of 0% → 0%; 44 px tap targets on phones for the header pills and the Trades views.'],
       ['Dec 9', 'Weekly Report, audit fixes. The next Tuesday build no longer stops on the QBs who sat as rookies (their live odds now start from their pre-draft odds, labelled so); without this fix no new edition would have come out. The column\'s subtitle counts every riser and faller (52 and 53 this week), not the 15 it shows. An edition keeps the odds it was built with, so last week\'s doesn\'t pick up games from the week after. Injured movers show their Sleeper status and no points plan or starter odds when on IR or Out; a player\'s own tag from the column now sits beside his name on the running hot and cold lists; older editions say their hot / cold tags were reversed on Dec 8. The fold says the column is automatic, that the role score is the last-3-games version, and which weeks were graded. Team trends say "season", Rams are LAR, the frame no longer flickers or shows a second scrollbar on desktop, names and the roster filter are 44 px on phones, owners match by position, and the header says the injury list is as of the build. The column step runs only after a new edition is written.'],
       ['Dec 9', 'How it works, audit fixes. Report card: Prospect Models are now graded live against plain draft order (the models lead it by about 0.00–0.02 AUC, so "Edges draft order"; the old lines compared them with a fitted pick-only model, which made the gain look bigger), and Profile Buckets says the same. Weekly Report starter odds show the simple baseline they match (season PPG alone), Weekly projections read "Edges Sleeper", the Hold read uses age curves that never saw the test season (58% · 61%, was 59% · 64%), Role Forecast shows its average misses, the Year 2–3 card says its AUC pools all classes and what it predicts, and finish ranges note that top-24 odds of 90%+ ran about 10 points high. New Strategy call rule and badges (C: / R:, plus FAIR / SLIGHT EDGE / LOPSIDED, QB types, thin, ▲); badge chips in the colors the site uses. The KTC vs FC spread rule matches the code (1,000+ on either source). Search covers everything a card shows, plus updates, limits and Show the math. The changelog keeps its order into January; the Stats chip shows when this page opens first; Classic\'s short version, limits and coming-up list match the New look. Rookies: a season just under any table mark (15.96 at 16+) no longer counts at it.'],
       ['Dec 9', 'Player card, audit fixes. Back on a phone now closes the card instead of leaving the site. Year 2 players whose odds aren\'t live yet (before Game 4, TE Game 8, or before the season) no longer read "not this season": the card says this season counts and the number is held at his end-of-rookie-year odds. Rookies with 5 or fewer games get an "early read" line and a faded number. A young player who already hit his mark says so above his odds. The tier panel says "N of M hit" and "Not yet graded"; the Outlook PPG says its scoring; the Value range buttons are full size; the QB comps line mentions size. How it works: the Year 2–3 report card now includes RB (0.79).'],

@@ -337,7 +337,7 @@
     flex-shrink: 0;
   }
   html.nl .q2mode button {
-    min-height: 38px;
+    min-height: 44px;   /* (Dec 9 Trades audit T-04) was 38 */
     padding: 6px 12px;
     border: 0;
     border-radius: 9px;
@@ -928,7 +928,7 @@
   <div class="count" id="count"></div>
   <div id="list"></div>
   <div class="paging"><button type="button" id="more" hidden>Show more</button> <button type="button" id="older" hidden>Load an older month</button></div>
-  <div class="foot">Completed trades from public Sleeper dynasty leagues, read once a day. A log, not a value: no usernames or league names are stored. Picks show the draft year and round only. <a class="back" href="./index.html">Back to the hub</a></div>
+  <div class="foot">Completed trades from public Sleeper dynasty leagues, read once a day. A log, not a value: no usernames, league names, league ids or Sleeper trade ids are published. Picks show the draft year and round only. <a class="back" href="./index.html">Back to the hub</a></div>
 </main>
 <div id="filterSheet" class="sheet-backdrop" role="dialog" aria-modal="true" aria-label="Filter trades" hidden>
   <div class="sheet-panel">
@@ -1069,16 +1069,20 @@
     const alt = two && !out.length && mode === 'versus' ? pool.filter(r => pairMatch(r, t1, t2, 'same')).length : 0;   // all on one side
     const cls = a => (hitOf(a, t1) ? ' hit' : hitOf(a, t2) ? ' hit2' : '');
     const n = out.length, more = n > show ? `, showing the newest ${show}` : '', s = n === 1 ? '' : 's';
+    // (Dec 9 Trades audit T-03) the count names its time window, and with a window on, how many the loaded months hold
+    const hits = L => (two ? L.filter(r => pairMatch(r, t1, t2, mode)) : one.length ? L.filter(r => r.sides.some(s2 => s2.some(a => hitOf(a, one)))) : L);
+    const allN = f.days ? hits(ROWS.filter(r => passes(r, { ...f, days: 0 }, now))).length : n;
+    const win = f.days ? ` in the last ${f.days} days` : '', winAll = f.days && allN > n ? ` (${allN.toLocaleString()} in all loaded months)` : '';
     const n1 = shown(raw1), n2 = shown(raw2), single = shown(t1.length ? raw1 : raw2);
     if (!ROWS.length) $('count').textContent = '';
     else if (nl) {
       const N = `<strong class="mono">${n.toLocaleString()}</strong>`;
       const end = more ? `${more}.` : (two ? (/\.$/.test(n2) ? '' : '.') : '.');
-      $('count').innerHTML = `<span>${two ? (mode === 'versus' ? `${N} trade${s}: <strong>${esc(n1)}</strong> for <strong>${esc(n2)}</strong>` : `${N} trade${s} with both <strong>${esc(n1)}</strong> and <strong>${esc(n2)}</strong>`)
-        : one.length ? `${N} trade${s} match${n === 1 ? 'es' : ''} “<strong>${esc(single)}</strong>”` : `${N} trade${s} match${n === 1 ? 'es' : ''}`}${end}</span>`;
+      $('count').innerHTML = `<span>${two ? (mode === 'versus' ? `${N} trade${s}${win}: <strong>${esc(n1)}</strong> for <strong>${esc(n2)}</strong>` : `${N} trade${s}${win} with both <strong>${esc(n1)}</strong> and <strong>${esc(n2)}</strong>`)
+        : one.length ? `${N} trade${s}${win} match${n === 1 ? 'es' : ''} “<strong>${esc(single)}</strong>”` : `${N} trade${s}${win} match${n === 1 ? 'es' : ''}`}${winAll}${end}</span>`;
     } else {
-      $('count').textContent = two ? dot(`${n.toLocaleString()} trade${s}${mode === 'versus' ? `: ${n1} for ${n2}` : ` with both ${n1} and ${n2}`}${more}`)
-        : `${n.toLocaleString()} trade${s} match${n === 1 ? 'es' : ''}${more}.`;
+      $('count').textContent = two ? dot(`${n.toLocaleString()} trade${s}${win}${mode === 'versus' ? `: ${n1} for ${n2}` : ` with both ${n1} and ${n2}`}${winAll}${more}`)
+        : `${n.toLocaleString()} trade${s}${win} match${n === 1 ? 'es' : ''}${winAll}${more}.`;
     }
     const card = nl ? cardNew : cardClassic;
     $('list').innerHTML = n ? out.slice(0, show).map(r => card(r, cls)).join('')

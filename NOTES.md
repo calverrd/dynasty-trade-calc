@@ -142,13 +142,16 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
 
 - **Sources:** KTC, FantasyCalc (FC) or Blend (`w`% KTC).
   - FC is mapped onto KTC's scale with a quantile map.
-  - FC TEs are raised by KTC's TE-premium ratio.
+  - FC TEs get FantasyCalc's own flat TE premium (×1.149 at 0.5 TEP, ×1.29 at 1.0; checked Dec 1 against FC's tep1 /
+    tep2 cache files), applied to the `none` files (Dec 9, Trades audit T-09: this line used to say KTC's ratio).
   - The KTC TE tier is chosen from the league's `bonus_rec_te`.
 - **Value adjustment** (the "stud premium") matches KTC's calculator exactly on reference trades:
   - Formula: `ktcRaw(p,t,v) = p·(0.09356 + 0.27519(p/t)^1.3 + 0.07029(p/(v+2000))^1.28)`.
   - It's solved with bisection and added to the side with the bigger raw total.
   - The slider runs 0–1.5×, default 1.00 = KTC.
   - Reference checks: 9999 vs 8804 → add 4501; 9999 vs 5624+5101 → VA +6863, add 6138; 5624 vs 5101 → add 2159.
+    The "add" numbers match KTC exactly; the second trade's value adjustment itself is 6863.72, which the page rounds to
+    6,864 where KTC shows +6863 (KTC drops the decimals). One point, display only (Dec 9, Trades audit T-06).
 - **Fair:** within ±5% of the bigger side by default (slider).
 - **Offer check:** grades the trade under KTC, FC and Blend at once.
   - Red: any source says you lose.
@@ -168,7 +171,7 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
     - Points per Win Now: only above-replacement scoring moves with lineup value. The slope is fit per league (team PPG on Win Now) and clamped to 30–50% of mean / average Win Now; it's used in both the baseline lineup term and the trade change. Apes, Nov 25: 47% (r = 0.90), about 2.2 points a week per 1,000 Win Now (the first version used 100%, 4.8 points, which was too steep).
     - A trade moves a team's mean by that slope × the change in its best this-season lineup (FantasyCalc redraft values, picks 0). Past points per game were scored by the old roster, so mu' = w·(PPG + Δ) + (1 − w)·(lineup term + Δ) = mu + Δ.
     - Bracket: standard seeding with byes for the top seeds (6 teams → 2 byes, 12 → 4); `playoff_seed_type` 1 re-seeds each round (confirmed on Apes' 2025 bracket: seed 1 played seed 6 in round 2); round length is `playoff_round_type` (`playoff_type` is the losers-bracket style): 0 = one week (both leagues; DDD's 2025 bracket ran 3 one-week rounds), 1 = two-week final and 2 = two-week rounds are assumptions; each week of a two-week round gets its own draw; higher seed wins ties. Hidden once the regular season is over (live bracket odds are a separate item).
-- **FantasyCalc input:** `fcFromCache` turns `data/fc/fc-{1qb|sf}-ppr{0|05|1}-none.json` back into FC's row shape for the sync code. The sync pill's tooltip shows the cache time.
+- **FantasyCalc input:** `fcFromCache` turns `data/fc/fc-{1qb|sf}-ppr{0|05|1}-none.json` back into FC's row shape for the sync code (the cache also holds FC's `-tep1` / `-tep2` files; index.html reads `-none` and applies the flat premium itself). The sync pill's tooltip shows the cache time.
 - **Trend graphs:** follow the selected source once FC history has 2+ days; until then they show KTC. Blend history reuses today's FC→KTC map (an approximation).
 
 ## 6. Rookie-tab model (validated)
@@ -254,6 +257,18 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **Before pushing,** check the KTC reference trades in section 5 still match.
 
 ## 8. Open items
+
+- **Trade log privacy (Dec 9, Trades audit T-02, owner's call: keep it private).** The crawler's league list (Sleeper
+  league ids: each returns that league's name, managers and rosters from Sleeper's public API) moved out of
+  data/trades/ into crawler state ($TRADE_STATE, default .trade-state/leagues.json), kept between runs in the Actions
+  cache (actions/cache restore + save, a new key per run, the newest restored). The first run after the change reads the
+  old data/trades/leagues.json, writes the state and deletes the published copy. Each trade's Sleeper transaction id is
+  stored as a one-way code ("h" + 15 hex of sha-256 over "dtc-trade-log:" + id); old month files are converted on
+  that run, duplicates dropped. Git history still holds the old leagues.json and ids: removing them would mean a
+  history rewrite, which the web-upload push can't do. If the cache is ever lost the crawler re-finds leagues from
+  SEEDS; the codes keep it from logging a trade twice.
+- **Roster spots (Dec 9, Scout audit S-01).** T[key].nAct = Sleeper's own players list minus reserve and taxi. The
+  Waivers line and the trade card's cut check use it; ids / res / tx only hold valued players (no K, DEF or unvalued).
 
 - **Weekly Report edition rules (Dec 9, report audit W-01 / W-03 / W-12).** build_report.py: QBs who sat as rookies have
   `now` = null in rookie-y2.json; their live row uses the pre-draft odds as "was" and carries `sat: 1`. Once an edition
