@@ -22,7 +22,7 @@ What it says, and why (the rates quoted are the edition's own graded numbers, 20
    or INJURY when Sleeper lists him.
  - A riser and a faller on the same team and position share one takeaway.
  - Running hot (most points over workload) -> HOLD: his points likely dip, but values of players running hot kept rising,
-   so it is not a dynasty sell. Running cold on a big workload -> SELL: the points rebound is small and their values kept
+   so it is not a dynasty sell. Running cold on a big workload -> SELL-LEAN (Dec 9; was SELL): the points rebound is small and their values kept
    sliding. (Until Dec 8 2026 these were SELL HIGH and BUY; the value grading reversed both.)
  - Rookie or Year 2-3 hit odds that moved a lot -> a dynasty line on that player.
  - Starter odds for each featured mover: the chance he scores like a top-24 RB / WR (top-12 TE) over the next five weeks,
@@ -314,7 +314,7 @@ def main():
               f"of the gap and {C.pc(G['cold_more'])} scored more from here, so don't count on a bounce."]
         if V: cp.append(f"The market doesn't wait for one either: on {V['seasons']}, their trade values kept sliding, {C.pc(abs(V['cold_6w']))} behind similar players "
                         f"over the next six weeks. Don't buy the dip; if he's yours, sell while the workload still props up his price.")
-        tag_c = "SELL" if V else "WATCH"
+        tag_c = "SELL-LEAN" if V else "WATCH"   # (Dec 9 Scout audit S-08) one word with Scout: a lean, not a hard sell
         takes.append(dict(h=f"{n_}'s points are lagging his workload", tag=tag_c, who=[n_], p=cp))
         C.used.add(str(g)); notes[n_] = dict(tag=tag_c, t=f"Takeaway {len(takes)}. {a_n(C.n(xfp)).capitalize()} {C.n(xfp)}-point workload, {C.n(fp)} points a game."); seen.add(n_)
     # role score moved but the workload went the other way: the points moved it (a hot or cold stretch), say so
@@ -362,7 +362,7 @@ def main():
     names = " ".join(set([t2 for t in takes for t2 in t["who"]] + list(notes)))
     bad = [t for t in re.findall(r"\d+(?:\.\d+)?", text) if t not in C.used and t not in re.findall(r"\d+", names)]
     if bad: sys.exit(f"self-check failed, numbers not from the data: {sorted(set(bad))}; no column written")
-    tags = {"UPGRADE", "DOWNGRADE", "SELL HIGH", "SELL", "BUY", "HOLD", "WATCH", "INJURY"}
+    tags = {"UPGRADE", "DOWNGRADE", "SELL HIGH", "SELL", "SELL-LEAN", "BUY", "HOLD", "WATCH", "INJURY"}
     assert all(t["tag"] in tags for t in takes) and all(v["tag"] in tags for v in notes.values())
     tmp = art_path + ".tmp"
     with open(tmp, "w") as f: json.dump(art, f, ensure_ascii=False, separators=(",", ":"))
