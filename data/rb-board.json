@@ -7,27 +7,32 @@
   {
    "name": "Jadan Baugh",
    "rank": 14,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 1
   },
   {
    "name": "J'Koby Williams",
    "rank": 196,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 18
   },
   {
    "name": "Wayshawn Parker",
    "rank": 106,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 7
   },
   {
    "name": "Ahmad Hardy",
    "rank": 52,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 3
   },
   {
    "name": "Kewan Lacy",
    "rank": 49,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 2
   },
   {
    "name": "Jahiem White",
@@ -36,12 +41,14 @@
   {
    "name": "Dylan Riley",
    "rank": 171,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 14
   },
   {
    "name": "Antwan Raymond",
    "rank": 138,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 11
   },
   {
    "name": "Turbo Richard",
@@ -50,7 +57,8 @@
   {
    "name": "Isaac Brown",
    "rank": 93,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 6
   },
   {
    "name": "Cameron Dickey",
@@ -71,7 +79,8 @@
   {
    "name": "Cam Cook",
    "rank": 188,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 17
   },
   {
    "name": "Chauncey Bowens",
@@ -80,12 +89,14 @@
   {
    "name": "DeSean Bishop",
    "rank": 157,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 12
   },
   {
    "name": "Wayne Knight",
    "rank": 175,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 15
   },
   {
    "name": "Rodney Fields Jr",
@@ -94,32 +105,38 @@
   {
    "name": "Mark Fletcher Jr",
    "rank": 129,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 8
   },
   {
    "name": "Fluff Bothwell",
    "rank": 224,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 20
   },
   {
    "name": "Nate Frazier",
    "rank": 86,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 4
   },
   {
    "name": "Justice Haynes",
    "rank": 134,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 10
   },
   {
    "name": "LJ Martin",
    "rank": 91,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 5
   },
   {
    "name": "Jamal Roberts",
    "rank": 184,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 16
   },
   {
    "name": "Adam Mohammed",
@@ -140,7 +157,8 @@
   {
    "name": "Daylan Smothers",
    "rank": 169,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 13
   },
   {
    "name": "Kendrick Raphael",
@@ -249,7 +267,8 @@
   {
    "name": "Raleek Brown",
    "rank": 132,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 9
   },
   {
    "name": "Tre Wisner",
@@ -266,7 +285,8 @@
   {
    "name": "Keyjuan Brown",
    "rank": 216,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 19
   },
   {
    "name": "Malachi Hosley",

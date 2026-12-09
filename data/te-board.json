@@ -7,7 +7,8 @@
   {
    "name": "Trey'Dez Green",
    "rank": 26,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 1
   },
   {
    "name": "Luke Dehnicke",
@@ -16,7 +17,8 @@
   {
    "name": "DJ Vonnahme",
    "rank": 139,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 5
   },
   {
    "name": "Kari Ashley",
@@ -25,7 +27,8 @@
   {
    "name": "Luke Reynolds",
    "rank": 55,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 3
   },
   {
    "name": "Patrick Overmyer",
@@ -42,7 +45,8 @@
   {
    "name": "Willie Rodriguez",
    "rank": 167,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 6
   },
   {
    "name": "Hogan Hansen",
@@ -59,7 +63,8 @@
   {
    "name": "Jamari Johnson",
    "rank": 32,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 2
   },
   {
    "name": "Cade Keith",
@@ -72,7 +77,8 @@
   {
    "name": "Benjamin Brahmer",
    "rank": 201,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 10
   },
   {
    "name": "Jacob Harris",
@@ -81,7 +87,8 @@
   {
    "name": "Peter Clarke",
    "rank": 174,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 8
   },
   {
    "name": "Elija Lofton",
@@ -94,7 +101,8 @@
   {
    "name": "Terrance Carter",
    "rank": 131,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 4
   },
   {
    "name": "Hunter Tipton",
@@ -147,7 +155,8 @@
   {
    "name": "Lawson Luckie",
    "rank": 172,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 7
   },
   {
    "name": "Dorian Fleming",
@@ -164,7 +173,8 @@
   {
    "name": "Jeremiah Hasley",
    "rank": 235,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 11
   },
   {
    "name": "Luke Harpring",
@@ -193,6 +203,18 @@
   {
    "name": "Juice Vereen",
    "rank": null
+  },
+  {
+   "name": "Andrew Rappleyea",
+   "rank": 190,
+   "rank_src": "consensus",
+   "posrank": 9
+  },
+  {
+   "name": "Rocky Beers",
+   "rank": 249,
+   "rank_src": "consensus",
+   "posrank": 12
   }
  ]
 }

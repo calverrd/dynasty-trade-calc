@@ -7,47 +7,56 @@
   {
    "name": "Jeremiah Smith",
    "rank": 1,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 1
   },
   {
    "name": "Charlie Becker",
    "rank": 5,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 2
   },
   {
    "name": "KJ Duff",
    "rank": 42,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 6
   },
   {
    "name": "Wyatt Young",
    "rank": 63,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 9
   },
   {
    "name": "Nick Marsh",
    "rank": 17,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 3
   },
   {
    "name": "Ryan Wingo",
    "rank": 77,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 11
   },
   {
    "name": "Ryan Coleman-Williams",
    "rank": 60,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 8
   },
   {
    "name": "Mario Craver",
    "rank": 92,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 14
   },
   {
    "name": "Mike Matthews",
    "rank": 144,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 22
   },
   {
    "name": "Jeremiah McClellan",
@@ -56,7 +65,8 @@
   {
    "name": "Cam Coleman",
    "rank": 24,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 4
   },
   {
    "name": "Danny Scudero",
@@ -81,12 +91,14 @@
   {
    "name": "Bryant Wesco Jr",
    "rank": 79,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 12
   },
   {
    "name": "Amare Thomas",
    "rank": 83,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 13
   },
   {
    "name": "Cade Wolford",
@@ -95,7 +107,8 @@
   {
    "name": "Jordan Faison",
    "rank": 128,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 18
   },
   {
    "name": "Joseph Williams",
@@ -108,17 +121,20 @@
   {
    "name": "Braylon Staley",
    "rank": 244,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 32
   },
   {
    "name": "Griffin Wilde",
    "rank": 165,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 26
   },
   {
    "name": "Carlos Hernandez",
    "rank": 156,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 25
   },
   {
    "name": "Anthony Evans III",
@@ -151,7 +167,8 @@
   {
    "name": "Deuce Alexander",
    "rank": 68,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 10
   },
   {
    "name": "Micah Gilbert",
@@ -160,12 +177,14 @@
   {
    "name": "Tre Richardson",
    "rank": 142,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 21
   },
   {
    "name": "Jackson Harris",
    "rank": 34,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 5
   },
   {
    "name": "Malcolm Simmons",
@@ -178,7 +197,8 @@
   {
    "name": "Junior Sherrill",
    "rank": 99,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 15
   },
   {
    "name": "Keshaun Singleton",
@@ -187,7 +207,8 @@
   {
    "name": "TJ Moore",
    "rank": 145,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 23
   },
   {
    "name": "Jacory Barney Jr",
@@ -196,7 +217,8 @@
   {
    "name": "Duce Robinson",
    "rank": 135,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 20
   },
   {
    "name": "Sean Wilson",
@@ -205,7 +227,8 @@
   {
    "name": "Que'Sean Brown",
    "rank": 243,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 31
   },
   {
    "name": "Beau Sparks",
@@ -218,7 +241,8 @@
   {
    "name": "Kenny Johnson",
    "rank": 253,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 33
   },
   {
    "name": "Micahi Danzy",
@@ -235,7 +259,8 @@
   {
    "name": "Reed Harris",
    "rank": 46,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 7
   },
   {
    "name": "Tre Brown III",
@@ -244,7 +269,8 @@
   {
    "name": "Devin McCuin",
    "rank": 222,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 29
   },
   {
    "name": "Yamir Knight",
@@ -277,12 +303,14 @@
   {
    "name": "Omarion Miller",
    "rank": 118,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 16
   },
   {
    "name": "Isaiah Sategna III",
    "rank": 166,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 27
   },
   {
    "name": "Braden Pegan",
@@ -303,7 +331,8 @@
   {
    "name": "Ian Strong",
    "rank": 210,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 28
   },
   {
    "name": "Micah Hudson",
@@ -312,12 +341,14 @@
   {
    "name": "DeAndre Moore Jr",
    "rank": 257,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 34
   },
   {
    "name": "Cooper Barkate",
    "rank": 119,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 17
   },
   {
    "name": "Chauncy Cobb",
@@ -330,7 +361,8 @@
   {
    "name": "Nyck Harbor",
    "rank": 146,
-   "rank_src": "consensus"
+   "rank_src": "consensus",
+   "posrank": 24
   },
   {
    "name": "Parker Livingstone",
@@ -355,6 +387,24 @@
   {
    "name": "Eugene Wilson III",
    "rank": null
+  },
+  {
+   "name": "Chris Marshall",
+   "rank": 130,
+   "rank_src": "consensus",
+   "posrank": 19
+  },
+  {
+   "name": "Eric Singleton",
+   "rank": 241,
+   "rank_src": "consensus",
+   "posrank": 30
+  },
+  {
+   "name": "Evan Stewart",
+   "rank": 260,
+   "rank_src": "consensus",
+   "posrank": 35
   }
  ]
 }
