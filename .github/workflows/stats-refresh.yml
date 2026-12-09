@@ -169,8 +169,11 @@ jobs:
       # The written column (*.article.json): scripts/report/write_column.py writes it from the edition just built (role
       # jumps and drops, running hot and cold, starter odds, Sleeper injury list). A column written by hand is never
       # replaced. If its self-check fails nothing is written and the tab shows the numbers alone.
+      # (Dec 9 audit W-12) only when the step above wrote an edition: otherwise it would rewrite last week's column from
+      # today's injury list while the edition under it stays as it was.
       - name: Write the Weekly Report column
         id: column
+        if: steps.report.outputs.wrote == 'true'
         continue-on-error: true
         run: python scripts/report/write_column.py .
 
