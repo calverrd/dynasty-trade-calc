@@ -24,7 +24,7 @@ import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression, Ridge
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wr_model import P, CACHE, NFLV, TIERS, norm, csv  # noqa: E402
+from wr_model import P, CACHE, NFLV, TIERS, norm, csv, class_ranks  # noqa: E402
 
 # TE: four tiers (smaller sample, as in JJ's TE table), cut on P(12+)
 TE_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", min=25, max=50), dict(name="Upside", min=10, max=25),
@@ -271,10 +271,11 @@ def build(pos, ds, drafted):
             ranked = sorted([r for r in board["players"] if r.get("rank")], key=lambda r: r["rank"])
             rest = [r for r in board["players"] if not r.get("rank")]
             prev = 0
+            cr = class_ranks(ranked, rest)   # (Dec 9 audit PD-01) the board's position rank, not the count of our rows
             for i, r in enumerate(ranked + rest):
                 ep = float(r["rank"]) if r.get("rank") else max(lad[i] if i < len(lad) else UNDRAFTED, prev + 1)
                 ep = min(ep, UNDRAFTED); prev = ep
-                rows.append(dict(name=r["name"], pick=None, rd=None, ep=ep, class_rank=i + 1, bd=r.get("rank")))
+                rows.append(dict(name=r["name"], pick=None, rd=None, ep=ep, class_rank=cr[i], bd=r.get("rank")))
         rs = rec_share_current(C, [r["name"] for r in rows]) if "rs" in cfg["cols"] else {}
         ms = te_yard_share(C, [r["name"] for r in rows]) if pos == "TE" else {}
         cw = combine_wt(C, [r["name"] for r in rows]) if pos == "TE" else {}

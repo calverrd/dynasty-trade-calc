@@ -7,6 +7,9 @@ Names that the big board carries but our board files do not are listed, not adde
 his college production before the models can score him, and a nickname the board uses ("Hollywood Smothers"
 for Daylan Smothers) would otherwise look like a new player. ALIAS holds the ones already sorted out.
 
+Each ranked row also gets the board's own rank within his position ("posrank", Dec 9 audit PD-01). The models use it
+as the class rank, so a board player missing from our file no longer moves everyone behind him up one place.
+
 Every player follows the board unless he is pinned: give him "pin": true and his rank is left exactly as typed,
 and the run prints who is pinned so a frozen rank is never a surprise. Everyone else is updated when the
 consensus rank moves and cleared back to unranked (Pending) when he drops off the board. Before Dec 2026 a bare
@@ -31,6 +34,7 @@ ALIAS = {   # what the big board calls him -> what our board files call him
 MAX_RANK = 262
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
+POSRANK = {}
 
 
 def norm(s):   # prospects.html BOARD keys: lowercase names with spaces
@@ -47,6 +51,10 @@ def load_board():
         return {}, "", None
     d = json.load(open(f))
     board = {norm(p["n"]): p["rank"] for p in d.get("players", []) if p.get("rank") and p["rank"] <= MAX_RANK}
+    # (Dec 9 Prospects audit PD-01) the board's own rank within the position ("posrank"), so a class rank never moves
+    # up because a board player is missing from our file (the WR model's main input is that rank)
+    global POSRANK
+    POSRANK = {norm(p["n"]): p["posrank"] for p in d.get("players", []) if p.get("rank") and p["rank"] <= MAX_RANK and p.get("posrank")}
     deep = sum(1 for p in d.get("players", []) if (p.get("rank") or 0) > MAX_RANK)
     if deep:
         print(f"{deep} names ranked past {MAX_RANK} left unranked: deeper than any pick the models were trained on")
@@ -62,13 +70,15 @@ def main():
         return
     board.update({a: board[b] for a, b in ALIAS.items() if b in board})       # let our name find the board's nickname
     board.update({b: board[a] for a, b in ALIAS.items() if a in board and b not in board})
+    POSRANK.update({a: POSRANK[b] for a, b in ALIAS.items() if b in POSRANK})
+    POSRANK.update({b: POSRANK[a] for a, b in ALIAS.items() if a in POSRANK and b not in POSRANK})
     print(f"board: {len(board)} ranked names from {src}")
     date = (raw or {}).get("board_date", "")
     for pos in ["qb", "rb", "te", "wr"]:   # (Dec 2026 audit) WR too: two consensus WRs (#36, #91) sat unranked
         path = os.path.join(ROOT, "data", f"{pos}-board.json")
         b = json.load(open(path))
         lst = b.get("players") if "players" in b else b.get("wr", [])   # wr-board.json keeps its list under "wr"
-        added, cleared, pinned = [], [], []
+        added, cleared, pinned, moved = [], [], [], []
         for p in lst:
             r = board.get(norm(p.get("name")))
             if p.get("pin"):          # pinned by hand: the board never touches him, and the pin is printed so it is never silent
@@ -78,18 +88,25 @@ def main():
                 if int(r) != p.get("rank"):
                     p["rank"] = int(r); added.append(f"{p['name']} #{r}")
                 p["rank_src"] = "consensus"
+                pr = POSRANK.get(norm(p.get("name")))
+                if pr and pr != p.get("posrank"):
+                    p["posrank"] = int(pr); moved.append(f"{p['name']} {pos.upper()}{pr}")
+                elif not pr and "posrank" in p:
+                    p.pop("posrank"); moved.append(f"{p['name']} (no position rank)")
             elif p.get("rank") is not None:          # off the board now: back to unranked (Pending)
-                p["rank"] = None; p.pop("rank_src", None); cleared.append(p["name"])
+                p["rank"] = None; p.pop("rank_src", None); p.pop("posrank", None); cleared.append(p["name"])
         ranked = sum(1 for p in lst if p.get("rank"))
         # "updated" is what the models publish as current.board and the page shows as the board date, so it has to
         # move when the board does, even on a week when no rank changed
-        if added or cleared or (date and b.get("updated") != date):
+        if added or cleared or moved or (date and b.get("updated") != date):
             if date:
                 b["updated"] = date
             b["source"] = f"{src}; {pos.upper()}s not on it are Pending in the Prospect Models (no odds until ranked)"
             json.dump(b, open(path, "w"), indent=1, ensure_ascii=False, allow_nan=False)
             open(path, "a").write("\n")
         print(f"{pos}: {len(added)} ranks added / updated, {len(cleared)} cleared, dated {b.get('updated')} ({ranked} ranked of {len(lst)})" + (": " + ", ".join(added[:8]) if added else ""))
+        if moved:
+            print(f"     {len(moved)} position ranks set from the board: " + ", ".join(moved[:8]) + (f" (+{len(moved) - 8} more)" if len(moved) > 8 else ""))
         if pinned:
             print(f"     {len(pinned)} pinned by hand, left alone: " + ", ".join(pinned[:10]) + (f" (+{len(pinned) - 10} more)" if len(pinned) > 10 else ""))
         if raw:   # names the big board has that our file does not: a human call, never added automatically

@@ -81,6 +81,15 @@ def season_counts(first, last):
 
 
 # ---------------------------------------------------------------- current-class college features
+def class_ranks(ranked, rest):
+    """(Dec 9 Prospects audit PD-01) Class rank (position rank) for the current class: the board's own position rank
+    ("posrank", written by sync_boards.py) for a ranked row, so a board player missing from our file doesn't move
+    everyone behind him up one; else his place among our ranked rows. Unranked (Pending) rows follow, after both."""
+    out = [int(r["posrank"]) if r.get("posrank") else i + 1 for i, r in enumerate(ranked)]
+    k = max(out + [len(ranked)])
+    return out + [k + j + 1 for j in range(len(rest))]
+
+
 def current_class(season, names):
     """College features for board prospects: seasons season-6 .. season-1."""
     yrs = range(season - 6, season)
@@ -169,8 +178,9 @@ def main():
             ranked = [r for r in board["wr"] if r.get("rank")]
             ranked.sort(key=lambda r: r["rank"])
             rest = [r for r in board["wr"] if not r.get("rank")]
+            cr = class_ranks(ranked, rest)   # (Dec 9 audit PD-01) the board's position rank, not the count of our rows
             for i, r in enumerate(ranked + rest):
-                rows.append(dict(name=r["name"], pick=None, rd=None, class_rank=i + 1, bd=r.get("rank")))
+                rows.append(dict(name=r["name"], pick=None, rd=None, class_rank=cr[i], bd=r.get("rank")))
         for r in rows:
             f = cf.get(r["name"]) or cf.get(norm(r["name"])) or {}
             bo = f.get("bo")

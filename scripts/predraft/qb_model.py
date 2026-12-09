@@ -26,7 +26,7 @@ from datetime import date
 import numpy as np, pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wr_model import P, CACHE, NFLV, TIERS, norm, csv  # noqa: E402
+from wr_model import P, CACHE, NFLV, TIERS, norm, csv, class_ranks  # noqa: E402
 from rbte_model import UNDRAFTED  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 
@@ -217,10 +217,11 @@ def main():
             ranked = sorted([r for r in board["players"] if r.get("rank")], key=lambda r: r["rank"])
             rest = [r for r in board["players"] if not r.get("rank")]
             prev = 0
+            cr = class_ranks(ranked, rest)   # (Dec 9 audit PD-01) the board's position rank, not the count of our rows
             for i, r in enumerate(ranked + rest):
                 ep = float(r["rank"]) if r.get("rank") else max(lad[i] if i < len(lad) else UNDRAFTED, prev + 1)
                 ep = min(ep, UNDRAFTED); prev = ep
-                rows.append(dict(name=r["name"], pick=None, rd=None, ep=ep, class_rank=i + 1, bd=r.get("rank")))
+                rows.append(dict(name=r["name"], pick=None, rd=None, ep=ep, class_rank=cr[i], bd=r.get("rank")))
         cs = carry_share([(r["name"], C) for r in rows])
         for r in rows:
             r.update(yr=C, cs=cs.get((r["name"], C)), gsis=None, st="final" if done else "proj")
