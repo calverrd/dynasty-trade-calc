@@ -200,7 +200,8 @@ def main():
     for m in mov:   # Sleeper's status for every mover ("" when healthy), for the page and the column
         q = next((p for p in SK if p["n"] == m["n"] and p["pos"] == m["pos"] and p["rows"] and p["rows"][-1]["tm"] == m["tm"]), None)
         m["inj"] = inj.get(str((q or {}).get("sl") or ""), [""])[0]
-    up = sorted([m for m in mov if m["d"] >= 8 and not LONG_OUT.match(m["inj"])], key=lambda m: -m["d"])[:15]; down = sorted([m for m in mov if m["d"] <= -8], key=lambda m: m["d"])[:15]
+    up_all = [m for m in mov if m["d"] >= 8 and not LONG_OUT.match(m["inj"])]; down_all = [m for m in mov if m["d"] <= -8]
+    up = sorted(up_all, key=lambda m: -m["d"])[:15]; down = sorted(down_all, key=lambda m: m["d"])[:15]
     # --- odds ---
     y2 = json.load(open(os.path.join(ROOT, "data/rookie-y2.json"))); rook, live = [], []
     for pos, PP in y2["pos"].items():
@@ -209,11 +210,15 @@ def main():
                 v = [x for x in (q.get("v") or []) if x is not None]
                 if len(v) >= 2: rook.append(dict(n=q["n"], pos=pos, mark=PP["mark"], now=r1(q["now"]), last=r1(v[-2]), ago4=r1(v[-5]) if len(v) >= 5 else None, pd=r1(q.get("pd")), ppg=r1(q.get("ppg")), gp=q.get("gp")))
             if q.get("s2") is not None and q.get("s2_stage") in ("y2", "y3", "settled"):
-                live.append(dict(n=q["n"], pos=pos, mark=PP["mark"], yr=q["yr"], was=r1(q["now"]), now=r1(q["s2"]), stage=q["s2_stage"], ppg=r1(q.get("s2_ppg")), g=q.get("s2_g")))
+                # (Dec 9 audit W-01) QBs who sat as rookies have no end-of-rookie-year odds (now = null): their live number
+                # starts from the pre-draft odds, so that is the "was" (sat = 1 tells the page)
+                was, sat = (q["now"], 0) if q.get("now") is not None else (q.get("pd"), 1)
+                if was is None: continue
+                live.append(dict(n=q["n"], pos=pos, mark=PP["mark"], yr=q["yr"], was=r1(was), now=r1(q["s2"]), stage=q["s2_stage"], ppg=r1(q.get("s2_ppg")), g=q.get("s2_g"), **({"sat": 1} if sat else {})))
     rook_m = sorted([x for x in rook if x["ago4"] is not None and abs(x["now"] - x["ago4"]) >= 10], key=lambda x: -(x["now"] - x["ago4"]))
     live_m = sorted([x for x in live if abs(x["now"] - x["was"]) >= 25 and max(x["now"], x["was"]) >= 40], key=lambda x: -(x["now"] - x["was"]))
     out = dict(season=season, week=W + 1, recap=W, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), scoring="PPR", min_games=min_g,
-               xfp_week=xfp_week, xfp_season=xfp_season, cold=cold, hot=hot, up=up, down=down, rookies=rook_m, live=live_m, odds_through=y2.get("through"), graded=dict(GRADED, value=VALUE), keep=KEEP)
+               xfp_week=xfp_week, xfp_season=xfp_season, cold=cold, hot=hot, up=up, down=down, up_n=len(up_all), down_n=len(down_all), rookies=rook_m, live=live_m, odds_through=y2.get("through"), graded=dict(GRADED, value=VALUE), keep=KEEP)
     # --- play-by-play: goal-line and end-zone work, team trends ---
     pbp = os.path.join(RAW, f"play_by_play_{season}.csv.gz")
     if os.path.exists(pbp):
@@ -248,6 +253,15 @@ def main():
               f"The next run after the projections workflow publishes it (or pass --stale-ok)."); return
     rep = os.path.join(ROOT, "data/reports"); os.makedirs(rep, exist_ok=True); name = f"{season}-w{W + 1:02d}.json"
     old = os.path.join(rep, name)
+    # (Dec 9 audit W-03) once an edition has odds through its own recap week, reruns keep them: the Year 2 file's player
+    # rows pick up games from the week in progress (Thursday / Sunday) while its "through" still says the last finished
+    # week, so a later rerun of this edition would count games from after its recap week
+    if os.path.exists(old):
+        try:
+            prev = json.load(open(old))
+            if prev.get("recap") == W and prev.get("odds_through") is not None and prev["odds_through"] >= W and "rookies" in prev and "live" in prev:
+                out["rookies"], out["live"], out["odds_through"] = prev["rookies"], prev["live"], prev["odds_through"]
+        except Exception: pass
     if os.path.exists(old):                                                      # a rerun with nothing new leaves the file (and git) alone
         try:
             prev = json.load(open(old)); same = {k: v for k, v in prev.items() if k != "built"} == json.loads(json.dumps({k: v for k, v in out.items() if k != "built"}))
@@ -256,6 +270,8 @@ def main():
     tmp = os.path.join(rep, name + ".tmp")
     with open(tmp, "w") as f: json.dump(out, f, separators=(",", ":"), allow_nan=False)
     json.load(open(tmp)); os.replace(tmp, os.path.join(rep, name))
+    if os.environ.get("GITHUB_OUTPUT"):   # (Dec 9 audit W-12) the column step runs only after an edition is written
+        with open(os.environ["GITHUB_OUTPUT"], "a") as f: f.write("wrote=true\n")
     eds = sorted(f for f in os.listdir(rep) if f[:4].isdigit() and f.endswith(".json") and not f.endswith(".article.json"))
     idx = [dict(file=f, season=int(f[:4]), week=int(f[6:8]), article=os.path.exists(os.path.join(rep, f[:-5] + ".article.json"))) for f in eds]
     with open(os.path.join(rep, "index.json"), "w") as f: json.dump(dict(editions=sorted(idx, key=lambda e: (-e["season"], -e["week"]))), f, separators=(",", ":"))

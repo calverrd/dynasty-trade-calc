@@ -206,8 +206,8 @@ def main():
         out = []
         if z["off"]:
             out.append(f"One caution: in Week {C.n(z['w'], 0)}, his newest game, he had {late_bits(z)}. Risers whose newest game fell off like this kept "
-                       f"about {C.pc(L['off_kept'])} of their points jump ({C.pc(L['clean_kept'])} for the rest, {G.get('seasons', '2016-2025')}), and their trade values beat "
-                       f"similar players by only {C.pc(L['off_6w'])} over the next six weeks, against {C.pc(L['clean_6w'])} for the rest"
+                       f"about {C.pc(L['off_kept'])} of their points jump ({C.pc(L['clean_kept'])} for risers whose newest game held, {G.get('seasons', '2016-2025')}), and their trade values beat "
+                       f"similar players by only {C.pc(L['off_6w'])} over the next six weeks, against {C.pc(L['clean_6w'])} for those risers"
                        + (f" ({V['seasons']}, both halves)" if V else "") + ". Expect next already counts that game. Wait a game before you buy.")
         if z.get("back") and z["back"] != skip_back:
             out.append(f"{z['back']} played again in Week {C.n(z['w'], 0)}. Risers whose teammate came back like that kept about {C.pc(L['back_kept'])} of their points jump "
@@ -350,9 +350,11 @@ def main():
     if len(takes) < 2: print(f"only {len(takes)} takeaway(s) this week; no column written (the tab shows the numbers alone)"); return
     lead = [t["who"][0] for t in takes[:2]]
     title = f"Week {W} roles: {lead[0]} and {lead[1]} lead the moves"
-    dek = (f"{len(E.get('up') or [])} players' role scores jumped 8 or more over their last three games and {len(E.get('down') or [])} fell. "
+    # (Dec 9 audit W-02) the totals, not the 15 the edition keeps each way (older editions have no totals: the list length)
+    n_up, n_dn = E.get("up_n", len(E.get("up") or [])), E.get("down_n", len(E.get("down") or []))
+    dek = (f"{n_up} players' role scores jumped 8 or more over their last three games and {n_dn} fell. "
            f"Here is what the biggest moves mean for your lineup and your trades.")
-    C.used.update({str(len(E.get('up') or [])), str(len(E.get('down') or []))})
+    C.used.update({str(n_up), str(n_dn)})
     art = dict(season=season, week=E["week"], written=datetime.now(timezone.utc).strftime("%Y-%m-%d"), by="Automatic (from this week's numbers)",
                auto=True, title=title, dek=dek, takeaways=takes, notes=notes, sources=[])
     # self-check: every number printed must be one the data supplied
