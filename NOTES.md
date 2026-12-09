@@ -223,6 +223,13 @@ written to the file as 12.0 and counted as a hit. Since patch 82 the file never 
 needs. It is now computed in-repo by the build script itself (see "Capped vs uncapped" above), so the export isn't needed
 for RB. The export remains WR / TE only.
 
+**Pooled vs within-class (Dec 9, How it works audit H-01).** Every AUC above pools all classes: a hit in one class is
+compared with misses in every class. Counting only hit / miss pairs inside the same class (recomputed from
+data/rookie-y2.json, end-of-rookie-year odds `now`, settled classes to 2023, sitters left out): WR 0.9304, TE 0.9037,
+RB 0.8638, QB 0.8558 (pooled from the same file: WR 0.9141, TE 0.8942, QB 0.8047, RB 0.7947; the TE / RB fourth
+decimals differ from the table only because the file rounds odds to 1 decimal). The site quotes the pooled figures and
+says so; the within-class ones are in the card's note.
+
 **The mistake this block prevents** (Dec 7, mine): filtering `y2done` with a Year-2-only label
 gives WR 0.877 / RB 0.779 / TE 0.806 on 161-108 players. That is a different *question*, not a
 different filter, and it silently looks like a worse model rather than a wrong target.
@@ -247,6 +254,19 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **Before pushing,** check the KTC reference trades in section 5 still match.
 
 ## 8. Open items
+
+- **Deferred to the mid-January prospect refresh (P-04, Gemini's call, Dec 9):** the prospect scripts bin tiers with ">"
+  where the site counts ">=" at a few edges. Fix it in scripts/predraft/* when the 2027 class is refreshed, then rebuild.
+- **Graded against plain draft order (Dec 9, How it works audit H-03 / H-04).** The Prospect Models card (How it works)
+  and Profile Buckets' test line now compute AUC live from data/predraft-*.json: held-out odds (st 'oof') vs the draft
+  input each model uses with no fit (WR `rk`, slot among WRs; RB / TE / QB `pk`). Which label goes with which odds:
+  WR p14↔up (14+), p12↔safe (12+); RB ph↔up (15+), p2↔safe (12+); TE ph↔safe (12+), p2↔up (17+); QB ph↔up (20+),
+  p2↔safe (16+). Dec 9 values: WR 0.845 vs 0.839, RB 0.796 vs 0.789, TE 0.848 vs 0.846, QB 0.868 vs 0.861 at the
+  headline; RB 12+ is a tie (0.790 vs 0.791). The old static lines used a fitted pick-only logistic, which ranks worse
+  than the order itself.
+- **Hold read, held-out (Dec 9, H-06).** The trade card's 59% / 64% used AGE_2Y, fit on 2020–2024 history that overlaps
+  the 2020–2025 test. The same backtest's control with the curve refit on the other seasons gives 58% / 61%
+  (~/bt3/bt3_c.txt row 7, local; 54,000 simulated packages). The report card and the Hold tooltip now quote 58% / 61%.
 
 - **League tab team detail** (Nov 25): a Value / Position toggle (`st.rosterSort`) sorts the opened team's players (QB, RB, WR, TE, then value, with position labels) and picks (by year, round, slot, with year labels).
     - The opened detail is pinned (`position: sticky`, width = the table's visible width, refit on resize) so on phones the value column is on screen even though the League table itself scrolls sideways.
