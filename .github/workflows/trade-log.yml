@@ -32,17 +32,35 @@ jobs:
         with:
           python-version: "3.12"
 
+      # (Dec 9, Trades audit T-02) the league list is crawler state, not published: it lives in the Actions cache (a new
+      # entry each run, the newest restored). The first run after the change moves data/trades/leagues.json into it and
+      # deletes the published copy; if the cache is ever lost the crawler finds leagues again from its seeds.
+      - name: Restore the league list
+        uses: actions/cache/restore@v4
+        with:
+          path: .trade-state
+          key: trade-state-${{ github.run_id }}
+          restore-keys: trade-state-
+
       - name: Read new trades
         env:
           TRADE_NEW_PER_RUN: ${{ inputs.new_per_run || '300' }}
           TRADE_SAMPLE: ${{ inputs.sample || '30' }}
+          TRADE_STATE: .trade-state/leagues.json
         run: python scripts/trades/crawl_trades.py .
+
+      - name: Save the league list
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .trade-state
+          key: trade-state-${{ github.run_id }}
 
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/trades
+          git add -A data/trades   # -A: the one-time removal of data/trades/leagues.json too
           if git diff --cached --quiet; then
             echo "Nothing new."
           else
