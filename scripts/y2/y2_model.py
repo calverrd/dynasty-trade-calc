@@ -212,6 +212,17 @@ def held_out(H, N, y, kind="logit"):
 tier_of = lambda p: next(t for t, lo, hi in TIERS if lo <= p < hi)
 
 
+def shown(v, pos):
+    """(Dec 9 audit) A PPG as the page shows it: 1 decimal, but never rounded UP onto the hit or starter mark (11.98 at a
+    12 mark is written 11.9, not 12.0). The page's badges, tier bars, tables and lists all test this number with >=, so a
+    season under the mark can't display as a hit, and every count on the page agrees with the build's."""
+    r = round(float(v), 1)
+    for m in (HIT[pos], STARTER.get(pos)):
+        if m is not None and r >= m > float(v):
+            r = round(m - 0.1, 1)
+    return r
+
+
 def blurb(H, M, r0, hm):
     """(Dec 8 2026) What sits behind one rookie's odds, for the Rookies tab's line under each card (classes still in Years
     2-3 only). Everything is measured against past rookies at his position (the held-out classes, H) after the same
@@ -248,7 +259,7 @@ def blurb(H, M, r0, hm):
     d = (((Z - mu) / sd - (one[feat].astype(float).iloc[0] - mu) / sd) ** 2).sum(axis=1) ** 0.5
     near = Hk.assign(dist=d.values).sort_values("dist").head(10)
     return {"k": kk_, "n": int(len(Hk)), "pu": pct(use), "pa": pct("A"), "dr": dr,
-            "cm": [[x.n, int(x.yr), round(float(x.best), 1)] for x in near.head(3).itertuples()],
+            "cm": [[x.n, int(x.yr), shown(x.best, r0.pos)] for x in near.head(3).itertuples()],
             "c10": int((near.best >= hm).sum())}
 out = {"built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "season": CUR, "through": THROUGH, "last_done": LAST_DONE,
        "mark": 12, "marks": MARKS, "tiers": [[t, lo, min(hi, 100)] for t, lo, hi in TIERS], "pos": {}}
@@ -274,12 +285,15 @@ for pos in ["WR", "RB", "TE", "QB"]:
     if sm:
         A["p12"] = (100 * A.p12).round(1)
     # season-end tiers, past classes (held out): best Year 2-3 PPG over each mark
+    # (Dec 9 audit) grouped and counted on the numbers the file carries (odds to 1 decimal, PPG as shown()), "at or above"
+    # each mark like the model's target, so the page's own lists (which read the same player rows) give the same counts
     E = H[H.fin & (H.gp > 5)].copy()
-    E["p"] = 100 * E.p
+    E["p"] = (100 * E.p).round(1)
+    E["bs"] = [shown(v, pos) for v in E.best]
     tiers = []
     for t, lo, hi in TIERS:
-        sb = E[(E.p >= lo) & (E.p < hi)].best
-        tiers.append({"t": t, "n": int(len(sb)), "over": [round(100 * float((sb > v).mean()), 1) if len(sb) else None for v in MK]})
+        sb = E[(E.p >= lo) & (E.p < hi)].bs
+        tiers.append({"t": t, "n": int(len(sb)), "over": [round(100 * float((sb >= v).mean()), 1) if len(sb) else None for v in MK]})
     # projected PPG check, season end (held out): median miss vs the actual best Year 2-3 season
     proj_mae = round(float(np.mean(np.abs(E.proj - E.best))), 2)
     # per player: odds after each team game 4..17
@@ -296,7 +310,7 @@ for pos in ["WR", "RB", "TE", "QB"]:
                         "ptier": r0.ptier, "v": v, "now": float(r0.p), "now12": float(r0.p12) if sm else None, "proj": round(float(r0.proj), 1),
                         "k": int(r0.k), "gp": int(r0.gp), "ppg": round(float(r0.ppg), 1),
                         "fin": fin, "thin": int(r0.gp) <= 5, "tier": tier_of(r0.p) if fin and int(r0.gp) > 5 else None,
-                        "best": round(float(r0.best), 1) if r0.done else None, "y2": None if r0.y2 is None or pd.isna(r0.y2) else round(float(r0.y2), 1),
+                        "best": shown(r0.best, pos) if r0.done else None, "y2": None if r0.y2 is None or pd.isna(r0.y2) else shown(r0.y2, pos),
                         "settled": bool(r0.done), **({"bl": bl} if bl else {})})
     # this season's rookies with 0-1 games (or under 4 team games): prospect-model odds only
     seen = {p["gid"] for p in players}
@@ -313,7 +327,7 @@ for pos in ["WR", "RB", "TE", "QB"]:
             if int(d.gp.max()) >= 2: continue
             players.append({"n": r.n, "yr": int(r.yr), "pk": int(r.pk), "gid": gid, "pd": round(float(r.pd), 1), "ptier": r.ptier, "v": [None] * 14,
                             "now": None, "now12": None, "proj": None, "k": int(r.k), "gp": int(r.gp), "ppg": None, "fin": False, "tier": None,
-                            "best": round(float(r.best), 1) if r.done else None, "y2": None if r.y2 is None or pd.isna(r.y2) else round(float(r.y2), 1),
+                            "best": shown(r.best, pos) if r.done else None, "y2": None if r.y2 is None or pd.isna(r.y2) else shown(r.y2, pos),
                             "settled": bool(r.done), "sat": True})
     players.sort(key=lambda p: (-p["yr"], -(p["now"] or -1)))
     ll = lambda yy, pp: float(-np.mean(yy * np.log(np.clip(pp, 1e-4, 1)) + (1 - yy) * np.log(np.clip(1 - pp, 1e-4, 1))))
@@ -322,7 +336,7 @@ for pos in ["WR", "RB", "TE", "QB"]:
                        "hits": int((H.drop_duplicates("gid").best >= hm).sum()), "tiers": tiers, "proj_mae": proj_mae,
                        "ll_g8": round(ll((hk.best >= hm).astype(int).values, hk.p.values), 3), "players": players}
     print(f"{pos}: hit {hm}+, trained {int(H.yr.min())}-{int(H.yr.max())} ({out['pos'][pos]['n_train']} players), proj PPG MAE {proj_mae}; "
-          f"season-end tiers " + " ".join(f"{t['t']} n={t['n']} >{hm}={t['over'][MK.index(hm) if hm in MK else 2]}%" for t in tiers))
+          f"season-end tiers " + " ".join(f"{t['t']} n={t['n']} {hm}+={t['over'][MK.index(hm) if hm in MK else 2]}%" for t in tiers))
 with open(OUT, "w") as f:
     json.dump(out, f, separators=(",", ":"), allow_nan=False)
 print(f"Wrote {OUT}: season {CUR} through week {THROUGH}")
