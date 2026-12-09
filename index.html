@@ -10191,6 +10191,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Stats → Projections: Compare two players. Type two names to see this week\'s projections side by side, who is higher and by how much, where Sleeper and our model split, and how big a typical miss is at those positions.'],
       ['Dec 8', 'The New look is now the default on every page. To go back, tap New look in the header (phones: Back to the Classic look in the menu); that choice is remembered on this device.'],
       ['Dec 8', 'Stats, New look (Gemini\'s design): Stats and the scoring pill share one row over four 44 px tabs (Players · Schedule · Usage · Proj on phones). On phones the Players table becomes player cards with a column switch (Forecast, Usage, Box, Market), a Log button for his weeks and a Filters button that opens season, window, owner, over / under and games; tapping a name opens his player card (on desktop too, with ▸ for the log). The stats note folds to one line. Schedule Edge weeks sit in one row; the Usage Chart\'s two lists switch on phones; Projections are two-line rows on phones. Numbers are unchanged; Classic is unchanged.'],
       ['Dec 8', 'Weekly Report, New look (Gemini\'s design): four tabs (Summary, Movers, Workload, Odds & Teams) instead of one long page; this week\'s takeaways in one screen; each takeaway leads with its numbers, with the list track records shown once; role bars labeled 0 / 50 / 100; names open the player card. A riser whose newest game fell off reads WAIT A GAME, as in Scout. Classic is unchanged.'],
@@ -11492,7 +11493,7 @@
     // Sleeper's own projection is fetched live. Each player = Sleeper's projection in the league's scoring, moved toward
     // ours by the position's blend share: final = Sleeper(league) + w × (ours − Sleeper(same scoring as ours)).
     // Backtest, 2026 weeks 1-12 (blend shares fit on 2025): average miss 4.65 PPR points vs Sleeper 4.70, ours 4.81.
-    const PROJ = { doc: null, sl: null, wk: null, loading: false, err: '', pos: 'ALL', owner: 'all', q: '', show: 60, sort: 'v', dir: -1 };   // sort: v / sl / oursSc / nm / own (Dec 8)
+    const PROJ = { doc: null, sl: null, wk: null, loading: false, err: '', pos: 'ALL', owner: 'all', q: '', show: 60, sort: 'v', dir: -1, cmp: [null, null] };   // sort: v / sl / oursSc / nm / own (Dec 8)
     const PROJ_POS = ['QB', 'RB', 'WR', 'TE'];
     function projLoad() {
       if (PROJ.doc || PROJ.loading) return;
@@ -11577,6 +11578,52 @@
       if (KP) note(`Proj = our kicker model: his team's implied points from the betting line, a dome bonus and the team's kicking pace. Graded against Sleeper's own kicker projections on 2023–2025 (Weeks 4–18, model fit only on earlier seasons): weekly ranking 0.17 vs Sleeper's 0.11, the better of two kickers 56.6% vs 53.9%, average miss 3.76 vs 3.77 points.`);
       return out;
     }
+    // ---- Stats → Projections: compare two players (Dec 8). Type two names (any position, any roster), see this week's
+    // Proj side by side, who is higher and by how much, where Sleeper and our model split, and how big a typical miss
+    // is at those positions (the blend's average miss, 2026 Weeks 1-12 backtest, PPR) so a small gap reads as close.
+    const PROJ_MISS = { QB: 6.1, RB: 4.7, WR: 4.7, TE: 3.9 };
+    function projCmpPool(sc) {   // every projected QB / RB / WR / TE, whatever the filters
+      return Object.keys(PROJ.sl || {}).concat(Object.keys((PROJ.doc && PROJ.doc.p) || {}).filter(k => !(PROJ.sl || {})[k]))
+        .map(sid => { const x = projOf(sid, sc); if (!x) return null; const s = PROJ.sl && PROJ.sl[sid]; const nm = s && s.player ? `${s.player.first_name} ${s.player.last_name}` : (muNameOf(sid) || {}).n; return nm ? { sid, nm, ...x } : null; })
+        .filter(r => r && (r.v > 0.5 || r.ours || r.inj));
+    }
+    const projCmpLabel = r => `${r.nm} (${r.pos}${r.team ? ', ' + r.team : ''})`;
+    function projCmpFind(txt, pool) {   // exact label, then a name match: full name first, then starts-with, then contains
+      const q = String(txt || '').trim().toLowerCase(); if (!q) return null;
+      const ex = pool.find(r => projCmpLabel(r).toLowerCase() === q); if (ex) return ex;
+      const nq = q.replace(/\s*\(.*$/, '').replace(/[.'’]/g, '');
+      const n = r => r.nm.toLowerCase().replace(/[.'’]/g, '');
+      const by = f => pool.filter(f).sort((a, b) => b.v - a.v)[0];
+      return by(r => n(r) === nq) || by(r => n(r).startsWith(nq) || n(r).split(' ').slice(-1)[0].startsWith(nq)) || (nq.length >= 3 ? by(r => n(r).includes(nq)) : null) || null;
+    }
+    function projCmpHtml() {
+      const { sc, league } = statsScoringNow(), pool = projCmpPool(sc), sub = 'text-[#5d6672] dark:text-[#98a2ae]';
+      const sid2p = new Map(); P.forEach(p => { if (p && p.sleeperId) sid2p.set(String(p.sleeperId), p); });
+      const R = PROJ.cmp.map(sid => sid && pool.find(r => r.sid === sid) || null);
+      if (!R[0] && !R[1]) return `<p class="mt-2 text-[11px] ${sub}">Type two names to see who projects higher this week, in ${league ? esc(league) + ' scoring' : 'full PPR'}.</p>`;
+      const both = R[0] && R[1], gap = both ? Math.round((R[0].v - R[1].v) * 10) / 10 : 0, win = both && gap !== 0 ? (gap > 0 ? 0 : 1) : -1;
+      const ownOf = r => { const p = sid2p.get(r.sid), o = p && OWN[p.id] !== undefined ? OWN[p.id] : (SID_OWNER[r.sid] ?? null); return o != null && T[o] ? (o === ME ? 'You' : T[o].n) : (owners.length ? 'FA' : ''); };
+      const card = (r, i) => { if (!r) return `<div class="rounded-xl border border-dashed border-[#d6dbe3] dark:border-[#2e3540] p-3 text-[11px] ${sub} flex items-center justify-center min-h-[96px]">Pick a ${i ? 'second' : 'first'} player</div>`;
+        const p = sid2p.get(r.sid), on = win === i, o = ownOf(r);
+        return `<div class="rounded-xl border ${on ? 'border-emerald-500 ring-1 ring-emerald-500/40 bg-emerald-500/[0.06]' : 'border-[#e3e6eb] dark:border-[#2a3039]'} p-3 min-w-0">
+          <div class="flex items-center gap-1.5 min-w-0">${posTag(r.pos)}${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}</div>
+          <div class="mt-0.5 text-[10.5px] ${sub} truncate">${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}${o ? ` · ${esc(o)}` : ''}${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</div>
+          <div class="mt-2 flex items-end justify-between gap-2"><span class="text-2xl font-extrabold cm-num" style="font-variant-numeric:tabular-nums">${r.v.toFixed(1)}</span>${on ? `<span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">▲ +${Math.abs(gap).toFixed(1)}</span>` : ''}</div>
+          <div class="text-[10.5px] ${sub} cm-num" style="font-variant-numeric:tabular-nums">Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} · Ours ${(r.oursSc ?? r.ours) == null ? '—' : (r.oursSc ?? r.ours).toFixed(1)}</div></div>`; };
+      let note = '';
+      if (both) {
+        const [a, b] = R, lead = win < 0 ? null : R[win], other = win < 0 ? null : R[1 - win];
+        note += win < 0 ? `<b>Even:</b> both project ${a.v.toFixed(1)}.` : `<b>${esc(lead.nm)}</b> projects ${Math.abs(gap).toFixed(1)} more (${lead.v.toFixed(1)} vs ${other.v.toFixed(1)}${league ? `, ${esc(league)} scoring` : ''}).`;
+        if (a.inj && /^(Out|IR|Sus|PUP)/i.test(a.inj) || b.inj && /^(Out|IR|Sus|PUP)/i.test(b.inj)) note += ' A player listed Out, on IR, PUP or suspended projects 0.';
+        const oa = a.oursSc ?? a.ours, ob = b.oursSc ?? b.ours;
+        if (a.sl != null && b.sl != null && oa != null && ob != null) { const ds = a.sl - b.sl, dq = oa - ob;
+          if (Math.abs(ds) >= 0.1 && Math.abs(dq) >= 0.1 && Math.sign(ds) !== Math.sign(dq)) { const sL = ds > 0 ? a : b, qL = dq > 0 ? a : b;
+            note += ` Sleeper and our model split: Sleeper has ${esc(sL.nm)} ahead by ${Math.abs(ds).toFixed(1)}, ours has ${esc(qL.nm)} ahead by ${Math.abs(dq).toFixed(1)}; Proj weighs ours ${[...new Set([a.pos, b.pos])].map(p => `${Math.round(100 * (((PROJ.doc || {}).blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}% at ${p}`).join(', ')}.`; } }
+        const ps = [...new Set([a.pos, b.pos])].filter(p => PROJ_MISS[p]);
+        if (ps.length) note += ` <span class="${sub}">For scale: a ${ps.map(p => `${p} projection misses by about ${PROJ_MISS[p].toFixed(1)}`).join(' and a ')} points a week on average (the blend, 2026 Weeks 1–12 backtest, PPR).</span>`;
+      }
+      return `<div class="mt-2 grid grid-cols-2 gap-2">${card(R[0], 0)}${card(R[1], 1)}</div>${note ? `<p class="mt-2 text-[11.5px] leading-snug">${note}</p>` : ''}`;
+    }
     function renderProj() {
       const pane = document.getElementById('projPane');
       if (!pane) return;
@@ -11637,13 +11684,23 @@
       }).join('');
       const more = rows.length > PROJ.show ? `<button type="button" data-projmore="1" class="mt-2 px-3 py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-semibold cursor-pointer">Show more (${rows.length - PROJ.show} left)</button>` : '';
       const NLp = NLON();
+      let cmpBox = '';
+      if (!isKP) {
+        const pool = projCmpPool(sc).sort((a, b) => b.v - a.v), lab = i => { const r = PROJ.cmp[i] && pool.find(x => x.sid === PROJ.cmp[i]); return r ? projCmpLabel(r) : ''; };
+        const inp = 'w-full min-w-0 min-h-[44px] bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 text-xs';
+        cmpBox = `<div id="projCmp" class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] p-3">
+          <div class="flex items-center justify-between gap-2"><div class="text-xs font-bold">Compare two players <span class="font-normal ${MUTED}">· Week ${PROJ.doc.week}</span></div>${PROJ.cmp.some(Boolean) ? `<button type="button" data-projcmpclear="1" class="min-h-[32px] px-2 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa] cursor-pointer">Clear</button>` : ''}</div>
+          <div class="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"><input id="projCmpA" list="projCmpList" type="search" autocomplete="off" placeholder="First player…" aria-label="First player" value="${esc(lab(0))}" class="${inp}" /><span class="text-[11px] font-bold ${MUTED}">vs</span><input id="projCmpB" list="projCmpList" type="search" autocomplete="off" placeholder="Second player…" aria-label="Second player" value="${esc(lab(1))}" class="${inp}" /></div>
+          <datalist id="projCmpList">${pool.map(r => `<option value="${esc(projCmpLabel(r))}"></option>`).join('')}</datalist>
+          <div id="projCmpOut">${projCmpHtml()}</div></div>`;
+      }
       const pjSort = NLp ? `<div class="pj-rows pj-sort items-center gap-2 text-[11px] font-semibold ${MUTED}"><span>Sort</span>${grp([['v', 'Proj'], ['sl', 'Sleeper'], ['oursSc', 'Ours']].map(([k, l]) => `<button type="button" data-projsort="${k}" class="px-3 min-h-[44px] cursor-pointer ${PROJ.sort === k ? 'bg-blue-600 text-white' : ''}">${l}${PROJ.sort === k && PROJ.dir > 0 ? ' ▴' : ''}</button>`).join(''), 'Sort')}</div>` : '';
       const pjRows = NLp ? `<div class="pj-rows divide-y divide-[#e3e6eb] dark:divide-[#2a3039] -mx-1">${rows.slice(0, PROJ.show).map((r, i) => { const o = r.own != null && T[r.own] ? T[r.own].n : '', p = sid2p.get(String(r.sid));
           return `<div class="px-1 py-2 flex items-center justify-between gap-2 min-h-[52px]"><div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 min-w-0"><span class="w-5 shrink-0 text-[10.5px] tabular-nums ${MUTED}">${i + 1}</span>${posTag(r.pos)}<span class="text-[10px] font-bold ${MUTED} shrink-0">${esc(r.pos)}${rk[r.sid]}</span>${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}${r.inj ? `<span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">${esc(r.inj)}</span>` : ''}</div>
             <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}${owners.length ? ` · ${o ? esc(o) : 'FA'}` : ''} · Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} / Ours ${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</div></div>
             <span class="shrink-0 min-w-[3rem] px-2 py-1 rounded-lg text-center text-xs font-extrabold tabular-nums"${projHeat(r)}>${r.v.toFixed(1)}</span></div>`; }).join('') || `<div class="p-4 text-xs ${MUTED}">No players match.</div>`}</div>` : '';
-      pane.innerHTML = head + pjSort + pjRows + `<div class="${NLp ? 'pj-tbl ' : ''}overflow-x-auto"><table class="w-full text-xs"><thead><tr>
+      pane.innerHTML = head + cmpBox + pjSort + pjRows + `<div class="${NLp ? 'pj-tbl ' : ''}overflow-x-auto"><table class="w-full text-xs"><thead><tr>
           <th class="${th}">#</th>${sortTh('nm', 'Player', th)}${sortTh('v', 'Proj', th + ' text-right', 'The blend: use this one')}${sortTh('sl', 'Sleeper', th + ' text-right', 'Sleeper\'s projection in this scoring')}${sortTh('oursSc', 'Ours', th + ' text-right', isKP ? 'Our kicker model, in this scoring' : 'Our model alone, in this scoring (league extras like a TE premium follow Sleeper\'s catch projection)')}${owners.length ? sortTh('own', 'Roster', th) : `<th class="${th}">Roster</th>`}
         </tr></thead><tbody>${body || `<tr><td colspan="6" class="p-4 ${MUTED}">No players match.</td></tr>`}</tbody></table></div>${more}`;
     }
@@ -11923,12 +11980,24 @@
       document.getElementById('usagePane')?.addEventListener('input', e => { if (e.target.id !== 'uvSearch') return; clearTimeout(tu); tu = setTimeout(() => { UV.q = e.target.value; UV_BODY_ONLY = true; try { renderUsage(); } finally { UV_BODY_ONLY = false; } }, 200); });
       let tpj = null;
       document.getElementById('projPane')?.addEventListener('input', e => { if (e.target.id !== 'projSearch') return; clearTimeout(tpj); tpj = setTimeout(() => { PROJ.q = e.target.value; PROJ.show = 60; renderProj(); const el = document.getElementById('projSearch'); if (el) { el.focus(); el.setSelectionRange(el.value.length, el.value.length); } }, 200); });
-      document.getElementById('projPane')?.addEventListener('change', e => { if (e.target.id === 'projOwner') { PROJ.owner = e.target.value; PROJ.show = 60; renderProj(); } });
+      document.getElementById('projPane')?.addEventListener('change', e => { if (e.target.id === 'projOwner') { PROJ.owner = e.target.value; PROJ.show = 60; renderProj(); }
+        if (e.target.id === 'projCmpA' || e.target.id === 'projCmpB') projCmpSet(e.target, true); });
+      document.getElementById('projPane')?.addEventListener('input', e => { if (e.target.id === 'projCmpA' || e.target.id === 'projCmpB') projCmpSet(e.target, false); });
+      document.getElementById('projPane')?.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'projCmpA' || e.target.id === 'projCmpB')) { e.preventDefault(); projCmpSet(e.target, true); } });
+      function projCmpSet(el, loose) {   // loose: Enter or leaving the box (a partial name is fine); otherwise only an exact pick from the list
+        const i = el.id === 'projCmpA' ? 0 : 1, { sc } = statsScoringNow(), pool = projCmpPool(sc), v = el.value.trim();
+        if (!v) { if (PROJ.cmp[i]) { PROJ.cmp[i] = null; const o = document.getElementById('projCmpOut'); if (o) o.innerHTML = projCmpHtml(); } return; }
+        const ex = pool.find(r => projCmpLabel(r) === v), r = ex || (loose ? projCmpFind(v, pool) : null); if (!r) return;
+        PROJ.cmp[i] = r.sid; if (loose && !ex) el.value = projCmpLabel(r);
+        const o = document.getElementById('projCmpOut'); if (o) o.innerHTML = projCmpHtml();
+        const c = document.querySelector('#projCmp [data-projcmpclear]'); if (!c) { const hd = document.querySelector('#projCmp > div'); if (hd) hd.insertAdjacentHTML('beforeend', `<button type="button" data-projcmpclear="1" class="min-h-[32px] px-2 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa] cursor-pointer">Clear</button>`); }
+      }
       document.getElementById('statsSearch')?.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { STV.q = e.target.value; STV.show = 50; renderStats(); }, 150); });
       document.getElementById('view-stats')?.addEventListener('click', e => {
         const sb = e.target.closest('[data-statssub]'); if (sb) { STV.sub = sb.dataset.statssub; renderStats(); return; }
         const pjp = e.target.closest('[data-projpos]'); if (pjp) { PROJ.pos = pjp.dataset.projpos; PROJ.show = 60; renderProj(); return; }
         if (e.target.closest('[data-projmore]')) { PROJ.show += 60; renderProj(); return; }
+        if (e.target.closest('[data-projcmpclear]')) { PROJ.cmp = [null, null]; renderProj(); return; }
         const pjs = e.target.closest('[data-projsort]'); if (pjs) { const k = pjs.dataset.projsort;   // same column flips the order; a new one starts high-to-low (names A-Z)
           if (PROJ.sort === k) PROJ.dir = -PROJ.dir; else { PROJ.sort = k; PROJ.dir = k === 'nm' || k === 'own' ? 1 : -1; } PROJ.show = 60; renderProj(); return; }
         const ut = e.target.closest('[data-uvteam]');
