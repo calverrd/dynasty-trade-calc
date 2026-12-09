@@ -2,14 +2,20 @@
 """Trade log: completed trades from public Sleeper dynasty leagues -> data/trades/ (searchable on trades.html).
 
 No values are built from this; it is a log to search. Standard library only. Sleeper's public read API, no key.
-What is stored per trade: Sleeper transaction id, time, the league's format (QB slots, TE premium, teams, PPR, best ball) and
-what each side received (player ids, picks as season.round, FAAB). No usernames, team names, user ids or league names.
+What is stored per trade: a one-way code made from Sleeper's transaction id ("h" + 15 hex characters of sha-256; it
+can't be looked up), time, the league's format (QB slots, TE premium, teams, PPR, best ball) and what each side received (player
+ids, picks as season.round, FAAB). No usernames, team names, user ids, league names or league ids.
 
 How leagues are found (no user list is kept): each run takes a random sample of leagues it already knows, lists their
 managers, and looks up those managers' other dynasty leagues this season. New leagues get the whole season back-filled
 once; after that every run reads the current and previous week.
 
-Files: data/trades/leagues.json (league id -> format, season, added, last read), data/trades/YYYY-MM.json (one month of trades),
+Files: the league list (league id -> format, season, added, last read) is crawler state, kept OUT of the published folder:
+$TRADE_STATE (default .trade-state/leagues.json, gitignored; the workflow keeps it in the Actions cache). (Dec 9, Trades
+audit T-02: the list of Sleeper league ids was public in data/trades/leagues.json; a league id returns that league's name,
+managers and rosters from Sleeper's public API. A first run after the change moves that file into the state and deletes it;
+if the state is ever lost, the crawler finds leagues again from the seeds, and the month files' codes keep it from adding a
+trade twice.) data/trades/YYYY-MM.json (one month of trades),
 data/trades/names.json (id -> name, position, team for players that appear), data/trades/index.json (counts, built time),
 data/trades/counts.json (player id -> [trades with him, trades with him in the last 30 days]; the hub's player card).
 Month files only grow: a trade already saved is never rewritten or dropped. Every write is temp file -> re-read -> replace.
@@ -18,7 +24,7 @@ usage: python scripts/trades/crawl_trades.py <repo root> [--counts]   (--counts:
 env: SLEEPER_BASE (tests), TRADE_MAX_LEAGUES (3000), TRADE_NEW_PER_RUN (300), TRADE_SAMPLE (30), TRADE_RATE (5 calls / second),
      TRADE_MINUTES (25: stop starting new work after this long)
 """
-import json, os, random, sys, time, threading, urllib.request, urllib.error
+import hashlib, json, os, random, sys, time, threading, urllib.request, urllib.error
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 
@@ -31,6 +37,14 @@ RATE = float(os.environ.get("TRADE_RATE", 5))          # Sleeper asks for under 
 MINUTES = float(os.environ.get("TRADE_MINUTES", 25))
 SEEDS = ["1334642025076621312", "1312492943805779968", "1312070951269076992"]
 OUT = os.path.join(ROOT, "data", "trades")
+STATE = os.environ.get("TRADE_STATE") or os.path.join(ROOT, ".trade-state", "leagues.json")
+OLD_LEAGUES = os.path.join(OUT, "leagues.json")   # where the league list used to be published (moved, then deleted)
+
+
+def tid(x):
+    """A trade's stored code: one-way, so the log can't be traced back to a Sleeper transaction (and so its league)."""
+    x = str(x)
+    return x if len(x) == 16 and x[0] == "h" else "h" + hashlib.sha256(("dtc-trade-log:" + x).encode()).hexdigest()[:15]
 T0 = time.time(); CALLS = [0, 0]; _lock = threading.Lock(); _next = [0.0]
 
 
@@ -98,7 +112,7 @@ def trade_row(t, f):
     sides = [[sorted(s[0]), sorted(s[1]), s[2]] for s in (side[r] for r in rids)]
     if sum(1 for s in sides if s[0] or s[1] or s[2]) < 2: return None      # one-sided or empty: not a real swap
     ts = int((t.get("status_updated") or t.get("created") or 0) / 1000)
-    return [str(t.get("transaction_id")), ts] + f + [sides]
+    return [tid(t.get("transaction_id")), ts] + f + [sides]
 
 
 def write_counts(now=None):
@@ -128,7 +142,13 @@ def main():
     # and a new league is back-filled over all 18. Off / pre season: week 1, where Sleeper files offseason moves.
     rounds = sorted({max(1, week), max(1, week - 1)}) if stype == "regular" else [1, 17, 18] if stype == "post" else [1]
     last_round = max(rounds) if stype != "post" else 18
-    leagues = load("leagues.json", {})          # id -> {f: format, s: season, a: date added, b: 1 once back-filled}
+    # id -> {f: format, s: season, a: date added, b: 1 once back-filled}; private state, the published copy only as a one-time move
+    leagues = {}
+    for path in (STATE, OLD_LEAGUES):
+        try:
+            with open(path, encoding="utf-8") as f: leagues = json.load(f); break
+        except FileNotFoundError:
+            continue
     today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     budget_ok = lambda: time.time() - T0 < MINUTES * 60
 
@@ -186,6 +206,16 @@ def main():
         have = {r[0] for r in doc["rows"]}; fresh = [r for r in new if r[0] not in have]
         if fresh:
             doc["rows"] = sorted(doc["rows"] + fresh, key=lambda r: (r[1], r[0])); save(f"{m}.json", doc); added += len(fresh)
+    # (Dec 9, T-02) months saved before the change still hold Sleeper's transaction ids: replace them with the codes once
+    for fn in sorted(os.listdir(OUT)) if os.path.isdir(OUT) else []:
+        if not (len(fn) == 12 and fn[4] == "-" and fn.endswith(".json")): continue
+        doc = load(fn, {"rows": []})
+        if any(tid(r[0]) != r[0] for r in doc["rows"]):
+            seen, rows2 = set(), []
+            for r in doc["rows"]:
+                r[0] = tid(r[0])
+                if r[0] not in seen: seen.add(r[0]); rows2.append(r)
+            doc["rows"] = sorted(rows2, key=lambda r: (r[1], r[0])); save(fn, doc)
     # 5. names: every player id in every saved month that has no name yet (so a failed lookup is retried next run).
     #    The repo's own data/sleeper-names.json first; Sleeper's big player list (about 15 MB, 60 s allowed) only for the rest.
     os.makedirs(OUT, exist_ok=True)   # a first run that finds no trades has not made the folder yet
@@ -208,7 +238,12 @@ def main():
             p = (allp or {}).get(pid)
             if p: names[pid] = [((p.get("first_name") or "") + " " + (p.get("last_name") or "")).strip() or pid, p.get("position") or "", p.get("team") or ""]; missing.discard(pid)
         save("names.json", names)
-    save("leagues.json", leagues)
+    os.makedirs(os.path.dirname(STATE) or ".", exist_ok=True)
+    tmp = STATE + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f: json.dump(leagues, f, separators=(",", ":"))
+    with open(tmp, encoding="utf-8") as f: json.load(f)
+    os.replace(tmp, STATE)
+    if os.path.exists(OLD_LEAGUES): os.remove(OLD_LEAGUES)   # the one-time move: the published copy goes
     months = {}
     for fn in sorted(os.listdir(OUT)):   # month files only
         if len(fn) == 12 and fn[4] == "-" and fn.endswith(".json"): months[fn[:7]] = len(load(fn, {"rows": []})["rows"])
