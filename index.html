@@ -9924,6 +9924,12 @@
         <table class="w-full text-xs"><thead><tr class="text-[10px] uppercase ${sub}"><th class="text-left px-2 py-1">Player</th><th class="text-left px-2 py-1">Class</th><th class="text-right px-2 py-1">Pick</th><th class="text-right px-2 py-1">Starter ${P.starter ?? ''}+</th><th class="text-right px-2 py-1">Hit ${m}+</th><th class="text-right px-2 py-1">Proj</th><th class="text-right px-2 py-1">Actual best Y2–3</th></tr></thead>
         <tbody>${L.map(p => `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]"><td class="px-2 py-1 font-semibold whitespace-nowrap">${esc(p.n)}</td><td class="px-2 py-1">${p.yr}</td><td class="px-2 py-1 text-right">#${p.pk}</td><td class="px-2 py-1 text-right tabular-nums ${st ? 'font-bold' : sub}">${p.now12 != null ? Math.round(p.now12) + '%' : '—'}</td><td class="px-2 py-1 text-right tabular-nums ${st ? sub : 'font-bold'}">${Math.round(p.now)}%</td><td class="px-2 py-1 text-right tabular-nums">${p.proj != null ? p.proj.toFixed(1) : '—'}</td><td class="px-2 py-1 text-right"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${p.best > m ? 'bg-[#1f9e3a] text-white' : 'bg-[#e3e6eb] dark:bg-[#2a3039]'}">${p.best.toFixed(1)}</span></td></tr>`).join('') || `<tr><td class="p-2 ${sub}">No players.</td></tr>`}</tbody></table></div>`);
     }
+    // (Dec 8) New look owner lookup for the Year 2 odds list: 'me' / 'fa' / that team's name, by the same name match rokOpen uses
+    function y2OwnerFn(pos) {
+      const nm = s => String(s || '').toLowerCase().replace(/\b(jr|sr|ii|iii|iv)\b\.?/g, '').replace(/[^a-z]/g, ''), m = new Map(), ma = new Map();
+      (Array.isArray(P) ? P : Object.values(P)).forEach(x => { if (x && !x.pick && !x.alt && x.pos === pos) { if (!m.has(nm(x.name))) m.set(nm(x.name), x.id); if (!ma.has(aliasKey(x.name))) ma.set(aliasKey(x.name), x.id); } });
+      return p => { const id = m.get(nm(p.n)) ?? ma.get(aliasKey(p.n)), o = id != null ? OWN[id] : undefined; return o == null ? 'fa' : o === ME ? 'me' : T[o] ? T[o].n : 'fa'; };
+    }
     function renderY2(pos) {
       const host = document.querySelector(`.rok-y2[data-pos="${pos}"]`); if (!host) return;
       const card = 'bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl';
@@ -9933,8 +9939,16 @@
       if (Y2.yr == null || !years.includes(Y2.yr)) Y2.yr = D.season;
       const live = Y2.yr === D.season, sub = 'text-[#5d6672] dark:text-[#98a2ae]';
       let rows = P.players.filter(p => p.yr === Y2.yr);
-      const key = { now: p => p.now ?? -1, s12: p => p.now12 ?? -1, proj: p => p.proj ?? -1, pk: p => -p.pk, pd: p => p.pd ?? -1, ppg: p => p.ppg ?? -1, best: p => p.best ?? -1 }[Y2.sort] || (p => p.now ?? -1);
+      const key = { now: p => p.now ?? -1, s12: p => p.now12 ?? -1, proj: p => p.proj ?? -1, pk: p => -p.pk, pd: p => p.pd ?? -1, ppg: p => p.ppg ?? -1, best: p => p.best ?? -1,
+        d: p => { const v = p.v.filter(x => x != null); return p.now != null && v.length >= 2 ? Math.abs(p.now - v[v.length - 2]) : -1; } }[Y2.sort] || (p => p.now ?? -1);   // d: biggest move since the last game (New look phone sort)
       rows.sort((a, b) => key(b) - key(a) || a.pk - b.pk);
+      // (Dec 8, Gemini's Models design) New look: owner pills + an All / On my roster / Free agents filter (synced leagues),
+      // phone cards instead of the 11-column table, the method paragraph folded, the biggest moves since the last game on top
+      const NL = NLON(), phone = NL && window.innerWidth < 640, synced = NL && owners.length > 0;
+      const y2Own = synced ? y2OwnerFn(pos) : () => null;   // (renderY2's own P is the model's position data; the hub's players are read outside)
+      if (!synced) Y2.own = 'all';
+      const shown = synced && Y2.own && Y2.own !== 'all' ? rows.filter(p => { const o = y2Own(p); return Y2.own === 'mine' ? o === 'me' : o === 'fa'; }) : rows;
+      const y2Pill = p => { const o = y2Own(p); return !o ? '' : o === 'me' ? ' <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#2563eb] text-white align-[1px]">YOU</span>' : o === 'fa' ? ' <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 align-[1px]">FA</span>' : ` <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold border border-[#e3e6eb] dark:border-[#2a3039] text-[#5d6672] dark:text-[#98a2ae] align-[1px]">${esc(o)}</span>`; };
       const unit = pos === 'TE' ? '1.5 TEP' : 'PPR';
       const prev = p => { const v = p.v.filter(x => x != null); return v.length >= 2 ? v[v.length - 2] : null; };
       const tierCell = p => p.tier ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${Y2_TIER[p.tier]}">${p.tier}</span>`
@@ -9942,12 +9956,12 @@
         : p.thin ? `<span class="${sub} text-[10px]" title="5 or fewer games played: too thin to tier">thin</span>`
         : `<span class="${sub} text-[10px]">${live ? 'in progress' : '—'}</span>`;
       const th = (k, lbl, right) => `<th class="px-2 py-1.5 ${right ? 'text-right' : 'text-left'} text-[10px] font-bold uppercase tracking-wider ${sub} ${k ? 'cursor-pointer' : ''}" ${k ? `data-y2sort="${k}"` : ''}>${lbl}${Y2.sort === k ? ' ▾' : ''}</th>`;
-      const body = rows.map(p => {
+      const body = shown.map(p => {
         const pv = prev(p), d = p.now != null && pv != null ? p.now - pv : null;
         const lv = p.s2 != null && p.s2_stage && p.s2_stage !== 'hold' ? `<div class="text-[10px] font-semibold whitespace-nowrap ${p.s2_stage === 'settled' || p.s2 >= 50 ? 'text-[#1f9e3a] dark:text-[#3fcf5a]' : p.s2 >= 25 ? 'text-amber-700 dark:text-amber-300' : 'text-[#d64545] dark:text-[#ef6b6b]'}" title="Live odds this season (the number the badges and the trade card use): ${p.s2_stage === 'settled' ? 'he hit the mark in Year 2' : `${Math.round(p.s2)}% ${p.s2_stage === 'y3' ? 'to finish this season at the mark' : p.s2_stage === 'offseason' ? 'for Year 3' : 'this year or next'}`}, on ${p.s2_ppg} PPG in ${p.s2_g} games through team game ${p.s2_thru}. The big number above it is where he stood at the end of his rookie year.">${p.s2_stage === 'settled' ? 'hit in Yr 2' : `live ${Math.round(p.s2)}%`}</div>` : '';
         const now = p.now == null ? `<span class="${sub}">—</span>` : `<b class="${p.thin ? 'opacity-50' : ''}">${Math.round(p.now)}%</b>${lv}`;
         return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039] hover:bg-[#f6f7f9] dark:hover:bg-[#1d2229] cursor-pointer" data-y2open="${esc(p.gid)}">
-          <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${esc(p.n)}</td>
+          <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${esc(p.n)}${NL ? y2Pill(p) : ''}</td>
           ${P.starter ? `<td class="px-2 py-1.5 text-right tabular-nums text-[#5d6672] dark:text-[#98a2ae] ${p.thin ? 'opacity-50' : ''}" title="Starter odds: chance of a ${P.starter}+ PPG season in Year 2 or 3">${p.now12 != null ? Math.round(p.now12) + '%' : '—'}</td>` : ''}
           <td class="px-2 py-1.5 text-right tabular-nums">${now}</td>
           <td class="px-2 py-1.5 text-right tabular-nums text-[11px] ${d == null || Math.round(d) === 0 ? sub : d > 0 ? 'text-[#1f9e3a] dark:text-[#3fcf5a]' : 'text-[#d64545] dark:text-[#ef6b6b]'}">${d == null ? '' : Math.round(d) === 0 ? '0' : (d > 0 ? '+' : '') + Math.round(d)}</td>
@@ -9974,7 +9988,61 @@
       // the same players graded by starter odds (WR / RB 12+, TE 10+), same cut lines
       let trS = '';
       if (P.starter) D.tiers.forEach(([t, lo, hi]) => { const top = hi >= 100 ? 101 : hi, L = pastFin.filter(p => p.now12 != null && p.now12 >= lo && p.now12 < top); trS += rowOf(t, Y2_TIER[t], hi >= 100 ? lo + '%+' : lo + '–' + hi + '%', L.length, overOf(L), `${lo}|${top}|s`); });
-      host.innerHTML = `<div class="${card} p-3 sm:p-4">
+      function y2NlHtml() {
+        const sub2 = 'text-[#5d6672] dark:text-[#98a2ae]', tile = 'rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] py-1 px-1';
+        const dOf = p => { const v = p.v.filter(x => x != null); return p.now != null && v.length >= 2 ? p.now - v[v.length - 2] : null; };
+        const dTxt = d => d == null ? '' : Math.round(d) === 0 ? '0' : (d > 0 ? '+' : '') + Math.round(d);
+        const dCls = d => d == null || Math.round(d) === 0 ? sub2 : d > 0 ? 'text-[#1f9e3a] dark:text-[#3fcf5a]' : 'text-[#d64545] dark:text-[#ef6b6b]';
+        const nameBtn = (p, cls) => `<button type="button" data-y2open="${esc(p.gid)}" class="${cls} text-left hover:underline cursor-pointer">${esc(p.n)}</button>`;
+        let movers = '';
+        if (live) {   // biggest move since the last game, up and down (tiered players only: 6+ games)
+          const M = rows.filter(p => !p.thin).map(p => [p, dOf(p)]).filter(x => x[1] != null && Math.round(x[1]) !== 0);
+          const up = M.filter(x => x[1] > 0).sort((a, b) => b[1] - a[1])[0], dn = M.filter(x => x[1] < 0).sort((a, b) => a[1] - b[1])[0];
+          const box = ([p, d], u) => `<div class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] border-l-4 ${u ? 'border-l-emerald-500' : 'border-l-rose-500'} bg-[#f6f7f9] dark:bg-[#0f1216] px-3 py-2 flex items-center justify-between gap-2">
+            <div class="min-w-0"><div class="text-[10px] uppercase font-bold ${u ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}">${u ? '▲ Biggest rise' : '▼ Biggest drop'} since his last game</div>
+              <div class="flex items-center gap-1 min-w-0 mt-0.5">${nameBtn(p, 'text-xs font-extrabold truncate')}${y2Pill(p)}</div></div>
+            <div class="text-right shrink-0"><div class="text-sm font-extrabold cm-num ${dCls(d)}">${dTxt(d)}</div><div class="text-[10px] ${sub2}">now ${Math.round(p.now)}%</div></div></div>`;
+          if (up || dn) movers = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${up ? box(up, true) : ''}${dn ? box(dn, false) : ''}</div>`;
+        }
+        const ownSeg = synced ? `<div class="inline-flex rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] overflow-hidden text-xs font-semibold bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Whose players">${[['all', 'All'], ['mine', 'On my roster'], ['fa', 'Free agents']].map(([k, l]) => `<button type="button" data-y2own="${k}" class="min-h-[44px] px-3 cursor-pointer ${(Y2.own || 'all') === k ? 'bg-[#2563eb] text-white' : ''}">${l}</button>`).join('')}</div>` : '';
+        const sortSel = phone ? `<label class="flex items-center gap-1.5 flex-1 min-w-[160px] text-[11px] font-semibold ${sub2}">Sort<select class="y2-sortsel flex-1 min-h-[44px] rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] px-2 text-xs font-semibold text-[#14181d] dark:text-[#f3f5f7]">${[['now', `Hit ${P.mark}+ odds`], ['d', 'Biggest move'], ['proj', 'Proj (best Yr 2–3)'], ['ppg', 'Rookie PPG'], ['pk', 'Draft pick'], ...(P.starter ? [['s12', `Starter ${P.starter}+ odds`]] : []), ...(live ? [] : [['best', 'Actual Y2–3 best']])].map(([k, l]) => `<option value="${k}"${Y2.sort === k ? ' selected' : ''}>${l}</option>`).join('')}</select></label>` : '';
+        const capped = phone && !Y2.all && shown.length > 12, cardRows = capped ? shown.slice(0, 12) : shown;   // phones: 12 cards, then Show all
+        const cards = cardRows.map((p, i) => { const d = dOf(p), ahead = live && y2Ahead({ ...p, mark: P.mark });
+          return `<div class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] p-3 ${p.thin ? 'opacity-70' : ''}">
+            <div class="flex items-start justify-between gap-2"><div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap"><span class="text-[10.5px] cm-num ${sub2}">#${i + 1}</span>${nameBtn(p, 'text-xs font-extrabold')}${y2Pill(p)}${p.tier || p.thin || p.now == null ? ' ' + tierCell(p) : ''}</div>
+              <div class="mt-0.5 text-[10.5px] ${sub2}">Pick #${p.pk} · Pre-draft ${p.ptier ? esc(p.ptier) : '—'}${p.pd != null ? ` · ${Math.floor(p.pd)}%` : ''}</div></div>
+              <div class="text-right shrink-0"><div class="text-base font-extrabold leading-tight cm-num">${p.now == null ? '—' : Math.round(p.now) + '%'}</div><div class="text-[10px] ${sub2}">hit ${P.mark}+</div>${d != null ? `<div class="text-[10.5px] font-bold cm-num ${dCls(d)}">${dTxt(d)}</div>` : ''}</div></div>
+            <div class="mt-2 grid grid-cols-5 gap-1 text-center">
+              <div class="${tile}"><div class="text-[10px] ${sub2}">${P.starter ? `Start ${P.starter}+` : 'Starter'}</div><div class="text-[11.5px] font-extrabold cm-num">${p.now12 != null ? Math.round(p.now12) + '%' : '—'}</div></div>
+              <div class="${tile}"><div class="text-[10px] ${sub2}">Proj</div><div class="text-[11.5px] font-extrabold cm-num">${p.proj != null ? p.proj.toFixed(1) : '—'}</div></div>
+              <div class="${tile}"><div class="text-[10px] ${sub2}">${live ? 'G' : 'PPG'}</div><div class="text-[11.5px] font-extrabold cm-num">${live ? (p.k ? `${p.gp}/${p.k}` : '—') : (p.ppg != null ? p.ppg.toFixed(1) : '—')}</div></div>
+              <div class="${tile}"><div class="text-[10px] ${sub2}">${live ? 'PPG' : 'Y2–3 best'}</div><div class="text-[11.5px] font-extrabold cm-num">${live ? (p.ppg != null ? p.ppg.toFixed(1) : '—') + (ahead ? ' <span class="text-amber-600 dark:text-amber-400" title="PPG ahead of odds">▲</span>' : '') : p.best != null ? p.best.toFixed(1) : p.y2 != null ? p.y2.toFixed(1) + '*' : '—'}</div></div>
+              ${p.v.filter(x => x != null).length >= 2 ? `<button type="button" data-y2trend="${esc(p.gid)}" class="${tile} min-h-[44px] flex flex-col items-center justify-center cursor-pointer text-[#2563eb] dark:text-[#60a5fa]" title="Week-by-week odds"><span class="text-[10px] ${sub2}">Trend</span>${y2Spark(p.v)}</button>` : `<div class="${tile}"><div class="text-[10px] ${sub2}">Trend</div><div class="text-[11.5px] ${sub2}">—</div></div>`}</div></div>`; }).join('');
+        return `<div class="${card} p-3 sm:p-4 space-y-2.5">
+          <div class="flex flex-wrap items-start justify-between gap-2"><div class="min-w-0">
+            <div class="flex items-center gap-1.5 flex-wrap"><h3 class="text-sm sm:text-base font-extrabold">Year 2 odds · ${pos} · hit ${P.mark}+</h3><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#2563eb]/15 text-[#2563eb] dark:text-[#60a5fa]">NEW</span></div>
+            <div class="flex items-center gap-2 flex-wrap mt-1">${live ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#f2b51d]/20 text-[#8a5a00] dark:text-[#f2b51d]">Through Week ${D.through} · tiers lock after Week 18</span>` : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${Y2.yr} class · tiers locked</span>`}<span class="text-[10.5px] cm-num ${sub2}">Graded on ${P.classes[0]}–${P.classes[1]}, ${P.n_train} ${pos}s</span></div></div>
+            <div class="flex items-center gap-1.5"><select class="y2-year min-h-[44px] rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] px-2 text-xs font-semibold" aria-label="Draft class">${years.map(y => `<option value="${y}"${y === Y2.yr ? ' selected' : ''}>${y}${y === D.season ? ' (live)' : ''}</option>`).join('')}</select><button type="button" class="y2-all min-h-[44px] px-3 rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] text-xs font-bold hover:border-[#2563eb] cursor-pointer shrink-0">📈 All trends</button></div></div>
+          <details class="nl-fold rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] px-3"><summary class="min-h-[44px] flex items-center cursor-pointer text-[11.5px] font-semibold">How these odds work<span class="ml-1.5 text-[10px] opacity-70" aria-hidden="true">▾</span></summary><p class="text-[11px] ${sub2} pb-2.5 leading-relaxed">${y2Para}</p></details>
+          ${movers}
+          ${ownSeg || sortSel ? `<div class="flex flex-wrap items-center justify-between gap-2">${ownSeg}${sortSel}</div>` : ''}
+          ${phone ? (cards ? `<div class="space-y-2">${cards}</div>${shown.length > 12 ? `<button type="button" data-y2more="1" class="w-full min-h-[44px] rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] text-xs font-bold text-[#2563eb] dark:text-[#60a5fa] cursor-pointer">${capped ? `Show all ${shown.length}` : 'Show the top 12'}</button>` : ''}` : `<div class="py-6 text-center text-xs ${sub2}">${shown.length === rows.length ? `No ${pos}s in this class.` : 'Nobody here matches the roster filter.'}</div>`) : y2Table}
+          ${y2Tiers}
+        </div>`;
+      }
+      const y2Para = `<b>Hit odds</b>: chance of a ${P.mark}+ PPG season (${unit}, 8+ games) in <b>Year 2 or Year 3</b>, the same hit mark as Profile Buckets; the rookie season itself never counts.${P.starter ? ` <b>Starter</b>: chance of a ${P.starter}+ season, his base level.` : ''} <b>Proj</b>: projected best Year 2–3 PPG (the middle outcome; past classes miss their actual best by ${P.proj_mae} PPG on average). Updated after every team game from Game 4 (2+ games played) from ${Y2_INPUTS[pos]}. Past classes are scored by a model that never saw their class (fit on ${P.classes[0]}–${P.classes[1]}, ${P.n_train} ${pos}s). Season-end tier from the final odds: A 50%+, B 25–50%, C 10–25%, D under 10%. 0–1 games: pre-draft only; 5 or fewer games: odds faded, no tier.${live ? '' : ' Last column = what he actually scored: best Year 2–3 PPG, or Year 2 so far while Year 3 is pending (not a projection).'} Tap a player for his card, his trend line for a full chart, or All trends for every player on one chart.${live ? ' <span class="text-amber-600 dark:text-amber-400 font-bold">▲</span> = PPG ahead of odds: rookie PPG at 85%+ of the mark with hit odds under 25% (6+ games).' : ''}`;
+      const y2Table = `<div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-xs"><thead><tr>${th('', 'Player')}${P.starter ? th('s12', `Starter ${P.starter}+`, 1) : ''}${th('now', `Hit ${P.mark}+`, 1)}${th('', '±', 1)}${th('proj', 'Proj', 1)}${th('pk', 'Pick')}${th('', 'G')}${th('ppg', 'PPG', 1)}${th('pd', 'Pre-draft')}${th('', 'Trend')}${th('', 'Tier')}${live ? '' : th('best', 'Actual Y2–3 best', 1)}</tr></thead>
+        <tbody>${body || `<tr><td colspan="10" class="p-3 ${sub}">No ${pos}s in this class.</td></tr>`}</tbody></table></div>`;
+      const y2Tiers = `<details class="mt-2"><summary class="cursor-pointer text-[11px] font-bold">Did the odds come true? Past rookies (${P.classes[0]}–${P.classes[1]} classes) by their end-of-rookie-year odds</summary>
+          <div class="mt-2 text-[11px] font-bold">Grouped by odds of a ${P.mark}+ season in Year 2–3 <span class="font-normal ${sub}">· columns: best Year 2–3 PPG above…</span></div>
+          <div class="overflow-x-auto"><table class="text-xs mt-1"><thead><tr>${th('', 'Tier')}${th('', 'n', 1)}${D.marks.map(m => th('', `>${m}`, 1)).join('')}</tr></thead><tbody>${tr}</tbody></table></div>
+          <p class="text-[10px] ${sub} mt-1">Each cell: the share of that group whose best Year 2 or Year 3 season (${unit}, 8+ games) beat that PPG. Check the &gt;${P.mark} column: if the odds are right, it lands inside the tier's range. Each class was graded by a version of the model that never saw it. Players with 5 or fewer rookie games are left out. Colors as in the Profile Buckets matrix (0% red → 50% yellow → 100% green). Tap a row for its players.</p>
+          ${P.starter ? `<div class="mt-3 text-[11px] font-bold">Grouped by odds of a ${P.starter}+ (starter) season in Year 2–3 instead <span class="font-normal ${sub}">· same players and columns</span></div>
+          <div class="overflow-x-auto"><table class="text-xs mt-1"><thead><tr>${th('', 'Starter tier')}${th('', 'n', 1)}${D.marks.map(m => th('', `>${m}`, 1)).join('')}</tr></thead><tbody>${trS}</tbody></table></div>
+          <p class="text-[10px] ${sub} mt-1">Check the &gt;${P.starter} column here: if the starter odds are right, it lands inside the tier's range (A 50%+, B 25–50%, C 10–25%, D under 10%).</p>` : ''}</details>`;
+      if (NL) host.innerHTML = y2NlHtml();
+      else host.innerHTML = `<div class="${card} p-3 sm:p-4">
         <div class="flex flex-wrap items-center gap-2 mb-1">
           <h3 class="text-sm sm:text-base font-extrabold">Year 2 odds · ${pos} · hit ${P.mark}+</h3>
           <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-[#2563eb]/15 text-[#2563eb] dark:text-[#60a5fa]">NEW</span>
@@ -9982,19 +10050,15 @@
           ${live ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#f2b51d]/20 text-[#8a5a00] dark:text-[#f2b51d]">Through Week ${D.through} · tiers lock after Week 18</span>` : ''}
           <button type="button" class="y2-all text-[11px] font-bold px-2 py-0.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] hover:border-[#2563eb] cursor-pointer">📈 All trends</button>
         </div>
-        <p class="text-[11px] ${sub} mb-2"><b>Hit odds</b>: chance of a ${P.mark}+ PPG season (${unit}, 8+ games) in <b>Year 2 or Year 3</b>, the same hit mark as Profile Buckets; the rookie season itself never counts.${P.starter ? ` <b>Starter</b>: chance of a ${P.starter}+ season, his base level.` : ''} <b>Proj</b>: projected best Year 2–3 PPG (the middle outcome; past classes miss their actual best by ${P.proj_mae} PPG on average). Updated after every team game from Game 4 (2+ games played) from ${Y2_INPUTS[pos]}. Past classes are scored by a model that never saw their class (fit on ${P.classes[0]}–${P.classes[1]}, ${P.n_train} ${pos}s). Season-end tier from the final odds: A 50%+, B 25–50%, C 10–25%, D under 10%. 0–1 games: pre-draft only; 5 or fewer games: odds faded, no tier.${live ? '' : ' Last column = what he actually scored: best Year 2–3 PPG, or Year 2 so far while Year 3 is pending (not a projection).'} Tap a player for his card, his trend line for a full chart, or All trends for every player on one chart.${live ? ' <span class="text-amber-600 dark:text-amber-400 font-bold">▲</span> = PPG ahead of odds: rookie PPG at 85%+ of the mark with hit odds under 25% (6+ games).' : ''}</p>
-        <div class="overflow-x-auto -mx-1 px-1"><table class="w-full text-xs"><thead><tr>${th('', 'Player')}${P.starter ? th('s12', `Starter ${P.starter}+`, 1) : ''}${th('now', `Hit ${P.mark}+`, 1)}${th('', '±', 1)}${th('proj', 'Proj', 1)}${th('pk', 'Pick')}${th('', 'G')}${th('ppg', 'PPG', 1)}${th('pd', 'Pre-draft')}${th('', 'Trend')}${th('', 'Tier')}${live ? '' : th('best', 'Actual Y2–3 best', 1)}</tr></thead>
-        <tbody>${body || `<tr><td colspan="10" class="p-3 ${sub}">No ${pos}s in this class.</td></tr>`}</tbody></table></div>
-        <details class="mt-2"><summary class="cursor-pointer text-[11px] font-bold">Did the odds come true? Past rookies (${P.classes[0]}–${P.classes[1]} classes) by their end-of-rookie-year odds</summary>
-          <div class="mt-2 text-[11px] font-bold">Grouped by odds of a ${P.mark}+ season in Year 2–3 <span class="font-normal ${sub}">· columns: best Year 2–3 PPG above…</span></div>
-          <div class="overflow-x-auto"><table class="text-xs mt-1"><thead><tr>${th('', 'Tier')}${th('', 'n', 1)}${D.marks.map(m => th('', `>${m}`, 1)).join('')}</tr></thead><tbody>${tr}</tbody></table></div>
-          <p class="text-[10px] ${sub} mt-1">Each cell: the share of that group whose best Year 2 or Year 3 season (${unit}, 8+ games) beat that PPG. Check the &gt;${P.mark} column: if the odds are right, it lands inside the tier's range. Each class was graded by a version of the model that never saw it. Players with 5 or fewer rookie games are left out. Colors as in the Profile Buckets matrix (0% red → 50% yellow → 100% green). Tap a row for its players.</p>
-          ${P.starter ? `<div class="mt-3 text-[11px] font-bold">Grouped by odds of a ${P.starter}+ (starter) season in Year 2–3 instead <span class="font-normal ${sub}">· same players and columns</span></div>
-          <div class="overflow-x-auto"><table class="text-xs mt-1"><thead><tr>${th('', 'Starter tier')}${th('', 'n', 1)}${D.marks.map(m => th('', `>${m}`, 1)).join('')}</tr></thead><tbody>${trS}</tbody></table></div>
-          <p class="text-[10px] ${sub} mt-1">Check the &gt;${P.starter} column here: if the starter odds are right, it lands inside the tier's range (A 50%+, B 25–50%, C 10–25%, D under 10%).</p>` : ''}</details>
+        <p class="text-[11px] ${sub} mb-2">${y2Para}</p>
+        ${y2Table}
+        ${y2Tiers}
       </div>`;
       host.querySelector('.y2-year').onchange = e => { Y2.yr = Number(e.target.value); renderY2(pos); };
       host.querySelectorAll('[data-y2sort]').forEach(el => { el.onclick = () => { Y2.sort = el.dataset.y2sort; renderY2(pos); }; });
+      host.querySelectorAll('[data-y2own]').forEach(el => { el.onclick = () => { Y2.own = el.dataset.y2own; renderY2(pos); }; });
+      host.querySelector('[data-y2more]')?.addEventListener('click', () => { Y2.all = !Y2.all; renderY2(pos); });
+      host.querySelector('.y2-sortsel')?.addEventListener('change', e => { Y2.sort = e.target.value; renderY2(pos); });
       host.querySelector('.y2-all').onclick = () => y2Grid(rows, pos, D);
       host.querySelectorAll('[data-y2tier]').forEach(el => { el.onclick = () => { const [a, b, k] = el.dataset.y2tier.split('|'), st = k === 's', f = p => st ? p.now12 : p.now;
         y2TierList(pastFin.filter(p => f(p) != null && f(p) >= +a && f(p) < +b), pos, P, D, (st ? 'starter ' : '') + el.querySelector('td').innerText.trim(), st); }; });
@@ -10002,6 +10066,8 @@
       host.querySelectorAll('[data-y2open]').forEach(el => { el.onclick = () => { const p = rows.find(q => q.gid === el.dataset.y2open); if (p && ROK.data) rokOpen({ ...p, live: p.yr === D.season }, pos); }; });
     }
     document.querySelectorAll('details.rok-old').forEach(d => d.addEventListener('toggle', () => { if (d.open) { try { renderRookieOdds(); } catch (e) {} } }));
+    { let w = window.innerWidth; window.addEventListener('resize', () => { const was = w < 640; w = window.innerWidth;   // (Dec 8) New look Year 2 odds: cards under 640 px, the table above
+      if (NLON() && ROOKIE_TABS.includes(st.tab) && (w < 640) !== was) { try { renderY2(ROK_POS[st.tab]); } catch (e) { console.error(e); } } }); }
     function renderRookieOdds() {
       const pos = ROK_POS[st.tab]; if (!pos) return;
       try { renderY2(pos); } catch (e) { console.error(e); }
@@ -10191,6 +10257,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'Rookies, New look (Gemini\'s Models design): on phones each player is a card (hit odds, the move since his last game, starter odds, Proj, games, PPG, trend), 12 at a time; the biggest rise and drop since the last game on top; All / On my roster / Free agents with owner pills when a league is synced; the method folded. Desktop keeps the table.'],
       ['Dec 8', 'Stats → Projections: Compare two players. Type two names to see this week\'s projections side by side, who is higher and by how much, where Sleeper and our model split, and how big a typical miss is at those positions.'],
       ['Dec 8', 'The New look is now the default on every page. To go back, tap New look in the header (phones: Back to the Classic look in the menu); that choice is remembered on this device.'],
       ['Dec 8', 'Stats, New look (Gemini\'s design): Stats and the scoring pill share one row over four 44 px tabs (Players · Schedule · Usage · Proj on phones). On phones the Players table becomes player cards with a column switch (Forecast, Usage, Box, Market), a Log button for his weeks and a Filters button that opens season, window, owner, over / under and games; tapping a name opens his player card (on desktop too, with ▸ for the log). The stats note folds to one line. Schedule Edge weeks sit in one row; the Usage Chart\'s two lists switch on phones; Projections are two-line rows on phones. Numbers are unchanged; Classic is unchanged.'],
@@ -11594,7 +11661,8 @@
       const nq = q.replace(/\s*\(.*$/, '').replace(/[.'’]/g, '');
       const n = r => r.nm.toLowerCase().replace(/[.'’]/g, '');
       const by = f => pool.filter(f).sort((a, b) => b.v - a.v)[0];
-      return by(r => n(r) === nq) || by(r => n(r).startsWith(nq) || n(r).split(' ').slice(-1)[0].startsWith(nq)) || (nq.length >= 3 ? by(r => n(r).includes(nq)) : null) || null;
+      const words = r => n(r).split(' ').filter(w => !/^(jr|sr|ii|iii|iv|v)$/.test(w));   // (Dec 8, Gemini) any name word, suffixes skipped: "cook" finds James Cook III
+      return by(r => n(r) === nq) || by(r => n(r).startsWith(nq) || words(r).some(w => w.startsWith(nq))) || (nq.length >= 3 ? by(r => n(r).includes(nq)) : null) || null;
     }
     function projCmpHtml() {
       const { sc, league } = statsScoringNow(), pool = projCmpPool(sc), sub = 'text-[#5d6672] dark:text-[#98a2ae]';
@@ -11620,7 +11688,7 @@
           if (Math.abs(ds) >= 0.1 && Math.abs(dq) >= 0.1 && Math.sign(ds) !== Math.sign(dq)) { const sL = ds > 0 ? a : b, qL = dq > 0 ? a : b;
             note += ` Sleeper and our model split: Sleeper has ${esc(sL.nm)} ahead by ${Math.abs(ds).toFixed(1)}, ours has ${esc(qL.nm)} ahead by ${Math.abs(dq).toFixed(1)}; Proj weighs ours ${[...new Set([a.pos, b.pos])].map(p => `${Math.round(100 * (((PROJ.doc || {}).blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}% at ${p}`).join(', ')}.`; } }
         const ps = [...new Set([a.pos, b.pos])].filter(p => PROJ_MISS[p]);
-        if (ps.length) note += ` <span class="${sub}">For scale: a ${ps.map(p => `${p} projection misses by about ${PROJ_MISS[p].toFixed(1)}`).join(' and a ')} points a week on average (the blend, 2026 Weeks 1–12 backtest, PPR).</span>`;
+        if (ps.length) note += ` <span class="${sub}">For scale: a ${ps.map(p => `${p} projection misses by about ${PROJ_MISS[p].toFixed(1)} points`).join(' and a ')} a week on average (the blend, 2026 Weeks 1–12 backtest, PPR).</span>`;
       }
       return `<div class="mt-2 grid grid-cols-2 gap-2">${card(R[0], 0)}${card(R[1], 1)}</div>${note ? `<p class="mt-2 text-[11.5px] leading-snug">${note}</p>` : ''}`;
     }
@@ -11689,7 +11757,7 @@
         const pool = projCmpPool(sc).sort((a, b) => b.v - a.v), lab = i => { const r = PROJ.cmp[i] && pool.find(x => x.sid === PROJ.cmp[i]); return r ? projCmpLabel(r) : ''; };
         const inp = 'w-full min-w-0 min-h-[44px] bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 text-xs';
         cmpBox = `<div id="projCmp" class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] p-3">
-          <div class="flex items-center justify-between gap-2"><div class="text-xs font-bold">Compare two players <span class="font-normal ${MUTED}">· Week ${PROJ.doc.week}</span></div>${PROJ.cmp.some(Boolean) ? `<button type="button" data-projcmpclear="1" class="min-h-[32px] px-2 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa] cursor-pointer">Clear</button>` : ''}</div>
+          <div class="flex items-center justify-between gap-2"><div class="text-xs font-bold">Compare two players <span class="font-normal ${MUTED}">· Week ${PROJ.doc.week}</span></div>${PROJ.cmp.some(Boolean) ? `<button type="button" data-projcmpclear="1" class="min-h-[44px] px-2 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa] cursor-pointer">Clear</button>` : ''}</div>
           <div class="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2"><input id="projCmpA" list="projCmpList" type="search" autocomplete="off" placeholder="First player…" aria-label="First player" value="${esc(lab(0))}" class="${inp}" /><span class="text-[11px] font-bold ${MUTED}">vs</span><input id="projCmpB" list="projCmpList" type="search" autocomplete="off" placeholder="Second player…" aria-label="Second player" value="${esc(lab(1))}" class="${inp}" /></div>
           <datalist id="projCmpList">${pool.map(r => `<option value="${esc(projCmpLabel(r))}"></option>`).join('')}</datalist>
           <div id="projCmpOut">${projCmpHtml()}</div></div>`;
@@ -11986,11 +12054,11 @@
       document.getElementById('projPane')?.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.target.id === 'projCmpA' || e.target.id === 'projCmpB')) { e.preventDefault(); projCmpSet(e.target, true); } });
       function projCmpSet(el, loose) {   // loose: Enter or leaving the box (a partial name is fine); otherwise only an exact pick from the list
         const i = el.id === 'projCmpA' ? 0 : 1, { sc } = statsScoringNow(), pool = projCmpPool(sc), v = el.value.trim();
-        if (!v) { if (PROJ.cmp[i]) { PROJ.cmp[i] = null; const o = document.getElementById('projCmpOut'); if (o) o.innerHTML = projCmpHtml(); } return; }
+        if (!v) { if (PROJ.cmp[i]) { PROJ.cmp[i] = null; const o = document.getElementById('projCmpOut'); if (o) o.innerHTML = projCmpHtml(); } if (!PROJ.cmp.some(Boolean)) document.querySelector('#projCmp [data-projcmpclear]')?.remove(); return; }
         const ex = pool.find(r => projCmpLabel(r) === v), r = ex || (loose ? projCmpFind(v, pool) : null); if (!r) return;
         PROJ.cmp[i] = r.sid; if (loose && !ex) el.value = projCmpLabel(r);
         const o = document.getElementById('projCmpOut'); if (o) o.innerHTML = projCmpHtml();
-        const c = document.querySelector('#projCmp [data-projcmpclear]'); if (!c) { const hd = document.querySelector('#projCmp > div'); if (hd) hd.insertAdjacentHTML('beforeend', `<button type="button" data-projcmpclear="1" class="min-h-[32px] px-2 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa] cursor-pointer">Clear</button>`); }
+        const c = document.querySelector('#projCmp [data-projcmpclear]'); if (!c) { const hd = document.querySelector('#projCmp > div'); if (hd) hd.insertAdjacentHTML('beforeend', `<button type="button" data-projcmpclear="1" class="min-h-[44px] px-2 text-[11px] font-semibold text-[#2563eb] dark:text-[#60a5fa] cursor-pointer">Clear</button>`); }
       }
       document.getElementById('statsSearch')?.addEventListener('input', e => { clearTimeout(t); t = setTimeout(() => { STV.q = e.target.value; STV.show = 50; renderStats(); }, 150); });
       document.getElementById('view-stats')?.addEventListener('click', e => {
@@ -12177,7 +12245,7 @@
         const b = document.getElementById('btnLook'); if (!b || !window.dtcLook) return;
         const show = () => b.setAttribute('aria-pressed', String(window.dtcLook.isNew()));
         // (Dec 8) a few Trade Calc pieces are built differently in each look (folded notes, the phone rank rows, the Finder sheet): redraw
-        const redraw = () => { try { syncIdeaMount(); syncChartMount(); all(); if (st.tab === 'stats') renderStats(); } catch (e) { console.error(e); } };
+        const redraw = () => { try { syncIdeaMount(); syncChartMount(); all(); if (st.tab === 'stats') renderStats(); if (ROOKIE_TABS.includes(st.tab)) renderY2(ROK_POS[st.tab]); } catch (e) { console.error(e); } };
         b.addEventListener('click', () => { window.dtcLook.set(!window.dtcLook.isNew()); show(); redraw(); });
         document.querySelectorAll('[data-look-toggle]').forEach(x => x.addEventListener('click', () => {   // New look's own switch(es)
           document.getElementById('nlSheet')?.classList.add('hidden'); window.dtcLook.set(!window.dtcLook.isNew()); show(); redraw(); }));
