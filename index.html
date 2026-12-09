@@ -385,7 +385,7 @@
           <a href="#pros" data-tab="pros" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Prospects</a>
           <a href="#draft" data-tab="draft" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">Draft Board</a>
           <a href="#about" data-tab="about" class="tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap">How it works</a>
-          <button id="btnLook" type="button" aria-pressed="false" title="Switch between Classic and the New look (restyle only: same layout)" class="ml-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae] ring-1 ring-inset ring-[#d6dbe3] dark:ring-[#2e3540] cursor-pointer">New look</button>
+          <button id="btnLook" type="button" aria-pressed="false" title="Switch between the New look (the default) and Classic" class="ml-1 px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae] ring-1 ring-inset ring-[#d6dbe3] dark:ring-[#2e3540] cursor-pointer">New look</button>
         </nav>
         <!-- New look (Dec 8): three menus instead of the tab row. Hidden in Classic (newlook.css shows it under html.nl);
              every link is a normal [data-tab] link, so switchTab() routes and highlights it like the Classic tabs. -->
@@ -10191,6 +10191,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 8', 'The New look is now the default on every page. To go back, tap New look in the header (phones: Back to the Classic look in the menu); that choice is remembered on this device.'],
       ['Dec 8', 'Stats, New look (Gemini\'s design): Stats and the scoring pill share one row over four 44 px tabs (Players · Schedule · Usage · Proj on phones). On phones the Players table becomes player cards with a column switch (Forecast, Usage, Box, Market), a Log button for his weeks and a Filters button that opens season, window, owner, over / under and games; tapping a name opens his player card (on desktop too, with ▸ for the log). The stats note folds to one line. Schedule Edge weeks sit in one row; the Usage Chart\'s two lists switch on phones; Projections are two-line rows on phones. Numbers are unchanged; Classic is unchanged.'],
       ['Dec 8', 'Weekly Report, New look (Gemini\'s design): four tabs (Summary, Movers, Workload, Odds & Teams) instead of one long page; this week\'s takeaways in one screen; each takeaway leads with its numbers, with the list track records shown once; role bars labeled 0 / 50 / 100; names open the player card. A riser whose newest game fell off reads WAIT A GAME, as in Scout. Classic is unchanged.'],
       ['Dec 8', 'Stats → Projections: the Ours column is now in your league\'s scoring (it was full PPR), so Sleeper, Ours and Proj line up; Proj (the blend) is the one to use. Tap Player, Proj, Sleeper, Ours or Roster to sort (phones: a Sort switch in the New look).'],
@@ -12102,7 +12103,7 @@
       });
 
       // Classic / New look (Dec 7): newlook.js owns the setting (localStorage dtc_look, shared with every embedded
-      // page through the storage event); this button only flips and shows it. Classic is the default.
+      // page through the storage event); this button only flips and shows it. New look is the default since Dec 8; Classic sticks once picked.
       (function lookBtn() {
         const b = document.getElementById('btnLook'); if (!b || !window.dtcLook) return;
         const show = () => b.setAttribute('aria-pressed', String(window.dtcLook.isNew()));
