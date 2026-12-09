@@ -97,6 +97,12 @@ jobs:
             echo "No changes."
           else
             git commit -m "Weekly projections ($(date -u +%F))"
+            # (Dec 9 audit A-05) name this run's files that main also changed while it ran: on a conflict the rebase keeps
+            # this run's copy (-X theirs), so a hand edit pushed meanwhile to one of them would be replaced without a word
+            if git fetch -q origin main; then
+              BOTH=$(comm -12 <(git diff --name-only HEAD~1 HEAD | sort) <(git diff --name-only HEAD~1 origin/main | sort) | tr '\n' ' ')
+              if [ -n "$BOTH" ]; then echo "::warning::Also changed on main while this ran (this run's copy wins a conflict): $BOTH"; fi
+            fi
             for i in 1 2 3; do
               if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
               git rebase --abort 2>/dev/null || true

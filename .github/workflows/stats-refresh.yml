@@ -198,6 +198,12 @@ jobs:
             echo "No changes."
           else
             git commit -m "Tuesday refresh: stats, rookie tabs, projections, Weekly Report ($(date -u +%F))"
+            # (Dec 9 audit A-05) name this run's files that main also changed while it ran: on a conflict the rebase keeps
+            # this run's copy (-X theirs), so a hand edit pushed meanwhile to one of them would be replaced without a word
+            if git fetch -q origin main; then
+              BOTH=$(comm -12 <(git diff --name-only HEAD~1 HEAD | sort) <(git diff --name-only HEAD~1 origin/main | sort) | tr '\n' ' ')
+              if [ -n "$BOTH" ]; then echo "::warning::Also changed on main while this ran (this run's copy wins a conflict): $BOTH"; fi
+            fi
             # another workflow (or a manual commit) can land in between: rebase and retry, keeping this run's
             # freshly built files if both touched the same one (e.g. data/player-context.json)
             for i in 1 2 3; do
