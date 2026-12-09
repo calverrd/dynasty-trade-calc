@@ -2654,6 +2654,8 @@
       if (!EMBEDDED) return;
       const modalEl = m;
       const panel = document.getElementById(panelId);
+      // (Dec 8) a hub that can lift this frame over its header shows the popup full screen (plain fixed / inset-0)
+      try { if (window.parent.dtcFrameFull && window.parent.dtcFrameFull(window.frameElement, true)) { Object.assign(modalEl.style, { top: '', bottom: '', height: '' }); if (panel) panel.style.maxHeight = ''; return; } } catch (e) { /* older hub: pin under its header */ }
       try {
         const pw = window.parent;
         const rect = window.frameElement.getBoundingClientRect();
@@ -2675,7 +2677,9 @@
 
     function setParentScrollLock(lock) {
       if (!EMBEDDED) return;
+      if (!lock && document.querySelector('#outcomeModal.modal-open, #bucketModal.modal-open, #wrmModal.modal-open')) return;   // another popup is still open
       try { window.parent.document.documentElement.style.overflow = lock ? 'hidden' : ''; } catch (e) {}
+      if (!lock) { try { if (window.parent.dtcFrameFull) window.parent.dtcFrameFull(window.frameElement, false); } catch (e) {} }
     }
 
 
