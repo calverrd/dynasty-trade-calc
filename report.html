@@ -175,7 +175,14 @@
     html.nl #app .card details.how summary { min-height:44px; display:flex; align-items:center; font-size:12px; }
     html.nl #app .card details.how summary { list-style:none; } html.nl #app .card details.how summary::-webkit-details-marker { display:none; }
     html.nl #app .card details.how summary::after { content:'\25BE'; margin-left:6px; font-size:10px; color:var(--nl-mut); } html.nl #app .card details.how[open] summary::after { content:'\25B4'; }
-    html.nl #ownSeg[hidden], html.nl #ed:empty { display:none; }   /* standalone / not synced: no roster filter; no editions: no empty picker */
+    html.nl #ownSeg[hidden], html.nl #ed:empty { display:none; }
+    /* (Dec 9 audit W-09) 44 px tap targets: name buttons, the headline names (vertical padding on an inline span widens
+       every line's hit area without moving the text), the roster filter */
+    @media (max-width:759.98px) {   /* phones; a mouse on a wide screen keeps the compact rows */
+      html.nl button.n-name { min-height:44px; display:inline-flex; align-items:center; vertical-align:middle; }
+      html.nl .n-take h3 .n-tap { padding:14px 0; margin:-14px 0; }
+    }
+    html.nl #ownSeg button { min-width:44px; min-height:44px; }   /* standalone / not synced: no roster filter; no editions: no empty picker */
     html.nl #app .card details.how p { font-size:11.5px; color:var(--nl-mut); line-height:1.55; }
     html.nl #app .card details.how strong { color:var(--nl-ink); }
   </style>
@@ -208,7 +215,9 @@
       return String(s || '').normalize('NFKD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     }
     const key = n => normName(n).replace(/[^a-z]/g, '');
-    let IDX = null, ED = null, ART = null, LEAGUE = null, OWNKEY = {};
+    const TM = t => (t === 'LA' ? 'LAR' : t);
+    const HURT = m => !!(m && /^(IR|PUP|NFI|Sus|Out)/i.test(m.inj || ''));   // (Dec 9 audit W-06) Sleeper's status as of the build   // (Dec 9 audit W-13) nflverse writes the Rams as LA; the site says LAR
+    let IDX = null, ED = null, ART = null, LEAGUE = null, OWNKEY = {}, OWNPOS = {}, NAMEPOS = {};
     const st = { own: 'all', xmode: 'season', open: {} };
     const TAG = { UPGRADE: 'up', BUY: 'up', DOWNGRADE: 'dn', DROP: 'dn', OUT: 'dn', SELL: 'dn', 'SELL HIGH': 'am', WATCH: 'am', HOLD: '', INJURY: 'vi' };
     // (Dec 8) trade value after a flag (edition graded.value; older editions don't have it): one sentence per list
@@ -220,7 +229,7 @@
       return ''; };
     // (Dec 8, patch 61) what a riser's newest game says (build_report.py newest_game, graded in graded.late)
     const lateTxt = g => { const L = g && g.late, v = g && g.value; if (!L || !v) return '';
-      return ` <strong>Check his newest game:</strong> when it fell off (snap share or that game's role score 15+ under his other recent games), risers' trade values beat similar players by only ${L.off_6w}% over six weeks, against ${L.clean_6w}% for the rest (${v.seasons}, both halves), and they kept ${L.off_kept}% of their points jump against ${L.clean_kept}%. Those say wait a game. "Expect next" already counts that game.`; };
+      return ` <strong>Check his newest game:</strong> when it fell off (snap share or that game's role score 15+ under his other recent games), risers' trade values beat similar players by only ${L.off_6w}% over six weeks, against ${L.clean_6w}% for risers whose newest game held (${v.seasons}, both halves), and they kept ${L.off_kept}% of their points jump against ${L.clean_kept}%. Those say wait a game. "Expect next" already counts that game.`; };
     const lateLine = m => { const z = m.late; if (!z) return '';
       const b = [];
       if (z.snap <= z.snap_was - 15) b.push(`${z.snap}% snaps (${z.snap_was}% before)`);
@@ -231,8 +240,9 @@
 
     // ---- league ownership from the hub ----
     function setLeague(msg) {
-      LEAGUE = msg && msg.teams && msg.players ? msg : null; OWNKEY = {};
+      LEAGUE = msg && msg.teams && msg.players ? msg : null; OWNKEY = {}; OWNPOS = {}; NAMEPOS = {};
       if (LEAGUE) {
+        Object.entries(LEAGUE.playersPos || {}).forEach(([pk, o]) => { const i = pk.indexOf('|'), pos = pk.slice(0, i), k = pk.slice(i + 1).replace(/[^a-z]/g, ''); OWNPOS[`${pos}|${k}`] = o; (NAMEPOS[k] = NAMEPOS[k] || new Set()).add(pos); });
         Object.entries(LEAGUE.players).forEach(([n, o]) => { OWNKEY[n.replace(/[^a-z]/g, '')] = o; });
         Object.entries(LEAGUE.aliases || {}).forEach(([a, b]) => { const ka = a.replace(/[^a-z]/g, ''), kb = b.replace(/[^a-z]/g, ''); if (OWNKEY[kb] && !OWNKEY[ka]) OWNKEY[ka] = OWNKEY[kb]; else if (OWNKEY[ka] && !OWNKEY[kb]) OWNKEY[kb] = OWNKEY[ka]; });
       }
@@ -240,16 +250,19 @@
       if (!LEAGUE) st.own = 'all';
       render();
     }
-    function own(n) { if (!LEAGUE) return null; const o = OWNKEY[key(n)]; return o ? (LEAGUE.teams[o] && LEAGUE.teams[o].me ? 'me' : 'other') : 'fa'; }
+    // (Dec 9 audit W-14) his position comes from the edition; when the hub sent owners by position, a rostered namesake at
+    // another position doesn't count (falls back to the name alone when the edition has no position or no list came)
+    function ownerOf(n) { const k = key(n), pos = ED ? nPosOf(n) : ''; if (pos && NAMEPOS[k]) return NAMEPOS[k].has(pos) ? OWNPOS[`${pos}|${k}`] : undefined; return OWNKEY[k]; }
+    function own(n) { if (!LEAGUE) return null; const o = ownerOf(n); return o ? (LEAGUE.teams[o] && LEAGUE.teams[o].me ? 'me' : 'other') : 'fa'; }
     function ownOk(n) { if (!LEAGUE || st.own === 'all') return true; return own(n) === st.own; }
     function ownPill(n, long) {
       const o = own(n); if (!o) return '';
       if (o === 'me') return ' <span class="pill me">YOU</span>';
       if (o === 'fa') return ' <span class="pill up">FA</span>';
       if (!long) return '';
-      const t = LEAGUE.teams[OWNKEY[key(n)]]; return t ? ` <span class="xs mute">${esc(t.n)}</span>` : '';
+      const t = LEAGUE.teams[ownerOf(n)]; return t ? ` <span class="xs mute">${esc(t.n)}</span>` : '';
     }
-    const who = (n, pos, tm) => `<span class="n">${esc(n)}</span>${ownPill(n)}<div class="t">${esc(pos)} &middot; ${esc(tm)}</div>`;
+    const who = (n, pos, tm) => `<span class="n">${esc(n)}</span>${ownPill(n)}<div class="t">${esc(pos)} &middot; ${esc(TM(tm))}</div>`;
     const none = '<div class="empty">Nobody on this list matches the filter.</div>';
 
     // ---- sections ----
@@ -262,10 +275,10 @@
       const note = ART && ART.notes && ART.notes[m.n], col = dir === 'up' ? 'var(--up)' : 'var(--dn)';
       const lo = Math.min(m.was, m.now), hi = Math.max(m.was, m.now);
       const rc = m.log.length && m.log[0].length > 7;   // that game's role score (editions from Dec 8 on)
-      const log = `<details class="log"><summary>Last ${m.log.length} games</summary><table><thead><tr><th>Wk</th><th>Opp</th>${rc ? '<th>Role</th>' : ''}<th>Snap</th><th>Car</th><th>Tgt</th><th>Pts</th><th>XFP</th></tr></thead><tbody>${m.log.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td>${rc ? `<td>${r[7]}</td>` : ''}<td>${r[2]}%</td><td>${r[3]}</td><td>${r[4]}</td><td>${f1(r[5])}</td><td>${f1(r[6])}</td></tr>`).join('')}</tbody></table></details>`;
-      return `<article class="card mv"><div class="top"><div><span class="nm">${esc(m.n)}</span>${ownPill(m.n, true)}<div class="xs mute">${esc(m.pos)} &middot; ${esc(m.tm)}${m.lim ? ' &middot; <span style="color:var(--vi);font-weight:700">under half his usual snaps last game</span>' : ''}</div></div>${note ? pill(note.tag) : ''}</div>
+      const log = `<details class="log"><summary>Last ${m.log.length} games</summary><table><thead><tr><th>Wk</th><th>Opp</th>${rc ? '<th>Role</th>' : ''}<th>Snap</th><th>Car</th><th>Tgt</th><th>Pts</th><th>XFP</th></tr></thead><tbody>${m.log.map(r => `<tr><td>${r[0]}</td><td>${esc(TM(r[1]))}</td>${rc ? `<td>${r[7]}</td>` : ''}<td>${r[2]}%</td><td>${r[3]}</td><td>${r[4]}</td><td>${f1(r[5])}</td><td>${f1(r[6])}</td></tr>`).join('')}</tbody></table></details>`;
+      return `<article class="card mv"><div class="top"><div><span class="nm">${esc(m.n)}</span>${ownPill(m.n, true)}<div class="xs mute">${esc(m.pos)} &middot; ${esc(TM(m.tm))}${m.inj ? ` &middot; <span style="color:var(--vi);font-weight:700">${esc(m.inj)}</span>` : ''}${m.lim ? ' &middot; <span style="color:var(--vi);font-weight:700">under half his usual snaps last game</span>' : ''}</div></div>${note ? pill(note.tag) : ''}</div>
         <div class="track" role="img" aria-label="Role score ${f1(m.was)} to ${f1(m.now)}"><i style="left:${lo}%;width:${Math.max(hi - lo, 1)}%;background:${col}"></i><b style="left:${m.was}%"></b></div>
-        <div class="kv"><span>Role <b>${Math.round(m.was)} &rarr; ${Math.round(m.now)}</b></span>${note && note.tag === 'OUT' ? '' : `<span>Expect next <b>${f1(m.exp)}</b> PPG</span>`}<span class="mute">last ${m.g_now}: ${f1(m.fp_now)} PPG on ${f1(m.xfp_now)} XFP</span></div>
+        <div class="kv"><span>Role <b>${Math.round(m.was)} &rarr; ${Math.round(m.now)}</b></span>${(note && note.tag === 'OUT') || HURT(m) ? '' : `<span>Expect next <b>${f1(m.exp)}</b> PPG</span>`}<span class="mute">last ${m.g_now}: ${f1(m.fp_now)} PPG on ${f1(m.xfp_now)} XFP</span></div>
         ${m.why.length ? `<div class="chips">${m.why.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
         ${dir === 'up' ? lateLine(m) : ''}${note ? `<p class="note">${esc(note.t)}</p>` : ''}${log}</article>`;
     }
@@ -292,9 +305,10 @@
     }
     function reg() {
       const g = ED.graded || {};
-      const tb = L => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP/G</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td>${who(x[0], x[1], x[2])}</td><td class="mute">${x[3]}</td><td>${f1(x[4])}</td><td>${f1(x[5])}</td><td class="${d >= 0 ? 'pos' : 'neg'}">${sg(d)}</td></tr>`; }).join('')}</tbody></table>` : none; };
-      return `<section class="two"><div class="card"><h2>Running hot</h2><p class="hint">Scoring the most over their workload (10+ XFP a game). On ${g.seasons}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here.${g.value ? valTxt(g, 'hot') : ' The sell-high list.'}</p>${tb(ED.hot)}</div>
-        <div class="card"><h2>Running cold</h2><p class="hint">Scoring the least for their workload. The rebound is weaker than people expect: this group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${g.value ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce.'}</p>${tb(ED.cold)}</div></section>`;
+      const own1 = (n, lt) => { const t = ART && ART.notes && ART.notes[n] && ART.notes[n].tag; return t && t !== lt ? ' ' + pill(t) : ''; };   // (Dec 9 audit W-07)
+      const tb = (L, lt) => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP/G</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td>${who(x[0], x[1], x[2])}${own1(x[0], lt)}</td><td class="mute">${x[3]}</td><td>${f1(x[4])}</td><td>${f1(x[5])}</td><td class="${d >= 0 ? 'pos' : 'neg'}">${sg(d)}</td></tr>`; }).join('')}</tbody></table>` : none; };
+      return `<section class="two"><div class="card"><h2>Running hot</h2><p class="hint">Scoring the most over their workload (10+ XFP a game). On ${g.seasons}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here.${g.value ? valTxt(g, 'hot') : ' The sell-high list. (This tag predates the Dec 8 re-test on trade values: running hot is now HOLD.)'} The tag is for the list; a player's own tag from the column, when it differs, is beside his name.</p>${tb(ED.hot, g.value ? 'HOLD' : 'SELL HIGH')}</div>
+        <div class="card"><h2>Running cold</h2><p class="hint">Scoring the least for their workload. The rebound is weaker than people expect: this group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${g.value ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce. (This tag predates the Dec 8 re-test on trade values: running cold is now SELL.)'}</p>${tb(ED.cold, g.value ? 'SELL' : 'BUY')}</div></section>`;
     }
     function scoring() {
       if (!ED.i10) return '';
@@ -306,15 +320,15 @@
     function odds() {
       const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
       if (!(ED.rookies || []).length && !(ED.live || []).length) return '';
-      const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Yr 2' : x.stage === 'y2' ? ', Yr 2-3' : ' mark');
+      const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Yr 2' : x.stage === 'y2' ? ', Yr 2-3' : ' mark') + (x.sat ? ', from pre-draft odds' : '');
       const row = (x, a, b) => { const d = b - a; return `<tr><td>${who(x.n, x.pos, lbl(x))}</td><td class="mute">${pct(a)}</td><td><b>${x.stage === 'settled' ? 'hit' : pct(b)}</b></td><td class="${d >= 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${Math.round(d)}</td></tr>`; };
       return `<section class="two"><div class="card"><h2>Rookie odds on the move</h2><p class="hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<table style="margin-top:6px"><thead><tr><th>Rookie</th><th>4 gms ago</th><th>Now</th><th>Chg</th></tr></thead><tbody>${rk.map(x => row(x, x.ago4, x.now)).join('')}</tbody></table>` : none}</div>
-        <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number. Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
+        <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
     }
     function teams() {
       if (!ED.teams || !ED.teams.length) return '';
       const T = ED.teams.map(t => ({ tm: t[0], pg: t[1], pg3: t[2], oe: t[3], oe3: t[4], d: t[4] - t[3], dp: t[2] - t[1] }));
-      const tb = (L, f) => `<table style="margin-top:6px"><thead><tr><th>Team</th><th>Season</th><th>Last 3</th><th>Chg</th></tr></thead><tbody>${L.map(t => `<tr><td><span class="n">${esc(t.tm)}</span></td>${f(t)}</tr>`).join('')}</tbody></table>`;
+      const tb = (L, f) => `<table style="margin-top:6px"><thead><tr><th>Team</th><th>Season</th><th>Last 3</th><th>Chg</th></tr></thead><tbody>${L.map(t => `<tr><td><span class="n">${esc(TM(t.tm))}</span></td>${f(t)}</tr>`).join('')}</tbody></table>`;
       const oe = t => `<td class="mute">${sg(t.oe)}%</td><td><b>${sg(t.oe3)}%</b></td><td class="${t.d >= 0 ? 'pos' : 'neg'}">${sg(t.d)}</td>`, pg = t => `<td class="mute">${f1(t.pg)}</td><td><b>${f1(t.pg3)}</b></td><td class="${t.dp >= 0 ? 'pos' : 'neg'}">${sg(t.dp)}</td>`;
       const by = (k, n) => [...T].sort((a, b) => b[k] - a[k]).slice(0, n), lo = (k, n) => [...T].sort((a, b) => a[k] - b[k]).slice(0, n);
       return `<section class="card"><h2>Team trends</h2><p class="hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. Plays are offensive plays a game.</p>
@@ -326,14 +340,14 @@
       const web = (ART && ART.sources || []).filter(s => /^https?:\/\//i.test(String(s && s[1] || '')));   // anything else (javascript:, data:) is shown as plain text, never a link
       const src = web.length ? `<p><strong>News behind this week's column</strong></p><ul class="src">${web.map(s => `<li><a href="${esc(s[1])}" target="_blank" rel="noopener noreferrer">${esc(s[0])}</a></li>`).join('')}</ul>` : '';
       return `<section class="card"><details class="how"><summary>How this is built and graded</summary>
-        <p><strong>The numbers</strong> are rebuilt every Tuesday from free play-by-play data. Nothing on this page is typed in by hand except the column at the top.</p>
-        <p><strong>Role score</strong> is the Role Forecast from the Stats tab: snap share, share of team carries, target share, air-yard share and points per game, scaled 0 to 100. A riser or faller moved at least 8 points between his last 3 games and his earlier games.</p>
+        <p><strong>The numbers</strong> are rebuilt every Tuesday from free play-by-play data. ${ART && ART.auto ? 'Nothing on this page is typed in by hand: the column at the top is written automatically from these numbers too.' : 'Nothing on this page is typed in by hand except the column at the top.'}</p>
+        <p><strong>Role score</strong> is the last-3-games version of the Stats tab's Role Forecast: snap share, share of team carries, target share, air-yard share and points per game, scaled 0 to 100. (Since Dec 8 the Stats tab blends in the season so far, so its number can differ; this list was graded on the last-3-games version.) A riser or faller moved at least 8 points between his last 3 games and his earlier games.</p>
         <p><strong>Expect next</strong> answers &ldquo;how much of the change is real?&rdquo; It takes his earlier expected points and adds ${Math.round(100 * (ED.keep || {}).up)}% of the change for a riser or ${Math.round(100 * (ED.keep || {}).down)}% for a faller. Those shares were fitted on 2016&ndash;2022 and checked on 2023&ndash;2025, where the number missed by ${f1(m.up[0])} points a game for risers (season average: ${f1(m.up[1])}) and ${f1(m.down[0])} for fallers (season average: ${f1(m.down[1])}).</p>
-        <p><strong>Graded on ${esc(g.seasons)}</strong>, every recap week of every season: ${(g.up_n || 0).toLocaleString()} flagged risers kept ${g.up_kept}% of their jump and ${g.up_beat}% beat their own season average afterward. ${(g.down_n || 0).toLocaleString()} fallers kept ${g.down_kept}% of their drop and ${g.down_under}% scored under theirs. Hot players gave back ${g.hot_back}% of their extra points. Cold players closed ${g.cold_closed}% of their gap.</p>
+        <p><strong>Graded on ${esc(g.seasons)}</strong>, recap weeks 5&ndash;13 of every season: ${(g.up_n || 0).toLocaleString()} flagged risers kept ${g.up_kept}% of their jump and ${g.up_beat}% beat their own season average afterward. ${(g.down_n || 0).toLocaleString()} fallers kept ${g.down_kept}% of their drop and ${g.down_under}% scored under theirs. Hot players gave back ${g.hot_back}% of their extra points. Cold players closed ${g.cold_closed}% of their gap.</p>
         <p><strong>What a flag is not:</strong> over those same games ${g.up_base}% of flagged risers went on to average 12+ points, against ${g.field_base}% of every player with a role score &mdash; so a riser is about as good a bet as anyone else on a roster, and the flag is telling you his own level changed, not that he has become a good play. The faller list carries more: ${g.down_bust}% of them went under 8 points, against ${g.field_bust}% of the field.</p>${g.value ? `
         <p><strong>Trade value after a flag</strong> (${esc(g.value.seasons)}, DynastyProcess values from the first update after the recap week, against players of the same position, age within 2 years and value within 25% who weren't flagged): risers +${g.value.up_6w}% over six weeks and +${g.value.up_6m}% over six months (${g.value.up_n} flags); running hot +${g.value.hot_6w}% and +${g.value.hot_6m}% (${g.value.hot_n}); running cold &minus;${Math.abs(g.value.cold_6w)}% over six weeks (${g.value.cold_n}); fallers &minus;${Math.abs(g.value.down_6w)}% over six weeks and even by six months. Points and trade value disagree for the hot list: the points dip, the price doesn't. So the column tags risers BUY, running hot HOLD and running cold SELL.</p>` : ''}${g.late && g.value ? `
         <p><strong>A riser's newest game</strong> (added Dec 8): ${g.late.off_n} of the graded risers had a newest game that fell off, meaning snap share or that game's role score 15+ under his other recent games. Their trade values beat similar players by ${g.late.off_6w}% over six weeks and ${g.late.off_6m}% over six months, against ${g.late.clean_6w}% and ${g.late.clean_6m}% for the rest (${g.late.off_vn} of them had a price; both halves of ${esc(g.value.seasons)} agree), and ${g.late.off_beat}% beat their peers against ${g.late.clean_beat}%. So the column tags them WATCH, wait a game (HOLD stays HOLD when the role was borrowed). ${g.late.back_n} risers whose teammate at the position came back in the newest game kept ${g.late.back_kept}% of their points jump, too few to grade their trade value, so that is shown as information. A lower &ldquo;Expect next&rdquo; for flagged risers was fit on 2016&ndash;2022 and did worse on 2023&ndash;2025 both times it was tried, so it is one rule for every riser.</p>` : ''}
-        <p><strong>The column</strong> is written from these numbers plus that week's injury and depth-chart news. It can be wrong where the news is still developing.</p>${src}</details></section>`;
+        <p><strong>The column</strong> ${ART && ART.auto ? 'is written automatically from these numbers, Sleeper\'s injury list and depth chart as of the build; it does not read the news, so a status that changes later in the week isn\'t in it.' : 'is written from these numbers plus that week\'s injury and depth-chart news. It can be wrong where the news is still developing.'}</p>${src}</details></section>`;
     }
     // ---- New look (Dec 8, Gemini's design): four tabs (Summary, Movers, Workload, Odds & Teams) instead of one long page,
     // the method folded at the bottom. Only under html.nl; Classic renders exactly as before. Names open the hub's player
@@ -356,7 +370,7 @@
       if (o === 'me') return ' <span class="n-own me">YOU</span>';
       if (o === 'fa') return ' <span class="n-own fa">FA</span>';
       if (!long) return '';
-      const t = LEAGUE.teams[OWNKEY[key(n)]]; return t ? ` <span class="n-own">${esc(t.n)}</span>` : '';
+      const t = LEAGUE.teams[ownerOf(n)]; return t ? ` <span class="n-own">${esc(t.n)}</span>` : '';
     }
     const nNone = '<div class="n-empty">Nobody on this list matches the filter.</div>';
     const nMover = n => { const k = key(n); return (ED.up || []).find(m => key(m.n) === k) ? ['up', (ED.up || []).find(m => key(m.n) === k)] : (ED.down || []).find(m => key(m.n) === k) ? ['down', (ED.down || []).find(m => key(m.n) === k)] : [null, null]; };
@@ -370,11 +384,11 @@
       return `<div class="n-track" role="img" aria-label="Role score ${was} to ${now} out of 100"><i style="left:${lo}%;width:${Math.max(hi - lo, 2)}%;background:${c}"></i><b style="left:${m.was}%;background:#8a94a0" title="Earlier games: ${was}"></b><b style="left:${m.now}%;background:${c}" title="Last ${m.g_now} games: ${now}"></b></div><div class="n-scale"><span>0</span><span>50</span><span>100</span></div>`;
     }
     function nMoverCard(m, dir) {
-      const note = ART && ART.notes && ART.notes[m.n], rc = m.log.length && m.log[0].length > 7, out = note && note.tag === 'OUT';
+      const note = ART && ART.notes && ART.notes[m.n], rc = m.log.length && m.log[0].length > 7, out = (note && note.tag === 'OUT') || HURT(m);
       const z = dir === 'up' ? lateLine(m) : '';
-      const log = `<details class="n-fold"><summary>Last ${m.log.length} games</summary><div class="n-log"><table class="n-tbl"><thead><tr><th>Wk</th><th>Opp</th>${rc ? '<th>Role</th>' : ''}<th>Snap</th><th>Car</th><th>Tgt</th><th>Pts</th><th>XFP</th></tr></thead><tbody>${m.log.map(r => `<tr><td>${r[0]}</td><td>${esc(r[1])}</td>${rc ? `<td><b>${r[7]}</b></td>` : ''}<td>${r[2]}%</td><td>${r[3]}</td><td>${r[4]}</td><td><b>${f1(r[5])}</b></td><td>${f1(r[6])}</td></tr>`).join('')}</tbody></table></div></details>`;
+      const log = `<details class="n-fold"><summary>Last ${m.log.length} games</summary><div class="n-log"><table class="n-tbl"><thead><tr><th>Wk</th><th>Opp</th>${rc ? '<th>Role</th>' : ''}<th>Snap</th><th>Car</th><th>Tgt</th><th>Pts</th><th>XFP</th></tr></thead><tbody>${m.log.map(r => `<tr><td>${r[0]}</td><td>${esc(TM(r[1]))}</td>${rc ? `<td><b>${r[7]}</b></td>` : ''}<td>${r[2]}%</td><td>${r[3]}</td><td>${r[4]}</td><td><b>${f1(r[5])}</b></td><td>${f1(r[6])}</td></tr>`).join('')}</tbody></table></div></details>`;
       return `<article class="n-panel"><div class="n-row"><div style="min-width:0"><div class="n-line">${nPos(m.pos)}${nName(m.n, m.pos)}${nOwn(m.n, true)}</div>
-        <div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${esc(m.tm)}${m.lim ? ' &middot; <span class="n-vi" style="font-family:Inter,sans-serif;font-weight:700">under half his usual snaps last game</span>' : ''}</div></div>${note ? nTag(note.tag, m) : ''}</div>
+        <div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${esc(TM(m.tm))}${m.inj ? ` &middot; <span class="n-vi" style="font-family:Inter,sans-serif;font-weight:700">${esc(m.inj)}</span>` : ''}${m.lim ? ' &middot; <span class="n-vi" style="font-family:Inter,sans-serif;font-weight:700">under half his usual snaps last game</span>' : ''}</div></div>${note ? nTag(note.tag, m) : ''}</div>
         ${nTrack(m, dir)}
         <div class="n-kv"><span class="n-mono">Role <b>${Math.round(m.was)} &rarr; ${Math.round(m.now)}</b>${out ? '' : ` &middot; Expect <b class="n-acc">${f1(m.exp)}</b> PPG`}</span><span class="n-mono n-mut" style="font-size:10.5px">L${m.g_now}: ${f1(m.fp_now)} PPG / ${f1(m.xfp_now)} XFP</span></div>
         ${m.why.length ? `<div class="n-chips">${m.why.map(w => `<span>${esc(w)}</span>`).join('')}</div>` : ''}
@@ -393,7 +407,7 @@
     function nTake(t, i) {
       const nm = (t.who || [])[0] || '', [dir, m] = nm ? nMover(nm) : [null, null], ps = t.p || [];
       const n5 = ps.map(x => /^Next five weeks: about an? (\d+)% chance he scores like a (top-\d+ [A-Z]+)/.exec(x)).find(Boolean);
-      const stat = [m ? `Role ${Math.round(m.was)} &rarr; ${Math.round(m.now)}` : '', m && t.tag !== 'OUT' ? `Expect ${f1(m.exp)} PPG` : '', n5 ? `${n5[1]}% ${esc(n5[2])} next 5 wks` : ''].filter(Boolean).join(' &middot; ');
+      const hurt = HURT(m), stat = [m ? `Role ${Math.round(m.was)} &rarr; ${Math.round(m.now)}` : '', hurt ? `<span class="n-vi">${esc(m.inj)}</span>` : '', m && t.tag !== 'OUT' && !hurt ? `Expect ${f1(m.exp)} PPG` : '', n5 && !hurt ? `${n5[1]}% ${esc(n5[2])} next 5 wks` : ''].filter(Boolean).join(' &middot; ');
       let lead = ps.filter(x => !N_BOIL.test(x)), ctx = ps.filter(x => N_BOIL.test(x));
       if (!lead.length) { lead = ps.slice(0, 1); ctx = ps.slice(1); }
       const pos = m ? m.pos : nm ? nPosOf(nm) : '';
@@ -405,7 +419,7 @@
       const g = ED.graded || {};
       if (!ART) {
         const u = (ED.up || []).filter(m => ownOk(m.n)), d = (ED.down || []).filter(m => ownOk(m.n)), top = [u[0] && nMoverCard(u[0], 'up'), d[0] && nMoverCard(d[0], 'down')].filter(Boolean).join('');
-        return `<section class="n-card n-warn"><div class="n-warn-h">Numbers are in; the Week ${ED.week} column isn't yet</div><p class="n-hint">Every number in these tabs is current through Week ${ED.recap}. The written takeaways come once the injury news settles.</p></section>
+        return `<section class="n-card n-warn"><div class="n-warn-h">Numbers are in; the Week ${ED.week} column isn't yet</div><p class="n-hint">Every number in these tabs is current through Week ${ED.recap}. The written takeaways come once the column is written (automatically, from these numbers); weeks without two clear moves have the numbers alone.</p></section>
           <section class="n-card"><div class="n-hrow"><h2 class="n-h2">Top Week ${ED.recap} role moves</h2><button type="button" class="n-link" data-tab="movers">All ${(ED.up || []).length + (ED.down || []).length} movers &rarr;</button></div>${top ? `<div class="n-grid2">${top}</div>` : nNone}</section>${nRecords()}`;
       }
       const tk = (ART.takeaways || []).map((t, i) => [t, i]).filter(([t]) => !(t.who || []).length || (t.who || []).some(n => ownOk(n)));
@@ -432,7 +446,7 @@
           ${all.length ? `<div class="n-grid2">${show.map(m => nMoverCard(m, dir)).join('')}</div>` : nNone}${all.length > 6 ? `<button type="button" class="n-more" data-open="${k}">${st.open[k] ? 'Show fewer' : `Show all ${all.length} ${up ? 'risers' : 'fallers'}`}</button>` : ''}</section>`; };
       return nSeg('data-mv', st.mv, [['up', `&#9650; Risers (${U.length})`, 'on-up'], ['down', `&#9660; Fallers (${D.length})`, 'on-dn']]) + sec('up', U) + sec('down', D);
     }
-    function nWho(n, pos, tm) { return `<div class="n-line">${nPos(pos)}${nName(n, pos)}${nOwn(n)}</div>${tm ? `<div class="n-mono n-mut" style="font-size:10px;margin-top:1px">${esc(tm)}</div>` : ''}`; }
+    function nWho(n, pos, tm) { return `<div class="n-line">${nPos(pos)}${nName(n, pos)}${nOwn(n)}</div>${tm ? `<div class="n-mono n-mut" style="font-size:10px;margin-top:1px">${esc(TM(tm))}</div>` : ''}`; }
     function nWorkload() {
       const g = ED.graded || {}, v = g.value, wk = st.xmode === 'week';
       const rows = (wk ? ED.xfp_week : ED.xfp_season).map((r, i) => ({ i: i + 1, n: r[0], pos: r[1], tm: r[2], fp: wk ? r[3] : r[4], x: wk ? r[4] : r[5] })).filter(r => ownOk(r.n)), show = st.open.xfp ? rows : rows.slice(0, 10);
@@ -440,10 +454,11 @@
         <p class="n-hint">XFP is what an average player scores on the same carries and targets (PPR). It measures workload, not talent.${wk ? '' : ` ${ED.min_games}+ games.`}</p>
         ${rows.length ? `<table class="n-tbl"><thead><tr><th>#</th><th class="l">Player</th><th>XFP</th><th>Pts</th><th>+/&minus;</th></tr></thead><tbody>${show.map(r => { const d = r.fp - r.x; return `<tr><td class="n-mut">${r.i}</td><td class="n-who">${nWho(r.n, r.pos, r.tm)}</td><td><b>${f1(r.x)}</b></td><td>${f1(r.fp)}</td><td class="${d >= 0 ? 'n-up' : 'n-dn'}"><b>${sg(d)}</b></td></tr>`; }).join('')}</tbody></table>` : nNone}
         ${rows.length > 10 ? `<button type="button" class="n-more" data-open="xfp">${st.open.xfp ? 'Show top 10' : `Show all ${rows.length}`}</button>` : ''}</section>`;
-      const tb = L => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table class="n-tbl"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td class="n-who">${nWho(x[0], x[1], x[2])}</td><td class="n-mut">${x[3]}</td><td><b>${f1(x[4])}</b></td><td class="n-mut">${f1(x[5])}</td><td class="${d >= 0 ? 'n-up' : 'n-dn'}"><b>${sg(d)}</b></td></tr>`; }).join('')}</tbody></table>` : nNone; };
+      const own1 = (n, lt) => { const t = ART && ART.notes && ART.notes[n] && ART.notes[n].tag; return t && t !== lt ? `<div style="margin-top:2px">${nTag(t)}</div>` : ''; };   // (Dec 9 audit W-07)
+      const tb = (L, lt) => { const r = L.filter(x => ownOk(x[0])); return r.length ? `<table class="n-tbl"><thead><tr><th>Player</th><th>G</th><th>PPG</th><th>XFP</th><th>+/&minus;</th></tr></thead><tbody>${r.map(x => { const d = x[4] - x[5]; return `<tr><td class="n-who">${nWho(x[0], x[1], x[2])}${own1(x[0], lt)}</td><td class="n-mut">${x[3]}</td><td><b>${f1(x[4])}</b></td><td class="n-mut">${f1(x[5])}</td><td class="${d >= 0 ? 'n-up' : 'n-dn'}"><b>${sg(d)}</b></td></tr>`; }).join('')}</tbody></table>` : nNone; };
       const hc = `${nSeg('data-hc', st.hc, [['hot', `Running hot &middot; ${v ? 'HOLD' : 'SELL HIGH'}`, 'on-am'], ['cold', `Running cold &middot; ${v ? 'SELL' : 'BUY'}`, 'on-dn']])}<div class="n-pair">
-        <section class="n-card${st.hc === 'hot' ? '' : ' n-mobhide'}" style="border-top:2px solid #f59e0b"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running hot</h2>${nTag(v ? 'HOLD' : 'SELL HIGH')}</div><p class="n-hint">Scoring the most over their workload (10+ XFP a game). On ${esc(g.seasons)}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here.${v ? valTxt(g, 'hot') : ' The sell-high list.'}</p>${tb(ED.hot)}</section>
-        <section class="n-card${st.hc === 'cold' ? '' : ' n-mobhide'}" style="border-top:2px solid #f43f5e"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running cold</h2>${nTag(v ? 'SELL' : 'BUY')}</div><p class="n-hint">Scoring the least for their workload. This group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${v ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce.'}</p>${tb(ED.cold)}</section></div>`;
+        <section class="n-card${st.hc === 'hot' ? '' : ' n-mobhide'}" style="border-top:2px solid #f59e0b"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running hot</h2>${nTag(v ? 'HOLD' : 'SELL HIGH')}</div><p class="n-hint">Scoring the most over their workload (10+ XFP a game). On ${esc(g.seasons)}, players this hot gave back about ${g.hot_back}% of the extra and ${g.hot_less}% scored less from here.${v ? valTxt(g, 'hot') : ' The sell-high list. (This tag predates the Dec 8 re-test on trade values: running hot is now HOLD.)'} The tag is for the list; a player's own tag from the column, when it differs, is under his name.</p>${tb(ED.hot, v ? 'HOLD' : 'SELL HIGH')}</section>
+        <section class="n-card${st.hc === 'cold' ? '' : ' n-mobhide'}" style="border-top:2px solid #f43f5e"><div class="n-hrow" style="align-items:center"><h2 class="n-h2">Running cold</h2>${nTag(v ? 'SELL' : 'BUY')}</div><p class="n-hint">Scoring the least for their workload. This group closed only about ${g.cold_closed}% of the gap and just ${g.cold_more}% scored more from here.${v ? valTxt(g, 'cold') : ' Buy the workload, not a full bounce. (This tag predates the Dec 8 re-test on trade values: running cold is now SELL.)'}</p>${tb(ED.cold, v ? 'SELL' : 'BUY')}</section></div>`;
       let sc = '';
       if (ED.i10) {
         const glN = Math.max(...[ED.i10, ED.ez || []].map(L => L.filter(x => ownOk(x[0])).length));   // (Dec 9) longest filtered list
@@ -451,7 +466,7 @@
         sc = `${nSeg('data-sc', st.sc, [['i10', 'Carries inside 10', 'on'], ['ez', 'End-zone targets', 'on']])}<div class="n-pair">
           <section class="n-card${st.sc === 'i10' ? '' : ' n-mobhide'}"><h2 class="n-h2">Carries inside the 10</h2><p class="n-hint">Where rushing touchdowns come from. Share is of his team's running-back carries inside the 10 over the last 3 weeks.</p>${t2(ED.i10, 'RB share')}</section>
           <section class="n-card${st.sc === 'ez' ? '' : ' n-mobhide'}"><h2 class="n-h2">End-zone targets</h2><p class="n-hint">Targets thrown into the end zone. Share is of his team's end-zone targets over the last 3 weeks.</p>${t2(ED.ez || [], 'Team share')}</section></div>
-          ${glN > 8 ? `<button type="button" class="n-more" data-open="gl">${st.open.gl ? 'Show top 8' : glN > 15 ? 'Show top 15' : `Show all ${glN}`}</button>` : ''}`;
+          ${[[glN, 'n-mobhide'], [(st.sc === 'ez' ? ED.ez || [] : ED.i10).filter(x => ownOk(x[0])).length, 'n-mobonly']].map(([k, c]) => (k > 8 ? `<button type="button" class="n-more ${c}" data-open="gl">${st.open.gl ? 'Show top 8' : k > 15 ? 'Show top 15' : `Show all ${k}`}</button>` : '')).join('')}`;   // (Dec 9 audit W-14) a phone shows one list: count that one
       }
       return xf + hc + sc;
     }
@@ -459,17 +474,17 @@
       let h = '';
       if ((ED.rookies || []).length || (ED.live || []).length) {
         const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
-        const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Yr 2' : x.stage === 'y2' ? ', Yr 2-3' : ' mark');
+        const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Yr 2' : x.stage === 'y2' ? ', Yr 2-3' : ' mark') + (x.sat ? ', from pre-draft odds' : '');
         const row = (x, a, b, was) => { const d = b - a, c = d >= 0 ? 'n-up' : 'n-dn'; return `<div class="n-row" style="align-items:center"><div style="min-width:0"><div class="n-line">${nPos(x.pos)}${nName(x.n, x.pos)}${nOwn(x.n)}</div><div class="n-mono n-mut" style="font-size:10.5px;margin-top:1px">${esc(lbl(x))}</div></div>
           <div class="n-mono" style="text-align:right;flex-shrink:0"><b class="${c}">${x.stage === 'settled' ? 'hit' : pct(b)}</b><div class="n-mut" style="font-size:10px">${was} ${pct(a)} &middot; <span class="${c}">${d > 0 ? '+' : ''}${Math.round(d)}</span></div></div></div>`; };
         h += `<div class="n-pair"><section class="n-card"><h2 class="n-h2">Rookie odds on the move</h2><p class="n-hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<div class="n-list" style="margin-top:6px">${rk.map(x => row(x, x.ago4, x.now, '4 gms ago')).join('')}</div>` : nNone}</section>
-          <section class="n-card"><h2 class="n-h2">Year 2 and 3: live odds</h2><p class="n-hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number. Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<div class="n-list" style="margin-top:6px">${lv.map(x => row(x, x.was, x.now, 'was')).join('')}</div>` : nNone}</section></div>`;
+          <section class="n-card"><h2 class="n-h2">Year 2 and 3: live odds</h2><p class="n-hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<div class="n-list" style="margin-top:6px">${lv.map(x => row(x, x.was, x.now, 'was')).join('')}</div>` : nNone}</section></div>`;
       }
       if (ED.teams && ED.teams.length) {
         const T = ED.teams.map(t => ({ tm: t[0], pg: t[1], pg3: t[2], oe: t[3], oe3: t[4], d: t[4] - t[3], dp: t[2] - t[1] }));
         const by = (k, n) => [...T].sort((a, b) => b[k] - a[k]).slice(0, n), lo = (k, n) => [...T].sort((a, b) => a[k] - b[k]).slice(0, n);
-        const box = (title, L, f) => `<div class="n-panel"><div class="n-kick" style="font-size:10.5px;margin-bottom:4px">${title}</div>${L.map(t => `<div class="n-r"><b>${esc(t.tm)}</b>${f(t)}</div>`).join('')}</div>`;
-        const oe = t => `<span class="n-mono"><b class="${t.d >= 0 ? 'n-up' : 'n-dn'}">${sg(t.oe3)}%</b> <span class="n-mut">was ${sg(t.oe)}%</span></span>`, pg = t => `<span class="n-mono"><b class="${t.dp >= 0 ? 'n-up' : 'n-dn'}">${f1(t.pg3)}</b> <span class="n-mut">was ${f1(t.pg)}</span></span>`;
+        const box = (title, L, f) => `<div class="n-panel"><div class="n-kick" style="font-size:10.5px;margin-bottom:4px">${title}</div>${L.map(t => `<div class="n-r"><b>${esc(TM(t.tm))}</b>${f(t)}</div>`).join('')}</div>`;
+        const oe = t => `<span class="n-mono"><b class="${t.d >= 0 ? 'n-up' : 'n-dn'}">${sg(t.oe3)}%</b> <span class="n-mut">season ${sg(t.oe)}%</span></span>`, pg = t => `<span class="n-mono"><b class="${t.dp >= 0 ? 'n-up' : 'n-dn'}">${f1(t.pg3)}</b> <span class="n-mut">season ${f1(t.pg)}</span></span>`;
         h += `<section class="n-card"><h2 class="n-h2">Team trends</h2><p class="n-hint">Last 3 weeks against the season. Pass rate over expected: how much more (+) or less (&minus;) a team throws than the situation calls for. Plays are offensive plays a game.</p>
           <div class="n-teams">${box('Throwing more', by('d', 5), oe)}${box('Running more', lo('d', 5), oe)}${box('More plays', by('dp', 5), pg)}${box('Fewer plays', lo('dp', 5), pg)}</div></section>`;
       }
@@ -477,7 +492,7 @@
     }
     function nlRender() {
       const d = ED.built ? new Date(ED.built) : null;
-      $('#sub').textContent = `Week ${ED.week}, ${ED.season} · what Week ${ED.recap} changed · PPR scoring${d && !isNaN(d) ? ' · built ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : ''}${EMB ? '. Tap a name for his card.' : ''}`;
+      $('#sub').textContent = `Week ${ED.week}, ${ED.season} · what Week ${ED.recap} changed · PPR scoring${d && !isNaN(d) ? ' · built ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', injury list as of then' : ''}${EMB ? '. Tap a name for his card.' : ''}`;
       $('#jump').innerHTML = NL_TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${st.tab === k}">${l}</button>`).join(''); $('#jump').hidden = false;
       const body = st.tab === 'movers' ? nMovers() : st.tab === 'workload' ? nWorkload() : st.tab === 'odds' ? nOdds() : nSummary();
       $('#app').innerHTML = `<div id="nlPane">${body}</div>${how()}`;
@@ -488,7 +503,7 @@
     function render() {
       if (!ED) return;
       const d = ED.built ? new Date(ED.built) : null;
-      $('#sub').textContent = `Week ${ED.week}, ${ED.season}: what Week ${ED.recap} changed. PPR scoring.${d && !isNaN(d) ? ' Numbers built ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '.' : ''}`;
+      $('#sub').textContent = `Week ${ED.week}, ${ED.season}: what Week ${ED.recap} changed. PPR scoring.${d && !isNaN(d) ? ' Numbers and injury list as of ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '.' : ''}`;
       document.querySelectorAll('#ownSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.own === st.own)));
       if (NLON()) { nlRender(); return; }
       const parts = [['Column', article()], ['Risers', movers('up')], ['Fallers', movers('down')], ['', moreNotes()], ['Expected points', xfp()], ['Hot and cold', reg()], ['Scoring chances', scoring()], ['Odds', odds()], ['Teams', teams()], ['', how()]];
@@ -550,7 +565,11 @@
     });
     if (window.parent !== window) {
       try { window.parent.postMessage({ type: 'dtc-ready' }, location.origin); } catch (e) {}
-      const post = () => { try { window.parent.postMessage({ type: 'dtc-height', frame: 'report', height: document.body.offsetHeight }, location.origin); } catch (e) {} };
+      // (Dec 9 audit W-08) round UP the real height: offsetHeight rounds, so a 2335.46 px body in a 2335 px frame showed a
+      // scrollbar, which narrowed the page, re-wrapped it and changed the height again (a flip loop on desktop). The frame
+      // fits its content, so the page never needs its own scrollbar.
+      document.documentElement.style.overflow = 'hidden';
+      const post = () => { try { window.parent.postMessage({ type: 'dtc-height', frame: 'report', height: Math.ceil(document.body.getBoundingClientRect().height) }, location.origin); } catch (e) {} };
       if ('ResizeObserver' in window) new ResizeObserver(post).observe(document.body);
       window.addEventListener('load', post);
     }

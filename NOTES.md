@@ -255,6 +255,15 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **Weekly Report edition rules (Dec 9, report audit W-01 / W-03 / W-12).** build_report.py: QBs who sat as rookies have
+  `now` = null in rookie-y2.json; their live row uses the pre-draft odds as "was" and carries `sat: 1`. Once an edition
+  has odds through its own recap week (`odds_through >= recap`), reruns keep its rookies / live / odds_through block:
+  the Year 2 file's player rows pick up Thursday / Sunday games of the next week while its "through" still names the
+  last finished week. The edition also stores `up_n` / `down_n` (every 8+ riser and faller, IR risers left out), which
+  the column's subtitle quotes. The workflow's column step runs only when build_report.py writes `wrote=true` to
+  GITHUB_OUTPUT. Team codes stay nflverse's (LA) in the edition, because write_column.py matches them against the
+  stats files; report.html shows LAR.
+
 - **Deferred to the mid-January prospect refresh (P-04, Gemini's call, Dec 9):** the prospect scripts bin tiers with ">"
   where the site counts ">=" at a few edges. Fix it in scripts/predraft/* when the 2027 class is refreshed, then rebuild.
 - **Graded against plain draft order (Dec 9, How it works audit H-03 / H-04).** The Prospect Models card (How it works)
