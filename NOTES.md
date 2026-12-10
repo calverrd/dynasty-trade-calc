@@ -342,6 +342,16 @@ different filter, and it silently looks like a worse model rather than a wrong t
   9.25) (only the same-position move is outside season-to-season noise; Matchups' footnote now quotes the new bins); the Weekly Report odds + role score stays TE-only (RB gains only on 2021+ splits, the 2019–25 range includes
   zero; WR nothing); the playoff-odds backtest (run in the browser on 10 finished seasons: Brier skill over a records-only read, Playoffs +5.6%, Bye +7.1%, Title −0.1%; leagues without divisions +15%; division quotas not modelled, so those 4 seasons aren't a fair test; the card and the report card now say Title has no edge) is committed with a manual workflow for its Python twin (the sandbox can't reach Sleeper), and so is an archive of Sleeper's past weekly projections (sleeper-archive.yml), so a sandbox backtest can use the real blend.
   Pick odds (Dec 9 flag): closed, the table reproduces on its own definitions.
+- **Profile Buckets share image (Dec 10, patch 104a; owner request).** The Models tier popup has a "Share image"
+  button (header and above the table) that draws the table's current list (filter, sort, year range, QB type) as one
+  1080-wide PNG on a canvas, up to SHARE_MAX = 60 players (about 1080 x 10,600 px at the cap, inside phone canvas
+  limits), in the page's light / dark theme: header tiles as in the popup, then per player the name (a "Yours" chip
+  for the owner's players, no other manager's name), draft year, pick, the position's note (TE: rec-yard share and
+  the Strong / Some / No elite-signal tag), P(head+) and P(second+), the outcome and a chip per season mark. A preview
+  overlay offers Share (Web Share with a file, where the browser allows it; the hub's Profile Buckets iframe has
+  allow="web-share") and Save image (a download link); press-and-hold works on phones. The popup is max-w-[96rem]
+  (was 5xl) with tighter cells and shorter projected-pick text (the detail is in the tooltip): every column fits at
+  1440 wide for all four positions, and TE fits at 1280.
 - **Streamers on the real blend (Dec 10, patch 103c).** Fable's sbt_blend.py (reproduced here to the digit) joins
   Sleeper's archived weekly numbers (data/archive/, sleeper-archive.yml) to the walk-forward projection. Those numbers
   already knew Sunday's inactives (Out / Doubtful 0% projected; Questionable who sat averaged 0.5), so this is a best
