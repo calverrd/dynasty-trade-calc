@@ -17,3 +17,8 @@ seasons; starters ranked 0.409 → 0.424); with Fable's small changes 4.681. Tea
 total. Live-style sum: about 3 projected players a team don't play (16.6 projected points), so scaling to the raw sum
 projects everyone about 0.6 low (miss 4.646, which only looks better); dividing out the played share (0.854, steady
 2022–26) gives −0.016 (4 of 5). The live test grades all three ways on real snapshots.
+
+5. `python pace.py` (Fable, Dec 10) → team plays and pass-rate inputs (season and last 4, the opponent's side, and the
+   combined "expected" numbers). Re-run here: 4.729 → 4.736 with all 11 (better in 0 of 5 seasons), 4.736 with the 3
+   combined ones; with the top-down step 4.702 against 4.700 without them. Expected plays track actual plays at only
+   0.14 (pass rate 0.27). Not added: the betting line already carries it.
