@@ -342,6 +342,21 @@ different filter, and it silently looks like a worse model rather than a wrong t
   9.25) (only the same-position move is outside season-to-season noise; Matchups' footnote now quotes the new bins); the Weekly Report odds + role score stays TE-only (RB gains only on 2021+ splits, the 2019–25 range includes
   zero; WR nothing); the playoff-odds backtest (run in the browser on 10 finished seasons: Brier skill over a records-only read, Playoffs +5.6%, Bye +7.1%, Title −0.1%; leagues without divisions +15%; division quotas not modelled, so those 4 seasons aren't a fair test; the card and the report card now say Title has no edge) is committed with a manual workflow for its Python twin (the sandbox can't reach Sleeper), and so is an archive of Sleeper's past weekly projections (sleeper-archive.yml), so a sandbox backtest can use the real blend.
   Pick odds (Dec 9 flag): closed, the table reproduces on its own definitions.
+- **Streamers on the real blend (Dec 10, patch 103c).** Fable's sbt_blend.py (reproduced here to the digit) joins
+  Sleeper's archived weekly numbers (data/archive/, sleeper-archive.yml) to the walk-forward projection. Those numbers
+  already knew Sunday's inactives (Out / Doubtful 0% projected; Questionable who sat averaged 0.5), so this is a best
+  case next to a midweek list, and it can't test the Questionable x 0.75. Blend miss 4.59 vs ours 4.77, Sleeper 4.69
+  (19,823 player-weeks). Band on the blend 33.3% usable (ours alone 32.7%); thirds within 1-5 points of the card
+  table, so ODDS stays. Reasons, with minus without at the same blend projection: matchup +3.3 [+0.8, +6.0] and team
+  total +3.1 [+0.8, +5.5], 4 of 4 seasons (at the kept positions +4.1 and +4.4); usage +0.1 [-2.2, +2.3]: dropped as a
+  reason (KEY_POS usage = none; the xFP stays in the facts line); usage up, legs, i10 lean positive, unproven; matchup
+  at RB / TE +2.3 with the range through zero, not restored. Counted on the new rule: none 31.2%, one 36.9%, two or
+  more 42% (273). Sleeper's archived QB number runs about 3.3 over what QBs scored in 4-pt PPR; the live snapshot
+  stores the same field (stats.pts_ppr, Sleeper's default scoring, interceptions -1) and runs the same way (Week 13
+  QBs: Sleeper 16.5 vs ours 14.4), so the archive is on the live scale. Ranks within QBs are unaffected; the page's own
+  Projections score Sleeper's stat line in league scoring, so only snapshot tools (Streamers, scorecard) carry it.
+  Candidate, not done: score the snapshot's Sleeper number from its stat line. Least-squares blend weights on these
+  seasons came out QB 0.70, RB 0.30, WR 0.42, TE 0.64 (the shipped weights are a standing decision; not changed).
 - **Prediction log (Dec 10, patch 101; graded later).** `pred-log.yml` freezes each Tuesday night what the site said
   before that week's games, in data/pred-log/<date>.json (leagues L1..L4 with their format; rosters by number; no
   names or ids; playoff rows are roster number and odds only, Fable R22-07). How to grade each part, once there are
