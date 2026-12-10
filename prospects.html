@@ -82,7 +82,7 @@
     <section class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3">
       <div>
         <h2 class="text-sm font-bold">How each model tier has done</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Drafted players from finished classes, each scored by a model that never saw his class. The same matrix the Profile Buckets tab uses. Colors run red (0%) to yellow (50%) to green (100%); a rate worked out on fewer than 15 players is faded. The bar beside each tier: green reached the headline mark, yellow only the lower mark, red neither. Best 2 seasons covers the players who have a best-two-season average on file. The indigo chip under a tier counts this class at its current projected picks.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Drafted players with 3+ finished NFL seasons (a player inside his first three is unfinished, not a miss, so he isn't counted yet), each scored by a model that never saw his class. The same matrix the Profile Buckets tab uses. Colors run red (0%) to yellow (50%) to green (100%); a rate worked out on fewer than 15 players is faded. The bar beside each tier: green reached the headline mark, yellow only the lower mark, red neither. Best 2 seasons covers the players who have a best-two-season average on file. The indigo chip under a tier counts this class at its current projected picks.</p>
       </div>
       <div id="tierTbl" class="space-y-1"></div>
       <div id="b2Grade" class="pt-3 border-t border-slate-200 dark:border-slate-800"></div>
@@ -138,7 +138,14 @@
       const F = d.fields, rows = d.rows.map(a => { const o = {}; F.forEach((f, i) => { o[f] = a[i]; }); return o; });
       const season = Math.max(...D.pros.map(p => p.yr)), m = { d, cur: {}, rows, head: d.head || 14, second: d.second || 12, marks: d.marks || [10, 12, 14, 16, 18, 20], tiers: d.tiers };
       rows.forEach(r => { if (r.yr === season) m.cur[nn(r.n)] = r; });
-      m.hist = rows.filter(r => r.st === 'oof' && r.tier);
+      // (Dec 10, Devon; Gemini's Patch 100 review) the rates count only players with 3+ finished NFL seasons, as on Profile
+      // Buckets and the player card: a player inside his first three seasons is unfinished, not a miss (counting only his
+      // early hits would push the rates up). Last finished season = the file's lcs stamp, else the newest class with a
+      // counted season (bucket-explorer.html wrmFileLcs); QBs also count once their Years 1-3 flag (up) is set.
+      let lc = Number.isFinite(d.lcs) ? d.lcs : 0;
+      if (!lc) { rows.forEach(r => { if (r.yr > lc && (r.sc6 || []).some(v => v > 0)) lc = r.yr; }); lc = lc || 2025; }
+      m.lcs = lc;
+      m.hist = rows.filter(r => r.st === 'oof' && r.tier && (r.yr <= lc - 2 || (pos === 'QB' && r.up != null)));
       if (pos === 'TE') {   // the file holds the TE coefficients but not the scaling of weight / yard share: recover the two offsets from rows it already scored
         const M = d.model, c = M.calib, z = ep => (Math.log(ep) - M.mu[0]) / M.sd[0];
         const ref = rows.filter(r => (r.st === 'fit' || r.st === 'proj') && r.ph != null && r.ph > 0 && r.ph < 100 && (r.ep || r.pk) && !(r.wt > 258));
@@ -312,7 +319,7 @@
       ORDER.filter(pos => PM[pos]).forEach(pos => {
         const P = PM[pos], M = P.marks, hi = Math.max(P.head, P.second), lo = Math.min(P.head, P.second);
         const lastB2 = Math.max(...P.hist.filter(r => r.b2s != null).map(r => r.yr), 0);
-        h += `<div class="mt-3 first:mt-0"><div class="flex items-center gap-2 mb-1">${posTag(pos)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${P.hist.length} drafted ${pos}s from finished classes \u00b7 headline mark ${P.head}+ PPG${unit(pos)}</span></div>
+        h += `<div class="mt-3 first:mt-0"><div class="flex items-center gap-2 mb-1">${posTag(pos)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${P.hist.length} drafted ${pos}s with 3+ NFL seasons (classes through ${P.lcs - 2}) \u00b7 headline mark ${P.head}+ PPG${unit(pos)}</span></div>
         <div class="overflow-x-auto"><table class="w-full text-xs tabular-nums border-collapse min-w-[40rem]"><thead>
           <tr><th class="${sticky}"></th>${grpTh('Hit rates: share with a season above, any year of his career', M.length, 'text-emerald-600 dark:text-emerald-400')}${TGT[pos] ? grpTh('What the odds predict: Years 1–3', 2, 'text-amber-600 dark:text-amber-400') : ''}${grpTh(`Best 2 seasons avg${lastB2 ? ` (through ${lastB2})` : ''}`, M.length, 'text-sky-600 dark:text-sky-400')}${grpTh('Hit again', 1, 'text-violet-600 dark:text-violet-400')}</tr>
           <tr class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
@@ -357,7 +364,7 @@
       if (P && p.mtier) { const list = P.hist.filter(r => r.tier === p.mtier).sort((a, b) => b.yr - a.yr || (a.pk || 999) - (b.pk || 999)), hi = Math.max(P.head, P.second), lo = Math.min(P.head, P.second);
         const grp = (lvl, title, cls) => { const xs = list.filter(r => hitsOf(P, r) === lvl); return xs.length ? `<div><div class="text-[11px] font-bold mb-1 ${cls}">${title} (${xs.length})</div><div class="flex flex-wrap gap-1">${xs.map(r => chip(r)).join('')}</div></div>` : ''; };
         const miss = list.filter(r => hitsOf(P, r) === 0);
-        body = `<div class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Past <strong>${esc(p.mtier)}</strong> ${p.pos}s from finished classes (${list.length}), newest first. ${esc(p.why)}.</div><div class="space-y-2">${grp(2, `${hi}+ PPG season`, 'text-emerald-700 dark:text-emerald-300')}${grp(1, `${lo}+ but not ${hi}+`, 'text-amber-700 dark:text-amber-300')}${miss.length ? `<details><summary class="cursor-pointer text-[11px] font-bold text-rose-600 dark:text-rose-400">Never reached ${lo}+ (${miss.length})</summary><div class="flex flex-wrap gap-1 mt-1">${miss.map(r => chip(r, true)).join('')}</div></details>` : ''}</div>`; }
+        body = `<div class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Past <strong>${esc(p.mtier)}</strong> ${p.pos}s with 3+ NFL seasons (${list.length}), newest first. ${esc(p.why)}.</div><div class="space-y-2">${grp(2, `${hi}+ PPG season`, 'text-emerald-700 dark:text-emerald-300')}${grp(1, `${lo}+ but not ${hi}+`, 'text-amber-700 dark:text-amber-300')}${miss.length ? `<details><summary class="cursor-pointer text-[11px] font-bold text-rose-600 dark:text-rose-400">Never reached ${lo}+ (${miss.length})</summary><div class="flex flex-wrap gap-1 mt-1">${miss.map(r => chip(r, true)).join('')}</div></details>` : ''}</div>`; }
       // (Dec 8) New look inside the hub: open the hub's player card (same odds and tier as this row)
       const card = inHub() && document.documentElement.classList.contains('nl') ? `<button type="button" data-pcard="${esc(p.n)}" class="mt-3 min-h-[44px] px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Player card →</button>` : '';
       return `<tr data-detail="${esc(p.n)}" class="bg-slate-50 dark:bg-slate-800/40"><td colspan="5" class="px-3 py-3">${body}${card}</td></tr>`;
@@ -375,7 +382,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">${tierPill(t.name)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${t.max >= 100 ? '≥' + t.min + '%' : (t.min === 0 ? '<' + t.max + '%' : t.min + '–' + t.max + '%')} · n=${n}</span>${n && n < 15 ? '<span class="text-[10px] px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">small sample</span>' : ''}</div>
             <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${(() => { const x = TGT[pos] ? tgtRate(set, TGT[pos][0]) : { v: null }; return [TGT[pos] && x.v != null ? `Yrs 1–3 ${P.head}+: ${Math.round(x.v * 100)}%` : '', rep != null ? `Repeat ${P.head}+: ${Math.round(rep * 100)}%` : '', now ? `<span class="font-bold text-indigo-700 dark:text-indigo-300">${now} in '${String(SEASON).slice(2)}</span>` : ''].filter(Boolean).join(' · '); })()}</div></div>
             <div class="shrink-0 px-3 py-1.5 rounded-lg text-sm font-extrabold tabular-nums ${n && n < 15 ? 'opacity-60' : ''}" style="${v == null ? '' : `background:${heat(v)};color:#0f172a`}">${v == null ? '—' : Math.round(v * 100) + '%'}</div></div>`; }).join('');
-        return `<div class="mt-4 first:mt-0 space-y-2"><div class="flex items-center gap-2">${posTag(pos)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${P.hist.length} drafted ${pos}s from finished classes · share with a season above, any year of his career</span></div>
+        return `<div class="mt-4 first:mt-0 space-y-2"><div class="flex items-center gap-2">${posTag(pos)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${P.hist.length} drafted ${pos}s with 3+ NFL seasons (classes through ${P.lcs - 2}) · share with a season above, any year of his career</span></div>
           <div class="flex gap-1 overflow-x-auto pb-0.5">${M.map((m, i) => `<button type="button" data-prmark="${pos}|${i}" class="shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-bold ${i === k ? 'bg-blue-600 text-white' : 'border border-slate-300 dark:border-slate-700'}">${m}+ PPG${m === P.head ? ' ★' : ''}</button>`).join('')}</div>
           <div class="space-y-1.5">${rows}</div>
           <p class="text-[10px] text-slate-500 dark:text-slate-400">★ = the headline mark (${P.head}+${unit(pos)}). ${TGT[pos] ? 'The QB odds predict a season at the mark in Years 1–3 ("Yrs 1–3"); the big number counts any season of his career.' : 'The odds predict a season at the mark at any point so far (8+ games), the same event as the big number.'} Best-2-season and full tables on a wider screen.</p></div>`; }).join('');

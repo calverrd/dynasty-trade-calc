@@ -123,6 +123,7 @@ Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and
 | `wr-model.yml` (Prospect Models) | daily 12:41; the big board refreshes Mondays or on a manual run | `fetch_board.py`, `sync_boards.py`, `wr_model.py`, `rbte_model.py`, `qb_model.py`, `b2s_proj.py` | `data/predraft-{wr,rb,te,qb,b2s}.json`, the four `data/*-board.json`, `data/board-consensus.json` |
 | `stats-refresh.yml` (Tuesday refresh) | Jan and Sep–Dec: Tue 14:47, 16:11, 20:13 and Wed 13:13 (the Wednesday run allows a stale week) | `fetch_nflverse.py`, `build_stats.py`, `weekly_state.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py`, the projections steps below, `build_report.py`, then `write_column.py` only after a new edition | `data/stats`, `data/reports`, the rookie tabs + `ppg.json` / `signals.json` / `bf.json` / `data/player-context.json` / `data/refresh-state.json` (only if their gate passed), and the projections outputs |
 | `proj-refresh.yml` (Weekly projections) | Jan and Sep–Dec: Thu 14:23, Sat 15:23, Sun 15:07 | `scripts/proj/build_proj.py`, `build_lines.py`, `kdst_log.py`, `scorecard.py`, `scripts/y2/y2_model.py`, `y2_stage2.py`, `log_y2.py` | `data/proj.json`, `data/lines.json`, `data/lines-log.csv`, `data/projlog`, `data/proj-scorecard.json`, `data/kdst-scorecard.json`, `data/rookie-y2.json`, `data/y2-log` |
+| `pred-log.yml` (Prediction log) | Jan and Sep–Dec: Wed 03:13 (Tue 9:13pm Central), plus manual | `scripts/log/page_log.mjs` (the live page, headless, in each built-in league; then every tab in both looks) | `data/pred-log` only; the run fails if the page check finds `${`, NaN, undefined, [object Object] or a page error |
 | `snapshot-class.yml` | the 1st of every month 13:37, plus Mondays Apr–Jun | `scripts/snapshot_class.py` (repo files only) | `data/snapshots` |
 | `backup.yml` | Sunday 07:23 | `git bundle` of every commit | nothing: a downloadable artifact |
 | `build-predraft-data.yml` | Feb 20 and May 3, 09:23, plus manual | `discover.py`, `build.py`, the three models | `data/predraft_*` and the model files |
@@ -293,6 +294,57 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **Before pushing,** check the KTC reference trades in section 5 still match.
 
 ## 8. Open items
+
+- **Fable's round-4 same-player audit (Dec 10, patch 100).** Values matched on every page for seven assets in two
+  leagues. Fixed: R19-01 the Year 2–3 odds carried the RBs' pre-draft odds from before the Dec 10 re-grade (the
+  Prospect Models workflow now rebuilds data/rookie-y2.json whenever a predraft file changes; the Thursday projections
+  run also rebuilds it); R19-02 League roster rows showed the legacy bucket rate ("48% hit · 70% rep"), now the chart's
+  badge; R19-03 "mostly priced" read the active source's value, now the KTC superflex value (the record was measured on
+  DynastyProcess value_2qb rank-matched to KTC); R19-04 the rebuilder's R:BUY could still pass on the retired WR BUY /
+  Y2 JUMPED / old rookie-odds signals, now only on the Year 2–3 odds or the prospect tier; R19-05 ± xFP is "before
+  bonuses" in league values (the card said PPR), the xFP/G tooltips say league values, the running hot / cold lines
+  say PPR; R19-06 TE marks and PPG say "(1.5 TEP)"; R19-07 the take-it line floors the pre-draft odds like every other
+  page; R19-08 the strategy reason says its ranks are among players with a redraft value (the tested gap is
+  pool-based, so the rank stays); R19-09 Split tooltip "either source"; R19-10 "Year 2–3 odds" everywhere (it was
+  "Year 2 odds" in about 50 places); R19-12 glossary wording (offer check banners, "more than 20", Schedule Edge
+  2016–2025); R19-13 top_down_test names teams_missing. The take-it legend now says value counts about 0.3 points per
+  1% inside the fair range. R19-11, Devon "everywhere": injMark() puts the card's injury chip on Trade Chart (table, phone list, tier grid), calculator, League roster and Stats rows, from depth.json (inj: every position's Out / Doubtful / IR / PUP; out: long-term). Rows leave Questionable out: the daily file has it for RBs only, so it would show for some positions and not others; the card and Scout still show it.
+- **Prediction log (Dec 10, patch 101; graded later).** `pred-log.yml` freezes each Tuesday night what the site said
+  before that week's games, in data/pred-log/<date>.json (leagues L1..L4 with their format; rosters by number; no
+  names or ids). How to grade each part, once there are enough weeks:
+  - Strategy tags (C: / R: with the rule key): C: against the player's points over the rest of the season, R: against
+    his KTC value about a year later, each rule against untagged players of the same position and value (the
+    "R:BUY?" rule is the one with no history: grade it first).
+  - Waiver top 10s: each mode's picks against the same week's other free agents, on rest-of-season points (balanced,
+    compete) and value a year later (rebuild); Trending and Usage the same way.
+  - Playoff odds: Brier score of playoffs / bye / title per roster against what happened, against a records-only
+    baseline (same record, same games left).
+  - Pick values: each pick's value against the player taken with it, at the next Year 2–3 odds reading.
+  The page check (every tab, both looks) is the other half: a red run means a visible ${, NaN, undefined or
+  [object Object], or a page error. The changelog sections carry data-pagecheck="skip" (their text names fixed NaN
+  bugs).
+- **Tier rates count only players with 3+ finished seasons (Dec 10, Devon: "a 2025 rookie who hasn't hit 14+ yet isn't
+  a miss; he's unfinished").** "rated" in index.html (MODEL tiers, modelTierStats) and bucket-explorer.html is now
+  class year ≤ last completed season − 2 (QBs also when their Years 1–3 flag is set); early hits aren't counted either,
+  which would push the rates up. WR Cornerstone: 43.5% (20 of 46) → about 51% (20 of 39).
+  (Gemini's Patch 100 review) prospects.html's Tier track records use the same rule (its own copy of the last-season
+  read); WR Cornerstone 20 of 39 there too. The Profile Buckets modal reads 2011–2023.
+- **AGE_2Y young RB / young WR split: withdrawn, table unchanged (Dec 10, Fable's re-check, rbwr.py).** Rebuilt on the
+  table's own recipe (November starts 2020–24, DynastyProcess value put on KTC's scale by rank, 3,000+, superflex and
+  1QB pooled, relative to the 21–23 median 0.85 vs the comment's 0.84): RB 21–23 0.98 (table 1.01), RB 23–25 0.92
+  (0.92), RB 25–27 0.78 (0.80); WR 21–23 1.03 (1.02), WR 23–25 1.07 (1.00, the table never rises after 22), WR 25–27
+  0.95 (0.97). RB minus WR at 21–23 −0.05 (range −0.25 to +0.14). The Dec 9 gap came from every-month starts and a
+  lower price floor: cheap young players keep less at either position. Closes the "re-check first" item.
+- **Fable round 4, brief 20 (Dec 10): stopped early (Chrome dropped).** Usage Chart (30 charts), tooltips for three
+  players, the Breakout filter, K and D/ST projections (12 recomputed by hand) and the report card's projection
+  numbers all matched; R20-01 (the xFP view's "PPG" is before bonuses) fixed in patch 100. Items 1c–3d are still open
+  for a later pass.
+- **Strategy call (Dec 10, Devon).** The untested rebuilder rule shows as "R:BUY?" with an "Untested" line in its
+  reason; the chart's note explains the time frames (C: this season's points, R: about a year of trade value, Scout's
+  cards 6 weeks to 6 months).
+- **Pace and pass-rate inputs: not added (Fable's lab, re-run here Dec 10).** scripts/backtests/proj_topdown/pace.py:
+  4.729 → 4.736 with all 11 inputs (0 of 5 seasons better); no gain on top of the top-down step. Neutral-script pace
+  needs play-by-play and wasn't tested.
 
 - **Top-down projection test, live and graded only (Dec 10, patch 99; Fable's lab re-run here, Devon said build).**
   Idea: scale each team's projected players toward a team total from the betting line, target = 25.7 + 2.63 × implied
