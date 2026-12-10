@@ -294,6 +294,38 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **Trade-value records restated on KTC's scale (Dec 10, patch 98; Fable C-01, re-measured here, Devon said fix them).**
+  The Scout / Weekly Report records were measured in DynastyProcess units (DP's value scale is much steeper than KTC's,
+  so +20% / +42% for role risers overstated what the calculator would show). Re-run with the site's own pipeline
+  (report_audit/market_after.py + t4_helpers.py on the full-history DP repo, flags.csv; ~/sig_check/m3.py, rows_k.csv),
+  each DP value put on KTC's scale by rank (the KTC value at the same overall rank). It reproduced the old DP numbers
+  exactly first. On the KTC scale, gain vs similar players / share that beat them:
+    up (role risers)  +4% at 6 weeks, +9% at 6 months; beat 69% / 70% (n 220)
+      under KTC 4,100 +7% / +12%, beat 75% · 4,100+ +1% / +4%, beat 57% -> Buy rows at 4,100+ say "mostly priced"
+    hot               +4% / +7%; beat 70% (n 198)      cold  −2% / −7%; beat 39% (n 216)     down  −1% / −1%; beat 45%
+  The records now lead with beat rates; graded.value carries unit: "ktc" and every reader ignores a value block without
+  it (report.html GV(), index.html VG, write_column.py). The 2026-w14 edition was re-graded and its column rewritten.
+  Not reproduced: Fable's faller drop (−8% / −13%); the site pipeline gives −3.6% / 0% in DP units. The faller card stays
+  retired (Devon, Dec 10). First flag vs repeat flags: inconclusive, no "new this week" mark. C-05 (strategy call
+  "untested") was wrong: STRAT_TRACK shows each tag's 2020–25 record; only its value edges (DP units) were dropped.
+- **Take-it 30-day trend lines: notes, no points (Dec 10, patch 98; Fable's take-it lab, Devon's call).** They scored
+  ±0.5 for "buying the dip" and against "buying near a 30-day high". On DP weekly history 2020–26 (vs similar players
+  that had not moved, worth 1,000+): rose 15%+ -> +4% / +15% over 6 weeks / 6 months (271 cases), fell 15%+ -> −3% / −9%
+  (175); 2020–23 strongly so, 2024–26 flat; buying the dip never paid. Sizes are about a third as big on KTC's scale.
+  They now show under "Worth knowing (not scored)". The same lab's Hold read (61–66% right) stands on any scale; the
+  card says "right about 6 in 10" when Hold moves 3+ points. Its AGE_2Y rebuild was withdrawn by Fable after the
+  scale correction; only a young RB / young WR split is left to re-check (pending, Devon: re-check first).
+- **Matchups "fit on 71,977 past pairs" has no script in the repo (Fable RT-02, Dec 10).** The divisors (10.5 / 9.75 /
+  9.25) and word bands (54 / 58 / 63%) match the code, but nothing here reproduces the fit. Re-derive and commit it, or
+  drop the sample size from the rule. Open.
+- **Words (Dec 10, patch 98).** How it works has a glossary (AB_GLOSS, both looks, in search). The Weekly Report's
+  "starter odds" are called top-24 / top-12 odds on the page (the code keeps starter_odds). The two age tables are
+  labelled value (AGE_2Y) and points (data/age-curves.json, Team timeline only). Draft Board rail prints the hit mark.
+  Next (patch 99, Devon Dec 10): pick-odds columns Hit / Starter only / Bust; TE hit 12+ and a 10+ starter mark
+  (kept); QB starter 16+ in every format (QB_START_1QB goes); elite to Devon's ladder: QB 24+, RB 18+, WR 16+ (elite+
+  18+), TE 15+ (elite+ 17+, 1.5 a catch), where elite shows. Devon's tracking: bust under the starter mark (TE under 12
+  in his own sheet; the site keeps a 10+ TE starter).
+
 - **Schedule Edge: the betting line and the points edge (Dec 10, patch 96; Fable's lab, re-run here, Devon and
   Gemini said build it).** scripts/backtests/schedule_edge_lab.py + schedule_edge_line.py (repo stats 2016–25 + nflverse
   games.csv; run from a scratch folder). Week 5–17 ratings frozen from earlier games, scored by rank correlation of the
