@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import json
 import sys
+import urllib.error
 import urllib.request
 
 import numpy as np
@@ -36,12 +37,19 @@ N_SIM = 4000
 
 def get(path):
     req = urllib.request.Request(f"{API}/{path}", headers={"User-Agent": "playoff-odds-backtest"})
-    with urllib.request.urlopen(req, timeout=30) as r:
-        return json.load(r)
+    try:
+        with urllib.request.urlopen(req, timeout=30) as r:
+            return json.load(r)
+    except urllib.error.HTTPError as e:   # (Opus, Dec 10) Sleeper answers 404 for a missing league or week
+        if e.code == 404:
+            return None
+        raise
 
 
 def load_league(lid):
     lg = get(f"league/{lid}")
+    if not lg:
+        return None
     st = lg.get("settings") or {}
     reg_end = int(st.get("playoff_week_start") or 15) - 1
     weeks = [get(f"league/{lid}/matchups/{w}") or [] for w in range(1, reg_end + 1)]
@@ -213,8 +221,12 @@ def main():
         print(__doc__); return
     leagues, seen = [], set()
     for lid in ids:
-        while lid and lid not in seen and len(seen) < 60:
+        # (Opus, Dec 10) Sleeper marks "no previous season" with "0" (the browser version already stopped there; this
+        # one asked for league/0 and got a 404 on its first real run)
+        while lid and str(lid) != "0" and lid not in seen and len(seen) < 60:
             seen.add(lid); L = load_league(lid)
+            if L is None:
+                break
             if L["status"] == "complete": leagues.append(L)
             lid = L["prev"]
     grade(leagues)
