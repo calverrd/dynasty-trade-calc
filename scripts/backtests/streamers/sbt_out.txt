@@ -1,0 +1,121 @@
+candidates 21592 player-weeks (485 Questionable players who sat, counted as 0), 72 weeks, seasons [2022, 2023, 2024, 2025]
+
+=== 1. The pick rule: usable rate by projected rank slice (the listed band is marked) ===
+QB: usable = top 12 finish; band 13-28
+   QB 1-6   n   432  usable  60.0%  scored 19.75 vs projected 20.35  beat projection 45.1%  sat  1.4%
+   QB 7-12  n   432  usable  46.1%  scored 17.18 vs projected 16.93  beat projection 50.2%  sat  1.2%
+   QB13-18  n   432  usable  37.5%  scored 14.72 vs projected 15.14  beat projection 46.8%  sat  2.8%  <- listed
+   QB19-23  n   360  usable  30.0%  scored 13.28 vs projected 13.58  beat projection 49.4%  sat  3.9%  <- listed
+   QB24-28  n   360  usable  21.4%  scored 11.69 vs projected 11.73  beat projection 51.4%  sat  3.3%  <- listed
+   QB29-34  n   415  usable  10.1%  scored  7.15 vs projected  8.47  beat projection 36.4%  sat  3.1%
+   band     n  1152  usable  30.1%  scored 13.32 vs projected 13.59  beat projection 49.0%  sat  3.3%
+   above    n   864  usable  53.0%  scored 18.46 vs projected 18.64  beat projection 47.7%  sat  1.3%
+   below    n   666  usable   8.9%  scored  6.14 vs projected  7.32  beat projection 34.1%  sat  2.7%  (next 16 ranks)
+   band by season: 2022: 29% of 288  2023: 30% of 288  2024: 30% of 288  2025: 32% of 288
+RB: usable = top 24 finish; band 25-45
+   RB 1-12  n   864  usable  70.8%  scored 16.46 vs projected 16.42  beat projection 45.4%  sat  2.2%
+   RB13-24  n   864  usable  53.2%  scored 12.52 vs projected 12.69  beat projection 42.7%  sat  2.1%
+   RB25-31  n   504  usable  40.5%  scored 10.57 vs projected 10.30  beat projection 44.8%  sat  2.0%  <- listed
+   RB32-38  n   504  usable  28.0%  scored  8.35 vs projected  8.66  beat projection 37.3%  sat  1.4%  <- listed
+   RB39-45  n   504  usable  21.8%  scored  6.57 vs projected  7.21  beat projection 36.9%  sat  2.6%  <- listed
+   RB46-55  n   720  usable  12.9%  scored  5.18 vs projected  5.87  beat projection 34.0%  sat  1.2%
+   RB56-66  n   787  usable   8.3%  scored  4.14 vs projected  4.54  beat projection 32.8%  sat  1.8%
+   band     n  1512  usable  30.1%  scored  8.50 vs projected  8.72  beat projection 39.7%  sat  2.0%
+   above    n  1728  usable  62.0%  scored 14.49 vs projected 14.55  beat projection 44.0%  sat  2.1%
+   below    n  1507  usable  10.5%  scored  4.64 vs projected  5.18  beat projection 33.4%  sat  1.5%  (next 21 ranks)
+   band by season: 2022: 33% of 378  2023: 31% of 378  2024: 28% of 378  2025: 29% of 378
+WR: usable = top 36 finish; band 30-55
+   WR 1-12  n   864  usable  69.2%  scored 16.40 vs projected 16.69  beat projection 43.5%  sat  1.2%
+   WR13-24  n   864  usable  58.4%  scored 13.02 vs projected 13.44  beat projection 44.7%  sat  2.2%
+   WR25-29  n   360  usable  51.9%  scored 12.10 vs projected 12.10  beat projection 45.8%  sat  1.1%
+   WR30-38  n   648  usable  45.7%  scored 11.11 vs projected 11.02  beat projection 44.1%  sat  2.2%  <- listed
+   WR39-47  n   648  usable  35.6%  scored  9.14 vs projected  9.63  beat projection 41.7%  sat  3.2%  <- listed
+   WR48-55  n   576  usable  29.0%  scored  7.98 vs projected  8.53  beat projection 39.8%  sat  2.4%  <- listed
+   WR56-65  n   720  usable  22.2%  scored  6.83 vs projected  7.60  beat projection 36.1%  sat  2.5%
+   WR66-80  n  1080  usable  15.9%  scored  5.84 vs projected  6.50  beat projection 34.7%  sat  2.5%
+   band     n  1872  usable  37.1%  scored  9.47 vs projected  9.77  beat projection 41.9%  sat  2.6%
+   above    n  2088  usable  61.8%  scored 14.26 vs projected 14.55  beat projection 44.4%  sat  1.6%
+   below    n  1872  usable  18.3%  scored  6.20 vs projected  6.90  beat projection 35.4%  sat  2.5%  (next 26 ranks)
+   band by season: 2022: 35% of 468  2023: 38% of 468  2024: 37% of 468  2025: 38% of 468
+TE: usable = top 12 finish; band 10-20
+   TE 1-5   n   360  usable  58.9%  scored 12.90 vs projected 12.93  beat projection 43.9%  sat  1.9%
+   TE 6-9   n   288  usable  43.8%  scored 10.17 vs projected 10.25  beat projection 41.7%  sat  1.0%
+   TE10-13  n   288  usable  36.8%  scored  8.98 vs projected  9.03  beat projection 41.7%  sat  1.7%  <- listed
+   TE14-17  n   288  usable  31.6%  scored  8.57 vs projected  8.20  beat projection 46.5%  sat  2.4%  <- listed
+   TE18-20  n   216  usable  25.9%  scored  7.60 vs projected  7.60  beat projection 44.4%  sat  2.8%  <- listed
+   TE21-26  n   432  usable  23.6%  scored  7.06 vs projected  6.74  beat projection 42.6%  sat  1.2%
+   TE27-32  n   432  usable  13.0%  scored  5.01 vs projected  5.68  beat projection 36.3%  sat  1.9%
+   band     n   792  usable  31.9%  scored  8.45 vs projected  8.34  beat projection 44.2%  sat  2.3%
+   above    n   648  usable  52.2%  scored 11.69 vs projected 11.74  beat projection 42.9%  sat  1.5%
+   below    n   792  usable  18.6%  scored  6.16 vs projected  6.29  beat projection 39.9%  sat  1.3%  (next 11 ranks)
+   band by season: 2022: 34% of 198  2023: 29% of 198  2024: 35% of 198  2025: 30% of 198
+all listed: n  5328  usable  32.8%  scored  9.88 vs projected 10.09  beat projection 43.2%  sat  2.5%
+all listed, players who played only: n  5193  usable  33.7%  scored 10.13 vs projected 10.08  beat projection 44.3%  sat  0.0%
+
+=== 2. Reason keys among listed players: with the key vs the same projection without it ===
+usable minus expected = usable rate minus what his projection alone predicts (logistic per position); 90% range from resampling weeks
+riser     WITH minus WITHOUT at the same projection: +2.2 points of usable rate [-3.9, +8.8], ahead in 3 of 4 seasons; fantasy points +0.44
+riser     with: n   120 ( 5.1% of listed) usable  38.3% (expected  35.5%)  usable minus expected  +2.8 pts [-3.2, +9.4]  points vs projection +0.25  better than expected in 3 of 4 seasons | without: n  2248 usable  32.6% (expected  31.9%)  +0.7 pts, points vs projection -0.19
+            WR: n   45 usable  46.7% vs expected  37.7%  (+9.0)  points vs projection +1.84
+usage     WITH minus WITHOUT at the same projection: +1.8 points of usable rate [-1.0, +4.4], ahead in 3 of 4 seasons; fantasy points +0.37
+usage     with: n  1501 (28.2% of listed) usable  38.1% (expected  36.8%)  usable minus expected  +1.3 pts [-0.7, +3.3]  points vs projection +0.06  better than expected in 3 of 4 seasons | without: n  3827 usable  30.8% (expected  31.3%)  -0.5 pts, points vs projection -0.32
+            QB: n  299 usable  34.4% vs expected  33.4%  (+1.0)  points vs projection -0.41
+            RB: n  254 usable  44.5% vs expected  38.9%  (+5.6)  points vs projection +0.64
+            WR: n  559 usable  41.1% vs expected  40.0%  (+1.1)  points vs projection +0.07
+            TE: n  389 usable  32.4% vs expected  33.4%  (-1.0)  points vs projection +0.01
+usage_up  WITH minus WITHOUT at the same projection: +2.4 points of usable rate [-1.6, +6.7], ahead in 4 of 4 seasons; fantasy points +0.37
+usage_up  with: n   383 ( 7.2% of listed) usable  37.3% (expected  35.1%)  usable minus expected  +2.2 pts [-1.5, +6.1]  points vs projection +0.14  better than expected in 3 of 4 seasons | without: n  4945 usable  32.5% (expected  32.6%)  -0.2 pts, points vs projection -0.24
+            QB: n   84 usable  38.1% vs expected  31.0%  (+7.1)  points vs projection +0.76
+            RB: n  115 usable  34.8% vs expected  35.9%  (-1.1)  points vs projection -0.53
+            WR: n  136 usable  41.2% vs expected  37.8%  (+3.4)  points vs projection +0.28
+            TE: n   48 usable  31.2% vs expected  33.1%  (-1.8)  points vs projection +0.25
+matchup   WITH minus WITHOUT at the same projection: +2.2 points of usable rate [-0.5, +4.9], ahead in 3 of 4 seasons; fantasy points +0.31
+matchup   with: n  1291 (25.7% of listed) usable  34.6% (expected  32.9%)  usable minus expected  +1.7 pts [-0.4, +3.9]  points vs projection +0.02  better than expected in 3 of 4 seasons | without: n  3741 usable  32.4% (expected  32.9%)  -0.5 pts, points vs projection -0.29
+            QB: n  267 usable  33.3% vs expected  29.9%  (+3.4)  points vs projection +0.01
+            RB: n  370 usable  30.0% vs expected  29.9%  (+0.1)  points vs projection -0.43
+            WR: n  457 usable  41.8% vs expected  37.3%  (+4.5)  points vs projection +0.55
+            TE: n  197 usable  28.4% vs expected  32.4%  (-3.9)  points vs projection -0.37
+total     WITH minus WITHOUT at the same projection: +1.9 points of usable rate [-0.5, +4.4], ahead in 3 of 4 seasons; fantasy points +0.03
+total     with: n  1145 (21.5% of listed) usable  34.8% (expected  33.4%)  usable minus expected  +1.5 pts [-0.7, +3.5]  points vs projection -0.18  better than expected in 4 of 4 seasons | without: n  4183 usable  32.3% (expected  32.7%)  -0.4 pts, points vs projection -0.22
+            QB: n  142 usable  36.6% vs expected  33.8%  (+2.8)  points vs projection -0.20
+            RB: n  346 usable  28.9% vs expected  28.9%  (-0.0)  points vs projection -0.59
+            WR: n  468 usable  37.8% vs expected  36.7%  (+1.1)  points vs projection -0.22
+            TE: n  189 usable  37.0% vs expected  32.9%  (+4.1)  points vs projection +0.68
+legs      WITH minus WITHOUT at the same projection: +2.5 points of usable rate [-3.6, +8.6], ahead in 2 of 4 seasons; fantasy points +0.27
+legs      with: n   168 (14.6% of listed) usable  32.7% (expected  30.6%)  usable minus expected  +2.1 pts [-2.9, +7.0]  points vs projection -0.03  better than expected in 2 of 4 seasons | without: n   984 usable  29.7% (expected  30.0%)  -0.4 pts, points vs projection -0.30
+            QB: n  168 usable  32.7% vs expected  30.6%  (+2.1)  points vs projection -0.03
+i10       WITH minus WITHOUT at the same projection: +2.5 points of usable rate [-2.8, +8.2], ahead in 3 of 4 seasons; fantasy points +0.42
+i10       with: n   178 (11.8% of listed) usable  38.2% (expected  36.0%)  usable minus expected  +2.2 pts [-3.1, +7.5]  points vs projection +0.15  better than expected in 3 of 4 seasons | without: n  1334 usable  29.0% (expected  29.3%)  -0.3 pts, points vs projection -0.27
+            RB: n  178 usable  38.2% vs expected  36.0%  (+2.2)  points vs projection +0.15
+   0  keys (riser left out): n  2128 usable  29.8% expected  31.2%  (-1.4)
+   1  keys (riser left out): n  2026 usable  33.0% expected  33.2%  (-0.2)
+   2  keys (riser left out): n   908 usable  36.9% expected  34.6%  (+2.3)
+   3+ keys (riser left out): n   266 usable  41.7% expected  37.4%  (+4.3)
+
+=== 3. If he sits: backups behind a Questionable / Doubtful / Out starter (final injury report) ===
+pairs: 1321 | starter sat in 64% | by status: {'Doubtful': '99% sat', 'Out': '100% sat', 'Questionable': '31% sat'}
+listed by the rule                            all: n  782  usable  23.4%  scored  6.88 vs projected  7.80 | starter sat: n  523  usable  27.7%  scored  8.02 vs projected  8.13 | starter played: n  259  usable  14.7%  scored  4.60 vs projected  7.12
+  of those: projects the floor                all: n  767  usable  23.5%  scored  6.93 vs projected  7.85 | starter sat: n  517  usable  27.7%  scored  8.01 vs projected  8.17 | starter played: n  250  usable  14.8%  scored  4.70 vs projected  7.21
+  of those: only the 1.5x-in-2-games clause   all: n   15  usable  20.0%  scored  4.53 vs projected  4.85 | starter sat: n    6  usable  33.3%  scored  8.65 vs projected  5.07 | starter played: n    9  usable  11.1%  scored  1.79 vs projected  4.70
+left off by the rule                          all: n  539  usable   8.3%  scored  4.27 vs projected  4.48 | starter sat: n  324  usable   9.9%  scored  5.35 vs projected  4.72 | starter played: n  215  usable   6.0%  scored  2.65 vs projected  4.12
+   listed, starter Questionable all: n  376  usable  19.7%  scored  6.17 vs projected  7.42 | sat: n  117  usable  30.8%  scored  9.65 vs projected  8.08 | played: n  259  usable  14.7%  scored  4.60 vs projected  7.12
+   listed, starter Doubtful     all: n   60  usable  26.7%  scored  8.02 vs projected  8.83 | sat: n   60  usable  26.7%  scored  8.02 vs projected  8.83 | played: n    0
+   listed, starter Out          all: n  346  usable  26.9%  scored  7.46 vs projected  8.03 | sat: n  346  usable  26.9%  scored  7.46 vs projected  8.03 | played: n    0
+   QB: listed, starter sat: n   59  usable  16.9%  scored 10.80 vs projected 12.13 | starter played: n    7  usable   0.0%  scored  0.13 vs projected 10.65 || left off, starter sat: n   73  usable  15.1%  scored  8.84 vs projected  7.25
+   RB: listed, starter sat: n  129  usable  50.4%  scored 12.42 vs projected 10.36 | starter played: n   61  usable  27.9%  scored  7.37 vs projected  8.92 || left off, starter sat: n   12  usable  16.7%  scored  5.98 vs projected  4.59
+   WR: listed, starter sat: n  289  usable  18.3%  scored  5.54 vs projected  6.63 | starter played: n  165  usable   9.7%  scored  3.63 vs projected  6.41 || left off, starter sat: n  151  usable   8.6%  scored  3.91 vs projected  3.93
+   TE: listed, starter sat: n   46  usable  37.0%  scored  7.66 vs projected  6.21 | starter played: n   26  usable  19.2%  scored  5.46 vs projected  6.47 || left off, starter sat: n   88  usable   6.8%  scored  4.83 vs projected  4.00
+   RB behind a starter listed Questionable: listed n   38  usable  55.3%  scored 14.03 vs projected  9.77 when he sat, n   61  usable  27.9%  scored  7.37 vs projected  8.92 when he played | left off n    6  usable  33.3%  scored  7.23 vs projected  4.18 when he sat
+   TE behind a starter listed Questionable: listed n   11  usable  27.3%  scored  6.97 vs projected  5.87 when he sat, n   26  usable  19.2%  scored  5.46 vs projected  6.47 when he played | left off n   16  usable  12.5%  scored  6.00 vs projected  3.86 when he sat
+   WR behind a starter listed Questionable: listed n   55  usable  16.4%  scored  6.10 vs projected  6.43 when he sat, n  165  usable   9.7%  scored  3.63 vs projected  6.41 when he played | left off n   53  usable   9.4%  scored  4.04 vs projected  3.85 when he sat
+   RB behind a starter listed Out: listed n   67  usable  49.3%  scored 11.89 vs projected 10.78 when he sat, n    0 when he played | left off n    5  usable   0.0%  scored  5.04 vs projected  4.87 when he sat
+   TE behind a starter listed Out: listed n   31  usable  38.7%  scored  7.87 vs projected  6.24 when he sat, n    0 when he played | left off n   64  usable   4.7%  scored  4.52 vs projected  4.12 when he sat
+   WR behind a starter listed Out: listed n  210  usable  20.0%  scored  5.52 vs projected  6.66 when he sat, n    0 when he played | left off n   89  usable   9.0%  scored  3.81 vs projected  3.96 when he sat
+left off and the starter sat, by position: {'QB': '73: 15% usable, 8.8 pts', 'RB': '12: 17% usable, 6.0 pts', 'WR': '151: 9% usable, 3.9 pts', 'TE': '88: 7% usable, 4.8 pts'}
+starter was a real starter (projected QB 16+, RB 13+, WR 12+, TE 9+) and sat: listed n  230  usable  34.3%  scored  9.34 vs projected  8.78 | left off n  111  usable  10.8%  scored  6.66 vs projected  5.18
+   history clause at 1.0x the floor (2+ games): all n   40  usable  12.5%  scored  5.48 vs projected  5.47 | starter sat n   19  usable  10.5%  scored  7.46 vs projected  5.96
+   history clause at 1.5x the floor (2+ games): all n   15  usable  20.0%  scored  4.53 vs projected  4.85 | starter sat n    6  usable  33.3%  scored  8.65 vs projected  5.07
+   history clause at 2.0x the floor (2+ games): all n    2  usable   0.0%  scored  0.00 vs projected  4.46 | starter sat n    1  usable   0.0%  scored  0.00 vs projected  4.57
+   history clause, 1+ games at 1.5x: all n   45  usable  15.6%  scored  5.06 vs projected  5.44 | starter sat n   26  usable  23.1%  scored  6.88 vs projected  5.84
+   history clause, 2+ games at 1.5x: all n   15  usable  20.0%  scored  4.53 vs projected  4.85 | starter sat n    6  usable  33.3%  scored  8.65 vs projected  5.07
+   history clause, 3+ games at 1.5x: all n    7  usable  28.6%  scored  5.74 vs projected  4.40 | starter sat n    3  usable  66.7%  scored 13.40 vs projected  4.69

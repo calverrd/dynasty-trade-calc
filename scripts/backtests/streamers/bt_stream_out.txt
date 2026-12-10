@@ -1,0 +1,47 @@
+STREAMERS BACKTEST — Dec 10 2026 (Claude, builder session). Script: bt_stream.py (reads the local projection lab).
+The live pick rule replayed on 2022-2025 and 2026 Weeks 1-13 with the site's weekly model fit walk-forward (each season
+projected by a model fit only on earlier seasons). Ours only, not the Sleeper blend the live list uses.
+Limits: only games that were played are in the lab file, so a listed player who sat is missing (live he'd count as a
+miss): the rates below run a little high. Owned % tiers can't be tested (no history). "Role riser" and "goal line" need
+the Weekly Report's inputs and aren't replayed.
+
+1) USABLE RATE BY PROJECTED RANK (2022-2025; 2026 Weeks 1-13 in brackets). Usable = QB1 / RB2 / WR3 / TE1 finish.
+    QB1-6: 60% [69%] proj 20.3 act 19.9 |  QB7-12: 46% [36%] proj 16.9 act 17.3 | *QB13-18: 39% [44%] proj 15.1 act 15.2 | *QB19-24: 29% [26%] proj 13.3 act 13.6 | *QB25-28: 19% [10%] proj 11.2 act 10.9 |  QB29-36: 10% [16%] proj 7.7 act 6.7
+    RB1-12: 72% [80%] proj 16.4 act 16.8 |  RB13-24: 53% [53%] proj 12.6 act 12.6 | *RB25-32: 41% [36%] proj 10.0 act 10.7 | *RB33-40: 28% [32%] proj 8.2 act 7.9 | *RB41-45: 17% [17%] proj 6.8 act 6.1 |  RB46-60: 11% [8%] proj 5.4 act 4.8
+    WR1-18: 67% [74%] proj 15.8 act 15.6 |  WR19-29: 56% [53%] proj 12.5 act 12.6 | *WR30-37: 47% [34%] proj 11.0 act 11.3 | *WR38-45: 38% [35%] proj 9.7 act 9.7 | *WR46-55: 29% [22%] proj 8.5 act 8.0 |  WR56-70: 21% [19%] proj 7.2 act 6.7
+    TE1-5: 60% [53%] proj 12.9 act 13.1 |  TE6-9: 44% [48%] proj 10.2 act 10.2 | *TE10-13: 38% [23%] proj 9.0 act 9.2 | *TE14-17: 32% [31%] proj 8.2 act 8.8 | *TE18-20: 25% [19%] proj 7.5 act 7.6 |  TE21-30: 19% [24%] proj 6.3 act 6.2
+   (* = inside the live band)
+
+2) THE LIST ITSELF (players inside the band): 2022-25 5328 player-weeks, usable 33%, points 9.99 vs projected 9.96, beat projection 44%; 2026 W1-13 888: usable 29%, 9.60 vs 9.67
+   QB: usable 30% [29%], 13.5 vs 13.4 proj
+   RB: usable 30% [30%], 8.6 vs 8.6 proj
+   WR: usable 37% [30%], 9.5 vs 9.7 proj
+   TE: usable 32% [25%], 8.6 vs 8.3 proj
+
+3) DOES EACH REASON ADD ANYTHING BEYOND THE PROJECTION? (inside the band, 2022-2025)
+   Expected usable rate for each player = the usable rate of band players at the same position and projected rank
+   (rank buckets of 4, fit on the other seasons). Excess = actual - expected, with the season-by-season signs.
+   k_usage     n  1417  usable 39% vs expected 37%: excess +2.2 pts [+0.3, +4.1]  seasons -+++  points vs proj +0.41 (others -0.11)
+   k_usage_up  n   390  usable 38% vs expected 34%: excess +3.2 pts [-1.0, +7.3]  seasons -+++  points vs proj +0.45 (others -0.00)
+   k_matchup   n  1291  usable 35% vs expected 33%: excess +1.7 pts [-0.6, +3.7]  seasons +-++  points vs proj +0.31 (others -0.06)
+   k_total     n  1192  usable 35% vs expected 34%: excess +1.1 pts [-0.8, +3.0]  seasons +-++  points vs proj +0.00 (others +0.04)
+   k_legs      n   164  usable 34% vs expected 30%: excess +4.1 pts [-1.0, +9.8]  seasons -+++  points vs proj +0.60 (others +0.01)
+   none        n  2193  usable 29% vs expected 31%: excess -1.9 pts [-3.5, -0.3]  seasons ----  points vs proj -0.20 (others +0.19)
+   by position (excess usable, n):
+     k_usage     QB +1.4 (283) | RB +8.5 (227) | WR +1.8 (527) | TE -0.5 (380)
+     k_usage_up  QB +9.0 (80) | RB +2.7 (126) | WR +2.3 (136) | TE -2.4 (48)
+     k_matchup   QB +3.9 (259) | RB -0.0 (365) | WR +4.0 (466) | TE -3.2 (201)
+     k_total     QB +3.6 (146) | RB -0.1 (351) | WR +0.4 (493) | TE +3.0 (202)
+     k_legs      QB +4.1 (164)
+
+4) IF HE SITS (2022-2025): starter on the final injury report as Questionable / Doubtful / Out; his backup
+   1069 starter-weeks flagged; the backup played in 75% (sat: 83%, played: 63%)
+   starter sat    : backups who played 519, usable 25%; over the projection floor (listed) 266: usable 33%, 9.5 vs 8.3 proj
+   starter played : backups who played 281, usable 16%; over the projection floor (listed) 123: usable 26%, 7.3 vs 7.5 proj
+   starter Out         : listed backups 175, starter sat 100%, usable 31%
+   starter Doubtful    : listed backups 31, starter sat 99%, usable 48%
+   starter Questionable: listed backups 183, starter sat 28%, usable 28%
+   QB listed backups, starter sat: 25, usable 24%
+   RB listed backups, starter sat: 75, usable 53%
+   WR listed backups, starter sat: 138, usable 25%
+   TE listed backups, starter sat: 28, usable 32%
