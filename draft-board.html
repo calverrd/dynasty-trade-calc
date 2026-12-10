@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
+  <script>
+    // (Dec 10 audit R18-02) opened on its own, follow the hub's saved theme, else the system setting (the page used to
+    // open dark whatever either said); inside the hub, the hub's dtc-theme message decides, as before
+    (function () {
+      if (window.top !== window) return;
+      let t = null; try { t = new URLSearchParams(location.search).get('theme') || JSON.parse(localStorage.getItem('dtv_hub_state_v2') || '{}').theme || null; } catch (e) { /* no storage */ }
+      const dark = t === 'dark' || ((!t || t === 'system') && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -720,7 +730,7 @@
         for (let s0 = 1; s0 <= L; s0++) {
           const rid = proj[s0], dist = pk.lot.dist[s0 - 1] || [];
           const ex = dist.reduce((a, q, j) => a + q * (j + 1), 0), top3 = (dist[0] || 0) + (dist[1] || 0) + (dist[2] || 0);
-          rowsL.push(`<div class="flex items-center gap-2 py-1 border-t border-slate-100 dark:border-slate-800 first:border-0"><span class="num w-5 text-slate-400">${s0}</span><span class="font-semibold truncate min-w-0 flex-1 ${rid === me ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(name(rid))}</span><span class="num text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Lottery chips">${pk.lot.chips[s0 - 1]} chip${pk.lot.chips[s0 - 1] === 1 ? '' : 's'}</span><span class="num whitespace-nowrap">1.01 <b>${pctLt(dist[0])}</b></span><span class="num whitespace-nowrap hidden sm:inline">top 3 <b>${pctLt(top3)}</b></span><span class="num whitespace-nowrap text-slate-500 dark:text-slate-400">avg ${ex.toFixed(1)}</span>${drawn[rid] ? `<span class="num whitespace-nowrap px-1.5 rounded bg-sky-600 text-white font-bold">→ 1.${String(drawn[rid]).padStart(2, '0')}</span>` : ''}</div>`);
+          rowsL.push(`<div class="flex items-center gap-2 py-1 border-t border-slate-100 dark:border-slate-800 first:border-0"><span class="num w-5 text-slate-500 dark:text-slate-400">${s0}</span><span class="font-semibold truncate min-w-0 flex-1 ${rid === me ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(name(rid))}</span><span class="num text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Lottery chips">${pk.lot.chips[s0 - 1]} chip${pk.lot.chips[s0 - 1] === 1 ? '' : 's'}</span><span class="num whitespace-nowrap">1.01 <b>${pctLt(dist[0])}</b></span><span class="num whitespace-nowrap hidden sm:inline">top 3 <b>${pctLt(top3)}</b></span><span class="num whitespace-nowrap text-slate-500 dark:text-slate-400">avg ${ex.toFixed(1)}</span>${drawn[rid] ? `<span class="num whitespace-nowrap px-1.5 rounded bg-sky-600 text-white font-bold">→ 1.${String(drawn[rid]).padStart(2, '0')}</span>` : ''}</div>`);
         }
         lp.innerHTML = `<div class="font-bold mb-1">Lottery odds <span class="font-normal text-slate-500 dark:text-slate-400">(exact; chips drawn for 1.${String(L).padStart(2, '0')} first, the last team left gets 1.01; the draw sets every round)</span></div>${rowsL.join('')}`;
         lp.classList.remove('hidden');
@@ -749,7 +759,7 @@
         const list = mine.map(c => {
           const p = c.made ? ` <span class="${POS[c.made.metadata?.position]?.txt || ''}">${esc(pickName(c.made))}</span>` : '';
           return `<span class="num font-semibold">${c.label}</span>${p}`;
-        }).join('<span class="text-slate-400">, </span>');
+        }).join('<span class="text-slate-500 dark:text-slate-400">, </span>');
         sum.innerHTML = `<span class="inline-block w-3 h-3 rounded ring-2 ring-violet-500"></span><b>${esc(name(hl))}</b><span class="text-slate-600 dark:text-slate-300">— ${mine.length} pick${mine.length === 1 ? '' : 's'}${mine.length ? ':' : ''}</span><span class="min-w-0">${list}</span><button data-hl="none" class="ml-auto px-2 py-0.5 rounded-md bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs">Clear</button>`;
         sum.classList.remove('hidden');
       } else sum.classList.add('hidden');
@@ -786,9 +796,9 @@
             inner = `<div class="font-bold text-sky-700 dark:text-sky-300">On the clock</div><div class="text-[10px] truncate ${e ? 'italic ' + POS[e.pos].txt : 'text-slate-500 dark:text-slate-400'}">${e ? 'ghost: ' + esc(e.name) : esc(name(c.owner))}</div>`;
           } else if (GH.g[c.no]) {
             const e = GH.g[c.no];
-            inner = `<div class="italic font-semibold truncate ${star ? '' : 'opacity-75'} ${POS[e.pos].txt}">${star}${esc(e.name)}</div><div class="text-[10px] text-slate-400 truncate"><span class="italic">ghost</span> · ${esc(e.pos)} · ${esc(short(name(c.owner), 12))}</div>`;
+            inner = `<div class="italic font-semibold truncate ${star ? '' : 'opacity-75'} ${POS[e.pos].txt}">${star}${esc(e.name)}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 truncate"><span class="italic">ghost</span> · ${esc(e.pos)} · ${esc(short(name(c.owner), 12))}</div>`;
           } else {
-            inner = `<div class="font-medium ${c.owner === me ? 'text-violet-700 dark:text-violet-300' : 'text-slate-500 dark:text-slate-400'}">Open</div><div class="text-[10px] text-slate-400 truncate">${esc(short(name(c.owner), 16))}</div>`;
+            inner = `<div class="font-medium ${c.owner === me ? 'text-violet-700 dark:text-violet-300' : 'text-slate-500 dark:text-slate-400'}">Open</div><div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${esc(short(name(c.owner), 16))}</div>`;
           }
           const base = p ? `border border-l-4 ${POS[pos]?.cell || 'bg-slate-100 dark:bg-slate-800 border-slate-300 dark:border-slate-700 border-l-slate-400'}`
                          : 'border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60';
@@ -799,7 +809,7 @@
           const sx = STT[c.no];
           const vPill = sx && !p ? `<span class="lg-heat num px-1 rounded text-[9px] font-bold"${heatStyle(heat(sx.v))} title="${sx.avg ? 'Average over where the lottery can send this pick' : 'Value of this slot'} (${esc(VALUE_LABEL || 'value')})">${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>` : '';
           cells.push(`<td class="p-0.5 align-top"><div data-hl="${c.owner}" ${found ? 'data-found="1"' : ''} title="${esc(title)}" class="${W} h-[3.4rem] cursor-pointer transition-opacity rounded px-1.5 py-1 text-[11px] leading-tight overflow-hidden ${base} ${hlCls} ${onClock ? 'on-clock' : ''} ${found ? 'find-hit' : ''}">
-            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? (NLON() ? (sx.odds ? `<div class="db-cellbar">${esbNl(sx.odds, true)}<span>${hitOf(sx.odds)}%</span></div>` : '') : esbBar(sx.odds)) : ''}</div></td>`);
+            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-500 dark:text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? (NLON() ? (sx.odds ? `<div class="db-cellbar">${esbNl(sx.odds, true)}<span>${hitOf(sx.odds)}%</span></div>` : '') : esbBar(sx.odds)) : ''}</div></td>`);
         }
         return `<tr><td class="rd-col bg-white dark:bg-slate-900 pr-1.5 pl-1 text-[11px] font-semibold text-slate-500 align-middle whitespace-nowrap">Rd ${row.r}${M.type === 'snake' ? (row.fwd ? ' →' : ' ←') : ''}</td>${cells.join('')}</tr>`;
       }).join('');
@@ -834,10 +844,10 @@
         const p = c.made, pos = p?.metadata?.position, sx = STT[c.no], g = !p && GH.g[c.no], traded = c.owner !== c.orig;
         const found = FIND && (p ? pkKey(p) : g ? g.k : null) === FIND;
         const who = swapOn ? `<button data-swap="${slotOf(c.orig)}" title="Swap ${esc(name(c.orig))}'s slot" class="font-semibold underline decoration-dotted ${ORD.swapSel === slotOf(c.orig) ? 'text-sky-600' : ''}">${esc(short(name(c.orig), 20))}</button>` : `<span class="font-semibold ${c.owner === me ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(short(name(c.owner), 20))}</span>`;
-        const what = p ? `<span class="${POS[pos]?.txt || ''} font-semibold">${esc(pickName(p))}</span> <span class="text-slate-400">${esc(pos || '')}</span>` : g ? `<span class="italic ${POS[g.pos].txt}">ghost: ${esc(g.name)}</span>` : '';
+        const what = p ? `<span class="${POS[pos]?.txt || ''} font-semibold">${esc(pickName(p))}</span> <span class="text-slate-500 dark:text-slate-400">${esc(pos || '')}</span>` : g ? `<span class="italic ${POS[g.pos].txt}">ghost: ${esc(g.name)}</span>` : '';
         return `<div ${found ? 'data-found="1"' : ''} class="flex items-start gap-2 py-1.5 border-t border-slate-100 dark:border-slate-800 ${found ? 'find-hit rounded bg-sky-50 dark:bg-sky-500/10' : hl != null && c.owner !== hl ? 'opacity-40' : ''}">
-          <span class="num text-[11px] text-slate-400 w-9 shrink-0 pt-0.5">${c.label}</span>
-          <div class="min-w-0 flex-1 text-xs">${who}${traded ? ` <span class="text-[10px] text-slate-400">via ${esc(short(name(c.orig), 14))}</span>` : ''}${what ? `<div class="truncate">${what}</div>` : ''}${sx && !p ? esbBar(sx.odds) : ''}</div>
+          <span class="num text-[11px] text-slate-500 dark:text-slate-400 w-9 shrink-0 pt-0.5">${c.label}</span>
+          <div class="min-w-0 flex-1 text-xs">${who}${traded ? ` <span class="text-[10px] text-slate-500 dark:text-slate-400">via ${esc(short(name(c.orig), 14))}</span>` : ''}${what ? `<div class="truncate">${what}</div>` : ''}${sx && !p ? esbBar(sx.odds) : ''}</div>
           ${sx && !p ? `<div class="text-right shrink-0"><span class="lg-heat num px-1.5 rounded text-[11px] font-bold"${heatStyle(heat(sx.v))}>${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>${sx.odds ? `<div class="num text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">${sx.odds[0]}/${sx.odds[1]}/${sx.odds[2]}</div>` : ''}</div>` : ''}
         </div>`;
       };
@@ -861,15 +871,15 @@
       const btn = (k, v, t) => `<button data-opt="${k}" data-val="${v}" class="px-2 py-0.5 rounded-md text-[11px] font-semibold ${OPT[k] === v ? 'bg-sky-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'}">${t}</button>`;
       const row = e => {
         const at = GH.at[e.k], mine = at && at.owner === me, gone = madeAt[e.k], on = STARS.has(e.k);
-        const hitCls = e.hit == null ? 'text-slate-400' : e.hit >= 50 ? 'text-emerald-600 dark:text-emerald-400' : e.hit >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
+        const hitCls = e.hit == null ? 'text-slate-500 dark:text-slate-400' : e.hit >= 50 ? 'text-emerald-600 dark:text-emerald-400' : e.hit >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
         const tip = `${e.name} · ${e.pos}${e.bucket ? ' · ' + e.bucket : ''}${e.hit != null ? ` · hit ${e.hit}% (${e.src})` : e.src === 'Pending' ? ' · model odds pending (no board rank yet)' : ' · no model odds'}${e.b2 != null ? ` · projected best 2 yrs ${e.b2.toFixed(1)} PPG` : ''}${e.val ? ' · value ' + fmtV(e.val) : ''}${e.board ? ' · big board #' + e.board : ''}`;
         return `<div data-find="${esc(e.k)}" class="flex items-center gap-1.5 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0 cursor-pointer rounded hover:bg-slate-50 dark:hover:bg-slate-800/60 ${FIND === e.k ? 'bg-amber-50 dark:bg-amber-500/10' : ''} ${gone ? 'opacity-55' : ''}" title="${esc(tip)} · click to find him on the board">
           <button data-star="${esc(e.k)}" aria-pressed="${on}" aria-label="${on ? 'Unstar' : 'Star'} ${esc(e.name)}" class="shrink-0 w-5 text-[15px] leading-none ${on ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">${on ? '★' : '☆'}</button>
-          <span class="w-6 shrink-0 text-right num text-[11px] text-slate-400">${gone ? '' : e.mk}</span>
+          <span class="w-6 shrink-0 text-right num text-[11px] text-slate-500 dark:text-slate-400">${gone ? '' : e.mk}</span>
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>
           <div class="min-w-0 flex-1"><div class="flex items-center gap-1 min-w-0"><span class="text-[12.5px] font-semibold truncate">${esc(e.name)}</span>${at ? `<span class="shrink-0 px-1 rounded text-[9px] font-bold num ${mine ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'}" title="Ghost pick: projected to go at ${at.label}${mine ? ' (your pick)' : ''}">${at.label}</span>` : ''}</div>
             <div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${e.vet ? `<span class="font-bold text-slate-600 dark:text-slate-300">VET${e.age ? ' · ' + Math.floor(e.age) : ''}</span> · ` : ''}${gone ? `<b>Drafted at ${gone.label}</b> · ${esc(name(gone.owner))}` : NLON() && TIER_CLS[e.tier] ? `${tierChip(e.tier)} ${esc(String(e.bucket || '').replace(e.tier + ' · ', ''))}` : esc(e.bucket || 'no model odds')}${!gone && e.b2 != null ? ` · proj <span class="num">${e.b2.toFixed(1)}</span>` : ''}</div></div>
-          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? (e.ovPick ? ' (your pick, set on Prospects)' : ' (consensus big board)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-400 num">BB #${e.board}</div>` : ''}
+          <div class="shrink-0 text-right"><div class="num text-[11px] font-semibold" title="${e.val ? 'Market value' : e.est ? `Estimate (${CTX.sf ? 'superflex' : '1QB'}) from his projected pick #${e.estPick}${e.board ? (e.ovPick ? ' (your pick, set on Prospects)' : ' (consensus big board)') : ` (no board slot: the ${EST.season} ${e.pos} no. ${e.late} after pick 100 went #${e.estPick})`}` : !e.board && e.late && EST && EST.late ? `No estimate: he is ${e.pos} no. ${e.late} with no slot on the consensus board, and ${EST.season} had ${(EST.late[e.pos] || []).length} ${e.pos}s drafted after pick 100` : ''}">${e.val ? fmtV(e.val) : e.est ? `<span class="text-slate-500 dark:text-slate-400 font-normal">~</span>${fmtV(e.est)}` : e.board ? 'BB #' + e.board : '—'}</div>${!e.val && e.board ? `<div class="text-[9px] text-slate-500 dark:text-slate-400 num">BB #${e.board}</div>` : ''}
             <div class="num text-[10px] font-bold ${hitCls}">${e.hit != null ? e.hit + '% hit' : e.src === 'Pending' ? 'Pending' : '—'}</div></div></div>`;
       };
       rail.innerHTML = `<div class="flex items-baseline gap-2"><h2 class="text-sm font-extrabold">Best available</h2><span class="text-xs text-slate-500">${list.length}${OPT.pos !== 'ALL' ? ' ' + OPT.pos : ''}</span></div>
@@ -878,7 +888,7 @@
         ${CTX.vetPool ? '<p class="mt-1.5 text-[10.5px] text-slate-500 dark:text-slate-400">This league drafts unrostered veterans too: everyone valued and not on a roster here is in the pool (rosters as of the hub\'s last sync; players dropped mid-draft appear after the next sync).</p>' : ''}
         ${OPT.sort === 'odds' && OPT.pos === 'ALL' ? '<p class="mt-1.5 text-[10.5px] leading-snug rounded bg-amber-50 dark:bg-amber-500/10 text-amber-800 dark:text-amber-200 px-2 py-1">Each position uses its own hit line (QB 20+, RB 15+, WR 14+, TE 12+ at 1.5 TEP). Pick a position to compare like with like.</p>' : ''}
         <div class="mt-2">
-          ${starred.length ? `<div class="text-[10.5px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 mt-1">★ Your targets (${starred.length})</div><div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${starred.map(row).join('')}</div><div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-400 mt-2">Everyone else</div>` : '<p class="text-[10.5px] text-slate-400 mb-1">☆ Star 4–6 targets to pin them here (saved for this league).</p>'}
+          ${starred.length ? `<div class="text-[10.5px] font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 mt-1">★ Your targets (${starred.length})</div><div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${starred.map(row).join('')}</div><div class="text-[10.5px] font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mt-2">Everyone else</div>` : '<p class="text-[10.5px] text-slate-500 dark:text-slate-400 mb-1">☆ Star 4–6 targets to pin them here (saved for this league).</p>'}
           ${shown.length ? `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${shown.map(row).join('')}</div>` : `<div class="text-xs text-slate-500 py-3">${PL.size ? 'Everyone in the pool has been drafted.' : `No ${M.season} player list yet. Prospects come from the Prospects tab; drafted players appear as picks are made.`}</div>`}
           ${list.length > shown.length ? `<button data-opt="more" class="mt-2 w-full text-xs font-semibold py-1 rounded-md bg-slate-100 dark:bg-slate-800">Show all ${list.length}</button>` : ''}</div>`;
     }
@@ -908,7 +918,7 @@
       const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} Contributor-or-better left now, ~${a.left.length} by ${next.label}` : 'Contributor-or-better all gone'}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
       box.innerHTML = `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">${head}${then ? `<span class="text-slate-500 text-xs">then ${then}</span>` : ''}</div>
         ${alerts.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5"><span class="text-[11px] font-bold text-slate-500">Tier runout:</span>${alerts.map(chip).join('')}</div>
-          <p class="text-[10.5px] text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">No position is projected to run out of Contributor-or-better players before ${next.label}.</p>`}`;
+          <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">No position is projected to run out of Contributor-or-better players before ${next.label}.</p>`}`;
       box.classList.remove('hidden');
     }
     const pickName = p => [p.metadata?.first_name, p.metadata?.last_name].filter(Boolean).join(' ') || `Player ${p.player_id}`;
@@ -1049,7 +1059,7 @@
       try { window.parent.postMessage({ type: 'dtc-ready', frame: 'draft' }, location.origin); } catch (e) {}
       setTimeout(() => { if (!S.league && !S.loading) loadLeague(); }, 1500);
     } else {
-      document.documentElement.classList.toggle('dark', params.get('theme') !== 'light');
+      // theme: set in <head> (R18-02: ?theme, else the hub's saved theme, else the system setting)
       loadKtcStandalone();
       loadLeague();
     }

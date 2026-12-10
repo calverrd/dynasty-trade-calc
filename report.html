@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
+  <script>
+    // (Dec 10 audit R18-02) opened on its own, follow the hub's saved theme, else the system setting (the page used to
+    // open dark whatever either said); inside the hub, the hub's dtc-theme message decides, as before
+    (function () {
+      if (window.top !== window) return;
+      let t = null; try { t = new URLSearchParams(location.search).get('theme') || JSON.parse(localStorage.getItem('dtv_hub_state_v2') || '{}').theme || null; } catch (e) { /* no storage */ }
+      const dark = t === 'dark' || ((!t || t === 'system') && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />

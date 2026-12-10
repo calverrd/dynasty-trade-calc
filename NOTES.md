@@ -172,8 +172,13 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
   - The KTC TE tier is chosen from the league's `bonus_rec_te`.
 - **Value adjustment** (the "stud premium") matches KTC's calculator exactly on reference trades:
   - Formula: `ktcRaw(p,t,v) = p·(0.09356 + 0.27519(p/t)^1.3 + 0.07029(p/(v+2000))^1.28)`.
-  - It's solved with bisection and added to the side with the bigger raw total.
-  - The slider runs 0–1.5×, default 1.00 = KTC.
+  - It's solved with bisection and added to the side that holds the best single player (evalValues' studA), not the
+    side with the bigger raw total (Dec 10 audit R16-02: this line used to say the latter).
+  - The slider runs 0–1.5×; ×1.00 = KTC's own setting. The default is Auto (adjAuto: true), which sets the strength from
+    the league's own past trades (calibrateAdj / refreshAutoFit; Blend floor ×0.40); moving the slider turns Auto off.
+  - Blend grades the trade on KTC and on FantasyCalc and mixes each side's share (mixEvals), so even at ×0.00 a side's
+    total can differ from the sum of its Blend rows; the page labels that difference "source mix", not "value adj."
+    (R16-01).
   - Reference checks: 9999 vs 8804 → add 4501; 9999 vs 5624+5101 → VA +6863, add 6138; 5624 vs 5101 → add 2159.
     The "add" numbers match KTC exactly; the second trade's value adjustment itself is 6863.72, which the page rounds to
     6,864 where KTC shows +6863 (KTC drops the decimals). One point, display only (Dec 9, Trades audit T-06).
@@ -289,6 +294,20 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **Schedule Edge: the betting line and the points edge (Dec 10, patch 96; Fable's lab, re-run here, Devon and
+  Gemini said build it).** scripts/backtests/schedule_edge_lab.py + schedule_edge_line.py (repo stats 2016–25 + nflverse
+  games.csv; run from a scratch folder). Week 5–17 ratings frozen from earlier games, scored by rank correlation of the
+  rating with each offense's next-game (or next-4) points vs its own average. Season raw FPA (the default) stays: PAE,
+  Last 4, medians, xFP allowed, ridge offense / defense fits, last season's prior and pass-defense blends all tied or
+  lost. The one gain: for a game with a posted line, add the offense's implied total minus its own average implied
+  total (this season's earlier lines): 0.098 → 0.141, 90% range +0.028..+0.057, better in 10 of 10 seasons (closing
+  lines; the Tuesday line is a little less sharp). Page: SE_LINE (points allowed vs league average, implied vs own
+  average) QB 0.118 / 0.469, RB 0.225 / 0.273, WR 0.162 / 0.617, TE 0.180 / 0.265; no line: SE_SLOPE 0.278 / 0.300 /
+  0.228 / 0.223 per point allowed. The edge (whole position group, per game, vs an average matchup; the fit's
+  intercept is dropped since it's the same for every team) is shown under each team's rating and in the cell tips;
+  a one-week window with posted lines (This week) is sorted by it; longer windows keep the plain rating sort. Fitted
+  on PPR points; in other scorings the edge is approximate. Easiest eight minus hardest eight schedules over 4 weeks
+  is about 1 point (QB / TE group) to 2–2.4 (RB / WR group) a game.
 - **Model labs, Dec 9 (Fable, in its own sandbox; nothing shipped).**
   - Prospect models: about 50 changes tested leave-one-class-out against the live odds; none helps WR, TE or QB.
     Calibration is fine (WR said 5 / 15 / 29 / 52 / 75%, got 3 / 18 / 36 / 44 / 78%).
@@ -319,7 +338,18 @@ different filter, and it silently looks like a worse model rather than a wrong t
     here with Fable's role.py: last-season PPG is the input that helps (WR −0.09, TE −0.05, RB −0.02 in that script's
     raw-input version); its exact table spec isn't in role.py. Owner's call: it would make the forecast part role, part
     track record, and the page would need last season's stats loaded and new wording.
-  - Weekly projection model: not tested (Fable's sandbox blocks raw.githubusercontent.com, which build_proj.py needs).
+  - Weekly projection model (Fable, Dec 9–10; build_proj.py's own features and fit rebuilt from nflverse, walk-forward
+    2022–26, 35,195 player-weeks; our half only, no Sleeper blend; not re-run here). As shipped: miss 4.73 PPR points
+    (QB 6.07, RB 4.72, WR 4.83, TE 3.74), 0.27–0.38 better than season or last-4 PPG, unbiased and calibrated for
+    starters. One change at a time: RB / WR trained on every position −0.02, last game's snaps / targets / carries /
+    xFP −0.01 to −0.02, a 25 / 75 ridge / boosting mix for QBs −0.03, starting QB out −0.016 (QB only); rest days, wind
+    and cold, own volatility, recency weights and other boosting settings did nothing. All the small gains together:
+    4.726 → 4.705 (4 of 5 seasons) with no better ranking of starters (0.409 → 0.408). **Not shipped for now** (owner's call;
+    recommended against Dec 10: about −0.01 once blended with Sleeper, no start / sit call changes). **Do not ship** boosting on absolute error:
+    it cuts the miss by 0.105 by projecting everyone about half a point low (it aims at the typical game, not the
+    average), ranks no better, and would only flatter the scorecard. The bigger levers are outside the model: the
+    Sleeper blend (already tested, Dec 8: the v2 blend beat Sleeper in 2025 and 2026) and late news (game-day
+    inactives; no nflverse file has them before kickoff).
 - **Public history and league ids (Dec 9 round 2, A-01 / A-02; owner's call, not changed).** Patch 86 took the trade log's
   league list and raw Sleeper transaction ids off main, but every earlier commit still has them (e.g. 25ea265:
   data/trades/leagues.json, 923 league ids). Removing them needs a history rewrite (git filter-repo) and a force-push,
@@ -355,6 +385,23 @@ different filter, and it silently looks like a worse model rather than a wrong t
   the league's pass_int on the page); worth doing with the January plumbing cleanup. ST-03: sfPills() and the
   Projections K pill follow the synced league's starting slots (all pills before a sync); a saved D/ST or K choice in a
   league that doesn't start it falls back to QB / All.
+- **Round-3 audit, Dec 10 (R15-01 to R18-02; R15-01 shipped with patch 94, the rest patch 95).** R15-01: the tier-table
+  footnote printed `${P.head}` as typed (patch 92 put it in a plain string). R15-02: sync_boards.py adds a big-board
+  name inside MAX_RANK that our board file lacks (rank, posrank, "added": board date) and prints it; the Prospects page
+  lists any graded current-class row the hand list lacks, at the bottom with the usual starting type (WR Runt, RB
+  Committee, TE Gifted, QB Pocket). Check the printed names for nicknames (ALIAS). R15-03: a projected pick's Day 3
+  no-forty weight fades in over picks 90–120 (model.d3_ramp) instead of switching on at 106; drafted players keep the
+  hard cut (rbte_model.py and prospects.html pmOdds; no change to the fit or to settled classes). R15-04:
+  combine_forty waits for 10+ RB / FB forties and 40% of RB / FB rows, re-downloads daily Feb–Apr, counts a forty
+  listed at another position as having run, and prints every board RB it flags and every cross-position match.
+  R16-01: Blend at ×0.00 labels its leftover "source mix". R16-02: section 5 corrected. R18-01: light-mode grey labels
+  on the Draft Board and Prospects are slate-500 (slate-400 stays for dark). R18-02: prospects.html, draft-board.html
+  and report.html opened on their own follow ?theme, else the hub's saved theme, else the system setting.
+  R12-02 (owner's call, Dec 10): a browser with no saved leagues gets ONE built-in league (the first) with no
+  username, so nothing is "yours" and the owner's other leagues never appear; it adds its own with + League (username
+  box empty). A browser holding the owner's copies (a built-in league with its built-in username) keeps getting every
+  built-in league, as before. New device: open the site once with `?me=calverrd` (each built-in league keeps its own
+  username); `?me=<name>` loads all four with that name for anyone else.
 - **Round-2 live audit, Dec 9 (R10-04 to R14-06; patch 94).** Offer check "every source says you win by N%+" rounds
   down (R10-04). Draft Board lottery chips print the hub's own lottery average (pk.lotVal: KTC and FantasyCalc each
   averaged over the draw, then blended), not an average of blended slot values, so they equal the Value chart (R10-05,

@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en" class="dark">
 <head>
+  <script>
+    // (Dec 10 audit R18-02) opened on its own, follow the hub's saved theme, else the system setting (the page used to
+    // open dark whatever either said); inside the hub, the hub's dtc-theme message decides, as before
+    (function () {
+      if (window.top !== window) return;
+      let t = null; try { t = new URLSearchParams(location.search).get('theme') || JSON.parse(localStorage.getItem('dtv_hub_state_v2') || '{}').theme || null; } catch (e) { /* no storage */ }
+      const dark = t === 'dark' || ((!t || t === 'system') && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
   <meta charset="UTF-8" />
   <meta name="robots" content="noindex, nofollow">
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -147,7 +157,9 @@
       if (pos === 'WR') { if (!wrRank) return null; const z = zz([Math.log(wrRank + 2), r.ed ? 1 : 0, r.eb ? 1 : 0]); return [100 * sig(lin(M.up, z)), 100 * sig(lin(M.safe, z))]; }
       if (pos === 'RB') {   // (Dec 9) a third input when the file has it: no Combine forty (1) / ran one (0), Day 3 picks only (after model.d3_from); before the Combine, its expected value at this pick
         const nf0 = r.nf != null ? r.nf : M.nf ? sig(M.nf.intercept + M.nf.coef * Math.log(pick)) : 0;
-        const nf = (M.cols || []).includes('nf_d3') ? (pick > (M.d3_from || 105) ? nf0 : 0) : null;
+        // drafted (r.pk): Day 3 or not. A projected pick fades in over model.d3_ramp (90-120), as in rbte_model.py (R15-03)
+        const rp = M.d3_ramp, d3 = r.pk == null && rp ? Math.min(1, Math.max(0, (pick - rp[0]) / (rp[1] - rp[0]))) : (pick > (M.d3_from || 105) ? 1 : 0);
+        const nf = (M.cols || []).includes('nf_d3') ? nf0 * d3 : null;
         const z = zz([Math.log(pick), r.rs != null ? r.rs / 100 : M.impute[1], ...(nf != null ? [nf] : [])]), s = lin(M, z); return [100 * sig(M.calib.up.coef * s + M.calib.up.intercept), 100 * sig(M.calib.safe.coef * s + M.calib.safe.intercept)]; }
       if (pos === 'QB') { const z = zz([Math.log(pick), r.cs != null ? r.cs / 100 : M.impute[1]]); return [100 * sig(lin(M.up, z)), 100 * sig(lin(M.safe, z))]; }
       if (pos === 'TE') { const c = M.calib, z = (Math.log(pick) - M.mu[0]) / M.sd[0], heavy = r.wt > 258;   // a known weight over 258 lb is outside what the page can rescale
@@ -251,9 +263,9 @@
       }
       if (p.dcSrc === 'drafted' || p.dcSrc === 'proj') {
         const est = p.dcSrc === 'proj';
-        return `<div class="font-semibold tabular-nums whitespace-nowrap"${est ? ` title="Estimate: consensus big-board rank${BOARD_DATE ? ` (${BOARD_DATE})` : ''}; boards shift a lot before the April draft. Tap to change it."` : ''}>${btn(`${est ? '<span class="text-slate-400 font-normal">proj.</span> ' : ''}#${p.dcPick}`)}</div><div class="text-[10px] text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank}` : ''}${p.dcRank && est ? ' · ' : ''}${est ? 'est.' : p.dcRd ? `Rd ${p.dcRd}` : ''}</div>`;
+        return `<div class="font-semibold tabular-nums whitespace-nowrap"${est ? ` title="Estimate: consensus big-board rank${BOARD_DATE ? ` (${BOARD_DATE})` : ''}; boards shift a lot before the April draft. Tap to change it."` : ''}>${btn(`${est ? '<span class="text-slate-500 dark:text-slate-400 font-normal">proj.</span> ' : ''}#${p.dcPick}`)}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank}` : ''}${p.dcRank && est ? ' · ' : ''}${est ? 'est.' : p.dcRd ? `Rd ${p.dcRd}` : ''}</div>`;
       }
-      return `<div class="text-[10px] text-slate-400 whitespace-nowrap">${p.dcSrc === 'undrafted' ? 'Undrafted' : btn('No board slot')}</div>`;
+      return `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcSrc === 'undrafted' ? 'Undrafted' : btn('No board slot')}</div>`;
     }
     function editorRow(p) {
       const v = p.dcPick || p.dcCons || 120;
@@ -289,10 +301,10 @@
     const TGT = { QB: ['up', 'safe'] };
     const tgtRate = (set, f) => { const z = set.filter(r => r[f] != null); return z.length ? { v: z.filter(r => r[f] === 1).length / z.length, n: z.length } : { v: null, n: 0 }; };
     function renderTop() {
-      const host = document.getElementById('tierTbl'); if (!Object.keys(PM).length) { host.innerHTML = '<div class="text-xs text-slate-400">Loading the Prospect Models\u2026</div>'; return; }
+      const host = document.getElementById('tierTbl'); if (!Object.keys(PM).length) { host.innerHTML = '<div class="text-xs text-slate-500 dark:text-slate-400">Loading the Prospect Models\u2026</div>'; return; }
       // Same shape as the Profile Buckets matrix: hit rates at each mark, best 2 seasons, then hit again.
       const sticky = 'sticky left-0 bg-white dark:bg-slate-900 z-10';
-      const cell = (v, n) => v == null ? '<td class="px-1.5 sm:px-2 py-1.5 text-right text-slate-400">\u2014</td>'
+      const cell = (v, n) => v == null ? '<td class="px-1.5 sm:px-2 py-1.5 text-right text-slate-500 dark:text-slate-400">\u2014</td>'
         : `<td class="px-1.5 sm:px-2 py-1.5 text-right tabular-nums ${n < 15 ? 'opacity-60' : ''}" style="background:${heat(v)};color:#0f172a">${Math.round(v * 100)}%</td>`;
       const grpTh = (t, n, cls) => `<th colspan="${n}" class="px-2 pt-2 pb-1 text-center text-[10px] font-extrabold uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 ${cls}">${t}</th>`;
       let h = '';
@@ -340,8 +352,8 @@
     function inHub() { try { return window.self !== window.top; } catch (e) { return true; } }
     window.addEventListener('storage', e => { if (e.key === 'dtc_look') setTimeout(render); });   // (Dec 8) the card button follows a look switch
     function detail(p) {
-      const P = PM[p.pos], chip = (r, dim) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] ${dim ? 'text-slate-500' : ''}">${esc(r.n)} <span class="text-slate-400">'${String(r.yr).slice(2)}</span></span>`;
-      let body = `<div class="text-[11px] text-slate-400">${esc(p.why || 'No model tier yet.')}</div>`;
+      const P = PM[p.pos], chip = (r, dim) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-[11px] ${dim ? 'text-slate-500' : ''}">${esc(r.n)} <span class="text-slate-500 dark:text-slate-400">'${String(r.yr).slice(2)}</span></span>`;
+      let body = `<div class="text-[11px] text-slate-500 dark:text-slate-400">${esc(p.why || 'No model tier yet.')}</div>`;
       if (P && p.mtier) { const list = P.hist.filter(r => r.tier === p.mtier).sort((a, b) => b.yr - a.yr || (a.pk || 999) - (b.pk || 999)), hi = Math.max(P.head, P.second), lo = Math.min(P.head, P.second);
         const grp = (lvl, title, cls) => { const xs = list.filter(r => hitsOf(P, r) === lvl); return xs.length ? `<div><div class="text-[11px] font-bold mb-1 ${cls}">${title} (${xs.length})</div><div class="flex flex-wrap gap-1">${xs.map(r => chip(r)).join('')}</div></div>` : ''; };
         const miss = list.filter(r => hitsOf(P, r) === 0);
@@ -419,15 +431,15 @@
     const oddsCls = v => (v >= 50 ? 'text-emerald-700 dark:text-emerald-300' : v >= 25 ? 'text-amber-700 dark:text-amber-300' : 'text-rose-600 dark:text-rose-400');
     const C = {
       // phones: the odds column sits off-screen until you scroll sideways, so the headline odds repeat under the tier pill
-      tier: p => (PM[p.pos] ? tierPill(p.mtier) + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.round(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-400">—</span>'),
-      odds: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
+      tier: p => (PM[p.pos] ? tierPill(p.mtier) + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.round(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
+      odds: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-500 dark:text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
         return `<div class="whitespace-nowrap"><span class="font-bold tabular-nums ${oddsCls(p.hit)}">${Math.round(p.hit)}%</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">${P.head}+</span>${p.second != null ? ` <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400 ml-1">${Math.round(p.second)}% ${P.second}+</span>` : ''}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}</div>${p.b2 != null ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Projected best two seasons, Years 1–3 (PPR PPG${p.pos === 'TE' ? ', TE +0.5 per catch' : ''}): how well it did is under Tier track records">Proj best 2 yrs <b class="tabular-nums text-slate-700 dark:text-slate-200">${p.b2.toFixed(1)}</b> PPG</div>` : ''}`; },
       pick: p => pickCell(p)
     };
     const byName = n => D.pros.find(p => p.n === n);
     function rowHtml(p) {
       return `<tr class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40" data-open="${esc(p.n)}">
-        <td class="py-2 pr-2 font-semibold whitespace-nowrap"><span class="text-slate-400 mr-1">${st.open.has(p.n) ? '▾' : '▸'}</span>${esc(p.n)}${p.pos === 'QB' && p.typeLbl ? `<div class="text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc(p.typeLbl)}</div>` : ''}</td>
+        <td class="py-2 pr-2 font-semibold whitespace-nowrap"><span class="text-slate-500 dark:text-slate-400 mr-1">${st.open.has(p.n) ? '▾' : '▸'}</span>${esc(p.n)}${p.pos === 'QB' && p.typeLbl ? `<div class="text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc(p.typeLbl)}</div>` : ''}</td>
         <td class="py-2 px-2">${posTag(p.pos)}</td>
         <td class="py-2 px-2 whitespace-nowrap" data-c="tier">${C.tier(p)}</td>
         <td class="py-2 pl-2" data-c="odds" title="${esc(p.why || '')}">${C.odds(p)}</td>
@@ -546,6 +558,12 @@
     render();
     const FILES = { WR: 'wr', RB: 'rb', TE: 'te', QB: 'qb' };
     Promise.all(Object.entries(FILES).map(([pos, f]) => fetch(`./data/predraft-${f}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.rows && d.model && d.tiers) pmLoad(pos, d); }).catch(() => {}))).then(() => {
+      // (Dec 10 audit R15-02) a big-board player the models graded who isn't in the list above (sync_boards.py now adds
+      // new board names to the board files): listed at the bottom with the usual starting type, like patch 90's six
+      const DEF_TYPE = { WR: 'Runt', RB: 'Committee', TE: 'Gifted', QB: 'Pocket' };
+      Object.entries(PM).forEach(([pos, m]) => Object.values(m.cur).forEach(r => {
+        if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === pos && nn(p.n) === nn(r.n))) D.pros.push({ pos, type: DEF_TYPE[pos], yr: SEASON, n: r.n, auto: true });
+      }));
       const bd = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.board).find(Boolean);
       if (bd) BOARD_DATE = bd;
       // (Dec 9 Prospects audit PD-02) the board's source comes from the model file, like its date
