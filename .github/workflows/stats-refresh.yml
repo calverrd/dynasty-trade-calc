@@ -177,6 +177,18 @@ jobs:
         continue-on-error: true
         run: python scripts/report/write_column.py .
 
+      # Weekly Report -> Streamers (Dec 10): copies of proj-refresh.yml's two steps, here after the report because the list
+      # reads this week's role risers. Neither step can hold the commit back.
+      - name: Streamers (data/streamers.json, data/streamlog)
+        id: stream
+        continue-on-error: true
+        run: python scripts/proj/build_streamers.py proj_raw data
+
+      - name: Grade streamers (data/stream-scorecard.json)
+        id: sgrade
+        continue-on-error: true
+        run: python scripts/proj/stream_grade.py proj_raw data
+
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
@@ -191,7 +203,7 @@ jobs:
           fi
           # the projections outputs (same list as proj-refresh.yml); each added only if it exists, so one missing file
           # can't make git add skip the rest
-          for p in data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log; do
+          for p in data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
             if [ -e "$p" ]; then git add "$p"; fi
           done
           if git diff --cached --quiet; then
@@ -217,9 +229,9 @@ jobs:
       # These fail the run on purpose (after the commit), so GitHub emails instead of showing a green run.
       # (outcome, not conclusion: a continue-on-error step that failed has conclusion success and outcome failure)
       - name: Report a failed projections step
-        if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
         run: |
-          echo "::error::A projections step failed this run (proj ${{ steps.proj.outcome }}, lines ${{ steps.lines.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}); everything else was saved. The Weekly Report waits for the Year 2 odds."
+          echo "::error::A projections step failed this run (proj ${{ steps.proj.outcome }}, lines ${{ steps.lines.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); everything else was saved. The Weekly Report waits for the Year 2 odds."
           exit 1
 
       - name: Report a failed rookie tabs build
