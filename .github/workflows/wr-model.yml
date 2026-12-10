@@ -7,7 +7,8 @@ name: Prospect Models (WR / RB / TE / QB)
 #   data/rb-rs.csv, qb-cs.csv   RB reception share and QB carry share history
 #   draft_latest.json       real picks once the draft happens (written daily by Update KeepTradeCut Values)
 #   data/predraft_dataset.csv  history + outcomes (rebuilt Feb 20 and May 3 by Build Pre-Draft Prospect Dataset)
-# Commits only when the grades change.
+# Commits only when the grades change. When a pre-draft file changed, data/rookie-y2.json is rebuilt too (the Year 2–3
+# odds read the pre-draft odds; Dec 10, R19-01).
 on:
   schedule:
     # 12:41 UTC every day (about 6:41 AM Central), after the daily values update
@@ -94,11 +95,46 @@ jobs:
         continue-on-error: true   # a failure here never blocks the grades
         run: python scripts/predraft/b2s_proj.py .
 
+      # (Dec 10, R19-01) The Year 2–3 odds take each player's pre-draft odds as an input ("pd" in data/rookie-y2.json).
+      # When this run changed a pre-draft file, rebuild them here too, so the Rookies tab, the card and the take-it line
+      # never show an older pre-draft number than Prospects (the projections runs that also rebuild them only run
+      # September to January). Built to a side file and moved into place only if both steps work.
+      - name: Did a pre-draft file change?
+        id: pdchg
+        run: |
+          if git diff --quiet -- data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json; then
+            echo "changed=0" >> "$GITHUB_OUTPUT"; echo "No pre-draft change: Year 2–3 odds left as they are."
+          else
+            echo "changed=1" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Cache nflverse files for the Year 2–3 odds
+        if: steps.pdchg.outputs.changed == '1'
+        uses: actions/cache@v4
+        with:
+          path: proj_raw
+          key: y2pd-${{ github.run_id }}
+          restore-keys: |
+            proj-raw-
+            y2pd-
+
+      - name: Rebuild the Year 2–3 odds with the new pre-draft odds (data/rookie-y2.json)
+        id: y2
+        if: steps.pdchg.outputs.changed == '1'
+        continue-on-error: true
+        run: |
+          cp data/rookie-y2.json data/rookie-y2.next.json
+          python scripts/y2/y2_model.py proj_raw data/rookie-y2.next.json
+          python scripts/y2/y2_stage2.py proj_raw data/rookie-y2.next.json
+          mv data/rookie-y2.next.json data/rookie-y2.json
+          rm -f data/rookie-y2.next.json.tmp
+
       - name: Commit if changed
         run: |
+          rm -f data/rookie-y2.next.json data/rookie-y2.next.json.tmp
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/predraft-b2s.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json data/board-consensus.json
+          git add data/predraft-wr.json data/predraft-rb.json data/predraft-te.json data/predraft-qb.json data/predraft-b2s.json data/qb-board.json data/rb-board.json data/te-board.json data/wr-board.json data/board-consensus.json data/rookie-y2.json
           if git diff --cached --quiet; then echo "No change."; exit 0; fi
           git commit -m "Prospect Models: re-grade ($(date -u +%F))"
           # Another workflow, or a push of yours, can move main while this job is grading. Without a retry the
@@ -114,7 +150,7 @@ jobs:
       # (Dec 8) The steps above that may fail without stopping the run: report any that did, after the commit, so GitHub
       # emails and the badge isn't green (the WR grades were already saved if they worked).
       - name: Report a failed board refresh, board sync or RB / TE / QB grade
-        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure' || steps.y2.outcome == 'failure') }}
         run: |
-          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}); what worked was saved."
+          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}, Year 2–3 odds ${{ steps.y2.outcome }}); what worked was saved."
           exit 1

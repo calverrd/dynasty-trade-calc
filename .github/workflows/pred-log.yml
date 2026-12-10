@@ -1,0 +1,73 @@
+name: Prediction log
+
+# Freezes what the site says each week, before the games, so it can be graded later (scripts/log/page_log.mjs).
+# Opens the live page headless in each built-in league and writes data/pred-log/<date>.json:
+#   - the Contender / Rebuilder tags on every tagged player (and the rule behind each)
+#   - the top 10 waiver adds in each mode (balanced, compete, rebuild; balanced by trend and by usage too)
+#   - playoff odds for every roster (by roster number only: no team names, usernames or league ids)
+#   - rookie pick values
+# Then it opens every tab in both looks and fails the run if any visible text shows ${, NaN, undefined or
+# [object Object], or the page throws an error (the log is still committed first).
+# Grading is a later job: NOTES.md "Prediction log" says what to compare each part against.
+# Tuesday 9:13pm Central (Wednesday 03:13 UTC), after the Tuesday stats, projections and Weekly Report,
+# before Thursday's game; September to January.
+on:
+  schedule:
+    - cron: "13 3 * 1,9-12 3"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: pred-log
+  cancel-in-progress: false
+
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+
+      # writes the log even when the page check fails (exit 2), so the commit step still runs
+      - name: Log the page
+        id: log
+        continue-on-error: true
+        run: node scripts/log/page_log.mjs . data/pred-log
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/pred-log
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "Prediction log ($(date -u +%F))"
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi
+
+      # a red run means the log failed or the page check found something: the step's log lists each problem
+      - name: Report
+        if: ${{ !cancelled() }}
+        run: |
+          if [ "${{ steps.log.outcome }}" != "success" ]; then
+            echo "::error::page_log failed or the page check found problems (see the 'Log the page' step)"
+            exit 1
+          fi
+          echo "Logged and the page check was clean."
