@@ -294,6 +294,20 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **Top-down projection test, live and graded only (Dec 10, patch 99; Fable's lab re-run here, Devon said build).**
+  Idea: scale each team's projected players toward a team total from the betting line, target = 25.7 + 2.63 × implied
+  total (all QB / RB / WR / TE PPR points; fit 2020–25), new = ours × (target ÷ team sum) ^ 0.5. Lab (walk-forward
+  2022–26, our half only, scripts/backtests/proj_topdown): −0.028 MAE, 5 of 5 seasons, ranks starters better (0.409 →
+  0.424), stacks with Fable's small changes (−0.048). Catch the lab couldn't see: live, the team sum is the projected
+  set, which holds about 3 players a team who don't play (16.6 projected points), so scaling to it projects everyone
+  about 0.6 low (looks better on MAE, is wrong); dividing out the played share (0.854) leaves −0.016 (4 of 5).
+  scorecard.py now grades three versions on the real pre-kickoff snapshots (Sleeper's Out / IR / Sus / PUP / Doubtful
+  out of the sum; the run's own logged lines): td (raw sum), tdk (× 0.854), tdw (the season's earlier weeks' played
+  share). Output: weeks[...].top_down_test in data/proj-scorecard.json, with played_share and the median factor. The
+  page doesn't read it. Ship only if one version beats the current blend on MAE without adding bias, over 4+ weeks.
+  Real Week 13 snapshot, median factor before the share correction: 0.97 (the live sum runs about 6% over the line's
+  target, fewer phantoms than the lab's 17%, so tdk may over-correct; played_share will say).
+
 - **Trade-value records restated on KTC's scale (Dec 10, patch 98; Fable C-01, re-measured here, Devon said fix them).**
   The Scout / Weekly Report records were measured in DynastyProcess units (DP's value scale is much steeper than KTC's,
   so +20% / +42% for role risers overstated what the calculator would show). Re-run with the site's own pipeline
