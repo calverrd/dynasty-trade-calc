@@ -70,3 +70,11 @@ comparisons ordered right):
 | D/ST: old (own + opponent) | 0.241 | 59.2% | 4.11 |
 
 Ours beat Sleeper's weekly ranking in 99.7% (K) and 99.4% (D/ST) of week bootstraps.
+
+## Streamers (Dec 2026)
+
+`build_streamers.py` (after the projections, every run; on Tuesdays after the Weekly Report) writes `data/streamers.json`
+for Weekly Report → Streamers and adds the run's list to `data/streamlog/<season>-w<week>.json`. `stream_grade.py`
+grades each finished week into `data/stream-scorecard.json`, each team from its last list before its kickoff (same rule
+as the projections scorecard). The pick rule, tiers and reason keys are in the two docstrings. No backtest yet.
+
