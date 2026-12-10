@@ -156,18 +156,26 @@ def te_yard_share(season, names):
 
 def combine_forty(season, names):
     """(Dec 9 2026, RB no-forty input) 1 = no Combine forty for him, 0 = ran one, for a class the dataset doesn't have yet.
-    Before that year's Combine (no rows for the season in nflverse's combine file) everyone is None, which the model
-    imputes with the training median (0, "ran"), so a class isn't marked down before the Combine has happened."""
+    Until the season's RBs have run (fewer than 5 RB forties in nflverse's combine file: before the Combine, or Combine
+    week before the RB drills) it returns nothing, and build() fills each RB with the flag's expected value for his pick
+    (model.nf, a logistic of no_forty on log pick from settled classes), so a class isn't marked down early. Only RB / FB
+    rows count, so a namesake at another position can't match; the big board's nicknames (sync_boards.ALIAS) match both
+    ways."""
     try:
         f = os.path.join(CACHE, "combine.csv")
         if not os.path.exists(f) or os.path.getmtime(f) < __import__("time").time() - 6 * 86400:
             os.makedirs(CACHE, exist_ok=True)
             open(f, "wb").write(urllib.request.urlopen(f"{NFLV}/combine/combine.csv", timeout=180).read())
         c = pd.read_csv(f, low_memory=False)
-        c = c[c.season == season]
-        if not len(c):
-            return {}
+        c = c[(c.season == season) & c.pos.isin(["RB", "FB"])]   # some backs are listed FB at the Combine
         ran = {norm(n) for n, x in zip(c.player_name, pd.to_numeric(c.forty, errors="coerce")) if x == x}
+        if len(ran) < 5:   # (patch 93 review) invitees or other positions' drills can post before the RBs run
+            return {}
+        try:
+            from sync_boards import ALIAS   # what the big board calls him -> what our files call him
+            ran |= {b for a, b in ALIAS.items() if a in ran} | {a for a, b in ALIAS.items() if b in ran}
+        except Exception:  # noqa: BLE001
+            pass
         return {n: (0 if norm(n) in ran else 1) for n in names}
     except Exception as e:  # noqa: BLE001
         print(f"  combine {season}: not available ({e})")
