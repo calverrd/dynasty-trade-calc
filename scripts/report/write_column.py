@@ -25,7 +25,8 @@ What it says, and why (the rates quoted are the edition's own graded numbers, 20
    so it is not a dynasty sell. Running cold on a big workload -> SELL-LEAN (Dec 9; was SELL): the points rebound is small and their values kept
    sliding. (Until Dec 8 2026 these were SELL HIGH and BUY; the value grading reversed both.)
  - Rookie or Year 2-3 hit odds that moved a lot -> a dynasty line on that player.
- - Starter odds for each featured mover: the chance he scores like a top-24 RB / WR (top-12 TE) over the next five weeks,
+ - Top-24 / top-12 odds for each featured mover (the code calls them starter_odds; the page never says "starter" for them,
+   since starter elsewhere means a 12+ PPG season): the chance he scores like a top-24 RB / WR (top-12 TE) over the next five weeks,
    from Expect next and his season PPG against this week's cut line, and for TEs his current role score too (Dec 10;
    logistic, scripts/report/bt_odds.py). Fit on 2016-2021 flagged movers and tested on 2022-2025: Brier skill 28% RB,
    26% WR, 26% TE (23% before the role score; walk-forward 2019-25 21.6% -> 24.0%, better in 6 of 7 seasons); most
@@ -189,6 +190,7 @@ def main():
     for v in [W, W + 1, 8] + [G[k] for k in G if isinstance(G[k], (int, float))] + re.findall(r"\d+", str(G.get("seasons", "2016-2025"))): C.used.add(str(v))
     # (Dec 8) trade value after a flag (build_report.py VALUE); older editions don't have it and keep the points-only text
     V = G.get("value") or {}
+    if V.get("unit") != "ktc": V = {}   # (Dec 10) older records were in DynastyProcess units; say nothing rather than overstate
     for v in [abs(V[k]) for k in V if isinstance(V[k], (int, float))] + re.findall(r"\d+", str(V.get("seasons", ""))): C.used.add(str(v))
 
     # (Dec 8, patch 61) what a riser's newest game says (build_report.py newest_game; GRADED late). Older editions have no "late".
@@ -208,8 +210,8 @@ def main():
         out = []
         if z["off"]:
             out.append(f"One caution: in Week {C.n(z['w'], 0)}, his newest game, he had {late_bits(z)}. Risers whose newest game fell off like this kept "
-                       f"about {C.pc(L['off_kept'])} of their points jump ({C.pc(L['clean_kept'])} for risers whose newest game held, {G.get('seasons', '2016-2025')}), and their trade values beat "
-                       f"similar players by only {C.pc(L['off_6w'])} over the next six weeks, against {C.pc(L['clean_6w'])} for those risers"
+                       f"about {C.pc(L['off_kept'])} of their points jump ({C.pc(L['clean_kept'])} for risers whose newest game held, {G.get('seasons', '2016-2025')}), and only "
+                       f"{C.pc(L['off_beat'])} of them gained on similar players' trade values over the next six weeks, against {C.pc(L['clean_beat'])} for those risers"
                        + (f" ({V['seasons']}, both halves)" if V else "") + ". Expect next already counts that game. Wait a game before you buy.")
         if z.get("back") and z["back"] != skip_back:
             out.append(f"{z['back']} played again in Week {C.n(z['w'], 0)}. Risers whose teammate came back like that kept about {C.pc(L['back_kept'])} of their points jump "
@@ -243,7 +245,7 @@ def main():
             tag = "HOLD"
             p.append(f"Most of this came while {b['n']} missed {('all ' + C.n(b['games'], 0)) if b['missed'] == b['games'] else (C.n(b['missed'], 0) + ' of those ' + C.n(b['games'], 0))} games. {b['n']} averaged {C.n(b['xfp'])} expected points a game before that, "
                      f"and Sleeper no longer lists him as out{' and has him ahead on the depth chart' if b['ahead'] else ''}. That makes this a borrowed role: plan on less once {b['n']} plays."
-                     + (f" Don't rush to sell, though: on {V['seasons']}, risers whose starter came back still gained trade value, {C.pc(V['up_back_6w'])} more than similar players over the next six weeks." if V else ""))
+                     + (f" Don't rush to sell, though: on {V['seasons']}, risers whose starter came back still tended to gain trade value on similar players over the next six weeks." if V else ""))
             h = f"{m['n']}'s bigger role came with {b['n']} out"
         elif b:
             tag = "HOLD"
@@ -257,8 +259,9 @@ def main():
             if off: h += f", but Week {C.n(m['late']['w'], 0)} fell off"
         p.append(f"Plan on about {C.n(m['exp'])} points a game from here, not the {C.n(m['fp_now'])} he has averaged lately: on {G.get('seasons', '2016-2025')}, "
                  f"flagged risers kept about {C.pc(G['up_kept'])} of their jump and {C.pc(G['up_beat'])} beat their own season average afterward.")
-        if V and not b and not off: p.append(f"For a dynasty trade, the market is slow on this: on {V['seasons']}, flagged risers' trade values beat similar players (same position, age "
-                                 f"and price) by {C.pc(V['up_6w'])} over the next six weeks and {C.pc(V['up_6m'])} over six months. Buy before the price catches up.")
+        if V and not b and not off: p.append(f"For a dynasty trade, the market is slow on this: on {V['seasons']}, {C.pc(V['up_beat'])} of flagged risers gained on similar players (same "
+                                 f"position, age and price) over the next six weeks, about {V['up_6w']}% in value and {V['up_6m']}% by six months. The edge is in the cheaper ones: "
+                                 f"{C.pc(V['up_cheap_beat'])} of risers valued under {V['cheap']:,} gained on their peers, against {C.pc(V['up_priced_beat'])} of pricier ones, whose bigger role the market had mostly priced. Buy before the price catches up.")
         if lt: p.append(lt)
         ol = odds_line(m)
         if ol: p.append(ol)
@@ -284,7 +287,7 @@ def main():
             tag, h = "DOWNGRADE", f"{m['n']} is losing work"
         p.append(f"Drops stick more than jumps: on {G.get('seasons', '2016-2025')}, {C.pc(G['down_bust'])} of flagged fallers went under 8 points a game over the next "
                  f"two to three games, against {C.pc(G['field_bust'])} of everyone. Expect about {C.n(m['exp'])} a game."
-                 + (f" His trade value is mostly priced already: flagged fallers trailed similar players by only {C.pc(abs(V['down_6w']))} over the next six weeks." if V else ""))
+                 + (f" His trade value is mostly priced already: flagged fallers trailed similar players about as often as not ({C.pc(100 - V['down_beat'])}), by about {abs(V['down_6w'])}% over the next six weeks." if V else ""))
         ol = odds_line(m)
         if ol: p.append(ol)
         dy = dynasty(C, E, m["n"])
@@ -305,8 +308,8 @@ def main():
         hp = [f"{n_} has scored {C.n(fp)} points a game on a workload worth {C.n(xfp)} ({g} games). On {G.get('seasons', '2016-2025')}, players running this hot gave back "
               f"about {C.pc(G['hot_back'])} of the extra and {C.pc(G['hot_less'])} scored less from here"
               + (f", though so did {C.pc(V['hot_ctl_less'])} of players scoring as much without the gap. Plan on less for your lineup." if V else ". Plan on less for your lineup.")]
-        if V: hp.append(f"Don't sell him on that: on {V['seasons']}, the trade values of players running this hot kept rising, {C.pc(V['hot_6w'])} more than similar players "
-                        f"(same position, age and price) over the next six weeks and {C.pc(V['hot_6m'])} over six months.")
+        if V: hp.append(f"Don't sell him on that: on {V['seasons']}, {C.pc(V['hot_beat'])} of players running this hot gained trade value on similar players "
+                        f"(same position, age and price) over the next six weeks, about {V['hot_6w']}% then and {V['hot_6m']}% by six months.")
         takes.append(dict(h=f"{n_} is scoring well over his workload", tag="HOLD", who=[n_], p=hp))
         C.used.add(str(g)); notes[n_] = dict(tag="HOLD", t=f"Takeaway {len(takes)}. {C.n(fp)} points a game on {a_n(C.n(xfp))} {C.n(xfp)}-point workload."); seen.add(n_)
     cold = next((r for r in E.get("cold") or [] if r[0] not in seen and r[3] >= 6 and r[5] >= 12 and r[5] - r[4] >= 3 and not OUTISH.match(status(r[0], r[1], r[2]))), None)
@@ -314,8 +317,8 @@ def main():
         n_, pos, tm, g, fp, xfp = cold
         cp = [f"{n_} has a workload worth {C.n(xfp)} points a game but has scored {C.n(fp)} ({g} games). Players this cold closed only about {C.pc(G['cold_closed'])} "
               f"of the gap and {C.pc(G['cold_more'])} scored more from here, so don't count on a bounce."]
-        if V: cp.append(f"The market doesn't wait for one either: on {V['seasons']}, their trade values kept sliding, {C.pc(abs(V['cold_6w']))} behind similar players "
-                        f"over the next six weeks. Don't buy the dip; if he's yours, sell while the workload still props up his price.")
+        if V: cp.append(f"The market doesn't wait for one either: on {V['seasons']}, only {C.pc(V['cold_beat'])} of them kept up with similar players' trade values "
+                        f"over the next six weeks (about {abs(V['cold_6w'])}% behind then, {abs(V['cold_6m'])}% by six months). Don't buy the dip; if he's yours, sell while the workload still props up his price.")
         tag_c = "SELL-LEAN" if V else "WATCH"   # (Dec 9 Scout audit S-08) one word with Scout: a lean, not a hard sell
         takes.append(dict(h=f"{n_}'s points are lagging his workload", tag=tag_c, who=[n_], p=cp))
         C.used.add(str(g)); notes[n_] = dict(tag=tag_c, t=f"Takeaway {len(takes)}. {a_n(C.n(xfp)).capitalize()} {C.n(xfp)}-point workload, {C.n(fp)} points a game."); seen.add(n_)
@@ -362,7 +365,8 @@ def main():
     # self-check: every number printed must be one the data supplied
     text = " ".join([title, dek] + [t["h"] for t in takes] + [x for t in takes for x in t["p"]] + [v["t"] for v in notes.values()])
     names = " ".join(set([t2 for t in takes for t2 in t["who"]] + list(notes)))
-    bad = [t for t in re.findall(r"\d+(?:\.\d+)?", text) if t not in C.used and t not in re.findall(r"\d+", names)]
+    # (Dec 10, Gemini) thousands separators: "4,100" is one number, not "4" and "100"
+    bad = [t for t in re.findall(r"\d+(?:\.\d+)?", re.sub(r"(?<=\d),(?=\d)", "", text)) if t not in C.used and t not in re.findall(r"\d+", names)]
     if bad: sys.exit(f"self-check failed, numbers not from the data: {sorted(set(bad))}; no column written")
     tags = {"UPGRADE", "DOWNGRADE", "SELL HIGH", "SELL", "SELL-LEAN", "BUY", "HOLD", "WATCH", "INJURY"}
     assert all(t["tag"] in tags for t in takes) and all(v["tag"] in tags for v in notes.values())

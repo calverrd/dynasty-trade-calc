@@ -61,8 +61,18 @@ UTIL_W = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757]
 # with a price to grade value: 9). Variants tried before settling: snaps only, teammate back only, either (value +30%: the
 # teammate-back group's values rose, hiding the fade), role drop only, snaps-or-role-drop (kept). Expect next was left alone:
 # a lower XFP keep share for flagged risers (0.28-0.29, fit 2016-22) did worse on 2023-25 for both versions (~/p61/fit61*.py).
-VALUE = dict(seasons="2020-2025", up_6w=20, up_6m=42, up_n=220, up_back_6w=31, up_back_n=38, hot_6w=8, hot_6m=16, hot_n=198,
-             cold_6w=-8, cold_n=216, down_6w=-4, down_6m=0, hot_ctl_less=66, hot_extra=0.6)
+# (Dec 10, Fable's units note, re-measured with the same pipeline) The percentages above were in DynastyProcess's own value
+# units, which are much steeper than the KTC / FantasyCalc scale every page shows. Re-measured on KTC's scale (DP values
+# mapped to KTC values rank for rank, today's lists; ~/sig_check/m3.py): risers +4% at 6 weeks, +9% at 6 months; hot +4% /
+# +7%; cold -2% / -7%; fallers -1% / -1%. How often a flagged player beat his peers does not depend on the units: risers
+# 69% / 70%, hot 70% / 65%, cold 39% / 38%, fallers 45% / 50%. Risers by price (KTC 4,100 = DP 1,500, rank 83): cheaper
+# beat their peers 75% / 72% of the time (+7% / +12%), pricier 57% / 66% (+1% / +4%). The pages quote these (unit "ktc");
+# dp keeps the old figures for reference.
+VALUE = dict(seasons="2020-2025", unit="ktc", up_6w=4, up_6m=9, up_beat=69, up_beat6m=70, up_n=220,
+             cheap=4100, up_cheap_6w=7, up_cheap_6m=12, up_cheap_beat=75, up_priced_6w=1, up_priced_6m=4, up_priced_beat=57,
+             hot_6w=4, hot_6m=7, hot_beat=70, hot_n=198, cold_6w=-2, cold_6m=-7, cold_beat=39, cold_n=216,
+             down_6w=-1, down_6m=-1, down_beat=45, hot_ctl_less=66, hot_extra=0.6,
+             dp=dict(up_6w=20, up_6m=42, up_back_6w=31, up_back_n=38, hot_6w=8, hot_6m=16, cold_6w=-8, down_6w=-4, down_6m=0))
 KEEP = dict(up=0.46, down=0.58)
 GRADED = dict(seasons="2016-2025", up_n=1119, up_kept=44, up_beat=54, up_base=33, down_n=1043, down_kept=53, down_under=63, down_bust=47, field_base=35, field_bust=40,
               hot_n=1019, hot_back=71, hot_less=72, cold_n=1003, cold_closed=21, cold_more=50, mae=dict(up=[3.59, 3.96], down=[3.54, 4.03]),
