@@ -350,6 +350,21 @@ different filter, and it silently looks like a worse model rather than a wrong t
     average), ranks no better, and would only flatter the scorecard. The bigger levers are outside the model: the
     Sleeper blend (already tested, Dec 8: the v2 blend beat Sleeper in 2025 and 2026) and late news (game-day
     inactives; no nflverse file has them before kickoff).
+  - Remaining tools (Fable, Dec 9–10, its own sandbox). Kickers: 4,311 kicker games 2016–25, the K formula misses
+    3.62 a game vs 3.70 for the league average; no refit or added input (opponent allowed, wind, 15+ mph, spread, total,
+    home, last-4 pace) did better in more than 7 of 10 seasons. Left alone; How it works now says kickers are close to a
+    coin flip. Weekly Report starter odds: the role score as a third input, checked here walk-forward 2019–25
+    (scripts/backtests/starter_odds_role.py, rows as bt_odds.py): TE 21.6% → 24.0% (90% range +1.3..+3.3, 6 of 7 seasons), RB 29.1% →
+    30.0% (−0.6..+2.6, 5 of 7), WR 24.6% → 24.7%. **Shipped for TE only** (patch 97: bt_odds.py ROLE, write_column.py
+    ODDS TE b0 −0.8471, w 0.0963 / 0.1435 / 0.2654; RB and WR coefficients unchanged). Pick odds table: slots 1–4 and
+    5–8 reproduce on 2011–14 classes; Fable's rough rebuild had slots 9–24 10–20 points lower on hit rate with looser
+    definitions. A flag to check against data/pick-odds-report.txt with the table's own definitions (not done yet).
+    Picks over time (DynastyProcess pick ranks, 5 cycles, rough): December firsts ~5% under their April price, 2nds /
+    3rds 6–14% over; two years on, first-round picks kept about their April value on average vs 0.3–0.8 for most
+    veterans, which the trade card's 2-year Hold read doesn't credit. Directional only (one source, small samples); not
+    acted on. Untestable today: Waiver Scanner order / Trending sort (no history: start logging the scanner's top 10 if
+    it's worth grading next year), Trade Finder's "likeliest to take" (declined offers are never logged). The three
+    rookie-*-tracker.html pages are unlinked but still rebuilt on Tuesdays: part of the January cleanup.
 - **Public history and league ids (Dec 9 round 2, A-01 / A-02; owner's call, not changed).** Patch 86 took the trade log's
   league list and raw Sleeper transaction ids off main, but every earlier commit still has them (e.g. 25ea265:
   data/trades/leagues.json, 923 league ids). Removing them needs a history rewrite (git filter-repo) and a force-push,
