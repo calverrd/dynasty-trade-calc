@@ -401,6 +401,13 @@
   {
    "name": "Evan Stewart",
    "rank": null
+  },
+  {
+   "name": "Justin Bowick",
+   "rank": 249,
+   "rank_src": "consensus",
+   "posrank": 32,
+   "added": "2026-12-10"
   }
  ]
 }
