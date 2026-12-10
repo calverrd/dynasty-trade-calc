@@ -20,13 +20,14 @@ Who is listed (the pick rule; backtested Dec 10 2026, see ODDS and scripts/backt
   order when his own spot has none, Fable R21-04), if the backup projects CONT_FLOOR+ or averaged 1.5x it in xFP in
   2+ games the starter missed. Shown with what the backup did this season in games the starter missed and in games
   they both played. Kept apart from the main list (and out of it) and graded apart. Doubtful / Out first.
-Reasons (keys, frozen with each run so they can be graded). Each is shown only at the positions where both Dec 10
-backtests (ours and Fable's) leaned positive (KEY_POS). That is a way to show fewer reasons, not a test: the by-position
-cells are small (84 QBs for usage_up, 189 TEs for total) and none is clearly above zero, so the kept ones aren't proven
-either; the weekly grade (stream_grade.py, by reason key) is the real test. Pooled, each adds about 2 points of usable
-rate and three or more together about +4 (42% usable vs 30% with none):
-  riser    on this week's Weekly Report role-riser list (all positions)
-  usage    xFP per game over his last 3 games at or above USE_LINE (QB 17, RB 12, WR 11) (not TE)
+Reasons (keys, frozen with each run so they can be graded), shown only at the positions in KEY_POS. Tested Dec 10 on
+the real blend (Fable's sbt_blend.py with Sleeper's archived weekly numbers, data/archive/; a best case, since that
+number already knew Sunday's inactives): at the positions shown, matchup (QB / WR) and team total (QB / WR / TE) add
+about 4 points of usable rate beyond the blend projection, clear of zero and ahead in every season; usage up, legs and
+i10 lean positive, unproven. Usage (last-3 xFP at the USE_LINE) added nothing beyond the blend (+0.1, range -2.2 to
++2.3): Sleeper's number already carries it, so it is no longer a reason (the card's facts line still shows his xFP).
+Counted on this rule: none 31% usable, one 37%, two or more 42%. The weekly grade (stream_grade.py) is the live test.
+  riser    on this week's Weekly Report role-riser list (all positions; not in the backtest's blend run)
   usage_up last-3 xFP per game 3+ over his season's (5+ games) (QB, WR)
   matchup  the opponent has allowed a top-8 PPR points a game to his position this season, raw (QB, WR)
   total    his team's implied total is top 8 on the week's slate (betting line) (QB, WR, TE)
@@ -57,8 +58,12 @@ CONT_FLOOR = {"QB": 10.0, "RB": 6.0, "WR": 7.0, "TE": 5.0}   # a backup is liste
 # the builder's bt_stream.py agrees within a point or two): (first rank, last rank, % usable)
 ODDS = {"QB": [(13, 18, 38), (19, 23, 30), (24, 28, 21)], "RB": [(25, 31, 41), (32, 38, 28), (39, 45, 22)],
         "WR": [(30, 38, 46), (39, 47, 36), (48, 55, 29)], "TE": [(10, 13, 37), (14, 17, 32), (18, 20, 26)]}
-Q_ODDS = 0.75   # listed players who were Questionable: 25% usable vs 33% (a third of them sat)
-KEY_POS = {"riser": {"QB", "RB", "WR", "TE"}, "usage": {"QB", "RB", "WR"}, "usage_up": {"QB", "WR"}, "matchup": {"QB", "WR"},
+Q_ODDS = 0.75   # listed players who were Questionable: 25% usable vs 33% (a third of them sat). Ours-alone test only: the
+                # blend test can't check it (Sleeper's archived number already knew who sat). The odds table held on the
+                # blend too (cards within 1-5 points of the blend's thirds), so it stays.
+# usage: no position (Dec 10, the blend test: +0.1 beyond the blend; it is a fact about him, not a reason). Matchup for
+# RBs / TEs leaned +2.3 on the blend with a range through zero: not enough to put it back.
+KEY_POS = {"riser": {"QB", "RB", "WR", "TE"}, "usage": set(), "usage_up": {"QB", "WR"}, "matchup": {"QB", "WR"},
            "total": {"QB", "WR", "TE"}, "legs": {"QB"}, "i10": {"RB"}}
 HURT = ("Out", "Doubtful", "IR", "PUP", "Sus", "NA", "COV", "NFI")
 CONT_ST = ("Questionable", "Doubtful", "Out")
