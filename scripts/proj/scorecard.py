@@ -19,6 +19,18 @@ Metrics per position: MAE, RMSE, mean bias (projection - actual; positive = proj
 inside the weekly decision tiers, ranked by Sleeper: QB 8-16, RB 15-36, WR 20-48, TE 6-16), for PPR and, for QBs,
 6-pt passing TDs. The blend matches the page: Sleeper + w x (ours - Sleeper), w per position from proj.json.
 
+Top-down test (Dec 10 2026, patch 99; graded here only, nothing on the page uses it): each team's projected players
+are scaled toward a team total from the betting line, target = TD_A + TD_B x implied team total (PPR points of all its
+QB / RB / WR / TE; fitted on 2020-2025, Fable's lab, re-run here), new = ours x (target / team sum) ^ 0.5. The team sum
+is that snapshot's projected players on the team, minus Sleeper's Out / IR / Sus / PUP / Doubtful. Lines are the run's
+own (data/lines-log.csv, same run stamp); a snapshot without logged lines is left out. Three versions: "td" uses the
+sum as is; "tdk" first multiplies it by TD_K, the share of a live-style projected set that actually plays (0.854,
+2020-2025 lab, where about 3 players a team were projected and didn't play; Sleeper's statuses should remove some of
+them live); "tdw" uses the median played share of the season's earlier graded weeks instead (TD_K until there is one).
+Each week reports its own played share (what the players who played were projected, over the team sum). Backtest (walk-forward 2022-26, our half only): sum over players who played -0.028 MAE, 5 of 5 seasons, ranks
+starters better (0.409 -> 0.424); live-style sum with TD_K -0.016 (4 of 5); without it the scaling projects everyone
+about 0.6 low, which flatters MAE and is wrong.
+
 Usage: python scripts/proj/scorecard.py RAW_DIR DATA_DIR   (RAW_DIR = build_proj.py's download folder)
 """
 from __future__ import annotations
@@ -36,6 +48,32 @@ import pandas as pd
 RAW, DATA = sys.argv[1], sys.argv[2]
 TIERS = {"QB": (8, 16), "RB": (15, 36), "WR": (20, 48), "TE": (6, 16)}
 OUT_ST = ("Out", "IR", "Sus", "PUP", "Suspended")
+TD_A, TD_B, TD_K, TD_POW = 25.7, 2.63, 0.854, 0.5   # top-down test (see the docstring)
+
+
+def td_factors(snaps, lines, season, week):
+    """{(run, team): (factor as is, factor with TD_K, team sum, target)} for every snapshot with logged lines."""
+    out = {}
+    for s in snaps:
+        ln = lines[(lines.run == s["run"]) & (lines.season == season) & (lines.week == week)]
+        if ln.empty:
+            continue
+        imp = {}
+        for r in ln.itertuples():
+            if pd.isna(r.total_line) or pd.isna(r.spread_line):
+                continue
+            imp[r.home_team] = (r.total_line + r.spread_line) / 2   # nflverse: positive spread_line = home favoured
+            imp[r.away_team] = (r.total_line - r.spread_line) / 2
+        tot = {}
+        for r in s["p"].values():
+            if r[0] is None or not r[5] or r[6] not in TIERS or str(r[4]).startswith(OUT_ST + ("Doubtful",)):
+                continue
+            tot[r[5]] = tot.get(r[5], 0.0) + float(r[0])
+        for tm, sm in tot.items():
+            if tm in imp and sm > 0:
+                tg = TD_A + TD_B * imp[tm]
+                out[(s["run"], tm)] = ((tg / sm) ** TD_POW, (tg / (sm * TD_K)) ** TD_POW, sm, tg)
+    return out
 ET = ZoneInfo("America/New_York")
 
 
@@ -82,6 +120,9 @@ def main():
     ids = ids[ids.sleeper_id.notna()]   # (Dec 2026 audit) non-numeric ids dropped before mapping (they mapped to NaN)
     g2s = dict(zip(ids.gsis_id.astype(str), ids.sleeper_id.astype(int).astype(str)))
     weeks = {}
+    lp = os.path.join(DATA, "lines-log.csv")
+    lines = pd.read_csv(lp) if os.path.exists(lp) else pd.DataFrame(columns=["run", "season", "week", "home_team", "away_team", "spread_line", "total_line"])
+    kseen = {}   # season -> played shares of graded weeks so far (files are read in week order)
     for f in sorted(glob.glob(os.path.join(DATA, "projlog", "*.json"))):
         if f.endswith("-kdst.json"):   # (Dec 2026 audit) K / D/ST snapshots share the folder; kdst_log.py grades those
             continue
@@ -107,6 +148,8 @@ def main():
         act = {g2s[str(p)]: (a, b) for p, a, b in zip(st.player_id, st.ppr, st.qb6) if str(p) in g2s}
         snaps = sorted(log["snaps"], key=lambda s: s["run"])
         runs = [datetime.strptime(s["run"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) for s in snaps]
+        TDF = td_factors(snaps, lines, season, week)
+        kw = float(np.median(kseen[season])) if kseen.get(season) else TD_K
         rows = []
         for sid, (a_ppr, a_qb6) in act.items():
             # final = last snapshot before this player's team kicked off; first = the week's earliest snapshot
@@ -131,6 +174,11 @@ def main():
                 rec.update(ours_first=f0[0], sleeper_first=f0[2], blend_first=f0[2] + wt * (f0[0] - f0[2]))
             if pos == "QB" and r[1] is not None and r[3] is not None:
                 rec.update(actual6=a_qb6, ours6=r[1], sleeper6=r[3], blend6=r[3] + wt * (r[1] - r[3]))
+            fx = TDF.get((run, r[5]))
+            if fx:   # top-down test: ours scaled, then blended the same way as the page
+                o1, o2, o3 = r[0] * fx[0], r[0] * fx[1], r[0] * (fx[3] / (fx[2] * kw)) ** TD_POW
+                rec.update(ours_td=o1, blend_td=r[2] + wt * (o1 - r[2]), ours_tdk=o2, blend_tdk=r[2] + wt * (o2 - r[2]),
+                           ours_tdw=o3, blend_tdw=r[2] + wt * (o3 - r[2]))
             rows.append(rec)
         df = pd.DataFrame(rows)
         if df.empty:
@@ -144,6 +192,17 @@ def main():
             wk["first_vs_final"] = {"first_run": snaps[0]["run"], "n": int(len(fd)),
                                     "first": grade(fd.assign(ours=fd.ours_first, sleeper=fd.sleeper_first, blend=fd.blend_first), ["ours", "sleeper", "blend"]),
                                     "final": grade(fd, ["ours", "sleeper", "blend"])}
+        t = df.dropna(subset=["ours_td"]) if "ours_td" in df.columns else pd.DataFrame()
+        if len(t):   # same players for every column; diagnostics: the team sum vs what the players who played were projected
+            used = {(rr, tm) for rr, tm in zip(t.run, t.tm)}
+            played = t.groupby(["run", "tm"]).ours.sum()
+            sh = [played[k] / TDF[k][2] for k in used if k in played.index and TDF[k][2] > 0]
+            wk["top_down_test"] = {"n": int(len(t)), "teams": len(used), "k": TD_K, "k_week": round(kw, 3), "a": TD_A, "b": TD_B,
+                                   "power": TD_POW, "played_share": round(float(np.median(sh)), 3) if sh else None,
+                                   "factor": round(float(np.median([TDF[k][0] for k in used])), 3),
+                                   "final": grade(t, ["ours", "ours_td", "ours_tdk", "ours_tdw", "sleeper", "blend", "blend_td", "blend_tdk", "blend_tdw"])}
+            if sh:
+                kseen.setdefault(season, []).append(float(np.median(sh)))
         q = df.dropna(subset=["ours6"]) if "ours6" in df.columns else pd.DataFrame()
         if len(q):
             wk["qb_6pt"] = grade(q.assign(actual=q.actual6, ours=q.ours6, sleeper=q.sleeper6, blend=q.blend6), ["ours", "sleeper", "blend"])["QB"]
