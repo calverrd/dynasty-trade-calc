@@ -29,3 +29,13 @@ document the method and the numbers; they don't run from the repo as they are.
 | WR backups projected 5–7 usable 15% even with the starter out (202 cases) | WR `CONT_FLOOR` 5 → 7 |
 
 Owned-% tiers can't be backtested: there is no history of Sleeper's rostered %.
+
+## On the real blend (Dec 10, after data/archive/ landed)
+
+`sbt_blend.py` (Fable) reruns part B with Sleeper's archived weekly numbers joined to the walk-forward projection:
+blend = Sleeper + w x (ours - Sleeper), w = QB 0.6, RB 0.25, WR 0.3, TE 0.45. Printout: `sbt_blend_out.txt`
+(reproduced to the digit by the builder session). Usage: `python3 sbt_blend.py PROJ_LAB_DIR REPO_DIR PBP_DIR FLAGS_PKL`.
+Sleeper's archived number already knew Sunday's inactives, so this is a best case next to a midweek list. Result:
+the band holds (33.3% usable); matchup and team total add about 4 points beyond the blend at the positions shown;
+plain usage adds nothing (dropped as a reason in patch 103c); with usage dropped, reasons counted: none 31.2%, one
+36.9%, two 43.1% (260), three or more 23.1% (13).
