@@ -51,6 +51,7 @@ TE_HEAVY, TE_CAP, TE_C = 258, 0.22, 0.3
 FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms", "nf"]   # nf: no Combine forty (1), ran one (0), not known yet (null)
 UNDRAFTED = 262
 D3_FROM = 105   # RB no-forty input: Day 3 picks only (after pick 105, the end of Round 3)
+D3_RAMP = (90, 120)   # (Dec 10 audit R15-03) a projected pick (class not drafted yet): the cut fades in over picks 90-120
 
 
 def season_counts(first, last, marks, tep):
@@ -156,27 +157,48 @@ def te_yard_share(season, names):
 
 def combine_forty(season, names):
     """(Dec 9 2026, RB no-forty input) 1 = no Combine forty for him, 0 = ran one, for a class the dataset doesn't have yet.
-    Until the season's RBs have run (fewer than 5 RB forties in nflverse's combine file: before the Combine, or Combine
-    week before the RB drills) it returns nothing, and build() fills each RB with the flag's expected value for his pick
-    (model.nf, a logistic of no_forty on log pick from settled classes), so a class isn't marked down early. Only RB / FB
-    rows count, so a namesake at another position can't match; the big board's nicknames (sync_boards.ALIAS) match both
-    ways."""
+    Until the season's RBs have plainly run it returns nothing, and build() fills each RB with the flag's expected value
+    for his pick (model.nf, a logistic of no_forty on log pick from settled classes), so a class isn't marked down early.
+    "Plainly run" (Dec 10 audit R15-04): 10+ RB / FB forties in nflverse's combine file and at least 40% of its RB / FB
+    rows (2016-26: 10-42 forties, 48-100% of rows), so an invite list or a part-posted RB day returns nothing. From
+    February to April the file is re-downloaded daily (6 days otherwise), so a part-posted file can't sit in the cache.
+    The count uses RB / FB rows only; but a board RB with a forty listed at another position (a WR / ATH listing) counts
+    as having run, because a wrong "no forty" cuts his odds far more than a namesake's forty lifts them, and each such
+    match is printed. Nicknames (sync_boards.ALIAS) match both ways. Every board RB it marks "no forty" is printed."""
     try:
         f = os.path.join(CACHE, "combine.csv")
-        if not os.path.exists(f) or os.path.getmtime(f) < __import__("time").time() - 6 * 86400:
+        max_age = (1 if date.today().month in (2, 3, 4) else 6) * 86400   # Combine season: daily (R15-04)
+        if not os.path.exists(f) or os.path.getmtime(f) < __import__("time").time() - max_age:
             os.makedirs(CACHE, exist_ok=True)
             open(f, "wb").write(urllib.request.urlopen(f"{NFLV}/combine/combine.csv", timeout=180).read())
         c = pd.read_csv(f, low_memory=False)
-        c = c[(c.season == season) & c.pos.isin(["RB", "FB"])]   # some backs are listed FB at the Combine
-        ran = {norm(n) for n, x in zip(c.player_name, pd.to_numeric(c.forty, errors="coerce")) if x == x}
-        if len(ran) < 5:   # (patch 93 review) invitees or other positions' drills can post before the RBs run
+        c = c[c.season == season]
+        c40 = pd.to_numeric(c.forty, errors="coerce").notna().values
+        rb = c.pos.isin(["RB", "FB"]).values   # some backs are listed FB at the Combine
+        ran = {norm(n) for n in c.player_name[rb & c40]}
+        if len(ran) < 10 or len(ran) < 0.4 * rb.sum():   # (patch 93 review, R15-04) not all the RBs have run yet
+            if len(c):
+                print(f"  combine {season}: {len(ran)} RB forties of {int(rb.sum())} RB rows; waiting (expected values stay)")
             return {}
+        other = {norm(n): p for n, p in zip(c.player_name[~rb & c40], c.pos[~rb & c40])}
         try:
             from sync_boards import ALIAS   # what the big board calls him -> what our files call him
             ran |= {b for a, b in ALIAS.items() if a in ran} | {a for a, b in ALIAS.items() if b in ran}
         except Exception:  # noqa: BLE001
             pass
-        return {n: (0 if norm(n) in ran else 1) for n in names}
+        out, via, flagged = {}, [], []
+        for n in names:
+            k = norm(n)
+            if k in ran:
+                out[n] = 0
+            elif k in other:
+                out[n] = 0; via.append(f"{n} ({other[k]})")
+            else:
+                out[n] = 1; flagged.append(n)
+        print(f"  combine {season}: {len(ran)} RB forties; no forty for {len(flagged)} board RBs: " + ", ".join(flagged[:40]))
+        if via:
+            print("  combine: counted as running from another position's row (check these are the same player): " + ", ".join(via))
+        return out
     except Exception as e:  # noqa: BLE001
         print(f"  combine {season}: not available ({e})")
         return {}
@@ -332,7 +354,12 @@ def build(pos, ds, drafted):
             w.loc[unk, "no_forty"] = lr_nf.predict_proba(w.loc[unk, ["log_pick"]].values)[:, 1]
             nf_fit = dict(coef=round(float(lr_nf.coef_[0][0]), 4), intercept=round(float(lr_nf.intercept_[0]), 4))
     if "nf_d3" in cfg["cols"]:
-        w["nf_d3"] = w.no_forty.astype(float) * (w.ep.astype(float) > D3_FROM)
+        # drafted players: Day 3 or not (pick > 105). A projected pick is a guess that moves a few spots a week, so the
+        # cut fades in over picks 90-120 instead of switching on between 105 and 106 (2.6 points at that step)
+        d3 = (w.ep.astype(float) > D3_FROM).astype(float)
+        proj = w.pick.isna().values & w.ep.notna().values
+        d3[proj] = ((w.ep[proj].astype(float) - D3_RAMP[0]) / (D3_RAMP[1] - D3_RAMP[0])).clip(0, 1)
+        w["nf_d3"] = w.no_forty.astype(float) * d3
     X = w[cfg["cols"]].astype(float).values
     b2 = np.where(w.yr <= w[w.b2s.notna()].yr.max(), np.log1p(w.b2s.fillna(0)), np.nan) if w.b2s.notna().any() else np.full(len(w), np.nan)
     b2 = np.where(w.up.notna(), b2, np.nan)
@@ -379,7 +406,7 @@ def build(pos, ds, drafted):
                head=cfg["head"][1], second=cfg["second"][1], marks=cfg["marks"], b2m=cfg["b2m"], tep=cfg["tep"], last_b2s=last_b2s,
                model=dict(cols=cfg["cols"], coef=np.round(m.coef_, 4).tolist(), intercept=round(float(m.intercept_), 4), mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
                           calib={cfg["head"][0]: cal[0], cfg["second"][0]: cal[1]},
-                          **({"nf": nf_fit} if nf_fit else {}), **({"d3_from": D3_FROM} if "nf_d3" in cfg["cols"] else {}),   # P(no forty) from log(pick): the page's pre-Combine flag
+                          **({"nf": nf_fit} if nf_fit else {}), **({"d3_from": D3_FROM, "d3_ramp": list(D3_RAMP)} if "nf_d3" in cfg["cols"] else {}),   # P(no forty) from log(pick): the page's pre-Combine flag
                           note=("TE: direct L2 logistic (C 0.3) per target: 12+ on log(pick) + lbs over 258; 17+ adds final-season receiving-yard share capped at 22% (calib holds the coefficients; the ridge fields are unused for TE)" if pos == "TE" else "ridge (alpha 5) on log(1 + best 2-yr avg), calibrated to odds by a logistic on held-out scores; refit from settled classes on every run")),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
                tiers=TT, fields=FIELDS, rows=rows)

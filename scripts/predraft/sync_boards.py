@@ -3,9 +3,12 @@
 
 Source: data/board-consensus.json, refreshed weekly by scripts/predraft/fetch_board.py. If that file is not
 there this falls back to the board hand-typed into prospects.html, which is where the ranks came from before.
-Names that the big board carries but our board files do not are listed, not added: a new name needs a row with
-his college production before the models can score him, and a nickname the board uses ("Hollywood Smothers"
-for Daylan Smothers) would otherwise look like a new player. ALIAS holds the ones already sorted out.
+Names that the big board carries inside MAX_RANK but our board files do not are added at the end of the file
+(Dec 10 audit R15-02: a refreshed board kept reopening the gap patch 90 closed by hand) with "added" set to the board
+date, and printed. The models find his college numbers by name like everyone else's (missing numbers are imputed, as
+for any row). A nickname the board uses ("Hollywood Smothers" for Daylan Smothers) would look like a new player, so
+check the printed names: ALIAS holds the ones already sorted out, and a wrong addition is fixed by an ALIAS entry and
+deleting the row.
 
 Each ranked row also gets the board's own rank within his position ("posrank", Dec 9 audit PD-01). The models use it
 as the class rank, so a board player missing from our file no longer moves everyone behind him up one place.
@@ -78,7 +81,7 @@ def main():
         path = os.path.join(ROOT, "data", f"{pos}-board.json")
         b = json.load(open(path))
         lst = b.get("players") if "players" in b else b.get("wr", [])   # wr-board.json keeps its list under "wr"
-        added, cleared, pinned, moved = [], [], [], []
+        added, cleared, pinned, moved, appended = [], [], [], [], []
         for p in lst:
             r = board.get(norm(p.get("name")))
             if p.get("pin"):          # pinned by hand: the board never touches him, and the pin is printed so it is never silent
@@ -95,10 +98,20 @@ def main():
                     p.pop("posrank"); moved.append(f"{p['name']} (no position rank)")
             elif p.get("rank") is not None:          # off the board now: back to unranked (Pending)
                 p["rank"] = None; p.pop("rank_src", None); p.pop("posrank", None); cleared.append(p["name"])
+        if raw:   # (R15-02) a board name inside MAX_RANK that our file lacks: add him (ranked), and say so
+            ours = {norm(x.get("name")) for x in lst} | set(ALIAS)
+            for x in raw.get("players", []):
+                k = norm(x["n"])
+                if x.get("pos") == pos.upper() and k not in ours and board.get(k):
+                    row = {"name": x["n"], "rank": int(board[k]), "rank_src": "consensus"}
+                    if POSRANK.get(k):
+                        row["posrank"] = int(POSRANK[k])
+                    row["added"] = date or "board"
+                    lst.append(row); ours.add(k); appended.append(f"{x['n']} #{board[k]}")
         ranked = sum(1 for p in lst if p.get("rank"))
         # "updated" is what the models publish as current.board and the page shows as the board date, so it has to
         # move when the board does, even on a week when no rank changed
-        if added or cleared or moved or (date and b.get("updated") != date):
+        if added or cleared or moved or appended or (date and b.get("updated") != date):
             if date:
                 b["updated"] = date
             b["source"] = f"{src}; {pos.upper()}s not on it are Pending in the Prospect Models (no odds until ranked)"
@@ -109,11 +122,8 @@ def main():
             print(f"     {len(moved)} position ranks set from the board: " + ", ".join(moved[:8]) + (f" (+{len(moved) - 8} more)" if len(moved) > 8 else ""))
         if pinned:
             print(f"     {len(pinned)} pinned by hand, left alone: " + ", ".join(pinned[:10]) + (f" (+{len(pinned) - 10} more)" if len(pinned) > 10 else ""))
-        if raw:   # names the big board has that our file does not: a human call, never added automatically
-            ours = {norm(x.get("name")) for x in lst}
-            new = [x["n"] for x in raw.get("players", []) if x["pos"] == pos.upper() and norm(x["n"]) not in ours and norm(x["n"]) not in ALIAS]
-            if new:
-                print(f"     {len(new)} on the big board but not in {pos}-board.json: " + ", ".join(new[:10]) + (f" (+{len(new) - 10} more)" if len(new) > 10 else ""))
+        if appended:
+            print(f"     {len(appended)} ADDED from the big board (check for nicknames): " + ", ".join(appended))
 
 
 if __name__ == "__main__":
