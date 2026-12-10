@@ -1,7 +1,13 @@
 """RB and TE Prospect Models -> data/predraft-rb.json, data/predraft-te.json (Profile Buckets page).
 
-RB: ridge (alpha 5) on log(draft pick) + final-season reception share, fit to log(1 + best two-year PPG average in
-    Years 1-3); the score is turned into P(15+) and P(12+) with a 1-feature logistic fit on held-out scores.
+RB: ridge (alpha 5) on log(draft pick) + final-season reception share + nf_d3, fit to log(1 + best two-year PPG
+    average in Years 1-3); the score is turned into P(15+) and P(12+) (a 15+ / 12+ season at any point, the dataset's
+    up / safe) with a 1-feature logistic fit on held-out scores. nf_d3 (Dec 9 2026, owner's call after Fable's lab) =
+    no Combine forty on file (no_forty) AND a Day 3 pick (after pick 105). Day 3 only: an early pick who skipped the
+    forty (Jacobs, Najee Harris, Mixon, Jeanty) isn't marked down. Held out by class: 15+ AUC 0.796 -> 0.817, 12+
+    0.790 -> 0.812; trained on earlier classes only (2015-24): 0.799 -> 0.824 and 0.823 -> 0.848; better or equal in
+    every class; 200 random Day 3 flags beat it 1 time in 200 (scripts/backtests/rb_no_forty.py). Before a class's
+    Combine the flag is its expected value for his pick (see build()).
 TE (v2, Dec 2026): direct L2 logistic per target, 1.5 TEP: P(12+) on log(pick) + lbs over 258; P(17+) adds final-season
     receiving-yard share capped at 22% (see TE_HEAVY below).
 Drafted players only. Settled classes get leave-one-draft-class-out odds (every rate on the page is out-of-sample);
@@ -31,7 +37,7 @@ TE_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", mi
             dict(name="Longshot", min=0, max=10)]
 
 CFG = {
-    "RB": dict(cols=["log_pick", "rs"], head=("up", 15), second=("safe", 12), marks=[10, 12, 15, 18, 20, 22], b2m=[10, 12, 14, 16, 18, 20], tep=False),
+    "RB": dict(cols=["log_pick", "rs", "nf_d3"], head=("up", 15), second=("safe", 12), marks=[10, 12, 15, 18, 20, 22], b2m=[10, 12, 14, 16, 18, 20], tep=False),
     "TE": dict(cols=["log_pick"], head=("safe", 12), second=("up", 17), marks=[8, 10, 12, 14, 17, 20], b2m=[8, 10, 12, 14, 16, 18], tep=True),
 }
 # TE odds (Dec 4 2026): direct L2 logistic per target instead of the ridge-on-best-2yr setup.
@@ -42,8 +48,9 @@ CFG = {
 # dropped: linear share for 12+, ratio to team WR1, 1.5 TEP fantasy share, consistency, gadget carries, vertical
 # floor, play-by-play first-down / 3rd-down / 15+ yd / between-20s / EPA shares, RAS, HaSS and ZAP-style interactions.
 TE_HEAVY, TE_CAP, TE_C = 258, 0.22, 0.3
-FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms"]
+FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms", "nf"]   # nf: no Combine forty (1), ran one (0), not known yet (null)
 UNDRAFTED = 262
+D3_FROM = 105   # RB no-forty input: Day 3 picks only (after pick 105, the end of Round 3)
 
 
 def season_counts(first, last, marks, tep):
@@ -145,6 +152,26 @@ def te_yard_share(season, names):
         q = q[(q.athlete_id == aid) & (q.games >= 6) & (q.t_yds > 0)].sort_values("season")
         out[nm] = None if q.empty else float((q.yds / q.games / (q.t_yds / q.t_games)).iloc[-1])
     return out
+
+
+def combine_forty(season, names):
+    """(Dec 9 2026, RB no-forty input) 1 = no Combine forty for him, 0 = ran one, for a class the dataset doesn't have yet.
+    Before that year's Combine (no rows for the season in nflverse's combine file) everyone is None, which the model
+    imputes with the training median (0, "ran"), so a class isn't marked down before the Combine has happened."""
+    try:
+        f = os.path.join(CACHE, "combine.csv")
+        if not os.path.exists(f) or os.path.getmtime(f) < __import__("time").time() - 6 * 86400:
+            os.makedirs(CACHE, exist_ok=True)
+            open(f, "wb").write(urllib.request.urlopen(f"{NFLV}/combine/combine.csv", timeout=180).read())
+        c = pd.read_csv(f, low_memory=False)
+        c = c[c.season == season]
+        if not len(c):
+            return {}
+        ran = {norm(n) for n, x in zip(c.player_name, pd.to_numeric(c.forty, errors="coerce")) if x == x}
+        return {n: (0 if norm(n) in ran else 1) for n in names}
+    except Exception as e:  # noqa: BLE001
+        print(f"  combine {season}: not available ({e})")
+        return {}
 
 
 def combine_wt(season, names):
@@ -279,11 +306,25 @@ def build(pos, ds, drafted):
         rs = rec_share_current(C, [r["name"] for r in rows]) if "rs" in cfg["cols"] else {}
         ms = te_yard_share(C, [r["name"] for r in rows]) if pos == "TE" else {}
         cw = combine_wt(C, [r["name"] for r in rows]) if pos == "TE" else {}
+        cf = combine_forty(C, [r["name"] for r in rows]) if "nf_d3" in cfg["cols"] else {}
         for r in rows:
-            r.update(pos=pos, yr=C, rs=rs.get(r["name"]), ms=ms.get(r["name"]), wt=cw.get(r["name"]), up=np.nan, safe=np.nan, b2s=np.nan, st="final" if done else "proj")
+            r.update(pos=pos, yr=C, rs=rs.get(r["name"]), ms=ms.get(r["name"]), wt=cw.get(r["name"]), no_forty=cf.get(r["name"], np.nan), up=np.nan, safe=np.nan, b2s=np.nan, st="final" if done else "proj")
         w = pd.concat([w, pd.DataFrame(rows)], ignore_index=True)
     w["log_pick"] = np.log(w.ep.astype(float))
     w = w.reset_index(drop=True)
+    nf_fit = None
+    if "nf_d3" in cfg["cols"]:
+        # (Dec 9 2026) a class whose Combine hasn't happened yet: no_forty isn't known, so it gets its expected value
+        # for his pick (a logistic of the flag on log(pick) over the settled RBs: about 2% at pick 15, 30% at pick 200),
+        # not the median (0, "ran"), which would lift every unknown Day 3 RB as if he'd been invited
+        unk = w.no_forty.isna().values
+        if unk.any():
+            kn = w.up.notna().values & ~unk
+            lr_nf = LogisticRegression(C=1.0).fit(w.loc[kn, ["log_pick"]].values, w.loc[kn, "no_forty"].astype(int).values)
+            w.loc[unk, "no_forty"] = lr_nf.predict_proba(w.loc[unk, ["log_pick"]].values)[:, 1]
+            nf_fit = dict(coef=round(float(lr_nf.coef_[0][0]), 4), intercept=round(float(lr_nf.intercept_[0]), 4))
+    if "nf_d3" in cfg["cols"]:
+        w["nf_d3"] = w.no_forty.astype(float) * (w.ep.astype(float) > D3_FROM)
     X = w[cfg["cols"]].astype(float).values
     b2 = np.where(w.yr <= w[w.b2s.notna()].yr.max(), np.log1p(w.b2s.fillna(0)), np.nan) if w.b2s.notna().any() else np.full(len(w), np.nan)
     b2 = np.where(w.up.notna(), b2, np.nan)
@@ -325,11 +366,12 @@ def build(pos, ds, drafted):
     ri = lambda v: None if pd.isna(v) else int(v)
     last_b2s = int(w[w.b2s.notna()].yr.max()) if w.b2s.notna().any() else None
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.rs * 100) if not pd.isna(r.rs) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
-             r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, ri(r.ht), ri(r.wt), None if pd.isna(r.ms) else round(float(r.ms), 4)] for r in w.itertuples()]
+             r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, ri(r.ht), ri(r.wt), None if pd.isna(r.ms) else round(float(r.ms), 4), None if pd.isna(r.no_forty) or r.no_forty not in (0, 1) else int(r.no_forty)] for r in w.itertuples()]
     out = dict(version=f"{pos.lower()}-{'v2' if pos == 'TE' else 'v1'} {date.today().isoformat()}", pos=pos,
                head=cfg["head"][1], second=cfg["second"][1], marks=cfg["marks"], b2m=cfg["b2m"], tep=cfg["tep"], last_b2s=last_b2s,
                model=dict(cols=cfg["cols"], coef=np.round(m.coef_, 4).tolist(), intercept=round(float(m.intercept_), 4), mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
                           calib={cfg["head"][0]: cal[0], cfg["second"][0]: cal[1]},
+                          **({"nf": nf_fit} if nf_fit else {}), **({"d3_from": D3_FROM} if "nf_d3" in cfg["cols"] else {}),   # P(no forty) from log(pick): the page's pre-Combine flag
                           note=("TE: direct L2 logistic (C 0.3) per target: 12+ on log(pick) + lbs over 258; 17+ adds final-season receiving-yard share capped at 22% (calib holds the coefficients; the ridge fields are unused for TE)" if pos == "TE" else "ridge (alpha 5) on log(1 + best 2-yr avg), calibrated to odds by a logistic on held-out scores; refit from settled classes on every run")),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
                tiers=TT, fields=FIELDS, rows=rows)
