@@ -56,6 +56,9 @@
   html:not(.nl) .q2mode { display:flex; gap:8px; flex:1 1 auto; }
   html:not(.nl) .q2mode button { flex:1; white-space:nowrap; }
   html:not(.nl) .q2mode button[aria-pressed="true"] { background:var(--acc); border-color:var(--acc); color:#fff; }
+  /* (Dec 9 audit R14-06) dark's accent is a light blue (#7aa7ff): white on it was 2.4 to 1, dark ink is about 8 to 1 */
+  html.dark:not(.nl) .q2mode button[aria-pressed="true"] { color:#0f1216; }
+  @media (prefers-color-scheme: dark) { html:not(.light):not(.nl) .q2mode button[aria-pressed="true"] { color:#0f1216; } }
 
   /* ---- New look (html.nl), from Gemini's Dec 8 design ---- */
   @media (max-width:767px) { html.nl body { padding-bottom:env(safe-area-inset-bottom); } }   /* newlook.css pads for the hub's bottom bar; this page has none */

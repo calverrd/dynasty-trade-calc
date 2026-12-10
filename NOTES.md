@@ -193,7 +193,7 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
 - **Picks:**
   - The next draft has per-slot values, from KTC/FC early/mid/late anchors interpolated by projected slot.
   - Later drafts use generic values.
-  - Rounds 5+ (LFFL only; Nov 25): neither source prices them, so they're deep-dart estimates: 4% of that year's 1.01 at the top of round 5, sliding to 2% at its end, halved each later round, on each source's own scale (`est: true`). Before this, stretching the round-4 curve put a 5th near 1,700 in Blend.
+  - Rounds 5+ (LFFL only; Nov 25, re-anchored Dec 9): neither source prices them, so they're estimates (`est: true`): 98% of each source's last round-4 pick (4.N) at the top of round 5, sliding to 52% at its end, halved each later round, on each source's own scale (FantasyCalc's 4.N is mapped to KTC's scale first, like round 4's own). Until Dec 9 the anchor was 4% of the 1.01, which left a 5.01 at an eighth of a 4.12 (273 vs 2,327 in Blend; audit R10-06). If a source has no round-4 price the 1.01 anchor is used.
   - Why LFFL's 4ths run above KTC's own (e.g. 4.03 = 2,611 Blend vs 2,383 KTC): FantasyCalc is translated onto KTC's scale by player rank, and FC's 4.03 (870) ranks with its ~200th player, which KTC values at ~2,840. Below ~#200 FC's values fall off fast while KTC's stay above 2,000, so FC's small pick values land high on KTC's scale. That's a real difference in how the two sources price late picks against fringe players, not a bug, so rounds 1–4 are unchanged.
   - Leagues over 12 teams map each overall pick onto the 12-team curve.
 - **League rules by ID** (`LEAGUE_RULES`, `DEFAULT_LEAGUES`): Dirty Double Dozen's division playoff quotas, LFFL's division bracket, and the leagues' draft order are keyed by Sleeper league ID. **At each season rollover** (Sleeper issues a new league ID every year), add the new ID to `LEAGUE_RULES` and `DEFAULT_LEAGUES`. Quotas only apply when Sleeper reports roster divisions. When adding the new ID, also check the new league's `metadata.division_1` / `division_2` names: the quota assumes division 2 = "Top Division" and division 1 = "Bottom Division". For LFFL, add the new ID to both `DEFAULT_LEAGUES` and `LEAGUE_RULES` and confirm divisions 1–2 are still the East and 3–4 the West.
@@ -355,6 +355,21 @@ different filter, and it silently looks like a worse model rather than a wrong t
   the league's pass_int on the page); worth doing with the January plumbing cleanup. ST-03: sfPills() and the
   Projections K pill follow the synced league's starting slots (all pills before a sync); a saved D/ST or K choice in a
   league that doesn't start it falls back to QB / All.
+- **Round-2 live audit, Dec 9 (R10-04 to R14-06; patch 94).** Offer check "every source says you win by N%+" rounds
+  down (R10-04). Draft Board lottery chips print the hub's own lottery average (pk.lotVal: KTC and FantasyCalc each
+  averaged over the draw, then blended), not an average of blended slot values, so they equal the Value chart (R10-05,
+  up to 1.5% apart before). Rounds 5+ re-anchored on 4.N (R10-06, see section 4). Trade Finder's empty state names only
+  the filters that are narrowing it (R10-07). Pick ownership says which rounds it shows (R10-08). Lottery odds print
+  "<1%" for a real chance that rounds to 0 (R10-09). A Sleeper users / rosters / traded-picks error is no longer a
+  green "Live" pill over an empty league: amber "Sleeper unavailable" and the failed calls in the status row (R12-01).
+  Pill words: "FC cache + Sleeper" without ktc.json, "KTC and FC stale" when both are (R12-03). Tab clicks add a
+  history entry, so Back steps through tabs (R12-04; the player card's entry logic gains state 3 for a closed card's
+  entry left behind a tab). Saved src / sliders / theme are checked and clamped on load (R12-05). Header controls 44 px
+  on phones, New look (R12-06). Hashes are matched lower-case and an unknown one is put back to the open tab (R12-08).
+  Tier-bar green segment has dark ink (R14-02, 6:1), Stats' muted cells use #5d6672 in light (R14-03), Scout's
+  timeline reads Rebuilder / Contender in both looks (R14-04), the Draft Board page clips sideways overflow on phones
+  (R14-05), the Trade Log's dark pressed button has dark ink (R14-06). Owner's calls, not changed: R12-02 (a first
+  visit opens on the owner's leagues with the owner as "you") and R12-07 (search doesn't find K / DEF).
 - **League audit, Dec 9 (L-01 to L-12).** Trade History: gradeTrade marks `faabOnly` (a side got only FAAB) as
   incomplete (Not graded, out of the manager totals); `faab` adds a note that FAAB isn't valued. **Not changed:**
   calibrateAdj / refreshAutoFit still count FAAB-only trades (their filter keeps `a.pos === 'FAAB'`), so the Auto value

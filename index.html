@@ -124,6 +124,12 @@
     html.nl #ideaSheetMount select { width: 100%; min-height: 44px; border-radius: .75rem; }
     html.nl #ideaSheetMount :is(.idea-tol-btn, .idea-arch-btn, .idea-me-btn) { min-height: 40px; }
     html.nl [data-loadidea] { min-height: 44px; border-radius: .75rem; }
+    /* (Dec 9 audit R12-06) header controls on phones: 44 px targets (the KeepTradeCut / FantasyCalc links too) */
+    @media (max-width: 639px) {
+      html.nl header :is(#valToggle, #leagueSel, #btnOpenLeagueModal, #btnOpenSync, #btnTheme) { min-height: 44px; }
+      html.nl header #btnTheme { min-width: 44px; }
+      html.nl header #valBar .vals-keep a { display: inline-flex; align-items: center; min-height: 44px; }
+    }
 
     /* ---- Value chart, New look (Dec 8, Gemini's design). Classic only meets the hide rules on the first line. ---- */
     #chartFiltersBtn, #chartStratToggle, #pickOddsDescToggle, #chartMobList { display: none; }
@@ -2302,15 +2308,18 @@
       // (rows [first, last overall pick, Elite, Starter, Bust]) and, in lottery leagues, the exact lottery odds
       let pk = null;
       try {
-        const y = DRAFT_YEARS[0], N = owners.length || activeLeague.numTeams || 12, val = {};
+        const y = DRAFT_YEARS[0], N = owners.length || activeLeague.numTeams || 12, val = {}, lotVal = {};
         for (let rd = 1; rd <= 8; rd++) {
           if (PICK_LOOKUP[`${y}_${rd}_1`] === undefined) break;
-          val[rd] = [0];
-          for (let sl = 1; sl <= N; sl++) { const p = P[PICK_LOOKUP[`${y}_${rd}_${sl}`]]; val[rd][sl] = p ? Math.round(p.ex ? valueFor({ ...p, ...p.ex }, st.src) : (V[p.id] || 0)) : 0; }
+          val[rd] = [0]; lotVal[rd] = [0];
+          for (let sl = 1; sl <= N; sl++) {
+            const p = P[PICK_LOOKUP[`${y}_${rd}_${sl}`]]; val[rd][sl] = p ? Math.round(p.ex ? valueFor({ ...p, ...p.ex }, st.src) : (V[p.id] || 0)) : 0;
+            lotVal[rd][sl] = p && p.ex ? Math.round(V[p.id] || 0) : null;   // (R10-05) the hub's own lottery average, so the board's ~ chip matches the chart
+          }
         }
         const chips = activeLeague.draftLottery && activeLeague.draftOrder !== 'maxpf' ? LEAGUE_RULES[activeLeague.id]?.lottery : null;
         const T0 = pickOddsTable();
-        pk = { year: y, N, val, odds: (T0 || []).map(r => [r[0], r[1], r[2], r[3], r[4]]), oddsLabel: pickOddsIs1qb() ? '1QB' : 'superflex', thru: PICK_ODDS_META ? PICK_ODDS_META.seasonsThrough : null,   // (Dec 9 audit PD-04)
+        pk = { year: y, N, val, lotVal, odds: (T0 || []).map(r => [r[0], r[1], r[2], r[3], r[4]]), oddsLabel: pickOddsIs1qb() ? '1QB' : 'superflex', thru: PICK_ODDS_META ? PICK_ODDS_META.seasonsThrough : null,   // (Dec 9 audit PD-04)
           lot: chips && chips.length <= N ? { n: chips.length, chips: chips.slice(), dist: lotteryDist(chips) } : null };
       } catch (e) { pk = null; }
       try { fr.contentWindow.postMessage({ type: 'dtc-draft-ctx', pk, leagueId: activeLeague.id, me: ME, slotByRid: SLOT_BY_RID, nextSeason: DRAFT_YEARS[0], values, valueLabel: label, sf: !!useSfValues(activeLeague), vetPool: !!LEAGUE_RULES[activeLeague.id]?.vetPool, orderNote: BRACKET_NOTE, aliases: NAME_ALIASES, theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light' }, location.origin); } catch (e) {}
@@ -2425,12 +2434,14 @@
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STATE_KEY) || '{}');
-        if (raw.src) st.src = raw.src;
-        if (typeof raw.w === 'number') st.w = raw.w;
+        // (Dec 9 audit R12-05) checked on the way in: a value from an older version or edited by hand can't break a page
+        const num = (v, lo, hi) => typeof v === 'number' && Number.isFinite(v) ? Math.min(hi, Math.max(lo, v)) : null;   // the sliders' own ranges
+        if (['ktc', 'fc', 'blend'].includes(raw.src)) st.src = raw.src;
+        if (num(raw.w, 0, 100) !== null) st.w = num(raw.w, 0, 100);
         // Older saves have no adjAuto key: they move to Auto (a manual setting is kept only once the slider is dragged again)
-        if (typeof raw.adj === 'number' && raw.adjModel === 'ktc' && raw.adjAuto === false) { st.adj = raw.adj; st.adjAuto = false; }
-        if (typeof raw.fair === 'number') st.fair = raw.fair;
-        if (raw.theme) st.theme = raw.theme;
+        if (num(raw.adj, 0, 1.5) !== null && raw.adjModel === 'ktc' && raw.adjAuto === false) { st.adj = num(raw.adj, 0, 1.5); st.adjAuto = false; }
+        if (num(raw.fair, 2, 15) !== null) st.fair = num(raw.fair, 2, 15);
+        if (['light', 'dark', 'system'].includes(raw.theme)) st.theme = raw.theme;
       } catch (e) {}
     }
 
@@ -3266,6 +3277,9 @@
         ]);
 
         if (!fcRes.ok) throw new Error('FantasyCalc values unavailable');
+        // (Dec 9 audit R12-01) a Sleeper error (429 / 5xx) used to become an empty list and a green "Live" pill; values
+        // still load, but the pill and status row now say the league didn't
+        const sleeperBad = [['users', uRes], ['rosters', rRes], ['traded picks', tpRes]].filter(([, x]) => !x.ok).map(([n, x]) => `${n} ${x.status}`);
         const [fcData, users, rosters, tradedPicks] = await Promise.all([
           fcRes.json().then(fcFromCache),
           uRes.ok ? uRes.json() : [],
@@ -3387,17 +3401,20 @@
           if (!kv && !fv) fallback = overallPickValue12T((rd - 1) * nTeams + (slot || (nTeams + 1) / 2), year === y0 ? 2027 : year === y0 + 1 ? 2028 : 2029);
           const tier = slot ? tierOf(slot) : 'Mid';
           if (rd > 4) {
-            // Rounds 5+ (LFFL): neither KTC nor FantasyCalc prices them, and stretching the round-4 curve left a 5th at
-            // ~1,700 in Blend (FantasyCalc's tail maps onto KTC's flat low end). Price them as deep darts instead:
-            // 4% of that year's 1.01 at the top of round 5 down to 2% at the end, halved each later round, on each
-            // source's own scale. Marked as estimates, like other picks neither source lists.
+            // Rounds 5+ (LFFL): neither KTC nor FantasyCalc prices them. Shape: 98% of the round's anchor at the top of
+            // round 5 sliding to 52% at its end, halved each later round (the Nov 25 deep-dart slope). Anchor (Dec 9
+            // audit R10-06): each source's last round-4 pick (4.N), so the curve carries on falling from where the
+            // published picks stop. Anchored at 4% of the 1.01 before, a 5.01 was worth an eighth of a 4.12 (273 vs
+            // 2,327 in Blend). The 1.01 anchor stays only if a source has no round-4 price. Marked as estimates.
             const frac = slot ? (slot - 0.5) / nTeams : 0.5;
             const share = (0.04 - 0.02 * frac) * Math.pow(0.5, rd - 5);
-            const k101 = pickValueFrom(ktcPickTable, year, 1, 1, nTeams), f101 = pickValueFrom(fcPickTable, year, 1, 1, nTeams);
+            const k4 = pickValueFrom(ktcPickTable, year, 4, nTeams, nTeams), f4 = pickValueFrom(fcPickTable, year, 4, nTeams, nTeams);
+            const kA = k4 ? k4 / 0.04 : pickValueFrom(ktcPickTable, year, 1, 1, nTeams), fA = f4 ? f4 / 0.04 : pickValueFrom(fcPickTable, year, 1, 1, nTeams);
+            const fAk = f4 ? FC_SCALE.toKtc(f4) / 0.04 : FC_SCALE.toKtc(fA);   // on KTC's scale: map the 4.N price, then scale (as round 4's own f is)
             newP.push({
               id: pid, pick: true, pos: 'PICK', team: '', age: null, year, rd, slot: slot || 0, tier: slot ? tier : '',
               name: slot ? `${year} ${rd}.${String(slot).padStart(2, '0')}` : `${year} ${ORD_NAME[rd] || rd + 'th'}`,
-              k: Math.round(k101 * share * lm), fRaw: Math.round(f101 * share * lm), f: Math.round(FC_SCALE.toKtc(f101) * share * lm),
+              k: Math.round(kA * share * lm), fRaw: Math.round(fA * share * lm), f: Math.round(fAk * share * lm),
               est: true, lgMult: lm, ktcKey: ktcKey12(year, rd, slot)
             });
             pickLookup[`${year}_${rd}_${slot || 0}`] = pid;
@@ -3618,14 +3635,15 @@
         const fcAgeH = FC_UPDATED ? (Date.now() - Date.parse(FC_UPDATED)) / 3.6e6 : 0;
         const fcStale = fcAgeH > 48;
         if (pill) {
-          pill.textContent = fcStale && !ktcStale ? `FC stale (${new Date(FC_UPDATED).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })})`
+          pill.textContent = sleeperBad.length ? 'Sleeper unavailable'
+            : fcStale && !ktcStale ? `FC stale (${new Date(FC_UPDATED).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })})`
             : ktcCount
-            ? (ktcStale ? `KTC stale (${ktcDateStr})` : KTC_SOURCE === 'hosted' ? `Live + Auto KTC${ktcDateStr ? ` (${ktcDateStr})` : ''}` : `Live + KTC (${timeStr})`)
-            : `Live FC + Sleeper (${timeStr})`;
+            ? (ktcStale ? (fcStale ? 'KTC and FC stale' : `KTC stale (${ktcDateStr})`) : KTC_SOURCE === 'hosted' ? `Live + Auto KTC${ktcDateStr ? ` (${ktcDateStr})` : ''}` : `Live + KTC (${timeStr})`)
+            : `FC cache + Sleeper (${timeStr})`;   // (R12-03) FantasyCalc is the daily cache, never live
           pill.title = (ktcStale ? `ktc.json was last updated ${Math.round(ktcAgeH / 24)} days ago — check the GitHub Action. ` : '')
             + (fcStale ? `The FantasyCalc cache was last updated ${Math.round(fcAgeH / 24)} days ago — check the GitHub Action. ` : '')
             + (FC_UPDATED ? `FantasyCalc values: daily cache from ${new Date(FC_UPDATED).toLocaleString()} (12-team).` : '');
-          pill.className = (ktcStale || fcStale)
+          pill.className = (ktcStale || fcStale || sleeperBad.length)
             ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25'
             : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25';
         }
@@ -3633,7 +3651,8 @@
           const ktcNote = ktcCount
             ? (KTC_SOURCE === 'hosted' ? ` · Auto-loaded ktc.json (${ktcCount} players${ktcDateStr ? `, updated ${ktcDateStr}` : ''})` : ` · Saved KTC (${ktcCount} players)`)
             : ' · Using FC values (no ktc.json found)';
-          status.textContent = `Synced ${P.length} assets across ${owners.length} teams at ${timeStr}${ktcNote}.${FC_CAPPED ? ' FantasyCalc values are 16-team (its maximum).' : ''}`;
+          status.textContent = (sleeperBad.length ? `Sleeper didn't answer (${sleeperBad.join(', ')}), so ${rRes.ok ? 'some league data is' : 'rosters are'} missing; try Sync again in a minute. ` : '')
+            + `Synced ${P.length} assets across ${owners.length} teams at ${timeStr}${ktcNote}.${FC_CAPPED ? ' FantasyCalc values are 16-team (its maximum).' : ''}`;
         }
         if (!isAuto) toast(`Synced ${activeLeague.name}!`);
         loadHistory().then(() => { if (HISTORY) all(); });
@@ -4056,12 +4075,13 @@
     // (Dec 9 audit) phones: Back closes the player card instead of leaving the site. Opening the card adds one history
     // entry (same URL). Back while it is open closes it. Closed any other way, the entry stays (history can't drop one,
     // and history.back() would race the tab's replaceState), so the next Back skips over it. 1 = our entry, card open;
-    // 2 = our entry, card closed.
+    // 2 = our entry, card closed. 3 = our closed entry is now behind a tab's entry (R12-04): skip it when Back reaches it,
+    // and a new card gets an entry of its own.
     let PM_HIST = 0;
     function pmHistOpen() { if (PM_HIST === 1) return; if (PM_HIST === 2) { PM_HIST = 1; return; } try { history.pushState({ dtcPm: 1 }, '', location.href); PM_HIST = 1; } catch (e) { /* no history API */ } }
     function closePmUi() { document.getElementById('playerModal')?.classList.add('hidden'); pmnEl()?.classList.add('hidden'); }
     function closePm() { closePmUi(); if (PM_HIST === 1) PM_HIST = 2; }
-    window.addEventListener('popstate', () => { if (PM_HIST === 1) { PM_HIST = 0; closePmUi(); } else if (PM_HIST === 2) { PM_HIST = 0; try { history.back(); } catch (e) { /* nothing to skip */ } } });
+    window.addEventListener('popstate', e => { if (PM_HIST === 1) { PM_HIST = 0; closePmUi(); } else if (PM_HIST === 2 || (PM_HIST === 3 && e.state && e.state.dtcPm)) { PM_HIST = 0; try { history.back(); } catch (er) { /* nothing to skip */ } } });
     function pmnShow() { const m = pmnEl(); if (!m) return; pmHistOpen(); m.classList.remove('hidden'); const sc = document.getElementById('pmnScroll'); if (sc) sc.scrollTop = 0; }
     const pmnLbl = t => `<div class="pmn-lbl">${t}</div>`;
     const pmnChip = (t, tone) => `<span class="pmn-mono px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap ${PMN_TONE[tone] || PMN_TONE.flat}">${t}</span>`;
@@ -6224,7 +6244,7 @@
             : `<div class="px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-xs font-bold">✓ Safe to send — every value source calls this fair (within ±${st.fair}%).</div>`;
         } else if (lopsided) {
           const minGap = Math.min(...valid.map(r => r.gap));
-          banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Likely rejected — every source says you win by ${minGap.toFixed(0)}%+. Offers this lopsided usually get declined; give a little back if you want it accepted.</div>`;
+          banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Likely rejected — every source says you win by ${Math.floor(minGap)}%+. Offers this lopsided usually get declined; give a little back if you want it accepted.</div>`;
         } else if (over.length) {
           const hi = over[0], lo = mk.find(r => r !== hi), sHi = signed(hi), sLo = lo ? signed(lo) : null;
           const pctS = n => { const r = Math.round(n); return r === 0 ? '0%' : `${r > 0 ? '+' : '−'}${Math.abs(r)}%`; };
@@ -7292,7 +7312,7 @@
         return;
       }
       if (!top.length) {
-        listEl.innerHTML = ideaCardNote(top._stats) + `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No matches${ideaArchTxt()} within ±${ideaTol()}% for ${esc(baseP.name)} with this position filter. ${ideaTol() < 10 ? 'Try a wider value window or' : 'Try'} setting Target Pos to "Any".</div>`;
+        listEl.innerHTML = ideaCardNote(top._stats) + `<div class="col-span-full text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No matches${ideaArchTxt()} within ±${ideaTol()}% for ${esc(baseP.name)}${posF !== 'ALL' ? ' with this position filter' : ''}.${(t => t.length ? ' Try ' + t.join(' or ') + '.' : '')([ideaTol() < 10 && 'a wider value window', posF !== 'ALL' && 'setting Target Pos to "Any"', ideaArch() !== 'ALL' && 'Partners: All'].filter(Boolean))}</div>`;   // (R10-07) only the filters that are narrowing the list
         return;
       }
 
@@ -8561,7 +8581,7 @@
       const barNl = synced ? `<div class="lg:col-span-2 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-3 space-y-2">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="inline-flex rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden">${vpill('suggested', 'Suggested')}${vpill('mine', 'Your roster')}${vpill('all', 'Whole league')}</span>
-            <span class="inline-flex rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden">${pill('auto', 'Auto')}${pill('rebuild', 'Rebuild')}${pill('contender', 'Contend')}</span>
+            <span class="inline-flex rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden">${pill('auto', 'Auto')}${pill('rebuild', 'Rebuilder')}${pill('contender', 'Contender')}</span>
           </div>
           <div class="text-[11px] ${MUTED}">${view === 'suggested' ? 'Buys from other rosters and free agents; sells and holds from your roster. ' : ''}${who}: ${order.map(k => ORDER_NM[k]).join(' → ')}.</div></div>`
         : `<div class="lg:col-span-2 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-3 text-[11px] ${MUTED}">Whole league. Sync a Sleeper league for Suggested: buys from other rosters, sells and holds from yours.</div>`;
@@ -8664,7 +8684,7 @@
         const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x === 'own' ? o : owners.find(k => T[k].n === x)).filter(k => k && weakOrigin[k]) : [];
         return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${T[k].n} (${weakOrigin[k]})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
       };
-      el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks). Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st from a team with an aging roster or a thin lineup, so it could land early (hover for whose).`) +
+      el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks): rounds 1–${maxRd} of ${DRAFT_YEARS[0]}, rounds 1–2 after${(activeLeague.rounds || 4) > 2 ? ` (the league drafts ${activeLeague.rounds || 4}, all in Trade Calc)` : ''}. Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st from a team with an aging roster or a thin lineup, so it could land early (hover for whose).`) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th>${cols.map(([y, rd]) => `<th class="px-1 text-center">'${String(y).slice(2)} ${ORD_NAME[rd]}</th>`).join('')}<th class="px-1 text-center">1sts</th></tr></thead>
           <tbody>${byFirsts.map(o => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1 pr-2 font-semibold whitespace-nowrap">${esc(T[o].n)}${o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cols.map(([y, rd]) => cell(o, y, rd)).join('')}<td class="px-1 text-center font-extrabold">${firsts(o)}</td></tr>`).join('')}</tbody>
@@ -10002,7 +10022,7 @@
         return `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] p-2.5 space-y-1.5 cursor-pointer hover:border-[#2563eb]" data-y2tier="${key}" data-y2lbl="${lbl} ${hi >= 100 ? lo + '%+' : lo + '–' + hi + '%'}" title="Tap for the players">
           <div class="flex items-center justify-between gap-2 text-[11.5px]"><div class="flex items-center flex-wrap gap-x-1.5 gap-y-0.5 min-w-0">${subRow ? '<span class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">↳</span>' : ''}<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${cls}">${lbl}</span><span class="font-semibold whitespace-nowrap">odds ${rng}</span><span class="whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae]">· ${n} players${n < 15 ? ' · small sample' : ''}</span></div>
             <span class="shrink-0 text-[11px] font-bold ${inR ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}">${inR ? '✓ in range' : h >= (hi >= 100 ? 101 : hi) ? '▲ above range' : '▼ below range'}</span></div>
-          <div class="flex h-5 rounded-md overflow-hidden bg-[#eef0f4] dark:bg-[#232933]">${seg(g, 'bg-emerald-500 text-white', g + '%')}${seg(y, 'bg-amber-400 text-[#451a03]', y + '%')}${seg(r, 'bg-rose-500 text-white', r + '%')}</div>
+          <div class="flex h-5 rounded-md overflow-hidden bg-[#eef0f4] dark:bg-[#232933]">${seg(g, 'bg-emerald-500 text-[#022c22]', g + '%')}${seg(y, 'bg-amber-400 text-[#451a03]', y + '%')}${seg(r, 'bg-rose-500 text-white', r + '%')}</div>
           <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${g}% hit ${P.mark}+${iSt >= 0 ? ` · ${Math.round(s0)}% reached ${P.starter}+` : ''}</div></div>`;
       };
       let barsNl = '';
@@ -10115,6 +10135,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 9', 'Round-2 audit fixes. Back now steps through the tabs you clicked. If Sleeper doesn\'t answer, the header says "Sleeper unavailable" instead of a green Live pill over an empty league. Draft Board lottery chips now show the same value as the Value chart, and lottery odds under 1% read "<1%". In the K / DEF league, 5th-round picks no longer drop to an eighth of a 4th: they carry on from the last 4th (5.01 about 2,280, 5.12 about 1,210). Smaller: header buttons are 44 px on phones, clearer contrast on a few badges, one name for Rebuilder / Contender, and the Trade Finder\'s empty message only suggests filters you\'ve set.'],
       ['Dec 9', 'Prospect Models, RB: a third input for Day 3 picks, whether he has a Combine forty on file. Day 3 RBs without one (mostly not invited) went 0 for 57 at 15+ PPG and 1 for 57 at 12+ since 2011, far below what their draft slot said. Tested on classes the fit never saw, the RB odds order players better (AUC 0.796 → 0.817 at 15+, 0.790 → 0.812 at 12+; trained on earlier classes only, 0.799 → 0.824), better or level in every class, and the percentages are closer to what happened. Early picks who skipped the forty (Jacobs, Najee Harris, Mixon) aren\'t marked down. Until the 2027 Combine, the class uses the flag\'s expected value for each player\'s projected pick. Also corrected: the WR, RB and TE prospect odds are for a hit season at any point (only the QB odds are Years 1–3); several labels said Years 1–3 for all four.'],
       ['Dec 9', 'Second-round audit fixes. When this week\'s projections or stats haven\'t been built yet (a missed job), Projections, Matchups and Stats now say so in an amber line instead of showing last week\'s numbers quietly or dropping the projected scores. Scout counts open IR slots from Sleeper\'s own list, so a kicker, defense or unvalued player on IR no longer reads as an open slot. The Role Forecast and Breakout profile backtests are scripts in the repo now (scripts/backtests); the Role Forecast numbers reproduce exactly, and the Breakout profile line is re-stated from the re-run (Weeks 9–12: 42%, 14 of 33; season to date 61 / 59 / 52 / 48%). League Rankings is "League Value Rankings" throughout. Prospects: unedited WRs use the model file\'s own class rank.'],
       ['Dec 9', 'Prospects, Draft Board and Profile Buckets, audit fixes. Six players the consensus board places inside the draft were missing (three WRs, two TEs, one QB); they\'re on the board files and the Prospects list now, and every class rank (position rank) is the board\'s own, so a missing player no longer moves everyone behind him up a place (about a point off the odds of 14 WRs once the models re-run). The tier tables say their hit rates count any season of a career, and for QBs, whose odds are for Years 1–3, add that pair too (QB Upside reads 12% there against 23% for any season). The board source reads bigboard.cc, the Draft Board\'s odds note says the seasons run through 2025, the Prospects frame fits on the first load, and Profile Buckets\' rows and buttons are 44 px on phones. Stats: the projections note no longer names one week; typing a tab into the address bar closes an open player card first.'],
@@ -12221,17 +12242,17 @@
           ${valCols ? th('val', 'Value', 'Dynasty value on the active source') + '<th class="px-2 py-2 text-right font-bold" title="KTC vs FantasyCalc, rank-matched; shown at 10%+ (1,000+ on both)">Split</th><th class="px-2 py-2"></th>' : ''}
         </tr>`;
       const tagOwn = r => !owners.length || !current || !(r.vp || r.pl.sl) ? '' : r.own === ME ? '<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold">You</span>' : r.own ? `<span class="ml-1 text-[9px] text-[#5d6672] dark:text-[#98a2ae]">${esc(shortTeam(r.own))}</span>` : '<span class="ml-1 px-1 rounded bg-emerald-600/15 text-emerald-700 dark:text-emerald-300 text-[9px] font-bold">FA</span>';
-      const spTag = r => { if (!r.vp) return ''; const sp = mktSpread(r.vp); if (sp == null || Math.abs(sp) < 10) return '<span class="text-[#98a2ae]">—</span>'; const x = Math.round(sp); return `<span class="font-bold ${x > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="${x > 0 ? 'Crowd (KTC) values him more' : 'Completed trades (FantasyCalc) value him more'}">${x > 0 ? '+' : '−'}${Math.abs(x)}%</span>`; };
+      const spTag = r => { if (!r.vp) return ''; const sp = mktSpread(r.vp); if (sp == null || Math.abs(sp) < 10) return '<span class="text-[#5d6672] dark:text-[#98a2ae]">—</span>'; const x = Math.round(sp); return `<span class="font-bold ${x > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="${x > 0 ? 'Crowd (KTC) values him more' : 'Completed trades (FantasyCalc) value him more'}">${x > 0 ? '+' : '−'}${Math.abs(x)}%</span>`; };
       const dxpCell = r => {
         const a = r.a;
-        if (a.dxp == null) return '<td class="px-2 py-1.5 text-right text-[#98a2ae]">—</td>';
+        if (a.dxp == null) return '<td class="px-2 py-1.5 text-right text-[#5d6672] dark:text-[#98a2ae]">—</td>';
         const tip = a.dxBase === 'usage' ? `PPR PPG ${a.uppr.toFixed(1)} vs the ${a.usageProj.toFixed(1)} his Usage points to (standard PPR, so league scoring bonuses don't skew it). Above it = likely to cool off, below = likely to pick up${a.dxpQ == null ? '. Under the floor for ▲ / ▼ (4+ games, 3 in Last 4; 40%+ snaps; 5+ expected PPG)' : ''}` : `PPG ${a.pprpg.toFixed(1)} vs xFP/G ${a.xfpg.toFixed(1)} (your league's reception, TE-premium, pass-TD and INT values on both sides; yardage / first-down bonuses left out of both)${a.dxpQ == null ? '. Under the floor for ▲ / ▼ (4+ games, 40%+ snaps, 5+ xFP/G)' : ''}`;
-        const cls = a.ou === 'over' ? 'text-emerald-700 dark:text-emerald-400 font-bold' : a.ou === 'under' ? 'text-rose-600 dark:text-rose-400 font-bold' : a.dxpQ == null ? 'text-[#98a2ae]' : '';
+        const cls = a.ou === 'over' ? 'text-emerald-700 dark:text-emerald-400 font-bold' : a.ou === 'under' ? 'text-rose-600 dark:text-rose-400 font-bold' : a.dxpQ == null ? 'text-[#5d6672] dark:text-[#98a2ae]' : '';
         return `<td class="px-2 py-1.5 text-right whitespace-nowrap ${cls}" title="${esc(tip)}">${a.ou === 'over' ? '▲ ' : a.ou === 'under' ? '▼ ' : ''}${statsFmt('dxp', a.dxp)}</td>`;
       };
       const usageCell = r => {
         const a = r.a;
-        if (a.usage == null) return '<td class="px-2 py-1.5 text-right text-[#98a2ae]">—</td>';
+        if (a.usage == null) return '<td class="px-2 py-1.5 text-right text-[#5d6672] dark:text-[#98a2ae]">—</td>';
         const tip = `Role Forecast ${Math.round(a.usage)}: his role and scoring so far point to about ${a.usageProj.toFixed(1)} PPR PPG over the next four games (he's at ${a.uppr.toFixed(1)} PPR so far in this window)`;
         return `<td class="px-2 py-1.5 text-right font-bold"${heat(r, 'usage')} title="${esc(tip)}">${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal text-[#5d6672] dark:text-[#98a2ae]">≈${a.usageProj.toFixed(1)}</span></td>`;
       };
@@ -12386,8 +12407,13 @@
       if (tab === 'draft') loadDraftFrame();
       if (tab === 'league') loadTradeHistory();
       try { nlSync && nlSync(tab); } catch (e) { console.error(e); }   // New look menus (no-op in Classic: all hidden)
-      try { history.replaceState(null, '', `#${tab}`); } catch (e) {}
+      try {   // (Dec 9 audit R12-04) a tab change by click or link adds a history entry, so Back steps through tabs; arriving by
+        // Back, a typed hash or the first load only rewrites the current entry
+        if (TAB_HIST && location.hash !== `#${tab}`) { if (PM_HIST === 1) closePm(); if (PM_HIST === 2) PM_HIST = 3; history.pushState(null, '', `#${tab}`); }
+        else history.replaceState(history.state, '', `#${tab}`);
+      } catch (e) {}
     }
+    var TAB_HIST = false;   // on after the first switchTab (var: no temporal dead zone if a tab switches early)
 
     // ============================================================================
     // 13. SEARCHABLE AUTOCOMPLETE FOR CALCULATOR SIDES
@@ -13162,11 +13188,17 @@
       wireEvents();
       loadFallbackDataset();
       const HASH_TABS = ['chart', 'calc', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'qbs', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'];
-      const initialHash = (location.hash || '').replace('#', '');
+      const initialHash = (location.hash || '').replace('#', '').toLowerCase();
       switchTab(HASH_TABS.includes(initialHash) ? initialHash : 'calc');
+      TAB_HIST = true;
       // (Dec 9 Stats audit ST-07) a #tab typed into the address bar, or a link to one, switches the view (switchTab itself
-      // uses replaceState, which fires no hashchange, so this never loops)
-      window.addEventListener('hashchange', () => { const h = (location.hash || '').replace('#', ''); if (HASH_TABS.includes(h) && h !== st.tab) { if (pmIsOpen()) closePm(); switchTab(h); } });   // (Gemini) an open player card closes first
+      // uses pushState / replaceState, which fire no hashchange, so this never loops)
+      window.addEventListener('hashchange', () => {   // (R12-08) case doesn't matter; an unknown hash is put back to the open tab's
+        const h = (location.hash || '').replace('#', '').toLowerCase();
+        if (!HASH_TABS.includes(h)) { try { history.replaceState(history.state, '', `#${st.tab}`); } catch (e) {} return; }
+        if (location.hash !== `#${h}`) { try { history.replaceState(history.state, '', `#${h}`); } catch (e) {} }   // first, so switchTab sees its own hash and adds no entry
+        if (h !== st.tab) { if (pmIsOpen()) closePm(); switchTab(h); }
+      });   // (Gemini) an open player card closes first
       syncLiveSleeperAndFC(true);
     });
   })();
