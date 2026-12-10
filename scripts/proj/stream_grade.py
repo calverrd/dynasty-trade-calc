@@ -12,7 +12,8 @@ Grades per listed player:
   usable = a start that helped: finished QB1-12, RB1-24, WR1-36 or TE1-12 among every player at the position that
            week (PPR; QBs on 4-pt passing TDs, the same number the list ranks on)
   beat   = scored at least the projection that put him on the list (the blend, PPR)
-Summaries for the week and the season so far: all, by owned tier, by position, by reason key. "If he sits" plays are
+Summaries for the week and the season so far: all, by owned tier, by position, by reason key, each with "said" = the
+average usable chance the tab showed (lists from Dec 10 2026 on) to set against the usable count. "If he sits" plays are
 graded apart and split by whether the starter sat (no stat line) or played.
 Usage: python scripts/proj/stream_grade.py RAW_DIR DATA_DIR   (RAW_DIR has games.csv, stats_<season>.csv, db_playerids.csv)
 """
@@ -26,6 +27,9 @@ from datetime import datetime, timezone
 from zoneinfo import ZoneInfo
 
 import pandas as pd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from build_streamers import KEY_POS  # noqa: E402  (the reason rule the page shows now)
 
 RAW, DATA = sys.argv[1], sys.argv[2]
 ET = ZoneInfo("America/New_York")
@@ -47,9 +51,12 @@ def kickoffs(games, season, week):
 
 def summ(rows):
     n = len(rows)
+    od = [r["odds"] for r in rows if r.get("odds") is not None]
     return {"n": n, "usable": sum(1 for r in rows if r["usable"]), "beat": sum(1 for r in rows if r["beat"]),
             "proj": round(sum(r["proj"] for r in rows) / n, 2) if n else None,
-            "act": round(sum(r["act"] for r in rows) / n, 2) if n else None}
+            "act": round(sum(r["act"] for r in rows) / n, 2) if n else None,
+            # the usable chance the tab showed (its 2022-25 rate for the slot), averaged: said vs happened
+            "said": round(sum(od) / len(od), 1) if od else None, "said_n": len(od)}
 
 
 def groups(rows):
@@ -111,6 +118,9 @@ def main():
                 x = dict(zip(F, r))
                 if x["tm"] != tm:
                     continue
+                # (Fable, patch 103) lists frozen before the reason rule changed (Week 14, 2026) carry keys at positions the
+                # page no longer shows them; grade every week on the current rule so the by-reason line isn't a mix
+                x["keys"] = [k for k in (x.get("keys") or []) if x["pos"] in KEY_POS.get(k, {x["pos"]})]
                 a = act.get(x["sid"], 0.0)
                 rows.append({**x, "run": s["run"], "act": round(a, 1), "fin": fin.get(x["sid"]), "played": x["sid"] in played,
                              "usable": x["sid"] in fin and fin[x["sid"]] <= LINE[x["pos"]], "beat": a >= x["proj"]})

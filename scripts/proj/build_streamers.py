@@ -5,23 +5,31 @@ data/streamlog/<season>-w<WW>.json (graded later by scripts/proj/stream_grade.py
 Built on the newest projection snapshot (data/projlog/<season>-w<week>.json, written by build_proj.py the same run),
 so the list, its projections and the grade all come from the same frozen numbers.
 
-Who is listed (the pick rule; graded every week, not backtested yet):
+Who is listed (the pick rule; backtested Dec 10 2026, see ODDS and scripts/backtests/streamers/):
   - this week's projection = the blend the site shows, in PPR (Sleeper + w x (ours - Sleeper), w per position from
     the snapshot; QBs ranked on 4-pt passing TDs, the 6-pt number is kept for display)
-  - healthy at the run (Sleeper status not Out / Doubtful / IR / PUP / Suspended / NA / COV / NFI), team still to play
-  - his rank at the position this week (healthy projected players only) inside the "pinch" band:
-    QB 13-28, RB 25-45, WR 30-55, TE 10-20 (BAND below)
+  - healthy (Sleeper status not Out / Doubtful / IR / PUP / Suspended / NA / COV / NFI), team still to play
+  - his rank at the position on the WHOLE week's slate (Fable R21-01): a team that has kicked off keeps its players'
+    numbers from the last snapshot before its kickoff, so Thursday's game doesn't move everyone else up; then only
+    teams still to play are listed. Band QB 13-28, RB 25-45, WR 30-55, TE 10-20 (BAND below)
   - tiers by Sleeper's owned % for the week (api.sleeper.app/players/nfl/research): 80+, 50-80, 20-50, under 20
+  - odds: how often a player at that slot of the band was a usable start in 2022-2025 (ODDS; walk-forward, our
+    projection alone, Questionable players who sat counted as misses); Questionable players x 0.75 (25% vs 33%)
 "If he sits" plays (CONT): a depth-chart starter (QB / RB / TE / each WR spot, order 1) listed Questionable,
-  Doubtful or Out at the run, and the healthy player behind him at the same spot, if the backup projects CONT_FLOOR+
-  or averaged 1.5x it in xFP in 2+ games the starter missed. Shown with what the backup did this season in games the
-  starter missed and in games they both played. Kept apart from the main list (and out of it) and graded apart.
-Reasons (keys, frozen with each run so they can be graded):
-  riser    on this week's Weekly Report role-riser list
-  usage    xFP per game over his last 3 games at or above USE_LINE (QB 17, RB 12, WR 11, TE 8)
-  usage_up last-3 xFP per game 3+ over his season's (5+ games)
-  matchup  the opponent allows a top-8 PPR points a game to his position (season, all players at the position)
-  total    his team's implied total is top 8 on the week's slate (betting line)
+  Doubtful or Out at the run, and the healthy player behind him at the same spot (WRs: the next receiver by team-wide
+  order when his own spot has none, Fable R21-04), if the backup projects CONT_FLOOR+ or averaged 1.5x it in xFP in
+  2+ games the starter missed. Shown with what the backup did this season in games the starter missed and in games
+  they both played. Kept apart from the main list (and out of it) and graded apart. Doubtful / Out first.
+Reasons (keys, frozen with each run so they can be graded). Each is shown only at the positions where both Dec 10
+backtests (ours and Fable's) leaned positive (KEY_POS). That is a way to show fewer reasons, not a test: the by-position
+cells are small (84 QBs for usage_up, 189 TEs for total) and none is clearly above zero, so the kept ones aren't proven
+either; the weekly grade (stream_grade.py, by reason key) is the real test. Pooled, each adds about 2 points of usable
+rate and three or more together about +4 (42% usable vs 30% with none):
+  riser    on this week's Weekly Report role-riser list (all positions)
+  usage    xFP per game over his last 3 games at or above USE_LINE (QB 17, RB 12, WR 11) (not TE)
+  usage_up last-3 xFP per game 3+ over his season's (5+ games) (QB, WR)
+  matchup  the opponent has allowed a top-8 PPR points a game to his position this season, raw (QB, WR)
+  total    his team's implied total is top 8 on the week's slate (betting line) (QB, WR, TE)
   legs     QB with 4+ rushing points a game this season
   i10      RB with 3+ carries inside the 10 over the last 3 weeks (Weekly Report)
 D/ST: our Schedule Edge D/ST projection (data/projlog/*-kdst.json, standard scoring), owned under 80%.
@@ -42,12 +50,20 @@ from datetime import datetime, timezone
 RAW, DATA = sys.argv[1], sys.argv[2]
 BAND = {"QB": (13, 28), "RB": (25, 45), "WR": (30, 55), "TE": (10, 20)}
 USE_LINE = {"QB": 17.0, "RB": 12.0, "WR": 11.0, "TE": 8.0}
-CONT_FLOOR = {"QB": 10.0, "RB": 6.0, "WR": 5.0, "TE": 5.0}   # a backup is listed if he projects this much, or averaged 1.5x it in xFP in 2+ games without the starter
+CONT_FLOOR = {"QB": 10.0, "RB": 6.0, "WR": 7.0, "TE": 5.0}   # a backup is listed if he projects this much, or averaged 1.5x it in xFP in 2+ games without the starter
+# WR 5 -> 7 (Fable R21-06: WR backups projected 5-7 were usable 15% of the time even with the starter out, 202 cases)
+# usable-start rate by slot of the band, 2022-2025 (Fable's sbt.py, which counts Questionable players who sat as misses;
+# the builder's bt_stream.py agrees within a point or two): (first rank, last rank, % usable)
+ODDS = {"QB": [(13, 18, 38), (19, 23, 30), (24, 28, 21)], "RB": [(25, 31, 41), (32, 38, 28), (39, 45, 22)],
+        "WR": [(30, 38, 46), (39, 47, 36), (48, 55, 29)], "TE": [(10, 13, 37), (14, 17, 32), (18, 20, 26)]}
+Q_ODDS = 0.75   # listed players who were Questionable: 25% usable vs 33% (a third of them sat)
+KEY_POS = {"riser": {"QB", "RB", "WR", "TE"}, "usage": {"QB", "RB", "WR"}, "usage_up": {"QB", "WR"}, "matchup": {"QB", "WR"},
+           "total": {"QB", "WR", "TE"}, "legs": {"QB"}, "i10": {"RB"}}
 HURT = ("Out", "Doubtful", "IR", "PUP", "Sus", "NA", "COV", "NFI")
 CONT_ST = ("Questionable", "Doubtful", "Out")
 RESEARCH = "https://api.sleeper.app/players/nfl/research/regular/{s}/{w}"
 COLS = ["sid", "n", "pos", "tm", "opp", "home", "day", "proj", "proj6", "rk", "st", "own", "start", "tier", "imp", "imp_rk",
-        "mu", "mu_rk", "xfp3", "xfps", "ppg3", "snp3", "tsh3", "rsh3", "qrush", "g", "keys"]
+        "mu", "mu_rk", "xfp3", "xfps", "ppg3", "snp3", "tsh3", "rsh3", "qrush", "g", "keys", "odds"]
 CCOLS = ["sid", "n", "pos", "tm", "opp", "home", "day", "proj", "rk", "own", "tier", "starter", "starter_sid", "starter_st",
          "n_wo", "xfp_wo", "ppg_wo", "n_w", "xfp_w", "ppg_w"]
 DCOLS = ["tm", "opp", "home", "day", "proj", "own"]
@@ -62,7 +78,16 @@ def load(p, default=None):
 
 
 def r1(x):
-    return None if x is None else round(float(x), 1)
+    """One decimal, halves rounded up (Python's round() sends 20.25 to 20.2; the page would show 20.3: Fable R21-03)."""
+    from decimal import Decimal, ROUND_HALF_UP
+    return None if x is None else float(Decimal(repr(float(x))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
+
+
+def odds_of(pos, rk, st):
+    for lo, hi, pct in ODDS.get(pos, []):
+        if lo <= rk <= hi:
+            return round(pct * Q_ODDS) if str(st or "").startswith("Questionable") else pct
+    return None
 
 
 def tier_of(own):
@@ -207,18 +232,26 @@ def main():
     own = lambda sid: (res.get(str(sid)) or {}).get("owned")
     started = lambda sid: (res.get(str(sid)) or {}).get("started")
 
-    # projections at the run: blend in PPR (QB 4-pt), healthy only, ranked within position
+    # projections: blend in PPR (QB 4-pt), healthy only, ranked within position on the WHOLE week's slate (R21-01):
+    # each team's players come from the newest snapshot (up to this run) that still had the team to play, so a team that
+    # has kicked off keeps its pre-kickoff numbers in the ranking; only teams still to play are listed below
+    src = {}
+    for sn in snaps:
+        if sn["run"] > run:
+            break
+        for t in sn["teams"]:
+            src[t] = sn
     P = {}
-    for sid, r in snap["p"].items():
+    for sid, r, t in ((sid, r, t) for t, sn in src.items() for sid, r in sn["p"].items()):
         pos, tm, stat = r[6], r[5], str(r[4] or "")
-        if pos not in BAND or not tm or tm not in teams or stat.startswith(HURT):
+        if tm != t or pos not in BAND or stat.startswith(HURT):
             continue
         w = float(blend.get(pos, 0))
         pr = r[2] + w * (r[0] - r[2]) if r[0] is not None and r[2] is not None else r[2] if r[2] is not None else r[0]
         p6 = r[3] + w * (r[1] - r[3]) if pos == "QB" and r[1] is not None and r[3] is not None else None
         if pr is None:
             continue
-        P[sid] = {"pos": pos, "tm": tm, "st": stat, "proj": pr, "proj6": p6}
+        P[sid] = {"pos": pos, "tm": tm, "st": stat, "proj": pr, "proj6": p6, "live": tm in teams}
     for pos in BAND:
         ids = sorted((s for s in P if P[s]["pos"] == pos), key=lambda s: -P[s]["proj"])
         for i, s in enumerate(ids):
@@ -235,15 +268,29 @@ def main():
         slots = {}
         for e in L:
             slots.setdefault(e[dci["slot"]], []).append(e)
-        for slot, es in slots.items():
+        for es in slots.values():   # (Gemini, patch 103) every slot in order first: the WR fallback reads the other slots
             es.sort(key=lambda e: e[dci["o"]])
+        hurt = []
+        for slot, es in slots.items():
             s0 = es[0]
             s0sid = str(s0[dci["sid"]])
             # (Gemini) the run's own Sleeper status when the snapshot has him (a cleared tag is "", not stale); else the depth chart's
             s0st = str(snap["p"][s0sid][4] or "") if s0sid in snap["p"] else str(s0[dci["inj"]] or "")
-            if not s0st.startswith(CONT_ST):
-                continue
-            bk = next((e for e in es[1:] if str(e[dci["sid"]]) in P), None)
+            if s0st.startswith(CONT_ST):
+                hurt.append((slot, es, s0, s0sid, s0st))
+        # (Gemini, patch 103) the likelier absence claims a shared backup first: Doubtful / Out before Questionable
+        hurt.sort(key=lambda h: (0 if h[4].startswith(("Doubtful", "Out")) else 1, h[2][dci["o"]]))
+        used = set()   # one card per backup, even when two WR starters fall back to the same receiver
+        wr1 = {str(x[dci["sid"]]) for k_, xs in slots.items() if k_ in ("LWR", "RWR", "SWR") for x in xs[:1]}
+        for slot, es, s0, s0sid, s0st in hurt:
+            bk = next((e for e in es[1:] if str(e[dci["sid"]]) in P and str(e[dci["sid"]]) not in used), None)
+            if not bk and slot in ("LWR", "RWR", "SWR"):
+                # (Fable R21-04) nobody projectable behind him at his own spot: the next receiver by team-wide order who
+                # isn't a starter at any WR spot
+                pool = sorted((x for k_, xs in slots.items() if k_ in ("LWR", "RWR", "SWR") for x in xs[1:]
+                               if str(x[dci["sid"]]) in P and str(x[dci["sid"]]) not in wr1 and str(x[dci["sid"]]) not in used),
+                              key=lambda x: x[dci["o"]])
+                bk = pool[0] if pool else None
             if not bk:
                 continue
             bsid = str(bk[dci["sid"]])
@@ -262,16 +309,17 @@ def main():
             xwo = mx(wo)
             if q["proj"] < CONT_FLOOR[q["pos"]] and not (len(wo) >= 2 and xwo is not None and xwo >= 1.5 * CONT_FLOOR[q["pos"]]):
                 continue
+            used.add(bsid)
             cont.append([bsid, names.get(bsid, [bk[dci["n"]]])[0], q["pos"], tm, opp.get(tm), home.get(tm), days.get(tm),
                          r1(q["proj"]), q.get("rk"), own(bsid), tier_of(own(bsid)), s0[dci["n"]], s0sid, s0st,
                          len(wo), r1(xwo), r1(mp(wo)), len(wi), r1(mx(wi)), r1(mp(wi))])
-    cont.sort(key=lambda c: -(c[7] or 0))
+    cont.sort(key=lambda c: (0 if str(c[13]).startswith(("Doubtful", "Out")) else 1, -(c[7] or 0)))   # Doubtful / Out first
     cont_ids = {c[0] for c in cont}
 
     rows = []
     for sid, q in P.items():
         lo, hi = BAND[q["pos"]]
-        if not (lo <= q["rk"] <= hi) or sid in cont_ids:
+        if not q["live"] or not (lo <= q["rk"] <= hi) or sid in cont_ids:
             continue
         nm = names.get(sid, [None])[0] or (by_sid.get(sid) or {}).get("n") or sid
         u = usage(by_sid[sid]) if sid in by_sid else {}
@@ -285,11 +333,12 @@ def main():
         if imp_rk.get(tm) is not None and imp_rk[tm] <= 8: keys.append("total")
         if pos == "QB" and (u.get("qrush") or 0) >= 4: keys.append("legs")
         if pos == "RB" and (norm(nm), tm) in i10: keys.append("i10")
+        keys = [k for k in keys if pos in KEY_POS[k]]   # only where both backtests leaned positive (not proof; see the docstring)
         rows.append([sid, nm, pos, tm, o, home.get(tm), days.get(tm), r1(q["proj"]), r1(q["proj6"]), q["rk"],
                      q["st"] or None, own(sid), started(sid), tier_of(own(sid)), r1(imp.get(tm)), imp_rk.get(tm),
                      r1(mu[pos].get(o)), mrk, r1(u.get("xfp3")), r1(u.get("xfps")), r1(u.get("ppg3")), r1(u.get("snp3")),
-                     r1(u.get("tsh3")), r1(u.get("rsh3")), r1(u.get("qrush")), u.get("g", 0), keys])
-    rows.sort(key=lambda r: (["QB", "RB", "WR", "TE"].index(r[2]), -r[7]))
+                     r1(u.get("tsh3")), r1(u.get("rsh3")), r1(u.get("qrush")), u.get("g", 0), keys, odds_of(pos, q["rk"], q["st"])])
+    rows.sort(key=lambda r: (["QB", "RB", "WR", "TE"].index(r[2]), r[9]))   # rank order (R21-03: not the rounded projection)
 
     # D/ST: our Schedule Edge projection (standard scoring) from the same run's K / D/ST snapshot when there is one
     dst = []
@@ -301,25 +350,30 @@ def main():
             o_ = own(NV_TEAM.get(tm, tm))   # owned % is keyed by Sleeper's code (LAR)
             if tm in teams and v[2] is not None and (o_ is None or o_ < 80):
                 dst.append([tm, opp.get(tm), home.get(tm), days.get(tm), r1(v[2]), o_])
-        dst.sort(key=lambda d: -d[4])
+        dst.sort(key=lambda d: (-d[4], d[0]))
         dst = dst[:10]
 
     out = {"season": season, "week": week, "run": run, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
-           "owned": bool(res), "rule": {"band": BAND, "use_line": USE_LINE, "blend": blend, "cont_floor": CONT_FLOOR},
+           "owned": bool(res), "rule": {"band": BAND, "use_line": USE_LINE, "blend": blend, "cont_floor": CONT_FLOOR, "odds": ODDS,
+                                         "q_odds": Q_ODDS, "key_pos": {k: sorted(v) for k, v in KEY_POS.items()}},
            "note": __doc__.split("\n\n")[0], "cols": COLS, "rows": rows, "ccols": CCOLS, "cont": cont, "dcols": DCOLS, "dst": dst}
     save(os.path.join(DATA, "streamers.json"), out)
 
-    # freeze this run for grading (one entry per projection run; a re-run of the same snapshot replaces it)
+    # freeze this run for grading: one entry per projection run, never rewritten (Fable R21-05: a later re-run of an old
+    # snapshot, e.g. a Tuesday run whose projections step failed, would otherwise overwrite it with post-game tiers)
     os.makedirs(os.path.join(DATA, "streamlog"), exist_ok=True)
     lp = os.path.join(DATA, "streamlog", f"{season}-w{week:02d}.json")
-    lg = load(lp) or {"season": season, "week": week, "fields": ["sid", "pos", "tm", "tier", "rk", "proj", "keys"],
-                       "cfields": ["sid", "pos", "tm", "tier", "rk", "proj", "starter_sid", "starter_st"], "snaps": []}
-    lg["snaps"] = [s for s in lg["snaps"] if s["run"] != run] + [{
-        "run": run, "teams": sorted(teams),
-        "rows": [[r[0], r[2], r[3], r[13], r[9], r[7], r[26]] for r in rows],
-        "cont": [[c[0], c[2], c[3], c[10], c[8], c[7], c[12], c[13]] for c in cont]}]
-    lg["snaps"].sort(key=lambda s: s["run"])
-    save(lp, lg)
+    lg = load(lp) or {"season": season, "week": week, "snaps": []}
+    lg["fields"] = ["sid", "pos", "tm", "tier", "rk", "proj", "keys", "odds"]
+    lg["cfields"] = ["sid", "pos", "tm", "tier", "rk", "proj", "starter_sid", "starter_st"]
+    if any(s_["run"] == run for s_ in lg["snaps"]):
+        print(f"streamers: run {run} is already frozen; the log keeps the first list")
+    else:
+        lg["snaps"].append({"run": run, "teams": sorted(teams),
+                            "rows": [[r[0], r[2], r[3], r[13], r[9], r[7], r[26], r[27]] for r in rows],
+                            "cont": [[c[0], c[2], c[3], c[10], c[8], c[7], c[12], c[13]] for c in cont]})
+        lg["snaps"].sort(key=lambda s_: s_["run"])
+        save(lp, lg)
     by = {}
     for r in rows:
         by[r[13]] = by.get(r[13], 0) + 1
