@@ -583,7 +583,8 @@
       else if (k.has('usage')) o.push(`<b>Usage:</b> ${f1(x.xfp3)} xFP a game over his last 3`);
       if (k.has('i10')) o.push('<b>Goal line:</b> 3+ carries inside the 10 over the last 3 weeks');
       if (k.has('legs')) o.push(`<b>Runs:</b> ${f1(x.qrush)} rushing points a game`);
-      if (k.has('matchup')) o.push(`<b>Matchup:</b> ${esc(TM(x.opp))} gives up the ${ord(x.mu_rk)} most PPR points to ${SM_POSN[x.pos]} (${f1(x.mu)} a game)`);
+      // raw points allowed this season (Fable R21-02): Schedule Edge adjusts for who a defense has faced and can read the other way
+      if (k.has('matchup')) o.push(`<b>Matchup:</b> ${esc(TM(x.opp))} has given up the ${ord(x.mu_rk)} most PPR points to ${SM_POSN[x.pos]} (${f1(x.mu)} a game, raw; Schedule Edge adjusts for opponents)`);
       if (k.has('total')) o.push(`<b>Team total:</b> ${f1(x.imp)}, ${ord(x.imp_rk)} highest this week`);
       return o;
     }
@@ -594,18 +595,25 @@
       if (x.pos !== 'QB' && x.tsh3 != null) a.push(`${Math.round(x.tsh3)}% of targets`);
       if (x.pos !== 'QB' && x.snp3 != null) a.push(`${Math.round(x.snp3)}% snaps`);
       if (x.imp != null && !(x.keys || []).includes('total')) a.push(`team total ${f1(x.imp)}`);
-      if (x.mu_rk != null && !(x.keys || []).includes('matchup')) a.push(`opp. ${ord(x.mu_rk)} most to ${SM_POSN[x.pos]}`);
+      if (x.mu_rk != null && !(x.keys || []).includes('matchup')) a.push(`opp. ${ord(x.mu_rk)} most PPR to ${SM_POSN[x.pos]} (raw)`);
       return a.join(' · ');
     }
+    // the usable chance for his slot of the band, 2022-25 (build_streamers.py ODDS; Questionable x 0.75)
+    function smOdds(x, nl) {
+      if (x.odds == null) return '';
+      const t = `A usable start (QB1, RB2, WR3 or TE1 finish) about ${x.odds}% of the time for players at this slot, 2022–25${/^Questionable/.test(x.st || '') ? '; Questionable players were usable less often (a third of them sat)' : ''}`;
+      return nl ? `<div class="n-mut" style="font-size:10px" title="${t}">${x.odds}% usable</div>` : `<div class="xs mute" title="${t}">${x.odds}% usable</div>`;
+    }
+    const SM_SAT = { QB: 17, RB: 50, WR: 18, TE: 37 };   // listed backups usable when the starter sat, 2022-25 (Fable's sbt.py)
     const smGame = x => `${esc(TM(x.tm))} ${x.home === false ? '@' : 'vs'} ${esc(TM(x.opp || '?'))}${x.day ? ` · ${esc(x.day)}` : ''}`;
     function smCard(x, nl) {
       const why = smWhy(x), tags = smTags(x.sid), own = x.own != null ? ` · ${Math.round(x.own)}% rostered` : '', q = x.st ? (nl ? ` <span class="n-tag t-vi">${esc(x.st)}</span>` : ` <span class="pill vi">${esc(x.st)}</span>`) : '';
       const p6 = x.pos === 'QB' && x.proj6 != null ? ` title="${f1(x.proj6)} with 6-point passing TDs"` : '';
       if (nl) return `<article class="n-panel"><div class="n-row"><div style="min-width:0"><div class="n-line">${nPos(x.pos)}${nName(x.n, x.pos)}${q}</div>
         <div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${smGame(x)}${own}</div></div>
-        <div class="n-mono" style="text-align:right;flex-shrink:0"${p6}><b class="n-acc" style="font-size:15px">${f1(x.proj)}</b><div class="n-mut" style="font-size:10px">${x.pos}${x.rk} this week</div></div></div>
+        <div class="n-mono" style="text-align:right;flex-shrink:0"${p6}><b class="n-acc" style="font-size:15px">${f1(x.proj)}</b><div class="n-mut" style="font-size:10px">${x.pos}${x.rk} this week</div>${smOdds(x, true)}</div></div>
         ${why.length ? `<div class="sm-why">${why.join('<br>')}</div>` : ''}<div class="n-mono n-mut" style="font-size:10.5px;margin-top:6px">${smFacts(x)}</div>${tags ? `<div class="sm-tags">${tags}</div>` : ''}</article>`;
-      return `<article class="card mv"><div class="top"><div><span class="nm">${esc(x.n)}</span>${q}<div class="xs mute">${esc(x.pos)} &middot; ${smGame(x)}${own}</div></div><div style="text-align:right;flex-shrink:0"${p6}><b style="font-size:16px">${f1(x.proj)}</b><div class="xs mute" title="His projected rank at his position this week">${x.pos}${x.rk}</div></div></div>
+      return `<article class="card mv"><div class="top"><div><span class="nm">${esc(x.n)}</span>${q}<div class="xs mute">${esc(x.pos)} &middot; ${smGame(x)}${own}</div></div><div style="text-align:right;flex-shrink:0"${p6}><b style="font-size:16px">${f1(x.proj)}</b><div class="xs mute" title="His projected rank at his position this week">${x.pos}${x.rk}</div>${smOdds(x, false)}</div></div>
         ${why.length ? `<div class="sm-why">${why.join('<br>')}</div>` : ''}<div class="xs mute" style="margin-top:6px">${smFacts(x)}</div>${tags ? `<div class="sm-tags">${tags}</div>` : ''}</article>`;
     }
     function smContCard(c, nl) {
@@ -616,7 +624,8 @@
       const top = nl ? `<div class="n-row"><div style="min-width:0"><div class="n-line">${nPos(c.pos)}${nName(c.n, c.pos)}</div><div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${smGame(c)}${c.own != null ? ` · ${Math.round(c.own)}% rostered` : ''}</div></div>
           <div class="n-mono" style="text-align:right;flex-shrink:0"><b class="n-acc" style="font-size:15px">${f1(c.proj)}</b><div class="n-mut" style="font-size:10px">${c.pos}${c.rk} proj.</div></div></div>`
         : `<div class="top"><div><span class="nm">${esc(c.n)}</span><div class="xs mute">${esc(c.pos)} &middot; ${smGame(c)}${c.own != null ? ` · ${Math.round(c.own)}% rostered` : ''}</div></div><div style="text-align:right;flex-shrink:0"><b style="font-size:16px">${f1(c.proj)}</b><div class="xs mute">${c.pos}${c.rk}</div></div></div>`;
-      return `<article class="${nl ? 'n-panel' : 'card mv'}">${top}<div class="sm-why">${head}. ${wo}${wi}.</div>${tags ? `<div class="sm-tags">${tags}</div>` : ''}</article>`;
+      const hist = `When starters sat in 2022–25, ${c.pos} backups like him were usable starts ${SM_SAT[c.pos]}% of the time${/^Questionable/.test(c.starter_st) ? '; a Questionable starter played about 7 times in 10' : ''}.`;
+      return `<article class="${nl ? 'n-panel' : 'card mv'}">${top}<div class="sm-why">${head}. ${wo}${wi}.</div><div class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px;margin-top:6px">${hist}</div>${tags ? `<div class="sm-tags">${tags}</div>` : ''}</article>`;
     }
     function smRecap(nl) {
       const sc = SM.sc, mut = nl ? 'n-hint' : 'hint';
@@ -627,9 +636,9 @@
       const miss = P.filter(p => !p.usable).sort((a, b) => (a.act - a.proj) - (b.act - b.proj)).slice(0, 4).map(p => `${esc(p.n)} ${f1(p.act)} (proj. ${f1(p.proj)})`).join(', ');
       const S = sc.seasons && sc.seasons[String(w.season)], ss = S && S.summary.all, c = w.cont, csat = c && c.sat;
       const tierTxt = (S ? S.summary : w.summary).tier || {}, tl = SM_TIERS.filter(([t]) => tierTxt[t] && tierTxt[t].n).map(([t]) => `${{ a: '50–80%', b: '20–50%', c: 'under 20%', hi: '80%+', na: '% not posted' }[t]}: ${tierTxt[t].usable} of ${tierTxt[t].n}`).join(' · ');
-      return `<p class="${mut}" style="margin-top:6px"><b>Week ${w.week}:</b> ${s.usable} of ${s.n} listed players (${pc(s.usable, s.n)}) were usable starts, meaning a QB1, RB2, WR3 or TE1 finish (top 12 / 24 / 36 / 12 in PPR). They averaged ${f1(s.act)} points against ${f1(s.proj)} projected.${csat && csat.n ? ` "If he sits" plays whose starter did sit: ${csat.usable} of ${csat.n}.` : ''}</p>
+      return `<p class="${mut}" style="margin-top:6px"><b>Week ${w.week}:</b> ${s.usable} of ${s.n} listed players (${pc(s.usable, s.n)}) were usable starts, meaning a QB1, RB2, WR3 or TE1 finish (top 12 / 24 / 36 / 12 in PPR)${s.said != null ? `; the cards said about ${Math.round(s.said)}%` : ''}. They averaged ${f1(s.act)} points against ${f1(s.proj)} projected.${csat && csat.n ? ` "If he sits" plays whose starter did sit: ${csat.usable} of ${csat.n}.` : ''}</p>
         ${hits ? `<p class="${mut}"><b>Hits:</b> ${hits}.</p>` : ''}${miss ? `<p class="${mut}"><b>Misses:</b> ${miss}.</p>` : ''}
-        ${ss && S.weeks.length > 1 ? `<p class="${mut}"><b>Season so far</b> (Weeks ${S.weeks[0]}–${S.weeks[S.weeks.length - 1]}): ${ss.usable} of ${ss.n} usable (${pc(ss.usable, ss.n)}).</p>` : ''}
+        ${ss && S.weeks.length > 1 ? `<p class="${mut}"><b>Season so far</b> (Weeks ${S.weeks[0]}–${S.weeks[S.weeks.length - 1]}): ${ss.usable} of ${ss.n} usable (${pc(ss.usable, ss.n)})${ss.said != null ? `; the cards said about ${Math.round(ss.said)}%` : ''}.</p>` : ''}
         ${tl ? `<p class="${mut}">By how widely rostered${S && S.weeks.length > 1 ? ' (season)' : ''}: ${tl}.</p>` : ''}`;
     }
     function streamers(nl) {
@@ -648,20 +657,22 @@
       const ctl = `<div class="sm-ctl">${seg('data-smpos', SM.pos, [['ALL', 'All'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE']])}${synced ? seg('data-small', SM.all ? 'all' : 'open', [['open', 'Free or yours'], ['all', 'Everyone']]) : ''}</div>`;
       const lgNote = SM.lg === null || SM.lgBusy ? ' Checking your leagues…' : synced ? ` Tags: each league saved here (${SM.lg.map(l => esc(l.n)).join(', ')}): Free, Yours or Taken.${SM.all ? '' : ' Showing players free or yours in at least one.'}` : ' Sync a league in the hub to tag who\'s free.';
       let body = '';
-      SM_TIERS.forEach(([t, title]) => { const L = rows.filter(x => x.tier === t); if (L.length) body += `${H(title, `${L.length} player${L.length === 1 ? '' : 's'}`)}<div class="${cardCls}">${L.map(x => smCard(x, nl)).join('')}</div>`; });
+      const qLast = (a, b) => (/^Questionable/.test(a.st || '') - /^Questionable/.test(b.st || '')) || (['QB', 'RB', 'WR', 'TE'].indexOf(a.pos) - ['QB', 'RB', 'WR', 'TE'].indexOf(b.pos)) || (a.rk - b.rk);
+      SM_TIERS.forEach(([t, title]) => { const L = rows.filter(x => x.tier === t).sort(qLast); if (L.length) body += `${H(title, `${L.length} player${L.length === 1 ? '' : 's'}`)}<div class="${cardCls}">${L.map(x => smCard(x, nl)).join('')}</div>`; });
       if (!body) { const taken = R.some(x => SM.pos === 'ALL' || x.pos === SM.pos) && synced && !SM.all;
         body = `<div class="${nl ? 'n-empty' : 'empty'}">${!R.length ? 'No players in the pinch range this week.' : taken ? `Every ${SM.pos === 'ALL' ? '' : SM.pos + ' '}streamer this week is on someone else's roster in all your leagues. <button type="button" class="${nl ? 'n-link' : 'more'}" data-small="all">Show everyone</button>` : 'Nobody on the list matches the filter.'}</div>`; }
-      const contH = cont.length ? `${H('If he sits', `${cont.length} backup${cont.length === 1 ? '' : 's'}`)}<p class="${nl ? 'n-hint' : 'hint'}">A starter is Questionable, Doubtful or Out; this is who plays his spot on the depth chart. Check Sunday's inactives before you start one.</p><div class="${cardCls}">${cont.map(c => smContCard(c, nl)).join('')}</div>` : '';
+      const contH = cont.length ? `${H('If he sits', `${cont.length} backup${cont.length === 1 ? '' : 's'}`)}<p class="${nl ? 'n-hint' : 'hint'}">A starter is Questionable, Doubtful or Out; this is who plays his spot on the depth chart. In 2022–25 these paid off for RBs and TEs when the starter sat, rarely for WRs and QBs, and a Questionable starter usually played. Check Sunday's inactives before you start one.</p><div class="${cardCls}">${cont.map(c => smContCard(c, nl)).join('')}</div>` : '';
       const defOk = !synced || SM.lg.some(l => l.def), dl = D.filter(x => SM.all || !synced || SM.lg.filter(l => l.def).some(l => !l.t.has(smDefId(x.tm))));
       const dstH = defOk && dl.length && (SM.pos === 'ALL') ? `${H('D/ST', 'our Schedule Edge projection, standard scoring')}<div class="${nl ? 'n-list' : ''}" style="margin-top:6px">${dl.map(x => `<div class="${nl ? 'n-row' : 'kv'}" style="align-items:center;padding:6px 0"><div style="min-width:0"><b>${esc(TM(x.tm))} D/ST</b> <span class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px">${x.home === false ? '@' : 'vs'} ${esc(TM(x.opp || '?'))}${x.day ? ' · ' + esc(x.day) : ''}${x.own != null ? ` · ${Math.round(x.own)}% rostered` : ''}</span>${synced ? `<div class="sm-tags" style="margin-top:4px">${smTags(smDefId(x.tm), true)}</div>` : ''}</div><b class="${nl ? 'n-mono n-acc' : ''}">${f1(x.proj)}</b></div>`).join('')}</div>` : '';
       const how = `<details class="${nl ? 'n-fold' : 'how'}"><summary>How the list is built and graded</summary><div class="${nl ? 'n-hint' : 'hint'}" style="margin:0 0 6px">
-        <p><b>Who's listed:</b> every healthy player whose projection this week (ours blended with Sleeper's, the same as Stats → Projections, in PPR) ranks QB13–28, RB25–45, WR30–55 or TE10–20. That's the range you start in a pinch: not a weekly starter, not a dart throw. Players listed Out, Doubtful or on IR are left off. Grouped by Sleeper's rostered % for the week, then by projection.</p>
-        <p><b>Reasons</b> show only when they apply: a role riser on this report; usage (xFP a game over his last 3: QB 17+, RB 12+, WR 11+, TE 8+) or usage up 3+ on his season; an opponent in the top 8 for PPR points allowed to his position this season; a team total in the top 8 from the betting line; a QB with 4+ rushing points a game; an RB with 3+ carries inside the 10 over the last 3 weeks.</p>
-        <p><b>If he sits:</b> backups behind a depth-chart starter listed Questionable, Doubtful or Out, if the backup projects about a flex-level number or did in games without him (2+). Graded apart, split by whether the starter sat.</p>
-        <p><b>Graded every week:</b> each run's list is frozen, and each team is graded from its last list before kickoff. A usable start is a QB1, RB2, WR3 or TE1 finish in PPR. The pick rule and the reasons are new (December 2026): they haven't been tested on past seasons yet, so read the record at the top as it builds.</p>
+        <p><b>Who's listed:</b> every healthy player whose projection this week (ours blended with Sleeper's, the same as Stats → Projections, in PPR) ranks QB13–28, RB25–45, WR30–55 or TE10–20 on the whole week's slate (a team that has played keeps its pre-game numbers, so Thursday's game doesn't move the range). Players listed Out, Doubtful or on IR are left off. Grouped by Sleeper's rostered % for the week; Questionable players last in each group.</p>
+        <p><b>Tested on 2022–25</b> (our projection built only from earlier seasons, without Sleeper's half of the blend): 1 listed player in 3 was a usable start, a QB1, RB2, WR3 or TE1 finish (QB 30%, RB 30%, WR 37%, TE 32%), steady every season. Players projected above the range were usable 5 to 6 times in 10, the same number of ranks below it 1 to 2 in 10. Each card's "% usable" is the rate for its slot of the range: about 4 in 10 at the top, 2 to 3 in 10 at the bottom. Questionable players were usable 25% of the time against 33% (a third of them sat), so their % is cut by a quarter.</p>
+        <p><b>Reasons</b> show only at positions where both tests leaned their way (small samples, none clearly above zero, so this trims the list rather than proving the ones kept; the weekly record below is the real test): a role riser on this report; usage (xFP a game over his last 3: QB 17+, RB 12+, WR 11+; RBs most); usage up 3+ on his season (QB, WR); an opponent in the top 8 for raw PPR points allowed to his position this season (QB, WR); a team total in the top 8 from the betting line (QB, WR, TE); a QB with 4+ rushing points a game; an RB with 3+ carries inside the 10 over the last 3 weeks. Each adds about 2 points of usable rate beyond the projection, and none is strong on its own: the projection already uses usage, the line and the schedule. Together they count: three or more reasons were usable 42% of the time, none 30%.</p>
+        <p><b>If he sits:</b> backups behind a depth-chart starter listed Questionable, Doubtful or Out (WRs: the next receiver up if his own spot has nobody), if the backup projects about a flex-level number (QB 10, RB 6, WR 7, TE 5) or averaged 1.5 times that in 2+ games without him. Doubtful and Out first. In 2022–25, when the starter sat, these backups were usable starts RB 50%, TE 37%, WR 18%, QB 17% of the time; a Questionable starter played about 7 times in 10, and then the backup was usable 15%. Graded apart, split by whether the starter sat.</p>
+        <p><b>Graded every week:</b> each run's list is frozen, and each team is graded from its last list before kickoff. The record at the top builds from Week 14, 2026, with the "% usable" the cards showed set against what happened.</p>
         </div></details>`;
       const top = `<div class="${nl ? 'n-hrow' : ''}"><h2 class="${nl ? 'n-h2' : ''}">Week ${d.week} streamers</h2><span class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px">${when ? 'updated ' + esc(when) : ''}</span></div>
-        <p class="${nl ? 'n-hint' : 'hint'}">Players you could start in a pinch: projected QB13–28, RB25–45, WR30–55 or TE10–20 this week (PPR).${lgNote}${wkNote}</p>${ctl}`;
+        <p class="${nl ? 'n-hint' : 'hint'}">Players you could start in a pinch: projected QB13–28, RB25–45, WR30–55 or TE10–20 this week (PPR). "% usable" = how often players at that slot were usable starts in 2022–25, about 1 in 3 overall.${lgNote}${wkNote}</p>${ctl}`;
       const recap = `<div class="${nl ? 'n-panel' : 'banner'}" style="margin-top:10px">${smRecap(nl)}</div>`;
       return nl ? `<section class="n-card">${top}${recap}${body}${contH}${dstH}${how}</section>` : `<section class="card">${top}${recap}${body}${contH}${dstH}${how}</section>`;
     }

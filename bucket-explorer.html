@@ -149,7 +149,7 @@
     html.nl :is(#wrmQ, #mxQ, #wrmYlo, #wrmYhi, #mxYlo, #mxYhi, #wrcYear, #wrcTier, #cmpA, #cmpB, #cmpC, #cmpD) { min-height: 44px; border-radius: 12px; }
     html.nl :is(#cmpMktFmt) { min-height: 36px; }
     html.nl :is(#wrmYreset, #mxYreset) { min-height: 44px; padding: 0 6px; }
-    html.nl label:has(> :is(#wrmCompact, #mxCompact, #mxTiny, #cmpMkt)) { min-height: 44px; }
+    html.nl label:has(> :is(#wrmCompact, #mxCompact, #mxTiny, #mxMine, #cmpMkt)) { min-height: 44px; }
     html.nl #wrmOut details > summary, html.nl #legacyMatrixDetails > summary { min-height: 44px; display: flex; align-items: center; }
     html.nl #wrmOut details > summary::after { content: '▾'; margin-left: 6px; font-size: 10px; opacity: .7; }
     html.nl #wrmOut details[open] > summary::after { content: '▴'; }
@@ -4054,6 +4054,7 @@
             <span>to</span><label for="mxYhi" class="sr-only">Latest draft class</label><select id="mxYhi" class="rounded-md border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-1 py-1 text-xs font-bold" ${MX.pos === 'WR_RAW' ? 'disabled' : ''}>${yOpts(yHi)}</select>
             ${yr ? '<button type="button" id="mxYreset" class="font-bold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer">All years</button>' : ''}</span>
           <label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer"><input id="mxTiny" type="checkbox" class="accent-sky-600" ${MX.hideTiny ? 'checked' : ''}> Hide empty / tiny (n&lt;5)</label>
+          ${LEAGUE && MX.pos !== 'WR_RAW' ? `<label class="inline-flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 cursor-pointer" title="Only buckets holding one of your current players (named under the bucket)"><input id="mxMine" type="checkbox" class="accent-sky-600" ${MX.mine ? 'checked' : ''}> My roster</label>` : ''}
           <span id="mxCount" class="text-[11px] text-slate-500"></span>
         </div>`;
       const cb = document.getElementById('mxCompact'); if (cb) cb.checked = MX.compact;

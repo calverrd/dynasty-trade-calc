@@ -123,6 +123,8 @@ Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and
 | `wr-model.yml` (Prospect Models) | daily 12:41; the big board refreshes Mondays or on a manual run | `fetch_board.py`, `sync_boards.py`, `wr_model.py`, `rbte_model.py`, `qb_model.py`, `b2s_proj.py` | `data/predraft-{wr,rb,te,qb,b2s}.json`, the four `data/*-board.json`, `data/board-consensus.json` |
 | `stats-refresh.yml` (Tuesday refresh) | Jan and Sep–Dec: Tue 14:47, 16:11, 20:13 and Wed 13:13 (the Wednesday run allows a stale week) | `fetch_nflverse.py`, `build_stats.py`, `weekly_state.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py`, the projections steps below, `build_report.py`, then `write_column.py` only after a new edition | `data/stats`, `data/reports`, the rookie tabs + `ppg.json` / `signals.json` / `bf.json` / `data/player-context.json` / `data/refresh-state.json` (only if their gate passed), and the projections outputs |
 | `proj-refresh.yml` (Weekly projections) | Jan and Sep–Dec: Thu 14:23, Sat 15:23, Sun 15:07 | `scripts/proj/build_proj.py`, `build_lines.py`, `kdst_log.py`, `scorecard.py`, `scripts/y2/y2_model.py`, `y2_stage2.py`, `log_y2.py` | `data/proj.json`, `data/lines.json`, `data/lines-log.csv`, `data/projlog`, `data/proj-scorecard.json`, `data/kdst-scorecard.json`, `data/rookie-y2.json`, `data/y2-log` |
+| `playoff-backtest.yml` (Backtest playoff odds) | manual only | `scripts/backtests/playoff_odds/playoff_odds_backtest.py` on the built-in leagues' past seasons (Sleeper) | nothing: pooled Brier scores in the run log |
+| `sleeper-archive.yml` (Archive Sleeper projections) | manual only (seasons input, default 2022–2025) | `scripts/backtests/sleeper_archive.py`: Sleeper's archived weekly projections, QB / RB / WR / TE / K / DEF | `data/archive/sleeper-proj-<season>.csv.gz` (for backtests of the real blend; a season with a failed week isn't written) |
 | `pred-log.yml` (Prediction log) | Jan and Sep–Dec: Wed 03:13 (Tue 9:13pm Central), plus manual | `scripts/log/page_log.mjs` (the live page, headless, in each built-in league; then every tab in both looks) | `data/pred-log` only; the run fails if the page check finds `${`, NaN, undefined, [object Object] or a page error |
 | `snapshot-class.yml` | the 1st of every month 13:37, plus Mondays Apr–Jun | `scripts/snapshot_class.py` (repo files only) | `data/snapshots` |
 | `backup.yml` | Sunday 07:23 | `git bundle` of every commit | nothing: a downloadable artifact |
@@ -323,17 +325,39 @@ different filter, and it silently looks like a worse model rather than a wrong t
   is in Fable's round-5 brief. Local check on Week 13 (backfilled from the projlog snapshots with today's depth chart
   and made-up owned %, test only): 21 of 70 usable, 8.4 points against 8.4 projected. No JJ or other outside source is
   named anywhere on the page.
+- **Fable round 5 (Dec 10, patch 103).** Streamers backtested (scripts/backtests/streamers/, two scripts that agree):
+  1 listed player in 3 usable (QB 30, RB 30, WR 37, TE 32%), above the band 53–62%, below 9–19%; projections on
+  target. Changes: whole-slate ranks (R21-01: a team that has kicked off keeps its pre-kickoff numbers, so Thursday
+  doesn't shift the band; only teams still to play are listed); each card shows its slot's usable rate (ODDS;
+  Questionable × 0.75, sorted last); reasons only at positions where both backtests leaned positive (KEY_POS: a trim, not a test; the cells are small, none clearly above zero, so the kept ones aren't proven either, and the weekly grade by reason key is the test; stream_grade applies the current KEY_POS to older frozen lists so the by-reason line uses one rule); the
+  matchup reason says it's raw points allowed (R21-02; Schedule Edge adjusts for opponents and can disagree); rank
+  order and half-up rounding (R21-03); WR backups fall back to the next receiver by team-wide order (R21-04); a frozen
+  streamlog entry is never rewritten (R21-05); WR If-he-sits floor 5 → 7, Doubtful / Out first, per-position history
+  on each backup card (R21-06); stream_grade adds "said" (the shown % averaged) beside the usable count.
+  Brief 22: K / D/ST in search (R22-01; open Projections K or Schedule Edge D/ST); Profile Buckets' My roster box drawn
+  (R22-02); pick editor 44 px (R22-03); the two game counts labelled (snap vs touch, R22-04); Ours "—" when a row is
+  zeroed for injury (R22-05); prediction log keeps untagged players and each league's free agents, playoff rows are
+  roster number and odds only, grading plan restated (R22-06, R22-07; today's file scrubbed); "Pay" amber-700 (R22-08).
+  Labs: start / sit divisors refit on 430,299 pairs (scripts/backtests/startsit/: 9.6 / 9.6 / 9.8, was 10.5 / 9.75 /
+  9.25) (only the same-position move is outside season-to-season noise; Matchups' footnote now quotes the new bins); the Weekly Report odds + role score stays TE-only (RB gains only on 2021+ splits, the 2019–25 range includes
+  zero; WR nothing); the playoff-odds backtest (run in the browser on 10 finished seasons: Brier skill over a records-only read, Playoffs +5.6%, Bye +7.1%, Title −0.1%; leagues without divisions +15%; division quotas not modelled, so those 4 seasons aren't a fair test; the card and the report card now say Title has no edge) is committed with a manual workflow for its Python twin (the sandbox can't reach Sleeper), and so is an archive of Sleeper's past weekly projections (sleeper-archive.yml), so a sandbox backtest can use the real blend.
+  Pick odds (Dec 9 flag): closed, the table reproduces on its own definitions.
 - **Prediction log (Dec 10, patch 101; graded later).** `pred-log.yml` freezes each Tuesday night what the site said
   before that week's games, in data/pred-log/<date>.json (leagues L1..L4 with their format; rosters by number; no
-  names or ids). How to grade each part, once there are enough weeks:
+  names or ids; playoff rows are roster number and odds only, Fable R22-07). How to grade each part, once there are
+  enough weeks (Fable R22-06: everything each comparison needs is logged from the second file on):
   - Strategy tags (C: / R: with the rule key): C: against the player's points over the rest of the season, R: against
-    his KTC value about a year later, each rule against untagged players of the same position and value (the
-    "R:BUY?" rule is the one with no history: grade it first).
-  - Waiver top 10s: each mode's picks against the same week's other free agents, on rest-of-season points (balanced,
-    compete) and value a year later (rebuild); Trending and Usage the same way.
+    his KTC value about a year later, each rule against the untagged players logged beside it ("hold": same position,
+    value and the two ranks). Grade each player once, at his first appearance with that tag: the same players repeat
+    every week and would make the sample look ten times its size. The "R:BUY?" rule has no history: grade it first.
+  - Waiver top 10s: each mode's picks against the rest of that day's logged free agents ("free", same league), on
+    rest-of-season points (balanced, compete) and value a year later (rebuild); Trending and Usage the same way.
   - Playoff odds: Brier score of playoffs / bye / title per roster against what happened, against a records-only
-    baseline (same record, same games left).
-  - Pick values: each pick's value against the player taken with it, at the next Year 2–3 odds reading.
+    baseline rebuilt from Sleeper's matchups (same record, same games left). Weeks with one game left are nearly all
+    0 or 100 and say little; weight the earlier weeks. Odds are logged to one decimal from the unrounded simulation (from the second file on), so ">99%" isn't stored as 100.
+  - Pick values: one scale, value against later value: the pick's logged value against the drafted player's KTC value
+    one and two years after the draft (a value can't be set against a Year 2–3 hit probability).
+  The first file (2026-12-10) predates the hold / free lists and had its playoff rows trimmed the same day.
   The page check (every tab, both looks) is the other half: a red run means a visible ${, NaN, undefined or
   [object Object], or a page error. The changelog sections carry data-pagecheck="skip" (their text names fixed NaN
   bugs).

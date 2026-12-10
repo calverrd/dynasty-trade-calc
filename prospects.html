@@ -34,6 +34,8 @@
        (a Board | Tier track records switch), "How to read this" starts closed, 44px controls, and on phones each table
        row becomes a card (CSS only, so the pick editor and the player lists work as before). ---- */
     html.nl body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    /* (Fable R22-03) the pick editor's controls at 44 px on phones */
+    html.nl :is(input[data-pk="num"], input[data-pk="range"], button[data-pk="reset"], button[data-pk="done"]) { min-height: 44px; }
     html.nl header > p:not(#prNlSub) { display: none; }
     html.nl main[data-prsub="board"] > section:nth-of-type(1), html.nl main[data-prsub="tiers"] > section:nth-of-type(2) { display: none; }
     html.nl [role="group"][aria-label="Position"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; border-radius: 12px; }
