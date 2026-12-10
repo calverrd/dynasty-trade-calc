@@ -148,6 +148,7 @@ What each file holds:
 | `depth.json`, `draft_latest.json` | same workflow | RB depth charts and injuries; nflverse draft picks |
 | `ppg.json`, `signals.json`, `bf.json`, rookie-tab `DATA` | the Tuesday refresh (`stats-refresh.yml`); `rookie-refresh.yml` is manual only now; both via `scripts/refresh/refresh_rookies.py` | Veteran PPG, rookie signals, buckets |
 | `data/player-context.json` | `scripts/build_context.py`: after the Tuesday rookie refresh, and daily in `update-ktc.yml` (after the FC cache and KTC) | Slim copy of the three rookie tabs' `DATA` (`fields` + one array per row) plus veteran ages (`vets`, `"POS|normname": age`). Ages use the hub's order: FantasyCalc `maybeAge` (from `data/fc/fc-sf-ppr1-none.json`) first, then `ktc.json`, so both pages put a player in the same age band (Nov 25: 306 FC, 43 KTC). ~100 KB, 29 KB gzipped. Read by the comparison tool instead of the rookie pages (~1.4 MB). |
+| `data/streamers.json`, `data/streamlog/<season>-w<week>.json`, `data/stream-scorecard.json` | `scripts/proj/build_streamers.py` + `stream_grade.py`, in `proj-refresh.yml` (after the projections) and `stats-refresh.yml` (after the Weekly Report) | Weekly Report → Streamers: the pinch-start list for the coming week (from the newest projection snapshot), every run's list frozen for grading, and the weekly grade (usable start = QB1 / RB2 / WR3 / TE1 finish) |
 | `data/age-curves.json` | by hand (static; rebuild only if the nflverse study is rerun) | `sell.table` (next-season 12+ odds by position / age band / above-median PPG, cells `[hits, players]`) and `ageCurves.table` (next-season PPG retention by age). One copy, read by `index.html` (SELL badges, team timeline) and `bucket-explorer.html` (comparison). |
 | `data/predraft_*` | `build-predraft-data.yml` (manual; discover or build mode) | Pre-draft prospect dataset |
 | (run summary only) | `backtest-market.yml` (manual; inputs first_class, last_class, min_gap, min_value) | CHEAP/PRICEY backtest against DynastyProcess history. Never commits. |
@@ -309,6 +310,19 @@ different filter, and it silently looks like a worse model rather than a wrong t
   "Year 2 odds" in about 50 places); R19-12 glossary wording (offer check banners, "more than 20", Schedule Edge
   2016–2025); R19-13 top_down_test names teams_missing. The take-it legend now says value counts about 0.3 points per
   1% inside the fair range. R19-11, Devon "everywhere": injMark() puts the card's injury chip on Trade Chart (table, phone list, tier grid), calculator, League roster and Stats rows, from depth.json (inj: every position's Out / Doubtful / IR / PUP; out: long-term). Rows leave Questionable out: the daily file has it for RBs only, so it would show for some positions and not others; the card and Scout still show it.
+- **Streamers (Dec 10, patch 102; Devon: "a list of players that you could possibly start in a pinch … across any of
+  the leagues that are synced … a small tag that says if they are available or taken").** Weekly Report → Streamers.
+  build_streamers.py: healthy players projected QB13–28, RB25–45, WR30–55, TE10–20 (PPR blend from the newest projlog
+  snapshot), tiers by Sleeper's owned % (api.sleeper.app/players/nfl/research/regular/<season>/<week>), reason keys
+  (riser, usage, usage_up, matchup, total, legs, i10; thresholds in the script's docstring), "If he sits" backups behind
+  Q / D / Out depth-chart starters (with their no-starter games), D/ST from the K / D/ST snapshot. The page reads the
+  leagues saved in the browser (dtv_hub_leagues_v2) and asks Sleeper who rosters what: Free / Yours / Taken per league;
+  nothing about the leagues is written to the repo. stream_grade.py grades each team from its last list before kickoff:
+  usable = QB1 / RB2 / WR3 / TE1 finish (PPR), beat = scored at least the projection; by tier, position and reason key;
+  "If he sits" split by whether the starter sat. Untested on past seasons: the backtest of the pick rule and each reason
+  is in Fable's round-5 brief. Local check on Week 13 (backfilled from the projlog snapshots with today's depth chart
+  and made-up owned %, test only): 21 of 70 usable, 8.4 points against 8.4 projected. No JJ or other outside source is
+  named anywhere on the page.
 - **Prediction log (Dec 10, patch 101; graded later).** `pred-log.yml` freezes each Tuesday night what the site said
   before that week's games, in data/pred-log/<date>.json (leagues L1..L4 with their format; rosters by number; no
   names or ids). How to grade each part, once there are enough weeks:

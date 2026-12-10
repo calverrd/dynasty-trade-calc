@@ -92,11 +92,11 @@
     html.nl .seg { border-color:var(--nl-line); border-radius:12px; background:var(--nl-panel); }
     html.nl .seg button { min-height:44px; padding:0 12px; background:transparent; font-weight:600; }
     html.nl .seg button[aria-pressed="true"] { background:#2563eb; color:#fff; }
-    html.nl #jump { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:4px; padding:4px; margin-top:12px !important; border-radius:12px; background:var(--nl-tab); }
+    html.nl #jump { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:4px; padding:4px; margin-top:12px !important; border-radius:12px; background:var(--nl-tab); }
     html.nl #jump[hidden] { display:none; }
     html.nl #jump button { min-height:44px; padding:0 2px; border:0; border-radius:8px; background:transparent; color:var(--nl-mut); font-size:11.5px; font-weight:600; }
     html.nl #jump button[aria-selected="true"] { background:#2563eb; color:#fff; }
-    @media (max-width:380px) { html.nl #jump button { font-size:10.5px; letter-spacing:-.01em; white-space:nowrap; } }   /* in the hub on a phone the frame is ~340px wide */
+    @media (max-width:380px) { html.nl #jump button { font-size:10.5px; letter-spacing:-.01em; line-height:1.15; white-space:normal; } }   /* in the hub on a phone the frame is ~340px wide; five tabs, so a long label wraps */
     html.nl .n-mono, html.nl .n-tbl td { font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,monospace; font-variant-numeric:tabular-nums; }
     html.nl .n-mut { color:var(--nl-mut); }
     html.nl .n-card, html.nl #app .card { background:var(--nl-card); border:1px solid var(--nl-line); border-radius:16px; box-shadow:var(--nl-shadow); padding:14px; margin-top:12px; }
@@ -195,6 +195,22 @@
     html.nl #ownSeg button { min-width:44px; min-height:44px; }   /* standalone / not synced: no roster filter; no editions: no empty picker */
     html.nl #app .card details.how p { font-size:11.5px; color:var(--nl-mut); line-height:1.55; }
     html.nl #app .card details.how strong { color:var(--nl-ink); }
+    /* ---- Streamers tab (Dec 10): both looks. League tags: free (green), yours (blue), taken (grey) ---- */
+    .sm-tags { display:flex; flex-wrap:wrap; gap:4px; margin-top:8px; }
+    .sm-lg { display:inline-block; font-size:10px; font-weight:700; padding:1px 6px; border-radius:6px; white-space:nowrap; border:1px solid var(--line); color:var(--mute); }
+    .sm-lg.fa { background:var(--upbg); color:var(--up); border-color:transparent; }
+    .sm-lg.me { background:#2563eb; color:#fff; border-color:#2563eb; }
+    html.nl .sm-lg { border-color:var(--nl-line); color:var(--nl-mut); }
+    html.nl .sm-lg.fa { background:rgba(16,185,129,.15); color:#047857; border-color:transparent; } html.nl.dark .sm-lg.fa { color:#6ee7b7; }
+    html.nl .sm-lg.me { background:#2563eb; color:#fff; border-color:#2563eb; }
+    .sm-h { display:flex; align-items:baseline; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-top:14px; }
+    .sm-h h3 { font-size:13px; font-weight:800; margin:0; }
+    .sm-ctl { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:10px; }
+    .sm-why { margin-top:6px; font-size:12px; line-height:1.45; } .sm-why b { font-weight:700; }
+    html.nl .sm-why { font-size:11.5px; }
+    .sm-rec li + li { margin-top:4px; } .sm-rec ul { margin:6px 0 0; padding-left:18px; font-size:12px; }
+    html.nl .sm-rec ul { font-size:11.5px; color:var(--nl-mut); }
+    html.nl .sm-ctl .n-tog button { min-width:44px; }
   </style>
 </head>
 <body>
@@ -259,6 +275,7 @@
         Object.entries(LEAGUE.aliases || {}).forEach(([a, b]) => { const ka = a.replace(/[^a-z]/g, ''), kb = b.replace(/[^a-z]/g, ''); if (OWNKEY[kb] && !OWNKEY[ka]) OWNKEY[ka] = OWNKEY[kb]; else if (OWNKEY[ka] && !OWNKEY[kb]) OWNKEY[kb] = OWNKEY[ka]; });
       }
       $('#ownSeg').hidden = !LEAGUE;
+      smLeagues();
       if (!LEAGUE) st.own = 'all';
       render();
     }
@@ -365,7 +382,7 @@
     // the method folded at the bottom. Only under html.nl; Classic renders exactly as before. Names open the hub's player
     // card (dtc-open-player) when the report is embedded; standalone they are plain text. ----
     const NLON = () => document.documentElement.classList.contains('nl'), EMB = window.parent !== window;
-    const NL_TABS = [['summary', 'Summary'], ['movers', 'Movers'], ['workload', 'Workload'], ['odds', 'Odds & Teams']];
+    const NL_TABS = [['summary', 'Summary'], ['stream', 'Streamers'], ['movers', 'Movers'], ['workload', 'Workload'], ['odds', 'Odds & Teams']];
     st.tab = (() => { try { const t = localStorage.getItem('dtc_rptsub'); return NL_TABS.some(x => x[0] === t) ? t : 'summary'; } catch (e) { return 'summary'; } })();
     st.mv = 'up'; st.hc = 'hot'; st.sc = 'i10';
     const N_TAG = { UPGRADE: 't-up', BUY: 't-up', DOWNGRADE: 't-dn', DROP: 't-dn', OUT: 't-dn', SELL: 't-dn', 'SELL-LEAN': 't-dn', 'SELL HIGH': 't-am', WATCH: 't-am', 'WAIT A GAME': 't-am', HOLD: '', INJURY: 't-vi' };
@@ -502,11 +519,158 @@
       }
       return h || '<section class="n-card"><div class="n-empty">No odds or team trends in this edition.</div></section>';
     }
+
+    // ---- Streamers (Dec 10): players to start in a pinch this week, from data/streamers.json (scripts/proj/
+    // build_streamers.py, every projections run) and graded in data/stream-scorecard.json (stream_grade.py). Always the
+    // coming week, whichever edition is picked. Each card gets a tag for every league saved in this browser (the hub's
+    // list): Free / Yours / Taken, read live from Sleeper. Nothing about the leagues is stored anywhere but here. ----
+    const SM = { d: null, sc: null, err: '', loading: false, lg: null, lgKey: null, lgBusy: false, pos: 'ALL', all: false };
+    const SM_TIERS = [['a', 'Rostered in 50–80% of Sleeper leagues'], ['b', 'Rostered in 20–50%'], ['c', 'Rostered in under 20%'], ['hi', 'Rostered in 80%+ (likely taken: check your bench)'], ['na', 'Rostered % not posted']];
+    const SM_POSN = { QB: 'QBs', RB: 'RBs', WR: 'WRs', TE: 'TEs' }, SM_LINE = { QB: 'QB1', RB: 'RB2', WR: 'WR3', TE: 'TE1' };
+    const ord = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'));
+    const smObj = (cols, r) => Object.fromEntries(cols.map((c, i) => [c, r[i]]));
+    async function smLoad() {
+      if (SM.loading || SM.d) return;
+      SM.loading = true;
+      try { SM.d = await getJSON('./data/streamers.json'); if (!SM.d || !Array.isArray(SM.d.rows)) throw new Error('not in the expected shape'); } catch (e) { SM.d = null; SM.err = e.message; }
+      try { SM.sc = await getJSON('./data/stream-scorecard.json'); } catch (e) { SM.sc = null; }
+      SM.loading = false;
+      if (ED) render();
+      smLeagues();
+    }
+    // a short name for a league tag: the saved name if it's short, else without filler words
+    function smShort(n) {
+      n = String(n || '').trim(); if (n.length <= 14) return n || 'League';
+      const s = n.split(/\s+/).filter(w => !/^(the|of|a|an|league|dynasty\w*|fantasy|football|ff)$/i.test(w)).join(' ');
+      return s && s.length <= 14 ? s : (s || n).slice(0, 13) + '…';
+    }
+    // every league saved in this browser (the hub's list): who rosters what, from Sleeper (10-minute cache this session)
+    async function smLeagues() {
+      let L = []; try { L = JSON.parse(localStorage.getItem('dtv_hub_leagues_v2') || '[]'); } catch (e) { L = []; }
+      L = (Array.isArray(L) ? L : []).filter(l => l && /^\d{6,}$/.test(String(l.id || ''))).slice(0, 8);
+      const key = L.map(l => `${l.id}:${String(l.me || '').toLowerCase()}`).join(',');
+      if (SM.lgBusy || (SM.lg && SM.lgKey === key)) return;
+      const ck = 'dtc_stream_lg_v1', toSets = a => a.map(x => ({ ...x, me: new Set(x.me), t: new Set(x.t) }));
+      try { const c = JSON.parse(sessionStorage.getItem(ck) || 'null'); if (c && c.key === key && Date.now() - c.at < 6e5) { SM.lg = toSets(c.lg); SM.lgKey = key; if (ED) render(); return; } } catch (e) { /* no storage */ }
+      if (!L.length) { SM.lg = []; SM.lgKey = key; if (ED) render(); return; }
+      SM.lgBusy = true;
+      const api = 'https://api.sleeper.app/v1', get = u => fetch(u).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      const out = await Promise.all(L.map(async l => {
+        const [lg, users, ro] = await Promise.all([get(`${api}/league/${l.id}`), get(`${api}/league/${l.id}/users`), get(`${api}/league/${l.id}/rosters`)]);
+        if (!Array.isArray(ro)) return null;
+        const me = String(l.me || '').toLowerCase(), u = me && Array.isArray(users) ? users.find(x => String(x.display_name || '').toLowerCase() === me) : null, uid = u ? String(u.user_id) : null;
+        const mine = [], taken = [];
+        ro.forEach(r => { const isMe = uid && (String(r.owner_id) === uid || (r.co_owners || []).map(String).includes(uid)); (r.players || []).forEach(p => (isMe ? mine : taken).push(String(p))); });
+        const name = l.name || (lg && lg.name) || 'League';
+        return { n: smShort(name), full: name, def: !!(lg && (lg.roster_positions || []).includes('DEF')), me: mine, t: taken };
+      }));
+      const ok = out.filter(Boolean);
+      try { sessionStorage.setItem(ck, JSON.stringify({ key, at: Date.now(), lg: ok })); } catch (e) { /* no storage */ }
+      SM.lg = toSets(ok); SM.lgKey = key; SM.lgBusy = false;
+      if (ED) render();
+    }
+    const smDefId = tm => (tm === 'LA' ? 'LAR' : tm);   // Sleeper's D/ST ids are team codes (the Rams are LAR)
+    function smStat(sid) { return (SM.lg || []).map(l => ({ l, s: l.me.has(sid) ? 'me' : l.t.has(sid) ? 't' : 'fa' })); }
+    function smTags(sid, onlyDef) {
+      const L = smStat(sid).filter(x => !onlyDef || x.l.def); if (!L.length) return '';
+      return L.map(({ l, s }) => `<span class="sm-lg ${s === 'me' ? 'me' : s === 'fa' ? 'fa' : ''}" title="${esc(l.full)}: ${s === 'me' ? 'on your roster' : s === 'fa' ? 'free agent' : 'on another roster'}">${esc(l.n)} · ${s === 'me' ? 'Yours' : s === 'fa' ? 'Free' : 'Taken'}</span>`).join('');
+    }
+    const smOpen = sid => !(SM.lg && SM.lg.length) || smStat(sid).some(x => x.s !== 't');   // free or yours in at least one league
+    function smWhy(x) {
+      const k = new Set(x.keys || []), o = [];
+      if (k.has('riser')) o.push('<b>Role riser</b> on this week\'s report');
+      if (k.has('usage_up')) o.push(`<b>Usage up:</b> ${f1(x.xfp3)} xFP a game over his last 3 (season ${f1(x.xfps)})`);
+      else if (k.has('usage')) o.push(`<b>Usage:</b> ${f1(x.xfp3)} xFP a game over his last 3`);
+      if (k.has('i10')) o.push('<b>Goal line:</b> 3+ carries inside the 10 over the last 3 weeks');
+      if (k.has('legs')) o.push(`<b>Runs:</b> ${f1(x.qrush)} rushing points a game`);
+      if (k.has('matchup')) o.push(`<b>Matchup:</b> ${esc(TM(x.opp))} gives up the ${ord(x.mu_rk)} most PPR points to ${SM_POSN[x.pos]} (${f1(x.mu)} a game)`);
+      if (k.has('total')) o.push(`<b>Team total:</b> ${f1(x.imp)}, ${ord(x.imp_rk)} highest this week`);
+      return o;
+    }
+    function smFacts(x) {
+      const a = [];
+      if (x.xfp3 != null) a.push(`last 3: ${f1(x.xfp3)} xFP/G`);
+      if (x.pos === 'RB' && x.rsh3 != null) a.push(`${Math.round(x.rsh3)}% of carries`);
+      if (x.pos !== 'QB' && x.tsh3 != null) a.push(`${Math.round(x.tsh3)}% of targets`);
+      if (x.pos !== 'QB' && x.snp3 != null) a.push(`${Math.round(x.snp3)}% snaps`);
+      if (x.imp != null && !(x.keys || []).includes('total')) a.push(`team total ${f1(x.imp)}`);
+      if (x.mu_rk != null && !(x.keys || []).includes('matchup')) a.push(`opp. ${ord(x.mu_rk)} most to ${SM_POSN[x.pos]}`);
+      return a.join(' · ');
+    }
+    const smGame = x => `${esc(TM(x.tm))} ${x.home === false ? '@' : 'vs'} ${esc(TM(x.opp || '?'))}${x.day ? ` · ${esc(x.day)}` : ''}`;
+    function smCard(x, nl) {
+      const why = smWhy(x), tags = smTags(x.sid), own = x.own != null ? ` · ${Math.round(x.own)}% rostered` : '', q = x.st ? (nl ? ` <span class="n-tag t-vi">${esc(x.st)}</span>` : ` <span class="pill vi">${esc(x.st)}</span>`) : '';
+      const p6 = x.pos === 'QB' && x.proj6 != null ? ` title="${f1(x.proj6)} with 6-point passing TDs"` : '';
+      if (nl) return `<article class="n-panel"><div class="n-row"><div style="min-width:0"><div class="n-line">${nPos(x.pos)}${nName(x.n, x.pos)}${q}</div>
+        <div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${smGame(x)}${own}</div></div>
+        <div class="n-mono" style="text-align:right;flex-shrink:0"${p6}><b class="n-acc" style="font-size:15px">${f1(x.proj)}</b><div class="n-mut" style="font-size:10px">${x.pos}${x.rk} this week</div></div></div>
+        ${why.length ? `<div class="sm-why">${why.join('<br>')}</div>` : ''}<div class="n-mono n-mut" style="font-size:10.5px;margin-top:6px">${smFacts(x)}</div>${tags ? `<div class="sm-tags">${tags}</div>` : ''}</article>`;
+      return `<article class="card mv"><div class="top"><div><span class="nm">${esc(x.n)}</span>${q}<div class="xs mute">${esc(x.pos)} &middot; ${smGame(x)}${own}</div></div><div style="text-align:right;flex-shrink:0"${p6}><b style="font-size:16px">${f1(x.proj)}</b><div class="xs mute" title="His projected rank at his position this week">${x.pos}${x.rk}</div></div></div>
+        ${why.length ? `<div class="sm-why">${why.join('<br>')}</div>` : ''}<div class="xs mute" style="margin-top:6px">${smFacts(x)}</div>${tags ? `<div class="sm-tags">${tags}</div>` : ''}</article>`;
+    }
+    function smContCard(c, nl) {
+      const tags = smTags(c.sid), out = /^Out/.test(c.starter_st);
+      const head = `${out ? 'With' : 'If'} <b>${esc(c.starter)}</b> (${esc(c.starter_st)}) ${out ? 'out' : 'sits'}`;
+      const wo = c.n_wo ? `Without him this season: ${c.n_wo} game${c.n_wo === 1 ? '' : 's'}, ${f1(c.xfp_wo)} xFP and ${f1(c.ppg_wo)} PPR a game` : 'He hasn\'t played a game without him this season';
+      const wi = c.n_w ? ` (with him: ${f1(c.xfp_w)} xFP, ${f1(c.ppg_w)} PPR)` : '';
+      const top = nl ? `<div class="n-row"><div style="min-width:0"><div class="n-line">${nPos(c.pos)}${nName(c.n, c.pos)}</div><div class="n-mono n-mut" style="font-size:10.5px;margin-top:2px">${smGame(c)}${c.own != null ? ` · ${Math.round(c.own)}% rostered` : ''}</div></div>
+          <div class="n-mono" style="text-align:right;flex-shrink:0"><b class="n-acc" style="font-size:15px">${f1(c.proj)}</b><div class="n-mut" style="font-size:10px">${c.pos}${c.rk} proj.</div></div></div>`
+        : `<div class="top"><div><span class="nm">${esc(c.n)}</span><div class="xs mute">${esc(c.pos)} &middot; ${smGame(c)}${c.own != null ? ` · ${Math.round(c.own)}% rostered` : ''}</div></div><div style="text-align:right;flex-shrink:0"><b style="font-size:16px">${f1(c.proj)}</b><div class="xs mute">${c.pos}${c.rk}</div></div></div>`;
+      return `<article class="${nl ? 'n-panel' : 'card mv'}">${top}<div class="sm-why">${head}. ${wo}${wi}.</div>${tags ? `<div class="sm-tags">${tags}</div>` : ''}</article>`;
+    }
+    function smRecap(nl) {
+      const sc = SM.sc, mut = nl ? 'n-hint' : 'hint';
+      const W = Object.values((sc && sc.weeks) || {}).filter(w => w.status === 'graded').sort((a, b) => b.season - a.season || b.week - a.week);
+      if (!W.length) return `<p class="${mut}"><b>Graded every week:</b> each list is frozen before kickoff and graded once the week's games are final. The first grade isn't in yet.</p>`;
+      const w = W[0], s = w.summary.all, P = w.players.map(r => smObj(w.pcols, r)), pc = (a, b) => (b ? Math.round(100 * a / b) + '%' : '–');
+      const hits = P.filter(p => p.usable).slice(0, 5).map(p => `${esc(p.n)} ${f1(p.act)} (${p.pos}${p.fin})`).join(', ');
+      const miss = P.filter(p => !p.usable).sort((a, b) => (a.act - a.proj) - (b.act - b.proj)).slice(0, 4).map(p => `${esc(p.n)} ${f1(p.act)} (proj. ${f1(p.proj)})`).join(', ');
+      const S = sc.seasons && sc.seasons[String(w.season)], ss = S && S.summary.all, c = w.cont, csat = c && c.sat;
+      const tierTxt = (S ? S.summary : w.summary).tier || {}, tl = SM_TIERS.filter(([t]) => tierTxt[t] && tierTxt[t].n).map(([t]) => `${{ a: '50–80%', b: '20–50%', c: 'under 20%', hi: '80%+', na: '% not posted' }[t]}: ${tierTxt[t].usable} of ${tierTxt[t].n}`).join(' · ');
+      return `<p class="${mut}" style="margin-top:6px"><b>Week ${w.week}:</b> ${s.usable} of ${s.n} listed players (${pc(s.usable, s.n)}) were usable starts, meaning a QB1, RB2, WR3 or TE1 finish (top 12 / 24 / 36 / 12 in PPR). They averaged ${f1(s.act)} points against ${f1(s.proj)} projected.${csat && csat.n ? ` "If he sits" plays whose starter did sit: ${csat.usable} of ${csat.n}.` : ''}</p>
+        ${hits ? `<p class="${mut}"><b>Hits:</b> ${hits}.</p>` : ''}${miss ? `<p class="${mut}"><b>Misses:</b> ${miss}.</p>` : ''}
+        ${ss && S.weeks.length > 1 ? `<p class="${mut}"><b>Season so far</b> (Weeks ${S.weeks[0]}–${S.weeks[S.weeks.length - 1]}): ${ss.usable} of ${ss.n} usable (${pc(ss.usable, ss.n)}).</p>` : ''}
+        ${tl ? `<p class="${mut}">By how widely rostered${S && S.weeks.length > 1 ? ' (season)' : ''}: ${tl}.</p>` : ''}`;
+    }
+    function streamers(nl) {
+      if (!SM.d) {
+        if (!SM.loading && !SM.err) smLoad();
+        const msg = !SM.err ? 'Loading the streamer list…' : /404/.test(SM.err) ? 'The first streamer list comes with the next projections run (Tuesday, Thursday, Saturday and Sunday mornings in season).' : `The streamer list didn't load (${esc(SM.err)}).`;
+        return nl ? `<section class="n-card"><div class="n-empty">${msg}</div></section>` : `<section><div class="banner">${msg}</div></section>`; }
+      const d = SM.d, R = d.rows.map(r => smObj(d.cols, r)), C = (d.cont || []).map(r => smObj(d.ccols, r)), D = (d.dst || []).map(r => smObj(d.dcols, r));
+      const synced = !!(SM.lg && SM.lg.length), fil = x => (SM.pos === 'ALL' || x.pos === SM.pos) && (SM.all || smOpen(x.sid));
+      const rows = R.filter(fil), cont = C.filter(fil);
+      const when = (() => { const t = new Date(d.run); return isNaN(t) ? '' : t.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' }); })();
+      const wkNote = ED && ED.week !== d.week ? ` This tab is always the coming week (Week ${d.week}), whichever edition is picked.` : '';
+      const cardCls = nl ? 'n-grid2' : 'grid', H = (t, n) => `<div class="sm-h"><h3>${t}</h3><span class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px">${n}</span></div>`;
+      const seg = (attr, cur, items) => nl ? `<div class="n-tog" role="group">${items.map(([v, l]) => `<button type="button" ${attr}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`
+        : `<div class="seg" role="group">${items.map(([v, l]) => `<button type="button" ${attr}="${v}" aria-pressed="${cur === v}">${l}</button>`).join('')}</div>`;
+      const ctl = `<div class="sm-ctl">${seg('data-smpos', SM.pos, [['ALL', 'All'], ['QB', 'QB'], ['RB', 'RB'], ['WR', 'WR'], ['TE', 'TE']])}${synced ? seg('data-small', SM.all ? 'all' : 'open', [['open', 'Free or yours'], ['all', 'Everyone']]) : ''}</div>`;
+      const lgNote = SM.lg === null || SM.lgBusy ? ' Checking your leagues…' : synced ? ` Tags: each league saved here (${SM.lg.map(l => esc(l.n)).join(', ')}): Free, Yours or Taken.${SM.all ? '' : ' Showing players free or yours in at least one.'}` : ' Sync a league in the hub to tag who\'s free.';
+      let body = '';
+      SM_TIERS.forEach(([t, title]) => { const L = rows.filter(x => x.tier === t); if (L.length) body += `${H(title, `${L.length} player${L.length === 1 ? '' : 's'}`)}<div class="${cardCls}">${L.map(x => smCard(x, nl)).join('')}</div>`; });
+      if (!body) { const taken = R.some(x => SM.pos === 'ALL' || x.pos === SM.pos) && synced && !SM.all;
+        body = `<div class="${nl ? 'n-empty' : 'empty'}">${!R.length ? 'No players in the pinch range this week.' : taken ? `Every ${SM.pos === 'ALL' ? '' : SM.pos + ' '}streamer this week is on someone else's roster in all your leagues. <button type="button" class="${nl ? 'n-link' : 'more'}" data-small="all">Show everyone</button>` : 'Nobody on the list matches the filter.'}</div>`; }
+      const contH = cont.length ? `${H('If he sits', `${cont.length} backup${cont.length === 1 ? '' : 's'}`)}<p class="${nl ? 'n-hint' : 'hint'}">A starter is Questionable, Doubtful or Out; this is who plays his spot on the depth chart. Check Sunday's inactives before you start one.</p><div class="${cardCls}">${cont.map(c => smContCard(c, nl)).join('')}</div>` : '';
+      const defOk = !synced || SM.lg.some(l => l.def), dl = D.filter(x => SM.all || !synced || SM.lg.filter(l => l.def).some(l => !l.t.has(smDefId(x.tm))));
+      const dstH = defOk && dl.length && (SM.pos === 'ALL') ? `${H('D/ST', 'our Schedule Edge projection, standard scoring')}<div class="${nl ? 'n-list' : ''}" style="margin-top:6px">${dl.map(x => `<div class="${nl ? 'n-row' : 'kv'}" style="align-items:center;padding:6px 0"><div style="min-width:0"><b>${esc(TM(x.tm))} D/ST</b> <span class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px">${x.home === false ? '@' : 'vs'} ${esc(TM(x.opp || '?'))}${x.day ? ' · ' + esc(x.day) : ''}${x.own != null ? ` · ${Math.round(x.own)}% rostered` : ''}</span>${synced ? `<div class="sm-tags" style="margin-top:4px">${smTags(smDefId(x.tm), true)}</div>` : ''}</div><b class="${nl ? 'n-mono n-acc' : ''}">${f1(x.proj)}</b></div>`).join('')}</div>` : '';
+      const how = `<details class="${nl ? 'n-fold' : 'how'}"><summary>How the list is built and graded</summary><div class="${nl ? 'n-hint' : 'hint'}" style="margin:0 0 6px">
+        <p><b>Who's listed:</b> every healthy player whose projection this week (ours blended with Sleeper's, the same as Stats → Projections, in PPR) ranks QB13–28, RB25–45, WR30–55 or TE10–20. That's the range you start in a pinch: not a weekly starter, not a dart throw. Players listed Out, Doubtful or on IR are left off. Grouped by Sleeper's rostered % for the week, then by projection.</p>
+        <p><b>Reasons</b> show only when they apply: a role riser on this report; usage (xFP a game over his last 3: QB 17+, RB 12+, WR 11+, TE 8+) or usage up 3+ on his season; an opponent in the top 8 for PPR points allowed to his position this season; a team total in the top 8 from the betting line; a QB with 4+ rushing points a game; an RB with 3+ carries inside the 10 over the last 3 weeks.</p>
+        <p><b>If he sits:</b> backups behind a depth-chart starter listed Questionable, Doubtful or Out, if the backup projects about a flex-level number or did in games without him (2+). Graded apart, split by whether the starter sat.</p>
+        <p><b>Graded every week:</b> each run's list is frozen, and each team is graded from its last list before kickoff. A usable start is a QB1, RB2, WR3 or TE1 finish in PPR. The pick rule and the reasons are new (December 2026): they haven't been tested on past seasons yet, so read the record at the top as it builds.</p>
+        </div></details>`;
+      const top = `<div class="${nl ? 'n-hrow' : ''}"><h2 class="${nl ? 'n-h2' : ''}">Week ${d.week} streamers</h2><span class="${nl ? 'n-mono n-mut' : 'xs mute'}" style="font-size:10.5px">${when ? 'updated ' + esc(when) : ''}</span></div>
+        <p class="${nl ? 'n-hint' : 'hint'}">Players you could start in a pinch: projected QB13–28, RB25–45, WR30–55 or TE10–20 this week (PPR).${lgNote}${wkNote}</p>${ctl}`;
+      const recap = `<div class="${nl ? 'n-panel' : 'banner'}" style="margin-top:10px">${smRecap(nl)}</div>`;
+      return nl ? `<section class="n-card">${top}${recap}${body}${contH}${dstH}${how}</section>` : `<section class="card">${top}${recap}${body}${contH}${dstH}${how}</section>`;
+    }
     function nlRender() {
       const d = ED.built ? new Date(ED.built) : null;
       $('#sub').textContent = `Week ${ED.week}, ${ED.season} · what Week ${ED.recap} changed · PPR scoring${d && !isNaN(d) ? ' · built ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + ', injury list as of then' : ''}${EMB ? '. Tap a name for his card.' : ''}`;
       $('#jump').innerHTML = NL_TABS.map(([k, l]) => `<button type="button" role="tab" data-tab="${k}" aria-selected="${st.tab === k}">${l}</button>`).join(''); $('#jump').hidden = false;
-      const body = st.tab === 'movers' ? nMovers() : st.tab === 'workload' ? nWorkload() : st.tab === 'odds' ? nOdds() : nSummary();
+      $('#ownSeg').hidden = !LEAGUE || st.tab === 'stream';   // (Gemini) Streamers has its own league filter
+      const body = st.tab === 'movers' ? nMovers() : st.tab === 'workload' ? nWorkload() : st.tab === 'odds' ? nOdds() : st.tab === 'stream' ? streamers(true) : nSummary();
       $('#app').innerHTML = `<div id="nlPane">${body}</div>${how()}`;
     }
     function nlBanner(title, msg, retry) {   // no editions / failed load, New look only (Classic keeps its banner)
@@ -517,8 +681,9 @@
       const d = ED.built ? new Date(ED.built) : null;
       $('#sub').textContent = `Week ${ED.week}, ${ED.season}: what Week ${ED.recap} changed. PPR scoring.${d && !isNaN(d) ? ' Numbers and injury list as of ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '.' : ''}`;
       document.querySelectorAll('#ownSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.own === st.own)));
+      $('#ownSeg').hidden = !LEAGUE;   // New look hides it again on the Streamers tab (nlRender)
       if (NLON()) { nlRender(); return; }
-      const parts = [['Column', article()], ['Risers', movers('up')], ['Fallers', movers('down')], ['', moreNotes()], ['Expected points', xfp()], ['Hot and cold', reg()], ['Scoring chances', scoring()], ['Odds', odds()], ['Teams', teams()], ['', how()]];
+      const parts = [['Column', article()], ['Streamers', streamers(false)], ['Risers', movers('up')], ['Fallers', movers('down')], ['', moreNotes()], ['Expected points', xfp()], ['Hot and cold', reg()], ['Scoring chances', scoring()], ['Odds', odds()], ['Teams', teams()], ['', how()]];
       $('#app').innerHTML = parts.map(([l, h], i) => (h ? `<div id="sec${i}">${h}</div>` : '')).join('');
       $('#jump').innerHTML = parts.map(([l, h], i) => (l && h ? `<button type="button" data-jump="sec${i}">${l}</button>` : '')).join(''); $('#jump').hidden = false;
     }
@@ -531,6 +696,7 @@
         const pl = e.target.closest('[data-pl]'); if (pl) { try { window.parent.postMessage({ type: 'dtc-open-player', name: pl.dataset.pl, pos: pl.dataset.plpos || '' }, location.origin); } catch (err) {} return; }
         if (e.target.closest('[data-retry]')) { if (ERR && ERR[0] === 'load' && CUR_E) loadEdition(CUR_E); else init(); return; }
       }
+      const sp = e.target.closest('[data-smpos],[data-small]'); if (sp) { if (sp.dataset.smpos) SM.pos = sp.dataset.smpos; else SM.all = sp.dataset.small === 'all'; render(); return; }
       const j = e.target.closest('[data-jump]'); if (j) { const el = document.getElementById(j.dataset.jump); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
       const o = e.target.closest('[data-own]'); if (o) { st.own = o.dataset.own; render(); return; }
       const x = e.target.closest('[data-x]'); if (x) { st.xmode = x.dataset.x; st.open.xfp = false; render(); return; }
@@ -563,6 +729,7 @@
         if (!eds.length) throw new Error('no editions yet');
         $('#ed').innerHTML = eds.map((e, i) => `<option value="${i}">${e.season} Week ${e.week}${e.article ? '' : ' (numbers only)'}</option>`).join('');
         if (!init.bound) { init.bound = true; $('#ed').addEventListener('change', ev => loadEdition(((IDX && IDX.editions) || [])[+ev.target.value])); }   // once, so a Retry doesn't add a second one
+        smLoad();
         await loadEdition(eds[0]);
       } catch (err) { showErr('init', err.message); }
     }
