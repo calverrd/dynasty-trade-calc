@@ -3,9 +3,11 @@
 //
 // Opens the live site headless with the owner's saved leagues (DEFAULT_LEAGUES), and for each league writes down the
 // calls the site makes that have no history to be graded against yet:
-//   - every C: / R: strategy tag (the untested R:BUY? rule included), with the rule key behind it
-//   - the Waiver Scanner's top 10 in each mode (Balanced / Compete / Rebuild by value) and by Trending and Usage
-//   - the playoff odds table (Playoffs / Bye / Title per roster, with the record and points-for it started from)
+//   - every C: / R: strategy tag (the untested R:BUY? rule included), with the rule key behind it, and the untagged
+//     players (HOLD / HOLD) with the same fields, the group each tag is graded against
+//   - the Waiver Scanner's top 10 in each mode (Balanced / Compete / Rebuild by value) and by Trending and Usage, and
+//     the league's free agents with a value that day (the pool the top 10s are graded against)
+//   - the playoff odds table (Playoffs / Bye / Title per roster number)
 //   - the calculator's value for every rookie pick
 // to data/pred-log/<date>.json. In a year each can be graded the way the signals were (NOTES section 8, "Prediction
 // log"). Run weekly by .github/workflows/pred-log.yml.
@@ -13,7 +15,8 @@
 // "[object Object]", or the page throws. The log is written first, so a failed check never loses it.
 //
 // Privacy (CLAUDE.md): no league ids, league names, team names or usernames are written. Leagues are L1..L4 with their
-// format; rosters are Sleeper roster numbers; "me" marks the owner's own roster.
+// format; rosters are Sleeper roster numbers only, with no record, points or owner flag (Fable R22-07: those would let
+// a league-mate recognise the league and the owner's team).
 //
 // Usage: node scripts/log/page_log.mjs <repo dir> <out dir>
 //   PW_MODULE  path to Playwright's index.mjs if 'playwright' isn't installed next to the repo (local runs)
@@ -74,8 +77,14 @@ const pj = (() => { try { const d = JSON.parse(fs.readFileSync(path.join(REPO, '
 const doc = { built: new Date().toISOString().slice(0, 16) + 'Z', site: (process.env.GITHUB_SHA || '').slice(0, 7) || null, proj_season: pj.season, proj_week: pj.week, leagues: [], smoke: {} };
 doc.fields = {
   tags: ['sleeper_id', 'name', 'pos', 'value', 'C', 'R', 'C_rule', 'R_rule', 'dynasty_rank', 'redraft_rank'],
+  // (Fable R22-06a) the untagged players (HOLD / HOLD): the comparison group each tag is graded against
+  hold: ['sleeper_id', 'pos', 'value', 'dynasty_rank', 'redraft_rank'],
   waivers: ['sleeper_id', 'name', 'pos', 'team', 'value', 'redraft_value'],
-  playoffs: ['roster', 'record', 'points_for', 'playoffs_pct', 'bye_pct', 'title_pct', 'me'],
+  // (R22-06b) the league's free agents with a value that day: the pool each waiver top 10 is graded against
+  free: ['sleeper_id', 'pos', 'value', 'redraft_value'],
+  // (R22-07) roster number and odds only: a record and points for would let a league-mate recognise the league
+  // (R22-06 note) one decimal, from the unrounded odds: the page's ">99%" / "<1%" stay apart from 100 / 0
+  playoffs: ['roster', 'playoffs_pct', 'bye_pct', 'title_pct'],
   picks: ['pick', 'value']
 };
 
@@ -89,7 +98,9 @@ for (let i = 0; i < leagues.length; i++) {
     // (Gemini, Patch 101) wait for the Year 2-3 odds and all four prospect models too: strategyTagMap() returns a map
     // without them, and R:BUY? (the untested rule this log is for) reads them
     await until('!!strategyTagMap() && Y2IDX.rev > 0 && Object.keys(MODEL).length === 4', 60000);
-    out.tags = JSON.parse(await ev(`JSON.stringify((() => { const m = strategyTagMap(); if (!m) return null; const o = []; m.forEach((t, id) => { if (t.c === 'HOLD' && t.r === 'HOLD') return; const p = P[id]; o.push([String(p.sid || p.sleeperId || ''), p.name, p.pos, Math.round(V[id] || 0), t.c, t.r, t.kc || '', t.kr || '', t.dr ?? null, t.rr ?? null]); }); return o; })())`));
+    const tg = JSON.parse(await ev(`JSON.stringify((() => { const m = strategyTagMap(); if (!m) return null; const o = [], h = []; m.forEach((t, id) => { const p = P[id], sid = String(p.sid || p.sleeperId || ''); if (t.c === 'HOLD' && t.r === 'HOLD') { h.push([sid, p.pos, Math.round(V[id] || 0), t.dr ?? null, t.rr ?? null]); return; } o.push([sid, p.name, p.pos, Math.round(V[id] || 0), t.c, t.r, t.kc || '', t.kr || '', t.dr ?? null, t.rr ?? null]); }); return { o, h }; })())`));
+    out.tags = tg ? tg.o : null; out.hold = tg ? tg.h : null;
+    out.free = JSON.parse(await ev(`JSON.stringify(P.filter(p => p && !p.pick && !OWN[p.id] && (V[p.id] || 0) > 0).map(p => [String(p.sid || p.sleeperId || ''), p.pos, Math.round(V[p.id] || 0), Math.round(p.rdv || 0)]))`));
     // Waiver Scanner top 10, each mode by value, then Trending and Usage in Balanced; the owner's settings are put back
     out.waivers = {};
     const wkey = `dtc_wmode_${L.id}`;
@@ -110,7 +121,7 @@ for (let i = 0; i < leagues.length; i++) {
     // playoff odds (the League tab loads the season's matchups)
     await ev(`switchTab('league')`);
     if (await until('(() => { try { return !!playoffData() && !PLAYOFF.loading; } catch (e) { return false; } })()', 60000)) {
-      out.playoffs = JSON.parse(await ev(`JSON.stringify((() => { const s = simulatePlayoffs(); if (!s || !s.res) return null; return { games_left: s.left ?? null, rows: owners.map(k => { const r = s.res[k] || {}; return [T[k].rid, T[k].r, T[k].pf, r.po ?? null, r.bye ?? null, r.title ?? null, k === ME]; }) }; })())`));
+      out.playoffs = JSON.parse(await ev(`JSON.stringify((() => { const s = simulatePlayoffs(); if (!s || !s.res) return null; return { games_left: s.left ?? null, rows: owners.map(k => { const r = s.res[k] || {}, x = r.raw || r, d = v => (v == null ? null : Math.round(v * 10) / 10); return [T[k].rid, d(x.po), d(x.bye), d(x.title)]; }) }; })())`));
     } else out.playoffs = null;
     out.picks = JSON.parse(await ev(`JSON.stringify(P.filter(p => p && p.pick).map(p => [p.name, Math.round(V[p.id] || 0)]))`));
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
@@ -121,7 +132,7 @@ for (let i = 0; i < leagues.length; i++) {
 fs.mkdirSync(OUT, { recursive: true });
 const file = path.join(OUT, `${doc.built.slice(0, 10)}.json`);
 fs.writeFileSync(file, JSON.stringify(doc));
-console.log(`page_log: wrote ${file} (${doc.leagues.map(l => `${l.key}: ${l.tags ? l.tags.length : 0} tags, ${l.playoffs ? 'playoffs' : 'no playoffs'}${l.note || l.error ? ' — ' + (l.note || l.error) : ''}`).join('; ')})`);
+console.log(`page_log: wrote ${file} (${doc.leagues.map(l => `${l.key}: ${l.tags ? l.tags.length : 0} tags, ${l.hold ? l.hold.length : 0} untagged, ${l.free ? l.free.length : 0} free agents, ${l.playoffs ? 'playoffs' : 'no playoffs'}${l.note || l.error ? ' — ' + (l.note || l.error) : ''}`).join('; ')})`);
 
 // 2. page check: every tab, both looks, first league; visible text only (the main page and its frames)
 const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/g;
