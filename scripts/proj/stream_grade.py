@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 import pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from build_streamers import KEY_POS  # noqa: E402  (the reason rule the page shows now)
+from build_streamers import KEY_POS, odds_of  # noqa: E402  (the reason rule and the odds the page shows now)
 
 RAW, DATA = sys.argv[1], sys.argv[2]
 ET = ZoneInfo("America/New_York")
@@ -121,6 +121,10 @@ def main():
                 # (Fable, patch 103) lists frozen before the reason rule changed (Week 14, 2026) carry keys at positions the
                 # page no longer shows them; grade every week on the current rule so the by-reason line isn't a mix
                 x["keys"] = [k for k in (x.get("keys") or []) if x["pos"] in KEY_POS.get(k, {x["pos"]})]
+                # (Fable P103-05) lists frozen before the odds column (Week 14's first two runs) get it from their rank, so
+                # "said" covers the same players as "X of Y usable"; their status wasn't frozen, so no Questionable x 0.75
+                if x.get("odds") is None:
+                    x["odds"] = odds_of(x["pos"], x["rk"], "")
                 a = act.get(x["sid"], 0.0)
                 rows.append({**x, "run": s["run"], "act": round(a, 1), "fin": fin.get(x["sid"]), "played": x["sid"] in played,
                              "usable": x["sid"] in fin and fin[x["sid"]] <= LINE[x["pos"]], "beat": a >= x["proj"]})

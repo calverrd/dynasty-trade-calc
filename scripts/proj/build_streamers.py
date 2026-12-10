@@ -46,8 +46,9 @@ import os
 import sys
 import urllib.request
 from datetime import datetime, timezone
+from decimal import Decimal, ROUND_HALF_UP
 
-RAW, DATA = sys.argv[1], sys.argv[2]
+RAW, DATA = (sys.argv[1:3] + [None, None])[:2]   # importable (stream_grade reads KEY_POS / odds_of); main() needs both
 BAND = {"QB": (13, 28), "RB": (25, 45), "WR": (30, 55), "TE": (10, 20)}
 USE_LINE = {"QB": 17.0, "RB": 12.0, "WR": 11.0, "TE": 8.0}
 CONT_FLOOR = {"QB": 10.0, "RB": 6.0, "WR": 7.0, "TE": 5.0}   # a backup is listed if he projects this much, or averaged 1.5x it in xFP in 2+ games without the starter
@@ -79,14 +80,14 @@ def load(p, default=None):
 
 def r1(x):
     """One decimal, halves rounded up (Python's round() sends 20.25 to 20.2; the page would show 20.3: Fable R21-03)."""
-    from decimal import Decimal, ROUND_HALF_UP
     return None if x is None else float(Decimal(repr(float(x))).quantize(Decimal("0.1"), rounding=ROUND_HALF_UP))
 
 
 def odds_of(pos, rk, st):
     for lo, hi, pct in ODDS.get(pos, []):
         if lo <= rk <= hi:
-            return round(pct * Q_ODDS) if str(st or "").startswith("Questionable") else pct
+            # (Fable P103-04) halves up, like r1(): 38 x 0.75 = 28.5 -> 29, not Python's 28
+            return int(Decimal(repr(pct * Q_ODDS)).quantize(Decimal("1"), rounding=ROUND_HALF_UP)) if str(st or "").startswith("Questionable") else pct
     return None
 
 
@@ -156,6 +157,8 @@ def kick_days(season, week):
 
 
 def main():
+    if not RAW or not DATA:
+        sys.exit(__doc__)
     pj = load(os.path.join(DATA, "proj.json"))
     if not pj:
         print("streamers: no data/proj.json"); return
