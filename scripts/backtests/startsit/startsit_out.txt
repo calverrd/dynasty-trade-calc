@@ -1,0 +1,22 @@
+pairs 430299 {'mixed': 194877, 'same': 131421, 'qb': 104001}
+same  n 131421: best divisor 9.61 (by season 9.5, 9.3, 10.0, 9.7) | site uses 10.5
+        gap 0-1: higher projection scored more 52.7% of 23547; site's formula says 51.8%
+        gap 1-2: higher projection scored more 56.9% of 20412; site's formula says 55.6%
+        gap 2-3: higher projection scored more 61.6% of 17701; site's formula says 59.4%
+        gap 3-5: higher projection scored more 67.2% of 28464; site's formula says 64.6%
+        gap 5-8: higher projection scored more 75.1% of 27227; site's formula says 72.6%
+        gap 8-30: higher projection scored more 82.4% of 14070; site's formula says 82.6%
+mixed n 194877: best divisor 9.63 (by season 9.9, 9.2, 9.5, 9.9) | site uses 9.75
+        gap 0-1: higher projection scored more 52.6% of 35082; site's formula says 52.0%
+        gap 1-2: higher projection scored more 56.9% of 30497; site's formula says 56.1%
+        gap 2-3: higher projection scored more 61.4% of 25783; site's formula says 60.1%
+        gap 3-5: higher projection scored more 67.0% of 41566; site's formula says 65.7%
+        gap 5-8: higher projection scored more 74.5% of 40375; site's formula says 74.1%
+        gap 8-30: higher projection scored more 83.5% of 21574; site's formula says 84.4%
+qb    n 104001: best divisor 9.77 (by season 9.2, 10.0, 9.7, 10.3) | site uses 9.25
+        gap 0-1: higher projection scored more 51.5% of 8023; site's formula says 52.2%
+        gap 1-2: higher projection scored more 55.7% of 8237; site's formula says 56.4%
+        gap 2-3: higher projection scored more 59.2% of 8029; site's formula says 60.7%
+        gap 3-5: higher projection scored more 66.0% of 18206; site's formula says 66.8%
+        gap 5-8: higher projection scored more 75.5% of 29741; site's formula says 75.7%
+        gap 8-30: higher projection scored more 85.6% of 31765; site's formula says 87.0%
