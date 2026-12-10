@@ -1,0 +1,19 @@
+# Top-down projection lab (Dec 10 2026)
+
+Fable's lab (Dec 9), re-run here before the live test in `scripts/proj/scorecard.py`. Walk-forward 2022–2026, our half
+of the projection only (no Sleeper history is reachable), miss = mean absolute error in PPR points.
+
+Run from a scratch folder holding these files:
+
+1. `build_proj.py` with one line added after the training frame is built (`import bt; bt.run(df, train, F, POS, games, locals().get("out")); return`),
+   and `get()` reading cached files: `PROJ_LOCAL_IDS=1 python build_proj.py RAW_DIR out.json` → `train.pkl`, `games.pkl`, `out.pkl`, `F.pkl`.
+2. `python pl_base.py` → the live recipe, walk-forward (`preds.pkl`, `D.pkl`). Fable's full `pl.py` adds the one-change-at-a-time tests.
+3. `python td.py` → scaling to the line total at several strengths; `python td2.py` → with ranking and the small changes.
+4. `python live_sum.py` → the same step when the team sum is the live-style projected set (everyone who played for the
+   team in its last 4 weeks, minus Out / Doubtful), as the site would have it before kickoff.
+
+Results here (data through 2026 Week 12): live recipe 4.729; scaled to the line at half strength 4.700 (−0.028, 5 of 5
+seasons; starters ranked 0.409 → 0.424); with Fable's small changes 4.681. Team target = 25.7 + 2.63 × implied team
+total. Live-style sum: about 3 projected players a team don't play (16.6 projected points), so scaling to the raw sum
+projects everyone about 0.6 low (miss 4.646, which only looks better); dividing out the played share (0.854, steady
+2022–26) gives −0.016 (4 of 5). The live test grades all three ways on real snapshots.
