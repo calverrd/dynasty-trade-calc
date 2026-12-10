@@ -4597,7 +4597,7 @@
     // year and pick, the model's two odds, the outcome, seasons above each PPG mark and the position's own signal (TE:
     // the elite-signal tag). Only the owner's own players are marked; no other manager's name goes in the image.
     function wrmShareNote(r, POS) {
-      if (POS === 'TE') { if (r.ms == null) return ''; const v = r.ms * 100; return `${v.toFixed(0)}% rec yds · ${v >= 20 ? 'Strong' : v >= 15 ? 'Some' : 'No'} elite signal`; }
+      if (POS === 'TE') return r.ms == null ? '' : `${(r.ms * 100).toFixed(0)}% rec yds`;   // the elite-signal tag is drawn as a coloured chip
       if (POS === 'RB') return r.rs != null ? `${(+r.rs).toFixed(1)}% rec share` : '';
       if (POS === 'QB') return r.ty ? `${r.ty}${r.cs != null ? ` · ${(+r.cs).toFixed(0)}% rush yds` : ''}` : '';
       return [r.ed ? 'early declare' : '', r.bo != null ? `breakout age ${(+r.bo).toFixed(1)}` : ''].filter(Boolean).join(' · ');
@@ -4649,7 +4649,13 @@
         font(800, 40); text(`${Math.round(r.p14)}%`, W - P - 150, top + 60, K.ink, 'right');
         font(600, 30); text(r.p12 == null ? '—' : `${Math.round(r.p12)}%`, W - P - 12, top + 58, K.mut, 'right');
         const note = wrmShareNote(r, POS), line2 = [String(r.yr), L.plainPick(r), note].filter(Boolean).join(' · ');
-        font(500, 25); text(fit(line2, W - 2 * P - 60), P + 18, top + 96, K.mut);
+        // (owner, Dec 10) TE elite signal as a coloured tag, the same colours as the table's: Strong green, Some amber, None grey
+        const es = POS === 'TE' && r.ms != null ? (v => v >= 20 ? ['Strong elite signal', 0] : v >= 15 ? ['Some elite signal', 1] : ['No elite signal', 2])(r.ms * 100) : null;
+        const ES = dark ? [['rgba(16,185,129,.24)', '#6ee7b7'], ['rgba(251,191,36,.24)', '#fcd34d'], ['rgba(100,116,139,.24)', '#cbd5e1']]
+          : [['rgba(16,185,129,.18)', '#047857'], ['rgba(251,191,36,.28)', '#92400e'], ['rgba(100,116,139,.16)', '#475569']];
+        font(800, 22); const esW = es ? g.measureText(es[0]).width + 28 : 0;
+        font(500, 25); const l2 = fit(line2, W - 2 * P - 60 - (es ? esW + 14 : 0)); text(l2, P + 18, top + 96, K.mut);
+        if (es) { const ex = P + 18 + g.measureText(l2).width + 14; box(ex, top + 70, esW, 36, 18, ES[es[1]][0]); font(800, 22); text(es[0], ex + esW / 2, top + 95, ES[es[1]][1], 'center'); }
         // outcome chip, then a chip per season mark (seasons above that PPG)
         const oc = r.st === 'proj' ? ['Pending', 0] : (o => [o[0], o[2]])(wrmOutcome(r)), [ob, of] = OUT[oc[1]] || OUT[0];
         font(800, 23); const ow = Math.max(118, g.measureText(oc[0]).width + 32); box(P + 18, top + 114, ow, 40, 20, ob); text(oc[0], P + 18 + ow / 2, top + 142, of, 'center');
