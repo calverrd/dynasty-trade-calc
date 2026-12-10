@@ -1,12 +1,12 @@
 {
  "season": 2027,
- "updated": "2026-12-07",
- "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-07; QBs not on it are Pending in the Prospect Models (no odds until ranked)",
+ "updated": "2026-12-10",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-10; QBs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "CJ Carr",
-   "rank": 9,
+   "rank": 12,
    "rank_src": "consensus",
    "posrank": 2
   },
@@ -16,9 +16,9 @@
   },
   {
    "name": "Julian Sayin",
-   "rank": 97,
+   "rank": 123,
    "rank_src": "consensus",
-   "posrank": 9
+   "posrank": 11
   },
   {
    "name": "Drew Mestemaker",
@@ -40,7 +40,7 @@
   },
   {
    "name": "Darian Mensah",
-   "rank": 18,
+   "rank": 22,
    "rank_src": "consensus",
    "posrank": 4
   },
@@ -58,21 +58,21 @@
   },
   {
    "name": "Sam Leavitt",
-   "rank": 151,
+   "rank": 169,
    "rank_src": "consensus",
    "posrank": 12
   },
   {
    "name": "Dante Moore",
-   "rank": 21,
+   "rank": 23,
    "rank_src": "consensus",
    "posrank": 5
   },
   {
    "name": "Conner Weigman",
-   "rank": 234,
+   "rank": 219,
    "rank_src": "consensus",
-   "posrank": 18
+   "posrank": 16
   },
   {
    "name": "Gio Lopez",
@@ -80,9 +80,9 @@
   },
   {
    "name": "Arch Manning",
-   "rank": 16,
+   "rank": 26,
    "rank_src": "consensus",
-   "posrank": 3
+   "posrank": 6
   },
   {
    "name": "Avery Johnson",
@@ -102,39 +102,39 @@
   },
   {
    "name": "CJ Bailey",
-   "rank": 197,
+   "rank": 217,
    "rank_src": "consensus",
-   "posrank": 13
+   "posrank": 15
   },
   {
    "name": "Trinidad Chambliss",
-   "rank": 30,
+   "rank": 27,
    "rank_src": "consensus",
    "posrank": 7
   },
   {
    "name": "Aidan Chiles",
-   "rank": 205,
+   "rank": 197,
    "rank_src": "consensus",
-   "posrank": 15
+   "posrank": 13
   },
   {
    "name": "Brendan Sorsby",
-   "rank": 110,
-   "rank_src": "consensus",
-   "posrank": 11
-  },
-  {
-   "name": "Jayden Maiava",
    "rank": 104,
    "rank_src": "consensus",
    "posrank": 10
   },
   {
-   "name": "Austin Simmons",
-   "rank": 29,
+   "name": "Jayden Maiava",
+   "rank": 92,
    "rank_src": "consensus",
-   "posrank": 6
+   "posrank": 9
+  },
+  {
+   "name": "Austin Simmons",
+   "rank": 14,
+   "rank_src": "consensus",
+   "posrank": 3
   },
   {
    "name": "Ethan Grunkemeyer",
@@ -146,9 +146,9 @@
   },
   {
    "name": "Josh Hoover",
-   "rank": 206,
+   "rank": 221,
    "rank_src": "consensus",
-   "posrank": 16
+   "posrank": 17
   },
   {
    "name": "Marcus Stokes",
@@ -194,13 +194,13 @@
   },
   {
    "name": "DJ Lagway",
-   "rank": 202,
+   "rank": 232,
    "rank_src": "consensus",
-   "posrank": 14
+   "posrank": 18
   },
   {
    "name": "Drake Lindsey",
-   "rank": 258,
+   "rank": 251,
    "rank_src": "consensus",
    "posrank": 20
   },
@@ -210,9 +210,9 @@
   },
   {
    "name": "Nico Iamaleava",
-   "rank": 209,
+   "rank": 201,
    "rank_src": "consensus",
-   "posrank": 17
+   "posrank": 14
   },
   {
    "name": "JJ Kohl",
@@ -240,7 +240,7 @@
   },
   {
    "name": "Jaden Craig",
-   "rank": 254,
+   "rank": 246,
    "rank_src": "consensus",
    "posrank": 19
   }
