@@ -197,7 +197,11 @@ def main():
             used = {(rr, tm) for rr, tm in zip(t.run, t.tm)}
             played = t.groupby(["run", "tm"]).ours.sum()
             sh = [played[k] / TDF[k][2] for k in used if k in played.index and TDF[k][2] > 0]
-            wk["top_down_test"] = {"n": int(len(t)), "teams": len(used), "k": TD_K, "k_week": round(kw, 3), "a": TD_A, "b": TD_B,
+            # (Dec 10, Fable R19-13) graded teams the test had to leave out: no logged lines for their snapshot's run, or no
+            # line posted for their game at that run. A Doubtful player is left out of the team sum (he usually sits) but is
+            # still scaled and graded if he plays, like everyone else
+            missing = sorted({tm for rr, tm in zip(df.run, df.tm) if (rr, tm) not in TDF})
+            wk["top_down_test"] = {"n": int(len(t)), "teams": len(used), "teams_missing": missing, "k": TD_K, "k_week": round(kw, 3), "a": TD_A, "b": TD_B,
                                    "power": TD_POW, "played_share": round(float(np.median(sh)), 3) if sh else None,
                                    "factor": round(float(np.median([TDF[k][0] for k in used])), 3),
                                    "final": grade(t, ["ours", "ours_td", "ours_tdk", "ours_tdw", "sleeper", "blend", "blend_td", "blend_tdk", "blend_tdw"])}
