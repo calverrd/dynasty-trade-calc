@@ -26,16 +26,17 @@ What it says, and why (the rates quoted are the edition's own graded numbers, 20
    sliding. (Until Dec 8 2026 these were SELL HIGH and BUY; the value grading reversed both.)
  - Rookie or Year 2-3 hit odds that moved a lot -> a dynasty line on that player.
  - Starter odds for each featured mover: the chance he scores like a top-24 RB / WR (top-12 TE) over the next five weeks,
-   from Expect next and his season PPG against this week's cut line (logistic, scripts/report/bt_odds.py). Fit on
-   2016-2021 flagged movers and tested on 2022-2025: Brier skill 28% RB, 26% WR, 23% TE; most probability bins within
-   10 points of what happened, the worst off by 16 (RB 40-60%: said 49%, got 65%). A single "WR2" label was tested too and dropped: right about half the time, no better than season rank.
+   from Expect next and his season PPG against this week's cut line, and for TEs his current role score too (Dec 10;
+   logistic, scripts/report/bt_odds.py). Fit on 2016-2021 flagged movers and tested on 2022-2025: Brier skill 28% RB,
+   26% WR, 26% TE (23% before the role score; walk-forward 2019-25 21.6% -> 24.0%, better in 6 of 7 seasons); most
+   probability bins within 10 points of what happened, the worst off by 16 (RB 40-60%: said 49%, got 65%). A single "WR2" label was tested too and dropped: right about half the time, no better than season rank.
 It does not read the news. Self-check: every number in the text must come from the data it was built from, and the
 column needs at least two takeaways; otherwise nothing is written and the Report tab shows the numbers alone.
 """
 import json, math, os, re, sys
 from datetime import datetime, timezone
 
-ODDS = {"RB": {"k": 24, "b0": -0.3109, "w": [0.0375, 0.2367], "n": 2178}, "WR": {"k": 24, "b0": -0.2724, "w": [0.1868, 0.126], "n": 3920}, "TE": {"k": 12, "b0": -0.3703, "w": [0.2168, 0.1491], "n": 1670}}   # bt_odds.py, all 2016-2025 movers
+ODDS = {"RB": {"k": 24, "b0": -0.3109, "w": [0.0375, 0.2367], "n": 2178}, "WR": {"k": 24, "b0": -0.2724, "w": [0.1868, 0.126], "n": 3920}, "TE": {"k": 12, "b0": -0.8471, "w": [0.0963, 0.1435, 0.2654], "n": 1670}}   # bt_odds.py, all 2016-2025 movers
 OUTISH = re.compile(r"^(IR|PUP|NFI|Sus|Out|Doubtful)", re.I)        # Questionable players usually play: not "out"
 TEAM = {"ARI": "Arizona", "ATL": "Atlanta", "BAL": "Baltimore", "BUF": "Buffalo", "CAR": "Carolina", "CHI": "Chicago",
         "CIN": "Cincinnati", "CLE": "Cleveland", "DAL": "Dallas", "DEN": "Denver", "DET": "Detroit", "GB": "Green Bay",
@@ -93,6 +94,7 @@ def starter_odds(S, CUT, m, W):
     g = [r for r in p["rows"] if r["w"] <= W]
     if not g: return None
     z = o["b0"] + o["w"][0] * (m["exp"] - c) + o["w"][1] * (sum(r["fp"] for r in g) / len(g) - c)
+    if len(o["w"]) > 2: z += o["w"][2] * (m["now"] - 50) / 10   # TE: his current role score (Dec 10)
     return 5 * round(20 / (1 + math.exp(-z))), o["k"]
 
 
