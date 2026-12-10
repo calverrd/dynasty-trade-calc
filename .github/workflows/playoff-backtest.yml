@@ -1,0 +1,32 @@
+name: Backtest playoff odds
+
+# Manual only. Runs scripts/backtests/playoff_odds/playoff_odds_backtest.py on the built-in leagues' past seasons
+# (their previous_league_id chains on Sleeper) and prints pooled Brier scores in this log. Commits nothing; prints no
+# league ids, league names or team names.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: pip install numpy
+      - name: Run the backtest
+        run: |
+          IDS=$(python3 - <<'PY'
+          import re
+          s = open("index.html", encoding="utf-8").read()
+          block = s[s.index("const DEFAULT_LEAGUES"):]
+          block = block[:block.index("];")]
+          print(" ".join(re.findall(r"id: '(\d{10,})'", block)))
+          PY
+          )
+          python3 scripts/backtests/playoff_odds/playoff_odds_backtest.py $IDS

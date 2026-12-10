@@ -1,0 +1,55 @@
+name: Archive Sleeper projections
+
+# Manual only. Saves Sleeper's archived weekly projections for past seasons to data/archive/sleeper-proj-<season>.csv.gz
+# (scripts/backtests/sleeper_archive.py), so backtests run where api.sleeper.com can't be reached can use the real
+# blend instead of our projection alone. Projections only: no leagues, rosters or users.
+on:
+  workflow_dispatch:
+    inputs:
+      seasons:
+        description: "Seasons, space-separated"
+        default: "2022 2023 2024 2025"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sleeper-archive
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Fetch and save
+        env:
+          SEASONS: ${{ inputs.seasons }}
+        run: |
+          case "$SEASONS" in *[!0-9\ ]*|"") echo "::error::seasons must be years separated by spaces"; exit 1;; esac
+          python3 scripts/backtests/sleeper_archive.py data/archive $SEASONS
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/archive
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Archive Sleeper weekly projections ($SEASONS_LABEL)"
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi
+        env:
+          SEASONS_LABEL: ${{ inputs.seasons }}

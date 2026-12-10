@@ -2,9 +2,10 @@ name: Prediction log
 
 # Freezes what the site says each week, before the games, so it can be graded later (scripts/log/page_log.mjs).
 # Opens the live page headless in each built-in league and writes data/pred-log/<date>.json:
-#   - the Contender / Rebuilder tags on every tagged player (and the rule behind each)
-#   - the top 10 waiver adds in each mode (balanced, compete, rebuild; balanced by trend and by usage too)
-#   - playoff odds for every roster (by roster number only: no team names, usernames or league ids)
+#   - the Contender / Rebuilder tags on every tagged player (and the rule behind each), plus the untagged players
+#   - the top 10 waiver adds in each mode (balanced, compete, rebuild; balanced by trend and by usage too), plus the
+#     league's free agents with a value
+#   - playoff odds for every roster (roster number and odds only: no record, points, team names, usernames or league ids)
 #   - rookie pick values
 # Then it opens every tab in both looks and fails the run if any visible text shows ${, NaN, undefined or
 # [object Object], or the page throws an error (the log is still committed first).
