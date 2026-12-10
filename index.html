@@ -4272,7 +4272,7 @@
       const head = `<span class="pmn-mono text-2xl font-extrabold ${y.thin ? 'opacity-60 ' : ''}${last >= 50 ? 'text-emerald-600 dark:text-emerald-400' : last >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}">${last.toFixed(1)}%</span>${dl != null ? pmnChip(`${dl >= 0 ? '▲' : '▼'} ${dl >= 0 ? '+' : '−'}${Math.abs(dl).toFixed(1)}`, dl > 0 ? 'up' : dl < 0 ? 'down' : 'flat') : ''}`;
       return `<div class="pmn-panel p-3.5 space-y-3">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">${pmnLbl(`Year 2–3 hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div>${held ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">Year 2 (${y.yr + 1}): this season counts. Held at his end-of-rookie-year odds until his team's Game ${fk}.</div>` : y.yr ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">A ${y.mark}+ season in ${y.yr + 1} or ${y.yr + 2}, not this season</div>` : ''}${y.thin && !held ? `<div class="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Early read: ${y.gp} of ${y.k} games. The Rookies tab gives no tier until 6+ games.</div>` : ''}</div>
+            <div class="min-w-0">${pmnLbl(`Year 2–3 hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div>${held ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">Year 2 (${y.yr + 1}): this season counts. Held at his end-of-rookie-year odds until his team's Game ${fk}.</div>` : y.yr ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">A ${y.mark}+ season in ${y.yr + 1} or ${y.yr + 2}, not this season</div>` : ''}${y.thin && !held ? `<div class="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Early read: ${y.gp} of ${y.k} games with a touch. The Rookies tab gives no tier until 6+ games.</div>` : ''}</div>
             <div class="text-right pmn-mono text-xs shrink-0"><div class="font-bold">${y.ppg != null ? `${Number(y.ppg).toFixed(1)} PPG` : '—'}</div><div class="text-[10.5px] ${PMN_MUT}" title="Games with a stat line (a touch or target) out of his team's games; the Stats line counts games with an offensive snap">${y.gp != null ? `${y.gp} of ${y.k} games with a touch` : ''}${y.ppg != null ? ` · ${p.pos === 'QB' ? '6-pt TDs' : p.pos === 'TE' ? '1.5 TEP' : 'PPR'}` : ''}</div></div>
           </div>
           <div class="pmn-tile p-3 space-y-1.5 text-[#697480] dark:text-[#98a3af]">
@@ -9433,7 +9433,7 @@
         ${fix ? `<ul class="list-disc pl-4 space-y-0.5">${lines}${swapL}</ul>` : `<div>Your starters are already the best projected lineup.</div>`}
         ${closeL.length ? `<div><b>Close call${closeL.length > 1 ? 's' : ''}:</b> ${closeL.map(z => `${esc(z.a.name)}${z.a.q && z.a.q.inj ? ` (${esc(z.a.q.inj)})` : ''} over ${esc(z.b.name)}${z.b.q && z.b.q.inj ? ` (${esc(z.b.q.inj)})` : ''} (+${z.o.gap.toFixed(1)}, ${z.o.pct}%)`).join('; ')}. Either is fine; go with your read.</div>` : ''}
         ${zeros.length ? `<div class="text-rose-700 dark:text-rose-300">Projected 0: ${zeros.map(p => esc(p.name)).join(', ')} (check status; no better option on the bench).</div>` : ''}
-        <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set, and the Set / best totals leave K / DEF out (Matchups' totals include them). The % is how often the higher projection has scored more at that gap (430,299 past pairs of players, 2022–2025, same position): about 53% under 1 point, 57% at 1–2, 62% at 2–3, 67% at 3–5, 75% at 5–8 (shown as 70%+ past about 5 points; 83%+ for a QB against another position past about 9).</div>
+        <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set, and the Set / best totals leave K / DEF out (Matchups' totals include them). The % is how often the higher projection has scored more at that gap (131,421 same-position pairs of players, 2022–2025; 430,299 pairs in all): about 53% under 1 point, 57% at 1–2, 62% at 2–3, 67% at 3–5, 75% at 5–8 (shown as 70%+ past about 5 points; 83%+ for a QB against another position past about 9).</div>
       </div>`;
     }
     // (Dec 5 audit) Matchups: a kicker or team defense in a starting slot counts in the projected totals (they added 0).
@@ -12767,7 +12767,9 @@
         const go = i => {
           const r = res[i]; if (!r) return; closePal();
           if (r.k) {   // K → Stats → Projections filtered to him; D/ST → Stats → Schedule Edge on D/ST
-            if (r.k.pos === 'K') { STV.sub = 'proj'; PROJ.pos = 'K'; PROJ.q = r.k.name; PROJ.owner = 'all'; PROJ.show = 60; }   // (Gemini) an owner filter can't hide him else { STV.sub = 'stream'; SF.pos = 'DST'; }
+            // (Gemini) PROJ.owner = 'all': an owner filter can't hide the searched kicker. (Fable P103-01) the else stays on code,
+            // not after a // comment, or D/ST never opens Schedule Edge
+            if (r.k.pos === 'K') { STV.sub = 'proj'; PROJ.pos = 'K'; PROJ.q = r.k.name; PROJ.owner = 'all'; PROJ.show = 60; } else { STV.sub = 'stream'; SF.pos = 'DST'; }
             switchTab('stats'); try { renderStats(); } catch (e) { /* */ }
           } else if (r.t) switchTab(r.t === 'rookies' ? lastRookieTab() : r.t); else openPlayerModal(r.id);
         };
