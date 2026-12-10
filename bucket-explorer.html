@@ -275,7 +275,7 @@
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
 
 
-    <!-- Prospect Models: WR (draft capital + early breakout), RB (draft capital + reception share), TE (draft capital). Data: data/predraft-{wr,rb,te}.json -->
+    <!-- Prospect Models: WR (draft capital + early breakout), RB (draft capital + reception share + Day 3 no-forty flag), TE (draft capital). Data: data/predraft-{wr,rb,te}.json -->
     <section id="wrModelSection" aria-label="Prospect models" class="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
       <div class="flex flex-wrap items-start justify-between gap-2">
         <div class="min-w-0 space-y-1">
@@ -3849,7 +3849,7 @@
         if (vt.length) h += list(vt, 'Veterans: chance of 12+ PPG again next season');
       }
       { const pre = ranked.filter(x => x.o.pre), preQB = pre.some(x => x.d.p.pos === 'QB'), preSk = pre.some(x => x.d.p.pos !== 'QB');
-        if (preSk) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">"pre-draft model" (WR / RB / TE): no NFL games yet (or under 2), so he's ranked by the Prospect Model's 12+ odds (Years 1–3), a different question from Year 2 odds: compare those two with care.</p>`;
+        if (preSk) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">"pre-draft model" (WR / RB / TE): no NFL games yet (or under 2), so he's ranked by the Prospect Model's 12+ odds (a 12+ season at any point), a different question from Year 2 odds: compare those two with care.</p>`;
         if (preQB) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">"pre-draft model" (QB): there is no Year 2 model for QBs, so a QB in his first three seasons is ranked by the Prospect Model's 16+ odds whatever he has done in the NFL so far${preSk || ranked.some(x => x.o.y2) ? ', a different question from Year 2 odds' : ''}.</p>`; }
       if (unranked.length) h += `<p class="text-[11px] text-slate-500 dark:text-slate-400 pt-1">Not ranked: ${unranked.map(x => `${esc(x.d.p.name)} (${esc(x.o.why)})`).join('; ')}.</p>`;
       if (m) h += `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Market: ${esc(m.label)} · ${m.fmt}${m === CMP.hub ? ` — the calculator's own values for ${m.league ? esc(m.league) : 'your league'}` : ` · 1 PPR (KTC and the daily <a href="https://fantasycalc.com" target="_blank" rel="noopener" class="underline">FantasyCalc</a> cache${m.updated ? `, ${new Date(m.updated).toLocaleDateString()}` : ''})`}. Market rank is by that one value. "Cheap" / "priced above" compare it with the odds rank in this group.</p>`;
@@ -3893,9 +3893,9 @@
       const lineUp = cmpBar('Upside', each(d => d.up), each(d => d.wm ? `${cmpMk(d.wm).uLbl} PPG` : upLbl(d.p.pos)), samePos);
       const lineEl = ds.some(d => d.wm && d.wm.pos === 'QB' && d.wm.pe != null) ? cmpBar('Elite', each(d => d.wm && d.wm.pos === 'QB' ? d.wm.pe : null), each(d => d.wm && d.wm.pos === 'QB' ? '24+ PPG' : null), samePos) : '';
       const lineY2 = ds.some(d => d.y2 && d.y2.now != null) ? cmpBar('Year 2 odds', each(d => d.y2 && d.y2.now != null ? d.y2.now : null), each(d => d.y2 && d.y2.now != null ? `${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ in Y2–3${d.y2.thin ? ' · thin' : ''}` : null), samePos) : '';
-      const MODEL_TXT = { WR: 'WR draft slot, early declare, early breakout', RB: 'draft pick, reception share', TE: 'draft pick, weight (17+ adds receiving-yard share); 1.5 TEP', QB: 'draft pick, rushing-yard share; 6-pt pass TDs' };
+      const MODEL_TXT = { WR: 'WR draft slot, early declare, early breakout', RB: 'draft pick, reception share, Combine forty or not (Day 3)', TE: 'draft pick, weight (17+ adds receiving-yard share); 1.5 TEP', QB: 'draft pick, rushing-yard share; 6-pt pass TDs' };
       h += cmpStrip(allWm ? 'Prospect Model odds' : anyWm ? 'Odds (prospect model where he has one · else profile bucket)' : 'Profile bucket odds', (up ? lineUp + lineSafe : lineSafe + lineUp) + lineEl + lineY2 + (ds.some(d => d.rep != null && !d.wm) ? cmpBar('Repeat (bucket: 2+ hit seasons, of hitters)', each(d => d.wm ? null : d.rep), each(() => null), samePos) : '')
-        + (anyWm ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Prospect Model odds: chance of a season over each mark in Years 1–3 (8+ games), from ${[...new Set(ds.filter(d => d.wm).map(d => d.p.pos))].map(x => `${x}: ${MODEL_TXT[x]}`).join(' · ')}. Out-of-sample for past classes. Tap the tier for its players.</p>` : '')
+        + (anyWm ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Prospect Model odds: chance of a season over each mark (8+ games; any season, QBs in Years 1–3), from ${[...new Set(ds.filter(d => d.wm).map(d => d.p.pos))].map(x => `${x}: ${MODEL_TXT[x]}`).join(' · ')}. Out-of-sample for past classes. Tap the tier for its players.</p>` : '')
         + (lineY2 ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Year 2 odds: chance of a hit season (WR 14+, RB 15+, TE 12+) in Year 2 or 3 (rookie year not counted), updated after every game of his rookie season; final once the season ends. Same numbers as the Rookies tab.</p>` : '')
         + (N >= 2 && !samePos ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">${ds.some(d => d.p.pos !== ds[0].p.pos) ? 'Different positions have different PPG bars' : 'A bucket is a small sample'}, so no "leads by" marks.</p>` : ''));
       const compTxt = list => list.map(x => `${esc(x.name)} <span class="text-slate-400">${x.year}</span>`).join(', ') || '—';
@@ -4179,9 +4179,9 @@
       WR: { file: 'wr', off: 0, head: 14, second: 12, marks: [10, 12, 14, 16, 18, 20], b2m: WRM_B2S, unit: 'PPR', lastB2: 2023, badge: 'Draft capital + early breakout', eg: 'Cornerstone, Tyson',
         blurb: "Every WR drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 14+ PPG season. Inputs: where he went among WRs in his draft, whether he declared early, and whether he broke out by age 20. Draft position carries most of the signal. Historical rates are out-of-sample: each class is scored by a model that never saw it. Tap a tier or any number for the players behind it.",
         test: 'Better than the legacy WR buckets (AUC 0.85 vs 0.80), but most of the signal is draft capital.' },
-      RB: { file: 'rb', off: 10000, unit: 'PPR', badge: 'Draft capital + reception share', eg: 'Cornerstone, Baugh',
-        blurb: "Every RB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 15+ PPG season. Inputs: his draft pick and his reception share (his catches per game / his team's completions per game, final college season with 6+ games). Draft position carries most of the signal; reception share sharpens Rounds 1–3. Historical rates are out-of-sample. Tap a tier or any number for the players behind it.",
-        test: 'The legacy RB buckets scored 0.73 on the same players. No gain on Day 3 picks. Age- and schedule-adjusted stats, yards per team play, Speed Score and size were tested and added nothing.' },
+      RB: { file: 'rb', off: 10000, unit: 'PPR', badge: 'Draft capital + reception share + Combine forty', eg: 'Cornerstone, Baugh',
+        blurb: "Every RB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 15+ PPG season. Inputs: his draft pick, his reception share (his catches per game / his team's completions per game, final college season with 6+ games) and, for Day 3 picks, whether he has a Combine forty on file (Day 3 RBs without one, mostly not invited, went 0 for 57 at 15+ since 2011; before the Combine the model uses the expected value for his pick). Draft position carries most of the signal; reception share sharpens Rounds 1–3 and the forty flag Day 3. Historical rates are out-of-sample. Tap a tier or any number for the players behind it.",
+        test: 'The legacy RB buckets scored 0.73 on the same players. The Day 3 no-forty flag (Dec 9) took held-out AUC from 0.796 to 0.817 (15+) and 0.790 to 0.812 (12+); trained on earlier classes only, 0.799 to 0.824; never worse inside a class; random flags matched it 1 time in 200 (scripts/backtests/rb_no_forty.py). Age- and schedule-adjusted stats, yards per team play, Speed Score itself and size were tested and added nothing.' },
       TE: { file: 'te', off: 20000, unit: '1.5 TEP', badge: 'Draft capital + weight · 1.5 TEP', eg: 'Cornerstone, Green',
         blurb: "Every TE drafted since 2011 (plus the upcoming class), grouped by the chance of a 12+ PPG season, scored 1.5 TEP (PPR + 0.5 per catch). Inputs: draft pick and weight (each pound over 258 lowers the odds: heavy TEs are usually in-line blockers; 256+ lb TEs hit about half as often at every draft range). The 17+ odds also use the elite signal: his final-season share of his team's receiving yards, capped at 22%. Most college stats (yards per team pass attempt, Dominator, athleticism, breakout age, play-by-play role shares) added nothing. Four tiers instead of five (fewer TEs): Blue Chip 50%+, Cornerstone 25–50%, Upside 10–25%, Longshot under 10%. Tap a tier or any number for the players behind it.",
         test: '' },
@@ -4261,9 +4261,10 @@
       const rep = i => { const h = set.filter(r => c(r)[i] >= 1); return h.length ? h.filter(r => c(r)[i] >= 2).length / h.length : null; };
       const t = S.data.tiers.find(x => x.name === tier);
       return { tier, t, set, n, hits: at(1, 1), model: n ? set.reduce((a, r) => a + r.p14, 0) / n / 100 : null,
-        // (Dec 9 audit PD-03) the event the odds predict (a season at the mark in Years 1–3: the file's up / safe flags),
-        // [headline, second], over the tier's settled players; the Hit rates columns count any season of his career
-        tgt: ({ WR: ['up', 'safe'], RB: ['up', 'safe'], TE: ['safe', 'up'], QB: ['up', 'safe'] }[p] || []).map(f => { const z = set.filter(r => r[f] != null); return z.length ? z.filter(r => r[f] === 1).length / z.length : null; }),
+        // (Dec 9 audit PD-03, corrected) QB only: the QB odds predict a season at the mark in Years 1–3 (the file's up / safe
+        // flags), while the Hit rates columns count any season. WR / RB / TE flags are a season at the mark at any point,
+        // the same event as Hit rates, so they get no extra pair. [headline, second], over the tier's settled players
+        tgt: ({ QB: ['up', 'safe'] }[p] || []).map(f => { const z = set.filter(r => r[f] != null); return z.length ? z.filter(r => r[f] === 1).length / z.length : null; }),
         rates: WRM_MARKS.map((m, i) => sh(at(i, 1))), over: [0, 1, 2, 3, 4, 5].map(i => sh(set.filter(r => (r.sc6 || [])[i] >= 1).length)),
         b2n: set.filter(r => r.b2s != null).length, b2: C.b2m.map(t => { const b = set.filter(r => r.b2s != null); return b.length ? b.filter(r => r.b2s > t).length / b.length : null; }), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
         rook: [...new Set(ROWS.filter(r => r.tier === tier && !r.rated && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, ROWS.filter(r => r.tier === tier && !r.rated && r.yr === y).length]) };
@@ -4305,7 +4306,7 @@
         // Model & hit rates: the model's average P(14+) next to the share who actually had a season above each PPG mark
         ...M.marks.map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `>${t}`, tip: `Share of the tier with at least one season above ${t} ${M.unit} PPG (8+ games, regular season)`, bold: i === 2 ? 1 : 0, keep: i === 2 ? 1 : 0 })),
         // (PD-03) what the odds predict: a season at the headline / second mark in Years 1–3
-        ...[M.head, M.second].map((t, i) => ({ k: 'tg' + i, g: s => s.tgt[i], grp: 'tgt', label: `${t}+${i === 0 ? ' ★' : ''}`, tip: `Share of the tier's settled players with a ${t}+ ${M.unit} PPG season in Years 1–3: the event the ${i === 0 ? 'headline' : 'second'} odds predict`, bold: i === 0 ? 1 : 0, keep: i === 0 ? 1 : 0 })),
+        ...(WRM.pos === 'QB' ? [M.head, M.second] : []).map((t, i) => ({ k: 'tg' + i, g: s => s.tgt[i], grp: 'tgt', label: `${t}+${i === 0 ? ' ★' : ''}`, tip: `Share of the tier's settled players with a ${t}+ ${M.unit} PPG season in Years 1–3: the event the ${i === 0 ? 'headline' : 'second'} odds predict`, bold: i === 0 ? 1 : 0, keep: i === 0 ? 1 : 0 })),
         ...M.b2m.map((t, i) => ({ k: 'b' + t, g: s => s.b2[i], f: { src: 'b2s', t, label: `Best 2-yr avg > ${t} PPG` }, grp: 'b2s', label: `>${t}`, tip: `Best two of his first three seasons, averaged, above ${t} ${M.unit} PPG (7+ games, weeks 1–17; a shorter season counts as 0). Classes through ${M.lastB2}.` })),
         { k: 'hitRep', g: s => s.hitRep, f: { i: 1, min: 1, hl: 2, label: `seasons above ${m1} (repeaters in green)` }, grp: 'rep', label: `Repeat &gt;${m1}`, tip: `Of the players who had a hit season (above ${m1} PPG), the share who did it again in a second season`, bold: 1, keep: 1 },
       ].filter(x => !c || x.keep);

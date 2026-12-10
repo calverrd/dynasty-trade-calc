@@ -289,6 +289,37 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **Model labs, Dec 9 (Fable, in its own sandbox; nothing shipped).**
+  - Prospect models: about 50 changes tested leave-one-class-out against the live odds; none helps WR, TE or QB.
+    Calibration is fine (WR said 5 / 15 / 29 / 52 / 75%, got 3 / 18 / 36 / 44 / 78%).
+  - RB no-forty flag, Day 3 only: SHIPPED Dec 9 (owner's call, patch 93). Input `nf_d3` = no_forty (1 = no Combine
+    forty in data/predraft_dataset.csv) × (pick > 105, D3_FROM in rbte_model.py), added to the RB model's own ridge (log
+    pick, reception share, nf_d3 → log(1 + best two-year PPG), then the usual calibration). A plain (all-picks) flag was
+    tried first and dropped: it halved the odds of early picks who skipped the forty, several of them hits (Jacobs 58 →
+    35, Najee Harris 63 → 39, Mixon 37 → 20) and lowered Rounds 1–3 AUC. Backtests (scripts/backtests/rb_no_forty.py, the
+    model's own code, repo data only): held out by class 15+ 0.796 → 0.817, 12+ 0.790 → 0.812, log loss better on both;
+    walk-forward (each class from earlier classes, 2015–24) 0.799 → 0.824 and 0.823 → 0.848; within class better 16,
+    worse 0, same 11; Day 3 flagged RBs (57, 0 hit 15+, 1 hit 12+) said 6.3% → 2.2% at 15+; the other Day 3 RBs 7.9% →
+    9.1% against 8.8% actual; cutoffs 64 / 105 / 140 / 176 all help (105 is the end of Round 3); 200 random Day 3 flags of
+    the same size matched the gain 1 time (0.5%). Fable's 2006–10 check (classes never seen, linear flag): 15+ 0.867 →
+    0.878. It is not speed. Selection caveat: it was the best of ~50 ideas and the Day 3 cut was chosen after looking;
+    the walk-forward, the every-class result and the permutation test are the reasons to trust it anyway. A class whose
+    Combine hasn't happened gets the expected flag for his pick (model.nf: ~2% at pick 15, ~30% at 200), so only Day 3
+    projections move; once nflverse's combine file has that season, a board RB with no forty there is 1 (watch name
+    mismatches: combine_forty matches normalized names only). Check after shipping: the 2025 class at the March 2027
+    rebuild.
+  - Hit labels (a cleaner change than any new input): the WR / RB / TE `up` / `safe` flags are "a season at the mark at any
+    point so far" (Hit Rates sheet, else best 8+ game season through the newest season), so a 2012 class has had a dozen
+    seasons and a 2023 class three. Only QB's are Years 1–3. One window (Years 1–3) for every class would make the label
+    the same for old and new classes; it changes every odds number, so it belongs with P-04 in the January refresh.
+  - Rookie Year 2–3 odds: nothing from the rookie season adds to the live odds at any position; WR yards per target is a
+    weak maybe (one of 48 tests), worth a look at next season's check.
+  - Role Forecast: adding last season's PPG (veterans; today's formula for players without one) cut the next-4-games miss
+    in every test season (Fable: RB 3.395 → 3.361, WR 3.202 → 3.125, TE 2.397 → 2.328, walk-forward 2020–2025). Re-run
+    here with Fable's role.py: last-season PPG is the input that helps (WR −0.09, TE −0.05, RB −0.02 in that script's
+    raw-input version); its exact table spec isn't in role.py. Owner's call: it would make the forecast part role, part
+    track record, and the page would need last season's stats loaded and new wording.
+  - Weekly projection model: not tested (Fable's sandbox blocks raw.githubusercontent.com, which build_proj.py needs).
 - **Public history and league ids (Dec 9 round 2, A-01 / A-02; owner's call, not changed).** Patch 86 took the trade log's
   league list and raw Sleeper transaction ids off main, but every earlier commit still has them (e.g. 25ea265:
   data/trades/leagues.json, 923 league ids). Removing them needs a history rewrite (git filter-repo) and a force-push,
@@ -310,8 +341,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
   order with the default types WR Runt, TE Gifted, QB Pocket; QB type shows the file's own once graded). The page's
   WR class rank counts board WRs from the model file that the list doesn't carry. Offline model run on the Dec 5
   cache: the six get odds (all Longshot), 14 WRs move down one or two class ranks (odds 0.1–0.8 points lower), no tier
-  changes, TE / QB rk shifts only. PD-03: the tier tables (Prospects, Profile Buckets) add "What the odds predict:
-  Years 1–3" from the files' up / safe flags (headline field: WR / RB / QB up, TE safe). P-04 stays deferred.
+  changes, TE / QB rk shifts only. PD-03: the tier tables (Prospects, Profile Buckets) say the Hit rates count any season, and
+  for QB only add "What the odds predict: Years 1–3" from the file's up / safe flags. Only the QB model's flags are Years
+  1–3 (qb_model.py). The WR / RB / TE flags (build.py) are the Hit Rates sheet, else nflverse's best 8+ game season
+  through the newest season: any season so far, the same event as the Hit rates columns (6 / 2 / 1 rows differ, sheet
+  nuances). Patch 90 first labelled all four "Years 1–3"; patch 92 corrected it. P-04 stays
+  deferred.
 - **Stats audit, Dec 9 (ST-01 to ST-07).** ST-01: the 99.8% scoring match was re-measured by the audit with the page's own
   statsPoints against Sleeper's matchup points, 2026 Weeks 1–13, rostered QB / RB / WR / TE: 99.4–99.6% in the four
   leagues (to 0.05 points; most misses under 2 points). The rule now says "about 99.5%". ST-02: our QB projection is one

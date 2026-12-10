@@ -62,7 +62,7 @@
     <details class="rounded-xl border border-sky-200 dark:border-sky-500/30 bg-sky-50 dark:bg-sky-500/10 text-sm" open>
       <summary class="cursor-pointer px-4 py-3 font-bold">How to read this</summary>
       <div class="px-4 pb-4 space-y-2 leading-relaxed text-slate-700 dark:text-slate-300">
-        <p><strong>Tier and odds come from the Prospect Models</strong> on the Profile Buckets tab: WR (board rank among WRs, early declare, breakout by 20), RB (pick + reception share), TE (pick + weight; the 17+ odds add receiving-yard share), QB (pick + rushing-yard share). The big number is the chance of a hit season: 14+ PPG for WRs, 15+ for RBs, 12+ for TEs (1.5 TEP), 20+ for QBs (6-point passing TDs). The small number is the second mark (WR 12+, RB 12+, TE 17+, QB 16+).</p>
+        <p><strong>Tier and odds come from the Prospect Models</strong> on the Profile Buckets tab: WR (board rank among WRs, early declare, breakout by 20), RB (pick + reception share; for Day 3 picks, whether he ran a Combine forty), TE (pick + weight; the 17+ odds add receiving-yard share), QB (pick + rushing-yard share). The big number is the chance of a hit season: 14+ PPG for WRs, 15+ for RBs, 12+ for TEs (1.5 TEP), 20+ for QBs (6-point passing TDs). The small number is the second mark (WR 12+, RB 12+, TE 17+, QB 16+).</p>
         <p><strong>Tiers:</strong> Blue Chip 70%+, Cornerstone 40&ndash;70%, Contributor 20&ndash;40%, Upside 10&ndash;20%, Longshot under 10%. TEs use four: Blue Chip 50%+, Cornerstone 25&ndash;50%, Upside 10&ndash;25%, Longshot under 10%.</p>
         <p><strong>Pending</strong> means the consensus big board does not place him inside the draft yet, so the model has no slot to work with. Tap <em>No board slot</em> to give him a pick and see his odds.</p>
         <p><strong>Tap a projected pick to change it.</strong> The odds are recalculated with the model's own formula; a WR's odds also depend on how many WRs go before him, so moving one WR can move the others. Edits stay in this browser only. The <strong>Type</strong> column is your Hit Rates sheet label (QBs: the model's rushing type); it no longer changes the odds.</p>
@@ -145,7 +145,10 @@
       const P = PM[pos]; if (!P || !r || !pick) return null; const M = P.d.model;
       const lin = (m, zs) => m.intercept + m.coef.reduce((t, c, i) => t + c * zs[i], 0), zz = xs => xs.map((x, i) => (x - M.mu[i]) / M.sd[i]);
       if (pos === 'WR') { if (!wrRank) return null; const z = zz([Math.log(wrRank + 2), r.ed ? 1 : 0, r.eb ? 1 : 0]); return [100 * sig(lin(M.up, z)), 100 * sig(lin(M.safe, z))]; }
-      if (pos === 'RB') { const z = zz([Math.log(pick), r.rs != null ? r.rs / 100 : M.impute[1]]), s = lin(M, z); return [100 * sig(M.calib.up.coef * s + M.calib.up.intercept), 100 * sig(M.calib.safe.coef * s + M.calib.safe.intercept)]; }
+      if (pos === 'RB') {   // (Dec 9) a third input when the file has it: no Combine forty (1) / ran one (0), Day 3 picks only (after model.d3_from); before the Combine, its expected value at this pick
+        const nf0 = r.nf != null ? r.nf : M.nf ? sig(M.nf.intercept + M.nf.coef * Math.log(pick)) : 0;
+        const nf = (M.cols || []).includes('nf_d3') ? (pick > (M.d3_from || 105) ? nf0 : 0) : null;
+        const z = zz([Math.log(pick), r.rs != null ? r.rs / 100 : M.impute[1], ...(nf != null ? [nf] : [])]), s = lin(M, z); return [100 * sig(M.calib.up.coef * s + M.calib.up.intercept), 100 * sig(M.calib.safe.coef * s + M.calib.safe.intercept)]; }
       if (pos === 'QB') { const z = zz([Math.log(pick), r.cs != null ? r.cs / 100 : M.impute[1]]); return [100 * sig(lin(M.up, z)), 100 * sig(lin(M.safe, z))]; }
       if (pos === 'TE') { const c = M.calib, z = (Math.log(pick) - M.mu[0]) / M.sd[0], heavy = r.wt > 258;   // a known weight over 258 lb is outside what the page can rescale
         if (heavy) return null;
@@ -279,9 +282,11 @@
     const tierPill = t => t ? `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded ${TIER_CLS[t] || ''}">${esc(t)}</span>` : '<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Pending</span>';
     const hitsOf = (P, r) => { const s = r.sc6 || [], hi = Math.max(P.head, P.second), lo = Math.min(P.head, P.second); return (s[P.marks.indexOf(hi)] || 0) >= 1 ? 2 : (s[P.marks.indexOf(lo)] || 0) >= 1 ? 1 : 0; };
     const unit = pos => (pos === 'TE' ? ' (1.5 TEP)' : pos === 'QB' ? ' (6-pt pass TD)' : '');
-    // (Dec 9 audit PD-03) the event the odds predict: a season at the mark in Years 1–3 (the file's up / safe flags), where
-    // the Hit rates columns count any season of his career. [headline field, second field] per position.
-    const TGT = { WR: ['up', 'safe'], RB: ['up', 'safe'], TE: ['safe', 'up'], QB: ['up', 'safe'] };
+    // (Dec 9 audit PD-03, corrected) the event the odds predict, from the file's up / safe flags. Only the QB model's
+    // flags are for Years 1–3 (qb_model.py); the WR / RB / TE flags are a season at the mark at any point so far (the Hit
+    // Rates sheet, else nflverse's best 8+ game season: build.py), the same event the Hit rates columns count, so only
+    // QB gets the extra pair. [headline field, second field].
+    const TGT = { QB: ['up', 'safe'] };
     const tgtRate = (set, f) => { const z = set.filter(r => r[f] != null); return z.length ? { v: z.filter(r => r[f] === 1).length / z.length, n: z.length } : { v: null, n: 0 }; };
     function renderTop() {
       const host = document.getElementById('tierTbl'); if (!Object.keys(PM).length) { host.innerHTML = '<div class="text-xs text-slate-400">Loading the Prospect Models\u2026</div>'; return; }
@@ -297,11 +302,11 @@
         const lastB2 = Math.max(...P.hist.filter(r => r.b2s != null).map(r => r.yr), 0);
         h += `<div class="mt-3 first:mt-0"><div class="flex items-center gap-2 mb-1">${posTag(pos)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${P.hist.length} drafted ${pos}s from finished classes \u00b7 headline mark ${P.head}+ PPG${unit(pos)}</span></div>
         <div class="overflow-x-auto"><table class="w-full text-xs tabular-nums border-collapse min-w-[40rem]"><thead>
-          <tr><th class="${sticky}"></th>${grpTh('Hit rates: share with a season above, any year of his career', M.length, 'text-emerald-600 dark:text-emerald-400')}${grpTh('What the odds predict: Years 1–3', 2, 'text-amber-600 dark:text-amber-400')}${grpTh(`Best 2 seasons avg${lastB2 ? ` (through ${lastB2})` : ''}`, M.length, 'text-sky-600 dark:text-sky-400')}${grpTh('Hit again', 1, 'text-violet-600 dark:text-violet-400')}</tr>
+          <tr><th class="${sticky}"></th>${grpTh('Hit rates: share with a season above, any year of his career', M.length, 'text-emerald-600 dark:text-emerald-400')}${TGT[pos] ? grpTh('What the odds predict: Years 1–3', 2, 'text-amber-600 dark:text-amber-400') : ''}${grpTh(`Best 2 seasons avg${lastB2 ? ` (through ${lastB2})` : ''}`, M.length, 'text-sky-600 dark:text-sky-400')}${grpTh('Hit again', 1, 'text-violet-600 dark:text-violet-400')}</tr>
           <tr class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
             <th class="px-2 py-1.5 text-left font-bold ${sticky}">Tier \u00b7 n</th>
             ${M.map((m, k) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold whitespace-nowrap ${k === 0 ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="Share of the tier with at least one season at ${m}+ PPG, in any year of his career"><span class="${m === P.head ? 'border-b-2 border-emerald-500' : ''}">&gt;${m}</span></th>`).join('')}
-            ${[P.head, P.second].map((m, k) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold whitespace-nowrap ${k === 0 ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="Share of the tier with a ${m}+ PPG season in Years 1–3: the event the ${k === 0 ? 'headline' : 'second'} odds predict">${m}+${k === 0 ? ' ★' : ''}</th>`).join('')}
+            ${(TGT[pos] ? [P.head, P.second] : []).map((m, k) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold whitespace-nowrap ${k === 0 ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="Share of the tier with a ${m}+ PPG season in Years 1–3: the event the ${k === 0 ? 'headline' : 'second'} odds predict">${m}+${k === 0 ? ' ★' : ''}</th>`).join('')}
             ${M.map((m, k) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold whitespace-nowrap ${k === 0 ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="Share whose best two seasons in Years 1-3 averaged above ${m} PPG">&gt;${m}</th>`).join('')}
             <th class="px-1.5 sm:px-2 py-1.5 text-right font-bold whitespace-nowrap border-l border-slate-200 dark:border-slate-700" title="Of the players who reached ${P.head}+, the share who did it in two or more seasons">Repeat &gt;${P.head}</th>
           </tr></thead><tbody>`;
@@ -319,12 +324,12 @@
               <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${TIER_CLS[t.name] || ''}">${t.max >= 100 ? '\u2265' + t.min + '%' : (t.min === 0 ? '<' + t.max + '%' : t.min + '\u2013' + t.max + '%')}</span><span class="text-slate-500">${hits}/${n}</span>${n && n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 players: one or two outcomes move these rates a lot">small sample</span>' : ''}${now ? `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold" title="In this tier in the upcoming class, not counted in the rates">${now} in '${String(SEASON).slice(2)}</span>` : ''}</div>
             </td>
             ${M.map((m, k) => cell(n ? sh(at(k, 1)) : null, n)).join('')}
-            ${TGT[pos].map(f => { const x = tgtRate(set, f); return cell(x.v, x.n); }).join('')}
+            ${(TGT[pos] || []).map(f => { const x = tgtRate(set, f); return cell(x.v, x.n); }).join('')}
             ${M.map(m => cell(b2set.length ? b2set.filter(r => r.b2s > m).length / b2set.length : null, b2set.length)).join('')}
             ${cell(rep, hitters.length)}</tr>`;
         });
         const pend = D.pros.filter(x => x.pos === pos && !x.mtier).length;
-        h += `</tbody></table></div><p class="pt-1 text-[10px] text-slate-500 dark:text-slate-400">${pos} marks run ${M[0]}+ to ${M[M.length - 1]}+ PPG${unit(pos)}; the headline odds on the list below are for a ${P.head}+ season in Years 1–3 and the second number for ${P.second}+; the Hit rates columns count any season of his career, the amber pair only Years 1–3.${pend ? ` ${pend} ${pos}${pend > 1 ? 's' : ''} in this class have no tier yet (waiting for a big-board rank).` : ''}</p></div>`;
+        h += `</tbody></table></div><p class="pt-1 text-[10px] text-slate-500 dark:text-slate-400">${pos} marks run ${M[0]}+ to ${M[M.length - 1]}+ PPG${unit(pos)}; the headline odds on the list below are for a ${P.head}+ season ${TGT[pos] ? 'in Years 1–3' : 'at any point so far (8+ games)'} and the second number for ${P.second}+; ${TGT[pos] ? 'the Hit rates columns count any season of his career, the amber pair only Years 1–3.' : 'the Hit rates columns count the same kind of season, so the underlined &gt;${P.head} column is what the odds predict.'}${pend ? ` ${pend} ${pos}${pend > 1 ? 's' : ''} in this class have no tier yet (waiting for a big-board rank).` : ''}</p></div>`;
       });
       host.innerHTML = h;
     }
@@ -356,12 +361,12 @@
           const rep = hit.length ? hit.filter(r => (c(r)[M.indexOf(P.head)] || 0) >= 2).length / hit.length : null, now = D.pros.filter(x => x.pos === pos && x.mtier === t.name).length;
           return `<div class="${card} px-3 py-2.5 flex items-center justify-between gap-2"><div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">${tierPill(t.name)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${t.max >= 100 ? '≥' + t.min + '%' : (t.min === 0 ? '<' + t.max + '%' : t.min + '–' + t.max + '%')} · n=${n}</span>${n && n < 15 ? '<span class="text-[10px] px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">small sample</span>' : ''}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${(() => { const x = tgtRate(set, TGT[pos][0]); return [x.v != null ? `Yrs 1–3 ${P.head}+: ${Math.round(x.v * 100)}%` : '', rep != null ? `Repeat ${P.head}+: ${Math.round(rep * 100)}%` : '', now ? `<span class="font-bold text-indigo-700 dark:text-indigo-300">${now} in '${String(SEASON).slice(2)}</span>` : ''].filter(Boolean).join(' · '); })()}</div></div>
+            <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${(() => { const x = TGT[pos] ? tgtRate(set, TGT[pos][0]) : { v: null }; return [TGT[pos] && x.v != null ? `Yrs 1–3 ${P.head}+: ${Math.round(x.v * 100)}%` : '', rep != null ? `Repeat ${P.head}+: ${Math.round(rep * 100)}%` : '', now ? `<span class="font-bold text-indigo-700 dark:text-indigo-300">${now} in '${String(SEASON).slice(2)}</span>` : ''].filter(Boolean).join(' · '); })()}</div></div>
             <div class="shrink-0 px-3 py-1.5 rounded-lg text-sm font-extrabold tabular-nums ${n && n < 15 ? 'opacity-60' : ''}" style="${v == null ? '' : `background:${heat(v)};color:#0f172a`}">${v == null ? '—' : Math.round(v * 100) + '%'}</div></div>`; }).join('');
         return `<div class="mt-4 first:mt-0 space-y-2"><div class="flex items-center gap-2">${posTag(pos)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${P.hist.length} drafted ${pos}s from finished classes · share with a season above, any year of his career</span></div>
           <div class="flex gap-1 overflow-x-auto pb-0.5">${M.map((m, i) => `<button type="button" data-prmark="${pos}|${i}" class="shrink-0 min-h-[44px] px-3 rounded-xl text-xs font-bold ${i === k ? 'bg-blue-600 text-white' : 'border border-slate-300 dark:border-slate-700'}">${m}+ PPG${m === P.head ? ' ★' : ''}</button>`).join('')}</div>
           <div class="space-y-1.5">${rows}</div>
-          <p class="text-[10px] text-slate-500 dark:text-slate-400">★ = the headline mark (${P.head}+${unit(pos)}). The odds predict a season at the mark in Years 1–3 ("Yrs 1–3"); the big number counts any season of his career. Best-2-season and full tables on a wider screen.</p></div>`; }).join('');
+          <p class="text-[10px] text-slate-500 dark:text-slate-400">★ = the headline mark (${P.head}+${unit(pos)}). ${TGT[pos] ? 'The QB odds predict a season at the mark in Years 1–3 ("Yrs 1–3"); the big number counts any season of his career.' : 'The odds predict a season at the mark at any point so far (8+ games), the same event as the big number.'} Best-2-season and full tables on a wider screen.</p></div>`; }).join('');
     }
     function prNl(all) {
       const main = document.querySelector('main'), det = document.querySelector('main > details'), sec = document.querySelectorAll('main > section');

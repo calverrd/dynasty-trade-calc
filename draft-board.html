@@ -634,7 +634,7 @@
         e.tier = md ? md.tier : null; e.hit = null; e.n = null; e.src = null; e.bucket = null;
         const b2 = B2DB[e.k]; e.b2 = b2 && md && b2.yr === md.yr && md.odds != null ? b2.pb : null;
         if (v && v[2] != null) { e.hit = v[2]; e.src = v[1]; e.bucket = v[1]; }
-        else if (md && md.odds != null) { e.hit = Math.round(md.odds); e.src = `${e.pos} Prospect Model, ${md.head}+ PPG in Years 1–3`; e.bucket = `${md.tier} · ${e.pos} model`; }
+        else if (md && md.odds != null) { e.hit = Math.round(md.odds); e.src = `${e.pos} Prospect Model, a ${md.head}+ PPG season${e.pos === 'QB' ? ' in Years 1–3' : ''}`; e.bucket = `${md.tier} · ${e.pos} model`; }
         else if (md) { e.bucket = 'Pending (no board rank yet)'; e.src = 'Pending'; }
       });
       const avail = [...ent.values()].filter(e => !taken.has(e.k)).sort(byMarket);
