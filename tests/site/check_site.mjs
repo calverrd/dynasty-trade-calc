@@ -17,13 +17,15 @@ const fail = (name, detail) => fails.push([name, detail]), note = (name, detail)
 
 // serve the repo; index.html gets a hook so the checks can read the page's own state (only in this copy)
 const HOOK_AT = '    function all() {';
-let hookOk = true;
+const HOOK_BE = '    function renderWRMClass() {';   // Profile Buckets' script runs inside a closure: same kind of hook
+let hookOk = true, hookBe = true;
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   const type = f.endsWith('.html') ? 'text/html' : f.endsWith('.css') ? 'text/css' : f.endsWith('.js') || f.endsWith('.mjs') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream';
   let body = fs.readFileSync(f);
   if (u === '/index.html') { let s = body.toString('utf8'); if (!s.includes(HOOK_AT)) hookOk = false; s = s.replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`); body = s; }
+  if (u === '/bucket-explorer.html') { let s = body.toString('utf8'); if (!s.includes(HOOK_BE)) hookBe = false; s = s.replace(HOOK_BE, `    window.__ev = s => eval(s);\n${HOOK_BE}`); body = s; }
   r.writeHead(200, { 'content-type': type }); r.end(body);
 }).listen(PORT);
 
@@ -143,6 +145,59 @@ try {
     else {
       if (hs.r1.some(t => t.includes(hs.top))) pass(`header search finds ${hs.top}`); else fail('header search', `the surname search did not list ${hs.top}: ${hs.r1.slice(0, 3).join(' | ')}`);
       if (hs.so) { if ((hs.r2 || []).some(t => t.includes(hs.so) && /stats only/.test(t))) pass(`header search finds stats-only ${hs.so}`); else fail('header search, stats-only player', `${hs.so} not listed as stats only: ${(hs.r2 || []).slice(0, 3).join(' | ')}`); }
+    }
+    // patch 118: next-year odds. One number per player (nextYearInfo, the card panel, sellLine and the SELL badge agree);
+    // the table cell is read at his age on Sep 1 of the season his PPG is from (Fable R38-01); a WR without a SELL badge
+    // reads the formula in data/age-curves.json; a cell of under 20 players prints its count on the badge.
+    const AC = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/age-curves.json'), 'utf8'));
+    const ny = JSON.parse(await ev(page, `(() => { const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
+      const rows = []; P.forEach(p => { if (!p || p.pick) return; const s = sellInfo(p); if (!s) return; const y = nextYearInfo(p), off = ageTableOff(p);
+        rows.push({ n: p.name, pos: p.pos, age: Number(p.age), s: s.season, ppg: s.ppg, pv: s.pv, k: s.k, nn: s.n, so: s.odds, flag: s.flag, yo: y.odds, kind: y.kind, ageS: s.ageS,
+          off, panel: off ? '' : strip(pmnAgePanel(p)), line: off ? '' : strip(sellLine(p)), badge: strip(sellBadge(p)) }); });
+      return JSON.stringify({ rows, now: Date.now() }); })()`));
+    {
+      const bad = [], M = AC.nextYear && AC.nextYear.WR; let wr = 0, thin = 0;
+      for (const r of ny.rows) {
+        const cfg = AC.sell.table[r.pos], ageS = r.age - Math.max(0, ny.now - Date.UTC(r.s, 8, 1)) / (365.25 * 864e5);
+        const [k, n] = (r.ppg >= cfg.med ? cfg.top : cfg.bot)[cfg.ages.filter(a => ageS >= a).length];
+        if (Math.abs(r.ageS - ageS) > 0.01 || r.k !== k || r.nn !== n) bad.push(`${r.n}: cell ${r.k} of ${r.nn} at age ${(+r.ageS).toFixed(2)}, expected ${k} of ${n} at ${ageS.toFixed(2)}`);
+        let want = r.so;
+        if (r.pos === 'WR' && !r.flag && M) {
+          wr++; const z = M.intercept + M.ppg * r.ppg + M.age * ageS + M.prev * (r.pv != null ? r.pv : M.prevMean) + M.noprev * (r.pv != null ? 0 : 1);
+          want = Math.round(100 / (1 + Math.exp(-z)));
+          if (r.kind !== 'wr') bad.push(`${r.n}: unflagged WR not on the WR formula`);
+        } else if (r.kind !== 'table') bad.push(`${r.n}: ${r.flag ? 'flagged' : r.pos} player off the table`);
+        if (r.yo !== want) bad.push(`${r.n}: next-year ${r.yo}%, expected ${want}%`);
+        if (!r.off && !(r.panel.includes(`${want}%`) && r.line.includes(`${want}%`))) bad.push(`${r.n}: card panel / line do not show ${want}%`);
+        if (r.flag && !r.badge.includes(`${r.so}%`)) bad.push(`${r.n}: badge does not show ${r.so}%`);
+        if (r.flag && r.nn < 20) { thin++; if (!r.badge.includes(`(${r.k} of ${r.nn})`)) bad.push(`${r.n}: thin cell badge lacks "${r.k} of ${r.nn}"`); }
+      }
+      if (!ny.rows.length) note('next-year odds', 'no player with a sell-table cell in this data; check skipped');
+      else if (bad.length) fail('next-year odds', `${bad.length} problem(s): ${bad.slice(0, 4).join('; ')}`);
+      else pass(`next-year odds: one number per player, cells at the season's age, WR formula (${ny.rows.length} players, ${wr} on the formula, ${thin} thin badges)`);
+    }
+    // patch 118: Profile Buckets' Tier record column equals the tier popup's own tiles (the hit mark and the starter mark)
+    const bf = page.frames().find(fr => fr.url().includes('bucket-explorer.html'));
+    if (!hookBe) fail('test hook', `bucket-explorer.html no longer contains "${HOOK_BE.trim()}"; update HOOK_BE in tests/site/check_site.mjs`);
+    else if (!bf) note('Profile Buckets tier record', 'frame not loaded; check skipped');
+    else {
+      const tr = JSON.parse(await bf.evaluate(x => window.__ev(x), `(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+        for (let i = 0; i < 40 && !['WR', 'RB', 'TE', 'QB'].every(p => wrmS(p).data || wrmS(p).failed); i++) { renderWRMClass(); await wait(250); }
+        const keep = { mode: WRC.mode, pos: WRC.pos, tier: WRC.tier }, out = [];
+        for (const pos of ['WR', 'RB', 'TE', 'QB']) for (const t of WRM_TIERS) {
+          WRC.mode = 'tier'; WRC.pos = pos; WRC.tier = t; renderWRMClass();
+          const td = document.querySelector('#wrmClass td[data-trec="' + pos + '|' + t + '"]'); if (!td) continue;
+          const C = wrmCfg(pos); td.closest('tr').click(); await wait(500);
+          const tiles = [...document.querySelectorAll('#wrmModalBody .grid > div')].map(d => [...d.children].map(c => c.textContent.trim()));
+          const val = lb => { const x = tiles.find(c => c[1] === lb); return x ? x[0] : null; };
+          out.push({ pos, t, cell: td.textContent.replace(/\\s+/g, ' ').trim(), hit: val('Hit (>' + C.head + ')'), st: val('Season >' + C.second), head: C.head, second: C.second });
+          closeWRMModal(false); await wait(100);
+        }
+        Object.assign(WRC, keep); renderWRMClass(); return JSON.stringify(out); })()`));
+      const bad = tr.filter(r => !r.hit || !r.st || r.cell !== `${r.hit} >${r.head} · ${r.st} >${r.second}`);
+      if (!tr.length) note('Profile Buckets tier record', 'no tier rows found; check skipped');
+      else if (bad.length) fail('Profile Buckets tier record', `${bad.length} of ${tr.length} tiers differ from the popup, e.g. ${bad.slice(0, 2).map(r => `${r.pos} ${r.t}: row "${r.cell}", popup ${r.hit} / ${r.st}`).join('; ')}`);
+      else pass(`Profile Buckets tier record equals the tier popup (${tr.length} tiers, 4 positions)`);
     }
     // R37-01: a player who still has Year 2-3 odds gets no age-table panel (it read as a contradiction beside them)
     const at = JSON.parse(await ev(page, `(() => { const ys = P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && (lifeStage(p) || {}).stage === 'y2' && sellInfo(p));
