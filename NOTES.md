@@ -356,6 +356,26 @@ different filter, and it silently looks like a worse model rather than a wrong t
   numbers toward its betting line, runners and passing game separately, half strength (miss 4.585 -> 4.568, 4 of 4
   seasons; start/sit 57.0 -> 57.4%); P-01: the blend's gap is in PPR points, so non-full-PPR leagues are off (standard:
   worse than Sleeper alone); fix needs our projected catches in proj.json. Neither built yet (scripts not received).
+- **Value-change scale, search and fill-in fixes, wording pass (Dec 11, patch 115).** Fable round 7, briefs 28 and
+  29. R28-04: srcHistVal0's blend branch applies the KTC floor (min(FC on KTC's scale, p.kFloor)) for players KTC
+  doesn't list, as valueFor does, so trends, Value movers and the card graph share the value's scale (Abdullah: 93 ->
+  1,017, not 93 FC-only -> 1,591); the card's 30-day tile says "history starts <date>" when both windows start on the
+  same day. R28-05: Stats -> Players numbers rows in the unsearched list (same filters, sort and games filter) before
+  the search; a searched player under the games filter shows no number. R28-06: a WR who is out and listed outside the
+  top 3 counts as off the chart (the 3rd healthy WR is next up). R28-07: the header search adds up to 4 stats-only
+  players from this season's stats file (loaded when the search opens) and opens openStatsCard. R28-08: "Player
+  Invalid" (Sleeper's placeholder) shows as "Unknown player" with no position and no card button; the crawler stores
+  that form from its next run. R29-01: Waivers modes read Contender / Retool / Rebuild (keys unchanged), the card's
+  strategy box "Rebuild", the no-data stance label "Retool"; Scout Buy/Sell's timeline pills were left alone (next to
+  the sell-window cards). R29-03: signed() helper (true minus) in five places and the value graph's axis; season ranges
+  from the report data get an en dash; "n = 12"; Prospects board date "Dec 10, 2026"; Streamers and Depth times carry
+  the zone. R29-04: tooltips on the card's value rank, Projections' rank and Stats' row number. R29-06: the four method
+  folds are "How this works"; the five usage folds stay "How to use this tab" (two kinds, two names; Fable asked for
+  one). Rookies' B grade badge darkened to #9a6500 (4.96:1). Not done, owner's call: R29-02 (Profile Buckets' ">15"
+  comes from the hit-rate spreadsheet; whether it counts 15.0 is not in the repo) and R29-05 (stance colours share
+  blue / green with ownership). Gemini's conditional pass, folded in before the push: the phone Stats cards print r.no
+  too; boardDay() checks isNaN (Invalid Date doesn't throw); `out` confirmed in the fill-ins closure; the report's two
+  literal ranges and Profile Buckets' other five "n=" labels fixed.
 - **Sleeper archive QB scale, QB Year 2-3 penalty, young BUY graded, Projections fixes (Dec 11, patch 114).**
   Fable briefs 30, 35, 36 and 28 (start). R30-01: the archived 2022-2025 QB totals count a projected interception +2
   (2026: -1); sleeper_archive.py now scores each QB row from its own stat line at Sleeper's default and stores pass_int

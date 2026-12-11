@@ -1038,7 +1038,7 @@
     const chips = [[r.qb === 2 ? 'Superflex' : '1QB', r.qb === 2 ? 'chip chip-sf' : 'chip chip-key'], [`${r.teams} teams`, 'chip chip-key'],
       r.tep > 0 ? [`TE +${r.tep}`, 'chip chip-tep'] : null, [pprTxt(r), 'chip'], r.bb ? ['Best ball', 'chip'] : null].filter(Boolean);
     const side = (s, i) => `<div class="side"><b>Team ${String.fromCharCode(65 + i)} received</b>${s.length ? s.map(a =>
-      `<span class="a${cls(a)}">${a.pos ? `<span class="pos pos-${esc(a.pos)}">${esc(a.pos)}</span>` : ''}${a.kind === 'p' && IN_HUB && NAMES[a.id] ? `<button type="button" class="a-name a-card" data-psid="${esc(a.id)}" aria-label="${esc(a.txt)}: open his player card">${esc(a.txt)}</button>` : `<span class="a-name${a.kind === 'p' ? '' : ' is-mono'}">${esc(a.txt)}</span>`}${a.tm ? `<small>${esc(a.tm)}</small>` : ''}</span>`).join('') : '<span class="a"><small>nothing</small></span>'}</div>`;
+      `<span class="a${cls(a)}">${a.pos ? `<span class="pos pos-${esc(a.pos)}">${esc(a.pos)}</span>` : ''}${a.kind === 'p' && IN_HUB && NAMES[a.id] && NAMES[a.id][0] !== 'Unknown player' ? `<button type="button" class="a-name a-card" data-psid="${esc(a.id)}" aria-label="${esc(a.txt)}: open his player card">${esc(a.txt)}</button>` : `<span class="a-name${a.kind === 'p' ? '' : ' is-mono'}">${esc(a.txt)}</span>`}${a.tm ? `<small>${esc(a.tm)}</small>` : ''}</span>`).join('') : '<span class="a"><small>nothing</small></span>'}</div>`;
     const two = r.sides.length === 2;
     return `<article class="t"><div class="meta"><span class="meta-date">${esc(dateTxt(r))}</span>${chips.map(([t, c]) => `<span class="${c}">${esc(t)}</span>`).join('')}</div><div class="sides${two ? ' two' : ''}">${two
       ? `${side(r.sides[0], 0)}<div class="vs-sep" aria-hidden="true"><span class="vs-icon">&#8644;</span></div>${side(r.sides[1], 1)}` : r.sides.map(side).join('')}</div></article>`;
@@ -1097,6 +1097,9 @@
   async function start() {
     if (NL()) $('list').innerHTML = [45, 82, 66].map(() => '<div class="t" aria-hidden="true"><div class="skel-line" style="width:45%"></div><div class="skel-line" style="width:82%"></div><div class="skel-line" style="width:66%;margin-bottom:0"></div></div>').join('');
     [IDX, NAMES] = await Promise.all([get('./data/trades/index.json'), get('./data/trades/names.json')]); NAMES = NAMES || {}; started = true;
+    // (Dec 11, Fable R28-08) Sleeper's placeholder for a deleted player id reads "Player Invalid": show it as an unknown
+    // player with no position, and no card button (the crawler writes this form from now on)
+    Object.keys(NAMES).forEach(k => { if (NAMES[k] && /^player invalid$/i.test(String(NAMES[k][0] || '').trim())) NAMES[k] = ['Unknown player', '', '']; });
     Object.values(NAMES).forEach(v => { if (v && v[0]) NAME_OF[norm(v[0])] = v[0]; });
     if (!IDX || !IDX.months) { renderHeader(); render(); return; }
     const ms = Object.keys(IDX.months).sort().reverse(); monthsLeft = ms.slice(2);

@@ -2856,7 +2856,7 @@
           <span class="flex-1 truncate">${esc(x.name)}</span>
           <span class="w-24 sm:w-32 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex" title="Hit ${x.hitPct.toFixed(1)}%${x.noNear ? '' : ` · Starter ${x.nearOnlyPct.toFixed(1)}%`} · Bust ${x.bustPct.toFixed(1)}%"><span class="block h-full bg-emerald-500" style="width:${x.hitPct}%"></span><span class="block h-full bg-amber-400" style="width:${x.noNear ? 0 : x.nearOnlyPct}%"></span><span class="block h-full bg-rose-500" style="width:${x.bustPct}%"></span></span>
           <span class="w-12 text-right tabular-nums">${x.hitPct.toFixed(0)}%</span>
-          <span class="w-12 text-right text-slate-400 tabular-nums">n=${x.n}</span>
+          <span class="w-12 text-right text-slate-400 tabular-nums">n = ${x.n}</span>
         </button>`).join('');
 
       // --- Sortable player table ---
@@ -3880,8 +3880,8 @@
         ${d.wm ? `<button type="button" data-wrm-tier="${esc(d.wm.tier)}" data-wrm-pos="${d.p.pos}" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.wm.tier]} hover:underline cursor-pointer text-left" style="overflow-wrap:anywhere" title="${d.p.pos} Prospect Model tier: tap for its players">${esc(d.wm.tier)} · ${d.wm.p14.toFixed(1)}% ${wrmCfg(d.p.pos).head}+</button>` : ''}
         ${d.y2 && d.y2.now != null ? `<div class="mt-1 text-[11px] font-bold ${d.y2.thin ? 'text-slate-400' : 'text-blue-700 dark:text-blue-300'}" title="Year 2–3 hit odds: chance of a ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ PPG season in Year 2 or 3 (Rookies tab)">Year 2–3 odds ${Math.round(d.y2.now)}% ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+${d.y2.tier ? ` · tier ${d.y2.tier}` : d.y2.thin ? ' · thin' : ''}</div>` : ''}
         ${d.pm ? `<button type="button" data-wrm-tier="${esc(d.pm.tier)}" data-wrm-pos="${d.p.pos}" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.pm.tier]} hover:underline cursor-pointer text-left" title="${d.p.pos} Prospect Model tier (the odds below are still from his legacy profile bucket)">${d.p.pos} model: ${esc(d.pm.tier)} · ${d.pm.p14.toFixed(1)}% ${wrmCfg(d.p.pos).head}+</button>` : ''}
-        ${d.b ? `<button type="button" data-open-bucket="${esc(d.b.id)}" class="mt-1 max-w-full text-[11px] ${d.wm || d.pm ? 'font-semibold text-slate-500 dark:text-slate-400 px-1' : 'font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800'} hover:underline cursor-pointer text-left" style="overflow-wrap:anywhere">${d.wm || d.pm ? 'Legacy bucket: ' : ''}${esc(d.b.name)} · n=${d.b.n}</button>` : ''}
-        ${d.fb ? `<div class="text-[10px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Small sample (n=${d.b.n}) — treat as a lean, not a rule</div>` : ''}${!d.b && !d.wm && !d.pm ? '<div class="text-[10px] text-slate-400">No bucket or model row</div>' : ''}`;
+        ${d.b ? `<button type="button" data-open-bucket="${esc(d.b.id)}" class="mt-1 max-w-full text-[11px] ${d.wm || d.pm ? 'font-semibold text-slate-500 dark:text-slate-400 px-1' : 'font-bold px-1.5 sm:px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800'} hover:underline cursor-pointer text-left" style="overflow-wrap:anywhere">${d.wm || d.pm ? 'Legacy bucket: ' : ''}${esc(d.b.name)} · n = ${d.b.n}</button>` : ''}
+        ${d.fb ? `<div class="text-[10px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Small sample (n = ${d.b.n}) — treat as a lean, not a rule</div>` : ''}${!d.b && !d.wm && !d.pm ? '<div class="text-[10px] text-slate-400">No bucket or model row</div>' : ''}`;
       let h = (N >= 2 ? rankSummary(ds, ex) : '');
       h += `<div class="grid gap-x-2 sm:gap-x-3 gap-3 items-start pb-2 pt-2" ${cmpGrid(N)}><div></div>${ds.map(d => `<div class="min-w-0">${head(d)}</div>`).join('')}</div>`;
       const samePos = N >= 2 && ds.every(d => d.p.pos === ds[0].p.pos && !d.fb);
@@ -3896,7 +3896,7 @@
         + (lineY2 ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Year 2–3 odds: chance of a hit season (WR 14+, RB 15+, TE 12+, QB 20+) in Year 2 or 3 (rookie year not counted), updated after every game of his rookie season; final once the season ends. Same numbers as the Rookies tab.</p>` : '')
         + (N >= 2 && !samePos ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">${ds.some(d => d.p.pos !== ds[0].p.pos) ? 'Different positions have different PPG bars' : 'A bucket is a small sample'}, so no "leads by" marks.</p>` : ''));
       const compTxt = list => list.map(x => `${esc(x.name)} <span class="text-slate-400">${x.year}</span>`).join(', ') || '—';
-      if (ds.some(d => d.fb)) h += cmpRow('Tier average (reference)', each(d => d.fb ? `<span class="text-slate-500 dark:text-slate-400">All ${esc(tierOf(d.b.name))} ${d.p.pos}s, any type (n=${d.fb.n}): ${d.fb.safe.toFixed(0)}% safe · ${d.fb.up.toFixed(0)}% upside — different play styles mixed, reference only</span>` : '—'));
+      if (ds.some(d => d.fb)) h += cmpRow('Tier average (reference)', each(d => d.fb ? `<span class="text-slate-500 dark:text-slate-400">All ${esc(tierOf(d.b.name))} ${d.p.pos}s, any type (n = ${d.fb.n}): ${d.fb.safe.toFixed(0)}% safe · ${d.fb.up.toFixed(0)}% upside — different play styles mixed, reference only</span>` : '—'));
       if (anyWm) {
         const pkTxt = r => r.st === 'proj' ? (r.bd ? `Board #${r.bd} <span class="text-slate-400">(projected)</span>` : 'no rank yet') : r.pk ? `Pick #${r.pk}` : 'Undrafted';
         const inputs = d => { const r = d.wm; if (!r) return '—';
@@ -3905,7 +3905,7 @@
           if (r.pos === 'TE') return `${pkTxt(r)} · Weight: <strong>${r.wt ?? '—'}</strong>${r.wt > 258 ? ' <span class="text-[10px] text-rose-600">over 258</span>' : ''} · ${teSignal(r.ms, true)}`;
           return `${pkTxt(r)} · Rushing-yard share: <strong>${r.cs != null ? (+r.cs).toFixed(0) + '%' : '—'}</strong>${r.ty ? ` · <strong>${esc(r.ty)}</strong>` : ''}`; };
         const bsc = d => d.wm ? (d.wm.bsp != null ? `<strong>${Math.round(d.wm.bsp)}</strong>${ordSfx(Math.round(d.wm.bsp))} pctl <span class="text-slate-400">(context only)</span>` : '<span class="text-slate-400">no college data</span>') : '—';
-        const tb = d => { if (!d.wm || !wrmS(d.p.pos).data) return '—'; const C = wrmCfg(d.p.pos), st = wrmTierStats(d.wm.tier, ...wrmYearsAll(wrmS(d.p.pos)), d.p.pos); return st.b2n ? C.b2m.slice(0, 4).map((t, i) => `&gt;${t}: <strong>${Math.round(100 * st.b2[i])}%</strong>`).join(' · ') + ` <span class="text-slate-400">(n=${st.b2n})</span>` : '—'; };
+        const tb = d => { if (!d.wm || !wrmS(d.p.pos).data) return '—'; const C = wrmCfg(d.p.pos), st = wrmTierStats(d.wm.tier, ...wrmYearsAll(wrmS(d.p.pos)), d.p.pos); return st.b2n ? C.b2m.slice(0, 4).map((t, i) => `&gt;${t}: <strong>${Math.round(100 * st.b2[i])}%</strong>`).join(' · ') + ` <span class="text-slate-400">(n = ${st.b2n})</span>` : '—'; };
         const cm = list => list.map(x => `${esc(x.n)} <span class="text-slate-400">${x.yr} · ${x.b2s.toFixed(1)}</span>`).join(', ') || '—';
         const scm = d => { if (!d.wm) return '—'; if (d.wm.st === 'proj' && d.wm.bd == null) return '<span class="text-slate-400">no rank yet</span>'; const hd = wrmCfg(d.p.pos).head;
           return wrmStatComps(d.wm).map(x => `<span style="overflow-wrap:anywhere">${esc(x.n)} <span class="text-slate-400">'${String(x.yr).slice(2)} ${x.pos === 'WR' ? 'WR' + x.rk : '#' + x.pk}</span></span> <span class="text-[10px] font-bold px-1 rounded ${x.b2s >= hd ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : x.b2s >= hd * 0.75 ? 'bg-amber-400/20 text-amber-800 dark:text-amber-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300'}" title="Best two of his first three seasons, averaged; seasons above ${hd} PPG">${x.b2s.toFixed(1)} · ${(x.sc6 || [])[2] ?? 0}× &gt;${hd}</span>`).join('<br>'); };
@@ -3918,7 +3918,7 @@
       }
       if (ds.some(d => d.base)) {
         const ELT = { WR: '14+', RB: '15+', TE: '17+' };
-        h += cmpStrip('Draft-slot history', cmpRow(`Same round, ${samePos ? ds[0].p.pos : 'same position'}, settled classes`, each(d => d.base ? `${d.base.g}: <strong>${d.base.safe.toFixed(0)}%</strong> hit 12+ · ${d.base.up.toFixed(0)}% ${ELT[d.p.pos]} <span class="text-slate-400">(n=${d.base.n})</span>` : '—')));
+        h += cmpStrip('Draft-slot history', cmpRow(`Same round, ${samePos ? ds[0].p.pos : 'same position'}, settled classes`, each(d => d.base ? `${d.base.g}: <strong>${d.base.safe.toFixed(0)}%</strong> hit 12+ · ${d.base.up.toFixed(0)}% ${ELT[d.p.pos]} <span class="text-slate-400">(n = ${d.base.n})</span>` : '—')));
       }
       const isEarly = d => d && (d.early || d.sg);
       const hasY2 = d => d.y2 && (d.y2.now != null || d.y2.yr === Y2C.data?.season);
@@ -4543,7 +4543,7 @@
             <span class="w-20 shrink-0"><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${TYC[t]}">${t}</span></span>
             <span class="flex-1 h-4 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex" title="Hit (season above ${m1}) ${h.toFixed(1)}% · Starter only (above ${m0}) ${sp.toFixed(1)}% · Bust ${bu.toFixed(1)}%">${n ? `<span class="flex h-full items-center justify-center overflow-hidden text-[10px] font-extrabold leading-none bg-emerald-500 text-white" style="width:${h}%">${h >= 9 ? `${Math.round(h)}%` : ''}</span><span class="flex h-full items-center justify-center overflow-hidden text-[10px] font-extrabold leading-none bg-amber-400 text-slate-900" style="width:${sp}%">${sp >= 9 ? `${Math.round(sp)}%` : ''}</span><span class="flex h-full items-center justify-center overflow-hidden text-[10px] font-extrabold leading-none bg-rose-500 text-white" style="width:${bu}%">${bu >= 9 ? `${Math.round(bu)}%` : ''}</span>` : ''}</span>
             <span class="w-24 sm:w-40 shrink-0 text-right tabular-nums">${n ? `<strong>${h.toFixed(0)}%</strong> hit · ${(100 * top / n).toFixed(0)}% &gt;${M.marks[4]}` : '<span class="text-slate-400">none</span>'}</span>
-            <span class="w-10 shrink-0 text-right text-slate-400 tabular-nums">n=${n}</span></button>`; }).join('')}</div>
+            <span class="w-10 shrink-0 text-right text-slate-400 tabular-nums">n = ${n}</span></button>`; }).join('')}</div>
           <p class="text-[10px] text-slate-500 dark:text-slate-400">Green = hit (a season above ${m1} PPG), amber = starter only (above ${m0}), red = neither. Scored classes in this tier only; small groups swing a lot, so check n.</p></section>`;
       const key = { n: r => r.norm, yr: r => r.yr, pk: r => r.pk ?? 999, ed: r => r.ed, bo: r => r.bo ?? 99, p14: r => r.p14, p12: r => r.p12, pe: r => r.pe ?? -1, ms: r => r.ms ?? -1, s0: r => r.rated ? wrmCounts(r)[0] : -1, s1: r => r.rated ? wrmCounts(r)[1] : -1, s2: r => r.rated ? wrmCounts(r)[2] : -1, s3: r => r.rated ? wrmCounts(r)[3] : -1, t0: r => r.rated ? (r.sc6 || [])[0] ?? 0 : -1, t1: r => r.rated ? (r.sc6 || [])[1] ?? 0 : -1, t2: r => r.rated ? (r.sc6 || [])[2] ?? 0 : -1, t3: r => r.rated ? (r.sc6 || [])[3] ?? 0 : -1, t4: r => r.rated ? (r.sc6 || [])[4] ?? 0 : -1, t5: r => r.rated ? (r.sc6 || [])[5] ?? 0 : -1, b2s: r => r.b2s ?? -1, bsp: r => r.bsp ?? -1, rs: r => r.rs ?? -1, cs: r => r.cs ?? -1, ty: r => ({ Konami: 3, Scramble: 2, Pocket: 1 }[r.ty] || 0), out: r => wrmOutcome(r)[2] }[wm.sort];
       const sorted = list.slice().sort((a, b) => { const x = key(a), y = key(b); return (x < y ? -1 : x > y ? 1 : 0) * wm.dir || (b.p14 - a.p14); });
@@ -4576,7 +4576,7 @@
       const switcher = wrmTiers().map(t => { const x = wrmTierStats(t, lo, hi); const v = x.rates[1] == null ? 0 : x.rates[1] * 100; return `<button type="button" data-wrm-switch="${esc(t)}" class="w-full flex items-center gap-2 text-left text-xs px-2 py-1 rounded-lg cursor-pointer ${t === wm.tier ? 'bg-sky-100 dark:bg-sky-500/20 font-bold' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}">
           <span class="flex-1 truncate">${esc(t)} <span class="text-slate-400 font-normal">${wrmRangeTxt(x.t)}</span></span>
           <span class="w-24 sm:w-40 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden"><span class="block h-full bg-emerald-500" style="width:${v}%"></span></span>
-          <span class="w-14 text-right tabular-nums">${x.rates[1] == null ? '—' : v.toFixed(0) + '%'}</span><span class="w-12 text-right text-slate-400 tabular-nums">n=${x.n}</span></button>`; }).join('');
+          <span class="w-14 text-right tabular-nums">${x.rates[1] == null ? '—' : v.toFixed(0) + '%'}</span><span class="w-12 text-right text-slate-400 tabular-nums">n = ${x.n}</span></button>`; }).join('');
       wrmModalBody.innerHTML = `
         ${typeBars}
         <section class="space-y-2"><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">${tiles}</div>

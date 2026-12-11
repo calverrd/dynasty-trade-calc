@@ -131,6 +131,8 @@
     const ORDER = ['QB', 'RB', 'WR', 'TE'];
     const SEASON = Math.max(...D.pros.map(p => p.yr));   // the class the page is about
     let BOARD_DATE = '';   // the date of the board the models were graded at, read from the model files
+    // (Dec 11, Fable R29-03) shown as "Dec 10, 2026", not the ISO date
+    const boardDay = () => { const d = new Date(BOARD_DATE + 'T12:00:00Z'); return isNaN(d) ? BOARD_DATE : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };   // (Gemini) Invalid Date doesn't throw
     let DRAFT = null;
     // ---- Prospect Models (data/predraft-*.json): the same files the Profile Buckets tab and the hub badges read ----
     const PM = {};   // pos -> { d, cur: { name key: row }, hist: [settled rows], head, second, marks, tiers }
@@ -275,7 +277,7 @@
       }
       if (p.dcSrc === 'drafted' || p.dcSrc === 'proj') {
         const est = p.dcSrc === 'proj';
-        return `<div class="font-semibold tabular-nums whitespace-nowrap"${est ? ` title="Estimate: consensus big-board rank${BOARD_DATE ? ` (${BOARD_DATE})` : ''}; boards shift a lot before the April draft. Tap to change it."` : ''}>${btn(`${est ? '<span class="text-slate-500 dark:text-slate-400 font-normal">proj.</span> ' : ''}#${p.dcPick}`)}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank}` : ''}${p.dcRank && est ? ' · ' : ''}${est ? 'est.' : p.dcRd ? `Rd ${p.dcRd}` : ''}</div>`;
+        return `<div class="font-semibold tabular-nums whitespace-nowrap"${est ? ` title="Estimate: consensus big-board rank${BOARD_DATE ? ` (${boardDay()})` : ''}; boards shift a lot before the April draft. Tap to change it."` : ''}>${btn(`${est ? '<span class="text-slate-500 dark:text-slate-400 font-normal">proj.</span> ' : ''}#${p.dcPick}`)}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcRank ? `WR${p.dcRank}` : ''}${p.dcRank && est ? ' · ' : ''}${est ? 'est.' : p.dcRd ? `Rd ${p.dcRd}` : ''}</div>`;
       }
       return `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${p.dcSrc === 'undrafted' ? 'Undrafted' : btn('No board slot')}</div>`;
     }
@@ -404,7 +406,7 @@
       const h1 = document.querySelector('header h1');
       let sub = document.getElementById('prNlSub');
       if (!sub) { sub = document.createElement('p'); sub.id = 'prNlSub'; sub.className = 'text-[11px] text-slate-500 dark:text-slate-400 mt-0.5'; h1.after(sub); }
-      sub.textContent = `${BOARD_DATE ? `Consensus board ${BOARD_DATE} · ` : ''}${D.pros.length} prospects · tier and odds from the Prospect Models`;
+      sub.textContent = `${BOARD_DATE ? `Consensus board ${boardDay()} · ` : ''}${D.pros.length} prospects · tier and odds from the Prospect Models`;
       let tabs = document.getElementById('prNlTabs');
       if (!tabs) { tabs = document.createElement('div'); tabs.id = 'prNlTabs'; tabs.setAttribute('role', 'tablist'); tabs.className = 'grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold'; sec[0].before(tabs); }
       tabs.innerHTML = [['board', `Prospect board (${D.pros.length})`], ['tiers', 'Tier track records']].map(([k, l]) => `<button type="button" role="tab" data-prsub="${k}" aria-selected="${st.sub === k}" class="min-h-[44px] rounded-lg ${st.sub === k ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${l}</button>`).join('');
