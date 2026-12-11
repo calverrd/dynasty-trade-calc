@@ -9,11 +9,21 @@ name: Weekly projections
 # plus a manual "Run workflow" button. Tuesday (new lines + the Year 2 odds the Weekly Report needs) is now part of
 # stats-refresh.yml's Tuesday refresh, right after the stats build, so the two can't drift apart on GitHub's clock.
 # Its projections steps are copies of the ones below: keep the two in step.
+# (Dec 10, patch 106) Two more Sunday runs after the inactive lists post (about 90 minutes before kickoff): one for
+# the 1pm Eastern games (about 11:45am Eastern) and one for the 4pm games (about 3:05pm Eastern). build_proj.py then
+# reads Sleeper's live statuses, so a player Questionable on Friday's report who is inactive counts as out and his
+# teammates get his share. GitHub's clock is UTC and doesn't follow daylight time, so each window has one cron for
+# daylight time (September to early November) and one for standard time; the gate job runs the one that matches
+# that day's Eastern offset and skips the other.
 on:
   schedule:
     - cron: "23 14 * 1,9-12 4"
     - cron: "23 15 * 1,9-12 6"
     - cron: "7 15 * 1,9-12 0"
+    - cron: "41 15 * 1,9-12 0"
+    - cron: "41 16 * 1,9-12 0"
+    - cron: "5 19 * 1,9-12 0"
+    - cron: "5 20 * 1,9-12 0"
   workflow_dispatch:
 
 permissions:
@@ -24,7 +34,36 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # (patch 106) the Sunday inactives runs: each window has a daylight-time cron (15:41 / 19:05 UTC = 11:41am / 3:05pm
+  # EDT) and a standard-time cron (16:41 / 20:05 UTC = 11:41am / 3:05pm EST); go only on the one that matches today's
+  # Eastern offset. Decided by the cron's name, not the clock, so a late start from GitHub's queue still runs.
+  # Every other trigger always goes.
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      go: ${{ steps.win.outputs.go }}
+    steps:
+      - name: Inactives window
+        id: win
+        env:
+          EVENT: ${{ github.event_name }}
+          CRON: ${{ github.event.schedule }}
+        run: |
+          go=true
+          off=$(TZ=America/New_York date +%z)
+          if [ "$EVENT" = "schedule" ]; then
+            case "$CRON" in
+              "41 15 * 1,9-12 0"|"5 19 * 1,9-12 0") [ "$off" = "-0400" ] || go=false ;;
+              "41 16 * 1,9-12 0"|"5 20 * 1,9-12 0") [ "$off" = "-0500" ] || go=false ;;
+            esac
+          fi
+          echo "event $EVENT, cron '$CRON', Eastern $(TZ=America/New_York date '+%a %H:%M %z'): go=$go"
+          echo "go=$go" >> "$GITHUB_OUTPUT"
+
   proj:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

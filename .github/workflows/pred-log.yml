@@ -7,7 +7,7 @@ name: Prediction log
 #     league's free agents with a value
 #   - playoff odds for every roster (roster number and odds only: no record, points, team names, usernames or league ids)
 #   - rookie pick values
-# Then it opens every tab in both looks and fails the run if any visible text shows ${, NaN, undefined or
+# Then it opens every tab (New look; Classic retired Dec 10) and fails the run if any visible text shows ${, NaN, undefined or
 # [object Object], or the page throws an error (the log is still committed first).
 # Grading is a later job: NOTES.md "Prediction log" says what to compare each part against.
 # Tuesday 9:13pm Central (Wednesday 03:13 UTC), after the Tuesday stats, projections and Weekly Report,
