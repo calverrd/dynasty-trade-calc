@@ -179,8 +179,62 @@ for r in cp.itertuples():
     by_name[r.nk].append(r)
 
 
+# (Dec 11, R40-03 and Fable's cleaned-ages addendum) drafted WRs the college file lists under another name (draft
+# name, class -> college-file name), checked by hand. Not added: David Moore (2017; a last-name match found a different
+# Moore at another school: he played at East Central).
+COLLEGE_NAME = {("walt powell", 2014): "walter powell",        # Murray State
+                ("will fuller", 2016): "william fuller",       # "William Fuller V", Notre Dame
+                ("olabisi johnson", 2019): "bisi johnson",     # Colorado State
+                ("marquise brown", 2019): "hollywood brown",   # Oklahoma
+                ("dwayne eskridge", 2021): "dee eskridge",     # Western Michigan
+                ("josh palmer", 2021): "joshua palmer"}        # Tennessee
+
+
+def name_key(o):
+    k = norm(o["name"])
+    return COLLEGE_NAME.get((k, int(o["yr"])), k)
+
+
+def candidates(o):
+    return [r for r in by_name.get(name_key(o), []) if o["yr"] - 6 <= r.season <= o["yr"] - 1]
+
+
+def career_rows(cands):
+    """(Dec 11, R40-01) A transfer's seasons at every school. college_rows keeps one team when a name shows up at two
+    ("recent"), so a receiver who broke out before he moved (Pittsburgh > USC, Kentucky > LSU) lost those seasons and
+    read as a late breakout or none found. When the name's receiving rows sit at two or more teams but never at two
+    teams in one season, within six seasons and with at most one season missing, they read as one career: keep them
+    all. Returns None otherwise. Used for the WR breakout age only (what the lab tested); the other features keep
+    college_rows' choice."""
+    rec = [r for r in cands if (r.receiving_yards or 0) > 0 or (r.targets or 0) > 0]
+    if not rec:
+        return None
+    per = defaultdict(set)
+    for r in rec:
+        per[r.season].add(r.pos_team_id)
+    span = max(per) - min(per) + 1
+    if len({r.pos_team_id for r in rec}) >= 2 and max(len(v) for v in per.values()) == 1 and span <= 6 and span - len(per) <= 1:
+        return rec
+    return None
+
+
+def breakout_age(o, rows):
+    """Age (Sep 1) of the first 6+ game season with a 20%+ share of team receiving yards (TE 15%; RB 30% of carries or
+    10% of yards); 24.0 = none found; None = no 6+ game season."""
+    seasons = sorted((r for r in rows if (r.games or 0) >= 6), key=lambda r: r.season)
+    if not seasons:
+        return None
+    for r in seasons:
+        ys = (r.receiving_yards or 0) / r.t_rec if r.t_rec else 0
+        rs = (r.rushes or 0) / r.t_rush if r.t_rush else 0
+        if (ys >= (0.15 if o["pos"] == "TE" else 0.20)) if o["pos"] != "RB" else (rs >= 0.30 or ys >= 0.10):
+            a = age_at(o.get("birth"), r.season)
+            return a if a else 20.5 + (r.season - (o["yr"] - 4))
+    return 24.0
+
+
 def college_rows(o):
-    cands = [r for r in by_name.get(norm(o["name"]), []) if o["yr"] - 6 <= r.season <= o["yr"] - 1]
+    cands = candidates(o)
     if not cands:
         return [], "none"
     teams = {r.pos_team_id for r in cands}
@@ -207,10 +261,18 @@ def age_at(birth, season):
 
 feat = []
 match_kind = []
+career_bo = []
 for o in df.to_dict("records"):
     cr, how = college_rows(o)
     match_kind.append(how)
     f = {}
+    # a WR who transferred reads every school's seasons for his breakout age (career_rows, R40-01)
+    cc = career_rows(candidates(o)) if o["pos"] == "WR" else None
+    bo = breakout_age(o, cc) if cc else None
+    if bo is None:
+        bo = breakout_age(o, cr)
+    elif repr(bo) != repr(breakout_age(o, cr)):   # repr: a missing birth date gives nan on both sides
+        career_bo.append(f'{o["name"]} ({o["yr"]})')
     seasons = [r for r in cr if (r.games or 0) >= 6]
     if seasons:
         def yshare(r): return (r.receiving_yards or 0) / r.t_rec if r.t_rec else 0
@@ -231,18 +293,13 @@ for o in df.to_dict("records"):
         f["final_yard_share"] = yshare(last)
         f["final_ypta"] = ypta(last)
         f["college_seasons"] = len({r.season for r in seasons})
-        # breakout age: age (Sep 1) of the first season with a 20%+ share of team receiving yards (RB: 15% of carries or yards)
-        ages = []
-        for r in sorted(seasons, key=lambda r: r.season):
-            hit = yshare(r) >= (0.15 if o["pos"] == "TE" else 0.20) if o["pos"] != "RB" else (rshare(r) >= 0.30 or yshare(r) >= 0.10)
-            if hit:
-                a = age_at(o.get("birth"), r.season)
-                ages.append(a if a else 20.5 + (r.season - (o["yr"] - 4)))
-                break
-        f["breakout_age"] = ages[0] if ages else 24.0
+        f["breakout_age"] = bo
         f["college_rush_capped"] = min(250.0, sum((r.rush_yards or 0) for r in seasons)) if o["pos"] == "WR" else None
+    if bo is not None and "breakout_age" not in f:
+        f["breakout_age"] = bo
     feat.append(f)
 F = pd.DataFrame(feat)
+say(f"WR breakout ages read across transfers (R40-01): {len(career_bo)}: {', '.join(career_bo) or 'none'}")
 df = pd.concat([df.reset_index(drop=True), F], axis=1)
 df["match"] = match_kind
 drafted_fbs = df[(df.pick.notna())]
