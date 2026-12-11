@@ -31,6 +31,19 @@ Each week reports its own played share (what the players who played were project
 starters better (0.409 -> 0.424); live-style sum with TD_K -0.016 (4 of 5); without it the scaling projects everyone
 about 0.6 low, which flatters MAE and is wrong.
 
+Top-down on the blend (Dec 11 2026, patch 112; graded here only, nothing on the page uses it). Fable's fresh-eyes
+projections lab found the betting-line step works better on the number the page shows than on our half, and in two
+groups per team: run (RBs) and pass (QB / WR / TE). For each snapshot, team and group: target = a + b x implied team
+total + c x team spread (positive = favoured), fit on the group's actual PPR (every QB / RB / WR / TE stat line) in
+regular-season games TDG_FIRST..season-1, re-fit each season from the raw stats; sum = the page's number (the blend, or
+the one source that has him) for every projected player in the group, minus Out / IR / Sus / PUP / Doubtful; new =
+blend x (target / (sum x k)) ^ 0.5. Two versions: "tdg" k = the median played share of a live-style projected set
+(TDG_K, run 1.0 / pass 0.97, the lab's), "tdgm" k = the ratio of totals (TDG_KM, 0.971 / 0.957), which keeps the
+average where the blend has it. Backtest (walk-forward 2022-25, the blend on Sleeper's archived projections, re-run
+here from Fable's lab): miss 4.586 -> tdg 4.559 (4 of 4 seasons), start/sit 56.89% -> 57.41%, bias -0.16 -> -0.23;
+tdgm 4.569, bias -0.15. Each week also reports the played share per group (what the players who played were projected,
+over the group sum), the live analog of k.
+
 Usage: python scripts/proj/scorecard.py RAW_DIR DATA_DIR   (RAW_DIR = build_proj.py's download folder)
 """
 from __future__ import annotations
@@ -49,6 +62,70 @@ RAW, DATA = sys.argv[1], sys.argv[2]
 TIERS = {"QB": (8, 16), "RB": (15, 36), "WR": (20, 48), "TE": (6, 16)}
 OUT_ST = ("Out", "IR", "Sus", "PUP", "Suspended")
 TD_A, TD_B, TD_K, TD_POW = 25.7, 2.63, 0.854, 0.5   # top-down test (see the docstring)
+TDG_FIRST, TDG_K, TDG_KM = 2020, {"run": 1.0, "pass": 0.97}, {"run": 0.971, "pass": 0.957}   # top-down on the blend
+_TDG = {}
+
+
+def tdg_coef(games, season):
+    """{"run" | "pass": (a, b, c)} fit on TDG_FIRST..season-1, or None when a season's raw stats are missing."""
+    if season in _TDG:
+        return _TDG[season]
+    parts = []
+    for y in range(TDG_FIRST, season):
+        f = os.path.join(RAW, f"stats_{y}.csv")
+        if not os.path.exists(f):
+            _TDG[season] = None
+            return None
+        st = pd.read_csv(f, low_memory=False)
+        if "season_type" in st.columns:
+            st = st[st.season_type == "REG"]
+        tcol = "team" if "team" in st.columns else "recent_team"
+        st = st[st.position.isin(list(TIERS))]
+        parts.append(pd.DataFrame({"season": y, "week": st.week, "team": st[tcol].astype(str), "grp": np.where(st.position == "RB", "run", "pass"),
+                                   "act": pd.to_numeric(st.fantasy_points_ppr, errors="coerce").fillna(0)}))
+    act = pd.concat(parts).groupby(["season", "week", "team", "grp"]).act.sum().reset_index()
+    g = games[(games.game_type == "REG") & games.season.between(TDG_FIRST, season - 1)].dropna(subset=["spread_line", "total_line"])
+    ln = pd.concat([pd.DataFrame({"season": g.season, "week": g.week, "team": g.home_team, "spr": g.spread_line, "tot": g.total_line}),
+                    pd.DataFrame({"season": g.season, "week": g.week, "team": g.away_team, "spr": -g.spread_line, "tot": g.total_line})])
+    a = act.merge(ln.assign(imp=(ln.tot + ln.spr) / 2), on=["season", "week", "team"])
+    out = {}
+    for grp in ("run", "pass"):
+        t = a[a.grp == grp]
+        out[grp] = tuple(float(x) for x in np.linalg.lstsq(np.c_[np.ones(len(t)), t[["imp", "spr"]].values], t.act.values, rcond=None)[0])
+    _TDG[season] = out
+    return out
+
+
+def page_num(r, w):
+    """The page's PPR number for a snapshot row: the blend, or the one source that has him."""
+    if r[0] is not None and r[2] is not None:
+        return float(r[2]) + float(w.get(r[6], 0)) * (float(r[0]) - float(r[2]))
+    return float(r[0]) if r[0] is not None else (float(r[2]) if r[2] is not None else None)
+
+
+def tdg_sums(snaps, lines, season, week, w, coef):
+    """{(run, team, group): (target, group sum)} for every snapshot with logged lines."""
+    out = {}
+    for s in snaps:
+        ln = lines[(lines.run == s["run"]) & (lines.season == season) & (lines.week == week)]
+        imp, spr = {}, {}
+        for r in ln.itertuples():
+            if pd.isna(r.total_line) or pd.isna(r.spread_line):
+                continue
+            imp[r.home_team], spr[r.home_team] = (r.total_line + r.spread_line) / 2, r.spread_line
+            imp[r.away_team], spr[r.away_team] = (r.total_line - r.spread_line) / 2, -r.spread_line
+        tot = {}
+        for r in s["p"].values():
+            if not r[5] or r[6] not in TIERS or str(r[4]).startswith(OUT_ST + ("Doubtful",)):
+                continue
+            v = page_num(r, w)
+            if v is not None:
+                k = (r[5], "run" if r[6] == "RB" else "pass"); tot[k] = tot.get(k, 0.0) + v
+        for (tm, grp), sm in tot.items():
+            if tm in imp and sm > 0:
+                a, b, c = coef[grp]
+                out[(s["run"], tm, grp)] = (a + b * imp[tm] + c * spr[tm], sm)
+    return out
 
 
 def td_factors(snaps, lines, season, week):
@@ -149,6 +226,8 @@ def main():
         snaps = sorted(log["snaps"], key=lambda s: s["run"])
         runs = [datetime.strptime(s["run"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) for s in snaps]
         TDF = td_factors(snaps, lines, season, week)
+        tcoef = tdg_coef(games, season)
+        TDG = tdg_sums(snaps, lines, season, week, w, tcoef) if tcoef else {}
         kw = float(np.median(kseen[season])) if kseen.get(season) else TD_K
         rows = []
         for sid, (a_ppr, a_qb6) in act.items():
@@ -179,6 +258,10 @@ def main():
                 o1, o2, o3 = r[0] * fx[0], r[0] * fx[1], r[0] * (fx[3] / (fx[2] * kw)) ** TD_POW
                 rec.update(ours_td=o1, blend_td=r[2] + wt * (o1 - r[2]), ours_tdk=o2, blend_tdk=r[2] + wt * (o2 - r[2]),
                            ours_tdw=o3, blend_tdw=r[2] + wt * (o3 - r[2]))
+            gx = TDG.get((run, r[5], "run" if pos == "RB" else "pass"))
+            if gx:   # top-down on the blend (patch 112): the page's number scaled toward its run / pass group's line target
+                grp = "run" if pos == "RB" else "pass"
+                rec.update(grp=grp, blend_tdg=rec["blend"] * (gx[0] / (gx[1] * TDG_K[grp])) ** 0.5, blend_tdgm=rec["blend"] * (gx[0] / (gx[1] * TDG_KM[grp])) ** 0.5)
             rows.append(rec)
         df = pd.DataFrame(rows)
         if df.empty:
@@ -207,6 +290,23 @@ def main():
                                    "final": grade(t, ["ours", "ours_td", "ours_tdk", "ours_tdw", "sleeper", "blend", "blend_td", "blend_tdk", "blend_tdw"])}
             if sh:
                 kseen.setdefault(season, []).append(float(np.median(sh)))
+        t = df.dropna(subset=["blend_tdg"]) if "blend_tdg" in df.columns else pd.DataFrame()
+        if len(t):   # same players for every column; played share per group = what the players who played were projected / group sum
+            used = {(rr, tm, g) for rr, tm, g in zip(t.run, t.tm, t.grp)}
+            # every snapshot player in the group sum who recorded a stat line (one-source players too, as in the lab)
+            pl, byrun = {}, {sn["run"]: sn["p"] for sn in snaps}
+            for (rr, tm, g) in used:
+                pl[(rr, tm, g)] = sum(page_num(x, w) or 0.0 for sid, x in byrun[rr].items() if sid in act and x[5] == tm and x[6] in TIERS
+                                      and ("run" if x[6] == "RB" else "pass") == g and not str(x[4]).startswith(OUT_ST + ("Doubtful",)))
+            sh = {g: [pl[k] / TDG[k][1] for k in used if k[2] == g] for g in ("run", "pass")}
+            wk["top_down_blend_test"] = {"n": int(len(t)), "teams": len({(rr, tm) for rr, tm, _ in used}),
+                                         "teams_missing": sorted({tm for rr, tm, g in zip(df.run, df.tm, np.where(df.pos == "RB", "run", "pass")) if (rr, tm, g) not in TDG}),
+                                         "coef": {g: [round(x, 4) for x in tcoef[g]] for g in tcoef}, "fit": f"{TDG_FIRST}-{season - 1}", "k": TDG_K, "k_totals": TDG_KM, "power": 0.5,
+                                         "played_share": {g: round(float(np.median(v)), 3) for g, v in sh.items() if v},
+                                         "factor": {g: round(float(np.median([(TDG[k][0] / (TDG[k][1] * TDG_K[g])) ** 0.5 for k in used if k[2] == g])), 3) for g in ("run", "pass") if any(k[2] == g for k in used)},
+                                         "final": grade(t, ["sleeper", "blend", "blend_tdg", "blend_tdgm"])}
+        elif tcoef is None:
+            wk["top_down_blend_test"] = {"status": f"raw stats {TDG_FIRST}-{season - 1} not all present"}
         q = df.dropna(subset=["ours6"]) if "ours6" in df.columns else pd.DataFrame()
         if len(q):
             wk["qb_6pt"] = grade(q.assign(actual=q.actual6, ours=q.ours6, sleeper=q.sleeper6, blend=q.blend6), ["ours", "sleeper", "blend"])["QB"]
