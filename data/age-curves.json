@@ -272,5 +272,19 @@
     0.593
    ]
   }
+ },
+ "nextYear": {
+  "about": "Next-year odds for WRs without a SELL badge: chance of 12+ PPG (8+ games) next season from this season's PPG, age on Sep 1 of this season, last season's PPG (8+ games) and a flag for no such season (last-season PPG then prevMean). odds = 1 / (1 + exp(-z)), z = intercept + ppg*PPG + age*age + prev*prevPPG + noprev*flag. Built by scripts/age/next_year_wr.py; RB and TE keep the sell table.",
+  "WR": {
+   "intercept": -0.3546,
+   "ppg": 0.2276,
+   "age": -0.157,
+   "prev": 0.1088,
+   "noprev": -0.2282,
+   "prevMean": 14.16,
+   "n": 471,
+   "hits": 288,
+   "seasons": "2011–2024"
+  }
  }
 }
