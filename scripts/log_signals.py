@@ -17,7 +17,7 @@ league; this log is the plain superflex baseline.
 Writes data/signal-log/YYYY-MM-DD.json (UTC date; a rerun the same day overwrites). Never fails the workflow.
 Usage: python3 scripts/log_signals.py [repo root]
 """
-import datetime, json, os, re, sys, unicodedata
+import datetime, json, math, os, re, sys, unicodedata
 
 
 def mv_expired(cls, today=None):
@@ -32,7 +32,7 @@ ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 RULES = "v2 (2026-11-26): + FantasyCalc check on CHEAP/PRICEY"
 # Log layout: 1 = flagged players only; 2 = + an unflagged comparison group (cohort "rookie" / "veteran", flags []),
 # and mv.flag / mv.stale: CHEAP / PRICEY after Week 8 are recorded in mv only (stale: true), not in flags, as the site hides them
-LOG_SCHEMA = 2
+LOG_SCHEMA = 3   # 3 (Dec 11, patch 118): sell cell by age on Sep 1 of the PPG season (R38-01); + age_s, pv, wr_formula_odds
 
 
 def key(name):   # same matching key as check_names.py / the hub's value hand-off: letters only, suffixes dropped
@@ -100,7 +100,10 @@ def main():
     ktc = load("ktc.json")
     fc = load("data/fc/fc-sf-ppr1-none.json")
     ppg = load("ppg.json").get("players", {})
-    sell = load("data/age-curves.json")["sell"]["table"]
+    curves = load("data/age-curves.json")
+    sell = curves["sell"]["table"]
+    nxt = (curves.get("nextYear") or {}).get("WR")   # the WR formula (patch 118)
+    now = datetime.datetime.now(datetime.timezone.utc)
 
     K = {}
     for p in ktc.get("players", []):
@@ -217,7 +220,11 @@ def main():
         cfg = sell.get(pos)
         if not p or not cfg or not age or p.get("pos") != pos or p.get("ppg", 0) < 12:
             continue
-        i = len([a for a in cfg["ages"] if age >= a])
+        # (patch 118, Fable R38-01) the cell uses his age on Sep 1 of the season the PPG is from, like the hub; the flags
+        # below still read today's age
+        s0 = int(p.get("s") or now.year)
+        age_s = age - max(0.0, (now - datetime.datetime(s0, 9, 1, tzinfo=datetime.timezone.utc)).total_seconds()) / (365.25 * 86400)
+        i = len([a for a in cfg["ages"] if age_s >= a])
         kk, nn = (cfg["top"] if p["ppg"] >= cfg["med"] else cfg["bot"])[i]
         flag = None
         if pos == "RB":
@@ -230,7 +237,13 @@ def main():
         r = row(pos, m["name"])
         if flag:
             r["flags"].append(flag)
-        r["sell"] = {"repeat12_odds": round(100 * kk / nn), "k": kk, "n": nn, "ppg": p["ppg"], "season": p.get("s"), "gp": p.get("gp")}
+        r["sell"] = {"repeat12_odds": round(100 * kk / nn), "k": kk, "n": nn, "ppg": p["ppg"], "season": p.get("s"), "gp": p.get("gp"),
+                     "age_s": round(age_s, 2), "pv": p.get("pv")}
+        if pos == "WR" and not flag and nxt:   # the card's number for an unflagged WR (the table's stays in repeat12_odds)
+            pv = p.get("pv")
+            z = (nxt["intercept"] + nxt["ppg"] * p["ppg"] + nxt["age"] * age_s + nxt["prev"] * (pv if pv is not None else nxt["prevMean"])
+                 + nxt["noprev"] * (0 if pv is not None else 1))
+            r["sell"]["wr_formula_odds"] = round(100 / (1 + math.exp(-z)))
 
     for k, r in rows.items():   # rookie = on the rookie tabs (this class or last); veteran = the sell table's group
         r["cohort"] = "rookie" if k in by_key else "veteran"
