@@ -342,6 +342,25 @@ different filter, and it silently looks like a worse model rather than a wrong t
   9.25) (only the same-position move is outside season-to-season noise; Matchups' footnote now quotes the new bins); the Weekly Report odds + role score stays TE-only (RB gains only on 2021+ splits, the 2019–25 range includes
   zero; WR nothing); the playoff-odds backtest (run in the browser on 10 finished seasons: Brier skill over a records-only read, Playoffs +5.6%, Bye +7.1%, Title −0.1%; leagues without divisions +15%; division quotas not modelled, so those 4 seasons aren't a fair test; the card and the report card now say Title has no edge) is committed with a manual workflow for its Python twin (the sandbox can't reach Sleeper), and so is an archive of Sleeper's past weekly projections (sleeper-archive.yml), so a sandbox backtest can use the real blend.
   Pick odds (Dec 9 flag): closed, the table reproduces on its own definitions.
+- **Fable round 6, brief 23 fixes (Dec 10, patch 105).** R23-01: Streamers drop a team's players at its kickoff
+  (build_streamers.py writes "ko", each team's kickoff in UTC from games.csv's gameday + gametime, US Eastern; report.html
+  hides started teams' rows, If-he-sits cards and D/ST, says which teams kicked off, and re-renders itself at the next
+  kickoff within a day). Before, Thursday's players stayed offered as pickups until Saturday's run. R23-02: the tier
+  popup drops its context-only columns, last first, when the table doesn't fit a desktop window (WR Breakout pctl then
+  Best 2-yr; QB Best 2-yr then Type; RB / TE Best 2-yr) and says so; phones keep the sideways scroll. Measured at
+  1336: WR and QB fit with one column dropped; 1280: QB drops two; 1440: none. R23-03: the TE elite-signal percent is
+  floored (14.93% reads 14%, None), table and share image. R23-04: share-image chips, light 7+ = white on #047857
+  (5.5:1), dark 4-6 label in the count's colour (6.5:1). R23-05: a tier-colour dot beside each tier name in Models.
+- **College production profiles: nothing added (Dec 10, owner question; Fable brief 25).** Tested against the shipped
+  Prospect Models' held-out odds: dominator and weighted dominator (WR), team and backfield dominator (RB), an "elite
+  WR" checklist (top-40 pick, 6'0"/200, sub-4.60, breakout at 19, 600/6 early), an "elite RB" profile (14 items) and an
+  "elite TE" profile (7 items). None adds out of sample; the model's odds already match what happened for each group.
+  Route and charting items (YPRR, target rate, first downs per route, YAC, missed tackles) need PFF data: not tested.
+  RB early production (1,500 scrimmage yards in one of the first two seasons) looked like a lead, then tested inside
+  the RB model (scripts/backtests/rb_early_production.py): 2011-24 15+ log loss 0.3299 -> 0.3275 (classes resampled,
+  range includes zero), walk-forward slightly worse, the 2011-14 holdout worse but too small to call; most of the gain is
+  13 backs in 2015-19, and readings by age or rushing only show nothing. Not shipped; recorded as not shown. Retest
+  when the 2025 and 2026 classes settle (the continuous version, log of early yards, is the steadier one).
 - **Profile Buckets phone tiers: Starter / Hit / Elite (Dec 10, patch 104c; owner request).** In Compact (the default
   under 640 px, both looks) the Prospect Model tier table shows three columns, the share of the tier with a season above
   the starter / hit / elite line (WR 12 / 14 / 16, RB 12 / 15 / 18, TE 10 / 12 / 17 at 1.5 TEP, QB 16 / 20 / 24),

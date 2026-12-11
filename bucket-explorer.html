@@ -4176,6 +4176,9 @@
     Object.defineProperties(WRM, { data: { get: () => wrmS().data }, rows: { get: () => wrmS().rows }, byKey: { get: () => wrmS().byKey }, failed: { get: () => wrmS().failed } });
     const WRM_TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
     const WRM_CLS = { 'Blue Chip': 'bg-sky-100 text-sky-700 dark:bg-sky-500/15 dark:text-sky-300', Cornerstone: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300', Contributor: 'bg-violet-100 text-violet-700 dark:bg-violet-500/15 dark:text-violet-300', Upside: 'bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300', Longshot: 'bg-rose-100 text-rose-700 dark:bg-rose-500/15 dark:text-rose-300' };
+    // (Fable R23-05) the site's tier colours as a dot beside the tier name in the Models table (the row's own colour is the
+    // rate heat map, so the name keeps plain text)
+    const WRM_DOT = { 'Blue Chip': 'bg-sky-500', Cornerstone: 'bg-emerald-500', Contributor: 'bg-violet-500', Upside: 'bg-amber-400', Longshot: 'bg-rose-500' };
     const WRM_B2S = [10, 12, 14, 16, 18, 20];
     const WRM_BASE = {
       WR: { file: 'wr', off: 0, head: 14, second: 12, marks: [10, 12, 14, 16, 18, 20], b2m: WRM_B2S, unit: 'PPR', lastB2: 2023, badge: 'Draft capital + early breakout', eg: 'Cornerstone, Tyson',
@@ -4341,7 +4344,7 @@
         const found = hitsOf[s.tier] || [];
         h += `<tr class="border-t-2 border-slate-200 dark:border-slate-700">
           <td class="px-2 py-1.5 sticky left-0 bg-white dark:bg-slate-900 z-10 min-w-[8rem] sm:whitespace-nowrap">
-            <div class="flex items-center gap-2 leading-tight"><button type="button" data-wrm-tier="${esc(s.tier)}" class="font-bold text-left hover:underline cursor-pointer" title="Every player in this tier">${esc(s.tier)}</button>${s.n ? (() => { const h = 100 * s.rates[1], st = 100 * (s.rates[0] - s.rates[1]), bu = 100 - h - st; return `<span class="w-16 sm:w-24 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex shrink-0" title="Hit (season above ${m1}) ${h.toFixed(1)}% · Starter only (above ${m0}) ${st.toFixed(1)}% · Bust ${bu.toFixed(1)}%" aria-label="Hit ${h.toFixed(0)}%, starter ${st.toFixed(0)}%, bust ${bu.toFixed(0)}%"><span class="block h-full bg-emerald-500" style="width:${h}%"></span><span class="block h-full bg-amber-400" style="width:${st}%"></span><span class="block h-full bg-rose-500" style="width:${bu}%"></span></span>`; })() : ''}</div>
+            <div class="flex items-center gap-2 leading-tight"><button type="button" data-wrm-tier="${esc(s.tier)}" class="font-bold text-left hover:underline cursor-pointer inline-flex items-center gap-1.5" title="Every player in this tier"><span class="inline-block w-2.5 h-2.5 rounded-full shrink-0 ${WRM_DOT[s.tier] || 'bg-slate-400'}" aria-hidden="true"></span>${esc(s.tier)}</button>${s.n ? (() => { const h = 100 * s.rates[1], st = 100 * (s.rates[0] - s.rates[1]), bu = 100 - h - st; return `<span class="w-16 sm:w-24 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex shrink-0" title="Hit (season above ${m1}) ${h.toFixed(1)}% · Starter only (above ${m0}) ${st.toFixed(1)}% · Bust ${bu.toFixed(1)}%" aria-label="Hit ${h.toFixed(0)}%, starter ${st.toFixed(0)}%, bust ${bu.toFixed(0)}%"><span class="block h-full bg-emerald-500" style="width:${h}%"></span><span class="block h-full bg-amber-400" style="width:${st}%"></span><span class="block h-full bg-rose-500" style="width:${bu}%"></span></span>`; })() : ''}</div>
             <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${WRM_CLS[s.tier]}">${wrmRangeTxt(s.t)}</span><span class="text-slate-500">${s.hits}/${s.n}</span>${s.n && s.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 players: one or two outcomes move these rates a lot">small sample</span>' : ''}${rk}</div>
             ${found.length ? `<div class="flex flex-col items-start gap-0.5 mt-1">${found.slice(0, 4).map(r => `<span class="inline-flex items-center text-[11px]"><button type="button" data-wrm-cmp="${r.idx}" class="font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer" title="Compare him">${esc(r.n)} <span class="text-slate-500">'${String(r.yr).slice(2)} · ${Math.round(r.p14)}%</span></button>${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}${found.length > 4 ? `<span class="text-[10px] text-slate-500">+${found.length - 4} more</span>` : ''}</div>` : ''}
           </td>
@@ -4417,7 +4420,8 @@
       if (ms == null) return '<span class="text-slate-400" title="No college box scores">—</span>';
       const v = ms * 100, [lbl, cls] = v >= 20 ? ['Strong', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'] : v >= 15 ? ['Some', 'bg-amber-400/20 text-amber-800 dark:text-amber-300'] : ['None', 'bg-slate-500/15 text-slate-600 dark:text-slate-300'];
       const tip = `Elite signal: ${v.toFixed(1)}% of his team's receiving yards in his final college season. 2011-24 TEs at 20%+: 11% reached 17+ PPG; 15-20%: 5%; under 15%: 0 of 71. Not part of the odds.`;
-      return `<span class="whitespace-nowrap" title="${tip}">${v.toFixed(0)}% <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${cls}">${compact ? lbl : (lbl === 'None' ? 'No elite signal' : lbl + ' elite signal')}</span></span>`;
+      // (Fable R23-03) floored, so the number agrees with the tag at the cuts: 14.93% reads 14% (None), 19.86% 19% (Some)
+      return `<span class="whitespace-nowrap" title="${tip}">${Math.floor(v + 1e-9)}% <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${cls}">${compact ? lbl : (lbl === 'None' ? 'No elite signal' : lbl + ' elite signal')}</span></span>`;
     }
     // ---- Draft class view: every modeled player from one draft year, all four positions ----
     const WRC = { yr: null, pos: 'ALL', mode: 'class', tier: 'Blue Chip', sort: null, dir: -1 };   // sort: column key (null = default order), dir: -1 desc / 1 asc   // mode: 'class' = one draft year, 'tier' = one tier, every year
@@ -4556,7 +4560,7 @@
       const pickTxt = r => r.st === 'proj' ? (POS === 'WR' ? `<span class="text-amber-700 dark:text-amber-300" title="Projected from the consensus big board${r.bd ? ` (board #${r.bd})` : ''}">proj. WR${r.rk}</span>` : `<span class="text-amber-700 dark:text-amber-300" title="${r.bd ? 'Projected pick = his overall consensus big-board rank' : `Not on the big board yet: projected from his spot on the ${POS} list (the median pick of the ${POS}${r.rk} taken, 2011–2024)`}">${r.bd ? `proj. #${r.ep} · ${POS}${r.rk}` : `est. #${r.ep} · ${POS}${r.rk}`}</span>`) : r.pk ? `#${r.pk} · ${POS}${r.rk}` : '<span class="text-slate-400">undrafted</span>';
       // (Dec 10, owner) what the share image draws: this list in this order, with the header's numbers
       const plainPick = r => { const d = document.createElement('div'); d.innerHTML = pickTxt(r); return d.textContent.trim(); };
-      wm.last = { rows: sorted, total: list.length, POS, M, tier: wm.tier, s, lo, hi, eM, eI, m0, m1, m2, rookN: rook.length, plainPick,
+      wm.last = { rows: sorted, total: list.length, POS, M, tier: wm.tier, s, lo, hi, eM, eI, m0, m1, m2, rookN: rook.length, plainPick, cols: COLS,
         sortLbl: (COLS.find(c => c[0] === wm.sort) || [, ''])[1], dir: wm.dir,
         chips: [yrF && !wm.allYears ? `Drafted ${lo}–${hi}` : '', POS === 'QB' && wm.ty ? `${wm.ty} QBs only` : '', ff ? ff.label : ''].filter(Boolean) };
       const tr = sorted.slice(0, 400).map(r => { const [ol, oc] = wrmOutcome(r), c = wrmCounts(r); return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 cursor-pointer ${ff && ff.hl && r.settled && cnt(r, ff) >= ff.hl ? 'bg-emerald-500/10' : ''}" data-wrm-row="${r.idx}" title="Compare ${esc(r.n)}">
@@ -4592,17 +4596,19 @@
           <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800"><table class="w-full text-xs">
             <thead class="bg-slate-50 dark:bg-slate-950/60 text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400"><tr>${th}</tr></thead>
             <tbody class="divide-y divide-slate-100 dark:divide-slate-800">${tr}</tbody></table></div>
+          <p id="wrmHidNote" class="text-[11px] text-slate-500 dark:text-slate-400" hidden></p>
           ${sorted.length > 400 ? `<p class="text-[11px] text-slate-500">Showing the first 400 of ${sorted.length}; sort or filter to see the rest.</p>` : ''}
           <p class="text-[10px] text-slate-500 dark:text-slate-400">&gt;${M.marks[0]} … &gt;${M.marks[5]} = seasons above that ${M.unit} PPG (nflverse, 8+ games, regular season), the same counts the chart uses. ${POS === 'QB' ? 'Rush-yard share = his rushing yards per game / his team\'s, final college season with 6+ games, sacks taken out (play-by-play; estimated for 2013, which doesn\'t mark sacks). Type from it: Konami 25%+, Scramble 12–25%, Pocket under 12%. Best 2-yr = best two of his first three seasons, averaged (the odds predict Years 1–3; season counts use every finished season; 6-point passing TDs). PROJ = projected draft capital until the draft: his overall big-board rank, or if he isn\'t on it, the typical pick for his spot on the QB list.' : ''}${POS === 'RB' ? 'Rec share = his catches per game / his team\'s completions per game in his final college season with 6+ games (— = no box scores, e.g. FCS; the model uses the typical value). Best 2-yr = best two of his first three seasons, averaged. PROJ = projected draft capital until the draft: his overall consensus big-board rank, or if he isn\'t on it, the typical pick for his spot on the RB list.' : POS === 'TE' ? `Best 2-yr = best two of his first three seasons, averaged (1.5 TEP). Odds come from draft pick and weight (17+ adds his final-season receiving-yard share). PROJ = projected draft capital until the draft: his overall consensus big-board rank, or if he isn't on it, the typical pick for his spot on the TE list.` : ''}${POS === 'WR' ? `BO age = breakout age (first college season with 20%+ of his team's receiving yards); EARLY = by age 20. Best 2-yr = best two of his first three seasons, averaged. Breakout pctl = a JJ Zachariason-style Breakout Score (receiving yards per team pass attempt, prorated, adjusted for schedule and age), context only: it isn't in the odds. PROJ = projected draft capital (consensus big board) until the draft; prospect ages are estimated until then.` : ''}</p>
         </section>
         <section class="space-y-1.5"><h3 class="text-sm font-extrabold">Every tier by hit rate (&gt;${m1})</h3><div class="space-y-0.5">${switcher}</div></section>`;
+      requestAnimationFrame(wrmFitCols);   // (R23-02) after layout
     }
     // ---- Share image (Dec 10, owner): the tier's player list as one tall PNG, like Sleeper's long roster screenshots.
     // Draws the table's current filter and sort, up to SHARE_MAX players, in this page's light / dark theme: name, draft
     // year and pick, the model's two odds, the outcome, seasons above each PPG mark and the position's own signal (TE:
     // the elite-signal tag). Only the owner's own players are marked; no other manager's name goes in the image.
     function wrmShareNote(r, POS) {
-      if (POS === 'TE') return r.ms == null ? '' : `${(r.ms * 100).toFixed(0)}% rec yds`;   // the elite-signal tag is drawn as a coloured chip
+      if (POS === 'TE') return r.ms == null ? '' : `${Math.floor(r.ms * 100 + 1e-9)}% rec yds`;   // floored like the table (R23-03)   // the elite-signal tag is drawn as a coloured chip
       if (POS === 'RB') return r.rs != null ? `${(+r.rs).toFixed(1)}% rec share` : '';
       if (POS === 'QB') return r.ty ? `${r.ty}${r.cs != null ? ` · ${(+r.cs).toFixed(0)}% rush yds` : ''}` : '';
       return [r.ed ? 'early declare' : '', r.bo != null ? `breakout age ${(+r.bo).toFixed(1)}` : ''].filter(Boolean).join(' · ');
@@ -4613,7 +4619,9 @@
       const K = dark ? { bg: '#0b0e12', card: '#171b21', line: '#2a3039', ink: '#e8ecf1', mut: '#98a2ae', acc: '#38bdf8', you: '#60a5fa', youBg: 'rgba(59,130,246,.22)',
           sc: ['rgba(244,63,94,.14)', 'rgba(16,185,129,.14)', 'rgba(16,185,129,.28)', 'rgba(16,185,129,.45)', 'rgba(16,185,129,.70)'], scF: ['#fda4af', '#d1fae5', '#d1fae5', '#d1fae5', '#ffffff'] }
         : { bg: '#eef1f5', card: '#ffffff', line: '#e3e6eb', ink: '#1a1f26', mut: '#5d6672', acc: '#0369a1', you: '#1d4ed8', youBg: 'rgba(59,130,246,.15)',
-          sc: ['rgba(244,63,94,.10)', 'rgba(16,185,129,.12)', 'rgba(16,185,129,.26)', 'rgba(16,185,129,.42)', 'rgba(5,150,105,.62)'], scF: ['#be123c', '#065f46', '#065f46', '#065f46', '#ffffff'] };
+          sc: ['rgba(244,63,94,.10)', 'rgba(16,185,129,.12)', 'rgba(16,185,129,.26)', 'rgba(16,185,129,.42)', '#047857'], scF: ['#be123c', '#065f46', '#065f46', '#065f46', '#ffffff'] };
+      // (Fable R23-04) 7+ chip: white on emerald-700 (5.5:1; was 2.2:1 on the see-through green); dark 4-6 label in the
+      // count's colour (6.5:1; the muted grey was 2.8:1)
       const OUT = { 3: ['#059669', '#ffffff'], 2: ['#fbbf24', '#0f172a'], 1.5: ['rgba(251,191,36,.6)', '#0f172a'], 1: ['#e11d48', '#ffffff'], 0: [dark ? '#334155' : '#e2e8f0', dark ? '#e2e8f0' : '#334155'] };
       const FONT = "'Inter', 'Montserrat', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
       const rows = L.rows.slice(0, SHARE_MAX), W = 1080, P = 44, RH = 168, HEAD = 430 + (L.chips.length ? 54 : 0), FOOT = 150;
@@ -4667,7 +4675,7 @@
         let cx = P + 18 + ow + 18; const cw = (W - P - 12 - cx - 5 * 8) / 6;
         M.marks.forEach((mk, j) => { const n = (r.sc6 || [])[j] ?? 0, k = !r.rated && !n ? -1 : n <= 0 ? 0 : n === 1 ? 1 : n <= 3 ? 2 : n <= 6 ? 3 : 4;
           box(cx, top + 114, cw, 40, 12, k < 0 ? (dark ? 'rgba(148,163,184,.10)' : 'rgba(100,116,139,.08)') : K.sc[k]);
-          font(600, 19); text(`>${mk}`, cx + 12, top + 141, k < 0 ? K.mut : (k === 4 ? K.scF[4] : K.mut));
+          font(600, 19); text(`>${mk}`, cx + 12, top + 141, k < 0 ? K.mut : (k === 4 || (dark && k === 3) ? K.scF[k] : K.mut));
           font(800, 23); text(k < 0 ? '–' : String(n), cx + cw - 12, top + 142, k < 0 ? K.mut : K.scF[k], 'right'); cx += cw + 8; });
       });
       // footer
@@ -4716,6 +4724,26 @@
       });
       ov.querySelector('[data-sh]')?.focus();
     }
+    // (Fable R23-02) on a desktop window the popup table must fit without a sideways scroll: if it doesn't, drop the
+    // context-only columns, last first (WR: Breakout pctl, then Best 2-yr; QB: Best 2-yr, then Type; RB / TE: Best 2-yr) and say so. Phones
+    // keep the sideways scroll (every column; too many to fit anyway).
+    function wrmFitCols() {
+      const box = document.querySelector('#wrmTable .overflow-x-auto'), L = wm.last, note = document.getElementById('wrmHidNote');
+      if (!box || !L || !L.cols) return;
+      const tb = box.querySelector('table');
+      tb.querySelectorAll('[data-wrm-hid]').forEach(e => { e.style.display = ''; e.removeAttribute('data-wrm-hid'); });
+      const hid = [];
+      if (window.innerWidth >= 1024) for (const k of ({ WR: ['bsp', 'b2s'], QB: ['b2s', 'ty'], RB: ['b2s'], TE: ['b2s'] }[L.POS] || [])) {
+        if (box.scrollWidth <= box.clientWidth + 1) break;
+        const i = L.cols.findIndex(c => c[0] === k) + 1;
+        if (i < 1) continue;
+        tb.querySelectorAll(`tr > :nth-child(${i})`).forEach(e => { e.style.display = 'none'; e.setAttribute('data-wrm-hid', '1'); });
+        hid.push(L.cols[i - 1][1]);
+      }
+      if (note) { note.hidden = !hid.length; note.textContent = hid.length ? `${hid.join(' and ')} hidden to fit this window; a wider window shows ${hid.length > 1 ? 'them' : 'it'}.` : ''; }
+    }
+    let wrmFitT = 0;
+    window.addEventListener('resize', () => { clearTimeout(wrmFitT); wrmFitT = setTimeout(() => { if (wrmModalEl.classList.contains('modal-open')) wrmFitCols(); }, 150); });
     function wrmScrollToTable() { const t = document.getElementById('wrmTable'); if (t) wrmModalBody.scrollTop += t.getBoundingClientRect().top - wrmModalBody.getBoundingClientRect().top; }
     function openWRMModal(tier, f) {
       if (!WRM.data || !wrmTiers().includes(tier)) return;
