@@ -36,7 +36,7 @@ Counted on this rule: none 31% usable, one 37%, two or more 42%. The weekly grad
 D/ST: our Schedule Edge D/ST projection (data/projlog/*-kdst.json, standard scoring), owned under 80%.
 
 Usage: python scripts/proj/build_streamers.py RAW_DIR DATA_DIR
-  RAW_DIR: build_proj.py's download folder (games.csv for kickoff days; optional)
+  RAW_DIR: build_proj.py's download folder (games.csv for kickoff days and times; optional)
   STREAM_RESEARCH=<file>: read Sleeper's owned % from a file instead of the web (tests)
   STREAM_WEEK / STREAM_RUN: build an earlier week / snapshot (tests only: the depth chart and owned % are today's)
 """
@@ -141,6 +141,27 @@ def research(season, week):
     except Exception as e:   # the list still builds, without tiers
         print(f"streamers: no owned % ({e})")
         return {}
+
+
+def kick_times(season, week):
+    """team -> kickoff in UTC ('2026-12-11T01:15Z'), from games.csv's gameday + gametime (US Eastern). The page drops a
+    team's players once its game has started (Fable R23-01: after Thursday's kickoff its players were still offered as
+    pickups until Saturday's run)."""
+    p = os.path.join(RAW, "games.csv")
+    if not os.path.exists(p):
+        return {}
+    import pandas as pd
+    from zoneinfo import ZoneInfo
+    g = pd.read_csv(p, low_memory=False)
+    g = g[(g.season == season) & (g.week == week)]
+    out = {}
+    for r in g.itertuples():
+        try:
+            t = datetime.strptime(f"{r.gameday} {r.gametime}", "%Y-%m-%d %H:%M").replace(tzinfo=ZoneInfo("America/New_York"))
+        except (ValueError, TypeError):
+            continue
+        out[r.home_team] = out[r.away_team] = t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    return out
 
 
 def kick_days(season, week):
@@ -364,7 +385,8 @@ def main():
     out = {"season": season, "week": week, "run": run, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "owned": bool(res), "rule": {"band": BAND, "use_line": USE_LINE, "blend": blend, "cont_floor": CONT_FLOOR, "odds": ODDS,
                                          "q_odds": Q_ODDS, "key_pos": {k: sorted(v) for k, v in KEY_POS.items()}},
-           "note": __doc__.split("\n\n")[0], "cols": COLS, "rows": rows, "ccols": CCOLS, "cont": cont, "dcols": DCOLS, "dst": dst}
+           "note": __doc__.split("\n\n")[0], "cols": COLS, "rows": rows, "ccols": CCOLS, "cont": cont, "dcols": DCOLS, "dst": dst,
+           "ko": kick_times(season, week)}
     save(os.path.join(DATA, "streamers.json"), out)
 
     # freeze this run for grading: one entry per projection run, never rewritten (Fable R21-05: a later re-run of an old
