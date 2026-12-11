@@ -19,7 +19,7 @@ rookie season in the outcome. After each of his team's games from Game 4 on (2+ 
       Brier 0.187 -> 0.164 against the pre-draft odds refit (94-95% of class bootstraps); 16+ 0.82 -> 0.90 (99-100%).
       QBs who sat (0-1 rookie games) keep their prospect-model odds here; y2_stage2.py moves them once they play.
 Each input also enters times t = game / 17, plus t and t^2 (one pooled fit across games, like the live model).
-L2 logistic, C = 0.3. Classes 2011-2023 (TE 2013-2023: snap counts). Research Dec 4 2026 (~/y2): RB beats the
+L2 logistic, C = 0.3 (QB 0.03: Fable brief 35, Dec 11 2026). Classes 2011-2023 (TE 2013-2023: snap counts). Research Dec 4 2026 (~/y2): RB beats the
 live model's inputs at every game (13 classes held out one at a time, 93-99% of bootstraps; 2011-15 holdout with
 prospect models refit on 2016-23 only: 99-100%). WR / TE keep the live inputs, refit to this target.
 Past classes' lines are held out by class. Season-end tiers by the final odds: A 50%+, B 25-50, C 10-25, D under 10.
@@ -44,6 +44,14 @@ REL = "https://github.com/nflverse/nflverse-data/releases/download"
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
 FIRST, FIRST_SNAP = 2011, 2013
 C = 0.3
+# QB: a stronger penalty (Fable brief 35, Dec 11 2026). The QB fit was too spread out (calibration slope about 0.65 on
+# the weekly rows, 0.80 at season end): its share-of-games input marks down late starters (Foles, Purdy, Goff,
+# Tagovailoa) and QBs hurt while playing well (Watson, Burrow), who hit anyway. C = 0.03, held out by class: better on
+# every view (season end 57 QBs, 84 QBs, every weekly row), clears zero at season end (9 of 13 classes), weekly slope
+# 0.65 -> 0.79, and close to "each QB counts once", as stage 2 weighs its rows. No current QB moves more than 3 points
+# (Mendoza 22 -> 25). C = 0.01 closes more of the gap but was chosen after looking; Platt lines and input changes did
+# not clear zero. Tested on the 20+ mark; the other QB marks use the same penalty so the tier table stays consistent.
+C_POS = {"QB": 0.03}
 MARKS = [8, 10, 12, 14, 15, 16, 18]
 TIERS = [("A", 50, 101), ("B", 25, 50), ("C", 10, 25), ("D", 0, 10)]
 # WR moved from lp (log draft pick) to pdl (our own pre-draft odds) on Dec 7 2026: held out by class, pdl beats lp
@@ -188,7 +196,7 @@ def fit(D, y, kind="logit"):
     X = X_(D, FEAT[D.pos.iloc[0]])
     mu, sd = X.mean(0), X.std(0) + 1e-9
     if kind == "logit":
-        return LogisticRegression(C=C, max_iter=4000).fit((X - mu) / sd, y), mu, sd, kind
+        return LogisticRegression(C=C_POS.get(D.pos.iloc[0], C), max_iter=4000).fit((X - mu) / sd, y), mu, sd, kind
     # projected PPG: median of his best Year 2-3 season (0 when he never had an 8-game season)
     return QuantileRegressor(quantile=0.5, alpha=0.01, solver="highs").fit((X - mu) / sd, y), mu, sd, kind
 
