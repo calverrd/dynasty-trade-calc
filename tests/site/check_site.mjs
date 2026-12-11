@@ -1,0 +1,159 @@
+// Automated site checks (GitHub Actions: .github/workflows/site-checks.yml). Serves the repo locally, loads the site in
+// headless Chromium with a made-up 12-team league (fixture.mjs), and checks things that have broken before:
+//   FAIL (the run goes red): page errors on any tab, a phone page that scrolls sideways, pick odds that differ from
+//   data/pick-odds.json, a player's latest saved value far off his value today, Stats -> Players renumbering under a
+//   search, the header search missing a valued or a stats-only player.
+//   NOTE (reported, never red): hyphens used as minus signs, hyphenated year ranges, "n=" without spaces.
+// Usage: node tests/site/check_site.mjs [repo root]. Env: PW_MODULE (path to playwright), OFFLINE=1 + TW_CSS (no network:
+// stub Tailwind's CDN and the NFL schedule), PORT.
+import http from 'http'; import fs from 'fs'; import path from 'path';
+import { buildLeague } from './fixture.mjs';
+
+const ROOT = path.resolve(process.argv[2] || '.');
+const PORT = +(process.env.PORT || 8790), OFFLINE = !!process.env.OFFLINE;
+const { chromium } = await import(process.env.PW_MODULE || 'playwright');
+const fails = [], notes = [], passes = [];
+const fail = (name, detail) => fails.push([name, detail]), note = (name, detail) => notes.push([name, detail]), pass = name => passes.push(name);
+
+// serve the repo; index.html gets a hook so the checks can read the page's own state (only in this copy)
+const HOOK_AT = '    function all() {';
+let hookOk = true;
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  const type = f.endsWith('.html') ? 'text/html' : f.endsWith('.css') ? 'text/css' : f.endsWith('.js') || f.endsWith('.mjs') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream';
+  let body = fs.readFileSync(f);
+  if (u === '/index.html') { let s = body.toString('utf8'); if (!s.includes(HOOK_AT)) hookOk = false; s = s.replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`); body = s; }
+  r.writeHead(200, { 'content-type': type }); r.end(body);
+}).listen(PORT);
+
+const { L, body: SL } = buildLeague(ROOT);
+const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'about'];
+const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pick-odds.json'), 'utf8'));
+const browser = await chromium.launch();
+
+async function openSite(width) {
+  const page = await browser.newPage({ viewport: { width, height: 900 } });
+  const errs = [];
+  page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::ERR|ERR_FAILED|status of 404|status of 500/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
+  await page.addInitScript(([lg]) => { try { localStorage.setItem('dtv_hub_active_league_v2', lg); } catch (e) { /* */ } }, [L]);
+  await page.route(/^https?:\/\/(?!localhost)/, route => {
+    const u = new URL(route.request().url());
+    if (/cdn\.tailwindcss\.com/.test(u.host)) return OFFLINE ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
+    if (/api\.sleeper\.app/.test(u.host)) {
+      if (/schedule\/nfl/.test(u.pathname)) return OFFLINE ? route.fulfill({ body: '[]', contentType: 'application/json' }) : route.continue();
+      const p = u.pathname.replace('/v1', ''), b = SL[p];
+      return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' });
+    }
+    if (/api\.fantasycalc\.com|api\.sleeper\.com/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });   // the site falls back to the repo's copies
+    return route.fulfill({ body: '' });   // fonts, avatars, anything else: empty
+  });
+  await page.goto(`http://localhost:${PORT}/index.html#calc`);
+  if (OFFLINE && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
+  await page.waitForTimeout(8000);
+  return { page, errs };
+}
+const ev = (page, s) => page.evaluate(x => window.__ev(x), s);
+
+// visible text of the tab: the hub itself, plus the embedded page when the tab is one (frames keep their text after
+// you leave their tab, so only the current tab's frame is read)
+const FRAME_OF = { trades: 'trades.html', draft: 'draft-board.html', buckets: 'bucket-explorer.html', report: 'report.html', pros: 'prospects.html', rookies: 'rookie-' };
+async function visibleText(page, tab) {
+  const out = [];
+  try { out.push(await page.evaluate(() => document.body ? document.body.innerText : '')); } catch (e) { /* */ }
+  const want = FRAME_OF[tab];
+  if (want) for (const fr of page.frames()) { if (fr === page.mainFrame() || !fr.url().includes(want)) continue; try { out.push(await fr.evaluate(() => document.body ? document.body.innerText : '')); } catch (e) { /* frame gone */ } }
+  return out.join('\n');
+}
+export const _ctx = (txt, re) => [...txt.matchAll(re)].slice(0, 3).map(m => txt.slice(Math.max(0, m.index - 30), m.index + 20).replace(/\s+/g, ' '));
+function styleScan(txt, where) {
+  const minus = [...txt.matchAll(/(?:^|[\s(\[:=,])-(?=\d)[\d.,]+/g)].map(m => m[0].trim());
+  const ranges = [...txt.matchAll(/\b(?:19|20)\d\d-(?:19|20)\d\d\b/g)].map(m => m[0]);
+  const nEq = [...txt.matchAll(/\bn=\d+/g)].map(m => m[0]);
+  if (minus.length) note(`hyphen as minus (${where})`, `${minus.length}: ${_ctx(txt, /(?:^|[\s(\[:=,])-(?=\d)/g).map(x => `"${x}"`).join(' · ')}`);
+  if (ranges.length) note(`hyphenated year range (${where})`, `${ranges.length}: ${[...new Set(ranges)].slice(0, 4).join(', ')}`);
+  if (nEq.length) note(`"n=" without spaces (${where})`, `${nEq.length}: ${[...new Set(nEq)].slice(0, 4).join(', ')}`);
+}
+
+try {
+  for (const width of [1280, 390]) {
+    const { page, errs } = await openSite(width);
+    if (!hookOk) { fail('test hook', `index.html no longer contains "${HOOK_AT.trim()}"; update HOOK_AT in tests/site/check_site.mjs`); break; }
+    // every tab: page errors, sideways scroll on phones, style notes
+    for (const t of TABS) {
+      const before = errs.length;
+      try { await ev(page, `switchTab(${JSON.stringify(t === 'rookies' ? 'rbs' : t)})`); } catch (e) { fail(`tab ${t} at ${width}`, 'switchTab threw: ' + String(e.message).slice(0, 160)); continue; }
+      await page.waitForTimeout(t === 'calc' ? 800 : 2200);
+      if (errs.length > before) fail(`page errors on ${t} at ${width}`, errs.slice(before, before + 3).join(' | '));
+      if (width < 640) {
+        const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        if (over > 2) fail(`sideways scroll on ${t} at ${width}`, `the page is ${over} px wider than the screen`);
+      }
+      styleScan(await visibleText(page, t), `${t}, ${width}`);
+    }
+    if (errs.length === 0) pass(`no page errors on any tab at ${width}`);
+    if (width === 390) { if (!fails.some(f => /^sideways scroll/.test(f[0]))) pass('no tab scrolls sideways at 390'); await page.close(); continue; }
+
+    // pick odds: the page's table equals data/pick-odds.json
+    const po = await ev(page, 'JSON.stringify(PICK_ODDS)');
+    if (po === JSON.stringify(PICK.sf)) pass('pick odds equal data/pick-odds.json'); else fail('pick odds', `page ${String(po).slice(0, 120)} vs file ${JSON.stringify(PICK.sf).slice(0, 120)}`);
+
+    // value history: each player's latest saved Blend value is on the same scale as his value today
+    const hv = JSON.parse(await ev(page, `(() => { const days = FC_HISTORY && FC_HISTORY.days ? Object.keys(FC_HISTORY.days).sort() : []; const last = days[days.length - 1]; if (!last) return JSON.stringify({ none: true });
+      const rows = P.filter(p => p && !p.pick && (V[p.id] || 0) >= 500).map(p => { const now = valueFor(p, 'blend'), h = srcHistVal(p, last, 'blend'); return [p.name, now, h]; }).filter(r => r[2] > 0);
+      return JSON.stringify({ last, rows }); })()`));
+    if (hv.none) note('value history', 'no FantasyCalc history loaded, check skipped');
+    else {
+      // the latest saved day is usually today's values: then every player should match within 5% (R28-04 showed a value
+      // of 1,017 beside a saved 1,591). If the saved day lags a day behind, allow real moves: fail only when 3%+ of
+      // players are 30%+ off.
+      const dev = hv.rows.map(([, now, h]) => Math.abs(h - now) / now).sort((a, b) => a - b);
+      const sameDay = dev.length && dev[Math.floor(dev.length * 0.9)] < 0.005;   // (Gemini) 90th percentile: a one-day lag leaves most players moved a little
+      const off = hv.rows.filter(([, now, h]) => Math.abs(h - now) / now > (sameDay ? 0.05 : 0.3));
+      const bad = sameDay ? off.length > 0 : off.length / Math.max(1, hv.rows.length) > 0.03;
+      if (bad) fail('value history scale', `${off.length} of ${hv.rows.length} players' saved ${hv.last} value is ${sameDay ? '5%' : '30%'}+ off today's, e.g. ${off.slice(0, 3).map(r => `${r[0]} ${r[2]} vs ${r[1]}`).join('; ')}`);
+      else { pass(`latest saved value matches today's (${hv.rows.length} players, ${hv.last}${sameDay ? ', same day' : ''})`); if (off.length) note('value history', `${off.length} player(s) moved 30%+ since ${hv.last}: ${off.slice(0, 3).map(r => r[0]).join(', ')}`); }
+    }
+
+    // Stats -> Players: a searched player keeps his row number
+    const st = JSON.parse(await ev(page, `(async () => { for (let i = 0; i < 40 && !(STATS.index && STATS.files[STATS.index.current]); i++) { statsLoad(); if (STATS.index) statsLoad(STATS.index.current); await new Promise(r => setTimeout(r, 250)); }
+      switchTab('stats'); STV.sub = 'players'; STV.pos = 'QB'; STV.q = ''; STV.show = 50; renderStats(); await new Promise(r => setTimeout(r, 200));
+      const read = () => [...document.querySelectorAll('tbody tr')].map(tr => tr.textContent.replace(/\\s+/g, ' ')).filter(t => /\\d+\\. QB/.test(t));
+      const a = read(); if (a.length < 6) return JSON.stringify({ skip: a.length });
+      const row = a[4], no = (row.match(/(\\d+)\\. QB/) || [])[1];
+      const F = STATS.files[STATS.index.current]; const pl = F.players.find(x => row.includes(x.n)); if (!pl) return JSON.stringify({ skip: 'name' });
+      STV.q = pl.n; renderStats(); await new Promise(r => setTimeout(r, 200));
+      const b = read().find(t => t.includes(pl.n)) || ''; const no2 = (b.match(/(\\d+)\\. QB/) || [])[1];
+      STV.q = ''; renderStats(); return JSON.stringify({ name: pl.n, no, no2 }); })()`));
+    if (st.skip != null) note('Stats search numbering', `skipped (${st.skip})`);
+    else if (st.no === st.no2) pass(`Stats -> Players keeps the row number under search (${st.name} #${st.no})`);
+    else fail('Stats -> Players numbering', `${st.name} is #${st.no} in the list and #${st.no2} when searched`);
+
+    // header search: the top-valued player by surname, and a stats-only player
+    const hs = JSON.parse(await ev(page, `(async () => { const top = P.filter(p => p && !p.pick && p.name).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0))[0];
+      const F = STATS.files[STATS.index.current]; const so = F ? F.players.filter(x => ['QB', 'RB', 'WR', 'TE'].includes(x.pos) && statsPid(x.sl, x) == null).sort((a, b) => b.rows.length - a.rows.length)[0] : null;
+      const find = async q => { document.querySelector('[data-nlsearch]')?.click(); await new Promise(r => setTimeout(r, 300)); const inp = document.getElementById('nlPalInput'); if (!inp) return null;
+        inp.value = q; inp.dispatchEvent(new Event('input', { bubbles: true })); await new Promise(r => setTimeout(r, 200));
+        const res = [...document.querySelectorAll('#nlPalList [data-i]')].map(b => b.textContent.replace(/\\s+/g, ' ').trim());
+        document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); return res; };
+      const r1 = await find(top.name.replace(/\\s+(Jr\\.?|Sr\\.?|II|III|IV|V)$/i, '').split(' ').slice(-1)[0]); const r2 = so ? await find(so.n) : null;
+      return JSON.stringify({ top: top.name, r1, so: so && so.n, r2 }); })()`));
+    if (hs.r1 == null) note('header search', 'search box not found (Classic look?), skipped');
+    else {
+      if (hs.r1.some(t => t.includes(hs.top))) pass(`header search finds ${hs.top}`); else fail('header search', `the surname search did not list ${hs.top}: ${hs.r1.slice(0, 3).join(' | ')}`);
+      if (hs.so) { if ((hs.r2 || []).some(t => t.includes(hs.so) && /stats only/.test(t))) pass(`header search finds stats-only ${hs.so}`); else fail('header search, stats-only player', `${hs.so} not listed as stats only: ${(hs.r2 || []).slice(0, 3).join(' | ')}`); }
+    }
+    await page.close();
+  }
+} catch (e) { fail('check runner', String(e && e.stack || e).slice(0, 400)); }
+await browser.close(); srv.close();
+
+// report
+const md = [`## Site checks: ${fails.length ? `${fails.length} failed` : 'all passed'}`, '',
+  ...(fails.length ? ['### Failed', ...fails.map(([n, d]) => `- **${n}**: ${d}`), ''] : []),
+  '### Passed', ...passes.map(n => `- ${n}`), '',
+  ...(notes.length ? ['### Notes (not failures)', ...notes.slice(0, 40).map(([n, d]) => `- ${n}: ${d}`), notes.length > 40 ? `- … and ${notes.length - 40} more` : ''] : [])].join('\n');
+console.log(md);
+if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '\n');
+process.exit(fails.length ? 1 : 0);
