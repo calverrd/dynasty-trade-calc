@@ -1,0 +1,53 @@
+name: Site checks
+
+# Automated checks of the live pages (tests/site, README there): every inline script compiles, the data files make
+# sense, and the site loads every tab without errors at 1280 and 390 with a made-up league, keeping fixes that broke
+# before (pick odds = the file, value history on today's scale, ranks kept under search, header search). Red = a
+# check failed; the run's Summary says which. Notes (hyphens as minus signs and the like) never turn it red.
+# Pushes made by other workflows don't start it (GitHub's rule), so the daily run covers the data updates.
+on:
+  push:
+    branches: [main]
+    paths: ["*.html", "newlook.js", "newlook.css", "ktc.json", "data/**", "tests/site/**", ".github/workflows/site-checks.yml"]
+  schedule:
+    - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-checks
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Script syntax
+        run: node tests/site/check_syntax.mjs .
+
+      - name: Data files
+        if: always()
+        run: python3 tests/site/check_data.py .
+
+      - name: Install Playwright
+        if: always()
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Pages in a browser
+        if: always()
+        run: node tests/site/check_site.mjs .
