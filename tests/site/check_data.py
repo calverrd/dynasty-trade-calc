@@ -14,6 +14,8 @@ Patch 119 adds:
   season counts); best-two-seasons models (all four positions, matching lengths, sd above 0, values 0-35); Year 2-3
   (four positions, tiers, projected best 0-40); weekly projections and streamers (counts, ranges, kickoff times in
   season); the age table, the WR next-year formula and ppg.json's last-season PPG.
+Patch 121 adds the college matching checks (build.py's transfer and alias rules on made-up rows; the eleven fixed
+  breakout ages in data/predraft_dataset.csv) and a NOTE when data/predraft-wr.json hasn't been refit to the dataset.
 Usage: python3 tests/site/check_data.py [repo root]"""
 import json, math, os, sys
 from datetime import datetime, timezone
@@ -316,6 +318,62 @@ try:
     (fails.append(("age table / next-year / ppg", "; ".join(badr[:4]))) if badr else passes.append(f"age table cells, WR next-year formula, ppg.json ({len(pp)} players, {npv} with last season)"))
 except Exception as e:  # noqa: BLE001
     fails.append(("age table / next-year / ppg", str(e)[:160]))
+
+# ---------------------------------------------------------------- patch 121: college matching (Fable R40-01, R40-03)
+# build.py's career_rows on made-up rows (every school's seasons only when they read as one career), its six college
+# name aliases, and the eleven fixed breakout ages in data/predraft_dataset.csv (seven transfers, four aliases), so a
+# rebuild that loses a fix turns red. NOTE (not a failure) when data/predraft-wr.json's early-breakout flags don't
+# match the dataset yet: the next Prospect Models run refits it.
+try:
+    import ast, csv, re, unicodedata
+    from collections import defaultdict, namedtuple
+    src = open(os.path.join(ROOT, "scripts", "predraft", "build.py"), encoding="utf-8").read()
+    keep = [n for n in ast.parse(src).body if (isinstance(n, ast.FunctionDef) and n.name in ("norm", "name_key", "career_rows", "breakout_age"))
+            or (isinstance(n, ast.Assign) and any(getattr(t, "id", "") == "COLLEGE_NAME" for t in n.targets))]
+    g = dict(re=re, unicodedata=unicodedata, defaultdict=defaultdict, age_at=lambda birth, season: season - birth)
+    exec(compile(ast.Module(body=keep, type_ignores=[]), "build.py", "exec"), g)
+    R = namedtuple("R", "season pos_team_id receiving_yards targets games t_rec rushes t_rush")
+    r = lambda season, team, yds, games=10, tot=2500: R(season, team, yds, 1 if yds else 0, games, tot, 0, 500)
+    cr, ba, wr = g["career_rows"], g["breakout_age"], {"pos": "WR", "yr": 2024, "birth": 2002}
+    badc = []
+    two = [r(2021, 1, 600), r(2022, 2, 400, tot=3000)]   # broke out at school 1 (24% at 19), moved
+    if cr(two) != two: badc.append("two schools, one career: not kept")
+    if ba(wr, cr(two)) != 19 or ba(wr, two[1:]) != 24.0: badc.append(f"breakout age across the move {ba(wr, cr(two) or [])}, want 19")
+    for lbl, rows in (("same season at two schools", [r(2021, 1, 600), r(2021, 2, 300), r(2022, 2, 400)]), ("one school", [r(2021, 1, 600), r(2022, 1, 700)]),
+                      ("seven seasons apart", [r(2016, 1, 600), r(2022, 2, 400)]), ("two seasons missing", [r(2018, 1, 600), r(2021, 2, 400)])):
+        if cr(rows) is not None: badc.append(f"{lbl}: read as one career")
+    mixed = [r(2021, 1, 600), r(2021, 3, 0), r(2022, 2, 400)]   # a namesake with no catches does not count as a second school that year
+    if cr(mixed) != [mixed[0], mixed[2]]: badc.append("a no-catch namesake blocked the career")
+    nk = lambda n, y: g["name_key"]({"name": n, "yr": y})
+    for n, y, f in (("Walt Powell", 2014, "Walter Powell"), ("Will Fuller", 2016, "William Fuller V"), ("Olabisi Johnson", 2019, "Bisi Johnson"),
+                    ("Marquise Brown", 2019, "Hollywood Brown"), ("D'Wayne Eskridge", 2021, "Dee Eskridge"), ("Josh Palmer", 2021, "Joshua Palmer")):
+        if nk(n, y) != g["norm"](f): badc.append(f"alias {n} ({y}) -> {nk(n, y)}, want {g['norm'](f)}")
+    if nk("Will Fuller", 2017) != "will fuller": badc.append("an alias leaked to another class")
+    want = {("Jordan Addison", 2023): 1, ("Tahj Washington", 2024): 1, ("Zavion Thomas", 2026): 1, ("Barion Brown", 2026): 1,
+            ("Tre Harris", 2025): 0, ("De'Zhaun Stribling", 2026): 0, ("Skyler Bell", 2026): 0,
+            ("Josh Palmer", 2021): 1, ("Will Fuller", 2016): 0, ("Olabisi Johnson", 2019): 0, ("D'Wayne Eskridge", 2021): 0}   # aliases
+    ds = {(x["name"], int(x["yr"])): x for x in csv.DictReader(open(os.path.join(ROOT, "data", "predraft_dataset.csv"), encoding="utf-8")) if x["pos"] == "WR" and x["pick"]}
+    for k, early in want.items():
+        bo = float(ds[k]["breakout_age"]) if k in ds and ds[k]["breakout_age"] else None
+        if bo is None or bo >= 23.9 or (early and bo > 20.0) or (not early and bo <= 20.0):
+            badc.append(f"{k[0]} ({k[1]}) breakout age {bo}: the transfer / alias fix is lost")
+    if badc:
+        fails.append(("college matching (patch 121)", "; ".join(badc[:4])))
+    else:
+        passes.append(f"college matching: transfers read as one career only when they should, 6 name aliases, 11 fixed breakout ages (patch 121)")
+    pw = load("data/predraft-wr.json"); fi = {f: i for i, f in enumerate(pw["fields"])}
+    off = []
+    for row in pw["rows"]:
+        x = ds.get((row[fi["n"]], row[fi["yr"]]))
+        if x is None:
+            continue
+        bo = float(x["breakout_age"]) if x["breakout_age"] else 21.5
+        if int(bo <= 20.0) != row[fi["eb"]]:
+            off.append(row[fi["n"]])
+    if off:
+        notes.append(("predraft-wr.json", f"early-breakout flag differs from the dataset for {len(off)} ({', '.join(off[:4])}): the next Prospect Models run refits it"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("college matching (patch 121)", str(e)[:160]))
 
 md = [f"## Data checks: {f'{len(fails)} failed' if fails else 'all passed'}", ""]
 if fails:

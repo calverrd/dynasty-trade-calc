@@ -273,6 +273,33 @@ try {
       if (!tr.length) note('Profile Buckets tier record', 'no tier rows found; check skipped');
       else if (bad.length) fail('Profile Buckets tier record', `${bad.length} of ${tr.length} tiers differ from the popup, e.g. ${bad.slice(0, 2).map(r => `${r.pos} ${r.t}: row "${r.cell}", popup ${r.hit} / ${r.st}`).join('; ')}`);
       else pass(`Profile Buckets tier record equals the tier popup (${tr.length} tiers, 4 positions)`);
+      // patch 121 (Gemini on 120): the year chips. The projected class alone read "Drafted 2027–2026"; one class read
+      // "Drafted 2024–2024". Unit cases, then the WR view and its tier popup filtered to the newest class.
+      const ch = JSON.parse(await bf.evaluate(x => window.__ev(x), `(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+        const S = wrmS('WR'), c = S.data && S.data.current, keep = { pos: WRM.pos, ylo: WRM.ylo, yhi: WRM.yhi };
+        if (!c) return JSON.stringify({ skip: 'WR model data not loaded' });
+        const C = c.season, proj = c.phase === 'projected', last = proj ? C - 1 : C;
+        const unit = [[draftedChip(2019, 2019), 'Drafted 2019'], [draftedChip(2019, 2021), 'Drafted 2019–2021'],
+          [wrmRangeChip(C, C, S), proj ? 'Projected ' + C : 'Drafted ' + C], [wrmRangeChip(last, C, S), 'Drafted ' + last],
+          [wrmRangeChip(2019, C, S), 'Drafted 2019–' + last]].filter(([g, w]) => g !== w).map(([g, w]) => 'got "' + g + '", want "' + w + '"');
+        await wrmSetPos('WR'); WRM.ylo = WRM.yhi = C; renderWRM(); await wait(300);
+        const view = document.getElementById('wrmOut').textContent.replace(/\\s+/g, ' ');
+        const tb = document.querySelector('#wrmOut [data-wrm-tier]'); let pop = '';
+        if (tb) { tb.click(); await wait(500); pop = (document.getElementById('wrmModalBody') || {}).textContent || ''; closeWRMModal(false); await wait(100); }
+        await wrmSetPos(keep.pos); WRM.ylo = keep.ylo; WRM.yhi = keep.yhi; renderWRM();
+        return JSON.stringify({ C, proj, unit, view: view.slice(0, 4000), pop: pop.replace(/\\s+/g, ' ').slice(0, 4000), tier: !!tb }); })()`));
+      if (ch.skip) note('Profile Buckets year chips', ch.skip + '; check skipped');
+      else {
+        const bad = [...ch.unit];
+        for (const [w, t] of [['view', ch.view], ['tier popup', ch.pop]]) {
+          for (const m of t.matchAll(/Drafted (\d{4})–(\d{4})/g)) if (+m[2] <= +m[1]) bad.push(`${w} reads "${m[0]}"`);
+          const want = ch.proj ? `Projected ${ch.C}` : `Drafted ${ch.C}`;
+          if (t && !t.includes(want)) bad.push(`${w} filtered to ${ch.C} has no "${want}" chip`);
+        }
+        if (!ch.tier) bad.push(`no tier row in the WR view filtered to ${ch.C}`);
+        if (bad.length) fail('Profile Buckets year chips', bad.slice(0, 4).join('; '));
+        else pass(`Profile Buckets year chips: ${ch.proj ? `"Projected ${ch.C}"` : `"Drafted ${ch.C}"`} on the newest class alone, one class reads "Drafted 2019", in the view and the tier popup`);
+      }
     }
     // R37-01: a player who still has Year 2-3 odds gets no age-table panel (it read as a contradiction beside them)
     const at = JSON.parse(await ev(page, `(() => { const ys = P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && (lifeStage(p) || {}).stage === 'y2' && sellInfo(p));
