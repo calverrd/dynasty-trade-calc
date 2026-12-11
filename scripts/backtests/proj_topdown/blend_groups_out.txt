@@ -1,0 +1,14 @@
+rows graded (2022-2025, Sleeper projected and played): 19823
+Sleeper alone                                              miss 4.687 (+0.101, 0/4 seasons) bias -0.06 | QB +0.662 RB +0.011 WR +0.024 TE +0.073 | start/sit 56.72% | Sleeper 8+ 6.063
+ours alone (walk-forward)                                  miss 4.773 (+0.187, 0/4 seasons) bias -0.02 | QB +0.065 RB +0.274 WR +0.186 TE +0.143 | start/sit 55.74% | Sleeper 8+ 5.946
+shipped blend (yardstick)                                  miss 4.586 (+0.000, 0/4 seasons) bias -0.16 | QB +0.000 RB +0.000 WR +0.000 TE +0.000 | start/sit 56.89% | Sleeper 8+ 5.886
+top-down on the blend, sum over players who played (lab)   miss 4.569 (-0.017, 4/4 seasons) bias -0.15 | QB -0.032 RB +0.001 WR -0.022 TE -0.021 | start/sit 57.37% | Sleeper 8+ 5.862
+top-down on the blend, live-style sum corrected by k       miss 4.559 (-0.027, 4/4 seasons) bias -0.23 | QB -0.072 RB -0.013 WR -0.024 TE -0.025 | start/sit 57.41% | Sleeper 8+ 5.845
+  walk-forward targets [a, b implied, c spread]: {(2022, 'run'): [14.819, 0.351, 0.083], (2022, 'pass'): [-13.439, 3.353, -0.841], (2023, 'run'): [14.63, 0.356, 0.064], (2023, 'pass'): [-10.103, 3.213, -0.759], (2024, 'run'): [14.389, 0.356, 0.098], (2024, 'pass'): [-5.295, 3.029, -0.679], (2025, 'run'): [12.148, 0.452, 0.084], (2025, 'pass'): [-1.15, 2.852, -0.603]}
+  played share of the live-style sum (median, run / pass): 1.0 0.971
+check: same step on Sleeper alone (live-style, k)          miss 4.639 (-0.048, 4/4 seasons) bias -0.18 | QB -0.198 RB -0.013 WR -0.041 TE -0.028 | start/sit 57.19% | Sleeper 8+ 5.983
+--- the correction k (same frame; median played share vs ratio of totals) ---
+run played share: median 1.0 | ratio of totals 0.971 | target vs actual (mean) 0.47 | sum of played vs actual -0.57
+pass played share: median 0.971 | ratio of totals 0.957 | target vs actual (mean) -0.24 | sum of played vs actual 0.51
+live-style, k = ratio of totals (0.971/0.957)              miss 4.569 (-0.016, 4/4 seasons) bias -0.15 | QB -0.057 RB +0.005 WR -0.016 TE -0.021 | start/sit 57.41% | Sleeper 8+ 5.858
+live-style, k run 1.0 / pass 0.97 (fixed) (1.000/0.970)    miss 4.559 (-0.026, 4/4 seasons) bias -0.23 | QB -0.071 RB -0.013 WR -0.023 TE -0.025 | start/sit 57.41% | Sleeper 8+ 5.846

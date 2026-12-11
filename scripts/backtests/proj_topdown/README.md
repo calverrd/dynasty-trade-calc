@@ -22,3 +22,11 @@ projects everyone about 0.6 low (miss 4.646, which only looks better); dividing 
    combined "expected" numbers). Re-run here: 4.729 → 4.736 with all 11 (better in 0 of 5 seasons), 4.736 with the 3
    combined ones; with the top-down step 4.702 against 4.700 without them. Expected plays track actual plays at only
    0.14 (pass rate 0.27). Not added: the betting line already carries it.
+
+6. `python blend_groups.py train.pkl F.pkl RAW_DIR REPO` (Dec 11, patch 112) → Fable's fresh-eyes form: the step on the
+   BLENDED number (Sleeper's archived projections, shipped weights), run (RB) and pass (QB / WR / TE) groups, target
+   a + b × implied + c × spread, walk-forward 2022–2025. Needs FIRST_TRAIN = 2020 in step 1. Re-run here: blend 4.586 →
+   4.569 with the sum over players who played, 4.559 with the live-style sum (every player Sleeper projected) corrected
+   by the median played share (run 1.0, pass 0.97); 4 of 4 seasons; start/sit 56.89% → 57.41%; bias −0.16 → −0.23.
+   Correcting by the ratio of totals instead (0.971 / 0.957) gives 4.569 with bias −0.15. Fable had 4.585 → 4.568 / 4.558.
+   The live test grades both corrections as `top_down_blend_test`.
