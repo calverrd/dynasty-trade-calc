@@ -1,0 +1,37 @@
+flagged share by era: 2011-2014 16% (no box seasons 3%), 2015-2019 29% (no box seasons 2%), 2020-2024 12% (no box seasons 0%)
+302 drafted RBs, classes 2011-2024; box-score match: {'name': 278, 'school': 14, 'none': 5, 'last name + school': 3, 'most productive': 2}; 1,500+ in first two seasons: 59 (15+ hits among them 20)
+  base (log pick + rec share + nf_d3)  15+ AUC 0.817  12+ AUC 0.812  log loss 0.3299 / 0.4497
+  + e1000                            15+ AUC 0.820  12+ AUC 0.814  log loss 0.3311 / 0.4527
+  + e1250                            15+ AUC 0.820  12+ AUC 0.813  log loss 0.3297 / 0.4528
+  + e1500                            15+ AUC 0.824  12+ AUC 0.815  log loss 0.3275 / 0.4495
+  + e1750                            15+ AUC 0.816  12+ AUC 0.812  log loss 0.3319 / 0.4510
+  + e_log                            15+ AUC 0.821  12+ AUC 0.815  log loss 0.3285 / 0.4487
+Walk-forward e1500 (2015-2024, 208 RBs): 15+ AUC 0.824 -> 0.827, 12+ 0.848 -> 0.850; log loss 0.3558 -> 0.3563, 0.4306 -> 0.4323
+  within class (e1500, class x target): better 12, worse 5, same 10
+Walk-forward e_log (2015-2024, 208 RBs): 15+ AUC 0.824 -> 0.829, 12+ 0.848 -> 0.850; log loss 0.3558 -> 0.3531, 0.4306 -> 0.4301
+  within class (e_log, class x target): better 9, worse 1, same 17
+Calibration, 1,500+ early (59): 15+ said 25.8% -> 29.0%, got 33.9% | 12+ said 41.0% -> 45.5%, got 47.5%
+Calibration, not (243): 15+ said 14.3% -> 13.5%, got 12.3% | 12+ said 26.1% -> 25.0%, got 24.7%
+  Day 1-2 15+: AUC 0.755 -> 0.763 (n 98)
+  Day 1-2 12+: AUC 0.759 -> 0.759 (n 98)
+  Day 3 15+: AUC 0.619 -> 0.645 (n 204)
+  Day 3 12+: AUC 0.681 -> 0.692 (n 204)
+Holdout 2011-2014 (94 RBs), base   : 15+ AUC 0.818 log loss 0.2925 | 12+ AUC 0.727 log loss 0.5173
+Holdout 2011-2014 (94 RBs), +e1500 : 15+ AUC 0.812 log loss 0.3013 | 12+ AUC 0.730 log loss 0.5284
+  flagged in 2011-2014: 15, 15+ said 28.8% -> 36.6%, got 13.3%; 12+ said 48.1% -> 57.5%, got 40.0%
+  flagged 2011-2014 backs: Mark Ingram (28, hit), Ryan Williams (38, miss), Daniel Thomas (62, miss), Alex Green (96, miss), Kendall Hunter (115, miss), Jacquizz Rodgers (145, miss), Dion Lewis (149, miss), LaMichael James (61, miss), Ronnie Hillman (67, miss), Alfred Morris (173, hit), Giovani Bernard (37, miss), Marcus Lattimore (131, miss), Bishop Sankey (54, miss), Jeremy Hill (55, miss), Ka'Deem Carey (117, miss)
+Permutation, 200 random flags (same count per class): 15+ AUC gain observed +0.007 vs random 95th pct +0.005 (as good 2.5%); 12+ +0.003 vs +0.005 (10.0%); log loss 15+ -0.0023 vs best random -0.0067; 12+ -0.0001 vs -0.0071
+Biggest moves on 15+ odds (base -> with e1500), hit = a 15+ season:
+  Zach Charbonnet          2023 pick  52    41% ->   37%  early   756  hit 0
+  Najee Harris             2021 pick  24    62% ->   59%  early   790  hit 1
+  Le'Veon Bell             2013 pick  48    40% ->   37%  early  1215  hit 1
+  Charles Sims             2014 pick  69    34% ->   31%  early  1457  hit 0
+  Javonte Williams         2021 pick  35    47% ->   44%  early  1109  hit 1
+  Joe Mixon                2017 pick  48    37% ->   43%  early  1812  hit 1
+  Dalvin Cook              2017 pick  41    42% ->   47%  early  1935  hit 1
+  Jeremy Hill              2014 pick  55    32% ->   38%  early  1582  hit 0
+  Bishop Sankey            2014 pick  54    33% ->   40%  early  1688  hit 0
+  Giovani Bernard          2013 pick  37    56% ->   63%  early  1718  hit 0
+  Daniel Thomas            2011 pick  62    32% ->   39%  early  1756  hit 0
+  Mark Ingram              2011 pick  28    55% ->   63%  early  1992  hit 1
+  Ryan Williams            2011 pick  38    42% ->   51%  early  1835  hit 0
