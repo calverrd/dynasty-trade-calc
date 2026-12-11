@@ -1105,7 +1105,7 @@
     const ms = Object.keys(IDX.months).sort().reverse(); monthsLeft = ms.slice(2);
     await Promise.all(ms.slice(0, 2).map(loadMonth));
     renderHeader();
-    $('names').innerHTML = Object.values(NAMES).map(n => n[0]).sort().filter((v, i, a) => v !== a[i - 1]).map(n => `<option value="${esc(n)}">`).join('');
+    $('names').innerHTML = Object.values(NAMES).map(n => n[0]).filter(n => n && n !== 'Unknown player').sort().filter((v, i, a) => v !== a[i - 1]).map(n => `<option value="${esc(n)}">`).join('');   // (patch 120, R39-07) the placeholder isn't a player to search for
     const p = new URLSearchParams(location.search), q1 = p.get('q'), q2 = p.get('q2');   // a search that arrives by link looks at everything loaded
     if (q1 || q2) { if (q1) $('q').value = q1; if (q2) $('q2').value = q2; $('fDays').value = ''; }
     // (Dec 8) the hub's player card: pid = his Sleeper id (searched under this log's own spelling of his name), all = every

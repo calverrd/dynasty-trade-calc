@@ -372,6 +372,25 @@ different filter, and it silently looks like a worse model rather than a wrong t
   loss -0.0067 against -0.0086 shipped; 12+ -0.0122 against -0.0161), so "57, 0 hit 15+" is "46 RBs, 0 hit 15+"
   without fullbacks. Dropping FB rows from the RB sample would refit every RB's pre-draft odds. Also from the lab:
   skipping the run is far more common now (52% of 2026's listed backs) than in the classes the flag was fit on.
+- **Brief 39 fixes (Dec 11, patch 120).** Fable reviewed 115-118 (headless; Chrome unreachable): every fix holds; these
+  are its findings. R39-02 (owner: yes): a next-year line built on last season (under 8 games this season) carries no
+  percent anywhere: badge ("SELL WINDOW" alone; the flag rule unchanged), card line ("none (under 8 games in 2026)"),
+  Outlook panel (a sentence), strategy reason, Scout and League sell rows, Profile Buckets Compare (not ranked), and
+  the calculator's veteran average (left out, not counted at 0%). Fable's count: 73 players since 2016 with 12+ PPG
+  then under 8 games; 15 (21%) posted 12+ the season after where their cells averaged 52% (exploratory; grade it in
+  January). log_signals.py marks these rows "last": true and keeps the table cell for grading. R39-05 (owner: yes): the
+  WR formula prints 90 or more as "90%+" (in-sample its 85%+ band said 91%, did 81%); the raw number still sorts and
+  averages. R39-01: the site checks never loaded the made-up league (only the active id was set; the page fell back to
+  its first built-in league with empty rosters). Both localStorage keys are set now, and the run fails at once unless
+  the page has 12 owners and you (Gemini's guard). R39-06: percents match as whole numbers; the 390 scroll check is
+  skipped with a note when Tailwind didn't load; League's 4 and Scout's 4 sub-tabs, the Weekly Report's 5 and one
+  player card per life stage (pre, Year 2-3, veteran; all four card tabs) are opened at both widths for page errors,
+  scroll and style notes. R39-03: true minus in the Waivers last-3 PPG and across the Weekly Report (one pass over its
+  rendered text: Workload 14, Odds 26, a Movers sentence), "Yr 2-3" / "Yr 2" spelled out, the Prospects foot date.
+  R39-04: the Day 3 note sits under the odds row (full width on phones) and says "without a Combine forty" (the flag
+  covers any reason; 28 of the 57 weren't invited). R39-07: a formula WR's card says "his record and next-year odds"
+  (not "the age table"); "Unknown player" out of the Trade Log's search suggestions; "Drafted lo–hi" chips stop at the
+  last drafted class; NOTES' 118 count corrected to 24 lines. Left as Fable advised: R29-06's remaining fold names.
 - **Tried and rejected, Dec 11: sliding breakout age in the WR prospect model** (owner's question: Egbuka, breakout
   19.9 and WR3 drafted, outranks McMillan, 20.4 and WR2, because early breakout is a yes / no line at 20.0). Lab
   outside the repo (forms and rule written first), wr_model.py's own fit on the 449 settled drafted WRs, 14+ and 12+.
@@ -415,7 +434,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   where nflverse downloads). Every place that prints a player's next-year odds reads it (card panel and sellLine,
   calculator side's veteran average, Profile Buckets Compare `sellOdds`); badges, Scout sell rows, the League sell card
   and the strategy reason read sellInfo (flagged players only). ppg.json gains `pv` (write_ppg now reads CUR-2).
-  Today's WRs: 29 with a line; St. Brown 76 -> 87, Smith-Njigba 76 -> 98, Jefferson 76 -> 60, G. Wilson 58 -> 48.
+  Today's WRs: 24 with a line (19 on the formula, 5 flagged on the table; Fable R39-07 corrected 29); St. Brown 76 -> 87, Smith-Njigba 76 -> 98, Jefferson 76 -> 60, G. Wilson 58 -> 48.
   R38-01 (fixed): the table was built on age at Sep 1 of the PPG season; sellInfo read today's age, a year past it
   for a last-season line. The cell now uses the season's age (A.J. Brown 30% (7 of 23) -> 43% (13 of 30)); flags still
   read today's age. A last-season line says which season it predicts ("to post 12+ PPG in 2026 ... under 8 games in

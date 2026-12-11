@@ -1831,7 +1831,12 @@
       if (p.pos === 'WR') flag = age >= 31 ? 'now' : (age >= 29 && r.ppg < cfg.med) ? 'window' : null;
       if (p.pos === 'TE' && r.ppg < cfg.med) flag = age >= 32 ? 'now' : age >= 31 ? 'window' : null;
       // thin: a cell of under 20 players prints its count beside the percent (owner, Dec 11: "9%" from 1 of 11)
-      return { odds, k, n, flag, ppg: r.ppg, season: r.s, gp: r.gp, age, ageS, pv: r.pv ?? null, last: PPG_SEASON != null && r.s < PPG_SEASON, thin: n < 20, kind: 'table' };
+      // (Dec 11, patch 120, owner on Fable R39-02) a line built on last season (under 8 games this season) carries no
+      // percent: the table's cell forecast a season that is already 13 weeks old (A.J. Brown "43% to post 12+ in 2026" on
+      // IR; Jacobs "SELL NOW · 76%"), and past players coming off a missed season repeated 12+ about 1 time in 5 (15 of
+      // 73) where their cells averaged 52%. The SELL flag stays (owner's rule); the number goes, everywhere it printed.
+      const last = PPG_SEASON != null && r.s < PPG_SEASON;
+      return { odds: last ? null : odds, k, n, flag, ppg: r.ppg, season: r.s, gp: r.gp, age, ageS, pv: r.pv ?? null, last, thin: !last && n < 20, kind: last ? 'last' : 'table' };
     }
     // (Dec 11, patch 118, owner + Fable's age-table lab) WRs without a SELL badge read a formula on this season's PPG,
     // last season's and age (data/age-curves.json nextYear.WR, built by scripts/age/next_year_wr.py). Held out it beat the
@@ -1843,26 +1848,31 @@
       const x = sellInfo(p);
       if (!x) return null;
       const M = NEXTY && NEXTY.WR;
-      if (x.flag || p.pos !== 'WR' || !M) return x;
+      if (x.last || x.flag || p.pos !== 'WR' || !M) return x;
       const z = M.intercept + M.ppg * x.ppg + M.age * x.ageS + M.prev * (x.pv != null ? x.pv : M.prevMean) + M.noprev * (x.pv != null ? 0 : 1);
       return Object.assign({}, x, { odds: Math.round(100 / (1 + Math.exp(-z))), kind: 'wr', M, thin: false });
     }
     const sellN = x => (x && x.thin ? ` (${x.k} of ${x.n})` : '');
-    // the line's words: "next season" is the season after the PPG's; a last-season line names the season it predicts
+    // (Dec 11, patch 120, owner on Fable R39-05) the WR formula's top band ran hot (in-sample, seasons it put at 85%+ said
+    // 91%, did 81%), so 90 or more prints as "90%+"; the raw number still sorts and averages. Table cells top out at 88%.
+    const nyPct = x => (x.odds == null ? '' : x.kind === 'wr' && x.odds >= 90 ? '90%+' : `${x.odds}%`);
+    const lastWhy = x => `under 8 games in ${PPG_SEASON}; his last 8-game season was ${x.season} (${x.ppg} PPG), and the table has no rate for a player coming off a missed season`;
+    // the line's words: "next season" is the season after the PPG's
     function nextYearText(x) {
-      const tgt = x.last ? `to post 12+ PPG in ${x.season + 1}` : 'to repeat 12+ PPG next season';
-      const lastS = x.last ? `; under 8 games in ${PPG_SEASON}` : '';
       const paren = x.kind === 'wr'
-        ? `${x.ppg} PPG in ${x.season}, ${x.pv != null ? `${x.pv} in ${x.season - 1}` : `no 8-game season in ${x.season - 1}`}, age ${x.ageS.toFixed(1)} on Sep 1${lastS}`
-        : `${x.k} of ${x.n} similar players; ${x.ppg} PPG in ${x.season}${lastS}`;
-      return { odds: x.odds, tgt, paren };
+        ? `${x.ppg} PPG in ${x.season}, ${x.pv != null ? `${x.pv} in ${x.season - 1}` : `no 8-game season in ${x.season - 1}`}, age ${x.ageS.toFixed(1)} on Sep 1`
+        : `${x.k} of ${x.n} similar players; ${x.ppg} PPG in ${x.season}`;
+      return { odds: nyPct(x), tgt: 'to repeat 12+ PPG next season', paren };
     }
-    const sellTip = (p, x) => `${p.pos}, ${x.ppg} PPG in ${x.season} at age ${x.ageS.toFixed(1)} (Sep 1 of that season): historically ${x.odds}% of players like this (${x.k} of ${x.n}) posted 12+ PPG again the next season${x.last ? ` (${x.season + 1}; under 8 games in ${PPG_SEASON})` : ''}. The flag reads his age today, ${x.age.toFixed(1)}`;
+    const sellTip = (p, x) => (x.last
+      ? `${p.pos}: no next-year percent, ${lastWhy(x)}. The flag reads his age today, ${x.age.toFixed(1)}`
+      : `${p.pos}, ${x.ppg} PPG in ${x.season} at age ${x.ageS.toFixed(1)} (Sep 1 of that season): historically ${x.odds}% of players like this (${x.k} of ${x.n}) posted 12+ PPG again the next season. The flag reads his age today, ${x.age.toFixed(1)}`);
+    const sellTxt = x => `${x.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'}${x.odds == null ? '' : ` · ${x.odds}%${sellN(x)}`}`;
     function sellBadge(p) {
       const x = sellInfo(p);
       if (!x || !x.flag) return '';
       const cls = x.flag === 'now' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300';
-      return `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${cls}" title="${sellTip(p, x)}">${x.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'} · ${x.odds}%${sellN(x)}</span>`;
+      return `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${cls}" title="${sellTip(p, x)}">${sellTxt(x)}</span>`;
     }
     // (Dec 11, Fable R37-01) the age table is a veteran's tool (age and last year's points, any draft slot): beside a
     // player who still has Year 2-3 odds it read as a contradiction (Coleman: "88% to repeat 12+" from 40 backs, 35 of them
@@ -1871,8 +1881,9 @@
     function sellLine(p) {
       const x = ageTableOff(p) ? null : nextYearInfo(p);
       if (!x) return '';
+      if (x.last) return ` · <span title="No percent: ${lastWhy(x)}">Next-year odds: none (under 8 games in ${PPG_SEASON})</span>`;
       const t = nextYearText(x);
-      return ` · <span title="${x.kind === 'wr' ? `WR formula: this season's PPG, last season's and age, fit on ${x.M.n} WR seasons of 12+ PPG, ${x.M.seasons}` : 'Share of similar players (position, age, PPG) who posted 12+ PPG again the next season, 2015-2024'}">Next-year odds: <strong>${t.odds}%</strong> ${t.tgt} (${t.paren})</span>`;
+      return ` · <span title="${x.kind === 'wr' ? `WR formula: this season's PPG, last season's and age, fit on ${x.M.n} WR seasons of 12+ PPG, ${x.M.seasons}` : 'Share of similar players (position, age, PPG) who posted 12+ PPG again the next season, 2015-2024'}">Next-year odds: <strong>${t.odds}</strong> ${t.tgt} (${t.paren})</span>`;
     }
     fetch(`./data/age-curves.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (d && d.sell && d.ageCurves) { SELL = d.sell.table; AGE_R = d.ageCurves.table; NEXTY = d.nextYear || null; try { all(); } catch (e) { /* app not ready yet */ } }
@@ -4192,7 +4203,7 @@
       if (kind === 'stats') return `<div class="flex items-center gap-2 flex-wrap">${nm}${posTag(p.pos)}</div><div class="pmn-mono text-[11px] ${PMN_MUT} mt-0.5">${esc(p.team || 'FA')} · not in KTC or FantasyCalc values, so stats only</div>`;
       const inj = kind === 'player' ? pmnInj(p) : '';
       const si = kind === 'player' ? sellInfo(p) : null;
-      const sell = si && si.flag ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${si.flag === 'now' ? PMN_TONE.down : PMN_TONE.amber}" title="${sellTip(p, si)}">${si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'} · ${si.odds}%${sellN(si)}</span>` : '';
+      const sell = si && si.flag ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${si.flag === 'now' ? PMN_TONE.down : PMN_TONE.amber}" title="${sellTip(p, si)}">${sellTxt(si)}</span>` : '';
       const m = kind === 'player' ? pmnModel(p) : null, rk = pmnPosRank(p);
       const sub = kind === 'pick'
         ? `Draft pick · Projected ${esc(p.tier || 'mid')} pick`
@@ -4316,11 +4327,12 @@
       const head = `<span class="pmn-mono text-2xl font-extrabold ${y.thin ? 'opacity-60 ' : ''}${last >= 50 ? 'text-emerald-600 dark:text-emerald-400' : last >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}">${last.toFixed(1)}%</span>${dl != null ? pmnChip(`${dl >= 0 ? '▲' : '▼'} ${dl >= 0 ? '+' : '−'}${Math.abs(dl).toFixed(1)}`, dl > 0 ? 'up' : dl < 0 ? 'down' : 'flat') : ''}`;
       return `<div class="pmn-panel p-3.5 space-y-3">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">${pmnLbl(`Year 2–3 hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div>${held ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">Year 2 (${y.yr + 1}): this season counts. Held at his end-of-rookie-year odds until his team's Game ${fk}.</div>` : y.yr ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">A ${y.mark}+ season in ${y.yr + 1} or ${y.yr + 2}, not this season</div>` : ''}${y.thin && !held ? `<div class="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Early read: ${y.gp} of ${y.k} games with a touch. The Rookies tab gives no tier until 6+ games.</div>` : ''}${p.pos === 'QB' && (y.fin || held) && y.gp >= 6 && y.gp <= 10 ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023, each class held out. Mostly QBs who took the job late (Foles, Purdy, Goff, Tagovailoa) or got hurt while playing well (Watson, Burrow); missed games count against him either way.">QBs with 6–10 rookie games: 6 of 18 reached 20+, more than their odds said (about 15%).</div>` : ''}${(() => { const mr = p.pos === 'RB' ? modelRow(p) : null;   // (Dec 11, Fable brief 37) a fact, not a model term
-          return mr && mr.r.nf === 1 && (mr.r.pk || 0) >= 106 && y.yr === mr.r.yr && y.gp >= 6 && (y.ppg || 0) >= 10
-            ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023. The Combine-forty flag lowers a Day 3 back's pre-draft odds; of the 18 flagged backs with 6+ rookie games, none scored more than 7.5 PPG, so how the flag and real production combine is untested.">No Day 3 back who skipped the Combine forty has produced like this as a rookie, so his odds rest on two signals that haven't met before. Day 3 backs with 10+ rookie PPG (all ran a forty): 0 of 9 reached 15+ in Years 2–3, 2 of 9 reached 12+.</div>` : ''; })()}</div>
+            <div class="min-w-0">${pmnLbl(`Year 2–3 hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div>${held ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">Year 2 (${y.yr + 1}): this season counts. Held at his end-of-rookie-year odds until his team's Game ${fk}.</div>` : y.yr ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">A ${y.mark}+ season in ${y.yr + 1} or ${y.yr + 2}, not this season</div>` : ''}${y.thin && !held ? `<div class="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Early read: ${y.gp} of ${y.k} games with a touch. The Rookies tab gives no tier until 6+ games.</div>` : ''}${p.pos === 'QB' && (y.fin || held) && y.gp >= 6 && y.gp <= 10 ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023, each class held out. Mostly QBs who took the job late (Foles, Purdy, Goff, Tagovailoa) or got hurt while playing well (Watson, Burrow); missed games count against him either way.">QBs with 6–10 rookie games: 6 of 18 reached 20+, more than their odds said (about 15%).</div>` : ''}</div>
             <div class="text-right pmn-mono text-xs shrink-0"><div class="font-bold">${y.ppg != null ? `${Number(y.ppg).toFixed(1)} PPG` : '—'}</div><div class="text-[10.5px] ${PMN_MUT}" title="Games with a stat line (a touch or target) out of his team's games; the Stats line counts games with an offensive snap">${y.gp != null ? `${y.gp} of ${y.k} games with a touch` : ''}${y.ppg != null ? ` · ${p.pos === 'QB' ? '6-pt TDs' : p.pos === 'TE' ? '1.5 TEP' : 'PPR'}` : ''}</div></div>
           </div>
+          ${(() => { const mr = p.pos === 'RB' ? modelRow(p) : null;   // (Dec 11, Fable brief 37) a fact, not a model term; (patch 120, R39-04) under the row, full width on phones; "without a Combine forty": the flag covers any reason, not only a skip
+          return mr && mr.r.nf === 1 && (mr.r.pk || 0) >= 106 && y.yr === mr.r.yr && y.gp >= 6 && (y.ppg || 0) >= 10
+            ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023. The Combine-forty flag lowers a Day 3 back's pre-draft odds; of the 18 flagged backs with 6+ rookie games, none scored more than 7.5 PPG, so how the flag and real production combine is untested.">No Day 3 back without a Combine forty has produced like this as a rookie, so his odds rest on two signals that haven't met before. Day 3 backs with 10+ rookie PPG (all ran a forty): 0 of 9 reached 15+ in Years 2–3, 2 of 9 reached 12+.</div>` : ''; })()}
           <div class="pmn-tile p-3 space-y-1.5 text-[#697480] dark:text-[#98a3af]">
             <div class="flex items-center justify-between">${pmnLbl('Weekly hit-odds curve')}<span class="pmn-mono text-[10.5px] font-bold text-emerald-700 dark:text-emerald-400">${esc(`${yp[yp.length - 1][0]}: ${last.toFixed(1)}%`)}</span></div>
             ${pmnCurveSvg(yp, { color: '#10b981', aria: 'Year 2–3 hit odds after each team game' })}
@@ -4419,7 +4431,7 @@
         const S = pmnSeasonAgg(p), A = S && !S.none ? S.A : null;
         return `<div class="pmn-panel p-3.5 space-y-1">${pmnLbl('Seasons at each PPG level (8+ games)')}<div class="text-xs font-semibold">No completed season yet${A ? ` (${statsFmt('ppg', A.ppg)} PPG in ${A.g} game${A.g === 1 ? '' : 's'} this season)` : ''}</div></div>`;
       }
-      const note = r.yr <= cur - 3 ? (p.mrow ? '' : 'Year 4+: his record and the age table matter more than draft odds.') : sc[hi] ? 'He has already hit the headline mark.' : '';
+      const note = r.yr <= cur - 3 ? (p.mrow ? '' : 'Year 4+: his record and next-year odds matter more than draft odds.') : sc[hi] ? 'He has already hit the headline mark.' : '';
       return `<div class="pmn-panel p-3.5 space-y-2">
           <div class="flex items-center justify-between gap-2">${pmnLbl('Seasons at each PPG level (8+ games)')}<span class="pmn-mono text-xs font-extrabold ${sc[hi] ? 'text-emerald-600 dark:text-emerald-400' : PMN_MUT}">${sc[hi] || 0}× ${M.head}+ since ${r.yr}</span></div>
           <div class="grid grid-cols-6 gap-1 text-center pmn-mono">${marks.map((mk, i) => { const h = i === hi, n = sc[i] || 0;
@@ -4521,10 +4533,11 @@
     function pmnAgePanel(p) {
       const si = !p.pick && !ageTableOff(p) ? nextYearInfo(p) : null;
       if (!si) return '';
+      if (si.last) return `<div class="pmn-panel p-3.5 space-y-1" data-nexty="last">${pmnLbl('Next-year odds')}<div class="text-xs font-semibold">No percent: ${lastWhy(si)}.</div><div class="text-[10.5px] ${PMN_MUT}">Past players coming off a missed season repeated 12+ less often than their age-table cell said, so the card shows none.${si.flag ? ' The SELL flag reads his age today.' : ''}</div></div>`;
       const t = nextYearText(si), wr = si.kind === 'wr';
       const note = wr ? `WR formula: this season's PPG, last season's and age on Sep 1, fit on ${si.M.n} WR seasons of 12+ PPG, ${si.M.seasons} (8+ games). On seasons it never saw, it beat the age table.`
         : `Similar = same position, age band (age on Sep 1 of ${si.season}) and PPG level, 2015–2024 seasons (8+ games).${p.pos === 'WR' && si.flag ? ' A WR with a SELL badge keeps the table\'s cell: it is the evidence for the flag.' : ''}`;
-      return `<div class="pmn-panel p-3.5 space-y-1" data-nexty="${si.kind}">${pmnLbl(wr ? 'Next-year odds (WR formula)' : 'Next-year odds (age table)')}<div class="text-xs font-semibold"><span class="pmn-mono font-extrabold">${t.odds}%</span> ${t.tgt} (${t.paren})</div><div class="text-[10.5px] ${PMN_MUT}">${note}</div></div>`;
+      return `<div class="pmn-panel p-3.5 space-y-1" data-nexty="${si.kind}">${pmnLbl(wr ? 'Next-year odds (WR formula)' : 'Next-year odds (age table)')}<div class="text-xs font-semibold"><span class="pmn-mono font-extrabold">${t.odds}</span> ${t.tgt} (${t.paren})</div><div class="text-[10.5px] ${PMN_MUT}">${note}${wr && si.odds >= 90 ? ' Shown as 90%+: the formula\'s highest odds ran a little above what happened.' : ''}</div></div>`;
     }
     function pmnPickOdds(p) {
       if (!p || !p.pick || !p.rd) return null;
@@ -5275,7 +5288,7 @@
         if (irOk && (!yo || q)) { r = 'BUY'; kr = 'rbuy_ir'; whyR = `Young and out for the season (${lo}): buy the injury discount, then sell once he's back; his lost points don't cost a rebuilder`; }
         else if (irOk) { r = 'HOLD'; kr = 'rhold_ir'; whyR = `Out for the season (${lo}) at a discount, but ${yo.src === 'y2' ? (yo.L.y.s2on ? y2Lbl(yo.L.y) : `Year 2–3 odds ${Math.round(yo.odds)}% at ${yo.L.y.mark}+`) : `${yo.L.m.r.tier} prospect tier`}: the injury buy needs a model behind a young player (Year 2–3 odds 50%+, or Blue Chip / Cornerstone before 2 NFL games)`; }
         else if (age != null && age <= YOUNG[p.pos] && gap <= -4 && q) { r = 'BUY'; kr = 'live'; whyR = `Young, priced on his future (${qWhy}): ${rk}`; }
-        else if (si && si.flag) { r = 'SELL'; kr = 'rsell_age'; whyR = `Age cliff: SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'} (${si.odds}% of similar players repeat 12+ PPG${si.thin ? `: ${si.k} of ${si.n}` : ''})`; }
+        else if (si && si.flag) { r = 'SELL'; kr = 'rsell_age'; whyR = si.last ? `Age cliff: SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'} (under 8 games in ${PPG_SEASON}, so no repeat odds)` : `Age cliff: SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'} (${si.odds}% of similar players repeat 12+ PPG${si.thin ? `: ${si.k} of ${si.n}` : ''})`; }
         // (backtest: no "productive RB" sell and no RBs in the win-now gap sell; RBs held their value there)
         // (Dec 11, patch 113) WR / TE 28+ only, no QBs: as shipped (WR / TE 26+, QB 29+) it trailed same-tier Holds 53% of
         // the time (48% counting each player once); 26-28 and QBs went the wrong way (44%). The 28 cut was read off the
@@ -6611,7 +6624,9 @@
           }
           return; }
         const si = nextYearInfo(p);   // (patch 118) the same next-year number the card prints
-        if (si) { out.vN++; out.vVal += v; out.vW += si.odds * v; if (si.flag) out.sells.push(`${p.name} (SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'}, ${si.odds}% repeat 12+)`); }
+        // (patch 120) a last-season player has no number: he stays out of the average, not in it at 0%
+        if (si && si.odds != null) { out.vN++; out.vVal += v; out.vW += si.odds * v; if (si.flag) out.sells.push(`${p.name} (SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'}, ${nyPct(si)} repeat 12+)`); }
+        else if (si) { out.other++; if (si.flag) out.sells.push(`${p.name} (SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'}, under 8 games in ${PPG_SEASON})`); }
         else out.other++;
       });
       out.yAvg = out.yVal ? out.yW / out.yVal : null;
@@ -8317,7 +8332,7 @@
           const L = b.u.last;
           if (!L) return '';
           const old = b.u.lastW < b.u.maxW - 3 ? ` · last played Wk ${b.u.lastW}` : '';
-          const parts = [L.snpp != null ? `Snap ${Math.round(L.snpp)}%` : '', p.pos === 'RB' ? `${L.carg.toFixed(1)} car/g` : p.pos !== 'QB' ? `Tgt ${Math.round(L.tsh)}%` : '', `${(Math.abs(L.ppg) < 0.05 ? 0 : L.ppg).toFixed(1)} PPG`].filter(Boolean);   // (S-13) a slightly negative game isn't "-0.0"
+          const parts = [L.snpp != null ? `Snap ${Math.round(L.snpp)}%` : '', p.pos === 'RB' ? `${L.carg.toFixed(1)} car/g` : p.pos !== 'QB' ? `Tgt ${Math.round(L.tsh)}%` : '', `${(Math.abs(L.ppg) < 0.05 ? 0 : L.ppg).toFixed(1).replace(/^-/, '\u2212')} PPG`].filter(Boolean);   // (S-13) a slightly negative game isn't "-0.0"
           const x = L.hasX ? `<span class="lg-heat px-1 rounded font-semibold"${heatStyle(xHeat[p.pos](L.xfpg))} title="Expected fantasy points per game (nflverse xFP, PPR), last ${L.g} game${L.g === 1 ? '' : 's'}">xFP ${L.xfpg.toFixed(1)}</span>` : '';
           return `<div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5"><span title="Last ${L.g} game${L.g === 1 ? '' : 's'} played">L${L.g}:</span> ${esc(parts.join(' · '))} ${x}${esc(old)}</div>`;
         };
@@ -8502,7 +8517,7 @@
       if (!el) return;
       if (!owners.length || !T[ME]) { el.classList.add('hidden'); return; }
       const mine = (T[ME].ids || []).map(id => P[id]).filter(p => p && sellInfo(p) && sellInfo(p).flag)
-        .sort((a, b) => sellInfo(a).odds - sellInfo(b).odds);
+        .sort((a, b) => (sellInfo(a).odds ?? 101) - (sellInfo(b).odds ?? 101));   // (patch 120) no-percent rows last
       el.classList.remove('hidden');
       const sellSub = `Starters at the age where production usually drops. The % is how often similar players (position, age, PPG) posted 12+ PPG again the next season, 2015–2024. RBs fall off at 27; WRs under 15 PPG at 29 and everyone at 31; TEs under 14.4 PPG at 31. QBs don't show an age cliff. Buyers = contenders weakest at that position.`;
       const head = NLON() ? lgFoldHead('Sell windows on your roster', sellSub)   // New look: the method behind a tap
@@ -8516,7 +8531,7 @@
         const b = buyers(p.pos);
         return `<div class="p-2.5 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs">
           <div class="flex items-center gap-2 flex-wrap">${posTag(p.pos)}<button type="button" data-player="${p.id}" class="font-bold hover:underline cursor-pointer">${esc(p.name)}</button>${sellBadge(p)}<span class="ml-auto font-extrabold">${fmt(V[p.id])}</span></div>
-          <div class="mt-1 text-[#5d6672] dark:text-[#98a2ae]">Age ${x.age.toFixed(1)}${x.last ? ` (${x.ageS.toFixed(1)} on Sep 1, ${x.season})` : ''} · ${x.ppg} PPG in ${x.season} (${x.gp} games) · ${x.odds}% repeat odds (${x.k} of ${x.n})${b.length ? ` · Buyers: ${esc(b.join(', '))}` : ''}</div>
+          <div class="mt-1 text-[#5d6672] dark:text-[#98a2ae]">Age ${x.age.toFixed(1)} · ${x.ppg} PPG in ${x.season} (${x.gp} games) · ${x.last ? `under 8 games in ${PPG_SEASON}: no repeat odds` : `${x.odds}% repeat odds (${x.k} of ${x.n})`}${b.length ? ` · Buyers: ${esc(b.join(', '))}` : ''}</div>
         </div>`;
       }).join('')}</div>`;
     }
@@ -8671,7 +8686,7 @@
       sells.sort((a, b) => (a.si.flag === 'now' ? 0 : 1) - (b.si.flag === 'now' ? 0 : 1) || b.ask - a.ask);
       card('age', 'Sell · age', 'sell', 'next season',
         `His chance of 12+ PPG again next season, from players of the same position, age and PPG (2015–24). RBs from 27, WRs from 29 (under 15 PPG) or 31, TEs from 31 (under 14.4). Check on 2026 so far (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} flagged starters repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected, so the table may be too pessimistic; it gets refit after Week 18.`,
-        sells.map(x => rowHtml(x.p, x.o, `${NL ? '' : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${x.si.flag === 'now' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'}</span> `}age ${x.si.age.toFixed(1)}${x.si.last ? ` (${x.si.ageS.toFixed(1)} on Sep 1, ${x.si.season})` : ''} · ${x.si.odds}% repeat 12+ (${x.si.k} of ${x.si.n} like him)`,
+        sells.map(x => rowHtml(x.p, x.o, `${NL ? '' : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${x.si.flag === 'now' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'}</span> `}age ${x.si.age.toFixed(1)} · ${x.si.last ? `under 8 games in ${PPG_SEASON}: no repeat odds` : `${x.si.odds}% repeat 12+ (${x.si.k} of ${x.si.n} like him)`}`,
           `${x.si.ppg} PPG in ${x.si.season}${x.p.f > 0 && x.p.k > 0 ? ` · ask ${fmt(Math.max(x.p.f, x.p.k))} (${x.p.f >= x.p.k ? 'FantasyCalc' : 'KTC'}, the higher price)` : ''}`, x.o === ME ? findBtn(x.p) : '', x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW', 'age')),
         view === 'mine' || view === 'suggested' ? 'No age sells on your roster right now.' : 'No age sells right now.', 'Age table',
         `Past his position's age cliff. 2026 check (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected; refit after Week 18.`);
@@ -10293,6 +10308,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 11', 'Next-year odds: a player under 8 games this season gets no percent (his SELL badge stays). The number was a forecast of a season already 13 weeks old, and players coming off a missed season have repeated far less often than it said. The WR formula shows 90%+ at the very top, where it ran a little high. Also: true minus signs across the Weekly Report, the Day 3 note full width on phones, and tidier chips and search suggestions.'],
       ['Dec 11', 'Next-year odds: WRs without a SELL badge now read a formula on this season\'s PPG, last season\'s and age, which beat the age table on seasons it never saw (St. Brown 76% → 87%; the table had put every WR under 31 at 15+ PPG at 76%). Players with a SELL badge keep the table\'s number, and the SELL rules are unchanged. The table now reads a player\'s age at the start of the season his PPG is from, and a line built on last season says so. A thin cell shows its count beside the percent ("9% (1 of 11)"). Profile Buckets: a Tier record column beside each player\'s own odds, and the tier popup and the card\'s tier tiles say they are what past players in the tier did.'],
       ['Dec 11', 'Player card: a player who still has Year 2–3 odds no longer shows the age table\'s "next-year odds" beside them. The age table only knows age and last year\'s points (most of the backs it drew on were early picks), so it could say 88% next to Year 2–3 odds of 41% for the same 12+ mark. A Day 3 back who skipped the Combine forty and is producing gets a line saying no back like him has done that before.'],
       ['Dec 11', 'Automated site checks: every push and every morning, GitHub loads each tab at desktop and phone width with a made-up league and checks for page errors, sideways scrolling, pick odds against the file, value history against today\'s values, ranks kept under search and the header search, plus the data files. The fixes found while building them: the Rookies ± column, negative stats and the Weekly Report column now use true minus signs and en-dash year ranges.'],

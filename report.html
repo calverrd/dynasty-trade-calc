@@ -349,7 +349,7 @@
     function odds() {
       const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
       if (!(ED.rookies || []).length && !(ED.live || []).length) return '';
-      const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Yr 2' : x.stage === 'y2' ? ', Yr 2-3' : ' mark') + (x.sat ? ', from pre-draft odds' : '');
+      const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Year 2' : x.stage === 'y2' ? ', Year 2–3' : ' mark') + (x.sat ? ', from pre-draft odds' : '');
       const row = (x, a, b) => { const d = b - a; return `<tr><td>${who(x.n, x.pos, lbl(x))}</td><td class="mute">${pct(a)}</td><td><b>${x.stage === 'settled' ? 'hit' : pct(b)}</b></td><td class="${d >= 0 ? 'pos' : 'neg'}">${d > 0 ? '+' : ''}${Math.round(d)}</td></tr>`; };
       return `<section class="two"><div class="card"><h2>Rookie odds on the move</h2><p class="hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<table style="margin-top:6px"><thead><tr><th>Rookie</th><th>4 gms ago</th><th>Now</th><th>Chg</th></tr></thead><tbody>${rk.map(x => row(x, x.ago4, x.now)).join('')}</tbody></table>` : none}</div>
         <div class="card"><h2>Year 2 and 3: live odds</h2><p class="hint">Where this season has moved a second- or third-year player's odds from his end-of-rookie-year number (a QB who sat as a rookie: from his pre-draft odds). Moves of 25 points or more. A third-year line covers this season only; a second-year line covers Year 2 or 3.</p>${lv.length ? `<table style="margin-top:6px"><thead><tr><th>Player</th><th>Was</th><th>Live</th><th>Chg</th></tr></thead><tbody>${lv.map(x => row(x, x.was, x.now)).join('')}</tbody></table>` : none}</div></section>`;
@@ -503,7 +503,7 @@
       let h = '';
       if ((ED.rookies || []).length || (ED.live || []).length) {
         const rk = (ED.rookies || []).filter(x => ownOk(x.n)), lv = (ED.live || []).filter(x => ownOk(x.n));
-        const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Yr 2' : x.stage === 'y2' ? ', Yr 2-3' : ' mark') + (x.sat ? ', from pre-draft odds' : '');
+        const lbl = x => x.mark + '+ PPG' + (x.stage === 'y3' ? ', this season' : x.stage === 'settled' ? ', hit in Year 2' : x.stage === 'y2' ? ', Year 2–3' : ' mark') + (x.sat ? ', from pre-draft odds' : '');
         const row = (x, a, b, was) => { const d = b - a, c = d >= 0 ? 'n-up' : 'n-dn'; return `<div class="n-row" style="align-items:center"><div style="min-width:0"><div class="n-line">${nPos(x.pos)}${nName(x.n, x.pos)}${nOwn(x.n)}</div><div class="n-mono n-mut" style="font-size:10.5px;margin-top:1px">${esc(lbl(x))}</div></div>
           <div class="n-mono" style="text-align:right;flex-shrink:0"><b class="${c}">${x.stage === 'settled' ? 'hit' : pct(b)}</b><div class="n-mut" style="font-size:10px">${was} ${pct(a)} &middot; <span class="${c}">${d > 0 ? '+' : ''}${Math.round(d)}</span></div></div></div>`; };
         h += `<div class="n-pair"><section class="n-card"><h2 class="n-h2">Rookie odds on the move</h2><p class="n-hint">Hit odds from the Rookies tab, now against four team games ago. Moves of 10 points or more.</p>${rk.length ? `<div class="n-list" style="margin-top:6px">${rk.map(x => row(x, x.ago4, x.now, '4 gms ago')).join('')}</div>` : nNone}</section>
@@ -695,15 +695,24 @@
     function nlBanner(title, msg, retry) {   // no editions / failed load, New look only (Classic keeps its banner)
       return `<section class="n-card n-center"><div class="n-h2${retry ? ' n-dn' : ''}">${title}</div><p class="n-hint" style="font-size:12px">${msg}</p>${retry ? '<button type="button" class="n-retry" data-retry="1">Retry</button>' : ''}</section>`;
     }
+    // (Dec 11, patch 120, Fable R39-03) a negative number written with a hyphen gets a true minus wherever this page
+    // builds one (Workload's difference column, Odds' change, Movers' sentences): one pass over the rendered text, not
+    // every template. Only a hyphen that starts a number counts ("-1.7", "· -30", "about -1%"); ranges and dates
+    // ("2-3", "2026-12-10") have a digit before the hyphen and are left alone.
+    function trueMinus(root) {
+      if (!root) return;
+      const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+      for (let n = w.nextNode(); n; n = w.nextNode()) if (n.nodeValue.includes('-')) n.nodeValue = n.nodeValue.replace(/(^|[\s(\[:=,·])-(?=\d)/g, '$1\u2212');
+    }
     function render() {
       if (!ED) return;
       const d = ED.built ? new Date(ED.built) : null;
       $('#sub').textContent = `Week ${ED.week}, ${ED.season}: what Week ${ED.recap} changed. PPR scoring.${d && !isNaN(d) ? ' Numbers and injury list as of ' + d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) + '.' : ''}`;
       document.querySelectorAll('#ownSeg button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.own === st.own)));
       $('#ownSeg').hidden = !LEAGUE;   // New look hides it again on the Streamers tab (nlRender)
-      if (NLON()) { nlRender(); return; }
+      if (NLON()) { nlRender(); trueMinus($('#app')); return; }
       const parts = [['Column', article()], ['Streamers', streamers(false)], ['Risers', movers('up')], ['Fallers', movers('down')], ['', moreNotes()], ['Expected points', xfp()], ['Hot and cold', reg()], ['Scoring chances', scoring()], ['Odds', odds()], ['Teams', teams()], ['', how()]];
-      $('#app').innerHTML = parts.map(([l, h], i) => (h ? `<div id="sec${i}">${h}</div>` : '')).join('');
+      $('#app').innerHTML = parts.map(([l, h], i) => (h ? `<div id="sec${i}">${h}</div>` : '')).join(''); trueMinus($('#app'));
       $('#jump').innerHTML = parts.map(([l, h], i) => (l && h ? `<button type="button" data-jump="sec${i}">${l}</button>` : '')).join(''); $('#jump').hidden = false;
     }
     document.addEventListener('click', e => {

@@ -579,7 +579,7 @@
       // (Dec 9 Prospects audit PD-02) the board's source comes from the model file, like its date
       const srcTxt = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.source).find(Boolean), srcEl = document.getElementById('pdSrc');
       if (srcTxt && srcEl) srcEl.textContent = String(srcTxt).split(/[\s,;]/)[0];
-      const c = PM.WR && PM.WR.d.current; document.getElementById('srcNote').textContent = Object.keys(PM).length < 4 ? `Model files loaded for ${Object.keys(PM).join(', ') || 'no positions'}; the others show no odds.` : c ? `Consensus board: ${c.board}.` : '';
+      const c = PM.WR && PM.WR.d.current; document.getElementById('srcNote').textContent = Object.keys(PM).length < 4 ? `Model files loaded for ${Object.keys(PM).join(', ') || 'no positions'}; the others show no odds.` : c ? `Consensus board: ${(d => (isNaN(d) ? c.board : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })))(new Date(c.board + 'T12:00:00Z'))}.` : '';
       render();
     });
     fetch(`./draft_latest.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
