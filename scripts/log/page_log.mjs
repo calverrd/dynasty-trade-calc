@@ -11,7 +11,7 @@
 //   - the calculator's value for every rookie pick
 // to data/pred-log/<date>.json. In a year each can be graded the way the signals were (NOTES section 8, "Prediction
 // log"). Run weekly by .github/workflows/pred-log.yml.
-// Then it opens every tab in both looks and fails the run if any visible text shows "${", "NaN", "undefined" or
+// Then it opens every tab (New look; Classic retired Dec 10) and fails the run if any visible text shows "${", "NaN", "undefined" or
 // "[object Object]", or the page throws. The log is written first, so a failed check never loses it.
 //
 // Privacy (CLAUDE.md): no league ids, league names, team names or usernames are written. Leagues are L1..L4 with their
@@ -134,11 +134,11 @@ const file = path.join(OUT, `${doc.built.slice(0, 10)}.json`);
 fs.writeFileSync(file, JSON.stringify(doc));
 console.log(`page_log: wrote ${file} (${doc.leagues.map(l => `${l.key}: ${l.tags ? l.tags.length : 0} tags, ${l.hold ? l.hold.length : 0} untagged, ${l.free ? l.free.length : 0} free agents, ${l.playoffs ? 'playoffs' : 'no playoffs'}${l.note || l.error ? ' — ' + (l.note || l.error) : ''}`).join('; ')})`);
 
-// 2. page check: every tab, both looks, first league; visible text only (the main page and its frames)
+// 2. page check: every tab, first league; visible text only (the main page and its frames)
 const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/g;
 const TABS = ['calc', 'chart', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'qbs', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'];
 const hits = [], detail = [];   // hits: committed (where + what); detail: console only (with the text around it)
-for (const look of ['new', 'classic']) {
+for (const look of ['new']) {   // (Dec 10, patch 107) Classic is retired: one look to check
   errs.length = 0;
   await open(DL, leagues[0] && leagues[0].id, look);
   await sleep(5000);
@@ -165,9 +165,9 @@ for (const look of ['new', 'classic']) {
   }
   errs.forEach(e => { hits.push(`${look}: page error`); detail.push(`${look}: ${e}`); });
 }
-doc.smoke = { checked: new Date().toISOString().slice(0, 16) + 'Z', looks: ['new', 'classic'], tabs: TABS, issues: [...new Set(hits)] };
+doc.smoke = { checked: new Date().toISOString().slice(0, 16) + 'Z', looks: ['new'], tabs: TABS, issues: [...new Set(hits)] };
 fs.writeFileSync(file, JSON.stringify(doc));
 await br.close(); srv.close();
 fs.rmSync(root, { recursive: true, force: true });
 if (doc.smoke.issues.length) { console.log('page_log: page check found:\n' + [...new Set(detail)].join('\n')); process.exit(2); }
-console.log('page_log: page check clean (every tab, both looks)');
+console.log('page_log: page check clean (every tab)');
