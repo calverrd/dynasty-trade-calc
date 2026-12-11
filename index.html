@@ -1833,8 +1833,12 @@
       const cls = x.flag === 'now' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300';
       return `<span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold whitespace-nowrap ${cls}" title="${p.pos}, age ${x.age.toFixed(1)}, ${x.ppg} PPG in ${x.season}: historically ${x.odds}% of players like this (${x.k} of ${x.n}) posted 12+ PPG again the next season">${x.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'} · ${x.odds}%</span>`;
     }
+    // (Dec 11, Fable R37-01) the age table is a veteran's tool (age and last year's points, any draft slot): beside a
+    // player who still has Year 2-3 odds it read as a contradiction (Coleman: "88% to repeat 12+" from 40 backs, 35 of them
+    // Day 1-2 picks, next to Year 2-3 odds of 41% for 12+). Those odds weigh his draft slot, so they answer alone.
+    const ageTableOff = p => { try { const L = lifeStage(p); return !!(L && L.stage === 'y2'); } catch (e) { return false; } };
     function sellLine(p) {
-      const x = sellInfo(p);
+      const x = ageTableOff(p) ? null : sellInfo(p);
       if (!x) return '';
       return ` · <span title="Share of similar players (position, age, PPG) who posted 12+ PPG again the next season, 2015-2024">Next-year odds: <strong>${x.odds}%</strong> to repeat 12+ (${x.k} of ${x.n} similar players; ${x.ppg} PPG in ${x.season})</span>`;
     }
@@ -1888,7 +1892,7 @@
         const pk = pos === 'WR' ? 'p14' : 'ph';
         const by = {}, tiers = {}, lcs = modelFileLcs(d), rows = [];
         d.rows.forEach(a => {
-          const r = { n: a[ix('n')], yr: a[ix('yr')], tier: a[ix('tier')], odds: a[ix(pk)], up: a[ix('up')], sc6: a[ix('sc6')] || [], st: a[ix('st')] };
+          const r = { n: a[ix('n')], yr: a[ix('yr')], tier: a[ix('tier')], odds: a[ix(pk)], up: a[ix('up')], sc6: a[ix('sc6')] || [], st: a[ix('st')], pk: ix('pk') >= 0 ? a[ix('pk')] : null, nf: ix('nf') >= 0 ? a[ix('nf')] : null };
           if (!r.tier) return;
           [normName(r.n), aliasKey(r.n)].forEach(k => { if (!by[k] || by[k].yr < r.yr) by[k] = r; });
           // (Dec 8) the New look card: tier rows, and retired players / prospects (draft slot, size, second-mark odds)
@@ -4280,7 +4284,9 @@
       const head = `<span class="pmn-mono text-2xl font-extrabold ${y.thin ? 'opacity-60 ' : ''}${last >= 50 ? 'text-emerald-600 dark:text-emerald-400' : last >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}">${last.toFixed(1)}%</span>${dl != null ? pmnChip(`${dl >= 0 ? '▲' : '▼'} ${dl >= 0 ? '+' : '−'}${Math.abs(dl).toFixed(1)}`, dl > 0 ? 'up' : dl < 0 ? 'down' : 'flat') : ''}`;
       return `<div class="pmn-panel p-3.5 space-y-3">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">${pmnLbl(`Year 2–3 hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div>${held ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">Year 2 (${y.yr + 1}): this season counts. Held at his end-of-rookie-year odds until his team's Game ${fk}.</div>` : y.yr ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">A ${y.mark}+ season in ${y.yr + 1} or ${y.yr + 2}, not this season</div>` : ''}${y.thin && !held ? `<div class="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Early read: ${y.gp} of ${y.k} games with a touch. The Rookies tab gives no tier until 6+ games.</div>` : ''}${p.pos === 'QB' && (y.fin || held) && y.gp >= 6 && y.gp <= 10 ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023, each class held out. Mostly QBs who took the job late (Foles, Purdy, Goff, Tagovailoa) or got hurt while playing well (Watson, Burrow); missed games count against him either way.">QBs with 6–10 rookie games: 6 of 18 reached 20+, more than their odds said (about 15%).</div>` : ''}</div>
+            <div class="min-w-0">${pmnLbl(`Year 2–3 hit odds · ${y.mark}+ PPG`)}<div class="flex items-baseline gap-2 mt-0.5 flex-wrap">${head}</div>${held ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">Year 2 (${y.yr + 1}): this season counts. Held at his end-of-rookie-year odds until his team's Game ${fk}.</div>` : y.yr ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5">A ${y.mark}+ season in ${y.yr + 1} or ${y.yr + 2}, not this season</div>` : ''}${y.thin && !held ? `<div class="text-[10.5px] font-semibold text-amber-700 dark:text-amber-300 mt-0.5">Early read: ${y.gp} of ${y.k} games with a touch. The Rookies tab gives no tier until 6+ games.</div>` : ''}${p.pos === 'QB' && (y.fin || held) && y.gp >= 6 && y.gp <= 10 ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023, each class held out. Mostly QBs who took the job late (Foles, Purdy, Goff, Tagovailoa) or got hurt while playing well (Watson, Burrow); missed games count against him either way.">QBs with 6–10 rookie games: 6 of 18 reached 20+, more than their odds said (about 15%).</div>` : ''}${(() => { const mr = p.pos === 'RB' ? modelRow(p) : null;   // (Dec 11, Fable brief 37) a fact, not a model term
+          return mr && mr.r.nf === 1 && (mr.r.pk || 0) >= 106 && y.yr === mr.r.yr && y.gp >= 6 && (y.ppg || 0) >= 10
+            ? `<div class="text-[10.5px] ${PMN_MUT} mt-0.5" title="Classes 2011–2023. The Combine-forty flag lowers a Day 3 back's pre-draft odds; of the 18 flagged backs with 6+ rookie games, none scored more than 7.5 PPG, so how the flag and real production combine is untested.">No Day 3 back who skipped the Combine forty has produced like this as a rookie, so his odds rest on two signals that haven't met before. Day 3 backs with 10+ rookie PPG (all ran a forty): 0 of 9 reached 15+ in Years 2–3, 2 of 9 reached 12+.</div>` : ''; })()}</div>
             <div class="text-right pmn-mono text-xs shrink-0"><div class="font-bold">${y.ppg != null ? `${Number(y.ppg).toFixed(1)} PPG` : '—'}</div><div class="text-[10.5px] ${PMN_MUT}" title="Games with a stat line (a touch or target) out of his team's games; the Stats line counts games with an offensive snap">${y.gp != null ? `${y.gp} of ${y.k} games with a touch` : ''}${y.ppg != null ? ` · ${p.pos === 'QB' ? '6-pt TDs' : p.pos === 'TE' ? '1.5 TEP' : 'PPR'}` : ''}</div></div>
           </div>
           <div class="pmn-tile p-3 space-y-1.5 text-[#697480] dark:text-[#98a3af]">
@@ -4481,7 +4487,7 @@
         </div>`;
     }
     function pmnAgePanel(p) {
-      const si = !p.pick ? sellInfo(p) : null;
+      const si = !p.pick && !ageTableOff(p) ? sellInfo(p) : null;
       if (!si) return '';
       return `<div class="pmn-panel p-3.5 space-y-1">${pmnLbl('Next-year odds (age table)')}<div class="text-xs font-semibold"><span class="pmn-mono font-extrabold">${si.odds}%</span> to repeat 12+ PPG next season (${si.k} of ${si.n} similar players; ${si.ppg} PPG in ${si.season})</div><div class="text-[10.5px] ${PMN_MUT}">Similar = same position, age band and PPG level, 2015–2024 seasons (8+ games).</div></div>`;
     }
@@ -10252,6 +10258,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 11', 'Player card: a player who still has Year 2–3 odds no longer shows the age table\'s "next-year odds" beside them. The age table only knows age and last year\'s points (most of the backs it drew on were early picks), so it could say 88% next to Year 2–3 odds of 41% for the same 12+ mark. A Day 3 back who skipped the Combine forty and is producing gets a line saying no back like him has done that before.'],
       ['Dec 11', 'Automated site checks: every push and every morning, GitHub loads each tab at desktop and phone width with a made-up league and checks for page errors, sideways scrolling, pick odds against the file, value history against today\'s values, ranks kept under search and the header search, plus the data files. The fixes found while building them: the Rookies ± column, negative stats and the Weekly Report column now use true minus signs and en-dash year ranges.'],
       ['Dec 11', 'Value changes for players KTC doesn\'t list (Scout → Value movers, the 7-day chip, the card\'s Value tab and graph) are now on the same scale as their value: the KTC half uses KTC\'s lowest listed value at his position on every day, as today\'s value does (one player showed a value of 1,017 and a change of +1,498). With less than a week of history the card no longer shows the same change twice.'],
       ['Dec 11', 'Smaller fixes: Stats → Players keeps each player\'s row number when you search; the injury fill-ins card names the receiver in the 3-WR set when the injured one is already off the field; the header search finds players with stats but no trade value (their stats card opens); a deleted Sleeper player in the Trade Log reads "Unknown player".'],

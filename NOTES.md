@@ -356,6 +356,22 @@ different filter, and it silently looks like a worse model rather than a wrong t
   numbers toward its betting line, runners and passing game separately, half strength (miss 4.585 -> 4.568, 4 of 4
   seasons; start/sit 57.0 -> 57.4%); P-01: the blend's gap is in PPR points, so non-full-PPR leagues are off (standard:
   worse than Sleeper alone); fix needs our projected catches in proj.json. Neither built yet (scripts not received).
+- **Fable brief 37: the no-forty flag in the RB Year 2-3 odds; age table off for Years 1-3 (Dec 11, patch 117).**
+  Brief 37 (lab, held out by class): keep the flag in the Year 2-3 input as shipped. With it the fit is a little
+  better at both marks and every checkpoint (season end log loss 15+ -0.0019, 12+ -0.0052, ranges clear zero; all of
+  it Day 3 backs); calibration slope unchanged. The pre-registered fade (pdl x (PPG - 10)) is worse at 15+ (+0.0102):
+  closed. Coleman's 42.8 -> 29.9 is about four fifths his own pre-draft input and one fifth the refit leaning harder
+  on pre-draft odds. No flagged back ever produced as a rookie (18 with 6+ games, best 7.5 PPG), so his case is
+  outside the evidence; Day 3 backs with 10+ rookie PPG (all ran) went 0 of 9 at 15+ and 2 of 9 at 12+, so 29.9% is
+  nearer that record than 42.8%. R37-01: the card's age-table panel (pmnAgePanel) and sellLine are off for players at
+  lifeStage 'y2' (ageTableOff); the age table stays for veterans and early hitters. A fact line on the card for an RB
+  with nf 1, pick 106+, 6+ games and 10+ PPG (the page's pre-draft rows now keep pk and nf). Site check added (no
+  age-table panel beside Year 2-3 odds). R37-02 (parked, owner's call Dec 11: take fullbacks out of the RB sample at the
+  February pre-draft refresh, not mid-season, so no RB's odds move during the playoffs): 11 of the 57 flagged Day 3 backs are
+  fullbacks (6 of them have a Combine forty under FB); without them the flag still helps the prospect model (15+ log
+  loss -0.0067 against -0.0086 shipped; 12+ -0.0122 against -0.0161), so "57, 0 hit 15+" is "46 RBs, 0 hit 15+"
+  without fullbacks. Dropping FB rows from the RB sample would refit every RB's pre-draft odds. Also from the lab:
+  skipping the run is far more common now (52% of 2026's listed backs) than in the classes the flag was fit on.
 - **Automated site checks (Dec 11, patch 116).** tests/site (README there) + .github/workflows/site-checks.yml: on
   pushes to pages / data / tests, daily at 12:47 UTC, and by hand. check_syntax.mjs (inline scripts compile),
   check_data.py (JSON parses, pick-odds rows add to 100, Year 2-3 odds 0-100 and hit <= starter, stats file present),
