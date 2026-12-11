@@ -2,7 +2,7 @@
 // headless Chromium with a made-up 12-team league (fixture.mjs), and checks things that have broken before:
 //   FAIL (the run goes red): page errors on any tab, a phone page that scrolls sideways, pick odds that differ from
 //   data/pick-odds.json, a player's latest saved value far off his value today, Stats -> Players renumbering under a
-//   search, the header search missing a valued or a stats-only player.
+//   search, the header search missing a valued or a stats-only player, an age-table panel beside Year 2-3 odds.
 //   NOTE (reported, never red): hyphens used as minus signs, hyphenated year ranges, "n=" without spaces.
 // Usage: node tests/site/check_site.mjs [repo root]. Env: PW_MODULE (path to playwright), OFFLINE=1 + TW_CSS (no network:
 // stub Tailwind's CDN and the NFL schedule), PORT.
@@ -144,6 +144,12 @@ try {
       if (hs.r1.some(t => t.includes(hs.top))) pass(`header search finds ${hs.top}`); else fail('header search', `the surname search did not list ${hs.top}: ${hs.r1.slice(0, 3).join(' | ')}`);
       if (hs.so) { if ((hs.r2 || []).some(t => t.includes(hs.so) && /stats only/.test(t))) pass(`header search finds stats-only ${hs.so}`); else fail('header search, stats-only player', `${hs.so} not listed as stats only: ${(hs.r2 || []).slice(0, 3).join(' | ')}`); }
     }
+    // R37-01: a player who still has Year 2-3 odds gets no age-table panel (it read as a contradiction beside them)
+    const at = JSON.parse(await ev(page, `(() => { const ys = P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && (lifeStage(p) || {}).stage === 'y2' && sellInfo(p));
+      return JSON.stringify({ n: ys.length, shown: ys.filter(p => pmnAgePanel(p) || sellLine(p)).map(p => p.name).slice(0, 4) }); })()`));
+    if (!at.n) note('age table on Year 1-3 players', 'no Year 2-3 player with an age-table cell in this data; check skipped');
+    else if (at.shown.length) fail('age table on Year 1-3 players', `shown for ${at.shown.join(', ')}`);
+    else pass(`no age-table panel beside Year 2-3 odds (${at.n} players checked)`);
     await page.close();
   }
 } catch (e) { fail('check runner', String(e && e.stack || e).slice(0, 400)); }
