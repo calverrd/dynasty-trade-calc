@@ -39,7 +39,13 @@ async function openSite(width) {
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load|net::ERR|ERR_FAILED|status of 404|status of 500/.test(m.text())) errs.push('console: ' + m.text().slice(0, 200)); });
-  await page.addInitScript(([lg]) => { try { localStorage.setItem('dtv_hub_active_league_v2', lg); } catch (e) { /* */ } }, [L]);
+  // (patch 120, Fable R39-01) the active id alone pointed at a league the page didn't have saved, so it fell back to its first
+  // built-in league with empty rosters and every check ran unsynced. The made-up league goes in the saved list too.
+  await page.addInitScript(([lg]) => { try {
+    localStorage.setItem('dtv_hub_active_league_v2', lg);
+    localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4,
+      slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto' }]));
+  } catch (e) { /* */ } }, [L]);
   await page.route(/^https?:\/\/(?!localhost)/, route => {
     const u = new URL(route.request().url());
     if (/cdn\.tailwindcss\.com/.test(u.host)) return OFFLINE ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
@@ -53,7 +59,9 @@ async function openSite(width) {
   });
   await page.goto(`http://localhost:${PORT}/index.html#calc`);
   if (OFFLINE && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
-  await page.waitForTimeout(8000);
+  await page.waitForTimeout(4000);
+  for (let i = 0; i < 20; i++) { let n = 0; try { n = await page.evaluate(() => window.__ev ? window.__ev('owners.length') : 0); } catch (e) { /* */ } if (n >= 12) break; await page.waitForTimeout(500); }
+  await page.waitForTimeout(1500);
   return { page, errs };
 }
 const ev = (page, s) => page.evaluate(x => window.__ev(x), s);
@@ -82,20 +90,73 @@ try {
   for (const width of [1280, 390]) {
     const { page, errs } = await openSite(width);
     if (!hookOk) { fail('test hook', `index.html no longer contains "${HOOK_AT.trim()}"; update HOOK_AT in tests/site/check_site.mjs`); break; }
+    // (patch 120, Gemini on R39-01) never again run silently on an unsynced page
+    const lg = JSON.parse(await ev(page, `JSON.stringify({ n: owners.length, me: !!(ME && T[ME]), id: String(activeLeague && activeLeague.id) })`));
+    if (lg.n !== 12 || !lg.me || lg.id !== String(L)) { fail(`made-up league at ${width}`, `the page did not load it (owners ${lg.n}, you ${lg.me ? 'found' : 'missing'}, active league ${lg.id === String(L) ? 'the fixture' : 'another'}); every other check would run on an unsynced page`); await page.close(); break; }
+    if (width === 1280) pass('the made-up league loads (12 teams, you as Team1)');
+    // (patch 120, Fable R39-06) the scroll check needs the stylesheet: with Tailwind's CDN down every tab "scrolls"
+    const styled = await page.evaluate(() => { const e = document.querySelector('.flex'); return !!e && getComputedStyle(e).display === 'flex'; });
+    if (!styled) note(`styles at ${width}`, 'Tailwind did not load (CDN unreachable?), so the sideways-scroll check is skipped for this width');
     // every tab: page errors, sideways scroll on phones, style notes
     for (const t of TABS) {
       const before = errs.length;
       try { await ev(page, `switchTab(${JSON.stringify(t === 'rookies' ? 'rbs' : t)})`); } catch (e) { fail(`tab ${t} at ${width}`, 'switchTab threw: ' + String(e.message).slice(0, 160)); continue; }
       await page.waitForTimeout(t === 'calc' ? 800 : 2200);
       if (errs.length > before) fail(`page errors on ${t} at ${width}`, errs.slice(before, before + 3).join(' | '));
-      if (width < 640) {
+      if (width < 640 && styled) {
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 2) fail(`sideways scroll on ${t} at ${width}`, `the page is ${over} px wider than the screen`);
       }
       styleScan(await visibleText(page, t), `${t}, ${width}`);
     }
+    // (patch 120, Fable R39-06) the sub-tabs, the Weekly Report's sub-tabs and the player card: where this round's bugs
+    // were. Page errors fail; style notes as for the tabs; sideways scroll on phones.
+    const deep = [];
+    const deepCheck = async (where, txtTab) => {
+      if (width < 640 && styled) { const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (over > 2) fail(`sideways scroll on ${where} at ${width}`, `the page is ${over} px wider than the screen`); }
+      if (txtTab) styleScan(await visibleText(page, txtTab), `${where}, ${width}`);
+      deep.push(where);
+    };
+    for (const [tab, attr] of [['league', 'lgsub'], ['scout', 'scsub']]) {
+      await ev(page, `switchTab(${JSON.stringify(tab)})`); await page.waitForTimeout(1500);
+      const subs = await page.evaluate(a => [...document.querySelectorAll(`[data-${a}]`)].filter(b => b.tagName === 'BUTTON').map(b => b.dataset[a]), attr);
+      for (const sub of [...new Set(subs)]) {
+        const before = errs.length;
+        await page.evaluate(([a, v]) => { const b = [...document.querySelectorAll(`button[data-${a}]`)].find(x => x.dataset[a] === v); if (b) b.click(); }, [attr, sub]);
+        await page.waitForTimeout(1000);
+        if (errs.length > before) fail(`page errors on ${tab} → ${sub} at ${width}`, errs.slice(before, before + 3).join(' | '));
+        await deepCheck(`${tab} → ${sub}`, tab);
+      }
+    }
+    await ev(page, `switchTab('report')`); await page.waitForTimeout(2500);
+    const rf = page.frames().find(fr => fr.url().includes('report.html'));
+    if (rf) {
+      const subs = await rf.evaluate(() => [...document.querySelectorAll('button[data-tab]')].map(b => b.dataset.tab));
+      for (const sub of [...new Set(subs)]) {
+        const before = errs.length;
+        await rf.evaluate(v => { const b = [...document.querySelectorAll('button[data-tab]')].find(x => x.dataset.tab === v); if (b) b.click(); }, sub);
+        await page.waitForTimeout(1000);
+        if (errs.length > before) fail(`page errors on report → ${sub} at ${width}`, errs.slice(before, before + 3).join(' | '));
+        await deepCheck(`report → ${sub}`, 'report');
+      }
+    }
+    const ids = JSON.parse(await ev(page, `JSON.stringify(['pre', 'y2', 'vet'].map(st => { const p = P.find(q => q && !q.pick && V[q.id] && (() => { try { return (lifeStage(q) || { stage: 'vet' }).stage === st; } catch (e) { return false; } })()); return p ? [st, p.id, p.name] : [st, null, null]; }))`));
+    for (const [st, id, nm] of ids) {
+      if (id == null) { note(`player card (${st})`, `no player at this life stage in the data; card not opened at ${width}`); continue; }
+      const before = errs.length;
+      await ev(page, `openPlayerModal(${JSON.stringify(id)})`); await page.waitForTimeout(700);
+      for (const t of ['overview', 'value', 'outlook', 'stats']) {
+        await page.evaluate(v => { const b = document.querySelector(`#pmn [data-pmntab="${v}"]`); if (b) b.click(); }, t);
+        await page.waitForTimeout(500);
+        styleScan(await page.evaluate(() => (document.getElementById('pmn') || {}).innerText || ''), `card ${nm} ${t}, ${width}`);
+      }
+      if (errs.length > before) fail(`page errors on ${nm}'s card (${st}) at ${width}`, errs.slice(before, before + 3).join(' | '));
+      await page.evaluate(() => document.getElementById('pmnClose')?.click()); await page.waitForTimeout(400);
+      deep.push(`card ${st}`);
+    }
     if (errs.length === 0) pass(`no page errors on any tab at ${width}`);
-    if (width === 390) { if (!fails.some(f => /^sideways scroll/.test(f[0]))) pass('no tab scrolls sideways at 390'); await page.close(); continue; }
+    if (!fails.some(f => f[0].includes(`at ${width}`) && /→|card/.test(f[0]))) pass(`no page errors on ${deep.length} sub-tabs and cards at ${width} (${deep.join(', ')})`);
+    if (width === 390) { if (!fails.some(f => /^sideways scroll/.test(f[0]))) pass(styled ? 'no tab or sub-tab scrolls sideways at 390' : 'sideways scroll not checked at 390 (styles did not load)'); await page.close(); continue; }
 
     // pick odds: the page's table equals data/pick-odds.json
     const po = await ev(page, 'JSON.stringify(PICK_ODDS)');
@@ -152,12 +213,23 @@ try {
     const AC = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/age-curves.json'), 'utf8'));
     const ny = JSON.parse(await ev(page, `(() => { const strip = h => String(h || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
       const rows = []; P.forEach(p => { if (!p || p.pick) return; const s = sellInfo(p); if (!s) return; const y = nextYearInfo(p), off = ageTableOff(p);
-        rows.push({ n: p.name, pos: p.pos, age: Number(p.age), s: s.season, ppg: s.ppg, pv: s.pv, k: s.k, nn: s.n, so: s.odds, flag: s.flag, yo: y.odds, kind: y.kind, ageS: s.ageS,
+        rows.push({ n: p.name, pos: p.pos, age: Number(p.age), s: s.season, ppg: s.ppg, pv: s.pv, k: s.k, nn: s.n, so: s.odds, flag: s.flag, yo: y.odds, kind: y.kind, ageS: s.ageS, last: s.last,
           off, panel: off ? '' : strip(pmnAgePanel(p)), line: off ? '' : strip(sellLine(p)), badge: strip(sellBadge(p)) }); });
       return JSON.stringify({ rows, now: Date.now() }); })()`));
     {
-      const bad = [], M = AC.nextYear && AC.nextYear.WR; let wr = 0, thin = 0;
+      const bad = [], M = AC.nextYear && AC.nextYear.WR; let wr = 0, thin = 0, nLast = 0, cap = 0;
+      const PS = JSON.parse(fs.readFileSync(path.join(ROOT, 'ppg.json'), 'utf8')).season;
+      // (patch 120) a percent must match as a whole number: "9%" is not in "39%" (Fable R39-06)
+      const has = (txt, pc) => new RegExp(`(^|[^\\d.])${pc.replace(/[+%]/g, m => '\\' + m)}`).test(txt);
       for (const r of ny.rows) {
+        // (patch 120, Fable R39-02) under 8 games this season: no percent anywhere, the SELL flag stays
+        if (r.s < PS) {
+          nLast++;
+          if (!r.last || r.so != null || r.yo != null || r.kind !== 'last') bad.push(`${r.n}: last-season row still carries a number (${r.so} / ${r.yo})`);
+          if (r.flag && /\d%/.test(r.badge)) bad.push(`${r.n}: last-season badge shows a percent ("${r.badge}")`);
+          if (!r.off && (!/No percent/.test(r.panel) || /\d%/.test(r.line))) bad.push(`${r.n}: last-season card panel / line wrong`);
+          continue;
+        }
         const cfg = AC.sell.table[r.pos], ageS = r.age - Math.max(0, ny.now - Date.UTC(r.s, 8, 1)) / (365.25 * 864e5);
         const [k, n] = (r.ppg >= cfg.med ? cfg.top : cfg.bot)[cfg.ages.filter(a => ageS >= a).length];
         if (Math.abs(r.ageS - ageS) > 0.01 || r.k !== k || r.nn !== n) bad.push(`${r.n}: cell ${r.k} of ${r.nn} at age ${(+r.ageS).toFixed(2)}, expected ${k} of ${n} at ${ageS.toFixed(2)}`);
@@ -168,13 +240,16 @@ try {
           if (r.kind !== 'wr') bad.push(`${r.n}: unflagged WR not on the WR formula`);
         } else if (r.kind !== 'table') bad.push(`${r.n}: ${r.flag ? 'flagged' : r.pos} player off the table`);
         if (r.yo !== want) bad.push(`${r.n}: next-year ${r.yo}%, expected ${want}%`);
-        if (!r.off && !(r.panel.includes(`${want}%`) && r.line.includes(`${want}%`))) bad.push(`${r.n}: card panel / line do not show ${want}%`);
-        if (r.flag && !r.badge.includes(`${r.so}%`)) bad.push(`${r.n}: badge does not show ${r.so}%`);
+        // (patch 120, Fable R39-05) the WR formula prints 90 or more as "90%+"
+        const shown = r.kind === 'wr' && want >= 90 ? '90%+' : `${want}%`; if (shown === '90%+') cap++;
+        if (!r.off && !(has(r.panel, shown) && has(r.line, shown))) bad.push(`${r.n}: card panel / line do not show ${shown}`);
+        if (shown === '90%+' && !r.off && new RegExp(`(^|[^\\d.])${want}%(?!\\+)`).test(r.panel)) bad.push(`${r.n}: panel shows ${want}% as well as 90%+`);
+        if (r.flag && !has(r.badge, `${r.so}%`)) bad.push(`${r.n}: badge does not show ${r.so}%`);
         if (r.flag && r.nn < 20) { thin++; if (!r.badge.includes(`(${r.k} of ${r.nn})`)) bad.push(`${r.n}: thin cell badge lacks "${r.k} of ${r.nn}"`); }
       }
       if (!ny.rows.length) note('next-year odds', 'no player with a sell-table cell in this data; check skipped');
       else if (bad.length) fail('next-year odds', `${bad.length} problem(s): ${bad.slice(0, 4).join('; ')}`);
-      else pass(`next-year odds: one number per player, cells at the season's age, WR formula (${ny.rows.length} players, ${wr} on the formula, ${thin} thin badges)`);
+      else pass(`next-year odds: one number per player, cells at the season's age, WR formula, no percent on last-season rows (${ny.rows.length} players, ${wr} on the formula, ${cap} shown as 90%+, ${thin} thin badges, ${nLast} last-season)`);
     }
     // patch 118: Profile Buckets' Tier record column equals the tier popup's own tiles (the hit mark and the starter mark)
     const bf = page.frames().find(fr => fr.url().includes('bucket-explorer.html'));
