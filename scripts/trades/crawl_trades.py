@@ -238,6 +238,11 @@ def main():
             p = (allp or {}).get(pid)
             if p: names[pid] = [((p.get("first_name") or "") + " " + (p.get("last_name") or "")).strip() or pid, p.get("position") or "", p.get("team") or ""]; missing.discard(pid)
         save("names.json", names)
+    # (Dec 11, Fable R28-08) Sleeper's placeholder for a deleted player id: store it as an unknown player, no position
+    bad = [k for k, v in names.items() if v and str(v[0]).strip().lower() == "player invalid"]
+    if bad:
+        for k in bad: names[k] = ["Unknown player", "", ""]
+        save("names.json", names)
     os.makedirs(os.path.dirname(STATE) or ".", exist_ok=True)
     tmp = STATE + ".tmp"
     with open(tmp, "w", encoding="utf-8") as f: json.dump(leagues, f, separators=(",", ":"))
