@@ -414,12 +414,16 @@ def write_ppg():
         if pv is not None:
             out[k]["pv"] = round(float(pv), 1)
     path = f"{SITE}/ppg.json"
-    new = json.dumps({"season": CUR, "players": out}, separators=(",", ":"), sort_keys=True)
+    # built = when these numbers last changed (patch 119: the daily data check reads it in season); an unchanged
+    # file keeps its old stamp, so a rerun with nothing new doesn't commit
     try:
-        if open(path).read() == new:
+        old = json.load(open(path))
+        if old.get("season") == CUR and old.get("players") == json.loads(json.dumps(out)):
             print("ppg.json unchanged"); return
-    except FileNotFoundError:
+    except (FileNotFoundError, ValueError):
         pass
+    built = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    new = json.dumps({"season": CUR, "built": built, "players": out}, separators=(",", ":"), sort_keys=True)
     open(path, "w").write(new)
     print("ppg.json", len(out), "players")
 
