@@ -342,6 +342,28 @@ different filter, and it silently looks like a worse model rather than a wrong t
   9.25) (only the same-position move is outside season-to-season noise; Matchups' footnote now quotes the new bins); the Weekly Report odds + role score stays TE-only (RB gains only on 2021+ splits, the 2019–25 range includes
   zero; WR nothing); the playoff-odds backtest (run in the browser on 10 finished seasons: Brier skill over a records-only read, Playoffs +5.6%, Bye +7.1%, Title −0.1%; leagues without divisions +15%; division quotas not modelled, so those 4 seasons aren't a fair test; the card and the report card now say Title has no edge) is committed with a manual workflow for its Python twin (the sandbox can't reach Sleeper), and so is an archive of Sleeper's past weekly projections (sleeper-archive.yml), so a sandbox backtest can use the real blend.
   Pick odds (Dec 9 flag): closed, the table reproduces on its own definitions.
+- **Repeater figures removed site-wide (Dec 10, patch 110, Devon).** Tested first (scripts/backtests/b2s/repeater_lab.py,
+  classes 2011-2020, each class held out): the tier repeater rate, alone or with the hit odds or the B2S projection,
+  added nothing at WR / RB / TE for 2+ hit seasons, a second hit among those with one, or starter-level seasons; hit
+  odds alone did best (AUC 0.81-0.85 on 2+ hits). Among players who hit once, nothing pre-draft predicts a second hit
+  (hit odds and B2S AUC about 0.5), which is why the rate looked high everywhere and separated nobody. One cell went
+  the other way: QB hit odds + tier repeater on 33 QB hitters (second hit AUC 0.835, log loss -0.18); 1 of 12 tests,
+  thin, noted only. Removed: Models tier popup tile (now "Best 2 yrs avg": the tier's average actual B2S, PPG, with
+  n), Models matrix Repeat column, legacy matrix 12+ / hit-mark Repeater columns (Compact keeps hit rate + 2+ seasons
+  at the hit mark), bucket card Repeater tile, bucket modal Repeater Odds (now 2+ Hit Seasons, of the bucket),
+  Compare strip Repeat bar, Prospects tier table Repeat column and phone line, player card "Hit again" (now the tier's
+  Best 2 yrs avg), help / legend / nav text, the calculator's "Value + Repeater Analysis" line. Kept: the data
+  (BUCKETS rep, BUCKET_MATRIX lowRep / hitRep), next-year odds (age table) and SELL cards (a different measure),
+  the Trade Finder goal key "repeater" (its label already reads young-core hit odds). Dead code left as is:
+  index.html bucket bar (returns early) and the old bucketBadge branch.
+- **Draft Board "Proj best 2 yrs" sort (Dec 10, patch 109).** Best available: Market / Hit odds / Proj best 2 yrs
+  (byB2s: e.b2 desc, no projection last, ties by market; amber note on All, since PPG isn't comparable across
+  positions). A reading aid for rounds 3-4: 56% of Day 3 WRs (36% of Day 3 RBs and TEs) show hit odds under 5%, while
+  their projections run about 1-5 PPG at one decimal. Not a draft order: Fable's brief 24 addendum 4 (b2s_order.py)
+  found B2S worse than the hit odds in every order form in superflex and nothing beating the draft-week market; B2S as
+  the Year 2-3 model's prospect input was also slightly worse than the hit odds at every position (y2_input.py).
+  Same patch (Devon): the Models tier popup's tiles and the share image's tiles run Season >starter, Hit, Season >elite
+  (low to high; was Hit first). The share image's green value follows the Hit tile (now index 1).
 - **WR B2S projection + early breakout (Dec 10, patch 108).** From Fable's lab note (round 6, after brief 25).
   scripts/predraft/b2s_proj.py WR cols lr + bsp + eb (eb = breakout age 20.0 or younger, already in the WR hit odds).
   Rechecked in scripts/backtests/b2s/eb_lab.py: each class left out, rank 0.659 -> 0.673 (+0.014, 90% range +0.002 to
@@ -741,7 +763,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     - Safe = 12+ PPG (QB 16+) from bucket `nearTotal` (TE: hit). Upside = WR 14+ / RB 15+ / TE 17+ / QB 20+ from bucket `hit` (TE: `elite`).
     - Odds and comps always come from the player's own bucket. The type (e.g. Konami vs Pocket) is the point of a bucket, so the owner decided against pooling other types at the same tier (Nov 25).
     - When a bucket has fewer than 5 players: a "Small sample — treat as a lean" note, a faint tier-average reference line (`tierWide`, labeled "different play styles mixed"), and no lead pills.
-    - Also shown: Repeat %, the top 4 hits and the 3 most recent busts from the bucket.
+    - Also shown: the top 4 hits and the 3 most recent busts from the bucket (Repeat % removed in patch 110).
     - Lazy-loads `signals.json`, `ppg.json`, `data/player-context.json` and `data/age-curves.json` the first time it's used (about 40 KB gzipped; was about 1.4 MB when it read the rookie pages).
         - Draft-slot history: same round group, settled classes, % hitting 12+ and % reaching the tab's elite tier (Hit Rates sheet tiers: WR/RB `green` = 14+/15+, TE `g17` = 17+).
         - Early usage (WR/RB Games 1–4, TE Games 1–8), model odds (`hp`), flags (BUY / MISSED TIME / JUMPED), BF%, Year 2 usage.

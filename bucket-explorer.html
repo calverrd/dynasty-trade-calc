@@ -215,7 +215,7 @@
                 Dynasty Profile Bucket Explorer <span class="text-sky-600 dark:text-sky-400">&amp; Range of Outcomes</span>
               </h1>
               <p class="text-[11px] sm:text-xs font-medium text-slate-600 dark:text-slate-400 mt-0.5">
-                Prospect models (2011 on) and the legacy 2006–2025 hit rates, repeaters &amp; comps — click any player to inspect their range of outcomes
+                Prospect models (2011 on) and the legacy 2006–2025 hit rates &amp; comps — click any player to inspect their range of outcomes
               </p>
             </div>
           </div>
@@ -260,7 +260,7 @@
         <ul class="list-disc pl-5 mt-2 space-y-1.5 text-slate-600 dark:text-slate-300 leading-relaxed">
           <li><strong>Prospect Model (top):</strong> every WR, RB, TE and QB drafted since 2011, in tiers by his pre-draft chance of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ PPG). Switch position with the WR / RB / TE / QB buttons; each one lists its inputs under the title. The table under the chart shows one draft class, or one tier, across all four positions. The chart reads like the bucket matrix: tap a tier name for all its players, or any number for the players behind it. Use Draft class to pick any range; the newest classes (and the upcoming class, graded on projected draft capital until the draft) are listed in the tiers but never counted in the rates.</li>
           <li><strong>Legacy Profile Buckets (drawer at the bottom):</strong> the Hit Rates sheet's QB / RB / WR / TE buckets. What a bucket is: a tier (Cornerstone, Elite, Upside, Depth, Clogger) plus a player type for his position (for example Hog vs Runt WRs, Workhorse vs Committee RBs). Every past player is placed in one, so each bucket shows how players like him turned out.</li>
-          <li><strong>Read the matrix:</strong> every bucket's hit rate, its rate at each PPG mark, and its repeaters, colored red (0%) to yellow to green (100%). Repeater % is how often a player who hit once did it again, which tells you how sticky that profile's success is.</li>
+          <li><strong>Read the matrix:</strong> every bucket's hit rate, its rate at each PPG mark, and the share who did it in 2+ seasons, colored red (0%) to yellow to green (100%).</li>
           <li><strong>Open a bucket:</strong> tap its name for the detail view (stat tiles, hit seasons, results by era, current rookies, a sortable player list), or tap any number to see the players behind it.</li>
           <li><strong>Draft class:</strong> pick a range on the matrix and every rate is recomputed for just those classes; a bucket opened from there lists only those classes too.</li>
           <li><strong>Compare players:</strong> two to four players side by side, any positions.</li>
@@ -350,20 +350,15 @@
           <span class="w-2 h-2 rounded-full bg-sky-600 dark:bg-sky-400" aria-hidden="true"></span>
           <span><strong>2026 Rookie:</strong> Pending NFL sample</span>
         </span>
-
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full font-semibold bg-indigo-100 dark:bg-indigo-500/20 text-indigo-950 dark:text-indigo-200 border border-indigo-300 dark:border-indigo-500/40">
-          <span class="text-indigo-600 dark:text-indigo-400 font-extrabold" aria-hidden="true">↻</span>
-          <span><strong>Repeater %:</strong> Of players who reached the mark once (QB 20+, RB 15+, WR 14+, TE 12+), % who reached it in 2+ seasons. Players from the newest class (one season) are left out, since they can't have repeated yet</span>
-        </span>
       </div>
     <!-- Bucket matrix: every bucket's rates from the owner's Hit Rates sheet, one table per position -->
     <section id="matrixSection" aria-label="Bucket matrix" class="pt-3 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base sm:text-lg font-extrabold tracking-tight text-slate-900 dark:text-white">Bucket matrix</h2>
-          <p class="text-xs text-slate-600 dark:text-slate-400">Every bucket side by side: hit rate, the rate at each PPG mark, and how often hitters did it again. Two kinds of repeaters, kept apart: <strong>12+ repeaters</strong> (of players with a 12+ season, the share with 2+) and <strong>hit-mark repeaters</strong> (QB 20+, RB 15+, WR 14+), which is the Repeater % in each bucket's detail. TE buckets use the 12+ column, the TE hit mark. Both leave out the newest class's one-season hitters, who can't have repeated yet. Tap a bucket to open it, or any number for the players behind it. Search finds buckets or players (with your league's owner and an Offer button), and the draft-class filter recomputes every rate for just those classes.</p>
+          <p class="text-xs text-slate-600 dark:text-slate-400">Every bucket side by side: hit rate, the rate at each PPG mark, and longevity (the share of the bucket with 2+ or 3+ seasons at a mark). TE buckets use the 12+ column, the TE hit mark. Tap a bucket to open it, or any number for the players behind it. Search finds buckets or players (with your league's owner and an Offer button), and the draft-class filter recomputes every rate for just those classes.</p>
         </div>
-        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none"><input id="mxCompact" type="checkbox" class="accent-sky-600"> Compact (hit rate + repeaters)</label>
+        <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 dark:text-slate-300 cursor-pointer select-none"><input id="mxCompact" type="checkbox" class="accent-sky-600"> Compact (hit rate + 2+ seasons)</label>
       </div>
       <div id="mxPos"></div>
       <div id="mxOut" class="overflow-x-auto -mx-1 px-1"></div>
@@ -506,7 +501,7 @@
         hitLbl: '15+ PPG',
         eliteLbl: '18+ PPG',
         badgeCls: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-500/35',
-        insight: 'Bellcow and Workhorse draft profiles drive elite 15+ PPG repeatability (57–78%), while Clogger Committee backs hit just 4.6% of the time with only a 33.3% repeater rate.'
+        insight: 'Bellcow and Workhorse draft profiles drive the 15+ PPG hit rates, while Clogger Committee backs hit just 4.5% of the time.'
       },
       WR: {
         label: 'WR (Size-Adjusted)',
@@ -516,7 +511,7 @@
         eliteLbl: '16+ PPG',
         superEliteLbl: '18+ PPG',
         badgeCls: 'bg-sky-100 dark:bg-sky-500/20 text-sky-800 dark:text-sky-200 border border-sky-300 dark:border-sky-500/35',
-        insight: 'Elite Alpha Hog WRs hit 14+ PPG at an 84.6% clip with an 81.8% repeater rate. Size-adjusted Alpha Hogs consistently outperform Runts across Elite, Upside, and Depth tiers.'
+        insight: 'Elite Alpha Hog WRs hit 14+ PPG at an 84.6% clip, and 69.2% did it in 2+ seasons. Size-adjusted Alpha Hogs consistently outperform Runts across Elite, Upside, and Depth tiers.'
       },
       TE: {
         label: 'TE (1.5 TEP)',
@@ -2818,7 +2813,6 @@
         ['Bust', 'bustPct', 'never reached starter level', 'text-rose-700 dark:text-rose-400'],
         ['Elite', 'elitePct', pm.eliteLbl, 'text-sky-700 dark:text-sky-400'],
         ['2+ seasons', 'twoPlusPct', `hit ${hitLbl} twice+`, 'text-indigo-700 dark:text-indigo-400'],
-        ['Repeater', 'repPct', 'of hitters, % who hit again', 'text-violet-700 dark:text-violet-400'],
       ].map(([lbl, k, sub, cls]) => {
         const none = k === 'repPct' && !(hitters(b) > 0);   // no hitters: nothing to repeat
         const v = b[k], a = avg(k), d = none ? 0 : v - a;
@@ -2900,7 +2894,7 @@
       bucketModalBody.innerHTML = `
         <section class="space-y-2">
           ${bmTierBar([{ v: b.hitPct, cls: 'bg-emerald-500', label: 'Hit %' }, { v: b.nearOnlyPct, cls: 'bg-amber-400', label: 'Starter only %' }, { v: b.bustPct, cls: 'bg-rose-500', label: 'Bust %' }])}
-          <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-${b.noNear ? 5 : 6} gap-2.5">${tiles}</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 ${b.noNear ? 'lg:grid-cols-4' : 'lg:grid-cols-5'} gap-2.5">${tiles}</div>
           <p class="text-[11px] text-slate-500 dark:text-slate-400">Rates use the full sample (n = ${b.n}). Comparisons are against the sample-weighted average of all ${esc(b.pos)} buckets.</p>
         </section>
 
@@ -3149,7 +3143,9 @@
         <span class="text-rose-700 dark:text-rose-400">● Bust Odds: ${b.bustPct.toFixed(1)}%</span>
       `;
 
-      const modalRepDesc = `Of ${b.pos}s who hit ${pm.hitLbl} once, % who hit ${pm.hitLbl.replace(' PPG', '')} in 2+ seasons`;
+      // (Dec 10, patch 110) was Repeater Odds (of hitters, % who hit again): it separated nobody (tested held-out) and is
+      // gone site-wide. The share of the whole bucket with 2+ hit seasons carries the longevity read instead.
+      const modalRepDesc = `Share of the bucket with ${pm.hitLbl.replace(' PPG', '')} in 2+ seasons`;
 
       document.getElementById('modalKpiGrid').className = `grid grid-cols-2 ${b.noNear ? 'sm:grid-cols-4' : 'sm:grid-cols-5'} gap-2.5 pt-1`;
       const nearKpi = b.noNear ? '' : `
@@ -3173,8 +3169,8 @@
         </div>
         <div class="${b.noNear ? '' : 'col-span-2 sm:col-span-1 '}rounded-xl bg-white dark:bg-slate-900 border border-indigo-200 dark:border-indigo-500/30 p-2.5 text-center cursor-help"
           title="${esc(modalRepDesc)}">
-          <div class="text-base sm:text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${b.repPct.toFixed(1)}%</div>
-          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">Repeater Odds</div>
+          <div class="text-base sm:text-lg font-extrabold text-indigo-600 dark:text-indigo-400">${b.twoPlusPct.toFixed(1)}%</div>
+          <div class="text-[10px] font-bold text-slate-500 dark:text-slate-400 mt-0.5">2+ Hit Seasons</div>
           <div class="text-[9px] leading-tight font-medium text-indigo-700/85 dark:text-indigo-300/85 mt-1">${esc(modalRepDesc)}</div>
         </div>
       `;
@@ -3895,7 +3891,7 @@
       const lineEl = ds.some(d => d.wm && d.wm.pos === 'QB' && d.wm.pe != null) ? cmpBar('Elite', each(d => d.wm && d.wm.pos === 'QB' ? d.wm.pe : null), each(d => d.wm && d.wm.pos === 'QB' ? '24+ PPG' : null), samePos) : '';
       const lineY2 = ds.some(d => d.y2 && d.y2.now != null) ? cmpBar('Year 2–3 odds', each(d => d.y2 && d.y2.now != null ? d.y2.now : null), each(d => d.y2 && d.y2.now != null ? `${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ in Y2–3${d.y2.thin ? ' · thin' : ''}` : null), samePos) : '';
       const MODEL_TXT = { WR: 'WR draft slot, early declare, early breakout', RB: 'draft pick, reception share, Combine forty or not (Day 3)', TE: 'draft pick, weight (17+ adds receiving-yard share); 1.5 TEP', QB: 'draft pick, rushing-yard share; 6-pt pass TDs' };
-      h += cmpStrip(allWm ? 'Prospect Model odds' : anyWm ? 'Odds (prospect model where he has one · else profile bucket)' : 'Profile bucket odds', (up ? lineUp + lineSafe : lineSafe + lineUp) + lineEl + lineY2 + (ds.some(d => d.rep != null && !d.wm) ? cmpBar('Repeat (bucket: 2+ hit seasons, of hitters)', each(d => d.wm ? null : d.rep), each(() => null), samePos) : '')
+      h += cmpStrip(allWm ? 'Prospect Model odds' : anyWm ? 'Odds (prospect model where he has one · else profile bucket)' : 'Profile bucket odds', (up ? lineUp + lineSafe : lineSafe + lineUp) + lineEl + lineY2
         + (anyWm ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Prospect Model odds: chance of a season over each mark (8+ games; any season, QBs in Years 1–3), from ${[...new Set(ds.filter(d => d.wm).map(d => d.p.pos))].map(x => `${x}: ${MODEL_TXT[x]}`).join(' · ')}. Out-of-sample for past classes. Tap the tier for its players.</p>` : '')
         + (lineY2 ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Year 2–3 odds: chance of a hit season (WR 14+, RB 15+, TE 12+, QB 20+) in Year 2 or 3 (rookie year not counted), updated after every game of his rookie season; final once the season ends. Same numbers as the Rookies tab.</p>` : '')
         + (N >= 2 && !samePos ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">${ds.some(d => d.p.pos !== ds[0].p.pos) ? 'Different positions have different PPG bars' : 'A bucket is a small sample'}, so no "leads by" marks.</p>` : ''));
@@ -4078,11 +4074,9 @@
         { k: 'hitRate', f: { i: sec.marks.indexOf(hit), min: 1, label: `${hit} PPG hitters` }, g: r => r.hitRate, grp: 'hit', label: `Headline (${hit})`, tip: 'Share of the bucket with a season at the hit mark', hue: G, bold: 1, keep: 1 },
         { k: 'tier', g: r => r.tierOverall, grp: 'hit', label: 'Tier overall', tip: 'Every bucket in this tier combined' },
         ...sec.marks.map((m, i) => ({ k: 'm' + i, f: { i, min: 1, label: `a ${m} PPG season` }, g: r => r.rates[i], grp: 'ceil', label: m, tip: `Share with a season at ${m} PPG`, hue: S })),
-        { k: 'low2', f: { i: 0, min: 2, label: `2+ seasons at ${low}` }, g: r => r.low2, grp: 'rep', label: `${low} (2+ yrs)`, tip: `Share of the bucket with 2+ seasons at ${low}` },
+        { k: 'low2', f: { i: 0, min: 2, label: `2+ seasons at ${low}` }, g: r => r.low2, grp: 'rep', label: `${low} (2+ yrs)`, tip: `Share of the bucket with 2+ seasons at ${low}`, ...(teHit ? { hue: G, bold: 1, keep: 1 } : {}) },
         { k: 'low3', f: { i: 0, min: 3, label: `3+ seasons at ${low}` }, g: r => r.low3, grp: 'rep', label: `${low} (3+ yrs)`, tip: `Share of the bucket with 3+ seasons at ${low}` },
-        { k: 'lowRep', f: { i: 0, min: 1, hl: 2, label: `${low} hitters (repeaters in green)` }, g: r => r.lowRep, grp: 'rep', label: `${low} Repeater`, tip: `Of the players with a ${low} season, the share who did it in 2+ seasons${teHit ? '. This is the TE Repeater % in the bucket detail.' : ''}`, hue: teHit ? G : A, bold: 1, keep: 1, line: teHit ? 'border-emerald-500' : 'border-amber-500' },
-        { k: 'hit2', f: { i: 1, min: 2, label: `2+ seasons at ${rep2}` }, g: r => r.hit2, grp: 'rep', label: `${rep2} (2+ yrs)`, tip: `Share of the bucket with 2+ seasons at ${rep2}` },
-        { k: 'hitRep', f: { i: 1, min: 1, hl: 2, label: `${rep2} hitters (repeaters in green)` }, g: r => r.hitRep, grp: 'rep', label: `${rep2} Repeater`, tip: `Of the players with a ${rep2} season, the share who did it in 2+ seasons. ${MX.pos === 'TE' ? 'TE buckets use the 12+ column instead.' : 'This is the Repeater % in the bucket detail.'}`, hue: teHit ? A : G, bold: 1, keep: 1, line: teHit ? 'border-amber-500' : 'border-emerald-500' },
+        { k: 'hit2', f: { i: 1, min: 2, label: `2+ seasons at ${rep2}` }, g: r => r.hit2, grp: 'rep', label: `${rep2} (2+ yrs)`, tip: `Share of the bucket with 2+ seasons at ${rep2}`, ...(teHit ? {} : { hue: G, bold: 1, keep: 1 }) },
       ].filter(x => !c || x.keep);
       let rows = yr ? mxRecompute(sec, posKey, yr) : sec.rows.slice();
       if (MX.tier !== 'All') rows = rows.filter(r => r.tier === MX.tier);
@@ -4113,7 +4107,7 @@
       const grpSpan = gk => cols.filter(x => x.grp === gk).length;
       const grpTh = (gk, t, cls) => grpSpan(gk) ? `<th colspan="${grpSpan(gk)}" class="px-2 pt-2 pb-1 text-center text-[10px] font-extrabold uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 ${cls}">${t}</th>` : '';
       let h = `<table class="w-full text-xs tabular-nums border-collapse"><thead>
-        <tr>${'<th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>'}${grpTh('hit', 'Hit rate', 'text-emerald-600 dark:text-emerald-400')}${grpTh('ceil', 'Single-season PPG ceiling', 'text-sky-600 dark:text-sky-400')}${grpTh('rep', 'Longevity &amp; repeaters', 'text-violet-600 dark:text-violet-400')}</tr>
+        <tr>${'<th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>'}${grpTh('hit', 'Hit rate', 'text-emerald-600 dark:text-emerald-400')}${grpTh('ceil', 'Single-season PPG ceiling', 'text-sky-600 dark:text-sky-400')}${grpTh('rep', 'Longevity', 'text-violet-600 dark:text-violet-400')}</tr>
         <tr class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
         <th class="px-2 py-1.5 text-left font-bold sticky left-0 bg-white dark:bg-slate-900 z-10"><button type="button" data-mxsort="name" class="cursor-pointer uppercase">Bucket${arrow('name')}</button> · <button type="button" data-mxsort="n" class="cursor-pointer uppercase">n${arrow('n')}</button></th>
         ${cols.map((x, i) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold ${c ? 'whitespace-normal sm:whitespace-nowrap' : 'whitespace-nowrap'} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="${esc(x.tip)}"><button type="button" data-mxsort="${x.k}" class="cursor-pointer uppercase ${x.line ? 'border-b-2 ' + x.line : ''}">${x.label}${arrow(x.k)}</button></th>`).join('')}
@@ -4133,7 +4127,7 @@
       });
       if (!rows.length) h += `<tr><td colspan="${cols.length + 1}" class="px-2 py-4 text-center text-slate-500">No buckets match.</td></tr>`;
       h += `</tbody></table>
-        <p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">From the owner's Hit Rates sheet, recomputed from its player rows (the same data as the bucket detail), 2006–2025 seasons. Repeater = of the players who reached the mark at least once, the share who reached it in 2+ seasons; "(2+ yrs)" columns are the same count over the whole bucket. ${MX.pos === 'WR' ? 'WR buckets on this page are the size-adjusted ones. ' : MX.pos === 'WR_RAW' ? 'Reference only: the buckets on this page use the size-adjusted WR table. ' : ''}${MX.pos === 'TE' ? 'TE hit mark is 12+, so the 12+ Repeater column is the TE Repeater %. ' : ''}Small buckets (n under 10) are leans, not rules. "—" = no players reached that mark.</p>`;
+        <p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">From the owner's Hit Rates sheet, recomputed from its player rows (the same data as the bucket detail), 2006–2025 seasons. "(2+ yrs)" and "(3+ yrs)" = the share of the bucket with that many seasons at the mark. ${MX.pos === 'WR' ? 'WR buckets on this page are the size-adjusted ones. ' : MX.pos === 'WR_RAW' ? 'Reference only: the buckets on this page use the size-adjusted WR table. ' : ''}${MX.pos === 'TE' ? 'TE hit mark is 12+, so 12+ (2+ yrs) is the TE hit in 2+ seasons. ' : ''}Small buckets (n under 10) are leans, not rules. "—" = no players reached that mark.</p>`;
       if (yr) h = `<div class="mb-2 flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Drafted ${yr.lo}–${yr.hi}</span><span class="text-[11px] text-slate-500 dark:text-slate-400">Every rate recomputed from the ${rows.reduce((a, x) => a + x.n, 0)} players drafted in that range. Small samples move a lot; check n.</span></div>` + h;
       else if (MX.pos === 'WR_RAW') h = `<p class="mb-2 text-[11px] text-slate-500 dark:text-slate-400">The draft-class filter and player search use the size-adjusted WR buckets; this reference table has no player list on this page.</p>` + h;
       out.innerHTML = h;
@@ -4272,7 +4266,7 @@
         // the same event as Hit rates, so they get no extra pair. [headline, second], over the tier's settled players
         tgt: ({ QB: ['up', 'safe'] }[p] || []).map(f => { const z = set.filter(r => r[f] != null); return z.length ? z.filter(r => r[f] === 1).length / z.length : null; }),
         rates: WRM_MARKS.map((m, i) => sh(at(i, 1))), over: [0, 1, 2, 3, 4, 5].map(i => sh(set.filter(r => (r.sc6 || [])[i] >= 1).length)),
-        b2n: set.filter(r => r.b2s != null).length, b2: C.b2m.map(t => { const b = set.filter(r => r.b2s != null); return b.length ? b.filter(r => r.b2s > t).length / b.length : null; }), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
+        b2n: set.filter(r => r.b2s != null).length, b2avg: (b => b.length ? b.reduce((a, r) => a + r.b2s, 0) / b.length : null)(set.filter(r => r.b2s != null)), b2: C.b2m.map(t => { const b = set.filter(r => r.b2s != null); return b.length ? b.filter(r => r.b2s > t).length / b.length : null; }), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
         rook: [...new Set(ROWS.filter(r => r.tier === tier && !r.rated && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, ROWS.filter(r => r.tier === tier && !r.rated && r.yr === y).length]) };
     }
     const wrmRangeTxt = t => t.max >= 100 ? `≥${t.min}%` : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`;
@@ -4307,9 +4301,9 @@
       ctl.dataset.pos = WRM.pos;
       const cb = document.getElementById('wrmCompact'); if (cb) cb.checked = WRM.compact;
       const c = WRM.compact, G = 'g', A = 'a';
-      // Same columns as the legacy bucket matrix: hit rate, single-season ceiling, longevity & repeaters
+      // Hit rate at each mark, QB's Years 1-3 pair, best two seasons (patch 110: the Repeat column is gone site-wide)
       // (Dec 10, Devon) phones (Compact): three numbers per tier, a season above the starter / hit / elite line, in place of
-      // the hit column + Repeat. Elite = the popup's line: WR 16, RB 18, TE 17, QB 24
+      // the hit column. Elite = the popup's line: WR 16, RB 18, TE 17, QB 24
       const eM = WRM.data.elite ?? (WRM.pos === 'TE' ? M.second : m2), eI = M.marks.indexOf(eM);
       const ladder = [[1, 'Starter'], [2, 'Hit'], ...(eI > 2 ? [[eI, 'Elite']] : [])].map(([i, nm]) => { const t = M.marks[i];
         return { k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `${nm} &gt;${t}`, lab: `${nm} >${t}`, tip: `${nm}: share of the tier with at least one season above ${t} ${M.unit} PPG (8+ games, regular season)`, bold: i === 2 ? 1 : 0 }; });
@@ -4319,9 +4313,7 @@
         // (PD-03) what the odds predict: a season at the headline / second mark in Years 1–3
         ...(WRM.pos === 'QB' ? [M.head, M.second] : []).map((t, i) => ({ k: 'tg' + i, g: s => s.tgt[i], grp: 'tgt', label: `${t}+${i === 0 ? ' ★' : ''}`, tip: `Share of the tier's settled players with a ${t}+ ${M.unit} PPG season in Years 1–3: the event the ${i === 0 ? 'headline' : 'second'} odds predict`, bold: i === 0 ? 1 : 0 })),
         ...M.b2m.map((t, i) => ({ k: 'b' + t, g: s => s.b2[i], f: { src: 'b2s', t, label: `Best 2-yr avg > ${t} PPG` }, grp: 'b2s', label: `>${t}`, tip: `Best two of his first three seasons, averaged, above ${t} ${M.unit} PPG (7+ games, weeks 1–17; a shorter season counts as 0). Classes through ${M.lastB2}.` })),
-        { k: 'hitRep', g: s => s.hitRep, f: { i: 1, min: 1, hl: 2, label: `seasons above ${m1} (repeaters in green)` }, grp: 'rep', label: `Repeat &gt;${m1}`, tip: `Of the players who had a hit season (above ${m1} PPG), the share who did it again in a second season`, bold: 1 },
       ];
-      const repShut = false;   // one Repeat column, always shown (the old collapsible repeater group is gone)
       const qn = normStr(WRM.q), q = WRM.q.trim().toLowerCase();
       let tiers = wrmTiers().map(t => wrmTierStats(t, lo, hi));
       const hitsOf = {};
@@ -4334,7 +4326,7 @@
       });
       const gTh = (gk, t, cls) => { const n = cols.filter(x => x.grp === gk).length; return n ? `<th colspan="${n}" class="px-2 pt-2 pb-1 text-center text-[10px] font-extrabold uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 ${cls}">${t}</th>` : ''; };
       let h = `<table class="w-full text-xs tabular-nums border-collapse"><thead>
-        <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('ceil', 'Hit rates: share with a season above, any year of his career', 'text-emerald-600 dark:text-emerald-400')}${gTh('tgt', 'What the odds predict: Years 1–3', 'text-amber-600 dark:text-amber-400')}${gTh('b2s', `Best 2 seasons avg, Years 1–3 (through ${Math.min(hi, M.lastB2)})`, 'text-sky-600 dark:text-sky-400')}${gTh('rep', 'Hit again', 'text-violet-600 dark:text-violet-400')}</tr>
+        <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('ceil', 'Hit rates: share with a season above, any year of his career', 'text-emerald-600 dark:text-emerald-400')}${gTh('tgt', 'What the odds predict: Years 1–3', 'text-amber-600 dark:text-amber-400')}${gTh('b2s', `Best 2 seasons avg, Years 1–3 (through ${Math.min(hi, M.lastB2)})`, 'text-sky-600 dark:text-sky-400')}</tr>
         <tr class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
         <th class="px-2 py-1.5 text-left font-bold sticky left-0 bg-white dark:bg-slate-900 z-10">Tier · n</th>
         ${cols.map((x, i) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold ${c ? 'whitespace-normal sm:whitespace-nowrap' : 'whitespace-nowrap'} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-200 dark:border-slate-700' : ''}"${x.lab ? ` data-lab="${esc(x.lab)}"` : ''} title="${esc(x.tip)}"><span class="${x.line ? 'border-b-2 ' + x.line : ''}">${x.label}</span></th>`).join('')}
@@ -4348,7 +4340,7 @@
             <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${WRM_CLS[s.tier]}">${wrmRangeTxt(s.t)}</span><span class="text-slate-500">${s.hits}/${s.n}</span>${s.n && s.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 players: one or two outcomes move these rates a lot">small sample</span>' : ''}${rk}</div>
             ${found.length ? `<div class="flex flex-col items-start gap-0.5 mt-1">${found.slice(0, 4).map(r => `<span class="inline-flex items-center text-[11px]"><button type="button" data-wrm-cmp="${r.idx}" class="font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer" title="Compare him">${esc(r.n)} <span class="text-slate-500">'${String(r.yr).slice(2)} · ${Math.round(r.p14)}%</span></button>${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}${found.length > 4 ? `<span class="text-[10px] text-slate-500">+${found.length - 4} more</span>` : ''}</div>` : ''}
           </td>
-          ${cols.map((x, i) => { const v = x.g(s); return `<td class="px-1.5 sm:px-2 py-1.5 text-right ${x.bold ? 'font-bold' : ''} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-100 dark:border-slate-800' : ''}" style="${wrmHeat(v)}">${x.f && v != null ? `<button type="button" data-wrm-tier="${esc(s.tier)}" data-wrm-f='${JSON.stringify(x.f)}' class="cursor-pointer hover:underline" title="Show the players behind this number">${wrmPct(v)}</button>` : wrmPct(v)}</td>`; }).join('')}${repShut ? '<td class="border-l border-slate-100 dark:border-slate-800"></td>' : ''}
+          ${cols.map((x, i) => { const v = x.g(s); return `<td class="px-1.5 sm:px-2 py-1.5 text-right ${x.bold ? 'font-bold' : ''} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-100 dark:border-slate-800' : ''}" style="${wrmHeat(v)}">${x.f && v != null ? `<button type="button" data-wrm-tier="${esc(s.tier)}" data-wrm-f='${JSON.stringify(x.f)}' class="cursor-pointer hover:underline" title="Show the players behind this number">${wrmPct(v)}</button>` : wrmPct(v)}</td>`; }).join('')}
         </tr>`;
       });
       if (!tiers.length) h += `<tr><td colspan="${cols.length + 2}" class="px-2 py-4 text-center text-slate-500">No tiers match.</td></tr>`;
@@ -4356,7 +4348,7 @@
       const listedT = WRM.rows.filter(r => !r.rated && r.tier && r.yr >= lo && r.yr <= hi).length, waitN = listed - listedT;
       const cur = WRM.data.current;
       h += `</tbody></table>
-        <p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">${scored} drafted ${PS} with 3+ NFL seasons played${listedT ? `; ${listedT} from ${newest.filter(y => y >= lo && y <= hi).join(', ')} listed in the tiers but not counted (fewer than 3 finished NFL seasons)` : ''}${waitN ? `; ${waitN} more have no tier yet (waiting for a big-board rank, listed under the chart)` : ''}. Tiers are set by the model's odds of a ${M.head}+ PPG season; the hit-rate columns = the share who actually had a season above each ${M.unit} PPG mark (nflverse, 8+ games). Each tier's average odds are in its popup. The tier bar, ${c ? 'the three columns' : 'the Repeat column'} and popups count the same seasons, so every number on this chart agrees (the legacy drawer keeps the Hit Rates sheet's counts). ${c ? `Starter / Hit / Elite = the share with a season above ${m0} / ${m1} / ${eM} PPG (the popup has the same three; untick Compact for every mark, Best 2 seasons, QB's Years 1–3 pair and Repeat).` : `Repeat = of the players who had a hit season (above ${m1} PPG), the share who had a second one.`} Odds for scored classes are out-of-sample.${cur && cur.phase === 'projected' ? ` The ${cur.season} class is graded on projected draft capital (${WRM.pos !== 'WR' && cur.source ? esc(cur.source) : 'consensus big board'}${cur.board ? `, ${esc(cur.board)}` : ''}; PROJ) and is re-graded as the board moves, then finalized after the draft.` : ''} ${wrmGradeLine(WRM.pos)} ${M.test}</p>`;
+        <p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">${scored} drafted ${PS} with 3+ NFL seasons played${listedT ? `; ${listedT} from ${newest.filter(y => y >= lo && y <= hi).join(', ')} listed in the tiers but not counted (fewer than 3 finished NFL seasons)` : ''}${waitN ? `; ${waitN} more have no tier yet (waiting for a big-board rank, listed under the chart)` : ''}. Tiers are set by the model's odds of a ${M.head}+ PPG season; the hit-rate columns = the share who actually had a season above each ${M.unit} PPG mark (nflverse, 8+ games). Each tier's average odds are in its popup. The tier bar, ${c ? 'the three columns' : 'the hit-rate columns'} and popups count the same seasons, so every number on this chart agrees (the legacy drawer keeps the Hit Rates sheet's counts). ${c ? `Starter / Hit / Elite = the share with a season above ${m0} / ${m1} / ${eM} PPG (the popup has the same three; untick Compact for every mark, Best 2 seasons and QB's Years 1–3 pair).` : ''} Odds for scored classes are out-of-sample.${cur && cur.phase === 'projected' ? ` The ${cur.season} class is graded on projected draft capital (${WRM.pos !== 'WR' && cur.source ? esc(cur.source) : 'consensus big board'}${cur.board ? `, ${esc(cur.board)}` : ''}; PROJ) and is re-graded as the board moves, then finalized after the draft.` : ''} ${wrmGradeLine(WRM.pos)} ${M.test}</p>`;
       if (filtered) h = `<div class="mb-2 flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Drafted ${lo}–${hi}</span><span class="text-[11px] text-slate-500 dark:text-slate-400">${scored ? 'Every rate recomputed for those classes. Small samples move a lot; check n.' : 'No class in this range has enough NFL seasons to score yet: tap a tier to see its players.'}</span></div>` + h;
       out.innerHTML = h;
       const cnt = document.getElementById('wrmCount'); if (cnt) cnt.textContent = `${scored} scored${listed ? ` · ${listed} not yet scored` : ''}`;
@@ -4530,8 +4522,9 @@
         <h2 id="wrmModalTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">${esc(wm.tier)}</h2>
         <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${s.n} ${POS}s with 3+ finished NFL seasons (${lo}–${Math.min(hi, wrmLastScored())})${s.n && s.n < 15 ? ' · small sample' : ''}${rook.length ? ` · ${s.rook.map(([y, n]) => `${n} in the ${y} class (not scored)`).join(', ')}` : ''}</p>`;
       const tile = (v, lbl, sub, cls) => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3"><div class="text-xl font-extrabold ${cls}">${v == null ? '—' : (v * 100).toFixed(1) + '%'}</div><div class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${lbl}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${sub}</div></div>`;
-      const tiles = tile(s.rates[1], `Hit (>${m1})`, `${s.hits} of ${s.n}`, 'text-emerald-700 dark:text-emerald-400') + tile(s.rates[0], `Season >${m0}`, 'starter level', 'text-amber-700 dark:text-amber-400') + tile(eI >= 0 ? s.over[eI] : s.rates[2], `Season >${eI >= 0 ? eM : m2}`, 'elite', 'text-sky-700 dark:text-sky-400')
-        + tile(s.hit2, `2+ seasons >${m1}`, 'of the tier', 'text-indigo-700 dark:text-indigo-400') + tile(s.hitRep, `>${m1} Repeater`, `of >${m1} hitters`, 'text-violet-700 dark:text-violet-400') + tile(s.model, 'Model odds', `average P(${M.head}+)`, 'text-slate-700 dark:text-slate-200');
+      // (Dec 10, Devon) low to high: starter level, then the hit line, then elite
+      const tiles = tile(s.rates[0], `Season >${m0}`, 'starter level', 'text-amber-700 dark:text-amber-400') + tile(s.rates[1], `Hit (>${m1})`, `${s.hits} of ${s.n}`, 'text-emerald-700 dark:text-emerald-400') + tile(eI >= 0 ? s.over[eI] : s.rates[2], `Season >${eI >= 0 ? eM : m2}`, 'elite', 'text-sky-700 dark:text-sky-400')
+        + tile(s.hit2, `2+ seasons >${m1}`, 'of the tier', 'text-indigo-700 dark:text-indigo-400') + `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3" title="Best two of his first three seasons, averaged (${M.unit} PPG; 7+ games, weeks 1–17; a shorter season counts as 0), over the tier's players with all three seasons"><div class="text-xl font-extrabold text-violet-700 dark:text-violet-400">${s.b2avg == null ? '—' : `${s.b2avg.toFixed(1)} <span class="text-xs font-bold">PPG</span>`}</div><div class="text-[11px] font-bold text-slate-700 dark:text-slate-200">Best 2 yrs avg</div><div class="text-[10px] text-slate-500 dark:text-slate-400">Years 1–3 · ${s.b2n} players</div></div>` + tile(s.model, 'Model odds', `average P(${M.head}+)`, 'text-slate-700 dark:text-slate-200');
       const scoredIn = WRM.rows.filter(r => r.tier === wm.tier && r.rated && inR(r));
       const cnt = (r, f) => f.src === 't' ? ((r.sc6 || [])[f.i] ?? 0) : wrmCounts(r)[f.i];
       const baseF = ff && ff.src === 'b2s' ? scoredIn.filter(r => r.b2s != null) : scoredIn;
@@ -4642,11 +4635,11 @@
       const rng = `P(${M.head}+) ${wrmRangeTxt(s.t)}`, rw = g.measureText(rng).width + 32;
       box(P + tw + 22, 102, rw, 46, 23, dark ? 'rgba(56,189,248,.16)' : 'rgba(2,132,199,.10)'); text(rng, P + tw + 38, 134, K.acc);
       font(600, 26); text(fit(`n = ${s.n} ${POS}s with 3+ finished NFL seasons (${L.lo}–${Math.min(L.hi, wrmLastScored())})${L.rookN ? ` · plus ${L.rookN} not scored yet` : ''}`, W - 2 * P), P, 188, K.mut);
-      const tiles = [[pct(s.rates[1]), `Hit (>${L.m1})`, `${s.hits} of ${s.n}`], [pct(s.rates[0]), `Season >${L.m0}`, 'starter level'],
+      const tiles = [[pct(s.rates[0]), `Season >${L.m0}`, 'starter level'], [pct(s.rates[1]), `Hit (>${L.m1})`, `${s.hits} of ${s.n}`],   // same order as the popup
         [pct(L.eI >= 0 ? s.over[L.eI] : s.rates[2]), `Season >${L.eI >= 0 ? L.eM : L.m2}`, 'elite'], [pct(s.model), 'Model odds', `average P(${M.head}+)`]];
       const tWd = (W - 2 * P - 3 * 16) / 4;
       tiles.forEach(([v, l, sub], i) => { const x = P + i * (tWd + 16); box(x, 214, tWd, 132, 22, K.card, K.line);
-        font(800, 42); text(v, x + 24, 268, i === 0 ? (dark ? '#34d399' : '#059669') : i === 2 ? K.acc : K.ink); font(700, 23); text(fit(l, tWd - 40), x + 24, 304, K.ink); font(500, 21); text(fit(sub, tWd - 40), x + 24, 332, K.mut); });
+        font(800, 42); text(v, x + 24, 268, i === 1 ? (dark ? '#34d399' : '#059669') : i === 2 ? K.acc : K.ink); font(700, 23); text(fit(l, tWd - 40), x + 24, 304, K.ink); font(500, 21); text(fit(sub, tWd - 40), x + 24, 332, K.mut); });
       let y = 382;
       if (L.chips.length) { font(700, 23); let x = P; L.chips.forEach(c => { const w = g.measureText(c).width + 32; box(x, y - 4, w, 42, 21, dark ? 'rgba(99,102,241,.22)' : 'rgba(99,102,241,.12)'); text(c, x + 16, y + 25, dark ? '#c7d2fe' : '#4338ca'); x += w + 10; }); y += 54; }
       font(800, 21); text(`${L.total > rows.length ? `TOP ${rows.length} OF ${L.total}` : `${L.total} PLAYER${L.total === 1 ? '' : 'S'}`} · SORTED BY ${String(L.sortLbl || 'odds').toUpperCase()}${L.dir === 1 ? ' ▲' : ' ▼'}`, P, y + 26, K.mut);
