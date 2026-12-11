@@ -394,20 +394,25 @@ def norm_name(x):
 
 def write_ppg():
     """Latest 8+ game season PPG per QB/RB/WR/TE (current season once 8 games are in, else last season).
-    PPR; TEs get +0.5 per catch (1.5 TE premium)."""
-    x = wk[wk.season >= CUR - 1].assign(tep=lambda d: d.fantasy_points_ppr + 0.5 * d.receptions)
+    PPR; TEs get +0.5 per catch (1.5 TE premium). pv = his PPG the season before that one (8+ games; left out when he
+    had no such season): the WR next-year formula's last-season input (data/age-curves.json nextYear, patch 118)."""
+    x = wk[wk.season >= CUR - 2].assign(tep=lambda d: d.fantasy_points_ppr + 0.5 * d.receptions)
     x = x[x.position.isin(["QB", "RB", "WR", "TE"])]
     g = x.groupby(["player_id", "season"]).agg(n=("player_display_name", "last"), pos=("position", "last"), gp=("week", "count"),
                                                ppr=("fantasy_points_ppr", "sum"), tep=("tep", "sum")).reset_index()
     g = g[g.gp >= 8]
     g["ppg"] = np.where(g.pos == "TE", g.tep, g.ppr) / g.gp
-    g = g.sort_values("season").groupby("player_id").tail(1)
+    prev = {(p, s): v for p, s, v in zip(g.player_id, g.season, g.ppg)}
+    g = g[g.season >= CUR - 1].sort_values("season").groupby("player_id").tail(1)
     out = {}
     for r in g.itertuples():
         k = norm_name(r.n)
         if k in out and out[k]["ppg"] >= r.ppg:
             continue
         out[k] = {"pos": r.pos, "ppg": round(float(r.ppg), 1), "gp": int(r.gp), "s": int(r.season)}
+        pv = prev.get((r.player_id, r.season - 1))
+        if pv is not None:
+            out[k]["pv"] = round(float(pv), 1)
     path = f"{SITE}/ppg.json"
     new = json.dumps({"season": CUR, "players": out}, separators=(",", ":"), sort_keys=True)
     try:
