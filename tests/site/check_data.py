@@ -2,8 +2,21 @@
 FAIL: a JSON file in data/ (or ktc.json) that doesn't parse; pick-odds rows that don't add to 100 or have the hit share
 above starter-or-better; Year 2-3 odds outside 0-100 or a hit odds above the starter odds; the current season's stats
 file missing. NOTE: Sleeper's "Player Invalid" placeholder still in the trade-log names (the crawler rewrites it).
+Patch 119 adds:
+  Freshness (a stalled updater turns the daily run red). Each file's own timestamp or date key, never file times (a
+  checkout stamps every file "now"). Year round: ktc.json, ktc-history.json, fc-history.json, data/fc/manifest.json
+  (and no format marked stale or failed) and data/depth-chart.json within 48 hours; data/trades/index.json within 72;
+  data/board-consensus.json within 10 days. In season only (Sep-Jan and the current stats file not final, so it goes
+  quiet after Week 18 by itself): data/proj.json and data/streamers.json within 8 days; the latest Weekly Report
+  edition, ppg.json, the current stats file and the newest data/pred-log file within 10; data/rookie-y2.json no more
+  than one week behind the stats file. SKIP_FRESH=1 skips freshness (local runs on old copies).
+  Integrity: prospect model files (rows, the current class, tier names, odds 0-100 and in order, settled rows' six
+  season counts); best-two-seasons models (all four positions, matching lengths, sd above 0, values 0-35); Year 2-3
+  (four positions, tiers, projected best 0-40); weekly projections and streamers (counts, ranges, kickoff times in
+  season); the age table, the WR next-year formula and ppg.json's last-season PPG.
 Usage: python3 tests/site/check_data.py [repo root]"""
-import json, os, sys
+import json, math, os, sys
+from datetime import datetime, timezone
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 fails, notes, passes = [], [], []
@@ -75,6 +88,234 @@ try:
         notes.append(("trade-log names", f"{len(inv)} 'Player Invalid' entries (the page shows them as Unknown player; the crawler rewrites them on its next run)"))
 except Exception:  # noqa: BLE001
     pass
+
+# ---------------------------------------------------------------- patch 119: freshness
+NOW = datetime.now(timezone.utc)
+fin = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def ts(v):
+    """a file's own time: ISO with or without seconds / a trailing Z, or a bare date (read as midnight UTC)"""
+    v = str(v).strip().replace("Z", "+00:00")
+    d = datetime.fromisoformat(v) if "T" in v else datetime.fromisoformat(v + "T00:00:00+00:00")
+    return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+
+
+def hours(v):
+    return (NOW - ts(v)).total_seconds() / 3600
+
+
+def date_age(v):
+    """whole days since a date key (today = 0), for files keyed by day"""
+    return (NOW.date() - ts(v).date()).days
+
+
+fresh_ok, fresh_bad = [], []
+
+
+def fresh(name, when, limit_h, kind="hours"):
+    try:
+        if when is None:
+            fresh_bad.append((name, "no timestamp in the file"))
+            return
+        age = hours(when) if kind == "hours" else date_age(when)
+        lim = limit_h if kind == "hours" else limit_h / 24
+        if age > lim:
+            fresh_bad.append((name, f"last updated {when} ({age:.0f} {'hours' if kind == 'hours' else 'days'} ago; limit {lim:.0f})"))
+        else:
+            fresh_ok.append(f"{name} {age:.0f}{'h' if kind == 'hours' else 'd'}")
+    except Exception as e:  # noqa: BLE001
+        fresh_bad.append((name, f"unreadable time {when!r}: {str(e)[:80]}"))
+
+
+try:
+    CUR = load("data/stats/index.json").get("current")
+    STATS = load(f"data/stats/{CUR}.json")
+except Exception:  # noqa: BLE001
+    CUR, STATS = None, {}
+IN_SEASON = NOW.month in (9, 10, 11, 12, 1) and bool(STATS) and not STATS.get("final")
+
+if os.environ.get("SKIP_FRESH") == "1":
+    notes.append(("freshness", "skipped (SKIP_FRESH=1)"))
+else:
+    try:
+        k = load("ktc.json")
+        fresh("ktc.json", k.get("updatedAt"), 48)
+        if len(k.get("players") or []) < 300:
+            fails.append(("ktc.json", f"only {len(k.get('players') or [])} players (expected 300+)"))
+        kh = load("ktc-history.json")
+        fresh("ktc-history.json", kh.get("updatedAt"), 48)
+        fresh("ktc-history.json newest day", max(kh.get("days") or {"1970-01-01": 0}), 48, "days")
+        fh = load("fc-history.json")
+        fresh("fc-history.json", fh.get("updatedAt"), 48)
+        fresh("fc-history.json newest day", max(fh.get("days") or {"1970-01-01": 0}), 48, "days")
+        mf = load("data/fc/manifest.json")
+        fresh("FantasyCalc cache", mf.get("updated"), 48)
+        st = sorted(n for n, v in (mf.get("files") or {}).items() if isinstance(v, dict) and v.get("stale"))
+        if st or mf.get("failed"):
+            fails.append(("FantasyCalc cache", f"formats kept from an earlier day (stale): {', '.join(st) or 'none'}; failed today: {', '.join(map(str, mf.get('failed') or [])) or 'none'}"))
+        fresh("depth chart", load("data/depth-chart.json").get("updatedAt"), 48)
+        fresh("trade log", load("data/trades/index.json").get("updated"), 72)
+        fresh("rookie big board", load("data/board-consensus.json").get("fetched"), 240)
+    except Exception as e:  # noqa: BLE001
+        fails.append(("freshness (daily files)", str(e)[:160]))
+    if IN_SEASON:
+        try:
+            fresh("weekly projections", load("data/proj.json").get("built"), 8 * 24)
+            fresh("streamers", load("data/streamers.json").get("built"), 8 * 24)
+            eds = (load("data/reports/index.json").get("editions") or [])
+            if eds:
+                last = max(eds, key=lambda e: (e.get("season", 0), e.get("week", 0)))
+                fresh(f"Weekly Report ({last.get('file')})", load(f"data/reports/{last['file']}").get("built"), 10 * 24)
+            else:
+                fresh_bad.append(("Weekly Report", "no editions listed"))
+            fresh("ppg.json", load("ppg.json").get("built"), 10 * 24)
+            fresh(f"stats {CUR}", STATS.get("built"), 10 * 24, "days")
+            pl = sorted(f for f in os.listdir(os.path.join(ROOT, "data/pred-log")) if f[:4].isdigit() and f.endswith(".json"))
+            fresh("prediction log", pl[-1][:10] if pl else None, 10 * 24, "days")
+            y2 = load("data/rookie-y2.json")
+            lag = (STATS.get("weeks") or 0) - (y2.get("through") or 0)
+            if lag >= 2:
+                fresh_bad.append(("Year 2-3 odds", f"through Week {y2.get('through')}, the stats file has {STATS.get('weeks')} weeks"))
+            else:
+                fresh_ok.append(f"Year 2-3 through Week {y2.get('through')} of {STATS.get('weeks')}")
+        except Exception as e:  # noqa: BLE001
+            fails.append(("freshness (weekly files)", str(e)[:160]))
+    else:
+        notes.append(("freshness", "weekly in-season files not checked (offseason, or the current stats file is final)"))
+    fails.extend((f"stale: {a}", b) for a, b in fresh_bad)
+    if fresh_ok:
+        passes.append("fresh: " + ", ".join(fresh_ok))
+
+# ---------------------------------------------------------------- patch 119: model and data integrity
+# prospect models: rows, the current class, tier names, odds 0-100 and in order, settled rows' six season counts
+try:
+    badr, tot = [], 0
+    ODDS = {"wr": ("p14", "p12"), "rb": ("ph", "p2"), "te": ("ph", "p2"), "qb": ("ph", "p2", "pe")}
+    for pos, keys in ODDS.items():
+        d = load(f"data/predraft-{pos}.json")
+        F, rows = d.get("fields") or [], d.get("rows") or []
+        if not rows:
+            badr.append(f"{pos}: no rows"); continue
+        R = [dict(zip(F, r)) for r in rows]; tot += len(R)
+        names = {t.get("name") for t in d.get("tiers") or []}
+        cs = (d.get("current") or {}).get("season")
+        if not any(r.get("yr") == cs for r in R):
+            badr.append(f"{pos}: no rows for the current class {cs}")
+        for r in R:
+            who = f"{pos} {r.get('n')} {r.get('yr')}"
+            if r.get("tier") is not None and r["tier"] not in names:
+                badr.append(f"{who}: tier {r['tier']!r} not in the file's tiers")
+            for kk in keys:
+                v = r.get(kk)
+                if v is not None and not (fin(v) and 0 <= v <= 100):
+                    badr.append(f"{who}: {kk} {v}")
+            g = lambda kk: r.get(kk) if fin(r.get(kk)) else None
+            if pos == "wr" and g("p14") is not None and g("p12") is not None and g("p14") > g("p12") + 0.1:
+                badr.append(f"{who}: 14+ {g('p14')} above 12+ {g('p12')}")
+            if pos == "rb" and g("ph") is not None and g("p2") is not None and g("ph") > g("p2") + 0.1:
+                badr.append(f"{who}: 15+ {g('ph')} above 12+ {g('p2')}")
+            if pos == "te" and g("ph") is not None and g("p2") is not None and g("p2") > g("ph") + 0.1:
+                badr.append(f"{who}: 17+ {g('p2')} above 12+ {g('ph')}")
+            if pos == "qb" and g("ph") is not None and ((g("p2") is not None and g("ph") > g("p2") + 0.1) or (g("pe") is not None and g("pe") > g("ph") + 0.1)):
+                badr.append(f"{who}: 20+ {g('ph')} out of order with 16+ {g('p2')} / 24+ {g('pe')}")
+            if r.get("oof") == 1:
+                sc = r.get("sc6")
+                if not (isinstance(sc, list) and len(sc) == 6 and all(isinstance(x, int) and not isinstance(x, bool) and x >= 0 for x in sc)):
+                    badr.append(f"{who}: settled row's season counts {sc}")
+    (fails.append(("prospect models", f"{len(badr)} problem(s): " + "; ".join(badr[:4]))) if badr else passes.append(f"prospect models: rows, current class, tiers, odds 0-100 and in order, season counts ({tot} rows)"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("prospect models", str(e)[:160]))
+
+# best two seasons: four positions; coefficient lists the same length as cols; sd above 0; values 0-35
+try:
+    b2 = load("data/predraft-b2s.json"); badr = []; tot = 0
+    for pos in ("WR", "RB", "TE", "QB"):
+        v = (b2.get("pos") or {}).get(pos)
+        if not v or not v.get("rows"):
+            badr.append(f"{pos}: missing or no rows"); continue
+        m = v.get("model") or {}
+        ls = [len(v.get("cols") or [])] + [len(m.get(kk) or []) for kk in ("coef", "mu", "sd", "impute")]
+        if len(set(ls)) != 1 or not ls[0]:
+            badr.append(f"{pos}: cols / coef / mu / sd / impute lengths {ls}")
+        if any(not (fin(x) and x > 0) for x in m.get("sd") or []):
+            badr.append(f"{pos}: sd {m.get('sd')}")
+        for kk in ("coef", "mu", "impute"):   # (Gemini) json.load accepts NaN
+            if any(not fin(x) for x in m.get(kk) or []):
+                badr.append(f"{pos}: {kk} {m.get(kk)}")
+        if not fin(m.get("intercept")):
+            badr.append(f"{pos}: intercept {m.get('intercept')}")
+        for r in v["rows"]:
+            tot += 1
+            if r[-1] is not None and not (fin(r[-1]) and 0 <= r[-1] <= 35):
+                badr.append(f"{pos} {r[0]} {r[1]}: {r[-1]}")
+    (fails.append(("best two seasons", "; ".join(badr[:4]))) if badr else passes.append(f"best-two-seasons models: four positions, lengths match, sd above 0, values 0-35 ({tot} rows)"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("best two seasons", str(e)[:160]))
+
+# Year 2-3: four positions, tiers, projected best 0-40 (odds are section 3)
+try:
+    y2 = load("data/rookie-y2.json"); badr = []
+    miss = [p for p in ("WR", "RB", "TE", "QB") if p not in (y2.get("pos") or {})]
+    if miss:
+        badr.append(f"positions missing: {', '.join(miss)}")
+    if not y2.get("tiers"):
+        badr.append("no tiers")
+    for pos, d in (y2.get("pos") or {}).items():
+        for r in d.get("players") or []:
+            pj = r.get("proj")
+            if pj is not None and not (fin(pj) and 0 <= pj <= 40):
+                badr.append(f"{pos} {r.get('n')}: proj {pj}")
+    (fails.append(("Year 2-3 file", "; ".join(badr[:4]))) if badr else passes.append("Year 2-3 file: four positions, tiers, projected best 0-40"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("Year 2-3 file", str(e)[:160]))
+
+# weekly projections and streamers. No "6-pt TD >= 4-pt TD" rule for QBs: the 6-pt format here also takes -4 an
+# interception (against -2) and the two numbers are separate fits, so a QB can project lower at 6 points.
+try:
+    pj = load("data/proj.json"); badr = []
+    P, T = pj.get("p") or {}, pj.get("teams") or []
+    if T and len(P) < 9 * len(T):
+        badr.append(f"{len(P)} players for {len(T)} teams (expected 9+ a team)")
+    for sid, o in P.items():
+        if not isinstance(o, list) or not o:
+            badr.append(f"{sid}: {o}"); continue
+        if o[0] is not None and not (fin(o[0]) and 0 <= o[0] <= 60):
+            badr.append(f"{sid}: {o[0]}")
+        if len(o) > 1 and o[1] is not None and not (fin(o[1]) and -10 <= o[1] <= 60):
+            badr.append(f"{sid}: 6-pt {o[1]}")
+    sm = load("data/streamers.json"); C = sm.get("cols") or []
+    oi = C.index("odds") if "odds" in C else None
+    for r in sm.get("rows") or []:
+        if oi is not None and r[oi] is not None and not (fin(r[oi]) and 0 <= r[oi] <= 100):
+            badr.append(f"streamer {r[1] if len(r) > 1 else r}: odds {r[oi]}")
+    if IN_SEASON and not sm.get("ko"):
+        badr.append("streamers: no kickoff times in season")
+    (fails.append(("projections / streamers", "; ".join(badr[:4]))) if badr else passes.append(f"projections and streamers in range ({len(P)} projections, {len(sm.get('rows') or [])} streamers)"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("projections / streamers", str(e)[:160]))
+
+# age table, WR next-year formula, ppg.json's last-season PPG (patch 118)
+try:
+    ac = load("data/age-curves.json"); badr = []
+    for pos, t in ((ac.get("sell") or {}).get("table") or {}).items():
+        for side in ("top", "bot"):
+            for c in t.get(side) or []:
+                if not (isinstance(c, list) and len(c) == 2 and all(isinstance(x, int) and not isinstance(x, bool) for x in c) and c[1] > 0 and 0 <= c[0] <= c[1]):
+                    badr.append(f"sell {pos} {side} {c}")
+    M = (ac.get("nextYear") or {}).get("WR") or {}
+    miss = [kk for kk in ("intercept", "ppg", "age", "prev", "noprev", "prevMean") if not fin(M.get(kk))]
+    if miss:
+        badr.append(f"nextYear.WR missing or not a number: {', '.join(miss)}")
+    pp = load("ppg.json").get("players") or {}
+    npv = sum(1 for v in pp.values() if fin(v.get("pv")))
+    if len(pp) < 200:
+        badr.append(f"ppg.json has {len(pp)} players (expected 200+)")
+    if npv * 2 < len(pp):
+        badr.append(f"ppg.json: last-season PPG on {npv} of {len(pp)} players (expected half or more)")
+    (fails.append(("age table / next-year / ppg", "; ".join(badr[:4]))) if badr else passes.append(f"age table cells, WR next-year formula, ppg.json ({len(pp)} players, {npv} with last season)"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("age table / next-year / ppg", str(e)[:160]))
 
 md = [f"## Data checks: {f'{len(fails)} failed' if fails else 'all passed'}", ""]
 if fails:
