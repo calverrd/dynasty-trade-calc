@@ -192,6 +192,9 @@ def main():
     V = G.get("value") or {}
     if V.get("unit") != "ktc": V = {}   # (Dec 10) older records were in DynastyProcess units; say nothing rather than overstate
     for v in [abs(V[k]) for k in V if isinstance(V[k], (int, float))] + re.findall(r"\d+", str(V.get("seasons", ""))): C.used.add(str(v))
+    # (Dec 11) the site writes year ranges with an en dash ("2016–2025"); the edition stores them with a hyphen
+    G = dict(G, seasons=re.sub(r"(\d{4})-(\d{4})", "\\1–\\2", str(G.get("seasons", "2016-2025"))))
+    if V: V = dict(V, seasons=re.sub(r"(\d{4})-(\d{4})", "\\1–\\2", str(V.get("seasons", ""))))
 
     # (Dec 8, patch 61) what a riser's newest game says (build_report.py newest_game; GRADED late). Older editions have no "late".
     L = G.get("late") or {}
