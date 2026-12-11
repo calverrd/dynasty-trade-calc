@@ -356,6 +356,54 @@ different filter, and it silently looks like a worse model rather than a wrong t
   numbers toward its betting line, runners and passing game separately, half strength (miss 4.585 -> 4.568, 4 of 4
   seasons; start/sit 57.0 -> 57.4%); P-01: the blend's gap is in PPR points, so non-full-PPR leagues are off (standard:
   worse than Sleeper alone); fix needs our projected catches in proj.json. Neither built yet (scripts not received).
+- **Sleeper archive QB scale, QB Year 2-3 penalty, young BUY graded, Projections fixes (Dec 11, patch 114).**
+  Fable briefs 30, 35, 36 and 28 (start). R30-01: the archived 2022-2025 QB totals count a projected interception +2
+  (2026: -1); sleeper_archive.py now scores each QB row from its own stat line at Sleeper's default and stores pass_int
+  (Fable's sample: 2026 rows unchanged 52/52, 2022-25 rows drop by 3 x INT for 109/112, avg 2.36). The archive files
+  change only when the Archive Sleeper projections workflow is re-run; then re-run the QB rows of sbt_blend.py and the
+  weight fit (see the correction under "Streamers on the real blend"). Matchup divisors kept (Fable brief 30 part 2:
+  10.0 / 10.1 / 10.1 on the blend, under a point of win chance from 9.6 / 9.6 / 9.8). R30-02: projOf's 4-point branch
+  takes Sleeper's side of the QB gap as pts_ppr - pass_int (our PPR counts INT -2, the stored total -1; the QB blend ran
+  0.6 x projected INT low, about 0.4; no saved league uses that branch). Brief 35: y2_model.py fits QBs at C = 0.03
+  (others 0.3): season-end bands 55.6 / 50.0 / 12.5 / 28.6% (18 / 24 / 8 / 7 QBs), as Fable's; re-run on the Dec 9 data
+  copy, Mendoza 21.7 -> 25.0, Nix 66.3 -> 62.7, Ward 60.4 -> 63.1, max move 3.6, WR / RB / TE unchanged; the scheduled
+  refresh rewrites data/rookie-y2.json. Card and Rookies QB text: 6 of 18 past QBs with 6-10 rookie games reached 20+
+  (odds said about 15%). Brief 36: the young R:BUY passed its pre-registered test (2021-24, point-in-time odds: 62%
+  right [54, 69], edge +6.6 [+2.4, +10.4], n 130 / 51 players; 75% once each; without the odds check 45%), so the "?"
+  and "Untested" line are gone and STRAT_TRACK.live carries the record with its own seasons. R28-01: Projections ranks
+  ("#" and QB14) are counted before the search. R28-02: a blank Ours has a tooltip. R28-03: Scout -> Waivers' Trending sort
+  only re-orders value-list free agents in Sleeper's most-added feed (often none in a deep league); a note beside the
+  button now says how many are trending, none, or that the feed didn't load. Open (owner's call): brief 36 (c), the
+  injury BUY gate (patch 112) removes buys that worked at 6 months (86% right, 7 players) and helps only at 12 months
+  (35% vs 86% on 8 vs 4 players); Fable calls it the owner's call on the horizon. Brief 36 (d): if patch 113's 25%
+  redraft cut behaves like "beyond CAP" rather than "unranked", 42% of C:SELL injury players play again that season;
+  untestable (no redraft archive). Brief 30 part 3 (division-league odds) needs the playoff engine exposed as a pure
+  function; not built.
+- **Pick odds on the site's marks, strategy-tag rework, Auto fit on uneven trades (Dec 11, patch 113).** Fable brief 31
+  R31-01 / R31-02 and brief 33 item 4; Devon chose "rebuild on site marks". scripts/build_pick_odds.py: Hit = QB 20+
+  (6-point TDs), WR 14+, RB 15+, TE 12+ (1.5 a catch); Starter only = QB 16+ (both formats; QB_START_1QB gone), WR / RB
+  12+, TE 10+; Hit pooled so it never rises later (both tables); both tables written to data/pick-odds.json ("sf",
+  "oneQb"); the Nov table on its old marks kept as audit.sfNov2026. Superflex now 83/54/54/33/28/16/6/5 Hit (1-4 ...
+  49+); 1QB 75/61/47/41/26/15/8/4. index.html loads d.sf (fallback copy of the same rows), and every label says Hit /
+  Starter only / Bust (Chart graph and fold, pick card, pick badge "X% hit · Y% bust", compact pick view, Draft Board
+  bars and key, glossary, About). Picks' young odds (youngOdds, Young core, Trade Finder pickYoungScore) read the Hit
+  share, so they now sit on the same mark as players' Year 2-3 odds (they were the old "elite" share: higher now, e.g.
+  1-4 83% vs 56%). The fold says "within about five seasons" (best season so far; Fable: close to a Years 1-5 window).
+  Not pick odds, not changed: the rookie trackers' own "hit 12+ (elite)" summary lines.
+  Strategy tags (2020-25 backtest cuts, scripts/backtests/strategy_tags/; trimmed rules): injury tags only when out for
+  the season = on IR and FantasyCalc redraft value under 25% of the median of the top CAP redraft values at his
+  position (the test's stand-in was "no rest-of-season rank"); Love (77%), Adams (113%), Montgomery (37%) now go
+  through the normal rules. rsell_gap: WR / TE 28+, no QBs (as built 53% right, 48% once each; 26-28 44%, QBs 44%;
+  28+ no QBs 61%, 57% once each, edge -10.7% [-14.4, -7.1], n 345; the cut is partly in-sample, STRAT_INSAMPLE).
+  rbuy_ir: 69% at 6 months, 55% at 12 (edge about 0), so its reason and track line call it a short flip. Fine as is:
+  cbuy_gap 67%, csell_gap 72% (every Years bucket and week), rsell_age 73%, rsell_gate 70%, dsell 71%. Untested here:
+  the model-backed young buy (graded in patch 114 from Fable brief 36).
+  R31-03: calibrateAdj fits on uneven trades only (a 1-for-1 can only vote for "off"); with none, no fit (source
+  default). The readout says the gaps are the uneven trades'. Stud premium for 24-team leagues: unchanged (Fable: keep).
+  Gemini's patch 112 nit: tdg_sums skips a target at or below 0.
+  Gemini's patch 113 review, folded in before the push (Dec 11): Draft Board's hitOf is the Hit column alone (it still
+  added Elite + Starter from the old marks, so a 1-4 pick read 89% hit next to an 83% bar); calibrateAdj works out the
+  source comparison before the uneven-trade check, so a league whose recent trades are all even still sees it.
 - **Top-down on the blend, graded only + rebuilder injury BUY gate (Dec 11, patch 112).** scripts/proj/scorecard.py
   now grades Fable's lab form live as top_down_blend_test: the page's number (blend, or the one source that has him)
   scaled toward a betting-line target per team and group (run = RBs, pass = QB / WR / TE), target = a + b x implied
@@ -488,6 +536,17 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Projections score Sleeper's stat line in league scoring, so only snapshot tools (Streamers, scorecard) carry it.
   Candidate, not done: score the snapshot's Sleeper number from its stat line. Least-squares blend weights on these
   seasons came out QB 0.70, RB 0.30, WR 0.42, TE 0.64 (the shipped weights are a standing decision; not changed).
+  **Correction (Dec 11, patch 114, Fable R30-01): the archive was NOT on the live scale for QBs.** In 2022-2025 the
+  stored pts_ppr counts a projected interception as +2 (from Week 5 of 2022 on; earlier 2022 weeks fit neither +2 nor
+  -1); every 2026 week counts -1. Checked on Sleeper's raw JSON for 14 weeks of 2022-2025 and 6 of 2026. So the
+  archive's QB number ran about 2.4 above the live scale, and Sleeper's real lean on QBs is about +0.15. On the live
+  scale Fable's QB weight curve is flat with its low at 0.45 (shipped 0.6, 0.01 off the bottom); the matchup divisors
+  fit 10.0 / 10.1 / 10.1 on the blend (shipped 9.6 / 9.6 / 9.8, within a point of win chance: kept). sleeper_archive.py
+  now scores every QB row from its own stat line at Sleeper's default (interception -1) and stores pass_int. Until
+  the Archive Sleeper projections workflow is re-run, the QB rows of anything fit or graded on the archive (this
+  bullet's QB band and least-squares weight, the projections lab's QB lines) are on the wrong scale; re-run them
+  after. The live snapshot is left alone (Fable: its +0.72 against nflverse is the normal rule difference, and the
+  blend there already runs a little low).
 - **Prediction log (Dec 10, patch 101; graded later).** `pred-log.yml` freezes each Tuesday night what the site said
   before that week's games, in data/pred-log/<date>.json (leagues L1..L4 with their format; rosters by number; no
   names or ids; playoff rows are roster number and odds only, Fable R22-07). How to grade each part, once there are
@@ -524,7 +583,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   numbers all matched; R20-01 (the xFP view's "PPG" is before bonuses) fixed in patch 100. Items 1c–3d are still open
   for a later pass.
 - **Strategy call (Dec 10, Devon).** The untested rebuilder rule shows as "R:BUY?" with an "Untested" line in its
-  reason; the chart's note explains the time frames (C: this season's points, R: about a year of trade value, Scout's
+  reason (both removed Dec 11, patch 114, once Fable brief 36 graded it); the chart's note explains the time frames (C: this season's points, R: about a year of trade value, Scout's
   cards 6 weeks to 6 months).
 - **Pace and pass-rate inputs: not added (Fable's lab, re-run here Dec 10).** scripts/backtests/proj_topdown/pace.py:
   4.729 → 4.736 with all 11 inputs (0 of 5 seasons better); no gain on top of the top-down step. Neutral-script pace
@@ -574,8 +633,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   "starter odds" are called top-24 / top-12 odds on the page (the code keeps starter_odds). The two age tables are
   labelled value (AGE_2Y) and points (data/age-curves.json, Team timeline only). Draft Board rail prints the hit mark.
   Next (patch 99, Devon Dec 10): pick-odds columns Hit / Starter only / Bust; TE hit 12+ and a 10+ starter mark
-  (kept); QB starter 16+ in every format (QB_START_1QB goes); elite to Devon's ladder: QB 24+, RB 18+, WR 16+ (elite+
-  18+), TE 15+ (elite+ 17+, 1.5 a catch), where elite shows. Devon's tracking: bust under the starter mark (TE under 12
+  (kept); QB starter 16+ in every format (QB_START_1QB goes) [both done in patch 113, Dec 11]; elite to Devon's ladder:
+  QB 24+, RB 18+, WR 16+ (elite+ 18+), TE 15+ (elite+ 17+, 1.5 a catch), where elite shows [still open]. Devon's tracking: bust under the starter mark (TE under 12
   in his own sheet; the site keeps a 10+ TE starter).
 
 - **Schedule Edge: the betting line and the points edge (Dec 10, patch 96; Fable's lab, re-run here, Devon and

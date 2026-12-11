@@ -40,7 +40,7 @@
     .dark .lg-heat { background: rgba(var(--hc), 0.34); color: #f3f4f6; }
     /* ---- New look (Dec 8, Gemini's Models design, page 3 of 4). Only under html.nl (newlook.js); Classic unchanged.
        "Your next pick" leads; phones get a team select instead of the chip wall and a Board | Best available switch;
-       the Elite / Starter / Bust bar is green / yellow / red with its numbers on it, plus Elite + Starter = hit. ---- */
+       the Hit / Starter only / Bust bar is green / yellow / red with its numbers on it (the site's marks since Dec 11). ---- */
     html.nl body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
     html.nl main { display: flex; flex-direction: column; gap: .75rem; }
     html.nl main > * { margin-top: 0 !important; }
@@ -233,13 +233,13 @@
 
     // ---------- pick values, odds and order modes (Nov 30) ----------
     // CTX.pk from the hub: { year, N, val: { round: [_, value of pick 1 … N in the round] } (active value source; lottery
-    // picks at their own slot's value), odds: [[first, last overall pick, Elite, Starter, Bust]], lot: { n, chips, dist } }.
+    // picks at their own slot's value), odds: [[first, last overall pick, Hit, Starter only, Bust]], lot: { n, chips, dist } }.
     // Modes (projected board only): Projected = the hub's order, lottery slots averaged over where they can land;
     // Lottery = one simulated draw with the real chips; What-if = tap two teams to swap slots. Picks move with their
     // original team; nothing leaves this browser tab.
     const ORD = { mode: 'proj', lotOrder: null, wiOrder: null, swapSel: null, key: '', rd: 'ALL' };
     const fmtK = v => v >= 9950 ? (v / 1000).toFixed(0) + 'k' : v >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v || 0));
-    const to100 = o => o ? [o[0], o[1], Math.max(0, 100 - o[0] - o[1])] : o;   // Elite / Starter rounded, Bust = the rest
+    const to100 = o => o ? [o[0], o[1], Math.max(0, 100 - o[0] - o[1])] : o;   // Hit / Starter only rounded, Bust = the rest
     function oddsAt(no) { const T = CTX.pk && CTX.pk.odds; const r = T && T.find(x => no >= x[0] && no <= x[1]); return r ? to100([r[2], r[3], r[4]]) : null; }
     function cellStats(M, c) {
       const pk = CTX.pk;
@@ -264,17 +264,17 @@
       const H = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];
       return ` style="--hc:${H[i].map((c, k) => Math.round(c + (H[i + 1][k] - c) * f)).join(',')}"`;
     }
-    const esbBar = o => o ? `<div class="flex h-[3px] rounded-sm overflow-hidden mt-0.5" title="Elite ${o[0]}% · Starter ${o[1]}% · Bust ${o[2]}%"><div class="bg-emerald-500" style="width:${o[0]}%"></div><div class="bg-amber-400" style="width:${o[1]}%"></div><div class="bg-rose-500" style="width:${o[2]}%"></div></div>` : '';
+    const esbBar = o => o ? `<div class="flex h-[3px] rounded-sm overflow-hidden mt-0.5" title="Hit ${o[0]}% · Starter only ${o[1]}% · Bust ${o[2]}%"><div class="bg-emerald-500" style="width:${o[0]}%"></div><div class="bg-amber-400" style="width:${o[1]}%"></div><div class="bg-rose-500" style="width:${o[2]}%"></div></div>` : '';
     // ---------- New look (Dec 8, Gemini's Models design; the html.nl CSS above). Classic never reaches any of this. ----------
     const NLON = () => document.documentElement.classList.contains('nl');
     const NLX = { sub: null, all: false, lastNl: null, team: '', key: '' };
     // prospect-model tier colours, as on the Prospects tab (Blue Chip blue, Cornerstone green)
     const TIER_CLS = { 'Blue Chip': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Cornerstone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', Contributor: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Upside: 'bg-amber-500/20 text-amber-700 dark:text-amber-300', Longshot: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
     const tierChip = t => TIER_CLS[t] ? `<span class="db-tag ${TIER_CLS[t]}">${esc(t)}</span>` : '';
-    // the Elite / Starter / Bust bar with its numbers on the segments (a segment too thin for its number leaves it to the
+    // the Hit / Starter only / Bust bar with its numbers on the segments (a segment too thin for its number leaves it to the
     // tooltip and the legend); sm = the desktop grid cell
-    const esbNl = (o, sm) => o ? `<div class="db-esb${sm ? ' db-sm' : ''}" role="img" aria-label="Elite ${o[0]}%, Starter ${o[1]}%, Bust ${o[2]}%" title="Elite ${o[0]}% · Starter ${o[1]}% · Bust ${o[2]}%">${[[o[0], 'e'], [o[1], 's'], [o[2], 'b']].map(([v, k]) => v > 0 ? `<i class="db-${k}" style="width:${v}%">${v >= (sm ? 22 : 12) ? v + (sm ? '' : '%') : ''}</i>` : '').join('')}</div>` : '';
-    const hitOf = o => o[0] + o[1];
+    const esbNl = (o, sm) => o ? `<div class="db-esb${sm ? ' db-sm' : ''}" role="img" aria-label="Hit ${o[0]}%, Starter only ${o[1]}%, Bust ${o[2]}%" title="Hit ${o[0]}% · Starter only ${o[1]}% · Bust ${o[2]}%">${[[o[0], 'e'], [o[1], 's'], [o[2], 'b']].map(([v, k]) => v > 0 ? `<i class="db-${k}" style="width:${v}%">${v >= (sm ? 22 : 12) ? v + (sm ? '' : '%') : ''}</i>` : '').join('')}</div>` : '';
+    const hitOf = o => o[0];   // (Dec 11, patch 113 review) Hit is its own column now; it was Elite + Starter on the old marks
     const posTag = pos => POS[pos] ? `<span class="db-tag ${POS[pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[pos].txt}">${pos}</span>` : '';
     function dbNlOff() {
       ['dbNlSub', 'dbNlTeam', 'dbNlKey'].forEach(id => document.getElementById(id)?.remove());
@@ -306,9 +306,9 @@
       if (!x.odds) { key?.remove(); NLX.key = ''; return; }
       if (!key) { key = document.createElement('details'); key.id = 'dbNlKey'; $('#board').before(key); }
       const q1 = CTX.pk && CTX.pk.oddsLabel === '1QB', lot = !M.d && CTX.pk && CTX.pk.lot && ORD.mode === 'proj';
-      const kh = `<summary><span><span class="sw db-e"></span>Elite</span><span><span class="sw db-s"></span>Starter</span><span><span class="sw db-b"></span>Bust</span><b>Hit = Elite + Starter</b><span class="ml-auto font-semibold text-sky-700 dark:text-sky-400">What's this? ▾</span></summary>
+      const kh = `<summary><span><span class="sw db-e"></span>Hit</span><span><span class="sw db-s"></span>Starter only</span><span><span class="sw db-b"></span>Bust</span><span class="ml-auto font-semibold text-sky-700 dark:text-sky-400">What's this? ▾</span></summary>
         <p>Each open pick's bar is what rookies taken at that spot went on to do: QBs, RBs, WRs and TEs from the 2015–23 classes${CTX.pk && CTX.pk.thru ? `, seasons through ${CTX.pk.thru} (so the 2023 class has had ${CTX.pk.thru - 2022} seasons to hit and the 2015 class ${CTX.pk.thru - 2014})` : ''}, in a ${q1 ? '1QB' : 'superflex'} rookie draft order (the hub's pick-odds table; the same odds show under picks in the trade calculator).</p>
-        <p><b>Elite</b>: a season of QB 20+, RB 15+, WR 14+ or TE 17+ PPG (8+ games; PPR, TE +0.5 per catch). <b>Starter</b>: QB ${q1 ? 18 : 16}+, RB / WR / TE 12+. <b>Bust</b>: neither. <b>Hit</b> = Elite + Starter.</p>
+        <p><b>Hit</b>: a season of QB 20+, RB 15+, WR 14+ or TE 12+ PPG (8+ games; PPR, TEs +0.5 a catch, QBs 6 points a passing TD), the same marks as each prospect's "% hit". <b>Starter only</b>: QB 16+, RB / WR 12+, TE 10+, short of Hit. <b>Bust</b>: neither. It's each player's best season so far, so read it as "within about five seasons".</p>
         <p>The coloured chip is the pick's trade value (${esc(VALUE_LABEL || 'active source')}), red to green across the open picks.${lot ? ' ~ = averaged over where the lottery can send the pick.' : ''}</p>`;
       if (kh !== NLX.key) { key.innerHTML = kh; NLX.key = kh; }
     }
@@ -602,7 +602,7 @@
     const estFor = (pos, pick) => { const k = CTX.sf ? 'sf' : 'oneqb', f = EST && EST[k][pos]; if (!f) return null;
       const v = Math.exp(f[1] + f[0] * Math.log(pick)), cap = EST.cap?.[k] || v; return Math.round(Math.min(v, cap)); };   // capped at last class's best rookie at any position
     // (Dec 10) the PPG mark behind each prospect's "% hit" (Prospect Models and Year 2–3 odds share it), printed beside it:
-    // the pick bars use the pick-odds table's own marks, so the two read differently until the table is renamed
+    // (Dec 11, patch 113) the pick bars use the same marks: the pick-odds table was rebuilt on the site's Hit / Starter marks
     const HIT_MARK = { WR: 14, RB: 15, QB: 20, TE: 12 };
     const byOdds = (a, b) => (b.hit ?? -1) - (a.hit ?? -1) || byMarket(a, b);
     // (Dec 10, patch 109) projected best two seasons: a reading aid for late picks, where most hit odds round to a few
@@ -716,7 +716,7 @@
         $('#rpAll').classList.toggle('hidden', S.replay == null);
       }
 
-      // pick values + Elite / Starter / Bust for every slot (next draft only), heat over the open picks
+      // pick values + Hit / Starter only / Bust for every slot (next draft only), heat over the open picks
       const STT = {};
       M.rows.forEach(row => row.cells.forEach(c => { if (c) { const x = cellStats(M, c); if (x) STT[c.no] = x; } }));
       const openVals = M.rows.flatMap(row => row.cells.filter(c => c && !c.made && STT[c.no]).map(c => STT[c.no].v));
@@ -812,7 +812,7 @@
                          : 'border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60';
           const hlCls = mine ? 'ring-2 ring-violet-500 shadow-md shadow-violet-500/30' : hl != null && !onClock ? 'opacity-30 hover:opacity-70' : 'hover:ring-1 hover:ring-violet-400';
           const gh = !p && GH.g[c.no];
-          const title = `${c.label} (#${c.no}) · ${name(c.owner)}${STT[c.no] && STT[c.no].odds ? ` · ${STT[c.no].avg ? '~' : ''}${Math.round(STT[c.no].v).toLocaleString()} · Elite ${STT[c.no].odds[0]}% / Starter ${STT[c.no].odds[1]}% / Bust ${STT[c.no].odds[2]}%` : ''}${traded ? ` via ${name(c.orig)}` : ''}${p ? ` · ${pickName(p)} ${pos || ''}` : onClock ? ' · on the clock' : ' · open'}${gh ? ` · ghost pick: ${gh.name} (best left by market rank, not a real pick)` : ''}`;
+          const title = `${c.label} (#${c.no}) · ${name(c.owner)}${STT[c.no] && STT[c.no].odds ? ` · ${STT[c.no].avg ? '~' : ''}${Math.round(STT[c.no].v).toLocaleString()} · Hit ${STT[c.no].odds[0]}% / Starter only ${STT[c.no].odds[1]}% / Bust ${STT[c.no].odds[2]}%` : ''}${traded ? ` via ${name(c.orig)}` : ''}${p ? ` · ${pickName(p)} ${pos || ''}` : onClock ? ' · on the clock' : ' · open'}${gh ? ` · ghost pick: ${gh.name} (best left by market rank, not a real pick)` : ''}`;
           const found = FIND && ckey === FIND;
           const sx = STT[c.no];
           const vPill = sx && !p ? `<span class="lg-heat num px-1 rounded text-[9px] font-bold"${heatStyle(heat(sx.v))} title="${sx.avg ? 'Average over where the lottery can send this pick' : 'Value of this slot'} (${esc(VALUE_LABEL || 'value')})">${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>` : '';
@@ -862,7 +862,7 @@
       return `<div class="space-y-2 p-1">
         ${clock ? `<div class="rounded-lg bg-sky-600 text-white px-3 py-2 text-sm font-bold">On the clock: ${clock.label} · ${esc(name(clock.owner))}</div>` : ''}
         <div class="flex flex-wrap gap-1.5">${pills.map(pill).join('')}</div>
-        <div class="text-[10px] text-slate-500 dark:text-slate-400">Value · Elite / Starter / Bust %${!M.d && CTX.pk && CTX.pk.lot && ORD.mode === 'proj' ? ' (~ = lottery average)' : ''}</div>
+        <div class="text-[10px] text-slate-500 dark:text-slate-400">Value · Hit / Starter only / Bust %${!M.d && CTX.pk && CTX.pk.lot && ORD.mode === 'proj' ? ' (~ = lottery average)' : ''}</div>
         <div>${shown.map(row).join('') || '<div class="text-xs text-slate-500 py-2">No picks match.</div>'}</div>
       </div>`;
     }
