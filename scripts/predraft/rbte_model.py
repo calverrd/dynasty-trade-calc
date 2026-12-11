@@ -32,7 +32,7 @@ from sklearn.linear_model import LogisticRegression, Ridge
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wr_model import P, CACHE, NFLV, TIERS, norm, csv, class_ranks  # noqa: E402
 
-# TE: four tiers (smaller sample, as in JJ's TE table), cut on P(12+)
+# TE: four tiers (smaller sample), cut on P(12+)
 TE_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", min=25, max=50), dict(name="Upside", min=10, max=25),
             dict(name="Longshot", min=0, max=10)]
 
@@ -46,7 +46,7 @@ CFG = {
 # LOSO on 195 TEs (2011-24): 12+ AUC 0.857 vs pick 0.840 (log loss better in 94% of class bootstraps); 17+ AUC 0.801
 # vs 0.718 (log loss better 100%); ranked probability score over <8 / 8-12 / 12-17 / 17+ better 91%. Tested and
 # dropped: linear share for 12+, ratio to team WR1, 1.5 TEP fantasy share, consistency, gadget carries, vertical
-# floor, play-by-play first-down / 3rd-down / 15+ yd / between-20s / EPA shares, RAS, HaSS and ZAP-style interactions.
+# floor, play-by-play first-down / 3rd-down / 15+ yd / between-20s / EPA shares, RAS, HaSS and pick-by-production interactions.
 TE_HEAVY, TE_CAP, TE_C = 258, 0.22, 0.3
 FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms", "nf"]   # nf: no Combine forty (1), ran one (0), not known yet (null)
 UNDRAFTED = 262

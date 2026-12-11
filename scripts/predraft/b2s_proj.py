@@ -5,6 +5,7 @@ B2S = his best two of his first three NFL seasons, averaged (PPR PPG; 7+ games, 
 for finished classes. This script predicts it before the draft, from inputs the models already carry in
 data/predraft-{wr,rb,te,qb}.json:
   WR  log(rank among the class's WRs + 2) + Breakout Score percentile (age- and schedule-adjusted production)
+      + early breakout (breakout age 20.0 or younger, 1 / 0; the WR hit odds use the same flag; patch 108)
   RB  log(draft pick) + college reception share
   TE  log(draft pick) + college receiving-yard share
   QB  log(draft pick) + college rushing share
@@ -15,9 +16,14 @@ standardised, a missing input = the training median). The hit odds answer "will 
 Graded the way the hit odds are: every finished class (B2S known: 2011 through three seasons ago) is scored by a fit
 that never saw it (leave one class out); newer classes and the upcoming class by the fit on all finished classes.
 Grade = within-class Spearman with the actual B2S (mean over classes), mean absolute error, and the same for draft
-capital alone and for the model's own hit odds; plus calibration by projected band. Tested Dec 9 against JJ's ZAP on
-the 55 settled 2022-23 WRs: level (ours 0.67 vs ZAP 0.65 pooled; 2022 0.70 vs 0.71, 2023 0.68 vs 0.66); the free
+capital alone and for the model's own hit odds; plus calibration by projected band. Dec 9: the free
 inputs tried on top (landing spot, QB, vacated targets, draft age, target share, two-part fits) added nothing.
+Dec 10 (patch 108, Fable's lab note, rechecked in scripts/backtests/b2s/eb_lab.py): the early-breakout flag added to the
+WR fit, each class left out: rank 0.659 -> 0.673 (90% range +0.002 to +0.028 by resampling classes), miss 3.26 -> 3.19
+PPG (-0.024 to -0.113); walk-forward (earlier classes only, 2015 on) 0.625 -> 0.651, 3.25 -> 3.18. Slot + flag without
+the Breakout Score scored about the same (0.677 / 3.19) but was picked after seeing the results, so the Score stays.
+Nothing comparable at RB or TE (weight, height, draft age, Speed Score, yards per team play, receiving yards per pass
+attempt, a rough teammate score: all flat or worse on B2S).
 
 Writes data/predraft-b2s.json. Runs after the four model scripts (wr-model.yml)."""
 import json, os, sys
@@ -30,7 +36,7 @@ from sklearn.linear_model import Ridge
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 P = lambda *a: os.path.join(ROOT, *a)
 SPEC = {
-    "WR": dict(f="wr", cols=["lr", "bsp"], anchor="lr", odds="p14", label="draft slot among WRs + Breakout Score"),
+    "WR": dict(f="wr", cols=["lr", "bsp", "eb"], anchor="lr", odds="p14", label="draft slot among WRs + Breakout Score + early breakout (by age 20)"),
     "RB": dict(f="rb", cols=["lp", "rs"], anchor="lp", odds="ph", label="draft pick + college reception share"),
     "TE": dict(f="te", cols=["lp", "ms"], anchor="lp", odds="ph", label="draft pick + college receiving-yard share"),
     "QB": dict(f="qb", cols=["lp", "cs"], anchor="lp", odds="ph", label="draft pick + college rushing share"),
@@ -67,7 +73,7 @@ def main():
         R = pd.DataFrame([dict(zip(d["fields"], r)) for r in d["rows"]])
         R["lr"] = np.log(R.rk.astype(float) + 2) if "rk" in R else np.nan
         R["lp"] = np.log(R.ep.astype(float)) if "ep" in R else np.nan
-        for c in ("bsp", "rs", "ms", "cs"):
+        for c in ("bsp", "rs", "ms", "cs", "eb"):
             R[c] = R[c].astype(float) if c in R else np.nan
         S = R[R.b2s.notna() & (R.st == "oof")].copy()
         if len(S) < 60:
@@ -102,7 +108,7 @@ def main():
             label=sp["label"], cols=sp["cols"], head=head, classes=[int(S.yr.min()), int(S.yr.max())], n=int(len(S)),
             model=dict(coef=np.round(mod.coef_, 5).tolist(), intercept=round(float(mod.intercept_), 5), mu=np.round(mu, 5).tolist(),
                        sd=np.round(sd, 5).tolist(), impute=np.round(imp, 5).tolist(),
-                       note="pb = intercept + sum(coef * (x - mu) / sd), x missing = impute, floor 0; lr = log(rank among the class's WRs + 2), lp = log(pick)"),
+                       note="pb = intercept + sum(coef * (x - mu) / sd), x missing = impute, floor 0; lr = log(rank among the class's WRs + 2), lp = log(pick), eb = early breakout 1 / 0"),
             grade=dict(rank=round(within(S, "pb"), 3), rank_pick=round(within(S, "pick"), 3), rank_odds=round(within(S, "odds"), 3),
                        mae=round(float((S.pb - S.b2s).abs().mean()), 2), mae_pick=round(float((S.pick - S.b2s).abs().mean()), 2),
                        mean_actual=round(float(S.b2s.mean()), 2), bands=bands,
