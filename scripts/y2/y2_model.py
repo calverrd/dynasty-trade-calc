@@ -189,7 +189,7 @@ def fit(D, y, kind="logit"):
     mu, sd = X.mean(0), X.std(0) + 1e-9
     if kind == "logit":
         return LogisticRegression(C=C, max_iter=4000).fit((X - mu) / sd, y), mu, sd, kind
-    # projected PPG: median of his best Year 2-3 season (0 when he never had an 8-game season), like JJ's expected max
+    # projected PPG: median of his best Year 2-3 season (0 when he never had an 8-game season)
     return QuantileRegressor(quantile=0.5, alpha=0.01, solver="highs").fit((X - mu) / sd, y), mu, sd, kind
 
 
