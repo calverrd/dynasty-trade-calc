@@ -124,7 +124,9 @@ def tdg_sums(snaps, lines, season, week, w, coef):
         for (tm, grp), sm in tot.items():
             if tm in imp and sm > 0:
                 a, b, c = coef[grp]
-                out[(s["run"], tm, grp)] = (a + b * imp[tm] + c * spr[tm], sm)
+                tg = a + b * imp[tm] + c * spr[tm]
+                if tg > 0:   # (Gemini, patch 112 review) a target at or below zero can't be scaled toward
+                    out[(s["run"], tm, grp)] = (tg, sm)
     return out
 
 
