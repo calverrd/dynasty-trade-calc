@@ -738,6 +738,10 @@
         if (!ed || !Array.isArray(ed.xfp_season) || !Array.isArray(ed.up)) throw new Error('edition file is not in the expected shape');
         let art = null;
         if (e.article) { try { art = await getJSON('./data/reports/' + e.file.replace(/\.json$/, '.article.json')); if (!art || !art.title) art = null; } catch (err) { art = null; } }
+        // (Dec 11) season ranges in the edition's grades read "2016–2025" (en dash), wherever they are drawn
+        (function dash(o, d) { if (!o || typeof o !== 'object' || d > 3) return; for (const k of Object.keys(o)) { const v = o[k]; if (k === 'seasons' && typeof v === 'string') o[k] = v.replace(/(\d{4})-(\d{4})/g, '$1–$2'); else if (v && typeof v === 'object' && !Array.isArray(v)) dash(v, d + 1); } })(ed && ed.graded, 0);
+        // the column's prose was written with hyphenated ranges before Dec 11; show them with an en dash
+        (function dashTxt(o, d) { if (!o || typeof o !== 'object' || d > 5) return; for (const k of Object.keys(o)) { const v = o[k]; if (typeof v === 'string') o[k] = v.replace(/\b((?:19|20)\d\d)-((?:19|20)\d\d)\b/g, '$1–$2'); else if (v && typeof v === 'object') dashTxt(v, d + 1); } })(art, 0);
         ED = ed; ART = art; ERR = null; render();
       } catch (err) { showErr('load', err.message); }
     }

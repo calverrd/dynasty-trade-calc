@@ -10103,7 +10103,7 @@
           <td class="px-2 py-1.5 font-semibold whitespace-nowrap">${esc(p.n)}${NL ? y2Pill(p) : ''}</td>
           ${P.starter ? `<td class="px-2 py-1.5 text-right tabular-nums text-[#5d6672] dark:text-[#98a2ae] ${p.thin ? 'opacity-50' : ''}" title="Starter odds: chance of a ${P.starter}+ PPG season in Year 2 or 3">${p.now12 != null ? Math.round(p.now12) + '%' : '—'}</td>` : ''}
           <td class="px-2 py-1.5 text-right tabular-nums">${now}</td>
-          <td class="px-2 py-1.5 text-right tabular-nums text-[11px] ${d == null || Math.round(d) === 0 ? sub : d > 0 ? 'text-[#1f9e3a] dark:text-[#3fcf5a]' : 'text-[#d64545] dark:text-[#ef6b6b]'}">${d == null ? '' : Math.round(d) === 0 ? '0' : (d > 0 ? '+' : '') + Math.round(d)}</td>
+          <td class="px-2 py-1.5 text-right tabular-nums text-[11px] ${d == null || Math.round(d) === 0 ? sub : d > 0 ? 'text-[#1f9e3a] dark:text-[#3fcf5a]' : 'text-[#d64545] dark:text-[#ef6b6b]'}">${d == null ? '' : Math.round(d) === 0 ? '0' : signed(Math.round(d))}</td>
           <td class="px-2 py-1.5 text-right tabular-nums ${p.thin ? 'opacity-50' : ''}" title="Projected best Year 2–3 PPG (middle outcome${pos === 'TE' ? ', 1.5 TEP' : pos === 'QB' ? ', 6-pt passing TDs' : ''})">${p.proj != null ? p.proj.toFixed(1) : '—'}</td>
           <td class="px-2 py-1.5 tabular-nums whitespace-nowrap">#${p.pk}</td>
           <td class="px-2 py-1.5 tabular-nums whitespace-nowrap" title="Games with a touch (a stat line) / team games">${p.k ? `${p.gp}/${p.k}` : '—'}</td>
@@ -10151,7 +10151,7 @@
       function y2NlHtml() {
         const sub2 = 'text-[#5d6672] dark:text-[#98a2ae]', tile = 'rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] py-1 px-1';
         const dOf = p => { const v = p.v.filter(x => x != null); return p.now != null && v.length >= 2 ? p.now - v[v.length - 2] : null; };
-        const dTxt = d => d == null ? '' : Math.round(d) === 0 ? '0' : (d > 0 ? '+' : '') + Math.round(d);
+        const dTxt = d => d == null ? '' : Math.round(d) === 0 ? '0' : signed(Math.round(d));
         const dCls = d => d == null || Math.round(d) === 0 ? sub2 : d > 0 ? 'text-[#1f9e3a] dark:text-[#3fcf5a]' : 'text-[#d64545] dark:text-[#ef6b6b]';
         const nameBtn = (p, cls) => `<button type="button" data-y2open="${esc(p.gid)}" class="${cls} text-left hover:underline cursor-pointer">${esc(p.n)}</button>`;
         let movers = '';
@@ -10252,6 +10252,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 11', 'Automated site checks: every push and every morning, GitHub loads each tab at desktop and phone width with a made-up league and checks for page errors, sideways scrolling, pick odds against the file, value history against today\'s values, ranks kept under search and the header search, plus the data files. The fixes found while building them: the Rookies ± column, negative stats and the Weekly Report column now use true minus signs and en-dash year ranges.'],
       ['Dec 11', 'Value changes for players KTC doesn\'t list (Scout → Value movers, the 7-day chip, the card\'s Value tab and graph) are now on the same scale as their value: the KTC half uses KTC\'s lowest listed value at his position on every day, as today\'s value does (one player showed a value of 1,017 and a change of +1,498). With less than a week of history the card no longer shows the same change twice.'],
       ['Dec 11', 'Smaller fixes: Stats → Players keeps each player\'s row number when you search; the injury fill-ins card names the receiver in the 3-WR set when the injured one is already off the field; the header search finds players with stats but no trade value (their stats card opens); a deleted Sleeper player in the Trade Log reads "Unknown player".'],
       ['Dec 11', 'Wording and signs: Scout → Waivers modes are Contender / Retool / Rebuild and the card\'s strategy box says Rebuild, the Glossary\'s words; method folds are all "How this works"; true minus signs, en-dash year ranges, "n = 12", the board date as "Dec 10, 2026", and a time zone on update times; each position rank says what it ranks by.'],
@@ -11081,7 +11082,9 @@
       if (a.g) ['car', 'ry', 'rtd', 'tgt', 'rec', 'cy', 'ctd', 'td', 'py', 'ptd', 'int', 'att'].forEach(k => { a[k + '_pg'] = a[k] / a.g; });
       return a;
     }
-    function statsFmt(k, v) {
+    // (Dec 11) a negative stat (rushing yards, aDOT) reads with a true minus, as the site's other numbers do
+    function statsFmt(k, v) { const t = statsFmt0(k, v); return typeof t === 'string' ? t.replace(/^-(?=\d)/, '−') : t; }
+    function statsFmt0(k, v) {
       if (k === 'cmpatt') return v || '—';
       if (['snpp', 'tsh', 'aysh', 'rshp'].includes(k)) return v ? `${Math.round(v)}%` : '—';
       if (k === 'usage') return v == null ? '—' : String(Math.round(v));

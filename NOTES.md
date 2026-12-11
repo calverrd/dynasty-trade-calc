@@ -356,6 +356,19 @@ different filter, and it silently looks like a worse model rather than a wrong t
   numbers toward its betting line, runners and passing game separately, half strength (miss 4.585 -> 4.568, 4 of 4
   seasons; start/sit 57.0 -> 57.4%); P-01: the blend's gap is in PPR points, so non-full-PPR leagues are off (standard:
   worse than Sleeper alone); fix needs our projected catches in proj.json. Neither built yet (scripts not received).
+- **Automated site checks (Dec 11, patch 116).** tests/site (README there) + .github/workflows/site-checks.yml: on
+  pushes to pages / data / tests, daily at 12:47 UTC, and by hand. check_syntax.mjs (inline scripts compile),
+  check_data.py (JSON parses, pick-odds rows add to 100, Year 2-3 odds 0-100 and hit <= starter, stats file present),
+  check_site.mjs (Playwright, a made-up 12-team league from ktc.json, "Team 1".."Team 12": page errors on all 12 tabs
+  at 1280 and 390, sideways scroll at 390, PICK_ODDS = data/pick-odds.json, latest saved Blend value vs today (same
+  day: every player within 5%; a day behind: under 3% of players 30%+ off), Stats -> Players numbering under search,
+  header search for a valued and a stats-only player). Style notes (hyphen minus, hyphenated year ranges, "n=") are
+  reported, never red. Proven on a scratch copy with R28-04 and R28-05 put back: both failed. Found while building:
+  the Rookies ± column and statsFmt (negative stats) now use a true minus; write_column.py writes season ranges with
+  an en dash (output otherwise identical) and report.html dashes the ranges of older columns and grades on load. Rule
+  going forward: a fixed bug gets a check here. Gemini's hardening, folded in before the push: "same day" uses the
+  90th percentile of the gaps (a one-day lag can't pass as same-day), the surname search drops Jr. / Sr. / II-V,
+  newlook.js / newlook.css trigger the run, an empty pick-odds table fails.
 - **Value-change scale, search and fill-in fixes, wording pass (Dec 11, patch 115).** Fable round 7, briefs 28 and
   29. R28-04: srcHistVal0's blend branch applies the KTC floor (min(FC on KTC's scale, p.kFloor)) for players KTC
   doesn't list, as valueFor does, so trends, Value movers and the card graph share the value's scale (Abdullah: 93 ->
