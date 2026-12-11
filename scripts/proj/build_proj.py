@@ -12,8 +12,11 @@ leak-free features from games before the target week:
   game total), opponent points allowed to the position, teammates out (vacated target / carry share), and the
   player's own Questionable tag.
 Targets: PPR points; for QBs also 6-point passing TD scoring.
+Late news (patch 106): a player Questionable on the final injury report whom Sleeper lists Out / Doubtful / IR / Sus at
+run time counts as out (no projection; his teammates get his share). The Sunday runs after inactives post use this.
 
 Usage: python scripts/proj/build_proj.py RAW_DIR data/proj.json   (downloads nflverse files into RAW_DIR)
+  PROJ_SLEEPER_PLAYERS=<file>: read Sleeper's players file from disk (tests); PROJ_LOCAL_IDS=1: keep a saved id file.
 """
 from __future__ import annotations
 
@@ -74,6 +77,41 @@ def read(kind, y, cur):
         return None
     d = pd.read_csv(p, low_memory=False)
     return d if len(d) else None
+
+
+SLEEPER_PLAYERS = "https://api.sleeper.app/v1/players/nfl"
+RULED_OUT = ("Out", "Doubtful", "IR", "PUP", "Sus")   # Sleeper statuses that mean he won't play this week
+SL_STATUS: dict[str, str] = {}       # gsis id -> Sleeper's injury status right now (empty dict if the download failed)
+SL_STATUS_SID: dict[str, str] = {}   # Sleeper id -> the same, for the projlog snapshot
+late_out: list[str] = []             # gsis ids ruled out after the report (filled in main)
+
+
+def sleeper_statuses(ids):
+    """Sleeper's live injury status for every player (one download of the players file per run). Read the way
+    scripts/update-ktc.mjs reads it for depth.json: injury_status, else "IR" when status says injured reserve / PUP.
+    PROJ_SLEEPER_PLAYERS=<file> reads a saved copy instead (tests). On any failure the run goes on without it."""
+    try:
+        if os.environ.get("PROJ_SLEEPER_PLAYERS"):
+            pl = json.load(open(os.environ["PROJ_SLEEPER_PLAYERS"]))
+        else:
+            req = urllib.request.Request(SLEEPER_PLAYERS, headers={"User-Agent": "dynasty-trade-calc-proj"})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                pl = json.loads(r.read())
+    except Exception as e:  # noqa: BLE001
+        print(f"  Sleeper players file not available ({e}); report statuses only")
+        return
+    m = ids[["sleeper_id", "gsis_id"]].dropna().assign(sid=lambda d: pd.to_numeric(d.sleeper_id, errors="coerce")).dropna(subset=["sid"])
+    g_by_sid = dict(zip(m.sid.astype(int).astype(str), m.gsis_id.astype(str)))
+    for sid, p in (pl.items() if isinstance(pl, dict) else []):
+        if not isinstance(p, dict) or p.get("position") not in POS:
+            continue
+        st = p.get("injury_status") or ("IR" if "injured reserve" in str(p.get("status") or "").lower()
+                                        or "physically unable" in str(p.get("status") or "").lower() else "")
+        SL_STATUS_SID[str(sid)] = st
+        g = g_by_sid.get(str(sid)) or str(p.get("gsis_id") or "").strip()
+        if g:
+            SL_STATUS[g] = st
+    print(f"  Sleeper statuses: {len(SL_STATUS_SID)} players, {sum(1 for v in SL_STATUS_SID.values() if v)} with a status")
 
 
 def num(df, cols):
@@ -158,6 +196,7 @@ def main():
 
     # snaps
     ids = pd.read_csv(get(IDS_URL, "db_playerids.csv", fresh=os.environ.get("PROJ_LOCAL_IDS") is None), low_memory=False)
+    sleeper_statuses(ids)
     pfr = ids[["pfr_id", "gsis_id"]].dropna().drop_duplicates("pfr_id")
     sn = [d for y in seasons if (d := read("snaps", y, cur)) is not None]
     sn = pd.concat(sn, ignore_index=True)
@@ -223,6 +262,16 @@ def main():
         inj["season"] = pd.to_numeric(inj.season).astype(int); inj["week"] = pd.to_numeric(inj.week).astype(int)
         inj["player_id"] = inj.gsis_id.astype(str)
         out = inj[inj.report_status.isin(["Out", "Doubtful"])][["season", "week", "player_id"]].drop_duplicates()
+        # (Dec 10, patch 106; Fable's inactives lab) late news: a player Questionable on the final report whom Sleeper
+        # now lists Out / Doubtful / IR / Sus (Saturday downgrades, Sunday inactives) counts as out this week, so his
+        # teammates get his share and he gets no projection. Questionable players only: adding every absent player
+        # (injured reserve, releases, healthy scratches) made the live model project 0.32 too high across the board.
+        qcur = inj[(inj.season == cur) & (inj.week == wk) & (inj.report_status == "Questionable")].player_id.unique()
+        late = sorted(g for g in qcur if SL_STATUS.get(g, "").startswith(RULED_OUT))
+        if late:
+            out = pd.concat([out, pd.DataFrame({"season": cur, "week": wk, "player_id": late})], ignore_index=True).drop_duplicates()
+        late_out[:] = late
+        print(f"  Questionable on the report, ruled out on Sleeper now: {len(late)}" + (f" ({', '.join(late)})" if late else ""))
         # his latest real game before that week; only teammates who played in the last 3 weeks count (a player out
         # longer has had his targets absorbed into teammates' recent shares already; tested: MAE -0.003, n.s.)
         hist = df[df.fut == 0][["season", "week", "player_id", "team", "target_share_std", "carry_share_std"]].assign(lastw=lambda x: x.week).sort_values("week")
@@ -235,7 +284,7 @@ def main():
         qq = inj.assign(q=(inj.report_status == "Questionable").astype(float)).groupby(["season", "week", "player_id"], as_index=False)["q"].max()
         df = df.merge(qq, on=["season", "week", "player_id"], how="left")
         df["questionable"] = df.q.fillna(0.0)
-        # anyone ruled Out / Doubtful for the target week gets no projection
+        # anyone ruled Out / Doubtful for the target week gets no projection (late_out is in `out` already)
         out_now = set(out[(out.season == cur) & (out.week == wk)].player_id)
         df = df[~((df.fut == 1) & df.player_id.isin(out_now))]
 
@@ -288,17 +337,34 @@ def main():
            "blend": BLEND, "teams": sorted(teams_todo),   # teams still to play this week (others' players are locked)
            "note": "ours: [PPR, QB 6-pt-TD points]; the page blends with Sleeper's projection",
            "p": P}
-    if len(P) < 150:
-        # late in the week (Sunday night, Monday) only a few teams are left: that is normal, not a failure. Keep the file
-        # from earlier in the week and let the rest of the workflow run (scorecards, Year 2 odds). 9+ players a team is
-        # what a healthy run produces (57 for 4 teams on Dec 6 2026); fewer than that, or many teams left, is a real problem
-        if len(teams_todo) <= 8 and len(P) >= 9 * len(teams_todo):
-            print(f"Only {len(teams_todo)} teams left this week ({len(P)} players); keeping the existing file.")
-            sys.exit(0)
+    # (patch 106) Questionable on the report, ruled out on Sleeper by this run: Sleeper ids, for checking a game-day run
+    gs = dict(zip(sl.gsis_id.astype(str), sl.sleeper_id))
+    doc["late_out"] = sorted(str(gs[g]) for g in late_out if isinstance(gs.get(g), str))
+    # (patch 106, Gemini) the floor scales with the teams left: 9+ players a team is what a healthy run produces (57 for 4
+    # teams on Dec 6 2026; about 15 a team on a full slate). It was a flat 150, which a late-Sunday slate of 8-9 teams can
+    # miss; fewer than 9 a team is a real problem.
+    if len(P) < 9 * len(teams_todo):
         print(f"Only {len(P)} players projected for {len(teams_todo)} teams; not writing.")
         sys.exit(1)
+    # (patch 106, Gemini) later in the week only the teams still to play are projected. Keep the earlier run's numbers
+    # for the teams that have already played (or are playing) this week, so the page's Ours column doesn't empty out
+    # for them. Only players on a team outside teams_todo are carried: anyone on a team still to play who dropped out of
+    # this run (ruled out, say) stays out. doc["teams"] still lists only the teams still to play, and the snapshot
+    # below gets this run's own players only.
+    out_doc = doc
+    try:
+        prev = json.load(open(OUT)) if os.path.exists(OUT) else None
+    except Exception:  # noqa: BLE001
+        prev = None
+    if prev and prev.get("season") == cur and prev.get("week") == wk and isinstance(prev.get("p"), dict):
+        rt = recent[["player_id", "team"]].merge(sl, left_on="player_id", right_on="gsis_id", how="inner")
+        team_of = {str(a): b for a, b in zip(rt.sleeper_id, rt.team) if isinstance(a, str)}
+        keep = {sid: v for sid, v in prev["p"].items() if sid not in P and team_of.get(sid) and team_of[sid] not in teams_todo}
+        if keep:
+            out_doc = {**doc, "p": {**keep, **P}, "carried": len(keep)}
+            print(f"  kept {len(keep)} players from teams already under way this week")
     with open(OUT, "w") as f:
-        json.dump(doc, f, separators=(",", ":"), allow_nan=False)
+        json.dump(out_doc, f, separators=(",", ":"), allow_nan=False)
     # line snapshot for this run (closing lines vs run-day lines, checked next offseason)
     log = os.path.join(os.path.dirname(OUT), "lines-log.csv")
     snap = todo[["season", "week", "home_team", "away_team", "spread_line", "total_line"]].copy()
@@ -332,10 +398,16 @@ def snapshot(doc, todo):
             S[str(x["player_id"])] = [round(float(st["pts_ppr"]), 2), round(q6, 2) if pl.get("position") == "QB" else None,
                                       pl.get("injury_status") or "", TEAM_FIX.get(x.get("team") or "", x.get("team") or ""), pl.get("position") or ""]
     rows = {}
-    for sid in set(doc["p"]) | set(S):
+    # (patch 106, Gemini) late_out players too: Sleeper's feed has dropped them and they have no projection of ours, so
+    # without a row here Streamers' "If he sits" would fall back to the depth chart's morning status (Questionable)
+    for sid in set(doc["p"]) | set(S) | set(doc.get("late_out") or []):
         o = doc["p"].get(sid) or [None]
         s_ = S.get(sid) or [None, None, "", "", ""]
-        rows[sid] = [o[0], o[1] if len(o) > 1 else None, s_[0], s_[1], s_[2], s_[3], s_[4]]
+        # (patch 106) status from this run's players file when it loaded: the projections feed's copy lags, and Sleeper
+        # drops a ruled-out player's projection row entirely, which left his status blank (Thursday Dec 10, NE's Kyle
+        # Williams after the inactives). Else the projections feed's copy, as before.
+        st = SL_STATUS_SID.get(sid, s_[2]) if SL_STATUS_SID else s_[2]   # (Gemini) absent from the file (e.g. a FB): keep the feed's
+        rows[sid] = [o[0], o[1] if len(o) > 1 else None, s_[0], s_[1], st, s_[3], s_[4]]
     d = os.path.join(os.path.dirname(OUT), "projlog")
     os.makedirs(d, exist_ok=True)
     f = os.path.join(d, f"{doc['season']}-w{doc['week']:02d}.json")
