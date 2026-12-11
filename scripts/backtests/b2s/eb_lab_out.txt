@@ -1,0 +1,54 @@
+WR finished: 414 (2011-2023), 13 classes; eb=1 121; bsp missing 8.7%
+
+EACH CLASS LEFT OUT (as the page grades it)
+  base (slot + Breakout Score)         rank 0.659 (+0.000 [+0.000,+0.000], better in 0/13)  miss 3.26 (+0.000 [+0.000,+0.000], better in 0/13)
+  + early breakout                     rank 0.673 (+0.014 [+0.002,+0.028], better in 8/13)  miss 3.19 (-0.070 [-0.113,-0.024], better in 10/13)
+  slot + early breakout (no Score)     rank 0.677 (+0.019 [+0.003,+0.034], better in 10/13)  miss 3.19 (-0.071 [-0.122,-0.019], better in 10/13)
+  + early breakout + early declare     rank 0.676 (+0.018 [+0.004,+0.032], better in 10/13)  miss 3.19 (-0.071 [-0.119,-0.023], better in 9/13)
+  slot alone                           rank 0.660 (+0.001 [-0.008,+0.010], better in 6/13)  miss 3.32 (+0.061 [+0.020,+0.103], better in 4/13)
+
+WALK-FORWARD (train on earlier classes only; test 2015 on)
+  base (slot + Breakout Score)         rank 0.625 (+0.000 [+0.000,+0.000], better in 0/9)  miss 3.25 (+0.000 [+0.000,+0.000], better in 0/9)
+  + early breakout                     rank 0.651 (+0.026 [+0.007,+0.046], better in 7/9)  miss 3.18 (-0.071 [-0.125,-0.015], better in 6/9)
+  slot + early breakout (no Score)     rank 0.662 (+0.037 [+0.014,+0.063], better in 7/9)  miss 3.16 (-0.089 [-0.162,-0.021], better in 7/9)
+  + early breakout + early declare     rank 0.646 (+0.021 [+0.005,+0.038], better in 7/9)  miss 3.20 (-0.046 [-0.095,+0.004], better in 7/9)
+  slot alone                           rank 0.644 (+0.019 [+0.001,+0.037], better in 6/9)  miss 3.26 (+0.012 [-0.031,+0.053], better in 4/9)
+
+LEAVE-ONE-OUT per class, + early breakout minus base (rank, miss):
+  2011: -0.017/+0.11  2012: +0.009/-0.16  2013: +0.017/-0.13  2014: -0.009/-0.21  2015: +0.018/-0.10  2016: +0.046/-0.17  2017: -0.010/+0.08  2018: +0.015/+0.06  2019: -0.015/-0.01  2020: +0.065/-0.09  2021: +0.001/-0.07  2022: +0.066/-0.11  2023: -0.002/-0.11
+
+base (slot + Breakout Score): bands (projected range: n, avg projected, avg actual, % 10+, % 14+)
+   0-3: 124    1.9    2.0    1.6    0.8
+   3-5:  98    3.9    3.6   11.2    5.1
+   5-7:  69    6.0    6.2   24.6    7.2
+   7-9:  46    7.9    8.5   34.8   17.4
+   9-11:  39   10.0    9.8   41.0   17.9
+   11-:  38   13.0   12.5   73.7   39.5
+   full fit coef (per SD): {'lr': np.float64(-3.182), 'bsp': np.float64(0.795)} intercept 5.507
+
++ early breakout: bands (projected range: n, avg projected, avg actual, % 10+, % 14+)
+   0-3: 132    1.9    1.9    1.5    1.5
+   3-5:  90    4.0    3.7   11.1    3.3
+   5-7:  61    6.0    6.1   23.0    6.6
+   7-9:  51    7.8    8.2   35.3   15.7
+   9-11:  42    9.9    9.7   40.5   21.4
+   11-:  38   13.1   13.0   76.3   39.5
+   full fit coef (per SD): {'lr': np.float64(-3.115), 'bsp': np.float64(0.35), 'eb': np.float64(0.87)} intercept 5.507
+
+Upcoming class (2027, 84 WRs with a board rank): mean change +0.16, mean abs 0.49; eb=1 +0.80, eb=0 -0.27
+   Jeremiah Smith         rk   1 bsp  99.5 eb 1   15.0 ->  15.4  rank  1 ->  1
+   Nick Marsh             rk   3 bsp  93.6 eb 1   12.3 ->  12.9  rank  3 ->  2
+   Charlie Becker         rk   2 bsp  91.3 eb 0   13.3 ->  12.0  rank  2 ->  3
+   Cam Coleman            rk   5 bsp  88.3 eb 1   10.5 ->  11.2  rank  4 ->  4
+   KJ Duff                rk   7 bsp  91.1 eb 1    9.4 ->  10.0  rank  6 ->  5
+   Jackson Harris         rk   4 bsp  34.9 eb 0    9.7 ->   9.3  rank  5 ->  6
+   Wyatt Young            rk   8 bsp  45.7 eb 1    7.6 ->   8.9  rank  9 ->  7
+   Ryan Coleman-Williams  rk  10 bsp  98.0 eb 1    8.1 ->   8.7  rank  8 ->  8
+   Reed Harris            rk   6 bsp  64.4 eb 0    9.2 ->   8.3  rank  7 ->  9
+   Ryan Wingo             rk  12 bsp  81.5 eb 1    6.9 ->   7.8  rank 10 -> 10
+   Amare Thomas           rk  11 bsp  35.8 eb 1    6.0 ->   7.5  rank 14 -> 11
+   Mario Craver           rk  15 bsp  91.6 eb 1    6.3 ->   7.0  rank 13 -> 12
+   Cooper Barkate         rk  17 bsp  90.0 eb 1    5.7 ->   6.4  rank 16 -> 13
+   Deuce Alexander        rk   9 bsp  31.5 eb 0    6.7 ->   6.4  rank 11 -> 14
+   Tre Richardson         rk  21 bsp  94.1 eb 1    4.9 ->   5.5  rank 20 -> 15
+   Bryant Wesco Jr        rk  14 bsp  85.1 eb 0    6.4 ->   5.3  rank 12 -> 16
