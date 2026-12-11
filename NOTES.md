@@ -356,6 +356,20 @@ different filter, and it silently looks like a worse model rather than a wrong t
   numbers toward its betting line, runners and passing game separately, half strength (miss 4.585 -> 4.568, 4 of 4
   seasons; start/sit 57.0 -> 57.4%); P-01: the blend's gap is in PPR points, so non-full-PPR leagues are off (standard:
   worse than Sleeper alone); fix needs our projected catches in proj.json. Neither built yet (scripts not received).
+- **Top-down on the blend, graded only + rebuilder injury BUY gate (Dec 11, patch 112).** scripts/proj/scorecard.py
+  now grades Fable's lab form live as top_down_blend_test: the page's number (blend, or the one source that has him)
+  scaled toward a betting-line target per team and group (run = RBs, pass = QB / WR / TE), target = a + b x implied
+  + c x spread re-fit each season on 2020..S-1 raw stats (2026: run 11.45 / 0.481 / 0.072, pass -2.06 / 2.873 / -0.613),
+  sum = every projected player in the group minus Out / IR / Sus / PUP / Doubtful, half strength. "tdg" k = run 1.0 /
+  pass 0.97 (the lab's median played share), "tdgm" k = 0.971 / 0.957 (ratio of totals, keeps the average). Lab re-run
+  here on our own build (FIRST_TRAIN 2020): blend 4.586 -> tdg 4.559 (4 of 4 seasons; Fable 4.585 -> 4.558), start/sit
+  56.89 -> 57.41%, bias -0.16 -> -0.23; tdgm 4.569, bias -0.15. Week 13 live: blend 4.264 -> tdg 4.247, tdgm 4.256;
+  played share run 1.0 / pass 0.963 (the lab's k: 1.0 / 0.97). Nothing on the page uses it; decide after a few
+  graded weeks. The old patch 99 test (our half, one
+  group) stays. Strategy tags: the rebuilder injury BUY (young, on IR, 3,500+) skipped the model check, so Jadarian
+  Price (Year 2-3 odds 17%) was a BUY; a Year 1-3 player with model odds now needs the same gate as the other rebuilder
+  buy (Year 2-3 odds 50%+, Blue Chip / Cornerstone before 2 games, or a hit season), else HOLD with his odds in the
+  reason (kr rhold_ir). Veterans unchanged. The 2020-25 test (69%, n=42) had no gate; its track line now says so.
 - **Fable brief 33, items 1-3 (Dec 10 night, lab only; nothing shipped).** (1) Year 2-3 model on a Years 2-4 target
   (stand-in fit, classes through 2022): no range clears zero at any position; per-class spread mixed (steadier at RB,
   less at the WR starter line and TE hit line); WR / TE orders unchanged, RB 2025 moves a little (the 2-4 fit leans less
