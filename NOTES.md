@@ -148,10 +148,10 @@ What each file holds:
 | `data/fc/*.json` + `data/fc/manifest.json` | same workflow, via `scripts/fetch-fc-cache.mjs` (runs first) | The site's only FantasyCalc source: pages never call `api.fantasycalc.com` (FC terms: cache and reuse across users). 18 files `fc-{1qb|sf}-ppr{0|05|1}-{none|tep1|tep2}.json`, all at 12 teams, overwritten daily. Each: `updated`, `params`, `fields` (`sleeperId, name, pos, team, age, val, rval, t30`), `players`, `pickFields` (`name, val, fcId`), `picks`. `val` = dynasty value; `rval` = the `isDynasty=false` value (TE premium included), else the dynasty payload's `redraftValue`. 36 GETs a day, 0.75 s apart. A failed format keeps yesterday's file (marked `stale` in the manifest) and fails the run. ~22 KB per file (~5 KB gzipped). |
 | `fc-history.json` | same workflow, via `scripts/update-fc.mjs` (reads `data/fc/fc-sf-ppr1-none.json`, no API call) | FantasyCalc dynasty SF values for 12 and 16 teams, keyed `sid:<SleeperID>`, 120 days. First day saved Nov 25. FC currently returns identical values for 12 and 16 teams. |
 | `depth.json`, `draft_latest.json` | same workflow | RB depth charts and injuries; nflverse draft picks |
-| `ppg.json`, `signals.json`, `bf.json`, rookie-tab `DATA` | the Tuesday refresh (`stats-refresh.yml`); `rookie-refresh.yml` is manual only now; both via `scripts/refresh/refresh_rookies.py` | Veteran PPG, rookie signals, buckets |
+| `ppg.json`, `signals.json`, `bf.json`, rookie-tab `DATA` | the Tuesday refresh (`stats-refresh.yml`); `rookie-refresh.yml` is manual only now; both via `scripts/refresh/refresh_rookies.py` | Veteran PPG (ppg.json: latest 8+ game season `ppg` / `gp` / `s`, plus `pv` = the season before, 8+ games, since patch 118), rookie signals, buckets |
 | `data/player-context.json` | `scripts/build_context.py`: after the Tuesday rookie refresh, and daily in `update-ktc.yml` (after the FC cache and KTC) | Slim copy of the three rookie tabs' `DATA` (`fields` + one array per row) plus veteran ages (`vets`, `"POS|normname": age`). Ages use the hub's order: FantasyCalc `maybeAge` (from `data/fc/fc-sf-ppr1-none.json`) first, then `ktc.json`, so both pages put a player in the same age band (Nov 25: 306 FC, 43 KTC). ~100 KB, 29 KB gzipped. Read by the comparison tool instead of the rookie pages (~1.4 MB). |
 | `data/streamers.json`, `data/streamlog/<season>-w<week>.json`, `data/stream-scorecard.json` | `scripts/proj/build_streamers.py` + `stream_grade.py`, in `proj-refresh.yml` (after the projections) and `stats-refresh.yml` (after the Weekly Report) | Weekly Report → Streamers: the pinch-start list for the coming week (from the newest projection snapshot), every run's list frozen for grading, and the weekly grade (usable start = QB1 / RB2 / WR3 / TE1 finish) |
-| `data/age-curves.json` | by hand (static; rebuild only if the nflverse study is rerun) | `sell.table` (next-season 12+ odds by position / age band / above-median PPG, cells `[hits, players]`) and `ageCurves.table` (next-season PPG retention by age). One copy, read by `index.html` (SELL badges, team timeline) and `bucket-explorer.html` (comparison). |
+| `data/age-curves.json` | by hand (static; rebuild only if the nflverse study is rerun); `nextYear.WR` by `scripts/age/next_year_wr.py --write` each January | `sell.table` (next-season 12+ odds by position / age band / above-median PPG, cells `[hits, players]`), `ageCurves.table` (next-season PPG retention by age) and `nextYear.WR` (the WR next-year formula, patch 118). One copy, read by `index.html` (SELL badges, next-year odds, team timeline), `bucket-explorer.html` (comparison) and `scripts/log_signals.py`. |
 | `data/predraft_*` | `build-predraft-data.yml` (manual; discover or build mode) | Pre-draft prospect dataset |
 | (run summary only) | `backtest-market.yml` (manual; inputs first_class, last_class, min_gap, min_value) | CHEAP/PRICEY backtest against DynastyProcess history. Never commits. |
 
@@ -372,6 +372,35 @@ different filter, and it silently looks like a worse model rather than a wrong t
   loss -0.0067 against -0.0086 shipped; 12+ -0.0122 against -0.0161), so "57, 0 hit 15+" is "46 RBs, 0 hit 15+"
   without fullbacks. Dropping FB rows from the RB sample would refit every RB's pre-draft odds. Also from the lab:
   skipping the run is far more common now (52% of 2026's listed backs) than in the classes the flag was fit on.
+- **Next-year odds: WR formula, season age, thin cells; Profile Buckets tier record (Dec 11, patch 118).**
+  Fable's owner-requested lab on the "Next-year odds (age table)" line (agetable_lab.zip; forms, tests and pass rule
+  written first): the table had never been graded. Every cell recounts exactly from nflverse (RB, WR, TE at +0.5 a
+  catch). Held out it beats a flat rate everywhere; it sorts RBs fairly (AUC 0.70), WRs and TEs weakly (0.63). WR: one
+  cell held 157 of 342 seasons (every WR under 31 at 15.0+ PPG read 76%). Form C (this season's PPG, age on Sep 1,
+  last season's PPG with 8+ games, a flag for none) passed all three tests (each season 2015-24 held out -0.0337,
+  -0.0681 to -0.0007; walk-forward 2018-24 -0.0359; 2011-14 from 2015-24 -0.0309), AUC 0.63 -> 0.73, better in 8 of
+  10 seasons; without last season's PPG it does not clear zero; a finer table (more PPG bands) does not help. RB: keep
+  the table (nothing passed). TE: form D (+ share of games) passed narrowly on 114 seasons; held (owner, Dec 11, on
+  Fable's advice). WRs 31+ (38 seasons): neither form reliably better. Owner's calls (Dec 11): WR formula only; a player
+  with a SELL badge keeps the table's percent on badge and card line (the cell's rate is the evidence for the flag;
+  the formula is not better there: 31+ said 28 / 40, did 25; 29-30 under the median said 33 / 39, did 30); SELL rules
+  unchanged. Built: `nextYearInfo` (index.html) = sellInfo, or for an unflagged WR the formula from
+  data/age-curves.json `nextYear.WR` (Fable's 2011-2024 fit: 471 seasons, 288 repeated; scripts/age/next_year_wr.py
+  reproduces Fable's 2015-2024 fit exactly here; the 2011 rows need the 2010 file, so rerun with --write in January
+  where nflverse downloads). Every place that prints a player's next-year odds reads it (card panel and sellLine,
+  calculator side's veteran average, Profile Buckets Compare `sellOdds`); badges, Scout sell rows, the League sell card
+  and the strategy reason read sellInfo (flagged players only). ppg.json gains `pv` (write_ppg now reads CUR-2).
+  Today's WRs: 29 with a line; St. Brown 76 -> 87, Smith-Njigba 76 -> 98, Jefferson 76 -> 60, G. Wilson 58 -> 48.
+  R38-01 (fixed): the table was built on age at Sep 1 of the PPG season; sellInfo read today's age, a year past it
+  for a last-season line. The cell now uses the season's age (A.J. Brown 30% (7 of 23) -> 43% (13 of 30)); flags still
+  read today's age. A last-season line says which season it predicts ("to post 12+ PPG in 2026 ... under 8 games in
+  2026"). Thin cells (under 20 players) print the count beside the percent on SELL badges and the strategy reason
+  ("SELL NOW · 9% (1 of 11)"). log_signals.py mirrors both (log_schema 3: age_s, pv, wr_formula_odds; repeat12_odds
+  stays the table's). Profile Buckets (owner): a Tier record column beside each player's own odds (the tier's share
+  above the hit and starter marks, every class, 3+ finished seasons; same numbers as the popup and card), the popup's
+  tiles headed "What past <tier> <POS>s did" with the tier's average starter odds on the starter tile, and the card's
+  tier tiles labelled "Past <tier> <POS>s (n)". A Longshot RB's own 11% at 12+ and the tier's 12.9% above 12 had read
+  as one number disagreeing with itself. Next: January, rerun the WR fit with 2025 -> 2026 outcomes; RB and TE again.
 - **Automated site checks (Dec 11, patch 116).** tests/site (README there) + .github/workflows/site-checks.yml: on
   pushes to pages / data / tests, daily at 12:47 UTC, and by hand. check_syntax.mjs (inline scripts compile),
   check_data.py (JSON parses, pick-odds rows add to 100, Year 2-3 odds 0-100 and hit <= starter, stats file present),
