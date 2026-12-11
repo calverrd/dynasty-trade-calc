@@ -1,0 +1,104 @@
+
+== WR: 318 prospects, classes 2011-2020; 2+ hit seasons 11%; with 1+ hit 58
+  2+ hit seasons (n 318, 35 yes):
+    hit odds                   AUC 0.846  log loss 0.2717  vs hit odds +0.0000 [+0.0000,+0.0000]
+    B2S projection             AUC 0.830  log loss 0.2812  vs hit odds +0.0095 [+0.0035,+0.0161]
+    tier repeater              AUC 0.726  log loss 0.3101  vs hit odds +0.0384 [+0.0114,+0.0653]
+    tier repeater x hit odds   AUC 0.829  log loss 0.2920  vs hit odds +0.0203 [+0.0159,+0.0244]
+    hit odds + B2S             AUC 0.843  log loss 0.2733  vs hit odds +0.0015 [+0.0004,+0.0028]
+    hit odds + tier repeater   AUC 0.835  log loss 0.2758  vs hit odds +0.0041 [+0.0015,+0.0068]
+    B2S + tier repeater        AUC 0.815  log loss 0.2850  vs hit odds +0.0133 [+0.0058,+0.0206]
+  a second hit, of those with one (n 58, 35 yes):
+    hit odds                   AUC 0.525  log loss 0.6710  vs hit odds +0.0000 [+0.0000,+0.0000]
+    B2S projection             AUC 0.433  log loss 0.6886  vs hit odds +0.0176 [-0.0021,+0.0370]
+    tier repeater              AUC 0.202  log loss 0.7223  vs hit odds +0.0513 [+0.0061,+0.0882]
+    tier repeater x hit odds   AUC 0.455  log loss 0.6904  vs hit odds +0.0194 [+0.0021,+0.0350]
+    hit odds + B2S             AUC 0.542  log loss 0.6696  vs hit odds -0.0014 [-0.0144,+0.0115]
+    hit odds + tier repeater   AUC 0.583  log loss 0.6715  vs hit odds +0.0005 [-0.0403,+0.0346]
+    B2S + tier repeater        AUC 0.380  log loss 0.7076  vs hit odds +0.0367 [-0.0004,+0.0654]
+  starter-level seasons (count) (n 318, mean 0.9):
+    hit odds                   rank 0.474  vs hit odds +0.000 [+0.000,+0.000]
+    B2S projection             rank 0.477  vs hit odds +0.003 [-0.010,+0.015]
+    tier repeater              rank 0.435  vs hit odds -0.039 [-0.088,+0.009]
+    tier repeater x hit odds   rank 0.474  vs hit odds -0.000 [-0.000,+0.000]
+    hit odds + B2S             rank 0.478  vs hit odds +0.004 [-0.007,+0.017]
+    hit odds + tier repeater   rank 0.462  vs hit odds -0.012 [-0.027,-0.000]
+    B2S + tier repeater        rank 0.468  vs hit odds -0.006 [-0.019,+0.008]
+
+== RB: 223 prospects, classes 2011-2020; 2+ hit seasons 11%; with 1+ hit 36
+  2+ hit seasons (n 223, 24 yes):
+    hit odds                   AUC 0.812  log loss 0.2750  vs hit odds +0.0000 [+0.0000,+0.0000]
+    B2S projection             AUC 0.807  log loss 0.2814  vs hit odds +0.0064 [-0.0002,+0.0169]
+    tier repeater              AUC 0.581  log loss 0.3812  vs hit odds +0.1062 [+0.0282,+0.2026]
+    tier repeater x hit odds   AUC 0.765  log loss 0.2921  vs hit odds +0.0171 [+0.0053,+0.0291]
+    hit odds + B2S             AUC 0.810  log loss 0.2790  vs hit odds +0.0040 [-0.0018,+0.0116]
+    hit odds + tier repeater   AUC 0.809  log loss 0.2797  vs hit odds +0.0047 [-0.0053,+0.0157]
+    B2S + tier repeater        AUC 0.797  log loss 0.2907  vs hit odds +0.0157 [+0.0009,+0.0304]
+  a second hit, of those with one (n 36, 24 yes):
+    hit odds                   AUC 0.524  log loss 0.7379  vs hit odds +0.0000 [+0.0000,+0.0000]
+    B2S projection             AUC 0.507  log loss 0.7438  vs hit odds +0.0060 [-0.0052,+0.0223]
+    tier repeater              AUC 0.141  log loss 0.8018  vs hit odds +0.0639 [-0.1103,+0.1753]
+    tier repeater x hit odds   AUC 0.476  log loss 0.7696  vs hit odds +0.0318 [+0.0153,+0.0566]
+    hit odds + B2S             AUC 0.524  log loss 0.7583  vs hit odds +0.0205 [-0.0042,+0.0625]
+    hit odds + tier repeater   AUC 0.566  log loss 0.6894  vs hit odds -0.0485 [-0.0849,-0.0042]
+    B2S + tier repeater        AUC 0.562  log loss 0.7023  vs hit odds -0.0355 [-0.0748,+0.0081]
+  starter-level seasons (count) (n 223, mean 0.9):
+    hit odds                   rank 0.553  vs hit odds +0.000 [+0.000,+0.000]
+    B2S projection             rank 0.546  vs hit odds -0.007 [-0.019,+0.004]
+    tier repeater              rank 0.508  vs hit odds -0.045 [-0.095,+0.001]
+    tier repeater x hit odds   rank 0.553  vs hit odds +0.000 [+0.000,+0.000]
+    hit odds + B2S             rank 0.547  vs hit odds -0.006 [-0.015,+0.003]
+    hit odds + tier repeater   rank 0.548  vs hit odds -0.005 [-0.014,+0.003]
+    B2S + tier repeater        rank 0.532  vs hit odds -0.021 [-0.038,-0.004]
+
+== TE: 138 prospects, classes 2011-2020; 2+ hit seasons 12%; with 1+ hit 26
+  2+ hit seasons (n 138, 16 yes):
+    hit odds                   AUC 0.834  log loss 0.2665  vs hit odds +0.0000 [+0.0000,+0.0000]
+    B2S projection             AUC 0.816  log loss 0.2747  vs hit odds +0.0083 [-0.0011,+0.0184]
+    tier repeater              AUC 0.207  log loss 0.3879  vs hit odds +0.1214 [+0.0530,+0.1906]
+    tier repeater x hit odds   AUC 0.757  log loss 0.2854  vs hit odds +0.0189 [-0.0023,+0.0423]
+    hit odds + B2S             AUC 0.833  log loss 0.2688  vs hit odds +0.0023 [-0.0027,+0.0083]
+    hit odds + tier repeater   AUC 0.802  log loss 0.2798  vs hit odds +0.0133 [+0.0026,+0.0253]
+    B2S + tier repeater        AUC 0.788  log loss 0.2895  vs hit odds +0.0230 [+0.0060,+0.0408]
+  a second hit, of those with one (n 26, 16 yes):
+    hit odds                   AUC 0.475  log loss 0.6982  vs hit odds +0.0000 [+0.0000,+0.0000]
+    B2S projection             AUC 0.469  log loss 0.7021  vs hit odds +0.0039 [-0.0080,+0.0238]
+    tier repeater              AUC 0.156  log loss 0.7575  vs hit odds +0.0593 [-0.0146,+0.1430]
+    tier repeater x hit odds   AUC 0.406  log loss 0.7194  vs hit odds +0.0212 [-0.0036,+0.0469]
+    hit odds + B2S             AUC 0.481  log loss 0.7056  vs hit odds +0.0074 [-0.0040,+0.0231]
+    hit odds + tier repeater   AUC 0.444  log loss 0.7147  vs hit odds +0.0165 [-0.0056,+0.0374]
+    B2S + tier repeater        AUC 0.412  log loss 0.7215  vs hit odds +0.0233 [-0.0031,+0.0597]
+  starter-level seasons (count) (n 138, mean 1.0):
+    hit odds                   rank 0.558  vs hit odds +0.000 [+0.000,+0.000]
+    B2S projection             rank 0.498  vs hit odds -0.061 [-0.101,-0.025]
+    tier repeater              rank -0.054  vs hit odds -0.612 [-0.812,-0.414]
+    tier repeater x hit odds   rank 0.566  vs hit odds +0.008 [-0.013,+0.027]
+    hit odds + B2S             rank 0.534  vs hit odds -0.024 [-0.065,+0.006]
+    hit odds + tier repeater   rank 0.551  vs hit odds -0.007 [-0.027,+0.006]
+    B2S + tier repeater        rank 0.493  vs hit odds -0.065 [-0.102,-0.028]
+
+== QB: 117 prospects, classes 2011-2020; 2+ hit seasons 20%; with 1+ hit 33
+  2+ hit seasons (n 117, 23 yes):
+    hit odds                   AUC 0.865  log loss 0.3322  vs hit odds +0.0000 [+0.0000,+0.0000]
+    B2S projection             AUC 0.870  log loss 0.3291  vs hit odds -0.0031 [-0.0344,+0.0190]
+    tier repeater              AUC 0.667  log loss 0.4858  vs hit odds +0.1536 [+0.1113,+0.1960]
+    tier repeater x hit odds   AUC 0.843  log loss 0.3594  vs hit odds +0.0272 [+0.0168,+0.0364]
+    hit odds + B2S             AUC 0.864  log loss 0.3334  vs hit odds +0.0012 [-0.0048,+0.0073]
+    hit odds + tier repeater   AUC 0.905  log loss 0.2832  vs hit odds -0.0490 [-0.0908,-0.0120]
+    B2S + tier repeater        AUC 0.897  log loss 0.3066  vs hit odds -0.0256 [-0.0798,+0.0240]
+  a second hit, of those with one (n 33, 23 yes):
+    hit odds                   AUC 0.526  log loss 0.6372  vs hit odds +0.0000 [+0.0000,+0.0000]
+    B2S projection             AUC 0.500  log loss 0.6308  vs hit odds -0.0064 [-0.0369,+0.0194]
+    tier repeater              AUC 0.578  log loss 0.5987  vs hit odds -0.0385 [-0.1308,+0.0527]
+    tier repeater x hit odds   AUC 0.500  log loss 0.6482  vs hit odds +0.0110 [+0.0013,+0.0240]
+    hit odds + B2S             AUC 0.509  log loss 0.6409  vs hit odds +0.0037 [+0.0020,+0.0059]
+    hit odds + tier repeater   AUC 0.835  log loss 0.4529  vs hit odds -0.1843 [-0.2825,-0.0896]
+    B2S + tier repeater        AUC 0.748  log loss 0.4960  vs hit odds -0.1413 [-0.2501,-0.0363]
+  starter-level seasons (count) (n 117, mean 1.7):
+    hit odds                   rank 0.589  vs hit odds +0.000 [+0.000,+0.000]
+    B2S projection             rank 0.600  vs hit odds +0.011 [-0.021,+0.051]
+    tier repeater              rank 0.645  vs hit odds +0.057 [-0.016,+0.133]
+    tier repeater x hit odds   rank 0.589  vs hit odds +0.000 [+0.000,+0.000]
+    hit odds + B2S             rank 0.586  vs hit odds -0.002 [-0.039,+0.038]
+    hit odds + tier repeater   rank 0.524  vs hit odds -0.064 [-0.183,+0.006]
+    B2S + tier repeater        rank 0.552  vs hit odds -0.037 [-0.095,+0.012]
