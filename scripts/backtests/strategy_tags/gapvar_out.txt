@@ -1,0 +1,11 @@
+rsell_gap variants (12-month value; sells are right when they trail the Hold median):
+as shipped: WR / TE 26+, QB 29+                      v12  n   661 (176 players) right  53% edge  -5.10 [-8.47, -2.14] | once each: right  48% edge  -2.48
+WR / TE 28+, QB 29+                                  v12  n   478 (132 players) right  56% edge  -8.06 [-11.66, -4.19] | once each: right  53% edge  -6.00
+WR / TE 28+, no QBs                                  v12  n   345 (103 players) right  61% edge -10.69 [-14.44, -7.05] | once each: right  57% edge  -8.62
+WR / TE 28+, QB 31+                                  v12  n   447 (126 players) right  57% edge  -9.44 [-13.26, -5.79] | once each: right  54% edge  -7.13
+WR 28+ only                                          v12  n   227 ( 70 players) right  65% edge -14.34 [-18.91, -10.28] | once each: right  66% edge -15.00
+WR / TE 28+, no QBs (6 months)                       v6   n   345 (103 players) right  55% edge  -1.25 [-3.43, +0.94] | once each: right  55% edge  -1.55
+WR / TE 30+, no QBs                                  v12  n   149 ( 53 players) right  64% edge -16.61 [-23.50, -10.89] | once each: right  66% edge -18.52
+dropped players: WR / TE 26-28                       v12  n   183 ( 86 players) right  44% edge  +2.65 [-3.44, +8.25] | once each: right  48% edge  +0.63
+dropped players: QBs                                 v12  n   133 ( 30 players) right  44% edge  -1.25 [-9.71, +6.53] | once each: right  37% edge  +3.78
+overlap with the age-cliff flag (already a sell): 0

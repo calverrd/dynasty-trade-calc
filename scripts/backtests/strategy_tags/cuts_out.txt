@@ -1,0 +1,74 @@
+=== each rule at its own horizon, and the other horizons ===
+cbuy_gap                                             ros  n   781 (239 players) right  67% edge  +2.01 [+1.59, +2.42] | once each: right  67% edge  +1.93
+cbuy_gap (playoff weeks)                             po   n   781 (239 players) right  59% edge  +1.98 [+1.34, +2.60] | once each: right  60% edge  +2.27
+cbuy_top8                                            ros  n    49 ( 32 players) right  63% edge  +1.52 [+0.12, +2.94] | once each: right  69% edge  +1.96
+cbuy_top8 (playoff weeks)                            po   n    49 ( 32 players) right  57% edge  +1.12 [-0.74, +3.02] | once each: right  69% edge  +2.39
+cbuy_top12                                           ros  n     7 (  7 players) right  86% edge  +1.50 [-1.52, +3.83] | once each: right  86% edge  +1.50
+cbuy_top12 (playoff weeks)                           po   n     7 (  7 players) right  86% edge  +3.07 [-2.00, +7.72] | once each: right  86% edge  +3.07
+csell_gap                                            ros  n  1429 (456 players) right  72% edge  -2.23 [-2.51, -1.96] | once each: right  73% edge  -2.17
+csell_gap (playoff weeks)                            po   n  1429 (456 players) right  63% edge  -1.32 [-1.70, -0.94] | once each: right  60% edge  -1.03
+rbuy_ir                                              v6   n    42 ( 21 players) right  69% edge  +8.01 [+2.29, +13.07] | once each: right  57% edge  +4.48
+rbuy_ir                                              v12  n    42 ( 21 players) right  55% edge  -0.38 [-8.03, +6.95] | once each: right  52% edge  -1.09
+rsell_age                                            v6   n   275 ( 66 players) right  73% edge  -8.58 [-10.59, -6.66] | once each: right  76% edge  -9.76
+rsell_age                                            v12  n   275 ( 66 players) right  73% edge -14.04 [-18.42, -10.58] | once each: right  76% edge -15.98
+rsell_gap                                            v6   n   661 (176 players) right  48% edge  +1.52 [-0.67, +3.55] | once each: right  49% edge  +2.06
+rsell_gap                                            v12  n   661 (176 players) right  53% edge  -5.10 [-8.17, -2.13] | once each: right  48% edge  -2.48
+rsell_gate                                           v6   n   556 (229 players) right  67% edge  -5.72 [-7.38, -4.09] | once each: right  71% edge  -6.72
+rsell_gate                                           v12  n   556 (229 players) right  70% edge  -9.66 [-11.93, -7.38] | once each: right  72% edge -10.50
+dsell                                                v12  n   597 (241 players) right  71% edge -10.29 [-12.52, -8.10] | once each: right  73% edge -10.46
+
+=== rsell_gap (WR / TE 26+, QB 29+ ranked well above in redraft) cut by position, age, value ===
+  QB                                                 v12  n   133 ( 30 players) right  44% edge  -1.25 [-10.35, +6.58] | once each: right  37% edge  +3.78
+  WR                                                 v12  n   368 ( 99 players) right  56% edge  -6.78 [-10.66, -2.89] | once each: right  52% edge  -4.44
+  TE                                                 v12  n   160 ( 48 players) right  52% edge  -4.42 [-10.45, +1.68] | once each: right  46% edge  -1.95
+  age 26-28                                          v12  n   183 ( 86 players) right  44% edge  +2.65 [-3.15, +8.70] | once each: right  48% edge  +0.63
+  age 28-30                                          v12  n   215 ( 87 players) right  57% edge  -5.05 [-9.74, -0.80] | once each: right  55% edge  -4.75
+  age 30-40                                          v12  n   247 ( 78 players) right  56% edge -10.36 [-16.66, -4.68] | once each: right  59% edge -11.67
+  value 1500-2499                                    v12  n   363 (126 players) right  50% edge  -4.16 [-8.55, +0.38] | once each: right  45% edge  +0.48
+  value 2500-3999                                    v12  n   199 ( 77 players) right  59% edge  -7.87 [-12.98, -2.89] | once each: right  55% edge  -3.97
+  value 4000-5999                                    v12  n    94 ( 37 players) right  50% edge  -2.66 [-7.98, +2.19] | once each: right  41% edge  -0.61
+  value 6000+                                        v12  n     5 (  3 players) right  60% edge  -9.15 [-29.42, -0.46] | once each: right  67% edge -14.75
+  gap 6-9                                            v12  n   206 (110 players) right  58% edge  -8.41 [-13.10, -4.17] | once each: right  58% edge  -6.88
+  gap 10-19                                          v12  n   275 (116 players) right  51% edge  -4.37 [-8.57, -0.28] | once each: right  45% edge  +0.44
+  gap 20-998                                         v12  n   144 ( 63 players) right  47% edge  -1.00 [-9.53, +6.37] | once each: right  44% edge  +4.51
+
+=== rbuy_ir cut by age / years in league / value ===
+ season  week               name pos  age  yrs      v
+   2020     5     Saquon Barkley  RB 23.6  3.0 9931.8
+   2020     5   Courtland Sutton  WR 24.9  3.0 5421.0
+   2020     9       Dak Prescott  QB 27.2  5.0 6977.0
+   2020     9        Jordan Love  QB 22.0  1.0 3692.7
+   2020    12    Jimmy Garoppolo  QB 29.0  7.0 4938.2
+   2021     5       J.K. Dobbins  RB 22.8  2.0 4936.2
+   2021     5          Cam Akers  RB 22.3  2.0 4376.3
+   2021     9 Travis Etienne Jr.  RB 22.8  1.0 4554.2
+   2021    12     Deshaun Watson  QB 26.2  5.0 4924.0
+   2022     5         Trey Lance  QB 22.4  2.0 4915.9
+   2022     9        Breece Hall  RB 21.4  1.0 6457.4
+   2022     9   Javonte Williams  RB 22.5  2.0 5617.0
+   2022    12     Rashod Bateman  WR 23.0  2.0 4738.5
+   2023     9 Anthony Richardson  QB 21.4  1.0 7004.0
+   2024     5      J.J. McCarthy  QB 21.7  1.0 4113.0
+   2024     9      Brandon Aiyuk  WR 26.6  5.0 5558.9
+   2024     9        Rashee Rice  WR 24.5  2.0 5463.0
+   2025     9       Malik Nabers  WR 22.2  2.0 6177.4
+   2025    12       Cam Skattebo  RB 23.8  1.0 4422.0
+   2025    12       Tucker Kraft  TE 25.0  3.0 4806.0
+   2025    12      Travis Hunter  WR 22.5  1.0 4771.6
+  Years 0-3 in league                                v6   n    35 ( 17 players) right  71% edge  +8.45 [+2.98, +13.48] | once each: right  59% edge  +4.16
+  Years 0-3 in league                                v12  n    35 ( 17 players) right  54% edge  -0.95 [-9.87, +7.65] | once each: right  53% edge  -2.83
+  Years 4-30 in league                               v6   n     7 (  4 players) right  57% edge  +5.81 [-14.80, +21.34] | once each: right  50% edge  +5.83
+  Years 4-30 in league                               v12  n     7 (  4 players) right  57% edge  +2.49 [-17.43, +16.17] | once each: right  50% edge  +6.29
+
+=== csell_gap by years in league (the young-star case) ===
+  Years 0-1                                          ros  n   526 (244 players) right  74% edge  -2.38 [-2.79, -1.99] | once each: right  73% edge  -2.19
+  Years 2-3                                          ros  n   525 (222 players) right  72% edge  -1.96 [-2.40, -1.50] | once each: right  72% edge  -1.96
+  Years 4-30                                         ros  n   374 (170 players) right  71% edge  -2.41 [-2.98, -1.83] | once each: right  72% edge  -2.26
+
+=== by snapshot week, C: tags (rest of season) ===
+  cbuy_gap W5                                        ros  n   247 (150 players) right  66% edge  +1.43 [+0.96, +1.87] | once each: right  69% edge  +1.84
+  cbuy_gap W9                                        ros  n   254 (159 players) right  70% edge  +2.15 [+1.59, +2.69] | once each: right  72% edge  +2.42
+  cbuy_gap W12                                       ros  n   280 (181 players) right  66% edge  +2.39 [+1.79, +2.96] | once each: right  66% edge  +2.49
+  csell_gap W5                                       ros  n   505 (342 players) right  73% edge  -2.25 [-2.58, -1.91] | once each: right  73% edge  -2.38
+  csell_gap W9                                       ros  n   467 (329 players) right  71% edge  -2.13 [-2.47, -1.83] | once each: right  72% edge  -2.14
+  csell_gap W12                                      ros  n   457 (333 players) right  73% edge  -2.31 [-2.70, -1.91] | once each: right  73% edge  -2.34
