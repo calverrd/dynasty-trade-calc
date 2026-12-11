@@ -4305,14 +4305,19 @@
       const cb = document.getElementById('wrmCompact'); if (cb) cb.checked = WRM.compact;
       const c = WRM.compact, G = 'g', A = 'a';
       // Same columns as the legacy bucket matrix: hit rate, single-season ceiling, longevity & repeaters
-      const cols = [
+      // (Dec 10, Devon) phones (Compact): three numbers per tier, a season above the starter / hit / elite line, in place of
+      // the hit column + Repeat. Elite = the popup's line: WR 16, RB 18, TE 17, QB 24
+      const eM = WRM.data.elite ?? (WRM.pos === 'TE' ? M.second : m2), eI = M.marks.indexOf(eM);
+      const ladder = [[1, 'Starter'], [2, 'Hit'], ...(eI > 2 ? [[eI, 'Elite']] : [])].map(([i, nm]) => { const t = M.marks[i];
+        return { k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `${nm} &gt;${t}`, lab: `${nm} >${t}`, tip: `${nm}: share of the tier with at least one season above ${t} ${M.unit} PPG (8+ games, regular season)`, bold: i === 2 ? 1 : 0 }; });
+      const cols = c ? ladder : [
         // Model & hit rates: the model's average P(14+) next to the share who actually had a season above each PPG mark
-        ...M.marks.map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `>${t}`, tip: `Share of the tier with at least one season above ${t} ${M.unit} PPG (8+ games, regular season)`, bold: i === 2 ? 1 : 0, keep: i === 2 ? 1 : 0 })),
+        ...M.marks.map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a season above ${t} PPG` }, grp: 'ceil', label: `>${t}`, tip: `Share of the tier with at least one season above ${t} ${M.unit} PPG (8+ games, regular season)`, bold: i === 2 ? 1 : 0 })),
         // (PD-03) what the odds predict: a season at the headline / second mark in Years 1–3
-        ...(WRM.pos === 'QB' ? [M.head, M.second] : []).map((t, i) => ({ k: 'tg' + i, g: s => s.tgt[i], grp: 'tgt', label: `${t}+${i === 0 ? ' ★' : ''}`, tip: `Share of the tier's settled players with a ${t}+ ${M.unit} PPG season in Years 1–3: the event the ${i === 0 ? 'headline' : 'second'} odds predict`, bold: i === 0 ? 1 : 0, keep: i === 0 ? 1 : 0 })),
+        ...(WRM.pos === 'QB' ? [M.head, M.second] : []).map((t, i) => ({ k: 'tg' + i, g: s => s.tgt[i], grp: 'tgt', label: `${t}+${i === 0 ? ' ★' : ''}`, tip: `Share of the tier's settled players with a ${t}+ ${M.unit} PPG season in Years 1–3: the event the ${i === 0 ? 'headline' : 'second'} odds predict`, bold: i === 0 ? 1 : 0 })),
         ...M.b2m.map((t, i) => ({ k: 'b' + t, g: s => s.b2[i], f: { src: 'b2s', t, label: `Best 2-yr avg > ${t} PPG` }, grp: 'b2s', label: `>${t}`, tip: `Best two of his first three seasons, averaged, above ${t} ${M.unit} PPG (7+ games, weeks 1–17; a shorter season counts as 0). Classes through ${M.lastB2}.` })),
-        { k: 'hitRep', g: s => s.hitRep, f: { i: 1, min: 1, hl: 2, label: `seasons above ${m1} (repeaters in green)` }, grp: 'rep', label: `Repeat &gt;${m1}`, tip: `Of the players who had a hit season (above ${m1} PPG), the share who did it again in a second season`, bold: 1, keep: 1 },
-      ].filter(x => !c || x.keep);
+        { k: 'hitRep', g: s => s.hitRep, f: { i: 1, min: 1, hl: 2, label: `seasons above ${m1} (repeaters in green)` }, grp: 'rep', label: `Repeat &gt;${m1}`, tip: `Of the players who had a hit season (above ${m1} PPG), the share who did it again in a second season`, bold: 1 },
+      ];
       const repShut = false;   // one Repeat column, always shown (the old collapsible repeater group is gone)
       const qn = normStr(WRM.q), q = WRM.q.trim().toLowerCase();
       let tiers = wrmTiers().map(t => wrmTierStats(t, lo, hi));
@@ -4329,7 +4334,7 @@
         <tr><th class="sticky left-0 bg-white dark:bg-slate-900 z-10"></th>${gTh('ceil', 'Hit rates: share with a season above, any year of his career', 'text-emerald-600 dark:text-emerald-400')}${gTh('tgt', 'What the odds predict: Years 1–3', 'text-amber-600 dark:text-amber-400')}${gTh('b2s', `Best 2 seasons avg, Years 1–3 (through ${Math.min(hi, M.lastB2)})`, 'text-sky-600 dark:text-sky-400')}${gTh('rep', 'Hit again', 'text-violet-600 dark:text-violet-400')}</tr>
         <tr class="text-[10px] uppercase tracking-wide text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-700">
         <th class="px-2 py-1.5 text-left font-bold sticky left-0 bg-white dark:bg-slate-900 z-10">Tier · n</th>
-        ${cols.map((x, i) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold ${c ? 'whitespace-normal sm:whitespace-nowrap' : 'whitespace-nowrap'} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-200 dark:border-slate-700' : ''}" title="${esc(x.tip)}"><span class="${x.line ? 'border-b-2 ' + x.line : ''}">${x.label}</span></th>`).join('')}
+        ${cols.map((x, i) => `<th class="px-1.5 sm:px-2 py-1.5 text-right font-bold ${c ? 'whitespace-normal sm:whitespace-nowrap' : 'whitespace-nowrap'} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-200 dark:border-slate-700' : ''}"${x.lab ? ` data-lab="${esc(x.lab)}"` : ''} title="${esc(x.tip)}"><span class="${x.line ? 'border-b-2 ' + x.line : ''}">${x.label}</span></th>`).join('')}
         </tr></thead><tbody>`;
       tiers.forEach(s => {
         const rk = s.rook.map(([y, n]) => `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold" title="Listed in the tier, not counted in its rates">${n} in '${String(y).slice(2)}</span>`).join('');
@@ -4348,7 +4353,7 @@
       const listedT = WRM.rows.filter(r => !r.rated && r.tier && r.yr >= lo && r.yr <= hi).length, waitN = listed - listedT;
       const cur = WRM.data.current;
       h += `</tbody></table>
-        <p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">${scored} drafted ${PS} with 3+ NFL seasons played${listedT ? `; ${listedT} from ${newest.filter(y => y >= lo && y <= hi).join(', ')} listed in the tiers but not counted (fewer than 3 finished NFL seasons)` : ''}${waitN ? `; ${waitN} more have no tier yet (waiting for a big-board rank, listed under the chart)` : ''}. Tiers are set by the model's odds of a ${M.head}+ PPG season; the hit-rate columns = the share who actually had a season above each ${M.unit} PPG mark (nflverse, 8+ games). Each tier's average odds are in its popup. The tier bar, Repeat column and popups count the same seasons, so every number on this chart agrees (the legacy drawer keeps the Hit Rates sheet's counts). Repeat = of the players who had a hit season (above ${m1} PPG), the share who had a second one. Odds for scored classes are out-of-sample.${cur && cur.phase === 'projected' ? ` The ${cur.season} class is graded on projected draft capital (${WRM.pos !== 'WR' && cur.source ? esc(cur.source) : 'consensus big board'}${cur.board ? `, ${esc(cur.board)}` : ''}; PROJ) and is re-graded as the board moves, then finalized after the draft.` : ''} ${wrmGradeLine(WRM.pos)} ${M.test}</p>`;
+        <p class="pt-2 text-[10px] text-slate-500 dark:text-slate-400">${scored} drafted ${PS} with 3+ NFL seasons played${listedT ? `; ${listedT} from ${newest.filter(y => y >= lo && y <= hi).join(', ')} listed in the tiers but not counted (fewer than 3 finished NFL seasons)` : ''}${waitN ? `; ${waitN} more have no tier yet (waiting for a big-board rank, listed under the chart)` : ''}. Tiers are set by the model's odds of a ${M.head}+ PPG season; the hit-rate columns = the share who actually had a season above each ${M.unit} PPG mark (nflverse, 8+ games). Each tier's average odds are in its popup. The tier bar, ${c ? 'the three columns' : 'the Repeat column'} and popups count the same seasons, so every number on this chart agrees (the legacy drawer keeps the Hit Rates sheet's counts). ${c ? `Starter / Hit / Elite = the share with a season above ${m0} / ${m1} / ${eM} PPG (the popup has the same three; untick Compact for every mark, Best 2 seasons, QB's Years 1–3 pair and Repeat).` : `Repeat = of the players who had a hit season (above ${m1} PPG), the share who had a second one.`} Odds for scored classes are out-of-sample.${cur && cur.phase === 'projected' ? ` The ${cur.season} class is graded on projected draft capital (${WRM.pos !== 'WR' && cur.source ? esc(cur.source) : 'consensus big board'}${cur.board ? `, ${esc(cur.board)}` : ''}; PROJ) and is re-graded as the board moves, then finalized after the draft.` : ''} ${wrmGradeLine(WRM.pos)} ${M.test}</p>`;
       if (filtered) h = `<div class="mb-2 flex flex-wrap items-center gap-2 text-xs"><span class="px-2 py-1 rounded-full font-bold bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">Drafted ${lo}–${hi}</span><span class="text-[11px] text-slate-500 dark:text-slate-400">${scored ? 'Every rate recomputed for those classes. Small samples move a lot; check n.' : 'No class in this range has enough NFL seasons to score yet: tap a tier to see its players.'}</span></div>` + h;
       out.innerHTML = h;
       const cnt = document.getElementById('wrmCount'); if (cnt) cnt.textContent = `${scored} scored${listed ? ` · ${listed} not yet scored` : ''}`;
@@ -4945,7 +4950,7 @@
       if (hr.length === 2) {
         const grp = [];
         [...hr[0].cells].slice(1).forEach(th => { const t = th.textContent.trim(), g = /^Hit rates/i.test(t) ? 'Season ' : /^What the odds/i.test(t) ? 'Yrs 1–3 ' : /^Best 2/i.test(t) ? 'Best 2 ' : ''; for (let i = 0; i < (th.colSpan || 1); i++) grp.push(g); });
-        const labs = [...hr[1].cells].slice(1).map((th, i) => (grp[i] || '') + th.textContent.trim().replace(/\s+/g, ' '));
+        const labs = [...hr[1].cells].slice(1).map((th, i) => th.dataset.lab || (grp[i] || '') + th.textContent.trim().replace(/\s+/g, ' '));
         [...tb.tBodies[0].rows].forEach(tr => { [...tr.cells].slice(1).forEach((td, i) => { if (labs[i]) td.dataset.lab = labs[i]; }); });
       }
       let f = document.getElementById('bkNlTested');

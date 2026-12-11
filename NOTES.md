@@ -342,6 +342,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
   9.25) (only the same-position move is outside season-to-season noise; Matchups' footnote now quotes the new bins); the Weekly Report odds + role score stays TE-only (RB gains only on 2021+ splits, the 2019–25 range includes
   zero; WR nothing); the playoff-odds backtest (run in the browser on 10 finished seasons: Brier skill over a records-only read, Playoffs +5.6%, Bye +7.1%, Title −0.1%; leagues without divisions +15%; division quotas not modelled, so those 4 seasons aren't a fair test; the card and the report card now say Title has no edge) is committed with a manual workflow for its Python twin (the sandbox can't reach Sleeper), and so is an archive of Sleeper's past weekly projections (sleeper-archive.yml), so a sandbox backtest can use the real blend.
   Pick odds (Dec 9 flag): closed, the table reproduces on its own definitions.
+- **Profile Buckets phone tiers: Starter / Hit / Elite (Dec 10, patch 104c; owner request).** In Compact (the default
+  under 640 px, both looks) the Prospect Model tier table shows three columns, the share of the tier with a season above
+  the starter / hit / elite line (WR 12 / 14 / 16, RB 12 / 15 / 18, TE 10 / 12 / 17 at 1.5 TEP, QB 16 / 20 / 24),
+  the same three as the tier popup's tiles, in place of the hit column, QB's Years 1–3 column and Repeat. Each is the
+  season-above-mark column (over[i], tap for the players). The full table (Compact off) is unchanged. The new-look phone
+  cards take their label from the header's data-lab.
 - **Profile Buckets share image (Dec 10, patch 104a; owner request).** The Models tier popup has a "Share image"
   button (header and above the table) that draws the table's current list (filter, sort, year range, QB type) as one
   1080-wide PNG on a canvas, up to SHARE_MAX = 60 players (about 1080 x 10,600 px at the cap, inside phone canvas
