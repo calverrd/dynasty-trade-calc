@@ -122,10 +122,10 @@ Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and
 | `trade-log.yml` (Trade log) | daily 09:23 | `scripts/trades/crawl_trades.py` (league list in the Actions cache, `.trade-state`) | `data/trades` only |
 | `wr-model.yml` (Prospect Models) | daily 12:41; the big board refreshes Mondays or on a manual run | `fetch_board.py`, `sync_boards.py`, `wr_model.py`, `rbte_model.py`, `qb_model.py`, `b2s_proj.py` | `data/predraft-{wr,rb,te,qb,b2s}.json`, the four `data/*-board.json`, `data/board-consensus.json` |
 | `stats-refresh.yml` (Tuesday refresh) | Jan and Sep–Dec: Tue 14:47, 16:11, 20:13 and Wed 13:13 (the Wednesday run allows a stale week) | `fetch_nflverse.py`, `build_stats.py`, `weekly_state.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py`, the projections steps below, `build_report.py`, then `write_column.py` only after a new edition | `data/stats`, `data/reports`, the rookie tabs + `ppg.json` / `signals.json` / `bf.json` / `data/player-context.json` / `data/refresh-state.json` (only if their gate passed), and the projections outputs |
-| `proj-refresh.yml` (Weekly projections) | Jan and Sep–Dec: Thu 14:23, Sat 15:23, Sun 15:07 | `scripts/proj/build_proj.py`, `build_lines.py`, `kdst_log.py`, `scorecard.py`, `scripts/y2/y2_model.py`, `y2_stage2.py`, `log_y2.py` | `data/proj.json`, `data/lines.json`, `data/lines-log.csv`, `data/projlog`, `data/proj-scorecard.json`, `data/kdst-scorecard.json`, `data/rookie-y2.json`, `data/y2-log` |
+| `proj-refresh.yml` (Weekly projections) | Jan and Sep–Dec: Thu 14:23, Sat 15:23, Sun 15:07, plus Sun after inactives (about 11:41am and 3:05pm Eastern; a gate job picks the daylight- or standard-time cron) | `scripts/proj/build_proj.py`, `build_lines.py`, `kdst_log.py`, `scorecard.py`, `scripts/y2/y2_model.py`, `y2_stage2.py`, `log_y2.py` | `data/proj.json`, `data/lines.json`, `data/lines-log.csv`, `data/projlog`, `data/proj-scorecard.json`, `data/kdst-scorecard.json`, `data/rookie-y2.json`, `data/y2-log` |
 | `playoff-backtest.yml` (Backtest playoff odds) | manual only | `scripts/backtests/playoff_odds/playoff_odds_backtest.py` on the built-in leagues' past seasons (Sleeper) | nothing: pooled Brier scores in the run log |
 | `sleeper-archive.yml` (Archive Sleeper projections) | manual only (seasons input, default 2022–2025) | `scripts/backtests/sleeper_archive.py`: Sleeper's archived weekly projections, QB / RB / WR / TE / K / DEF | `data/archive/sleeper-proj-<season>.csv.gz` (for backtests of the real blend; a season with a failed week isn't written) |
-| `pred-log.yml` (Prediction log) | Jan and Sep–Dec: Wed 03:13 (Tue 9:13pm Central), plus manual | `scripts/log/page_log.mjs` (the live page, headless, in each built-in league; then every tab in both looks) | `data/pred-log` only; the run fails if the page check finds `${`, NaN, undefined, [object Object] or a page error |
+| `pred-log.yml` (Prediction log) | Jan and Sep–Dec: Wed 03:13 (Tue 9:13pm Central), plus manual | `scripts/log/page_log.mjs` (the live page, headless, in each built-in league; then every tab; New look only since Classic was retired Dec 10) | `data/pred-log` only; the run fails if the page check finds `${`, NaN, undefined, [object Object] or a page error |
 | `snapshot-class.yml` | the 1st of every month 13:37, plus Mondays Apr–Jun | `scripts/snapshot_class.py` (repo files only) | `data/snapshots` |
 | `backup.yml` | Sunday 07:23 | `git bundle` of every commit | nothing: a downloadable artifact |
 | `build-predraft-data.yml` | Feb 20 and May 3, 09:23, plus manual | `discover.py`, `build.py`, the three models | `data/predraft_*` and the model files |
@@ -323,7 +323,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   usable = QB1 / RB2 / WR3 / TE1 finish (PPR), beat = scored at least the projection; by tier, position and reason key;
   "If he sits" split by whether the starter sat. Untested on past seasons: the backtest of the pick rule and each reason
   is in Fable's round-5 brief. Local check on Week 13 (backfilled from the projlog snapshots with today's depth chart
-  and made-up owned %, test only): 21 of 70 usable, 8.4 points against 8.4 projected. No JJ or other outside source is
+  and made-up owned %, test only): 21 of 70 usable, 8.4 points against 8.4 projected. No outside source is
   named anywhere on the page.
 - **Fable round 5 (Dec 10, patch 103).** Streamers backtested (scripts/backtests/streamers/, two scripts that agree):
   1 listed player in 3 usable (QB 30, RB 30, WR 37, TE 32%), above the band 53–62%, below 9–19%; projections on
@@ -342,6 +342,18 @@ different filter, and it silently looks like a worse model rather than a wrong t
   9.25) (only the same-position move is outside season-to-season noise; Matchups' footnote now quotes the new bins); the Weekly Report odds + role score stays TE-only (RB gains only on 2021+ splits, the 2019–25 range includes
   zero; WR nothing); the playoff-odds backtest (run in the browser on 10 finished seasons: Brier skill over a records-only read, Playoffs +5.6%, Bye +7.1%, Title −0.1%; leagues without divisions +15%; division quotas not modelled, so those 4 seasons aren't a fair test; the card and the report card now say Title has no edge) is committed with a manual workflow for its Python twin (the sandbox can't reach Sleeper), and so is an archive of Sleeper's past weekly projections (sleeper-archive.yml), so a sandbox backtest can use the real blend.
   Pick odds (Dec 9 flag): closed, the table reproduces on its own definitions.
+- **WR B2S projection + early breakout (Dec 10, patch 108).** From Fable's lab note (round 6, after brief 25).
+  scripts/predraft/b2s_proj.py WR cols lr + bsp + eb (eb = breakout age 20.0 or younger, already in the WR hit odds).
+  Rechecked in scripts/backtests/b2s/eb_lab.py: each class left out, rank 0.659 -> 0.673 (+0.014, 90% range +0.002 to
+  +0.028, better in 8 of 13 classes), miss 3.26 -> 3.19 (better in 10 of 13); walk-forward 2015 on 0.625 -> 0.651,
+  3.25 -> 3.18. Slot + eb without bsp was level or a hair better but chosen after the fact; bsp kept. Upcoming class:
+  flagged WRs +0.8 PPG, unflagged -0.3. prospects.html b2Calc now builds its inputs from the file's cols. Tested and
+  not added (B2S target, each class left out): RB / TE weight, height, draft age, Speed Score, yards per team play,
+  rec yards per pass attempt, a rough teammate score; WR early declare, draft age (11 of 13 classes better but the
+  range includes zero; a candidate to recheck), the Breakout Score in the WR 14+ hit odds (worse).
+  Also: the outside source's name taken off two Profile Buckets labels (the Breakout pctl footnote and the comps
+  strip's "College production" row) and out of code comments; b2s_proj.py's header no longer carries the Dec 9
+  head-to-head (it stays in git history before this patch).
 - **Fable round 6, brief 23 fixes (Dec 10, patch 105).** R23-01: Streamers drop a team's players at its kickoff
   (build_streamers.py writes "ko", each team's kickoff in UTC from games.csv's gameday + gametime, US Eastern; report.html
   hides started teams' rows, If-he-sits cards and D/ST, says which teams kicked off, and re-renders itself at the next
@@ -351,6 +363,29 @@ different filter, and it silently looks like a worse model rather than a wrong t
   1336: WR and QB fit with one column dropped; 1280: QB drops two; 1440: none. R23-03: the TE elite-signal percent is
   floored (14.93% reads 14%, None), table and share image. R23-04: share-image chips, light 7+ = white on #047857
   (5.5:1), dark 4-6 label in the count's colour (6.5:1). R23-05: a tier-colour dot beside each tier name in Models.
+- **Classic look retired (Dec 10, patch 107; Devon: "the new ui is great").** newlook.js always puts html.nl on
+  every page; a device with dtc_look = 'classic' is moved to 'new' on load (the storage event carries it to open tabs
+  and frames). Gone: the Classic header's "New look" button (#btnLook), the New look header's switch and the phone
+  menu's "Back to the Classic look"; the lookBtn() wiring. dtcLook keeps its shape (isNew() is always true; set()
+  can't pick Classic) so nothing that calls it breaks. page_log.mjs checks the New look only. Still in the pages,
+  unused: Classic markup, the Classic-only CSS, and every NLON() / *NlOff() branch. **January cleanup:** delete those
+  (and the #btnLook rule in newlook.css / scripts/ui/gen_newlook.py); then, as planned, one small shared .js for rules
+  that are copied across pages (name normalization, team-code fixes like LAR -> LA, the 3+-season "rated" cutoff), and
+  split index.html's script into a few plain .js files by tab. The iframes stay unless their trapped popups or
+  duplicate fetches start to bother.
+- **Sunday runs after inactives (Dec 10, patch 106; Fable's inactives lab, Devon said build it).** proj-refresh.yml has
+  two more Sunday runs, about 11:41am and 3:05pm Eastern (inactive lists post about 90 minutes before kickoff). Each
+  window has a daylight-time and a standard-time UTC cron; a gate job runs the one whose name matches that day's Eastern
+  offset (by name, not clock, so a late GitHub start still runs). build_proj.py now reads Sleeper's players file once a
+  run (injury_status, else IR from status, as update-ktc.mjs reads it): a player Questionable on the final report whom
+  Sleeper lists Out / Doubtful / IR / PUP / Sus counts as out (no projection; teammates get his vacated share) and
+  proj.json's "late_out" lists them. Questionable players only: the lab found adding every absent player over-bumps
+  (+0.32 across the board). Lab: same-position teammates of a Questionable player who sat were projected 1.17 too low;
+  told he sits, +0.30 (5 of 5 seasons). Test here (Week 14 files, a made-up Questionable Chase ruled out): only CIN
+  players moved, Higgins 13.76 -> 14.63, the other CIN WRs +0.8 to +0.9, TEs +0.4, RBs up to +0.4. The projlog snapshot's
+  status now comes from the same players file when it loads (the projections feed's copy lags, and Sleeper drops a
+  ruled-out player's projection row, which left Thursday's Outs blank); else the feed's copy as before. Not covered:
+  healthy scratches never on the report (the lab found their teammates already fine), and Thursday / Monday nights.
 - **College production profiles: nothing added (Dec 10, owner question; Fable brief 25).** Tested against the shipped
   Prospect Models' held-out odds: dominator and weighted dominator (WR), team and backfield dominator (RB), an "elite
   WR" checklist (top-40 pick, 6'0"/200, sub-4.60, breakout at 19, 600/6 early), an "elite RB" profile (14 items) and an
@@ -471,7 +506,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
   scale correction; only a young RB / young WR split is left to re-check (pending, Devon: re-check first).
 - **Matchups "fit on 71,977 past pairs" has no script in the repo (Fable RT-02, Dec 10).** The divisors (10.5 / 9.75 /
   9.25) and word bands (54 / 58 / 63%) match the code, but nothing here reproduces the fit. Re-derive and commit it, or
-  drop the sample size from the rule. Open.
+  drop the sample size from the rule. Closed in patch 103: refit on 430,299 pairs (scripts/backtests/startsit/), 9.6 /
+  9.6 / 9.8, and the pair count left the rule. Still open: that fit used our projection alone, while Matchups shows the
+  blend with Sleeper (Fable brief 30).
 - **Words (Dec 10, patch 98).** How it works has a glossary (AB_GLOSS, both looks, in search). The Weekly Report's
   "starter odds" are called top-24 / top-12 odds on the page (the code keeps starter_odds). The two age tables are
   labelled value (AGE_2Y) and points (data/age-curves.json, Team timeline only). Draft Board rail prints the hit mark.
@@ -733,7 +770,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **About Dec 25:** backtest which source (KTC, FC, Blend) best predicted later value moves, using `ktc-history.json` and `fc-history.json`.
 - **Unresolved method differences** (decide, don't silently pick):
   - An older 24-team chat used a stud premium of `Σ 10000·(v/10000)^1.5`, calibrated to both sites' calculators. The site now uses the KTC-matched adjustment above. Compare the two on 24-team trades.
-  - That chat pulled FC with `numTeams=14&tep=te+` (FC's real TE-premium setting). The site uses 12/16 teams and scales FC TEs by KTC's TE ratio. Check whether `tep=te+` should replace the scaling.
+  - That chat pulled FC with `numTeams=14&tep=te+` (FC's real TE-premium setting). Settled Dec 9 (Trades audit T-09): FC TEs now get FantasyCalc's own premium, a flat x1.149 (TE+) / x1.29 (TE++) applied to the `none` files, which equals FC's `-tep1` / `-tep2` files exactly (re-checked Dec 10: every TE worth 1,000+ in both formats, ratio 1.149 / 1.290, no spread; non-TEs 1.000). League size: every league maps to 12 teams (FC's 14 differs by about 1%).
 - **Known limits:**
   - League-trade grading uses today's values, not values at trade time.
   - Today's TE lift is applied to past FC values for TEs.

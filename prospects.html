@@ -246,7 +246,9 @@
       const B = B2 && B2[pos]; if (!B || !r) return null;
       const M = B.model, x0 = pos === 'WR' ? (wrRank ? Math.log(wrRank + 2) : null) : (pick ? Math.log(pick) : null);
       if (x0 == null) return null;
-      const prod = { WR: r.bsp, RB: r.rs, TE: r.ms, QB: r.cs }[pos], xs = [x0, prod == null ? M.impute[1] : prod];
+      // (patch 108) inputs by the file's own column names, so a column added to the fit (WR early breakout, "eb") is used
+      const v = { lr: x0, lp: x0, bsp: r.bsp, rs: r.rs, ms: r.ms, cs: r.cs, eb: r.eb }, xs = (B.cols || []).map((c, i) => (v[c] == null ? M.impute[i] : v[c]));
+      if (xs.length !== M.coef.length) return null;
       return Math.max(0, M.intercept + M.coef.reduce((s, c, i) => s + c * (xs[i] - M.mu[i]) / M.sd[i], 0));
     }
     function renderB2Grade() {

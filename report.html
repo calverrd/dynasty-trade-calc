@@ -644,7 +644,7 @@
     function streamers(nl) {
       if (!SM.d) {
         if (!SM.loading && !SM.err) smLoad();
-        const msg = !SM.err ? 'Loading the streamer list…' : /404/.test(SM.err) ? 'The first streamer list comes with the next projections run (Tuesday, Thursday, Saturday and Sunday mornings in season).' : `The streamer list didn't load (${esc(SM.err)}).`;
+        const msg = !SM.err ? 'Loading the streamer list…' : /404/.test(SM.err) ? 'The first streamer list comes with the next projections run (Tuesday, Thursday, Saturday and Sunday in season).' : `The streamer list didn't load (${esc(SM.err)}).`;
         return nl ? `<section class="n-card"><div class="n-empty">${msg}</div></section>` : `<section><div class="banner">${msg}</div></section>`; }
       // (Fable R23-01) a team whose game has started drops off: its players can't be picked up to start any more. The
       // kickoff times come from the build (d.ko, UTC); the page re-renders itself at the next kickoff within a day
