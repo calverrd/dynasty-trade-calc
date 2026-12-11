@@ -441,7 +441,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
   from the lab: walk-forward from 2016, the shipped cutoff itself scored worse than draft slot and early declare
   alone at 14+ (+0.0110, +0.0006 to +0.0240); each class held out it helps (-0.0060, -0.0152 to +0.0037). February
   pre-draft refresh: retest form D with "no college data" kept apart from "none found" (cleaned ages: 2025 pair
-  cutoff McMillan 50.9 / Egbuka 61.8, sliding 54.5 / 52.1), and look at the cutoff's walk-forward result.
+  cutoff McMillan 50.9 / Egbuka 61.8, sliding 54.5 / 52.1), and look at the cutoff's walk-forward result. Once that
+  rebuild fills Marquise Brown's (2019) breakout age, add him to check_data.py's patch 121 list with the other eleven
+  (Gemini on 121), and check the rebuild's other breakout changes against the eleven set by hand.
 - **Data freshness and model integrity checks (Dec 11, patch 119).** tests/site/check_data.py now turns the daily
   site-checks run red when an updater stalls or a model file ships broken numbers (spec from Gemini, via the owner).
   Freshness reads each file's own timestamp or date key, never file times (a checkout stamps every file "now"):
