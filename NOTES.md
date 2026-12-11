@@ -391,13 +391,57 @@ different filter, and it silently looks like a worse model rather than a wrong t
   covers any reason; 28 of the 57 weren't invited). R39-07: a formula WR's card says "his record and next-year odds"
   (not "the age table"); "Unknown player" out of the Trade Log's search suggestions; "Drafted lo–hi" chips stop at the
   last drafted class; NOTES' 118 count corrected to 24 lines. Left as Fable advised: R29-06's remaining fold names.
-- **Tried and rejected, Dec 11: sliding breakout age in the WR prospect model** (owner's question: Egbuka, breakout
+- **Breakout college matching (Dec 11, patch 121; Fable audit 13, breakout lab 2 and its cleaned-ages addendum).**
+  R40-01: build.py's college_rows keeps one school when a name shows up at two ("recent"), so a receiver who broke out
+  before he transferred lost those seasons: 7 of 516 drafted WRs had the wrong breakout age, 4 the wrong
+  early-breakout flag (Jordan Addison 2023, Pittsburgh > USC, none found -> 18.6; Tahj Washington 2024, 22.3 -> 19.3;
+  Zavion Thomas 2026, none -> 19.5; Barion Brown 2026, none -> 18.7; also Tre Harris 21.5 -> 20.5, De'Zhaun Stribling
+  none -> 21.7, Skyler Bell 22.2 -> 20.2, flags unchanged). build.py now has career_rows: when a WR's receiving rows
+  sit at two or more teams but never two teams in one season, within six seasons and at most one season missing, the
+  breakout age reads all of them (Fable's rule; the other college features keep college_rows' choice, and RBs / TEs
+  are untouched until a lab says otherwise). R40-03 and the addendum: COLLEGE_NAME, a hand-checked list of drafted WRs
+  the college file lists under another name: Walt Powell 2014 (Walter), Will Fuller 2016 (William Fuller V), Olabisi
+  Johnson 2019 (Bisi), Marquise Brown 2019 (Hollywood), D'Wayne Eskridge 2021 (Dee), Josh Palmer 2021 (Joshua). Not
+  added: David Moore 2017 (a last-name match found a different Moore; he played at East Central). The dataset only
+  rebuilds Feb 20 / May 3, so eleven breakout ages are set in data/predraft_dataset.csv now, from Fable's rebuilt
+  values: the seven transfers, and Fuller 20.4, Johnson 21.5, Eskridge 20.4, Palmer 18.9 (Palmer's flag was the third
+  wrong one in the training rows; Powell has no 6+ game season in the file; Brown's age comes at the rebuild, since Fable's last-name rule couldn't
+  pick among Oklahoma's Browns). Only
+  breakout_age changes now; at the February rebuild the aliases also fill those players' other college features,
+  which flips early declare for Fuller and Brown (three and two college seasons). The same rule run here on the
+  2021-2025 college files gives the four 2026 values exactly, and also moves one undrafted 2026 WR (Harrison Wallace,
+  none -> 21.4) at the next rebuild; the WR model reads drafted WRs only. The Prospect Models workflow now also runs
+  when the dataset changes, so the refit lands the same day. Local refit (equal to Fable's cleaned-cutoff numbers):
+  Thomas 14+ 8.8 -> 17.4 (12+ 10.7 -> 23.4, Longshot -> Upside), Brown 4.1 -> 8.5 (4.5 -> 10.8), Palmer 6.5 -> 13.5,
+  Addison 34.0 -> 54.9, Washington 3.3 -> 6.9, McMillan 51.5 -> 50.9, Egbuka 61.6 -> 61.8; everyone else within 0.8
+  points (five history rows change tier at a boundary; no 2027 prospect moves more than 0.6). Still without a
+  breakout age: about 30 settled WRs with no college rows (mostly schools the file doesn't carry) and 53 none found;
+  the cutoff reads them all as "not early". Checks (tests/site/check_data.py): career_rows on made-up rows, the six
+  aliases, the eleven breakout ages, and a note when predraft-wr.json's flags don't match the dataset yet. Also
+  Gemini's chip edge case: Profile Buckets' Draft class filter set to only the projected class read "Drafted
+  2027–2026"; every year chip now reads "Projected 2027" there and "Drafted 2024" for one class (draftedChip /
+  wrmRangeChip; tests/site/check_site.mjs opens the WR view and a tier popup filtered to the newest class).
+- **Not shown better, Dec 11: sliding breakout age in the WR prospect model** (owner's question: Egbuka, breakout
   19.9 and WR3 drafted, outranks McMillan, 20.4 and WR2, because early breakout is a yes / no line at 20.0). Lab
   outside the repo (forms and rule written first), wr_model.py's own fit on the 449 settled drafted WRs, 14+ and 12+.
   A = breakout age as a number (clipped 18.5-22.0, none = 22.0) in place of the cutoff; B = cutoff plus that number.
   Each class held out, 14+: A +0.0032 log loss (-0.0024 to +0.0086), AUC 0.845 -> 0.842; B +0.0017 (+0.0008 to
-  +0.0026). Walk-forward 2016 on: A -0.0001 (-0.0097 to +0.0099), B +0.0030. 12+: both slightly worse. Neither passes;
-  the cutoff stays. (Under A McMillan would read 58.4 and Egbuka 53.3; the data can't say that order is better.)
+  +0.0026). Walk-forward 2016 on: A -0.0001 (-0.0097 to +0.0099), B +0.0030. 12+: both slightly worse. Neither passes,
+  so the cutoff stays. That is "not shown better; too few hits to tell", not "worse" (Fable, R40-02): with about 71
+  hits at 14+, if the sliding form were exactly right this test would confirm it only about 1 time in 10 (11% of 400
+  made-up outcome sets), and form A put all 93 WRs with no breakout age at the worst age, though as groups they hit
+  at or above what their draft slots expected. Fable's form D (the number where there is one, plus a "no breakout
+  found" flag): each class held out -0.0031 (-0.0082 to +0.0014), AUC 0.845 -> 0.855, better in 9 of 14 classes;
+  walk-forward -0.0063 (-0.0166 to +0.0015), better in 6 of 9; the only form ahead of the cutoff in all four cells,
+  and it still fails the rule (its range doesn't clear zero). Repairing the seven transfers doesn't move the verdict
+  (A +0.0031, D -0.0021); on fully cleaned ages (transfers, aliases, "none found" and "no data" as two flags) the
+  sliding form is level with the cutoff (+0.0012, -0.0033 to +0.0058; walk-forward -0.0035, -0.0089 to +0.0015) and
+  cleaning helps the cutoff slightly (-0.0009): part of D's lead was its flag soaking up miscoded players like Addison.
+  The limit is hits (71), not data; only more classes help. 2025 pair at 14+: shipped McMillan 51.5, Egbuka 61.6; A 58.4 / 53.3; D 54.7 / 52.1. Also
+  from the lab: walk-forward from 2016, the shipped cutoff itself scored worse than draft slot and early declare
+  alone at 14+ (+0.0110, +0.0006 to +0.0240); each class held out it helps (-0.0060, -0.0152 to +0.0037). February
+  pre-draft refresh: retest form D with "no college data" kept apart from "none found" (cleaned ages: 2025 pair
+  cutoff McMillan 50.9 / Egbuka 61.8, sliding 54.5 / 52.1), and look at the cutoff's walk-forward result.
 - **Data freshness and model integrity checks (Dec 11, patch 119).** tests/site/check_data.py now turns the daily
   site-checks run red when an updater stalls or a model file ships broken numbers (spec from Gemini, via the owner).
   Freshness reads each file's own timestamp or date key, never file times (a checkout stamps every file "now"):
