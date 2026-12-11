@@ -372,6 +372,31 @@ different filter, and it silently looks like a worse model rather than a wrong t
   loss -0.0067 against -0.0086 shipped; 12+ -0.0122 against -0.0161), so "57, 0 hit 15+" is "46 RBs, 0 hit 15+"
   without fullbacks. Dropping FB rows from the RB sample would refit every RB's pre-draft odds. Also from the lab:
   skipping the run is far more common now (52% of 2026's listed backs) than in the classes the flag was fit on.
+- **Tried and rejected, Dec 11: sliding breakout age in the WR prospect model** (owner's question: Egbuka, breakout
+  19.9 and WR3 drafted, outranks McMillan, 20.4 and WR2, because early breakout is a yes / no line at 20.0). Lab
+  outside the repo (forms and rule written first), wr_model.py's own fit on the 449 settled drafted WRs, 14+ and 12+.
+  A = breakout age as a number (clipped 18.5-22.0, none = 22.0) in place of the cutoff; B = cutoff plus that number.
+  Each class held out, 14+: A +0.0032 log loss (-0.0024 to +0.0086), AUC 0.845 -> 0.842; B +0.0017 (+0.0008 to
+  +0.0026). Walk-forward 2016 on: A -0.0001 (-0.0097 to +0.0099), B +0.0030. 12+: both slightly worse. Neither passes;
+  the cutoff stays. (Under A McMillan would read 58.4 and Egbuka 53.3; the data can't say that order is better.)
+- **Data freshness and model integrity checks (Dec 11, patch 119).** tests/site/check_data.py now turns the daily
+  site-checks run red when an updater stalls or a model file ships broken numbers (spec from Gemini, via the owner).
+  Freshness reads each file's own timestamp or date key, never file times (a checkout stamps every file "now"):
+  ktc.json (and 300+ players), ktc-history.json and fc-history.json (stamp and newest day), data/fc/manifest.json (and
+  no format kept "stale" or "failed"), data/depth-chart.json within 48 hours; data/trades/index.json within 72;
+  data/board-consensus.json "fetched" within 10 days. In season only (Sep-Jan and the current stats file not final,
+  so it goes quiet after Week 18 by itself): proj.json and streamers.json within 8 days; the latest Weekly Report
+  edition, ppg.json, the stats file and the newest data/pred-log file within 10; rookie-y2.json "through" no more
+  than one week behind the stats file's weeks. SKIP_FRESH=1 skips freshness. ppg.json had no time of its own:
+  write_ppg now stamps "built" when the numbers change (an unchanged rerun keeps the old stamp and doesn't commit);
+  the committed file carries the Dec 8 refresh's time. Integrity: predraft-{wr,rb,te,qb} (rows, the current class,
+  tier names, odds 0-100, WR 14+ <= 12+, RB 15+ <= 12+, TE 17+ <= 12+, QB 20+ <= 16+ and 24+ <= 20+, settled rows'
+  six season counts); predraft-b2s (four positions, cols / coef / mu / sd / impute the same length and finite, sd above 0,
+  values 0-35); rookie-y2 (four positions, tiers, proj 0-40); proj.json (9+ players a team, PPR 0-60, QB 6-pt
+  -10 to 60) and streamers.json (odds 0-100, kickoff times in season); age-curves sell cells (0 <= k <= n, n > 0),
+  nextYear.WR's six numbers; ppg.json 200+ players with last-season PPG on half or more. Left out on purpose: "QB
+  6-pt >= 4-pt" (the 6-pt format here also takes -4 an interception, and the two are separate fits; 4 QBs project
+  lower at 6 points this week, correctly). For email on a red run: GitHub notification settings, Actions.
 - **Next-year odds: WR formula, season age, thin cells; Profile Buckets tier record (Dec 11, patch 118).**
   Fable's owner-requested lab on the "Next-year odds (age table)" line (agetable_lab.zip; forms, tests and pass rule
   written first): the table had never been graded. Every cell recounts exactly from nflverse (RB, WR, TE at +0.5 a
