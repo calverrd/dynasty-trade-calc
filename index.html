@@ -4255,7 +4255,7 @@
       const T = Y2IDX.track && Y2IDX.track[p.pos]; if (!T || now == null || (y && y.thin)) return '';   // (Dec 9 audit) the groups are 6+ game rookies
       const g = T.G.find(x => now >= x.lo && now < x.hi); if (!g || !g.n || g.hit == null) return '';
       const rng = g.hi >= 101 ? `${g.lo}%+` : g.lo === 0 ? `under ${g.hi}%` : `${g.lo}–${g.hi}%`;
-      return `<div class="pmn-tile px-3 py-2 text-[11.5px] leading-snug"><span class="font-bold">Track record:</span> past ${p.pos}s whose odds ended their rookie year ${y && !y.fin ? 'where his stand now, ' : ''}at ${rng} had a ${T.mark}+ season in Year 2 or 3 <strong class="pmn-mono">${Math.round(g.hit)}%</strong> of the time (${g.n} players${g.n < 15 ? ', a small sample' : ''}, ${T.classes ? `${T.classes[0]}–${T.classes[1]} classes` : 'past classes'}).</div>`;
+      return `<div class="pmn-tile px-3 py-2 text-[11.5px] leading-snug"><span class="font-bold">Track record:</span> past ${p.pos}s whose odds ended their rookie year ${y && !y.fin ? 'where his stand now, ' : ''}at ${rng} had a ${T.mark}+ season in Year 2 or 3 <strong class="pmn-mono">${Math.round(g.hit)}%</strong> of the time (${Math.round(g.hit * g.n / 100)} of ${g.n}${g.n < 15 ? ', a small sample' : ''}, ${T.classes ? `${T.classes[0]}–${T.classes[1]} classes` : 'past classes'}).</div>`;
     }
     function pmnCurvePanel(p) {
       const L = lifeStage(p), y = L && L.y;
@@ -10198,6 +10198,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 11', 'Player card: the track-record line under the Year 2–3 odds shows the count beside the percent ("3 of 44"). Prospects: the Best 2 seasons columns use the same marks as Profile Buckets (RB and TE had differed). Profile Buckets: a draft-class range with no finished class says so instead of printing a backwards span.'],
       ['Dec 10', 'Repeater figures are gone from the site (Profile Buckets, Prospects, player cards). Tested on every finished class, the share of hitters who hit again separated nobody: nothing known before the draft predicts a second hit season. The tier popup and the player card show the tier\'s average best two seasons (Years 1–3, PPG) in its place; the "2+ seasons" figures stay.'],
       ['Dec 10', 'Profile Buckets: the tier popup (and its share image) lists starter level first, then the hit line, then elite, low to high.'],
       ['Dec 10', 'Draft Board: Best available has a third sort, "Proj best 2 yrs" (the projected best two of Years 1–3). Late picks are easier to tell apart this way, since most of their hit odds round to the same few percent. It is a reading aid: tested as a draft order, it does not beat drafting by market.'],

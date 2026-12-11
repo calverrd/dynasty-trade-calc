@@ -4209,6 +4209,9 @@
       return `Held-out classes ${h.lo}–${h.hi} (${h.n} ${p}s) against plain draft order (${G.by}, no fit): ${M.head}+ PPG AUC ${f3(h.m)} vs ${f3(h.b)}; ${M.second}+ ${f3(s2.m)} vs ${f3(s2.b)}${r3 && r3.m != null && r3.b != null ? `; Rounds 1–3 at ${M.head}+ ${f3(r3.m)} vs ${f3(r3.b)}` : ''}.`;
     }
     // Position config: static text + the marks the data file carries
+    // (Dec 11, R32-01) the counted-classes span for a draft-class range: a range with no finished class yet (2027-2027)
+    // read "(2027–2023)"; say so instead
+    const wrmSpan = (lo, hi) => { const m = Math.min(hi, wrmLastScored()); return m >= lo ? `${lo}–${m}` : `none yet: ${lo === hi ? `the ${lo} class hasn't` : `classes ${lo}–${hi} haven't`} finished three seasons`; };
     const wrmCfg = (p = WRM.pos) => { const b = WRM_BASE[p], d = wrmS(p).data; return d && p !== 'WR' ? Object.assign({}, b, { head: d.head, second: d.second, marks: d.marks, b2m: d.b2m, lastB2: d.last_b2s || 2023 }) : b; };
     function wrmLoad(p = WRM.pos) {
       const S = wrmS(p);
@@ -4520,7 +4523,7 @@
           <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${WRM_CLS[wm.tier]}">P(${M.head}+) ${wrmRangeTxt(s.t)}</span>
           <button type="button" data-wrm-share class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border border-slate-300 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer" title="One tall image of this tier's players (up to ${SHARE_MAX}, in the table's order) to save or send">Share image</button></div>
         <h2 id="wrmModalTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">${esc(wm.tier)}</h2>
-        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${s.n} ${POS}s with 3+ finished NFL seasons (${lo}–${Math.min(hi, wrmLastScored())})${s.n && s.n < 15 ? ' · small sample' : ''}${rook.length ? ` · ${s.rook.map(([y, n]) => `${n} in the ${y} class (not scored)`).join(', ')}` : ''}</p>`;
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${s.n} ${POS}s with 3+ finished NFL seasons (${wrmSpan(lo, hi)})${s.n && s.n < 15 ? ' · small sample' : ''}${rook.length ? ` · ${s.rook.map(([y, n]) => `${n} in the ${y} class (not scored)`).join(', ')}` : ''}</p>`;
       const tile = (v, lbl, sub, cls) => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3"><div class="text-xl font-extrabold ${cls}">${v == null ? '—' : (v * 100).toFixed(1) + '%'}</div><div class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${lbl}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${sub}</div></div>`;
       // (Dec 10, Devon) low to high: starter level, then the hit line, then elite
       const tiles = tile(s.rates[0], `Season >${m0}`, 'starter level', 'text-amber-700 dark:text-amber-400') + tile(s.rates[1], `Hit (>${m1})`, `${s.hits} of ${s.n}`, 'text-emerald-700 dark:text-emerald-400') + tile(eI >= 0 ? s.over[eI] : s.rates[2], `Season >${eI >= 0 ? eM : m2}`, 'elite', 'text-sky-700 dark:text-sky-400')
@@ -4577,7 +4580,7 @@
       wrmModalBody.innerHTML = `
         ${typeBars}
         <section class="space-y-2"><div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">${tiles}</div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Rates count every drafted player with 3+ finished NFL seasons (${lo}–${Math.min(hi, wrmLastScored())}); players inside their first three seasons are listed but not counted yet, hit or not (counting only their early hits would push the rates up). Their outcome reads Pending or so far, and the best 2-yr average stays blank until they have three seasons.</p></section>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Rates count every drafted player with 3+ finished NFL seasons (${wrmSpan(lo, hi)}); players inside their first three seasons are listed but not counted yet, hit or not (counting only their early hits would push the rates up). Their outcome reads Pending or so far, and the best 2-yr average stays blank until they have three seasons.</p></section>
         ${rook.length ? `<section class="space-y-2"><h3 class="text-sm font-extrabold">${[...new Set(rook.map(r => r.yr))].join(' &amp; ')} class${new Set(rook.map(r => r.yr)).size > 1 ? 'es' : ''} in this tier <span class="font-normal text-slate-500 dark:text-slate-400">(not scored)</span></h3>
           <div class="flex flex-wrap gap-1.5">${rook.map(r => `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-xs"><button type="button" data-wrm-row="${r.idx}" class="font-semibold hover:underline cursor-pointer">${esc(r.n)}</button><span class="text-slate-500">'${String(r.yr).slice(2)} · ${Math.round(r.p14)}%</span>${wrmCounts(r)[1] >= 1 ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950" title="Already had a hit season">HIT</span>' : ''}${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}</div></section>` : ''}
         <section id="wrmTable" class="space-y-2 scroll-mt-2">
@@ -4634,7 +4637,7 @@
       const tw = g.measureText(L.tier).width; font(700, 26);
       const rng = `P(${M.head}+) ${wrmRangeTxt(s.t)}`, rw = g.measureText(rng).width + 32;
       box(P + tw + 22, 102, rw, 46, 23, dark ? 'rgba(56,189,248,.16)' : 'rgba(2,132,199,.10)'); text(rng, P + tw + 38, 134, K.acc);
-      font(600, 26); text(fit(`n = ${s.n} ${POS}s with 3+ finished NFL seasons (${L.lo}–${Math.min(L.hi, wrmLastScored())})${L.rookN ? ` · plus ${L.rookN} not scored yet` : ''}`, W - 2 * P), P, 188, K.mut);
+      font(600, 26); text(fit(`n = ${s.n} ${POS}s with 3+ finished NFL seasons (${wrmSpan(L.lo, L.hi)})${L.rookN ? ` · plus ${L.rookN} not scored yet` : ''}`, W - 2 * P), P, 188, K.mut);
       const tiles = [[pct(s.rates[0]), `Season >${L.m0}`, 'starter level'], [pct(s.rates[1]), `Hit (>${L.m1})`, `${s.hits} of ${s.n}`],   // same order as the popup
         [pct(L.eI >= 0 ? s.over[L.eI] : s.rates[2]), `Season >${L.eI >= 0 ? L.eM : L.m2}`, 'elite'], [pct(s.model), 'Model odds', `average P(${M.head}+)`]];
       const tWd = (W - 2 * P - 3 * 16) / 4;

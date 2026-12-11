@@ -342,6 +342,31 @@ different filter, and it silently looks like a worse model rather than a wrong t
   9.25) (only the same-position move is outside season-to-season noise; Matchups' footnote now quotes the new bins); the Weekly Report odds + role score stays TE-only (RB gains only on 2021+ splits, the 2019–25 range includes
   zero; WR nothing); the playoff-odds backtest (run in the browser on 10 finished seasons: Brier skill over a records-only read, Playoffs +5.6%, Bye +7.1%, Title −0.1%; leagues without divisions +15%; division quotas not modelled, so those 4 seasons aren't a fair test; the card and the report card now say Title has no edge) is committed with a manual workflow for its Python twin (the sandbox can't reach Sleeper), and so is an archive of Sleeper's past weekly projections (sleeper-archive.yml), so a sandbox backtest can use the real blend.
   Pick odds (Dec 9 flag): closed, the table reproduces on its own definitions.
+- **Fable brief 32 fixes + brief 34 (Dec 11, patch 111).** R32-01: a draft-class range with no finished class printed
+  a backwards span ("(2027–2023)") in the tier popup header, its footnote and the share image; bucket-explorer.html
+  wrmSpan() now says "none yet: the 2027 class hasn't finished three seasons". R32-02: Prospects' "Best 2 seasons avg"
+  group used the hit-rate marks (RB >15 / 18 / 22, TE >17 / 20) where Profile Buckets uses the file's b2m list; Prospects
+  now reads d.b2m too (RB / TE >10-20 / >8-18; WR and QB unchanged). Brief 34 (RB Year 2-3 odds under 50%): real but
+  about half its size at the 15.0 line (six backs at 14.2-14.8); the sort under 50% is weak at every line (AUC ~0.6);
+  the source is 17 Day 3 backs with 9+ rookie PPG (said 22%, 0 hit; Irving likely breaks it); no fix clears zero
+  (Platt, isotonic, log pick, Day 3 forms); fit left alone. Price: Day 1-2 backs with 5-9 rookie PPG hit 3 of 21 (14%),
+  calibrated. Its card suggestion shipped: the track-record line shows the count ("3 of 44") beside the percent. New
+  open item: QB Year 2-3 odds too spread out (calibration slope 0.49, 57 QBs; a Platt line -0.027, not proven).
+  Fable's projections lab (Dec 10 night): the only gain that survives the Sleeper blend is scaling each team's final
+  numbers toward its betting line, runners and passing game separately, half strength (miss 4.585 -> 4.568, 4 of 4
+  seasons; start/sit 57.0 -> 57.4%); P-01: the blend's gap is in PPR points, so non-full-PPR leagues are off (standard:
+  worse than Sleeper alone); fix needs our projected catches in proj.json. Neither built yet (scripts not received).
+- **Fable brief 33, items 1-3 (Dec 10 night, lab only; nothing shipped).** (1) Year 2-3 model on a Years 2-4 target
+  (stand-in fit, classes through 2022): no range clears zero at any position; per-class spread mixed (steadier at RB,
+  less at the WR starter line and TE hit line); WR / TE orders unchanged, RB 2025 moves a little (the 2-4 fit leans less
+  on rookie PPG). Not adopted. (2) Day 3 RBs (after pick 105) with a 12+ PPG rookie year: the shipped fit said 34% for
+  15+ in Years 2-3 and 0 of 5 did (Morris 2012, Stacy 2013, Howard 2016, Mitchell 2021, Pierce 2022; none beat his
+  rookie PPG in Years 2-4); every other cell calibrated. Reproduced here from data/rookie-y2.json. A model term doesn't
+  clear zero (two-term version exploratory). Current backs it would describe: Jonah Coleman and Emmett Johnson (2026),
+  Bucky Irving (2024). Card note PARKED (Devon, Dec 10): he expects Irving to break it, and Irving is on
+  pace (rookie 14.4; Year 2 13.8 in 10 games; Year 3 19.1 through 12 games, 2026). Revisit after the 2026 season with
+  Irving counted (classes 2011-2024): if he finishes 15+, the line is 1 of 6, and the case for a note is weaker. (3) WR B2S + draft age on top of the shipped form: rank +0.007 (clears zero), miss -0.014
+  (doesn't), walk-forward flat; closed (wr_age.py reproduced exactly). Items 4-6 not reached.
 - **Repeater figures removed site-wide (Dec 10, patch 110, Devon).** Tested first (scripts/backtests/b2s/repeater_lab.py,
   classes 2011-2020, each class held out): the tier repeater rate, alone or with the hit odds or the B2S projection,
   added nothing at WR / RB / TE for 2+ hit seasons, a second hit among those with one, or starter-level seasons; hit
