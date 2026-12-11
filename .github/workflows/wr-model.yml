@@ -15,7 +15,9 @@ on:
     - cron: "41 12 * * *"
   push:
     branches: [main]
-    paths: ["data/wr-board.json", "data/rb-board.json", "data/te-board.json", "data/qb-board.json", "data/rb-rs.csv", "data/qb-cs.csv"]
+    # (Dec 11, patch 121) the dataset too: a hand fix to it (R40-01's transfers) regrades the same day. The dataset
+    # workflow's own commits don't trigger this (a push made with the workflow token starts no workflow); it runs daily anyway.
+    paths: ["data/wr-board.json", "data/rb-board.json", "data/te-board.json", "data/qb-board.json", "data/rb-rs.csv", "data/qb-cs.csv", "data/predraft_dataset.csv"]
   workflow_dispatch:
     inputs:
       board_check:
