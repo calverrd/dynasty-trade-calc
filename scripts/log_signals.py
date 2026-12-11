@@ -99,7 +99,8 @@ def main():
     sig = load("signals.json")
     ktc = load("ktc.json")
     fc = load("data/fc/fc-sf-ppr1-none.json")
-    ppg = load("ppg.json").get("players", {})
+    ppg_file = load("ppg.json")
+    ppg, ppg_season = ppg_file.get("players", {}), ppg_file.get("season")
     curves = load("data/age-curves.json")
     sell = curves["sell"]["table"]
     nxt = (curves.get("nextYear") or {}).get("WR")   # the WR formula (patch 118)
@@ -239,7 +240,11 @@ def main():
             r["flags"].append(flag)
         r["sell"] = {"repeat12_odds": round(100 * kk / nn), "k": kk, "n": nn, "ppg": p["ppg"], "season": p.get("s"), "gp": p.get("gp"),
                      "age_s": round(age_s, 2), "pv": p.get("pv")}
-        if pos == "WR" and not flag and nxt:   # the card's number for an unflagged WR (the table's stays in repeat12_odds)
+        # (patch 120, R39-02) a last-season row shows no percent on the site; the table cell stays here for grading
+        last = bool(ppg_season and p.get("s") and p["s"] < ppg_season)
+        if last:
+            r["sell"]["last"] = True
+        if pos == "WR" and not flag and nxt and not last:   # the card's number for an unflagged WR (the table's stays in repeat12_odds)
             pv = p.get("pv")
             z = (nxt["intercept"] + nxt["ppg"] * p["ppg"] + nxt["age"] * age_s + nxt["prev"] * (pv if pv is not None else nxt["prevMean"])
                  + nxt["noprev"] * (0 if pv is not None else 1))
