@@ -1,0 +1,18 @@
+Raw 14+ hit rate by breakout age (449 settled drafted WRs, no model):
+   19.5 or younger:  80 WRs, 14+  34%, median pick 62
+         19.5-20.0:  50 WRs, 14+  24%, median pick 83
+         20.0-21.0: 111 WRs, 14+  15%, median pick 100
+             21.0+: 120 WRs, 14+   5%, median pick 142
+        none found:  55 WRs, 14+  13%, median pick 182
+           no data:  33 WRs, 14+   6%, median pick 196
+
+Inside each draft band, 14+ hit rate: breakout at 20.0 or younger / later / none found or no data:
+   Round 1: early  60% (n 30)  later  37% (n 27)  none / no data  33% (n 3)
+   Round 2: early  39% (n 33)  later  26% (n 27)  none / no data  25% (n 8)
+   Round 3: early  22% (n 23)  later  10% (n 39)  none / no data  33% (n 9)
+     Day 3: early   7% (n 44)  later   1% (n 138)  none / no data   4% (n 68)
+
+Shipped WITH its breakout flag vs WITHOUT any breakout input, each class held out, 14+: -0.0070 (90% -0.0156 to +0.0027), better in 9 of 14
+  classes 2011-2015: with minus without -0.0283
+  classes 2016-2019: with minus without +0.0085
+  classes 2020-2024: with minus without +0.0017

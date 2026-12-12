@@ -1,0 +1,31 @@
+(1) V3 against F2's single-test rule (90% range), all settled classes 2011-2024:
+    14+ held out -0.0028 (90% -0.0073 to +0.0010), 7 of 14; 12+ -0.0037; walk-forward 14+ -0.0068 (90% -0.0153 to -0.0002)
+    F2's rule (14+ range clears zero, walk-forward better, 12+ not worse): not shown better
+
+(2) As of each past draft (only classes settled then; 'settled' = 2+ NFL seasons, so as of the 2019 draft the
+    newest settled class is 2017). 90% and 97.5% ranges; walk-forward from 2016 where 2+ classes exist:
+    classes 2011-2016 (6): 14+ +0.0053 (90% -0.0050 to +0.0162; 97.5% upper +0.0199), 3 of 6; 12+ -0.0016; walk-forward n/a -> single bar no, four-test bar no
+    classes 2011-2017 (7): 14+ +0.0048 (90% -0.0031 to +0.0124; 97.5% upper +0.0147), 3 of 7; 12+ -0.0016; walk-forward +0.0025 -> single bar no, four-test bar no
+    classes 2011-2018 (8): 14+ +0.0016 (90% -0.0058 to +0.0091; 97.5% upper +0.0115), 3 of 8; 12+ -0.0046; walk-forward -0.0040 -> single bar no, four-test bar no
+    classes 2011-2019 (9): 14+ -0.0041 (90% -0.0140 to +0.0043; 97.5% upper +0.0067), 4 of 9; 12+ -0.0075; walk-forward -0.0136 -> single bar no, four-test bar no
+    classes 2011-2020 (10): 14+ -0.0035 (90% -0.0105 to +0.0025; 97.5% upper +0.0047), 5 of 10; 12+ -0.0026; walk-forward -0.0108 -> single bar no, four-test bar no
+    classes 2011-2021 (11): 14+ -0.0034 (90% -0.0093 to +0.0017; 97.5% upper +0.0033), 5 of 11; 12+ -0.0021; walk-forward -0.0093 -> single bar no, four-test bar no
+    classes 2011-2022 (12): 14+ -0.0036 (90% -0.0094 to +0.0011; 97.5% upper +0.0027), 6 of 12; 12+ -0.0020; walk-forward -0.0091 -> single bar no, four-test bar no
+    classes 2011-2023 (13): 14+ -0.0035 (90% -0.0080 to +0.0006; 97.5% upper +0.0018), 7 of 13; 12+ -0.0038; walk-forward -0.0082 -> single bar no, four-test bar no
+    classes 2011-2024 (14): 14+ -0.0028 (90% -0.0072 to +0.0011; 97.5% upper +0.0022), 7 of 14; 12+ -0.0037; walk-forward -0.0068 -> single bar no, four-test bar no
+
+(3) Per class, held out (2011-2024): V3 minus shipped log loss at 14+ (negative = V3 better):
+    2011: +0.0111  (28 WRs, 3 hits)
+    2012: +0.0011  (33 WRs, 3 hits)
+    2013: -0.0064  (28 WRs, 4 hits)
+    2014: +0.0054  (34 WRs, 11 hits)
+    2015: -0.0127  (35 WRs, 5 hits)
+    2016: +0.0005  (31 WRs, 4 hits)
+    2017: +0.0067  (32 WRs, 6 hits)
+    2018: -0.0072  (34 WRs, 6 hits)
+    2019: -0.0328  (28 WRs, 6 hits)
+    2020: +0.0021  (35 WRs, 5 hits)
+    2021: -0.0028  (35 WRs, 5 hits)
+    2022: -0.0080  (28 WRs, 4 hits)
+    2023: -0.0027  (33 WRs, 6 hits)
+    2024: +0.0030  (35 WRs, 3 hits)

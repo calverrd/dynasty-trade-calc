@@ -1,0 +1,28 @@
+check: shipped refit reproduces the file's p14 for current rows: max diff 0.00
+
+2025 (drafted): average |move| 2.3 points at 14+; biggest:
+  Emeka Egbuka (WR3, breakout 19.9): 61.8 -> 52.5
+  Luther Burden (WR6, breakout 19.7): 43.3 -> 37.1
+  Travis Hunter (WR1, breakout 21.3): 62.1 -> 56.4
+  Jack Bech (WR8, breakout 21.7): 19.4 -> 14.7
+  Tetairoa McMillan (WR2, breakout 20.4): 50.9 -> 55.5
+  Kyle Williams (WR9, breakout 17.8): 16.7 -> 20.9
+  top of the class: Travis Hunter 62->56; Tetairoa McMillan 51->55; Emeka Egbuka 62->53; Matthew Golden 35->33; Jayden Higgins 30->32; Luther Burden 43->37
+
+2026 (drafted): average |move| 2.3 points at 14+; biggest:
+  Omar Cooper (WR5, breakout 21.7): 29.8 -> 22.9
+  Malachi Fields (WR10, breakout 20.0): 15.3 -> 21.7
+  Antonio Williams (WR9, breakout 20.1): 17.2 -> 23.3
+  De'Zhaun Stribling (WR6, breakout 21.7): 25.6 -> 19.5
+  Jordyn Tyson (WR2, breakout 18.1): 69.7 -> 74.3
+  Chris Brazzell II (WR14, breakout 19.9): 20.2 -> 15.7
+  top of the class: Carnell Tate 62->64; Jordyn Tyson 70->74; Makai Lemon 42->38; KC Concepcion 55->57; Omar Cooper 30->23; De'Zhaun Stribling 26->20
+
+2027 (board, projected): average |move| 1.1 points at 14+; biggest:
+  Cam Coleman (WR5, breakout 19.7): 48.6 -> 41.9
+  KJ Duff (WR7, breakout 19.7): 38.8 -> 33.0
+  Wyatt Young (WR8, breakout 19.7): 34.9 -> 29.5
+  Ryan Coleman-Williams (WR10, breakout 18.7): 28.6 -> 33.1
+  Deuce Alexander (WR9, breakout 21.7): 17.2 -> 13.0
+  Ryan Wingo (WR12, breakout 19.7): 23.9 -> 20.0
+  top of the class: Jeremiah Smith 78->80; Charlie Becker 51->52; Nick Marsh 62->65; Jackson Harris 35->37; Cam Coleman 49->42; Reed Harris 26->27
