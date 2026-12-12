@@ -265,11 +265,11 @@ try {
           const C = wrmCfg(pos); td.closest('tr').click(); await wait(500);
           const tiles = [...document.querySelectorAll('#wrmModalBody .grid > div')].map(d => [...d.children].map(c => c.textContent.trim()));
           const val = lb => { const x = tiles.find(c => c[1] === lb); return x ? x[0] : null; };
-          out.push({ pos, t, cell: td.textContent.replace(/\\s+/g, ' ').trim(), hit: val('Hit (>' + C.head + ')'), st: val('Season >' + C.second), head: C.head, second: C.second });
+          out.push({ pos, t, cell: td.textContent.replace(/\\s+/g, ' ').trim(), hit: val('Hit (' + C.head + '+)'), st: val('Season ' + C.second + '+'), head: C.head, second: C.second });
           closeWRMModal(false); await wait(100);
         }
         Object.assign(WRC, keep); renderWRMClass(); return JSON.stringify(out); })()`));
-      const bad = tr.filter(r => !r.hit || !r.st || r.cell !== `${r.hit} >${r.head} · ${r.st} >${r.second}`);
+      const bad = tr.filter(r => !r.hit || !r.st || r.cell !== `${r.hit} ${r.head}+ · ${r.st} ${r.second}+`);
       if (!tr.length) note('Profile Buckets tier record', 'no tier rows found; check skipped');
       else if (bad.length) fail('Profile Buckets tier record', `${bad.length} of ${tr.length} tiers differ from the popup, e.g. ${bad.slice(0, 2).map(r => `${r.pos} ${r.t}: row "${r.cell}", popup ${r.hit} / ${r.st}`).join('; ')}`);
       else pass(`Profile Buckets tier record equals the tier popup (${tr.length} tiers, 4 positions)`);
@@ -288,6 +288,31 @@ try {
         if (tb) { tb.click(); await wait(500); pop = (document.getElementById('wrmModalBody') || {}).textContent || ''; closeWRMModal(false); await wait(100); }
         await wrmSetPos(keep.pos); WRM.ylo = keep.ylo; WRM.yhi = keep.yhi; renderWRM();
         return JSON.stringify({ C, proj, unit, view: view.slice(0, 4000), pop: pop.replace(/\\s+/g, ' ').slice(0, 4000), tier: !!tb }); })()`));
+      // patch 122 (Fable R29-02; owner: a mark includes exactly N.0): marks read "N+", never ">N", and a tier's shares are
+      // whole percents. Each position's model view and its first tier popup, then the card's Profile tier panel.
+      const mk = JSON.parse(await bf.evaluate(x => window.__ev(x), `(async () => { const wait = ms => new Promise(r => setTimeout(r, ms));
+        const keep = { pos: WRM.pos, ylo: WRM.ylo, yhi: WRM.yhi }, out = [];
+        for (const pos of ['WR', 'RB', 'TE', 'QB']) {
+          if (!wrmS(pos).data) continue;
+          await wrmSetPos(pos); WRM.ylo = WRM.yhi = null; renderWRM(); await wait(200);
+          const view = document.getElementById('wrmOut').textContent.replace(/\\s+/g, ' ');
+          const tb = document.querySelector('#wrmOut [data-wrm-tier]'); let pop = '', tiles = '';
+          if (tb) { tb.click(); await wait(400); pop = ((document.getElementById('wrmModalBody') || {}).textContent || '').replace(/\\s+/g, ' ');
+            tiles = [...document.querySelectorAll('#wrmModalBody .grid > div')].map(d => d.textContent).join(' · '); closeWRMModal(false); await wait(80); }
+          out.push({ pos, view, pop, tiles });
+        }
+        await wrmSetPos(keep.pos); WRM.ylo = keep.ylo; WRM.yhi = keep.yhi; renderWRM();
+        return JSON.stringify(out.map(o => ({ pos: o.pos, gt: [...(o.view + ' ' + o.pop).matchAll(/(?:^|[^\\w-])>\\s?\\d+/g)].map(m => m[0].trim()).slice(0, 3),
+          dec: [...o.tiles.matchAll(/\\b\\d+\\.\\d%/g)].map(m => m[0]).slice(0, 3), nt: o.tiles.length }))); })()`));   // shares in the tiles; a player's own stats (rec share) keep a decimal
+      const card = JSON.parse(await ev(page, `(() => { const p = P.find(q => q && (V[q.id] || 0) > 0 && pmnModel(q) && pmnTierPanel(q));
+        if (!p) return JSON.stringify({ skip: 1 }); const d = document.createElement('div'); d.innerHTML = pmnTierPanel(p); const t = d.textContent.replace(/\\s+/g, ' ');
+        return JSON.stringify({ name: p.name, gt: [...t.matchAll(/(?:^|[^\\w-])>\\s?\\d+/g)].map(m => m[0].trim()).slice(0, 3), dec: [...t.matchAll(/\\b\\d+\\.\\d%/g)].map(m => m[0]).slice(0, 3), plus: /\\d+\\+/.test(t) }); })()`));
+      const mbad = mk.filter(o => o.gt.length || o.dec.length).map(o => `${o.pos}: ${[...o.gt, ...o.dec].join(', ')}`);
+      if (!card.skip && (card.gt.length || card.dec.length || !card.plus)) mbad.push(`card tier panel (${card.name}): ${[...card.gt, ...card.dec].join(', ') || 'no "N+" mark'}`);
+      for (const o of mk) if (!o.nt) mbad.push(`${o.pos}: no tier popup tiles found`);
+      if (!mk.length) note('Profile Buckets marks', 'no model data loaded; check skipped');
+      else if (mbad.length) fail('Profile Buckets marks', mbad.slice(0, 4).join('; '));
+      else pass(`Profile Buckets marks read "N+" with whole-percent shares (${mk.map(o => o.pos).join(', ')} views and tier popups${card.skip ? '' : ', the card\'s tier panel'})`);
       if (ch.skip) note('Profile Buckets year chips', ch.skip + '; check skipped');
       else {
         const bad = [...ch.unit];

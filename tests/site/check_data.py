@@ -16,6 +16,7 @@ Patch 119 adds:
   season); the age table, the WR next-year formula and ppg.json's last-season PPG.
 Patch 121 adds the college matching checks (build.py's transfer and alias rules on made-up rows; the eleven fixed
   breakout ages in data/predraft_dataset.csv) and a NOTE when data/predraft-wr.json hasn't been refit to the dataset.
+Patch 122 adds: predraft-wr.json's two season counts agree (both count a season exactly on the mark).
 Usage: python3 tests/site/check_data.py [repo root]"""
 import json, math, os, sys
 from datetime import datetime, timezone
@@ -374,6 +375,28 @@ try:
         notes.append(("predraft-wr.json", f"early-breakout flag differs from the dataset for {len(off)} ({', '.join(off[:4])}): the next Prospect Models run refits it"))
 except Exception as e:  # noqa: BLE001
     fails.append(("college matching (patch 121)", str(e)[:160]))
+
+# ---------------------------------------------------------------- patch 122: marks include the season exactly on them
+# (owner on R29-02: "15+" includes exactly 15.0) predraft-wr.json carries two season counts from the same seasons: sc
+# (12+ / 14+ / 16+ / 18+) and sc6 (10+ ... 20+). With both at-or-above, sc equals sc6's 12-18 part on every row; a
+# strict ">" anywhere makes them differ for the few seasons that land exactly on a mark (Torrey Smith 2011, 12.0).
+try:
+    pw = load("data/predraft-wr.json"); fi = {f: i for i, f in enumerate(pw["fields"])}
+    off = [r[fi["n"]] for r in pw["rows"] if isinstance(r[fi["sc"]], list) and isinstance(r[fi["sc6"]], list) and r[fi["sc"]] != r[fi["sc6"]][1:5]]
+    # RB / TE have no second count to compare, so two players with a season exactly on a mark (Gemini on 122):
+    # Elijah Mitchell 2021 (15.0 PPG in 2021, the RB hit mark) and Dalton Schultz 2018 (12.0 at 1.5 TEP in 2023)
+    for f, nm, yr, k, at_least in (("rb", "Elijah Mitchell", 2021, 2, 1), ("te", "Dalton Schultz", 2018, 2, 3)):
+        d = load(f"data/predraft-{f}.json"); fj = {x: i for i, x in enumerate(d["fields"])}
+        row = next((r for r in d["rows"] if r[fj["n"]] == nm and r[fj["yr"]] == yr), None)
+        got = (row[fj["sc6"]] or [None] * 6)[k] if row else None
+        if got is None or got < at_least:
+            off.append(f"{nm} ({f.upper()}, {d['marks'][k]}+ seasons {got}, want {at_least}+)")
+    if off:
+        fails.append(("season counts at or above the mark (patch 122)", f"{len(off)} off: {', '.join(off[:4])} (a strict > somewhere, or the files predate patch 122's regrade)"))
+    else:
+        passes.append("season counts include a season exactly on the mark (predraft-wr.json sc = sc6 on every row; Mitchell 2021 and Schultz 2018 counted, patch 122)")
+except Exception as e:  # noqa: BLE001
+    fails.append(("season counts at or above the mark (patch 122)", str(e)[:160]))
 
 md = [f"## Data checks: {f'{len(fails)} failed' if fails else 'all passed'}", ""]
 if fails:
