@@ -1,0 +1,31 @@
+
+=== RB: 330 seasons at 12+ (8+ games), base seasons 2011-2024, 182 repeated (55%) ===
+   baseline (the sell table, recounted without the held-out season): log loss 0.6415, AUC 0.635
+   A1 formula: 0.6415 -> 0.6280 (-0.0136; 90% -0.0416 to +0.0184; 98.33th +0.0290), 9 of 14 seasons | walk-forward -0.0232, 6 of 9 | AUC 0.722 | top band 80%+ (n 35) said 88% did 83%  -> no
+      said vs did: 0-20%: n 10 said 16 did 40; 20-40%: n 63 said 31 did 24; 40-60%: n 124 said 50 did 51; 60-80%: n 98 said 69 did 72; 80-100%: n 35 said 88 did 83
+   A2 + receiving share: 0.6415 -> 0.6292 (-0.0124; 90% -0.0405 to +0.0187; 98.33th +0.0301), 10 of 14 seasons | walk-forward -0.0226, 7 of 9 | AUC 0.718 | top band 80%+ (n 35) said 88% did 83%  -> no
+      said vs did: 0-20%: n 10 said 15 did 40; 20-40%: n 70 said 32 did 26; 40-60%: n 110 said 50 did 54; 60-80%: n 105 said 69 did 69; 80-100%: n 35 said 88 did 83
+   A3 + career touches: 0.6415 -> 0.6252 (-0.0164; 90% -0.0451 to +0.0166; 98.33th +0.0272), 10 of 14 seasons | walk-forward -0.0256, 7 of 9 | AUC 0.726 | top band 80%+ (n 36) said 88% did 83%  -> no
+      said vs did: 0-20%: n 15 said 15 did 33; 20-40%: n 63 said 32 did 25; 40-60%: n 116 said 50 did 51; 60-80%: n 100 said 69 did 72; 80-100%: n 36 said 88 did 83
+
+=== TE: 166 seasons at 12+ (8+ games), base seasons 2011-2024, 92 repeated (55%) ===
+   baseline (the sell table, recounted without the held-out season): log loss 0.6606, AUC 0.596
+   B1 formula: 0.6606 -> 0.6256 (-0.0350; 90% -0.0736 to +0.0041; 97.50th +0.0118), 8 of 14 seasons | walk-forward -0.0259, 5 of 9 | AUC 0.708 | top band 80%+ (n 28) said 87% did 79%  -> no
+      said vs did: 0-20%: n 1 said 19 did 100; 20-40%: n 44 said 32 did 36; 40-60%: n 54 said 49 did 43; 60-80%: n 39 said 69 did 77; 80-100%: n 28 said 87 did 79
+   B2 formula, PPG without TDs: 0.6606 -> 0.6091 (-0.0515; 90% -0.0988 to -0.0057; 97.50th +0.0039), 8 of 14 seasons | walk-forward -0.0411, 5 of 9 | AUC 0.731 | top band 80%+ (n 28) said 88% did 79%  -> no
+      said vs did: 0-20%: n 4 said 15 did 25; 20-40%: n 43 said 31 did 33; 40-60%: n 54 said 49 did 54; 60-80%: n 37 said 73 did 70; 80-100%: n 28 said 88 did 79
+
+=== QB: 331 seasons at 16+ (8+ games), base seasons 2011-2024, 239 repeated (72%) ===
+   baseline (the base rate): log loss 0.5928, AUC 0.409
+   C1 formula: 0.5928 -> 0.5331 (-0.0597; 90% -0.0845 to -0.0324; 98.33th -0.0229), 12 of 14 seasons | walk-forward -0.0596, 7 of 9 | AUC 0.724 | top band 80%+ (n 123) said 89% did 86%  -> PASS
+      said vs did: 20-40%: n 8 said 34 did 50; 40-60%: n 76 said 52 did 45; 60-80%: n 124 said 71 did 77; 80-100%: n 123 said 89 did 86
+   C2 + passing EPA per dropback: 0.5928 -> 0.5323 (-0.0605; 90% -0.0884 to -0.0302; 98.33th -0.0209), 12 of 14 seasons | walk-forward -0.0573, 8 of 9 | AUC 0.722 | top band 80%+ (n 124) said 89% did 89%  -> PASS
+      said vs did: 0-20%: n 1 said 18 did 100; 20-40%: n 13 said 34 did 15; 40-60%: n 68 said 52 did 53; 60-80%: n 125 said 71 did 72; 80-100%: n 124 said 89 did 89
+   C3 + rushing PPG and x age: 0.5928 -> 0.5340 (-0.0588; 90% -0.0878 to -0.0271; 98.33th -0.0177), 12 of 14 seasons | walk-forward -0.0609, 7 of 9 | AUC 0.721 | top band 80%+ (n 119) said 89% did 86%  -> PASS
+      said vs did: 20-40%: n 9 said 32 did 33; 40-60%: n 79 said 52 did 48; 60-80%: n 124 said 72 did 77; 80-100%: n 119 said 89 did 86
+   reported, 20+ next season (C1 form vs base rate): -0.0604 (90% -0.0880 to -0.0333), 11 of 14 seasons
+
+=== Missed-season veterans: 12+ (8+ games) in s-1, then 1-7 games in s; base seasons s 2011-2024 ===
+   graded rows 87 (23 posted 12+ in s+1, 26%); fitted on all 935 veteran rows; 24 more had no games at all in s (not graded; 25% posted 12+ in s+1)
+   D1: Brier 0.1988 -> 0.1844 (-0.0144; 90% -0.0540 to +0.0231), skill +0.072, 10 of 14 seasons | walk-forward -0.0185 | worst 10-point bin off by 91  -> no
+      0-10%: n 12 said 7 did 25; 10-20%: n 28 said 15 did 11; 20-30%: n 18 said 24 did 28; 30-40%: n 15 said 35 did 20; 40-50%: n 3 said 46 did 100; 50-60%: n 4 said 53 did 50; 60-70%: n 2 said 65 did 100; 70-80%: n 4 said 77 did 50; 90-100%: n 1 said 91 did 0

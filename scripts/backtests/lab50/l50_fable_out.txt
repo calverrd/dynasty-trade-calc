@@ -1,0 +1,9 @@
+RB: table baseline log loss raw cells 0.6415 | smoothed (Fable's) 0.6409; cells at 0% or 100% in any fold: 0 rows
+   A1 against the smoothed table: -0.0129 (90% -0.0407 to +0.0190; 98.33th +0.0296), 10 of 14 seasons
+   A2 against the smoothed table: -0.0117 (90% -0.0396 to +0.0186; 98.33th +0.0280), 10 of 14 seasons
+   A3 against the smoothed table: -0.0157 (90% -0.0431 to +0.0162; 98.33th +0.0259), 9 of 14 seasons
+TE: table baseline log loss raw cells 0.6606 | smoothed (Fable's) 0.6594; cells at 0% or 100% in any fold: 0 rows
+   B1 against the smoothed table: -0.0338 (90% -0.0695 to +0.0038; 97.50th +0.0114), 8 of 14 seasons
+   B2 against the smoothed table: -0.0502 (90% -0.0956 to -0.0045; 97.50th +0.0061), 9 of 14 seasons
+QB C1 (PPG, age, last season, flag) against PPG alone: 0.5416 -> 0.5331 (-0.0086; 90% -0.0203 to +0.0027), 9 of 14 seasons | walk-forward -0.0154, 7 of 9
+QB C1 (PPG, age, last season, flag) against PPG + last season (+ flag): 0.5387 -> 0.5331 (-0.0056; 90% -0.0153 to +0.0062), 11 of 14 seasons | walk-forward -0.0076, 8 of 9
