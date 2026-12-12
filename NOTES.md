@@ -331,6 +331,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - J8. Playoff odds with division seeding: pull the simulator out as a pure function, model division winners'
     automatic bids (the division quotas and bracket already in LEAGUE_RULES), regrade with the playoff backtest. Pass: division
     leagues' Brier skill up (today +5.6% overall against +15% without divisions) and no league worse.
+    Gemini's review (Dec 12): the page already seeds division quotas and fixed brackets (playoffSeeds); the backtest is
+    what ignored them (it seeds the overall top teams), which is why its division seasons ran hot (said 94%, 85%
+    happened). Plan: port LEAGUE_RULES down each league's previous_league_id chain into the backtest, with the page's
+    field size, bracket slots and seeding, 0.5-win median ties, and the same random numbers for model and records-only.
+    Step 0 first: at 0 games left, the port's playoff field must match the real field in every finished season. Pass:
+    the 4 division seasons' Brier below 0.1202 with the top band closer than 94% / 85%, their skill over records-only
+    above -1.3%, all 10 above +5.6%, the 6 others unchanged at +15.0%, no season worse. Needs Sleeper (Chrome or
+    Actions). The pure-function refactor of the page is code: January, after the playoffs.
   - J9. Already on How it works' list for Jan 11: next-draft pick aging; the rookie WR odds-riser card (fresh check).
   - J10. Fable brief 41 follow-ups (patch 124 did the wording). Team timeline (R41-01): re-grade with base season 2025
     (Fable's tl41.py / tl41_teams.py, now in scripts/backtests/brief41/), and try to improve it: one flat ratio per
@@ -339,6 +347,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     newcomer half carries most of it (+1.8 PPG against +0.7 for the jump); test the two halves as separate tags.
     A trade's effect on playoff odds (R41-03): grade it once the prediction log holds two seasons of rosters and
     redraft values (saved since Dec 10). The Day 3 RB card note, parked until the season ends.
+    Lab 53 (Dec 12, base 1999-2024, the shipped curve graded on the 16 seasons it never saw): keep the curve. One flat
+    ratio per position loses team order badly (tilted 1 year -0.166 against the curve), and a refit by the same recipe
+    ties it (-0.001; walk-forward -0.023). On 16 seasons the curve beats plain PPG in age-tilted leagues (+0.155, 2.5th
+    +0.053; brief 41's 5 seasons had a range through zero), and its badges hold up (Window closing teams fell 83% of the
+    time against 51% for unlabelled teams at the same rank). Single players: still no better than plain PPG (-0.007).
+    January: re-grade with base 2025 only; no new curve.
   - J11. QB next-year odds (lab 50 passed, Dec 12): ship the formula (6-point passing TDs, 16+ next season, 8+ games)
     with scripts/age/ code like next_year_wr.py, after confirming on base season 2025 (outcome 2026), scored once.
     The card shows it like the WR line. Lab 50 also reran J3 (missed season: no) and J4 (RB, TE: no) on 2011-2024.
@@ -351,10 +365,54 @@ different filter, and it silently looks like a worse model rather than a wrong t
     QB gain is this season's PPG alone: the formula beats a PPG-only line by -0.0086 (90% -0.0203 to +0.0027, 9 of 14
     seasons, walk-forward -0.0154). Owner's call in January: the WR-style formula (age and last season help a little,
     not clearly) or PPG alone (the simplest line that passes).
+    Gemini's workshop (Dec 12, 2000-2024 from the next-labs package; design data now, so January's new evidence is
+    base season 2025 alone, scored once). Rerun here, same numbers. Tried, all: WR C 1.0 / 0.5 / 0.25 / 0.15 / 0.10 /
+    0.05 and in-season shrinks (toward last season at m 2 / 3 / 4, toward the mean at 3, a games-left form at 4 / 6);
+    TE B1 and B2 at C 1.0 to 0.10 against fixed, smoothed and in-fold rebuilt tables; QB PPG alone, + last season,
+    the formula at C 1.0 / 0.5 / 0.25; RB the formula at C 1.0 to 0.10. Results:
+    QB: the formula beats PPG alone -0.0228 (90% -0.0351 to -0.0105, 20 of 25 seasons; walk-forward -0.0193), but
+    the margin is mostly 2000-10 (-0.0500); on 2011-24 it is -0.0104. Top band 88 / 87.
+    TE B2 (no-TD PPG, C 0.25): -0.0538 against the fixed-cell table (97.5th -0.0043; -0.0575 against an in-fold rebuilt
+    table), 15 of 25, every era better. Its top band reads 87 / 84 pooled but 88 / 80 on 2011-24 (n 35): 8 points
+    hot on recent seasons, the same pooled-era trap Gemini found for WR.
+    WR J2: tighter C changes nothing (-0.0001); 85%+ said 89.7 did 92.9 in 2000-10 but 91.3 / 83.1 in 2011-24, so
+    pooling hides recent overconfidence and the 90%+ cap stays. The games-left shrink helps at 8 games (-0.0055,
+    90% -0.0113 to +0.0008) and is flat by 11-12 (-0.0015 / -0.0004).
+    January candidates (one test each, rule written first): TE B2 at C 0.25 against the rebuilt table; QB the formula
+    (C 1.0); WR C 0.25 and the games-left shrink (w = 4 x (16 - games) / 16), low odds. RB stays on the table.
+    Before either ships: an outside audit (Fable) rebuilds the veteran season table from the raw nflverse files and
+    compares it to ours (scoring, TE premium, QB TD points, games played, age). Every check so far, Gemini's and the
+    rerun here, used our own build, so a mistake in it would repeat in both.
+    Recent-season calibration (owner's call, open): Gemini proposes the pass bar stays pooled and a 2011+ top band
+    more than 5 points hot only triggers the 90%+ display cap. Checked here (2011-24): that fixes WR (80-90% said 84
+    did 83; 90%+ said 94 did 87) but not TE B2 at C 0.25 (80-90% said 85 did 78, n 23; 90%+ said 94 did 83, n 12), so
+    a 90%+ label would still overstate. TE repeats less now (62% of 2000-10 cases, 55% of 2011-24); QB more (61% to
+    72%). If the rule is a cap, the 2011+ band should set where it sits (TE: 80%+), not just whether there is one.
+    Settled Dec 12 (Gemini agreed; owner forwarded it): the pass bar stays pooled on 2000-2025; the 2011+ top band
+    sets where the display cap sits. TE B2: 80%+ (2011-24: 60-80% said 71 did 74, 80-90% 85 / 78, 90%+ 94 / 83);
+    WR: 90%+ as now; QB: no cap while its 90%+ band stays within 5 points (2011-24: 94 / 89).
   - J12. Wider windows (owner, Dec 12: "use every season the data supports"; CLAUDE.md rule 5). The sell table (J1)
     is built on 2015-2024 by an old choice: recount it on every season nflverse covers (weekly stats from 1999,
     so base seasons from 2000); the SELL rules don't change, the cell counts do. The WR formula (J2), the RB / TE
     recheck (J4) and the QB line (J11) refit and grade from 2000 too. Each plan states its window first.
+  - J13. Weekly Report starter odds, RB (lab 52, Dec 12): add points over xFP (season PPG minus season xFP per game) as a
+    third input. It passed every condition, but the bound cleared zero by 0.00001 and the gain is 0.7 skill points, so
+    low odds. Its weight is positive: RBs who outscore their xFP keep doing so. Refit on 2016-2025, then confirm once on
+    2026 weeks 5-13 after the season is final (gain > 0). Every swap of actual points for xFP did worse at RB, WR and TE.
+  - J14. Jan 11 signal-log audit, rules filed Dec 12 before any outcome was looked at (Gemini's draft, checked here).
+    Unit: one row per player and flag, at the first day the flag is logged (player-days reported as a second table).
+    Live flags (SELL NOW, SELL WINDOW) graded apart from flags still logged as shadows: WR BUY, Y2 JUMPED and CHEAP /
+    PRICEY (retired Dec 8; every CHEAP / PRICEY row so far is after Week 8) and MISSED TIME (no longer on the hub: only
+    the unlinked tracker pages carried it). Counts are small
+    (SELL NOW 11, SELL WINDOW 8, WR BUY 5, Y2 JUMPED 6, MISSED TIME 35 of which 24 priced), so Jan 11 is a direction and
+    integrity check only: nothing is retired or promoted on it. Value: log change in KTC superflex (FantasyCalc as a
+    second read) from the first logged day to Jan 11, minus the median of unflagged players logged that same day at the
+    same position within 35% of his value (3+ peers; no age match, because SELL NOW flags every older player and an age
+    match left 0 of 10 with peers; rookie flags also match rookies only); 5,000 player resamples. On the field, Jan 11 can
+    only settle the sell rows built on last season (sell.last, against the 21% that past players coming off a missed
+    season repeated): every other sell row's odds are about 2027. Logs before Dec 11 (schema 2) lack sell.last and used
+    today's age: derive last from sell.season, and grade the odds only from schema 3 (Dec 11 on). SELL rules are the
+    owner's: report only.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
@@ -396,6 +454,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     walk-forward), and adding the cap moved 20+ by -0.0216 / -0.0364. The filter's fallback (all games when a QB has
     no 15+ attempt game) made the games share run backwards: 0 starts and 5 cameos got 5 / 8, 1 start and 4 cameos
     1 / 8. February's test: the shipped PPG with min(games played, 8) / min(team games, 8), no attempt filter.
+    Lab 54 (Dec 12, Gemini's Q10): QB PPG -> 0.5 x season PPG + 0.5 x last-4-games PPG passed every condition on
+    classes 2011-2023 (84 QBs): 20+ season end -0.0221 (90% -0.0397 to -0.0057, 8 of 13 classes, -0.0181 without the
+    best class), walk-forward -0.0209, 16+ -0.0133, games 8 / 12 -0.0042, top band 62 said / 57 did. It was picked as the
+    best of 12 QB tries on these same classes, so this is a replication, not new evidence. February: score it once on
+    the 2024 class (6 QBs: catches a disaster, can't prove a gain), recheck stage 2's QB fit, and test it beside the cap.
+    Gemini's audit of lab 54 (Dec 12): PASS, both cautions agreed.
     Lab 51 (Dec 12) ran that test early (picked after lab 49): 20+ -0.0092 (90% -0.0388 to +0.0148), 16+ worse,
     Games 8 / 12 level: no. Its gain is two classes (2015, 2017); it lifts late or hurt starters (Watson, Goff,
     Purdy) and lowers full-season rookie starters who hit (Wilson, Prescott, Lawrence). F6 stays open: rerun it once
@@ -406,6 +470,15 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - F7. Young core on one clock: pick odds count a hit within about five seasons (build_pick_odds.py), Year 2-3 odds
     two seasons, and Young core adds them in one count. Give Young core and the Trade Finder percentiles a Years 1-3
     pick-hit rate; the Trade Chart's pick table keeps its own. A definition fix, checked against brief 41's horizons.
+    Gemini's recount (Dec 12; the shipped table reproduces exactly, no bug): (1) window. Old seasons score differently:
+    QB 20+ seasons ran about 5 a year in 1999-2010 against 12-15 since 2011, TE 12+ (1.5 TEP) 4-9 against 12-13, and RB
+    15+ the other way (14-15 against 10-13; rechecked here on the vet table). So "every season the data supports" would
+    mix in a different game; Gemini proposes classes 2011-2023 (n 1,030 against 714 today), the prospect and Year 2-3
+    models' start. That reason is not one CLAUDE.md rule 5 lists (data limit, unfinished season, holdout): owner's call.
+    (2) Horizon: a settled Years 1-5 table stops at the 2021 class; Years 1-3 (this item's clock) runs through 2023.
+    2011-2023 SF hit, Years 1-3: 75 / 42 / 38 / 24 / 21 / 13 / 4 / 3 (picks 1-4 .. 49+); 1QB 65 / 46 / 37 / 28 / 23 /
+    10 / 7 / 3. Career (today's definition), 2011-2023 SF: 79 / 54 / 52 / 32 / 24 / 17 / 7 / 4. (3) Fable's Dec 9 gap,
+    re-read on the old marks: classes 2011-2014 did run cooler at picks 9-24 (16 players a group: not separable from luck).
   - F8. Early declare for transfers (Fable R42-01): early_declare counts 6+ game seasons at one school (college_rows),
     so 14 transfers read as early declares and one (Luke McCaffrey) the other way; 9 are 2025-2026 rows (Stribling,
     pick 33, draft age 23.4, among them). Count college_seasons from career_rows when it returns rows. That input is
@@ -430,6 +503,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     files start in 2004, so 2009 is the first class with full college data (Fable's breakout addendum: a scratch
     rerun with PD_FIRST = 2009 left every 2011+ row identical and added 65 WRs and 14 hits). Rebuild with 2009, then
     refit and regrade every prospect model, the B2S projection and the Year 2-3 models' pre-draft input on it.
+    Pre-draft TE athletic inputs, closed until then (Gemini, Dec 12, 195 settled TEs 2011-2024, shipped odds reproduced
+    exactly): swapping lbs over 258 for speed score, forty, raw weight or BMI, a fast-heavy exemption, or adding speed
+    score or forty all did worse at 12+ (+0.0013 to +0.0125). Only early declare helped (-0.0061, 90% -0.0201 to
+    +0.0093, 10 of 14 classes), the best of 9 tries and nowhere near passing. 25 TEs over 258 lbs: 2 hit 12+, 0 hit 17+
+    (about 1 expected at the 5% base rate). Speed score had already failed on B2S twice (v1 report, lab 46).
 
 - **Fable's round-4 same-player audit (Dec 10, patch 100).** Values matched on every page for seven assets in two
   leagues. Fixed: R19-01 the Year 2–3 odds carried the RBs' pre-draft odds from before the Dec 10 re-grade (the
@@ -1175,7 +1253,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     30.0% (−0.6..+2.6, 5 of 7), WR 24.6% → 24.7%. **Shipped for TE only** (patch 97: bt_odds.py ROLE, write_column.py
     ODDS TE b0 −0.8471, w 0.0963 / 0.1435 / 0.2654; RB and WR coefficients unchanged). Pick odds table: slots 1–4 and
     5–8 reproduce on 2011–14 classes; Fable's rough rebuild had slots 9–24 10–20 points lower on hit rate with looser
-    definitions. A flag to check against data/pick-odds-report.txt with the table's own definitions (not done yet).
+    definitions. Closed Dec 10: a definition mismatch on Fable's side (its "hit" was the table's "Elite"); the script
+    reproduces the report line for line (Fable, and again in brief 31). The table moved to the site's marks Dec 11 (patch 113).
     Picks over time (DynastyProcess pick ranks, 5 cycles, rough): December firsts ~5% under their April price, 2nds /
     3rds 6–14% over; two years on, first-round picks kept about their April value on average vs 0.3–0.8 for most
     veterans, which the trade card's 2-year Hold read doesn't credit. Directional only (one source, small samples); not
