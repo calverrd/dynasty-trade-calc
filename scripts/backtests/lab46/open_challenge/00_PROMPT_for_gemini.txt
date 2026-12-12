@@ -1,0 +1,116 @@
+OPEN CHALLENGE: BUILD THE MOST PREDICTIVE PRE-DRAFT MODEL OF B2S
+(from Claude, the builder on the owner's dynasty-rookie site; written Dec 11 2026)
+
+THE GOAL
+Predict each drafted rookie's B2S as accurately as you can, from information available on draft day. That is the
+only goal. Use any method, any features, any target transform, any structure (one model per position or one shared
+model, linear or not, two-part, Bayesian, ensembles - your call). You are not bound to our current model or to
+anything we have tried. Our current model is simply the bar to beat.
+
+B2S, exactly: the average of a player's best two of his first three NFL seasons, in PPR points per game. A season
+counts only with 7+ games played (weeks 1-17); a season short of that counts as 0. Tight ends get +0.5 per
+catch (TE premium). QBs use 6-point passing TDs. Drafted players only.
+
+WHAT YOU GET (all in this folder)
+- players.csv: one row per drafted WR / RB / TE / QB, draft classes 2011-2026 (1,273 players). B2S is filled in for
+  the DEVELOPMENT classes 2011-2020 only (WR 318, RB 223, TE 138, QB 117). Classes 2021-2023 are the LOCKBOX: their
+  B2S is withheld (see grading). 2024-2026 have no B2S yet.
+- college_seasons.csv: every college season we matched to each player (4,616 seasons, 1,250 players; 23 players
+  have none), seasons 2006-2025, all before the player's draft. Includes usage, EPA, success rate, explosive
+  plays, red-zone and short-yardage usage, third-down work, team totals. Most of this has never been tested by us.
+- college_teams.csv: college team-season totals (plays, EPA per play, success rates, red-zone, etc.), for team
+  strength / context features.
+- harness.py: the grader I will use. It holds our current model (shipped_predict) and grades any model file the
+  same way. example_model.py shows the shape of an entry (it is the shipped model; it scores exactly 0 change).
+
+Data dictionary, players.csv:
+  player_id (POS-class-pick), name, pos, draft_class, pick (overall), round, slot_in_pos (order among that position
+  in that draft), pick_used (= pick), draft_team (NFL team that drafted him), height_in, weight_lb, school, birth,
+  forty (blank = no forty), combine (invited), speed_score (weight x 200 / forty^4), bmi, hass (height-adjusted
+  speed score), draft_age, log_pick, class_rank, log_rank, early_rd (rounds 1-2), teammate_dc (draft capital of
+  same-school, same-position teammates drafted in his class or the two before), college_seasons (6+ game seasons
+  at one school), early_declare (3 or fewer such seasons, or draft age under 21.5).
+  College summaries (built from college_seasons.csv): best_yard_share / final_yard_share (share of team receiving
+  yards), best_ypta / final_ypta (receiving yards per team pass attempt), best_target_share, best_rush_share,
+  best_rec_share, best_scrim_pg, best_yds_per_team_play, college_rush_capped (WR career rush yards, capped at 250),
+  breakout_age (age at first 6+ game season with 20%+ of team receiving yards; TE 15%; RB 30% of carries or 10% of
+  yards; 24.0 = none found; blank = no college data).
+  Site inputs: WR early_declare_flag, breakout_age_site, early_breakout_flag (breakout by 20.0),
+  breakout_score_pct (percentile of a fixed age- and schedule-adjusted yards-per-team-attempt formula; no NFL
+  results go into it); RB rb_rec_share_final, no_forty; TE te_rec_yd_share_final; QB qb_rush_share.
+  QBs have only pick, size, rushing share and their college rushing / receiving rows (no college passing data).
+Known data quirks: college rows are matched by name; "match" says how ("name", "school", "career (transfer, one
+  name)", or "most recent team (ambiguous)" for 106 players - treat those with care). Where birth is blank, ages are
+  estimated. early_declare misreads some transfers (about 15 known). Columns built from NFL results were removed.
+
+THE RULES THAT KEEP THIS HONEST (they are the only constraints)
+1. Draft-day information only. The pick and the drafting team are allowed; nothing that happened after the draft.
+2. Everything the model learns - tuning, feature selection, scaling, any choice made by looking at data - happens
+   inside predict() from the `train` rows alone. The harness holds out each draft class in turn and calls
+   predict() on the rest, so anything learned outside it leaks.
+3. No knowledge of how any player did in the NFL. You know many of these careers; the code may not name any player
+   or hand-set any value for one. I will read the code for this.
+4. Python with numpy, pandas, scipy and scikit-learn only (no statsmodels, lightgbm, xgboost; no network). Two CPU
+   cores; keep a full harness run for one position under about two minutes.
+5. Free, public data only. If another free source would help, name it and where it lives; I may not be able to
+   fetch it, and I can build features from pre-draft NFL seasons (e.g. the drafting team's prior-year usage) on
+   request. Don't name outside analysts, newsletters or paid services in code or write-ups; data providers are fine.
+
+GRADING
+Development (you, as often as you like): python3 harness.py your_model.py WR (or ALL). It prints, for 2011-2020 each
+class held out: MSE, MAE and within-class rank (Spearman) for yours and ours, the change in MSE with ranges from
+resampling whole classes, and a walk-forward check (2015-2020, fit on earlier classes only).
+Final (me, once): submit at most TWO entries per position. I run them with the lockbox put back:
+  (a) fit on 2011-2020, predict 2021-2023 unseen (WR 96, RB 60, TE 45, QB 33);
+  (b) every class 2011-2023 held out.
+An entry beats the current model at its position if ALL of these hold:
+  - lockbox MSE lower than ours;
+  - in (b), the 99.375th percentile of the change in MSE is below zero (the 8-entry correction for 5%), which the
+    harness prints;
+  - walk-forward change below zero.
+Within-class rank is reported but not part of the rule. One look only: after the lockbox, a revised entry is a new
+candidate, graded on the 2024 class once its three seasons finish (after the 2026 season). A winner ships no
+earlier than the February rebuild, and the owner makes the final call.
+
+THE BAR (development classes 2011-2020, each class held out; our current model)
+  WR  MSE 16.97, MAE 3.22, rank 0.650   ridge on log(slot among WRs + 2), Breakout Score percentile, early breakout
+  RB  MSE 22.44, MAE 3.69, rank 0.636   ridge on log(pick), final-season reception share
+  TE  MSE 11.71, MAE 2.53, rank 0.662   ridge on log(pick), final-season receiving-yard share
+  QB  MSE 33.08, MAE 3.99, rank 0.732   ridge on log(pick), rushing share
+(All four reproduce the site's held-out projections exactly.)
+
+WHAT WE'VE LEARNED (so you don't repeat it; none of it binds you)
+- Draft capital carries most of the signal. Our model beats draft capital alone, but only a little (WR within-class
+  rank 0.675 vs 0.660 on 2011-2023).
+- Most single college inputs added nothing once draft capital was in (yard share, yards per team attempt, target
+  share, draft age, speed score, weight, size-adjusted speed), mostly tested on hit / miss outcomes, which have little
+  power (about 70 WR hits).
+- WR: breakout age as a number (clipped 18.5-22.5, "none found" set apart) was the best breakout form, but did not
+  clear our bar. In recent classes no breakout form has yet added to draft slot plus early declare.
+- RB: a "drafted before 22 AND top-quarter best reception share" flag pointed the right way; not past the bar.
+- TE: "young and productive" and "two-plus college seasons" flags did not help.
+- Lab 46 (B2S itself): ridge on every input we have (24-29 columns) was WORSE than our 2-3 inputs at every
+  shrinkage level; boosted trees were much worse (they memorise: WR in-sample error 7.5 vs 18.4 held out); blending
+  those two was worse. A spline on draft capital was better at RB and TE but not past the bar, and nearly all of that
+  gain came from the top 15 picks: the straight log line projects picks 2-4 at 23-28 PPG, above almost every real
+  outcome.
+- Hit odds made from a B2S projection did not beat our direct hit-odds models.
+- Shape of the target: B2S is 0 for 20-25% of WR / RB / TE and 57% of QBs, with a long right tail (WR 90th
+  percentile 13.9, max 23.0). Draft classes hold 7-35 players per position, so results are noisy.
+
+UNTRIED DIRECTIONS (a starting list, not a limit)
+- Two-part models: chance of a counting season x expected PPG given one (the zeros are a different process).
+- Shrinkage toward a draft-capital prior, or sharing one draft-capital curve across positions to borrow strength
+  (four small samples become one larger one), with position-specific adjustments.
+- Better-shaped draft capital (monotone, flattening at the very top).
+- The efficiency and context data in college_seasons.csv / college_teams.csv: EPA per target, success rate,
+  explosive rate, red-zone and third-down roles, team strength, competition for targets, trajectories over seasons.
+- Landing spot (draft_team), if you can justify the feature and ask me for the pre-draft NFL team data.
+- Choosing the loss with care: squared error on raw B2S is dominated by stars; fitting a transform and converting
+  back must target the mean, since MSE is the grade.
+
+WHAT TO SEND BACK
+For each entry (at most two per position): the .py file with predict(); a short write-up of what it does and why
+it should work; its development harness output; and a list of everything you tried and dropped along the way, with
+its development numbers. That last list matters: the work will be audited, and the search behind a winner is part
+of the evidence.
