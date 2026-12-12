@@ -1,0 +1,56 @@
+A. NEAR-EVEN TRADES (Market within 5 points): does the side the read favours end up ahead?
+  12 months: 34769 trades
+   by Hold read: -100 to -15: n 5361, avg result -10.9 pts, ahead 36% | -15 to -5: n 6776, avg result -4.6 pts, ahead 43% | -5 to +5: n 10697, avg result -0.2 pts, ahead 49% | +5 to +15: n 6597, avg result +4.7 pts, ahead 57% | +15 to +100: n 5338, avg result +10.8 pts, ahead 63%
+      read and result agree, by season: 2020 59%, 2021 61%, 2022 62%, 2023 60%, 2024 57%, 2025 57%
+   by Hit read: -9.00 to -0.50: n 2153, avg -8.3 pts, ahead 37% | -0.50 to -0.15: n 2850, avg -4.9 pts, ahead 45% | -0.15 to +0.15: n 8865, avg -0.4 pts, ahead 50% | +0.15 to +0.50: n 2822, avg +4.8 pts, ahead 55% | +0.50 to +9.00: n 2134, avg +7.1 pts, ahead 60%
+      read and result agree, by season: 2020 69%, 2021 58%, 2022 55%, 2023 63%, 2024 61%, 2025 44%
+  24 months: 28938 trades
+   by Hold read: -100 to -15: n 4492, avg result -18.0 pts, ahead 32% | -15 to -5: n 5624, avg result -8.7 pts, ahead 39% | -5 to +5: n 8814, avg result -0.3 pts, ahead 50% | +5 to +15: n 5495, avg result +8.9 pts, ahead 60% | +15 to +100: n 4513, avg result +18.3 pts, ahead 67%
+      read and result agree, by season: 2020 65%, 2021 65%, 2022 63%, 2023 63%, 2024 61%
+   by Hit read: -9.00 to -0.50: n 1746, avg -13.5 pts, ahead 33% | -0.50 to -0.15: n 2405, avg -7.5 pts, ahead 43% | -0.15 to +0.15: n 7196, avg -0.7 pts, ahead 49% | +0.15 to +0.50: n 2329, avg +8.1 pts, ahead 58% | +0.50 to +9.00: n 1742, avg +12.2 pts, ahead 66%
+      read and result agree, by season: 2020 69%, 2021 57%, 2022 59%, 2023 63%, 2024 59%
+
+B. HOW MUCH OF THE RESULT EACH READ EXPLAINS (result = a + b1 Market + b2 Hold + b3 Hit; fit on the other seasons, scored on the held-out season)
+  r12 Market only                                      held-out R2   7.3% (by season 8 8 7 7 7 8) | right side called 61.0% (61 61 60 61 60 63) | weights +0.98
+  r12 Market + Hold                                    held-out R2  12.0% (by season 13 14 14 10 9 11) | right side called 62.8% (63 63 63 63 61 63) | weights +1.01 +0.43
+  r12 Market + Hit                                     held-out R2   7.7% (by season 10 8 7 8 8 4) | right side called 61.2% (63 62 60 62 61 60) | weights +0.97 +0.11
+  r12 Market + Hold + Hit                              held-out R2  11.8% (by season 14 14 14 11 10 8) | right side called 62.7% (63 63 63 63 61 62) | weights +1.00 +0.40 +0.06
+  r12 Market + Hold refit from other seasons (control) held-out R2  10.1% (by season 12 13 11 9 11 5) | right side called 62.2% (63 63 61 63 62 61) | weights +0.99 +0.66
+  r24 Market only                                      held-out R2   3.6% (by season 4 3 3 3 5) | right side called 57.2% (57 57 57 57 58) | weights +0.86
+  r24 Market + Hold                                    held-out R2  12.1% (by season 15 16 11 9 10) | right side called 62.3% (63 64 61 62 61) | weights +0.91 +0.71
+  r24 Market + Hit                                     held-out R2   5.4% (by season 7 4 4 5 7) | right side called 58.4% (60 57 58 58 59) | weights +0.84 +0.19
+  r24 Market + Hold + Hit                              held-out R2  12.6% (by season 17 15 11 10 10) | right side called 62.4% (64 63 62 62 61) | weights +0.89 +0.66 +0.11
+  r24 Market + Hold refit from other seasons (control) held-out R2  11.1% (by season 12 13 8 9 13) | right side called 61.4% (62 62 60 61 63) | weights +0.90 +0.75
+
+C. PER-SEASON WEIGHTS (fit inside each season alone): is the Hold weight stable?
+  r12: 2020: Market +1.05 Hold +0.35 Hit +0.21 | 2021: Market +0.95 Hold +0.42 Hit +0.04 | 2022: Market +0.98 Hold +0.58 Hit +0.03 | 2023: Market +0.94 Hold +0.36 Hit +0.09 | 2024: Market +1.08 Hold +0.31 Hit +0.12 | 2025: Market +0.97 Hold +0.36 Hit -0.07
+  r24: 2020: Market +0.91 Hold +0.64 Hit +0.24 | 2021: Market +0.85 Hold +0.78 Hit +0.03 | 2022: Market +0.86 Hold +0.66 Hit +0.08 | 2023: Market +0.85 Hold +0.68 Hit +0.12 | 2024: Market +1.00 Hold +0.53 Hit +0.11
+
+D. THE CALL. 'Take it' when the score is above 0. Score = Market + w x Hold (+ u x Hit). Share of trades where the taken side ends up ahead, and its average result.
+  r12 w 0    u 0   : taken side ahead 60.9% (by season 62 61 60 61 60 63) | avg result +7.5 pts | calls that differ from Market-only 0%
+  r12 w 0.1  u 0   : taken side ahead 61.8% (by season 62 62 61 62 60 63) | avg result +8.1 pts | calls that differ from Market-only 4%, and on those the new call is right 59%
+  r12 w 0.25 u 0   : taken side ahead 62.6% (by season 63 63 62 63 61 64) | avg result +8.8 pts | calls that differ from Market-only 10%, and on those the new call is right 58%
+  r12 w 0.5  u 0   : taken side ahead 62.7% (by season 63 63 63 63 61 63) | avg result +9.0 pts | calls that differ from Market-only 19%, and on those the new call is right 54%
+  r12 w 1    u 0   : taken side ahead 61.8% (by season 62 63 63 62 60 61) | avg result +8.4 pts | calls that differ from Market-only 30%, and on those the new call is right 51%
+  r12 w 0    u 0.05: taken side ahead 61.2% (by season 62 61 60 61 60 62) | avg result +7.7 pts | calls that differ from Market-only 2%, and on those the new call is right 56%
+  r12 w 0    u 0.1 : taken side ahead 61.4% (by season 63 62 60 62 61 61) | avg result +7.8 pts | calls that differ from Market-only 5%, and on those the new call is right 55%
+  r12 w 0.25 u 0.05: taken side ahead 62.8% (by season 64 63 62 63 62 63) | avg result +9.0 pts | calls that differ from Market-only 12%, and on those the new call is right 57%
+  r12 w 0.5  u 0.1 : taken side ahead 62.7% (by season 64 63 63 63 61 62) | avg result +9.0 pts | calls that differ from Market-only 22%, and on those the new call is right 54%
+  r24 w 0    u 0   : taken side ahead 57.1% (by season 57 57 57 57 58) | avg result +6.6 pts | calls that differ from Market-only 0%
+  r24 w 0.1  u 0   : taken side ahead 58.4% (by season 59 58 58 58 59) | avg result +7.8 pts | calls that differ from Market-only 4%, and on those the new call is right 65%
+  r24 w 0.25 u 0   : taken side ahead 60.0% (by season 61 60 60 59 60) | avg result +9.4 pts | calls that differ from Market-only 10%, and on those the new call is right 63%
+  r24 w 0.5  u 0   : taken side ahead 61.6% (by season 63 63 61 61 61) | avg result +10.8 pts | calls that differ from Market-only 19%, and on those the new call is right 61%
+  r24 w 1    u 0   : taken side ahead 62.3% (by season 63 64 61 61 61) | avg result +11.4 pts | calls that differ from Market-only 30%, and on those the new call is right 58%
+  r24 w 0    u 0.05: taken side ahead 57.7% (by season 58 57 58 57 58) | avg result +7.1 pts | calls that differ from Market-only 2%, and on those the new call is right 62%
+  r24 w 0    u 0.1 : taken side ahead 58.2% (by season 59 58 58 58 59) | avg result +7.5 pts | calls that differ from Market-only 5%, and on those the new call is right 61%
+  r24 w 0.25 u 0.05: taken side ahead 60.5% (by season 61 61 60 60 60) | avg result +9.8 pts | calls that differ from Market-only 12%, and on those the new call is right 63%
+  r24 w 0.5  u 0.1 : taken side ahead 62.1% (by season 64 63 61 61 61) | avg result +11.1 pts | calls that differ from Market-only 22%, and on those the new call is right 61%
+
+E. CHECKS
+  More players for fewer (k is the same both ways here, so use value concentration): corr of Hold with Market -0.04; Hold with Hit +0.33
+  24-month result, near-even trades, by how the 24-month value was measured is in the player table (bt3_a.txt): direct / chained / held at 12 months.
+   2020: Hold favours a side by 5+ pts in 70% of near-even trades; that side ahead after 24 months 65%, average result +14.2 pts
+   2021: Hold favours a side by 5+ pts in 68% of near-even trades; that side ahead after 24 months 65%, average result +14.0 pts
+   2022: Hold favours a side by 5+ pts in 71% of near-even trades; that side ahead after 24 months 63%, average result +12.6 pts
+   2023: Hold favours a side by 5+ pts in 70% of near-even trades; that side ahead after 24 months 63%, average result +13.3 pts
+   2024: Hold favours a side by 5+ pts in 68% of near-even trades; that side ahead after 24 months 61%, average result +10.7 pts

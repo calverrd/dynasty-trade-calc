@@ -1,0 +1,8 @@
+Players x snapshots: 5595; 24-month result for 4786 ({'direct': 2164, 'chain': 1372, 'held at 12m': 1250, '': 809}); with hit odds 992
+
+PLAYER LEVEL: rank correlation inside each snapshot x position (mean over groups; share of groups positive)
+   v12: AGE_2Y factor +0.158 (88% of 72) | value today +0.220 (90% of 72) | age (older = lower) -0.192 (10% of 72) | hit odds, players with odds +0.180 (70% of 47)
+   v24: AGE_2Y factor +0.232 (95% of 60) | value today +0.206 (87% of 60) | age (older = lower) -0.270 (7% of 60) | hit odds, players with odds +0.221 (79% of 39)
+
+TRADES: 108000 simulated ({2020: 18000, 2021: 18000, 2022: 18000, 2023: 18000, 2024: 18000, 2025: 18000}); with a hit-odds player on either side 58488
+   spread of the reads: Market sd 8.8 pts, Hold sd 16.3 pts, Hit sd 0.42 hits; realized 12-month edge sd 32 pts, 24-month 40 pts
