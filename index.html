@@ -4168,7 +4168,9 @@
     function pmnShow() { const m = pmnEl(); if (!m) return; pmHistOpen(); m.classList.remove('hidden'); const sc = document.getElementById('pmnScroll'); if (sc) sc.scrollTop = 0; }
     const pmnLbl = t => `<div class="pmn-lbl">${t}</div>`;
     const pmnChip = (t, tone) => `<span class="pmn-mono px-2 py-0.5 rounded-md text-xs font-bold whitespace-nowrap ${PMN_TONE[tone] || PMN_TONE.flat}">${t}</span>`;
-    const pmnPct1 = v => v == null ? '—' : `${(v * 100).toFixed(1)}%`;
+    // (patch 122, Fable R29-02) a tier's share as a whole percent, like the rest of the card: never 0% when someone did
+    // it, never 100% when someone didn't
+    const pmnPct1 = v => { if (v == null) return '—'; const p = v * 100, r = Math.round(p); return `${p > 0 && r === 0 ? 1 : p < 100 && r === 100 ? 99 : r}%`; };
     // (Dec 8) the site's heatmap scale for a share (0% red → 50% yellow → 100% green): the shared data-heat CSS, solid in
     // light mode and 34% translucent with light text in dark mode, the same as the Stats tab and Profile Buckets
     const pmnHeat = v => (v == null ? '' : ` data-heat${heatStyle(v)}`);
@@ -4449,7 +4451,7 @@
       const set = M.rows.filter(r => r.tier === tier && r.rated), n = set.length, sc = r => r.sc6 || [];
       const over = [0, 1, 2, 3, 4, 5].map(i => n ? set.filter(r => (sc(r)[i] || 0) >= 1).length / n : null);
       const B = set.filter(r => r.b2s != null);
-      const b2 = M.b2m.map(t => B.length ? B.filter(r => r.b2s > t).length / B.length : null);
+      const b2 = M.b2m.map(t => B.length ? B.filter(r => r.b2s >= t - 1e-9).length / B.length : null);   // (patch 122) a mark includes exactly N.0
       const hit = set.filter(r => (sc(r)[hi] || 0) >= 1);
       const b2avg = B.length ? B.reduce((a, r) => a + r.b2s, 0) / B.length : null;   // (patch 110) in place of the tier repeater
       const rook = {}; M.rows.forEach(r => { if (r.tier === tier && !r.rated) rook[r.yr] = (rook[r.yr] || 0) + 1; });
@@ -4471,7 +4473,7 @@
       const qg = qty ? M.rows.filter(x => x.tier === tierN && x.ty === qty && x.rated) : [], qh = qg.filter(x => (x.sc6[hiQ] || 0) >= 1).length;
       const qChip = qty ? `<span class="pmn-mono text-[11px] px-1.5 py-0.5 rounded font-bold ${PMN_QTY[qty] || PMN_TONE.flat}" title="${esc(PMN_QTY_TIP[qty] || '')}">${esc(qty)}</span>` : '';
       const marks = MODEL_MARKS[p.pos] || [], hi = Math.max(1, marks.indexOf(M.head));
-      const cell = (lb, v, h) => `<div class="rounded-lg py-1.5 px-0.5 ${h ? 'pmn-head' : ''} ${v == null ? 'pmn-tile' : ''}"${pmnHeat(v)}><div class="text-[9.5px] ${h ? 'font-extrabold' : 'font-semibold opacity-80'}">&gt;${lb}</div><div class="text-[11px] font-extrabold mt-0.5">${pmnPct1(v)}</div></div>`;
+      const cell = (lb, v, h) => `<div class="rounded-lg py-1.5 px-0.5 ${h ? 'pmn-head' : ''} ${v == null ? 'pmn-tile' : ''}"${pmnHeat(v)}><div class="text-[9.5px] ${h ? 'font-extrabold' : 'font-semibold opacity-80'}">${lb}+</div><div class="text-[11px] font-extrabold mt-0.5">${pmnPct1(v)}</div></div>`;
       const up = Object.keys(S.rook).sort().map(y => `${S.rook[y]} in '${String(y).slice(2)}`).join(' · ');
       const ov = p.pros && p.pros.hit != null ? p.pros.hit : null;
       const his = ov != null ? `his odds ${Math.floor(ov)}% to hit ${M.head}+` : r.odds != null ? `his odds ${Math.floor(r.odds)}% to hit ${M.head}+` : 'his odds: pending a big-board rank';
@@ -4480,11 +4482,11 @@
             <div class="min-w-0">${pmnLbl(`Profile tier · ${r.yr} ${p.pos} model`)}<div class="flex items-center gap-2 mt-0.5 flex-wrap"><strong class="text-sm">${esc(tierN)}</strong>${qChip}${S.band ? `<span class="pmn-mono text-[11px] px-1.5 py-0.5 rounded ${PMN_TONE.blue} font-bold">${S.band}</span>` : ''}<span class="pmn-mono text-xs ${PMN_MUT}">${his}</span></div></div>
             <span class="pmn-mono text-[11px] ${PMN_MUT} shrink-0 text-right" title="Tier players who had a ${M.head}+ PPG season / tier players with 3+ finished NFL seasons">${S.hits} of ${S.n} hit${S.n < 15 ? '<br>small sample' : ''}</span>
           </div>
-          <div>${pmnLbl(`Past ${esc(tierN)} ${p.pos}s (${S.n}): share with a season above <span class="normal-case font-normal tracking-normal">(red 0% → yellow 50% → green 100%)</span>`)}<div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1.5">${marks.map((mk, i) => cell(mk, S.over[i], i === hi)).join('')}</div></div>
+          <div>${pmnLbl(`Past ${esc(tierN)} ${p.pos}s (${S.n}): share with a season at each mark or more <span class="normal-case font-normal tracking-normal">(red 0% → yellow 50% → green 100%)</span>`)}<div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1.5">${marks.map((mk, i) => cell(mk, S.over[i], i === hi)).join('')}</div></div>
           ${qty ? `<div class="text-[11px] ${PMN_MUT}">${esc(qty)} QBs in ${esc(tierN)}: <strong class="pmn-mono text-[#14181d] dark:text-[#f3f5f7]">${qg.length ? `${qh} of ${qg.length}` : 'none yet'}</strong>${qg.length ? ` had a ${M.head}+ season` : ''}${qg.length && qg.length < 5 ? ' (small sample)' : ''} · ${esc(PMN_QTY_TIP[qty] || '')}</div>` : ''}
           <div class="flex items-center justify-between gap-2 text-[11px] ${PMN_MUT}"><span>Best 2 yrs avg (tier): <strong class="pmn-mono text-[#14181d] dark:text-[#f3f5f7]">${S.b2avg == null ? '—' : S.b2avg.toFixed(1) + ' PPG'}</strong></span>${up ? `<span class="pmn-mono text-right">Not yet graded: ${up}</span>` : ''}</div>
           <details class="text-[11px] ${PMN_MUT} border-t border-[#e3e6eb] dark:border-[#262b33]"><summary class="pmn-h44 flex items-center font-semibold select-none">Best 2 seasons avg (Years 1–3) &amp; population</summary>
-            <div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1">${M.b2m.map((t, i) => `<div class="rounded-lg py-1 px-0.5 ${S.b2[i] == null ? 'pmn-tile' : ''}"${pmnHeat(S.b2[i])}><div class="text-[9.5px] font-semibold opacity-80">&gt;${t}</div><div class="text-[11px] font-bold">${pmnPct1(S.b2[i])}</div></div>`).join('')}</div>
+            <div class="grid grid-cols-6 gap-1 text-center pmn-mono mt-1">${M.b2m.map((t, i) => `<div class="rounded-lg py-1 px-0.5 ${S.b2[i] == null ? 'pmn-tile' : ''}"${pmnHeat(S.b2[i])}><div class="text-[9.5px] font-semibold opacity-80">${t}+</div><div class="text-[11px] font-bold">${pmnPct1(S.b2[i])}</div></div>`).join('')}</div>
             <p class="mt-2 text-[10.5px] leading-relaxed">Population: every ${p.pos} drafted since 2011 in this tier with 3+ finished NFL seasons (n = ${S.n}); seasons of 8+ games, regular season, ${PMN_UNIT[p.pos] || 'PPR'}. Best 2 seasons: the best two of his first three seasons averaged (7+ games), classes through ${M.lastB2}. The headline mark (${M.head}+) is the model's hit.</p>
           </details>
           <button type="button" data-openmodel="${esc(p.pos)}|${esc(tierN)}" class="pmn-h44 w-full rounded-xl pmn-tile text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">Open ${esc(tierN)} tier →</button>
@@ -10308,6 +10310,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 11', 'Every PPG mark now means that number or more: a 15.0 PPG season counts as 15+ (a few season counts move: Elijah Mitchell\'s 15.0 is a hit now). Profile Buckets, Prospects and the card\'s tier panel write marks as 15+ (they read >15) and a tier\'s shares as whole percents.'],
       ['Dec 11', 'Prospect models: receivers who transferred had their first school\'s seasons left out of the college match, so an early breakout read as late or none found, and a few were listed under another name in the college stats (Josh Palmer as Joshua). Zavion Thomas now reads 19.5 (was none found) and Barion Brown 18.7, and their WR odds roughly double (Thomas 14+ about 9% → 17%, Brown 4% → 9%); Jordan Addison, Tahj Washington and Josh Palmer are fixed in the history the model learns from, which moves everyone else less than a point. Also: Profile Buckets\' Draft class filter set to only the upcoming class reads "Projected 2027" (it read "Drafted 2027–2026"), and one class reads "Drafted 2024".'],
       ['Dec 11', 'Next-year odds: a player under 8 games this season gets no percent (his SELL badge stays). The number was a forecast of a season already 13 weeks old, and players coming off a missed season have repeated far less often than it said. The WR formula shows 90%+ at the very top, where it ran a little high. Also: true minus signs across the Weekly Report, the Day 3 note full width on phones, and tidier chips and search suggestions.'],
       ['Dec 11', 'Next-year odds: WRs without a SELL badge now read a formula on this season\'s PPG, last season\'s and age, which beat the age table on seasons it never saw (St. Brown 76% → 87%; the table had put every WR under 31 at 15+ PPG at 76%). Players with a SELL badge keep the table\'s number, and the SELL rules are unchanged. The table now reads a player\'s age at the start of the season his PPG is from, and a line built on last season says so. A thin cell shows its count beside the percent ("9% (1 of 11)"). Profile Buckets: a Tier record column beside each player\'s own odds, and the tier popup and the card\'s tier tiles say they are what past players in the tier did.'],

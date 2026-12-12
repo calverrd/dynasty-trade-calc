@@ -421,6 +421,28 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Gemini's chip edge case: Profile Buckets' Draft class filter set to only the projected class read "Drafted
   2027–2026"; every year chip now reads "Projected 2027" there and "Drafted 2024" for one class (draftedChip /
   wrmRangeChip; tests/site/check_site.mjs opens the WR view and a tier popup filtered to the newest class).
+- **Marks include the season exactly on them (Dec 11, patch 122; Fable R29-02, owner: "it includes exactly 15.0").**
+  Every PPG mark means that number or more. The prospect models' season counts were strict (">"): sc6 in
+  wr_model.py (10 ... 20), rbte_model.py's counts and qb_model.py's counts and its Years 1-3 targets (up / safe / elite);
+  all are at-or-above now, with 1e-9 of slack for float sums (240.0 points / 16 games). wr_model.py's sc (12 / 14 / 16 /
+  18, the matrix fallback) and build.py's WR / RB / TE outcomes were already at-or-above. The page's best-two-seasons
+  shares and filter (Profile Buckets, the card, Prospects) were strict too; at-or-above now. Seasons that sit exactly
+  on a mark, 2011-2025: a handful (two at 15.0, two at 12.0, one at 18.0 in full PPR). Local regrade: six season counts
+  move (Torrey Smith 2011 12+ 2 -> 3, DeVante Parker 2015 10+, Tank Dell 2023 10+, David Montgomery 2019 15+ 2 -> 3,
+  Elijah Mitchell 2021 15+ 0 -> 1, a hit now in the tier rates, Dalton Schultz 2018 12+ 2 -> 3); no QB target and no
+  model odds change. Labels: every ">N" in Profile Buckets (model table columns, phone ladder, tier popup tiles and
+  outcome chips, Tier record, share image), Prospects (Hit rates and best-two headers) and the card's Profile tier panel
+  reads "N+"; "a season above N" reads "a N+ season" or "at N or more". Shares of a tier or bucket are whole percents
+  (pctTxt in Profile Buckets, pmnPct1 on the card), never 0% when someone did it or 100% when someone didn't; a
+  player's own odds in Compare are floored like the tier popup. The legacy bucket card's "vs avg" reads "+3 pts" with a
+  true minus. The Prospect Models workflow now also runs when wr_model.py, rbte_model.py or qb_model.py change, so the
+  regrade lands the same day. Checks: check_data.py fails when predraft-wr.json's sc and sc6 disagree (they must, both
+  at-or-above, from the same seasons); check_site.mjs reads every position's model view, its first tier popup and the
+  card's tier panel for a ">N" mark or a decimal share. Also from Fable's addendum 2 (back40.py): the model starts at
+  2011 by a setting (PD_FIRST); 2009 is the earliest class with five college seasons; a 2009 start adds 65 WRs and 14
+  hits at 14+ and changes no verdict (power 11% -> 13%). February: test a 2009 start against the current fit on the
+  recent classes only, rule written first (the 2009-2010 classes are from the era when early breakouts beat draft slot
+  by the most: 1.57x, against 0.96x for 2020-2024). build.py's header now says which classes it covers.
 - **Not shown better, Dec 11: sliding breakout age in the WR prospect model** (owner's question: Egbuka, breakout
   19.9 and WR3 drafted, outranks McMillan, 20.4 and WR2, because early breakout is a yes / no line at 20.0). Lab
   outside the repo (forms and rule written first), wr_model.py's own fit on the 449 settled drafted WRs, 14+ and 12+.
@@ -519,8 +541,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   from the report data get an en dash; "n = 12"; Prospects board date "Dec 10, 2026"; Streamers and Depth times carry
   the zone. R29-04: tooltips on the card's value rank, Projections' rank and Stats' row number. R29-06: the four method
   folds are "How this works"; the five usage folds stay "How to use this tab" (two kinds, two names; Fable asked for
-  one). Rookies' B grade badge darkened to #9a6500 (4.96:1). Not done, owner's call: R29-02 (Profile Buckets' ">15"
-  comes from the hit-rate spreadsheet; whether it counts 15.0 is not in the repo) and R29-05 (stance colours share
+  one). Rookies' B grade badge darkened to #9a6500 (4.96:1). Not done, owner's call: R29-02 (answered Dec 11: a
+  mark includes exactly 15.0; done in patch 122) and R29-05 (stance colours share
   blue / green with ownership). Gemini's conditional pass, folded in before the push: the phone Stats cards print r.no
   too; boardDay() checks isNaN (Invalid Date doesn't throw); `out` confirmed in the fill-ins closure; the report's two
   literal ranges and Profile Buckets' other five "n=" labels fixed.
