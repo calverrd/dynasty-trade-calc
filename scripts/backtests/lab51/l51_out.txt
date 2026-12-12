@@ -1,0 +1,44 @@
+PART A step 0: 84 QBs (2011-2023), 892 rows; max |diff| vs data/rookie-y2.json 0.00
+QB-2b shipped PPG + min(gp, 8) / min(k, 8):
+   season end 20+ held out 0.4742 -> 0.4650 (-0.0092; 90% -0.0388 to +0.0148), 8 of 13 classes
+   16+ held out +0.0038, 5 of 13 | walk-forward 2016+ 20+ -0.0141 (90% -0.0376 to +0.0071), 6 of 8 | Games 8 / 12 +0.0005
+   -> no
+   QBs with 6-10 rookie games (n 18): 20+ said shipped 15% / cap 24%, did 33%; 16+ said shipped 30% / cap 35%, did 33%
+   20+ change per class: 2011 +0.0499, 2012 +0.0204, 2013 -0.0285, 2014 +0.0493, 2015 -0.2157, 2016 +0.0024, 2017 -0.1734, 2018 -0.0080, 2019 +0.0554, 2020 -0.0674, 2021 -0.0046, 2022 -0.0500, 2023 -0.0022
+   helps most:
+      Deshaun Watson 2017 pick 12: 7 of 16 games, 29.6 PPG, 20+ yes; shipped 28% -> cap 52% (-0.630)
+      Jared Goff 2016 pick 1: 7 of 16 games, 9.0 PPG, 20+ yes; shipped 19% -> cap 32% (-0.514)
+      Brock Purdy 2022 pick 262: 9 of 17 games, 14.7 PPG, 20+ yes; shipped 9% -> cap 14% (-0.468)
+      Nick Foles 2012 pick 88: 7 of 16 games, 14.0 PPG, 20+ yes; shipped 7% -> cap 11% (-0.381)
+      Tua Tagovailoa 2020 pick 5: 10 of 16 games, 15.7 PPG, 20+ yes; shipped 28% -> cap 39% (-0.354)
+      Jameis Winston 2015 pick 1: 16 of 16 games, 19.9 PPG, 20+ no; shipped 73% -> cap 62% (-0.337)
+      Joe Burrow 2020 pick 1: 10 of 16 games, 20.0 PPG, 20+ yes; shipped 42% -> cap 58% (-0.318)
+      Mac Jones 2021 pick 15: 17 of 17 games, 15.8 PPG, 20+ no; shipped 53% -> cap 38% (-0.272)
+   hurts most:
+      Russell Wilson 2012 pick 75: 16 of 16 games, 20.5 PPG, 20+ yes; shipped 45% -> cap 31% (+0.373)
+      Ryan Tannehill 2012 pick 8: 16 of 16 games, 12.9 PPG, 20+ yes; shipped 49% -> cap 35% (+0.320)
+      Derek Carr 2014 pick 36: 16 of 16 games, 14.6 PPG, 20+ yes; shipped 46% -> cap 34% (+0.298)
+      Andy Dalton 2011 pick 35: 16 of 16 games, 15.4 PPG, 20+ yes; shipped 49% -> cap 37% (+0.295)
+      Dak Prescott 2016 pick 135: 16 of 16 games, 20.8 PPG, 20+ yes; shipped 55% -> cap 42% (+0.272)
+      Carson Wentz 2016 pick 2: 16 of 16 games, 15.4 PPG, 20+ yes; shipped 58% -> cap 46% (+0.228)
+      Trevor Lawrence 2021 pick 1: 17 of 17 games, 13.1 PPG, 20+ yes; shipped 63% -> cap 51% (+0.215)
+      EJ Manuel 2013 pick 16: 10 of 16 games, 15.5 PPG, 20+ no; shipped 32% -> cap 44% (+0.199)
+
+PART B, N3 (read-only): 302 settled drafted RBs, classes 2011-2024; 15+ held out change -0.0025
+   per class: 2011 -0.0003, 2012 -0.0040, 2013 +0.0053, 2014 +0.0025, 2015 +0.0019, 2016 -0.0015, 2017 -0.0093, 2018 -0.0083, 2019 -0.0088, 2020 +0.0020, 2021 +0.0121, 2022 -0.0089, 2023 -0.0136, 2024 -0.0017
+   by era: 2011-15 +0.0011, 2016-19 -0.0073, 2020-24 -0.0022
+   without its best class (2017): -0.0019 (90% -0.0048 to +0.0011)
+   helps most:
+      Theo Riddick 2013 pick 199: draft age 22.0, best rec share 0.186, final rs 0.159, 15+ yes; shipped 9% -> N3 14% (-0.478) [flagged]
+      Tony Pollard 2019 pick 128: draft age 22.0, best rec share 0.152, final rs 0.152, 15+ yes; shipped 14% -> N3 18% (-0.265) [flagged]
+      Kyren Williams 2022 pick 164: draft age 21.7, best rec share 0.177, final rs 0.157, 15+ yes; shipped 10% -> N3 12% (-0.229) [flagged]
+      De'Von Achane 2023 pick 84: draft age 21.5, best rec share 0.173, final rs 0.196, 15+ yes; shipped 29% -> N3 36% (-0.227) [flagged]
+      Kareem Hunt 2017 pick 86: draft age 21.7, best rec share 0.157, final rs 0.141, 15+ yes; shipped 20% -> N3 24% (-0.175) [flagged]
+   hurts most:
+      Giovani Bernard 2013 pick 37: draft age 21.4, best rec share 0.211, final rs 0.197, 15+ no; shipped 56% -> N3 66% (+0.258) [flagged]
+      Rachaad White 2022 pick 91: draft age 23.3, best rec share 0.265, final rs 0.247, 15+ yes; shipped 27% -> N3 23% (+0.146)
+      James White 2014 pick 130: draft age 22.2, best rec share 0.178, final rs 0.180, 15+ yes; shipped 17% -> N3 15% (+0.145)
+      Clyde Edwards-Helaire 2020 pick 32: draft age 21.0, best rec share 0.156, final rs 0.129, 15+ no; shipped 55% -> N3 61% (+0.141) [flagged]
+      DeMarco Murray 2011 pick 71: draft age 23.2, best rec share 0.180, final rs 0.172, 15+ yes; shipped 29% -> N3 26% (+0.118)
+   boundary: top-quarter best rec share (full-sample cut 0.142) drafted at 22.0-22.3: 7 backs, 15+ 2 (29%) | flagged (full-sample cut) 35, 15+ 15
+   flagged backs listed as FB in nflverse draft picks: none | backs with no best rec share (never flagged): 18
