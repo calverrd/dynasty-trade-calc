@@ -1,0 +1,19 @@
+step 0: shipped WR odds rebuilt for 449 settled WRs; max |diff| vs data/predraft-wr.json 0.00
+B2S known for 414 of them (classes 2011-2023)
+
+B1 two-stage, shipped inputs:
+   14+ held out 0.3258 -> 0.3295 (+0.0037; 90% -0.0006 to +0.0082; 97.5th pct +0.0092), 6 of 14 classes; AUC 0.845 -> 0.841
+   12+ held out 0.3797 -> 0.3774 (-0.0023; 90% -0.0036 to -0.0011), 13 of 14 classes
+   14+ walk-forward 2016-2024 0.3312 -> 0.3240 (-0.0072; 90% -0.0106 to -0.0036), 8 of 9 classes
+   -> no
+B2 two-stage, V3 for early breakout:
+   14+ held out 0.3258 -> 0.3279 (+0.0021; 90% -0.0054 to +0.0098; 97.5th pct +0.0114), 5 of 14 classes; AUC 0.845 -> 0.850
+   12+ held out 0.3797 -> 0.3751 (-0.0046; 90% -0.0109 to +0.0012), 10 of 14 classes
+   14+ walk-forward 2016-2024 0.3312 -> 0.3185 (-0.0127; 90% -0.0211 to -0.0049), 7 of 9 classes
+   -> no
+
+Secondary, B2S out of sample (414 WRs, 2011-2023), within-class rank / RMSE / MAE:
+   log_rank           held out: log fit 0.660 / 4.69 / 3.34, raw fit 0.660 / 4.18 / 3.32 | walk-forward 2016-23: log fit 0.641 / 4.78 / 3.42, raw fit 0.641 / 4.19 / 3.29
+   + early_declare    held out: log fit 0.658 / 4.68 / 3.34, raw fit 0.658 / 4.18 / 3.32 | walk-forward 2016-23: log fit 0.638 / 4.76 / 3.40, raw fit 0.640 / 4.19 / 3.31
+   + early_breakout   held out: log fit 0.675 / 4.59 / 3.27, raw fit 0.679 / 4.05 / 3.17 | walk-forward 2016-23: log fit 0.662 / 4.80 / 3.39, raw fit 0.660 / 4.13 / 3.20
+   + V3               held out: log fit 0.662 / 4.56 / 3.25, raw fit 0.662 / 4.04 / 3.18 | walk-forward 2016-23: log fit 0.639 / 4.72 / 3.33, raw fit 0.638 / 4.14 / 3.25
