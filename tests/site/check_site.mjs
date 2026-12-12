@@ -332,6 +332,13 @@ try {
     if (!at.n) note('age table on Year 1-3 players', 'no Year 2-3 player with an age-table cell in this data; check skipped');
     else if (at.shown.length) fail('age table on Year 1-3 players', `shown for ${at.shown.join(', ')}`);
     else pass(`no age-table panel beside Year 2-3 odds (${at.n} players checked)`);
+    // patch 124 (Fable R41-04): every report-card line says how it was checked, and the rendered card carries that word
+    const rc = JSON.parse(await ev(page, `(() => { const bad = AB_GRADES.filter(g => !g.test || !AB_TEST[g.test]).map(g => g.name);
+      const html = AB_GRADES.map(g => { try { return abGradeHtml(g); } catch (e) { return 'ERR ' + g.name; } });
+      const shown = html.filter(h => h && !h.startsWith('ERR')), tagged = shown.filter(h => /data-abtest=/.test(h)).length;
+      return JSON.stringify({ n: AB_GRADES.length, bad, shown: shown.length, tagged, err: html.filter(h => h.startsWith('ERR')) }); })()`));
+    if (rc.bad.length || rc.err.length || rc.tagged !== rc.shown || rc.shown < 10) fail('report card test words', `${rc.bad.length ? 'no test word: ' + rc.bad.join(', ') : ''}${rc.err.length ? ' render errors: ' + rc.err.join(', ') : ''}${rc.tagged !== rc.shown ? ` ${rc.shown - rc.tagged} shown lines without it` : ''}${rc.shown < 10 ? ` only ${rc.shown} lines rendered (expected 10+)` : ''}`);   // (Gemini on 124) an all-empty card can't pass
+    else pass(`report card: every line says how it was checked (${rc.tagged} of ${rc.n} lines shown with data)`);
     await page.close();
   }
 } catch (e) { fail('check runner', String(e && e.stack || e).slice(0, 400)); }

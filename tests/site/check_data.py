@@ -17,6 +17,7 @@ Patch 119 adds:
 Patch 121 adds the college matching checks (build.py's transfer and alias rules on made-up rows; the eleven fixed
   breakout ages in data/predraft_dataset.csv) and a NOTE when data/predraft-wr.json hasn't been refit to the dataset.
 Patch 122 adds: predraft-wr.json's two season counts agree (both count a season exactly on the mark).
+Patch 124 adds: the site's words for how numbers were checked (no old over-claims; untested notes in place).
 Usage: python3 tests/site/check_data.py [repo root]"""
 import json, math, os, sys
 from datetime import datetime, timezone
@@ -397,6 +398,28 @@ try:
         passes.append("season counts include a season exactly on the mark (predraft-wr.json sc = sc6 on every row; Mitchell 2021 and Schultz 2018 counted, patch 122)")
 except Exception as e:  # noqa: BLE001
     fails.append(("season counts at or above the mark (patch 122)", str(e)[:160]))
+
+# ---------------------------------------------------------------- patch 124: honest labels (Fable brief 41)
+# The words the site uses for how a number was checked. Static, on the page source: the old over-claims must not come
+# back, and the never-tested rules keep their notes. (A real league's Waivers list can't be built here, so the chip
+# label is checked in the source.)
+try:
+    src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    badl = []
+    for old in ("every signal here was kept only if it held up in a backtest", "Each one graded on seasons it never saw",
+                "out.push(['Role change'"):
+        if old in src:
+            badl.append(f'"{old[:40]}" is back')
+    for need, what in (("out.push(['Strong role'", "the Waivers Strong role chip"), ("<b>Not tested:</b> the playoff odds were checked", "the trade odds strip's untested note"),
+                       ("(value + fit, rules-based)", "the trade verdict's rules-based label"), ("(a rule of thumb, not tested)", "the injury return note"),
+                       ("Checked once (Dec 2026", "the team timeline's check note")):
+        if need not in src:
+            badl.append(f"missing {what}")
+    if os.path.exists(os.path.join(ROOT, "data", "rookie-odds.json")):
+        badl.append("data/rookie-odds.json is back (retired Dec 9; nothing reads it)")
+    (fails.append(("labels for how numbers were checked (patch 124)", "; ".join(badl[:4]))) if badl else passes.append("labels for how numbers were checked: no over-claims, untested notes in place (patch 124)"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("labels for how numbers were checked (patch 124)", str(e)[:160]))
 
 md = [f"## Data checks: {f'{len(fails)} failed' if fails else 'all passed'}", ""]
 if fails:
