@@ -55,7 +55,8 @@ D3_RAMP = (90, 120)   # (Dec 10 audit R15-03) a projected pick (class not drafte
 
 
 def season_counts(first, last, marks, tep):
-    """gsis_id -> seasons above each PPG mark (REG season, 8+ games; TE scored 1.5 TEP)."""
+    """gsis_id -> seasons at or above each PPG mark (REG season, 8+ games; TE scored 1.5 TEP). At or above since
+    Dec 11 (patch 122, owner on R29-02: "15+" includes exactly 15.0)."""
     out = {}
     for y in range(first, last + 1):
         f = os.path.join(CACHE, f"stats_player_week_{y}.csv")
@@ -70,7 +71,7 @@ def season_counts(first, last, marks, tep):
         for pid, v in (k.p / k.g).items():
             c = out.setdefault(pid, [0] * len(marks))
             for i, t in enumerate(marks):
-                c[i] += int(v > t)
+                c[i] += int(v >= t - 1e-9)
     return out
 
 

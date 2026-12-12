@@ -232,15 +232,17 @@ def main():
         s = NS.get(g, {}) if isinstance(g, str) else {}
         first3 = sorted([s.get(y + i, 0.0) for i in range(3)], reverse=True)
         y3 = [v for k, v in s.items() if y <= k <= y + 2]   # Years 1-3: the window the odds predict
-        return [sum(1 for v in s.values() if v > t) for t in MARKS], (first3[0] + first3[1]) / 2, max(y3) if y3 else 0.0
+        return [sum(1 for v in s.values() if v >= t - 1e-9) for t in MARKS], (first3[0] + first3[1]) / 2, max(y3) if y3 else 0.0
     oc = [outc(g, int(y)) for g, y in zip(w.gsis, w.yr)]
     w["sc6"] = [o[0] for o in oc]
     settled = (w.yr <= settled_max).values
     w["b2s"] = np.where(w.yr <= b2s_max, [o[1] for o in oc], np.nan)
     best = np.array([o[2] for o in oc])
-    w["up"] = np.where(settled, (best > HEAD).astype(float), np.nan)      # same ">" as the chart's season counts
-    w["safe"] = np.where(settled, (best > SECOND).astype(float), np.nan)
-    w["el"] = np.where(settled, (best > ELITE).astype(float), np.nan)
+    # (Dec 11, patch 122; owner on R29-02) at or above the mark, the same as the chart's season counts: "20+" includes
+    # exactly 20.0 (a hair of slack for float sums)
+    w["up"] = np.where(settled, (best >= HEAD - 1e-9).astype(float), np.nan)
+    w["safe"] = np.where(settled, (best >= SECOND - 1e-9).astype(float), np.nan)
+    w["el"] = np.where(settled, (best >= ELITE - 1e-9).astype(float), np.nan)
     w["log_pick"] = np.log(w.ep.astype(float))
     w = w.reset_index(drop=True)
     X = w[["log_pick", "cs"]].astype(float).values

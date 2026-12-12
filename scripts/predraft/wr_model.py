@@ -73,10 +73,12 @@ def season_counts(first, last):
         ppg = k.p / k.g
         for pid, v in ppg.items():
             c = out.setdefault(pid, [0] * 10)
+            # (Dec 11, patch 122; owner on R29-02: a mark includes the season that lands exactly on it, "15+" = 15.0 or
+            # more) both counts are at-or-above, with a hair of slack for float sums (240.0 / 16 games = 15.0)
             for i, t in enumerate((12, 14, 16, 18)):       # sc: 12+ / 14+ / 16+ / 18+ (the matrix fallback)
-                c[i] += int(v >= t)
-            for i, t in enumerate((10, 12, 14, 16, 18, 20)):   # sc6: more than 10 ... 20 (the popup's season toggle)
-                c[4 + i] += int(v > t)
+                c[i] += int(v >= t - 1e-9)
+            for i, t in enumerate((10, 12, 14, 16, 18, 20)):   # sc6: 10+ ... 20+ (the popup's season toggle)
+                c[4 + i] += int(v >= t - 1e-9)
     return out
 
 
