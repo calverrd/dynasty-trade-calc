@@ -1,0 +1,98 @@
+YEAR 2 MODEL, STAGE 2: held out by draft class, classes 2011-2023 (C = 0.3). Base = the site's frozen end-of-rookie-year odds.
+
+== WR ==
+  (1) During Year 2. Target: a hit season in Year 2 or Year 3.
+     after team game 4          n 315 hits  54 | within-class AUC 0.923 -> 0.938 ( +1.5; 90%  -0.7 to  +3.6; older  +3.4 newer  -0.1) | log loss 0.273 -> 0.237 | Brier 0.0834 -> 0.0715 | odds add up  52.8 ->  52.1 vs 54
+     after team game 8          n 315 hits  54 | within-class AUC 0.923 -> 0.958 ( +3.4; 90%  +0.8 to  +6.2; older  +5.6 newer  +1.8) | log loss 0.273 -> 0.209 | Brier 0.0834 -> 0.0627 | odds add up  52.8 ->  53.0 vs 54
+     after team game 12         n 315 hits  54 | within-class AUC 0.923 -> 0.973 ( +4.9; 90%  +2.5 to  +7.6; older  +6.7 newer  +3.6) | log loss 0.273 -> 0.175 | Brier 0.0834 -> 0.0509 | odds add up  52.8 ->  56.1 vs 54
+     Year 2 finished            n 313 hits  53 | within-class AUC 0.921 -> 0.976 ( +5.4; 90%  +3.0 to  +8.4; older  +6.7 newer  +4.5) | log loss 0.275 -> 0.144 | Brier 0.0840 -> 0.0408 | odds add up  51.9 ->  53.7 vs 53
+  (2) Offseason after Year 2, players who missed in Year 2. Target: a hit in Year 3.
+     missed Year 2              n 274 hits  15 | within-class AUC 0.897 -> 0.913 ( +1.6; 90%  -0.6 to  +3.6; older  +1.8 newer  +1.5) | log loss 0.199 -> 0.165 | Brier 0.0585 -> 0.0466 | odds add up  29.9 ->  15.6 vs 15
+  (3) During Year 3, players who missed in Year 2. Target: a hit THIS season (Year 3).
+     after team game 4          n 275 hits  15 | within-class AUC 0.897 -> 0.969 ( +7.1; 90%  +2.1 to +12.0; older  +7.0 newer  +7.2) | log loss 0.199 -> 0.108 | Brier 0.0583 -> 0.0339 | odds add up  29.9 ->  15.1 vs 15
+     after team game 8          n 275 hits  15 | within-class AUC 0.897 -> 0.976 ( +7.8; 90%  +4.0 to +12.1; older +10.5 newer  +6.1) | log loss 0.199 -> 0.072 | Brier 0.0583 -> 0.0204 | odds add up  29.9 ->  17.8 vs 15
+     after team game 12         n 275 hits  15 | within-class AUC 0.897 -> 0.990 ( +9.2; 90%  +4.5 to +13.9; older +11.4 newer  +7.8) | log loss 0.199 -> 0.047 | Brier 0.0583 -> 0.0117 | odds add up  29.9 ->  13.2 vs 15
+  (4) Clinching (flaw 1): Year 2 or 3, after team game 12, 8+ games played. F = this-season odds.
+     1.5+ PPG above the mark    n  32 | finished at the mark  32 (100%) | F average  96% | site odds average  50%
+     0 to 1.5 above             n  23 | finished at the mark  14 ( 61%) | F average  57% | site odds average  50%
+     0 to 2 below               n  29 | finished at the mark   4 ( 14%) | F average  16% | site odds average  41%
+     2 to 5 below               n  58 | finished at the mark   1 (  2%) | F average   2% | site odds average  18%
+     5+ below                   n 181 | finished at the mark   0 (  0%) | F average   0% | site odds average   9%
+  (5) Calibration of the stage-2 number, every Year 2 checkpoint together (odds band: hits / players = actual %, average odds):
+     0-5%: 7/752 = 1% (avg 2%; 206 players) | 5-15%: 19/184 = 10% (avg 9%; 90 players) | 15-35%: 23/105 = 22% (avg 24%; 61 players) | 35-65%: 45/85 = 53% (avg 48%; 48 players) | 65-90%: 38/47 = 81% (avg 78%; 35 players) | 90-100%: 83/85 = 98% (avg 99%; 40 players)
+     at 90%+ and missed: Justin Blackmon 2012 (2 checkpoints)
+
+== RB ==
+  (1) During Year 2. Target: a hit season in Year 2 or Year 3.
+     after team game 4          n 222 hits  35 | within-class AUC 0.864 -> 0.946 ( +8.2; 90%  +1.6 to +13.9; older  +9.2 newer  +7.2) | log loss 0.341 -> 0.258 | Brier 0.0981 -> 0.0801 | odds add up  36.1 ->  32.1 vs 35
+     after team game 8          n 222 hits  35 | within-class AUC 0.864 -> 0.952 ( +8.8; 90%  +3.4 to +14.3; older  +7.4 newer +10.2) | log loss 0.341 -> 0.219 | Brier 0.0981 -> 0.0682 | odds add up  36.1 ->  34.5 vs 35
+     after team game 12         n 222 hits  35 | within-class AUC 0.864 -> 0.972 (+10.8; 90%  +6.0 to +16.0; older +10.5 newer +11.1) | log loss 0.341 -> 0.168 | Brier 0.0981 -> 0.0515 | odds add up  36.1 ->  34.5 vs 35
+     Year 2 finished            n 221 hits  35 | within-class AUC 0.864 -> 0.974 (+11.0; 90%  +4.8 to +16.3; older +10.0 newer +12.0) | log loss 0.342 -> 0.122 | Brier 0.0985 -> 0.0335 | odds add up  36.0 ->  36.2 vs 35
+  (2) Offseason after Year 2, players who missed in Year 2. Target: a hit in Year 3.
+     missed Year 2              n 194 hits   8 | within-class AUC 0.861 -> 0.889 ( +2.8; 90% -12.8 to +16.1; older  +1.3 newer  +7.1) | log loss 0.214 -> 0.139 | Brier 0.0563 -> 0.0382 | odds add up  24.2 ->   9.2 vs 8
+  (3) During Year 3, players who missed in Year 2. Target: a hit THIS season (Year 3).
+     after team game 4          n 195 hits   8 | within-class AUC 0.861 -> 0.981 (+12.0; 90%  +0.0 to +25.3; older +12.5 newer +10.7) | log loss 0.214 -> 0.081 | Brier 0.0561 -> 0.0208 | odds add up  24.3 ->   9.1 vs 8
+     after team game 8          n 195 hits   8 | within-class AUC 0.861 -> 0.981 (+12.0; 90%  +0.0 to +24.1; older +12.5 newer +10.7) | log loss 0.214 -> 0.057 | Brier 0.0561 -> 0.0134 | odds add up  24.3 ->   8.4 vs 8
+     after team game 12         n 195 hits   8 | within-class AUC 0.861 -> 1.000 (+13.9; 90%  +4.3 to +24.1; older +15.0 newer +10.7) | log loss 0.214 -> 0.029 | Brier 0.0561 -> 0.0073 | odds add up  24.3 ->   7.5 vs 8
+  (4) Clinching (flaw 1): Year 2 or 3, after team game 12, 8+ games played. F = this-season odds.
+     1.5+ PPG above the mark    n  23 | finished at the mark  23 (100%) | F average  94% | site odds average  43%
+     0 to 1.5 above             n   9 | finished at the mark   5 ( 56%) | F average  66% | site odds average  30%
+     0 to 2 below               n  19 | finished at the mark   5 ( 26%) | F average  17% | site odds average  19%
+     2 to 5 below               n  35 | finished at the mark   0 (  0%) | F average   3% | site odds average  22%
+     5+ below                   n 120 | finished at the mark   0 (  0%) | F average   0% | site odds average  13%
+  (5) Calibration of the stage-2 number, every Year 2 checkpoint together (odds band: hits / players = actual %, average odds):
+     0-5%: 4/535 = 1% (avg 2%; 153 players) | 5-15%: 15/140 = 11% (avg 9%; 70 players) | 15-35%: 28/88 = 32% (avg 23%; 50 players) | 35-65%: 16/40 = 40% (avg 46%; 26 players) | 65-90%: 15/22 = 68% (avg 78%; 18 players) | 90-100%: 62/62 = 100% (avg 99%; 27 players)
+
+== TE ==
+  (1) During Year 2. Target: a hit season in Year 2 or Year 3.
+     after team game 4          n 118 hits  21 | within-class AUC 0.904 -> 0.914 ( +1.1; 90%  -7.5 to  +8.3; older  +6.2 newer  -1.6) | log loss 0.340 -> 0.341 | Brier 0.1028 -> 0.1024 | odds add up  19.3 ->  19.9 vs 21
+     after team game 8          n 118 hits  21 | within-class AUC 0.904 -> 0.952 ( +4.8; 90%  -1.2 to +11.1; older  +6.2 newer  +4.1) | log loss 0.340 -> 0.298 | Brier 0.1028 -> 0.0841 | odds add up  19.3 ->  21.7 vs 21
+     after team game 12         n 118 hits  21 | within-class AUC 0.904 -> 0.957 ( +5.3; 90%  +0.5 to +10.6; older  +3.1 newer  +6.5) | log loss 0.340 -> 0.317 | Brier 0.1028 -> 0.0888 | odds add up  19.3 ->  21.3 vs 21
+     Year 2 finished            n 118 hits  21 | within-class AUC 0.904 -> 0.973 ( +7.0; 90%  +2.1 to +11.6; older  +3.1 newer  +8.9) | log loss 0.340 -> 0.245 | Brier 0.1028 -> 0.0749 | odds add up  19.3 ->  22.3 vs 21
+  (2) Offseason after Year 2, players who missed in Year 2. Target: a hit in Year 3.
+     missed Year 2              n 107 hits  11 | within-class AUC 0.929 -> 0.949 ( +2.0; 90%  +0.0 to  +3.9; older  +0.0 newer  +3.3) | log loss 0.279 -> 0.271 | Brier 0.0804 -> 0.0826 | odds add up  14.5 ->  12.3 vs 11
+  (3) During Year 3, players who missed in Year 2. Target: a hit THIS season (Year 3).
+     after team game 4          n 107 hits  11 | within-class AUC 0.929 -> 0.990 ( +6.1; 90%  +1.2 to  +9.3; older  +7.9 newer  +5.0) | log loss 0.279 -> 0.150 | Brier 0.0804 -> 0.0453 | odds add up  14.5 ->  10.6 vs 11
+     after team game 8          n 107 hits  11 | within-class AUC 0.929 -> 0.980 ( +5.1; 90%  +1.3 to  +8.5; older  +7.9 newer  +3.3) | log loss 0.279 -> 0.117 | Brier 0.0804 -> 0.0355 | odds add up  14.5 ->  10.9 vs 11
+     after team game 12         n 107 hits  11 | within-class AUC 0.929 -> 1.000 ( +7.1; 90%  +3.3 to  +9.6; older  +7.9 newer  +6.7) | log loss 0.279 -> 0.075 | Brier 0.0804 -> 0.0219 | odds add up  14.5 ->  11.1 vs 11
+  (4) Clinching (flaw 1): Year 2 or 3, after team game 12, 8+ games played. F = this-season odds.
+     1.5+ PPG above the mark    n  11 | finished at the mark  11 (100%) | F average  94% | site odds average  39%
+     0 to 1.5 above             n   6 | finished at the mark   4 ( 67%) | F average  71% | site odds average  38%
+     0 to 2 below               n  14 | finished at the mark   4 ( 29%) | F average  20% | site odds average  29%
+     2 to 5 below               n  22 | finished at the mark   1 (  5%) | F average  13% | site odds average  33%
+     5+ below                   n  66 | finished at the mark   0 (  0%) | F average   0% | site odds average  10%
+  (5) Calibration of the stage-2 number, every Year 2 checkpoint together (odds band: hits / players = actual %, average odds):
+     0-5%: 0/209 = 0% (avg 2%; 63 players) | 5-15%: 10/128 = 8% (avg 8%; 44 players) | 15-35%: 18/52 = 35% (avg 24%; 26 players) | 35-65%: 24/39 = 62% (avg 48%; 19 players) | 65-90%: 13/17 = 76% (avg 75%; 9 players) | 90-100%: 19/27 = 70% (avg 98%; 12 players)
+     at 90%+ and missed: Kyle Pitts 2021 (4 checkpoints); Pat Freiermuth 2021 (4 checkpoints)
+
+== LIVE READ, 2026 season in progress (fit on every finished season) ==
+  Year 2 players (2025 class): odds of a hit in Year 2 or 3. 59 players; site odds add up to 10.9, stage 2 to 9.4.
+     Matthew Golden         WR  11 games of 11, 16.4 PPG (mark 14)  site   7% ->  88%   [this season  86%, next season if he misses  16%]
+     Omarion Hampton        RB  11 games of 11, 10.5 PPG (mark 15)  site  69% ->  17%   [this season   5%, next season if he misses  13%]
+     Bhayshul Tuten         RB  10 games of 11, 15.6 PPG (mark 15)  site   8% ->  55%   [this season  47%, next season if he misses  15%]
+     Emeka Egbuka           WR   9 games of 11, 11.4 PPG (mark 14)  site  81% ->  37%   [this season  10%, next season if he misses  30%]
+     TreVeyon Henderson     RB   6 games of 11,  5.6 PPG (mark 15)  site  35% ->   4%   [this season   1%, next season if he misses   4%]
+     Cam Skattebo           RB   9 games of 11, 12.3 PPG (mark 15)  site  58% ->  29%   [this season  14%, next season if he misses  18%]
+     Harold Fannin          TE  11 games of 11, 14.0 PPG (mark 12)  site  77% ->  99%   [this season  96%, next season if he misses  77%]
+     Quinshon Judkins       RB  10 games of 11, 11.7 PPG (mark 15)  site  38% ->  18%   [this season   7%, next season if he misses  12%]
+     Oronde Gadsden II      TE  10 games of 11,  5.4 PPG (mark 12)  site  34% ->  18%   [this season   1%, next season if he misses  17%]
+     RJ Harvey              RB   6 games of 11, 11.2 PPG (mark 15)  site  31% ->  16%   [this season   6%, next season if he misses  10%]
+     Mason Taylor           TE   9 games of 12,  8.7 PPG (mark 12)  site  47% ->  32%   [this season   4%, next season if he misses  29%]
+     Gunnar Helm            TE  10 games of 11,  6.5 PPG (mark 12)  site  33% ->  18%   [this season   1%, next season if he misses  17%]
+     Ashton Jeanty          RB  12 games of 12, 16.0 PPG (mark 15)  site  70% ->  84%   [this season  76%, next season if he misses  33%]
+     Jayden Higgins         WR   0 games of 11,  0.0 PPG (mark 14)  site  18% ->   4%   [this season   0%, next season if he misses   4%]
+  Year 3 players (2024 class): odds of a hit THIS season; 100% = already hit in Year 2. 56 players; site odds add up to 8.7, stage 2 to 3.1.
+     Brian Thomas           WR  10 games of 11,  5.0 PPG (mark 14)  site  93% ->   0%
+     Marvin Harrison Jr.    WR   8 games of 12,  6.7 PPG (mark 14)  site  82% ->   0%
+     Ladd McConkey          WR   8 games of 11,  9.8 PPG (mark 14)  site  82% ->   3%
+     Bucky Irving           RB  11 games of 11, 18.9 PPG (mark 15)  site  36% ->  94%
+     Rome Odunze            WR  11 games of 11, 11.3 PPG (mark 14)  site  60% ->   6%
+     Xavier Worthy          WR  12 games of 12,  7.3 PPG (mark 14)  site  48% ->   0%
+     Ja'Tavion Sanders      TE   0 games of 11,  0.0 PPG (mark 12)  site  29% ->   0%
+     Xavier Legette         WR   3 games of 11,  2.8 PPG (mark 14)  site  29% ->   0%
+     Theo Johnson           TE   6 games of 11,  3.8 PPG (mark 12)  site  18% ->   1%
+     Tyrone Tracy Jr.       RB   7 games of 11,  4.6 PPG (mark 15)  site  16% ->   0%
+     AJ Barner              TE  11 games of 11,  8.0 PPG (mark 12)  site  21% ->   7%
+     Malik Nabers           WR  11 games of 11, 15.2 PPG (mark 14)  site  99% ->  85%
+     Keon Coleman           WR  11 games of 11,  7.0 PPG (mark 14)  site  13% ->   0%
+     Cade Stover            TE   7 games of 11,  1.2 PPG (mark 12)  site  11% ->   0%

@@ -1,0 +1,13 @@
+TIME-ORDERED CHECK: classes 2017-2023, each fit only on earlier classes
+  WR Year 2, after game 8   n 180 hits 33 | site 0.934 | earlier classes only 0.953 (leave-one-out 0.954) | log loss 0.263 -> 0.233 | odds add up 29.2 -> 26.9 vs 33
+  WR Year 2, after game 12  n 180 hits 33 | site 0.934 | earlier classes only 0.975 (leave-one-out 0.972) | log loss 0.263 -> 0.190 | odds add up 29.2 -> 28.5 vs 33
+  WR Year 2 finished        n 178 hits 32 | site 0.931 | earlier classes only 0.971 (leave-one-out 0.974) | log loss 0.265 -> 0.171 | odds add up 28.2 -> 28.6 vs 32
+  WR Year 3, after game 8   n 157 hits 11 | site 0.898 | earlier classes only 0.976 (leave-one-out 0.972) | log loss 0.201 -> 0.073 | odds add up 15.9 -> 8.5 vs 11
+  RB Year 2, after game 8   n 123 hits 26 | site 0.859 | earlier classes only 0.970 (leave-one-out 0.960) | log loss 0.406 -> 0.273 | odds add up 21.0 -> 19.8 vs 26
+  RB Year 2, after game 12  n 123 hits 26 | site 0.859 | earlier classes only 0.979 (leave-one-out 0.973) | log loss 0.406 -> 0.214 | odds add up 21.0 -> 21.5 vs 26
+  RB Year 2 finished        n 122 hits 26 | site 0.859 | earlier classes only 0.988 (leave-one-out 0.988) | log loss 0.409 -> 0.130 | odds add up 21.0 -> 25.6 vs 26
+  RB Year 3, after game 8   n 102 hits  5 | site 0.787 | earlier classes only 1.000 (leave-one-out 1.000) | log loss 0.221 -> 0.040 | odds add up 11.9 -> 4.7 vs 5
+  TE Year 2, after game 8   n  80 hits 15 | site 0.896 | earlier classes only 0.951 (leave-one-out 0.944) | log loss 0.370 -> 0.302 | odds add up 14.4 -> 16.7 vs 15
+  TE Year 2, after game 12  n  80 hits 15 | site 0.896 | earlier classes only 0.972 (leave-one-out 0.965) | log loss 0.370 -> 0.307 | odds add up 14.4 -> 16.5 vs 15
+  TE Year 2 finished        n  80 hits 15 | site 0.896 | earlier classes only 0.993 (leave-one-out 0.986) | log loss 0.370 -> 0.223 | odds add up 14.4 -> 18.0 vs 15
+  TE Year 3, after game 8   n  70 hits  6 | site 0.933 | earlier classes only 0.967 (leave-one-out 0.967) | log loss 0.289 -> 0.141 | odds add up 10.0 -> 7.2 vs 6
