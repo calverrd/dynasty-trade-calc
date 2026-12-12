@@ -1,0 +1,10 @@
+risers: 1119 (294 flagged: fading 294, returned 69); train 2016-22 783, test 2023-25 336
+fitted XFP keep share (train): all 0.46 (report uses 0.46) · clean 0.52 · flagged 0.29
+TEST flagged  n  93: MAE with 0.46 3.50 · with its own fit 3.90 · bias with 0.46 -1.15 PPG · bias with own fit -2.27
+TEST clean    n 243: MAE with 0.46 3.62 · with its own fit 3.60 · bias with 0.46 -1.00 PPG · bias with own fit -0.64
+  flagged 2016-19: n 114, bias with 0.46 +0.81, with 0.29 -0.33
+  flagged 2020-22: n 87, bias with 0.46 +1.37, with 0.29 +0.20
+  flagged 2023-25: n 93, bias with 0.46 -1.15, with 0.29 -2.27
+  2016-19: bias with 0.46 · flagged +0.81 (n 114) · clean -0.89 (n 333) · gap +1.70
+  2020-22: bias with 0.46 · flagged +1.37 (n 87) · clean -0.63 (n 249) · gap +1.99
+  2023-25: bias with 0.46 · flagged -1.15 (n 93) · clean -1.00 (n 243) · gap -0.15

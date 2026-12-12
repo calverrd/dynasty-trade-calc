@@ -1,0 +1,61 @@
+== 1. Value-source seam ==
+12-month drop-off rate (v12 = -100%) by snapshot: 2020 W5 8%, 2020 W9 7%, 2020 W12 6%, 2021 W5 4%, 2021 W9 4%, 2021 W12 3%, 2022 W5 8%, 2022 W9 6%, 2022 W12 7%, 2023 W5 4%, 2023 W9 2%, 2023 W12 10%, 2024 W5 26%, 2024 W9 25%, 2024 W12 1%, 2025 W5 8%, 2025 W9 1%, 2025 W12 1%
+
+-- Cheap for Role Fcst, 27 or younger, BUY --
+as run                                               n 236 (109 players) | right  77% | median +15.7% (90% +13.1 to +19.0)
+   2020: right  76% | median +12.8% | 2021: right  72% | median +17.3% | 2022: right  78% | median +14.0% | 2023: right  52% | median  +1.9% | 2024: right  92% | median +22.4% | 2025: right  89% | median +22.5%
+without short-list snapshots                         n 203 (103 players) | right  75% | median +14.1% (90% +11.7 to +18.1)
+   2020: right  76% | median +12.8% | 2021: right  72% | median +17.3% | 2022: right  78% | median +14.0% | 2023: right  52% | median  +1.9% | 2024: right 100% | median +20.8% | 2025: right  90% | median +22.3%
+drop-offs removed                                    n 225 (106 players) | right  77% | median +14.8% (90% +12.9 to +17.9)
+   2020: right  76% | median +12.8% | 2021: right  71% | median +12.9% | 2022: right  79% | median +14.1% | 2023: right  54% | median  +2.6% | 2024: right  90% | median +17.2% | 2025: right  89% | median +21.0%
+   drop-off rate: flagged 1.5%, unflagged 1.5%
+
+-- Role fading, PPG not, SELL --
+as run                                               n  94 ( 82 players) | right  71% | median -12.7% (90% -14.5 to -9.5)
+   2020: right  75% | median -12.4% | 2021: right  67% | median -10.6% | 2022: right  67% | median -13.5% | 2023: right  67% | median  -7.8% | 2024: right  89% | median -34.3% | 2025: right  75% | median -12.0%
+without short-list snapshots                         n  87 ( 76 players) | right  70% | median -12.6% (90% -14.4 to -7.8)
+   2020: right  75% | median -12.4% | 2021: right  67% | median -10.6% | 2022: right  67% | median -13.5% | 2023: right  67% | median  -7.8% | 2024: n 2 | 2025: right  75% | median -12.0%
+drop-offs removed                                    n  87 ( 76 players) | right  69% | median -11.4% (90% -13.9 to -6.5)
+   2020: right  75% | median -12.4% | 2021: right  67% | median -10.6% | 2022: right  64% | median -13.1% | 2023: right  61% | median  -5.9% | 2024: right  83% | median -20.6% | 2025: right  75% | median -12.0%
+   drop-off rate: flagged 7.0%, unflagged 2.2%
+
+== 2. Role fading, PPG not: what is in it ==
+n 115 | by position: WR 60, RB 29, TE 26
+RB                                                   n  22 ( 17 players) | right  86% | median -14.7% (90% -20.1 to -10.6)
+WR                                                   n  53 ( 47 players) | right  68% | median -11.4% (90% -13.6 to -5.0)
+TE                                                   n  19 ( 18 players) | right  63% | median -17.2% (90% -27.8 to +3.4)
+played under 2 games rest of season: 5 of 115; under 4: 11
+PPG already down 2+ in the last 4 (pp_l4 < pp_s - 2): 33; PPG down at all: 104
+missed a game in the last 4 (g_l4 < 3 allowing a bye): 20; last game before the snapshot not in the week just before it (W-1, or W-2 for a bye): 7
+median change, last 4 vs season: snaps -8.0 pts, target share -3.4 pts, RB rush share -9.8 pts, PPG -1.5
+stricter, healthy: 4+ games rest of season and 3+ of the last 4 n  68 ( 62 players) | right  63% | median  -8.7% (90% -14.0 to -4.7)
+   same, without short-list snapshots                n  64 ( 59 players) | right  62% | median  -7.9% (90% -13.1 to -2.9)
+stricter, PPG flat or up in the last 4 (pp_l4 >= pp_s) n   6 (  6 players) | right  50% | median  -1.8% (90% -99.2 to +26.6)
+   same, without short-list snapshots                n 4
+stricter, both                                       n 3
+   same, without short-list snapshots                n 2
+ranked on every qualified player (not just 1,500+)   n  93 ( 79 players) | right  71% | median -12.6% (90% -14.1 to -7.9)
+   same, without short-list snapshots                n  84 ( 71 players) | right  70% | median -12.6% (90% -14.4 to -7.2)
+
+20 random flagged rows (v12 = value 12 months later / now - 1; sn = snap %):
+                 name pos  season  week   age       v   v12  ro_s  ro_l4  pp_s  pp_l4  sn_s  sn_l4  g_l4  ros_g
+     Chris Herndon IV  TE    2020     9 24.60 2513.00 -0.32  6.72   4.80  3.35   1.85 68.00  56.00  2.00   6.00
+         Adam Thielen  WR    2020     9 30.20 4374.90 -0.16 15.84  14.42 17.81  16.37 91.86  92.00  3.00   8.00
+            Noah Fant  TE    2020    12 23.00 4129.50 -0.15  9.67   8.55 10.58   8.38 74.67  79.00  4.00   5.00
+     Chris Herndon IV  TE    2020    12 24.70 2421.20 -0.30  6.83   5.96  4.47   5.25 66.86  65.00  2.00   5.00
+          T.Y. Hilton  WR    2020    12 31.00 2735.80 -0.24  8.47   6.83  6.86   5.83 68.78  54.67  3.00   6.00
+       Quintez Cephus  WR    2020    12 22.60 2145.00 -0.04  5.29   4.12  4.12   3.00 47.00  40.67  3.00   6.00
+      Jonathan Taylor  RB    2020    12 21.80 5963.60  0.60 11.53   9.17 12.25   8.90 44.80  36.25  4.00   5.00
+     Devin Singletary  RB    2020    12 23.20 3393.80 -0.19 10.80   7.76  8.98   6.20 62.60  47.00  3.00   6.00
+        Jakobi Meyers  WR    2021     9 25.00 2442.20  0.24 12.27  11.25 11.68  10.00 87.75  81.00  4.00   7.00
+        Austin Hooper  TE    2021     9 27.00 2324.80 -0.18  6.73   5.77  5.36   4.05 67.62  69.00  4.00   7.00
+ Laviska Shenault Jr.  WR    2021     9 23.10 3505.50 -0.41 10.21   8.66  8.96   7.43 72.86  73.33  3.00   8.00
+           Mike Davis  RB    2021    12 28.70 2572.80 -0.43 10.42   8.68  7.95   5.33 59.50  51.25  4.00   6.00
+         Deebo Samuel  WR    2022     9 26.80 6000.00 -0.20 15.22  13.30 14.36  12.20 81.00  82.67  3.00   5.00
+        Dameon Pierce  RB    2023     9 23.70 4445.00 -0.49 10.52   9.15  8.01   5.73 48.57  45.00  3.00   6.00
+   Brian Robinson Jr.  RB    2023     9 24.60 4238.20  0.00 12.47  10.97 12.84  10.03 49.00  46.75  4.00   6.00
+Donovan Peoples-Jones  WR    2023    12 24.70 2282.00 -0.46  5.17   2.39  2.21   0.00 73.00  44.00  2.00   5.00
+        Tyler Conklin  TE    2023    12 28.30 1911.20  0.25  7.99   7.22  7.31   7.60 69.90  65.50  4.00   6.00
+       Christian Kirk  WR    2024     9 27.90 3460.80 -0.26  9.70   8.22  8.86   7.75 70.00  62.25  4.00   0.00
+      Colby Parkinson  TE    2024     9 25.80 2075.60 -1.00  8.26   7.93  6.34   7.03 80.43  69.00  3.00   8.00
+          David Njoku  TE    2025    12 29.30 3158.40 -0.38  8.18   6.53  8.53   8.50 73.11  64.00  3.00   2.00

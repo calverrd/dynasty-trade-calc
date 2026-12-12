@@ -1,0 +1,15 @@
+margin found for 1099 of 1116
+fell off · newest game won by 17+            n   36  kept   39% · value 6w   +5% (n   7) · 6m  +84% · beat peers  71%
+fell off · newest game lost by 17+           n   41  kept   31% · value 6w   +0% (n  11) · 6m  +13% · beat peers  45%
+fell off · newest game within 16             n  216  kept   37% · value 6w   +4% (n  36) · 6m  +17% · beat peers  56%
+clean · newest game won by 17+               n  104  kept   44% · value 6w   +8% (n  25) · 6m  +16% · beat peers  52%
+clean · newest game lost by 17+              n   90  kept   67% · value 6w  +48% (n  18) · 6m  +69% · beat peers  89%
+clean · newest game within 16                n  612  kept   47% · value 6w  +26% (n 123) · 6m  +64% · beat peers  76%
+fell off, RBs · won by 17+                   n    7  kept   15% · value 6w  +40% (n   2) · 6m +256% · beat peers 100%
+fell off, RBs · not a 17+ win                n   87  kept   30% · value 6w  +17% (n  20) · 6m  +44% · beat peers  60%
+fell off, WR/TE · won by 17+                 n   29  kept   48% · value 6w   +2% (n   5) · 6m  +84% · beat peers  60%
+fell off, WR/TE · not a 17+ win              n  170  kept   40% · value 6w   +0% (n  27) · 6m  +12% · beat peers  48%
+  2016-20 fell off · won by 17+              n   12  kept   27% · value 6w +nan% (n   0) · 6m +nan% · beat peers nan%
+  2016-20 fell off · not a 17+ win           n  125  kept   31% · value 6w +nan% (n   0) · 6m  -44% · beat peers nan%
+  2021-25 fell off · won by 17+              n   24  kept   45% · value 6w   +5% (n   7) · 6m  +84% · beat peers  71%
+  2021-25 fell off · not a 17+ win           n  132  kept   41% · value 6w   +4% (n  47) · 6m  +16% · beat peers  53%

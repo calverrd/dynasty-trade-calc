@@ -1,0 +1,35 @@
+== A. Cheap for the role vs cheap for his points (same qualified pool, value-band and age-group peers) ==
+-- xFP/G pool 3225; cheap on usage 615, cheap on PPG 615, overlap 421 --
+cheap for xFP/G                                      n 408 (177 players) | right  65% | median  +8.4% (90% +5.9 to +12.4)
+cheap for xFP/G, age 27 or younger                   n 207 (105 players) | right  74% | median +16.3% (90% +14.0 to +19.4)
+cheap for PPG                                        n 380 (176 players) | right  68% | median +11.5% (90% +8.5 to +14.5)
+cheap for PPG, age 27 or younger                     n 211 (112 players) | right  76% | median +16.4% (90% +14.4 to +19.4)
+cheap for xFP/G, not for PPG                         n 156 ( 94 players) | right  57% | median  +3.8% (90% -0.0 to +8.3)
+cheap for xFP/G, not for PPG, age 27 or younger      n  69 ( 47 players) | right  65% | median  +9.0% (90% +3.5 to +14.6)
+cheap for PPG, not for xFP/G                         n 138 ( 92 players) | right  67% | median +10.9% (90% +7.3 to +14.0)
+cheap for PPG, not for xFP/G, age 27 or younger      n  82 ( 57 players) | right  68% | median +12.4% (90% +8.6 to +14.9)
+cheap for both                                       n 279 (138 players) | right  66% | median +12.0% (90% +7.2 to +14.7)
+cheap for both, age 27 or younger                    n 141 ( 78 players) | right  77% | median +16.8% (90% +14.7 to +22.3)
+   by season (cheap for xFP/G, 27 or younger): 2020: right  66% | median  +7.3% | 2021: right  57% | median  +7.0% | 2022: right  79% | median +15.1% | 2023: right  62% | median +11.5% | 2024: right  96% | median +22.3% | 2025: right  89% | median +26.6%
+-- Role Fcst pool 2757; cheap on usage 530, cheap on PPG 530, overlap 392 --
+cheap for Role Fcst                                  n 390 (160 players) | right  75% | median +13.6% (90% +10.7 to +15.9)
+cheap for Role Fcst, age 27 or younger               n 236 (109 players) | right  77% | median +15.7% (90% +13.2 to +19.1)
+cheap for PPG                                        n 369 (166 players) | right  70% | median +12.3% (90% +9.3 to +14.4)
+cheap for PPG, age 27 or younger                     n 231 (120 players) | right  77% | median +16.8% (90% +14.2 to +20.3)
+cheap for Role Fcst, not for PPG                     n 118 ( 79 players) | right  67% | median  +8.8% (90% +3.7 to +13.3)
+cheap for Role Fcst, not for PPG, age 27 or younger  n  63 ( 48 players) | right  63% | median  +6.3% (90% +1.4 to +12.6)
+cheap for PPG, not for Role Fcst                     n 101 ( 70 players) | right  58% | median  +5.8% (90% -0.6 to +9.7)
+cheap for PPG, not for Role Fcst, age 27 or younger  n  73 ( 53 players) | right  66% | median  +9.5% (90% +5.7 to +14.8)
+cheap for both                                       n 309 (132 players) | right  73% | median +13.0% (90% +9.5 to +16.1)
+cheap for both, age 27 or younger                    n 177 ( 85 players) | right  79% | median +17.4% (90% +14.5 to +22.5)
+   by season (cheap for Role Fcst, 27 or younger): 2020: right  76% | median +12.8% | 2021: right  72% | median +17.3% | 2022: right  78% | median +14.0% | 2023: right  52% | median  +1.9% | 2024: right  92% | median +22.4% | 2025: right  89% | median +22.5%
+
+== B. Rising usage vs rising points (Weeks 9 and 12, 2+ games in the last 4) ==
+PPG rising                                           n 306 (204 players) | right  65% | median  +7.7% (90% +5.2 to +11.6)
+PPG fading                                           n 296 (199 players) | right  61% | median  -5.2% (90% -7.4 to -2.9)
+xFP/G rising, PPG not                                n 142 (106 players) | right  57% | median  +3.8% (90% +0.2 to +5.9)
+xFP/G fading, PPG not                                n 137 (113 players) | right  59% | median  -6.5% (90% -10.3 to -1.8)
+Role rising, PPG not                                 n  81 ( 71 players) | right  62% | median  +4.0% (90% +0.2 to +10.5)
+Role fading, PPG not                                 n  79 ( 69 players) | right  71% | median -12.6% (90% -14.7 to -9.5)
+PPG rising, xFP/G not                                n 140 (112 players) | right  59% | median  +5.2% (90% +1.7 to +8.0)
+PPG fading, xFP/G not                                n 132 (105 players) | right  55% | median  -1.9% (90% -5.4 to +1.3)

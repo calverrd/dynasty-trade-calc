@@ -1,0 +1,14 @@
+Independent re-grade, 2016-2025, recap weeks 5-13 (report's published numbers in brackets)
+
+hot: n 1019; gap so far +3.92, next +1.13: gave back 71%; scored less from here 72%   [n 1019, gave back 71%, scored less 72%]
+   control (same week, PPG so far within 1.5, 10+ XFP, not on the list): scored less 66%, average drop +2.06 PPG  vs flagged: scored less 71%, average drop +2.63 PPG  (n with controls 895)
+   2016-20: n 507, gave back 77%, scored less 73%
+   2021-25: n 512, gave back 66%, scored less 72%
+cold: n 1003; gap so far -2.93, next -2.31: closed 21%; scored more from here 50%   [n 1003, closed 21%, scored more 50%]
+   control (same week, PPG so far within 1.5, 10+ XFP, not on the list): scored less 55%, average drop +0.20 PPG  vs flagged: scored less 51%, average drop -0.50 PPG  (n with controls 944)
+   2016-20: n 511, closed 7%, scored more 46%
+   2021-25: n 492, closed 36%, scored more 54%
+up: n 1116; kept 45% of the change; beat own season average 54%; under 8 PPG next 37%   [n 1119, kept 44%, beat own season avg 54%]
+down: n 1038; kept 53% of the change; under own season average 63%; under 8 PPG next 47%   [n 1043, kept 53%, under own season avg 63%]
+
+flags.csv: 4176 flagged player-weeks

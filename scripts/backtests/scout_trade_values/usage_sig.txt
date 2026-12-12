@@ -1,0 +1,11 @@
+Counts: {'u_over': 1383, 'u_under': 426, 'up_points': 22, 'up_workload': 1089}
+u_over points (2016-25): n 1252, season PPG 19.3, forecast 14.9, next 15.8; next closer to forecast than to season PPG 63%
+u_under points (2016-25): n 360, season PPG 5.9, forecast 9.5, next 7.8; next closer to forecast than to season PPG 50%
+up_workload  +6w: n  219  median +17.5% (90% +8% to +30%)  beat 66%  halves +19% / +14%
+up_workload  +6m: n  203  median +28.6% (90% +12% to +64%)  beat 67%  halves +39% / +27%
+up_points    +6w: n    3  median +25.3% (90% -20% to +49%)  beat 67%  halves +37% / -20%
+up_points    +6m: n    2  median +80.6% (90% -36% to +412%)  beat 50%  halves +412% / -36%
+u_over       +6w: n  173  median  +5.5% (90% +3% to +8%)  beat 64%  halves +5% / +7%
+u_over       +6m: n  167  median +13.3% (90% +5% to +20%)  beat 69%  halves +13% / +13%
+u_under      +6w: n   75  median  -4.7% (90% -17% to +7%)  beat 45%  halves -6% / -4%
+u_under      +6m: n   68  median -30.5% (90% -38% to +0%)  beat 35%  halves +2% / -38%

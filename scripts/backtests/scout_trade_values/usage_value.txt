@@ -1,0 +1,79 @@
+== 1. CHEAP FOR THE ROLE: value vs usage, bottom / top 20% of the residual within position and snapshot ==
+-- xFP/G (3225 player-snapshots; cheap 615, pricey 687) --
+   median age: cheap 28.3, pricey 24.5, all 26.0
+xFP/G cheap as BUY ALL                               n 553 (210 players) | right  60% | median  +5.1% (90% +2.1 to +9.0)
+xFP/G pricey as SELL ALL                             n 489 (162 players) | right  48% | median  +0.9% (90% -1.2 to +2.6)
+xFP/G cheap as BUY QB                                n  79 ( 34 players) | right  51% | median  +0.1% (90% -12.6 to +12.1)
+xFP/G pricey as SELL QB                              n 120 ( 32 players) | right  52% | median  -2.2% (90% -9.2 to +3.5)
+xFP/G cheap as BUY RB                                n 109 ( 50 players) | right  68% | median +11.2% (90% +4.0 to +17.3)
+xFP/G pricey as SELL RB                              n  83 ( 32 players) | right  40% | median  +5.6% (90% -0.4 to +13.3)
+xFP/G cheap as BUY WR                                n 273 ( 91 players) | right  59% | median  +4.2% (90% +0.7 to +9.5)
+xFP/G pricey as SELL WR                              n 240 ( 68 players) | right  50% | median  +0.4% (90% -2.1 to +2.7)
+xFP/G cheap as BUY TE                                n  92 ( 35 players) | right  63% | median  +6.1% (90% +1.3 to +12.5)
+xFP/G pricey as SELL TE                              n  46 ( 30 players) | right  43% | median  +1.5% (90% -5.2 to +8.1)
+xFP/G cheap as BUY, same age group                   n 408 (177 players) | right  65% | median  +8.4% (90% +5.9 to +12.2)
+xFP/G pricey as SELL, same age group                 n 279 (124 players) | right  55% | median  -2.6% (90% -6.3 to +0.4)
+xFP/G cheap as BUY, age 24-                          n  71 ( 43 players) | right  69% | median +14.7% (90% +5.7 to +19.1)
+xFP/G cheap as BUY, age 25-27                        n 136 ( 68 players) | right  77% | median +17.1% (90% +12.9 to +21.1)
+xFP/G cheap as BUY, age 28+                          n 201 ( 89 players) | right  55% | median  +1.6% (90% -0.7 to +6.5)
+-- Role Fcst (2757 player-snapshots; cheap 530, pricey 584) --
+   median age: cheap 27.8, pricey 24.2, all 25.8
+Role Fcst cheap as BUY ALL                           n 511 (182 players) | right  70% | median +11.1% (90% +8.3 to +13.0)
+Role Fcst pricey as SELL ALL                         n 385 (138 players) | right  55% | median  -2.2% (90% -4.1 to +0.0)
+Role Fcst cheap as BUY RB                            n 120 ( 52 players) | right  71% | median +11.5% (90% +5.1 to +17.2)
+Role Fcst pricey as SELL RB                          n  94 ( 35 players) | right  41% | median  +3.7% (90% -2.6 to +9.6)
+Role Fcst cheap as BUY WR                            n 285 ( 94 players) | right  70% | median +11.1% (90% +7.9 to +13.3)
+Role Fcst pricey as SELL WR                          n 239 ( 76 players) | right  60% | median  -2.9% (90% -4.9 to -0.7)
+Role Fcst cheap as BUY TE                            n 106 ( 36 players) | right  71% | median +10.1% (90% +4.4 to +14.1)
+Role Fcst pricey as SELL TE                          n  52 ( 27 players) | right  58% | median  -5.7% (90% -11.3 to +6.2)
+Role Fcst cheap as BUY, same age group               n 390 (160 players) | right  75% | median +13.6% (90% +10.7 to +15.6)
+Role Fcst pricey as SELL, same age group             n 256 (120 players) | right  64% | median  -7.4% (90% -11.0 to -3.6)
+Role Fcst cheap as BUY, age 24-                      n  79 ( 46 players) | right  75% | median +16.8% (90% +9.3 to +21.0)
+Role Fcst cheap as BUY, age 25-27                    n 157 ( 74 players) | right  78% | median +15.3% (90% +12.9 to +20.5)
+Role Fcst cheap as BUY, age 28+                      n 154 ( 66 players) | right  71% | median  +9.8% (90% +7.2 to +13.6)
+
+== 2. RISING ROLE: last 4 games vs season to date (Weeks 9 and 12), top / bottom 20% within position and snapshot ==
+-- xFP/G: rest-of-season points (2016-2025, 3877 player-snapshots) --
+xFP/G rising ALL                                     n 394 | edge +0.81 PPG (90% +0.43 to +1.20) | flag's direction 56%
+xFP/G fading ALL                                     n 360 | edge -0.07 PPG (90% -0.48 to +0.36) | flag's direction 53%
+xFP/G rising QB                                      n  20 | edge +0.05 PPG (90% -1.97 to +2.00) | flag's direction 50%
+xFP/G fading QB                                      n  26 | edge -0.03 PPG (90% -1.54 to +1.49) | flag's direction 54%
+xFP/G rising RB                                      n  51 | edge +0.60 PPG (90% -0.69 to +1.92) | flag's direction 57%
+xFP/G fading RB                                      n  46 | edge -0.69 PPG (90% -1.92 to +0.50) | flag's direction 57%
+xFP/G rising WR                                      n 275 | edge +0.84 PPG (90% +0.43 to +1.26) | flag's direction 56%
+xFP/G fading WR                                      n 247 | edge -0.09 PPG (90% -0.58 to +0.40) | flag's direction 53%
+xFP/G rising TE                                      n  48 | edge +1.14 PPG (90% +0.17 to +2.10) | flag's direction 58%
+xFP/G fading TE                                      n  41 | edge +0.75 PPG (90% -0.66 to +2.25) | flag's direction 46%
+-- xFP/G: dynasty value 12 months later (2020-2025, 2133 player-snapshots) --
+xFP/G rising as BUY ALL                              n 433 (252 players) | right  63% | median  +7.5% (90% +5.1 to +9.6)
+xFP/G fading as SELL ALL                             n 403 (235 players) | right  64% | median  -5.7% (90% -9.1 to -3.9)
+xFP/G rising as BUY QB                               n  68 ( 42 players) | right  62% | median  +7.0% (90% +0.6 to +17.9)
+xFP/G fading as SELL QB                              n  67 ( 36 players) | right  51% | median  -1.7% (90% -4.0 to +6.9)
+xFP/G rising as BUY RB                               n  91 ( 55 players) | right  68% | median  +9.7% (90% +4.1 to +14.9)
+xFP/G fading as SELL RB                              n  80 ( 51 players) | right  71% | median -10.2% (90% -12.9 to -6.2)
+xFP/G rising as BUY WR                               n 196 (109 players) | right  60% | median  +5.9% (90% +2.8 to +9.6)
+xFP/G fading as SELL WR                              n 190 (109 players) | right  65% | median  -6.2% (90% -10.7 to -3.4)
+xFP/G rising as BUY TE                               n  78 ( 46 players) | right  67% | median  +8.4% (90% +2.6 to +14.0)
+xFP/G fading as SELL TE                              n  66 ( 39 players) | right  65% | median  -4.7% (90% -14.0 to -2.3)
+xFP/G rising as BUY, same age group                  n 309 (196 players) | right  63% | median  +6.6% (90% +3.9 to +8.4)
+xFP/G fading as SELL, same age group                 n 303 (195 players) | right  62% | median  -7.0% (90% -10.2 to -4.7)
+-- Role Fcst: rest-of-season points (2016-2025, 3450 player-snapshots) --
+Role Fcst rising ALL                                 n 403 | edge +1.02 PPG (90% +0.66 to +1.41) | flag's direction 59%
+Role Fcst fading ALL                                 n 367 | edge -0.16 PPG (90% -0.55 to +0.27) | flag's direction 55%
+Role Fcst rising RB                                  n  50 | edge +0.67 PPG (90% -0.71 to +1.94) | flag's direction 56%
+Role Fcst fading RB                                  n  44 | edge +0.10 PPG (90% -1.11 to +1.34) | flag's direction 55%
+Role Fcst rising WR                                  n 290 | edge +1.06 PPG (90% +0.64 to +1.47) | flag's direction 58%
+Role Fcst fading WR                                  n 265 | edge -0.14 PPG (90% -0.63 to +0.32) | flag's direction 54%
+Role Fcst rising TE                                  n  63 | edge +1.13 PPG (90% +0.41 to +1.86) | flag's direction 67%
+Role Fcst fading TE                                  n  58 | edge -0.42 PPG (90% -1.48 to +0.68) | flag's direction 60%
+-- Role Fcst: dynasty value 12 months later (2020-2025, 1840 player-snapshots) --
+Role Fcst rising as BUY ALL                          n 367 (223 players) | right  65% | median  +8.5% (90% +6.2 to +10.7)
+Role Fcst fading as SELL ALL                         n 338 (197 players) | right  67% | median  -9.8% (90% -11.3 to -7.6)
+Role Fcst rising as BUY RB                           n  92 ( 56 players) | right  66% | median +10.7% (90% +6.2 to +15.2)
+Role Fcst fading as SELL RB                          n  81 ( 46 players) | right  77% | median -12.8% (90% -18.1 to -10.2)
+Role Fcst rising as BUY WR                           n 187 (115 players) | right  67% | median  +7.9% (90% +4.5 to +11.2)
+Role Fcst fading as SELL WR                          n 188 (110 players) | right  66% | median  -7.1% (90% -10.9 to -4.5)
+Role Fcst rising as BUY TE                           n  88 ( 52 players) | right  58% | median  +7.4% (90% -2.0 to +9.8)
+Role Fcst fading as SELL TE                          n  69 ( 41 players) | right  59% | median  -9.1% (90% -12.4 to +0.3)
+Role Fcst rising as BUY, same age group              n 276 (185 players) | right  63% | median  +7.5% (90% +3.8 to +10.6)
+Role Fcst fading as SELL, same age group             n 270 (170 players) | right  65% | median  -8.5% (90% -12.6 to -6.7)

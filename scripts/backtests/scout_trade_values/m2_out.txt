@@ -1,0 +1,10 @@
+START PRICE AFTER THE RECAP WEEK. Trade value after a Weekly Report flag (DynastyProcess value_2qb; vs same-position, same-age, same-price peers)
+
+hot   +6w: n 198  median excess +8.1% (90% +4.6% to +11.8%)  beat peers 70%  halves 2020-22 +8.6% / 2023-25 +7.3%
+hot   +6m: n 188  median excess +15.9% (90% +4.7% to +32.8%)  beat peers 65%  halves 2020-22 +27.5% / 2023-25 +11.0%
+cold  +6w: n 216  median excess -8.2% (90% -13.8% to -3.0%)  beat peers 39%  halves 2020-22 -4.3% / 2023-25 -11.7%
+cold  +6m: n 191  median excess -16.6% (90% -35.4% to +3.6%)  beat peers 38%  halves 2020-22 -2.6% / 2023-25 -21.8%
+up    +6w: n 220  median excess +20.3% (90% +8.3% to +35.9%)  beat peers 69%  halves 2020-22 +22.5% / 2023-25 +20.1%
+up    +6m: n 208  median excess +42.4% (90% +15.8% to +65.8%)  beat peers 70%  halves 2020-22 +41.9% / 2023-25 +43.8%
+down  +6w: n 255  median excess -3.6% (90% -4.9% to -0.7%)  beat peers 45%  halves 2020-22 -3.4% / 2023-25 -3.7%
+down  +6m: n 234  median excess +0.0% (90% -4.8% to +4.2%)  beat peers 50%  halves 2020-22 -2.6% / 2023-25 +0.1%

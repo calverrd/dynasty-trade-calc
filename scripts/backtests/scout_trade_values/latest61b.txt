@@ -1,0 +1,62 @@
+V1 fade or back (shipped)              n  170  kept   30% of the jump · next PPG   8.6 (window  14.8, before   6.0) · value 6w  +30% (n 33) · 6m  +55%
+   rest                                n  946  kept   48% of the jump · next PPG  10.6 (window  15.0, before   6.5) · value 6w  +20% (n 187) · 6m  +41%
+     2016-20: kept 24% (n 79) vs 47%
+     2021-25: kept 35% (n 91) vs 49%
+V2 fade or (back and newest role down) n  142  kept   32% of the jump · next PPG   8.4 (window  14.3, before   5.7) · value 6w  +24% (n 24) · 6m  +58%
+   rest                                n  974  kept   47% of the jump · next PPG  10.5 (window  15.1, before   6.5) · value 6w  +20% (n 196) · 6m  +41%
+     2016-20: kept 28% (n 69) vs 46%
+     2021-25: kept 35% (n 73) vs 48%
+V3 newest role 15+ under               n  258  kept   37% of the jump · next PPG   9.0 (window  14.3, before   6.0) · value 6w   +4% (n 48) · 6m  +20%
+   rest                                n  858  kept   48% of the jump · next PPG  10.7 (window  15.2, before   6.5) · value 6w  +26% (n 172) · 6m  +45%
+     2016-20: kept 31% (n 126) vs 48%
+     2021-25: kept 42% (n 132) vs 48%
+V4 fade or role 15+ under              n  298  kept   37% of the jump · next PPG   9.1 (window  14.5, before   6.0) · value 6w   +4% (n 54) · 6m  +20%
+   rest                                n  818  kept   48% of the jump · next PPG  10.7 (window  15.2, before   6.5) · value 6w  +26% (n 166) · 6m  +47%
+     2016-20: kept 31% (n 142) vs 48%
+     2021-25: kept 41% (n 156) vs 48%
+back only, role down                   n   41  kept   29% of the jump · next PPG   8.6 (window  14.4, before   6.2) · value 6w  +32% (n 7) · 6m +259%
+   rest                                n 1075  kept   46% of the jump · next PPG  10.3 (window  15.0, before   6.4) · value 6w  +20% (n 213) · 6m  +40%
+     2016-20: kept 13% (n 19) vs 45%
+     2021-25: kept 43% (n 22) vs 47%
+back only, role not down               n   31  kept   23% of the jump · next PPG   9.6 (window  17.0, before   7.4) · value 6w  +28% (n 10) · 6m  +67%
+   rest                                n 1085  kept   46% of the jump · next PPG  10.3 (window  14.9, before   6.4) · value 6w  +20% (n 210) · 6m  +42%
+     2016-20: kept 3% (n 10) vs 45%
+     2021-25: kept 33% (n 21) vs 47%
+--- value by half (6w median excess, n; 6m) ---
+  fade                       2020-22: flagged 6w +18% (n 9) 6m +44% (n 7) · rest 6w +25% 6m +40%
+  fade                       2023-25: flagged 6w +2% (n 10) 6m +15% (n 10) · rest 6w +26% 6m +49%
+  fade                       share of flagged with 6w excess > 0: 53% vs rest 71%
+  back                       2020-22: flagged 6w +28% (n 6) 6m +73% (n 5) · rest 6w +20% 6m +37%
+  back                       2023-25: flagged 6w +32% (n 11) 6m +72% (n 9) · rest 6w +16% 6m +42%
+  back                       share of flagged with 6w excess > 0: 82% vs rest 68%
+  V3 role 15+ under          2020-22: flagged 6w +0% (n 17) 6m +16% (n 13) · rest 6w +25% 6m +43%
+  V3 role 15+ under          2023-25: flagged 6w +5% (n 31) 6m +24% (n 29) · rest 6w +27% 6m +48%
+  V3 role 15+ under          share of flagged with 6w excess > 0: 56% vs rest 73%
+  V4 fade or role 15+ under  2020-22: flagged 6w +0% (n 20) 6m +26% (n 16) · rest 6w +25% 6m +43%
+  V4 fade or role 15+ under  2023-25: flagged 6w +5% (n 34) 6m +20% (n 32) · rest 6w +28% 6m +49%
+  V4 fade or role 15+ under  share of flagged with 6w excess > 0: 56% vs rest 73%
+  V1                         2020-22: flagged 6w +28% (n 14) 6m +67% (n 11) · rest 6w +20% 6m +21%
+  V1                         2023-25: flagged 6w +30% (n 19) 6m +24% (n 17) · rest 6w +19% 6m +46%
+  V1                         share of flagged with 6w excess > 0: 70% vs rest 69%
+=== FINAL CATEGORIES ===
+A fell off (snaps or role 15+ under)   n  298  kept   37% of the jump · next PPG   9.1 (window  14.5, before   6.0) · value 6w   +4% (n 54) · 6m  +20%
+     2016-20: kept 31% (n 142)
+     2021-25: kept 41% (n 156)
+     value 2020-22: 6w +0% (n 20) 6m +26% (n 16)
+     value 2023-25: 6w +5% (n 34) 6m +20% (n 32)
+     beat peers at 6w: 56%
+B teammate back, didn't fall off       n   35  kept   27% of the jump · next PPG   9.8 (window  16.0, before   7.6) · value 6w  +30% (n 9) · 6m  +39%
+     2016-20: kept 16% (n 15)
+     2021-25: kept 36% (n 20)
+     value 2020-22: 6w +29% (n 4) 6m +67% (n 3)
+     value 2023-25: 6w +30% (n 5) 6m +16% (n 3)
+     beat peers at 6w: 89%
+clean                                  n  783  kept   49% of the jump · next PPG  10.8 (window  15.1, before   6.5) · value 6w  +26% (n 157) · 6m  +47%
+     2016-20: kept 49% (n 399)
+     2021-25: kept 49% (n 384)
+     value 2020-22: 6w +25% (n 52) 6m +43% (n 55)
+     value 2023-25: 6w +27% (n 105) 6m +50% (n 99)
+     beat peers at 6w: 73%
+=== snaps fell, role score didn't ===
+snap fade only                         n   40  kept   35% of the jump · next PPG   9.5 (window  15.8, before   6.1) · value 6w   +2% (n 6) · 6m  +26%
+     beat peers at 6w: 50%

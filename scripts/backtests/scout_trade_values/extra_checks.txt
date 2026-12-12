@@ -1,0 +1,24 @@
+== Market check with gated peers (unflagged players who meet the same gates) ==
+xFP under as BUY: n 215 | right  33% | median edge -11.4% (90% -14.7 to -8.8)
+xFP over as SELL: n 243 | right  26% | median edge +10.3% (90% +8.4 to +11.7)
+Role under as BUY: n  58 | right  28% | median edge -10.0% (90% -13.5 to -6.8)
+Role over as SELL: n 278 | right  36% | median edge  +5.7% (90% +3.8 to +7.8)
+
+== Rebuilder BUY gate (Dec 4 model gate, Year 2 odds part) vs HOLD peers ==
+young, gap <= -4, Year 2 odds 50%+ (passes): n  96 | right  69% | median edge  +6.3% (90% +3.1 to +10.9)
+young, gap <= -4, Year 2 odds under 50% (kept out): n 406 | right  46% | median edge  -1.7% (90% -3.1 to +0.0)
+
+Year 2 odds, rookie season: odds alone vs 12-month value change Spearman +0.320; odds-minus-price percentile gap +0.225 (28 position-snapshots, 75% positive)
+
+Year 2 odds, Year 2: odds alone vs 12-month value change Spearman +0.121; odds-minus-price percentile gap -0.083 (46 position-snapshots, 52% positive)
+
+== Year 2 price rule (O1 cut) by snapshot week, rookie season ==
+week 9 priced low: n   4 | right  75% | median edge  +6.3% (90% +1.2 to +15.5)
+week 9 priced high: n   4 | right 100% | median edge  -7.8% (90% -13.7 to -0.3)
+week 12 priced low: n   7 | right  57% | median edge +18.3% (90% -3.4 to +39.5)
+week 12 priced high: n   3 | right  67% | median edge -11.0% (90% -40.6 to +37.4)
+
+== Y2 JUMPED 12-month value by position (Week 5 of Year 2) ==
+Y2 JUMPED RB: n  11 | right  82% | median edge +31.5% (90% +14.6 to +55.7)
+Y2 JUMPED WR: n  22 | right  59% | median edge  +5.5% (90% -10.7 to +14.0)
+Y2 JUMPED TE: n   5 | right  60% | median edge  +2.5% (90% -20.0 to +19.1)

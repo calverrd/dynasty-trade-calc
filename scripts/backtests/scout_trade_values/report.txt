@@ -1,0 +1,86 @@
+== A. Production after a flag: rest of season (Weeks W-17) vs unflagged players with the same PPG to date ==
+xFP  ALL under n  263 | mean change +1.12 PPG vs control +0.23 | edge +0.88 (90% +0.39 to +1.41) | in the flag's direction 60%
+xFP  ALL over  n  276 | mean change -3.07 PPG vs control -2.14 | edge -0.94 (90% -1.47 to -0.41) | in the flag's direction 59%
+xFP  QB  under n   77 | mean change +1.54 PPG vs control +0.09 | edge +1.46 (90% +0.51 to +2.42) | in the flag's direction 68%
+xFP  QB  over  n   21 | mean change -2.30 PPG vs control -2.48 | edge +0.18 (90% -1.98 to +2.37) | in the flag's direction 52%
+xFP  RB  under n   44 | mean change +0.23 PPG vs control +0.15 | edge +0.08 (90% -1.46 to +1.63) | in the flag's direction 52%
+xFP  RB  over  n   68 | mean change -1.82 PPG vs control -2.96 | edge +1.14 (90% +0.11 to +2.14) | in the flag's direction 41%
+xFP  WR  under n  116 | mean change +1.14 PPG vs control +0.20 | edge +0.94 (90% +0.23 to +1.65) | in the flag's direction 59%
+xFP  WR  over  n  158 | mean change -3.76 PPG vs control -1.89 | edge -1.87 (90% -2.52 to -1.19) | in the flag's direction 65%
+xFP  TE  under n   26 | mean change +1.25 PPG vs control +0.97 | edge +0.28 (90% -0.85 to +1.49) | in the flag's direction 58%
+xFP  TE  over  n   29 | mean change -2.82 PPG vs control -1.31 | edge -1.51 (90% -2.62 to -0.25) | in the flag's direction 72%
+Role ALL under n   87 | mean change +2.29 PPG vs control +1.38 | edge +0.91 (90% +0.07 to +1.79) | in the flag's direction 61%
+Role ALL over  n  204 | mean change -3.24 PPG vs control -1.98 | edge -1.26 (90% -1.91 to -0.62) | in the flag's direction 61%
+Role RB  under n   13 | mean change +2.83 PPG vs control +1.00 | edge +1.83 (90% -1.28 to +4.72) | in the flag's direction 62%
+Role RB  over  n   62 | mean change -2.93 PPG vs control -2.28 | edge -0.66 (90% -1.90 to +0.53) | in the flag's direction 56%
+Role WR  under n   43 | mean change +1.21 PPG vs control +1.70 | edge -0.48 (90% -1.65 to +0.67) | in the flag's direction 49%
+Role WR  over  n  118 | mean change -3.47 PPG vs control -1.84 | edge -1.63 (90% -2.42 to -0.84) | in the flag's direction 64%
+Role TE  under n   31 | mean change +3.55 PPG vs control +1.10 | edge +2.45 (90% +1.46 to +3.48) | in the flag's direction 77%
+Role TE  over  n   24 | mean change -2.89 PPG vs control -1.91 | edge -0.98 (90% -2.16 to +0.41) | in the flag's direction 62%
+
+== B. Next season after a full-season flag (6+ games next season) vs unflagged at the same PPG ==
+xFP  ALL under n   34 | mean change +0.12 PPG vs control +0.61 | edge -0.49 (90% -1.83 to +0.88) | in the flag's direction 44%
+xFP  ALL over  n   36 | mean change -2.00 PPG vs control -1.64 | edge -0.37 (90% -1.72 to +1.00) | in the flag's direction 58%
+xFP  QB  under n   17 | mean change +0.42 PPG vs control +0.92 | edge -0.51 (90% -2.66 to +1.62) | in the flag's direction 47%
+xFP  QB  over  n    3 | mean change -0.39 PPG vs control +0.12 | edge -0.51 (90% -2.63 to +1.61) | in the flag's direction 67%
+xFP  RB  under n    3 | mean change -0.69 PPG vs control +4.50 | edge -5.19 (90% -6.18 to -4.19) | in the flag's direction 0%
+xFP  RB  over  n    8 | mean change -2.68 PPG vs control -2.91 | edge +0.23 (90% -2.95 to +2.97) | in the flag's direction 25%
+xFP  WR  under n   11 | mean change -0.27 PPG vs control -0.28 | edge +0.01 (90% -2.19 to +2.16) | in the flag's direction 45%
+xFP  WR  over  n   22 | mean change -2.07 PPG vs control -1.30 | edge -0.77 (90% -2.31 to +0.83) | in the flag's direction 68%
+xFP  TE  under n    3 | mean change +0.62 PPG vs control -1.79 | edge +2.41 (90% +0.66 to +4.16) | in the flag's direction 67%
+xFP  TE  over  n    3 | mean change -1.32 PPG vs control -2.46 | edge +1.14 (90% -4.86 to +7.13) | in the flag's direction 67%
+Role ALL under n    7 | mean change +0.52 PPG vs control -0.75 | edge +1.27 (90% -0.97 to +3.32) | in the flag's direction 71%
+Role ALL over  n   52 | mean change -1.97 PPG vs control -2.60 | edge +0.64 (90% -0.41 to +1.75) | in the flag's direction 42%
+Role RB  over  n   14 | mean change -1.70 PPG vs control -2.99 | edge +1.29 (90% -1.22 to +3.44) | in the flag's direction 29%
+Role WR  under n    3 | mean change +0.50 PPG vs control -0.37 | edge +0.87 (90% -2.50 to +4.25) | in the flag's direction 67%
+Role WR  over  n   32 | mean change -1.42 PPG vs control -2.40 | edge +0.97 (90% -0.34 to +2.24) | in the flag's direction 41%
+Role TE  under n    4 | mean change +0.54 PPG vs control -1.03 | edge +1.57 (90% -0.48 to +3.67) | in the flag's direction 75%
+Role TE  over  n    6 | mean change -5.49 PPG vs control -2.81 | edge -2.68 (90% -4.53 to -0.86) | in the flag's direction 83%
+
+== C. Rest-of-season PPG on PPG to date, xFP/G and Role Fcst (OLS, players with 4+ xFP games, 40%+ snaps) ==
+QB: n 899 | r with ROS PPG: PPG 0.499, xFP/G 0.478 | joint weights: ppg +0.35, xfpg +0.26
+RB: n 1118 | r with ROS PPG: PPG 0.592, xFP/G 0.565, Role 0.620 | joint weights: ppg +0.14, xfpg -0.12, role +1.05
+WR: n 2502 | r with ROS PPG: PPG 0.643, xFP/G 0.640, Role 0.668 | joint weights: ppg +0.10, xfpg +0.16, role +0.79
+TE: n 895 | r with ROS PPG: PPG 0.583, xFP/G 0.593, Role 0.637 | joint weights: ppg +0.12, xfpg +0.09, role +0.88
+
+== D. Dynasty value 12 months later vs same position / value band / snapshot peers (2020-2025, superflex) ==
+xFP under as BUY ALL                         n  222 | right  34% | median edge  -8.4% (90% -13.3 to -5.2) | mean  -7.8%
+xFP under as BUY QB                          n   88 | right  42% | median edge  -2.2% (90% -8.9 to +0.2) | mean  -5.2%
+xFP under as BUY RB                          n   43 | right  16% | median edge -16.6% (90% -18.1 to -13.6) | mean -14.0%
+xFP under as BUY WR                          n   69 | right  29% | median edge -10.8% (90% -14.6 to -5.3) | mean  -9.8%
+xFP under as BUY TE                          n   22 | right  50% | median edge  +0.1% (90% -9.5 to +10.5) | mean  +0.4%
+xFP over as SELL ALL                         n  247 | right  23% | median edge +11.1% (90% +9.0 to +12.3) | mean +14.5%
+xFP over as SELL QB                          n   29 | right  28% | median edge +11.1% (90% +5.3 to +17.1) | mean  +8.6%
+xFP over as SELL RB                          n   76 | right  25% | median edge +10.1% (90% +5.4 to +12.7) | mean +11.2%
+xFP over as SELL WR                          n  115 | right  23% | median edge +11.6% (90% +8.8 to +15.6) | mean +18.2%
+xFP over as SELL TE                          n   27 | right  19% | median edge  +9.2% (90% +3.7 to +15.8) | mean +14.3%
+Role under as BUY ALL                        n   59 | right  36% | median edge -10.1% (90% -15.0 to -4.3) | mean  -6.3%
+Role under as BUY RB                         n   13 | right  23% | median edge -16.2% (90% -18.6 to -0.2) | mean -12.0%
+Role under as BUY WR                         n   26 | right  27% | median edge -11.1% (90% -15.5 to -7.6) | mean -12.3%
+Role under as BUY TE                         n   20 | right  55% | median edge  +3.5% (90% -9.7 to +15.3) | mean  +5.1%
+Role over as SELL ALL                        n  283 | right  33% | median edge  +6.9% (90% +4.3 to +8.8) | mean  +8.3%
+Role over as SELL RB                         n   92 | right  28% | median edge  +6.7% (90% +3.7 to +10.9) | mean  +7.0%
+Role over as SELL WR                         n  161 | right  38% | median edge  +5.8% (90% +1.8 to +8.4) | mean  +9.5%
+Role over as SELL TE                         n   30 | right  23% | median edge  +8.5% (90% +4.9 to +14.4) | mean  +5.3%
+
+-- same metric, existing signals --
+AGE SELL NOW (all)                           n  166 | right  68% | median edge  -7.9% (90% -9.3 to -4.4) | mean  -9.9%
+AGE SELL WINDOW (all)                        n  109 | right  61% | median edge  -4.1% (90% -8.5 to -2.0) | mean  -9.4%
+R tag: Age cliff                             n  275 | right  65% | median edge  -6.1% (90% -8.5 to -4.0) | mean  -9.8%
+R tag: Older win-now gap                     n  659 | right  48% | median edge  +0.0% (90% -0.7 to +1.4) | mean  -0.4%
+R tag: Failed quality gate                   n  555 | right  64% | median edge  -6.3% (90% -7.5 to -4.4) | mean  -5.9%
+R tag: IR star dip                           n   42 | right  74% | median edge  +7.9% (90% +4.4 to +18.9) | mean +11.2%
+
+== E. Y2R (rookie season, O1 rule): n with odds 330, flagged low 11, high 7 ==
+Y2R priced LOW as BUY (vs all peers)         n   11 | right  64% | median edge  +7.7% (90% -1.9 to +18.3) | mean +15.4%
+Y2R priced HIGH as SELL (vs all peers)       n    7 | right  86% | median edge -11.0% (90% -15.0 to -0.3) | mean  -6.4%
+Y2R priced LOW vs same-year players          n    8 | right  62% | median edge +18.6% (90% -2.7 to +26.5) | mean +16.7%
+Y2R priced HIGH vs same-year players         n    4 | right 100% | median edge -32.7% (90% -50.2 to -16.3) | mean -32.6%
+  odds vs 12-month value change, Spearman within snapshot: mean +0.320 over 29 snapshots (86% positive)
+
+== E. Y2N (Year 2, end-of-rookie odds): n with odds 662, flagged low 24, high 17 ==
+Y2N priced LOW as BUY (vs all peers)         n   24 | right  58% | median edge  +4.7% (90% -2.2 to +9.1) | mean  +3.0%
+Y2N priced HIGH as SELL (vs all peers)       n   17 | right  29% | median edge +16.0% (90% +4.9 to +22.1) | mean +12.1%
+Y2N priced LOW vs same-year players          n   21 | right  52% | median edge  +3.3% (90% -4.1 to +9.4) | mean  +0.6%
+Y2N priced HIGH vs same-year players         n   10 | right  10% | median edge +17.0% (90% +14.2 to +25.0) | mean +16.1%
+  odds vs 12-month value change, Spearman within snapshot: mean +0.121 over 46 snapshots (57% positive)

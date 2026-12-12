@@ -1,0 +1,77 @@
+== 1-2. Rest-of-season points (A), clustered bootstrap; control bin needs 1+ (as run) vs 3+ unflagged players ==
+xFP ALL under ct1+     n 263 (191 player-seasons) | edge +0.88 PPG (clustered 90% +0.23 to +1.51) | flag's direction 60%
+xFP ALL under ct3+     n 132 (106 player-seasons) | edge +1.06 PPG (clustered 90% +0.23 to +1.90) | flag's direction 63%
+xFP ALL over ct1+      n 276 (208 player-seasons) | edge -0.94 PPG (clustered 90% -1.53 to -0.35) | flag's direction 59%
+xFP ALL over ct3+      n 126 (103 player-seasons) | edge -1.53 PPG (clustered 90% -2.28 to -0.75) | flag's direction 64%
+xFP QB under ct1+      n  77 ( 57 player-seasons) | edge +1.46 PPG (clustered 90% +0.29 to +2.64) | flag's direction 68%
+xFP QB under ct3+      n  18 ( 16 player-seasons) | edge +2.71 PPG (clustered 90% -0.00 to +5.16) | flag's direction 83%
+xFP QB over ct1+       n  21 ( 17 player-seasons) | edge +0.18 PPG (clustered 90% -2.10 to +2.45) | flag's direction 52%
+xFP QB over ct3+       n   6 (  6 player-seasons) | edge +0.15 PPG (clustered 90% -2.26 to +2.80) | flag's direction 50%
+xFP RB under ct1+      n  44 ( 32 player-seasons) | edge +0.08 PPG (clustered 90% -1.80 to +2.12) | flag's direction 52%
+xFP RB under ct3+      n  15 ( 14 player-seasons) | edge -0.23 PPG (clustered 90% -2.37 to +2.11) | flag's direction 47%
+xFP RB over ct1+       n  68 ( 49 player-seasons) | edge +1.14 PPG (clustered 90% -0.01 to +2.31) | flag's direction 41%
+xFP RB over ct3+       n  13 ( 10 player-seasons) | edge +2.04 PPG (clustered 90% +0.55 to +3.81) | flag's direction 31%
+xFP WR under ct1+      n 116 ( 83 player-seasons) | edge +0.94 PPG (clustered 90% +0.04 to +1.82) | flag's direction 59%
+xFP WR under ct3+      n  88 ( 66 player-seasons) | edge +0.99 PPG (clustered 90% +0.06 to +1.96) | flag's direction 60%
+xFP WR over ct1+       n 158 (117 player-seasons) | edge -1.87 PPG (clustered 90% -2.62 to -1.11) | flag's direction 65%
+xFP WR over ct3+       n  97 ( 78 player-seasons) | edge -1.99 PPG (clustered 90% -2.85 to -1.13) | flag's direction 69%
+xFP TE under ct1+      n  26 ( 19 player-seasons) | edge +0.28 PPG (clustered 90% -0.93 to +1.64) | flag's direction 58%
+xFP TE under ct3+      n  11 ( 10 player-seasons) | edge +0.67 PPG (clustered 90% -1.37 to +2.65) | flag's direction 73%
+xFP TE over ct1+       n  29 ( 25 player-seasons) | edge -1.51 PPG (clustered 90% -2.60 to -0.26) | flag's direction 72%
+xFP TE over ct3+       n  10 (  9 player-seasons) | edge -2.72 PPG (clustered 90% -4.42 to -1.16) | flag's direction 70%
+Role ALL under ct1+    n  87 ( 66 player-seasons) | edge +0.91 PPG (clustered 90% -0.07 to +1.83) | flag's direction 61%
+Role ALL under ct3+    n  46 ( 40 player-seasons) | edge +1.67 PPG (clustered 90% +0.76 to +2.65) | flag's direction 72%
+Role ALL over ct1+     n 204 (155 player-seasons) | edge -1.26 PPG (clustered 90% -1.98 to -0.57) | flag's direction 61%
+Role ALL over ct3+     n  66 ( 57 player-seasons) | edge -1.32 PPG (clustered 90% -2.48 to -0.10) | flag's direction 62%
+Role RB under ct1+     n  13 ( 11 player-seasons) | edge +1.83 PPG (clustered 90% -1.65 to +5.39) | flag's direction 62%
+Role RB under ct3+     n   2 (  2 player-seasons) | edge +2.82 PPG (clustered 90% +1.13 to +4.52) | flag's direction 100%
+Role RB over ct1+      n  62 ( 42 player-seasons) | edge -0.66 PPG (clustered 90% -2.05 to +0.74) | flag's direction 56%
+Role RB over ct3+      n  14 ( 12 player-seasons) | edge +0.20 PPG (clustered 90% -2.83 to +3.18) | flag's direction 43%
+Role WR under ct1+     n  43 ( 34 player-seasons) | edge -0.48 PPG (clustered 90% -1.70 to +0.72) | flag's direction 49%
+Role WR under ct3+     n  30 ( 26 player-seasons) | edge +0.97 PPG (clustered 90% -0.14 to +2.24) | flag's direction 63%
+Role WR over ct1+      n 118 ( 90 player-seasons) | edge -1.63 PPG (clustered 90% -2.53 to -0.74) | flag's direction 64%
+Role WR over ct3+      n  47 ( 41 player-seasons) | edge -1.79 PPG (clustered 90% -3.14 to -0.50) | flag's direction 66%
+Role TE under ct1+     n  31 ( 21 player-seasons) | edge +2.45 PPG (clustered 90% +1.29 to +3.52) | flag's direction 77%
+Role TE under ct3+     n  14 ( 12 player-seasons) | edge +3.01 PPG (clustered 90% +1.85 to +4.26) | flag's direction 86%
+Role TE over ct1+      n  24 ( 23 player-seasons) | edge -0.98 PPG (clustered 90% -2.23 to +0.34) | flag's direction 62%
+Role TE over ct3+      n   5 (  4 player-seasons) | edge -1.14 PPG (clustered 90% -2.05 to +0.23) | flag's direction 80%
+
+== 1. Dynasty value 12 months later (D / E / extra checks), clustered bootstrap ==
+xFP under as BUY                               n 222 rows, 144 player-seasons, 115 players | right  34% | median  -8.4% (clustered 90% -13.5 to -4.9)
+xFP over as SELL                               n 247 rows, 162 player-seasons, 121 players | right  23% | median +11.1% (clustered 90% +8.2 to +13.3)
+Role under as BUY                              n  59 rows,  44 player-seasons,  40 players | right  36% | median -10.1% (clustered 90% -15.5 to -1.4)
+Role over as SELL                              n 283 rows, 154 player-seasons,  87 players | right  33% | median  +6.9% (clustered 90% +3.7 to +9.5)
+AGE SELL NOW                                   n 166 rows,  71 player-seasons,  42 players | right  68% | median  -7.9% (clustered 90% -11.2 to -2.2)
+AGE SELL WINDOW                                n 109 rows,  50 player-seasons,  46 players | right  61% | median  -4.1% (clustered 90% -11.6 to -1.7)
+R tag: Age cliff                               n 275 rows, 119 player-seasons,  66 players | right  65% | median  -6.1% (clustered 90% -9.2 to -3.6)
+R tag: Older win-now gap                       n 659 rows, 341 player-seasons, 176 players | right  48% | median  +0.0% (clustered 90% -1.4 to +1.8)
+R tag: Failed quality gate                     n 555 rows, 338 player-seasons, 229 players | right  64% | median  -6.3% (clustered 90% -8.5 to -4.0)
+Y2R priced LOW                                 n  11 rows,   9 player-seasons,   9 players | right  64% | median  +7.7% (clustered 90% -2.6 to +33.5)
+Y2R priced HIGH                                n   7 rows,   7 player-seasons,   7 players | right  86% | median -11.0% (clustered 90% -15.0 to -0.3)
+
+== 4. Rebuilder BUY gate (Year 2 odds 50%+) vs HOLD peers, split by season ==
+rookie season: odds 50%+ (passes)              n  39 rows,  26 player-seasons,  26 players | right  79% | median  +9.0% (clustered 90% +4.6 to +17.2)
+rookie season: odds under 50% (kept out)       n 159 rows, 109 player-seasons, 109 players | right  54% | median  +1.6% (clustered 90% -1.9 to +4.9)
+Year 2: odds 50%+ (passes)                     n  57 rows,  29 player-seasons,  29 players | right  61% | median  +4.3% (clustered 90% -3.6 to +14.3)
+Year 2: odds under 50% (kept out)              n 247 rows, 116 player-seasons, 116 players | right  41% | median  -4.5% (clustered 90% -7.9 to +0.0)
+
+Y2R odds-minus-price gap Spearman (NaN dropped): +0.225, 21 of 28 positive (75%)
+
+== 3. Hit windows (12+ PPG season, 8+ games) and TE premium ==
+WR BUY, Years 1-3 (classes 2016-2023): 9 of 19 (47%) vs unflagged same early PPG 16 of 84 (19%)
+WR BUY, Years 1-4 (classes 2016-2022): 9 of 16 (56%) vs unflagged same early PPG 16 of 73 (22%)
+   hits added vs Years 1-3: Alec Pierce, Corey Davis
+WR BUY, career through 2025 (classes 2016-2023): 11 of 19 (58%) vs unflagged same early PPG 19 of 84 (23%)
+   hits added vs Years 1-3: Alec Pierce, Corey Davis
+Y2 JUMPED RB 1.0 PPR, Years 2-3: 10 of 13 (77%) vs other second-year RBs 30 of 76 (39%)
+Y2 JUMPED RB 1.0 PPR, career through 2025: 10 of 13 (77%) vs other second-year RBs 37 of 76 (49%)
+Y2 JUMPED WR 1.0 PPR, Years 2-3: 9 of 37 (24%) vs other second-year WRs 33 of 105 (31%)
+Y2 JUMPED WR 1.0 PPR, career through 2025: 12 of 37 (32%) vs other second-year WRs 36 of 105 (34%)
+Y2 JUMPED TE 1.0 PPR, Years 2-3: 1 of 10 (10%) vs other second-year TEs 6 of 50 (12%)
+   flagged hits: Tucker Kraft
+Y2 JUMPED TE 1.0 PPR, career through 2025: 2 of 10 (20%) vs other second-year TEs 11 of 50 (22%)
+   flagged hits: Tucker Kraft, Austin Hooper
+Y2 JUMPED TE 1.5 TEP, Years 2-3: 2 of 10 (20%) vs other second-year TEs 15 of 50 (30%)
+   flagged hits: Tucker Kraft, Austin Hooper
+Y2 JUMPED TE 1.5 TEP, career through 2025: 4 of 10 (40%) vs other second-year TEs 18 of 50 (36%)
+   flagged hits: Tucker Kraft, Cole Kmet, Austin Hooper, Tyler Higbee

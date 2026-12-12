@@ -1,0 +1,34 @@
+signal | as run | without short-list snapshots
+xFP under as BUY
+   as run:  right  34% | median  -8.4% (clustered 90% -13.5 to -4.9)
+   without: right  31% | median  -9.8% (clustered 90% -14.0 to -5.3)
+xFP over as SELL
+   as run:  right  23% | median +11.1% (clustered 90% +8.5 to +13.2)
+   without: right  24% | median +11.6% (clustered 90% +9.8 to +15.6)
+AGE SELL NOW
+   as run:  right  68% | median  -7.9% (clustered 90% -11.2 to -2.4)
+   without: right  67% | median  -7.1% (clustered 90% -13.0 to -1.7)
+AGE SELL WINDOW
+   as run:  right  61% | median  -4.1% (clustered 90% -11.6 to -1.7)
+   without: right  64% | median  -5.8% (clustered 90% -12.7 to -2.2)
+R tag: Age cliff
+   as run:  right  65% | median  -6.1% (clustered 90% -9.3 to -3.6)
+   without: right  64% | median  -6.1% (clustered 90% -11.2 to -3.5)
+R tag: Older win-now gap
+   as run:  right  48% | median  +0.0% (clustered 90% -1.7 to +1.8)
+   without: right  51% | median  -0.6% (clustered 90% -3.5 to +1.8)
+R tag: Failed quality gate
+   as run:  right  64% | median  -6.3% (clustered 90% -8.3 to -4.1)
+   without: right  65% | median  -7.1% (clustered 90% -9.1 to -4.4)
+Y2R priced LOW
+   as run:  right  64% | median  +7.7% (clustered 90% -2.6 to +33.5)
+   without: right  60% | median +10.3% (clustered 90% -2.6 to +33.5)
+Y2R priced HIGH
+   as run:  right  86% | median -11.0% (clustered 90% -15.0 to -0.3)
+   without: right  83% | median -11.7% (clustered 90% -25.8 to +11.3)
+Rebuilder BUY gate, Year 2 odds 50%+
+   as run:  right  69% | median  +6.3% (clustered 90% +2.6 to +12.4)
+   without: right  72% | median  +5.4% (clustered 90% +2.7 to +10.9)
+Rebuilder BUY gate, odds under 50% (kept out)
+   as run:  right  46% | median  -1.7% (clustered 90% -3.5 to +0.5)
+   without: right  46% | median  -2.5% (clustered 90% -4.3 to +0.5)
