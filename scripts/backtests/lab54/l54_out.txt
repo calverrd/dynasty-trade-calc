@@ -1,0 +1,17 @@
+LAB 54. QBs: settled classes 2011-2023 84 players (892 rows), classes 2024-2025 14
+STEP 0: 98 published QBs (classes 2011-2025, every v, now, now12, proj, gp): max |diff| 0.0 -> MATCH
+
+Season end, 20+ (n 84, hits 25): shipped 0.4742 -> 0.4521 (-0.0221; 90% -0.0397 to -0.0057), better in 8 of 13 classes; without the best class (2020) -0.0181
+  G2 walk-forward 2016-2023 -0.0209 | G3 16+ -0.0133 | G4 games 8 / 12 -0.0042 | G5 50%+ band: shipped said 63.4 did 55.6 (n 18), new said 61.8 did 57.1 (n 21)
+  per class: 2011:-0.0098 2012:-0.0652 2013:+0.0138 2014:+0.0084 2015:-0.0230 2016:+0.0327 2017:-0.0635 2018:-0.0465 2019:+0.0086 2020:-0.0743 2021:+0.0108 2022:-0.0693 2023:-0.0258
+  -> PASS (all met)
+
+Reported: AUC 0.806 -> 0.821; 6+ games (n 57) 0.660 -> 0.681; 6-10 games (n 18, 6 hit) said 15% -> 16%
+  0-10%: shipped n 31 said 4.1 did 6.5 | new n 32 said 4.0 did 3.1
+  10-25%: shipped n 10 said 15.7 did 10.0 | new n 10 said 17.8 did 20.0
+  25-50%: shipped n 25 said 38.7 did 48.0 | new n 21 said 38.5 did 47.6
+  50-100%: shipped n 18 said 63.4 did 55.6 | new n 21 said 61.8 did 57.1
+  biggest gains: Brock Purdy 2022 9->13% (hit); Deshaun Watson 2017 28->38% (hit); Jalen Hurts 2020 35->46% (hit); Nick Foles 2012 7->10% (hit); C.J. Stroud 2023 70->65% (miss); Russell Wilson 2012 45->52% (hit)
+  biggest losses: Jared Goff 2016 19->16% (hit); Geno Smith 2013 51->57% (miss); Blake Bortles 2014 50->46% (hit); Davis Mills 2021 32->36% (miss); Dak Prescott 2016 55->51% (hit); Daniel Jones 2019 55->58% (miss)
+
+2024-2025 classes, rookie-end odds (inputs only; outcomes need 2026-2027): Caleb Williams '24 71->67% (PPG 17.3, last 4 14.6); Jayden Daniels '24 82->85% (PPG 23.9, last 4 28.5); Drake Maye '24 49->46% (PPG 15.9, last 4 13.2); Michael Penix '24 10->11% (PPG 10.0, last 4 12.4); Bo Nix '24 63->68% (PPG 22.1, last 4 28.5); Jalen Milroe '25 4->4% (PPG -0.5, last 4 -0.5); Tyler Shough '25 24->28% (PPG 16.2, last 4 22.2); Jaxson Dart '25 49->49% (PPG 19.4, last 4 18.9); Cam Ward '25 63->65% (PPG 12.7, last 4 17.8); Spencer Rattler '24 12->12% (PPG 10.8, last 4 12.1); Dillon Gabriel '25 11->10% (PPG 9.3, last 4 10.6); Shedeur Sanders '25 14->12% (PPG 12.4, last 4 8.3); Riley Leonard '25 7->7% (PPG 7.0, last 4 8.7); Quinn Ewers '25 2->2% (PPG 9.8, last 4 9.8)

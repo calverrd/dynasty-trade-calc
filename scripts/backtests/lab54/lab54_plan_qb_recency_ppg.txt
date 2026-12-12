@@ -1,0 +1,37 @@
+LAB 54 PLAN: QB YEAR 2-3 ODDS WITH RECENCY-BLENDED PPG (Gemini's Q10). Written Sat Dec 12 2026, 12:45pm Central, before
+any run. Repo main ff937d5 (local). Spec from Gemini's Year 2-3 workshop (y2_deep_dive_for_gemini.zip), adjusted where noted.
+
+ALREADY SEEN, and why this lab is not new evidence: Gemini's workshop numbers for this exact input on these exact classes
+(20+ season end -0.0221, 97.5th -0.0024, 8 of 13 classes, walk-forward -0.0209). It was the best of 12 QB variants
+Gemini tried (about 50 across the four positions). So this run can only show that the result is real in our own code; a
+pass here is not a second sample. The first unseen sample is the 2024 class once 2026 is final (February, F6), and it
+has 6 QBs. That is enough to catch a disaster, not to confirm a gain. Said so the verdict is read that way.
+
+QUESTION. y2_model.py's QB odds use pdl + PPG + share of team games played (each x t, plus t, t^2; C 0.03). Does replacing
+PPG with 0.5 x season PPG + 0.5 x his last-4-games PPG improve them? A game counts when he threw a pass or ran (the
+model's own rule); last-4 = his last 4 such games within the first k team games; with 4 or fewer games it equals PPG.
+Scoring PPR + 2 x passing TDs, as the model.
+
+DATA. The frame y2_model.py builds, rebuilt here from the nflverse cache with seasons through 2025 (the same copy that
+reproduced the published file exactly for classes 2011-2025, plus last-4 sums taken from the same game list R).
+WINDOW. Settled classes 2011-2023 (84 QBs): every class the data supports. 2011 is the first class with prospect-model
+odds (predraft-qb.json starts there; F11 widens the prospect classes in February); 2024 needs 2026, 2025 needs 2027.
+Walk-forward scored 2016-2023 (each class from earlier classes only; 2016 is the first with five earlier classes).
+
+GRADING (log loss; held out by class; 5,000 class resamples, seed 54). One challenger, so the 95th percentile.
+  G1 season end (each QB's final row), 20+: challenger minus shipped < 0 with the 95th percentile below zero.
+  G2 walk-forward 2016-2023, season end, 20+: < 0.
+  G3 season end, 16+ (the starter line): <= 0.
+  G4 rows after team games 8 and 12, 20+, average of the two: <= 0.
+  G5 (added, house rule) season-end 50%+ band: said within 5 points of did, or no further off than shipped.
+  G6 (added; lab 51's lesson, where the gain sat in two classes): better in at least 7 of 13 classes, and still < 0
+     with the single most helpful class left out.
+  PASS = G1-G6. A pass goes to February's F6 list as a candidate beside the games-share cap test; nothing ships now.
+  Reported, not graded: AUC overall and for QBs with 6+ games, calibration bands, the 6-10 game group, per-class gains,
+  and the 2024-2025 classes' rookie-end odds under both (inputs only; their outcomes need 2026-2027).
+  Not tested here: y2_stage2.py starts from these odds (l0), so a ship would need its QB stage-2 fit rechecked.
+
+STEP 0 (stops the lab on a mismatch): the QB rows rebuilt from the frame with the shipped inputs reproduce the published
+file's QB now / now12 / proj / v for classes 2011-2025 (max |diff| 0.0), and the frame's games count equals the model's.
+
+One pass. No weight, window or setting changes after the run.
