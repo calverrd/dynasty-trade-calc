@@ -441,9 +441,9 @@
     const oddsCls = v => (v >= 50 ? 'text-emerald-700 dark:text-emerald-300' : v >= 25 ? 'text-amber-700 dark:text-amber-300' : 'text-rose-600 dark:text-rose-400');
     const C = {
       // phones: the odds column sits off-screen until you scroll sideways, so the headline odds repeat under the tier pill
-      tier: p => (PM[p.pos] ? tierPill(p.mtier) + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.round(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
+      tier: p => (PM[p.pos] ? tierPill(p.mtier) + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.floor(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
       odds: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-500 dark:text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
-        return `<div class="whitespace-nowrap"><span class="font-bold tabular-nums ${oddsCls(p.hit)}">${Math.round(p.hit)}%</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">${P.head}+</span>${p.second != null ? ` <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400 ml-1">${Math.round(p.second)}% ${P.second}+</span>` : ''}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}</div>${p.b2 != null ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Projected best two seasons, Years 1–3 (PPR PPG${p.pos === 'TE' ? ', TE +0.5 per catch' : ''}): how well it did is under Tier track records">Proj best 2 yrs <b class="tabular-nums text-slate-700 dark:text-slate-200">${p.b2.toFixed(1)}</b> PPG</div>` : ''}`; },
+        return `<div class="whitespace-nowrap"><span class="font-bold tabular-nums ${oddsCls(p.hit)}">${Math.floor(p.hit)}%</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">${P.head}+</span>${p.second != null ? ` <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400 ml-1">${Math.floor(p.second)}% ${P.second}+</span>` : ''}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}</div>${p.b2 != null ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Projected best two seasons, Years 1–3 (PPR PPG${p.pos === 'TE' ? ', TE +0.5 per catch' : ''}): how well it did is under Tier track records">Proj best 2 yrs <b class="tabular-nums text-slate-700 dark:text-slate-200">${p.b2.toFixed(1)}</b> PPG</div>` : ''}`; },
       pick: p => pickCell(p)
     };
     const byName = n => D.pros.find(p => p.n === n);
@@ -490,7 +490,7 @@
         if (dt) dt.outerHTML = detail(p);
       });
       const ep = st.edit && byName(st.edit), hint = tb.querySelector('[data-pk="hint"]');
-      if (ep && hint) hint.textContent = `${ep.dcCons ? `Consensus #${ep.dcCons}` : 'Not on the consensus board'} · now ${ep.mtier || 'no tier'}${ep.hit != null ? `, ${Math.round(ep.hit)}%` : ''}`;
+      if (ep && hint) hint.textContent = `${ep.dcCons ? `Consensus #${ep.dcCons}` : 'Not on the consensus board'} · now ${ep.mtier || 'no tier'}${ep.hit != null ? `, ${Math.floor(ep.hit)}%` : ''}`;
       syncResetAll(); renderTop();
     }
     function openEditor(n) {

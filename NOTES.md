@@ -333,7 +333,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     leagues' Brier skill up (today +5.6% overall against +15% without divisions) and no league worse.
   - J9. Already on How it works' list for Jan 11: next-draft pick aging; the rookie WR odds-riser card (fresh check).
   - J10. Fable brief 41 follow-ups (patch 124 did the wording). Team timeline (R41-01): re-grade with base season 2025
-    (Fable's tl41.py / tl41_teams.py, now in scripts/backtests/timeline/), and try to improve it: one flat ratio per
+    (Fable's tl41.py / tl41_teams.py, now in scripts/backtests/brief41/), and try to improve it: one flat ratio per
     position (it missed less than the age curve for single players on unseen seasons, 4.38 against 4.59) and a curve
     refit by the new script, each against the shipped curve, rule written first. Waivers "Strong role" (R41-02): the
     newcomer half carries most of it (+1.8 PPG against +0.7 for the jump); test the two halves as separate tags.
@@ -342,6 +342,17 @@ different filter, and it silently looks like a worse model rather than a wrong t
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
+    Fable R42-02 (brief 42): the committed dataset is not what build.py writes. With the aliases the rebuild gives
+    Marquise Brown a breakout age of 20.2 and early_declare 1 (two seasons), Will Fuller early_declare 1 (three), and
+    Olabisi Johnson early_declare 1 (three 6+ game seasons of four: the "3 or fewer seasons" rule misreads a short first
+    season; decide whether that rule should count seasons played at all). Before the rebuild commits: print every row
+    whose breakout_age or early_declare differs from the committed CSV, and stop unless the list is read and accepted.
+  - F8. Early declare for transfers (Fable R42-01): early_declare counts 6+ game seasons at one school (college_rows),
+    so 14 transfers read as early declares and one (Luke McCaffrey) the other way; 9 are 2025-2026 rows (Stribling,
+    pick 33, draft age 23.4, among them). Count college_seasons from career_rows when it returns rows. That input is
+    shown wrong, so it is fixed and the model regraded, not tested as a challenger; report every move. Then the
+    check_data watch list (15 names, patch 125) becomes a failure. Same pass: career_rows drops a season in which the
+    player was under 17.5 on Sep 1 (two namesake merges today, neither moving a breakout age yet).
   - F2. WR breakout form D (the number where there is one, a "no breakout found" flag, and a separate "no college data"
     flag). Pass, the builder's rule: 14+ each class held out with a range that clears zero, better walk-forward from
     2016, not worse at 12+. Also report the cutoff's own walk-forward result (+0.0110 worse than draft slot and early
@@ -482,6 +493,24 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Gemini's chip edge case: Profile Buckets' Draft class filter set to only the projected class read "Drafted
   2027–2026"; every year chip now reads "Projected 2027" there and "Drafted 2024" for one class (draftedChip /
   wrmRangeChip; tests/site/check_site.mjs opens the WR view and a tier popup filtered to the newest class).
+- **Fable brief 42: patches 119-124 reviewed (Dec 11, patch 125).** Fable read 119-121 and 124's report-card words
+  (the owner narrowed the brief for usage); R39-01 to -05 and -07 are fixed, R39-06 partly; R40-01's eleven breakout
+  ages and the regrade are right. Done here, no numbers changed: R42-03, the daily data check's two edges: the Weekly
+  Report rule wants an edition for this season only from Week 4 (build_report.py writes none before Week 3, so it went
+  red on good data each September), and from Week 2 every weekly file (ppg.json, Year 2-3 odds, projections, streamers)
+  must be for the stats file's season (a file left from last season passed the lag rule). R42-04: the weekly
+  projections' report-card word is "Mostly unseen seasons: one weight set after looking" (its own note says the QB
+  weight was set after looking at 2026); check_data.py holds a table of every line's word, so a change is deliberate.
+  R42-05: the no-percent line says "under 8 games in 2026 so far" (three such players are still playing), not "coming
+  off a missed season". R42-06: a prospect model's odds print floored everywhere they show as a whole percent
+  (Prospects, the Profile Buckets Models table, class chips, Compare bars and tiles, the share image and the Draft
+  Board rounded; the hub, chips and class lists floored, so half the model rows showed two numbers); bucket rates and
+  Year 2-3 odds keep rounding, each the same on every page. R42-07: scout_trade_values gets make_identity_maps.py (m3.py
+  loads a map no committed script wrote; the numbers don't use it) and a run order; the J10 folder name corrected.
+  R42-08 (a): another site's branded usage score was named as what the Usage Chart was chosen over (How it works and the
+  Usage Chart notes); now "a composite usage score" (no outside source named on the site, owner's rule); (b) and (c) are
+  data sources and citations, which the rule allows. R42-01 and R42-02 change model inputs, so they are February items
+  (F1, F8); check_data.py carries a watch note naming the 15 transfers until then.
 - **Fable brief 41: every forecast and whether it was graded (Dec 11, patch 124; owner's picks).** Fable's registry
   (registry41.csv, outside the repo): 45 forecasts; 24 graded on unseen data (15 re-runnable from the repo then), 7 only
   counts on the players the rule was chosen from, 2 with no method stated, 11 never, 1 logged only. Done here:
