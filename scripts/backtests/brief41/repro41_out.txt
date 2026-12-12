@@ -1,0 +1,22 @@
+(3) YEAR 2-3 ODDS: AUC of the end-of-rookie-year odds ('now', held out by class) against a hit in Year 2 or 3
+   WR all settled      n 315 hits 54 AUC 0.913   (file says n_train 315, hits 54; report card 0.91)
+   WR not thin         n 260 hits 54 AUC 0.890   (file says n_train 315, hits 54; report card 0.91)
+   WR played (gp > 0)  n 315 hits 54 AUC 0.913   (file says n_train 315, hits 54; report card 0.91)
+   RB all settled      n 222 hits 35 AUC 0.799   (file says n_train 222, hits 35; report card 0.79)
+   RB not thin         n 179 hits 32 AUC 0.771   (file says n_train 222, hits 35; report card 0.79)
+   RB played (gp > 0)  n 222 hits 35 AUC 0.799   (file says n_train 222, hits 35; report card 0.79)
+   TE all settled      n 118 hits 21 AUC 0.894   (file says n_train 118, hits 21; report card 0.89)
+   TE not thin         n  92 hits 21 AUC 0.855   (file says n_train 118, hits 21; report card 0.89)
+   TE played (gp > 0)  n 118 hits 21 AUC 0.894   (file says n_train 118, hits 21; report card 0.89)
+   QB all settled      n  84 hits 25 AUC 0.806   (file says n_train 84, hits 25; report card 0.8)
+   QB not thin         n  57 hits 25 AUC 0.660   (file says n_train 84, hits 25; report card 0.8)
+   QB played (gp > 0)  n  84 hits 25 AUC 0.806   (file says n_train 84, hits 25; report card 0.8)
+
+(4) ROOKIE TABS, re-counted from each page's DATA (classes with a settled tier; hit = green or yellow tier = a 12+ season)
+   WR page says: BUY 13 of 21 hit (62%; 33% at 14+); MISSED TIME Round 1-3 14%; baseline 25% Games 1-4
+   WR recount 2015-2024: BUY 13 of 21 (62%), 14+ 7 of 21 (33%); MISSED TIME Round 1-3 5 of 35 (14%); everyone who played 72 of 281 (26%)
+      BUY tags on players not yet settled: 3
+   RB page says: MISSED TIME Round 1-3: 37% hit 12+ and 11% 15+, 19 players; JUMPED (under 14 as a rookie, 20+ in Year 2): 11 of 14
+   RB recount: MISSED TIME Round 1-3 7 of 19 (37%), 15+ 2 of 19 (11%); JUMPED tag (2015-2023) 11 of 14 (79%); by the stated cut (u < 14, u2 >= 20, 1+ Year 2 game) 11 of 14 (79%)
+   TE page says: MISSED TIME Round 1-3: 0 of 13; JUMPED (under 6 as a rookie, 9+ in Year 2): 5 of 15   (TE tiers in DATA: ['g12', 'g14', 'g17', 'red'])
+   TE recount: MISSED TIME Round 1-3 0 of 13 (0%); JUMPED tag (2015-2023) 5 of 15 (33%); by the stated cut 5 of 15 (33%)

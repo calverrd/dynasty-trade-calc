@@ -1,0 +1,85 @@
+FABLE BRIEF 41, PART 2: RULES WRITTEN BEFORE THE FIRST RUN. Fri Dec 11 2026, 6:45pm Central. Repo main f7a3a1b.
+
+Already seen (no outcomes for either item): the code of renderTimeline / projWinNow / ageRet and usageMap / usageBadges;
+data/age-curves.json (the curve's numbers and its one-line recipe); the layout of data/stats/<season>.json.
+From earlier labs I know the next-season 12+ table's cells and the WR formula; I have never looked at next-season PPG
+ratios by age, or at what happens after a Role change or fluke tag.
+
+--------------------------------------------------------------------------------------------------------------------
+A. TEAM TIMELINE (League -> Team timeline; ageCurves.table: QB / RB / WR / TE by age from 21)
+What the page does: this season's FantasyCalc redraft value x curve[pos][floor(age)], once for next year and again (age + 1)
+for the year after; best lineup per team; only RANKS and change relative to the league are shown.
+Stand-in for redraft value: this season's PPG (PPR; nflverse weekly, regular season, 8+ games). Past redraft values are not
+kept anywhere I can reach. Said as a limit.
+
+A1. Player level. Rows: player-seasons t with 8+ games, in the position's top 24 QB / 36 RB / 48 WR / 18 TE by PPG that
+  season ("players a lineup would start"). Age = on Sep 1 of season t, floored (clamped to the table's ends).
+  Outcome ratio Y1 = next season's PPG if he played 8+ games, else 0, divided by this season's PPG. Y2 the same two
+  seasons on. Prediction: curve[age] (1 year), curve[age] x curve[age + 1] (2 years).
+  Seasons: the table says it was built on 2015-2024. So
+    - IN-SAMPLE: base seasons 2015-2023 (next season inside the window).
+    - HELD OUT: base seasons 2010-2013 (before the window) and base 2024 -> 2025 (after it). Reported apart and pooled.
+    - REBUILD: I try to rebuild the table from the one-line recipe (median ratio among 8+ game pairs x share with 8+
+      games next season, 3-year age windows, non-increasing after the peak, "starter-level PPG" tried as: the top-N set
+      above; 12+ PPG; 10+ PPG). If one version matches the shipped numbers within 0.02 at ages 23-31, I use it to
+      score every base season 2010-2024 with that season left out. If none matches I say so and rely on the
+      held-out seasons above.
+  Compared with: FLAT = one ratio per position (the mean Y of the other seasons); SAME = ratio 1.
+  Measures, by position and pooled:
+    calibration: mean predicted ratio against mean Y, in age bands (QB to 27, 28-32, 33+; RB to 24, 25-26, 27+;
+      WR to 25, 26-29, 30+; TE to 26, 27-30, 31+);
+    level: mean absolute error of predicted next PPG (PPG x ratio) against PPG x Y, curve vs FLAT vs SAME;
+    order (what the page shows): within each position and season, rank correlation of PPG x curve ratio with PPG x Y,
+      against the rank correlation of plain PPG with PPG x Y (FLAT and SAME give this same order). Difference, with a
+      90% range by resampling seasons (2,000 draws, seed 41).
+A2. Team level, made-up leagues (no league history reachable). For each base season: the top 30 QB / 60 RB / 72 WR / 24 TE
+  by PPG (8+ games) dealt to 12 teams, 200 leagues a season, two ways:
+    random   a random snake draft by PPG with noise (each pick: best available at a random needed position);
+    tilted   each team has an age taste (standard normal); each pick takes, among the 6 best available by PPG, the one
+             that best fits its taste (age z-score x taste), so leagues have old teams and young teams of like strength.
+  Lineup QB, 2 RB, 2 WR, TE, 2 FLEX (RB / WR / TE), superflex off. "Now" = best lineup on PPG. Timeline = best lineup on
+  PPG x curve (1 year; x both ratios for 2 years). Truth = best lineup of the SAME roster on next season's (and the
+  season after's) PPG, 0 for under 8 games.
+  Measure: rank correlation across the 12 teams of timeline order with truth, minus that of today's order with truth;
+  mean over leagues; 90% range by resampling base seasons. Held-out seasons and in-sample seasons apart.
+  Also the page's labels: teams whose rank changes by 3+ places from now to year 2 ("Aging" / "Window closing" one way,
+  "Getting better" / "Rising" the other): how often the truth moved the same way.
+VERDICT RULE (A)
+  KEEP    order: curve beats plain PPG at player level on held-out seasons with the range clearing zero, AND the tilted
+          team test is positive with the range clearing zero.
+  REWORD  the differences are positive but a range touches zero, or calibration is off by more than 0.10 in an age band
+          with 30+ held-out rows while the order still helps: say on the card what it can and can't do.
+  RETIRE  held out, the aged order is no better than today's order (difference <= 0) at both levels.
+No new curve is proposed unless this rule is met by a form written here first. None is written here.
+
+--------------------------------------------------------------------------------------------------------------------
+B. WAIVERS "Role change", "Box-score fluke?" and "1-game spike" (Scout -> Waivers; usageBadges)
+Data: the site's own data/stats/2016..2025.json. For each season and each week W = 4..13 (so four later weeks exist), every
+QB / RB / WR / TE is tagged from his games through W exactly as usageMap / usageBadges do:
+  active game = snaps > 0 or carries + targets + pass attempts > 0; last = his last 3 active games; prior = the games
+  before; "recent" = last game within 3 weeks of W; xFP rows = games with an xFP number.
+  Role change: recent, has xFP, xFP/G >= the pool's top-quarter cutoff at his position and >= 5, and (prior 2+ games:
+    snap share +10 points, or target share +5 points and 1.4x, or carries +4 a game and 1.4x; fewer prior games: 50%+
+    snaps).
+  Fluke: not a role change; PPR PPG >= xFP/G + 5 and >= 1.5 x xFP/G over the xFP games; 40%+ of points from TDs;
+    2+ xFP games = "fluke", 1 = "spike".
+  Points: standard PPR, 4-point passing TDs (the league scoring the page would use is not known for past seasons).
+The page judges within a league's FREE-AGENT pool. No past rosters, so two pools, both reported:
+  POOL A (main)  not in the top 30 QB / 60 RB / 72 WR / 24 TE by total PPR points through W (a 12-team league's rostered
+                 players, roughly);
+  POOL B         everyone.
+Outcome: PPR PPG over his active games in weeks W+1..W+4 (at least one game); the share with no game is reported too.
+Match: for each tagged player, the untagged players at his position in the same pool, season and week whose last-3 PPR
+  PPG is within 1.5 of his (the 5 nearest; at least 1). Difference = his next-4 PPG minus the mean of his matches.
+  Role change, second question: against untagged players who also clear the xFP bar (top quarter and 5+) but did not
+  jump, matched on last-3 xFP/G within 1.5. That asks whether the JUMP adds anything beyond the level.
+Each season is one cluster: mean difference per season, then the mean of seasons; 90% range by resampling the ten seasons
+(2,000 draws, seed 41); seasons with the sign counted.
+VERDICT RULE (B), per tag, POOL A
+  Role change  KEEP if tagged minus matched (same recent PPG) > 0, range clears zero, positive in 7+ of 10 seasons.
+               REWORD if positive but the range touches zero, or if it passes on PPG matches and fails the xFP-level
+               question (then it marks a good role, not a change). RETIRE if <= 0.
+  Fluke        KEEP if tagged minus matched < 0, range clears zero, negative in 7+ of 10 seasons. REWORD if negative
+               but the range touches zero. RETIRE if >= 0.
+  1-game spike reported with the same test; it shares the fluke's verdict unless the two disagree in sign.
+No thresholds are tuned. If a tag fails, I do not propose new cut lines.

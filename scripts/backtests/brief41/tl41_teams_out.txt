@@ -1,0 +1,32 @@
+TEAM LEVEL, made-up 12-team leagues (200 a season and mode). Rank correlation of team order with next-season truth:
+timeline order minus today's order (positive = aging the roster helps)
+
+  random: teams' value-weighted age differs by 0.92 years (sd) within a league; today's order alone 0.184, timeline 0.225
+    held out (base 2010-13, 2024)  1 year: -0.013 (-0.057 to +0.024), positive in 3 of 5 seasons | 2 years: -0.025 (-0.088 to +0.035), positive in 2 of 4 seasons
+    in-sample (base 2015-23)       1 year: +0.058 (+0.041 to +0.077), positive in 9 of 9 seasons | 2 years: +0.143 (+0.106 to +0.186), positive in 9 of 9 seasons
+    all 2010-2024                  1 year: +0.041 (+0.015 to +0.065), positive in 13 of 15 seasons | 2 years: +0.095 (+0.048 to +0.139), positive in 12 of 14 seasons
+    does an older team lose more ground? rank correlation of team age with (next-season points / this season's): -0.109
+
+  tilted: teams' value-weighted age differs by 2.63 years (sd) within a league; today's order alone 0.302, timeline 0.473
+    held out (base 2010-13, 2024)  1 year: +0.091 (-0.075 to +0.256), positive in 4 of 5 seasons | 2 years: +0.078 (-0.024 to +0.192), positive in 2 of 4 seasons
+    in-sample (base 2015-23)       1 year: +0.203 (+0.161 to +0.246), positive in 9 of 9 seasons | 2 years: +0.458 (+0.391 to +0.520), positive in 9 of 9 seasons
+    all 2010-2024                  1 year: +0.171 (+0.101 to +0.234), positive in 14 of 15 seasons | 2 years: +0.342 (+0.248 to +0.427), positive in 12 of 14 seasons
+    does an older team lose more ground? rank correlation of team age with (next-season points / this season's): -0.361
+
+THE PAGE'S LABELS (rank moves 3+ places from now to year 2 on the timeline), base 2010-2023, truth = year-2 rank minus today's rank
+  random  Aging / Window closing     8284 team-seasons (25%) | truth moved down for 70% | mean truth move +2.81 places
+  random  Getting better / Rising    8402 team-seasons (25%) | truth moved up for 72% | mean truth move -2.88 places
+  random  no label                  16914 team-seasons (50%) | truth moved down for 45% | mean truth move +0.05 places
+      held out 2010-13: labelled down, truth down 66% (unlabelled teams 44%) | labelled up, truth up 67% (unlabelled 46%)
+      in-sample 2015-23: labelled down, truth down 72% (unlabelled teams 44%) | labelled up, truth up 74% (unlabelled 44%)
+  tilted  Aging / Window closing     8951 team-seasons (27%) | truth moved down for 84% | mean truth move +3.83 places
+  tilted  Getting better / Rising    9217 team-seasons (27%) | truth moved up for 82% | mean truth move -3.78 places
+  tilted  no label                  15432 team-seasons (46%) | truth moved down for 43% | mean truth move +0.03 places
+      held out 2010-13: labelled down, truth down 72% (unlabelled teams 43%) | labelled up, truth up 70% (unlabelled 44%)
+      in-sample 2015-23: labelled down, truth down 89% (unlabelled teams 42%) | labelled up, truth up 88% (unlabelled 43%)
+
+LABELS AGAINST UNLABELLED TEAMS AT THE SAME RANK TODAY (added after the first run)
+  random  held out 2010-13: labelled down: truth down 66% against 62% for unlabelled teams at the same rank; mean move +2.40 against +2.03 places | labelled up: truth up 67% against 65% for unlabelled teams at the same rank; mean move -2.31 against -2.08 places
+  random  in-sample 2015-23: labelled down: truth down 72% against 60% for unlabelled teams at the same rank; mean move +2.99 against +1.79 places | labelled up: truth up 74% against 62% for unlabelled teams at the same rank; mean move -3.12 against -1.83 places
+  tilted  held out 2010-13: labelled down: truth down 72% against 56% for unlabelled teams at the same rank; mean move +2.82 against +1.36 places | labelled up: truth up 70% against 60% for unlabelled teams at the same rank; mean move -2.72 against -1.56 places
+  tilted  in-sample 2015-23: labelled down: truth down 89% against 51% for unlabelled teams at the same rank; mean move +4.26 against +0.82 places | labelled up: truth up 88% against 52% for unlabelled teams at the same rank; mean move -4.28 against -0.80 places

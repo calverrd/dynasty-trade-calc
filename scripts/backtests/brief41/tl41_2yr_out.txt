@@ -1,0 +1,16 @@
+TWO YEARS OUT: curve x curve said / happened (rows). The card prints each team's change relative to the league, so what matters is old against young.
+  held out, base 2010-2013
+    QB to 27: 0.65 / 0.72 (42) | 28-32: 0.46 / 0.84 (39) | 33+: 0.41 / 0.71 (15) | oldest band against youngest: said 0.63, happened 0.99; one year out said 0.79, happened 0.84
+    RB to 24: 0.57 / 0.53 (50) | 25-26: 0.48 / 0.68 (43) | 27+: 0.31 / 0.49 (51) | oldest band against youngest: said 0.55, happened 0.94; one year out said 0.75, happened 1.10
+    WR to 25: 0.66 / 0.76 (88) | 26-29: 0.55 / 0.68 (68) | 30+: 0.30 / 0.51 (36) | oldest band against youngest: said 0.46, happened 0.67; one year out said 0.69, happened 0.83
+    TE to 26: 0.65 / 0.70 (40) | 27-30: 0.48 / 0.63 (24) | 31+: 0.35 / 0.83 (8) | oldest band against youngest: said 0.54, happened 1.18; one year out said 0.73, happened 1.08
+  in-sample, base 2015-2022
+    QB to 27: 0.66 / 0.78 (87) | 28-32: 0.46 / 0.65 (53) | 33+: 0.35 / 0.57 (52) | oldest band against youngest: said 0.54, happened 0.73; one year out said 0.73, happened 0.87
+    RB to 24: 0.59 / 0.68 (146) | 25-26: 0.48 / 0.56 (70) | 27+: 0.31 / 0.36 (72) | oldest band against youngest: said 0.53, happened 0.53; one year out said 0.75, happened 0.74
+    WR to 25: 0.67 / 0.80 (197) | 26-29: 0.55 / 0.65 (140) | 30+: 0.30 / 0.35 (47) | oldest band against youngest: said 0.45, happened 0.43; one year out said 0.68, happened 0.67
+    TE to 26: 0.65 / 0.72 (75) | 27-30: 0.48 / 0.61 (41) | 31+: 0.35 / 0.46 (28) | oldest band against youngest: said 0.54, happened 0.64; one year out said 0.73, happened 0.73
+  all, base 2010-2023
+    QB to 27: 0.65 / 0.76 (154) | 28-32: 0.46 / 0.73 (107) | 33+: 0.37 / 0.60 (75) | oldest band against youngest: said 0.57, happened 0.79; one year out said 0.75, happened 0.87
+    RB to 24: 0.58 / 0.65 (226) | 25-26: 0.48 / 0.60 (128) | 27+: 0.31 / 0.40 (150) | oldest band against youngest: said 0.54, happened 0.62; one year out said 0.75, happened 0.84
+    WR to 25: 0.67 / 0.79 (331) | 26-29: 0.55 / 0.65 (240) | 30+: 0.30 / 0.42 (101) | oldest band against youngest: said 0.45, happened 0.53; one year out said 0.69, happened 0.77
+    TE to 26: 0.65 / 0.75 (133) | 27-30: 0.48 / 0.66 (77) | 31+: 0.35 / 0.54 (42) | oldest band against youngest: said 0.54, happened 0.72; one year out said 0.73, happened 0.83

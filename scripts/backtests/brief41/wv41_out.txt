@@ -1,0 +1,42 @@
+
+POOL A (main): players outside the top 30 QB / 60 RB / 72 WR / 24 TE by points to date
+  player-weeks 30564; tags: role change 3108, fluke 28, 1-game spike 56; a week's list averages 31.1 role changes, 0.3 flukes, 0.6 spikes
+  ROLE CHANGE against untagged players with the same last-3 PPG:
+    2774 tags, 2347 with a later game and a match | last 3: 6.9 PPG (matches 6.7) | next 4 weeks: 6.79 PPG against 5.66 | difference +1.12 (+0.92 to +1.33), above matches in 10 of 10 seasons | no game in the 4 weeks: 11% against 25%
+      QB: 332 tags, 177 with a later game and a match | last 3: 9.9 PPG (matches 9.6) | next 4 weeks: 11.17 PPG against 8.84 | difference +1.98 (-0.19 to +4.07), above matches in 8 of 10 seasons | no game in the 4 weeks: 33% against 49%
+      RB: 260 tags, 221 with a later game and a match | last 3: 6.5 PPG (matches 6.4) | next 4 weeks: 6.82 PPG against 5.62 | difference +1.45 (+0.61 to +2.29), above matches in 7 of 10 seasons | no game in the 4 weeks: 11% against 31%
+      WR: 1475 tags, 1307 with a later game and a match | last 3: 6.7 PPG (matches 6.6) | next 4 weeks: 6.63 PPG against 5.53 | difference +1.11 (+0.90 to +1.34), above matches in 10 of 10 seasons | no game in the 4 weeks: 8% against 20%
+      TE: 707 tags, 642 with a later game and a match | last 3: 6.4 PPG (matches 6.2) | next 4 weeks: 5.91 PPG against 5.08 | difference +0.87 (+0.52 to +1.26), above matches in 10 of 10 seasons | no game in the 4 weeks: 6% against 21%
+  ROLE CHANGE against untagged players who clear the same xFP bar but did not jump (matched on xFP/G):
+    2359 tags, 2066 with a later game and a match | last 3: 6.9 PPG (matches 6.3) | next 4 weeks: 6.41 PPG against 6.22 | difference +0.18 (-0.02 to +0.37), above matches in 6 of 10 seasons | no game in the 4 weeks: 9% against 17%
+      jumped (2+ earlier games): 1566 tags, 1418 with a later game and a match | last 3: 6.8 PPG (matches 6.7) | next 4 weeks: 6.34 PPG against 5.65 | difference +0.72 (+0.48 to +0.94), above matches in 9 of 10 seasons | no game in the 4 weeks: 6% against 24%
+      newcomer (under 2 earlier games, 50%+ snaps): 1208 tags, 929 with a later game and a match | last 3: 6.9 PPG (matches 6.8) | next 4 weeks: 7.49 PPG against 5.69 | difference +1.77 (+1.36 to +2.21), above matches in 10 of 10 seasons | no game in the 4 weeks: 17% against 25%
+  BOX-SCORE FLUKE? against untagged players with the same last-3 PPG:
+    21 tags, 12 with a later game and a match | last 3: 9.3 PPG (matches 9.0) | next 4 weeks: 3.33 PPG against 6.62 | difference -2.87 (-4.86 to -0.68), below matches in 7 of 9 seasons | no game in the 4 weeks: 0% against 53%
+  1-GAME SPIKE against untagged players with the same last-3 PPG:
+    37 tags, 17 with a later game and a match | last 3: 10.2 PPG (matches 9.8) | next 4 weeks: 3.26 PPG against 9.06 | difference -5.32 (-7.08 to -3.23), below matches in 7 of 8 seasons | no game in the 4 weeks: 41% against 50%
+    role: own last-3 PPG 7.9 -> next-4 PPG 7.4 (kept 93%); xFP/G 9.0 -> 7.7
+    fluke: own last-3 PPG 11.3 -> next-4 PPG 4.6 (kept 41%); xFP/G 5.2 -> 5.7
+    spike: own last-3 PPG 11.9 -> next-4 PPG 4.1 (kept 35%); xFP/G 4.6 -> 4.9
+    untagged with 8+ last-3 PPG: 9.7 -> 7.4 (kept 76%)
+
+POOL B: everyone
+  player-weeks 49164; tags: role change 4649, fluke 172, 1-game spike 70; a week's list averages 46.5 role changes, 1.7 flukes, 0.7 spikes
+  ROLE CHANGE against untagged players with the same last-3 PPG:
+    4066 tags, 3801 with a later game and a match | last 3: 13.7 PPG (matches 13.6) | next 4 weeks: 11.62 PPG against 11.50 | difference +0.12 (-0.13 to +0.38), above matches in 5 of 10 seasons | no game in the 4 weeks: 5% against 9%
+      QB: 275 tags, 250 with a later game and a match | last 3: 18.4 PPG (matches 18.3) | next 4 weeks: 16.67 PPG against 15.80 | difference +0.72 (-0.25 to +1.66), above matches in 7 of 10 seasons | no game in the 4 weeks: 9% against 5%
+      RB: 1241 tags, 1158 with a later game and a match | last 3: 15.3 PPG (matches 15.1) | next 4 weeks: 12.75 PPG against 12.84 | difference -0.10 (-0.56 to +0.33), above matches in 5 of 10 seasons | no game in the 4 weeks: 5% against 9%
+      WR: 1600 tags, 1493 with a later game and a match | last 3: 13.9 PPG (matches 13.8) | next 4 weeks: 11.58 PPG against 11.65 | difference -0.06 (-0.44 to +0.34), above matches in 4 of 10 seasons | no game in the 4 weeks: 6% against 8%
+      TE: 950 tags, 900 with a later game and a match | last 3: 10.2 PPG (matches 10.0) | next 4 weeks: 8.82 PPG against 8.36 | difference +0.48 (+0.00 to +0.94), above matches in 8 of 10 seasons | no game in the 4 weeks: 4% against 11%
+  ROLE CHANGE against untagged players who clear the same xFP bar but did not jump (matched on xFP/G):
+    3687 tags, 3450 with a later game and a match | last 3: 14.1 PPG (matches 14.2) | next 4 weeks: 11.45 PPG against 12.82 | difference -1.37 (-1.59 to -1.14), above matches in 0 of 10 seasons | no game in the 4 weeks: 6% against 5%
+      jumped (2+ earlier games): 2691 tags, 2574 with a later game and a match | last 3: 13.9 PPG (matches 13.8) | next 4 weeks: 11.25 PPG against 11.79 | difference -0.53 (-0.79 to -0.25), above matches in 2 of 10 seasons | no game in the 4 weeks: 3% against 10%
+      newcomer (under 2 earlier games, 50%+ snaps): 1375 tags, 1227 with a later game and a match | last 3: 13.4 PPG (matches 13.2) | next 4 weeks: 12.39 PPG against 10.90 | difference +1.49 (+1.09 to +1.88), above matches in 10 of 10 seasons | no game in the 4 weeks: 9% against 8%
+  BOX-SCORE FLUKE? against untagged players with the same last-3 PPG:
+    154 tags, 138 with a later game and a match | last 3: 14.9 PPG (matches 14.9) | next 4 weeks: 9.67 PPG against 12.28 | difference -2.41 (-3.47 to -1.13), below matches in 9 of 10 seasons | no game in the 4 weeks: 8% against 9%
+  1-GAME SPIKE against untagged players with the same last-3 PPG:
+    68 tags, 50 with a later game and a match | last 3: 12.7 PPG (matches 12.7) | next 4 weeks: 4.19 PPG against 12.39 | difference -8.06 (-9.32 to -6.81), below matches in 10 of 10 seasons | no game in the 4 weeks: 26% against 9%
+    role: own last-3 PPG 14.8 -> next-4 PPG 12.2 (kept 82%); xFP/G 14.8 -> 12.1
+    fluke: own last-3 PPG 16.2 -> next-4 PPG 10.3 (kept 63%); xFP/G 8.8 -> 10.1
+    spike: own last-3 PPG 13.1 -> next-4 PPG 4.4 (kept 33%); xFP/G 5.6 -> 5.3
+    untagged with 8+ last-3 PPG: 13.8 -> 12.4 (kept 90%)

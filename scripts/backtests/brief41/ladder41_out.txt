@@ -1,0 +1,13 @@
+PROJECTED BEST SEASON (best of Years 1-3, PPG), walk-forward: test classes 2019-2023, each from classes <= Y - 3
+  WR Games 1-4: 123 rookies; classes tested [2019, 2020, 2021, 2022, 2023] (past players [47, 67, 86, 113, 144])
+      ladder: MAE 3.16, RMSE 4.03, middle half holds 49% | 15-NN: MAE 3.36, RMSE 4.29, middle half holds 55% | class median: MAE 5.07, RMSE 6.16, middle half holds 42%
+  WR Games 1-8: 157 rookies; classes tested [2019, 2020, 2021, 2022, 2023] (past players [57, 87, 122, 156, 192])
+      ladder: MAE 2.89, RMSE 3.62, middle half holds 50% | 15-NN: MAE 3.12, RMSE 3.99, middle half holds 54% | class median: MAE 4.94, RMSE 6.14, middle half holds 48%
+  RB Games 1-4: 76 rookies; classes tested [2019, 2020, 2021, 2022, 2023] (past players [34, 53, 68, 83, 98])
+      ladder: MAE 3.49, RMSE 4.44, middle half holds 49% | 15-NN: MAE 3.56, RMSE 4.47, middle half holds 57% | class median: MAE 5.63, RMSE 6.56, middle half holds 41%
+  RB Games 1-8: 96 rookies; classes tested [2019, 2020, 2021, 2022, 2023] (past players [43, 64, 86, 104, 124])
+      ladder: MAE 3.25, RMSE 4.24, middle half holds 54% | 15-NN: MAE 3.41, RMSE 4.47, middle half holds 60% | class median: MAE 5.61, RMSE 6.42, middle half holds 43%
+  TE Games 1-4: 50 rookies; classes tested [2020, 2021, 2022, 2023] (past players [31, 41, 50, 61]); [(2019, 'skipped: under 30 past players')]
+      ladder: MAE 2.49, RMSE 3.49, middle half holds 48% | 15-NN: MAE 2.50, RMSE 3.55, middle half holds 66% | class median: MAE 3.84, RMSE 4.81, middle half holds 48%
+  TE Games 1-8: 59 rookies; classes tested [2020, 2021, 2022, 2023] (past players [38, 51, 62, 75]); [(2019, 'skipped: under 30 past players')]
+      ladder: MAE 2.58, RMSE 3.52, middle half holds 51% | 15-NN: MAE 2.30, RMSE 3.43, middle half holds 64% | class median: MAE 3.58, RMSE 4.53, middle half holds 69%
