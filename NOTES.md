@@ -298,6 +298,56 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 ## 8. Open items
 
+- **Dated test plan, January and February 2027 (written Dec 11 2026, owner: yes).** No model changes during the
+  fantasy playoffs. Every test below runs the house way (each class or season held out, 90% ranges by resampling, one
+  change at a time) and has its pass rule written here before the first run; what fails is logged under "Tried and
+  rejected" with its numbers, and the shipped version stays. Blend weights stay the owner's call (report, don't propose).
+  **January (after Week 18, once the season's stats are final):**
+  - J1. Sell table (SELL NOW / SELL WINDOW) cells refit with 2025 -> 2026 outcomes. The SELL rules don't change (owner).
+  - J2. WR next-year formula: `scripts/age/next_year_wr.py --write` with 2025 -> 2026 added. Then two tests (R39-05):
+    a tighter fit (L2, C below 1.0) and a shrink for seasons still in progress (11-12 games against the full seasons it
+    was fit on). Pass: log loss better with a range that clears zero, and the top band within 5 points of what happened
+    (85%+ said 91%, did 81%). If it passes, the 90%+ display cap comes off; if not, the cap stays.
+  - J3. Missed-season veterans (R39-02, under 8 games last season; now "no percent"): last full season's PPG plus a
+    missed-season flag. Pass: Brier skill over the flat base rate (15 of 73, 21%) with a range that clears zero, and
+    every 10-point bin within 5 points. Then the card shows a percent again; else the line stays without one.
+  - J4. RB and TE next-year: recheck the age table against a formula like the WR one (TE passed narrowly in Dec; Fable
+    advised waiting). Same pass rule as the WR rebuild.
+  - J5. Injury cutoffs, graded on the season's pred-log / signal-log snapshots: the redraft cut (rdv / RDV_MED 25%) that
+    separates season-ending injuries (Fable: maybe 42% of C:SELL injury players play again that season), and rbuy_ir's
+    horizon (6-month flip, where the ungated rule hit 86%, or 12-month hold, where the model gate helped). The horizon
+    is the owner's call once the numbers are in.
+  - J6. QB blend weight on the clean 2022-25 Sleeper archive (sbt_blend.py and the weight fit): report only; the shipped
+    0.60 against the live-scale range. Owner decides.
+  - J7. Betting-line step (top_down_blend_test, graded live since Week 13: 4.264 -> 4.247): move it into the live blend
+    for next season if it misses less in at least 4 of Weeks 13-17 and start / sit isn't worse; else it stays a
+    scorecard line.
+  - J8. Playoff odds with division seeding: pull the simulator out as a pure function, model division winners'
+    automatic bids (the division quotas and bracket already in LEAGUE_RULES), regrade with the playoff backtest. Pass: division
+    leagues' Brier skill up (today +5.6% overall against +15% without divisions) and no league worse.
+  - J9. Already on How it works' list for Jan 11: next-draft pick aging; the rookie WR odds-riser card (fresh check).
+  - J10. Whatever Fable brief 41 turns up (every forecast and whether it was graded; first the League team timeline
+    and the Waivers role-change / fluke tags), and the Day 3 RB card note parked until the season ends.
+  **February (the Feb 20 pre-draft rebuild):**
+  - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
+    check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
+  - F2. WR breakout form D (the number where there is one, a "no breakout found" flag, and a separate "no college data"
+    flag). Pass, the builder's rule: 14+ each class held out with a range that clears zero, better walk-forward from
+    2016, not worse at 12+. Also report the cutoff's own walk-forward result (+0.0110 worse than draft slot and early
+    declare alone at 14+) and decide whether the cutoff stays.
+  - F3. A 2009 start (PD_FIRST=2009, 65 more WRs, 14 more hits) against the current fit, graded on the recent classes
+    only (walk-forward 2016 on), rule as F2.
+  - F4. RB and TE transfers: the same check patch 121 ran for WR breakout age, on RB / TE college features (carry and
+    target shares, best and final seasons). Fix only inputs shown wrong; refit only if a fixed input changes odds.
+  - F5. R37-02: drop fullbacks from the RB frame and retest the no-forty flag (nf_d3); also whether its weight should
+    shrink now that skipping the forty is common (52% of the 2026 backs). Pass: brief 37's rule.
+  - F6. QB rookies with 6-10 games (20+ in Years 1-3: 6 of 18 did, priced near 15%): a late-season start input (started
+    any of his team's last 4-6 games) in y2_model.py. Pass: held-out log loss at 20+ better with a range that clears
+    zero; else the card note stays.
+  - F7. Young core on one clock: pick odds count a hit within about five seasons (build_pick_odds.py), Year 2-3 odds
+    two seasons, and Young core adds them in one count. Give Young core and the Trade Finder percentiles a Years 1-3
+    pick-hit rate; the Trade Chart's pick table keeps its own. A definition fix, checked against brief 41's horizons.
+
 - **Fable's round-4 same-player audit (Dec 10, patch 100).** Values matched on every page for seven assets in two
   leagues. Fixed: R19-01 the Year 2–3 odds carried the RBs' pre-draft odds from before the Dec 10 re-grade (the
   Prospect Models workflow now rebuilds data/rookie-y2.json whenever a predraft file changes; the Thursday projections
