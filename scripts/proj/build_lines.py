@@ -1,6 +1,6 @@
 """Write data/lines.json: this season's regular-season games with their betting lines (nflverse schedules).
 
-Used by Stats -> Schedule Edge for D/ST and K (Dec 2026, after Subvertadown's research on D/ST and kickers):
+Used by Stats -> Schedule Edge for D/ST and K (Dec 2026, from public research on D/ST and kickers):
   - games with a posted line use it (spread_line = expected home margin, total_line);
   - games without one use market ratings built from each team's last 6 posted lines (index.html).
 Usage: python scripts/proj/build_lines.py <raw dir with games.csv> data/lines.json
