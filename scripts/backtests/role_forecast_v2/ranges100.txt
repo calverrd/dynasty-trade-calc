@@ -1,0 +1,28 @@
+2016 3629
+2017 7318
+2018 10878
+2019 14486
+2020 18208
+2021 22288
+2022 26312
+2023 30347
+2024 34366
+2025 38423
+
+=== fit on earlier seasons only: n 34794 player-weeks, seasons 2017-2025 ===
+  RB  n   9902 | Brier skill vs base rates: v2 comps 9.9% · season-PPG comps 9.3% | v2 beats PPG comps in 6 of 9 seasons | halves v2 8.9% / 10.7%
+  WR  n  16222 | Brier skill vs base rates: v2 comps 9.7% · season-PPG comps 9.3% | v2 beats PPG comps in 7 of 9 seasons | halves v2 8.1% / 10.8%
+  TE  n   8670 | Brier skill vs base rates: v2 comps 10.0% · season-PPG comps 8.4% | v2 beats PPG comps in 7 of 9 seasons | halves v2 8.1% / 11.4%
+  all n  34794 | Brier skill vs base rates: v2 comps 9.8% · season-PPG comps 9.1% | v2 beats PPG comps in 8 of 9 seasons | halves v2 8.3% / 11.0%
+  calibration P(top 12), v2 comps: 0-10% said 2 got 3 (n 23861) | 10-20% said 14 got 14 (n 4061) | 20-30% said 24 got 24 (n 2553) | 30-40% said 34 got 36 (n 1620) | 40-50% said 44 got 43 (n 1104) | 50-60% said 54 got 58 (n 823) | 60-70% said 64 got 62 (n 432) | 70-80% said 74 got 70 (n 243) | 80-90% said 82 got 80 (n 97)  -> worst bin off by 4 pts
+  calibration P(top 24), v2 comps: 0-10% said 3 got 3 (n 15970) | 10-20% said 14 got 13 (n 5388) | 20-30% said 24 got 23 (n 3438) | 30-40% said 34 got 38 (n 2241) | 40-50% said 44 got 45 (n 2448) | 50-60% said 54 got 56 (n 1389) | 60-70% said 65 got 68 (n 1608) | 70-80% said 74 got 72 (n 1450) | 80-90% said 84 got 86 (n 677) | 90-100% said 91 got 82 (n 185)  -> worst bin off by 10 pts
+  calibration P(missed half), v2 comps: 0-10% said 7 got 12 (n 5821) | 10-20% said 14 got 15 (n 13944) | 20-30% said 24 got 23 (n 8798) | 30-40% said 34 got 35 (n 3452) | 40-50% said 44 got 42 (n 2048) | 50-60% said 53 got 49 (n 660) | 60-70% said 62 got 56 (n 71)  -> worst bin off by 5 pts
+
+=== fit on other seasons: n 38423 player-weeks, seasons 2016-2025 ===
+  RB  n  10947 | Brier skill vs base rates: v2 comps 10.3% · season-PPG comps 9.8% | v2 beats PPG comps in 8 of 10 seasons | halves v2 9.6% / 11.0%
+  WR  n  17929 | Brier skill vs base rates: v2 comps 9.6% · season-PPG comps 9.3% | v2 beats PPG comps in 6 of 10 seasons | halves v2 8.0% / 11.0%
+  TE  n   9547 | Brier skill vs base rates: v2 comps 10.6% · season-PPG comps 8.8% | v2 beats PPG comps in 9 of 10 seasons | halves v2 9.5% / 11.6%
+  all n  38423 | Brier skill vs base rates: v2 comps 10.1% · season-PPG comps 9.3% | v2 beats PPG comps in 8 of 10 seasons | halves v2 8.9% / 11.1%
+  calibration P(top 12), v2 comps: 0-10% said 2 got 2 (n 25868) | 10-20% said 14 got 15 (n 4751) | 20-30% said 24 got 24 (n 2889) | 30-40% said 34 got 31 (n 1973) | 40-50% said 44 got 44 (n 1046) | 50-60% said 54 got 54 (n 806) | 60-70% said 64 got 62 (n 486) | 70-80% said 74 got 75 (n 388) | 80-90% said 83 got 80 (n 216)  -> worst bin off by 3 pts
+  calibration P(top 24), v2 comps: 0-10% said 3 got 4 (n 18543) | 10-20% said 14 got 14 (n 5347) | 20-30% said 24 got 24 (n 2912) | 30-40% said 34 got 35 (n 2505) | 40-50% said 44 got 43 (n 2755) | 50-60% said 54 got 51 (n 1674) | 60-70% said 65 got 67 (n 1918) | 70-80% said 74 got 72 (n 1624) | 80-90% said 84 got 82 (n 840) | 90-100% said 92 got 90 (n 305)  -> worst bin off by 3 pts
+  calibration P(missed half), v2 comps: 0-10% said 7 got 11 (n 6165) | 10-20% said 14 got 14 (n 15199) | 20-30% said 24 got 24 (n 9364) | 30-40% said 34 got 32 (n 4282) | 40-50% said 44 got 40 (n 2362) | 50-60% said 53 got 49 (n 901) | 60-70% said 62 got 54 (n 150)  -> worst bin off by 8 pts

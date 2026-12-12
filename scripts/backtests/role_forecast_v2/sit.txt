@@ -1,0 +1,39 @@
+risers with play-by-play: 1116 {'RB': 366, 'TE': 280, 'WR': 470}
+
+PRIMARY: change in high-leverage share (thirds within position; median by third: {'bottom': 0.033, 'middle': 0.08, 'top': 0.14})
+  top third                          n  372 kept   42% · value 6w  +19% (n  82) 6m  +42% · beat peers 6w  70%
+  middle third                       n  371 kept   49% · value 6w  +29% (n  78) 6m  +69% · beat peers 6w  73%
+  bottom third                       n  373 kept   44% · value 6w  +16% (n  60) 6m  +19% · beat peers 6w  63%
+  2016-20 top third                  n  176 kept   39% · value 6w   n/a (n   0) 6m +482% · beat peers 6w nan%
+  2016-20 bottom third               n  191 kept   48% · value 6w   n/a (n   0) 6m  -44% · beat peers 6w nan%
+  2021-25 top third                  n  196 kept   45% · value 6w  +19% (n  82) 6m  +40% · beat peers 6w  70%
+  2021-25 bottom third               n  182 kept   41% · value 6w  +16% (n  60) 6m  +20% · beat peers 6w  63%
+  value 2020-22 top third            n  102 kept   41% · value 6w  +26% (n  28) 6m  +82% · beat peers 6w  75%
+  value 2020-22 bottom third         n  114 kept   41% · value 6w  +20% (n  19) 6m  +27% · beat peers 6w  63%
+  value 2023-25 top third            n  122 kept   50% · value 6w  +12% (n  54) 6m  +15% · beat peers 6w  67%
+  value 2023-25 bottom third         n  108 kept   39% · value 6w  +12% (n  41) 6m  +19% · beat peers 6w  63%
+  RB top third                       n  122 kept   46% · value 6w  +20% (n  34) 6m  +73% · beat peers 6w  68%
+  RB bottom third                    n  122 kept   49% · value 6w  +23% (n  18) 6m  +40% · beat peers 6w  72%
+  WR top third                       n  157 kept   40% · value 6w  +16% (n  43) 6m  +16% · beat peers 6w  70%
+  WR bottom third                    n  157 kept   39% · value 6w  +12% (n  36) 6m  +11% · beat peers 6w  61%
+  TE top third                       n   93 kept   38% · value 6w  +68% (n   5) 6m +273% · beat peers 6w  80%
+  TE bottom third                    n   94 kept   48% · value 6w  +18% (n   6) 6m  +13% · beat peers 6w  50%
+
+SECONDARY: high-leverage share minus overall share (thirds within position; median by third: {'bottom': -0.019, 'middle': 0.018, 'top': 0.049})
+  top third                          n  372 kept   40% · value 6w  +18% (n  75) 6m  +28% · beat peers 6w  64%
+  middle third                       n  371 kept   45% · value 6w  +23% (n  72) 6m  +52% · beat peers 6w  72%
+  bottom third                       n  373 kept   50% · value 6w  +27% (n  73) 6m  +74% · beat peers 6w  71%
+  2016-20 top third                  n  179 kept   32% · value 6w   n/a (n   0) 6m +111% · beat peers 6w nan%
+  2016-20 bottom third               n  190 kept   52% · value 6w   n/a (n   0) 6m   n/a · beat peers 6w nan%
+  2021-25 top third                  n  193 kept   48% · value 6w  +18% (n  75) 6m  +28% · beat peers 6w  64%
+  2021-25 bottom third               n  183 kept   47% · value 6w  +27% (n  73) 6m  +74% · beat peers 6w  71%
+  value 2020-22 top third            n  108 kept   47% · value 6w  +20% (n  28) 6m  +37% · beat peers 6w  68%
+  value 2020-22 bottom third         n  111 kept   36% · value 6w  +15% (n  23) 6m  +40% · beat peers 6w  65%
+  value 2023-25 top third            n  121 kept   48% · value 6w   +8% (n  47) 6m  +27% · beat peers 6w  62%
+  value 2023-25 bottom third         n   99 kept   60% · value 6w  +36% (n  50) 6m +137% · beat peers 6w  74%
+  RB top third                       n  122 kept   53% · value 6w  +20% (n  29) 6m  +37% · beat peers 6w  69%
+  RB bottom third                    n  122 kept   51% · value 6w  +26% (n  27) 6m  +97% · beat peers 6w  74%
+  WR top third                       n  157 kept   32% · value 6w  +16% (n  43) 6m  +19% · beat peers 6w  63%
+  WR bottom third                    n  157 kept   46% · value 6w  +36% (n  39) 6m  +84% · beat peers 6w  69%
+  TE top third                       n   93 kept   37% · value 6w   -8% (n   3) 6m +276% · beat peers 6w  33%
+  TE bottom third                    n   94 kept   57% · value 6w  +36% (n   7) 6m  +15% · beat peers 6w  71%

@@ -1,0 +1,43 @@
+major breakpoints (QB change, or a teammate at 8+ XFP in / out): run8 < 4 share {'RB': 0.567, 'TE': 0.412, 'WR': 0.732}
+
+ RB, fit on earlier seasons only: n 5189, 2017-2025 | fixed last 4: R2 0.4928, error 3.491 PPG
+   + season to date (control)       R2 0.5063 (+1.36 pts) error 3.446 (-0.045) | better in 8 of 9 seasons | halves error -0.031 / -0.055 | where the window differs (n 4609): error 3.449 vs 3.496
+   + since breakpoint (any)         R2 0.4962 (+0.35 pts) error 3.470 (-0.021) | better in 9 of 9 seasons | halves error -0.022 / -0.020 | where the window differs (n 4609): error 3.473 vs 3.496
+   + since major breakpoint         R2 0.4959 (+0.32 pts) error 3.477 (-0.014) | better in 6 of 9 seasons | halves error -0.013 / -0.014 | where the window differs (n 4528): error 3.472 vs 3.487
+   + placebo breakpoint             R2 0.4954 (+0.27 pts) error 3.475 (-0.015) | better in 7 of 9 seasons | halves error -0.031 / -0.005 | where the window differs (n 4528): error 3.469 vs 3.487
+   + season to date + major bp      R2 0.5068 (+1.41 pts) error 3.445 (-0.045) | better in 8 of 9 seasons | halves error -0.025 / -0.060 | where the window differs (n 4528): error 3.437 vs 3.487
+
+ RB, fit on other seasons: n 5707, 2016-2025 | fixed last 4: R2 0.4986, error 3.443 PPG
+   + season to date (control)       R2 0.5147 (+1.61 pts) error 3.393 (-0.050) | better in 9 of 10 seasons | halves error -0.049 / -0.051 | where the window differs (n 5065): error 3.397 vs 3.450
+   + since breakpoint (any)         R2 0.5033 (+0.48 pts) error 3.430 (-0.014) | better in 9 of 10 seasons | halves error -0.009 / -0.018 | where the window differs (n 5065): error 3.435 vs 3.450
+   + since major breakpoint         R2 0.5036 (+0.50 pts) error 3.431 (-0.012) | better in 6 of 10 seasons | halves error -0.015 / -0.010 | where the window differs (n 4974): error 3.428 vs 3.442
+   + placebo breakpoint             R2 0.5017 (+0.32 pts) error 3.433 (-0.011) | better in 8 of 10 seasons | halves error -0.016 / -0.006 | where the window differs (n 4974): error 3.429 vs 3.442
+   + season to date + major bp      R2 0.5172 (+1.86 pts) error 3.389 (-0.054) | better in 9 of 10 seasons | halves error -0.055 / -0.054 | where the window differs (n 4974): error 3.383 vs 3.442
+
+ WR, fit on earlier seasons only: n 8492, 2017-2025 | fixed last 4: R2 0.4967, error 3.259 PPG
+   + season to date (control)       R2 0.5217 (+2.50 pts) error 3.171 (-0.088) | better in 8 of 9 seasons | halves error -0.067 / -0.103 | where the window differs (n 7867): error 3.176 vs 3.261
+   + since breakpoint (any)         R2 0.4973 (+0.06 pts) error 3.259 (-0.001) | better in 4 of 9 seasons | halves error +0.002 / -0.003 | where the window differs (n 7867): error 3.260 vs 3.261
+   + since major breakpoint         R2 0.4965 (-0.02 pts) error 3.260 (+0.000) | better in 5 of 9 seasons | halves error +0.010 / -0.007 | where the window differs (n 7681): error 3.258 vs 3.259
+   + placebo breakpoint             R2 0.4966 (-0.01 pts) error 3.261 (+0.002) | better in 3 of 9 seasons | halves error +0.005 / -0.000 | where the window differs (n 7681): error 3.260 vs 3.259
+   + season to date + major bp      R2 0.5202 (+2.35 pts) error 3.175 (-0.085) | better in 8 of 9 seasons | halves error -0.059 / -0.103 | where the window differs (n 7681): error 3.177 vs 3.259
+
+ WR, fit on other seasons: n 9455, 2016-2025 | fixed last 4: R2 0.4965, error 3.239 PPG
+   + season to date (control)       R2 0.5237 (+2.73 pts) error 3.147 (-0.092) | better in 10 of 10 seasons | halves error -0.081 / -0.102 | where the window differs (n 8755): error 3.151 vs 3.241
+   + since breakpoint (any)         R2 0.4970 (+0.06 pts) error 3.237 (-0.002) | better in 6 of 10 seasons | halves error +0.000 / -0.005 | where the window differs (n 8755): error 3.239 vs 3.241
+   + since major breakpoint         R2 0.4980 (+0.15 pts) error 3.235 (-0.005) | better in 5 of 10 seasons | halves error -0.001 / -0.008 | where the window differs (n 8543): error 3.234 vs 3.239
+   + placebo breakpoint             R2 0.4969 (+0.05 pts) error 3.238 (-0.001) | better in 5 of 10 seasons | halves error +0.001 / -0.002 | where the window differs (n 8543): error 3.238 vs 3.239
+   + season to date + major bp      R2 0.5235 (+2.70 pts) error 3.148 (-0.091) | better in 10 of 10 seasons | halves error -0.080 / -0.101 | where the window differs (n 8543): error 3.152 vs 3.239
+
+ TE, fit on earlier seasons only: n 3585, 2018-2025 | fixed last 4: R2 0.4874, error 2.495 PPG
+   + season to date (control)       R2 0.4920 (+0.46 pts) error 2.473 (-0.021) | better in 6 of 8 seasons | halves error -0.035 / -0.014 | where the window differs (n 3121): error 2.475 vs 2.498
+   + since breakpoint (any)         R2 0.4882 (+0.07 pts) error 2.488 (-0.006) | better in 5 of 8 seasons | halves error -0.005 / -0.007 | where the window differs (n 3121): error 2.490 vs 2.498
+   + since major breakpoint         R2 0.4905 (+0.31 pts) error 2.491 (-0.003) | better in 4 of 8 seasons | halves error +0.009 / -0.010 | where the window differs (n 3038): error 2.491 vs 2.495
+   + placebo breakpoint             R2 0.4884 (+0.09 pts) error 2.486 (-0.008) | better in 5 of 8 seasons | halves error -0.007 / -0.009 | where the window differs (n 3038): error 2.488 vs 2.495
+   + season to date + major bp      R2 0.5044 (+1.70 pts) error 2.459 (-0.035) | better in 7 of 8 seasons | halves error -0.063 / -0.021 | where the window differs (n 3038): error 2.457 vs 2.495
+
+ TE, fit on other seasons: n 4404, 2016-2025 | fixed last 4: R2 0.4971, error 2.495 PPG
+   + season to date (control)       R2 0.5100 (+1.29 pts) error 2.461 (-0.034) | better in 8 of 10 seasons | halves error -0.055 / -0.017 | where the window differs (n 3826): error 2.471 vs 2.507
+   + since breakpoint (any)         R2 0.5001 (+0.30 pts) error 2.488 (-0.007) | better in 5 of 10 seasons | halves error -0.012 / -0.003 | where the window differs (n 3826): error 2.499 vs 2.507
+   + since major breakpoint         R2 0.5035 (+0.63 pts) error 2.483 (-0.012) | better in 6 of 10 seasons | halves error -0.021 / -0.005 | where the window differs (n 3731): error 2.496 vs 2.510
+   + placebo breakpoint             R2 0.5005 (+0.34 pts) error 2.488 (-0.008) | better in 4 of 10 seasons | halves error -0.005 / -0.010 | where the window differs (n 3731): error 2.502 vs 2.510
+   + season to date + major bp      R2 0.5092 (+1.21 pts) error 2.462 (-0.033) | better in 8 of 10 seasons | halves error -0.048 / -0.021 | where the window differs (n 3731): error 2.472 vs 2.510

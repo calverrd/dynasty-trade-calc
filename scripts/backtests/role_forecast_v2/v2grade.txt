@@ -1,0 +1,20 @@
+flags {'v1': 1200, 'v2': 1200} | v2 d at the cut (median of each week's last): 11.4
+overlap: 920 of 1200 (77%) flags on both lists
+  v1 list                      flags 1116 | next 2-3 games minus season PPG +0.61, beat own avg 54% (halves +0.49 / +0.74) | value 6w +19% (n 237) [2020-22 +20% (n 81), 2023-25 +17% (n 156)] 6m +40% (n 221) | beat peers 6w 67%
+  v2 list                      flags 1109 | next 2-3 games minus season PPG +0.18, beat own avg 50% (halves +0.26 / +0.10) | value 6w +20% (n 226) [2020-22 +16% (n 87), 2023-25 +26% (n 139)] 6m +44% (n 210) | beat peers 6w 68%
+Traceback (most recent call last):
+  File "/home/claude/v2/v2grade.py", line 76, in <module>
+    mv = M[(M.list == lab) & [((s, w, i) in ids) for s, w, i in zip(M.season, M.W, M.id)]]
+           ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/ops/common.py", line 85, in new_method
+    return method(self, other)
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/arraylike.py", line 72, in __and__
+    return self._logical_method(other, operator.and_)
+           ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/series.py", line 6746, in _logical_method
+    res_values = ops.logical_op(lvalues, rvalues, op)
+  File "/usr/local/lib/python3.13/site-packages/pandas/core/ops/array_ops.py", line 438, in logical_op
+    raise TypeError(
+    ...<5 lines>...
+    )
+TypeError: Logical ops (and, or, xor) between Pandas objects and dtype-less sequences (e.g. list, tuple) are no longer supported. Wrap the object in a Series, Index, or np.array before operating instead.
