@@ -1,0 +1,103 @@
+
+=== RULE: best completed season (as the site's table) ===  (714 drafted QB/RB/WR/TE, classes 2015-2023, seasons through 2025)
+
+SF Hit: Brier skill +0.265 (90% +0.234 to +0.300); groups outside their range: 0 of 8 -> pass
+  picks  1-4   n=36   said  83.1%  did  83.3%  range  72.2- 91.7%
+  picks  5-8   n=36   said  54.6%  did  52.8%  range  41.7- 69.4%
+  picks  9-12  n=36   said  53.9%  did  55.6%  range  41.7- 66.7%
+  picks 13-18  n=54   said  33.3%  did  33.3%  range  24.1- 44.4%
+  picks 19-24  n=54   said  27.7%  did  27.8%  range  18.5- 38.9%
+  picks 25-36  n=108  said  16.1%  did  15.7%  range  10.2- 22.2%
+  picks 37-48  n=108  said   6.2%  did   6.5%  range   2.8- 10.2%
+  picks 49-    n=282  said   4.7%  did   4.6%  range   2.8-  6.7%
+
+SF Starter or better: Brier skill +0.309 (90% +0.261 to +0.353); groups outside their range: 0 of 8 -> pass
+  picks  1-4   n=36   said  89.3%  did  88.9%  range  80.6- 97.2%
+  picks  5-8   n=36   said  70.9%  did  66.7%  range  58.3- 83.3%
+  picks  9-12  n=36   said  70.9%  did  75.0%  range  58.3- 83.3%
+  picks 13-18  n=54   said  55.3%  did  55.6%  range  44.4- 66.7%
+  picks 19-24  n=54   said  37.1%  did  37.0%  range  25.9- 48.1%
+  picks 25-36  n=108  said  25.0%  did  25.0%  range  18.5- 31.5%
+  picks 37-48  n=108  said  13.0%  did  13.0%  range   7.4- 18.5%
+  picks 49-    n=282  said   7.0%  did   7.1%  range   4.6-  9.6%
+1QB shift re-chosen per held-out class: [40, 40, 40, 40, 40, 40, 40, 40, 40] (shipped 40; 0 of 9 folds differ)
+
+1QB Hit: Brier skill +0.248 (90% +0.215 to +0.275); groups outside their range: 0 of 8 -> pass
+  picks  1-4   n=36   said  75.0%  did  75.0%  range  63.9- 86.1%
+  picks  5-8   n=36   said  60.9%  did  61.1%  range  47.2- 72.2%
+  picks  9-12  n=36   said  47.3%  did  47.2%  range  33.3- 61.1%
+  picks 13-18  n=54   said  40.9%  did  40.7%  range  29.6- 51.9%
+  picks 19-24  n=54   said  25.9%  did  25.9%  range  16.7- 35.2%
+  picks 25-36  n=108  said  15.1%  did  14.8%  range   9.3- 20.4%
+  picks 37-48  n=108  said   8.0%  did   8.3%  range   3.7- 13.0%
+  picks 49-    n=282  said   4.2%  did   4.3%  range   2.1-  6.4%
+
+1QB Starter or better: Brier skill +0.301 (90% +0.254 to +0.346); groups outside their range: 0 of 8 -> pass
+  picks  1-4   n=36   said  86.1%  did  86.1%  range  75.0- 94.4%
+  picks  5-8   n=36   said  75.0%  did  75.0%  range  63.9- 86.1%
+  picks  9-12  n=36   said  62.2%  did  61.1%  range  47.2- 75.0%
+  picks 13-18  n=54   said  60.2%  did  61.1%  range  48.1- 72.2%
+  picks 19-24  n=54   said  35.0%  did  35.2%  range  24.1- 46.3%
+  picks 25-36  n=108  said  25.0%  did  25.0%  range  18.5- 32.4%
+  picks 37-48  n=108  said  14.3%  did  13.9%  range   9.3- 20.4%
+  picks 49-    n=282  said   7.0%  did   7.1%  range   4.6-  9.9%
+
+VERDICT (rule): KEEP
+
+=== EXPLORATORY: best season within the first five ===  (714 drafted QB/RB/WR/TE, classes 2015-2023, seasons through 2025)
+
+SF Hit: Brier skill +0.262 (90% +0.230 to +0.297); groups outside their range: 0 of 8 -> pass
+  picks  1-4   n=36   said  80.3%  did  80.6%  range  69.4- 89.0%
+  picks  5-8   n=36   said  53.3%  did  52.8%  range  38.9- 66.7%
+  picks  9-12  n=36   said  52.0%  did  52.8%  range  38.9- 66.7%
+  picks 13-18  n=54   said  31.3%  did  31.5%  range  20.4- 42.6%
+  picks 19-24  n=54   said  27.6%  did  27.8%  range  18.5- 37.1%
+  picks 25-36  n=108  said  14.1%  did  13.9%  range   9.3- 20.4%
+  picks 37-48  n=108  said   6.2%  did   6.5%  range   2.8- 10.2%
+  picks 49-    n=282  said   4.3%  did   4.3%  range   2.5-  6.4%
+
+SF Starter or better: Brier skill +0.315 (90% +0.264 to +0.365); groups outside their range: 0 of 8 -> pass
+  picks  1-4   n=36   said  89.3%  did  88.9%  range  80.6- 97.2%
+  picks  5-8   n=36   said  70.9%  did  66.7%  range  58.3- 83.3%
+  picks  9-12  n=36   said  70.9%  did  75.0%  range  58.3- 83.3%
+  picks 13-18  n=54   said  51.8%  did  51.9%  range  40.7- 63.0%
+  picks 19-24  n=54   said  37.1%  did  37.0%  range  25.9- 48.1%
+  picks 25-36  n=108  said  24.1%  did  24.1%  range  17.6- 30.6%
+  picks 37-48  n=108  said   9.8%  did  10.2%  range   5.6- 14.8%
+  picks 49-    n=282  said   7.0%  did   7.1%  range   4.6-  9.6%
+1QB shift re-chosen per held-out class: [40, 40, 40, 40, 40, 40, 40, 40, 40] (shipped 40; 0 of 9 folds differ)
+
+1QB Hit: Brier skill +0.253 (90% +0.227 to +0.277); groups outside their range: 0 of 8 -> pass
+  picks  1-4   n=36   said  75.0%  did  75.0%  range  61.1- 86.1%
+  picks  5-8   n=36   said  60.9%  did  61.1%  range  47.2- 72.2%
+  picks  9-12  n=36   said  42.3%  did  41.7%  range  27.8- 55.6%
+  picks 13-18  n=54   said  38.8%  did  38.9%  range  27.8- 50.0%
+  picks 19-24  n=54   said  25.9%  did  25.9%  range  16.7- 35.2%
+  picks 25-36  n=108  said  12.9%  did  13.0%  range   7.4- 18.5%
+  picks 37-48  n=108  said   8.0%  did   8.3%  range   3.7- 13.0%
+  picks 49-    n=282  said   3.8%  did   3.9%  range   1.8-  5.7%
+
+1QB Starter or better: Brier skill +0.305 (90% +0.258 to +0.351); groups outside their range: 0 of 8 -> pass
+  picks  1-4   n=36   said  86.1%  did  86.1%  range  75.0- 94.4%
+  picks  5-8   n=36   said  75.0%  did  75.0%  range  63.9- 86.1%
+  picks  9-12  n=36   said  59.9%  did  58.3%  range  47.2- 72.2%
+  picks 13-18  n=54   said  58.3%  did  59.3%  range  48.1- 70.4%
+  picks 19-24  n=54   said  35.0%  did  35.2%  range  24.1- 46.3%
+  picks 25-36  n=108  said  24.1%  did  24.1%  range  17.6- 31.5%
+  picks 37-48  n=108  said  11.7%  did  12.0%  range   6.5- 16.7%
+  picks 49-    n=282  said   6.8%  did   6.7%  range   4.3-  9.2%
+
+exploratory, all four pass: True
+
+=== EXPLORATORY (a): walk-forward, best season in the first 3, classes 2018-2023 ===
+SF Hit: skill +0.265 (90% +0.230 to +0.302); groups outside: 0 of 8; said/did by group: 77/79, 36/50, 36/46, 27/25, 24/22, 13/11, 4/4, 3/4
+SF Starter or better: skill +0.304 (90% +0.221 to +0.370); groups outside: 0 of 8; said/did by group: 86/88, 57/67, 57/71, 49/44, 30/39, 19/21, 9/7, 5/7
+1QB shift chosen on earlier classes: [48, 40, 40, 40, 40, 40]
+1QB Hit: skill +0.242 (90% +0.227 to +0.258); groups outside: 0 of 8; said/did by group: 57/75, 42/58, 42/38, 33/25, 24/25, 12/11, 6/6, 3/4
+1QB Starter or better: skill +0.300 (90% +0.224 to +0.374); groups outside: 1 of 8; said/did by group: 65/88, 65/79, 58/50, 58/50, 27/39, 19/21, 11/8, 5/6
+
+=== EXPLORATORY (b): each class's groups against their own held-out range (rule outcome) ===
+SF Hit: 1 of 72 class-group cells outside their 90% range (1%; chance alone gives about 10%, a little less with small groups)
+SF Starter or better: 5 of 72 class-group cells outside their 90% range (7%; chance alone gives about 10%, a little less with small groups)
+1QB Hit: 3 of 72 class-group cells outside their 90% range (4%; chance alone gives about 10%, a little less with small groups)
+1QB Starter or better: 3 of 72 class-group cells outside their 90% range (4%; chance alone gives about 10%, a little less with small groups)
