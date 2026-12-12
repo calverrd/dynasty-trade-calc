@@ -17,7 +17,9 @@ on:
     branches: [main]
     # (Dec 11, patch 121) the dataset too: a hand fix to it (R40-01's transfers) regrades the same day. The dataset
     # workflow's own commits don't trigger this (a push made with the workflow token starts no workflow); it runs daily anyway.
-    paths: ["data/wr-board.json", "data/rb-board.json", "data/te-board.json", "data/qb-board.json", "data/rb-rs.csv", "data/qb-cs.csv", "data/predraft_dataset.csv"]
+    # (patch 122) and the three model scripts: a change to how they grade or count regrades the same day
+    paths: ["data/wr-board.json", "data/rb-board.json", "data/te-board.json", "data/qb-board.json", "data/rb-rs.csv", "data/qb-cs.csv", "data/predraft_dataset.csv",
+            "scripts/predraft/wr_model.py", "scripts/predraft/rbte_model.py", "scripts/predraft/qb_model.py"]
   workflow_dispatch:
     inputs:
       board_check:
