@@ -1,0 +1,68 @@
+LAB 53. 8+ game player-seasons, base 1999-2024: 9031; without a birth date (dropped): 0
+  example curve, base 2005 leave-one-out: flat QB 0.794, RB 0.731, WR 0.809, TE 0.801 | rebuilt RB [np.float64(0.851), np.float64(0.786), np.float64(0.767), np.float64(0.767), np.float64(0.757), np.float64(0.751), np.float64(0.711), np.float64(0.665), np.float64(0.634)]
+  example curve, base 2005 walk-forward: flat QB 0.752, RB 0.731, WR 0.837, TE 0.788 | rebuilt RB [np.float64(0.877), np.float64(0.868), np.float64(0.792), np.float64(0.792), np.float64(0.792), np.float64(0.792), np.float64(0.792), np.float64(0.792), np.float64(0.716)]
+  example curve, base 2020 leave-one-out: flat QB 0.792, RB 0.731, WR 0.810, TE 0.800 | rebuilt RB [np.float64(0.844), np.float64(0.795), np.float64(0.771), np.float64(0.77), np.float64(0.762), np.float64(0.755), np.float64(0.712), np.float64(0.663), np.float64(0.638)]
+  shipped RB [0.891, 0.814, 0.781, 0.732, 0.71, 0.69, 0.684, 0.567, 0.567]
+
+PLAYER LEVEL (top-N rows; leave-one-out F and R). Order = rank correlation with next-season PPG x ratio within position and season, minus plain PPG's.
+  held out from S (1999-2013, 2024): order S -0.007, R +0.003 (F = plain PPG within a position) | next-PPG error S 4.47, F 4.29, R 4.34, same as now 4.67 (2016 rows)
+  brief 41's set (2010-13, 2024): order S -0.034, R -0.017 (F = plain PPG within a position) | next-PPG error S 4.59, F 4.38, R 4.46, same as now 4.79 (630 rows)
+  all 1999-2024: order S -0.002, R +0.002 (F = plain PPG within a position) | next-PPG error S 4.45, F 4.31, R 4.35, same as now 4.70 (3276 rows)
+
+TEAM LEVEL, made-up 12-team leagues (200 per base season and mode). Rank correlation of team order with truth.
+Each curve minus today's order (P); then each challenger minus the shipped curve (S).
+
+  random: today's order alone 0.228 (1 year), 0.153 (2 years)
+    held out from S (1999-2013, 2024):
+      S - P   1 year +0.014 (-0.014 to +0.041; 2.5th -0.019), positive in 9 of 16 | 2 years +0.072 (+0.016 to +0.124; 2.5th +0.005), positive in 11 of 15
+      F - P   1 year -0.021 (-0.031 to -0.011; 2.5th -0.033), positive in 3 of 16 | 2 years -0.006 (-0.023 to +0.010; 2.5th -0.026), positive in 7 of 15
+      R - P   1 year +0.015 (-0.005 to +0.036; 2.5th -0.009), positive in 10 of 16 | 2 years +0.089 (+0.053 to +0.124; 2.5th +0.045), positive in 13 of 15
+      F - S   1 year -0.035 (-0.064 to -0.007; 2.5th -0.069), positive in 5 of 16 | 2 years -0.078 (-0.125 to -0.031; 2.5th -0.133), positive in 4 of 15
+      R - S   1 year +0.001 (-0.016 to +0.018; 2.5th -0.019), positive in 9 of 16 | 2 years +0.017 (-0.005 to +0.040; 2.5th -0.009), positive in 8 of 15
+    brief 41's set (2010-13, 2024):
+      S - P   1 year -0.013 (-0.055 to +0.031; 2.5th -0.065), positive in 2 of 5 | 2 years -0.021 (-0.126 to +0.043; 2.5th -0.131), positive in 3 of 4
+      F - P   1 year -0.024 (-0.038 to -0.011; 2.5th -0.040), positive in 0 of 5 | 2 years +0.000 (-0.032 to +0.033; 2.5th -0.037), positive in 2 of 4
+      R - P   1 year -0.009 (-0.033 to +0.011; 2.5th -0.038), positive in 3 of 5 | 2 years +0.033 (-0.009 to +0.071; 2.5th -0.012), positive in 3 of 4
+      F - S   1 year -0.011 (-0.058 to +0.035; 2.5th -0.068), positive in 3 of 5 | 2 years +0.022 (-0.030 to +0.073; 2.5th -0.034), positive in 2 of 4
+      R - S   1 year +0.003 (-0.025 to +0.034; 2.5th -0.030), positive in 3 of 5 | 2 years +0.054 (+0.013 to +0.112; 2.5th +0.011), positive in 4 of 4
+    all 1999-2024:
+      S - P   1 year +0.030 (+0.010 to +0.049; 2.5th +0.006), positive in 19 of 26 | 2 years +0.094 (+0.057 to +0.129; 2.5th +0.051), positive in 21 of 25
+      F - P   1 year -0.014 (-0.024 to -0.005; 2.5th -0.026), positive in 7 of 26 | 2 years -0.003 (-0.017 to +0.010; 2.5th -0.021), positive in 12 of 25
+      R - P   1 year +0.027 (+0.012 to +0.043; 2.5th +0.009), positive in 19 of 26 | 2 years +0.102 (+0.079 to +0.126; 2.5th +0.074), positive in 23 of 25
+      F - S   1 year -0.045 (-0.063 to -0.026; 2.5th -0.066), positive in 5 of 26 | 2 years -0.098 (-0.132 to -0.063; 2.5th -0.139), positive in 5 of 25
+      R - S   1 year -0.003 (-0.014 to +0.009; 2.5th -0.016), positive in 13 of 26 | 2 years +0.007 (-0.008 to +0.024; 2.5th -0.011), positive in 14 of 25
+    walk-forward F - S on S's held-out seasons from 2004 (11): 1 year -0.054 (-0.084 to -0.021; 2.5th -0.090), positive in 3 of 11 | 2 years -0.096 (-0.153 to -0.034; 2.5th -0.162), positive in 2 of 10
+    walk-forward R - S on S's held-out seasons from 2004 (11): 1 year -0.016 (-0.031 to +0.000; 2.5th -0.033), positive in 3 of 11 | 2 years -0.035 (-0.073 to +0.005; 2.5th -0.078), positive in 3 of 10
+
+  tilted: today's order alone 0.323 (1 year), 0.220 (2 years)
+    held out from S (1999-2013, 2024):
+      S - P   1 year +0.155 (+0.069 to +0.242; 2.5th +0.053), positive in 12 of 16 | 2 years +0.306 (+0.203 to +0.408; 2.5th +0.186), positive in 13 of 15
+      F - P   1 year -0.011 (-0.016 to -0.007; 2.5th -0.017), positive in 4 of 16 | 2 years -0.011 (-0.020 to -0.000; 2.5th -0.022), positive in 3 of 15
+      R - P   1 year +0.153 (+0.088 to +0.216; 2.5th +0.076), positive in 13 of 16 | 2 years +0.314 (+0.220 to +0.404; 2.5th +0.204), positive in 14 of 15
+      F - S   1 year -0.166 (-0.254 to -0.072; 2.5th -0.270), positive in 4 of 16 | 2 years -0.317 (-0.421 to -0.212; 2.5th -0.439), positive in 3 of 15
+      R - S   1 year -0.001 (-0.026 to +0.024; 2.5th -0.031), positive in 7 of 16 | 2 years +0.008 (-0.003 to +0.019; 2.5th -0.004), positive in 8 of 15
+    brief 41's set (2010-13, 2024):
+      S - P   1 year +0.102 (-0.073 to +0.277; 2.5th -0.101), positive in 4 of 5 | 2 years +0.068 (-0.016 to +0.161; 2.5th -0.025), positive in 3 of 4
+      F - P   1 year -0.009 (-0.018 to -0.001; 2.5th -0.021), positive in 2 of 5 | 2 years -0.009 (-0.032 to +0.026; 2.5th -0.033), positive in 1 of 4
+      R - P   1 year +0.103 (-0.027 to +0.232; 2.5th -0.051), positive in 4 of 5 | 2 years +0.094 (+0.012 to +0.180; 2.5th +0.010), positive in 4 of 4
+      F - S   1 year -0.111 (-0.289 to +0.066; 2.5th -0.326), positive in 1 of 5 | 2 years -0.077 (-0.184 to +0.024; 2.5th -0.187), positive in 2 of 4
+      R - S   1 year +0.002 (-0.047 to +0.045; 2.5th -0.060), positive in 3 of 5 | 2 years +0.026 (+0.013 to +0.040; 2.5th +0.013), positive in 4 of 4
+    all 1999-2024:
+      S - P   1 year +0.177 (+0.117 to +0.233; 2.5th +0.104), positive in 22 of 26 | 2 years +0.360 (+0.291 to +0.428; 2.5th +0.276), positive in 23 of 25
+      F - P   1 year -0.008 (-0.014 to -0.002; 2.5th -0.015), positive in 8 of 26 | 2 years -0.007 (-0.015 to +0.000; 2.5th -0.016), positive in 8 of 25
+      R - P   1 year +0.166 (+0.123 to +0.206; 2.5th +0.115), positive in 23 of 26 | 2 years +0.359 (+0.295 to +0.422; 2.5th +0.283), positive in 24 of 25
+      F - S   1 year -0.186 (-0.243 to -0.127; 2.5th -0.253), positive in 4 of 26 | 2 years -0.368 (-0.436 to -0.295; 2.5th -0.449), positive in 3 of 25
+      R - S   1 year -0.011 (-0.029 to +0.007; 2.5th -0.032), positive in 10 of 26 | 2 years -0.001 (-0.010 to +0.007; 2.5th -0.011), positive in 10 of 25
+    walk-forward F - S on S's held-out seasons from 2004 (11): 1 year -0.230 (-0.327 to -0.124; 2.5th -0.343), positive in 1 of 11 | 2 years -0.347 (-0.465 to -0.218; 2.5th -0.485), positive in 2 of 10
+    walk-forward R - S on S's held-out seasons from 2004 (11): 1 year -0.023 (-0.044 to -0.002; 2.5th -0.048), positive in 3 of 11 | 2 years -0.014 (-0.031 to +0.003; 2.5th -0.035), positive in 3 of 10
+
+DECISION RULE (S's held-out seasons 1999-2013 and 2024)
+  F: 1. tilted 1yr -0.166, 2.5th -0.269 NO | 2. random 1yr -0.035 NO | 3. tilted 2yr -0.317 NO | 4. walk-forward tilted 1yr -0.230 NO -> no
+  R: 1. tilted 1yr -0.001, 2.5th -0.031 NO | 2. random 1yr +0.001 ok | 3. tilted 2yr +0.008 ok | 4. walk-forward tilted 1yr -0.023 NO -> no
+  VERDICT: neither passes; S stays and January re-grades it with base 2025
+
+BADGES (rank moves 3+ places now -> year 2 under each curve), base seasons 1999-2023; truth = year-2 rank minus today's
+  random  held out from S (1999-2013): S: down 25% of teams, right 71% vs 60% same-rank unlabelled; up 26% of teams, right 71% vs 62% same-rank unlabelled | F: down 10% of teams, right 60% vs 59% same-rank unlabelled; up 8% of teams, right 61% vs 59% same-rank unlabelled | R: down 20% of teams, right 71% vs 59% same-rank unlabelled; up 20% of teams, right 70% vs 61% same-rank unlabelled
+  random  all 1999-2023: S: down 25% of teams, right 71% vs 60% same-rank unlabelled; up 25% of teams, right 72% vs 62% same-rank unlabelled | F: down 9% of teams, right 60% vs 59% same-rank unlabelled; up 7% of teams, right 61% vs 59% same-rank unlabelled | R: down 19% of teams, right 71% vs 59% same-rank unlabelled; up 19% of teams, right 71% vs 61% same-rank unlabelled
+  tilted  held out from S (1999-2013): S: down 27% of teams, right 83% vs 51% same-rank unlabelled; up 29% of teams, right 81% vs 54% same-rank unlabelled | F: down 5% of teams, right 56% vs 54% same-rank unlabelled; up 3% of teams, right 61% vs 59% same-rank unlabelled | R: down 25% of teams, right 83% vs 52% same-rank unlabelled; up 27% of teams, right 82% vs 54% same-rank unlabelled
+  tilted  all 1999-2023: S: down 27% of teams, right 85% vs 51% same-rank unlabelled; up 28% of teams, right 83% vs 53% same-rank unlabelled | F: down 4% of teams, right 57% vs 55% same-rank unlabelled; up 3% of teams, right 62% vs 59% same-rank unlabelled | R: down 25% of teams, right 85% vs 52% same-rank unlabelled; up 26% of teams, right 84% vs 54% same-rank unlabelled

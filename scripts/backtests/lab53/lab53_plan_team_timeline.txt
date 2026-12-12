@@ -1,0 +1,59 @@
+LAB 53 PLAN: J10 TEAM TIMELINE, TEAM-LEVEL CHECK OF THE AGE CURVE. Written Sat Dec 12 2026, 12:05pm Central, before
+any run. Repo main c2ebde8 (local). Spec from Gemini's Track 3 workshop, adjusted where noted. Builds on Fable's brief 41
+(scripts/backtests/brief41/: PREREGISTERED_brief41.txt, tl41.py, tl41_teams.py and their printouts, read before this).
+
+ALREADY SEEN (no outcome of anything new): brief 41's printouts; birth-date coverage (every 8+ game QB / RB / WR / TE
+checked in 1999, 2000, 2005, 2010, 2015 and 2025 has one in players.csv). Nothing run.
+
+QUESTION. League -> Team timeline ranks teams next year and the year after by this season's value x the age curve
+(data/age-curves.json ageCurves.table). Brief 41 found the curve did not beat plain PPG for single players on seasons it
+never saw, and helped team order in age-tilted made-up leagues with a range touching zero. J10 asks whether a simpler or
+refit curve does better, each against the shipped one. Stand-in for redraft value: this season's PPG, as brief 41.
+
+DATA. nflverse weekly stats in this workspace's cache (stats_1999.csv .. stats_2025.csv, regular season) and players.csv
+birth dates. Rows exactly as tl41.py: player-seasons with 8+ games; ratio Y1 = next season's PPG if he played 8+ games,
+else 0, over this season's PPG; Y2 the same two seasons on; age on Sep 1, floored.
+WINDOW. Base seasons 1999-2024 for one year (outcomes 2000-2025), 1999-2023 for two years: every season the cache holds.
+[Adjusted: brief 41 used 2010-2024 because its raw folder started in 2010; that is not a reason here.] Base 2025 is left
+out: its outcome season, 2026, is unfinished and is January's confirmation.
+  The shipped curve was built on nflverse 2015-2024, so it is compared only on base seasons it never saw: 1999-2013 and
+  2024 (16 seasons; 2014 is the edge and is left out of that comparison, as in brief 41). Brief 41's own held-out set
+  (2010-2013, 2024) is printed too.
+
+CURVES (each gives a 1-year ratio and a 2-year ratio by position and age)
+  S  shipped ageCurves.table; 2 years = curve[age] x curve[age + 1], as the page does.
+  F  flat: one ratio per position = mean Y1 (Y2 for two years) of the top-N rows (24 QB / 36 RB / 48 WR / 18 TE) in the
+     other base seasons.
+  R  rebuilt: tl41.py's build() recipe (median ratio among 8+ game pairs x share playing 8+ games next season, 3-year age
+     windows, non-increasing after the peak) with the "10+ PPG" reading of starter-level rows, fit on the other base
+     seasons. 10+ PPG is fixed here because it was the closest of brief 41's four readings to the shipped table (largest
+     gap 0.056). 2 years = R[age] x R[age + 1].
+  P  plain PPG (no aging): today's order.
+  Out-of-fold, two ways: (a) leave one base season out (the main view); (b) walk-forward, from base seasons whose
+  outcomes are all before the scored season (1 year: base <= s - 1; 2 years: base <= s - 2), scored from base 2004 on
+  so the first fit has five seasons. (a) lets base season s + 1, whose PPG is season s's truth, into the fit; (b) does not.
+
+TEAM LEVEL. tl41_teams.py's made-up leagues: per base season, the top 30 QB / 60 RB / 72 WR / 24 TE by PPG dealt to 12
+teams, 200 leagues per mode (random, tilted), seed 41; every curve is scored on the same leagues. Lineup QB, 2 RB, 2 WR,
+TE, 2 FLEX. Truth = the same roster's best lineup on next season's (season after's) PPG, 0 under 8 games.
+  Measure: rank correlation of a curve's team order with truth minus that of today's order (P); mean per season, then
+  over seasons; 90% range from 5,000 season resamples.
+  Badges: teams whose rank moves 3+ places from now to year 2 under each curve; how often truth moved the same way,
+  against unlabelled teams at the same rank today (brief 41's added check).
+PLAYER LEVEL (reported, not graded): tl41.py's order and mean-error tables for S, F, R on the new window.
+
+DECISION RULE (names J10's January candidate; nothing ships in the playoffs)
+  A challenger C (F or R) is the candidate to replace S if, on base seasons held out from S (1999-2013, 2024):
+    1. tilted, 1 year, C minus S: mean over seasons > 0, and the 2.5th percentile of 5,000 season resamples > 0
+       (two challengers, Bonferroni);
+    2. random, 1 year, C minus S >= 0;
+    3. tilted, 2 years, C minus S >= 0;
+    4. walk-forward (b), tilted, 1 year, C minus S > 0.
+  If both pass, the larger tilted 1-year gain. If neither passes, S stays and January re-grades it with base 2025.
+  Also reported for brief 41's KEEP / REWORD / RETIRE question: S, F and R each against P (tilted and random, 1 and
+  2 years) on S's held-out seasons, and the badge rates.
+
+STEP 0 (stops the lab on a mismatch): tl41.py then tl41_teams.py, unchanged, on the cache's 2010-2025 files, reproduce
+tl41_out.txt and tl41_teams_out.txt exactly.
+
+One pass. No curve, pool, league or reading changes after the run.
