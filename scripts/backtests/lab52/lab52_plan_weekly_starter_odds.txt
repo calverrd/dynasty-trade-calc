@@ -1,0 +1,50 @@
+LAB 52 PLAN: WEEKLY REPORT 5-WEEK STARTER ODDS WITH xFP INPUTS. Written Sat Dec 12 2026, 12:05pm Central, before any
+challenger run. Repo main c2ebde8 (local; origin a82b04a). Spec from Gemini's Track 3 workshop, adjusted where noted.
+
+ALREADY SEEN (no challenger outcome): starter_odds_role.py run unchanged at 12:02pm (shipped inputs only; it printed the
+NOTES numbers); an xFP coverage count by season (no xFP is missing in any data/stats file 2016-2026). Nothing else run.
+
+QUESTION. The Weekly Report gives each flagged mover the chance of a starter-level finish over the next 5 weeks (top 24
+RB / WR, top 12 TE, PPR PPG among players with 2+ games in those weeks). Today's inputs: x1 = Expect next minus this
+week's cut line, x2 = season PPG minus the cut line, and for TEs x6 = (role score now - 50) / 10. Season PPG carries
+touchdown luck. Do expected-points (xFP) inputs give better odds?
+
+ROWS. Exactly bt_odds.py's mover rows (starter_odds_role.py builds the same): recap weeks W = 5-13, movers with |change|
+>= 8, one name match on the team, 2+ games in W+1..W+5; outcome = his PPR PPG over those games >= the position's cut.
+WINDOW. Seasons 2016-2025, every season the site's stats files hold. Why not earlier: data/stats starts in 2016 (the
+build's first season with route data), and the role score and Expect next need its snap, target and air-yard shares and
+xFP; a 2013-2015 build would need the xFP files, which are not in this workspace (network is off here). 2026 is left
+out: unfinished (13 weeks played, so most of its 5-week outcomes don't exist yet), and it is January's confirmation season.
+Counts are printed in Step 0 (all-season rows should match write_column.py ODDS n: RB 2,178, WR 3,920, TE 1,670).
+
+INPUTS (per row, through week W; now cut = the position's cut on season PPG this week, as shipped)
+  season_xfp_pg = his xFP per game over his games through W (same games as season PPG)
+  xfp_now       = his last-3-games xFP per game, the mover's xfp_now (the role score's 'now' games)
+  td_luck       = season PPG - season_xfp_pg
+SHIPPED   RB / WR: x1, x2.  TE: x1, x2, x6.
+W1 (0 extra)  x1, season_xfp_pg - cut          (+ x6 for TE)
+W2 (0 extra)  xfp_now - cut, season_xfp_pg - cut (+ x6 for TE)
+W3 (+1)       x1, x2, td_luck                  (+ x6 for TE)
+Every fit as shipped: LogisticRegression(C = 1.0), inputs unscaled.
+
+GRADING, per position, Brier score. Gain = Brier(shipped) - Brier(challenger), mean over rows; positive = better.
+  G1 (main; CLAUDE.md rule 5, all ten seasons): each season 2016-2025 held out, both models fit on the other nine.
+     5,000 season resamples (seed 1212). Three challengers per position, Bonferroni: the 1.67th percentile of the
+     gain must be above zero (the same as the 98.33rd percentile of challenger minus shipped below zero).
+     [Adjusted from Gemini's spec, which put this bound on walk-forward 2019-2025 only: rule 5 asks for every season.]
+  G2 walk-forward 2019-2025 (each season fit on the seasons before it; 2019 is first so the first fit has three
+     seasons, as starter_odds_role.py): gain > 0 and the challenger better in at least 5 of the 7 seasons.
+  G3 bt_odds.py's own split (fit 2016-2021, test 2022-2025): gain > 0.
+  G4 calibration on G1's held-out predictions, bt_odds.py's bands (0-10, 10-25, 25-40, 40-60, 60-75, 75-90, 90-100%):
+     every band with 15+ rows has said within 8 points of did, or no further off than the shipped inputs' same band.
+  PASS = G1 and G2 and G3 and G4. A pass is a January candidate only: refit on all 2016-2025 movers, confirmed once on
+  2026 weeks 5-13 after the season is final (gain > 0, scored once). Nothing ships during the playoffs.
+  If two challengers pass at a position, the larger G1 gain is the candidate.
+  Reported, not graded: skill % (1 - Brier / no-skill Brier), the walk-forward bound, gains by season, log loss, W3's
+  td_luck coefficient (expected below zero), and the counts.
+
+STEP 0 (stops the lab on any mismatch): (a) starter_odds_role.py's printed line for each position, recomputed by the lab
+code from its own rows (split skill, walk-forward skill, 90% range, seasons better); (b) bt_odds.py's all-season refit
+equals write_column.py ODDS (b0 and weights to 4 decimals, n).
+
+One pass. No input, cut or setting changes after the run.
