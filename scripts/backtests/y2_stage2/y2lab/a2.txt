@@ -1,0 +1,49 @@
+== 5. Undrafted rookies (never scored by this model), classes 2011-2023 ==
+  WR: 145 undrafted rookies played 2+ games; 2 then hit in Year 2-3 (drafted hitters in the model: 54): Josh Gordon 2012 (22.5), Allen Hurns 2014 (15.0)
+  RB: 120 undrafted rookies played 2+ games; 2 then hit in Year 2-3 (drafted hitters in the model: 35): C.J. Anderson 2013 (15.1), Austin Ekeler 2017 (19.3)
+  TE: 68 undrafted rookies played 2+ games; 1 then hit in Year 2-3 (drafted hitters in the model: 21): Cameron Brate 2014 (13.3)
+
+== 6. Forward check: the 2024 class (never in any fit). Season-end 2024 odds vs what they did in Year 2 (2025). Year 3 is still being played. ==
+  WR: 30 rookies; hit in 2025: 0 (odds add up to 5.6 for Years 2-3 combined), AUC nan; starter in 2025: 1 (odds add up to 7.1), AUC 0.862
+      top 8 by odds: Malik Nabers 99% -> under 8 g, Brian Thomas 93% -> 9.9, Marvin Harrison Jr. 82% -> 10.7, Ladd McConkey 82% -> 11.3, Rome Odunze 60% -> 12.2, Xavier Worthy 48% -> 7.9, Xavier Legette 29% -> 6.0, Keon Coleman 13% -> 8.5
+      hit in 2025 with odds under 25%: none
+  RB: 16 rookies; hit in 2025: 0 (odds add up to 1.2 for Years 2-3 combined), AUC nan; starter in 2025: 1 (odds add up to 2.6), AUC 1.000
+      top 8 by odds: Bucky Irving 36% -> 13.8, Tyrone Tracy Jr. 16% -> 10.7, Ray Davis 9% -> 3.8, Jonathon Brooks 8% -> under 8 g, Isaac Guerendo 8% -> under 8 g, Trey Benson 7% -> under 8 g, Isaiah Davis 6% -> 4.5, Braelon Allen 5% -> under 8 g
+      hit in 2025 with odds under 25%: none
+  TE: 10 rookies; hit in 2025: 1 (odds add up to 1.9 for Years 2-3 combined), AUC 1.000; starter in 2025: 3 (odds add up to 2.6), AUC 0.905
+      top 8 by odds: Brock Bowers 97% -> 17.3, Ja'Tavion Sanders 29% -> 5.7, AJ Barner 21% -> 10.2, Theo Johnson 18% -> 10.0, Cade Stover 11% -> under 8 g, Tip Reiman 4% -> under 8 g, Ben Sinnott 3% -> 3.8, Erick All 3% -> under 8 g
+      hit in 2025 with odds under 25%: none
+
+== 7. Week-to-week stability (held-out classes) ==
+  WR: median weekly move 0.7 pts, 90th pct 5.2, max 29.0; moves of 25+ pts in one game: 1 of 3351 [('Kadarius Toney', 2021, 22.9, 51.9)]
+  RB: median weekly move 0.5 pts, 90th pct 2.9, max 20.6; moves of 25+ pts in one game: 0 of 2389 []
+  TE: median weekly move 0.8 pts, 90th pct 4.1, max 18.2; moves of 25+ pts in one game: 0 of 1200 []
+
+== 8. Hit odds capped at starter odds (a hit season is a starter season) ==
+  WR: 105 of 398 players show hit odds = starter odds (cap active on the last line); current class: 4
+  RB: 1 of 269 players show hit odds = starter odds (cap active on the last line); current class: 0
+  TE: 1 of 155 players show hit odds = starter odds (cap active on the last line); current class: 0
+
+== 9. Projected PPG (median best Year 2-3 season; 0 if never 8 games), held out, season end ==
+  WR: n 260; mean abs miss 3.42; actual above the projection 48% (a median should be ~50%); projection 0-1 PPG for 0 players, of whom 0 reached starter level
+      highest projections: [("Ja'Marr Chase", 2021, 20.7, 20.2), ('Puka Nacua', 2023, 20.4, 23.4), ('Jaylen Waddle', 2021, 20.3, 15.2), ('Amari Cooper', 2015, 20.1, 14.5), ('Garrett Wilson', 2022, 20.0, 14.8)]
+  RB: n 179; mean abs miss 4.33; actual above the projection 45% (a median should be ~50%); projection 0-1 PPG for 2 players, of whom 0 reached starter level
+      highest projections: [('Saquon Barkley', 2018, 31.6, 18.8), ('Ezekiel Elliott', 2016, 24.5, 21.9), ('Trent Richardson', 2012, 24.3, 9.1), ('Leonard Fournette', 2017, 20.7, 17.3), ('Christian McCaffrey', 2017, 19.0, 29.4)]
+  TE: n 92; mean abs miss 3.16; actual above the projection 52% (a median should be ~50%); projection 0-1 PPG for 0 players, of whom 0 reached starter level
+      highest projections: [('Kyle Pitts', 2021, 18.5, 9.6), ('Sam LaPorta', 2023, 15.4, 14.1), ('T.J. Hockenson', 2019, 14.4, 14.7), ('Evan Engram', 2017, 14.1, 16.4), ('Dalton Kincaid', 2023, 13.8, 12.1)]
+
+== 10. Season-end odds of 75%+ and what happened (held out) ==
+  WR: Puka Nacua 2023 97% -> 23.4, Ja'Marr Chase 2021 96% -> 20.2, Justin Jefferson 2020 95% -> 21.7, Odell Beckham Jr. 2014 95% -> 21.3, Jaylen Waddle 2021 95% -> 15.2, Amari Cooper 2015 94% -> 14.5, Justin Blackmon 2012 94% -> 0.0 MISS, Garrett Wilson 2022 94% -> 14.8, Kelvin Benjamin 2014 93% -> 12.3 MISS, Sammy Watkins 2014 92% -> 16.8, Mike Evans 2014 91% -> 19.0, A.J. Green 2011 90% -> 19.2, Michael Thomas 2016 89% -> 19.7, CeeDee Lamb 2020 84% -> 17.7, Chris Olave 2022 82% -> 14.5, Jerry Jeudy 2020 78% -> 13.6 MISS, Drake London 2022 77% -> 16.5, Tee Higgins 2020 77% -> 15.8, Julio Jones 2011 76% -> 16.4
+  RB: Saquon Barkley 2018 98% -> 18.8, Trent Richardson 2012 95% -> 9.1 MISS, Ezekiel Elliott 2016 94% -> 21.9, Leonard Fournette 2017 86% -> 17.3, Doug Martin 2012 83% -> 7.3 MISS, Najee Harris 2021 78% -> 13.3 MISS
+  TE: Kyle Pitts 2021 100% -> 9.6 MISS, Sam LaPorta 2023 91% -> 14.1, Evan Engram 2017 84% -> 16.4, Pat Freiermuth 2021 77% -> 12.0 MISS, Dalton Kincaid 2023 76% -> 12.1, Noah Fant 2019 76% -> 12.9
+
+== 11. Availability input before snap counts (2011-12): a game only counts as played with a target or carry ==
+  WR 2011-2012: n 45, mean share of games played 0.585, rookies under 50%: 38%
+  WR 2013-2023: n 270, mean share of games played 0.662, rookies under 50%: 27%
+  RB 2011-2012: n 36, mean share of games played 0.634, rookies under 50%: 36%
+  RB 2013-2023: n 186, mean share of games played 0.659, rookies under 50%: 32%
+
+== 12. Rookies who changed teams mid-season (weeks are read from the team he played for most) ==
+  WR: 1 of 398 scored rookies played for 2+ teams as rookies
+  RB: 1 of 269 scored rookies played for 2+ teams as rookies
+  TE: 0 of 173 scored rookies played for 2+ teams as rookies

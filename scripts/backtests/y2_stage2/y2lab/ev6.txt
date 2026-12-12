@@ -1,0 +1,19 @@
+== (1) After Year 2, players who did not hit in Year 2. Target: hit in Year 3 ==
+  WR: n 276, hit in Year 3: 15 | odds add up: site 30.1, fit on these players only 15.0 | within-class AUC 0.897 -> 0.916 | log loss 0.199 -> 0.162
+      by updated band: 0-10%: 6/235 | 10-25%: 4/27 | 25-50%: 5/13 | 50-100%: 0/1
+  RB: n 195, hit in Year 3: 8 | odds add up: site 24.3, fit on these players only 7.9 | within-class AUC 0.861 -> 0.898 | log loss 0.214 -> 0.138
+      by updated band: 0-10%: 4/172 | 10-25%: 4/20 | 25-50%: 0/3
+  TE: n 108, hit in Year 3: 11 | odds add up: site 14.5, fit on these players only 11.3 | within-class AUC 0.929 -> 0.929 | log loss 0.277 -> 0.252
+      by updated band: 0-10%: 1/78 | 10-25%: 3/14 | 25-50%: 7/13 | 50-100%: 0/3
+
+== (2) Clinching arithmetic: a season counts with 8+ games, on PPG over games played ==
+  Bucky Irving: 18.9 PPG in 11 games, mark 15: needs 7.9 PPG over 6 more games; already has 8 games, so sitting out the rest finishes him above the mark
+  Matthew Golden: 16.4 PPG in 11 games, mark 14: needs 8.7 PPG over 5 more games; already has 8 games, so sitting out the rest finishes him above the mark
+  Ashton Jeanty: 16.0 PPG in 12 games, mark 15: needs 12.6 PPG over 5 more games; already has 8 games, so sitting out the rest finishes him above the mark
+  Tetairoa McMillan: 14.9 PPG in 11 games, mark 14: needs 12.0 PPG over 5 more games; already has 8 games, so sitting out the rest finishes him above the mark
+  Marvin Harrison Jr.: 6.7 PPG in 8 games, mark 14: needs 25.7 PPG over 5 more games
+
+== (3) History: at the mark with 8+ games through Week 12 of Year 2 -> finished Year 2 at the mark ==
+  WR: 30 of 35 finished at the mark; of those 1.5+ PPG above it: 20 of 20
+  RB: 19 of 24 finished at the mark; of those 1.5+ PPG above it: 17 of 18
+  TE: 4 of 8 finished at the mark; of those 1.5+ PPG above it: 4 of 4

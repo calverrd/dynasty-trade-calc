@@ -1,0 +1,106 @@
+YEAR 2 STAGE 2: CHECK OF GEMINI'S REVIEW + JAN 11 NOTES (Dec 5, 2026). Nothing built.
+
+# Year 2 model, stage 2 (updating odds after the rookie season): redesign notes for Jan 11
+
+Status Dec 5: the ev5.py prototype is NOT to be built. Gemini's audit found four flaws; all four check out
+(`~/y2lab/ev6.py`, `ev6.txt`). `scripts/y2/y2_model.py` and `data/rookie-y2.json` stay as they are until Jan 11.
+
+## The four flaws (verified)
+
+1. **Clinching is under-priced.** A season counts with 8+ games on PPG over games played, so a player above the mark
+   with 8+ games has it unless his average falls. Prototype: Irving 76% (18.9 in 11 games; needs 7.9 over 6), Golden
+   56% (16.4 in 11; needs 8.7 over 5, plus all of Year 3), Jeanty 75%, McMillan 86 -> 85%. History, Year 2 through
+   Week 12 with 8+ games: 1.5+ PPG above the mark finished at the mark 41 of 42 times (WR 20/20, RB 17/18, TE 4/4);
+   anywhere at or above the mark 53 of 67. A linear logit on prior + PPG cannot express that.
+2. **Right after Year 2, the prototype's odds for players who missed are still too high** (WR 22.6 vs 15 actual, RB
+   13.7 vs 8 with ranking slightly worse, TE 14.2 vs 11 with log loss worse), because Stage A was fit on everyone.
+   A fit on those players only (prior + Year 2 PPG + Year 2 games / team games), held out by class:
+   WR 15.0 vs 15 (AUC 0.897 -> 0.916, log loss 0.199 -> 0.162), RB 7.9 vs 8 (0.861 -> 0.898, 0.214 -> 0.138),
+   TE 11.3 vs 11 (0.929 -> 0.929, 0.277 -> 0.252).
+   Note: my Dec 5 summary quoted 15.4 / 8.0 / 11.3 as "the updated odds"; those were the Year 3 Week 8 sums, not the
+   offseason ones.
+3. **During Year 3 the target is mostly arithmetic** (RB AUC 1.000 on 8 hits), and "1%" on a Year 3 player reads as a
+   career call when it means "1% to average 25.7 over the last 5 weeks" (Harrison). Retire the Y2-3 number once
+   Year 3 starts and move those players to a next-season / career read.
+4. **ev5 formula slips:** share of games used the calendar week, not team games, and /17 for 16-game seasons;
+   four rows per player at unscaled C = 0.3.
+
+## Design for Jan 11
+
+- Keep the frozen rookie-end `now` as its own field. Readers of it today (index.html `youngOdds`): the Rebuilder BUY
+  gate (`yo.odds >= 50`), Young Core expected hits, the young-player percentile, trade notes.
+  - Correction to one line of the review: the Dec 4 model gate was never backtested (the code comment says so; the
+    2020-25 backtest used the old bucket gate). It still must not change silently.
+  - The stale number is already inside those readers: Harrison (82%) passes the BUY gate and counts as 0.82 expected
+    hits in Young Core today. A wording patch does not change that. Decide on Jan 11 whether the gate should read
+    the updated field.
+- Post-Year-2 model fit only on players who missed in Year 2 (offseason and early Year 3).
+- In-season Year 2: split "finishes this season at the mark" (games banked, PPG margin, games left) from "hits in
+  Year 3", then combine. Team-game denominators; regularization scaled for repeated rows.
+- Cap projected PPG at the best season in the training data.
+- TE: C = 0.03 was a lean in ev2 (+1.4, 90% +0.4 to +2.6, but -1.1 at Game 4). Run it through the time-ordered test
+  before believing it. TE prospect odds for pick and the WR ladder stay on the list as small, unconfirmed.
+
+===== ev6.py =====
+"""Check of Gemini's two main points on ev5 (Dec 5). (1) Right after Year 2, among players who missed in Year 2: the
+Stage A odds vs a fit made only on those players. (2) In-season clinching: what a player at or above the mark with 8+
+games needs from here. Offline; nothing built for the site."""
+import numpy as np, pandas as pd, warnings
+warnings.filterwarnings('ignore')
+from sklearn.linear_model import LogisticRegression
+from lab import _pairs
+T = pd.read_pickle('T_update.pkl'); HIT = {'WR': 14, 'RB': 15, 'TE': 12}
+ll = lambda y, q: float(-np.mean(y * np.log(np.clip(q, 1e-4, 1 - 1e-4)) + (1 - y) * np.log(np.clip(1 - q, 1e-4, 1 - 1e-4))))
+def wauc(s, y, c):
+    num = den = 0
+    for cl in np.unique(c): a, b = _pairs(s[c == cl], y[c == cl]); num += a; den += b
+    return num / den if den else np.nan
+def loco(E, y, cols, C=0.3):
+    X = E[cols].astype(float).values; out = np.full(len(E), np.nan)
+    for c in np.unique(E.yr):
+        tr, te = (E.yr != c).values, (E.yr == c).values
+        mu, sd = X[tr].mean(0), X[tr].std(0) + 1e-9
+        out[te] = LogisticRegression(C=C, max_iter=4000).fit((X[tr] - mu) / sd, y[tr]).predict_proba((X[te] - mu) / sd)[:, 1]
+    return out
+print('== (1) After Year 2, players who did not hit in Year 2. Target: hit in Year 3 ==')
+for pos in ('WR', 'RB', 'TE'):
+    E = T[(T.pos == pos) & T.settled & (T.w == 18) & (T.hit2 == 0)].reset_index(drop=True); y = E.hit3.values; c = E.yr.values
+    E['tg'] = np.where(E.yr + 1 <= 2020, 16, 17); E['y2sh'] = E.y2n / E.tg
+    p = loco(E, y, ['l0', 'y2ppg', 'y2sh'])
+    print(f"  {pos}: n {len(E)}, hit in Year 3: {int(y.sum())} | odds add up: site {E.p0.sum():.1f}, fit on these players only {p.sum():.1f} | within-class AUC {wauc(E.p0.values, y, c):.3f} -> {wauc(p, y, c):.3f} | log loss {ll(y, E.p0.values):.3f} -> {ll(y, p):.3f}")
+    s = []
+    for lo, hi in [(0, 10), (10, 25), (25, 50), (50, 101)]:
+        b = E[(p * 100 >= lo) & (p * 100 < hi)]
+        if len(b): s.append(f"{lo}-{min(hi, 100)}%: {int(b.hit3.sum())}/{len(b)}")
+    print('      by updated band: ' + ' | '.join(s))
+print('\n== (2) Clinching arithmetic: a season counts with 8+ games, on PPG over games played ==')
+for n, pos, ppg, g, left in [('Bucky Irving', 'RB', 18.9, 11, 6), ('Matthew Golden', 'WR', 16.4, 11, 5), ('Ashton Jeanty', 'RB', 16.0, 12, 5), ('Tetairoa McMillan', 'WR', 14.9, 11, 5), ('Marvin Harrison Jr.', 'WR', 6.7, 8, 5)]:
+    need = (HIT[pos] * (g + left) - ppg * g) / left
+    print(f"  {n}: {ppg} PPG in {g} games, mark {HIT[pos]}: needs {need:.1f} PPG over {left} more games" + ('; already has 8 games, so sitting out the rest finishes him above the mark' if ppg >= HIT[pos] and g >= 8 else ''))
+# how often a player at the mark after 8+ games through week 12 finished the season at the mark (finished classes)
+print('\n== (3) History: at the mark with 8+ games through Week 12 of Year 2 -> finished Year 2 at the mark ==')
+for pos in ('WR', 'RB', 'TE'):
+    E = T[(T.pos == pos) & T.settled & (T.w == 12) & (T.g2 >= 8) & (T.ppg2 >= HIT[pos])]
+    E1 = E[E.ppg2 >= HIT[pos] + 1.5]
+    print(f"  {pos}: {int(E.hit2.sum())} of {len(E)} finished at the mark; of those 1.5+ PPG above it: {int(E1.hit2.sum())} of {len(E1)}")
+
+===== ev6.txt =====
+== (1) After Year 2, players who did not hit in Year 2. Target: hit in Year 3 ==
+  WR: n 276, hit in Year 3: 15 | odds add up: site 30.1, fit on these players only 15.0 | within-class AUC 0.897 -> 0.916 | log loss 0.199 -> 0.162
+      by updated band: 0-10%: 6/235 | 10-25%: 4/27 | 25-50%: 5/13 | 50-100%: 0/1
+  RB: n 195, hit in Year 3: 8 | odds add up: site 24.3, fit on these players only 7.9 | within-class AUC 0.861 -> 0.898 | log loss 0.214 -> 0.138
+      by updated band: 0-10%: 4/172 | 10-25%: 4/20 | 25-50%: 0/3
+  TE: n 108, hit in Year 3: 11 | odds add up: site 14.5, fit on these players only 11.3 | within-class AUC 0.929 -> 0.929 | log loss 0.277 -> 0.252
+      by updated band: 0-10%: 1/78 | 10-25%: 3/14 | 25-50%: 7/13 | 50-100%: 0/3
+
+== (2) Clinching arithmetic: a season counts with 8+ games, on PPG over games played ==
+  Bucky Irving: 18.9 PPG in 11 games, mark 15: needs 7.9 PPG over 6 more games; already has 8 games, so sitting out the rest finishes him above the mark
+  Matthew Golden: 16.4 PPG in 11 games, mark 14: needs 8.7 PPG over 5 more games; already has 8 games, so sitting out the rest finishes him above the mark
+  Ashton Jeanty: 16.0 PPG in 12 games, mark 15: needs 12.6 PPG over 5 more games; already has 8 games, so sitting out the rest finishes him above the mark
+  Tetairoa McMillan: 14.9 PPG in 11 games, mark 14: needs 12.0 PPG over 5 more games; already has 8 games, so sitting out the rest finishes him above the mark
+  Marvin Harrison Jr.: 6.7 PPG in 8 games, mark 14: needs 25.7 PPG over 5 more games
+
+== (3) History: at the mark with 8+ games through Week 12 of Year 2 -> finished Year 2 at the mark ==
+  WR: 30 of 35 finished at the mark; of those 1.5+ PPG above it: 20 of 20
+  RB: 19 of 24 finished at the mark; of those 1.5+ PPG above it: 17 of 18
+  TE: 4 of 8 finished at the mark; of those 1.5+ PPG above it: 4 of 4

@@ -1,0 +1,45 @@
+== (a) Time-ordered test: classes 2018-2023, each scored by fits that saw only earlier classes. Both models refit the same way ==
+  TE: 70 rookies, 12 hits | within-class AUC, site design -> candidate: g4 0.808 -> 0.827 (+1.9) | g8 0.844 -> 0.856 (+1.1) | g12 0.892 -> 0.883 (-0.9) | end 0.894 -> 0.894 (+0.0) | season-end log loss 0.376 -> 0.358
+  WR: 157 rookies, 29 hits | within-class AUC, site design -> candidate: g4 0.861 -> 0.867 (+0.6) | g8 0.907 -> 0.920 (+1.3) | g12 0.941 -> 0.946 (+0.6) | end 0.930 -> 0.938 (+0.8) | season-end log loss 0.256 -> 0.256
+  RB: 103 rookies, 17 hits | within-class AUC, site design -> candidate: g4 0.824 -> 0.833 (+0.9) | g8 0.855 -> 0.885 (+3.0) | g12 0.838 -> 0.848 (+1.0) | end 0.874 -> 0.878 (+0.4) | season-end log loss 0.348 -> 0.338
+
+== (b) TE: candidate held out by class ==
+  TE hit mark 12+ vs the site                    avg  +2.2 (90%  +0.5 to  +4.6; up in  97%) | g4  +5.3 g8  +2.2 g12  +1.8 end  +2.7 | 2011-17  +4.1 2018-23  +1.2 | log loss -0.024 PASS
+  starter mark 10+ at season end: within-class AUC 0.861 -> 0.874 (+1.3); hit odds above starter odds in the candidate: 0 rows (one fit, so none by construction)
+  calibration, season end, site     : 0-10%: 1/71 = 1% (avg 3%) | 10-25%: 5/19 = 26% (avg 17%) | 25-50%: 8/17 = 47% (avg 36%) | 50-75%: 3/5 = 60% (avg 57%) | 75-100%: 4/6 = 67% (avg 84%) | odds add up to 19.3 vs 21 hits | log loss 0.340 | Brier 0.1028
+  calibration, season end, candidate: 0-10%: 1/64 = 2% (avg 3%) | 10-25%: 5/26 = 19% (avg 17%) | 25-50%: 9/19 = 47% (avg 37%) | 50-75%: 4/6 = 67% (avg 63%) | 75-100%: 2/3 = 67% (avg 89%) | odds add up to 20.0 vs 21 hits | log loss 0.316 | Brier 0.0986
+  biggest moves at season end (site -> candidate, then what happened): Pat Freiermuth 2021 77->65% (miss 12.0); Cole Kmet 2020 51->40% (miss 10.1); David Njoku 2017 64->55% (miss 11.5); Greg Dulcich 2022 8->16% (miss 0.0); Eric Ebron 2014 38->46% (HIT 13.4); Daniel Bellinger 2022 8->14% (miss 4.5); Trey McBride 2022 16->22% (HIT 18.7); John Bates 2021 9->15% (miss 4.2); Noah Fant 2019 76->71% (HIT 12.9); Mychal Rivera 2013 36->32% (miss 10.2)
+  moves of 5+ points: 5 in the right direction, 3 in the wrong direction
+  projected PPG at season end (n 92): site mean abs miss 3.16, ladder median 3.18; highest projection: site 18.5, ladder 18.6; actual above projection: site 54%, ladder 58%
+
+== (b) WR: candidate held out by class ==
+  WR hit mark 14+ vs the site                    avg  +0.9 (90%  +0.1 to  +1.7; up in  97%) | g4  +2.0 g8  +1.4 g12  +0.6 end  +0.8 | 2011-17  +1.6 2018-23  +0.4 | log loss -0.012 
+  starter mark 12+ at season end: within-class AUC 0.936 -> 0.932 (-0.4); hit odds above starter odds in the candidate: 0 rows (one fit, so none by construction)
+  calibration, season end, site     : 0-10%: 8/207 = 4% (avg 2%) | 10-25%: 4/34 = 12% (avg 17%) | 25-50%: 13/32 = 41% (avg 35%) | 50-75%: 13/23 = 57% (avg 63%) | 75-100%: 16/19 = 84% (avg 89%) | odds add up to 52.8 vs 54 hits | log loss 0.273 | Brier 0.0834
+  calibration, season end, candidate: 0-10%: 5/203 = 2% (avg 3%) | 10-25%: 7/37 = 19% (avg 17%) | 25-50%: 10/34 = 29% (avg 36%) | 50-75%: 15/21 = 71% (avg 61%) | 75-100%: 17/20 = 85% (avg 88%) | odds add up to 54.1 vs 54 hits | log loss 0.262 | Brier 0.0802
+  biggest moves at season end (site -> candidate, then what happened): D.J. Moore 2018 44->60% (HIT 15.4); DeVonta Smith 2021 72->56% (HIT 15.1); John Brown 2014 48->34% (miss 13.8); Courtland Sutton 2018 34->48% (miss 13.9); Darnell Mooney 2020 44->34% (miss 12.9); Aaron Dobson 2013 22->33% (miss 0.0); Chase Claypool 2020 73->63% (miss 11.1); DeAndre Hopkins 2013 55->65% (HIT 20.7); Jaxon Smith-Njigba 2023 46->55% (HIT 21.2); Elijah Moore 2021 27->36% (miss 8.3)
+  moves of 5+ points: 17 in the right direction, 16 in the wrong direction
+  projected PPG at season end (n 260): site mean abs miss 3.42, ladder median 3.40; highest projection: site 20.7, ladder 20.2; actual above projection: site 48%, ladder 51%
+
+== (b) RB: candidate held out by class ==
+  RB hit mark 15+ vs the site                    avg  +0.7 (90%  -1.3 to  +2.8; up in  67%) | g4  -0.4 g8  +1.6 g12  +0.9 end  -0.3 | 2011-17  -0.5 2018-23  +1.9 | log loss -0.001 
+  starter mark 12+ at season end: within-class AUC 0.816 -> 0.816 (+0.0); hit odds above starter odds in the candidate: 0 rows (one fit, so none by construction)
+  calibration, season end, site     : 0-10%: 10/134 = 7% (avg 5%) | 10-25%: 4/45 = 9% (avg 15%) | 25-50%: 4/21 = 19% (avg 35%) | 50-75%: 14/16 = 88% (avg 60%) | 75-100%: 3/6 = 50% (avg 89%) | odds add up to 36.1 vs 35 hits | log loss 0.341 | Brier 0.0981
+  calibration, season end, candidate: 0-10%: 9/135 = 7% (avg 5%) | 10-25%: 2/45 = 4% (avg 17%) | 25-50%: 11/25 = 44% (avg 37%) | 50-75%: 9/10 = 90% (avg 60%) | 75-100%: 4/7 = 57% (avg 88%) | odds add up to 35.3 vs 35 hits | log loss 0.340 | Brier 0.0983
+  biggest moves at season end (site -> candidate, then what happened): Breece Hall 2022 68->47% (HIT 17.1); Elijah Mitchell 2021 49->34% (miss 4.3); De'Von Achane 2023 60->45% (HIT 20.2); Dalvin Cook 2017 51->36% (HIT 20.9); Christian McCaffrey 2017 70->80% (HIT 29.4); C.J. Prosise 2016 26->17% (miss 0.0); Melvin Gordon 2015 21->30% (HIT 19.3); Kerryon Johnson 2018 52->45% (miss 10.6); Rachaad White 2022 9->16% (HIT 15.8); Kareem Hunt 2017 52->46% (HIT 20.9)
+  moves of 5+ points: 11 in the right direction, 8 in the wrong direction
+  projected PPG at season end (n 179): site mean abs miss 4.33, ladder median 4.25; highest projection: site 31.6, ladder 26.0; actual above projection: site 45%, ladder 44%
+
+== (c) What would change on the page for the classes still in play (candidate fit on all finished classes) ==
+  TE 2026: 16 players; moves of 5+ points: 0; mean abs change 1.8 pts
+      Kenyon Sadiq 62->61% (pick 16, pre-draft 82%, 12g); Eli Raridon 33->31% (pick 95, pre-draft 17%, 10g); Nate Boerkircher 25->27% (pick 56, pre-draft 34%, 9g); Will Kacmarek 15->14% (pick 87, pre-draft 12%, 9g); Sam Roush 14->10% (pick 69, pre-draft 6%, 8g); Matthew Hibner 10->12% (pick 133, pre-draft 10%, 8g); Oscar Delp 9->11% (pick 73, pre-draft 24%, 8g); Josh Cuevas 7->8% (pick 173, pre-draft 7%, 9g); Bauer Sharp 5->6% (pick 185, pre-draft 6%, 9g)
+  TE 2025: 11 players; moves of 5+ points: 1; mean abs change 2.4 pts
+      Tyler Warren 94->91% (pick 14, pre-draft 85%, 17g); Colston Loveland 83->78% (pick 10, pre-draft 91%, 16g); Harold Fannin 77->71% (pick 67, pre-draft 27%, 16g); Mason Taylor 47->46% (pick 42, pre-draft 46%, 13g); Oronde Gadsden II 34->32% (pick 165, pre-draft 7%, 15g); Gunnar Helm 33->31% (pick 120, pre-draft 12%, 16g); Elijah Arroyo 14->16% (pick 50, pre-draft 38%, 13g); Terrance Ferguson 10->13% (pick 46, pre-draft 42%, 11g); Mitchell Evans 10->12% (pick 163, pre-draft 7%, 14g)
+  TE 2024: 10 players; moves of 5+ points: 0; mean abs change 1.5 pts
+      Brock Bowers 97->95% (pick 13, pre-draft 86%, 17g); Ja'Tavion Sanders 29->29% (pick 101, pre-draft 16%, 15g); AJ Barner 21->22% (pick 121, pre-draft 12%, 15g); Theo Johnson 18->21% (pick 107, pre-draft 15%, 11g); Cade Stover 11->13% (pick 123, pre-draft 12%, 14g); Ben Sinnott 3->5% (pick 53, pre-draft 37%, 7g); Erick All 3->5% (pick 115, pre-draft 13%, 8g); Tip Reiman 4->3% (pick 82, pre-draft 2%, 8g); Jaheim Bell 0->1% (pick 231, pre-draft 4%, 4g)
+  WR 2026: 26 players; moves of 5+ points: 1; mean abs change 1.6 pts
+      Carnell Tate 75->71% (pick 4, pre-draft 63%, 9g); KC Concepcion 64->69% (pick 24, pre-draft 54%, 11g); Makai Lemon 50->51% (pick 20, pre-draft 43%, 11g); Denzel Boston 47->44% (pick 39, pre-draft 23%, 10g); Antonio Williams 38->37% (pick 71, pre-draft 18%, 11g); Germie Bernard 36->34% (pick 47, pre-draft 20%, 10g); Malachi Fields 31->29% (pick 74, pre-draft 16%, 11g); Caleb Douglas 29->26% (pick 75, pre-draft 14%, 8g); Jordyn Tyson 12->16% (pick 8, pre-draft 70%, 4g)
+  WR 2025: 27 players; moves of 5+ points: 0; mean abs change 1.0 pts
+      Tetairoa McMillan 86->82% (pick 8, pre-draft 52%, 17g); Emeka Egbuka 81->83% (pick 19, pre-draft 62%, 17g); Luther Burden 18->23% (pick 39, pre-draft 43%, 15g); Elic Ayomanor 21->19% (pick 136, pre-draft 6%, 16g); Jayden Higgins 18->18% (pick 34, pre-draft 30%, 17g); Travis Hunter 16->15% (pick 2, pre-draft 63%, 7g); Chimere Dike 14->10% (pick 103, pre-draft 4%, 17g); Matthew Golden 7->8% (pick 23, pre-draft 36%, 14g); Pat Bryant 6->7% (pick 74, pre-draft 14%, 13g)
+  WR 2024: 30 players; moves of 5+ points: 3; mean abs change 1.2 pts
+      Malik Nabers 99->98% (pick 6, pre-draft 70%, 15g); Brian Thomas 93->91% (pick 23, pre-draft 37%, 17g); Marvin Harrison Jr. 82->77% (pick 4, pre-draft 64%, 17g); Ladd McConkey 82->76% (pick 34, pre-draft 18%, 16g); Rome Odunze 60->53% (pick 9, pre-draft 44%, 17g); Xavier Worthy 48->52% (pick 28, pre-draft 49%, 16g); Xavier Legette 29->27% (pick 32, pre-draft 24%, 15g); Keon Coleman 13->16% (pick 33, pre-draft 36%, 13g); Jalen McMillan 10->10% (pick 92, pre-draft 10%, 13g)

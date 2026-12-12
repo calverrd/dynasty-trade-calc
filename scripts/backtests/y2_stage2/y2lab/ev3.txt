@@ -1,0 +1,49 @@
+
+== RB: more inputs (pooled weekly fit) ==
+  control                                        avg  +0.1 (90%  +0.0 to  +0.3; up in  88%) | g4  +0.0 g8  +0.1 g12  +0.1 end  +0.1 | 2011-17  +0.1 2018-23  +0.2 | log loss +0.000 
+  + yards per carry                              avg  +1.2 (90%  +0.0 to  +2.0; up in  95%) | g4  +0.0 g8  +2.5 g12  +1.1 end  -0.1 | 2011-17  +0.8 2018-23  +1.6 | log loss -0.001 lean
+  median game instead of PPG                     avg  +0.8 (90%  -0.5 to  +1.8; up in  86%) | g4  +2.1 g8  +0.7 g12  +1.8 end  -0.1 | 2011-17  +1.0 2018-23  +0.6 | log loss +0.004 
+  + yards per carry + carries                    avg  +0.7 (90%  -0.7 to  +1.8; up in  81%) | g4  -1.7 g8  +1.3 g12  +1.6 end  -0.8 | 2011-17  -0.3 2018-23  +1.7 | log loss +0.003 
+  + carries per game                             avg  +0.2 (90%  -0.9 to  +1.4; up in  62%) | g4  -0.4 g8  +0.1 g12  +1.1 end  -0.5 | 2011-17  -0.7 2018-23  +1.1 | log loss +0.004 
+  + prospect odds x PPG                          avg  +0.0 (90%  -0.3 to  +0.3; up in  49%) | g4  +0.0 g8  -0.4 g12  +0.1 end  +0.3 | 2011-17  +0.4 2018-23  -0.4 | log loss +0.009 
+  + PPG squared                                  avg  -0.0 (90%  -0.4 to  +0.4; up in  43%) | g4  +0.8 g8  -0.1 g12  +0.4 end  -0.3 | 2011-17  -0.2 2018-23  +0.1 | log loss +0.006 
+  log PPG instead of PPG                         avg  -0.3 (90%  -1.6 to  +0.7; up in  34%) | g4  -1.3 g8  -0.7 g12  -0.1 end  +0.1 | 2011-17  -0.2 2018-23  -0.4 | log loss +0.003 
+  + rushing yards per game                       avg  -0.5 (90%  -0.9 to  -0.1; up in   0%) | g4  -0.8 g8  -0.7 g12  -0.1 end  -0.5 | 2011-17  -0.1 2018-23  -0.8 | log loss +0.001 
+  + median game                                  avg  -0.6 (90%  -1.1 to  -0.1; up in   3%) | g4  -0.8 g8  -0.4 g12  -0.4 end  -1.0 | 2011-17  -0.6 2018-23  -0.6 | log loss +0.003 
+  + weight                                       avg  -0.8 (90%  -1.7 to  +0.0; up in   5%) | g4  -1.7 g8  -1.0 g12  -0.4 end  -1.0 | 2011-17  -0.6 2018-23  -1.0 | log loss +0.007 
+  + receiving share of his points                avg  -0.9 (90%  -1.6 to  -0.3; up in   1%) | g4  -1.3 g8  -1.0 g12  -0.1 end  -1.4 | 2011-17  -1.3 2018-23  -0.4 | log loss +0.004 
+  points per team game instead of PPG            avg  -2.1 (90%  -4.3 to  +0.1; up in   6%) | g4  +0.4 g8  -1.0 g12  -2.1 end  -3.2 | 2011-17  -0.8 2018-23  -3.5 | log loss +0.016 
+
+== RB: same ideas inside the ladder fit ==
+  ladder: control                                avg  +0.7 (90%  -1.2 to  +2.9; up in  69%) | g4  -0.4 g8  +1.6 g12  +0.9 end  -0.3 | 2011-17  -0.5 2018-23  +1.9 | log loss -0.001 
+  ladder: + yards per carry                      avg  +1.3 (90%  -1.0 to  +3.2; up in  83%) | g4  +0.4 g8  +3.1 g12  +1.3 end  -0.5 | 2011-17  +0.3 2018-23  +2.3 | log loss -0.003 
+  ladder: median game instead of PPG             avg  +1.1 (90%  -1.9 to  +3.8; up in  72%) | g4  +1.7 g8  +2.5 g12  +1.8 end  -1.2 | 2011-17  -0.5 2018-23  +2.6 | log loss +0.004 
+  ladder: + weight                               avg  +0.7 (90%  -1.4 to  +3.2; up in  69%) | g4  -0.4 g8  +1.6 g12  +1.1 end  -0.5 | 2011-17  +0.0 2018-23  +1.4 | log loss +0.001 
+  ladder: + receiving share of his points        avg  +0.5 (90%  -1.7 to  +2.7; up in  63%) | g4  -1.7 g8  +1.3 g12  +0.6 end  -0.5 | 2011-17  -1.4 2018-23  +2.3 | log loss +0.001 
+  ladder: + median game                          avg  +0.2 (90%  -1.7 to  +2.1; up in  52%) | g4  -0.8 g8  +1.3 g12  +0.4 end  -1.2 | 2011-17  -1.0 2018-23  +1.3 | log loss +0.002 
+
+== RB 2013-2023 only (snap counts exist) ==
+  control (2013+ refit)                          avg  -0.1 (90%  -1.1 to  +1.2; up in  44%) | g4  +0.0 g8  +0.5 g12  +0.1 end  -0.8 | 2011-17  -0.0 2018-23  -0.1 | log loss +0.001 
+  + snap share in games played                   avg  +0.4 (90%  -2.3 to  +3.3; up in  60%) | g4  +0.0 g8  +0.5 g12  +1.7 end  -1.1 | 2011-17  -1.0 2018-23  +1.5 | log loss +0.010 
+
+== WR 2013-2023 only ==
+  control (2013+ refit)                          avg  -0.2 (90%  -0.3 to  -0.0; up in   0%) | g4  -0.5 g8  -0.4 g12  -0.1 end  -0.1 | 2011-17  -0.4 2018-23  -0.1 | log loss +0.002 
+  + snap share in games played                   avg  -0.6 (90%  -1.0 to  -0.2; up in   0%) | g4  -0.5 g8  -1.1 g12  -0.6 end  -0.2 | 2011-17  -1.2 2018-23  -0.2 | log loss +0.007 
+  prospect odds for pick (2013+)                 avg  +0.2 (90%  -0.4 to  +0.8; up in  73%) | g4  +1.2 g8  +0.4 g12  +0.1 end  +0.2 | 2011-17  +0.5 2018-23  +0.0 | log loss -0.004 
+
+== Ladder with prospect odds: does the gain depend on which PPG marks are stacked? ==
+  WR marks [8, 10, 12, 14, 16, 18]               avg  +0.9 (90%  +0.1 to  +1.7; up in  97%) | g4  +2.0 g8  +1.4 g12  +0.6 end  +0.8 | 2011-17  +1.6 2018-23  +0.4 | log loss -0.012 
+  WR marks [10, 12, 14, 16]                      avg  +0.9 (90%  +0.0 to  +1.8; up in  96%) | g4  +1.8 g8  +1.4 g12  +0.4 end  +1.0 | 2011-17  +1.8 2018-23  +0.3 | log loss -0.011 
+  WR marks [12, 14]                              avg  +0.8 (90%  +0.1 to  +1.5; up in  96%) | g4  +1.6 g8  +1.0 g12  +0.6 end  +0.8 | 2011-17  +1.4 2018-23  +0.2 | log loss -0.008 
+  WR marks [6, 8, 10, 12, 14, 16, 18, 20]        avg  +0.9 (90%  +0.1 to  +1.7; up in  98%) | g4  +1.6 g8  +1.4 g12  +0.5 end  +0.8 | 2011-17  +1.5 2018-23  +0.4 | log loss -0.013 
+  WR marks [12, 14, 16]                          avg  +0.7 (90%  -0.1 to  +1.7; up in  93%) | g4  +2.1 g8  +1.0 g12  +0.6 end  +0.7 | 2011-17  +1.4 2018-23  +0.3 | log loss -0.008 
+  TE marks [6, 8, 10, 12, 14, 16]                avg  +2.2 (90%  +0.5 to  +4.6; up in  96%) | g4  +5.3 g8  +2.2 g12  +1.8 end  +2.7 | 2011-17  +4.1 2018-23  +1.2 | log loss -0.024 PASS
+  TE marks [8, 10, 12, 14]                       avg  +2.7 (90%  +0.8 to  +5.0; up in  99%) | g4  +5.3 g8  +3.6 g12  +1.8 end  +2.7 | 2011-17  +4.1 2018-23  +1.9 | log loss -0.020 PASS
+  TE marks [10, 12]                              avg  +2.2 (90%  +0.5 to  +4.5; up in  98%) | g4  +5.3 g8  +2.9 g12  +1.2 end  +2.7 | 2011-17  +4.1 2018-23  +1.3 | log loss -0.009 PASS
+  TE marks [4, 6, 8, 10, 12, 14, 16, 18]         avg  +2.0 (90%  +0.3 to  +4.2; up in  98%) | g4  +3.2 g8  +1.4 g12  +1.8 end  +2.7 | 2011-17  +4.0 2018-23  +0.9 | log loss -0.024 PASS
+  TE marks [10, 12, 14]                          avg  +0.6 (90%  -0.9 to  +2.0; up in  75%) | g4  +1.1 g8  +0.0 g12  +0.6 end  +1.1 | 2011-17  +1.5 2018-23  +0.1 | log loss -0.010 
+  RB marks [8, 10, 12, 15, 18, 20]               avg  +0.7 (90%  -1.3 to  +2.8; up in  68%) | g4  -0.4 g8  +1.6 g12  +0.9 end  -0.3 | 2011-17  -0.5 2018-23  +1.9 | log loss -0.001 
+  RB marks [10, 12, 15, 18]                      avg  +0.7 (90%  -0.8 to  +2.3; up in  74%) | g4  -0.4 g8  +1.3 g12  +1.1 end  -0.3 | 2011-17  -0.1 2018-23  +1.5 | log loss -0.001 
+  RB marks [12, 15]                              avg  +0.7 (90%  -0.5 to  +1.9; up in  80%) | g4  +0.4 g8  +0.7 g12  +1.3 end  -0.1 | 2011-17  +0.4 2018-23  +0.9 | log loss -0.001 
+  RB marks [6, 8, 10, 12, 15, 18, 20, 22]        avg  +0.5 (90%  -2.1 to  +3.3; up in  62%) | g4  -0.4 g8  +2.2 g12  +0.4 end  -1.0 | 2011-17  -1.1 2018-23  +2.1 | log loss -0.000 
+  RB marks [12, 15, 18]                          avg  +0.5 (90%  -0.5 to  +1.5; up in  76%) | g4  -0.4 g8  +0.1 g12  +1.3 end  -0.1 | 2011-17  +0.2 2018-23  +0.7 | log loss -0.001 
