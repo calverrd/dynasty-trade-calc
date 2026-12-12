@@ -1,4 +1,4 @@
-"""Pace and pass-rate test (the Thorman / Establish the Run idea): tell the model how many plays each team runs and
+"""Pace and pass-rate test (a common pace-and-pass-rate idea): tell the model how many plays each team runs and
 allows, and how pass-heavy each side is, as of before the game. Same walk-forward as pl.py."""
 import pickle, warnings, numpy as np, pandas as pd
 from scipy.stats import spearmanr
