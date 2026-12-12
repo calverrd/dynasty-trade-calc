@@ -19,7 +19,7 @@ Patch 121 adds the college matching checks (build.py's transfer and alias rules 
 Patch 122 adds: predraft-wr.json's two season counts agree (both count a season exactly on the mark).
 Patch 124 adds: the site's words for how numbers were checked (no old over-claims; untested notes in place).
 Usage: python3 tests/site/check_data.py [repo root]"""
-import json, math, os, sys
+import csv, json, math, os, re, sys
 from datetime import datetime, timezone
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -167,19 +167,36 @@ else:
         try:
             fresh("weekly projections", load("data/proj.json").get("built"), 8 * 24)
             fresh("streamers", load("data/streamers.json").get("built"), 8 * 24)
-            eds = (load("data/reports/index.json").get("editions") or [])
-            if eds:
-                last = max(eds, key=lambda e: (e.get("season", 0), e.get("week", 0)))
+            # (patch 125, Fable R42-03) build_report.py writes no edition until 3 weeks are played, so in early September
+            # the newest edition is last season's and a plain age rule went red on good data for about two weeks. Now:
+            # an edition for THIS season is required from Week 4 (a week's grace after the first one is due).
+            WKS = STATS.get("weeks") or 0
+            eds = [e for e in (load("data/reports/index.json").get("editions") or []) if e.get("season") == CUR]
+            if WKS < 4:
+                notes.append(("Weekly Report", f"{CUR}: the first edition comes after Week 3 is played (Week {WKS} so far); not checked"))
+            elif eds:
+                last = max(eds, key=lambda e: e.get("week", 0))
                 fresh(f"Weekly Report ({last.get('file')})", load(f"data/reports/{last['file']}").get("built"), 10 * 24)
             else:
-                fresh_bad.append(("Weekly Report", "no editions listed"))
+                fresh_bad.append(("Weekly Report", f"no {CUR} edition after Week {WKS}"))
             fresh("ppg.json", load("ppg.json").get("built"), 10 * 24)
             fresh(f"stats {CUR}", STATS.get("built"), 10 * 24, "days")
             pl = sorted(f for f in os.listdir(os.path.join(ROOT, "data/pred-log")) if f[:4].isdigit() and f.endswith(".json"))
             fresh("prediction log", pl[-1][:10] if pl else None, 10 * 24, "days")
             y2 = load("data/rookie-y2.json")
+            # (patch 125, Fable R42-03) every weekly file is for the stats file's season. A file left from last season
+            # ("through" 18 against Week 1) used to pass the lag rule below. From Week 2 on (a week's grace while the
+            # jobs roll over to the new season), a file for another season is stale.
+            if WKS >= 2:
+                for nm, ss in (("ppg.json", load("ppg.json").get("season")), ("Year 2-3 odds", y2.get("season")),
+                               ("weekly projections", load("data/proj.json").get("season")),
+                               ("streamers", load("data/streamers.json").get("season"))):
+                    if ss != CUR:
+                        fresh_bad.append((nm, f"for season {ss}; the stats file is {CUR} (Week {WKS})"))
             lag = (STATS.get("weeks") or 0) - (y2.get("through") or 0)
-            if lag >= 2:
+            if y2.get("season") != CUR:
+                pass   # reported just above (from Week 2), or still rolling over
+            elif lag >= 2:
                 fresh_bad.append(("Year 2-3 odds", f"through Week {y2.get('through')}, the stats file has {STATS.get('weeks')} weeks"))
             else:
                 fresh_ok.append(f"Year 2-3 through Week {y2.get('through')} of {STATS.get('weeks')}")
@@ -420,6 +437,58 @@ try:
     (fails.append(("labels for how numbers were checked (patch 124)", "; ".join(badl[:4]))) if badl else passes.append("labels for how numbers were checked: no over-claims, untested notes in place (patch 124)"))
 except Exception as e:  # noqa: BLE001
     fails.append(("labels for how numbers were checked (patch 124)", str(e)[:160]))
+
+# ---------------------------------------------------------------- patch 125: Fable brief 42
+# R42-04: each report-card line's test word, fixed here, so changing one is a deliberate edit (check_site.mjs only checks
+# that a line has a word). R42-06: a prospect model's odds print floored everywhere they show as a whole percent (the
+# hub, chips and class lists always did; Prospects, the Models table, the Compare bars and the Draft Board rounded, so
+# half of all model rows showed two numbers). Static, on the page source.
+try:
+    src = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    WORDS = {"Weekly projections (Proj)": "mostly", "K and D/ST projections": "seasons", "Year 2–3 odds": "classes",
+             "Prospect Models": "classes", "Projected best two seasons": "classes", "Weekly Report and Scout signals": "count",
+             "Weekly Report top-24 / top-12 odds": "seasons", "Weekly Report: Streamers": "seasons",
+             "League: Playoff odds": "seasons", "Trade card: the Hold read": "seasons", "Role Forecast": "seasons",
+             "Rest-of-season finish ranges": "seasons"}
+    got = dict(re.findall(r"\{ name: '([^']+)', test: '(\w+)'", src))
+    badw = [f"{k}: {got.get(k)!r} (expected {v!r})" for k, v in WORDS.items() if got.get(k) != v]
+    badw += [f"{k}: a line not in this table" for k in got if k not in WORDS]
+    ROUNDED = [("bucket-explorer.html", r"Math\.round\(\s*[\w.]*\.(?:p14|p12|pe|ph|p2)\s*\)"),
+               ("bucket-explorer.html", r"Number\(mk\.(?:up|safe)\)\.toFixed\(0\)"),
+               ("prospects.html", r"Math\.round\(\s*e?p\.(?:hit|second)\s*\)"),
+               ("draft-board.html", r"Math\.round\(\s*md\.odds\s*\)"),
+               ("index.html", r"Math\.round\(\s*(?:L\.m\.|m\.)?r\.odds\s*\)")]
+    for f, pat in ROUNDED:
+        n = len(re.findall(pat, open(os.path.join(ROOT, f), encoding="utf-8").read()))
+        if n:
+            badw.append(f"{f}: {n} prospect-model odds rounded, not floored ({pat})")
+    (fails.append(("report-card words and floored model odds (patch 125)", "; ".join(badw[:4]))) if badw
+     else passes.append(f"report-card test words match the table ({len(WORDS)} lines); prospect-model odds floored on every page (patch 125)"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("report-card words and floored model odds (patch 125)", str(e)[:160]))
+# R42-01 (a February item, house rule: no model inputs change during the fantasy playoffs): early_declare counts only
+# the seasons at a transfer's last school. Fable's brief 42 list (d42c.py): these 15 WRs read as one career by
+# career_rows have the flag wrong (14 should be 0, McCaffrey should be 1). A watch note now; once build.py counts the
+# whole career (February), make it a failure.
+R42_01 = [("Josh Doctson", 2016, 0), ("Jalen Hurd", 2019, 0), ("Ben Skowronek", 2021, 0), ("Luke McCaffrey", 2024, 1),
+          ("Malik Washington", 2024, 0), ("Tahj Washington", 2024, 0), ("Tre Harris", 2025, 0), ("Jack Bech", 2025, 0),
+          ("Jordan Watkins", 2025, 0), ("De'Zhaun Stribling", 2026, 0), ("Malachi Fields", 2026, 0), ("Skyler Bell", 2026, 0),
+          ("Barion Brown", 2026, 0), ("CJ Daniels", 2026, 0), ("CJ Williams", 2026, 0)]
+try:
+    nk = lambda s: re.sub(r"[^a-z]", "", (s or "").lower().replace("’", "'"))
+    with open(os.path.join(ROOT, "data", "predraft_dataset.csv"), encoding="utf-8") as fh:
+        ed = {(nk(r.get("name")), int(float(r.get("yr") or 0))): r.get("early_declare") for r in csv.DictReader(fh) if r.get("pos") == "WR"}
+    miss = [f"{n} {y}" for n, y, _ in R42_01 if (nk(n), y) not in ed]
+    wrong = [f"{n} {y}" for n, y, want in R42_01 if (nk(n), y) in ed and int(float(ed[(nk(n), y)] or 0)) != want]
+    if miss:
+        fails.append(("early declare watch list (patch 125)", f"not in the dataset: {', '.join(miss)}"))
+    elif wrong:
+        notes.append(("early declare (Fable R42-01, fix in February)", f"{len(wrong)} of {len(R42_01)} transfers still carry the one-school flag: "
+                      + ", ".join(wrong[:5]) + (" ..." if len(wrong) > 5 else "")))
+    else:
+        passes.append(f"early declare counts the whole college career for the {len(R42_01)} transfers on Fable's R42-01 list")
+except Exception as e:  # noqa: BLE001
+    fails.append(("early declare watch list (patch 125)", str(e)[:160]))
 
 md = [f"## Data checks: {f'{len(fails)} failed' if fails else 'all passed'}", ""]
 if fails:
