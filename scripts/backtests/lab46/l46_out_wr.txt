@@ -1,0 +1,13 @@
+step 0 WR: 414 settled, 414 matched; max |diff| 0.00; within 0.1: 100.0%; shipped grade rank 0.675 / MAE 3.17, rebuilt rank 0.675 / MAE 3.17
+
+=== WR: 414 settled drafted players, classes 2011-2023, mean B2S 5.51 ===
+model     MSE   MAE   rank | change in MSE vs S0 each class held out (90%; 97.5%), classes better | walk-forward MSE change
+  S0  16.456  3.17  0.675
+  D0  17.500  3.32  0.660 | +1.045 (+0.310 to +1.727; +0.017 to +1.939), 4 of 13
+  C1  17.102  3.26  0.650 | +0.647 (+0.213 to +1.086; +0.067 to +1.241), 4 of 13 | +0.746 (+0.087 to +1.463), 2 of 8  -> no
+  C2  18.428  3.33  0.640 | +1.972 (+0.869 to +3.098; +0.506 to +3.493), 5 of 13 | +3.053 (+1.280 to +5.062), 1 of 8  -> no
+  C3  16.596  3.19  0.672 | +0.140 (-0.037 to +0.322; -0.099 to +0.382), 5 of 13 | +0.095 (-0.173 to +0.364), 3 of 8  -> no
+  C4  17.164  3.24  0.661 | +0.708 (+0.070 to +1.395; -0.166 to +1.637), 5 of 13 | +1.117 (+0.001 to +2.327), 3 of 8  -> no
+calibration by projected band (S0 | C3): 0-3: 1.9 of 1.8 (n 132) | 2.1 of 1.8 (n 137); 3-6: 4.3 of 4.4 (n 123) | 4.1 of 4.4 (n 116); 6-9: 7.6 of 7.4 (n 81) | 7.6 of 7.5 (n 76); 9-12: 10.3 of 10.3 (n 51) | 10.2 of 10.4 (n 61); 12-: 13.5 of 13.7 (n 27) | 13.4 of 13.3 (n 24)
+implied odds, log loss at 14+ (same 414 players, classes held out): site 0.3340, S0-implied 0.3413, C3-implied 0.3407
+implied odds, log loss at 12+ (same 414 players, classes held out): site 0.3891, S0-implied 0.3882, C3-implied 0.3897

@@ -1,0 +1,15 @@
+
+WR: C1 (28 columns) held-out MSE by alpha: 0.3: 17.31, 1: 17.28, 3: 17.23, 10: 17.13, 30: 17.02, 100: 16.99, 300: 17.49, 1000: 19.61  (S0 16.46; alphas 300 and 1000 were NOT in the plan's grid, shown only to see the trend)
+WR: C2 trees in-sample MSE 7.46 vs held-out 18.43
+WR: projected B2S by WR slot, other inputs at median - straight log | spline | actual mean near that WR slot:
+   1: 12.8 | 11.8 | 13.1; 2: 11.4 | 11.1 | 12.6; 4: 9.5 | 9.7 | 10.5; 6: 8.1 | 8.5 | 10.3; 9: 6.6 | 6.9 | 8.1; 13: 5.1 | 5.2 | 5.7; 18: 3.7 | 3.6 | 3.9; 24: 2.5 | 2.2 | 2.8; 30: 1.5 | 1.5 | 2.0
+
+RB: C1 (29 columns) held-out MSE by alpha: 0.3: 22.68, 1: 22.58, 3: 22.48, 10: 22.31, 30: 22.16, 100: 22.25, 300: 23.30, 1000: 26.81  (S0 22.16; alphas 300 and 1000 were NOT in the plan's grid, shown only to see the trend)
+RB: C2 trees in-sample MSE 7.39 vs held-out 26.44
+RB: projected B2S by pick, other inputs at median - straight log | spline | actual mean near that pick:
+   3: 23.9 | 18.8 | nan; 10: 18.0 | 17.9 | nan; 20: 14.6 | 15.4 | nan; 32: 12.3 | 13.3 | 12.4; 50: 10.1 | 10.9 | 10.8; 75: 8.1 | 8.7 | 9.2; 100: 6.7 | 7.1 | 7.2; 150: 4.7 | 4.8 | 4.9; 200: 3.3 | 2.6 | 3.1
+
+TE: C1 (24 columns) held-out MSE by alpha: 0.3: 13.06, 1: 12.94, 3: 12.77, 10: 12.53, 30: 12.35, 100: 12.49, 300: 13.41, 1000: 15.48  (S0 11.70; alphas 300 and 1000 were NOT in the plan's grid, shown only to see the trend)
+TE: C2 trees in-sample MSE 3.03 vs held-out 14.72
+TE: projected B2S by pick, other inputs at median - straight log | spline | actual mean near that pick:
+   3: 18.6 | 10.7 | nan; 10: 13.9 | 13.3 | nan; 20: 11.3 | 11.8 | 11.9; 32: 9.4 | 9.8 | 11.2; 50: 7.7 | 7.8 | 8.2; 75: 6.2 | 6.2 | 6.6; 100: 5.1 | 5.4 | 5.2; 150: 3.5 | 4.1 | 4.0; 200: 2.4 | 1.9 | 2.3
