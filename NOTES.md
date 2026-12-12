@@ -302,8 +302,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
   fantasy playoffs. Every test below runs the house way (each class or season held out, 90% ranges by resampling, one
   change at a time) and has its pass rule written here before the first run; what fails is logged under "Tried and
   rejected" with its numbers, and the shipped version stays. Blend weights stay the owner's call (report, don't propose).
+  **Then, an improvement pass (owner, Dec 11):** once Fable's registry is complete (every forecast graded and its check
+  re-runnable from the repo), try to make each established formula better, one at a time, the registry's order by how
+  much it moves decisions: a challenger per formula, its pass rule written first against the shipped version on
+  unseen seasons, one change at a time; what fails is logged and the shipped version stays.
   **January (after Week 18, once the season's stats are final):**
   - J1. Sell table (SELL NOW / SELL WINDOW) cells refit with 2025 -> 2026 outcomes. The SELL rules don't change (owner).
+    Build both age-curves.json tables (sell.table, ageCurves.table) with a script in scripts/age/ for the first time
+    (Fable R41-06: today they are "by hand"; Fable's agetable_lab recount reproduces sell.table exactly and seeds it).
   - J2. WR next-year formula: `scripts/age/next_year_wr.py --write` with 2025 -> 2026 added. Then two tests (R39-05):
     a tighter fit (L2, C below 1.0) and a shrink for seasons still in progress (11-12 games against the full seasons it
     was fit on). Pass: log loss better with a range that clears zero, and the top band within 5 points of what happened
@@ -326,8 +332,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
     automatic bids (the division quotas and bracket already in LEAGUE_RULES), regrade with the playoff backtest. Pass: division
     leagues' Brier skill up (today +5.6% overall against +15% without divisions) and no league worse.
   - J9. Already on How it works' list for Jan 11: next-draft pick aging; the rookie WR odds-riser card (fresh check).
-  - J10. Whatever Fable brief 41 turns up (every forecast and whether it was graded; first the League team timeline
-    and the Waivers role-change / fluke tags), and the Day 3 RB card note parked until the season ends.
+  - J10. Fable brief 41 follow-ups (patch 124 did the wording). Team timeline (R41-01): re-grade with base season 2025
+    (Fable's tl41.py / tl41_teams.py, now in scripts/backtests/timeline/), and try to improve it: one flat ratio per
+    position (it missed less than the age curve for single players on unseen seasons, 4.38 against 4.59) and a curve
+    refit by the new script, each against the shipped curve, rule written first. Waivers "Strong role" (R41-02): the
+    newcomer half carries most of it (+1.8 PPG against +0.7 for the jump); test the two halves as separate tags.
+    A trade's effect on playoff odds (R41-03): grade it once the prediction log holds two seasons of rosters and
+    redraft values (saved since Dec 10). The Day 3 RB card note, parked until the season ends.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
@@ -471,6 +482,32 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Gemini's chip edge case: Profile Buckets' Draft class filter set to only the projected class read "Drafted
   2027–2026"; every year chip now reads "Projected 2027" there and "Drafted 2024" for one class (draftedChip /
   wrmRangeChip; tests/site/check_site.mjs opens the WR view and a tier popup filtered to the newest class).
+- **Fable brief 41: every forecast and whether it was graded (Dec 11, patch 124; owner's picks).** Fable's registry
+  (registry41.csv, outside the repo): 45 forecasts; 24 graded on unseen data (15 re-runnable from the repo then), 7 only
+  counts on the players the rule was chosen from, 2 with no method stated, 11 never, 1 logged only. Done here:
+  R41-02 (owner: "Strong role"): the Waivers "Role change" chip is "Strong role", same rule; tagged free agents beat
+  same-PPG ones by 1.1 PPG over four weeks in 10 of 10 seasons but same-xFP players who didn't jump by only 0.2; the chip
+  and the fluke / spike chips carry what the check found. R41-04 (owner: "everywhere it matters"): each report-card line
+  on How it works says how it was checked (AB_TEST: unseen seasons / unseen draft classes / a count of past players,
+  not refit; the Scout signals are the one count); the card's intro and the short version's "every signal here was kept
+  only if it held up in a backtest" are reworded; counts say so where they show (rookie pages' filter rates, pick odds in
+  both formats, Matchups' win chance, the breakout profile, the ± xFP value note, the legacy bucket matrix, the Scout
+  "held up" lines). R41-03 and the never-tested rules: the trade's playoff-odds strip says "Not tested" (read it as a
+  direction, not a size); the trade verdict is "rules-based" (only its Hold part was tested); "likely rejected", the ACL
+  / Achilles return note, the pick grid's "could land early", Next up, the team tag and the rookie comps say they are
+  rules or look-alikes; Trade Finder's expected hits say the sum isn't tested; Prospects says how far boards miss the
+  slot isn't measured. R41-01 (owner: reword): the team timeline's note says what the check found (on recent seasons a
+  team it moves down 3+ places fell more often than a same-ranked team; unproven on seasons it wasn't built from; the %
+  isn't a measured size); re-grade and an improvement test in January (J10). R41-05 (owner: commit them): the off-repo
+  grading scripts are in scripts/backtests/ as written (scout_trade_values/, hold_read/, y2_stage2/, role_forecast_v2/,
+  strategy_tags/ctags_*.py) with a README each; saved inputs (pickles, csv) and handoff notes are not committed; paths
+  are the builder's sandbox; outside analysts' names scrubbed from the comments. Fable's lab scripts are in
+  scripts/backtests/brief41/ (ladder41.py, repro41.py and wv41.py reproduce their printouts exactly from the repo).
+  Still not in the repo: the K / D/ST 2023-2025 table's script, the ± xFP backtest, the rookie tabs' Model B walk-forward
+  and the Waivers small-sample rule (January). R41-06: data/rookie-odds.json removed (read by nothing since Dec 9); the
+  age-curves.json tables get a build script in January (J1). Checks: check_data.py fails if an old over-claim or the
+  "Role change" chip comes back, an untested note goes missing, or rookie-odds.json returns; check_site.mjs fails if a
+  report-card line has no test word.
 - **Outside names out of the repo (Dec 11, patch 123).** Found while listing every model for Fable brief 41: three
   outside analysts were named in tracked files (the Dec 4 changelog line on How it works, two Schedule Edge comments,
   build_lines.py, build_ranges.py, a projections backtest). Reworded to "public research" or dropped; the method notes are
