@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rest-of-season finish ranges from Role Forecast v2 comps (Dwain McFarland-style "RB1 55% of the time").
+"""Rest-of-season finish ranges from Role Forecast v2 comps ("RB1 55% of the time").
 
 Usage: python scripts/report/build_ranges.py REPO_DIR        (writes data/finish-ranges.json; run once a season)
 
