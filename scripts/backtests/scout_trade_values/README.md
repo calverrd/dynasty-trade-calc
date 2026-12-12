@@ -10,6 +10,11 @@ Committed as they were written in the builder's sandbox, so they can be read and
 reproducible. Paths like /home/claude/rbrepo are the sandbox's (point them at your clone). Saved inputs (flags.csv,
 market_rows*.csv, rows_*.csv, *.pkl, *.npy) are not committed: rebuild them with the scripts named below.
 
+The report card's numbers rerun from a clone (checked by Fable, brief 42): regrade.py reproduces regrade.txt from
+the repo alone; m3.py reproduces m3_out.txt (69% / 70% / 70% / 39%) with flags.csv from regrade.py, a clone of
+github.com/dynastyprocess/data, and map_x.npy / map_y.npy from make_identity_maps.py (no committed script wrote the
+map, and the printed numbers don't use it). latest61b.py is not yet checked this way.
+
 The four sandbox folders were merged here (identical copies kept once):
 - regrade.py: re-grades the Weekly Report lists on data/stats (2016-2025, recap weeks 5-13); writes flags.csv
   (regrade.txt). latest.py / latest61*.py: the newest-game rule (WAIT A GAME) on the same flags. market.py,
