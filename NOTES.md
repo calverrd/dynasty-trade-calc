@@ -421,6 +421,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Gemini's chip edge case: Profile Buckets' Draft class filter set to only the projected class read "Drafted
   2027–2026"; every year chip now reads "Projected 2027" there and "Drafted 2024" for one class (draftedChip /
   wrmRangeChip; tests/site/check_site.mjs opens the WR view and a tier popup filtered to the newest class).
+- **Outside names out of the repo (Dec 11, patch 123).** Found while listing every model for Fable brief 41: three
+  outside analysts were named in tracked files (the Dec 4 changelog line on How it works, two Schedule Edge comments,
+  build_lines.py, build_ranges.py, a projections backtest). Reworded to "public research" or dropped; the method notes are
+  unchanged. No automated check: a list of names to block would itself name them in the repo. R29-05 closed (owner).
 - **Marks include the season exactly on them (Dec 11, patch 122; Fable R29-02, owner: "it includes exactly 15.0").**
   Every PPG mark means that number or more. The prospect models' season counts were strict (">"): sc6 in
   wr_model.py (10 ... 20), rbte_model.py's counts and qb_model.py's counts and its Years 1-3 targets (up / safe / elite);
@@ -543,7 +547,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   folds are "How this works"; the five usage folds stay "How to use this tab" (two kinds, two names; Fable asked for
   one). Rookies' B grade badge darkened to #9a6500 (4.96:1). Not done, owner's call: R29-02 (answered Dec 11: a
   mark includes exactly 15.0; done in patch 122) and R29-05 (stance colours share
-  blue / green with ownership). Gemini's conditional pass, folded in before the push: the phone Stats cards print r.no
+  blue / green with ownership; owner Dec 11: leave as is and close it. Red is kept for sells and busts, and every
+  ownership and stance colour already sits beside its words: FA, (you), a manager's name, Contender / Retool / Rebuild). Gemini's conditional pass, folded in before the push: the phone Stats cards print r.no
   too; boardDay() checks isNaN (Invalid Date doesn't throw); `out` confirmed in the fill-ins closure; the report's two
   literal ranges and Profile Buckets' other five "n=" labels fixed.
 - **Sleeper archive QB scale, QB Year 2-3 penalty, young BUY graded, Projections fixes (Dec 11, patch 114).**
