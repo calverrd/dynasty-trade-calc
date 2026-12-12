@@ -1,0 +1,28 @@
+
+RB step 0: 222 players (2011-2023), 2611 rows; max |diff| vs data/rookie-y2.json 0.00
+RB-1 ['pdl', 'ppg_notd', 'A']:
+   season end 15+ held out 0.3390 -> 0.3441 (+0.0050; 90% -0.0009 to +0.0106; 98.75th pct +0.0124), 4 of 13 classes
+   season end 12+ held out +0.0015, 5 of 13 | walk-forward 2016+ 15+ +0.0072 (90% -0.0015 to +0.0148), 2 of 8 | Games 8 / 12 average +0.0053  -> no
+RB-2 ['pdl', 'ppg_blend', 'A']:
+   season end 15+ held out 0.3390 -> 0.3400 (+0.0010; 90% -0.0106 to +0.0111; 98.75th pct +0.0143), 6 of 13 classes
+   season end 12+ held out +0.0046, 5 of 13 | walk-forward 2016+ 15+ +0.0084 (90% -0.0098 to +0.0252), 3 of 8 | Games 8 / 12 average +0.0007  -> no
+RB-3 ['pdl', 'ppg', 'A', 'tpg']:
+   season end 15+ held out 0.3390 -> 0.3403 (+0.0013; 90% -0.0015 to +0.0044; 98.75th pct +0.0058), 7 of 13 classes
+   season end 12+ held out +0.0035, 4 of 13 | walk-forward 2016+ 15+ +0.0005 (90% -0.0041 to +0.0051), 2 of 8 | Games 8 / 12 average +0.0032  -> no
+RB-4 ['pdl', 'ppg', 'A', 'eff']:
+   season end 15+ held out 0.3390 -> 0.3401 (+0.0011; 90% -0.0049 to +0.0076; 98.75th pct +0.0103), 7 of 13 classes
+   season end 12+ held out +0.0007, 8 of 13 | walk-forward 2016+ 15+ +0.0055 (90% -0.0049 to +0.0172), 4 of 8 | Games 8 / 12 average +0.0016  -> no
+
+QB step 0: 84 players (2011-2023), 892 rows; max |diff| vs data/rookie-y2.json 0.00
+QB-1 ['pdl', 'ppg15', 'A15']:
+   season end 20+ held out 0.4742 -> 0.4855 (+0.0113; 90% -0.0054 to +0.0253; 98.33th pct +0.0289), 4 of 13 classes
+   season end 16+ held out +0.0029, 5 of 13 | walk-forward 2016+ 20+ +0.0163 (90% -0.0001 to +0.0317), 2 of 8 | Games 8 / 12 average -0.0000  -> no
+   QBs with 6-10 rookie games (n 18, 6 hit 20+): said shipped 15%, QB-1 17%, did 33%
+QB-2 ['pdl', 'ppg15', 'Acap']:
+   season end 20+ held out 0.4742 -> 0.4640 (-0.0103; 90% -0.0460 to +0.0184; 98.33th pct +0.0251), 7 of 13 classes
+   season end 16+ held out +0.0038, 5 of 13 | walk-forward 2016+ 20+ -0.0201 (90% -0.0525 to +0.0099), 6 of 8 | Games 8 / 12 average +0.0002  -> no
+   QBs with 6-10 rookie games (n 18, 6 hit 20+): said shipped 15%, QB-2 23%, did 33%
+QB-3 ['pdl', 'ppg', 'A', 'peff']:
+   season end 20+ held out 0.4742 -> 0.4847 (+0.0105; 90% -0.0212 to +0.0414; 98.33th pct +0.0496), 7 of 13 classes
+   season end 16+ held out -0.0182, 9 of 13 | walk-forward 2016+ 20+ -0.0150 (90% -0.0437 to +0.0140), 6 of 8 | Games 8 / 12 average -0.0141  -> no
+   QBs with 6-10 rookie games (n 18, 6 hit 20+): said shipped 15%, QB-3 15%, did 33%
