@@ -339,6 +339,22 @@ different filter, and it silently looks like a worse model rather than a wrong t
     newcomer half carries most of it (+1.8 PPG against +0.7 for the jump); test the two halves as separate tags.
     A trade's effect on playoff odds (R41-03): grade it once the prediction log holds two seasons of rosters and
     redraft values (saved since Dec 10). The Day 3 RB card note, parked until the season ends.
+  - J11. QB next-year odds (lab 50 passed, Dec 12): ship the formula (6-point passing TDs, 16+ next season, 8+ games)
+    with scripts/age/ code like next_year_wr.py, after confirming on base season 2025 (outcome 2026), scored once.
+    The card shows it like the WR line. Lab 50 also reran J3 (missed season: no) and J4 (RB, TE: no) on 2011-2024.
+    Gemini's audit (Dec 12, PASS) adds two steps before it ships: a check that age earns its place for QBs (the
+    formula against PPG alone and PPG + last season, reported, no rule), and the production script's scaling to
+    match next_year_wr.py (pandas std, ddof 1; the lab used numpy's ddof 0). For J4: the TE formula on PPG without
+    touchdowns (lab 50 B2: AUC 0.596 -> 0.731, 90% range clear of zero, missed the 97.5th by +0.0039 and ran 9
+    points hot in its top band, n 28) is worth one recheck beside J2's tighter fit, with base season 2025.
+    Fable's points (P50-1 to P50-7, after the run; lab50 README): the smoothed table changes nothing; but most of the
+    QB gain is this season's PPG alone: the formula beats a PPG-only line by -0.0086 (90% -0.0203 to +0.0027, 9 of 14
+    seasons, walk-forward -0.0154). Owner's call in January: the WR-style formula (age and last season help a little,
+    not clearly) or PPG alone (the simplest line that passes).
+  - J12. Wider windows (owner, Dec 12: "use every season the data supports"; CLAUDE.md rule 5). The sell table (J1)
+    is built on 2015-2024 by an old choice: recount it on every season nflverse covers (weekly stats from 1999,
+    so base seasons from 2000); the SELL rules don't change, the cell counts do. The WR formula (J2), the RB / TE
+    recheck (J4) and the QB line (J11) refit and grade from 2000 too. Each plan states its window first.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
@@ -347,16 +363,24 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Olabisi Johnson early_declare 1 (three 6+ game seasons of four: the "3 or fewer seasons" rule misreads a short first
     season; decide whether that rule should count seasons played at all). Before the rebuild commits: print every row
     whose breakout_age or early_declare differs from the committed CSV, and stop unless the list is read and accepted.
-  - F8. Early declare for transfers (Fable R42-01): early_declare counts 6+ game seasons at one school (college_rows),
-    so 14 transfers read as early declares and one (Luke McCaffrey) the other way; 9 are 2025-2026 rows (Stribling,
-    pick 33, draft age 23.4, among them). Count college_seasons from career_rows when it returns rows. That input is
-    shown wrong, so it is fixed and the model regraded, not tested as a challenger; report every move. Then the
-    check_data watch list (15 names, patch 125) becomes a failure. Same pass: career_rows drops a season in which the
-    player was under 17.5 on Sep 1 (two namesake merges today, neither moving a breakout age yet).
   - F2. WR breakout form D (the number where there is one, a "no breakout found" flag, and a separate "no college data"
     flag). Pass, the builder's rule: 14+ each class held out with a range that clears zero, better walk-forward from
-    2016, not worse at 12+. Also report the cutoff's own walk-forward result (+0.0110 worse than draft slot and early
+    2016, not worse at 12+. Beside it, lab 45's V3 (the same number in ONE column, "none found" and "no
+    data" at zero; Dec 11 the right way at every view, not past a four-test bar): rerun l45_run.py on the rebuilt
+    dataset with the 2025 class unseen; a pass there is the first breakout form to clear the house rule. Compare both
+    with log_rank + early_declare alone (no breakout input), walk-forward: the cutoff trailed it by +0.0098 on Dec 11. Also report the cutoff's own walk-forward result (+0.0110 worse than draft slot and early
     declare alone at 14+) and decide whether the cutoff stays.
+    V3's February rule (filed Dec 11, before the 2025 class settles; Gemini's proposal, sent on by the owner; Gemini
+    rebuilt the WR fit from the review files, matched all 449 held-out and 151 current rows, and its V3 numbers were
+    rerun here). V3 replaces the cutoff (same columns, no new input) if, on the rebuilt 2011-2025 data: (a) it beats
+    the shipped cutoff at 14+ and 12+, each class held out; (b) it beats it walk-forward 2016-2025 at 14+; (c) it does
+    not lose on the unseen 2025 class (average log loss over 14+ and 12+); (d) it still beats log_rank + early_declare
+    alone at 14+ and 12+ held out, with the 90% range clear of zero at one or both (Dec 11: 14+ -0.0098, 90% -0.0172
+    to -0.0024, 10 of 14 classes; 12+ -0.0163, -0.0310 to -0.0011, 12 of 14; the cutoff clears neither). Keep a
+    breakout input unless both V3 and the cutoff fail (d). Point estimates, not the four-test bar: a same-column swap,
+    and with about 71 hits that bar would reject a truly better form most of the time. Read with care: (a), (b) and
+    (d) mostly reuse the classes V3 was picked on (one of four forms), so the new evidence is (c), one class, plus
+    whatever the F1 / F8 input fixes change. Form D stays in the race on the house rule.
   - F3. A 2009 start (PD_FIRST=2009, 65 more WRs, 14 more hits) against the current fit, graded on the recent classes
     only (walk-forward 2016 on), rule as F2.
   - F4. RB and TE transfers: the same check patch 121 ran for WR breakout age, on RB / TE college features (carry and
@@ -366,9 +390,46 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - F6. QB rookies with 6-10 games (20+ in Years 1-3: 6 of 18 did, priced near 15%): a late-season start input (started
     any of his team's last 4-6 games) in y2_model.py. Pass: held-out log loss at 20+ better with a range that clears
     zero; else the card note stays.
+    Lab 49 (Dec 11): an 8-start cap on the games share (with PPG over 15+ attempt games) moved this group from 15% to
+    23% said (33% did), 20+ -0.0103 held out, range through zero; rerun it here with the 2024 class settled.
+    Gemini's audit (Dec 12): the cap did the work. The 15+ attempt filter alone was worse (+0.0113 held out, +0.0163
+    walk-forward), and adding the cap moved 20+ by -0.0216 / -0.0364. The filter's fallback (all games when a QB has
+    no 15+ attempt game) made the games share run backwards: 0 starts and 5 cameos got 5 / 8, 1 start and 4 cameos
+    1 / 8. February's test: the shipped PPG with min(games played, 8) / min(team games, 8), no attempt filter.
+    Lab 51 (Dec 12) ran that test early (picked after lab 49): 20+ -0.0092 (90% -0.0388 to +0.0148), 16+ worse,
+    Games 8 / 12 level: no. Its gain is two classes (2015, 2017); it lifts late or hurt starters (Watson, Goff,
+    Purdy) and lowers full-season rookie starters who hit (Wilson, Prescott, Lawrence). F6 stays open: rerun it once
+    the 2024 class settles, or try the late-season start input first named here.
+    Gemini's audit (Dec 12, PASS): retire the hard cap; the other 11 classes average +0.0015 without 2015 and 2017.
+    If F6 tests the games share again, a smooth form that keeps 16 games above 8 (Gemini: sqrt(games / team games))
+    is the only one worth a try, picked after looking; leaving the QB model as it is, with the 6-10 game note, is fine.
   - F7. Young core on one clock: pick odds count a hit within about five seasons (build_pick_odds.py), Year 2-3 odds
     two seasons, and Young core adds them in one count. Give Young core and the Trade Finder percentiles a Years 1-3
     pick-hit rate; the Trade Chart's pick table keeps its own. A definition fix, checked against brief 41's horizons.
+  - F8. Early declare for transfers (Fable R42-01): early_declare counts 6+ game seasons at one school (college_rows),
+    so 14 transfers read as early declares and one (Luke McCaffrey) the other way; 9 are 2025-2026 rows (Stribling,
+    pick 33, draft age 23.4, among them). Count college_seasons from career_rows when it returns rows. That input is
+    shown wrong, so it is fixed and the model regraded, not tested as a challenger; report every move. Then the
+    check_data watch list (15 names, patch 125) becomes a failure. Same pass: career_rows drops a season in which the
+    player was under 17.5 on Sep 1 (two namesake merges today, neither moving a breakout age yet).
+  - F9. Lab 44's N3 again once the 2025 class settles (RB drafted before 22 with a top-quarter best reception share,
+    added to the RB fit; Dec 11 it pointed the right way everywhere and its range touched zero). Same rule; rerun
+    scripts/backtests/lab44/l44_run.py N3 on the rebuilt dataset. One retest only: if it misses again, it's closed.
+    Lab 51 (Dec 12, read-only): N3's edge sits in 2016-19 (-0.0073; 2011-15 +0.0011, 2020-24 -0.0022), and
+    without 2017 its range crosses zero (-0.0019, 90% -0.0048 to +0.0011). It nudges Day 3 receiving backs up a
+    few points (Riddick, Pollard, Kyren Williams, Achane, Hunt); 7 backs sit just past the 22.0 cutoff (2 hit). The
+    retest above stays the one retest.
+    Gemini's audit (Dec 12, PASS): unlike the WR breakout input, N3's edge sits in the newer classes (better in 7 of
+    9 classes since 2016); 2017 was dropped as the best class by total, 2023 has the largest gain per back.
+  - F10. Top-end RB / TE projections (lab 46's C3, spline on draft capital). Dec 11 the right way at RB and TE, not
+    past the bar, and the gain rests on 9 backs and 3 tight ends picked in the top 15. The shipped straight line shows
+    Jeremiyah Love (2026, pick 3) at 24.4 PPG; the spline 19.3. The 2024 class cannot test it (no first-round back, one
+    top-15 tight end), so waiting for more data takes years. Owner's call: keep the straight line, or adopt C3 as
+    tested, knowing it has not cleared the house rule. No new form chosen after seeing the results.
+  - F11. Prospect classes from 2009 (CLAUDE.md rule 5). build.py starts at PD_FIRST = 2011 by a setting; the college
+    files start in 2004, so 2009 is the first class with full college data (Fable's breakout addendum: a scratch
+    rerun with PD_FIRST = 2009 left every 2011+ row identical and added 65 WRs and 14 hits). Rebuild with 2009, then
+    refit and regrade every prospect model, the B2S projection and the Year 2-3 models' pre-draft input on it.
 
 - **Fable's round-4 same-player audit (Dec 10, patch 100).** Values matched on every page for seven assets in two
   leagues. Fixed: R19-01 the Year 2–3 odds carried the RBs' pre-draft odds from before the Dec 10 re-grade (the
@@ -493,6 +554,17 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Gemini's chip edge case: Profile Buckets' Draft class filter set to only the projected class read "Drafted
   2027–2026"; every year chip now reads "Projected 2027" there and "Drafted 2024" for one class (draftedChip /
   wrmRangeChip; tests/site/check_site.mjs opens the WR view and a tier popup filtered to the newest class).
+- **Lab 43: grading the forecasts nobody had graded (Dec 11, in progress; scripts/backtests/lab43/).** Plan and pass
+  rules written before any run (builder's lab43_plan_pass_rules.txt, 12 forecasts from Fable's registry41; Gemini
+  reviews each result; Fable spot-checks L1, L6, L7 after its usage resets). L1, rookie pick odds (both tables),
+  each draft class held out with the 1QB shift re-chosen inside each fold (the RB shift of 18 is a fixed judgment):
+  KEEP. Brier skill against one rate for every pick: superflex Hit +0.265 (+0.234 to +0.300), Starter or better +0.309;
+  1QB +0.248 and +0.301; no slot group outside its range. The rule's group check is close to automatic under
+  leave-one-class-out (every class puts the same number of players in each group), so two views that can fail were
+  added (logged before they ran, outside the verdict): walk-forward 2018-2023 on the first three seasons (skill +0.24 to
+  +0.30, 1 group of 32 outside) and each class's groups (1-7% outside; chance about 10%). Gemini: PASS; its
+  improvement-pass challenger is a smooth curve on log(slot) against the eight slot groups. Lead: in walk-forward,
+  picks 5-12 hit more in recent classes than older classes said (superflex Hit 36% said, 46-50% did; small groups).
 - **Fable brief 42: patches 119-124 reviewed (Dec 11, patch 125).** Fable read 119-121 and 124's report-card words
   (the owner narrowed the brief for usage); R39-01 to -05 and -07 are fixed, R39-06 partly; R40-01's eleven breakout
   ages and the regrade are right. Done here, no numbers changed: R42-03, the daily data check's two edges: the Weekly
@@ -563,6 +635,97 @@ different filter, and it silently looks like a worse model rather than a wrong t
   hits at 14+ and changes no verdict (power 11% -> 13%). February: test a 2009 start against the current fit on the
   recent classes only, rule written first (the 2009-2010 classes are from the era when early breakouts beat draft slot
   by the most: 1.57x, against 0.96x for 2020-2024). build.py's header now says which classes it covers.
+- **Not shown better, Dec 11: four inputs from an outside newsletter's class notes (owner: "test them tonight"; lab 44,
+  scripts/backtests/lab44/).** Most of its 30 notes were already tested here (draft capital, the WR Breakout Score,
+  reception share, weight, Speed Score, draft age, yards per team play, no-breakout WRs) or need PFF charting data
+  (slot rate, yards per route run, aDOT, YAC, contested catches, missed tackles). Four combinations were new; each was
+  added to the shipped RB / TE fit (rbte_model.py reused; the replica reproduces every settled RB's and TE's held-out
+  odds to 0.0), thresholds from the training classes only, rule written first (F2's: headline mark better with the
+  range clearing zero, better walk-forward from 2016, not worse at the other mark). N1, TE drafted before 22 with
+  top-third receiving yards per team pass attempt: those TEs hit 12+ 41% of the time against 15%, but with draft slot
+  and weight in the fit the flag is worse (12+ log loss +0.0043, range +0.0003 to +0.0115; walk-forward +0.0130).
+  N2, TE with two or more productive college seasons (36% against 12% raw): level (+0.0010, -0.0010 to +0.0030).
+  N3, RB drafted before 22 with top-quarter best reception share (43% against 13% raw): the right way at every view
+  (15+ -0.0025, range -0.0053 to +0.0005, better in 9 of 14 classes; walk-forward and 12+ better too) but the range
+  touches zero: not shown better, the one lead (F9). N4, age-adjusted best-season share (season share minus the
+  training slope on age): TE level (+0.0021), RB level (+0.0002; walk-forward 12+ worse). Schedule adjustment not
+  tested (needs opponent ratings per team-season). The raw rates are mostly draft capital the fit already has.
+  N3 variations (Gemini's four, filed before the run, Bonferroni bar: the 98.75th percentile below zero; l44_n3v.py):
+  smooth youth x best reception share +0.0009 at 15+; age-weighted best share in place of the final-season rs +0.0045
+  (1 of 14 classes better: the box-score rs carries more than the usage-file share); peak young-season share +0.0008;
+  youth x best yard share +0.0007. All four worse than the shipped fit, walk-forward too. The binary flag (both boxes
+  clearly checked) is the only form that moved the right way; F9 retests that flag alone.
+- **Not shown better, Dec 11: four one-column swaps for the WR early-breakout flag (lab 45, Gemini's list, filed before
+  the run; scripts/backtests/lab45/).** Each replaced early_breakout in the shipped WR fit (the replica reproduces all
+  449 settled WRs' held-out odds exactly); bar: 14+ held out with the 98.75th percentile below zero (four tests),
+  better walk-forward 2016+, not worse at 12+. V1 peak age-adjusted receiving yards per team pass attempt: worse (14+
+  +0.0076). V2 peak age-adjusted receiving-yard share: worse held out (+0.0072), better walk-forward (-0.0060, range
+  through zero). V3 breakout age as a number (clipped 18.5-22.5, centred on the training mean) with "none found" and
+  "no college data" at zero, one column: the right way at every view (14+ -0.0028, 97.5% range -0.0092 to +0.0021, 7
+  of 14 classes; 12+ -0.0037, 9 of 14; walk-forward 14+ -0.0068, 7 of 9; AUC 0.845 -> 0.853), not past the bar: the
+  best breakout form so far and a February candidate beside F2. V4 -draft age: worse (+0.0073). Diagnostic (not the
+  bar): walk-forward 2016+, the shipped cutoff trails log_rank + early_declare alone by +0.0098 (90% -0.0001 to
+  +0.0218); V3 trails it by +0.0029, the others by +0.0038 to +0.0095. In modern classes no breakout form has yet
+  added to draft slot + early declare; F2's decision on whether the input stays should weigh that.
+- **Not shown better, Dec 11: other models for the best-two-seasons projection (lab 46, scripts/backtests/lab46/;
+  owner: "if you can make a more predictive model on b2s in another way, do it").** Rule filed first: B2S squared
+  error each class held out with the 98.75th percentile below zero (four challengers), better walk-forward 2016+, rank
+  not worse. The replica matches every shipped held-out projection (WR 414, RB 283, TE 183). Ridge on every input
+  tested so far (24-29 columns), boosted trees on the same, and their blend: worse at all three positions (trees
+  memorise: WR in-sample error 7.5, held out 18.4). A spline on draft capital: WR level (+0.14), RB -0.59 (8 of 13
+  classes, walk-forward -0.28), TE -0.46 (9 of 13, walk-forward -0.70), neither past the bar; 92% of the RB gain and
+  69% of the TE gain come from the top 15 picks (9 backs, 3 tight ends), where the straight log line projects a #2-#4
+  back at 23-28 PPG (best actual B2S, 2011-2023: 26.8). Odds made from a B2S score lost to the site's own odds at
+  every mark. Read: with 183-414 players, draft capital plus one or two inputs is what the data supports; more inputs
+  on the same rows hurt. F10 holds the top-end question.
+- **Not shown better, Dec 11: WR odds fitted through B2S first (lab 47, scripts/backtests/lab47/; Gemini's spec).**
+  The RB / TE two-stage fit (rbte_model.calibrated reused) on the WR inputs, against the shipped direct fit (replica
+  exact on 449). Rule filed first: 14+ held out with the 97.5th percentile below zero, walk-forward better, 12+ not
+  worse. Shipped inputs: 14+ +0.0037 (worse), 12+ -0.0023 (13 of 14 classes), walk-forward 14+ -0.0072 (8 of 9).
+  With V3: 14+ +0.0021, 12+ -0.0046, walk-forward -0.0127 (90% -0.0211 to -0.0049). Both fail on 14+ held out. The
+  loss sits in the older classes (shipped inputs: 2011-15 +0.0066 and 2016-19 +0.0104; with V3: 2011-15 +0.0145,
+  2016-19 +0.0005); on 2020-2024 both are better (-0.0040, -0.0084). A guess that fits: 14+ counts any season so far,
+  so older classes include late bloomers B2S (Years 1-3) never sees. On B2S itself the 20.0 cutoff ranks better than
+  V3 (held out 0.675 vs 0.662; walk-forward 0.662 vs 0.639) while V3 is a hair better on error (4.56 / 3.25 vs 4.59 /
+  3.27, log fit): F2 should weigh that beside V3's hit-odds lead. Gemini's audit (Dec 12, PASS) adds, after the fact:
+  the two-stage V3 fit (walk-forward 14+ 0.3185) is the only form in labs 45-47 to beat log_rank + early_declare alone
+  walk-forward (0.3214, same rows).
+  Gemini's stress test (Dec 12, on the review files with the 15 R42-01 early-declare fixes and the R42-02 alias
+  fixes applied by hand, a preview of the rebuild): V3 still ahead (14+ -0.0021, 12+ -0.0036, walk-forward -0.0059),
+  level across clip bounds 17.5-23.5 to 19.0-22.0; it gives back +0.0291 in Round 1 (Kelvin Benjamin, the 19.5-21
+  band) and wins Rounds 2, 3 and Day 3.
+- **Closed, Dec 11: pre-draft PFF college receiving data for the WR projection (lab 48, local only; the owner's own
+  PFF downloads stay out of the repo).** 263 settled WRs 2015-2023 with a 100+ route final season, graded on B2S
+  (owner: "if PFF still can't beat draft capital on continuous b2s, close the book"). Eight additions to the shipped
+  projection's inputs (final-season YPRR, TPRR, route grade, aDOT; best YPRR, best route grade; two pairs), rule
+  filed first: squared error each class held out with the 99.375th percentile below zero, walk-forward 2018+ better,
+  rank not worse. None passes; route grade was worse in all 9 classes; the best point estimates (YPRR + grade
+  -0.139, aDOT -0.120) were worse walk-forward. Against draft slot alone, no PFF input's range cleared zero either.
+  (A Dec 9 hit / miss run on the same 263 was never written up here; this supersedes it.)
+- **Not shown better, Dec 11: RB and QB Year 2-3 challengers (lab 49, scripts/backtests/lab49/; Gemini's spec).**
+  y2_model.py's own code (step 0: every held-out row matches data/rookie-y2.json, RB 222, QB 84). Rule filed first:
+  season-end hit mark with the Bonferroni percentile below zero, walk-forward 2016+ better, starter mark and Games 8 /
+  12 not worse. RB: no-touchdown PPG, a last-4 recency blend, + targets per game, + EPA per touch: all worse at 15+
+  (+0.0010 to +0.0050). QB: PPG over 15+ attempt games worse (+0.0113); that plus an 8-start cap on the games share
+  better at 20+ (-0.0103, 7 of 13 classes; walk-forward -0.0201) but its range runs to +0.0251 and 16+ is worse; it
+  lifts the 6-10 game QBs from 15% said to 23% (33% did). + passing EPA per attempt: worse at 20+ (+0.0105), better at
+  16+ (-0.0182, 9 of 13) and Games 8 / 12 (-0.0141). F6 should start from the 8-start cap's numbers. Gemini audited
+  labs 47-49 (Dec 12): PASS on method and write-ups, with the two notes now in the lab 47 entry and F6.
+- **Already tried, written up Dec 12: pre-draft QB rushing yards per game in place of the rushing share.** Gemini
+  (Dec 12) asked whether the team-rushing denominator distorts the share. The Dec 4 research (~/qbr/test2.py, not in
+  the repo; 129 QBs, 2011-23 minus 2014, each class held out) had already tried non-sack rushing yards per game and
+  never recorded it; rerun Dec 12: 20+ AUC 0.848 vs the shipped share's 0.860 (Brier skill 0.367 vs 0.377), 16+
+  0.863 vs 0.871 (skill 0.496 vs 0.486). The share stays. A best-season version is untested.
+- **Passed, Dec 12: QB next-year odds (lab 50, scripts/backtests/lab50/; January J3 / J4 plus Gemini's ideas).** Plan
+  filed first, amended before any run to grade base seasons 2011-2024 (owner). Step 0: every RB / WR / TE sell-table
+  cell and the WR formula reproduce exactly. QBs have no next-year odds today, so the baseline is the base rate:
+  the WR formula's form (PPG with 6-point passing TDs, age, last season's PPG, no-such-season flag), 16+ next
+  season, 331 seasons: log loss 0.5928 -> 0.5331 (98.33rd percentile -0.0229), 12 of 14 seasons, walk-forward
+  -0.0596, top band said 89% did 86%: PASS. Adding passing EPA per dropback or rushing PPG passes too but adds
+  nothing over it. Not shipped (freeze): J11. RB: all three forms beat the sell table on the point estimate (best,
+  + career touches, -0.0164, 10 of 14) but none clears the bar; the table stays. TE: the formula on PPG without
+  touchdowns -0.0515 (90% range clears zero, 97.5th +0.0039) with its top band 9 points high; the table stays.
+  Missed-season veterans (J3): 87 graded, skill +0.072, range through zero, bins far off: no percent stays.
 - **Not shown better, Dec 11: sliding breakout age in the WR prospect model** (owner's question: Egbuka, breakout
   19.9 and WR3 drafted, outranks McMillan, 20.4 and WR2, because early breakout is a yes / no line at 20.0). Lab
   outside the repo (forms and rule written first), wr_model.py's own fit on the 449 settled drafted WRs, 14+ and 12+.

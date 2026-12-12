@@ -44,6 +44,15 @@ Every rule here exists because something went wrong without it.
   panel row counts, settled-player vs Year-2 UI controls) into a small, version-controlled smoke
   test script rather than letting them evaporate between sessions.
 
+### 5. Use Every Season the Data Supports
+- Owner (Dec 12 2026): "Use every season the data supports. That'll give us our biggest sample size."
+- Every lab, backtest and model fit uses every season (or draft class) the data supports. A plan that uses fewer
+  names the years and the reason before the run: a data limit (snap counts from 2013, market values from 2020, the
+  first draft class with full college data), a season not finished yet, or a holdout kept back on purpose (a
+  lockbox, an unseen confirmation season). Copying an earlier lab's or table's window is not a reason.
+- Walk-forward views start once enough earlier seasons exist to train on; the plan says where they start.
+- Every plan and printout states its window and its count of seasons and players.
+
 ## Commit attribution
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
