@@ -7,8 +7,10 @@ const src = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), L = src.spli
 const grab = s => { const i = src.indexOf(s); let d = 0, j = src.indexOf('{', i); for (; j < src.length; j++) { if (src[j] === '{') d++; else if (src[j] === '}' && !--d) break; } return src.slice(i, j + 1); };
 const head = L.slice(2828, 2831).join('\n');   // ORD, comment, TIER_FRAC
 const pickSrc = ['function cap(', 'function parsePickName(', 'function buildPickTable(', 'function anchorValue(', 'function pickValueFrom('].map(grab).join('\n');
-if (!pickSrc.includes('Math.pow(0.6, rd12 - last)')) throw new Error('index.html decay changed: update lab60');
-const mkPick = decay => new Function(`const ORD_NAME = {}; ${head}\n${pickSrc.replace('Math.pow(0.6, rd12 - last)', `Math.pow(${decay}, rd12 - last)`)}; return { buildPickTable, pickValueFrom };`)();
+// the decay constant is swapped in per scheme, so this runs on index.html before (x0.6) or after (x0.83) Lab 60's change
+const DECAY_RE = /Math\.pow\((0\.6|0\.83), rd12 - last\)/;
+if (!DECAY_RE.test(pickSrc)) throw new Error('index.html decay line changed: update lab60');
+const mkPick = decay => new Function(`const ORD_NAME = {}; ${head}\n${pickSrc.replace(DECAY_RE, `Math.pow(${decay}, rd12 - last)`)}; return { buildPickTable, pickValueFrom };`)();
 const P06 = mkPick(0.6), P083 = mkPick(0.83);
 const adjI = src.indexOf('const KTC_ADJ'), adjJ = src.indexOf('let V_MAX', adjI), evI = src.indexOf('function evalValues');
 const evalValues = new Function('st', 'topValueOverall', src.slice(adjI, adjJ) + grab('function evalValues') + '; return evalValues;')({ adj: 1 }, () => 9999);
@@ -43,7 +45,7 @@ for (const f of fs.readdirSync(path.join(ROOT, 'data/trades')).filter(x => /^\d{
   for (const x of r.rows) rows.push({ id: x[F.id], t: x[F.t], qb: x[F.qb], tep: x[F.tep] || 0, n: x[F.teams], sides: x[F.sides] });
 }
 const fmtOf = x => (x.qb >= 2 || x.qb * x.n >= 20) ? 'sf' : '1qb';
-const lg = x => crypto.createHash('sha1').update(String(x.id).slice(0, 6)).digest('hex').slice(0, 8);   // cluster key for Part B (no id printed)
+const lg = x => String(x.id);   // cluster key: each trade is its own cluster (the log has no league ids; README). Was a hash of the id's first 6 characters, which gave the same singleton clusters on the log's random ids
 
 function score(trades, scheme, pickFilter, mult, day0) {
   const out = [];

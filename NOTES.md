@@ -533,7 +533,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     (p95 or p97.5 of the training forecasts), written down before 2026 is looked at; 2026 is the test.
     Lab 58 (last season as a starting point) runs
     after the 1999–2015 stats files build.
-  - J18. Calculator leftovers from Gemini's audit pass 2 (Dec 13; the bugs were fixed that day, see section 5):
+  - J18. Done Dec 13 (owner: fix the calculator now). Was: calculator leftovers from Gemini's audit pass 2. (a) the
+    KTC job fix went live and a hand-run (run 40) gave all 464 KTC players Sleeper ids, up from 458, with none changed;
+    (b) the dead code is removed (60 of 60 page texts and screenshots identical); (c) blowouts split by the share (N99).
+    The original items:
     (a) scripts/update-ktc.mjs: six KTC players have no Sleeper id (five nickname spellings, plus Travis Hunter, whose
     primary Sleeper position is CB, so `sleeperIndex` / `buildNames` skip him and data/sleeper-names.json lacks him).
     The page recovers five through FantasyCalc and its name aliases; Gabriel Davis (KTC-only, 560) can't be placed on a

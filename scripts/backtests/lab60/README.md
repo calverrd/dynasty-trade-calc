@@ -12,6 +12,14 @@
 - **Code:** the page's pick functions and `evalValues` are read verbatim from index.html.
 
 ## Deviations from the plan (stated, not hidden)
+- **Clustering, corrected:** the first run (2:05pm) keyed the trade clusters on a hash of each trade id's first 6
+  characters, which can put two trades in one cluster by chance. `lab60.mjs` now makes each trade its own cluster
+  explicitly, and `lab60_out.txt` is that run on the same inputs. Every point estimate and the primary window are
+  identical; the Sep–Dec intervals moved in the third decimal. The decision doesn't change.
+- **On today's later files:** `lab60_rerun_current_inputs.txt` is the same code on Dec 13's later KTC files, after a
+  fix gave six more players Sleeper ids. Part A has 525 trades and Part B 286; S2 is again the only scheme inside
+  both intervals (×1.17 primary, ×1.03 Sep–Dec). The control on those files: the side taking more pieces is +17.0%
+  ahead (109 player-only trades).
 - **No league clustering:** the plan said Part B resamples leagues. The trade log holds no league ids (on purpose:
   they're private), so `lab60.mjs`'s "league" key is a hash of the trade id: every trade is its own cluster. The
   intervals are therefore by trade, and narrower than league clustering would give.
@@ -42,9 +50,9 @@
 
 | Scheme | Primary: Nov 23–Dec 13, trade-date KTC (27 usable trades) | Sensitivity: Sep 1–Dec 13, today's values (278) |
 |---|---|---|
-| S0 site today (decay ×0.6, N82 discount) | mean −23.2%, implied ×1.441 (1.167 to 1.828) | −15.8%, ×1.353 (1.230 to 1.484) |
-| S1 sources' step ×0.83, with N82 | −19.5%, ×1.365 (1.078 to 1.623) | −11.4%, ×1.237 (1.134 to 1.341) |
-| S2 sources' step ×0.83, no discount | −9.1%, ×1.170 (0.908 to 1.350) | −1.9%, ×1.036 (0.953 to 1.116) |
+| S0 site today (decay ×0.6, N82 discount) | mean −23.2%, implied ×1.441 (1.167 to 1.828) | −15.8%, ×1.353 (1.241 to 1.477) |
+| S1 sources' step ×0.83, with N82 | −19.5%, ×1.365 (1.078 to 1.623) | −11.4%, ×1.237 (1.120 to 1.339) |
+| S2 sources' step ×0.83, no discount | −9.1%, ×1.170 (0.908 to 1.350) | −1.9%, ×1.036 (0.953 to 1.120) |
 
 **Reading:**
 - **The site underpriced deep picks:** after today's FantasyCalc fix, deep picks in 24/32-team leagues were priced
