@@ -28,7 +28,7 @@ listed, because someone chose those.
 | Weekly Report, finish ranges, starter odds | scripts/report/ (4 files) | Done Dec 13 (N35–N46) |
 | Pre-draft models | scripts/predraft/ (8 files) | Done Dec 13 (N47–N58) |
 | Rookie tabs, pick odds, signals, age, refreshes, trades | scripts/refresh/, scripts/*.py, scripts/*.mjs, scripts/age/, scripts/trades/ | Done Dec 13 (N61–N77) |
-| Page model code | index.html, report.html, prospects.html, rookie trackers | In progress (N59–N60, N78–N95 done Dec 13; Trade Finder / Fit, Scout, the other pages to do) |
+| Page model code | index.html, report.html, prospects.html, rookie trackers | Done Dec 13 (N59–N60, N78–N98) |
 
 ## Priors (P1–P17)
 
@@ -307,9 +307,14 @@ check_names.py set no numbers of their own: they read the owner's Hit Rates shee
 | N94 | Team types (`teamArchetype`) | Contender: win% 58%+ (4+ games), or a top-third lineup before 4 games, or 50%+ with a top-quarter lineup. Rebuild: 36% or less, a bottom-third lineup before 4 games, or 42% or less with a bottom-35% lineup. Retool: the rest | Contender / Retool / Rebuild labels; strategy tags and trade ideas use them | In the site's first upload (Nov 22); no reason recorded | No source → R44 |
 | N95 | Team timeline age curves | Median next-season PPG ÷ this season's (8+ games both years) × the share who played 8+ games next season; 3-year age windows; non-increasing after the peak; nflverse 2015–2024 | Projects each team's this-season lineup 1 and 2 years out | A stated method (code comment). The 2015 start has no stated reason (house rule 5). | Method; window → R45 |
 
-Still to do in the page code: the Trade Finder and Fit scoring, Scout's cut points, and report.html, prospects.html,
-the rookie tabs' page code and bucket-explorer.html. Those pages mostly display numbers documented above (N35–N58,
-N61–N68).
+## Page code: Trade Finder, Scout, the other pages
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N96 | Trade Finder search budget | 150 card checks and the top 20 assets a side per team (one-team mode 400 and 30) | How many trades the Finder tries before ranking | A run-time budget (code comment). The young-core goal scores on the models' own odds as percentiles (youngScore, pickYoungScore), so it adds no weights of its own. | Budget |
+| N97 | Scout's filters | Injury fill-ins: Out / Doubtful / IR / PUP / suspended starters (Questionable skipped), the next healthy player on the depth chart; byes from Sleeper's schedule | Which players Scout lists | Status rules taken from Sleeper's injury report and depth charts (code comments), not tuned numbers | Data rules |
+| N98 | The other pages | report.html shows the Weekly Report (N35–N46); prospects.html the prospect models (N47–N58); the rookie tabs their rules (N61–N68); bucket-explorer.html the owner's Hit Rates sheet | Display | The numbers are documented at those rows | See those rows |
+
 
 ## Rework list
 
