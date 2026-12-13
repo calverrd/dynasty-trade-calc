@@ -1,0 +1,23 @@
+(1) Part B implied multiplier, 95% interval at 2,000 resamples (lab60.mjs used 300):
+  primary Nov 23-Dec 13 S0: x1.441 (95% 1.122 to 1.806)
+  primary Nov 23-Dec 13 S1: x1.365 (95% 1.104 to 1.614)
+  primary Nov 23-Dec 13 S2: x1.170 (95% 0.934 to 1.362)
+  sensitivity Sep 1-Dec 13 S0: x1.353 (95% 1.226 to 1.481)
+  sensitivity Sep 1-Dec 13 S1: x1.237 (95% 1.134 to 1.344)
+  sensitivity Sep 1-Dec 13 S2: x1.036 (95% 0.952 to 1.118)
+(2) Part B mean gap on subsets (point estimates):
+  primary, same number of pieces each side: S0 -45.26% (n 10) | S1 -40.17% (n 10) | S2 -31.21% (n 10)
+  primary, 24-team: S0 -0.65% (n 5) | S1 -0.31% (n 5) | S2 +15.64% (n 5)
+  primary, 32-team: S0 -28.35% (n 22) | S1 -23.91% (n 22) | S2 -14.67% (n 22)
+  sensitivity, same number of pieces each side: S0 -23.73% (n 76) | S1 -17.64% (n 76) | S2 -7.54% (n 76)
+  sensitivity, 24-team: S0 -9.34% (n 60) | S1 -8.62% (n 60) | S2 +0.78% (n 60)
+  sensitivity, 32-team: S0 -17.55% (n 218) | S1 -12.14% (n 218) | S2 -2.63% (n 218)
+(3) Review checks (point estimates):
+  value adjustment at half strength (k 0.5), primary: S0 x1.326 | S1 x1.230 | S2 x1.036
+  value adjustment at half strength (k 0.5), sensitivity: S0 x1.218 | S1 x1.091 | S2 x0.906
+  primary, a pick past the priced rounds (14 usable): S0 x1.663 | S1 x1.494 | S2 x1.271
+  primary, no pick past the priced rounds (13 usable): S0 x1.237 | S1 x1.237 | S2 x1.064
+  sensitivity, a pick past the priced rounds (173 usable): S0 x1.729 | S1 x1.413 | S2 x1.138
+  sensitivity, no pick past the priced rounds (105 usable): S0 x1.048 | S1 x1.048 | S2 x0.907
+  24/32-team player-only trades, side taking more pieces, primary Nov 23-Dec 13, trade-date values: full adjustment +33.40% (n 1) | raw totals +37.10% (n 1)
+  24/32-team player-only trades, side taking more pieces, sensitivity Sep 1-Dec 13, Dec 13 values: full adjustment -6.97% (n 17) | raw totals +16.01% (n 17)
