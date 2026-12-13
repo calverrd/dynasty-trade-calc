@@ -2870,9 +2870,14 @@
     }
     // Value of a pick in an N-team league. Overall pick number is mapped onto the 12-team curve
     // (a 24-team 1.24 is overall #24 = 12-team 2.12), which KTC/FC values are built for.
-    function pickValueFrom(table, year, rd, slot, nTeams) {
+    // toScale (optional): a source's own value -> KTC's scale (FC_SCALE.toKtc). Past the last round the source prices,
+    // it is applied to the anchor BEFORE the decay (Dec 13, Gemini audit pass 2): decaying raw FantasyCalc values and
+    // mapping them afterwards climbed FC_SCALE's steep low end, so a 24-team 4.24's FantasyCalc half read 6x KTC.
+    // Rounds 5+ already map first. Inside the priced rounds toScale just maps the value (the same number as before).
+    function pickValueFrom(table, year, rd, slot, nTeams, toScale) {
       const yt = table && table[year];
       if (!yt) return 0;
+      const out = v => (toScale && v ? toScale(v) : v);
       const n = nTeams || 12;
       const s = slot || (n + 1) / 2;
       const overall = (rd - 1) * n + s;
@@ -2881,8 +2886,10 @@
       const rounds = Object.keys(yt).map(Number).sort((a, b) => a - b);
       const last = rounds[rounds.length - 1];
       if (rd12 > last) {
-        const base = anchorValue(yt[last], 5 / 6) || 0;
-        return Math.round(base * Math.pow(0.6, rd12 - last) * (1 - 0.15 * frac));
+        // the decay starts at the last priced round's 5/6 point (its Late anchor; a one-anchor round reads there too,
+        // below). NUMBERS.md N81: ×0.6 a round and −15% across the round (no source, R40)
+        const base = pickValueFrom(table, year, last, 10.5, 12) || 0;
+        return Math.round(out(base) * Math.pow(0.6, rd12 - last) * (1 - 0.15 * frac));
       }
       if (!yt[rd12]) return 0;
       // a round priced by one generic anchor (FantasyCalc's future years): read it on the overall-pick axis between the
@@ -2893,10 +2900,19 @@
         const x = overall;
         if (pts.length > 1 && x > pts[0][0] && x < pts[pts.length - 1][0]) {
           const i = pts.findIndex(q => q[0] >= x), [x0, y0] = pts[i - 1], [x1, y1] = pts[i];
-          return Math.round(y0 + (y1 - y0) * (x - x0) / ((x1 - x0) || 1));
+          return out(Math.round(y0 + (y1 - y0) * (x - x0) / ((x1 - x0) || 1)));
+        }
+        // (Dec 13, Gemini audit pass 2) a late slot past the last anchor (the last round a future year prices): carry the
+        // last segment's slope on, between the round's anchor and 85% of it (anchorValue's own floor, NUMBERS.md N81).
+        // It read as the generic mid value before, so a future 4.12 equalled a mid 4th and FantasyCalc's future 5ths
+        // (anchored on the 4.12) came out above the next draft's.
+        const L1 = pts[pts.length - 1], L0 = pts[pts.length - 2], own = yt[rd12][0][1];
+        if (L0 && x > L1[0]) {
+          const v = L1[1] + (L1[1] - L0[1]) * (x - L1[0]) / ((L1[0] - L0[0]) || 1);
+          return out(Math.round(Math.min(own, Math.max(own * 0.85, v))));
         }
       }
-      return anchorValue(yt[rd12], Math.max(0, Math.min(1, frac)));
+      return out(anchorValue(yt[rd12], Math.max(0, Math.min(1, frac))));
     }
 
     // ============================================================================
@@ -3487,6 +3503,14 @@
           const lotAvg = src => lot.reduce((a, q, j) => a + q * pickValueFrom(src, year, rd, j + 1, nTeams), 0);
           const kv = lot ? Math.round(lotAvg(ktcPickTable)) : pickValueFrom(ktcPickTable, year, rd, slot || null, nTeams);
           const fv = lot ? Math.round(lotAvg(fcPickTable)) : pickValueFrom(fcPickTable, year, rd, slot || null, nTeams);
+          // FantasyCalc's half on KTC's scale. Past the rounds FantasyCalc prices (24-team rounds 3-4 map to 12-team rounds
+          // 5-8), the anchor is mapped first and decayed after (pickValueFrom's toScale; Dec 13, Gemini audit pass 2);
+          // inside them the raw value is mapped as before, so those picks are unchanged.
+          const fcLast = fcPickTable[year] ? Math.max(...Object.keys(fcPickTable[year]).map(Number)) : 0;
+          const pastFc = s0 => fcLast > 0 && Math.ceil(((rd - 1) * nTeams + (s0 || (nTeams + 1) / 2)) / 12) > fcLast;
+          const fcOnKtc = s0 => pickValueFrom(fcPickTable, year, rd, s0 || null, nTeams, FC_SCALE.toKtc);
+          const fK = !fv ? 0 : lot ? (lot.some((q, j) => pastFc(j + 1)) ? lot.reduce((a, q, j) => a + q * fcOnKtc(j + 1), 0) : FC_SCALE.toKtc(fv))
+            : pastFc(slot) ? fcOnKtc(slot) : FC_SCALE.toKtc(fv);
           let fallback = 0;
           if (!kv && !fv) fallback = overallPickValue12T((rd - 1) * nTeams + (slot || (nTeams + 1) / 2), year === y0 ? 2027 : year === y0 + 1 ? 2028 : 2029);
           const tier = slot ? tierOf(slot) : 'Mid';
@@ -3516,10 +3540,10 @@
             name: slot ? `${year} ${rd}.${String(slot).padStart(2, '0')}` : `${year} ${ORD_NAME[rd] || rd + 'th'}`,
             k: Math.round((kv || (fv ? 0 : fallback)) * lm),
             fRaw: Math.round((fv || (kv ? 0 : fallback)) * lm),
-            f: Math.round((fv ? FC_SCALE.toKtc(fv) : (kv ? 0 : fallback)) * lm),
+            f: Math.round((fv ? fK : (kv ? 0 : fallback)) * lm),
             est: !kv && !fv, lgMult: lm, ...(lot ? { lot, ex: (() => {   // this slot's own value, without the lottery average (Draft Board)
               const kx = pickValueFrom(ktcPickTable, year, rd, slot, nTeams), fx = pickValueFrom(fcPickTable, year, rd, slot, nTeams);
-              return { k: Math.round(kx * lm), fRaw: Math.round(fx * lm), f: Math.round((fx ? FC_SCALE.toKtc(fx) : 0) * lm) };
+              return { k: Math.round(kx * lm), fRaw: Math.round(fx * lm), f: Math.round((fx ? (pastFc(slot) ? fcOnKtc(slot) : FC_SCALE.toKtc(fx)) : 0) * lm) };
             })() } : {}),
             ktcKey: ktcKey12(year, rd, slot)
           });
@@ -4870,7 +4894,7 @@
         const by = {};
         ['ktc', 'fc', 'blend'].forEach(m => { const e = evalIds(sides[0].got.map(x => x.id), sides[1].got.map(x => x.id), m, srcAdj(m)); by[m] = (e.effA - e.effB) / Math.max(e.effA, e.effB, 1) * 100; });
         const call = v => Math.abs(v) <= st.fair ? 'fair' : v > 0 ? 0 : 1;
-        const calls = ['ktc', 'fc', 'blend'].map(m => call(by[m])), w0 = calls.filter(c => c === 0).length, w1 = calls.filter(c => c === 1).length, fr = calls.filter(c => c === 'fair').length;   // all three, as the label counts them (Blend sits between KTC and FC, so two markets agreeing means three)
+        const calls = ['ktc', 'fc'].map(m => call(by[m])), w0 = calls.filter(c => c === 0).length, w1 = calls.filter(c => c === 1).length, fr = calls.filter(c => c === 'fair').length;   // (Dec 13, Gemini audit pass 2) the two real markets only, as the trade card and offer banner count them: Blend sits between KTC and FC, so it isn't a third vote ("2 of 3" read as a majority when the two markets disagreed). Blend stays in the tooltip
         var cons = { by, w0, w1, fair: fr, mixed: Math.abs(by.ktc - by.fc) > 20 };
         verdict = ev.gapPct <= st.fair ? { fair: true, gap: ev.gapPct } : { fair: false, winner: ev.effA > ev.effB ? 0 : 1, gap: ev.gapPct };
       } else {
@@ -5049,7 +5073,7 @@
               <span class="font-semibold text-[#5d6672] dark:text-[#98a2ae]">${g.when.getTime() ? esc(g.when.toLocaleDateString([], { month: 'short', day: 'numeric', year: 'numeric' })) : ''}${g.when.getTime() && Date.now() - g.when.getTime() > 30 * 864e5 ? ' <span class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-[#eef0f3] dark:bg-[#232933]" title="Graded at today\'s values, not the values on the trade date: players have moved since. Trade-date values arrive once the local value history covers it (about late March 2027).">today\'s values</span>' : ''}</span>
               ${g.incomplete ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#eef0f3] dark:bg-[#232933] text-[#5d6672] dark:text-[#98a2ae]" title="${g.faabOnly ? 'One side received only FAAB, which has no value on this site' : 'An asset in this trade has no value today (a pick already used in a draft, or a player no longer listed)'}, so the trade is not graded and is left out of the table above.">Not graded${g.faabOnly ? ' · FAAB only' : ''}</span>` : g.verdict ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold ${g.verdict.fair ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-amber-500/15 text-amber-800 dark:text-amber-300'}">${g.verdict.fair ? `Fair (${g.verdict.gap.toFixed(1)}%)` : `${esc(g.sides[g.verdict.winner].name)} won by ${g.verdict.gap.toFixed(1)}%`}</span>` : '<span class="text-[10px] font-bold text-[#5d6672]">Multi-team</span>'}
             </div>
-            ${g.cons ? `<div class="flex flex-wrap items-center gap-1.5">${g.incomplete ? '' : (() => { const c = g.cons, nm = i => esc(g.sides[i].name); const txt = c.w0 === 3 ? `All 3 sources: ${nm(0)} won` : c.w1 === 3 ? `All 3 sources: ${nm(1)} won` : c.fair === 3 ? 'All 3 sources: fair' : c.w0 >= 2 ? `2 of 3 sources: ${nm(0)} won` : c.w1 >= 2 ? `2 of 3 sources: ${nm(1)} won` : c.fair >= 2 ? '2 of 3 sources: fair' : 'Sources split'; const one = c.w0 === 3 || c.w1 === 3 || c.fair === 3; return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${one ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'}" title="KTC ${c.by.ktc >= 0 ? '+' : '−'}${Math.abs(c.by.ktc).toFixed(1)}% · FantasyCalc ${c.by.fc >= 0 ? '+' : '−'}${Math.abs(c.by.fc).toFixed(1)}% · Blend ${c.by.blend >= 0 ? '+' : '−'}${Math.abs(c.by.blend).toFixed(1)}% (+ = ${nm(0)} ahead)">${txt}</span>${c.mixed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300">Mixed market</span>' : ''}`; })()}${g.sides.every(sd => sd.key) && g.sides.some(sd => sd.got.some(a => a.id != null)) ? `<button type="button" data-thopen="${esc(g.t.transaction_id)}" class="ml-auto px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white cursor-pointer">Open in calculator</button>` : ''}</div>` : ''}
+            ${g.cons ? `<div class="flex flex-wrap items-center gap-1.5">${g.incomplete ? '' : (() => { const c = g.cons, nm = i => esc(g.sides[i].name); const txt = c.w0 === 2 ? `KTC and FantasyCalc: ${nm(0)} won` : c.w1 === 2 ? `KTC and FantasyCalc: ${nm(1)} won` : c.fair === 2 ? 'KTC and FantasyCalc: fair' : 'KTC and FantasyCalc split'; const one = c.w0 === 2 || c.w1 === 2 || c.fair === 2; return `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${one ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-[#eef0f4] dark:bg-[#232933] text-[#3d4652] dark:text-[#c3cad3]'}" title="KTC ${c.by.ktc >= 0 ? '+' : '−'}${Math.abs(c.by.ktc).toFixed(1)}% · FantasyCalc ${c.by.fc >= 0 ? '+' : '−'}${Math.abs(c.by.fc).toFixed(1)}% · Blend ${c.by.blend >= 0 ? '+' : '−'}${Math.abs(c.by.blend).toFixed(1)}% (+ = ${nm(0)} ahead)">${txt}</span>${c.mixed ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-800 dark:text-amber-300">Mixed market</span>' : ''}`; })()}${g.sides.every(sd => sd.key) && g.sides.some(sd => sd.got.some(a => a.id != null)) ? `<button type="button" data-thopen="${esc(g.t.transaction_id)}" class="ml-auto px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-600/12 text-blue-700 dark:text-blue-300 hover:bg-blue-600 hover:text-white cursor-pointer">Open in calculator</button>` : ''}</div>` : ''}
             <div class="grid grid-cols-1 sm:grid-cols-${Math.min(3, g.sides.length)} gap-2">
               ${g.sides.map(sd => `<div><div class="font-bold">${esc(sd.name)} got <span class="font-extrabold">${fmt(sd.eff)}</span>${Math.round(sd.raw) !== Math.round(sd.eff) ? ` <span class="font-normal text-[#5d6672] dark:text-[#98a2ae]">(raw ${fmt(sd.raw)})</span>` : ''}</div>
                 <div class="text-[#374151] dark:text-[#cbd5e1]">${sd.got.length ? sd.got.map(a => `${a.id != null ? `<button type="button" data-player="${a.id}" class="hover:underline cursor-pointer">${esc(a.name)}</button>` : esc(a.name)} <span class="text-[#5d6672] dark:text-[#98a2ae]">${a.v ? fmt(a.v) : ''}</span>`).join(' · ') : 'Nothing'}</div></div>`).join('')}
@@ -6425,7 +6449,7 @@
           banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Likely rejected — every source says you win by ${Math.floor(minGap)}%+. Offers this lopsided usually get declined; give a little back if you want it accepted. <span class="font-normal">(A rule on the two value sources, not tested on real offers.)</span></div>`;
         } else if (over.length) {
           const hi = over[0], lo = mk.find(r => r !== hi), sHi = signed(hi), sLo = lo ? signed(lo) : null;
-          const pctS = n => { const r = Math.round(n); return r === 0 ? '0%' : `${r > 0 ? '+' : '−'}${Math.abs(r)}%`; };
+          const pctS = n => { const r = Math.abs(n) < 10 ? Math.round(n * 10) / 10 : Math.round(n); return r === 0 ? '0%' : `${r > 0 ? '+' : '−'}${Math.abs(r)}%`; };   // one decimal under 10%, so a fair −4.9% doesn't print as −5% beside a Fair (4.9%) chip (Gemini audit pass 2)
           if (lo && sHi - sLo >= 20) {
             // Mixed market (same 20-point test as the trade card's pill): name the split and what the other side's fans see
             const loSees = Math.abs(sLo) <= st.fair ? 'see it as fair' : sLo < 0 ? 'think it favors them' : 'see a smaller edge';
@@ -6434,8 +6458,8 @@
             banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Might be rejected — ${SRCN[hi.m]} says you win by ${hi.gap.toFixed(0)}%${lo ? ` (${SRCN[lo.m]} ${pctS(sLo)})` : ''}. A manager who uses ${SRCN[hi.m]} will likely see this as lopsided.</div>`;
           }
         } else if (valid.length) {
-          const wins = valid.filter(r => r.winner === mySide).length;
-          banner = `<div class="px-3 py-2 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-xs font-bold">✓ No value source says you lose this trade${wins ? ` — ${wins} of ${valid.length} say you win it` : ''}.</div>`;
+          const wins = mk.filter(r => r.winner === mySide).length;   // KTC and FantasyCalc only (Blend isn't a third market)
+          banner = `<div class="px-3 py-2 rounded-lg bg-emerald-500/12 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-xs font-bold">✓ No value source says you lose this trade${wins ? ` — ${wins === 2 ? 'KTC and FantasyCalc both say' : `${SRCN[mk.find(r => r.winner === mySide).m]} says`} you win it` : ''}.</div>`;
         }
       } else {
         const winners = new Set(valid.map(r => r.winner || 'fair'));
@@ -10362,6 +10386,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 13', 'Calculator fixes (from a code review): in 24-team leagues, 3rd- and 4th-round picks were priced too high on FantasyCalc\'s half (up to about six times KTC\'s number, so a 4.24 read 518 in Blend); they now sit about a quarter above KTC, the same gap as round 4 (the 4.24 reads 156). Future 5ths in 5-round leagues no longer price above the next draft\'s 5ths on FantasyCalc. Trade history\'s source chips and the offer check count KTC and FantasyCalc as the two value sources (Blend sits between them, so it was counted as a third vote), and the "might be rejected" note shows one decimal under 10%.'],
       ['Dec 13', 'Stats cards on phones: every stat box is colored again. Under "All" positions, the boxes that weren\'t columns in the All table (QB passing, WR and TE target and air-yard shares, receiving TDs) had no color scale and showed plain, and the PPG box showed white on the site. Pts is now colored by points per game, like the other totals are by their per-game rate.'],
       ['Dec 12', 'Stats go back to 1999 (the first season of nflverse\'s weekly stats): the Stats tab, player cards and Career views now cover players who retired before 2016. Older seasons are missing some columns at the source (routes before 2016, snap counts before 2012–13, targets 2003–2008, most air yards before 2009); those show "—", never 0, and there\'s no Role Forecast without snap counts. A card lists only the seasons the player played.'],
       ['Dec 12', 'Glass: an optional style with a frosted header, menus, sheets and player card, and a floating bottom bar on phones. Switch it with the Glass button in the header (desktop) or More → Glass (phones). It\'s off by default, and turning it off brings back the usual look exactly. Style only: every number and page stays the same.'],

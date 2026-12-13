@@ -233,7 +233,35 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
   - Later drafts use generic values.
   - Rounds 5+ (League C only; Nov 25, re-anchored Dec 9): neither source prices them, so they're estimates (`est: true`): 98% of each source's last round-4 pick (4.N) at the top of round 5, sliding to 52% at its end, halved each later round, on each source's own scale (FantasyCalc's 4.N is mapped to KTC's scale first, like round 4's own). Until Dec 9 the anchor was 4% of the 1.01, which left a 5.01 at an eighth of a 4.12 (273 vs 2,327 in Blend; audit R10-06). If a source has no round-4 price the 1.01 anchor is used.
   - Why League C's 4ths run above KTC's own (e.g. 4.03 = 2,611 Blend vs 2,383 KTC): FantasyCalc is translated onto KTC's scale by player rank, and FC's 4.03 (870) ranks with its ~200th player, which KTC values at ~2,840. Below ~#200 FC's values fall off fast while KTC's stay above 2,000, so FC's small pick values land high on KTC's scale. That's a real difference in how the two sources price late picks against fringe players, not a bug, so rounds 1–4 are unchanged.
+    Dec 13 (Gemini's audit pass 2, reproduced here on the page's own values: 12-team superflex TE +0.5, Dec 13 ktc.json
+    and FantasyCalc cache, ranks among the 386 players both sources value): both rank the 2027 3.12 with their #202–203
+    player; FantasyCalc puts the 4.01 at #205 and the 4.12 at #229, KTC at #257 and #295. So it's in the ranks, not the
+    conversion: FantasyCalc's trade market prices 4ths about 50–65 player places higher than KTC's crowd. Which price
+    balances real trades is untested (a real-trades lab, owner's call).
   - Leagues over 12 teams map each overall pick onto the 12-team curve.
+- **Gemini calculator audit, pass 2 (Dec 13; owner: fix the calculator's bugs now, since it's in use, rather than wait
+  for January).** Every claim checked on the page's own code: index.html through the site checks' hook on a made-up
+  league of each shape (no real league); the 12-team superflex shape reproduces League A's live 2027 4.03 exactly
+  (KTC 1,944, FantasyCalc 914 → 2,386, Blend 2,165).
+  - Fixed, 24-team rounds 3–4 (12-team rounds 5–8, past what either source prices): FantasyCalc's half was decayed in
+    raw FantasyCalc units and then put on KTC's scale, where FC_SCALE's low end is steep, so it ran 1.8x KTC at 3.01 and
+    6.4x at 4.24. Now the last priced anchor is mapped first and decayed after, as rounds 5+ already did
+    (`pickValueFrom`'s toScale): about 1.25x KTC throughout (the round-4 market gap). Blend, 24-team 1QB shape:
+    3.01 1,054 → 837, 4.01 691 → 302, 4.24 518 → 156; lottery picks the same way (3.01 1,048 → 822).
+  - Fixed, one-anchor future rounds: a late slot past the round's single FantasyCalc anchor read as the mid value, so a
+    future 4.12 equalled a mid 4th and future 5ths (anchored on the 4.12) priced above the next draft's on FantasyCalc.
+    It now carries the slope from the round before, between the anchor and ×0.85 of it (N81's floor). 5-round 1QB
+    shape: 2028 5th FantasyCalc 1,999 → 1,937 (2027's mid 5ths 2,010); 2029 1,990 → 1,938.
+  - Unchanged, checked: the 12-team superflex shape (0 of 72 picks moved), 24-team rounds 1–2, every KTC value, and
+    every pick inside the priced rounds.
+  - Fixed, wording: the trade history chips and the offer check's last line counted Blend as a third vote; they now
+    count KTC and FantasyCalc, as the trade card does ("KTC and FantasyCalc: X won / fair / split"; "FantasyCalc says
+    you win it"). Display only (the Auto fit doesn't use these counts). The "might be rejected" line shows one decimal
+    under 10%, so a fair −4.9% no longer prints as −5%.
+  - Not bugs: the round-4 gap (above). KTC_ADJ reads 22–31 points above KTC's live calculator on Dec 13's two trades
+    (ktc_reference/README.md in the audit bundle); scaling all four constants changes nothing (only 3 ratios matter),
+    and Gemini's refit on all five reference trades still misses by ~10 points (its run, not repeated here), so the
+    constants stay until more KTC trades are read. The rest is J18.
 - **League rules by ID** (`LEAGUE_RULES`, `DEFAULT_LEAGUES`): League B's division playoff quotas, League C's division bracket, and the leagues' draft order are keyed by Sleeper league ID. **At each season rollover** (Sleeper issues a new league ID every year), add the new ID to `LEAGUE_RULES` and `DEFAULT_LEAGUES`. Quotas only apply when Sleeper reports roster divisions. When adding the new ID, also check the new league's `metadata.division_1` / `division_2` names: the quota assumes division 2 = "Top Division" and division 1 = "Bottom Division". For League C, add the new ID to both `DEFAULT_LEAGUES` and `LEAGUE_RULES` and confirm divisions 1–2 are still the East and 3–4 the West.
 - **Trade playoff odds** (Nov 25): the calculator shows Playoffs / Bye / Title before → after for both teams (`tradeOddsStrip`), and one-team idea cards get a badge when any of them moves 1+ point for either team (`fillIdeaOdds`, filled a card at a time).
     - Engine: `playoffModel()` builds once per league data (cached by records, Win Now and PF): per-team scoring means, the remaining Sleeper schedule, and pre-drawn standard normals from a seeded PRNG (mulberry32, seed = league + weeks played). `runPlayoffSim(m, mu)` replays those same 2,000 seasons (about 2 ms), so baseline and "after" differ only through the two teams' means. A bench-only or picks-only trade gives exactly 0 for all teams.
@@ -496,6 +524,16 @@ different filter, and it silently looks like a worse model rather than a wrong t
     (p95 or p97.5 of the training forecasts), written down before 2026 is looked at; 2026 is the test.
     Lab 58 (last season as a starting point) runs
     after the 1999–2015 stats files build.
+  - J18. Calculator leftovers from Gemini's audit pass 2 (Dec 13; the bugs were fixed that day, see section 5):
+    (a) scripts/update-ktc.mjs: six KTC players have no Sleeper id (five nickname spellings, plus Travis Hunter, whose
+    primary Sleeper position is CB, so `sleeperIndex` / `buildNames` skip him and data/sleeper-names.json lacks him).
+    The page recovers five through FantasyCalc and its name aliases; Gabriel Davis (KTC-only, 560) can't be placed on a
+    roster. Fix: accept `fantasy_positions`, strip accents in `normName`, an alias list; run the workflow by hand once
+    and compare ktc.json before it goes on the schedule (the job needs Sleeper's full player list, which only Actions
+    fetches). (b) Dead code: `renderTradeTake`'s `cv.override` / `majLose` / `majWin` and `renderConsensus`'s 'think it
+    favors them' can't run now that only KTC and FantasyCalc vote; remove with an exact DOM-text diff (CLAUDE.md rule 4).
+    (c) `blendOnRows`: on near-total blowouts (a side worth ~99% of the trade) the shown Blend totals blow up (the
+    share's s / (1 − s) term); the % and the verdict are right. Display only.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
