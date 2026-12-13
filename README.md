@@ -14,7 +14,7 @@ It says where the numbers come from, how they were checked, and where the eviden
 | File | What it answers |
 |---|---|
 | `NUMBERS.md` | Every hand-set number (priors, cutoffs, tiers, weights, thresholds, season windows, fit settings): its value, what it does, where it came from, and whether it was tested. Numbers with no recorded source are marked that way and put on a rework list. |
-| `METHODS.md` | Being written (Dec 2026). For each model: inputs, target, fit, seasons used, validation, results, known weak spots. |
+| `METHODS.md` | For each model: inputs, target, fit, seasons used, how it was tested, results, known weak spots, and the NUMBERS.md rows behind it. |
 | `scripts/backtests/<lab>/` | Each lab's plan and pass rule (written before the run), its code, its printout and a README with the result. |
 | `NOTES.md` | The working log for people changing the site: features, data files, workflows, decisions, open items. It is long and chronological, not a methods paper. |
 | `CLAUDE.md` | Working rules for anyone changing the repo: how metrics must be stamped, using every season the data supports, documenting every hand-set number. |
@@ -85,7 +85,6 @@ These are listed so a reader doesn't have to find them.
 - **The register isn't finished.** `NUMBERS.md` covers every prior and the weekly projections folder so far. Some numbers
   there have no recorded source; they're on its rework list to be tested in January. Model changes wait until after
   the fantasy playoffs.
-- **`METHODS.md` isn't written yet.** Until it is, each model's evidence is in its lab folder and in NOTES.md.
 - **Some labs don't run from the repo as they are.** They read local caches of the public files above. Their scripts
   document the method and their printouts hold the numbers. A lab's README says when this is the case.
 - **The pinned Year 2–3 AUC table** (NOTES.md 6a) was reconciled against a panel export that isn't in the repo, so
