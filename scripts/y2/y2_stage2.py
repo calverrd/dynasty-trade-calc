@@ -40,8 +40,8 @@ from sklearn.linear_model import LogisticRegression
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
 HIT = {"WR": 14, "RB": 15, "TE": 12, "QB": 20}
-C_POS = {"WR": 0.3, "RB": 0.3, "TE": 0.1, "QB": 0.3}
-FIRST_K = {"WR": 4, "RB": 4, "TE": 8, "QB": 4}        # first team game at which the in-season number replaces the previous one
+C_POS = {"WR": 0.3, "RB": 0.3, "TE": 0.1, "QB": 0.3}   # NUMBERS.md N31: compared at 0.1 / 0.3 / 1.0 by class
+FIRST_K = {"WR": 4, "RB": 4, "TE": 8, "QB": 4}        # first team game at which the in-season number replaces the previous one (NUMBERS.md N25: no source, R15)
 POS = ("WR", "RB", "TE", "QB")
 SAT_PRIOR = 12.0   # QB sitters: the "last season" PPG for the 3-game pull (they have none)
 PRIOR_G = 3        # games of weight on last season's PPG in sp
@@ -128,6 +128,7 @@ def build_panel(Y, tw, done, started, weekly):
                     wk = weeks[k - 1]; x = d[d.week <= wk] if has else None; g = len(x) if x is not None else 0; pts = float(x[col].sum()) if g else 0.0
                     return dict(k=k, g=g, pts=pts, ppg=pts / g if g else 0.0)
                 if fin_season:
+                    # training rows at games 4 / 8 / 12 / season end; last season counts with 4+ games: NUMBERS.md N32, no source (R18)
                     for k in sorted({4, 8, 12, total}):
                         if k <= len(weeks): rows.append({**base, **state(k), "end": int(k == total), "live": 0})
                 elif weeks:
@@ -145,6 +146,7 @@ def feats(D):
     D["sp"] = (D.pts + PRIOR_G * D.prev_ppg) / (D.g + PRIOR_G)
     D["m"] = D.sp - D.mark
     need = pd.Series(np.where(rem > 0, (D.mark * (D.g + rem) - D.pts) / rem.replace(0, np.nan), np.nan), index=D.index)
+    # the clips (-30..40, -40..40, 0..6): NUMBERS.md N33, no source (R19)
     D["cush"] = (D.sp - need.clip(-30, 40)).fillna(0).clip(-40, 40)
     D["avail"] = D.g / D.k.clip(lower=1); D["t"] = D.k / D.total; D["y3"] = (D.si == 3).astype(int)
     D["clinch"] = ((D.g >= 8) & (D.ppg >= D.mark)).astype(int)

@@ -24,8 +24,8 @@ listed, because someone chose those.
 | Priors everywhere | builders and index.html | Done Dec 12 (P1–P17) |
 | Weekly projections, Streamers, scorecards, D/ST and K logs | scripts/proj/ (6 files) | Done Dec 12 (N1–N18) |
 | Stats files (season windows) | scripts/build_stats.py, scripts/report/build_ranges.py | Done Dec 12 (N19–N20) |
-| Year 2–3 odds | scripts/y2/ | Next |
-| Weekly Report, finish ranges, starter odds | scripts/report/ | To do |
+| Year 2–3 odds | scripts/y2/ (3 files) | Done Dec 13 (N21–N34) |
+| Weekly Report, finish ranges, starter odds | scripts/report/ | Next |
 | Pre-draft models | scripts/predraft/ | To do |
 | Rookie tabs, pick odds, buckets, stats, signals, trades, age | scripts/refresh/, scripts/*.py, scripts/age/, scripts/trades/ | To do |
 | Page model code | index.html, report.html, prospects.html, rookie trackers | To do |
@@ -147,6 +147,28 @@ where the team-game has no snap count at all. The page shows "—" for them and 
 counts and target shares. In the copies checked Dec 12: no routes before 2016, no snap counts before 2013 (nflverse may
 have 2012), no targets or air yards 2003–2008, and only part of 1999–2002's air yards.
 
+## Year 2–3 odds (`scripts/y2/`)
+
+Covers y2_model.py (the rookie-season odds, "stage 1"), y2_stage2.py (the live update in Years 2 and 3) and log_y2.py
+(no hand-set numbers). Priors P4–P5 are above.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N21 | Training classes (`FIRST`, `FIRST_SNAP`, y2_model.py) | Classes 2011–2023; TE 2013–2023 | Which draft classes the odds are fit and graded on | Data limits: the prospect-model odds (the `pdl` input) start with the 2011 class (data/predraft-*.json), and snap counts start in 2013 in the files used, so TE (snap share input) starts there (NOTES 6a: with 2011–12 in, TE AUC falls 0.853 → 0.789 because their snap share reads 0). 2024–26 classes aren't finished. | Reason on record |
+| N22 | Fit strength (`C`, y2_model.py) | 0.3 (QB 0.03) | How hard the logistic fit is pulled toward zero | QB 0.03: Fable brief 35, Dec 11 2026, tested held out by class against 0.3 (code comment). 0.3 for WR, RB and TE: no comparison on record for this file (stage 2's 0.3 was compared with 0.1 and 1.0). | QB tested; the rest no source → R13 |
+| N23 | Inputs by position (`FEAT`, y2_model.py) | WR and RB from our prospect odds, TE from log draft pick, QB from prospect odds | The draft-capital input | WR moved to prospect odds Dec 7 2026 (better on AUC and Brier in 97% of class resamples); TE stayed on draft pick (75%, not enough); code comment | Tested |
+| N24 | Usage weights (y2_model.py) | WR: 2.2 × targets + catches + 0.12 × yards + 0.5 × TDs. TE: targets + 10 × snap share. QB: attempts + carries | The usage input, per team game | WR: the weights of the November rookie WR usage tab; a refit of the weights (including an ElasticNet) did worse held out by season (Nov 2026 rookie-model work, NOTES 6). Where the WR weights themselves first came from isn't recorded. TE's 10 × snap share: no source found. | WR result on record; TE no source → R14 |
+| N25 | When odds start (y2_model.py, `FIRST_K` in y2_stage2.py) | Rookie odds from his team's game 4 (2+ games played); the in-season Year 2–3 number takes over at game 4 (TE game 8) | When the page switches from pre-draft odds to in-season odds | No reason recorded for 4, or for TE's 8 | No source → R15 |
+| N26 | Thin flag (y2_model.py) | 2–5 games played: odds shown but flagged thin, no season-end tier | Marks odds built on few games | Docstring: past Round 1–2 WRs with 2–5 games score 1–2%, and 0 of 4 hit 12+, too few to call | Reason on record |
+| N27 | Season-end tiers (`TIERS`, y2_model.py) | A 50%+, B 25–50%, C 10–25%, D under 10% | The letter tier shown after a rookie season | Set Dec 4 2026 with the model (ff478f5). No reason recorded for the cut points. | No source → R16 |
+| N28 | Hit and starter marks (`HIT`, `STARTER`) | Hit WR 14, RB 15, TE 12 (1.5 a catch), QB 20 (6-point TDs); starter WR 12, RB 12, TE 10, QB 16; a season needs 8+ games | What counts as a hit or a starter season | The owner's Hit Rates sheet, shared with Profile Buckets and the prospect models (code comment; NOTES 6) | Reason on record (owner's definition) |
+| N29 | Odds-table marks (`MARKS`, `POS_MARKS`) | 8, 10, 12, 14, 15, 16, 18 PPG; QB 12, 16, 20, 22, 24, 26 | Which PPG lines the card's odds table shows (each line is its own fit) | QB: the prospect model's marks (code comment). The others: no reason recorded; they change no prediction, only which lines are shown. | Display; no source |
+| N30 | Projected PPG fit (y2_model.py) | Median regression, alpha 0.01 | The projected best Year 2–3 PPG | The median (not the mean), so one big season doesn't drag it. alpha 0.01: no reason recorded. | Partly no source → R17 |
+| N31 | Stage 2 fit strength (`C_POS`, y2_stage2.py) | WR, RB, QB 0.3; TE 0.1 | As N22, for the live Years 2–3 update | Compared at 0.1 / 0.3 / 1.0, held out by draft class (scripts/backtests/y2_stage2/, out_model_C*.txt) | Tested |
+| N32 | Stage 2 training rows (y2_stage2.py) | Rows at his team's games 4, 8 and 12 and season end; last season's PPG counts if he played 4+ games | The panel the update is fit on | No reason recorded | No source → R18 |
+| N33 | Stage 2 input clips (y2_stage2.py) | Points still needed clipped to −30..40; cushion to −40..40; margin over the mark to 0..6 | Keeps extreme rows from steering the fit | No reason recorded | No source → R19 |
+| N34 | Stage 2 refit floor (y2_stage2.py) | At least 8 Year 2 hits and 5 Year 3 hits to refit; at least 20 players to write | Keeps the old file when there's too little to fit | A safety floor; the counts have no recorded reason | Guard; no source |
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
@@ -167,3 +189,10 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R10 | Usable start (N15) | Same as R9 |
 | R11 | Top-down power (N16) | Only if the top-down step ever ships |
 | R12 | Lines stand-in (N17) | Window length and home edge against posted lines, 2016–2025 |
+| R13 | Year 2–3 fit strength, WR / RB / TE (N22) | 0.1 / 0.3 / 1.0 held out by class, as stage 2 did |
+| R14 | TE usage weight (N24) | Snap share weights against the fit's own choice, held out by class |
+| R15 | When odds start (N25) | Games 2–8 as the switch point: log loss of the in-season number against the pre-draft one at each |
+| R16 | Season-end tiers (N27) | Write down what each tier means (calibrated "said vs did" bands), then set the cuts from that |
+| R17 | Projected PPG alpha (N30) | A small grid, held out by class, scored on the miss in best Year 2–3 PPG |
+| R18 | Stage 2 rows (N32) | Every game as a row (weighted per player) against the four checkpoints |
+| R19 | Stage 2 clips (N33) | The fit with and without each clip, held out by class |

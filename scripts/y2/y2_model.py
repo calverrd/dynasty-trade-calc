@@ -42,8 +42,8 @@ RAW, OUT = sys.argv[1], sys.argv[2]
 DATA = os.path.dirname(OUT) or "data"
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
-FIRST, FIRST_SNAP = 2011, 2013
-C = 0.3
+FIRST, FIRST_SNAP = 2011, 2013   # NUMBERS.md N21: data limits (prospect odds from the 2011 class, snap counts from 2013)
+C = 0.3   # NUMBERS.md N22: no comparison on record for WR / RB / TE (rework R13); QB below was tested
 # QB: a stronger penalty (Fable brief 35, Dec 11 2026). The QB fit was too spread out (calibration slope about 0.65 on
 # the weekly rows, 0.80 at season end): its share-of-games input marks down late starters (Foles, Purdy, Goff,
 # Tagovailoa) and QBs hurt while playing well (Watson, Burrow), who hit anyway. C = 0.03, held out by class: better on
@@ -52,8 +52,8 @@ C = 0.3
 # (Mendoza 22 -> 25). C = 0.01 closes more of the gap but was chosen after looking; Platt lines and input changes did
 # not clear zero. Tested on the 20+ mark; the other QB marks use the same penalty so the tier table stays consistent.
 C_POS = {"QB": 0.03}
-MARKS = [8, 10, 12, 14, 15, 16, 18]
-TIERS = [("A", 50, 101), ("B", 25, 50), ("C", 10, 25), ("D", 0, 10)]
+MARKS = [8, 10, 12, 14, 15, 16, 18]   # NUMBERS.md N29: which lines the odds table shows; no source (display only)
+TIERS = [("A", 50, 101), ("B", 25, 50), ("C", 10, 25), ("D", 0, 10)]   # NUMBERS.md N27: no source for the cuts (R16)
 # WR moved from lp (log draft pick) to pdl (our own pre-draft odds) on Dec 7 2026: held out by class, pdl beats lp
 # on AUC and Brier in 97% of class bootstraps and in both eras, and adding lp back alongside it is worse than pdl
 # alone. TE stays on lp: same direction but 75% on Brier over 118 players, which is not enough. RB was already pdl,
@@ -171,9 +171,11 @@ F["lp"] = np.log(F.pk.clip(upper=262))
 kk = F.k.clip(lower=1)
 F["A"] = F.gp / kk
 F["t"] = F.k / 17
+# usage weights: NUMBERS.md N24 (WR from the Nov usage tab, a refit did worse; TE 10 x snap share no source, R14)
 U = np.where(F.pos == "WR", 2.2 * F.tgt + F.rec + .12 * F.ryd + .5 * F.rtd, np.where(F.pos == "QB", F.att + F.car, F.tgt + 10 * F.snp * kk))
 F["U"] = U / kk      # QB: pass attempts + carries per team game (not a model input; kept so every row has U)
 F["ppg"] = np.where(F.pos == "TE", F.tep, np.where(F.pos == "QB", F.qbp, F.ppr)) / F.gp.clip(lower=1)
+# odds from team game 4 with 2+ games played: NUMBERS.md N25, no source (R15)
 F["scored"] = (F.k >= 4) & (F.gp >= 2) & F.pdl.notna()
 last = F.groupby("gid").k.transform("max")
 F["fin"] = (F.k == last) & (F.k >= 16)
@@ -198,6 +200,7 @@ def fit(D, y, kind="logit"):
     if kind == "logit":
         return LogisticRegression(C=C_POS.get(D.pos.iloc[0], C), max_iter=4000).fit((X - mu) / sd, y), mu, sd, kind
     # projected PPG: median of his best Year 2-3 season (0 when he never had an 8-game season)
+    # median regression; alpha 0.01: NUMBERS.md N30, no source (R17)
     return QuantileRegressor(quantile=0.5, alpha=0.01, solver="highs").fit((X - mu) / sd, y), mu, sd, kind
 
 
