@@ -1,0 +1,32 @@
+LAB 56. Target: PPR PPG over the next 4 games. Seasons 2016-2025 (10). Rows: RB / WR / TE seasons with 8+ games, each game from his 4th to his 5th-last as 'now'.
+  RB: 5707 windows, 906 player-seasons, 305 players
+  WR: 9455 windows, 1498 player-seasons, 471 players
+  TE: 4404 windows, 777 player-seasons, 247 players
+STEP 0: RF reproduces role_forecast_blend.py's printout line for line -> MATCH
+STEP 0: weeks per season 2016:1-17 2017:1-17 2018:1-17 2019:1-17 2020:1-17 2021:1-18 2022:1-18 2023:1-18 2024:1-18 2025:1-18 -> regular season only
+
+RB (n 5707 windows): mean absolute miss, next-4 PPR PPG, held out by season (full sample): RF 3.3903 | RF10 3.3902 | RF_VOL 3.3957
+  RF: within-week Spearman 0.7068 (105 weeks with 10+ windows); top decile of RF predictions (571 windows) mean signed error -0.395
+  RF10 vs RF: equal-season mean gain +0.0000 PPG, t 0.00 (needs 2.262); pooled window-weighted gain +0.0000; better in 5 of 10 seasons; halves (equal-season) +0.0052 / -0.0052; earlier seasons only +0.0015 (2017-2025, 9 seasons); within-week Spearman 0.7069 (+0.0002); top decile mean signed error -0.351 -> no (mean and t, 7+ seasons, halves)
+     by season (g_s, positive = closer): 2016:-0.006 2017:+0.028 2018:+0.001 2019:+0.001 2020:+0.001 2021:-0.017 2022:-0.007 2023:-0.019 2024:+0.022 2025:-0.006
+  RF_VOL vs RF: equal-season mean gain -0.0049 PPG, t -1.50 (needs 2.262); pooled window-weighted gain -0.0055; better in 3 of 10 seasons; halves (equal-season) +0.0024 / -0.0121; earlier seasons only -0.0103 (2017-2025, 9 seasons); within-week Spearman 0.7066 (-0.0001); top decile mean signed error -0.375 -> no (mean and t, 7+ seasons, halves, earlier seasons)
+     by season (g_s, positive = closer): 2016:-0.007 2017:+0.005 2018:+0.009 2019:+0.008 2020:-0.003 2021:-0.001 2022:-0.019 2023:-0.008 2024:-0.014 2025:-0.018
+  RF10 alpha picks (held out by season): 2016:100 2017:100 2018:100 2019:100 2020:100 2021:100 2022:100 2023:100 2024:100 2025:100 | earlier seasons only: 2017:10 2018:10 2019:100 2020:100 2021:100 2022:100 2023:100 2024:100 2025:100
+
+WR (n 9455 windows): mean absolute miss, next-4 PPR PPG, held out by season (full sample): RF 3.1632 | RF10 3.1475 | RF_VOL 3.1633
+  RF: within-week Spearman 0.7260 (105 weeks with 10+ windows); top decile of RF predictions (946 windows) mean signed error -0.351
+  RF10 vs RF: equal-season mean gain +0.0144 PPG, t 1.74 (needs 2.262); pooled window-weighted gain +0.0157; better in 8 of 10 seasons; halves (equal-season) -0.0028 / +0.0315; earlier seasons only +0.0124 (2017-2025, 9 seasons); within-week Spearman 0.7261 (+0.0001); top decile mean signed error -0.083 -> no (mean and t, halves)
+     by season (g_s, positive = closer): 2016:+0.025 2017:-0.030 2018:+0.021 2019:+0.003 2020:-0.033 2021:+0.025 2022:+0.027 2023:+0.045 2024:+0.029 2025:+0.032
+  RF_VOL vs RF: equal-season mean gain -0.0000 PPG, t -0.01 (needs 2.262); pooled window-weighted gain -0.0001; better in 6 of 10 seasons; halves (equal-season) +0.0024 / -0.0025; earlier seasons only -0.0015 (2017-2025, 9 seasons); within-week Spearman 0.7261 (+0.0000); top decile mean signed error -0.333 -> no (mean and t, 7+ seasons, halves, earlier seasons)
+     by season (g_s, positive = closer): 2016:+0.013 2017:+0.007 2018:+0.004 2019:+0.012 2020:-0.024 2021:+0.003 2022:-0.007 2023:+0.000 2024:-0.008 2025:-0.002
+  RF10 alpha picks (held out by season): 2016:10 2017:10 2018:100 2019:100 2020:10 2021:100 2022:10 2023:100 2024:10 2025:10 | earlier seasons only: 2017:10 2018:10 2019:100 2020:100 2021:100 2022:10 2023:10 2024:10 2025:10
+
+TE (n 4404 windows): mean absolute miss, next-4 PPR PPG, held out by season (full sample): RF 2.4540 | RF10 2.4560 | RF_VOL 2.4599
+  RF: within-week Spearman 0.7064 (105 weeks with 10+ windows); top decile of RF predictions (441 windows) mean signed error -0.274
+  RF10 vs RF: equal-season mean gain -0.0014 PPG, t -0.32 (needs 2.262); pooled window-weighted gain -0.0019; better in 5 of 10 seasons; halves (equal-season) +0.0041 / -0.0068; earlier seasons only -0.0106 (2018-2025, 8 seasons); within-week Spearman 0.7054 (-0.0010); top decile mean signed error -0.238 -> no (mean and t, 7+ seasons, halves, earlier seasons)
+     by season (g_s, positive = closer): 2016:+0.018 2017:+0.010 2018:+0.012 2019:-0.018 2020:-0.002 2021:+0.005 2022:-0.019 2023:+0.006 2024:-0.008 2025:-0.019
+  RF_VOL vs RF: equal-season mean gain -0.0058 PPG, t -1.64 (needs 2.262); pooled window-weighted gain -0.0059; better in 3 of 10 seasons; halves (equal-season) -0.0055 / -0.0061; earlier seasons only -0.0077 (2018-2025, 8 seasons); within-week Spearman 0.7030 (-0.0033); top decile mean signed error -0.266 -> no (mean and t, 7+ seasons, halves, earlier seasons, rank)
+     by season (g_s, positive = closer): 2016:-0.001 2017:+0.011 2018:-0.018 2019:+0.005 2020:-0.024 2021:-0.003 2022:+0.003 2023:-0.006 2024:-0.007 2025:-0.017
+  RF10 alpha picks (held out by season): 2016:100 2017:100 2018:100 2019:100 2020:100 2021:100 2022:100 2023:100 2024:100 2025:100 | earlier seasons only: 2018:10 2019:10 2020:100 2021:10 2022:10 2023:10 2024:100 2025:100
+
+VERDICT: RB RF10 no; RB RF_VOL no; WR RF10 no; WR RF_VOL no; TE RF10 no; TE RF_VOL no
