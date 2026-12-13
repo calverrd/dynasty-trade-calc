@@ -5979,19 +5979,16 @@
         const w = e.effB > e.effA ? 'A' : 'B'; cons[w].win++; cons[other(w)].lose++;
       });
       const mixed = srcVal.ktc != null && srcVal.fc != null && Math.abs(srcVal.ktc - srcVal.fc) > 20;
-      // When most sources disagree with the selected one, the value line uses the median across sources
-      // (so one source's pick or player pricing can't carry a deal the other two call a loss)
+      // (Dec 13, Gemini audit pass 2) Only KTC and FantasyCalc vote, and Blend's share mixes theirs at the same strengths, so
+      // when the two agree Blend agrees too: the old median-of-sources override and its 2-of-3 lines could never run and are gone.
+      // maj = this side's verdict when both markets agree.
       const SRC_NM = { ktc: 'KTC', fc: 'FantasyCalc', blend: 'Blend' };
       const sv = (m, x) => srcVal[m] == null ? null : (x === 'A' ? srcVal[m] : -srcVal[m]);
-      const verdictOf = n => Math.abs(n) <= st.fair ? 'fair' : n > 0 ? 'win' : 'lose';
       const consVal = {};
       sides.forEach(x => {
-        const vs = Object.keys(srcVal).map(m => sv(m, x)).sort((p, q) => p - q);
         const counts = { win: cons[x].win, lose: cons[x].lose, fair: cons[x].fair };
         const maj = nSrc >= 2 ? Object.keys(counts).find(k => counts[k] > nSrc / 2) : null;
-        const selV = sv(st.src, x);
-        const override = maj && selV != null && verdictOf(selV) !== maj;
-        consVal[x] = { maj, override, median: vs.length ? vs[vs.length >> 1] : null, majLose: maj === 'lose' && cons[x].lose < nSrc, majWin: maj === 'win' && cons[x].win < nSrc };
+        consVal[x] = { maj };
       });
       const srcList = x => ['ktc', 'fc', 'blend'].filter(m => srcVal[m] != null).map(m => { const n = sv(m, x); return `${SRC_NM[m]} ${Math.abs(n) <= st.fair ? 'fair' : `${n > 0 ? '+' : '−'}${Math.abs(n).toFixed(1)}%`}`; });
       // Value in about 2 years (age curves; later picks mature), beyond today's value
@@ -6041,13 +6038,10 @@
         const cv = consVal[x];
         // value counts ~0.3 points per 1% inside the fair range, ~1 point per 1% beyond it
         const squeeze = z => Math.abs(z) <= st.fair ? z * 0.3 : Math.sign(z) * (Math.abs(z) - st.fair * 0.7);
-        const v = cv.override ? cv.median : val[x], vc = squeeze(v);
-        if (cv.override) add(vc, `Value across the sources (median): ${Math.abs(v) <= st.fair ? 'close' : `${v > 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%`} (${srcList(x).join(', ')}). ${SRC_NM[st.src]} alone ${verdictOf(sv(st.src, x)) === 'fair' ? 'calls it fair' : verdictOf(sv(st.src, x)) === 'win' ? 'has this side ahead' : 'has this side behind'}, but the other two disagree.`, 'value');
-        else add(vc, Math.abs(v) <= st.fair ? `Value is close (${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%), inside your ${st.fair}% fair range.` : v > 0 ? `Gets more value: +${v.toFixed(1)}%.` : `Gives up value: −${Math.abs(v).toFixed(1)}%.`, 'value');
+        const v = val[x], vc = squeeze(v);
+        add(vc, Math.abs(v) <= st.fair ? `Value is close (${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}%), inside your ${st.fair}% fair range.` : v > 0 ? `Gets more value: +${v.toFixed(1)}%.` : `Gives up value: −${Math.abs(v).toFixed(1)}%.`, 'value');
         if (nSrc >= 2 && cons[x].lose === nSrc) add(-2, `Both value markets (KTC and FantasyCalc) have this side losing.`, 'agree');
         else if (nSrc >= 2 && cons[x].win === nSrc) add(2, `Both value markets (KTC and FantasyCalc) agree this side comes out ahead.`, 'agree');
-        else if (cv.majLose && !cv.override) add(-1, `${cons[x].lose} of ${nSrc} value sources have this side losing (${srcList(x).join(', ')}).`, 'agree', true);
-        else if (cv.majWin && !cv.override) add(1, `${cons[x].win} of ${nSrc} value sources have this side ahead (${srcList(x).join(', ')}).`, 'agree');
         else if (nSrc >= 2 && cons[x].win && cons[x].lose) add(0, 'The value sources disagree on who wins.', 'agree');
         else if (nSrc >= 2 && (cons[x].lose === 1 || cons[x].win === 1)) add(0, `Split market: ${srcList(x).filter(t => !t.startsWith('Blend')).join(', ')}.`, 'agree');
         if (ctx) {
@@ -6278,9 +6272,9 @@
       // when the card's own breakdown would mention it (2-yr at 3%+, lineup at 1%+)
       const whyX = mine || best;
       const whyLine = (() => {
-        const x = whyX, cv0 = consVal[x], v = cv0.override ? cv0.median : val[x];
+        const x = whyX, v = val[x];
         const pc = n => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(Math.abs(n) < 10 ? 1 : 0)}%`;
-        const parts = [`${pc(v)} value today (${cv0.override ? 'median of the sources' : SRC_NM[st.src]})`];
+        const parts = [`${pc(v)} value today (${SRC_NM[st.src]})`];
         if (Math.abs(fut[x]) >= 3) parts.push(`${pc(fut[x])} in 2 years`);
         if (nowP[x] != null && Math.abs(nowP[x]) >= 1) parts.push(`this-season lineup ${pc(nowP[x])}`);
         return `<div class="text-xs text-[#3d4652] dark:text-[#c3cad3]" title="Value: % of the bigger side gained (received − sent). 2 years: the same trade on 2-year values minus today's. Lineup: this side's starting lineup, after vs before (the plain % change; the score scales it by this league's weekly swing)."><strong>${mine ? 'Why' : `Why, for ${esc(nm[x])}`}:</strong> ${parts.join(' · ')}</div>`;
@@ -6291,14 +6285,14 @@
       // card already uses (fair range, 3%, 1%, 0.3 hits). Year 2-3 odds from an earlier rookie class are named: they are the
       // frozen end-of-rookie-year numbers until the January rework.
       const readStrip = (() => {
-        const x = whyX, cv0 = consVal[x], v = cv0.override ? cv0.median : val[x];
+        const x = whyX, v = val[x];
         const sIn = sideModelStats(list[other(x)]), sOut = sideModelStats(list[x]), dH = sIn.yHits - sOut.yHits;
         const stale = list[other(x)].concat(list[x]).map(e => P[e.id]).filter(p => p && !p.pick).filter(p => { const yo = youngOdds(p); return yo && yo.src === 'y2' && yo.L && yo.L.y && !yo.L.y.s2on && Y2IDX.season && yo.L.y.yr < Y2IDX.season; }).map(p => p.name);
         const z = (n, eps) => Math.abs(n) < eps ? 0 : n;   // a hair under zero prints as +0.0, never −0.0
         const pc = n0 => { const n = z(n0, 0.05); return `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(Math.abs(n) < 10 ? 1 : 0)}%`; };
         const tone = (n, th) => Math.abs(n) < th ? 'text-[#3d4652] dark:text-[#c3cad3]' : n > 0 ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300';
         const cell = (lbl, big, cls, sub, tip) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] px-2.5 py-1.5 min-w-0" title="${esc(tip)}"><div class="text-[10px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">${lbl}</div><div class="text-sm font-extrabold tabular-nums ${cls}">${big}</div><div class="text-[10px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">${sub}</div></div>`;
-        const cells = [cell('Market', pc(v), tone(v, st.fair + 1e-9), `value today · ${cv0.override ? 'median of the sources' : SRC_NM[st.src]}`, 'Who wins on price today: % of the bigger side gained (received − sent). Inside your fair range counts as even.'),
+        const cells = [cell('Market', pc(v), tone(v, st.fair + 1e-9), `value today · ${SRC_NM[st.src]}`, 'Who wins on price today: % of the bigger side gained (received − sent). Inside your fair range counts as even.'),
           cell('Hold', pc(fut[x]), tone(fut[x], 3), `edge ${pc(v)} today → ${pc(v + fut[x])} in 2 years · value age curves${Math.abs(fut[x]) >= 3 ? ' · right about 6 in 10' : ''}`, "How the edge changes in 2 years: the same trade on 2-year values minus today's. A minus means the edge shrinks, not that this side loses value outright. Players age on the position's curve; later picks move toward the next draft. Tested on 1,578 even 1-for-1 pairs (2020–24, value history checked two years later): when Hold moved 3+ points, the side it favoured ended higher 62–74% of the time, about 6 in 10 at the small edges and 3 in 4 at the big ones; under 3 points it was a coin flip."),
           cell('Hit', sIn.yN || sOut.yN ? `${z(dH, 0.05) >= 0 ? '+' : '−'}${Math.abs(z(dH, 0.05)).toFixed(1)}` : '—', sIn.yN || sOut.yN ? tone(dH, 0.3) : 'text-[#5d6672] dark:text-[#98a2ae]', sIn.yN || sOut.yN ? `expected hits · get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : 'no young players or picks in the deal', 'Who gets more likely starters: expected hits = hit odds added up for Years 0–3 players and rookie picks received, minus those sent (the Model read below). Veterans are not in this number.')];
         if (nowP[x] != null) cells.push(cell('This season', pc(nowP[x]), tone(nowP[x], 1), `${mine ? 'your' : 'this side’s'} starting lineup, after vs before`, "This side's starting lineup after the trade vs before (long-term injuries left out)."));
@@ -6452,7 +6446,7 @@
           const pctS = n => { const r = Math.abs(n) < 10 ? Math.round(n * 10) / 10 : Math.round(n); return r === 0 ? '0%' : `${r > 0 ? '+' : '−'}${Math.abs(r)}%`; };   // one decimal under 10%, so a fair −4.9% doesn't print as −5% beside a Fair (4.9%) chip (Gemini audit pass 2)
           if (lo && sHi - sLo >= 20) {
             // Mixed market (same 20-point test as the trade card's pill): name the split and what the other side's fans see
-            const loSees = Math.abs(sLo) <= st.fair ? 'see it as fair' : sLo < 0 ? 'think it favors them' : 'see a smaller edge';
+            const loSees = Math.abs(sLo) <= st.fair ? 'see it as fair' : 'see a smaller edge';   // a market that has you losing is a loss above, never here
             banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/8 border border-amber-500/30 text-amber-800 dark:text-amber-200 text-xs font-bold" title="KTC ${pctS(signed(mk.find(r => r.m === 'ktc')))} · FantasyCalc ${pctS(signed(mk.find(r => r.m === 'fc')))} from your side; the sources are 20+ points apart (Mixed market). Over ${rejectAt.toFixed(0)}% reads as lopsided.">Split market — ${SRCN[hi.m]} says you win by ${hi.gap.toFixed(0)}%, ${SRCN[lo.m]} ${pctS(sLo)}. Managers who trade off ${SRCN[hi.m]} will balk; ${SRCN[lo.m]} users ${loSees}.</div>`;
           } else {
             banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Might be rejected — ${SRCN[hi.m]} says you win by ${hi.gap.toFixed(0)}%${lo ? ` (${SRCN[lo.m]} ${pctS(sLo)})` : ''}. A manager who uses ${SRCN[hi.m]} will likely see this as lopsided.</div>`;
