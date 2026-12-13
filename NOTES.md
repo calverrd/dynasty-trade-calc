@@ -459,7 +459,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
         cap point in the January plan, before looking at 2026;
       - Q is increasing from 0 up (vertex −22.7);
       - confirm once on 2026 when it's final.
-    The 0–100 score keeps its scale unless the owner decides otherwise. Lab 58 (last season as a starting point) runs
+    Owner's choice (Dec 13): the curve changes WR's "≈ PPG" only; the 0–100 Role Fcst score keeps its linear formula
+    for every position (consistent with RB / TE and J15's tier lines). Feeding the score would have pulled mid-tier WRs
+    down about 4 points (8 PPG: 44 → 40) and lifted a 0 PPG WR to 6.
+    Cap point, Gemini's proposal: freeze the bonus where it reaches +0.53 (forecast about 16.5) and continue at slope 1.
+    That matches the top 1%'s −0.53 but was read off these same seasons, and it leaves the 95–99th percentile bands
+    about 0.4 short (they read −0.89 / −0.95). The January plan picks the cap before 2026 is looked at; 2026 is the test.
+    Lab 58 (last season as a starting point) runs
     after the 1999–2015 stats files build.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
