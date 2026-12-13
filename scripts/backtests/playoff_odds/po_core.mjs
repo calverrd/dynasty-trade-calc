@@ -1,0 +1,74 @@
+// The League tab's playoff odds as a standalone function (J8 prep, Dec 13 2026; lab code, the site is unchanged).
+// The page's own functions (playoffModel, runPlayoffSim, playoffSeeds, rebuildRecords, mulberry32, hashStr, ptsOf) are
+// read verbatim from index.html at run time and closed over explicit inputs instead of page globals, so this copy can't
+// drift from the site: if a function changes in index.html, this runs the new one. po_core_step0.mjs checks that it
+// reproduces the page's odds exactly (plain, division-quota and fixed-bracket leagues, and "as of" past weeks).
+//
+// Usage:
+//   import { loadCore } from './po_core.mjs';
+//   const playoffOdds = loadCore(fs.readFileSync('index.html', 'utf8'));
+//   const m = playoffOdds({ league, owners, T, winNow, data, rules, asOf });
+//     league  { id, season, playoffTeams, playoffType, playoffReseed, median, draftOrder }  (the page's activeLeague)
+//     owners  team keys in the page's order;  T  { key: { r: 'w-l-t', pf, mpf, div, rid } }  (the page's T)
+//     winNow  { key: lineup value } (the page's winNowOf; all 0 = no lineup term, as the Dec 10 backtest ran)
+//     data    { weeks: [Sleeper matchups per week], regEnd, state }  (the page's playoffData())
+//     rules   the league's LEAGUE_RULES entry or null;  asOf  { G, w, pf, N } or omitted (live)
+//   m.base = { po, bye, title, last, poN, cond } (percent per team in owners order), plus the model's means and spread.
+//   playoffOdds.records(inp, upto) = the page's rebuildRecords: { w, pf } as of week `upto` (for asOf).
+//   playoffOdds.sim(inp, m, mu) = the page's runPlayoffSim(m, mu): the same seeded seasons with other scoring means.
+
+function extract(html, startPat) {
+  const i = html.indexOf(startPat);
+  if (i < 0) throw new Error(`index.html no longer contains "${startPat}"`);
+  let j = html.indexOf('{', i), depth = 0, q = null;
+  for (; j < html.length; j++) {
+    const c = html[j];
+    if (q) { if (c === '\\') { j++; continue; } if (c === q) q = null; continue; }
+    if (c === "'" || c === '"' || c === '`') { q = c; continue; }
+    if (c === '/' && html[j + 1] === '/') { j = html.indexOf('\n', j); continue; }
+    if (c === '{') depth++;
+    else if (c === '}' && --depth === 0) return html.slice(i, j + 1);
+  }
+  throw new Error(`unbalanced braces after "${startPat}"`);
+}
+
+export function coreSource(html) {
+  const PO_N = Number((html.match(/const PO_N = (\d+);/) || [])[1]);
+  if (!PO_N) throw new Error('index.html no longer sets PO_N');
+  const ptsOf = (html.match(/^\s*const ptsOf = m => [^\n]+$/m) || [])[0];
+  if (!ptsOf) throw new Error('index.html no longer defines ptsOf');
+  const fns = ['mulberry32', 'hashStr', 'playoffSeeds', 'runPlayoffSim', 'playoffModel', 'rebuildRecords'].map(n => extract(html, `function ${n}(`));
+  const rules = { DDD_PLAYOFFS: extract(html, 'const DDD_PLAYOFFS = '), LFFL_RULES: extract(html, 'const LFFL_RULES = ') };
+  return { PO_N, ptsOf: ptsOf.trim(), fns, rules };
+}
+
+export function builtInRules(html) {
+  const { rules } = coreSource(html);
+  return Object.fromEntries(Object.entries(rules).map(([k, src]) => [k, new Function(`${src}; return ${k};`)()]));
+}
+
+export function loadCore(html) {
+  const { PO_N, ptsOf, fns } = coreSource(html);
+  const factory = new Function('env', `
+    const { owners, T, activeLeague } = env;
+    const LEAGUE_RULES = { [activeLeague.id]: env.rules || undefined };
+    const PLAYOFF = { key: env.dataKey || 'lab' };
+    let PO_MODEL = { key: '', m: null };
+    const PO_N = ${PO_N};
+    const winNowOf = ids => env.winNow[ids] || 0;
+    const playoffData = () => env.data;
+    ${ptsOf}
+    ${fns.join('\n')}
+    return { playoffModel, rebuildRecords, runPlayoffSim };`);
+  const run = inp => {
+    const T = {}; inp.owners.forEach(k => { T[k] = { ...inp.T[k], ids: k }; });   // winNowOf(T[k].ids) -> winNow[k]
+    const env = { owners: inp.owners, T, activeLeague: inp.league, rules: inp.rules, data: inp.data, winNow: inp.winNow || {} };
+    return factory(env);
+  };
+  const playoffOdds = inp => run(inp).playoffModel(inp.asOf || undefined);
+  playoffOdds.records = (inp, upto) => run(inp).rebuildRecords(inp.data, upto);
+  // the page's simulation with other scoring means on the same seeded seasons (e.g. every team at the league mean: the
+  // records-only baseline the Dec 10 backtest graded against)
+  playoffOdds.sim = (inp, m, mu) => run(inp).runPlayoffSim(m, mu);
+  return playoffOdds;
+}

@@ -1,0 +1,89 @@
+// Step 0 for J8: po_core.mjs's standalone playoffOdds must reproduce the page's own playoff odds exactly. Loads the
+// site in headless Chromium with the made-up 12-team league (tests/site/fixture.mjs), reads the page's inputs and
+// results through the same test hook check_site.mjs uses, and compares field by field. Scenarios: the league as it is;
+// division quotas (the DDD rules) and a fixed division bracket (the LFFL rules), with divisions set on the made-up
+// teams; median game + two-week rounds + reseeding + Max PF draft order; and "as of" Weeks 3, 6 and 9 (the trend).
+// Usage: PW_MODULE=<playwright index.mjs> CHROME_PATH=<chrome> OFFLINE=1 node scripts/backtests/playoff_odds/po_core_step0.mjs [repo root]
+import http from 'http'; import fs from 'fs'; import path from 'path';
+import { buildLeague } from '../../../tests/site/fixture.mjs';
+import { loadCore } from './po_core.mjs';
+
+const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8795), OFFLINE = !!process.env.OFFLINE;
+const { chromium } = await import(process.env.PW_MODULE || 'playwright');
+const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const playoffOdds = loadCore(HTML);
+const HOOK_AT = '    function all() {';
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  const type = f.endsWith('.html') ? 'text/html' : f.endsWith('.css') ? 'text/css' : f.endsWith('.js') || f.endsWith('.mjs') ? 'text/javascript' : f.endsWith('.json') ? 'application/json' : 'application/octet-stream';
+  let body = fs.readFileSync(f);
+  if (u === '/index.html') body = body.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
+  r.writeHead(200, { 'content-type': type }); r.end(body);
+}).listen(PORT);
+const { L, body: SL } = buildLeague(ROOT);
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+await page.addInitScript(([lg]) => { try {
+  localStorage.setItem('dtv_hub_active_league_v2', lg);
+  localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4,
+    slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto' }]));
+} catch (e) { /* */ } }, [L]);
+await page.route(/^https?:\/\/(?!localhost)/, route => {
+  const u = new URL(route.request().url());
+  if (/cdn\.tailwindcss\.com/.test(u.host)) return route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' });
+  if (/api\.sleeper\.app/.test(u.host)) {
+    if (/schedule\/nfl/.test(u.pathname)) return route.fulfill({ body: '[]', contentType: 'application/json' });
+    const p = u.pathname.replace('/v1', ''), b = SL[p];
+    return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' });
+  }
+  if (/api\.fantasycalc\.com|api\.sleeper\.com/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });
+  return route.fulfill({ body: '' });
+});
+await page.goto(`http://localhost:${PORT}/index.html#league`);
+const ev = s => page.evaluate(x => window.__ev(x), s);
+for (let i = 0; i < 40; i++) { let ok = false; try { ok = await ev('owners.length >= 12 && !!playoffData()'); } catch (e) { /* */ } if (ok) break; await page.waitForTimeout(500); }
+
+// the page's inputs and its own result, read in one go
+const READ = `(() => { PO_MODEL = { key: '', m: null };
+  const pick = m => m && ({ base: m.base, mu: Array.from(m.mu), sd: m.sd, G: m.G, left: m.left, pt: m.pt, byes: m.byes, quota: m.quota, bracket: m.bracket, reseed: m.reseed, maxpf: m.maxpf, median: m.median, hideLast: m.hideLast });
+  const lg = activeLeague, d = playoffData();
+  const inp = { league: { id: lg.id, season: lg.season, playoffTeams: lg.playoffTeams, playoffType: lg.playoffType, playoffReseed: lg.playoffReseed, median: lg.median, draftOrder: lg.draftOrder },
+    owners: owners.slice(), T: Object.fromEntries(owners.map(k => [k, { r: T[k].r, pf: T[k].pf, mpf: T[k].mpf, div: T[k].div, rid: T[k].rid }])),
+    winNow: Object.fromEntries(owners.map(k => [k, winNowOf(T[k].ids)])), data: d, rules: LEAGUE_RULES[lg.id] || null };
+  const live = pick(playoffModel());
+  const asOf = [3, 6, 9].map(g => { const r = rebuildRecords(d, g); PO_MODEL = { key: '', m: null }; return { g, r, m: pick(playoffModel({ G: g, w: r.w, pf: r.pf, N: 500 })) }; });
+  return JSON.parse(JSON.stringify({ inp, live, asOf })); })()`;
+const SETUP = {
+  'as is': `(() => { delete LEAGUE_RULES[activeLeague.id]; owners.forEach(k => { T[k].div = 0; }); })()`,
+  'division quotas (DDD rules)': `(() => { LEAGUE_RULES[activeLeague.id] = DDD_PLAYOFFS; owners.forEach((k, i) => { T[k].div = i < 6 ? 2 : 1; }); })()`,
+  'fixed division bracket (LFFL rules)': `(() => { LEAGUE_RULES[activeLeague.id] = LFFL_RULES; owners.forEach((k, i) => { T[k].div = 1 + Math.floor(i / 3); }); })()`,
+  'median game, two-week rounds, reseed, Max PF order': `(() => { delete LEAGUE_RULES[activeLeague.id]; owners.forEach(k => { T[k].div = 0; });
+    activeLeague.median = true; activeLeague.playoffType = 2; activeLeague.playoffReseed = 1; activeLeague.draftOrder = 'maxpf'; })()`,
+};
+const pick = m => m && ({ base: m.base, mu: Array.from(m.mu), sd: m.sd, G: m.G, left: m.left, pt: m.pt, byes: m.byes, quota: m.quota, bracket: m.bracket, reseed: m.reseed, maxpf: m.maxpf, median: m.median, hideLast: m.hideLast });
+let bad = 0;
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+console.log(`J8 step 0: po_core.mjs (functions read from index.html) vs the page's own playoff odds. Made-up 12-team league, ${new Date().toISOString().slice(0, 10)}.`);
+for (const [name, setup] of Object.entries(SETUP)) {
+  await ev(setup);
+  const P = await ev(READ);
+  const live = pick(playoffOdds(P.inp));
+  const okLive = same(JSON.parse(JSON.stringify(live)), P.live);
+  const rows = P.asOf.map(a => {
+    const r = playoffOdds.records(P.inp, a.g), m = pick(playoffOdds({ ...P.inp, asOf: { G: a.g, w: r.w, pf: r.pf, N: 500 } }));
+    return { g: a.g, rec: same(r, a.r), odds: same(JSON.parse(JSON.stringify(m)), a.m) };
+  });
+  // negative control: the same week-6 run with the Win Now term zeroed must NOT match (else the comparison is blind)
+  const r6 = playoffOdds.records(P.inp, 6), ctl = pick(playoffOdds({ ...P.inp, winNow: {}, asOf: { G: 6, w: r6.w, pf: r6.pf, N: 500 } }));
+  const ctlDiffers = !same(JSON.parse(JSON.stringify(ctl)), P.asOf[1].m);
+  const ok = okLive && rows.every(x => x.rec && x.odds) && ctlDiffers; if (!ok) bad++;
+  const div = [...new Set(Object.values(P.inp.T).map(t => t.div))].join('/');
+  console.log(`  ${name}: live (week ${P.live.G}, ${P.live.left} weeks left, ${P.live.pt} playoff teams, divisions ${div}) ${okLive ? 'MATCH' : 'MISMATCH'}; as of `
+    + rows.map(x => `week ${x.g} records ${x.rec ? 'MATCH' : 'MISMATCH'} odds ${x.odds ? 'MATCH' : 'MISMATCH'}`).join(', ')
+    + `; control (Win Now zeroed) ${ctlDiffers ? 'differs, as it should' : 'MATCHES: the check is blind'}`);
+  if (!okLive) console.log('    page', JSON.stringify(P.live.base.po), '\n    core', JSON.stringify(live.base.po));
+}
+console.log(bad ? `STEP 0: ${bad} scenario(s) differ -> stop` : 'STEP 0: every scenario matches exactly');
+await browser.close(); srv.close();
+process.exit(bad ? 1 : 0);

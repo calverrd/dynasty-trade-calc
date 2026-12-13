@@ -33,3 +33,23 @@ page says to read it loosely. The division leagues aren't a fair test: this port
 out the division quotas and fixed brackets the page applies (its high odds ran hot there, said 94%, 85% happened). A
 fair test of those leagues has to run inside the page's own playoffModel, which already takes an "as of" week.
 The Actions workflow runs the Python twin with a fixed seed (4,000 simulations), as a check on this run.
+
+## Standalone function (J8 prep, Dec 13 2026)
+
+- **`po_core.mjs`:** the page's own playoff odds as a standalone function. It reads `playoffModel`, `runPlayoffSim`,
+  `playoffSeeds`, `rebuildRecords`, `mulberry32`, `hashStr` and `ptsOf` verbatim from index.html at run time and closes
+  them over explicit inputs: league settings, teams, divisions, Win Now values, matchups, rules and "as of" week.
+  - Unlike the Dec 10 port, it applies the division quotas and fixed brackets the page uses (LEAGUE_RULES).
+  - It can't drift from the site, because it runs the site's code.
+  - The site itself is unchanged.
+- **`po_core_step0.mjs`:** checks the function against the page in headless Chromium on the made-up 12-team league.
+  - Scenarios: the league as is; DDD-style division quotas; an LFFL-style fixed division bracket; and median game +
+    two-week rounds + reseeding + Max PF order. Each runs live and "as of" Weeks 3, 6 and 9.
+  - Every scenario matches exactly, and a control with the Win Now term zeroed differs, so the check isn't blind.
+  - Printout: `po_core_step0_out.txt`.
+  - Run: `OFFLINE=1 PW_MODULE=<playwright index.mjs> CHROME_PATH=<chrome> node scripts/backtests/playoff_odds/po_core_step0.mjs .`
+
+Found while preparing J8: the page applies division rules only for leagues listed in LEAGUE_RULES (the two built-in
+leagues with custom rules). Any other Sleeper league with divisions is seeded by overall record. Sleeper's own rule:
+division winners make the playoffs automatically, and in a 4-division league the top 4 seeds go to division winners
+(support.sleeper.com, "How do playoff teams get determined").
