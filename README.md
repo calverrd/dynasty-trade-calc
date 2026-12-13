@@ -40,6 +40,7 @@ tested once in a local lab and rejected (NOTES.md, lab 48); it stayed out of the
 | Path | What's there |
 |---|---|
 | `index.html` | The hub: calculator, league tools, Scout, Rookies, Prospects, Stats, Weekly Report, How it works. Its model code is inline. |
+| `newlook.js`, `newlook.css`, `glass.css` | The site's look on every page; `glass.css` is the opt-in Glass style, loaded only while its switch is on |
 | other `*.html` | Embedded pages (Profile Buckets, Prospects, Trade Log, rookie trackers, keeper calculator) |
 | `data/` | Files the builders write and the pages read |
 | `scripts/` | The builders: `proj/` weekly projections and Streamers, `predraft/` prospect models, `y2/` Year 2–3 odds, `report/` Weekly Report, `refresh/` rookie tabs and checks, plus value, stats, signal and trade-log builders |

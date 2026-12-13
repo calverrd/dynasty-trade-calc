@@ -17,4 +17,25 @@
   apply();
   window.addEventListener('storage', function (e) { if (e.key === 'dtc_look') apply(); });
   window.dtcLook = { isNew: isNew, set: function () { apply(); } };
+
+  /* (Dec 12) Glass: an opt-in style on top of the look above. On (localStorage dtc_glass = '1') = html.glass plus
+     glass.css linked; off = neither, so the page is exactly the plain look. Every page loads this file, and the
+     storage event carries a change made in the hub to the embedded pages and other open tabs. */
+  var GKEY = 'dtc_glass';
+  function glassOn() { try { return localStorage.getItem(GKEY) === '1'; } catch (e) { return false; } }
+  function glass(on) {
+    var h = document.documentElement, l = document.getElementById('glass-css');
+    if (on) h.classList.add('glass'); else h.classList.remove('glass');
+    if (on && !l) {
+      l = document.createElement('link'); l.id = 'glass-css'; l.rel = 'stylesheet'; l.href = './glass.css';
+      (document.head || h).appendChild(l);
+    }
+    if (!on && l && l.parentNode) l.parentNode.removeChild(l);
+  }
+  glass(glassOn());
+  window.addEventListener('storage', function (e) { if (e.key === GKEY) glass(glassOn()); });
+  window.dtcGlass = {
+    on: glassOn,
+    set: function (v) { try { localStorage.setItem(GKEY, v ? '1' : '0'); } catch (e) {} glass(!!v); }
+  };
 })();
