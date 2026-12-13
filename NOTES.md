@@ -413,6 +413,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     season repeated): every other sell row's odds are about 2027. Logs before Dec 11 (schema 2) lack sell.last and used
     today's age: derive last from sell.season, and grade the odds only from schema 3 (Dec 11 on). SELL rules are the
     owner's: report only.
+  - J15. Usage Chart, "Role Forecast vs PPG" view upgrade (owner, Dec 12): tier lines on the score axis set from where
+    the position's qualified players sit (median, the starter line such as WR24 / TE12, the top 5), a trend line beside
+    the diagonal, a tap-to-pin player card (usage score and next-4 forecast, season PPG, rest-of-season finish ranges,
+    next week's projection, key shares) and name labels thinned on phones. Team-colored dots, no player photos, and none
+    of the outside chart's score names. Waits for the final Role Forecast (Gemini's usage-score workshop and the
+    last-season PPG call), then a mockup for the owner, then the build.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
