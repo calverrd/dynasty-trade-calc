@@ -38,7 +38,7 @@ export function coreSource(html) {
   const ptsOf = (html.match(/^\s*const ptsOf = m => [^\n]+$/m) || [])[0];
   if (!ptsOf) throw new Error('index.html no longer defines ptsOf');
   const fns = ['mulberry32', 'hashStr', 'playoffSeeds', 'runPlayoffSim', 'playoffModel', 'rebuildRecords'].map(n => extract(html, `function ${n}(`));
-  const rules = { DDD_PLAYOFFS: extract(html, 'const DDD_PLAYOFFS = '), LFFL_RULES: extract(html, 'const LFFL_RULES = ') };
+  const rules = { QUOTA_LOTTERY_RULES: extract(html, 'const QUOTA_LOTTERY_RULES = '), DIV_BRACKET_RULES: extract(html, 'const DIV_BRACKET_RULES = ') };
   return { PO_N, ptsOf: ptsOf.trim(), fns, rules };
 }
 

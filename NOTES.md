@@ -1353,6 +1353,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
   which the web-upload push can't do; it would also change every commit id. League ids that stay in the repo on
   purpose: index.html DEFAULT_LEAGUES and LEAGUE_RULES (the site needs them to open the default leagues without a
   sign-in) and the crawler's three SEEDS (scripts/trades/crawl_trades.py; they could move to a repository variable).
+  Dec 13 scrub: league names are League A–D everywhere in docs, comments and labels; what stays on purpose is the
+  `DEFAULT_LEAGUES` entries (ids, display names, built-in usernames) and the static header fallback, the
+  `LEAGUE_RULES` ids, the Draft Board's and keeper page's default league and username, and `KTC_STORAGE_KEY`. The
+  two rule constants are `QUOTA_LOTTERY_RULES` and `DIV_BRACKET_RULES` (po_core.mjs and lab59 read them by name).
 - **Backtests behind two Stats lines are scripts now (R11-01).** scripts/backtests/role_forecast_blend.py reproduces the
   Role Forecast v2 numbers exactly (held-out seasons: RB 3.39 vs 3.44, WR 3.16 vs 3.24, TE 2.45 vs 2.50; better in 8 /
   9 / 9 of 10; fit on earlier seasons only: 7 of 9, 8 of 9, 6 of 8). scripts/backtests/breakout_profile.py re-runs the

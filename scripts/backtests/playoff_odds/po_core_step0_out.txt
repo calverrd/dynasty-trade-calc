@@ -1,6 +1,6 @@
 J8 step 0: po_core.mjs (functions read from index.html) vs the page's own playoff odds. Made-up 12-team league, 2026-12-13.
   as is: live (week 13, 1 weeks left, 6 playoff teams, divisions 0) MATCH; as of week 3 records MATCH odds MATCH, week 6 records MATCH odds MATCH, week 9 records MATCH odds MATCH; control (Win Now zeroed) differs, as it should
-  division quotas (DDD rules): live (week 13, 1 weeks left, 8 playoff teams, divisions 2/1) MATCH; as of week 3 records MATCH odds MATCH, week 6 records MATCH odds MATCH, week 9 records MATCH odds MATCH; control (Win Now zeroed) differs, as it should
-  fixed division bracket (LFFL rules): live (week 13, 1 weeks left, 8 playoff teams, divisions 1/2/3/4) MATCH; as of week 3 records MATCH odds MATCH, week 6 records MATCH odds MATCH, week 9 records MATCH odds MATCH; control (Win Now zeroed) differs, as it should
+  division quotas (League B rules): live (week 13, 1 weeks left, 8 playoff teams, divisions 2/1) MATCH; as of week 3 records MATCH odds MATCH, week 6 records MATCH odds MATCH, week 9 records MATCH odds MATCH; control (Win Now zeroed) differs, as it should
+  fixed division bracket (League C rules): live (week 13, 1 weeks left, 8 playoff teams, divisions 1/2/3/4) MATCH; as of week 3 records MATCH odds MATCH, week 6 records MATCH odds MATCH, week 9 records MATCH odds MATCH; control (Win Now zeroed) differs, as it should
   median game, two-week rounds, reseed, Max PF order: live (week 13, 1 weeks left, 6 playoff teams, divisions 0) MATCH; as of week 3 records MATCH odds MATCH, week 6 records MATCH odds MATCH, week 9 records MATCH odds MATCH; control (Win Now zeroed) differs, as it should
 STEP 0: every scenario matches exactly

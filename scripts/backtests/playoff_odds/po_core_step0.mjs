@@ -1,7 +1,7 @@
 // Step 0 for J8: po_core.mjs's standalone playoffOdds must reproduce the page's own playoff odds exactly. Loads the
 // site in headless Chromium with the made-up 12-team league (tests/site/fixture.mjs), reads the page's inputs and
 // results through the same test hook check_site.mjs uses, and compares field by field. Scenarios: the league as it is;
-// division quotas (the DDD rules) and a fixed division bracket (the LFFL rules), with divisions set on the made-up
+// division quotas (League B's rules) and a fixed division bracket (League C's rules), with divisions set on the made-up
 // teams; median game + two-week rounds + reseeding + Max PF draft order; and "as of" Weeks 3, 6 and 9 (the trend).
 // Usage: PW_MODULE=<playwright index.mjs> CHROME_PATH=<chrome> OFFLINE=1 node scripts/backtests/playoff_odds/po_core_step0.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -56,8 +56,8 @@ const READ = `(() => { PO_MODEL = { key: '', m: null };
   return JSON.parse(JSON.stringify({ inp, live, asOf })); })()`;
 const SETUP = {
   'as is': `(() => { delete LEAGUE_RULES[activeLeague.id]; owners.forEach(k => { T[k].div = 0; }); })()`,
-  'division quotas (DDD rules)': `(() => { LEAGUE_RULES[activeLeague.id] = DDD_PLAYOFFS; owners.forEach((k, i) => { T[k].div = i < 6 ? 2 : 1; }); })()`,
-  'fixed division bracket (LFFL rules)': `(() => { LEAGUE_RULES[activeLeague.id] = LFFL_RULES; owners.forEach((k, i) => { T[k].div = 1 + Math.floor(i / 3); }); })()`,
+  'division quotas (League B rules)': `(() => { LEAGUE_RULES[activeLeague.id] = QUOTA_LOTTERY_RULES; owners.forEach((k, i) => { T[k].div = i < 6 ? 2 : 1; }); })()`,
+  'fixed division bracket (League C rules)': `(() => { LEAGUE_RULES[activeLeague.id] = DIV_BRACKET_RULES; owners.forEach((k, i) => { T[k].div = 1 + Math.floor(i / 3); }); })()`,
   'median game, two-week rounds, reseed, Max PF order': `(() => { delete LEAGUE_RULES[activeLeague.id]; owners.forEach(k => { T[k].div = 0; });
     activeLeague.median = true; activeLeague.playoffType = 2; activeLeague.playoffReseed = 1; activeLeague.draftOrder = 'maxpf'; })()`,
 };

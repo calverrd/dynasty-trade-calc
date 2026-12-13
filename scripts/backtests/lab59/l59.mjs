@@ -158,10 +158,10 @@ async function fakeApi() {
     for (let w = 1; w <= 14; w++) out[`league/${id}/matchups/${w}`] = clone(body[`/league/${L}/matchups/${w}`] || []);
   }
   if (!SELFTEST) return null;
-  LR[B] = BUILT.LFFL_RULES;   // self-test only: season B plays under the fixed-bracket rule
+  LR[B] = BUILT.DIV_BRACKET_RULES;   // self-test only: season B plays under the fixed-bracket rule
   // winners brackets from the page's own seeding on final standings (so step 0 (b) must pass); champion = seed 1
   for (const id of [A, B]) {
-    const S = { lid: id, lg: out[`league/${id}`], st: out[`league/${id}`].settings, regEnd: 14, weeks: Array.from({ length: 14 }, (_, w) => out[`league/${id}/matchups/${w + 1}`]), rosters: out[`league/${id}/rosters`], wb: [], rule: id === B ? BUILT.LFFL_RULES : null };
+    const S = { lid: id, lg: out[`league/${id}`], st: out[`league/${id}`].settings, regEnd: 14, weeks: Array.from({ length: 14 }, (_, w) => out[`league/${id}/matchups/${w + 1}`]), rosters: out[`league/${id}/rosters`], wb: [], rule: id === B ? BUILT.DIV_BRACKET_RULES : null };
     const inp = setup(S, 'equal'), keys = inp.owners, { w, pf } = finalStandings(S, inp), div = keys.map(k => inp.T[k].div), rule = inp.rules;
     const idx = keys.map((_, i) => i).sort((a, b) => w[keys[b]] - w[keys[a]] || pf[keys[b]] - pf[keys[a]]);
     const pt = rule ? rule.bracket.length : 6, seeds = playoffSeeds(idx, pt, null, div, rule ? rule.bracket : null).map(i => inp.T[keys[i]].rid);

@@ -639,7 +639,7 @@
         add(p.pos, p.n, { tier: p.tier, type: p.type, board: bb, ovPick: !!ov, ord: i + 1, est: pk ? estFor(p.pos, pk) : null, estPick: pk, late });
       } });
       S.picks.forEach(p => add(p.metadata?.position, pickName(p), {}));
-      // leagues whose draft also takes unrostered veterans (LFFL): every valued player not on a roster in this league
+      // leagues whose draft also takes unrostered veterans (League C): every valued player not on a roster in this league
       if (CTX.vetPool && VALUES) Object.entries(VALUES).forEach(([k, v]) => {
         if (v[4] || !v[5] || ent.has(k)) return;
         add(k.slice(0, k.indexOf('|')), v[5], { vet: true, age: v[6] });

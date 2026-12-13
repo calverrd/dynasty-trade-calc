@@ -43,7 +43,7 @@ The Actions workflow runs the Python twin with a fixed seed (4,000 simulations),
   - It can't drift from the site, because it runs the site's code.
   - The site itself is unchanged.
 - **`po_core_step0.mjs`:** checks the function against the page in headless Chromium on the made-up 12-team league.
-  - Scenarios: the league as is; DDD-style division quotas; an LFFL-style fixed division bracket; and median game +
+  - Scenarios: the league as is; League B-style division quotas; a League C-style fixed division bracket; and median game +
     two-week rounds + reseeding + Max PF order. Each runs live and "as of" Weeks 3, 6 and 9.
   - Every scenario matches exactly, and a control with the Win Now term zeroed differs, so the check isn't blind.
   - Printout: `po_core_step0_out.txt`.

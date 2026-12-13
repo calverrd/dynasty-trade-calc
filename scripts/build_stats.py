@@ -159,7 +159,7 @@ def build_def(pbp_gz, team_csv=None):
     """One row per team per regular-season game: the stats Sleeper's DEF scoring uses, counted from play-by-play.
 
     Defense and special teams are kept apart because Sleeper scores a DEF's special-teams plays with separate keys
-    (def_st_td / def_st_fum_rec / def_st_ff; LFFL sets them to 0). Checked Nov 30 against LFFL's real DEF scores,
+    (def_st_td / def_st_fum_rec / def_st_ff; League C sets them to 0). Checked Nov 30 against League C's real DEF scores,
     Weeks 1-12: 170 of 175 exact.
     pa:   opponent's final score minus 6 for each interception / fumble-return TD scored against this team's own
           offense (Sleeper doesn't charge those to the D/ST; the PAT or 2-pt try after them still counts, and
