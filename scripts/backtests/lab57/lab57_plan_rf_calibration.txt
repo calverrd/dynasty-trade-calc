@@ -1,0 +1,113 @@
+LAB 57 PLAN: DOES A SMOOTH MONOTONE CURVE FIX ROLE FORECAST v2's TOP-END UNDER-READ? Filed Sun Dec 13 2026, 7:31am
+Central, before any run. Repo main f147512. Spec: the owner's go-ahead (Dec 13) plus Gemini's four guardrails. A draft
+(7:21am) went to Gemini for review; its fixes are folded in and listed at the bottom. No code had been written or run.
+
+WHY. The Stats tab, the phone cards and the player card show the Role Forecast's PPG forecast ("≈ PPG" beside Role Fcst).
+If it reads low for the best players, users see a wrong number.
+
+ALREADY SEEN (everything looked at before this plan):
+  - Lab 56, after its run (held out by season, pooled top tenth of RF's own forecasts, mean of forecast - actual):
+    RB -0.395, WR -0.351, TE -0.274 PPG. RF10 (unfrozen, WR) -0.083.
+  - Before drafting (descriptive, no lab question touched): the site's own constants (index.html UTIL_W weights +
+    UTIL_W2 blend), applied to these windows. These are the seasons they were fit on, so this is in-sample. Pooled top
+    tenth: RB -0.373, WR -0.422, TE -0.272.
+  - The UTIL_W2 blend (a, b, c, top) reproduces exactly from the UTIL_W weights on these windows (final_blend.py's
+    recipe). The UTIL_W weights themselves (an offline fit, Dec 4) do not reproduce exactly from
+    role_forecast_blend.py's refit: RB intercept 1.95 vs 1.70, air-yard weight -0.04 vs +0.16, the rest close. That
+    gap goes to NUMBERS.md as its own item; it doesn't change this lab, which tests a curve on top of a held-out
+    forecast.
+  - A noise-floor check (Dec 13, descriptive, /home/claude/noisefloor/nf.py, not in the repo): the held-out RF miss is
+    within 0.02-0.15 PPG of a forecast that knows the player's other games of the season. It says nothing about
+    calibration by decile.
+  - Gemini's explanations (convexity at the top end, frozen 4-game weights at WR) are hypotheses, not tested.
+
+QUESTION. On held-out seasons, does a smooth, strictly increasing curve on top of RF's forecast remove the top-end
+under-read, without hurting the rest of the range or overall accuracy?
+
+ROWS. Exactly scripts/backtests/role_forecast_blend.py's windows: every RB / WR / TE season with 8+ games (regular season
+only), each game from his 4th to his 5th-last as the "now" game; target = PPR PPG over his next 4 games.
+WINDOW. Seasons 2016-2025, 10 seasons. RB 5,707 windows / 906 player-seasons / 305 players, WR 9,455 / 1,498 / 471,
+TE 4,404 / 777 / 247. Why not more (house rule 5): the stats files start in 2016 today; 1999-2015 build on the next
+stats refresh. 2026 is unfinished.
+
+MODELS (per position):
+  RF     the shipped structure refit in every fold, exactly as role_forecast_blend.py "blend" (Labs 55-56). Its forecast
+         is y_hat.
+  Q      quadratic curve on y_hat:  c0 + c1*y_hat + c2*y_hat^2.
+  H      upper hinge on y_hat:      c0 + c1*y_hat + c2*max(0, y_hat - q75), q75 = the 75th percentile of the
+         training fold's out-of-fold y_hat. It bends only the top quarter.
+  SITE   reported, not graded: the site's own constants (UTIL_W + UTIL_W2). In-sample, so a description of what users
+         see, not a test.
+  Curve fitting, with no in-sample optimism: inside each outer training fold, RF is refit leaving out each training
+  season in turn, which gives out-of-fold y_hat for every training window. The curve is fit by least squares on those
+  (y_hat, actual) pairs. The outer RF fit on all training seasons then forecasts the held-out season, and the curve is
+  applied to that forecast.
+  Each curve is tested against RF on its own. No combination in this run.
+
+FOLDS. Held out by season ("LOSO": fit on the other 9). Walk-forward (fit on earlier seasons only): a season is scored
+once its training seasons let every inner fit have 500+ windows. That means RB and WR from 2018 and TE from 2019,
+from the per-season window counts (RB 513-642, WR 855-1,065, TE 381-502). In both modes the inner out-of-fold
+predictions come from leaving out one training season at a time, inside the training fold only. Example: the 2018
+walk-forward fold fits on 2017 to predict 2016, and on 2016 to predict 2017.
+
+MONOTONE CHECK (in every fold, LOSO and walk-forward): the curve must be strictly increasing over the whole observed
+range of y_hat in that fold (training out-of-fold and held-out forecasts). For Q, c1 + 2*c2*y_hat > 0 at both ends of
+the range (exact, since that slope is linear in y_hat); for H, c1 > 0 and c1 + c2 > 0. A strictly increasing curve
+can't change anyone's rank, so within-week Spearman is printed only as a sanity check (it must equal RF's).
+
+DECILES. Within each held-out season and position, each model's windows are sorted by its own forecast, with ties
+broken by player id and then week (np.lexsort((week, player id, forecast))), and split into 10 equal-count bins
+(np.array_split). bias_{d,s} = mean(forecast - actual) in decile d of season s. When the monotone check passes, RF, Q and H
+put the same windows in each decile.
+
+MEASURES (each model; S = the seasons scored, 10 for LOSO):
+  Systematic decile bias B_d = mean over s in S of bias_{d,s} (each season counts equally).
+  MADB = mean over d = 1..10 of |B_d|. Primary: G = MADB(RF) - MADB(curve); positive = the curve is better calibrated.
+  Jackknife t: G_(-s) = G recomputed with season s left out of S; SE = sqrt((n - 1) / n * sum_s (G_(-s) - mean G_(-))^2),
+  n = |S|; t = G / SE.
+  Top decile: T_sys = |B_10| (the systematic top-decile bias) and T_abs = mean over s of |bias_{10,s}|.
+  Printed, not gated: the 10 B_d values; per-season MADB_s (mean over d of |bias_{d,s}|) and how many seasons the curve
+  beats RF on it; calibration slope and intercept (actual on forecast, held-out windows pooled); equal-season and
+  pooled MAE and RMSE; within-week Spearman.
+
+PASS RULE (per position, per curve; Bonferroni for 2 curves, one-sided alpha 0.025, t_crit(df 9) = 2.262; positions
+decided separately). A curve passes at a position only if all of these hold:
+  1. G > 0, and the jackknife t is 2.262 or more (LOSO).
+  2. G > 0 within each half (S = 2016-2020, then S = 2021-2025).
+  3. Walk-forward: G > 0 over the seasons it scores.
+  4. Top decile: T_sys(curve) < T_sys(RF), and T_abs(curve) <= T_abs(RF).
+  5. Overall accuracy: equal-season mean RMSE no worse than RF's (change <= 0); equal-season mean MAE no more than 0.002
+     PPG worse than RF's.
+  6. Strictly increasing in every fold (the monotone check above).
+
+POWER, SAID UP FRONT. A 0.35 PPG bias on one tenth of the windows is hard to prove with 10 seasons. Gemini's simulation
+put this test's power at roughly 13-25% for a true 0.35 shortfall (about 1% false positives with no real bend). So a
+"no" here can mean ten seasons aren't enough, not that the under-read isn't real. The printed decile biases will show
+its size either way.
+
+SCOPE OF A PASS. A pass is a January candidate for the "≈ PPG" number only (no model changes during the fantasy
+playoffs). The 0-100 Role Fcst score keeps its current scale, 100 x forecast / the 99th-percentile forecast, clipped at
+100. Feeding the curve into the score would push elite scores up with ranks unchanged; that's the owner's call,
+separately. The Weekly Report's role score (v1, last 3 games) is untouched either way. Before anything ships:
+  - check Q's monotonicity down to the lowest ≈ PPG the site can show (0);
+  - decide whether the curve sits on the live UTIL_W weights or the base weights are refit first (the Dec 4 gap above).
+
+STEP 0 (stops on a mismatch): (a) RF reproduces scripts/backtests/lab55/step0_role_forecast_blend_out.txt line for
+line; (b) every season's weeks are 1-17 (2016-2020) or 1-18 (2021-2025); (c) the UTIL_W2 a, b, c and top reproduce
+from UTIL_W on these windows to 4 decimals (2 for top).
+
+One pass. No curve form, cut point, threshold or pass-rule change after the run.
+
+CHANGES FROM THE 7:21AM DRAFT (Gemini's review, before filing):
+  - The primary test moves from per-season MADB_s (bias inside each season, then |.|) to the systematic MADB above
+    (decile bias averaged over seasons first, then |.|), with a leave-one-season-out jackknife t. Gemini's simulation:
+    per-season MADB_s clears t 2.262 only about 5-16% of the time even when a real 0.35 PPG bend is fully fixed,
+    because nine near-zero deciles add |noise|.
+  - Dropped "better in 7 of 10 seasons" as a gate. It used the same per-season MADB_s, so it carried the same low power.
+    It's still printed. Halves and walk-forward now use G on their own seasons.
+  - Pass rule 4 written as formulas. It requires both the systematic top-decile bias (the user-facing problem) and
+    the mean per-season |top-decile bias| (no worse), so a curve can't fix the average by over-shooting in some seasons.
+  - Deterministic tie-breaking for the deciles; the inner out-of-fold scheme stated in FOLDS; Q's lower-end check and
+    the UTIL_W decision added to the scope.
+  Kept as drafted, and Gemini agreed: the MAE tolerance of 0.002 with RMSE at 0; walk-forward from 2018 / 2019; SITE
+  in-sample only.
