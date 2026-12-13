@@ -1,0 +1,11 @@
+Lab 60 control (added after looking at Part A): 12-team leagues, Nov 23-Dec 13, trade-date KTC values
+  1st-round receivers, K: 333 trades, mean g 16.65% (95% 14.47 to 18.78); implied multiplier 0.865
+  1st-round receivers, B: 333 trades, mean g 9.88% (95% 7.38 to 12.37); implied multiplier 0.919
+  2nd-round receivers, K: 426 trades, mean g 13.56% (95% 11.16 to 16.06); implied multiplier 0.855
+  2nd-round receivers, B: 426 trades, mean g 8.31% (95% 5.77 to 10.75); implied multiplier 0.908
+  3rd-round receivers, K: 381 trades, mean g 14.04% (95% 11.15 to 16.74); implied multiplier 0.776
+  3rd-round receivers, B: 381 trades, mean g 13.98% (95% 11.00 to 16.88); implied multiplier 0.779
+  4th-round receivers, K: 209 trades, mean g 8.35% (95% 3.73 to 12.65); implied multiplier 0.827
+  4th-round receivers, B: 209 trades, mean g 13.10% (95% 8.75 to 17.30); implied multiplier 0.774
+  player-only trades, side taking more pieces (KTC adjustment at full strength): 105 trades, mean g 17.42% (95% 11.87 to 22.24)
+  the same, no value adjustment (raw totals): 105 trades, mean g 32.44% (95% 29.25 to 35.27)

@@ -2892,9 +2892,12 @@
       const last = rounds[rounds.length - 1];
       if (rd12 > last) {
         // the decay starts at the last priced round's 5/6 point (its Late anchor; a one-anchor round reads there too,
-        // below). NUMBERS.md N81: ×0.6 a round and −15% across the round (no source, R40)
+        // below). NUMBERS.md N81: ×0.83 a round and −15% across the round. ×0.83 = the sources' own step between the
+        // rounds they price (each round's Mid ≈ 0.77 of the round before's Late, Dec 13 check, ÷ the 0.925 mid factor);
+        // it was ×0.6 (no source), which priced every pick past the priced rounds about a quarter low. Lab 60: on real
+        // 24- and 32-team trades this step with no 24-team discount fits (implied ×1.04, 95% 0.95–1.12, 278 trades).
         const base = pickValueFrom(table, year, last, 10.5, 12) || 0;
-        return Math.round(out(base) * Math.pow(0.6, rd12 - last) * (1 - 0.15 * frac));
+        return Math.round(out(base) * Math.pow(0.83, rd12 - last) * (1 - 0.15 * frac));
       }
       if (!yt[rd12]) return 0;
       // a round priced by one generic anchor (FantasyCalc's future years): read it on the overall-pick axis between the
@@ -3490,12 +3493,11 @@
           const overall = (rd - 1) * nTeams + (slot || (nTeams + 1) / 2), r12 = Math.max(1, Math.ceil(overall / 12)), s12 = overall - (r12 - 1) * 12;
           return `${year} ${s12 <= 4 ? 'Early' : s12 <= 8 ? 'Mid' : 'Late'} ${ORD_NAME[r12] || ''}|RDP`;
         };
-        // 24+ team single-copy leagues (League B): picks priced below the 12-team-mapped curve. Fitted direction from League B's
-        // pick-for-player trades (Nov 2026: 5 trades, picks would have needed ×0.33–0.74 to balance), kept deliberately
-        // mild for the small sample: round ×0.90 / ×0.80 / ×0.70 (3rd+), year ×1.00 / ×0.95 / ×0.90 (next draft / +1 / +2).
-        // Refit when the league has 15+ pick-for-player trades (NOTES.md). 12-team leagues are untouched.
-        // NUMBERS.md N82 (refit at 15+ trades, R41)
-        const lgPickMult = (year, rd) => nTeams >= 24 ? (rd === 1 ? 0.90 : rd === 2 ? 0.80 : 0.70) * ([1, 0.95, 0.90][Math.max(0, Math.min(2, year - y0))]) : 1;
+        // 24+ team pick discount: retired Dec 13 (Lab 60; NUMBERS.md N82). It was ×0.90 / ×0.80 / ×0.70 by round, fitted to
+        // 5 trades while FantasyCalc's half inflated deep picks (fixed the same day); on real 24- and 32-team trades the
+        // pick prices fit best without it (with it, picks needed ×1.24 to balance). Kept as a function (returns 1) so the
+        // lottery, pick labels and value history read it unchanged.
+        const lgPickMult = () => 1;
         // Weighted-lottery leagues (League B): the next draft's projected .01–.10 in every round are valued at the lottery's
         // expected value, not the slot the standings point to (the lottery order carries through all rounds). Each round's
         // 10 slots keep their total; value moves from the top of the draw to the bottom. Future years are untouched.
@@ -10386,6 +10388,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 13', 'Pick values in big leagues, checked on real trades: picks past the rounds KTC and FantasyCalc price (24-team rounds 3–4, 32-team rounds 2–4, late 4ths in 14- and 16-team leagues) now fall about 17% a round, the step both sources use between the rounds they do price (it was 40%), and the extra 24-team pick discount is gone. On real 24- and 32-team trades the old prices needed about a third more pick value to balance. 12-team leagues are unchanged.'],
       ['Dec 13', 'Calculator fixes (from a code review): in 24-team leagues, 3rd- and 4th-round picks were priced too high on FantasyCalc\'s half (up to about six times KTC\'s number, so a 4.24 read 518 in Blend); they now sit about a quarter above KTC, the same gap as round 4 (the 4.24 reads 156). Future 5ths in 5-round leagues no longer price above the next draft\'s 5ths on FantasyCalc. Trade history\'s source chips and the offer check count KTC and FantasyCalc as the two value sources (Blend sits between them, so it was counted as a third vote), and the "might be rejected" note shows one decimal under 10%.'],
       ['Dec 13', 'Stats cards on phones: every stat box is colored again. Under "All" positions, the boxes that weren\'t columns in the All table (QB passing, WR and TE target and air-yard shares, receiving TDs) had no color scale and showed plain, and the PPG box showed white on the site. Pts is now colored by points per game, like the other totals are by their per-game rate.'],
       ['Dec 12', 'Stats go back to 1999 (the first season of nflverse\'s weekly stats): the Stats tab, player cards and Career views now cover players who retired before 2016. Older seasons are missing some columns at the source (routes before 2016, snap counts before 2012–13, targets 2003–2008, most air yards before 2009); those show "—", never 0, and there\'s no Role Forecast without snap counts. A card lists only the seasons the player played.'],

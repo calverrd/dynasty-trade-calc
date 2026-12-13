@@ -102,7 +102,7 @@ changes (same within-position ranking). check_site.mjs now fails on any heat cel
 
 **Buys & sells — one list (Nov 26, Scout & Waivers tab, `renderBuySell`):** combines only the backtested signals: WR BUY and Y2 JUMPED (signals.json `sig`), CHEAP / PRICEY (Weeks 1–4 odds vs KTC rank, the rookie tabs' exact rule), SELL NOW / SELL WINDOW (`sellInfo`). Each row shows 12+ and elite odds (rookies: `hp` / `he`, Games 1–8 when available; veterans: next-season 12+ from the sell table, k of n) and the class average. Ranked by the player's own odds first, signal second. A player with a buy and a sell signal shows in both with a MIXED tag. The older Sell-High / Buy-Low radars (untested heuristics) stay below it. Rookie Buy Targets now uses the same Weeks 1–4 CHEAP flag (was Games 1–8, which the backtest didn't support); both read `signalPlayers().mv`.
 
-**24+ team pick discount (Nov 26, `lgPickMult` in the pick builder):** in leagues with 24+ teams (League B), every pick is priced at the 12-team-mapped value × round (1st ×0.90, 2nd ×0.80, 3rd+ ×0.70) × year (next draft ×1.00, +1 ×0.95, +2 ×0.90). 12-team leagues are untouched. Evidence: League B's five pick-for-player trades since Oct 2026 all had the pick side worth more on paper (picks would have needed ×0.33–0.74 to balance), and the hub's own League B fit prefers a ×0.45 value adjustment; the multipliers are deliberately milder for the small sample. Pick history gets the same multiplier (`srcHistVal`), so trend arrows don't show a fake drop. Pick cards say "24-team pick discount ×0.81". **Rule: refit when League B has 15+ pick-for-player trades** (pull trades from the Sleeper API, value both sides at that day's values, fit the multiplier that balances the median trade).
+**24+ team pick discount (Nov 26, `lgPickMult` in the pick builder): retired Dec 13 (Lab 60).** It priced 24+ team picks at ×0.90 / 0.80 / 0.70 by round on top of the 12-team-mapped value. It was fitted to 5 trades while FantasyCalc's half inflated deep picks; on real 24/32-team trades the prices fit best without it (scripts/backtests/lab60/).
 
 **One market value everywhere (Nov 26):** the hub also sends `dtc-values` (`sendValuesToFrames`, on every recompute and frame load): the calculator's own value for every player under the active source (Blend by default), in the active league's SF/1QB and TE format, keyed `POS|letters-only name` (suffixes dropped — the same key the rookie tabs, Compare and `scripts/check_names.py` use), as `[value, KTC, FantasyCalc, position rank, KTC only]`. The rookie tabs show it as the market column (header follows the source; KTC / FC on hover; a "KTC only" tag when FantasyCalc doesn't list him); CHEAP / PRICEY still compare odds with the KTC rank (`p.kFlag`), the price that rule was backtested on. Compare ranks the market by that one value (standalone: a 50/50 Blend built the hub's way from ktc.json + the FC cache). Opened outside the hub, the rookie tabs fall back to KTC superflex. Trend arrows were already Blend-to-Blend (`srcHistVal` skips dates without FC). The daily workflow logs current rookies KTC / FC can't match by name (`scripts/check_names.py`).
 
@@ -239,6 +239,14 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
     conversion: FantasyCalc's trade market prices 4ths about 50–65 player places higher than KTC's crowd. Which price
     balances real trades is untested (a real-trades lab, owner's call).
   - Leagues over 12 teams map each overall pick onto the 12-team curve.
+- **Lab 60 (Dec 13; plan filed first): what real trades say picks are worth.** The trade log's 24- and 32-team trades
+  (27 since Nov 23 at trade-date KTC values; 278 since Sep 1 at today's): the site underpriced deep picks once the
+  FantasyCalc fix landed (implied ×1.44 / ×1.35). The sources' own step between priced rounds (×0.83 a round, not
+  ×0.6) with no 24-team discount fits (×1.17, 0.91–1.35; ×1.04, 0.95–1.12): adopted (N81, N82 retired). 12-team
+  leagues unchanged. Part A (12-team 3rd/4th prices) can't be read: pick receivers lean +11–14% under every price,
+  and a control added after looking shows why: in player-only trades the side taking more pieces is +17% ahead even
+  after KTC's full value adjustment. Real managers pay more to consolidate than KTC's formula credits. That's the
+  value adjustment's strength (P15, the owner's setting): reported, not acted on.
 - **Gemini calculator audit, pass 2 (Dec 13; owner: fix the calculator's bugs now, since it's in use, rather than wait
   for January).** Every claim checked on the page's own code: index.html through the site checks' hook on a made-up
   league of each shape (no real league); the 12-team superflex shape reproduces League A's live 2027 4.03 exactly

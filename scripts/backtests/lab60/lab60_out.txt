@@ -1,0 +1,28 @@
+ok
+Lab 60. Trade log: 30971 trades. KTC history 2026-11-23 to 2026-12-13; ktc.json 2026-12-13T12:15:21.146Z; FantasyCalc cache 2026-12-13T12:14:52.094Z.
+
+Part A: 12-team leagues, Nov 23-Dec 13, trades with a 2027-2029 3rd or 4th: 559 in the log
+  K (KTC pick price): 519 trades, mean g 11.21% (95% 8.60 to 13.89)
+     implied multiplier on its 3rd/4th prices: 0.825 (95% 0.779 to 0.872)
+  B (site Blend): 519 trades, mean g 12.82% (95% 10.10 to 15.46)
+     implied multiplier on its 3rd/4th prices: 0.815 (95% 0.767 to 0.858)
+  F (FantasyCalc on KTC scale): 519 trades, mean g 13.99% (95% 11.31 to 16.48)
+     implied multiplier on its 3rd/4th prices: 0.804 (95% 0.767 to 0.836)
+
+Part B primary: Nov 23-Dec 13, trade-date KTC: 24- and 32-team leagues, trades with any pick: 38 in the log (24-team 6, 32-team 32)
+  S0 site today (x0.6, N82): 27 trades, 27 leagues, mean g -23.22% (95% -36.99 to -8.54)
+     implied multiplier on all its pick prices: 1.441 (95% 1.167 to 1.828)
+  S1 sources' step (x0.83, N82): 27 trades, 27 leagues, mean g -19.54% (95% -33.11 to -6.10)
+     implied multiplier on all its pick prices: 1.365 (95% 1.078 to 1.623)
+  S2 sources' step, no discount: 27 trades, 27 leagues, mean g -9.06% (95% -22.96 to 5.41)
+     implied multiplier on all its pick prices: 1.170 (95% 0.908 to 1.350)
+
+Part B sensitivity: Sep 1-Dec 13, today's values (labelled: values drift): 24- and 32-team leagues, trades with any pick: 427 in the log (24-team 75, 32-team 352)
+  S0 site today (x0.6, N82): 278 trades, 278 leagues, mean g -15.78% (95% -20.79 to -10.63)
+     implied multiplier on all its pick prices: 1.353 (95% 1.230 to 1.484)
+  S1 sources' step (x0.83, N82): 278 trades, 278 leagues, mean g -11.38% (95% -16.26 to -6.57)
+     implied multiplier on all its pick prices: 1.237 (95% 1.134 to 1.341)
+  S2 sources' step, no discount: 278 trades, 278 leagues, mean g -1.89% (95% -6.49 to 2.65)
+     implied multiplier on all its pick prices: 1.036 (95% 0.953 to 1.116)
+
+[exited with code 0]
