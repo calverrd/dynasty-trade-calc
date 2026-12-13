@@ -90,5 +90,7 @@ These are listed so a reader doesn't have to find them.
   document the method and their printouts hold the numbers. A lab's README says when this is the case.
 - **The pinned Year 2–3 AUC table** (NOTES.md 6a) was reconciled against a panel export that isn't in the repo, so
   part of it can't be reproduced from here today.
+- **Older stats seasons have gaps at the source.** The Stats tab goes back to 1999, but routes start in 2016, snap counts
+  in 2012–13, and targets are missing for 2003–2008. Unrecorded values show as "—" (NUMBERS.md, Stats files).
 - **Two meanings of "hit".** The older rookie tracker pages (`rookie-*-tracker.html`) use a 12+ PPG hit, while the rest
   of the site uses the marks in the glossary.

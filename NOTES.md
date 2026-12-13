@@ -118,6 +118,15 @@ Main features and where they live:
 
 ## 4. Data files and workflows
 
+**data/stats back to 1999 (Dec 12, owner's request):** `build_stats.py` FIRST = 1999 (NUMBERS.md N19). Seasons before
+2015 are built once, on the first stats-refresh run after this change, downloading their weekly stats, snap counts and
+play-by-play themselves (fetch_nflverse.py still starts at 2015). Newest season first, and a season that throws is
+recorded as a problem without stopping the others. Unrecorded columns in finished seasons are null, not 0 (`COV_COLS`;
+NUMBERS.md explains the rule); each finished file lists them in `missing`. `data/stats/players.json` = every player's
+first and last season (by gsis id, Sleeper id, "name|POS") so a card's season row and Career load only his seasons.
+`build_ranges.py` stays on 2016 on (N20). Tested offline on cached 1999–2015 files (no play-by-play there, so no long-TD
+bonuses or D/ST block in that test).
+
 Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and scheduled runs often start 1–2 hours late):
 
 | Workflow | When | Runs | Commits |

@@ -23,6 +23,7 @@ listed, because someone chose those.
 |---|---|---|
 | Priors everywhere | builders and index.html | Done Dec 12 (P1–P17) |
 | Weekly projections, Streamers, scorecards, D/ST and K logs | scripts/proj/ (6 files) | Done Dec 12 (N1–N18) |
+| Stats files (season windows) | scripts/build_stats.py, scripts/report/build_ranges.py | Done Dec 12 (N19–N20) |
 | Year 2–3 odds | scripts/y2/ | Next |
 | Weekly Report, finish ranges, starter odds | scripts/report/ | To do |
 | Pre-draft models | scripts/predraft/ | To do |
@@ -131,6 +132,20 @@ numbers). Priors P1–P3 are above.
 | N16 | Top-down test (scorecard.py) | Power 0.5; fits from 2020 | Graded only; nothing on the page uses it | TD_A, TD_B, TD_K, TDG_K, TDG_KM were measured in Fable's lab. The 0.5 power and the 2020 start: no reason recorded. | Partly no source → R11, only if it ever ships |
 | N17 | Lines stand-in (kdst_log.py; the page's lines code does the same) | Each team's last 6 posted lines, +0.8 for home; 22.5 when the file has no lines at all | D/ST and K projections for games without a posted line | README: over 4-week windows (posted lines, then ratings) the D/ST ranking was 0.30 vs 0.23. The 6 games and the 0.8 weren't compared. | Result on record → R12 |
 | N18 | League-average scales (kdst_log.py, index.html) | D/ST 6.16, K 7.81 points a game | Rescale the D/ST and K fits to a league's scoring | Standard-scoring averages, 2016–2025 (page code comments) | Tested (measured) |
+
+## Stats files (`scripts/build_stats.py`, `scripts/report/build_ranges.py`)
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N19 | Stats tab first season (`FIRST`, build_stats.py) | 1999 | The seasons in data/stats (the Stats tab, player cards, Schedule Edge) | Owner, Dec 12 2026: "Build the stats tab back to 1999. Include the data you have." 1999 is the first season of nflverse's weekly player stats, so this is every season the source has (a data limit, rule 5). Was 2016, the first season with route counts. | Reason on record |
+| N20 | Finish-ranges window (build_ranges.py) | 2016 on | Which seasons the rest-of-season finish ranges are built from | The tables were graded on 2016–2025 (Dec 8), and the Role Forecast they bin on needs snap counts and target and air-yard shares that older seasons lack. Locked when data/stats was extended back to 1999, so the older seasons can't change the tables. | Reason on record |
+
+Unrecorded columns (build_stats.py `COV_COLS`, Dec 12) are a definition, not a hand-set number. In a finished season, a
+team-game where targets, target share, air yards, air-yard share, WOPR or routes are 0 for every player on the team is
+a game the source didn't record (no real team-game has none of them), so those rows are written as null. Snap counts are null
+where the team-game has no snap count at all. The page shows "—" for them and gives no Role Forecast without snap
+counts and target shares. In the copies checked Dec 12: no routes before 2016, no snap counts before 2013 (nflverse may
+have 2012), no targets or air yards 2003–2008, and only part of 1999–2002's air yards.
 
 ## Rework list
 

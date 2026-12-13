@@ -3991,6 +3991,28 @@
       if (!F._pm || F._pm.rev !== VALUES_REV) { const m = new Map(); F.players.forEach(pl => { const i = statsPid(pl.sl, pl); if (i != null && !m.has(i)) m.set(i, pl); }); F._pm = { rev: VALUES_REV, m }; }
       return F._pm.m.get(pid) || null;
     }
+    // (Dec 12) data/stats/players.json (build_stats.py): each player's first and last season in the files, by gsis id,
+    // Sleeper id and "name|POS". The player card's season row and Career view use it, so Career loads only his
+    // seasons, not all 28 files (they go back to 1999). Loaded once, on the first Stats view of a card.
+    function statsSpanLoad() {
+      if (STATS.span || STATS.spanTried) return;
+      STATS.spanTried = true;
+      const done = d => {
+        const n = new Map();
+        Object.entries((d && d.n) || {}).forEach(([k, v]) => { const i = k.lastIndexOf('|'), key = `${normName(k.slice(0, i))}|${k.slice(i + 1)}`, o = n.get(key); n.set(key, o ? [Math.min(o[0], v[0]), Math.max(o[1], v[1])] : v); });
+        STATS.span = { g: (d && d.g) || {}, s: (d && d.s) || {}, n };
+        if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(pmCurrent());
+        if (st.pm && NLON() && pmIsOpen()) renderPmNl();
+      };
+      fetch('data/stats/players.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(done).catch(() => done(null));
+    }
+    function statsSpanOf(p) {
+      const S = STATS.span; if (!S || !p) return null;
+      if (p.gid && S.g[p.gid]) return S.g[p.gid];
+      const vp = p.id != null ? P[p.id] : null, sl = String((vp && (vp.sleeperId || vp.sid)) || p.sleeperId || p.sid || '');
+      if (sl && S.s[sl]) return S.s[sl];
+      return p.name && p.pos ? (S.n.get(`${normName(p.name)}|${p.pos}`) || null) : null;
+    }
     function statsPlFor(F, p) { return p && p.gid ? (F.players.find(pl => pl.gid === p.gid) || null) : p && p.id == null && p.name ? (F.players.find(pl => pl.pos === p.pos && normName(pl.n) === normName(p.name)) || null) : statsPlOf(F, p.id); }
     const pmCurrent = () => (st.pm ? st.pm.extra || st.pm.mp || P[st.pm.id] : null);
     // players with stats but no KTC / FantasyCalc value (deep backups): a card with only the Stats view
@@ -4051,7 +4073,13 @@
       const box = document.getElementById(NLON() ? 'pmnStatsWrap' : 'pmStatsWrap');
       if (!box || !p) return;
       if (!STATS.index) { box.innerHTML = `<div class="text-xs ${MUTED}">${STATS.err || 'Loading stats…'}</div>`; statsLoad(); return; }
-      const seasons = STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season).sort((a, b) => b - a);
+      // (Dec 12) the season row and Career cover only the seasons he's in the files (players.json), once that's loaded;
+      // a past player the index can't place gets every season from his draft class on
+      if (!STATS.span) { statsSpanLoad(); if (st.pm.season === 'career') { box.innerHTML = `<div class="text-xs ${MUTED}">Loading his seasons…</div>`; return; } }
+      const all = STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season).sort((a, b) => b - a);
+      const sp = statsSpanOf(p), dy = p.mrow && p.mrow.r && Number(p.mrow.r.yr);
+      const seasons = sp ? all.filter(y => (y >= sp[0] && y <= sp[1]) || (p.id != null && y === all[0])) : dy && STATS.span ? all.filter(y => y >= dy) : all;   // a valued (current) player always keeps this season
+      if (!seasons.length) seasons.push(all[0]);
       if (st.pm.season == null) st.pm.season = seasons[0];
       const sel = st.pm.season;
       const { sc } = statsScoringNow();
@@ -10323,6 +10351,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 12', 'Stats go back to 1999 (the first season of nflverse\'s weekly stats): the Stats tab, player cards and Career views now cover players who retired before 2016. Older seasons are missing some columns at the source (routes before 2016, snap counts before 2012–13, targets 2003–2008, most air yards before 2009); those show "—", never 0, and there\'s no Role Forecast without snap counts. A card lists only the seasons the player played.'],
       ['Dec 12', 'Glass: an optional style with a frosted header, menus, sheets and player card, and a floating bottom bar on phones. Switch it with the Glass button in the header (desktop) or More → Glass (phones). It\'s off by default, and turning it off brings back the usual look exactly. Style only: every number and page stays the same.'],
       ['Dec 11', 'One number per prospect: a prospect model\'s odds now read the same on every page, rounded down (Prospects, Profile Buckets tables, Compare and the Draft Board had rounded to the nearest, so a player could read 8% in one place and 9% in another). A veteran under 8 games this season reads "under 8 games so far". The report card\'s weekly projections line says one weight was set after looking at 2026.'],
       ['Dec 11', 'Honest labels: How it works\' report card now says how each number was checked (on seasons or draft classes it never saw, or a count of past players), and the few rules that were never tested say so where they show: a trade\'s effect on playoff odds, the trade verdict\'s weights, "likely rejected", injury return times, the team tag and more. Scout → Waivers "Role change" is now "Strong role" (a check found it marks a strong role, not a change). The team timeline says what its first check found.'],
@@ -11165,6 +11194,19 @@
       a.dxpX = a.dxp; a.dxBase = 'xfp';
       if (us) a.uppr = rows.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0) / rows.length;
       if (a.g) ['car', 'ry', 'rtd', 'tgt', 'rec', 'cy', 'ctd', 'td', 'py', 'ptd', 'int', 'att'].forEach(k => { a[k + '_pg'] = a[k] / a.g; });
+      // (Dec 12) the files go back to 1999, and older seasons lack some columns (routes before 2016, snap counts before
+      // 2012-13, targets 2003-08, most air yards before 2009): build_stats.py writes those as null. A column null on every
+      // one of his rows is unknown, so it and what's built on it show "—", never 0; no Role Forecast without snaps and
+      // target shares.
+      const none = k => rows.length > 0 && rows.every(r => r[k] == null);
+      if (none('tgt')) { a.tgt = a.tgt_pg = a.adot = a.ypt = a.tprr = a.tps = a.tsh = null; }
+      if (none('tsh')) a.tsh = null;
+      if (none('ay')) { a.ay = a.adot = a.aysh = null; }
+      if (none('aysh')) a.aysh = null;
+      if (none('wopr')) a.wopr = null;
+      if (none('rt')) { a.rt = a.tprr = a.yprr = null; }
+      if (none('snp') && none('snpp')) { a.snp = a.snpp = a.tps = null; }
+      if (none('snpp') || none('tsh')) { a.usage = a.usageProj = null; }
       return a;
     }
     // (Dec 11) a negative stat (rushing yards, aDOT) reads with a true minus, as the site's other numbers do
@@ -11177,7 +11219,7 @@
       if (['adot', 'ypt', 'yprr', 'epag', 'xfpg', 'ppg'].includes(k)) return v ? v.toFixed(1) : '—';
       if (k === 'dxp') return v == null ? '—' : `${v >= 0 ? '+' : '−'}${Math.abs(v).toFixed(1)}`;
       if (k === 'pts') return v ? (Math.round(v * 10) / 10).toFixed(1) : '0.0';
-      return Math.round(Number(v) || 0).toLocaleString();
+      return v == null ? '—' : Math.round(Number(v) || 0).toLocaleString();   // null = not recorded that season (Dec 12)
     }
     // ---- Schedule Edge (Stats → Schedule Edge): NFL strength of schedule by position ----
     // PAE (points above expectation) for defense D at position X, game w against offense O: what O's players at X scored

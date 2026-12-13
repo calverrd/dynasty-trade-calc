@@ -37,7 +37,12 @@ import pandas as pd
 
 RAW, OUT = sys.argv[1], sys.argv[2]
 REBUILD = "--rebuild" in sys.argv
-FIRST = 2016                      # first season with participation (route) data
+# (Dec 12 2026, owner: "Build the stats tab back to 1999. Include the data you have.") 1999 = the first season of
+# nflverse's weekly player stats, so every season the source has (a data limit; NUMBERS.md N19). Older seasons lack
+# some columns (routes before 2016, snap counts before 2012-13, targets 2003-2008 and most air yards before 2009 in
+# the copies checked Dec 12); those are written as null, never 0 (COV_COLS below). Was 2016, the first season with
+# route counts.
+FIRST = 1999
 POS = ("QB", "RB", "WR", "TE")
 MAX_DROP = 0.15
 MIN_FINAL = int(os.environ.get("STATS_MIN_FINAL", "400"))   # players a completed season must have (tests lower it)
@@ -65,6 +70,14 @@ COLS = ["w", "tm", "opp",
         # passing / rushing parts of xFP. null (like xfp) when ep_weekly has no row for that player-game.
         "rec_x", "ptd_x", "int_x", "td_x", "pxfp", "rxfp"]
 EP_COLS = ["xfp", "rec_x", "ptd_x", "int_x", "td_x", "pxfp", "rxfp"]   # written as null (not 0) when unmatched
+# (Dec 12) Columns the source didn't record in every season. In a FINISHED season, a team-game where a column is 0 for
+# every player on the team is a game the source didn't record (no real team-game has 0 targets, 0 air yards or 0
+# routes); those rows are written as null, so the page shows "—" rather than a made-up 0. Snap counts: null where the
+# team-game has no snap count at all. No threshold: a column with any recorded value in that team-game keeps its
+# values. The current season is left as before (its snap files can lag a day, and the Weekly Report reads it).
+COV_COLS = ["tgt", "tsh", "ay", "aysh", "wopr", "rt"]
+SNAP_COLS = ["snp", "snpp"]
+NULLABLE = set(EP_COLS) | set(COV_COLS) | set(SNAP_COLS)
 
 
 def get(url, path, optional=False):
@@ -257,6 +270,10 @@ def build_k(wk):
 
 
 def build(y):
+    # fetch_nflverse.py downloads the weekly files from 2015 on; an older season is built once (it's final), so its
+    # files are downloaded here, only when that season's output doesn't exist yet
+    get(f"{REL}/stats_player/stats_player_week_{y}.csv", os.path.join(RAW, f"stats_player_week_{y}.csv"))
+    get(f"{REL}/snap_counts/snap_counts_{y}.csv", os.path.join(RAW, f"snap_counts_{y}.csv"), optional=True)
     wk = pd.read_csv(f"{RAW}/stats_player_week_{y}.csv", low_memory=False)
     wk = wk[wk.season_type == "REG"].copy()
     try:
@@ -413,6 +430,22 @@ def build(y):
     for c in COLS:
         if c not in d.columns:
             d[c] = None if c in EP_COLS else 0   # no ep_weekly file at all: xFP unknown, not 0
+    # (Dec 12) a share divided by a team total of 0 comes through as infinity in some old seasons' source files: unknown
+    d = d.replace([float("inf"), float("-inf")], float("nan"))
+    # (Dec 12) unrecorded columns in a finished season -> null (see COV_COLS)
+    if FINAL.get(y):
+        tg = [d.tm, d.w]
+        for c in COV_COLS:
+            v = pd.to_numeric(d[c], errors="coerce").fillna(0)
+            rec = v.ne(0).groupby(tg).transform("any")
+            d[c] = v.where(rec)   # NaN -> written as null
+        snapped = pd.Series([(t, w) in snap_cov for t, w in zip(d.tm, d.w)], index=d.index)
+        for c in SNAP_COLS:
+            d[c] = pd.to_numeric(d[c], errors="coerce").where(snapped)
+        gone = [c for c in COV_COLS + SNAP_COLS if d[c].isna().all()]
+        part = {c: round(float(d[c].isna().mean()), 3) for c in COV_COLS + SNAP_COLS if c not in gone and d[c].isna().any()}
+        if gone or part:
+            print(f"  {y}: not recorded: {', '.join(gone) or 'none'}; partly (share of rows null): {part or 'none'}")
     d = d.sort_values(["id", "w"])
     rounding = {"snpp": 1, "tsh": 3, "aysh": 3, "wopr": 3, "epa": 2, "xfp": 1, "rec_x": 2, "ptd_x": 3, "int_x": 3, "td_x": 3, "pxfp": 1, "rxfp": 1}
     players = {}
@@ -421,7 +454,7 @@ def build(y):
         rows = []
         for r in g.itertuples(index=False):
             rows.append([(getattr(r, c) or "") if c in ("tm", "opp") else
-                         (None if c in EP_COLS and (getattr(r, c) is None or pd.isna(getattr(r, c))) else num(getattr(r, c), rounding.get(c, 0)))
+                         (None if c in NULLABLE and (getattr(r, c) is None or pd.isna(getattr(r, c))) else num(getattr(r, c), rounding.get(c, 0)))
                          for c in COLS])
         o = {"n": name, "pos": p, "rows": rows}
         if pid in sleeper:
@@ -429,6 +462,8 @@ def build(y):
         players[pid] = o
     out = {"season": y, "final": FINAL.get(y, False), "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
            "weeks": int(d.w.max()) if len(d) else 0, "cols": COLS, "players": players}
+    if FINAL.get(y):
+        out["missing"] = [c for c in COV_COLS + SNAP_COLS if d[c].isna().all()]   # (Dec 12) columns the source didn't record this season
     if k_rows:
         out["k_cols"], out["k"] = K_COLS, k_rows
     # team defense (D/ST Schedule Edge): optional, never blocks the players
@@ -457,13 +492,22 @@ def check(y, new, old):
 
 
 problems, index = [], []
-for y in sorted(FINAL):
+# (Dec 12) newest first, so the current season (what Tuesday's Weekly Report reads) is built before any older season
+# that's missing (1999-2015 are built once, on the first run after they were added); and a season that throws is
+# recorded as a problem and skipped, never stopping the seasons after it
+for y in sorted(FINAL, reverse=True):
     old = old_file(y)
     if old and old.get("final") and not REBUILD:
         index.append({"season": y, "final": True, "built": old.get("built"), "weeks": old.get("weeks")})
         continue
     print(f"building {y}…")
-    new = build(y)
+    try:
+        new = build(y)
+    except Exception as e:  # noqa: BLE001
+        problems.append(f"{y}: build failed ({type(e).__name__}: {e})")
+        if old:
+            index.append({"season": y, "final": bool(old.get("final")), "built": old.get("built"), "weeks": old.get("weeks")})
+        continue
     bad = check(y, new, old)
     if bad:
         problems.append(bad)
@@ -483,6 +527,21 @@ for y in sorted(FINAL):
 
 with open(os.path.join(OUT, "index.json"), "w", encoding="utf-8") as f:
     json.dump({"current": CUR, "cols": COLS, "seasons": sorted(index, key=lambda s: -s["season"])}, f, separators=(",", ":"), allow_nan=False)
+
+# (Dec 12) players.json: each player's first and last season in these files, by gsis id ("g"), Sleeper id ("s") and
+# "name|POS" ("n"), so the page's Career view loads only the seasons a player played (28 season files otherwise)
+span = {"g": {}, "s": {}, "n": {}}
+for e in index:
+    sd = old_file(e["season"])
+    for gid, p in ((sd or {}).get("players") or {}).items():
+        for key, k in (("g", gid), ("s", p.get("sl")), ("n", f"{p.get('n', '')}|{p.get('pos', '')}")):
+            if not k:
+                continue
+            a = span[key].get(k)
+            span[key][k] = [min(a[0], e["season"]), max(a[1], e["season"])] if a else [e["season"], e["season"]]
+with open(os.path.join(OUT, "players.json"), "w", encoding="utf-8") as f:
+    json.dump(span, f, separators=(",", ":"), allow_nan=False)
+print(f"players.json: {len(span['g'])} players")
 
 if problems:
     print("::error::Stats build problems (old files kept):\n  " + "\n  ".join(problems))

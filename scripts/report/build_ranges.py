@@ -43,7 +43,9 @@ def season_rows(root, y):
         P.append((pid, p["pos"], rs))
     return d, P, tcar, tw
 def main():
-    seasons = sorted(int(f[:4]) for f in os.listdir(os.path.join(ROOT, "data/stats")) if f[:4].isdigit() and f.endswith(".json"))
+    # (Dec 12) from 2016 only: the tables were graded on 2016-2025 (Dec 8), and the Role Forecast they bin on needs snap
+    # counts and target / air-yard shares that older seasons lack. data/stats now goes back to 1999 (NUMBERS.md N20).
+    seasons = sorted(int(f[:4]) for f in os.listdir(os.path.join(ROOT, "data/stats")) if f[:4].isdigit() and f.endswith(".json") and int(f[:4]) >= 2016)
     rows = []
     for y in seasons:
         d, P, tcar, tw = season_rows(ROOT, y)
