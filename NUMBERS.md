@@ -28,7 +28,7 @@ listed, because someone chose those.
 | Weekly Report, finish ranges, starter odds | scripts/report/ (4 files) | Done Dec 13 (N35–N46) |
 | Pre-draft models | scripts/predraft/ (8 files) | Done Dec 13 (N47–N58) |
 | Rookie tabs, pick odds, buckets, stats, signals, trades, age | scripts/refresh/, scripts/*.py, scripts/age/, scripts/trades/ | Next |
-| Page model code | index.html, report.html, prospects.html, rookie trackers | To do |
+| Page model code | index.html, report.html, prospects.html, rookie trackers | To do (Role Forecast weights N59–N60 done Dec 13) |
 
 ## Priors (P1–P17)
 
@@ -210,6 +210,15 @@ numbers below are the choices around those fits. P16–P17 (the undrafted pick a
 | N57 | B2S projection (b2s_proj.py) | Ridge alpha 1; a season counts with 7+ games in weeks 1–17 (a shorter one counts as 0) | Projected best-two-seasons PPG | Graded each class held out (WR rank agreement 0.659 → 0.673 with the early-breakout flag, patch 108). Lab 46's four challenger models didn't beat it. No comparison of alpha 1 or the 7 games is on record. | Result on record → R32 |
 | N58 | Checks and report settings | Draft done at 40+ picks; board checks: 100+ players, 15+ per position, 60% overlap with the file on disk; board ranks to 262; Sept 1 → late April = −0.35 years; build.py's report: 3,000 resamples, seed 7, pools under 40 players or 8 hits skipped | Data checks, calendar arithmetic and the v1 report | Guards and conventions | Guard |
 
+## Role Forecast weights (`index.html` `UTIL_W`, `UTIL_W2`)
+
+Added early (Dec 13) because Lab 57 turned up a reproducibility gap; the rest of the page code is still to do.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N59 | Base weights (`UTIL_W`) | RB: 1.6999 + 0.03253 snap% + 6.84395 rush share + 12.65552 target share + 0.15887 air-yard share + 0.33757 PPG. WR: 0.6621, 0.03233, 13.87153, 21.65826, −1.26954, 0.33745. TE: 0.4853, 0.0296, 27.69977, 22.58976, 7.82827, 0.17684 | The five-input forecast of next-4-games PPR PPG behind Role Fcst, "≈ PPG", and the Weekly Report's role score (v1, last 3 games) | An offline ridge fit, Dec 4 (commit 23da4d0): 2016–2025 rolling 4-game windows, per the index.html comment. The fitting script isn't in the repo. scripts/backtests/role_forecast_blend.py refits the same recipe on the repo's windows and comes close but not equal: RB intercept 1.95 vs 1.70, air-yard weight −0.04 vs +0.16, the rest within a few percent (Lab 57 plan). | Fitted, not reproducible → R33 |
+| N60 | Blend (`UTIL_W2`) | RB a 0.4047, b 0.6311, c −0.1918, top 20.75; WR 0.2547, 0.7902, −0.3386, 18.24; TE 0.3579, 0.7084, −0.341, 15.05 | Forecast = c + a × v1(last 4 games) + b × v1(season to date); top = the 99th-percentile forecast, the 100 on the 0–100 scale | Least squares on all 2016–2025 windows, given N59 (scripts/backtests/role_forecast_v2/final_blend.py). Reproduces exactly (Lab 57 step 0). | Fitted and reproduced |
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
@@ -250,3 +259,4 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R30 | Prospect tier cuts (N53) | What each tier's players went on to do, and whether the BUY check needs the tier or the odds themselves |
 | R31 | RB fade and TE cut values (N54–N55) | A hard cut against the 90–120 fade; 250 / 258 / 265 lbs and 18 / 22 / 26% caps |
 | R32 | B2S settings (N57) | Alpha 0.3 / 1 / 3 and the 7-game rule, each class held out |
+| R33 | Role Forecast base weights (N59) | January, with J17: refit them in one script in the repo, then confirm on 2026 that the refit matches or beats the Dec 4 weights |
