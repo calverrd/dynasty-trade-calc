@@ -1,5 +1,5 @@
 LAB 55 PLAN: DOES THE USAGE SCORE (ROLE FORECAST) BEAT xFP/G, AND DOES xFP MAKE IT BETTER? Written Sat Dec 12 2026,
-8:51pm Central, before any run. Repo main 67e5456.
+8:50pm Central, before any run. Repo main 67e5456.
 
 ALREADY SEEN: nothing on this question. The Role Forecast's own tests compared it with PPG alone and with its last-4-games
 version; the Weekly Report notes compare an xFP-based "Expect next" with the raw role forecast on flagged movers only.
