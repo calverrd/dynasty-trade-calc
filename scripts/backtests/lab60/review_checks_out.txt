@@ -21,3 +21,4 @@
   sensitivity, no pick past the priced rounds (105 usable): S0 x1.048 | S1 x1.048 | S2 x0.907
   24/32-team player-only trades, side taking more pieces, primary Nov 23-Dec 13, trade-date values: full adjustment +33.40% (n 1) | raw totals +37.10% (n 1)
   24/32-team player-only trades, side taking more pieces, sensitivity Sep 1-Dec 13, Dec 13 values: full adjustment -6.97% (n 17) | raw totals +16.01% (n 17)
+  24/32-team player-only trades, side taking more pieces, whole log, Dec 13 values: full adjustment +6.94% (n 47) | raw totals +24.56% (n 47)

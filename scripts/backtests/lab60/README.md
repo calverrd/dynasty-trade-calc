@@ -114,10 +114,11 @@ A negative gap means the site still prices the pick receiver's side below what t
     than that.
   - **Not acted on:** the split was chosen after looking, and the plan's rule decided on all of Part B. Both points go
     on the rework list (NUMBERS.md R46) for a planned retest.
-- **Consolidation in 24/32-team leagues** (`control.mjs`'s check: player-only trades, the side taking more pieces):
-  −7.0% after KTC's full adjustment, +16.0% raw (17 trades, Sep–Dec); the primary window has 1 trade. Gemini reported
-  +6.94%: the same size with the opposite sign, which this code doesn't reproduce. Either way it's far smaller than the
-  12-team +17.4%, on too few trades to read.
+- **Consolidation in 24/32-team leagues** (`control.mjs`'s check: player-only trades, the side taking more pieces,
+  on Dec 13 values): −7.0% after KTC's full adjustment, +16.0% raw (17 trades, Sep–Dec); +6.9% / +24.6% on the whole
+  log (47 trades, Dec 31 2025–Dec 13). The primary window has 1 trade. Gemini's +6.94% was the whole log and its
+  −6.97% the Sep–Dec window: both match. Either way it's far smaller than the 12-team +17.4%, on too few trades to
+  read.
 - **The round boundary:** 2.24 → 3.01 now drops 16% (1,970 → 1,653) and the curve still falls pick by pick. Gemini had
   about 15%. No change.
 

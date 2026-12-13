@@ -48,7 +48,7 @@ if (PARTS.includes('3')) {
       const sel = set.filter(x => { const d = day0 || dayOf(x.t); return d && pastPriced(x, d) === want; }), n = score(sel, S[0][1], all, 1, day0).length;
       console.log('  ' + label + ', ' + sub + ' (' + n + ' usable): ' + (n ? S.map(([lab, sc]) => lab + ' ' + fmtM(implied(sel, sc, all, day0))).join(' | ') : 'none')); }
   // the consolidation control (control.mjs) in 24/32-team leagues: player-only trades, the side taking more pieces
-  for (const [label, from, day0] of [['primary Nov 23-Dec 13, trade-date values', start, null], ['sensitivity Sep 1-Dec 13, Dec 13 values', Date.UTC(2026, 8, 1) / 1000, days[days.length - 1]]]) {
+  for (const [label, from, day0] of [['primary Nov 23-Dec 13, trade-date values', start, null], ['sensitivity Sep 1-Dec 13, Dec 13 values', Date.UTC(2026, 8, 1) / 1000, days[days.length - 1]], ['whole log, Dec 13 values', 0, days[days.length - 1]]]) {
     const po = rows.filter(x => x.t >= from && x.n >= 24 && x.sides.length === 2 && x.sides.every(sd => !sd[1].length) && x.sides[0][0].length !== x.sides[1][0].length);
     const out = [];
     for (const k of [1.0, 0]) { const res = [];
