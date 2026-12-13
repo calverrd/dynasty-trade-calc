@@ -1,0 +1,80 @@
+name: Lab runs (Sleeper)
+
+# Manual only. Labs that need Sleeper's API, which only Actions can reach. Each prints pooled numbers in this log and
+# commits, uploads and caches nothing; no league id, league name, team or user is printed.
+#   lab62b: Lab 62 Part B, the Auto adjustment's pull (scripts/backtests/lab62/PLAN.md). Reads the trade crawler's league
+#           list from the Actions cache (restored read-only, never saved), a fixed-seed sample of 600 current-season
+#           leagues' trades (the crawler's own code), and grades the pull on each league's newer trades.
+#   r44:    Lab 61 R44, the team types (scripts/backtests/lab61/PLAN.md, with both amendments). The built-in leagues'
+#           finished seasons (previous_league_id chains) and DynastyProcess's public value history.
+# Every run first runs the self-tests (made-up data; no network).
+on:
+  workflow_dispatch:
+    inputs:
+      lab:
+        description: "Which lab"
+        type: choice
+        options: [lab62b, r44]
+        default: lab62b
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lab-runs
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Self-tests (made-up data)
+        run: |
+          python3 scripts/backtests/lab62/fetch_selftest.py .
+          node scripts/backtests/lab62/l62b.mjs . --selftest
+          node scripts/backtests/lab61/r44.mjs --selftest
+
+      # lab62b: the crawler's league list, restored read-only (no save step). The key never exists, so the newest
+      # trade-state- entry is restored (as the trade-log workflow restores it).
+      - name: Restore the trade crawler's league list (read-only)
+        if: inputs.lab == 'lab62b'
+        uses: actions/cache/restore@v4
+        with:
+          path: .trade-state
+          key: lab62b-read-only-${{ github.run_id }}
+          restore-keys: trade-state-
+      - name: Lab 62 Part B
+        if: inputs.lab == 'lab62b'
+        env:
+          TRADE_STATE: .trade-state/leagues.json
+          TRADE_RATE: "8"          # 480 calls a minute; Sleeper asks for under 1,000
+          LAB62_LEAGUES: "600"     # PLAN.md Part B
+          LAB62_SEED: "62"
+        run: |
+          test -s .trade-state/leagues.json || { echo "The crawler's league list wasn't restored; no test."; exit 1; }
+          python3 scripts/backtests/lab62/fetch_leagues.py . "$RUNNER_TEMP/l62b_leagues.json"
+          node scripts/backtests/lab62/l62b.mjs . "$RUNNER_TEMP/l62b_leagues.json"
+          rm -f "$RUNNER_TEMP/l62b_leagues.json"
+
+      - name: Lab 61 R44
+        if: inputs.lab == 'r44'
+        run: |
+          git clone -q --filter=blob:none https://github.com/dynastyprocess/data "$RUNNER_TEMP/dp"
+          IDS=$(python3 - <<'PY'
+          import re
+          s = open("index.html", encoding="utf-8").read()
+          block = s[s.index("const DEFAULT_LEAGUES"):]
+          block = block[:block.index("];")]
+          print(" ".join(re.findall(r"id: '(\d{10,})'", block)))
+          PY
+          )
+          node scripts/backtests/lab61/r44.mjs "$RUNNER_TEMP/dp" $IDS

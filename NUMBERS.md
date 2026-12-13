@@ -34,7 +34,7 @@ listed, because someone chose those.
 
 A prior is a hand-set number a model starts from, falls back on, or pulls a thin-sample estimate toward. Of the 17:
 P1–P9 are hand-set and never tested; P10 was set from one league's fit; P11–P13 are backtested results whose weights
-weren't compared; P14 was tuned; P15 is the owner's setting (excluded from audits by the owner); P16–P17 are coding
+weren't compared; P14 was tuned; P15 is the owner's setting (excluded from audits until the owner opened it on Dec 13: Lab 62); P16–P17 are coding
 conventions for missing data. P1–P9 are on the rework list.
 
 ### Weekly projections (`scripts/proj/build_proj.py`)
@@ -98,7 +98,7 @@ the xFP and injury files, which this workspace can't download. A GitHub Actions 
 
 | # | Prior | Value | What it does | Source | On record |
 |---|---|---|---|---|---|
-| P15 | Auto adjustment start and pull | Start KTC ×1.00, Blend ×0.50, FC ×0.15. Moves uneven / (uneven + 25) of the way to the league's fit. Blend floor ×0.40, or ×0.50 when the league starts 8 or fewer. | Each source's starting stud adjustment before a league's own trades refit it | The reasoning is in the code comment above `ADJ_PRIOR`. The owner sets these. | The owner has excluded these from audits. They are listed here only so the register is complete. |
+| P15 | Auto adjustment start and pull | Start KTC ×1.00, Blend ×0.50, FC ×0.15. Moves uneven / (uneven + 25) of the way to the league's fit. Blend floor ×0.40, or ×0.50 when the league starts 8 or fewer. | Each source's starting stud adjustment before a league's own trades refit it | The reasoning is in the code comment above `ADJ_PRIOR`. The owner sets these. Lab 62 (owner's call, Dec 13; scripts/backtests/lab62/): Part A, the start, on the trade log's uneven trades: KTC's market best ×1.75 (95% 1.20–2.30) on trade-date values and ×1.15 (1.10–1.30) over 120 days, both above ×1.00; FantasyCalc ×0.25 (0.20–0.30) and ×0.15 (0.15–0.25). Part B, the pull, runs in Actions | Under test (Lab 62); the owner decides |
 
 ### Prospect models (`scripts/predraft/`)
 
@@ -280,6 +280,7 @@ check_names.py set no numbers of their own: they read the owner's Hit Rates shee
 | N82 | Large-league picks | Retired Dec 13 (was ×0.90 / 0.80 / 0.70 by round, ×1.00 / 0.95 / 0.90 by year, 24+ teams) | Nothing now (`lgPickMult` returns 1) | Fitted to 5 trades while FantasyCalc's half inflated deep picks; Lab 60 on real 24/32-team trades: with it picks needed ×1.24 to balance, without it ×1.04 (95% 0.95–1.12) | Tested; retired |
 | N83 | Rounds 5+ | Share of the last round-4 price, falling across each round and halved each later round; marked as estimates | Picks neither KTC nor FC price | The Nov 25 "deep-dart" slope; anchor moved to the last round-4 pick in the Dec 9 audit (R10-06), code comment | Reason on record (shape not fitted) |
 | N84 | Tier Grid bands (`TIER_FLOORS`) | 7,200, 6,100, 5,150, 4,350, 3,650, 3,050, 2,800, 2,550, 2,300, 2,100, 1,900, 1,700, 1,500, 1,350, 1,200, 1,000 (KTC scale) | Which band each player sits in on the Tier Grid | Display grouping (Nov 28, commit bba017d); no reason recorded for the cut points | Display; no source |
+| N100 | Auto fit settings (`calibrateAdj`) | Two-team trades from the last 120 days with every asset valued; 4+ of them, 1+ uneven; strength 0 to 1.50 in 0.05 steps; the smallest median gap over the uneven trades | Each league's own best fit, which the Auto adjustment moves toward (P15) | Set in the calculator upgrade (Nov 23, commit e156b4f) with no reason recorded, except the code comment on the 120 days (values are today's, so older trades mix in value changes). Uneven trades only: patch 113 (Dec 11, Fable R31-03). Lab 62 Part A (Dec 13) tested the 1.50 cap: the market's best KTC strength is above it on trade-date values (×1.75) but not over 120 days (×1.15), so it stays | Cap tested; the rest no source → R47 |
 
 ## Page code: strategy tags and the trade card
 
@@ -371,3 +372,4 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R44 | Team-type cut points (N94) | Against the next season's results: do Contenders / Rebuilds as labelled finish where the label says, at 55 / 58 / 60% and 36 / 40%. Plan filed Dec 13 (Actions runner on the owner's 2023–2025 seasons): scripts/backtests/lab61/PLAN.md. |
 | R45 | Age-curve window (N95) | Rebuild from 2013 (or as far back as the stats files allow) and compare the curves |
 | R46 | Deep-league pick prices after Lab 60 (N81, N82) | Lab 60's review split (after looking, Dec 13): with ×0.83 and no discount, 24/32-team trades with a pick past the priced rounds still need ×1.14 (Sep–Dec, 173 trades) to ×1.27 (primary, 14) to balance; trades without one need ×0.91 (105) to ×1.06 (13). Retest both with a plan filed first, on trade-date values, once the log has well over the primary window's 27 usable deep-league trades. Source: scripts/backtests/lab60/README.md, review_checks_out.txt. |
+| R47 | Auto fit settings (N100) | The 120 days, the 4-trade minimum and the median objective, against held-out league trades. Lab 62 Part B's per-league data is the place to test them (a planned follow-up, not in Lab 62's pass rule) |

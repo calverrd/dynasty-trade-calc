@@ -1,0 +1,32 @@
+Lab 62 Part A. index.html cb4f2bb977802f35; trade log 30971 trades 2025-12-31 to 2026-12-13; ktc-history 2026-11-23 / 2026-12-13 / 21; fc-history 2026-11-25 / 2026-12-13 / 19; ktc.json 2026-12-13T20:54:23.587Z; FantasyCalc cache 2026-12-13T20:53:53.459Z.
+Page: start KTC x1 / FantasyCalc x0.15 / Blend x0.5; pull 25; fit grid 0-1.50.
+
+== primary (trade-date values)
+KTC: 1842 two-team trades in the window, 112 dropped (an asset this source doesn't value), 797 even, 933 uneven fitted. Best x1.75 (median gap 26.38%), 95% x1.20 to x2.30 (2000 resamples by trade); on the page's 0-1.50 grid x1.25. Median gap at the shipped start x1.00: 28.08%; at x0: 34.74%. Side taking more pieces even at none on 0-3 (side taking more pieces +34.8% at x0, +2.2% at x3).
+  median gap by strength: x0.0 34.7 | x0.2 33.1 | x0.4 31.7 | x0.6 30.3 | x0.8 28.9 | x1.0 28.1 | x1.2 27.1 | x1.4 27.1 | x1.6 27.0 | x1.8 26.5 | x2.0 26.7 | x2.2 26.9 | x2.4 27.4 | x2.6 27.9 | x2.8 28.8 | x3.0 29.5
+  by format, best strength (uneven trades): 1QB values x1.85 (44) | no TE+ x1.25 (118) | superflex values x1.75 (889) | TE+ x2.20 (815) | teams 12 x2.15 (658) | teams 14 x2.15 (32) | teams 16 x1.15 (18) | teams 18-22 x0.35 (3) | teams 24+ x0.10 (18) | teams 8-10 x1.00 (204)
+FantasyCalc: 1649 two-team trades in the window, 93 dropped (an asset this source doesn't value), 721 even, 835 uneven fitted. Best x0.25 (median gap 17.60%), 95% x0.20 to x0.30 (2000 resamples by trade); on the page's 0-1.50 grid x0.25. Median gap at the shipped start x0.15: 18.45%; at x0: 21.67%. Side taking more pieces even at x0.76 (mean at x1.00: -4.47%).
+  median gap by strength: x0.0 21.7 | x0.2 17.9 | x0.4 18.7 | x0.6 21.1 | x0.8 24.3 | x1.0 28.2 | x1.2 31.1 | x1.4 34.2 | x1.6 37.0 | x1.8 39.7 | x2.0 42.0 | x2.2 44.0 | x2.4 45.9 | x2.6 47.8 | x2.8 49.6 | x3.0 51.6
+  by format, best strength (uneven trades): 1QB values x0.20 (36) | no TE+ x0.40 (101) | superflex values x0.25 (799) | TE+ x0.25 (734) | teams 12 x0.25 (584) | teams 14 x0.25 (31) | teams 16 x0.40 (14) | teams 18-22 x0.00 (2) | teams 24+ x0.20 (15) | teams 8-10 x0.15 (189)
+
+== sensitivity (last 120 days, Dec 13 values)
+KTC: 12980 two-team trades in the window, 1346 dropped (an asset this source doesn't value), 5234 even, 6400 uneven fitted. Best x1.15 (median gap 30.34%), 95% x1.10 to x1.30 (2000 resamples by trade); on the page's 0-1.50 grid x1.15. Median gap at the shipped start x1.00: 30.67%; at x0: 36.82%. Side taking more pieces even at none on 0-3 (side taking more pieces +36.5% at x0, +4.1% at x3).
+  median gap by strength: x0.0 36.8 | x0.2 35.1 | x0.4 33.7 | x0.6 32.3 | x0.8 31.3 | x1.0 30.7 | x1.2 30.4 | x1.4 30.6 | x1.6 31.0 | x1.8 31.6 | x2.0 32.2 | x2.2 32.7 | x2.4 33.5 | x2.6 33.7 | x2.8 34.3 | x3.0 34.8
+  by format, best strength (uneven trades): 1QB values x1.70 (349) | no TE+ x1.25 (1146) | superflex values x1.15 (6051) | TE+ x1.15 (5254) | teams 12 x1.25 (4113) | teams 14 x1.05 (258) | teams 16 x1.20 (156) | teams 18-22 x0.75 (43) | teams 24+ x0.20 (287) | teams 8-10 x1.45 (1543)
+FantasyCalc: 12980 two-team trades in the window, 1380 dropped (an asset this source doesn't value), 5230 even, 6370 uneven fitted. Best x0.15 (median gap 23.85%), 95% x0.15 to x0.25 (2000 resamples by trade); on the page's 0-1.50 grid x0.15. Median gap at the shipped start x0.15: 23.85%; at x0: 25.46%. Side taking more pieces even at x1.07 (mean at x1.00: +1.00%).
+  median gap by strength: x0.0 25.5 | x0.2 23.9 | x0.4 25.3 | x0.6 27.9 | x0.8 30.8 | x1.0 33.6 | x1.2 36.2 | x1.4 39.0 | x1.6 41.4 | x1.8 43.6 | x2.0 45.7 | x2.2 47.7 | x2.4 49.5 | x2.6 51.1 | x2.8 52.6 | x3.0 54.0
+  by format, best strength (uneven trades): 1QB values x0.20 (348) | no TE+ x0.20 (1137) | superflex values x0.20 (6022) | TE+ x0.20 (5233) | teams 12 x0.15 (4099) | teams 14 x0.20 (258) | teams 16 x0.15 (153) | teams 18-22 x0.05 (40) | teams 24+ x0.00 (281) | teams 8-10 x0.15 (1539)
+
+== whole log (Dec 13 values; reported only)
+KTC: 30799 two-team trades in the window, 13293 dropped (an asset this source doesn't value), 7771 even, 9735 uneven fitted. Best x1.15 (median gap 31.51%), 95% x1.00 to x1.20 (2000 resamples by trade); on the page's 0-1.50 grid x1.15. Median gap at the shipped start x1.00: 31.60%; at x0: 37.18%. Side taking more pieces even at none on 0-3 (side taking more pieces +36.5% at x0, +3.9% at x3).
+  median gap by strength: x0.0 37.2 | x0.2 35.5 | x0.4 34.0 | x0.6 32.8 | x0.8 31.9 | x1.0 31.6 | x1.2 31.5 | x1.4 31.9 | x1.6 32.6 | x1.8 33.4 | x2.0 34.4 | x2.2 35.0 | x2.4 35.6 | x2.6 36.3 | x2.8 36.9 | x3.0 37.3
+  by format, best strength (uneven trades): 1QB values x1.85 (600) | no TE+ x1.05 (2012) | superflex values x1.15 (9135) | TE+ x1.10 (7723) | teams 12 x1.15 (6030) | teams 14 x1.00 (334) | teams 16 x0.85 (242) | teams 18-22 x0.40 (73) | teams 24+ x0.35 (479) | teams 8-10 x1.35 (2577)
+FantasyCalc: 30799 two-team trades in the window, 13401 dropped (an asset this source doesn't value), 7749 even, 9649 uneven fitted. Best x0.20 (median gap 25.77%), 95% x0.15 to x0.20 (2000 resamples by trade); on the page's 0-1.50 grid x0.20. Median gap at the shipped start x0.15: 25.78%; at x0: 26.98%. Side taking more pieces even at x1.16 (mean at x1.00: +2.21%).
+  median gap by strength: x0.0 27.0 | x0.2 25.8 | x0.4 27.3 | x0.6 29.9 | x0.8 32.6 | x1.0 35.2 | x1.2 37.7 | x1.4 40.2 | x1.6 42.6 | x1.8 44.8 | x2.0 46.9 | x2.2 48.8 | x2.4 50.6 | x2.6 52.2 | x2.8 53.7 | x3.0 55.1
+  by format, best strength (uneven trades): 1QB values x0.15 (596) | no TE+ x0.25 (1984) | superflex values x0.20 (9053) | TE+ x0.15 (7665) | teams 12 x0.15 (5980) | teams 14 x0.15 (335) | teams 16 x0.20 (238) | teams 18-22 x0.05 (68) | teams 24+ x0.05 (461) | teams 8-10 x0.25 (2567)
+
+== Pass rule
+KTC: the shipped start x1.00 is outside both intervals -> recommend x1.75 (the primary window's best).
+KTC: the page's 1.50 cap doesn't bind in both windows -> keep it.
+FantasyCalc: the shipped start x0.15 is inside the sensitivity interval -> keep.
+FantasyCalc: the page's 1.50 cap doesn't bind in both windows -> keep it.

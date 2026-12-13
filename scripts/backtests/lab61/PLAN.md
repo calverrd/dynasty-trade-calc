@@ -96,3 +96,19 @@ Corrections to the R44 section above, made while writing its runner. Nothing has
 - **Also reported:** the same interval bootstrapped by league-season. Teams in one league-season share one standings
   table, so by team-season is too narrow; with only one or two dozen league-seasons, it's a rough check.
 - **Output:** pooled numbers only (public Actions log). No league id, name, team, user or per-league row.
+
+## R44 second amendment (filed Sun Dec 13 2026 5:10PM CT, before any run on real seasons)
+Found by the runner's self-test on made-up seasons (`r44.mjs --selftest`; no real league read yet). After exactly 4
+games, win% can only be 0, 25, 50, 75 or 100% (eighths with median games). So moving the 58% or 42% line by 3 points
+can't change a single label after Week 4, and most of the grid would test nothing. The page labels teams all season,
+so:
+- **Checkpoints:** after Weeks 4, 6, 8 and 10 (those before the league's playoffs). Each uses the record through that
+  week, the roster from the next week's matchups, and the last DynastyProcess snapshot on or before Sep 7 + 7 days a
+  week (after Week 4: Oct 5, which replaces the first amendment's Oct 8). Week 1 stays as filed: reported only.
+- **Pooling:** the pass rule pools the four checkpoints. Every checkpoint of a team-season counts, and the bootstrap
+  resamples team-seasons (all of a team-season's checkpoints together), or league-seasons for the rougher check. No
+  team-season counts as several independent cases.
+- **The minimum:** 60 team-seasons with the label at one checkpoint or more, under the shipped line.
+- **Unchanged:** the value-rising half of Rebuild still compares Week 5 next season with Week 5 this season (snapshot
+  on or before Oct 5).
+- **Also reported:** each checkpoint's shipped right-rates on their own.

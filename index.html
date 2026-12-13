@@ -2827,7 +2827,7 @@
 
     // ---- Draft pick values from KTC / FantasyCalc (anchors per year+round, interpolated by slot) ----
     const ORD = { '1st': 1, '2nd': 2, '3rd': 3, '4th': 4, '5th': 5 };
-    // pick curve: NUMBERS.md N81 (caps 1.15 / 0.85 / 0.6 / 0.15 no source, R40)
+    // pick curve: NUMBERS.md N81 (caps 1.15 / 0.85 / 0.15 no source, R40; the x0.83 decay is Lab 60's)
     const TIER_FRAC = { Early: 1 / 6, Mid: 0.5, Late: 5 / 6 };
     function parsePickName(name) {
       const s = String(name || '').trim();
@@ -4920,6 +4920,7 @@
     // best fit by uneven / (uneven + 25): 10 uneven trades = under a third of the way, 25 = half, 75 = three quarters.
     // Blend's Auto never drops below x0.40, or x0.50 in leagues that start 8 or fewer (fewer starters make studs worth
     // more, not less; League C's 9 trades alone had pulled it to x0.26, Nov 29).
+    // starts and pull: NUMBERS.md P15 (the owner's setting; Lab 62 tests them)
     const ADJ_PRIOR = { ktc: 1.0, blend: 0.5, fc: 0.15 };
     const ADJ_SHRINK_N = 25;
     function adjFloor(src) {
@@ -4967,7 +4968,7 @@
     // Only 2-team trades from the last 120 days where every asset still has a value are used
     // (values are today's, so older trades say more about value changes than about the formula).
     function calibrateAdj(graded) {
-      const cutoff = Date.now() - 120 * 864e5;
+      const cutoff = Date.now() - 120 * 864e5;   // fit settings (120 days, 4 trades, 0-1.50 by 0.05, median): NUMBERS.md N100
       const usable = graded.filter(g => g.sides.length === 2 && g.when.getTime() >= cutoff
         && g.sides.every(sd => sd.got.length && sd.got.every(a => a.v > 0 || a.pos === 'FAAB')));
       if (usable.length < 4) return { n: usable.length };

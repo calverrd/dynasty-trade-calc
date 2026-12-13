@@ -1,0 +1,4 @@
+Step 0(a), made-up 12-team superflex TE+0.5 league; page errors 0; page source blend.
+(1) values, page vs lab: players 384 of 384 equal (KTC and FantasyCalc); 2028 generic picks 4 of 4 equal (8 Early / Late tier chips not compared). Top value page 9998 / 10706, lab 9998 / 10706.
+(2) fit: 20 made-up sets of 40 trades (about two thirds uneven): page and lab best fits equal in 20 of 20 (KTC and FantasyCalc); page best fits ranged x0.00 to x1.40, 20 different values.
+Step 0(a): PASS

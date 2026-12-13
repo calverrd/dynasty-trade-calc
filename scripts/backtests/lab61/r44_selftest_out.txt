@@ -1,0 +1,20 @@
+R44 team types SELFTEST (made-up seasons; numbers mean nothing). index.html cb4f2bb977802f35. 3 finished league-seasons found; graded 2024-2025: 2024 1, 2025 2.
+Step 0: the page's records match Sleeper's season wins for 36 of 36 team-seasons.
+
+Week 1 (lineup rules only; reported, no test): 36 labels; Contender 12, Rebuild 12, Retool 12. Contenders finished top half 50.0%; Rebuilds right 83.3% (bottom half 58.3%; value share rose by next Week 5 87.5% of 8 with a next season); Retools finished top half 58.3%.
+After Week 4 (reported): 36 labels; Contender 16, Rebuild 19, Retool 1. Contenders finished top half 87.5%; Rebuilds right 84.2% (bottom half 84.2%; value share rose by next Week 5 58.3% of 12 with a next season); Retools finished top half 100.0%.
+After Week 6 (reported): 36 labels; Contender 15, Rebuild 19, Retool 2. Contenders finished top half 93.3%; Rebuilds right 89.5% (bottom half 89.5%; value share rose by next Week 5 66.7% of 12 with a next season); Retools finished top half 100.0%.
+After Week 8 (reported): 36 labels; Contender 16, Rebuild 13, Retool 7. Contenders finished top half 93.8%; Rebuilds right 92.3% (bottom half 92.3%; value share rose by next Week 5 87.5% of 8 with a next season); Retools finished top half 28.6%.
+After Week 10 (reported): 36 labels; Contender 17, Rebuild 14, Retool 5. Contenders finished top half 94.1%; Rebuilds right 92.9% (bottom half 92.9%; value share rose by next Week 5 87.5% of 8 with a next season); Retools finished top half 20.0%.
+
+== Pooled, after Weeks 4 / 6 / 8 / 10 (the pass rule): 144 labels from 36 team-seasons in 3 league-seasons.
+Shipped: 144 labels; Contender 64, Rebuild 65, Retool 15. Contenders finished top half 92.2%; Rebuilds right 89.2% (bottom half 89.2%; value share rose by next Week 5 72.5% of 40 with a next season); Retools finished top half 40.0%.
+  Contender 58% -> 55%: right 92.2% (64 labels) vs shipped 92.2% (64; 18 team-seasons): +0.0 points, 95% 0.0 to 0.0 by team-season (0.0 to 0.0 by league-season); labels 100% as many -> no test (under 60 team-seasons labelled)
+  Contender 58% -> 61%: right 91.7% (60 labels) vs shipped 92.2% (64; 18 team-seasons): -0.5 points, 95% -2.0 to 0.0 by team-season (-3.0 to 0.0 by league-season); labels 94% as many -> no test (under 60 team-seasons labelled)
+  Contender 50% -> 47%: right 92.2% (64 labels) vs shipped 92.2% (64; 18 team-seasons): +0.0 points, 95% 0.0 to 0.0 by team-season (0.0 to 0.0 by league-season); labels 100% as many -> no test (under 60 team-seasons labelled)
+  Contender 50% -> 53%: right 100.0% (59 labels) vs shipped 92.2% (64; 18 team-seasons): +7.8 points, 95% 0.0 to 22.2 by team-season (0.0 to 20.8 by league-season); labels 92% as many -> no test (under 60 team-seasons labelled)
+  Rebuild 36% -> 33%: right 89.3% (56 labels) vs shipped 89.2% (65; 20 team-seasons): +0.1 points, 95% -2.9 to 3.5 by team-season (-2.2 to 3.6 by league-season); labels 86% as many -> no test (under 60 team-seasons labelled)
+  Rebuild 36% -> 39%: right 88.7% (71 labels) vs shipped 89.2% (65; 20 team-seasons): -0.5 points, 95% -3.1 to 1.4 by team-season (-3.2 to 1.2 by league-season); labels 109% as many -> no test (under 60 team-seasons labelled)
+  Rebuild 42% -> 39%: right 88.9% (63 labels) vs shipped 89.2% (65; 20 team-seasons): -0.3 points, 95% -1.1 to 0.0 by team-season (-0.7 to 0.0 by league-season); labels 97% as many -> no test (under 60 team-seasons labelled)
+  Rebuild 42% -> 45%: right 89.2% (65 labels) vs shipped 89.2% (65; 20 team-seasons): +0.0 points, 95% 0.0 to 0.0 by team-season (0.0 to 0.0 by league-season); labels 100% as many -> no test (under 60 team-seasons labelled)
+Pass rule (PLAN.md): 5+ points better, 95% interval by team-season above 0, 80%+ as many labels, 60+ team-seasons labelled.
