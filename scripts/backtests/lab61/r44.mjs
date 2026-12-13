@@ -10,7 +10,7 @@ const HERE = path.dirname(fileURLToPath(import.meta.url)), ROOT = path.resolve(H
 const HTML = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8'), SHA = crypto.createHash('sha256').update(HTML).digest('hex').slice(0, 16);
 const SELFTEST = process.argv.includes('--selftest'), DP = SELFTEST ? null : path.resolve(process.argv[2]);
 const playoffOdds = loadCore(HTML);
-const NB = 2000, MIN_LABELLED = 60, BETTER = 5, COVER = 0.8, CHECKS = [4, 6, 8, 10];   // the plan's (PLAN.md R44 + both amendments)
+const NB = 2000, MIN_LABELLED = 60, BETTER = 5, COVER = 0.8, CHECKS = [4, 5, 6, 7, 8, 9, 10];   // the plan's (PLAN.md R44 + its three amendments)
 // DynastyProcess snapshot dates: Week 1 on or before Sep 7; after Week N on or before Sep 7 + 7N days (after Week 4: Oct 5)
 const dateAt = (y, N) => new Date(Date.UTC(y, 8, 7 + 7 * N)).toISOString().slice(0, 10);
 
@@ -29,7 +29,9 @@ function archFor(variant) {   // variant: { line: 'c58', to: 0.55 } or null (shi
   return (T, owners, activeLeague, P, V) => new Function('T', 'owners', 'activeLeague', 'P', 'V',
     `let ARCH_CACHE = {}; const HAS_RDV = () => false; const longOut = () => false;\n${SOLVE}\n${src}\nreturn teamArchetype;`)(T, owners, activeLeague, P, V);
 }
-const VARIANTS = [null, ...Object.entries(LINES).flatMap(([line, [, v]]) => [{ line, to: Math.round((v - 0.03) * 100) / 100 }, { line, to: Math.round((v + 0.03) * 100) / 100 }])];
+// each line ±3 points, except the 50% line's move down: no record lands in 47-50% (third amendment), so 44% (4-5 after 9 games)
+const VARIANTS = [null, { line: 'c58', to: 0.55 }, { line: 'c58', to: 0.61 }, { line: 'c50', to: 0.44 }, { line: 'c50', to: 0.53 },
+  { line: 'r36', to: 0.33 }, { line: 'r36', to: 0.39 }, { line: 'r42', to: 0.39 }, { line: 'r42', to: 0.45 }];
 const vName = v => v ? `${v.line[0] === 'c' ? 'Contender' : 'Rebuild'} ${Math.round(LINES[v.line][1] * 100)}% -> ${Math.round(v.to * 100)}%` : 'shipped';
 
 // ---------------------------------------------------------------- data
@@ -43,7 +45,7 @@ else {
   const idsNow = parseCsv(git('show', 'HEAD:files/db_playerids.csv'));
   const cache = {};
   valuesAt = date => {   // DynastyProcess: the last values-players.csv on or before the date; sleeper id -> { v1, v2 }
-    if (cache[date]) return cache[date];
+    if (date in cache) return cache[date];   // a cached null (no values that date) counts too
     const sha = git('log', '-1', '--format=%H', `--before=${date}T23:59:59Z`, '--', 'files/values-players.csv').trim(); if (!sha) return (cache[date] = null);
     const when = git('log', '-1', '--format=%ad', '--date=short', sha).trim();
     const vals = parseCsv(git('show', `${sha}:files/values-players.csv`)), H = vals[0], iF = H.indexOf('fp_id'), i1 = H.indexOf('value_1qb'), i2 = H.indexOf('value_2qb');
@@ -103,6 +105,7 @@ function label(S, N, variant, ctx) {   // N = games played (0 = Week 1) -> { [ro
 const pos = SELFTEST ? (await fakeData()).pos : await sleeperPositions();
 const units = [];   // one per team-season and checkpoint: { ck (games: 0 = Week 1), ts (team-season), ls (league-season), labels: [by variant], top, rising }
 let step0 = { same: 0, n: 0 }; const years = {}; let noValues = 0, tsN = 0;
+const irTaxi = { ir: 0, irIn: 0, taxi: 0, taxiIn: 0 };   // are IR / taxi players in Sleeper's matchup rosters? (pooled diagnostic)
 seasons.forEach((S, si) => {
   const inp = inputs(S), keys = inp.owners, n = keys.length, y = Number(S.lg.season);
   const fin = playoffOdds.records(inp, S.regEnd), order = keys.slice().sort((a, b) => fin.w[b] - fin.w[a] || fin.pf[b] - fin.pf[a]);
@@ -110,6 +113,8 @@ seasons.forEach((S, si) => {
   // Step 0: the page's records against Sleeper's own season record (wins incl. median games)
   for (const r of S.rosters) { step0.n++; if (Math.abs((fin.w[String(r.roster_id)] || 0) - (Number(r.settings?.wins) || 0) - 0.5 * (Number(r.settings?.ties) || 0)) < 1e-9) step0.same++; }
   const per = inp.league.median ? 2 : 1;
+  { const last = rosterAt(S, S.regEnd); for (const r of S.rosters) { const inM = new Set(last[String(r.roster_id)] || []);   // final rosters vs the last regular-season week
+      for (const id of r.reserve || []) { irTaxi.ir++; if (inM.has(String(id))) irTaxi.irIn++; } for (const id of r.taxi || []) { irTaxi.taxi++; if (inM.has(String(id))) irTaxi.taxiIn++; } } }
   if (!valuesAt(dateAt(y, 0)) || !valuesAt(dateAt(y, 4))) { noValues++; return; }
   years[y] = (years[y] || 0) + 1;
   // Rebuild's "value rising": share of league roster value, Week 5 next season vs Week 5 this season, same roster id
@@ -132,6 +137,7 @@ console.log(`R44 team types${SELFTEST ? ' SELFTEST (made-up seasons; numbers mea
   `${noValues ? ` (${noValues} before DynastyProcess's value history, mid-2020, left out)` : ''}; graded ${ys.length ? `${ys[0]}-${ys[ys.length - 1]}` : 'none'}: ${ys.map(y => `${y} ${years[y]}`).join(', ')}.`);
 console.log(`Step 0: the page's records match Sleeper's season wins for ${step0.same} of ${step0.n} team-seasons${step0.n && step0.same < 0.95 * step0.n ? ' -- under 95%: no test' : ''}.`);
 if (step0.n && step0.same < 0.95 * step0.n) process.exit(1);
+console.log(`Matchup rosters (last regular-season week) hold ${irTaxi.irIn} of ${irTaxi.ir} players on IR and ${irTaxi.taxiIn} of ${irTaxi.taxi} on taxi at season's end (the runner, like the page's dynasty path, counts every player listed).`);
 if (!SELFTEST && ys.length) { const v = valuesAt(dateAt(Number(ys[0]), 0)); console.log(`Values: DynastyProcess snapshots on or before Sep 7 + 7 days a week (first used: ${v ? v.when : '-'}).`); }
 const right = (u, lab) => lab === 'contender' ? u.top : lab === 'rebuild' ? (!u.top || u.rising === true) : null;
 const rate = (us, vi, lab) => { let a = 0, b = 0; for (const u of us) if (u.labels[vi] === lab) { b++; if (right(u, lab)) a++; } return { n: b, r: b ? 100 * a / b : NaN }; };

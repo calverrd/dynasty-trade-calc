@@ -11,8 +11,9 @@
   - **Self-tests:** `fetch_selftest.py`, and `l62b.mjs --selftest` → `l62b_selftest_out.txt`.
 - **Step 0:** `step0_fit.mjs` → `step0a_out.txt`; `lab62a.mjs <Lab 60 inputs> step0b` → `step0b_out.txt`.
 - **Inputs (Part A):** the trade log (30,971 trades, Dec 31 2025–Dec 13 2026), ktc-history (Nov 23–Dec 13, 21 days),
-  fc-history (Nov 25–Dec 13, 19 days), ktc.json and the FantasyCalc cache of Dec 13. index.html sha cb4f2bb977802f35
-  (stamped in the output).
+  fc-history (Nov 25–Dec 13, 19 days), ktc.json and the FantasyCalc cache of Dec 13. index.html sha faacdb730db12f22
+  (stamped in the output). Part A first ran on cb4f2bb977802f35, before comment-only edits to index.html (the NUMBERS
+  notes at P15 and N100). The rerun on the committed file gave the same output apart from that stamp.
 
 ## Step 0 (both passed)
 - **(a) The lab against the page itself:** a made-up 12-team superflex TE+0.5 league, through the site checks' hook.
@@ -58,8 +59,12 @@ The page's own measure (the median gap between the sides, over uneven two-team t
 
 ## Part B — the pull (not run yet)
 The runner is built and its self-tests pass. It needs a push, then a manual run of `lab-runs.yml` with `lab62b`.
-- **Same trades:** a trade must be valued by both sources, so KTC and FantasyCalc score the same trades. That's an
-  implementation detail, set before any run.
+- **Details set before any run** (the last two from Gemini's review):
+  - **Same trades:** a trade must be valued by both sources, so KTC and FantasyCalc score the same trades.
+  - **Incomplete leagues:** a league with a week that failed to load is left out (and counted), since its missing
+    trades would bend the time split.
+  - **The fetch:** it runs on four workers, as the crawler does. The crawler's rate limit is shared across them, so
+    the call rate stays at the workflow's 8 a second, and 600 leagues finish well inside the 60-minute limit.
 - **Starts:** it also reports KTC at Part A's ×1.75, so the owner can see the pull under either start.
 
 ## Part C, Part D

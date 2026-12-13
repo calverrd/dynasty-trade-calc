@@ -10,6 +10,7 @@ usage: python scripts/backtests/lab62/fetch_leagues.py <repo root> <out.json>
 env:   TRADE_STATE (the crawler's league list), LAB62_LEAGUES (600), LAB62_SEED (62), SLEEPER_BASE / TRADE_RATE (crawler's)
 """
 import json, os, random, sys
+from concurrent.futures import ThreadPoolExecutor
 ROOT, OUT = sys.argv[1], sys.argv[2]
 sys.path.insert(0, os.path.join(ROOT, "scripts", "trades"))
 import crawl_trades as ct   # the crawler's own helpers; importing runs nothing (main() is guarded)
@@ -25,16 +26,17 @@ with open(ct.STATE, encoding="utf-8") as f: leagues = json.load(f)
 pool = sorted(l for l, v in leagues.items() if v.get("s") == season)
 random.Random(SEED).shuffle(pool)
 sample = pool[:N]
-out, calls_before = [], ct.CALLS[0]
-for lid in sample:
-    rows, ok = {}, True
-    for r in range(1, last_round + 1):
-        tx = ct.get(f"/league/{lid}/transactions/{r}")
-        if tx is None: ok = False; continue
-        for t in tx:
-            row = ct.trade_row(t, leagues[lid]["f"])
-            if row and row[1] > 0: rows[row[0]] = row
-    out.append({"ok": ok, "rows": sorted(rows.values(), key=lambda x: x[1])})
+calls_before = ct.CALLS[0]
+# four workers, as the crawler uses; ct.get's rate limit is shared across threads (its lock), so the call rate is unchanged
+jobs = [(i, r) for i in range(len(sample)) for r in range(1, last_round + 1)]
+with ThreadPoolExecutor(4) as ex: got = list(ex.map(lambda j: (j, ct.get(f"/league/{sample[j[0]]}/transactions/{j[1]}")), jobs))
+per = [{"ok": True, "rows": {}} for _ in sample]
+for (i, r), tx in got:
+    if tx is None: per[i]["ok"] = False; continue
+    for t in tx:
+        row = ct.trade_row(t, leagues[sample[i]]["f"])
+        if row and row[1] > 0: per[i]["rows"][row[0]] = row
+out = [{"ok": p["ok"], "rows": sorted(p["rows"].values(), key=lambda x: x[1])} for p in per]
 with open(OUT, "w", encoding="utf-8") as f: json.dump({"season": season, "week": week, "rounds": last_round, "leagues": out}, f)
 print(f"Lab 62 Part B fetch: {len(pool)} current-season leagues in the crawler's list; sampled {len(sample)} (seed {SEED}); "
       f"weeks 1-{last_round}; {ct.CALLS[0] - calls_before} calls, {ct.CALLS[1]} failed; "

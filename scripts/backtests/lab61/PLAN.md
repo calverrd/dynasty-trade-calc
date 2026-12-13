@@ -112,3 +112,16 @@ so:
 - **Unchanged:** the value-rising half of Rebuild still compares Week 5 next season with Week 5 this season (snapshot
   on or before Oct 5).
 - **Also reported:** each checkpoint's shipped right-rates on their own.
+
+## R44 third amendment (filed Sun Dec 13 2026 5:36PM CT, before any run on real seasons)
+From Gemini's review of the runner (Dec 13), checked here by counting every reachable win% (no real data). At the
+even weeks 4/6/8/10, three grid moves can't change a label in a league without median games: 58 → 55, 42 → 45, and
+50 → 47. The last can't change one in any league: no record from Week 4 to Week 14 lands in 47–50%, ties aside.
+- **Checkpoints:** every week from 4 to 10 (seven), pooled as before. Each week uses its own record, next week's
+  matchup roster and its own snapshot date. With odd weeks in, every move but one changes labels in leagues without
+  median games.
+- **The 50% line moves down to 44%, not 47%.** 44% is the first line below 50% that a league without median games
+  reaches by Week 10 (4–5 after 9 games). The other seven moves stay at ±3 points.
+- **Also reported (pooled):** whether Sleeper's matchup rosters include IR and taxi players. The page's dynasty
+  lineup path counts every rostered player, as the runner does; the count shows whether a matchup roster is that
+  same set.

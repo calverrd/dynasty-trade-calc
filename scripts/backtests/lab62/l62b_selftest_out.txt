@@ -1,5 +1,5 @@
-Lab 62 Part B SELFTEST (made-up leagues; numbers mean nothing). index.html cb4f2bb977802f35; values of 2026-12-13 (KTC) / 2026-12-13 (FantasyCalc); season selftest, weeks 1-0; trades from 2026-08-15 to 2026-12-13.
-Leagues: 80 sampled (80 read in full); 80 with 12+ uneven trades usable by both sources; 0 with fewer.
+Lab 62 Part B SELFTEST (made-up leagues; numbers mean nothing). index.html faacdb730db12f22; values of 2026-12-13 (KTC) / 2026-12-13 (FantasyCalc); season selftest, weeks 1-0; trades from 2026-08-15 to 2026-12-13.
+Leagues: 80 sampled; 0 left out (a week failed to load); 80 with 12+ uneven trades usable by both sources; 0 with fewer.
 KTC, start x1.00 (shipped): mean of each league's newer-half median gap, by pull:
   fit only 30.08% (vs 25: +0.41, 95% 0.18 to 0.65) | N 5 29.96% (vs 25: +0.28, 95% 0.10 to 0.48) | N 10 29.84% (vs 25: +0.17, 95% 0.03 to 0.31) | N 25 29.67% (shipped) | N 50 29.53% (vs 25: -0.14, 95% -0.28 to 0.01) | N 100 29.49% (vs 25: -0.18, 95% -0.39 to 0.02) | N 200 29.45% (vs 25: -0.22, 95% -0.50 to 0.03) | start only 29.34% (vs 25: -0.34, 95% -0.67 to 0.01)
 KTC, start x1.75 (Part A's recommendation): mean of each league's newer-half median gap, by pull:

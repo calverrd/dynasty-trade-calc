@@ -36,7 +36,7 @@ if (!SELF) {
   if (found < 0.95 * inSpan.length) { console.log('Step 0 failed: no test.'); process.exit(1); }
 }
 
-const now = Math.max(...doc.leagues.flatMap(l => l.rows.map(x => x.t)));
+const now = doc.leagues.reduce((m, l) => l.rows.reduce((mm, x) => Math.max(mm, x.t), m), 0);
 const since = now - 120 * 86400;
 const G = grid(page.pageGridMax);
 const fitOf = (set, src) => bestOf(G.map(k => median(set.map(z => page.evalValues(z.v[src].a, z.v[src].b, k, z.v[src].vmax).gapPct))), G).k;
@@ -44,8 +44,9 @@ const autoK = (start, fit, u, N) => N === Infinity ? start : N === 0 ? fit : Mat
 const scoreAt = (set, src, k) => median(set.map(z => page.evalValues(z.v[src].a, z.v[src].b, k, z.v[src].vmax).gapPct));
 
 const per = [];   // per league: { ktc: { [start]: [score by pull] }, fc: ... }   (kept in memory, never printed)
-let counted = 0, short = 0;
+let counted = 0, short = 0, partial = 0;
 for (const lg of doc.leagues) {
+  if (!lg.ok) { partial++; continue; }   // a week failed to load: its trades would bend the time split (set before any run; Gemini's review)
   // the page's fit set, valued by both sources (a trade must be usable for both, so KTC and FantasyCalc score the same trades)
   const un = [];
   for (const x of lg.rows) {
@@ -64,7 +65,7 @@ for (const lg of doc.leagues) {
 }
 console.log(`Lab 62 Part B${SELF ? ' SELFTEST (made-up leagues; numbers mean nothing)' : ''}. index.html ${sha}; values of ${kDay} (KTC) / ${fDay} (FantasyCalc); ` +
   `season ${doc.season}, weeks 1-${doc.rounds}; trades from ${new Date(since * 1000).toISOString().slice(0, 10)} to ${new Date(now * 1000).toISOString().slice(0, 10)}.`);
-console.log(`Leagues: ${doc.leagues.length} sampled (${doc.leagues.filter(l => l.ok).length} read in full); ${counted} with ${MIN_UNEVEN}+ uneven trades usable by both sources; ${short} with fewer.`);
+console.log(`Leagues: ${doc.leagues.length} sampled; ${partial} left out (a week failed to load); ${counted} with ${MIN_UNEVEN}+ uneven trades usable by both sources; ${short} with fewer.`);
 if (counted < MIN_LEAGUES) { console.log(`Fewer than ${MIN_LEAGUES} leagues: no test (PLAN.md).`); process.exit(0); }
 
 let seed = 62; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;

@@ -1,4 +1,4 @@
-Lab 62 Part A. index.html cb4f2bb977802f35; trade log 30971 trades 2025-12-31 to 2026-12-13; ktc-history 2026-11-23 / 2026-12-13 / 21; fc-history 2026-11-25 / 2026-12-13 / 19; ktc.json 2026-12-13T20:54:23.587Z; FantasyCalc cache 2026-12-13T20:53:53.459Z.
+Lab 62 Part A. index.html faacdb730db12f22; trade log 30971 trades 2025-12-31 to 2026-12-13; ktc-history 2026-11-23 / 2026-12-13 / 21; fc-history 2026-11-25 / 2026-12-13 / 19; ktc.json 2026-12-13T20:54:23.587Z; FantasyCalc cache 2026-12-13T20:53:53.459Z.
 Page: start KTC x1 / FantasyCalc x0.15 / Blend x0.5; pull 25; fit grid 0-1.50.
 
 == primary (trade-date values)
