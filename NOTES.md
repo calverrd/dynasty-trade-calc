@@ -360,6 +360,16 @@ different filter, and it silently looks like a worse model rather than a wrong t
     the 4 division seasons' Brier below 0.1202 with the top band closer than 94% / 85%, their skill over records-only
     above -1.3%, all 10 above +5.6%, the 6 others unchanged at +15.0%, no season worse. Needs Sleeper (Chrome or
     Actions). The pure-function refactor of the page is code: January, after the playoffs.
+    Lab 59 (Dec 13, GitHub Actions run #3, the page's own code via po_core.mjs; scripts/backtests/lab59/):
+    - parity with Dec 10 on the 6 no-division seasons: +15.4% vs +15.0%;
+    - the custom division rules reproduce Sleeper's playoff field in only 2 of 4 division seasons;
+    - in those 2 the model is level with records alone (playoffs −1.7% equal-season, −0.0% pooled); the 2 mismatched
+      seasons +1.2%;
+    - all 10: playoffs +8.5% equal-season / +6.9% pooled, bye +6.9%, title about 0.
+    So applying the page's division rules doesn't close the gap: division-specific work needs its own plan, after a
+    private per-league look at why the division seasons lose. Part B (Sleeper's default division rule) had no
+    reachable season to check, so it can ship in January only as a correctness fix. How it works' line could move to
+    the fairer all-league numbers (owner's call).
   - J9. Already on How it works' list for Jan 11: next-draft pick aging; the rookie WR odds-riser card (fresh check).
   - J10. Fable brief 41 follow-ups (patch 124 did the wording). Team timeline (R41-01): re-grade with base season 2025
     (Fable's tl41.py / tl41_teams.py, now in scripts/backtests/brief41/), and try to improve it: one flat ratio per
