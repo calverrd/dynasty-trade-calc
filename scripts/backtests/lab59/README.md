@@ -67,6 +67,18 @@ tiebreak, or a manual seeding. A private per-league check in the owner's browser
 plan that leaves out the first season of a league whose first season ran differently. That rule is written down here
 before the rerun.
 
+**Private per-league check (Dec 13, the owner's browser; details stayed in the chat).** For the quota league, the
+playoff field in Sleeper's actual bracket each season:
+- **2023 (its first season, no earlier season):** the top 8 records overall, 4 from each division.
+- **2024:** all 8 from division 2. The divisions had different names then.
+- **2025:** 6 from division 2 + 2 from division 1, so the current rule matches.
+- **2026 (in progress; bracket already set):** the top 8 records overall, 5 + 3. That's not the current rule.
+
+So the two mismatches are rule history, not a model or code error. 2023 is the first season the owner flagged, and
+2024 used an 8-from-one-division field. The live page applies 6 + 2 to 2026, while Sleeper's 2026 bracket is the top 8
+overall; which one is right is the owner's call. A rerun would give each season the rule its actual bracket shows,
+leave out a league's first season, and be written down in a plan before it runs.
+
 ## Where I'd look hardest
 
 1. **Two seasons per division group.** Nothing about division leagues is settled by this run. The public log is

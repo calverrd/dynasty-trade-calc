@@ -371,8 +371,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
     reachable season to check, so it can ship in January only as a correctness fix. How it works' line could move to
     the fairer all-league numbers (owner's call).
     Owner (Dec 13): the league's first season ran differently, to sort teams into the stronger and weaker divisions.
-    That explains one mismatch. Next: a private per-league check in the owner's browser for the other one. Then rerun
-    without the first season (stated before the rerun).
+    That explains one mismatch. Private per-league check (Dec 13, the owner's browser), the quota league's actual
+    playoff field each season:
+    - 2023 (first season): the top 8 overall;
+    - 2024: all 8 from division 2;
+    - 2025: 6 + 2, which the current rule matches;
+    - 2026 (in progress, bracket set): the top 8 overall (5 + 3), not 6 + 2.
+    The live page's 2026 rule needs the owner's confirmation. The rerun gives each season the rule its bracket shows,
+    leaves out first seasons, and gets its own plan.
   - J9. Already on How it works' list for Jan 11: next-draft pick aging; the rookie WR odds-riser card (fresh check).
   - J10. Fable brief 41 follow-ups (patch 124 did the wording). Team timeline (R41-01): re-grade with base season 2025
     (Fable's tl41.py / tl41_teams.py, now in scripts/backtests/brief41/), and try to improve it: one flat ratio per
