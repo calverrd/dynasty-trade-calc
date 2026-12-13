@@ -28,7 +28,7 @@ listed, because someone chose those.
 | Weekly Report, finish ranges, starter odds | scripts/report/ (4 files) | Done Dec 13 (N35–N46) |
 | Pre-draft models | scripts/predraft/ (8 files) | Done Dec 13 (N47–N58) |
 | Rookie tabs, pick odds, signals, age, refreshes, trades | scripts/refresh/, scripts/*.py, scripts/*.mjs, scripts/age/, scripts/trades/ | Done Dec 13 (N61–N77) |
-| Page model code | index.html, report.html, prospects.html, rookie trackers | In progress (N59–N60, N78–N92 done Dec 13; Trade Finder / Fit / Win Now, Scout, sellInfo, the other pages to do) |
+| Page model code | index.html, report.html, prospects.html, rookie trackers | In progress (N59–N60, N78–N95 done Dec 13; Trade Finder / Fit, Scout, the other pages to do) |
 
 ## Priors (P1–P17)
 
@@ -229,7 +229,7 @@ handoff); the tabs' own "How to use" panels repeat the results.
 |---|---|---|---|---|---|
 | N61 | Usage scores | WR 2.2 × targets + catches + 0.12 × yards + 0.5 × TDs (per game played, Weeks 1–4 / 1–8); RB carries + 2.5 × targets (per team game, Games 1–4 / 1–8 / last 4); TE targets + 10 × snap share (Games 1–8 / season) | The tabs' usage column, tiers of usage, and the hit odds' main input | WR: held out by class, a refit of the weights (including an ElasticNet) did worse. TE ×10: AUC flat from 5 to 30. RB 2.5: what counts as a game was tested; where the 2.5 came from isn't recorded. (Nov 25 past chat; N24.) | WR / TE results on record; RB 2.5 no source → R34 |
 | N62 | Hit marks and tiers | Hit 12+ PPG (WR / RB PPR, TE at 1.5 a catch); elite WR 14+, RB 15+, TE 17+ (TE shades 12 / 14 / 17); best completed season with 8+ games; the owner's Hit Rates sheet overrides | Row colors, the "hit" target, n12 / n15 counts | The owner's Hit Rates sheet tiers (the owner: the sheet is the source of truth) | Owner's setting |
-| N63 | BUY tag (WR only) | Usage 15+, 2+ games, PPG under 10 and at least 0.875 below the expected 0.477 × usage − 0.26 (Weeks 1–4); Weeks 1–8: 4+ games, expected 0.47 × usage − 0.146, 0.64 below | The BUY tag; Scout's "buy" signal | The expected-PPG lines are fits of PPG on usage. Result: 13 of 21 past BUYs hit, against about 7 expected at the same PPG. RB and TE have no BUY: high usage with low points didn't predict hits for RBs, and TE has too few hits. The 15 / 10 / 0.875 / 0.64 cuts weren't compared with others on record. | Result on record → R35 |
+| N63 | BUY tag (WR only) | Usage 15+, 2+ games, PPG under 10 and at least 0.875 below the expected 0.477 × usage − 0.26 (Weeks 1–4); Weeks 1–8: 4+ games, expected 0.47 × usage − 0.146, 0.64 below | The BUY tag; Scout's "buy" signal | The expected-PPG lines are fits of PPG on usage. Result: 13 of 21 past BUYs hit, against about 7 expected at the same PPG. RB and TE have no BUY: high usage with low points didn't predict hits for RBs, and TE has too few hits. The 15 / 10 / 0.875 / 0.64 cuts weren't compared with others on record. | Result on record → R35. Retired from Scout's Buys & sells on Dec 8 (Scout tests 1–5: no rookie tag beat the odds the site already shows); still shown on the rookie tab |
 | N64 | MISSED TIME tag | Drafted and played 2 or fewer of his team's first 4 games (Weeks 1–8: 4 or fewer of 7+); RB counts games with a touch | The MISSED tag; Scout's "missed" signal | Results: Round 1–3 WRs like this hit 5 of 35; RBs 47% 12+ vs 74%; TEs 0 of 13 vs 49%. The code applies it to every drafted rookie, not only Rounds 1–3. | Result on record (scope differs from the test) → R35 |
 | N65 | JUMPED tag (Year 2) | Rookie usage under → Year 2 Games 1–4 usage at or above: WR 15 → 15, RB 14 → 20, TE 6 → 9 | The Year 2 tag; Scout's "jump" signal | Results (2015–2023 classes): WR 31% (15 of 48) vs 7% stayed low; RB 79% (11 of 14) vs 11%; TE 33% (5 of 15) vs 5%. RISING / FADING were dropped Nov 2026. Cut points not compared on record. | Result on record → R35 |
 | N66 | Hit odds (`add_odds`) | Logistic on usage and log(pick), per position and window; ridge 0.001, 50 Newton steps; 2+ games; 30+ training players; shown 1–99%. WR / RB target: a 12+ season in Years 1–3, trained on classes with three finished seasons ("Model B"); TE: 12+ in any year ("Model A"); elite odds = a 1-input logistic on the 12+ score | The % chance on each unsettled rookie, Scout's odds | Model B vs A: walk-forward 2019–23, Brier / AUC a wash, odds-vs-ladder clashes 13 → 1; elite rescale best Brier / log loss in every WR / RB window (code comments). Undrafted = pick 262 (P16). | Tested |
@@ -254,7 +254,7 @@ handoff); the tabs' own "How to use" panels repeat the results.
 
 | # | Number | Value | What it does | Source | Status |
 |---|---|---|---|---|---|
-| N73 | Copies of the page's rules | SELL ages (RB 27 / 28; WR 29 below the median, 31; TE 31 / 32 below the median); CHEAP / PRICEY (Weeks 5–8; rank gap of at least max(3, 20% of the pool) and a value gap of at least max(500, 15% of his KTC)) | The daily log records what the site flags | These are copies; the rules live in index.html and are documented with the page code (still to do). SELL rules are the owner's call. | See the page-code section (to do) |
+| N73 | Copies of the page's rules | SELL ages (RB 27 / 28; WR 29 below the median, 31; TE 31 / 32 below the median); CHEAP / PRICEY (Weeks 5–8; rank gap of at least max(3, 20% of the pool) and a value gap of at least max(500, 15% of his KTC)) | The daily log records these flags | SELL: copies of sellInfo (N93). CHEAP / PRICEY were retired from the page on Dec 8 (Scout test 1); the log still records them for the record. | Copies (N93); CHEAP / PRICEY retired |
 | N74 | Market backtest defaults | Seasons 2020–2025; the 500 value floor; 1,000 resamples, seed 7; 40+ training players, 6+ per class | The CHEAP / PRICEY backtest | 2020: KTC value history starts there (a data limit, house rule 5). The 500 mirrors the site. | Data limit; mirror |
 
 ## Data refreshes and their safety checks
@@ -299,9 +299,17 @@ check_names.py set no numbers of their own: they read the owner's Hit Rates shee
 | N91 | Page display definitions | Boom week QB 25 / RB 20 / WR 20 / TE 15; age colors at 24 / 27; depth crew QB 1, RB 2, WR 3, TE 1; heat pools (QB / TE / K top 24, RB / WR top 60) | How charts are drawn and colored | Display choices; no reason recorded | Display; no source |
 | N92 | Scoring defaults | The page's standard scoring maps (offense, D/ST, K) and the 6-point-TD QB map | Points when a league's own settings aren't read | Sleeper's default scoring | Fact |
 
-Still to do in the page code: the Trade Finder, Fit and Win Now scoring weights, Scout's cut points, sellInfo and the
-CHEAP / PRICEY rules (N73's originals), and report.html, prospects.html, the rookie tabs' page code and
-bucket-explorer.html.
+## Page code: sell table, team types, team timeline
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N93 | Sell table and flags (`sellInfo`) | Cells: 12+ PPG players by age on Sep 1 of the PPG season, split at the position's median PPG (data/age-curves.json). Flags: RB SELL WINDOW 27, SELL NOW 28; WR WINDOW 29 (below the median), NOW 31; TE (below the median) WINDOW 31, NOW 32; cells under 20 players print their count | The card's next-year odds and the SELL badges | SELL rules are the owner's call (standing rule; the owner on Dec 11 for the season-age cell and thin cells). The table is refit each January with the newest season (NOTES J1). Scout test 5 (Dec 8): the 2025 flags did better than the table expected. | Owner's rules; table refit yearly (J1) |
+| N94 | Team types (`teamArchetype`) | Contender: win% 58%+ (4+ games), or a top-third lineup before 4 games, or 50%+ with a top-quarter lineup. Rebuild: 36% or less, a bottom-third lineup before 4 games, or 42% or less with a bottom-35% lineup. Retool: the rest | Contender / Retool / Rebuild labels; strategy tags and trade ideas use them | In the site's first upload (Nov 22); no reason recorded | No source → R44 |
+| N95 | Team timeline age curves | Median next-season PPG ÷ this season's (8+ games both years) × the share who played 8+ games next season; 3-year age windows; non-increasing after the peak; nflverse 2015–2024 | Projects each team's this-season lineup 1 and 2 years out | A stated method (code comment). The 2015 start has no stated reason (house rule 5). | Method; window → R45 |
+
+Still to do in the page code: the Trade Finder and Fit scoring, Scout's cut points, and report.html, prospects.html,
+the rookie tabs' page code and bucket-explorer.html. Those pages mostly display numbers documented above (N35–N58,
+N61–N68).
 
 ## Rework list
 
@@ -354,3 +362,5 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R41 | Large-league pick multipliers (N82) | Refit once that league has 15+ pick-for-player trades (the code comment's own trigger) |
 | R42 | Strategy-tag cut points (N85) | Rank gaps 4 / 5 / 6 / 8, the starter ranges and the young ages, on the 2020–25 backtest the tags were graded on |
 | R43 | Trade card weights (N86) | Grade the card's calls against what the traded players' values did over 6 and 12 months |
+| R44 | Team-type cut points (N94) | Against the next season's results: do Contenders / Rebuilds as labelled finish where the label says, at 55 / 58 / 60% and 36 / 40% |
+| R45 | Age-curve window (N95) | Rebuild from 2013 (or as far back as the stats files allow) and compare the curves |

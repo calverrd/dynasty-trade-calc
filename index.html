@@ -1824,6 +1824,7 @@
     // (under 8 games this season: A.J. Brown read 30%, 7 of 23, where his 2025 age gives 43%, 13 of 30). The cell now
     // uses the season's age. The SELL flag rules still read today's age, unchanged (owner, Dec 11).
     const seasonAge = (age, s) => age - Math.max(0, Date.now() - Date.UTC(s, 8, 1)) / (365.25 * 864e5);
+    // SELL rules (owner's call) and the table: NUMBERS.md N93
     function sellInfo(p) {
       if (!p || p.pick || !p.age) return null;
       const r = PPG[normName(p.name)] || PPG[aliasKey(p.name)];   // FantasyCalc / Sleeper spelling vs ppg.json
@@ -2959,6 +2960,7 @@
       const rankIdx = allStarts.indexOf(startVal);
       const pctRank = allStarts.length > 1 ? rankIdx / (allStarts.length - 1) : 0.5;
 
+      // team-type cut points: NUMBERS.md N94 (no source, R44)
       if ((games >= 4 && wp >= 0.58) || (games < 4 && pctRank <= 0.33) || (games >= 4 && wp >= 0.5 && pctRank <= 0.25)) {
         return { archetype: 'contender', label: 'Contender', team: t };
       }
@@ -8802,6 +8804,7 @@
     // next season. 3-year age windows; forced non-increasing after the peak. Only ranks and changes
     // relative to the league are shown, since every curve sits below 1 (regression to the mean).
     let AGE_R = null;   // from data/age-curves.json (see SELL above)
+    // age curves: NUMBERS.md N95
     function ageRet(pos, age) {
       const arr = AGE_R && AGE_R[pos];
       if (!arr || !age) return 1;
