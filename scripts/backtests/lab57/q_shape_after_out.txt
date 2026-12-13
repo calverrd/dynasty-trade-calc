@@ -1,0 +1,19 @@
+WR Q on out-of-fold RF forecasts, 2016-2025 (9455 windows): Q = 1.056 + 0.7109 y + 0.01563 y^2; vertex -22.7; slope at 0 0.711
+forecast range 0.01 to 21.50; 99th percentile 18.27; 90th 14.47
+  forecast  2.00 -> Q  2.54 (+0.54)
+  forecast  5.00 -> Q  5.00 (+0.00)
+  forecast  8.00 -> Q  7.74 (-0.26)
+  forecast 10.00 -> Q  9.73 (-0.27)
+  forecast 12.00 -> Q 11.84 (-0.16)
+  forecast 15.00 -> Q 15.24 (+0.24)
+  forecast 18.27 -> Q 19.27 (+0.99)
+  forecast 20.00 -> Q 21.53 (+1.53)
+  forecast 22.00 -> Q 24.26 (+2.26)
+  forecast 24.00 -> Q 27.12 (+3.12)
+
+WR top end, out-of-fold RF (pooled 2016-2025): mean forecast - actual by forecast band, and what Q adds there
+  80-90th pct (forecast 12.93-14.47,  945 windows, 114 players): RF bias -0.11, Q adds +0.03, left after Q -0.08
+  90-95th pct (forecast 14.47-15.87,  473 windows,  82 players): RF bias +0.13, Q adds +0.26, left after Q +0.39
+  95-98th pct (forecast 15.87-17.39,  283 windows,  47 players): RF bias -0.89, Q adds +0.57, left after Q -0.32
+  98-99th pct (forecast 17.39-18.27,   95 windows,  25 players): RF bias -0.95, Q adds +0.85, left after Q -0.10
+  99-100th pct (forecast 18.27-21.50,   95 windows,  20 players): RF bias -0.53, Q adds +1.23, left after Q +0.70

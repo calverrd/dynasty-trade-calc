@@ -65,3 +65,34 @@ owner's call.
    the curve on the site's own out-of-fold forecasts, or settle the UTIL_W gap first (NUMBERS.md).
 5. **Q above the observed range.** A quadratic keeps bending past the highest forecast it was fit on. A January ship
    should cap it at the highest fitted forecast, and check it's increasing down to 0 (the plan's scope note).
+
+## Gemini's review (Dec 13, after the run; checked here)
+
+**No change to the WR verdict.** Gemini read l57.py against the plan: step 0, the leak-free inner out-of-fold fit,
+tie-breaks, the monotone check and the jackknife all match. Its points:
+
+- **The bowl shape has a plausible cause.** A straight line through a floored, right-skewed target under-reads both
+  ends. That's a hypothesis, not tested.
+- **The snooping risk is smaller than README point 1 made it sound.** Lab 56 looked only at decile 10; deciles 1-9 were
+  first seen in this run. That's correct.
+- **The decile 8 dip looks like noise.** Agreed as a reading. It's not tested.
+- **January order: refit the base weights in one reproducible script first, then fit Q on top.** Don't layer Q onto
+  the orphaned Dec 4 UTIL_W constants. Agreed.
+- **Ship Q, not H, and cap the bend, not the output.** Above a cap point, keep Q's bonus fixed and continue at slope
+  1, so ranks stay strict. Agreed, with the numbers below.
+
+**Corrections, from `q_shape_after.py` (after the run, descriptive; printout `q_shape_after_out.txt`):**
+
+- **The real WR curve bends a little harder than Gemini's back-solved one.** Fit on out-of-fold RF forecasts over all
+  10 seasons: Q = 1.056 + 0.711 y + 0.0156 y². Gemini estimated 0.96 + 0.73 y + 0.0144 y².
+  - At the 99th-percentile forecast (18.27) Q adds +0.99, not +0.85. At 22 it adds +2.26.
+  - Its vertex is −22.7, so Q is increasing from 0 up (slope 0.71 at 0).
+- **Uncapped, Q over-corrects the very top.** In the top 1% of WR forecasts (95 windows, 20 players), RF reads −0.53,
+  and Q would flip that to +0.70. The 95-99th percentile bands read −0.89 and −0.95, and Q leaves −0.32 and −0.10.
+  These bands are small (20-47 players). The cap point should be chosen in the January plan before 2026 is looked at.
+- **The noise floor (Gemini's note on `noise_floor_check.py`).** Both its corrections are right:
+  - the oracle carries its own averaging noise (about 1.2-1.3× a fixed-level floor);
+  - drawing with replacement understates the floor by about 4%.
+
+  The 4% puts the floor near 2.5 (RB), 2.4 (WR) and 2.0 (TE), not 2.6 for RB / WR. The conclusion stands: RF has
+  little room left from in-season box scores alone.

@@ -450,10 +450,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - J17. Role Forecast "≈ PPG" calibration, WR (lab 57 passed, Dec 13): a quadratic curve on the forecast (Q; the hinge
     H passed too, weaker) removes WR's bowl-shaped bias. The bias reads low at both ends and high in the middle: top
     decile −0.39 → +0.11, full-curve MADB 0.32 → 0.14, jackknife t 3.96, MAE −0.009, ranks unchanged. RB and TE: no.
-    Before shipping:
-      - refit the curve on the site's own out-of-fold forecasts (or settle the UTIL_W gap: the Dec 4 v1 weights don't
-        reproduce from role_forecast_blend.py's refit);
-      - cap it at the highest fitted forecast and check it's increasing down to 0;
+    Before shipping (Gemini's review, checked):
+      - refit the base weights first in one reproducible script (UTIL_W → UTIL_W2 → WR Q), because the Dec 4 UTIL_W
+        weights don't reproduce from role_forecast_blend.py's refit; confirm the refit matches or beats them on 2026;
+      - ship Q, not H;
+      - cap the bend, not the output: above a cap point, keep Q's bonus fixed and continue at slope 1. Uncapped, Q
+        over-corrects the top 1% of WR forecasts (−0.53 → +0.70, 20 players; lab57/q_shape_after_out.txt). Choose the
+        cap point in the January plan, before looking at 2026;
+      - Q is increasing from 0 up (vertex −22.7);
       - confirm once on 2026 when it's final.
     The 0–100 score keeps its scale unless the owner decides otherwise. Lab 58 (last season as a starting point) runs
     after the 1999–2015 stats files build.
