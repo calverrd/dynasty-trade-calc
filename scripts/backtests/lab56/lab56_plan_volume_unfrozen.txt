@@ -1,0 +1,76 @@
+LAB 56 PLAN: CAN VOLUME / RECEPTION INPUTS OR AN UNFROZEN BLEND BEAT ROLE FORECAST v2? Written Sun Dec 13 2026,
+7:04am Central, before any run. Repo main c9b1a30. Spec: Gemini's Lab 56 draft (Dec 13), with the edits listed at the
+bottom (each one fills in a detail the draft left open or corrects its description of Lab 55; none changes a challenger,
+a threshold or the pass rule).
+
+ALREADY SEEN: Lab 55 (commits 424c02f / 35b2f26): Role Forecast v2 beats xFP/G at every position, and adding xFP/G fails
+the pass rule (RB -0.0011, WR +0.0077, TE -0.0000 PPG). Gemini's hypothesis (not something Lab 55 tested): share-only
+inputs miss absolute opportunity volume (team pass pace) and the PPR reception floor. Nothing on the two challengers
+below has been run.
+
+QUESTION. Can Role Forecast v2's next-4-games PPR PPG forecast be improved using only box-score fields already in
+data/stats/, without outside models such as xFP? Two challengers, each tested against RF on its own:
+  (1) Architecture only: unfreeze the season-to-date weights (fit all 10 last-4 + season inputs jointly instead of
+      reusing the last-4 ridge weights on the season-to-date inputs).
+  (2) Feature addition: add absolute volume and the PPR catch floor (carries / G, targets / G, receptions / G) to the
+      five shipped inputs.
+
+ROWS. Exactly scripts/backtests/role_forecast_blend.py's windows: every RB / WR / TE season with 8+ games (the stats
+files are regular season only; step 0 confirms), each game from his 4th to his 5th-last as the "now" game; target =
+PPR PPG over his next 4 games.
+WINDOW. Seasons 2016-2025: 10 seasons, the same windows as Lab 55. RB 5,707 windows from 906 player-seasons (305
+players), WR 9,455 / 1,498 (471), TE 4,404 / 777 (247); counted from the stats files before filing, no model run.
+Walk-forward (earlier seasons only, 500+ training windows) starts 2017 for RB and WR, 2018 for TE (Lab 55's step 0
+printout). Why not more seasons (house
+rule 5): the site's stats files start in 2016 today. The 1999-2015 files build on the next stats refresh; snap counts
+start in 2013, so 2013-2015 may support the inputs then (Lab 57 candidate, its own plan). 2026 is unfinished.
+
+MODELS (per position; each season held out in turn ("LOSO"), and separately fit on earlier seasons only once training
+windows >= 500, as role_forecast_blend.py does):
+  RF      Shipped Role Forecast v2 (5 inputs: snpp, rsh, tsh, aysh, ppr; ridge alpha 1 on standardized last-4 inputs,
+          the same fitted ridge applied to the season-to-date inputs, the two combined by least squares).
+  RF10    Same 5 inputs, unfrozen: one ridge on standardized [last-4 (5), season-to-date (5)] = 10 features. Alpha chosen
+          strictly inside each training fold from {0.1, 1.0, 10.0, 100.0} by leave-one-training-season-out CV (mean
+          absolute miss, windows pooled). Earlier-seasons-only mode: alpha 10.0 when the fold has fewer than 3 training
+          seasons, else the same inner CV.
+  RF_VOL  The shipped two-stage structure with 3 volume inputs added (car / G, tgt / G, rec / G: the means of the stats
+          files' car, tgt and rec over the window): 8 inputs, ridge alpha 1 on standardized last-4, applied to
+          season-to-date, combined by least squares.
+  RF10 and RF_VOL are each tested against RF. Combining them is not part of this run; if both pass, a combination
+  needs its own plan.
+
+GRADING. Primary measure: mean absolute miss (MAE, PPR PPG) of next-4 PPR PPG.
+  Per-season gain g_s = MAE_s(RF) - MAE_s(candidate); positive = the candidate is closer in season s.
+  Equal-season mean gain = mean(g_2016 .. g_2025), so the 17-game seasons (2021-2025) don't outweigh the 16-game ones.
+  The pooled, window-weighted gain is also printed for continuity with Lab 55; the pass rule uses the equal-season
+  figures.
+
+PASS RULE (per position, per challenger; Bonferroni for 2 challengers at one-sided alpha 0.05 / 2 = 0.025, t_crit(df 9)
+= 2.262). Positions are decided separately, as in Lab 55. A challenger passes at a position only if all of these hold:
+  1. Equal-season mean gain > 0, and the paired one-sided t-statistic across the 10 seasons,
+     mean(g_s) / (sd(g_s, ddof 1) / sqrt(10)), >= 2.262 (the same as a 95% two-sided t interval's lower bound > 0).
+  2. Better in at least 7 of 10 seasons (g_s > 0), and equal-season mean gain > 0 in both halves (2016-2020,
+     2021-2025).
+  3. Better when fit on earlier seasons only: equal-season mean gain > 0 across all forward-evaluated seasons.
+  4. Guardrails (no gaming MAE by shrinking toward the median), on the LOSO predictions:
+     - Mean within-week Spearman rank correlation (prediction vs actual next-4 PPG) no worse than RF's by more than
+       0.002. A "week" = one season and "now" week at the position; weeks with fewer than 10 windows are skipped.
+     - Top-decile calibration: on the 10% of windows with the highest RF predictions (the same windows for both),
+       |mean signed error| no more than 0.10 PPG worse than RF's.
+
+A pass is a January candidate only (no site or model changes during the fantasy playoffs). Nothing ships from this run.
+
+STEP 0 (stops on a mismatch): the lab's RF reproduces scripts/backtests/lab55/step0_role_forecast_blend_out.txt line for
+line, and every data/stats/2016..2025.json week is 1-17 (2016-2020) or 1-18 (2021-2025), i.e. regular season only.
+
+One pass. No input, alpha-grid or pass-rule change after the run.
+
+EDITS TO GEMINI'S DRAFT (made before filing; none after):
+  - ALREADY SEEN: the draft said Lab 55's WR half-split "suggested" share-only inputs miss volume. Lab 55 didn't test
+    that, so it is labelled Gemini's hypothesis.
+  - Targets column: the draft asked for it to be checked. It is "tgt" (with "car" and "rec"); no null tgt among RB / WR /
+    TE rows in 2016-2025.
+  - Filled in what the draft left open: the inner-CV measure (MAE, windows pooled); sd with ddof 1; the guardrails use
+    the LOSO predictions; a "week" for the rank check is one season and week at the position, skipping weeks with fewer
+    than 10 windows; the top decile is RF's, the same windows for both models; positions decided separately.
+  - WINDOW: the house-rule-5 reason for 2016-2025, the player counts and where walk-forward starts, added.
