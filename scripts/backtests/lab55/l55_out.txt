@@ -1,0 +1,19 @@
+LAB 55. Windows (seasons 2016-2025): RB 5707, WR 9455, TE 4404
+STEP 0: the lab's RF reproduces role_forecast_blend.py's printout line for line -> MATCH
+
+RB (n 5707): miss, next-4 PPR PPG, held out by season: RF (shipped) 3.390 | xFP/G fitted 3.508 | RF + xFP 3.391 | raw season xFP/G 3.533 | raw season PPG 3.579
+  Q1 RF vs xFP/G: RF closer by +0.118 PPG (90% +0.074 to +0.164), better in 9 of 10 seasons; halves +0.134 / +0.104
+  Q2 RF + xFP vs RF: -0.0011 PPG closer (5th pct -0.0049), better in 5 of 10 seasons, halves +0.0007 / -0.0027, fit on earlier seasons only +0.0017 -> no (bound, seasons, halves)
+     by season: 2016:-0.008 2017:-0.007 2018:+0.006 2019:+0.004 2020:+0.009 2021:+0.000 2022:-0.005 2023:+0.008 2024:-0.002 2025:-0.013
+
+WR (n 9455): miss, next-4 PPR PPG, held out by season: RF (shipped) 3.163 | xFP/G fitted 3.216 | RF + xFP 3.155 | raw season xFP/G 3.239 | raw season PPG 3.327
+  Q1 RF vs xFP/G: RF closer by +0.053 PPG (90% +0.021 to +0.084), better in 7 of 10 seasons; halves +0.089 / +0.022
+  Q2 RF + xFP vs RF: +0.0077 PPG closer (5th pct +0.0009), better in 7 of 10 seasons, halves -0.0006 / +0.0150, fit on earlier seasons only +0.0107 -> no (halves)
+     by season: 2016:+0.003 2017:+0.002 2018:+0.012 2019:-0.009 2020:-0.013 2021:+0.011 2022:+0.020 2023:+0.024 2024:-0.005 2025:+0.025
+
+TE (n 4404): miss, next-4 PPR PPG, held out by season: RF (shipped) 2.454 | xFP/G fitted 2.540 | RF + xFP 2.454 | raw season xFP/G 2.539 | raw season PPG 2.643
+  Q1 RF vs xFP/G: RF closer by +0.086 PPG (90% +0.050 to +0.120), better in 9 of 10 seasons; halves +0.060 / +0.109
+  Q2 RF + xFP vs RF: -0.0000 PPG closer (5th pct -0.0022), better in 6 of 10 seasons, halves -0.0012 / +0.0010, fit on earlier seasons only +0.0008 -> no (bound, seasons, halves)
+     by season: 2016:-0.006 2017:+0.004 2018:-0.005 2019:+0.002 2020:-0.002 2021:+0.001 2022:+0.005 2023:+0.005 2024:-0.006 2025:+0.000
+
+VERDICT (RF + xFP): RB no, WR no, TE no

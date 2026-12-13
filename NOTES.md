@@ -1233,6 +1233,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     here with Fable's role.py: last-season PPG is the input that helps (WR −0.09, TE −0.05, RB −0.02 in that script's
     raw-input version); its exact table spec isn't in role.py. Owner's call: it would make the forecast part role, part
     track record, and the page would need last season's stats loaded and new wording.
+    Lab 55 (Dec 12): the usage score beats xFP/G at every position (next-4 PPG miss RB 3.39 vs 3.51, WR 3.16 vs 3.22,
+    TE 2.45 vs 2.54; ranges clear zero, 7-9 of 10 seasons); xFP as a sixth input adds nothing. Sent to Gemini with this
+    decision for a workshop (usage_score_for_gemini.zip).
   - Weekly projection model (Fable, Dec 9–10; build_proj.py's own features and fit rebuilt from nflverse, walk-forward
     2022–26, 35,195 player-weeks; our half only, no Sleeper blend; not re-run here). As shipped: miss 4.73 PPR points
     (QB 6.07, RB 4.72, WR 4.83, TE 3.74), 0.27–0.38 better than season or last-4 PPG, unbiased and calibrated for

@@ -1,0 +1,6 @@
+RB, fit on other seasons: n 5707 windows, 2016-2025 | miss: blend 3.39 vs last 4 3.44 PPG | blend better in 8 of 10 seasons | halves -0.051 / -0.055
+RB, fit on earlier seasons only: n 5189 windows, 2017-2025 | miss: blend 3.44 vs last 4 3.49 PPG | blend better in 7 of 9 seasons | halves -0.039 / -0.056
+WR, fit on other seasons: n 9455 windows, 2016-2025 | miss: blend 3.16 vs last 4 3.24 PPG | blend better in 9 of 10 seasons | halves -0.084 / -0.069
+WR, fit on earlier seasons only: n 8492 windows, 2017-2025 | miss: blend 3.18 vs last 4 3.26 PPG | blend better in 8 of 9 seasons | halves -0.085 / -0.071
+TE, fit on other seasons: n 4404 windows, 2016-2025 | miss: blend 2.45 vs last 4 2.50 PPG | blend better in 9 of 10 seasons | halves -0.049 / -0.034
+TE, fit on earlier seasons only: n 3585 windows, 2018-2025 | miss: blend 2.46 vs last 4 2.49 PPG | blend better in 6 of 8 seasons | halves -0.035 / -0.037
