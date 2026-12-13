@@ -462,9 +462,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Owner's choice (Dec 13): the curve changes WR's "≈ PPG" only; the 0–100 Role Fcst score keeps its linear formula
     for every position (consistent with RB / TE and J15's tier lines). Feeding the score would have pulled mid-tier WRs
     down about 4 points (8 PPG: 44 → 40) and lifted a 0 PPG WR to 6.
-    Cap point, Gemini's proposal: freeze the bonus where it reaches +0.53 (forecast about 16.5) and continue at slope 1.
-    That matches the top 1%'s −0.53 but was read off these same seasons, and it leaves the 95–99th percentile bands
-    about 0.4 short (they read −0.89 / −0.95). The January plan picks the cap before 2026 is looked at; 2026 is the test.
+    Cap point: Gemini proposed 16.5 (where the bonus equals the top 1%'s −0.53), then withdrew it on Dec 13 because it
+    was solved from the 2016–2025 residual we had already looked at. A cap at the 99th percentile (18.24, bonus +0.975)
+    would still overshoot the top 1% (about +0.45). The January plan picks a round training quantile on principle
+    (p95 or p97.5 of the training forecasts), written down before 2026 is looked at; 2026 is the test.
     Lab 58 (last season as a starting point) runs
     after the 1999–2015 stats files build.
   **February (the Feb 20 pre-draft rebuild):**
