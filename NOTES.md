@@ -258,10 +258,11 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
     count KTC and FantasyCalc, as the trade card does ("KTC and FantasyCalc: X won / fair / split"; "FantasyCalc says
     you win it"). Display only (the Auto fit doesn't use these counts). The "might be rejected" line shows one decimal
     under 10%, so a fair −4.9% no longer prints as −5%.
-  - Not bugs: the round-4 gap (above). KTC_ADJ reads 22–31 points above KTC's live calculator on Dec 13's two trades
-    (ktc_reference/README.md in the audit bundle); scaling all four constants changes nothing (only 3 ratios matter),
-    and Gemini's refit on all five reference trades still misses by ~10 points (its run, not repeated here), so the
-    constants stay until more KTC trades are read. The rest is J18.
+  - Not bugs: the round-4 gap (above), and KTC_ADJ. The two Dec 13 morning trades were 21–31 points off KTC's live
+    calculator; 18 more trades read that afternoon (every shape, 9,999 down to 597) put the shipped constants at RMSE
+    10 points, largest miss 31 (one of those two), no trade on the wrong side. A refit on the same 20 reaches 8.6, so
+    the constants stay (scripts/backtests/ktc_adj/; only 3 of the 4 constants are free, since scaling all four
+    changes nothing). The rest is J18.
 - **League rules by ID** (`LEAGUE_RULES`, `DEFAULT_LEAGUES`): League B's division playoff quotas, League C's division bracket, and the leagues' draft order are keyed by Sleeper league ID. **At each season rollover** (Sleeper issues a new league ID every year), add the new ID to `LEAGUE_RULES` and `DEFAULT_LEAGUES`. Quotas only apply when Sleeper reports roster divisions. When adding the new ID, also check the new league's `metadata.division_1` / `division_2` names: the quota assumes division 2 = "Top Division" and division 1 = "Bottom Division". For League C, add the new ID to both `DEFAULT_LEAGUES` and `LEAGUE_RULES` and confirm divisions 1–2 are still the East and 3–4 the West.
 - **Trade playoff odds** (Nov 25): the calculator shows Playoffs / Bye / Title before → after for both teams (`tradeOddsStrip`), and one-team idea cards get a badge when any of them moves 1+ point for either team (`fillIdeaOdds`, filled a card at a time).
     - Engine: `playoffModel()` builds once per league data (cached by records, Win Now and PF): per-team scoring means, the remaining Sleeper schedule, and pre-drawn standard normals from a seeded PRNG (mulberry32, seed = league + weeks played). `runPlayoffSim(m, mu)` replays those same 2,000 seasons (about 2 ms), so baseline and "after" differ only through the two teams' means. A bench-only or picks-only trade gives exactly 0 for all teams.
