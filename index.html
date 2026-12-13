@@ -2718,6 +2718,7 @@
     // The side with the larger raw total is giving up the better piece. The other side would need an extra
     // asset X whose raw adjustment equals the difference; the value adjustment added to the first side is
     // (other side + X) − (its own total). st.adj scales it (1.0 = KTC, 0 = off).
+    // NUMBERS.md N78
     const KTC_ADJ = { d: 0.09356, a: 0.27519, b: 0, c: 0.07029 };
     function ktcRaw(p, t, v) {
       if (!(p > 0)) return 0;
@@ -2820,6 +2821,7 @@
 
     // ---- Draft pick values from KTC / FantasyCalc (anchors per year+round, interpolated by slot) ----
     const ORD = { '1st': 1, '2nd': 2, '3rd': 3, '4th': 4, '5th': 5 };
+    // pick curve: NUMBERS.md N81 (caps 1.15 / 0.85 / 0.6 / 0.15 no source, R40)
     const TIER_FRAC = { Early: 1 / 6, Mid: 0.5, Late: 5 / 6 };
     function parsePickName(name) {
       const s = String(name || '').trim();
@@ -3469,6 +3471,7 @@
         // pick-for-player trades (Nov 2026: 5 trades, picks would have needed ×0.33–0.74 to balance), kept deliberately
         // mild for the small sample: round ×0.90 / ×0.80 / ×0.70 (3rd+), year ×1.00 / ×0.95 / ×0.90 (next draft / +1 / +2).
         // Refit when the league has 15+ pick-for-player trades (NOTES.md). 12-team leagues are untouched.
+        // NUMBERS.md N82 (refit at 15+ trades, R41)
         const lgPickMult = (year, rd) => nTeams >= 24 ? (rd === 1 ? 0.90 : rd === 2 ? 0.80 : 0.70) * ([1, 0.95, 0.90][Math.max(0, Math.min(2, year - y0))]) : 1;
         // Weighted-lottery leagues (DDD): the next draft's projected .01–.10 in every round are valued at the lottery's
         // expected value, not the slot the standings point to (the lottery order carries through all rounds). Each round's
@@ -5167,6 +5170,7 @@
     // ---- Tier Grid: QB / RB / WR / TE / Picks in fixed value bands ----
     // Bands sit on the KTC scale; FantasyCalc is placed by its rank-matched value so a player's row only changes when
     // the sources really disagree. Chips show the active source's own number (raw FantasyCalc on FC).
+    // NUMBERS.md N84 (display bands, no source)
     const TIER_FLOORS = [7200, 6100, 5150, 4350, 3650, 3050, 2800, 2550, 2300, 2100, 1900, 1700, 1500, 1350, 1200, 1000];
     function chartView() {
       if (!st.chartView) { try { st.chartView = localStorage.getItem('dtc_chart_view') || 'table'; } catch (e) { st.chartView = 'table'; } }
@@ -5267,6 +5271,7 @@
       stratExpEnsure();
       const key = [VALUES_REV, st.src, st.w, activeLeague && activeLeague.id, sf, P.length, ready, owners.length, Object.keys(NAMED_YEAR).length, !!STRAT_EXP, Y2IDX.rev].join('|');
       if (STRAT_MEMO.key === key) return STRAT_MEMO.map;
+      // strategy-tag cut points: NUMBERS.md N85 (results on record, cuts not compared, R42)
       const CAP = { QB: sf ? 24 : 16, RB: 36, WR: 48, TE: 18 }, TH = { QB: 5, TE: 5, RB: 6, WR: 6 };
       // a player out for the season has a FantasyCalc redraft value of 0; keep him (ranked below everyone with a value)
       const pool = P.filter(p => p && !p.pick && !p.alt && CAP[p.pos] && (V[p.id] || 0) > 0 && (p.rdv > 0 || longOut(p.id, OWN[p.id])));
@@ -5896,6 +5901,7 @@
     // roster spots and cuts, pick timing and league depth. (Dec 10) Big 30-day price moves are notes now, not scored.
     // Weights are judgment calls, not a fitted model; the card says so and shows its math.
     const TAKE_CTX = { asked: false, key: '', tw: null, by: null };   // this season's games per team and per player, for the card's "Worth knowing" lines
+    // NUMBERS.md N86 (judgment, disclosed on the card; R43)
     const TAKE_OLD_AGE = { RB: 26, WR: 28, TE: 29, QB: 31 };   // at or past these ages a player's value is in its decline years
     // 30-day price move (%): KTC history when 30 days are saved, else FantasyCalc's own 30-day trend
     function move30(p) {
@@ -9250,6 +9256,7 @@
     function mulberry32(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
     function hashStr(x) { let h = 2166136261; for (let i = 0; i < x.length; i++) { h ^= x.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
     const winNowOf = ids => solveLineup((ids || []).filter(id => !longOut(id, OWN[id])), id => (P[id] && P[id].rdv) || 0, waiverFill('rdv')).total;   // empty slots at waiver level, as on the Trade Card   // picks count 0 this season; IR / PUP / Sus players don't play (same as the Trade Card)
+    // NUMBERS.md N87; the model's priors are P6-P10
     const PO_N = 2000;
     let PO_MODEL = { key: '', m: null };
     // A matchup's score: Sleeper's commissioner override when there is one
@@ -11048,6 +11055,7 @@
     // ± xFP (over / under-performing usage): full-PPR points per game minus xFP/G. Both on standard PPR (xFP's own
     // scale) so a league's TE premium or 6-pt pass TDs don't skew it; the PPG column stays in league scoring. Checked on
     // 2026 Weeks 1-12 (4+ G, 40%+ snaps, 5+ xFP/G): median ≈ 0 at every position, 10th-90th percentile about −3 to +3.
+    // NUMBERS.md N88
     const ST_OU = { minG: 4, minG4: 3, snp: 40, xfp: 5, gap: 3, rel: 0.2 };
     const ST_DXU_TIP = 'PPR PPG minus the PPR PPG his Usage score points to (RB / WR / TE; QBs: minus xFP/G). Above it = likely to cool off over the next four games, below = likely to pick up: it called those moves better than ± xFP in 2016–2025 games. ▲ Over / ▼ Under at ±3 and 20%+, with 4+ games (3 in Last 4), 40%+ snaps and 5+ expected PPG.';
     const ST_DXP_TIP = 'PPG minus xFP/G, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage and first-down bonuses left out of both sides). ▲ Over / ▼ Under at ±3 and 20%+ of xFP/G, with 4+ games (3 in Last 4), 40%+ snaps and 5+ xFP/G. A rest-of-season points read, not a dynasty buy / sell. In 2016–2025, ▲ WRs and TEs scored about 1.5–2 PPG less the rest of the season than players with the same PPG, and ▼ WRs and QBs about 1–1.5 more; RB flags didn\'t hold. Dynasty values went the other way: over the next 12 months ▲ players gained on similarly valued players and ▼ players lost ground (2020–2025).';
@@ -11391,6 +11399,7 @@
     // rating) carries 0.22-0.30 of a point per point next game. Where the game has a posted line, the offense's implied
     // total minus its own average implied total (this season's earlier lines) is added: fitted 2016-25 on closing lines,
     // rank correlation 0.098 -> 0.141, better in 10 of 10 seasons. [points allowed vs league avg, implied pts vs own avg]
+    // NUMBERS.md N89
     const SE_LINE = { QB: [0.118, 0.469], RB: [0.225, 0.273], WR: [0.162, 0.617], TE: [0.180, 0.265] };
     const SE_SLOPE = { QB: 0.278, RB: 0.300, WR: 0.228, TE: 0.223 };   // no line: points allowed alone, next game
     let SF = { pos: 'QB', preset: null, from: 1, to: 17, metric: 'fpa', form: 'full', dir: 'easy', dsort: 'proj', mine: false, all: false, open: null, cache: { key: '', d: null } };
@@ -11813,6 +11822,7 @@
     UV_SPLIT_NOTE.TE = UV_SPLIT_NOTE.WR;
     const UV_POS_OK = { role: ['RB', 'WR', 'TE'], wopr: ['WR', 'TE'], tsh: ['WR', 'TE'] };   // views not listed: every position
     const UV_RES_VIEWS = ['xfp', 'role', 'wopr', 'tsh'];   // usage-vs-points views: Rookies, Breakout profile, Waiver Breakouts
+    // display definitions: NUMBERS.md N91
     const UV_BOOM = { QB: 25, RB: 20, WR: 20, TE: 15 };   // league points in a week that count as a boom week (Floor vs ceiling)
     const UV_AGE = [[24, '#059669', '24 or younger'], [27, '#2563eb', '25–27'], [99, '#ea580c', '28+']];
     const UV_HIT = [];   // dot centers in chart units, for taps that land near (not on) a dot
@@ -12289,6 +12299,7 @@
     // ---- Stats → Projections: compare two players (Dec 8). Type two names (any position, any roster), see this week's
     // Proj side by side, who is higher and by how much, where Sleeper and our model split, and how big a typical miss
     // is at those positions (the blend's average miss, 2026 Weeks 1-12 backtest, PPR) so a small gap reads as close.
+    // NUMBERS.md N90 (measured; refresh each season)
     const PROJ_MISS = { QB: 6.1, RB: 4.7, WR: 4.7, TE: 3.9 };
     function projCmpPool(sc) {   // every projected QB / RB / WR / TE, whatever the filters
       return Object.keys(PROJ.sl || {}).concat(Object.keys((PROJ.doc && PROJ.doc.p) || {}).filter(k => !(PROJ.sl || {})[k]))

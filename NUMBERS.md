@@ -28,7 +28,7 @@ listed, because someone chose those.
 | Weekly Report, finish ranges, starter odds | scripts/report/ (4 files) | Done Dec 13 (N35–N46) |
 | Pre-draft models | scripts/predraft/ (8 files) | Done Dec 13 (N47–N58) |
 | Rookie tabs, pick odds, signals, age, refreshes, trades | scripts/refresh/, scripts/*.py, scripts/*.mjs, scripts/age/, scripts/trades/ | Done Dec 13 (N61–N77) |
-| Page model code | index.html, report.html, prospects.html, rookie trackers | Next (Role Forecast weights N59–N60 done Dec 13) |
+| Page model code | index.html, report.html, prospects.html, rookie trackers | In progress (N59–N60, N78–N92 done Dec 13; Trade Finder / Fit / Win Now, Scout, sellInfo, the other pages to do) |
 
 ## Priors (P1–P17)
 
@@ -269,6 +269,40 @@ check_names.py set no numbers of their own: they read the owner's Hit Rates shee
 | N76 | Refresh guards | KTC: 300+ players, 250+ with both values, top value 5,000+, depth for 30+ teams, 40+ draft picks; value history kept 120 days. FC: 200+ rows, top 5,000+. Outputs may not shrink more than 15% (check_outputs MAX_DROP). Class snapshot: 100+ prospects, 300+ KTC players | Stops a broken download from overwriting good data | Safety floors, set below normal sizes (comments at each line) | Guard |
 | N77 | Trade crawl budget | Up to 3,000 leagues, 300 new a run, 30 sampled, 5 calls a second, 25 minutes; leagues of 8–32 teams | How much of Sleeper the trade log reads | Sleeper's rate limit (under 1,000 calls a minute) and the job's time limit (code comments). League sizes: the site's range. | Guard |
 
+## Page code: trade values (`index.html`)
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N78 | KTC value adjustment (`KTC_ADJ`) | raw(p) = p × (0.09356 + 0.27519 (p/t)^1.3 + 0.07029 (p/(v + 2000))^1.28) | The "add a player worth X" consolidation adjustment in the calculator | Constants fitted Nov 23 2026 to KTC's own calculator; three reference trades match exactly (code comment). Exponents from KTC's client code. | Fitted to KTC |
+| N79 | FantasyCalc on KTC's scale (`FC_SCALE`) | Quantile map over assets both sources value; none below 25 shared assets | Puts FC values on KTC's scale for Blend and the chart | A method (rank-matching), not a tuned number; 25 is a safety floor | Method; guard |
+| N80 | FantasyCalc TE premium | ×1.149 at 0.5 per catch, ×1.29 at 1.0 | FC TE values in TE-premium leagues | FantasyCalc's own flat premium, checked Dec 1 against FC's TE-premium values (NOTES "TE premium") | Reason on record |
+| N81 | Pick curve | Early / Mid / Late = 1/6, 1/2, 5/6 of a round; slots past the anchors capped at ×1.15 / ×0.85; rounds past the last priced one ×0.6 a round and −15% across the round; other league sizes mapped by overall pick onto the 12-team curve | Every pick's value between and beyond the published anchors | The thirds and the overall-pick mapping are stated methods (code comments). The 1.15 / 0.85 / 0.6 / 0.15 have no reason recorded. | Method; caps no source → R40 |
+| N82 | Large-league picks | 24+ teams: picks ×0.90 / 0.80 / 0.70 (round 1 / 2 / 3+) and ×1.00 / 0.95 / 0.90 (next draft / +1 / +2) | Picks in 24-team single-copy leagues | The direction comes from that league's pick-for-player trades (Nov 2026: 5 trades, which would have needed ×0.33–0.74 to balance); kept deliberately mild for the small sample (code comment) | Reason on record; refit at 15+ trades → R41 |
+| N83 | Rounds 5+ | Share of the last round-4 price, falling across each round and halved each later round; marked as estimates | Picks neither KTC nor FC price | The Nov 25 "deep-dart" slope; anchor moved to the last round-4 pick in the Dec 9 audit (R10-06), code comment | Reason on record (shape not fitted) |
+| N84 | Tier Grid bands (`TIER_FLOORS`) | 7,200, 6,100, 5,150, 4,350, 3,650, 3,050, 2,800, 2,550, 2,300, 2,100, 1,900, 1,700, 1,500, 1,350, 1,200, 1,000 (KTC scale) | Which band each player sits in on the Tier Grid | Display grouping (Nov 28, commit bba017d); no reason recorded for the cut points | Display; no source |
+
+## Page code: strategy tags and the trade card
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N85 | Strategy tags (C: / R: BUY / SELL) | Redraft-vs-dynasty rank gap 5+ (QB, TE) / 6+ (RB, WR); starter range QB 16 (24 superflex), RB 36, WR 48, TE 18; value floors 1,500 / 2,000 / 2,500; out for the season = on IR and a redraft value under 25% of the median in that range; young = RB 23.5, WR / TE 25.5, QB 26.5 (IR tags 24.5 / 27 / 29) | Contender and rebuilder buy / sell tags on the chart and card | Rules trimmed after the 2020–2025 backtest (Dec 2, commit fd28ea7); injury rule patch 113 (cut read off the same seasons); the young BUY passed its pre-registered test (Fable brief 36: 62% right, edge +6.6). Each tag's record shows on the page (STRAT_TRACK). The individual cut points weren't compared. | Results on record; cuts → R42 |
+| N86 | Trade card ("Would you take it?") | Category weights and the decline ages RB 26, WR 28, TE 29, QB 31 | The card's call (Take it / Lean yes / Coin flip ...) | "Weights are judgment calls, not a fitted model; the card says so and shows its math" (code comment) | Judgment, disclosed → R43 |
+
+## Page code: League, Stats, Projections
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N87 | Playoff odds settings | 2,000 seeded seasons (trend: 500 a week from Week 3); division rules per league (LEAGUE_RULES) | Precision of the odds; who can make the playoffs | Run counts are precision choices. Division rules are the leagues' own rules (owner, Dec 13: one league is modelled on its 2025 rule; Lab 59). The model's priors are P6–P10. | Precision; league facts |
+| N88 | ± xFP filters | 4+ games (3 in the 4-game view), 40%+ snaps, 5+ xFP / G; the labels at ±3 points or 20% | Who gets an over / under-performing label | Checked on 2026 Weeks 1–12: median about 0 at every position, 10th–90th percentile about −3 to +3 (code comment) | Reason on record |
+| N89 | Schedule Edge (`SE_LINE`, `SE_SLOPE`) | Points allowed vs league average and implied points vs own average, per position (QB 0.118 / 0.469, RB 0.225 / 0.273, WR 0.162 / 0.617, TE 0.180 / 0.265); no line: 0.278 / 0.300 / 0.228 / 0.223 | The matchup rating | Fitted 2016–25 on closing lines; rank correlation 0.098 → 0.141, better in 10 of 10 seasons (code comment) | Tested |
+| N90 | Typical projection miss (`PROJ_MISS`) | QB 6.1, RB 4.7, WR 4.7, TE 3.9 PPR | "Close" in the Projections compare | Measured: the blend's average miss, 2026 Weeks 1–12 (code comment). Refresh with each season. | Measured |
+| N91 | Page display definitions | Boom week QB 25 / RB 20 / WR 20 / TE 15; age colors at 24 / 27; depth crew QB 1, RB 2, WR 3, TE 1; heat pools (QB / TE / K top 24, RB / WR top 60) | How charts are drawn and colored | Display choices; no reason recorded | Display; no source |
+| N92 | Scoring defaults | The page's standard scoring maps (offense, D/ST, K) and the 6-point-TD QB map | Points when a league's own settings aren't read | Sleeper's default scoring | Fact |
+
+Still to do in the page code: the Trade Finder, Fit and Win Now scoring weights, Scout's cut points, sellInfo and the
+CHEAP / PRICEY rules (N73's originals), and report.html, prospects.html, the rookie tabs' page code and
+bucket-explorer.html.
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
@@ -316,3 +350,7 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R37 | Rookie classes from 2013 (N68) | Rebuild with the 2013–2014 classes once their stats files exist; re-run the tabs' tests on the longer window |
 | R38 | Pick-odds TE Starter mark (N70) | Write down why TE Starter is 10+ (other tables use 12+ for a TE "safe" season), or move it to 12+ with the owner |
 | R39 | Pick-odds RB shift and groups (N71) | RB shifts of 0–30 picks against the few seasons of real rookie ADP that can be found; groups by equal counts against the current cuts |
+| R40 | Pick-curve caps (N81) | The ×1.15 / ×0.85 / ×0.6 / −15% extrapolations against picks KTC / FC do price, held out by round |
+| R41 | Large-league pick multipliers (N82) | Refit once that league has 15+ pick-for-player trades (the code comment's own trigger) |
+| R42 | Strategy-tag cut points (N85) | Rank gaps 4 / 5 / 6 / 8, the starter ranges and the young ages, on the 2020–25 backtest the tags were graded on |
+| R43 | Trade card weights (N86) | Grade the card's calls against what the traded players' values did over 6 and 12 months |
