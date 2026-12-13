@@ -366,7 +366,7 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R39 | Pick-odds RB shift and groups (N71) | RB shifts of 0–30 picks against the few seasons of real rookie ADP that can be found; groups by equal counts against the current cuts |
 | R40 | Pick-curve caps (N81) | Decay tested Dec 13 and replaced (×0.83). The ×1.15 / ×0.85 slot caps can't be tested (no source prices single slots); the −15% across the round is untested |
 | R41 | Large-league pick multipliers (N82) | Closed Dec 13: Lab 60 retired them |
-| R42 | Strategy-tag cut points (N85) | Rank gaps 4 / 5 / 6 / 8, the starter ranges and the young ages, on the 2020–25 backtest the tags were graded on |
-| R43 | Trade card weights (N86) | Grade the card's calls against what the traded players' values did over 6 and 12 months |
-| R44 | Team-type cut points (N94) | Against the next season's results: do Contenders / Rebuilds as labelled finish where the label says, at 55 / 58 / 60% and 36 / 40% |
+| R42 | Strategy-tag cut points (N85) | Rank gaps 4 / 5 / 6 / 8, the starter ranges and the young ages, on the 2020–25 backtest the tags were graded on. Plan filed Dec 13: scripts/backtests/lab61/PLAN.md. |
+| R43 | Trade card weights (N86) | Grade the card's calls against what the traded players' values did over 6 and 12 months. Plan filed Dec 13 (forward logging, first grade June 2027): scripts/backtests/lab61/PLAN.md. |
+| R44 | Team-type cut points (N94) | Against the next season's results: do Contenders / Rebuilds as labelled finish where the label says, at 55 / 58 / 60% and 36 / 40%. Plan filed Dec 13 (Actions runner on the owner's 2023–2025 seasons): scripts/backtests/lab61/PLAN.md. |
 | R45 | Age-curve window (N95) | Rebuild from 2013 (or as far back as the stats files allow) and compare the curves |
