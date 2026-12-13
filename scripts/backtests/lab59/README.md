@@ -75,9 +75,11 @@ playoff field in Sleeper's actual bracket each season:
 - **2026 (in progress; bracket already set):** the top 8 records overall, 5 + 3. That's not the current rule.
 
 So the two mismatches are rule history, not a model or code error. 2023 is the first season the owner flagged, and
-2024 used an 8-from-one-division field. The live page applies 6 + 2 to 2026, while Sleeper's 2026 bracket is the top 8
-overall; which one is right is the owner's call. A rerun would give each season the rule its actual bracket shows,
-leave out a league's first season, and be written down in a plan before it runs.
+2024 used an 8-from-one-division field.
+
+**Owner's decision (Dec 13):** model the playoffs on 2025's rule (6 + 2). That's the league's rule, so the page keeps
+it, and Sleeper's 2026 bracket (the top 8 overall) isn't treated as the rule. The "division rules" group above is
+already the 2025 seasons, so the result stands as read, and there's no rerun with older rules.
 
 ## Where I'd look hardest
 

@@ -377,8 +377,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     - 2024: all 8 from division 2;
     - 2025: 6 + 2, which the current rule matches;
     - 2026 (in progress, bracket set): the top 8 overall (5 + 3), not 6 + 2.
-    The live page's 2026 rule needs the owner's confirmation. The rerun gives each season the rule its bracket shows,
-    leaves out first seasons, and gets its own plan.
+    Owner's decision (Dec 13): model the playoffs on 2025's rule (6 + 2). It is the league's rule, so the page keeps it,
+    and Sleeper's 2026 bracket (the top 8 overall) isn't treated as the rule. Lab 59's division-rule group is already
+    the 2025 seasons, so its result stands; no rerun with older rules.
   - J9. Already on How it works' list for Jan 11: next-draft pick aging; the rookie WR odds-riser card (fresh check).
   - J10. Fable brief 41 follow-ups (patch 124 did the wording). Team timeline (R41-01): re-grade with base season 2025
     (Fable's tl41.py / tl41_teams.py, now in scripts/backtests/brief41/), and try to improve it: one flat ratio per
