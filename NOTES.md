@@ -447,6 +447,16 @@ different filter, and it silently looks like a worse model rather than a wrong t
     class; P6–P7 on the real head-to-head games the Bessel check used. P8–P9 act only before games are played. Plan and
     pass rule filed before any run, every season the data supports (rule 5). A Dec 12 descriptive check of P1 (no pass
     rule) is in scripts/backtests/priors_check/: QBs with no last season averaged 10.15 PPR a week in 2020–2025.
+  - J17. Role Forecast "≈ PPG" calibration, WR (lab 57 passed, Dec 13): a quadratic curve on the forecast (Q; the hinge
+    H passed too, weaker) removes WR's bowl-shaped bias. The bias reads low at both ends and high in the middle: top
+    decile −0.39 → +0.11, full-curve MADB 0.32 → 0.14, jackknife t 3.96, MAE −0.009, ranks unchanged. RB and TE: no.
+    Before shipping:
+      - refit the curve on the site's own out-of-fold forecasts (or settle the UTIL_W gap: the Dec 4 v1 weights don't
+        reproduce from role_forecast_blend.py's refit);
+      - cap it at the highest fitted forecast and check it's increasing down to 0;
+      - confirm once on 2026 when it's final.
+    The 0–100 score keeps its scale unless the owner decides otherwise. Lab 58 (last season as a starting point) runs
+    after the 1999–2015 stats files build.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

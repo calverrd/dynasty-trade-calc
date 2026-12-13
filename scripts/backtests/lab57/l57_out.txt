@@ -1,0 +1,42 @@
+LAB 57. Target: PPR PPG over the next 4 games. Seasons 2016-2025 (10). Rows: RB / WR / TE seasons with 8+ games, each game from his 4th to his 5th-last as 'now'.
+  RB: 5707 windows, 906 player-seasons, 305 players
+  WR: 9455 windows, 1498 player-seasons, 471 players
+  TE: 4404 windows, 777 player-seasons, 247 players
+STEP 0 (a): RF reproduces role_forecast_blend.py's printout line for line -> MATCH
+STEP 0 (b): weeks 2016:1-17 2017:1-17 2018:1-17 2019:1-17 2020:1-17 2021:1-18 2022:1-18 2023:1-18 2024:1-18 2025:1-18 -> regular season only
+STEP 0 (c): UTIL_W2 from UTIL_W on these windows: RB (0.4047, 0.6311, -0.1918, 20.75) vs site (0.4047, 0.6311, -0.1918, 20.75); WR (0.2547, 0.7902, -0.3386, 18.24) vs site (0.2547, 0.7902, -0.3386, 18.24); TE (0.3579, 0.7084, -0.341, 15.05) vs site (0.3579, 0.7084, -0.341, 15.05) -> MATCH
+
+RB (5707 windows; held out by season 2016-2025, 10 seasons; walk-forward 2018-2025, 8 seasons)
+  systematic decile bias B_d (forecast - actual, PPG; equal-season mean; decile 1 = lowest forecasts .. 10 = highest):
+    RF               -0.38 -0.28 -0.10 +0.26 +0.13 +0.02 +0.26 -0.00 +0.25 -0.26 | MADB 0.1932
+    Q                +0.01 -0.12 -0.09 +0.15 -0.07 -0.23 +0.02 -0.18 +0.21 +0.13 | MADB 0.1218
+    H                -0.11 -0.12 -0.02 +0.26 +0.03 -0.18 -0.04 -0.34 +0.17 +0.20 | MADB 0.1469
+    SITE (in-sample) -0.39 -0.30 -0.08 +0.27 +0.07 +0.04 +0.27 +0.07 +0.22 -0.30 | MADB 0.2005
+  Q vs RF: G (MADB gain, systematic) +0.0715, jackknife t 0.62 (needs 2.262); halves +0.1060 / -0.1223; walk-forward -0.0618; top decile |B_10| 0.259 -> 0.129, mean per-season |bias_10| 0.919 -> 0.976; equal-season MAE +0.0053, RMSE -0.0044 (curve - RF); monotone in 18 of 18 folds -> no (G and t, halves, walk-forward, top decile, RMSE / MAE)
+     printed only: per-season MADB_s better in 5 of 10 seasons; pooled MAE 3.3966 vs RF 3.3903, RMSE 4.3927 vs 4.3965; calibration slope 1.001 (RF 0.998), intercept -0.013 (RF +0.012); within-week Spearman 0.7068 (RF 0.7068)
+  H vs RF: G (MADB gain, systematic) +0.0463, jackknife t 0.43 (needs 2.262); halves +0.1093 / -0.1594; walk-forward -0.1190; top decile |B_10| 0.259 -> 0.201, mean per-season |bias_10| 0.919 -> 1.012; equal-season MAE +0.0052, RMSE -0.0037 (curve - RF); monotone in 18 of 18 folds -> no (G and t, halves, walk-forward, top decile, RMSE / MAE)
+     printed only: per-season MADB_s better in 5 of 10 seasons; pooled MAE 3.3967 vs RF 3.3903, RMSE 4.3933 vs 4.3965; calibration slope 1.001 (RF 0.998), intercept -0.011 (RF +0.012); within-week Spearman 0.7068 (RF 0.7068)
+
+WR (9455 windows; held out by season 2016-2025, 10 seasons; walk-forward 2018-2025, 8 seasons)
+  systematic decile bias B_d (forecast - actual, PPG; equal-season mean; decile 1 = lowest forecasts .. 10 = highest):
+    RF               -0.72 -0.20 +0.09 +0.29 +0.42 +0.42 +0.34 -0.33 -0.03 -0.39 | MADB 0.3231
+    Q                -0.20 -0.07 +0.01 +0.10 +0.15 +0.15 +0.10 -0.47 -0.00 +0.11 | MADB 0.1365
+    H                -0.49 -0.08 +0.13 +0.27 +0.32 +0.26 +0.11 -0.58 -0.07 +0.02 | MADB 0.2330
+    SITE (in-sample) -0.73 -0.19 +0.10 +0.30 +0.39 +0.50 +0.33 -0.30 -0.08 -0.40 | MADB 0.3311
+  Q vs RF: G (MADB gain, systematic) +0.1866, jackknife t 3.96 (needs 2.262); halves +0.0505 / +0.1531; walk-forward +0.2073; top decile |B_10| 0.386 -> 0.111, mean per-season |bias_10| 0.614 -> 0.573; equal-season MAE -0.0087, RMSE -0.0105 (curve - RF); monotone in 18 of 18 folds -> PASS (all met)
+     printed only: per-season MADB_s better in 6 of 10 seasons; pooled MAE 3.1549 vs RF 3.1632, RMSE 4.0520 vs 4.0621; calibration slope 1.000 (RF 0.998), intercept -0.001 (RF +0.019); within-week Spearman 0.7260 (RF 0.7260)
+  H vs RF: G (MADB gain, systematic) +0.0901, jackknife t 2.43 (needs 2.262); halves +0.0298 / +0.0782; walk-forward +0.1014; top decile |B_10| 0.386 -> 0.020, mean per-season |bias_10| 0.614 -> 0.571; equal-season MAE -0.0021, RMSE -0.0028 (curve - RF); monotone in 18 of 18 folds -> PASS (all met)
+     printed only: per-season MADB_s better in 6 of 10 seasons; pooled MAE 3.1616 vs RF 3.1632, RMSE 4.0599 vs 4.0621; calibration slope 1.000 (RF 0.998), intercept +0.003 (RF +0.019); within-week Spearman 0.7260 (RF 0.7260)
+
+TE (4404 windows; held out by season 2016-2025, 10 seasons; walk-forward 2019-2025, 7 seasons)
+  systematic decile bias B_d (forecast - actual, PPG; equal-season mean; decile 1 = lowest forecasts .. 10 = highest):
+    RF               -0.42 -0.04 +0.03 -0.16 +0.21 +0.31 -0.06 +0.27 +0.13 -0.31 | MADB 0.1938
+    Q                -0.11 +0.09 +0.06 -0.22 +0.08 +0.15 -0.23 +0.12 +0.07 -0.04 | MADB 0.1173
+    H                -0.20 +0.09 +0.10 -0.15 +0.15 +0.17 -0.27 +0.04 +0.05 -0.01 | MADB 0.1246
+    SITE (in-sample) -0.42 -0.02 +0.00 -0.02 +0.15 +0.33 -0.15 +0.31 +0.10 -0.28 | MADB 0.1784
+  Q vs RF: G (MADB gain, systematic) +0.0766, jackknife t 1.28 (needs 2.262); halves +0.1074 / +0.0006; walk-forward -0.0205; top decile |B_10| 0.306 -> 0.038, mean per-season |bias_10| 1.002 -> 1.023; equal-season MAE +0.0027, RMSE +0.0003 (curve - RF); monotone in 17 of 17 folds -> no (G and t, walk-forward, top decile, RMSE / MAE)
+     printed only: per-season MADB_s better in 5 of 10 seasons; pooled MAE 2.4563 vs RF 2.4540, RMSE 3.2116 vs 3.2118; calibration slope 0.999 (RF 0.994), intercept +0.008 (RF +0.044); within-week Spearman 0.7064 (RF 0.7064)
+  H vs RF: G (MADB gain, systematic) +0.0693, jackknife t 0.85 (needs 2.262); halves +0.1068 / -0.0463; walk-forward -0.0340; top decile |B_10| 0.306 -> 0.007, mean per-season |bias_10| 1.002 -> 1.030; equal-season MAE +0.0035, RMSE +0.0007 (curve - RF); monotone in 17 of 17 folds -> no (G and t, halves, walk-forward, top decile, RMSE / MAE)
+     printed only: per-season MADB_s better in 4 of 10 seasons; pooled MAE 2.4573 vs RF 2.4540, RMSE 3.2122 vs 3.2118; calibration slope 0.999 (RF 0.994), intercept +0.008 (RF +0.044); within-week Spearman 0.7064 (RF 0.7064)
+
+VERDICT: RB Q no; RB H no; WR Q PASS; WR H PASS; TE Q no; TE H no
