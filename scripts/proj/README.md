@@ -36,6 +36,9 @@ Against Sleeper (their archived weekly projections, players both projected):
 Tried and dropped: wind / temperature (worse), bigger boosting (same), boosting alone (worse), absolute-error loss
 (−0.1 MAE only by projecting ~0.5 low: bad for matchup totals). Kept: TEs trained on all positions (start/sit 55.6 → 57.8%).
 
+Priors: the position prior (QB 15.5, RB 8.5, WR 8.5, TE 6.5), the 4-game baseline pull and the 4-game schedule-edge
+pull are hand-set and untested (PRIORS.md P1–P3; tests are NOTES J16).
+
 Caveats: nflverse lines are closing lines, so live accuracy will be a little worse. Players ruled Out / Doubtful
 get no projection; Sleeper injury status Out / IR / Suspended / PUP sets the projection to 0.
 

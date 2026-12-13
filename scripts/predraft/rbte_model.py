@@ -49,7 +49,7 @@ CFG = {
 # floor, play-by-play first-down / 3rd-down / 15+ yd / between-20s / EPA shares, RAS, HaSS and pick-by-production interactions.
 TE_HEAVY, TE_CAP, TE_C = 258, 0.22, 0.3
 FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms", "nf"]   # nf: no Combine forty (1), ran one (0), not known yet (null)
-UNDRAFTED = 262
+UNDRAFTED = 262   # stand-in pick: the largest draft since 2000 (2003, 2022); PRIORS.md P16
 D3_FROM = 105   # RB no-forty input: Day 3 picks only (after pick 105, the end of Round 3)
 D3_RAMP = (90, 120)   # (Dec 10 audit R15-03) a projected pick (class not drafted yet): the cut fades in over picks 90-120
 

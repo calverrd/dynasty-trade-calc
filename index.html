@@ -9248,6 +9248,8 @@
       const scores = {}; keys.forEach(k => { scores[k] = []; });
       for (let w = 1; w <= Math.min(G, d.regEnd); w++) (d.weeks[w - 1] || []).forEach(m => { const k = keyByRid[m.roster_id]; if (k && m.points != null) scores[k].push(ptsOf(m)); });
       const all = Object.values(scores).flat();
+      // Hand-set Nov 24 2026, not tested: 110 before any week is scored, 22 as the spread until there are enough
+      // team-games, 8 games of weight on the Win Now term, max points x1.15 / noise 0.7 x spread (PRIORS.md P6-P9)
       const mean = all.length ? all.reduce((a, b) => a + b, 0) / all.length : 110;
       let ss = 0, cnt = 0;
       keys.forEach(k => { const sc = scores[k], m = sc.length ? sc.reduce((a, b) => a + b, 0) / sc.length : mean; sc.forEach(x => { ss += (x - m) ** 2; cnt++; }); });

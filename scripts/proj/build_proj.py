@@ -47,6 +47,9 @@ GAMES_URL = f"{REL}/schedules/games.csv"
 IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
 POS = ["QB", "RB", "WR", "TE"]
 FIRST_TRAIN = 2020
+# POS_PRIOR stands in for last season's PPG when a player has none (rookies, a lost season); baseline_ppr pulls
+# toward it. Hand-set Dec 4 2026 with this builder, never fit or tested: PRIORS.md P1, descriptive check in
+# scripts/backtests/priors_check/. The .fillna(8.0) below is never reached (only these four positions are kept).
 POS_PRIOR = {"QB": 15.5, "RB": 8.5, "WR": 8.5, "TE": 6.5}
 BLEND = {"QB": 0.6, "RB": 0.25, "WR": 0.3, "TE": 0.45}   # our share of the blend (rest = Sleeper), fit on 2025
 os.makedirs(RAW, exist_ok=True)
@@ -231,7 +234,7 @@ def main():
     df["last_ppr"] = g["ppr"].shift(1)
     prior = df.position.map(POS_PRIOR).fillna(8.0)
     anchor = df.prior_yr_ppr.fillna(prior)
-    w = df.games_played_std / (df.games_played_std + 4.0)
+    w = df.games_played_std / (df.games_played_std + 4.0)   # 4 games of weight: hand-set, not tested (PRIORS.md P2)
     df["baseline_ppr"] = w * df.ppr_std.fillna(anchor) + (1 - w) * anchor
 
     # opponent points allowed to the position, before this week (shrunk)
@@ -243,6 +246,7 @@ def main():
     ow["n"] = og.cumcount() + 1
     ow["cum"] = og["raw"].cumsum()
     # edge known going into the NEXT game: cum through this week / (n + 4); carried forward by merge_asof
+    # (the 4: hand-set, not tested; PRIORS.md P3)
     ow["sched_edge"] = ow.cum / (ow.n + 4.0)
     q = df[["season", "week", "opp", "position"]].drop_duplicates().dropna()
     q = q.sort_values("week")

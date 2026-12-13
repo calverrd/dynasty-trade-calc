@@ -5,6 +5,8 @@ Last updated: Nov 25, 2026 (afternoon).
 
 > This repo is **public**. Keep league strategy, trade plans and notes about other managers out of it. Those live in the owner's private doc.
 
+> **Priors:** every hand-set prior (a number a model starts from, falls back on or pulls toward) is listed in `PRIORS.md` with its source (CLAUDE.md rule 6).
+
 ---
 
 ## 0. Hard rules (learned the hard way)
@@ -419,6 +421,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     next week's projection, key shares) and name labels thinned on phones. Team-colored dots, no player photos, and none
     of the outside chart's score names. Waits for the final Role Forecast (Gemini's usage-score workshop and the
     last-season PPG call), then a mockup for the owner, then the build.
+  - J16. Hand-set priors (PRIORS.md, Dec 12): test P1–P9 against values fit only from earlier seasons. P1–P3 (weekly
+    projections, including QB 15.5) in the walk-forward backtest behind scripts/proj/README.md's 2022–2025 table, run in
+    GitHub Actions because it needs the xFP and injury files; P4–P5 in the Year 2–3 stage 2 frame, held out by draft
+    class; P6–P7 on the real head-to-head games the Bessel check used. P8–P9 act only before games are played. Plan and
+    pass rule filed before any run, every season the data supports (rule 5). A Dec 12 descriptive check of P1 (no pass
+    rule) is in scripts/backtests/priors_check/: QBs with no last season averaged 10.15 PPR a week in 2020–2025.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

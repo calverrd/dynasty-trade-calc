@@ -314,7 +314,7 @@ for pos in POSS:
 # ------------------------------------------------------------------ derived features
 df["draft_age"] = [age_at(b, y) for b, y in zip(df.birth, df.yr)]
 df["draft_age"] = df.draft_age - (9 - 4.8) / 12  # Sep 1 -> late April
-df["log_pick"] = np.log(df.pick.fillna(262))
+df["log_pick"] = np.log(df.pick.fillna(262))   # undrafted = pick 262 (PRIORS.md P16)
 df["class_rank"] = np.nan
 for (pos, yr), g in df.groupby(["pos", "yr"]):
     dr = g[g.pick.notna()].sort_values("pick")
@@ -332,7 +332,7 @@ def tdc(o):
     m = dc[(dc.school == o.school) & (dc.pos == o.pos) & dc.yr.between(o.yr - 2, o.yr) & (dc.name != o.name)]
     return float(((263 - m.pick) / 262).sum())
 df["teammate_dc"] = [tdc(o) for o in df.itertuples()]
-df["early_rd"] = (df.rd.fillna(9) <= 2).astype(float)
+df["early_rd"] = (df.rd.fillna(9) <= 2).astype(float)   # undrafted = not early (PRIORS.md P17)
 df.to_csv(f"{OUT}/predraft_dataset.csv", index=False)
 say(f"\nWrote {OUT}/predraft_dataset.csv ({len(df)} rows)")
 
