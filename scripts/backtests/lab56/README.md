@@ -53,3 +53,19 @@ full-sample difference.
    windows, not their own top tenth. A fair calibration test bins every model by its own forecast and needs its own
    plan.
 4. **Window:** 2016-2025 only. The 2013-2015 stats files aren't built yet (next stats refresh).
+
+## Gemini's review (Dec 13, after the run; checked here)
+
+- **Verdict unchanged.** Gemini read l56.py against the plan and found nothing that flips a call.
+- **The RF10 alpha grid was too small for these sample sizes.** scikit-learn's Ridge penalty doesn't scale with the
+  number of rows. With about 5,000 windows and the last-4 / season inputs correlated at about 0.85, alpha 100 keeps
+  99% of their shared direction and 88% of their difference, which is barely any shrinkage. Checked: 0.989 / 0.882.
+  Any future ridge lab should scale the grid with the row count. RF_VOL's fixed alpha 1 is close to plain least
+  squares for the same reason.
+- **WR RF10 misses even a single-test bar.** Without the two-challenger adjustment the bar would be t 1.833, and RF10
+  got 1.74. A one-sided signed-rank test on the 10 season gains gives p 0.13.
+- **After looking:** all four WR folds where inner CV picked alpha 100 came out positive. The two big losing seasons,
+  2017 and 2020, both had alpha 10.
+- **Correction to Gemini:** Gemini said a recalibration would only matter "if you ever surface raw PPG forecasts".
+  The site already shows one: the "≈ PPG" number beside Role Fcst on the Stats tab, the phone cards and the player
+  card. So the top-decile shortfall is visible to users.
