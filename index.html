@@ -2709,7 +2709,7 @@
     // KTC gives every asset a hidden "raw adjustment":
     //   raw(p) = p · (d + a·(p/t)^1.3 + b·(p/v)^8 + c·(p/(v+2000))^1.28)
     // p = asset value, t = best asset in this trade, v = best asset overall.
-    // Structure/exponents: KTC's client-side code (documented by Javelin Fantasy Football, 2022).
+    // Structure/exponents: KTC's client-side code.
     // Constants: fitted to KTC's live calculator on Nov 23 2026 (reference trades below, all matched
     // exactly), with KTC's 2022 published raw values as a soft constraint (still within ~2–6%).
     // Reference trades (KTC, Nov 23 2026; Gibbs 9999 = top overall):
