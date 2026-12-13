@@ -48,6 +48,7 @@ def fit(X, y):
     imp = np.nanmedian(X, axis=0)
     Z = np.where(np.isnan(X), imp, X)
     mu, sd = Z.mean(0), Z.std(0) + 1e-9
+    # alpha 1: NUMBERS.md N57, no comparison on record (R32)
     return Ridge(alpha=1).fit((Z - mu) / sd, y), imp, mu, sd
 
 

@@ -31,15 +31,16 @@ from rbte_model import UNDRAFTED  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 
 FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "cs", "ty", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "pe"]
-ELITE = 24   # extra column: P(24+ PPG in Years 1-3), an "elite season" read beside the 20+ headline (tiers stay on 20+)
+ELITE = 24   # extra column: P(24+ PPG in Years 1-3), an "elite season" read beside the 20+ headline (tiers stay on 20+) (NUMBERS.md N47: no source)
 MARKS = [12, 16, 20, 22, 24, 26]   # index 1 = second mark (16), index 2 = headline (20): the chart reads them by position
-HEAD, SECOND = 20, 16
+HEAD, SECOND = 20, 16   # NUMBERS.md N47: the owner's Hit Rates sheet tiers
 FIRST = 2011
 
 
 def qtype(cs):
     if cs is None or pd.isna(cs):
         return None
+    # type labels 25% / 12%: NUMBERS.md N56, labels only, no source
     return "Konami" if cs >= 0.25 else "Scramble" if cs >= 0.12 else "Pocket"
 
 
@@ -252,6 +253,7 @@ def main():
     ph, p2, pe = np.full(len(w), np.nan), np.full(len(w), np.nan), np.full(len(w), np.nan)
     def fitp(tr, te, y):
         med = np.nanmedian(X[tr], 0); Xf = np.where(np.isnan(X), med, X); mu, sd = Xf[tr].mean(0), Xf[tr].std(0) + 1e-9
+        # C 0.3: NUMBERS.md N49 (R27)
         lr = LogisticRegression(C=0.3, max_iter=2000).fit((Xf[tr] - mu) / sd, y[tr].astype(int))
         return lr.predict_proba((Xf[te] - mu) / sd)[:, 1] * 100, lr, (med, mu, sd)
     for yr in sorted(set(yrs[settled])):   # leave one draft class out

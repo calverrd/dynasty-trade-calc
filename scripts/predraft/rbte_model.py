@@ -32,7 +32,7 @@ from sklearn.linear_model import LogisticRegression, Ridge
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from wr_model import P, CACHE, NFLV, TIERS, norm, csv, class_ranks  # noqa: E402
 
-# TE: four tiers (smaller sample), cut on P(12+)
+# TE: four tiers (smaller sample), cut on P(12+) (NUMBERS.md N53, no source, R30)
 TE_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", min=25, max=50), dict(name="Upside", min=10, max=25),
             dict(name="Longshot", min=0, max=10)]
 
@@ -47,11 +47,11 @@ CFG = {
 # vs 0.718 (log loss better 100%); ranked probability score over <8 / 8-12 / 12-17 / 17+ better 91%. Tested and
 # dropped: linear share for 12+, ratio to team WR1, 1.5 TEP fantasy share, consistency, gadget carries, vertical
 # floor, play-by-play first-down / 3rd-down / 15+ yd / between-20s / EPA shares, RAS, HaSS and pick-by-production interactions.
-TE_HEAVY, TE_CAP, TE_C = 258, 0.22, 0.3
+TE_HEAVY, TE_CAP, TE_C = 258, 0.22, 0.3   # NUMBERS.md N55 (258 lbs, 22% cap; R31) and N49 (C)
 FIELDS = ["n", "yr", "pk", "rd", "rk", "ep", "rs", "ph", "p2", "tier", "b2s", "up", "safe", "oof", "st", "bd", "sc6", "ht", "wt", "ms", "nf"]   # nf: no Combine forty (1), ran one (0), not known yet (null)
 UNDRAFTED = 262   # stand-in pick: the largest draft since 2000 (2003, 2022); NUMBERS.md P16
-D3_FROM = 105   # RB no-forty input: Day 3 picks only (after pick 105, the end of Round 3)
-D3_RAMP = (90, 120)   # (Dec 10 audit R15-03) a projected pick (class not drafted yet): the cut fades in over picks 90-120
+D3_FROM = 105   # RB no-forty input: Day 3 picks only (after pick 105, the end of Round 3); NUMBERS.md N54
+D3_RAMP = (90, 120)   # (Dec 10 audit R15-03) a projected pick (class not drafted yet): the cut fades in over picks 90-120; NUMBERS.md N54, no source (R31)
 
 
 def season_counts(first, last, marks, tep):
@@ -271,6 +271,7 @@ def scores(X, b2, yrs, train, test):
     """Ridge on b2-known training rows -> scores for test rows."""
     k = train & ~np.isnan(b2)
     s = zfit(X[k])
+    # ridge alpha 5: NUMBERS.md N49 (R27)
     m = Ridge(alpha=5).fit(zapp(X[k], s), b2[k])
     return m.predict(zapp(X[test], s)), m, s
 

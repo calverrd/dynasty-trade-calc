@@ -37,7 +37,7 @@ FIRST = int(os.environ.get("PD_FIRST", "2011"))
 LAST_SETTLED = int(os.environ.get("PD_SETTLED", _LCS - 1))  # classes with 2+ seasons count as settled (2024 in Dec 2026)
 LAST = int(os.environ.get("PD_LAST", _T.year if _T.month >= 5 else _T.year - 1))   # newest draft class in the pool
 POSS = ("WR", "RB", "TE")
-UP = {"WR": 14, "RB": 15, "TE": 17}
+UP = {"WR": 14, "RB": 15, "TE": 17}   # NUMBERS.md N47: the owner's Hit Rates sheet tiers (Safe = 12+ for all three)
 
 
 def get(url, kind="csv"):
@@ -220,6 +220,7 @@ def career_rows(cands):
     return None
 
 
+# the shares (20% / TE 15% / RB 30% carries or 10% yards), 6 games, 24.0 and the 20.5 stand-in: NUMBERS.md N51, no source (R28)
 def breakout_age(o, rows):
     """Age (Sep 1) of the first 6+ game season with a 20%+ share of team receiving yards (TE 15%; RB 30% of carries or
     10% of yards); 24.0 = none found; None = no 6+ game season."""
@@ -325,7 +326,7 @@ df["speed_score"] = np.where(df.forty > 0, df.wt * 200 / df.forty.pow(4), np.nan
 df["bmi"] = np.where((df.ht > 0) & (df.wt > 0), df.wt / df.ht.pow(2) * 703, np.nan)
 df["no_forty"] = df.forty.isna().astype(int)
 df["hass"] = df.speed_score * (df.ht / 73.5).pow(1.5)
-df["early_declare"] = ((df.college_seasons <= 3) | (df.draft_age < 21.5)).astype(float)
+df["early_declare"] = ((df.college_seasons <= 3) | (df.draft_age < 21.5)).astype(float)   # 3 seasons / 21.5: NUMBERS.md N50, no source (R28)
 # teammate draft capital: same school + position drafted in [yr-2, yr], excluding the player
 dc = df[df.pick.notna()][["school", "pos", "yr", "pick", "name"]]
 def tdc(o):

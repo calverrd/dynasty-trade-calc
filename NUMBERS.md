@@ -26,8 +26,8 @@ listed, because someone chose those.
 | Stats files (season windows) | scripts/build_stats.py, scripts/report/build_ranges.py | Done Dec 12 (N19–N20) |
 | Year 2–3 odds | scripts/y2/ (3 files) | Done Dec 13 (N21–N34) |
 | Weekly Report, finish ranges, starter odds | scripts/report/ (4 files) | Done Dec 13 (N35–N46) |
-| Pre-draft models | scripts/predraft/ | Next |
-| Rookie tabs, pick odds, buckets, stats, signals, trades, age | scripts/refresh/, scripts/*.py, scripts/age/, scripts/trades/ | To do |
+| Pre-draft models | scripts/predraft/ (8 files) | Done Dec 13 (N47–N58) |
+| Rookie tabs, pick odds, buckets, stats, signals, trades, age | scripts/refresh/, scripts/*.py, scripts/age/, scripts/trades/ | Next |
 | Page model code | index.html, report.html, prospects.html, rookie trackers | To do |
 
 ## Priors (P1–P17)
@@ -189,6 +189,27 @@ the starter-odds logistic, the keep shares) are recorded where they were fit; th
 | N45 | Finish-range recipe (build_ranges.py) | 100 nearest comps (60, the first try, ran hot at the top); 0.5 PPG steps; tiers 1–6 / 7–12 / 13–24 / 25–36 / 37+; weeks-left bands 10+ / 6–9 / 2–5; recap weeks 4 to the last but 2; 3+ games | The "RB1 55% of the time" ranges | Graded as a recipe Dec 8 (Brier skill 10.0% / 10.3%, positive every season; P(top 12) within 5 points in every bin). No comparison of the band or tier cuts is on record. | Result on record → R25 |
 | N46 | Edition floors (build_report.py, write_column.py) | No edition before 3 weeks are played; 20+ players in each xFP table; the column needs 2+ takeaways | Stops a thin or broken edition | Safety floors | Guard |
 
+## Prospect models (`scripts/predraft/`)
+
+Covers build.py (the dataset), wr_model.py, rbte_model.py, qb_model.py, b2s_proj.py and the board scripts. The weights
+are refit from settled classes on every run, and settled classes get odds from a fit that never saw their class. The
+numbers below are the choices around those fits. P16–P17 (the undrafted pick and missing-flag stand-ins) are above.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N47 | Hit marks (build.py `UP`, qb_model.py `HEAD`, `SECOND`, `ELITE`) | WR 14+ / 12+, RB 15+ / 12+, TE 12+ / 17+ (1.5 per catch), QB 20+ / 16+; an extra QB 24+ column | What a hit is in every prospect odds | The owner's Hit Rates sheet tiers (build.py header). The QB 24+ column has no reason recorded. | Owner's setting (QB 24+: no source) |
+| N48 | What counts as a hit season | Best season with 8+ games at any point so far (QB: Years 1–3); a class counts once it has 2 NFL seasons (QB 3) | The target every model is fit to | No reason recorded for 8 games or for 2 / 3 seasons. Lab 47 noted that "any season so far" lets older classes include late bloomers. | No source → R26 |
+| N49 | Fit strengths | WR logistic C 0.2; TE C 0.3; QB C 0.3; RB ridge alpha 5, then a one-input logistic to each mark | How far each fit is pulled toward average | Set when each model was built (the Dec 3–4 commits give no reason). Fable's Dec 10 audit of the four models tried weaker and stronger settings: no change beyond noise. That audit is in a past chat, and the values it tried aren't written down. | Result on record → R27 |
+| N50 | WR input forms (wr_model.py, build.py) | Rank among the class's WRs as log(rank + 2); early declare = 3 or fewer college seasons with 6+ games, or under 21.5 at the draft; early breakout = breakout age 20.0 or younger | Two of the WR model's three inputs, and their scale | The model is graded with each class held out. The 20.0 cutoff was tested against four other forms in lab 45: none passed, and walk-forward from 2016 the cutoff trails draft slot + early declare alone (NOTES F2, to be decided in February). No comparison of the +2, the 3 seasons or the 21.5 is on record. | Cutoff tested; the rest no source → R28 |
+| N51 | Breakout age rule (build.py `breakout_age`) | First college season with 6+ games and 20%+ of team receiving yards (TE 15%; RB 30% of carries or 10% of yards); none found = 24.0; age at Sept 1, or 20.5 + years when there's no birth date | The WR early-breakout flag (only the WR rule reaches any odds) | No reason recorded for the shares, the 6 games or the 20.5 stand-in | No source → R28 |
+| N52 | Breakout Score (wr_model.py) | Receiving yards per team pass attempt per 6+ game season × exp(0.15 × (opponent SRS − 4)) × exp(−0.7 × (age − 20)), best season, as a percentile; ages estimated as 18.7 at Sept 1 of the first college season until birth dates arrive | Context on the WR card, and an input to the WR B2S projection | Patch 108's lab kept it in the B2S fit: slot + flag without it scored about the same, but that was picked after seeing the results. No reason recorded for 0.15, 0.7, 4, 20 or 18.7. | No source → R29 |
+| N53 | Tier cuts (`TIERS`, `TE_TIERS`) | WR / RB / QB: Blue Chip 70+, Cornerstone 40–70, Contributor 20–40, Upside 10–20, Longshot under 10. TE: 50 / 25 / 10 | Tier labels, and the Trade Chart's young-player BUY check (a Blue Chip or Cornerstone tier before 2 NFL games) | No reason recorded. TE has fewer tiers because of its "smaller sample" (code comment). | No source → R30 |
+| N54 | RB no-forty input (rbte_model.py `D3_FROM`, `D3_RAMP`) | Day 3 = after pick 105 (the end of Round 3); for a projected pick the cut fades in over picks 90–120; before a class's Combine the check waits for 10+ RB forties and 40% of the class | The `nf_d3` input | The Day 3 split was tested (scripts/backtests/rb_no_forty.py: each class held out, 15+ AUC 0.796 → 0.817; 200 random Day 3 flags beat it 1 time in 200). The 90–120 fade (Dec 10 audit R15-03) has no comparison on record. The 10 / 40% wait is a data check (R15-04). | Split tested; fade no source → R31 |
+| N55 | TE inputs (rbte_model.py `TE_HEAVY`, `TE_CAP`) | Pounds over 258; final-season receiving-yard share capped at 22% (17+ odds only) | The TE odds | TE v2 (Dec 4), each class held out on 195 TEs: 12+ AUC 0.857 vs 0.840 for pick alone, 17+ 0.801 vs 0.718 (code comment). Other forms were tried and dropped. No comparison of 258 or 22% is on record. | Result on record → R31 |
+| N56 | QB rushing share (qb_model.py) | Sacks taken out of both sides; when play-by-play doesn't mark sacks, 0.795 × the sacks-in share + 0.079; a season "marks sacks" at 2,000+ sacks; type labels Konami 25%+, Scramble 12–25%, Pocket under 12% | The QB input and his type label | The 0.795 / 0.079 line is fit on 2010–2024 QBs (r 0.94, residual sd 0.04). Yards without sacks was compared with carries and with yards including sacks (Dec 4, each class held out; code comment). The 2,000 is a data check. The type cuts are labels only, with no reason recorded. | Fitted and tested; labels no source |
+| N57 | B2S projection (b2s_proj.py) | Ridge alpha 1; a season counts with 7+ games in weeks 1–17 (a shorter one counts as 0) | Projected best-two-seasons PPG | Graded each class held out (WR rank agreement 0.659 → 0.673 with the early-breakout flag, patch 108). Lab 46's four challenger models didn't beat it. No comparison of alpha 1 or the 7 games is on record. | Result on record → R32 |
+| N58 | Checks and report settings | Draft done at 40+ picks; board checks: 100+ players, 15+ per position, 60% overlap with the file on disk; board ranks to 262; Sept 1 → late April = −0.35 years; build.py's report: 3,000 resamples, seed 7, pools under 40 players or 8 hits skipped | Data checks, calendar arithmetic and the v1 report | Guards and conventions | Guard |
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
@@ -222,3 +243,10 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R23 | Starter-level definition (N43) | Write down what the line stands for, then compare top 24 / 30 / 36 and 3 / 5 / 8 weeks for how well the odds are calibrated and used |
 | R24 | Column picks (N44) | Grade the BUY / WATCH tags and hot / cold picks on 2016–2025 like the lists |
 | R25 | Finish-range cuts (N45) | The weeks-left bands and comp count against the Dec 8 grade |
+| R26 | Hit-season rule (N48) | 6 / 8 / 10 games, and "any season so far" against Years 1–3, each class held out |
+| R27 | Prospect fit strengths (N49) | Rerun weaker and stronger settings for all four models and write down the values and results |
+| R28 | WR input forms (N50–N51) | With F2 in February: the early-declare 3 seasons / 21.5, the rank offset and the breakout shares, each class held out and walk-forward |
+| R29 | Breakout Score terms (N52) | The schedule and age terms and the 18.7 estimate, on the WR B2S projection, each class held out |
+| R30 | Prospect tier cuts (N53) | What each tier's players went on to do, and whether the BUY check needs the tier or the odds themselves |
+| R31 | RB fade and TE cut values (N54–N55) | A hard cut against the 90–120 fade; 250 / 258 / 265 lbs and 18 / 22 / 26% caps |
+| R32 | B2S settings (N57) | Alpha 0.3 / 1 / 3 and the 7-game rule, each class held out |

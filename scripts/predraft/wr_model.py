@@ -26,6 +26,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 P = lambda *a: os.path.join(ROOT, *a)
 CACHE = os.environ.get("WRM_CACHE", P(".cache", "cfb"))
 SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download"
+# tier cuts 70 / 40 / 20 / 10: NUMBERS.md N53, no source (R30)
 TIERS = [dict(name="Blue Chip", min=70, max=100), dict(name="Cornerstone", min=40, max=70), dict(name="Contributor", min=20, max=40),
          dict(name="Upside", min=10, max=20), dict(name="Longshot", min=0, max=10)]
 COLS = ["log_rank", "early_declare", "eb"]
@@ -46,6 +47,7 @@ def tier(p):
 
 def fit(X, y):
     mu, sd = X.mean(0), X.std(0) + 1e-9
+    # C 0.2: NUMBERS.md N49 (weaker / stronger tried Dec 10, no change; values not recorded, R27)
     return LogisticRegression(C=0.2, max_iter=2000).fit((X - mu) / sd, y), mu, sd
 
 
@@ -133,6 +135,7 @@ def current_class(season, names):
         pid = g.groupby("player_id").receiving_yards.sum().idxmax()   # same name: the most receiving yards
         g = g[g.player_id == pid].sort_values("season")
         first = int(g.season.min())
+        # 18.7 at Sept 1 of the first college season; the Breakout Score terms below (0.15, SRS 4, 0.7, age 20): NUMBERS.md N52, no source (R29)
         age = lambda s: 18.7 + (s - first)
         six = g[g.games.fillna(0) >= 6]
         bo = None
