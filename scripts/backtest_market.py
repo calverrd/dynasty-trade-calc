@@ -30,6 +30,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 SITE, DP, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
+# defaults: NUMBERS.md N74 (2020 = the start of KTC value history)
 FIRST = int(sys.argv[4]) if len(sys.argv) > 4 else 2020
 LAST = int(sys.argv[5]) if len(sys.argv) > 5 else 2025
 MIN_GAP = float(sys.argv[6]) if len(sys.argv) > 6 else 500  # the site's KTC-scale floor; 0 = rank gap + 15% only

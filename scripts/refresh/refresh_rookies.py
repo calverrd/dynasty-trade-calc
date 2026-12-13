@@ -30,6 +30,7 @@ import pandas as pd
 RAW, SITE = sys.argv[1], sys.argv[2]
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX",
         "SFO": "SF", "TAM": "TB", "KAN": "KC", "NWE": "NE", "GNB": "GB", "NOR": "NO"}
+# first class: NUMBERS.md N68 (no stated reason; 2013-2014 may be usable, R37)
 FIRST = 2015
 
 # ---------------------------------------------------------------- load
@@ -133,6 +134,7 @@ def team_games(uni, offset=0, team_col="tm"):
     return L.sort_values(["gsis_id", "tg"])
 
 
+# comps: usage weighted 2:1 against log pick, 5 nearest: NUMBERS.md N67, no source (R36)
 def comps(rows, pairs):
     lp = np.array([math.log(o["pk"] or 262) for o in rows])
     yr = np.array([o["yr"] for o in rows])
@@ -153,6 +155,7 @@ def comps(rows, pairs):
 
 
 # ---------------------------------------------------------------- Year 2 (all positions)
+# JUMPED cut points: NUMBERS.md N65 (results on record, cuts not compared, R35)
 Y2 = {  # JUMPED tag cut-offs: rookie usage < lo and Year-2 usage >= hi (RISING/FADING were dropped Nov 2026)
     "WR": dict(lo=15, hi=15),
     "RB": dict(lo=14, hi=20),
@@ -160,6 +163,7 @@ Y2 = {  # JUMPED tag cut-offs: rookie usage < lo and Year-2 usage >= hi (RISING/
 }
 
 
+# usage scores: NUMBERS.md N61 (WR / TE weights tested; RB 2.5 no source, R34)
 def usage_cols(L, pos):
     if pos == "WR":
         L["u"] = 2.2 * L.targets + L.receptions + 0.12 * L.receiving_yards + 0.5 * L.receiving_tds
@@ -341,6 +345,7 @@ def wr_update(rows):
             t = []
             if drafted and o["g"] <= 2 and int(g[g.tg <= 4].done.sum()) >= 4:
                 t.append("missed")
+            # BUY (WR): expected-PPG line 0.477 x usage - 0.26 and the 15 / 10 / 0.875 cuts: NUMBERS.md N63 (R35); MISSED: N64
             if o["g"] >= 2 and o["u"] >= 15 and ppg4 < 10 and ppg4 <= 0.477 * o["u"] - 0.26 - 0.875:
                 t.append("buy")
             o["tags"] = t
@@ -468,6 +473,7 @@ WINDOWS = {"WR": (("4", "u", "g"), ("8", "u8", "g8")),
            "TE": (("8", "u8", "g8"), ("L", "uL", "gL"))}
 
 
+# hit odds: NUMBERS.md N66
 def logit_fit(X, y, l2=1e-3, iters=50):
     X = np.column_stack([np.ones(len(X)), X])
     w = np.zeros(X.shape[1])

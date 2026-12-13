@@ -27,8 +27,8 @@ listed, because someone chose those.
 | Year 2–3 odds | scripts/y2/ (3 files) | Done Dec 13 (N21–N34) |
 | Weekly Report, finish ranges, starter odds | scripts/report/ (4 files) | Done Dec 13 (N35–N46) |
 | Pre-draft models | scripts/predraft/ (8 files) | Done Dec 13 (N47–N58) |
-| Rookie tabs, pick odds, buckets, stats, signals, trades, age | scripts/refresh/, scripts/*.py, scripts/age/, scripts/trades/ | Next |
-| Page model code | index.html, report.html, prospects.html, rookie trackers | To do (Role Forecast weights N59–N60 done Dec 13) |
+| Rookie tabs, pick odds, signals, age, refreshes, trades | scripts/refresh/, scripts/*.py, scripts/*.mjs, scripts/age/, scripts/trades/ | Done Dec 13 (N61–N77) |
+| Page model code | index.html, report.html, prospects.html, rookie trackers | Next (Role Forecast weights N59–N60 done Dec 13) |
 
 ## Priors (P1–P17)
 
@@ -157,7 +157,7 @@ Covers y2_model.py (the rookie-season odds, "stage 1"), y2_stage2.py (the live u
 | N21 | Training classes (`FIRST`, `FIRST_SNAP`, y2_model.py) | Classes 2011–2023; TE 2013–2023 | Which draft classes the odds are fit and graded on | Data limits: the prospect-model odds (the `pdl` input) start with the 2011 class (data/predraft-*.json), and snap counts start in 2013 in the files used, so TE (snap share input) starts there (NOTES 6a: with 2011–12 in, TE AUC falls 0.853 → 0.789 because their snap share reads 0). 2024–26 classes aren't finished. | Reason on record |
 | N22 | Fit strength (`C`, y2_model.py) | 0.3 (QB 0.03) | How hard the logistic fit is pulled toward zero | QB 0.03: Fable brief 35, Dec 11 2026, tested held out by class against 0.3 (code comment). 0.3 for WR, RB and TE: no comparison on record for this file (stage 2's 0.3 was compared with 0.1 and 1.0). | QB tested; the rest no source → R13 |
 | N23 | Inputs by position (`FEAT`, y2_model.py) | WR and RB from our prospect odds, TE from log draft pick, QB from prospect odds | The draft-capital input | WR moved to prospect odds Dec 7 2026 (better on AUC and Brier in 97% of class resamples); TE stayed on draft pick (75%, not enough); code comment | Tested |
-| N24 | Usage weights (y2_model.py) | WR: 2.2 × targets + catches + 0.12 × yards + 0.5 × TDs. TE: targets + 10 × snap share. QB: attempts + carries | The usage input, per team game | WR: the weights of the November rookie WR usage tab; a refit of the weights (including an ElasticNet) did worse held out by season (Nov 2026 rookie-model work, NOTES 6). Where the WR weights themselves first came from isn't recorded. TE's 10 × snap share: no source found. | WR result on record; TE no source → R14 |
+| N24 | Usage weights (y2_model.py) | WR: 2.2 × targets + catches + 0.12 × yards + 0.5 × TDs. TE: targets + 10 × snap share. QB: attempts + carries | The usage input, per team game | WR: the weights of the November rookie WR usage tab; a refit of the weights (including an ElasticNet) did worse held out by season (Nov 2026 rookie-model work, NOTES 6). Where the WR weights themselves first came from isn't recorded. TE's 10 × snap share: not a fitted weight; on the rookie TE tab, AUC was flat for weights from 5 to 30 (Nov 25 2026 rookie-tab work, in a past chat; not in the repo). | WR and TE results on record (R14 closed) |
 | N25 | When odds start (y2_model.py, `FIRST_K` in y2_stage2.py) | Rookie odds from his team's game 4 (2+ games played); the in-season Year 2–3 number takes over at game 4 (TE game 8) | When the page switches from pre-draft odds to in-season odds | No reason recorded for 4, or for TE's 8 | No source → R15 |
 | N26 | Thin flag (y2_model.py) | 2–5 games played: odds shown but flagged thin, no season-end tier | Marks odds built on few games | Docstring: past Round 1–2 WRs with 2–5 games score 1–2%, and 0 of 4 hit 12+, too few to call | Reason on record |
 | N27 | Season-end tiers (`TIERS`, y2_model.py) | A 50%+, B 25–50%, C 10–25%, D under 10% | The letter tier shown after a rookie season | Set Dec 4 2026 with the model (ff478f5). No reason recorded for the cut points. | No source → R16 |
@@ -219,6 +219,56 @@ Added early (Dec 13) because Lab 57 turned up a reproducibility gap; the rest of
 | N59 | Base weights (`UTIL_W`) | RB: 1.6999 + 0.03253 snap% + 6.84395 rush share + 12.65552 target share + 0.15887 air-yard share + 0.33757 PPG. WR: 0.6621, 0.03233, 13.87153, 21.65826, −1.26954, 0.33745. TE: 0.4853, 0.0296, 27.69977, 22.58976, 7.82827, 0.17684 | The five-input forecast of next-4-games PPR PPG behind Role Fcst, "≈ PPG", and the Weekly Report's role score (v1, last 3 games) | An offline ridge fit, Dec 4 (commit 23da4d0): 2016–2025 rolling 4-game windows, per the index.html comment. The fitting script isn't in the repo. scripts/backtests/role_forecast_blend.py refits the same recipe on the repo's windows and comes close but not equal: RB intercept 1.95 vs 1.70, air-yard weight −0.04 vs +0.16, the rest within a few percent (Lab 57 plan). | Fitted, not reproducible → R33 |
 | N60 | Blend (`UTIL_W2`) | RB a 0.4047, b 0.6311, c −0.1918, top 20.75; WR 0.2547, 0.7902, −0.3386, 18.24; TE 0.3579, 0.7084, −0.341, 15.05 | Forecast = c + a × v1(last 4 games) + b × v1(season to date); top = the 99th-percentile forecast, the 100 on the 0–100 scale | Least squares on all 2016–2025 windows, given N59 (scripts/backtests/role_forecast_v2/final_blend.py). Reproduces exactly (Lab 57 step 0). | Fitted and reproduced |
 
+## Rookie tabs (`scripts/refresh/refresh_rookies.py`)
+
+The Rookie WR / RB / TE tabs, their tags, hit odds and comps, plus bf.json (backfield share) and signals.json (Scout).
+Most of these were set in the Nov 2026 rookie-tab work. Its record is a past chat (Nov 25, the rookie usage-model
+handoff); the tabs' own "How to use" panels repeat the results.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N61 | Usage scores | WR 2.2 × targets + catches + 0.12 × yards + 0.5 × TDs (per game played, Weeks 1–4 / 1–8); RB carries + 2.5 × targets (per team game, Games 1–4 / 1–8 / last 4); TE targets + 10 × snap share (Games 1–8 / season) | The tabs' usage column, tiers of usage, and the hit odds' main input | WR: held out by class, a refit of the weights (including an ElasticNet) did worse. TE ×10: AUC flat from 5 to 30. RB 2.5: what counts as a game was tested; where the 2.5 came from isn't recorded. (Nov 25 past chat; N24.) | WR / TE results on record; RB 2.5 no source → R34 |
+| N62 | Hit marks and tiers | Hit 12+ PPG (WR / RB PPR, TE at 1.5 a catch); elite WR 14+, RB 15+, TE 17+ (TE shades 12 / 14 / 17); best completed season with 8+ games; the owner's Hit Rates sheet overrides | Row colors, the "hit" target, n12 / n15 counts | The owner's Hit Rates sheet tiers (the owner: the sheet is the source of truth) | Owner's setting |
+| N63 | BUY tag (WR only) | Usage 15+, 2+ games, PPG under 10 and at least 0.875 below the expected 0.477 × usage − 0.26 (Weeks 1–4); Weeks 1–8: 4+ games, expected 0.47 × usage − 0.146, 0.64 below | The BUY tag; Scout's "buy" signal | The expected-PPG lines are fits of PPG on usage. Result: 13 of 21 past BUYs hit, against about 7 expected at the same PPG. RB and TE have no BUY: high usage with low points didn't predict hits for RBs, and TE has too few hits. The 15 / 10 / 0.875 / 0.64 cuts weren't compared with others on record. | Result on record → R35 |
+| N64 | MISSED TIME tag | Drafted and played 2 or fewer of his team's first 4 games (Weeks 1–8: 4 or fewer of 7+); RB counts games with a touch | The MISSED tag; Scout's "missed" signal | Results: Round 1–3 WRs like this hit 5 of 35; RBs 47% 12+ vs 74%; TEs 0 of 13 vs 49%. The code applies it to every drafted rookie, not only Rounds 1–3. | Result on record (scope differs from the test) → R35 |
+| N65 | JUMPED tag (Year 2) | Rookie usage under → Year 2 Games 1–4 usage at or above: WR 15 → 15, RB 14 → 20, TE 6 → 9 | The Year 2 tag; Scout's "jump" signal | Results (2015–2023 classes): WR 31% (15 of 48) vs 7% stayed low; RB 79% (11 of 14) vs 11%; TE 33% (5 of 15) vs 5%. RISING / FADING were dropped Nov 2026. Cut points not compared on record. | Result on record → R35 |
+| N66 | Hit odds (`add_odds`) | Logistic on usage and log(pick), per position and window; ridge 0.001, 50 Newton steps; 2+ games; 30+ training players; shown 1–99%. WR / RB target: a 12+ season in Years 1–3, trained on classes with three finished seasons ("Model B"); TE: 12+ in any year ("Model A"); elite odds = a 1-input logistic on the 12+ score | The % chance on each unsettled rookie, Scout's odds | Model B vs A: walk-forward 2019–23, Brier / AUC a wash, odds-vs-ladder clashes 13 → 1; elite rescale best Brier / log loss in every WR / RB window (code comments). Undrafted = pick 262 (P16). | Tested |
+| N67 | Comps | The 5 nearest settled players from other classes with 2+ games, by √(2 × z(usage)² + z(log pick)²) | Each row's comparable players | Usage counted twice as much as pick; no reason recorded (the Nov tabs showed 3) | No source → R36 |
+| N68 | Classes and backfield share | Classes 2015 on (FIRST); bf.json lists backs with 3%+ of their team's RB work (carries + 2.5 × targets) over its last 4 games | Which classes the tabs and odds use; which backs appear on handcuff / stash cards | 2015: the first class in the rookie dataset; snap counts reach back to 2013, so 2013–2014 may be usable (house rule 5). The 3% floor is display only. | 2015 no stated reason → R37; 3% display |
+
+## Rookie pick odds (`scripts/build_pick_odds.py`)
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N69 | Classes | NFL draft classes 2015–2023 | Which players the Hit / Starter / Bust table counts | The window the November superflex table used. NOTES F7: Gemini's recount proposes 2011–2023 (1,030 players against 714), noting that QB and TE seasons scored differently before 2011. That reason isn't one house rule 5 lists, so it's the owner's call, pending. | Owner's call pending (F7) |
+| N70 | Marks | Hit = the site's marks (QB 20+ at 6-point TDs, WR 14+, RB 15+, TE 12+ at 1.5 a catch); Starter only = QB 16+, WR / RB 12+, TE 10+; best completed season with 8+ games | What Hit, Starter and Bust mean | Hit: patch 113 (Dec 11, Fable R31-01; the owner chose "rebuild on site marks"). QB Starter 16+ in both formats: the owner, Dec 10. TE Starter 10+: no reason recorded. | Owner's settings; TE 10 no source → R38 |
+| N71 | Draft order and groups | RBs moved up 18 picks; 1QB: QBs moved down by the shift (tried 0–96) that puts about one QB per class in a 12-team 1st round; groups 1–4, 5–8, 9–12, 13–18, 19–24, 25–36, 37–48, 49+; later groups pooled so odds never rise | Stands in for rookie ADP (none exists historically), and the table's rows | RB 18: the stated reason is that fantasy drafts take Round 2 RBs in the 1st; how 18 was picked isn't recorded. The QB shift is chosen from the data by the stated rule, and the report lists the others tried. Groups: no reason recorded. Pooling: a stated rule (odds can't rise later). | RB 18 and groups no source → R39; QB shift rule on record |
+
+## WR next-year odds (`scripts/age/next_year_wr.py`)
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N72 | The WR formula | Logistic (L2, C 1) on this season's PPG, age on Sep 1, last season's PPG and a no-last-season flag; a 12+ PPG season (8+ games) followed by another; base seasons from 2011 | The card's next-year odds for WRs without a SELL badge | Fable's Dec 11 lab picked the form in advance and tested it three ways against the age table: each season held out, walk-forward, and fit 2015–2024 tested on 2011–2014. It was the only WR form to beat the table in all three (log loss 0.627 → 0.593, AUC 0.63 → 0.73). RB and TE keep the table. | Tested |
+
+## Signal log, market backtest, class snapshot (`scripts/log_signals.py`, `scripts/backtest_market.py`, `scripts/snapshot_class.py`)
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N73 | Copies of the page's rules | SELL ages (RB 27 / 28; WR 29 below the median, 31; TE 31 / 32 below the median); CHEAP / PRICEY (Weeks 5–8; rank gap of at least max(3, 20% of the pool) and a value gap of at least max(500, 15% of his KTC)) | The daily log records what the site flags | These are copies; the rules live in index.html and are documented with the page code (still to do). SELL rules are the owner's call. | See the page-code section (to do) |
+| N74 | Market backtest defaults | Seasons 2020–2025; the 500 value floor; 1,000 resamples, seed 7; 40+ training players, 6+ per class | The CHEAP / PRICEY backtest | 2020: KTC value history starts there (a data limit, house rule 5). The 500 mirrors the site. | Data limit; mirror |
+
+## Data refreshes and their safety checks
+
+update-ktc.mjs, update-fc.mjs, fetch-fc-cache.mjs, check_outputs.py, crawl_trades.py, snapshot_class.py,
+fetch_nflverse.py, make-handoff.mjs. build_buckets.py, build_matrix.py, build_context.py, export_bucket_stats.py and
+check_names.py set no numbers of their own: they read the owner's Hit Rates sheet (column positions only).
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N75 | FantasyCalc league size | Every league uses FantasyCalc's 12-team values (fetch-fc-cache.mjs) | The FC half of every value for leagues of any size | NOTES ("League size"): FC's 8 / 10 / 14-team values differ from 12-team by a median of about 0.6–1% (at most about 3% in the top 150), and 16-team is identical | Reason on record |
+| N76 | Refresh guards | KTC: 300+ players, 250+ with both values, top value 5,000+, depth for 30+ teams, 40+ draft picks; value history kept 120 days. FC: 200+ rows, top 5,000+. Outputs may not shrink more than 15% (check_outputs MAX_DROP). Class snapshot: 100+ prospects, 300+ KTC players | Stops a broken download from overwriting good data | Safety floors, set below normal sizes (comments at each line) | Guard |
+| N77 | Trade crawl budget | Up to 3,000 leagues, 300 new a run, 30 sampled, 5 calls a second, 25 minutes; leagues of 8–32 teams | How much of Sleeper the trade log reads | Sleeper's rate limit (under 1,000 calls a minute) and the job's time limit (code comments). League sizes: the site's range. | Guard |
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
@@ -240,7 +290,7 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R11 | Top-down power (N16) | Only if the top-down step ever ships |
 | R12 | Lines stand-in (N17) | Window length and home edge against posted lines, 2016–2025 |
 | R13 | Year 2–3 fit strength, WR / RB / TE (N22) | 0.1 / 0.3 / 1.0 held out by class, as stage 2 did |
-| R14 | TE usage weight (N24) | Snap share weights against the fit's own choice, held out by class |
+| R14 | TE usage weight (N24) | Closed Dec 13: the Nov 25 rookie-tab work compared weights 5-30 (AUC flat); re-test only if the Year 2-3 TE fit changes |
 | R15 | When odds start (N25) | Games 2–8 as the switch point: log loss of the in-season number against the pre-draft one at each |
 | R16 | Season-end tiers (N27) | Write down what each tier means (calibrated "said vs did" bands), then set the cuts from that |
 | R17 | Projected PPG alpha (N30) | A small grid, held out by class, scored on the miss in best Year 2–3 PPG |
@@ -260,3 +310,9 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R31 | RB fade and TE cut values (N54–N55) | A hard cut against the 90–120 fade; 250 / 258 / 265 lbs and 18 / 22 / 26% caps |
 | R32 | B2S settings (N57) | Alpha 0.3 / 1 / 3 and the 7-game rule, each class held out |
 | R33 | Role Forecast base weights (N59) | January, with J17: refit them in one script in the repo, then confirm on 2026 that the refit matches or beats the Dec 4 weights |
+| R34 | RB usage weight (N61) | Targets at 1.5 / 2 / 2.5 / 3 carries, held out by class, as the WR and TE weights were |
+| R35 | Rookie tag cuts (N63–N65) | BUY's 15 / 10 / 0.875, MISSED's 2-of-4 and its round scope, JUMPED's cut points: hit rates around each cut, held out by class |
+| R36 | Comps weighting (N67) | Usage weight 1 / 2 / 3 against pick, judged by how well comps' outcomes track the player's |
+| R37 | Rookie classes from 2013 (N68) | Rebuild with the 2013–2014 classes once their stats files exist; re-run the tabs' tests on the longer window |
+| R38 | Pick-odds TE Starter mark (N70) | Write down why TE Starter is 10+ (other tables use 12+ for a TE "safe" season), or move it to 12+ with the owner |
+| R39 | Pick-odds RB shift and groups (N71) | RB shifts of 0–30 picks against the few seasons of real rookie ADP that can be found; groups by equal counts against the current cuts |

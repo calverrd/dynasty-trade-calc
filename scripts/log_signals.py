@@ -228,6 +228,7 @@ def main():
         i = len([a for a in cfg["ages"] if age_s >= a])
         kk, nn = (cfg["top"] if p["ppg"] >= cfg["med"] else cfg["bot"])[i]
         flag = None
+# copies of index.html sellInfo(): NUMBERS.md N73 (SELL rules are the owner's call)
         if pos == "RB":
             flag = "SELL NOW" if age >= 28 else "SELL WINDOW" if age >= 27 else None
         elif pos == "WR":

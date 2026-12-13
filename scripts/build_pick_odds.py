@@ -36,6 +36,7 @@ import pandas as pd
 
 RAW, OUT = sys.argv[1], sys.argv[2]
 REPORT = sys.argv[3] if len(sys.argv) > 3 else None
+# classes (NUMBERS.md N69: window is the owner's call, F7), marks (N70: TE Starter 10 no source, R38), RB shift and groups (N71, R39)
 CLASSES = range(2015, 2024)
 GROUPS = [(1, 4), (5, 8), (9, 12), (13, 18), (19, 24), (25, 36), (37, 48), (49, 9999)]
 HIT = {"QB": 20, "WR": 14, "RB": 15, "TE": 12}      # the site's Hit marks (TEs at 1.5 a catch, QBs at 6-point TDs)

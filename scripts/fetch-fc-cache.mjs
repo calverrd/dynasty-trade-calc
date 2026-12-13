@@ -21,6 +21,7 @@ const BASE = process.env.FC_BASE || "https://api.fantasycalc.com/values/current"
 const DIR = process.env.FC_DIR || "data/fc";
 const DELAY_MS = Number(process.env.FC_DELAY_MS ?? 750);
 const MIN_PLAYERS = 200;
+// every league size uses the 12-team values below: NUMBERS.md N75 (other sizes differ by about 1%)
 const QBS = [[1, "1qb"], [2, "sf"]];
 const PPRS = [[0, "ppr0"], [0.5, "ppr05"], [1, "ppr1"]];
 const TEPS = [["none", "none"], ["te+", "tep1"], ["te++", "tep2"]];

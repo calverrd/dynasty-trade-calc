@@ -23,6 +23,7 @@ const NAMES = "data/sleeper-names.json";
 const CHART = "data/depth-chart.json";
 const DRAFT_OUT = "draft_latest.json";
 const DRAFT_CSV = "https://github.com/nflverse/nflverse-data/releases/download/draft_picks/draft_picks.csv";
+// refresh guards and the history length: NUMBERS.md N76
 const HISTORY_DAYS = 120;
 const MIN_PLAYERS = 300;
 const MIN_VALUED = 250;      // players with both a superflex and a 1QB value (a renamed value field reads as all zeros)

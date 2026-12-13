@@ -95,6 +95,7 @@ def main():
     pm = float(B.prev.mean())
     X = B[cols].astype(float).fillna({"prev": pm})
     mu, sd = X.mean(), X.std() + 1e-9
+# the formula and its test: NUMBERS.md N72
     m = LogisticRegression(C=1.0, max_iter=3000).fit((X - mu) / sd, B.y)
     b = m.coef_[0] / sd.values
     M = {"intercept": round(float(m.intercept_[0] - (b * mu.values).sum()), 4), **{c: round(float(v), 4) for c, v in zip(cols, b)},
