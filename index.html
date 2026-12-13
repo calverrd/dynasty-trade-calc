@@ -2797,6 +2797,11 @@
       if (!(rawA > 0) || !(rawB > 0) || !(s > 0) || !(s < 1)) return { rawA, rawB, vaA: 0, vaB: 0, effA: rawA, effB: rawB, gapPct: rawA > 0 || rawB > 0 ? Math.abs(rawA - rawB) / Math.max(rawA, rawB, 1) * 100 : 0, gradeA: M.effA, gradeB: M.effB };
       let vaA = 0, vaB = 0;
       if (s * (rawA + rawB) > rawA) vaA = s * rawB / (1 - s) - rawA; else vaB = (1 - s) * rawA / s - rawB;
+      // (Dec 13, Gemini audit pass 2) on a near-total blowout s / (1 − s) runs away (a side with 99% of the grading read
+      // +75,000). When the addition would more than double the side it goes to, the two raw totals are split by the
+      // share instead: one side up, the other down, totals still exactly at the graded share (a cap could have shown the
+      // totals pointing the other way from the verdict). NUMBERS.md N99. Ordinary trades never reach this.
+      if (vaA > rawA || vaB > rawB) { const T = rawA + rawB; vaA = s * T - rawA; vaB = (1 - s) * T - rawB; }
       return { rawA, rawB, vaA, vaB, effA: rawA + vaA, effB: rawB + vaB, gapPct: M.gapPct, gradeA: M.effA, gradeB: M.effB };
     }
     // Blend = each source's SHARE of the trade, mixed by the blend weight: shareA = w·sA(KTC) + (1−w)·sA(FC).
@@ -5798,9 +5803,10 @@
       document.getElementById('totA').textContent = fmt(totA);
       // (Dec 10 audit R16-01) Blend at ×0.00: what's left is the two markets' shares mixed, not a value adjustment
       const mixOnly = st.src === 'blend' && !st.adjAuto && Number(st.adj) === 0, vaLbl = mixOnly ? 'source mix' : 'value adj.';
-      document.getElementById('rawA').textContent = ev.vaA >= 1 ? `Raw ${fmt(rawA)} · +${fmt(ev.vaA)} ${vaLbl}` : `Raw: ${fmt(rawA)}`;
+      const vaTxt = (raw, va) => Math.abs(va) >= 1 ? `Raw ${fmt(raw)} · ${va > 0 ? '+' : '−'}${fmt(Math.abs(va))} ${vaLbl}` : `Raw: ${fmt(raw)}`;   // − only on a blowout (blendOnRows)
+      document.getElementById('rawA').textContent = vaTxt(rawA, ev.vaA);
       document.getElementById('totB').textContent = fmt(totB);
-      document.getElementById('rawB').textContent = ev.vaB >= 1 ? `Raw ${fmt(rawB)} · +${fmt(ev.vaB)} ${vaLbl}` : `Raw: ${fmt(rawB)}`;
+      document.getElementById('rawB').textContent = vaTxt(rawB, ev.vaB);
 
       const hl = document.getElementById('verdictHeadline');
       const vs = document.getElementById('verdictSrc');
@@ -5855,7 +5861,7 @@
       const fA = sideFacts(st.A), fB = sideFacts(st.B);
       const factTxt = (f) => `${f.avgAge ? `avg age ${f.avgAge.toFixed(1)}` : 'no players'}${f.picks ? ` · ${f.picks} pick${f.picks > 1 ? 's' : ''}` : ''} · est. in 2 yrs <strong>${fmt(f.in2)}</strong> (${f.now ? `${f.in2 >= f.now ? '+' : '−'}${Math.abs((f.in2 / f.now - 1) * 100).toFixed(0)}%` : '—'})`;
       const adjWhy = st.src === 'blend' ? (!st.adjAuto && Number(st.adj) === 0 ? 'from grading on KTC and FantasyCalc separately and mixing their shares (no value adjustment at ×0.00)' : 'value adjustment from grading on KTC and FantasyCalc separately, mostly for the best single piece') : 'value adjustment for the stronger single piece';
-      det.innerHTML = `${esc(nA)} sends <strong>${fmt(totA)}</strong>${ev.vaA >= 1 ? ` (raw ${fmt(rawA)} + ${fmt(ev.vaA)} ${adjWhy})` : ''} · ${esc(nB)} sends <strong>${fmt(totB)}</strong>${ev.vaB >= 1 ? ` (raw ${fmt(rawB)} + ${fmt(ev.vaB)} ${adjWhy})` : ''} · Fair within ±${st.fair}%
+      det.innerHTML = `${esc(nA)} sends <strong>${fmt(totA)}</strong>${Math.abs(ev.vaA) >= 1 ? ` (raw ${fmt(rawA)} ${ev.vaA > 0 ? '+' : '−'} ${fmt(Math.abs(ev.vaA))} ${adjWhy})` : ''} · ${esc(nB)} sends <strong>${fmt(totB)}</strong>${Math.abs(ev.vaB) >= 1 ? ` (raw ${fmt(rawB)} ${ev.vaB > 0 ? '+' : '−'} ${fmt(Math.abs(ev.vaB))} ${adjWhy})` : ''} · Fair within ±${st.fair}%
         <div class="mt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px]">
           <div><strong>Quick facts — ${esc(nA)} sends:</strong> ${factTxt(fA)}</div>
           <div><strong>${esc(nB)} sends:</strong> ${factTxt(fB)}</div>

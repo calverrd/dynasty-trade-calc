@@ -314,6 +314,7 @@ check_names.py set no numbers of their own: they read the owner's Hit Rates shee
 | N96 | Trade Finder search budget | 150 card checks and the top 20 assets a side per team (one-team mode 400 and 30) | How many trades the Finder tries before ranking | A run-time budget (code comment). The young-core goal scores on the models' own odds as percentiles (youngScore, pickYoungScore), so it adds no weights of its own. | Budget |
 | N97 | Scout's filters | Injury fill-ins: Out / Doubtful / IR / PUP / suspended starters (Questionable skipped), the next healthy player on the depth chart; byes from Sleeper's schedule | Which players Scout lists | Status rules taken from Sleeper's injury report and depth charts (code comments), not tuned numbers | Data rules |
 | N98 | The other pages | report.html shows the Weekly Report (N35–N46); prospects.html the prospect models (N47–N58); the rookie tabs their rules (N61–N68); bucket-explorer.html the owner's Hit Rates sheet | Display | The numbers are documented at those rows | See those rows |
+| N99 | Blend blowout display (`blendOnRows`) | 1× (the Blend addition may at most double the side it goes to) | Past it, the two sides' raw totals are split by the graded share (one side up, one down) instead of adding to one side; display only, the % and verdict don't change | Dec 13, Gemini audit pass 2: on a 98% trade the addition read +38,223 against a 29,449 side. 1× is where the addition overtakes the side's own value; chosen, not tested (a display rule) | Display |
 
 
 ## Rework list
