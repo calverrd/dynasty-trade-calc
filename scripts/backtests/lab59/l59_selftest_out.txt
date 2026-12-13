@@ -1,0 +1,36 @@
+LAB 59 (J8). index.html sha256 3c6f8d3c58b404ee. SELF-TEST on made-up seasons (not evidence).
+Model: the page's own code (po_core.mjs), the same Win Now for every team, 3000 seeded seasons, as of Week 3 to the second-to-last regular-season week; baseline: every team at the league mean.
+STEP 0 (b): custom division rules on the final standings reproduce Sleeper's playoff field in 1 of 1 seasons, bye teams in 1 of 1, round-1 pairings in 1 of 1.
+STEP 0 (c): division rules 1 league-seasons / 132 team-weeks; no divisions 1 league-seasons / 132 team-weeks; divisions, no custom rule 1 league-seasons / 132 team-weeks; rule mismatch 0 league-seasons / 0 team-weeks
+
+PARITY: no-division seasons 2023-2025: 1 league-seasons (Dec 10: 6), pooled playoff skill -2.1% (Dec 10: +15.0%; tolerance 0.5 points) -> different season count: compare counts only
+
+division rules (1 league-seasons, 132 team-weeks)
+  playoffs equal-season Brier 0.1325 vs records only 0.1438, skill +7.9%, beat it in 1 of 1 | pooled 0.1325 vs 0.1438, skill +7.9% | raw-PPG fallback, pooled skill +8.7%
+  bye      equal-season Brier 0.0000 vs records only 0.0000, skill n/a (nothing to score), beat it in 0 of 1 | pooled 0.0000 vs 0.0000, skill n/a (nothing to score) | raw-PPG fallback, pooled skill n/a (nothing to score)
+  title    equal-season Brier 0.0746 vs records only 0.0727, skill -2.5%, beat it in 0 of 1 | pooled 0.0746 vs 0.0727, skill -2.5% | raw-PPG fallback, pooled skill -6.6%
+  playoffs by games left: 1-3 left 0.0310 vs 0.0383 (36); 4-7 left 0.1042 vs 0.1302 (48); 8-11 left 0.2370 vs 0.2366 (48)
+  playoffs calibration, said -> happened: 0% -> 0% (11), 12% -> 25% (8), 30% -> 44% (18), 51% -> 55% (11), 72% -> 53% (17), 89% -> 85% (27), 99% -> 100% (40)
+
+no divisions (1 league-seasons, 132 team-weeks)
+  playoffs equal-season Brier 0.2065 vs records only 0.2023, skill -2.1%, beat it in 0 of 1 | pooled 0.2065 vs 0.2023, skill -2.1% | raw-PPG fallback, pooled skill -8.3%
+  bye      equal-season Brier 0.0880 vs records only 0.0842, skill -4.5%, beat it in 0 of 1 | pooled 0.0880 vs 0.0842, skill -4.5% | raw-PPG fallback, pooled skill -13.3%
+  title    equal-season Brier 0.0746 vs records only 0.0712, skill -4.7%, beat it in 0 of 1 | pooled 0.0746 vs 0.0712, skill -4.7% | raw-PPG fallback, pooled skill -11.0%
+  playoffs by games left: 1-3 left 0.0498 vs 0.0546 (36); 4-7 left 0.1896 vs 0.1978 (48); 8-11 left 0.3409 vs 0.3175 (48)
+  playoffs calibration, said -> happened: 1% -> 0% (29), 14% -> 30% (10), 30% -> 79% (14), 48% -> 59% (17), 69% -> 58% (24), 88% -> 68% (22), 99% -> 81% (16)
+
+divisions, no custom rule (1 league-seasons, 132 team-weeks)
+  playoffs equal-season Brier 0.2059 vs records only 0.2026, skill -1.7%, beat it in 0 of 1 | pooled 0.2059 vs 0.2026, skill -1.7% | raw-PPG fallback, pooled skill -7.9%
+  bye      equal-season Brier 0.1828 vs records only 0.1768, skill -3.4%, beat it in 0 of 1 | pooled 0.1828 vs 0.1768, skill -3.4% | raw-PPG fallback, pooled skill -9.2%
+  title    equal-season Brier 0.0748 vs records only 0.0715, skill -4.6%, beat it in 0 of 1 | pooled 0.0748 vs 0.0715, skill -4.6% | raw-PPG fallback, pooled skill -10.5%
+  playoffs by games left: 1-3 left 0.0491 vs 0.0544 (36); 4-7 left 0.1908 vs 0.1994 (48); 8-11 left 0.3387 vs 0.3168 (48)
+  playoffs calibration, said -> happened: 1% -> 0% (28), 13% -> 27% (11), 30% -> 77% (13), 48% -> 61% (18), 69% -> 58% (24), 88% -> 68% (22), 99% -> 81% (16)
+
+all (3 league-seasons, 396 team-weeks)
+  playoffs equal-season Brier 0.1817 vs records only 0.1829, skill +0.7%, beat it in 1 of 3 | pooled 0.1817 vs 0.1829, skill +0.7% | raw-PPG fallback, pooled skill -3.7%
+  bye      equal-season Brier 0.0903 vs records only 0.0870, skill -3.7%, beat it in 0 of 3 | pooled 0.0903 vs 0.0870, skill -3.7% | raw-PPG fallback, pooled skill -10.5%
+  title    equal-season Brier 0.0747 vs records only 0.0718, skill -3.9%, beat it in 0 of 3 | pooled 0.0747 vs 0.0718, skill -3.9% | raw-PPG fallback, pooled skill -9.4%
+  playoffs by games left: 1-3 left 0.0433 vs 0.0491 (108); 4-7 left 0.1615 vs 0.1758 (144); 8-11 left 0.3056 vs 0.2903 (144)
+  playoffs calibration, said -> happened: 1% -> 0% (68), 13% -> 28% (29), 30% -> 64% (45), 49% -> 59% (46), 70% -> 57% (65), 88% -> 75% (71), 99% -> 92% (72)
+
+PART B: Sleeper's default division rule (winners first, then record > PF > higher PA) on final standings, leagues with 2+ divisions and no custom rule: field 1 of 1, byes 1 of 1, round-1 pairings 1 of 1

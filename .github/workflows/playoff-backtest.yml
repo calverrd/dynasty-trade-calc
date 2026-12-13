@@ -1,10 +1,18 @@
 name: Backtest playoff odds
 
-# Manual only. Runs scripts/backtests/playoff_odds/playoff_odds_backtest.py on the built-in leagues' past seasons
-# (their previous_league_id chains on Sleeper) and prints pooled Brier scores in this log. Commits nothing; prints no
-# league ids, league names or team names.
+# Manual only. Runs on the built-in leagues' past seasons (their previous_league_id chains on Sleeper) and prints pooled
+# Brier scores in this log. Commits nothing; prints no league ids, league names or team names.
+#   lab59 (default): scripts/backtests/lab59/l59.mjs, the page's own playoff code (po_core.mjs) with its division rules,
+#                    plus the Part B check of Sleeper's default division rule (plan: lab59_plan_playoff_divisions.txt)
+#   dec10:           scripts/backtests/playoff_odds/playoff_odds_backtest.py, the Dec 10 Python port
 on:
   workflow_dispatch:
+    inputs:
+      lab:
+        description: "Which backtest"
+        type: choice
+        options: [lab59, dec10]
+        default: lab59
 
 permissions:
   contents: read
@@ -18,8 +26,15 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: pip install numpy
+      - if: inputs.lab == 'dec10'
+        run: pip install numpy
+      - if: inputs.lab == 'lab59'
+        uses: actions/setup-node@v6
+        with:
+          node-version: "22"
       - name: Run the backtest
+        env:
+          LAB: ${{ inputs.lab }}
         run: |
           IDS=$(python3 - <<'PY'
           import re
@@ -29,4 +44,8 @@ jobs:
           print(" ".join(re.findall(r"id: '(\d{10,})'", block)))
           PY
           )
-          python3 scripts/backtests/playoff_odds/playoff_odds_backtest.py $IDS
+          if [ "$LAB" = "dec10" ]; then
+            python3 scripts/backtests/playoff_odds/playoff_odds_backtest.py $IDS
+          else
+            node scripts/backtests/lab59/l59.mjs $IDS
+          fi
