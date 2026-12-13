@@ -1,0 +1,37 @@
+LAB 55 PLAN: DOES THE USAGE SCORE (ROLE FORECAST) BEAT xFP/G, AND DOES xFP MAKE IT BETTER? Written Sat Dec 12 2026,
+8:51pm Central, before any run. Repo main 67e5456.
+
+ALREADY SEEN: nothing on this question. The Role Forecast's own tests compared it with PPG alone and with its last-4-games
+version; the Weekly Report notes compare an xFP-based "Expect next" with the raw role forecast on flagged movers only.
+
+QUESTION. The Role Forecast (usage score) forecasts PPR PPG over the next 4 games from snap share, rush share, target share,
+air-yard share and PPR points per game, over his last 4 games and his season to date, blended. Expected fantasy points
+per game (xFP/G) is shown beside it on the Stats tab. (1) Which forecasts the next 4 games better? (2) Does adding xFP/G
+as a sixth input improve the Role Forecast?
+
+ROWS. Exactly scripts/backtests/role_forecast_blend.py's windows: every RB / WR / TE season with 8+ games, each game from
+his 4th to his 5th-last as the "now" game; target = PPR PPG over his next 4 games.
+WINDOW. Seasons 2016-2025, every season the site's stats files hold (they start in 2016, and xFP and the shares come
+from them; 2026 is unfinished). Counts printed.
+
+MODELS (fit as the shipped one: ridge alpha 1 on standardized inputs over the last 4 games, the same ridge applied to the
+season to date, the two combined by least squares; each season held out in turn)
+  RF   the five shipped inputs (role_forecast_blend.py's "blend": the shipped Role Forecast v2)
+  X    xFP/G alone, same structure (last 4 and season, blended)
+  RFX  the five inputs plus xFP/G (six)
+  Also reported: raw xFP/G and raw PPG season to date, unfitted (what the Stats tab prints).
+
+GRADING. Mean absolute miss (PPG) of next-4 PPR PPG; gain = miss(RF) - miss(other), positive = the other is closer.
+  Question 1 (RF against X): reported, not a ship decision: the gain with a 90% range from 5,000 season resamples and the
+  seasons better, per position.
+  Question 2 (RFX, the only candidate to change anything). PASS per position if all of:
+    - held out by season: gain > 0 with the 5th percentile of 5,000 season resamples above zero (one challenger);
+    - better in at least 7 of 10 seasons, and better in both halves (2016-2020, 2021-2025);
+    - fit on earlier seasons only (as role_forecast_blend.py does, from the first season with 500+ training windows):
+      gain > 0.
+  A pass is a January candidate (model changes wait for the season to end). Nothing ships from this run.
+
+STEP 0 (stops on a mismatch): role_forecast_blend.py, unchanged, prints the shipped v2 misses (RB 3.39 vs 3.44, WR 3.16
+vs 3.24, TE 2.45 vs 2.50, held out by season); the lab's own RF reproduces those exactly.
+
+One pass. No input or setting changes after the run.
