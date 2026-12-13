@@ -4,7 +4,8 @@
 1. Every file REDACTIONS.json lists (sha256_of_originals) is in the zip.
 2. Every file FOR_GEMINI.md names in backticks is in the zip (a partial path like `lab61/PLAN.md` matches the end of a
    path; a pattern like `*_out.txt` must match at least one file).
-3. Nothing identifying is in any file:
+3. No compiled files (__pycache__, .pyc): a review zip holds sources only.
+4. Nothing identifying is in any file:
    - built in: real-looking 17-20 digit ids and trade codes ("h" + 15 hex). Placeholders pass: 8 then 18 digits (the
      bundle builder's) and ids starting 9000000 (made-up fixture and self-test leagues).
    - from --terms: the names that must not appear (league names, usernames, outside analysts). That list is kept
@@ -36,6 +37,8 @@ else:
     for f in sorted(named):
         hit = any(fnmatch.fnmatch(n, f) or fnmatch.fnmatch(n, "*/" + f) for n in files) if "*" in f else any(n == f or n.endswith("/" + f) for n in files)
         if not hit: fails.append(f"named in FOR_GEMINI.md but not in the zip: {f}")
+for n in files:
+    if "__pycache__/" in n or n.endswith(".pyc"): fails.append(f"compiled file in the zip: {n}")
 IDS = re.compile(r"\b\d{17,20}\b|\bh[0-9a-f]{15}\b")
 NAMES = re.compile("|".join(f"(?:{t})" for t in terms), re.I)
 for n in files:

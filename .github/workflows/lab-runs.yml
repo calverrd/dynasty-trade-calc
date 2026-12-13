@@ -59,6 +59,7 @@ jobs:
           TRADE_RATE: "8"          # 480 calls a minute; Sleeper asks for under 1,000
           LAB62_LEAGUES: "600"     # PLAN.md Part B
           LAB62_SEED: "62"
+          PYTHONUNBUFFERED: "1"         # print the fetch plan as it happens, not when the step ends
           LAB62_BUDGET_MINUTES: "45"   # fetch_leagues.py stops before any call if calls / rate is over this (timeout-minutes is 60)
         run: |
           test -s .trade-state/leagues.json || { echo "The crawler's league list wasn't restored; no test."; exit 1; }

@@ -94,7 +94,7 @@ else console.log(`  -> keep 25: ${label}'s difference interval isn't below 0 for
 if (SELF) {   // the self-test's own checks (CLAUDE.md rule 4)
   const injected = doc.leagues.filter(l => !l.ok).length, fails = [];
   if (partial !== injected || counted + short + partial !== doc.leagues.length) fails.push(`flagged leagues: ${injected} injected, ${partial} left out`);
-  for (const [key, r] of Object.entries(res)) if (new Set(r.pooled.map(x => x.toFixed(6))).size < 3) fails.push(`${key}: the pulls barely change the score`);
+  for (const [key, r] of Object.entries(res)) if (new Set(r.pooled.map(x => x.toFixed(6))).size < PULLS.length) fails.push(`${key}: some pulls give the same score`);   // all 8 must differ (Gemini's note)
   console.log(fails.length ? `SELFTEST FAILED: ${fails.join('; ')}` : `SELFTEST checks: the ${injected} flagged leagues were left out; every pull changes the score.`);
   if (fails.length) process.exit(1);
 }

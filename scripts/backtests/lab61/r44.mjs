@@ -32,13 +32,15 @@ function archFor(variant) {   // variant: { line: 'c58', to: 0.55 } or null (shi
 // each line ±3 points, except the 50% line's move down: no record lands in 47-50% (third amendment), so 44% (4-5 after 9 games)
 const VARIANTS = [null, { line: 'c58', to: 0.55 }, { line: 'c58', to: 0.61 }, { line: 'c50', to: 0.44 }, { line: 'c50', to: 0.53 },
   { line: 'r36', to: 0.33 }, { line: 'r36', to: 0.39 }, { line: 'r42', to: 0.39 }, { line: 'r42', to: 0.45 }];
-// Every move must be able to change a label: some win% a team can have after one of the graded weeks (W of N games, or
-// of 2N results with median games; ties aside) must lie between the shipped line and the moved one (CLAUDE.md rule 4)
-const reachable = v => { const from = LINES[v.line][1], lo = Math.min(from, v.to), hi = Math.max(from, v.to), ge = v.line[0] === 'c', out = [];
-  for (const N of CHECKS) for (const G of [N, 2 * N]) for (let w = 0; w <= G; w++) { const wp = w / G; if (ge ? (wp >= lo && wp < hi) : (wp > lo && wp <= hi)) out.push(`${w}/${G}`); }
+// Every move must be able to change a label: some win% a team can have after one of the graded weeks must lie between the
+// shipped line and the moved one, ties aside (CLAUDE.md rule 4). Checked apart for leagues without median games (W of N games)
+// and with them (W of 2N results), so a move that only one kind of league can trigger fails too (Gemini's note).
+const reachable = (v, perWeek) => { const from = LINES[v.line][1], lo = Math.min(from, v.to), hi = Math.max(from, v.to), ge = v.line[0] === 'c', out = [];
+  for (const N of CHECKS) { const G = perWeek * N; for (let w = 0; w <= G; w++) { const wp = w / G; if (ge ? (wp >= lo && wp < hi) : (wp > lo && wp <= hi)) out.push(`${w}/${G}`); } }
   return out; };
 const vName = v => v ? `${v.line[0] === 'c' ? 'Contender' : 'Rebuild'} ${Math.round(LINES[v.line][1] * 100)}% -> ${Math.round(v.to * 100)}%` : 'shipped';
-{ const dead = VARIANTS.filter(v => v && !reachable(v).length); if (dead.length) { console.log(`Grid check FAILED: no possible win% between the lines for ${dead.map(v => vName(v)).join(', ')}.`); process.exit(1); } }
+{ const dead = VARIANTS.filter(v => v && (!reachable(v, 1).length || !reachable(v, 2).length));
+  if (dead.length) { console.log(`Grid check FAILED: no possible win% between the lines, in leagues without median games or with them, for ${dead.map(v => vName(v)).join(', ')}.`); process.exit(1); } }
 
 // ---------------------------------------------------------------- data
 let get, valuesAt;
