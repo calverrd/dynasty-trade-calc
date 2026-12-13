@@ -46,9 +46,9 @@ URL = {
 GAMES_URL = f"{REL}/schedules/games.csv"
 IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
 POS = ["QB", "RB", "WR", "TE"]
-FIRST_TRAIN = 2020
+FIRST_TRAIN = 2020   # NUMBERS.md N1: no reason on record (rework R1)
 # POS_PRIOR stands in for last season's PPG when a player has none (rookies, a lost season); baseline_ppr pulls
-# toward it. Hand-set Dec 4 2026 with this builder, never fit or tested: PRIORS.md P1, descriptive check in
+# toward it. Hand-set Dec 4 2026 with this builder, never fit or tested: NUMBERS.md P1, descriptive check in
 # scripts/backtests/priors_check/. The .fillna(8.0) below is never reached (only these four positions are kept).
 POS_PRIOR = {"QB": 15.5, "RB": 8.5, "WR": 8.5, "TE": 6.5}
 BLEND = {"QB": 0.6, "RB": 0.25, "WR": 0.3, "TE": 0.45}   # our share of the blend (rest = Sleeper), fit on 2025
@@ -158,6 +158,7 @@ def main():
     s["fut"] = 0
 
     # target-week rows: everyone who played in the last 4 weeks for a team that still plays this week
+    # (the 4 weeks: NUMBERS.md N3, no reason on record, rework R3)
     recent = s[(s.season == cur) & (s.week >= wk - 4)].sort_values("week").groupby("player_id").tail(1)
     if wk <= 2:   # early season: last season's players too
         prev = s[s.season == cur - 1].sort_values("week").groupby("player_id").tail(1)
@@ -224,6 +225,7 @@ def main():
     for c in ["ppr", "xfp", "targets", "target_share", "carries", "carry_share", "attempts", "air_yards", "wopr",
               "qb6", "snap", "ay_share"]:
         sh = g[c].shift(1)
+        # window lengths (last 3 / 4, season, recency half-life 4, career last 6): NUMBERS.md N2, never compared (R2)
         df[f"{c}_l4"] = sh.groupby(key).transform(lambda x: x.rolling(4, min_periods=1).mean())
         df[f"{c}_std"] = sh.groupby(key).transform(lambda x: x.expanding(min_periods=1).mean())
         df[f"{c}_l3"] = sh.groupby(key).transform(lambda x: x.rolling(3, min_periods=1).mean())
@@ -234,7 +236,7 @@ def main():
     df["last_ppr"] = g["ppr"].shift(1)
     prior = df.position.map(POS_PRIOR).fillna(8.0)
     anchor = df.prior_yr_ppr.fillna(prior)
-    w = df.games_played_std / (df.games_played_std + 4.0)   # 4 games of weight: hand-set, not tested (PRIORS.md P2)
+    w = df.games_played_std / (df.games_played_std + 4.0)   # 4 games of weight: hand-set, not tested (NUMBERS.md P2)
     df["baseline_ppr"] = w * df.ppr_std.fillna(anchor) + (1 - w) * anchor
 
     # opponent points allowed to the position, before this week (shrunk)
@@ -246,7 +248,7 @@ def main():
     ow["n"] = og.cumcount() + 1
     ow["cum"] = og["raw"].cumsum()
     # edge known going into the NEXT game: cum through this week / (n + 4); carried forward by merge_asof
-    # (the 4: hand-set, not tested; PRIORS.md P3)
+    # (the 4: hand-set, not tested; NUMBERS.md P3)
     ow["sched_edge"] = ow.cum / (ow.n + 4.0)
     q = df[["season", "week", "opp", "position"]].drop_duplicates().dropna()
     q = q.sort_values("week")
@@ -305,6 +307,7 @@ def main():
     train = df[(df.fut == 0) & played & df.implied_team_total.notna() & (df.season >= FIRST_TRAIN)]
     test = df[(df.fut == 1) & df.implied_team_total.notna()].copy()
 
+    # fit settings and the 50/50 average: NUMBERS.md N5 (bigger boosting and boosting alone were tried; the rest wasn't, R4)
     def fit(tr, te, feats, y):
         r = make_pipeline(SimpleImputer(strategy="median"), StandardScaler(), Ridge(alpha=50.0))
         h = HistGradientBoostingRegressor(max_depth=4, learning_rate=0.04, max_iter=300, min_samples_leaf=40,

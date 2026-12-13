@@ -84,7 +84,7 @@ def lines_index(lines):
     for g in posted:
         hi = (g["tot"] + g["sp"]) / 2; ai = g["tot"] - hi
         per.setdefault(g["h"], []).append((hi, ai)); per.setdefault(g["a"], []).append((ai, hi))
-    last = {t: L[-6:] for t, L in per.items()}
+    last = {t: L[-6:] for t, L in per.items()}   # last 6 lines, +0.8 home, 22.5 fallback: NUMBERS.md N17 (R12)
     allv = [x[0] for L in last.values() for x in L]
     lgi = sum(allv) / len(allv) if allv else 22.5
     off = {t: sum(x[0] for x in L) / len(L) - lgi for t, L in last.items()}

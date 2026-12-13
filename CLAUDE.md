@@ -53,13 +53,16 @@ Every rule here exists because something went wrong without it.
 - Walk-forward views start once enough earlier seasons exist to train on; the plan says where they start.
 - Every plan and printout states its window and its count of seasons and players.
 
-### 6. Document Every Prior
-- Owner (Dec 12 2026): "Make sure our GitHub priors include documentation."
-- A prior is a hand-set number that a model starts from, falls back on, or pulls a thin-sample estimate toward. Each
-  one gets a comment at the line that sets it and a row in PRIORS.md: value, what it does, where it came from, and
-  what is on record. Both go in the same commit as the prior.
-- "Hand-set, not tested" is an acceptable entry; a missing entry is not. Never guess a source: if git history and the
-  labs don't show one, say so.
+### 6. Document Every Hand-Set Number
+- Owner (Dec 12 2026): "Make sure our GitHub priors include documentation." / "Everything should be documented.
+  Otherwise we are guessing." / "If it doesn't, we need to figure out why things were chosen otherwise we will need to
+  rework numbers."
+- A hand-set number is any number someone chose that changes a projection, odds, value, flag, tier, sort or grade:
+  priors, cutoffs, tier lines, weights, thresholds, season windows, fit settings. Each one gets a comment at the line
+  that sets it and a row in NUMBERS.md: value, what it does, where it came from, and what is on record. Both go in the
+  same commit as the number.
+- "No source" is an acceptable entry; a missing entry is not. Never guess a source: if git history, the labs, NOTES
+  and past chats don't show one, say so, and the number goes on the rework list (tested in the next model window).
 
 ## Commit attribution
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>

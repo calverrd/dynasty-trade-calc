@@ -152,7 +152,7 @@ def current_class(season, names):
 def main():
     ds = pd.read_csv(P("data", "predraft_dataset.csv"))
     w = ds[(ds.pos == "WR") & ds.pick.notna()].copy()   # drafted WRs only (no undrafted WR 2011-2024 ever had a 14+ season)
-    w["eb"] = (w.breakout_age.fillna(21.5) <= 20.0).astype(float)   # no breakout age = not early (PRIORS.md P17)
+    w["eb"] = (w.breakout_age.fillna(21.5) <= 20.0).astype(float)   # no breakout age = not early (NUMBERS.md P17)
     w.loc[w.breakout_age >= 23.9, "breakout_age"] = np.nan   # 24.0 = no breakout season found
     w["st"], w["bd"] = "", None
     board = json.load(open(P("data", "wr-board.json")))

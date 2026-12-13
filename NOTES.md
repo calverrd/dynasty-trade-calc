@@ -5,7 +5,7 @@ Last updated: Nov 25, 2026 (afternoon).
 
 > This repo is **public**. Keep league strategy, trade plans and notes about other managers out of it. Those live in the owner's private doc.
 
-> **Priors:** every hand-set prior (a number a model starts from, falls back on or pulls toward) is listed in `PRIORS.md` with its source (CLAUDE.md rule 6).
+> **Hand-set numbers:** every number someone chose (priors, cutoffs, tiers, weights, thresholds, season windows) is listed in `NUMBERS.md` with its source, or marked as having none and put on the rework list (CLAUDE.md rule 6).
 
 ---
 
@@ -421,7 +421,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     next week's projection, key shares) and name labels thinned on phones. Team-colored dots, no player photos, and none
     of the outside chart's score names. Waits for the final Role Forecast (Gemini's usage-score workshop and the
     last-season PPG call), then a mockup for the owner, then the build.
-  - J16. Hand-set priors (PRIORS.md, Dec 12): test P1–P9 against values fit only from earlier seasons. P1–P3 (weekly
+  - J16. The rework list at the end of NUMBERS.md (Dec 12: P1–P9 and R1–R12 so far; it grows as the register
+    covers more files). Hand-set priors: test P1–P9 against values fit only from earlier seasons. P1–P3 (weekly
     projections, including QB 15.5) in the walk-forward backtest behind scripts/proj/README.md's 2022–2025 table, run in
     GitHub Actions because it needs the xFP and injury files; P4–P5 in the Year 2–3 stage 2 frame, held out by draft
     class; P6–P7 on the real head-to-head games the Bessel check used. P8–P9 act only before games are played. Plan and

@@ -1,0 +1,154 @@
+# Hand-set numbers register
+
+Every number someone chose that changes a projection, odds, value, flag, tier, sort or grade: priors, cutoffs, tier
+lines, weights, thresholds, season windows and fit settings. Each row gives the value, where it lives, what it does,
+where it came from, and its status. Owner (Dec 12 2026): "Everything should be documented. Otherwise we are guessing."
+Rule: CLAUDE.md rule 6.
+
+Status key:
+- **Tested**: a backtest on file compared it with other values, or measured it from data.
+- **Result on record**: the rule it belongs to was backtested, but this number itself wasn't compared with others.
+- **Reason on record**: a written reason (a data fact, a definition, the owner's call), no test.
+- **No source**: nothing in git history, the labs, NOTES or past chats says why. It goes on the rework list
+  (R-numbers at the end), tested in the next model window. Model changes wait for January (house rule: none during
+  the fantasy playoffs).
+
+Not listed: Sleeper scoring rules (0.04 a passing yard, 6 a TD and so on), plumbing (timeouts, retries, rounding,
+column positions), and coefficients a fit produced (their lab records them). A fit's season window and settings are
+listed, because someone chose those.
+
+## Progress
+
+| Area | Files | Status |
+|---|---|---|
+| Priors everywhere | builders and index.html | Done Dec 12 (P1–P17) |
+| Weekly projections, Streamers, scorecards, D/ST and K logs | scripts/proj/ (6 files) | Done Dec 12 (N1–N18) |
+| Year 2–3 odds | scripts/y2/ | Next |
+| Weekly Report, finish ranges, starter odds | scripts/report/ | To do |
+| Pre-draft models | scripts/predraft/ | To do |
+| Rookie tabs, pick odds, buckets, stats, signals, trades, age | scripts/refresh/, scripts/*.py, scripts/age/, scripts/trades/ | To do |
+| Page model code | index.html, report.html, prospects.html, rookie trackers | To do |
+
+## Priors (P1–P17)
+
+A prior is a hand-set number a model starts from, falls back on, or pulls a thin-sample estimate toward. Of the 17:
+P1–P9 are hand-set and never tested; P10 was set from one league's fit; P11–P13 are backtested results whose weights
+weren't compared; P14 was tuned; P15 is the owner's setting (excluded from audits by the owner); P16–P17 are coding
+conventions for missing data. P1–P9 are on the rework list.
+
+### Weekly projections (`scripts/proj/build_proj.py`)
+
+| # | Prior | Value | What it does | Source | On record |
+|---|---|---|---|---|---|
+| P1 | `POS_PRIOR` | QB 15.5, RB 8.5, WR 8.5, TE 6.5 (8.0 for any other position) | Stands in for last season's PPG when a player has none (rookies, a lost season). `baseline_ppr` pulls his PPG so far this season toward it, and in his first game the baseline is the prior itself. `baseline_ppr` is one of the model's 45 inputs. The 8.0 is never reached, because the builder keeps only these four positions. | Hand-set Dec 4 2026 when the builder was written (commit a806db4). | Never fit or tested. See the descriptive check below. |
+| P2 | Baseline pull | 4 games | `baseline_ppr` = w × PPG so far + (1 − w) × (last season's PPG, else P1), w = games / (games + 4) | Hand-set Dec 4 2026 | The README's "Shrunk season average" row grades this baseline on its own. The weight of 4 was not compared with other weights. |
+| P3 | Schedule-edge pull | 4 games, toward 0 | `sched_edge` = the opponent's points allowed to the position above league average, divided by (games + 4) | Hand-set Dec 4 2026 | Not tested inside the model. Schedule Edge's own lab (`scripts/backtests/schedule_edge_lab.py`) tried 2, 4 and 6 games on the page's rating and kept the rating unshrunk. |
+
+**Descriptive check of P1** (`scripts/backtests/priors_check/`, run Dec 12 2026 22:59 CT). This describes the data and
+is not a test: it has no pass rule. Mean PPR per player-week, using the builder's played rule:
+
+| 2020–2025 (6 seasons, 31,468 player-weeks) | Prior | All weeks | No last season | That player's first game |
+|---|---|---|---|---|
+| QB | 15.5 | 13.83 | 10.15 (618 weeks, 102 players) | 4.96 |
+| RB | 8.5 | 8.73 | 6.93 | 4.31 |
+| WR | 8.5 | 8.45 | 6.62 | 4.65 |
+| TE | 6.5 | 6.20 | 5.24 | 3.16 |
+
+The 2000–2025 printout (26 seasons) shows the same pattern. The QB prior sits above every QB group shown. QBs with no
+last season averaged 14.58 in weeks with 20+ pass attempts and 2.26 in weeks with fewer. The RB, WR and TE priors sit
+near the all-player averages, 1.3–1.9 points above their no-last-season groups.
+
+What the check can't settle: the model has 44 other inputs, and its boosting half can partly learn around a constant.
+Whether P1 costs accuracy is a walk-forward test with the priors fit only from earlier seasons (J16). That test needs
+the xFP and injury files, which this workspace can't download. A GitHub Actions run can download them.
+
+### Year 2–3 live odds (`scripts/y2/y2_stage2.py`)
+
+| # | Prior | Value | What it does | Source | On record |
+|---|---|---|---|---|---|
+| P4 | `PRIOR_G` | 3 games | The `sp` input = (points so far + 3 × last season's PPG) / (games + 3) | Hand-set in the stage 2 lab (`scripts/backtests/y2_stage2/y2s2/model.py` fixes it at 3) | The fit strength C was compared at 0.1 / 0.3 / 1.0. Only one value of `PRIOR_G` was ever run. |
+| P5 | `SAT_PRIOR` | 12.0 PPG | QBs who sat as rookies have no last season, so 12 stands in for it in the 3-game pull | Hand-set (`scripts/backtests/y2_stage2/y2qb/s2.py`: "pulled toward 12 with 3 games of weight") | Not tested. The `sat` input lets the fit price sitters apart. |
+
+### Playoff odds (`index.html`, `playoffModel`)
+
+| # | Prior | Value | What it does | Source | On record |
+|---|---|---|---|---|---|
+| P6 | Win Now weight | 8 games | Team mean = w × PPG + (1 − w) × (league mean + slope × Win Now gap), w = G / (G + 8) | Hand-set Nov 24 2026 (commit 5a6be03) | The weight of 8 was not compared with other weights. The spread's Bessel correction was tested on 960 real games, but that test was not about this weight. |
+| P7 | Spread stand-in | 22 points | Weekly score spread used until there are more than 10 team-games beyond the number of teams | Hand-set Nov 24 2026 (commit 0884d9f) | Not tested. Used only in the first weeks. |
+| P8 | Mean stand-in | 110 points | League scoring mean before any week is scored | Hand-set Nov 24 2026 | Not tested. Used only before Week 1 is scored. |
+| P9 | Max-points terms | League mean × 1.15 before any games; noise 0.7 × spread | Max points per game, for leagues that give the 1.01 to the non-playoff team with the lowest Max PF | Hand-set Nov 24 2026 | Not tested. |
+| P10 | Win Now slope | Default 0.4, clamped to 0.3–0.5 | The share of scoring that moves with lineup value. It is refit per league once 3 weeks are scored. | The default and clamp were set around one 12-team league's fit (Nov 25: 47%, r = 0.90; NOTES §5) | The 0.3–0.5 bounds were not compared with other bounds. |
+
+### D/ST and K projections (`index.html`, `dstProjector`, `kProjector`)
+
+| # | Prior | Value | What it does | Source | On record |
+|---|---|---|---|---|---|
+| P11 | D/ST own pace | 16 games toward the league D/ST average | (points + 16 × average) / (games + 16) | Dec 1 2026 accuracy pass (commit 9661c2c) | Backtested on 3,788 team-games, 2016–2025: RMSE 6.13 → 5.67, ranking unchanged. The code doesn't record whether other weights were tried. |
+| P12 | D/ST opponent effect | 8 games toward 0 | PAE total / (games + 8) | Dec 1 2026, same pass | Same as P11. |
+| P13 | K pace | 8 games toward the league K average | (kicker points + 8 × average) / (games + 8) | Dec 4 2026 (commit 6c26284) | Fable's Dec 10 lab: 3.62 points a game missed vs 3.70 for the league average, on 4,311 kicker games 2016–2025. The code doesn't record whether other weights were tried. |
+
+### Scout usage value (`index.html`, `usageRedraft`)
+
+| # | Prior | Value | What it does | Source | On record |
+|---|---|---|---|---|---|
+| P14 | Small-sample discount | games / (games + 1) | Discounts xFP/G for players with few games when they have no redraft value | Dec 6 2026 (commit 3b1de9f) | Tuned on waiver-type players 2016–2024 and checked on 2025–2026 (code comment). |
+
+### Value adjustments (`index.html`, `ADJ_PRIOR`, `ADJ_SHRINK_N`)
+
+| # | Prior | Value | What it does | Source | On record |
+|---|---|---|---|---|---|
+| P15 | Auto adjustment start and pull | Start KTC ×1.00, Blend ×0.50, FC ×0.15. Moves uneven / (uneven + 25) of the way to the league's fit. Blend floor ×0.40, or ×0.50 when the league starts 8 or fewer. | Each source's starting stud adjustment before a league's own trades refit it | The reasoning is in the code comment above `ADJ_PRIOR`. The owner sets these. | The owner has excluded these from audits. They are listed here only so the register is complete. |
+
+### Prospect models (`scripts/predraft/`)
+
+| # | Prior | Value | What it does | Source | On record |
+|---|---|---|---|---|---|
+| P16 | Undrafted pick | 262 | `log_pick` for undrafted players (`build.py`), and the cap on projected picks (`rbte_model.py` `UNDRAFTED`, imported by `qb_model.py`) | Convention: 262 is the largest draft since 2000 (2003 and 2022; nflverse draft_picks) | A coding choice. It was not compared with other values. |
+| P17 | Missing breakout age / round | Breakout age 21.5 (`wr_model.py`), round 9 (`build.py` `early_rd`) | Missing means "not early". Any value over 20.0, or over Round 2, gives the same flag. | Convention | No effect beyond the flag. |
+
+## Weekly projections, Streamers and their grades (`scripts/proj/`)
+
+Covers build_proj.py, build_streamers.py, scorecard.py, stream_grade.py, kdst_log.py and build_lines.py (no hand-set
+numbers). Priors P1–P3 are above.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N1 | Training window (`FIRST_TRAIN`, build_proj.py) | 2020 on (2019 loaded only for last-season inputs) | The seasons the model is fit on | Set Dec 4 2026 with the builder (a806db4). No reason recorded. Fable's Dec 11 lab rebuilt the same training frame back to 2014, so the inputs reach further back. | No source → R1 |
+| N2 | Input windows (build_proj.py) | Last game, last 3, last 4, season, career last 6, recency half-life 4 games | The past-scoring and usage inputs | The README's v1 → v2 row: adding the usage, recency and injury inputs as a group cut the miss 4.74 → 4.72 (2022–2025). The window lengths weren't compared. | Result on record → R2 |
+| N3 | Who gets a projection (build_proj.py) | Played in the last 4 weeks; in Weeks 1–2 last season's players too | The pool projected each week | No reason recorded | No source → R3 |
+| N4 | Teammates out (build_proj.py) | Only teammates who played in the last 3 weeks count | Vacated target and carry shares | Code comment: tested, MAE −0.003, not significant | Tested |
+| N5 | Fit settings (build_proj.py) | Ridge alpha 50; boosting depth 4, rate 0.04, 300 rounds, min leaf 40, L2 5; the two averaged 50/50 | The model itself | README: bigger boosting did the same, boosting alone did worse. Alpha, leaf size and the 50/50 split weren't compared. | Result on record → R4 |
+| N6 | Blend weights (`BLEND`, build_proj.py) | QB 0.6, RB 0.25, WR 0.3, TE 0.45 (our share; the rest is Sleeper) | The number the page shows | Fit on 2025 (README). QB fit 0.8 on 2025 and 0.5 on 2026 weeks; 0.6 shipped between the two. | Tested |
+| N7 | Output floor (build_proj.py) | 9 projected players per team still to play | Stops a broken run from writing | Code comment (patch 106): a healthy run makes about 15 a team; 9 leaves room for a late-Sunday slate | Reason on record |
+| N8 | Streamers band (`BAND`, build_streamers.py) | Rank on the week's slate: QB 13–28, RB 25–45, WR 30–55, TE 10–20 | Who is listed | Dec 10 backtest, 2022–2025 (scripts/backtests/streamers/): 33% of listed players usable, 53–64% above the band, 7–19% below. The bounds weren't compared with other bounds. | Result on record → R5 |
+| N9 | Owned-% tiers (build_streamers.py) | 80+, 50–80, 20–50, under 20; D/ST listed under 80% | How the list is grouped; which D/STs are listed | The Streamers lab README: can't be backtested, there's no history of Sleeper's rostered %. No reason recorded for the cut points. The live log freezes owned %, so it can be tested later. | No source → R6 |
+| N10 | Backup floor (`CONT_FLOOR`, build_streamers.py) | Projected QB 10, RB 6, WR 7, TE 5; or 1.5 × that in xFP in 2+ games without the starter | The "If he sits" list | WR 5 → 7 from the lab: WR backups projected 5–7 were usable 15% of the time even with the starter out (202 cases). The QB, RB and TE floors, the 1.5× and the 2 games: no reason recorded. | WR tested; the rest no source → R7 |
+| N11 | Usable odds (`ODDS`, `Q_ODDS`, build_streamers.py) | Rate by third of the band; Questionable × 0.75 | Each card's "% usable" | Measured 2022–2025 (sbt_out.txt); held on the blend | Tested |
+| N12 | Reason thresholds (build_streamers.py) | Usage up: last-3 xFP 3+ over his season (5+ games). Matchup: top 8 in points allowed. Total: top 8 implied total. Legs: 4+ rushing points a game. Inside 10: 3+ carries over 3 weeks. | The reason keys on each card | Each reason was tested at its threshold (Dec 10, ours alone and on the blend). The thresholds weren't compared with others. | Result on record → R8 |
+| N13 | Usage line, retired (`USE_LINE`, build_streamers.py) | Last-3 xFP QB 17, RB 12, WR 11, TE 8 | Still frozen in each run's log; shown at no position since Dec 10 (added nothing beyond the blend) | No reason recorded for the lines | Retired; cleanup candidate |
+| N14 | Start/sit tiers (`TIERS`, scorecard.py; README) | QB 8–16, RB 15–36, WR 20–48, TE 6–16 | Which pairs the start/sit score grades | Set Dec 4 2026 (5bf117a). No reason recorded. | No source → R9 |
+| N15 | Usable start (`LINE`, stream_grade.py) | Finished QB1–12, RB1–24, WR1–36, TE1–12 that week | The Streamers grade | Set Dec 10 2026 (67eec7e). No reason recorded. | No source → R10 |
+| N16 | Top-down test (scorecard.py) | Power 0.5; fits from 2020 | Graded only; nothing on the page uses it | TD_A, TD_B, TD_K, TDG_K, TDG_KM were measured in Fable's lab. The 0.5 power and the 2020 start: no reason recorded. | Partly no source → R11, only if it ever ships |
+| N17 | Lines stand-in (kdst_log.py; the page's lines code does the same) | Each team's last 6 posted lines, +0.8 for home; 22.5 when the file has no lines at all | D/ST and K projections for games without a posted line | README: over 4-week windows (posted lines, then ratings) the D/ST ranking was 0.30 vs 0.23. The 6 games and the 0.8 weren't compared. | Result on record → R12 |
+| N18 | League-average scales (kdst_log.py, index.html) | D/ST 6.16, K 7.81 points a game | Rescale the D/ST and K fits to a league's scoring | Standard-scoring averages, 2016–2025 (page code comments) | Tested (measured) |
+
+## Rework list
+
+Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
+on every season the data supports (rule 5). Model changes ship in January.
+
+| R | Number | The test |
+|---|---|---|
+| P1–P9 | Hand-set priors | NOTES J16 |
+| R1 | Projection training window (N1) | Refit from the earliest season every input supports; walk-forward against the README's 2022–2025 table |
+| R2 | Projection input windows (N2) | A few window lengths, walk-forward, same table |
+| R3 | Projection pool (N3) | How many real starters the 4-week rule leaves out, and what a longer window costs |
+| R4 | Projection fit settings (N5) | Alpha and leaf size over a small grid; the ridge / boosting split by position |
+| R5 | Streamers band (N8) | Wider and narrower bands on 2022–2025: usable rate and list size |
+| R6 | Owned-% tiers (N9) | Once a season of live logs holds owned %: do the tiers separate usable rates? |
+| R7 | Backup floors (N10) | The WR floor's backtest, for QB, RB and TE, the 1.5× and the 2 games |
+| R8 | Reason thresholds (N12) | Each threshold against its neighbours, on the blend |
+| R9 | Start/sit tiers (N14) | Write down what the tiers stand for, then re-grade the README table on that definition |
+| R10 | Usable start (N15) | Same as R9 |
+| R11 | Top-down power (N16) | Only if the top-down step ever ships |
+| R12 | Lines stand-in (N17) | Window length and home edge against posted lines, 2016–2025 |

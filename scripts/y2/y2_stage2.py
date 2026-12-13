@@ -45,7 +45,7 @@ FIRST_K = {"WR": 4, "RB": 4, "TE": 8, "QB": 4}        # first team game at which
 POS = ("WR", "RB", "TE", "QB")
 SAT_PRIOR = 12.0   # QB sitters: the "last season" PPG for the 3-game pull (they have none)
 PRIOR_G = 3        # games of weight on last season's PPG in sp
-# Both hand-set in the stage 2 lab, the only values ever run (C was compared at 0.1 / 0.3 / 1.0): PRIORS.md P4-P5.
+# Both hand-set in the stage 2 lab, the only values ever run (C was compared at 0.1 / 0.3 / 1.0): NUMBERS.md P4-P5.
 FX = ["l0", "l0_t", "m", "cush", "avail", "t", "m_t", "cush_t", "avail_t", "y3", "clinch", "cl_m"]
 NX = ["l0", "l0_t", "sp", "avail", "t", "sp_t", "avail_t"]
 FXP = {p: FX + (["sat"] if p == "QB" else []) for p in POS}   # QB adds the sat flag (rookie-year sitters start from pre-draft odds)

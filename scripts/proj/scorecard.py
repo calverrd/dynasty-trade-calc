@@ -59,7 +59,7 @@ import numpy as np
 import pandas as pd
 
 RAW, DATA = sys.argv[1], sys.argv[2]
-TIERS = {"QB": (8, 16), "RB": (15, 36), "WR": (20, 48), "TE": (6, 16)}
+TIERS = {"QB": (8, 16), "RB": (15, 36), "WR": (20, 48), "TE": (6, 16)}   # NUMBERS.md N14: no reason on record (R9)
 OUT_ST = ("Out", "IR", "Sus", "PUP", "Suspended")
 TD_A, TD_B, TD_K, TD_POW = 25.7, 2.63, 0.854, 0.5   # top-down test (see the docstring)
 TDG_FIRST, TDG_K, TDG_KM = 2020, {"run": 1.0, "pass": 0.97}, {"run": 0.971, "pass": 0.957}   # top-down on the blend

@@ -33,7 +33,7 @@ from build_streamers import KEY_POS, odds_of  # noqa: E402  (the reason rule and
 
 RAW, DATA = sys.argv[1], sys.argv[2]
 ET = ZoneInfo("America/New_York")
-LINE = {"QB": 12, "RB": 24, "WR": 36, "TE": 12}
+LINE = {"QB": 12, "RB": 24, "WR": 36, "TE": 12}   # NUMBERS.md N15: no reason on record (R10)
 
 
 def kickoffs(games, season, week):

@@ -50,9 +50,9 @@ from datetime import datetime, timezone
 from decimal import Decimal, ROUND_HALF_UP
 
 RAW, DATA = (sys.argv[1:3] + [None, None])[:2]   # importable (stream_grade reads KEY_POS / odds_of); main() needs both
-BAND = {"QB": (13, 28), "RB": (25, 45), "WR": (30, 55), "TE": (10, 20)}
-USE_LINE = {"QB": 17.0, "RB": 12.0, "WR": 11.0, "TE": 8.0}
-CONT_FLOOR = {"QB": 10.0, "RB": 6.0, "WR": 7.0, "TE": 5.0}   # a backup is listed if he projects this much, or averaged 1.5x it in xFP in 2+ games without the starter
+BAND = {"QB": (13, 28), "RB": (25, 45), "WR": (30, 55), "TE": (10, 20)}   # NUMBERS.md N8: backtested as a band, bounds not compared (R5)
+USE_LINE = {"QB": 17.0, "RB": 12.0, "WR": 11.0, "TE": 8.0}   # NUMBERS.md N13: retired as a reason Dec 10; no source for the lines
+CONT_FLOOR = {"QB": 10.0, "RB": 6.0, "WR": 7.0, "TE": 5.0}   # NUMBERS.md N10 (WR tested; QB / RB / TE, 1.5x, 2 games: R7); a backup is listed if he projects this much, or averaged 1.5x it in xFP in 2+ games without the starter
 # WR 5 -> 7 (Fable R21-06: WR backups projected 5-7 were usable 15% of the time even with the starter out, 202 cases)
 # usable-start rate by slot of the band, 2022-2025 (Fable's sbt.py, which counts Questionable players who sat as misses;
 # the builder's bt_stream.py agrees within a point or two): (first rank, last rank, % usable)
@@ -99,6 +99,7 @@ def odds_of(pos, rk, st):
 def tier_of(own):
     if own is None:
         return "na"
+    # owned-% cut points 80 / 50 / 20: NUMBERS.md N9, no reason on record (R6)
     return "hi" if own >= 80 else "a" if own >= 50 else "b" if own >= 20 else "c"
 
 
