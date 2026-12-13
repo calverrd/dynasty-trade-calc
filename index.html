@@ -10352,6 +10352,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 13', 'Stats cards on phones: every stat box is colored again. Under "All" positions, the boxes that weren\'t columns in the All table (QB passing, WR and TE target and air-yard shares, receiving TDs) had no color scale and showed plain, and the PPG box showed white on the site. Pts is now colored by points per game, like the other totals are by their per-game rate.'],
       ['Dec 12', 'Stats go back to 1999 (the first season of nflverse\'s weekly stats): the Stats tab, player cards and Career views now cover players who retired before 2016. Older seasons are missing some columns at the source (routes before 2016, snap counts before 2012–13, targets 2003–2008, most air yards before 2009); those show "—", never 0, and there\'s no Role Forecast without snap counts. A card lists only the seasons the player played.'],
       ['Dec 12', 'Glass: an optional style with a frosted header, menus, sheets and player card, and a floating bottom bar on phones. Switch it with the Glass button in the header (desktop) or More → Glass (phones). It\'s off by default, and turning it off brings back the usual look exactly. Style only: every number and page stays the same.'],
       ['Dec 11', 'One number per prospect: a prospect model\'s odds now read the same on every page, rounded down (Prospects, Profile Buckets tables, Compare and the Draft Board had rounded to the nearest, so a player could read 8% in one place and 9% in another). A veteran under 8 games this season reads "under 8 games so far". The report card\'s weekly projections line says one weight was set after looking at 2026.'],
@@ -12469,7 +12470,8 @@
         if (k === 'split') return c.spTag(r) || '—';
         if (k === 'g') return String(a.g);
         return a[k] == null ? '—' : statsFmt(k, a[k]); };
-      const hot = (r, k) => (k === 'dxp' || k === 'split' || k === 'g' || k === 'val' ? '' : c.heat(r, k) || (k === 'pts' ? '' : c.heat(r, (k === 'cmpatt' ? 'att' : k) + '_pg')));
+      // Pts is colored by his points per game (the PPG box's color), like the other totals are by their per-game rate
+      const hot = (r, k) => (k === 'dxp' || k === 'split' || k === 'g' || k === 'val' ? '' : k === 'pts' ? c.heat(r, 'ppg') : c.heat(r, k) || c.heat(r, (k === 'cmpatt' ? 'att' : k) + '_pg'));
       cards.innerHTML = c.shown.map((r, i) => {
         const open = STV.open === r.pl.gid, ks = ST_SETS[ST_NL.col](r.pos, wk, c.hasRoutes);
         return `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039]">
@@ -12479,7 +12481,7 @@
               <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team || '')} · ${r.a.g} G${c.tagOwn(r)}${r.pid != null ? injMark(P[r.pid]) : ''}</div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
-              <div class="px-2 py-1 rounded-lg text-center ${cellBase}"${c.heat(r, 'ppg')}><div class="text-xs font-extrabold leading-tight tabular-nums">${statsFmt('ppg', r.a.ppg)}</div><div class="text-[9px] font-bold opacity-80">PPG</div></div>
+              <div class="px-2 py-1 rounded-lg text-center ${c.heat(r, 'ppg') ? '' : cellBase}"${c.heat(r, 'ppg')}><div class="text-xs font-extrabold leading-tight tabular-nums">${statsFmt('ppg', r.a.ppg)}</div><div class="text-[9px] font-bold opacity-80">PPG</div></div>
               <button type="button" data-statsopen="${esc(r.pl.gid)}" aria-expanded="${open}" class="min-w-[44px] min-h-[44px] px-2 rounded-xl ${cellBase} text-[11px] font-bold cursor-pointer">${open ? 'Log ▴' : 'Log ▾'}</button>
             </div>
           </div>
@@ -12581,7 +12583,11 @@
       const cols0 = [...(ST_COLS[STV.pos] || ST_COLS.ALL), ...((STV.pos === 'WR' || STV.pos === 'TE' || STV.pos === 'RB') ? (hasRoutes ? ST_ROUTE_COLS : ST_SNAP_COLS) : [])];
       const cols = [...(['RB', 'WR', 'TE'].includes(STV.pos) ? [['usage', 'Role Fcst · PPG', USAGE_TIP, 1]] : []), ...cols0.filter(c => c[0] === 'xfpg'), ...(STV.view !== 'week' ? [['dxp', '± xFP', ST_DXP_TIP]] : []), ...cols0.filter(c => c[0] !== 'xfpg')];   // Usage, xFP/G and ± xFP next to PPG
       const TOT = { car: 1, ry: 1, rtd: 1, tgt: 1, rec: 1, cy: 1, ctd: 1, td: 1, py: 1, ptd: 1, int: -1, cmpatt: 1 };
-      const heatKeys = ['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...(STATS_HEAT_TOTALS ? cols.filter(c => TOT[c[0]]).map(c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : [])];
+      // (Dec 13) the phone cards show each player's own position's boxes (QB passing, WR shares) whatever the position filter;
+      // under "All" those weren't table columns, so they had no color scale and showed plain. Scale every card box too.
+      const cardKeys = Object.keys(ST_SETS).flatMap(s => ['QB', 'RB', 'WR', 'TE'].flatMap(ps => ST_SETS[s](ps, STV.view === 'week', hasRoutes)))
+        .map(k => TOT[k] ? (k === 'cmpatt' ? 'att' : k) + '_pg' : ['dxp', 'split', 'g', 'val', 'pts'].includes(k) ? null : k).filter(Boolean);
+      const heatKeys = [...new Set(['ppg', ...cols.filter(c => c[3]).map(c => c[0]), ...(STATS_HEAT_TOTALS ? cols.filter(c => TOT[c[0]]).map(c => (c[0] === 'cmpatt' ? 'att' : c[0]) + '_pg') : []), ...cardKeys])];
       const qual = r => STV.view === 'week' ? r.a.snpp >= 20 : r.a.g >= 3;
       // which values get a color: EPA/G can be negative; 0 INTs is the best INT rate (for QBs who threw); else 0 = blank
       const heatOk = (r, k) => { const v = r.a[k]; return k === 'epag' ? Number.isFinite(v) && v !== 0 : k === 'int_pg' ? r.a.att > 0 && v >= 0 : v > 0; };

@@ -71,6 +71,20 @@ const ev = (page, s) => page.evaluate(x => window.__ev(x), s);
 // visible text of the tab: the hub itself, plus the embedded page when the tab is one (frames keep their text after
 // you leave their tab, so only the current tab's frame is read)
 const FRAME_OF = { trades: 'trades.html', draft: 'draft-board.html', buckets: 'bucket-explorer.html', report: 'report.html', pros: 'prospects.html', rookies: 'rookie-' };
+// (Dec 13) Heat colors must show. The offline Tailwind sheet sits in a CSS layer, so the page's own [data-heat] color always
+// beat it in OFFLINE runs, while the live CDN's classes aren't layered and a later bg-white won: the phone Stats cards'
+// PPG chips showed white on the site and colored here. liveOrder() appends plain copies of the background classes heat
+// cells sit on, as the CDN does; heatHidden() lists visible heat cells whose background isn't their color.
+async function liveOrder(page) {
+  await page.evaluate(() => { if (document.getElementById('live-order')) return; const s = document.createElement('style'); s.id = 'live-order';
+    s.textContent = '.bg-white{background-color:#fff}.bg-\\[\\#f6f7f9\\]{background-color:#f6f7f9}.bg-\\[\\#e9ecf0\\]{background-color:#e9ecf0}'; document.head.append(s); });
+}
+async function heatHidden(page) {
+  return page.evaluate(() => [...document.querySelectorAll('[data-heat]')].filter(e => e.offsetParent).filter(e => {
+    const cs = getComputedStyle(e), want = cs.getPropertyValue('--hc').replace(/\s/g, ''), got = cs.backgroundColor.replace(/\s/g, '');
+    return want && !got.includes(want); }).map(e => (e.textContent || '').trim().slice(0, 16)));
+}
+
 async function visibleText(page, tab) {
   const out = [];
   try { out.push(await page.evaluate(() => document.body ? document.body.innerText : '')); } catch (e) { /* */ }
@@ -103,12 +117,15 @@ try {
     // (patch 120, Fable R39-06) the scroll check needs the stylesheet: with Tailwind's CDN down every tab "scrolls"
     const styled = await page.evaluate(() => { const e = document.querySelector('.flex'); return !!e && getComputedStyle(e).display === 'flex'; });
     if (!styled) note(`styles at ${width}`, 'Tailwind did not load (CDN unreachable?), so the sideways-scroll check is skipped for this width');
+    await liveOrder(page);
     // every tab: page errors, sideways scroll on phones, style notes
     for (const t of TABS) {
       const before = errs.length;
       try { await ev(page, `switchTab(${JSON.stringify(t === 'rookies' ? 'rbs' : t)})`); } catch (e) { fail(`tab ${t} at ${width}`, 'switchTab threw: ' + String(e.message).slice(0, 160)); continue; }
       await page.waitForTimeout(t === 'calc' ? 800 : 2200);
       if (errs.length > before) fail(`page errors on ${t} at ${width}`, errs.slice(before, before + 3).join(' | '));
+      const hh = await heatHidden(page);
+      if (hh.length) fail(`heat colors hidden on ${t} at ${width}`, `${hh.length} colored cell(s) show another background, e.g. ${hh.slice(0, 3).join(', ')}`);
       if (width < 640 && styled) {
         const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         if (over > 2) fail(`sideways scroll on ${t} at ${width}`, `the page is ${over} px wider than the screen`);
@@ -354,6 +371,7 @@ try {
   for (const width of [1280, 390]) {
     const { page, errs } = await openSite(width, '?glass=1');
     const styled = await page.evaluate(() => { const e = document.querySelector('.flex'); return !!e && getComputedStyle(e).display === 'flex'; });
+    await liveOrder(page);
     const g = await page.evaluate(() => {
       const css = document.getElementById('glass-css');
       let rules = 0; try { rules = css && css.sheet ? css.sheet.cssRules.length : 0; } catch (e) { rules = -1; }
@@ -377,6 +395,8 @@ try {
       try { await ev(page, `switchTab(${JSON.stringify(t === 'rookies' ? 'rbs' : t)})`); } catch (e) { fail(`Glass: tab ${t} at ${width}`, 'switchTab threw: ' + String(e.message).slice(0, 160)); continue; }
       await page.waitForTimeout(t === 'calc' ? 800 : 2000);
       if (errs.length > before) fail(`Glass: page errors on ${t} at ${width}`, errs.slice(before, before + 3).join(' | '));
+      const gh = await heatHidden(page);
+      if (gh.length) fail(`Glass: heat colors hidden on ${t} at ${width}`, `${gh.length} colored cell(s) show another background, e.g. ${gh.slice(0, 3).join(', ')}`);
       if (width < 640 && styled) { const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (over > 2) fail(`Glass: sideways scroll on ${t} at ${width}`, `the page is ${over} px wider than the screen`); }
       // no blur or clipping on anything wrapping a sideways-scrolling table (pinned columns depend on it)
       const wrap = await page.evaluate(() => {

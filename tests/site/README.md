@@ -29,6 +29,13 @@ built Tailwind stylesheet).
 
 When a new bug is fixed, add a check for it here so it can't come back quietly.
 
+## Heat colors (Dec 13)
+
+Every tab, in both passes: each visible heat-colored cell (`[data-heat]`) must show its color. The offline Tailwind
+sheet sits in a CSS layer, so the page's own color always beat it in OFFLINE runs, while the live CDN's classes are
+unlayered and a later `bg-white` won (the phone Stats cards' PPG chips were white on the site). `liveOrder()` appends
+plain copies of the background classes heat cells sit on, as the CDN does, before the checks.
+
 ## Glass pass (Dec 13)
 
 After the default pass, `check_site.mjs` opens the site again with `?glass=1` (the opt-in Glass style) at 1280 and
