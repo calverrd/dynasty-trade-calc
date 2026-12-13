@@ -54,3 +54,45 @@ the data, the method and the pass rule for each, so each one runs as written.
 ## Order
 R42 first: its data is already local and it only needs a rebuild. Then R44: it needs a new Actions runner. R43 only
 gathers data from now on.
+
+## R44 amendment (filed Sun Dec 13 2026 4:56PM CT, before any R44 run or runner existed)
+Corrections to the R44 section above, made while writing its runner. Nothing has been labelled or graded yet.
+
+- **The thresholds were misstated.** "55 / 58 / 60% and 36 / 40%" isn't what the page does. `teamArchetype`
+  (NUMBERS.md N94):
+  - **Contender:** win% 58%+ after 4+ games, or 50%+ with a top-quarter lineup; before 4 games, a top-third lineup.
+  - **Rebuild:** win% 36% or less, or 42% or less with a bottom-35% lineup; before 4 games, a bottom-third lineup.
+  - **Retool:** the rest.
+  - **The grid, corrected:** each win% line ±3 points, one at a time: 58 → 55 / 61, 50 → 47 / 53, 36 → 33 / 39,
+    42 → 39 / 45. The lineup cuts are held.
+- **Two checkpoints a team-season, graded apart** (never pooled, so no team counts twice):
+  - **Week 1:** before any games, so the lineup-only rules. Roster from the Week 1 matchups. Reported only: the grid
+    doesn't touch these rules.
+  - **After Week 4:** the win% rules. Record from Weeks 1–4, with median-game results where the league uses them (as
+    the page counts them). Roster from the Week 5 matchups. The pass rule applies here.
+- **The lineup measure:** the page uses FantasyCalc redraft values once they're loaded, and dynasty starting value
+  before that. History has no redraft values, so the runner uses the page's dynasty path:
+  - **Values:** DynastyProcess values (`value_1qb` / `value_2qb` by the league's format), from the last snapshot on
+    or before Sep 7 (Week 1) or Oct 8 (Week 5) of the season.
+  - **Ids:** mapped through DynastyProcess's `db_playerids` (`sleeper_id` → `fantasypros_id`).
+  - **Lineups:** the page's own `solveLineup` and `teamArchetype`, read verbatim from index.html, on the league's
+    starting slots as the page reads them (`fetchSleeperLeagueMeta`'s `validSlots`).
+- **The window (house rule 5):** every finished season the owner's league chains reach (`previous_league_id`), not
+  just 2023–2025. DynastyProcess's history starts Apr 2019, so 2019 at the earliest. 2026 isn't finished, so it's out.
+  The printout states the seasons and counts found.
+- **Where it runs:** Actions clones github.com/dynastyprocess/data itself (public, file history only), instead of
+  uploading the local clone.
+- **"Right", defined:**
+  - **Finish:** the regular-season standing (wins, then points for; median games included where the league uses
+    them). Top half = rank ≤ teams / 2.
+  - **Rebuild's "value rising":** the team's share of its league's total roster value (DynastyProcess; every
+    rostered player; picks aren't in matchups, so not counted). Week 5 next season against Week 5 this season, same
+    roster id. A team with no next season is left out of that half and counted. Each half of the Rebuild rule
+    (bottom half, value rising) is also reported on its own.
+  - **Retool:** not graded; counts reported.
+- **A coverage rule, added** (a stricter line always looks more right): a variant must also label at least 80% as many
+  team-seasons as the shipped line. The rest of the pass rule is unchanged: 5+ points better on the pooled seasons,
+  the difference's 95% interval above 0 (bootstrap by team-season, 2,000 resamples), 60+ labelled team-seasons.
+- **Also reported:** the same interval bootstrapped by league-season. Teams in one league-season share one standings
+  table, so by team-season is too narrow; with only one or two dozen league-seasons, it's a rough check.
+- **Output:** pooled numbers only (public Actions log). No league id, name, team, user or per-league row.
