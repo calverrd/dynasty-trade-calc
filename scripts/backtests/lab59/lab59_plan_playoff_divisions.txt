@@ -1,0 +1,119 @@
+LAB 59 PLAN: PLAYOFF ODDS IN DIVISION LEAGUES (J8). Filed Sun Dec 13 2026, 8:02am Central, before any run. Repo
+main 745fdb7. Spec: NOTES J8 and the owner's go-ahead (Dec 13). A 7:55am outline went to Gemini; its review is folded in
+and listed at the bottom. No historical league data had been read.
+
+WHY. The Dec 10 backtest (scripts/backtests/playoff_odds/) found +15.0% Brier skill over records alone for playoffs in
+6 seasons without divisions, but -1.3% in 4 seasons with divisions. Its port seeded the top teams overall and left out
+the division quotas and fixed bracket the page applies (LEAGUE_RULES). po_core.mjs now runs the page's own code and
+matches the page exactly (po_core_step0_out.txt).
+
+ALREADY SEEN:
+  - the Dec 10 table (all of it);
+  - po_core's step 0 on the made-up league;
+  - Sleeper's documented rule for leagues with divisions: division winners make the playoffs automatically, the top
+    seeds go to division winners (in a 4-division league the top 4; in a 6-team playoff the byes go to the two best
+    division winners), and ties are broken Record > Points For > higher Points Against;
+  - in the page, LEAGUE_RULES lists four league ids (two seasons each of the two built-in custom-rule leagues). Any
+    other league or season is seeded by overall record (wins, then points for).
+  - From reading the code: with no lineup values, the page's model uses each team's raw PPG (mu = PPG so far). The
+    Dec 10 port instead pulled each team toward the league mean, with weight G / (G + 8). Giving every team the same
+    Win Now value reproduces the Dec 10 form inside the page's own code: ptsPerWn x 0 drops out, and mu = w x PPG +
+    (1 - w) x mean.
+
+PART A: GRADE THE PAGE'S OWN MODEL (a measurement, not a change).
+  DATA. Every finished season ("complete" status, with a winners bracket) reached by following each built-in
+  league's previous_league_id chain (house rule 5; the workflow reads the ids from index.html's DEFAULT_LEAGUES, as
+  the Dec 10 workflow does). For each season, from Sleeper's API: league settings, rosters (settings.division), every
+  regular-season week's matchups, and the winners bracket.
+  NETWORK AND PRIVACY. The workspace can't reach Sleeper, so this runs in GitHub Actions ("Backtest playoff odds",
+  lab59 option). The log is public, so it prints pooled numbers only: no league id, name, team, season-by-league row,
+  or per-league count. Nothing is committed by the run.
+  RULES BY SEASON. A league's LEAGUE_RULES entry applies to every season in its chain (LEAGUE_RULES is keyed by
+  specific season ids, so older seasons would otherwise get none), and only when that season's rosters report
+  divisions, as in the page. Step 0(b) checks each such season against Sleeper's actual bracket.
+    - Seasons where the rule doesn't reproduce Sleeper's actual playoff field are graded in their own "rule
+      mismatch" group and counted, never dropped. Possible causes: the league's rules changed, a commissioner's
+      manual seeding override, or re-seeding.
+  MODEL. po_core (the page's own code) with that rule. Every team gets the same Win Now value (the Dec 10 form; see
+  above). 3,000 seeded seasons. As of every week G from 3 through the second-to-last regular-season week
+  (playoff_week_start - 2, per season, so at least one regular-season game is left), with records rebuilt by the
+  page's rebuildRecords.
+    - Printed only: the page's no-lineup fallback (Win Now all 0, mu = raw PPG).
+  BASELINE. Records only: the same seeded seasons with every team scoring the league mean (po_core's sim).
+  OUTCOMES (as Dec 10, from the winners bracket):
+    - made the playoffs = the teams in round 1, plus round-2 teams that didn't play round 1;
+    - bye = those round-2-only teams;
+    - champion = the winner of the final (the last round's match for 1st place).
+  MEASURES. Brier = mean over team-weeks of (odds - outcome)^2; skill = 1 - model / baseline. For playoffs, bye and
+  title, by group (division rules applied / no divisions / rule mismatch / all):
+    - headline: Brier per league-season, then the mean over league-seasons (each counts equally);
+    - printed beside it: the team-week-pooled figures (the Dec 10 statistic);
+    - league-seasons where the model beats the baseline;
+    - by games left (1-3, 4-7, 8-11);
+    - calibration bins for playoffs;
+    - counts of league-seasons and team-weeks.
+  PARITY CHECK, BEFORE READING ANYTHING ELSE. On the no-division seasons from 2023-2025 (Dec 10 had 6, +15.0% pooled
+  playoff skill), the pooled playoff skill must be within 0.5 skill points of +15.0%. Both runs use the same seasons,
+  the same model form and similar draw counts, so the only gap expected is simulation noise. A bigger gap gets traced
+  to a code or setting difference (median game, week cutoff, seeding ties) before the rest is read. If the run
+  reaches a different number of those seasons than Dec 10, it says so and the check compares only the count.
+  READ-OUT. If the division-rule group's skill is positive and in line with the rest, J8's gap came from the Dec 10
+  port, not the page; How it works' playoff-odds line gets the fair numbers in January (wording only). If it is still
+  negative, division-specific model work gets its own plan.
+
+PART B: SLEEPER'S DEFAULT DIVISION RULE (a candidate change, January).
+  Applies to leagues whose settings show 2 or more divisions (Number(settings.divisions) >= 2) and that have no
+  LEAGUE_RULES entry in their chain.
+  Rule:
+    - each division's winner (by record > PF > higher PA within the division) makes the playoffs and is seeded first;
+    - the division winners are ordered by record > PF > higher PA;
+    - the remaining spots go by record > PF > higher PA;
+    - byes go to the top seeds.
+  Also: higher PA becomes the last tiebreaker everywhere (the page uses record, then PF).
+  Median-game wins count in the record when league_average_match is on, as they do in the page.
+  CHECK (a matter of fact, not a fit), on every reachable finished season of such a league, from final standings:
+    - the playoff field;
+    - the bye teams;
+    - the round-1 pairings (unordered pairs);
+    - in fixed-bracket leagues (no re-seeding, playoff_seed_type 0), the round-2 feeder links (t1_from / t2_from).
+  Exact seed numbers 1-6 are not asserted: Sleeper's bracket doesn't state them, and the m / t1 / t2 order hasn't been
+  verified. A mismatch may be a commissioner's manual seeding, which Sleeper allows; mismatches are counted.
+  If no such season is reachable, Part B can't be checked on real brackets. It would then ship only as a correctness
+  fix matching Sleeper's documented rule, and the page would say so.
+  PASS FOR SHIPPING PART B (January):
+    - it reproduces the field, byes and round-1 pairings in every reachable season it applies to, mismatches traced to
+      manual seeding excepted and counted;
+    - the custom-rule leagues still pass step 0(b);
+    - Part A's numbers for the leagues it doesn't touch are unchanged.
+
+STEP 0:
+  (a) po_core_step0.mjs passes on the commit being run (its printout is committed), and the runner prints the sha256
+      of the index.html it loaded;
+  (b) for every season the custom rules apply to, the rule run on the final-week standings (the page's playoffSeeds,
+      records by rebuildRecords through the last regular-season week) reproduces Sleeper's actual playoff field, bye
+      teams and round-1 pairings. Pooled counts only: "reproduced in X of Y seasons";
+  (c) the count of league-seasons per group and of team-weeks is printed before any Brier.
+
+OUT OF SCOPE:
+  - the Win Now term (past lineup values aren't stored);
+  - title odds beyond reporting them (few champions);
+  - the hand-set numbers P6-P10 (J16).
+
+WHERE I'D LOOK HARDEST:
+  - the season chain: a renamed or re-created league breaks previous_league_id, and a missed season shrinks the
+    sample silently, so the counts are printed;
+  - divisions are read per season from that season's rosters, never carried forward (realignment);
+  - the Week 3 start and the second-to-last-week stop copy Dec 10, so the two runs stay comparable; they aren't tuned;
+  - the "same Win Now for everyone" form is a stand-in for the live page, which spreads teams by lineup value early in
+    the season; this grades the scoring-and-schedule part only.
+
+CHANGES FROM THE 7:55AM OUTLINE (Gemini's review and the code read, before filing):
+  - Rules carried through each league's chain, checked season by season; mismatched seasons graded apart, not dropped.
+  - Stop week written as playoff_week_start - 2 per season.
+  - The parity check compares within simulation noise (0.5 skill points), not a season-resample range, since both
+    runs cover the same seasons.
+  - Part B gates on settings.divisions >= 2, writes the tiebreak order out (higher PA), notes manual seeding and
+    re-seeding, and checks field, byes and round-1 pairings (plus round-2 feeders in fixed brackets) rather than
+    exact seeds.
+  - The output stays pooled-only, with no per-league or per-season rows.
+  - Model form: every team gets the same Win Now value (found in the code), so the model matches the Dec 10 form.
