@@ -370,6 +370,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     private per-league look at why the division seasons lose. Part B (Sleeper's default division rule) had no
     reachable season to check, so it can ship in January only as a correctness fix. How it works' line could move to
     the fairer all-league numbers (owner's call).
+    Owner (Dec 13): the league's first season ran differently, to sort teams into the stronger and weaker divisions.
+    That explains one mismatch. Next: a private per-league check in the owner's browser for the other one. Then rerun
+    without the first season (stated before the rerun).
   - J9. Already on How it works' list for Jan 11: next-draft pick aging; the rookie WR odds-riser card (fresh check).
   - J10. Fable brief 41 follow-ups (patch 124 did the wording). Team timeline (R41-01): re-grade with base season 2025
     (Fable's tl41.py / tl41_teams.py, now in scripts/backtests/brief41/), and try to improve it: one flat ratio per

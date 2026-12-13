@@ -60,6 +60,13 @@ Read in the order the plan set:
 beat records alone (−1.7%). So J8's gap isn't explained by the Dec 10 port, and division-specific model work needs its
 own plan. With 2 seasons per group, −1.7% and +1.2% can't be told apart from each other or from zero.
 
+**Owner, Dec 13 (after the run):** the league didn't change its seeding rule, but it ran its first season
+differently, to sort teams into the stronger and weaker divisions. That accounts for one of the two mismatched
+seasons. The other is unexplained. The candidates are Sleeper's division numbering differing that season, a
+tiebreak, or a manual seeding. A private per-league check in the owner's browser is the next step, then a follow-up
+plan that leaves out the first season of a league whose first season ran differently. That rule is written down here
+before the rerun.
+
 ## Where I'd look hardest
 
 1. **Two seasons per division group.** Nothing about division leagues is settled by this run. The public log is
