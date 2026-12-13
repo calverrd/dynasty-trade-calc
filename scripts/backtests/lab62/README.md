@@ -8,7 +8,11 @@
   - **Part A:** `lab62a.mjs` → `lab62a_out.txt`.
   - **Part B (GitHub Actions, `lab-runs.yml`, input `lab62b`):** `fetch_leagues.py` (the crawler's own `get` and
     `trade_row`) and `l62b.mjs`.
-  - **Self-tests:** `fetch_selftest.py`, and `l62b.mjs --selftest` → `l62b_selftest_out.txt`.
+  - **Self-tests:** `fetch_selftest.py` (→ `fetch_selftest_out.txt`) and `l62b.mjs --selftest` (→
+    `l62b_selftest_out.txt`). They feed in a failed week, leagues flagged as not read in full, and an over-budget run,
+    and check each is handled. They also check that every pull changes the score (CLAUDE.md rule 4).
+  - **The fetch's time budget:** before any call it checks leagues × weeks ÷ the call rate against 45 minutes (the
+    workflow allows 60). At 600 leagues × 15 weeks and 8 calls a second, that's about 19 minutes.
 - **Step 0:** `step0_fit.mjs` → `step0a_out.txt`; `lab62a.mjs <Lab 60 inputs> step0b` → `step0b_out.txt`.
 - **Inputs (Part A):** the trade log (30,971 trades, Dec 31 2025–Dec 13 2026), ktc-history (Nov 23–Dec 13, 21 days),
   fc-history (Nov 25–Dec 13, 19 days), ktc.json and the FantasyCalc cache of Dec 13. index.html sha faacdb730db12f22

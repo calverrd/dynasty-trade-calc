@@ -74,7 +74,7 @@ const labFit = (trades, src) => { const un = trades.filter(([A, B]) => A.length 
   const per = un.map(([A, B]) => gapsFor(core.evalValues, A.map(p => p[key]), B.map(p => p[key]), vm, G));
   return bestOf(G.map((_, j) => median(per.map(g => g[j]))), G).k; };
 let same = 0; const seen = [];
-for (let set = 0; set < 20; set++) {
+for (let set = 0; set < 20; set++) {   // 20 sets of 40 trades: enough for the best fits to land on many different values (they did: 20)
   const top = 10 + 10 * (set % 5), depth = 1.2 + 0.25 * (set % 4), trades = [];
   const pickN = (k, lo, hi) => Array.from({ length: k }, () => pl[Math.min(pl.length - 1, lo + Math.floor(rnd() * (hi - lo)))]);
   for (let i = 0; i < 40; i++) { const shape = [[1, 2], [1, 3], [2, 3], [1, 1], [2, 2], [1, 2]][i % 6]; trades.push([pickN(shape[0], 0, top), pickN(shape[1], Math.round(top / 2), Math.round(top * depth * 2))]); }

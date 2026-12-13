@@ -38,6 +38,10 @@ with tempfile.TemporaryDirectory() as d:
     r = subprocess.run([sys.executable, os.path.join(ROOT, "scripts/backtests/lab62/fetch_leagues.py"), ROOT, out], env=env, capture_output=True, text=True)
     print(r.stdout.strip()); print(r.stderr.strip()[-500:]) if r.returncode else None
     doc = json.load(open(out)); txt = open(out).read()
+    # over the time budget: must stop before reading any league, and write nothing
+    out2 = os.path.join(d, "out2.json"); env2 = dict(env, LAB62_BUDGET_MINUTES="0.0001")
+    r2 = subprocess.run([sys.executable, os.path.join(ROOT, "scripts/backtests/lab62/fetch_leagues.py"), ROOT, out2], env=env2, capture_output=True, text=True)
+    over_ok = r2.returncode != 0 and not os.path.exists(out2) and "Over the time budget" in r2.stderr
 srv.shutdown()
 checks = [
     ("two current-season leagues sampled", len(doc["leagues"]) == 2),
@@ -46,6 +50,7 @@ checks = [
     ("a failed week marks the league as not read in full", sorted(l["ok"] for l in doc["leagues"]) == [False, True]),
     ("rows in trade_row's layout (one-way code, time, 5 format fields, 2 sides)", all(len(x) == 8 and x[0].startswith("h") and len(x[7]) == 2 for l in doc["leagues"] for x in l["rows"])),
     ("no league id in the output", not any(lid in txt for lid in LEAGUES)),
+    ("over the time budget: stops before reading any league and writes nothing", over_ok),
 ]
 for name, ok in checks: print(("ok   " if ok else "FAIL ") + name)
 sys.exit(0 if all(ok for _, ok in checks) else 1)

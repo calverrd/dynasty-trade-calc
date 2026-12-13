@@ -43,6 +43,19 @@ Every rule here exists because something went wrong without it.
 - Fold recurring one-off sanity checks (non-null board dates, league `irSlots` counts, canonical
   panel row counts, settled-player vs Year-2 UI controls) into a small, version-controlled smoke
   test script rather than letting them evaporate between sessions.
+- **Non-degenerate grid & variant self-tests:** In any threshold, cutoff, or grid self-test, assert
+  that every candidate variant actually changes at least one row or label (or explicitly fails if a
+  discrete math boundary makes a variant unreachable). Never treat a `+0.0` / `0 rows moved` row as
+  a passing check.
+- **Cross-seam failure injection:** Whenever an upstream script emits a status or failure flag
+  (e.g., `ok: false`, missing week, null snapshot, failed fetch), the downstream script's self-test
+  must inject at least one flagged record and verify it is filtered or handled—never test downstream
+  runners on happy-path-only fixtures.
+- **Runtime & bundle-completeness checks:** For any Actions runner making rate-limited API calls,
+  check `total_calls / rate_limit` against the workflow's `timeout-minutes` before running. For any
+  review zip, assert that every file listed in `REDACTIONS.json` and `FOR_GEMINI.md` is actually
+  present inside the archive (`tests/check_review_zip.py <zip> --terms <local file>` does this, plus the identifying-text
+  scan; the list of names to keep out stays outside the repo, since writing it here would publish it).
 
 ### 5. Use Every Season the Data Supports
 - Owner (Dec 12 2026): "Use every season the data supports. That'll give us our biggest sample size."

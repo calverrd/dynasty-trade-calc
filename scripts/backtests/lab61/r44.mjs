@@ -32,7 +32,13 @@ function archFor(variant) {   // variant: { line: 'c58', to: 0.55 } or null (shi
 // each line ±3 points, except the 50% line's move down: no record lands in 47-50% (third amendment), so 44% (4-5 after 9 games)
 const VARIANTS = [null, { line: 'c58', to: 0.55 }, { line: 'c58', to: 0.61 }, { line: 'c50', to: 0.44 }, { line: 'c50', to: 0.53 },
   { line: 'r36', to: 0.33 }, { line: 'r36', to: 0.39 }, { line: 'r42', to: 0.39 }, { line: 'r42', to: 0.45 }];
+// Every move must be able to change a label: some win% a team can have after one of the graded weeks (W of N games, or
+// of 2N results with median games; ties aside) must lie between the shipped line and the moved one (CLAUDE.md rule 4)
+const reachable = v => { const from = LINES[v.line][1], lo = Math.min(from, v.to), hi = Math.max(from, v.to), ge = v.line[0] === 'c', out = [];
+  for (const N of CHECKS) for (const G of [N, 2 * N]) for (let w = 0; w <= G; w++) { const wp = w / G; if (ge ? (wp >= lo && wp < hi) : (wp > lo && wp <= hi)) out.push(`${w}/${G}`); }
+  return out; };
 const vName = v => v ? `${v.line[0] === 'c' ? 'Contender' : 'Rebuild'} ${Math.round(LINES[v.line][1] * 100)}% -> ${Math.round(v.to * 100)}%` : 'shipped';
+{ const dead = VARIANTS.filter(v => v && !reachable(v).length); if (dead.length) { console.log(`Grid check FAILED: no possible win% between the lines for ${dead.map(v => vName(v)).join(', ')}.`); process.exit(1); } }
 
 // ---------------------------------------------------------------- data
 let get, valuesAt;
@@ -137,11 +143,11 @@ console.log(`R44 team types${SELFTEST ? ' SELFTEST (made-up seasons; numbers mea
   `${noValues ? ` (${noValues} before DynastyProcess's value history, mid-2020, left out)` : ''}; graded ${ys.length ? `${ys[0]}-${ys[ys.length - 1]}` : 'none'}: ${ys.map(y => `${y} ${years[y]}`).join(', ')}.`);
 console.log(`Step 0: the page's records match Sleeper's season wins for ${step0.same} of ${step0.n} team-seasons${step0.n && step0.same < 0.95 * step0.n ? ' -- under 95%: no test' : ''}.`);
 if (step0.n && step0.same < 0.95 * step0.n) process.exit(1);
-console.log(`Matchup rosters (last regular-season week) hold ${irTaxi.irIn} of ${irTaxi.ir} players on IR and ${irTaxi.taxiIn} of ${irTaxi.taxi} on taxi at season's end (the runner, like the page's dynasty path, counts every player listed).`);
+console.log(`Matchup rosters (last regular-season week) hold ${irTaxi.irIn} of ${irTaxi.ir} players on IR and ${irTaxi.taxiIn} of ${irTaxi.taxi} on taxi at season's end (a rough check: a player moved to IR after the regular season counts as missing; the runner, like the page's dynasty path, counts every player listed).`);
 if (!SELFTEST && ys.length) { const v = valuesAt(dateAt(Number(ys[0]), 0)); console.log(`Values: DynastyProcess snapshots on or before Sep 7 + 7 days a week (first used: ${v ? v.when : '-'}).`); }
 const right = (u, lab) => lab === 'contender' ? u.top : lab === 'rebuild' ? (!u.top || u.rising === true) : null;
 const rate = (us, vi, lab) => { let a = 0, b = 0; for (const u of us) if (u.labels[vi] === lab) { b++; if (right(u, lab)) a++; } return { n: b, r: b ? 100 * a / b : NaN }; };
-let seed = 44; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+let seed = 44; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;   // a fixed seed so a rerun repeats
 const shippedLine = (us, title) => {
   const cnt = lab => us.filter(u => u.labels[0] === lab).length, c = rate(us, 0, 'contender'), r = rate(us, 0, 'rebuild');
   const rb = us.filter(u => u.labels[0] === 'rebuild'), bottom = rb.filter(u => !u.top).length, withNext = rb.filter(u => u.rising != null), rose = withNext.filter(u => u.rising).length;
@@ -155,19 +161,27 @@ for (const N of CHECKS) { const us = units.filter(u => u.ck === N); if (us.lengt
 const pooled = units.filter(u => u.ck > 0);
 console.log(`\n== Pooled, after Weeks ${CHECKS.join(' / ')} (the pass rule): ${pooled.length} labels from ${new Set(pooled.map(u => u.ts)).size} team-seasons in ${new Set(pooled.map(u => u.ls)).size} league-seasons.`);
 shippedLine(pooled, 'Shipped');
+const deadInData = [];
 VARIANTS.forEach((v, vi) => { if (!v) return;
   const us = pooled, lab = v.line[0] === 'c' ? 'contender' : 'rebuild', a = rate(us, vi, lab), b = rate(us, 0, lab), d = a.r - b.r;
   const tsLabelled = new Set(us.filter(u => u.labels[0] === lab).map(u => u.ts)).size;
   const boot = key => { const groups = Object.values(us.reduce((m, u) => ((m[u[key]] = m[u[key]] || []).push(u), m), {})), out = [];
     for (let i = 0; i < NB; i++) { const s = []; for (let j = 0; j < groups.length; j++) s.push(...groups[Math.floor(rnd() * groups.length)]); const x = rate(s, vi, lab).r - rate(s, 0, lab).r; if (Number.isFinite(x)) out.push(x); }
     out.sort((p, q) => p - q); return out.length ? [out[Math.floor(0.025 * out.length)], out[Math.min(out.length - 1, Math.floor(0.975 * out.length))]] : [NaN, NaN]; };   // a resample with no such label is skipped
-  const [l1, h1] = boot('ts'), [l2, h2] = boot('ls'), cover = a.n / Math.max(1, b.n);
+  const [l1, h1] = boot('ts'), [l2, h2] = boot('ls'), cover = a.n / Math.max(1, b.n), moved = us.filter(u => u.labels[vi] !== u.labels[0]).length;
+  if (!moved) deadInData.push(vName(v));
   const pass = tsLabelled >= MIN_LABELLED && d >= BETTER && l1 > 0 && cover >= COVER;
   console.log(`  ${vName(v)}: right ${a.r.toFixed(1)}% (${a.n} labels) vs shipped ${b.r.toFixed(1)}% (${b.n}; ${tsLabelled} team-seasons): ${d >= 0 ? '+' : ''}${d.toFixed(1)} points, ` +
-    `95% ${l1.toFixed(1)} to ${h1.toFixed(1)} by team-season (${l2.toFixed(1)} to ${h2.toFixed(1)} by league-season); labels ${(100 * cover).toFixed(0)}% as many -> ` +
+    `95% ${l1.toFixed(1)} to ${h1.toFixed(1)} by team-season (${l2.toFixed(1)} to ${h2.toFixed(1)} by league-season); labels ${(100 * cover).toFixed(0)}% as many, ${moved} moved -> ` +
     `${tsLabelled < MIN_LABELLED ? `no test (under ${MIN_LABELLED} team-seasons labelled)` : pass ? 'PASSES' : 'keep'}`);
 });
 console.log('Pass rule (PLAN.md): 5+ points better, 95% interval by team-season above 0, 80%+ as many labels, 60+ team-seasons labelled.');
+if (deadInData.length) console.log(`Note: no label moved for ${deadInData.join(', ')} in these seasons (reachable in principle; no team sat between the lines).`);
+if (SELFTEST) {   // the self-test's own checks (CLAUDE.md rule 4): every move moves a label; a season with no values is left out
+  const fails = [...(deadInData.length ? [`moves that moved nothing: ${deadInData.join(', ')}`] : []), ...(noValues === 1 ? [] : [`expected 1 season without values left out, got ${noValues}`])];
+  console.log(fails.length ? `SELFTEST FAILED: ${fails.join('; ')}` : 'SELFTEST checks: every move moved a label; the season without values was left out.');
+  if (fails.length) process.exit(1);
+}
 
 // ---------------------------------------------------------------- helpers
 async function sleeperPositions() {   // player id -> position, from Sleeper's player list (the page reads positions the same way)
@@ -178,7 +192,8 @@ async function sleeperPositions() {   // player id -> position, from Sleeper's p
 async function fakeData() {   // three made-up seasons of one made-up league, plus the current one; values from ktc.json, nudged by season
   const { buildLeague } = await import('../../../tests/site/fixture.mjs');
   const { L, body } = buildLeague(ROOT), clone = x => JSON.parse(JSON.stringify(x)), out = {};
-  const ids = [['9000000101', '9000000102', '2026', 'in_season'], ['9000000102', '9000000103', '2025', 'complete'], ['9000000103', null, '2024', 'complete'], ['9000000201', null, '2025', 'complete']];
+  const ids = [['9000000101', '9000000102', '2026', 'in_season'], ['9000000102', '9000000103', '2025', 'complete'], ['9000000103', '9000000104', '2024', 'complete'],
+    ['9000000104', null, '2019', 'complete'], ['9000000201', null, '2025', 'complete']];   // 2019: before the value history, so it must be left out
   ids.forEach(([id, prev, season, status], j) => {
     const lg = clone(body[`/league/${L}`]); Object.assign(lg, { league_id: id, previous_league_id: prev, season, status }); out[`league/${id}`] = lg;
     out[`league/${id}/rosters`] = clone(body[`/league/${L}/rosters`]);
@@ -192,7 +207,7 @@ async function fakeData() {   // three made-up seasons of one made-up league, pl
   });
   const ktc = JSON.parse(fs.readFileSync(path.join(ROOT, 'ktc.json'), 'utf8')).players.filter(p => p.sleeperId);
   const pos = Object.fromEntries(ktc.map(p => [String(p.sleeperId), p.position]));
-  const valuesAt = date => { const y = Number(date.slice(0, 4)), map = new Map();
+  const valuesAt = date => { const y = Number(date.slice(0, 4)), map = new Map(); if (y < 2020) return null;   // as the real file before mid-2020
     ktc.forEach((p, i) => map.set(String(p.sleeperId), { v1: Math.round((p.oneQBValues?.value || 0) * (1 + 0.05 * ((i + y) % 7 - 3))), v2: Math.round((p.superflexValues?.value || 0) * (1 + 0.05 * ((i + y) % 7 - 3))) }));
     return { when: date, map, rows: ktc.length }; };
   return { get: async p => (p in out ? clone(out[p]) : null), valuesAt, pos };

@@ -25,10 +25,10 @@ if (MODE === 'step0b') {   // control.mjs's player-only check, through this lab'
   process.exit(0);
 }
 
-const G = grid(3.0), PG = G.filter(k => k <= page.pageGridMax + 1e-9).length;   // PG: how many grid steps the page's own fit has
-const NB = 2000; let seed = 62; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+const G = grid(3.0), PG = G.filter(k => k <= page.pageGridMax + 1e-9).length;   // PLAN.md: 0-3.00 in 0.05 steps; PG = the page's own 0-1.50 part
+const NB = 2000; let seed = 62; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;   // PLAN.md's 2,000 resamples; a fixed seed so a rerun repeats
 const last = D.kdays[D.kdays.length - 1], lastF = D.fdays[D.fdays.length - 1];
-const since120 = Date.UTC(2026, 11, 13) / 1000 - 120 * 86400;
+const since120 = Date.UTC(2026, 11, 13) / 1000 - 120 * 86400;   // the page's own 120 days (calibrateAdj, NUMBERS.md N100), back from Dec 13
 const WINDOWS = [
   ['primary (trade-date values)', x => true, src => x => (src === 'ktc' ? D.ktcDayOf : D.fcDayOf)(x.t)],
   ['sensitivity (last 120 days, Dec 13 values)', x => x.t >= since120, src => () => src === 'ktc' ? last : lastF],

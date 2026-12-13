@@ -1,3 +1,4 @@
+Lab 62 Part B fetch plan: 2 leagues x 3 weeks = 6 calls at 50 a second = 0.0 minutes (budget 45).
 Lab 62 Part B fetch: 2 current-season leagues in the crawler's list; sampled 2 (seed 62); weeks 1-3; 8 calls, 1 failed; 1 leagues read in full; 5 trades.
 ok   two current-season leagues sampled
 ok   weeks 1-3 read
@@ -5,3 +6,4 @@ ok   completed trades only (3 a league, one per week; the failed week drops one)
 ok   a failed week marks the league as not read in full
 ok   rows in trade_row's layout (one-way code, time, 5 format fields, 2 sides)
 ok   no league id in the output
+ok   over the time budget: stops before reading any league and writes nothing

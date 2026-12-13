@@ -16,9 +16,10 @@ const sha = crypto.createHash('sha256').update(page.src).digest('hex').slice(0, 
 let doc;
 if (SELF) {   // made-up leagues: the log's own trades dealt out at random into 80 groups (no real league structure)
   let s = 62; const rnd = () => (s = (s * 1664525 + 1013904223) >>> 0) / 2 ** 32;
-  const leagues = Array.from({ length: 80 }, () => ({ ok: true, rows: [] }));
+  const leagues = Array.from({ length: 80 }, () => ({ ok: true, rows: [] }));   // self-test size: enough to clear the 60-league minimum after the 5 flagged
   for (const x of D.rows) leagues[Math.floor(rnd() * 80)].rows.push(x);
-  doc = { season: 'selftest', week: 0, rounds: 0, leagues: leagues.map(l => ({ ok: true, rows: l.rows.sort((a, b) => a.t - b.t) })) };
+  // failure injection (CLAUDE.md rule 4): 5 of the 80 come in flagged as not read in full, and must be left out
+  doc = { season: 'selftest', week: 0, rounds: 0, leagues: leagues.map((l, i) => ({ ok: i % 16 !== 3, rows: l.rows.sort((a, b) => a.t - b.t) })) };
 } else {
   const raw = JSON.parse(fs.readFileSync(IN, 'utf8'));
   const toRow = r => ({ code: r[0], t: r[1], qb: r[2], tep: r[3] || 0, n: r[4], ppr: r[5], sides: r[7] });   // trade_row's layout
@@ -68,7 +69,7 @@ console.log(`Lab 62 Part B${SELF ? ' SELFTEST (made-up leagues; numbers mean not
 console.log(`Leagues: ${doc.leagues.length} sampled; ${partial} left out (a week failed to load); ${counted} with ${MIN_UNEVEN}+ uneven trades usable by both sources; ${short} with fewer.`);
 if (counted < MIN_LEAGUES) { console.log(`Fewer than ${MIN_LEAGUES} leagues: no test (PLAN.md).`); process.exit(0); }
 
-let seed = 62; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
+let seed = 62; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;   // a fixed seed so a rerun repeats
 const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
 const i25 = PULLS.indexOf(25), res = {};
 for (const src of ['ktc', 'fc']) for (const st of STARTS[src]) {
@@ -90,3 +91,10 @@ console.log(`Pass rule: best pull on the two sources' mean (shipped starts) = ${
 if (bj === i25) console.log('  -> keep 25 (it is the best).');
 else if (K.ci[bj][1] < 0 && F.ci[bj][1] < 0) console.log(`  -> recommend ${label}: its difference from 25 is below 0 for both sources (KTC ${K.ci[bj].map(z => z.toFixed(2)).join(' to ')}, FantasyCalc ${F.ci[bj].map(z => z.toFixed(2)).join(' to ')}).`);
 else console.log(`  -> keep 25: ${label}'s difference interval isn't below 0 for both sources (KTC ${K.ci[bj].map(z => z.toFixed(2)).join(' to ')}, FantasyCalc ${F.ci[bj].map(z => z.toFixed(2)).join(' to ')}).`);
+if (SELF) {   // the self-test's own checks (CLAUDE.md rule 4)
+  const injected = doc.leagues.filter(l => !l.ok).length, fails = [];
+  if (partial !== injected || counted + short + partial !== doc.leagues.length) fails.push(`flagged leagues: ${injected} injected, ${partial} left out`);
+  for (const [key, r] of Object.entries(res)) if (new Set(r.pooled.map(x => x.toFixed(6))).size < 3) fails.push(`${key}: the pulls barely change the score`);
+  console.log(fails.length ? `SELFTEST FAILED: ${fails.join('; ')}` : `SELFTEST checks: the ${injected} flagged leagues were left out; every pull changes the score.`);
+  if (fails.length) process.exit(1);
+}

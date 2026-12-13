@@ -17,6 +17,7 @@ import crawl_trades as ct   # the crawler's own helpers; importing runs nothing 
 
 N = int(os.environ.get("LAB62_LEAGUES", 600))   # the plan's sample size (PLAN.md Part B)
 SEED = int(os.environ.get("LAB62_SEED", 62))
+BUDGET = float(os.environ.get("LAB62_BUDGET_MINUTES", 45))   # the workflow's 60-minute limit, less time for the rest of the job
 
 state = ct.get("/state/nfl")
 if not state or not state.get("league_season"): sys.exit("Sleeper state not readable")
@@ -26,6 +27,10 @@ with open(ct.STATE, encoding="utf-8") as f: leagues = json.load(f)
 pool = sorted(l for l, v in leagues.items() if v.get("s") == season)
 random.Random(SEED).shuffle(pool)
 sample = pool[:N]
+# the call budget, before any league is read (CLAUDE.md rule 4): calls / rate against the time allowed
+planned = len(sample) * last_round; minutes = planned / ct.RATE / 60
+print(f"Lab 62 Part B fetch plan: {len(sample)} leagues x {last_round} weeks = {planned} calls at {ct.RATE:g} a second = {minutes:.1f} minutes (budget {BUDGET:g}).")
+if minutes > BUDGET: sys.exit(f"Over the time budget: nothing fetched. Lower LAB62_LEAGUES or raise the budget with the workflow's timeout.")
 calls_before = ct.CALLS[0]
 # four workers, as the crawler uses; ct.get's rate limit is shared across threads (its lock), so the call rate is unchanged
 jobs = [(i, r) for i in range(len(sample)) for r in range(1, last_round + 1)]

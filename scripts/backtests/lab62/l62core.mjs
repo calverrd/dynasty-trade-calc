@@ -82,6 +82,8 @@ export function makeValuer(D, page) {
   const teMult = tep => tep >= 0.5 ? (tep >= 1 ? page.fcTe.full : page.fcTe.half) : 1;
   const fcPlayer = (day, fmt, tep, sid) => { const r = D.fh.days[day]['sid:' + sid]; if (!r) return 0; const v = r[fmt === 'sf' ? 0 : 2] || 0; return D.fcPos.get(String(sid)) === 'TE' ? Math.round(v * teMult(tep)) : v; };
   const fcMax = (day, fmt, tep) => { const key = day + fmt + tep; if (vmaxF[key] == null) { let m = 0; for (const [k, r] of Object.entries(D.fh.days[day])) { if (!k.startsWith('sid:')) continue; const v = r[fmt === 'sf' ? 0 : 2] || 0; m = Math.max(m, D.fcPos.get(k.slice(4)) === 'TE' ? Math.round(v * teMult(tep)) : v); } vmaxF[key] = m || 9999; } return vmaxF[key]; };
+  // the picks Lab 60 priced (PLAN.md): the next three drafts, rounds 1-4; a trade with any other pick is dropped (the page values a
+  // drafted pick at 0, and rounds 5+ use a separate estimate, N83)
   const pickOk = p => { const [y, r] = p.split('.').map(Number); return y >= 2027 && y <= 2029 && r >= 1 && r <= 4 ? [y, r] : null; };
   // src 'ktc' | 'fc'; day = the source's own day; returns { a, b, vmax, pieces: [nA, nB] } or null
   return function value(x, src, day) {
