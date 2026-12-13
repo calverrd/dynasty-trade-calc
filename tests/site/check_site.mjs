@@ -1,5 +1,7 @@
 // Automated site checks (GitHub Actions: .github/workflows/site-checks.yml). Serves the repo locally, loads the site in
 // headless Chromium with a made-up 12-team league (fixture.mjs), and checks things that have broken before:
+//   (Dec 13) Then the same tabs again with ?glass=1 (the opt-in Glass style): page errors, sideways scroll, ?glass=1
+//   not turning Glass on for the visit only, the layers out of order, blur or clipping around a scrolling table.
 //   FAIL (the run goes red): page errors on any tab, a phone page that scrolls sideways, pick odds that differ from
 //   data/pick-odds.json, a player's latest saved value far off his value today, Stats -> Players renumbering under a
 //   search, the header search missing a valued or a stats-only player, an age-table panel beside Year 2-3 odds.
@@ -32,9 +34,9 @@ const srv = http.createServer((q, r) => {
 const { L, body: SL } = buildLeague(ROOT);
 const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'about'];
 const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pick-odds.json'), 'utf8'));
-const browser = await chromium.launch();
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});   // CHROME_PATH: local runs
 
-async function openSite(width) {
+async function openSite(width, query = '') {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   const errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
@@ -57,7 +59,7 @@ async function openSite(width) {
     if (/api\.fantasycalc\.com|api\.sleeper\.com/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });   // the site falls back to the repo's copies
     return route.fulfill({ body: '' });   // fonts, avatars, anything else: empty
   });
-  await page.goto(`http://localhost:${PORT}/index.html#calc`);
+  await page.goto(`http://localhost:${PORT}/index.html${query}#calc`);
   if (OFFLINE && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
   await page.waitForTimeout(4000);
   for (let i = 0; i < 20; i++) { let n = 0; try { n = await page.evaluate(() => window.__ev ? window.__ev('owners.length') : 0); } catch (e) { /* */ } if (n >= 12) break; await page.waitForTimeout(500); }
@@ -94,6 +96,10 @@ try {
     const lg = JSON.parse(await ev(page, `JSON.stringify({ n: owners.length, me: !!(ME && T[ME]), id: String(activeLeague && activeLeague.id) })`));
     if (lg.n !== 12 || !lg.me || lg.id !== String(L)) { fail(`made-up league at ${width}`, `the page did not load it (owners ${lg.n}, you ${lg.me ? 'found' : 'missing'}, active league ${lg.id === String(L) ? 'the fixture' : 'another'}); every other check would run on an unsynced page`); await page.close(); break; }
     if (width === 1280) pass('the made-up league loads (12 teams, you as Team1)');
+    // (Dec 13) the default look carries no trace of the opt-in Glass style
+    const g0 = await page.evaluate(() => ({ cls: document.documentElement.classList.contains('glass'), css: !!document.getElementById('glass-css'), vp: (document.querySelector('meta[name="viewport"]') || {}).content || '' }));
+    if (g0.cls || g0.css || /viewport-fit/.test(g0.vp)) fail(`Glass off at ${width}`, `the default look has Glass parts (class ${g0.cls}, glass.css ${g0.css}, viewport "${g0.vp}")`);
+    else if (width === 1280) pass('the default look has no Glass (no class, no glass.css, viewport unchanged)');
     // (patch 120, Fable R39-06) the scroll check needs the stylesheet: with Tailwind's CDN down every tab "scrolls"
     const styled = await page.evaluate(() => { const e = document.querySelector('.flex'); return !!e && getComputedStyle(e).display === 'flex'; });
     if (!styled) note(`styles at ${width}`, 'Tailwind did not load (CDN unreachable?), so the sideways-scroll check is skipped for this width');
@@ -339,6 +345,83 @@ try {
       return JSON.stringify({ n: AB_GRADES.length, bad, shown: shown.length, tagged, err: html.filter(h => h.startsWith('ERR')) }); })()`));
     if (rc.bad.length || rc.err.length || rc.tagged !== rc.shown || rc.shown < 10) fail('report card test words', `${rc.bad.length ? 'no test word: ' + rc.bad.join(', ') : ''}${rc.err.length ? ' render errors: ' + rc.err.join(', ') : ''}${rc.tagged !== rc.shown ? ` ${rc.shown - rc.tagged} shown lines without it` : ''}${rc.shown < 10 ? ` only ${rc.shown} lines rendered (expected 10+)` : ''}`);   // (Gemini on 124) an all-empty card can't pass
     else pass(`report card: every line says how it was checked (${rc.tagged} of ${rc.n} lines shown with data)`);
+    await page.close();
+  }
+
+  // (Dec 13) Glass, the opt-in style (glass.css; NOTES section 3): the same tabs, sub-tabs and Stats search with
+  // ?glass=1 at 1280 and 390. Fails: page errors, sideways scroll on phones, ?glass=1 not turning it on or saving it,
+  // the layers out of order, or blur / clipping on anything that wraps a sideways-scrolling table.
+  for (const width of [1280, 390]) {
+    const { page, errs } = await openSite(width, '?glass=1');
+    const styled = await page.evaluate(() => { const e = document.querySelector('.flex'); return !!e && getComputedStyle(e).display === 'flex'; });
+    const g = await page.evaluate(() => {
+      const css = document.getElementById('glass-css');
+      let rules = 0; try { rules = css && css.sheet ? css.sheet.cssRules.length : 0; } catch (e) { rules = -1; }
+      let saved = null; try { saved = localStorage.getItem('dtc_glass'); } catch (e) { /* */ }
+      return { cls: document.documentElement.classList.contains('glass'), rules, saved, vp: (document.querySelector('meta[name="viewport"]') || {}).content || '' };
+    });
+    if (!g.cls || !(g.rules > 0)) fail(`Glass on at ${width}`, `?glass=1 did not turn it on (class ${g.cls}, glass.css rules ${g.rules})`);
+    else if (g.saved === '1') fail(`Glass on at ${width}`, '?glass=1 saved the choice; it should last for the visit only');
+    else if (!/viewport-fit=cover/.test(g.vp)) fail(`Glass on at ${width}`, `the viewport tag has no viewport-fit=cover ("${g.vp}")`);
+    else pass(`?glass=1 turns Glass on for the visit without saving it, with the iPhone viewport setting, at ${width}`);
+    // the layers keep their order: header < phone bar < sheets < player card < search
+    const z = await page.evaluate(() => {
+      const zi = sel => { const e = document.querySelector(sel); return e ? parseInt(getComputedStyle(e).zIndex, 10) : null; };
+      return [['header', zi('body > header')], ['phone bar', zi('#nlBar')], ['sheets', zi('#nlSheet')], ['player card', zi('#pmn')], ['search', zi('#nlPalette')]];
+    });
+    const zOk = z.every((x, i) => x[1] != null && !isNaN(x[1]) && (i === 0 || x[1] > z[i - 1][1]));
+    if (zOk) pass(`Glass keeps the layer order at ${width} (${z.map(x => `${x[0]} ${x[1]}`).join(' < ')})`); else fail(`Glass layer order at ${width}`, z.map(x => `${x[0]} ${x[1]}`).join(', '));
+    const before0 = errs.length;
+    for (const t of TABS) {
+      const before = errs.length;
+      try { await ev(page, `switchTab(${JSON.stringify(t === 'rookies' ? 'rbs' : t)})`); } catch (e) { fail(`Glass: tab ${t} at ${width}`, 'switchTab threw: ' + String(e.message).slice(0, 160)); continue; }
+      await page.waitForTimeout(t === 'calc' ? 800 : 2000);
+      if (errs.length > before) fail(`Glass: page errors on ${t} at ${width}`, errs.slice(before, before + 3).join(' | '));
+      if (width < 640 && styled) { const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (over > 2) fail(`Glass: sideways scroll on ${t} at ${width}`, `the page is ${over} px wider than the screen`); }
+      // no blur or clipping on anything wrapping a sideways-scrolling table (pinned columns depend on it)
+      const wrap = await page.evaluate(() => {
+        const bad = [];
+        document.querySelectorAll('.overflow-x-auto').forEach(box => {
+          if (!box.querySelector('table') || !box.offsetParent) return;
+          for (let a = box.parentElement; a && a !== document.documentElement; a = a.parentElement) {
+            const cs = getComputedStyle(a), bf = cs.backdropFilter || cs.webkitBackdropFilter || 'none';
+            if (bf !== 'none' || cs.overflowX === 'hidden') { bad.push(`${a.tagName.toLowerCase()}${a.id ? '#' + a.id : ''}${bf !== 'none' ? ' (blur)' : ' (clips)'}`); break; }
+          }
+        });
+        return [...new Set(bad)].slice(0, 3);
+      });
+      if (wrap.length) fail(`Glass: blur or clipping around a table on ${t} at ${width}`, wrap.join(', '));
+    }
+    for (const [tab, attr] of [['league', 'lgsub'], ['scout', 'scsub']]) {
+      await ev(page, `switchTab(${JSON.stringify(tab)})`); await page.waitForTimeout(1200);
+      const subs = await page.evaluate(a => [...document.querySelectorAll(`[data-${a}]`)].filter(b => b.tagName === 'BUTTON').map(b => b.dataset[a]), attr);
+      for (const sub of [...new Set(subs)]) {
+        const before = errs.length;
+        await page.evaluate(([a, v]) => { const b = [...document.querySelectorAll(`button[data-${a}]`)].find(x => x.dataset[a] === v); if (b) b.click(); }, [attr, sub]);
+        await page.waitForTimeout(800);
+        if (errs.length > before) fail(`Glass: page errors on ${tab} → ${sub} at ${width}`, errs.slice(before, before + 3).join(' | '));
+        if (width < 640 && styled) { const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (over > 2) fail(`Glass: sideways scroll on ${tab} → ${sub} at ${width}`, `the page is ${over} px wider than the screen`); }
+      }
+    }
+    await ev(page, `switchTab('report')`); await page.waitForTimeout(2500);
+    const rf = page.frames().find(fr => fr.url().includes('report.html'));
+    if (rf) {
+      const rg = await rf.evaluate(() => document.documentElement.classList.contains('glass'));
+      if (!rg) fail(`Glass in the embedded Weekly Report at ${width}`, 'the embedded page did not pick up ?glass=1');
+      const subs = await rf.evaluate(() => [...document.querySelectorAll('button[data-tab]')].map(b => b.dataset.tab));
+      for (const sub of [...new Set(subs)]) {
+        const before = errs.length;
+        await rf.evaluate(v => { const b = [...document.querySelectorAll('button[data-tab]')].find(x => x.dataset.tab === v); if (b) b.click(); }, sub);
+        await page.waitForTimeout(800);
+        if (errs.length > before) fail(`Glass: page errors on report → ${sub} at ${width}`, errs.slice(before, before + 3).join(' | '));
+        if (width < 640 && styled) { const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); if (over > 2) fail(`Glass: sideways scroll on report → ${sub} at ${width}`, `the page is ${over} px wider than the screen`); }
+      }
+    }
+    // Stats -> Players search
+    const sq = await ev(page, `(async () => { switchTab('stats'); STV.sub = 'players'; STV.q = 'a'; STV.show = 50; renderStats(); await new Promise(r => setTimeout(r, 300)); const n = document.querySelectorAll('#view-stats tbody tr').length; STV.q = ''; renderStats(); return n; })()`);
+    if (!(sq > 0)) fail(`Glass: Stats → Players search at ${width}`, `no rows for a one-letter search (${sq})`);
+    if (errs.length === before0) pass(`Glass: no page errors on ${TABS.length} tabs, the League, Scout and Weekly Report sub-tabs and Stats search at ${width}`);
+    if (width === 390 && styled && !fails.some(f => /^Glass: sideways scroll/.test(f[0]))) pass('Glass: nothing scrolls sideways at 390');
     await page.close();
   }
 } catch (e) { fail('check runner', String(e && e.stack || e).slice(0, 400)); }

@@ -28,3 +28,12 @@ Run locally: `node tests/site/check_syntax.mjs . && python3 tests/site/check_dat
 built Tailwind stylesheet).
 
 When a new bug is fixed, add a check for it here so it can't come back quietly.
+
+## Glass pass (Dec 13)
+
+After the default pass, `check_site.mjs` opens the site again with `?glass=1` (the opt-in Glass style) at 1280 and
+390 and checks: Glass is on for the visit without saving it, with `viewport-fit=cover`; the layers stay in order
+(header < phone bar < sheets < player card < search); every tab, the League / Scout / Weekly Report sub-tabs and Stats
+search have no page errors; nothing scrolls sideways at 390; nothing that wraps a scrolling table has a blur or clips.
+The default pass checks that the regular look has no Glass at all. Local run (no CDN, Chrome installed):
+`OFFLINE=1 TW_CSS=<tailwind css> CHROME_PATH=/usr/bin/google-chrome PW_MODULE=<playwright index.mjs> node tests/site/check_site.mjs .`
