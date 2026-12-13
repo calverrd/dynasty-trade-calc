@@ -1,0 +1,49 @@
+// KTC job name matching (scripts/update-ktc.mjs), no network: runs the job's own functions on a small made-up Sleeper
+// players list and checks (1) its NAME_ALIASES copy matches index.html's, (2) the six spellings that left KTC players
+// without a Sleeper ID on Dec 13 2026 now match, (3) ordinary players still match, (4) two-way players get a names-file
+// entry under their offensive position. Usage: node tests/site/check_ktc_names.mjs [repo root]
+import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
+const ROOT = path.resolve(process.argv[2] || '.');
+const job = await import(pathToFileURL(path.join(ROOT, 'scripts/update-ktc.mjs')).href);
+const fails = [], ok = [];
+const check = (name, cond, detail) => (cond ? ok : fails).push(cond ? name : `${name}: ${detail}`);
+
+// 1. the alias list is the page's
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const block = (html.match(/const NAME_ALIASES = \{([\s\S]*?)\};/) || [])[1] || '';
+const pageAliases = Object.fromEntries([...block.matchAll(/'([^']+)':\s*'([^']+)'/g)].map(m => [m[1], m[2]]));
+const a = JSON.stringify(Object.entries(pageAliases).sort()), b = JSON.stringify(Object.entries(job.NAME_ALIASES).sort());
+check('alias list matches index.html', Object.keys(pageAliases).length > 10 && a === b, `page ${Object.keys(pageAliases).length} entries, job ${Object.keys(job.NAME_ALIASES).length}; they differ`);
+
+// 2-4. a made-up Sleeper players file (Sleeper's field names; ids invented)
+const sl = {
+  s1: { full_name: 'Chig Okonkwo', position: 'TE', team: 'WAS', active: true },
+  s2: { full_name: 'Kenny Gainwell', position: 'RB', team: 'TB', active: true },
+  s3: { full_name: 'Zonovan Knight', position: 'RB', team: 'ARI', active: true },
+  s4: { full_name: 'Matt Hibner', position: 'TE', team: 'BAL', active: true },
+  s5: { full_name: 'Gabe Davis', position: 'WR', team: 'BUF', active: true },
+  s6: { full_name: 'Travis Hunter', position: 'CB', fantasy_positions: ['CB', 'WR'], team: 'JAX', active: true },
+  s7: { full_name: "Ja'Marr Chase", position: 'WR', team: 'CIN', active: true },
+  s8: { full_name: 'Amon-Ra St. Brown', position: 'WR', team: 'DET', active: true },
+  s9: { full_name: 'Michael Pittman Jr.', position: 'WR', team: 'IND', active: true },
+  s10: { full_name: 'José Example', position: 'RB', team: 'NYJ', active: true },             // accents
+  s11: { full_name: 'Josh Allen', position: 'QB', team: 'BUF', active: true },
+  s12: { full_name: 'Josh Allen', position: 'LB', team: 'JAX', active: true },              // same name, not a fantasy position
+  s13: { full_name: 'Sam Safety', position: 'S', fantasy_positions: ['S', 'DB'], team: 'NE', active: true },   // IDP only
+};
+const ktc = [
+  ['Chigoziem Okonkwo', 'TE', 's1'], ['Kenneth Gainwell', 'RB', 's2'], ['Bam Knight', 'RB', 's3'], ['Matthew Hibner', 'TE', 's4'],
+  ['Gabriel Davis', 'WR', 's5'], ['Travis Hunter', 'WR', 's6'], ["Ja'Marr Chase", 'WR', 's7'], ['Amon-Ra St. Brown', 'WR', 's8'],
+  ['Michael Pittman', 'WR', 's9'], ['Jose Example', 'RB', 's10'], ['Josh Allen', 'QB', 's11'],
+].map(([playerName, position, want]) => ({ raw: { playerName, position, team: 'X', superflexValues: { value: 1000 }, oneQBValues: { value: 900 } }, want }));
+const idx = job.sleeperIndex(sl);
+const out = job.normalize(ktc.map(x => x.raw), idx);
+ktc.forEach((x, i) => check(`Sleeper ID for ${x.raw.playerName}`, out[i].sleeperId === x.want, `got ${out[i].sleeperId || 'none'}, want ${x.want}`));
+const names = job.buildNames(sl).p;
+check('Travis Hunter in the names file as WR', names.s6 && names.s6[1] === 'WR', JSON.stringify(names.s6 || null));
+check('IDP-only player left out of the names file', !names.s13, JSON.stringify(names.s13 || null));
+check('defensive namesake left out of the names file', !names.s12, JSON.stringify(names.s12 || null));
+
+console.log(`## KTC name matching: ${fails.length ? `${fails.length} failed` : `all ${ok.length} passed`}`);
+fails.forEach(f => console.log(`- FAIL ${f}`));
+process.exit(fails.length ? 1 : 0);

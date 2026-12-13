@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -41,6 +41,10 @@ jobs:
       - name: Data files
         if: always()
         run: python3 tests/site/check_data.py .
+
+      - name: KTC name matching
+        if: always()
+        run: node tests/site/check_ktc_names.mjs .
 
       - name: Install Playwright
         if: always()

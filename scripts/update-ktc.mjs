@@ -42,14 +42,32 @@ const UA =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 " +
   "(KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36";
 
-// Same normalisation index.html uses
+// Same normalisation index.html uses (accents stripped too: the page's normName did this, this copy didn't; Dec 13)
 export function normName(s) {
-  return String(s || "").toLowerCase()
+  return String(s || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
     .replace(/['’.]/g, "")
     .replace(/\b(jr|sr|ii|iii|iv|v)\b/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
 }
+
+// FantasyCalc / Sleeper spelling -> KTC spelling, both sides normalised with normName. A copy of index.html's
+// NAME_ALIASES: tests/site/check_data.py fails if the two lists differ. (Dec 13, Gemini audit pass 2: five KTC players
+// had no Sleeper id because Sleeper spells them differently.)
+export const NAME_ALIASES = {
+  'hollywood brown': 'marquise brown', 'chig okonkwo': 'chigoziem okonkwo', 'cameron ward': 'cam ward',
+  'joshua palmer': 'josh palmer', 'gabe davis': 'gabriel davis', 'mitchell trubisky': 'mitch trubisky',
+  'nathaniel dell': 'tank dell', 'ken walker': 'kenneth walker', 'kenneth walker': 'kenneth walker',
+  'joshua dobbs': 'josh dobbs', 'dj chark': 'dj chark', 'tutu atwell': 'tutu atwell', 'jeffery wilson': 'jeff wilson',
+  'cedrick wilson': 'cedrick wilson', 'scotty miller': 'scott miller', 'olabisi johnson': 'bisi johnson',
+  'kenny gainwell': 'kenneth gainwell', 'matt hibner': 'matthew hibner', 'zonovan knight': 'bam knight',
+  'kc concepcion': 'kevin concepcion', 'jam miller': 'jamarion miller',
+};
+export const aliasKey = (n) => { const k = normName(n); return NAME_ALIASES[k] || k; };
+// A player's QB / RB / WR / TE position: his own, or the first of his fantasy positions that is one (two-way players are
+// listed by their other position first: Travis Hunter is CB, WR in Sleeper)
+const OFF_POS = ["QB", "RB", "WR", "TE"];
+export const offPos = (p) => (OFF_POS.includes(p.position) ? p.position : (p.fantasy_positions || []).find((x) => OFF_POS.includes(x)));
 
 // Pull the array literal that follows `playersArray =` using bracket matching
 // (safer than a regex if a player name ever contains "];").
@@ -100,7 +118,7 @@ export function normalize(raw, sleeperIndex) {
       const age = Number(p.age);
       if (Number.isFinite(age) && age > 15 && age < 50) out.age = Math.round(age * 10) / 10;
       if (sleeperIndex && p.position !== "RDP") {
-        const sid = sleeperIndex.get(`${normName(p.playerName)}|${p.position}`) || sleeperIndex.get(`${normName(p.playerName)}|*`);
+        const sid = sleeperIndex.get(`${aliasKey(p.playerName)}|${p.position}`) || sleeperIndex.get(`${aliasKey(p.playerName)}|*`);
         if (sid) out.sleeperId = sid;
       }
       return out;
@@ -227,7 +245,7 @@ const NAME_POS = new Set(["QB", "RB", "WR", "TE", "K", "DEF"]);
 export function buildNames(all) {
   const p = {};
   for (const [id, x] of Object.entries(all || {})) {
-    const pos = x.position || (x.fantasy_positions || [])[0];
+    const pos = NAME_POS.has(x.position) ? x.position : (x.fantasy_positions || []).find((y) => NAME_POS.has(y));   // two-way players (Dec 13)
     if (!NAME_POS.has(pos)) continue;
     const ranked = Number.isFinite(Number(x.search_rank)) && Number(x.search_rank) < 9999999;
     if (!x.active && !x.team && !ranked) continue;
@@ -241,16 +259,16 @@ export function buildNames(all) {
   return { updatedAt: new Date().toISOString(), count: Object.keys(p).length, p };
 }
 
-function sleeperIndex(all) {
+export function sleeperIndex(all) {
   try {
     if (!all) throw new Error("no players file");
     const idx = new Map();
     const byName = new Map();
     for (const [id, p] of Object.entries(all)) {
-      const pos = p.position;
-      if (!["QB", "RB", "WR", "TE"].includes(pos)) continue;
+      const pos = offPos(p);
+      if (!pos) continue;
       const name = p.full_name || `${p.first_name || ""} ${p.last_name || ""}`;
-      const key = normName(name);
+      const key = aliasKey(name);
       if (!key) continue;
       const k = `${key}|${pos}`;
       // Prefer players currently on a team / active when names collide
@@ -429,6 +447,15 @@ async function main() {
       for (const p of players) { const sid = p.position !== "RDP" && prevIds.get(`${p.playerName}|${p.position}`); if (sid) { p.sleeperId = sid; kept++; } }
       console.warn(`Sleeper IDs carried over from the previous ${OUT}: ${kept}`);
     } catch (e) { console.warn(`Couldn't carry over Sleeper IDs (${e.message})`); }
+  } else if (allOk && existsSync(OUT)) {
+    // (Dec 13) with today's file too: a player who had a Sleeper ID yesterday keeps it when today's match misses him
+    // (a spelling change at KTC or Sleeper), so one bad day can't strip IDs; today's match wins whenever it finds one
+    try {
+      const prevIds = new Map(JSON.parse(readFileSync(OUT, "utf8")).players.filter((p) => p.sleeperId).map((p) => [`${p.playerName}|${p.position}`, p.sleeperId]));
+      let filled = 0;
+      for (const p of players) { if (p.position === "RDP" || p.sleeperId) continue; const sid = prevIds.get(`${p.playerName}|${p.position}`); if (sid) { p.sleeperId = sid; filled++; } }
+      if (filled) console.warn(`Sleeper IDs kept from the previous ${OUT} (today's match missed them): ${filled}`);
+    } catch (e) { console.warn(`Couldn't fill Sleeper IDs from the previous ${OUT} (${e.message})`); }
   }
 
   const now = new Date();
