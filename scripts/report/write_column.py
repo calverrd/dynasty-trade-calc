@@ -132,6 +132,7 @@ def borrowed(S, DI, m, W):
         played = [r for r in t["rows"] if r["tm"] == m["tm"] and r["w"] in nw]
         if len(before) < 2 or len(played) > 1: continue
         x = sum(r["xfp"] for r in before) / len(before)
+        # borrowed role: teammate 8+ xFP, 3+ above him: NUMBERS.md N44, no source (R24)
         if x < max(8.0, (m["xfp_was"] or 0) + 3): continue
         dep = DI.get(tid)
         if not dep or dep["tm"] != m["tm"] or not same_group(m["pos"], dep["dpos"]): continue   # traded or released since
@@ -256,6 +257,7 @@ def main():
                      f"start him, but it is borrowed, not won.")
             h = f"{m['n']} has the {TEAM.get(m['tm'], m['tm'])} role while {b['n']} is out"
         else:
+            # BUY at 8+ expected xFP: NUMBERS.md N44, no source (R24)
             tag = "BUY" if (m["exp"] or 0) >= 8 and not off else "WATCH"          # a bigger role that is still small, or one that fell off in his newest game: watch
             h = (f"{m['n']} has passed {pair['n']}" if pair and m["now"] > pair["now"] else
                  f"{m['n']} is closing on {pair['n']}" if pair else f"{m['n']} is getting a bigger role")
@@ -305,6 +307,7 @@ def main():
         up_take(m, pair)
     for m in [x for x in downs if x["n"] not in seen][:2]: down_take(m)
     # 5: running hot (hold: points dip, value keeps rising), 6: running cold on a big workload (sell: values keep sliding)
+    # hot / cold picks (6+ games, 4+ over; 12+ xFP, 3+ under): NUMBERS.md N44, no source (R24)
     hot = next((r for r in E.get("hot") or [] if r[0] not in seen and r[3] >= 6 and r[4] - r[5] >= 4 and not OUTISH.match(status(r[0], r[1], r[2]))), None)
     if hot:
         n_, pos, tm, g, fp, xfp = hot

@@ -25,8 +25,8 @@ listed, because someone chose those.
 | Weekly projections, Streamers, scorecards, D/ST and K logs | scripts/proj/ (6 files) | Done Dec 12 (N1–N18) |
 | Stats files (season windows) | scripts/build_stats.py, scripts/report/build_ranges.py | Done Dec 12 (N19–N20) |
 | Year 2–3 odds | scripts/y2/ (3 files) | Done Dec 13 (N21–N34) |
-| Weekly Report, finish ranges, starter odds | scripts/report/ | Next |
-| Pre-draft models | scripts/predraft/ | To do |
+| Weekly Report, finish ranges, starter odds | scripts/report/ (4 files) | Done Dec 13 (N35–N46) |
+| Pre-draft models | scripts/predraft/ | Next |
 | Rookie tabs, pick odds, buckets, stats, signals, trades, age | scripts/refresh/, scripts/*.py, scripts/age/, scripts/trades/ | To do |
 | Page model code | index.html, report.html, prospects.html, rookie trackers | To do |
 
@@ -115,7 +115,7 @@ numbers). Priors P1–P3 are above.
 | # | Number | Value | What it does | Source | Status |
 |---|---|---|---|---|---|
 | N1 | Training window (`FIRST_TRAIN`, build_proj.py) | 2020 on (2019 loaded only for last-season inputs) | The seasons the model is fit on | Set Dec 4 2026 with the builder (a806db4). No reason recorded. Fable's Dec 11 lab rebuilt the same training frame back to 2014, so the inputs reach further back. | No source → R1 |
-| N2 | Input windows (build_proj.py) | Last game, last 3, last 4, season, career last 6, recency half-life 4 games | The past-scoring and usage inputs | The README's v1 → v2 row: adding the usage, recency and injury inputs as a group cut the miss 4.74 → 4.72 (2022–2025). The window lengths weren't compared. | Result on record → R2 |
+| N2 | Input windows (build_proj.py) | Last game, last 3, last 4, season, career last 6, recency half-life 4 games | The past-scoring and usage inputs | The README's v1 → v2 row: adding the usage, recency and injury inputs as a group cut the miss 4.74 → 4.72 (2022–2025). No comparison of window lengths is on record. | Result on record → R2 |
 | N3 | Who gets a projection (build_proj.py) | Played in the last 4 weeks; in Weeks 1–2 last season's players too | The pool projected each week | No reason recorded | No source → R3 |
 | N4 | Teammates out (build_proj.py) | Only teammates who played in the last 3 weeks count | Vacated target and carry shares | Code comment: tested, MAE −0.003, not significant | Tested |
 | N5 | Fit settings (build_proj.py) | Ridge alpha 50; boosting depth 4, rate 0.04, 300 rounds, min leaf 40, L2 5; the two averaged 50/50 | The model itself | README: bigger boosting did the same, boosting alone did worse. Alpha, leaf size and the 50/50 split weren't compared. | Result on record → R4 |
@@ -169,6 +169,26 @@ Covers y2_model.py (the rookie-season odds, "stage 1"), y2_stage2.py (the live u
 | N33 | Stage 2 input clips (y2_stage2.py) | Points still needed clipped to −30..40; cushion to −40..40; margin over the mark to 0..6 | Keeps extreme rows from steering the fit | No reason recorded | No source → R19 |
 | N34 | Stage 2 refit floor (y2_stage2.py) | At least 8 Year 2 hits and 5 Year 3 hits to refit; at least 20 players to write | Keeps the old file when there's too little to fit | A safety floor; the counts have no recorded reason | Guard; no source |
 
+## Weekly Report, its column, starter odds and finish ranges (`scripts/report/`)
+
+Covers build_report.py, write_column.py, bt_odds.py and build_ranges.py. The fitted parts (the Role Forecast weights,
+the starter-odds logistic, the keep shares) are recorded where they were fit; the cut points around them are below.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N35 | Role score scale (build_report.py `UTIL_W`; index.html) | 0–100, where 100 = the 99th-percentile forecast (RB 20.89, WR 18.21, TE 14.97 PPG) | Puts the Role Forecast on one scale | index.html comment beside `UTIL_W` | Reason on record |
+| N36 | Riser / faller cut (build_report.py `movers`) | A role-score change of 8+ points either way, with one of the two scores at 35+ | Who is listed as rising or falling | The lists were graded on 2016–2025 (`GRADED`: kept share, 12+ rates) and on trade values 2020–2025 (`VALUE`). The 8 and the 35 came in Dec 6 (patch 20) with no reason in the commit; no comparison with other cuts is on record. | Result on record → R20 |
+| N37 | Riser windows (build_report.py `movers`) | "Now" = his last 3 games inside the last 4 weeks (2+, one of them in the last 2 weeks); "before" = 3+ earlier games this season | What the change is measured between | Graded with the lists (N36). No comparison of window lengths is on record. | Result on record → R20 |
+| N38 | Fell off / teammate back (build_report.py `newest_game`) | Newest game 15+ under his other window games in snap share or role score; a teammate at his position with 2+ games and 5+ xFP a game who missed the other window games | The "wait a game" caution | The rule's forms were compared (snaps only, teammate only, either, role drop only, snaps or role drop: kept), on 2016–2025 risers and 2020–2025 trade values (code comment). No comparison of the 15 or the 5 is on record. | Result on record → R21 |
+| N39 | Expect next keep shares (`KEEP`) | 0.46 of an xFP rise, 0.58 of a fall | "Expect next" for risers and fallers | Fit on 2016–2022, tested on 2023–2025: miss 3.59 / 3.54 PPG against 3.96 / 4.03 for season PPG (code comment) | Tested |
+| N40 | Hot / cold lists (build_report.py) | 10+ xFP a game; at least max(3, half the weeks played) games; played in one of his team's last 2 games | Who can be "running hot" or "cold" | Re-graded Dec 8 on 2016–2025 with the live rule (`GRADED` hot / cold). The 10 came in Dec 8 (patch 48); no comparison of it or the games floor is on record. | Result on record → R22 |
+| N41 | "Why" lines and the limited flag (build_report.py) | Snap share moved 10+ points, carry share 8+ (RB), target share 4+, PPG 4+; "limited" = usual snaps 40%+ and newest game under half | Text on each riser / faller card | No reason recorded. They change wording only, not who is listed. | Text; no source |
+| N42 | List sizes (build_report.py) | 25 in the xFP tables, 15 risers / fallers, 12 hot / cold, 15 on the red-zone boards (last 3 weeks); live odds movers when the odds move 25+ points with one side at 40%+ | How much each list shows | No reason recorded. Display only, except the odds-mover cut, which decides who appears. | Display; no source (odds movers → R22) |
+| N43 | Starter-level finish (bt_odds.py, write_column.py `ODDS`) | RB / WR top 24, TE top 12 by PPR PPG over the next 5 weeks, among players with 2+ games | What the card's "starter odds" mean | The logistic was fit on 2016–2021 and tested on 2022–2025 (Brier skill 28% RB, 26% WR, 26% TE), then refit on all (a holdout kept back on purpose, rule 5). Why top 24 / top 12 and 5 weeks isn't written down. | Fit tested; the definition has no source → R23 |
+| N44 | Column picks (write_column.py) | BUY when expect next is 8+ xFP and he didn't fall off, else WATCH; borrowed role = a teammate with 8+ xFP (and 3+ more than him) who missed; hot pick: 6+ games, 4+ over xFP; cold pick: 12+ xFP, 3+ under | Which players the written column calls out, and the tag | No reason recorded | No source → R24 |
+| N45 | Finish-range recipe (build_ranges.py) | 100 nearest comps (60, the first try, ran hot at the top); 0.5 PPG steps; tiers 1–6 / 7–12 / 13–24 / 25–36 / 37+; weeks-left bands 10+ / 6–9 / 2–5; recap weeks 4 to the last but 2; 3+ games | The "RB1 55% of the time" ranges | Graded as a recipe Dec 8 (Brier skill 10.0% / 10.3%, positive every season; P(top 12) within 5 points in every bin). No comparison of the band or tier cuts is on record. | Result on record → R25 |
+| N46 | Edition floors (build_report.py, write_column.py) | No edition before 3 weeks are played; 20+ players in each xFP table; the column needs 2+ takeaways | Stops a thin or broken edition | Safety floors | Guard |
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
@@ -196,3 +216,9 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R17 | Projected PPG alpha (N30) | A small grid, held out by class, scored on the miss in best Year 2–3 PPG |
 | R18 | Stage 2 rows (N32) | Every game as a row (weighted per player) against the four checkpoints |
 | R19 | Stage 2 clips (N33) | The fit with and without each clip, held out by class |
+| R20 | Riser / faller cut and windows (N36–N37) | Cuts 6 / 8 / 10 / 12 and windows 2 / 3 / 4 games, on what the lists are graded on (kept share, next-games PPG, trade values) |
+| R21 | Fell-off and teammate-back cuts (N38) | 10 / 15 / 20 and 4 / 5 / 6 xFP, on the same grading |
+| R22 | Hot / cold floor and odds movers (N40, N42) | 8 / 10 / 12 xFP and the games floor; the odds-mover cut against how often those moves held |
+| R23 | Starter-level definition (N43) | Write down what the line stands for, then compare top 24 / 30 / 36 and 3 / 5 / 8 weeks for how well the odds are calibrated and used |
+| R24 | Column picks (N44) | Grade the BUY / WATCH tags and hot / cold picks on 2016–2025 like the lists |
+| R25 | Finish-range cuts (N45) | The weeks-left bands and comp count against the Dec 8 grade |

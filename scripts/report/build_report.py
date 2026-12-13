@@ -132,6 +132,7 @@ def newest_game(p, SK, now, tcar):
     nw, ea = now[-1], now[:-1]
     was = sum(r["snpp"] for r in ea) / len(ea)
     rn = role(p["pos"], [nw], tcar)["score"]; rw = sum(role(p["pos"], [r], tcar)["score"] for r in ea) / len(ea)
+    # the 15 (snaps / role) and the teammate's 2+ games at 5+ xFP: NUMBERS.md N38, rule forms compared, cuts not (R21)
     fade, drop, back, bx = nw["snpp"] <= was - 15, rn <= rw - 15, None, 0
     if len(ea) >= 2:
         for q in SK:
@@ -150,6 +151,7 @@ def movers(SK, W, tcar):
     mov = []
     for p in SK:
         rows = [r for r in p["rows"] if r["w"] <= W]
+        # windows (last 3 games in 4 weeks; 3+ before) and the 35 below: NUMBERS.md N36-N37, graded as lists, not compared (R20)
         now = [r for r in rows if W - 3 <= r["w"]][-3:]
         if len(now) < 2 or now[-1]["w"] < W - 1: continue                     # played in at least 2 of the last 4 weeks, incl. one of the last 2
         before = [r for r in rows if r["w"] < now[0]["w"]]
@@ -157,6 +159,7 @@ def movers(SK, W, tcar):
         a, b = role(p["pos"], now, tcar), role(p["pos"], before, tcar)
         if max(a["score"], b["score"]) < 35: continue
         why = []
+        # "why" lines and the limited flag: NUMBERS.md N41, text only, no source
         if abs(a["snap"] - b["snap"]) >= 10: why.append(f"snap share {b['snap']:.0f}% to {a['snap']:.0f}%")
         if p["pos"] == "RB" and abs(a["rsh"] - b["rsh"]) >= 0.08: why.append(f"share of team carries {100 * b['rsh']:.0f}% to {100 * a['rsh']:.0f}%")
         if abs(a["tsh"] - b["tsh"]) >= 0.04: why.append(f"target share {100 * b['tsh']:.0f}% to {100 * a['tsh']:.0f}%")
@@ -203,6 +206,7 @@ def main():
         if not rows: return False
         last2 = sorted(tw.get(rows[-1]["tm"], ()))[-2:]
         return any(r["w"] in last2 and r["tm"] == rows[-1]["tm"] for r in rows)
+    # hot / cold: 10+ xFP and the games floor: NUMBERS.md N40 (R22)
     vol = [t for t in seas if t[3] >= 10 and active(t[0]) and not out_lt(t[0])]
     cold = [[p["n"], p["pos"], tm_of(p), g, r1(f), r1(x)] for p, g, f, x in sorted(vol, key=lambda t: t[2] - t[3])[:12]]
     hot = [[p["n"], p["pos"], tm_of(p), g, r1(f), r1(x)] for p, g, f, x in sorted(vol, key=lambda t: t[3] - t[2])[:12]]
@@ -210,6 +214,7 @@ def main():
     for m in mov:   # Sleeper's status for every mover ("" when healthy), for the page and the column
         q = next((p for p in SK if p["n"] == m["n"] and p["pos"] == m["pos"] and p["rows"] and p["rows"][-1]["tm"] == m["tm"]), None)
         m["inj"] = inj.get(str((q or {}).get("sl") or ""), [""])[0]
+    # the 8-point riser / faller cut: NUMBERS.md N36 (R20)
     up_all = [m for m in mov if m["d"] >= 8 and not LONG_OUT.match(m["inj"])]; down_all = [m for m in mov if m["d"] <= -8]
     up = sorted(up_all, key=lambda m: -m["d"])[:15]; down = sorted(down_all, key=lambda m: m["d"])[:15]
     # --- odds ---

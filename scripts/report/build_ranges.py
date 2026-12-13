@@ -24,6 +24,7 @@ V1 = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757]), "
       "TE": dict(b0=0.4853, w=[0.0296, 27.69977, 22.58976, 7.82827, 0.17684])}
 V2 = {"RB": dict(a=0.4047, b=0.6311, c=-0.1918), "WR": dict(a=0.2547, b=0.7902, c=-0.3386), "TE": dict(a=0.3579, b=0.7084, c=-0.341)}
 TIERS = ["1-6", "7-12", "13-24", "25-36", "37+", "missed"]; K = 100; STEP = 0.5
+# weeks-left bands, tiers, 100 comps, 0.5 steps: NUMBERS.md N45 (graded as a recipe; cuts not compared, R25)
 band = lambda left: "10+" if left >= 10 else "6-9" if left >= 6 else "2-5"
 def ppr(r): return (0.04 * r["py"] + 4 * r["ptd"] - 2 * r["int"] + 0.1 * (r["ry"] + r["cy"]) + 6 * (r["rtd"] + r["ctd"] + r["sttd"]) + r["rec"] + 2 * (r["p2"] + r["r2"] + r["c2"]) - 2 * r["fl"])
 def forecast(pos, g, tcar):

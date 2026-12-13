@@ -6,6 +6,7 @@ import sys, math, collections, json
 sys.path.insert(0, __import__('os').path.dirname(__import__('os').path.abspath(__file__))); import build_report as br
 import numpy as np
 from sklearn.linear_model import LogisticRegression
+# starter level = RB / WR top 24, TE top 12 over 5 weeks: NUMBERS.md N43, the definition has no written reason (R23)
 ROOT = sys.argv[1] if len(sys.argv) > 1 else '.'; H = 5; K = {'RB': 24, 'WR': 24, 'TE': 12}
 ROLE = {'TE'}   # positions whose odds also take the role score ((score - 50) / 10)
 def cut(vals, k): vals = sorted(vals, reverse=True); return vals[k - 1] if len(vals) >= k else None
