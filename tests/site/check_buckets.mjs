@@ -16,16 +16,20 @@
 //  11. three equal sub-tab columns; 12. the board's nickname list = the hub's
 //  13. after the draft (tests/site/fixtures/postdraft/): the drafted class reads Drafted, every drafted row keeps its tier
 //      and odds, "Hollywood Smothers" (the draft's spelling) keys to Daylan Smothers, no NaN, no page errors
-// Negative control: run it on a checkout from before the removal (git show 4ea5cf1) and it fails; 7-13 fail on 9674ead.
+//  14. (Dec 14, before Gemini's confirmation pass) Compare's ranked summary names the starter odds it ranks on (TE 10+,
+//      QB 16+; it said "12+ ... one bar for every position"), the same with a veteran in the comparison, and with
+//      data/rookie-y2.json missing (404) no empty brackets, NaN, undefined or page errors
+// Negative control: run it on a checkout from before the removal (git show 4ea5cf1) and it fails; 7-13 fail on 9674ead;
+// 14 fails on 80a5551.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] node tests/site/check_buckets.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const HOOK_BE = '    function renderWRMClass() {';   // the page's script runs inside a closure: the test reaches it through this hook
-const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), MODE = { post: false };
+const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), MODE = { post: false, drop: [] };   // drop: paths answered 404
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
   const fx = MODE.post && /^\/(data\/predraft-(wr|rb|te|qb|b2s)\.json|draft_latest\.json)$/.test(u) ? path.join(FX, path.basename(u)) : null, f = fx || path.join(ROOT, u);
-  if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  if (MODE.drop.includes(u) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let b = fs.readFileSync(f); if (u === '/bucket-explorer.html') b = b.toString('utf8').replace(HOOK_BE, `    window.__ev = s => eval(s);\n${HOOK_BE}`);
   r.writeHead(200, { 'content-type': u.endsWith('.html') ? 'text/html' : u.endsWith('.js') ? 'text/javascript' : u.endsWith('.css') ? 'text/css' : 'application/json' }); r.end(b); }).listen(PORT);
 const br = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -140,6 +144,18 @@ async function openBe(width) {
   await sleep(2500);
   const cmp = await pg.evaluate(() => { const t = document.getElementById('cmpOut').innerText.replace(/\s+/g, ' '); const i = t.indexOf('Starter season in Year 2 or 3'); return { row: i >= 0 ? t.slice(i, i + 160) : null, head: /TE 12\+ · QB 20\+/.test(t), stale: /12\+ in Year 2 or 3|WR \/ TE from draft pick/.test(t) }; });
   ok(`10. Compare's starter row names each position's own mark (TE 10+, QB 16+) and the headline lists QB 20+: ${cmp.row}`, cmp.row && /10\+/.test(cmp.row) && /16\+/.test(cmp.row) && cmp.head && !cmp.stale, JSON.stringify(cmp));
+  // 14. the ranked summary above the strip: what it ranks on, in words and in each row's tag title
+  const rsum = () => pg.evaluate(() => { const o = document.getElementById('cmpOut'), t = o.innerText.replace(/\s+/g, ' ');
+    const k = Math.max(t.indexOf('Ranked by'), t.indexOf('Rookies / second-years'));
+    return { t: k >= 0 ? t.slice(k, k + 240) : null, old: /odds at 12\+|one bar for every position/.test(t), bad: /\(\s*\)|\bNaN\b|\bundefined\b/.test(t),
+      titles: [...o.querySelectorAll('span[title]')].map(e => e.title).filter(x => /PPG in Year 2 or 3/.test(x)) }; });
+  const r14 = await rsum();
+  ok(`14. Compare ranks a TE and a QB on their own starter odds and says so: ${r14.t}`, r14.t && /starter odds/.test(r14.t) && /TE 10\+/.test(r14.t) && /QB 16\+/.test(r14.t) && !r14.old && !r14.bad
+    && r14.titles.some(x => /^10\+ PPG/.test(x)) && r14.titles.some(x => /^16\+ PPG/.test(x)) && r14.titles.every(x => /end of his rookie year/.test(x)), JSON.stringify(r14));
+  const vet = await J(`(() => { const v = ALL_PLAYERS.find(x => x.name === 'Justin Jefferson' && x.row); return v && v.name + ' (' + v.pos + ' ' + v.year + ')'; })()`);
+  await pg.fill('#cmpB', vet); await pg.dispatchEvent('#cmpB', 'change'); await sleep(2500);
+  const r14b = await rsum();
+  ok(`14. with a veteran (${vet}) the rookie list's heading names the starter odds: ${r14b.t}`, r14b.t && /Rookies \/ second-years: Year 2–3 starter odds \(WR \/ RB 12\+ · TE 10\+ · QB 16\+\)/.test(r14b.t) && !r14b.old && !r14b.bad, JSON.stringify(r14b));
   // 11. tabs, 12. nicknames
   const tabs = await pg.evaluate(() => getComputedStyle(document.getElementById('bkNlTabs')).gridTemplateColumns.split(' ').length);
   ok(`11. three sub-tab columns for three sub-tabs (${tabs})`, tabs === 3);
@@ -148,6 +164,18 @@ async function openBe(width) {
   ok(`12. the board's nickname list is the hub's (${Object.keys(hubA).length} names)`, beA && JSON.stringify(beA) === JSON.stringify(hubA), JSON.stringify(beA));
   ok('7-12: no page errors', !errs.length, errs.join(' | '));
   await pg.close();
+}
+{ // 14. the Year 2-3 file missing (404): Compare still reads cleanly
+  MODE.drop = ['/data/rookie-y2.json'];
+  const { pg, errs, J } = await openBe(1280);
+  await pg.evaluate(() => document.querySelector('#bkNlTabs [data-bksub="compare"]')?.click()); await sleep(300);
+  const two = await J(`ALL_PLAYERS.filter(x => x.pos === 'WR' && x.row && x.year === wrmS('WR').lcs).slice(0, 2).map(v => v.name + ' (WR ' + v.year + ')')`);
+  for (const [id, lab] of [['cmpA', two[0]], ['cmpB', two[1]]]) { await pg.fill('#' + id, lab); await pg.dispatchEvent('#' + id, 'change'); }
+  await sleep(2500);
+  const t = await pg.evaluate(() => document.getElementById('cmpOut').innerText.replace(/\s+/g, ' '));
+  ok(`14. no Year 2-3 file: Compare of ${two.join(' and ')} shows no empty brackets, dangling colon, NaN or undefined`, two.length === 2 && /Ranked by/.test(t) && !/\(\s*\)|:\s*;|\bNaN\b|\bundefined\b/.test(t), t.slice(0, 300));
+  ok('14. no Year 2-3 file: no page errors', !errs.length, errs.join(' | '));
+  MODE.drop = []; await pg.close();
 }
 { // 13. after the draft
   MODE.post = true;

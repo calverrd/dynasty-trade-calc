@@ -773,6 +773,15 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - Numbers: Compare's ladder, TE 15-NN, comps, ranking settings and the share cap (N114-N118; R58).
   - Not changed: the `dtc-open-player-miss` listener already checks the origin (Gemini retracted it).
   - Tests: check_buckets.mjs sections 7-13 (48 checks; 10 fail on 9674ead).
+  - Found while building Gemini's confirmation bundle (Dec 14, the same mislabel as Compare's second row): Compare's
+    ranked summary said "Year 2-3 odds at 12+ ... one bar for every position" and each row's title "12+ PPG in Year 2
+    or 3", but `rankOdds` ranks on `now12`, the starter-mark odds (y2_model.py `STARTER`: TE 10+, QB 16+). The words
+    now name each position's starter mark from the file (`y2MarkTxt`, which Compare's two row labels use too) and say
+    a Year 2 or 3 player's number is from the end of his rookie year. The ranked numbers are unchanged. Open (owner's
+    call, for Gemini's pass): the code comment said a TE was meant to rank at his 12+ hit mark (his `now`), and a
+    Year 2 or 3 player ranks on his rookie-end starter odds while the strip under it shows his live hit odds (stage 2
+    has no starter-mark number). check_buckets.mjs section 14 (52 checks; 2 fail on 80a5551), with the Year 2-3 file
+    missing as well.
 - **Prospects Model odds as a bar (Dec 14; owner, on the mockup: "i like that. That's easier to see a range of outcomes").**
   The column draws each prospect's odds at the position's two marks as one bar with its percentages on it (`oddsBar`):
   WR / RB / QB Hit (headline mark) / Starter only (second mark) / Bust; TE both greens are hits (dark 17+, green 12-17),
