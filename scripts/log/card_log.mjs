@@ -31,7 +31,7 @@ export const CARD_FIELDS = {
     'raw: v (value edge %) / f (2-year change %) / cons [win, lose, fair] / now (this season %) / lsc (its scale) / hurt (incoming out long-term) / fit [fixes, opens] / cut (value cut) / fa (free-agent value) / bench (incoming not starting) / far (2028+ pick value net) / dn (players in minus out) / old (aging share) / young (contender flag); see card_replay.mjs'],
   asset: 'kind "p" = player (id = Sleeper id), "k" = pick (id = season.round; slot 0 when the pick has no slot yet)',
   settings: 'src (value source), w (blend weight), fair (fair range %), adjAuto, adj (each source\'s value adjustment)',
-  ready: 'which of the card\'s self-loading data were there: y2, models, ages, pickOdds, depth, redraft, matchups; waited (ms)'
+  ready: 'which of the card\'s self-loading data were there: y2, models, ages (the sell table and next-year odds; not the card\'s points), pickOdds, depth, redraft, matchups; scaleWeeks (weeks of scores behind the This season scale, 0 = the starter-count fallback); waited (ms)'
 };
 
 // In the page: whether the data the card reads, that loads on its own, is there (f), and whether every file has either
@@ -39,7 +39,10 @@ export const CARD_FIELDS = {
 const READY = `(() => {
   const done = re => performance.getEntriesByType('resource').filter(e => re.test(e.name) && e.responseEnd > 0 && performance.now() - e.responseEnd > 1500).length;
   let mu = false; try { mu = !!playoffData() && !PLAYOFF.loading; } catch (e) { /* not ready */ }
-  const f = { y2: Y2IDX.rev > 0, models: Object.keys(MODEL).length === 4, ages: !!AGE_R, pickOdds: !!PICK_ODDS_META, depth: !!DEPTH, redraft: HAS_RDV(), matchups: mu };
+  // scaleWeeks: the weeks of scores the This season scale used (lineupScale), 0 when it fell back to the starter count. The
+  // page turns a failed matchup fetch into an empty week, so matchups can be there with no scores in them (Gemini, Dec 13)
+  let sw = null; try { sw = lineupScale().weeks || 0; } catch (e) { /* not ready */ }
+  const f = { y2: Y2IDX.rev > 0, models: Object.keys(MODEL).length === 4, ages: !!AGE_R, pickOdds: !!PICK_ODDS_META, depth: !!DEPTH, redraft: HAS_RDV(), matchups: mu, scaleWeeks: sw };
   const settled = (f.y2 || done(/rookie-y2\\.json/) > 0) && (f.models || done(/predraft-(wr|rb|te|qb)\\.json/) >= 4) && (f.ages || done(/age-curves\\.json/) > 0)
     && (f.pickOdds || done(/pick-odds\\.json/) > 0) && (f.depth || done(/\\/depth\\.json/) > 0) && f.matchups;
   return { f, settled };

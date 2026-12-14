@@ -194,3 +194,11 @@ been logged on a real trade yet (the logger isn't pushed).
   many made-up trades, and fails if any category's branch is never reached (or names the ones the made-up league
   can't reach and why).
 - **Unchanged:** which trades are logged, how the card is read, what is never written, the grading and the pass rule.
+
+- **Correction (filed Sun Dec 13 2026 8:13PM CT, before any trade is logged), from Gemini's second check:** two lines of
+  the amendment above misstate what the code does, and one gap is closed. (1) The age curves: the card's 2-year value
+  and the Hold read use the page's own age table (`AGE_2Y`), not `data/age-curves.json`; the log still waits for that
+  file (the sell table and next-year odds), which the card's points don't read. (2) FantasyCalc's redraft values are
+  recorded in `ready`, not waited for: they come with the FantasyCalc values the page loads before any league. (3) The
+  page turns a failed matchup fetch into an empty week, so matchups can be there with no scores; `ready.scaleWeeks`
+  records the weeks of scores behind the This season scale (0 = the starter-count fallback). Nothing else changes.

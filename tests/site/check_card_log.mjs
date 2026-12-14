@@ -102,6 +102,12 @@ const after = await ev(snap);
 await ev(`(() => { window.__inj = { d: DEPTH, y: Y2IDX.rev, l: PLAYOFF.loading }; DEPTH = null; Y2IDX.rev = 0; PLAYOFF.loading = true; })()`);
 const resInj = await logCards(ev, until, now, 2000);
 await ev(`(() => { const k = window.__inj; DEPTH = k.d; Y2IDX.rev = k.y; PLAYOFF.loading = k.l; delete window.__inj; })()`);
+// injected: matchups that answered with no scores (the page turns a failed fetch into an empty week): matchups reads as
+// there, and scaleWeeks 0 says the This season scale fell back to the starter count
+await ev(`(() => { window.__inj = PLAYOFF.data; PLAYOFF.data = { ...PLAYOFF.data, weeks: PLAYOFF.data.weeks.map(() => []) }; LS_CACHE = { key: '', v: null }; })()`);
+const resEmpty = await logCards(ev, until, now, 2000);
+const fallbackK = JSON.parse(await ev(`JSON.stringify(Math.round(Math.max(0.65, Math.min(1.25, Math.sqrt((activeLeague.slots || []).length / 11))) * 100) / 100)`));
+await ev(`(() => { PLAYOFF.data = window.__inj; delete window.__inj; LS_CACHE = { key: '', v: null }; })()`);
 
 // x1's undo, read in the page while undone (the log's own undo function), then put back
 const x1In = JSON.parse(await ev(`JSON.stringify((() => { const undo = ${UNDO_SRC}, pid = s => SLEEPER_TO_PID.get(String(s)), sid = id => String(P[id].sid || P[id].sleeperId || '');
@@ -224,7 +230,10 @@ ok('the logged settings are the page\'s, with each source\'s value adjustment', 
 ok('injected: a stale depth chart, Year 2-3 odds that didn\'t take and matchups that never answer are flagged, the wait runs out, the cards are still logged',
   resInj.ready && resInj.ready.depth === false && resInj.ready.y2 === false && resInj.ready.matchups === false && resInj.ready.models === true
   && resInj.ready.waited >= 2000 && resInj.ready.waited < 10000 && resInj.trades.length === res.trades.length, JSON.stringify(resInj.ready));
-ok('the data-ready flags are written', res.ready && ['y2', 'models', 'ages', 'pickOdds', 'depth', 'redraft', 'matchups'].every(k => typeof res.ready[k] === 'boolean'), JSON.stringify(res.ready));
+ok('injected: matchups with no scores read as there, scaleWeeks 0 flags the starter-count scale, and the logged scale is that fallback',
+  resEmpty.ready && resEmpty.ready.matchups === true && resEmpty.ready.scaleWeeks === 0 && res.ready.scaleWeeks >= 3
+  && resEmpty.trades.length && resEmpty.trades.every(t => ['A', 'B'].every(x => t[x].raw.lsc === fallbackK)), `${JSON.stringify(resEmpty.ready)}; fallback ${fallbackK}; live weeks ${res.ready.scaleWeeks}`);
+ok('the data-ready flags are written', res.ready && ['y2', 'models', 'ages', 'pickOdds', 'depth', 'redraft', 'matchups'].every(k => typeof res.ready[k] === 'boolean') && typeof res.ready.scaleWeeks === 'number', JSON.stringify(res.ready));
 
 for (const [name, pass, detail] of checks) console.log(`${pass ? 'ok  ' : 'FAIL'} ${name}${!pass && detail ? ` (${detail})` : ''}`);
 console.log(`\nReplay coverage (sides): ${Object.entries(reached).map(([b, n]) => `${b} ${n}`).join(', ')}; team types: ${Object.entries(types).map(([a, n]) => `${a} ${n}`).join(', ')}`);

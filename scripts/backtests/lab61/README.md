@@ -96,14 +96,17 @@ card's open roster spots read them). The roster-keyed caches are cleared before 
 after the read.
 
 **The data the card reads:** the log waits (up to 45 seconds a league) for the files that load on their own: Year 2–3
-odds, the four prospect models, the age curves (Hold and 2-year value), the pick odds, the injury list, and the
-league's matchups (the This season scale). A file that answered but didn't take (a stale depth chart) settles at once.
+odds, the four prospect models, the pick odds, the injury list, and the league's matchups (the This season scale). It
+also waits for the age-curves file (the sell table and next-year odds), which the card's points don't read: its 2-year
+value uses the page's own age table. A file that answered but didn't take (a stale depth chart) settles at once. The
+page turns a failed matchup fetch into an empty week, so `ready.scaleWeeks` records the weeks of scores behind the This
+season scale (0 = the starter-count fallback).
 
 **The page change:** the card's dry mode also returns the Market and This season reads and the raw inputs (assignments
 only; nothing on the page reads them). Checked against the page before the R43 work (8b73b1f) on 30 calculator states
 at 1280 and 390, captured one right after the other: page text and pixels identical (60 of 60).
 
-**Self-test** (22 checks, all passed; made-up league and trades):
+**Self-test** (23 checks, all passed; made-up league and trades):
 - **Which trades:** the right four are logged; the 3-team, already-drafted-pick and older trades are skipped and
   counted. A failed trade is never loaded.
 - **The undo:** without it, trades whose rosters show the trade done fail the page's ownership check; with it every
@@ -117,7 +120,8 @@ at 1280 and 390, captured one right after the other: page text and pixels identi
   score when moved by half, but the one that can't (the neutral read's This season weight: no team context means no
   This season line).
 - **Injected:** a stale depth chart, Year 2–3 odds that didn't take, and matchups that never answer are flagged, the
-  wait runs out, and the cards are still logged.
+  wait runs out, and the cards are still logged. Matchups that answer with no scores read as there, `scaleWeeks` 0
+  flags it, and the logged scale is the starter-count fallback.
 - **Private:** nothing identifying is written.
 - **Negative controls**, each run once and each failing the self-test: no change to the active count; IR / taxi status
   left behind; caches not cleared; a replay weight off (2 to 2.5); a raw input missing; the transaction id kept; no
