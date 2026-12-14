@@ -428,10 +428,11 @@ let PROS = [], HIST = {};
   const P1 = await J(`({ shown: st.shown.length, sw: document.documentElement.scrollWidth, disp: getComputedStyle(document.querySelector('#rows > tr')).display })`);
   ok(`phones: 25 cards a page, nothing scrolls sideways (${P1.sw}px)`, P1.shown === 25 && P1.sw <= 390 && P1.disp !== 'table-row', JSON.stringify(P1));
   const w = await J(`D.pros.find(p => p.pos === 'WR' && p.dcSrc === 'proj').n`);
-  await ev(`OV[okey(byName(${JSON.stringify(w)}))] = 120; saveOV(); render()`); await sleep(200);
-  const bx = await pg.locator(`[data-reset="${w}"]`).first().boundingBox();
+  // (Dec 14) his card must be on the page: at pick 120 he can sort past the first 25 cards (it did after the Dec 14 regrade)
+  await ev(`OV[okey(byName(${JSON.stringify(w)}))] = 120; saveOV(); st.more = 99; render()`); await sleep(200);
+  const bx = await pg.locator(`[data-reset="${w}"]`).first().boundingBox({ timeout: 5000 }).catch(() => null);
   ok(`phones: the single-row reset is a 44 px target (${bx ? `${Math.round(bx.width)}x${Math.round(bx.height)}` : 'missing'})`, bx && bx.width >= 44 && bx.height >= 44);
-  await ev(`OV = {}; saveOV(); render()`);
+  await ev(`OV = {}; saveOV(); st.more = 1; render()`);
   await pg.click('#prNlTabs [data-prsub="tiers"]'); await sleep(250);
   const before = await J(`document.getElementById('tierTbl').innerHTML`), btns = await J(`[...document.querySelectorAll('#tierTbl [data-prmark]')].map(b => b.dataset.prmark)`);
   const other = await J(`([...document.querySelectorAll('#tierTbl [data-prmark]')].find(b => !b.className.includes('bg-blue-600')) || {}).dataset?.prmark || null`);   // (Dec 14, Gemini) not the one already on
