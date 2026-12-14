@@ -17,8 +17,19 @@ import datetime, json, os, re, sys, unicodedata
 
 ROOT = sys.argv[1] if len(sys.argv) > 1 else "."
 POS_FILES = {"WR": "wr", "RB": "rb", "TE": "te", "QB": "qb"}
-ALIASES = {"kc concepcion": "kevin concepcion", "kevin concepcion": "kc concepcion", "jam miller": "jamarion miller",
-           "jamarion miller": "jam miller", "cameron ward": "cam ward", "cam ward": "cameron ward"}
+# (Dec 14, Gemini's Rookies audit) the hub's alias pairs (index.html NAME_ALIASES), as scripts/log_signals.py has them;
+# tests/site/check_ktc_names.mjs checks this copy too. The old three pairs missed Matt Hibner (fc_sf logged null)
+ALIAS_PAIRS = [("hollywood brown", "marquise brown"), ("chig okonkwo", "chigoziem okonkwo"), ("cameron ward", "cam ward"),
+               ("joshua palmer", "josh palmer"), ("gabe davis", "gabriel davis"), ("mitchell trubisky", "mitch trubisky"),
+               ("nathaniel dell", "tank dell"), ("ken walker", "kenneth walker"), ("joshua dobbs", "josh dobbs"),
+               ("jeffery wilson", "jeff wilson"), ("scotty miller", "scott miller"), ("olabisi johnson", "bisi johnson"),
+               ("kenny gainwell", "kenneth gainwell"), ("matt hibner", "matthew hibner"),
+               ("kc concepcion", "kevin concepcion"), ("jam miller", "jamarion miller"),
+               ("zonovan knight", "bam knight")]
+SPELLINGS = {}
+for _a, _b in ALIAS_PAIRS:
+    SPELLINGS.setdefault(_a, []).append(_b)
+    SPELLINGS.setdefault(_b, []).append(_a)
 
 
 def key(name):   # letters only, suffixes dropped (same key as scripts/log_signals.py)
@@ -29,10 +40,7 @@ def key(name):   # letters only, suffixes dropped (same key as scripts/log_signa
 
 def keys(name):
     s = re.sub(r"\s+", " ", re.sub(r"[^a-z ]", "", unicodedata.normalize("NFKD", str(name or "")).encode("ascii", "ignore").decode().lower())).strip()
-    out = [key(name)]
-    if s in ALIASES:
-        out.append(key(ALIASES[s]))
-    return out
+    return [key(name)] + [key(o) for o in SPELLINGS.get(s, [])]
 
 
 def load(rel):
@@ -71,7 +79,7 @@ def main():
             yr = o["yr"]
             if not (season - 2 <= yr <= season + 1):
                 continue
-            yy = Y.get((pos, yr, key(o["n"])))
+            yy = next((Y[(pos, yr, k)] for k in keys(o["n"]) if (pos, yr, k) in Y), None)   # (Dec 14) the Year 2-3 file's spelling too
             mk = next((K[f"{pos}|{k}"] for k in keys(o["n"]) if f"{pos}|{k}" in K), (None, None))
             fv = next((F[f"{pos}|{k}"] for k in keys(o["n"]) if f"{pos}|{k}" in F), None)
             rows.append({"name": o["n"], "pos": pos, "draft_yr": yr, "pick": o.get("pk"), "board": o.get("bd"),

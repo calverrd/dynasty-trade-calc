@@ -136,17 +136,27 @@ jobs:
         continue-on-error: true
         run: python scripts/proj/scorecard.py proj_raw data
 
-      - name: Year 2 rookie odds (data/rookie-y2.json)
+      # (Dec 14, Gemini's Rookies audit) both stages build a side file, as wr-model.yml does; it replaces
+      # data/rookie-y2.json only when both ran, so a failed stage 2 can't commit the file without the live odds
+      - name: Year 2 rookie odds (data/rookie-y2.next.json)
         id: y2
         if: steps.state.outputs.proj == 'true' || inputs.force_proj
         continue-on-error: true
-        run: python scripts/y2/y2_model.py proj_raw data/rookie-y2.json
+        run: |
+          cp data/rookie-y2.json data/rookie-y2.next.json
+          python scripts/y2/y2_model.py proj_raw data/rookie-y2.next.json
 
-      - name: Year 2 stage 2, live odds for Year 2-3 players (data/rookie-y2.json)
+      - name: Year 2 stage 2, live odds for Year 2-3 players (data/rookie-y2.next.json)
         id: y2s2
-        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        if: steps.y2.outcome == 'success'
         continue-on-error: true
-        run: python scripts/y2/y2_stage2.py proj_raw data/rookie-y2.json
+        run: python scripts/y2/y2_stage2.py proj_raw data/rookie-y2.next.json
+
+      - name: Swap in the new Year 2-3 odds (only when both stages ran)
+        if: always() && (steps.state.outputs.proj == 'true' || inputs.force_proj)
+        run: |
+          if [ "${{ steps.y2.outcome }}" = "success" ] && [ "${{ steps.y2s2.outcome }}" = "success" ]; then mv data/rookie-y2.next.json data/rookie-y2.json; fi
+          rm -f data/rookie-y2.next.json data/rookie-y2.next.json.tmp
 
       - name: Year 2 odds + market log (data/y2-log)
         id: y2log

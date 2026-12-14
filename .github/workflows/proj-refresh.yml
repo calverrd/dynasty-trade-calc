@@ -108,18 +108,28 @@ jobs:
         run: python scripts/proj/scorecard.py proj_raw data
 
       # Year 2 rookie odds (scripts/y2/y2_model.py): 12+ PPG in Year 2 or 3, after every game; separate from the frozen
-      # Game 4 rookie model (data/rookie-odds.json), which this step never touches
-      - name: Year 2 rookie odds (data/rookie-y2.json)
+      # Game 4 rookie model (data/rookie-odds.json), which this step never touches. (Dec 14, Gemini's Rookies audit) Both
+      # stages build a side file, as wr-model.yml does, and it replaces data/rookie-y2.json only when both ran: a failed
+      # stage 2 used to commit the file with every Year 2-3 player's live odds gone
+      - name: Year 2 rookie odds (data/rookie-y2.next.json)
         id: y2
         continue-on-error: true
-        run: python scripts/y2/y2_model.py proj_raw data/rookie-y2.json
+        run: |
+          cp data/rookie-y2.json data/rookie-y2.next.json
+          python scripts/y2/y2_model.py proj_raw data/rookie-y2.next.json
 
-      # Stage 2 (scripts/y2/y2_stage2.py): live odds for Year 2 / Year 3 players, added to the same file as s2* fields.
-      # If it fails the file keeps the step above's output (no s2 fields) and the page falls back to the frozen number
-      - name: Year 2 stage 2, live odds for Year 2-3 players (data/rookie-y2.json)
+      # Stage 2 (scripts/y2/y2_stage2.py): live odds for Year 2 / Year 3 players, added to the same file as s2* fields
+      - name: Year 2 stage 2, live odds for Year 2-3 players (data/rookie-y2.next.json)
         id: y2s2
+        if: steps.y2.outcome == 'success'
         continue-on-error: true
-        run: python scripts/y2/y2_stage2.py proj_raw data/rookie-y2.json
+        run: python scripts/y2/y2_stage2.py proj_raw data/rookie-y2.next.json
+
+      - name: Swap in the new Year 2-3 odds (only when both stages ran)
+        if: always()
+        run: |
+          if [ "${{ steps.y2.outcome }}" = "success" ] && [ "${{ steps.y2s2.outcome }}" = "success" ]; then mv data/rookie-y2.next.json data/rookie-y2.json; fi
+          rm -f data/rookie-y2.next.json data/rookie-y2.next.json.tmp
 
       # weekly odds + market snapshot (O6): validation data for the planned buy / sell reads; never fails the run
       - name: Year 2 odds + market log (data/y2-log)

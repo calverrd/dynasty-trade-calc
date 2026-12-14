@@ -1606,6 +1606,16 @@
     // classes are listed, never scored.
     const WRM_MARKS = ['12+', '14+', '16+', '18+'];
     function wrmCounts(r) { const c = r.sc6 || []; return [c[1] ?? 0, c[2] ?? 0, c[3] ?? 0, c[4] ?? 0]; }   // seasons at 12+ / 14+ / 16+ / 18+ PPG (nflverse, 8+ games)
+    // (Dec 14, the owner) a tier's players from the classes still inside their first three seasons who already had a season at
+    // his mark: shown beside the rate, never in it (counting their hits but not their classmates' unfinished seasons would
+    // push the rate up; the January "hit by Year N" lab is the fix that counts them). Drafted, tiered, a finished season.
+    function wrmEarly(ROWS, tier, lo, hi, S, C) {
+      const k = Math.max(1, (C.marks || []).indexOf(C.head)), ex = ROWS.filter(r => r.tier === tier && !r.rated && r.pk != null && r.yr <= S.lcs && r.yr >= lo && r.yr <= hi);
+      if (!ex.length) return null;
+      const a = Math.min(...ex.map(r => r.yr)), b = Math.max(...ex.map(r => r.yr));
+      return { n: ex.length, hit: ex.filter(r => ((r.sc6 || [])[k] || 0) >= 1).length, yrs: a === b ? `'${String(a).slice(2)}` : `'${String(a).slice(2)}–'${String(b).slice(2)}`, head: C.head };
+    }
+    const wrmEarlyTxt = e => e ? `${e.hit} of ${e.n} in ${e.yrs} already hit ${e.head}+` : '';
     function wrmTierStats(tier, lo, hi, p = WRM.pos) {
       const S = wrmS(p), C = wrmCfg(p), ROWS = S.rows;
       const set = ROWS.filter(r => r.tier === tier && r.rated && r.yr >= lo && r.yr <= hi);
@@ -1620,7 +1630,7 @@
         tgt: ({ QB: ['up', 'safe'] }[p] || []).map(f => { const z = set.filter(r => r[f] != null); return z.length ? z.filter(r => r[f] === 1).length / z.length : null; }),
         rates: WRM_MARKS.map((m, i) => sh(at(i, 1))), over: [0, 1, 2, 3, 4, 5].map(i => sh(set.filter(r => (r.sc6 || [])[i] >= 1).length)),
         b2n: set.filter(r => r.b2s != null).length, b2avg: (b => b.length ? b.reduce((a, r) => a + r.b2s, 0) / b.length : null)(set.filter(r => r.b2s != null)), b2: C.b2m.map(t => { const b = set.filter(r => r.b2s != null); return b.length ? b.filter(r => r.b2s >= t - 1e-9).length / b.length : null; }), low2: sh(at(0, 2)), low3: sh(at(0, 3)), lowRep: rep(0), hit2: sh(at(1, 2)), hitRep: rep(1),
-        rook: [...new Set(ROWS.filter(r => r.tier === tier && !r.rated && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, ROWS.filter(r => r.tier === tier && !r.rated && r.yr === y).length]) };
+        rook: [...new Set(ROWS.filter(r => r.tier === tier && !r.rated && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, ROWS.filter(r => r.tier === tier && !r.rated && r.yr === y).length]), early: wrmEarly(ROWS, tier, lo, hi, S, C) };
     }
     const wrmRangeTxt = t => t.max >= 100 ? `≥${t.min}%` : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`;
     const wrmTiers = () => (WRM.data && WRM.data.tiers ? WRM.data.tiers.map(t => t.name) : WRM_TIERS);   // TE has four
@@ -1690,7 +1700,7 @@
         h += `<tr class="border-t-2 border-slate-200 dark:border-slate-700">
           <td class="px-2 py-1.5 sticky left-0 bg-white dark:bg-slate-900 z-10 min-w-[8rem] sm:whitespace-nowrap">
             <div class="flex items-center gap-2 leading-tight"><button type="button" data-wrm-tier="${esc(s.tier)}" class="font-bold text-left hover:underline cursor-pointer inline-flex items-center gap-1.5" title="Every player in this tier"><span class="inline-block w-2.5 h-2.5 rounded-full shrink-0 ${WRM_DOT[s.tier] || 'bg-slate-400'}" aria-hidden="true"></span>${esc(s.tier)}</button>${s.n ? (() => { const h = 100 * s.rates[1], st = 100 * (s.rates[0] - s.rates[1]), bu = 100 - h - st; return `<span class="w-16 sm:w-24 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex shrink-0" title="Hit (a ${m1}+ season) ${pctTxt(h)} · Starter only (${m0}+) ${pctTxt(st)} · Bust ${pctTxt(bu)}" aria-label="Hit ${h.toFixed(0)}%, starter ${st.toFixed(0)}%, bust ${bu.toFixed(0)}%"><span class="block h-full bg-emerald-500" style="width:${h}%"></span><span class="block h-full bg-amber-400" style="width:${st}%"></span><span class="block h-full bg-rose-500" style="width:${bu}%"></span></span>`; })() : ''}</div>
-            <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${WRM_CLS[s.tier]}">${wrmRangeTxt(s.t)}</span><span class="text-slate-500">${s.hits}/${s.n}</span>${s.n && s.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 players: one or two outcomes move these rates a lot">small sample</span>' : ''}${rk}</div>
+            <div class="flex flex-wrap items-center gap-1 mt-0.5 text-[10px]"><span class="px-1 rounded font-bold ${WRM_CLS[s.tier]}">${wrmRangeTxt(s.t)}</span><span class="text-slate-500">${s.hits}/${s.n}</span>${s.n && s.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400" title="Fewer than 15 players: one or two outcomes move these rates a lot">small sample</span>' : ''}${rk}${s.early ? `<span class="text-slate-500" title="Shown beside the tier's rate, not counted in it until their classes finish three seasons">${wrmEarlyTxt(s.early)}</span>` : ''}</div>
             ${found.length ? `<div class="flex flex-col items-start gap-0.5 mt-1">${found.slice(0, 4).map(r => `<span class="inline-flex items-center text-[11px]"><button type="button" data-wrm-cmp="${r.idx}" class="font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer" title="Compare him">${esc(r.n)} <span class="text-slate-500">'${String(r.yr).slice(2)} · ${Math.floor(r.p14)}%</span></button>${wrmProj(r)}${ownerBadge(r)}${liveTag(r)}</span>`).join('')}${found.length > 4 ? `<span class="text-[10px] text-slate-500">+${found.length - 4} more</span>` : ''}</div>` : ''}
           </td>
           ${cols.map((x, i) => { const v = x.g(s); return `<td class="px-1.5 sm:px-2 py-1.5 text-right ${x.bold ? 'font-bold' : ''} ${i && cols[i - 1].grp !== x.grp ? 'border-l border-slate-100 dark:border-slate-800' : ''}" style="${wrmHeat(v)}">${x.f && v != null ? `<button type="button" data-wrm-tier="${esc(s.tier)}" data-wrm-f='${JSON.stringify(x.f)}' class="cursor-pointer hover:underline" title="Show the players behind this number">${wrmPct(v)}</button>` : wrmPct(v)}</td>`; }).join('')}
@@ -1891,7 +1901,7 @@
           <span class="px-2 py-0.5 rounded-md text-[11px] font-bold ${WRM_CLS[wm.tier]}">P(${M.head}+) ${wrmRangeTxt(s.t)}</span>
           <button type="button" data-wrm-share class="px-2.5 py-0.5 rounded-md text-[11px] font-bold border border-slate-300 dark:border-slate-600 hover:bg-slate-200 dark:hover:bg-slate-800 cursor-pointer" title="One tall image of this tier's players (up to ${SHARE_MAX}, in the table's order) to save or send">Share image</button></div>
         <h2 id="wrmModalTitle" class="text-lg sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">${esc(wm.tier)}</h2>
-        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${s.n} ${POS}s with 3+ finished NFL seasons (${wrmSpan(lo, hi)})${s.n && s.n < 15 ? ' · small sample' : ''}${rook.length ? ` · ${s.rook.map(([y, n]) => `${n} in the ${y} class (not scored)`).join(', ')}` : ''}</p>`;
+        <p class="text-xs font-semibold text-slate-500 dark:text-slate-400">n = ${s.n} ${POS}s with 3+ finished NFL seasons (${wrmSpan(lo, hi)})${s.n && s.n < 15 ? ' · small sample' : ''}${rook.length ? ` · ${s.rook.map(([y, n]) => `${n} in the ${y} class (not scored)`).join(', ')}` : ''}${s.early ? ` · ${wrmEarlyTxt(s.early)} (not in the rates yet)` : ''}</p>`;
       const tile = (v, lbl, sub, cls) => `<div class="rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200/80 dark:border-slate-800 p-3"><div class="text-xl font-extrabold ${cls}">${v == null ? '—' : pctTxt(v * 100)}</div><div class="text-[11px] font-bold text-slate-700 dark:text-slate-200">${lbl}</div><div class="text-[10px] text-slate-500 dark:text-slate-400">${sub}</div></div>`;
       // (Dec 10, Devon) low to high: starter level, then the hit line, then elite
       // (Dec 11, patch 118) the starter tile carries the tier's average odds at that mark (out of sample for past classes),

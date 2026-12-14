@@ -569,6 +569,15 @@ different filter, and it silently looks like a worse model rather than a wrong t
     (scripts/backtests/lab61/README.md). Lab 62 (P15) the same day: Part A (the start) is the owner's call; Part B
     (the pull) was no test, too few leagues with enough trades → NUMBERS.md R48. R43's weekly trade-card log was built
     the same day (scripts/log/card_log.mjs, every week of the year from the next Tuesday run); first grade June 2027.
+  - J20. Tier hit rates "hit by Year N" (filed Dec 14; the owner: early hitters belong in the career hit rates; Gemini's
+    review of the plan). Today every tier rate (Profile Buckets, Prospects, the card) counts only classes with 3+
+    finished seasons, so the 2024-25 classes' 13 early hitters (163 drafted, tiered players) are left out, and counting
+    only their hits would push every rate up. Rule to test: right-censored cohorts by horizon. "Hit by Year 1" uses every
+    class with 1+ finished season (2025 on today), "by Year 2" every class with 2+, "by Year 3" every class with 3+
+    (through 2023); never pool classes with different season counts in one rate. Needs per-year hit flags in
+    data/predraft-*.json (today only career sc6 counts): the builders export a season-by-season 8+ game PPG list from
+    nflverse. Plan filed with the real clock before the run (CLAUDE.md rules 2 and 5: every class the data supports,
+    window and counts printed). Until then the pages show "N of M in '24-'25 already hit" beside each rate, not in it.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
@@ -704,6 +713,31 @@ different filter, and it silently looks like a worse model rather than a wrong t
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
+- **Rookies tab audit fixes (Dec 14, Gemini's Rookies review; the owner approved the early-hitter changes).**
+  - Pipeline (scripts/y2/y2_rules.py, tested in tests/site/check_y2_rules.py on made-up inputs, each case also catching
+    the old rule): season-end rows need the season finished (every team has 16 games after Week 17, so tiers and "at
+    season end" locked a week early; NUMBERS N104 / R51); the current season is the newest with a game played (May's
+    posted schedule made every rebuild 404 all summer); a player with no team counts the median team's games, not
+    every week number (byes: one too many, and "season over" after Week 17); y2_model.py writes atomically. The
+    Tuesday and weekend refreshes build data/rookie-y2.next.json and swap it in only when both stages ran (a failed
+    stage 2 used to commit the file with no live odds), as wr-model.yml already did.
+  - Page: from January to August this season's class no longer says "live", "tiers lock after Week 18" or shows the
+    movers (`inProg`); back on this season's class after sorting a past one by Actual Y2-3 best, the sort is odds
+    again; QB marks and PPG say 6-pt passing TDs; an empty class's row spans every column; the phone tile for a
+    Year 2 number reads "Y2 so far" / "Y2 · Y3 to come" (was a bare *); the owner pills and rokOpen use the hub's
+    normName / boardKey / aliasKey. log_y2.py uses the hub's alias pairs (it logged Matthew Hibner's FantasyCalc value
+    as null) and is in check_ktc_names.mjs's sync check. check_site.mjs's stale Rookies frame entry is gone.
+  - Young-core count (youngOdds): a Years 1-3 player who already hit reads 100% (src 'hit'). It was his odds of another
+    hit this season (Brian Thomas 0.1%, Ladd McConkey 3.1%, Jayden Daniels 9.8%), while a Year 2 hitter already read
+    100% through stage 2's 'settled'. It feeds the trade card's Hit read, the League tab's young core, the Trade
+    Finder's Hit read and youngScore; 0 of 223 strategy tags changed on the site checks' league. The card's Outlook
+    still shows his live odds of another one.
+  - Tier tables (Profile Buckets, Prospects, the card): "N of M in '24-'25 already hit" beside each tier's rate, never
+    in it (J20 is the method that counts them).
+  - Registered (NUMBERS N104-N108, rework R51-R53): season end 16 games, PPG ahead of odds (0.85 × mark, under 25%),
+    the blurb's 3-point driver cut and 20 / 10 / 3 comp counts, the WR A 75% split, the 0.5-99.5% logit clip.
+  - Tests: tests/site/check_rookies.mjs (26 checks; 11 fail on the site before the fixes) and check_y2_rules.py (17),
+    both in Site checks.
 - **Legacy profile buckets removed (Dec 14; the owner: "yes. remove the legacy tab. everything should just be our new
   models").** The owner's Hit Rates sheet buckets (tier + player type, e.g. "Elite Pocket", "Upside Alpha Runt";
   48 buckets, classes 2006-2025) are gone from every page:

@@ -70,7 +70,7 @@ const ev = (page, s) => page.evaluate(x => window.__ev(x), s);
 
 // visible text of the tab: the hub itself, plus the embedded page when the tab is one (frames keep their text after
 // you leave their tab, so only the current tab's frame is read)
-const FRAME_OF = { trades: 'trades.html', draft: 'draft-board.html', buckets: 'bucket-explorer.html', report: 'report.html', pros: 'prospects.html', rookies: 'rookie-' };
+const FRAME_OF = { trades: 'trades.html', draft: 'draft-board.html', buckets: 'bucket-explorer.html', report: 'report.html', pros: 'prospects.html' };   // (Dec 14, Gemini) rookies dropped: the Rookies tab is the hub's own cards now, not a frame
 // (Dec 13) Heat colors must show. The offline Tailwind sheet sits in a CSS layer, so the page's own [data-heat] color always
 // beat it in OFFLINE runs, while the live CDN's classes aren't layered and a later bg-white won: the phone Stats cards'
 // PPG chips showed white on the site and colored here. liveOrder() appends plain copies of the background classes heat

@@ -37,6 +37,9 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from y2_rules import league_weeks   # noqa: E402  (Dec 14: tested in tests/site/check_y2_rules.py)
+
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
 HIT = {"WR": 14, "RB": 15, "TE": 12, "QB": 20}
@@ -99,7 +102,7 @@ def load_inputs(raw, first=2011):
 def build_panel(Y, tw, done, started, weekly):
     """One row per player x season (2 = Year 2, 3 = Year 3) x checkpoint: after his team's 4th, 8th, 12th and last game for
     finished seasons, plus the latest state (live = 1) for a season in progress."""
-    lg = lambda p: float(np.log(np.clip(p, 0.005, 0.995) / (1 - np.clip(p, 0.005, 0.995))))
+    lg = lambda p: float(np.log(np.clip(p, 0.005, 0.995) / (1 - np.clip(p, 0.005, 0.995))))   # 0.5-99.5%: NUMBERS.md N108
     rows = []
     for pos in POS:
         if pos not in Y["pos"]: continue
@@ -116,7 +119,7 @@ def build_panel(Y, tw, done, started, weekly):
                 if has: team = d.team.mode().iloc[0]
                 weeks = tw.get((season, team), []) if team else []
                 if not weeks:   # no team on record: use the league's weeks so far
-                    weeks = sorted({w for (s, _), ws in tw.items() if s == season for w in ws})[:season_games(season)]
+                    weeks = league_weeks(tw, season, season_games(season))   # (Dec 14, Gemini) the median team's games, not every week number (byes)
                 fin_season = bool(done.get(season, False))
                 total = len(weeks) if fin_season else max(season_games(season), len(weeks))   # a finished 16-game team season ends at 16
                 fin_g = len(d) if has else 0; fin_ppg = float(d[col].mean()) if has else 0.0

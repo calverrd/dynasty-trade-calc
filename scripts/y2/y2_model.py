@@ -38,6 +38,9 @@ import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression, QuantileRegressor
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from y2_rules import current_season, season_end, write_json_atomic   # noqa: E402  (Dec 14: tested in tests/site/check_y2_rules.py)
+
 RAW, OUT = sys.argv[1], sys.argv[2]
 DATA = os.path.dirname(OUT) or "data"
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
@@ -87,7 +90,7 @@ games = pd.read_csv(get(f"{REL}/schedules/games.csv", "games.csv", fresh_hours=3
 games = games[(games.game_type == "REG") & (games.season >= FIRST)].copy()
 for c in ("home_team", "away_team"):
     games[c] = games[c].replace(TEAM)
-CUR = int(games.season.max())
+CUR = current_season(zip(games.season, games.home_score))   # (Dec 14, Gemini's Rookies audit) the newest season with a game played, not May's posted schedule
 done_season = games.groupby("season").home_score.apply(lambda s: s.notna().all())
 LAST_DONE = int(max(s for s, ok in done_season.items() if ok))
 played = games[games.home_score.notna()]
@@ -165,7 +168,7 @@ for r in dp.itertuples():
     if not weeks or len(weeks) < 4:
         rows.append(dict(base, k=len(weeks), gp=len([w for w in weeks if w in byw]), tgt=0, rec=0, ryd=0, rtd=0, car=0, ppr=0, tep=0, qbp=0, att=0, snp=0, snapdata=y >= FIRST_SNAP))
 F = pd.DataFrame(rows)
-lg = lambda p: np.log(np.clip(p, .5, 99.5) / (100 - np.clip(p, .5, 99.5)))
+lg = lambda p: np.log(np.clip(p, .5, 99.5) / (100 - np.clip(p, .5, 99.5)))   # 0.5-99.5%: NUMBERS.md N108 (a guard)
 F["pdl"] = lg(F.pd.astype(float))
 F["lp"] = np.log(F.pk.clip(upper=262))
 kk = F.k.clip(lower=1)
@@ -178,7 +181,8 @@ F["ppg"] = np.where(F.pos == "TE", F.tep, np.where(F.pos == "QB", F.qbp, F.ppr))
 # odds from team game 4 with 2+ games played: NUMBERS.md N25, no source (R15)
 F["scored"] = (F.k >= 4) & (F.gp >= 2) & F.pdl.notna()
 last = F.groupby("gid").k.transform("max")
-F["fin"] = (F.k == last) & (F.k >= 16)
+# (Dec 14, Gemini's Rookies audit) season end only once his season is over: every team has 16 games after Week 17
+F["fin"] = season_end(F.k, last, F.yr, LAST_DONE)
 
 
 def X_(D, cols):
@@ -248,7 +252,7 @@ def blurb(H, M, r0, hm):
     feat = FEAT[r0.pos]
     kk_ = min(int(r0.k), 16)
     Hk = H[H.k == kk_].drop_duplicates("gid")
-    if len(Hk) < 20:
+    if len(Hk) < 20:   # 20 past players, the 10 closest counted, 3 named: NUMBERS.md N106 (no source, R53)
         return None
     one = pd.DataFrame([r0])
     base = float(pred(M, one)[0])
@@ -349,6 +353,5 @@ for pos in ["WR", "RB", "TE", "QB"]:
                        "ll_g8": round(ll((hk.best >= hm).astype(int).values, hk.p.values), 3), "players": players}
     print(f"{pos}: hit {hm}+, trained {int(H.yr.min())}-{int(H.yr.max())} ({out['pos'][pos]['n_train']} players), proj PPG MAE {proj_mae}; "
           f"season-end tiers " + " ".join(f"{t['t']} n={t['n']} {hm}+={t['over'][MK.index(hm) if hm in MK else 2]}%" for t in tiers))
-with open(OUT, "w") as f:
-    json.dump(out, f, separators=(",", ":"), allow_nan=False)
+write_json_atomic(OUT, out, separators=(",", ":"), allow_nan=False)   # (Dec 14) a failed write leaves the old file
 print(f"Wrote {OUT}: season {CUR} through week {THROUGH}")

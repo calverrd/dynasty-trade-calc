@@ -17,7 +17,7 @@ const a = JSON.stringify(Object.entries(pageAliases).sort()), b = JSON.stringify
 check('alias list matches index.html', Object.keys(pageAliases).length > 10 && a === b, `page ${Object.keys(pageAliases).length} entries, job ${Object.keys(job.NAME_ALIASES).length}; they differ`);
 // (Dec 13, Gemini's chart audit) the Python copies of the pairs (the ones whose two spellings differ) match the page's too
 const pagePairs = JSON.stringify(Object.entries(pageAliases).filter(([x, y]) => x !== y).map(p => p.join('>')).sort());
-for (const [file, name] of [['scripts/log_signals.py', 'ALIAS_PAIRS'], ['scripts/build_context.py', '_PAIRS']]) {
+for (const [file, name] of [['scripts/log_signals.py', 'ALIAS_PAIRS'], ['scripts/build_context.py', '_PAIRS'], ['scripts/y2/log_y2.py', 'ALIAS_PAIRS']]) {   // log_y2.py: Dec 14
   const src = fs.readFileSync(path.join(ROOT, file), 'utf8'), m = src.match(new RegExp(`^${name} = \\[([\\s\\S]*?)\\]`, 'm'));
   const pairs = JSON.stringify([...((m && m[1]) || '').matchAll(/\("([^"]+)",\s*"([^"]+)"\)/g)].map(x => `${x[1]}>${x[2]}`).sort());
   check(`${file} ${name} matches index.html's alias pairs`, m && pairs === pagePairs, `${file} has ${JSON.parse(pairs).length} pairs, the page ${JSON.parse(pagePairs).length}`);
