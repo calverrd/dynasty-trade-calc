@@ -254,6 +254,15 @@
     const ORD = { mode: 'proj', lotOrder: null, wiOrder: null, swapSel: null, key: '', rd: 'ALL' };
     const fmtK = v => v >= 9950 ? (v / 1000).toFixed(0) + 'k' : v >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(Math.round(v || 0));
     const to100 = o => o ? [o[0], o[1], Math.max(0, 100 - o[0] - o[1])] : o;   // Hit / Starter only rounded, Bust = the rest
+    // (Dec 14, owner) a cell's bar is the pick's history (past rookies taken in that range of picks), not the ghost
+    // player's: label it with its range, and put the ghost's own model odds on his line, so the two never read as one
+    // number (Drew Mestemaker's ghost at 1.04 read "83%", picks 1-4's hit rate, against his own 39%)
+    // short: the 6.25rem cells of 15+ team boards, where "picks 13–18" leaves no room for the bar ("#13–18", as the
+    // tooltip's "(#14)")
+    function oddsRange(no, short) { const T = CTX.pk && CTX.pk.odds; const r = T && T.find(x => no >= x[0] && no <= x[1]), w = short ? '#' : 'picks ';
+      return !r ? 'this pick' : r[1] >= 999 ? `${w}${r[0]}+` : r[0] === r[1] ? `${short ? '#' : 'pick '}${r[0]}` : `${w}${r[0]}–${r[1]}`; }
+    const pickOddsLbl = (no, sx, short) => sx && sx.avg ? (short ? 'draw avg' : 'lottery avg') : oddsRange(no, short);
+    const ghostOdds = e => e && e.hit != null ? `${e.hit}%` : '';
     function oddsAt(no) { const T = CTX.pk && CTX.pk.odds; const r = T && T.find(x => no >= x[0] && no <= x[1]); return r ? to100([r[2], r[3], r[4]]) : null; }
     function cellStats(M, c) {
       const pk = CTX.pk;
@@ -344,14 +353,14 @@
         const who = swapOn ? `<button type="button" data-swap="${slotOf(c.orig)}" aria-pressed="${ORD.swapSel === slotOf(c.orig)}" class="db-swap text-xs min-w-0 truncate" title="Swap ${esc(name(c.orig))}'s slot">${esc(short(name(c.orig), 18))} ⇄</button>`
           : `<b class="text-[13px] truncate min-w-0 ${mine ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(short(name(c.owner), 22))}</b>`;
         const what = p ? `<span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Picked</span>${posTag(pos)}<b class="truncate">${star}${esc(pickName(p))}</b>`
-          : g ? `<span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Ghost</span>${posTag(g.pos)}<span class="italic font-semibold truncate">${star}${esc(g.name)}</span>`
+          : g ? `<span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Ghost</span>${posTag(g.pos)}<span class="italic font-semibold truncate">${star}${esc(g.name)}</span>${ghostOdds(g) ? `<b class="num shrink-0" data-ghodds>${ghostOdds(g)}</b>` : ''}`
           : onClock ? '<span class="font-bold text-sky-700 dark:text-sky-300">On the clock</span>' : '<span class="text-slate-500 dark:text-slate-400">Open</span>';
         const cls = ['db-pk', mine ? 'db-me' : '', onClock ? 'db-clock' : '', found ? 'find-hit' : '', hl != null && c.owner !== hl && !found ? 'db-dim' : ''].filter(Boolean).join(' ');
         return `<div ${found ? 'data-found="1" ' : ''}class="${cls}">
           <div class="flex items-center gap-1.5 min-w-0"><span class="num text-xs font-extrabold text-violet-700 dark:text-violet-300">${c.label}</span>${who}${mine && !swapOn ? '<span class="db-tag bg-violet-600 text-white">YOU</span>' : ''}${onClock ? '<span class="db-tag bg-sky-600 text-white">ON CLOCK</span>' : ''}${sx && !p ? `<span class="ml-auto shrink-0 lg-heat num px-1.5 rounded text-[11px] font-bold"${heatStyle(heat(sx.v))} title="${sx.avg ? 'Average over where the lottery can send this pick' : 'Value of this slot'} (${esc(VALUE_LABEL || 'value')})">${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>` : ''}</div>
           ${traded ? `<div class="text-[11px] text-slate-500 dark:text-slate-400">via ${esc(short(name(c.orig), 22))}</div>` : ''}
           <div class="flex items-center gap-1.5 mt-1 text-xs min-w-0">${what}</div>
-          ${sx && !p && sx.odds ? `<div class="db-barrow">${esbNl(sx.odds)}<span class="db-hit">${hitOf(sx.odds)}% <small>hit</small></span></div>` : ''}
+          ${sx && !p && sx.odds ? `<div class="db-barrow" data-pkodds>${esbNl(sx.odds)}<span class="db-hit"><small>${pickOddsLbl(c.no, sx)}:</small> ${hitOf(sx.odds)}% <small>hit</small></span></div>` : ''}
         </div>`;
       };
       return `<div class="p-1">
@@ -808,10 +817,10 @@
             inner = `<div class="font-bold truncate">${star}${esc(pickName(p))}</div><div class="text-[10px] truncate ${POS[pos]?.txt || 'text-slate-500'}">${esc(pos || '')}${p.metadata?.team ? ' · ' + esc(p.metadata.team) : ''}</div>`;
           } else if (onClock) {
             const e = GH.g[c.no];
-            inner = `<div class="font-bold text-sky-700 dark:text-sky-300">On the clock</div><div class="text-[10px] truncate ${e ? 'italic ' + POS[e.pos].txt : 'text-slate-500 dark:text-slate-400'}">${e ? 'ghost: ' + esc(e.name) : esc(name(c.owner))}</div>`;
+            inner = `<div class="font-bold text-sky-700 dark:text-sky-300">On the clock</div><div class="text-[10px] truncate ${e ? 'italic ' + POS[e.pos].txt : 'text-slate-500 dark:text-slate-400'}">${e ? 'ghost: ' + esc(e.name) + (ghostOdds(e) ? ' · ' + ghostOdds(e) : '') : esc(name(c.owner))}</div>`;
           } else if (GH.g[c.no]) {
             const e = GH.g[c.no];
-            inner = `<div class="italic font-semibold truncate ${star ? '' : 'opacity-75'} ${POS[e.pos].txt}">${star}${esc(e.name)}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 truncate"><span class="italic">ghost</span> · ${esc(e.pos)} · ${esc(short(name(c.owner), 12))}</div>`;
+            inner = `<div class="italic font-semibold truncate ${star ? '' : 'opacity-75'} ${POS[e.pos].txt}">${star}${esc(e.name)}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 truncate"><span class="italic">ghost</span> · ${esc(e.pos)}${ghostOdds(e) ? ` <b class="num" data-ghodds>${ghostOdds(e)}</b>` : ''} · ${esc(short(name(c.owner), 12))}</div>`;
           } else {
             inner = `<div class="font-medium ${c.owner === me ? 'text-violet-700 dark:text-violet-300' : 'text-slate-500 dark:text-slate-400'}">Open</div><div class="text-[10px] text-slate-500 dark:text-slate-400 truncate">${esc(short(name(c.owner), 16))}</div>`;
           }
@@ -819,12 +828,12 @@
                          : 'border border-dashed border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/60';
           const hlCls = mine ? 'ring-2 ring-violet-500 shadow-md shadow-violet-500/30' : hl != null && !onClock ? 'opacity-30 hover:opacity-70' : 'hover:ring-1 hover:ring-violet-400';
           const gh = !p && GH.g[c.no];
-          const title = `${c.label} (#${c.no}) · ${name(c.owner)}${STT[c.no] && STT[c.no].odds ? ` · ${STT[c.no].avg ? '~' : ''}${Math.round(STT[c.no].v).toLocaleString()} · Hit ${STT[c.no].odds[0]}% / Starter only ${STT[c.no].odds[1]}% / Bust ${STT[c.no].odds[2]}%` : ''}${traded ? ` via ${name(c.orig)}` : ''}${p ? ` · ${pickName(p)} ${pos || ''}` : onClock ? ' · on the clock' : ' · open'}${gh ? ` · ghost pick: ${gh.name} (best left by market rank, not a real pick)` : ''}`;
+          const title = `${c.label} (#${c.no}) · ${name(c.owner)}${STT[c.no] && STT[c.no].odds ? ` · ${STT[c.no].avg ? '~' : ''}${Math.round(STT[c.no].v).toLocaleString()} · ${pickOddsLbl(c.no, STT[c.no])} (past rookies taken there): Hit ${STT[c.no].odds[0]}% / Starter only ${STT[c.no].odds[1]}% / Bust ${STT[c.no].odds[2]}%` : ''}${traded ? ` via ${name(c.orig)}` : ''}${p ? ` · ${pickName(p)} ${pos || ''}` : onClock ? ' · on the clock' : ' · open'}${gh ? ` · ghost pick: ${gh.name}${gh.hit != null ? `, his own odds ${gh.hit}% (${gh.src})` : ''} (best left by market rank, not a real pick)` : ''}`;
           const found = FIND && ckey === FIND;
           const sx = STT[c.no];
           const vPill = sx && !p ? `<span class="lg-heat num px-1 rounded text-[9px] font-bold"${heatStyle(heat(sx.v))} title="${sx.avg ? 'Average over where the lottery can send this pick' : 'Value of this slot'} (${esc(VALUE_LABEL || 'value')})">${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>` : '';
           cells.push(`<td class="p-0.5 align-top"><div data-hl="${c.owner}" ${found ? 'data-found="1"' : ''} title="${esc(title)}" class="${W} h-[3.4rem] cursor-pointer transition-opacity rounded px-1.5 py-1 text-[11px] leading-tight overflow-hidden ${base} ${hlCls} ${onClock ? 'on-clock' : ''} ${found ? 'find-hit' : ''}">
-            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-500 dark:text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? (NLON() ? (sx.odds ? `<div class="db-cellbar">${esbNl(sx.odds, true)}<span>${hitOf(sx.odds)}%</span></div>` : '') : esbBar(sx.odds)) : ''}</div></td>`);
+            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-500 dark:text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? (NLON() ? (sx.odds ? `<div class="db-cellbar" data-pkodds>${esbNl(sx.odds, true)}<span>${pickOddsLbl(c.no, sx, M.N > 14)}: ${hitOf(sx.odds)}%</span></div>` : '') : esbBar(sx.odds)) : ''}</div></td>`);
         }
         return `<tr><td class="rd-col bg-white dark:bg-slate-900 pr-1.5 pl-1 text-[11px] font-semibold text-slate-500 align-middle whitespace-nowrap">Rd ${row.r}${M.type === 'snake' ? (row.fwd ? ' →' : ' ←') : ''}</td>${cells.join('')}</tr>`;
       }).join('');
@@ -859,7 +868,7 @@
         const p = c.made, pos = p?.metadata?.position, sx = STT[c.no], g = !p && GH.g[c.no], traded = c.owner !== c.orig;
         const found = FIND && (p ? pkKey(p) : g ? g.k : null) === FIND;
         const who = swapOn ? `<button data-swap="${slotOf(c.orig)}" title="Swap ${esc(name(c.orig))}'s slot" class="font-semibold underline decoration-dotted ${ORD.swapSel === slotOf(c.orig) ? 'text-sky-600' : ''}">${esc(short(name(c.orig), 20))}</button>` : `<span class="font-semibold ${c.owner === me ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(short(name(c.owner), 20))}</span>`;
-        const what = p ? `<span class="${POS[pos]?.txt || ''} font-semibold">${esc(pickName(p))}</span> <span class="text-slate-500 dark:text-slate-400">${esc(pos || '')}</span>` : g ? `<span class="italic ${POS[g.pos].txt}">ghost: ${esc(g.name)}</span>` : '';
+        const what = p ? `<span class="${POS[pos]?.txt || ''} font-semibold">${esc(pickName(p))}</span> <span class="text-slate-500 dark:text-slate-400">${esc(pos || '')}</span>` : g ? `<span class="italic ${POS[g.pos].txt}">ghost: ${esc(g.name)}${ghostOdds(g) ? ' · ' + ghostOdds(g) : ''}</span>` : '';
         return `<div ${found ? 'data-found="1"' : ''} class="flex items-start gap-2 py-1.5 border-t border-slate-100 dark:border-slate-800 ${found ? 'find-hit rounded bg-sky-50 dark:bg-sky-500/10' : hl != null && c.owner !== hl ? 'opacity-40' : ''}">
           <span class="num text-[11px] text-slate-500 dark:text-slate-400 w-9 shrink-0 pt-0.5">${c.label}</span>
           <div class="min-w-0 flex-1 text-xs">${who}${traded ? ` <span class="text-[10px] text-slate-500 dark:text-slate-400">via ${esc(short(name(c.orig), 14))}</span>` : ''}${what ? `<div class="truncate">${what}</div>` : ''}${sx && !p ? esbBar(sx.odds) : ''}</div>

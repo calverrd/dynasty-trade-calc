@@ -10,14 +10,17 @@
 //   4. pick edits from the Prospects page: saved as { season, picks } (since Dec 14) and the older flat form both move
 //      the player; an edit saved for another class doesn't
 //   5. the big-board players the Prospects page adds beyond its own list are in Best available
-//   6. the three sorts order Best available by their own rule; ghost picks fill every open slot by market rank; no NaN
+//   6. the three sorts order Best available by their own rule; ghost picks fill every open slot by market rank; no NaN;
+//      a ghost cell shows the ghost's own odds on his line and the pick's history on the bar, labeled with its picks
+//      (Drew Mestemaker's ghost at 1.04 read "83%", picks 1-4's hit rate, against his own 39%)
 //   7. a live league draft (made up): picked players leave Best available, also one Sleeper names by his nickname
 //      (Hollywood Smothers = Daylan Smothers on the list), with no second entry for him; replay to pick 1 puts the rest
 //      back; ghost picks skip the made picks
 //   8. after the NFL draft (tests/site/fixtures/postdraft/, the builders' own files for a made-up draft): the value
 //      estimate refits on that draft, every drafted prospect keeps his model odds (also the one the model files now
 //      spell by his nickname), the big-board players stay, no NaN
-//   9. phones (390): Board and Best available, nothing scrolls sideways; also with text set 0.8 px wider per letter
+//   9. phones (390): a ghost pick's card shows his own odds and the pick's labeled history; Board and Best available,
+//      nothing scrolls sideways; also with text set 0.8 px wider per letter
 //      (fonts differ by device: on the GitHub runner Best available ran 15 px past the edge, where the page clips it)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_draft_board.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -187,6 +190,18 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
     ['market', 'odds', 'b2s'].every(s => so[s].same && !so[s].bad), JSON.stringify(so));
   ok('sorts negative control: the three sorts give three different top 3s', new Set(['market', 'odds', 'b2s'].map(s => JSON.stringify(so[s].top))).size === 3, JSON.stringify(so));
   ok(`ghost picks: all ${so.ghost.n} open picks filled, in market order`, so.ghost.n === 48 && so.ghost.filled === 48 && so.ghost.byMarket, JSON.stringify(so.ghost));
+  // the label the bar should carry, from the pick-odds rows the hub sent (a 12-team board: the long form)
+  const gc = await FJ(`(() => { render(); const M = model(), PL = pool(M), G = ghosts(M, PL.avail), out = [];
+    const lbl = no => { const r = CTX.pk.odds.find(x => no >= x[0] && no <= x[1]); return r[1] >= 999 ? 'picks ' + r[0] + '+' : r[0] === r[1] ? 'pick ' + r[0] : 'picks ' + r[0] + '–' + r[1]; };
+    M.rows.forEach(r => r.cells.forEach(c => { if (!c || c.made || !G.g[c.no] || G.g[c.no].hit == null) return; const e = G.g[c.no];
+      const el = [...document.querySelectorAll('#board td > div[data-hl]')].find(d => d.title.startsWith(c.label + ' (#' + c.no + ')'));
+      const od = oddsAt(c.no), gho = el && el.querySelector('[data-ghodds]'), pko = el && el.querySelector('[data-pkodds] > span'), bar = el && el.querySelector('[data-pkodds] > .db-esb');
+      out.push({ no: c.no, name: e.name, hit: e.hit, gh: gho && gho.textContent, pk: pko && pko.textContent, want: od ? lbl(c.no) + ': ' + od[0] + '%' : null, bar: bar ? Math.round(bar.getBoundingClientRect().width) : null }); }));
+    return out; })()`);
+  const mest = gc.find(x => x.name === 'Drew Mestemaker');
+  ok(`ghost cells: each shows the ghost's own odds on his line and the pick's history on the labeled bar (${mest ? `${mest.name} at #${mest.no}: his ${mest.gh}, bar "${mest.pk}"` : 'no Mestemaker cell'})`,
+    gc.length > 20 && gc.every(x => x.gh === x.hit + '%' && x.pk === x.want && x.bar >= 12), JSON.stringify(gc.filter(x => !(x.gh === x.hit + '%' && x.pk === x.want && x.bar >= 12)).slice(0, 3)));
+  ok('ghost cells negative control: on some cells the two numbers differ (the case the labels are for)', gc.some(x => x.want && !x.want.endsWith(': ' + x.hit + '%')), JSON.stringify(gc.slice(0, 2)));
 
   // 7. a live league draft
   MODE.draft = true;
@@ -241,6 +256,11 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
     for (const s of ['board', 'avail']) {
       await fev(`(() => { const b = document.querySelector('#dbNlSub [data-dbsub="${s}"]'); if (b) b.click(); return true; })()`); await sleep(800);
       wide[s] = { hub: await page.evaluate(() => document.documentElement.scrollWidth), frame: await FJ(`({ w: document.documentElement.scrollWidth, vw: window.innerWidth, sub: NLX.sub })`) };
+    }
+    if (sp === '0') {
+      await fev(`(() => { const b = document.querySelector('#dbNlSub [data-dbsub="board"]'); if (b) b.click(); return true; })()`); await sleep(800);
+      const pc = await FJ(`(() => { const k = [...document.querySelectorAll('#board .db-pk')].find(d => d.querySelector('[data-ghodds]')); return k ? { gh: k.querySelector('[data-ghodds]').textContent, pk: (k.querySelector('[data-pkodds] .db-hit') || {}).textContent } : null; })()`);
+      ok(`phones: a ghost pick's card shows his own odds (${pc && pc.gh}) and the pick's labeled history (${pc && pc.pk && pc.pk.trim()})`, pc && /^\d+%$/.test(pc.gh) && /^(picks? \d|lottery avg)/.test((pc.pk || '').trim()), JSON.stringify(pc));
     }
     ok(`phones (390${sp === '0' ? '' : ', text ' + sp + ' wider a letter'}): Board and Best available stay inside the screen (${JSON.stringify(wide)})`,
       ready && Object.values(wide).every(x => x.hub <= 390 && x.frame.w <= x.frame.vw) && wide.board.frame.sub === 'board' && wide.avail.frame.sub === 'avail', JSON.stringify(wide));

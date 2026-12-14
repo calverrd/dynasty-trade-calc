@@ -746,7 +746,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - Phones: Best available's rows are `min-w-0`. The one-column grid grew to the longest name, so on wider fonts the
     value / hit column went past the edge and was clipped (the GitHub runner: 381 px of content in a 366 px frame; the
     local stylesheet's fonts fit, so the test also runs with text 0.8 px wider a letter).
-  - Tests: tests/site/check_draft_board.mjs (25 checks; 7 fail on the board before the fixes), a Site checks step.
+  - Ghost cells (owner, Dec 14: "do number 2", keep both numbers and label them): a cell's bar is the pick's history
+    (past rookies taken in that range of picks, data/pick-odds.json) and read as the ghost player's odds (Drew
+    Mestemaker's ghost at 1.04 read 83%, picks 1-4's hit rate, against his own 39%). The bar now says whose number it is
+    ("picks 1–4: 83%"; "#1–4" on 15+ team boards, "lottery avg" / "draw avg" on averaged lottery slots), the ghost's line
+    and the phone card carry his own model odds, and the tooltip names both.
+  - Tests: tests/site/check_draft_board.mjs (28 checks; 7 fail on the board before the fixes, and the two ghost-cell
+    checks also fail on 34dd18e), a Site checks step.
 - **League tab audit fixes (Dec 14, Gemini's League review and its re-check).**
   - Trade History: a league switch clears the manager filter (`st.thFilter`, kept across leagues, filtered the new
     league's list to nobody), and `renderTradeHistory` falls back to every trade when the filter names no manager in
