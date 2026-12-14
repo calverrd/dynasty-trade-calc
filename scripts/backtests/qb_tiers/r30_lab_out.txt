@@ -1,0 +1,97 @@
+SNAPSHOT data/predraft-*.json at 54bd55d 2026-12-14 (qb-v1 2026-12-14)
+POPULATION QB: 150 QBs, classes 2011-2023 (13 classes); 20+ hits 30, 16+ hits 38
+CHECK the file's QB tiers = T5 on ph for every QB: True (0 differ)
+
+QB T5 (70 / 40 / 20 / 10), 20+ in Years 1-3
+   tier           n   odds  actual  actual - odds (90% class range)
+   Blue Chip     10  78.4%   70.0%   -8.4 (-32.6 to +19.8)  under 15
+   Cornerstone   17  55.7%   70.6%  +14.9 (-2.2 to +32.1)
+   Contributor   17  28.6%   23.5%   -5.0 (-27.3 to +20.9)
+   Upside        26  14.3%   11.5%   -2.8 (-10.7 to +6.1)
+   Longshot      80   5.3%    5.0%   -0.3 (-4.2 to +4.9)
+   separation (share of 5,000 class resamples the higher tier's rate is above the next): Blue Chip > Cornerstone 52.4% | Cornerstone > Contributor 99.3% | Contributor > Upside 70.1% | Upside > Longshot 82.7%
+
+QB T5 (70 / 40 / 20 / 10), 16+ in Years 1-3
+   tier           n   odds  actual  actual - odds (90% class range)
+   Blue Chip     10  87.7%  100.0%  +12.3 (+9.0 to +14.8)  under 15
+   Cornerstone   17  71.1%   76.5%   +5.4 (-15.3 to +23.5)
+   Contributor   17  39.1%   35.3%   -3.8 (-24.4 to +14.9)
+   Upside        26  19.4%   15.4%   -4.0 (-13.4 to +6.3)
+   Longshot      80   7.0%    6.2%   -0.8 (-5.0 to +4.6)
+   separation (share of 5,000 class resamples the higher tier's rate is above the next): Blue Chip > Cornerstone 96.9% | Cornerstone > Contributor 98.5% | Contributor > Upside 87.1% | Upside > Longshot 90.7%
+
+QB T4 (50 / 25 / 10), 20+ in Years 1-3
+   tier           n   odds  actual  actual - odds (90% class range)
+   Blue Chip     24  66.4%   70.8%   +4.4 (-11.4 to +20.9)
+   Cornerstone   14  35.1%   42.9%   +7.7 (-21.7 to +38.5)  under 15
+   Upside        32  15.7%    9.4%   -6.3 (-13.2 to +1.7)
+   Longshot      80   5.3%    5.0%   -0.3 (-4.2 to +4.9)
+   separation (share of 5,000 class resamples the higher tier's rate is above the next): Blue Chip > Cornerstone 91.9% | Cornerstone > Upside 94.9% | Upside > Longshot 76.4%
+
+QB T4 (50 / 25 / 10), 16+ in Years 1-3
+   tier           n   odds  actual  actual - odds (90% class range)
+   Blue Chip     24  79.3%   87.5%   +8.2 (-7.9 to +21.6)
+   Cornerstone   14  47.8%   50.0%   +2.2 (-23.5 to +26.4)  under 15
+   Upside        32  21.3%   15.6%   -5.7 (-14.0 to +2.9)
+   Longshot      80   7.0%    6.2%   -0.8 (-5.0 to +4.6)
+   separation (share of 5,000 class resamples the higher tier's rate is above the next): Blue Chip > Cornerstone 98.0% | Cornerstone > Upside 96.6% | Upside > Longshot 95.0%
+
+4. RESOLUTION: each QB's forecast = his tier's hit rate in the other 12 classes (leave one class out)
+   20+ in Years 1-3: Brier base 0.1621 | T5 0.1186 | T4 0.1131 | raw odds 0.0990; log loss base 0.5071 | T5 0.4085 | T4 0.3768 | odds 0.3296
+      share of the odds' skill kept: T5 69%, T4 78%; T4 - T5 Brier -0.0055 (full sample), class-resample 90% range -0.0208 to +0.0089
+   16+ in Years 1-3: Brier base 0.1912 | T5 0.1116 | T4 0.1114 | raw odds 0.0990; log loss base 0.5714 | T5 0.3744 | T4 0.3859 | odds 0.3408
+      share of the odds' skill kept: T5 86%, T4 87%; T4 - T5 Brier -0.0002 (full sample), class-resample 90% range -0.0131 to +0.0148
+
+CONTEXT: the other positions' tiers on their headline outcome (a season at the mark at any point, sc6)
+
+WR (414 players, classes 2011-2023), 14+ at any point
+   tier           n   odds  actual  actual - odds (90% class range)
+   Blue Chip      8  75.8%   87.5%  +11.7 (-9.2 to +24.7)  under 15
+   Cornerstone   39  52.5%   51.3%   -1.2 (-16.2 to +13.1)
+   Contributor   62  29.2%   37.1%   +7.9 (-1.0 to +16.9)
+   Upside        68  14.5%   20.6%   +6.1 (-2.1 to +15.5)
+   Longshot     237   4.7%    4.2%   -0.5 (-2.5 to +1.5)
+   separation (share of 5,000 class resamples the higher tier's rate is above the next): Blue Chip > Cornerstone 98.1% | Cornerstone > Contributor 92.8% | Contributor > Upside 96.8% | Upside > Longshot 100.0%
+
+RB (283 players, classes 2011-2023), 15+ at any point
+   tier           n   odds  actual  actual - odds (90% class range)
+   Blue Chip      9  90.5%  100.0%   +9.5 (+3.5 to +14.0)  under 15
+   Cornerstone   22  49.5%   50.0%   +0.5 (-15.9 to +20.0)
+   Contributor   41  28.9%   31.7%   +2.8 (-12.5 to +20.6)
+   Upside        72  14.0%   11.1%   -2.9 (-8.3 to +2.7)
+   Longshot     139   5.0%    7.2%   +2.2 (-0.1 to +4.2)
+   separation (share of 5,000 class resamples the higher tier's rate is above the next): Blue Chip > Cornerstone 99.9% | Cornerstone > Contributor 91.7% | Contributor > Upside 98.4% | Upside > Longshot 87.7%
+
+TE (183 players, classes 2011-2023), 12+ at any point
+   tier           n   odds  actual  actual - odds (90% class range)
+   Blue Chip     14  70.8%   85.7%  +14.9 (-1.3 to +28.7)  under 15
+   Cornerstone   20  36.8%   30.0%   -6.8 (-25.6 to +14.3)
+   Upside        53  15.9%   20.8%   +4.9 (-3.1 to +15.4)
+   Longshot      96   5.6%    4.2%   -1.5 (-4.8 to +2.8)
+   separation (share of 5,000 class resamples the higher tier's rate is above the next): Blue Chip > Cornerstone 99.5% | Cornerstone > Upside 74.9% | Upside > Longshot 100.0%
+
+5. IMPACT (described, not scored)
+   the 2027 QBs with odds (16):
+      Drew Mestemaker           39.6%  Contributor -> Cornerstone
+      LaNorris Sellers          35.2%  Contributor -> Cornerstone
+      CJ Carr                   24.0%  Contributor -> Upside
+      Trinidad Chambliss        22.2%  Contributor -> Upside
+      Arch Manning              21.7%  Contributor -> Upside
+      Darian Mensah             21.6%  Contributor -> Upside
+      Austin Simmons            18.1%  Upside      -> Upside
+      Brendan Sorsby            16.9%  Upside      -> Upside
+      Dante Moore               16.8%  Upside      -> Upside
+      Nico Iamaleava            16.7%  Upside      -> Upside
+      Sam Leavitt                9.4%  Longshot    -> Longshot
+      Aidan Chiles               7.5%  Longshot    -> Longshot
+      DJ Lagway                  7.3%  Longshot    -> Longshot
+      Conner Weigman             5.3%  Longshot    -> Longshot
+      Jayden Maiava              5.2%  Longshot    -> Longshot
+      Julian Sayin               5.0%  Longshot    -> Longshot
+   BUY gate (a Blue Chip / Cornerstone tier before 2 NFL games): 2027 QBs in it, T5 0, T4 2
+   2011-2023, T5: in the gate 27 QBs, 20+ 70% / 16+ 85%; out 123, 20+ 9% / 16+ 12%
+   2011-2023, T4: in the gate 38 QBs, 20+ 61% / 16+ 74%; out 112, 20+ 6% / 16+ 9%
+   the band T4 adds (odds 25-40%): 11 QBs, 20+ 4 (36%), 16+ 5 (45%), mean odds 32.3%: Blaine Gabbert 2011, Jalen Hurts 2020, Malik Willis 2022, Colin Kaepernick 2011, Justin Herbert 2020, Tua Tagovailoa 2020, Christian Ponder 2011, Ryan Tannehill 2012, EJ Manuel 2013, Kenny Pickett 2022, Josh Rosen 2018
+
+READING (PLAN_R30.md): every T4 neighbour pair separates 90%+ on 20+: False (92%, 95%, 76%); T5's top pair doesn't: True (52%); every T4 tier 15+ QBs: False ([24, 14, 32, 80]); T4's Brier not worse beyond its range: True (T4 - T5 -0.0055, -0.0208 to +0.0089)
+-> not all conditions met: reported as found

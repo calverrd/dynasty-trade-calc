@@ -643,6 +643,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     - So the January QB work is the tiers (R30): its starting point is TE's 50 / 25 / 10 cuts on the QB odds (Gemini's
       proposal, reproduced: 24 / 14 / 32 / 80 QBs, 71% / 43% / 9% / 5% with a 20+ season in Years 1-3, the top tier
       ahead of the second in 96% of resamples against 48% today). The owner decides; nothing changes before January.
+    - R30 lab (Dec 14, owner: "investigate that"; scripts/backtests/qb_tiers/: plan committed in 54bd55d before the run,
+      README for the result): four tiers against five on class resamples, the plan's rule not met in full. Four tiers
+      separate the top (Blue Chip over Cornerstone in 92% of class resamples, five tiers 52%) and keep more of the odds'
+      skill (78% against 69%, inside the noise), but their bottom pair separates in 76% and Cornerstone holds 14 QBs.
+      They'd move Mestemaker and Sellers to Cornerstone and open the young-player BUY check to QBs at 25%+ (it follows
+      the tier names): a separate choice. WR and RB's five tiers separate every pair; TE's four fail their middle pair.
     - Where I'd look hardest: 27 QBs at the top, so the cut variants and the rushing split above are hypotheses graded
       on the players that suggested them; missing rushing shares are filled with the fold median (Wentz and Lance, both
       in Cornerstone); the 2023 class's Year 3 only just finished.
