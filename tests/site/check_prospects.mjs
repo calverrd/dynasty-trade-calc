@@ -28,6 +28,9 @@
 //   9. phones (390): cards, 25 a page, nothing scrolls sideways, the single-row reset is a 44 px target, the tier
 //      record's mark buttons switch the table
 //  10. the hub: every prospect on the page opens a player card (Pending ones too), one of them by the button's own click
+//  11. the Model odds bar (Dec 14, owner): every row's segments are its own odds at the two marks, rounded down, adding
+//      to 100 (TE: both greens are hits, 17+ dark); the headline hit odds read the same in the bar; phones keep it inside
+//      the card
 //      inside the embedded page; with no class sent, an older player's card wins over a same-name prospect (injected);
 //      the card's board line finds every board nickname; the hub's and the page's nickname lists match
 //      scripts/predraft/sync_boards.py ALIAS (read by Python from the module itself)
@@ -539,6 +542,31 @@ print(json.dumps({"alias": s.ALIAS, "rows": rows}))`;
       PM[p.pos].cur[k] = row; st.q = ''; st.open.clear(); render(); return { withRow, without }; })())`)), pn.name);
     ok('no Player card button for a prospect the model files don\'t carry (the same prospect has one with his row)', gate.withRow && !gate.without, JSON.stringify(gate));
   }
+  await ctx.close();
+}
+
+// ================================================================ 11. the Model odds bar
+for (const width of [1280, 390]) {
+  const { ctx, ev, J } = await openPage({ width, label: `odds bar ${width}` });
+  await ev(`(st.more = 99, render(), true)`); await sleep(500);
+  const r = await J(`(() => { const out = { n: 0, bad: [], pos: {}, wide: 0, colors: {} };
+    document.querySelectorAll('#rows > tr[data-open]').forEach(tr => { const p = byName(tr.dataset.open), P = p && PM[p.pos]; if (!p || p.hit == null || !P) return;
+      const bar = tr.querySelector('[data-c="odds"] .pr-esb'); if (!bar) { out.bad.push(p.n + ': no bar'); return; }
+      const seg = [...bar.children].map(i => ({ w: parseFloat(i.style.width), c: i.className, t: i.textContent }));
+      const te = P.second > P.head, two = p.second != null, F = Math.floor;
+      const want = !two ? [['pr-e', F(p.hit)], ['pr-b', 100 - F(p.hit)]] : te ? [['pr-e2', F(p.second)], ['pr-e', F(p.hit) - F(p.second)], ['pr-b', 100 - F(p.hit)]]
+        : [['pr-e', F(p.hit)], ['pr-s', F(p.second) - F(p.hit)], ['pr-b', 100 - F(p.second)]];
+      const got = seg.map(x => [x.c, x.w]), wantShown = want.filter(([, v]) => v > 0);
+      const sum = seg.reduce((t, x) => t + x.w, 0), hitShown = te ? null : seg.find(x => x.c === 'pr-e');
+      if (JSON.stringify(got) !== JSON.stringify(wantShown) || Math.abs(sum - 100) > 1e-9 || seg.some(x => x.w >= 9 ? x.t !== x.w + '%' : x.t !== '') || (hitShown && hitShown.w >= 9 && hitShown.t !== F(p.hit) + '%'))
+        out.bad.push(p.n + ' ' + JSON.stringify({ got, want: wantShown, sum }));
+      out.n++; out.pos[p.pos] = (out.pos[p.pos] || 0) + 1;
+      const cell = tr.getBoundingClientRect(), b = bar.getBoundingClientRect(); if (b.right > cell.right + 0.5 || b.left < cell.left - 0.5) out.wide++;
+    });
+    out.want = D.pros.filter(p => p.hit != null && PM[p.pos]).length; out.sw = document.documentElement.scrollWidth; out.vw = window.innerWidth; return out; })()`);
+  ok(`odds bar (${width}): every row with odds (${r.n}: ${Object.entries(r.pos).map(([k, v]) => `${k} ${v}`).join(', ')}) shows its own odds at the two marks, rounded down, adding to 100`,
+    r.n === r.want && r.n > 40 && ['WR', 'RB', 'TE', 'QB'].every(k => r.pos[k] > 0) && !r.bad.length, `${r.n} of ${r.want} rows; ` + r.bad.slice(0, 3).join(' | '));
+  if (width === 390) ok('odds bar (390): every bar stays inside its card, nothing scrolls sideways', r.wide === 0 && r.sw <= r.vw, JSON.stringify({ wide: r.wide, sw: r.sw, vw: r.vw }));
   await ctx.close();
 }
 

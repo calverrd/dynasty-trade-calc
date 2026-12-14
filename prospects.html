@@ -30,6 +30,14 @@
     .pos-btn[aria-pressed="true"], .odds-btn[aria-pressed="true"] { background: #2563eb; color: #fff; }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: #0ea5e9; }
+    /* (Dec 14) the Model odds bar (oddsBar): Hit / Starter only / Bust, the Draft Board's colors */
+    .pr-esbwrap { width: 15rem; max-width: 100%; }
+    .pr-esb { display: flex; height: 18px; border-radius: 5px; overflow: hidden; font: 700 11px/18px 'JetBrains Mono', ui-monospace, monospace; }
+    .pr-esb > i { font-style: normal; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+    .pr-e { background: #059669; color: #fff; } .pr-e2 { background: #065f46; color: #fff; } .pr-s { background: #fbbf24; color: #451a03; } .pr-b { background: #f43f5e; color: #fff; }
+    .pr-esbkey { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 10px; color: #697480; }
+    .dark .pr-esbkey { color: #98a3af; }
+    .pr-esbkey span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; } .pr-dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
     /* ---- New look (Dec 8, Gemini's Models design). Only under html.nl (newlook.js); Classic unchanged. The board leads
        (a Board | Tier track records switch), "How to read this" starts closed, 44px controls, and on phones each table
        row becomes a card (CSS only, so the pick editor and the player lists work as before). ---- */
@@ -55,7 +63,10 @@
       html.nl #rows > tr[data-open] > td:nth-child(4) { grid-area: odds; text-align: right; }
       html.nl #rows > tr[data-open] > td:nth-child(5) { grid-area: pick; text-align: right; }
       html.nl #rows td[data-c="tier"] > div { display: none; }
-      html.nl #rows td[data-c="odds"] > div > span:first-child { font-size: 15px; font-weight: 800; }
+      /* (Dec 14) phones: the odds bar gets its own full-width row in the card */
+      html.nl #rows > tr[data-open] { grid-template-areas: "pos name name" "odds odds odds" "tier tier pick"; }
+      html.nl #rows > tr[data-open] > td:nth-child(4) { text-align: left; }
+      html.nl #rows .pr-esbwrap { width: 100%; }
       html.nl #rows .pk-edit { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin: 0; border: 1px solid #d6dbe3; border-radius: 12px; background: #fff; text-decoration: none; }
       html.nl.dark #rows .pk-edit { border-color: #2e3540; background: #111418; }
       html.nl #rows [data-reset] { min-width: 44px; min-height: 44px; }   /* (Dec 14, Gemini) 44 px like every other control */
@@ -112,7 +123,7 @@
               <th class="sortable text-left py-2 pr-2" data-k="n">Prospect</th>
               <th class="sortable text-left py-2 px-2" data-k="pos">Pos</th>
               <th class="sortable text-left py-2 px-2" data-k="tierRank">Model tier</th>
-              <th class="sortable text-left py-2 pl-2" data-k="hit" title="Chance of a hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ PPG); the small number is the second mark">Model odds</th>
+              <th class="sortable text-left py-2 pl-2" data-k="hit" title="The share of outcomes at each mark: Hit (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ PPG), Starter only (WR / RB 12+, QB 16+; TE: dark green is 17+), Bust. Sorts by the hit odds">Model odds</th>
               <th class="sortable text-right py-2 px-2 whitespace-nowrap" data-k="dcPick" title="Estimate before the draft: the consensus big-board rank, which shifts a lot between now and April. Real NFL picks replace it automatically after the draft. Sorts earliest first.">Proj. pick</th>
             </tr>
           </thead>
@@ -511,11 +522,25 @@
       tsel.hidden = !(st.pos === '' || st.pos === 'QB');
     }
     const oddsCls = v => (v >= 50 ? 'text-emerald-700 dark:text-emerald-300' : v >= 25 ? 'text-amber-700 dark:text-amber-300' : 'text-rose-600 dark:text-rose-400');
+    // (Dec 14, owner: "That's easier to see a range of outcomes") Model odds as one bar: the share of outcomes at each of
+    // the position's two marks, its percentages on it. WR / RB / QB: Hit (the headline mark) / Starter only (the second
+    // mark, below it) / Bust. TE: the headline mark (12+) is the hit and the second (17+) sits above it, so both greens
+    // are hits (dark = 17+). Each number rounded down, as everywhere (Dec 11, one number per prospect); Bust = 100 - the
+    // lower mark's odds, so the three always add to 100. No second-mark odds: Hit / Bust only.
+    function oddsBar(p, P) {
+      const teUp = P.second > P.head, two = p.second != null, hiM = two ? Math.max(P.head, P.second) : P.head, loM = two ? Math.min(P.head, P.second) : P.head;
+      const oHi = Math.floor(two ? (teUp ? p.second : p.hit) : p.hit), oLo = Math.max(oHi, Math.floor(two ? (teUp ? p.hit : p.second) : p.hit));   // the higher mark is never above the lower
+      const seg = two ? [[oHi, teUp ? 'e2' : 'e', `${hiM}+`, teUp ? 'Elite' : 'Hit'], [Math.max(0, oLo - oHi), teUp ? 'e' : 's', `${loM}–${hiM}`, teUp ? 'Hit' : 'Starter only'], [100 - oLo, 'b', `under ${loM}`, 'Bust']]
+        : [[oHi, 'e', `${hiM}+`, 'Hit'], [100 - oHi, 'b', `under ${hiM}`, 'Bust']];
+      const say = seg.map(([v, , m, w]) => `${w} (${m} PPG) ${v}%`).join(', ');
+      return `<div class="pr-esbwrap"><div class="pr-esb" role="img" aria-label="${say}" title="${say}">${seg.map(([v, c]) => v > 0 ? `<i class="pr-${c}" style="width:${v}%">${v >= 9 ? v + '%' : ''}</i>` : '').join('')}</div>`
+        + `<div class="pr-esbkey">${seg.map(([, c, m]) => `<span><b class="pr-dot pr-${c}"></b>${m}</span>`).join('')}</div></div>`;
+    }
     const C = {
       // phones: the odds column sits off-screen until you scroll sideways, so the headline odds repeat under the tier pill
       tier: p => (PM[p.pos] ? tierPill(p.mtier, p.dcSrc === 'undrafted' ? 'Undrafted' : 'Pending') + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.floor(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
       odds: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-500 dark:text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
-        return `<div class="whitespace-nowrap"><span class="font-bold tabular-nums ${oddsCls(p.hit)}">${Math.floor(p.hit)}%</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">${P.head}+</span>${p.second != null ? ` <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400 ml-1">${Math.floor(p.second)}% ${P.second}+</span>` : ''}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}</div>${p.b2 != null ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Projected best two seasons, Years 1–3 (PPR PPG${p.pos === 'TE' ? ', TE +0.5 per catch' : ''}): how well it did is under Tier track records">Proj best 2 yrs <b class="tabular-nums text-slate-700 dark:text-slate-200">${p.b2.toFixed(1)}</b> PPG</div>` : ''}`; },
+        return `${oddsBar(p, P)}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}${p.b2 != null ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Projected best two seasons, Years 1–3 (PPR PPG${p.pos === 'TE' ? ', TE +0.5 per catch' : ''}): how well it did is under Tier track records">Proj best 2 yrs <b class="tabular-nums text-slate-700 dark:text-slate-200">${p.b2.toFixed(1)}</b> PPG</div>` : ''}`; },
       pick: p => pickCell(p)
     };
     const byName = n => D.pros.find(p => p.n === n);

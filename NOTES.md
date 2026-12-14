@@ -725,6 +725,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
+- **Prospects Model odds as a bar (Dec 14; owner, on the mockup: "i like that. That's easier to see a range of outcomes").**
+  The column draws each prospect's odds at the position's two marks as one bar with its percentages on it (`oddsBar`):
+  WR / RB / QB Hit (headline mark) / Starter only (second mark) / Bust; TE both greens are hits (dark 17+, green 12-17),
+  since the TE headline mark (12+) is the lower one. Each share rounded down as everywhere, Bust = 100 minus the lower
+  mark's odds, so the three add to 100; a segment under 9% shows no number (the tooltip has all three). Phones: the
+  bar takes its own full-width row in the card. Display only: the odds, the sort and the tiers are unchanged.
+  check_prospects.mjs checks every row's bar against its own odds at 1280 and 390 (141 checks).
 - **Draft Board audit fixes (Dec 14, Gemini's Draft Board review, checked here; with F14's Draft Board part).**
   - Pick edits: the Prospects page saves `{ season, picks }` since 4546c68 (Dec 14) and the board still read the flat
     object, so every edit saved since was ignored. It reads both forms per its own class (`ovFor`), as the Prospects
