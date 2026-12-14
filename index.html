@@ -1113,7 +1113,7 @@
           <li><b>Trade calculator</b> adds a stud premium so two good players don't automatically beat one great one; within 5% is fair. <b>League</b> shows every roster, playoff odds, pick odds and this week's matchups.</li>
           <li><b>Stats</b>: Players (every stat in your scoring), Schedule Edge (which matchups are easy, by position, from points allowed), Usage Chart (10 views in one menu; the default, xFP/G vs PPG, puts players scoring below their role under the diagonal).</li>
           <li><b>Scout &amp; Waivers</b>: injury fill-ins at the top, then buy / sell signals checked on past seasons, movers, depth charts and the waiver scanner.</li>
-          <li><b>Rookies, Profile Buckets, Prospects, Draft Board</b>: rookie usage models and historical hit rates by player profile, for dynasty decisions. Profile Buckets opens with the Prospect Models, with a WR / RB / TE / QB toggle: every player drafted since 2011, tiered by his odds of a big season (WRs: draft capital, early declare, early breakout; RBs: draft capital and reception share; TEs: draft capital and weight, with receiving-yard share added for 17+, 1.5 TEP; QBs: draft capital and college rushing-yard share, typed Konami / Scramble / Pocket); the original QB / RB / WR / TE bucket matrix is in the drawer below it.</li>
+          <li><b>Rookies, Profile Buckets, Prospects, Draft Board</b>: rookie usage models and the Prospect Models, for dynasty decisions. Profile Buckets opens with the Prospect Models, with a WR / RB / TE / QB toggle: every player drafted since 2011, tiered by his odds of a big season (WRs: draft capital, early declare, early breakout; RBs: draft capital and reception share; TEs: draft capital and weight, with receiving-yard share added for 17+, 1.5 TEP; QBs: draft capital and college rushing-yard share, typed Konami / Scramble / Pocket).</li>
           <li><b>Rule of thumb</b>: most numbers here were checked on past seasons before they shipped. The report card says which checks used seasons the model never saw and which are counts of the same past players, and the few untested rules say so where they appear. Where a choice was made (Raw FPA over PAE, WOPR over a composite usage score), the reason is in the reference below.</li>
         </ul>
       </div>
@@ -1156,7 +1156,7 @@
           <div><dt class="inline font-bold">Mixed market</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">KTC and FC disagree on the deal by more than 20 points.</dd></div>
           <div><dt class="inline font-bold text-amber-700 dark:text-amber-300">Amber split</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">KTC (crowd) higher than FC.</dd></div>
           <div><dt class="inline font-bold text-sky-700 dark:text-sky-300">Blue split</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">FC (completed trades) higher than KTC.</dd></div>
-          <div><dt class="inline font-bold">Small sample</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">A Prospect Model tier with fewer than 15 past players, or a legacy bucket of 5–14; a legacy bucket under 5 uses tier-wide rates.</dd></div>
+          <div><dt class="inline font-bold">Small sample</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">A Prospect Model tier with fewer than 15 past players.</dd></div>
           <div><dt class="inline font-bold">You / FA</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Owner on Tier Grid chips; other owners are in the tooltip.</dd></div>
           <div><dt class="inline font-bold">Contender / Retool / Rebuild</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Team tag from record plus lineup rank (math above); tilts Scout lists and the card. A rule, not a tested forecast of where a team is headed.</dd></div>
           <div><dt class="inline font-bold">⚑ on a pick</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Future 1st owned by a top-quarter-age or bottom-quarter-lineup roster.</dd></div>
@@ -1576,159 +1576,11 @@
       { name: '2029 4th', pos: 'PICK', team: '', age: null, year: 2029, rd: 4, tier: '', k: 370,  f: 330,  pick: true }
     ];
 
-    // ============================================================================
-    // 3. HIT RATE & REPEATER % MODEL (EXACT SPREADSHEET BUCKETS & PLAYERS)
-    // ============================================================================
-    // Fallback until data/bucket-stats.json loads (same numbers, synced Dec 2; the JSON replaces them)
-    const BUCKET_STATS = {
-      // QB (20+ PPG Hit Rate | 20+ in 2+ seasons | Repeaters of 20+)
-      'Cornerstone Konami':    { hit: 100, rep2: 100, cond: 100, tier: 'high' },
-      'Elite Konami':          { hit: 75,  rep2: 50,  cond: 66.7, tier: 'high' },
-      'Elite Pocket':          { hit: 85.7, rep2: 42.9, cond: 50,  tier: 'high' },
-      'Elite Scramble':        { hit: 100, rep2: 62.5, cond: 62.5, tier: 'high' },
-      'Upside Konami':         { hit: 20,  rep2: 20,  cond: 100, tier: 'high' },
-      'Upside Pocket':         { hit: 27.3, rep2: 18.2, cond: 66.7, tier: 'mid'  },
-      'Upside Scramble':       { hit: 53.8, rep2: 23.1, cond: 42.9, tier: 'high' },
-      'Depth Konami':          { hit: 25,  rep2: 25,  cond: 100, tier: 'high' },
-      'Depth Pocket':          { hit: 20,  rep2: 8.6,  cond: 42.9, tier: 'mid'  },
-      'Depth Scramble':        { hit: 23.5, rep2: 11.8, cond: 50,  tier: 'mid'  },
-      'Clogger Konami':        { hit: 0,   rep2: 0,   cond: 0,   tier: 'low'  },
-      'Clogger Pocket':        { hit: 2.6,  rep2: 1.3,  cond: 50,  tier: 'low'  },
-      'Clogger Scramble':      { hit: 10.5, rep2: 7.9,  cond: 75,  tier: 'low'  },
-
-      // RB (15+ PPG Hit Rate | 15+ in 2+ seasons | Repeaters of 15+)
-      'Cornerstone Bellcow':   { hit: 100, rep2: 100, cond: 100, tier: 'high' },
-      'Elite Bellcow':         { hit: 69.2, rep2: 53.8, cond: 77.8, tier: 'high' },
-      'Elite Workhorse':       { hit: 100, rep2: 57.1, cond: 57.1, tier: 'high' },
-      'Upside Bellcow':        { hit: 100, rep2: 66.7, cond: 66.7, tier: 'high' },
-      'Upside Workhorse':      { hit: 75,  rep2: 50,  cond: 66.7, tier: 'high' },
-      'Upside Committee':      { hit: 0,   rep2: 0,   cond: 0,   tier: 'low'  },
-      'Depth Workhorse':       { hit: 36.4, rep2: 24.2, cond: 66.7, tier: 'mid'  },
-      'Depth Committee':       { hit: 18.2, rep2: 12.1, cond: 66.7, tier: 'mid'  },
-      'Clogger Bellcow':       { hit: 10,  rep2: 10,  cond: 100, tier: 'low'  },
-      'Clogger Workhorse':     { hit: 12.5, rep2: 3.6,  cond: 33.3, tier: 'low'  },
-      'Clogger Committee':     { hit: 4.5,  rep2: 1.5,  cond: 33.3, tier: 'low'  },
-
-      // WR Size-Adjusted (14+ PPG Hit Rate | 14+ in 2+ seasons | Repeaters of 14+)
-      'Cornerstone Alpha Hog': { hit: 100, rep2: 100, cond: 100, tier: 'high' },
-      'Elite Alpha Hog':       { hit: 84.6, rep2: 69.2, cond: 81.8, tier: 'high' },
-      'Elite Beta Hog':        { hit: 60,  rep2: 40,  cond: 66.7, tier: 'high' },
-      'Elite Beta Runt':       { hit: 0,   rep2: 0,   cond: 0,   tier: 'mid'  },
-      'Upside Alpha Hog':      { hit: 60.9, rep2: 52.2, cond: 85.7, tier: 'high' },
-      'Upside Alpha Runt':     { hit: 50,  rep2: 21.4, cond: 42.9, tier: 'high' },
-      'Upside Beta Hog':       { hit: 38.9, rep2: 11.1, cond: 28.6, tier: 'mid'  },
-      'Upside Beta Runt':      { hit: 47.6, rep2: 33.3, cond: 70,  tier: 'high' },
-      'Depth Alpha Hog':       { hit: 30.8, rep2: 15.4, cond: 50,  tier: 'mid'  },
-      'Depth Alpha Runt':      { hit: 19.8, rep2: 11, cond: 55.6, tier: 'mid'  },
-      'Depth Beta Hog':        { hit: 25,  rep2: 12.5, cond: 50,  tier: 'mid'  },
-      'Depth Beta Runt':       { hit: 13.3, rep2: 5,   cond: 37.5, tier: 'low'  },
-      'Clogger Alpha Hog':     { hit: 16.7, rep2: 8.3,  cond: 50,  tier: 'low'  },
-      'Clogger Alpha Runt':    { hit: 2.6,  rep2: 1.9,  cond: 75,  tier: 'low'  },
-      'Clogger Beta Hog':      { hit: 0,   rep2: 0,   cond: 0,   tier: 'low'  },
-      'Clogger Beta Runt':     { hit: 3.6,  rep2: 2.4,  cond: 66.7, tier: 'low'  },
-
-      // TE 1.5 TEP (12+ PPG Hit Rate | 12+ in 2+ seasons | Repeaters of 12+)
-      'Elite Freak':           { hit: 100, rep2: 100, cond: 100, tier: 'high' },
-      'Elite Gifted':          { hit: 100, rep2: 100, cond: 100, tier: 'high' },
-      'Upside Freak':          { hit: 100, rep2: 66.7, cond: 66.7, tier: 'high' },
-      'Upside Gifted':         { hit: 70.6, rep2: 47.1, cond: 88.9, tier: 'high' },
-      'Depth Freak':           { hit: 35.3, rep2: 17.6, cond: 50,  tier: 'mid'  },
-      'Depth Gifted':          { hit: 23.8, rep2: 14.3, cond: 60,  tier: 'mid'  },
-      'Clogger Freak':         { hit: 20,  rep2: 10,  cond: 50,  tier: 'low'  },
-      'Clogger Gifted':        { hit: 8.2,  rep2: 4.7,  cond: 57.1, tier: 'low'  },
-
-      'Draft Capital':         { hit: null,  rep2: null,  cond: null,  tier: 'pick' }
-    };
-
-    // Exact player-to-bucket map generated directly from your spreadsheet
-    const BUCKET_PLAYER_LISTS = {
-      // ---- QB ----
-      'Cornerstone Konami': ['Cam Newton'],
-      'Elite Konami': ['Vince Young', 'Deshaun Watson', 'Kyler Murray', 'Jayden Daniels'],
-      'Elite Pocket': ['Sam Bradford', 'Jameis Winston', 'Jared Goff', 'Baker Mayfield', 'Tua Tagovailoa', 'CJ Stroud', 'Bryce Young', 'Fernando Mendoza'],
-      'Elite Scramble': ['Andrew Luck', 'Marcus Mariota', 'Patrick Mahomes', 'Joe Burrow', 'Trevor Lawrence', 'Justin Fields', 'Drake Maye', 'Caleb Williams'],
-      'Upside Konami': ['Tim Tebow', 'Johnny Manziel', 'Lamar Jackson', 'Trey Lance', 'Anthony Richardson'],
-      'Upside Pocket': ['Matthew Stafford', 'Sam Darnold', 'Justin Herbert', 'Mac Jones', 'Michael Penix Jr', 'Cam Ward', 'Cameron Ward'],
-      'Upside Scramble': ['Carson Wentz', 'Mitch Trubisky', 'Mitchell Trubisky', 'Josh Allen', 'Daniel Jones', 'Zach Wilson', 'Bo Nix', 'JJ McCarthy', 'Jaxson Dart'],
-      'Depth Konami': ['Colin Kaepernick', 'Jalen Hurts', 'Malik Willis'],
-      'Depth Pocket': ['Matt Ryan', 'Joe Flacco', 'Ryan Tannehill', 'Geno Smith', 'Derek Carr', 'Jimmy Garoppolo', 'Teddy Bridgewater', 'Mason Rudolph', 'Drew Lock', 'Jordan Love', 'Davis Mills', 'Kyle Trask', 'Kenny Pickett', 'Dillon Gabriel', 'Ty Simpson', 'Carson Beck'],
-      'Depth Scramble': ['Andy Dalton', 'Russell Wilson', 'Jacoby Brissett', 'Desmond Ridder', 'Matt Corral', 'Will Levis', 'Hendon Hooker', 'Jalen Milroe', 'Drew Allar'],
-      'Clogger Konami': ['Josh Johnson', 'Riley Leonard'],
-      'Clogger Pocket': ['Kirk Cousins', 'Brandon Allen', 'Gardner Minshew', 'Jarrett Stidham', 'Bailey Zappe', 'Chris Oladokun', 'Skylar Thompson', 'Tanner McKee', 'Aidan OConnell', 'Jake Haener', 'Sean Clifford', 'Stetson Bennett', 'Spencer Rattler', 'Devin Leary', 'Shedeur Sanders', 'Quinn Ewers', 'Graham Mertz', 'Kyle McCord', 'Kurtis Rourke', 'Garrett Nussmeier', 'Athan Kaliakmanis', 'Behren Morton'],
-      'Clogger Scramble': ['Tyrod Taylor', 'Dak Prescott', 'Jeff Driskel', 'Joshua Dobbs', 'Josh Dobbs', 'Mike White', 'Easton Stick', 'Brock Purdy', 'Sam Howell', 'Clayton Tune', 'Dorian Thompson-Robinson', 'Max Duggan', 'Joe Milton', 'Jordan Travis', 'Michael Pratt', 'Will Howard', 'Cam Miller', 'Tommy Mellott', 'Cole Payton', 'Taylen Green', 'Cade Klubnik'],
-
-      // ---- RB ----
-      'Cornerstone Bellcow': ['Saquon Barkley'],
-      'Elite Bellcow': ['Christian McCaffrey', 'Dalvin Cook', 'Leonard Fournette', 'Bijan Robinson', 'Ashton Jeanty', 'Omarion Hampton', 'Jeremiyah Love'],
-      'Elite Workhorse': ['Ezekiel Elliott', 'Jahmyr Gibbs'],
-      'Upside Bellcow': ['Najee Harris'],
-      'Upside Workhorse': ['Joe Mixon', 'Jonathan Taylor', 'Travis Etienne', 'Breece Hall'],
-      'Upside Committee': ['JK Dobbins', 'Clyde Edwards-Helaire'],
-      'Depth Workhorse': ['Derrick Henry', 'Alvin Kamara', 'DOnta Foreman', 'David Montgomery', 'Devin Singletary', 'Darrell Henderson', 'DAndre Swift', 'Antonio Gibson', 'AJ Dillon', 'Kenneth Walker', 'Rachaad White', 'DeVon Achane'],
-      'Depth Committee': ['James Conner', 'Kareem Hunt', 'Nick Chubb', 'Josh Jacobs', 'Miles Sanders', 'Damien Harris', 'Alexander Mattison', 'Cam Akers', 'Zack Moss', 'Javonte Williams', 'Trey Sermon', 'James Cook', 'Brian Robinson', 'Tyrion Davis-Price', 'Zach Charbonnet', 'Tyjae Spears', 'Tank Bigsby', 'Kendre Miller', 'Blake Corum', 'Trey Benson', 'Jonathon Brooks', 'MarShawn Lloyd', 'TreVeyon Henderson', 'Quinshon Judkins', 'RJ Harvey', 'Kaleb Johnson', 'Jadarian Price', 'Kaelon Black'],
-      'Clogger Bellcow': ['Jeremy McNichols', 'Eno Benjamin', 'Kenneth Gainwell', 'Deuce Vaughn'],
-      'Clogger Workhorse': ['Aaron Jones', 'Tony Pollard', 'Justice Hill', 'Chuba Hubbard', 'Kyren Williams', 'Tyler Allgeier', 'Tyler Badie', 'Isaiah Spiller', 'Evan Hull', 'DeWayne McBride', 'Bucky Irving', 'Braelon Allen', 'Dylan Laube', 'Cam Skattebo', 'Ollie Gordon', 'LeQuint Allen', 'Tahj Brooks', 'Damien Martinez'],
-      'Clogger Committee': ['Travis Homer', 'Latavius Murray', 'Samaje Perine', 'Jamaal Williams', 'Ty Johnson', 'Joshua Kelley', 'DeeJay Dallas', 'Rhamondre Stevenson', 'Michael Carter', 'Elijah Mitchell', 'Kene Nwangwu', 'Khalil Herbert', 'Chris Evans', 'Isiah Pacheco', 'Jerome Ford', 'Dameon Pierce', 'Zamir White', 'Hassan Haskins', 'Pierre Strong', 'Ty Chandler', 'Chase Brown', 'Chris Rodriguez', 'Roschon Johnson', 'Israel Abanikanda', 'Eric Gray', 'Zach Evans', 'Kenny McIntosh', 'Tyrone Tracy', 'Kimani Vidal', 'Jaylen Wright', 'Isaiah Davis', 'Ray Davis', 'Audric Estime', 'Will Shipley', 'Isaac Guerendo', 'Rasheen Ali', 'Keilan Robinson', 'Jase McClellan', 'Jawhar Jordan', 'Bhayshul Tuten', 'Kyle Monangai', 'Woody Marks', 'Jacory Croskey-Merritt', 'Dylan Sampson', 'Devin Neal', 'Brashard Smith', 'Jaydon Blue', 'Trevor Etienne', 'DJ Giddens', 'Jordan James', 'Jarquez Hunter', 'Phil Mafah', 'Kalel Mullings', 'Mike Washington', 'Jonah Coleman', 'Emmett Johnson', 'Nicholas Singleton', 'Kaytron Allen', 'Demond Claiborne', 'Seth McGowan', 'Adam Randall', 'Jamarion Miller'],
-
-      // ---- WR (Size-Adjusted) ----
-      'Cornerstone Alpha Hog': ['JaMarr Chase'],
-      'Elite Alpha Hog': ['Mike Evans', 'Odell Beckham', 'Amari Cooper', 'Drake London', 'Jaxon Smith-Njigba', 'Malik Nabers', 'Tetairoa McMillan'],
-      'Elite Beta Hog': ['DeVonta Smith', 'Garrett Wilson', 'Marvin Harrison'],
-      'Elite Beta Runt': ['Travis Hunter'],
-      'Upside Alpha Hog': ['Robert Woods', 'Davante Adams', 'JuJu Smith-Schuster', 'DJ Moore', 'AJ Brown', 'Justin Jefferson', 'Laviska Shenault', 'Treylon Burks', 'Quentin Johnston', 'Luther Burden'],
-      'Upside Alpha Runt': ['DeAndre Hopkins', 'Mike Williams', 'Tee Higgins', 'Terrace Marshall', 'Brian Thomas', 'Rome Odunze', 'Emeka Egbuka', 'Jordyn Tyson', 'Kevin Concepcion', 'Omar Cooper'],
-      'Upside Beta Hog': ['Brandin Cooks', 'Tyler Boyd', 'Marquise Brown', 'Hollywood Brown', 'CeeDee Lamb', 'Jerry Jeudy', 'Rashod Bateman', 'Tutu Atwell', 'Elijah Moore', 'WanDale Robinson', 'Skyy Moore', 'Jordan Addison'],
-      'Upside Beta Runt': ['Curtis Samuel', 'Christian Kirk', 'Calvin Ridley', 'Jaylen Waddle', 'George Pickens', 'Chris Olave', 'Jameson Williams', 'John Metchie', 'Jahan Dotson', 'Xavier Worthy', 'Matthew Golden', 'Carnell Tate', 'Makai Lemon'],
-      'Depth Alpha Hog': ['Keenan Allen', 'Chris Godwin', 'Michael Gallup', 'David Bell'],
-      'Depth Alpha Runt': ['Cooper Kupp', 'Courtland Sutton', 'DK Metcalf', 'Terry McLaurin', 'Deebo Samuel', 'Parris Campbell', 'Michael Pittman', 'Brandon Aiyuk', 'Van Jefferson', 'Josh Palmer', 'Alec Pierce', 'Velus Jones', 'Rashee Rice', 'Michael Wilson', 'Cedric Tillman', 'Jonathan Mingo', 'Jalen McMillan', 'Adonai Mitchell', 'Keon Coleman', 'Xavier Legette', 'JaLynn Polk', 'Malachi Corley', 'Jermaine Burton', 'Luke McCaffrey', 'Jayden Higgins', 'Pat Bryant', 'Tre Harris', 'Isaac TeSlaa', 'Savion Williams', 'Jack Bech', 'Germie Bernard', 'DeZhaun Stribling', 'Malachi Fields'],
-      'Depth Beta Hog': ['Tyler Lockett', 'Dyami Brown', 'Josh Downs'],
-      'Depth Beta Runt': ['Sterling Shepard', 'Zay Jones', 'DJ Chark', 'Diontae Johnson', 'Mecole Hardman', 'Devin Duvernay', 'Kadarius Toney', 'Christian Watson', 'Tyquan Thornton', 'Jalen Tolbert', 'Zay Flowers', 'Jayden Reed', 'Marvin Mims', 'Tre Tucker', 'Tank Dell', 'Jalin Hyatt', 'Ladd McConkey', 'Ricky Pearsall', 'Roman Wilson', 'Jaylin Noel', 'Kyle Williams', 'Tai Felton', 'Denzel Boston', 'JaKobi Lane', 'Antonio Williams', 'Zachariah Branch', 'Chris Brazzell', 'Ted Hurst', 'Caleb Douglas', 'Zavion Thomas', 'Chris Bell'],
-      'Clogger Alpha Hog': ['Stefon Diggs', 'Justin Watson', 'Gabriel Davis', 'Gabe Davis', 'Khalil Shakir'],
-      'Clogger Alpha Runt': ['Demarcus Robinson', 'Mack Hollins', 'Noah Brown', 'David Moore', 'Jauan Jennings', 'KJ Osborn', 'Donovan Peoples-Jones', 'Amon-Ra St Brown', 'Ben Skowronek', 'Puka Nacua', 'Kayshon Boutte', 'Dontayvion Wicks', 'Xavier Hutchinson', 'Elijah Higgins', 'Jalen Brooks', 'Jordan Whittington', 'Javon Baker', 'Johnny Wilson', 'Brenden Rice', 'Ryan Flournoy', 'Casey Washington', 'Tejhaun Palmer', 'Cornelius Johnson', 'Elic Ayomanor', 'Chimere Dike', 'Jalen Royals', 'Jordan Watkins', 'Elijah Sarratt', 'Colbie Young', 'Kendrick Law', 'Josh Cameron', 'CJ Williams'],
-      'Clogger Beta Hog': ['Cedrick Wilson', 'Richie James', 'Isaiah Hodgins', 'Tylan Wallace', 'Troy Franklin', 'Ricky White'],
-      'Clogger Beta Runt': ['Tyreek Hill', 'Josh Reynolds', 'Marquez Valdes-Scantling', 'Ray-Ray McCloud', 'Braxton Berrios', 'Darius Slayton', 'Hunter Renfrow', 'Scotty Miller', 'Darnell Mooney', 'Quez Watkins', 'Romeo Doubs', 'Jalen Nailor', 'Calvin Austin', 'Bo Melton', 'Parker Washington', 'Demario Douglas', 'Andrei Iosivas', 'Trey Palmer', 'Charlie Jones', 'Derius Davis', 'Tyler Scott', 'AT Perry', 'Ronnie Bell', 'Malik Washington', 'Devontez Walker', 'Jacob Cowing', 'Ainias Smith', 'Jamari Thrash', 'Devaughn Vele', 'Tahj Washington', 'Anthony Gould', 'JhaQuan Jackson', 'Tory Horton', 'Tez Johnson', 'Donte Thornton', 'Jaylin Lane', 'KeAndre Lambert-Smith', 'Jimmy Horn', 'Konata Mumpfield', 'Arian Smith', 'LaJohntay Wester', 'Dominic Lovett', 'Junior Bergen', 'Kaden Prather', 'Reggie Virgil', 'Skyler Bell', 'Brenen Thompson', 'Bryce Lance', 'Barion Brown', 'Kevin Coleman', 'Kaden Wetjen', 'Emmanuel Henderson', 'CJ Daniels', 'Malik Benson', 'Deion Burks', 'Cyrus Allen', 'Lewis Bond'],
-
-      // ---- TE (1.5 TEP) ----
-      'Elite Freak': ['Kyle Pitts'],
-      'Elite Gifted': ['Brock Bowers'],
-      'Upside Freak': ['Evan Engram', 'Noah Fant', 'Kenyon Sadiq'],
-      'Upside Gifted': ['Hunter Henry', 'David Njoku', 'TJ Hockenson', 'Trey McBride', 'Dalton Kincaid', 'Michael Mayer', 'Sam LaPorta', 'Colston Loveland', 'Harold Fannin', 'Tyler Warren'],
-      'Depth Freak': ['Travis Kelce', 'Mike Gesicki', 'Dawson Knox', 'Jelani Woods', 'Darnell Washington', 'Luke Musgrave', 'Luke Schoonmaker', 'Tip Reiman', 'Eli Stowers', 'Oscar Delp', 'Marlin Klein', 'Sam Roush', 'Eli Raridon'],
-      'Depth Gifted': ['Zach Ertz', 'Austin Hooper', 'Gerald Everett', 'Jonnu Smith', 'Dallas Goedert', 'Hayden Hurst', 'Jordan Akins', 'Mark Andrews', 'Drew Sample', 'Josh Oliver', 'Adam Trautman', 'Cole Kmet', 'Hunter Long', 'Pat Freiermuth', 'Tommy Tremble', 'Greg Dulcich', 'Jeremy Ruckert', 'Brenton Strange', 'Tucker Kraft', 'Ben Sinnott', 'Elijah Arroyo', 'Mason Taylor', 'Terrance Ferguson', 'Max Klare', 'Nate Boerkircher', 'Will Kacmarek'],
-      'Clogger Freak': ['Darren Waller', 'George Kittle', 'Charlie Kolar', 'Daniel Bellinger', 'Will Mallory', 'Zack Kuntz', 'Jared Wiley', 'Theo Johnson', 'Matthew Hibner'],
-      'Clogger Gifted': ['Tyler Higbee', 'Eric Saubert', 'Dalton Schultz', 'Durham Smythe', 'Ian Thomas', 'Tyler Conklin', 'Will Dissly', 'Foster Moreau', 'Charlie Woerner', 'Colby Parkinson', 'Harrison Bryant', 'Brevin Jordan', 'John Bates', 'Kylen Granson', 'Luke Farrell', 'Noah Gray', 'Andrew Ogletree', 'Cade Otton', 'Chigoziem Okonkwo', 'Chig Okonkwo', 'Cole Turner', 'Connor Heyward', 'Grant Calcaterra', 'Isaiah Likely', 'Jake Ferguson', 'Davis Allen', 'Josh Whyle', 'Payne Durham', 'AJ Barner', 'Cade Stover', 'Devin Culp', 'Erick All', 'JaTavion Sanders', 'Jaheim Bell', 'Tanner McLachlan', 'Caleb Lohner', 'Gavin Bartholomew', 'Gunnar Helm', 'Jackson Hawes', 'Luke Lachey', 'Mitchell Evans', 'Moliki Matavao', 'Oronde Gadsden', 'Robbie Ouzts', 'Thomas Fidone', 'Justin Joly', 'Jack Endries', 'Joe Royer', 'Dallen Bentley', 'Tanner Koziol', 'Josh Cuevas', 'Riley Nowakowski', 'Seydou Traore', 'Bauer Sharp', 'Jaren Kanak', 'Carsen Ryan']
-    };
-
-    // pos|name → bucket. The built-in lists are a fallback; data/bucket-stats.json carries every named player (same list
-    // as Profile Buckets) and replaces them when it loads. Keyed by position so a TE never takes a WR bucket.
-    const BUCKET_POS = name => /Konami|Pocket|Scramble/.test(name) ? 'QB' : /Bellcow|Workhorse|Committee/.test(name) ? 'RB' : /Hog|Runt/.test(name) ? 'WR' : /Freak|Gifted/.test(name) ? 'TE' : '';
-    let NAMED_BUCKETS = {};
-    let NAMED_YEAR = {};   // POS|name -> draft year (data/bucket-stats.json), for the Trade Chart's Year 1–2 bucket rule
-    Object.entries(BUCKET_PLAYER_LISTS).forEach(([bucket, names]) => {
-      names.forEach(n => { NAMED_BUCKETS[`${BUCKET_POS(bucket)}|${normName(n)}`] = bucket; });
-    });
-
-    // Profile Buckets are career odds for a draft profile, so they only speak to young players: past 25 the bucket's
-    // repeater rate says nothing about the next two years (the age curve and SELL signals do). Trade Finder's
-    // repeater goal uses this, so a 31-year-old in a strong bucket no longer reads as an upgrade on a 23-year-old.
-    // (Dec 4) the Trade Finder's young-core goal scores on youngScore() (new models, Years 0-3) instead of bucket repeater %
+    // (Dec 14, the owner: "everything should just be our new models") the legacy profile buckets are gone: the Hit Rates
+    // sheet's bucket stats and player lists, the name-to-bucket index and getBucket. Players carry the prospect models'
+    // tiers and odds (modelRow / lifeStage); rookie picks carry the pick-odds table.
+    // The Trade Finder's young-core goal scores on youngScore() (new models, Years 0-3; Dec 4).
     function youngCond(p) { return youngScore(p); }
-    function getBucket(p) {
-      if (!p) return { name: 'Unknown', hit: null, rep2: null, cond: null, tier: 'mid' };
-      if (p.pick || p.pos === 'PICK') return { name: 'Draft Capital', ...BUCKET_STATS['Draft Capital'] };
-      const key = normName(p.name);
-      let bName = NAMED_BUCKETS[`${p.pos}|${key}`] || NAMED_BUCKETS[`${p.pos}|${aliasKey(p.name)}`], guess = false;   // FantasyCalc vs sheet spelling
-      if (!bName) {
-        guess = true;
-        const v = Number(p.kSf) || Number(p.k) || Number(p.f) || 0;   // KTC superflex scale (even in 1QB leagues, where p.k is the 1QB value), so the guess doesn't change with the source or format
-        if (p.pos === 'QB') bName = v >= 6800 ? 'Elite Pocket' : v >= 2800 ? 'Depth Pocket' : 'Clogger Pocket';
-        else if (p.pos === 'RB') bName = v >= 6800 ? 'Elite Bellcow' : v >= 4200 ? 'Upside Workhorse' : v >= 2400 ? 'Depth Committee' : 'Clogger Committee';
-        else if (p.pos === 'WR') bName = v >= 6800 ? 'Elite Alpha Hog' : v >= 4200 ? 'Upside Alpha Runt' : v >= 2000 ? 'Depth Alpha Runt' : 'Clogger Beta Runt';
-        else if (p.pos === 'TE') bName = v >= 5200 ? 'Upside Gifted' : v >= 2200 ? 'Depth Gifted' : 'Clogger Gifted';
-        else bName = 'Clogger Beta Runt';
-      }
-      return { name: bName, guess, ...(BUCKET_STATS[bName] || { hit: 15, rep2: 7, cond: 46, tier: 'mid' }) };
-    }
 
     // ---- Rookie pick odds: what a pick at this slot usually becomes (2015-2023 QB/WR/RB/TE classes; RBs moved up 18 NFL picks to mimic superflex rookie drafts) ----
     // Rows [first, last overall pick, Hit, Starter, Bust] on the site's own marks (Dec 11, patch 113; Fable R31-01: until
@@ -1902,40 +1754,19 @@
       if (d && d.players) { PPG = aliasIndex(d.players); PPG_SEASON = d.season || null; try { all(); } catch (e) { /* app not ready yet; next render picks it up */ } }
     }).catch(() => {});
 
-    // Hit / Starter / Bust bar for the player popup: the same numbers as the Profile Buckets bucket detail, read from
-    // data/bucket-stats.json (scripts/export_bucket_stats.py, run by build_buckets.py). Only for players named in a
-    // bucket (no bar for value-based guesses).
-    let BUCKET_BAR = null;
-    fetch(`./data/bucket-stats.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d && d.buckets) {
-        BUCKET_BAR = d.buckets;
-        // the explorer's bucket file is the source of truth for hit / 2+ season / repeat rates (the table above is
-        // only a fallback until it loads), so every tab shows the same numbers as Profile Buckets
-        Object.entries(d.buckets).forEach(([k, b]) => {
-          const nm = k.split('|')[1];
-          if (BUCKET_STATS[nm] && b) BUCKET_STATS[nm] = { ...BUCKET_STATS[nm], hit: b.hit ?? BUCKET_STATS[nm].hit, rep2: b.twoPlus ?? BUCKET_STATS[nm].rep2, cond: b.rep ?? BUCKET_STATS[nm].cond };
-        });
-        if (Object.values(d.buckets).some(b => Array.isArray(b.named))) {
-          const m = {}, yr = {};
-          Object.entries(d.buckets).forEach(([k, b]) => {
-            const [pos, nm] = k.split('|');
-            (b.named || []).forEach(([n, y]) => [normName(n), aliasKey(n)].forEach(key => { const kk = `${pos}|${key}`; if (!(yr[kk] > y)) { m[kk] = nm; yr[kk] = y; } }));
-          });
-          NAMED_BUCKETS = m; NAMED_YEAR = yr;
-        }
-        sendDraftCtx();
-        try { if (P.length) all(); } catch (e) { /* not ready yet */ }
-      }
-    }).catch(() => {});
     // ---- Prospect-model tiers (data/predraft-{wr,rb,te,qb}.json, the Profile Buckets model view) ----
     // The player card shows the model tier and the tier's real outcomes (Hit = a season at the headline PPG mark,
-    // Starter = only the mark below it, Bust = neither) instead of the legacy bucket; players the model doesn't
-    // cover (drafted before 2011, undrafted) keep the legacy bar.
+    // Starter = only the mark below it, Bust = neither); players the models don't cover (drafted before 2011, undrafted)
+    // show no bar.
     const MODEL_LCS = (() => { const d = new Date(); return d.getFullYear() - (d.getMonth() >= 2 ? 1 : 2); })();   // calendar guess: only the fallback for "which season is it" below
     // Which classes have finished a season comes from each model file (its "lcs" stamp, else the newest class with a
     // counted season), the same rule as Profile Buckets, so the card and the tier popup can't disagree after March 1
     const modelFileLcs = d => { if (Number.isFinite(d.lcs)) return d.lcs; const si = d.fields.indexOf('sc6'), yi = d.fields.indexOf('yr'); let m = 0; d.rows.forEach(r => { if (r[yi] > m && (r[si] || []).some(v => v > 0)) m = r[yi]; }); return m || 2025; };
     const MODEL = {};   // pos -> { head, second, by: {key: row}, tiers: {name: {n, hit, starter, bust}} }
+    // (Dec 14) pos|name -> draft year of every drafted player in the model files (2011 on), for the strategy tags' years in
+    // the league. It replaces data/bucket-stats.json's years (the legacy buckets'): on Dec 14 the two gave the same
+    // years-in-league for all 478 valued players of the site checks' league (players the models lack use Sleeper's).
+    const MODEL_DY = {};
     const MODEL_MARKS = {};   // pos -> the PPG marks behind each row's sc6 season counts
     const MODEL_P = ['WR', 'RB', 'TE', 'QB'].map(pos => {   // (Dec 9) kept as promises: How it works' report card waits on them
       return fetch(`./data/predraft-${pos.toLowerCase()}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
@@ -1965,6 +1796,7 @@
         });
         MODEL[pos] = { head, low: marks[hi - 1], by, tiers, names: (d.tiers || []).map(t => t.name), rows, bands: d.tiers || [], b2m: d.b2m || [10, 12, 14, 16, 18, 20], lastB2: d.last_b2s || 2023, second: d.second || 12 };
         MODEL_MARKS[pos] = marks;
+        rows.forEach(r => { if (r.pk != null) [normName(r.n), aliasKey(r.n)].forEach(k => { const kk = `${pos}|${k}`; if (!(MODEL_DY[kk] > r.yr)) MODEL_DY[kk] = r.yr; }); });
         try { if (P.length) all(); } catch (e) { /* not ready yet */ }
       }).catch(() => {});
     });
@@ -2120,19 +1952,7 @@
           const cl = L.m.r.odds == null ? '' : `<button type="button" data-opencomps="${esc(p.pos)}|${esc(p.name)}|${L.m.r.yr}" class="mt-1 text-[11px] font-semibold text-violet-700 dark:text-violet-300 hover:underline cursor-pointer" title="The 3 past ${esc(p.pos)}s with the closest pre-draft profile, on the Profile Buckets tab">Statistical comps →</button>`;
           const pc = priceChip(p);
           return mb + extra + (pc ? `<div class="mt-1 text-[11px]">${pc}</div>` : '') + cl; } }
-      // legacy profile-bucket bar retired (Dec 4): players the models don't cover show nothing here
-      if (true) return '';
-      if (!p || p.pick || !BUCKET_BAR) return '';
-      const b = getBucket(p);
-      const s = !b.guess && BUCKET_BAR[`${p.pos}|${b.name}`];
-      if (!s || !s.n) return '';
-      const seg = (v, cls, ink, lbl) => v > 0 ? `<div class="${cls} h-full flex items-center justify-center overflow-hidden text-[10px] font-extrabold ${ink} whitespace-nowrap" style="width:${v}%" title="${lbl}: ${v.toFixed(1)}%">${v >= 9 ? v.toFixed(0) + '%' : ''}</div>` : '';
-      const tot = s.hit + s.starter + s.bust || 1, k = 100 / tot;
-      const pct = v => v == null ? '—' : `${Number(v).toFixed(0)}%`;
-      return `<button type="button" data-openbucket="${esc(p.pos)}|${esc(b.name)}" class="mt-2 w-full text-left cursor-pointer group" title="Open the ${esc(b.name)} bucket on the Profile Buckets tab">
-          <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800">${seg(s.hit * k, 'bg-emerald-500', 'text-slate-950', `Hit (${s.hitLbl} PPG)`)}${seg(s.starter * k, 'bg-amber-400', 'text-slate-950', `Starter only (${s.starterLbl} PPG)`)}${seg(s.bust * k, 'bg-rose-500', 'text-white', 'Bust')}</div>
-          <div class="mt-1 text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><span class="font-semibold text-[#111827] dark:text-white group-hover:underline">${esc(b.name)}</span> · Hit (${s.hitLbl}) ${pct(s.hit)} · Elite (${s.eliteLbl}) ${pct(s.elite)} · Repeater ${pct(s.rep)} · n = ${s.n}${s.n >= 5 && s.n < 15 ? ' (small sample)' : ''}</div>
-        </button>`;
+      return '';   // players the models don't cover show nothing here (the legacy bucket bar: retired Dec 4, code gone Dec 14)
     }
     function bucketBadge(p) {
       // New-model badge by NFL experience (Dec 4, replaces the legacy bucket badge and its age-25 rule): before 2 NFL
@@ -2144,8 +1964,7 @@
         if (L.stage === 'vet') return careerBadge(p, L.m);
         return modelBadge(p) || `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-500/12 text-slate-600 dark:text-slate-300" title="${L.m.r.yr} ${esc(p.pos)} prospect model: odds once he has a big-board rank">Pre-draft: Pending</span>`;
       }
-      const b = getBucket(p);
-      if (b.tier === 'pick') {
+      if (p && (p.pick || p.pos === 'PICK')) {
         // (Dec 8) rookie picks: the pick-odds table at this slot (the same numbers as the pick's card), not the old
         // "Insulated Pick" label. Hit leads, as on players' badges (Dec 11: Hit / Starter only / Bust on the site's marks).
         const R = pickOddsRow(p);
@@ -2359,7 +2178,7 @@
       try { fr.contentDocument.documentElement.classList.toggle('dark', dark); } catch (e) {}
     }
     // league, me and the projected next-draft order (standings + lottery) for the board
-    // + each player's market value and Profile Bucket odds (named buckets only) for Best Available and ghost picks
+    // + each player's market value and model odds (youngOdds, below) for Best Available and ghost picks
     function sendDraftCtx() {
       const fr = document.getElementById('draft-frame');
       if (!fr || !fr.getAttribute('src') || !fr.contentWindow) return;
@@ -2406,12 +2225,13 @@
       return (d.sid && P.find(q => q && !q.pick && !q.alt && String(q.sleeperId || '') === String(d.sid)))
         || P.find(q => q && !q.pick && !q.alt && (!d.pos || q.pos === d.pos) && keyName(q.name) === k && sameYr(q)) || null;
     }
-    // Player popup → Profile Buckets: open one bucket's detail in the buckets frame (sent now if loaded, else on 'dtc-ready')
+    // Player popup → Profile Buckets: open a model tier or a player's comps in the buckets frame (sent now if loaded, else
+    // on 'dtc-ready'). (Dec 14) The legacy bucket detail it could also open is gone.
     let PENDING_BUCKET = null, BUCKETS_READY = false;
     function sendPendingBucket() {
       const fr = document.getElementById('buckets-frame');
       if (!PENDING_BUCKET || !fr || !BUCKETS_READY) return;   // not loaded yet: sent when the frame posts 'dtc-ready'
-      try { fr.contentWindow.postMessage({ type: PENDING_BUCKET.kind === 'model' ? 'dtc-open-model' : PENDING_BUCKET.kind === 'comps' ? 'dtc-open-comps' : 'dtc-open-bucket', ...PENDING_BUCKET }, location.origin); } catch (e) { return; }
+      try { fr.contentWindow.postMessage({ type: PENDING_BUCKET.kind === 'comps' ? 'dtc-open-comps' : 'dtc-open-model', ...PENDING_BUCKET }, location.origin); } catch (e) { return; }
       PENDING_BUCKET = null;
     }
     // Embedded pages ask for league data ('dtc-ready') or a pre-loaded offer ('dtc-build-offer', name)
@@ -5351,7 +5171,7 @@
       stratExpEnsure();
       // (Dec 13, Gemini chart audit) the prospect models are in the key too: youngOdds reads them (the quality gate, the young
       // BUY), and they can finish loading after the first render
-      const key = [VALUES_REV, st.src, st.w, activeLeague && activeLeague.id, sf, P.length, ready, owners.length, Object.keys(NAMED_YEAR).length, !!STRAT_EXP, Y2IDX.rev, Object.keys(MODEL).length].join('|');
+      const key = [VALUES_REV, st.src, st.w, activeLeague && activeLeague.id, sf, P.length, ready, owners.length, Object.keys(MODEL_DY).length, !!STRAT_EXP, Y2IDX.rev, Object.keys(MODEL).length].join('|');
       if (STRAT_MEMO.key === key) return STRAT_MEMO.map;
       // strategy-tag cut points: NUMBERS.md N85 (results on record, cuts not compared, R42)
       const CAP = { QB: sf ? 24 : 16, RB: 36, WR: 48, TE: 18 }, TH = { QB: 5, TE: 5, RB: 6, WR: 6 };
@@ -5389,10 +5209,11 @@
         // quality gate for rebuilder buys
         const s = sig.get(p.id), sg = s && s.sig ? String(s.sig) : '';
         const odds = s && s.hp ? (s.hp['8'] ?? s.hp['4'] ?? null) : null;
-        // Profile Bucket counts only in Years 1–2 (a pre-draft profile says less once he's played). No value-based pass:
+        // The pre-draft profile counts only in Years 1–2 (it says less once he's played). No value-based pass:
         // in the 2020–2025 backtest, R:BUY on value alone lost 5% more value over 12 months than same-value holds.
         const nowSeason = (d => d.getMonth() >= 7 ? d.getFullYear() : d.getFullYear() - 1)(new Date());
-        const dy = NAMED_YEAR[`${p.pos}|${normName(p.name)}`] || NAMED_YEAR[`${p.pos}|${aliasKey(p.name)}`] || null;
+        const dy0 = MODEL_DY[`${p.pos}|${normName(p.name)}`] || MODEL_DY[`${p.pos}|${aliasKey(p.name)}`] || null;   // (Dec 14) the model files' draft year
+        const dy = dy0 && dy0 <= nowSeason ? dy0 : null;   // a class drafted after this season started counts from Sleeper's years, as before
         const sidX = String(p.sid || p.sleeperId || ''), ex = STRAT_EXP && sidX ? STRAT_EXP[sidX] : null;
         const yrsIn = dy ? nowSeason - dy + 1 : ex != null ? ex + 1 : null;   // Year 1 = rookie season
         // (Dec 4) model gate replaces the profile-bucket gate: Years 0-3 with Year 2 hit odds 50%+ (tier A) or, before 2
@@ -10466,6 +10287,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 14', 'The old profile buckets (the Hit Rates sheet\'s groups of a tier and a player type) are gone from every page. Profile Buckets is now just the prospect models: its Legacy tab, bucket matrix and bucket popup are removed, and its search, Compare and player card cover every WR, RB, TE and QB drafted since 2011 plus the upcoming class. The player card\'s bucket bar and the rookie WR page\'s bucket filter are gone too.'],
       ['Dec 14', 'Prospects, after the draft (from a second code review): players the page adds from the big board stay on it after the April model update, a prospect drafted under his nickname keeps his odds, and undrafted prospects say "Not drafted". Editing a WR\'s pick now moves the other WRs he passes, since a WR\'s odds depend on his rank in the class (the rest keep the model\'s own numbers), and a WR moved that way says whose edit moved him. After the draft, prospects who weren\'t drafted show as Undrafted, with no Player card button. A player card opened from the Report, the Trade Log or a rookie tracker no longer opens a same-name prospect instead. The monthly class snapshot keeps writing after the draft. Two new site checks cover the after-the-draft state.'],
       ['Dec 14', 'Prospects fixes (from a code review): "Player card" now opens for every prospect, including the 160 Pending ones with no board slot yet (it said "isn\'t in the current values"), and a card finds a prospect\'s big-board line under the board\'s nickname (Hollywood Smothers for Daylan Smothers). An edited pick\'s WR odds can no longer show 14+ above 12+; TE odds at an edited pick use the model\'s own scaling once the next model run writes it (exact to the file, a missing yard share filled as the model fills it, and a TE over 258 lb no longer blank); a model file whose inputs change keeps its own odds but stops the page recalculating, and says so. Pick edits are kept per draft class, a WR edited onto another WR\'s slot ranks just after him, real draft picks match nicknames, search ignores apostrophes, Show more starts over when a filter changes, and the reset button is a full-size tap target on phones. The model files now say which NFL season was last finished, and a failed best-two projection turns the model run red. A new site check covers the page.'],
       ['Dec 13', 'Value chart fixes (from a code review): after switching leagues, a team picked in the owner filter no longer leaves the chart empty (it goes back to All Owners); strategy tags update once the prospect models finish loading; the Strategy menu keeps its tooltip; the chart\'s tag pills carry the same notes as the player card (partly in-sample, and where the live rule differs from the one graded); on FantasyCalc, each Tier Grid band\'s printed range now holds every player in it (a band\'s top could print one under a player it held), and an empty grid names its floor in FantasyCalc terms; rows that the PPG, backfield-share and stats files keep under another spelling of a name are found under the KTC spelling too; on the player card, a season whose stats file failed to load says so instead of showing "Loading" (Career shows the seasons that did load).'],
@@ -10704,14 +10526,12 @@
         ['Schedule Edge', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed (the default: in a 2016–2026 backtest, season Raw FPA predicted the next 3–4 weeks better than PAE, Last 4 or median ranks; for a single week they tie). Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced). Under each team: expected points a game for its whole position group vs its own average (0.22–0.30 per point the defense allows, fitted 2016–25). For a game with a posted betting line the defense counts less (0.12–0.23 per point allowed) and the offense\'s implied total vs its own average is added (QB 0.47, RB 0.27, WR 0.62, TE 0.27 per implied point; better in 10 of 10 seasons than points allowed alone), and This week is sorted by that.', 'Stats → Schedule Edge'],
         ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Projected score = each lineup\'s starters at their Stats → Projections number, kickers and team defenses included where the league starts them. Your lineup check = your set lineup vs the best projected one; each change shows the projected gap and how often the higher projection has scored more at that gap: normal CDF of gap ÷ 9.6 (same position, or RB / WR / TE mixed) or ÷ 9.8 (a QB against another position), fit on 430,299 same-week pairs of players projected 6+ (QB 12+) in 2022–2025, our projections made walk-forward; only the same-position divisor (was 10.5) moved by more than season-to-season noise (under 54% = coin flip, 54–57% slight lean, 58–62% lean, 63%+ clear call). Close calls = bench players within a coin flip of the weakest starter they could replace. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation)', 'League'],
         ['Playoff trend', 'Opened on the League tab. Each week from Week 3: records and points rebuilt from Sleeper\'s matchups (commissioner overrides and the median game counted), today\'s rosters for Win Now, 500 runs; the last point is the card\'s 2,000-run number. Off if the rebuilt records don\'t match Sleeper\'s standings', 'League'],
-        ['My roster (buckets)', 'Your players by position and bucket, from the same bucket lookup as the trade card; est. = not in the bucket sheet, placed by value tier', 'Profile Buckets'],
         ['Role Fcst', 'Stats: Role Forecast (next 4 games), 0–100, for RBs / WRs / TEs from snap share, rush share, target share, air-yard share and PPR points per game, his last 4 games blended with his season so far (Dec 8: closer than the last-4-games version in 8–9 of 10 held-out seasons; scripts/backtests/role_forecast_blend.py); the ≈ number beside it is the PPR PPG it points to. A forecast, not a pure opportunity read (± xFP is the opportunity read). The Weekly Report\'s role score is the last-3-games version.', 'Stats'],
         ['± xFP', 'Points per game minus xFP/G at every position, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage / first-down bonuses left out of both). ▲ / ▼ at ±3 and 20%+; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ expected PPG. A rest-of-season points read, not a dynasty buy / sell: in 2016–2025, ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), while ▲ players\' dynasty values kept rising against similarly valued players and ▼ players\' kept falling (a count on those seasons; the check isn\'t in the repo yet)', 'Stats'],
         ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on KTC\'s scale; on FantasyCalc, players are placed by FantasyCalc\'s own value mapped onto that scale', 'Chart'],
         ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick`, 'Calculator, Chart, League'],
         ['Draft order', leaguesDraft + ((savedLeagues.length ? savedLeagues : DEFAULT_LEAGUES).some(l => l.draftLottery) ? '. Lottery leagues value .01–.10 at the lottery average for the projected slot' : ''), 'League, pick values'],
         ['Trends', '7d from local snapshots ("since" the first snapshot date until 7 full days); FantasyCalc\'s published 30-day change shows until local history covers it', 'Chart, Scout, player popup'],
-        ['Buckets', 'Legacy bucket rates come from data/bucket-stats.json (Small sample = 5–14 players). Since Dec 4 the player card and badges show the Prospect Model tier, Year 2–3 odds or career hit seasons instead of a bucket bar; the buckets themselves are in the Profile Buckets legacy drawer', 'Profile Buckets'],
         ['Trade History', 'Every Sleeper trade this season and last, graded at today\'s values on KTC, FC and Blend; trades over 30 days old are tagged "today\'s values". A trade with a pick that has already been used, or a player no longer on the value list, is marked Not graded and left out of the manager totals', 'League'],
         ['Playoff paths', 'From the same 2,000 simulated seasons: playoff odds if a team wins or loses next week, and if it wins out (shown when 20+ seasons take that path, else "needs … + help"). The path line shows only for teams between 5% and 95%; above or below that, the odds column says it (with "In / Out in every simulation" at the very ends). Percents print <1% / >99% rather than 0 / 100 when a few seasons go the other way', 'League'],
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Strong role: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike")', 'Scout'],
@@ -10780,14 +10600,12 @@
       'Schedule Edge': ['weekly', 'stats', 'How easy each team\'s upcoming matchups are at a position, from points allowed.'],
       'Matchups': ['team', 'league', 'This week\'s projected scores, your lineup check and each game\'s win chance.'],
       'Playoff trend': ['team', 'league', 'Your playoff odds week by week, rebuilt from Sleeper\'s results.'],
-      'My roster (buckets)': ['models', 'buckets', 'Your players placed in the legacy profile buckets.'],
       'Role Fcst': ['weekly', 'stats', 'A 0–100 forecast of his role over the next 4 games; the ≈ number is the PPR PPG it points to.'],
       '± xFP': ['weekly', 'stats', 'Points per game minus expected points per game, flagged at ±3 and 20%+: a rest-of-season read, not a dynasty one.'],
       'Tier Grid': ['values', 'chart', '16 value bands on KTC\'s scale.'],
       'Picks': ['values', 'calc', 'Next year\'s picks at their projected slot; later years at Mid.'],
       'Draft order': ['team', 'league', 'How each league\'s draft order is set: standings, Max PF, lottery or Toilet Bowl.'],
       'Trends': ['values', 'chart', '7-day trends from daily snapshots; FantasyCalc\'s 30-day change until our history covers it.'],
-      'Buckets': ['models', 'buckets', 'The legacy profile-bucket hit rates, now in the Profile Buckets legacy drawer.'],
       'Trade History': ['team', 'league', 'Every Sleeper trade this season and last, graded at today\'s values.'],
       'Playoff paths': ['team', 'league', 'Each team\'s playoff odds if it wins or loses next week, from 2,000 simulated seasons.'],
       'Scout usage': ['weekly', 'scout', 'Strong roles and box-score flukes over each player\'s last 3 games.'],
@@ -10889,7 +10707,7 @@
         [[['C: BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'], ['R: HOLD', 'bg-slate-400/15 text-[#5d6672] dark:text-[#98a2ae]'], ['SELL', 'bg-rose-500/15 text-rose-700 dark:text-rose-300']], null, 'Strategy call (beta), player card and Trade Chart: Buy / Hold / Sell for a contender (C:) and a rebuilder (R:), from his dynasty rank vs his redraft rank. Not Scout\'s BUY / SELL (those are above).'],
         [[['FAIR', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'], ['SLIGHT EDGE', 'bg-amber-500/15 text-amber-800 dark:text-amber-300'], ['LOPSIDED', 'bg-rose-500/15 text-rose-700 dark:text-rose-300']], null, 'Trade Calc verdict: within Fair (±5% by default), up to 2.4 × Fair, or more.'],
         ['⚑ on a pick', 'bg-purple-500/15 text-purple-700 dark:text-purple-300', 'A future 1st owned by a top-quarter-age or bottom-quarter-lineup roster.'],
-        ['Small sample', 'border border-amber-400/60 text-amber-700 dark:text-amber-300', 'A Prospect Model tier with fewer than 15 past players, or a legacy bucket of 5–14.']
+        ['Small sample', 'border border-amber-400/60 text-amber-700 dark:text-amber-300', 'A Prospect Model tier with fewer than 15 past players.']
       ]]
     ];
     // (Dec 10) Glossary: what each word and number means today, in one place (Fable's one-number-per-question pass).
@@ -13626,16 +13444,6 @@
         if (ocBtn) {
           const [pos, name, yr] = ocBtn.dataset.opencomps.split('|');
           PENDING_BUCKET = { kind: 'comps', pos, name, yr: Number(yr) };
-          closePm();
-          window.scrollTo(0, 0);
-          switchTab('buckets');
-          sendPendingBucket();
-          return;
-        }
-        const obBtn = e.target.closest('[data-openbucket]');
-        if (obBtn) {
-          const [pos, name] = obBtn.dataset.openbucket.split('|');
-          PENDING_BUCKET = { pos, name };
           closePm();
           window.scrollTo(0, 0);
           switchTab('buckets');

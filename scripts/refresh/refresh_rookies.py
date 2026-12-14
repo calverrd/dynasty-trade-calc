@@ -9,9 +9,10 @@ rookie-rb-tracker.html and rookie-te-tracker.html; each page's `const DATA = [..
 
 What it does
 - RB and TE: rebuilds every row (cells, usage, tiers, tags, comps) from nflverse alone.
-- WR: rows carry profile buckets and Senior Bowl flags from outside nflverse, so existing rows are
-  kept; rows for the last two classes get fresh cells/usage/tags, tiers are re-checked against
-  completed seasons, and a new draft class is added with an empty bucket.
+- WR: rows carry Senior Bowl flags from outside nflverse, so existing rows are kept; rows for the
+  last two classes get fresh cells/usage/tags, tiers are re-checked against completed seasons, and a
+  new draft class is added. (Dec 14: the legacy profile-bucket field `b` is dropped from every row;
+  the owner retired the buckets.)
 - All three: Year 2 fields (the player's team games 1-4 in his second season).
 
 Rules match the validated models documented on each tab. A season counts toward tiers only once its
@@ -295,6 +296,8 @@ def build_rb_te(pos):
 
 # ---------------------------------------------------------------- WR update
 def wr_update(rows):
+    for o in rows:
+        o.pop("b", None)   # (Dec 14) the retired profile-bucket name
     by_key = {(o.get("id"), o["yr"]) for o in rows}
     uni = universe("WR")
     new = uni[(uni.yr >= CUR) & ~uni.apply(lambda r: (r.gsis_id, r.yr) in by_key, axis=1)]
@@ -302,7 +305,7 @@ def wr_update(rows):
         if pd.isna(p.round):
             continue  # undrafted WRs are only added by the full build
         rows.append(dict(n=p.name, id=p.gsis_id, yr=int(p.yr), rd=int(p.round), pk=int(p.pick), tm=p.team if isinstance(p.team, str) else "",
-                         tier="tbd", best=None, n12=None, n14=None, u=0.0, b=None, g=0, sb=0, tags=[], w=[],
+                         tier="tbd", best=None, n12=None, n14=None, u=0.0, g=0, sb=0, tags=[], w=[],
                          w8=[], u8=0.0, g8=0, td8=0, tags8=[]))
     recent = [o for o in rows if o["yr"] >= CUR - 1 and o.get("id")]
     if recent:

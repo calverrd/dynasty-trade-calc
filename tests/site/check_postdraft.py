@@ -65,8 +65,9 @@ try:
         ok("they follow the list, with no board order or type", all(x and x[ix["board_order"]] is None and x[ix["board_type"]] is None for x in rows_added)
            and [x[0] for x in d["rows"][-len(added):]] == [x[0] for x in rows_added])
         hand = [x for x in d["rows"] if x[ix["board_order"]] is not None]
-        ok(f"the hand list's order and types are kept ({len(hand)} rows)", [x[0] for x in hand] == [p["n"] for p in pros if p["yr"] == cls]
-           and [x[ix["board_type"]] for x in hand] == [p.get("type") for p in pros if p["yr"] == cls])
+        # (Dec 14) the hand list carries no types now (the sheet's labels went with the legacy buckets): board_type is null
+        ok(f"the hand list's order is kept, and no row carries a legacy type ({len(hand)} rows)", [x[0] for x in hand] == [p["n"] for p in pros if p["yr"] == cls]
+           and all(x[ix["board_type"]] is None for x in d["rows"]) and not any("type" in p for p in pros))
         drafted_added = [x for x in rows_added if x and x[ix["nfl_pick"]] is not None]
         ok(f"board-added players drafted in the made-up draft keep their pick and model tier ({len(drafted_added)})", drafted_added and all(x[ix["model_tier"]] for x in drafted_added))
         if nick_key:

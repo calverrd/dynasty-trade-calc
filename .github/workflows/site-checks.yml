@@ -70,6 +70,12 @@ jobs:
         if: always()
         run: node tests/site/check_prospects.mjs .
 
+      # Profile Buckets with only the new models (Dec 14, the owner retired the legacy profile buckets): no legacy / bucket
+      # words on any view, no legacy bucket name in anything the site serves, search / card / Compare on the model rows
+      - name: Profile Buckets, new models only
+        if: always()
+        run: node tests/site/check_buckets.mjs .
+
       # after the NFL draft (Gemini's reviews, Dec 14): the class snapshot (scripts/snapshot_class.py) on the builders' own
       # post-draft files, and the data check's draft-name alarm on made-up drafts; both only act once a draft is in
       - name: After the draft (class snapshot, draft-name alarm)

@@ -46,7 +46,7 @@ tested once in a local lab and rejected (NOTES.md, lab 48); it stayed out of the
 | `draft-board.html` | Draft Board (the hub's Draft Board tab) |
 | `prospects.html` | 2027 Prospects (prospect-model odds) |
 | `rookie-wr-tracker.html`, `rookie-rb-tracker.html`, `rookie-te-tracker.html` | Rookie tabs; their data is embedded in the page and rewritten by the Tuesday refresh |
-| `bucket-explorer.html` | Profile Buckets: hit rates by draft-capital profile |
+| `bucket-explorer.html` | Profile Buckets: the prospect models' tiers, every class's players, and Compare |
 | `keeper.html` | Keeper trade calculator for Sleeper keeper leagues (a separate page, not embedded) |
 | `ktc.json`, `ktc-history.json`, `fc-history.json`, `depth.json`, `draft_latest.json` | Written daily by `update-ktc.yml`: KTC values and history, FantasyCalc history, depth charts and injuries, draft picks. Kept at the top level because the pages and workflows read these paths. NOTES.md section 4 says what each holds. |
 | `ppg.json`, `signals.json`, `bf.json` | Written by the Tuesday refresh (`stats-refresh.yml`): veteran PPG, the rookie signals, each RB's backfield share. NOTES.md section 4. |

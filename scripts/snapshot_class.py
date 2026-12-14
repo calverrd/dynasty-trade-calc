@@ -10,7 +10,8 @@ the ISO week (YYYY-Www) from April to June when values move fastest. A snapshot 
 overwritten, and nothing is written if the inputs look incomplete.
 Since Dec 14, board players the models graded who aren't in the hand list follow it with board_order and board_type
 null (the page adds them the same way, from the board files), and the board's nicknames are matched in every source
-(sync_boards.py ALIAS).
+(sync_boards.py ALIAS). board_type is null for everyone from Dec 14: the hand list's types were the owner's
+Hit Rates sheet labels, retired with the legacy profile buckets (the field stays so older snapshots read the same).
 
 usage: python scripts/snapshot_class.py <repo root> [YYYY-MM-DD]
 """

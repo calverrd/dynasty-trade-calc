@@ -664,7 +664,7 @@
         const p = DATA[+b.dataset.open], td = b.closest('td');
         if (!p || !td || td.dataset.rk) return;
         td.dataset.rk = '1';
-        if (EMBEDDED) b.insertAdjacentHTML('afterend', `<button type="button" data-hubcard="${esc(p.n)}" class="ml-0.5 px-1 rounded text-[10px] font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-500/15 cursor-pointer align-middle" title="Open ${esc(p.n)}'s player card (value, bucket, owner)" aria-label="Open ${esc(p.n)}'s player card">ⓘ</button>`);
+        if (EMBEDDED) b.insertAdjacentHTML('afterend', `<button type="button" data-hubcard="${esc(p.n)}" class="ml-0.5 px-1 rounded text-[10px] font-bold text-sky-700 dark:text-sky-300 hover:bg-sky-500/15 cursor-pointer align-middle" title="Open ${esc(p.n)}'s player card (value, model, owner)" aria-label="Open ${esc(p.n)}'s player card">ⓘ</button>`);
         const ol = rkOddsLine(p);
         if (ol) td.insertAdjacentHTML('beforeend', ol);
       });
@@ -838,8 +838,7 @@
     }
     function clearFilters() {
       Object.assign(st, { q: '', yr: '', draft: '', usage: '', tag: '', u1: '', tiers: new Set(Object.keys(TIERS)), hideEmpty: true });
-      if ('bucket' in st) st.bucket = '';
-      ['search', 'year', 'draft', 'usage', 'tagf', 'bucketf'].forEach(id => setSel(id, ''));
+      ['search', 'year', 'draft', 'usage', 'tagf'].forEach(id => setSel(id, ''));
       const box = document.getElementById('hideEmpty'); if (box) box.checked = true;
       document.getElementById('presetBar').classList.add('hidden');
       renderChips();
@@ -865,9 +864,8 @@
       if (pr.y2) { if (!st.y2) setY2(true); else setMode(4); }
       else { if (st.y2) setY2(false, true); setMode(pr.mode || st.mode); }
       st.usage = pr.usage || ''; st.draft = pr.draft || ''; st.tag = pr.tag || ''; st.u1 = pr.u1 || '';
-      if (pr.bucket) st.bucket = pr.bucket;
       if (st.tag === 'missed') { st.hideEmpty = false; const box = document.getElementById('hideEmpty'); if (box) box.checked = false; }
-      setSel('usage', st.usage); setSel('draft', st.draft); setSel('tagf', st.tag); if (pr.bucket) setSel('bucketf', pr.bucket);
+      setSel('usage', st.usage); setSel('draft', st.draft); setSel('tagf', st.tag);
       render();
       document.getElementById('presetLbl').textContent = pr.label + (pr.u1 ? ` (rookie usage ${pr.u1.replace('ge:', '').replace('lt:', 'under ')}${pr.u1.startsWith('ge') ? '+' : ''})` : '');
       document.getElementById('presetHit').textContent = presetSummary();
@@ -879,7 +877,7 @@
       if (li) { applyPreset(JSON.parse(li.dataset.preset)); return; }
       if (e.target.closest('#presetClear')) { clearFilters(); render(); }
     });
-    ['usage', 'draft', 'tagf', 'bucketf', 'year'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => { st.u1 = ''; document.getElementById('presetBar').classList.add('hidden'); if (!el.value || !el.querySelector('option[data-tmp]')?.selected) el.querySelectorAll('option[data-tmp]').forEach(o => { if (!o.selected) o.remove(); }); }); });
+    ['usage', 'draft', 'tagf', 'year'].forEach(id => { const el = document.getElementById(id); if (el) el.addEventListener('change', () => { st.u1 = ''; document.getElementById('presetBar').classList.add('hidden'); if (!el.value || !el.querySelector('option[data-tmp]')?.selected) el.querySelectorAll('option[data-tmp]').forEach(o => { if (!o.selected) o.remove(); }); }); });
 
     renderChips();
     setMode(4);
