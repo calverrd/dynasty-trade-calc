@@ -122,7 +122,8 @@ const SEASON = disk('data/predraft-wr.json').current.season;
       for (const pos of ['WR', 'RB', 'TE', 'QB']) { const x = B[pos]; ok(`best-two formula = the file on ${x ? x.n : 0} ${pos} prospects`, x && x.n >= 5 && x.d <= 0.06 && !x.miss.length, x ? `max ${x.d.toFixed(2)} (${x.w}); none: ${x.miss.slice(0, 3)}` : 'no B2 file'); }
       const B2bad = await J(`(() => { const c = B2.WR.cols.slice(), r = Object.values(PM.WR.cur).find(x => x.st === 'proj' && x.bd); B2.WR.cols = c.slice(0, -1).concat('zz'); const v = b2Calc('WR', r, r.bd, r.rk); B2.WR.cols = c; return { v, back: b2Calc('WR', r, r.bd, r.rk) }; })()`);
       ok('best two: an input the page does not build gives no number (injected), and the real columns give one', B2bad.v === null && B2bad.back != null);
-    } else if (R.TE && R.TE.scaled) {
+    }
+    if (R.TE && R.TE.scaled) {   // on whichever run has the scaled format (the fixture before Dec 14's regrade, the disk file after)
       // the scaled format's two new abilities: a missing yard share is filled, a TE over 258 lb is rescaled
       const T = await J(`(() => { const P = PM.TE, rows = P.rows.filter(r => (r.st === 'fit' || r.st === 'proj') && r.p2 != null && (r.ep || r.pk));
         const noMs = rows.filter(r => r.ms == null).map(r => { const o = pmOdds('TE', r, r.st === 'proj' ? r.bd : r.pk); return o && Number.isFinite(o[1]) ? Math.abs(o[1] - r.p2) : 99; });
