@@ -789,16 +789,18 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
 - **Audit status (CLAUDE.md rule 7; update with every page's fixes and every confirmation result).** A page is done when
   Gemini's confirmation pass on its fix commits, and on every later change to it, finds nothing new.
+  Dec 14: Gemini's check of 0d410ff found nothing new (fcLast is per draft year; the waiver fill on all three timeline
+  years is right). Left: the Value chart (67b9a53) and Prospects (e6b7541, f6e0b14, 9674ead) need confirmation passes.
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
-  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), the TC-C fixes | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 found, fixed (check_calc_picks.mjs) | the TC-C fixes |
+  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
   | Value chart | Dec 13 | 9dcb7a9 | its third pass, Dec 13 (found 3 more) | 67b9a53 (those 3) |
   | Prospects | two passes, Dec 14 | 4546c68 | v2.1, v3, v4 (Dec 14; v4 found 2 small) | e6b7541 (v4's 2), f6e0b14 (odds bar), 9674ead (small-sample line) |
-  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), the RK-C fixes | Dec 14: confirmed; RK-C1 to RK-C3 found, fixed | the RK-C fixes |
-  | League tab | review and re-check, Dec 14 | 982eaa0, the LG-C fixes | Dec 14: confirmed; LG-C1, LG-C3 and a loader guard found (LG-C2 withdrawn), fixed | the LG-C fixes |
+  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
+  | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. **Done** | none |
-  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, the PB-F fixes | Dec 14: all confirmed; PB-F1 to PB-F3 found, fixed; Gemini: no further pass needed | the PB-F fixes (Gemini waived a pass) |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta
