@@ -765,6 +765,18 @@ different filter, and it silently looks like a worse model rather than a wrong t
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
+- **Audit status (CLAUDE.md rule 7; update with every page's fixes and every confirmation result).** A page is done when
+  Gemini's confirmation pass on its fix commits, and on every later change to it, finds nothing new.
+
+  | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
+  |---|---|---|---|---|
+  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay) | bundle sent Dec 14 | all of them (no calculator self-test yet) |
+  | Value chart | Dec 13 | 9dcb7a9 | its third pass, Dec 13 (found 3 more) | 67b9a53 (those 3) |
+  | Prospects | two passes, Dec 14 | 4546c68 | v2.1, v3, v4 (Dec 14; v4 found 2 small) | e6b7541 (v4's 2), f6e0b14 (odds bar), 9674ead (small-sample line) |
+  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b) | bundle sent Dec 14 | all of them |
+  | League tab | review and re-check, Dec 14 | 982eaa0 | bundle sent Dec 14 | all of them |
+  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | bundle sent Dec 14 | all of them |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236 | Dec 14: both confirmed; 4 more found (PB-C1 to PB-C4) | the PB-C fixes (to come) |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta

@@ -44,7 +44,9 @@ IDS = re.compile(r"(?<![\d.])\d{17,20}(?![\d.])|\bh[0-9a-f]{15}\b")
 NAMES = re.compile("|".join(f"(?:{t})" for t in terms), re.I)
 for n in files:
     text = z.read(n).decode("utf-8", "replace")
+    hexes = [h.span() for h in re.finditer(r"(?<![0-9a-f])[0-9a-f]{64}(?![0-9a-f])", text)]   # (Dec 14) a run inside a sha256 is not an id
     for m in IDS.finditer(text):
+        if any(a <= m.start() and m.end() <= b for a, b in hexes): continue
         if not re.fullmatch(r"8\d{18}|9000000\d+", m.group(0)): fails.append(f"id or trade code in {n}")
     for m in NAMES.finditer(text):   # which term matched (its number in the file's list), never the name itself
         k = next((i for i, t in enumerate(terms) if re.fullmatch(t, m.group(0), re.I)), None)

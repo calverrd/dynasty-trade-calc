@@ -77,6 +77,15 @@ Every rule here exists because something went wrong without it.
 - "No source" is an acceptable entry; a missing entry is not. Never guess a source: if git history, the labs, NOTES
   and past chats don't show one, say so, and the number goes on the rework list (tested in the next model window).
 
+### 7. A Page Isn't Done Until Gemini Has Confirmed Its Fixes
+- Owner (Dec 14 2026): "Next time when I ask if we are done editing a page? You need to let me know that it still needs
+  a confirmation. I thought we were done, done with all of those pages."
+- An audit is done only after Gemini's confirmation pass on the fix commits (and on every later change to the page)
+  finds nothing new, or what it finds is fixed and checked again. When the owner asks whether a page is done, answer
+  from NOTES "Audit status" (read it first), name what still needs a confirmation pass, and list what's left open on
+  purpose (January items).
+- Update the Audit status table in the same commit as a page's fixes or a confirmation result.
+
 ## Commit attribution
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
