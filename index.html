@@ -1827,7 +1827,7 @@
     // SELL rules (owner's call) and the table: NUMBERS.md N93
     function sellInfo(p) {
       if (!p || p.pick || !p.age) return null;
-      const r = PPG[normName(p.name)] || PPG[aliasKey(p.name)];   // FantasyCalc / Sleeper spelling vs ppg.json
+      const r = PPG[normName(p.name)] || PPG[aliasKey(p.name)];   // FantasyCalc / Sleeper spelling vs ppg.json (aliasIndex adds KTC's spelling on load)
       const cfg = SELL && SELL[p.pos];
       if (!r || !cfg || r.pos !== p.pos || r.ppg < 12) return null;
       const age = Number(p.age), ageS = seasonAge(age, r.s);
@@ -1899,7 +1899,7 @@
       if (d && d.sell && d.ageCurves) { SELL = d.sell.table; AGE_R = d.ageCurves.table; NEXTY = d.nextYear || null; try { all(); } catch (e) { /* app not ready yet */ } }
     }).catch(() => {});
     fetch(`./ppg.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d && d.players) { PPG = d.players; PPG_SEASON = d.season || null; try { all(); } catch (e) { /* app not ready yet; next render picks it up */ } }
+      if (d && d.players) { PPG = aliasIndex(d.players); PPG_SEASON = d.season || null; try { all(); } catch (e) { /* app not ready yet; next render picks it up */ } }
     }).catch(() => {});
 
     // Hit / Starter / Bust bar for the player popup: the same numbers as the Profile Buckets bucket detail, read from
@@ -3171,6 +3171,13 @@
       'kc concepcion': 'kevin concepcion', 'jam miller': 'jamarion miller'   // bucket lists use the full first names
     };
     function aliasKey(n) { const k = normName(n); return NAME_ALIASES[k] || k; }
+    // (Dec 13, Gemini chart audit) NAME_ALIASES maps other spellings (nflverse / Sleeper / FantasyCalc) to KTC's, so a file keyed
+    // by the other spelling (ppg.json "kenny gainwell", bf.json "chig okonkwo|TEN") missed a lookup by KTC's name. aliasIndex adds
+    // each such row under KTC's spelling too (keys "name" or "name|...", already normName'd; an existing key is never replaced)
+    function aliasIndex(obj) {
+      Object.keys(obj || {}).forEach(k => { const i = k.indexOf('|'), a = aliasKey(i < 0 ? k : k.slice(0, i)) + (i < 0 ? '' : k.slice(i)); if (a !== k && !(a in obj)) obj[a] = obj[k]; });
+      return obj;
+    }
     function ktcFormatValue(item) {
       const sf = useSfValues(activeLeague);
       const tep = Number(activeLeague.tep) || 0;
@@ -4036,7 +4043,7 @@
       STATS.spanTried = true;
       const done = d => {
         const n = new Map();
-        Object.entries((d && d.n) || {}).forEach(([k, v]) => { const i = k.lastIndexOf('|'), key = `${normName(k.slice(0, i))}|${k.slice(i + 1)}`, o = n.get(key); n.set(key, o ? [Math.min(o[0], v[0]), Math.max(o[1], v[1])] : v); });
+        Object.entries((d && d.n) || {}).forEach(([k, v]) => { const i = k.lastIndexOf('|'); [normName(k.slice(0, i)), aliasKey(k.slice(0, i))].forEach((nm, j) => { if (j && nm === normName(k.slice(0, i))) return; const key = `${nm}|${k.slice(i + 1)}`, o = n.get(key); n.set(key, o ? [Math.min(o[0], v[0]), Math.max(o[1], v[1])] : v); }); });   // (Dec 13) KTC's spelling too
         STATS.span = { g: (d && d.g) || {}, s: (d && d.s) || {}, n };
         if (st.pm && st.pm.tab === 'stats' && !document.getElementById('playerModal')?.classList.contains('hidden')) renderPmStats(pmCurrent());
         if (st.pm && NLON() && pmIsOpen()) renderPmNl();
@@ -4050,7 +4057,7 @@
       if (sl && S.s[sl]) return S.s[sl];
       return p.name && p.pos ? (S.n.get(`${normName(p.name)}|${p.pos}`) || null) : null;
     }
-    function statsPlFor(F, p) { return p && p.gid ? (F.players.find(pl => pl.gid === p.gid) || null) : p && p.id == null && p.name ? (F.players.find(pl => pl.pos === p.pos && normName(pl.n) === normName(p.name)) || null) : statsPlOf(F, p.id); }
+    function statsPlFor(F, p) { return p && p.gid ? (F.players.find(pl => pl.gid === p.gid) || null) : p && p.id == null && p.name ? (F.players.find(pl => pl.pos === p.pos && aliasKey(pl.n) === aliasKey(p.name)) || null) : statsPlOf(F, p.id); }
     const pmCurrent = () => (st.pm ? st.pm.extra || st.pm.mp || P[st.pm.id] : null);
     // players with stats but no KTC / FantasyCalc value (deep backups): a card with only the Stats view
     function openStatsCard(x) {
@@ -4114,7 +4121,7 @@
       // a past player the index can't place gets every season from his draft class on
       if (!STATS.span) { statsSpanLoad(); if (st.pm.season === 'career') { box.innerHTML = `<div class="text-xs ${MUTED}">Loading his seasons…</div>`; return; } }
       const all = STATS.index.seasons.filter(x => x.weeks > 0).map(x => x.season).sort((a, b) => b - a);
-      const sp = statsSpanOf(p), dy = p.mrow && p.mrow.r && Number(p.mrow.r.yr);
+      const sp = statsSpanOf(p), mr = pmnModel(p), dy = mr && mr.r && Number(mr.r.yr);   // (Dec 13) pmnModel: valued players' model rows too
       const seasons = sp ? all.filter(y => (y >= sp[0] && y <= sp[1]) || (p.id != null && y === all[0])) : dy && STATS.span ? all.filter(y => y >= dy) : all;   // a valued (current) player always keeps this season
       if (!seasons.length) seasons.push(all[0]);
       if (st.pm.season == null) st.pm.season = seasons[0];
@@ -4128,18 +4135,24 @@
       if (sel === 'career') {
         const missing = seasons.filter(y => !STATS.files[y]);
         missing.forEach(y => statsLoad(y));
-        if (missing.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Loading ${seasons.length - missing.length} of ${seasons.length} seasons…</div>`; return; }
-        const rows = seasons.map(y => { const F = STATS.files[y], pl = statsPlFor(F, p); if (!pl || !pl.rows.length) return null; return { y, F, pl, a: statsAgg(pl, pl.rows, sc, pos === 'ALL' ? pl.pos : pos), tm: pl.rows[pl.rows.length - 1].tm }; }).filter(Boolean);
-        if (!rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No NFL regular-season stats for ${esc(p.name)} since ${seasons[seasons.length - 1]}.</div>`; return; }
-        const cols0 = colsFor(STATS.files[seasons[0]]).filter(c => c[0] !== 'tprr' && c[0] !== 'yprr' && c[0] !== 'tps'), NL = NLON(), cols = NL ? pmnStatsCols(cols0, pos) : cols0;
+        // (Dec 13, Gemini chart audit) a season whose file failed (STATS.fail; retried after 30 s) no longer leaves Career on
+        // "Loading" for good: once nothing is still loading, the seasons that did load show, with the ones that didn't named
+        const failed = missing.filter(y => STATS.fail[y] && !STATS.loading[y]), okS = seasons.filter(y => STATS.files[y]);
+        if (missing.length > failed.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Loading ${seasons.length - missing.length} of ${seasons.length} seasons…</div>`; return; }
+        const failNote = failed.length ? `<div class="text-[10px] ${MUTED}">Couldn’t load ${failed.slice().sort((a, b) => a - b).join(', ')}; open Career again in a moment to retry.</div>` : '';
+        if (!okS.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Couldn’t load his seasons’ stats; open Career again in a moment to retry.</div>`; return; }
+        const rows = okS.map(y => { const F = STATS.files[y], pl = statsPlFor(F, p); if (!pl || !pl.rows.length) return null; return { y, F, pl, a: statsAgg(pl, pl.rows, sc, pos === 'ALL' ? pl.pos : pos), tm: pl.rows[pl.rows.length - 1].tm }; }).filter(Boolean);
+        if (!rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No NFL regular-season stats for ${esc(p.name)} since ${seasons[seasons.length - 1]}.</div>` + failNote; return; }
+        const cols0 = colsFor(rows[0].F).filter(c => c[0] !== 'tprr' && c[0] !== 'yprr' && c[0] !== 'tps'), NL = NLON(), cols = NL ? pmnStatsCols(cols0, pos) : cols0;
         rows.forEach(r => { r.hz = NL ? pmnStatsHeat(r.F, sc, pos === 'ALL' ? r.pl.pos : pos, cols) : null; });
         const cv = (r, c) => (NL && c[0] === 'usage' ? pmnUsageVal(r.a) : statsFmt(c[0], r.a[c[0]]));
         box.innerHTML = pills + tbl(`<th class="px-2 py-1 text-left">Season</th><th class="px-2 py-1 text-left">Tm</th><th class="${th}">G</th><th class="${th}">Pts</th><th class="${th}">PPG</th>${cols.map(c => `<th class="${th}"${c[2] ? ` title="${esc(c[2])}"` : ''}>${c[1]}</th>`).join('')}`,
-          rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold"><button type="button" data-pmseason="${r.y}" class="hover:underline cursor-pointer">${r.y}</button></td><td class="px-2 py-1">${esc(r.tm || '')}</td><td class="${th}">${r.a.g}</td><td class="${th}">${statsFmt('pts', r.a.pts)}</td><td class="${th} font-bold"${r.hz ? r.hz.heat(r.a, 'ppg') : ''}>${statsFmt('ppg', r.a.ppg)}</td>${cols.map(c => `<td class="${th}"${r.hz ? r.hz.line(r.a, c) : ''}${NL && c[0] === 'usage' ? pmnUsageTip(r.a) : ''}>${cv(r, c)}</td>`).join('')}</tr>`).join('')) + foot;
+          rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1 font-semibold"><button type="button" data-pmseason="${r.y}" class="hover:underline cursor-pointer">${r.y}</button></td><td class="px-2 py-1">${esc(r.tm || '')}</td><td class="${th}">${r.a.g}</td><td class="${th}">${statsFmt('pts', r.a.pts)}</td><td class="${th} font-bold"${r.hz ? r.hz.heat(r.a, 'ppg') : ''}>${statsFmt('ppg', r.a.ppg)}</td>${cols.map(c => `<td class="${th}"${r.hz ? r.hz.line(r.a, c) : ''}${NL && c[0] === 'usage' ? pmnUsageTip(r.a) : ''}>${cv(r, c)}</td>`).join('')}</tr>`).join('')) + failNote + foot;
         return;
       }
       const F = STATS.files[sel];
-      if (!F) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">Loading ${sel}…</div>`; statsLoad(sel); return; }
+      // (Dec 13, Gemini chart audit) a file that failed says so, as Career does (it waited on "Loading" until the 30-second retry)
+      if (!F) { statsLoad(sel); box.innerHTML = pills + `<div class="text-xs ${MUTED}">${STATS.fail[sel] && !STATS.loading[sel] ? `Couldn’t load ${sel} stats; open it again in a moment to retry.` : `Loading ${sel}…`}</div>`; return; }
       const pl = statsPlFor(F, p);
       if (!pl || !pl.rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No ${sel} regular-season stats for ${esc(p.name)}.</div>`; return; }
       const NL = NLON(), ps = pos === 'ALL' ? pl.pos : pos, cols = NL ? pmnStatsCols(colsFor(F), ps) : colsFor(F), A = statsAgg(pl, pl.rows, sc, ps);
@@ -4173,7 +4186,7 @@
       const posLbl = p.pick ? 'Pick' : p.pos;
       document.getElementById('pmHeader').innerHTML = `
         <div class="flex items-center gap-2 flex-wrap">${posTag(p.pos)}<h3 class="text-base sm:text-lg font-extrabold">${esc(p.name)}</h3>${p.pick ? pickOddsHtml(p) : bucketBadge(p) + sellBadge(p)}${!p.pick && OWN[p.id] !== undefined && OWN[p.id] !== ME && T[ME] ? `<button type="button" data-findpkg="${p.id}" class="ml-auto px-2.5 py-1 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Find offers for him →</button>` : ''}</div>
-        <div class="text-xs text-[#5d6672] dark:text-[#98a2ae] mt-0.5">${p.pick ? `Projected ${esc(p.tier || 'mid')} pick · KTC history uses its “${esc((p.ktcKey || '').split('|')[0])}” value` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${sellLine(p)}`} · ${esc(ownTxt(p.id))}</div>${bucketBar(p)}${(t => t ? `<div class="mt-1.5 text-[11px] leading-snug text-[#3d4652] dark:text-[#c3cad3]"><div class="flex flex-wrap items-center gap-1 mb-0.5">${stratPills(p, true)}<span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold text-[10px]">BETA</span></div><div><b>Contender:</b> ${esc(t.whyC)}${t.kc ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kc))}</div>` : ''}</div><div class="mt-0.5"><b>Rebuilder:</b> ${esc(t.whyR)}${t.kr ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kr))}${STRAT_INSAMPLE[t.kr] ? ` · partly in-sample (the ${STRAT_INSAMPLE[t.kr]} came from these same seasons)` : ''}</div>` : ''}</div>${t.c === 'SELL' && t.r === 'SELL' ? `<div class="mt-0.5 text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]"><b>Double sell:</b> ${esc(stratTrack('dsell'))}</div>` : ''}</div>` : '')(!p.pick && strategyTagMap() ? strategyTagMap().get(p.id) : null)}`;
+        <div class="text-xs text-[#5d6672] dark:text-[#98a2ae] mt-0.5">${p.pick ? `Projected ${esc(p.tier || 'mid')} pick · KTC history uses its “${esc((p.ktcKey || '').split('|')[0])}” value` : `${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${sellLine(p)}`} · ${esc(ownTxt(p.id))}</div>${bucketBar(p)}${(t => t ? `<div class="mt-1.5 text-[11px] leading-snug text-[#3d4652] dark:text-[#c3cad3]"><div class="flex flex-wrap items-center gap-1 mb-0.5">${stratPills(p, true)}<span class="px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 font-bold text-[10px]">BETA</span></div><div><b>Contender:</b> ${esc(t.whyC)}${t.kc ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kc))}</div>` : ''}</div><div class="mt-0.5"><b>Rebuilder:</b> ${esc(t.whyR)}${t.kr ? `<div class="text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]">${esc(stratTrack(t.kr))}${esc(stratCaveat(t.kr))}</div>` : ''}</div>${t.c === 'SELL' && t.r === 'SELL' ? `<div class="mt-0.5 text-[10.5px] text-[#5d6672] dark:text-[#98a2ae]"><b>Double sell:</b> ${esc(stratTrack('dsell'))}</div>` : ''}</div>` : '')(!p.pick && strategyTagMap() ? strategyTagMap().get(p.id) : null)}`;
       const t7 = trendWindow(p, 7, gm), t30 = trendWindow(p, 30, gm);
       const chg = (t, lbl) => {
         if (!t) return `<div class="text-sm font-extrabold text-[#5d6672] dark:text-[#98a2ae]">—</div><div class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">${lbl}: not enough history yet</div>`;
@@ -4312,7 +4325,7 @@
           <details class="text-[11px] ${PMN_MUT}"><summary class="pmn-h44 flex items-center font-semibold select-none">Reasons &amp; track record</summary>
             <div class="mt-1 space-y-1.5 leading-relaxed">
               <div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Contender:</strong> ${esc(t.whyC)}${trC ? `<div class="text-[10.5px] opacity-80">${esc(trC)}</div>` : ''}</div>
-              <div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Rebuild:</strong> ${esc(t.whyR)}${trR ? `<div class="text-[10.5px] opacity-80">${esc(trR)}${STRAT_INSAMPLE[t.kr] ? ` · partly in-sample (the ${STRAT_INSAMPLE[t.kr]} came from these same seasons)` : ''}</div>` : ''}</div>
+              <div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Rebuild:</strong> ${esc(t.whyR)}${trR ? `<div class="text-[10.5px] opacity-80">${esc(trR)}${esc(stratCaveat(t.kr))}</div>` : ''}</div>
               ${t.c === 'SELL' && t.r === 'SELL' ? `<div><strong class="text-[#14181d] dark:text-[#f3f5f7]">Double sell:</strong> ${esc(stratTrack('dsell'))}</div>` : ''}
               <div class="text-[10.5px]">C: contender, R: rebuilder. Buy / Hold / Sell from where he ranks at his position on dynasty value vs FantasyCalc redraft value, with injury, age-cliff and profile checks; still a prototype.</div>
             </div></details>
@@ -5112,6 +5125,9 @@
       if (cf) {
         cf.innerHTML = `<option value="ALL">All Owners</option>${T[ME] ? '<option value="__ME">My team</option>' : ''}<option value="FA">Free Agents Only</option>${owners.length >= 4 ? '<option value="__CONT">Contenders</option><option value="__REB">Rebuilders</option>' : ''}` +
           owners.map(o => `<option value="${esc(o)}">${esc(T[o].n)} (${esc(teamArchetype(o).label)})</option>`).join('');
+        // (Dec 13, Gemini chart audit) a choice this league doesn't offer (the last league's team; My team, Contenders or
+        // Rebuilders when they aren't listed) goes back to All: it had left the chart empty after a league switch
+        if (![...cf.options].some(o => o.value === st.ownerFilter)) st.ownerFilter = 'ALL';
         cf.value = st.ownerFilter;
       }
     }
@@ -5269,7 +5285,9 @@
       };
       const used = rows.map((r, i) => i).filter(i => cols.some(c => rows[i][c].length));
       const note = `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-2">Bands are fixed on KTC's scale${fcMode ? '; on FantasyCalc each player is placed by his rank-matched value, chips show FantasyCalc\'s own numbers, and band ranges are shown in FantasyCalc terms (tiers aligned across sources)' : ''}. ${below ? `${below} assets under ${fmt(fcMode ? Math.round(FC_SCALE.toFc(1000)) : 1000)}${fcMode ? ' (FantasyCalc)' : ''} are left out; switch to Table to see them.` : ''}${st.chartSort && st.chartSort !== 'value' ? ' Sorting applies to Table view only.' : ''}</div>`;
-      if (!used.length) { box.innerHTML = note + '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No assets of 1,000+ match these filters.</div>'; return; }
+      // (Dec 13, Gemini chart audit) the floor in the source's own terms, as the note above says it (was "1,000+" on FantasyCalc too)
+      const floorTxt = fmt(fcMode ? Math.round(FC_SCALE.toFc(TIER_FLOORS[TIER_FLOORS.length - 1])) : TIER_FLOORS[TIER_FLOORS.length - 1]);
+      if (!used.length) { box.innerHTML = note + `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No assets of ${floorTxt}+${fcMode ? ' (FantasyCalc)' : ''} match these filters.</div>`; return; }
       // desktop: one row per tier, one column per position
       const wide = cols.length === 5, gridCls = wide ? 'lg:grid-cols-[96px_repeat(5,minmax(0,1fr))]' : 'sm:grid-cols-[96px_minmax(0,1fr)]';   // 5 columns from 1024px; tablets get the stacked cards
       const desk = `<div class="hidden ${wide ? 'lg:grid' : 'sm:grid'} ${gridCls} gap-x-2 text-xs">
@@ -5285,7 +5303,7 @@
         </div>`).join('')}</div>`;
       box.innerHTML = note + desk + mob;
     }
-    // ---- Contender (C) / Rebuilder (R) Buy · Hold · Sell tags (beta prototype; not backtested) ----
+    // ---- Contender (C) / Rebuilder (R) Buy · Hold · Sell tags (beta; graded on 2020-25, each rule's record in STRAT_TRACK; NUMBERS.md N85) ----
     // gap = dynasty rank − redraft rank at the position, both ranked inside the same pool (players with a dynasty value and
     // a FantasyCalc redraft value), so a player valued by one source only doesn't shift the other ranks.
     // + = redraft ranks him higher (cheap win-now points), − = dynasty ranks him higher (you pay for the future).
@@ -5306,7 +5324,9 @@
       let ready = '';
       try { ready = [!!SIGNALS, Object.keys(PPG).length > 0, !!DEPTH, !!SELL].join(''); } catch (e) { return null; }   // data still loading
       stratExpEnsure();
-      const key = [VALUES_REV, st.src, st.w, activeLeague && activeLeague.id, sf, P.length, ready, owners.length, Object.keys(NAMED_YEAR).length, !!STRAT_EXP, Y2IDX.rev].join('|');
+      // (Dec 13, Gemini chart audit) the prospect models are in the key too: youngOdds reads them (the quality gate, the young
+      // BUY), and they can finish loading after the first render
+      const key = [VALUES_REV, st.src, st.w, activeLeague && activeLeague.id, sf, P.length, ready, owners.length, Object.keys(NAMED_YEAR).length, !!STRAT_EXP, Y2IDX.rev, Object.keys(MODEL).length].join('|');
       if (STRAT_MEMO.key === key) return STRAT_MEMO.map;
       // strategy-tag cut points: NUMBERS.md N85 (results on record, cuts not compared, R42)
       const CAP = { QB: sf ? 24 : 16, RB: 36, WR: 48, TE: 18 }, TH = { QB: 5, TE: 5, RB: 6, WR: 6 };
@@ -5326,6 +5346,8 @@
       // under a quarter of a typical starter's at his position (the median of the top CAP redraft values). The 2020-25
       // test only had season-ending cases (no rest-of-season rank); a player back for the playoffs keeps some redraft
       // value and goes through the normal rules instead (Jeremiyah Love 77%, Davante Adams 113% of the median, Dec 11).
+      // (Dec 13, Gemini chart audit) except C:BUY and the quality-gate SELL, which still skip every IR player (!lo, not !loS):
+      // with !loS, C:BUY would add Davante Adams and David Montgomery today. Kept as it is during the playoffs; NUMBERS.md R49.
       const RDV_MED = {};
       for (const pos of Object.keys(CAP)) { const a = pool.filter(p => p.pos === pos && p.rdv > 0).map(p => p.rdv).sort((x, y) => y - x); RDV_MED[pos] = a.length ? a[Math.min(a.length, CAP[pos]) >> 1] : 0; }
       const map = new Map();
@@ -5375,7 +5397,7 @@
         // the time (48% counting each player once); 26-28 and QBs went the wrong way (44%). The 28 cut was read off the
         // same 2020-25 seasons, so its track line says partly in-sample.
         else if (gap >= th && (p.pos === 'WR' || p.pos === 'TE') && age >= 28) { r = 'SELL'; kr = 'rsell_gap'; whyR = `Worth more to a contender this season than in dynasty: ${rk}`; }
-        else if (c === 'SELL' && !lo && !q && yrsIn != null && yrsIn >= 3) { r = 'SELL'; kr = 'rsell_gate'; whyR = `Year ${yrsIn}, dynasty price ahead of the production and no model or usage signal backing it: ${rk}`; }
+        else if (c === 'SELL' && !lo && !q && yrsIn != null && yrsIn >= 3) { r = 'SELL'; kr = 'rsell_gate'; whyR = `Year ${yrsIn}, dynasty price ahead of the production and no model signal backing it: ${rk}`; }   // (Dec 13) usage signals retired Dec 10 (R19-04)
         map.set(p.id, { c, r, whyC, whyR, kc, kr, gap, dr, rr });
       });
       STRAT_MEMO = { key, map };
@@ -5404,11 +5426,20 @@
       return `${yrs || '2020–25'} test: ${k === 'csell_ir' ? 'scored below' : e > 0 ? 'beat' : 'trailed'} same-tier Hold ${w}% of the time (${edge}, n = ${n})${n < 60 ? ', small sample' : ''}${k === 'csell_ir' ? '; by definition, he isn\'t playing' : k === 'rbuy_ir' ? '; at 12 months it was a coin flip (55%), so it\'s a short flip: sell once he\'s back; that test had no model check on young players' : k === 'live' ? '; strongest for rookies early in the season. Without the Year 2–3 odds check, young players priced ahead of redraft did no better than Holds (45%)' : ''}`;
     }
     const STRAT_INSAMPLE = { rsell_age: 'age-cliff table', rbuy_bucket: 'bucket hit rates', rsell_gap: 'age 28 cutoff' };
+    // (Dec 13, Gemini chart audit) where the live rule differs from the one its record was graded on. The backtest's quality
+    // check (ctags_backtest.py: a high bucket in Years 1-2) never passed a Year 3+ player; live, the check is the model
+    // (youngOdds), which can pass a Year 3 player, so he isn't tagged. On Dec 13 that changed none of the live tags.
+    const STRAT_LIVE_DIFF = { rsell_gate: 'graded when no Year 3 player could pass the quality check; live, a Year 3 player the model backs isn\'t tagged' };
+    // the caveats after a rule's track record, on the chart's pills and the player card alike
+    function stratCaveat(k) {
+      return (STRAT_INSAMPLE[k] ? ` · partly in-sample (the ${STRAT_INSAMPLE[k]} came from these same seasons)` : '') + (STRAT_LIVE_DIFF[k] ? ` · ${STRAT_LIVE_DIFF[k]}` : '');
+    }
     function stratPills(p, big) {   // big = player card (all four); chart rows show Buy / Sell only
       const m = strategyTagMap(), t = m && m.get(p.id);
       if (!t) return '';
       const cls = x => x === 'BUY' ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : x === 'SELL' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-slate-400/15 text-[#5d6672] dark:text-[#98a2ae]';
-      const pill = (k, x, why0) => { if (!big && x === 'HOLD') return ''; const tr = stratTrack(k === 'C' ? t.kc : t.kr), why = tr ? `${why0}\n${tr}` : why0; return `<span data-stratwhy="${esc(`${k === 'C' ? 'Contender' : 'Rebuild'} ${x}: ${why}`)}" data-tip="${esc(why)}" class="strat-pill relative px-1 rounded ${big ? 'text-[11px] py-0.5' : 'text-[10px]'} font-bold whitespace-nowrap cursor-help ${cls(x)}">${k}:${x}</span>`; };   // (Dec 11) the "?" on the young R:BUY is gone: Fable brief 36 graded it (2021-24, 62%)
+      // (Dec 13, Gemini chart audit) the tooltip carries the rule's caveats, as the player card does
+      const pill = (k, x, why0) => { if (!big && x === 'HOLD') return ''; const kk = k === 'C' ? t.kc : t.kr, tr = stratTrack(kk), why = tr ? `${why0}\n${tr}${stratCaveat(kk)}` : why0; return `<span data-stratwhy="${esc(`${k === 'C' ? 'Contender' : 'Rebuild'} ${x}: ${why}`)}" data-tip="${esc(why)}" class="strat-pill relative px-1 rounded ${big ? 'text-[11px] py-0.5' : 'text-[10px]'} font-bold whitespace-nowrap cursor-help ${cls(x)}">${k}:${x}</span>`; };   // (Dec 11) the "?" on the young R:BUY is gone: Fable brief 36 graded it (2021-24, 62%)
       return pill('C', t.c, t.whyC) + pill('R', t.r, t.whyR);
     }
     document.addEventListener('click', e => { const b = e.target.closest && e.target.closest('[data-stratwhy]'); if (b) { e.stopPropagation(); toast(b.dataset.stratwhy); } }, true);   // reason on phones (no hover)
@@ -5423,7 +5454,8 @@
       const stratM = strategyTagMap();
       const ss = document.getElementById('chartStrat'), sn = document.getElementById('chartStratNote');
       if (!stratM && st.chartStrat && st.chartStrat !== 'ALL') st.chartStrat = 'ALL';
-      if (ss) { ss.value = st.chartStrat || 'ALL'; ss.disabled = !stratM; ss.title = stratM ? ss.title : 'Needs FantasyCalc redraft values (loading, or not available)'; }
+      // (Dec 13, Gemini chart audit) the menu's own tooltip is kept, so it comes back once redraft values load
+      if (ss) { if (ss.dataset.tip0 == null) ss.dataset.tip0 = ss.title; ss.value = st.chartStrat || 'ALL'; ss.disabled = !stratM; ss.title = stratM ? ss.dataset.tip0 : 'Needs FantasyCalc redraft values (loading, or not available)'; }
       if (sn) sn.classList.toggle('hidden', !stratM);
       document.getElementById('chartOwnerKey')?.classList.toggle('hidden', !owners.length);
       const sf0 = stratM ? (st.chartStrat || 'ALL') : 'ALL';
@@ -8947,7 +8979,7 @@
       if (d && d.teams && Date.now() - Date.parse(d.updatedAt) < 4 * 864e5) { DEPTH = d; try { all(); } catch (e) { /* not ready */ } }
     }).catch(() => {});
     fetch(`./bf.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d && d.players) { BFSH = d.players; try { all(); } catch (e) { /* not ready */ } }
+      if (d && d.players) { BFSH = aliasIndex(d.players); try { all(); } catch (e) { /* not ready */ } }
     }).catch(() => {});
     const INJ_BAD = /^(Questionable|Doubtful|Out|IR|PUP|Sus|NA|COV)/i;
     // (Dec 10, Fable R19-11, Devon: "everywhere") the same injury chip on chart, calculator, League roster and Stats rows
@@ -10409,6 +10441,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 13', 'Value chart fixes (from a code review): after switching leagues, a team picked in the owner filter no longer leaves the chart empty (it goes back to All Owners); strategy tags update once the prospect models finish loading; the Strategy menu keeps its tooltip; the chart\'s tag pills carry the same notes as the player card (partly in-sample, and where the live rule differs from the one graded); a FantasyCalc Tier Grid with nothing in it names its floor in FantasyCalc terms; rows that the PPG, backfield-share and stats files keep under another spelling of a name are found under the KTC spelling too; on the player card, a season whose stats file failed to load says so instead of showing "Loading" (Career shows the seasons that did load).'],
       ['Dec 13', 'Pick values in big leagues, checked on real trades: picks past the rounds KTC and FantasyCalc price (24-team rounds 3–4, 32-team rounds 2–4, late 4ths in 14- and 16-team leagues) now fall about 17% a round, the step both sources use between the rounds they do price (it was 40%), and the extra 24-team pick discount is gone. On real 24- and 32-team trades the old prices needed about a third more pick value to balance. 12-team leagues are unchanged.'],
       ['Dec 13', 'Calculator fixes (from a code review): in 24-team leagues, 3rd- and 4th-round picks were priced too high on FantasyCalc\'s half (up to about six times KTC\'s number); they now sit about a quarter above KTC, the same gap as round 4. Future 5ths in 5-round leagues no longer price above the next draft\'s 5ths on FantasyCalc. Trade history\'s source chips and the offer check count KTC and FantasyCalc as the two value sources (Blend sits between them, so it was counted as a third vote), and the "might be rejected" note shows one decimal under 10%.'],
       ['Dec 13', 'Stats cards on phones: every stat box is colored again. Under "All" positions, the boxes that weren\'t columns in the All table (QB passing, WR and TE target and air-yard shares, receiving TDs) had no color scale and showed plain, and the PPG box showed white on the site. Pts is now colored by points per game, like the other totals are by their per-game rate.'],

@@ -18,6 +18,9 @@ Patch 121 adds the college matching checks (build.py's transfer and alias rules 
   breakout ages in data/predraft_dataset.csv) and a NOTE when data/predraft-wr.json hasn't been refit to the dataset.
 Patch 122 adds: predraft-wr.json's two season counts agree (both count a season exactly on the mark).
 Patch 124 adds: the site's words for how numbers were checked (no old over-claims; untested notes in place).
+Dec 13 (Gemini's Value chart audit) adds: the repo-root JSON the pages read parses (ktc.json had been the only one);
+  depth.json, data/sleeper-names.json (48 hours) and data/trades/counts.json (72) with their shapes; in season,
+  signals.json and bf.json for the stats file's season (from Week 2).
 Usage: python3 tests/site/check_data.py [repo root]"""
 import csv, json, math, os, re, sys
 from datetime import datetime, timezone
@@ -42,10 +45,13 @@ for base in ("data",):
                     load(os.path.relpath(os.path.join(dp, fn), ROOT))
                 except Exception as e:  # noqa: BLE001
                     bad.append(f"{os.path.relpath(os.path.join(dp, fn), ROOT)}: {str(e)[:120]}")
-try:
-    load("ktc.json"); n += 1
-except Exception as e:  # noqa: BLE001
-    bad.append(f"ktc.json: {str(e)[:120]}")
+# the repo-root files the pages read (Dec 13, Gemini chart audit: depth.json, bf.json, signals.json and the rest were
+# never parse-checked; only ktc.json was)
+for fn in ("ktc.json", "ktc-history.json", "fc-history.json", "depth.json", "bf.json", "signals.json", "ppg.json"):
+    try:
+        load(fn); n += 1
+    except Exception as e:  # noqa: BLE001
+        bad.append(f"{fn}: {str(e)[:120]}")
 (fails.append(("JSON files", "; ".join(bad[:5]))) if bad else passes.append(f"all {n} JSON files parse"))
 
 # 2. pick odds: [lo, hi, hit, starter only, bust] rows add to 100
@@ -161,6 +167,21 @@ else:
         fresh("depth chart", load("data/depth-chart.json").get("updatedAt"), 48)
         fresh("trade log", load("data/trades/index.json").get("updated"), 72)
         fresh("rookie big board", load("data/board-consensus.json").get("fetched"), 240)
+        # (Dec 13, Gemini chart audit) the files the Value chart, the calculator and the strategy tags read that nothing
+        # checked: the page drops a depth.json more than 4 days old without saying so (injury chips, IR tags, long-term
+        # outs); sleeper-names.json gives the tags' NFL experience; counts.json the player card's real-trade counts
+        dj = load("depth.json")
+        fresh("depth.json (injuries, IR / PUP / suspended)", dj.get("updatedAt"), 48)
+        if not dj.get("teams") or not dj.get("out"):
+            fails.append(("depth.json", f"{len(dj.get('teams') or {})} teams, {len(dj.get('out') or {})} long-term outs (both expected)"))
+        sn = load("data/sleeper-names.json")
+        fresh("Sleeper names", sn.get("updatedAt"), 48)
+        if len(sn.get("p") or {}) < 1000:
+            fails.append(("data/sleeper-names.json", f"only {len(sn.get('p') or {})} players (expected 1,000+)"))
+        tc = load("data/trades/counts.json")
+        fresh("trade counts", tc.get("built"), 72)
+        if not tc.get("c"):
+            fails.append(("data/trades/counts.json", "no player counts"))
     except Exception as e:  # noqa: BLE001
         fails.append(("freshness (daily files)", str(e)[:160]))
     if IN_SEASON:
@@ -188,7 +209,9 @@ else:
             # ("through" 18 against Week 1) used to pass the lag rule below. From Week 2 on (a week's grace while the
             # jobs roll over to the new season), a file for another season is stale.
             if WKS >= 2:
+                # (Dec 13) signals.json and bf.json carry a season, not a time, so they're checked by season
                 for nm, ss in (("ppg.json", load("ppg.json").get("season")), ("Year 2-3 odds", y2.get("season")),
+                               ("signals.json", load("signals.json").get("season")), ("bf.json (backfield shares)", load("bf.json").get("season")),
                                ("weekly projections", load("data/proj.json").get("season")),
                                ("streamers", load("data/streamers.json").get("season"))):
                     if ss != CUR:

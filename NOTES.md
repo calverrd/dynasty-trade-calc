@@ -362,6 +362,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **Mocks:** mock Sleeper, FC and the data files with `page.route`, or serve the repo with `python3 -m http.server`.
 - Unmocked Sleeper calls (matchups, `state/nfl`) show up as `ERR_FAILED` in tests. That's expected; real page errors show as `pageerror`.
 - **Before pushing,** check the KTC reference trades in section 5 still match.
+- **The Value chart** has its own self-test, `tests/site/check_chart.mjs` (Dec 13, after Gemini's audit; a site-checks step):
+  filters, sorts, Show more, the Tier Grid on each source, strategy tags and their pills, a league switch, the player
+  card's Career view with a failed season, alias-keyed rows, phones. Offline it needs `OFFLINE=1 TW_CSS=<tailwind sheet>`.
 
 ## 8. Open items
 

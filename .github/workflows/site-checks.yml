@@ -56,6 +56,12 @@ jobs:
         if: always()
         run: node tests/site/check_site.mjs .
 
+      # the Value chart (Gemini's audit, Dec 13): filters, sorts, Show more, the Tier Grid on each source, strategy tags and
+      # their pills, a league switch, the player card's Career view with a failed season, phones; Tailwind from its CDN here
+      - name: Value chart
+        if: always()
+        run: node tests/site/check_chart.mjs .
+
       # the weekly trade-card log (scripts/log/card_log.mjs, Lab 61 R43) on the made-up league with made-up trades, and its
       # replay (scripts/log/card_replay.mjs) against the page's own scores
       - name: Trade-card log
