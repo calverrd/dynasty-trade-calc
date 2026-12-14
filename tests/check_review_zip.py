@@ -39,7 +39,8 @@ else:
         if not hit: fails.append(f"named in FOR_GEMINI.md but not in the zip: {f}")
 for n in files:
     if "__pycache__/" in n or n.endswith(".pyc"): fails.append(f"compiled file in the zip: {n}")
-IDS = re.compile(r"\b\d{17,20}\b|\bh[0-9a-f]{15}\b")
+# (Dec 13) a 17-20 digit run that is part of a decimal (the prospect dataset's 0.00980392156862745) is not an id
+IDS = re.compile(r"(?<![\d.])\d{17,20}(?![\d.])|\bh[0-9a-f]{15}\b")
 NAMES = re.compile("|".join(f"(?:{t})" for t in terms), re.I)
 for n in files:
     text = z.read(n).decode("utf-8", "replace")
