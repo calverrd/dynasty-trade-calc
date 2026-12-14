@@ -305,7 +305,13 @@ let PROS = [], HIST = {};
     out.down = { seq: seq(s1), one: s1.some(x => x.rank === 1), first: r2[ws[0].n].rank === b1[ws[3].n], passed: [ws[1], ws[2], ws[3]].every(p => r2[p.n].rank === b1[p.n] - 1) };
     const pend = D.pros.find(p => p.pos === 'WR' && p.dcSrc === 'out'); OV = pend ? { [okey(pend)]: 10 } : {}; recompute(); s1 = snap();   // a Pending WR given pick 10
     out.pending = { seq: seq(s1), moved: s1.filter(x => x.calc && x.n !== (pend && pend.n)).length, n: s1.length };
+    // (Dec 14, Gemini's v4 review) no edit, and one board WR's file row has no class rank: he takes his place in the
+    // class list and is recalculated, with no 'moved his class rank' note (nobody edited anything)
+    OV = {}; const nr = D.pros.find(p => p.pos === 'WR' && p.dcSrc === 'proj' && p.r && p.r.rk && p.r.bd === p.dcPick), rk0 = nr && nr.r.rk;
+    if (nr) { nr.r.rk = null; recompute(); out.norank = { n: nr.n, calc: nr.calc, why: nr.why, rank: nr.dcRank }; nr.r.rk = rk0; } else out.norank = null;
     OV = cur; recompute(); return out; })()`);
+  ok(`no edit, a board WR whose file row has no class rank (${RK.norank && RK.norank.n}): recalculated at his place in the class (WR${RK.norank && RK.norank.rank}), and the note doesn't say an edit moved him`,
+    RK.norank && RK.norank.calc && RK.norank.rank > 0 && /^Recalculated with the model's formula/.test(RK.norank.why) && !/edit/i.test(RK.norank.why), JSON.stringify(RK.norank));
   ok(`WR ranks with no edit: the file's own, 1..${RK.base.n} with no repeats or gaps`, RK.base.seq && RK.base.file);
   ok('a WR edited up onto another WR\'s slot: he keeps his rank, the editor ranks next, the two WRs passed move down one and are recalculated, the rest keep the file\'s rank and odds', RK.up.seq && RK.up.a && RK.up.b && RK.up.between && RK.up.still, JSON.stringify(RK.up));
   ok('a WR edited down (Gemini\'s case): the WRs he passes move up one, he ranks after them, ranks 1..n with a WR1', RK.down.seq && RK.down.one && RK.down.first && RK.down.passed, JSON.stringify(RK.down));

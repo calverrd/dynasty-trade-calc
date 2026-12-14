@@ -675,17 +675,30 @@ different filter, and it silently looks like a worse model rather than a wrong t
     of his type in this tier", the Prospects QB filter, Profile Buckets' By QB type bars). How we decide them (R50):
     1. Data: every drafted QB class with a rushing share (2011 on; CLAUDE.md rule 5), scored where settled (3+ finished
        seasons), on the model's own held-out odds (st 'oof').
-    2. Candidates: the lower cut from 8% to 16% by 1 point, the upper from 18% to 32% by 2 points (12 / 25 included);
-       each pair must move at least one QB's label (rule 4), and every group needs 15+ rated QBs.
-    3. Score: a label earns its place if QBs of a type beat or miss their odds, so for each pair, each type's hit rate
-       at 20+ minus its average held-out odds; the pair's score is the spread between types (each class held out, 90%
-       ranges by resampling QBs).
-    4. Keep 12 / 25 unless a pair's spread beats theirs by more than its own 90% range; ties go to the cuts in use.
-    5. If no pair separates outcomes beyond the odds, the label is description only: set the cuts on the drafted-QB
-       distribution (Pocket the lower half, Konami the top fifth: about 12% and 25% today, so the same numbers with a
-       stated reason) and say so on the page.
+    2. Candidates: the lower cut from 8% to 16% and the upper from 18% to 32%, each by 1 point (12 / 25 included); each
+       pair must move at least one QB's label (rule 4), and every group needs 15+ rated QBs.
+    3. Score (Dec 14, rewritten from Gemini's v4 review before any run): a label earns its place if knowing a QB's type
+       improves on his odds. For each pair, fit hit (20+) on his held-out odds (logit, as a fixed offset) plus two type
+       indicators, each class held out; the score is the held-out log loss of that fit minus the odds' own log loss
+       (Brier alongside), with a 90% range from resampling QBs. The first draft scored the spread of each type's hit
+       rate minus its average odds; Gemini showed that spread is biased (smaller groups spread more by chance). Rerun
+       here Dec 14 on the same population (142 settled rated QBs with a share, classes 2011-2023, st 'oof', full-sample
+       figures): 12 / 25's spread is 7.8 points (groups 74 / 41 / 27), while 3,000 draws with no type effect at all
+       (outcomes drawn from the odds, seed 50) average 9.9 points, 95th percentile 19.7.
+    4. Noise floor: the same score with outcomes drawn from the odds themselves (no type effect), 2,000 draws, taking
+       the best pair of the grid each draw. A pair counts only if its gain beats the 95th percentile of that best-of-grid
+       gain (searching many pairs finds a good-looking one by chance). Keep 12 / 25 unless a pair counts and beats them
+       by more than its own 90% range; ties go to the cuts in use.
+    5. If no pair counts, the label is description only: set the cuts on the drafted-QB distribution (Pocket the lower
+       half, Konami about the top fifth: the median of the 176 drafted QBs is 12.0%, and 34 of them, 19.3%, are 25%+, so
+       the same numbers with a stated reason) and say so on the page.
     6. Plan filed before the run, with the real clock; the result goes in N56 and closes R50. Owner's call on the
        outcome; labels only, so it doesn't wait for the odds' February window if the owner wants it sooner.
+  - F14. After-the-draft audit of Profile Buckets, the Draft Board and the Rookies tab (filed Dec 14, Gemini's v4
+    review), before April: run each page on tests/site/fixtures/postdraft/ the way check_postdraft.py and
+    check_prospects.mjs run the Prospects page (a nickname, an off-board pick, drafted rows with bd null). Gemini's
+    pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
+    checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
 - **Fable's round-4 same-player audit (Dec 10, patch 100).** Values matched on every page for seven assets in two
   leagues. Fixed: R19-01 the Year 2–3 odds carried the RBs' pre-draft odds from before the Dec 10 re-grade (the

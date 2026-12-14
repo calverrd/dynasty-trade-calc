@@ -122,7 +122,8 @@ def main():
                 got = {(pos, ckey(x["name"])): x["rank"] for x in b.get(pos.lower()) or b.get("players") or [] if x.get("name") and x.get("rank")}
                 if got:
                     board.update(got); rank_from[pos] = f"board file (updated {b.get('updated')})"
-        if pre and any(v.startswith("snapshot") for v in rank_from.values()) and not ranked:
+        # (Dec 14, Gemini's v4 review: was any(), so one position from a board file still took the snapshot's date)
+        if pre and rank_from and all(v.startswith("snapshot") for v in rank_from.values()) and not ranked:
             board_date = pre[1].get("board_date") or board_date   # every position's ranks from that snapshot: its date too
     if not board:
         sys.exit("no consensus ranks in data/predraft-*.json, a pre-draft snapshot or the board files; no snapshot written")

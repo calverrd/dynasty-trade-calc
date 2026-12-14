@@ -158,6 +158,28 @@ try:
         ok(f"one model not regraded (TE): TE ranks from the model file, the others from the snapshot, none blank ({rf})", rf.get("TE") == "model files" and all(rf.get(p, "").startswith("snapshot") for p in ("WR", "RB", "QB")) and not blank, ", ".join(blank[:5]))
     else:
         ok("a snapshot with one model not regraded", False, (r3.stdout + r3.stderr)[-300:])
+    # (Dec 14, Gemini's v4 review) a pre-draft snapshot with no QB ranks: QB takes the board file's, so the snapshot's
+    # board date no longer covers every position, and the snapshot keeps the model files' date
+    for f in os.listdir(sd):
+        if f.startswith(f"class-{cls}-") and f not in pre: os.remove(os.path.join(sd, f))
+    shutil.copy(os.path.join(FIX, "predraft-te.json"), os.path.join(tmp, "data", "predraft-te.json"))
+    if pre_doc:
+        q = json.loads(json.dumps(pre_doc)); fi = q["fields"]
+        for x in q["rows"]:
+            if x[fi.index("pos")] == "QB": x[fi.index("consensus_rank")] = None
+        q["board_date"] = f"{cls - 1}-04-18"   # a date the model files can't have, so the two can be told apart
+        json.dump(q, open(os.path.join(sd, pre[0]), "w"))
+    own = json.load(open(os.path.join(tmp, "data", "predraft-wr.json"))).get("current", {}).get("board")
+    r4 = snap(f"{cls}-05-24")
+    post = [f for f in os.listdir(sd) if f.startswith(f"class-{cls}-") and f not in pre]
+    if pre_doc and post and r4.returncode == 0:
+        d = json.load(open(os.path.join(sd, post[0]))); rf = d.get("rank_from") or {}
+        ok(f"the test can tell the two dates apart (snapshot {q['board_date']}, model files {own})", own and own != q["board_date"])
+        ok(f"pre-draft snapshot without QB ranks: QB from the board file, the others from the snapshot, and the board date is the model files' ({d.get('board_date')}), not the snapshot's",
+           rf.get("QB", "").startswith("board file") and all(rf.get(p, "").startswith("snapshot") for p in ("WR", "RB", "TE")) and d.get("board_date") == own, str(rf))
+    else:
+        ok("a snapshot whose pre-draft snapshot has no QB ranks", False, (r4.stdout + r4.stderr)[-300:])
+    if pre_doc: json.dump(pre_doc, open(os.path.join(sd, pre[0]), "w"))
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 

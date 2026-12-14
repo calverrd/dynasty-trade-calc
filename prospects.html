@@ -279,8 +279,10 @@
       else if (P.bad && r && p.dcPick && (r.st === 'proj' ? !(p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) : r[hk] == null)) { p.why = `The ${p.pos} model file's ${P.bad} changed: the page can't recalculate this pick (the file's own odds show at his board slot)`; }
       else if (r.st !== 'proj' && r[hk] != null) { p.hit = r[hk]; p.second = r[sk]; p.why = 'From the model file (real draft slot)'; }
       else if (p.dcSrc === 'proj' && r[hk] != null && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) { p.hit = r[hk]; p.second = r[sk]; p.why = `From the model file at board #${r.bd}${p.pos === 'WR' ? ` (WR${r.rk})` : ''}`; }
+      // (Dec 14, Gemini's v4 review) the WR rank note only when a WR pick is edited: a board WR whose file row has no
+      // rank takes his place in the class list (computeDC) and is recalculated, and isn't 'moved' by anyone's edit
       else if (p.dcPick) { const o = pmOdds(p.pos, r, p.dcPick, p.dcRank);
-        if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `${p.dcSrc === 'proj' && p.pos === 'WR' ? `${WR_EDS.length === 1 ? `${WR_EDS[0].n}'s edit` : 'Edited WR picks'} moved his class rank: r` : 'R'}ecalculated with the model's formula at ${p.dcSrc === 'edit' ? 'your edited ' : ''}pick #${p.dcPick}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
+        if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `${p.dcSrc === 'proj' && p.pos === 'WR' && WR_EDS.length ? `${WR_EDS.length === 1 ? `${WR_EDS[0].n}'s edit` : 'Edited WR picks'} moved his class rank: r` : 'R'}ecalculated with the model's formula at ${p.dcSrc === 'edit' ? 'your edited ' : ''}pick #${p.dcPick}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
         else p.why = p.pos === 'TE' && r.wt > 258 ? 'Weight over 258 lb: the page cannot rescale his odds; see Profile Buckets after the next model run' : 'No odds at this pick'; }
       else p.why = 'Pending: the consensus board does not place him inside the draft, so no slot yet. Tap "No board slot" to try one.';
       if (p.hit != null) p.mtier = tierOf(p.pos, p.hit);
