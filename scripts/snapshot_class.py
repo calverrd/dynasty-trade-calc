@@ -8,6 +8,8 @@ Reads only files already in the repo (no network): prospects.html (the prospect 
 once the class is drafted). Writes data/snapshots/class-<year>-<period>.json, where period is the month (YYYY-MM), or
 the ISO week (YYYY-Www) from April to June when values move fastest. A snapshot that already exists is never
 overwritten, and nothing is written if the inputs look incomplete.
+Since Dec 14, board players the models graded who aren't in the hand list follow it with board_order and board_type
+null (the page adds them the same way), and the draft file's nicknames are matched (sync_boards.py ALIAS).
 
 usage: python scripts/snapshot_class.py <repo root> [YYYY-MM-DD]
 """
@@ -76,23 +78,46 @@ def main():
     if not board:
         sys.exit("no consensus ranks in data/predraft-*.json; no snapshot written")
 
+    # (Dec 14, Gemini's Prospects review) the draft file's nicknames go under the name the list uses (sync_boards.py
+    # ALIAS, the list the Prospects page copies), so a nicknamed prospect isn't recorded as undrafted
+    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "predraft"))
+    from sync_boards import ALIAS   # noqa: E402 (plain-library module; its main() runs only as a script)
+    nick = {key(a): key(b) for a, b in ALIAS.items()}
     drafted = {}
     try:
         dl = load("draft_latest.json")
         if dl.get("season") == year:
             for k, v in (dl.get("picks") or {}).items():
                 n, pos = k.rsplit("|", 1)
-                drafted[(pos, key(n))] = [v.get("pick"), v.get("rd")]
+                kk = (pos, nick.get(key(n), key(n)))
+                if kk not in drafted or key(n) == kk[1]:
+                    drafted[kk] = [v.get("pick"), v.get("rd")]
     except (OSError, ValueError):
         pass
 
+    # (Dec 14, Gemini's Prospects review) a board player the models graded who isn't in the hand-typed list: the page
+    # adds him at load (prospects.html, R15-02), so the snapshot records him too, after the list, with no board order
+    # or type (those come from the owner's list, and none was given). Justin Bowick and Chris Corbo on Dec 14.
+    listed = {(p["pos"], key(p["n"])) for p in pros}
+    extra = []
+    for pos in ("WR", "RB", "TE", "QB"):
+        try:
+            d = load(f"data/predraft-{pos.lower()}.json")
+        except (OSError, ValueError):
+            continue
+        F = d["fields"]
+        for a in d["rows"]:
+            k = (pos, key(a[F.index("n")]))
+            if a[F.index("yr")] == year and a[F.index("st")] == "proj" and a[F.index("bd")] is not None and k not in listed:
+                extra.append({"n": a[F.index("n")], "pos": pos, "board_added": True})
+                listed.add(k)
     rows = []
-    for i, p in enumerate(pros):
+    for i, p in enumerate(pros + extra):
         k = (p["pos"], key(p["n"]))
         mt, mo = model.get(k, [None, None])
         sf, one = val.get(k, [None, None])
         pk, rd = drafted.get(k, [None, None])
-        rows.append([p["n"], p["pos"], i + 1, p.get("tier"), p.get("type"), board.get(k), mt, mo, sf, one, pk, rd])
+        rows.append([p["n"], p["pos"], None if p.get("board_added") else i + 1, p.get("tier"), p.get("type"), board.get(k), mt, mo, sf, one, pk, rd])
 
     period = f"{TODAY.isocalendar()[0]}-W{TODAY.isocalendar()[1]:02d}" if 4 <= TODAY.month <= 6 else TODAY.strftime("%Y-%m")
     out_dir = os.path.join(ROOT, "data", "snapshots")
