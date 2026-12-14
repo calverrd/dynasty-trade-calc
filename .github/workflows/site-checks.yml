@@ -88,6 +88,13 @@ jobs:
         if: always()
         run: node tests/site/check_league.mjs .   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
 
+      # the Draft Board (Gemini's Draft Board audit and F14's Draft Board part, Dec 14), embedded in the hub: the handoff,
+      # the lottery draw against the exact odds, Lottery / What-if / Reset, pick edits in both saved forms, the big-board
+      # players, the sorts and ghost picks, a live league draft with a nickname pick and replay, the post-draft files, phones
+      - name: Draft Board
+        if: always()
+        run: node tests/site/check_draft_board.mjs .   # Tailwind from its CDN: the phone check measures the layout
+
       # Profile Buckets with only the new models (Dec 14, the owner retired the legacy profile buckets): no legacy / bucket
       # words on any view, no legacy bucket name in anything the site serves, search / card / Compare on the model rows
       - name: Profile Buckets, new models only

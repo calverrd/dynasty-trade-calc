@@ -27,7 +27,8 @@ Usage: python3 scripts/predraft/sync_boards.py [repo root]
 """
 import json, os, re, sys, unicodedata
 
-ALIAS = {   # what the big board calls him -> what our board files call him
+ALIAS = {   # what the big board calls him -> what our board files call him (copied in index.html BOARD_ALIAS, prospects.html
+            # PROS_ALIAS and draft-board.html BOARD_ALIAS; check_prospects.mjs and check_draft_board.mjs fail if one drifts)
     "hollywood smothers": "daylan smothers",
     "quintrevion wisner": "tre wisner",
 }

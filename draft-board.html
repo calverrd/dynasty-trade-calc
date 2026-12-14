@@ -206,17 +206,31 @@
     // spelling variants (Sleeper / prospect list / KTC: KC = Kevin Concepcion, Cam = Cameron Ward…) map to one key,
     // from the hub's alias table, so a drafted player always leaves Best available
     let ALIAS = {};
-    const keyName = s => { const k = keyName0(s); return ALIAS[k] || k; };
+    // (Dec 14, F14 after-the-draft audit) the big board's nicknames: a copy of scripts/predraft/sync_boards.py ALIAS, as
+    // prospects.html PROS_ALIAS and index.html BOARD_ALIAS are (check_prospects.mjs fails if one drifts). The prospect
+    // list uses the real name; a draft file, Sleeper's pick or the model files after the draft may use the nickname, and
+    // the board then kept a drafted player in Best available and showed no odds for him.
+    const BOARD_ALIAS = { 'hollywood smothers': 'daylan smothers', 'quintrevion wisner': 'tre wisner' };
+    const BA0 = Object.fromEntries(Object.entries(BOARD_ALIAS).map(([a, b]) => [keyName0(a), keyName0(b)]));
+    const keyName = s => { const k = keyName0(s); return ALIAS[k] || BA0[k] || k; };
+    // the hub's values are keyed by its own spelling: re-key them through keyName (the higher value wins a shared key)
+    const reKey = v => { const m = {}; Object.entries(v || {}).forEach(([k, x]) => { const i = k.indexOf('|'), kk = `${k.slice(0, i)}|${keyName(k.slice(i + 1))}`;
+      if (!m[kk] || (x[0] || 0) > (m[kk][0] || 0)) m[kk] = x; }); return m; };
     function setAliases(a) { const m = {}; Object.entries(a || {}).forEach(([x, y]) => { const kx = keyName0(x), ky = keyName0(y); if (kx && ky && kx !== ky) m[kx] = ky; }); ALIAS = m; }
     let VALUES = null, VALUE_LABEL = '', PROS = null, VALUES_FROM_HUB = false;
     // Tapping a projected pick on the Prospects tab writes an override here. Reading it means one edit moves both
     // tabs, so shuffling the board actually reorders Best available and the ghost picks. Its key is the Prospects
     // tab's own normalisation, which keeps digits and spaces, not keyName0 above.
-    const OV_KEY = 'dtc_pros_pick_v1';
+    // (Dec 14, Gemini's Draft Board audit) The Prospects page saves { season, picks } since Dec 14 (4546c68), so an edit
+    // belongs to one class; a flat object is from before then and counts as the 2027 class's. Read it the same way here,
+    // per the board's own class: the board read the wrapper as the edits and ignored every edit saved since.
+    const OV_KEY = 'dtc_pros_pick_v1', OV_LEGACY_SEASON = 2027;   // the Prospects page's own rule (NUMBERS.md N103)
     const ovName = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
       .replace(/['\u2019.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
-    let PICK_OV = {};
+    let PICK_OV = {};   // as saved; ovFor(season) gives one class's edits
     const readOV = () => { try { PICK_OV = JSON.parse(localStorage.getItem(OV_KEY) || '{}') || {}; } catch (e) { PICK_OV = {}; } };
+    const ovFor = season => { const o = PICK_OV || {}, flat = !('picks' in o) && !('season' in o);
+      return (flat ? OV_LEGACY_SEASON : Number(o.season)) === season ? ((flat ? o : o.picks) || {}) : {}; };
     readOV();
     // the Prospects tab writes from a sibling iframe, so the edit arrives as a storage event rather than a reload
     window.addEventListener('storage', e => { if (e.key === OV_KEY) { readOV(); try { render(); } catch (err) { /* not ready */ } } });
@@ -451,7 +465,7 @@
         const u = user[r.owner_id] || {};
         team[r.roster_id] = { rid: r.roster_id, dn: u.display_name || `Team ${r.roster_id}`, tn: u.metadata?.team_name || u.display_name || `Team ${r.roster_id}` };
       });
-      const N = Number(d?.settings?.teams) || Number(L.total_rosters) || S.rosters.length || 12;
+      const N = Number(d?.settings?.teams) || Number(L.total_rosters) || S.rosters.length || 12;   // 12 / 4 only when Sleeper sends neither (N112)
       const R = Number(d?.settings?.rounds) || Number(L.settings?.draft_rounds) || 4;
       const ref = d || S.drafts[0] || {};
       const type = ref.type || 'linear';
@@ -564,7 +578,7 @@
         const a = rows.filter(r => r.pos === pos);
         out.n[pos] = a.length;
         out.max[pos] = { sf: Math.max(0, ...a.map(r => r.v[0])), oneqb: Math.max(0, ...a.map(r => r.v[1])) };
-        out.late[pos] = a.map(r => r.pick).filter(p => p > 100).sort((x, y) => x - y);
+        out.late[pos] = a.map(r => r.pick).filter(p => p > 100).sort((x, y) => x - y);   // picks after 100 are "late" (NUMBERS.md N110)
       });
       // One ceiling for the shown estimate, not one per position: last class's best rookie anywhere. A cap per
       // position flattens every prospect above its knee onto the same number, and then the order between two
@@ -575,7 +589,7 @@
       ['sf', 'oneqb'].forEach((key, c) => {
         const listed = Object.values(vals).map(p => p[c]).filter(v => v > 0).sort((x, y) => x - y);
         if (!listed.length || !rows.some(r => r.v[c] > 0)) return;
-        const floor = listed[Math.floor(0.02 * (listed.length - 1))];
+        const floor = listed[Math.floor(0.02 * (listed.length - 1))];   // no listed value = the 2nd-percentile value (N110)
         const y = r => Math.log(Math.max(1, r.v[c] > 0 ? r.v[c] : floor));
         const st = {}; let SXY = 0, SXX = 0;
         P4.forEach(pos => {
@@ -585,10 +599,11 @@
           st[pos] = { n, mx, my, sxy, sxx }; SXY += sxy; SXX += sxx;
         });
         const shared = SXX ? SXY / SXX : 0, f = {};
+        // a position needs 4+ drafted players to get a fit; its slope is pulled toward the shared slope by 8 picks of weight (N110)
         P4.forEach(pos => { const s = st[pos]; if (!s || s.n < 4) return; const b = (s.n * (s.sxx ? s.sxy / s.sxx : shared) + 8 * shared) / (s.n + 8); f[pos] = [b, s.my - b * s.mx]; });
         const fitted = s => rows.reduce((t, r) => { const q = f[r.pos]; return q ? t + Math.min(out.max[r.pos][key] || Infinity, s * Math.exp(q[1] + q[0] * r.x)) : t; }, 0);
         const target = rows.reduce((t, r) => t + (f[r.pos] ? r.v[c] : 0), 0);
-        let lo = 0.5, hi = 2;
+        let lo = 0.5, hi = 2;   // the class-total scale is searched between x0.5 and x2, 40 halvings (N110)
         for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (fitted(m) < target) lo = m; else hi = m; }
         Object.keys(f).forEach(pos => { f[pos][1] += Math.log((lo + hi) / 2); });
         out[key] = f;
@@ -603,7 +618,7 @@
       const v = Math.exp(f[1] + f[0] * Math.log(pick)), cap = EST.cap?.[k] || v; return Math.round(Math.min(v, cap)); };   // capped at last class's best rookie at any position
     // (Dec 10) the PPG mark behind each prospect's "% hit" (Prospect Models and Year 2–3 odds share it), printed beside it:
     // (Dec 11, patch 113) the pick bars use the same marks: the pick-odds table was rebuilt on the site's Hit / Starter marks
-    const HIT_MARK = { WR: 14, RB: 15, QB: 20, TE: 12 };
+    const HIT_MARK = { WR: 14, RB: 15, QB: 20, TE: 12 };   // the prospect models' hit marks (NUMBERS.md N47, the owner's call)
     const byOdds = (a, b) => (b.hit ?? -1) - (a.hit ?? -1) || byMarket(a, b);
     // (Dec 10, patch 109) projected best two seasons: a reading aid for late picks, where most hit odds round to a few
     // whole percents (56% of Day 3 WRs sit under 5%) but the projections spread out at one decimal. Tested as a draft
@@ -619,11 +634,12 @@
         ent.set(k, Object.assign(ent.get(k) || { k, pos, name }, extra));
       };
       const lateN = {};
+      const OVS = ovFor(M.season);
       if (PROS) PROS.pros.forEach((p, i) => { if (p.yr === M.season) {
         // the rank the models were graded at: the one place a consensus rank lives, so this tab, Prospects
         // and Profile Buckets cannot disagree
         const mb = MODEL_DB[`${p.pos}|${keyName(p.n)}`];
-        const ov = PICK_OV[`${p.pos}|${ovName(p.n)}`] || null;      // your own pick, set on the Prospects tab
+        const ov = OVS[`${p.pos}|${ovName(p.n)}`] || null;      // your own pick, set on the Prospects tab
         const bb = ov || (mb && mb.yr === M.season && mb.bd != null ? mb.bd : null),
           late = bb ? null : (lateN[p.pos] = (lateN[p.pos] || 0) + 1);
         const pk = bb || (EST && EST.late && EST.late[p.pos] && EST.late[p.pos][late - 1]) || null;
@@ -910,10 +926,10 @@
       // runout: Contributor-or-better players at each position now, and how many the market-rank projection leaves at this pick
       const alerts = [];
       ['QB', 'RB', 'WR', 'TE'].forEach(pos => {
-        const top = PL.avail.filter(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2);   // the rookie class, not the veteran pool
+        const top = PL.avail.filter(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2);   // the rookie class, not the veteran pool; Contributor or better (N111)
         if (!top.length) { if ([...PL.all.values()].some(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2)) alerts.push({ pos, now: 0, left: [] }); return; }
         const left = top.filter(e => !(G.at[e.k] && G.at[e.k].no < next.no));
-        if (left.length <= 2) alerts.push({ pos, now: top.length, left });
+        if (left.length <= 2) alerts.push({ pos, now: top.length, left });   // 2 or fewer left by your pick (N111)
       });
       const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} Contributor-or-better left now, ~${a.left.length} by ${next.label}` : 'Contributor-or-better all gone'}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
       box.innerHTML = `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">${head}${then ? `<span class="text-slate-500 text-xs">then ${then}</span>` : ''}</div>
@@ -1017,6 +1033,17 @@
       const D = JSON.parse(d[1]);
       PROS = { pros: D.pros || [], stats: D.stats || [] };
       render();
+      // (Dec 14, F14) the big-board players the Prospects page lists beyond its own list (sync_boards.py adds new board
+      // names to the board files, and the Prospects page shows them at the bottom): Best available had none of them.
+      // The same rule as prospects.html: the board file for this class, names the list doesn't have (by its own key and
+      // nicknames). A missing board file adds no one here (the Prospects page then falls back to the model files).
+      const SEASON = Math.max(...PROS.pros.map(p => p.yr)), ckB = n => { const k = ovName(n); return BOARD_ALIAS[k] || k; };
+      Promise.all(['wr', 'rb', 'te', 'qb'].map(f => fetch(`./data/${f}-board.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(b => {
+        const lst = b && Number(b.season) === SEASON && (b[f] || b.players), pos = f.toUpperCase();
+        if (Array.isArray(lst)) lst.map(x => x && x.name).filter(Boolean).forEach(n => {
+          if (!PROS.pros.some(p => p.pos === pos && ckB(p.n) === ckB(n))) PROS.pros.push({ pos, yr: SEASON, n, auto: true });
+        });
+      }))).then(() => render());
     }).catch(() => {});
     Promise.all([fetch(`./draft_latest.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)), fetch(`./ktc.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null))])
       .then(([dr, k]) => { DRAFT_LATEST = dr; KTC_RAW = k; refit(); render(); }).catch(() => {});
@@ -1043,7 +1070,7 @@
           if (c.theme) document.documentElement.classList.toggle('dark', c.theme === 'dark');
           if (c.aliases) setAliases(c.aliases);
           CTX = { leagueId: c.leagueId || CTX.leagueId, me: String(c.me || CTX.me).toLowerCase(), slotByRid: c.slotByRid || null, nextSeason: Number(c.nextSeason) || null, sf: c.sf !== false, vetPool: !!c.vetPool, orderNote: c.orderNote || '' };
-          if (c.values && Object.keys(c.values).length) { VALUES = c.values; VALUE_LABEL = c.valueLabel || ''; VALUES_FROM_HUB = true; refit(); }
+          if (c.values && Object.keys(c.values).length) { VALUES = reKey(c.values); VALUE_LABEL = c.valueLabel || ''; VALUES_FROM_HUB = true; refit(); }
           CTX.pk = c.pk || null;
           if (changed) {
             // another league: drop the old one's board and view state so nothing mixes while Sleeper loads

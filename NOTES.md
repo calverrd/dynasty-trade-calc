@@ -380,8 +380,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
   league's own playoff field, Rankings against the playoff model's numbers, Fit, the filter pills, matchups, a traded
   pick, Trade History across league switches (and one while trades load), an injected finished season, phones. It
   serves two made-up leagues built from fixture.mjs. Offline it needs `OFFLINE=1 TW_CSS=<tailwind sheet>`.
-  The two nickname lists (index.html `BOARD_ALIAS`, prospects.html `PROS_ALIAS`) copy `scripts/predraft/sync_boards.py`
-  ALIAS, and the test fails if they drift: add a nickname there and in both pages.
+  The three nickname lists (index.html `BOARD_ALIAS`, prospects.html `PROS_ALIAS`, draft-board.html `BOARD_ALIAS`) copy
+  `scripts/predraft/sync_boards.py` ALIAS, and the tests fail if they drift (check_prospects.mjs: the hub's and the
+  Prospects page's; check_draft_board.mjs: the Draft Board's = the hub's): add a nickname there and in all three pages.
+- **The Draft Board** has its own self-test, `tests/site/check_draft_board.mjs` (Dec 14, after Gemini's audit and F14's
+  Draft Board part; a site-checks step), embedded in the hub on the made-up league: the handoff, the lottery draw
+  against `lotteryDist` (40,000 draws), Lottery / What-if / Reset, pick edits in both saved forms, the big-board players,
+  the sorts and ghost picks, a made-up live league draft with a nickname pick and replay, the board on
+  `tests/site/fixtures/postdraft/`, phones. Offline it needs `OFFLINE=1 TW_CSS=<tailwind sheet>`.
 
 ## 8. Open items
 
@@ -713,11 +719,31 @@ different filter, and it silently looks like a worse model rather than a wrong t
     6. Plan filed before the run, with the real clock; the result goes in N56 and closes R50. Owner's call on the
        outcome; labels only, so it doesn't wait for the odds' February window if the owner wants it sooner.
   - F14. After-the-draft audit of Profile Buckets, the Draft Board and the Rookies tab (filed Dec 14, Gemini's v4
+    review; the Draft Board's part done Dec 14, check_draft_board.mjs section 8)
     review), before April: run each page on tests/site/fixtures/postdraft/ the way check_postdraft.py and
     check_prospects.mjs run the Prospects page (a nickname, an off-board pick, drafted rows with bd null). Gemini's
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
+- **Draft Board audit fixes (Dec 14, Gemini's Draft Board review, checked here; with F14's Draft Board part).**
+  - Pick edits: the Prospects page saves `{ season, picks }` since 4546c68 (Dec 14) and the board still read the flat
+    object, so every edit saved since was ignored. It reads both forms per its own class (`ovFor`), as the Prospects
+    page does (N103).
+  - After the draft (F14): the board's name key uses the big board's nicknames (`BOARD_ALIAS`, a third copy of
+    sync_boards.py ALIAS): Sleeper's or the model files' "Hollywood Smothers" is the list's Daylan Smothers, so his pick
+    takes him out of Best available and the post-draft model rows give him odds (he had none, and a pick left him
+    listed twice). The hub's values are re-keyed the same way (`reKey`). Best available adds the big-board players the
+    Prospects page lists beyond its own list (3 today: two WRs and a TE at the bottom of the board), by the same rule.
+  - Numbers registered: the value estimate's settings (N110), the tier runout chip (N111), the 12 x 4 stand-ins (N112),
+    the hit marks' line comment (N47); R55 and R56 on the rework list.
+  - Not changed, checked: the lottery draw is right. Gemini's simulation never drew the last team left, which made
+    the 15-chip team land 1.01 every time; the page's own draw matches `lotteryDist` within 0.15 points over 200,000
+    draws, and drawing for 1.01 first (its suggested fix) is off by about 51 points. The What-if headers carry either
+    a swap or a highlight, never both, so a swap tap can't move the highlight.
+  - Left as is: the board opened on its own (not in the hub) finds "you" by the roster owner's username only, so a
+    co-owner's `?me=` finds no team; in the hub the League fix (982eaa0) covers it. A missing board file adds no one
+    on the board (the Prospects page falls back to the model files there).
+  - Tests: tests/site/check_draft_board.mjs (24 checks; 6 fail on the board before the fixes), a Site checks step.
 - **League tab audit fixes (Dec 14, Gemini's League review and its re-check).**
   - Trade History: a league switch clears the manager filter (`st.thFilter`, kept across leagues, filtered the new
     league's list to nobody), and `renderTradeHistory` falls back to every trade when the filter names no manager in
