@@ -792,7 +792,7 @@
       </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects next year's rookie draft. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your starters at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Value rank:</strong> the rank is total roster value, players plus picks; click any column to sort. Position columns rank each team's value at that spot; Fit scores how well a team's surpluses match your needs; Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Bubble teams (25–75%) are the likeliest buyers for veterans; unlucky teams with a strong lineup but poor odds may sell theirs.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Draft order:</strong> the strip projects next year's rookie draft. Choose whether your league orders it by standings or by Max PF; it's saved per league and sets every pick's Early / Mid / Late value and odds.</li><li><strong>Sell windows on your roster:</strong> your players at the age where production usually drops, with the contenders weakest at that position as likely buyers.</li><li><strong>Value rank:</strong> the rank is total roster value, players plus picks; click any column to sort. Position columns rank each team's value at that spot; Fit scores how well a team's surpluses match your needs; Max PF and Win Now show who's actually strong this season.</li><li><strong>Find a partner:</strong> filter to Contenders, Rebuilders or teams with next year's 1st, then tap <strong>Trade →</strong> to open the calculator against that team.</li><li><strong>Playoff odds:</strong> simulates the rest of the regular season. Bubble teams (25–75%) are the likeliest buyers for veterans; unlucky teams with a strong lineup but poor odds may sell theirs.</li><li><strong>Team timeline:</strong> ages every team's Win Now lineup 1 and 2 years forward on historical production curves, to show whose window is closing and who is a year away (current rosters only).</li><li><strong>Pick ownership:</strong> who holds extra or missing picks for the next three drafts.</li><li><strong>Trade history</strong> at the bottom grades every trade in the league at today's values, so you can see who tends to win deals.</li></ul>
       </details>
       <!-- 2027 Draft Order Strip -->
       <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5">
@@ -2930,7 +2930,9 @@
           if (p && !p.pick && a > 0 && v > 0) { ageW += a * v; ageV += v; }
         });
         const age = ageV ? ageW / ageV : null;
-        const winNow = HAS_RDV() ? solveLineup((t.ids || []).filter(id => !longOut(id, o)), id => (P[id] && P[id].rdv) || 0).total : null;   // long-term injured left out, as on the trade card
+        // (Dec 14, Gemini's League audit) winNowOf's lineup: an empty starting slot filled at waiver level, as the playoff model
+        // and the trade card's This season do (a team with no healthy QB read lower here than there)
+        const winNow = HAS_RDV() ? solveLineup((t.ids || []).filter(id => !longOut(id, o)), id => (P[id] && P[id].rdv) || 0, waiverFill('rdv')).total : null;   // long-term injured left out, as on the trade card
         // O5 Young core: expected hits = sum of hit odds over Years 0-3 players and rookie picks (youngOdds: Year 2–3 odds,
         // else the prospect model; picks = Hit share at the slot). Hit marks differ by position, so it's a count, not value.
         let yHits = 0, yN = 0;
@@ -3141,7 +3143,7 @@
         playoffWeekStart: Number(d.settings?.playoff_week_start) || 15,
         tradeDeadline: Number.isFinite(Number(d.settings?.trade_deadline)) ? Number(d.settings.trade_deadline) : null,   // last week trades are allowed (99 = none)
         tradesOff: Number(d.settings?.disable_trades) === 1,   // commissioner turned trading off
-        playoffTeams: Number(d.settings?.playoff_teams) || 6,
+        playoffTeams: Number(d.settings?.playoff_teams) || 6,   // 6 when Sleeper sends none (NUMBERS.md N109)
         median: Number(d.settings?.league_average_match) === 1,
         // Round length is playoff_round_type (playoff_type is the losers-bracket style). 0 = one week per round in both
         // leagues (checked Nov 25; League B's 2025 bracket ran 3 one-week rounds). 1 / 2 are unverified guesses.
@@ -3425,6 +3427,7 @@
         const newOWN = {};
         const newSidOwner = {};
         const rosterIdToKey = {};
+        const coOwnerKey = {};   // (Dec 14, Gemini's League audit) a co-owner's username -> the roster's key, for "you"
 
         // Sort rosters for projected draft order: by standings (worst wins first, then lowest PF)
         // or, for leagues that set it that way, by lowest Max PF (best possible lineup points)
@@ -3460,7 +3463,7 @@
           // playoffTeams by record, then PF) picks after them, worst record first, the same as the League tab's model
           const pfOf = r => (r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100;
           const best = (rosters || []).slice().sort((a, b) => (winsOf(b) - winsOf(a)) || (pfOf(b) - pfOf(a)));
-          const field = new Set(best.slice(0, Math.min(best.length, Number(activeLeague.playoffTeams) || 6)).map(r => r.roster_id));
+          const field = new Set(best.slice(0, Math.min(best.length, Number(activeLeague.playoffTeams) || 6)).map(r => r.roster_id));   // N109
           const out = sortedForDraft.filter(r => !field.has(r.roster_id));
           const inn = best.filter(r => field.has(r.roster_id)).reverse();
           sortedForDraft.splice(0, sortedForDraft.length, ...out, ...inn);
@@ -3488,6 +3491,7 @@
           const teamName = u.metadata?.team_name || u.display_name || `Team ${r.roster_id}`;
           const key = uname.toLowerCase();
           rosterIdToKey[r.roster_id] = key;
+          (r.co_owners || []).forEach(uid => { const cu = userMap.get(uid); if (cu && cu.display_name) coOwnerKey[String(cu.display_name).toLowerCase()] = key; });
 
           const ids = [];
           (r.players || []).forEach(sid => {
@@ -3560,6 +3564,7 @@
         PICK_LOOKUP = pickLookup;
         SLOT_BY_RID = slotByRosterId;
         RID_TO_KEY = rosterIdToKey;
+        if (TH_LID !== activeLeague.id) st.thFilter = 'ALL';   // (Dec 14, Gemini) a new league starts on every manager's trades
         TRADE_HISTORY = null; // re-load for the newly synced league (in the background when Auto is on)
         loadAutoFit();
         applyAutoAdj();
@@ -3569,6 +3574,7 @@
         const meLower = (activeLeague.me || '').toLowerCase();
         if (!meLower) ME = '';   // a visitor's first look (R12-02): no team is "yours", so nothing says "your roster"
         else if (T[meLower]) ME = meLower;
+        else if (coOwnerKey[meLower] && T[coOwnerKey[meLower]]) ME = coOwnerKey[meLower];   // a co-owner of that team
         else {
           const foundMe = owners.find(k => k.includes(meLower) || T[k].n.toLowerCase().includes(meLower));
           ME = foundMe || owners[0] || '';
@@ -3616,7 +3622,7 @@
         }
         if (!isAuto) toast(`Synced ${activeLeague.name}!`);
         loadHistory().then(() => { if (HISTORY) all(); });
-        if (st.adjAuto) loadTradeHistory();
+        if (st.adjAuto || st.tab === 'league') loadTradeHistory();   // (Dec 14) the League tab's list too, with Auto off
       } catch (err) {
         console.error('Sync error:', err);
         if (pill) {
@@ -4696,9 +4702,12 @@
     let TRADE_HISTORY = null;
     let TRADE_HISTORY_LOADING = false;
     let TRADE_PREV_MGR = new Set();   // roster ids whose manager changed since last season (L-03)
+    let TH_LID = null, TH_AGAIN = false;   // the league the list is for; a load asked for another league while one ran
     async function loadTradeHistory() {
+      // (Dec 14, Gemini's League audit) asked for a new league while the old league's load runs: start it when that one ends
+      if (TRADE_HISTORY_LOADING && TH_LID !== activeLeague.id) TH_AGAIN = true;
       if (TRADE_HISTORY || TRADE_HISTORY_LOADING || !owners.length) return;
-      TRADE_HISTORY_LOADING = true;
+      TRADE_HISTORY_LOADING = true; TH_LID = activeLeague.id;
       renderTradeHistory();
       const leagueId = activeLeague.id;
       try {
@@ -4719,9 +4728,11 @@
           .filter(t => t && t.type === 'trade' && t.status === 'complete' && !seen.has(t.transaction_id) && seen.add(t.transaction_id))
           .sort((a, b) => (b.status_updated || b.created || 0) - (a.status_updated || a.created || 0));
       } catch (e) {
-        TRADE_HISTORY = [];
+        if (leagueId === activeLeague.id) TRADE_HISTORY = [];   // an old league's failure isn't the new league's empty list
       } finally {
         TRADE_HISTORY_LOADING = false;
+        if (leagueId !== activeLeague.id) { TH_LID = null; if (TH_AGAIN) { TH_AGAIN = false; setTimeout(() => loadTradeHistory(), 0); } }
+        else TH_AGAIN = false;   // back on the league it loaded (A -> B -> A): nothing left to start
       }
       if (refreshAutoFit()) { all(); return; }
       renderTradeHistory();
@@ -4921,6 +4932,8 @@
               ${Math.abs(st.adj - 1) > 0.001 || st.adjAuto ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
             ${srcHtml}
           </div>`;
+      // (Dec 14, Gemini's League audit) a manager picked in another league's list shows this league's every trade
+      if (st.thFilter && st.thFilter !== 'ALL' && !sum[st.thFilter]) st.thFilter = 'ALL';
       const filt = st.thFilter || 'ALL';
       const list = graded.filter(g => filt === 'ALL' || g.sides.some(sd => sd.key === filt));
       // (Dec 9 League audit L-02) "Show all" shows all: 60 on wide screens and 5 on phones until it's tapped, then every trade
@@ -7470,7 +7483,7 @@
         const scaleNote = nTeams !== 12
           ? ` In a ${nTeams}-team league each pick is valued by its overall pick number (e.g. 1.${nTeams} = overall #${nTeams}, priced like a 12-team ${Math.ceil(nTeams / 12)}.${String(nTeams - (Math.ceil(nTeams / 12) - 1) * 12).padStart(2, '0')}).`
           : '';
-        draftSub.textContent = `${activeLeague.draftOrder === 'maxpf' ? 'Lowest Max PF picks first (Max PF = what the best possible lineup would have scored each week).' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties); this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (the Draft Board has each slot's lottery odds).` : LEAGUE_RULES[activeLeague.id]?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.${BRACKET_NOTE ? ' ' + BRACKET_NOTE : ''}` : 'Worst record picks first (lower PF breaks ties).'} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
+        draftSub.textContent = `${activeLeague.draftOrder === 'maxpf' ? 'Teams that miss the playoffs pick first, lowest Max PF first (Max PF = what the best possible lineup would have scored each week); the playoff teams pick after them, worst record first.' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties); this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (the Draft Board has each slot's lottery odds).` : LEAGUE_RULES[activeLeague.id]?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.${BRACKET_NOTE ? ' ' + BRACKET_NOTE : ''}` : 'Worst record picks first (lower PF breaks ties).'} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
       }
 
       document.querySelectorAll('.draft-yr').forEach(el => { el.textContent = DRAFT_YEARS[0]; });
@@ -8507,7 +8520,7 @@
       const mine = (T[ME].ids || []).map(id => P[id]).filter(p => p && sellInfo(p) && sellInfo(p).flag)
         .sort((a, b) => (sellInfo(a).odds ?? 101) - (sellInfo(b).odds ?? 101));   // (patch 120) no-percent rows last
       el.classList.remove('hidden');
-      const sellSub = `Starters at the age where production usually drops. The % is how often similar players (position, age, PPG) posted 12+ PPG again the next season, 2015–2024. RBs fall off at 27; WRs under 15 PPG at 29 and everyone at 31; TEs under 14.4 PPG at 31. QBs don't show an age cliff. Buyers = contenders weakest at that position.`;
+      const sellSub = `Players on your roster at the age where production usually drops. The % is how often similar players (position, age, PPG) posted 12+ PPG again the next season, 2015–2024. RBs fall off at 27; WRs under 15 PPG at 29 and everyone at 31; TEs under 14.4 PPG at 31. QBs don't show an age cliff. Buyers = contenders weakest at that position.`;
       const head = NLON() ? lgFoldHead('Sell windows on your roster', sellSub)   // New look: the method behind a tap
         : `<div><h2 class="text-sm font-bold">Sell windows on your roster</h2>
         <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${sellSub}</p></div>`;
@@ -9266,7 +9279,7 @@
         remaining.push(Object.values(byM).filter(pr => pr.length === 2 && pr[0] && pr[1]).map(([a, b]) => [ix[a], ix[b]]));
       }
       const left = remaining.length;
-      const pt = bracket ? bracket.length : quota ? quota.reduce((a, q) => a + q[1], 0) : Math.min(n, Number(activeLeague.playoffTeams) || 6);
+      const pt = playoffFieldSize();   // bracket length, quota total, else playoff_teams (n = owners.length)
       let S = 1; while (S < pt) S *= 2;
       const byes = S - pt;
       const R = Math.round(Math.log2(S));
@@ -9291,6 +9304,15 @@
       if (asOf) return m;
       PO_MODEL = { key, m };
       return m;
+    }
+    // (Dec 14, Gemini's League audit) the playoff field's size, one rule for the playoff model, the matchups' round count and
+    // the champion's week: a league's division bracket or quotas (LEAGUE_RULES, only when Sleeper reports divisions), else
+    // Sleeper's playoff_teams
+    function playoffFieldSize(lg = activeLeague) {
+      const rules = LEAGUE_RULES[lg.id] || null, hasDiv = owners.some(k => T[k] && T[k].div);
+      if (rules && rules.bracket && hasDiv) return rules.bracket.length;
+      if (rules && rules.quota && hasDiv) return rules.quota.reduce((a, q) => a + q[1], 0);
+      return Math.min(owners.length, Number(lg.playoffTeams) || 6);   // 6 when the league has none saved (NUMBERS.md N109)
     }
     // Playoff field in seed order: the overall top `pt`, or with division quotas each division's top teams in quota order
     function playoffSeeds(idx, pt, quota, div, bracket) {
@@ -9577,7 +9599,7 @@
       const d = playoffData();
       if (!d) { el.innerHTML = cardHead('Matchups', 'Loading this season\'s matchups from Sleeper…'); return; }
       const regEnd = d.regEnd, pws = regEnd + 1, rt = Number(lg.playoffType) || 0;
-      const nR = Math.max(1, Math.ceil(Math.log2(Math.max(2, Number(lg.playoffTeams) || 6))));
+      const nR = Math.max(1, Math.ceil(Math.log2(Math.max(2, playoffFieldSize(lg)))));   // (Dec 14) the playoff model's field size
       const lastWk = regEnd + (rt === 2 ? nR * 2 : rt === 1 ? nR + 1 : nR);
       const st = d.state || {}, sw = Number(st.week) || 0;
       const sameSeason = !st.season || !lg.season || String(st.season) === String(lg.season);
@@ -10305,6 +10327,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 14', 'League tab fixes (from a code review): switching leagues clears the Trade History manager filter (a manager from the old league showed no trades), and a switch while the old league\'s trades are still loading now loads the new league\'s (it stayed on "Loading"). A co-owner who types his own Sleeper username lands on his team. Rankings\' Win Now fills an empty starting slot at waiver level, the same lineup as the playoff odds and the trade card. The matchups and the champion\'s week use the league\'s own playoff field (its division bracket where it has one). The sell card says "Players" (it checks your whole roster), and a Max PF league\'s draft note says the playoff teams pick after the rest. Young Core\'s note says an early hitter counts as 1.'],
       ['Dec 14', 'Rookies tab fixes (from a code review): a rookie\'s season-end tier now waits for Week 18 (it would have locked after Week 17), the tab stops saying "live" once the season ends, QB numbers say 6-point passing TDs, and a failed weekly update can no longer wipe the live Year 2–3 odds. In the trade calculator\'s Hit count, a young player who already had a hit season now counts as a hit (100%), not as his odds of another one. Each tier table shows how many of the two newest classes already hit, beside the tier\'s rate.'],
       ['Dec 14', 'The old profile buckets (the Hit Rates sheet\'s groups of a tier and a player type) are gone from every page. Profile Buckets is now just the prospect models: its Legacy tab, bucket matrix and bucket popup are removed, and its search, Compare and player card cover every WR, RB, TE and QB drafted since 2011 plus the upcoming class. The player card\'s bucket bar and the rookie WR page\'s bucket filter are gone too.'],
       ['Dec 14', 'Prospects, after the draft (from a second code review): players the page adds from the big board stay on it after the April model update, a prospect drafted under his nickname keeps his odds, and undrafted prospects say "Not drafted". Editing a WR\'s pick now moves the other WRs he passes, since a WR\'s odds depend on his rank in the class (the rest keep the model\'s own numbers), and a WR moved that way says whose edit moved him. After the draft, prospects who weren\'t drafted show as Undrafted, with no Player card button. A player card opened from the Report, the Trade Log or a rookie tracker no longer opens a same-name prospect instead. The monthly class snapshot keeps writing after the draft. Two new site checks cover the after-the-draft state.'],
@@ -11365,7 +11388,7 @@
       const lg = activeLeague;
       if (!lg || !lg.id || !owners.length) return { start: 15, end: 17 };
       const pws = Number(lg.playoffWeekStart) || 15, rt = Number(lg.playoffType) || 0;
-      const nR = Math.max(1, Math.ceil(Math.log2(Math.max(2, Number(lg.playoffTeams) || 6))));
+      const nR = Math.max(1, Math.ceil(Math.log2(Math.max(2, playoffFieldSize(lg)))));   // (Dec 14) the playoff model's field size
       return { start: pws, end: Math.min(18, pws - 1 + (rt === 2 ? nR * 2 : rt === 1 ? nR + 1 : nR)) };
     }
     function sfModel(F, sc) {

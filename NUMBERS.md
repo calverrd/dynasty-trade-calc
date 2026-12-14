@@ -307,6 +307,7 @@ build_matrix.py and export_bucket_stats.py, which read the owner's Hit Rates she
 | N90 | Typical projection miss (`PROJ_MISS`) | QB 6.1, RB 4.7, WR 4.7, TE 3.9 PPR | "Close" in the Projections compare | Measured: the blend's average miss, 2026 Weeks 1–12 (code comment). Refresh with each season. | Measured |
 | N91 | Page display definitions | Boom week QB 25 / RB 20 / WR 20 / TE 15; age colors at 24 / 27; depth crew QB 1, RB 2, WR 3, TE 1; heat pools (QB / TE / K top 24, RB / WR top 60) | How charts are drawn and colored | Display choices; no reason recorded | Display; no source |
 | N92 | Scoring defaults | The page's standard scoring maps (offense, D/ST, K) and the 6-point-TD QB map | Points when a league's own settings aren't read | Sleeper's default scoring | Fact |
+| N109 | Playoff field stand-in (`playoffTeams`, index.html: the league import, the Max PF draft order, `playoffFieldSize`) | 6 teams | The playoff field's size when Sleeper's league settings have no `playoff_teams` (and a saved league has none): who the playoff model seeds, the Max PF order's field, the matchups' round count and the champion's week | Set Nov 24 2026 with the playoff odds (0884d9f); no reason recorded. Every synced league sends its own `playoff_teams`, so it is a stand-in for a missing setting | No source → R54 |
 
 ## Page code: sell table, team types, team timeline
 
@@ -387,3 +388,4 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R51 | Season end (N104) | Replace the 16 with each team's own season length (16 games through 2020, 17 from 2021, 16 for 2022's two teams); check that no settled row moves. Filed Dec 14 |
 | R52 | PPG ahead of odds (N105) | Grade the ▲ mark on the y2-log snapshots once a class settles: did flagged rookies beat their odds? Then the 0.85 / 25% cuts on a small grid, each class held out. Filed Dec 14 |
 | R53 | Rookies display cuts (N106, N107) | Display only: check that the 3-point cut names a driver for most players and that each WR A half has 15+ players; no model change. Filed Dec 14 |
+| R54 | Playoff field stand-in (N109) | Check Sleeper's own default for a league with no `playoff_teams` setting (the league-creation default) and use it, or show no playoff odds when the setting is missing. Not a model fit; no season data needed |

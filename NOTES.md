@@ -375,6 +375,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
   prospect's player card in the hub, and the page after the draft on `tests/site/fixtures/postdraft/` (the builders'
   own files for a made-up draft; rebuild with `tests/site/fixtures/make_postdraft.py` when the class changes).
   `tests/site/check_postdraft.py` tests the class snapshot and the daily draft-name alarm on the same kind of draft.
+- **The League tab** has its own self-test, `tests/site/check_league.mjs` (Dec 14, after Gemini's audit; a site-checks
+  step): an orphan and a co-owned roster, the lottery's exact odds, both draft orders, playoff odds and their trend, a
+  league's own playoff field, Rankings against the playoff model's numbers, Fit, the filter pills, matchups, a traded
+  pick, Trade History across league switches (and one while trades load), an injected finished season, phones. It
+  serves two made-up leagues built from fixture.mjs. Offline it needs `OFFLINE=1 TW_CSS=<tailwind sheet>`.
   The two nickname lists (index.html `BOARD_ALIAS`, prospects.html `PROS_ALIAS`) copy `scripts/predraft/sync_boards.py`
   ALIAS, and the test fails if they drift: add a nickname there and in both pages.
 
@@ -713,6 +718,27 @@ different filter, and it silently looks like a worse model rather than a wrong t
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
+- **League tab audit fixes (Dec 14, Gemini's League review and its re-check).**
+  - Trade History: a league switch clears the manager filter (`st.thFilter`, kept across leagues, filtered the new
+    league's list to nobody), and `renderTradeHistory` falls back to every trade when the filter names no manager in
+    the list. A switch while the old league's trades load starts the new league's load when the old one ends
+    (`TH_LID` / `TH_AGAIN`; it stayed on "Loading" because the new league's call returned on the old load's flag), an
+    old league's failure no longer empties the new league's list, and a sync loads the list on the League tab with
+    Auto off too.
+  - "You": a co-owner's username (`r.co_owners` through the league's users) finds his team; it fell to the first team.
+  - Rankings' Win Now uses `winNowOf`'s lineup (empty starting slots at waiver level, `waiverFill('rdv')`), as the
+    playoff model and the trade card's This season do; it read lower for a team missing a starter. `teamArchetype`'s
+    lineup (R44) is unchanged.
+  - One playoff field size (`playoffFieldSize`: a league's division bracket or quotas, else `playoff_teams`) for the
+    playoff model, the matchups' round count and the champion's week (`leagueChampWeek`); the last two read
+    `playoff_teams` only. The 6-team stand-in is N109 (R54).
+  - Wording: the sell card says "Players on your roster" (it checks every rostered player, not starters); a Max PF
+    league's draft note says the teams outside the playoffs pick first and the playoff teams after them; Young Core's
+    note says an early hitter counts as 1 (dae905b).
+  - Kept: the Playoff odds card collapses once the regular season is over (`sim.left === 0`). The simulation doesn't
+    read Sleeper's winners bracket, so title odds in the playoff weeks would include eliminated teams.
+  - Tests: tests/site/check_league.mjs (32 checks on the made-up league plus a second one; 7 fail on the site before
+    the fixes), a Site checks step.
 - **Rookies tab audit fixes (Dec 14, Gemini's Rookies review; the owner approved the early-hitter changes).**
   - Pipeline (scripts/y2/y2_rules.py, tested in tests/site/check_y2_rules.py on made-up inputs, each case also catching
     the old rule): season-end rows need the season finished (every team has 16 games after Week 17, so tiers and "at

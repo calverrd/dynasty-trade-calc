@@ -80,6 +80,14 @@ jobs:
         if: always()
         run: python3 tests/site/check_y2_rules.py .
 
+      # the League tab (Gemini's League audit, Dec 14): an orphan and a co-owned roster, the lottery, both draft orders,
+      # playoff odds and their trend, a league's own playoff field, Rankings = the playoff model's numbers (a team with no
+      # QB injected), Fit, the filter pills, matchups, a traded pick, Trade History (FAAB-only, the manager filter across a
+      # league switch, a switch while trades load), the sell card, an injected finished season, phones
+      - name: League tab
+        if: always()
+        run: node tests/site/check_league.mjs .   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
+
       # Profile Buckets with only the new models (Dec 14, the owner retired the legacy profile buckets): no legacy / bucket
       # words on any view, no legacy bucket name in anything the site serves, search / card / Compare on the model rows
       - name: Profile Buckets, new models only
