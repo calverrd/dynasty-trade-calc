@@ -158,7 +158,7 @@ Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and
 | `pred-log.yml` (Prediction log) | every week, Wed 03:13 (Tue 9:13pm Central), plus manual: Jan and Sep–Dec everything; Feb–Aug the trade cards only (`CARDS_ONLY`) | `scripts/log/page_log.mjs` (the live page, headless, in each built-in league, with the trade cards from `scripts/log/card_log.mjs`; then every tab; New look only since Classic was retired Dec 10) | `data/pred-log` only; the run fails if the page check finds `${`, NaN, undefined, [object Object] or a page error |
 | `snapshot-class.yml` | the 1st of every month 13:37, plus Mondays Apr–Jun | `scripts/snapshot_class.py` (repo files only) | `data/snapshots` |
 | `backup.yml` | Sunday 07:23 | `git bundle` of every commit | nothing: a downloadable artifact |
-| `build-predraft-data.yml` | Feb 20 and May 3, 09:23, plus manual | `discover.py`, `build.py`, the three models | `data/predraft_*` and the model files |
+| `build-predraft-data.yml` | Feb 20 and May 3, 09:23, plus manual | `discover.py`, `build.py`, then starts `wr-model.yml` (Dec 14: it no longer grades the models itself) | `data/predraft_*`; the model files come from that run |
 | `rookie-refresh.yml` | manual only (the Tuesday refresh took over its schedule) | `fetch_nflverse.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py` | the rookie tabs, `ppg.json`, `signals.json`, `bf.json`, `data/player-context.json` |
 | `pick-odds.yml` | manual | `fetch_nflverse.py`, `scripts/build_pick_odds.py` | `data/pick-odds.json`, `data/pick-odds-report.txt` |
 | `backtest-market.yml` | manual (inputs first_class, last_class, min_gap, min_value) | `scripts/backtest_market.py` | nothing (run summary) |
@@ -365,6 +365,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **The Value chart** has its own self-test, `tests/site/check_chart.mjs` (Dec 13, after Gemini's audit; a site-checks step):
   filters, sorts, Show more, the Tier Grid on each source, strategy tags and their pills, a league switch, the player
   card's Career view with a failed season, alias-keyed rows, phones. Offline it needs `OFFLINE=1 TW_CSS=<tailwind sheet>`.
+- **The Prospects page** has its own self-test, `tests/site/check_prospects.mjs` (Dec 14, after Gemini's audit; a
+  site-checks step): the page's formulas against every row the model files scored, the caps and the model-shape guard,
+  filters, sorts, the pick editor and its saved edits, injected draft / missing / slow files, phones, and every
+  prospect's player card in the hub. `tests/site/fixtures/predraft-te-scaled.json` is a TE file in the Dec 14 format
+  (each fit's own scaling in calib), so both TE formats are tested whichever one is on disk; it is a test input only.
+  The two nickname lists (index.html `BOARD_ALIAS`, prospects.html `PROS_ALIAS`) copy `scripts/predraft/sync_boards.py`
+  ALIAS, and the test fails if they drift: add a nickname there and in both pages.
 
 ## 8. Open items
 

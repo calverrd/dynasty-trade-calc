@@ -58,7 +58,7 @@
       html.nl #rows td[data-c="odds"] > div > span:first-child { font-size: 15px; font-weight: 800; }
       html.nl #rows .pk-edit { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin: 0; border: 1px solid #d6dbe3; border-radius: 12px; background: #fff; text-decoration: none; }
       html.nl.dark #rows .pk-edit { border-color: #2e3540; background: #111418; }
-      html.nl #rows [data-reset] { min-width: 32px; min-height: 32px; }
+      html.nl #rows [data-reset] { min-width: 44px; min-height: 44px; }   /* (Dec 14, Gemini) 44 px like every other control */
       html.nl #rows > tr[data-editor], html.nl #rows > tr[data-detail] { margin-top: 4px; border-radius: 12px; }
       html.nl #rows > tr[data-detail] > td { padding: 12px !important; }
     }
@@ -130,10 +130,16 @@
     const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const ORDER = ['QB', 'RB', 'WR', 'TE'];
     const SEASON = Math.max(...D.pros.map(p => p.yr));   // the class the page is about
+    // (Dec 14, Gemini Prospects audit) nicknames -> the name this list and the model files use. A copy of
+    // scripts/predraft/sync_boards.py ALIAS, already in nn() form (tests/site/check_prospects.mjs fails if the two drift).
+    const PROS_ALIAS = { 'hollywood smothers': 'daylan smothers', 'quintrevion wisner': 'tre wisner' };
     let BOARD_DATE = '';   // the date of the board the models were graded at, read from the model files
     // (Dec 11, Fable R29-03) shown as "Dec 10, 2026", not the ISO date
     const boardDay = () => { const d = new Date(BOARD_DATE + 'T12:00:00Z'); return isNaN(d) ? BOARD_DATE : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };   // (Gemini) Invalid Date doesn't throw
     let DRAFT = null;
+    // (Dec 14, Gemini) the counts wait for the model files: board players this list doesn't carry are added from them
+    // (R15-02, below), so a count shown before they load was 2 short and then jumped
+    let PM_SETTLED = false;
     // ---- Prospect Models (data/predraft-*.json): the same files the Profile Buckets tab and the hub badges read ----
     const PM = {};   // pos -> { d, cur: { name key: row }, hist: [settled rows], head, second, marks, tiers }
     const HEADKEY = pos => (pos === 'WR' ? ['p14', 'p12'] : ['ph', 'p2']);
@@ -151,7 +157,8 @@
       if (!lc) { rows.forEach(r => { if (r.yr > lc && (r.sc6 || []).some(v => v > 0)) lc = r.yr; }); lc = lc || 2025; }
       m.lcs = lc;
       m.hist = rows.filter(r => r.st === 'oof' && r.tier && (r.yr <= lc - 2 || (pos === 'QB' && r.up != null)));
-      if (pos === 'TE') {   // the file holds the TE coefficients but not the scaling of weight / yard share: recover the two offsets from rows it already scored
+      m.bad = pmShape(pos, d.model);
+      if (pos === 'TE' && !m.bad && !pmTeScaled(d.model)) {   // a file from before Dec 14 (no scaling in calib): the old way   // the file holds the TE coefficients but not the scaling of weight / yard share: recover the two offsets from rows it already scored
         const M = d.model, c = M.calib, z = ep => (Math.log(ep) - M.mu[0]) / M.sd[0];
         const ref = rows.filter(r => (r.st === 'fit' || r.st === 'proj') && r.ph != null && r.ph > 0 && r.ph < 100 && (r.ep || r.pk) && !(r.wt > 258));
         const k12 = ref.map(r => lgt(r.ph / 100) - c.safe.intercept - c.safe.coef[0] * z(r.ep || r.pk));
@@ -161,12 +168,32 @@
       }
       PM[pos] = m;
     }
+    // (Dec 14, Gemini Prospects audit) the inputs pmOdds builds, by position, in the file's own column names. A refit that
+    // adds, drops or reorders an input would line the page's numbers up against the wrong coefficients, so a file whose
+    // columns or coefficient counts differ keeps its own odds at his board slot, but the page won't recalculate a pick
+    // (the reason says so). TE: the two calib column names carry the cut and the cap the page uses (258 lb, 22%;
+    // NUMBERS.md N55), so a change to either trips this too. RB files from before the no-forty input (Dec 9) are allowed.
+    const PM_COLS = { WR: [['log_rank', 'early_declare', 'early_breakout']], RB: [['log_pick', 'rs', 'nf_d3'], ['log_pick', 'rs']], QB: [['log_pick', 'rush_yard_share']], TE: [['log_pick']] };
+    const TE_CALIB = { safe: ['log_pick', 'lbs_over_258'], up: ['log_pick', 'lbs_over_258', 'rec_yd_share_cap_0.22'] };
+    const sameList = (a, b) => Array.isArray(a) && a.length === b.length && a.every((x, i) => x === b[i]);
+    const nums = (a, n) => Array.isArray(a) && a.length === n && a.every(Number.isFinite);
+    const pmTeScaled = M => ['safe', 'up'].every(k => M.calib && M.calib[k] && nums(M.calib[k].mu, TE_CALIB[k].length) && nums(M.calib[k].sd, TE_CALIB[k].length) && nums(M.calib[k].impute, TE_CALIB[k].length));
+    function pmShape(pos, M) {
+      if (!M || !(PM_COLS[pos] || []).some(c => sameList(M.cols, c))) return `inputs ${JSON.stringify((M && M.cols) || [])}`;
+      const n = M.cols.length;
+      if (pos === 'WR' || pos === 'QB') return ['up', 'safe'].every(k => M[k] && nums(M[k].coef, n) && Number.isFinite(M[k].intercept)) && nums(M.mu, n) && nums(M.sd, n) ? '' : 'coefficients';
+      if (pos === 'RB') return nums(M.coef, n) && nums(M.mu, n) && nums(M.sd, n) && nums(M.impute, n) && M.calib && M.calib.up && M.calib.safe ? '' : 'coefficients';
+      return ['safe', 'up'].every(k => M.calib && M.calib[k] && sameList(M.calib[k].cols, TE_CALIB[k]) && nums(M.calib[k].coef, TE_CALIB[k].length)) && nums(M.mu, 1) && nums(M.sd, 1) ? '' : 'TE inputs';
+    }
     // Odds at a given pick with the file's own model. WR: rank among the class's WRs (the file's log_rank is log(rank + 2)).
     // Returns [headline %, second %] or null. Checked against every row the file scored itself (see the patch handoff).
     function pmOdds(pos, r, pick, wrRank) {
-      const P = PM[pos]; if (!P || !r || !pick) return null; const M = P.d.model;
+      const P = PM[pos]; if (!P || P.bad || !r || !pick) return null; const M = P.d.model;
       const lin = (m, zs) => m.intercept + m.coef.reduce((t, c, i) => t + c * zs[i], 0), zz = xs => xs.map((x, i) => (x - M.mu[i]) / M.sd[i]);
-      if (pos === 'WR') { if (!wrRank) return null; const z = zz([Math.log(wrRank + 2), r.ed ? 1 : 0, r.eb ? 1 : 0]); return [100 * sig(lin(M.up, z)), 100 * sig(lin(M.safe, z))]; }
+      if (pos === 'WR') { if (!wrRank) return null; const z = zz([Math.log(wrRank + 2), r.ed ? 1 : 0, r.eb ? 1 : 0]);
+        // (Dec 14, Gemini Prospects audit) a 14+ season is a 12+ season: capped as wr_model.py caps its own (the two fits are
+        // separate, so late early-declare WRs came out 0.9% vs 0.8% here before)
+        const p12 = 100 * sig(lin(M.safe, z)); return [Math.min(100 * sig(lin(M.up, z)), p12), p12]; }
       if (pos === 'RB') {   // (Dec 9) a third input when the file has it: no Combine forty (1) / ran one (0), Day 3 picks only (after model.d3_from); before the Combine, its expected value at this pick
         const nf0 = r.nf != null ? r.nf : M.nf ? sig(M.nf.intercept + M.nf.coef * Math.log(pick)) : 0;
         // drafted (r.pk): Day 3 or not. A projected pick fades in over model.d3_ramp (90-120), as in rbte_model.py (R15-03)
@@ -174,7 +201,12 @@
         const nf = (M.cols || []).includes('nf_d3') ? nf0 * d3 : null;
         const z = zz([Math.log(pick), r.rs != null ? r.rs / 100 : M.impute[1], ...(nf != null ? [nf] : [])]), s = lin(M, z); return [100 * sig(M.calib.up.coef * s + M.calib.up.intercept), 100 * sig(M.calib.safe.coef * s + M.calib.safe.intercept)]; }
       if (pos === 'QB') { const z = zz([Math.log(pick), r.cs != null ? r.cs / 100 : M.impute[1]]); return [100 * sig(lin(M.up, z)), 100 * sig(lin(M.safe, z))]; }
-      if (pos === 'TE') { const c = M.calib, z = (Math.log(pick) - M.mu[0]) / M.sd[0], heavy = r.wt > 258;   // a known weight over 258 lb is outside what the page can rescale
+      if (pos === 'TE' && pmTeScaled(M)) {   // (Dec 14, Gemini) each fit's own mu / sd / impute (rbte_model.py te_odds), so this is the file's formula exactly
+        const x = [Math.log(pick), r.wt != null ? Math.max(0, r.wt - 258) : null, r.ms != null ? Math.min(0.22, r.ms) : null];   // 258 lb / 22%: TE_CALIB's names
+        const lg = f => f.intercept + f.coef.reduce((t, b, i) => t + b * ((x[i] != null ? x[i] : f.impute[i]) - f.mu[i]) / f.sd[i], 0);
+        const p12 = 100 * sig(lg(M.calib.safe));
+        return [p12, Math.min(p12, 100 * sig(lg(M.calib.up)))]; }   // 17+ capped at 12+, as the file does
+      if (pos === 'TE') { const c = M.calib, z = (Math.log(pick) - M.mu[0]) / M.sd[0], heavy = r.wt > 258;   // older file: a known weight over 258 lb is outside what the page can rescale
         if (heavy) return null;
         const p12 = 100 * sig(c.safe.intercept + c.safe.coef[0] * z + P.k12);
         const p17 = P.k17 && r.ms != null ? Math.min(p12, 100 * sig(c.up.intercept + c.up.coef[0] * z + P.k17[0] + P.k17[1] * Math.min(0.22, r.ms))) : null;
@@ -183,10 +215,14 @@
     }
     const tierOf = (pos, v) => { const t = PM[pos] && PM[pos].tiers.find(t => v >= t.min && (v < t.max || t.max >= 100)); return t ? t.name : null; };
     // pick overrides (this browser only)
-    const OV_KEY = 'dtc_pros_pick_v1';
+    // (Dec 14, Gemini Prospects audit) saved as { season, picks }, and read back only for the class on the page, so a player
+    // who goes back to school (or a later prospect with the same name) never inherits last year's edit. A flat object is
+    // from before Dec 14, when the page had only ever shown the 2027 class (it opened Nov 24, 2026), so it counts as 2027.
+    const OV_KEY = 'dtc_pros_pick_v1', OV_LEGACY_SEASON = 2027;
     let OV = {};
-    try { OV = JSON.parse(localStorage.getItem(OV_KEY) || '{}') || {}; } catch (e) { OV = {}; }
-    const saveOV = () => { try { localStorage.setItem(OV_KEY, JSON.stringify(OV)); } catch (e) {} };
+    try { const o = JSON.parse(localStorage.getItem(OV_KEY) || '{}') || {}; const flat = !('picks' in o) && !('season' in o);
+      OV = (flat ? OV_LEGACY_SEASON : o.season) === SEASON ? ((flat ? o : o.picks) || {}) : {}; } catch (e) { OV = {}; }
+    const saveOV = () => { try { localStorage.setItem(OV_KEY, JSON.stringify({ season: SEASON, picks: OV })); } catch (e) {} };
     const okey = p => p.pos + '|' + nnk(p.n);
     function nnk(x) { return nn(x); }
     const nn = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -202,14 +238,16 @@
         else { p.dcPick = null; p.dcSrc = 'out'; }
       });
       // WR class rank among WRs with a pick (projected or real), plus real-draft WRs not on the board
-      const wrs = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => p.dcPick);
-      if (DRAFT) Object.entries(DRAFT.picks).forEach(([k, v]) => { if (k.endsWith('|WR') && !D.pros.some(p => p.pos === 'WR' && nn(p.n) + '|WR' === k)) wrs.push(v.pick); });
+      // (Dec 14, Gemini Prospects audit) ties: a WR edited onto another WR's slot ranks just after him (the one already
+      // there keeps his rank), then by name, so two WRs never share a class rank
+      const wrs = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => ({ pick: p.dcPick, p, ed: p.dcSrc === 'edit' ? 1 : 0, n: nn(p.n) }));
+      if (DRAFT) Object.entries(DRAFT.picks).forEach(([k, v]) => { if (k.endsWith('|WR') && !D.pros.some(p => p.pos === 'WR' && nn(p.n) + '|WR' === k)) wrs.push({ pick: v.pick, ed: 0, n: k }); });
       // (Dec 9 Prospects audit PD-01) a board WR this list doesn't carry still takes a place in the class: the model file
       // has every board WR at his board slot, so the rank here matches the board's own WR rank (the file's rk)
-      if (!DRAFT && PM.WR) Object.values(PM.WR.cur).forEach(r => { if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === 'WR' && nn(p.n) === nn(r.n))) wrs.push(r.bd); });
-      wrs.sort((a, b) => a - b);
+      if (!DRAFT && PM.WR) Object.values(PM.WR.cur).forEach(r => { if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === 'WR' && nn(p.n) === nn(r.n))) wrs.push({ pick: r.bd, ed: 0, n: nn(r.n) }); });
+      wrs.sort((a, b) => a.pick - b.pick || a.ed - b.ed || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
       D.pros.forEach(p => { const mr = p.pos === 'WR' && PM.WR ? PM.WR.cur[nn(p.n)] : null;   // (Gemini, patch 90) at his board slot, the file's own rank (the board's)
-        p.dcRank = p.pos === 'WR' && p.dcPick ? (p.dcSrc === 'proj' && mr && mr.bd === p.dcPick && mr.rk ? mr.rk : wrs.indexOf(p.dcPick) + 1) : null; });
+        p.dcRank = p.pos === 'WR' && p.dcPick ? (p.dcSrc === 'proj' && mr && mr.bd === p.dcPick && mr.rk ? mr.rk : wrs.findIndex(w => w.p === p) + 1) : null; });
     }
     // Each prospect's model tier + odds. The file's own numbers whenever his slot is the one the file used; the formula otherwise.
     function model(p) {
@@ -218,6 +256,7 @@
       if (!P) { p.why = 'Model file not loaded'; }
       else if (!r) { p.why = 'Not in the model file'; }
       else if (p.dcSrc === 'undrafted') { p.why = 'Not drafted'; }
+      else if (P.bad && r && (r.st === 'proj' ? !(p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) : r[hk] == null)) { p.why = `The ${p.pos} model file's ${P.bad} changed: the page can't recalculate this pick (the file's own odds show at his board slot)`; }
       else if (r.st !== 'proj' && r[hk] != null) { p.hit = r[hk]; p.second = r[sk]; p.why = 'From the model file (real draft slot)'; }
       else if (p.dcSrc === 'proj' && r[hk] != null && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) { p.hit = r[hk]; p.second = r[sk]; p.why = `From the model file at board #${r.bd}${p.pos === 'WR' ? ` (WR${r.rk})` : ''}`; }
       else if (p.dcPick) { const o = pmOdds(p.pos, r, p.dcPick, p.dcRank);
@@ -251,7 +290,7 @@
       if (x0 == null) return null;
       // (patch 108) inputs by the file's own column names, so a column added to the fit (WR early breakout, "eb") is used
       const v = { lr: x0, lp: x0, bsp: r.bsp, rs: r.rs, ms: r.ms, cs: r.cs, eb: r.eb }, xs = (B.cols || []).map((c, i) => (v[c] == null ? M.impute[i] : v[c]));
-      if (xs.length !== M.coef.length) return null;
+      if (xs.length !== M.coef.length || (B.cols || []).some(c => !(c in v))) return null;   // (Dec 14) an input the page doesn't build: no recalculation
       return Math.max(0, M.intercept + M.coef.reduce((s, c, i) => s + c * (xs[i] - M.mu[i]) / M.sd[i], 0));
     }
     function renderB2Grade() {
@@ -406,10 +445,10 @@
       const h1 = document.querySelector('header h1');
       let sub = document.getElementById('prNlSub');
       if (!sub) { sub = document.createElement('p'); sub.id = 'prNlSub'; sub.className = 'text-[11px] text-slate-500 dark:text-slate-400 mt-0.5'; h1.after(sub); }
-      sub.textContent = `${BOARD_DATE ? `Consensus board ${boardDay()} · ` : ''}${D.pros.length} prospects · tier and odds from the Prospect Models`;
+      sub.textContent = `${BOARD_DATE ? `Consensus board ${boardDay()} · ` : ''}${PM_SETTLED ? `${D.pros.length} prospects` : 'Loading the model files'} · tier and odds from the Prospect Models`;
       let tabs = document.getElementById('prNlTabs');
       if (!tabs) { tabs = document.createElement('div'); tabs.id = 'prNlTabs'; tabs.setAttribute('role', 'tablist'); tabs.className = 'grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold'; sec[0].before(tabs); }
-      tabs.innerHTML = [['board', `Prospect board (${D.pros.length})`], ['tiers', 'Tier track records']].map(([k, l]) => `<button type="button" role="tab" data-prsub="${k}" aria-selected="${st.sub === k}" class="min-h-[44px] rounded-lg ${st.sub === k ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${l}</button>`).join('');
+      tabs.innerHTML = [['board', PM_SETTLED ? `Prospect board (${D.pros.length})` : 'Prospect board'], ['tiers', 'Tier track records']].map(([k, l]) => `<button type="button" role="tab" data-prsub="${k}" aria-selected="${st.sub === k}" class="min-h-[44px] rounded-lg ${st.sub === k ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${l}</button>`).join('');
       let more = document.getElementById('prMore');
       const need = !st.frozen && all > (st.shown || []).length;
       if (need && !more) { more = document.createElement('button'); more.type = 'button'; more.id = 'prMore'; more.className = 'w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs font-bold text-blue-600 dark:text-blue-400'; document.getElementById('srcNote').before(more); }
@@ -427,7 +466,7 @@
     function recompute() { computeDC(); D.pros.forEach(model); }
     const tierSel = document.getElementById('tierf');
     ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot', 'Pending'].forEach(t => { const o = document.createElement('option'); o.value = t; o.textContent = t; tierSel.appendChild(o); });
-    tierSel.addEventListener('change', e => { st.tier = e.target.value; st.edit = null; st.frozen = null; render(); });
+    tierSel.addEventListener('change', e => { st.tier = e.target.value; st.edit = null; st.frozen = null; st.more = 1; render(); });
     const tsel = document.getElementById('typef');
     function fillTypes() {   // QB only: the model's own type (Pocket / Scramble / Konami), not the legacy archetype
       const had = st.type;
@@ -463,7 +502,7 @@
     function render() {
       recompute();
       fillTypes();
-      let rows = D.pros.filter(p => (!st.pos || p.pos === st.pos) && (!st.tier || (st.tier === 'Pending' ? !p.mtier : p.mtier === st.tier)) && (!st.type || (p.pos === 'QB' && p.typeLbl === st.type)) && (!st.q || p.n.toLowerCase().includes(st.q)))
+      let rows = D.pros.filter(p => (!st.pos || p.pos === st.pos) && (!st.tier || (st.tier === 'Pending' ? !p.mtier : p.mtier === st.tier)) && (!st.type || (p.pos === 'QB' && p.typeLbl === st.type)) && (!st.q || nn(p.n).includes(st.q)))
         .sort((a, b) => {
           const va = a[st.k], vb = b[st.k];
           if (va === vb) return (a.dcPick || 999) - (b.dcPick || 999) || a.n.localeCompare(b.n);
@@ -473,7 +512,7 @@
       if (st.frozen) rows = st.frozen.map(byName).filter(Boolean);
       const all = rows.length; if (NLON() && !st.frozen) rows = rows.slice(0, (PHONE() ? 25 : 50) * st.more);   // (Dec 8) New look: 25 cards at a time on phones, 50 rows on wider screens
       st.shown = rows.map(p => p.n);
-      document.getElementById('count').textContent = `${rows.length} of ${D.pros.length} prospects`;
+      document.getElementById('count').textContent = PM_SETTLED ? `${rows.length} of ${D.pros.length} prospects` : 'Loading the model files…';
       document.getElementById('rows').innerHTML = rows.map(rowHtml).join('');
       syncResetAll(); renderTop(); renderB2Grade(); prNl(all);
     }
@@ -535,12 +574,12 @@
     });
     document.getElementById('resetAll').addEventListener('click', () => { OV = {}; saveOV(); st.edit = null; st.frozen = null; render(); });
     document.querySelectorAll('.pos-btn').forEach(b => b.addEventListener('click', () => {
-      st.pos = b.dataset.pos; st.edit = null; st.frozen = null;
+      st.pos = b.dataset.pos; st.edit = null; st.frozen = null; st.more = 1;
       document.querySelectorAll('.pos-btn').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       if (st.type && st.pos && st.pos !== 'QB') { st.type = ''; tsel.value = ''; }
       render();
     }));
-    tsel.addEventListener('change', e => { st.type = e.target.value; st.edit = null; st.frozen = null; render(); });
+    tsel.addEventListener('change', e => { st.type = e.target.value; st.edit = null; st.frozen = null; st.more = 1; render(); });
     document.getElementById('rows').addEventListener('click', e => {
       const pc = e.target.closest('[data-pcard]');
       if (pc) { e.stopPropagation(); const p = byName(pc.dataset.pcard); if (p) { try { window.parent.postMessage({ type: 'dtc-open-player', name: p.n, pos: p.pos, yr: p.yr, hit: p.hit, second: p.second, tier: p.mtier, why: p.why }, location.origin); } catch (err) { /* not in the hub */ } } return; }
@@ -561,9 +600,10 @@
       st.open.has(k) ? st.open.delete(k) : st.open.add(k);
       render();
     });
-    document.getElementById('search').addEventListener('input', e => { st.q = e.target.value.trim().toLowerCase(); st.edit = null; st.frozen = null; render(); });
+    // (Dec 14, Gemini) nn() on both sides: "treydez" finds Trey'Dez Green. Every filter / sort change starts Show more over.
+    document.getElementById('search').addEventListener('input', e => { st.q = nn(e.target.value); st.edit = null; st.frozen = null; st.more = 1; render(); });
     document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => {
-      const k = th.dataset.k; st.dir = st.k === k ? -st.dir : (k === 'hit' ? -1 : 1); st.k = k; st.edit = null; st.frozen = null; render();
+      const k = th.dataset.k; st.dir = st.k === k ? -st.dir : (k === 'hit' ? -1 : 1); st.k = k; st.edit = null; st.frozen = null; st.more = 1; render();
     }));
     render();
     const FILES = { WR: 'wr', RB: 'rb', TE: 'te', QB: 'qb' };
@@ -576,6 +616,7 @@
       }));
       const bd = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.board).find(Boolean);
       if (bd) BOARD_DATE = bd;
+      PM_SETTLED = true;
       // (Dec 9 Prospects audit PD-02) the board's source comes from the model file, like its date
       const srcTxt = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.source).find(Boolean), srcEl = document.getElementById('pdSrc');
       if (srcTxt && srcEl) srcEl.textContent = String(srcTxt).split(/[\s,;]/)[0];
@@ -583,7 +624,11 @@
       render();
     });
     fetch(`./draft_latest.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d && d.season === Math.max(...D.pros.map(p => p.yr)) && d.picks) { DRAFT = d; render(); }
+      if (d && d.season === Math.max(...D.pros.map(p => p.yr)) && d.picks) {
+        // (Dec 14, Gemini Prospects audit) a nickname in the draft file is re-keyed to the name this list uses (one key per
+        // pick, so the WR class rank never counts a player twice)
+        const picks = {}; Object.entries(d.picks).forEach(([k, v]) => { const i = k.lastIndexOf('|'), a = PROS_ALIAS[k.slice(0, i)]; const kk = a ? a + k.slice(i) : k; if (!(kk in picks) || !a) picks[kk] = v; });
+        DRAFT = Object.assign({}, d, { picks }); render(); }
     }).catch(() => {});
 
     // embedded in the hub: theme + height

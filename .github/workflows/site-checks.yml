@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/predraft/sync_boards.py", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -61,6 +61,14 @@ jobs:
       - name: Value chart
         if: always()
         run: node tests/site/check_chart.mjs .
+
+      # the Prospects page (Gemini's audit, Dec 14): the page's odds and best-two formulas against every row the model files
+      # scored (TE on both file formats), the caps, the model-shape guard, filters, sorts, Show more, the pick editor and
+      # its saved edits, an injected draft file / 404 model file / slow model file, phones, and every prospect's player
+      # card in the hub (Pending ones too); the nickname lists against scripts/predraft/sync_boards.py
+      - name: Prospects page
+        if: always()
+        run: node tests/site/check_prospects.mjs .
 
       # the weekly trade-card log (scripts/log/card_log.mjs, Lab 61 R43) on the made-up league with made-up trades, and its
       # replay (scripts/log/card_replay.mjs) against the page's own scores

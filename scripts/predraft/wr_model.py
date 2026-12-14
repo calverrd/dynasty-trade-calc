@@ -237,7 +237,7 @@ def main():
     last_b2s = int(A[A.b2s.notna()].yr.max()) if A.b2s.notna().any() else None
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), int(r.early_declare), r1(r.breakout_age), int(r.eb), r1(r.p14), r1(r.p12),
              r.tier if isinstance(r.tier, str) else None, r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r1(r.bsp), r.st, ri(r.bd), r.sc, r.sc6, ri(r.ht), ri(r.wt)] for r in A.itertuples()]
-    out = dict(version=f"wr-v2 {date.today().isoformat()}",
+    out = dict(version=f"wr-v2 {date.today().isoformat()}", lcs=int(lcs),   # last finished NFL season, as qb_model.py writes (Dec 14, Gemini): the pages read it, not a guess from the rows
                model=dict(cols=["log_rank", "early_declare", "early_breakout"], **model, note="L2 logistic C=0.2; early_breakout = breakout age <= 20.0 (missing = 21.5); refit from settled classes on every run"),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
                tiers=TIERS, fields=FIELDS, rows=rows)

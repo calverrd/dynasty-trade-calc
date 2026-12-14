@@ -231,6 +231,7 @@ def te_odds(w, settled, yrs):
     def fitp(X, y, tr, te):
         med = np.nanmedian(X[tr], 0); Xf = np.where(np.isnan(X), med, X); mu, sd = Xf[tr].mean(0), Xf[tr].std(0) + 1e-9
         lr = LogisticRegression(C=TE_C, max_iter=2000).fit((Xf[tr] - mu) / sd, y[tr].astype(int))
+        lr.scale_ = (mu, sd, med)   # (Dec 14, Gemini Prospects audit) kept so calib below can carry this fit's own scaling
         return lr.predict_proba((Xf[te] - mu) / sd)[:, 1] * 100, lr
     p12, p17 = np.full(len(w), np.nan), np.full(len(w), np.nan)
     for yr in sorted(set(yrs[settled])):
@@ -242,8 +243,14 @@ def te_odds(w, settled, yrs):
     if U.any():
         p12[U], p17[U] = a, b
     p17 = np.minimum(p17, p12)   # 17+ can't be likelier than 12+
-    cal = [dict(target="12+", cols=["log_pick", f"lbs_over_{TE_HEAVY}"], coef=np.round(m12.coef_[0], 4).tolist(), intercept=round(float(m12.intercept_[0]), 4)),
-           dict(target="17+", cols=["log_pick", f"lbs_over_{TE_HEAVY}", f"rec_yd_share_cap_{TE_CAP}"], coef=np.round(m17.coef_[0], 4).tolist(), intercept=round(float(m17.intercept_[0]), 4))]
+    # (Dec 14, Gemini Prospects audit) each fit's own scaling (mu, sd) and missing-value fill (impute = the training
+    # median) go in calib with its coefficients. The out["model"] mu / sd belong to the ridge fit (b2s-known rows only),
+    # not these, so before this the Prospects page had to back two offsets out of rows the file had already scored.
+    # With these it recalculates an edited pick exactly, imputes a missing yard share as this fit does, and can rescale
+    # a TE over 258 lb. Output fields only: the fits and the file's odds are unchanged.
+    sc = lambda m: {k: np.round(v, 4).tolist() for k, v in zip(("mu", "sd", "impute"), m.scale_)}
+    cal = [dict(target="12+", cols=["log_pick", f"lbs_over_{TE_HEAVY}"], coef=np.round(m12.coef_[0], 4).tolist(), intercept=round(float(m12.intercept_[0]), 4), **sc(m12)),
+           dict(target="17+", cols=["log_pick", f"lbs_over_{TE_HEAVY}", f"rec_yd_share_cap_{TE_CAP}"], coef=np.round(m17.coef_[0], 4).tolist(), intercept=round(float(m17.intercept_[0]), 4), **sc(m17))]
     return p12, p17, cal
 
 
@@ -405,7 +412,7 @@ def build(pos, ds, drafted):
     rows = [[r.name, int(r.yr), ri(r.pick), ri(r.rd), ri(r.class_rank), ri(r.ep), r1(r.rs * 100) if not pd.isna(r.rs) else None, r1(r.ph), r1(r.p2), r.tier if isinstance(r.tier, str) else None,
              r1(r.b2s) if last_b2s and r.yr <= last_b2s else None, ri(r.up), ri(r.safe), int(r.oof), r.st, ri(r.bd), r.sc6, ri(r.ht), ri(r.wt), None if pd.isna(r.ms) else round(float(r.ms), 4), None if pd.isna(r.no_forty) or r.no_forty not in (0, 1) else int(r.no_forty)] for r in w.itertuples()]
     out = dict(version=f"{pos.lower()}-{'v2' if pos == 'TE' else 'v1'} {date.today().isoformat()}", pos=pos,
-               head=cfg["head"][1], second=cfg["second"][1], marks=cfg["marks"], b2m=cfg["b2m"], tep=cfg["tep"], last_b2s=last_b2s,
+               head=cfg["head"][1], second=cfg["second"][1], marks=cfg["marks"], b2m=cfg["b2m"], tep=cfg["tep"], last_b2s=last_b2s, lcs=int(lcs),   # lcs: last finished NFL season, as qb_model.py writes (Dec 14, Gemini)
                model=dict(cols=cfg["cols"], coef=np.round(m.coef_, 4).tolist(), intercept=round(float(m.intercept_), 4), mu=np.round(s[1], 4).tolist(), sd=np.round(s[2], 4).tolist(), impute=np.round(s[0], 4).tolist(),
                           calib={cfg["head"][0]: cal[0], cfg["second"][0]: cal[1]},
                           **({"nf": nf_fit} if nf_fit else {}), **({"d3_from": D3_FROM, "d3_ramp": list(D3_RAMP)} if "nf_d3" in cfg["cols"] else {}),   # P(no forty) from log(pick): the page's pre-Combine flag

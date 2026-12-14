@@ -1946,13 +1946,16 @@
         const by = {}, tiers = {}, lcs = modelFileLcs(d), rows = [];
         d.rows.forEach(a => {
           const r = { n: a[ix('n')], yr: a[ix('yr')], tier: a[ix('tier')], odds: a[ix(pk)], up: a[ix('up')], sc6: a[ix('sc6')] || [], st: a[ix('st')], pk: ix('pk') >= 0 ? a[ix('pk')] : null, nf: ix('nf') >= 0 ? a[ix('nf')] : null };
-          if (!r.tier) return;
-          [normName(r.n), aliasKey(r.n)].forEach(k => { if (!by[k] || by[k].yr < r.yr) by[k] = r; });
           // (Dec 8) the New look card: tier rows, and retired players / prospects (draft slot, size, second-mark odds)
           const g = k => (ix(k) >= 0 ? a[ix(k)] : null);
           Object.assign(r, { rated: r.yr <= lcs - 2 || (pos === 'QB' && r.up != null), safe: g('safe'), b2s: g('b2s'), pk: g('pk'), rd: g('rd'), rk: g('rk'), ht: g('ht'), wt: g('wt'), odds2: g(pos === 'WR' ? 'p12' : 'p2'),
             ep: g('ep'), bd: g('bd'), bsp: g('bsp'), bo: g('bo'), ed: g('ed'), rs: g('rs'), ms: g('ms'), cs: g('cs'), ty: g('ty') });   // + the statistical comps' inputs; QB type
           rows.push(r);
+          // (Dec 14, Gemini Prospects audit) a Pending prospect (no board slot, so no odds or tier yet) stays in rows, so his
+          // Player card opens from Prospects (openModelCard reads rows). He stays out of by (the tier badge on a valued
+          // player) and out of the tier counts, as before.
+          if (!r.tier) return;
+          [normName(r.n), aliasKey(r.n)].forEach(k => { if (!by[k] || by[k].yr < r.yr) by[k] = r; });
           // (Dec 10, Devon) rated = 3+ finished NFL seasons (same rule as Profile Buckets): a player still inside his first
           // three seasons hasn't missed, he's unfinished, so he isn't counted in a tier's hit rate yet
           if (!r.rated) return;
@@ -4550,7 +4553,9 @@
     function pmnTierPanel(p) {
       const m = pmnModel(p);
       if (!m) return '';
-      const { M, r } = m, tierN = (p.pros && p.pros.tier) || r.tier, S = modelTierStats(p.pos, tierN);
+      const { M, r } = m, tierN = (p.pros && p.pros.tier) || r.tier;
+      if (!tierN) return '';   // (Dec 14) a Pending prospect has no tier yet
+      const S = modelTierStats(p.pos, tierN);
       if (!S || !S.n) return '';
       // (Dec 8) QBs: Konami / Scramble / Pocket (college rushing-yard share 25%+ / 12-25% / under 12%) beside the tier, and
       // how QBs of his type in this tier did (same count as Profile Buckets' "By QB type": rated players, a season at the
@@ -4715,18 +4720,23 @@
       const r = M.rows.filter(x => normName(x.n) === k || aliasKey(x.n) === ka).sort((a, b) => (d.yr ? Math.abs(a.yr - d.yr) - Math.abs(b.yr - d.yr) : 0) || b.yr - a.yr)[0];
       if (!r) return false;
       const cur = Y2IDX.season || (MODEL_LCS + 1), kind = r.yr > cur ? 'prospect' : 'hist';
-      const mp = { id: null, name: r.n, pos: d.pos, team: '', kind, mrow: { M, r }, pros: kind === 'prospect' && d.hit != null ? { hit: d.hit, second: d.second, tier: d.tier, why: d.why } : null };
+      const mp = { id: null, name: r.n, pos: d.pos, team: '', kind, mrow: { M, r }, pros: kind === 'prospect' && (d.hit != null || d.why) ? { hit: d.hit, second: d.second, tier: d.tier, why: d.why } : null };   // (Dec 14) a Pending prospect: no odds, but the page's reason
       st.pm = { id: null, mp, range: st.pm?.range || 30, tab: st.pm?.tab || 'value', season: kind === 'hist' ? 'career' : null, nlTab: 'overview' };
       renderPmNl(); pmnShow();
       return true;
     }
+    // (Dec 14, Gemini Prospects audit) the consensus board's nicknames -> the name our board files use. A copy of
+    // scripts/predraft/sync_boards.py ALIAS (tests/site/check_prospects.mjs fails if the two drift): without it the card
+    // found no board line for Daylan Smothers, whom the board lists as Hollywood Smothers.
+    const BOARD_ALIAS = { 'hollywood smothers': 'daylan smothers', 'quintrevion wisner': 'tre wisner' };
+    const boardKey = n => { const k = normName(n); return BOARD_ALIAS[k] || k; };
     let PMN_BOARD = null, PMN_BOARD_TRIED = false;   // data/board-consensus.json: big-board rank, position rank, school
     function pmnBoard(p) {
       if (!PMN_BOARD) {
         if (!PMN_BOARD_TRIED) { PMN_BOARD_TRIED = true; fetch('./data/board-consensus.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.players) { PMN_BOARD = d; if (NLON() && pmIsOpen()) renderPmNl(); } }).catch(() => {}); }
         return null;
       }
-      const k = normName(p.name), b = PMN_BOARD.players.find(x => x.pos === p.pos && normName(x.n) === k);
+      const k = boardKey(p.name), b = PMN_BOARD.players.find(x => x.pos === p.pos && boardKey(x.n) === k);
       return b ? { rank: b.rank, posrank: b.posrank, school: b.school, date: PMN_BOARD.board_date } : null;
     }
     function pmnProspectPanel(p) {
@@ -10447,6 +10457,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 14', 'Prospects fixes (from a code review): "Player card" now opens for every prospect, including the 160 Pending ones with no board slot yet (it said "isn\'t in the current values"), and a card finds a prospect\'s big-board line under the board\'s nickname (Hollywood Smothers for Daylan Smothers). An edited pick\'s WR odds can no longer show 14+ above 12+; TE odds at an edited pick use the model\'s own scaling once the next model run writes it (exact to the file, a missing yard share filled as the model fills it, and a TE over 258 lb no longer blank); a model file whose inputs change keeps its own odds but stops the page recalculating, and says so. Pick edits are kept per draft class, a WR edited onto another WR\'s slot ranks just after him, real draft picks match nicknames, search ignores apostrophes, Show more starts over when a filter changes, and the reset button is a full-size tap target on phones. The model files now say which NFL season was last finished, and a failed best-two projection turns the model run red. A new site check covers the page.'],
       ['Dec 13', 'Value chart fixes (from a code review): after switching leagues, a team picked in the owner filter no longer leaves the chart empty (it goes back to All Owners); strategy tags update once the prospect models finish loading; the Strategy menu keeps its tooltip; the chart\'s tag pills carry the same notes as the player card (partly in-sample, and where the live rule differs from the one graded); on FantasyCalc, each Tier Grid band\'s printed range now holds every player in it (a band\'s top could print one under a player it held), and an empty grid names its floor in FantasyCalc terms; rows that the PPG, backfield-share and stats files keep under another spelling of a name are found under the KTC spelling too; on the player card, a season whose stats file failed to load says so instead of showing "Loading" (Career shows the seasons that did load).'],
       ['Dec 13', 'Pick values in big leagues, checked on real trades: picks past the rounds KTC and FantasyCalc price (24-team rounds 3–4, 32-team rounds 2–4, late 4ths in 14- and 16-team leagues) now fall about 17% a round, the step both sources use between the rounds they do price (it was 40%), and the extra 24-team pick discount is gone. On real 24- and 32-team trades the old prices needed about a third more pick value to balance. 12-team leagues are unchanged.'],
       ['Dec 13', 'Calculator fixes (from a code review): in 24-team leagues, 3rd- and 4th-round picks were priced too high on FantasyCalc\'s half (up to about six times KTC\'s number); they now sit about a quarter above KTC, the same gap as round 4. Future 5ths in 5-round leagues no longer price above the next draft\'s 5ths on FantasyCalc. Trade history\'s source chips and the offer check count KTC and FantasyCalc as the two value sources (Blend sits between them, so it was counted as a third vote), and the "might be rejected" note shows one decimal under 10%.'],

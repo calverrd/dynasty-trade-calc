@@ -16,7 +16,8 @@ on:
   push:
     branches: [main]
     # (Dec 11, patch 121) the dataset too: a hand fix to it (R40-01's transfers) regrades the same day. The dataset
-    # workflow's own commits don't trigger this (a push made with the workflow token starts no workflow); it runs daily anyway.
+    # workflow's own commits don't trigger this (a push made with the workflow token starts no workflow), so since Dec 14 it
+    # starts this one by workflow_dispatch after a build; it runs daily anyway.
     # (patch 122) and the three model scripts: a change to how they grade or count regrades the same day
     paths: ["data/wr-board.json", "data/rb-board.json", "data/te-board.json", "data/qb-board.json", "data/rb-rs.csv", "data/qb-cs.csv", "data/predraft_dataset.csv",
             "scripts/predraft/wr_model.py", "scripts/predraft/rbte_model.py", "scripts/predraft/qb_model.py"]
@@ -153,8 +154,9 @@ jobs:
 
       # (Dec 8) The steps above that may fail without stopping the run: report any that did, after the commit, so GitHub
       # emails and the badge isn't green (the WR grades were already saved if they worked).
-      - name: Report a failed board refresh, board sync or RB / TE / QB grade
-        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure' || steps.y2.outcome == 'failure') }}
+      # (Dec 14, Gemini Prospects audit) the best-two projection too: it can fail without stopping the run, and was missing here
+      - name: Report a failed board refresh, board sync, RB / TE / QB grade or best-two projection
+        if: ${{ !cancelled() && (steps.board.outcome == 'failure' || steps.sync.outcome == 'failure' || steps.rbte.outcome == 'failure' || steps.qb.outcome == 'failure' || steps.b2s.outcome == 'failure' || steps.y2.outcome == 'failure') }}
         run: |
-          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}, Year 2–3 odds ${{ steps.y2.outcome }}); what worked was saved."
+          echo "::error::A step failed this run (board refresh ${{ steps.board.outcome }}, board sync ${{ steps.sync.outcome }}, RB / TE grades ${{ steps.rbte.outcome }}, QB grades ${{ steps.qb.outcome }}, best two seasons ${{ steps.b2s.outcome }}, Year 2–3 odds ${{ steps.y2.outcome }}); what worked was saved."
           exit 1

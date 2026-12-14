@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: write
+  actions: write   # (Dec 14) to start Prospect Models (wr-model.yml) after a build; see the last step
 
 concurrency:
   group: predraft
@@ -48,21 +49,14 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/predraft/build.py
 
-      - name: Re-grade the WR Prospect Model on the new dataset
-        if: github.event_name == 'schedule' || inputs.mode == 'build'
-        run: python scripts/predraft/wr_model.py
-
-      - name: Re-grade the RB and TE Prospect Models on the new dataset
-        if: github.event_name == 'schedule' || inputs.mode == 'build'
-        continue-on-error: true
-        run: python scripts/predraft/rbte_model.py
-
-      - name: Re-grade the QB Prospect Model
-        if: github.event_name == 'schedule' || inputs.mode == 'build'
-        continue-on-error: true
-        run: python scripts/predraft/qb_model.py
-
+      # (Dec 14, Gemini Prospects audit) This job used to re-grade the four models itself, without the best-two projection
+      # (data/predraft-b2s.json), with no report when the RB / TE or QB grade failed, and its new grade files left Prospect
+      # Models nothing to change, so the Year 2–3 odds (rookie-y2.json, which read the pre-draft odds) were not rebuilt
+      # either. Now it only builds the dataset, and the last step starts Prospect Models, which grades all four, projects
+      # the best two seasons, rebuilds the Year 2–3 odds when a grade moved and reports any step that failed. If that
+      # start fails, its daily run (12:41 UTC) does the same work later that day.
       - name: Commit outputs
+        id: commit
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -80,3 +74,12 @@ jobs:
             if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
             sleep $((i * 15))
           done
+          echo "pushed=1" >> "$GITHUB_OUTPUT"
+
+      # A push made with the workflow token starts no workflow, so the new dataset is handed to Prospect Models here
+      # (a workflow_dispatch made with that token does start one)
+      - name: Re-grade the Prospect Models on the new dataset (starts Prospect Models)
+        if: steps.commit.outputs.pushed == '1' && (github.event_name == 'schedule' || inputs.mode == 'build')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run wr-model.yml --repo "${{ github.repository }}" --ref main
