@@ -748,9 +748,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     local stylesheet's fonts fit, so the test also runs with text 0.8 px wider a letter).
   - Ghost cells (owner, Dec 14: "do number 2", keep both numbers and label them): a cell's bar is the pick's history
     (past rookies taken in that range of picks, data/pick-odds.json) and read as the ghost player's odds (Drew
-    Mestemaker's ghost at 1.04 read 83%, picks 1-4's hit rate, against his own 39%). The bar now says whose number it is
-    ("picks 1–4: 83%"; "#1–4" on 15+ team boards, "lottery avg" / "draw avg" on averaged lottery slots), the ghost's line
-    and the phone card carry his own model odds, and the tooltip names both.
+    Mestemaker's ghost at 1.04 read 83%, picks 1-4's hit rate, against his own 39%). The bar keeps the cell's full
+    width and a line under it says whose number it is ("picks 1–4: 83%"; "#1–4" on 15+ team boards, "lottery avg" /
+    "draw avg" on averaged lottery slots; owner: "don't compress the hit rate bar"); New look cells are 4.75rem tall
+    (were 4.3) to hold that line. The ghost's line and the phone card carry his own model odds, and the tooltip names
+    both.
   - Tests: tests/site/check_draft_board.mjs (28 checks; 7 fail on the board before the fixes, and the two ghost-cell
     checks also fail on 34dd18e), a Site checks step.
 - **League tab audit fixes (Dec 14, Gemini's League review and its re-check).**

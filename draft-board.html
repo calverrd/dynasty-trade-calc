@@ -61,7 +61,7 @@
     html.nl #rail [data-opt] { min-height: 44px; padding: 0 12px; border-radius: 12px; font-size: 12px; }
     html.nl #rail [data-star] { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; border-radius: 12px; font-size: 18px; }
     html.nl #rail [data-find] { padding-top: 2px; padding-bottom: 2px; }
-    html.nl #board td > div[data-hl] { height: 4.3rem; }
+    html.nl #board td > div[data-hl] { height: 4.75rem; }   /* (Dec 14) 4.3rem + the pick-odds label's own line under the bar */
     /* newlook.css sets number leaves to 0.95em of their parent, which blew the rail's 9-11px numbers up to ~15px */
     html.nl .num.text-\[9px\], html.nl .num.text-\[10px\] { font-size: 10px; }
     html.nl .num.text-\[11px\] { font-size: 11px; }
@@ -92,9 +92,10 @@
     html.nl.dark .db-hit { color: #f3f5f7; }
     html.nl .db-hit small { font: 600 10px 'Inter', system-ui, sans-serif; color: #697480; }
     html.nl.dark .db-hit small { color: #98a3af; }
-    html.nl .db-cellbar { display: flex; align-items: center; gap: 3px; margin-top: 3px; }
+    /* (Dec 14, owner) the hit-rate bar keeps the cell's full width; its label ("picks 1–4: 83%") sits on its own line below */
+    html.nl .db-cellbar { display: flex; margin-top: 3px; }
     html.nl .db-cellbar > .db-esb { flex: 1; min-width: 0; }
-    html.nl .db-cellbar > span { flex: none; font: 700 9px 'JetBrains Mono', ui-monospace, monospace; }
+    html.nl .db-celllbl { display: block; margin-top: 1px; font: 700 9px/1.15 'JetBrains Mono', ui-monospace, monospace; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     html.nl #dbNlKey { margin: 0 2px 8px; font-size: 12px; color: #4b5563; }
     html.nl.dark #dbNlKey { color: #b6bfca; }
     html.nl #dbNlKey summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; cursor: pointer; list-style: none; }
@@ -257,7 +258,7 @@
     // (Dec 14, owner) a cell's bar is the pick's history (past rookies taken in that range of picks), not the ghost
     // player's: label it with its range, and put the ghost's own model odds on his line, so the two never read as one
     // number (Drew Mestemaker's ghost at 1.04 read "83%", picks 1-4's hit rate, against his own 39%)
-    // short: the 6.25rem cells of 15+ team boards, where "picks 13–18" leaves no room for the bar ("#13–18", as the
+    // short: the 6.25rem cells of 15+ team boards, where "picks 13–18: 33%" doesn't fit on its line ("#13–18", as the
     // tooltip's "(#14)")
     function oddsRange(no, short) { const T = CTX.pk && CTX.pk.odds; const r = T && T.find(x => no >= x[0] && no <= x[1]), w = short ? '#' : 'picks ';
       return !r ? 'this pick' : r[1] >= 999 ? `${w}${r[0]}+` : r[0] === r[1] ? `${short ? '#' : 'pick '}${r[0]}` : `${w}${r[0]}–${r[1]}`; }
@@ -833,7 +834,7 @@
           const sx = STT[c.no];
           const vPill = sx && !p ? `<span class="lg-heat num px-1 rounded text-[9px] font-bold"${heatStyle(heat(sx.v))} title="${sx.avg ? 'Average over where the lottery can send this pick' : 'Value of this slot'} (${esc(VALUE_LABEL || 'value')})">${sx.avg ? '~' : ''}${fmtK(sx.v)}</span>` : '';
           cells.push(`<td class="p-0.5 align-top"><div data-hl="${c.owner}" ${found ? 'data-found="1"' : ''} title="${esc(title)}" class="${W} h-[3.4rem] cursor-pointer transition-opacity rounded px-1.5 py-1 text-[11px] leading-tight overflow-hidden ${base} ${hlCls} ${onClock ? 'on-clock' : ''} ${found ? 'find-hit' : ''}">
-            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-500 dark:text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? (NLON() ? (sx.odds ? `<div class="db-cellbar" data-pkodds>${esbNl(sx.odds, true)}<span>${pickOddsLbl(c.no, sx, M.N > 14)}: ${hitOf(sx.odds)}%</span></div>` : '') : esbBar(sx.odds)) : ''}</div></td>`);
+            <div class="flex items-center gap-1"><span class="text-[9px] text-slate-500 dark:text-slate-400 num">${c.label}</span>${vPill}<span class="ml-auto"></span>${badge}</div>${inner}${sx && !p ? (NLON() ? (sx.odds ? `<div data-pkodds><div class="db-cellbar">${esbNl(sx.odds, true)}</div><span class="db-celllbl">${pickOddsLbl(c.no, sx, M.N > 14)}: ${hitOf(sx.odds)}%</span></div>` : '') : esbBar(sx.odds)) : ''}</div></td>`);
         }
         return `<tr><td class="rd-col bg-white dark:bg-slate-900 pr-1.5 pl-1 text-[11px] font-semibold text-slate-500 align-middle whitespace-nowrap">Rd ${row.r}${M.type === 'snake' ? (row.fwd ? ' →' : ' ←') : ''}</td>${cells.join('')}</tr>`;
       }).join('');

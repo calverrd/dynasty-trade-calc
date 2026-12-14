@@ -195,12 +195,18 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
     const lbl = no => { const r = CTX.pk.odds.find(x => no >= x[0] && no <= x[1]); return r[1] >= 999 ? 'picks ' + r[0] + '+' : r[0] === r[1] ? 'pick ' + r[0] : 'picks ' + r[0] + '–' + r[1]; };
     M.rows.forEach(r => r.cells.forEach(c => { if (!c || c.made || !G.g[c.no] || G.g[c.no].hit == null) return; const e = G.g[c.no];
       const el = [...document.querySelectorAll('#board td > div[data-hl]')].find(d => d.title.startsWith(c.label + ' (#' + c.no + ')'));
-      const od = oddsAt(c.no), gho = el && el.querySelector('[data-ghodds]'), pko = el && el.querySelector('[data-pkodds] > span'), bar = el && el.querySelector('[data-pkodds] > .db-esb');
-      out.push({ no: c.no, name: e.name, hit: e.hit, gh: gho && gho.textContent, pk: pko && pko.textContent, want: od ? lbl(c.no) + ': ' + od[0] + '%' : null, bar: bar ? Math.round(bar.getBoundingClientRect().width) : null }); }));
+      const od = oddsAt(c.no), gho = el && el.querySelector('[data-ghodds]'), pko = el && el.querySelector('[data-pkodds] .db-celllbl'), bar = el && el.querySelector('[data-pkodds] .db-esb');
+      // the bar keeps the cell's full width (owner, Dec 14) and its label sits below it, inside the cell
+      const cw = el ? el.clientWidth - parseFloat(getComputedStyle(el).paddingLeft) - parseFloat(getComputedStyle(el).paddingRight) : 0;
+      const below = bar && pko ? pko.getBoundingClientRect().top >= bar.getBoundingClientRect().bottom - 0.5 : false;
+      const inside = el && pko ? pko.getBoundingClientRect().bottom <= el.getBoundingClientRect().bottom + 0.5 && pko.scrollWidth <= pko.clientWidth + 1 : false;
+      out.push({ no: c.no, name: e.name, hit: e.hit, gh: gho && gho.textContent, pk: pko && pko.textContent, want: od ? lbl(c.no) + ': ' + od[0] + '%' : null,
+        full: bar && cw ? Math.round(bar.getBoundingClientRect().width) >= Math.floor(cw) - 1 : false, below, inside }); }));
     return out; })()`);
   const mest = gc.find(x => x.name === 'Drew Mestemaker');
-  ok(`ghost cells: each shows the ghost's own odds on his line and the pick's history on the labeled bar (${mest ? `${mest.name} at #${mest.no}: his ${mest.gh}, bar "${mest.pk}"` : 'no Mestemaker cell'})`,
-    gc.length > 20 && gc.every(x => x.gh === x.hit + '%' && x.pk === x.want && x.bar >= 12), JSON.stringify(gc.filter(x => !(x.gh === x.hit + '%' && x.pk === x.want && x.bar >= 12)).slice(0, 3)));
+  const cellOk = x => x.gh === x.hit + '%' && x.pk === x.want && x.full && x.below && x.inside;
+  ok(`ghost cells: each shows the ghost's own odds on his line, the pick's hit-rate bar at full width and its label below it, inside the cell (${mest ? `${mest.name} at #${mest.no}: his ${mest.gh}, bar "${mest.pk}"` : 'no Mestemaker cell'})`,
+    gc.length > 20 && gc.every(cellOk), JSON.stringify(gc.filter(x => !cellOk(x)).slice(0, 3)));
   ok('ghost cells negative control: on some cells the two numbers differ (the case the labels are for)', gc.some(x => x.want && !x.want.endsWith(': ' + x.hit + '%')), JSON.stringify(gc.slice(0, 2)));
 
   // 7. a live league draft
