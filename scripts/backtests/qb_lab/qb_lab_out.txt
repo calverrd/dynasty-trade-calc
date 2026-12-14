@@ -1,0 +1,48 @@
+POPULATION 150 settled drafted QBs, classes 2011-2023 (13 classes); 20+ hits 30, 16+ hits 38
+SNAPSHOT data/predraft-qb.json qb-v1 2026-12-14; college files: /home/claude/rbrepo/.cache/cfb (cached, nothing downloaded)
+
+  play-by-play 2013: only 29 sacks marked; sacks estimated
+  play-by-play 2013: only 29 sacks marked; sacks estimated
+  play-by-play 2013: only 29 sacks marked; sacks estimated
+SELF-CHECK 1 final-season share = qb_model.carry_share for every QB: max diff 0.00e+00, same missing QBs True (8 missing)
+   (info) carry_share against the file's cs (data/qb-cs.csv history): 132 of 142 within 0.05 pts
+SELF-CHECK 3 final season 2013 (sacks not marked): 13 QBs (Blake Bortles, Johnny Manziel, Teddy Bridgewater, Derek Carr, Logan Thomas, Tom Savage...); sack rate / ANY/A missing for all: True
+SELF-CHECK 2 spread and coverage:
+   C1a best-season rushing share (replaces final)         142 of 150 non-missing, 142 distinct values
+   C1b career rushing share (replaces final)              142 of 150 non-missing, 142 distinct values
+   C2a log(career pass attempts)                          149 of 150 non-missing, 140 distinct values
+   C2b college games with 15+ attempts                    149 of 150 non-missing, 42 distinct values
+   C2c 6+-game seasons                                    149 of 150 non-missing, 5 distinct values
+   C3a final-season sack rate                             129 of 150 non-missing, 127 distinct values
+   C3b final-season yards / attempt                       142 of 150 non-missing, 142 distinct values
+   C3c final-season adj. net yards / attempt              129 of 150 non-missing, 129 distinct values
+   C3d final-season TD rate                               142 of 150 non-missing, 139 distinct values
+   C3e final-season INT rate                              142 of 150 non-missing, 136 distinct values
+   C4a age at draft                                       150 of 150 non-missing, 6 distinct values
+   C4b early declare (3 or fewer seasons or age < 21.5)   150 of 150 non-missing, 2 distinct values
+   C5a height (Combine)                                   139 of 150 non-missing, 10 distinct values
+   C5b weight (Combine)                                   139 of 150 non-missing, 38 distinct values
+   C5c weight under 210 (Combine)                         139 of 150 non-missing, 2 distinct values
+
+SELF-CHECK 4 baseline (log pick + carry_share's final share): 20+ log loss 0.3296 (0.3296), 16+ 0.3407 (0.3407)
+baseline AUC all 0.867, Round 1 0.792 (41 QBs), top 27 0.612
+
+C1a best-season rushing share (replaces final)         n 142 | 20+ LL 0.3328 change +0.0032 (90% -0.0146 to +0.0175; beats base in 33.9%) | AUC all 0.873 Rd1 0.734 top27 0.474 | 16+ change +0.0121 | beats 100.0% of shuffles | fail
+C1b career rushing share (replaces final)              n 142 | 20+ LL 0.3399 change +0.0103 (90% -0.0086 to +0.0258; beats base in 16.4%) | AUC all 0.863 Rd1 0.742 top27 0.500 | 16+ change +0.0193 | beats  97.0% of shuffles | fail
+C2a log(career pass attempts)                          n 149 | 20+ LL 0.3350 change +0.0054 (90% -0.0046 to +0.0210; beats base in 34.3%) | AUC all 0.869 Rd1 0.763 top27 0.605 | 16+ change +0.0022 | beats  26.0% of shuffles | fail
+C2b college games with 15+ attempts                    n 149 | 20+ LL 0.3283 change -0.0013 (90% -0.0068 to +0.0048; beats base in 63.6%) | AUC all 0.873 Rd1 0.773 top27 0.586 | 16+ change -0.0006 | beats  83.5% of shuffles | fail
+C2c 6+-game seasons                                    n 149 | 20+ LL 0.3279 change -0.0017 (90% -0.0066 to +0.0034; beats base in 69.9%) | AUC all 0.873 Rd1 0.768 top27 0.559 | 16+ change -0.0023 | beats  80.5% of shuffles | fail
+C3a final-season sack rate                             n 129 | 20+ LL 0.3302 change +0.0006 (90% -0.0050 to +0.0069; beats base in 45.3%) | AUC all 0.871 Rd1 0.766 top27 0.539 | 16+ change +0.0049 | beats  71.0% of shuffles | fail
+C3b final-season yards / attempt                       n 142 | 20+ LL 0.3361 change +0.0065 (90% -0.0039 to +0.0179; beats base in 15.6%) | AUC all 0.861 Rd1 0.763 top27 0.566 | 16+ change +0.0128 | beats  13.5% of shuffles | fail
+C3c final-season adj. net yards / attempt              n 129 | 20+ LL 0.3294 change -0.0002 (90% -0.0197 to +0.0222; beats base in 50.6%) | AUC all 0.869 Rd1 0.763 top27 0.599 | 16+ change +0.0142 | beats  78.5% of shuffles | fail
+C3d final-season TD rate                               n 142 | 20+ LL 0.3227 change -0.0069 (90% -0.0282 to +0.0154; beats base in 67.1%) | AUC all 0.866 Rd1 0.806 top27 0.658 | 16+ change +0.0094 | beats  94.5% of shuffles | fail
+C3e final-season INT rate                              n 142 | 20+ LL 0.3256 change -0.0040 (90% -0.0215 to +0.0178; beats base in 65.1%) | AUC all 0.875 Rd1 0.780 top27 0.625 | 16+ change +0.0063 | beats  93.0% of shuffles | fail
+C4a age at draft                                       n 150 | 20+ LL 0.3337 change +0.0041 (90% +0.0020 to +0.0065; beats base in  0.0%) | AUC all 0.863 Rd1 0.761 top27 0.546 | 16+ change +0.0062 | beats  52.5% of shuffles | fail
+C4b early declare (3 or fewer seasons or age < 21.5)   n 150 | 20+ LL 0.3349 change +0.0053 (90% +0.0018 to +0.0095; beats base in  0.1%) | AUC all 0.860 Rd1 0.761 top27 0.559 | 16+ change +0.0059 | beats  32.0% of shuffles | fail
+C5a height (Combine)                                   n 139 | 20+ LL 0.3329 change +0.0033 (90% -0.0026 to +0.0106; beats base in 23.1%) | AUC all 0.872 Rd1 0.766 top27 0.546 | 16+ change +0.0006 | beats  44.5% of shuffles | fail
+C5b weight (Combine)                                   n 139 | 20+ LL 0.3317 change +0.0021 (90% +0.0004 to +0.0040; beats base in  1.9%) | AUC all 0.865 Rd1 0.775 top27 0.572 | 16+ change +0.0024 | beats  62.5% of shuffles | fail
+C5c weight under 210 (Combine)                         n 139 | 20+ LL 0.3401 change +0.0105 (90% -0.0006 to +0.0252; beats base in  7.6%) | AUC all 0.849 Rd1 0.785 top27 0.592 | 16+ change +0.0070 | beats  36.5% of shuffles | fail
+
+PASS RULE (PLAN.md): 90% range below 0, Round 1 AUC above 0.792, beats 95% of 200 within-class shuffles.
+Passed: 0 of 15: none
+Note: for C1 (a replacement for the real share) the shuffle floor is trivially beaten; rules 1 and 2 decide C1.

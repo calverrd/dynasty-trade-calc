@@ -612,6 +612,19 @@ different filter, and it silently looks like a worse model rather than a wrong t
     - Then the tiers (R30): write down what Blue Chip should mean at QB (a higher 20+ rate, or the floor it shows
       today), and set the lines from that, the R16 way. R50 (the QB type cuts) uses the same rushing share, so it runs
       in the same window.
+    - Dec 14, the same day: Gemini ran (a) and the other inputs already in data/predraft-qb.json, leave one class out
+      (reproduced here, scripts/backtests/qb_lab/verify_gemini.py): rushing x pick in three forms, pick-curve
+      reshapes, QB class rank, a capped share and C 0.1 / 1 / 3 all fail; the top-27 rushing gap above comes from
+      picking that group by the model's own odds (a later pick only clears 40% with a high rushing share).
+    - Lab (scripts/backtests/qb_lab/: plan committed in 13981e1 before any run, then qb_lab.py and README.md): (b)-(e)
+      plus size, 15 candidates on the 150 QBs: none passes (90% class range of the 20+ log-loss change below 0, Round 1
+      AUC up, beats 95% of 200 within-class shuffles). Best-season and career rushing are worse than the final season;
+      experience, sack rate and passing efficiency are inside the noise; age at draft, early declare and weight are worse.
+      Closest, final-season TD rate (Round 1 AUC 0.792 -> 0.806, beats 94.5% of shuffles; range -0.028 to +0.015, 16+
+      worse) is the near miss chance gives among 15; the 2024 class, once its Year 3 finishes, is its only fair check.
+    - So the January QB work is the tiers (R30): its starting point is TE's 50 / 25 / 10 cuts on the QB odds (Gemini's
+      proposal, reproduced: 24 / 14 / 32 / 80 QBs, 71% / 43% / 9% / 5% with a 20+ season in Years 1-3, the top tier
+      ahead of the second in 96% of resamples against 48% today). The owner decides; nothing changes before January.
     - Where I'd look hardest: 27 QBs at the top, so the cut variants and the rushing split above are hypotheses graded
       on the players that suggested them; missing rushing shares are filled with the fold median (Wentz and Lance, both
       in Cornerstone); the 2023 class's Year 3 only just finished.
