@@ -1,43 +1,51 @@
-// Self-test of the Prospects page (prospects.html, the hub's Prospects tab), from Gemini's Prospects audit (Dec 14).
-// Headless Chromium on the repo's own data files, no network. What it checks (CLAUDE.md rule 4: every filter, sort and
-// fix non-empty, with failures injected):
+// Self-test of the Prospects page (prospects.html, the hub's Prospects tab), from Gemini's Prospects audit and its reviews
+// (Dec 14). Headless Chromium on the repo's own data files and tests/site/fixtures/postdraft/, no network. What it checks
+// (CLAUDE.md rule 4: every filter, sort and fix non-empty, with failures injected):
 //   1. the page's odds formula against every row the model files scored with their full fit (fit and projected rows),
 //      all four positions, and the best-two formula against every projected row of predraft-b2s.json; TE on both file
-//      formats (with each fit's own scaling in calib, from Dec 14, and the older offsets): the disk file, and either the
-//      scaled fixture (tests/site/fixtures/predraft-te-scaled.json) or the disk file with its scaling taken out
+//      formats (the disk file, which must carry each fit's own scaling, and the same file with it taken out), with the
+//      format each run has read by the test itself, not by the page's pmTeScaled
 //   2. WR 14+ odds never above 12+ (and the cap changes at least one value), TE 17+ never above 12+, a missing TE yard
-//      share imputed and a TE over 258 lb rescaled on the scaled format
-//   3. the model-shape guard: every file on disk passes; a WR file with its inputs reordered (injected) keeps the file's
-//      own odds at the board slot but recalculates nothing and says why; a best-two input the page doesn't build gives none
-//   4. filters (each position, each tier and Pending, each QB type, the search with an apostrophe), every sort, and Show
-//      more (50 at 1280, 25 at 390, back to the first page on any filter or sort change)
+//      share filled and a TE over 258 lb rescaled on the scaled format; each file's last finished season against the
+//      builders' rule on the day the file was built
+//   3. the model-shape guard on all four files at once (injected: WR inputs reordered, RB intercept gone, QB fill gone,
+//      TE cut renamed): each keeps its own odds at the board slot, recalculates nothing and says why, a Pending prospect
+//      keeps the Pending reason, and a WR edit doesn't move the other WRs; a best-two input the page doesn't build gives none
+//   4. filters (each position, each tier and Pending, each QB type, the search with an apostrophe), every sort over the
+//      whole list, and Show more (50 at 1280, 25 at 390, back to the first page on a position, tier, QB type, search or
+//      sort change), all read from the table and checked against the page's own list on every read
 //   5. the pick editor: an edited pick recalculates with the formula, Escape undoes it, the single-row reset and Reset
-//      all put the file's odds back, and a WR edited onto another WR's slot ranks just after him (no two WRs share a rank)
+//      all put the file's odds back; WR class ranks: the file's with no edit, and with one (up, down, a Pending WR given
+//      a pick) every WR's place as the class now stands, 1..n with no repeats or gaps, only the moved ones recalculated
 //   6. edits saved per class ({ season, picks }): kept across a reload, a flat object from before Dec 14 read as the 2027
 //      class, an object for another class ignored (injected)
 //   7. injected states: a draft file for this class (with a board nickname) puts real picks in and hides the editor; a
-//      draft file for last year's class is ignored; a 404 model file names the positions that loaded, without errors
-//   8. the counts wait for the model files (the board players this list doesn't carry are added from them); the tier
-//      record counts match the hub's own (two implementations of the same rule)
+//      draft file for last year's class is ignored; a 404 model file names the positions that loaded, without errors;
+//      after the draft with the builders' own post-draft files: the board-added players stay, every pick lands with the
+//      file's odds (the nickname's too), the undrafted say "Not drafted"; a board file that doesn't load falls back
+//   8. the counts wait for the model files (the WR file held until the test releases it); the tier record counts match
+//      the hub's own (two implementations of the same rule)
 //   9. phones (390): cards, 25 a page, nothing scrolls sideways, the single-row reset is a 44 px target, the tier
 //      record's mark buttons switch the table
-//  10. the hub: every prospect on the page opens a player card (Pending ones too: Gemini found 160 that didn't), one of
-//      them by a real click inside the embedded page; the card's board line finds the board's nickname; the hub's and
-//      the page's nickname lists match scripts/predraft/sync_boards.py ALIAS
+//  10. the hub: every prospect on the page opens a player card (Pending ones too), one of them by the button's own click
+//      inside the embedded page; with no class sent, an older player's card wins over a same-name prospect (injected);
+//      the card's board line finds every board nickname; the hub's and the page's nickname lists match
+//      scripts/predraft/sync_boards.py ALIAS (read by Python from the module itself)
 //  11. the page writes nothing to localStorage but its edits and sub-tab; no page errors on any load
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<tailwind css>] node tests/site/check_prospects.mjs [repo root]
-import http from 'http'; import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
 import { buildLeague } from './fixture.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8796);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const { nnDraft } = await import(pathToFileURL(path.join(ROOT, 'scripts/update-ktc.mjs')).href);   // the draft file's own name key
 const PAGE_HOOK = '    function render() {', HUB_HOOK = '    function all() {';
-let OVR = {};   // path -> body (string) or 404, per load
+let OVR = {};   // path -> body (string), 404, or 'hold' (answered when release() is called), per load
+const HELD = [], release = () => { while (HELD.length) HELD.shift()(); };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
   if (OVR[u] === 404) { r.writeHead(404); r.end(); return; }
-  if (OVR[u] && OVR[u].delay && !q.__late) { const d = OVR[u].delay; delete OVR[u]; q.__late = 1; setTimeout(() => srv.emit('request', q, r), d); return; }
+  if (OVR[u] === 'hold') { delete OVR[u]; HELD.push(() => srv.emit('request', q, r)); return; }   // (Dec 14, Gemini) no wall-clock delay
   const type = u.endsWith('.html') ? 'text/html' : u.endsWith('.json') ? 'application/json' : u.endsWith('.css') ? 'text/css' : 'text/javascript';
   if (typeof OVR[u] === 'string') { r.writeHead(200, { 'content-type': type }); r.end(OVR[u]); return; }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
@@ -81,12 +89,15 @@ const SEASON = disk('data/predraft-wr.json').current.season;
   const tePath = 'data/predraft-te.json', teDisk = disk(tePath);
   const scaled = M => ['safe', 'up'].every(k => M.calib && M.calib[k] && Array.isArray(M.calib[k].mu));
   const strip = d => { const c = JSON.parse(JSON.stringify(d)); ['safe', 'up'].forEach(k => { delete c.model.calib[k].mu; delete c.model.calib[k].sd; delete c.model.calib[k].impute; }); return c; };
-  const alt = scaled(teDisk.model) ? strip(teDisk) : disk('tests/site/fixtures/predraft-te-scaled.json');
-  const runs = [['disk', {}], [scaled(teDisk.model) ? 'TE without its scaling (older format)' : 'TE scaled fixture', { '/data/predraft-te.json': JSON.stringify(alt) }]];
-  for (const [lbl, ovr] of runs) {
+  // (Dec 14, Gemini's v2.1 review) which TE format each run has is the test's own reading of the file (scaled), not the
+  // page's pmTeScaled: a page that misread a scaled file would otherwise widen its own tolerance and skip its own checks.
+  // Since the Dec 14 regrade the file on disk is scaled; the older format is the same file with the scaling taken out.
+  ok("the TE file on disk carries each fit's own scaling (rbte_model.py since Dec 14)", scaled(teDisk.model));
+  const runs = [['disk', {}, scaled(teDisk.model)], ['TE without its scaling (older format)', { '/data/predraft-te.json': JSON.stringify(strip(teDisk)) }, false]];
+  for (const [lbl, ovr, expect] of runs) {
     const { ctx, J } = await openPage({ ovr, label: `formulas ${lbl}` });
     const R = await J(`(() => { const out = {};
-      ['WR', 'RB', 'TE', 'QB'].forEach(pos => { const P = PM[pos]; if (!P) return; const [hk, sk] = HEADKEY(pos), sc = pos === 'TE' ? pmTeScaled(P.d.model) : null;
+      ['WR', 'RB', 'TE', 'QB'].forEach(pos => { const P = PM[pos]; if (!P) return; const [hk, sk] = HEADKEY(pos), sc = pos === 'TE' ? ${expect} : null;
         let n = 0, dh = 0, ds = 0, ns = 0; const miss = [], worst = [];
         P.rows.filter(r => (r.st === 'fit' || r.st === 'proj') && r[hk] != null).forEach(r => {
           if (pos === 'TE' && !sc && r.wt > 258) return;   // the older format can't rescale these (by design)
@@ -94,17 +105,20 @@ const SEASON = disk('data/predraft-wr.json').current.season;
           n++; const a = Math.abs(o[0] - r[hk]); if (a > dh) { dh = a; worst[0] = r.n; }
           if (pos === 'TE' && !sc && r.ms == null) { if (o[1] != null) miss.push(r.n + ' (17+ with no yard share)'); return; }   // the older format has no fill for a missing yard share (by design)
           if (r[sk] != null) { ns++; const b = o[1] == null || !Number.isFinite(o[1]) ? 99 : Math.abs(o[1] - r[sk]); if (b > ds) { ds = b; worst[1] = r.n; } } });
-        out[pos] = { n, dh, ds, ns, miss, worst, bad: P.bad, scaled: sc, lcs: P.lcs, fileLcs: P.d.lcs == null ? null : P.d.lcs }; });
+        out[pos] = { n, dh, ds, ns, miss, worst, bad: P.bad, scaled: sc, pageScaled: pos === 'TE' ? pmTeScaled(P.d.model) : null, lcs: P.lcs, fileLcs: P.d.lcs == null ? null : P.d.lcs, built: String(P.d.version || '').split(' ')[1] || '' }; });
       return out; })()`);
-    const TOL = { WR: 0.11, RB: 0.11, QB: 0.11, TE: R.TE && R.TE.scaled ? 0.11 : 0.25 };
+    const TOL = { WR: 0.11, RB: 0.11, QB: 0.11, TE: expect ? 0.11 : 0.25 };
+    if (R.TE) ok(`${lbl}: the page reads the TE file as ${expect ? 'scaled' : 'the older format'}`, R.TE.pageScaled === expect);
     for (const pos of ['WR', 'RB', 'TE', 'QB']) {
       const x = R[pos];
       if (!x) { ok(`${lbl}: ${pos} model loaded`, false); continue; }
       ok(`${lbl}: ${pos} file passes the shape guard`, !x.bad, x.bad);
       ok(`${lbl}: ${pos} formula = the file's odds on ${x.n} rows (second mark ${x.ns})${pos === 'TE' ? (x.scaled ? ', fits\' own scaling' : ', older offsets') : ''}; max ${x.dh.toFixed(2)} / ${x.ds.toFixed(2)}`,
         x.n >= 10 && x.ns >= 10 && x.dh <= TOL[pos] && x.ds <= TOL[pos] && !x.miss.length, `max ${x.dh.toFixed(2)} / ${x.ds.toFixed(2)} (tol ${TOL[pos]}; ${x.worst.join(', ')}); no odds: ${x.miss.slice(0, 4).join(', ')}`);
-      const now = new Date(), lcs = now.getFullYear() - (now.getMonth() >= 2 ? 1 : 2);   // the builders' rule (last finished NFL season)
-      if (lbl === 'disk') ok(`${pos} last finished season ${x.lcs} (${x.fileLcs != null ? 'stamped in the file' : 'read from the rows'})`, x.lcs === lcs && (x.fileLcs == null || x.fileLcs === x.lcs), `expected ${lcs}`);
+      // (Dec 14, Gemini) the builders' rule (last finished NFL season: the year before from March 1) on the day the file
+      // was built (its version date), so the morning between March 1 and that day's 12:41 regrade isn't red
+      const bd0 = /^\d{4}-\d{2}-\d{2}$/.test(x.built) ? new Date(x.built + 'T12:00:00Z') : new Date(), lcs = bd0.getUTCFullYear() - (bd0.getUTCMonth() >= 2 ? 1 : 2);
+      if (lbl === 'disk') ok(`${pos} last finished season ${x.lcs} (${x.fileLcs != null ? 'stamped in the file' : 'read from the rows'}; built ${x.built})`, x.lcs === lcs && (x.fileLcs == null || x.fileLcs === x.lcs), `expected ${lcs}`);
     }
     if (lbl === 'disk') {
       // 2. WR cap: no 14+ above 12+ anywhere in the class-rank range, and the cap does something
@@ -123,7 +137,7 @@ const SEASON = disk('data/predraft-wr.json').current.season;
       const B2bad = await J(`(() => { const c = B2.WR.cols.slice(), r = Object.values(PM.WR.cur).find(x => x.st === 'proj' && x.bd); B2.WR.cols = c.slice(0, -1).concat('zz'); const v = b2Calc('WR', r, r.bd, r.rk); B2.WR.cols = c; return { v, back: b2Calc('WR', r, r.bd, r.rk) }; })()`);
       ok('best two: an input the page does not build gives no number (injected), and the real columns give one', B2bad.v === null && B2bad.back != null);
     }
-    if (R.TE && R.TE.scaled) {   // on whichever run has the scaled format (the fixture before Dec 14's regrade, the disk file after)
+    if (expect) {   // the scaled format's checks, on the run the test knows is scaled
       // the scaled format's two new abilities: a missing yard share is filled, a TE over 258 lb is rescaled
       const T = await J(`(() => { const P = PM.TE, rows = P.rows.filter(r => (r.st === 'fit' || r.st === 'proj') && r.p2 != null && (r.ep || r.pk));
         const noMs = rows.filter(r => r.ms == null).map(r => { const o = pmOdds('TE', r, r.st === 'proj' ? r.bd : r.pk); return o && Number.isFinite(o[1]) ? Math.abs(o[1] - r.p2) : 99; });
@@ -136,25 +150,37 @@ const SEASON = disk('data/predraft-wr.json').current.season;
     }
     await ctx.close();
   }
-  // the shape guard, injected: the WR file's inputs reordered
-  const wr = disk('data/predraft-wr.json'); wr.model.cols = [wr.model.cols[0], wr.model.cols[2], wr.model.cols[1]];
-  const { ctx, J, ev } = await openPage({ ovr: { '/data/predraft-wr.json': JSON.stringify(wr) }, label: 'shape guard' });
-  const G = await J(`(() => { const p = D.pros.find(x => x.pos === 'WR' && x.dcSrc === 'proj' && x.hit != null); const fileOdds = p.hit === p.r.p14;
-    OV[okey(p)] = p.dcPick + 7; recompute(); const after = { hit: p.hit, why: p.why }; delete OV[okey(p)]; recompute();
-    return { bad: PM.WR.bad, fileOdds, after }; })()`);
-  ok('shape guard (WR inputs reordered, injected): the file is flagged, the board-slot odds are the file\'s own', !!G.bad && G.fileOdds, JSON.stringify(G).slice(0, 160));
-  ok('shape guard: an edited pick is not recalculated, and the reason says why', G.after.hit == null && /changed/.test(G.after.why), G.after.why);
+  // the shape guard, injected on all four files at once (Dec 14, Gemini's v2.1 review: only WR had been tried):
+  // WR inputs reordered, RB intercept gone, QB fill for a missing carry share gone, TE 12+ cut renamed (258 -> 250 lb)
+  const bad = { wr: d => { d.model.cols = [d.model.cols[0], d.model.cols[2], d.model.cols[1]]; }, rb: d => { d.model.intercept = null; },
+    qb: d => { delete d.model.impute; }, te: d => { d.model.calib.safe.cols = ['log_pick', 'lbs_over_250']; } };
+  const ovrBad = Object.fromEntries(Object.entries(bad).map(([k, f]) => { const d = disk(`data/predraft-${k}.json`); f(d); return [`/data/predraft-${k}.json`, JSON.stringify(d)]; }));
+  const { ctx, J } = await openPage({ ovr: ovrBad, label: 'shape guard' });
+  const G = await J(`(() => { const out = {}; const [W1, W2] = D.pros.filter(x => x.pos === 'WR' && x.dcSrc === 'proj' && x.hit != null);
+    ['WR', 'RB', 'TE', 'QB'].forEach(pos => { const [hk] = HEADKEY(pos), p = D.pros.find(x => x.pos === pos && x.dcSrc === 'proj' && x.hit != null), q = D.pros.find(x => x.pos === pos && x.dcSrc === 'out');
+      const o = { bad: PM[pos].bad, fileOdds: !!p && p.hit === p.r[hk], pending: q ? q.why : 'none' };
+      if (p) { OV[okey(p)] = p.dcPick + 7; recompute(); o.after = { hit: p.hit, why: p.why }; if (pos === 'WR') o.otherWR = W2 && W2 !== p ? W2.hit === W2.r.p14 && W2.dcRank === W2.r.rk : 'n/a'; delete OV[okey(p)]; recompute(); }
+      out[pos] = o; }); return out; })()`);
+  for (const pos of ['WR', 'RB', 'TE', 'QB']) {
+    const x = G[pos];
+    ok(`shape guard (${pos} file broken, injected): flagged (${x.bad}), the board-slot odds are the file's own`, !!x.bad && x.fileOdds, JSON.stringify(x).slice(0, 160));
+    ok(`shape guard ${pos}: an edited pick is not recalculated and says why; a Pending prospect keeps the Pending reason`, x.after && x.after.hit == null && /changed/.test(x.after.why) && /^Pending/.test(x.pending), JSON.stringify([x.after, x.pending]).slice(0, 200));
+  }
+  ok('shape guard WR: an edit leaves the other WRs on the file\'s ranks and odds (no ripple on a broken file)', G.WR.otherWR === true, String(G.WR.otherWR));
   await ctx.close();
 }
 
-// ================================================================ 8. the counts wait for the model files (the WR file held back 2.5 s)
+// ================================================================ 8. the counts wait for the model files (the WR file held back)
 {
-  OVR = { '/data/predraft-wr.json': { delay: 2500 } };
+  OVR = { '/data/predraft-wr.json': 'hold' };
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), pg = await ctx.newPage();
   pg.on('pageerror', e => errs.push(`slow file: ${String(e.message || e).slice(0, 200)}`));
-  await route(pg); await pg.goto(`http://localhost:${PORT}/prospects.html`); await sleep(900);
+  await route(pg); await pg.goto(`http://localhost:${PORT}/prospects.html`);
+  { const t0 = Date.now(); while (!HELD.length && Date.now() - t0 < 15000) await sleep(50); }   // the page has asked for the WR file
+  await pg.waitForFunction(() => document.getElementById('count').textContent.length > 0);
   const early = await pg.evaluate(() => ({ count: document.getElementById('count').textContent, tab: document.querySelector('#prNlTabs [data-prsub="board"]')?.textContent || '' }));
-  await sleep(3000);
+  release();
+  await pg.waitForFunction(() => /\d+ of \d+ prospects/.test(document.getElementById('count').textContent), null, { timeout: 15000 }).catch(() => {});
   const late = await pg.evaluate(() => document.getElementById('count').textContent);
   ok(`no prospect count before the model files load ("${early.count}" / "${early.tab}"), then the count ("${late}")`, !/\d/.test(early.count) && !/\d/.test(early.tab) && /\d+ of \d+ prospects/.test(late));
   await ctx.close(); OVR = {};
@@ -175,7 +201,13 @@ let PROS = [], HIST = {};
   const tierTxt = await J(`document.getElementById('tierTbl').textContent`);
   for (const [pos, n] of Object.entries(HIST)) ok(`tier record: ${n} ${pos}s with 3+ seasons shown`, tierTxt.includes(`${n} drafted ${pos}s`));
 
-  const shown = () => J(`st.shown.map(n => { const p = byName(n); return { n, pos: p.pos, tier: p.mtier, type: p.typeLbl, hit: p.hit, dcPick: p.dcPick, tierRank: p.tierRank }; })`);
+  // (Dec 14, Gemini's v2.1 review) the rows are read from the table (#rows > tr[data-open]), and every read also checks
+  // they are exactly the page's own list (st.shown), so a broken render or a hidden row can't pass on state alone
+  let domReads = 0, domBad = 0;
+  const shown = async () => { const o = await J(`(() => { const dom = [...document.querySelectorAll('#rows > tr[data-open]')].filter(tr => tr.offsetParent !== null).map(tr => tr.dataset.open);
+      return { same: JSON.stringify(dom) === JSON.stringify(st.shown), rows: dom.map(n => { const p = byName(n); return { n, pos: p.pos, tier: p.mtier, type: p.typeLbl, hit: p.hit, dcPick: p.dcPick, tierRank: p.tierRank }; }) }; })()`);
+    domReads++; if (!o.same) domBad++; return o.rows; };
+  const nShown = async () => (await shown()).length;
   // 4. filters
   const total = await J('D.pros.length');
   for (const pos of ['QB', 'RB', 'WR', 'TE', '']) {
@@ -207,7 +239,7 @@ let PROS = [], HIST = {};
     for (let c = 0; c < 2; c++) {
       await pg.click(`th.sortable[data-k="${k}"]`); await sleep(150);
       await ev('st.more = 99; render()'); await sleep(100);   // the whole sorted list, not just the first page (its first 50 can all tie)
-      const o = await J(`({ dir: st.dir, k: st.k, v: st.shown.map(n => byName(n)[st.k]) })`);
+      const o = await J(`({ dir: st.dir, k: st.k })`); o.v = (await shown()).map(r => ({ n: r.n, pos: r.pos, tierRank: r.tierRank, hit: r.hit, dcPick: r.dcPick })[k]);
       await ev('st.more = 1; render()');
       const v = o.v, nn = v.filter(x => x != null), firstNull = v.findIndex(x => x == null);
       const sorted = nn.every((x, i) => i === 0 || (typeof x === 'number' ? (x - nn[i - 1]) * o.dir >= 0 : String(x).localeCompare(String(nn[i - 1])) * o.dir >= 0));
@@ -217,13 +249,22 @@ let PROS = [], HIST = {};
   await pg.click('th.sortable[data-k="hit"]'); await sleep(120);
   if ((await J('st.dir')) !== -1) { await pg.click('th.sortable[data-k="hit"]'); await sleep(120); }
   // Show more
-  ok(`Show more: 50 rows at 1280 (of ${total})`, (await J('st.shown.length')) === Math.min(50, total));
+  ok(`Show more: 50 rows at 1280 (of ${total})`, (await nShown()) === Math.min(50, total));
   await pg.click('#prMore'); await sleep(200);
-  ok('Show more adds 50', (await J('st.shown.length')) === Math.min(100, total));
+  ok('Show more adds 50', (await nShown()) === Math.min(100, total));
   await pg.selectOption('#tierf', 'Pending'); await sleep(150);
   const pend = await J(`D.pros.filter(p => !p.mtier).length`);
-  ok(`a filter change starts Show more over (Pending: ${pend})`, (await J('st.shown.length')) === Math.min(50, pend) && pend > 50);
+  ok(`a filter change starts Show more over (Pending: ${pend})`, (await nShown()) === Math.min(50, pend) && pend > 50);
   await pg.selectOption('#tierf', ''); await sleep(120);
+  // (Dec 14, Gemini) each of the other controls starts it over too: position, QB type, search, sort
+  const more2 = async () => { await ev('st.more = 1; render()'); await pg.click('#prMore'); await sleep(150); return J('st.more'); };
+  const resets = {};
+  if ((await more2()) === 2) { await pg.click('.pos-btn[data-pos="RB"]'); await sleep(150); resets.position = [await J('st.more'), await nShown()]; await pg.click('.pos-btn[data-pos=""]'); await sleep(120); }
+  if ((await more2()) === 2) { const t = await J(`[...document.querySelectorAll('#typef option')].map(o => o.value).filter(Boolean)[0]`); await pg.selectOption('#typef', t); await sleep(150); resets['QB type'] = [await J('st.more'), await nShown()]; await pg.selectOption('#typef', ''); await sleep(120); }
+  if ((await more2()) === 2) { await pg.fill('#search', 'a'); await sleep(150); resets.search = [await J('st.more'), await nShown()]; await pg.fill('#search', ''); await sleep(120); }
+  if ((await more2()) === 2) { await pg.click('th.sortable[data-k="dcPick"]'); await sleep(150); resets.sort = [await J('st.more'), await nShown()]; await pg.click('th.sortable[data-k="hit"]'); await sleep(120); if ((await J('st.dir')) !== -1) { await pg.click('th.sortable[data-k="hit"]'); await sleep(120); } }
+  ok(`position, QB type, search and sort each start Show more over (${JSON.stringify(resets)})`, Object.keys(resets).length === 4 && Object.values(resets).every(([m, n]) => m === 1 && n <= 50));
+  ok(`the table shows exactly the page's rows on every read (${domReads} reads)`, domReads >= 30 && domBad === 0, `${domBad} differed`);
 
   // 5. the pick editor
   const wrs = await J(`D.pros.filter(p => p.pos === 'WR' && p.dcSrc === 'proj' && p.hit != null).sort((a, b) => a.dcPick - b.dcPick).slice(0, 6).map(p => ({ n: p.n, pick: p.dcPick, rank: p.dcRank, hit: p.hit, file: p.r.p14 }))`);
@@ -246,6 +287,28 @@ let PROS = [], HIST = {};
     return { a: a.dcRank, b: b.dcRank, src: b.dcSrc, cell: document.querySelector('[data-edit="${B.n}"]')?.closest('div')?.className || '' }; })()`);
   // (the WRs he passes keep the board's rank, patch 90's rule: a question for the next review, not checked here)
   ok(`a WR edited onto ${A.n}'s slot (#${A.pick}) ranks just after him (WR${T.a} / WR${T.b}), and ${A.n} keeps his`, T.a === A.rank && T.b === A.rank + 1 && T.src === 'edit', JSON.stringify(T));
+  // (Dec 14, Gemini's v2.1 review: ripple) the class rank is the WR model's first input. With no edit every board WR
+  // has the file's rank; once a WR is edited every WR takes his place as the class now stands, ranks 1..n with no
+  // repeats or gaps, and only the WRs whose rank moved are recalculated
+  const RK = await J(`(() => { const cur = OV; OV = {}; recompute(); const base = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => ({ n: p.n, rank: p.dcRank, rk: p.r && p.r.rk, calc: p.calc }));
+    const seq = a => { const r = a.map(x => x.rank).sort((x, y) => x - y); return r.every((v, i) => v === i + 1); };
+    const snap = () => D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => ({ n: p.n, rank: p.dcRank, calc: p.calc, file: p.r && p.r.rk === p.dcRank, why: p.why }));
+    const ws = D.pros.filter(p => p.pos === 'WR' && p.dcSrc === 'proj').sort((a, b) => a.dcPick - b.dcPick);
+    const out = { base: { seq: seq(base), file: base.every(x => x.rank === x.rk && !x.calc), n: base.length } };
+    OV = { [okey(ws[4])]: ws[1].dcPick }; recompute(); let s1 = snap();                       // up: the 5th board WR onto the 2nd's slot
+    const r1 = Object.fromEntries(s1.map(x => [x.n, x])), b1 = Object.fromEntries(base.map(x => [x.n, x.rank]));
+    out.up = { seq: seq(s1), a: r1[ws[1].n].rank === b1[ws[1].n], b: r1[ws[4].n].rank === b1[ws[1].n] + 1,
+      between: [ws[2], ws[3]].every(p => r1[p.n].rank === b1[p.n] + 1 && r1[p.n].calc && /Another WR/.test(r1[p.n].why)),
+      still: s1.filter(x => x.n !== ws[4].n && (b1[x.n] < b1[ws[1].n] || b1[x.n] > b1[ws[4].n])).every(x => x.rank === b1[x.n] && !x.calc && x.file) };
+    OV = { [okey(ws[0])]: ws[3].dcPick }; recompute(); s1 = snap(); const r2 = Object.fromEntries(s1.map(x => [x.n, x]));   // down: the 1st onto the 4th's slot
+    out.down = { seq: seq(s1), one: s1.some(x => x.rank === 1), first: r2[ws[0].n].rank === b1[ws[3].n], passed: [ws[1], ws[2], ws[3]].every(p => r2[p.n].rank === b1[p.n] - 1) };
+    const pend = D.pros.find(p => p.pos === 'WR' && p.dcSrc === 'out'); OV = pend ? { [okey(pend)]: 10 } : {}; recompute(); s1 = snap();   // a Pending WR given pick 10
+    out.pending = { seq: seq(s1), moved: s1.filter(x => x.calc && x.n !== (pend && pend.n)).length, n: s1.length };
+    OV = cur; recompute(); return out; })()`);
+  ok(`WR ranks with no edit: the file's own, 1..${RK.base.n} with no repeats or gaps`, RK.base.seq && RK.base.file);
+  ok('a WR edited up onto another WR\'s slot: he keeps his rank, the editor ranks next, the two WRs passed move down one and are recalculated, the rest keep the file\'s rank and odds', RK.up.seq && RK.up.a && RK.up.b && RK.up.between && RK.up.still, JSON.stringify(RK.up));
+  ok('a WR edited down (Gemini\'s case): the WRs he passes move up one, he ranks after them, ranks 1..n with a WR1', RK.down.seq && RK.down.one && RK.down.first && RK.down.passed, JSON.stringify(RK.down));
+  ok(`a Pending WR given pick 10: every WR behind him moves down (${RK.pending.moved} recalculated), ranks 1..n`, RK.pending.seq && RK.pending.moved > 0, JSON.stringify(RK.pending));
   ok('the edited cell is marked (amber, ✎)', /amber/.test(T.cell) && (await J(`document.querySelector('[data-edit="${B.n}"]').textContent`)).includes('✎'));
   // the single-row reset, then Reset all with two edits
   await pg.click(`[data-reset="${B.n}"]`); await sleep(200);
@@ -256,7 +319,8 @@ let PROS = [], HIST = {};
   ok('Reset all clears every edit', await J(`!Object.keys(OV).length && document.getElementById('resetAll').hidden && JSON.parse(localStorage.getItem(OV_KEY)).season === ${SEASON}`));
   // 6. kept across a reload
   await ev(`OV[okey(byName(${JSON.stringify(B.n)}))] = 77; saveOV()`);
-  await pg.reload(); await css(pg); await sleep(2500);
+  await pg.reload(); await css(pg);
+  await pg.waitForFunction(() => { try { return window.__ev('PM_SETTLED'); } catch (e) { return false; } }, null, { timeout: 20000 }); await sleep(200);
   ok('an edit is kept across a reload', await J(`(() => { const p = byName(${JSON.stringify(B.n)}); return p.dcSrc === 'edit' && p.dcPick === 77; })()`));
   await ev(`OV = {}; saveOV()`);
   const LS1 = await J('Object.keys(localStorage).sort()');
@@ -305,6 +369,40 @@ let PROS = [], HIST = {};
   await te.ctx.close();
 }
 
+// ================================================================ 7b. after the draft, with the builders' own files
+// (Dec 14, Gemini's v2.1 review) tests/site/fixtures/postdraft/ holds what wr_model.py, rbte_model.py, qb_model.py and
+// b2s_proj.py wrote for a made-up draft (make_postdraft.py): drafted rows only, no board ranks, the draft's spelling
+{
+  const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), fx = f => fs.readFileSync(path.join(FX, f), 'utf8'), fxDraft = JSON.parse(fx('draft_latest.json'));
+  ok(`the post-draft fixture is for this class (${fxDraft.season}; when the class changes, rebuild it with tests/site/fixtures/make_postdraft.py)`, fxDraft.season === SEASON);
+  const ovr = { '/draft_latest.json': fx('draft_latest.json') };
+  for (const k of ['wr', 'rb', 'te', 'qb', 'b2s']) ovr[`/data/predraft-${k}.json`] = fx(`predraft-${k}.json`);
+  // the board-added players, from the repo's own board files and hand list (the page's two sources)
+  const hand = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'prospects.html'), 'utf8').match(/const D = (\{.*?\});\n/s)[1]).pros.map(p => `${nnDraft(p.n)}|${p.pos}`));
+  const boardAdded = [];
+  for (const pos of ['wr', 'rb', 'te', 'qb']) { const b = disk(`data/${pos}-board.json`); (b[pos] || b.players || []).forEach(x => { if (!hand.has(`${nnDraft(x.name)}|${pos.toUpperCase()}`)) boardAdded.push(x.name); }); }
+  const pd = await openPage({ ovr, label: 'after the draft' });
+  const A = await pd.J(`(() => { const drafted = D.pros.filter(p => p.dcSrc === 'drafted'), und = D.pros.filter(p => p.dcSrc === 'undrafted'), ranks = D.pros.filter(p => p.pos === 'WR' && p.dcRank).map(p => p.dcRank);
+    const nickKey = ${JSON.stringify(Object.keys(fxDraft.picks))}.find(k => PROS_ALIAS[k.split('|')[0]]), nick = nickKey && D.pros.find(p => nn(p.n) === PROS_ALIAS[nickKey.split('|')[0]] && p.pos === nickKey.split('|')[1]);
+    return { added: ${JSON.stringify(boardAdded)}.map(n => { const p = D.pros.find(x => x.n === n); return p ? { n, src: p.dcSrc, hit: p.hit, why: p.why } : { n, missing: true }; }),
+      drafted: drafted.length, draftedNoOdds: drafted.filter(p => p.hit == null).map(p => p.n), picks: Object.keys(DRAFT ? DRAFT.picks : {}).length,
+      und: und.length, undWhy: [...new Set(und.map(p => p.why))], dup: ranks.length - new Set(ranks).size,
+      nick: nickKey ? { key: nickKey, n: nick && nick.n, src: nick && nick.dcSrc, hit: nick && nick.hit, why: nick && nick.why } : null }; })()`);
+  ok(`after the draft: the board-added players are still on the page (${A.added.map(x => `${x.n}: ${x.missing ? 'MISSING' : x.src}`).join(', ')})`, A.added.length > 0 && A.added.every(x => !x.missing));
+  ok(`after the draft: every made-up pick lands on a listed prospect with the model file's odds (${A.drafted} of ${A.picks})`, A.picks > 40 && A.drafted === A.picks && !A.draftedNoOdds.length, A.draftedNoOdds.slice(0, 5).join(', '));
+  ok(`after the draft: the pick under a board nickname (${A.nick && A.nick.key}) lands on ${A.nick && A.nick.n} with the model file's odds (${A.nick && A.nick.hit}%)`, A.nick && A.nick.src === 'drafted' && A.nick.hit != null && /model file/.test(A.nick.why), JSON.stringify(A.nick));
+  ok(`after the draft: the ${A.und} undrafted prospects say "Not drafted"`, A.und > 0 && A.undWhy.length === 1 && A.undWhy[0] === 'Not drafted', A.undWhy.join(' | '));
+  ok('after the draft: no two WRs share a class rank', A.dup === 0);
+  await pd.ctx.close();
+  // before the draft, a board file that doesn't load: the page falls back to the model files for that position
+  const wrHand = new Set([...hand].filter(k => k.endsWith('|WR'))), wrModel = disk('data/predraft-wr.json'), ix = k => wrModel.fields.indexOf(k);
+  const viaModel = wrModel.rows.filter(r => r[ix('yr')] === SEASON && r[ix('st')] === 'proj' && r[ix('bd')] != null && !wrHand.has(`${nnDraft(r[ix('n')])}|WR`)).map(r => r[ix('n')]);
+  const bf = await openPage({ ovr: { '/data/wr-board.json': 404 }, label: 'WR board file 404' });
+  const got = await bf.J(`D.pros.filter(p => p.auto && p.pos === 'WR').map(p => p.n)`);
+  ok(`a WR board file that doesn't load: the WRs added from the model file instead (${got.join(', ') || 'none'})`, JSON.stringify(got.sort()) === JSON.stringify(viaModel.sort()) && viaModel.length > 0, `model rule: ${viaModel.join(', ')}`);
+  await bf.ctx.close();
+}
+
 // ================================================================ 9. phones
 {
   const { ctx, pg, ev, J } = await openPage({ width: 390, label: 'page 390' });
@@ -317,7 +415,7 @@ let PROS = [], HIST = {};
   await ev(`OV = {}; saveOV(); render()`);
   await pg.click('#prNlTabs [data-prsub="tiers"]'); await sleep(250);
   const before = await J(`document.getElementById('tierTbl').innerHTML`), btns = await J(`[...document.querySelectorAll('#tierTbl [data-prmark]')].map(b => b.dataset.prmark)`);
-  const other = btns.find(b => b.split('|')[1] !== '0') || btns[1];
+  const other = await J(`([...document.querySelectorAll('#tierTbl [data-prmark]')].find(b => !b.className.includes('bg-blue-600')) || {}).dataset?.prmark || null`);   // (Dec 14, Gemini) not the one already on
   if (other) await pg.click(`#tierTbl [data-prmark="${other}"]`); await sleep(200);
   ok(`phones: the tier record's mark buttons switch the table (${btns.length} buttons)`, btns.length >= 2 && (await J(`document.getElementById('tierTbl').innerHTML`)) !== before);
   ok('phones: the tier record does not scroll the page sideways', (await J('document.documentElement.scrollWidth')) <= 390);
@@ -350,7 +448,7 @@ let PROS = [], HIST = {};
   const pendN = Object.values(MP).reduce((t, x) => t + x.pend, 0);
   ok(`the hub keeps the ${pendN} Pending prospects in its model rows, none in the tier-badge index`, pendN > 0 && Object.values(MP).every(x => x.inBy === 0), JSON.stringify(MP));
   // every prospect on the page opens a card
-  await ev(`window.__open = d => { const r = openModelCard(d); const out = { r, open: pmIsOpen(), name: document.getElementById('pmnName')?.textContent || '', body: document.getElementById('pmnOverview')?.textContent || '' }; closePm(); return out; }`);
+  await ev(`window.__open = d => { const r = openModelCard(d); const out = { r, open: pmIsOpen(), name: document.getElementById('pmnName')?.textContent || '', body: document.getElementById('pmnOverview')?.textContent || '', kind: st.pm && st.pm.mp && st.pm.mp.kind, yr: st.pm && st.pm.mp && st.pm.mp.mrow && st.pm.mp.mrow.r.yr }; closePm(); return out; }`);
   let bad = [], badTxt = [], pendOk = 0;
   for (const d of PROS) {
     const o = await J(`window.__open(${JSON.stringify(d)})`);
@@ -358,16 +456,34 @@ let PROS = [], HIST = {};
     else if (/undefined|null|NaN/.test(o.body)) badTxt.push(d.name);
     else if (d.hit == null && /Pending/.test(o.body)) pendOk++;
   }
+  // (Dec 14, Gemini's v2.1 review) a request with no class (Report, Trade Log, rookie trackers) for an older player whose
+  // name a prospect shares: injected, a Pending and a tiered prospect row under a past WR's name
+  const NY = await J(`(() => { const M = MODEL.WR, cur = Y2IDX.season || (MODEL_LCS + 1), old = M.rows.find(r => r.yr <= cur - 3 && r.tier);
+    const res = { name: old.n, yr: old.yr };
+    M.rows.push(Object.assign({}, old, { yr: cur + 1, tier: null, st: 'proj', odds: null })); res.pend = window.__open({ name: old.n, pos: 'WR' }); res.pendYr = window.__open({ name: old.n, pos: 'WR', yr: cur + 1 }); M.rows.pop();
+    M.rows.push(Object.assign({}, old, { yr: cur + 1, tier: 'Longshot', st: 'proj' })); res.tier = window.__open({ name: old.n, pos: 'WR' }); M.rows.pop();
+    return res; })()`);
+  ok(`no class sent: ${NY.name}'s card is the ${NY.yr} player, not a same-name prospect (Pending or tiered); with the class sent, the prospect's`,
+    NY.pend.kind === 'hist' && NY.pend.yr === NY.yr && NY.tier.kind === 'hist' && NY.tier.yr === NY.yr && NY.pendYr.kind === 'prospect', JSON.stringify([NY.pend.kind, NY.pend.yr, NY.tier.kind, NY.pendYr.kind]));
   ok(`every prospect on the page opens a player card (${PROS.length - bad.length} of ${PROS.length})`, !bad.length, bad.slice(0, 5).join(', '));
   ok('no card shows undefined / null / NaN', !badTxt.length, badTxt.slice(0, 5).join(', '));
   ok(`Pending prospects' cards say why there are no odds (${pendOk} of ${PROS.filter(p => p.hit == null).length})`, pendOk === PROS.filter(p => p.hit == null && /Pending/.test(p.why)).length && pendOk > 0);
-  // the card's board line finds the board's nickname
-  await ev(`pmnBoard({ name: 'Daylan Smothers', pos: 'RB' })`); await sleep(1500);
-  const brd = await J(`pmnBoard({ name: 'Daylan Smothers', pos: 'RB' })`), want = disk('data/board-consensus.json').players.find(x => x.n === 'Hollywood Smothers');
-  ok(`the card's board line finds "Hollywood Smothers" for Daylan Smothers (#${brd && brd.rank})`, want ? brd && brd.rank === want.rank && brd.school === want.school : true, JSON.stringify(brd));
-  // nickname lists against sync_boards.py
-  const py = fs.readFileSync(path.join(ROOT, 'scripts/predraft/sync_boards.py'), 'utf8'), blk = py.match(/ALIAS = \{([\s\S]*?)\n\}/);
-  const pyA = blk ? Object.fromEntries([...blk[1].matchAll(/"([^"]+)":\s*"([^"]+)"/g)].map(m => [m[1], m[2]])) : null;
+  // the nickname list, and which board rows and listed prospects it joins, from sync_boards.py itself (its ALIAS and its
+  // name key; Dec 14, Gemini: not a regex over its text)
+  const PY = `import sys, json
+sys.path.insert(0, sys.argv[1]); import sync_boards as s
+b = json.load(open(sys.argv[2]))["players"]; P = json.loads(sys.argv[3]); rows = []
+for nick, ours in s.ALIAS.items():
+    br = next((x for x in b if s.norm(x["n"]) == nick), None); pr = next((p for p in P if s.norm(p[0]) == ours), None)
+    if br and pr: rows.append([br, pr])
+print(json.dumps({"alias": s.ALIAS, "rows": rows}))`;
+  const pyOut = JSON.parse(execFileSync('python3', ['-I', '-c', PY, path.join(ROOT, 'scripts/predraft'), path.join(ROOT, 'data/board-consensus.json'), JSON.stringify(PROS.map(p => [p.name, p.pos]))]).toString());
+  const pyA = pyOut.alias;
+  // the card's board line finds the board's nickname: every ALIAS entry the board lists (fails if none does)
+  await ev(`pmnBoard({ name: 'x', pos: 'RB' })`); await sleep(1500);
+  const brdOk = [];
+  for (const [b, [name, pos]] of pyOut.rows) { const got = await J(`pmnBoard(${JSON.stringify({ name, pos })})`); brdOk.push(!!got && got.rank === b.rank && got.school === b.school); }
+  ok(`the card's board line finds the board's nickname for ${pyOut.rows.map(([b, [n]]) => `${n} ("${b.n}")`).join(', ') || 'no one'}`, pyOut.rows.length > 0 && brdOk.every(Boolean), JSON.stringify(brdOk));
   const hubA = await J('BOARD_ALIAS'), same = (a, b) => a && b && Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
   ok(`the hub's board nicknames match sync_boards.py ALIAS (${pyA ? Object.keys(pyA).length : 0})`, pyA && Object.keys(pyA).length > 0 && same(pyA, hubA), JSON.stringify(hubA));
   // the page's list (read from the page, which isn't loaded in this tab yet)

@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/predraft/sync_boards.py", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -69,6 +69,12 @@ jobs:
       - name: Prospects page
         if: always()
         run: node tests/site/check_prospects.mjs .
+
+      # after the NFL draft (Gemini's reviews, Dec 14): the class snapshot (scripts/snapshot_class.py) on the builders' own
+      # post-draft files, and the data check's draft-name alarm on made-up drafts; both only act once a draft is in
+      - name: After the draft (class snapshot, draft-name alarm)
+        if: always()
+        run: python3 tests/site/check_postdraft.py .
 
       # the weekly trade-card log (scripts/log/card_log.mjs, Lab 61 R43) on the made-up league with made-up trades, and its
       # replay (scripts/log/card_replay.mjs) against the page's own scores

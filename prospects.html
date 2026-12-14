@@ -77,7 +77,7 @@
         <p><strong>Tier and odds come from the Prospect Models</strong> on the Profile Buckets tab: WR (board rank among WRs, early declare, breakout by 20), RB (pick + reception share; for Day 3 picks, whether he ran a Combine forty), TE (pick + weight; the 17+ odds add receiving-yard share), QB (pick + rushing-yard share). The big number is the chance of a hit season: 14+ PPG for WRs, 15+ for RBs, 12+ for TEs (1.5 TEP), 20+ for QBs (6-point passing TDs). The small number is the second mark (WR 12+, RB 12+, TE 17+, QB 16+).</p>
         <p><strong>Tiers:</strong> Blue Chip 70%+, Cornerstone 40&ndash;70%, Contributor 20&ndash;40%, Upside 10&ndash;20%, Longshot under 10%. TEs use four: Blue Chip 50%+, Cornerstone 25&ndash;50%, Upside 10&ndash;25%, Longshot under 10%.</p>
         <p><strong>Pending</strong> means the consensus big board does not place him inside the draft yet, so the model has no slot to work with. Tap <em>No board slot</em> to give him a pick and see his odds.</p>
-        <p><strong>Tap a projected pick to change it.</strong> The odds are recalculated with the model's own formula; a WR's odds also depend on how many WRs go before him, so moving one WR can move the others. Edits stay in this browser only. The <strong>Type</strong> column is your Hit Rates sheet label (QBs: the model's rushing type); it no longer changes the odds.</p>
+        <p><strong>Tap a projected pick to change it.</strong> The odds are recalculated with the model's own formula; a WR's odds also depend on how many WRs go before him, so moving one WR can move the others. Edits stay in this browser only. Under a QB's name is the model's rushing type (Pocket, Scramble or Konami); it doesn't change the odds.</p>
       </div>
     </details>
 
@@ -133,6 +133,10 @@
     // (Dec 14, Gemini Prospects audit) nicknames -> the name this list and the model files use. A copy of
     // scripts/predraft/sync_boards.py ALIAS, already in nn() form (tests/site/check_prospects.mjs fails if the two drift).
     const PROS_ALIAS = { 'hollywood smothers': 'daylan smothers', 'quintrevion wisner': 'tre wisner' };
+    // (Dec 14, Gemini's v2.1 review) a model-file or best-two row's key: after the draft the builders name a drafted
+    // player as the draft file spells him (wr_model.py / rbte_model.py / qb_model.py, byk.get(k, k.title())), so a
+    // nicknamed prospect's row is filed under this list's name as well
+    const ck = n => { const k = nn(n); return PROS_ALIAS[k] || k; };
     let BOARD_DATE = '';   // the date of the board the models were graded at, read from the model files
     // (Dec 11, Fable R29-03) shown as "Dec 10, 2026", not the ISO date
     const boardDay = () => { const d = new Date(BOARD_DATE + 'T12:00:00Z'); return isNaN(d) ? BOARD_DATE : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };   // (Gemini) Invalid Date doesn't throw
@@ -148,7 +152,7 @@
       const F = d.fields, rows = d.rows.map(a => { const o = {}; F.forEach((f, i) => { o[f] = a[i]; }); return o; });
       const season = Math.max(...D.pros.map(p => p.yr)), m = { d, cur: {}, rows, head: d.head || 14, second: d.second || 12, marks: d.marks || [10, 12, 14, 16, 18, 20], tiers: d.tiers };
       m.b2m = d.b2m || [10, 12, 14, 16, 18, 20];   // (Dec 11, R32-02) the file's own best-2 marks, as Profile Buckets uses (RB / TE differ from the hit marks)
-      rows.forEach(r => { if (r.yr === season) m.cur[nn(r.n)] = r; });
+      rows.forEach(r => { if (r.yr === season) m.cur[ck(r.n)] = r; });   // ck: a board nickname under this list's name (Dec 14)
       // (Dec 10, Devon; Gemini's Patch 100 review) the rates count only players with 3+ finished NFL seasons, as on Profile
       // Buckets and the player card: a player inside his first three seasons is unfinished, not a miss (counting only his
       // early hits would push the rates up). Last finished season = the file's lcs stamp, else the newest class with a
@@ -181,9 +185,13 @@
     function pmShape(pos, M) {
       if (!M || !(PM_COLS[pos] || []).some(c => sameList(M.cols, c))) return `inputs ${JSON.stringify((M && M.cols) || [])}`;
       const n = M.cols.length;
-      if (pos === 'WR' || pos === 'QB') return ['up', 'safe'].every(k => M[k] && nums(M[k].coef, n) && Number.isFinite(M[k].intercept)) && nums(M.mu, n) && nums(M.sd, n) ? '' : 'coefficients';
-      if (pos === 'RB') return nums(M.coef, n) && nums(M.mu, n) && nums(M.sd, n) && nums(M.impute, n) && M.calib && M.calib.up && M.calib.safe ? '' : 'coefficients';
-      return ['safe', 'up'].every(k => M.calib && M.calib[k] && sameList(M.calib[k].cols, TE_CALIB[k]) && nums(M.calib[k].coef, TE_CALIB[k].length)) && nums(M.mu, 1) && nums(M.sd, 1) ? '' : 'TE inputs';
+      // (Dec 14, Gemini's v2.1 review) every number pmOdds reads is checked: QB's impute (a missing carry share), RB's
+      // intercept and its two calibration fits (and the no-forty fit when the file has one), each TE fit's intercept
+      const fin = Number.isFinite, fit1 = f => f && fin(f.coef) && fin(f.intercept);
+      if (pos === 'WR') return ['up', 'safe'].every(k => M[k] && nums(M[k].coef, n) && fin(M[k].intercept)) && nums(M.mu, n) && nums(M.sd, n) ? '' : 'coefficients';
+      if (pos === 'QB') return ['up', 'safe'].every(k => M[k] && nums(M[k].coef, n) && fin(M[k].intercept)) && nums(M.mu, n) && nums(M.sd, n) && nums(M.impute, n) ? '' : 'coefficients';
+      if (pos === 'RB') return nums(M.coef, n) && fin(M.intercept) && nums(M.mu, n) && nums(M.sd, n) && nums(M.impute, n) && M.calib && fit1(M.calib.up) && fit1(M.calib.safe) && (!M.nf || fit1(M.nf)) ? '' : 'coefficients';
+      return ['safe', 'up'].every(k => M.calib && M.calib[k] && sameList(M.calib[k].cols, TE_CALIB[k]) && nums(M.calib[k].coef, TE_CALIB[k].length) && fin(M.calib[k].intercept)) && nums(M.mu, 1) && nums(M.sd, 1) ? '' : 'TE inputs';
     }
     // Odds at a given pick with the file's own model. WR: rank among the class's WRs (the file's log_rank is log(rank + 2)).
     // Returns [headline %, second %] or null. Checked against every row the file scored itself (see the patch handoff).
@@ -239,28 +247,37 @@
       });
       // WR class rank among WRs with a pick (projected or real), plus real-draft WRs not on the board
       // (Dec 14, Gemini Prospects audit) ties: a WR edited onto another WR's slot ranks just after him (the one already
-      // there keeps his rank), then by name, so two WRs never share a class rank
-      const wrs = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => ({ pick: p.dcPick, p, ed: p.dcSrc === 'edit' ? 1 : 0, n: nn(p.n) }));
+      // there keeps his rank), then the board's order, then by name, so two WRs never share a class rank
+      const wrs = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => { const mr = PM.WR && PM.WR.cur[nn(p.n)]; return { pick: p.dcPick, p, ed: p.dcSrc === 'edit' ? 1 : 0, n: nn(p.n), rk: mr && mr.rk }; });
       if (DRAFT) Object.entries(DRAFT.picks).forEach(([k, v]) => { if (k.endsWith('|WR') && !D.pros.some(p => p.pos === 'WR' && nn(p.n) + '|WR' === k)) wrs.push({ pick: v.pick, ed: 0, n: k }); });
       // (Dec 9 Prospects audit PD-01) a board WR this list doesn't carry still takes a place in the class: the model file
       // has every board WR at his board slot, so the rank here matches the board's own WR rank (the file's rk)
-      if (!DRAFT && PM.WR) Object.values(PM.WR.cur).forEach(r => { if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === 'WR' && nn(p.n) === nn(r.n))) wrs.push({ pick: r.bd, ed: 0, n: nn(r.n) }); });
-      wrs.sort((a, b) => a.pick - b.pick || a.ed - b.ed || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
+      if (!DRAFT && PM.WR) Object.values(PM.WR.cur).forEach(r => { if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === 'WR' && nn(p.n) === ck(r.n))) wrs.push({ pick: r.bd, ed: 0, n: ck(r.n), rk: r.rk }); });
+      wrs.sort((a, b) => a.pick - b.pick || a.ed - b.ed || (a.rk || 999) - (b.rk || 999) || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
+      // (Dec 14, Gemini's v2.1 review: ripple) the class rank is the WR model's first input, and the How-to says moving one
+      // WR can move the others. With no WR edited, every board WR keeps the file's own rank (the board's, patch 90).
+      // Once any WR is edited, every WR takes his place in the class as it now stands, so the WRs an edit passes move
+      // down one (and are recalculated: model() keeps the file's odds only where his rank is still the file's). Before,
+      // only the edited WR moved, so he could share a number with a WR he passed, or leave a number empty. A model file
+      // that failed the shape guard keeps the file's ranks (recalculating the others would blank them).
+      const ripple = !DRAFT && !(PM.WR && PM.WR.bad) && D.pros.some(p => p.pos === 'WR' && p.dcSrc === 'edit');
       D.pros.forEach(p => { const mr = p.pos === 'WR' && PM.WR ? PM.WR.cur[nn(p.n)] : null;   // (Gemini, patch 90) at his board slot, the file's own rank (the board's)
-        p.dcRank = p.pos === 'WR' && p.dcPick ? (p.dcSrc === 'proj' && mr && mr.bd === p.dcPick && mr.rk ? mr.rk : wrs.findIndex(w => w.p === p) + 1) : null; });
+        p.dcRank = p.pos === 'WR' && p.dcPick ? (!ripple && p.dcSrc === 'proj' && mr && mr.bd === p.dcPick && mr.rk ? mr.rk : wrs.findIndex(w => w.p === p) + 1) : null; });
     }
     // Each prospect's model tier + odds. The file's own numbers whenever his slot is the one the file used; the formula otherwise.
     function model(p) {
       const P = PM[p.pos], r = P && P.cur[nn(p.n)], [hk, sk] = HEADKEY(p.pos);
       p.r = r || null; p.hit = null; p.second = null; p.mtier = null; p.calc = false; p.why = '';
       if (!P) { p.why = 'Model file not loaded'; }
-      else if (!r) { p.why = 'Not in the model file'; }
+      // (Dec 14, Gemini's v2.1 review) "Not drafted" comes first: after the regrade an undrafted prospect has no model row.
+      // The shape guard's message needs a pick, so a Pending prospect keeps the Pending reason.
       else if (p.dcSrc === 'undrafted') { p.why = 'Not drafted'; }
-      else if (P.bad && r && (r.st === 'proj' ? !(p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) : r[hk] == null)) { p.why = `The ${p.pos} model file's ${P.bad} changed: the page can't recalculate this pick (the file's own odds show at his board slot)`; }
+      else if (!r) { p.why = 'Not in the model file'; }
+      else if (P.bad && r && p.dcPick && (r.st === 'proj' ? !(p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) : r[hk] == null)) { p.why = `The ${p.pos} model file's ${P.bad} changed: the page can't recalculate this pick (the file's own odds show at his board slot)`; }
       else if (r.st !== 'proj' && r[hk] != null) { p.hit = r[hk]; p.second = r[sk]; p.why = 'From the model file (real draft slot)'; }
       else if (p.dcSrc === 'proj' && r[hk] != null && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) { p.hit = r[hk]; p.second = r[sk]; p.why = `From the model file at board #${r.bd}${p.pos === 'WR' ? ` (WR${r.rk})` : ''}`; }
       else if (p.dcPick) { const o = pmOdds(p.pos, r, p.dcPick, p.dcRank);
-        if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `Recalculated with the model's formula at ${p.dcSrc === 'edit' ? 'your edited ' : ''}pick #${p.dcPick}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
+        if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `${p.dcSrc === 'proj' && p.pos === 'WR' ? 'Another WR\'s edit moved his class rank: r' : 'R'}ecalculated with the model's formula at ${p.dcSrc === 'edit' ? 'your edited ' : ''}pick #${p.dcPick}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
         else p.why = p.pos === 'TE' && r.wt > 258 ? 'Weight over 258 lb: the page cannot rescale his odds; see Profile Buckets after the next model run' : 'No odds at this pick'; }
       else p.why = 'Pending: the consensus board does not place him inside the draft, so no slot yet. Tap "No board slot" to try one.';
       if (p.hit != null) p.mtier = tierOf(p.pos, p.hit);
@@ -281,7 +298,7 @@
     fetch('./data/predraft-b2s.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (!d || !d.pos) return;
       B2 = d.pos;
-      Object.entries(d.pos).forEach(([pos, v]) => { const m = B2ROWS[pos] = {}; (v.rows || []).forEach(([n, yr, pb]) => { m[nn(n) + '|' + yr] = pb; }); });
+      Object.entries(d.pos).forEach(([pos, v]) => { const m = B2ROWS[pos] = {}; (v.rows || []).forEach(([n, yr, pb]) => { m[ck(n) + '|' + yr] = pb; }); });
       try { render(); } catch (e) { /* not ready yet: the first render picks it up */ }
     }).catch(() => {});
     function b2Calc(pos, r, pick, wrRank) {
@@ -607,13 +624,23 @@
     }));
     render();
     const FILES = { WR: 'wr', RB: 'rb', TE: 'te', QB: 'qb' };
-    Promise.all(Object.entries(FILES).map(([pos, f]) => fetch(`./data/predraft-${f}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.rows && d.model && d.tiers) pmLoad(pos, d); }).catch(() => {}))).then(() => {
-      // (Dec 10 audit R15-02) a big-board player the models graded who isn't in the list above (sync_boards.py now adds
-      // new board names to the board files): listed at the bottom with the usual starting type, like patch 90's six
-      const DEF_TYPE = { WR: 'Runt', RB: 'Committee', TE: 'Gifted', QB: 'Pocket' };
-      Object.entries(PM).forEach(([pos, m]) => Object.values(m.cur).forEach(r => {
-        if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === pos && nn(p.n) === nn(r.n))) D.pros.push({ pos, type: DEF_TYPE[pos], yr: SEASON, n: r.n, auto: true });
-      }));
+    const BOARDS = {};   // pos -> the board file's names (data/{wr,rb,te,qb}-board.json), when it is for this class
+    Promise.all(Object.entries(FILES).map(([pos, f]) => fetch(`./data/predraft-${f}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.rows && d.model && d.tiers) pmLoad(pos, d); }).catch(() => {}))
+      .concat(Object.entries(FILES).map(([pos, f]) => fetch(`./data/${f}-board.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(b => {
+        const lst = b && Number(b.season) === SEASON && (b[f] || b.players);
+        if (Array.isArray(lst)) BOARDS[pos] = lst.map(x => x && x.name).filter(Boolean);
+      }).catch(() => {})))).then(() => {
+      // (Dec 10 audit R15-02) a big-board player who isn't in the list above (sync_boards.py adds new board names to the
+      // board files): listed at the bottom. (Dec 14, Gemini's v2.1 review) Read from the board files, which keep every
+      // name sync_boards.py added, so he stays through the draft: the model files drop a drafted player's board rank and
+      // every undrafted player, so the old rule (a projected model row with a board rank) lost him after the regrade.
+      // No type: the type is the owner's sheet label and none was given (QBs show the model's own type).
+      // A position whose board file is missing or for another class falls back to the old rule.
+      ['WR', 'RB', 'TE', 'QB'].forEach(pos => {
+        const add = n => { if (!D.pros.some(p => p.pos === pos && nn(p.n) === ck(n))) D.pros.push({ pos, type: null, yr: SEASON, n, auto: true }); };
+        if (BOARDS[pos]) BOARDS[pos].forEach(add);
+        else if (PM[pos]) Object.values(PM[pos].cur).forEach(r => { if (r.st === 'proj' && r.bd) add(r.n); });
+      });
       const bd = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.board).find(Boolean);
       if (bd) BOARD_DATE = bd;
       PM_SETTLED = true;

@@ -368,8 +368,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **The Prospects page** has its own self-test, `tests/site/check_prospects.mjs` (Dec 14, after Gemini's audit; a
   site-checks step): the page's formulas against every row the model files scored, the caps and the model-shape guard,
   filters, sorts, the pick editor and its saved edits, injected draft / missing / slow files, phones, and every
-  prospect's player card in the hub. `tests/site/fixtures/predraft-te-scaled.json` is a TE file in the Dec 14 format
-  (each fit's own scaling in calib), so both TE formats are tested whichever one is on disk; it is a test input only.
+  prospect's player card in the hub, and the page after the draft on `tests/site/fixtures/postdraft/` (the builders'
+  own files for a made-up draft; rebuild with `tests/site/fixtures/make_postdraft.py` when the class changes).
+  `tests/site/check_postdraft.py` tests the class snapshot and the daily draft-name alarm on the same kind of draft.
   The two nickname lists (index.html `BOARD_ALIAS`, prospects.html `PROS_ALIAS`) copy `scripts/predraft/sync_boards.py`
   ALIAS, and the test fails if they drift: add a nickname there and in both pages.
 
@@ -659,6 +660,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
     score or forty all did worse at 12+ (+0.0013 to +0.0125). Only early declare helped (-0.0061, 90% -0.0201 to
     +0.0093, 10 of 14 classes), the best of 9 tries and nowhere near passing. 25 TEs over 258 lbs: 2 hit 12+, 0 hit 17+
     (about 1 expected at the 5% base rate). Speed score had already failed on B2S twice (v1 report, lab 46).
+  - F12. The Feb 20 dataset build and the season roll (filed Dec 14, from Gemini's v2.1 review of the Prospects page).
+    Every builder and check rolls the last finished NFL season on March 1 (`_LCS`, `lcs`: the year before from March).
+    So the Feb 20 build (build-predraft-data.yml, "last season's results settle") still has LAST_SETTLED one class
+    back and fetches stats only through the season before: the season just finished reaches the settled classes' outcomes
+    only through the owner's sheet that day, and the models' season counts take it on March 1's daily regrade. Decide in
+    the February window: move that build to March 2, or roll on the day after the Super Bowl everywhere. Owner's call;
+    nothing changed during the playoffs.
 
 - **Fable's round-4 same-player audit (Dec 10, patch 100).** Values matched on every page for seven assets in two
   leagues. Fixed: R19-01 the Year 2–3 odds carried the RBs' pre-draft odds from before the Dec 10 re-grade (the

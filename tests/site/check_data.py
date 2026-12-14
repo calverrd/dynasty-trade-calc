@@ -22,7 +22,7 @@ Dec 13 (Gemini's Value chart audit) adds: the repo-root JSON the pages read pars
   depth.json, data/sleeper-names.json (48 hours) and data/trades/counts.json (72) with their shapes; in season,
   signals.json and bf.json for the stats file's season (from Week 2).
 Dec 14 (Gemini's Prospects review) adds: once the draft file is for the Prospects page's class, a pick that matches no
-  listed prospect while one at his position shares his last name and first initial fails (a name form to add to ALIAS).
+  listed prospect while one at his position shares his last name fails (a name form or nickname to add to ALIAS).
 Usage: python3 tests/site/check_data.py [repo root]"""
 import csv, json, math, os, re, sys
 from datetime import datetime, timezone
@@ -520,10 +520,11 @@ except Exception as e:  # noqa: BLE001
 # (sync_boards.py ALIAS, copied in both pages). What's left is a first-name form: over the 2011-2025 classes, 3 of the
 # drafted WRs / RBs / TEs that the owner's sheet lists were spelled differently from the draft data (Matt / Matthew
 # Dayes, Chig / Chigoziem Okonkwo, Gabe / Gabriel Davis), with no suffix, hyphen or punctuation mismatch. So: every pick
-# is matched to the list (and the board players the page adds, R15-02) with the board sync's name key and ALIAS, and a
-# pick that matches no one while an unpicked prospect at his position has the same last name and first initial fails,
-# naming both. Fix: add the pair to sync_boards.py ALIAS and both pages' copies; a pair that is really two players goes
-# in NOT_SAME here.
+# is matched to the list (and the board players the page adds, R15-02, read from the board files, which keep them
+# through the draft) with the board sync's name key and ALIAS, and a pick that matches no one while an unpicked
+# prospect at his position has the same last name fails, naming both. (Gemini, Dec 14: no first-initial gate, so an
+# unaliased nickname with another initial, Hollywood / Daylan, is caught too; a common surname can raise a false one.)
+# Fix: add the pair to sync_boards.py ALIAS and both pages' copies; a pair that is really two players goes in NOT_SAME.
 NOT_SAME = set()   # ("draft-file key", "listed name") pairs checked by hand and found to be different players
 try:
     sys.path.insert(0, os.path.join(ROOT, "scripts", "predraft"))
@@ -537,14 +538,15 @@ try:
     else:
         nk = lambda n: SB.ALIAS.get(SB.norm(n), SB.norm(n))
         listed = {(nk(p["n"]), p["pos"]): p["n"] for p in pros if p["yr"] == cls}
-        for pos in ("WR", "RB", "TE", "QB"):
-            d = load(f"data/predraft-{pos.lower()}.json"); F = d["fields"]
-            for a in d["rows"]:
-                if a[F.index("yr")] == cls and a[F.index("st")] == "proj" and a[F.index("bd")] is not None:
-                    listed.setdefault((nk(a[F.index("n")]), pos), a[F.index("n")])
+        for pos in ("WR", "RB", "TE", "QB"):   # the board files: every name sync_boards.py added stays, through the draft
+            b = load(f"data/{pos.lower()}-board.json")
+            if int(b.get("season") or 0) == cls:
+                for x in b.get(pos.lower()) or b.get("players") or []:
+                    if x.get("name"):
+                        listed.setdefault((nk(x["name"]), pos), x["name"])
         picked = {(nk(k.rsplit("|", 1)[0]), k.rsplit("|", 1)[1]): k for k in dl.get("picks") or {}}
         unl, undr = [k for k in picked if k not in listed], [k for k in listed if k not in picked]
-        sim = lambda a, b: a[1] == b[1] and a[0].split()[-1:] == b[0].split()[-1:] and a[0][:1] == b[0][:1]
+        sim = lambda a, b: a[1] == b[1] and a[0].split()[-1:] == b[0].split()[-1:]
         sus = [(picked[a], listed[b]) for a in unl for b in undr if sim(a, b) and (picked[a], listed[b]) not in NOT_SAME]
         if sus:
             fails.append(("draft names vs the prospect list", "; ".join(f"pick '{a}' looks like '{b}' (add the pair to sync_boards.py ALIAS and both pages)" for a, b in sus[:5])))

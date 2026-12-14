@@ -9,7 +9,8 @@ once the class is drafted). Writes data/snapshots/class-<year>-<period>.json, wh
 the ISO week (YYYY-Www) from April to June when values move fastest. A snapshot that already exists is never
 overwritten, and nothing is written if the inputs look incomplete.
 Since Dec 14, board players the models graded who aren't in the hand list follow it with board_order and board_type
-null (the page adds them the same way), and the draft file's nicknames are matched (sync_boards.py ALIAS).
+null (the page adds them the same way, from the board files), and the board's nicknames are matched in every source
+(sync_boards.py ALIAS).
 
 usage: python scripts/snapshot_class.py <repo root> [YYYY-MM-DD]
 """
@@ -27,6 +28,15 @@ def key(s):
     s = re.sub("[̀-ͯ]", "", s).lower()
     s = re.sub(r"\b(jr|sr|ii|iii|iv|v)\b\.?", "", s, flags=re.A)
     return re.sub("[^a-z]", "", s)
+
+
+# (Dec 14, Gemini's reviews) the board's nicknames (scripts/predraft/sync_boards.py ALIAS, which the Prospects page copies)
+# under the name the prospect list uses, for every source this joins: KTC may list a rookie by his nickname, and after
+# the draft the model files and the draft file spell him as the draft does
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "predraft"))
+from sync_boards import ALIAS  # noqa: E402 (plain-library module; its main() runs only as a script)
+NICK = {key(a): key(b) for a, b in ALIAS.items()}
+ckey = lambda s: NICK.get(key(s), key(s))
 
 
 def load(rel):
@@ -52,7 +62,7 @@ def main():
     val = {}
     for p in kp:
         if p.get("position") != "RDP":
-            val[(p["position"], key(p["playerName"]))] = [(p.get("superflexValues") or {}).get("value"), (p.get("oneQBValues") or {}).get("value")]
+            val[(p["position"], ckey(p["playerName"]))] = [(p.get("superflexValues") or {}).get("value"), (p.get("oneQBValues") or {}).get("value")]
     picks = [[p["playerName"], (p.get("superflexValues") or {}).get("value"), (p.get("oneQBValues") or {}).get("value")]
              for p in kp if p.get("position") == "RDP" and str(p.get("playerName", "")).startswith(str(year))]
 
@@ -69,51 +79,63 @@ def main():
         board_date = board_date or ((d.get("current") or {}).get("board") or None)
         for a in d["rows"]:
             if a[F.index("yr")] == year:
-                k = (pos, key(a[F.index("n")]))
+                k = (pos, ckey(a[F.index("n")]))
                 model[k] = [a[F.index("tier")], a[F.index(oc)]]
                 if a[F.index("bd")] is not None:
                     board[k] = a[F.index("bd")]
     if not board_date:
         sys.exit("no board date in data/predraft-*.json (current.board); no snapshot written")
     if not board:
-        sys.exit("no consensus ranks in data/predraft-*.json; no snapshot written")
+        # (Dec 14, found with the post-draft fixture) after the draft the model files carry no board rank (a drafted row
+        # has his real pick instead), so every snapshot from then on (the April-June weekly ones, at rookie-draft time)
+        # stopped here. The ranks the models were graded at are the board files' (data/{pos}-board.json, which the models
+        # read and sync_boards.py keeps), on the same board date (current.board is the board file's "updated").
+        for pos in ("WR", "RB", "TE", "QB"):
+            try:
+                b = load(f"data/{pos.lower()}-board.json")
+            except (OSError, ValueError):
+                continue
+            if int(b.get("season") or 0) == year:
+                for x in b.get(pos.lower()) or b.get("players") or []:
+                    if x.get("name") and x.get("rank"):
+                        board[(pos, ckey(x["name"]))] = x["rank"]
+    if not board:
+        sys.exit("no consensus ranks in data/predraft-*.json or the board files; no snapshot written")
 
-    # (Dec 14, Gemini's Prospects review) the draft file's nicknames go under the name the list uses (sync_boards.py
-    # ALIAS, the list the Prospects page copies), so a nicknamed prospect isn't recorded as undrafted
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "predraft"))
-    from sync_boards import ALIAS   # noqa: E402 (plain-library module; its main() runs only as a script)
-    nick = {key(a): key(b) for a, b in ALIAS.items()}
     drafted = {}
     try:
         dl = load("draft_latest.json")
         if dl.get("season") == year:
             for k, v in (dl.get("picks") or {}).items():
                 n, pos = k.rsplit("|", 1)
-                kk = (pos, nick.get(key(n), key(n)))
+                kk = (pos, ckey(n))
                 if kk not in drafted or key(n) == kk[1]:
                     drafted[kk] = [v.get("pick"), v.get("rd")]
     except (OSError, ValueError):
         pass
 
-    # (Dec 14, Gemini's Prospects review) a board player the models graded who isn't in the hand-typed list: the page
-    # adds him at load (prospects.html, R15-02), so the snapshot records him too, after the list, with no board order
-    # or type (those come from the owner's list, and none was given). Justin Bowick and Chris Corbo on Dec 14.
-    listed = {(p["pos"], key(p["n"])) for p in pros}
+    # (Dec 14, Gemini's Prospects reviews) a board player who isn't in the hand-typed list: the page adds him at load
+    # (prospects.html, R15-02), so the snapshot records him too, after the list, with no board order or type (those come
+    # from the owner's list, and none was given). Justin Bowick and Chris Corbo on Dec 14. Read from the board files
+    # (data/{pos}-board.json), which keep every name sync_boards.py added: the model files drop a drafted player's board
+    # rank and every undrafted player after the draft, so they can't say who was on the board by then.
+    listed = {(p["pos"], ckey(p["n"])) for p in pros}
     extra = []
     for pos in ("WR", "RB", "TE", "QB"):
         try:
-            d = load(f"data/predraft-{pos.lower()}.json")
+            b = load(f"data/{pos.lower()}-board.json")
         except (OSError, ValueError):
             continue
-        F = d["fields"]
-        for a in d["rows"]:
-            k = (pos, key(a[F.index("n")]))
-            if a[F.index("yr")] == year and a[F.index("st")] == "proj" and a[F.index("bd")] is not None and k not in listed:
-                extra.append({"n": a[F.index("n")], "pos": pos, "board_added": True})
+        if int(b.get("season") or 0) != year:
+            continue
+        for x in b.get(pos.lower()) or b.get("players") or []:
+            k = (pos, ckey(x.get("name")))
+            if x.get("name") and k not in listed:
+                extra.append({"n": x["name"], "pos": pos, "board_added": True})
                 listed.add(k)
     rows = []
     for i, p in enumerate(pros + extra):
-        k = (p["pos"], key(p["n"]))
+        k = (p["pos"], ckey(p["n"]))
         mt, mo = model.get(k, [None, None])
         sf, one = val.get(k, [None, None])
         pk, rd = drafted.get(k, [None, None])
@@ -153,7 +175,7 @@ def drafted_snapshot(val, ktc, period):
     rows = []
     for k, v in (dl.get("picks") or {}).items():
         n, pos = k.rsplit("|", 1)
-        sf, one = val.get((pos, key(n)), [None, None])
+        sf, one = val.get((pos, ckey(n)), [None, None])
         rows.append([n, pos, v.get("pick"), v.get("rd"), sf, one])
     if len(rows) < 40:
         print(f"draft_latest.json has only {len(rows)} picks; no drafted-class snapshot")
