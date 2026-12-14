@@ -1,0 +1,4 @@
+# The card's dry mode now also returns the Market and This season reads (index.html, renderTradeTake). Zero-change check,
+# Dec 13: domdiff.mjs captured 30 calculator states on the site checks' made-up league at 1280 and 390 wide (page text and a
+# screenshot each), on the commit before (8b73b1f) and with the change; cmp.py compared them.
+60 text states, 0 differ; 60 screenshots, 0 differ

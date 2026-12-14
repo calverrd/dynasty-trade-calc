@@ -155,7 +155,7 @@ Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and
 | `playoff-backtest.yml` (Backtest playoff odds) | manual only | `scripts/backtests/playoff_odds/playoff_odds_backtest.py` on the built-in leagues' past seasons (Sleeper) | nothing: pooled Brier scores in the run log |
 | `lab-runs.yml` (Lab runs (Sleeper)) | manual only | Labs that need Sleeper's API: `lab62b` (Lab 62 Part B, the Auto adjustment's pull; reads the trade crawler's league list from the Actions cache, read-only) and `r44` (Lab 61 R44, team types, on the built-in leagues' finished seasons and DynastyProcess's value history); self-tests first | nothing: pooled numbers in the run log |
 | `sleeper-archive.yml` (Archive Sleeper projections) | manual only (seasons input, default 2022–2025) | `scripts/backtests/sleeper_archive.py`: Sleeper's archived weekly projections, QB / RB / WR / TE / K / DEF | `data/archive/sleeper-proj-<season>.csv.gz` (for backtests of the real blend; a season with a failed week isn't written) |
-| `pred-log.yml` (Prediction log) | Jan and Sep–Dec: Wed 03:13 (Tue 9:13pm Central), plus manual | `scripts/log/page_log.mjs` (the live page, headless, in each built-in league; then every tab; New look only since Classic was retired Dec 10) | `data/pred-log` only; the run fails if the page check finds `${`, NaN, undefined, [object Object] or a page error |
+| `pred-log.yml` (Prediction log) | every week, Wed 03:13 (Tue 9:13pm Central), plus manual: Jan and Sep–Dec everything; Feb–Aug the trade cards only (`CARDS_ONLY`) | `scripts/log/page_log.mjs` (the live page, headless, in each built-in league, with the trade cards from `scripts/log/card_log.mjs`; then every tab; New look only since Classic was retired Dec 10) | `data/pred-log` only; the run fails if the page check finds `${`, NaN, undefined, [object Object] or a page error |
 | `snapshot-class.yml` | the 1st of every month 13:37, plus Mondays Apr–Jun | `scripts/snapshot_class.py` (repo files only) | `data/snapshots` |
 | `backup.yml` | Sunday 07:23 | `git bundle` of every commit | nothing: a downloadable artifact |
 | `build-predraft-data.yml` | Feb 20 and May 3, 09:23, plus manual | `discover.py`, `build.py`, the three models | `data/predraft_*` and the model files |
@@ -552,7 +552,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     cuts_out.txt), R44 team types (an Actions runner on the owner's 2023–25 seasons), R43 trade card weights (forward
     logging from now; first grade June 2027). R44 done Dec 13: all four team-type lines kept
     (scripts/backtests/lab61/README.md). Lab 62 (P15) the same day: Part A (the start) is the owner's call; Part B
-    (the pull) was no test, too few leagues with enough trades → NUMBERS.md R48.
+    (the pull) was no test, too few leagues with enough trades → NUMBERS.md R48. R43's weekly trade-card log was built
+    the same day (scripts/log/card_log.mjs, every week of the year from the next Tuesday run); first grade June 2027.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
@@ -1254,6 +1255,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     0 or 100 and say little; weight the earlier weeks. Odds are logged to one decimal from the unrounded simulation (from the second file on), so ">99%" isn't stored as 100.
   - Pick values: one scale, value against later value: the pick's logged value against the drafted player's KTC value
     one and two years after the draft (a value can't be set against a Year 2–3 hit probability).
+  - Trade cards (each league's `cards`, from Dec 2026; Lab 61 R43): the card's call for both teams on every two-team
+    trade of the league's last 8 days, read on the rosters as before the trade. Each record has the score, the points by
+    category, the four reads, and every asset's KTC / FantasyCalc / Blend value that day. Drop repeats by `code` (the
+    trade log's one-way hash; runs overlap by a day). Grade at 6 and 12 months: each side's received assets' values
+    then (same source) against what it gave up. The pass rule is in scripts/backtests/lab61/PLAN.md (R43). February to
+    August the run logs the cards only.
   The first file (2026-12-10) predates the hold / free lists and had its playoff rows trimmed the same day.
   The page check (every tab, both looks) is the other half: a red run means a visible ${, NaN, undefined or
   [object Object], or a page error. The changelog sections carry data-pagecheck="skip" (their text names fixed NaN

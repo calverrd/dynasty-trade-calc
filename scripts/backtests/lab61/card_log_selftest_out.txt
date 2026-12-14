@@ -1,0 +1,18 @@
+ok   page loaded with no errors
+ok   logged: the fixture's recent trade and the two done trades
+ok   skipped and counted: 5 older, 1 three-team, 1 already-drafted pick; none for a missing team or an error
+ok   the failed trade was never loaded
+ok   without the undo, the done trades fail the ownership check (the undo matters)
+ok   with the undo, every logged trade reads both teams
+ok   players moved back: 3 for the 2-for-1, 2 for the player swap, 0 where the rosters already showed it undone
+ok   calls and scores equal the page's own ideaCard on the same trades
+ok   page state restored exactly (rosters, ownership, calculator sides and teams, team-type override)
+ok   each side's Market is the other's with the sign flipped
+ok   every asset has a KTC and a FantasyCalc value; the pick is logged as season.round
+ok   calls are the card's five labels; category points are there
+ok   nothing identifying in the output (league id, team or user names, transaction ids, roster numbers)
+ok   the logged settings are the page's
+
+Sample record (made-up league; its code shown as "made-up" so scans for real trade codes stay clean): {"code":"made-up","t":1796864868,"teams":true,"undone":2,"A":{"got":[["p","11563",0,4534,3409,4742],["k","2028.2",0,3212,1449,3083]],"call":"Take it","score":42.04,"score0":42.04,"capped":false,"type":"rebuild","cats":{"value":38.12,"agree":2,"now":-0.57,"picks":2.5},"reads":{"market":41.6,"hold":1.8,"now":-5.1,"hit":1.3}},"B":{"got":[["p","11635",0,4553,2840,4568]],"call":"Pass","score":-33.93,"score0":-33.93,"capped":false,"type":"retool","cats":{"value":-38.12,"agree":-2,"now":2.19,"picks":4},"reads":{"market":-41.6,"hold":-1.8,"now":5.8,"hit":-1.3}}}
+
+card log self-test: all 14 passed

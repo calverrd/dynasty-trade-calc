@@ -9,6 +9,8 @@
 //     the league's free agents with a value that day (the pool the top 10s are graded against)
 //   - the playoff odds table (Playoffs / Bye / Title per roster number)
 //   - the calculator's value for every rookie pick
+//   - (Dec 13, Lab 61 R43) the trade card's call, for both teams, on every two-team trade of the league's last 8 days
+//     (scripts/log/card_log.mjs; graded from June 2027)
 // to data/pred-log/<date>.json. In a year each can be graded the way the signals were (NOTES section 8, "Prediction
 // log"). Run weekly by .github/workflows/pred-log.yml.
 // Then it opens every tab (New look; Classic retired Dec 10) and fails the run if any visible text shows "${", "NaN", "undefined" or
@@ -21,14 +23,18 @@
 // Usage: node scripts/log/page_log.mjs <repo dir> <out dir>
 //   PW_MODULE  path to Playwright's index.mjs if 'playwright' isn't installed next to the repo (local runs)
 //   PL_SETUP   a module exporting setup(page) that installs request routes (local runs without network only)
+//   CARDS_ONLY 1 = log only the trade cards (pred-log.yml sets it February to August, when the in-season calls above
+//              have nothing to say but leagues still trade; Lab 61 R43 wants every trade)
 import fs from 'fs';
 import http from 'http';
 import os from 'os';
 import path from 'path';
+import { logCards, CARD_FIELDS } from './card_log.mjs';
 
 const [REPO, OUT] = [process.argv[2] || '.', process.argv[3] || 'data/pred-log'];
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const setup = process.env.PL_SETUP ? (await import(path.resolve(process.env.PL_SETUP))).setup : null;
+const CARDS_ONLY = process.env.CARDS_ONLY === '1';
 
 // 1. a copy of the site with one hook added: the page's functions live inside one script scope, so the hook lets
 //    this script call them (the same hook the local test harness uses)
@@ -74,7 +80,7 @@ const DL = await ev('JSON.stringify(DEFAULT_LEAGUES)');
 const leagues = JSON.parse(DL);
 // the week the site's projections were built for (each league's own week can read null before Sleeper's state loads)
 const pj = (() => { try { const d = JSON.parse(fs.readFileSync(path.join(REPO, 'data', 'proj.json'), 'utf8')); return { season: d.season ?? null, week: d.week ?? null }; } catch (e) { return { season: null, week: null }; } })();
-const doc = { built: new Date().toISOString().slice(0, 16) + 'Z', site: (process.env.GITHUB_SHA || '').slice(0, 7) || null, proj_season: pj.season, proj_week: pj.week, leagues: [], smoke: {} };
+const doc = { built: new Date().toISOString().slice(0, 16) + 'Z', site: (process.env.GITHUB_SHA || '').slice(0, 7) || null, proj_season: pj.season, proj_week: pj.week, cards_only: CARDS_ONLY, leagues: [], smoke: {} };
 doc.fields = {
   tags: ['sleeper_id', 'name', 'pos', 'value', 'C', 'R', 'C_rule', 'R_rule', 'dynasty_rank', 'redraft_rank'],
   // (Fable R22-06a) the untagged players (HOLD / HOLD): the comparison group each tag is graded against
@@ -85,7 +91,9 @@ doc.fields = {
   // (R22-07) roster number and odds only: a record and points for would let a league-mate recognise the league
   // (R22-06 note) one decimal, from the unrounded odds: the page's ">99%" / "<1%" stay apart from 100 / 0
   playoffs: ['roster', 'playoffs_pct', 'bye_pct', 'title_pct'],
-  picks: ['pick', 'value']
+  picks: ['pick', 'value'],
+  // (Lab 61 R43) the trade card on the league's recent trades; no team, roster or owner identifiers
+  cards: CARD_FIELDS
 };
 
 for (let i = 0; i < leagues.length; i++) {
@@ -94,6 +102,7 @@ for (let i = 0; i < leagues.length; i++) {
     await open(DL, L.id, 'new');
     if (!(await until('owners.length > 0 && activeLeague && activeLeague.id', 60000))) { out.note = 'league did not load'; doc.leagues.push(out); continue; }
     Object.assign(out, JSON.parse(await ev(`JSON.stringify({ season: Number(activeLeague.season) || null, week: (() => { try { return activeWeekNow(); } catch (e) { return null; } })(), src: st.src, w: st.w })`)));
+    if (!CARDS_ONLY) {   // the in-season calls (February to August the run logs the trade cards only)
     // strategy tags (the four data files they need load on their own; give them time)
     // (Gemini, Patch 101) wait for the Year 2-3 odds and all four prospect models too: strategyTagMap() returns a map
     // without them, and R:BUY? (the untested rule this log is for) reads them
@@ -124,6 +133,9 @@ for (let i = 0; i < leagues.length; i++) {
       out.playoffs = JSON.parse(await ev(`JSON.stringify((() => { const s = simulatePlayoffs(); if (!s || !s.res) return null; return { games_left: s.left ?? null, rows: owners.map(k => { const r = s.res[k] || {}, x = r.raw || r, d = v => (v == null ? null : Math.round(v * 10) / 10); return [T[k].rid, d(x.po), d(x.bye), d(x.title)]; }) }; })())`));
     } else out.playoffs = null;
     out.picks = JSON.parse(await ev(`JSON.stringify(P.filter(p => p && p.pick).map(p => [p.name, Math.round(V[p.id] || 0)]))`));
+    }
+    // trade cards last: the page is reloaded for the next league, so nothing the card reads lingers into another section
+    try { out.cards = await logCards(ev, until); } catch (e) { out.cards = { error: 'card log failed' }; console.log(`page_log: card log failed in ${out.key}: ${String(e.message || e).slice(0, 120)}`); }
   } catch (e) { out.error = String(e.message || e).slice(0, 200); }
   doc.leagues.push(out);
 }
@@ -132,7 +144,7 @@ for (let i = 0; i < leagues.length; i++) {
 fs.mkdirSync(OUT, { recursive: true });
 const file = path.join(OUT, `${doc.built.slice(0, 10)}.json`);
 fs.writeFileSync(file, JSON.stringify(doc));
-console.log(`page_log: wrote ${file} (${doc.leagues.map(l => `${l.key}: ${l.tags ? l.tags.length : 0} tags, ${l.hold ? l.hold.length : 0} untagged, ${l.free ? l.free.length : 0} free agents, ${l.playoffs ? 'playoffs' : 'no playoffs'}${l.note || l.error ? ' — ' + (l.note || l.error) : ''}`).join('; ')})`);
+console.log(`page_log: wrote ${file} (${doc.leagues.map(l => `${l.key}: ${l.tags ? l.tags.length : 0} tags, ${l.hold ? l.hold.length : 0} untagged, ${l.free ? l.free.length : 0} free agents, ${l.playoffs ? 'playoffs' : 'no playoffs'}, ${l.cards && l.cards.trades ? l.cards.trades.length : 0} trade cards${l.note || l.error ? ' — ' + (l.note || l.error) : ''}`).join('; ')})`);
 
 // 2. page check: every tab, first league; visible text only (the main page and its frames)
 const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/g;

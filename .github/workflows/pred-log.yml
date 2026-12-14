@@ -7,14 +7,18 @@ name: Prediction log
 #     league's free agents with a value
 #   - playoff odds for every roster (roster number and odds only: no record, points, team names, usernames or league ids)
 #   - rookie pick values
+#   - the trade card's call, for both teams, on every two-team trade of the league's last 8 days (Lab 61 R43;
+#     scripts/log/card_log.mjs)
 # Then it opens every tab (New look; Classic retired Dec 10) and fails the run if any visible text shows ${, NaN, undefined or
 # [object Object], or the page throws an error (the log is still committed first).
 # Grading is a later job: NOTES.md "Prediction log" says what to compare each part against.
 # Tuesday 9:13pm Central (Wednesday 03:13 UTC), after the Tuesday stats, projections and Weekly Report,
-# before Thursday's game; September to January.
+# before Thursday's game; September to January. February to August it runs on the same day and logs the trade cards only
+# (CARDS_ONLY): leagues trade all year, and R43 grades every trade.
 on:
   schedule:
     - cron: "13 3 * 1,9-12 3"
+    - cron: "13 3 * 2-8 3"       # February to August: trade cards only
   workflow_dispatch:
 
 permissions:
@@ -44,7 +48,10 @@ jobs:
       - name: Log the page
         id: log
         continue-on-error: true
-        run: node scripts/log/page_log.mjs . data/pred-log
+        run: |
+          m=$(date -u +%-m)
+          if [ "$m" -ge 2 ] && [ "$m" -le 8 ]; then export CARDS_ONLY=1; fi
+          node scripts/log/page_log.mjs . data/pred-log
 
       - name: Commit if anything changed
         run: |

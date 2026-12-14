@@ -6170,7 +6170,8 @@
           default: return t.replace(/\.$/, '');
         }
       };
-      if (dry) return { take, reason: shortReason(take.A.top, 'A'), reasonThem: shortReason(take.B.top, 'B'), fut };
+      // val and nowP: the Market and This season reads, returned for the weekly trade-card log (R43; scripts/log/card_log.mjs)
+      if (dry) return { take, reason: shortReason(take.A.top, 'A'), reasonThem: shortReason(take.B.top, 'B'), fut, val, nowP };
       // (Dec 6) "Worth knowing": facts about what each side receives. Text only: built after the scores and verdicts above
       // (and after the dry run the Trade Finder uses), so nothing here can change a call. Players worth 1,500+ only, up to 4.
       //   rookie odds  this season's rookies: Year 2-3 hit odds now, the pre-draft number when it moved 15+ points, the number

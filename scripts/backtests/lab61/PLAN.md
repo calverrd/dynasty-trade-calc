@@ -161,3 +161,6 @@ identical.
   text lines (they name teams and players), or Sleeper's transaction id.
 - **Grading (unchanged from R43 above):** at 6 and 12 months, against what each side's received assets' values did
   (the same source's values then); first grade June 2027; the pass rule as filed.
+- **Note (filed Sun Dec 13 2026 7:03PM CT, before any trade is logged):** the prediction log runs January and September–December only, and
+  dynasty leagues trade all year. So the card log runs every week: February–August the weekly job logs the trade cards
+  only (`CARDS_ONLY`, a second schedule in `pred-log.yml`). Nothing else in this spec changes.

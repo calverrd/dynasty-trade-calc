@@ -3,7 +3,7 @@
 **Status:**
 - **R44 (team types):** done; result below.
 - **R42 (strategy-tag cut points):** not run. Its inputs have to be rebuilt first (PLAN.md).
-- **R43 (trade card weights):** logs forward from now; first grade June 2027.
+- **R43 (trade card weights):** the weekly log is built (below); first grade June 2027.
 
 ## R44 — team types (`teamArchetype`, NUMBERS.md N94)
 **Files:**
@@ -66,6 +66,40 @@ to 338.
 - **Retool teams finish top half only a third of the time.** Reported, not tested: the plan grades Contender and
   Rebuild only.
 
+## R43 — the trade-card log (built Dec 13; grading from June 2027)
+**Files:**
+- **Spec:** `PLAN.md`, "R43 logging spec", filed (commit 7832bbb) before the logger existed.
+- **The logger:** `scripts/log/card_log.mjs`, called by the weekly prediction log (`scripts/log/page_log.mjs`,
+  `pred-log.yml`). It runs every week: January and September–December with the rest of the log, February–August on
+  its own (`CARDS_ONLY`).
+- **The self-test:** `tests/site/check_card_log.mjs`, also a step of `site-checks.yml`.
+
+**What it records:** for every two-team trade of each built-in league's last 8 days:
+- the card's call for both teams, read on the rosters as before the trade;
+- the score, the points by category, and the four reads;
+- every asset's KTC, FantasyCalc and Blend value that day.
+
+It writes no league, team, user or roster identifiers. A trade is known by the trade log's one-way code.
+
+**The one page change:** the card's dry mode also returns the Market and This season reads. Nothing on the page reads
+them. Checked against the version before it on 30 calculator states at 1280 and 390: page text and pixels identical
+(60 of 60).
+
+**Self-test** (14 checks, all passed; made-up league and trades):
+- **Which trades:** the right trades are logged, and the 3-team, already-drafted-pick and older trades are skipped and
+  counted. A failed trade is never loaded.
+- **The undo:** without it, trades whose rosters show the trade done fail the page's ownership check; with it every
+  trade reads both teams.
+- **The calls:** equal to the page's own `ideaCard`.
+- **Restored:** every piece of page state is put back exactly.
+- **Private:** nothing identifying is written.
+- **Negative controls:** keeping the transaction id, skipping the ownership restore, and skipping the undo each fail
+  the self-test.
+
+**Also run locally:** the whole weekly log in cards-only mode, with the built-in leagues pointed at the made-up league.
+All four leagues logged their trades, the page check was clean, and the file held no ids, names or raw transaction
+ids.
+
 ## Where I'd look hardest for my own error
 - **10 league-seasons from the owner's own leagues:** these aren't a sample of Sleeper. Teams in one league-season
   share a standings table; the by-league-season intervals (in the output) are close to the by-team-season ones.
@@ -73,3 +107,10 @@ to 338.
   once they load, so the in-season rule can label a few teams differently.
 - **Pooled checkpoints:** "top half" is easier to call at Week 10 than at Week 4, for every line alike, so it can't
   favour one move. Each week's shipped rates are in the output.
+- **R43's undo is one trade deep:** it reverses only the trade being read, on today's rosters. Other moves those two
+  teams made since (within 8 days) stay in, so the card reads a roster that's close to, not exactly, the one at the
+  trade. Values are the logging day's, within 8 days of the trade.
+- **R43 and the page's other caches:** the card's dry read can fill other per-render caches while the rosters are
+  undone. The log reads the cards last for each league, and the page is reloaded before the next league and before the
+  page check, so nothing carries over. The self-test checks the state it knows about (rosters, ownership, calculator
+  sides and teams, team-type override).
