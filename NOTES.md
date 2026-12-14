@@ -550,7 +550,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - J19. Lab 61 (plan filed Dec 13, scripts/backtests/lab61/PLAN.md): the calculator's ungraded rules. R42 tag cut
     points (rebuild the 2020–25 tag backtest's inputs from the local DynastyProcess clone; Step 0 reproduces
     cuts_out.txt), R44 team types (an Actions runner on the owner's 2023–25 seasons), R43 trade card weights (forward
-    logging from now; first grade June 2027).
+    logging from now; first grade June 2027). R44 done Dec 13: all four team-type lines kept
+    (scripts/backtests/lab61/README.md). Lab 62 (P15) the same day: Part A (the start) is the owner's call; Part B
+    (the pull) was no test, too few leagues with enough trades → NUMBERS.md R48.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

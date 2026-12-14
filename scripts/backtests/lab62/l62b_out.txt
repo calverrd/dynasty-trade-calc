@@ -1,0 +1,7 @@
+# GitHub Actions, Lab runs (Sleeper) run #1, input lab62b, commit ca26f6d, Dec 13 2026 (pooled output, copied from the run log)
+Lab 62 Part B fetch plan: 600 leagues x 14 weeks = 8400 calls at 8 a second = 17.5 minutes (budget 45).
+Lab 62 Part B fetch: 2423 current-season leagues in the crawler's list; sampled 600 (seed 62); weeks 1-14; 8400 calls, 0 failed; 600 leagues read in full; 7469 trades.
+Step 0 (parse): 7435 of 7440 fetched trades inside the log's dates are in the log (99.9%; the plan needs 95%).
+Lab 62 Part B. index.html faacdb730db12f22; values of 2026-12-13 (KTC) / 2026-12-13 (FantasyCalc); season 2026, weeks 1-14; trades from 2026-08-15 to 2026-12-13.
+Leagues: 600 sampled; 0 left out (a week failed to load); 11 with 12+ uneven trades usable by both sources; 589 with fewer.
+Fewer than 60 leagues: no test (PLAN.md).

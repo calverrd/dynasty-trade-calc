@@ -17,7 +17,9 @@
 - **Inputs (Part A):** the trade log (30,971 trades, Dec 31 2025–Dec 13 2026), ktc-history (Nov 23–Dec 13, 21 days),
   fc-history (Nov 25–Dec 13, 19 days), ktc.json and the FantasyCalc cache of Dec 13. index.html sha faacdb730db12f22
   (stamped in the output). Part A first ran on cb4f2bb977802f35, before comment-only edits to index.html (the NUMBERS
-  notes at P15 and N100). The rerun on the committed file gave the same output apart from that stamp.
+  notes at P15 and N100). The rerun on the committed file gave the same output apart from that stamp. Later
+  comment-only edits to index.html (Lab 61's note at the team-type line) change the sha again, not the results
+  (rerun Dec 13: identical apart from line 1).
 
 ## Step 0 (both passed)
 - **(a) The lab against the page itself:** a made-up 12-team superflex TE+0.5 league, through the site checks' hook.
@@ -61,8 +63,17 @@ The page's own measure (the median gap between the sides, over uneven two-team t
 - **Dropped trades:** a trade with an asset that one source doesn't value is dropped for that source and counted. The
   page would borrow the other source's number instead; the lab doesn't.
 
-## Part B — the pull (not run yet)
-The runner is built and its self-tests pass. It needs a push, then a manual run of `lab-runs.yml` with `lab62b`.
+## Part B — the pull: no test
+- **The run:** GitHub Actions, `lab-runs.yml` run #1, input `lab62b`, commit ca26f6d, Dec 13. Output: `l62b_out.txt`.
+- **The fetch was clean:** 600 leagues sampled from the crawler's 2,423, weeks 1–14, 8,400 calls, none failed, 7,469
+  trades. Step 0 passed: 7,435 of 7,440 fetched trades inside the log's dates are in the log (99.9%).
+- **Too few leagues:** only 11 of the 600 had 12+ uneven trades usable by both sources in the last 120 days. The plan
+  needs 60, so there's no test and the 25 stays.
+- **Why:** the sample averaged about 12 trades a league over the whole season, of every kind; fewer are uneven, and
+  fewer still are valued by both sources. At the shipped 25, a league with 5 uneven trades moves 5 / 30 = 17% of the
+  way to its own fit. So for most leagues Auto sits near the start, and Part A's start matters more than the pull.
+- **Next:** NUMBERS.md R48. It needs a design built for leagues with few trades, with a plan filed first. The plan's
+  12-trade minimum isn't lowered after the fact.
 - **Details set before any run** (the last two from Gemini's review):
   - **Same trades:** a trade must be valued by both sources, so KTC and FantasyCalc score the same trades.
   - **Incomplete leagues:** a league with a week that failed to load is left out (and counted), since its missing

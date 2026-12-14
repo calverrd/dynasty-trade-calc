@@ -2984,7 +2984,7 @@
       const rankIdx = allStarts.indexOf(startVal);
       const pctRank = allStarts.length > 1 ? rankIdx / (allStarts.length - 1) : 0.5;
 
-      // team-type cut points: NUMBERS.md N94 (no source, R44)
+      // team-type cut points: NUMBERS.md N94 (no source on record; tested Dec 13, Lab 61 R44: all four kept)
       if ((games >= 4 && wp >= 0.58) || (games < 4 && pctRank <= 0.33) || (games >= 4 && wp >= 0.5 && pctRank <= 0.25)) {
         return { archetype: 'contender', label: 'Contender', team: t };
       }
