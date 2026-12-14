@@ -790,13 +790,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
 - **Audit status (CLAUDE.md rule 7; update with every page's fixes and every confirmation result).** A page is done when
   Gemini's confirmation pass on its fix commits, and on every later change to it, finds nothing new.
   Dec 14: Gemini's check of 0d410ff found nothing new (fcLast is per draft year; the waiver fill on all three timeline
-  years is right). Left: the Value chart (67b9a53) and Prospects (e6b7541, f6e0b14, 9674ead) need confirmation passes.
+  years is right), and its pass on the Value chart and Prospects (1e86992) found nothing new: every audited page is done.
+  Still ahead: F14 (the after-the-draft audit before April) and the January items.
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
   | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
-  | Value chart | Dec 13 | 9dcb7a9 | its third pass, Dec 13 (found 3 more) | 67b9a53 (those 3) |
-  | Prospects | two passes, Dec 14 | 4546c68 | v2.1, v3, v4 (Dec 14; v4 found 2 small) | e6b7541 (v4's 2), f6e0b14 (odds bar), 9674ead (small-sample line) |
+  | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. **Done** | none |
+  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. **Done** | none |
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. **Done** | none |
