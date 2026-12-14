@@ -51,6 +51,12 @@ Week 1 (lineup rules only, reported): Contenders 80.8% top half, Rebuilds 86.5% 
 
 **Result:** no move passes (5+ points better, interval above 0, 80%+ as many labels). All four lines stay.
 
+**Audit:** Gemini's cold audit of the run and this write-up (Dec 13) found no data, privacy or arithmetic errors, and
+agreed with keeping all four lines. On Retools finishing in the top half only 33% of the time, its reading is that the
+lines are uneven by design: Contender starts at 58% (or 50% with a top-quarter lineup) and Rebuild at 36% (or 42%
+with a bottom-35% lineup), so most of the band just under .500 falls to Retool, and Contenders outnumber Rebuilds 509
+to 338.
+
 **Reading:**
 - **The 58% line is the one that matters.** 55% is clearly worse. 61% is better by 3 points, but it labels 8% fewer
   teams and stays under the bar set before the run.

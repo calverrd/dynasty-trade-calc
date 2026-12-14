@@ -74,6 +74,12 @@ The page's own measure (the median gap between the sides, over uneven two-team t
   way to its own fit. So for most leagues Auto sits near the start, and Part A's start matters more than the pull.
 - **Next:** NUMBERS.md R48. It needs a design built for leagues with few trades, with a plan filed first. The plan's
   12-trade minimum isn't lowered after the fact.
+- **Audit (Gemini, Dec 13):** no errors found in the run or the write-up.
+  - **The retest:** Gemini suggests scoring each league's newest 1–2 uneven trades from its earlier ones, on leagues
+    with 4+ or 6+ uneven trades, with the bootstrap by league. Reason: a variance-components estimate is rough here,
+    since the page's fit is a median on a bounded 0–1.50 grid and small leagues' fits pile up at the ends.
+  - **The start:** Gemini recommends keeping KTC at ×1.00 and FantasyCalc at ×0.15. Most leagues stay near the start,
+    and ×1.00 sits inside the whole-log interval (1.00–1.20). The site is unchanged, so that's the status quo.
 - **Details set before any run** (the last two from Gemini's review):
   - **Same trades:** a trade must be valued by both sources, so KTC and FantasyCalc score the same trades.
   - **Incomplete leagues:** a league with a week that failed to load is left out (and counted), since its missing
