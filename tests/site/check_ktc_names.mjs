@@ -2,7 +2,8 @@
 // players list and checks (1) its NAME_ALIASES copy matches index.html's (and so do the pairs in log_signals.py and
 // build_context.py), (2) the six spellings that left KTC players
 // without a Sleeper ID on Dec 13 2026 now match, (3) ordinary players still match, (4) two-way players get a names-file
-// entry under their offensive position. Usage: node tests/site/check_ktc_names.mjs [repo root]
+// entry under their offensive position, (5) yesterday's IDs fill today's misses only while Sleeper still lists them at that
+// position (Dec 14, TC-C3). Usage: node tests/site/check_ktc_names.mjs [repo root]
 import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
 const ROOT = path.resolve(process.argv[2] || '.');
 const job = await import(pathToFileURL(path.join(ROOT, 'scripts/update-ktc.mjs')).href);
@@ -51,6 +52,19 @@ const names = job.buildNames(sl).p;
 check('Travis Hunter in the names file as WR', names.s6 && names.s6[1] === 'WR', JSON.stringify(names.s6 || null));
 check('IDP-only player left out of the names file', !names.s13, JSON.stringify(names.s13 || null));
 check('defensive namesake left out of the names file', !names.s12, JSON.stringify(names.s12 || null));
+
+// (Dec 14, Gemini's trade calculator confirmation TC-C3) yesterday's Sleeper ID fills today's miss only while today's
+// Sleeper list still has it under the same offensive position; a match found today is never replaced
+const today = { s1: sl.s1, s6: sl.s6, s13: sl.s13 };   // s1 TE, s6 two-way CB/WR, s13 IDP-only; s2 gone from the list
+const miss = [['Chigoziem Okonkwo', 'TE'], ['Travis Hunter', 'WR'], ['Kenneth Gainwell', 'RB'], ['Sam Safety', 'WR'], ['Josh Allen', 'QB']]
+  .map(([playerName, position]) => ({ playerName, position }));
+miss[4].sleeperId = 's11';   // matched today
+const prev = [['Chigoziem Okonkwo', 'TE', 's1'], ['Travis Hunter', 'WR', 's6'], ['Kenneth Gainwell', 'RB', 's2'], ['Sam Safety', 'WR', 's13'], ['Josh Allen', 'QB', 's99']]
+  .map(([playerName, position, sleeperId]) => ({ playerName, position, sleeperId }));
+const kept = typeof job.keepPrevIds === 'function' ? job.keepPrevIds(miss, prev, today) : null;
+check('yesterday\'s ID kept when today\'s list still has it at his position (TE; the two-way WR)', kept && miss[0].sleeperId === 's1' && miss[1].sleeperId === 's6', JSON.stringify(miss.slice(0, 2)));
+check('yesterday\'s ID dropped when it is gone from today\'s list, or there under another position (IDP only)', kept && !miss[2].sleeperId && !miss[3].sleeperId && kept.dropped === 2, JSON.stringify({ kept, a: miss[2].sleeperId, b: miss[3].sleeperId }));
+check('a match found today is never replaced by yesterday\'s', miss[4].sleeperId === 's11' && kept && kept.filled === 2, JSON.stringify({ id: miss[4].sleeperId, kept }));
 
 console.log(`## KTC name matching: ${fails.length ? `${fails.length} failed` : `all ${ok.length} passed`}`);
 fails.forEach(f => console.log(`- FAIL ${f}`));

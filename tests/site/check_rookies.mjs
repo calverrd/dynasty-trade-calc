@@ -14,6 +14,9 @@
 //      shows his live odds of another one; the card's tier panel shows the "N of M already hit" line
 //   8. the offseason (data/rookie-y2.json with last_done = season, injected): no "tiers lock after Week 18", no "(live)",
 //      no movers strip; the class reads "rookie season over"
+//      (Dec 14, RK-C2) and no "in progress" tier cell, no "now" on a player's chart, no "current odds" on the all-players chart
+//   8b. (Dec 14, Gemini's Rookies confirmation) Week 17's blurb (16 team games, season not over) says "after 16 team games"
+//      (RK-C1); a row under a big-board nickname is found by the list's name (RK-C3, injected)
 //   9. the file missing (404, injected): the cards say so, with no page errors
 //  10. phones (390): 12 cards then Show all, nothing scrolls sideways, a past class's Year 2 tile is labeled (no bare *)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_rookies.mjs [repo root]
@@ -29,6 +32,10 @@ const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
   if (u === '/data/rookie-y2.json' && MODE !== 'normal') {
     if (MODE === 'missing') { r.writeHead(404); r.end(); return; }
+    if (MODE === 'nick') {   // (Dec 14, RK-C3) one of this season's RBs listed under a big-board nickname (BOARD_ALIAS)
+      const d = JSON.parse(JSON.stringify(Y2RAW)), x = d.pos.RB.players.find(p => p.yr === d.season);
+      x.n = 'Hollywood Smothers'; r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); return;
+    }
     r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify({ ...Y2RAW, last_done: Y2RAW.season })); return;
   }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
@@ -140,7 +147,32 @@ const TABS = { QB: 'qbs', WR: 'rookies', RB: 'rbs', TE: 'tes' };
   const o = await J(`(() => { const host = document.querySelector('.rok-y2[data-pos="WR"]'), t = host.innerText, opts = [...host.querySelectorAll('.y2-year option')].map(x => x.textContent);
     return { lastDone: Y2.data.last_done, season: Y2.data.season, lock: /tiers lock after Week/.test(t), liveOpt: opts.some(x => /\\(live\\)/.test(x)), over: /rookie season over/.test(t), movers: /Biggest (rise|drop)/.test(t) }; })()`);
   ok(`offseason (last_done ${o.lastDone} = season ${o.season}): no "tiers lock after Week 18", no "(live)", no movers, "rookie season over"`, o.lastDone === o.season && !o.lock && !o.liveOpt && !o.movers && o.over, JSON.stringify(o));
+  // (Dec 14, Gemini's Rookies confirmation RK-C2) the tier cell, a player's chart and the all-players chart read the season as over
+  const o2 = await J(`(() => { const D = Y2.data, rows = D.pos.WR.players.filter(p => p.yr === D.season), t = document.querySelector('.rok-y2[data-pos="WR"]').innerText;
+      const p = rows.find(q => q.v && q.v.filter(x => x != null).length >= 2);
+      y2Chart(p, 'WR', D); const c = (document.getElementById('y2ChartPop') || {}).innerText || ''; document.getElementById('y2ChartPop')?.remove();
+      y2Grid(rows, 'WR', D); const g = (document.getElementById('y2ChartPop') || {}).innerText || ''; document.getElementById('y2ChartPop')?.remove();
+      return { untiered: rows.filter(q => !q.tier && q.now != null && !q.thin).length, prog: (t.match(/in progress/g) || []).length,
+        chart: /end of rookie year/.test(c) && !/· now /.test(c), grid: /odds at the end of the rookie year/.test(g) && !/current odds/.test(g), c: c.slice(0, 160), g: g.slice(0, 160) }; })()`);
+  ok(`offseason: no "in progress" in the tier column (${o2.untiered} untiered players), a player's chart says "end of rookie year", the all-players chart "odds at the end of the rookie year"`, o2.untiered > 0 && o2.prog === 0 && o2.chart && o2.grid, JSON.stringify(o2));
   ok('no page errors (offseason)', !errs.length, errs.join(' | '));
+  await ctx.close();
+}
+
+// ================================================================ 8b. Week 17 and the board's nicknames (Dec 14, Gemini's Rookies confirmation)
+{
+  MODE = 'nick';
+  const { ctx, errs, ev, J, until } = await open(1280);
+  await until(`owners.length >= 12 && Y2IDX.rev > 0`, 90000); await ev(`switchTab('rookies')`); await until(`!!(Y2.data && document.querySelector('.rok-y2[data-pos="WR"] [data-y2open]'))`, 20000); await sleep(400);
+  // RK-C1: after Week 17 every team has 16 games with Week 18 to come; only fin (every game played) is the season's end
+  const b = await J(`(() => { const D = Y2.data, P = D.pos.WR, p = P.players.find(q => q.yr === D.season && q.bl && q.bl.k);
+      const txt = h => { const d = document.createElement('div'); d.innerHTML = h; return d.innerText; };
+      return { n: p && p.n, w17: txt(y2Blurb({ ...p, fin: false, bl: { ...p.bl, k: 16 } }, P, 'WR')), end: txt(y2Blurb({ ...p, fin: true, bl: { ...p.bl, k: 17 } }, P, 'WR')) }; })()`);
+  ok(`Week 17 (16 team games, the season not over): the blurb says "after 16 team games", at the end "at season end" (${b.n})`, /after 16 team games/.test(b.w17) && !/at season end/.test(b.w17) && /at season end/.test(b.end), JSON.stringify(b).slice(0, 300));
+  // RK-C3: a row under a board nickname is found by the list's name (the index carries boardKey)
+  const k = await J(`({ hit: !!Y2IDX.by['RB|daylan smothers'], n: (Y2IDX.by['RB|daylan smothers'] || {}).n })`);
+  ok(`a Year 2-3 row listed as "Hollywood Smothers" is found as Daylan Smothers (the big board's nickname, boardKey)`, k.hit && k.n === 'Hollywood Smothers', JSON.stringify(k));
+  ok('no page errors (Week 17, nicknames)', !errs.length, errs.join(' | '));
   await ctx.close();
 }
 

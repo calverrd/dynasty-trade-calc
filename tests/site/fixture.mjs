@@ -7,12 +7,14 @@ export const LEAGUE_ID = '900000000000000001';
 // a small deterministic random number generator, so every run builds the same league
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 2 ** 32; }; }
 
-export function buildLeague(root) {
+// opts (Dec 14, check_calc_picks.mjs): n teams (even), sf (a superflex slot), rounds (draft rounds); the defaults are the
+// league every other check uses, unchanged
+export function buildLeague(root, { n: nTeams = 12, sf = true, rounds = 4 } = {}) {
   const ktc = JSON.parse(fs.readFileSync(`${root}/ktc.json`, 'utf8')).players
     .filter(p => p.sleeperId && ['QB', 'RB', 'WR', 'TE'].includes(p.position))
     .sort((a, b) => (b.superflexValues?.value || 0) - (a.superflexValues?.value || 0));
-  const n = 12, L = LEAGUE_ID, R = rng(115);
-  const rosterPositions = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX', ...Array(15).fill('BN'), 'IR', 'IR'];
+  const n = nTeams, L = LEAGUE_ID, R = rng(115);
+  const rosterPositions = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', ...(sf ? ['SUPER_FLEX'] : ['FLEX']), ...Array(15).fill('BN'), 'IR', 'IR'];
   // snake draft of the top 24 x 12 players by value
   const teams = Array.from({ length: n }, () => []);
   ktc.slice(0, 24 * n).forEach((p, i) => { const rd = Math.floor(i / n), k = i % n; teams[rd % 2 ? n - 1 - k : k].push(String(p.sleeperId)); });
@@ -45,7 +47,7 @@ export function buildLeague(root) {
   const league = {
     league_id: L, name: 'Test League', season: '2026', status: 'in_season', total_rosters: n, roster_positions: rosterPositions,
     scoring_settings: { pass_yd: 0.04, pass_td: 4, pass_int: -1, pass_2pt: 2, rush_yd: 0.1, rush_td: 6, rush_2pt: 2, rec: 1, rec_yd: 0.1, rec_td: 6, rec_2pt: 2, fum_lost: -2 },
-    settings: { playoff_teams: 6, playoff_week_start: 15, num_teams: n, type: 2, reserve_slots: 2, taxi_slots: 0, draft_rounds: 4, leg: 14 }
+    settings: { playoff_teams: 6, playoff_week_start: 15, num_teams: n, type: 2, reserve_slots: 2, taxi_slots: 0, draft_rounds: rounds, leg: 14 }
   };
   // a few trades for the trade history and the Auto fit (one-for-one and uneven)
   const now = Date.now(), day = 864e5, tx = []; let id = 1;
@@ -54,13 +56,14 @@ export function buildLeague(root) {
     aGets.forEach(s => { adds[s] = ra; drops[s] = rb; }); bGets.forEach(s => { adds[s] = rb; drops[s] = ra; });
     tx.push({ type: 'trade', status: 'complete', transaction_id: `t${id++}`, roster_ids: [ra, rb], adds, drops, draft_picks: [], waiver_budget: [], created: now - age * day, status_updated: now - age * day });
   };
-  const pl = i => teams[i];
-  trade(1, 2, [pl(1)[3]], [pl(0)[3]], 3);
-  trade(3, 4, [pl(3)[5], pl(3)[6]], [pl(2)[4]], 10);
-  trade(5, 6, [pl(5)[7]], [pl(4)[7]], 20);
-  trade(7, 8, [pl(7)[8]], [pl(6)[8], pl(6)[9]], 35);
-  trade(9, 10, [pl(9)[10]], [pl(8)[10]], 50);
-  trade(11, 12, [pl(11)[11], pl(11)[12]], [pl(10)[11]], 60);
+  const pl = i => teams[i] || [];   // (Dec 14) smaller leagues skip the trades between teams they don't have
+  const trade0 = trade; const tradeIf = (ra, rb, ...x) => (ra <= n && rb <= n ? trade0(ra, rb, ...x) : null);
+  tradeIf(1, 2, [pl(1)[3]], [pl(0)[3]], 3);
+  tradeIf(3, 4, [pl(3)[5], pl(3)[6]], [pl(2)[4]], 10);
+  tradeIf(5, 6, [pl(5)[7]], [pl(4)[7]], 20);
+  tradeIf(7, 8, [pl(7)[8]], [pl(6)[8], pl(6)[9]], 35);
+  tradeIf(9, 10, [pl(9)[10]], [pl(8)[10]], 50);
+  tradeIf(11, 12, [pl(11)[11], pl(11)[12]], [pl(10)[11]], 60);
   body[`/league/${L}`] = league;
   body[`/league/${L}/users`] = users;
   body[`/league/${L}/rosters`] = rosters;

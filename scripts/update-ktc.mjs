@@ -71,6 +71,21 @@ export const offPos = (p) => (OFF_POS.includes(p.position) ? p.position : (p.fan
 
 // Pull the array literal that follows `playersArray =` using bracket matching
 // (safer than a regex if a player name ever contains "];").
+// (Dec 13) a player who had a Sleeper ID yesterday keeps it when today's match misses him (a spelling change at KTC or
+// Sleeper). (Dec 14, Gemini's confirmation pass TC-C3) only while Sleeper's list today still has that ID under the same
+// offensive position: a stale or re-positioned ID would otherwise stick for good. Tested in check_ktc_names.mjs.
+export function keepPrevIds(players, prevPlayers, all) {
+  const prevIds = new Map((prevPlayers || []).filter((p) => p.sleeperId).map((p) => [`${p.playerName}|${p.position}`, String(p.sleeperId)]));
+  let filled = 0, dropped = 0;
+  for (const p of players) {
+    if (p.position === "RDP" || p.sleeperId) continue;
+    const sid = prevIds.get(`${p.playerName}|${p.position}`);
+    if (!sid) continue;
+    if (all && all[sid] && offPos(all[sid]) === p.position) { p.sleeperId = sid; filled++; } else dropped++;
+  }
+  return { filled, dropped };
+}
+
 export function extractPlayersArray(html) {
   const m = html.match(/playersArray\s*=\s*\[/);
   if (!m) return null;
@@ -451,10 +466,9 @@ async function main() {
     // (Dec 13) with today's file too: a player who had a Sleeper ID yesterday keeps it when today's match misses him
     // (a spelling change at KTC or Sleeper), so one bad day can't strip IDs; today's match wins whenever it finds one
     try {
-      const prevIds = new Map(JSON.parse(readFileSync(OUT, "utf8")).players.filter((p) => p.sleeperId).map((p) => [`${p.playerName}|${p.position}`, p.sleeperId]));
-      let filled = 0;
-      for (const p of players) { if (p.position === "RDP" || p.sleeperId) continue; const sid = prevIds.get(`${p.playerName}|${p.position}`); if (sid) { p.sleeperId = sid; filled++; } }
+      const { filled, dropped } = keepPrevIds(players, JSON.parse(readFileSync(OUT, "utf8")).players, allOk);
       if (filled) console.warn(`Sleeper IDs kept from the previous ${OUT} (today's match missed them): ${filled}`);
+      if (dropped) console.warn(`Previous Sleeper IDs not kept (no longer in Sleeper's list, or another position there): ${dropped}`);
     } catch (e) { console.warn(`Couldn't fill Sleeper IDs from the previous ${OUT} (${e.message})`); }
   }
 

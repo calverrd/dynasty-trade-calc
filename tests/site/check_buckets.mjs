@@ -22,7 +22,9 @@
 //  15. (Dec 14, Gemini's confirmation pass PB-C1 to PB-C4) a live Year 2-3 player with 0 games this season reads "0
 //      games" (never his rookie games beside a live number), a settled one "Hit N+ in Year 2"; Compare's career row keeps
 //      "so far" for unfinished players; a Year 3 QB never ranks on pre-draft odds (a Year 1-2 player with no Year 2-3 odds
-//      still does); QB near = a 16+ season in his career counts; the odds note and QB lines name what they are
+//      still does); QB near = a 16+ season in his career counts; the odds note and QB lines name what they are;
+//      (PB-F1 to PB-F3) Year 3 QBs are veterans in Compare, a QB who sat as a rookie ranks on a number labeled live, and
+//      live text has one level of brackets, the TE / QB unit, and the year from his class
 // Negative control: run it on a checkout from before the removal (git show 4ea5cf1) and it fails; 7-13 fail on 9674ead;
 // 14 fails on 80a5551; 15 fails on b09f236.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] node tests/site/check_buckets.mjs [repo root]
@@ -183,6 +185,23 @@ async function openBe(width) {
   ok(`15. no Year 3 QB (${r15.qb3}) ranks on his pre-draft odds in Compare`, r15.qb3 >= 3 && !r15.pre3.length, r15.pre3.join(', '));
   ok(`15. control: Year 1-2 players with no Year 2-3 odds yet still rank on the Prospect Model (${r15.young})`, r15.young >= 3);
   ok(`15. every finished QB with a 16+ season and no 20+ one (${r15.nearN}) reads near, ${r15.oldRuleMiss} of them only after Year 3`, r15.nearN >= 5 && !r15.nearBad.length && r15.oldRuleMiss >= 3, r15.nearBad.join(', '));
+  // (Dec 14, Gemini's follow-up PB-F1 to PB-F3)
+  const f15 = await J(`(() => { const ex = CMP.extra, S = Y2C.data.season;
+      const qb3 = ALL_PLAYERS.filter(p => p.pos === 'QB' && p.row && p.year === S - 2 && p.row.played).map(p => ({ n: p.name, o: rankOdds(cmpPlayerData(p, ex), ex) }));
+      const side = ALL_PLAYERS.filter(p => ['WR', 'RB', 'TE'].includes(p.pos) && p.row && p.year < S - 1).map(p => cmpPlayerData(p, ex)).filter(d => d.early || d.sg).map(d => d.p.name);
+      const sit = ALL_PLAYERS.filter(p => p.pos === 'QB' && p.row && p.year === S - 1).map(p => ({ p, y: y2Find(p) })).filter(x => x.y && x.y.now12 == null && x.y.s2on)
+        .map(x => ({ n: x.p.name, o: rankOdds(cmpPlayerData(x.p, ex), ex) }));
+      const L = ALL_PLAYERS.map(p => ({ p, y: p.row ? y2Find(p) : null })).filter(x => x.y && x.y.s2on);
+      const txt = L.map(x => ({ n: x.p.name, yr: x.p.year, pos: x.p.pos, g: x.y.s2_g, st: x.y.s2_stage, t: y2Live(x.y) }));
+      return { qb3: qb3.length, qb3Bad: qb3.filter(x => !(x.o.cohort === 'vet' && x.o.why === 'not modeled for QBs')).map(x => x.n + ': ' + x.o.cohort + ' ' + x.o.why),
+        side, sit: sit.length, sitBad: sit.filter(x => !(/· live/.test(x.o.tag) && /, live$/.test(x.o.view))).map(x => x.n + ': ' + x.o.tag + ' / ' + x.o.view),
+        nested: txt.filter(x => /\\([^()]*\\(/.test(x.t)).map(x => x.n + ': ' + x.t),
+        unit: txt.filter(x => ['TE', 'QB'].includes(x.pos) && x.g && x.st !== 'settled' && !/(TEP|6-pt passing TDs)\\) in/.test(x.t)).map(x => x.n + ': ' + x.t),
+        year: txt.filter(x => x.st !== 'settled' && !new RegExp('^Year ' + (S - x.yr >= 2 ? 3 : 2) + ':').test(x.t)).map(x => x.n + ': ' + x.t) }; })()`);
+  ok(`15. every Year 3 QB (${f15.qb3}) is a veteran in Compare ("not modeled for QBs"), not "no rookie model"`, f15.qb3 >= 3 && !f15.qb3Bad.length, f15.qb3Bad.slice(0, 3).join(' | '));
+  ok(`15. the Years 1-2 gate moves no WR / RB / TE: none from Year 3 on has the early-season data`, !f15.side.length, f15.side.slice(0, 5).join(', '));
+  ok(`15. a QB who sat as a rookie (${f15.sit}) ranks on a number labeled live, not "0g" or "as of the end of his rookie year"`, f15.sit >= 1 && !f15.sitBad.length, f15.sitBad.slice(0, 3).join(' | '));
+  ok('15. live Year 2-3 text: one level of brackets, the TE / QB unit on live PPG, and the year from his class', !f15.nested.length && !f15.unit.length && !f15.year.length, JSON.stringify({ nested: f15.nested.slice(0, 2), unit: f15.unit.slice(0, 2), year: f15.year.slice(0, 2) }));
   const un15 = await J(`(() => { const p = ALL_PLAYERS.find(x => ['WR', 'RB', 'TE'].includes(x.pos) && x.row && x.row.played && !x.row.rated && x.row.settled && x.row.st !== 'proj'); return p && p.name + ' (' + p.pos + ' ' + p.year + ')'; })()`);
   await pg.fill('#cmpA', un15); await pg.dispatchEvent('#cmpA', 'change'); await sleep(2500);
   const t15 = await pg.evaluate(() => document.getElementById('cmpOut').innerText.replace(/\s+/g, ' '));

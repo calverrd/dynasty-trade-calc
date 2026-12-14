@@ -11,13 +11,13 @@
 //   5. a league's own playoff field (a 4-team division bracket, injected): the playoff model, the matchups' round count
 //      and the champion's week use the same field size
 //   6. Rankings: Win Now = the playoff model's winNowOf for every team, also a team with no QB (injected: the old column
-//      left his QB slot empty); Young Core = sideModelStats' yHits; Fit scores the best partner 100; all 5 filter pills
+//      left his QB slot empty), and Team timeline's Now = Win Now for every team (Dec 14, LG-C3); Young Core = sideModelStats' yHits; Fit scores the best partner 100; all 5 filter pills
 //   7. matchups: your game first, with a win chance between 0 and 1
 //   7b. the pick grid: a traded 1st (injected) moves to its new team, marked *, and the old team has none
 //   8. Trade History: a FAAB-only trade reads "Not graded · FAAB only"; a manager filter filters, and a switch to a
 //      league without him shows that league's every trade (the old filter blanked it)
 //   9. a league switch while the old league's trades load (delayed, injected): the new league's trades load after it
-//  10. the sell card says "Players", not "Starters" (it scans the whole roster)
+//  10. the sell card says "Players", not "Starters" (it scans the whole roster), its empty state too (Dec 14, LG-C1)
 //  11. a finished regular season (state Week 15, Week 14 scored, injected): the simulation stops (left = 0) and the
 //      card says so; on Week 14 it doesn't
 //  12. phones (390): the 4 New look sub-tabs, nothing scrolls sideways
@@ -176,6 +176,14 @@ const switchTo = id => `(() => { const s = document.getElementById('leagueSel');
     T[k].ids = ids0; return { got: r.winNow, want, bare }; })()`);
   ok(`Rankings: a team with no QB (injected) reads ${Math.round(noQb.got)} = winNowOf ${Math.round(noQb.want)}`, Math.abs(noQb.got - noQb.want) < 0.5, JSON.stringify(noQb));
   ok('Rankings negative control: without the waiver fill that team reads lower', noQb.want - noQb.bare > 1, JSON.stringify(noQb));
+  // (Dec 14, Gemini's League confirmation LG-C3) Team timeline's Now = Win Now for every team, the team with no QB too
+  const tl = await J(`(() => { const k = owners[2], ids0 = T[k].ids; T[k].ids = ids0.filter(id => P[id] && P[id].pos !== 'QB');
+    const rows = typeof timelineRows === 'function' ? timelineRows() : [], d = rows.map(r => Math.abs(r.s[0] - winNowOf(T[r.o].ids)));
+    const nq = rows.find(r => r.o === k), bare = solveLineup(T[k].ids.filter(id => !longOut(id, k)), id => projWinNow(id, 0)).total, want = winNowOf(T[k].ids); T[k].ids = ids0;
+    return { n: rows.length, worst: d.length ? Math.max(...d) : null, noQb: nq ? Math.round(nq.s[0]) : null, want: Math.round(want), bare: Math.round(bare) }; })()`);
+  ok(`Team timeline: Now = Win Now (winNowOf) for all ${tl.n} teams, the team with no QB too (${tl.noQb})`, tl.n === 12 && tl.worst != null && tl.worst < 0.5, JSON.stringify(tl));
+  ok('Team timeline negative control: the old lineup (no waiver fill) reads that team lower', tl.want - tl.bare > 1, JSON.stringify(tl));
+  ok('the sell card\'s empty state says "players", as its header (it scans the whole roster)', !/No starters on your roster/.test(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')));
   const fit = await J(`(() => { const rows = getLeaguePartnerProfiles().rows, f = computeFit(rows), v = Object.values(f).map(x => typeof x === 'number' ? x : x && (x.score ?? x.fit)).filter(x => x != null);
     return { n: v.length, max: v.length ? Math.max(...v) : null, min: v.length ? Math.min(...v) : null, sample: JSON.stringify(Object.values(f)[0]).slice(0, 200) }; })()`);
   ok(`Fit: the best partner scores 100 (${fit.n} partners, lowest ${fit.min})`, fit.n === 11 && fit.max === 100 && fit.min < 100, JSON.stringify(fit));

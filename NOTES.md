@@ -231,7 +231,8 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
   - Amber "Split market": one of them says you win by more than the line and the two are 20+ points apart; names what
     the other source's users see (fair / a smaller edge / favors them).
   - Amber "Might be rejected": one of them says you win by more than the line, the two within 20 points.
-  - Green "No value source says you lose this trade — N of 3 say you win it": everything else (a normal winning offer).
+  - Green "No value source says you lose this trade": everything else (a normal winning offer), then "KTC and
+    FantasyCalc both say you win it" or the one that does (Blend isn't a third vote; 8d64fd9).
 - **League check:** grades the league's recent Sleeper trades (last 120 days, at today's values). It shows which adjustment setting and which source fit what leaguemates actually accept.
 - **Picks:**
   - The next draft has per-slot values, from KTC/FC early/mid/late anchors interpolated by projected slot.
@@ -276,6 +277,23 @@ Rookie refresh safety (`scripts/refresh/check_outputs.py`, runs before the commi
     10 points, largest miss 31 (one of those two), no trade on the wrong side. A refit on the same 20 reaches 8.6, so
     the constants stay (scripts/backtests/ktc_adj/; only 3 of the 4 constants are free, since scaling all four
     changes nothing). The rest is J18.
+  - Gemini's confirmation pass on pass 2's fixes (Dec 14), each checked here on the page's own code:
+    - TC-C1: in a 13+ team league with 5 rounds, rounds 5+ anchor on each source's 4.N, which there is past
+      FantasyCalc's priced rounds (overall > 48); its half was decayed in raw FantasyCalc units and mapped after, the bug
+      pass 2 fixed for rounds 3-4 (a 14-team 5.01 1,973 above the 4.14 1,640; a 24-team 2028 5th above the 4th). Now
+      mapped first, decayed after (`fcOnKtc`). Unchanged at 12 teams and fewer. It came with 8d64fd9, which fixed rounds
+      3-4 but not this anchor (before it both were off together, so no pick was out of order: the order rule passes on 514e1c2).
+    - TC-C2: the trade analysis' Consolidation line said "KTC-style value adjustment ... credited to the side getting the
+      best player" at Blend ×0.00 (there is none: the source mix) and on a near-total blowout (the totals split by the
+      share, N99). It now says which; the green offer line above reads as the page does.
+    - TC-C3: scripts/update-ktc.mjs keeps yesterday's Sleeper ID for a missed player only while today's Sleeper list
+      still has it at his offensive position (`keepPrevIds`; 0 of today's 464 dropped, by Gemini's count).
+    - Tests: tests/site/check_calc_picks.mjs (40 checks; a Site checks step): made-up leagues of 8-32 teams, superflex
+      and 1QB values, 5 rounds: no later pick worth more in any year, one FantasyCalc / KTC ratio past the priced rounds
+      (stated as not reachable at 8 teams), and the Consolidation line at ×0.00, ×1.00 and on a blowout. 14 fail on
+      813b726; on 514e1c2 (before pass 2) the ratio rule fails at 14-32 teams. check_ktc_names.mjs adds keepPrevIds (21
+      checks; 3 fail on 813b726). Not built: Gemini's lottery-sum and wording / decimal checks, and its f/k band of
+      1.0-1.4 (the one-ratio rule is stricter and sets no band).
 - **League rules by ID** (`LEAGUE_RULES`, `DEFAULT_LEAGUES`): League B's division playoff quotas, League C's division bracket, and the leagues' draft order are keyed by Sleeper league ID. **At each season rollover** (Sleeper issues a new league ID every year), add the new ID to `LEAGUE_RULES` and `DEFAULT_LEAGUES`. Quotas only apply when Sleeper reports roster divisions. When adding the new ID, also check the new league's `metadata.division_1` / `division_2` names: the quota assumes division 2 = "Top Division" and division 1 = "Bottom Division". For League C, add the new ID to both `DEFAULT_LEAGUES` and `LEAGUE_RULES` and confirm divisions 1–2 are still the East and 3–4 the West.
 - **Trade playoff odds** (Nov 25): the calculator shows Playoffs / Bye / Title before → after for both teams (`tradeOddsStrip`), and one-team idea cards get a badge when any of them moves 1+ point for either team (`fillIdeaOdds`, filled a card at a time).
     - Engine: `playoffModel()` builds once per league data (cached by records, Win Now and PF): per-team scoring means, the remaining Sleeper schedule, and pre-drawn standard normals from a seeded PRNG (mulberry32, seed = league + weeks played). `runPlayoffSim(m, mu)` replays those same 2,000 seasons (about 2 ms), so baseline and "after" differ only through the two teams' means. A bench-only or picks-only trade gives exactly 0 for all teams.
@@ -774,13 +792,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
-  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay) | bundle sent Dec 14 | all of them (no calculator self-test yet) |
+  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), the TC-C fixes | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 found, fixed (check_calc_picks.mjs) | the TC-C fixes |
   | Value chart | Dec 13 | 9dcb7a9 | its third pass, Dec 13 (found 3 more) | 67b9a53 (those 3) |
   | Prospects | two passes, Dec 14 | 4546c68 | v2.1, v3, v4 (Dec 14; v4 found 2 small) | e6b7541 (v4's 2), f6e0b14 (odds bar), 9674ead (small-sample line) |
-  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b) | bundle sent Dec 14 | all of them |
-  | League tab | review and re-check, Dec 14 | 982eaa0 | bundle sent Dec 14 | all of them |
-  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | bundle sent Dec 14 | all of them |
-  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, the PB-C fixes | Dec 14: 80a5551 and b09f236 confirmed; 4 more found (PB-C1 to PB-C4), fixed | the PB-C fixes (follow-up sent Dec 14) |
+  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), the RK-C fixes | Dec 14: confirmed; RK-C1 to RK-C3 found, fixed | the RK-C fixes |
+  | League tab | review and re-check, Dec 14 | 982eaa0, the LG-C fixes | Dec 14: confirmed; LG-C1, LG-C3 and a loader guard found (LG-C2 withdrawn), fixed | the LG-C fixes |
+  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. **Done** | none |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, the PB-F fixes | Dec 14: all confirmed; PB-F1 to PB-F3 found, fixed; Gemini: no further pass needed | the PB-F fixes (Gemini waived a pass) |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta
@@ -827,6 +845,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
       odds note says the odds move with Years 2 and 3 (not "final once the season ends"), and QB lines say 6-pt
       passing TDs (the hub's `unit`).
     - check_buckets.mjs section 15 (61 checks; 8 fail on b09f236), players picked by rule from today's files.
+  - Gemini's check of 813b726 (Dec 14): the four confirmed across every player in the files. Three more, each checked
+    here and fixed: PB-F1, a 2024 QB is still a "rookie" in the model file, so Compare's early-season branch read "no
+    rookie model for QBs"; it is Years 1-2 too now, so Year 3 QBs are veterans ("not modeled for QBs"); no WR / RB / TE
+    moves. PB-F2, the live text has one level of brackets, the TE / QB unit, and the year from his class. PB-F3, the 6
+    QBs who sat as rookies rank on live Year 2 odds, now labeled live (not "0g", "as of the end of his rookie year").
+    check_buckets.mjs 65 checks (3 fail on 813b726). Gemini: these three close the page, no further pass needed.
 - **Prospects Model odds as a bar (Dec 14; owner, on the mockup: "i like that. That's easier to see a range of outcomes").**
   The column draws each prospect's odds at the position's two marks as one bar with its percentages on it (`oddsBar`):
   WR / RB / QB Hit (headline mark) / Starter only (second mark) / Bust; TE both greens are hits (dark 17+, green 12-17),
@@ -864,6 +888,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     both.
   - Tests: tests/site/check_draft_board.mjs (28 checks; 7 fail on the board before the fixes, and the two ghost-cell
     checks also fail on 34dd18e), a Site checks step.
+  - Gemini's confirmation pass (Dec 14): nothing new. It withdrew three claims from its first pass, all three already
+    found wrong here: the lottery draw (its Python loop never drew the last team), the What-if click handlers, and
+    draft_latest.json in `pool()`. Done (Audit status).
 - **League tab audit fixes (Dec 14, Gemini's League review and its re-check).**
   - Trade History: a league switch clears the manager filter (`st.thFilter`, kept across leagues, filtered the new
     league's list to nobody), and `renderTradeHistory` falls back to every trade when the filter names no manager in
@@ -885,6 +912,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     read Sleeper's winners bracket, so title odds in the playoff weeks would include eliminated teams.
   - Tests: tests/site/check_league.mjs (32 checks on the made-up league plus a second one; 7 fail on the site before
     the fixes), a Site checks step.
+  - Gemini's confirmation pass and its re-check (Dec 14), each checked here on the page's own code. LG-C3: Team
+    timeline's lineups had no waiver fill (every other Win Now reader has it), so a team missing a starter read lower in
+    Now than in Rankings; Now is now `winNowOf` (the numbers are `timelineRows()`). LG-C1: the sell card's empty state
+    said "starters". The trade-history loader's error path returns early for a league already left. LG-C2 withdrawn
+    (Sleeper's users list has no username). check_league.mjs 35 checks (the timeline one with the old lineup as a
+    control; 2 fail on 813b726).
 - **Rookies tab audit fixes (Dec 14, Gemini's Rookies review; the owner approved the early-hitter changes).**
   - Pipeline (scripts/y2/y2_rules.py, tested in tests/site/check_y2_rules.py on made-up inputs, each case also catching
     the old rule): season-end rows need the season finished (every team has 16 games after Week 17, so tiers and "at
@@ -910,6 +943,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     the blurb's 3-point driver cut and 20 / 10 / 3 comp counts, the WR A 75% split, the 0.5-99.5% logit clip.
   - Tests: tests/site/check_rookies.mjs (26 checks; 11 fail on the site before the fixes) and check_y2_rules.py (17),
     both in Site checks.
+  - Gemini's confirmation pass and its re-check (Dec 14), each checked here on the page's own code. RK-C1: the
+    write-up said "at season end" at 16 team games (after Week 17, with Week 18 to come), the early lock 7faea25 fixed in
+    the pipeline; now only `p.fin`. RK-C2: from January to August the tier column read "in progress", a player's chart
+    "now" and the all-players chart "current odds"; now the season-over reading (`D.last_done >= D.season`). RK-C3 (F14,
+    no player today): the site-wide Year 2-3 index and its readers carry the big board's nicknames (`boardKey`,
+    `y2By`). check_rookies.mjs 30 checks (3 fail on 813b726).
 - **Legacy profile buckets removed (Dec 14; the owner: "yes. remove the legacy tab. everything should just be our new
   models").** The owner's Hit Rates sheet buckets (tier + player type, e.g. "Elite Pocket", "Upside Alpha Runt";
   48 buckets, classes 2006-2025) are gone from every page:

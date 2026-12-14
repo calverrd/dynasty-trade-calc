@@ -1826,19 +1826,23 @@
         // Stage 2 (Dec 2026, scripts/y2/y2_stage2.py): Year 2 / Year 3 players carry odds that move with this season's
         // games. 'hold' = too early in the season to move him, so the frozen end-of-rookie-year number stays
         if (x.s2 != null && x.s2_stage && x.s2_stage !== 'hold') { x.now0 = x.now; x.now = x.s2; x.s2on = true; }
-        [normName(x.n), aliasKey(x.n)].forEach(k => { const kk = `${pos}|${k}`; if (!Y2IDX.by[kk] || Y2IDX.by[kk].yr < x.yr) Y2IDX.by[kk] = x; });
+        // (Dec 14, Gemini's Rookies confirmation RK-C3) the big board's nicknames too (boardKey), as rokOpen and the owner
+        // pills read: a rookie Sleeper lists by a board nickname finds his row (F14; no player today)
+        [normName(x.n), aliasKey(x.n), boardKey(x.n)].forEach(k => { const kk = `${pos}|${k}`; if (!Y2IDX.by[kk] || Y2IDX.by[kk].yr < x.yr) Y2IDX.by[kk] = x; });
       }));
       try { if (P.length) all(); } catch (e) { /* not ready yet */ }
     }).catch(() => {});
     // Lifecycle by NFL experience (not age): pre = before 2 NFL games (prospect model), y2 = Years 1-3 with Year 2–3 odds
     // (WR / RB / TE / QB; QB since Dec 9), vet = Year 4+ (career hit seasons; the age table's SELL badges sit beside it). A QB
     // who sat as a rookie keeps the prospect model until he plays in Year 2. No model row (undrafted, before 2011): no badge.
+    // (Dec 14, RK-C3) a player's Year 2-3 row by any of his name keys (the index holds all three)
+    const y2By = (pos, n) => Y2IDX.by[`${pos}|${normName(n)}`] || Y2IDX.by[`${pos}|${aliasKey(n)}`] || Y2IDX.by[`${pos}|${boardKey(n)}`];
     function lifeStage(p) {
       const m = modelRow(p); if (!m) return null;
       const S = Y2IDX.season || (MODEL_LCS + 1), yr = m.r.yr;
       if (yr <= S - 3) return { stage: 'vet', m };
       // already had a completed season over his hit mark (Years 1-2): show that record, not a forecast
-      const y = Y2IDX.by[`${p.pos}|${normName(p.name)}`] || Y2IDX.by[`${p.pos}|${aliasKey(p.name)}`];
+      const y = y2By(p.pos, p.name);
       const hiI = Math.max(1, (MODEL_MARKS[p.pos] || []).indexOf(m.M.head));
       if (((m.r.sc6 || [])[hiI] || 0) >= 1) return { stage: 'vet', m, early: true, y: y && y.yr === yr && y.now != null ? y : null };
       if (y && y.yr === yr && y.now != null) return { stage: 'y2', m, y };
@@ -3372,7 +3376,11 @@
             const share = (0.04 - 0.02 * frac) * Math.pow(0.5, rd - 5);
             const k4 = pickValueFrom(ktcPickTable, year, 4, nTeams, nTeams), f4 = pickValueFrom(fcPickTable, year, 4, nTeams, nTeams);
             const kA = k4 ? k4 / 0.04 : pickValueFrom(ktcPickTable, year, 1, 1, nTeams), fA = f4 ? f4 / 0.04 : pickValueFrom(fcPickTable, year, 1, 1, nTeams);
-            const fAk = f4 ? FC_SCALE.toKtc(f4) / 0.04 : FC_SCALE.toKtc(fA);   // on KTC's scale: map the 4.N price, then scale (as round 4's own f is)
+            // on KTC's scale: the 4.N price mapped as round 4's own f is. (Dec 14, Gemini's confirmation pass TC-C1) past 12
+            // teams a 4.N is past FantasyCalc's priced rounds (overall > 48), so it is mapped first and decayed after
+            // (fcOnKtc), not decayed in raw FantasyCalc units and mapped (a 14-team 5.01 read above the 4.14)
+            const pastFc4 = fcLast > 0 && Math.ceil(4 * nTeams / 12) > fcLast;
+            const fAk = f4 ? (pastFc4 ? pickValueFrom(fcPickTable, year, 4, nTeams, nTeams, FC_SCALE.toKtc) : FC_SCALE.toKtc(f4)) / 0.04 : FC_SCALE.toKtc(fA);
             newP.push({
               id: pid, pick: true, pos: 'PICK', team: '', age: null, year, rd, slot: slot || 0, tier: slot ? tier : '',
               name: slot ? `${year} ${rd}.${String(slot).padStart(2, '0')}` : `${year} ${ORD_NAME[rd] || rd + 'th'}`,
@@ -4731,7 +4739,10 @@
           .filter(t => t && t.type === 'trade' && t.status === 'complete' && !seen.has(t.transaction_id) && seen.add(t.transaction_id))
           .sort((a, b) => (b.status_updated || b.created || 0) - (a.status_updated || a.created || 0));
       } catch (e) {
-        if (leagueId === activeLeague.id) TRADE_HISTORY = [];   // an old league's failure isn't the new league's empty list
+        // (Dec 14, Gemini's League confirmation) an old league's failure: the finally below still clears the flag and starts
+        // the new league's load, but nothing after it should draw or fit on the old league's account
+        if (leagueId !== activeLeague.id) return;
+        TRADE_HISTORY = [];
       } finally {
         TRADE_HISTORY_LOADING = false;
         if (leagueId !== activeLeague.id) { TH_LID = null; if (TH_AGAIN) { TH_AGAIN = false; setTimeout(() => loadTradeHistory(), 0); } }
@@ -6145,7 +6156,7 @@
       const peerRank = (p, y) => {
         const k = `${p.pos}|${y.yr}`;
         if (!PEER.has(k)) PEER.set(k, P.filter(q => q && !q.pick && !q.alt && q.pos === p.pos && (V[q.id] || 0) > 0).map(q => {
-          const z = Y2IDX.by[`${q.pos}|${normName(q.name)}`] || Y2IDX.by[`${q.pos}|${aliasKey(q.name)}`];
+          const z = y2By(q.pos, q.name);
           return z && z.yr === y.yr && z.now != null ? [q.id, V[q.id], z.now] : null;
         }).filter(Boolean));
         const L = PEER.get(k);
@@ -6163,7 +6174,7 @@
           const ij = DEPTH && DEPTH.inj && sid ? DEPTH.inj[sid] : null, inj = ij ? injNote(ij, rows, ctxSeason) : null;
           if (inj && (inj.bp || !named)) bits.push(inj.t);
           else if (!ij && lt && !named) bits.push(`on ${esc(String(lt))}`);   // a depth.json from before Dec 8 (no inj)
-          const y = Y2IDX.by[`${p.pos}|${normName(p.name)}`] || Y2IDX.by[`${p.pos}|${aliasKey(p.name)}`];
+          const y = y2By(p.pos, p.name);
           if (y && y.yr === Y2IDX.season && y.now != null) {
             const hist = (y.v || []).filter(v => v != null), ago = hist.length >= 5 ? hist[hist.length - 5] : null;
             const pk = ctxPicks.slice().sort((a, b) => Math.abs(V[a.id] - V[p.id]) - Math.abs(V[b.id] - V[p.id]))[0];
@@ -6692,7 +6703,14 @@
         const consolidator = st.A.length > st.B.length ? nA : nB;
         const evC = evalTrade(st.A, st.B);
         const adjAmt = Math.max(evC.vaA, evC.vaB);
-        bullets.push(`<strong>Consolidation:</strong> ${esc(consolidator)} consolidates ${Math.max(st.A.length, st.B.length)} assets into ${Math.min(st.A.length, st.B.length)}${adjAmt >= 1 ? ` — KTC-style value adjustment of ${fmt(adjAmt)} credited to the side getting the best player` : ''}.`);
+        // (Dec 14, Gemini's confirmation pass TC-C2) say what the totals carry: at Blend ×0.00 there is no value adjustment
+        // (the two sources' shares mixed: the totals line's "source mix"), and on a near-total blowout blendOnRows splits
+        // the totals by the graded share, one side up and one down (N99)
+        const mixOnlyC = st.src === 'blend' && !st.adjAuto && Number(st.adj) === 0, splitC = evC.vaA < 0 || evC.vaB < 0;
+        const adjTxt = adjAmt < 1 && !splitC ? '' : splitC ? ' — a near-total blowout: the two totals are split by the graded share (one up, one down), not a value adjustment'
+          : mixOnlyC ? ` — at ×0.00 there is no value adjustment: the ${fmt(adjAmt)} is the source mix (KTC's and FantasyCalc's shares mixed)`
+          : ` — KTC-style value adjustment of ${fmt(adjAmt)} credited to the side getting the best player`;
+        bullets.push(`<strong>Consolidation:</strong> ${esc(consolidator)} consolidates ${Math.max(st.A.length, st.B.length)} assets into ${Math.min(st.A.length, st.B.length)}${adjTxt}.`);
       }
       if (!bullets.length) bullets.push('No model or market flags on either side: it comes down to value, roster need and timeline.');
       const side = (who, cls, s, tot, raw) => `<div class="p-3 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] space-y-1">
@@ -8527,7 +8545,7 @@
       const head = NLON() ? lgFoldHead('Sell windows on your roster', sellSub)   // New look: the method behind a tap
         : `<div><h2 class="text-sm font-bold">Sell windows on your roster</h2>
         <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${sellSub}</p></div>`;
-      if (!mine.length) { el.innerHTML = head + `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">No starters on your roster are in a sell window right now.</div>`; return; }
+      if (!mine.length) { el.innerHTML = head + `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">No players on your roster are in a sell window right now.</div>`; return; }
       const { rows } = getLeaguePartnerProfiles();
       const buyers = pos => rows.filter(r => r.o !== ME && r.arch.label === 'Contender').sort((a, b) => a.posTotals[pos] - b.posTotals[pos]).slice(0, 2).map(r => r.t.n);
       el.innerHTML = head + `<div class="grid sm:grid-cols-2 gap-2">${mine.map(p => {
@@ -8772,6 +8790,10 @@
       for (let j = 0; j < years; j++) v *= ageRet(p.pos, p.age ? Number(p.age) + j : null);
       return v;
     }
+    // Team timeline's numbers: each team's best lineup now and in 1 and 2 years. Now = Win Now (long-term injured out); later
+    // years count them. (Dec 14, Gemini's League confirmation LG-C3) empty starting slots at waiver level, as winNowOf,
+    // Rankings and the trade card, so Now is exactly the Rankings' Win Now. A function of its own so check_league.mjs reads it
+    function timelineRows() { return owners.map(o => ({ o, s: [0, 1, 2].map(y => solveLineup((T[o].ids || []).filter(id => y || !longOut(id, o)), id => projWinNow(id, y), waiverFill('rdv')).total) })); }
     function renderTimeline() {
       const el = document.getElementById('timelineCard');
       if (!el) return;
@@ -8779,7 +8801,7 @@
       el.classList.remove('hidden');
       if (!AGE_R) { el.innerHTML = cardHead('Team timeline', 'Loading age curves…'); return; }
       if (!HAS_RDV()) { el.innerHTML = cardHead('Team timeline', 'Needs FantasyCalc redraft (Win Now) values, which didn\'t load. Try Sync.'); return; }
-      const rows = owners.map(o => ({ o, s: [0, 1, 2].map(y => solveLineup((T[o].ids || []).filter(id => y || !longOut(id, o)), id => projWinNow(id, y)).total) }));   // Now = Win Now (long-term injured out); later years count them
+      const rows = timelineRows();
       const avg = y => rows.reduce((a, r) => a + r.s[y], 0) / rows.length;
       const lg = [avg(0), avg(1), avg(2)];
       const rk = y => { const m = {}; rows.slice().sort((a, b) => b.s[y] - a.s[y]).forEach((r, i) => { m[r.o] = i + 1; }); return m; };
@@ -10013,7 +10035,9 @@
       let s1 = up.length ? `Lifted most by ${LAB[up[0][0]]} (${pts(up[0][1])} pts)${up[1] ? `, then ${LAB[up[1][0]]} (${pts(up[1][1])})` : ''}.`
         : dn.length ? '' : 'Close to a typical rookie on every input.';
       if (dn.length) s1 += `${s1 ? ' ' : ''}Held back by ${LAB[dn[0][0]]} (${pts(dn[0][1])}).`;
-      const when = p.fin || b.k >= 16 ? 'at season end' : `after ${b.k} team games`, cls = P.classes ? `${P.classes[0]}–${String(P.classes[1]).slice(2)}` : '';
+      // (Dec 14, Gemini's Rookies confirmation RK-C1) the season's end is p.fin (y2_rules.py: every game played), not 16
+      // team games: after Week 17 every team has 16 with Week 18 to come (the early lock 7faea25 fixed in the pipeline)
+      const when = p.fin ? 'at season end' : `after ${b.k} team games`, cls = P.classes ? `${P.classes[0]}–${String(P.classes[1]).slice(2)}` : '';
       const s2 = `${pos === 'RB' || pos === 'QB' ? 'PPG' : LAB.U[0].toUpperCase() + LAB.U.slice(1)} better than ${b.pu}% of rookie ${pos}s ${when} (${cls}); had a touch in ${p.gp} of ${p.k} games${p.thin ? ', so an early read' : ''}.`;
       const cm = b.cm.map(([n, y, best]) => `${esc(n)} '${String(y).slice(2)} (${best > 0 ? best.toFixed(1) + (best >= P.mark ? ' ✓' : '') : 'no 8-game season'})`).join(', ');
       return `<div class="mt-2 text-[11.5px] leading-snug text-[#3d4652] dark:text-[#c3cad3]"><p>${s1} ${s2}</p>
@@ -10049,7 +10073,7 @@
       pts.forEach(([i, v], k) => { const last = k === pts.length - 1; g += `<circle cx="${X(i)}" cy="${Yv(v)}" r="${last ? 4.5 : 3}" fill="${C.line}"><title>Game ${i + 4}: ${v.toFixed(1)}%</title></circle>${last || k === 0 ? `<text x="${X(i)}" y="${Yv(v) - 9}" text-anchor="middle" font-size="11" font-weight="700" fill="${C.txt}">${Math.round(v)}%</text>` : ''}`; });
       y2Pop(`<div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 w-full max-w-[600px] shadow-xl" role="dialog" aria-modal="true" aria-label="Year 2–3 odds chart">
         <div class="flex items-start justify-between gap-3 mb-1"><div><div class="font-extrabold">${esc(p.n)} <span class="text-xs font-semibold text-[#5d6672] dark:text-[#98a2ae]">${pos} · ${p.yr} · pick #${p.pk}</span></div>
-          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Year 2–3 hit odds after each team game (${D.pos[pos].mark}+ PPG in Year 2 or 3) · ${p.yr < D.season ? 'end of rookie year' : 'now'} <b class="text-[#111827] dark:text-white">${p.now != null ? Math.round(p.now) + '%' : '—'}</b>${p.s2 != null && p.s2_stage && p.s2_stage !== 'hold' ? ` · live this season <b class="text-[#111827] dark:text-white">${p.s2_stage === 'settled' ? 'hit in Yr 2' : Math.round(p.s2) + '%'}</b>` : ''}${p.now12 != null ? ` · ${D.pos[pos].starter}+ ${Math.round(p.now12)}%` : ''}${p.proj != null ? ` · proj ${p.proj.toFixed(1)} PPG` : ''}${p.tier ? ` · tier ${p.tier}` : ''}${p.thin ? ' · thin (5 or fewer games)' : ''} · ${p.gp} of ${p.k} games${p.ppg != null ? ` · ${p.ppg.toFixed(1)} PPG` : ''}${p.pd != null ? ` · pre-draft ${esc(p.ptier || '')} ${Math.floor(p.pd)}%` : ''}</div></div>
+          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Year 2–3 hit odds after each team game (${D.pos[pos].mark}+ PPG in Year 2 or 3) · ${p.yr < D.season || D.last_done >= D.season ? 'end of rookie year' : 'now'} <b class="text-[#111827] dark:text-white">${p.now != null ? Math.round(p.now) + '%' : '—'}</b>${p.s2 != null && p.s2_stage && p.s2_stage !== 'hold' ? ` · live this season <b class="text-[#111827] dark:text-white">${p.s2_stage === 'settled' ? 'hit in Yr 2' : Math.round(p.s2) + '%'}</b>` : ''}${p.now12 != null ? ` · ${D.pos[pos].starter}+ ${Math.round(p.now12)}%` : ''}${p.proj != null ? ` · proj ${p.proj.toFixed(1)} PPG` : ''}${p.tier ? ` · tier ${p.tier}` : ''}${p.thin ? ' · thin (5 or fewer games)' : ''} · ${p.gp} of ${p.k} games${p.ppg != null ? ` · ${p.ppg.toFixed(1)} PPG` : ''}${p.pd != null ? ` · pre-draft ${esc(p.ptier || '')} ${Math.floor(p.pd)}%` : ''}</div></div>
           <button type="button" data-y2close class="px-2 py-1 rounded-lg text-sm font-bold hover:bg-[#f6f7f9] dark:hover:bg-[#1d2229] cursor-pointer" aria-label="Close">✕</button></div>
         <svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Year 2–3 odds by game">${g}</svg>
         <p class="text-[10px] text-[#5d6672] dark:text-[#98a2ae]">Dashed lines: season-end tier cuts (A 50%+, B 25–50%, C 10–25%, D under 10%). Blank until he has 2 games played. Tap or hover a dot for that game's odds.</p></div>`);
@@ -10096,7 +10120,7 @@
       const names = ends.map((e, k) => `<button type="button" data-k="${k}" class="y2nm text-left text-[11px] px-1.5 py-0.5 rounded border border-transparent hover:border-[#2563eb] cursor-pointer ${e.p.thin ? 'opacity-60' : ''}"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${band(e.p.now ?? e.last[1])}"></span> ${esc(e.p.n)} <b class="tabular-nums">${e.p.now != null ? Math.round(e.p.now) + '%' : '—'}</b></button>`).join('');
       y2Pop(`<div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 w-full max-w-[900px] max-h-[92vh] overflow-y-auto shadow-xl" role="dialog" aria-modal="true" aria-label="All Year 2–3 odds trends">
         <div class="flex items-start justify-between gap-3 mb-1"><div><div class="font-extrabold">${pos}s · ${Y2.yr} class · Year 2–3 hit odds (${D.pos[pos].mark}+) by game</div>
-          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Every ${pos} with 2+ games on one chart. Line color = ${rows.length && rows[0].yr < D.season ? 'odds at the end of the rookie year' : 'current odds'} (green 50%+, amber 25–50, orange 10–25, red under 10); faded = 5 or fewer games. Hover or tap a line or name to highlight it; tap the name again for his own chart.</div></div>
+          <div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">Every ${pos} with 2+ games on one chart. Line color = ${rows.length && (rows[0].yr < D.season || D.last_done >= D.season) ? 'odds at the end of the rookie year' : 'current odds'} (green 50%+, amber 25–50, orange 10–25, red under 10); faded = 5 or fewer games. Hover or tap a line or name to highlight it; tap the name again for his own chart.</div></div>
           <button type="button" data-y2close class="px-2 py-1 rounded-lg text-sm font-bold hover:bg-[#f6f7f9] dark:hover:bg-[#1d2229] cursor-pointer" aria-label="Close">✕</button></div>
         <svg id="y2all" viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Year 2–3 odds by game, all players">${g}</svg>
         <div class="flex flex-wrap gap-1 pt-1">${names}</div></div>`,
@@ -10168,7 +10192,7 @@
       const tierCell = p => p.tier ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${Y2_TIER[p.tier]}">${p.tier}</span>`
         : p.now == null ? `<span class="${sub} text-[10px]">${p.gp <= 1 ? (p.yr < D.season ? '0–1 rookie games' : '0–1 games') : 'before Game 4'}</span>`
         : p.thin ? `<span class="${sub} text-[10px]" title="5 or fewer games played: too thin to tier">thin</span>`
-        : `<span class="${sub} text-[10px]">${live ? 'in progress' : '—'}</span>`;
+        : `<span class="${sub} text-[10px]">${inProg ? 'in progress' : '—'}</span>`;   // (Dec 14, RK-C2) not after the season, January to August
       const th = (k, lbl, right) => `<th class="px-2 py-1.5 ${right ? 'text-right' : 'text-left'} text-[10px] font-bold uppercase tracking-wider ${sub} ${k ? 'cursor-pointer' : ''}" ${k ? `data-y2sort="${k}"` : ''}>${lbl}${Y2.sort === k ? ' ▾' : ''}</th>`;
       // live odds this season under the rookie-end number (Year 2 / 3 players); (Dec 9) phone cards show it too
       const y2Lv = p => p.s2 != null && p.s2_stage && p.s2_stage !== 'hold' ? `<div class="text-[10px] font-semibold whitespace-nowrap ${p.s2_stage === 'settled' || p.s2 >= 50 ? 'text-[#1f9e3a] dark:text-[#3fcf5a]' : p.s2 >= 25 ? 'text-amber-700 dark:text-amber-300' : 'text-[#d64545] dark:text-[#ef6b6b]'}" title="Live odds this season (the number the badges and the trade card use): ${p.s2_stage === 'settled' ? 'he hit the mark in Year 2' : `${Math.round(p.s2)}% ${p.s2_stage === 'y3' ? 'to finish this season at the mark' : p.s2_stage === 'offseason' ? 'for Year 3' : 'this year or next'}`}, on ${p.s2_ppg} PPG in ${p.s2_g} games through team game ${p.s2_thru}. The big number above it is where he stood at the end of his rookie year.">${p.s2_stage === 'settled' ? 'hit in Yr 2' : `live ${Math.round(p.s2)}%`}</div>` : '';
@@ -10331,6 +10355,9 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 14', 'Calculator: in a league of 13+ teams a 5th-round pick no longer prices above the last 4th (FantasyCalc\'s half was shrunk before it was put on KTC\'s scale), and a test now checks every league size from 8 to 32 teams; the trade analysis says "no value adjustment" at Blend ×0.00 and "split by the graded share" on a near-total blowout. The daily KTC refresh keeps yesterday\'s Sleeper id for a player only while Sleeper still lists it at his position.'],
+      ['Dec 14', 'Rookies tab: a player\'s write-up says "at season end" only once the season is over (it said so after Week 17), and from January to August the tier column and the charts read as end-of-rookie-year numbers. League tab: Team timeline\'s Now column is the same Win Now as Rankings (an empty starting slot counts at waiver level).'],
+      ['Dec 14', 'Profile Buckets: Year 3 QBs sit with the veterans in Compare; a QB who sat as a rookie is ranked on his live Year 2 odds and labeled live; the Year 2–3 lines say which year it is from his class.'],
       ['Dec 14', 'Profile Buckets, more fixes from the review\'s check: a Year 2 or 3 player with no games this season shows that (it showed his rookie games beside this season\'s odds), and one who already hit in Year 2 says so; Year 3 QBs no longer rank on their pre-draft odds in Compare; a QB with a 16+ season after Year 3 reads as a starter season, not a bust.'],
       ['Dec 14', 'Profile Buckets fixes (from a code review): a TE with a 12+ season reads Hit (24 of them, Goedert and Engram among them, read Bust); players still inside their first three seasons read Year 3 or Pending, never Bust or Miss; a Year 2 or Year 3 player\'s card and Compare show his live Year 2–3 odds, the same number as search (they showed the end-of-rookie-year one), and the 2024 class\'s Year 3 odds show again; Compare\'s second row and its ranked summary name each position\'s own starter mark (TE 10+, QB 16+).'],
       ['Dec 14', 'Prospects: Model odds is now one bar per prospect, with the percentages on it: green a hit at the headline mark (WR 14+, RB 15+, QB 20+), yellow the second mark only (WR / RB 12+, QB 16+), red neither. TEs: both greens are hits (dark 17+, green 12–17). The same odds as before, easier to read as a range of outcomes.'],

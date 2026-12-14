@@ -95,6 +95,14 @@ jobs:
         if: always()
         run: node tests/site/check_draft_board.mjs .   # Tailwind from its CDN: the phone check measures the layout
 
+      # the calculator's draft-pick values on made-up leagues of 8-32 teams (Dec 14, Gemini's trade calculator confirmation):
+      # no later pick worth more, one FantasyCalc / KTC ratio past the priced rounds, and the Consolidation line's wording
+      - name: Calculator picks
+        if: always()
+        env:
+          OFFLINE: "1"
+        run: node tests/site/check_calc_picks.mjs .
+
       # Profile Buckets with only the new models (Dec 14, the owner retired the legacy profile buckets): no legacy / bucket
       # words on any view, no legacy bucket name in anything the site serves, search / card / Compare on the model rows
       - name: Profile Buckets, new models only
