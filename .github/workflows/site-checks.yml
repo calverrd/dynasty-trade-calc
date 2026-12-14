@@ -75,9 +75,7 @@ jobs:
       # and a missing one, phones; and the Year 2-3 builders' shared rules (y2_rules.py) on made-up inputs
       - name: Rookies tab
         if: always()
-        env:
-          OFFLINE: "1"
-        run: node tests/site/check_rookies.mjs .
+        run: node tests/site/check_rookies.mjs .   # Tailwind from its CDN, as the Prospects page step: the phone check measures the layout
       - name: Year 2-3 rules
         if: always()
         run: python3 tests/site/check_y2_rules.py .

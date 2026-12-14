@@ -32,7 +32,7 @@ To get an email when a run goes red: GitHub → Settings → Notifications → A
 workflows" if you want only the alarms).
 
 Run locally: `node tests/site/check_syntax.mjs . && python3 tests/site/check_data.py . && node tests/site/check_site.mjs .`
-(and `node tests/site/check_ktc_names.mjs .`, `node tests/site/check_buckets.mjs .`, `OFFLINE=1 node tests/site/check_rookies.mjs .`, `python3 tests/site/check_y2_rules.py .`, `OFFLINE=1 node tests/site/check_card_log.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_chart.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_prospects.mjs .`, `python3 tests/site/check_postdraft.py .`)
+(and `node tests/site/check_ktc_names.mjs .`, `node tests/site/check_buckets.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_rookies.mjs .`, `python3 tests/site/check_y2_rules.py .`, `OFFLINE=1 node tests/site/check_card_log.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_chart.mjs .`, `OFFLINE=1 TW_CSS=<tailwind sheet> node tests/site/check_prospects.mjs .`, `python3 tests/site/check_postdraft.py .`)
 (needs `npm i playwright` and `npx playwright install chromium`; with no network, set `OFFLINE=1` and `TW_CSS` to a
 built Tailwind stylesheet).
 
