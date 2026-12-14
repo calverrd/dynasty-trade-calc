@@ -1140,7 +1140,7 @@
         <details class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] px-3 py-2">
           <summary class="cursor-pointer font-bold">Show the math</summary>
           <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] font-mono text-[11px] leading-relaxed">
-            <li>Auto adj = start + (league fit − start) × uneven ÷ (uneven + 25). Start: KTC 1.00 · FC 0.15. Blend on Auto grades its KTC and FC legs at each source's own factor; Blend's own 0.50 start and its floor (0.40, or 0.50 in leagues that start 8 or fewer) apply only when you set Blend's adjustment by hand.</li>
+            <li>Auto adj = start + (league fit − start) × uneven ÷ (uneven + 25). Start: KTC 1.00 · FC 0.15. Blend on Auto grades its KTC and FC legs at each source's own factor. Blend's own Auto factor (0.50 start, moved toward Blend's own fit, never below 0.40, or 0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card's Hold read and 2-year line, and the Finder's Hold. Set by hand, the slider's one value grades both legs and the 2-year value.</li>
             <li>Value adjustment: each asset's raw adjustment grows faster than its value (≈10% of value for depth, up to ≈42% for the best player); the credit is figured for the side holding the best single player, even when its raw total is the smaller one, and sized to the extra the other side would need to add; when the other side's package is the more consolidated one, the credit goes to that side instead.</li>
             <li>Spread % = (KTC − rank-matched FC) ÷ max(KTC, FC) × 100. Blank under 1,000 or when only one source lists him.</li>
             <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
@@ -4920,7 +4920,10 @@
     // best fit by uneven / (uneven + 25): 10 uneven trades = under a third of the way, 25 = half, 75 = three quarters.
     // Blend's Auto never drops below x0.40, or x0.50 in leagues that start 8 or fewer (fewer starters make studs worth
     // more, not less; League C's 9 trades alone had pulled it to x0.26, Nov 29).
-    // starts and pull: NUMBERS.md P15 (the owner's setting; Lab 62 tests them)
+    // On Auto, Blend grades a trade with its KTC and FC legs, each at that source's own Auto value (evalIds); Blend's own
+    // value here sets the 2-year value on Blend (the card's Hold read and 2-year line, the Finder's Hold: evalValues).
+    // starts and pull: NUMBERS.md P15 (the owner's setting; Lab 62 tested the start and the owner kept it, Dec 13; the pull
+    // couldn't be tested → R48)
     const ADJ_PRIOR = { ktc: 1.0, blend: 0.5, fc: 0.15 };
     const ADJ_SHRINK_N = 25;
     function adjFloor(src) {
@@ -10623,7 +10626,7 @@
         ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
         ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two. Totals: Raw = the sum of the side\'s Blend row values; one side gets the adjustment that puts the totals at that mixed verdict', 'Calculator, Finder'],
         ['FantasyCalc-only players', 'A player FantasyCalc lists but KTC doesn\'t rank (KTC ranks 500 assets): his KTC value is KTC\'s lowest listed value at his position at most, and Blend mixes that with FantasyCalc\'s. FantasyCalc mode shows FantasyCalc\'s own number', 'Chart, Calculator'],
-        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · FC ×0.15, moved toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor (its own ×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer, applies only when you set Blend by hand; math below)', 'Calculator, Finder, League'],
+        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · FC ×0.15, moved toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor; Blend\'s own Auto factor (×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card\'s Hold read and the Finder\'s Hold (math below)', 'Calculator, Finder, League'],
         ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
         ['Consensus caps', 'KTC and FantasyCalc vote (Blend doesn\'t). Both say you lose → Coin flip at best. One says you lose by more than Fair → Lean yes at best ("split market"). Value line uses the median when sources split', 'Card, Finder'],
         ['2-year edge', 'Adjusted values, today and in 2 years. Players: value × the share of market value players that age kept 2 years later in DynastyProcess history 2020–2024 (fades from ~23 for RBs, ~26 for WRs and TEs, ~31 for QBs; thin old ages follow a smooth decay; 21–22 get 3% / 1%). Picks: the next draft held flat, later years rise to today\'s next-draft pick at the same round and tier', 'Card, Finder, Est. in 2 yrs, Finder rebuild sort'],

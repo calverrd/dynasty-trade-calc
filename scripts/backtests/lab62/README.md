@@ -80,6 +80,8 @@ The page's own measure (the median gap between the sides, over uneven two-team t
     since the page's fit is a median on a bounded 0–1.50 grid and small leagues' fits pile up at the ends.
   - **The start:** Gemini recommends keeping KTC at ×1.00 and FantasyCalc at ×0.15. Most leagues stay near the start,
     and ×1.00 sits inside the whole-log interval (1.00–1.20). The site is unchanged, so that's the status quo.
+  - **The owner's decision (Dec 13):** keep KTC ×1.00 and FantasyCalc ×0.15, on Gemini's recommendation. Part A's
+    filed rule pointed to ×1.75 (flagged as chosen after looking); the owner took the audit's reading over it.
 - **Details set before any run** (the last two from Gemini's review):
   - **Same trades:** a trade must be valued by both sources, so KTC and FantasyCalc score the same trades.
   - **Incomplete leagues:** a league with a week that failed to load is left out (and counted), since its missing
