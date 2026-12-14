@@ -1,0 +1,24 @@
+settled rows: 150 | st oof: 150 | ep == pk: 150 | cs missing: 8
+baseline replica vs shipped ph: max abs diff 0.112 pts
+baseline: LL 0.3296  AUC 0.868  Rd1 AUC 0.794 (n=41)  top-27 AUC 0.618 (n=27, top set from shipped ph)
+baseline 16+: LL 0.3407
+log(pk) x cs     LL 0.3310 d +0.0014 [90% -0.0026, +0.0062] beats base 33.2%  AUC 0.866 Rd1 0.789 top 0.612  16+ d +0.0010
+I(pk<=12) x cs   LL 0.3352 d +0.0056 [90% -0.0186, +0.0289] beats base 36.0%  AUC 0.863 Rd1 0.778 top 0.625  16+ d +0.0095
+I(pk<=32) x cs   LL 0.3377 d +0.0081 [90% -0.0087, +0.0243] beats base 21.7%  AUC 0.857 Rd1 0.754 top 0.559  16+ d +0.0114
+log(pk+10) + cs  LL 0.3319 d +0.0023 [90% -0.0090, +0.0138] beats base 37.4%  AUC 0.868 Rd1 0.778 top 0.605  16+ d +0.0142
+C=1.0            LL 0.3286 d -0.0010 [90% -0.0095, +0.0082] beats base 58.7%  AUC 0.867 Rd1 0.792 top 0.618  16+ d -0.0021
+pick only        LL 0.3504 d +0.0208 [90% -0.0075, +0.0476] beats base 11.1%  AUC 0.849 Rd1 0.727 top 0.507  16+ d +0.0287
+cuts (0.7, 0.4, 0.2, 0.1, 0)
+   tier 0: n  10  mean odds  78.4%  20+ 7/10  70.0%  16+ 100.0%
+   tier 1: n  17  mean odds  55.7%  20+ 12/17  70.6%  16+  76.5%
+   tier 2: n  17  mean odds  28.6%  20+ 4/17  23.5%  16+  35.3%
+   tier 3: n  26  mean odds  14.3%  20+ 3/26  11.5%  16+  15.4%
+   tier 4: n  80  mean odds   5.3%  20+ 4/80   5.0%  16+   6.2%
+   top tier ahead of the second in 47.8% of 5,000 player resamples (strictly ahead)
+cuts (0.5, 0.25, 0.1, 0)
+   tier 0: n  24  mean odds  66.4%  20+ 17/24  70.8%  16+  87.5%
+   tier 1: n  14  mean odds  35.1%  20+ 6/14  42.9%  16+  50.0%
+   tier 2: n  32  mean odds  15.7%  20+ 3/32   9.4%  16+  15.6%
+   tier 3: n  80  mean odds   5.3%  20+ 4/80   5.0%  16+   6.2%
+   top tier ahead of the second in 96.2% of 5,000 player resamples (strictly ahead)
+TE settled (oof): 195 | TE page population (yr <= lcs-2, oof, tier): 183
