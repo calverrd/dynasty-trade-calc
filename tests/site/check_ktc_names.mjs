@@ -1,5 +1,6 @@
 // KTC job name matching (scripts/update-ktc.mjs), no network: runs the job's own functions on a small made-up Sleeper
-// players list and checks (1) its NAME_ALIASES copy matches index.html's, (2) the six spellings that left KTC players
+// players list and checks (1) its NAME_ALIASES copy matches index.html's (and so do the pairs in log_signals.py and
+// build_context.py), (2) the six spellings that left KTC players
 // without a Sleeper ID on Dec 13 2026 now match, (3) ordinary players still match, (4) two-way players get a names-file
 // entry under their offensive position. Usage: node tests/site/check_ktc_names.mjs [repo root]
 import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
@@ -14,6 +15,13 @@ const block = (html.match(/const NAME_ALIASES = \{([\s\S]*?)\};/) || [])[1] || '
 const pageAliases = Object.fromEntries([...block.matchAll(/'([^']+)':\s*'([^']+)'/g)].map(m => [m[1], m[2]]));
 const a = JSON.stringify(Object.entries(pageAliases).sort()), b = JSON.stringify(Object.entries(job.NAME_ALIASES).sort());
 check('alias list matches index.html', Object.keys(pageAliases).length > 10 && a === b, `page ${Object.keys(pageAliases).length} entries, job ${Object.keys(job.NAME_ALIASES).length}; they differ`);
+// (Dec 13, Gemini's chart audit) the Python copies of the pairs (the ones whose two spellings differ) match the page's too
+const pagePairs = JSON.stringify(Object.entries(pageAliases).filter(([x, y]) => x !== y).map(p => p.join('>')).sort());
+for (const [file, name] of [['scripts/log_signals.py', 'ALIAS_PAIRS'], ['scripts/build_context.py', '_PAIRS']]) {
+  const src = fs.readFileSync(path.join(ROOT, file), 'utf8'), m = src.match(new RegExp(`^${name} = \\[([\\s\\S]*?)\\]`, 'm'));
+  const pairs = JSON.stringify([...((m && m[1]) || '').matchAll(/\("([^"]+)",\s*"([^"]+)"\)/g)].map(x => `${x[1]}>${x[2]}`).sort());
+  check(`${file} ${name} matches index.html's alias pairs`, m && pairs === pagePairs, `${file} has ${JSON.parse(pairs).length} pairs, the page ${JSON.parse(pagePairs).length}`);
+}
 
 // 2-4. a made-up Sleeper players file (Sleeper's field names; ids invented)
 const sl = {

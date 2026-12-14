@@ -13,8 +13,9 @@
 //      caveats; the tags rebuild when the prospect models change (injected: models taken away and put back); the
 //      Strategy menu's tooltip comes back after redraft values go missing and return (injected)
 //   5. a league switch: an owner choice the new league doesn't have goes back to All, and the chart isn't empty
-//   6. the player card's Career view with one season's file failing (injected 404) and players.json missing: the seasons
-//      that loaded show, the failed one is named, nothing waits for good; the failed season on its own says so too
+//   6. the player card's Career view, opened by its own tab and pill and redrawn by the page, with one season's file failing
+//      (injected 404) and players.json missing: the seasons that loaded show, the failed one is named, nothing waits for
+//      good; the failed season on its own says so too; SELL flags show on the chart (badge or R: SELL tag) and on the card
 //   7. rows that ppg.json and bf.json file under the other spelling ("kenny gainwell") are found by KTC's (Kenneth Gainwell)
 //   8. phones (390): rows in the two-line list, the filter sheet opens and closes, nothing scrolls sideways
 //   9. the chart writes nothing to localStorage but its list / grid choice; page state is put back after the test
@@ -134,15 +135,17 @@ const grid = async src => J(`(() => { const keep = st.src; st.src = ${JSON.strin
   renderChart(); const box = document.getElementById('chartGrid'), desk = box.children[1], kids = [...desk.children], cols = ['QB', 'RB', 'WR', 'TE', 'PICK'];
   const cells = []; let tier = null;
   kids.slice(cols.length + 1).forEach((el, i) => { const j = i % (cols.length + 1); if (!j) { tier = { n: Number(/Tier (\\d+)/.exec(el.children[0].textContent)[1]), rng: el.children[1].textContent.trim() }; return; }
-    [...el.querySelectorAll('[data-player]')].forEach(b => { const id = Number(b.dataset.player), chip = b.closest('span'); cells.push({ id, t: tier.n - 1, c: cols[j - 1], txt: chip ? chip.textContent : '' }); }); });
-  const fcMode = st.src === 'fc', cv = v => fcMode ? Math.round(FC_SCALE.toFc(v)) : v;
+    [...el.querySelectorAll('[data-player]')].forEach(b => { const id = Number(b.dataset.player), chip = b.closest('span'), rest = chip ? chip.textContent.replace(b.textContent, '') : '';
+      const num = (/([\\d,]+)/.exec(rest) || [])[1], rg = /([\\d,]+)(?:–([\\d,]+)|\\+)/.exec(tier.rng) || [];
+      cells.push({ id, t: tier.n - 1, c: cols[j - 1], txt: chip ? chip.textContent : '', v: num ? Number(num.replace(/,/g, '')) : null, lo: rg[1] ? Number(rg[1].replace(/,/g, '')) : null, hi: rg[2] ? Number(rg[2].replace(/,/g, '')) : null }); }); });
+  const fcMode = st.src === 'fc', edge = v => { let a = 0, b = 100000; while (a < b) { const m = (a + b) >> 1; if (FC_SCALE.toKtc(m) >= v) b = m; else a = m + 1; } return a; }, cv = v => fcMode ? edge(v) : v;
   const want = P.filter(p => !p.alt).map(p => ({ id: p.id, t: TIER_FLOORS.findIndex(f => tierScaleVal(p) >= f), c: p.pick ? 'PICK' : p.pos, v: fmt(V[p.id]) }));
   const lbls = [...new Set(cells.map(c => c.t))].map(t => { const lo = TIER_FLOORS[t], hi = t ? TIER_FLOORS[t - 1] : null; return [t, hi ? \`\${fmt(cv(lo))}–\${fmt(Math.max(cv(lo), cv(hi) - 1))}\` : \`\${fmt(cv(lo))}+\`]; });
   const lblTxt = kids.slice(cols.length + 1).filter((el, i) => !(i % (cols.length + 1))).map(el => [Number(/Tier (\\d+)/.exec(el.children[0].textContent)[1]) - 1, el.children[1].textContent.trim()]);
   const note = box.children[0].textContent;
   Object.assign(st, { q: 'zzqqxx' }); renderChart(); const empty = box.textContent;
   st.gridOpen = has0; st.src = keep; recompute(); Object.assign(st, ${JSON.stringify(BASE)}); renderChart();
-  return { cells, want, lbls, lblTxt, note, empty, floorFc: fmt(Math.round(FC_SCALE.toFc(TIER_FLOORS[TIER_FLOORS.length - 1]))) };
+  return { cells, want, lbls, lblTxt, note, empty, floorFc: fmt(edge(TIER_FLOORS[TIER_FLOORS.length - 1])) };
 })()`);
 const gBad = [];
 for (const src of ['ktc', 'fc', 'blend']) {
@@ -152,11 +155,13 @@ for (const src of ['ktc', 'fc', 'blend']) {
   const dup = [...seen].filter(([, n]) => n > 1).length, miss = over.filter(w => !seen.has(w.id)).length;
   const wrong = g.cells.filter(c => { const w = g.want.find(x => x.id === c.id); return !w || w.t !== c.t || w.c !== c.c || !c.txt.includes(w.v); }).length;
   const lblBad = g.lbls.filter(([t, l]) => !g.lblTxt.some(([n, r]) => n === t && r === l)).length;
+  const outBand = g.cells.filter(c => c.v == null || c.lo == null || c.v < c.lo || (c.hi != null && c.v > c.hi));   // the chip's number inside its band's printed range
+  if (outBand.length) gBad.push(`${src}: ${outBand.length} chips print a number outside their band (${outBand.slice(0, 2).map(c => `${c.v} in ${c.lo}–${c.hi ?? '+'}`).join(', ')})`);
   const belowOk = under ? g.note.includes(`${under} assets under`) : !/assets under/.test(g.note);
   const emptyOk = src === 'fc' ? g.empty.includes(`No assets of ${g.floorFc}+ (FantasyCalc)`) : g.empty.includes('No assets of 1,000+');
   if (!g.cells.length || dup || miss || wrong || lblBad || !belowOk || !emptyOk) gBad.push(`${src}: ${g.cells.length} chips, ${dup} twice, ${miss} missing, ${wrong} misplaced or misprinted, ${lblBad} band labels off, left-out count ${belowOk ? 'ok' : 'off'}, empty text ${emptyOk ? 'ok' : 'off'}`);
 }
-ok('Tier Grid on KTC, FantasyCalc and Blend: every asset once, in its own band and column, its source\'s number, band labels and the left-out count right, the empty text in the source\'s terms', !gBad.length, gBad.join('; '));
+ok('Tier Grid on KTC, FantasyCalc and Blend: every asset once, in its own band and column, its source\'s number inside the band\'s printed range, band labels and the left-out count right, the empty text in the source\'s terms', !gBad.length, gBad.join('; '));
 
 // ---------------------------------------------------------------- 4. strategy tags
 // rhold_ir: a HOLD with a reason (out for the season, but the model backs him), the one call that keeps a key
@@ -205,14 +210,41 @@ ok('aliases: rows filed under the other spelling (ppg.json, bf.json) are found u
 
 // ---------------------------------------------------------------- 6. the player card's Career view with a failed season
 const vet = await J(`(() => { const p = P.filter(q => !q.pick && q.pos === 'QB' && Number(q.age) >= 33).sort((a, b) => (V[b.id] || 0) - (V[a.id] || 0))[0]; return p ? p.id : null; })()`);
-await ev(`openPlayerModal(${vet}); st.pm.tab = 'stats'; st.pm.season = 'career'; renderPmStats(pmCurrent())`);
-await until(`(() => { const b = document.getElementById(NLON() ? 'pmnStatsWrap' : 'pmStatsWrap'); renderPmStats(pmCurrent()); return b && !/Loading/.test(b.textContent); })()`, 60000);
-const career = await J(`(() => { const b = document.getElementById(NLON() ? 'pmnStatsWrap' : 'pmStatsWrap'); return { txt: b.textContent.replace(/\\s+/g, ' ').slice(0, 4000), rows: b.querySelectorAll('tbody tr').length, fail: !!STATS.fail[2019], span: !!STATS.span }; })()`);
-ok('injected: Career with 2019\'s file failing (and players.json missing) shows the seasons that loaded and names 2019, not "Loading"',
-  vet != null && career.fail && career.span && career.rows >= 3 && /Couldn’t load 2019/.test(career.txt) && !/Loading/.test(career.txt), `${career.rows} rows; ${career.txt.slice(0, 160)}`);
-const one = await J(`(() => { st.pm.season = 2019; renderPmStats(pmCurrent()); const b = document.getElementById(NLON() ? 'pmnStatsWrap' : 'pmStatsWrap'); return b.textContent.replace(/\\s+/g, ' ').slice(0, 400); })()`);
+const statsBox = `document.getElementById(NLON() ? 'pmnStatsWrap' : 'pmStatsWrap')`;
+await ev(`openPlayerModal(${vet})`); await sleep(400);
+await ev(`(document.querySelector('#pmn [data-pmntab="stats"]') || document.querySelector('[data-pmtab="stats"]')).click()`);   // the user's tap
+await until(`!!${statsBox}.querySelector('[data-pmseason="career"]')`, 30000);
+await ev(`${statsBox}.querySelector('[data-pmseason="career"]').click()`);
+await until(`(() => { const b = ${statsBox}; return b && !b.classList.contains('hidden') && b.querySelector('tbody tr') && !/Loading/.test(b.textContent); })()`, 60000);
+const career = await J(`(() => { const b = ${statsBox}; return { txt: b.textContent.replace(/\\s+/g, ' ').slice(0, 4000), rows: b.querySelectorAll('tbody tr').length, shown: !b.classList.contains('hidden'), fail: !!STATS.fail[2019], span: !!STATS.span, nl: NLON() }; })()`);
+ok('injected: Career (opened by its tab, redrawn by the page) with 2019\'s file failing and players.json missing shows the seasons that loaded and names 2019, not "Loading"',
+  vet != null && career.shown && career.fail && career.span && career.rows >= 3 && /Couldn’t load 2019/.test(career.txt) && !/Loading/.test(career.txt), `${career.rows} rows, shown ${career.shown}, New look ${career.nl}; ${career.txt.slice(0, 160)}`);
+await ev(`${statsBox}.querySelector('[data-pmseason="2019"]')?.click()`);
+await until(`/Couldn’t load 2019 stats|Loading 2019/.test(${statsBox}.textContent)`, 10000); await sleep(600);
+const one = await J(`${statsBox}.textContent.replace(/\\s+/g, ' ').slice(0, 400)`);
 ok('injected: the single 2019 season view says its file failed, not "Loading"', /Couldn’t load 2019 stats/.test(one) && !/Loading 2019/.test(one), one.slice(0, 160));
-await ev(`(() => { try { closePlayerModal(); } catch (e) { document.getElementById('playerModal')?.classList.add('hidden'); } })()`);
+
+// SELL flags: on the chart a flagged player shows the SELL badge, or (strategy tags on) an R: SELL pill that carries the
+// same NOW / WINDOW; his player card shows the same flag
+const sellRows = await J(`(() => { window.__set(${JSON.stringify({ ...BASE, chartShow: 99999 })}); const out = [];
+  document.querySelectorAll('#chartBody > tr').forEach(tr => { const b = tr.querySelector('[data-player]'); if (!b) return; const id = Number(b.dataset.player), si = sellInfo(P[id]);
+    if (!si || !si.flag) return; const word = si.flag === 'now' ? 'NOW' : 'WINDOW', txt = tr.textContent;
+    const badge = new RegExp('SELL ' + word).test(txt), pill = [...tr.querySelectorAll('.strat-pill')].some(x => (x.getAttribute('data-stratwhy') || '').includes('Age cliff: SELL ' + word));
+    out.push({ id, name: P[id].name, word, badge, pill }); });
+  return out; })()`);
+const sellOff = sellRows.filter(x => !x.badge && !x.pill);
+ok(`SELL flags on the chart: every flagged player (${sellRows.length}) shows his SELL NOW / WINDOW, as a badge or in his R: SELL tag`, sellRows.length > 0 && !sellOff.length,
+  sellOff.slice(0, 3).map(x => x.name).join(', '));
+const cardSell = [];
+for (const x of sellRows.slice(0, 3)) {
+  await ev(`openPlayerModal(${x.id})`); await sleep(500);
+  const t = await J(`(document.getElementById('pmn') && !document.getElementById('pmn').classList.contains('hidden') ? document.getElementById('pmn') : document.getElementById('playerModal')).textContent.replace(/\\s+/g, ' ')`);
+  cardSell.push([x.name, x.word, new RegExp(`SELL ${x.word}`).test(t)]);
+  await ev(`closePm()`);
+}
+ok('the player card shows the same SELL flag as the chart row (three flagged players)', cardSell.length && cardSell.every(c => c[2]), JSON.stringify(cardSell));
+const closed = await J(`!pmIsOpen()`);
+ok('the player card closes (closePm)', closed);
 
 // ---------------------------------------------------------------- 8. phones
 await page.setViewportSize({ width: 390, height: 844 }); await sleep(500);

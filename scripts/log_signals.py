@@ -47,7 +47,8 @@ ALIAS_PAIRS = [("hollywood brown", "marquise brown"), ("chig okonkwo", "chigozie
                ("nathaniel dell", "tank dell"), ("ken walker", "kenneth walker"), ("joshua dobbs", "josh dobbs"),
                ("jeffery wilson", "jeff wilson"), ("scotty miller", "scott miller"), ("olabisi johnson", "bisi johnson"),
                ("kenny gainwell", "kenneth gainwell"), ("matt hibner", "matthew hibner"),
-               ("kc concepcion", "kevin concepcion"), ("jam miller", "jamarion miller")]
+               ("kc concepcion", "kevin concepcion"), ("jam miller", "jamarion miller"),
+               ("zonovan knight", "bam knight")]   # (Dec 13, Gemini) was missing; tests/site/check_ktc_names.mjs now checks this list
 SPELLINGS = {}
 for _a, _b in ALIAS_PAIRS:
     SPELLINGS.setdefault(_a, []).append(_b)

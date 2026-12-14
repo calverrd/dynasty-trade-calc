@@ -27,7 +27,7 @@ _PAIRS = [("hollywood brown", "marquise brown"), ("chig okonkwo", "chigoziem oko
           ("nathaniel dell", "tank dell"), ("ken walker", "kenneth walker"), ("joshua dobbs", "josh dobbs"),
           ("jeffery wilson", "jeff wilson"), ("scotty miller", "scott miller"), ("olabisi johnson", "bisi johnson"),
           ("kenny gainwell", "kenneth gainwell"), ("matt hibner", "matthew hibner"), ("kc concepcion", "kevin concepcion"),
-          ("jam miller", "jamarion miller")]
+          ("jam miller", "jamarion miller"), ("zonovan knight", "bam knight")]   # (Dec 13) was missing; check_ktc_names.mjs checks this list
 VARIANTS = {}
 for _a, _b in _PAIRS:
     _a, _b = re.sub(r"[^a-z]", "", _a), re.sub(r"[^a-z]", "", _b)
