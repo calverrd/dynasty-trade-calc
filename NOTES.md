@@ -380,9 +380,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
   league's own playoff field, Rankings against the playoff model's numbers, Fit, the filter pills, matchups, a traded
   pick, Trade History across league switches (and one while trades load), an injected finished season, phones. It
   serves two made-up leagues built from fixture.mjs. Offline it needs `OFFLINE=1 TW_CSS=<tailwind sheet>`.
-  The three nickname lists (index.html `BOARD_ALIAS`, prospects.html `PROS_ALIAS`, draft-board.html `BOARD_ALIAS`) copy
-  `scripts/predraft/sync_boards.py` ALIAS, and the tests fail if they drift (check_prospects.mjs: the hub's and the
-  Prospects page's; check_draft_board.mjs: the Draft Board's = the hub's): add a nickname there and in all three pages.
+  The four nickname lists (index.html `BOARD_ALIAS`, prospects.html `PROS_ALIAS`, draft-board.html and
+  bucket-explorer.html `BOARD_ALIAS`) copy `scripts/predraft/sync_boards.py` ALIAS, and the tests fail if they drift
+  (check_prospects.mjs: the hub's and the Prospects page's; check_draft_board.mjs and check_buckets.mjs: theirs = the
+  hub's): add a nickname there and in all four pages.
 - **The Draft Board** has its own self-test, `tests/site/check_draft_board.mjs` (Dec 14, after Gemini's audit and F14's
   Draft Board part; a site-checks step), embedded in the hub on the made-up league: the handoff, the lottery draw
   against `lotteryDist` (40,000 draws), Lottery / What-if / Reset, pick edits in both saved forms, the big-board players,
@@ -719,12 +720,34 @@ different filter, and it silently looks like a worse model rather than a wrong t
     6. Plan filed before the run, with the real clock; the result goes in N56 and closes R50. Owner's call on the
        outcome; labels only, so it doesn't wait for the odds' February window if the owner wants it sooner.
   - F14. After-the-draft audit of Profile Buckets, the Draft Board and the Rookies tab (filed Dec 14, Gemini's v4
-    review; the Draft Board's part done Dec 14, check_draft_board.mjs section 8)
+    review; the Draft Board's part done Dec 14, check_draft_board.mjs section 8; Profile Buckets' part Dec 14,
+    check_buckets.mjs section 13; the Rookies tab's part still open)
     review), before April: run each page on tests/site/fixtures/postdraft/ the way check_postdraft.py and
     check_prospects.mjs run the Prospects page (a nickname, an off-board pick, drafted rows with bd null). Gemini's
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
+- **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
+  - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
+    card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta
+    ...) read Bust.
+  - Unfinished classes: Bust / Miss and "starter only" only once a player is rated (3+ finished seasons). `settled`
+    (`up` set) covers the 2024 WR / RB / TE class after two seasons, so 60 of them read Bust and Miss (Marvin Harrison
+    Jr. ...); they read Year 3 / Pending / "so far" now. The seasons line's "so far" follows the same rule.
+  - Same-tier comps: misses are finished players who never had a season at the headline mark (the TE 17+ flag and
+    unfinished classes could land in it; on 9674ead Jordan Love, a QB who hit 20+ after Year 3, was one).
+  - Year 2-3 odds: the page reads rookie-y2.json the hub's way (Y2IDX): a Year 2 / 3 player's live stage-2 number is
+    the one shown, and the window is Years 1-3 (the 2024 class's Year 3 odds were dropped). The card and Compare
+    showed the end-of-rookie-year number beside a live one in search (Matthew Golden 7% vs 99%). Compare's second row
+    is the position's starter mark (WR / RB 12+, TE 10+, QB 16+; it said "12+" for all), the headline lists QB 20+, and
+    the footnote names the Year 2-3 model's current inputs. The ranked summary's rule is unchanged.
+  - F14 part: the big board's nicknames (`BOARD_ALIAS`, a fourth copy of sync_boards.py ALIAS, merged into the hub's
+    alias table) so the draft's "Hollywood Smothers" keys to Daylan Smothers.
+  - Small: three sub-tab columns (was four); QB "% carries" is "% of team rush yds"; the Classes summary says "3+
+    finished NFL seasons"; the FA chip's year and the popup's "through 2023" follow the files.
+  - Numbers: Compare's ladder, TE 15-NN, comps, ranking settings and the share cap (N114-N118; R58).
+  - Not changed: the `dtc-open-player-miss` listener already checks the origin (Gemini retracted it).
+  - Tests: check_buckets.mjs sections 7-13 (48 checks; 10 fail on 9674ead).
 - **Prospects Model odds as a bar (Dec 14; owner, on the mockup: "i like that. That's easier to see a range of outcomes").**
   The column draws each prospect's odds at the position's two marks as one bar with its percentages on it (`oddsBar`):
   WR / RB / QB Hit (headline mark) / Starter only (second mark) / Bust; TE both greens are hits (dark 17+, green 12-17),

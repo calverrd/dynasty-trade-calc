@@ -7,14 +7,27 @@
 //   4. a player's own card: his model tier, his seasons at the model's marks (the file's sc6), model odds and comps
 //   5. Compare ranks two model players on Prospect Model odds, with no bucket rows
 //   6. no legacy bucket name (the 48 Hit Rates sheet buckets) in any page, script or data file the site serves
-// Negative control: run it on a checkout from before the removal (git show 4ea5cf1) and it fails.
+//   7-13 (Dec 14, Gemini's Profile Buckets audit, checked on the page's own code; the page's internals through a test hook):
+//   7. a TE with a 12+ season (his headline mark) reads Hit, not Bust (the TE's 17+ flag decided it)
+//   8. a player from a class without 3 finished seasons never reads Bust / Miss: Year 3 / Pending / "so far"
+//   9. same-tier misses are finished players who never had a season at the headline mark
+//  10. Year 2-3 odds: the card and Compare show the live number the search shows (Matthew Golden 99%, not his rookie-end
+//      7%), the 2024 class's Year 3 odds are found, and Compare's starter row names each position's own mark
+//  11. three equal sub-tab columns; 12. the board's nickname list = the hub's
+//  13. after the draft (tests/site/fixtures/postdraft/): the drafted class reads Drafted, every drafted row keeps its tier
+//      and odds, "Hollywood Smothers" (the draft's spelling) keys to Daylan Smothers, no NaN, no page errors
+// Negative control: run it on a checkout from before the removal (git show 4ea5cf1) and it fails; 7-13 fail on 9674ead.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] node tests/site/check_buckets.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
-const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]); const f = path.join(ROOT, u);
+const HOOK_BE = '    function renderWRMClass() {';   // the page's script runs inside a closure: the test reaches it through this hook
+const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), MODE = { post: false };
+const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
+  const fx = MODE.post && /^\/(data\/predraft-(wr|rb|te|qb|b2s)\.json|draft_latest\.json)$/.test(u) ? path.join(FX, path.basename(u)) : null, f = fx || path.join(ROOT, u);
   if (!fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  r.writeHead(200, { 'content-type': u.endsWith('.html') ? 'text/html' : u.endsWith('.js') ? 'text/javascript' : u.endsWith('.css') ? 'text/css' : 'application/json' }); r.end(fs.readFileSync(f)); }).listen(PORT);
+  let b = fs.readFileSync(f); if (u === '/bucket-explorer.html') b = b.toString('utf8').replace(HOOK_BE, `    window.__ev = s => eval(s);\n${HOOK_BE}`);
+  r.writeHead(200, { 'content-type': u.endsWith('.html') ? 'text/html' : u.endsWith('.js') ? 'text/javascript' : u.endsWith('.css') ? 'text/css' : 'application/json' }); r.end(b); }).listen(PORT);
 const br = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 let pass = 0, fail = 0; const ok = (m, c, x) => { if (c) pass++; else fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x ? ' :: ' + String(x).slice(0, 300) : ''}`); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -77,5 +90,79 @@ for (const W of [1280, 390]) {
   ok(`${W}: no page errors`, !errs.length, errs.join(' | '));
   await pg.close();
 }
+// ================================================================ 7-13: Gemini's Profile Buckets audit (Dec 14)
+async function openBe(width) {
+  const pg = await br.newPage({ viewport: { width, height: 900 } }), errs = []; pg.on('pageerror', e => errs.push(e.message.slice(0, 200)));
+  await pg.route(/^https?:\/\/(?!localhost)/, rt => /cdn\.tailwindcss/.test(rt.request().url()) ? rt.fulfill({ body: 'window.tailwind={};', contentType: 'text/javascript' }) : rt.fulfill({ body: '' }));
+  await pg.goto(`http://localhost:${PORT}/bucket-explorer.html`);
+  const ev = x => pg.evaluate(s => window.__ev(s), x), J = async x => JSON.parse(await ev(`JSON.stringify(${x})`));
+  for (let i = 0; i < 60; i++) { try { if (await ev(`['WR','RB','TE','QB'].every(p => wrmS(p).data) && ALL_PLAYERS.length > 1000`)) break; } catch (e) { /* */ } await sleep(500); }
+  await ev(`y2Load()`); await sleep(600);
+  return { pg, errs, ev, J };
+}
+{
+  const { pg, errs, J } = await openBe(1280);
+  // 7. TEs
+  const te = await J(`(() => { const T = ALL_PLAYERS.filter(p => p.pos === 'TE' && p.row && p.row.rated);
+    const w12 = T.filter(p => wrmCounts(p.row)[1] >= 1), no17 = w12.filter(p => p.row.up === 0);
+    const g = ALL_PLAYERS.find(p => p.name === 'Dallas Goedert' && p.row);
+    return { w12: w12.length, no17: no17.length, notHit: w12.filter(p => p.status !== 'hit').map(p => p.name), goedert: g && [g.status, statusMeta(g.status, g).label] }; })()`);
+  ok(`7. every finished TE with a 12+ season (${te.w12}) reads Hit (Dallas Goedert: ${te.goedert && te.goedert[1]})`, te.w12 > 30 && !te.notHit.length && te.goedert && te.goedert[0] === 'hit', te.notHit.slice(0, 5).join(', '));
+  ok(`7. negative control: ${te.no17} of them never had a 17+ season (the flag the card used to read)`, te.no17 >= 10);
+  // 8. unfinished classes
+  const un = await J(`(() => { const out = { n: 0, bad: [] }; ['WR','RB','TE','QB'].forEach(pos => wrmS(pos).rows.filter(r => !r.rated && r.played && r.st !== 'proj').forEach(r => { out.n++;
+      const p = ALL_PLAYERS.find(x => x.row === r), o = wrmOutcome(r)[0];
+      if ((p && p.status === 'bust') || o === 'Miss') out.bad.push(r.n + ' ' + r.yr + ' ' + (p && p.status) + ' ' + o); }));
+    const mhj = ALL_PLAYERS.find(p => p.name === 'Marvin Harrison Jr.' && p.row); out.mhj = mhj && [statusMeta(mhj.status, mhj).label, wrmOutcome(mhj.row)[0]]; return out; })()`);
+  ok(`8. no player from a class without 3 finished seasons (${un.n}) reads Bust or Miss (Marvin Harrison Jr.: ${un.mhj && un.mhj.join(' / ')})`, un.n > 50 && !un.bad.length, un.bad.slice(0, 4).join(' | '));
+  // 9. comps
+  const cm = await J(`(() => { let rows = 0, bad = [], guard = 0; ['WR','RB','TE','QB'].forEach(pos => { const R = wrmS(pos).rows, hd = wrmCfg(pos).head;
+      [...new Set(R.filter(r => r.tier).map(r => r.tier))].forEach(t => { const r = R.find(x => x.tier === t && x.rated); if (!r) return; rows++;
+        wrmComps(r).miss.forEach(x => { if (!x.rated || wrmCounts(x)[1] >= 1) bad.push(x.n); }); });
+      guard += R.filter(x => x.rated && x.b2s != null && x.b2s < hd * 0.72 && wrmCounts(x)[1] >= 1).length; });
+    return { rows, bad, guard }; })()`);
+  ok(`9. same-tier misses (every tier, 4 positions) are finished players with no season at the headline mark`, cm.rows >= 15 && !cm.bad.length, cm.bad.join(', '));
+  ok(`9. negative control: ${cm.guard} finished players under the 0.72 line did reach the mark (the case the rule now keeps out)`, cm.guard >= 3);
+  // 10. Year 2-3
+  const y2 = await J(`(() => { const one = n => { const p = ALL_PLAYERS.find(x => x.name === n && x.row); const y = p && y2Find(p); return p ? { yr: p.year, y: y ? { now: Math.round(y.now), s2: y.s2 != null ? Math.round(y.s2) : null, live: !!y.s2on } : null, meta: liveMeta(p) } : null; };
+    return { golden: one('Matthew Golden'), nabers: one('Malik Nabers') }; })()`);
+  ok(`10. Matthew Golden's Year 2–3 odds read his live ${y2.golden && y2.golden.y && y2.golden.y.s2}% everywhere (card and Compare read y.now)`, y2.golden && y2.golden.y && y2.golden.y.live && y2.golden.y.now === y2.golden.y.s2 && y2.golden.y.s2 > 50, JSON.stringify(y2.golden));
+  ok(`10. the 2024 class's Year 3 odds are found (Malik Nabers ${y2.nabers && y2.nabers.y && y2.nabers.y.now}%)`, y2.nabers && y2.nabers.yr === 2024 && y2.nabers.y && y2.nabers.y.live, JSON.stringify(y2.nabers));
+  // the card line and Compare's starter row, drawn
+  await pg.evaluate(() => window.__ev(`openPlayerModal(ALL_PLAYERS.find(x => x.name === 'Matthew Golden' && x.row).id)`)); await sleep(1500);
+  const card = await pg.evaluate(() => document.getElementById('modalModel').innerText.replace(/\s+/g, ' '));
+  ok(`10. his card says ${y2.golden && y2.golden.y && y2.golden.y.s2}% and what it rests on`, new RegExp(`Year 2–3 odds: ${y2.golden && y2.golden.y && y2.golden.y.s2}%`).test(card) && /Year 2: .*games/.test(card), card.slice(0, 300));
+  await pg.keyboard.press('Escape'); await sleep(300);
+  await pg.evaluate(() => document.querySelector('#bkNlTabs [data-bksub="compare"]')?.click()); await sleep(300);
+  const tr = await J(`(() => { const t = ALL_PLAYERS.find(x => x.pos === 'TE' && x.row && x.year === Y2C.data.season - 1 && y2Find(x) && y2Find(x).now12 != null), q = ALL_PLAYERS.find(x => x.pos === 'QB' && x.row && x.year === Y2C.data.season - 1 && y2Find(x) && y2Find(x).now12 != null);
+    return { te: t && t.name + ' (TE ' + t.year + ')', qb: q && q.name + ' (QB ' + q.year + ')' }; })()`);
+  for (const [id, lab] of [['cmpA', tr.te], ['cmpB', tr.qb]]) { await pg.fill('#' + id, lab); await pg.dispatchEvent('#' + id, 'change'); }
+  await sleep(2500);
+  const cmp = await pg.evaluate(() => { const t = document.getElementById('cmpOut').innerText.replace(/\s+/g, ' '); const i = t.indexOf('Starter season in Year 2 or 3'); return { row: i >= 0 ? t.slice(i, i + 160) : null, head: /TE 12\+ · QB 20\+/.test(t), stale: /12\+ in Year 2 or 3|WR \/ TE from draft pick/.test(t) }; });
+  ok(`10. Compare's starter row names each position's own mark (TE 10+, QB 16+) and the headline lists QB 20+: ${cmp.row}`, cmp.row && /10\+/.test(cmp.row) && /16\+/.test(cmp.row) && cmp.head && !cmp.stale, JSON.stringify(cmp));
+  // 11. tabs, 12. nicknames
+  const tabs = await pg.evaluate(() => getComputedStyle(document.getElementById('bkNlTabs')).gridTemplateColumns.split(' ').length);
+  ok(`11. three sub-tab columns for three sub-tabs (${tabs})`, tabs === 3);
+  const hubA = JSON.parse(fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').match(/const BOARD_ALIAS = (\{[^}]*\})/)[1].replace(/'/g, '"'));
+  const beA = await J(`typeof BOARD_ALIAS === 'undefined' ? null : BOARD_ALIAS`);
+  ok(`12. the board's nickname list is the hub's (${Object.keys(hubA).length} names)`, beA && JSON.stringify(beA) === JSON.stringify(hubA), JSON.stringify(beA));
+  ok('7-12: no page errors', !errs.length, errs.join(' | '));
+  await pg.close();
+}
+{ // 13. after the draft
+  MODE.post = true;
+  const { pg, errs, J } = await openBe(1280);
+  const fxRb = JSON.parse(fs.readFileSync(path.join(FX, 'predraft-rb.json'), 'utf8')), cls = fxRb.current.season;
+  const a = await J(`(() => { const out = { drafted: {}, lost: [] }; ['WR','RB','TE','QB'].forEach(pos => { const R = wrmS(pos).rows.filter(r => r.yr === ${cls});
+      out.drafted[pos] = R.length; R.forEach(r => { if (r.st !== 'final' || !r.tier || r.p14 == null) out.lost.push(r.n); }); });
+    out.chip = wrmRangeChip(${cls}, ${cls}, wrmS('RB')); out.keys = nameKeys('Hollywood Smothers'); out.dkey = letterKey('Daylan Smothers');
+    renderWRM(); out.bad = /\bNaN\b|\bundefined\b/.test(document.body.innerText); return out; })()`);
+  ok(`13. after the draft: the ${cls} class reads "${a.chip}", every drafted row (${Object.entries(a.drafted).map(([k, v]) => `${k} ${v}`).join(', ')}) keeps its tier and odds`,
+    a.chip === `Drafted ${cls}` && Object.values(a.drafted).every(n => n > 0) && !a.lost.length && !a.bad, JSON.stringify(a));
+  ok(`13. after the draft: "Hollywood Smothers" (the draft's spelling) keys to Daylan Smothers too`, a.keys.includes(a.dkey), JSON.stringify(a.keys));
+  ok('13. no page errors after the draft', !errs.length, errs.join(' | '));
+  MODE.post = false; await pg.close();
+}
+
 console.log(`\n## Profile Buckets without the legacy buckets: ${pass} of ${pass + fail} passed`);
 await br.close(); srv.close(); process.exit(fail ? 1 : 0);
