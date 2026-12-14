@@ -164,3 +164,33 @@ identical.
 - **Note (filed Sun Dec 13 2026 7:03PM CT, before any trade is logged):** the prediction log runs January and September–December only, and
   dynasty leagues trade all year. So the card log runs every week: February–August the weekly job logs the trade cards
   only (`CARDS_ONLY`, a second schedule in `pred-log.yml`). Nothing else in this spec changes.
+
+## R43 logging spec, amendment (filed Sun Dec 13 2026 7:47PM CT, before any trade is logged)
+From Gemini's audit of the logger (Dec 13), each point checked against index.html before this was filed. Nothing has
+been logged on a real trade yet (the logger isn't pushed).
+- **The window: 14 days, not 8.** One missed or late weekly run would otherwise lose a week's trades. A trade inside
+  two runs' windows is logged twice; **the grader keeps each code's earliest record** (the one closest to the trade:
+  rosters one trade deep, values nearest the trade date). The 14 is a hand-set number (NUMBERS.md).
+- **The undo carries every roster field the card reads**, not only `T[k].ids` and `OWN`. Each moved player's IR or
+  taxi status (`T[k].res` / `T[k].tx`) moves back with him, as he is now on the team that holds him, and the
+  active-player and IR counts (`T[k].nAct`, `T[k].nRes`) change by the players moved. The card's open roster spots
+  read `nAct`. "Status travels with the player" is a stand-in: the sender's status for him before the trade isn't kept
+  anywhere. The roster-keyed caches the card can read (`TS_CACHE`, `FA_CACHE`, `REP_CACHE`, `ARCH_CACHE`) are cleared
+  before and after each trade.
+- **The card waits for its data.** Before reading any card, the logger waits (up to 45 seconds per league) for
+  everything the card reads that loads on its own: Year 2–3 odds, the four prospect models, the age curves (the Hold
+  read and the 2-year value), the pick odds, the depth chart's injury list, FantasyCalc's redraft values (the This
+  season lineup), and the league's matchups (the This season scale). Each league's entry records which of these were
+  there (`ready`). February–August the weekly job skips the sections that waited for these before.
+- **Raw inputs, so a reweighting can be recomputed exactly** (R43's pass rule tests weights; points by category
+  can't be rescaled, since value and 2-year value are squeezed and several lines are clamped or capped). The card's
+  dry mode also returns, for the trade: the bigger side's value, each source's signed edge, how many sources vote,
+  whether KTC and FantasyCalc split sharply, and the league-depth factor; for each side: its value edge, 2-year change,
+  This season change and the scale on it, the vote counts, incoming players out long-term, the fit flags (fixes a
+  weak spot / opens a hole), cut cost, free-agent gain, incoming players who don't start, the 2028+ pick value moved,
+  the net player count, the aging share and the young-contender flag. Settings add each source's value adjustment.
+- **`scripts/log/card_replay.mjs`** recomputes a side's points, score and call from those inputs and a set of weights.
+  At the page's own weights it must equal the page's score: the self-test checks this on the logged trades and on
+  many made-up trades, and fails if any category's branch is never reached (or names the ones the made-up league
+  can't reach and why).
+- **Unchanged:** which trades are logged, how the card is read, what is never written, the grading and the pass rule.

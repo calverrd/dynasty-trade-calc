@@ -1,18 +1,30 @@
 ok   page loaded with no errors
-ok   logged: the fixture's recent trade and the two done trades
-ok   skipped and counted: 5 older, 1 three-team, 1 already-drafted pick; none for a missing team or an error
+ok   logged: the fixture's two trades inside 14 days and the two done trades
+ok   skipped and counted: 4 older, 1 three-team, 1 already-drafted pick; none for a missing team or an error
 ok   the failed trade was never loaded
 ok   without the undo, the done trades fail the ownership check (the undo matters)
 ok   with the undo, every logged trade reads both teams
-ok   players moved back: 3 for the 2-for-1, 2 for the player swap, 0 where the rosters already showed it undone
+ok   players moved back: 3 for the 2-for-1, 2 for the player swap, 0 where the rosters already showed it undone, 1 for the fixture trade x2 moved on
+ok   the undo moves IR and taxi status and the active / IR counts with the players (x1, against counts from the fixture)
 ok   calls and scores equal the page's own ideaCard on the same trades
-ok   page state restored exactly (rosters, ownership, calculator sides and teams, team-type override)
+ok   each logged call is the card's label for its score
+ok   page state restored exactly (rosters, IR / taxi lists and counts, ownership, calculator sides and teams, team-type override)
 ok   each side's Market is the other's with the sign flipped
 ok   every asset has a KTC and a FantasyCalc value; the pick is logged as season.round
-ok   calls are the card's five labels; category points are there
+ok   calls are the card's five labels; category points and raw inputs are there
+ok   the replay at the page's weights gives each logged side's score and call from its rounded raw inputs
+ok   the replay equals the page exactly on 960 sides of 480 made-up trades (points by category, score, call)
+ok   every branch of the card's points and caps, and every team type, is reached by the made-up trades
+ok   every one of the replay's 38 weights changes a score when moved by half, but the one that can't (timeline.neutral.0)
 ok   nothing identifying in the output (league id, team or user names, transaction ids, roster numbers)
-ok   the logged settings are the page's
+ok   the logged settings are the page's, with each source's value adjustment
+ok   injected: a stale depth chart, Year 2-3 odds that didn't take and matchups that never answer are flagged, the wait runs out, the cards are still logged
+ok   the data-ready flags are written
 
-Sample record (made-up league; its code shown as "made-up" so scans for real trade codes stay clean): {"code":"made-up","t":1796864868,"teams":true,"undone":2,"A":{"got":[["p","11563",0,4534,3409,4742],["k","2028.2",0,3212,1449,3083]],"call":"Take it","score":42.04,"score0":42.04,"capped":false,"type":"rebuild","cats":{"value":38.12,"agree":2,"now":-0.57,"picks":2.5},"reads":{"market":41.6,"hold":1.8,"now":-5.1,"hit":1.3}},"B":{"got":[["p","11635",0,4553,2840,4568]],"call":"Pass","score":-33.93,"score0":-33.93,"capped":false,"type":"retool","cats":{"value":-38.12,"agree":-2,"now":2.19,"picks":4},"reads":{"market":-41.6,"hold":-1.8,"now":5.8,"hit":-1.3}}}
+Replay coverage (sides): agreeWin 425, agreeLose 425, now 504, hurt 122, fixed 176, broke 7, cut 295, fa 293, bench 236, picks 500, depth 114, fut 676, old 72, young 7, capLose 4, capSteep 20; team types: contender 453, retool 220, rebuild 247, neutral 40
+Made-up trades by group: as is 240, full rosters 120, 6 starters 80, no team context 20, IR player 20
+Data ready in this run: {"y2":true,"models":true,"ages":true,"pickOdds":true,"depth":true,"redraft":true,"matchups":true,"waited":3}
 
-card log self-test: all 14 passed
+Sample record (made-up league; its code shown as "made-up" so scans for real trade codes stay clean): {"code":"made-up","t":1796868042,"teams":true,"undone":2,"raw":{"maxT":6169.8058,"srcVal":{"ktc":41.0956,"fc":42.1316,"blend":41.6153},"nSrc":2,"mixed":false,"depthC":0.2,"ctx":true},"A":{"got":[["p","11563",0,4534,3409,4742],["k","2028.2",0,3212,1449,3083]],"call":"Take it","score":42.04,"score0":42.04,"capped":false,"type":"rebuild","cats":{"value":38.12,"agree":2,"now":-0.57,"picks":2.5},"reads":{"market":41.6,"hold":1.8,"now":-5.1,"hit":1.3},"raw":{"v":41.6153,"f":1.781,"cons":[2,0,0],"now":-5.0746,"lsc":1.25,"hurt":0,"fit":[0,0],"far":3083,"dn":0,"old":0,"young":false}},"B":{"got":[["p","11635",0,4553,2840,4568]],"call":"Pass","score":-33.93,"score0":-33.93,"capped":false,"type":"retool","cats":{"value":-38.12,"agree":-2,"now":2.19,"picks":4},"reads":{"market":-41.6,"hold":-1.8,"now":5.8,"hit":-1.3},"raw":{"v":-41.6153,"f":-1.781,"cons":[0,2,0],"now":5.8454,"lsc":1.25,"hurt":0,"fit":[0,0],"far":-3083,"dn":0,"young":false}}}
+
+card log self-test: all 22 passed

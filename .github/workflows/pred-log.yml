@@ -7,7 +7,7 @@ name: Prediction log
 #     league's free agents with a value
 #   - playoff odds for every roster (roster number and odds only: no record, points, team names, usernames or league ids)
 #   - rookie pick values
-#   - the trade card's call, for both teams, on every two-team trade of the league's last 8 days (Lab 61 R43;
+#   - the trade card's call, for both teams, on every two-team trade of the league's last 14 days (Lab 61 R43;
 #     scripts/log/card_log.mjs)
 # Then it opens every tab (New look; Classic retired Dec 10) and fails the run if any visible text shows ${, NaN, undefined or
 # [object Object], or the page throws an error (the log is still committed first).

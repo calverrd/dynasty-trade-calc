@@ -9,7 +9,7 @@
 //     the league's free agents with a value that day (the pool the top 10s are graded against)
 //   - the playoff odds table (Playoffs / Bye / Title per roster number)
 //   - the calculator's value for every rookie pick
-//   - (Dec 13, Lab 61 R43) the trade card's call, for both teams, on every two-team trade of the league's last 8 days
+//   - (Dec 13, Lab 61 R43) the trade card's call, for both teams, on every two-team trade of the league's last 14 days
 //     (scripts/log/card_log.mjs; graded from June 2027)
 // to data/pred-log/<date>.json. In a year each can be graded the way the signals were (NOTES section 8, "Prediction
 // log"). Run weekly by .github/workflows/pred-log.yml.

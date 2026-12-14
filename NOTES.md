@@ -1256,11 +1256,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - Pick values: one scale, value against later value: the pick's logged value against the drafted player's KTC value
     one and two years after the draft (a value can't be set against a Year 2–3 hit probability).
   - Trade cards (each league's `cards`, from Dec 2026; Lab 61 R43): the card's call for both teams on every two-team
-    trade of the league's last 8 days, read on the rosters as before the trade. Each record has the score, the points by
-    category, the four reads, and every asset's KTC / FantasyCalc / Blend value that day. Drop repeats by `code` (the
-    trade log's one-way hash; runs overlap by a day). Grade at 6 and 12 months: each side's received assets' values
-    then (same source) against what it gave up. The pass rule is in scripts/backtests/lab61/PLAN.md (R43). February to
-    August the run logs the cards only.
+    trade of the league's last 14 days, read on the rosters as before the trade (IR and taxi status and the roster
+    counts moved back too). Each record has the score, the points by category, the four reads, every asset's KTC /
+    FantasyCalc / Blend value that day, and the raw inputs behind the points (`raw`). Repeats: keep each `code`'s
+    earliest record (the trade log's one-way hash; two runs' windows overlap by a week). Grade at 6 and 12 months:
+    each side's received assets' values then (same source) against what it gave up. To test other weights, replay
+    each side with scripts/log/card_replay.mjs (at the page's weights it gives the logged score). `ready` says which of
+    the card's data were loaded when the cards were read. The pass rule is in
+    scripts/backtests/lab61/PLAN.md (R43). February to August the run logs the cards only.
   The first file (2026-12-10) predates the hold / free lists and had its playoff rows trimmed the same day.
   The page check (every tab, both looks) is the other half: a red run means a visible ${, NaN, undefined or
   [object Object], or a page error. The changelog sections carry data-pagecheck="skip" (their text names fixed NaN

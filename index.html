@@ -6042,6 +6042,10 @@
         const [wNow, wFut] = W[A0] || W.neutral;
         const R = [];   // [contribution, text, category]
         const add = (c, txt, cat, pin) => R.push([c, txt, cat, !!pin]);
+        // (Dec 13, Lab 61 R43) rw: the raw inputs behind this side's points, returned in dry mode for the weekly trade-card
+        // log, so a reweighting can be recomputed exactly later (scripts/log/card_replay.mjs). Only assignments; nothing on
+        // the page reads them. v / f: value edge and 2-year change (%); cons: [win, lose, fair] source votes
+        const rw = { v: val[x], f: fut[x], cons: [cons[x].win, cons[x].lose, cons[x].fair] };
         const inArr = list[other(x)], outArr = list[x], inPl = players(inArr), outPl = players(outArr);
         // value: inside the fair range a gap counts lightly; beyond it, the excess counts in full
         const cv = consVal[x];
@@ -6061,6 +6065,7 @@
           const lbl = ctx.nowCat === 'NOW' ? 'this-season lineup (FantasyCalc redraft)' : 'starting lineup';
           const lsc = lineupScale().k;   // scaled before the ±25% cap; the text keeps the plain % change
           nowP[x] = nowPct;
+          rw.now = nowPct; rw.lsc = lsc; rw.hurt = hurt.length;   // (R43 raw) This season change, its scale, incoming players out long-term
           if (Math.abs(nowPct) >= 1) add(wNow * clamp(nowPct * lsc, -25, 25) * 0.6, `${nowPct > 0 ? 'Stronger' : 'Weaker'} ${lbl}: ${nowPct > 0 ? '+' : '−'}${Math.abs(nowPct).toFixed(0)}%${A0 === 'contender' ? ', which matters most for a contender' : A0 === 'rebuild' ? ', which matters little for a rebuilder' : ''}.`, 'now');
           if (hurt.length && A0 !== 'rebuild') add(-0.5 * hurt.length, `${hurt.map(([p, w]) => `${p.name} is ${w}`).join('; ')}: discounted for this season (left out of the lineup change).`, 'now', true);
           // positional fit
@@ -6068,6 +6073,7 @@
           const weakest = pr.slice().sort((p, q) => q.r0 - p.r0)[0];
           const fixed = pr.filter(p => p.r0 > n * 0.6 && p.r1 <= p.r0 - 2).sort((p, q) => (q.r0 - q.r1) - (p.r0 - p.r1))[0];
           const broke = pr.filter(p => p.r0 <= n / 2 && p.r1 > n * 0.75).sort((p, q) => (q.r1 - q.r0) - (p.r1 - p.r0))[0];
+          rw.fit = [fixed ? 1 : 0, broke ? 1 : 0];   // (R43 raw) fixes a weak spot / opens a hole
           // (Dec 8) these ranks are by total value at the position (the rank table's "All players" view); the table opens on
           // "Starters", so the line names its basis and adds the starting rank when that moves differently
           const startTxt = q => { const s0 = ctx.rk(ctx.before, k, 'S_' + q.pos), s1 = ctx.rk(ctx.after, k, 'S_' + q.pos);
@@ -6082,6 +6088,7 @@
             if (cuts) {
               const pool = benchCutOrder(k, ctx.afterIds[k], archMode(A0), inPl.map(p => p.id)).slice(0, cuts);
               const cost = pool.reduce((s0, id) => s0 + (V[id] || 0), 0);
+              rw.cut = pool.length ? cost : null;   // (R43 raw) value cut to make room
               if (pool.length) add(-Math.min(6, cost / maxT * 100 * 0.6), `Has to cut ${pool.map(id => P[id]?.name).filter(Boolean).join(', ')} to make room (${fmt(cost)} value).`, 'roster');
             } else if (net > 0) add(0, `Has ${open} open roster spot${open === 1 ? '' : 's'}, so no cuts needed.`, 'roster');
           }
@@ -6093,20 +6100,24 @@
             if (open === 0) {
               const fas = topFreeAgents(A0, -net);
               const gain = fas.reduce((s0, id) => s0 + (V[id] || 0), 0);
+              rw.fa = fas.length ? gain : null;   // (R43 raw) free-agent value the opened spots bring
               if (fas.length) add(Math.min(6, gain / maxT * 100 * 0.6), `Opens ${-net === 1 ? 'a roster spot' : `${-net} roster spots`}: top free agent${fas.length > 1 ? 's' : ''} for a ${A0 === 'contender' ? 'contender' : A0 === 'rebuild' ? 'rebuilder' : 'team like this'}: ${fas.map(id => P[id].name).join(', ')} (${fmt(gain)} value).`, 'roster');
             } else add(0, `Already has ${open} open roster spot${open === 1 ? '' : 's'}, so the extra ${-net === 1 ? 'spot adds' : 'spots add'} little.`, 'roster');
           }
           if (inPl.length >= 2) {
             const lu = new Set(solveLineup(ctx.afterIds[k]).filled.map(f => f.id)), starts = inPl.filter(p => lu.has(p.id)).length;
+            rw.bench = inPl.length - starts;   // (R43 raw) incoming players who don't start
             if (starts < inPl.length) add(A0 === 'rebuild' ? 0 : -0.5 * (inPl.length - starts), `Only ${starts} of ${inPl.length} incoming players start${key[x] === ME ? ' for you' : ''}.`, 'roster');
           }
           // pick timing: picks two or more drafts out count a little less for teams playing now
           const far = arr => arr.filter(e => P[e.id]?.pick && P[e.id].year && P[e.id].year > DRAFT_YEARS[0]).reduce((s0, e) => s0 + (V[e.id] || 0), 0);
           const farNet = far(inArr) - far(outArr), pw = { contender: -0.15, retool: -0.08, rebuild: 0.05 }[A0] || 0;
+          rw.far = farNet;   // (R43 raw) net value of picks two or more drafts out
           if (Math.abs(farNet) >= 800 && pw) add(pw * farNet / maxT * 100, `Pick timing: ${farNet > 0 ? 'takes on' : 'gives up'} ${fmt(Math.abs(farNet))} in ${DRAFT_YEARS[1]}+ picks, ${A0 === 'rebuild' ? 'which a rebuilder can wait on' : 'which count a bit less for a team playing now'}.`, 'picks');
         }
         // league depth on uneven deals: consolidating pays in shallow leagues, extra starters in deep ones
         const dn = inPl.length - outPl.length;
+        rw.dn = dn;   // (R43 raw) players received minus sent
         if (dn !== 0 && Math.abs(depthC) >= 0.3) {
           const c = dn < 0 ? depthC : -depthC;
           add(c, `${depthC > 0 ? 'Shallow' : 'Deep'} league (${nTeams} teams × ${startN} starters): ${dn < 0 ? (depthC > 0 ? 'consolidating into fewer, better players pays here' : 'consolidating gives up depth that wins weeks here') : (depthC > 0 ? 'extra pieces are easy to replace here' : 'extra starters have real value here')}.`, 'depth');
@@ -6124,10 +6135,12 @@
         if (A0 === 'rebuild' && inVal > 0) {
           const old = inAged.filter(p => Number(p.age) >= (TAKE_OLD_AGE[p.pos] || 99));
           const share = old.reduce((t0, p) => t0 + (V[p.id] || 0), 0) / inVal;
+          rw.old = share;   // (R43 raw) a rebuilder's share of incoming value at or past the decline age
           if (share >= 0.25) add(-2 * share, `A rebuilding team taking on aging value: ${old.map(p => `${p.name} (${p.pos}, ${Number(p.age).toFixed(0)})`).join(', ')}${share < 0.99 ? `, ${Math.round(share * 100)}% of what it receives` : ''}.`, 'age');
         }
         const ageIn = send[other(x)].avgAge;
-        if (A0 === 'contender' && inPl.length && ageIn && ageIn <= 23 && send[other(x)].picks === 0 && ctx && ctx.after[k][ctx.nowCat] < ctx.before[k][ctx.nowCat]) add(-1, `A contender taking young players (avg age ${ageIn.toFixed(1)}) who won't help much this year.`, 'age');
+        rw.young = !!(A0 === 'contender' && inPl.length && ageIn && ageIn <= 23 && send[other(x)].picks === 0 && ctx && ctx.after[k][ctx.nowCat] < ctx.before[k][ctx.nowCat]);   // (R43 raw) the condition, unchanged
+        if (rw.young) add(-1, `A contender taking young players (avg age ${ageIn.toFixed(1)}) who won't help much this year.`, 'age');
         // big 30-day moves only (±15%), on players worth 1,000+. (Dec 10) Notes, no points: they scored ±0.5 for "buying the
         // dip" / against "buying near a high", but on 2020-26 value history (DynastyProcess weekly, vs similar players who
         // had not moved) a 15%+ move kept going the same way in 2020-23 and did nothing either way in 2024-26; buying the
@@ -6148,7 +6161,7 @@
         if (capped) why.push([0, cv.maj === 'lose'
           ? `Capped at Coin flip: ${cons[x].lose} of ${nSrc} value sources have this side losing (score would be ${score0 >= 0 ? '+' : '−'}${Math.abs(score0).toFixed(1)}).`
           : `Capped at Lean yes: ${SRC_NM[steep[0]]} still has this side down ${Math.abs(steep[1]).toFixed(1)}% (score would be +${score0.toFixed(1)}).`, 'agree', true]);
-        take[x] = { score, score0, capped, call, why, arch, byCat, top: ranked.find(r => r[0] > 0), trend: TN };
+        take[x] = { score, score0, capped, call, why, arch, byCat, top: ranked.find(r => r[0] > 0), trend: TN, raw: rw };
       });
       // Short, plain-English version of a reason for the headline (the full line with numbers stays in the card)
       const shortReason = (r, x) => {
@@ -6170,8 +6183,11 @@
           default: return t.replace(/\.$/, '');
         }
       };
-      // val and nowP: the Market and This season reads, returned for the weekly trade-card log (R43; scripts/log/card_log.mjs)
-      if (dry) return { take, reason: shortReason(take.A.top, 'A'), reasonThem: shortReason(take.B.top, 'B'), fut, val, nowP };
+      // val and nowP: the Market and This season reads, returned for the weekly trade-card log (R43; scripts/log/card_log.mjs).
+      // raw: the trade-level inputs behind the points (each side's are in take[x].raw): the bigger side's value, each source's
+      // signed edge for side A, how many sources vote, KTC / FantasyCalc split sharply, the league-depth factor, team context
+      if (dry) return { take, reason: shortReason(take.A.top, 'A'), reasonThem: shortReason(take.B.top, 'B'), fut, val, nowP,
+        raw: { maxT, srcVal, nSrc, mixed, depthC, ctx: !!ctx } };
       // (Dec 6) "Worth knowing": facts about what each side receives. Text only: built after the scores and verdicts above
       // (and after the dry run the Trade Finder uses), so nothing here can change a call. Players worth 1,500+ only, up to 4.
       //   rookie odds  this season's rookies: Year 2-3 hit odds now, the pre-draft number when it moved 15+ points, the number

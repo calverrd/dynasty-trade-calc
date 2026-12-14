@@ -3,7 +3,7 @@
 **Status:**
 - **R44 (team types):** done; result below.
 - **R42 (strategy-tag cut points):** not run. Its inputs have to be rebuilt first (PLAN.md).
-- **R43 (trade card weights):** the weekly log is built (below); first grade June 2027.
+- **R43 (trade card weights):** the weekly log and its replay are built (below); first grade June 2027.
 
 ## R44 — team types (`teamArchetype`, NUMBERS.md N94)
 **Files:**
@@ -68,37 +68,64 @@ to 338.
 
 ## R43 — the trade-card log (built Dec 13; grading from June 2027)
 **Files:**
-- **Spec:** `PLAN.md`, "R43 logging spec", filed (commit 7832bbb) before the logger existed.
+- **Spec:** `PLAN.md`, "R43 logging spec", filed (commit 7832bbb) before the logger existed, and its amendment after
+  Gemini's audit (Dec 13), filed before any trade was logged.
 - **The logger:** `scripts/log/card_log.mjs`, called by the weekly prediction log (`scripts/log/page_log.mjs`,
   `pred-log.yml`). It runs every week: January and September–December with the rest of the log, February–August on
   its own (`CARDS_ONLY`).
+- **The replay:** `scripts/log/card_replay.mjs`, for the grade: a logged side's points, score and call from its raw
+  inputs under any weights.
 - **The self-test:** `tests/site/check_card_log.mjs`, also a step of `site-checks.yml`.
 
-**What it records:** for every two-team trade of each built-in league's last 8 days:
+**What it records:** for every two-team trade of each built-in league's last 14 days (NUMBERS.md N101):
 - the card's call for both teams, read on the rosters as before the trade;
 - the score, the points by category, and the four reads;
-- every asset's KTC, FantasyCalc and Blend value that day.
+- every asset's KTC, FantasyCalc and Blend value that day;
+- the raw inputs behind the points, so a reweighting can be recomputed exactly (points by category can't be
+  rescaled: value and 2-year value are squeezed, several lines are clamped or capped);
+- per league: the value source, blend weight, fair range and each source's value adjustment, and which of the card's
+  data were loaded (`ready`).
 
-It writes no league, team, user or roster identifiers. A trade is known by the trade log's one-way code.
+It writes no league, team, user or roster identifiers. A trade is known by the trade log's one-way code. A trade in two
+runs' windows is logged twice; the grader keeps its earliest record.
 
-**The one page change:** the card's dry mode also returns the Market and This season reads. Nothing on the page reads
-them. Checked against the version before it on 30 calculator states at 1280 and 390: page text and pixels identical
-(60 of 60).
+**The undo:** the page's rosters are today's. For each trade the two teams get back what they had before it: each
+team's players minus what it received plus what it sent, the ownership map, the IR and taxi lists (a moved player keeps
+the status he has now, a stand-in: his status on the sender isn't kept anywhere), and the active and IR counts (the
+card's open roster spots read them). The roster-keyed caches are cleared before and after. Everything is put back
+after the read.
 
-**Self-test** (14 checks, all passed; made-up league and trades):
-- **Which trades:** the right trades are logged, and the 3-team, already-drafted-pick and older trades are skipped and
+**The data the card reads:** the log waits (up to 45 seconds a league) for the files that load on their own: Year 2–3
+odds, the four prospect models, the age curves (Hold and 2-year value), the pick odds, the injury list, and the
+league's matchups (the This season scale). A file that answered but didn't take (a stale depth chart) settles at once.
+
+**The page change:** the card's dry mode also returns the Market and This season reads and the raw inputs (assignments
+only; nothing on the page reads them). Checked against the page before the R43 work (8b73b1f) on 30 calculator states
+at 1280 and 390, captured one right after the other: page text and pixels identical (60 of 60).
+
+**Self-test** (22 checks, all passed; made-up league and trades):
+- **Which trades:** the right four are logged; the 3-team, already-drafted-pick and older trades are skipped and
   counted. A failed trade is never loaded.
 - **The undo:** without it, trades whose rosters show the trade done fail the page's ownership check; with it every
-  trade reads both teams.
-- **The calls:** equal to the page's own `ideaCard`.
-- **Restored:** every piece of page state is put back exactly.
+  trade reads both teams. A received player put on taxi and one put on IR move back with their status, and the
+  active and IR counts match counts worked out from the fixture's own rosters.
+- **The calls:** equal to the page's own `ideaCard`, and each is the card's label for its score.
+- **Restored:** every piece of page state is put back exactly, IR / taxi lists and counts included.
+- **The replay:** at the page's weights it gives every logged side's score and call from the rounded raw inputs, and
+  equals the page exactly (points by category, score, call) on 960 sides of 480 made-up trades. The made-up trades
+  reach every branch of the card's arithmetic and every team type; every one of the replay's 38 weights changes a
+  score when moved by half, but the one that can't (the neutral read's This season weight: no team context means no
+  This season line).
+- **Injected:** a stale depth chart, Year 2–3 odds that didn't take, and matchups that never answer are flagged, the
+  wait runs out, and the cards are still logged.
 - **Private:** nothing identifying is written.
-- **Negative controls:** keeping the transaction id, skipping the ownership restore, and skipping the undo each fail
-  the self-test.
+- **Negative controls**, each run once and each failing the self-test: no change to the active count; IR / taxi status
+  left behind; caches not cleared; a replay weight off (2 to 2.5); a raw input missing; the transaction id kept; no
+  restore; no undo; no wait for the data.
 
 **Also run locally:** the whole weekly log in cards-only mode, with the built-in leagues pointed at the made-up league.
-All four leagues logged their trades, the page check was clean, and the file held no ids, names or raw transaction
-ids.
+All four leagues logged their trades with every data flag true, the page check was clean, the replay matched all 24
+sides, and the file held no ids, names or raw transaction ids.
 
 ## Where I'd look hardest for my own error
 - **10 league-seasons from the owner's own leagues:** these aren't a sample of Sleeper. Teams in one league-season
@@ -108,9 +135,14 @@ ids.
 - **Pooled checkpoints:** "top half" is easier to call at Week 10 than at Week 4, for every line alike, so it can't
   favour one move. Each week's shipped rates are in the output.
 - **R43's undo is one trade deep:** it reverses only the trade being read, on today's rosters. Other moves those two
-  teams made since (within 8 days) stay in, so the card reads a roster that's close to, not exactly, the one at the
-  trade. Values are the logging day's, within 8 days of the trade.
-- **R43 and the page's other caches:** the card's dry read can fill other per-render caches while the rosters are
-  undone. The log reads the cards last for each league, and the page is reloaded before the next league and before the
-  page check, so nothing carries over. The self-test checks the state it knows about (rosters, ownership, calculator
-  sides and teams, team-type override).
+  teams made since (within 14 days) stay in, so the card reads a roster that's close to, not exactly, the one at the
+  trade. A player traded on to a third team since stays on that team's roster too. Values are the logging day's; the
+  earliest record of a trade is within 7 days of it when every run happens.
+- **IR and taxi status is a stand-in:** a moved player is given back with the status he has now. A player a team put on
+  IR after receiving him counts as on IR for the sender too.
+- **R43 and the page's other caches:** the undo clears the roster-keyed caches it found (team strength, free agents,
+  waiver levels, team types). A cache keyed on something else that also reads rosters would be missed; the log reads
+  the cards last for each league, and the page is reloaded before the next league and before the page check.
+- **The replay is a copy of the page's arithmetic:** it is checked against the page on 480 made-up trades, not on every
+  combination. A change to the card that isn't copied into the replay turns the site checks red only if the made-up
+  trades reach it; every branch is reached today.
