@@ -888,7 +888,10 @@
         const at = GH.at[e.k], mine = at && at.owner === me, gone = madeAt[e.k], on = STARS.has(e.k);
         const hitCls = e.hit == null ? 'text-slate-500 dark:text-slate-400' : e.hit >= 50 ? 'text-emerald-600 dark:text-emerald-400' : e.hit >= 25 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400';
         const tip = `${e.name} · ${e.pos}${e.lbl ? ' · ' + e.lbl : ''}${e.hit != null ? ` · hit ${e.hit}% (${e.src})` : e.src === 'Pending' ? ' · model odds pending (no board rank yet)' : ' · no model odds'}${e.b2 != null ? ` · projected best 2 yrs ${e.b2.toFixed(1)} PPG` : ''}${e.val ? ' · value ' + fmtV(e.val) : ''}${e.board ? ' · big board #' + e.board : ''}`;
-        return `<div data-find="${esc(e.k)}" class="flex items-center gap-1.5 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0 cursor-pointer rounded hover:bg-slate-50 dark:hover:bg-slate-800/60 ${FIND === e.k ? 'bg-amber-50 dark:bg-amber-500/10' : ''} ${gone ? 'opacity-55' : ''}" title="${esc(tip)} · click to find him on the board">
+        // (Dec 14) min-w-0: a grid item's automatic minimum width is its content's, so on a phone the one-column grid grew
+        // to the longest name (names truncate only inside a row) and the value / hit column went past the edge, where
+        // the page clips it (seen on the GitHub runner's fonts: 381 px of content in a 366 px frame)
+        return `<div data-find="${esc(e.k)}" class="min-w-0 flex items-center gap-1.5 py-1.5 border-b border-slate-100 dark:border-slate-800 last:border-0 cursor-pointer rounded hover:bg-slate-50 dark:hover:bg-slate-800/60 ${FIND === e.k ? 'bg-amber-50 dark:bg-amber-500/10' : ''} ${gone ? 'opacity-55' : ''}" title="${esc(tip)} · click to find him on the board">
           <button data-star="${esc(e.k)}" aria-pressed="${on}" aria-label="${on ? 'Unstar' : 'Star'} ${esc(e.name)}" class="shrink-0 w-5 text-[15px] leading-none ${on ? 'text-amber-500' : 'text-slate-300 dark:text-slate-600 hover:text-amber-400'}">${on ? '★' : '☆'}</button>
           <span class="w-6 shrink-0 text-right num text-[11px] text-slate-500 dark:text-slate-400">${gone ? '' : e.mk}</span>
           <span class="shrink-0 w-7 text-center text-[10px] font-bold rounded px-0.5 ${POS[e.pos].cell.split(' ').filter(x => x.startsWith('bg-')).join(' ')} ${POS[e.pos].txt}">${e.pos}</span>

@@ -17,7 +17,8 @@
 //   8. after the NFL draft (tests/site/fixtures/postdraft/, the builders' own files for a made-up draft): the value
 //      estimate refits on that draft, every drafted prospect keeps his model odds (also the one the model files now
 //      spell by his nickname), the big-board players stay, no NaN
-//   9. phones (390): Board and Best available, nothing scrolls sideways
+//   9. phones (390): Board and Best available, nothing scrolls sideways; also with text set 0.8 px wider per letter
+//      (fonts differ by device: on the GitHub runner Best available ran 15 px past the edge, where the page clips it)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_draft_board.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -234,12 +235,16 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
 // ================================================================ 9: phones
 {
   const { ctx, page, errs, fev, FJ, ready } = await open(390);
-  const wide = {};
-  for (const s of ['board', 'avail']) {
-    await fev(`(() => { const b = document.querySelector('#dbNlSub [data-dbsub="${s}"]'); if (b) b.click(); return true; })()`); await sleep(800);
-    wide[s] = { hub: await page.evaluate(() => document.documentElement.scrollWidth), frame: await FJ(`({ w: document.documentElement.scrollWidth, vw: window.innerWidth, sub: NLX.sub })`) };
+  for (const sp of ['0', '0.8px']) {
+    const wide = {};
+    await fev(`(() => { let st = document.getElementById('__sp'); if (!st) { st = document.createElement('style'); st.id = '__sp'; document.head.append(st); } st.textContent = ${JSON.stringify(sp)} === '0' ? '' : 'body * { letter-spacing: ${sp} !important; }'; return true; })()`);
+    for (const s of ['board', 'avail']) {
+      await fev(`(() => { const b = document.querySelector('#dbNlSub [data-dbsub="${s}"]'); if (b) b.click(); return true; })()`); await sleep(800);
+      wide[s] = { hub: await page.evaluate(() => document.documentElement.scrollWidth), frame: await FJ(`({ w: document.documentElement.scrollWidth, vw: window.innerWidth, sub: NLX.sub })`) };
+    }
+    ok(`phones (390${sp === '0' ? '' : ', text ' + sp + ' wider a letter'}): Board and Best available stay inside the screen (${JSON.stringify(wide)})`,
+      ready && Object.values(wide).every(x => x.hub <= 390 && x.frame.w <= x.frame.vw) && wide.board.frame.sub === 'board' && wide.avail.frame.sub === 'avail', JSON.stringify(wide));
   }
-  ok(`phones (390): Board and Best available don't scroll sideways (${JSON.stringify(wide)})`, ready && Object.values(wide).every(x => x.hub <= 390 && x.frame.w <= x.frame.vw) && wide.board.frame.sub === 'board' && wide.avail.frame.sub === 'avail', JSON.stringify(wide));
   ok('no page errors at 390', !errs.length, errs.join(' | '));
   await ctx.close();
 }

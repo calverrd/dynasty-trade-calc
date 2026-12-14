@@ -743,7 +743,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - Left as is: the board opened on its own (not in the hub) finds "you" by the roster owner's username only, so a
     co-owner's `?me=` finds no team; in the hub the League fix (982eaa0) covers it. A missing board file adds no one
     on the board (the Prospects page falls back to the model files there).
-  - Tests: tests/site/check_draft_board.mjs (24 checks; 6 fail on the board before the fixes), a Site checks step.
+  - Phones: Best available's rows are `min-w-0`. The one-column grid grew to the longest name, so on wider fonts the
+    value / hit column went past the edge and was clipped (the GitHub runner: 381 px of content in a 366 px frame; the
+    local stylesheet's fonts fit, so the test also runs with text 0.8 px wider a letter).
+  - Tests: tests/site/check_draft_board.mjs (25 checks; 7 fail on the board before the fixes), a Site checks step.
 - **League tab audit fixes (Dec 14, Gemini's League review and its re-check).**
   - Trade History: a league switch clears the manager filter (`st.thFilter`, kept across leagues, filtered the new
     league's list to nobody), and `renderTradeHistory` falls back to every trade when the filter names no manager in
