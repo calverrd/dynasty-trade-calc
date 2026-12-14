@@ -1172,7 +1172,7 @@
         // (Dec 14, Gemini) the hub's own reading (index.html Y2IDX): a Year 2 / Year 3 player's odds move with this season's
         // games (stage 2), so his live number is the one shown everywhere on the page; the end-of-rookie-year one stays as now0
         Object.entries(Y2C.data.pos || {}).forEach(([pos, P]) => P.players.forEach(x => {
-          x.mark = P.mark; x.starter = P.starter;
+          x.mark = P.mark; x.starter = P.starter; x.unit = pos === 'TE' ? ' (1.5 TEP)' : pos === 'QB' ? ' (6-pt passing TDs)' : '';   // the hub's (index.html Y2IDX)
           if (x.s2 != null && x.s2_stage && x.s2_stage !== 'hold') { x.now0 = x.now; x.now = x.s2; x.s2on = true; }
           for (const k of nameKeys(x.n)) Y2C.by.set(`${pos}|${x.yr}|${k}`, x); }));
         return Y2C.data;
@@ -1181,7 +1181,14 @@
     }
     // Years 1-3 (this season's rookies and the two classes before them), as the hub; older classes have played Years 2-3
     function y2Find(p) { if (p.year < (Y2C.data?.season ?? 0) - 2) return null; for (const k of nameKeys(p.name)) { const x = Y2C.by.get(`${p.pos}|${p.year}|${k}`); if (x) return x; } return null; }
-    const y2Live = y => y.s2on && y.s2_g ? `Year ${y.s2_stage === 'y3' ? 3 : 2}: ${y.s2_ppg != null ? y.s2_ppg.toFixed(1) + ' PPG in ' : ''}${y.s2_g} game${y.s2_g === 1 ? '' : 's'}${y.now0 != null ? ` · was ${Math.round(y.now0)}% after his rookie year` : ''}` : '';
+    // (Dec 14, Gemini's confirmation pass PB-C1) every live row reads its own season, never the rookie year beside a live
+    // number: 0 games so far reads "0 games" (30 rows today), and a 'settled' player (a hit season in Year 2) reads as the
+    // hub does ("Hit 12+ in Year 2"), not this season's games labelled Year 2
+    const y2Live = y => { if (!y.s2on) return '';
+      const was = y.now0 != null ? ` · was ${Math.round(y.now0)}% after his rookie year` : '';
+      if (y.s2_stage === 'settled') return `Hit ${y.mark}+ in Year 2${y.y2 != null ? ` (${y.y2.toFixed(1)} PPG${y.unit || ''})` : ''}${was}`;
+      const games = y.s2_g ? `${y.s2_ppg != null ? y.s2_ppg.toFixed(1) + ' PPG in ' : ''}${y.s2_g} game${y.s2_g === 1 ? '' : 's'}` : '0 games';
+      return `Year ${y.s2_stage === 'y3' ? 3 : 2}: ${games}${y.s2_thru ? ` through team game ${y.s2_thru}` : ''}${was}`; };
     // (Dec 14, Gemini's confirmation pass prep) each position's mark from the Year 2-3 file, grouped where they match:
     // 'mark' -> "WR 14+ · RB 15+ · TE 12+ · QB 20+", 'starter' -> "WR / RB 12+ · TE 10+ · QB 16+" (NUMBERS N28); '' without the file
     const y2MarkTxt = k => { const P = Y2C.data?.pos || {}, g = [];
@@ -1242,7 +1249,11 @@
       // Year 2 or 3 player they are the end-of-rookie-year number (the live stage-2 fit has the hit mark only).
       // (Dec 14) labels only: which number a TE ranks on, and live vs rookie-end, are open questions (NOTES).
       if (d.y2 && d.y2.now != null && !d.y2.settled && d.y2.yr >= (Y2C.data?.season ?? 0) - 1) return { cohort: 'rookie', p: d.y2.now12 ?? d.y2.now, tag: `Year 2–3 odds · ${d.y2.gp}g${d.y2.thin ? ' · thin' : ''}${d.y2.fin ? ' · final' : ''}`, view: `${d.y2.now12 != null ? (d.y2.starter ?? 12) : (d.y2.mark ?? 12)}+ PPG in Year 2 or 3${d.y2.s2on ? ', as of the end of his rookie year' : ''}`, y2: true };   // (Dec 9) QB: now12 is the 16+ starter mark
-      if (d.wm && !d.wm.settled && (d.p.isRookie || !(d.tr && d.tr.hp))) { const m = cmpMk(d.wm); return { cohort: 'rookie', p: m.safe, tag: `pre-draft model · ${d.wm.tier}`, view: `Prospect Model: ${m.sLbl} PPG in Years 1–3`, pre: true }; }
+      // (Dec 14, Gemini's confirmation pass PB-C3) never on pre-draft odds from Year 3 on: a 2024 QB's file row has no
+      // Years 1-3 result until Year 3 ends (wm.settled false), so he ranked on his pre-draft odds after two NFL seasons
+      // (J.J. McCarthy 46% above Bo Nix 38%). He now falls through to the veterans, where QBs aren't ranked (January, D2).
+      const S2 = Y2C.data?.season ?? ((wrmS(pos).lcs || 2025) + 1);
+      if (d.wm && !d.wm.settled && (d.p.prospect || d.p.year >= S2 - 1) && (d.p.isRookie || !(d.tr && d.tr.hp))) { const m = cmpMk(d.wm); return { cohort: 'rookie', p: m.safe, tag: `pre-draft model · ${d.wm.tier}`, view: `Prospect Model: ${m.sLbl} PPG in Years 1–3`, pre: true }; }
       const early = !!(d && (d.early || d.sg));
       if (early && ['WR', 'RB', 'TE'].includes(pos)) {
         const hp = d.tr?.hp || d.sg?.hp || {};
@@ -1419,7 +1430,7 @@
       const MODEL_TXT = { WR: 'WR draft slot, early declare, early breakout', RB: 'draft pick, reception share, Combine forty or not (Day 3)', TE: 'draft pick, weight (17+ adds receiving-yard share); 1.5 TEP', QB: 'draft pick, rushing-yard share; 6-pt pass TDs' };
       h += cmpStrip('Prospect Model odds', (up ? lineUp + lineSafe : lineSafe + lineUp) + lineEl + lineY2
         + (anyWm ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Prospect Model odds: chance of a season over each mark (8+ games; any season, QBs in Years 1–3), from ${[...new Set(ds.filter(d => d.wm).map(d => d.p.pos))].map(x => `${x}: ${MODEL_TXT[x]}`).join(' · ')}. Out-of-sample for past classes. Tap the tier for its players.</p>` : '')
-        + (lineY2 ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Year 2–3 odds: chance of a hit season (WR 14+, RB 15+, TE 12+, QB 20+) in Year 2 or 3 (rookie year not counted), updated after every game of his rookie season; final once the season ends. Same numbers as the Rookies tab.</p>` : '')
+        + (lineY2 ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Year 2–3 odds: chance of a hit season (WR 14+, RB 15+, TE 12+, QB 20+) in Year 2 or 3 (rookie year not counted), updated after every game of his rookie season, then with each game of Years 2 and 3 (from his team's game 4; TE game 8). Same numbers as the Rookies tab.</p>` : '')
         + (N >= 2 && !samePos ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Different positions have different PPG bars, so no "leads by" marks.</p>` : ''));
       if (anyWm) {
         const pkTxt = r => r.st === 'proj' ? (r.bd ? `Board #${r.bd} <span class="text-slate-400">(projected)</span>` : 'no rank yet') : r.pk ? `Pick #${r.pk}` : 'Undrafted';
@@ -1448,11 +1459,11 @@
         const now = d => { const y = d.y2; if (!hasY2(d)) return '—'; if (y.now == null) return `<span class="${sub}">${y.gp <= 1 ? '0–1 games: pre-draft only' : 'before Game 4'}</span>`;
           return `<strong class="${y.thin ? 'opacity-60' : ''}">${Math.round(y.now)}%</strong>${spark(y.v)} <span class="${sub}">(${y2Live(y) || `${y.gp} of ${y.k} games${y.fin ? ', final' : ''}`}${y.thin ? ', thin' : ''})</span>`; };
         const tier = d => { const y = d.y2; if (!hasY2(d)) return '—'; return y.tier ? `<strong>${y.tier}</strong> <span class="${sub}">(A 50%+ · B 25–50 · C 10–25 · D under 10)</span>` : `<span class="${sub}">${y.fin ? 'no tier (5 or fewer games)' : 'locks after Week 18'}</span>`; };
-        const ppg = d => d.y2 && d.y2.ppg != null ? `<strong>${d.y2.ppg.toFixed(1)}</strong> <span class="${sub}">rookie PPG${d.p.pos === 'TE' ? ' (1.5 TEP)' : ''}</span>` : '—';
+        const ppg = d => d.y2 && d.y2.ppg != null ? `<strong>${d.y2.ppg.toFixed(1)}</strong> <span class="${sub}">rookie PPG${d.y2.unit || ''}</span>` : '—';
         const outc = d => { const y = d.y2; if (!y) return '—'; if (y.best != null) return `best Year 2–3 <strong>${y.best.toFixed(1)}</strong> ${y.best >= (Y2C.data?.pos?.[d.p.pos]?.mark ?? 12) ? `<span class="text-[10px] font-bold px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ hit</span>` : ''}`; if (y.y2 != null) return `Year 2 <strong>${y.y2.toFixed(1)}</strong> <span class="${sub}">· Year 3 pending</span>`; return `<span class="${sub}">pending</span>`; };
         // (Dec 14, Gemini) now12 is the position's starter mark (WR / RB 12+, TE 10+, QB 16+), from the end of his rookie year
         const s12 = d => d.y2 && d.y2.now12 != null ? `<strong>${Math.round(d.y2.now12)}%</strong> <span class="${sub}">${d.y2.starter}+${d.y2.s2on ? ', after his rookie year' : ''}</span>` : '—';
-        const proj = d => d.y2 && d.y2.proj != null ? `<strong>${d.y2.proj.toFixed(1)}</strong> <span class="${sub}">PPG (middle outcome${d.p.pos === 'TE' ? ', 1.5 TEP' : ''})</span>` : '—';
+        const proj = d => d.y2 && d.y2.proj != null ? `<strong>${d.y2.proj.toFixed(1)}</strong> <span class="${sub}">PPG (middle outcome)${d.y2.unit || ''}</span>` : '—';
         h += cmpStrip('Year 2–3 odds (rookie season → Years 2–3)', cmpRow(`Hit season in Year 2 or 3 <span class="font-normal text-slate-400">(${y2MarkTxt('mark')})</span>`, each(now)) + cmpRow(`Starter season in Year 2 or 3 <span class="font-normal text-slate-400">(${y2MarkTxt('starter')})</span>`, each(s12)) + cmpRow('Projected best Year 2–3 PPG', each(proj)) + cmpRow('Season-end tier', each(tier)) + cmpRow('Rookie season', each(ppg)) + (ds.some(d => d.y2 && (d.y2.best != null || d.y2.y2 != null)) ? cmpRow('Outcome', each(outc)) : '')
           + `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Same model as the Rookies tab: his Prospect Model odds (TE: his draft pick), his rookie production per team game (WR / TE usage, RB / QB points) and the share of games he played, updated after every game from Game 4 (2+ games played). In Years 2 and 3 the hit odds move with that season's games.</p>`);
       }
@@ -1504,7 +1515,7 @@
       const res = d => {
         const r = d.p.row; if (!r || !r.played) return '<span class="text-slate-400">no completed seasons</span>';
         const c = wrmCounts(r), mk = wrmCfg(d.p.pos).marks;
-        return `${c[1] >= 1 ? `${mk[2]}+ season: <strong>yes</strong>` : c[0] >= 1 ? `${mk[1]}+ season: <strong>yes</strong> · ${mk[2]}+: no` : `No ${mk[1]}+ season`}${r.settled && r.b2s != null ? ` · best 2-yr avg <strong>${r.b2s.toFixed(1)}</strong>` : ''}${r.settled ? '' : ' <span class="text-slate-400">so far</span>'}`;
+        return `${c[1] >= 1 ? `${mk[2]}+ season: <strong>yes</strong>` : c[0] >= 1 ? `${mk[1]}+ season: <strong>yes</strong> · ${mk[2]}+: no` : `No ${mk[1]}+ season`}${r.rated && r.b2s != null ? ` · best 2-yr avg <strong>${r.b2s.toFixed(1)}</strong>` : ''}${r.rated ? '' : ' <span class="text-slate-400">so far</span>'}`;
       };
       const now = d => d.pg ? `<strong>${Number(d.pg.ppg).toFixed(1)}</strong> PPG in ${d.pg.gp} games (${d.pg.s})` : '—';
       const keep = d => {
@@ -2199,7 +2210,10 @@
         // tier popup use (r.up is the TE's 17+ flag, which called 24 TEs with 12+ seasons busts); bust / starter only once he's
         // rated (3+ finished seasons): a 2024 player who hasn't hit yet is in Year 3, not a bust
         const hitNow = wrmCounts(r)[1] >= 1;
-        const status = hitNow ? 'hit' : r.rated ? (C.second < C.head && r.safe ? 'near' : 'bust') : 'rookie';
+        // (Dec 14, Gemini's confirmation pass PB-C4) near = a season at the second mark from the same career counts
+        // (wrmOutcome, the tier table): the QB file's safe flag is Years 1-3 only, so 6 QBs with 16+ seasons after Year 3
+        // read Bust beside their own season counts. Years 1-3 for every position is P-04 (January).
+        const status = hitNow ? 'hit' : r.rated ? (C.second < C.head && wrmCounts(r)[0] >= 1 ? 'near' : 'bust') : 'rookie';
         const p = { id, name: r.n, norm: r.norm, year: r.yr, pos, row: r, isRookie: !r.settled, prospect: r.st === 'proj', status, hit: hitNow ? 1 : 0 };
         ALL_PLAYERS.push(p); PLAYER_BY_ID.set(id, p); WRM_PID.set(r.idx, id);
       });

@@ -628,6 +628,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     - Where I'd look hardest: 27 QBs at the top, so the cut variants and the rushing split above are hypotheses graded
       on the players that suggested them; missing rushing shares are filled with the fold median (Wentz and Lance, both
       in Cornerstone); the 2023 class's Year 3 only just finished.
+  - J22. Profile Buckets Compare ranking (Gemini's confirmation pass, Dec 14; owner's call; labels only until then):
+    D1, rank a TE at his 12+ hit odds (`now`), on one 12+ bar with WRs and RBs as the old comment meant (b09f236 labels
+    his 10+ odds today); D2, rank Years 1-3 on the live hit odds (`y.now`, as youngOdds and the Rookies tab) instead of
+    the rookie-end starter odds, which also gives the 2024 QBs (unranked since PB-C3) a number again. With P-04.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
@@ -776,7 +780,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b) | bundle sent Dec 14 | all of them |
   | League tab | review and re-check, Dec 14 | 982eaa0 | bundle sent Dec 14 | all of them |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | bundle sent Dec 14 | all of them |
-  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236 | Dec 14: both confirmed; 4 more found (PB-C1 to PB-C4) | the PB-C fixes (to come) |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, the PB-C fixes | Dec 14: 80a5551 and b09f236 confirmed; 4 more found (PB-C1 to PB-C4), fixed | the PB-C fixes (follow-up sent Dec 14) |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta
@@ -807,6 +811,22 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Year 2 or 3 player ranks on his rookie-end starter odds while the strip under it shows his live hit odds (stage 2
     has no starter-mark number). check_buckets.mjs section 14 (52 checks; 2 fail on 80a5551), with the Year 2-3 file
     missing as well.
+  - Gemini's confirmation pass (Dec 14): 80a5551 and b09f236 confirmed (52 / 52; N114-N118 as on record). Four more,
+    each checked here on the page's own code and fixed the same day:
+    - PB-C1: `y2Live` needed games this season, so the 30 live players with 0 games (Ricky Pearsall, Trey Benson ...)
+      showed their rookie games beside a live number, and the 4 'settled' ones (a hit season in Year 2: Bowers, Caleb
+      Williams, Nix, Maye) read this season's games as "Year 2". Now "Year 3: 0 games through team game 13" and "Hit
+      12+ in Year 2 (17.3 PPG (1.5 TEP))", as the hub (index.html L4277-4282).
+    - PB-C2: Compare's career row kept `settled` for "so far" and the best-2 average; now `rated`, as the rest.
+    - PB-C3: a 2024 QB's file row has no Years 1-3 result until Year 3 ends, so Compare ranked all 11 on their
+      pre-draft odds (J.J. McCarthy 46% above Bo Nix 38%). From Year 3 on no one ranks on pre-draft odds; they fall to
+      the veterans, where QBs aren't ranked, until J22.
+    - PB-C4: near (starter only) read the QB file's Years 1-3 16+ flag while Hit reads career seasons, so 6 QBs with
+      16+ seasons after Year 3 (Garoppolo, Bridgewater, Brissett, Gabbert, Osweiler, Dobbs) read Bust beside their own
+      season counts; near is now a season at the second mark in the same counts (wrmOutcome). Wording: the Year 2-3
+      odds note says the odds move with Years 2 and 3 (not "final once the season ends"), and QB lines say 6-pt
+      passing TDs (the hub's `unit`).
+    - check_buckets.mjs section 15 (61 checks; 8 fail on b09f236), players picked by rule from today's files.
 - **Prospects Model odds as a bar (Dec 14; owner, on the mockup: "i like that. That's easier to see a range of outcomes").**
   The column draws each prospect's odds at the position's two marks as one bar with its percentages on it (`oddsBar`):
   WR / RB / QB Hit (headline mark) / Starter only (second mark) / Bust; TE both greens are hits (dark 17+, green 12-17),

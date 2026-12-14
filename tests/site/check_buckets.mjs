@@ -19,8 +19,12 @@
 //  14. (Dec 14, before Gemini's confirmation pass) Compare's ranked summary names the starter odds it ranks on (TE 10+,
 //      QB 16+; it said "12+ ... one bar for every position"), the same with a veteran in the comparison, and with
 //      data/rookie-y2.json missing (404) no empty brackets, NaN, undefined or page errors
+//  15. (Dec 14, Gemini's confirmation pass PB-C1 to PB-C4) a live Year 2-3 player with 0 games this season reads "0
+//      games" (never his rookie games beside a live number), a settled one "Hit N+ in Year 2"; Compare's career row keeps
+//      "so far" for unfinished players; a Year 3 QB never ranks on pre-draft odds (a Year 1-2 player with no Year 2-3 odds
+//      still does); QB near = a 16+ season in his career counts; the odds note and QB lines name what they are
 // Negative control: run it on a checkout from before the removal (git show 4ea5cf1) and it fails; 7-13 fail on 9674ead;
-// 14 fails on 80a5551.
+// 14 fails on 80a5551; 15 fails on b09f236.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] node tests/site/check_buckets.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799);
@@ -156,6 +160,38 @@ async function openBe(width) {
   await pg.fill('#cmpB', vet); await pg.dispatchEvent('#cmpB', 'change'); await sleep(2500);
   const r14b = await rsum();
   ok(`14. with a veteran (${vet}) the rookie list's heading names the starter odds: ${r14b.t}`, r14b.t && /Rookies \/ second-years: Year 2–3 starter odds \(WR \/ RB 12\+ · TE 10\+ · QB 16\+\)/.test(r14b.t) && !r14b.old && !r14b.bad, JSON.stringify(r14b));
+  // 15. Gemini's confirmation pass (players picked from today's files by rule, not by name)
+  const c15 = await J(`(() => { const L = ALL_PLAYERS.map(p => ({ p, y: p.row ? y2Find(p) : null })).filter(x => x.y && x.y.s2on);
+      const zero = L.filter(x => !x.y.s2_g), set = L.filter(x => x.y.s2_stage === 'settled');
+      return { zero: zero.length, zeroBad: zero.filter(x => !/0 games/.test(y2Live(x.y))).map(x => x.p.name + ': ' + y2Live(x.y)),
+        set: set.length, setBad: set.filter(x => !/^Hit \\d+\\+ in Year 2/.test(y2Live(x.y))).map(x => x.p.name + ': ' + y2Live(x.y)),
+        zid: zero[0] && zero[0].p.id, zname: zero[0] && zero[0].p.name }; })()`);
+  ok(`15. every live Year 2-3 player with 0 games this season (${c15.zero}) reads "0 games"`, c15.zero >= 5 && !c15.zeroBad.length, c15.zeroBad.slice(0, 3).join(' | '));
+  ok(`15. every settled Year 2-3 player (${c15.set}) reads "Hit N+ in Year 2"`, c15.set >= 1 && !c15.setBad.length, c15.setBad.slice(0, 3).join(' | '));
+  await pg.evaluate(id => window.__ev(`openPlayerModal(${JSON.stringify(id)})`), c15.zid); await sleep(1500);
+  const card15 = await pg.evaluate(() => document.getElementById('modalModel').innerText.replace(/\s+/g, ' '));
+  ok(`15. ${c15.zname}'s card shows his 0 games this season, not his rookie games, beside his live odds`, /Year 2–3 odds:/.test(card15) && /0 games/.test(card15) && !/rookie games/.test(card15), card15.slice(0, 300));
+  await pg.keyboard.press('Escape'); await sleep(300);
+  await pg.evaluate(() => window.__ev('cmpLoadExtras()'));   // awaited here: J's JSON.stringify can't wait on a promise
+  const r15 = await J(`(() => { const ex = CMP.extra, S = Y2C.data.season;
+      const qb3 = ALL_PLAYERS.filter(p => p.pos === 'QB' && p.row && p.year === S - 2 && p.row.played);
+      const pre3 = qb3.map(p => ({ n: p.name, o: rankOdds(cmpPlayerData(p, ex), ex) })).filter(x => x.o.pre).map(x => x.n);
+      const young = ALL_PLAYERS.filter(p => p.row && p.year >= S - 1 && p.row.st !== 'proj').map(p => ({ n: p.name, o: rankOdds(cmpPlayerData(p, ex), ex) })).filter(x => x.o.pre);
+      const R = wrmS('QB').rows.filter(r => r.rated && wrmCounts(r)[1] < 1 && wrmCounts(r)[0] >= 1);
+      const nearBad = R.map(r => ALL_PLAYERS.find(p => p.row === r)).filter(p => p && p.status !== 'near').map(p => p.name);
+      return { qb3: qb3.length, pre3, young: young.length, nearN: R.length, nearBad, oldRuleMiss: R.filter(r => r.safe !== 1).length }; })()`);
+  ok(`15. no Year 3 QB (${r15.qb3}) ranks on his pre-draft odds in Compare`, r15.qb3 >= 3 && !r15.pre3.length, r15.pre3.join(', '));
+  ok(`15. control: Year 1-2 players with no Year 2-3 odds yet still rank on the Prospect Model (${r15.young})`, r15.young >= 3);
+  ok(`15. every finished QB with a 16+ season and no 20+ one (${r15.nearN}) reads near, ${r15.oldRuleMiss} of them only after Year 3`, r15.nearN >= 5 && !r15.nearBad.length && r15.oldRuleMiss >= 3, r15.nearBad.join(', '));
+  const un15 = await J(`(() => { const p = ALL_PLAYERS.find(x => ['WR', 'RB', 'TE'].includes(x.pos) && x.row && x.row.played && !x.row.rated && x.row.settled && x.row.st !== 'proj'); return p && p.name + ' (' + p.pos + ' ' + p.year + ')'; })()`);
+  await pg.fill('#cmpA', un15); await pg.dispatchEvent('#cmpA', 'change'); await sleep(2500);
+  const t15 = await pg.evaluate(() => document.getElementById('cmpOut').innerText.replace(/\s+/g, ' '));
+  const row15 = (() => { const i = t15.indexOf('Seasons by PPG tier'), j = t15.indexOf('This season', i); return i >= 0 ? t15.slice(i, j > i ? j : i + 300) : ''; })();
+  ok(`15. Compare's career row keeps "so far" for ${un15}: ${row15}`, /so far/.test(row15), row15);
+  ok('15. the Year 2-3 odds note says the odds move in Years 2 and 3 (not "final once the season ends")', !/final once the season ends/.test(t15) && /each game of Years 2 and 3/.test(t15), t15.slice(0, 200));
+  await pg.fill('#cmpB', tr.qb); await pg.dispatchEvent('#cmpB', 'change'); await sleep(2500);
+  const q15 = await pg.evaluate(() => document.getElementById('cmpOut').innerText.replace(/\s+/g, ' '));
+  ok(`15. a QB's rookie PPG and projection in Compare say 6-pt passing TDs (${tr.qb})`, (q15.match(/6-pt passing TDs/g) || []).length >= 2, q15.slice(q15.indexOf('rookie PPG') - 40, q15.indexOf('rookie PPG') + 80));
   // 11. tabs, 12. nicknames
   const tabs = await pg.evaluate(() => getComputedStyle(document.getElementById('bkNlTabs')).gridTemplateColumns.split(' ').length);
   ok(`11. three sub-tab columns for three sub-tabs (${tabs})`, tabs === 3);
