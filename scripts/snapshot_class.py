@@ -68,7 +68,7 @@ def main():
 
     # the models are the one source for the consensus rank and the date of the board they were graded at;
     # a snapshot is what next year's estimates get tested against, so a wrong or missing date is worse than none
-    model, board, board_date = {}, {}, None
+    model, board, board_date, ranked = {}, {}, None, set()
     for pos in ("WR", "RB", "TE", "QB"):
         try:
             d = load(f"data/predraft-{pos.lower()}.json")
@@ -83,24 +83,49 @@ def main():
                 model[k] = [a[F.index("tier")], a[F.index(oc)]]
                 if a[F.index("bd")] is not None:
                     board[k] = a[F.index("bd")]
+                    ranked.add(pos)
     if not board_date:
         sys.exit("no board date in data/predraft-*.json (current.board); no snapshot written")
-    if not board:
-        # (Dec 14, found with the post-draft fixture) after the draft the model files carry no board rank (a drafted row
-        # has his real pick instead), so every snapshot from then on (the April-June weekly ones, at rookie-draft time)
-        # stopped here. The ranks the models were graded at are the board files' (data/{pos}-board.json, which the models
-        # read and sync_boards.py keeps), on the same board date (current.board is the board file's "updated").
-        for pos in ("WR", "RB", "TE", "QB"):
+    # (Dec 14, found with the post-draft fixture; Gemini's v3 review) after the draft a model file carries no board rank
+    # (a drafted row has his real pick instead), so every snapshot from then on (the April-June weekly ones, at
+    # rookie-draft time) stopped here. Per position, a model file with no board rank for the class takes the ranks the
+    # models were graded at from the newest snapshot written before the draft (the class snapshot with nfl_draft_done
+    # false), with that snapshot's board date; with none, from the board files (data/{pos}-board.json, which the models
+    # read and sync_boards.py keeps; the Monday board refresh can move them after the draft). Per position, so a run where
+    # one model regraded after the draft and another failed (wr-model.yml lets RB / TE / QB fail) blanks no one.
+    # rank_from in the snapshot says where each position's ranks came from.
+    rank_from = {pos: "model files" for pos in ranked}
+    missing = [pos for pos in ("WR", "RB", "TE", "QB") if pos not in ranked]
+    if missing:
+        pre = None
+        sdir = os.path.join(ROOT, "data", "snapshots")
+        for f in sorted(os.listdir(sdir)) if os.path.isdir(sdir) else []:
+            if f.startswith(f"class-{year}-") and f.endswith(".json"):
+                try:
+                    c = json.load(open(os.path.join(sdir, f), encoding="utf-8"))
+                except (OSError, ValueError):
+                    continue
+                if not c.get("nfl_draft_done") and (pre is None or str(c.get("date")) > str(pre[1].get("date"))):
+                    pre = (f, c)
+        for pos in missing:
+            if pre:
+                F = pre[1]["fields"]
+                got = {(pos, ckey(r[F.index("name")])): r[F.index("consensus_rank")] for r in pre[1]["rows"] if r[F.index("pos")] == pos and r[F.index("consensus_rank")] is not None}
+                if got:
+                    board.update(got); rank_from[pos] = f"snapshot {pre[0]}"
+                    continue
             try:
                 b = load(f"data/{pos.lower()}-board.json")
             except (OSError, ValueError):
                 continue
             if int(b.get("season") or 0) == year:
-                for x in b.get(pos.lower()) or b.get("players") or []:
-                    if x.get("name") and x.get("rank"):
-                        board[(pos, ckey(x["name"]))] = x["rank"]
+                got = {(pos, ckey(x["name"])): x["rank"] for x in b.get(pos.lower()) or b.get("players") or [] if x.get("name") and x.get("rank")}
+                if got:
+                    board.update(got); rank_from[pos] = f"board file (updated {b.get('updated')})"
+        if pre and any(v.startswith("snapshot") for v in rank_from.values()) and not ranked:
+            board_date = pre[1].get("board_date") or board_date   # every position's ranks from that snapshot: its date too
     if not board:
-        sys.exit("no consensus ranks in data/predraft-*.json or the board files; no snapshot written")
+        sys.exit("no consensus ranks in data/predraft-*.json, a pre-draft snapshot or the board files; no snapshot written")
 
     drafted = {}
     try:
@@ -148,7 +173,7 @@ def main():
     if os.path.exists(path):
         print(f"{path} already exists; nothing to do")
         return
-    doc = {"class": year, "date": TODAY.isoformat(), "period": period, "board_date": board_date,
+    doc = {"class": year, "date": TODAY.isoformat(), "period": period, "board_date": board_date, "rank_from": rank_from,
            "ktc_updated": ktc.get("updatedAt"), "nfl_draft_done": bool(drafted),
            "fields": ["name", "pos", "board_order", "board_tier", "board_type", "consensus_rank", "model_tier", "model_odds",
                       "ktc_sf", "ktc_1qb", "nfl_pick", "nfl_round"],

@@ -285,7 +285,6 @@ let PROS = [], HIST = {};
   await pg.keyboard.press('Enter'); await sleep(200);
   const T = await J(`(() => { const a = byName(${JSON.stringify(A.n)}), b = byName(${JSON.stringify(B.n)});
     return { a: a.dcRank, b: b.dcRank, src: b.dcSrc, cell: document.querySelector('[data-edit="${B.n}"]')?.closest('div')?.className || '' }; })()`);
-  // (the WRs he passes keep the board's rank, patch 90's rule: a question for the next review, not checked here)
   ok(`a WR edited onto ${A.n}'s slot (#${A.pick}) ranks just after him (WR${T.a} / WR${T.b}), and ${A.n} keeps his`, T.a === A.rank && T.b === A.rank + 1 && T.src === 'edit', JSON.stringify(T));
   // (Dec 14, Gemini's v2.1 review: ripple) the class rank is the WR model's first input. With no edit every board WR
   // has the file's rank; once a WR is edited every WR takes his place as the class now stands, ranks 1..n with no
@@ -298,8 +297,10 @@ let PROS = [], HIST = {};
     OV = { [okey(ws[4])]: ws[1].dcPick }; recompute(); let s1 = snap();                       // up: the 5th board WR onto the 2nd's slot
     const r1 = Object.fromEntries(s1.map(x => [x.n, x])), b1 = Object.fromEntries(base.map(x => [x.n, x.rank]));
     out.up = { seq: seq(s1), a: r1[ws[1].n].rank === b1[ws[1].n], b: r1[ws[4].n].rank === b1[ws[1].n] + 1,
-      between: [ws[2], ws[3]].every(p => r1[p.n].rank === b1[p.n] + 1 && r1[p.n].calc && /Another WR/.test(r1[p.n].why)),
+      between: [ws[2], ws[3]].every(p => r1[p.n].rank === b1[p.n] + 1 && r1[p.n].calc && r1[p.n].why.startsWith(ws[4].n + "'s edit moved his class rank")),
       still: s1.filter(x => x.n !== ws[4].n && (b1[x.n] < b1[ws[1].n] || b1[x.n] > b1[ws[4].n])).every(x => x.rank === b1[x.n] && !x.calc && x.file) };
+    OV = { [okey(ws[4])]: ws[1].dcPick, [okey(ws[5])]: ws[1].dcPick }; recompute(); const s2 = snap(), r3 = Object.fromEntries(s2.map(x => [x.n, x]));   // two edits
+    out.two = { seq: seq(s2), note: [ws[2], ws[3]].every(p => r3[p.n].calc && r3[p.n].why.startsWith('Edited WR picks moved his class rank')) };
     OV = { [okey(ws[0])]: ws[3].dcPick }; recompute(); s1 = snap(); const r2 = Object.fromEntries(s1.map(x => [x.n, x]));   // down: the 1st onto the 4th's slot
     out.down = { seq: seq(s1), one: s1.some(x => x.rank === 1), first: r2[ws[0].n].rank === b1[ws[3].n], passed: [ws[1], ws[2], ws[3]].every(p => r2[p.n].rank === b1[p.n] - 1) };
     const pend = D.pros.find(p => p.pos === 'WR' && p.dcSrc === 'out'); OV = pend ? { [okey(pend)]: 10 } : {}; recompute(); s1 = snap();   // a Pending WR given pick 10
@@ -308,6 +309,7 @@ let PROS = [], HIST = {};
   ok(`WR ranks with no edit: the file's own, 1..${RK.base.n} with no repeats or gaps`, RK.base.seq && RK.base.file);
   ok('a WR edited up onto another WR\'s slot: he keeps his rank, the editor ranks next, the two WRs passed move down one and are recalculated, the rest keep the file\'s rank and odds', RK.up.seq && RK.up.a && RK.up.b && RK.up.between && RK.up.still, JSON.stringify(RK.up));
   ok('a WR edited down (Gemini\'s case): the WRs he passes move up one, he ranks after them, ranks 1..n with a WR1', RK.down.seq && RK.down.one && RK.down.first && RK.down.passed, JSON.stringify(RK.down));
+  ok('a WR moved by one edit is told whose; by two, that edits did; ranks 1..n with two edits', RK.two.seq && RK.two.note, JSON.stringify(RK.two));
   ok(`a Pending WR given pick 10: every WR behind him moves down (${RK.pending.moved} recalculated), ranks 1..n`, RK.pending.seq && RK.pending.moved > 0, JSON.stringify(RK.pending));
   ok('the edited cell is marked (amber, ✎)', /amber/.test(T.cell) && (await J(`document.querySelector('[data-edit="${B.n}"]').textContent`)).includes('✎'));
   // the single-row reset, then Reset all with two edits
@@ -348,14 +350,18 @@ let PROS = [], HIST = {};
   rows.sort((a, b) => a.bd - b.bd);
   const nick = rows.find(r => r.n === 'Daylan Smothers');
   const pickList = rows.slice(0, 70).filter(r => r !== nick); if (nick) pickList.push(nick);
+  pickList.splice(2, 0, { n: 'Made Up Receiver', pos: 'WR', offBoard: true });   // (Dec 14, Gemini) a real draft takes some players no board lists
   const picks = {}; pickList.forEach((r, i) => { picks[`${nnDraft(r === nick ? 'Hollywood Smothers' : r.n)}|${r.pos}`] = { pick: i + 1, rd: Math.ceil((i + 1) / 32) }; });
+  const wrOrder = pickList.map((r, i) => [r, i + 1]).filter(([r]) => r.pos === 'WR'), wantRank = Object.fromEntries(wrOrder.filter(([r]) => !r.offBoard).map(([r], i) => [r.n, wrOrder.findIndex(([x]) => x === r) + 1]));
   const draft = { season: SEASON, updatedAt: 'test', picks };
   const dp = await openPage({ ovr: { '/draft_latest.json': JSON.stringify(draft) }, label: 'draft file' });
   await sleep(800);
   const Dr = await dp.J(`(() => { const ds = D.pros.filter(p => p.dcSrc === 'drafted'), un = D.pros.filter(p => p.dcSrc === 'undrafted');
     const s = D.pros.find(p => p.n === 'Daylan Smothers'), ranks = D.pros.filter(p => p.pos === 'WR' && p.dcRank).map(p => p.dcRank);
-    return { drafted: ds.length, undrafted: un.length, notDraftedWhy: un.every(p => p.why === 'Not drafted'), smothers: s && { src: s.dcSrc, pick: s.dcPick }, edits: document.querySelectorAll('[data-edit]').length, dup: ranks.length - new Set(ranks).size, wrRanks: ranks.length }; })()`);
-  ok(`a draft file for ${SEASON}: ${Dr.drafted} real picks in, ${Dr.undrafted} others "Not drafted"`, Dr.drafted === pickList.length && Dr.undrafted > 0 && Dr.notDraftedWhy, JSON.stringify(Dr).slice(0, 200));
+    const want = ${JSON.stringify(wantRank)}, rankBad = Object.entries(want).filter(([n, k]) => (D.pros.find(p => p.n === n) || {}).dcRank !== k).map(([n]) => n);
+    return { rankBad, ranked: Object.keys(want).length, drafted: ds.length, undrafted: un.length, notDraftedWhy: un.every(p => p.why === 'Not drafted'), smothers: s && { src: s.dcSrc, pick: s.dcPick }, edits: document.querySelectorAll('[data-edit]').length, dup: ranks.length - new Set(ranks).size, wrRanks: ranks.length }; })()`);
+  ok(`a draft file for ${SEASON}: ${Dr.drafted} real picks in (and one WR no board lists), ${Dr.undrafted} others "Not drafted"`, Dr.drafted === pickList.length - 1 && Dr.undrafted > 0 && Dr.notDraftedWhy, JSON.stringify(Dr).slice(0, 200));
+  ok(`after the draft, each of the ${Dr.ranked} listed WRs ranks by every WR picked before him, the one no board lists included`, Dr.ranked > 5 && !Dr.rankBad.length, Dr.rankBad.slice(0, 4).join(', '));
   ok(`the draft file's nickname "Hollywood Smothers" finds Daylan Smothers (pick ${Dr.smothers && Dr.smothers.pick})`, nick && Dr.smothers && Dr.smothers.src === 'drafted' && Dr.smothers.pick === pickList.length, JSON.stringify(Dr.smothers));
   ok('after the draft: no pick editor, WR ranks from the real picks, none shared', Dr.edits === 0 && Dr.dup === 0 && Dr.wrRanks > 0);
   await dp.ctx.close();
@@ -386,13 +392,20 @@ let PROS = [], HIST = {};
     const nickKey = ${JSON.stringify(Object.keys(fxDraft.picks))}.find(k => PROS_ALIAS[k.split('|')[0]]), nick = nickKey && D.pros.find(p => nn(p.n) === PROS_ALIAS[nickKey.split('|')[0]] && p.pos === nickKey.split('|')[1]);
     return { added: ${JSON.stringify(boardAdded)}.map(n => { const p = D.pros.find(x => x.n === n); return p ? { n, src: p.dcSrc, hit: p.hit, why: p.why } : { n, missing: true }; }),
       drafted: drafted.length, draftedNoOdds: drafted.filter(p => p.hit == null).map(p => p.n), picks: Object.keys(DRAFT ? DRAFT.picks : {}).length,
+      offList: Object.keys(DRAFT ? DRAFT.picks : {}).filter(k => !D.pros.some(p => ck(p.n) + '|' + p.pos === k)),
+      words: { opt: tierSel.querySelector('option[value="Pending"]').textContent, pill: und.length ? C.tier(und[0]) : '', foot: document.getElementById('tierTbl').textContent },
       und: und.length, undWhy: [...new Set(und.map(p => p.why))], dup: ranks.length - new Set(ranks).size,
       nick: nickKey ? { key: nickKey, n: nick && nick.n, src: nick && nick.dcSrc, hit: nick && nick.hit, why: nick && nick.why } : null }; })()`);
   ok(`after the draft: the board-added players are still on the page (${A.added.map(x => `${x.n}: ${x.missing ? 'MISSING' : x.src}`).join(', ')})`, A.added.length > 0 && A.added.every(x => !x.missing));
-  ok(`after the draft: every made-up pick lands on a listed prospect with the model file's odds (${A.drafted} of ${A.picks})`, A.picks > 40 && A.drafted === A.picks && !A.draftedNoOdds.length, A.draftedNoOdds.slice(0, 5).join(', '));
+  ok(`after the draft: every made-up pick of a listed prospect lands with the model file's odds (${A.drafted} of ${A.picks}; not listed: ${A.offList.join(', ')})`, A.picks > 40 && A.drafted === A.picks - A.offList.length && A.offList.length === 1 && !A.draftedNoOdds.length, A.draftedNoOdds.slice(0, 5).join(', '));
   ok(`after the draft: the pick under a board nickname (${A.nick && A.nick.key}) lands on ${A.nick && A.nick.n} with the model file's odds (${A.nick && A.nick.hit}%)`, A.nick && A.nick.src === 'drafted' && A.nick.hit != null && /model file/.test(A.nick.why), JSON.stringify(A.nick));
   ok(`after the draft: the ${A.und} undrafted prospects say "Not drafted"`, A.und > 0 && A.undWhy.length === 1 && A.undWhy[0] === 'Not drafted', A.undWhy.join(' | '));
   ok('after the draft: no two WRs share a class rank', A.dup === 0);
+  ok(`after the draft the undrafted are "Undrafted" in the tier column and the filter, and the tier record says they went undrafted`, A.words.opt === 'Undrafted' && /Undrafted/.test(A.words.pill) && !/Pending/.test(A.words.pill) && /went undrafted/.test(A.words.foot) && !/waiting for a big-board rank/.test(A.words.foot), JSON.stringify({ opt: A.words.opt, pill: A.words.pill.replace(/<[^>]+>/g, '').slice(0, 40) }));
+  const fxWR = Object.entries(fxDraft.picks).filter(([k]) => k.endsWith('|WR')).sort((a, b) => a[1].pick - b[1].pick).map(([k]) => k.split('|')[0]);
+  const fxRank = await pd.J(`(() => { const order = ${JSON.stringify(fxWR)}.map(k => PROS_ALIAS[k] || k); return D.pros.filter(p => p.pos === 'WR' && p.dcSrc === 'drafted').map(p => ({ n: p.n, got: p.dcRank, want: order.indexOf(ck(p.n)) + 1 })); })()`);
+  const offBoard = fxWR.filter(n => !fxRank.some(x => nnDraft(x.n) === n)).length;
+  ok(`after the draft: the listed WRs rank by every WR picked (${offBoard} the list doesn't carry)`, offBoard > 0 && fxRank.length > 5 && fxRank.every(x => x.got === x.want), JSON.stringify(fxRank.filter(x => x.got !== x.want).slice(0, 3)));
   await pd.ctx.close();
   // before the draft, a board file that doesn't load: the page falls back to the model files for that position
   const wrHand = new Set([...hand].filter(k => k.endsWith('|WR'))), wrModel = disk('data/predraft-wr.json'), ix = k => wrModel.fields.indexOf(k);
@@ -462,9 +475,16 @@ let PROS = [], HIST = {};
     const res = { name: old.n, yr: old.yr };
     M.rows.push(Object.assign({}, old, { yr: cur + 1, tier: null, st: 'proj', odds: null })); res.pend = window.__open({ name: old.n, pos: 'WR' }); res.pendYr = window.__open({ name: old.n, pos: 'WR', yr: cur + 1 }); M.rows.pop();
     M.rows.push(Object.assign({}, old, { yr: cur + 1, tier: 'Longshot', st: 'proj' })); res.tier = window.__open({ name: old.n, pos: 'WR' }); M.rows.pop();
+    res.noRow = window.__open({ name: old.n, pos: 'WR', yr: cur + 1 });   // a prospect request, and no row of his class: no card (not the old player)
+    const R = MODEL.RB, base = R.rows.find(r => r.yr <= cur - 3 && r.tier), nick = Object.keys(BOARD_ALIAS)[0], real = BOARD_ALIAS[nick];
+    const pretty = s => s.split(' ').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+    R.rows.push(Object.assign({}, base, { n: pretty(real), yr: base.yr }), Object.assign({}, base, { n: pretty(nick), yr: base.yr + 1 }));
+    res.exact = window.__open({ name: pretty(real), pos: 'RB' }); res.exactWant = pretty(real); res.exactYr = base.yr; R.rows.splice(-2, 2);
     return res; })()`);
   ok(`no class sent: ${NY.name}'s card is the ${NY.yr} player, not a same-name prospect (Pending or tiered); with the class sent, the prospect's`,
     NY.pend.kind === 'hist' && NY.pend.yr === NY.yr && NY.tier.kind === 'hist' && NY.tier.yr === NY.yr && NY.pendYr.kind === 'prospect', JSON.stringify([NY.pend.kind, NY.pend.yr, NY.tier.kind, NY.pendYr.kind]));
+  ok('a prospect request with no row of his class opens no card (not an older player with his name)', NY.noRow.r === false && !NY.noRow.open, JSON.stringify(NY.noRow).slice(0, 120));
+  ok(`an exact-name row comes before a newer one found by the board nickname (${NY.exactWant})`, NY.exact.r && NY.exact.name === NY.exactWant && NY.exact.yr === NY.exactYr, JSON.stringify([NY.exact.name, NY.exact.yr]));
   ok(`every prospect on the page opens a player card (${PROS.length - bad.length} of ${PROS.length})`, !bad.length, bad.slice(0, 5).join(', '));
   ok('no card shows undefined / null / NaN', !badTxt.length, badTxt.slice(0, 5).join(', '));
   ok(`Pending prospects' cards say why there are no odds (${pendOk} of ${PROS.filter(p => p.hit == null).length})`, pendOk === PROS.filter(p => p.hit == null && /Pending/.test(p.why)).length && pendOk > 0);
@@ -505,6 +525,12 @@ print(json.dumps({"alias": s.ALIAS, "rows": rows}))`;
     ok(`a real click on "Player card" for ${pn.name} (Pending) opens his card`, card.open && card.name === pn.name, JSON.stringify(card));
     if (card.open) await ev('closePm()');
     await fr.evaluate(() => window.__ev(`st.q = ''; st.open.clear(); render()`));
+    // (Dec 14, Gemini's v3 review) a prospect with no model row (after the draft: every undrafted one) gets no button
+    const gate = await fr.evaluate(n => JSON.parse(window.__ev(`JSON.stringify((() => { const p = byName(${JSON.stringify(n)}), k = ck(p.n), row = PM[p.pos].cur[k];
+      st.q = nn(p.n); st.open.add(p.n); render(); const withRow = !!document.querySelector('[data-pcard]');
+      delete PM[p.pos].cur[k]; render(); const without = !!document.querySelector('[data-pcard]');
+      PM[p.pos].cur[k] = row; st.q = ''; st.open.clear(); render(); return { withRow, without }; })())`)), pn.name);
+    ok('no Player card button for a prospect the model files don\'t carry (the same prospect has one with his row)', gate.withRow && !gate.without, JSON.stringify(gate));
   }
   await ctx.close();
 }

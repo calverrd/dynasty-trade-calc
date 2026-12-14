@@ -135,7 +135,8 @@
     const PROS_ALIAS = { 'hollywood smothers': 'daylan smothers', 'quintrevion wisner': 'tre wisner' };
     // (Dec 14, Gemini's v2.1 review) a model-file or best-two row's key: after the draft the builders name a drafted
     // player as the draft file spells him (wr_model.py / rbte_model.py / qb_model.py, byk.get(k, k.title())), so a
-    // nicknamed prospect's row is filed under this list's name as well
+    // nicknamed prospect's row is filed under this list's name as well. (v3 review) The list side of every join uses it
+    // too, so the two sides stay the same even if the list or a board file ever carries a nickname.
     const ck = n => { const k = nn(n); return PROS_ALIAS[k] || k; };
     let BOARD_DATE = '';   // the date of the board the models were graded at, read from the model files
     // (Dec 11, Fable R29-03) shown as "Dec 10, 2026", not the ISO date
@@ -234,10 +235,11 @@
     const okey = p => p.pos + '|' + nnk(p.n);
     function nnk(x) { return nn(x); }
     const nn = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    let WR_EDS = [];   // the WRs with an edited pick, set in computeDC (so recompute() alone keeps it current)
     function computeDC() {
       D.pros.forEach(p => {
-        const a = DRAFT && DRAFT.picks[nn(p.n) + '|' + p.pos];
-        const mr = PM[p.pos] && PM[p.pos].cur[nn(p.n)];      // the rank the models were actually graded at
+        const a = DRAFT && DRAFT.picks[ck(p.n) + '|' + p.pos];
+        const mr = PM[p.pos] && PM[p.pos].cur[ck(p.n)];      // the rank the models were actually graded at
         p.dcCons = mr && mr.bd != null ? mr.bd : null; p.dcRd = null;
         if (a) { p.dcPick = a.pick; p.dcRd = a.rd || null; p.dcSrc = 'drafted'; }
         else if (DRAFT) { p.dcPick = null; p.dcSrc = 'undrafted'; }
@@ -248,11 +250,11 @@
       // WR class rank among WRs with a pick (projected or real), plus real-draft WRs not on the board
       // (Dec 14, Gemini Prospects audit) ties: a WR edited onto another WR's slot ranks just after him (the one already
       // there keeps his rank), then the board's order, then by name, so two WRs never share a class rank
-      const wrs = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => { const mr = PM.WR && PM.WR.cur[nn(p.n)]; return { pick: p.dcPick, p, ed: p.dcSrc === 'edit' ? 1 : 0, n: nn(p.n), rk: mr && mr.rk }; });
-      if (DRAFT) Object.entries(DRAFT.picks).forEach(([k, v]) => { if (k.endsWith('|WR') && !D.pros.some(p => p.pos === 'WR' && nn(p.n) + '|WR' === k)) wrs.push({ pick: v.pick, ed: 0, n: k }); });
+      const wrs = D.pros.filter(p => p.pos === 'WR' && p.dcPick).map(p => { const mr = PM.WR && PM.WR.cur[ck(p.n)]; return { pick: p.dcPick, p, ed: p.dcSrc === 'edit' ? 1 : 0, n: ck(p.n), rk: mr && mr.rk }; });
+      if (DRAFT) Object.entries(DRAFT.picks).forEach(([k, v]) => { if (k.endsWith('|WR') && !D.pros.some(p => p.pos === 'WR' && ck(p.n) + '|WR' === k)) wrs.push({ pick: v.pick, ed: 0, n: k }); });
       // (Dec 9 Prospects audit PD-01) a board WR this list doesn't carry still takes a place in the class: the model file
       // has every board WR at his board slot, so the rank here matches the board's own WR rank (the file's rk)
-      if (!DRAFT && PM.WR) Object.values(PM.WR.cur).forEach(r => { if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === 'WR' && nn(p.n) === ck(r.n))) wrs.push({ pick: r.bd, ed: 0, n: ck(r.n), rk: r.rk }); });
+      if (!DRAFT && PM.WR) Object.values(PM.WR.cur).forEach(r => { if (r.st === 'proj' && r.bd && !D.pros.some(p => p.pos === 'WR' && ck(p.n) === ck(r.n))) wrs.push({ pick: r.bd, ed: 0, n: ck(r.n), rk: r.rk }); });
       wrs.sort((a, b) => a.pick - b.pick || a.ed - b.ed || (a.rk || 999) - (b.rk || 999) || (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
       // (Dec 14, Gemini's v2.1 review: ripple) the class rank is the WR model's first input, and the How-to says moving one
       // WR can move the others. With no WR edited, every board WR keeps the file's own rank (the board's, patch 90).
@@ -260,13 +262,14 @@
       // down one (and are recalculated: model() keeps the file's odds only where his rank is still the file's). Before,
       // only the edited WR moved, so he could share a number with a WR he passed, or leave a number empty. A model file
       // that failed the shape guard keeps the file's ranks (recalculating the others would blank them).
-      const ripple = !DRAFT && !(PM.WR && PM.WR.bad) && D.pros.some(p => p.pos === 'WR' && p.dcSrc === 'edit');
-      D.pros.forEach(p => { const mr = p.pos === 'WR' && PM.WR ? PM.WR.cur[nn(p.n)] : null;   // (Gemini, patch 90) at his board slot, the file's own rank (the board's)
+      WR_EDS = D.pros.filter(p => p.pos === 'WR' && p.dcSrc === 'edit');   // (Dec 14, Gemini's v3 review) for the note below
+      const ripple = !DRAFT && !(PM.WR && PM.WR.bad) && WR_EDS.length > 0;
+      D.pros.forEach(p => { const mr = p.pos === 'WR' && PM.WR ? PM.WR.cur[ck(p.n)] : null;   // (Gemini, patch 90) at his board slot, the file's own rank (the board's)
         p.dcRank = p.pos === 'WR' && p.dcPick ? (!ripple && p.dcSrc === 'proj' && mr && mr.bd === p.dcPick && mr.rk ? mr.rk : wrs.findIndex(w => w.p === p) + 1) : null; });
     }
     // Each prospect's model tier + odds. The file's own numbers whenever his slot is the one the file used; the formula otherwise.
     function model(p) {
-      const P = PM[p.pos], r = P && P.cur[nn(p.n)], [hk, sk] = HEADKEY(p.pos);
+      const P = PM[p.pos], r = P && P.cur[ck(p.n)], [hk, sk] = HEADKEY(p.pos);
       p.r = r || null; p.hit = null; p.second = null; p.mtier = null; p.calc = false; p.why = '';
       if (!P) { p.why = 'Model file not loaded'; }
       // (Dec 14, Gemini's v2.1 review) "Not drafted" comes first: after the regrade an undrafted prospect has no model row.
@@ -277,13 +280,13 @@
       else if (r.st !== 'proj' && r[hk] != null) { p.hit = r[hk]; p.second = r[sk]; p.why = 'From the model file (real draft slot)'; }
       else if (p.dcSrc === 'proj' && r[hk] != null && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)) { p.hit = r[hk]; p.second = r[sk]; p.why = `From the model file at board #${r.bd}${p.pos === 'WR' ? ` (WR${r.rk})` : ''}`; }
       else if (p.dcPick) { const o = pmOdds(p.pos, r, p.dcPick, p.dcRank);
-        if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `${p.dcSrc === 'proj' && p.pos === 'WR' ? 'Another WR\'s edit moved his class rank: r' : 'R'}ecalculated with the model's formula at ${p.dcSrc === 'edit' ? 'your edited ' : ''}pick #${p.dcPick}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
+        if (o) { p.hit = Math.round(o[0] * 10) / 10; p.second = o[1] == null ? null : Math.round(o[1] * 10) / 10; p.calc = true; p.why = `${p.dcSrc === 'proj' && p.pos === 'WR' ? `${WR_EDS.length === 1 ? `${WR_EDS[0].n}'s edit` : 'Edited WR picks'} moved his class rank: r` : 'R'}ecalculated with the model's formula at ${p.dcSrc === 'edit' ? 'your edited ' : ''}pick #${p.dcPick}${p.pos === 'WR' ? ` (WR${p.dcRank})` : ''}`; }
         else p.why = p.pos === 'TE' && r.wt > 258 ? 'Weight over 258 lb: the page cannot rescale his odds; see Profile Buckets after the next model run' : 'No odds at this pick'; }
       else p.why = 'Pending: the consensus board does not place him inside the draft, so no slot yet. Tap "No board slot" to try one.';
       if (p.hit != null) p.mtier = tierOf(p.pos, p.hit);
       p.b2 = null;
       if (r && p.hit != null && B2 && B2[p.pos]) {
-        const fv = (B2ROWS[p.pos] || {})[nn(p.n) + '|' + r.yr];
+        const fv = (B2ROWS[p.pos] || {})[ck(p.n) + '|' + r.yr];
         if (fv != null && (r.st !== 'proj' || (p.dcSrc === 'proj' && r.bd === p.dcPick && (p.pos !== 'WR' || r.rk === p.dcRank)))) p.b2 = fv;
         else if (p.dcPick) { const v = b2Calc(p.pos, r, p.dcPick, p.dcRank); p.b2 = v == null ? null : Math.round(v * 10) / 10; }
       }
@@ -361,7 +364,7 @@
     const HEAT = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];
     const heat = v => { const t = Math.max(0, Math.min(1, v)) * 2, i = Math.min(1, Math.floor(t)), f = t - i; return `rgb(${HEAT[i].map((c, k) => Math.round(c + (HEAT[i + 1][k] - c) * f)).join(',')})`; };
     const TIER_CLS = { 'Blue Chip': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Cornerstone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', Contributor: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Upside: 'bg-amber-500/20 text-amber-700 dark:text-amber-300', Longshot: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
-    const tierPill = t => t ? `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded ${TIER_CLS[t] || ''}">${esc(t)}</span>` : '<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">Pending</span>';
+    const tierPill = (t, none = 'Pending') => t ? `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded ${TIER_CLS[t] || ''}">${esc(t)}</span>` : `<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300">${none}</span>`;
     const hitsOf = (P, r) => { const s = r.sc6 || [], hi = Math.max(P.head, P.second), lo = Math.min(P.head, P.second); return (s[P.marks.indexOf(hi)] || 0) >= 1 ? 2 : (s[P.marks.indexOf(lo)] || 0) >= 1 ? 1 : 0; };
     const unit = pos => (pos === 'TE' ? ' (1.5 TEP)' : pos === 'QB' ? ' (6-pt pass TD)' : '');
     // (Dec 9 audit PD-03, corrected) the event the odds predict, from the file's up / safe flags. Only the QB model's
@@ -406,8 +409,8 @@
             ${(TGT[pos] || []).map(f => { const x = tgtRate(set, f); return cell(x.v, x.n); }).join('')}
             ${P.b2m.map(m => cell(b2set.length ? b2set.filter(r => r.b2s >= m - 1e-9).length / b2set.length : null, b2set.length)).join('')}</tr>`;
         });
-        const pend = D.pros.filter(x => x.pos === pos && !x.mtier).length;
-        h += `</tbody></table></div><p class="pt-1 text-[10px] text-slate-500 dark:text-slate-400">${pos} marks run ${M[0]}+ to ${M[M.length - 1]}+ PPG${unit(pos)}; the headline odds on the list below are for a ${P.head}+ season ${TGT[pos] ? 'in Years 1–3' : 'at any point so far (8+ games)'} and the second number for ${P.second}+; ${TGT[pos] ? 'the Hit rates columns count any season of his career, the amber pair only Years 1–3.' : `the Hit rates columns count the same kind of season, so the underlined ${P.head}+ column is what the odds predict.`}${pend ? ` ${pend} ${pos}${pend > 1 ? 's' : ''} in this class have no tier yet (waiting for a big-board rank).` : ''}</p></div>`;
+        const pend = D.pros.filter(x => x.pos === pos && !x.mtier).length;   // (Dec 14, Gemini's v3 review) after the draft: not drafted
+        h += `</tbody></table></div><p class="pt-1 text-[10px] text-slate-500 dark:text-slate-400">${pos} marks run ${M[0]}+ to ${M[M.length - 1]}+ PPG${unit(pos)}; the headline odds on the list below are for a ${P.head}+ season ${TGT[pos] ? 'in Years 1–3' : 'at any point so far (8+ games)'} and the second number for ${P.second}+; ${TGT[pos] ? 'the Hit rates columns count any season of his career, the amber pair only Years 1–3.' : `the Hit rates columns count the same kind of season, so the underlined ${P.head}+ column is what the odds predict.`}${pend ? ` ${pend} ${pos}${pend > 1 ? 's' : ''} in this class ${DRAFT ? 'went undrafted (no tier).' : 'have no tier yet (waiting for a big-board rank).'}` : ''}</p></div>`;
       });
       host.innerHTML = h;
     }
@@ -425,7 +428,9 @@
         const miss = list.filter(r => hitsOf(P, r) === 0);
         body = `<div class="text-[11px] text-slate-500 dark:text-slate-400 mb-2">Past <strong>${esc(p.mtier)}</strong> ${p.pos}s with 3+ NFL seasons (${list.length}), newest first. ${esc(p.why)}.</div><div class="space-y-2">${grp(2, `${hi}+ PPG season`, 'text-emerald-700 dark:text-emerald-300')}${grp(1, `${lo}+ but not ${hi}+`, 'text-amber-700 dark:text-amber-300')}${miss.length ? `<details><summary class="cursor-pointer text-[11px] font-bold text-rose-600 dark:text-rose-400">Never reached ${lo}+ (${miss.length})</summary><div class="flex flex-wrap gap-1 mt-1">${miss.map(r => chip(r, true)).join('')}</div></details>` : ''}</div>`; }
       // (Dec 8) New look inside the hub: open the hub's player card (same odds and tier as this row)
-      const card = inHub() && document.documentElement.classList.contains('nl') ? `<button type="button" data-pcard="${esc(p.n)}" class="mt-3 min-h-[44px] px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Player card →</button>` : '';
+      // (Dec 14, Gemini's v3 review) only with a model row: after the regrade an undrafted prospect has none, and the hub
+      // would say he "isn't in the current values" (or, before its fix, open an older player with his name)
+      const card = inHub() && p.r && document.documentElement.classList.contains('nl') ? `<button type="button" data-pcard="${esc(p.n)}" class="mt-3 min-h-[44px] px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">Player card →</button>` : '';
       return `<tr data-detail="${esc(p.n)}" class="bg-slate-50 dark:bg-slate-800/40"><td colspan="5" class="px-3 py-3">${body}${card}</td></tr>`;
     }
 
@@ -497,7 +502,7 @@
     const oddsCls = v => (v >= 50 ? 'text-emerald-700 dark:text-emerald-300' : v >= 25 ? 'text-amber-700 dark:text-amber-300' : 'text-rose-600 dark:text-rose-400');
     const C = {
       // phones: the odds column sits off-screen until you scroll sideways, so the headline odds repeat under the tier pill
-      tier: p => (PM[p.pos] ? tierPill(p.mtier) + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.floor(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
+      tier: p => (PM[p.pos] ? tierPill(p.mtier, p.dcSrc === 'undrafted' ? 'Undrafted' : 'Pending') + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.floor(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
       odds: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-500 dark:text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
         return `<div class="whitespace-nowrap"><span class="font-bold tabular-nums ${oddsCls(p.hit)}">${Math.floor(p.hit)}%</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">${P.head}+</span>${p.second != null ? ` <span class="text-[11px] tabular-nums text-slate-500 dark:text-slate-400 ml-1">${Math.floor(p.second)}% ${P.second}+</span>` : ''}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}</div>${p.b2 != null ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Projected best two seasons, Years 1–3 (PPR PPG${p.pos === 'TE' ? ', TE +0.5 per catch' : ''}): how well it did is under Tier track records">Proj best 2 yrs <b class="tabular-nums text-slate-700 dark:text-slate-200">${p.b2.toFixed(1)}</b> PPG</div>` : ''}`; },
       pick: p => pickCell(p)
@@ -518,6 +523,7 @@
     }
     function render() {
       recompute();
+      { const o = tierSel.querySelector('option[value="Pending"]'); if (o) o.textContent = DRAFT ? 'Undrafted' : 'Pending'; }   // (Dec 14) after the draft, no tier = not drafted
       fillTypes();
       let rows = D.pros.filter(p => (!st.pos || p.pos === st.pos) && (!st.tier || (st.tier === 'Pending' ? !p.mtier : p.mtier === st.tier)) && (!st.type || (p.pos === 'QB' && p.typeLbl === st.type)) && (!st.q || nn(p.n).includes(st.q)))
         .sort((a, b) => {
@@ -637,7 +643,7 @@
       // No type: the type is the owner's sheet label and none was given (QBs show the model's own type).
       // A position whose board file is missing or for another class falls back to the old rule.
       ['WR', 'RB', 'TE', 'QB'].forEach(pos => {
-        const add = n => { if (!D.pros.some(p => p.pos === pos && nn(p.n) === ck(n))) D.pros.push({ pos, type: null, yr: SEASON, n, auto: true }); };
+        const add = n => { if (!D.pros.some(p => p.pos === pos && ck(p.n) === ck(n))) D.pros.push({ pos, type: null, yr: SEASON, n, auto: true }); };
         if (BOARDS[pos]) BOARDS[pos].forEach(add);
         else if (PM[pos]) Object.values(PM[pos].cur).forEach(r => { if (r.st === 'proj' && r.bd) add(r.n); });
       });

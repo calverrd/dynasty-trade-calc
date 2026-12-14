@@ -667,6 +667,25 @@ different filter, and it silently looks like a worse model rather than a wrong t
     only through the owner's sheet that day, and the models' season counts take it on March 1's daily regrade. Decide in
     the February window: move that build to March 2, or roll on the day after the Super Bowl everywhere. Owner's call;
     nothing changed during the playoffs.
+  - F13. QB type cuts (filed Dec 14, the owner: "Our notes should say why we have our qb rushing thresholds ... Include
+    how we decide on those thresholds"). What's on record is in NUMBERS N56: Konami 25%+, Scramble 12-25%, Pocket under
+    12% of his team's rushing yards in his final college season (sacks out) came with the first QB model on Dec 4, set
+    for carry share and never re-derived when the input became rushing-yard share; no data reason is recorded. They are
+    labels: the odds use the share itself. What they decide is which past QBs the site groups together (the card's "QBs
+    of his type in this tier", the Prospects QB filter, Profile Buckets' By QB type bars). How we decide them (R50):
+    1. Data: every drafted QB class with a rushing share (2011 on; CLAUDE.md rule 5), scored where settled (3+ finished
+       seasons), on the model's own held-out odds (st 'oof').
+    2. Candidates: the lower cut from 8% to 16% by 1 point, the upper from 18% to 32% by 2 points (12 / 25 included);
+       each pair must move at least one QB's label (rule 4), and every group needs 15+ rated QBs.
+    3. Score: a label earns its place if QBs of a type beat or miss their odds, so for each pair, each type's hit rate
+       at 20+ minus its average held-out odds; the pair's score is the spread between types (each class held out, 90%
+       ranges by resampling QBs).
+    4. Keep 12 / 25 unless a pair's spread beats theirs by more than its own 90% range; ties go to the cuts in use.
+    5. If no pair separates outcomes beyond the odds, the label is description only: set the cuts on the drafted-QB
+       distribution (Pocket the lower half, Konami the top fifth: about 12% and 25% today, so the same numbers with a
+       stated reason) and say so on the page.
+    6. Plan filed before the run, with the real clock; the result goes in N56 and closes R50. Owner's call on the
+       outcome; labels only, so it doesn't wait for the odds' February window if the owner wants it sooner.
 
 - **Fable's round-4 same-player audit (Dec 10, patch 100).** Values matched on every page for seven assets in two
   leagues. Fixed: R19-01 the Year 2–3 odds carried the RBs' pre-draft odds from before the Dec 10 re-grade (the

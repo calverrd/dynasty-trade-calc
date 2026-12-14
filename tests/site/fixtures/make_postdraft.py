@@ -6,7 +6,10 @@ On a scratch copy of the repo it writes a made-up draft_latest.json for the Pros
 wr_model.py, rbte_model.py, qb_model.py and b2s_proj.py, and copies their outputs here. The made-up draft:
 - the first 60 board players with a board rank, in board order, picks 1-60;
 - every board player the hand list doesn't carry (sync_boards.py added them; the page adds them from the board files);
-- one board nickname: the first sync_boards.py ALIAS entry whose list name was picked goes in under the nickname.
+- one board nickname: an ALIAS player (the first whose list name is on the board) is always picked, under the nickname
+  (Dec 14, Gemini's v3 review: he was pick 60, so one board move could have left the fixture without one);
+- one made-up WR who isn't on the board at all, at pick 3 (a real draft has some; they move the class ranks of the
+  listed WRs picked after them, prospects.html computeDC).
 Everyone else is undrafted. Rebuild it when the class on the page changes (the self-test fails until then) or when
 the builders change what they write after the draft.
 
@@ -37,7 +40,13 @@ for pos in ("wr", "rb", "te", "qb"):
 ranked.sort()
 order = ranked[:60] + [a for a in sorted(added) if a not in ranked[:60]]
 inv = {v: k for k, v in SB.ALIAS.items()}   # list name -> board nickname
-nick = next((n for _, n, _ in order if SB.norm(n) in inv), None)
+alias_row = next((a for a in ranked if SB.norm(a[1]) in inv), None)
+if alias_row and alias_row not in order:
+    order.append(alias_row)
+nick = alias_row and alias_row[1]
+assert nick, "no ALIAS player on the board: add one by hand to the made-up draft"
+OFF_BOARD = (0, "Made Up Receiver", "WR")   # not on any board; a real draft takes a few like him
+order.insert(2, OFF_BOARD)
 picks = {}
 for i, (_, n, pos) in enumerate(order):
     nm = inv[SB.norm(n)] if n == nick else n
@@ -58,6 +67,6 @@ try:
     for f in ("predraft-wr.json", "predraft-rb.json", "predraft-te.json", "predraft-qb.json", "predraft-b2s.json"):
         shutil.copy(os.path.join(tmp, "data", f), os.path.join(OUT, f))
     json.dump(draft, open(os.path.join(OUT, "draft_latest.json"), "w"), indent=0)
-    print(f"{OUT}: class {cls}, {len(picks)} made-up picks ({len(added)} board-added players, nickname {nick!r})")
+    print(f"{OUT}: class {cls}, {len(picks)} made-up picks ({len(added)} board-added players, nickname {nick!r}, one off-board WR at pick 3)")
 finally:
     shutil.rmtree(tmp, ignore_errors=True)

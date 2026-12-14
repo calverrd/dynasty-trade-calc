@@ -41,6 +41,8 @@ def qtype(cs):
     if cs is None or pd.isna(cs):
         return None
     # type labels 25% / 12%: NUMBERS.md N56, labels only, no source
+    # Type label only (the odds use the share itself). 25% / 12%: NUMBERS.md N56, set Dec 4 for carry share and not re-derived
+    # for rushing-yard share; no data reason on record. How they will be decided: NOTES F13 (R50).
     return "Konami" if cs >= 0.25 else "Scramble" if cs >= 0.12 else "Pocket"
 
 

@@ -10,7 +10,9 @@ the real builders' files right after a made-up draft) and one made-up KTC value 
      drafted-class snapshot
   3. the snapshot says the draft is done, and the hand list's order and types are kept; after the draft the consensus
      ranks come from the board files (the model files drop them, so every snapshot from then on stopped)
-  4. before the draft (the repo's own model files), every consensus rank is the model files' own
+  4. before the draft (the repo's own model files), every consensus rank is the model files' own; the real sequence
+     (a snapshot before the draft, the board moved, the models regraded): after the draft every rank and the board date
+     are the pre-draft snapshot's, and with one model not regraded that position keeps its model ranks
 B. The alarm, on a scratch copy of the repo with a made-up draft file for the class: a pick under a board nickname that
    ALIAS holds passes; a first-name form of a listed prospect fails, naming both; a nickname with another first initial
    that ALIAS lacks fails too (Gemini: no first-initial gate); the same pair in NOT_SAME passes
@@ -109,6 +111,56 @@ try:
 finally:
     shutil.rmtree(tmp, ignore_errors=True)
 
+# ---------------------------------------------------------------- A2. the real sequence: a snapshot before the draft, then after it
+# (Dec 14, Gemini's v3 review) after the draft each position's ranks come from the newest pre-draft snapshot, with its
+# board date, so a Monday board refresh after the draft can't move them; and a run where one model failed to regrade
+# (wr-model.yml lets RB / TE / QB fail) keeps that position's model ranks and blanks no one
+tmp = tempfile.mkdtemp(prefix="snapcheck-seq-")
+try:
+    for rel in ["prospects.html", "ktc.json", "scripts/snapshot_class.py", "scripts/predraft/sync_boards.py"] + [f"data/{p}-board.json" for p in ("wr", "rb", "te", "qb")] + [f"data/predraft-{p}.json" for p in ("wr", "rb", "te", "qb")]:
+        os.makedirs(os.path.dirname(os.path.join(tmp, rel)) or tmp, exist_ok=True)
+        shutil.copy(os.path.join(ROOT, rel), os.path.join(tmp, rel))
+    snap = lambda when: subprocess.run([sys.executable, "-I", os.path.join(tmp, "scripts", "snapshot_class.py"), tmp, when], capture_output=True, text=True)
+    sd = os.path.join(tmp, "data", "snapshots")
+    json.dump({"season": cls - 1, "picks": {}}, open(os.path.join(tmp, "draft_latest.json"), "w"))
+    r1 = snap(f"{cls}-04-20")                                                       # before the draft (an ISO week)
+    pre = [f for f in os.listdir(sd) if f.startswith(f"class-{cls}-")] if os.path.isdir(sd) else []
+    pre_doc = json.load(open(os.path.join(sd, pre[0]))) if pre else None
+    # the board moves after the draft (a Monday refresh): every board file's ranks shuffled, and a new date
+    for p in ("wr", "rb", "te", "qb"):
+        f = os.path.join(tmp, "data", f"{p}-board.json"); b = json.load(open(f)); lst = b.get(p) or b.get("players")
+        for x in lst:
+            if x.get("rank"): x["rank"] += 1
+        b["updated"] = f"{cls}-05-04"; json.dump(b, open(f, "w"))
+    for f in ("predraft-wr.json", "predraft-rb.json", "predraft-te.json", "predraft-qb.json"):
+        shutil.copy(os.path.join(FIX, f), os.path.join(tmp, "data", f))
+    shutil.copy(os.path.join(FIX, "draft_latest.json"), os.path.join(tmp, "draft_latest.json"))
+    r2 = snap(f"{cls}-05-10")
+    post = [f for f in os.listdir(sd) if f.startswith(f"class-{cls}-") and f not in pre]
+    if pre_doc and post and r2.returncode == 0:
+        d = json.load(open(os.path.join(sd, post[0]))); ix = {k: i for i, k in enumerate(d["fields"])}
+        want = {(SB.norm(x[0]), x[1]): x[pre_doc["fields"].index("consensus_rank")] for x in pre_doc["rows"]}
+        got = {(SB.norm(x[0]), x[1]): x[ix["consensus_rank"]] for x in d["rows"]}
+        ok(f"after the draft, every consensus rank is the pre-draft snapshot's ({sum(v is not None for v in got.values())} ranked), not the moved board's", got == want and any(v is not None for v in got.values()))
+        ok(f"after the draft, the board date is the pre-draft snapshot's ({d.get('board_date')}), and rank_from says so", d.get("board_date") == pre_doc.get("board_date") and all(v.startswith("snapshot") for v in (d.get("rank_from") or {}).values()) and len(d.get("rank_from") or {}) == 4, str(d.get("rank_from")))
+    else:
+        ok("a snapshot before and after the draft", False, (r1.stdout + r1.stderr + r2.stdout + r2.stderr)[-400:])
+    # a run where the TE model failed after the draft: its file is still the pre-draft one
+    for f in os.listdir(sd):
+        if f.startswith(f"class-{cls}-") and f not in pre: os.remove(os.path.join(sd, f))
+    shutil.copy(os.path.join(ROOT, "data", "predraft-te.json"), os.path.join(tmp, "data", "predraft-te.json"))
+    r3 = snap(f"{cls}-05-17")
+    post = [f for f in os.listdir(sd) if f.startswith(f"class-{cls}-") and f not in pre]
+    if post and r3.returncode == 0:
+        d = json.load(open(os.path.join(sd, post[0]))); ix = {k: i for i, k in enumerate(d["fields"])}
+        rf = d.get("rank_from") or {}
+        blank = [x[0] for x in d["rows"] if x[ix["consensus_rank"]] is None and pre_doc and (SB.norm(x[0]), x[1]) in {(SB.norm(y[0]), y[1]) for y in pre_doc["rows"] if y[pre_doc["fields"].index("consensus_rank")] is not None}]
+        ok(f"one model not regraded (TE): TE ranks from the model file, the others from the snapshot, none blank ({rf})", rf.get("TE") == "model files" and all(rf.get(p, "").startswith("snapshot") for p in ("WR", "RB", "QB")) and not blank, ", ".join(blank[:5]))
+    else:
+        ok("a snapshot with one model not regraded", False, (r3.stdout + r3.stderr)[-300:])
+finally:
+    shutil.rmtree(tmp, ignore_errors=True)
+
 # ---------------------------------------------------------------- B. the draft-name alarm in check_data.py
 tmp = tempfile.mkdtemp(prefix="alarmcheck-")
 try:
@@ -119,10 +171,15 @@ try:
     nick = next((k for k, v in SB.ALIAS.items() if any(SB.norm(p["n"]) == v for p in hand[60:])), None)
     if nick:
         picks[f"{nick}|{next(p['pos'] for p in hand[60:] if SB.norm(p['n']) == SB.ALIAS[nick])}"] = {"pick": 61, "rd": 2}
-    rest = [p for p in hand[60:] if SB.norm(p["n"]) not in SB.ALIAS.values() and len(p["n"].split()) == 2]
+    # (Dec 14, Gemini) only prospects whose last name no other unpicked prospect at his position shares, so a made-up
+    # name can only look like him
+    same = lambda p: [q for q in hand[60:] if q["pos"] == p["pos"] and SB.norm(q["n"]).split()[-1:] == SB.norm(p["n"]).split()[-1:]]
+    rest = [p for p in hand[60:] if SB.norm(p["n"]) not in SB.ALIAS.values() and len(p["n"].split()) == 2 and len(same(p)) == 1]
     t1, t2 = rest[0], rest[1]   # two listed prospects nobody picked: a first-name form of one, an unaliased nickname of the other
     form = f"{t1['n'].split()[0][0].lower()}x {SB.norm(t1['n']).split()[-1]}|{t1['pos']}"
     other = f"zed {SB.norm(t2['n']).split()[-1]}|{t2['pos']}" if not SB.norm(t2["n"]).startswith("z") else f"quill {SB.norm(t2['n']).split()[-1]}|{t2['pos']}"
+    src_cd = open(os.path.join(ROOT, "tests", "site", "check_data.py")).read()
+    ok("check_data.py has the NOT_SAME line this test swaps", re.search(r"^NOT_SAME = ", src_cd, re.M))   # (Dec 14, Gemini) else the swap below does nothing
     run = lambda extra, not_same="set()": (json.dump({"season": cls, "picks": {**picks, **extra}}, open(os.path.join(R, "draft_latest.json"), "w")),
         open(os.path.join(R, "tests", "site", "check_data.py"), "w").write(re.sub(r"^NOT_SAME = .*$", f"NOT_SAME = {not_same}", open(os.path.join(ROOT, "tests", "site", "check_data.py")).read(), count=1, flags=re.M)),
         subprocess.run([sys.executable, "-I", os.path.join(R, "tests", "site", "check_data.py"), R], capture_output=True, text=True, env=dict(os.environ, SKIP_FRESH="1")))[-1]
