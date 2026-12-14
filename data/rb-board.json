@@ -1,26 +1,26 @@
 {
  "season": 2027,
- "updated": "2026-12-10",
- "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-10; RBs not on it are Pending in the Prospect Models (no odds until ranked)",
+ "updated": "2026-12-14",
+ "source": "bigboard.cc 2027 consensus big board, position pages (aggregates public analyst boards), 2026-12-14; RBs not on it are Pending in the Prospect Models (no odds until ranked)",
  "note": "rank = OVERALL consensus big-board rank (projected overall pick), never positional rank; null = not ranked, projected from his spot on this list. Add \"pin\": true to a player to hold his rank against the weekly board; everyone else follows it. Edit this file to re-grade the class; the prospect model workflow picks it up the same day.",
  "players": [
   {
    "name": "Jadan Baugh",
-   "rank": 15,
+   "rank": 14,
    "rank_src": "consensus",
    "posrank": 1
   },
   {
    "name": "J'Koby Williams",
-   "rank": 191,
+   "rank": 193,
    "rank_src": "consensus",
-   "posrank": 18
+   "posrank": 17
   },
   {
    "name": "Wayshawn Parker",
-   "rank": 102,
+   "rank": 89,
    "rank_src": "consensus",
-   "posrank": 7
+   "posrank": 4
   },
   {
    "name": "Ahmad Hardy",
@@ -30,7 +30,7 @@
   },
   {
    "name": "Kewan Lacy",
-   "rank": 57,
+   "rank": 54,
    "rank_src": "consensus",
    "posrank": 2
   },
@@ -40,15 +40,15 @@
   },
   {
    "name": "Dylan Riley",
-   "rank": 150,
+   "rank": 144,
    "rank_src": "consensus",
-   "posrank": 12
+   "posrank": 10
   },
   {
    "name": "Antwan Raymond",
-   "rank": 148,
+   "rank": 172,
    "rank_src": "consensus",
-   "posrank": 11
+   "posrank": 14
   },
   {
    "name": "Turbo Richard",
@@ -56,9 +56,9 @@
   },
   {
    "name": "Isaac Brown",
-   "rank": 101,
+   "rank": 108,
    "rank_src": "consensus",
-   "posrank": 6
+   "posrank": 7
   },
   {
    "name": "Cameron Dickey",
@@ -78,7 +78,7 @@
   },
   {
    "name": "Cam Cook",
-   "rank": 203,
+   "rank": 244,
    "rank_src": "consensus",
    "posrank": 19
   },
@@ -90,13 +90,13 @@
    "name": "DeSean Bishop",
    "rank": 151,
    "rank_src": "consensus",
-   "posrank": 13
+   "posrank": 11
   },
   {
    "name": "Wayne Knight",
-   "rank": 177,
+   "rank": 220,
    "rank_src": "consensus",
-   "posrank": 16
+   "posrank": 18
   },
   {
    "name": "Rodney Fields Jr",
@@ -104,7 +104,7 @@
   },
   {
    "name": "Mark Fletcher Jr",
-   "rank": 127,
+   "rank": 130,
    "rank_src": "consensus",
    "posrank": 8
   },
@@ -114,27 +114,27 @@
   },
   {
    "name": "Nate Frazier",
-   "rank": 99,
+   "rank": 98,
    "rank_src": "consensus",
    "posrank": 5
   },
   {
    "name": "Justice Haynes",
-   "rank": 139,
+   "rank": 137,
    "rank_src": "consensus",
    "posrank": 9
   },
   {
    "name": "LJ Martin",
-   "rank": 89,
+   "rank": 102,
    "rank_src": "consensus",
-   "posrank": 4
+   "posrank": 6
   },
   {
    "name": "Jamal Roberts",
-   "rank": 183,
+   "rank": 189,
    "rank_src": "consensus",
-   "posrank": 17
+   "posrank": 16
   },
   {
    "name": "Adam Mohammed",
@@ -154,9 +154,9 @@
   },
   {
    "name": "Daylan Smothers",
-   "rank": 173,
+   "rank": 170,
    "rank_src": "consensus",
-   "posrank": 15
+   "posrank": 13
   },
   {
    "name": "Kendrick Raphael",
@@ -264,9 +264,9 @@
   },
   {
    "name": "Raleek Brown",
-   "rank": 141,
+   "rank": 157,
    "rank_src": "consensus",
-   "posrank": 10
+   "posrank": 12
   },
   {
    "name": "Tre Wisner",
@@ -282,9 +282,9 @@
   },
   {
    "name": "Keyjuan Brown",
-   "rank": 154,
+   "rank": 181,
    "rank_src": "consensus",
-   "posrank": 14
+   "posrank": 15
   },
   {
    "name": "Malachi Hosley",
