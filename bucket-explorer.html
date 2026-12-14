@@ -863,6 +863,7 @@
         const y2 = y && y.now != null ? `<div class="rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs ${y.thin ? 'opacity-70' : ''}">
             <b class="text-slate-900 dark:text-white">Year 2–3 odds:</b> <b class="text-emerald-700 dark:text-emerald-300">${Math.round(y.now)}%</b> chance of a ${Y2C.data.pos[p.pos].mark}+ PPG season in Year 2 or 3${y.now12 != null ? ` · ${Y2C.data.pos[p.pos].starter}+ ${Math.round(y.now12)}%` : ''}${y.proj != null ? ` · projected ${y.proj.toFixed(1)} PPG` : ''}${y.tier && !y.thin ? ` · tier ${esc(y.tier)}` : ''}
             <span class="text-slate-500 dark:text-slate-400"> · ${y.gp} of ${y.k} rookie games${y.ppg != null ? `, ${y.ppg.toFixed(1)} PPG` : ''}${y.thin ? ' · thin: 5 or fewer games' : ''}</span></div>` : '';
+        // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
         el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-2">
             <h3 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-700 dark:text-slate-200">Model odds <span class="ml-1 normal-case tracking-normal text-[11px] font-bold px-1.5 py-0.5 rounded ${WRM_CLS[r.tier] || ''}">${esc(r.tier)}</span></h3>
             <span class="text-xs font-bold text-slate-600 dark:text-slate-400">Tier n = ${ts.n}${ts.n < 15 ? ' (small)' : ''}${car != null ? ` · his record: ${car}× ${C.head}+` : ''}</span></div>
@@ -1697,6 +1698,7 @@
       tiers.forEach(s => {
         const rk = s.rook.map(([y, n]) => `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold" title="Listed in the tier, not counted in its rates">${n} in '${String(y).slice(2)}</span>`).join('');
         const found = hitsOf[s.tier] || [];
+        // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
         h += `<tr class="border-t-2 border-slate-200 dark:border-slate-700">
           <td class="px-2 py-1.5 sticky left-0 bg-white dark:bg-slate-900 z-10 min-w-[8rem] sm:whitespace-nowrap">
             <div class="flex items-center gap-2 leading-tight"><button type="button" data-wrm-tier="${esc(s.tier)}" class="font-bold text-left hover:underline cursor-pointer inline-flex items-center gap-1.5" title="Every player in this tier"><span class="inline-block w-2.5 h-2.5 rounded-full shrink-0 ${WRM_DOT[s.tier] || 'bg-slate-400'}" aria-hidden="true"></span>${esc(s.tier)}</button>${s.n ? (() => { const h = 100 * s.rates[1], st = 100 * (s.rates[0] - s.rates[1]), bu = 100 - h - st; return `<span class="w-16 sm:w-24 h-2.5 rounded bg-slate-200 dark:bg-slate-800 overflow-hidden flex shrink-0" title="Hit (a ${m1}+ season) ${pctTxt(h)} · Starter only (${m0}+) ${pctTxt(st)} · Bust ${pctTxt(bu)}" aria-label="Hit ${h.toFixed(0)}%, starter ${st.toFixed(0)}%, bust ${bu.toFixed(0)}%"><span class="block h-full bg-emerald-500" style="width:${h}%"></span><span class="block h-full bg-amber-400" style="width:${st}%"></span><span class="block h-full bg-rose-500" style="width:${bu}%"></span></span>`; })() : ''}</div>

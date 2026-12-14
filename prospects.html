@@ -390,6 +390,7 @@
       const host = document.getElementById('tierTbl'); if (!Object.keys(PM).length) { host.innerHTML = '<div class="text-xs text-slate-500 dark:text-slate-400">Loading the Prospect Models\u2026</div>'; return; }
       // Same shape as the Profile Buckets matrix: hit rates at each mark, best 2 seasons (patch 110: no repeat column).
       const sticky = 'sticky left-0 bg-white dark:bg-slate-900 z-10';
+      // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
       const cell = (v, n) => v == null ? '<td class="px-1.5 sm:px-2 py-1.5 text-right text-slate-500 dark:text-slate-400">\u2014</td>'
         : `<td class="px-1.5 sm:px-2 py-1.5 text-right tabular-nums ${n < 15 ? 'opacity-60' : ''}" style="background:${heat(v)};color:#0f172a">${Math.round(v * 100)}%</td>`;
       const grpTh = (t, n, cls) => `<th colspan="${n}" class="px-2 pt-2 pb-1 text-center text-[10px] font-extrabold uppercase tracking-wider border-l border-slate-200 dark:border-slate-700 ${cls}">${t}</th>`;
@@ -413,6 +414,7 @@
           const b2set = set.filter(r => r.b2s != null);
           const hits = at(M.indexOf(P.head), 1), now = D.pros.filter(x => x.pos === pos && x.mtier === t.name).length;
           const pHit = n ? 100 * sh(hits) : 0, pStart = n ? 100 * (sh(at(M.indexOf(lo), 1)) - sh(hits)) : 0;
+          // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
           h += `<tr class="border-t-2 border-slate-200 dark:border-slate-700">
             <td class="px-2 py-1.5 ${sticky} min-w-[9rem] sm:whitespace-nowrap">
               <div class="flex items-center gap-2 leading-tight"><span class="font-bold">${esc(t.name)}</span>${n ? `<span class="w-16 sm:w-24 h-2.5 rounded bg-rose-500 overflow-hidden inline-flex" title="${Math.round(pHit)}% reached ${P.head}+, ${Math.round(pStart)}% only ${lo}+, ${Math.max(0, 100 - Math.round(pHit) - Math.round(pStart))}% neither"><span style="width:${pHit}%" class="bg-emerald-500"></span><span style="width:${pStart}%" class="bg-amber-400"></span></span>` : ''}</div>
@@ -463,6 +465,7 @@
         const P = PM[pos], M = P.marks, k = st.mk[pos] != null ? st.mk[pos] : Math.max(0, M.indexOf(P.head));
         const rows = P.tiers.map(t => { const set = P.hist.filter(r => r.tier === t.name), n = set.length, c = r => r.sc6 || [];
           const v = n ? set.filter(r => (c(r)[k] || 0) >= 1).length / n : null, hit = set.filter(r => (c(r)[M.indexOf(P.head)] || 0) >= 1);
+          // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
           const now = D.pros.filter(x => x.pos === pos && x.mtier === t.name).length;
           return `<div class="${card} px-3 py-2.5 flex items-center justify-between gap-2"><div class="min-w-0">
             <div class="flex items-center gap-1.5 flex-wrap">${tierPill(t.name)}<span class="text-[11px] text-slate-500 dark:text-slate-400">${t.max >= 100 ? '≥' + t.min + '%' : (t.min === 0 ? '<' + t.max + '%' : t.min + '–' + t.max + '%')} · n=${n}</span>${n && n < 15 ? '<span class="text-[10px] px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">small sample</span>' : ''}</div>

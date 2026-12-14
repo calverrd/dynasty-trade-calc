@@ -1941,6 +1941,7 @@
       if (!t || !t.n) return null;
       const hit = t.hit / t.n * 100, st = t.starter / t.n * 100, bust = 100 - hit - st;
       const seg = (v, cls, ink, lbl) => v > 0 ? `<div class="${cls} h-full flex items-center justify-center overflow-hidden text-[10px] font-extrabold ${ink} whitespace-nowrap" style="width:${v}%" title="${lbl}: ${v.toFixed(1)}%">${v >= 9 ? v.toFixed(0) + '%' : ''}</div>` : '';
+      // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
       const own = r.odds != null ? ` · his odds ${Math.floor(r.odds)}%` : '';
       return `<button type="button" data-openmodel="${esc(p.pos)}|${esc(r.tier)}" class="mt-2 w-full text-left cursor-pointer group" title="Open the ${esc(r.tier)} tier of the ${esc(p.pos)} model on the Profile Buckets tab">
           <div class="w-full h-5 rounded-full overflow-hidden flex bg-slate-200 dark:bg-slate-800">${seg(hit, 'bg-emerald-500', 'text-slate-950', `Hit (${M.head}+ PPG)`)}${seg(st, 'bg-amber-400', 'text-slate-950', `Starter only (${M.low}–${M.head} PPG)`)}${seg(bust, 'bg-rose-500', 'text-white', 'Bust')}</div>
@@ -4236,6 +4237,7 @@
     function pmnTrackLine(p, y, now) {
       const T = Y2IDX.track && Y2IDX.track[p.pos]; if (!T || now == null || (y && y.thin)) return '';   // (Dec 9 audit) the groups are 6+ game rookies
       const g = T.G.find(x => now >= x.lo && now < x.hi); if (!g || !g.n || g.hit == null) return '';
+      // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
       const rng = g.hi >= 101 ? `${g.lo}%+` : g.lo === 0 ? `under ${g.hi}%` : `${g.lo}–${g.hi}%`;
       return `<div class="pmn-tile px-3 py-2 text-[11.5px] leading-snug"><span class="font-bold">Track record:</span> past ${p.pos}s whose odds ended their rookie year ${y && !y.fin ? 'where his stand now, ' : ''}at ${rng} had a ${T.mark}+ season in Year 2 or 3 <strong class="pmn-mono">${Math.round(g.hit)}%</strong> of the time (${Math.round(g.hit * g.n / 100)} of ${g.n}${g.n < 15 ? ', a small sample' : ''}, ${T.classes ? `${T.classes[0]}–${T.classes[1]} classes` : 'past classes'}).</div>`;
     }
@@ -4405,6 +4407,7 @@
       const marks = MODEL_MARKS[p.pos] || [], hi = Math.max(1, marks.indexOf(M.head));
       const cell = (lb, v, h) => `<div class="rounded-lg py-1.5 px-0.5 ${h ? 'pmn-head' : ''} ${v == null ? 'pmn-tile' : ''}"${pmnHeat(v)}><div class="text-[9.5px] ${h ? 'font-extrabold' : 'font-semibold opacity-80'}">${lb}+</div><div class="text-[11px] font-extrabold mt-0.5">${pmnPct1(v)}</div></div>`;
       const up = Object.keys(S.rook).sort().map(y => `${S.rook[y]} in '${String(y).slice(2)}`).join(' · ');
+      // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
       const ov = p.pros && p.pros.hit != null ? p.pros.hit : null;
       const his = ov != null ? `his odds ${Math.floor(ov)}% to hit ${M.head}+` : r.odds != null ? `his odds ${Math.floor(r.odds)}% to hit ${M.head}+` : 'his odds: pending a big-board rank';
       return `<div class="pmn-panel p-3.5 space-y-2.5">
@@ -10208,6 +10211,7 @@
       const barRow = (lbl, cls, lo, hi, n, over, key, subRow) => {
         const h = over[iHit], s0 = iSt >= 0 ? over[iSt] : h; if (h == null || !n) return '';
         const g = Math.round(h), y = Math.max(0, Math.round(s0) - g), r = Math.max(0, 100 - g - y);
+        // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
         const inR = h >= lo && h < (hi >= 100 ? 101 : hi), rng = hi >= 100 ? `${lo}%+` : lo === 0 ? `under ${hi}%` : `${lo}–${hi}%`;
         const seg = (w, c, t) => (w ? `<i class="flex items-center justify-center not-italic text-[10px] font-extrabold ${c}" style="width:${w}%">${w >= 12 ? t : ''}</i>` : '');
         return `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] p-2.5 space-y-1.5 cursor-pointer hover:border-[#2563eb]" data-y2tier="${key}" data-y2lbl="${lbl} ${hi >= 100 ? lo + '%+' : lo + '–' + hi + '%'}" title="Tap for the players">
