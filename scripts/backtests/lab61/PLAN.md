@@ -125,3 +125,39 @@ even weeks 4/6/8/10, three grid moves can't change a label in a league without m
 - **Also reported (pooled):** whether Sleeper's matchup rosters include IR and taxi players. The page's dynasty
   lineup path counts every rostered player, as the runner does; the count shows whether a matchup roster is that
   same set.
+
+## R43 logging spec (filed Sun Dec 13 2026 6:55PM CT, before any trade is logged)
+The R43 section above calls for a weekly record of the card's call on every real trade in the owner's leagues, graded
+at 6 and 12 months. This is how that record is made. It changes nothing on the page. The only page change is that the
+card's dry mode, which the Trade Finder uses, now also returns the Market and This season reads (`val`, `nowP`).
+That change was checked against the version before it on 30 calculator states at 1280 and 390: page text and pixels
+identical.
+
+- **Where:** `scripts/log/card_log.mjs`, called by the weekly prediction log (`page_log.mjs`, `pred-log.yml`) for each
+  built-in league after the page has loaded it. Records go in that week's `data/pred-log/<date>.json` under each
+  league's `cards`.
+- **Which trades:** every completed two-team trade in the league's last 8 days. The runs are weekly; one day of overlap
+  covers a late run, and the grader drops repeats by trade code. Trades with 3+ teams, with an asset the page doesn't
+  value (a drafted pick, a retired player), or with a team the page can't find are counted and skipped.
+- **How the card is read:** exactly as the page reads it when a past trade is opened in the calculator from the trade
+  history. Side A is the first team and sends what the second team received; the call comes from the page's own
+  `renderTradeTake` in dry mode, as the Trade Finder's `ideaCard` gets it.
+  - **Before the call:** the two teams' rosters and the page's ownership map are put back as they were before the trade
+    (each team's players minus what it received, plus what it sent), so the card reads both teams' timelines,
+    lineups and fit as when the trade was offered.
+  - **After the call:** everything is restored exactly; the self-test checks this.
+  - **Values:** those of the logging day, within 8 days of the trade. The page has no older values.
+- **Each record:**
+  - **The trade:** the trade log's one-way code (the same hash, so it joins `data/trades`; the Sleeper transaction id
+    is never written) and its time.
+  - **For each side:** what it received (Sleeper player ids and picks as season.round), with each asset's KTC,
+    FantasyCalc and Blend values that day.
+  - **The card, for each side:** the call; the score and the score before any cap; the team type it used; the points
+    by category (value, sources, this season, 2-year value, fit, aging, roster, rookie, picks, depth, 30-day move); and
+    the four reads (Market %, Hold %, This season %, Hit = expected hits received minus sent).
+  - **Settings:** the league's format is already in each league's entry. The value source, blend weight and fair
+    range in force are logged per league.
+- **Not written:** league ids or names, team names, usernames, roster numbers, which side is the owner's, the card's
+  text lines (they name teams and players), or Sleeper's transaction id.
+- **Grading (unchanged from R43 above):** at 6 and 12 months, against what each side's received assets' values did
+  (the same source's values then); first grade June 2027; the pass rule as filed.
