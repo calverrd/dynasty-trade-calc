@@ -590,6 +590,31 @@ different filter, and it silently looks like a worse model rather than a wrong t
     data/predraft-*.json (today only career sc6 counts): the builders export a season-by-season 8+ game PPG list from
     nflverse. Plan filed with the real clock before the run (CLAUDE.md rules 2 and 5: every class the data supports,
     window and counts printed). Until then the pages show "N of M in '24-'25 already hit" beside each rate, not in it.
+  - J21. QB: where to place our bets (filed Dec 14; owner: "Finding out how to differentiate where to place our bets at
+    QB should be one of the biggest things we focus on." A top January item, with P-04 and R30).
+    - Finding (scripts/backtests/qb_tiers/qb_tiers.py and its _out.txt; 150 QBs, classes 2011-2023, held-out odds,
+      file at 80a5551): Blue Chip and Cornerstone hit 20+ in Years 1-3 at the same rate (7 of 10, 12 of 17) and differ
+      only on the 16+ floor (10 of 10, 13 of 17). Moving the line doesn't separate them; the model barely ranks its own
+      top group (AUC 0.612 for 20+ inside the 27 QBs at 40%+, against 0.868 over all 150).
+    - What separates them so far (same file, not yet a test): not the pick (median #2 for the 19 hits, #3 for the 8
+      misses), but rushing share (median 24.6% against 15.4%). The model has rushing share already; among top picks its
+      effect may be larger than the one pooled slope gives (a pick x rushing term, or a pick effect that flattens near
+      the top). Cornerstone's hits are the rushers drafted 7-32 (Mahomes, Allen, Jackson, Watson, Fields) and the pocket
+      #1s (Goff, Luck); Blue Chip's misses are Bryce Young, Anthony Richardson and Jameis Winston.
+    - Plan, written and filed before any run (CLAUDE.md rules 2, 5 and 6; Gemini reviews it first). Targets: the Years
+      1-3 20+ event and the 16+ floor. Every class the data supports (2011-2023 today: 13 classes, 150 QBs; 2024 joins
+      when its Year 3 finishes). Each class held out. Score: held-out log loss gained over today's odds, and the
+      top-group AUC (0.612 today), each with 90% ranges from class resamples, and each candidate against a
+      shuffled-input noise floor. Candidates named before the run: (a) pick x rushing share; (b) the best-season
+      rushing version (untested, the Dec 12 denominator note); (c) passing efficiency (yards per attempt, TD and INT
+      rates) from the same ESPN college box scores qb_model.py already reads; (d) age at draft and early declare;
+      (e) college experience (6+ game seasons). All free and built in Actions.
+    - Then the tiers (R30): write down what Blue Chip should mean at QB (a higher 20+ rate, or the floor it shows
+      today), and set the lines from that, the R16 way. R50 (the QB type cuts) uses the same rushing share, so it runs
+      in the same window.
+    - Where I'd look hardest: 27 QBs at the top, so the cut variants and the rushing split above are hypotheses graded
+      on the players that suggested them; missing rushing shares are filled with the fold median (Wentz and Lance, both
+      in Cornerstone); the 2023 class's Year 3 only just finished.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

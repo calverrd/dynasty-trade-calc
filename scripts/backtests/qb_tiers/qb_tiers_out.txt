@@ -1,0 +1,68 @@
+SNAPSHOT data/predraft-qb.json at 80a5551 2026-12-14 (qb-v1 2026-12-14), last finished season 2025
+POPULATION prospects.html m.hist: 150 QBs, classes 2011-2023 (13 classes)
+ODDS ph (20+ in Years 1-3) and p2 (16+), held out by class.  TARGETS up / safe = 20+ / 16+ in Years 1-3; career = sc6; best-2 = b2s (classes through 2023)
+
+1. TIER TRACK RECORDS (the page's matrix, plus the mean odds each tier was given)
+tier          n   odds | career   12   16   20   22   24   26 | Years 1-3 20+ / 16+ | best-2   12   16   20   22   24   26
+Blue Chip    10  78.4% | career  100  100   80   70   40   40 |        70% / 100%  | best-2   90   90   50   30   30    0
+Cornerstone  17  55.7% | career   94   76   76   59   41   35 |        71% /  76%  | best-2   82   76   53   47   35   12
+Contributor  17  28.6% | career   71   41   29   18   18   12 |        24% /  35%  | best-2   41   29   12   12   12    6
+Upside       26  14.3% | career   58   42   23   15    4    0 |        12% /  15%  | best-2   27   12   12    0    0    0
+Longshot     80   5.3% | career   15    9    6    5    4    1 |         5% /   6%  | best-2    9    5    5    0    0    0
+
+2. BLUE CHIP AGAINST CORNERSTONE
+   20+ in Years 1-3: Blue Chip 7/10 (95% 40-89%), Cornerstone 12/17 (47-87%); full-sample point difference -0.6 pts; Fisher exact p = 1.000; hits the odds expected: 7.8 and 9.5
+   16+ in Years 1-3: Blue Chip 10/10 (95% 72-100%), Cornerstone 13/17 (53-90%); full-sample point difference +23.5 pts; Fisher exact p = 0.264; hits the odds expected: 8.8 and 12.1
+   bootstrap (5,000 player resamples within each tier, seed 7), 20+ difference: bootstrap mean -0.6 pts, 95% -38 to +35; Blue Chip ahead in 48% of resamples
+
+3. RANKING INSIDE THE TOP GROUP (odds 40%+, n = 27) against the whole population (diagnostic only; the pinned scorecard is NOTES section 6)
+   AUC of ph for 20+ in Years 1-3: top group 0.612 (19 hits, 8 misses); all 150: 0.868 (30, 120)
+   AUC of ph for 16+ in Years 1-3: top group 0.777 (23 hits, 4 misses); all 150: 0.876 (38, 112)
+   hit 20+    n=19: median pick 2, median rushing share 24.6% (1 missing)
+   missed 20+ n= 8: median pick 3, median rushing share 15.4% (1 missing)
+
+4. CUT VARIANTS for the Blue Chip line, inside the top group (graded on the same 27: hypotheses, not results)
+   55%: above  15/20  75% | below    4/7  57% | 16+ above  18/20  90% below    5/7  71% | moved vs 70: 10
+   60%: above  11/15  73% | below   8/12  67% | 16+ above  14/15  93% below   9/12  75% | moved vs 70: 5
+   65%: above   9/13  69% | below  10/14  71% | 16+ above  12/13  92% below  11/14  79% | moved vs 70: 3
+   70%: above   7/10  70% | below  12/17  71% | 16+ above  10/10 100% below  13/17  76% | moved vs 70: 0
+   75%: above    6/7  86% | below  13/20  65% | 16+ above    7/7 100% below  16/20  80% | moved vs 70: 3
+   80%: above    2/2 100% | below  17/25  68% | 16+ above    2/2 100% below  21/25  84% | moved vs 70: 8
+
+5. ODDS AGAINST OUTCOMES, whole population (ph bins -> 20+ in Years 1-3)
+    0-10%: n= 80  mean odds   5.3%  actual   5.0%
+   10-20%: n= 26  mean odds  14.3%  actual  11.5%
+   20-40%: n= 17  mean odds  28.6%  actual  23.5%
+   40-55%: n=  7  mean odds  48.9%  actual  57.1%
+   55-70%: n= 10  mean odds  60.5%  actual  80.0%
+   70-80%: n=  8  mean odds  75.6%  actual  62.5%
+   80-100%: n=  2  mean odds  89.6%  actual 100.0%
+
+6. THE TOP GROUP, PLAYER BY PLAYER (tier, odds, pick, rushing share, 20+ / 16+ in Years 1-3, career 20+ seasons, best-2)
+   Blue Chip   Cam Newton            2011   92.5%  pick   1  rush  39.1%  1 / 1  7  24.2
+   Blue Chip   Kyler Murray          2019   86.7%  pick   1  rush  31.0%  1 / 1  5  25.9
+   Blue Chip   Trevor Lawrence       2021   79.8%  pick   1  rush  17.4%  1 / 1  2  19.7
+   Blue Chip   Marcus Mariota        2015   77.0%  pick   2  rush  25.2%  1 / 1  2  20.8
+   Blue Chip   Joe Burrow            2020   76.4%  pick   1  rush  21.0%  1 / 1  4  25.1
+   Blue Chip   Bryce Young           2023   75.9%  pick   1  rush  12.4%  0 / 1  0  16.3
+   Blue Chip   Baker Mayfield        2018   75.0%  pick   1  rush  15.1%  1 / 1  2  19.9
+   Blue Chip   Robert Griffin III    2012   74.1%  pick   2  rush  25.7%  1 / 1  1  21.3
+   Blue Chip   Anthony Richardson    2023   74.1%  pick   4  rush  29.4%  0 / 1  0  8.2
+   Blue Chip   Jameis Winston        2015   72.2%  pick   1  rush   9.5%  0 / 1  2  19.7
+   Cornerstone Mitchell Trubisky     2017   68.6%  pick   2  rush  21.4%  1 / 1  1  19.0
+   Cornerstone Zach Wilson           2021   67.9%  pick   2  rush  15.4%  0 / 0  0  12.7
+   Cornerstone Jared Goff            2016   65.2%  pick   1  rush   7.4%  1 / 1  6  22.1
+   Cornerstone Andrew Luck           2012   60.6%  pick   1  rush   7.6%  1 / 1  5  24.1
+   Cornerstone Blake Bortles         2014   60.0%  pick   3  rush  18.3%  1 / 1  1  22.0
+   Cornerstone C.J. Stroud           2023   58.0%  pick   2  rush   7.3%  1 / 1  1  19.5
+   Cornerstone Carson Wentz          2016   57.9%  pick   2  rush   none  1 / 1  3  24.1
+   Cornerstone Patrick Mahomes       2017   55.8%  pick  10  rush  33.0%  1 / 1  8  28.3
+   Cornerstone Daniel Jones          2019   55.3%  pick   6  rush  24.6%  1 / 1  2  18.6
+   Cornerstone Trey Lance            2021   55.3%  pick   3  rush   none  0 / 0  0  0.0
+   Cornerstone Josh Allen            2018   53.2%  pick   7  rush  26.1%  1 / 1  7  25.0
+   Cornerstone Lamar Jackson         2018   52.1%  pick  32  rush  51.9%  1 / 1  6  29.1
+   Cornerstone Sam Darnold           2018   50.8%  pick   3  rush   8.7%  0 / 1  1  16.5
+   Cornerstone Jake Locker           2011   50.0%  pick   8  rush  21.9%  0 / 0  0  6.9
+   Cornerstone Justin Fields         2021   46.0%  pick  11  rush  23.6%  1 / 1  2  21.1
+   Cornerstone Johnny Manziel        2014   45.2%  pick  22  rush  33.0%  0 / 0  0  6.1
+   Cornerstone Deshaun Watson        2017   45.1%  pick  12  rush  27.0%  1 / 1  3  24.4
