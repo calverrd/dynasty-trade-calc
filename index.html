@@ -4442,7 +4442,7 @@
       WR: { w: [['lr', 2], ['bsp', 1], ['bo', 1], ['ed', 0.5], ['wt', 0.75], ['ht', 0.5]], v: r => ({ lr: r.rk ? Math.log(r.rk + 2) : null, bsp: r.bsp, bo: r.bo, ed: r.ed, wt: r.wt, ht: r.ht }), label: 'WR draft slot, Breakout Score, breakout age, early declare, size' },
       RB: { w: [['lp', 2], ['rs', 1], ['wt', 0.75], ['ht', 0.5]], v: r => ({ lp: PMN_LP(r.ep || r.pk), rs: r.rs, wt: r.wt, ht: r.ht }), label: 'draft pick, reception share, size' },
       TE: { w: [['lp', 2], ['wt', 1], ['ms', 1], ['ht', 0.5]], v: r => ({ lp: PMN_LP(r.ep || r.pk), wt: r.wt, ms: r.ms, ht: r.ht }), label: 'draft pick, weight, receiving-yard share, height' },
-      QB: { w: [['lp', 2], ['cs', 1.5], ['wt', 0.5], ['ht', 0.5]], v: r => ({ lp: PMN_LP(r.ep || r.pk), cs: r.cs, wt: r.wt, ht: r.ht }), label: 'draft pick, rushing-yard share, size' },
+      QB: { w: [['lp', 2], ['cs', 1.5], ['wt', 0.5], ['ht', 0.5]], v: r => ({ lp: PMN_LP(r.ep || r.pk), cs: r.cs, wt: r.wt, ht: r.ht }), label: 'draft pick, rushing-yard share' }   // no size: ht / wt are null on every QB row (Dec 15, as bucket-explorer.html),
     };
     function pmnStatComps(pos, M, r, k = 3) {
       const CF = PMN_CF[pos]; if (!CF || !M || !M.rows) return [];
