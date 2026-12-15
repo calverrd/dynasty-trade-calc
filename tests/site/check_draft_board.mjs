@@ -13,6 +13,8 @@
 //   6. the three sorts order Best available by their own rule; ghost picks fill every open slot by market rank; no NaN;
 //      a ghost cell shows the ghost's own odds on his line and the pick's history on the bar, labeled with its picks
 //      (Drew Mestemaker's ghost at 1.04 read "83%", picks 1-4's hit rate, against his own 39%)
+//      6b. the next-pick panel's tier runout chips: TE / QB say Cornerstone-or-better (no Contributor tier), WR / RB
+//      Contributor-or-better, each with the pool's own count (Dec 14, Gemini QB4-C1)
 //   7. a live league draft (made up): picked players leave Best available, also one Sleeper names by his nickname
 //      (Hollywood Smothers = Daylan Smothers on the list), with no second entry for him; replay to pick 1 puts the rest
 //      back; ghost picks skip the made picks
@@ -208,6 +210,20 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
   ok(`ghost cells: each shows the ghost's own odds on his line, the pick's hit-rate bar at full width and its label below it, inside the cell (${mest ? `${mest.name} at #${mest.no}: his ${mest.gh}, bar "${mest.pk}"` : 'no Mestemaker cell'})`,
     gc.length > 20 && gc.every(cellOk), JSON.stringify(gc.filter(x => !cellOk(x)).slice(0, 3)));
   ok('ghost cells negative control: on some cells the two numbers differ (the case the labels are for)', gc.some(x => x.want && !x.want.endsWith(': ' + x.hit + '%')), JSON.stringify(gc.slice(0, 2)));
+
+  // 6b. (Dec 14, Gemini QB4-C1) the next-pick panel's tier runout chips name the lowest tier they count: TEs and QBs have
+  // no Contributor tier, so theirs say Cornerstone-or-better; each chip's count = the class's players at that position in
+  // the top tiers (tierIx 0-2), read from the page's own pool
+  const run = await FJ(`(() => { render(); const PL = pool(model()), chips = [...document.querySelectorAll('#nextpick span.inline-flex')].map(s => s.textContent.trim());
+    const cnt = {}; ['QB', 'RB', 'WR', 'TE'].forEach(pos => { cnt[pos] = PL.avail.filter(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2).length; });
+    const qbTiers = [...new Set(PL.avail.filter(e => e.pos === 'QB' && !e.vet && tierIx(e.tier) <= 2).map(e => e.tier))];
+    return { chips, cnt, qbTiers, note: (document.getElementById('nextpick') || {}).innerText || '' }; })()`);
+  const lbl = pos => (['TE', 'QB'].includes(pos) ? 'Cornerstone' : 'Contributor');
+  const chipBad = run.chips.filter(c => { const m = /^(QB|RB|WR|TE): (\d+) (\w+)-or-better left now|^(QB|RB|WR|TE): (\w+)-or-better all gone/.exec(c);
+    if (!m) return true; const pos = m[1] || m[4], word = m[3] || m[5]; return word !== lbl(pos) || (m[2] && +m[2] !== run.cnt[pos]); });
+  const qbChip = run.chips.find(c => c.startsWith('QB:'));
+  ok(`tier runout chips: TE / QB say Cornerstone-or-better, WR / RB Contributor-or-better, each with the pool's own count (${run.chips.map(c => c.split(' left')[0].split(' all')[0]).join(' · ') || 'no chips'})`,
+    !!qbChip && !chipBad.length && run.qbTiers.every(t => ['Blue Chip', 'Cornerstone'].includes(t)), JSON.stringify({ chipBad, cnt: run.cnt, qbTiers: run.qbTiers }));
 
   // 7. a live league draft
   MODE.draft = true;

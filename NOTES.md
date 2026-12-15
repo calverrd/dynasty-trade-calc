@@ -663,6 +663,15 @@ different filter, and it silently looks like a worse model rather than a wrong t
       Buckets' QB blurb, the Draft Board note. New checks: check_data "tiers vs odds" (the QB and TE tiers, each row's
       tier from its odds, rookie-y2's pd / ptier = the pre-draft files, planted errors caught), check_chart's young BUY
       pre-draft check. On the file (settled, 2011-2023): 23 / 15 / 32 / 80 QBs, 17 / 6 / 3 / 4 hit 20+ in Years 1-3.
+    - Gemini's confirmation pass (Dec 14, on 39fcaac and be3c345): nothing wrong in the change. Fixed after it: QB4-C1, the
+      Draft Board's runout chip names the tier it counts (TE / QB Cornerstone-or-better), with a check_draft_board check
+      that fails on the old text; QB4-C2, check_chart's gate test now injects a young Cornerstone QB priced on his future
+      (Ty Simpson, redraft value cut to 1): no BUY with the QB rule, a BUY without it, and it fails with the old hand-written
+      check put back. Ask A: qb_model.py logs each live college file's fetch time and size (JJ Kohl's rushing share came
+      out 13.8 on GitHub and 13.5 here on the same day; not reproduced from here, and he has no odds). Ask B, the at-a-cut
+      rule (Jake Locker 49.96 stored 50.0, in Cornerstone, shown "50%"; six rows in all): Gemini agrees with option 1, round
+      to one decimal and then tier in every builder; January, with R30. be3c345 also moved 8 QBs with no games this season
+      from `s2_thru` 14 to 13: the first Year 2-3 build since 7faea25's `league_weeks` fix (3447cfa, 14:40Z, ran before it).
   - J22. Profile Buckets Compare ranking (Gemini's confirmation pass, Dec 14; owner's call; labels only until then):
     D1, rank a TE at his 12+ hit odds (`now`), on one 12+ bar with WRs and RBs as the old comment meant (b09f236 labels
     his 10+ odds today); D2, rank Years 1-3 on the live hit odds (`y.now`, as youngOdds and the Rookies tab) instead of
@@ -810,17 +819,20 @@ different filter, and it silently looks like a worse model rather than a wrong t
   years is right), and its pass on the Value chart and Prospects (1e86992) found nothing new: every audited page is done.
   Still ahead: F14 (the after-the-draft audit before April) and the January items.
   Dec 14, later: the QB four-tier change (J21) touched Prospects, Profile Buckets, the Draft Board, the Rookies tab's
-  pre-draft tier and the strategy tags (Value chart, card): each needs Gemini's confirmation pass on that commit.
+  pre-draft tier and the strategy tags (Value chart, card). Gemini's confirmation pass on 39fcaac and be3c345 found
+  nothing wrong in them and two small things: QB4-C1 (the Draft Board's runout chip) and QB4-C2 (check_chart's gate test
+  couldn't fail), both fixed after be3c345. Every page is done again but the Draft Board, which needs a look at the
+  QB4-C1 fix.
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
   | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
-  | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
-  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
-  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
+  | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
+  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
+  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
-  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
-  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
+  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in the cleanup commit after be3c345; needs a confirmation pass on that fix | the QB4-C1 fix (Dec 14) |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta

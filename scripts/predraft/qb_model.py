@@ -22,7 +22,7 @@ Current class: data/qb-board.json (overall big-board rank -> projected pick; unr
 the QB list), then real picks from draft_latest.json after the draft.
 """
 import json, os, re, sys, urllib.request
-from datetime import date
+from datetime import date, datetime, timezone
 import numpy as np, pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -82,6 +82,21 @@ PBP = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download
 SACK_MIN = 2000          # a full FBS season has ~3,000+ sacks; fewer = play-by-play not marking them (use the fallback)
 
 
+LOGGED = set()
+
+
+def live_log(y, what, info):
+    """(Dec 14, Gemini's Ask A) a live college season's inputs (this year and last, the ones refetched once a cached copy is
+    over 6 days old): each file's fetch time and size, once per run, so two runs that disagree can be told apart from the log
+    (JJ Kohl's rushing share came out 13.8 on GitHub and 13.5 here on the same day)."""
+    if y < date.today().year - 1 or (y, what) in LOGGED:
+        return
+    LOGGED.add((y, what))
+    f = os.path.join(CACHE, f"{what}_{y}.csv")
+    when = datetime.fromtimestamp(os.path.getmtime(f), timezone.utc).strftime("%Y-%m-%d %H:%MZ") if os.path.exists(f) else "not cached"
+    print(f"  college {y} {what}: fetched {when}, {info}")
+
+
 def pbp_sacks(y):
     """ESPN play-by-play -> sacks per (game, passer): [game_id, athlete_id, sk, sky (yards, negative)], or None when the
     season's file is missing or doesn't mark sacks. Cached as a small CSV (the source file is ~0.5 GB)."""
@@ -111,6 +126,7 @@ def pbp_sacks(y):
         finally:
             if os.path.exists(big):
                 os.remove(big)
+    live_log(y, "sacks", f"{len(d)} rows, {int(d.sk.sum())} sacks")
     if d.sk.sum() < SACK_MIN:
         print(f"  play-by-play {y}: only {int(d.sk.sum())} sacks marked; sacks estimated")
         return None
@@ -133,6 +149,7 @@ def carry_share(pairs):
             except Exception as e:
                 print(f"  college {y}: not available ({e}); skipped")
                 continue
+            live_log(y, "player_box", f"{len(p)} rows"); live_log(y, "team_box", f"{len(tb)} rows")
             PB.append(p[p.category.isin(["passing", "rushing"])][["athlete_id", "athlete_name", "team_id", "game_id", "season", "completions/passingAttempts", "rushingAttempts", "rushingYards"]])
             TB.append(tb)
         if not PB:

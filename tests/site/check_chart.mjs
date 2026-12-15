@@ -10,7 +10,8 @@
 //      its own value says, each chip prints that source's number, band labels are in the source's terms, the "left out"
 //      count is right, and an empty FantasyCalc grid names the floor in FantasyCalc terms
 //   4. strategy tags: each tag's rule key fits its call; the chart's pills show the same calls with the rule's record and
-//      caveats; the young BUY's pre-draft tier check (QBs Blue Chip only, Dec 14); the tags rebuild when the prospect models change (injected: models taken away and put back); the
+//      caveats; the young BUY's pre-draft tier check (QBs Blue Chip only, Dec 14; injected: a young Cornerstone QB priced on his
+//      future is no BUY with the rule and a BUY without it); the tags rebuild when the prospect models change (injected: models taken away and put back); the
 //      Strategy menu's tooltip comes back after redraft values go missing and return (injected)
 //   5. a league switch: an owner choice the new league doesn't have goes back to All, and the chart isn't empty
 //   6. the player card's Career view, opened by its own tab and pill and redrawn by the page, with one season's file failing
@@ -204,10 +205,23 @@ const preG = await J(`(() => { const U = [['QB', 'Blue Chip', true], ['QB', 'Cor
   const keepQ = STRAT_PRE_TIERS.QB, sig = mm => [...mm].map(([id, t]) => id + t.c + t.r + (t.kr || '')).sort().join();
   const a0 = sig(m); delete STRAT_PRE_TIERS.QB; STRAT_MEMO.key = ''; const m1 = strategyTagMap();
   const opened = [...m1].filter(([id, t]) => { const t0 = m.get(id); return (t0 ? t0.r + (t0.kr || '') : '') !== t.r + (t.kr || ''); }).map(([id, t]) => (P.find(p => p.id === id) || {}).name + ' ' + t.r);
-  STRAT_PRE_TIERS.QB = keepQ; STRAT_MEMO.key = ''; const back = sig(strategyTagMap()) === a0;
-  return { opened, back, unit, txt: [stratPreTxt('QB'), stratPreTxt('WR')], via: via.length, wrong: wrong.map(x => x.p.name), qbCs: qbCs.map(x => [x.p.name, x.t ? x.t.r : '-', x.t ? x.t.kr || '' : '']) }; })()`);
+  STRAT_PRE_TIERS.QB = keepQ; STRAT_MEMO.key = '';
+  // (Dec 14, Gemini QB4-C2) today no pre-draft Cornerstone QB is priced as a BUY, so taking the rule away changes no tag and
+  // can't show the wiring. Injected: one young pre-draft QB at Cornerstone (Ty Simpson when he's one; else another young
+  // pre-draft QB, his tier set to Cornerstone for the test) with his redraft value cut to 1, so the dynasty-over-redraft
+  // gap is there. He must stay off the young BUY with the QB rule, and be a young BUY ('live') without it.
+  const cand = pre.filter(x => x.p.pos === 'QB' && Number(x.p.age) <= 26.5 && (V[x.p.id] || 0) >= 1500);   // 26.5: YOUNG.QB inside strategyTagMap (N85); 1,500: its value floor
+  const tgt = cand.find(x => x.y.L.m.r.tier === 'Cornerstone') || cand[0], inj = { who: tgt ? tgt.p.name : null };
+  if (tgt) { const r = tgt.y.L.m.r, keepT = r.tier, keepR = tgt.p.rdv; r.tier = 'Cornerstone'; tgt.p.rdv = 1;
+    STRAT_MEMO.key = ''; const tA = strategyTagMap().get(tgt.p.id) || {}; delete STRAT_PRE_TIERS.QB; STRAT_MEMO.key = ''; const tB = strategyTagMap().get(tgt.p.id) || {};
+    STRAT_PRE_TIERS.QB = keepQ; r.tier = keepT; tgt.p.rdv = keepR; STRAT_MEMO.key = '';
+    Object.assign(inj, { tier0: keepT, withRule: [tA.r, tA.kr || ''], without: [tB.r, tB.kr || ''] }); }
+  const back = sig(strategyTagMap()) === a0;
+  return { inj, opened, back, unit, txt: [stratPreTxt('QB'), stratPreTxt('WR')], via: via.length, wrong: wrong.map(x => x.p.name), qbCs: qbCs.map(x => [x.p.name, x.t ? x.t.r : '-', x.t ? x.t.kr || '' : '']) }; })()`);
 ok(`young BUY pre-draft check: QBs Blue Chip only, others Blue Chip / Cornerstone (${preG.via} live tags through it; pre-draft Cornerstone QBs: ${preG.qbCs.map(x => x[0]).join(', ') || 'none today'}; with the QB rule taken away: ${preG.opened.join(', ') || 'no tag changes'}; put back, the same tags)`,
   preG.back && !preG.unit.length && preG.txt[0] === 'Blue Chip' && preG.txt[1] === 'Blue Chip / Cornerstone' && !preG.wrong.length && preG.qbCs.every(x => !['live', 'rbuy_ir'].includes(x[2])), JSON.stringify(preG));
+ok(`injected: a young pre-draft Cornerstone QB priced on his future (${preG.inj.who || 'none found'}${preG.inj.tier0 && preG.inj.tier0 !== 'Cornerstone' ? `, his ${preG.inj.tier0} set to Cornerstone` : ''}, redraft value cut to 1) is not a young BUY with the QB rule (${(preG.inj.withRule || []).join(' ')}) and is one without it (${(preG.inj.without || []).join(' ')}); put back, the same tags`,
+  !!preG.inj.who && preG.inj.withRule[1] !== 'live' && preG.inj.without[0] === 'BUY' && preG.inj.without[1] === 'live' && preG.back, JSON.stringify(preG.inj));
 const tip = await J(`(() => { const ss = document.getElementById('chartStrat'), t0 = ss.dataset.tip0 || ss.title, keep = P.map(p => p.rdv);
   P.forEach(p => { p.rdv = 0; }); STRAT_MEMO.key = ''; renderChart(); const off = ss.title, dis = ss.disabled;
   P.forEach((p, i) => { p.rdv = keep[i]; }); STRAT_MEMO.key = ''; renderChart(); return { t0, off, dis, back: ss.title, on: !ss.disabled }; })()`);
