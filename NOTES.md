@@ -805,6 +805,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
        the same numbers with a stated reason) and say so on the page.
     6. Plan filed before the run, with the real clock; the result goes in N56 and closes R50. Owner's call on the
        outcome; labels only, so it doesn't wait for the odds' February window if the owner wants it sooner.
+    - **Run Dec 14 (evening; Gemini first, reproduced here: scripts/backtests/qb_type_cuts/).** 142 settled QBs with a
+      share, classes 2011-2023: the type made the odds worse for all 118 pairs (log loss and Brier; 12 / 25 gain -0.0240,
+      best 13 / 28 -0.0142), and no pair beat the noise floor. Step 5: the types are description only; 12 / 25 stay on
+      the drafted-QB spread (median 12.0%, 25%+ = 34 of 176, 19.3%). Profile Buckets' QB blurb and How it works say they
+      don't change the odds. N56, R50 closed.
   - F14. After-the-draft audit of Profile Buckets, the Draft Board and the Rookies tab (filed Dec 14, Gemini's v4
     review; the Draft Board's part done Dec 14, check_draft_board.mjs section 8; Profile Buckets' part Dec 14,
     check_buckets.mjs section 13; the Rookies tab's part still open)
@@ -837,7 +842,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; Dec 14: a80b706, deab696 confirmed, nothing new. **Done** | none |
-  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (the commit "Profile Buckets: QB Type back in view"); needs a confirmation pass on it | the QB Type column fix (Dec 14) |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (9199178) and the QB type note in its blurb (R50); needs a confirmation pass on both | 9199178, the R50 commit (Dec 14) |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta

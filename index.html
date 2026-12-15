@@ -10361,6 +10361,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 14', 'Profile Buckets: the QB tier popup shows each QB\'s type again (Pocket / Scramble / Konami), right after his pick; it was being hidden to fit the window. The types were also tested: no cut from 8–16% and 18–32% predicted hits better than the odds already do (142 QBs, 2011–2023), so 12% / 25% stay, as groups for comparing like with like.'],
       ['Dec 14', 'QB Prospect Model: four tiers, like TEs (Blue Chip 50%+, Cornerstone 25–50, Upside 10–25, Longshot under 10), on Prospects, Profile Buckets, the Draft Board, Rookies and the card. On five, Blue Chip and Cornerstone QBs hit 20+ at the same rate (7 of 10, 12 of 17); now 17 of 23, 6 of 15, 3 of 32, 4 of 80 (classes 2011–2023). The rebuilder BUY still needs a QB to be Blue Chip before 2 NFL games (it was Cornerstone or better at 40%+; now 50%+). The Draft Board\'s QB runout counts Cornerstone or better (25%+), as for TEs.'],
       ['Dec 14', 'Calculator: in a league of 13+ teams a 5th-round pick no longer prices above the last 4th (FantasyCalc\'s half was shrunk before it was put on KTC\'s scale), and a test now checks every league size from 8 to 32 teams; the trade analysis says "no value adjustment" at Blend ×0.00 and "split by the graded share" on a near-total blowout. The daily KTC refresh keeps yesterday\'s Sleeper id for a player only while Sleeper still lists it at his position.'],
       ['Dec 14', 'Rookies tab: a player\'s write-up says "at season end" only once the season is over (it said so after Week 17), and from January to August the tier column and the charts read as end-of-rookie-year numbers. League tab: Team timeline\'s Now column is the same Win Now as Rankings (an empty starting slot counts at waiver level).'],
@@ -10780,7 +10781,7 @@
         [['A', 'B', 'C', 'D'].map(t => [t, Y2_TIER[t]]), null, 'Year 2–3 season-end tiers: A 50%+, B 25–50, C 10–25, D under 10.'],
         ['▲', 'text-amber-600 dark:text-amber-400', 'Rookies: PPG ahead of odds. His rookie PPG is near the hit mark (85%+ of it) but his Year 2–3 odds are under 25%; on the player card it reads PPG AHEAD OF ODDS.'],
         ['thin', 'text-[#5d6672] dark:text-[#98a2ae]', 'Rookies: 5 or fewer games played, too few to tier.'],
-        [[['Konami', PMN_QTY.Konami], ['Scramble', PMN_QTY.Scramble], ['Pocket', PMN_QTY.Pocket]], null, 'QB type, from his college rushing-yard share (final season, sacks taken out): Konami 25%+, Scramble 12–25%, Pocket under 12%.']
+        [[['Konami', PMN_QTY.Konami], ['Scramble', PMN_QTY.Scramble], ['Pocket', PMN_QTY.Pocket]], null, 'QB type, from his college rushing-yard share (final season, sacks taken out): Konami 25%+, Scramble 12–25%, Pocket under 12%. Groups for comparing like with like (about the lower half, the middle and the top fifth of drafted QBs); they don\'t change the odds.']
       ]],
       ['Values, trades and league', [
         ['Mixed market', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'KTC and FantasyCalc disagree on the deal by more than 20 points.'],
