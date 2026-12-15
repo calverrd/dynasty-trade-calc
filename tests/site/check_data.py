@@ -23,6 +23,8 @@ Dec 13 (Gemini's Value chart audit) adds: the repo-root JSON the pages read pars
   signals.json and bf.json for the stats file's season (from Week 2).
 Dec 14 (Gemini's Prospects review) adds: once the draft file is for the Prospects page's class, a pick that matches no
   listed prospect while one at his position shares his last name fails (a name form or nickname to add to ALIAS).
+Dec 14 (QBs on TE's four tiers) adds: tiers vs odds. The QB and TE files' tiers are 50 / 25 / 10; every prospect row's
+  tier is the one its odds fall in; data/rookie-y2.json's pd / ptier equal the pre-draft files' (planted errors caught).
 Usage: python3 tests/site/check_data.py [repo root]"""
 import csv, json, math, os, re, sys
 from datetime import datetime, timezone
@@ -272,6 +274,71 @@ try:
     (fails.append(("prospect models", f"{len(badr)} problem(s): " + "; ".join(badr[:4]))) if badr else passes.append(f"prospect models: rows, current class, tiers, odds 0-100 and in order, season counts ({tot} rows)"))
 except Exception as e:  # noqa: BLE001
     fails.append(("prospect models", str(e)[:160]))
+
+# (Dec 14, QBs on TE's four tiers) tiers against odds, and the Year 2-3 file's copy of them. tier_seam() returns the
+# problems: the QB file's tiers are TE's four (50 / 25 / 10, the owner's call; NUMBERS.md N53); every row's tier is the one
+# its headline odds fall in (a stored odds exactly on a cut may sit one tier down: the builders cut on the unrounded odds,
+# Jake Locker's 49.96 is stored 50.0); every rookie-y2.json player's pd / ptier equal his pre-draft row's odds / tier,
+# joined as y2_model.py joins them (position, class, pick). The Year 2-3 file copies ptier when it's rebuilt, so a
+# pre-draft change it missed (a failed rebuild step) shows here. Run on the real files, then on a copy with one planted
+# wrong ptier and one planted wrong tier, which must both be caught.
+QB4 = [{"name": "Blue Chip", "min": 50, "max": 100}, {"name": "Cornerstone", "min": 25, "max": 50}, {"name": "Upside", "min": 10, "max": 25},
+       {"name": "Longshot", "min": 0, "max": 10}]
+HEADK = {"wr": "p14", "rb": "ph", "te": "ph", "qb": "ph"}
+
+
+def tier_seam(files, y2):
+    out = []
+    if files["qb"].get("tiers") != QB4:
+        out.append(f"qb tiers {[(t.get('name'), t.get('min')) for t in files['qb'].get('tiers') or []]}, not TE's 50 / 25 / 10")
+    if files["te"].get("tiers") != QB4:
+        out.append("te tiers are not 50 / 25 / 10")
+    pd_ = {}
+    for pos, d in files.items():
+        T = sorted(d.get("tiers") or [], key=lambda t: -t["min"])
+        for r in d.get("rows") or []:
+            o = dict(zip(d["fields"], r)); v = o.get(HEADK[pos])
+            if o.get("pk"):
+                pd_[(pos.upper(), o["yr"], o["pk"])] = (v, o.get("tier"))
+            if v is None:
+                if o.get("tier") is not None:
+                    out.append(f"{pos} {o['n']} {o['yr']}: tier {o['tier']} with no odds")
+                continue
+            i = next((k for k, t in enumerate(T) if v >= t["min"]), None)
+            okk = i is not None and (o.get("tier") == T[i]["name"] or (v == T[i]["min"] and i + 1 < len(T) and o.get("tier") == T[i + 1]["name"]))
+            if not okk:
+                out.append(f"{pos} {o['n']} {o['yr']}: odds {v} but tier {o.get('tier')}")
+    for pos, d in (y2.get("pos") or {}).items():
+        for x in d.get("players") or []:
+            v, t = pd_.get((pos, x.get("yr"), x.get("pk")), (None, None))
+            if x.get("ptier") != t or (x.get("pd") is None) != (v is None) or (v is not None and abs(x["pd"] - v) > 0.051):
+                out.append(f"rookie-y2 {pos} {x.get('n')} {x.get('yr')}: pd {x.get('pd')} / {x.get('ptier')}, pre-draft file {v} / {t}")
+    return out
+
+
+try:
+    import copy
+    PF = {p: load(f"data/predraft-{p}.json") for p in ("wr", "rb", "te", "qb")}
+    Y2 = load("data/rookie-y2.json")
+    probs = tier_seam(PF, Y2)
+    PF2, Y22 = copy.deepcopy(PF), copy.deepcopy(Y2)
+    q = next(x for x in Y22["pos"]["QB"]["players"] if x.get("ptier") == "Cornerstone")
+    q["ptier"] = "Contributor"   # planted: the old five-tier name
+    F2 = PF2["wr"]["fields"]; w = next(r for r in PF2["wr"]["rows"] if r[F2.index("tier")] == "Longshot" and (r[F2.index("p14")] or 99) < 9)
+    w[F2.index("tier")] = "Upside"   # planted: a tier its odds don't fall in
+    planted = [s for s in tier_seam(PF2, Y22) if s not in probs]
+    wn = f"wr {w[F2.index('n')]} {w[F2.index('yr')]}: odds"
+    caught = [k for k, hit in (("ptier", any(s.startswith(f"rookie-y2 QB {q['n']} {q['yr']}:") for s in planted)), ("tier", any(s.startswith(wn) for s in planted))) if hit]
+    nq = sum(1 for x in Y2["pos"]["QB"]["players"])
+    if probs:
+        fails.append(("tiers vs odds", f"{len(probs)} problem(s): " + "; ".join(probs[:4])))
+    elif len(caught) != 2:
+        fails.append(("tiers vs odds", f"self-test: {len(caught)} of 2 planted errors caught ({caught}; {planted[:3]})"))
+    else:
+        passes.append(f"tiers vs odds: QB and TE tiers 50 / 25 / 10, every row's tier from its odds, rookie-y2 pd / ptier = the pre-draft files "
+                      f"({sum(len(d['rows']) for d in PF.values())} rows, {nq} Year 2-3 QBs); 2 planted errors caught")
+except Exception as e:  # noqa: BLE001
+    fails.append(("tiers vs odds", str(e)[:160]))
 
 # best two seasons: four positions; coefficient lists the same length as cols; sd above 0; values 0-35
 try:

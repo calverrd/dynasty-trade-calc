@@ -10,7 +10,7 @@
 //      its own value says, each chip prints that source's number, band labels are in the source's terms, the "left out"
 //      count is right, and an empty FantasyCalc grid names the floor in FantasyCalc terms
 //   4. strategy tags: each tag's rule key fits its call; the chart's pills show the same calls with the rule's record and
-//      caveats; the tags rebuild when the prospect models change (injected: models taken away and put back); the
+//      caveats; the young BUY's pre-draft tier check (QBs Blue Chip only, Dec 14); the tags rebuild when the prospect models change (injected: models taken away and put back); the
 //      Strategy menu's tooltip comes back after redraft values go missing and return (injected)
 //   5. a league switch: an owner choice the new league doesn't have goes back to All, and the chart isn't empty
 //   6. the player card's Career view, opened by its own tab and pill and redrawn by the page, with one season's file failing
@@ -190,6 +190,24 @@ const mdl = await J(`(() => { const a = [...strategyTagMap()].map(([id, t]) => i
   Object.assign(MODEL, keep); YS_CACHE.key = ''; const c = [...strategyTagMap()].map(([id, t]) => id + t.c + t.r).sort().join();
   return { changed: a !== b, back: a === c }; })()`);
 ok('injected: with the prospect models taken away the tags rebuild (and change), and put back they return to the same tags', mdl.changed && mdl.back, JSON.stringify(mdl));
+// (Dec 14, QBs on TE's four tiers) the young BUY's pre-draft tier check: Blue Chip / Cornerstone, QBs Blue Chip only. Unit
+// cases on the page's own helper (both sides of the QB rule, and the other positions), then every live tag that came
+// through the pre-draft branch passes it, and no pre-draft Cornerstone QB is a BUY through it (today: the 2026 class's
+// Cornerstone QBs who haven't played 2 games; the label says how many there are)
+const preG = await J(`(() => { const U = [['QB', 'Blue Chip', true], ['QB', 'Cornerstone', false], ['QB', 'Upside', false], ['WR', 'Cornerstone', true], ['RB', 'Cornerstone', true],
+    ['TE', 'Cornerstone', true], ['TE', 'Blue Chip', true], ['WR', 'Contributor', false], ['RB', 'Longshot', false]];
+  const unit = U.filter(([p, t, w]) => stratPreOk(p, t) !== w).map(u => u.join(' ')), m = strategyTagMap();
+  const pre = P.filter(p => p && !p.pick && ['QB', 'RB', 'WR', 'TE'].includes(p.pos)).map(p => ({ p, y: youngOdds(p), t: m.get(p.id) })).filter(x => x.y && x.y.src === 'pre');
+  const via = pre.filter(x => x.t && ['live', 'rbuy_ir'].includes(x.t.kr)), wrong = via.filter(x => !stratPreOk(x.p.pos, x.y.L.m.r.tier));   // src 'pre' is never an early hit (youngOdds)
+  const qbCs = pre.filter(x => x.p.pos === 'QB' && x.y.L.m.r.tier === 'Cornerstone');
+  // injected: the QB rule taken away (QBs back on Blue Chip / Cornerstone), the tags rebuilt, then put back
+  const keepQ = STRAT_PRE_TIERS.QB, sig = mm => [...mm].map(([id, t]) => id + t.c + t.r + (t.kr || '')).sort().join();
+  const a0 = sig(m); delete STRAT_PRE_TIERS.QB; STRAT_MEMO.key = ''; const m1 = strategyTagMap();
+  const opened = [...m1].filter(([id, t]) => { const t0 = m.get(id); return (t0 ? t0.r + (t0.kr || '') : '') !== t.r + (t.kr || ''); }).map(([id, t]) => (P.find(p => p.id === id) || {}).name + ' ' + t.r);
+  STRAT_PRE_TIERS.QB = keepQ; STRAT_MEMO.key = ''; const back = sig(strategyTagMap()) === a0;
+  return { opened, back, unit, txt: [stratPreTxt('QB'), stratPreTxt('WR')], via: via.length, wrong: wrong.map(x => x.p.name), qbCs: qbCs.map(x => [x.p.name, x.t ? x.t.r : '-', x.t ? x.t.kr || '' : '']) }; })()`);
+ok(`young BUY pre-draft check: QBs Blue Chip only, others Blue Chip / Cornerstone (${preG.via} live tags through it; pre-draft Cornerstone QBs: ${preG.qbCs.map(x => x[0]).join(', ') || 'none today'}; with the QB rule taken away: ${preG.opened.join(', ') || 'no tag changes'}; put back, the same tags)`,
+  preG.back && !preG.unit.length && preG.txt[0] === 'Blue Chip' && preG.txt[1] === 'Blue Chip / Cornerstone' && !preG.wrong.length && preG.qbCs.every(x => !['live', 'rbuy_ir'].includes(x[2])), JSON.stringify(preG));
 const tip = await J(`(() => { const ss = document.getElementById('chartStrat'), t0 = ss.dataset.tip0 || ss.title, keep = P.map(p => p.rdv);
   P.forEach(p => { p.rdv = 0; }); STRAT_MEMO.key = ''; renderChart(); const off = ss.title, dis = ss.disabled;
   P.forEach((p, i) => { p.rdv = keep[i]; }); STRAT_MEMO.key = ''; renderChart(); return { t0, off, dis, back: ss.title, on: !ss.disabled }; })()`);

@@ -2,8 +2,8 @@
 
 L2 logistic on log(draft pick) + final-season rushing-yard share, one fit per target: P(20+ PPG season) and P(16+) in Years
 1-3 (8+ games, 6-point passing TDs); a class is settled once it has three NFL seasons. C = 0.3. (Not the RB / TE ridge-on-Years-1-3 setup: most QBs don't start in Years 1-2, which mutes rushing.) Drafted QBs only, 2011 on; a class is settled once it has three NFL seasons. Settled
-classes get leave-one-draft-class-out odds; newer classes use the full fit. Tiers by P(20+): Blue Chip 70+,
-Cornerstone 40-70, Contributor 20-40, Upside 10-20, Longshot under 10.
+classes get leave-one-draft-class-out odds; newer classes use the full fit. Tiers by P(20+), four like TE's (Dec 14
+2026): Blue Chip 50+, Cornerstone 25-50, Upside 10-25, Longshot under 10 (QB_TIERS below).
 
 Rushing-yard share = his rushing yards per game / his team's rushing yards per game, sacks taken out of both, in his
 last college season with 6+ games. College stats count sacks as runs, so with them in, a sacked pocket passer looks
@@ -26,7 +26,7 @@ from datetime import date
 import numpy as np, pandas as pd
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from wr_model import P, CACHE, NFLV, TIERS, norm, csv, class_ranks  # noqa: E402
+from wr_model import P, CACHE, NFLV, norm, csv, class_ranks  # noqa: E402
 from rbte_model import UNDRAFTED  # noqa: E402
 from sklearn.linear_model import LogisticRegression  # noqa: E402
 
@@ -35,6 +35,12 @@ ELITE = 24   # extra column: P(24+ PPG in Years 1-3), an "elite season" read bes
 MARKS = [12, 16, 20, 22, 24, 26]   # index 1 = second mark (16), index 2 = headline (20): the chart reads them by position
 HEAD, SECOND = 20, 16   # NUMBERS.md N47: the owner's Hit Rates sheet tiers
 FIRST = 2011
+# QB: four tiers, TE's cuts, on P(20+) (NUMBERS.md N53). Owner, Dec 14 2026, from the R30 lab (scripts/backtests/qb_tiers/:
+# 150 QBs, classes 2011-2023): with WR's five, Blue Chip (70+) and Cornerstone (40-70) hit 20+ at the same rate (70% / 71%);
+# with these, 71% / 43% / 9% / 5%, the top two apart in 92% of class resamples. Its plan's full rule wasn't met (the
+# bottom pair 76%, Cornerstone 14 QBs). Its own list, not TE's, so a TE change doesn't move QBs.
+QB_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", min=25, max=50), dict(name="Upside", min=10, max=25),
+            dict(name="Longshot", min=0, max=10)]
 
 
 def qtype(cs):
@@ -273,7 +279,7 @@ def main():
     w.loc[U & (w.st.fillna("") == ""), "st"] = "fit"
     pend = (w.st == "proj") & w.bd.isna()   # no big-board rank: no odds or tier until one is added
     w.loc[pend, ["ph", "p2", "pe"]] = np.nan
-    w["tier"] = w.ph.map(lambda p: None if pd.isna(p) else next((t["name"] for t in TIERS if p >= t["min"]), "Longshot"))
+    w["tier"] = w.ph.map(lambda p: None if pd.isna(p) else next((t["name"] for t in QB_TIERS if p >= t["min"]), "Longshot"))
     w["ty"] = w.cs.map(qtype)
     w = w.sort_values(["yr", "ep", "class_rank"], na_position="last")
     assert not w.duplicated(["name", "yr"]).any()
@@ -288,7 +294,7 @@ def main():
                           types="Konami 25%+ rushing-yard share, Scramble 12-25%, Pocket under 12%",
                           note="L2 logistic (C 0.3) per target on standardized inputs; refit on every run"),
                current=dict(season=C, phase=phase, board=board.get("updated"), source=board.get("source")),
-               tiers=TIERS, fields=FIELDS, rows=rows)
+               tiers=QB_TIERS, fields=FIELDS, rows=rows)
     new = json.dumps(out, separators=(",", ":"), allow_nan=False)   # a NaN would break the page's JSON parse
     f = P("data", "predraft-qb.json")
     old = open(f).read() if os.path.exists(f) else ""

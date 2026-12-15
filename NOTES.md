@@ -642,7 +642,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
       worse) is the near miss chance gives among 15; the 2024 class, once its Year 3 finishes, is its only fair check.
     - So the January QB work is the tiers (R30): its starting point is TE's 50 / 25 / 10 cuts on the QB odds (Gemini's
       proposal, reproduced: 24 / 14 / 32 / 80 QBs, 71% / 43% / 9% / 5% with a 20+ season in Years 1-3, the top tier
-      ahead of the second in 96% of resamples against 48% today). The owner decides; nothing changes before January.
+      ahead of the second in 96% of resamples against 48% today). The owner decides (he did, Dec 14: shipped, below).
     - R30 lab (Dec 14, owner: "investigate that"; scripts/backtests/qb_tiers/: plan committed in 54bd55d before the run,
       README for the result): four tiers against five on class resamples, the plan's rule not met in full. Four tiers
       separate the top (Blue Chip over Cornerstone in 92% of class resamples, five tiers 52%) and keep more of the odds'
@@ -652,6 +652,17 @@ different filter, and it silently looks like a worse model rather than a wrong t
     - Where I'd look hardest: 27 QBs at the top, so the cut variants and the rushing split above are hypotheses graded
       on the players that suggested them; missing rushing shares are filled with the fold median (Wentz and Lance, both
       in Cornerstone); the 2023 class's Year 3 only just finished.
+    - **Shipped Dec 14 (owner's call, overriding the playoffs pause; from Gemini's checklist, each point checked on the
+      code):** qb_model.py `QB_TIERS` = TE's 50 / 25 / 10; data/predraft-qb.json rebuilt (only the tiers changed, plus
+      one college stat refresh, JJ Kohl's rushing share); data/rookie-y2.json's QB `ptier` rewritten with y2_model.py's
+      own join (37 QBs; ptier is display only, the odds read `pd`; the next rebuild writes the same); the post-draft
+      fixture rebuilt with make_postdraft.py (the boards had moved, so its made-up picks moved too). The strategy tags'
+      young BUY: QBs Blue Chip only (`stratPreOk`, 50%+; 40%+ before), so the 2026 class's Cornerstone QBs (Ty Simpson)
+      and the 2027 class's (Mestemaker, Sellers) stay out. The Draft Board's QB runout counts Cornerstone or better
+      (25%+), as TEs did. Text: How it works (legend, glossary, Prospect Models, Strategy call), Prospects, Profile
+      Buckets' QB blurb, the Draft Board note. New checks: check_data "tiers vs odds" (the QB and TE tiers, each row's
+      tier from its odds, rookie-y2's pd / ptier = the pre-draft files, planted errors caught), check_chart's young BUY
+      pre-draft check. On the file (settled, 2011-2023): 23 / 15 / 32 / 80 QBs, 17 / 6 / 3 / 4 hit 20+ in Years 1-3.
   - J22. Profile Buckets Compare ranking (Gemini's confirmation pass, Dec 14; owner's call; labels only until then):
     D1, rank a TE at his 12+ hit odds (`now`), on one 12+ bar with WRs and RBs as the old comment meant (b09f236 labels
     his 10+ odds today); D2, rank Years 1-3 on the live hit odds (`y.now`, as youngOdds and the Rookies tab) instead of
@@ -798,16 +809,18 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Dec 14: Gemini's check of 0d410ff found nothing new (fcLast is per draft year; the waiver fill on all three timeline
   years is right), and its pass on the Value chart and Prospects (1e86992) found nothing new: every audited page is done.
   Still ahead: F14 (the after-the-draft audit before April) and the January items.
+  Dec 14, later: the QB four-tier change (J21) touched Prospects, Profile Buckets, the Draft Board, the Rookies tab's
+  pre-draft tier and the strategy tags (Value chart, card): each needs Gemini's confirmation pass on that commit.
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
   | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
-  | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. **Done** | none |
-  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. **Done** | none |
-  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
+  | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
+  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
+  | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
-  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. **Done** | none |
-  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
+  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Done until the QB four-tier commit; needs a confirmation pass on it | the QB four-tier commit (Dec 14) |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta

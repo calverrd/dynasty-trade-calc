@@ -22,19 +22,19 @@
 "pick": 5,
 "rd": 1
 },
-"austin simmons|QB": {
+"jadan baugh|RB": {
 "pick": 6,
 "rd": 1
 },
-"jadan baugh|RB": {
+"austin simmons|QB": {
 "pick": 7,
 "rd": 1
 },
-"nick marsh|WR": {
+"darian mensah|QB": {
 "pick": 8,
 "rd": 1
 },
-"darian mensah|QB": {
+"treydez green|TE": {
 "pick": 9,
 "rd": 1
 },
@@ -42,31 +42,31 @@
 "pick": 10,
 "rd": 1
 },
-"treydez green|TE": {
+"nick marsh|WR": {
 "pick": 11,
 "rd": 1
 },
-"arch manning|QB": {
+"jamari johnson|TE": {
 "pick": 12,
 "rd": 1
 },
-"trinidad chambliss|QB": {
+"jackson harris|WR": {
 "pick": 13,
 "rd": 1
 },
-"jackson harris|WR": {
+"trinidad chambliss|QB": {
 "pick": 14,
 "rd": 1
 },
-"cam coleman|WR": {
+"reed harris|WR": {
 "pick": 15,
 "rd": 1
 },
-"jamari johnson|TE": {
+"cam coleman|WR": {
 "pick": 16,
 "rd": 1
 },
-"reed harris|WR": {
+"arch manning|QB": {
 "pick": 17,
 "rd": 1
 },
@@ -78,15 +78,15 @@
 "pick": 19,
 "rd": 1
 },
-"lanorris sellers|QB": {
+"kewan lacy|RB": {
 "pick": 20,
 "rd": 1
 },
-"kewan lacy|RB": {
+"ahmad hardy|RB": {
 "pick": 21,
 "rd": 1
 },
-"ahmad hardy|RB": {
+"lanorris sellers|QB": {
 "pick": 22,
 "rd": 1
 },
@@ -102,7 +102,7 @@
 "pick": 25,
 "rd": 1
 },
-"amare thomas|WR": {
+"junior sherrill|WR": {
 "pick": 26,
 "rd": 1
 },
@@ -110,148 +110,152 @@
 "pick": 27,
 "rd": 1
 },
-"junior sherrill|WR": {
+"amare thomas|WR": {
 "pick": 28,
 "rd": 1
 },
-"bryant wesco|WR": {
+"jayden maiava|QB": {
 "pick": 29,
 "rd": 1
 },
-"lj martin|RB": {
+"wayshawn parker|RB": {
 "pick": 30,
 "rd": 1
 },
-"jayden maiava|QB": {
+"bryant wesco|WR": {
 "pick": 31,
 "rd": 1
 },
-"nate frazier|RB": {
+"mario craver|WR": {
 "pick": 32,
 "rd": 1
 },
-"mario craver|WR": {
+"nate frazier|RB": {
 "pick": 33,
 "rd": 2
 },
-"isaac brown|RB": {
+"brendan sorsby|QB": {
 "pick": 34,
 "rd": 2
 },
-"wayshawn parker|RB": {
+"lj martin|RB": {
 "pick": 35,
 "rd": 2
 },
-"brendan sorsby|QB": {
+"omarion miller|WR": {
 "pick": 36,
 "rd": 2
 },
-"omarion miller|WR": {
+"isaac brown|RB": {
 "pick": 37,
 "rd": 2
 },
-"cooper barkate|WR": {
+"julian sayin|QB": {
 "pick": 38,
 "rd": 2
 },
-"julian sayin|QB": {
+"jordan faison|WR": {
 "pick": 39,
 "rd": 2
 },
-"jordan faison|WR": {
+"dj vonnahme|TE": {
 "pick": 40,
 "rd": 2
 },
-"dj vonnahme|TE": {
+"terrance carter|TE": {
 "pick": 41,
 "rd": 2
 },
-"mark fletcher|RB": {
+"cooper barkate|WR": {
 "pick": 42,
 "rd": 2
 },
-"duce robinson|WR": {
+"mark fletcher|RB": {
 "pick": 43,
 "rd": 2
 },
-"chris marshall|WR": {
+"mike matthews|WR": {
 "pick": 44,
 "rd": 2
 },
-"tre richardson|WR": {
+"justice haynes|RB": {
 "pick": 45,
 "rd": 2
 },
-"justice haynes|RB": {
+"duce robinson|WR": {
 "pick": 46,
 "rd": 2
 },
-"mike matthews|WR": {
+"dylan riley|RB": {
 "pick": 47,
 "rd": 2
 },
-"raleek brown|RB": {
+"chris marshall|WR": {
 "pick": 48,
 "rd": 2
 },
-"terrance carter|TE": {
+"willie rodriguez|TE": {
 "pick": 49,
 "rd": 2
 },
-"nyck harbor|WR": {
+"desean bishop|RB": {
 "pick": 50,
 "rd": 2
 },
-"antwan raymond|RB": {
+"sam leavitt|QB": {
 "pick": 51,
 "rd": 2
 },
-"dylan riley|RB": {
+"raleek brown|RB": {
 "pick": 52,
 "rd": 2
 },
-"desean bishop|RB": {
+"griffin wilde|WR": {
 "pick": 53,
 "rd": 2
 },
-"keyjuan brown|RB": {
+"nyck harbor|WR": {
 "pick": 54,
 "rd": 2
 },
-"tj moore|WR": {
+"carlos hernandez|WR": {
 "pick": 55,
 "rd": 2
 },
-"willie rodriguez|TE": {
+"lawson luckie|TE": {
 "pick": 56,
 "rd": 2
 },
-"carlos hernandez|WR": {
+"hollywood smothers|RB": {
 "pick": 57,
 "rd": 2
 },
-"isaiah sategna|WR": {
+"jelani thurman|TE": {
 "pick": 58,
 "rd": 2
 },
-"sam leavitt|QB": {
+"antwan raymond|RB": {
 "pick": 59,
 "rd": 2
 },
-"griffin wilde|WR": {
+"tj moore|WR": {
 "pick": 60,
 "rd": 2
 },
-"hollywood smothers|RB": {
+"braden pegan|WR": {
 "pick": 61,
 "rd": 2
 },
-"justin bowick|WR": {
+"tony diaz|WR": {
 "pick": 62,
 "rd": 2
 },
 "chris corbo|TE": {
 "pick": 63,
+"rd": 2
+},
+"justin bowick|WR": {
+"pick": 64,
 "rd": 2
 }
 }

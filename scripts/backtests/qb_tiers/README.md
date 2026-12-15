@@ -47,3 +47,11 @@ The plan's rule (written first) isn't met in full: under four tiers the bottom p
 3. Either way, the BUY gate is a separate choice: follow the names (25%+ for QBs, as TE today) or keep a 40% line for
    QBs.
 No other cut set was tried: choosing lines on these 150 QBs is the overfitting R30 is meant to avoid.
+
+## Decided (Dec 14, the owner, overriding the playoffs pause)
+
+Option 1, four tiers for QB (qb_model.py `QB_TIERS`), with the BUY gate at Blue Chip for QBs (50%+; index.html
+`stratPreOk`), so it doesn't open to 25%+. The hand-listed tier names needed no change: the pages read QB's tiers from
+the file, and a missing Contributor tier is skipped as for TE. On the shipped file the tiers hold 23 / 15 / 32 / 80 QBs
+(this lab's 24 / 14 tiered the stored, rounded odds: Jake Locker is stored 50.0, unrounded just under, so the builder puts
+him in Cornerstone). NUMBERS.md N53, N85, N111; NOTES J21.

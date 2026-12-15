@@ -1565,7 +1565,7 @@
         blurb: "Every TE drafted since 2011 (plus the upcoming class), grouped by the chance of a 12+ PPG season, scored 1.5 TEP (PPR + 0.5 per catch). Inputs: draft pick and weight (each pound over 258 lowers the odds: heavy TEs are usually in-line blockers; 256+ lb TEs hit about half as often at every draft range). The 17+ odds also use the elite signal: his final-season share of his team's receiving yards, capped at 22%. Most college stats (yards per team pass attempt, Dominator, athleticism, breakout age, play-by-play role shares) added nothing. Four tiers instead of five (fewer TEs): Blue Chip 50%+, Cornerstone 25–50%, Upside 10–25%, Longshot under 10%. Tap a tier or any number for the players behind it.",
         test: '' },
       QB: { file: 'qb', off: 30000, unit: 'fantasy', badge: 'Draft capital + rushing · 6-pt pass TD', eg: 'Cornerstone, Hurts',
-        blurb: "Every QB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 20+ PPG season in his first three seasons (8+ games, 6-point passing TDs). Inputs: his draft pick and his rushing-yard share (his rushing yards per game / his team's, final college season with 6+ games, sacks taken out: college stats count sacks as runs). Rushing is where QB ceiling comes from: NFL teams draft on passing, so college passing adds nothing once the pick is known, but rushing does. Type: Konami 25%+ rushing-yard share, Scramble 12–25%, Pocket under 12%. Historical rates are out-of-sample. Tap a tier or any number for the players behind it.",
+        blurb: "Every QB drafted since 2011 (plus the upcoming class), grouped by the model's chance of a 20+ PPG season in his first three seasons (8+ games, 6-point passing TDs). Inputs: his draft pick and his rushing-yard share (his rushing yards per game / his team's, final college season with 6+ games, sacks taken out: college stats count sacks as runs). Rushing is where QB ceiling comes from: NFL teams draft on passing, so college passing adds nothing once the pick is known, but rushing does. Type: Konami 25%+ rushing-yard share, Scramble 12–25%, Pocket under 12%. Historical rates are out-of-sample. Four tiers, like TE's (Dec 14: on five, Blue Chip and Cornerstone QBs hit 20+ at the same rate): Blue Chip 50%+, Cornerstone 25–50%, Upside 10–25%, Longshot under 10%. Tap a tier or any number for the players behind it.",
         test: 'With 6-point passing TDs pocket passers reach 20 more often, so rushing adds less than at 4 points, but it still adds.' },
     };
     // (Dec 9 audit) held-out odds against plain draft order, computed from the file: the draft input each model uses, with no
@@ -1674,7 +1674,7 @@
         rook: [...new Set(ROWS.filter(r => r.tier === tier && !r.rated && r.yr >= lo && r.yr <= hi).map(r => r.yr))].sort().map(y => [y, ROWS.filter(r => r.tier === tier && !r.rated && r.yr === y).length]), early: wrmEarly(ROWS, tier, lo, hi, S, C) };
     }
     const wrmRangeTxt = t => t.max >= 100 ? `≥${t.min}%` : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`;
-    const wrmTiers = () => (WRM.data && WRM.data.tiers ? WRM.data.tiers.map(t => t.name) : WRM_TIERS);   // TE has four
+    const wrmTiers = () => (WRM.data && WRM.data.tiers ? WRM.data.tiers.map(t => t.name) : WRM_TIERS);   // TE and QB have four (no Contributor)
     function wrmHeat(v) {
       if (v == null) return '';
       const HEAT = [[230, 124, 115], [255, 214, 102], [87, 187, 138]];
