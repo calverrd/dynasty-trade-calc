@@ -25,8 +25,10 @@
 //      still does); QB near = a 16+ season in his career counts; the odds note and QB lines name what they are;
 //      (PB-F1 to PB-F3) Year 3 QBs are veterans in Compare, a QB who sat as a rookie ranks on a number labeled live, and
 //      live text has one level of brackets, the TE / QB unit, and the year from his class
+//  16. (Dec 14, the owner) the QB tier popup's Type and Rush-yd share right after the pick (they had been off the right
+//      edge in the hub), each row the file's type and share; WR / TE popups have neither
 // Negative control: run it on a checkout from before the removal (git show 4ea5cf1) and it fails; 7-13 fail on 9674ead;
-// 14 fails on 80a5551; 15 fails on b09f236.
+// 14 fails on 80a5551; 15 fails on b09f236; 16 fails on 4d7474e.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] node tests/site/check_buckets.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799);
@@ -111,7 +113,7 @@ async function openBe(width) {
   return { pg, errs, ev, J };
 }
 {
-  const { pg, errs, J } = await openBe(1280);
+  const { pg, errs, ev, J } = await openBe(1280);
   // 7. TEs
   const te = await J(`(() => { const T = ALL_PLAYERS.filter(p => p.pos === 'TE' && p.row && p.row.rated);
     const w12 = T.filter(p => wrmCounts(p.row)[1] >= 1), no17 = w12.filter(p => p.row.up === 0);
@@ -211,6 +213,32 @@ async function openBe(width) {
   await pg.fill('#cmpB', tr.qb); await pg.dispatchEvent('#cmpB', 'change'); await sleep(2500);
   const q15 = await pg.evaluate(() => document.getElementById('cmpOut').innerText.replace(/\s+/g, ' '));
   ok(`15. a QB's rookie PPG and projection in Compare say 6-pt passing TDs (${tr.qb})`, (q15.match(/6-pt passing TDs/g) || []).length >= 2, q15.slice(q15.indexOf('rookie PPG') - 40, q15.indexOf('rookie PPG') + 80));
+  // 16. (Dec 14, the owner: "the qbs have lost their column that says pocket, scramble, konami") the QB tier popup's Type and
+  // Rush-yd share sit right after the pick, before the outcome and season counts. At the end of the row they were off the
+  // right edge in the hub, where each name also carries its owner, Offer, value and + Calc. Every row's Type cell is the
+  // file's `ty`, its share the file's `cs`; the other positions have no Type column. (No width test here: the test stubs
+  // Tailwind, so layout isn't real: the order, and Type off the fit-to-window drop list (WRM_FIT_DROP), keep them in view.)
+  const c16 = JSON.parse(await ev(`(async () => { const wait = ms => new Promise(r => setTimeout(r, ms)), out = {};
+    for (const [pos, tier] of [['QB', 'Blue Chip'], ['QB', 'Upside'], ['WR', 'Cornerstone'], ['TE', 'Cornerstone']]) {
+      WRC.mode = 'tier'; WRC.pos = pos; WRC.tier = tier; renderWRMClass(); await wait(200);
+      const td = document.querySelector('#wrmClass td[data-trec="' + pos + '|' + tier + '"]'); if (!td) { out[pos + tier] = { missing: true }; continue; }
+      td.closest('tr').click(); await wait(500);
+      const tbl = [...document.querySelectorAll('#wrmModalBody table')].pop(), heads = tbl ? [...tbl.querySelectorAll('thead th')].map(th => th.textContent.replace(/[▼▲]/g, '').trim()) : [];
+      const iT = heads.indexOf('Type'), iC = heads.indexOf('Rush-yd share'), iP = heads.findIndex(h => h.startsWith('Pick')), iO = heads.indexOf('Outcome');
+      const S = wrmS(pos), bad = []; let n = 0;
+      if (pos === 'QB' && tbl) tbl.querySelectorAll('tbody tr[data-wrm-row]').forEach(tr => { const r = S.rows[Number(tr.dataset.wrmRow) - 30000], c = [...tr.children].map(x => x.textContent.trim()); n++;
+        const ty = r && r.ty ? r.ty : '—', cs = r && r.cs != null ? (+r.cs).toFixed(1) + '%' : '—';
+        if (c[iT] !== ty || c[iC] !== cs) bad.push((r ? r.n : '?') + ': ' + c[iT] + ' / ' + c[iC] + ', file ' + ty + ' / ' + cs); });
+      out[pos + '|' + tier] = { heads, iT, iC, iP, iO, n, bad: bad.slice(0, 3), drop: typeof WRM_FIT_DROP === 'undefined' ? null : (WRM_FIT_DROP[pos] || []).slice() };
+      closeWRMModal(false); await wait(100);
+    }
+    WRC.mode = 'class'; WRC.pos = 'ALL'; renderWRMClass(); return JSON.stringify(out); })()`));   // ev awaits; J can't (its stringify sees the promise)
+  const q16 = ['QB|Blue Chip', 'QB|Upside'].map(k => c16[k] || {}), o16 = ['WR|Cornerstone', 'TE|Cornerstone'].map(k => c16[k] || {});
+  ok(`16. QB tier popup: Type, then Rush-yd share, right after the pick and before the outcome; each row the file's type and share (${q16.map(x => x.n).join(' + ')} rows)`,
+    q16.every(x => x.heads && x.iT === x.iP + 1 && x.iC === x.iP + 2 && x.iO === x.iP + 3 && x.n > 5 && !x.bad.length), JSON.stringify(c16));
+ok('16. the fit-to-window step never drops QB Type or Rush-yd share (it drops only Best 2-yr for QBs)', q16.every(x => x.drop && x.drop.length && !x.drop.includes('ty') && !x.drop.includes('cs')), JSON.stringify(q16.map(x => x.drop)));
+  ok('16. control: the WR and TE popups have no Type or Rush-yd share column', o16.every(x => x.heads && x.heads.length > 5 && x.iT < 0 && x.iC < 0), JSON.stringify(o16.map(x => x.heads)));
+
   // 11. tabs, 12. nicknames
   const tabs = await pg.evaluate(() => getComputedStyle(document.getElementById('bkNlTabs')).gridTemplateColumns.split(' ').length);
   ok(`11. three sub-tab columns for three sub-tabs (${tabs})`, tabs === 3);
