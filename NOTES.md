@@ -832,7 +832,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Dec 14, later still (the owner: "the qbs have lost their column that says pocket, scramble, konami"): the QB tier popup
   dropped its Type column on any window where the row didn't fit (wrmFitCols, Patch 105), which in the hub, with each
   name's owner, Offer, value and + Calc, was every window. Type is off the drop list now and sits right after the pick
-  (check_buckets 16). Profile Buckets needs a confirmation pass on that fix.
+  (check_buckets 16). Gemini confirmed it and a800129 (R50) Dec 15, nothing new: every audited page is done.
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
@@ -842,7 +842,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; Dec 14: a80b706, deab696 confirmed, nothing new. **Done** | none |
-  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (9199178) and the QB type note in its blurb (R50); needs a confirmation pass on both | 9199178, the R50 commit (Dec 14) |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (9199178) and the QB type note in its blurb (a800129); Dec 15: both confirmed, nothing new. **Done** | none |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta
