@@ -212,18 +212,20 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
   ok('ghost cells negative control: on some cells the two numbers differ (the case the labels are for)', gc.some(x => x.want && !x.want.endsWith(': ' + x.hit + '%')), JSON.stringify(gc.slice(0, 2)));
 
   // 6b. (Dec 14, Gemini QB4-C1) the next-pick panel's tier runout chips name the lowest tier they count: TEs and QBs have
-  // no Contributor tier, so theirs say Cornerstone-or-better; each chip's count = the class's players at that position in
-  // the top tiers (tierIx 0-2), read from the page's own pool
+  // no Contributor tier, so theirs say Cornerstone-or-better. Unit cases on the page's runLbl for all four positions; then
+  // every chip on screen reads its position's word and the class's count at that position in the top tiers (tierIx 0-2,
+  // the page's own pool). Which chips show depends on the board (2 or fewer left by your pick), so no one position's chip
+  // is required: at least one chip, or the no-runout line naming both words, must be there to read.
   const run = await FJ(`(() => { render(); const PL = pool(model()), chips = [...document.querySelectorAll('#nextpick span.inline-flex')].map(s => s.textContent.trim());
-    const cnt = {}; ['QB', 'RB', 'WR', 'TE'].forEach(pos => { cnt[pos] = PL.avail.filter(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2).length; });
+    const cnt = {}, lbl = {}; ['QB', 'RB', 'WR', 'TE'].forEach(pos => { cnt[pos] = PL.avail.filter(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2).length; lbl[pos] = typeof runLbl === 'function' ? runLbl(pos) : null; });
     const qbTiers = [...new Set(PL.avail.filter(e => e.pos === 'QB' && !e.vet && tierIx(e.tier) <= 2).map(e => e.tier))];
-    return { chips, cnt, qbTiers, note: (document.getElementById('nextpick') || {}).innerText || '' }; })()`);
-  const lbl = pos => (['TE', 'QB'].includes(pos) ? 'Cornerstone' : 'Contributor');
+    return { chips, cnt, lbl, qbTiers, note: (document.getElementById('nextpick') || {}).innerText || '' }; })()`);
+  const unitOk = run.lbl.QB === 'Cornerstone' && run.lbl.TE === 'Cornerstone' && run.lbl.WR === 'Contributor' && run.lbl.RB === 'Contributor';
   const chipBad = run.chips.filter(c => { const m = /^(QB|RB|WR|TE): (\d+) (\w+)-or-better left now|^(QB|RB|WR|TE): (\w+)-or-better all gone/.exec(c);
-    if (!m) return true; const pos = m[1] || m[4], word = m[3] || m[5]; return word !== lbl(pos) || (m[2] && +m[2] !== run.cnt[pos]); });
-  const qbChip = run.chips.find(c => c.startsWith('QB:'));
-  ok(`tier runout chips: TE / QB say Cornerstone-or-better, WR / RB Contributor-or-better, each with the pool's own count (${run.chips.map(c => c.split(' left')[0].split(' all')[0]).join(' · ') || 'no chips'})`,
-    !!qbChip && !chipBad.length && run.qbTiers.every(t => ['Blue Chip', 'Cornerstone'].includes(t)), JSON.stringify({ chipBad, cnt: run.cnt, qbTiers: run.qbTiers }));
+    if (!m) return true; const pos = m[1] || m[4], word = m[3] || m[5]; return word !== run.lbl[pos] || (m[2] && +m[2] !== run.cnt[pos]); });
+  const shown = run.chips.length > 0 || /Contributor-or-better players \(TE \/ QB: Cornerstone-or-better\)/.test(run.note);
+  ok(`tier runout chips: TE / QB say Cornerstone-or-better, WR / RB Contributor-or-better (runLbl), each with the pool's own count (${run.chips.map(c => c.split(' left')[0].split(' all')[0]).join(' · ') || 'no chips: the no-runout line'})`,
+    unitOk && shown && !chipBad.length && run.qbTiers.every(t => ['Blue Chip', 'Cornerstone'].includes(t)), JSON.stringify({ lbl: run.lbl, chipBad, cnt: run.cnt, qbTiers: run.qbTiers }));
 
   // 7. a live league draft
   MODE.draft = true;

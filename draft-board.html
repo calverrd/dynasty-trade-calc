@@ -562,6 +562,9 @@
       try { render(); } catch (e) { /* not ready */ }
     }).catch(() => {});
     const tierIx = t => { const i = TIERS.indexOf(t); return i < 0 ? 9 : i; };
+    // (Dec 14, Gemini QB4-C1) the runout chip names the lowest tier it counts (tierIx 0-2): TEs and QBs have no Contributor
+    // tier (N53, N111)
+    const runLbl = pos => (['TE', 'QB'].includes(pos) ? 'Cornerstone' : 'Contributor');
     // market value → consensus big-board rank → your prospect board's order (tier-sorted, Prospects tab) → tier → name
     // market value (or, before a class has values, the estimate below) → your prospect board's order → tier → name
     const byMarket = (a, b) => ((b.val ?? b.est ?? -1) - (a.val ?? a.est ?? -1)) || (a.board ?? 9999) - (b.board ?? 9999) || (a.ord ?? 9999) - (b.ord ?? 9999) || tierIx(a.tier) - tierIx(b.tier) || a.name.localeCompare(b.name);
@@ -944,8 +947,6 @@
         const left = top.filter(e => !(G.at[e.k] && G.at[e.k].no < next.no));
         if (left.length <= 2) alerts.push({ pos, now: top.length, left });   // 2 or fewer left by your pick (N111)
       });
-      // (Dec 14, Gemini QB4-C1) the chip names the lowest tier it counts: TEs and QBs have no Contributor tier (N53, N111)
-      const runLbl = pos => (['TE', 'QB'].includes(pos) ? 'Cornerstone' : 'Contributor');
       const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} ${runLbl(a.pos)}-or-better left now, ~${a.left.length} by ${next.label}` : `${runLbl(a.pos)}-or-better all gone`}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
       box.innerHTML = `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">${head}${then ? `<span class="text-slate-500 text-xs">then ${then}</span>` : ''}</div>
         ${alerts.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5"><span class="text-[11px] font-bold text-slate-500">Tier runout:</span>${alerts.map(chip).join('')}</div>
