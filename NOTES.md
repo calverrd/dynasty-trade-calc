@@ -821,8 +821,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Dec 14, later: the QB four-tier change (J21) touched Prospects, Profile Buckets, the Draft Board, the Rookies tab's
   pre-draft tier and the strategy tags (Value chart, card). Gemini's confirmation pass on 39fcaac and be3c345 found
   nothing wrong in them and two small things: QB4-C1 (the Draft Board's runout chip) and QB4-C2 (check_chart's gate test
-  couldn't fail), both fixed after be3c345. Every page is done again but the Draft Board, which needs a look at the
-  QB4-C1 fix.
+  couldn't fail), both fixed after be3c345 (a80b706, deab696); Gemini's pass on those found nothing new, so every audited
+  page is done again. Gemini's call on Ask A: no combined refresh of the three college files (the log line shows a split,
+  and an old copy refreshes itself within 6 days).
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
@@ -831,7 +832,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
-  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; needs a confirmation pass on both | a80b706, deab696 (QB4-C1) |
+  | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; Dec 14: a80b706, deab696 confirmed, nothing new. **Done** | none |
   | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
