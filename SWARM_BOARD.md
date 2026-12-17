@@ -317,3 +317,15 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - **Dropped (Do Not Re-Run):**
   - 8 extra lagged volatility/trend/EPA/route features (`ppr_vol_l6`, `xfp_vol_l6`, `ppr_trend`, `snap_trend`, `eff_over_exp`, `epa_ew`, `rt_l4`, `rt_ew`) — degraded MAE (`4.7731` vs. `4.7689`) and within-±3 (`40.87%` vs. `41.18%`).
   - Bloated 20-feature pre-draft `up == 1` classifiers (`HGB_clf`, `RF_clf`, `LogReg`) — failed to beat lean `log_pick` on `2011–2024` leave-one-class-out WR/TE backtests.
+### Swarm Task: `weather_dome_modifier_v1` (Shadow / Offline Only — Respect Week 18 Data Lock)
+- **Objective:** Test a lean, non-linear precipitation & extreme-weather modifier **residual to our existing Vegas-anchored `build_proj.py` baseline** (which already includes `is_dome` and already dropped raw continuous `wind`/`temp`). Do **not** modify live `data/*.json` or weights during the Week 18 lock.
+- **Data Inputs:**
+  - `nflverse` schedules (`game_id`, `season`, `week`, `gameday`, `gametime` [ET], `location`, `stadium`, `stadium_id`, `roof`) + static `(lat, lon)` lookup table covering all US stadiums and neutral/international sites, plus retractable-roof status (`open`/`closed`) and SoFi fixed-roof/open-side flag.
+  - **Open-Meteo Forecast API** (live) and **Open-Meteo Historical Forecast / Previous Runs APIs** (backtest, kickoff to kickoff + 3h15m): hourly `precipitation_probability`, `rain`, `snowfall`, `temperature_2m`, and sustained `wind_speed_10m` (ignore gusts).
+- **Phase 1 — Highest-ROI Residual Tests (Run First):**
+  1. **Pregame Rain Flag (`>=50%` precip prob, `>34°F`, non-snow):** Fit shrinkage weights (`0.25x–1.0x`) residual to `build_proj.py` + Vegas totals for QB, WR, TE, K, and pass-catching RBs (plus D/ST boost only on heavy rain `>=6 mm`).
+  2. **Snow RB & Kicker Adjustment (`<=34°F` + snow flag):** Prevent Vegas-driven total drops from wrongly downgrading RBs (snow boosts RB scoring), while applying kicker downgrades for light (`<0.5"`) and heavy (`>=0.5"`) snow.
+  3. **Kicker Cold/Snow Hook (`kicker_drive_curve_v1`):** Feed dry cold (`21–39°F` and `<=20°F`), snow, and `20+` mph sustained wind directly into kicker FG-range conversion rates rather than skill-player baselines.
+- **Phase 2 — UI & Policy Integration (`startsit_policy_gate_v1`):**
+  - Surface a **Severe Weather Flag** (heavy rain `>=6 mm`, heavy snow `>=0.5"`, sustained wind `>=20 mph`, or `<=20°F`) inside the `1.0`-pt `REVIEW` Start/Sit band as a tiebreaker—do **not** apply continuous wind/temp curves to normal outdoor games.
+- **Guardrails & Pass Criterion:** Keep all code under `scripts/backtests/`. Must reduce out-of-sample MAE on **both** standalone `build_proj.py` and Sleeper-blended projections (or kicker MAE vs. `3.609` baseline) without degrading clean-weather bias.
