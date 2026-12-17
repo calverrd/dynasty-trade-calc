@@ -19,3 +19,49 @@
 - Files changed:
 - Backtest deltas (Brier / AUC):
 - Open questions for Gemini:
+
+### Pass — Non-Model Fixes (#2): Sleeper Trade Log & DST/Kicker Display
+
+#### 1. Trade Log — Missing Sleeper Trades
+- **Goal:** Ensure all completed Sleeper trades (including older weeks, multi-team/3-way trades, and pick-only trades) appear in the Trade Log instead of being silently dropped.
+- **What to audit & fix:**
+  1. Check the Sleeper `/transactions/{week}` loop to confirm it iterates through every week (`1..maxWeek`, including off-season/preseason week `1` where Sleeper logs early dynasty trades) rather than stopping at the current active week or missing earlier league IDs in `previous_league_id` chains.
+  2. Confirm the trade parser handles:
+     - **3+ team trades** (don't assume `roster_ids.length === 2`).
+     - **Draft-pick-only trades** where `adds`/`drops` are `null` or empty.
+     - **Deduplication keys** (`transaction_id`) so merging historical league years doesn't drop distinct trades or duplicate existing ones.
+  3. Log a concise count of trades fetched per league/season in the console or test output so missing weeks are obvious during audits.
+
+#### 2. Projections & Matchup — Always Show DST & Kicker
+- **Goal:** Always display **DST** and **Kicker (K)** rows/tabs on the Projections and Matchup pages, even when a synced Sleeper league does not start a DST or Kicker in its roster settings.
+- **What to audit & fix:**
+  1. Find where position filters or `roster_positions` hide `DEF`/`DST` or `K` when the synced league omits them.
+  2. Decouple the **display/filter toggle** from the league's active starter slots: render `K` and `DST` rows/tabs by default with a clear subtle indicator if the synced league doesn't start that position, rather than hiding the data completely.
+  3. Verify matchup totals still calculate strictly from the league's *actual* starter slots so showing `DST`/`K` in the reference tables never distorts a user's projected score.
+
+#### 3. Verification (Before Committing to `swarm/dec-updates`)
+- Run `node tests/site/check_syntax.mjs` and `node tests/site/check_site.mjs`.
+- Spot-check a non-DST synced league to confirm `DST` and `K` are visible without altering matchup starter totals.
+- Log exact changed file paths and verification results in `SWARM_BOARD.md`.
+
+- ### Pass — Read-Only Data Schema Pre-Audit (#3)
+
+> **Constraint:** Read-only inspection only. Do **not** modify `data/`, `wr_model.py`, `rbte_model.py`, `qb_model.py`, or `refresh_rookies.py`.
+
+#### 1. `nflverse` Combine CSVs (TE Athleticism Audit)
+- **Goal:** Verify coverage and missingness before running `HaSS` vs. `RAS` challengers in `p04_lab.py`.
+- **Checks to print & log:**
+  1. Exact row/TE prospect count across settled drafted classes (`2011–2024`).
+  2. Missingness rates by field for TEs: `ht`, `wt`, `forty`, `ten_yd` (10-yd split), `vertical`, `broad_jump`, `cone` (3-cone), `shuttle`.
+  3. Confirm how many TEs skip the `40` (`no_40 = 1`) vs. skip the entire Combine (`no_combine = 1`), and verify draft-slot imputation values so missing testers aren't silently penalized or inflated.
+  4. Spot-check **Harold Fannin Jr.** (short-area burst/agility profile) and **Colston Loveland** to confirm their Combine/height-weight entries match expected fields.
+
+#### 2. `data/stats/1999.json` – `data/stats/2026.json` (P-04 Years 1–3 Alignment)
+- **Goal:** Confirm season-by-season regular-season PPG pulls cleanly for `Years 1–3` (`season in {yr, yr+1, yr+2}`) instead of accidentally falling back to `predraft_dataset.csv`'s "any season so far" columns.
+- **Checks to print & log:**
+  1. Verify key schema parity across `data/stats/index.json`, `data/stats/players.json`, and individual year files (`1999.json`–`2026.json`), specifically checking player ID join keys, `games_played`, and regular-season week filtering (no playoffs/Week 18+ leakage).
+  2. Confirm `settled_max = lcs - 2` produces exact completed `Years 1–3` windows for `WR` (`14+/12+`), `RB` (`15+/12+`), and `TE` (`12+/17+`) matching `qb_model.py`.
+  3. Flag any players missing from `data/stats/*.json` who appear in `predraft_dataset.csv` (or vice versa) across `2011–2024`.
+
+#### 3. Output
+- Log the summary counts, missingness percentages, and any schema mismatches directly in `SWARM_BOARD.md` (and note them as pre-flight findings for `scripts/backtests/p04_years13/PLAN.md`).
