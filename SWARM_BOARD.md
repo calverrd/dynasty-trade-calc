@@ -261,3 +261,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - `C3`: QB joint ordinal cumulative-link (`M.up`/`M.safe` schema unchanged).
   - `C4`: TE `12+` binary outlier flag for dominant college `rec_yd_share` (`>= 0.25` / `0.30`).
 - **Explicitly Ruled Out (Do Not Re-Run):** Draft-capital × production at RB/WR; joint ordinal at WR/TE; NFL `prior_pass` / incumbent depth at WR/TE; replacing `U`/`ppg` with `xFP/G` in Stage 1; `xFP/G` in TE Stage 2.
+- ### Tiebreaker Rule — TE Stage 1 (`y2_model.py`: `lp` vs. `pdl`)
+- Where earlier sections conflict on TE Stage 1 (`lp + U + A` vs. `pdl + U + A`), test **both** head-to-head on the exact `118/118` parity rebuild across the same `R13` (`C ∈ {0.30, 0.10, 0.05, 0.03}`) and `R15` (`FIRST_K ∈ {4, 6, 8, 10, 12}`) grid.
+- Adopt whichever achieves the lower out-of-sample `LOCO` and walk-forward log loss with its Bonferroni-adjusted `90%` class-bootstrap CI clearing `0` (and keep outside analyst names out of tracked code/docs per Patch 123).
