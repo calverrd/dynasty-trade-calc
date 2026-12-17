@@ -110,3 +110,154 @@
   - `build_streamers.py`: preserve existing `ko` when `games.csv` is missing.
   - `D/ST` & `K` full 5-site update: `sfPills()`, `renderProj()`, header search (`L13017–13018`), and `defScoringNow()`/`kScoringNow()` label-vs-scoring parity (`L11259–11274`).
   - `index.html` fixes: Matchups kickoff flip (`L9689`), `muLineupCheck()` bye-week lock + flex order (`L9539–9553`), `lastWk` clamp (`L9634`), `projOf()`/`projCmpHtml()` ruled-out handling (`L12288–12357`), `projKRows()` injured kicker tie-break (`L12303–12311`), `USAGE_TIP` (`L11154`), `LA`/`LAR` Team Environment (`L12054–12056, 12598`), `usagePred1()` snap-lag (`L11165`), and offseason guard (`build_proj.py:130`, `build_lines.py:20`).
+  - ### Pre-Registered January Plans — Projections v3, Start/Sit Variance & Schedule Edge EPA
+> **Rule:** Keep playoffs pause intact (no live model weights, `index.html`, or `data/*.json` edits until after Week 18). Cite "public projection research" rather than outside analyst names (Patch 123).
+
+#### 1. `scripts/backtests/startsit/PLAN_hetero.md` — Heteroscedastic `muCall()` Variance
+- **Baseline:** Flat divisors (`9.6` non-QB, `9.8` QB vs. other) in `index.html` `muCall()`.
+- **Challengers (evaluated on actual blended projections across `2022–2026`, `proj >= 12` QB / `>= 6` skill):**
+  - **C1 (Primary):** 2-param global linear SD ($\sigma_i = a + b \cdot \text{proj}_i$, $\sigma_{\text{diff}} = \sqrt{\sigma_A^2 + \sigma_B^2}$); offline prior `2.77 + 0.339 * proj` beat flat divisors in `4/4` yrs PPR (`-0.00133` LOSO LL), Half-PPR (`-0.00075`), and Std (`-0.00069`), fixing `gap 8–30` and `QB–QB` overconfidence.
+  - **C2:** 8-param per-position linear SD ($a_{\text{pos}} + b_{\text{pos}} \cdot \text{proj}$).
+- **Pass Rule:** LOSO LL beats baseline with 90% week-bootstrap CI clearing `0`, `4/5` seasons better, all 3 pair types (`same`, `mixed`, `qb`) improved, calibrated within `2.0` pts on low (`<= 9`) and high (`>= 14`) pairs. Prefer **C1** unless **C2** beats **C1** with CI clearing `0`.
+
+#### 2. `scripts/backtests/schedule_edge/PLAN_epa.md` — Clean `qb_epa` Blend & Estimated Multi-Week Lines
+- **Step 0:** Reproduce shipped `SE_LINE` / `SE_SLOPE` (`fpa_s` and `fpa_s + dimp`) on `2016–2025`, then extend to `2016–2026`.
+- **Challengers:**
+  - **A (Unlined & `OW`):** `70%` pos `fpa_s` + `30%` clean `qb_epa` allowed (avoiding pass-play double-counting from summing QB + receiver `epa`; diagnostic only on `all_epa`).
+  - **B (Lined Next Game Control):** `fpa_s + qb_epa + dimp` vs. shipped `fpa_s + dimp` (LOSO) to verify `qb_epa` isn't redundant with Vegas `dimp`.
+  - **C (Estimated Lines on `OW`):** Test `linesIdx()` market-rating `src === 'est'` delta (games `< t`) on Next 4 Weeks.
+- **Pass Rule:** Bonferroni-adjusted 90% season-week bootstrap CI clearing `0` on Spearman, `7/11` seasons won (`2016–2026`), no position's Easiest-8 vs. Hardest-8 PPG gap hurt.
+
+#### 3. `scripts/backtests/proj_topdown/PLAN_jan2027.md` — `v3` Four-Stage Projection Pipeline
+1. **Promote `J7` (`blend_tdg`):** After grading Weeks 13–17 live (`4+` of 5 wins, start/sit intact), enable Run (`RB`, `k = 1.00`) / Pass (`QB+WR+TE`, `k = 0.97`) half-strength Vegas scaling (`4/4` yrs `2022–2025`, `4.586 → 4.559` MAE, `56.89% → 57.41%` start/sit).
+2. **Adopt `P-01` Component Decomposition (`build_proj.py` + `index.html` `projOf()`):** Predict `non_rec` and `rec` separately (export `[non_rec_ppr, qb6_non_rec, rec]`) and blend each with Sleeper (`4/4` yrs: `-0.010` Half-PPR, `-0.029` Std, flat Full PPR), plus pooled RB/WR training and `last-1` usage deltas (`snap_last`, `snap_last_vs_l4`, `tgt_last`, `car_last`, `xfp_last`).
+3. **One-at-a-Time Play-by-Play Ablation (`play_by_play_YYYY.csv.gz`):**
+   - **F-RZ:** Trailing team share of carries/targets inside the 20 and inside the 10 (`i10` / `ez`).
+   - **F-Pace:** Neutral-script seconds/play, neutral `PROE`, `no_huddle` rate, and opponent-adjusted combined plays *(raw box-score `aDOT`, `catch_rate`, `YPR`, and `comb_plays` already rejected)*.
+   - **F-Sit:** 3rd-down & trailing-script (`wp < 0.35`) share interacted with `team_spread`.
+- **Pass Rule:** Each block enters `build_proj.py` only if, *after blending with Sleeper + `J7`*, it cuts blended MAE in `4/5` seasons with Bonferroni-adjusted 90% week-bootstrap CI clearing `0` and start/sit accuracy not worse.
+- ### Additional Audit Delta — Role Forecast v3, Weekly Report & Streamers, and `v3` Caveats
+
+#### 1. Caveats on Earlier Projection Notes (Read Before `PLAN_jan2027.md`)
+- **`J7` (`blend_tdg`):** Re-run `blend_groups.py` on the patched (`R30-01`) Sleeper QB archive before promoting—the earlier `-0.027` MAE included the pre-patch QB INT bug. On live Weeks 13–14, `blend_tdg` beat `blend` on MAE (`-0.017` / `-0.079`) with start/sit tied (`63.84%` vs `63.98%`). If shipped client-side, freeze pre-kickoff team sums so Thursday Night Football/inactives don't inflate remaining teammates.
+- **`P-01` (component split):** Correctness fix for Half-PPR/Standard (`0.0` change in Full PPR); re-measure on full `build_proj.py` rather than the simplified Ridge proxy.
+- **Play-by-play (`F-RZ`/`F-Pace`/`F-Sit`):** Low-ceiling stretch test (~`-0.005` to `-0.008` blended MAE after the `25%–45%` Sleeper blend).
+- **Highest-impact priority order:** (1) CI/UI bugfixes now, (2) TE Year 2–3 `R13`+`R15`, (3) Matchups `muCall()` scaled variance ($\sigma_i = 2.77 + 0.339 \cdot \text{proj}_i$).
+
+#### 2. Add to Pass #2 (Non-Model CI & UI Fixes — Safe to Ship Now)
+- **`index.html` (`L12779`):** Exclude `'usage'` from preserved `STV.sort` keys when switching Stats → Players to `QB` or `ALL` (reset to `STV.view === 'week' ? 'pts' : 'ppg'`).
+- **`scripts/report/write_column.py` (`L106–108, 138`):** Normalize `tm` in `depth_index()` (`{"LAR": "LA"}.get(tm, tm)`) so `borrowed()` catches Rams fill-ins (live Week 15 fix: Konata Mumpfield / Davante Adams IR flips `WATCH` → `HOLD`).
+- **`report.html` Streamers (`L568, 665, 670–674`):**
+  - Add `['DST', 'D/ST']` pill (`L665`).
+  - Include `!defOk` in `dl` filter (`L673`) so non-DEF synced leagues still show D/STs under "Free or yours".
+  - Render `dstH` on `(SM.pos === 'ALL' || SM.pos === 'DST') && dl.length`, and omit empty `<div class="sm-tags">` (`L674`).
+  - Suppress the offensive empty-state banner when `SM.pos === 'DST'` (`L670–671`).
+  - Gate `sessionStorage.setItem(ck, ...)` on `ok.length > 0` (`L568`) so transient Sleeper failures aren't cached empty for 10 min.
+- **`scripts/proj/build_streamers.py` (`L147–184, 212, 390`):** Preserve both `ko` and per-team `day` from existing `data/streamers.json` when `games.csv` is missing and `(season, week)` matches.
+  - **DO NOT touch `build_proj.py:406` or `build_streamers.py:276`:** `ours`-only rows include 9 non-starting/FA QBs in Week 15; requiring Sleeper's row acts as a starter filter.
+
+#### 3. Pre-Register Now, Run Post-Week 18: `scripts/backtests/role_forecast_v2/PLAN_v3.md`
+- **Supersedes `J17` quadratic-only patch.** Full supported window: **`2013–2025`** (`13` seasons, `100%` `snpp`/`tsh`/`aysh` coverage; `2026` as unseen confirmation).
+- **Challengers vs. shipped `UTIL_W2`:**
+  - **C1 (`Joint10`, `alpha=100`):** `[snpp, rsh, tsh, aysh, ppr]` × `{last 4, season}`.
+  - **C2 (`Joint12`, `alpha=100`):** `[snpp, rsh, tsh, aysh, ppr, non_td_ppr]` × `{last 4, season}` *(no `fd`, `tatt`, or quadratic `Q`—`Joint12` alone cut WR `MADB 0.323 → 0.182` and `B10 -0.43 → -0.20`, beating `v2` in `10/13` seasons for both WR `-0.0184` and RB `-0.0234`)*.
+  - **C3 (`v2 + non_td_ppr`):** Constrained 6-feature blend for TE parsimony check (keep TE on `v2` if nothing clears).
+- **Downstream sync if adopted:** Keep `UTIL_W` (`v1`) untouched in `scripts/report/build_report.py` and `index.html`; update `scripts/report/build_ranges.py` (`forecast()`), rebuild `data/finish-ranges.json`, and verify `build_ranges.py --grade`.
+- 
+### Final Audit Delta — Weekly Report, Trade Chart, How It Works, Trade Calc & League
+
+#### 1. Add to Pass #2 (Non-Model CI & UI Fixes — Safe to Ship Now)
+- **Weekly Report Enhancements (`build_report.py`, `write_column.py`, `report.html`, `index.html:8742`):**
+  - **Price-aware risers (`ktc_sf`):** Read `ktc.json` (`superflexValues.value`) in `build_report.py` (preserving `prev`'s `ktc_sf` on same-recap reruns to avoid Wednesday churn). In `write_column.py`, prioritize a sub-`4,100` non-borrowed `BUY` riser for Takeaway #2, note `mostly priced` tier for `4,100+` risers (registering `str(int(kv))` in `C.used`), and show a `mostly priced` pill on `report.html`.
+  - **Rookie-year hitters (`rky_hit`):** Flag `s2_stage != "settled"` hitters with `gp >= 8` and `ppg >= mark - 1e-9` in `build_report.py:232`; update labels in `report.html` (`L352, L506`) and Scout (`index.html:8742`) to `"another X+ PPG (hit as rookie)"`.
+  - **Cross-list overlaps & position filters (`report.html`):** Add `also Running hot/cold` chips on `nMoverCard()` and mover takeaways only (`!!m && !/workload/.test(t.h || '')`). Add `All | RB | WR | TE` `[data-pos]` toggle to `Movers` and `Workload`, keeping mobile pill and `Show all N` counts synced.
+  - **Tests:** Add `tests/site/check_report.mjs` (wired into `.github/workflows/site-checks.yml`).
+- **Trade Chart & SELL Badges (`index.html:510, 5518`, `tests/site/check_chart.mjs`, `scripts/log_signals.py`):**
+  - Update `L510` copy to note `R:SELL` replaces `SELL NOW` / `SELL WINDOW` when strategy tags are on (currently suppressed on 17/17 SELL-flagged players in both SF and 1QB) — or allow `sellBadge` to show.
+  - In `check_chart.mjs`: switch to `#pmn [data-pmntab="stats"]` (`L208`), replace `closePlayerModal()` with `closePm()` (`L215`), and add FC Tier Grid range + badge-parity assertions.
+  - Add `("zonovan knight", "bam knight")` to `ALIAS_PAIRS` in `scripts/log_signals.py`.
+- **How It Works (`index.html:10395–11095`):**
+  - Add `live: 'stream'` to `'Weekly Report: Streamers'` in `AB_GRADES` (`L10747`, keeping `name`/`test` exact for `check_data.py:540–545`); fetch `data/stream-scorecard.json` in `abLive()` (`L10876`) and weight `said` by `said_n` in `abLiveLine(g)` (`L10881–10897`).
+  - Fix `Player card stats` (`L10628`): `"back to 2016"` → `"back to 1999"`.
+  - Sync `L10611`, `L10635`, `L10639`, `L10640`, `L10824–10826` with always-on `D/ST`/`K`, `mostly priced`, `hit as rookie`, and position filters.
+  - Fix `Stats` chip race inside `statsLoad()` (`L11092`): add `if (st.tab === 'about') renderAbout();`.
+  - Prepend `Dec 12`–`Dec 16` entries to `ABOUT_CHANGES` (`L10395`) and update `AB_NEXT` (`L10852–10857`).
+- **Trade Calc & League (`index.html:2815–2818, 4877, 4930, 5986–6069`):**
+  - `calibrateAdj()` (`L4877`): pass `srcAdj(m)` as the 4th arg to `evalIds(...)` so `'ktc'`/`'fc'` aren't handicapped against `'blend'` in Auto mode; update `L4930` note when `st.adjAuto` is on.
+  - `renderTradeTake()` (`L5986–6069`): exclude existing `res`/`tx`/`longOut` and incoming `hurtIds` from the solver pool (using `rdv` for contenders) without double-penalizing incoming IR players; declare `let nowDrop = false;` before `if (ctx)` to avoid block-scope `ReferenceError` at `L6069`.
+  - `teamArchetype()` (`L2815–2818`): pass `waiverFill('rdv')` to `solveLineup()` in the `live` branch to match `winNowOf()`.
+
+#### 2. Add to Post-Week 18 January Lab Queue (`NOTES.md` — No Live Changes Now)
+- **Trade Calc:** Drop `×0.6` deep-league pick discount (`N82` → `S2`) for 24-/32-team leagues; run `Lab 62` Part B (`l62b.mjs`) before updating `ADJ_PRIOR` (`FC 0.15 → 0.25`) and widening `calibrateAdj()`'s `1.50` cap. *(Keep 12T 3rd/4th picks unchanged given `Lab 60` `control.mjs` `+17.0%` multi-piece control.)*
+- **Trade Chart:** Refit `data/age-curves.json` sell table with `2025 → 2026` outcomes (`SELL_CHECK` `8/12` vs `3.7` expected); test continuous `nextYearInfo()` formulas for RB/TE; run `Lab 61 R42` to replace in-sample `C:`/`R:` cutoffs.
+- **League (`playoffModel()` & `renderTimeline()`):** Run `lab59` `po_core.mjs` sweep testing (a) Week `G + 1` projected starters from `data/proj.json`, (b) early-season `mpg[i]` shrinkage (`L9304`), and (c) `wPpg` (`G / (G + 8)`), plus optional future-1sts credit on `Team timeline`.
+- Double-checking the Trade Log brief against Sleeper's API documentation, scripts/trades/crawl_trades.py, trades.html, and data/trades/names.json caught five real traps in my previous draft:
+Corrections & Verifications from Double-Checking
+ * Sleeper's API has NO renewed_league_id field: Sleeper's /league/{league_id} object only links backward via previous_league_id (docs.sleeper.com), never forward. Asking Claude to follow renewed_league_id would have been dead code.
+   * Actual fix: Discover early-renewed next_season (2027) leagues via /user/{u}/leagues/nfl/{next_season} (using managers from your existing 2026 leagues, which L164–169 already sample), and whenever a newly found next_season league has previous_league_id matching a stored 2026 league, mark that old 2026 league archived (arch: 1) so it stops being polled.
+ * Accurate rollover & cache-loss behavior (crawl_trades.py:156–165): When .trade-state/leagues.json survives in the Actions cache, L164 does keep the old 2026 leagues to sample managers (it just takes 10 days at 300/day to repopulate 3,000 leagues). The real total-wipe risk is if the Actions cache expires after 2027 starts: SEEDS (2026 IDs) fail is_dynasty() at L159, leaving leagues empty and discovering 0 leagues. Falling back to src = SEEDS whenever leagues is empty makes cache recovery season-proof because /league/{old_seed}/users still returns managers who lead directly to 2027 leagues.
+ * API time-budget math (5,000 × 3 would time out): 5,000 leagues × 3 rounds = 15,000 calls, which at 10 calls/sec is already 25.0 minutes before discovery or HTTP latency (and ThreadPoolExecutor(4) bottlenecks below 10 calls/sec).
+   * Verified budget: Keep rounds at 2 weeks normally and add week - 2 only for leagues whose last read (r) is > 4 days old (outage recovery), poll [1] only for next_season leagues (avoiding 17 wasted calls on empty Weeks 2–18 during post), raise RATE to 8 calls/sec (480/min vs. Sleeper's 1,000/min guideline) with ThreadPoolExecutor(8), and scale MAX_LEAGUES to 4,000 (4,000 × 2 = 8,000 calls ≈ 16.7 min inside the 25-min cap).
+ * Live shared-name collision verified (data/trades/names.json): There is a real live collision right now: Justin Jefferson (6794, WR MIN vs. 13524, LB CLE). Fixing ?pid= exact-ID matching in trades.html:1113 directly fixes Justin Jefferson's "See his trades →" link.
+ * trades.html CSS grid catch (L36, L399): Both Classic (L36) and New Look (L399) hardcode a 5-column .filters grid (repeat(5, 1fr)). Adding fBb and fPpr (7 dropdowns) requires updating .filters / .filters-inline to repeat(auto-fit, minmax(120px, 1fr)) so desktop doesn't render an awkward 5 + 2 orphan row.
+Corrected Write-Up for Claude Code
+(Pure Trade Log crawler & trades.html fixes — touches zero model weights or pre-draft/Year 2–3 odds, keeping the playoffs pause intact. Paste after Claude resets tonight.)
+Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`, `.github/workflows/trade-log.yml`) and viewer (`trades.html`, `index.html:2160–2166`) — zero changes to model weights or pre-draft/Year 2–3 odds (playoffs pause stays intact):
+
+### 1. Fix Offseason Renewal & Outage Trade Gaps (`scripts/trades/crawl_trades.py`, `.github/workflows/trade-log.yml`)
+- **Crawl `season` + `next_season` (`str(int(season) + 1)`) during `post` / `off` / `pre` (`L94–97, 143–181`):**
+  - Update `is_dynasty(lg, seasons)` to accept a set of active target seasons: `target_seasons = {season, next_season}` when `stype in ("post", "off", "pre")`, else `{season}`.
+  - In discovery (`L169`), query `/user/{u}/leagues/nfl/{s}` for every `s` in `target_seasons`. Whenever a discovered `next_season` league has `lg.get("previous_league_id")` in `leagues`, mark the old league `leagues[prev]["arch"] = 1` so we immediately stop polling the pre-renewal copy.
+  - **Fix cache-loss seed recovery (`L156–165`):** If `SEEDS` are from an older season after a cache eviction, keep `src = list(SEEDS)` as a fallback when `leagues` is empty so `/league/{seed}/users` still retrieves active managers and rediscovers current-season dynasty leagues automatically. Add `DEFAULT_LEAGUES`'s 4th league (`1312088363624300544`) to `SEEDS`.
+- **Smart round polling & safe budget scaling (`L33, 36, 143, 178–187`):**
+  - Skip transaction polling for leagues with `v.get("arch") == 1` (renewed) or `v.get("s") not in target_seasons`.
+  - For `next_season` (`v["s"] > season`) leagues, poll **only round `[1]`** (both on initial read and daily, avoiding 17 wasted calls on empty Weeks `2–18` during `post`).
+  - For active `season` leagues: use `rounds` normally, and automatically include `max(1, week - 2)` during `regular` **only** if `now - v.get("r", 0) > 4 * 86400` (so multi-day outages recover missed weeks without adding 50% daily overhead).
+  - Raise default `RATE` from `5` to `8` calls/sec (`480`/min, well under Sleeper's `1,000`/min limit) with `ThreadPoolExecutor(8)`, and raise `MAX_LEAGUES` from `3000` to `4000` (keeping `4,000 × 2 = 8,000` calls ≈ `16.7` min safely inside `TRADE_MINUTES = 25`; update `.github/workflows/trade-log.yml` comment and count active `target_seasons` leagues in `index.json`).
+
+### 2. Fix Exact `pid` Filtering, Date Parsing, & Best Ball / PPR Filters (`trades.html`, `index.html:2160–2166`)
+- **Exact Sleeper `pid` filter (`trades.html:1113`):** Store `pidFilter` when `?pid=` is present, filter trades by exact `a.id === pidFilter` (fixing the live **Justin Jefferson** WR `6794` vs. LB `13524` collision in `data/trades/names.json`), render a removable `Player: <Name> ×` chip in `renderChips()`, and clear `pidFilter` if the user edits `$('q')`.
+- **Safe `IDX.updated` parsing (`trades.html:1048`):** Parse ISO timestamps safely whether seconds are present or omitted (`/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z$/.test(s) ? s.replace('Z', ':00Z') : s`).
+- **Add Best Ball (`fBb`) & Scoring (`fPpr`) filters (`trades.html:36, 399, 922–928, 969–1028`):** Filter on `r.bb` (`Any format / Managed lineup / Best ball`) and `r.ppr` (`Any scoring / Full PPR / Half PPR / Standard`), update `.filters` (`L36`) and `.filters-inline` (`L399`) from `repeat(5, ...)` to `repeat(auto-fit, minmax(120px, 1fr))` so all 7 selects lay out cleanly on desktop, and pass `&qb=&tep=&size=` from `loadTradesFrame()` (`index.html:2165`) for a one-tap `"Match my league"` filter chip when embedded.
+
+### Verification
+- Add a local mock-API self-test (using `SLEEPER_BASE` against a local Python HTTP server) verifying: (a) early-renewed `next_season` leagues are discovered during `post`/`off` and poll only round `[1]`, (b) `previous_league_id` marks the old league `arch: 1`, (c) empty-state fallback recovers from an older-season seed, and (d) `trades.html?pid=6794` matches only Justin Jefferson (WR) and excludes `13524` (LB).
+- Run `node tests/site/check_syntax.mjs .`, `python3 tests/site/check_data.py .` (with `SKIP_FRESH=1`), and `node tests/site/check_site.mjs .`.
+- Update `NOTES.md`, commit locally, and stop for my review and explicit `push`.
+### Second-Pass Audit Delta — Scouts, Projections Pipeline, Player Cards & `jan_models/PLAN.md`
+
+#### 1. Add to Pass #2 (Safe Non-Model Bugfixes — Zero Weight/Odds Changes)
+- **Scouts & Waivers (`index.html`):**
+  - `SE_CACHE` (`L11470, 11485, 11496`): Key by position (`const SE_CACHE = {};`, `SE_CACHE[pos]`) to stop 30+ full recomputations per Waiver Scanner `All` render.
+  - `scCuffs()` (`L8166`): Drop `.slice(0, 4)` so `"Open handcuffs"` matches `renderDepthCharts()` (`L9171–9180`).
+  - `usageRedraft()` (`L8084`): Weight `u.last.xfpg` / `u.prior.xfpg` by `u.last.xg` / `u.prior.xg` (not `g`) when `ffopportunity` lags.
+- **Stats / Projections Pipeline (`scripts/proj/`):**
+  - `build_proj.py:403–406`: Subtract `pass_int` from `pts_ppr` for QBs in `snapshot()` (matching `index.html:12280–12282`, `R30-02`) so `projlog`, `scorecard.py`, and `build_streamers.py` all score QB INTs at `−2`. Clip `test["proj6"]` at `0` (`L330`).
+  - `build_lines.py:20` & `build_proj.py:130`: May offseason schedule guard (use newest season with a played game unless `games.season.max()` Week 1 is within 14 days of UTC today).
+  - `kdst_log.py:171–174`: Dedupe snapshots by `run` (fixes live duplicate in `2026-w13-kdst.json`).
+  - Atomic `.tmp` + `os.replace` writes in `build_proj.py` (`L373, L424`), `build_lines.py` (`L31`), `scorecard.py` (`L317`), and `kdst_log.py` (`L173, L241`).
+- **Weekly Report (`report.html:245`):** Add `Doubtful` to `HURT` (`/^(IR|PUP|NFI|Sus|Out|Doubtful)/i`) to match `write_column.py:41` (`OUTISH`).
+- **Player Cards `#pmn` (`index.html:3899–4357, 12250–12254`):**
+  - `pmnSignalList()` (`L4187–4196`): Sync with Scout's `riserTag()` (`HOLD` / `WATCH` / `WAIT A GAME` / `MOSTLY PRICED` with `VG.up_priced_beat%` and column note).
+  - `pmnRangeBlock()` / `frRanges()` (`L4320–4355`): Pass `p`, check `longOut(p.id, null)` (`null` ownerKey so stale manager IR slots on healthy players don't suppress the bar).
+  - `pmnPriorTable()` (`L4238, 4277`): `QB` → `any of Years 1–3`; `WR/RB/TE` → `any season`.
+  - Header injury pill (`L4149`): Amber for `Questionable`; `teamKey()` on Career `Tm` & Season `Opp` (`L3996, 4010`); `statsSpanOf()` `aliasKey()` fallback (`L3904`).
+  - Overview `This season` (`L4352`): Show `Role Fcst` and `Week X proj` (`pj.v.toFixed(1)`) + `schedEdgeChip(p)`, and redraw open `#pmn` inside `projRerender()` (`L12250–12254`).
+
+#### 2. Post-Week 18 Queue — `scripts/backtests/jan_models/PLAN.md` (No Live Changes Now)
+- **Scout / Waivers:** Pre-register replacing `usageRedraft()` and Waiver `Usage` sort (`last-3 xFP`) with OOF Role Forecast `v2` / `v3` (`2013–2025`: OOF `v2` RB `+0.0317`, WR `+0.0258` `13/13`, TE `+0.0226`; `Joint12` RB `+0.0370`, TE `+0.0259`).
+- **Projections:** Fix `build_proj.py:283–289` `vacated_target_share` / `vacated_carry_share` (inclusive expanding shares, `hist.week + 0.5`, exclude self) + returning-from-IR fallback (`L162`).
+- **Weekly Report:** Test Role Forecast `v3` inside `Expect next` (`build_report.py:172`) and `bt_odds.py` (`starter_odds`).
+- **Part A — Rookie Stage 1 (`y2_model.py`, `2013–2024`, keeping 14-slot `v` array `k >= 4`):**
+  - `A1`: TE `pdl` + `R13` (`C ∈ {0.10, 0.05, 0.03}`) + `R15` (`k >= 8` hold).
+  - `A2`: RB/TE `A25` active-snap game share (`offense_pct >= 0.25`, `0–1` scale).
+  - `A3`: Smooth precision ramp `w(k) = (k - 1) / (k + τ)` (`τ ∈ {4, 6}`).
+- **Part B — Rookie Stage 2 (`y2_stage2.py`, `2016–2025`):**
+  - `B1`: WR `+xfp_shr` (load `ep_{s}.csv` from `RAW_DIR`).
+  - `B2`: TE `+l4_ppg`.
+- **Part C — Prospect Models (`2011–2024`):**
+  - `C1`: WR `R42-01` full-career `early_declare` + `F2` breakout form *(if `COLS`/`FIELDS` change, sync `pmOdds` in `index.html`, `prospects.html`, `bucket-explorer.html`)*.
+  - `C2`: RB `prior_pass` (median impute pre-draft, `draft_latest.json` post-draft) + `F9` (`Lab 44 N3`).
+  - `C3`: QB joint ordinal cumulative-link (`M.up`/`M.safe` schema unchanged).
+  - `C4`: TE `12+` binary outlier flag for dominant college `rec_yd_share` (`>= 0.25` / `0.30`).
+- **Explicitly Ruled Out (Do Not Re-Run):** Draft-capital × production at RB/WR; joint ordinal at WR/TE; NFL `prior_pass` / incumbent depth at WR/TE; replacing `U`/`ppg` with `xFP/G` in Stage 1; `xFP/G` in TE Stage 2.
