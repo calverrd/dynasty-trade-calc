@@ -89,3 +89,8 @@ Every rule here exists because something went wrong without it.
 ## Commit attribution
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
+
+## Git & Branching Rules
+- **Default branch:** Commit and push all changes to `swarm/dec-updates` (create it from `main` if it does not exist). Never commit directly to `main` unless explicitly instructed—`main` runs live GitHub Actions cron workflows (`wr-model.yml`, `stats-refresh.yml`) and serves the production site.
+- **No silent force pushes:** Never use `git push --force` or `git reset --hard` on shared branches, as this rewrites history and drops audit trails.
+- **Handoff logging:** After any commit, log the changed file paths and test/metric deltas in `SWARM_BOARD.md`.
