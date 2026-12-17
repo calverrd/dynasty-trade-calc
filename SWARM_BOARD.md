@@ -273,3 +273,18 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   3. **Expected Points & Volatility Split:** Convert adjusted bucket counts into expected fantasy points (weighting 50+ yard FG bonuses and PAT floor) plus a simple floor/upside spread metric.
   4. **Out-of-Sample Evaluation:** Benchmark against current kicker projections and raw team-points baselines on held-out weeks/seasons (including Week 13's **`3.609`** post-dedup baseline) before proposing any post-Week-18 integration.
 - **Guardrails:** Keep all work shadow/offline only under `scripts/backtests/` (no live model weights, no `data/*.json` overwrites, and respect `swarm/dec-updates` rules during the Week 18 lock).
+### Swarm Task: `weather_dome_modifier_v1` (Shadow / Offline Only — Respect Week 18 Data Lock)
+- **Objective:** Build and backtest a stadium/roof + pregame-forecast weather modifier module for weekly projections (QB, RB, WR, TE, K, D/ST) to test whether non-linear weather and dome adjustments reduce weekly projection MAE **residual to our existing baseline**—without modifying live `data/*.json` during the Week 18 lock.
+- **Data Inputs:**
+  - `nflverse` schedules (`game_id`, `season`, `week`, `gameday`, `gametime` [ET], `home_team`, `away_team`, `location`, `stadium`, `stadium_id`, `roof` [`dome`/`closed`/`open`/`outdoors`], `surface`, historical `temp`/`wind`).
+  - Static venue `(lat, lon)` lookup table covering all 30 US stadiums + international/neutral-site venues (for `location == "Neutral"`), plus a retractable-roof status check (`open` vs. `closed`) and fixed-roof/open-side flag (SoFi Stadium).
+  - Pregame hourly forecast window (kickoff to kickoff + 3h15m via NWS/Open-Meteo; historical validation via NOAA/IEM ASOS): sustained wind speed (mph; ignore gusts), precip type (`rain` vs. `snow`, using `<=34°F` / snow flag), expected accumulation (`mm` or `10:1` snow-to-liquid inches), precip probability (`%`), and temp (`°F`).
+- **Prior Multipliers to Backtest (all on uniform own-average baseline; fit shrinkage weights residual to Vegas/existing projections and never stack overlapping penalties linearly):**
+  1. **Dome / Closed Roof:** QB `+3.0%`, RB `+2.2%`, WR `+4.1%`, TE `0%` (`-0.3%`), K `+4.6%`, D/ST `-2.0%`.
+  2. **Rain (non-freezing, `>34°F`):**
+     - Pregame forecast `50%+` rain (primary live trigger): QB `-10.5%`, RB `-2.9%`, WR `-8.9%`, TE `-8.2%`.
+     - Measured/accumulation tiers: Light (`>0–6 mm`: QB `-8.0%`, WR `-6.9%`, K `-4.1%`, TE `-8.3%`, RB `-3.8%` with receiving hit harder than rushing) vs. Heavy (`6 mm+`: QB `-26.6%`, WR `-20.8%`, K `-17.9%`, RB `-7.2%`, D/ST `+15.3%`).
+  3. **Wind (sustained only):** `10–14 mph` (mild: `-3%` to `-4.5%` passing/K), `15–19 mph` (QB `-7.2%`, WR `-7.5%`, K `-7.2%`, D/ST `+5.3%`), `20+ mph` (QB `-12.8%`, WR `-10.9%`, K `-13.3%`, RB neutral; cap TE penalty near WR unless OOS proves otherwise).
+  4. **Snow:** Light (`<0.5"`: RB `+8.7%`, K `-10.4%`, passing neutral) vs. Heavy (`0.5"+`: RB `+6.4%`, QB `-25.1%`, WR `-15.0%`, TE `-31.9%`, K `-33.0%`). *Note: sportsbooks historically over-lower snow totals by ~2.1 pts—check for over-penalization if Vegas totals are already an input.*
+  5. **Cold (dry):** `21–39°F` (K `-7.7%`, offense near-neutral/RB `+3.6%`); `<=20°F` (QB `-17.9%`, WR `-14.7%`, K `-13.2%`).
+- **Evaluation & Guardrails:** Keep all work shadow/offline under `scripts/backtests/` (respect `swarm/dec-updates` and Week 18 lock). Evaluate strictly out-of-sample (walk-forward / held-out weeks) against current weekly projection MAE—including testing whether shrinking raw multipliers (e.g., `0.25x–1.0x`) avoids double-counting Vegas totals.
