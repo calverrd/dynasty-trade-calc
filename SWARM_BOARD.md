@@ -65,3 +65,14 @@
 
 #### 3. Output
 - Log the summary counts, missingness percentages, and any schema mismatches directly in `SWARM_BOARD.md` (and note them as pre-flight findings for `scripts/backtests/p04_years13/PLAN.md`).
+
+### Override — Provisional Early Run (Pre-Week 18, `2011–2023`)
+> **Goal:** Upgrade the rookie and prospect models on `swarm/dec-updates` before January using the fully settled `2011–2023` classes instead of waiting for Week 18 to settle `2024`.
+
+- **Execution Order (after Passes #2 and #3 complete):**
+  1. `p04_lab.py` — Unify WR (`14+/12+`), RB (`15+/12+`), and TE (`12+/17+`) onto Years 1–3 regular-season `8+`-game PPG on `2011–2023` (shadow mode).
+  2. TE challengers — Test `HaSS` and `RAS` (with `no_40` / `no_combine` flags) vs. `wt > 258`, plus `rec_yd_share` (`uncapped`, `0.30`, `0.22`).
+  3. RB challengers — Test `Ridge(log1p(b2s)) -> logistic` vs. `L2 logistic` (`C = 0.3`) and best-season receiving metrics.
+  4. `rookie_prior_anchor` — Compare Baseline vs. Challenger A (Bayesian prior offset) vs. Challenger B (prior offset + Empirical-Bayes early-usage shrinkage) on `G2–G17` / `G2–G6`, plus `2025` rookie trajectories for Colston Loveland and Harold Fannin Jr.
+- **Promotion Rule:** Merge winning updates from `swarm/dec-updates` → `main` only if they clear Bonferroni-adjusted `90%` bootstrap bars on `2011–2023` `LOCO` log loss and pass `RED_TEAM_CHECKLIST.md`.
+- **Follow-up Tag:** Mark the December merge as **provisional** and re-run `p04_lab.py` and `rookie_prior_anchor` on `2011–2024` after Week 18 settles to verify no drift.
