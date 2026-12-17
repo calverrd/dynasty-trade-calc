@@ -76,3 +76,8 @@
   4. `rookie_prior_anchor` — Compare Baseline vs. Challenger A (Bayesian prior offset) vs. Challenger B (prior offset + Empirical-Bayes early-usage shrinkage) on `G2–G17` / `G2–G6`, plus `2025` rookie trajectories for Colston Loveland and Harold Fannin Jr.
 - **Promotion Rule:** Merge winning updates from `swarm/dec-updates` → `main` only if they clear Bonferroni-adjusted `90%` bootstrap bars on `2011–2023` `LOCO` log loss and pass `RED_TEAM_CHECKLIST.md`.
 - **Follow-up Tag:** Mark the December merge as **provisional** and re-run `p04_lab.py` and `rookie_prior_anchor` on `2011–2024` after Week 18 settles to verify no drift.
+- - **Additional Pre-Registered Checks to Include in This Run:**
+  - **WR breakout preview:** Compare `eb <= 20.0` vs. continuous `Form D` (`bo + no_bo`) on `2011–2023` Years 1–3 (preview only; final decision held for February `F1` transfer fixes).
+  - **Missed-games usage adjustment:** Test `usage / (games_played + 2)` on early-season WR (`G1–G4`, `G1–G8`) and RB Brier scores vs. `rookie_prior_anchor`.
+  - **Rookie sample expansion (`R37`):** Check adding `2013–2014` rookie classes to the evaluation window.
+  - **Correctness & tier sweep:** Log `R30` QB 4-tier recheck (with round-to-1-decimal tiering), Jake Locker rounding, `>` vs. `>=` boundary edges, `J22` Profile Buckets Compare ranking, and `R31`/`R32`/`R34` RB/TE values.
