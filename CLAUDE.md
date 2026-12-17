@@ -94,3 +94,28 @@ Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
 - **Default branch:** Commit and push all changes to `swarm/dec-updates` (create it from `main` if it does not exist). Never commit directly to `main` unless explicitly instructed—`main` runs live GitHub Actions cron workflows (`wr-model.yml`, `stats-refresh.yml`) and serves the production site.
 - **No silent force pushes:** Never use `git push --force` or `git reset --hard` on shared branches, as this rewrites history and drops audit trails.
 - **Handoff logging:** After any commit, log the changed file paths and test/metric deltas in `SWARM_BOARD.md`.
+
+- ### Pass — Post-Week 18 "Go" Checklist (#4)
+
+> **Trigger:** Execute only **after** Week 18 settles the `2024` NFL season stats and `data/` finishes refreshing via cron. Keep all runs on `swarm/dec-updates` until approved for merge to `main`.
+
+#### 1. Data & Pre-Flight Confirmation
+- [ ] Confirm `2024` regular-season stats are settled in `data/stats/2024.json` and `settled_max = lcs - 2` covers `2011–2024`.
+- [ ] Confirm `scripts/backtests/p04_years13/PLAN.md` and `scripts/backtests/rookie_prior_anchor/PLAN.md` match the pre-flight findings from Pass #3.
+
+#### 2. Shadow-Mode Backtest Execution (No Live Writes Yet)
+- [ ] Run `p04_lab.py` in **shadow mode**:
+  - Verify `LOCO` + walk-forward (`2016–2024`) **log loss** (primary), **Brier score**, **era calibration** (`2011–16` vs. `2017+`), and **AUC** with `3,000`-draw `90%` bootstrap ranges (Bonferroni-adjusted for new features).
+  - Record TE `HaSS` vs. `RAS` vs. `wt > 258` and `rec_yd_share` (`uncapped`, `0.30`, `0.22`) results.
+  - Record RB `Ridge` vs. `L2 logistic` and receiving challenger deltas.
+  - Print `R30` tier counts / QB 4-tier recheck, `N85` `BUY`-gate movers, Draft Capital Delta, and `J20` `yr_ppg` export check.
+- [ ] Run `rookie_prior_anchor` backtest in **shadow mode**:
+  - Compare Baseline vs. **Challenger A** (Bayesian prior offset) vs. **Challenger B** (prior offset + Empirical-Bayes early-usage shrinkage).
+  - Confirm `G2–G6` early checkpoints and high-prior (`P_predraft >= 50%`) prospects improve without degrading `G12–G17`.
+  - Print `G2..G17` trajectories for **Colston Loveland** and **Harold Fannin Jr.**
+
+#### 3. Red-Team Gate & Atomic Promotion
+- [ ] Walk winning challengers through `RED_TEAM_CHECKLIST.md` — **halt** any feature that fails out-of-sample Brier/AUC or Bonferroni bars.
+- [ ] Run `node tests/site/check_syntax.mjs` and `node tests/site/check_site.mjs`.
+- [ ] Log final before/after metric deltas and changed file paths in `SWARM_BOARD.md`.
+- [ ] Open a Pull Request from `swarm/dec-updates` → `main` for atomic promotion of approved model updates and `J20` schema changes.
