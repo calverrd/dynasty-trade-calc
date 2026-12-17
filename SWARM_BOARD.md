@@ -329,3 +329,39 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - **Phase 2 — UI & Policy Integration (`startsit_policy_gate_v1`):**
   - Surface a **Severe Weather Flag** (heavy rain `>=6 mm`, heavy snow `>=0.5"`, sustained wind `>=20 mph`, or `<=20°F`) inside the `1.0`-pt `REVIEW` Start/Sit band as a tiebreaker—do **not** apply continuous wind/temp curves to normal outdoor games.
 - **Guardrails & Pass Criterion:** Keep all code under `scripts/backtests/`. Must reduce out-of-sample MAE on **both** standalone `build_proj.py` and Sleeper-blended projections (or kicker MAE vs. `3.609` baseline) without degrading clean-weather bias.
+- ### Swarm Task: `player_props_devig_v1` (Logger Now / Shadow Backtest in Jan — Respect Week 18 Data Lock)
+- **Objective:** Log weekly pre-kickoff NFL player props, de-vig them with `shin` into prop-implied PPR projections, and test whether adding prop-implied PPR as a feature or third blend component (with `build_proj.py` + Sleeper) reduces weekly MAE and improves Start/Sit accuracy. Do **not** alter live `data/proj.json` or weights before Week 18.
+- **Phase 1 — Weekly Snapshot Logger (Safe to Run Weeks 15–18):**
+  - Add `scripts/proj/fetch_props.py` (triggered by a GitHub Action on Sunday morning ~11:00 AM CT, using an API key stored in GitHub Secrets—start on The Odds API free 500-credit tier or PropLine free tier).
+  - Pull main lines for `player_pass_yds`, `player_pass_tds`, `player_rush_yds`, `player_reception_yds`, `player_receptions`, and `player_anytime_td` across major US books (DraftKings, FanDuel, BetMGM, Pinnacle/Circa when available).
+  - Save raw + de-vigged consensus snapshots to `data/propslog/<season>-w<week>.json` mapped to `gsis_id` / `sleeper_id` via `db_playerids.csv`.
+- **Phase 2 — De-Vigging & Prop-Implied PPR (`scripts/backtests/props_lab/`):**
+  - Use `shin.calculate_implied_probabilities()` to strip vig on two-way Over/Under lines (adjusting median line for asymmetric juice) and Anytime TD odds.
+  - Convert consensus fair lines into `prop_implied_ppr` (and `prop_implied_qb6`) per player-week; handle missing props gracefully (fallback to `build_proj.py` + Sleeper when a player has no posted line).
+- **Phase 3 — Out-of-Sample Evaluation (January Lab):**
+  - Benchmark `prop_implied_ppr` standalone and blended (`ours + Sleeper + props`) on logged 2026 weeks (plus PropLine/Odds API 2026 archive if pulled) against `data/proj-scorecard.json` MAE and Start/Sit decision-tier accuracy.
+- **Guardrails:** Keep API keys strictly in GitHub Secrets; fail soft if quota is exhausted or API is down (never block `proj-refresh.yml`); zero changes to live weights during Week 18 lock.
+- ### Swarm Task: `player_props_devig_v1` (PropLine Free Logger Now / Shadow Backtest in Jan — Respect Week 18 Data Lock)
+- **Objective:** Log pre-kickoff NFL player props weekly via **PropLine Free** (`1,000` req/day), de-vig them with `shin` into prop-implied PPR/QB6/Kicker projections, and test whether adding prop-implied projections as a third blend component (`ours + Sleeper + props`) reduces weekly MAE and improves Start/Sit accuracy. Do **not** alter live `data/proj.json` or weights before Week 18.
+- **API Setup (PropLine Free):**
+  - **Base URL:** `https://api.prop-line.com`
+  - **Auth:** `X-API-Key: $PROPLINE_API_KEY` header (stored in GitHub Secrets; prefer header over `?apiKey=` so keys stay out of logs).
+  - **Compression:** Always send `Accept-Encoding: gzip` (critical if using `urllib.request`, since raw NFL odds payloads are large and gzip ~15x smaller).
+  - **Sport Key:** `football_nfl`
+  - **Endpoints:**
+    1. `GET /v1/sports/football_nfl/events` — fetch this week's event IDs and kickoff times (1 req).
+    2. `GET /v1/sports/football_nfl/events/{event_id}/markets` — run once on first event to verify exact market keys (especially receiving yards, passing TDs, and kicking props) before hardcoding.
+    3. `GET /v1/sports/football_nfl/events/{event_id}/odds?markets=...` — pull per-game player props (~16 reqs/slate; stays well under the `1,000`/day hard cap that resets at `00:00 UTC`).
+  - **Target Market Keys:** `player_pass_yds`, `player_rush_yds`, `player_receptions`, `player_anytime_td`, plus verified keys from `/markets` for passing TDs, receiving yards, interceptions, and kicking (`Field Goals Made` / `Kicking Points` — feeds `kicker_drive_curve_v1`).
+  - **Quota & Error Guardrails:** Log `X-Daily-Used` / `X-Daily-Remaining` headers; honor `Retry-After` on `429`; fail soft on timeout/quota exhaustion so `proj-refresh.yml` never breaks.
+- **Phase 1 — Weekly Snapshot Logger (Safe to Ship Weeks 15–18):**
+  - Add `scripts/proj/fetch_props.py` (scheduled Thu/Sat/Sun pre-kickoff alongside `proj-refresh.yml`, or Sunday 11:00 AM CT minimum).
+  - Map player names to `gsis_id` / `sleeper_id` via `db_playerids.csv` (log unmatched names cleanly).
+  - Write raw + de-vigged consensus snapshots to `data/propslog/<season>-w<week>.json`.
+- **Phase 2 — De-Vigging & Prop-Implied PPR (`scripts/backtests/props_lab/`):**
+  - Strip vig with `shin.calculate_implied_probabilities()` on two-way Over/Under lines (adjusting median line for asymmetric juice) and Anytime TD odds (prioritizing sharp/consensus books like Pinnacle, DraftKings, FanDuel, BetMGM).
+  - Convert consensus fair lines into `prop_implied_ppr`, `prop_implied_qb6`, and `prop_implied_k`; fall back cleanly to `ours + Sleeper` when a player has no posted line.
+- **Phase 3 — Out-of-Sample Blend Evaluation (January Lab):**
+  - Grade logged Weeks 15–18 against `data/proj-scorecard.json` (and `data/kdst-scorecard.json` for kickers).
+  - **Optional January Backfill Gate:** Only if Weeks 15–18 show a positive MAE or Start/Sit lift, consider 1 month of PropLine Hobby (`$9/mo`) to pull 2026 Weeks 1–14 via `/events/{id}/odds/closing` and `/events/{id}/results` to fit 2027 positional blend weights—then revert to Free (`$0`) for 2027 weekly pulls.
+- **Guardrails:** API key in GitHub Secrets only; zero edits to live `data/proj.json` or production blend weights during the Week 18 lock.
