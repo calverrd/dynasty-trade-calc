@@ -288,3 +288,32 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   4. **Snow:** Light (`<0.5"`: RB `+8.7%`, K `-10.4%`, passing neutral) vs. Heavy (`0.5"+`: RB `+6.4%`, QB `-25.1%`, WR `-15.0%`, TE `-31.9%`, K `-33.0%`). *Note: sportsbooks historically over-lower snow totals by ~2.1 pts—check for over-penalization if Vegas totals are already an input.*
   5. **Cold (dry):** `21–39°F` (K `-7.7%`, offense near-neutral/RB `+3.6%`); `<=20°F` (QB `-17.9%`, WR `-14.7%`, K `-13.2%`).
 - **Evaluation & Guardrails:** Keep all work shadow/offline under `scripts/backtests/` (respect `swarm/dec-updates` and Week 18 lock). Evaluate strictly out-of-sample (walk-forward / held-out weeks) against current weekly projection MAE—including testing whether shrinking raw multipliers (e.g., `0.25x–1.0x`) avoids double-counting Vegas totals.
+- ### Swarm Batch: `oss_keepers_v1` (Shadow / Offline Only — Respect Week 18 Data Lock)
+- **Guardrails:** Respect `swarm/dec-updates` and the Week 18 lock. Do **not** modify live model weights or overwrite `data/*.json` before Week 18. Keep all model experiments under `scripts/backtests/oss_keepers/` and log input hash, split definition, and positional MAE / within-±3 / Start-Sit accuracy.
+
+1. **`test_asof_leakage_audit` (CI Unit Test — Safe to Ship Now)**
+   - **Target:** `scripts/proj/build_proj.py` feature builder.
+   - **Spec:** Write a pytest that selects a single historical week (e.g., 50 players in one week so cross-player `sched_edge` doesn't cross-contaminate across weeks), perturbs target-week stats (`ppr`, `xfp`, `targets`, `carries`, `snaps`, etc.), re-runs feature generation, and asserts `max_abs_diff == 0.0` on target-week features.
+   - **Pass criterion:** `0` leakage or index-alignment failures across QB/RB/WR/TE.
+
+2. **`shadow_blend_3way_rf_v1` (Weekly Projections — Post-Week-18 Candidate)**
+   - **Motivation:** On the leak-free box-score core (`2024–2026`), a 3-way `Ridge(alpha=50) + HGB + RandomForestRegressor` blend beat `Champ_50_50` (`4.7626` vs. `4.7689` MAE; `41.42%` vs. `41.18%` within ±3), with the largest gains at QB (`6.3209` vs. `6.3441`) and WR (`4.7968` vs. `4.8033`).
+   - **Spec:** Re-run walk-forward (`2022–2026`) on the **full** `build_proj.py` feature set (including Vegas implied totals, `is_dome`, vacated target/carry shares, and `questionable`) comparing `50/50 Ridge+HGB`, `1/3 Ridge+HGB+RF`, and per-position weights (e.g., higher tree weight on QB). Also check Sleeper-blended MAE and Start/Sit tier accuracy.
+   - **Pass criterion:** Beats current shipped `50/50` on both standalone MAE and Sleeper-blended MAE across held-out seasons without hurting bias or runtime budget in `proj-refresh.yml`.
+
+3. **`shadow_residual_quantile_bands_v1` (Floor/Ceiling UI Bands — Post-Week-18)**
+   - **Motivation:** Empirical positional validation-residual quantiles (2024 → 2025–2026) hit within ~1.5% of nominal 70% coverage on RB (`68.7%`), WR (`69.1%`), and TE (`68.3%`), while QB ran narrow (`62.6%`).
+   - **Spec:** Compute out-of-sample positional residual quantiles (`15th/85th` and `20th/80th`) from full `build_proj.py` walk-forward residuals—using a **2+ season rolling window for QB** to stabilize coverage—and export a lightweight lookup artifact for Start/Sit floor/ceiling display.
+   - **Pass criterion:** Empirical OOS coverage within ±3% of nominal across all four positions (including QB).
+
+4. **`startsit_policy_gate_v1` (3-State Start/Sit UI Policy — Post-Week-18)**
+   - **Motivation:** Routing close decision-tier pairs (`margin < 1.0` pt) to `REVIEW` lifted clean `RECOMMEND` accuracy from `55.30%` to `57.98%` while still recommending `60.9%` of pairs (`1.5` pts → `59.45%` / `45.6%`).
+   - **Spec:** Prototype a pure 3-state Start/Sit policy (`RECOMMEND` / `REVIEW` / `HOLD`):
+     - `HOLD`: Missing kickoff time, unverified injury status, or invalid evidence (no threshold overrides).
+     - `REVIEW`: Valid inputs with projection gap `< 1.0` pt (default; test `1.0` vs. `1.5` on full Vegas+Sleeper blend) — surface residual floor/ceiling bands instead of a forced pick.
+     - `RECOMMEND`: Valid inputs with projection gap `>=` threshold.
+   - **Pass criterion:** Higher Start/Sit accuracy on `RECOMMEND` calls on the full Sleeper-blended projections without over-flagging genuine edges.
+
+- **Dropped (Do Not Re-Run):**
+  - 8 extra lagged volatility/trend/EPA/route features (`ppr_vol_l6`, `xfp_vol_l6`, `ppr_trend`, `snap_trend`, `eff_over_exp`, `epa_ew`, `rt_l4`, `rt_ew`) — degraded MAE (`4.7731` vs. `4.7689`) and within-±3 (`40.87%` vs. `41.18%`).
+  - Bloated 20-feature pre-draft `up == 1` classifiers (`HGB_clf`, `RF_clf`, `LogReg`) — failed to beat lean `log_pick` on `2011–2024` leave-one-class-out WR/TE backtests.
