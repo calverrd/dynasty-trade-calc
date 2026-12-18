@@ -5,7 +5,7 @@
 // (--page: serve another copy of trades.html; the negative control: the page before Dec 17 fails the ?pid= checks)
 import http from 'http'; import fs from 'fs'; import path from 'path';
 
-const args = process.argv.slice(2), ROOT = path.resolve(args.find(a => !a.startsWith('--') && a !== args[args.indexOf('--page') + 1]) || '.');
+const args = process.argv.slice(2), ROOT = path.resolve(args.find((a, i) => !a.startsWith('--') && args[i - 1] !== '--page') || '.');   // (Dec 17, Gemini) a root given first was skipped when --page wasn't passed
 const PAGE = args.includes('--page') ? path.resolve(args[args.indexOf('--page') + 1]) : path.join(ROOT, 'trades.html');
 const PORT = +(process.env.PORT || 8796);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');

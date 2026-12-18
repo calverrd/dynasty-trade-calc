@@ -148,9 +148,13 @@ async function runPass2Fixtures(browser, baseUrl) {
   page.on('pageerror', (e) => errs.push(e.message));
   await stubExternal(page);
 
+  // (Dec 17, Gemini's review) a made-up synced league, so the Streamers tab really asks Sleeper (before, no league was
+  // saved, no request fired and the cache check below could not fail)
+  await page.addInitScript(() => { try { localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: '900000000000000001', name: 'Test League', me: 'Team1' }])); } catch (e) { /* */ } });
   // Stub Sleeper API with 500 first to verify empty league results are NOT cached in sessionStorage
-  let sleeperShouldFail = true;
+  let sleeperShouldFail = true, sleeperCalls = 0;
   await page.route('https://api.sleeper.app/**', (route) => {
+    sleeperCalls++;
     if (sleeperShouldFail) {
       return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
     }
@@ -243,8 +247,17 @@ async function runPass2Fixtures(browser, baseUrl) {
   });
   assert.equal(badCache, null, `Empty Sleeper response must not be cached in sessionStorage (${badCache})`);
 
-  // Flip Sleeper mock to healthy non-DEF league (Claude: wire exact setLeague postMessage if needed)
+  assert.ok(sleeperCalls > 0, 'The Streamers tab should have asked Sleeper for the saved league (else the cache check proves nothing)');
+
+  // Positive control: Sleeper healthy, a fresh load caches the full league list
   sleeperShouldFail = false;
+  await page.evaluate(() => sessionStorage.clear());
+  await page.reload({ waitUntil: 'networkidle' });
+  const smTab2 = page.locator('[data-tab="streamers"], [data-tab="stream"]').first();
+  if (await smTab2.count()) await smTab2.click();
+  await page.waitForTimeout(600);
+  const goodCache = await page.evaluate(() => { try { const c = JSON.parse(sessionStorage.getItem('dtc_stream_lg_v1') || 'null'); return c && Array.isArray(c.lg) ? c.lg.length : -1; } catch (e) { return -2; } });
+  assert.equal(goodCache, 1, `A full league load should be cached (got ${goodCache})`);
 
   assert.equal(errs.length, 0, `Fixture pass pageerrors: ${errs.join(' | ')}`);
   await context.close();

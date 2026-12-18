@@ -1120,9 +1120,9 @@
     render();
   }
   const again = () => { show = 60; render(); };
-  let tm; ['q', 'q2'].forEach(id => $(id).addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(again, 120); }));
+  let tm; ['q', 'q2'].forEach(id => $(id).addEventListener('input', () => { if (id === 'q') PID_Q = null; clearTimeout(tm); tm = setTimeout(again, 120); }));   // (Dec 17, Gemini) typing drops the ?pid= lock for good (retyping his name later is a name search)
   FILTER_IDS.forEach(id => $(id).addEventListener('change', again));
-  $('qClear').addEventListener('click', () => { $('q').value = ''; $('q').focus(); again(); });
+  $('qClear').addEventListener('click', () => { $('q').value = ''; PID_Q = null; $('q').focus(); again(); });
   $('q2Clear').addEventListener('click', () => { $('q2').value = ''; $('q2').focus(); again(); });
   $('swapBtn').addEventListener('click', () => { const a = $('q').value; $('q').value = $('q2').value; $('q2').value = a; again(); });
   $('q2mode').addEventListener('click', e => { const b = e.target.closest('button[data-mode]'); if (b) { mode = b.dataset.mode; again(); } });
