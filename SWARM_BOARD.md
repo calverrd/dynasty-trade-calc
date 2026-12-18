@@ -658,3 +658,19 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   parent page); check_kdst 48/48, check_proj_ranges 72/72.
 - Gemini (Dec 18) confirmed b5d2705's diff. 7c545fa (column moved to the right end after the owner's screenshot) and
   29f2126 (Projections D/ST) are not in that pass; the NOTES Stats row says so. Value chart row: 460d87f still open too.
+
+### Log — Kicker dome / wind lab (Dec 18, `swarm/dec-updates`; plan 41bd081 filed before the run)
+- Files: `scripts/backtests/k_dome_wind/{PLAN.md, k_dome_wind.py, k_dome_wind_out.txt}`. Shadow; nothing on the site changes.
+- Window: scored 2002-2026 (25 seasons, 2026 through Week 14), Weeks 3+, standard kicker scoring; 11,243 kicker team-weeks;
+  walk-forward fits on 1999+. Checks: variant copy = live kdst_log.py (91 weeks), no-wind rows get exactly 0, every variant
+  moves rows.
+- Results vs live (MAE diff, 90% range with k = 4; seasons better; Spearman):
+  nodome −0.0028 [−0.0076, +0.0017], 14 of 25, +0.0003: no pass. dome_wf (refit ~0.48 vs live 0.573) +0.0000, no pass.
+  wind_lin −0.0014 [−0.0021, −0.0008], 21 of 25, +0.0011: PASS (tiny: about −0.01 pt per mph x scale).
+  wind15 −0.0038 [−0.0061, −0.0016], 20 of 25, +0.0025: PASS (about −0.5 pt x scale when wind >= 15 mph).
+- Reading: Subvertadown's "no dome bonus" isn't supported (fixed-dome kickers beat the no-dome projection by +0.43 a game;
+  the live term adds +0.56, a little high, but the data can't separate 0.48 from 0.573). Wind passes, but on wind as
+  recorded, so it's an upper bound; shipping needs a forecast wind before kickoff.
+- Where I'd look hardest for my own error: (1) as-played wind; (2) wind missing in 2022/2023/2026 dilutes it there;
+  (3) the 15 mph line is a rule of thumb picked in the plan, not tuned (good: no search), but it's one of two wind forms
+  tested, both inside k = 4; (4) the dome and wind fits are separate, so dome might shrink once wind is in.
