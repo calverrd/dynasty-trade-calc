@@ -338,6 +338,22 @@ build_matrix.py and export_bucket_stats.py, which read the owner's Hit Rates she
 | N120 | Weekly Report cheap / priced line for risers (`VALUE["cheap"]`, scripts/report/build_report.py; every edition's `graded.value.cheap`) | 4,100 (KTC superflex) | Splits the value backtest's risers (75% vs 57% beat their peers at 6 weeks); from Dec 17 the column's dynasty advice and report.html's "mostly priced" pill read it from the edition (no copy in either) | First in the repo in 67e5456 (Dec 12 2026, Patch 127), from the Dec 10 units re-measure its comment describes (build_report.py L66-70; ~/sig_check/m3.py, not in the repo): the earlier DynastyProcess cut of 1,500 (rank 83) mapped to KTC's scale rank for rank. No record in git, NOTES or the labs of why DP 1,500 was chosen: on the rework list | Re-measured once (Dec 10) |
 
 
+## Prop logger, shadow only (`scripts/proj/fetch_props.py`, `.github/workflows/propslog.yml`)
+
+Logs PropLine NFL player props to `data/propslog/` on `swarm/dec-updates`. Nothing reads that folder yet. These numbers
+only decide what gets logged and when the logger stops, so they don't change any projection, odds or grade.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N121 | Upcoming-week horizon (`HORIZON_DAYS`) | 7 days | Games starting within 7 days of the run count as "the week", so Sunday's and Monday's games are logged | Chosen for the Sat / Sun pre-kickoff runs. PropLine returns no week number, so the window stands in for it. A Thursday game could fall outside it. | No source → rework list (untested; check against the real schedule in January) |
+| N122 | Quota floor (`MIN_REMAINING`) | 25 calls | Stops calling once `X-Daily-Remaining` drops below 25, out of the 1,000/day free tier | A safety margin of about 2.5% of the daily quota; no test on record | No source → rework list |
+| N123 | Retries (`MAX_RETRIES`, `RETRY_CAP_S`) | 1 retry; wait at most 60 s | One retry on 429 (honouring `Retry-After`) or a network error; a second 429 ends the run as `rate_limited` | Standard retry practice; no test on record | Reason on record: keeps a run inside the 10-minute job timeout |
+| N124 | Request timeout (`TIMEOUT_S`) | 20 s | Per-request timeout | Set by hand; no test on record | No source → rework list |
+| N125 | Per-event fallback cap (`MAX_EVENTS`) | 16 games | Most per-event odds calls in one run, used only when the bulk call returns no props for a game | About one slate of games (at most 16 in a week). Runtime check: at most 19 calls per run. | Reason on record: a week's slate fits the daily quota |
+| N126 | Runs kept per week file (`MAX_RUNS`) | 8 | Older runs are dropped from `data/propslog/<season>-w<week>.json` | Three scheduled runs a week plus manual runs; no test on record | No source → rework list |
+| N127 | Default market keys (`DEFAULT_MARKETS`) | 10 keys, e.g. `player_pass_yds`, `player_rush_yds`, `player_reception_yds`, `player_anytime_td` | Used only if the markets endpoint returns no `player_` keys; the file marks them `default_unconfirmed` | Named after the-odds-api's NFL player-prop keys. PropLine is said to follow that format, but the keys are not confirmed against PropLine's own list. | Unconfirmed until a live run's `market_keys.source` reads `markets_endpoint` |
+
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
