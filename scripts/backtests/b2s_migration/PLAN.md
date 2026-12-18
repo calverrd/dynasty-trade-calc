@@ -101,6 +101,15 @@ agree to 0.05 PPG. Of the 12 that don't:
   Ellison), and drafted TEs labelled RB / FB / LB lose it (Jaylen Samuels 10.6 -> 9.0, Connor Heyward, Jordan Thomas).
   The migration uses the drafted position (the model's position). Whether build.py changes too is the owner's call:
   it would move these 10 shipped labels, including the WR model's training labels.
-- 2 are not explained yet, both 2011 class and both higher in the shipped file: Mark Ingram 8.3 vs 7.67, Titus Young
-  9.6 vs 9.48. nflverse's current 2011 and 2012 weekly files give the same numbers as here, so the shipped build read
-  something else for them; to look into before step 2.
+- 2 were open, both 2011 class, both higher in the shipped file: Mark Ingram 8.3 vs 7.67, Titus Young 9.6 vs 9.48.
+  Checked Dec 18: nflverse has revised 2011 since. Young's shipped value is exactly what nflverse's legacy 2011 file
+  (player_stats_2011.csv: 151.1 PPR in 16 games vs 148.2 in today's stats_player_week) gives. Ingram's 2011 differs in
+  all three versions (91.4 today, 97.4 legacy, and the shipped value implies 104.7 in his 10 games), so it is a 2011
+  stat revision too, not a rule difference. The migration reads today's files; the 2 rows move with them.
+- Owner (Dec 18): build.py stays as it is until the January migration replaces these values (no label shift before the
+  freeze); the migration uses the drafted position.
+
+## Step 2 preview (filed before it runs, Dec 18)
+Owner asked to go on to step 2 now. It runs as a preview on the settled classes 2011-2023 with every rule above
+unchanged. The form is picked and frozen only on the January run that adds the 2024 class (lcs = 2026); the preview
+can't change a rule, a rung or a form.
