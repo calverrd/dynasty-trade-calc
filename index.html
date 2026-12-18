@@ -1677,6 +1677,14 @@
     // uses the season's age. The SELL flag rules still read today's age, unchanged (owner, Dec 11).
     const seasonAge = (age, s) => age - Math.max(0, Date.now() - Date.UTC(s, 8, 1)) / (365.25 * 864e5);
     // SELL rules (owner's call) and the table: NUMBERS.md N93
+    // (Dec 18) January changes, staged off. Each waits for its 2026 check (scripts/backtests/JANUARY_RUNBOOK.md) and the
+    // owner's go; turning one on is flipping it here (and, for J11, writing data/age-curves.json nextYear.QB). ?jan=1 in
+    // the address previews all of them in that browser tab only.
+    //   j10  Scout waivers: "Strong role" splits into "New starter" (newcomers) and "Bigger role" (jumps), J10 lab
+    //   j17  Role Forecast "≈ PPG" for WRs: lab 57's quadratic, capped at p95 of the training forecasts (N147)
+    //   J11  QB next-year odds: no switch here, the line shows once nextYear.QB exists in data/age-curves.json
+    const JAN_PREVIEW = (() => { try { return /[?&]jan=1\b/.test(location.search); } catch (e) { return false; } })();
+    const JAN = { j10: JAN_PREVIEW || false, j17: JAN_PREVIEW || false };
     function sellInfo(p) {
       if (!p || p.pick || !p.age) return null;
       const r = PPG[normName(p.name)] || PPG[aliasKey(p.name)];   // FantasyCalc / Sleeper spelling vs ppg.json (aliasIndex adds KTC's spelling on load)
@@ -1704,7 +1712,21 @@
     // 15+ PPG, a 15.1 and a 24.6 alike. Flagged players keep the table on badge and line (the cell's rate is the evidence
     // for the flag); RB and TE keep the table (nothing beat it / one narrow pass, held). Every place that prints a
     // player's next-year odds reads this, so no player shows two numbers.
+    // (Dec 18, J11 staged) QBs: the same formula's form on PPG with 6-point passing TDs (ppg.json q6 / pv6), 16+ PPG this
+    // season (8+ games) -> odds of 16+ next season; data/age-curves.json nextYear.QB, written by scripts/age/next_year_qb.py
+    // --write only after the January check and the owner's go (the formula or PPG alone, owner's tiebreak). No SELL flag,
+    // no display cap (settled Dec 12); a QB under 8 games this season gets no line.
+    function qbNextYear(p) {
+      const M = NEXTY && NEXTY.QB;
+      if (!M || !p || p.pick || !p.age) return null;
+      const r = PPG[normName(p.name)] || PPG[aliasKey(p.name)];
+      if (!r || r.pos !== 'QB' || r.q6 == null || r.q6 < (M.mark || 16) || (PPG_SEASON != null && r.s < PPG_SEASON)) return null;
+      const age = Number(p.age), ageS = seasonAge(age, r.s), pv = r.pv6 ?? null;
+      const z = M.intercept + M.ppg * r.q6 + M.age * ageS + M.prev * (pv != null ? pv : M.prevMean) + M.noprev * (pv != null ? 0 : 1);
+      return { odds: Math.round(100 / (1 + Math.exp(-z))), flag: null, ppg: r.q6, season: r.s, gp: r.gp, age, ageS, pv, last: false, thin: false, kind: 'qb', M };
+    }
     function nextYearInfo(p) {
+      if (p && p.pos === 'QB') return qbNextYear(p);
       const x = sellInfo(p);
       if (!x) return null;
       const M = NEXTY && NEXTY.WR;
@@ -1721,10 +1743,10 @@
     const lastWhy = x => `under 8 games in ${PPG_SEASON} so far; his last 8-game season was ${x.season} (${x.ppg} PPG), and the table has no rate for a player without an 8-game season this year`;
     // the line's words: "next season" is the season after the PPG's
     function nextYearText(x) {
-      const paren = x.kind === 'wr'
-        ? `${x.ppg} PPG in ${x.season}, ${x.pv != null ? `${x.pv} in ${x.season - 1}` : `no 8-game season in ${x.season - 1}`}, age ${x.ageS.toFixed(1)} on Sep 1`
+      const paren = x.kind === 'wr' || x.kind === 'qb'
+        ? `${x.ppg} PPG in ${x.season}, ${x.pv != null ? `${x.pv} in ${x.season - 1}` : `no 8-game season in ${x.season - 1}`}, age ${x.ageS.toFixed(1)} on Sep 1${x.kind === 'qb' ? '; 6-pt pass TDs' : ''}`
         : `${x.k} of ${x.n} similar players; ${x.ppg} PPG in ${x.season}`;
-      return { odds: nyPct(x), tgt: 'to repeat 12+ PPG next season', paren };
+      return { odds: nyPct(x), tgt: x.kind === 'qb' ? `to repeat ${x.M.mark || 16}+ PPG next season` : 'to repeat 12+ PPG next season', paren };
     }
     const sellTip = (p, x) => (x.last
       ? `${p.pos}: no next-year percent, ${lastWhy(x)}. The flag reads his age today, ${x.age.toFixed(1)}`
@@ -1745,7 +1767,7 @@
       if (!x) return '';
       if (x.last) return ` · <span title="No percent: ${lastWhy(x)}">Next-year odds: none (under 8 games in ${PPG_SEASON})</span>`;
       const t = nextYearText(x);
-      return ` · <span title="${x.kind === 'wr' ? `WR formula: this season's PPG, last season's and age, fit on ${x.M.n} WR seasons of 12+ PPG, ${x.M.seasons}` : 'Share of similar players (position, age, PPG) who posted 12+ PPG again the next season, 2015-2024'}">Next-year odds: <strong>${t.odds}</strong> ${t.tgt} (${t.paren})</span>`;
+      return ` · <span title="${x.kind === 'qb' ? `QB formula (6-point passing TDs): this season's PPG, last season's and age, fit on ${x.M.n} QB seasons of ${x.M.mark || 16}+ PPG, ${x.M.seasons}` : x.kind === 'wr' ? `WR formula: this season's PPG, last season's and age, fit on ${x.M.n} WR seasons of 12+ PPG, ${x.M.seasons}` : 'Share of similar players (position, age, PPG) who posted 12+ PPG again the next season, 2015-2024'}">Next-year odds: <strong>${t.odds}</strong> ${t.tgt} (${t.paren})</span>`;
     }
     fetch(`./data/age-curves.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (d && d.sell && d.ageCurves) { SELL = d.sell.table; AGE_R = d.ageCurves.table; NEXTY = d.nextYear || null; try { all(); } catch (e) { /* app not ready yet */ } }
@@ -4323,7 +4345,7 @@
       if (left < 2) return null;   // (Dec 8, Gemini) Weeks 17-18: too few games left for a range, so no panel
       if (lastW < W - 2) return { out: true, left };
       const b = left >= 10 ? '10+' : left >= 6 ? '6-9' : '2-5', t = FR.pos[pos][b];
-      const i = Math.max(0, Math.min(Math.round((A.usageProj - t.lo) / FR.step), t.p.length - 1));
+      const i = Math.max(0, Math.min(Math.round(((A.usageProjRaw ?? A.usageProj) - t.lo) / FR.step), t.p.length - 1));   // (J17) comps were matched on the raw forecast
       return { p: t.p[i], left, b };
     }
     function pmnRangeBlock(pos, A, F, lastW) {
@@ -4333,11 +4355,11 @@
       if (!r) return '';
       if (r.out) return `<div class="text-[11px] ${PMN_MUT}">Rest-of-season odds show once he is playing again.</div>`;
       const L = ['Top 6', '7–12', '13–24', '25–36', '37+', 'Missed half'];
-      return `<div class="pt-1.5 space-y-1" title="${esc(`From the 100 past ${pos}s (2016–2025) whose Role Forecast was closest to his ${A.usageProj.toFixed(1)} PPG with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
+      return `<div class="pt-1.5 space-y-1" title="${esc(`From the 100 past ${pos}s (2016–2025) whose Role Forecast was closest to his ${(A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
           <div class="text-[10.5px] font-semibold uppercase tracking-wider ${PMN_MUT}">Rest of season · ${r.left} weeks left · ${pos} finish (PPR)</div>
           <div class="flex h-2.5 rounded-full overflow-hidden">${r.p.map((v, i) => (v ? `<i style="width:${v}%;background:${FR_COL[i]}"></i>` : '')).join('')}</div>
           <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 pmn-mono text-[11px]">${r.p.map((v, i) => `<span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:${FR_COL[i]}"></i>${L[i]} <b>${v}%</b></span>`).join('')}</div>
-          <div class="text-[10px] ${PMN_MUT}">From the 100 past ${pos}s with the closest Role Forecast (${A.usageProj.toFixed(1)} PPG). Top 12: ${r.p[0] + r.p[1]}% · top 24: ${r.p[0] + r.p[1] + r.p[2]}%${r.p[5] < 100 ? ` (${Math.round(100 * (r.p[0] + r.p[1] + r.p[2]) / (100 - r.p[5]))}% of those who played half the rest)` : ''}.</div>
+          <div class="text-[10px] ${PMN_MUT}">From the 100 past ${pos}s with the closest Role Forecast (${(A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG). Top 12: ${r.p[0] + r.p[1]}% · top 24: ${r.p[0] + r.p[1] + r.p[2]}%${r.p[5] < 100 ? ` (${Math.round(100 * (r.p[0] + r.p[1] + r.p[2]) / (100 - r.p[5]))}% of those who played half the rest)` : ''}.</div>
         </div>`;
     }
     function pmnSeasonPanel(p) {
@@ -4482,10 +4504,10 @@
       const si = !p.pick && !ageTableOff(p) ? nextYearInfo(p) : null;
       if (!si) return '';
       if (si.last) return `<div class="pmn-panel p-3.5 space-y-1" data-nexty="last">${pmnLbl('Next-year odds')}<div class="text-xs font-semibold">No percent: ${lastWhy(si)}.</div><div class="text-[10.5px] ${PMN_MUT}">Past players who finished a season under 8 games repeated 12+ the next year far less often than their age-table cell said, so the card shows none.${si.flag ? ' The SELL flag reads his age today.' : ''}</div></div>`;
-      const t = nextYearText(si), wr = si.kind === 'wr';
-      const note = wr ? `WR formula: this season's PPG, last season's and age on Sep 1, fit on ${si.M.n} WR seasons of 12+ PPG, ${si.M.seasons} (8+ games). On seasons it never saw, it beat the age table.`
+      const t = nextYearText(si), wr = si.kind === 'wr' || si.kind === 'qb';
+      const note = si.kind === 'qb' ? `QB formula (6-point passing TDs): this season's PPG, last season's and age on Sep 1, fit on ${si.M.n} QB seasons of ${si.M.mark || 16}+ PPG, ${si.M.seasons} (8+ games). On seasons it never saw it beat the base rate (J11, Jan 2027).` : wr ? `WR formula: this season's PPG, last season's and age on Sep 1, fit on ${si.M.n} WR seasons of 12+ PPG, ${si.M.seasons} (8+ games). On seasons it never saw, it beat the age table.`
         : `Similar = same position, age band (age on Sep 1 of ${si.season}) and PPG level, 2015–2024 seasons (8+ games).${p.pos === 'WR' && si.flag ? ' A WR with a SELL badge keeps the table\'s cell: it is the evidence for the flag.' : ''}`;
-      return `<div class="pmn-panel p-3.5 space-y-1" data-nexty="${si.kind}">${pmnLbl(wr ? 'Next-year odds (WR formula)' : 'Next-year odds (age table)')}<div class="text-xs font-semibold"><span class="pmn-mono font-extrabold">${t.odds}</span> ${t.tgt} (${t.paren})</div><div class="text-[10.5px] ${PMN_MUT}">${note}${wr && si.odds >= 90 ? ' Shown as 90%+: the formula\'s highest odds ran a little above what happened.' : ''}</div></div>`;
+      return `<div class="pmn-panel p-3.5 space-y-1" data-nexty="${si.kind}">${pmnLbl(si.kind === 'qb' ? 'Next-year odds (QB formula)' : wr ? 'Next-year odds (WR formula)' : 'Next-year odds (age table)')}<div class="text-xs font-semibold"><span class="pmn-mono font-extrabold">${t.odds}</span> ${t.tgt} (${t.paren})</div><div class="text-[10.5px] ${PMN_MUT}">${note}${wr && si.odds >= 90 ? ' Shown as 90%+: the formula\'s highest odds ran a little above what happened.' : ''}</div></div>`;
     }
     function pmnPickOdds(p) {
       if (!p || !p.pick || !p.rd) return null;
@@ -6648,7 +6670,7 @@
             if (y.src === 'y2' && y2Ahead(y.L.y)) out.ppgSell.push(`${p.name} (${y.L.y.ppg.toFixed(1)} rookie PPG, Year 2–3 odds ${Math.round(y.odds)}%)`);
           }
           return; }
-        const si = nextYearInfo(p);   // (patch 118) the same next-year number the card prints
+        const si0 = nextYearInfo(p), si = si0 && si0.kind === 'qb' ? null : si0;   // (patch 118) the same next-year number the card prints; (Dec 18, J11) a QB's 16+ odds stay out of this repeat-12+ average
         // (patch 120) a last-season player has no number: he stays out of the average, not in it at 0%
         if (si && si.odds != null) { out.vN++; out.vVal += v; out.vW += si.odds * v; if (si.flag) out.sells.push(`${p.name} (SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'}, ${nyPct(si)} repeat 12+)`); }
         else if (si) { out.other++; if (si.flag) out.sells.push(`${p.name} (SELL ${si.flag === 'now' ? 'NOW' : 'WINDOW'}, under 8 games in ${PPG_SEASON})`); }
@@ -8055,7 +8077,7 @@
               || (L.tsh - R.tsh >= 5 && L.tsh >= 1.4 * Math.max(R.tsh, 0.1))
               || (L.carg - R.carg >= 4 && L.carg >= 1.4 * Math.max(R.carg, 0.1));
           } else up = (L.snpp || 0) >= 50;
-          if (top && up) b.role = true;
+          if (top && up) { b.role = true; b.newbie = !(R && R.g >= 2); }   // newbie: under 2 earlier games (J10)
           // xFP is standard PPR, so the fluke test compares PPR points (TE premium / bonuses would otherwise inflate it)
           else if (L.pprpg >= L.xfpg + 5 && L.pprpg >= 1.5 * L.xfpg && L.td >= 0.4) b.fluke = L.xg >= 2 ? 'fluke' : 'spike';
         }
@@ -8375,7 +8397,12 @@
           // (patch 124, Fable R41-02) "Strong role", not "Role change": on 2016-2025 the tagged free agents outscored same-PPG
           // ones by about 1.1 PPG over the next four weeks (10 of 10 seasons), but only 0.2 over same-xFP players who didn't
           // jump; the tag finds a strong role (and newcomers), the jump itself adds little. Same rule as before.
-          if (b && b.role) out.push(['Strong role', 'emerald', 'Top-quarter expected points among this league\'s free agents after a jump in snaps, targets or carries, or a newcomer with half the snaps. Checked on 2016–2025: these free agents scored about 1 PPG more over the next 4 weeks than free agents with the same recent PPG.']);
+          // (Dec 18, J10 staged; JAN.j10) the two halves as separate tags: newcomers +1.77 PPG over the next 4 weeks vs
+          // same-PPG free agents, jumps +0.72 (2016-2025, scripts/backtests/j10_strong_role/); a jump adds +0.09 over same-xFP
+          // non-jumpers, so "Bigger role" is about the usage level, not the jump. 2026 is the fresh check (runbook step 15).
+          if (b && b.role && JAN.j10) out.push(b.newbie ? ['New starter', 'emerald', 'New to the lineup (under 2 earlier games) with half the snaps or more and top-quarter expected points among this league\'s free agents. Checked on 2016–2025: these scored about 1.8 PPG more over the next 4 weeks than free agents with the same recent PPG.']
+            : ['Bigger role', 'emerald', 'Top-quarter expected points among this league\'s free agents, after a jump in snaps, targets or carries. Checked on 2016–2025: about 0.7 PPG more over the next 4 weeks than free agents with the same recent PPG; the edge is the high usage, not the jump itself.']);
+          else if (b && b.role) out.push(['Strong role', 'emerald', 'Top-quarter expected points among this league\'s free agents after a jump in snaps, targets or carries, or a newcomer with half the snaps. Checked on 2016–2025: these free agents scored about 1 PPG more over the next 4 weeks than free agents with the same recent PPG.']);
           if (b && b.fluke) out.push([b.fluke === 'spike' ? '1-game spike' : 'Box-score fluke?', 'rose', 'Points well above his expected points, 40%+ from touchdowns. Checked on 2016–2025: flagged players kept about 40% of their points over the next 4 weeks (similar players kept 76%).']);
           return out;
         };
@@ -11189,6 +11216,13 @@
     // Same 0-100 scale (top = 99th-percentile forecast). The Weekly Report's role score stays v1 over his last 3 games
     // (its riser list was graded on it; a v2 detector did no better, ~/v2/v2grade.py).
     const UTIL_W2 = { RB: { a: 0.4047, b: 0.6311, c: -0.1918, top: 20.75 }, WR: { a: 0.2547, b: 0.7902, c: -0.3386, top: 18.24 }, TE: { a: 0.3579, b: 0.7084, c: -0.341, top: 15.05 } };
+    // (Dec 18, J17 staged; JAN.j17) WR "≈ PPG" only (the 0-100 score keeps its linear scale, owner Dec 13): lab 57's
+    // quadratic on the v2 forecast, refit out of fold by scripts/backtests/j17_role_refit/refit.py on 2016-2025
+    // (q0 + q1 x + q2 x^2), with the bend capped at p95 of the training forecasts (N147): above it, the bonus stays at its
+    // cap value and the line runs at slope 1. January: refit.py --confirm on 2026 first, then these numbers are re-read
+    // from its output before the switch goes on.
+    const RF_WR_Q = { q0: 1.0560, q1: 0.7109, q2: 0.01563, cap: 15.87 };
+    const rfWrQ = x => { const Q = v => RF_WR_Q.q0 + RF_WR_Q.q1 * v + RF_WR_Q.q2 * v * v; return x <= RF_WR_Q.cap ? Q(x) : Q(RF_WR_Q.cap) + (x - RF_WR_Q.cap); };
     function usagePred1(pos, rows) {
       const M = UTIL_W[pos], m = k => rows.reduce((t, r) => t + (Number(r[k]) || 0), 0) / rows.length;
       const ppr = rows.reduce((t, r) => t + statsPoints(r, pos, STATS_STD_SC), 0) / rows.length;
@@ -11199,7 +11233,7 @@
     function usageScore(pos, rows, hist) {
       const M = UTIL_W[pos]; if (!M || !rows.length) return null;
       const B = UTIL_W2[pos], h = hist && hist.length ? hist.slice().sort((a, b) => a.w - b.w) : null;
-      if (B && h) { const pred = B.c + B.a * usagePred1(pos, h.slice(-4)) + B.b * usagePred1(pos, h); return { score: Math.max(0, Math.min(100, 100 * pred / B.top)), proj: Math.max(0, pred), v: 2 }; }
+      if (B && h) { const pred = B.c + B.a * usagePred1(pos, h.slice(-4)) + B.b * usagePred1(pos, h); return { score: Math.max(0, Math.min(100, 100 * pred / B.top)), proj: Math.max(0, pos === 'WR' && JAN.j17 ? rfWrQ(pred) : pred), projRaw: Math.max(0, pred), v: 2 }; }
       const pred = usagePred1(pos, rows);
       return { score: Math.max(0, Math.min(100, 100 * pred / M.top)), proj: Math.max(0, pred), v: 1 };
     }
@@ -11241,7 +11275,7 @@
       a.tprr = a.rt ? a.tgt / a.rt : 0; a.yprr = a.rt ? a.cy / a.rt : 0; a.tps = a.snp ? a.tgt / a.snp : 0;
       a.cmpatt = a.att ? `${a.cmp}/${a.att}` : '';
       a.rshp = perG('rsh') * 100;
-      const us = usageScore(pos, rows, usageHist(pl, rows)); a.usage = us ? us.score : null; a.usageProj = us ? us.proj : null;
+      const us = usageScore(pos, rows, usageHist(pl, rows)); a.usage = us ? us.score : null; a.usageProj = us ? us.proj : null; a.usageProjRaw = us ? (us.projRaw ?? us.proj) : null;
       // ± column = ± xFP at every position (Dec 2026 audit): the Role Forecast leans on trailing PPG (about 38% of its
       // RB / WR weight), so a PPG-minus-forecast gap shrinks every top scorer toward the mean and isn't an opportunity
       // read. The forecast stays in its own column.
@@ -11260,7 +11294,7 @@
       if (none('wopr')) a.wopr = null;
       if (none('rt')) { a.rt = a.tprr = a.yprr = null; }
       if (none('snp') && none('snpp')) { a.snp = a.snpp = a.tps = null; }
-      if (none('snpp') || none('tsh')) { a.usage = a.usageProj = null; }
+      if (none('snpp') || none('tsh')) { a.usage = a.usageProj = a.usageProjRaw = null; }
       return a;
     }
     // (Dec 11) a negative stat (rushing yards, aDOT) reads with a true minus, as the site's other numbers do
@@ -11929,7 +11963,7 @@
         hasEp: xr.some(r => r.rec_x != null || r.td_x != null),
       };
       const us = usageScore(pos, rows); a.role = us ? us.proj : null;                       // v1 over these weeks (role momentum compares windows)
-      const uf = usageScore(pos, rows, usageHist(pl, rows)); a.roleF = uf ? uf.proj : null;   // v2: the forecast after the window's last week
+      const uf = usageScore(pos, rows, usageHist(pl, rows)); a.roleF = uf ? (uf.projRaw ?? uf.proj) : null;   // (J17: the chart keeps the raw forecast) v2: the forecast after the window's last week
       if (wk.length >= 2) { const v = wk.reduce((t, q) => t + (q.p - ppgL) ** 2, 0) / (wk.length - 1); a.sd = Math.sqrt(v); }
       const lo = wk.reduce((m, q) => (q.p < m.p ? q : m), wk[0]), hi = wk.reduce((m, q) => (q.p > m.p ? q : m), wk[0]);
       a.min = lo; a.max = hi; a.boom = wk.length ? 100 * wk.filter(q => q.p >= UV_BOOM[pos]).length / wk.length : 0;

@@ -700,3 +700,18 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   season's own lines.
 - Owner (Dec 18): keep R12's 6 / +0.8; park 8 / +0.8, the season-adaptive home edge and the "Why so high / low" drawer
   bullets until after the January merge (runbook); the weather job switches to main at the merge.
+
+### Log — January page changes staged off (Dec 18, `swarm/dec-updates`, not pushed)
+- index.html: `JAN = { j10: false, j17: false }` (`?jan=1` previews both in one tab). J10: usageBadges marks newcomers
+  (`b.newbie`); with the switch on the chip reads "New starter" / "Bigger role", off "Strong role". J17: `RF_WR_Q` +
+  `rfWrQ` (refit.py's out-of-fold Q, capped at 15.87) on WR ≈ PPG only; the 0-100 score, the Usage Chart's x and the
+  finish-range comps keep the raw forecast. J11: a QB branch in nextYearInfo (16+ with 6-pt TDs -> odds of 16+ next
+  season, no flag or cap), shown only once data/age-curves.json has nextYear.QB; QBs stay out of the roster repeat-12+
+  average. scripts/refresh/refresh_rookies.py writes q6 / pv6 for QBs to ppg.json (parity with nextyear_lib's QB table:
+  76 QB seasons 2024-2025, max difference 7e-15).
+- Tests: new check_jan_staged.mjs 41/41 offline (zero change while off: 465 players' usage numbers, 20,213 characters of
+  Stats / Scout text equal the page before; J17 on: 209 WRs on the capped curve; J11 odds and no-line cases; J10 split);
+  4 of 4 screenshots (Stats WR and Scout at 1280 / 390) pixel-identical before / after. Added to site-checks.yml.
+- Where I'd look hardest for my own error: (1) J17's Q numbers are refit.py's 2016-2025 fit; January re-reads them from
+  `--confirm`; (2) the J10 chip words were checked in the page source, not on a rendered waiver list (the fixture has
+  no tagged free agents to render); (3) ppg.json gains q6 / pv6 only at the first refresh run from main.

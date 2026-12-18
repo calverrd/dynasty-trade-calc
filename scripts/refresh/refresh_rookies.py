@@ -403,14 +403,19 @@ def norm_name(x):
 def write_ppg():
     """Latest 8+ game season PPG per QB/RB/WR/TE (current season once 8 games are in, else last season).
     PPR; TEs get +0.5 per catch (1.5 TE premium). pv = his PPG the season before that one (8+ games; left out when he
-    had no such season): the WR next-year formula's last-season input (data/age-curves.json nextYear, patch 118)."""
-    x = wk[wk.season >= CUR - 2].assign(tep=lambda d: d.fantasy_points_ppr + 0.5 * d.receptions)
+    had no such season): the WR next-year formula's last-season input (data/age-curves.json nextYear, patch 118).
+    (Dec 18, J11 staged) QBs also carry q6 / pv6: the same PPG with 6-point passing TDs (PPR + 2 per passing TD), the
+    QB next-year formula's inputs (scripts/age/next_year_qb.py); the page reads them only once nextYear.QB exists."""
+    x = wk[wk.season >= CUR - 2].assign(tep=lambda d: d.fantasy_points_ppr + 0.5 * d.receptions,
+                                        q6=lambda d: d.fantasy_points_ppr + 2 * d.passing_tds.fillna(0))
     x = x[x.position.isin(["QB", "RB", "WR", "TE"])]
     g = x.groupby(["player_id", "season"]).agg(n=("player_display_name", "last"), pos=("position", "last"), gp=("week", "count"),
-                                               ppr=("fantasy_points_ppr", "sum"), tep=("tep", "sum")).reset_index()
+                                               ppr=("fantasy_points_ppr", "sum"), tep=("tep", "sum"), q6=("q6", "sum")).reset_index()
     g = g[g.gp >= 8]
     g["ppg"] = np.where(g.pos == "TE", g.tep, g.ppr) / g.gp
+    g["q6"] = g.q6 / g.gp
     prev = {(p, s): v for p, s, v in zip(g.player_id, g.season, g.ppg)}
+    prev6 = {(p, s): v for p, s, v in zip(g.player_id, g.season, g.q6)}
     g = g[g.season >= CUR - 1].sort_values("season").groupby("player_id").tail(1)
     out = {}
     for r in g.itertuples():
@@ -421,6 +426,11 @@ def write_ppg():
         pv = prev.get((r.player_id, r.season - 1))
         if pv is not None:
             out[k]["pv"] = round(float(pv), 1)
+        if r.pos == "QB":
+            out[k]["q6"] = round(float(r.q6), 1)
+            pv6 = prev6.get((r.player_id, r.season - 1))
+            if pv6 is not None:
+                out[k]["pv6"] = round(float(pv6), 1)
     path = f"{SITE}/ppg.json"
     # built = when these numbers last changed (patch 119: the daily data check reads it in season); an unchanged
     # file keeps its old stamp, so a rerun with nothing new doesn't commit

@@ -146,6 +146,10 @@ jobs:
 
       # (Dec 18) Schedule Edge's Roster column: every listed player's line names the team the page's ownership maps say,
       # names level with their roster lines (Tailwind live from the CDN here), gone with no synced league; 1280 and 390
+      - name: January changes staged off
+        if: always()
+        run: node tests/site/check_jan_staged.mjs .
+
       - name: Schedule Edge roster column
         if: always()
         run: node tests/site/check_se_roster.mjs .
