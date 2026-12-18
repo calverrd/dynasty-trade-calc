@@ -619,3 +619,22 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where I'd look hardest for my own error: (1) J13's candidate weights shift between x1 and x2 once td is in (collinear inputs), so read its gain, not its weights; (2) J7's verdict needs all five weeks, and Weeks 16-17 run on the 2013-trained projection; (3) J5's played-again outcome counts any regular-season game after the snapshot, including a one-snap return.
 - D/ST lab (Dec 18, scripts/backtests/dst_lab/, PLAN.md committed first in b07b6f8): QB rates, SOS, pace, weather all fail against a refit of the live projection (4,544 team-games 2017-2026); nothing changed.
 - J10 (Dec 18, scripts/backtests/j10_strong_role/, plan a1e1b68 first): split verdict on 2016-2025 (newcomers +1.77, jumps +0.72, difference +1.05, 8 of 10); 2026 check in the runbook; no page change yet.
+
+### Log — J5 log columns + Projections D/ST view (Dec 18, `swarm/dec-updates`, not pushed)
+- 460d87f (J5): `index.html` strategyTagMap carries `rdvMed` (RDV_MED) on the map (a property, not an entry, so the tags
+  don't change); `scripts/log/page_log.mjs` appends `rdv` and `rdv_med` to each tag row (new last columns; j5_injury_cuts.py
+  reads by name, check_data.py only reads the newest file's date). `tests/site/check_chart.mjs`: new J5 check fails on the
+  old page and passes on the new one; its other 3 failures (Tier Grid, phone list, "tailwind is not defined") fail the same
+  way on the old page (this sandbox blocks the Tailwind CDN).
+- Projections D/ST (owner's LFFL question): a D/ST pill on Stats → Projections; `projDstRows` uses `dstProjector` in
+  `defScoringNow()` scoring (one row per team playing the week, floored at 0 like Matchups); the row toggle opens Schedule
+  Edge's `dstRangeHtml`; roster tags only where the league starts a D/ST; away games read "@"; the stale "D/ST projections
+  are on Schedule Edge" line is gone in the D/ST view; on a phone the 8 pills sit in 2 rows of 4 (44 px taps). `loadSched`
+  redraws Projections when D/ST waits on the schedule. HEAT_N DEF 24 documented in NUMBERS N91.
+- Tests: check_proj_ranges 72/72 (24 new: pill click, one row per team, every number = `muTeamProjFor` (Matchups), drawer
+  opens/closes, tags on/off by slot, failure injection: schedule missing; at 1280 and 390). The new checks error out on the
+  old page. check_kdst: same 4 Tailwind-only failures as the old page. check_syntax clean.
+- Where I'd look hardest for my own error: (1) the range harness stubs Tailwind, so the "pill fits on a phone" check
+  passes without CSS; the 2-row layout was checked by screenshot with Tailwind v4's browser build, not the v3 CDN the site
+  loads; (2) Slp is blank for D/ST (Sleeper's DEF projections aren't fetched), so Proj = Ours by construction; (3) the
+  league's own DEF keys come from `lg.defSc`, which only a fresh sync fills.

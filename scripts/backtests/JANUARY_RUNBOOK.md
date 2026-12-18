@@ -30,6 +30,7 @@ goes through Gemini's audit and confirmation pass (rule 7) before it's called do
 
 - J5 schema (owner, Dec 18): the Tuesday prediction log's tag rows also log each player's raw redraft value (rdv) and
   his position's median (RDV_MED), so the 25% "out for the season" cut can be tested at other levels next season.
+  Done on the branch (460d87f: strategyTagMap carries RDV_MED; page_log.mjs appends `rdv`, `rdv_med`); it logs once merged.
 - LFFL and any league without a DEF slot: D/ST shows on Schedule Edge only after the merge (swarm Pass 2, Dec 17:
   standard DEF keys, labeled); on `main` today the pill is hidden there.
 

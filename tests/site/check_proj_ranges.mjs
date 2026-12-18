@@ -187,6 +187,49 @@ for (const width of [1280, 390]) {
   await page.close();
 }
 
+// 9 (Dec 18; owner: LFFL's D/ST projections) Stats -> Projections -> D/ST: a real click on the pill at 1280 and 390;
+// one row per team playing that week; every row's number is the Matchups card's own (muTeamProjFor, the production
+// helper, in the same scoring); a row's toggle opens the D/ST drawer; roster tags only where the league starts a D/ST;
+// failure injection: a schedule that didn't load says so instead of an empty list
+for (const width of [1280, 390]) {
+  const { page, errs } = await open(width);
+  await ev(page, `(() => { PROJ.doc = ${DOC}; PROJ.sl = {}; PROJ.slK = {}; PROJ.wk = 15; PROJ.pos = 'ALL'; PROJ.owner = 'all'; PROJ.q = ''; PROJ.open = new Set();
+    activeLeague.startSlots = [...(activeLeague.startSlots || []).filter(x => x !== 'DEF'), 'DEF']; switchTab('stats'); STV.sub = 'proj'; renderStats(); })()`);
+  await page.waitForTimeout(800);
+  await ev(page, `(() => { const b = [...document.querySelectorAll('#projPane [data-projpos="DST"]')].find(x => x.offsetParent !== null); b && b.click(); })()`);
+  await page.waitForTimeout(3000);   // the stats file, lines and schedule
+  const R = await ev(page, `(() => { renderProj(); const pane = document.getElementById('projPane');
+    const pill = [...pane.querySelectorAll('[data-projpos="DST"]')].find(x => x.offsetParent !== null);
+    const rows = projDstRows(defScoringNow(), () => {}), f = muTeamProjFor(15);
+    const playing = new Set((SCHED.data || []).filter(g => Number(g.week) === 15).flatMap(g => [teamKey(g.home), teamKey(g.away)]));
+    const bad = rows.filter(r => { const m = f(r.sid); return !m || Math.abs(m.v - r.v) > 1e-9; }).map(r => r.sid);
+    const vis = [...pane.querySelectorAll(${width < 640 ? "'.pj-rows [data-projrange]'" : "'table [data-projrange]'"})].filter(x => x.offsetParent !== null);
+    const pr = pill && pill.getBoundingClientRect(), qr = pane.getBoundingClientRect();
+    return { inside: !!pr && pr.left >= qr.left - 0.5 && pr.right <= qr.right + 0.5 && pr.width >= 44, label: pill && pill.innerText, on: PROJ.pos, n: rows.length, playing: playing.size, uniq: new Set(rows.map(r => r.sid)).size, bad, vis: vis.length,
+      txt: pane.innerText.slice(0, 600), first: vis[0] && vis[0].dataset.projrange }; })()`);
+  ok(`${width}: Projections has a D/ST pill and clicking it opens the D/ST view`, R.label === 'D/ST' && R.on === 'DST', JSON.stringify([R.label, R.on]));
+  ok(`${width}: the D/ST pill sits fully inside the pane, at least 44 px wide (eight pills clipped the last one on a phone)`, R.inside);
+  ok(`${width}: Projections D/ST, one row per team playing Week 15`, R.n > 20 && R.n === R.playing && R.uniq === R.n, `${R.n} rows, ${R.playing} teams playing`);
+  ok(`${width}: Projections D/ST, every number is the Matchups card's (muTeamProjFor)`, R.n > 0 && !R.bad.length, R.bad.join(','));
+  ok(`${width}: Projections D/ST, rows on screen and the note names the D/ST projection`, R.vis > 0 && /our D\/ST projection, the same number as Schedule Edge and Matchups/.test(R.txt), R.txt.slice(0, 300));
+  await ev(page, `(() => { const b = [...document.querySelectorAll('#projPane [data-projrange="${R.first}"]')].find(x => x.offsetParent !== null); b && b.click(); })()`);
+  await page.waitForTimeout(300);
+  const open1 = await ev(page, `document.getElementById('projPane').innerText`);
+  ok(`${width}: Projections D/ST, a row's toggle opens the D/ST range`, /Floor · P20/.test(open1) && /Standard DEF scoring; scaled band/.test(open1), open1.slice(0, 300));
+  await ev(page, `(() => { const b = [...document.querySelectorAll('#projPane [data-projrange="${R.first}"]')].find(x => x.offsetParent !== null); b && b.click(); })()`);
+  await page.waitForTimeout(300);
+  ok(`${width}: Projections D/ST, a second click closes it`, !/Floor · P20/.test(await ev(page, `document.getElementById('projPane').innerText`)));
+  const T2 = await ev(page, `(() => { activeLeague.startSlots = activeLeague.startSlots.filter(x => x !== 'DEF'); renderProj(); const a = document.getElementById('projPane').innerText;
+    const keep = SCHED.data; SCHED.data = null; renderProj(); const b = document.getElementById('projPane').innerText; SCHED.data = keep;
+    PROJ.pos = 'WR'; renderProj(); const c = document.getElementById('projPane').innerText; return { a, b, c }; })()`);
+  ok(`${width}: Projections D/ST in a league that starts one shows roster tags (so the no-slot check below isn't empty)`, /\bFA\b/.test(R.txt + open1), R.txt.slice(0, 200));
+  ok(`${width}: Projections D/ST in a league with no D/ST slot: standard scoring said, no FA tags`, /Standard DEF scoring \(your league doesn't start a D\/ST\)/.test(T2.a) && /Roster tags are off/.test(T2.a) && !/\bFA\b/.test(T2.a), T2.a.slice(0, 300));
+  ok(`${width}: failure injection: a schedule that didn't load says so`, /The NFL schedule didn't load/.test(T2.b), T2.b.slice(0, 200));
+  ok(`${width}: Projections D/ST, other position pills unchanged (no D/ST rows under WR)`, !/[A-Z]{2,3} D\/ST/.test(T2.c), T2.c.slice(0, 200));
+  ok(`${width}: Projections D/ST, no page errors`, !errs.length, errs.join(' | '));
+  await page.close();
+}
+
 // 8 (Dec 18, R59): Matchups' start / sit call words read QB-vs-QB gaps on 11.2, every other pair as before
 {
   const { page, errs } = await open(1280);

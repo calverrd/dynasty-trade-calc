@@ -7958,6 +7958,7 @@
       SCHED = { season, data: Array.isArray(data) ? data : null, loading: false };
       if (st.tab === 'scout') renderScoutTab();
       if (st.tab === 'stats' && STV.sub === 'stream') renderStats();
+      if (st.tab === 'stats' && STV.sub === 'proj' && PROJ.pos === 'DST') { try { renderProj(); } catch (e) { /* not ready */ } }   // (Dec 18) Projections → D/ST waits on the schedule
       muRedrawX();
     }
     const sidOf = p => String((p && (p.sid || p.sleeperId)) || '');   // KTC rows carry sid, FantasyCalc rows sleeperId
@@ -12342,6 +12343,26 @@
       if (KP) note(`Proj = our kicker model: his team's implied points from the betting line, a dome bonus and the team's kicking pace. Graded against Sleeper's own kicker projections on 2023–2025 (Weeks 4–18, model fit only on earlier seasons): weekly ranking 0.17 vs Sleeper's 0.11, the better of two kickers 56.6% vs 53.9%, average miss 3.76 vs 3.77 points.`);
       return out;
     }
+    // (Dec 18; owner: "why isn't my lffl league showing dst projections?") Stats → Projections D/ST view: one row per team
+    // with a game this week, the same number Schedule Edge and the Matchups card show (dstProjector: the team's own D/ST
+    // points a game, season form, with the opponent's effect and the posted line), in the league's DEF scoring
+    // (defScoringNow; standard keys where the league starts no D/ST). Floored at 0 like the Matchups card. Sleeper's own
+    // D/ST projections aren't fetched, so Slp is blank. The stats file, schedule and lines load here if they haven't.
+    function projDstRows(dsc, note) {
+      const cur = STATS.index && STATS.index.current, F = cur != null ? STATS.files[cur] : null, w = Number(PROJ.doc.week);
+      linesLoad(); if (!F) { if (STATS.index) statsLoad(cur); else statsLoad(); }
+      if (F && SCHED.season !== cur) loadSched(cur);
+      if (!F || !F.def || !F.def.length || !LINES.data || SCHED.season !== cur) { note('Loading the D/ST model (team defense stats, the NFL schedule and betting lines)…'); return []; }
+      if (!SCHED.data) { note('The NFL schedule didn\'t load, so there are no D/ST projections right now.'); return []; }
+      const DP = dstProjector(F, dsc.sc, false, linesIdx()), out = [];
+      SCHED.data.filter(g => Number(g.week) === w).forEach(g => [[teamKey(g.home), teamKey(g.away), false], [teamKey(g.away), teamKey(g.home), true]].forEach(([tm, opp, away]) => {
+        const o = tm && DP.projOf(tm, opp, w); if (!o) return;
+        const v = Math.max(0, Math.round(o.pj * 10) / 10);
+        out.push({ sid: tm, nm: `${tm} D/ST`, pos: 'DEF', team: tm, opp, away, inj: '', v, sl: null, ours: v, pj: o.pj, w, own: dsc.startsDef ? (SID_OWNER[tm] ?? SID_OWNER[{ LAR: 'LA' }[tm]] ?? null) : null });
+      }));
+      note(`Proj = our D/ST projection, the same number as Schedule Edge and Matchups: the defense's own D/ST points a game this season, moved for the opponent and the game's betting line. Sleeper's D/ST projections aren't loaded here, so Slp and Ours show the one number.${dsc.startsDef ? '' : ' Roster tags are off: this league doesn\'t start a D/ST.'}`);
+      return out;
+    }
     // ---- Stats → Projections: compare two players (Dec 8). Type two names (any position, any roster), see this week's
     // Proj side by side, who is higher and by how much, where Sleeper and our model split, and how big a typical miss
     // is at those positions (the blend's average miss, 2026 Weeks 1-12 backtest, PPR) so a small gap reads as close.
@@ -12459,19 +12480,19 @@
       const sid2p = new Map(); P.forEach(p => { if (p && p.sleeperId) sid2p.set(String(p.sleeperId), p); });
       const ownerOf = sid => { const p = sid2p.get(sid); return p && OWN[p.id] !== undefined ? OWN[p.id] : (SID_OWNER[sid] ?? null); };   // (Dec 5 audit) Sleeper roster when he isn't on the value list
       const ksc = kScoringNow();   // (Dec 17, swarm Pass 2) the K view in every league (ST-03 hid it where the league starts no K)
-      const isKP = PROJ.pos === 'K';
+      const isKP = PROJ.pos === 'K', isDP = PROJ.pos === 'DST', dsc = isDP ? defScoringNow() : null;
       let kNote = '';
-      let rows = isKP ? projKRows(ksc.sc, n => { kNote = n; }) : Object.keys(PROJ.sl).concat(Object.keys(PROJ.doc.p || {}).filter(k => !PROJ.sl[k]))
+      let rows = isDP ? projDstRows(dsc, n => { kNote = n; }) : isKP ? projKRows(ksc.sc, n => { kNote = n; }) : Object.keys(PROJ.sl).concat(Object.keys(PROJ.doc.p || {}).filter(k => !PROJ.sl[k]))
         .map(sid => { const x = projOf(sid, sc); if (!x) return null; const nm = (PROJ.sl[sid] && PROJ.sl[sid].player) ? `${PROJ.sl[sid].player.first_name} ${PROJ.sl[sid].player.last_name}` : (muNameOf(sid) || {}).n; return { sid, nm, ...x, own: ownerOf(sid) }; })
         .filter(r => r && r.nm && (r.v > 0.5 || r.ours));
       // heat on Proj (Dec 2026): percentile within his position among that position's top startable pool (QB / TE / K
       // top 24, RB / WR top 60), from every projected player, so filters (FLEX, My roster, a search) don't change colors
-      const HEAT_N = { QB: 24, TE: 24, K: 24, RB: 60, WR: 60 }, heatPool = {};
+      const HEAT_N = { QB: 24, TE: 24, K: 24, DEF: 24, RB: 60, WR: 60 }, heatPool = {};   // NUMBERS.md N91 (DEF added Dec 18 for the D/ST view)
       rows.forEach(r => { (heatPool[r.pos] = heatPool[r.pos] || []).push(r.v); });
       Object.keys(heatPool).forEach(ps => { heatPool[ps] = heatPool[ps].sort((a, b) => b - a).slice(0, HEAT_N[ps] || 36).reverse(); });
       const projHeat = r => { const a = heatPool[r.pos]; if (!a || a.length < 5 || !(r.v > 0)) return ''; if (r.v < a[0]) return ` data-heat${heatStyle(0)}`; let i = 0; while (i < a.length && a[i] <= r.v) i++; return ` data-heat${heatStyle((i - 1) / (a.length - 1))}`; };
       if (PROJ.pos === 'FLEX') rows = rows.filter(r => r.pos !== 'QB');
-      else if (PROJ.pos !== 'ALL') rows = rows.filter(r => r.pos === PROJ.pos);
+      else if (PROJ.pos !== 'ALL' && !isDP) rows = rows.filter(r => r.pos === PROJ.pos);
       if (PROJ.owner === 'mine') rows = rows.filter(r => r.own === ME);
       else if (PROJ.owner === 'fa') rows = rows.filter(r => r.own == null);
       else if (PROJ.owner !== 'all') rows = rows.filter(r => r.own === PROJ.owner);
@@ -12487,7 +12508,7 @@
       const oursOf = r => (/^(Out|IR|Sus|PUP)/i.test(r.inj || '') ? null : (r.oursSc ?? r.ours)), ownN = r => r.own != null && T[r.own] ? T[r.own].n : '';
       // (Dec 11, Fable R28-02) say why Ours is blank: our model only projects players with a game in the last four
       // weeks that it can match to Sleeper's ID; then Proj is Sleeper's number alone
-      const noOursTip = r => (!isKP && r.ours == null && !/^(Out|IR|Sus|PUP)/i.test(r.inj || '') ? ` title="No number of ours: he has no game in the last four weeks on file, or no ID match yet, so Proj is Sleeper's number alone"` : '');
+      const noOursTip = r => (!isKP && !isDP && r.ours == null && !/^(Out|IR|Sus|PUP)/i.test(r.inj || '') ? ` title="No number of ours: he has no game in the last four weeks on file, or no ID match yet, so Proj is Sleeper's number alone"` : '');
       const SK = { v: r => r.v, sl: r => r.sl, oursSc: oursOf, nm: r => r.nm, own: r => ownN(r) || null };
       if (PROJ.sort !== 'v' || PROJ.dir !== -1) { const f = SK[PROJ.sort] || SK.v, dr = PROJ.dir;
         rows.sort((a, b) => { const x = f(a), y = f(b); if (x == null || x === '') return (y == null || y === '') ? b.v - a.v : 1; if (y == null || y === '') return -1;
@@ -12495,32 +12516,36 @@
       const sortTh = (k, label, cls, tip) => { const on = PROJ.sort === k; return `<th class="${cls}"${on ? ` aria-sort="${PROJ.dir < 0 ? 'descending' : 'ascending'}"` : ''}${tip ? ` title="${tip}"` : ''}><button type="button" data-projsort="${k}" class="uppercase tracking-wider font-bold cursor-pointer hover:underline ${on ? 'text-blue-700 dark:text-blue-300' : ''}">${label}${on ? (PROJ.dir < 0 ? ' ▾' : ' ▴') : ''}</button></th>`; };
       const pill = (attr, val, on, label) => `<button type="button" ${attr}="${val}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${on ? 'bg-blue-600 text-white' : ''}">${label}</button>`;
       const grp = (inner, label) => `<div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${label}">${inner}</div>`;
+      // (Dec 18) eight position pills with D/ST don't fit one row of 44 px taps on a phone: two rows of four there, one row from 640 px
+      const grpX = (inner, label) => `<div class="grid grid-cols-4 w-full sm:w-auto sm:inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${label}">${inner.replace(/class="px-2\.5 py-1\.5/g, 'class="whitespace-nowrap px-2.5 py-1.5')}</div>`;
       const ownOpts = owners.length ? `<select id="projOwner" aria-label="Rosters" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5">
           <option value="all"${PROJ.owner === 'all' ? ' selected' : ''}>All players</option><option value="mine"${PROJ.owner === 'mine' ? ' selected' : ''}>My roster</option><option value="fa"${PROJ.owner === 'fa' ? ' selected' : ''}>Free agents</option>
           ${owners.filter(o => o !== ME).map(o => `<option value="${esc(o)}"${PROJ.owner === o ? ' selected' : ''}>${esc(T[o].n)}</option>`).join('')}</select>` : '';
       const d = PROJ.doc, hasOurs = d.p && Object.keys(d.p).length;
       const head = `<div class="flex flex-wrap items-center gap-2 text-xs">
-          ${grp(['ALL', 'QB', 'RB', 'WR', 'TE', 'FLEX', 'K'].map(x => pill('data-projpos', x, PROJ.pos === x, x === 'ALL' ? 'All' : x)).join(''), 'Position')}
+          ${grpX(['ALL', 'QB', 'RB', 'WR', 'TE', 'FLEX', 'K', 'DST'].map(x => pill('data-projpos', x, PROJ.pos === x, x === 'ALL' ? 'All' : x === 'DST' ? 'D/ST' : x)).join(''), 'Position')}
           ${ownOpts}
           <input id="projSearch" type="search" placeholder="Find a player…" value="${esc(PROJ.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
         </div>
-        <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${isKP ? `${esc(ksc.label)}. ${kNote}` : `${league ? `${esc(league)} scoring` : 'full PPR (sync a league for its scoring)'}. ${hasOurs ? `Sleeper's projection moved toward ours (usage, recent scoring, Vegas lines, matchup, teammates out): ${PROJ_POS.map(p => `${p} ${Math.round(100 * ((d.blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}%`).join(', ')} ours. Backtest (2026 Weeks 1–12): misses 4.65 points per player vs Sleeper's 4.70 and ours alone 4.81, a 0.05-point edge, so about level with Sleeper so far (How it works has the live weekly scorecard). Sleeper and Ours (same scoring) show where they disagree.${d.built ? ` Built ${esc(d.built.slice(0, 10))}.` : ''}` : 'Our model\'s file isn\'t posted yet, so these are Sleeper\'s alone.'}`} Proj is shaded within each position (green = top of that position's startable group, red = bottom). D/ST projections are on Schedule Edge → D/ST.</div>
+        <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${isDP ? `${esc(dsc.label)}. ${kNote}` : isKP ? `${esc(ksc.label)}. ${kNote}` : `${league ? `${esc(league)} scoring` : 'full PPR (sync a league for its scoring)'}. ${hasOurs ? `Sleeper's projection moved toward ours (usage, recent scoring, Vegas lines, matchup, teammates out): ${PROJ_POS.map(p => `${p} ${Math.round(100 * ((d.blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}%`).join(', ')} ours. Backtest (2026 Weeks 1–12): misses 4.65 points per player vs Sleeper's 4.70 and ours alone 4.81, a 0.05-point edge, so about level with Sleeper so far (How it works has the live weekly scorecard). Sleeper and Ours (same scoring) show where they disagree.${d.built ? ` Built ${esc(d.built.slice(0, 10))}.` : ''}` : 'Our model\'s file isn\'t posted yet, so these are Sleeper\'s alone.'}`} Proj is shaded within each position (green = top of that position's startable group, red = bottom).${isDP ? '' : ' D/ST projections are under the D/ST pill and on Schedule Edge → D/ST.'}</div>
         ${NFL_NOW && NFL_NOW.season === Number(d.season) && NFL_NOW.week > Number(d.week) ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">These are Week ${esc(d.week)} projections, and Sleeper is on Week ${NFL_NOW && NFL_NOW.week}: the projections job hasn't run for this week yet.</div>` : ''}`;
       const th = 'px-2 py-1.5 text-left font-bold text-[10px] uppercase tracking-wider';
+      // (Dec 18) D/ST rows open Schedule Edge's D/ST drawer; their roster tags show only where the league starts a D/ST
+      const drawer = r => (isDP ? dstRangeHtml(r, dsc) : projRangeHtml(r, sc, ksc, isKP)), tagsOn = owners.length > 0 && (!isDP || dsc.startsDef);
       const body = rows.slice(0, PROJ.show).map((r, i) => {
         const o = r.own != null && T[r.own] ? T[r.own].n : '';
         return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]">
           <td class="px-2 py-1 tabular-nums whitespace-nowrap ${MUTED}">${projRangeBtn(r)}${no[r.sid]}</td>
-          <td class="px-2 py-1 sticky left-0 z-[1] bg-white dark:bg-[#171b21]">${(() => { const p = sid2p.get(String(r.sid)); return p ? `<button type="button" data-player="${p.id}" class="font-semibold text-left hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="font-semibold">${esc(r.nm)}</span>`; })()} <span class="text-[10px] ${MUTED}"><span title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span> · ${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}</span>${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</td>
+          <td class="px-2 py-1 sticky left-0 z-[1] bg-white dark:bg-[#171b21]">${(() => { const p = sid2p.get(String(r.sid)); return p ? `<button type="button" data-player="${p.id}" class="font-semibold text-left hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="font-semibold">${esc(r.nm)}</span>`; })()} <span class="text-[10px] ${MUTED}"><span title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span> · ${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}</span>${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</td>
           <td class="px-2 py-1 text-right tabular-nums font-extrabold"><span class="inline-block min-w-[2.6rem] px-1.5 py-0.5 rounded-md"${projHeat(r)}>${r.v.toFixed(1)}</span></td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}">${r.sl == null ? '—' : r.sl.toFixed(1)}</td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}"${noOursTip(r)}>${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</td>
-          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (owners.length ? 'FA' : '')}</td></tr>${PROJ.open.has(String(r.sid)) ? `<tr><td colspan="6" class="px-2 pb-2">${projRangeHtml(r, sc, ksc, isKP)}</td></tr>` : ''}`;
+          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (tagsOn ? 'FA' : '')}</td></tr>${PROJ.open.has(String(r.sid)) ? `<tr><td colspan="6" class="px-2 pb-2">${drawer(r)}</td></tr>` : ''}`;
       }).join('');
       const more = rows.length > PROJ.show ? `<button type="button" data-projmore="1" class="mt-2 px-3 py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-semibold cursor-pointer">Show more (${rows.length - PROJ.show} left)</button>` : '';
       const NLp = NLON();
       let cmpBox = '';
-      if (!isKP) {
+      if (!isKP && !isDP) {
         const pool = projCmpPool(sc).sort((a, b) => b.v - a.v), lab = i => { const r = PROJ.cmp[i] && pool.find(x => x.sid === PROJ.cmp[i]); return r ? projCmpLabel(r) : ''; };
         const inp = 'w-full min-w-0 min-h-[44px] bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 text-xs';
         cmpBox = `<div id="projCmp" class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] p-3">
@@ -12533,10 +12558,10 @@
       const pjRows = NLp ? `<div class="pj-rows divide-y divide-[#e3e6eb] dark:divide-[#2a3039] -mx-1">${rows.slice(0, PROJ.show).map((r, i) => { const o = r.own != null && T[r.own] ? T[r.own].n : '', p = sid2p.get(String(r.sid));
           return `<div class="px-1 py-2 flex items-center justify-between gap-2 min-h-[52px]"><div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 min-w-0"><span class="w-5 shrink-0 text-[10.5px] tabular-nums ${MUTED}">${no[r.sid]}</span>${posTag(r.pos)}<span class="text-[10px] font-bold ${MUTED} shrink-0" title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span>${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}${r.inj ? `<span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">${esc(r.inj)}</span>` : ''}</div>
-            <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}${owners.length ? ` · ${o ? esc(o) : 'FA'}` : ''} · Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} / <span${noOursTip(r)}>Ours ${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</span></div></div>
-            <span class="shrink-0 flex items-center">${projRangeBtn(r, true)}<span class="min-w-[3rem] px-2 py-1 rounded-lg text-center text-xs font-extrabold tabular-nums"${projHeat(r)}>${r.v.toFixed(1)}</span></span></div>${PROJ.open.has(String(r.sid)) ? `<div class="px-1 pb-2">${projRangeHtml(r, sc, ksc, isKP)}</div>` : ''}`; }).join('') || `<div class="p-4 text-xs ${MUTED}">No players match.</div>`}</div>` : '';
+            <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}${tagsOn ? ` · ${o ? esc(o) : 'FA'}` : ''} · Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} / <span${noOursTip(r)}>Ours ${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</span></div></div>
+            <span class="shrink-0 flex items-center">${projRangeBtn(r, true)}<span class="min-w-[3rem] px-2 py-1 rounded-lg text-center text-xs font-extrabold tabular-nums"${projHeat(r)}>${r.v.toFixed(1)}</span></span></div>${PROJ.open.has(String(r.sid)) ? `<div class="px-1 pb-2">${drawer(r)}</div>` : ''}`; }).join('') || `<div class="p-4 text-xs ${MUTED}">No players match.</div>`}</div>` : '';
       pane.innerHTML = head + cmpBox + pjSort + pjRows + `<div class="${NLp ? 'pj-tbl ' : ''}overflow-x-auto"><table class="w-full text-xs"><thead><tr>
-          <th class="${th}">#</th>${sortTh('nm', 'Player', th + ' sticky left-0 z-[1] bg-white dark:bg-[#171b21]')}${sortTh('v', 'Proj', th + ' text-right', 'The blend of Sleeper\'s projection and ours')}${sortTh('sl', 'Sleeper', th + ' text-right', 'Sleeper\'s projection in this scoring')}${sortTh('oursSc', 'Ours', th + ' text-right', isKP ? 'Our kicker model, in this scoring' : 'Our model alone, in this scoring (league extras like a TE premium follow Sleeper\'s catch projection)')}${owners.length ? sortTh('own', 'Roster', th) : `<th class="${th}">Roster</th>`}
+          <th class="${th}">#</th>${sortTh('nm', 'Player', th + ' sticky left-0 z-[1] bg-white dark:bg-[#171b21]')}${sortTh('v', 'Proj', th + ' text-right', 'The blend of Sleeper\'s projection and ours')}${sortTh('sl', 'Sleeper', th + ' text-right', 'Sleeper\'s projection in this scoring')}${sortTh('oursSc', 'Ours', th + ' text-right', isDP ? 'Our D/ST projection, in this scoring' : isKP ? 'Our kicker model, in this scoring' : 'Our model alone, in this scoring (league extras like a TE premium follow Sleeper\'s catch projection)')}${owners.length ? sortTh('own', 'Roster', th) : `<th class="${th}">Roster</th>`}
         </tr></thead><tbody>${body || `<tr><td colspan="6" class="p-4 ${MUTED}">No players match.</td></tr>`}</tbody></table></div>${more}`;
     }
     // ---- Stats tab, New look (Dec 8, Gemini's design): short tab labels on phones, a Filters toggle, a column-set switch
