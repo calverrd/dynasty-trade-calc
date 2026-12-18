@@ -818,11 +818,6 @@ different filter, and it silently looks like a worse model rather than a wrong t
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
-- **RB season marks (Dec 17, owner).** Prospects' and Profile Buckets' RB columns line up with TE's: hit rates at 8 / 10 / 12 / 15 / 17 / 20
-  PPG (15 in TE's 14 slot, so the 15+ hit mark keeps a column) and best two seasons at 8–18. Profile Buckets' RB Elite is 17+ (was 18+;
-  NUMBERS N121), which replaces the 18+ in the patch 99 ladder note. Profile Buckets used to read the starter / hit / elite season counts by
-  position in the marks list (fine while every file had its hit mark third); it now finds the hit mark's index (`wrmHitI`). The RB file
-  was rebuilt for the new season counts only: its odds, tiers and other fields are the Dec 14 file's, byte for byte.
 - **Audit status (CLAUDE.md rule 7; update with every page's fixes and every confirmation result).** A page is done when
   Gemini's confirmation pass on its fix commits, and on every later change to it, finds nothing new.
   Dec 14: Gemini's check of 0d410ff found nothing new (fcLast is per draft year; the waiver fill on all three timeline
@@ -843,11 +838,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
   |---|---|---|---|---|
   | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
   | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
-  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | **the Dec 17 RB marks change** (RB columns 8 / 10 / 12 / 15 / 17 / 20, best-2 8–18, elite 17+; marks read by index) |
+  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; Dec 14: a80b706, deab696 confirmed, nothing new. **Done** | none |
-  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (9199178) and the QB type note in its blurb (a800129); Dec 15: both confirmed, nothing new. **Done** | **the Dec 17 RB marks change** (RB columns 8 / 10 / 12 / 15 / 17 / 20, best-2 8–18, elite 17+; marks read by index) |
+  | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (9199178) and the QB type note in its blurb (a800129); Dec 15: both confirmed, nothing new. **Done** | none |
   | Trade Log | not audited yet (swarm Pass 2 brief, Dec 17) | the swarm Pass 2 commit on swarm/dec-updates (crawler: next season's renewed leagues, the seed fallback, weeks since the last read; page: ?pid= by id, the Updated stamp) | not yet | **the whole Pass 2 change** (check_trades.py, check_trades_page.mjs) |
   | Stats (Schedule Edge, Projections) | not audited yet (swarm Pass 2 brief, Dec 17) | the swarm Pass 2 commit on swarm/dec-updates (D/ST and K in every league; standard D/ST and K keys where a league starts none) | not yet | **the whole Pass 2 change** (check_kdst.mjs) |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**

@@ -37,8 +37,7 @@ TE_TIERS = [dict(name="Blue Chip", min=50, max=100), dict(name="Cornerstone", mi
             dict(name="Longshot", min=0, max=10)]
 
 CFG = {
-    # RB marks (Dec 17 2026, owner): the TE columns with 15 for 14, so the 15+ headline stays a column; best-2 marks = TE's (NUMBERS N121)
-    "RB": dict(cols=["log_pick", "rs", "nf_d3"], head=("up", 15), second=("safe", 12), marks=[8, 10, 12, 15, 17, 20], b2m=[8, 10, 12, 14, 16, 18], tep=False),
+    "RB": dict(cols=["log_pick", "rs", "nf_d3"], head=("up", 15), second=("safe", 12), marks=[10, 12, 15, 18, 20, 22], b2m=[10, 12, 14, 16, 18, 20], tep=False),
     "TE": dict(cols=["log_pick"], head=("safe", 12), second=("up", 17), marks=[8, 10, 12, 14, 17, 20], b2m=[8, 10, 12, 14, 16, 18], tep=True),
 }
 # TE odds (Dec 4 2026): direct L2 logistic per target instead of the ridge-on-best-2yr setup.

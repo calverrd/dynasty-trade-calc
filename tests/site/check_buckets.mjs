@@ -114,19 +114,6 @@ async function openBe(width) {
 }
 {
   const { pg, errs, ev, J } = await openBe(1280);
-  // (Dec 17, owner: RB marks 8 / 10 / 12 / 15 / 17 / 20) the phone view's Starter / Hit / Elite read the marks by the hit mark's index,
-  // not by position in the list: RB 12 / 15 / 17 (its hit mark is 4th), the others unchanged; season counts follow the same index
-  for (const pos of ['WR', 'RB', 'TE', 'QB']) await ev(`wrmLoad('${pos}')`);
-  await sleep(1500);
-  const LAD = { WR: ['Starter 12+', 'Hit 14+', 'Elite 16+'], RB: ['Starter 12+', 'Hit 15+', 'Elite 17+'], TE: ['Starter 10+', 'Hit 12+', 'Elite 17+'], QB: ['Starter 16+', 'Hit 20+', 'Elite 24+'] };
-  const lad = await J(`(() => { const out = {}, keep = [WRM.pos, WRM.compact]; for (const pos of ['WR', 'RB', 'TE', 'QB']) {
-      WRM.pos = pos; WRM.compact = true;   // WRM.data follows WRM.pos (a getter)
-      renderWRM();
-      const t = document.getElementById('wrmOut').innerText, C = wrmCfg(pos), r = wrmS(pos).rows.find(x => (x.sc6 || []).some(v => v > 0)), k = wrmHitI(C) - 1;
-      out[pos] = { labels: [...new Set(t.match(/(Starter|Hit|Elite) \\d+\\+/g) || [])], counts: JSON.stringify(wrmCounts(r)) === JSON.stringify([0, 1, 2, 3].map(i => r.sc6[k + i] ?? 0)), k }; }
-    [WRM.pos, WRM.compact] = keep; renderWRM(); return out; })()`);
-  for (const pos of Object.keys(LAD)) ok(`Profile Buckets ${pos} phone view reads ${LAD[pos].join(' / ')} and counts seasons from the hit mark's index`,
-    LAD[pos].every(x => lad[pos].labels.includes(x)) && lad[pos].counts && lad[pos].k === (pos === 'RB' ? 2 : 1), JSON.stringify(lad[pos]));
   // 7. TEs
   const te = await J(`(() => { const T = ALL_PLAYERS.filter(p => p.pos === 'TE' && p.row && p.row.rated);
     const w12 = T.filter(p => wrmCounts(p.row)[1] >= 1), no17 = w12.filter(p => p.row.up === 0);

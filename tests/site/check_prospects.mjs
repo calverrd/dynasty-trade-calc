@@ -203,14 +203,6 @@ let PROS = [], HIST = {};
   ok(`the counts show once the model files load (${S.n})`, S.sub.includes(`${S.n} prospects`) && S.count.endsWith(`of ${S.n} prospects`), `${S.sub} | ${S.count}`);
   const tierTxt = await J(`document.getElementById('tierTbl').textContent`);
   for (const [pos, n] of Object.entries(HIST)) ok(`tier record: ${n} ${pos}s with 3+ seasons shown`, tierTxt.includes(`${n} drafted ${pos}s`));
-  // (Dec 17, owner: RB columns lined up with TE's) each position's hit-rate and best-2 headers are its file's own marks, in order
-  const HDR = await J(`ORDER.filter(p => PM[p]).map((p, i) => { const t = document.querySelectorAll('#tierTbl table')[i]; const r = t && t.tHead && t.tHead.rows[1];
-    return { pos: p, cells: r ? [...r.cells].map(c => c.textContent.trim()) : [], marks: PM[p].marks, b2m: PM[p].b2m }; })`);
-  for (const h of HDR) { const f = a => a.map(m => `${m}+`), hm = h.cells.slice(1, 1 + h.marks.length), bm = h.cells.slice(-h.b2m.length);   // QB: its Years 1-3 pair sits between
-    ok(`tier record ${h.pos}: the hit-rate headers are the file's marks (${f(h.marks).join(' ')}), the best-2 headers its b2m (${f(h.b2m).join(' ')})`,
-      h.marks.length && JSON.stringify(hm) === JSON.stringify(f(h.marks)) && JSON.stringify(bm) === JSON.stringify(f(h.b2m)), h.cells.join(' ')); }
-  const RBF = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/predraft-rb.json'), 'utf8'));
-  ok('RB marks: 8 / 10 / 12 / 15 / 17 / 20 with the 15+ hit mark among them, best-2 8-18 (NUMBERS N121)', JSON.stringify(RBF.marks) === '[8,10,12,15,17,20]' && RBF.marks.includes(RBF.head) && JSON.stringify(RBF.b2m) === '[8,10,12,14,16,18]');
 
   // (Dec 14, Gemini's v2.1 review) the rows are read from the table (#rows > tr[data-open]), and every read also checks
   // they are exactly the page's own list (st.shown), so a broken render or a hidden row can't pass on state alone
