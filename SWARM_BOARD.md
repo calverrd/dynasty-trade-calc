@@ -715,3 +715,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where I'd look hardest for my own error: (1) J17's Q numbers are refit.py's 2016-2025 fit; January re-reads them from
   `--confirm`; (2) the J10 chip words were checked in the page source, not on a rendered waiver list (the fixture has
   no tagged free agents to render); (3) ppg.json gains q6 / pv6 only at the first refresh run from main.
+
+### Log — R51 season end at each team's own length (Dec 18, `swarm/dec-updates`, not pushed)
+- scripts/y2/y2_rules.py `team_season_games` + `season_end(..., n)`; y2_model.py passes each row's team length (`tl`).
+- No settled row moves: 480 team-seasons 2011-2025 (322 at 16 games, 158 at 17) give the same season-end rows; the whole
+  rookie-y2.json build (old vs new script, same raw files) is identical apart from its build stamp (386,355 characters).
+- tests/site/check_y2_rules.py 23/23 (new: team lengths incl. 2022 BUF / CIN at 16; failure injection: a 17-game team
+  with 16 games on file is not "season over", which the old 16 got wrong); the old y2_rules.py fails the new checks.
+- Where I'd look hardest for my own error: (1) the schedule must list a cancelled game as absent (nflverse does: 2022
+  BUF / CIN at 16); (2) the change only matters when a finished team-season is missing games in the stats file.

@@ -37,6 +37,20 @@ oldrule = lambda k, last: (k == last) & (k >= 16)
 for lab, k, last, yr, ld, want in cases:
     ok(f"season end, {lab}: {R.season_end(k, last, yr, ld)}", R.season_end(k, last, yr, ld) == want)
 ok("the old rule called the 2026 rookie's Week 17 row the season's end (so case 1 catches it)", oldrule(16, 16) is True)
+# (Dec 18, R51) each team's own season length: a 17-game team whose data stops at 16 games is not "season over"; a
+# 16-game team (2020, or 2022's BUF / CIN) is at 16
+sched = [(2022, "BUF", "NYJ")] * 8 + [(2022, "MIA", "BUF")] * 8 + [(2022, "KC", "DEN")] * 9 + [(2022, "LV", "KC")] * 8 + [(2020, "GB", "CHI")] * 16
+TL = R.team_season_games(sched)
+ok(f"team season length: 2022 BUF {TL[(2022, 'BUF')]}, 2022 KC {TL[(2022, 'KC')]}, 2020 GB {TL[(2020, 'GB')]}", (TL[(2022, 'BUF')], TL[(2022, 'KC')], TL[(2020, 'GB')]) == (16, 17, 16))
+r51 = [  # (label, k, last, yr, last_done, n, want)
+    ("2022 KC (17 games) with only 16 on file: not season over (failure injection; the old 16 said yes)", 16, 16, 2022, 2025, 17, False),
+    ("2022 KC after its 17th game", 17, 17, 2022, 2025, 17, True),
+    ("2022 BUF (16 games) after its 16th", 16, 16, 2022, 2025, 16, True),
+    ("2020 GB after its 16th", 16, 16, 2020, 2025, 16, True),
+]
+for lab, k, last, yr, ld, n, want in r51:
+    ok(f"season end (R51), {lab}: {R.season_end(k, last, yr, ld, n)}", R.season_end(k, last, yr, ld, n) == want)
+ok("the old fixed 16 gets the first R51 case wrong (so it tells the rules apart)", R.season_end(16, 16, 2022, 2025) is True)
 
 # ---------------------------------------------------------------- 3. weeks for a player with no team on record
 def season(through, n_teams=32):   # byes in Weeks 5-14, spread over the teams

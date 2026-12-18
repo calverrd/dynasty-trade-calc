@@ -14,14 +14,26 @@ def current_season(rows):
     return max(played)
 
 
-# 16: NUMBERS.md N104 (set Dec 4 2026 with the model, ff478f5; no reason recorded, R51)
+# 16: NUMBERS.md N104. (Dec 18, R51) no longer the rule: each team's own season length (team_season_games) replaced it;
+# kept only as the stand-in for a team missing from the schedule (none on 2011-2025)
 SEASON_END_GAMES = 16
 
 
+def team_season_games(rows):
+    """{(season, team): scheduled regular-season games} from (season, home, away) rows of the schedule: 16 through
+    2020, 17 from 2021, 16 for 2022's BUF and CIN (their game was cancelled). R51, Dec 18."""
+    out = {}
+    for s, h, a in rows:
+        for t in (h, a):
+            out[(int(s), t)] = out.get((int(s), t), 0) + 1
+    return out
+
+
 def season_end(k, last, yr, last_done, n=SEASON_END_GAMES):
-    """A player's rookie-season-end row: his team's last game so far, 16+ team games, and only once his season is over
-    (his class <= the last finished season). Works on numbers or on pandas Series. Without the last part every team's
-    16th game, after Week 17 of a 17-game season, read as the season's end: tiers and "at season end" a week early."""
+    """A player's rookie-season-end row: his team's last game so far, his team's full season of games (n: its own
+    season length since R51; a number or a Series), and only once his season is over (his class <= the last finished
+    season). Works on numbers or on pandas Series. Without the last part every team's 16th game, after Week 17 of a
+    17-game season, read as the season's end: tiers and "at season end" a week early."""
     return (k == last) & (k >= n) & (yr <= last_done)
 
 
