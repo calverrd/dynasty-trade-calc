@@ -92,6 +92,14 @@ holds them, and `proj_topdown/blend_groups.py` already uses them. So ranges arou
 scored on 2022–2025 (no 2026 archive), and that rerun replaces the "untested" flag. This run's results stand as they
 are: ranges around our own number.
 
+**Rerun rules (set before the rerun ran):**
+- Players are centred on the blend, scored 2022–2025. K / D/ST keep `ours()`: build_proj.py blends QB–TE only.
+- Range models are fit as before, on residuals around ours, with no weather inputs (Gemini's call). They move onto the
+  blend two ways: `qgbm_shift` (the shown number plus qgbm's offsets) and `qgbm_swap` (qgbm with its projection input
+  set to the shown number).
+- Bonferroni k stays 3.
+- Seasons won: **3 of 4**, Stage 1's two-thirds rounded up (a new hand-set number for the four-season window).
+
 ## Stop
 
 Print the coverage and pinball tables, commit locally, and stop for Gemini's audit before any range or drawer wiring

@@ -509,3 +509,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 ### Log — Stage 3 range lab (Dec 17, `swarm/proj-lab`, shadow)
 - Files: `scripts/backtests/proj_range_lab/{PLAN.md, build_panel.py, run_range_lab.py, out/range_lab_out.txt}`. No `data/`, `scripts/proj/` or page edits.
 - Scored 2022–2026 walk-forward (29,667 rows; players fit on 2021+ residuals, K / D/ST from 1999). Mean pinball vs a flat percentage band, all positions: `scaled` −0.026, `qgbm` −0.029 (both pass). Per position and conditional coverage in the out file; weather flags add nothing to ranges.
+- Blend-centred rerun (Dec 17): `build_panel.py` adds the page's blend (Sleeper archive 2022–2025, BLEND read from build_proj.py); `run_range_blend.py`, `out/range_blend_out.txt`. All positions, 2022–2025: `qgbm_swap` −0.027 mean pinball vs flat (passes, 4/4), `scaled` −0.030 (fails the tail check, 16.6% below P20), `qgbm_shift` −0.018 (fails). Archive check: blend MAE 4.579 vs blend_groups' 4.586.
+- Stage 2.5 draft: `scripts/backtests/proj_ablation_lab/PLAN.md` (not run).

@@ -6,12 +6,14 @@ pregame inputs. Read-only on data/ and scripts/; writes only OUT (gitignored pro
   K / D/ST: kdst_log.ours() with each season's closing lines from games.csv, weeks 3+ (the Stage 2 lab's baseline
             block, run_stage2_lab.py L47-75, here for every season the team-game panel has).
   Weather: the historical forecast file, Stage 1's flags() loaded from run_weather_lab.py's source.
-usage: python3 -I build_panel.py REPO PANEL_DIR WX_DIR GAMES_CSV PROJ_RAW
+  Blend (Dec 17 rerun): the page's number, Sleeper's archived projection (data/archive/sleeper-proj-*.csv.gz, 2022-2025)
+         + BLEND[pos] x (ours - Sleeper), ours alone where Sleeper has none (blend_groups.py L18-41, build_proj.py L54).
+usage: python3 -I build_panel.py REPO PANEL_DIR WX_DIR GAMES_CSV PROJ_RAW IDS_CSV
 """
-import ast, importlib.util, json, os, pickle, shutil, sys, tempfile, types, warnings
+import ast, glob, importlib.util, json, os, pickle, shutil, sys, tempfile, types, warnings
 import numpy as np, pandas as pd
 warnings.filterwarnings("ignore")
-REPO, PANEL, WX, GAMES, RAW = sys.argv[1:6]
+REPO, PANEL, WX, GAMES, RAW, IDS = sys.argv[1:7]
 TF = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX", "WSH": "WAS"}; tf = lambda t: TF.get(t, t)
 FLAGS = ["rain_heavy", "wind_20p", "cold_le20"]
 
@@ -59,8 +61,22 @@ g = D.groupby(["player_id", "season"], sort=False)
 cum_td = td.groupby([D.player_id, D.season]).transform(lambda s: s.shift(1).cumsum()); cum_pts = g.ppr.transform(lambda s: s.shift(1).cumsum())
 D["td_dep"] = np.where(cum_pts > 0, cum_td / cum_pts, np.nan)
 for f in FLAGS: D[f] = [WF.get(x, {}).get(f, np.nan) for x in D.game_id]
+# the page's blend: weights from the live script itself (BLEND, build_proj.py), not a copy
+import re
+BLEND = ast.literal_eval(re.search(r"^BLEND = (\{[^}]*\})", open(os.path.join(REPO, "scripts/proj/build_proj.py")).read(), re.M).group(1))
+ids = pd.read_csv(IDS, low_memory=False)[["gsis_id", "sleeper_id"]].dropna()
+ids["sleeper_id"] = pd.to_numeric(ids.sleeper_id, errors="coerce"); ids = ids.dropna()
+g2s = dict(zip(ids.gsis_id.astype(str), ids.sleeper_id.astype(int).astype(str)))
+SA = pd.concat([pd.read_csv(f, dtype={"sleeper_id": str}).assign(season=int(f.split("-")[-1][:4])) for f in sorted(glob.glob(os.path.join(REPO, "data/archive/sleeper-proj-*.csv.gz")))])
+SA = SA[SA.pos.isin(["QB", "RB", "WR", "TE"])].drop_duplicates(["season", "week", "sleeper_id"])
+D["sid"] = D.player_id.astype(str).map(g2s)
+D = D.merge(SA[["season", "week", "sleeper_id", "pts_ppr"]].rename(columns={"sleeper_id": "sid", "pts_ppr": "sl"}), on=["season", "week", "sid"], how="left")
+D["proj_blend"] = np.where(D.sl.notna(), D.sl + D.position.map(BLEND) * (D.proj - D.sl), D.proj)
+D.loc[~D.season.isin(SA.season.unique()), "proj_blend"] = np.nan
+print(f"blend weights {BLEND}; Sleeper archive seasons {sorted(SA.season.unique())}; player rows matched to a Sleeper projection: " +
+      ", ".join(f"{y} {m:.1%}" for y, m in D[D.season.isin(SA.season.unique())].groupby("season").sl.apply(lambda s: s.notna().mean()).items()))
 PC = ["snap_l4", "targets_l4", "carries_l4", "xfp_l4", "ppr_sd", "games_played_std", "td_dep", "implied_team_total", "team_spread", "total_line"]
-pl = D[["season", "week", "position", "proj", "ppr"] + PC + FLAGS].rename(columns={"position": "pos", "ppr": "y", "implied_team_total": "implied",
+pl = D[["season", "week", "position", "proj", "proj_blend", "sl", "ppr"] + PC + FLAGS].rename(columns={"position": "pos", "ppr": "y", "implied_team_total": "implied",
                                                                                    "team_spread": "spread", "total_line": "total"})
 pl["opp_implied"] = np.nan; pl["indoor"] = np.nan
 

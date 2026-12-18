@@ -1,0 +1,76 @@
+# Stage 3 range lab, blend-centred rerun, run 2026-12-18 04:42Z (shadow; PLAN.md)
+population: build_panel.py rows, regular season, scored 2022-2025 walk-forward. Centre: players = the page's blend (Sleeper archived projection + BLEND x (ours - Sleeper), ours where Sleeper has none); K / D/ST = ours() (the site's K / D/ST number), weeks 3+. Range models fit on residuals around ours (players from 2021, K / D/ST from 1999); no weather inputs.
+scored rows: QB 2620, RB 5517, WR 8594, TE 4377, K 1914, DST 1918 · season-weeks 72 · player rows with a Sleeper projection 93.9%
+archive check: MAE on player rows Sleeper projected (the population blend_groups.py grades, 4.586 there): blend 4.579, ours 4.773, Sleeper 4.619 (19823 rows)
+
+## Non-degenerate check: rows where P20 or P80 differs from flat by > 0.1 point
+  scaled: 24317 of 24940
+  qgbm_shift: 24826 of 24940
+  qgbm_swap: 24768 of 24940
+
+## Coverage (below P20 / inside / above P80, target 20 / 60 / 20) and mean pinball loss
+Pass: range (90%, Bonferroni k=3) below 0 vs flat, lower in >= 3 of 4 seasons, each tail within 3 points of 20%. Δ = full-sample point difference; boot mean printed apart.
+
+pos  model       below  inside  above  pinball       Δ boot mean              range seasons  pass
+QB   flat        21.5%   60.4%  18.1%   2.4118
+QB   scaled      21.6%   59.8%  18.6%   2.3485 -0.0633   -0.0634 [-0.0720,-0.0540]     4/4  PASS
+QB   qgbm_shift  21.9%   56.9%  21.2%   2.3289 -0.0829   -0.0830 [-0.1067,-0.0586]     4/4  PASS
+QB   qgbm_swap   20.9%   57.8%  21.3%   2.3384 -0.0734   -0.0733 [-0.0972,-0.0495]     4/4  PASS
+
+RB   flat        16.4%   62.5%  21.1%   1.8185
+RB   scaled      14.6%   66.1%  19.3%   1.7728 -0.0457   -0.0457 [-0.0541,-0.0368]     4/4    no
+RB   qgbm_shift  13.9%   65.7%  20.4%   1.7961 -0.0224   -0.0224 [-0.0351,-0.0102]     3/4    no
+RB   qgbm_swap   17.5%   62.6%  19.9%   1.7815 -0.0370   -0.0369 [-0.0501,-0.0241]     4/4  PASS
+
+WR   flat        17.9%   59.5%  22.6%   1.8748
+WR   scaled      15.8%   63.6%  20.5%   1.8438 -0.0310   -0.0311 [-0.0375,-0.0250]     4/4    no
+WR   qgbm_shift  16.0%   62.2%  21.8%   1.8629 -0.0119   -0.0118 [-0.0221,-0.0009]     2/4    no
+WR   qgbm_swap   19.5%   59.0%  21.4%   1.8479 -0.0269   -0.0268 [-0.0365,-0.0167]     4/4  PASS
+
+TE   flat        17.2%   58.5%  24.2%   1.4496
+TE   scaled      14.5%   62.6%  23.0%   1.4409 -0.0088   -0.0087 [-0.0147,-0.0025]     4/4    no
+TE   qgbm_shift  13.3%   65.3%  21.4%   1.4523 +0.0027   +0.0027 [-0.0052,+0.0108]     3/4    no
+TE   qgbm_swap   18.0%   60.7%  21.4%   1.4418 -0.0079   -0.0079 [-0.0168,+0.0017]     3/4    no
+
+K    flat        20.3%   61.5%  18.2%   1.4837
+K    scaled      22.1%   58.6%  19.3%   1.4811 -0.0026   -0.0026 [-0.0055,+0.0005]     4/4    no
+K    qgbm_shift  18.9%   58.4%  22.7%   1.4783 -0.0054   -0.0054 [-0.0225,+0.0090]     2/4    no
+K    qgbm_swap   18.9%   58.4%  22.7%   1.4783 -0.0054   -0.0057 [-0.0226,+0.0094]     2/4    no
+
+DST  flat        21.4%   57.4%  21.3%   1.8226
+DST  scaled      18.8%   61.9%  19.3%   1.8097 -0.0128   -0.0128 [-0.0186,-0.0073]     4/4  PASS
+DST  qgbm_shift  22.2%   61.2%  16.6%   1.8217 -0.0009   -0.0010 [-0.0188,+0.0165]     3/4    no
+DST  qgbm_swap   22.2%   61.2%  16.6%   1.8217 -0.0009   -0.0008 [-0.0186,+0.0164]     3/4    no
+
+ALL  flat        18.3%   60.1%  21.6%   1.8101
+ALL  scaled      16.6%   63.1%  20.3%   1.7799 -0.0302   -0.0302 [-0.0337,-0.0268]     4/4    no
+ALL  qgbm_shift  16.4%   62.6%  21.0%   1.7923 -0.0178   -0.0177 [-0.0241,-0.0113]     3/4    no
+ALL  qgbm_swap   19.1%   60.1%  20.8%   1.7831 -0.0270   -0.0271 [-0.0335,-0.0204]     4/4  PASS
+
+## Conditional coverage: below P20 / above P80 by thirds of the shown number within position
+  QB   (low mid high)  flat 43%/18% 13%/21% 9%/15% | scaled 34%/16% 17%/21% 14%/19% | qgbm_shift 29%/17% 19%/23% 17%/24% | qgbm_swap 29%/17% 19%/22% 15%/25%
+  RB   (low mid high)  flat 25%/27% 18%/19% 6%/17% | scaled 5%/18% 20%/18% 19%/22% | qgbm_shift 8%/19% 17%/19% 17%/23% | qgbm_swap 19%/18% 17%/19% 16%/23%
+  WR   (low mid high)  flat 24%/30% 20%/21% 10%/18% | scaled 6%/21% 20%/19% 21%/22% | qgbm_shift 10%/22% 19%/20% 19%/23% | qgbm_swap 22%/21% 18%/21% 18%/23%
+  TE   (low mid high)  flat 20%/28% 19%/24% 13%/21% | scaled 3%/21% 17%/23% 23%/25% | qgbm_shift 9%/21% 15%/21% 16%/22% | qgbm_swap 21%/21% 18%/22% 15%/22%
+  K    (low mid high)  flat 21%/22% 21%/19% 19%/14% | scaled 20%/22% 25%/20% 21%/16% | qgbm_shift 18%/23% 20%/21% 19%/24% | qgbm_swap 18%/23% 20%/21% 19%/24%
+  DST  (low mid high)  flat 27%/27% 20%/20% 17%/17% | scaled 20%/22% 17%/18% 19%/18% | qgbm_shift 25%/14% 22%/17% 20%/19% | qgbm_swap 25%/14% 22%/17% 20%/19%
+
+## QB upper tail: share above P80 by season (by third: the table above)
+  flat       2022 16% · 2023 21% · 2024 19% · 2025 16%
+  scaled     2022 15% · 2023 21% · 2024 20% · 2025 17%
+  qgbm_shift 2022 20% · 2023 23% · 2024 23% · 2025 19%
+  qgbm_swap  2022 21% · 2023 22% · 2024 23% · 2025 19%
+
+## Median P80 − P20 and median P50 − shown number
+  QB   flat 14.8 (-1.1) · scaled 13.5 (-1.1) · qgbm_shift 12.2 (-1.2) · qgbm_swap 12.4 (-1.4)
+  RB   flat 9.2 (-1.6) · scaled 9.4 (-1.6) · qgbm_shift 9.7 (-1.5) · qgbm_swap 9.7 (-1.3)
+  WR   flat 9.3 (-1.8) · scaled 9.4 (-1.8) · qgbm_shift 9.5 (-1.5) · qgbm_swap 9.4 (-1.3)
+  TE   flat 6.0 (-1.1) · scaled 6.5 (-1.2) · qgbm_shift 6.7 (-1.3) · qgbm_swap 6.4 (-1.0)
+  K    flat 8.1 (-0.3) · scaled 7.6 (-0.3) · qgbm_shift 7.5 (-0.8) · qgbm_swap 7.5 (-0.8)
+  DST  flat 9.2 (-0.7) · scaled 9.9 (-0.8) · qgbm_shift 10.0 (-0.5) · qgbm_swap 10.0 (-0.5)
+
+## Ties with the bar ends (D/ST and K score in whole or near-whole points): share of rows exactly on P20 or P80
+  K: 0.5%
+  DST: 0.0%
+
+passed: QB scaled, QB qgbm_shift, QB qgbm_swap, RB qgbm_swap, WR qgbm_swap, DST scaled, ALL qgbm_swap
