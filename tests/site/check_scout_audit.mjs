@@ -1,15 +1,13 @@
-// (harness copied from check_se_roster.mjs) Schedule Edge Roster column (Dec 18; the owner: "in the schedule edge section you have to click on a player to see who
-// owns them ... can we remove that and add a roster column"). Headless Chromium on the made-up league (fixture.mjs), with
-// a K and a DEF slot added, at 1280 and 390:
-//   1. RB, QB, WR, TE, D/ST and K: every listed player has a roster line, and each line names the fantasy team that the
-//      page's own ownership maps say (OWN for valued players, SID_OWNER for D/ST, kickers and starters outside the value
-//      pool), FA when nobody has him; at least one row is owned and one is FA (so the check isn't empty)
-//   2. 1280: a Roster header at the right end (as on Projections); each name sits level with its roster line (same top,
-//      within 1 px)
-//   3. failure injection: with no synced league (owners cleared) the Roster column is gone and the old name list is back
-// Tailwind: live from the CDN in Actions; offline (OFFLINE=1) pass TW_JS=<a Tailwind browser build> for the layout
-// checks, or they are skipped with a note (the classes they measure need Tailwind).
-// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [OFFLINE=1 TW_JS=<file>] node tests/site/check_se_roster.mjs [repo root] [--index <page>]
+// Scout & Waivers audit fixes (Dec 18, Gemini SC-A1 to SC-A5). Headless Chromium on the made-up league (fixture.mjs) at
+// 1280 and 390; each check fails on the page before its fix (14 failures on 7f10c3e's parent):
+//   SC-A1 the injury fill-ins' retry counter counts and stops at 20
+//   SC-A2 the Young players live-odds text: settled "hit", a QB who sat "from pre-draft odds", "another ... (hit as rookie)"
+//   SC-A3 the fluke test's TD share doesn't move with league scoring
+//   SC-A4 New look Depth Charts, By team: My teams / Available filter the teams shown
+//   SC-A5 (page source) one inactive chip on a waiver row, not two
+// The server / league harness is check_se_roster.mjs's. Tailwind: live from the CDN in Actions; offline, OFFLINE=1 (and
+// optionally TW_JS=<a Tailwind browser build>).
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [OFFLINE=1 TW_JS=<file>] node tests/site/check_scout_audit.mjs [repo root] [--index <page>]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
 
