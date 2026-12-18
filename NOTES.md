@@ -488,6 +488,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     +0.053; brief 41's 5 seasons had a range through zero), and its badges hold up (Window closing teams fell 83% of the
     time against 51% for unlabelled teams at the same rank). Single players: still no better than plain PPG (-0.007).
     January: re-grade with base 2025 only; no new curve.
+  - (Dec 18) J10 Strong role (scripts/backtests/j10_strong_role/, plan first; brief 41's rows, 2016-2025, reproduces its
+    numbers): newcomers +1.77 PPG over the next 4 weeks vs same-PPG free agents, jumps +0.72; newcomers lead by +1.05
+    (+0.51 to +1.62), 8 of 10 seasons -> the plan's rule says split into "New starter" and "Bigger role". Against
+    non-jumpers over the same xFP bar, jumps add only +0.09 (crosses 0): the "Bigger role" edge is the xFP level, not
+    the jump. Same seasons that raised the question; 2026 is the fresh check (runbook step 15). Page change in
+    January, with Gemini's audit. J19 parked for January (owner).
   - (Dec 18) D/ST lab, Subvertadown's ideas (scripts/backtests/dst_lab/, plan filed first; 4,544 scored team-games
     2017-2026, walk-forward, against a refit of the live projection, k = 4): opposing starting QB's sack / INT rates
     +0.0052, opponent-adjusted offense (SOS ridge) +0.0060, pace -0.0027 (range crosses 0, 5 of 10 seasons), weather

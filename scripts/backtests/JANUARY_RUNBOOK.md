@@ -21,6 +21,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 12 | J5 injury rules | `python3 -I scripts/backtests/jan_prework/j5_injury_cuts.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | report only |
 | 13 | J14 signal-log audit (Jan 11) | `python3 -I scripts/backtests/j14_signals/audit.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | NOTES J14; 50% fallback beside the 35% grade |
 | 14 | QB start / sit words | `jan_prework/startsit_words.py` on 2026 pairs with `QB=11.2` | R59: 2026 is 11.2's first unseen check |
+| 15 | J10 Strong role split, fresh check | `python3 -I scripts/backtests/j10_strong_role/j10.py . OUT --season 2026` | j10_strong_role/PLAN.md: the split holds if 2026's halves keep their order |
 
 Each result goes into NUMBERS / NOTES with its window and counts (CLAUDE.md rules 2, 5, 6), and every page change
 goes through Gemini's audit and confirmation pass (rule 7) before it's called done.
@@ -36,6 +37,6 @@ goes through Gemini's audit and confirmation pass (rule 7) before it's called do
 
 - J16 P6-P7 (Win Now weight, spread stand-in): the real head-to-head games come from Sleeper, which only Actions
   reaches; plan and runner after the merge (workflows dispatch from `main`). P4-P5 held for the B2S switch (owner).
-- J19 R42 tag cuts: Step 0 must reproduce strategy_tags/cuts_out.txt to the digit, and its inputs (the FantasyPros
+- J19 R42 tag cuts (parked for January, owner Dec 18): Step 0 must reproduce strategy_tags/cuts_out.txt to the digit, and its inputs (the FantasyPros
   rest-of-season archive and the KTC curve on the day of the original run) need rebuilding from the DynastyProcess
   history and ktc.json's git history first.
