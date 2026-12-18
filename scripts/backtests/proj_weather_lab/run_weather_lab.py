@@ -41,7 +41,7 @@ for src, name, suf in (("realized", "weather_hist", ""), ("hforecast", "weather_
     S_ = json.load(open(os.path.join(REPO, "scripts/backtests/proj_weather_lab/stadiums.json")))
     Gd = pd.read_csv(GAMES, low_memory=False); Gd = Gd[(Gd.game_type == "REG") & Gd.home_score.notna() & Gd.season.isin(W.season.unique())]
     sid = [S_["by_name"].get(n, i) for i, n in zip(Gd.stadium_id, Gd.stadium)]
-    Gd = Gd[[S_["ids"].get(x, [0, 0, "open"])[2] == "dome" for x in sid] & ~Gd.game_id.isin(W.game_id)]
+    Gd = Gd[np.array([S_["ids"].get(x, [0, 0, "open"])[2] == "dome" for x in sid]) & ~Gd.game_id.isin(W.game_id).values]
     W = pd.concat([W, pd.DataFrame(dict(game_id=Gd.game_id, season=Gd.season, roof_lookup="dome", roof_nflverse=Gd.roof, rain_mm=0.0, snow_cm=0.0,
                                         wind_mph=0.0, temp_f=70.0, pop_max=np.nan, indoor=1))], ignore_index=True)
     SRC[src] = W.set_index("game_id")[["rain_mm", "snow_cm", "wind_mph", "temp_f", "pop_max", "indoor", "roof_lookup", "roof_nflverse"]]
@@ -165,11 +165,11 @@ for src, W in SRC.items():
                 Xte = np.column_stack([te.base * te[t] * (te.rec_share if rb_rec else 1) for t in terms])
                 pred[te.index] = (te.base + Xte @ b).clip(lower=0)
                 moved += int((np.abs(Xte @ b) > 1e-9).sum())
-            Q[f] = pred; act = Q[terms].sum(1) > 0
+            pc = "pred_" + f; Q[pc] = pred; act = Q[terms].sum(1) > 0   # pred_: a family can share a term's name (pop50, dome)
             if f != "dome": wxrow |= act   # weather-affected = any weather term (a dome is not weather)
-            m = metrics(Q, f); mw = metrics(Q[act], f) if act.any() else None; bw = metrics(Q[act], "base") if act.any() else None
-            lo, hi, bmean = boot(Q, f, alpha)
-            seas = Q.assign(d=(Q.y - Q[f]).abs() - (Q.y - Q.base).abs()).groupby("season").d.mean()
+            m = metrics(Q, pc); mw = metrics(Q[act], pc) if act.any() else None; bw = metrics(Q[act], "base") if act.any() else None
+            lo, hi, bmean = boot(Q, pc, alpha)
+            seas = Q.assign(d=(Q.y - Q[pc]).abs() - (Q.y - Q.base).abs()).groupby("season").d.mean()
             won = int((seas < 0).sum()); need = int(np.ceil(len(seas) * 2 / 3))
             ok = moved > 0 and hi < 0 and (mw is None or mw["mae"] <= bw["mae"]) and won >= need
             res.append(dict(src=src, pos=pos, fam=f, n=len(Q), n_wx=int(act.sum()), moved=moved, mae_base=base_m["mae"], mae=m["mae"], d=m["mae"] - base_m["mae"],
