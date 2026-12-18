@@ -88,9 +88,20 @@ class Api:
                 with self.opener(req, timeout=TIMEOUT_S) as resp:
                     self._take_quota(resp.headers)
                     body = resp.read()
-                    if resp.headers.get("Content-Encoding", "").lower() == "gzip":
-                        body = gzip.decompress(body)
-                    return json.loads(body.decode("utf-8"))
+                    enc = resp.headers.get("Content-Encoding", "").lower()
+                    status = getattr(resp, "status", None) or 200
+                    ctype = resp.headers.get("Content-Type", "")
+                    try:
+                        if enc == "gzip":
+                            body = gzip.decompress(body)
+                        return json.loads(body.decode("utf-8"))
+                    except (OSError, ValueError) as e:
+                        # record what came back so the next run shows it (the key is never in the body; redact anyway)
+                        snippet = body[:160].decode("utf-8", "replace").replace(self.key, "[key]")
+                        raise ApiError(
+                            f"{path}: unreadable response ({type(e).__name__}, HTTP {status}, "
+                            f"content-type {ctype!r}, encoding {enc!r}, body starts {snippet!r})"
+                        )
             except urllib.error.HTTPError as e:
                 if e.headers is not None:
                     self._take_quota(e.headers)

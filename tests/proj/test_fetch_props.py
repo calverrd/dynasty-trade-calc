@@ -187,6 +187,18 @@ class ClientTests(unittest.TestCase):
         self.assertEqual(sleeps, [2.0])  # one retry, honouring Retry-After
         self.assertEqual(api.calls, 2)
 
+    def test_unreadable_body_is_reported_with_key_redacted(self):
+        def opener(req, timeout):
+            return Resp(b"<html>blocked, token SECRET</html>", {"Content-Type": "text/html"})
+
+        api = fp.Api("SECRET", opener=opener, sleep=lambda s: None)
+        with self.assertRaises(fp.ApiError) as cm:
+            api.get("/sports/football_nfl/events")
+        msg = str(cm.exception)
+        self.assertIn("text/html", msg)
+        self.assertIn("<html>blocked", msg)
+        self.assertNotIn("SECRET", msg)  # key redacted
+
     def test_401_is_not_retried(self):
         def opener(req, timeout):
             raise urllib.error.HTTPError(req.full_url, 401, "no", email.message.Message(), None)
