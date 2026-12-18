@@ -115,6 +115,15 @@ deep-aDOT WR wind term.
   Previous runs is mostly 2024 on, so it may score 2025–2026 only; the printout states it, and a term needs that
   source's own pass.
 
+## Forecast-source limit (Dec 17, after the pregame run)
+
+The previous-runs (pregame) source returned weather only from 2024 (457 games), so its terms are fit on about 64 games
+and scored on 2025–2026: too little to judge. A GFS-only request was considered and dropped. Open-Meteo's docs give GFS
+a March 2021 start for 2 m temperature only, put most models from January 2024, and don't mention precipitation
+probability. The forecast test is therefore the **2022–2026 historical forecast** (stitched short-lead runs, so close to
+realized weather). Read a pass there as "rain the forecast already knew at kickoff", not as a multi-day pregame
+forecast. The live wiring has to use a same-day forecast for the same reason.
+
 ## Stop rule
 
 The run reports and stops: the results table, written to `out/`, and this PLAN. No promotion, no live forecast

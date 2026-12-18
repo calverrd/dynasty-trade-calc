@@ -1,21 +1,40 @@
-# Stage 2 lab, run 2026-12-18 04:21Z (shadow; PLAN.md) · fit from 2018 · scored 2022-2026 walk-forward
+# Stage 2 lab, run 2026-12-18 04:28Z (shadow; PLAN.md) · fit from 2018 · scored 2022-2026 walk-forward
 population: team-games from extract_drives.py (nflverse play-by-play, regular season); baseline = kdst_log.ours() weeks 3+; K target kdst_log k_points on data/stats K rows, D/ST target def_points on build_def rows; standard scoring. Rolling inputs: previous 17 team-games, shrunk. Team-games scored: K 2270, D/ST 2270
 N_PRIOR selection (fit 2018-2020, drive log loss on 2021): 10: 1.1712, 20: 1.1712, 40: 1.1712 -> 20
 
-## K · 2270 team-games, 5 seasons, 76 weeks · Bonferroni 2
+## kicker curve diagnostic · 2270 test team-games (2022-2026, weeks 3+), league means per team-game, predicted vs actual
+drives: predicted 11.022 · actual 11.034 · diff -0.013
+FG attempts 0-39: predicted 0.967 · actual 0.973 · diff -0.006
+FG attempts 40-49: predicted 0.544 · actual 0.565 · diff -0.021
+FG attempts 50+: predicted 0.389 · actual 0.462 · diff -0.072
+TD drives: predicted 2.350 · actual 2.408 · diff -0.058
+PAT attempts: predicted 2.218 · actual 2.261 · diff -0.043
+make rate 0: used 0.953 · actual on these games 0.956
+make rate 40: used 0.774 · actual on these games 0.803
+make rate 50: used 0.650 · actual on these games 0.679
+PAT rate: used 0.941 · actual 0.954
+K points: curve 7.365 · play-by-play actual 7.922 · scored target (stats K rows) 7.973 · baseline 8.102
+
+## K · 2270 team-games, 5 seasons, 76 weeks · Bonferroni 3
 model | MAE (full-sample diff vs base) | 90% adj. range (bootstrap mean) | RMSE | bias | rank | top-10 picks: actual pts/team-game | seasons better | pass
 baseline (ours) | 3.758 | - | 4.669 | +0.129 | 0.140 | 8.59 | - | -
-kcurve | 3.725 (-0.0338) | [-0.0743, +0.0047] (-0.0340) | 4.695 | -0.608 | 0.124 | 8.71 | 5/5 | no
+kcurve | 3.725 (-0.0338) | [-0.0784, +0.0069] (-0.0340) | 4.695 | -0.608 | 0.124 | 8.71 | 5/5 | no
    by season (MAE diff): 2022 -0.001, 2023 -0.088, 2024 -0.056, 2025 -0.008, 2026 -0.010
-kcurve_favdog | 3.713 (-0.0458) | [-0.0886, -0.0019] (-0.0457) | 4.688 | -0.603 | 0.134 | 8.67 | 5/5 | no
+kcurve_favdog | 3.713 (-0.0458) | [-0.0917, +0.0028] (-0.0457) | 4.688 | -0.603 | 0.134 | 8.67 | 5/5 | no
    by season (MAE diff): 2022 -0.024, 2023 -0.088, 2024 -0.061, 2025 -0.025, 2026 -0.026
-   W3-4: n 320 · MAE base 3.971 · kcurve 3.875 · kcurve_favdog 3.867
-   W5-8: n 580 · MAE base 3.877 · kcurve 3.814 · kcurve_favdog 3.793
-   W9-12: n 572 · MAE base 3.582 · kcurve 3.561 · kcurve_favdog 3.571
-   W13-18: n 798 · MAE base 3.713 · kcurve 3.717 · kcurve_favdog 3.694
+kcurve_recent | 3.729 (-0.0293) | [-0.0665, +0.0042] (-0.0290) | 4.664 | -0.233 | 0.127 | 8.74 | 5/5 | no
+   by season (MAE diff): 2022 -0.003, 2023 -0.070, 2024 -0.054, 2025 -0.003, 2026 -0.011
+   W3-4: n 320 · MAE base 3.971 · kcurve 3.875 · kcurve_favdog 3.867 · kcurve_recent 3.873
+   W5-8: n 580 · MAE base 3.877 · kcurve 3.814 · kcurve_favdog 3.793 · kcurve_recent 3.832
+   W9-12: n 572 · MAE base 3.582 · kcurve 3.561 · kcurve_favdog 3.571 · kcurve_recent 3.562
+   W13-18: n 798 · MAE base 3.713 · kcurve 3.717 · kcurve_favdog 3.694 · kcurve_recent 3.717
 
-## DST · 2270 team-games, 5 seasons, 76 weeks · Bonferroni 1
+## DST · 2270 team-games, 5 seasons, 76 weeks · Bonferroni 3
 model | MAE (full-sample diff vs base) | 90% adj. range (bootstrap mean) | RMSE | bias | rank | top-10 picks: actual pts/team-game | seasons better | pass
 baseline (ours) | 4.463 | - | 5.716 | -0.144 | 0.296 | 9.12 | - | -
-dst_comp | 4.504 (+0.0409) | [+0.0108, +0.0690] (+0.0406) | 5.714 | +0.275 | 0.300 | 9.22 | 1/5 | no
+dst_comp | 4.504 (+0.0409) | [+0.0032, +0.0768] (+0.0410) | 5.714 | +0.275 | 0.300 | 9.22 | 1/5 | no
    by season (MAE diff): 2022 +0.008, 2023 -0.009, 2024 +0.085, 2025 +0.080, 2026 +0.041
+dst_layer | 4.518 (+0.0545) | [+0.0179, +0.0884] (+0.0545) | 5.714 | +0.396 | 0.298 | 9.19 | 0/5 | no
+   by season (MAE diff): 2022 +0.045, 2023 +0.000, 2024 +0.087, 2025 +0.091, 2026 +0.047
+dst_blend | 4.469 (+0.0060) | [-0.0131, +0.0255] (+0.0059) | 5.700 | +0.065 | 0.301 | 9.17 | 2/5 | no
+   by season (MAE diff): 2022 -0.010, 2023 -0.018, 2024 +0.028, 2025 +0.023, 2026 +0.008
