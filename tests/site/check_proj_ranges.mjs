@@ -65,7 +65,7 @@ const ev = (page, s) => page.evaluate(s => window.__ev(s), s);
 
 const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_BLEND, p: { '9001': [11.5], '9002': [7.2], '9003': [9.0] },
   r: { '9001': [6.0, 11.0, 18.0, 12.0], '9002': [3.1, 6.4, 10.2, 7.0] },
-  r_info: { method: { QB: 'qgbm_swap', RB: 'qgbm_swap', WR: 'qgbm_swap', TE: 'flat' }, kdst: { K: { method: 'flat', q: [0.5, 1.0, 1.5] },
+  r_info: { method: { QB: 'qgbm_swap', RB: 'qgbm_swap', WR: 'qgbm_swap', TE: 'qgbm_swap' }, kdst: { K: { method: 'flat', q: [0.5, 1.0, 1.5] },
     DST: { method: 'scaled', q: [-1.7, -0.3, 1.7], rows: 12219, seasons: [1999, 2025] } } },
   wx: { built: '2026-12-18T11:30Z', applied: false } })`;
 
@@ -167,6 +167,22 @@ for (const width of [1280, 390]) {
   await page.waitForTimeout(300);
   ok(`${width}: clicking the team again closes it`, !/Floor · P20/i.test(await ev(page, `document.getElementById('streamPane').innerText`)));
   ok(`${width}: Schedule Edge D/ST, no page errors`, !errs.length, errs.join(' | '));
+  await page.close();
+}
+
+// (Dec 18, Gemini) a team opened before proj.json arrives: projLoad's callback (projRerender) redraws D/ST too
+{
+  const { page, errs } = await open(1280);
+  await ev(page, `(() => { PROJ.doc = null; PROJ.loading = true; switchTab('stats'); STV.sub = 'stream'; SF.pos = 'DST'; SF.open = null; renderStats(); })()`);
+  await page.waitForTimeout(2500);   // the stats file and schedule, as in the clicks above
+  const r = await ev(page, `(() => { PROJ.doc = null; PROJ.loading = true; renderStream();
+    const b = [...document.querySelectorAll('#streamPane [data-sfteam]')].find(x => x.offsetParent !== null); if (!b) return { err: 'no team button' };
+    b.click(); const before = document.getElementById('streamPane').innerText;
+    PROJ.doc = ${DOC}; PROJ.loading = false; projRerender();
+    return { before, after: document.getElementById('streamPane').innerText }; })()`);
+  ok('D/ST: opened while loading, it says so', !r.err && /Loading the range/.test(r.before), r.err || r.before.slice(0, 160));
+  ok('D/ST: the load finishing redraws the open drawer (no second click)', !r.err && /Floor · P20/.test(r.after) && !/Loading the range/.test(r.after), r.err || r.after.slice(0, 200));
+  ok('D/ST: load-then-redraw, no page errors', !errs.length, errs.join(' | '));
   await page.close();
 }
 

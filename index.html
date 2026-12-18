@@ -12272,7 +12272,7 @@
     }
     function projRerender() {
       try { if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); } catch (e) {}
-      try { if (st.tab === 'stats' && STV.sub === 'stream' && SF.pos === 'K') renderStream(); } catch (e) {}
+      try { if (st.tab === 'stats' && STV.sub === 'stream' && (SF.pos === 'K' || SF.pos === 'DST')) renderStream(); } catch (e) {}   // (Dec 18, Gemini) D/ST's range drawer waits on proj.json too
       try { renderMatchups(); } catch (e) {}
       try { const el = document.getElementById('pmn'); if (st.pm && st.pm.nlTab === 'overview' && el && !el.classList.contains('hidden')) renderPmNl(); } catch (e) {}   // (Dec 17) an open card's Week N projection
     }

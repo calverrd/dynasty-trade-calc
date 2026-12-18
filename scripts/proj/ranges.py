@@ -1,10 +1,11 @@
 """Weekly P20 / P50 / P80 ranges (post-Week 18 bundle, staged on swarm/dec-updates).
 
 From the Stage 3 range lab (swarm/proj-lab, scripts/backtests/proj_range_lab/), blend-centred rerun, 2022-2025:
-  QB / RB / WR  qgbm_swap: quantile boosting fit on past weeks' out-of-sample projections (ours) and inputs, then
-                predicted with its projection input set to the shown number (the blend). Passed at all three.
-  TE            flat: the blend x the quantiles of actual / projection. qgbm_swap did not pass for TEs (range
-                crosses 0, 3 of 4 seasons) and nothing beat flat (owner, Dec 18: TE stays flat).
+  QB / RB / WR / TE  qgbm_swap: quantile boosting fit on past weeks' out-of-sample projections (ours) and inputs,
+                then predicted with its projection input set to the shown number (the blend). Passed at QB / RB / WR.
+                TE (owner, Dec 18, after Gate 2): on the 2013 + TE-split builder, qgbm_swap passes both TE tails on the
+                blend (17.8% below P20 / 21.3% above P80, 2022-2025; 2023 alone 16% below) where flat fails the upper
+                tail (24.0%), pinball 1.434 vs 1.445 (scripts/backtests/jan_prework/out/gate2_range_blend.txt).
   K             flat (nothing beat it); D/ST scaled: projection + sqrt(projection + 1) x quantiles of the scaled miss.
 The ranges are in full PPR (QB 4-pt passing TDs); the page shows them only where the league scores that way.
 Hand-set numbers: NUMBERS N134-N137.
@@ -26,7 +27,7 @@ HGB = dict(max_depth=4, learning_rate=0.04, max_iter=300, min_samples_leaf=40, l
 # the lab's PX inputs, in the builder's column names (implied / spread / total there)
 PX = ["proj", "isQB", "isRB", "isWR", "snap_l4", "targets_l4", "carries_l4", "xfp_l4", "ppr_sd", "games_played_std",
       "td_dep", "implied_team_total", "team_spread", "total_line"]
-FLAT_POS = {"TE"}      # N136: positions on the flat band (the lab's pass table)
+FLAT_POS = set()       # N136: positions on the flat band; empty since Dec 18 (TE moved to qgbm_swap on Gate 2)
 
 
 def fit_quantiles(hist):

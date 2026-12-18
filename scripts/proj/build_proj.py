@@ -527,7 +527,7 @@ def build_ranges(test, train, predict_ppr, sl_feed, games, cur):
         cov = RG.coverage(hist, cur - 1)
         import kdst_log as KL
         kd = RG.kdst_constants(games, cur, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "stats"), KL)
-        info = {"scoring": "full PPR", "method": {"QB": "qgbm_swap", "RB": "qgbm_swap", "WR": "qgbm_swap", "TE": "flat",
+        info = {"scoring": "full PPR", "method": {"QB": "qgbm_swap", "RB": "qgbm_swap", "WR": "qgbm_swap", "TE": "qgbm_swap",
                                                   "K": "flat", "DST": "scaled"},
                 "train": [RG.RANGE_FIRST, cur - 1], "rows": int(len(hist)), "centred_on_blend": int(s.notna().sum()),
                 "centred_on_ours": int(s.isna().sum()), "kdst": kd,

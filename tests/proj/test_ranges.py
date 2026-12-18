@@ -38,10 +38,11 @@ class RangeTests(unittest.TestCase):
         self.assertTrue((np.diff(self.P, axis=1) >= 0).all())
         self.assertTrue((self.P >= 0).all())
 
-    def test_te_uses_the_flat_band(self):
+    def test_te_uses_the_quantile_model(self):   # Dec 18: TE on qgbm_swap (Gate 2); no position on the flat band
+        self.assertEqual(RG.FLAT_POS, set())
         te = (self.test.position == "TE").values
-        r = RG.flat_ratios(self.hist, "TE")
-        np.testing.assert_allclose(self.P[te], np.maximum(np.sort(self.center[te, None] * r[None, :], axis=1), 0))
+        flat = np.maximum(np.sort(self.center[te, None] * RG.flat_ratios(self.hist, "TE")[None, :], axis=1), 0)
+        self.assertGreater((np.abs(self.P[te] - flat) > 0.1).any(axis=1).mean(), 0.5)
 
     def test_non_degenerate_quantile_model_differs_from_flat(self):
         wr = (self.test.position == "WR").values
