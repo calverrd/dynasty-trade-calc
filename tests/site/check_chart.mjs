@@ -99,6 +99,9 @@ for (const [of, test] of [['FA', id => posOf[id] !== 'PICK' && !who[id].length],
 }
 ok('owner filters: free agents, mine, one team, contenders, rebuilders: each non-empty and exactly its assets', !oBad.length, oBad.join('; '));
 const tags = await J(`[...strategyTagMap()].map(([id, t]) => [id, t.c, t.r, t.kc || '', t.kr || ''])`), tagOf = Object.fromEntries(tags.map(t => [t[0], t]));
+// (Dec 18, J5) the prediction log reads each position's redraft median off the map; it must be the cut's own base
+const rdm = await J(`(() => { const m = strategyTagMap(); return { med: m.rdvMed || null, n: [...m].length }; })()`);
+ok('J5: strategyTagMap carries each position\'s redraft median for the prediction log', rdm.med && ['QB', 'RB', 'WR', 'TE'].every(p => typeof rdm.med[p] === 'number' && rdm.med[p] > 0), JSON.stringify(rdm.med));
 const SF = { cBUY: t => t[1] === 'BUY', cSELL: t => t[1] === 'SELL', rBUY: t => t[2] === 'BUY', rSELL: t => t[2] === 'SELL', MATCH: t => t[1] === 'BUY' && t[2] === 'SELL' };
 const opts = await J(`[...document.querySelectorAll('#chartStrat option')].map(o => o.value).filter(v => v !== 'ALL')`), sBad = [], sCount = {};
 for (const v of opts) {

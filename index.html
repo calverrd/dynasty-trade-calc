@@ -5297,6 +5297,8 @@
         else if (c === 'SELL' && !lo && !q && yrsIn != null && yrsIn >= 3) { r = 'SELL'; kr = 'rsell_gate'; whyR = `Year ${yrsIn}, dynasty price ahead of the production and no model signal backing it: ${rk}`; }   // (Dec 13) usage signals retired Dec 10 (R19-04)
         map.set(p.id, { c, r, whyC, whyR, kc, kr, gap, dr, rr });
       });
+      // (Dec 18, J5) the injury cut's inputs ride along for the prediction log (page_log.mjs): rdv and each position's median
+      map.rdvMed = RDV_MED;
       STRAT_MEMO = { key, map };
       return map;
     }
