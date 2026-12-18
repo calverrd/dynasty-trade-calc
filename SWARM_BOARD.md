@@ -724,3 +724,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   with 16 games on file is not "season over", which the old 16 got wrong); the old y2_rules.py fails the new checks.
 - Where I'd look hardest for my own error: (1) the schedule must list a cancelled game as absent (nflverse does: 2022
   BUF / CIN at 16); (2) the change only matters when a finished team-season is missing games in the stats file.
+- Gemini (Dec 18) passed 99bd2f0 / d75cd06 with one catch: the card's "Shown as 90%+" note read `wr && odds >= 90`, and
+  `wr` includes QBs. Now `si.kind === 'wr'`; check_jan_staged adds the case (43/43; fails on 99bd2f0).

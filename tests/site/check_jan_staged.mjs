@@ -98,7 +98,10 @@ for (const width of [1280, 390]) {
     NEXTY = Object.assign({}, keep, { QB: { intercept: -6.2, ppg: 0.33, age: -0.05, prev: 0.08, noprev: -0.4, prevMean: 18.5, n: 300, hits: 150, seasons: '2000–2025', mark: 16 } });
     const M = NEXTY.QB, a = qbs[0], ageS = seasonAge(Number(a.age), PPG_SEASON), z = M.intercept + M.ppg * 24.3 + M.age * ageS + M.prev * 22.0;
     res.want = Math.round(100 / (1 + Math.exp(-z)));
-    res.got = nextYearInfo(a); res.line = sellLine(a); res.under = nextYearInfo(qbs[1]); res.lastSeason = nextYearInfo(qbs[2]);
+    res.got = nextYearInfo(a); res.line = sellLine(a);
+    // (Dec 18, Gemini) a QB at 90%+ must not get the WR formula's "Shown as 90%+" note (QBs have no display cap)
+    const hi = Object.assign({}, NEXTY.QB, { intercept: 4 }); NEXTY = Object.assign({}, NEXTY, { QB: hi }); res.hiOdds = nextYearInfo(a).odds; res.hiPanel = pmnAgePanel(a);
+    NEXTY = Object.assign({}, NEXTY, { QB: M }); res.under = nextYearInfo(qbs[1]); res.lastSeason = nextYearInfo(qbs[2]);
     res.panel = (typeof pmnAgePanel === 'function') ? pmnAgePanel(a) : '';
     NEXTY = keep; PPG = ppgKeep; return res; })()`);
   if (Q.err) ok(`${width}: J11 checks`, false, Q.err);
@@ -107,6 +110,7 @@ for (const width of [1280, 390]) {
     ok(`${width}: J11 a 16+ QB gets the formula's odds`, Q.got && Q.got.kind === 'qb' && Q.got.odds === Q.want, JSON.stringify([Q.got && Q.got.odds, Q.want]));
     ok(`${width}: J11 the line says 16+ and 6-point passing TDs`, /to repeat 16\+ PPG next season/.test(Q.line) && /6-pt pass TDs/.test(Q.line), Q.line.slice(0, 200));
     ok(`${width}: J11 under 16, or under 8 games this season: no line (failure injection)`, Q.under === null && Q.lastSeason === null);
+    ok(`${width}: J11 a QB at ${Q.hiOdds}% gets no "Shown as 90%+" note (Gemini, Dec 18)`, Q.hiOdds >= 90 && !/Shown as 90%\+/.test(Q.hiPanel) && Q.hiPanel.includes(`${Q.hiOdds}%`), String(Q.hiPanel).slice(0, 200));
     ok(`${width}: J11 the card panel names the QB formula`, !Q.panel || /QB formula/.test(Q.panel), String(Q.panel).slice(0, 160));
   }
   // 5: J10 on synthetic usage, through the page's own usageBadges and the Scout chip words
