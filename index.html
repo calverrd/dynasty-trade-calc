@@ -12239,7 +12239,7 @@
     // Sleeper's own projection is fetched live. Each player = Sleeper's projection in the league's scoring, moved toward
     // ours by the position's blend share: final = Sleeper(league) + w × (ours − Sleeper(same scoring as ours)).
     // Backtest, 2026 weeks 1-12 (blend shares fit on 2025): average miss 4.65 PPR points vs Sleeper 4.70, ours 4.81.
-    const PROJ = { doc: null, sl: null, wk: null, loading: false, err: '', pos: 'ALL', owner: 'all', q: '', show: 60, sort: 'v', dir: -1, cmp: [null, null] };   // sort: v / sl / oursSc / nm / own (Dec 8)
+    const PROJ = { doc: null, sl: null, wk: null, loading: false, err: '', pos: 'ALL', owner: 'all', q: '', show: 60, sort: 'v', dir: -1, cmp: [null, null], open: new Set() };   // sort: v / sl / oursSc / nm / own (Dec 8)
     const PROJ_POS = ['QB', 'RB', 'WR', 'TE'];
     // (Dec 9 audit A-03) Sleeper's current week, fetched once, so a weekly file that is behind it (a missed job) says so
     let NFL_NOW = null;
@@ -12383,6 +12383,45 @@
       }
       return `<div class="mt-2 grid grid-cols-2 gap-2">${card(R[0], 0)}${card(R[1], 1)}</div>${note ? `<p class="mt-2 text-[11.5px] leading-snug">${note}</p>` : ''}`;
     }
+    // (Dec 18, post-Week 18 bundle; staged) the range drawer: Floor P20 / Median P50 / Ceiling P80 from the weekly
+    // builder (scripts/proj/ranges.py, proj.json "r" and "r_info"). Built in full PPR (K: standard kicker scoring), so
+    // it shows only in leagues that score exactly that way; elsewhere it says why it's hidden.
+    // the league scores this group exactly as the ranges were built: the standard keys match, and every other key of
+    // the group (offense: pass_ / rush_ / rec_ / bonus_ / fum...; kickers: fg / xp) is 0. Other groups' keys are ignored
+    // (a Sleeper league's scoring also carries its K and D/ST keys).
+    // skip: keys that can't move this position's points (passing keys for RB / WR / TE)
+    const projScSame = (sc, std, grp, skip) => { sc = sc || {}; const use = k => !(skip && skip.test(k));
+      return Object.keys(std).filter(use).every(k => Math.abs((Number(sc[k]) || 0) - std[k]) < 1e-9)
+        && Object.keys(sc).filter(use).every(k => k in std || !grp.test(k) || !(Number(sc[k]) || 0)); };
+    const PROJ_SC_OFF = /^(pass_|rush_|rec_|bonus_|fum)/, PROJ_SC_K = /^(fg|xp)/;
+    const projStamp = t => { const d = t ? new Date(String(t)) : null; return d && !isNaN(d) ? d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
+    function projRangeBtn(r, big) {
+      const on = PROJ.open.has(String(r.sid));
+      return `<button type="button" data-projrange="${esc(String(r.sid))}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} ${esc(r.nm)}'s range" title="Floor, median and ceiling" class="${big ? 'min-h-[44px] min-w-[28px] ' : 'mr-1 '}text-[10px] ${MUTED} cursor-pointer hover:text-blue-700 dark:hover:text-blue-300">${on ? '▾' : '▸'}</button>`;
+    }
+    function projRangeHtml(r, sc, ksc, isKP) {
+      const d = PROJ.doc || {}, info = d.r_info || {}, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+      const badge = `<div class="flex flex-wrap gap-1.5 text-[10px] ${MUTED}"><span class="px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540]">Built ${esc(projStamp(d.built) || '—')}</span><span class="px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540]">${d.wx && d.wx.built ? `Weather ${d.wx.applied ? 'applied' : 'checked, not applied'} ${esc(projStamp(d.wx.built))}` : 'No weather adjustment'}</span></div>`;
+      const box = inner => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] p-2 space-y-1.5">${inner}${badge}</div>`;
+      const msg = t => box(`<div class="text-[11px] ${MUTED}">${t}</div>`);
+      if (/^(Out|IR|Sus|PUP)/i.test(r.inj || '')) return msg(`${esc(r.nm)} is ruled out (${esc(r.inj)}), so there's no range.`);
+      let q, method;
+      if (isKP) {
+        const k = info.kdst && info.kdst.K;
+        if (!k || !Array.isArray(k.q)) return msg('No kicker range in this week\'s build.');
+        if (!projScSame(ksc && ksc.sc, K_STD_SC, PROJ_SC_K)) return msg('Kicker ranges are built in standard kicker scoring; this league scores kickers differently, so they\'re hidden here.');
+        q = k.q.map(x => Math.max(0, r.v * x)); method = 'flat band: Proj × the spread of past kicker weeks';
+      } else {
+        const rr = d.r && d.r[String(r.sid)];
+        if (!rr) return msg(d.r ? 'No range: he isn\'t in this run of our model (no game in the last four weeks on file, or no ID match), so Proj is Sleeper\'s number alone.' : 'No ranges in this week\'s build.');
+        if (!projScSame(sc, STATS_STD_SC, PROJ_SC_OFF, r.pos === 'QB' ? null : /^pass_/)) return msg(r.pos === 'QB' ? 'QB ranges are built in full PPR with 4-point passing TDs and −2 interceptions; this league scores passing differently, so they\'re hidden here.' : 'Ranges are built in full PPR; this league scores rushing or receiving differently, so they\'re hidden here.');
+        q = rr.slice(0, 3); method = (info.method || {})[r.pos] === 'flat' ? 'flat band: Proj × the spread of past weeks at his position' : 'quantile model around Proj (usage, scoring spread, Vegas lines)';
+        if (Math.abs(r.v - rr[3]) >= 0.5) method += `; built around ${f1(rr[3])}, and Proj has moved to ${f1(r.v)} since (Sleeper's number changed)`;
+      }
+      const tile = (lab, v, cap) => `<div class="rounded-md bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] px-2 py-1 text-center"><div class="text-[10px] font-bold uppercase tracking-wider ${MUTED}">${lab}</div><div class="text-sm font-extrabold tabular-nums">${f1(v)}</div><div class="text-[10px] ${MUTED}">${cap}</div></div>`;
+      return box(`<div class="grid grid-cols-3 gap-1.5">${tile('Floor · P20', q[0], '1 in 5 weeks below')}${tile('Median · P50', q[1], 'the middle week')}${tile('Ceiling · P80', q[2], '1 in 5 weeks above')}</div>
+        <div class="text-[11px] ${MUTED}">Proj ${f1(r.v)} is the average week${q[1] < r.v ? ', so it sits above the median: a few big games pull the average up' : ''}. ${isKP ? 'Standard kicker scoring' : 'Full PPR'}; ${esc(method)}.</div>`);
+    }
     function renderProj() {
       const pane = document.getElementById('projPane');
       if (!pane) return;
@@ -12442,12 +12481,12 @@
       const body = rows.slice(0, PROJ.show).map((r, i) => {
         const o = r.own != null && T[r.own] ? T[r.own].n : '';
         return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]">
-          <td class="px-2 py-1 tabular-nums ${MUTED}">${no[r.sid]}</td>
+          <td class="px-2 py-1 tabular-nums whitespace-nowrap ${MUTED}">${projRangeBtn(r)}${no[r.sid]}</td>
           <td class="px-2 py-1 sticky left-0 z-[1] bg-white dark:bg-[#171b21]">${(() => { const p = sid2p.get(String(r.sid)); return p ? `<button type="button" data-player="${p.id}" class="font-semibold text-left hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="font-semibold">${esc(r.nm)}</span>`; })()} <span class="text-[10px] ${MUTED}"><span title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span> · ${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}</span>${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</td>
           <td class="px-2 py-1 text-right tabular-nums font-extrabold"><span class="inline-block min-w-[2.6rem] px-1.5 py-0.5 rounded-md"${projHeat(r)}>${r.v.toFixed(1)}</span></td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}">${r.sl == null ? '—' : r.sl.toFixed(1)}</td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}"${noOursTip(r)}>${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</td>
-          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (owners.length ? 'FA' : '')}</td></tr>`;
+          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (owners.length ? 'FA' : '')}</td></tr>${PROJ.open.has(String(r.sid)) ? `<tr><td colspan="6" class="px-2 pb-2">${projRangeHtml(r, sc, ksc, isKP)}</td></tr>` : ''}`;
       }).join('');
       const more = rows.length > PROJ.show ? `<button type="button" data-projmore="1" class="mt-2 px-3 py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-semibold cursor-pointer">Show more (${rows.length - PROJ.show} left)</button>` : '';
       const NLp = NLON();
@@ -12466,7 +12505,7 @@
           return `<div class="px-1 py-2 flex items-center justify-between gap-2 min-h-[52px]"><div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 min-w-0"><span class="w-5 shrink-0 text-[10.5px] tabular-nums ${MUTED}">${no[r.sid]}</span>${posTag(r.pos)}<span class="text-[10px] font-bold ${MUTED} shrink-0" title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span>${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}${r.inj ? `<span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">${esc(r.inj)}</span>` : ''}</div>
             <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}${owners.length ? ` · ${o ? esc(o) : 'FA'}` : ''} · Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} / <span${noOursTip(r)}>Ours ${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</span></div></div>
-            <span class="shrink-0 min-w-[3rem] px-2 py-1 rounded-lg text-center text-xs font-extrabold tabular-nums"${projHeat(r)}>${r.v.toFixed(1)}</span></div>`; }).join('') || `<div class="p-4 text-xs ${MUTED}">No players match.</div>`}</div>` : '';
+            <span class="shrink-0 flex items-center">${projRangeBtn(r, true)}<span class="min-w-[3rem] px-2 py-1 rounded-lg text-center text-xs font-extrabold tabular-nums"${projHeat(r)}>${r.v.toFixed(1)}</span></span></div>${PROJ.open.has(String(r.sid)) ? `<div class="px-1 pb-2">${projRangeHtml(r, sc, ksc, isKP)}</div>` : ''}`; }).join('') || `<div class="p-4 text-xs ${MUTED}">No players match.</div>`}</div>` : '';
       pane.innerHTML = head + cmpBox + pjSort + pjRows + `<div class="${NLp ? 'pj-tbl ' : ''}overflow-x-auto"><table class="w-full text-xs"><thead><tr>
           <th class="${th}">#</th>${sortTh('nm', 'Player', th + ' sticky left-0 z-[1] bg-white dark:bg-[#171b21]')}${sortTh('v', 'Proj', th + ' text-right', 'The blend of Sleeper\'s projection and ours')}${sortTh('sl', 'Sleeper', th + ' text-right', 'Sleeper\'s projection in this scoring')}${sortTh('oursSc', 'Ours', th + ' text-right', isKP ? 'Our kicker model, in this scoring' : 'Our model alone, in this scoring (league extras like a TE premium follow Sleeper\'s catch projection)')}${owners.length ? sortTh('own', 'Roster', th) : `<th class="${th}">Roster</th>`}
         </tr></thead><tbody>${body || `<tr><td colspan="6" class="p-4 ${MUTED}">No players match.</td></tr>`}</tbody></table></div>${more}`;
@@ -12780,6 +12819,7 @@
         const pjp = e.target.closest('[data-projpos]'); if (pjp) { PROJ.pos = pjp.dataset.projpos; PROJ.show = 60; renderProj(); return; }
         if (e.target.closest('[data-projmore]')) { PROJ.show += 60; renderProj(); return; }
         if (e.target.closest('[data-projcmpclear]')) { PROJ.cmp = [null, null]; renderProj(); return; }
+        const pjr = e.target.closest('[data-projrange]'); if (pjr) { const id = pjr.dataset.projrange; if (PROJ.open.has(id)) PROJ.open.delete(id); else PROJ.open.add(id); renderProj(); return; }
         const pjs = e.target.closest('[data-projsort]'); if (pjs) { const k = pjs.dataset.projsort;   // same column flips the order; a new one starts high-to-low (names A-Z)
           if (PROJ.sort === k) PROJ.dir = -PROJ.dir; else { PROJ.sort = k; PROJ.dir = k === 'nm' || k === 'own' ? 1 : -1; } PROJ.show = 60; renderProj(); return; }
         const ut = e.target.closest('[data-uvteam]');

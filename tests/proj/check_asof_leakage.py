@@ -22,7 +22,7 @@ def ok(name, cond, detail=""):
 
 SRC = open(os.path.join(ROOT, "scripts/proj/build_proj.py")).read()
 HOOK = '    test = df[(df.fut == 1) & df.implied_team_total.notna()].copy()\n'
-PATCH = [(HOOK, HOOK + '    import pickle; pickle.dump((df, F + [c for c in locals().get("F_COMP", []) + locals().get("F_TIER", []) if c not in F]), open(os.environ["LEAK_DUMP"], "wb")); return   # leakage test copy (F plus the bundle inputs, when the builder has them)\n'),
+PATCH = [(HOOK, HOOK + '    import pickle; pickle.dump((df, F + [c for c in locals().get("F_COMP", []) + locals().get("F_TIER", []) + [x for x in ("ppr_sd", "td_dep") if x in df.columns] if c not in F]), open(os.environ["LEAK_DUMP"], "wb")); return   # leakage test copy (F plus the bundle and range inputs, when the builder has them)\n'),
          ('fresh=(y == cur))', 'fresh=False)'), ('get(GAMES_URL, "games.csv", fresh=True)', 'get(GAMES_URL, "games.csv", fresh=False)')]
 for a, _ in PATCH: ok(f"builder anchor present: {a.strip()[:60]}", SRC.count(a) == 1)
 if fails: sys.exit(1)
