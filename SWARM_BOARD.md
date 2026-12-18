@@ -753,3 +753,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   0). The sorted per-rung baseline is calibrated within a point at every rung. Nothing frozen; owner's call for January.
 - Where I'd look hardest for my own error: (1) the sd line assumes Normal tails for the scale; (2) the baseline's pooled
   calibration is near exact by construction of logistic fits, so read the rule-2 RPS ranges, not that line, as the test.
+- Owner (Dec 18): the per-mark monotone model is the January B2S candidate. `b2s_migration/PLAN_permark.md` filed
+  (bar: calibration, beats draft capital alone on RPS, walk-forward, the unseen 2024 class not worse; TE's 14+ tier rung
+  has 6 hits, so the owner picks TE's tier rung first). Runbook step 16 added.
