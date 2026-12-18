@@ -505,3 +505,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - Grade logged Weeks 15–18 against `data/proj-scorecard.json` (and `data/kdst-scorecard.json` for kickers).
   - **Optional January Backfill Gate:** Only if Weeks 15–18 show a positive MAE or Start/Sit lift, consider 1 month of PropLine Hobby (`$9/mo`) to pull 2026 Weeks 1–14 via `/events/{id}/odds/closing` and `/events/{id}/results` to fit 2027 positional blend weights—then revert to Free (`$0`) for 2027 weekly pulls.
 - **Guardrails:** API key in GitHub Secrets only; zero edits to live `data/proj.json` or production blend weights during the Week 18 lock.
+
+### Log — `test_asof_leakage_audit` (Dec 18, `swarm/dec-updates`)
+- Files: `tests/proj/check_asof_leakage.py`, `.github/workflows/proj-leakage.yml`, NOTES.md. No live code or data changed. Local run: all passed (2025 Week 10: 312 rows, 0 inputs moved; Week 11: 32 of 45 moved; injected leak caught).

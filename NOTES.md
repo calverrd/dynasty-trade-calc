@@ -818,6 +818,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
+- **As-of leakage audit (Dec 18; SWARM_BOARD `test_asof_leakage_audit`).** `tests/proj/check_asof_leakage.py`, run by
+  `proj-leakage.yml` when the builder or the test changes. It runs `build_proj.py`'s own feature code twice (a temp copy
+  that stops after the feature frame), the second time with one finished week's box score changed, and checks:
+  - that week's 45 inputs don't move;
+  - the next week's do;
+  - a builder copy with a lag that skips its shift is caught.
+  First run (2025 Week 10, local cache): 312 rows, nothing moved; 32 of 45 inputs moved in Week 11.
 - **Audit status (CLAUDE.md rule 7; update with every page's fixes and every confirmation result).** A page is done when
   Gemini's confirmation pass on its fix commits, and on every later change to it, finds nothing new.
   Dec 14: Gemini's check of 0d410ff found nothing new (fcLast is per draft year; the waiver fill on all three timeline
