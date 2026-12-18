@@ -113,3 +113,14 @@ agree to 0.05 PPG. Of the 12 that don't:
 Owner asked to go on to step 2 now. It runs as a preview on the settled classes 2011-2023 with every rule above
 unchanged. The form is picked and frozen only on the January run that adds the 2024 class (lcs = 2026); the preview
 can't change a rule, a rung or a form.
+
+## Step 2 preview result (Dec 18; b2s_step2_out.txt; nothing frozen)
+No form passes the filed rules at any position on 2011-2023. Rule 2 (beat a per-rung logistic on ranked probability
+score) is where all three fall: WR D1 +0.0004 / D2 −0.0010 (ranges through 0), RB D1 +0.0017, TE every form worse
+(+0.020 to +0.062, ranges above 0). D1 and D2 also read low at the lower rungs (WR 10+ said 19 did 22, RB 10+ said 23
+did 27): a Normal-shaped spread around a ridge mean misses the pile of near-zero B2S and the long right tail. D3 (log
+scale) overshoots the upper rungs. The per-rung baseline, sorted so rungs can't cross, is calibrated within a point
+at every rung at all three positions (reported for context; it isn't a candidate in this plan).
+What this means for January: unless the 2024 class changes it, the plan's "one continuous distribution" rule doesn't
+ship as filed. The rules can't move after this look; the choice of what to do instead (for example the monotone
+per-rung fits, under a new plan filed before the January run) is the owner's.

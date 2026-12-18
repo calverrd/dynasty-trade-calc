@@ -745,3 +745,11 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   build.py moves to the drafted position. Nothing on the site changed.
 - Where I'd look hardest for my own error: (1) the join on class + pick; (2) the two 2011 rows; (3) undrafted players
   aren't in the shipped settled rows, so they're out of both sides.
+
+### Log — B2S step 2 preview (Dec 18, `swarm/dec-updates`, not pushed; preview rule filed first in d6b63e4)
+- Ingram / Young explained: nflverse revised its 2011 stats (Young's shipped value = the legacy player_stats_2011 file).
+- `b2s_step2.py` + `b2s_step2_out.txt`: nested leave-one-class-out, 2011-2023. No form (D1 / D2 / D3) passes the filed
+  rules at WR, RB or TE; all fail rule 2 against the per-rung logistic baseline (TE clearly worse; WR / RB ranges through
+  0). The sorted per-rung baseline is calibrated within a point at every rung. Nothing frozen; owner's call for January.
+- Where I'd look hardest for my own error: (1) the sd line assumes Normal tails for the scale; (2) the baseline's pooled
+  calibration is near exact by construction of logistic fits, so read the rule-2 RPS ranges, not that line, as the test.
