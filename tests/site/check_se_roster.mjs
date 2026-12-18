@@ -4,8 +4,8 @@
 //   1. RB, QB, WR, TE, D/ST and K: every listed player has a roster line, and each line names the fantasy team that the
 //      page's own ownership maps say (OWN for valued players, SID_OWNER for D/ST, kickers and starters outside the value
 //      pool), FA when nobody has him; at least one row is owned and one is FA (so the check isn't empty)
-//   2. 1280: a Roster header; each name sits level with its roster line (same top, within 1 px), Rank starts right of
-//      the Roster column, and nothing in the sticky columns overlaps
+//   2. 1280: a Roster header at the right end (as on Projections); each name sits level with its roster line (same top,
+//      within 1 px)
 //   3. failure injection: with no synced league (owners cleared) the Roster column is gone and the old name list is back
 // Tailwind: live from the CDN in Actions; offline (OFFLINE=1) pass TW_JS=<a Tailwind browser build> for the layout
 // checks, or they are skipped with a note (the classes they measure need Tailwind).
@@ -86,7 +86,7 @@ for (const width of [1280, 390]) {
       const rows = phone ? [...pane.querySelectorAll('[data-sfteam]')].map(b => b.closest('.rounded-lg')) : [...pane.querySelectorAll('tbody > tr')].filter(tr => tr.querySelector('[data-sfteam]'));
       const got = rows.map(el => { const tm = el.querySelector('[data-sfteam]').dataset.sfteam;
         if (phone) { const ls = [...el.querySelectorAll('.space-y-0\\\\.5 > div')]; return { tm, names: ls.map(d => d.children[0].innerText.trim()), own: ls.map(d => d.children[1].innerText.trim()), sids: ls.map(d => { const b = d.querySelector('[data-player]'); return b ? b.dataset.player : null; }) }; }
-        const td = el.children; const nameEls = [...td[0].querySelectorAll('div.truncate')], ownEls = [...td[1].querySelectorAll('div.truncate')];
+        const td = el.children; const nameEls = [...td[0].querySelectorAll('div.truncate')], ownEls = [...td[td.length - 1].querySelectorAll('div.truncate')];
         return { tm, names: nameEls.map(d => d.innerText.trim()), own: ownEls.map(d => d.innerText.trim()), tops: nameEls.map(d => Math.round(d.getBoundingClientRect().top)), otops: ownEls.map(d => Math.round(d.getBoundingClientRect().top)) }; });
       const kBad = [];
       if (${JSON.stringify(pos)} === 'K') got.forEach(g => g.names.forEach((n, i) => { const kk = ((KTEAM.data && KTEAM.data[g.tm]) || []).find(x => x.name === n);
@@ -97,7 +97,7 @@ for (const width of [1280, 390]) {
       return { head, n: got.length, lines: got.reduce((a, g) => a + g.own.length, 0), lineMismatch: got.filter(g => g.names.length !== g.own.length && ${JSON.stringify(pos)} !== 'DST').map(g => g.tm),
         bad, owned: got.reduce((a, g) => a + g.own.filter(o => o && o !== 'FA' && o !== '—').length, 0), fa: got.reduce((a, g) => a + g.own.filter(o => o === 'FA').length, 0),
         misalign: phone ? [] : got.filter(g => ${JSON.stringify(pos)} !== 'DST' && g.tops.some((t, i) => Math.abs(t - g.otops[i]) > 1)).map(g => g.tm),
-        rankRight: !phone && rk && ro ? rk.getBoundingClientRect().left >= ro.getBoundingClientRect().right - 1 : null }; })()`);
+        rankRight: !phone && rk && ro ? th[th.length - 1] === ro && ro.getBoundingClientRect().left >= rk.getBoundingClientRect().right - 1 : null }; })()`);
     seenOwned.owned += R.owned; seenOwned.fa += R.fa;
     ok(`${width} ${pos}: rows have roster lines`, R.n >= 12 && R.lines >= R.n, `${R.n} rows, ${R.lines} lines`);
     ok(`${width} ${pos}: every roster line matches the page's ownership maps`, !R.bad.length, R.bad.slice(0, 4).join(' | '));
@@ -106,10 +106,16 @@ for (const width of [1280, 390]) {
       ok(`${width} ${pos}: a Roster column header`, R.head.includes('ROSTER'), R.head.join(','));
       if (LAYOUT) {
         ok(`${width} ${pos}: each name sits level with its roster line`, !R.misalign.length, R.misalign.slice(0, 6).join(','));
-        ok(`${width} ${pos}: Rank starts right of the Roster column (sticky columns don't overlap)`, R.rankRight === true);
+        ok(`${width} ${pos}: Roster is the last column, at the right end (owner, Dec 18: as on Projections)`, R.rankRight === true);
       }
     }
   }
+  // (Dec 18, owner's screenshot: "SEA D/ST is on FrankTheTank." in the drawer) the drawer no longer says who has him
+  const D = await ev(page, `(() => { const out = {}; for (const p of ['DST', 'K']) { SF.pos = p; SF.open = null; renderStream();
+      const b = [...document.querySelectorAll('#streamPane [data-sfteam]')].find(x => x.offsetParent !== null); b.click();
+      out[p] = document.getElementById('streamPane').innerText; SF.open = null; } renderStream(); return out; })()`);
+  ok(`${width}: the D/ST drawer no longer says who rosters the D/ST, and still shows its range`, !/D\/ST is (on|available)/.test(D.DST) && /Floor · P20|No D\/ST range|Loading the range/.test(D.DST), D.DST.slice(0, 200));
+  ok(`${width}: the kicker drawer's roster line is gone`, !/\(\w{2,3} K\): /.test(D.K), D.K.slice(0, 200));
   ok(`${width}: some lines are owned and some FA (the comparison isn't empty)`, seenOwned.owned > 5 && seenOwned.fa > 5, JSON.stringify(seenOwned));
   // 3. failure injection: no synced league
   const N = await ev(page, `(() => { const keep = owners.slice(); owners.length = 0; SF.pos = 'RB'; renderStream(); const pane = document.getElementById('streamPane');

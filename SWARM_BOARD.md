@@ -652,3 +652,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where I'd look hardest for my own error: (1) the alignment checks used Tailwind v4's browser build; Actions uses the
   site's v3 CDN; (2) names now truncate at 9.5rem (full name in the tooltip); (3) the expected owners come from OWN /
   SID_OWNER, the same maps the page reads, so a wrong map would pass here.
+- Follow-up (Dec 18, owner's screenshots): the Roster column moves to the right end of the table (after the weeks, as on
+  Projections); the D/ST drawer's "SEA D/ST is on ..." line and the kicker drawer's roster line are gone where the column
+  shows (the D/ST range stays). check_se_roster 62/62 offline with Tailwind (the new drawer checks fail on b5d2705's
+  parent page); check_kdst 48/48, check_proj_ranges 72/72.
