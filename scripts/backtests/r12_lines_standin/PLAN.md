@@ -49,3 +49,11 @@ kdst_log.py change together, with a parity check between them.
 - Closing lines are the target; earlier in the week the posted line can differ, so "the real one" is the closing number.
 - Early as-of weeks have 1-3 lines per team: the "all season" and 4-game windows are the same there.
 - Byes and the 17/18-game schedule change (2021) change how many lines fit in a window.
+
+## After the run (Dec 18; results in r12_out.txt)
+- The bar's pick, 10 games / +1.2, wins on 1999-2025 but loses to live in 2021-2025 (+0.021 MAE): the real home edge in
+  the lines has fallen to about 0.75-0.85 a team since 2019, so the 1.2 is carried by older seasons. Not shipped.
+- Window alone: 8 / +0.8 and 10 / +0.8 pass the filed bar too; 8 / +0.8 is also better in 2021-2025 (−0.014). That
+  comparison was added after the first printout, so it is labelled post hoc in the output. Owner's call.
+- Not run yet: the downstream D/ST and K check (secondary), waiting for the owner's pick.
+- A follow-up worth its own plan: a home edge read from the season's own posted lines instead of a fixed number.

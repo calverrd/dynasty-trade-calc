@@ -687,3 +687,14 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where I'd look hardest for my own error: (1) post-merge the job still writes to the branch (runbook decision);
   (2) lead time varies (Thursday games pulled ~3 h before, Sunday ones ~5 h, Saturday's run also refreshes Sunday);
   (3) retractable roofs log no wind.
+
+### Log — R12 lines stand-in + audit rows (Dec 18, `swarm/dec-updates`, not pushed)
+- NOTES: Gemini confirmed 1608215, 29f2126 and 460d87f; Stats and Value chart rows Done.
+- R12 (`scripts/backtests/r12_lines_standin/`, plan cc94c50 first): 1999-2025, 27 seasons, 47,290 team-estimates 1-4 weeks
+  out. Checks: live cell = kdst_log.lines_index on 4,368 estimates; failure injection asserted; every cell moves rows.
+  Live (6, +0.8) MAE 2.170. Bar pick 10 / +1.2: 2.107 (−0.064, 22 of 27) but +0.021 in 2021-2025, when the lines' home
+  edge is ~0.8 (it was ~1.2-1.5 before 2019). 8 / +0.8 passes (−0.037, 24 of 27) and is −0.014 in 2021-2025 (post hoc).
+  No change; NUMBERS N17 has the result; owner's call. Downstream D/ST / K check waits for the pick.
+- Where I'd look hardest for my own error: (1) the target is the closing line; (2) the recent-seasons split was added after
+  the first printout; (3) a fixed home edge can't follow a drifting league, which is why the follow-up reads it from the
+  season's own lines.
