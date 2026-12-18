@@ -736,3 +736,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   Questionable starters who played (429) left out of R7's graded set.
 - Where I'd look hardest for my own error: (1) ours is today's recipe, not Dec 10's file; (2) Sleeper's archive knew
   Sunday's inactives; (3) R7's depth comes from projections; (4) R7's rule as filed has no noise check.
+
+### Log — B2S migration step 1, the dataset (Dec 18, `swarm/dec-updates`, not pushed)
+- `scripts/backtests/b2s_migration/{b2s_dataset.py, b2s_dataset.csv, b2s_dataset_out.txt}`: classes 2011-2023 (2024 in
+  January), 880 drafted WR / RB / TE; 868 of 880 match the shipped b2s to 0.05. 10 differences are build.py's TE premium
+  following the weekly file's position label (nflverse labels every season with the latest position: Jordan Matthews'
+  WR years get the premium, 13.5 -> 16.0); 2 unexplained (Ingram, Titus Young, both 2011 class). Owner's call whether
+  build.py moves to the drafted position. Nothing on the site changed.
+- Where I'd look hardest for my own error: (1) the join on class + pick; (2) the two 2011 rows; (3) undrafted players
+  aren't in the shipped settled rows, so they're out of both sides.

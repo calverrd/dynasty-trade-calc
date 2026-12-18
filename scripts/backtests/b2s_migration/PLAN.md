@@ -90,3 +90,17 @@ this plan changes the target itself, so rule 3 reports the comparison but doesn'
   rather than letting them pass.
 - The residual spread is fit on the same held-out projections it's graded on; D2 especially needs its quantiles taken
   in-fold (from the classes the fold trained on), never from the scored class.
+
+## Step 1 run (Dec 18, early: classes 2011-2023; 2024 joins with lcs = 2026 in January)
+`b2s_dataset.py` (written apart from scripts/predraft/build.py) -> `b2s_dataset.csv` (880 drafted WR / RB / TE) and
+`b2s_dataset_out.txt`. Against the shipped b2s in data/predraft-{wr,rb,te}.json, joined on class + pick: 868 of 880
+agree to 0.05 PPG. Of the 12 that don't:
+- 10 are a rule difference in the shipped build: build.py gives the TE premium by the weekly file's position label, and
+  nflverse labels every season with a player's latest position, so a WR who later became a TE gets +0.5 a catch on his
+  WR years (Jordan Matthews 13.5 -> 16.0 as a WR; N'Keal Harry, Elijah Higgins, Waller, Niles Paul, Ausberry; RB Rhett
+  Ellison), and drafted TEs labelled RB / FB / LB lose it (Jaylen Samuels 10.6 -> 9.0, Connor Heyward, Jordan Thomas).
+  The migration uses the drafted position (the model's position). Whether build.py changes too is the owner's call:
+  it would move these 10 shipped labels, including the WR model's training labels.
+- 2 are not explained yet, both 2011 class and both higher in the shipped file: Mark Ingram 8.3 vs 7.67, Titus Young
+  9.6 vs 9.48. nflverse's current 2011 and 2012 weekly files give the same numbers as here, so the shipped build read
+  something else for them; to look into before step 2.
