@@ -116,5 +116,64 @@ class ConsensusTests(unittest.TestCase):
         self.assertIsNone(PI.implied({"fgm": (1.8, 4)}, "K")["prop_implied_k"])
 
 
+class TestIdMatch(unittest.TestCase):
+    """Names a book spells differently from the id tables (Week 15, 2026 smoke test)."""
+    DB = [dict(name="Cam Ward", merge_name="cam ward", position="QB", team="TEN", sleeper_id="12522"),
+          dict(name="Chigoziem Okonkwo", merge_name="chigoziem okonkwo", position="TE", team="WAS", sleeper_id="8210"),
+          dict(name="Kyle Williams", merge_name="kyle williams", position="WR", team="DEN", sleeper_id="638"),
+          dict(name="Kyle Williams", merge_name="kyle williams", position="WR", team="NEP", sleeper_id="12547"),
+          dict(name="Jacory Croskey-Merritt", merge_name="jacory croskey merritt", position="RB", team="WAS", sleeper_id="12533"),
+          dict(name="J Michael Sturdivant", merge_name="j michael sturdivant", position="WR", team="GBP", sleeper_id="13770"),
+          dict(name="Matthew Hibner", merge_name="matthew hibner", position="TE", team="BAL", sleeper_id=""),
+          dict(name="Odell Beckham Jr.", merge_name="odell beckham", position="WR", team="MIN", sleeper_id="2078"),
+          dict(name="Jaylon Johnson", merge_name="jaylon johnson", position="CB", team="CHI", sleeper_id="6839"),
+          dict(name="Jaylen Johnson", merge_name="jaylen johnson", position="WR", team="FA", sleeper_id="11874"),
+          dict(name="Josh Allen", merge_name="josh allen", position="QB", team="BUF", sleeper_id="4984"),
+          dict(name="Josh Allen", merge_name="josh allen", position="LB", team="JAX", sleeper_id="5844")]
+    SL = {"12547": ["Kyle Williams", "WR", "NE", 1], "13324": ["Matt Hibner", "TE", "BAL", 0], "12474": ["Woody Marks", "RB", "HOU", 1]}
+
+    def setUp(self):
+        self.idx = PI.id_index(self.DB, self.SL)
+
+    def m(self, name, markets=("rec", "rec_yds")):
+        r = PI.match_player(name, self.idx, set(markets)); return r and r[:2]
+
+    def test_nicknames_both_ways(self):
+        self.assertEqual(self.m("Cameron Ward", ("pass_yds",)), ("12522", "QB"))
+        self.assertEqual(self.m("Chig Okonkwo (WAS)"), ("8210", "TE"))
+        self.assertEqual(self.m("Jo'Quavious Marks"), ("12474", "RB"))
+
+    def test_suffixes_punctuation_and_initials(self):
+        self.assertEqual(self.m("Odell Beckham"), ("2078", "WR"))
+        self.assertEqual(self.m("J.Michael Sturdivant (GB)"), ("13770", "WR"))
+        self.assertEqual(PI.player_key("A.J. Brown")[0], "aj brown")
+        self.assertEqual(PI.player_key("Ka'imi Fairbairn")[0], "kaimi fairbairn")
+
+    def test_hyphenated_surname_part(self):
+        self.assertEqual(self.m("Jacory Merritt"), ("12533", "RB"))
+
+    def test_rookie_from_sleepers_list(self):   # no Sleeper id in db_playerids yet
+        self.assertEqual(self.m("Matt Hibner"), ("13324", "TE"))
+
+    def test_same_name_broken_by_current_team_then_position(self):
+        self.assertEqual(self.m("Kyle Williams"), ("12547", "WR"))          # Sleeper's current team beats an old record
+        self.assertEqual(self.m("Josh Allen", ("pass_yds",)), ("4984", "QB"))  # the LB isn't a fantasy position
+
+    def test_fuzzy_only_for_real_markets_and_never_a_defender(self):
+        self.assertEqual(self.m("Chigoziem Okonokwo"), ("8210", "TE"))      # a book's typo
+        self.assertIsNone(self.m("Jaylon Johnson", ("td",)))                # the CB, not the WR one letter away
+        self.assertIsNone(self.m("Jaylon Johnson"))                         # a known defender is never fuzzy-matched
+        self.assertIsNone(self.m("Nobody Atall"))
+
+    def test_market_position_must_agree(self):
+        self.assertIsNone(self.m("Cam Ward", ("rec",)))   # a QB priced only in receiving markets is someone else
+
+    def test_team_defenses(self):
+        for nm, ab in (("BUF Bills D/ST", "BUF"), ("Houston Texas Defense", "HOU"), ("Green Bay Packers Defense/ST", "GB"),
+                       ("LA Rams D/ST", "LAR"), ("JAC Jaguars D/ST", "JAX"), ("New York Jets Defense", "NYJ")):
+            self.assertEqual(PI.team_defense(nm), ab, nm)
+        self.assertIsNone(PI.team_defense("Josh Allen"))
+
+
 if __name__ == "__main__":
     unittest.main()
