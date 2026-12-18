@@ -505,3 +505,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - Grade logged Weeks 15–18 against `data/proj-scorecard.json` (and `data/kdst-scorecard.json` for kickers).
   - **Optional January Backfill Gate:** Only if Weeks 15–18 show a positive MAE or Start/Sit lift, consider 1 month of PropLine Hobby (`$9/mo`) to pull 2026 Weeks 1–14 via `/events/{id}/odds/closing` and `/events/{id}/results` to fit 2027 positional blend weights—then revert to Free (`$0`) for 2027 weekly pulls.
 - **Guardrails:** API key in GitHub Secrets only; zero edits to live `data/proj.json` or production blend weights during the Week 18 lock.
+
+### Log — Stage 3 range lab (Dec 17, `swarm/proj-lab`, shadow)
+- Files: `scripts/backtests/proj_range_lab/{PLAN.md, build_panel.py, run_range_lab.py, out/range_lab_out.txt}`. No `data/`, `scripts/proj/` or page edits.
+- Scored 2022–2026 walk-forward (29,667 rows; players fit on 2021+ residuals, K / D/ST from 1999). Mean pinball vs a flat percentage band, all positions: `scaled` −0.026, `qgbm` −0.029 (both pass). Per position and conditional coverage in the out file; weather flags add nothing to ranges.

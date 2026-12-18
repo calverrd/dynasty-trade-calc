@@ -1,0 +1,82 @@
+# Stage 3 range lab, run 2026-12-18 04:38Z (shadow; PLAN.md)
+population: build_panel.py rows, regular season; scored 2022-2026 walk-forward (2026 through its latest graded week). Players: pl_base.py projection (ours, not the Sleeper blend), PPR; fit on residuals from 2021. K / D/ST: kdst_log.ours() weeks 3+, standard scoring; fit from 1999. Weather: historical forecast flags (2021 W17 on).
+scored rows: QB 3110, RB 6544, WR 10214, TE 5263, K 2266, DST 2270 · season-weeks 86
+weather flags on among scored rows: rain_heavy 410, wind_20p 71, cold_le20 318
+
+## Non-degenerate check: rows where P20 or P80 differs from flat by > 0.1 point
+  scaled: 28926 of 29667
+  qgbm: 29444 of 29667
+  qgbm_nowx: 29418 of 29667
+  qgbm vs qgbm_nowx: 24376 rows move > 0.1 (most of it is the refit itself: different inputs, different trees)
+  weather-flagged QB rows: 76, mean pinball qgbm 2.025 vs qgbm_nowx 2.022, median P20 6.9 vs 6.9
+  weather-flagged RB rows: 180, mean pinball qgbm 1.582 vs qgbm_nowx 1.585, median P20 2.1 vs 2.1
+  weather-flagged WR rows: 257, mean pinball qgbm 1.811 vs qgbm_nowx 1.814, median P20 2.0 vs 2.1
+  weather-flagged TE rows: 139, mean pinball qgbm 1.293 vs qgbm_nowx 1.287, median P20 2.0 vs 2.0
+  weather-flagged K rows: 64, mean pinball qgbm 1.203 vs qgbm_nowx 1.186, median P20 3.8 vs 3.8
+  weather-flagged DST rows: 64, mean pinball qgbm 1.764 vs qgbm_nowx 1.760, median P20 3.0 vs 3.0
+
+## Coverage (below P20 / inside / above P80, target 20 / 60 / 20) and mean pinball loss (avg of 0.2, 0.5, 0.8)
+Pass: pinball range (90%, Bonferroni k=3) below 0 vs flat, lower in >= 4 of 5 seasons, each tail within 3 points of 20%.
+Δ = full-sample point difference vs flat; [lo, hi] = bootstrap range; bootstrap mean printed apart.
+
+pos  model       below  inside  above  pinball    P20    P50    P80       Δ boot mean              range seasons  pass
+QB   flat        20.7%   57.7%  21.7%   2.4914  2.159  3.054  2.261
+QB   scaled      20.5%   57.5%  22.0%   2.4279  1.998  3.046  2.240 -0.0635   -0.0636 [-0.0715,-0.0555]     5/5  PASS
+QB   qgbm        20.4%   56.2%  23.4%   2.4002  1.928  3.008  2.264 -0.0912   -0.0908 [-0.1140,-0.0680]     5/5    no
+QB   qgbm_nowx   20.5%   56.0%  23.5%   2.3998  1.931  3.006  2.262 -0.0915   -0.0915 [-0.1133,-0.0690]     5/5    no
+
+RB   flat        18.9%   62.1%  19.0%   1.8833  1.404  2.322  1.924
+RB   scaled      17.9%   63.4%  18.8%   1.8433  1.311  2.283  1.936 -0.0400   -0.0400 [-0.0478,-0.0323]     5/5  PASS
+RB   qgbm        19.2%   61.3%  19.6%   1.8400  1.314  2.272  1.934 -0.0433   -0.0433 [-0.0538,-0.0325]     5/5  PASS
+RB   qgbm_nowx   19.1%   61.0%  19.9%   1.8406  1.314  2.272  1.935 -0.0427   -0.0426 [-0.0544,-0.0312]     5/5  PASS
+
+WR   flat        19.6%   60.0%  20.4%   1.9078  1.393  2.370  1.960
+WR   scaled      18.5%   61.7%  19.9%   1.8836  1.345  2.342  1.964 -0.0242   -0.0242 [-0.0297,-0.0185]     5/5  PASS
+WR   qgbm        20.2%   59.0%  20.8%   1.8837  1.349  2.336  1.966 -0.0241   -0.0242 [-0.0328,-0.0153]     5/5  PASS
+WR   qgbm_nowx   20.1%   58.8%  21.0%   1.8839  1.349  2.336  1.966 -0.0239   -0.0238 [-0.0323,-0.0149]     5/5  PASS
+
+TE   flat        19.6%   60.4%  20.0%   1.4656  1.042  1.816  1.540
+TE   scaled      19.3%   60.2%  20.5%   1.4608  1.030  1.798  1.555 -0.0048   -0.0048 [-0.0099,+0.0005]     4/5    no
+TE   qgbm        19.3%   61.8%  18.9%   1.4610  1.028  1.795  1.560 -0.0046   -0.0045 [-0.0118,+0.0035]     4/5    no
+TE   qgbm_nowx   19.3%   61.4%  19.3%   1.4602  1.027  1.796  1.558 -0.0055   -0.0055 [-0.0125,+0.0023]     4/5    no
+
+K    flat        20.0%   61.3%  18.6%   1.4898  1.191  1.865  1.414
+K    scaled      21.8%   58.5%  19.6%   1.4871  1.193  1.865  1.403 -0.0028   -0.0028 [-0.0054,-0.0001]     5/5  PASS
+K    qgbm        19.5%   57.7%  22.8%   1.4893  1.195  1.867  1.406 -0.0006   -0.0006 [-0.0163,+0.0124]     2/5    no
+K    qgbm_nowx   18.8%   57.8%  23.5%   1.4865  1.191  1.860  1.408 -0.0034   -0.0033 [-0.0176,+0.0096]     2/5    no
+
+DST  flat        21.1%   57.7%  21.2%   1.7962  1.385  2.208  1.795
+DST  scaled      18.2%   62.5%  19.3%   1.7848  1.373  2.210  1.772 -0.0113   -0.0114 [-0.0167,-0.0064]     5/5  PASS
+DST  qgbm        21.5%   60.3%  18.2%   1.7904  1.376  2.213  1.782 -0.0058   -0.0056 [-0.0205,+0.0089]     3/5    no
+DST  qgbm_nowx   21.8%   61.8%  16.4%   1.7974  1.378  2.220  1.794 +0.0012   +0.0010 [-0.0144,+0.0163]     3/5    no
+
+ALL  flat        19.7%   60.2%  20.1%   1.8447  1.397  2.282  1.855
+ALL  scaled      18.9%   61.2%  19.9%   1.8189  1.341  2.260  1.856 -0.0257   -0.0257 [-0.0287,-0.0226]     5/5  PASS
+ALL  qgbm        19.9%   59.7%  20.4%   1.8160  1.335  2.251  1.861 -0.0287   -0.0286 [-0.0347,-0.0223]     5/5  PASS
+ALL  qgbm_nowx   19.8%   59.6%  20.6%   1.8163  1.335  2.251  1.862 -0.0284   -0.0285 [-0.0347,-0.0223]     5/5  PASS
+
+## Conditional coverage: below P20 / above P80 by projection third within position (scored rows)
+  QB   (low mid high)  flat 40%/25% 12%/23% 9%/17% | scaled 32%/23% 15%/23% 15%/20% | qgbm 27%/23% 18%/24% 16%/23%
+  RB   (low mid high)  flat 29%/19% 21%/20% 7%/17% | scaled 10%/15% 23%/19% 20%/22% | qgbm 21%/18% 19%/19% 17%/22%
+  WR   (low mid high)  flat 26%/23% 22%/19% 11%/19% | scaled 12%/18% 22%/18% 22%/23% | qgbm 22%/20% 19%/19% 20%/23%
+  TE   (low mid high)  flat 21%/20% 24%/20% 14%/20% | scaled 12%/17% 21%/20% 25%/25% | qgbm 21%/18% 20%/18% 17%/21%
+  K    (low mid high)  flat 21%/23% 20%/19% 19%/14% | scaled 20%/23% 24%/20% 22%/16% | qgbm 19%/23% 21%/22% 19%/24%
+  DST  (low mid high)  flat 27%/27% 19%/20% 17%/17% | scaled 20%/21% 16%/19% 18%/18% | qgbm 24%/16% 20%/19% 20%/20%
+
+## By season: mean pinball, flat vs qgbm, and qgbm's tails (below / above)
+  QB   2022: 2.371/2.349 (17%/22%) · 2023: 2.455/2.341 (21%/25%) · 2024: 2.473/2.378 (19%/24%) · 2025: 2.599/2.482 (23%/21%) · 2026: 2.574/2.465 (21%/25%)
+  RB   2022: 1.937/1.926 (23%/19%) · 2023: 1.823/1.772 (17%/18%) · 2024: 1.867/1.800 (18%/22%) · 2025: 1.909/1.864 (20%/20%) · 2026: 1.877/1.833 (18%/19%)
+  WR   2022: 1.961/1.952 (22%/21%) · 2023: 1.883/1.854 (18%/21%) · 2024: 1.955/1.913 (20%/20%) · 2025: 1.824/1.810 (22%/19%) · 2026: 1.921/1.893 (20%/22%)
+  TE   2022: 1.449/1.471 (21%/19%) · 2023: 1.423/1.411 (17%/19%) · 2024: 1.464/1.446 (19%/19%) · 2025: 1.486/1.473 (18%/19%) · 2026: 1.514/1.511 (22%/19%)
+  K    2022: 1.405/1.418 (18%/22%) · 2023: 1.501/1.486 (21%/19%) · 2024: 1.509/1.497 (20%/23%) · 2025: 1.520/1.529 (21%/24%) · 2026: 1.523/1.527 (18%/26%)
+  DST  2022: 1.742/1.723 (19%/18%) · 2023: 1.917/1.902 (22%/21%) · 2024: 1.752/1.768 (23%/16%) · 2025: 1.879/1.863 (24%/19%) · 2026: 1.652/1.662 (20%/16%)
+
+## Typical bar widths (median P80 − P20, scored rows) and median P50 − projection
+  QB   flat 14.4 (-1.0) · scaled 13.3 (-1.0) · qgbm 12.3 (-1.1) · qgbm_nowx 12.3 (-1.1)
+  RB   flat 9.5 (-1.6) · scaled 9.5 (-1.6) · qgbm 10.1 (-1.5) · qgbm_nowx 9.9 (-1.5)
+  WR   flat 9.2 (-1.7) · scaled 9.3 (-1.8) · qgbm 9.6 (-1.5) · qgbm_nowx 9.5 (-1.5)
+  TE   flat 6.6 (-1.3) · scaled 6.8 (-1.2) · qgbm 7.1 (-1.3) · qgbm_nowx 6.9 (-1.3)
+  K    flat 8.1 (-0.4) · scaled 7.6 (-0.3) · qgbm 7.5 (-0.7) · qgbm_nowx 7.5 (-0.8)
+  DST  flat 9.0 (-0.7) · scaled 9.9 (-0.8) · qgbm 9.5 (-0.7) · qgbm_nowx 10.0 (-0.5)
+
+passed: QB scaled, RB scaled, RB qgbm, RB qgbm_nowx, WR scaled, WR qgbm, WR qgbm_nowx, K scaled, DST scaled, ALL scaled, ALL qgbm, ALL qgbm_nowx
