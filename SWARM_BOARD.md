@@ -505,3 +505,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - Grade logged Weeks 15–18 against `data/proj-scorecard.json` (and `data/kdst-scorecard.json` for kickers).
   - **Optional January Backfill Gate:** Only if Weeks 15–18 show a positive MAE or Start/Sit lift, consider 1 month of PropLine Hobby (`$9/mo`) to pull 2026 Weeks 1–14 via `/events/{id}/odds/closing` and `/events/{id}/results` to fit 2027 positional blend weights—then revert to Free (`$0`) for 2027 weekly pulls.
 - **Guardrails:** API key in GitHub Secrets only; zero edits to live `data/proj.json` or production blend weights during the Week 18 lock.
+
+### Log — RB season marks (Dec 17, `swarm/dec-updates`, owner's call)
+- Files: `scripts/predraft/rbte_model.py` (RB marks 8/10/12/15/17/20, best-2 8–18), `data/predraft-rb.json` (new `sc6` counts, marks and b2m only; every other field is the Dec 14 file's), `bucket-explorer.html` (starter / hit / elite read by the hit mark's index; RB elite 17+), `index.html` (glossary, changelog), `NUMBERS.md` N121, `NOTES.md`, `tests/site/check_prospects.mjs` (+5 header checks, 146/146), `tests/site/check_buckets.mjs` (+4 ladder checks, 72/72; fails on the old code). check_site, check_syntax pass.

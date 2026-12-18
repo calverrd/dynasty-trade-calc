@@ -406,7 +406,7 @@
         short: 'RB',
         nearLbl: '12+ PPG',
         hitLbl: '15+ PPG',
-        eliteLbl: '18+ PPG',
+        eliteLbl: '17+ PPG',   // (Dec 17, owner) RB elite 17+, the TE line; NUMBERS N121
         badgeCls: 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 border border-emerald-300 dark:border-emerald-500/35',
       },
       WR: {
@@ -527,7 +527,7 @@
       }
     }
 
-    // the marks his seasons are counted at: the model's two marks and the next one up (WR 12 / 14 / 16, RB 12 / 15 / 18,
+    // the marks his seasons are counted at: the model's two marks and the next one up (WR 12 / 14 / 16, RB 12 / 15 / 17,
     // TE 12 / 17 / 20, QB 16 / 20 / 22); sc6 holds his seasons of 8+ games at or over each of the file's marks
     function seasonMarks(C) {
       const lo = Math.min(C.head, C.second), hi = Math.max(C.head, C.second), up = (C.marks || []).find(m => m > hi);
@@ -894,7 +894,7 @@
         const C = wrmCfg(p.pos), head = C.head, b2 = C.lastB2;
         const mapId = x => WRM_PID.get(x.idx) || null;
         const chip = x => {
-          const n = (x.sc6 || [])[2] ?? 0, pid = mapId(x);
+          const n = (x.sc6 || [])[wrmHitI(C)] ?? 0, pid = mapId(x);
           const cls = x.b2s >= head ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : x.b2s >= head * 0.75 ? 'bg-amber-400/20 text-amber-800 dark:text-amber-300' : 'bg-rose-500/15 text-rose-700 dark:text-rose-300';
           const body = `<span class="font-bold">${esc(x.n)}</span> <span class="text-slate-400">'${String(x.yr).slice(2)} · pick ${x.pk ?? '—'}</span> <span class="ml-1 text-[10px] font-bold px-1.5 rounded ${cls}" title="Best two of his first three seasons, averaged (${esc(C.unit)}); ${head}+ PPG seasons">${x.b2s.toFixed(1)} · ${n}× ${head}+</span>`;
           return pid ? `<button type="button" data-modal-switch="${esc(pid)}" class="text-left px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:border-violet-400 cursor-pointer text-xs">${body}</button>`
@@ -1521,7 +1521,7 @@
       // his seasons at the model's marks (wrmCounts: sc6 at the file's 2nd to 5th marks); a Year 2 / 3 player's so far
       const res = d => {
         const r = d.p.row; if (!r || !r.played) return '<span class="text-slate-400">no completed seasons</span>';
-        const c = wrmCounts(r), mk = wrmCfg(d.p.pos).marks;
+        const c = wrmCounts(r), C1 = wrmCfg(d.p.pos), hI = wrmHitI(C1), mk = [null, C1.marks[hI - 1], C1.marks[hI]];   // starter, hit (Dec 17)
         return `${c[1] >= 1 ? `${mk[2]}+ season: <strong>yes</strong>` : c[0] >= 1 ? `${mk[1]}+ season: <strong>yes</strong> · ${mk[2]}+: no` : `No ${mk[1]}+ season`}${r.rated && r.b2s != null ? ` · best 2-yr avg <strong>${r.b2s.toFixed(1)}</strong>` : ''}${r.rated ? '' : ' <span class="text-slate-400">so far</span>'}`;
       };
       const now = d => d.pg ? `<strong>${Number(d.pg.ppg).toFixed(1)}</strong> PPG in ${d.pg.gp} games (${d.pg.s})` : '—';
@@ -1646,7 +1646,10 @@
     // Season counts at 12+ / 14+ / 16+ / 18+ PPG (nflverse, 8+ games). Only settled classes count toward any rate; newer
     // classes are listed, never scored.
     const WRM_MARKS = ['12+', '14+', '16+', '18+'];
-    function wrmCounts(r) { const c = r.sc6 || []; return [c[1] ?? 0, c[2] ?? 0, c[3] ?? 0, c[4] ?? 0]; }   // seasons at 12+ / 14+ / 16+ / 18+ PPG (nflverse, 8+ games)
+    // (Dec 17, owner: RB marks 8 / 10 / 12 / 15 / 17 / 20) the hit mark's place in the file's marks: WR / TE / QB 2, RB 3.
+    // Starter = the mark below it, Elite = the one above (unless the file names one). Read by index, never by position.
+    const wrmHitI = C => Math.max(1, (C.marks || []).indexOf(C.head));
+    function wrmCounts(r) { const c = r.sc6 || [], k = wrmHitI(wrmCfg(r.pos || WRM.pos)) - 1; return [c[k] ?? 0, c[k + 1] ?? 0, c[k + 2] ?? 0, c[k + 3] ?? 0]; }   // seasons at 12+ / 14+ / 16+ / 18+ PPG (nflverse, 8+ games)
     // (Dec 14, the owner) a tier's players from the classes still inside their first three seasons who already had a season at
     // his mark: shown beside the rate, never in it (counting their hits but not their classmates' unfinished seasons would
     // push the rate up; the January "hit by Year N" lab is the fix that counts them). Drafted, tiered, a finished season.
@@ -1690,7 +1693,7 @@
       if (!out || !ctl) return;
       wrmHeader();
       if (!WRM.data) { out.innerHTML = `<p class="text-xs text-slate-500 dark:text-slate-400 py-2">${WRM.failed ? `The ${WRM.pos} model data didn't load. Refresh to try again.` : `Loading the ${WRM.pos} model…`}</p>`; return; }
-      const M = wrmCfg(), PS = WRM.pos + 's', [m0, m1, m2] = M.marks.slice(1, 4);
+      const M = wrmCfg(), PS = WRM.pos + 's', hI = wrmHitI(M), [m0, m1, m2] = M.marks.slice(hI - 1, hI + 2);   // starter / hit / next up
       const [yMin, yMax] = wrmYearsAll(), [lo, hi] = wrmRange(), filtered = lo > yMin || hi < yMax;
       const newest = wrmRookieYears(), firstNew = newest.length ? newest[0] : yMax + 1;
       const yOpts = v => { let o = ''; for (let y = yMin; y <= yMax; y++) o += `<option value="${y}" ${y === v ? 'selected' : ''}>${y}${y >= firstNew ? ' (rookies)' : ''}</option>`; return o; };
@@ -1707,13 +1710,13 @@
       const c = WRM.compact, G = 'g', A = 'a';
       // Hit rate at each mark, QB's Years 1-3 pair, best two seasons (patch 110: the Repeat column is gone site-wide)
       // (Dec 10, Devon) phones (Compact): three numbers per tier, a season at the starter / hit / elite line or more, in place of
-      // the hit column. Elite = the popup's line: WR 16, RB 18, TE 17, QB 24
+      // the hit column. Elite = the popup's line: WR 16, RB 17 (Dec 17; was 18), TE 17, QB 24
       const eM = WRM.data.elite ?? (WRM.pos === 'TE' ? M.second : m2), eI = M.marks.indexOf(eM);
-      const ladder = [[1, 'Starter'], [2, 'Hit'], ...(eI > 2 ? [[eI, 'Elite']] : [])].map(([i, nm]) => { const t = M.marks[i];
+      const ladder = [[hI - 1, 'Starter'], [hI, 'Hit'], ...(eI > hI ? [[eI, 'Elite']] : [])].map(([i, nm]) => { const t = M.marks[i];
         return { k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a ${t}+ PPG season` }, grp: 'ceil', label: `${nm} ${t}+`, lab: `${nm} ${t}+`, tip: `${nm}: share of the tier with at least one ${t}+ ${M.unit} PPG season (8+ games, regular season)`, bold: i === 2 ? 1 : 0 }; });
       const cols = c ? ladder : [
         // Model & hit rates: the model's average P(14+) next to the share who actually had a season at each PPG mark or more
-        ...M.marks.map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a ${t}+ PPG season` }, grp: 'ceil', label: `${t}+`, tip: `Share of the tier with at least one ${t}+ ${M.unit} PPG season (8+ games, regular season)`, bold: i === 2 ? 1 : 0 })),
+        ...M.marks.map((t, i) => ({ k: 'o' + i, g: s => s.over[i], f: { src: 't', i, min: 1, label: `a ${t}+ PPG season` }, grp: 'ceil', label: `${t}+`, tip: `Share of the tier with at least one ${t}+ ${M.unit} PPG season (8+ games, regular season)`, bold: i === hI ? 1 : 0 })),
         // (PD-03) what the odds predict: a season at the headline / second mark in Years 1–3
         ...(WRM.pos === 'QB' ? [M.head, M.second] : []).map((t, i) => ({ k: 'tg' + i, g: s => s.tgt[i], grp: 'tgt', label: `${t}+${i === 0 ? ' ★' : ''}`, tip: `Share of the tier's settled players with a ${t}+ ${M.unit} PPG season in Years 1–3: the event the ${i === 0 ? 'headline' : 'second'} odds predict`, bold: i === 0 ? 1 : 0 })),
         ...M.b2m.map((t, i) => ({ k: 'b' + t, g: s => s.b2[i], f: { src: 'b2s', t, label: `Best 2-yr avg ${t}+ PPG` }, grp: 'b2s', label: `${t}+`, tip: `Best two of his first three seasons, averaged, ${t}+ ${M.unit} PPG (7+ games, weeks 1–17; a shorter season counts as 0). Classes through ${M.lastB2}.` })),
@@ -1806,7 +1809,7 @@
     let wrmLastFocus = null;
     // A hit season can't be undone, so a player from a not-yet-scored class who already hit shows as a hit; anyone else
     // in those classes is still open ("so far" / Pending). Rates still count finished classes only.
-    const wrmOutcome = r => { const c = wrmCounts(r), mk = wrmCfg(r.pos).marks;
+    const wrmOutcome = r => { const c = wrmCounts(r), C1 = wrmCfg(r.pos), hI = wrmHitI(C1), mk = [null, C1.marks[hI - 1], C1.marks[hI]];   // starter, hit (Dec 17)
       if (c[1] >= 1) return [`${mk[2]}+ hit`, 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950', 3];
       if (!r.rated) return c[0] >= 1 ? [`${mk[1]}+ so far`, 'bg-amber-400/60 text-slate-950', 1.5] : ['Pending', 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200', 0];
       return c[0] >= 1 ? [`${mk[1]}+`, 'bg-amber-400 text-slate-950', 2] : ['Miss', 'bg-rose-600 text-white dark:bg-rose-500 dark:text-white', 1]; };
@@ -1934,8 +1937,8 @@
     function renderWRMModal() {
       if (!wm.tier || !WRM.data) return;
       const [lo, hi] = wm.allYears ? wrmYearsAll() : wrmRange(), [yMin, yMax] = wrmYearsAll(), yrF = lo > yMin || hi < yMax;
-      const s = wrmTierStats(wm.tier, lo, hi), ff = wm.f, M = wrmCfg(), POS = WRM.pos, [m0, m1, m2] = M.marks.slice(1, 4);
-      const eM = WRM.data.elite ?? (POS === 'TE' ? M.second : m2), eI = M.marks.indexOf(eM);   // elite mark: WR 16, RB 18, TE 17, QB 24
+      const s = wrmTierStats(wm.tier, lo, hi), ff = wm.f, M = wrmCfg(), POS = WRM.pos, hI = wrmHitI(M), [m0, m1, m2] = M.marks.slice(hI - 1, hI + 2);
+      const eM = WRM.data.elite ?? (POS === 'TE' ? M.second : m2), eI = M.marks.indexOf(eM);   // elite mark: WR 16, RB 17 (Dec 17; was 18), TE 17, QB 24
       const inR = r => r.yr >= lo && r.yr <= hi;
       const rook = WRM.rows.filter(r => r.tier === wm.tier && !r.rated && inR(r)).sort((a, b) => b.yr - a.yr || b.p14 - a.p14);
       document.getElementById('wrmModalHeader').innerHTML = `
