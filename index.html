@@ -5893,7 +5893,7 @@
     // Weights are judgment calls, not a fitted model; the card says so and shows its math.
     const TAKE_CTX = { asked: false, key: '', tw: null, by: null };   // this season's games per team and per player, for the card's "Worth knowing" lines
     // NUMBERS.md N86 (judgment, disclosed on the card; R43)
-    const TAKE_OLD_AGE = { RB: 26, WR: 28, TE: 29, QB: 31 };   // at or past these ages a player's value is in its decline years
+    const TAKE_OLD_AGE = { RB: 26, WR: 28, TE: 29, QB: 31 };   // at or past these ages a player's value is in its decline years; NUMBERS.md N148 (no source, R61)
     // 30-day price move (%): KTC history when 30 days are saved, else FantasyCalc's own 30-day trend
     function move30(p) {
       if (!p || p.pick) return null;
@@ -8017,6 +8017,12 @@
     function scoutSeason() { const s0 = Number(activeLeague.season); if (s0) return s0; const d = new Date(); return d.getMonth() < 7 ? d.getFullYear() - 1 : d.getFullYear(); }
     // Sleeper ID -> { pos, last: last 3 active games, prior: the games before them, lastW, maxW }
     let USAGE = { key: '', map: null };
+    // Scout → Young players · live odds row text. (Dec 18, Gemini SC-A2) the same rules as report.html's oddsLbl (Swarm Pass 2):
+    // a settled player reads "hit", a QB who sat as a rookie moved "from pre-draft odds", and a player who hit as a rookie is
+    // chasing "another" such season
+    function scLiveTxt(m) {
+      return `${m.stage === 'settled' ? 'hit' : `${m.now.toFixed(0)}%`} ${m.rky_hit ? 'for another ' : 'for '}${m.mark}+ ${m.stage === 'y3' ? 'this season' : m.stage === 'settled' ? 'in Year 2' : 'in Year 2 or 3'}${m.rky_hit ? ' (hit as rookie)' : ''} · was ${m.was.toFixed(0)}% ${m.sat ? 'from pre-draft odds' : 'after his rookie year'}`;
+    }
     function usageMap() {
       const y = scoutSeason(), f = STATS.files[y];
       if (!f) { if (!STATS.loading[y]) statsLoad(y).then(() => { if (st.tab === 'scout' && STATS.files[y]) renderScoutTab(); }); return null; }   // (Dec 6) redraw only when the file arrived: see statsLoad's 30 s wait
@@ -8032,7 +8038,9 @@
         const sn = rs.filter(r => Number(r.snpp) > 0);
         const xr = rs.filter(r => !r.noX), xs = xr.reduce((t0, r) => t0 + (Number(r.xfp) || 0), 0), xp = xr.reduce((t0, r) => t0 + statsPoints(r, pos, STATS_STD_SC), 0);
         // TD share over the same weeks as xFP (the fluke test compares them)
-        let ptsX = 0, tdX = 0; xr.forEach(r => { ptsX += statsPoints(r, pos, scx); tdX += 6 * ((Number(r.rtd) || 0) + (Number(r.ctd) || 0)) + tdPass * (Number(r.ptd) || 0); });
+        // (Dec 18, Gemini SC-A3) on standard PPR (4-pt passing TDs), the same scoring as pprpg and xFP in the fluke test and as
+        // the 2016-2025 grade of the 40% cut; league scoring (TE premium, 6-pt passing TDs, half PPR) moved the share
+        let ptsX = 0, tdX = 0; xr.forEach(r => { ptsX += statsPoints(r, pos, STATS_STD_SC); tdX += 6 * ((Number(r.rtd) || 0) + (Number(r.ctd) || 0)) + 4 * (Number(r.ptd) || 0); });
         return { g, xg: xr.length, ppg: pts / g, pprpg: xr.length ? xp / xr.length : 0, td: ptsX > 0 ? tdX / ptsX : 0, xfpg: xr.length ? xs / xr.length : 0, hasX: xr.some(r => Number(r.xfp) > 0),
           snpp: sn.length ? sn.reduce((t0, r) => t0 + Number(r.snpp), 0) / sn.length : null, tsh: 100 * sum('tsh') / g, carg: sum('car') / g };
       };
@@ -8070,6 +8078,8 @@
         if (!u) { out.set(p.id, { none: true }); return; }
         const L = u.last, R = u.prior, b = { u };
         if (recent(u) && L.hasX) {
+          // cuts (top quarter, 5+ xFP; snap +10, target +5 and 1.4x, carries +4 and 1.4x; newcomer 50% snaps; fluke +5, 1.5x,
+          // 40% TDs): NUMBERS.md N149 (the tags graded on 2016-2025, brief 41; the cut points themselves not compared, R62)
           const top = L.xfpg >= thr[p.pos] && L.xfpg >= 5;   // and a startable role: 5+ xFP/G
           let up = false;
           if (R && R.g >= 2) {
@@ -8184,7 +8194,7 @@
         b.className = `min-h-[44px] px-1 rounded-lg cursor-pointer ${on ? 'bg-blue-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae] hover:bg-white/70 dark:hover:bg-white/5'}`;
       });
     }
-    // 🧲 count for the strip: the Depth Charts rule (first healthy back behind the RB1, unrostered, RB1 hurt or 26.5+)
+    // 🧲 count for the strip: the Depth Charts rule (first healthy back behind the RB1, unrostered, RB1 hurt or 26.5+; NUMBERS.md N150)
     function scCuffs() {
       if (!DC.data || !owners.length) return null;
       const pidOf = e => { const id = SLEEPER_TO_PID.get(e.sid); return id != null && P[id] ? id : null; };
@@ -8326,6 +8336,7 @@
               if (est > 0) { estRdv.set(p.id, est); tg.push(['Usage-based value', 'sky']); }
               sc = hasR ? p.rdv : est > 0 ? est : v;
               let cuff = false;
+              // Contender multipliers 1.25 need / 1.15 handcuff / 0.3 out or stale; 30d riser 15% on 300+: NUMBERS.md N148 (no source, R61)
               if (weak.has(p.pos)) { sc *= 1.25; tg.push([`Fills ${p.pos} need`, 'emerald']); }
               if (p.pos === 'RB' && p.team && myStartRB.length) {
                 // the League tab's handcuff: the next healthy back behind the RB1 (IR / PUP / Out / suspended skipped)
@@ -8339,7 +8350,7 @@
               sc = age ? v * age2y(p.pos, age) : v;   // value in about 2 years
               two.set(p.id, sc);   // shown as "2-yr" (the aging-vet penalty below only moves him down the list)
               const old = age && age >= (TAKE_OLD_AGE[p.pos] || 99);
-              if (old) { sc *= 0.4; tg.push(['Aging vet', 'rose']); }
+              if (old) { sc *= 0.4; tg.push(['Aging vet', 'rose']); }   // 0.4 and TAKE_OLD_AGE: NUMBERS.md N148 (no source, R61)
               if (out && !old) tg.push([irOpen ? 'IR stash · open IR slot, no drop' : 'IR stash', 'sky']);
               const y = cls.get(p.id);
               if (y && SIGNALS && y === SIGNALS.season) tg.push(['Rookie', 'emerald']);
@@ -8425,7 +8436,10 @@
             const tr = TRENDING.get(sidOf(p));
             if (tr) note = `🔥 ${fmt(tr)} Sleeper adds (24h) · ${note}`;
             const sub = mode === 'compete' ? (HAS_RDV() ? (p.rdv > 0 ? `Redraft ${fmt(p.rdv)}` : estRdv.has(p.id) ? `Est. ~${fmt(Math.round(estRdv.get(p.id)))}` : 'No redraft value') : '') : mode === 'rebuild' ? `2-yr ${fmt(Math.round(two.get(p.id) ?? score.get(p.id) ?? 0))}` : '';
-            const tg = extraChips(p).concat(tags.get(p.id) || []);
+            // (Dec 18, Gemini SC-A5) one inactive chip, not two: "Hasn't played since Wk N" (lineup fit) already says what
+            // "Missed last N team games" (Contender mode) says, and two rose chips filled the New look's two visible slots
+            const ec = extraChips(p), quiet = ec.some(t => /^Hasn't played since/.test(t[0]));
+            const tg = ec.concat((tags.get(p.id) || []).filter(t => !(quiet && /^Missed last \d+ team games$/.test(t[0]))));
             return `<tr class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d]">
               <td class="py-2 pr-2 font-semibold text-[#5d6672] dark:text-[#98a2ae]">${idx + 1}</td>
               <td class="py-2 pr-2">
@@ -8774,7 +8788,7 @@
       const young = [];
       if (R) {
         (R.rookies || []).forEach(m => { const p = byName(m.n, m.pos); if (p) young.push({ p, o: OWN[p.id], d: m.now - (m.ago4 ?? m.now), txt: `${m.now.toFixed(0)}% for ${m.mark}+ in Years 2–3 · ${m.ago4 != null ? `${m.now - m.ago4 >= 0 ? '+' : '−'}${Math.abs(m.now - m.ago4).toFixed(0)} in 4 games` : ''}`, sub: `Rookie · ${m.gp} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG · pre-draft ${m.pd != null ? m.pd.toFixed(0) + '%' : '—'}` }); });
-        (R.live || []).forEach(m => { const p = byName(m.n, m.pos); if (p) young.push({ p, o: OWN[p.id], d: m.now - m.was, txt: `${m.now.toFixed(0)}% for ${m.mark}+ ${m.stage === 'y3' ? 'this season' : 'in Year 2 or 3'} · was ${m.was.toFixed(0)}% after his rookie year`, sub: `${m.stage === 'y3' ? 'Year 3' : m.stage === 'settled' ? 'Hit in Year 2' : 'Year 2'} · ${m.g} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG` }); });
+        (R.live || []).forEach(m => { const p = byName(m.n, m.pos); if (p) young.push({ p, o: OWN[p.id], d: m.now - m.was, txt: scLiveTxt(m), sub: `${m.stage === 'y3' ? 'Year 3' : m.stage === 'settled' ? 'Hit in Year 2' : 'Year 2'} · ${m.g} G, ${m.ppg != null ? m.ppg.toFixed(1) : '—'} PPG` }); });
       }
       young.sort((a, b) => Math.abs(b.d) - Math.abs(a.d));
       card('young', 'Young players · live odds', 'info', 'information, not a call',
@@ -8966,7 +8980,7 @@
           const healthy = d.slice(1).filter(x => !/^(IR|PUP|Out|Sus)/i.test(x.inj || ''));
           if (!healthy.length) return;
           let pick = healthy[0];
-          healthy.slice(1).forEach(x => { if (share(x) >= share(pick) + 0.10) pick = x; });
+          healthy.slice(1).forEach(x => { if (share(x) >= share(pick) + 0.10) pick = x; });   // +0.10 share: NUMBERS.md N150 (no source, R62)
           const a = rb(d[0].sid, d[0].n, d[0].age, d[0].inj), b = rb(pick.sid, pick.n, pick.age, pick.inj);
           if (a.pid === undefined) return;       // starter isn't fantasy-relevant
           out.push({ tm, rb1: a, rb2: b, src: 'depth' });
@@ -9122,7 +9136,8 @@
         <p class="text-[11px] ${MUTED}">${injSub}</p>
         ${rows}</div>`;
       scStrip();
-      if ((!D || !DC.data) && PP.tries < 20) setTimeout(() => { if (st.tab === 'scout') renderInjuryAlert(); }, 1500);
+      // (Dec 18, Gemini SC-A1) the counter now counts: before, it never rose, so a failed load retried every 1.5 s forever
+      if ((!D || !DC.data) && PP.tries < 20) { PP.tries++; setTimeout(() => { if (st.tab === 'scout') renderInjuryAlert(); }, 1500); }
     }
 
     const PP = { tries: 0 };   // injury fill-ins' retry counter while schedule / stats load
@@ -9220,7 +9235,13 @@
           ? `<div class="divide-y divide-[#eef0f4] dark:divide-[#232933]">${rows.map(r => `<div class="py-1.5 text-xs leading-relaxed"><span class="font-extrabold mr-1">${r.tm}</span>${r.L.map((e, i) => `<span class="${MUTED} text-[10px] ml-1.5">${i + 1}</span> ${nameHtml(e, { stash: r.stash === i })}`).join('')}</div>`).join('')}</div>`
           : `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="w-full text-xs"><thead><tr class="text-[10px] uppercase ${MUTED} bg-[#f6f7f9] dark:bg-[#0f1216]"><th class="${th} w-14">Team</th>${[1, 2, 3, 4].map(i => `<th class="${th}">${DC.pos}${i}</th>`).join('')}</tr></thead><tbody>${rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="px-2 py-1.5 font-extrabold">${r.tm}</td>${[0, 1, 2, 3].map(i => `<td class="px-2 py-1.5">${r.L[i] ? nameHtml(r.L[i], { stash: r.stash === i }) : ''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
       } else {
-        const list = DC.team === 'ALL' ? teams : [DC.team].filter(t => DC.data.teams[t]);
+        let list = DC.team === 'ALL' ? teams : [DC.team].filter(t => DC.data.teams[t]);
+        // (Dec 18, Gemini SC-A4) New look: My teams / Available filter the teams shown, as they do in By position (they only
+        // dimmed before); a team qualifies when one of its listed players (top 4 a slot) is yours / unrostered
+        if (NL && nlf !== 'all' && DC.team === 'ALL') list = list.filter(tm => DC_SLOTS.some(sl => healthyFirst(sorted(DC.data.teams[tm].filter(e => e.slot === sl)).map(enrich)).slice(0, 4)
+          .some(e => (nlf === 'mine' ? e.own === ME : !e.own))));
+        if (NL && !list.length) body = `<div class="text-xs ${MUTED} py-2">${nlf === 'mine' ? 'None of your players are on these depth charts.' : 'No unrostered players on these depth charts.'}</div>`;
+        else
         body = list.map(tm => {
           const bySlot = DC_SLOTS.map(sl => ({ sl, L: healthyFirst(sorted(DC.data.teams[tm].filter(e => e.slot === sl)).map(enrich)).slice(0, 4) }));   // (S-11)
           return phone

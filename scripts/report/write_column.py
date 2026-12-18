@@ -90,13 +90,14 @@ def cut_lines(S, W):
 
 def starter_odds(S, CUT, m, W):
     o, c = ODDS.get(m["pos"]), CUT.get(m["pos"])
-    gid, p = find(S, m)
+    gid, p = find(S, m, W)
     if not o or c is None or not p: return None
     g = [r for r in p["rows"] if r["w"] <= W]
     if not g: return None
     z = o["b0"] + o["w"][0] * (m["exp"] - c) + o["w"][1] * (sum(r["fp"] for r in g) / len(g) - c)
     if len(o["w"]) > 2: z += o["w"][2] * (m["now"] - 50) / 10   # TE: his current role score (Dec 10)
-    return 5 * round(20 / (1 + math.exp(-z))), o["k"]
+    # (Dec 18, Gemini WR-A4) never "about a 0%" or "100% chance": 5-point steps held to 5-95%
+    return max(5, min(95, 5 * round(20 / (1 + math.exp(-z))))), o["k"]
 
 
 def depth_index(root):
@@ -115,15 +116,18 @@ def same_group(pos, dpos):
     return (pos == "WR" and dpos in ("WR", "LWR", "RWR", "SWR")) or pos == dpos
 
 
-def find(S, m):
+def find(S, m, W=None):
+    # (Dec 18, Gemini's note on WR-A6) his team as of week W (his last row at or before it), not his newest row: on a rerun of
+    # an old week, a player traded since would otherwise not be found
     for gid, p in S.items():
-        if p["n"] == m["n"] and p["pos"] == m["pos"] and p["rows"] and p["rows"][-1]["tm"] == m["tm"]: return gid, p
+        rs = [r for r in p["rows"] if W is None or r["w"] <= W]
+        if p["n"] == m["n"] and p["pos"] == m["pos"] and rs and rs[-1]["tm"] == m["tm"]: return gid, p
     return None, None
 
 
 def borrowed(S, DI, m, W):
     """The team's usual player at his position who missed the games this riser's jump came in, if any."""
-    gid, p = find(S, m)
+    gid, p = find(S, m, W)
     if not p: return None
     nw = [r["w"] for r in p["rows"] if r["w"] <= W][-m["g_now"]:]
     if not nw: return None
@@ -149,9 +153,18 @@ def dynasty(C, E, name):
     for r in E.get("rookies") or []:
         if r["n"] == name and r.get("ago4") is not None:
             return f"Dynasty: his rookie hit odds ({C.n(r['mark'], 0)}+ PPG in Year 2 or 3) went from {C.pc(r['ago4'])} to {C.pc(r['now'])} in four games."
+    # (Dec 18, Gemini WR-A3) the rules report.html's oddsLbl follows (Swarm Pass 2): a settled player already hit ("hit", not
+    # "100%"); a Year 2 player's odds cover Year 2 or 3; a QB who sat as a rookie moved from his pre-draft odds; a player who
+    # hit as a rookie is chasing another such season
     for r in E.get("live") or []:
         if r["n"] == name:
-            return f"Dynasty: his Year {C.n(2 if r['stage'] == 'y2' else 3, 0)} hit odds ({C.n(r['mark'], 0)}+ PPG) moved from {C.pc(r['was'])} to {C.pc(r['now'])}."
+            mk, again = C.n(r["mark"], 0), bool(r.get("rky_hit"))
+            base = "his pre-draft odds" if r.get("sat") else "after his rookie year"
+            if r.get("stage") == "settled":
+                return f"Dynasty: he has hit {'another' if again else 'a'} {mk}+ PPG season in Year {C.n(2, 0)} (his odds were {C.pc(r['was'])}, {base})."
+            when = f"this year (his Year {C.n(3, 0)})" if r.get("stage") == "y3" else f"in Year {C.n(2, 0)} or {C.n(3, 0)}"
+            return (f"Dynasty: his odds of {'another' if again else 'a'} {mk}+ PPG season {when} moved from {C.pc(r['was'])} ({base}) "
+                    f"to {C.pc(r['now'])}{' (he hit as a rookie)' if again else ''}.")
     return None
 
 
@@ -181,7 +194,8 @@ def main():
     def status(n, pos, tm, m=None):
         if m is not None and m.get("inj"): return m["inj"]
         for gid, p in S.items():
-            if p["n"] == n and p["pos"] == pos and p["rows"] and p["rows"][-1]["tm"] == tm:
+            rs = [r for r in p["rows"] if r["w"] <= W]   # (Dec 18) his team as of the edition's week, as find()
+            if p["n"] == n and p["pos"] == pos and rs and rs[-1]["tm"] == tm:
                 st = INJ.get(str(p.get("sl") or ""), [""])[0]
                 return st or (DI.get(gid) or {}).get("inj", "")
         return ""

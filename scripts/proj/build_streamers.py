@@ -345,10 +345,14 @@ def main():
             q = P[bsid]
             bu = by_sid.get(bsid) or by_gid.get(str(bk[dci["gid"]]))
             su = by_sid.get(s0sid) or by_gid.get(str(s0[dci["gid"]]))
-            swk = {r[ci["w"]] for r in su["rows"]} if su else set()
+            # (Dec 18, Gemini WR-A5) only games for this team on both sides: a starter or backup traded mid-season otherwise
+            # had his other team's weeks counted as "with him" / "without him" by week number alone
+            swk = {r[ci["w"]] for r in su["rows"] if r[ci["tm"]] == tm} if su else set()
             wo, wi = [], []
             if bu:
                 for r in bu["rows"]:
+                    if r[ci["tm"]] != tm:
+                        continue
                     (wi if r[ci["w"]] in swk else wo).append(r)
             def mx(rs):   # xFP per game over the games that have one; None when none do
                 xs = [float(r[ci["xfp"]]) for r in rs if r[ci["xfp"]] is not None]

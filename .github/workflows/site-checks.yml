@@ -150,6 +150,10 @@ jobs:
         if: always()
         run: node tests/site/check_jan_staged.mjs .
 
+      - name: Scout & Waivers audit fixes
+        if: always()
+        run: node tests/site/check_scout_audit.mjs .
+
       - name: Schedule Edge roster column
         if: always()
         run: node tests/site/check_se_roster.mjs .

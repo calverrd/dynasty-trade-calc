@@ -763,3 +763,18 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   to +3.3): a miss by the filed rule though within 5 points; RB hot (+5.2), WR / TE on the mark. Owner's call; January refit.
 - Streamers total top 6 vs 8 on 2026 (ours alone): −0.2 (range −9.0 to +7.5); top 8 stays.
 - Where I'd look hardest for my own error: (1) 5 as-of weeks make A's bootstrap coarse; (2) B ranks on ours, not the blend.
+
+### Log — Weekly Report and Scout & Waivers audit fixes (Dec 18, `swarm/dec-updates`, not pushed)
+- Gemini's full audits (plain-text bundles): WR-A1 to WR-A6, SC-A1 to SC-A7. Fixed: WR-A1-A5, SC-A1-A6, the column's
+  find() / status() week note. No change: WR-A6 (the QB 6-pt grade's two sides match; documented as N151), SC-A7's tap
+  targets (already 44 px in the New look, index.html line 307, outside the bundle's CSS range); SC-A7's NUMBERS rows added
+  (N148-N150, rework R61-R62). SC-A6's join gained 1 FantasyCalc-KTC pair today (Zonovan / Bam Knight); KC Concepcion and
+  Jamarion Miller already joined (both sites spell them alike).
+- Tests: check_report.mjs + runAuditFixes (WR-A1 and WR-A2 each fail on the page without their fix); new
+  check_scout_audit.mjs 18/18 (every SC check fails on the page before: 14 failures); new tests/proj/test_audit_dec18.py
+  9/9 (7 fail before). The column's Week 15 output is byte-identical before / after. WR-A5 is checked by reading only:
+  this run's Streamers list had no "If he sits" rows (Sleeper blocked here). check_se_roster 63/63, check_kdst 48/48,
+  check_proj_ranges 72/72, check_jan_staged 39/39, check_syntax clean.
+- Where I'd look hardest for my own error: (1) WR-A5 has no running test; (2) SC-A3 changes which free agents get the fluke
+  tag in non-standard leagues (on purpose: the 40% cut was graded on standard PPR); (3) SC-A4's "Available" means a team
+  with any unrostered player in its top 4 a slot.
