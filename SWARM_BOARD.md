@@ -757,3 +757,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   (bar: calibration, beats draft capital alone on RPS, walk-forward, the unseen 2024 class not worse; TE's 14+ tier rung
   has 6 hits, so the owner picks TE's tier rung first). Runbook step 16 added.
 - Owner (Dec 18): TE tier rung 12+ B2S if 2011-2024 hold 15+ TEs at 12+, else today's TE tiers (PLAN_permark.md).
+
+### Log — two checks on unseen 2026 (Dec 18, `swarm/dec-updates`, not pushed; plan 617e528 filed first)
+- Starter odds (N43): parity with the shipped fit's row counts exact; 2026 movers said 34.9% did 33.0% (+1.9, range +0.5
+  to +3.3): a miss by the filed rule though within 5 points; RB hot (+5.2), WR / TE on the mark. Owner's call; January refit.
+- Streamers total top 6 vs 8 on 2026 (ours alone): −0.2 (range −9.0 to +7.5); top 8 stays.
+- Where I'd look hardest for my own error: (1) 5 as-of weeks make A's bootstrap coarse; (2) B ranks on ours, not the blend.

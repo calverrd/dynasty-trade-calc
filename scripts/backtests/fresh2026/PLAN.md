@@ -27,3 +27,12 @@ rules was fit or chosen on. Both are confirmations of shipped or candidate rules
 - A: the recipe reproduces bt_odds.py's 2025 row count for as-of Weeks 5-9 when run on 2025 (parity before 2026).
 - B: r5_r7_r8.py's band on 2025 with ours alone reproduces as a sanity print; top 6 and top 8 tag different players.
 - Window and counts in every printout.
+
+## Results (Dec 18; *_out.txt)
+- A, starter odds: parity exact (2016-2025 rows RB 2178 / WR 3920 / TE 1670 = the shipped fit's n). 2026, as-of Weeks
+  5-9, 348 movers: pooled said 34.9% did 33.0% (+1.9; 90% range +0.5 to +3.3), skill 38.7% over the base rate (Brier).
+  By the filed rule that is a miss (the range leaves out 0), though it is within 5 points: RB runs hot (said 52, did 47),
+  WR and TE are on the mark (+1.0, −0.3). To the owner: the planned fix is the January refit with 2026 in the rows; RB's
+  25-50% band (said 36, did 24, n 29) is the place to look.
+- B, total top 6 vs 8: 636 listed QB / WR / TE on ours, Weeks 3-14. Top 6 −0.2 points vs top 8 (range −9.0 to +7.5):
+  top 8 stays, matching R8 on 2022-2025.
