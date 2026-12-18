@@ -488,6 +488,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     +0.053; brief 41's 5 seasons had a range through zero), and its badges hold up (Window closing teams fell 83% of the
     time against 51% for unlabelled teams at the same rank). Single players: still no better than plain PPG (-0.007).
     January: re-grade with base 2025 only; no new curve.
+  - (Dec 18, owner) For the January merge: the prediction log's tag rows add rdv and RDV_MED (J5 schema). J16: P6-P7 need
+    Sleeper's head-to-head games (Actions only) and P4-P5 wait for the B2S switch; J19 needs its Step 0 inputs rebuilt
+    (scripts/backtests/JANUARY_RUNBOOK.md, "Not runnable from this workspace").
   - (Dec 18, later) Staged, nothing scored, each refuses or reports "waiting" until 2026 is final:
     - J13 `scripts/backtests/j13_rb_odds/j13.py`: lab 52's rows reproduce the shipped RB odds exactly (b0 -0.3109,
       n 2178); the W3 candidate is fit on 2016-2025 and frozen in j13_candidate.json (b0 -0.2805, x1 0.243, x2 0.027,

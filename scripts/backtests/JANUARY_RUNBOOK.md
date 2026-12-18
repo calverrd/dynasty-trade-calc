@@ -24,3 +24,18 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 
 Each result goes into NUMBERS / NOTES with its window and counts (CLAUDE.md rules 2, 5, 6), and every page change
 goes through Gemini's audit and confirmation pass (rule 7) before it's called done.
+
+## Folded into the January merge (not runs)
+
+- J5 schema (owner, Dec 18): the Tuesday prediction log's tag rows also log each player's raw redraft value (rdv) and
+  his position's median (RDV_MED), so the 25% "out for the season" cut can be tested at other levels next season.
+- LFFL and any league without a DEF slot: D/ST shows on Schedule Edge only after the merge (swarm Pass 2, Dec 17:
+  standard DEF keys, labeled); on `main` today the pill is hidden there.
+
+## Not runnable from this workspace (need GitHub Actions or a rebuilt input)
+
+- J16 P6-P7 (Win Now weight, spread stand-in): the real head-to-head games come from Sleeper, which only Actions
+  reaches; plan and runner after the merge (workflows dispatch from `main`). P4-P5 held for the B2S switch (owner).
+- J19 R42 tag cuts: Step 0 must reproduce strategy_tags/cuts_out.txt to the digit, and its inputs (the FantasyPros
+  rest-of-season archive and the KTC curve on the day of the original run) need rebuilding from the DynastyProcess
+  history and ktc.json's git history first.
