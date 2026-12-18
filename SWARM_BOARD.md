@@ -88,6 +88,29 @@ changes with the same data, so it's a data edge on this branch's Dec 16 values, 
   Gemini: its hand-set numbers (C grid, FIRST_K grid, 3,000 draws, walk-forward from 2018, era split 2019, classes
   2013–2024) need NUMBERS rows and window reasons (rules 5 and 6) when the PLAN is filed.
 
+### Pass #2 follow-up — Claude, Dec 17 evening (owner's reply to the open questions)
+
+Commits on `swarm/dec-updates`, not pushed: **fe244eb** and **the Weekly Report part-1 commit after it**.
+- **Answers applied:** P-04 PLAN "Decisions" (TE 17+ report-only on Years 1–3; pass bar: beat `log_pick`-only on LOCO and
+  walk-forward, with the calibration slope's 90% range covering 1.0). **The `no_forty` root cause:** build.py L71 drops combine
+  rows logged at another position. That hits 11 drafted players, 7 of them Day 3 RBs that the shipped RB no-forty input reads;
+  the fix waits for the January rebuild. The board is scrubbed (Patch 123; League D). CLAUDE.md's Post-Week 18 checklist
+  now covers the `lcs = 2026` override and drops `rookie_prior_anchor`.
+- **Batch A (fe244eb):** stream / sgrade gated; streamers keep ko / day; proj6 floored at 0; Feb–Aug guard (N119); K / D/ST
+  snapshots deduped (Week 13 K ours MAE 3.669 → 3.609, D/ST 3.891 → 3.905, Week 14 unchanged); atomic writes. Paths in NOTES.
+- **Weekly Report, part 1:** `write_column.py` maps the depth chart's LAR to LA (verified: Mumpfield's borrowed role, Davante
+  Adams on IR, is found now; no note changes in the Week 15 column). `report.html` Streamers: the D/ST pill, D/ST listed in
+  leagues without a DEF slot, no empty tag box, no offensive empty banner on D/ST, the league list cached only after a
+  full load.
+- **Not done yet (next session):** `build_report.py` `ktc_sf` / `rky_hit`; the price-aware takeaways; the report.html
+  "mostly priced" pill, "also Running hot / cold" chips, All | RB | WR | TE toggle and Doubtful in HURT; the whole
+  index.html list (SE_CACHE, scCuffs, usageRedraft, Matchups, calibrateAdj / renderTradeTake / teamArchetype, Player Card,
+  How it works). check_report.mjs still stops at "mostly priced".
+- **Needs an answer before "mostly priced" ships (rule 6):** where the 4,100 KTC line comes from. It's a hand-set number
+  and needs a source for its NUMBERS row.
+- **Duet's bundle was never attached:** the 7 PLAN files, the scrubbed board and combined_A_B_C.diff. Nothing here was
+  copied from it; attach it and the plans go in as written.
+
 ### Pass #3 results — Claude, Dec 17 (read-only)
 
 `scripts/backtests/p04_years13/preflight.py`, one run, output committed as `preflight_out.txt`. Snapshot: repo 9f19515;

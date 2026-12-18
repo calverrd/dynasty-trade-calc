@@ -105,7 +105,9 @@ def depth_index(root):
     out = {}
     for tm, rows in (dc.get("teams") or {}).items():
         for r in rows:                       # [sleeper id, name, depth position, order, injury, gsis id]
-            if len(r) >= 6 and r[5]: out[r[5]] = dict(tm=tm, dpos=r[2], o=r[3], inj=r[4] or "")
+            # (Dec 17, swarm Pass 2) the depth chart uses Sleeper's LAR, the stats files and editions nflverse's LA (the only
+            # code that differs): before, borrowed() never matched a Rams player
+            if len(r) >= 6 and r[5]: out[r[5]] = dict(tm={"LAR": "LA"}.get(tm, tm), dpos=r[2], o=r[3], inj=r[4] or "")
     return out
 
 
