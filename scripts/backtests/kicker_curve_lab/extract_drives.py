@@ -37,7 +37,8 @@ KL = load(os.path.join(REPO, "scripts/proj/kdst_log.py"), "kl", ["kl", PBP, OUT]
 TF = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX", "WSH": "WAS"}
 tf = lambda t: TF.get(t, t)
 USE = ["game_id", "season", "week", "season_type", "posteam", "defteam", "fixed_drive", "fixed_drive_result", "yardline_100", "play_id",
-       "field_goal_attempt", "kick_distance", "down", "play_type", "fourth_down_converted", "fourth_down_failed"]
+       "field_goal_attempt", "field_goal_result", "extra_point_attempt", "extra_point_result", "kick_distance", "down", "play_type",
+       "fourth_down_converted", "fourth_down_failed"]
 def zone(fg, res):
     if res == "Touchdown": return "TD"
     if fg is not None and not np.isnan(fg): return "FG50" if fg >= 50 else "FG40" if fg >= 40 else "FG30" if fg >= 30 else "FG20"
@@ -62,6 +63,17 @@ for f in sorted(glob.glob(os.path.join(PBP, "play_by_play_*.csv.gz"))):
     zc = zc.reindex(columns=ZONES, fill_value=0).reset_index().rename(columns={"posteam": "team"})
     zc["drives"] = zc[ZONES].sum(1); zc["season"] = y
     zc = zc.merge(g4.reset_index(), on=["game_id", "team"], how="left"); zc["go4"] = zc.go / zc.n.where(zc.n > 0)
+    # kicking actuals per team-game: FG attempts / makes by band (the K_STD_SC bands: 0-39, 40-49, 50+), PATs
+    fg = p[p.field_goal_attempt == 1]; band = np.where(fg.kick_distance >= 50, "50", np.where(fg.kick_distance >= 40, "40", "0"))
+    fk = pd.DataFrame({"game_id": fg.game_id, "team": fg.posteam, "b": band, "a": 1, "m": (fg.field_goal_result == "made").astype(int)})
+    fk = fk.pivot_table(index=["game_id", "team"], columns="b", values=["a", "m"], aggfunc="sum", fill_value=0)
+    fk.columns = [f"fg{x}_{y}" for x, y in fk.columns]; fk = fk.reset_index()
+    xp = p[p.extra_point_attempt == 1]
+    xk = pd.DataFrame({"game_id": xp.game_id, "team": xp.posteam, "xpa": 1, "xpm": (xp.extra_point_result == "good").astype(int)}).groupby(["game_id", "team"]).sum().reset_index()
+    zc = zc.merge(fk, on=["game_id", "team"], how="left").merge(xk, on=["game_id", "team"], how="left")
+    for c in ["fga_0", "fga_40", "fga_50", "fgm_0", "fgm_40", "fgm_50", "xpa", "xpm"]:
+        zc[c] = zc[c].fillna(0).astype(int) if c in zc else 0
+    zc["k_pts"] = 3 * zc.fgm_0 + 4 * zc.fgm_40 + 5 * zc.fgm_50 - (zc.fga_0 + zc.fga_40 + zc.fga_50 - zc.fgm_0 - zc.fgm_40 - zc.fgm_50) + zc.xpm - (zc.xpa - zc.xpm)   # K_STD_SC
     # D/ST: the production counting from the same file (no stats_team: yards allowed from play-by-play net yards)
     db = BS.build_def(f)
     if db:

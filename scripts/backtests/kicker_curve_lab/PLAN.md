@@ -81,6 +81,18 @@ Each component is fit separately, then combined into standard D/ST points:
 | Streaming pool | top 10, under 80% rostered | the live Streamers rule |
 | Bootstrap / bar | 3,000, 90%, 4 of 5 seasons | the Stage 1 plan |
 
+## Amendments, set before results were read (Dec 17), and what the run showed
+
+- **Rolling window:** the previous 17 team-games (one season's worth), across season lines. It's a hand-set number: NUMBERS
+  row on promotion, no source.
+- **Make rates:** league rates by band from the training seasons. The extract has no kicker ids, so the PLAN's
+  kicker-specific shrunk rate wasn't possible; it's deferred.
+- **N_PRIOR grid is degenerate (rule 4):** 10, 20 and 40 give the same 2021 drive log loss to 4 decimals (1.1712). With
+  about 200 drives in a 17-game window, the prior barely moves the shares. The grid is reported as not differentiating,
+  not as a choice.
+- **Baseline D/ST for 2022–2025:** `ours()` read temporary stats copies whose D/ST rows came from `build_def()` on that
+  season's play-by-play. 2026's rows are identical to the site's file (416 of 416 in `extract_out.txt`).
+
 ## Stop rule
 
 Report and stop. Results go to `out/`; nothing goes live until Gemini's audit. Stage 1's pregame-forecast results join

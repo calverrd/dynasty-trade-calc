@@ -1,0 +1,21 @@
+# Stage 2 lab, run 2026-12-18 04:21Z (shadow; PLAN.md) · fit from 2011 · scored 2022-2026 walk-forward
+population: team-games from extract_drives.py (nflverse play-by-play, regular season); baseline = kdst_log.ours() weeks 3+; K target kdst_log k_points on data/stats K rows, D/ST target def_points on build_def rows; standard scoring. Rolling inputs: previous 17 team-games, shrunk. Team-games scored: K 2270, D/ST 2270
+N_PRIOR selection (fit 2011-2020, drive log loss on 2021): 10: 1.1696, 20: 1.1696, 40: 1.1697 -> 10
+
+## K · 2270 team-games, 5 seasons, 76 weeks · Bonferroni 2
+model | MAE (full-sample diff vs base) | 90% adj. range (bootstrap mean) | RMSE | bias | rank | top-10 picks: actual pts/team-game | seasons better | pass
+baseline (ours) | 3.758 | - | 4.669 | +0.129 | 0.140 | 8.59 | - | -
+kcurve | 3.720 (-0.0385) | [-0.0794, -0.0011] (-0.0386) | 4.696 | -0.635 | 0.122 | 8.64 | 4/5 | no
+   by season (MAE diff): 2022 -0.017, 2023 -0.094, 2024 -0.070, 2025 -0.006, 2026 +0.007
+kcurve_favdog | 3.718 (-0.0408) | [-0.0812, -0.0017] (-0.0406) | 4.696 | -0.646 | 0.121 | 8.56 | 5/5 | no
+   by season (MAE diff): 2022 -0.019, 2023 -0.090, 2024 -0.073, 2025 -0.009, 2026 -0.002
+   W3-4: n 320 · MAE base 3.971 · kcurve 3.865 · kcurve_favdog 3.861
+   W5-8: n 580 · MAE base 3.877 · kcurve 3.814 · kcurve_favdog 3.802
+   W9-12: n 572 · MAE base 3.582 · kcurve 3.552 · kcurve_favdog 3.560
+   W13-18: n 798 · MAE base 3.713 · kcurve 3.713 · kcurve_favdog 3.712
+
+## DST · 2270 team-games, 5 seasons, 76 weeks · Bonferroni 1
+model | MAE (full-sample diff vs base) | 90% adj. range (bootstrap mean) | RMSE | bias | rank | top-10 picks: actual pts/team-game | seasons better | pass
+baseline (ours) | 4.463 | - | 5.716 | -0.144 | 0.296 | 9.12 | - | -
+dst_comp | 4.581 (+0.1173) | [+0.0802, +0.1523] (+0.1169) | 5.741 | +0.651 | 0.301 | 9.24 | 0/5 | no
+   by season (MAE diff): 2022 +0.086, 2023 +0.065, 2024 +0.168, 2025 +0.154, 2026 +0.113
