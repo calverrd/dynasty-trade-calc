@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -122,3 +122,24 @@ jobs:
         env:
           OFFLINE: "1"
         run: node tests/site/check_card_log.mjs .
+
+      # (Dec 17, swarm Pass 2) the trade log crawler against a made-up Sleeper API on localhost: a lost cache after a season
+      # rollover, next season's renewed leagues, 3-team and pick-only trades, a gap of several weeks, a failed week injected
+      - name: Trade log crawler
+        if: always()
+        run: python3 tests/site/check_trades.py .
+
+      # (Dec 17, swarm Pass 2) the Trade Log page on made-up files: a card's ?pid= link matches that id only (two players with
+      # one name), a hand-edited box is a name search again, the Updated stamp with or without seconds
+      - name: Trade Log page
+        if: always()
+        run: node tests/site/check_trades_page.mjs .
+
+      # (Dec 17, swarm Pass 2) D/ST and K in every league: Schedule Edge pills and rows, the scoring labels and keys, the K
+      # projections pill and the header search, in a made-up league that starts no K / DEF and one that starts both, at 1280
+      # and 390 (its Matchups before/after comparison runs locally on uncommitted changes and notes a skip here)
+      - name: D/ST and K in every league
+        if: always()
+        env:
+          OFFLINE: "1"
+        run: node tests/site/check_kdst.mjs .

@@ -949,7 +949,7 @@
   const NL = () => document.documentElement.classList.contains('nl');
   const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const monthTxt = m => { const [y, mo] = String(m).split('-'); return MON[+mo - 1] ? `${MON[+mo - 1]} ${y}` : m; };   // "2026-11" -> "Nov 2026"
-  let IDX = null, NAMES = {}, NAME_OF = {}, ROWS = [], loaded = new Set(), monthsLeft = [], show = 60, started = false, mode = 'versus', allLoad = null;
+  let IDX = null, NAMES = {}, NAME_OF = {}, ROWS = [], loaded = new Set(), monthsLeft = [], show = 60, started = false, mode = 'versus', allLoad = null, PID_Q = null;   // PID_Q: {id, name} from a card's ?pid=
   const IN_HUB = (() => { try { return window.self !== window.top && !!new URLSearchParams(location.search).get('embed'); } catch (e) { return false; } })();   // (Dec 8) names open the hub's card
   const get = u => fetch(u, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
   const pName = id => (NAMES[id] ? NAMES[id][0] : '#' + id);
@@ -1008,7 +1008,9 @@
 
   // ---- search: one box, or two ("for each other" = on different sides; "in the same trade" = anywhere in it) ----
   const terms = s => { const q = norm(s); return q ? q.split(' ') : []; };
-  const hitOf = (a, t) => t.length > 0 && t.every(w => a.key.includes(w));
+  // (Dec 17, swarm Pass 2) terms carry .pid when the box still holds the name a player card's ?pid= put there: then only
+  // that Sleeper id matches, so two players with one name (live: a WR and an LB both named Justin Jefferson) don't mix
+  const hitOf = (a, t) => (t.pid ? a.kind === 'p' && a.id === t.pid : t.length > 0 && t.every(w => a.key.includes(w)));
   function pairMatch(r, t1, t2, m) {
     const s1 = r.sides.map((s, i) => (s.some(a => hitOf(a, t1)) ? i : -1)).filter(i => i >= 0);
     const s2 = r.sides.map((s, i) => (s.some(a => hitOf(a, t2)) ? i : -1)).filter(i => i >= 0);
@@ -1045,7 +1047,8 @@
   }
   function renderHeader() {
     if (!IDX || !IDX.months) { $('sub').textContent = started ? 'The trade log has not been built yet.' : 'Loading…'; return; }
-    const up = new Date(IDX.updated.replace('Z', ':00Z')), age = (Date.now() - up) / 864e5, upTxt = esc(up.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
+    // (Dec 17, swarm Pass 2) the crawler writes HH:MMZ (padded to seconds here); a stamp that has seconds parses as is
+    const up = new Date(/T\d\d:\d\dZ$/.test(IDX.updated) ? IDX.updated.replace('Z', ':00Z') : IDX.updated), age = (Date.now() - up) / 864e5, upTxt = esc(up.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }));
     const nT = Number(IDX.trades).toLocaleString(), nL = Number(IDX.leagues).toLocaleString();
     $('sub').innerHTML = NL()
       ? `<span><span class="mono">${nT}</span> trades from <span class="mono">${nL}</span> dynasty leagues. Updated ${upTxt}${age > 3 ? '' : '.'}</span>${age > 3 ? `<span class="stale-badge">${Math.floor(age)} days ago: the daily job may be failing</span>` : ''}`
@@ -1053,6 +1056,7 @@
   }
   function render() {
     const nl = NL(), raw1 = $('q').value, raw2 = $('q2').value, t1 = terms(raw1), t2 = terms(raw2), two = t1.length > 0 && t2.length > 0;
+    if (PID_Q && raw1 === PID_Q.name) t1.pid = PID_Q.id;   // edited box: back to a name search
     $('qClear').hidden = !raw1; $('q2Clear').hidden = !raw2;
     $('q2mode').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
     renderChips();
@@ -1110,7 +1114,7 @@
     if (q1 || q2) { if (q1) $('q').value = q1; if (q2) $('q2').value = q2; $('fDays').value = ''; }
     // (Dec 8) the hub's player card: pid = his Sleeper id (searched under this log's own spelling of his name), all = every
     // month, so the list matches the card's "in N logged trades"
-    const pid = p.get('pid'); if (pid && NAMES[pid] && NAMES[pid][0]) { $('q').value = NAMES[pid][0]; $('fDays').value = ''; }
+    const pid = p.get('pid'); if (pid && NAMES[pid] && NAMES[pid][0]) { $('q').value = NAMES[pid][0]; $('fDays').value = ''; PID_Q = { id: String(pid), name: $('q').value }; }
     if (p.get('all') && monthsLeft.length) { $('fDays').value = ''; allLoad = Promise.all(monthsLeft.splice(0).map(loadMonth)).then(() => { allLoad = 'done'; render(); }); }
     if (p.get('mode') === 'same') mode = 'same';
     render();

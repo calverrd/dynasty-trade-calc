@@ -6,9 +6,16 @@ What is stored per trade: a one-way code made from Sleeper's transaction id ("h"
 can't be looked up), time, the league's format (QB slots, TE premium, teams, PPR, best ball) and what each side received (player
 ids, picks as season.round, FAAB). No usernames, team names, user ids, league names or league ids.
 
-How leagues are found (no user list is kept): each run takes a random sample of leagues it already knows, lists their
-managers, and looks up those managers' other dynasty leagues this season. New leagues get the whole season back-filled
-once; after that every run reads the current and previous week.
+How leagues are found (no user list is kept): each run takes a random sample of leagues it already knows (plus the seeds),
+lists their managers, and looks up those managers' other dynasty leagues this season. New leagues get the whole season
+back-filled once; after that every run reads from the week it last read through the current week (normally the current
+and previous week; more after a gap, so an outage doesn't skip a week).
+
+Next season (Dec 17, swarm Pass 2): dynasty leagues renew for next season as soon as their own season ends, and their
+offseason trades are filed in the NEW league while Sleeper's league_season is still this year. When Sleeper's
+league_create_season is ahead of league_season, discovery also looks up next-season leagues, reads them at week 1 (where
+Sleeper files offseason moves), and marks the league each one renewed from (its previous_league_id) archived, so it stops
+being read. Without this the log missed every trade made in a renewed league until Sleeper rolled the season over.
 
 Files: the league list (league id -> format, season, added, last read) is crawler state, kept OUT of the published folder:
 $TRADE_STATE (default .trade-state/leagues.json, gitignored; the workflow keeps it in the Actions cache). (Dec 9, Trades
@@ -138,6 +145,9 @@ def main():
         sys.exit("Sleeper state not readable; nothing written")
     season = str(state["league_season"]); week = int(state.get("week") or 0)
     stype = state.get("season_type")
+    # next season's leagues exist once Sleeper lets them be created (league_create_season ahead of league_season)
+    nxt = str(state.get("league_create_season") or season)
+    nxt = nxt if nxt.isdigit() and int(nxt) > int(season) else None
     # regular season: this week and last. NFL playoffs (same league season, Sleeper's week restarts): week 1 and the last weeks,
     # and a new league is back-filled over all 18. Off / pre season: week 1, where Sleeper files offseason moves.
     rounds = sorted({max(1, week), max(1, week - 1)}) if stype == "regular" else [1, 17, 18] if stype == "post" else [1]
@@ -157,29 +167,53 @@ def main():
         if lid not in leagues:
             lg = get(f"/league/{lid}")
             if lg and is_dynasty(lg, season): leagues[lid] = {"f": fmt(lg), "s": season, "a": today}
-    # 2. discovery: managers of a random sample of known leagues -> their other dynasty leagues this season
-    cur = [l for l, v in leagues.items() if v.get("s") == season]
-    room = min(NEW_PER_RUN, MAX_LEAGUES - len(cur)); found = {}
-    if room > 0:
-        src = random.sample(sorted(leagues), min(SAMPLE, len(leagues)))
+    # 2. discovery: managers of a random sample of known leagues -> their other dynasty leagues this season (and next season's,
+    #    when those exist). The seeds are always in the pool: after a lost cache in a new season they fail is_dynasty() above,
+    #    but their managers still lead to this season's leagues (before Dec 17 a lost cache after a rollover found nothing).
+    targets = [season] + ([nxt] if nxt else [])
+    room = {s: min(NEW_PER_RUN, MAX_LEAGUES - sum(1 for v in leagues.values() if v.get("s") == s)) for s in targets}
+    found = {s: {} for s in targets}; archived = 0
+    want = [s for s in targets if room[s] > 0]
+    if want:
+        pool = sorted(set(leagues) | set(SEEDS))
+        src = random.sample(pool, min(SAMPLE, len(pool)))
         with ThreadPoolExecutor(4) as ex: ulists = list(ex.map(lambda l: get(f"/league/{l}/users") or [], src))
         uids = sorted({str(u.get("user_id")) for ul in ulists for u in ul if u.get("user_id")}); random.shuffle(uids)
-        for i in range(0, len(uids), 8):
-            if len(found) >= room or not budget_ok(): break
-            with ThreadPoolExecutor(4) as ex: res = list(ex.map(lambda u: get(f"/user/{u}/leagues/nfl/{season}") or [], uids[i:i + 8]))
-            for lgs in res:
+        jobs_d = [(u, s) for u in uids for s in want]
+        for i in range(0, len(jobs_d), 8):
+            if all(len(found[s]) >= room[s] for s in want) or not budget_ok(): break
+            with ThreadPoolExecutor(4) as ex: res = list(ex.map(lambda us: (us[1], get(f"/user/{us[0]}/leagues/nfl/{us[1]}") or []), jobs_d[i:i + 8]))
+            for s, lgs in res:
                 for lg in lgs:
                     lid = str(lg.get("league_id"))
-                    if lid not in leagues and lid not in found and is_dynasty(lg, season): found[lid] = {"f": fmt(lg), "s": season, "a": today}
-        for lid in list(found)[:room]: leagues[lid] = found[lid]
+                    if lid not in leagues and lid not in found[s] and is_dynasty(lg, s):
+                        found[s][lid] = {"f": fmt(lg), "s": s, "a": today}
+                        if lg.get("previous_league_id"): found[s][lid]["p"] = str(lg["previous_league_id"])
+        for s in want:
+            for lid in list(found[s])[:room[s]]: leagues[lid] = found[s][lid]
+    # a next-season league replaces the league it renewed from: stop reading the old one (its trades so far stay logged).
+    # Only once the old one is back-filled, so a league first found after it renewed still gets its season read once.
+    if nxt:
+        for v in leagues.values():
+            p = v.get("p")
+            if v.get("s") == nxt and p in leagues and leagues[p].get("b") and not leagues[p].get("arch"): leagues[p]["arch"] = 1; archived += 1
     # 3. transactions: whole season for leagues not back-filled yet, else the current and previous week
     # Least recently read first (never-read first, ties shuffled), each league's weeks together, so a run that hits the time
     # limit leaves the freshest leagues for next time instead of the same ones every day.
-    order = [l for l, v in leagues.items() if v.get("s") == season]; random.shuffle(order); order.sort(key=lambda l: leagues[l].get("r", 0))
+    # Archived leagues (renewed into next season) are not read; next-season leagues are read at week 1 only.
+    order = [l for l, v in leagues.items() if (v.get("s") == season and not v.get("arch")) or (nxt and v.get("s") == nxt)]
+    random.shuffle(order); order.sort(key=lambda l: leagues[l].get("r", 0))
+    def weeks_of(v):
+        if v.get("s") != season: return [1]
+        if not v.get("b"): return range(1, last_round + 1)
+        # regular season: from the week last read (a trade can still land in it after the read) through this week, so a gap
+        # of several days (an outage, or a run that hit its time limit) doesn't skip a week. "w" is stored from Dec 17 on.
+        if stype == "regular" and v.get("w") and int(v["w"]) < week - 1: return range(max(1, int(v["w"])), week + 1)
+        return rounds
     jobs = []
     for lid in order:
-        for r in (range(1, last_round + 1) if not leagues[lid].get("b") else rounds): jobs.append((lid, r))
-    rows = {}; done = {}; failed = 0; skipped_n = 0; now = int(time.time())
+        for r in weeks_of(leagues[lid]): jobs.append((lid, r))
+    rows = {}; done = {}; failed = 0; skipped_n = 0; now = int(time.time()); by_season = {}
     def work(job):
         lid, r = job
         if not budget_ok(): return lid, r, None, True
@@ -191,9 +225,12 @@ def main():
             done.setdefault(lid, []).append(True)
             for t in tx:
                 row = trade_row(t, leagues[lid]["f"])
-                if row and row[1] > 0: rows[row[0]] = row
+                if row and row[1] > 0 and row[0] not in rows:
+                    rows[row[0]] = row; by_season[leagues[lid]["s"]] = by_season.get(leagues[lid]["s"], 0) + 1
     for lid, oks in done.items():
-        if all(oks): leagues[lid]["b"] = 1; leagues[lid]["r"] = now
+        if all(oks):
+            leagues[lid]["b"] = 1; leagues[lid]["r"] = now
+            if leagues[lid]["s"] == season: leagues[lid]["w"] = week   # the week of this league's own season it was read through
     tried = len(jobs) - skipped_n
     if tried and failed > tried * 0.5:
         sys.exit(f"{failed} of {tried} transaction calls failed; nothing written")
@@ -252,10 +289,14 @@ def main():
     months = {}
     for fn in sorted(os.listdir(OUT)):   # month files only
         if len(fn) == 12 and fn[4] == "-" and fn.endswith(".json"): months[fn[:7]] = len(load(fn, {"rows": []})["rows"])
+    n_next = sum(1 for v in leagues.values() if nxt and v.get("s") == nxt)
     save("index.json", {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "season": season, "week": week,
-                        "leagues": sum(1 for v in leagues.values() if v.get("s") == season), "trades": sum(months.values()), "months": months})
+                        "leagues": sum(1 for v in leagues.values() if v.get("s") == season), "next_season": nxt, "next_leagues": n_next,
+                        "trades": sum(months.values()), "months": months})
     write_counts()
-    print(f"season {season} week {week}: {len(leagues)} leagues ({len(found)} found, {min(len(found), max(room, 0))} added), {len(jobs)} transaction calls "
+    per = "; ".join(f"{s}: {sum(1 for v in leagues.values() if v.get('s') == s and not v.get('arch'))} read, {len(found[s])} found, "
+                    f"{min(len(found[s]), max(room[s], 0))} added, {by_season.get(s, 0)} trades seen" for s in targets)
+    print(f"season {season} week {week}: {len(leagues)} leagues [{per}; {archived} renewed and archived], {len(jobs)} transaction calls "
           f"({failed} failed, {skipped_n} left for next run), {added} new trades, {len(missing)} names missing, {sum(months.values())} total; {CALLS[0]} API calls in {time.time() - T0:.0f}s")
 
 

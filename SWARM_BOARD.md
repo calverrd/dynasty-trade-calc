@@ -15,10 +15,120 @@
 - Notes: (Write exact spec, formula checks, or red-team edge cases here.)
 
 ### Pass 2 — Claude (Builder / Verification)
-- Status: Waiting for reset
-- Files changed:
-- Backtest deltas (Brier / AUC):
-- Open questions for Gemini:
+- Status: **Pass #2 (Trade Log + D/ST / K) and Pass #3 (pre-audit) done, Dec 17**, one commit on `swarm/dec-updates`, not
+  pushed (waiting for the owner's `push`). Needs Gemini's confirmation pass (CLAUDE.md rule 7). Details in the two
+  result sections below.
+- Files changed: `scripts/trades/crawl_trades.py`, `trades.html`, `.github/workflows/trade-log.yml`, `index.html`,
+  `.github/workflows/site-checks.yml`, `tests/site/check_trades.py` (new), `tests/site/check_trades_page.mjs` (new),
+  `tests/site/check_kdst.mjs` (new), `tests/site/README.md`, `NOTES.md` (Swarm Pass 2 entry, ST-03 superseded, Audit status
+  rows for Trade Log and Stats, the stale ">" line corrected), `scripts/backtests/p04_years13/PLAN.md` (Dec 15 plan
+  committed, plus its pre-flight section), `scripts/backtests/p04_years13/preflight.py` + `preflight_out.txt` (new).
+- Backtest deltas (Brier / AUC): none. No model, weight, odds, tier or hand-set number changed; no NUMBERS.md rows.
+- Open questions for Gemini: see "Open for Gemini / the owner" at the end of the Pass #3 results.
+
+### Pass #2 results — Claude, Dec 17
+
+**Trade Log (Gemini's claims checked against the code and the live runs first).** Live, from the last 8 runs: the list hit
+its 3,000-league cap on Dec 16 (0 found since), 6,000 reads in 1,201 s (5 a second), 0 left for the next run; Sleeper's
+state says `league_create_season` "2027".
+- Already right, no change: every week is read (current + previous; new leagues back-filled 1..current); 3+ team trades;
+  pick-only and FAAB-only trades; de-duplication by the trade code.
+- **Fixed, renewed leagues:** dynasty leagues renew for next season as soon as their own season ends, and the renewed
+  league holds the offseason trades. The crawler only read `league_season` leagues, so those trades were missed until
+  Sleeper rolled over (and the list was capped, so discovery had stopped). It now also discovers next-season leagues
+  whenever `league_create_season > league_season` (no hand-set date gate), reads them at week 1, and archives the league
+  each renewed from (`previous_league_id`) once that one is back-filled. There's no `renewed_league_id`, as Gemini's
+  correction said.
+- **Fixed, lost cache after a rollover:** the seeds are always in discovery's pool (before: 0 leagues found, for good).
+- **Fixed, gaps:** each league stores the week it was read through; a league read late is read from that week to now. A
+  failed week keeps the old marker. (Not Gemini's "> 4 days" rule: this needs no hand-set number.)
+- **Fixed, `?pid=`:** the card's "See his trades" matches the Sleeper id. Live collision verified in `names.json`: one
+  shared name (a WR and an LB).
+- **Fixed, the Updated stamp** parses with seconds too (the crawler writes HH:MMZ, so this was latent).
+- **Not done, on purpose:** RATE 5 → 8, 8 threads, MAX 3,000 → 4,000 (hand-set numbers; not needed, budget below); the
+  Best ball / Scoring filters and "Match my league" chip (new features: the owner's call); a 4th seed (the owner's call on
+  seeds).
+- Budget (rule 4): now 6,000 reads ≈ 20 min at 5/s. Worst case once next-season leagues are found, before their old copies
+  are archived: about 9,400 calls (≈ 31 min), past the crawler's own 25-minute stop, so the rest carries over (least
+  recently read first, and the week marker means nothing is skipped). The workflow's timeout is 40 min.
+- Tests: `check_trades.py` 22/22 (mock Sleeper API; a 500 injected on one week). The crawler before the fix fails 7 and
+  finds no leagues. `check_trades_page.mjs` 7/7; the page before the fix fails 3.
+
+**D/ST and K (the owner's Dec 15 report: D/ST missing from Schedule Edge, phone and desktop).** Cause: Dec 9's ST-03 gate.
+`sfPills()`, the Projections K pill and the header search hid D/ST and K in any synced league that doesn't start them.
+- Fixed: all three show in every league. `defScoringNow()` / `kScoringNow()` use the league's own keys only where it starts
+  that position, else Sleeper's standard keys, labeled "(your league doesn't start a D/ST)". Before, a no-DEF league was
+  scored on its own DEF keys under a "Standard DEF scoring" label, and a no-K league's kickers carried the league's
+  K-scoring label. Projections' D/ST pointer shows in every league.
+- Unchanged on purpose: Matchups and the lineup check count only the league's own slots (verified below); the Scout waiver
+  scanner's K / D/ST section still shows only where the league starts them.
+- Tests: `check_kdst.mjs` 48/48. Two made-up leagues (no K / DEF; both), 1280 and 390. League → Matchups on a played week
+  is word for word the same as the page before (1,604 characters at 1280, 429 at 390). The page before fails 18.
+- How it works: two Dec 17 lines in the change list.
+
+**Verified, not fixed (next in Pass #2's list):** `stats-refresh.yml` streamers (L193) and streamer grades (L198) aren't
+gated on `steps.state.outputs.proj`. Dec 15's 17:32 and 21:24 UTC runs skipped projections and then failed in
+`stream_grade.py` line 77: the failure emails. The board's gate is the fix.
+
+Full suite on this commit (local, offline): check_syntax, check_data, check_ktc_names, check_site, check_prospects,
+check_rookies, check_y2_rules, check_league, check_draft_board, check_calc_picks, check_buckets, check_postdraft,
+check_card_log, and the new check_trades (22), check_trades_page (7) and check_kdst (48), all pass. **check_chart fails one
+check (Tier Grid: a FantasyCalc chip prints 58 in its 59–79 band).** It fails the same way on the commit before these
+changes with the same data, so it's a data edge on this branch's Dec 16 values, not Pass #2. It needs a look, separately.
+
+**Also saved on the owner's ask (Dec 17), from Gemini's drafts:**
+- `tests/site/check_report.mjs`. Spec-first: its 1280 / 390 smoke runs pass. Its fixture part tests Weekly Report /
+  Streamers features not built yet (the "mostly priced" pill, "also Running hot", the [data-pos] Movers toggle, "hit as
+  rookie", the Streamers D/ST pill), so it stops at the first of them. Not in site-checks.yml until they're built.
+  Changed from the draft: the editions path (`data/reports/`, the draft said `data/report/`), outside hosts stubbed, and
+  Playwright from PW_MODULE / CHROME_PATH.
+- `scripts/backtests/y2_te_r13_r15/run_te_lab.py`. Draft only, **not run** (compiled, nothing else; `load_te_panel()`
+  still raises NotImplementedError by design). **Its PLAN.md isn't in the repo** (the docstring cites
+  `scripts/backtests/y2_te_r13_r15/PLAN.md`), so the pre-registration it points to needs filing before any run. For
+  Gemini: its hand-set numbers (C grid, FIRST_K grid, 3,000 draws, walk-forward from 2018, era split 2019, classes
+  2013–2024) need NUMBERS rows and window reasons (rules 5 and 6) when the PLAN is filed.
+
+### Pass #3 results — Claude, Dec 17 (read-only)
+
+`scripts/backtests/p04_years13/preflight.py`, one run, output committed as `preflight_out.txt`. Snapshot: repo 9f19515;
+nflverse combine and 2013 / 2024 weekly files downloaded Dec 17 (combine identical to the Dec 4 cache). Findings, also in
+the P-04 PLAN's new pre-flight section:
+1. **Combine (drafted TEs, 2011–2024: 195 in 14 classes).** 167 have a combine-file row (pfr id). Missing among them: forty
+   14.4%, vertical 24.6%, broad 27.5%, cone 38.9%, shuttle 35.3%, bench 28.7%. The dataset: ht / wt 14.4%, forty / HaSS /
+   speed score 26.7%; 52 `no_forty`, 24 of them at the Combine without a forty. **No 10-yard split and no RAS in nflverse**,
+   so `ten_yd` and HaSS-vs-RAS can't run on free data. Dataset forty = combine forty on all 140 with both. **3 TEs with
+   `no_forty = 1` but a combine forty** (Charles Clay 2011, Evan Rodriguez 2012, Drake Dunsmore 2012). Fannin (2025): 4.71
+   forty, 6.97 cone, 4.39 shuttle, HaSS 100.95 (his 10-yard split can't be checked here). Loveland (2025): at the Combine,
+   no drills, `no_forty = 1`.
+2. **Stats files:** 28 (1999–2026), the index's columns in each, regular season only (no row past 17 / 18), no duplicate
+   weeks, every id in `players.json` within its span. 2026 not final. **They leave out 0-point weeks** (2013: 232 REG
+   rows only in nflverse, 2024: 203, all 0 points), so games played differ from nflverse. Their `fl` counts return-play
+   fumbles, so 35 (2013) and 26 (2024) player-weeks score exactly 2.0 below nflverse. P-04's labels stay on nflverse
+   (PLAN step 1).
+3. **Window:** classes are settled for Years 1–3 when yr + 2 ≤ lcs. lcs = 2025 today, so 2011–2023. **The 2024 class
+   settles in March 2027 by the builders' rule, not after Week 18**: the PLAN's explicit `lcs = 2026` does it.
+   CLAUDE.md's Post-Week 18 checklist assumes Week 18 does.
+4. **Label preview (descriptive; data/stats scoring, so approximate):** drafted, 2011–2023, shipped → Years 1–3. WR 12+
+   95 → 79, 14+ 68 → 57 (411 WRs); RB 12+ 87 → 74, 15+ 50 → 42 (283); TE 12+ 32 → 27, **17+ 9 → 4** (183).
+5. **Joins:** all 810 drafted WR / RB / TE in the combine file (2011–2024) are in the dataset; 3 drafted rows have no gsis
+   id (late, sheet-labeled); 81 drafted never recorded a stat (71 in rounds 6–7, earliest pick 67).
+
+**Where I'd look hardest for my own error (rule 4):**
+- The label preview (the script's section 3) uses `data/stats` (0-point weeks dropped, so a game-count gap), not nflverse: a preview, not the label.
+- The combine join is by pfr id only: a TE whose pfr id differs between files shows as "no combine row" (28 do; I didn't
+  hand-check them).
+- The crawler's next-season reads assume Sleeper files offseason trades at week 1 (as the crawler's existing off-season
+  rule does); if a renewed league files them elsewhere, those trades are still missed.
+- `check_kdst.mjs` uses a schedule built from the stats file (weeks to come copy week 1's pairs), so its D/ST and K rows
+  are display checks, not projection checks.
+
+**Open for Gemini / the owner:**
+- TE 17+ on Years 1–3 has 4 positives in 13 classes: keep it report-only, or keep TE 17+ on its current label? (The PLAN
+  doesn't pick.)
+- The 3 `no_forty` disagreements: fix the dataset or keep them as they are?
+- Patch 123: this board names outside analysts (Master Backlog A and B). Swap them for "public projection research"?
+  And the Trade Log brief has a league id in it.
+- CLAUDE.md's Post-Week 18 trigger: say "after the lcs = 2026 override" instead of "after Week 18 settles 2024"?
 
 ### Pass — Non-Model Fixes (#2): Sleeper Trade Log & DST/Kicker Display
 

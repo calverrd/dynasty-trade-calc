@@ -843,6 +843,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; Dec 14: a80b706, deab696 confirmed, nothing new. **Done** | none |
   | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (9199178) and the QB type note in its blurb (a800129); Dec 15: both confirmed, nothing new. **Done** | none |
+  | Trade Log | not audited yet (swarm Pass 2 brief, Dec 17) | the swarm Pass 2 commit on swarm/dec-updates (crawler: next season's renewed leagues, the seed fallback, weeks since the last read; page: ?pid= by id, the Updated stamp) | not yet | **the whole Pass 2 change** (check_trades.py, check_trades_page.mjs) |
+  | Stats (Schedule Edge, Projections) | not audited yet (swarm Pass 2 brief, Dec 17) | the swarm Pass 2 commit on swarm/dec-updates (D/ST and K in every league; standard D/ST and K keys where a league starts none) | not yet | **the whole Pass 2 change** (check_kdst.mjs) |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta
@@ -1816,7 +1818,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   is on that scale (a fraction of a point). The real fix is a second target at −2 INT in build_proj.py (and a choice by
   the league's pass_int on the page); worth doing with the January plumbing cleanup. ST-03: sfPills() and the
   Projections K pill follow the synced league's starting slots (all pills before a sync); a saved D/ST or K choice in a
-  league that doesn't start it falls back to QB / All.
+  league that doesn't start it falls back to QB / All. (Superseded Dec 17, swarm Pass 2, the owner's report that
+  D/ST wasn't on Schedule Edge: every pill shows in every league; see "Swarm Pass 2" below.)
 - **Round-3 audit, Dec 10 (R15-01 to R18-02; R15-01 shipped with patch 94, the rest patch 95).** R15-01: the tier-table
   footnote printed `${P.head}` as typed (patch 92 put it in a plain string). R15-02: sync_boards.py adds a big-board
   name inside MAX_RANK that our board file lacks (rank, posrank, "added": board date) and prints it; the Prospects page
@@ -1888,8 +1891,34 @@ different filter, and it silently looks like a worse model rather than a wrong t
   GITHUB_OUTPUT. Team codes stay nflverse's (LA) in the edition, because write_column.py matches them against the
   stats files; report.html shows LAR.
 
-- **Deferred to the mid-January prospect refresh (P-04, Gemini's call, Dec 9):** the prospect scripts bin tiers with ">"
-  where the site counts ">=" at a few edges. Fix it in scripts/predraft/* when the 2027 class is refreshed, then rebuild.
+- **Swarm Pass 2, Dec 17 (branch swarm/dec-updates; SWARM_BOARD.md has the log).** Trade Log crawler
+  (scripts/trades/crawl_trades.py): (1) next season's leagues. Sleeper's state carries league_create_season ("2027" on
+  Dec 17) ahead of league_season. Dynasty leagues renew as soon as their own season ends, and the renewed league holds the
+  offseason trades, so until Dec 17 the log missed every trade in a renewed league until Sleeper rolled the season over.
+  Discovery now also looks up next-season leagues (their own cap: TRADE_MAX_LEAGUES each season) and reads them at week 1.
+  The league each renewed from (previous_league_id) is archived, and not read again, once it has been back-filled. (2) The
+  seeds are always in discovery's pool: after a lost cache in a new season they fail is_dynasty(), and before this the
+  crawler found 0 leagues for good. (3) Each league stores "w", the week it was read through; in the regular season a
+  league last read before last week is read from that week through this one, so a gap (an outage, a run past its time
+  limit) doesn't skip a week. A failed week keeps the old marker. (4) The run line counts read / found / added / trades by
+  season, and index.json gets next_season and next_leagues. No rate, cap or round count changed (RATE 5, MAX 3,000, 2
+  weeks normally), so no NUMBERS rows. Budget: see trade-log.yml's header. Already right before the change (checked, no
+  fix): 3+ team trades, pick-only and FAAB-only trades, de-duplication by the trade code. Trade Log page (trades.html): a
+  card's ?pid= link matches that Sleeper id only. The live log has one shared name, a WR and an LB both named Justin
+  Jefferson, and the WR's "See his trades" listed the LB's trades too. The Updated stamp parses with seconds as well.
+  Stats: D/ST and K pills, the K projections view and the header search's K / D/ST results show in every league (ST-03
+  had hidden them where the league starts none). defScoringNow() / kScoringNow() use the league's own keys only where it
+  starts that position, and Sleeper's standard keys otherwise, with "(your league doesn't start a D/ST)" in the label.
+  Before, a no-DEF league was scored on its own DEF keys under a "Standard DEF scoring" label, and a no-K league's
+  kickers were labeled with the league's K scoring. Matchups and lineup totals still count only the league's own slots
+  (checked word for word against the old page on a played week, both leagues, 1280 and 390). The Scout waiver scanner's
+  K / D/ST section still shows only where the league starts them (a waiver pick you can't start is noise).
+  Tests: check_trades.py (22; the old crawler fails 7 and finds no leagues), check_trades_page.mjs (7; old page fails 3),
+  check_kdst.mjs (48; old page fails 18).
+- **Tier edges use ">=" everywhere (checked Dec 17):** the Dec 9 note that the prospect scripts bin tiers with ">" is
+  out of date. wr_model.py, rbte_model.py and qb_model.py all tier with `p >= t["min"]`, and their mark counts use
+  `v >= t - 1e-9`, matching the site. What is still open is rounding: builders tier on unrounded odds and store them
+  rounded to one decimal (Ask B option 1, round then tier, queued for January with R30).
 - **Graded against plain draft order (Dec 9, How it works audit H-03 / H-04).** The Prospect Models card (How it works)
   and Profile Buckets' test line now compute AUC live from data/predraft-*.json: held-out odds (st 'oof') vs the draft
   input each model uses with no fit (WR `rk`, slot among WRs; RB / TE / QB `pk`). Which label goes with which odds:

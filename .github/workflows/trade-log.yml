@@ -2,6 +2,11 @@ name: Trade log
 
 # Completed trades from public Sleeper dynasty leagues -> data/trades/ (searched on trades.html). A log only: no values are
 # built from it. The league list grows by up to 300 a run until it reaches 3,000.
+# (Dec 17, swarm Pass 2) once Sleeper allows next season's leagues (league_create_season ahead of league_season), renewed
+# leagues are found and read at week 1, where their offseason trades go, and the league each renewed from stops being read;
+# next season's list has its own 3,000 cap. Budget: about 6,000 reads now (20 min at 5 a second); with up to 3,000 next-season
+# leagues before their old copies are archived, about 9,400, past the crawler's 25-minute stop, so the rest carries to the next
+# run (least recently read first; a league read late is read from the week it last read). Inside timeout-minutes: 40.
 on:
   schedule:
     - cron: "23 9 * * *"     # daily, 09:23 UTC (before the 11:17 value job)
