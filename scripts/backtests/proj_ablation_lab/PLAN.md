@@ -124,6 +124,28 @@ Outputs: `out/ablation_out_train2013.txt`, `out/ablation_table_train2013.csv`, a
   last-3 / last-4 inputs for the weighted ones (+0.009 overall, TE +0.013).
 - **Recency:** neither half-life beats the half-life 4 control.
 
+## On the shown number (Dec 18; Gemini's Steps 1–2)
+
+`run_blend_check.py` takes each variant's prediction, puts it into the page's blend (Sleeper's archived projection +
+BLEND × (ours − Sleeper)), and scores it on 2022–2025: 21,108 player-weeks, 94% with a Sleeper projection. Seasons won
+3 of 4. Bonferroni k = 7 (two winners, E1, and four tier cuts). Output: `out/blend_check_train2013.txt`. The blend
+shrinks every gain by our share of it (RB 0.25, TE 0.45).
+
+- **TE component split:** passes. −0.009 [−0.015, −0.003], 4 of 4, rank +0.004 (ours alone −0.017).
+- **RB vacated usage × tier (top 2 targets / top 1 carry):** passes. −0.008 [−0.014, −0.002], 3 of 4 (ours alone −0.029).
+- **Tier-cut alternatives (Step 2; target cut / carry cut).**
+  - On RBs, the target cut barely matters: top 1 / top 3 target share with top 1 carry also pass, at −0.007.
+  - The carry cut does matter: top 2 carry share is weaker (−0.003 to −0.004, range crosses 0).
+  - So the RB gain comes from vacated carries handed to the team's top back, and top 1 carry share is the cut to keep.
+    That is its source: this check (it was hand-set with no source before). Target cut 2 stays (best point estimate;
+    1–3 are equivalent).
+  - WR: top 2 / top 2 passes by a hair (upper bound −0.0000), which reads as noise. The WR side isn't proposed.
+- **Elsewhere:** the TE split hurts QB here too (+0.015). The bundle would apply each change only at its own position
+  (TE split for TEs, tier input for RBs).
+- **Lookahead:** both inputs are built from lagged inputs: component lags shifted a week (the first-game test passes),
+  and the tier from the builder's last-4 share and its vacated shares. On Dec 18 `tests/proj/check_asof_leakage.py`
+  found the builder's own 45 inputs leak-free.
+
 ## Stop
 
 Print one ranked table (each variant, by position: MAE Δ, range, seasons won, rank Δ, pass / hurt / noise), commit

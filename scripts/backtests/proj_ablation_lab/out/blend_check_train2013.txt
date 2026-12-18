@@ -1,0 +1,47 @@
+# Stage 2.5 winners on the shown (blended) number. Scored 2022-2025, 21108 player-weeks (93.9% with a Sleeper projection), 72 season-weeks; train from out13b. BLEND {'QB': 0.6, 'RB': 0.25, 'WR': 0.3, 'TE': 0.45}. Bonferroni k = 7 (range at 98.57%); seasons won 3 of 4.
+archive check: base blend MAE on rows Sleeper projected 4.574 (the 2013-start frame; blend_groups.py printed 4.586 from its own 2020-start frame)
+
+## QB  (base, shown number: MAE 5.895, rank 0.567)
+  E2_t3c2              Δ-0.0043 (boot -0.0044 [-0.0145,+0.0056]) 3/4 rank -0.0013 | ours alone Δ+0.0031 | noise
+  E2_t2c2              Δ-0.0042 (boot -0.0041 [-0.0138,+0.0056]) 3/4 rank -0.0010 | ours alone Δ+0.0032 | noise
+  E2_t3c1              Δ+0.0008 (boot +0.0008 [-0.0048,+0.0065]) 1/4 rank -0.0000 | ours alone Δ+0.0026 | noise
+  E2_t1c1              Δ+0.0010 (boot +0.0010 [-0.0046,+0.0068]) 1/4 rank -0.0002 | ours alone Δ+0.0027 | noise
+  E2_vacated_x_tier    Δ+0.0010 (boot +0.0010 [-0.0048,+0.0072]) 1/4 rank -0.0002 | ours alone Δ+0.0027 | noise
+  E1_vacated_x_share   Δ+0.0019 (boot +0.0020 [-0.0032,+0.0069]) 3/4 rank +0.0007 | ours alone Δ+0.0034 | noise
+  C_comp_split         Δ+0.0154 (boot +0.0154 [-0.0001,+0.0320]) 0/4 rank -0.0027 | ours alone Δ+0.0305 | noise
+
+## RB  (base, shown number: MAE 4.461, rank 0.674)
+  E2_vacated_x_tier    Δ-0.0080 (boot -0.0079 [-0.0138,-0.0019]) 3/4 rank +0.0006 | ours alone Δ-0.0286 | PASS
+  E2_t3c1              Δ-0.0069 (boot -0.0069 [-0.0127,-0.0007]) 3/4 rank +0.0007 | ours alone Δ-0.0264 | PASS
+  E2_t1c1              Δ-0.0068 (boot -0.0068 [-0.0127,-0.0008]) 3/4 rank +0.0007 | ours alone Δ-0.0241 | PASS
+  E2_t2c2              Δ-0.0036 (boot -0.0036 [-0.0073,+0.0002]) 4/4 rank +0.0004 | ours alone Δ-0.0077 | noise
+  E2_t3c2              Δ-0.0030 (boot -0.0031 [-0.0070,+0.0008]) 4/4 rank +0.0001 | ours alone Δ-0.0059 | noise
+  E1_vacated_x_share   Δ-0.0009 (boot -0.0009 [-0.0033,+0.0014]) 3/4 rank +0.0003 | ours alone Δ+0.0003 | noise
+  C_comp_split         Δ+0.0023 (boot +0.0023 [-0.0025,+0.0070]) 1/4 rank -0.0003 | ours alone Δ+0.0126 | noise
+
+## WR  (base, shown number: MAE 4.656, rank 0.587)
+  E2_t2c2              Δ-0.0026 (boot -0.0027 [-0.0052,-0.0000]) 3/4 rank +0.0010 | ours alone Δ-0.0071 | PASS
+  E2_vacated_x_tier    Δ-0.0026 (boot -0.0026 [-0.0050,+0.0001]) 3/4 rank +0.0010 | ours alone Δ-0.0081 | noise
+  E2_t3c2              Δ-0.0019 (boot -0.0019 [-0.0042,+0.0003]) 3/4 rank +0.0009 | ours alone Δ-0.0069 | noise
+  E2_t3c1              Δ-0.0018 (boot -0.0018 [-0.0041,+0.0003]) 3/4 rank +0.0010 | ours alone Δ-0.0079 | noise
+  E2_t1c1              Δ-0.0011 (boot -0.0010 [-0.0025,+0.0004]) 3/4 rank +0.0005 | ours alone Δ+0.0001 | noise
+  E1_vacated_x_share   Δ-0.0002 (boot -0.0002 [-0.0017,+0.0013]) 1/4 rank +0.0001 | ours alone Δ-0.0004 | noise
+  C_comp_split         Δ-0.0002 (boot -0.0002 [-0.0021,+0.0017]) 3/4 rank +0.0005 | ours alone Δ-0.0028 | noise
+
+## TE  (base, shown number: MAE 3.556, rank 0.546)
+  C_comp_split         Δ-0.0089 (boot -0.0089 [-0.0153,-0.0028]) 4/4 rank +0.0036 | ours alone Δ-0.0165 | PASS
+  E2_t3c1              Δ-0.0001 (boot -0.0002 [-0.0032,+0.0029]) 2/4 rank -0.0002 | ours alone Δ-0.0002 | noise
+  E1_vacated_x_share   Δ+0.0000 (boot +0.0000 [-0.0022,+0.0023]) 2/4 rank +0.0003 | ours alone Δ+0.0014 | noise
+  E2_vacated_x_tier    Δ+0.0006 (boot +0.0006 [-0.0031,+0.0041]) 2/4 rank -0.0006 | ours alone Δ+0.0033 | noise
+  E2_t3c2              Δ+0.0007 (boot +0.0008 [-0.0026,+0.0043]) 2/4 rank -0.0011 | ours alone Δ+0.0024 | noise
+  E2_t1c1              Δ+0.0011 (boot +0.0011 [-0.0016,+0.0039]) 1/4 rank -0.0001 | ours alone Δ+0.0042 | noise
+  E2_t2c2              Δ+0.0021 (boot +0.0020 [-0.0011,+0.0056]) 1/4 rank -0.0011 | ours alone Δ+0.0070 | noise
+
+## ALL  (base, shown number: MAE 4.530, rank 0.643)
+  E2_vacated_x_tier    Δ-0.0029 (boot -0.0029 [-0.0054,-0.0004]) 3/4 rank +0.0004 | ours alone Δ-0.0098 | PASS
+  E2_t3c1              Δ-0.0025 (boot -0.0025 [-0.0046,-0.0004]) 3/4 rank +0.0003 | ours alone Δ-0.0099 | PASS
+  E2_t2c2              Δ-0.0021 (boot -0.0021 [-0.0044,+0.0004]) 3/4 rank +0.0004 | ours alone Δ-0.0030 | noise
+  E2_t3c2              Δ-0.0020 (boot -0.0019 [-0.0042,+0.0002]) 3/4 rank +0.0004 | ours alone Δ-0.0034 | noise
+  E2_t1c1              Δ-0.0019 (boot -0.0019 [-0.0038,+0.0000]) 3/4 rank +0.0002 | ours alone Δ-0.0050 | noise
+  E1_vacated_x_share   Δ-0.0001 (boot -0.0001 [-0.0014,+0.0011]) 2/4 rank -0.0000 | ours alone Δ+0.0006 | noise
+  C_comp_split         Δ+0.0006 (boot +0.0005 [-0.0025,+0.0035]) 1/4 rank -0.0001 | ours alone Δ+0.0025 | noise

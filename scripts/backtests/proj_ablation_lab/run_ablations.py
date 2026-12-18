@@ -83,6 +83,11 @@ D["vts_x_share"] = D.vacated_target_share * D.target_share_std.fillna(0); D["vcs
 rk_t = D.groupby(["season", "week", "team"]).target_share_l4.rank(ascending=False, method="first"); rk_c = D.groupby(["season", "week", "team"]).carry_share_l4.rank(ascending=False, method="first")
 D["tier_t"] = (rk_t <= 2).astype(float); D["tier_c"] = (rk_c <= 1).astype(float)   # top-2 target share / top carry share last 4 (this plan, no source)
 D["vts_x_tier"] = D.vacated_target_share * D.tier_t; D["vcs_x_tier"] = D.vacated_carry_share * D.tier_c
+# (Dec 18, Gemini) the tier cut's alternatives, scored on the shown number too (run_blend_check.py): top-N target share / top-M carry share
+TIER_ALT = {(1, 1): "t1c1", (3, 1): "t3c1", (2, 2): "t2c2", (3, 2): "t3c2"}
+for (a, b), nm in TIER_ALT.items():
+    D[f"tt_{nm}"] = (rk_t <= a).astype(float); D[f"tc_{nm}"] = (rk_c <= b).astype(float)
+    D[f"vts_{nm}"] = D.vacated_target_share * D[f"tt_{nm}"]; D[f"vcs_{nm}"] = D.vacated_carry_share * D[f"tc_{nm}"]
 # lookahead self-test: within-season lags are empty in a player's first game of the season
 fg = (D.groupby(["player_id", "season"]).cumcount() == 0).values
 for c in ("ts_l2", "adj_ppr_4", "c_rec_std", "rz_share_4", "proe_pre"):
@@ -111,6 +116,7 @@ V = {   # name: (feature list, column overrides, component split?)
     "E1_vacated_x_share": (F0 + ["vts_x_share", "vcs_x_share"], {}, False),
     "E2_vacated_x_tier": (F0 + ["vts_x_tier", "vcs_x_tier", "tier_t", "tier_c"], {}, False),
 }
+for nm in TIER_ALT.values(): V[f"E2_{nm}"] = (F0 + [f"vts_{nm}", f"vcs_{nm}", f"tt_{nm}", f"tc_{nm}"], {}, False)
 if chk > 1e-6: V["A1_hl4_control"] = (F0, {c + "_ew": ew(c, 4) for c in EWC}, False)
 SPLIT = {"QB": ("c_rest", "c_rushrec"), "RB": ("c_rush", "c_recrest"), "WR": ("c_rec", "c_rushrest"), "TE": ("c_rec", "c_rushrest")}
 D["c_rushrec"] = D.c_rush + D.c_rec; D["c_recrest"] = D.c_rec + D.c_rest; D["c_rushrest"] = D.c_rush + D.c_rest
@@ -141,7 +147,7 @@ P = {}
 todo = [v for v in V if ONLY is None or v in ONLY or v == "base"]
 for name in todo:
     t0 = time.time(); P[name] = run(*V[name])[ti].values; say(f"ran {name} ({time.time() - t0:.0f}s)")
-    pd.DataFrame(P).to_pickle(os.path.join(OUT, "ablation_preds.pkl"))
+    pd.concat([T[["player_id", "season", "week", "position", "ppr"]].reset_index(drop=True), pd.DataFrame(P)], axis=1).to_pickle(os.path.join(OUT, "ablation_preds.pkl"))   # keys for run_blend_check.py
 K = len([v for v in P if v != "base"]); alpha = 0.10 / max(K, 1)
 say(f"\n# Stage 2.5 ablations (shadow; PLAN.md). Scored {SEASONS[0]}-{SEASONS[-1]} walk-forward, train from {int(D.season.min())}; "
     f"{len(T)} player-weeks, {len(set(wk))} season-weeks; target PPR. Bonferroni k = {K} (range at {100*(1-alpha):.2f}%).")
