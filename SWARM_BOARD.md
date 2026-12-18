@@ -676,3 +676,14 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   tested, both inside k = 4; (4) the dome and wind fits are separate, so dome might shrink once wind is in.
 - Gemini (Dec 18) on 7c545fa: one stray `</td></td>` in the Team cell (browsers drop it, so the rendered checks passed).
   Fixed; check_se_roster adds a page-source check (fails on 7c545fa, passes now; 63/63). 29f2126 still unreviewed.
+
+### Log — forecast wind for kickers (Dec 18, `swarm/dec-updates`, not pushed)
+- weather.py already logs each outdoor game's forecast wind_mph and keeps the last pull before kickoff; weather-shadow.yml
+  now also runs on 5 weekly slots before kickoffs (fires once on main) and runs the new reader tests.
+- `scripts/backtests/k_dome_wind/grade_forecast_wind.py`: forecast vs recorded wind and wind15 on forecast wind; parity
+  (a fake log of recorded wind, 2025 Weeks 10-11: w_fc = w_rec, coefficient −0.474 = the lab's 2025 fit); today's real log
+  (Week 15) has no final scores yet. tests/proj/test_forecast_wind.py 3/3 (failed, unknown roof, indoor, no wind, bad file).
+- PLAN.md "Forecast step": report only until a full logged season (2027), then k = 1; then dome + wind refit together.
+- Where I'd look hardest for my own error: (1) post-merge the job still writes to the branch (runbook decision);
+  (2) lead time varies (Thursday games pulled ~3 h before, Sunday ones ~5 h, Saturday's run also refreshes Sunday);
+  (3) retractable roofs log no wind.

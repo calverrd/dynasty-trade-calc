@@ -7,8 +7,19 @@ name: Weather shadow (dry run)
 # applied (PROJ_WEATHER_WR is not set). Manual only. GitHub dispatches a workflow only from a file on the default branch.
 # Runtime check (CLAUDE.md rule 4): one builder run (about 2 minutes locally from a warm cache, more on a cold one) and
 # at most 16 Open-Meteo calls (one per outdoor game; free, no key), inside the 30-minute timeout.
+# (Dec 18) Scheduled too, so the kicker wind term gets a pregame forecast to grade (scripts/backtests/k_dome_wind/
+# grade_forecast_wind.py; PLAN.md "Forecast step"). Each run refreshes only games that haven't kicked off (merge_log), so
+# the log keeps each game's last pull before kickoff. Times (UTC) sit before each kickoff slot: Thursday night, Saturday,
+# Sunday early (1 pm ET), Sunday night, Monday night. Schedules fire only from the default branch, so this starts once
+# the January merge puts this file on main (runbook). 5 runs a week x at most 16 Open-Meteo calls; one builder run each.
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "43 21 * * 4"
+    - cron: "13 19 * * 6"
+    - cron: "19 13 * * 0"
+    - cron: "23 23 * * 0"
+    - cron: "11 22 * * 1"
 
 permissions:
   contents: write
@@ -40,7 +51,9 @@ jobs:
           restore-keys: proj-raw-
 
       - name: Unit tests (no network)
-        run: python -m unittest discover -s tests/proj -p "test_weather.py"
+        run: |
+          python -m unittest discover -s tests/proj -p "test_weather.py"
+          python -m unittest discover -s tests/proj -p "test_forecast_wind.py"
 
       # the build goes to a temp folder; the copy of data/proj.json lets it keep teams already under way, as live does
       - name: Shadow build (data/weatherlog only)

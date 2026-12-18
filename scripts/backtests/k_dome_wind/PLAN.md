@@ -40,3 +40,16 @@ worse.
 - Non-degenerate: every variant moves at least one row; the fitted coefficients printed per season.
 - Failure injection: a row with no wind on file gets a wind term of exactly 0 in both wind variants.
 - Counts: rows, seasons, dome rows, outdoor rows with wind, printed with the window.
+
+## Forecast step (filed Dec 18, after the run above; owner and Gemini: log forecast wind first, then test dome + wind together)
+- Result that set this up: wind15 passed on wind as recorded (about −0.5 pt x scale at 15+ mph, 20 of 25 seasons).
+- Logging: the weather job (weather-shadow.yml, scripts/proj/weather.py) already writes each outdoor game's kickoff-window
+  forecast `wind_mph` and lead time to data/weatherlog and keeps each game's last pull before kickoff. It now also runs on
+  a schedule (5 slots a week before kickoffs), which starts once the file is on main.
+- Grader: `grade_forecast_wind.py` (forecast vs recorded wind; wind15 with forecast wind vs recorded wind vs live, the
+  coefficient refit walk-forward on recorded wind). Checks: parity (a log of recorded wind scores exactly like recorded
+  wind), failure injection (failed / unknown-roof / indoor / no-wind games give no number: tests/proj/test_forecast_wind.py).
+- Bar to ship: one full logged regular season (2027 Weeks 3-18 at the earliest), wind15 on forecast wind passing the
+  same bar as above against live (k = 1 then: one pre-registered variant). Until then report only.
+- Then the joint fit: dome and wind15 refit together (the dome coefficient may shrink once wind is in), on recorded
+  wind 2002+, checked on the logged forecast season.
