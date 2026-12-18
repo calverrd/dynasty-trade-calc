@@ -1,37 +1,44 @@
 # B2S migration: rookie / prospect odds on one continuous Best-2-Seasons distribution — plan
 
-Filed Dec 18 2026 (owner's direction), before any fit or run. Work starts after Week 18 (the 2024 class's Year 3 is
+Filed Dec 18 2026 (owner's direction), before any fit or run; scope settled the same day (below). Work starts after Week 18 (the 2024 class's Year 3 is
 the 2026 season). Nothing in this folder changes the site until a pass below and the owner's go.
 
 ## The decision (owner, Dec 18)
 
 - Standardise the rookie / prospect odds on **B2S**: the average of a player's best two of his first three NFL
   seasons, PPR PPG (the definition `scripts/predraft/b2s_proj.py` already uses: 7+ games, Weeks 1-17, a shorter
-  season counts 0; TE +0.5 a catch).
-- Rungs: **WR / RB 10, 12, 14, 16, 18, 20**; **TE 8, 10, 12, 14, 16** (P(B2S ≥ rung)).
+  season counts 0; TE +0.5 a catch, i.e. 1.5 PPR, the site's TE premium).
+- Rungs: **WR / RB 10, 12, 14, 16, 18, 20**; **TE 8, 10, 12, 14, 16, 18** (P(B2S ≥ rung); TE at 1.5 PPR, where 18+ is
+  reachable for elite early TEs).
+- **Tiers anchor on 14+ B2S** at all three positions (TE at 1.5 PPR); the full ladders are shown beside them.
 - **One continuous B2S distribution per position**, so every rung comes from the same curve: the rungs can't cross
   and the upper rungs stay calibrated (no separate thin fit at 18+ or 20+).
 - The **career hit-rate matrix** (the Hit Rates sheet / "hit by Year N" tiers) stays as **read-only display context**:
   shown, not modelled, not fed back into the odds.
 
-## Open before any run (owner's call)
+## Scope (owner, Dec 18)
 
-1. QB: in or out? QB has no rungs above; `qb_model.py` targets 20+ / 16+ in Years 1-3 today.
-2. Scope: the pre-draft Prospect Models (wr_model, rbte_model) only, or the Year 2-3 odds (`scripts/y2/`) and the
-   rookie trackers too? They answer a different question (after Year 1), so this plan covers the pre-draft models
-   unless the owner adds the others.
-3. Tiers: today's tiers (Blue Chip 70+ ...) read P(14+ any season) for WR. Which rung sets a tier on B2S (WR / RB 14,
-   TE 12?) is a display choice, made before the grade so it can't be picked from the results.
+1. **Positions: WR, RB, TE.** QB stays out. Checked in code (`scripts/predraft/qb_model.py`): QB's targets are already
+   in Years 1-3, but on his **best single season** (`max(y3)` at 20+ / 16+, 6-point passing TDs), not B2S (the average
+   of his best two) and not any-season. The Dec 14 four-tier calibration rests on that target, so QB keeps it; a QB
+   who sits Year 1 isn't penalised by the best-single-season target the way a two-season average could.
+2. **Models: the pre-draft Prospect Models (wr_model, rbte_model) and the Year 2-3 odds and rookie trackers
+   (`scripts/y2/`)**, so Years 1-3 sit on one target. After Year 1 the Year 2-3 odds condition on what's known: Year 1's
+   season enters as an input, and B2S still averages the best two of Years 1-3.
+3. **Tiers:** 14+ B2S, WR / RB / TE. Today's cuts (Blue Chip 70+ ...) are kept on the new probability; whether the cuts
+   themselves move is decided on the grade's tier counts, reported before the page change.
 
 ## Model (one change from today: the target)
 
-- Mean: today's B2S projection inputs per position (b2s_proj.py SPEC: WR log rank + Breakout Score + early breakout;
+- Mean (pre-draft): today's B2S projection inputs per position (b2s_proj.py SPEC: WR log rank + Breakout Score + early breakout;
   RB log pick + reception share; TE log pick + receiving-yard share), ridge as shipped. No new inputs in this pass.
 - Spread: the held-out residuals of that fit, as a distribution around the mean, in three forms filed now:
   - **D1** Normal, sd as a straight line in the projected mean (fit on held-out residuals), floored at 0;
   - **D2** the empirical held-out residual quantiles, scaled by the same sd line (allows skew);
   - **D3** a log-scale version: log(1 + B2S) Normal (the RB model's scale today), back-transformed.
   P(B2S ≥ r) for every rung comes from the chosen form. One form is picked on the grade below, then frozen.
+- Year 2-3 version: the same distributional fit with Year 1's PPG (0 under 7 games) and games added to the mean's
+  inputs, graded on the classes with a finished Year 3.
 - Every class scored by a fit that never saw it (leave one class out), as the site does today.
 
 ## Window (rule 5)
@@ -44,12 +51,12 @@ p04_years13/PLAN.md step 2 does); 2011 = the first class with full college data.
 Per position, held out by class:
 1. **Calibration at every rung:** within 5 points at each rung (said vs did, pooled), and no rung's said-did gap
    outside the 90% class-bootstrap range of zero. Rungs with fewer than 15 hits get reported, not graded
-   (WR / RB 20, TE 16 may be thin).
+   (WR / RB 20, TE 18 may be thin).
 2. **Ranked probability score** across the rungs (one number for the whole ladder) better than a per-rung baseline:
    separate L2 logistic fits on today's inputs at each rung, made monotone by sorting. Range (class bootstrap, 90%,
    Bonferroni k = 3 forms) below 0.
-3. **Not worse where today's odds live:** at the rung nearest today's headline (WR 14 vs P(14+ any season), TE 12 vs
-   P(12+), RB 12 vs P(12+)), the B2S rung's AUC on its own target is reported beside today's; any drop over 0.02
+3. **Not worse where today's odds live:** at the tier rung (14+ B2S) against today's headline (WR P(14+ any season),
+   RB P(15+ any season), TE P(12+ any season)), the B2S rung's AUC on its own target is reported beside today's; any drop over 0.02
    in AUC goes to the owner before shipping, since the targets differ (Years 1-3 vs any season).
 4. Walk-forward from 2015: rule 2 holds.
 
@@ -69,7 +76,8 @@ this plan changes the target itself, so rule 3 reports the comparison but doesn'
 
 | Number | Value | From |
 |---|---|---|
-| Rungs | WR / RB 10-20 by 2; TE 8-16 by 2 | owner, Dec 18 |
+| Rungs | WR / RB 10-20 by 2; TE 8-18 by 2 (1.5 PPR) | owner, Dec 18 |
+| Tier rung | 14+ B2S, WR / RB / TE | owner, Dec 18 |
 | Calibration bar | 5 points a rung; 15 hits to grade a rung | the age-formula convention (5 points); 15: no source |
 | Forms | D1 / D2 / D3 | this plan (no source) |
 | Windows | classes 2011-2024; walk-forward from 2015 | rule 5; b2s_proj.py's walk-forward start |

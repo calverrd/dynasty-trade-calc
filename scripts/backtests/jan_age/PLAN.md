@@ -31,8 +31,8 @@ by season, plus walk-forward from 2005. Base season 2025 (outcome 2026) is the o
 - **B. Games-left shrink** for a season in progress: his PPG over his first g games (g = 8-15, 12+ so far) pulled
   toward last season's PPG (the training mean if none) with w = 4 × (16 − g) / 16 games of weight, then the shipped
   formula; against the same formula on the raw g-game PPG; same outcome. Pass: the range (k = 2) below 0 and
-  walk-forward better. Reported per g. (My reading of NOTES J2's "w = 4 x (16 - games) / 16"; Gemini's workshop
-  script isn't in the repo, so the shrink's target is stated here for the owner or Gemini to correct before the run.)
+  walk-forward better. Reported per g. (NOTES J2's "w = 4 x (16 - games) / 16"; the target, last season's PPG
+  else the training mean, confirmed by the owner and Gemini, Dec 18.)
 - The 90%+ display cap comes off only if A passes and the 2011+ 85%+ band is within 5 points; otherwise it stays.
 - Base season 2025: shipped and A reported, once.
 
