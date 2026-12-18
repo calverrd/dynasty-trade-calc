@@ -611,3 +611,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - J17 `scripts/backtests/j17_role_refit/refit.py`: chain reproduces UTIL_W2 from the site's UTIL_W exactly and Q's vertex −22.7; cap p95 = 15.87 (N147).
 - Tests: tests/age 26 (sell table 3, J14 5, J17 5 new), check_proj_ranges 48/48, syntax 22/22.
 - Where I'd look hardest for my own error: (1) the QB divisor was set on the same pairs that showed the problem; (2) J14's peer rule leaves most SELL NOW players ungraded, which the owner may want to widen before Jan 11, never after; (3) the sell table's band edges and pooling are still unsourced (R60).
+- Follow-up (Dec 18): Gemini confirmed b99ec38 (League tab row done); J6 weights kept (owner); J14 adds a 50% fallback window for SELL NOW / SELL WINDOW, reported beside the 35% primary grade (picked on peer counts only, before Jan 11), with a test.

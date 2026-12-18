@@ -10,6 +10,8 @@ the real run; any earlier date is a dry run that checks the plumbing, and says s
            median of that day's unflagged players at the same position within 35% of his value (3+ peers with a value
            at END; no age match; rookie flags match rookies only, veterans veterans); 5,000 player resamples for a 90%
            range of the mean.
+  Fallback (owner, Dec 18): SELL NOW and SELL WINDOW also graded with peers within 50% (FALLBACK), reported beside the
+           primary 35% grade, never in place of it.
   Field    only the sell rows built on last season (sell.last; schema 3 logs, Dec 12 on, first day per player) settle in
            January: posted 12+ PPG (8+ games, regular season, PPR; TE + 0.5 a catch, as the sell table) in the signals
            season, against the 21% that past players coming off a missed season repeated, and against their own odds.
@@ -29,6 +31,9 @@ import pandas as pd
 
 LIVE = ("SELL NOW", "SELL WINDOW")
 SHADOW = ("WR BUY", "Y2 JUMPED", "CHEAP", "PRICEY", "MISSED TIME")
+FALLBACK = 0.50   # owner, Dec 18 (filed before Jan 11): live flags also graded with peers within 50%, reported beside the
+                  # primary 35% grade, because the 35% rule leaves most SELL NOW players without 3 peers (picked on peer
+                  # counts only, before any value is read: 3 -> 8 of 11 SELL NOW on KTC, the smallest round step past half)
 WINDOW = 0.35; MIN_PEERS = 3; NB = 5000; BASE_LAST = 0.21; REAL_END = "2027-01-11"   # NOTES J14 (filed Dec 12)
 
 
@@ -82,7 +87,7 @@ def first_flags(logs):
     return first, days
 
 
-def value_rows(logs, first, key):
+def value_rows(logs, first, key, window=None):
     """One row per (player, flag): his log change to END minus his peers' median, on value `key`."""
     by_day = {d["date"]: d for d in logs}; endp = {pkey(p): p for p in logs[-1]["players"]}
     rows = []
@@ -96,7 +101,7 @@ def value_rows(logs, first, key):
             if pkey(q) == sid or q.get("flags") or q["pos"] != p["pos"] or q.get("cohort") != p.get("cohort"):
                 continue
             w0, w1 = q.get(key), (endp.get(pkey(q)) or {}).get(key)
-            if w0 and w1 and abs(w0 / v0 - 1) <= WINDOW:
+            if w0 and w1 and abs(w0 / v0 - 1) <= (WINDOW if window is None else window):
                 peers.append(math.log(w1 / w0))
         if len(peers) < MIN_PEERS:
             rows.append(dict(rec, status=f"{len(peers)} peers")); continue
@@ -175,6 +180,9 @@ def main():
     for key, lab in (("ktc_sf", "KTC superflex"), ("fc_sf", "FantasyCalc superflex (second read)")):
         L.append(f"\n## Value, {lab}: log change to END minus same-day unflagged peers' median (same position and cohort, within {WINDOW:.0%}, {MIN_PEERS}+ peers)")
         L += summarise(value_rows(logs, first, key), rng, dry)
+        L.append(f"  fallback (live flags only, peers within {FALLBACK:.0%}; reported beside the primary grade, not instead of it):")
+        R2 = value_rows(logs, {k: v for k, v in first.items() if k[1] in LIVE}, key, FALLBACK)
+        L += ["  " + x for x in summarise(R2, rng, dry)]
     L.append("\n## Field")
     L += field(logs, None if dry else a.stats, a.ids)[0]
     L.append("\n## Where I'd look hardest for my own error")

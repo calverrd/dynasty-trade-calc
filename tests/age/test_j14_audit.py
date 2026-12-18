@@ -39,6 +39,14 @@ class TestAudit(unittest.TestCase):
         R = A.value_rows(L, A.first_flags(L)[0], "ktc_sf").set_index("flag")
         self.assertEqual(R.loc["SELL NOW"].status, "no value at END")
 
+    def test_fallback_window_widens_the_peers(self):
+        L = logs(); L[0]["players"][3]["ktc_sf"] = 1450; L[1]["players"][3]["ktc_sf"] = 1450       # 45% away: out at 35%, in at 50%
+        L[0]["players"] = [p for p in L[0]["players"] if p["sid"] != "3"]
+        first = A.first_flags(L)[0]
+        self.assertEqual(A.value_rows(L, first, "ktc_sf").set_index("flag").loc["SELL NOW"].status, "1 peers")
+        self.assertEqual(A.value_rows(L, first, "ktc_sf", A.FALLBACK).set_index("flag").loc["SELL NOW"].status, "2 peers")   # 2 and 4
+        self.assertEqual(A.FALLBACK, 0.50)
+
     def test_integrity_catches_problems(self):
         L = logs(); notes, bad = A.integrity(L); self.assertEqual(bad, 0)
         L[1]["players"].append(P("2", "WR", 1100)); L[1]["players"].append(P("9", "WR", -5, ["SELL LATER"]))
