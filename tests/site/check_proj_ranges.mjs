@@ -4,7 +4,7 @@
 //   1. full PPR shows Floor P20 / Median P50 / Ceiling P80 and the mean-vs-median line;
 //   2. a league that also scores K and D/ST keys still counts as full PPR (failure injection: the first version's exact
 //      key match hid ranges in every synced league, and the check must catch that rule);
-//   3. half PPR or a TE premium hides them with the reason; no range, a ruled-out player and a moved Proj are explained;
+//   3. half PPR hides them with the reason, a TE premium only for TEs (Dec 18, Gemini); no range, a ruled-out player and a moved Proj are explained;
 //   4. K: the flat band in standard kicker scoring, hidden in other kicker scoring;
 //   5. the build and weather badge;
 //   6. a real click on a row's toggle opens and closes the drawer, at 1280 and 390.
@@ -68,6 +68,8 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
       ppr: H(r, STATS_STD_SC), withKD: H(r, full), oldRuleWithKD: old(full, STATS_STD_SC),
       half: H(r, { ...STATS_STD_SC, rec: 0.5 }), tep: H(r, { ...STATS_STD_SC, bonus_rec_te: 0.5 }),
       wrInt1: H(r, { ...STATS_STD_SC, pass_int: -1, pass_td: 6 }), qbInt1: H({ ...r, pos: 'QB' }, { ...STATS_STD_SC, pass_int: -1 }),
+      wrTep: H(r, { ...STATS_STD_SC, bonus_rec_te: 0.5 }), qbTep: H({ ...r, pos: 'QB' }, { ...STATS_STD_SC, bonus_rec_te: 0.5, bonus_rec_rb: 0.25 }),
+      teTep: H({ ...r, pos: 'TE' }, { ...STATS_STD_SC, bonus_rec_te: 0.5 }), teRbBonus: H({ ...r, pos: 'TE' }, { ...STATS_STD_SC, bonus_rec_rb: 0.5 }),
       none: H({ ...r, sid: '9003' }, STATS_STD_SC), out: H({ ...r, inj: 'Out' }, STATS_STD_SC), moved: H({ ...r, v: 13.0 }, STATS_STD_SC),
       kStd: H(k, STATS_STD_SC, { sc: K_STD_SC }, true), kOther: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, fgm_50p: 6 } }, true),
       kWithOff: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, rec: 1, pass_td: 6 } }, true) };
@@ -79,7 +81,10 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
   ok('half PPR hides the range and says why', /built in full PPR; this league scores rushing or receiving differently/.test(R.half) && !/Floor/.test(R.half), R.half.slice(0, 200));
   ok('a WR keeps his range when only passing scoring differs (-1 INT, 6-pt pass TD)', /Floor · P20 6\.0/.test(R.wrInt1), R.wrInt1.slice(0, 200));
   ok('a QB loses his range when passing scoring differs (-1 INT)', /QB ranges are built .* hidden here/.test(R.qbInt1) && !/Floor/.test(R.qbInt1), R.qbInt1.slice(0, 200));
-  ok('a TE premium hides the range', /hidden here/.test(R.tep) && !/Floor/.test(R.tep));
+  ok('a TE premium keeps a WR\'s range (the bonus only moves TEs)', /Floor · P20 6\.0/.test(R.tep) && /Floor · P20 6\.0/.test(R.wrTep), R.wrTep.slice(0, 160));
+  ok('a TE / RB premium keeps a QB\'s range', /Floor · P20 6\.0/.test(R.qbTep), R.qbTep.slice(0, 160));
+  ok('a TE premium hides a TE\'s range, with the reason', /hidden here/.test(R.teTep) && !/Floor/.test(R.teTep), R.teTep.slice(0, 160));
+  ok('an RB premium keeps a TE\'s range', /Floor · P20 6\.0/.test(R.teRbBonus), R.teRbBonus.slice(0, 160));
   ok('no range for a player outside this run of our model', /No range: he isn't in this run/.test(R.none));
   ok('a ruled-out player gets no range', /is ruled out \(Out\)/.test(R.out) && !/Floor/.test(R.out));
   ok('Proj moved since the build is said', /built around 12\.0, and Proj has moved to 13\.0/.test(R.moved), R.moved.slice(-260));

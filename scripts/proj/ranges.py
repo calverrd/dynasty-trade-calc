@@ -71,11 +71,11 @@ def kdst_constants(games, cur, stats_dir, KL, first=1999):
     """K: flat ratios (actual / ours); D/ST: scaled z (actual - ours) / sqrt(ours + 1); from kdst_log.ours()
     walked over every past season's Weeks 3+ (the lab's K / D/ST panel), each week's lines from games.csv."""
     tmp = tempfile.mkdtemp()
+    old_data, load = KL.DATA, KL.load_stats
     try:
         os.makedirs(os.path.join(tmp, "stats"))
-        old_data, KL.DATA = KL.DATA, tmp
+        KL.DATA = tmp
         cache = {}
-        load = KL.load_stats
         KL.load_stats = lambda y, with_players=False: cache.setdefault((y, with_players), load(y, with_players))
         pk, pd_ = [], []
         g = games[games.game_type == "REG"]
@@ -109,8 +109,8 @@ def kdst_constants(games, cur, stats_dir, KL, first=1999):
                     if o[1] is not None and (wk, t) in ad:
                         pd_.append((o[1], ad[(wk, t)], y))
             cache.clear()
+    finally:   # (Dec 18, Gemini's Gate 1 note) put kdst_log back even when a season fails part-way
         KL.load_stats, KL.DATA = load, old_data
-    finally:
         shutil.rmtree(tmp, ignore_errors=True)
     k = np.array(pk, dtype=float); d = np.array(pd_, dtype=float)
     kk = k[k[:, 0] > 0]

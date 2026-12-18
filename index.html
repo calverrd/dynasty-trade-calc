@@ -12394,6 +12394,10 @@
       return Object.keys(std).filter(use).every(k => Math.abs((Number(sc[k]) || 0) - std[k]) < 1e-9)
         && Object.keys(sc).filter(use).every(k => k in std || !grp.test(k) || !(Number(sc[k]) || 0)); };
     const PROJ_SC_OFF = /^(pass_|rush_|rec_|bonus_|fum)/, PROJ_SC_K = /^(fg|xp)/;
+    // (Dec 18, Gemini's Gate 1 note) keys that can't move this position's points: passing keys for RB / WR / TE, and the
+    // other positions' reception bonuses (bonus_rec_te / _rb / _wr), so a TE-premium league still shows QB / RB / WR ranges
+    const projScSkip = pos => { const oth = ['rb', 'wr', 'te'].filter(x => x !== String(pos).toLowerCase()).join('|');
+      return new RegExp(`^(${pos === 'QB' ? '' : 'pass_|'}bonus_rec_(${oth})$)`); };
     const projStamp = t => { const d = t ? new Date(String(t)) : null; return d && !isNaN(d) ? d.toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : ''; };
     function projRangeBtn(r, big) {
       const on = PROJ.open.has(String(r.sid));
@@ -12414,7 +12418,7 @@
       } else {
         const rr = d.r && d.r[String(r.sid)];
         if (!rr) return msg(d.r ? 'No range: he isn\'t in this run of our model (no game in the last four weeks on file, or no ID match), so Proj is Sleeper\'s number alone.' : 'No ranges in this week\'s build.');
-        if (!projScSame(sc, STATS_STD_SC, PROJ_SC_OFF, r.pos === 'QB' ? null : /^pass_/)) return msg(r.pos === 'QB' ? 'QB ranges are built in full PPR with 4-point passing TDs and −2 interceptions; this league scores passing differently, so they\'re hidden here.' : 'Ranges are built in full PPR; this league scores rushing or receiving differently, so they\'re hidden here.');
+        if (!projScSame(sc, STATS_STD_SC, PROJ_SC_OFF, projScSkip(r.pos))) return msg(r.pos === 'QB' ? 'QB ranges are built in full PPR with 4-point passing TDs and −2 interceptions; this league scores passing differently, so they\'re hidden here.' : 'Ranges are built in full PPR; this league scores rushing or receiving differently, so they\'re hidden here.');
         q = rr.slice(0, 3); method = (info.method || {})[r.pos] === 'flat' ? 'flat band: Proj × the spread of past weeks at his position' : 'quantile model around Proj (usage, scoring spread, Vegas lines)';
         if (Math.abs(r.v - rr[3]) >= 0.5) method += `; built around ${f1(rr[3])}, and Proj has moved to ${f1(r.v)} since (Sleeper's number changed)`;
       }
