@@ -93,6 +93,9 @@ class TestFormula(unittest.TestCase):
         p2 = NL.predict(NL.fit(B2[B2.season < 2010], NL.COLS), B2[B2.season == 2010])
         np.testing.assert_allclose(p1, p2)                                                              # ...by a fit that never saw them
         self.assertTrue(any("Age check" in l for l in lines) and any("Confirmation" in l for l in lines))
+        self.assertIn(r1["ship"], ("formula", "PPG alone", "nothing"))
+        exp = "formula" if r1["formula"] < min(r1["base_rate"], r1["ppg_alone"]) else "PPG alone" if r1["ppg_alone"] < r1["base_rate"] else "nothing"
+        self.assertEqual(r1["ship"], exp)
 
     def test_fmt_keys_match_the_wr_entry(self):
         M = QB.fmt(NL.fit(self.B, NL.COLS))

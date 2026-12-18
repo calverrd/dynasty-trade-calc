@@ -68,3 +68,25 @@ The variants below are already defined in it (P3_k0, P3_k2, P3_k8, P3_k16); none
 `lab_variants.py` also defines P2 (baseline pull 2 / 8), P1 (position priors x 0.75 / x 1.25) and R4 (ridge alpha
 10 / 200, leaf size 20 / 80, ridge share 0.3 / 0.7). Not run (Dec 18); they need the same bar with their own
 Bonferroni k when they are.
+
+## January confirmation rules (owner, Dec 18; filed before any 2026 Week 15-18 result exists)
+
+### P1 × 0.75, R4 alpha 10, R2 last 3 → 2 (the three that passed the Stage 2.5 bar)
+
+- Rows: 2026 Weeks 15-18, the weeks no variant search saw. Dumps from `lab_variants.py` after the season's data
+  refresh: `base`, `P1_x0.75`, `R4_alpha10`, `R2_l3to2` and `COMBO_P1R4R2` (all three patches together).
+- Ours: each variant's MAE on Weeks 15-18 against base's. The blend: Sleeper's pre-kickoff number from that week's
+  data/projlog snapshot (the last before his kickoff, as scorecard.py) + BLEND × (variant − Sleeper).
+- Each of the three ships only if **both** its ours MAE and its blend MAE on Weeks 15-18 are not worse than base's
+  (full-sample difference ≤ 0; four weeks are too few for a range).
+- They ship only as a set and only if `COMBO_P1R4R2` also holds: not worse than base on Weeks 15-18 (ours and blend),
+  and on the blend over 2022-2026 Weeks 15-18 included (Sleeper from the archive through 2025, the projlog for 2026)
+  its MAE not worse than base's. If any condition fails, today's values stay (P1, N5's alpha 50, N2's last 3).
+- Reported, no rule: the same tables per position, and Weeks 15-18's ranges.
+
+### TE ranges' lower tail (Gate 2, `qgbm_swap`)
+
+- After the season: `gate2_range_blend.py` with 2026 added (Sleeper's 2026 numbers from the projlog snapshots).
+- If 2026 alone has 17-23% of TE games below P20, 2023's 16% was noise: `qgbm_swap` stays, nothing changes.
+- If 2026 alone is also under 17%, the TE lower quantile is reopened (its own plan and rule before any change).
+  Above 23% is the other direction and is reopened the same way. The pooled 2022-2026 figure is reported beside it.

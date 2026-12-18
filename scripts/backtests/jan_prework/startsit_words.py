@@ -9,12 +9,13 @@ population the 9.6 was fit on (scripts/backtests/startsit/startsit.py: both proj
 Checks, by word and by position: the share the higher number won vs the chance the page says (calibration), and the
 gap where the observed win rate reaches 54 / 58 / 63% (a logistic fit of "higher won" on the gap, no intercept, so
 a 0 gap is 50%: chance = 1 / (1 + exp(-b x gap)); the crossing gap = logit(p) / b). Season-cluster bootstrap for b.
-usage: python3 -I startsit_words.py REPO BASE_PKL IDS_CSV OUT_FILE
+usage: python3 -I startsit_words.py REPO BASE_PKL IDS_CSV OUT_FILE [QB=11.2,...]   (a position's own divisor; default 9.6 everywhere)
 """
 import ast, glob, math, os, re, sys
 import numpy as np, pandas as pd
 
 REPO, BASE, IDS, OUT = sys.argv[1:5]
+DIVPOS = dict(kv.split("=") for kv in sys.argv[5].split(",")) if len(sys.argv) > 5 else {}   # e.g. QB=11.2: a position's own divisor
 DIV = 9.6; CUTS = [(0.54, "coin flip"), (0.58, "slight lean"), (0.63, "lean"), (1.01, "clear call")]   # index.html muCall
 FLOOR = {"QB": 12.0, "RB": 6.0, "WR": 6.0, "TE": 6.0}   # the 9.6 fit's population (startsit.py)
 NB = 1000; rng = np.random.default_rng(59)
@@ -39,8 +40,9 @@ for (y, w, pos), g in D.groupby(["season", "week", "position"]):
     v, a = g.v.values, g.ppr.values; i, j = np.triu_indices(len(g), 1); m = (a[i] != a[j]) & (v[i] != v[j])
     out.append(pd.DataFrame({"pos": pos, "season": y, "gap": np.abs(v[i] - v[j])[m], "right": ((v[i] - v[j]) * (a[i] - a[j]) > 0)[m]}))
 X = pd.concat(out, ignore_index=True)
-X["chance"] = [Phi(gp / DIV) for gp in X.gap]; X["word"] = [word(p) for p in X.chance]
+X["chance"] = [Phi(gp / float(DIVPOS.get(p, DIV))) for gp, p in zip(X.gap, X.pos)]; X["word"] = [word(p) for p in X.chance]
 say(f"# R59: start / sit call words, run {pd.Timestamp.now(tz='UTC').strftime('%Y-%m-%d %H:%MZ')} (shadow)")
+say(f"divisors: {DIV} (" + (", ".join(f"{k} {v}" for k, v in DIVPOS.items()) or "every position") + ")")
 say(f"pairs: {len(X)} same-position, same-week pairs of the blend 2022-2025 (both projected 6+, QB 12+; Sleeper's archive "
     f"x ours walk-forward from 2013): {X.pos.value_counts().to_dict()}")
 say(f"page cutoffs as gaps (Phi(gap / {DIV})): " + ", ".join(f"{c:.0%} at {DIV * float(np.sqrt(2)) * float(__import__('scipy.special', fromlist=['erfinv']).erfinv(2 * c - 1)):.2f} pts" for c, _ in CUTS[:3]))
@@ -70,7 +72,7 @@ for pos in list(FLOOR) + ["ALL"]:
         bs.append(fit_b(Z.gap.values, Z.right.values.astype(float)))
     lo, hi = np.percentile(bs, [5, 95]); cells = []
     for c, _ in CUTS[:3]:
-        page = DIV * math.sqrt(2) * float(__import__("scipy.special", fromlist=["erfinv"]).erfinv(2 * c - 1))
+        page = float(DIVPOS.get(pos, DIV)) * math.sqrt(2) * float(__import__("scipy.special", fromlist=["erfinv"]).erfinv(2 * c - 1))
         cells.append(f"{logit(c) / b:6.2f} [{logit(c) / hi:4.2f}-{logit(c) / lo:4.2f}] / {page:4.2f}")
         summary[(pos, c)] = (logit(c) / b, logit(c) / hi, logit(c) / lo, page)
     say(f"{pos:<5}  {b:.4f}  " + "".join(f"{x:>34}" for x in cells))

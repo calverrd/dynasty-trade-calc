@@ -488,6 +488,17 @@ different filter, and it silently looks like a worse model rather than a wrong t
     +0.053; brief 41's 5 seasons had a range through zero), and its badges hold up (Window closing teams fell 83% of the
     time against 51% for unlabelled teams at the same rank). Single players: still no better than plain PPG (-0.007).
     January: re-grade with base 2025 only; no new curve.
+  - (Dec 18, owner's calls) Filed before 2026's last weeks are seen: J11's tiebreak (the formula if it beats the base
+    rate and PPG alone on base season 2025, else PPG alone; jan_age/PLAN.md); P1 × 0.75 / R4 alpha 10 / R2 last 3 → 2
+    re-scored one by one and together on 2026 Weeks 15-18 (jan_prework/PLAN.md "January confirmation"); TE's lower
+    tail (2026 alone 17-23% or the TE lower quantile reopens). QB-vs-QB start / sit divisor 11.2 wired (N142).
+  - (Dec 18) Staged, nothing scored: J1 `scripts/age/build_sell_table.py` (parity with the shipped table on 2015-2024,
+    every cell; the age-curve table isn't reproducible from a recount and keeps its by-hand numbers until its recipe is
+    pinned; band edges and pooling → R60); J6 report (N6: shipped weights inside their ranges except WR 0.30, just
+    outside 0.20-0.25, +0.0014 MAE; owner's call); J14 `scripts/backtests/j14_signals/audit.py` (dry run to Dec 16:
+    integrity clean, values withheld; note before Jan 11: with the 35% / 3-peer rule only 3 of 11 SELL NOW and 5 of 8
+    SELL WINDOW players have enough peers on KTC); J17 `scripts/backtests/j17_role_refit/refit.py` (R33 chain, cap p95
+    filed, N147; `--confirm` on 2026).
   - (Dec 18) J2 / J4 / J11 staged: scripts and pass rules in scripts/backtests/jan_age/PLAN.md, `scripts/age/next_year_qb.py`
     (J11) and `scripts/backtests/jan_age/jan_age_lab.py` (J2, J4), tests in tests/age/; both refuse to score before the 2026
     season is final. B2S migration plan (owner, Dec 18): scripts/backtests/b2s_migration/PLAN.md (P-04 held).
@@ -853,7 +864,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
-  | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
+  | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | b99ec38 (Dec 18: Matchups' QB-vs-QB start / sit divisor 11.2, R59; `qb_startsit.diff`): needs Gemini's confirmation pass |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; Dec 14: a80b706, deab696 confirmed, nothing new. **Done** | none |
   | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (9199178) and the QB type note in its blurb (a800129); Dec 15: both confirmed, nothing new. **Done** | none |
   | Trade Log | Dec 18, Gemini (`trade_log_audit.diff`: trades.html, crawl_trades.py, trade-log.yml, check_trades.py, check_trades_page.mjs, 9cd3ccc~1 .. 267205f) | 9cd3ccc (crawler: next season's renewed leagues, the seed fallback, weeks since the last read; page: ?pid= by id, the Updated stamp), d14f688 (?pid= lock drops on a typed or cleared search; check_trades_page root path) | Dec 18: confirmed, nothing new (check_trades 22/22, check_trades_page 7/7). **Done** | none |

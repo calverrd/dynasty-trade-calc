@@ -601,3 +601,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Trade Log: `trade_log_audit.diff` (9cd3ccc~1 .. HEAD, the five Trade Log files, 419 lines) for Gemini; check_trades 22/22, check_trades_page 7/7.
 - Where I'd look hardest for my own error: (1) the games-left shrink's target (last season's PPG, else the training mean) is my reading of NOTES J2; Gemini's workshop script isn't in the repo; (2) the J4 table baseline uses today's cell layout, so J1's January recount could change it; (3) the B2S plan's rule 3 compares targets that differ (Years 1-3 vs any season), so it reports rather than gates.
 - Follow-up (Dec 18): Gemini confirmed the Trade Log diff (NOTES row done) and the J2 shrink's target (jan_age/PLAN.md). B2S PLAN.md scope settled: WR / RB / TE (QB out: its targets are Years 1-3 best single season, `max(y3)` in qb_model.py, not B2S), pre-draft and Year 2-3 models, TE ladder 8-18 at 1.5 PPR, tiers on 14+ B2S at all three. Docs only.
+
+### Log — owner's four calls filed, QB start / sit divisor, J1 / J6 / J14 / J17 staged (Dec 18, `swarm/dec-updates`, not pushed)
+- UI commit: index.html `muCall` QB-vs-QB gap / 11.2 (RB / WR / TE and mixed pairs unchanged), its comment, How it works, a change-log line; check_proj_ranges section 8 (48/48; fails 2 on the old page). Diff: `qb_startsit.diff`. NUMBERS N142.
+- Rules filed: J11 tiebreak (jan_age/PLAN.md, next_year_qb.py prints the pick); P1 / R4 / R2 January confirmation + `COMBO_P1R4R2` variant (jan_prework/PLAN.md, lab_variants.py); TE lower-tail check.
+- J1 `scripts/age/build_sell_table.py`: parity on 2015-2024 PASSED (every cell, all three medians); 2000-2024 dry run moves RB's median 14.9 → 15.4 and TE's 14.4 → 14.2 (the split is derived). ageCurves not reproducible by a recount (kept by hand). N146, R60.
+- J6 `jan_prework/j6_blend_weight.py`: report in out/j6_blend_weight.txt (N6).
+- J14 `scripts/backtests/j14_signals/audit.py`: dry run to Dec 16 clean; values withheld before Jan 11. (The first dry run, before the withholding was added, printed interim values to Dec 16 on my screen only; they weren't recorded or used.)
+- J17 `scripts/backtests/j17_role_refit/refit.py`: chain reproduces UTIL_W2 from the site's UTIL_W exactly and Q's vertex −22.7; cap p95 = 15.87 (N147).
+- Tests: tests/age 26 (sell table 3, J14 5, J17 5 new), check_proj_ranges 48/48, syntax 22/22.
+- Where I'd look hardest for my own error: (1) the QB divisor was set on the same pairs that showed the problem; (2) J14's peer rule leaves most SELL NOW players ungraded, which the owner may want to widen before Jan 11, never after; (3) the sell table's band edges and pooling are still unsourced (R60).

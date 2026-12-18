@@ -1,0 +1,37 @@
+# J14 signal-log audit (rules: NOTES J14, filed Dec 12), END 2026-12-16  ** DRY RUN: END is before 2027-01-11; plumbing check only, no reading of results **
+logs 20, 2026-11-27 to 2026-12-16; missing days: none
+schema by day: 2 from 2026-11-27, 3 from 2026-12-12
+player-days without a Sleeper id (unvalued rookies, keyed by name): 743
+integrity: clean
+player-days by flag: MISSED TIME 700, SELL NOW 184, SELL WINDOW 140, WR BUY 100, Y2 JUMPED 120
+players by flag (first day): SELL NOW 11, SELL WINDOW 8, WR BUY 5, Y2 JUMPED 6, MISSED TIME 36
+
+## Value, KTC superflex: log change to END minus same-day unflagged peers' median (same position and cohort, within 35%, 3+ peers)
+live   SELL NOW     rows  11, would be graded   3 (values withheld in a dry run)
+       not graded: {'1 peers': 5, '2 peers': 2, 'no value at END': 1}
+live   SELL WINDOW  rows   8, would be graded   5 (values withheld in a dry run)
+       not graded: {'no value at END': 1, '2 peers': 1, '1 peers': 1}
+shadow WR BUY       rows   5, would be graded   5 (values withheld in a dry run)
+shadow Y2 JUMPED    rows   6, would be graded   6 (values withheld in a dry run)
+shadow MISSED TIME  rows  36, would be graded  22 (values withheld in a dry run)
+       not graded: {'no first value': 12, '2 peers': 2}
+
+## Value, FantasyCalc superflex (second read): log change to END minus same-day unflagged peers' median (same position and cohort, within 35%, 3+ peers)
+live   SELL NOW     rows  11, would be graded   4 (values withheld in a dry run)
+       not graded: {'1 peers': 4, '2 peers': 2, 'no value at END': 1}
+live   SELL WINDOW  rows   8, would be graded   5 (values withheld in a dry run)
+       not graded: {'no value at END': 1, '2 peers': 1, '1 peers': 1}
+shadow WR BUY       rows   5, would be graded   5 (values withheld in a dry run)
+shadow Y2 JUMPED    rows   6, would be graded   4 (values withheld in a dry run)
+       not graded: {'1 peers': 2}
+shadow MISSED TIME  rows  36, would be graded  14 (values withheld in a dry run)
+       not graded: {'no first value': 12, '2 peers': 5, '1 peers': 4, '0 peers': 1}
+
+## Field
+sell rows built on last season, schema 3 (first day per player): 10; schema 2 player-days derived as last-season (counted, not graded): 156
+no outcome file given (--stats / --ids): field grade waits for the final season's box scores
+
+## Where I'd look hardest for my own error
+- Small counts (the rules say direction and integrity only); one bad week of values moves a flag's mean.
+- Peers are matched on the first day's value only; a peer that later gets flagged still counts as a peer from that day.
+- A player missing from the END log isn't graded (status 'no value at END'); that count is printed, not hidden.

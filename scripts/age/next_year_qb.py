@@ -77,10 +77,13 @@ def check(B, last, out=print):
     base = float(H.y.mean()); pa = NL.predict(NL.fit(H, ["x_ppg"], C), T)
     r = dict(n=len(T), hits=int(T.y.sum()), formula=NL.logloss(p, T.y), base_rate=NL.logloss(np.full(len(T), base), T.y), ppg_alone=NL.logloss(pa, T.y))
     r["confirmed"] = r["formula"] < r["base_rate"]
+    # owner's tiebreak (Dec 18, jan_age/PLAN.md): the formula if it beats the base rate and PPG alone, else PPG alone if
+    # it beats the base rate, else nothing
+    r["ship"] = "formula" if r["formula"] < min(r["base_rate"], r["ppg_alone"]) else "PPG alone" if r["ppg_alone"] < r["base_rate"] else "nothing"
     out(f"## Confirmation, base season {last} (outcome {last + 1}), scored once by a fit on {int(H.season.min())}-{int(H.season.max())}: "
         f"{r['n']} QBs, {r['hits']} repeated")
     out(f"  log loss: formula {r['formula']:.4f}, base rate ({base:.0%}) {r['base_rate']:.4f}, PPG alone {r['ppg_alone']:.4f}"
-        f" -> {'confirmed (beats the base rate)' if r['confirmed'] else 'NOT confirmed'}")
+        f" -> ships: {r['ship']} (the formula if it beats the base rate and PPG alone)")
     n, said, did = NL.band(p, T.y.values, 0.85)
     out(f"  85%+ said {said:.0f}% did {did:.0f}% (n {n}); every QB: said {100 * p.mean():.0f}% did {100 * T.y.mean():.0f}%")
     return r

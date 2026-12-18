@@ -32,6 +32,9 @@ VARIANTS = {   # name -> [(anchor, replacement)]; values chosen before the run (
     "R4_leaf80": [("min_samples_leaf=40,", "min_samples_leaf=80,")],
     "R4_ridge0.3": [(SPLIT, "return 0.3 * r.predict(te[feats]) + 0.7 * h.predict(te[feats])")],
     "R4_ridge0.7": [(SPLIT, "return 0.7 * r.predict(te[feats]) + 0.3 * h.predict(te[feats])")],
+    # (Dec 18, owner) the three that passed, together: January's combined check (PLAN.md "January confirmation")
+    "COMBO_P1R4R2": [(P1, 'POS_PRIOR = {"QB": 11.625, "RB": 6.375, "WR": 6.375, "TE": 4.875}'), ("Ridge(alpha=50.0)", "Ridge(alpha=10.0)"),
+                     ('        df[f"{c}_l3"] = sh.groupby(key).transform(lambda x: x.rolling(3, min_periods=1).mean())', '        df[f"{c}_l3"] = sh.groupby(key).transform(lambda x: x.rolling(2, min_periods=1).mean())')],
     # (Dec 18, owner's batch) R2: input window lengths (names kept, so the model's inputs are the same columns)
     "R2_l4to6": [('        # window lengths (last 3 / 4, season, recency half-life 4, career last 6): NUMBERS.md N2, never compared (R2)\n        df[f"{c}_l4"] = sh.groupby(key).transform(lambda x: x.rolling(4, min_periods=1).mean())', '        # window lengths (last 3 / 4, season, recency half-life 4, career last 6): NUMBERS.md N2, never compared (R2)\n        df[f"{c}_l4"] = sh.groupby(key).transform(lambda x: x.rolling(6, min_periods=1).mean())')],
     "R2_l3to2": [('        df[f"{c}_l3"] = sh.groupby(key).transform(lambda x: x.rolling(3, min_periods=1).mean())', '        df[f"{c}_l3"] = sh.groupby(key).transform(lambda x: x.rolling(2, min_periods=1).mean())')],

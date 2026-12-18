@@ -17,8 +17,10 @@ by season, plus walk-forward from 2005. Base season 2025 (outcome 2026) is the o
 - Step 1, reported, no rule (Gemini's Dec 12 step): `--check` prints the formula against PPG alone and PPG + last
   season, held out on 2000-2024. The owner chooses the formula or PPG alone (NOTES J11: "the WR-style formula (age
   and last season help a little, not clearly) or PPG alone").
-- Step 2, the confirmation: base season 2025 scored once. **Confirmed** if the chosen line's log loss beats the base
-  rate (the 2000-2024 repeat share) on 2025. Reported beside it: PPG alone, and 85%+ said / did.
+- Step 2, the confirmation and the choice (owner, Dec 18 tiebreak): base season 2025 scored once by fits on 2000-2024.
+  **Ship the formula** if its 2025 log loss beats both the base rate (the 2000-2024 repeat share) and PPG alone;
+  otherwise **ship PPG alone** if PPG alone beats the base rate; if neither beats the base rate, nothing ships.
+  `--check` prints the pick. Reported beside it: 85%+ said / did.
 - Display: no cap while the 2011+ 90%+ band stays within 5 points (settled Dec 12).
 - Before it ships: Fable's outside rebuild of the veteran season table from raw nflverse files (NOTES J11), then
   `--write` (nextYear.QB) and an index.html `nextYearInfo` QB branch, which is a page change with its own Gemini audit.

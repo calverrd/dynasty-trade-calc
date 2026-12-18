@@ -1,0 +1,32 @@
+# J6 blend weight, run 2026-12-18 19:25Z (report only)
+rows: 19823 player-weeks 2022-2025 with ours (walk-forward, trained from 2013) and Sleeper's archived number: {'WR': 8245, 'RB': 5281, 'TE': 4104, 'QB': 2193}
+shipped BLEND: {'QB': 0.6, 'RB': 0.25, 'WR': 0.3, 'TE': 0.45}
+
+## QB: 2193 rows; shipped w 0.6
+  best w by MAE 0.45 (MAE 5.8852; shipped 5.8917, gap +0.0065); by squared error 0.45
+  ours alone (w 1) MAE 5.9841; Sleeper alone (w 0) 5.9535
+  best w by season (MAE): {2022: 0.7, 2023: 0.2, 2024: 0.4, 2025: 0.4}
+  best w, season bootstrap 90%: 0.25 to 0.65; shipped inside the range
+
+## RB: 5281 rows; shipped w 0.25
+  best w by MAE 0.25 (MAE 4.5243; shipped 4.5243, gap +0.0000); by squared error 0.35
+  ours alone (w 1) MAE 4.7497; Sleeper alone (w 0) 4.5444
+  best w by season (MAE): {2022: 0.3, 2023: 0.15, 2024: 0.1, 2025: 0.35}
+  best w, season bootstrap 90%: 0.15 to 0.30; shipped inside the range
+
+## WR: 8245 rows; shipped w 0.3
+  best w by MAE 0.25 (MAE 4.7149; shipped 4.7162, gap +0.0014); by squared error 0.45
+  ours alone (w 1) MAE 4.8994; Sleeper alone (w 0) 4.7383
+  best w by season (MAE): {2022: 0.2, 2023: 0.25, 2024: 0.25, 2025: 0.3}
+  best w, season bootstrap 90%: 0.20 to 0.25; shipped OUTSIDE the range
+
+## TE: 4104 rows; shipped w 0.45
+  best w by MAE 0.40 (MAE 3.6368; shipped 3.6368, gap +0.0000); by squared error 0.70
+  ours alone (w 1) MAE 3.7593; Sleeper alone (w 0) 3.7171
+  best w by season (MAE): {2022: 0.45, 2023: 0.4, 2024: 0.3, 2025: 0.55}
+  best w, season bootstrap 90%: 0.35 to 0.50; shipped inside the range
+
+## Where I'd look hardest for my own error
+- Four seasons: the bootstrap resamples whole seasons, so its range is rough; the by-season best w is the plainer read.
+- Ours here is the lab's walk-forward copy of the live recipe; the 2026 live numbers (projlog) aren't in it.
+- The QB re-scoring assumes Sleeper's archived pts_ppr used -1 an interception for every QB row; pass_int is stored per row.
