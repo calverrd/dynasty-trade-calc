@@ -4,10 +4,18 @@ name: Weather shadow (dry run)
 # Builds this branch's projection into a temp folder (never data/proj.json, never main) with PROJ_WEATHER_LOG set, so
 # the only file written in the repo is data/weatherlog/<season>-w<week>.json: each game's Open-Meteo forecast and roof
 # tags, and every WR's projection before and after the rain term. Nothing reads that folder; the adjustment is not
-# applied (PROJ_WEATHER_WR is not set). Manual only. GitHub dispatches a workflow only from a file on the default branch.
+# applied (PROJ_WEATHER_WR is not set). Scheduled runs and the manual button. GitHub runs a workflow only from a file on the default branch.
 # Runtime check (CLAUDE.md rule 4): one builder run (about 2 minutes locally from a warm cache, more on a cold one) and
 # at most 16 Open-Meteo calls (one per outdoor game; free, no key), inside the 30-minute timeout.
 on:
+  # (Dec 18) about 90 minutes before the outdoor kickoffs, December and January only (cron is UTC, no daylight switch):
+  # Sat 20:30 (2:30 pm CST, the 4:00 pm game), Sun 16:30 (10:30 am CST, the noon games), Mon 23:45 (5:45 pm CST,
+  # Monday night). Thursday and holiday games need a manual run. Each run updates the log one game at a time
+  # (weather.merge_log), so a later run keeps the earlier runs' pre-kickoff snapshots.
+  schedule:
+    - cron: "30 20 * 1,12 6"
+    - cron: "30 16 * 1,12 0"
+    - cron: "45 23 * 1,12 1"
   workflow_dispatch:
 
 permissions:
