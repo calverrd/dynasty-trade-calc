@@ -1,0 +1,35 @@
+check: half-life 4 rebuilt on the scored frame vs the live _ew inputs, max abs difference 27.4293 (the live inputs include rows the frame drops, e.g. future weeks; nonzero means the variants also need this control)
+check: k = 4 rebuilt vs live baseline_ppr, max abs difference 0.000000
+checks passed: lookahead (first game of a season has no within-season lag), failure injection (a dropped play-by-play season stays missing)
+coverage rz_share_4: 2021 89%, 2022 89%, 2023 90%, 2024 89%, 2025 89%, 2026 86%
+coverage i10_share_4: 2021 89%, 2022 89%, 2023 90%, 2024 89%, 2025 89%, 2026 86%
+coverage proe_pre: 2021 94%, 2022 94%, 2023 94%, 2024 94%, 2025 94%, 2026 92%
+coverage opp_funnel_pre: 2021 94%, 2022 94%, 2023 94%, 2024 94%, 2025 94%, 2026 92%
+coverage adj_ppr_4: 2021 89%, 2022 89%, 2023 90%, 2024 89%, 2025 89%, 2026 86%
+coverage ts_delta: 2021 89%, 2022 89%, 2023 90%, 2024 89%, 2025 89%, 2026 86%
+ran base (10s)
+ran C_comp_split (20s)
+ran E2_vacated_x_tier (10s)
+
+# Stage 2.5 ablations (shadow; PLAN.md). Scored 2022-2026 walk-forward, train from 2020; 25131 player-weeks, 86 season-weeks; target PPR. Bonferroni k = 2 (range at 95.00%).
+Δ = full-sample MAE difference vs base; [lo, hi] = bootstrap range (3,000 season-week resamples); rank = within-week Spearman difference; moved = rows changed > 0.1.
+
+## QB  (base MAE 6.083, rank 0.527)
+  E2_vacated_x_tier    6.086 Δ+0.0031 (boot +0.0031 [+0.0003,+0.0058]) 2/5 rank -0.0002 rmse 7.579 bias +0.09 moved 117 | W1-4 +0.001 W5-8 +0.007 W9-12 +0.001 W13-18 +0.003 | hurts
+  C_comp_split         6.105 Δ+0.0216 (boot +0.0220 [-0.0072,+0.0515]) 1/5 rank -0.0036 rmse 7.598 bias +0.15 moved 2735 | W1-4 -0.013 W5-8 +0.021 W9-12 -0.011 W13-18 +0.070 | noise
+
+## RB  (base MAE 4.717, rank 0.644)
+  E2_vacated_x_tier    4.699 Δ-0.0178 (boot -0.0177 [-0.0366,+0.0016]) 3/5 rank +0.0038 rmse 6.310 bias +0.06 moved 5706 | W1-4 -0.002 W5-8 -0.053 W9-12 -0.012 W13-18 -0.010 | noise
+  C_comp_split         4.732 Δ+0.0151 (boot +0.0150 [+0.0012,+0.0284]) 1/5 rank -0.0010 rmse 6.349 bias +0.05 moved 5309 | W1-4 -0.003 W5-8 +0.007 W9-12 +0.039 W13-18 +0.018 | hurts
+
+## WR  (base MAE 4.826, rank 0.560)
+  E2_vacated_x_tier    4.817 Δ-0.0087 (boot -0.0087 [-0.0137,-0.0036]) 4/5 rank +0.0017 rmse 6.381 bias +0.11 moved 7019 | W1-4 -0.014 W5-8 -0.007 W9-12 -0.004 W13-18 -0.009 | PASS
+  C_comp_split         4.826 Δ-0.0003 (boot -0.0003 [-0.0070,+0.0060]) 3/5 rank +0.0001 rmse 6.388 bias +0.12 moved 6567 | W1-4 -0.006 W5-8 +0.000 W9-12 +0.002 W13-18 +0.002 | noise
+
+## TE  (base MAE 3.732, rank 0.520)
+  C_comp_split         3.702 Δ-0.0296 (boot -0.0294 [-0.0390,-0.0204]) 5/5 rank +0.0095 rmse 5.027 bias +0.05 moved 4009 | W1-4 -0.041 W5-8 -0.026 W9-12 -0.016 W13-18 -0.033 | PASS
+  E2_vacated_x_tier    3.739 Δ+0.0076 (boot +0.0078 [+0.0018,+0.0138]) 1/5 rank -0.0006 rmse 5.050 bias +0.11 moved 2734 | W1-4 -0.004 W5-8 +0.025 W9-12 +0.004 W13-18 +0.006 | hurts
+
+## ALL  (base MAE 4.724, rank 0.617)
+  E2_vacated_x_tier    4.718 Δ-0.0062 (boot -0.0061 [-0.0120,-0.0002]) 3/5 rank +0.0015 rmse 6.274 bias +0.09 moved 15576 | W1-4 -0.007 W5-8 -0.010 W9-12 -0.004 W13-18 -0.004 | noise
+  C_comp_split         4.724 Δ+0.0003 (boot +0.0004 [-0.0054,+0.0062]) 3/5 rank +0.0009 rmse 6.286 bias +0.09 moved 18620 | W1-4 -0.013 W5-8 -0.001 W9-12 +0.006 W13-18 +0.008 | noise

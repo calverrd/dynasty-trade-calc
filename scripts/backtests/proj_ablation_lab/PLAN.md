@@ -1,4 +1,4 @@
-# Stage 2.5: feature and component ablations (DRAFT for Gemini's review, Dec 17 2026; nothing run)
+# Stage 2.5: feature and component ablations (approved Dec 17 2026; run the same night, results below)
 
 Branch `swarm/proj-lab`, shadow mode. Free nflverse data only; no outside analyst or site names (Patch 123). Nothing
 in `data/` or `scripts/proj/` changes until Gemini has audited the results and the playoffs pause is over.
@@ -84,6 +84,45 @@ only. It is scored on 2022–2026 (Weeks 3+) like Stage 2.
 | F prior weeks | Weeks 3–8 | this plan (no source) |
 | Week slices | 1–4, 5–8, 9–12, 13–18 | the brief |
 | Bootstrap / seasons won | 3,000, 90%, 4 of 5 | the lab convention (NOTES section 6), Stage 1's bar |
+
+## Amendments before the run (Dec 17)
+
+- **Step 0, the 2020 start.** It isn't a data limit. The expected-points files are on the release back to 2006
+  (checked 2006, 2009, 2012, 2015, 2018), and snap counts start in 2013 (the 2012 file is empty). So frames start in
+  2013, the earliest season with every input, with 2012 as the prior season.
+  - **Frame.** Built by a scratch copy of `build_proj.py` with the lab hook, `FIRST_TRAIN` from an env var and no fresh
+    downloads (the cached 2026 snapshot, through Week 14). All inputs are 100% covered 2013–2026.
+  - **Live start (2020) rebuilt:** 4.724, the Step 0 parity number through Week 14. The frame is identical to the
+    Stage 1 frame.
+  - **Start 2013:** 4.711. Δ −0.013 [−0.021, −0.006], better in 4 of 5 seasons. QB −0.059, RB −0.019, TE −0.014,
+    WR +0.005 (noise, 1 of 5).
+  - **The 2013 start is the bar** for every ablation.
+- **Variants added from the role-forecaster brief:**
+  - A3, short vs long role: last-2 minus season share for targets, carries and snaps.
+  - G, red-zone target share and inside-10 carry share.
+  - E2, vacated usage × depth tier: a top-2 target share (or top carry share) over the last 4, hand-set with no
+    source.
+  - The game-script-filtered share isn't built: it needs per-play shares by score state.
+- **A1 control.** Rebuilt on the scored frame, a half-life of 4 doesn't match the live `_ew` inputs (max difference
+  26). The live inputs run over rows the frame drops. So `A1_hl4_control` is run, and the half-lives 6 and 8 are read
+  against it, not against base.
+- **B factor.** 1 + the opponent's pregame edge / that season's average team-game points to the position, clipped
+  0.5–1.5. The clip is hand-set with no source.
+- **F (K / D/ST early prior) is not run yet.** It needs its own harness around `kdst_log.ours()`; it's next.
+
+## Results (train from 2013, scored 2022–2026, 25,131 player-weeks, 72 season-weeks; Bonferroni k = 14)
+
+Outputs: `out/ablation_out_train2013.txt`, `out/ablation_table_train2013.csv`, and `out/ablation_check_train2020.txt`
+(the two passes re-run on the 2020 frame, k = 2).
+
+- **Pass:**
+  - TE `C_comp_split` (receiving points and the rest modeled apart): −0.021 [−0.035, −0.008], 5 of 5. Rerun from
+    2020: −0.030, 5 of 5.
+  - RB `E2_vacated_x_tier`: −0.025 [−0.049, −0.003], 4 of 5. Rerun from 2020: −0.018, range crosses 0, 3 of 5. Weaker.
+- **Noise:** everything else, at every position.
+- **Hurts:** QB component split (+0.032), RB component inputs (+0.010), half-life 6 overall (+0.005), dropping the
+  last-3 / last-4 inputs for the weighted ones (+0.009 overall, TE +0.013).
+- **Recency:** neither half-life beats the half-life 4 control.
 
 ## Stop
 
