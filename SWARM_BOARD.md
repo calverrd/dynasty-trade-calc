@@ -527,3 +527,8 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 ### Log — weather log per-game upsert (Dec 18, `swarm/dec-updates`, not pushed)
 - Files: `scripts/proj/weather.py` (`merge_log`), `scripts/proj/build_proj.py` (log write), `tests/proj/test_weather.py` (+6 tests, 15 total; 35 in tests/proj). Before this, each dry run rewrote the week's file, so Sunday's run would have erased Saturday's pre-kickoff forecasts.
 - Rules: a game is replaced only before its kickoff and never by a failed fetch; games and WRs not in the new run stay; up to 12 runs listed. End to end on the committed Week 15 log with every fetch failing (no network here): 15 games kept, 13 ok and 2 roof unknown, 176 WRs, 2 runs.
+
+### Log — predraft combine join, the `no_forty` root cause (Dec 18, `swarm/dec-updates`, not pushed)
+- Files: `scripts/predraft/build.py` (combine filter: WR / RB / TE, or a drafted player's pfr id), `tests/predraft/check_combine_join.py`, NOTES (combine join entry). No `data/` change: `data/predraft_dataset.csv` and the models wait for the January rebuild.
+- Check on the real nflverse files, build.py's own pool code: all 11 (Marecic, Sherman, Chapas, Havili, Ewing, Bohanon, Bawden, Clay, Rodriguez, Dunsmore, Travis Hunter) now have combine = 1 and a weight; 9 have a forty (Bawden and Hunter didn't run); pool size unchanged; only those 11 rows change; no undrafted off-position rows; the old filter fails the check.
+- Where I'd look hardest for my own error: the match is by pfr id only, so a drafted player whose pfr id differs between the draft and combine files still misses (the Dec 17 pass counted 28 TEs with no combine row by pfr id, not hand-checked).

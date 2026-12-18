@@ -68,7 +68,12 @@ say("# Pre-draft prospect model v1: build + validation report\n")
 dp = get(f"{NFLV}/draft_picks/draft_picks.csv")
 dp = dp[dp.season.between(FIRST, LAST) & dp.position.isin(POSS)]
 cb = get(f"{NFLV}/combine/combine.csv")
-cb = cb[cb.draft_year.fillna(cb.season).between(FIRST, LAST) & cb.pos.isin(POSS)].copy()
+# (Dec 18; root cause of the no_forty disagreements, p04_years13/PLAN.md "Decisions") a drafted WR / RB / TE keeps his
+# combine row whatever position he worked out at (FB, CB/WR): matched by pfr id. The position filter stays for
+# undrafted rows only. Before: 11 drafted players lost ht, wt and forty and got no_forty = 1.
+drafted_pfr = set(dp.pfr_player_id.dropna().astype(str))
+cb = cb[cb.draft_year.fillna(cb.season).between(FIRST, LAST)
+        & (cb.pos.isin(POSS) | cb.pfr_id.astype(str).isin(drafted_pfr))].copy()
 cb["yr"] = cb.draft_year.fillna(cb.season).astype(int)
 pl = get(f"{NFLV}/players/players.csv")
 birth = dict(zip(pl.gsis_id, pl.birth_date))

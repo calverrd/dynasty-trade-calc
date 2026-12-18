@@ -1938,6 +1938,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
   `no_forty = 1` (7 Day 3 RBs, 3 TEs, 1 WR; 9 of them ran). The RB model's no-forty input (N54, Day 3 only) reads 6 of
   them wrong. Fix: join drafted players' combine rows by pfr id at any position. Details and names in
   scripts/backtests/p04_years13/PLAN.md ("Decisions"). No data change during the playoffs pause.
+  **Code fixed Dec 18 on swarm/dec-updates** (build.py: drafted players' combine rows by pfr id at any position;
+  tests/predraft/check_combine_join.py: all 11 get combine = 1 and a weight, 9 a forty; only their rows change; the old
+  filter fails the check). data/predraft_dataset.csv and the models are not rebuilt: that's the January rebuild, which
+  reports the RB model's change from the fixed input on its own first (p04 PLAN).
 - **Swarm Pass 2, Dec 17 (branch swarm/dec-updates; SWARM_BOARD.md has the log).** Trade Log crawler
   (scripts/trades/crawl_trades.py): (1) next season's leagues. Sleeper's state carries league_create_season ("2027" on
   Dec 17) ahead of league_season. Dynasty leagues renew as soon as their own season ends, and the renewed league holds the
