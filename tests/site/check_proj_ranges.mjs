@@ -7,7 +7,10 @@
 //   3. half PPR hides them with the reason, a TE premium only for TEs (Dec 18, Gemini); no range, a ruled-out player and a moved Proj are explained;
 //   4. K: the flat band in standard kicker scoring, hidden in other kicker scoring;
 //   5. the build and weather badge;
-//   6. a real click on a row's toggle opens and closes the drawer, at 1280 and 390.
+//   6. a real click on a row's toggle opens and closes the drawer, at 1280 and 390;
+//   7. (Dec 18) Schedule Edge -> D/ST: the page's dstRangeHtml (standard DEF scoring shows the next game's floor / median /
+//      ceiling from r_info.kdst.DST, custom DEF scoring hides it with the reason, offensive keys don't count), and a real
+//      click on a team at 1280 and 390 (the schedule made up from the stats file, as check_kdst.mjs does).
 // Usage: node tests/site/check_proj_ranges.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8791).
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -28,6 +31,14 @@ const srv = http.createServer((q, r) => {
 }).listen(PORT);
 
 const { L, body: SL } = buildLeague(ROOT);
+// a schedule from this season's stats file (as check_kdst.mjs): every (week, team, opponent) once; weeks to come: week 1's pairs
+const IDX = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/stats/index.json'), 'utf8'));
+const SFILE = JSON.parse(fs.readFileSync(path.join(ROOT, `data/stats/${IDX.current}.json`), 'utf8'));
+const seen = new Set(), SCHED = [];
+Object.values(SFILE.players).forEach(p => (p.rows || []).forEach(r => { const [w, a, b] = r; if (!a || !b) return; const [h, v] = [a, b].sort(), k = `${w}|${h}|${v}`;
+  if (!seen.has(k)) { seen.add(k); SCHED.push({ week: w, home: h, away: v, date: '2026-09-10', status: 'complete' }); } }));
+const lastW = Math.max(...SCHED.map(g => g.week));
+for (let w = lastW + 1; w <= 18; w++) SCHED.filter(g => g.week === 1).forEach(g => SCHED.push({ ...g, week: w, status: 'pre_game' }));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 async function open(width) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -41,6 +52,7 @@ async function open(width) {
   await page.route(/^https?:\/\/(?!localhost)/, route => {
     const u = new URL(route.request().url());
     if (/cdn\.tailwindcss\.com/.test(u.host)) return route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' });
+    if (/api\.sleeper\.app/.test(u.host) && /schedule\/nfl/.test(u.pathname)) return route.fulfill({ body: JSON.stringify(SCHED), contentType: 'application/json' });
     if (/api\.sleeper\.app/.test(u.host)) { const b = SL[u.pathname.replace('/v1', '')]; return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' }); }
     return route.fulfill({ status: 500, body: 'x' });
   });
@@ -53,7 +65,8 @@ const ev = (page, s) => page.evaluate(s => window.__ev(s), s);
 
 const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_BLEND, p: { '9001': [11.5], '9002': [7.2], '9003': [9.0] },
   r: { '9001': [6.0, 11.0, 18.0, 12.0], '9002': [3.1, 6.4, 10.2, 7.0] },
-  r_info: { method: { QB: 'qgbm_swap', RB: 'qgbm_swap', WR: 'qgbm_swap', TE: 'flat' }, kdst: { K: { method: 'flat', q: [0.5, 1.0, 1.5] } } },
+  r_info: { method: { QB: 'qgbm_swap', RB: 'qgbm_swap', WR: 'qgbm_swap', TE: 'flat' }, kdst: { K: { method: 'flat', q: [0.5, 1.0, 1.5] },
+    DST: { method: 'scaled', q: [-1.7, -0.3, 1.7], rows: 12219, seasons: [1999, 2025] } } },
   wx: { built: '2026-12-18T11:30Z', applied: false } })`;
 
 // ---------------------------------------------------------------- 1-5: the drawer's own text
@@ -118,6 +131,42 @@ for (const width of [1280, 390]) {
   const closed = await ev(page, `document.getElementById('projPane').innerText`);
   ok(`${width}: clicking again closes it`, !/Floor · P20/.test(closed));
   ok(`${width}: no page errors`, !errs.length, errs.join(' | '));
+  await page.close();
+}
+
+// ---------------------------------------------------------------- 7: Schedule Edge D/ST
+{
+  const { page, errs } = await open(1280);
+  const R = await ev(page, `(() => { PROJ.doc = ${DOC};
+    const H = (c, sc) => dstRangeHtml(c, { sc }).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
+    const c = { w: 15, opp: 'NYJ', away: false, pj: 8.0 };
+    return { std: H(c, DEF_STD_SC), custom: H(c, { ...DEF_STD_SC, pts_allow_0: 5 }), withOff: H(c, { ...DEF_STD_SC, pass_td: 6, rec: 1, fgm_50p: 5 }),
+      low: H({ ...c, pj: 1.0 }, DEF_STD_SC), none: H(null, DEF_STD_SC), nobuild: (() => { const d = PROJ.doc; PROJ.doc = { ...d, r_info: {} }; const x = H(c, DEF_STD_SC); PROJ.doc = d; return x; })() };
+  })()`);
+  const q = [-1.7, -0.3, 1.7].map(z => 8 + Math.sqrt(9) * z).map(x => x.toFixed(1));
+  ok('D/ST: standard DEF scoring shows the next game\'s floor / median / ceiling', new RegExp(`Floor · P20 ${q[0]}.*Median · P50 ${q[1]}.*Ceiling · P80 ${q[2]}`).test(R.std) && /Week 15 vs NYJ/.test(R.std), R.std.slice(0, 200));
+  ok('D/ST: the mean-vs-median line and the band\'s window', /Proj 8\.0 is the average game, so it sits above the median/.test(R.std) && /1999–2025 \(12219 team-games\)/.test(R.std), R.std.slice(-220));
+  ok('D/ST: custom DEF scoring hides it with the reason', /standard DEF scoring; this league scores D\/STs differently/.test(R.custom) && !/Floor/.test(R.custom), R.custom.slice(0, 160));
+  ok('D/ST: offensive and kicker keys don\'t hide it', /Floor · P20/.test(R.withOff));
+  ok('D/ST: no floor at 0 (a D/ST can score below 0)', /Floor · P20 -1\.4/.test(R.low), R.low.slice(0, 160));
+  ok('D/ST: no projected game, and no band in the build, are explained', /no range/.test(R.none) && /No D\/ST range in this week/.test(R.nobuild));
+  ok('D/ST: no page errors', !errs.length, errs.join(' | '));
+  await page.close();
+}
+for (const width of [1280, 390]) {
+  const { page, errs } = await open(width);
+  await ev(page, `(() => { PROJ.doc = ${DOC}; switchTab('stats'); STV.sub = 'stream'; SF.pos = 'DST'; SF.open = null; renderStats(); })()`);
+  await page.waitForTimeout(2500);
+  const st = await ev(page, `(() => { renderStream(); const b = [...document.querySelectorAll('#streamPane [data-sfteam]')].find(x => x.offsetParent !== null);
+    if (!b) return { err: 'no team button: ' + document.getElementById('streamPane').innerText.slice(0, 200) }; const tm = b.dataset.sfteam; b.click();
+    return { tm }; })()`);
+  await page.waitForTimeout(300);
+  const txt = await ev(page, `document.getElementById('streamPane').innerText`);
+  ok(`${width}: Schedule Edge D/ST, clicking a team opens its range`, !st.err && /Floor · P20/i.test(txt) && /Ceiling · P80/i.test(txt), st.err || txt.slice(0, 200));
+  await ev(page, `(() => { const b = [...document.querySelectorAll('#streamPane [data-sfteam="${st.tm}"]')].find(x => x.offsetParent !== null); b && b.click(); })()`);
+  await page.waitForTimeout(300);
+  ok(`${width}: clicking the team again closes it`, !/Floor · P20/i.test(await ev(page, `document.getElementById('streamPane').innerText`)));
+  ok(`${width}: Schedule Edge D/ST, no page errors`, !errs.length, errs.join(' | '));
   await page.close();
 }
 

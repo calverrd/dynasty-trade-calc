@@ -11587,6 +11587,7 @@
       const dsc = isDst ? defScoringNow() : null, ksc = isK ? kScoringNow() : null;
       linesLoad();   // (Dec 10) QB / RB / WR / TE use the coming game's line too
       if (isK) { kteamLoad(); projLoad(); }
+      if (isDst) projLoad();   // (Dec 18) the D/ST range drawer reads r_info.kdst from proj.json
       if (isDst && !(F.def && F.def.length)) {
         pane.innerHTML = `<div class="flex flex-wrap items-center gap-2 text-xs"><div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="Position">${sfPills().map(x => `<button type="button" data-sfpos="${x}" class="px-2.5 py-1.5 font-semibold cursor-pointer ${SF.pos === x ? 'bg-blue-600 text-white' : ''}">${x === 'DST' ? 'D/ST' : x}</button>`).join('')}</div></div>
           <div class="p-4 text-xs ${MUTED}">D/ST stats populate on the next stats refresh (the weekly stats build adds team-defense rows). QB, RB, WR and TE work now.</div>`;
@@ -11710,7 +11711,7 @@
       const wkOpts = sel => Array.from({ length: 18 }, (_, i) => `<option value="${i + 1}" ${i + 1 === sel ? 'selected' : ''}>Wk ${i + 1}</option>`).join('');
       const selCls = 'bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5 font-semibold';
       const small = (M.weeks || 0) <= 3;
-      const detail = r => isK ? `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px]">${r.ks && r.ks.length ? r.ks.map(k => `<span class="font-bold">${esc(k.name)}</span> (${r.tm} K): ${SID_OWNER[k.sid] ? (SID_OWNER[k.sid] === ME ? 'your roster' : esc((T[SID_OWNER[k.sid]] && T[SID_OWNER[k.sid]].n) || SID_OWNER[k.sid])) : 'available'}`).join(' · ') : `No ${r.tm} kicker found in the Sleeper list.`}</div>` : isDst ? `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px]">${r.own ? `<span class="font-bold">${r.tm} D/ST</span> is on ${r.own === ME ? 'your roster' : esc((T[r.own] && T[r.own].n) || r.own)}.` : `<span class="font-bold">${r.tm} D/ST</span> is available.`}</div>` : `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px] space-y-1">
+      const detail = r => isK ? `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px]">${r.ks && r.ks.length ? r.ks.map(k => `<span class="font-bold">${esc(k.name)}</span> (${r.tm} K): ${SID_OWNER[k.sid] ? (SID_OWNER[k.sid] === ME ? 'your roster' : esc((T[SID_OWNER[k.sid]] && T[SID_OWNER[k.sid]].n) || SID_OWNER[k.sid])) : 'available'}`).join(' · ') : `No ${r.tm} kicker found in the Sleeper list.`}</div>` : isDst ? `${synced ? `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px]">${r.own ? `<span class="font-bold">${r.tm} D/ST</span> is on ${r.own === ME ? 'your roster' : esc((T[r.own] && T[r.own].n) || r.own)}.` : `<span class="font-bold">${r.tm} D/ST</span> is available.`}</div>` : ''}${dstRangeHtml(r.cells.find(c => !c.bye && c.pj != null), dsc)}` : `<div class="mt-1.5 p-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] text-[11px] space-y-1">
           <div><span class="font-bold">Your ${pos}s on ${r.tm}:</span> ${r.mine.length ? r.mine.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button>`).join(', ') : `<span class="${MUTED}">none</span>`}</div>
           <div><span class="font-bold">Top free agents:</span> ${r.fa.length ? r.fa.map(p => `<button type="button" data-player="${p.id}" class="underline cursor-pointer">${esc(p.name)}</button> <span class="${MUTED}">${fmt(V[p.id] || 0)}</span>`).join(', ') : `<span class="${MUTED}">none valued</span>`}</div></div>`;
       const myBadge = r => (isTP ? (synced && r.mine.length ? `<span class="ml-1 px-1 rounded bg-blue-600 text-white text-[9px] font-bold" title="Your ${isK ? 'kicker' : 'D/ST'}">MY</span>` : synced && r.avail ? '<span class="ml-1 px-1 rounded bg-emerald-600 text-white text-[9px] font-bold" title="Not on any roster in this league">FA</span>' : '')
@@ -11755,7 +11756,7 @@
             </button>
             ${myNames(r) ? `<div class="mt-0.5 pl-8 text-[11px] leading-snug">${myNames(r)}</div>` : ''}
             ${NLON() ? (r.cells.length <= 4 ? `<div class="mt-1.5 grid gap-1" style="grid-template-columns:repeat(${r.cells.length},minmax(0,1fr))">` : '<div class="mt-1.5 flex gap-1 overflow-x-auto">') : '<div class="mt-1.5 flex flex-wrap gap-1">'}${r.cells.map(c => `<div class="${NLON() ? (r.cells.length <= 4 ? 'px-1 py-1' : 'shrink-0 min-w-[3.5rem] px-1 py-1') : 'min-w-[3rem] px-1 py-0.5'} rounded text-center" title="${esc(tipX(c))}"${heatCell(c)}><div class="text-[8px] ${MUTED}">Wk ${c.w}</div>${cellHtml(c)}</div>`).join('')}</div>
-            ${SF.open === r.tm && synced ? detail(r) : ''}</div>`).join('')}</div>
+            ${SF.open === r.tm && (synced || isDst) ? detail(r) : ''}</div>`).join('')}</div>
           ${!SF.mine && list.length > show.length ? `<button type="button" data-sfall="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${list.length}</button>` : ''}`;
       } else {
         const sticky = 'sticky z-10 bg-white dark:bg-[#171b21]';
@@ -11765,7 +11766,7 @@
             <td class="${sticky} left-0 px-2 py-1"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}${myNames(r) ? `<div class="text-[11px] max-w-[13rem] leading-snug">${myNames(r)}</div>` : ''}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>
             <td class="${sticky} left-[7.5rem] px-1.5 text-right tabular-nums font-bold">${r.rank ?? '—'}</td>
             <td class="${sticky} left-[10rem] px-1.5 text-right tabular-nums font-bold ${isTP ? '' : 'border-r border-[#e3e6eb] dark:border-[#2a3039]'}"><span class="px-1 rounded"${r.n ? ` data-heat${heatStyle(byLine && r.edge != null ? edgeT(r.edge) : avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span>${edgeTxt(r) ? `<div class="text-[9px] font-normal ${MUTED}" title="${esc(edgeTip(r))}">${edgeTxt(r)}</div>` : ''}</td>${isTP ? `<td class="${sticky} left-[13.5rem] px-1.5 text-right tabular-nums font-extrabold border-r border-[#e3e6eb] dark:border-[#2a3039]" title="${r.pg != null ? `${r.tm} ${isK ? 'K' : 'D/ST'} scores ${r.pg.toFixed(1)} a game (${formTxt}, pulled toward average)` : ''}">${r.proj != null ? r.proj.toFixed(1) : '—'}</td>` : ''}
-            ${r.cells.map(c => `<td class="px-1 py-1 text-center" title="${esc(tipX(c))}"${heatCell(c)}>${cellHtml(c)}</td>`).join('')}</tr>${SF.open === r.tm && synced ? `<tr><td colspan="${(isTP ? 4 : 3) + hi - lo + 1}" class="px-2 pb-2"><div class="sticky left-2 max-w-[24rem]">${detail(r)}</div></td></tr>` : ''}`).join('')}</tbody></table></div>`;
+            ${r.cells.map(c => `<td class="px-1 py-1 text-center" title="${esc(tipX(c))}"${heatCell(c)}>${cellHtml(c)}</td>`).join('')}</tr>${SF.open === r.tm && (synced || isDst) ? `<tr><td colspan="${(isTP ? 4 : 3) + hi - lo + 1}" class="px-2 pb-2"><div class="sticky left-2 max-w-[24rem]">${detail(r)}</div></td></tr>` : ''}`).join('')}</tbody></table></div>`;
       }
       pane.innerHTML = controls + (!list.length && (SF.mine || SF.avail) ? `<div class="p-3 text-xs ${MUTED}">${isTP ? (SF.mine ? `You don't roster a ${isK ? 'kicker' : 'D/ST'}.` : `No available ${isK ? 'kicker' : 'D/ST'}.`) : `You don't roster a ${pos} on an NFL team.`}</div>` : body);
     }
@@ -12402,6 +12403,24 @@
     function projRangeBtn(r, big) {
       const on = PROJ.open.has(String(r.sid));
       return `<button type="button" data-projrange="${esc(String(r.sid))}" aria-expanded="${on}" aria-label="${on ? 'Hide' : 'Show'} ${esc(r.nm)}'s range" title="Floor, median and ceiling" class="${big ? 'min-h-[44px] min-w-[28px] ' : 'mr-1 '}text-[10px] ${MUTED} cursor-pointer hover:text-blue-700 dark:hover:text-blue-300">${on ? '▾' : '▸'}</button>`;
+    }
+    // (Dec 18) D/ST range on Schedule Edge: the next game's projection + sqrt(projection + 1) x the scaled band's z
+    // (ranges.py, proj.json r_info.kdst.DST; fit on 1999-2025). Standard DEF scoring only; no floor (a D/ST can score
+    // below 0). Same look as the Projections drawer.
+    const PROJ_SC_DEF = /^(pts_allow|yds_allow|def_|sack|int$|fum_rec|ff$|safe$|blk_kick)/;
+    function dstRangeHtml(c, dsc) {
+      const d = PROJ.doc || {}, k = d.r_info && d.r_info.kdst && d.r_info.kdst.DST, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+      const badge = `<div class="flex flex-wrap gap-1.5 text-[10px] ${MUTED}"><span class="px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540]">Built ${esc(projStamp(d.built) || '—')}</span></div>`;
+      const box = inner => `<div class="mt-1.5 rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] p-2 space-y-1.5" data-dstrange>${inner}${badge}</div>`;
+      const msg = t => box(`<div class="text-[11px] ${MUTED}">${t}</div>`);
+      if (!c || c.pj == null) return msg('No projected game in this window, so there\'s no range.');
+      if (!k || !Array.isArray(k.q)) { if (!PROJ.doc) projLoad(); return msg(PROJ.doc ? 'No D/ST range in this week\'s build.' : 'Loading the range…'); }
+      if (!projScSame(dsc && dsc.sc, DEF_STD_SC, PROJ_SC_DEF)) return msg('D/ST ranges are built in standard DEF scoring; this league scores D/STs differently, so they\'re hidden here.');
+      const v = c.pj, q = k.q.map(z => v + Math.sqrt(Math.max(v, 0) + 1) * z);
+      const tile = (lab, x, cap) => `<div class="rounded-md bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] px-2 py-1 text-center"><div class="text-[10px] font-bold uppercase tracking-wider ${MUTED}">${lab}</div><div class="text-sm font-extrabold tabular-nums">${f1(x)}</div><div class="text-[10px] ${MUTED}">${cap}</div></div>`;
+      return box(`<div class="text-[11px] font-bold">Week ${esc(c.w)} ${c.away ? '@' : 'vs'} ${esc(c.opp)}</div>
+        <div class="grid grid-cols-3 gap-1.5">${tile('Floor · P20', q[0], '1 in 5 games below')}${tile('Median · P50', q[1], 'the middle game')}${tile('Ceiling · P80', q[2], '1 in 5 games above')}</div>
+        <div class="text-[11px] ${MUTED}">Proj ${f1(v)} is the average game${q[1] < v ? ', so it sits above the median: a few big games pull the average up' : ''}. Standard DEF scoring; scaled band from ${esc((k.seasons || []).join('–'))} (${esc(k.rows)} team-games).</div>`);
     }
     function projRangeHtml(r, sc, ksc, isKP) {
       const d = PROJ.doc || {}, info = d.r_info || {}, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
