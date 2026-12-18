@@ -726,3 +726,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   BUF / CIN at 16); (2) the change only matters when a finished team-season is missing games in the stats file.
 - Gemini (Dec 18) passed 99bd2f0 / d75cd06 with one catch: the card's "Shown as 90%+" note read `wr && odds >= 90`, and
   `wr` includes QBs. Now `si.kind === 'wr'`; check_jan_staged adds the case (43/43; fails on 99bd2f0).
+
+### Log — R5 / R7 / R8 Streamers lab (Dec 18, `swarm/dec-updates`, not pushed; plan 1d433e0 filed first)
+- `scripts/backtests/r5_r7_r8/{PLAN.md, r5_r7_r8.py, r5_r7_r8_out.txt}`: 2022-2025, Weeks 3-18, the live blend
+  (archived Sleeper + today's walk-forward ours); 21,141 candidates, 4,736 listed; band usable 32.8% (Dec 10: 33.3%).
+- R5 report: ends at a drop except WR's bottom (28 / 27%). R8: all thresholds stay (closest: total top 6, +1.5, not clear).
+  R7: QB / RB / TE hold; the filed rule says WR 7 -> 9 on a gap of 1.3 SE, so held for the owner. No live number changed.
+- Checks: fixture asserts (blend fallback); non-degenerate variants (i10 at 4 printed as failed: changes no one);
+  Questionable starters who played (429) left out of R7's graded set.
+- Where I'd look hardest for my own error: (1) ours is today's recipe, not Dec 10's file; (2) Sleeper's archive knew
+  Sunday's inactives; (3) R7's depth comes from projections; (4) R7's rule as filed has no noise check.

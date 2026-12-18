@@ -53,3 +53,12 @@ end isn't at a drop). The owner decides; nothing changes on its own.
 
 ## If anything changes
 The number, its comment in build_streamers.py and its NUMBERS row change in one commit, with this lab as the source.
+
+## After the run (Dec 18; r5_r7_r8_out.txt)
+- Replication: the live band's usable rate is 32.8% here vs Dec 10's 33.3%.
+- R5 (report): the bottom end of each band sits at a drop except WR (28% inside, 27% just below). No change.
+- R8: every live threshold stays. i10's 4-carry neighbour changes no listed RB (the top-15 cut binds), printed as a
+  failed variant rather than a pass.
+- R7: QB / RB / TE hold. The filed rule moves WR's floor 7 -> 9 (23.1% on 91 vs a 28.9% bar), but the rule as written
+  has no noise check and that gap is 1.3 standard errors. Not changed: the owner decides, and a rerun of this rule should
+  add a range (a slice moves only if its usable rate is below the bar by a range clear of it).
