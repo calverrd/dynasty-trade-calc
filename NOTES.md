@@ -488,6 +488,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     +0.053; brief 41's 5 seasons had a range through zero), and its badges hold up (Window closing teams fell 83% of the
     time against 51% for unlabelled teams at the same rank). Single players: still no better than plain PPG (-0.007).
     January: re-grade with base 2025 only; no new curve.
+  - (Dec 18) D/ST lab, Subvertadown's ideas (scripts/backtests/dst_lab/, plan filed first; 4,544 scored team-games
+    2017-2026, walk-forward, against a refit of the live projection, k = 4): opposing starting QB's sack / INT rates
+    +0.0052, opponent-adjusted offense (SOS ridge) +0.0060, pace -0.0027 (range crosses 0, 5 of 10 seasons), weather
+    as played +0.0018 (an upper bound): none passes. The live D/ST projection (MAE 4.646) stays.
   - (Dec 18, owner) For the January merge: the prediction log's tag rows add rdv and RDV_MED (J5 schema). J16: P6-P7 need
     Sleeper's head-to-head games (Actions only) and P4-P5 wait for the B2S switch; J19 needs its Step 0 inputs rebuilt
     (scripts/backtests/JANUARY_RUNBOOK.md, "Not runnable from this workspace").

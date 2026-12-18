@@ -1,0 +1,13 @@
+# D/ST lab (PLAN.md), run 2026-12-18 20:05Z (shadow)
+rows: 4992 D/ST team-games 2016-2026 (Weeks 3+); scored 2017-2026: 4544
+join checks: opposing starting QB found 100.0%; play-by-play game found for 100.0% (pace off the league value)
+MAE: base (live) 4.6460, control (refit) 4.6681; Spearman base 0.2881
+QB       MAE vs control +0.0052 [-0.0075, +0.0176] (90%, k = 4), better in 3 of 10 seasons, Spearman +0.0006 -> no; weights (fit through 2025) base +0.800, qb_sk +2.768, qb_it +39.189
+SOS      MAE vs control +0.0060 [-0.0034, +0.0152] (90%, k = 4), better in 3 of 10 seasons, Spearman -0.0048 -> no; weights (fit through 2025) base +0.808, sos +0.069
+Pace     MAE vs control -0.0027 [-0.0085, +0.0030] (90%, k = 4), better in 5 of 10 seasons, Spearman +0.0004 -> no; weights (fit through 2025) base +0.848, pace +0.073
+Weather  MAE vs control +0.0018 [-0.0060, +0.0100] (90%, k = 4), better in 5 of 10 seasons, Spearman -0.0013 -> no; weights (fit through 2025) base +0.825, wind +0.023, wet +0.214
+
+## Where I'd look hardest for my own error
+- Weather is the game as played (pbp), not a forecast: an upper bound.
+- The QB family uses the game's actual starter; a surprise start (announced late) would not be known for every game.
+- SOS fits on this season's earlier games only; early weeks have little to fit (0 before enough games).
