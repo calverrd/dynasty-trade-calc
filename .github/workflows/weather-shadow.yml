@@ -1,0 +1,68 @@
+name: Weather shadow (dry run)
+
+# Shadow-only dry run of the post-Week 18 bundle's WR rain adjustment (scripts/proj/weather.py, NUMBERS N131-N133).
+# Builds this branch's projection into a temp folder (never data/proj.json, never main) with PROJ_WEATHER_LOG set, so
+# the only file written in the repo is data/weatherlog/<season>-w<week>.json: each game's Open-Meteo forecast and roof
+# tags, and every WR's projection before and after the rain term. Nothing reads that folder; the adjustment is not
+# applied (PROJ_WEATHER_WR is not set). Manual only. GitHub dispatches a workflow only from a file on the default branch.
+# Runtime check (CLAUDE.md rule 4): one builder run (about 2 minutes locally from a warm cache, more on a cold one) and
+# at most 16 Open-Meteo calls (one per outdoor game; free, no key), inside the 30-minute timeout.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weather-shadow
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: swarm/dec-updates
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install pandas numpy scikit-learn
+
+      - uses: actions/cache@v4
+        with:
+          path: proj_raw
+          key: proj-raw-${{ github.run_id }}
+          restore-keys: proj-raw-
+
+      - name: Unit tests (no network)
+        run: python -m unittest discover -s tests/proj -p "test_weather.py"
+
+      # the build goes to a temp folder; the copy of data/proj.json lets it keep teams already under way, as live does
+      - name: Shadow build (data/weatherlog only)
+        env:
+          PROJ_WEATHER_LOG: data/weatherlog
+        run: |
+          cp data/proj.json "$RUNNER_TEMP/proj.json"
+          python scripts/proj/build_proj.py proj_raw "$RUNNER_TEMP/proj.json"
+
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/weatherlog
+          if git diff --cached --quiet; then
+            echo "No changes."
+          else
+            git commit -m "Weather shadow dry run ($(date -u +'%F %H:%M') UTC)"
+            for i in 1 2 3; do
+              if git pull --rebase -X theirs origin swarm/dec-updates && git push origin HEAD:swarm/dec-updates; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi
