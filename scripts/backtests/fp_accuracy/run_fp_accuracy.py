@@ -103,8 +103,7 @@ shutil.rmtree(tmp, ignore_errors=True)
 KD = pd.DataFrame(kd).merge(F[F.pos.isin(["K", "DST"])][["season", "week", "pos", "team", "ecr"]], on=["season", "week", "pos", "team"], how="inner")
 KD["blend"] = np.nan
 say(f"K / D/ST: {len(KD)} team-weeks ranked by FantasyPros with ours() and an actual score: " + ", ".join(
-    f"{p} {g.season.min()}-{g.season.max()} ({len(g)})" for p, g in KD.groupby("pos")) + " (data/stats has defense rows for 1999-2015 "
-    "and 2026 only, so D/ST is scored on 2026)")
+    f"{p} {g.season.min()}-{g.season.max()} ({len(g)})" for p, g in KD.groupby("pos")))
 
 # ---------------------------------------------------------------- slot averages: every player at the position, 3 seasons before
 hist = []
@@ -191,7 +190,7 @@ say(f"\nTable B population: QB-TE rows with Sleeper's archived projection (the p
 levels(WB, ["blend", "ours", "fp"], "Table B, the blend (what the page shows) vs ours vs FantasyPros, 2022-2025")
 report(WB, "blend", "fp", "Table B")
 say("\nNotes: K / D/ST have no blend (the page shows ours()). FantasyPros ranks, it doesn't project points here, so there's no MAE. "
-    "Rows are the players FantasyPros ranked, so a player only we liked doesn't count for or against us. D/ST: 2026 only, "
-    "and no gap (no D/ST results for 2016-2025 in data/stats, so no slot history).")
+    "Rows are the players FantasyPros ranked, so a player only we liked doesn't count for or against us. D/ST results for "
+    "2016-2025 were added to data/stats on Dec 18 (scripts/backfill_def.py, build_stats.py's own build_def).")
 open(os.path.join(OUT, "fp_accuracy_out.txt"), "w").write("\n".join(lines) + "\n")
 WA.to_csv(os.path.join(OUT, "fp_accuracy_weeks_A.csv"), index=False); WB.to_csv(os.path.join(OUT, "fp_accuracy_weeks_B.csv"), index=False)
