@@ -11561,7 +11561,7 @@
           (DEPTH.teams[tm] || DEPTH.teams[{ LAR: 'LA' }[tm]]).filter(x => x.o < 99 && !/^(IR|PUP|NFI|Sus)/i.test(x.inj || '')).sort((a, b) => a.o - b.o).forEach(x => {
             const pid = x.sid ? SLEEPER_TO_PID.get(String(x.sid)) : undefined;
             const ok = pid != null && P[pid];   // RBs outside the value pool still count (shown without a player card)
-            if (pick.length < 2 && !pick.some(q => (ok ? q.pid === pid : q.name === x.n))) pick.push({ pid: ok ? pid : null, name: x.n, inj: x.inj || '' });
+            if (pick.length < 2 && !pick.some(q => (ok ? q.pid === pid : q.name === x.n))) pick.push({ pid: ok ? pid : null, sid: x.sid ? String(x.sid) : null, name: x.n, inj: x.inj || '' });
           });
         }
         const dcRows = pos === 'QB' && DC.data && DC.data.teams ? (DC.data.teams[tm] || DC.data.teams[{ LA: 'LAR', LAR: 'LA' }[tm]]) : null;
@@ -11569,7 +11569,7 @@
           dcRows.filter(x => x.slot === 'QB' && x.o < 99 && !/^(IR|PUP|NFI|Sus)/i.test(x.inj || '')).sort((a, b) => a.o - b.o).slice(0, 1).forEach(x => {
             const pid = x.sid ? SLEEPER_TO_PID.get(String(x.sid)) : undefined;
             const ok = pid != null && P[pid];   // a starter outside the value pool still shows (without a player card)
-            pick.push({ pid: ok ? pid : null, name: x.n, inj: x.inj || '' });
+            pick.push({ pid: ok ? pid : null, sid: x.sid ? String(x.sid) : null, name: x.n, inj: x.inj || '' });
           });
         }
         if (pick.length < SF_CREW_N[pos]) {
@@ -11737,6 +11737,24 @@
         const extra = synced ? r.mine.filter(p => !c.some(q => q.pid === p.id)).map(p => one(p.id)) : [];
         return parts.concat(extra.length ? [`<span class="${MUTED}">+ yours:</span> ${extra.join(', ')}`] : []).join(', ');
       };
+      // (Dec 18; owner: "in the schedule edge section you have to click on a player to see who owns them") a Roster column:
+      // each listed player on his own line with the fantasy team that rosters him (FA in green, yours in blue), as on
+      // Projections. Only in a synced league (D/ST / K: only where the league starts one). Starters outside the value pool
+      // use their Sleeper id; none at all reads "—".
+      const showRoster = synced, RW = showRoster ? 9 : 0;   // rem: Team 7.5 -> 9.5 plus Roster 7
+      const ownCls = o => (o === ME ? 'font-bold text-blue-700 dark:text-blue-300' : o ? 'text-[#374151] dark:text-[#cbd5e1]' : 'font-semibold text-emerald-700 dark:text-emerald-300');
+      const ownHtml = (o, known) => (!known ? `<span class="${MUTED}">—</span>` : `<span class="${ownCls(o)}">${o ? esc((T[o] && T[o].n) || o) : 'FA'}</span>`);
+      const rosterOf = r => {
+        if (isDst) return [{ nm: `<span class="${ownCls(r.own)}">${r.tm} D/ST</span>`, own: ownHtml(r.own, true) }];
+        if (isK) return (r.ks || []).map(k => { const o = SID_OWNER[k.sid] ?? null; return { nm: `<span class="${ownCls(o)}">${esc(k.name)}</span>`, own: ownHtml(o, true) }; });
+        const c = crew[r.tm] || [], inj = q => (q.inj ? ` <span class="text-[9px] font-bold text-rose-600 dark:text-rose-300">${esc(String(q.inj).slice(0, 4))}</span>` : '');
+        const cuff = q => (q.cuff ? `<span class="${MUTED} font-normal">cuff </span>` : '');
+        const line = (q, pre) => { if (q.pid == null) { const o = q.sid ? (SID_OWNER[q.sid] ?? null) : null;
+            return { nm: `<span class="${q.sid ? ownCls(o) : 'text-[#374151] dark:text-[#cbd5e1]'}" title="${esc(q.name)}">${pre || ''}${cuff(q)}${esc(q.name)}</span>${inj(q)}`, own: ownHtml(o, !!q.sid) }; }
+          const o = OWN[q.pid] ?? null;
+          return { nm: `<button type="button" data-player="${q.pid}" class="hover:underline cursor-pointer ${ownCls(o)}" title="${esc(P[q.pid].name)}">${pre || ''}${cuff(q)}${esc(P[q.pid].name)}</button>${inj(q)}`, own: ownHtml(o, true) }; };
+        return c.map(q => line(q)).concat(r.mine.filter(p => !c.some(q => q.pid === p.id)).map(p => line({ pid: p.id }, `<span class="${MUTED} font-normal">yours: </span>`)));
+      };
       const lnWeeks = isTP && LX ? Array.from({ length: hi - lo + 1 }, (_, i) => lo + i).filter(w => rows.some(r => r.cells.some(c => c.w === w && c.ln && c.ln.src === 'line'))) : [];
       const lnNote = !isTP ? '' : !LX ? 'Betting lines are loading.' : lnWeeks.length ? `Week${lnWeeks.length > 1 ? 's' : ''} ${lnWeeks.length > 1 ? lnWeeks[0] + '–' + lnWeeks[lnWeeks.length - 1] : lnWeeks[0]} use${lnWeeks.length > 1 ? '' : 's'} posted lines; later weeks (~) use team ratings built from each team's recent lines.` : 'No lines posted for these weeks yet (~): team ratings built from each team\'s recent lines stand in.';
       const controls = `<div class="flex flex-wrap items-center gap-2 text-xs">
@@ -11761,19 +11779,20 @@
               <span class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</span>
               ${byProj && r.proj != null ? `<span class="ml-auto text-[10px] ${MUTED}">matchup ${r.n ? valTxt(r.avg) : '—'}</span><span class="px-1.5 rounded text-xs font-bold tabular-nums bg-blue-600 text-white" title="Projected ${isK ? 'kicker' : 'D/ST'} points, Weeks ${lo}–${hi}">${r.proj.toFixed(1)}</span>` : `${edgeTxt(r) ? `<span class="ml-auto text-[10px] tabular-nums ${MUTED}" title="${esc(edgeTip(r))}">${edgeTxt(r)}</span>` : ''}<span class="${edgeTxt(r) ? '' : 'ml-auto '}px-1.5 rounded text-xs font-bold tabular-nums"${r.n ? ` data-heat${heatStyle(byLine && r.edge != null ? edgeT(r.edge) : avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span>`}
             </button>
-            ${myNames(r) ? `<div class="mt-0.5 pl-8 text-[11px] leading-snug">${myNames(r)}</div>` : ''}
+            ${showRoster ? `<div class="mt-0.5 pl-8 text-[11px] leading-snug space-y-0.5">${rosterOf(r).map(x => `<div class="flex items-baseline justify-between gap-2 min-w-0"><span class="truncate min-w-0">${x.nm}</span><span class="shrink-0 max-w-[45%] truncate text-right">${x.own}</span></div>`).join('')}</div>` : myNames(r) ? `<div class="mt-0.5 pl-8 text-[11px] leading-snug">${myNames(r)}</div>` : ''}
             ${NLON() ? (r.cells.length <= 4 ? `<div class="mt-1.5 grid gap-1" style="grid-template-columns:repeat(${r.cells.length},minmax(0,1fr))">` : '<div class="mt-1.5 flex gap-1 overflow-x-auto">') : '<div class="mt-1.5 flex flex-wrap gap-1">'}${r.cells.map(c => `<div class="${NLON() ? (r.cells.length <= 4 ? 'px-1 py-1' : 'shrink-0 min-w-[3.5rem] px-1 py-1') : 'min-w-[3rem] px-1 py-0.5'} rounded text-center" title="${esc(tipX(c))}"${heatCell(c)}><div class="text-[8px] ${MUTED}">Wk ${c.w}</div>${cellHtml(c)}</div>`).join('')}</div>
             ${SF.open === r.tm && (synced || isDst) ? detail(r) : ''}</div>`).join('')}</div>
           ${!SF.mine && list.length > show.length ? `<button type="button" data-sfall="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${list.length}</button>` : ''}`;
       } else {
         const sticky = 'sticky z-10 bg-white dark:bg-[#171b21]';
         body = `<div class="overflow-x-auto rounded-lg border border-[#e3e6eb] dark:border-[#2a3039]"><table class="text-xs border-collapse">
-          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="${sticky} left-0 text-left px-2 py-1.5 min-w-[7.5rem]">Team</th><th class="${sticky} left-[7.5rem] px-1.5 text-right w-10">Rank</th><th class="${sticky} left-[10rem] px-1.5 text-right w-14 ${isTP ? '' : 'border-r border-[#e3e6eb] dark:border-[#2a3039]'}" title="${isTP ? 'Matchup: average opponent rating' : 'Average opponent rating; under it, expected points a game for the team\'s whole position group vs its own average'}">${isTP ? 'Matchup' : 'Avg'}</th>${isTP ? `<th class="${sticky} left-[13.5rem] px-1.5 text-right w-14 border-r border-[#e3e6eb] dark:border-[#2a3039]" title="Projected ${isK ? 'kicker' : 'D/ST'} points over the window (betting lines + own pace)">Proj</th>` : ''}${Array.from({ length: hi - lo + 1 }, (_, i) => `<th class="px-1 text-center min-w-[3.5rem]">Wk ${lo + i}</th>`).join('')}</tr></thead>
+          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="${sticky} left-0 text-left px-2 py-1.5 ${showRoster ? 'w-[9.5rem] min-w-[9.5rem] max-w-[9.5rem]' : 'min-w-[7.5rem]'}">Team</th>${showRoster ? `<th class="${sticky} text-left px-1.5 py-1.5 w-[7rem] min-w-[7rem] max-w-[7rem]" style="left:9.5rem" title="The fantasy team that rosters each player (FA = free agent)">Roster</th>` : ''}<th class="${sticky} px-1.5 text-right w-10" style="left:${7.5 + RW}rem">Rank</th><th class="${sticky} px-1.5 text-right w-14 ${isTP ? '' : 'border-r border-[#e3e6eb] dark:border-[#2a3039]'}" style="left:${10 + RW}rem" title="${isTP ? 'Matchup: average opponent rating' : 'Average opponent rating; under it, expected points a game for the team\'s whole position group vs its own average'}">${isTP ? 'Matchup' : 'Avg'}</th>${isTP ? `<th class="${sticky} px-1.5 text-right w-14 border-r border-[#e3e6eb] dark:border-[#2a3039]" style="left:${13.5 + RW}rem" title="Projected ${isK ? 'kicker' : 'D/ST'} points over the window (betting lines + own pace)">Proj</th>` : ''}${Array.from({ length: hi - lo + 1 }, (_, i) => `<th class="px-1 text-center min-w-[3.5rem]">Wk ${lo + i}</th>`).join('')}</tr></thead>
           <tbody>${list.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]">
-            <td class="${sticky} left-0 px-2 py-1"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}${myNames(r) ? `<div class="text-[11px] max-w-[13rem] leading-snug">${myNames(r)}</div>` : ''}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>
-            <td class="${sticky} left-[7.5rem] px-1.5 text-right tabular-nums font-bold">${r.rank ?? '—'}</td>
-            <td class="${sticky} left-[10rem] px-1.5 text-right tabular-nums font-bold ${isTP ? '' : 'border-r border-[#e3e6eb] dark:border-[#2a3039]'}"><span class="px-1 rounded"${r.n ? ` data-heat${heatStyle(byLine && r.edge != null ? edgeT(r.edge) : avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span>${edgeTxt(r) ? `<div class="text-[9px] font-normal ${MUTED}" title="${esc(edgeTip(r))}">${edgeTxt(r)}</div>` : ''}</td>${isTP ? `<td class="${sticky} left-[13.5rem] px-1.5 text-right tabular-nums font-extrabold border-r border-[#e3e6eb] dark:border-[#2a3039]" title="${r.pg != null ? `${r.tm} ${isK ? 'K' : 'D/ST'} scores ${r.pg.toFixed(1)} a game (${formTxt}, pulled toward average)` : ''}">${r.proj != null ? r.proj.toFixed(1) : '—'}</td>` : ''}
-            ${r.cells.map(c => `<td class="px-1 py-1 text-center" title="${esc(tipX(c))}"${heatCell(c)}>${cellHtml(c)}</td>`).join('')}</tr>${SF.open === r.tm && (synced || isDst) ? `<tr><td colspan="${(isTP ? 4 : 3) + hi - lo + 1}" class="px-2 pb-2"><div class="sticky left-2 max-w-[24rem]">${detail(r)}</div></td></tr>` : ''}`).join('')}</tbody></table></div>`;
+            ${showRoster ? `<td class="${sticky} left-0 px-2 py-1 align-top w-[9.5rem] min-w-[9.5rem] max-w-[9.5rem]"><div class="h-5 flex items-center"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}</div>${isDst ? '' : rosterOf(r).map(x => `<div class="h-[18px] leading-[18px] text-[11px] truncate">${x.nm}</div>`).join('')}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>
+            <td class="${sticky} px-1.5 py-1 align-top w-[7rem] min-w-[7rem] max-w-[7rem]" style="left:9.5rem">${isDst ? `<div class="h-5 flex items-center text-[11px] truncate">${rosterOf(r)[0].own}</div>` : `<div class="h-5"></div>${rosterOf(r).map(x => `<div class="h-[18px] leading-[18px] text-[11px] truncate">${x.own}</div>`).join('')}`}</td>` : `<td class="${sticky} left-0 px-2 py-1"><button type="button" data-sfteam="${r.tm}" class="font-extrabold cursor-pointer hover:underline">${r.tm}</button>${myBadge(r)}${myNames(r) ? `<div class="text-[11px] max-w-[13rem] leading-snug">${myNames(r)}</div>` : ''}<div class="text-[10px] ${MUTED}">${r.bye ? `Wk ${r.bye} bye` : ''}</div></td>`}
+            <td class="${sticky} px-1.5 text-right tabular-nums font-bold" style="left:${7.5 + RW}rem">${r.rank ?? '—'}</td>
+            <td style="left:${10 + RW}rem" class="${sticky} px-1.5 text-right tabular-nums font-bold ${isTP ? '' : 'border-r border-[#e3e6eb] dark:border-[#2a3039]'}"><span class="px-1 rounded"${r.n ? ` data-heat${heatStyle(byLine && r.edge != null ? edgeT(r.edge) : avgT(r.avg))}` : ''}>${r.n ? valTxt(r.avg) : 'BYE'}</span>${edgeTxt(r) ? `<div class="text-[9px] font-normal ${MUTED}" title="${esc(edgeTip(r))}">${edgeTxt(r)}</div>` : ''}</td>${isTP ? `<td style="left:${13.5 + RW}rem" class="${sticky} px-1.5 text-right tabular-nums font-extrabold border-r border-[#e3e6eb] dark:border-[#2a3039]" title="${r.pg != null ? `${r.tm} ${isK ? 'K' : 'D/ST'} scores ${r.pg.toFixed(1)} a game (${formTxt}, pulled toward average)` : ''}">${r.proj != null ? r.proj.toFixed(1) : '—'}</td>` : ''}
+            ${r.cells.map(c => `<td class="px-1 py-1 text-center" title="${esc(tipX(c))}"${heatCell(c)}>${cellHtml(c)}</td>`).join('')}</tr>${SF.open === r.tm && (synced || isDst) ? `<tr><td colspan="${(isTP ? 4 : 3) + (showRoster ? 1 : 0) + hi - lo + 1}" class="px-2 pb-2"><div class="sticky left-2 max-w-[24rem]">${detail(r)}</div></td></tr>` : ''}`).join('')}</tbody></table></div>`;
       }
       pane.innerHTML = controls + (!list.length && (SF.mine || SF.avail) ? `<div class="p-3 text-xs ${MUTED}">${isTP ? (SF.mine ? `You don't roster a ${isK ? 'kicker' : 'D/ST'}.` : `No available ${isK ? 'kicker' : 'D/ST'}.`) : `You don't roster a ${pos} on an NFL team.`}</div>` : body);
     }

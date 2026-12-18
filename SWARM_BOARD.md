@@ -638,3 +638,17 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   passes without CSS; the 2-row layout was checked by screenshot with Tailwind v4's browser build, not the v3 CDN the site
   loads; (2) Slp is blank for D/ST (Sleeper's DEF projections aren't fetched), so Proj = Ours by construction; (3) the
   league's own DEF keys come from `lg.defSc`, which only a fresh sync fills.
+
+### Log — Schedule Edge Roster column (Dec 18, `swarm/dec-updates`, not pushed)
+- Owner: "in the schedule edge section you have to click on a player to see who owns them ... add a roster column".
+  `index.html` renderStream: in a synced league (D/ST / K: where the league starts one) each listed player gets his own
+  line under the team and a Roster column beside it naming the fantasy team (yours in blue, FA in green, "—" for a starter
+  with no id match). `sfCrew` keeps the Sleeper id of starters outside the value pool so their roster shows too. Desktop:
+  Team | Roster | Rank | Avg/Matchup | (Proj), sticky offsets shifted by 9rem; phone cards: name left, team right.
+  With no synced league the page is as before. The click-to-open team drawer and player cards are unchanged.
+- Tests: new `tests/site/check_se_roster.mjs` 58/58 offline with a Tailwind browser build (46/46 with the layout checks
+  skipped); on the page before the change 36 of 58 fail. Added to site-checks.yml (Tailwind live there).
+  check_kdst 48/48 offline, check_proj_ranges 72/72, check_syntax clean.
+- Where I'd look hardest for my own error: (1) the alignment checks used Tailwind v4's browser build; Actions uses the
+  site's v3 CDN; (2) names now truncate at 9.5rem (full name in the tooltip); (3) the expected owners come from OWN /
+  SID_OWNER, the same maps the page reads, so a wrong map would pass here.
