@@ -22,9 +22,9 @@ can and can't show.
   classes isn't fit; the page shows "under X%" for it, X = the next lower fitted rung's probability (a bound, not a
   number). On 2011-2023 that leaves out WR 18+ and 20+, RB 20+, and TE 12+ and up (preview counts: WR 18+ 9, 20+ 3;
   RB 20+ 7; TE 12+ 14, 14+ 6, 16+ 2, 18+ 1).
-- **Open for the owner before January (not decided here):** the tier rung is 14+ B2S at all three positions, but TE has
-  6 players at 14+ in 13 classes, too few to fit. Options: TE tiers on 10+ (28 hits), on 12+ if the 2024 class lifts it
-  to 15 hits, or keep today's TE tiers until more classes settle. Gemini's audit sees this before the run.
+- **TE's tier rung (owner, Dec 18, decided before the run):** 12+ B2S (1.5 PPR) if the settled classes 2011-2024 hold
+  15 or more TEs at 12+ (14 through 2023); if they hold 14 or fewer, TE keeps today's tiers and only the fitted rungs
+  ship. WR and RB stay on 14+. The 12+ rung is then fitted like the others (it clears the 15-hit floor by definition).
 
 ## Window and runs (rule 5)
 Settled classes 2011-2024 (lcs = 2026, set explicitly as p04_years13/PLAN.md step 2). Each class scored by fits that
@@ -38,7 +38,7 @@ never saw it (leave one class out); walk-forward from 2015 (fits on earlier clas
    the bar because the preview never ran this comparison, so it is a real test even on 2011-2023.
 3. **Walk-forward from 2015:** rule 2 holds (the mean difference below 0).
 4. **The 2024 class, fresh:** its ranked probability score not worse than draft capital alone's on the same 2024 players
-   and its 14+ (TE: the owner's tier rung) said vs did reported. Too small for a range; a loss here sends it to the owner
+   and its tier rung (WR / RB 14+, TE 12+) said vs did reported. Too small for a range; a loss here sends it to the owner
    rather than failing it outright.
 5. **Reported, no rule:** AUC at the tier rung beside today's headline odds on their own any-season target (as the parent
    plan's rule 3; a drop over 0.02 goes to the owner), and the tier counts under today's cuts on the new probability.

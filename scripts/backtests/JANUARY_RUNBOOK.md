@@ -22,7 +22,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 13 | J14 signal-log audit (Jan 11) | `python3 -I scripts/backtests/j14_signals/audit.py . OUT --stats RAW/stats_2026.csv --ids RAW/db_playerids.csv` | NOTES J14; 50% fallback beside the 35% grade |
 | 14 | QB start / sit words | `jan_prework/startsit_words.py` on 2026 pairs with `QB=11.2` | R59: 2026 is 11.2's first unseen check |
 | 15 | J10 Strong role split, fresh check | `python3 -I scripts/backtests/j10_strong_role/j10.py . OUT --season 2026` | j10_strong_role/PLAN.md: the split holds if 2026's halves keep their order; then set `JAN.j10` true (staged) |
-| 16 | B2S migration (WR / RB / TE) | `python3 -I scripts/backtests/b2s_migration/b2s_dataset.py . RAW --picks RAW/draft_picks.csv --out OUT.csv --lcs 2026`, then the per-mark run (script written from PLAN_permark.md before the run) | b2s_migration/PLAN_permark.md (the single-curve forms in PLAN.md failed the Dec 18 preview); TE's tier rung is the owner's call first |
+| 16 | B2S migration (WR / RB / TE) | `python3 -I scripts/backtests/b2s_migration/b2s_dataset.py . RAW --picks RAW/draft_picks.csv --out OUT.csv --lcs 2026`, then the per-mark run (script written from PLAN_permark.md before the run) | b2s_migration/PLAN_permark.md (the single-curve forms in PLAN.md failed the Dec 18 preview); TE's tier rung: 12+ if 2011-2024 hold 15+ TEs there, else today's TE tiers (owner, Dec 18) |
 
 Each result goes into NUMBERS / NOTES with its window and counts (CLAUDE.md rules 2, 5, 6), and every page change
 goes through Gemini's audit and confirmation pass (rule 7) before it's called done.

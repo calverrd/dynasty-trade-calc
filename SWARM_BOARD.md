@@ -756,3 +756,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Owner (Dec 18): the per-mark monotone model is the January B2S candidate. `b2s_migration/PLAN_permark.md` filed
   (bar: calibration, beats draft capital alone on RPS, walk-forward, the unseen 2024 class not worse; TE's 14+ tier rung
   has 6 hits, so the owner picks TE's tier rung first). Runbook step 16 added.
+- Owner (Dec 18): TE tier rung 12+ B2S if 2011-2024 hold 15+ TEs at 12+, else today's TE tiers (PLAN_permark.md).
