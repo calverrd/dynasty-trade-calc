@@ -674,3 +674,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where I'd look hardest for my own error: (1) as-played wind; (2) wind missing in 2022/2023/2026 dilutes it there;
   (3) the 15 mph line is a rule of thumb picked in the plan, not tuned (good: no search), but it's one of two wind forms
   tested, both inside k = 4; (4) the dome and wind fits are separate, so dome might shrink once wind is in.
+- Gemini (Dec 18) on 7c545fa: one stray `</td></td>` in the Team cell (browsers drop it, so the rendered checks passed).
+  Fixed; check_se_roster adds a page-source check (fails on 7c545fa, passes now; 63/63). 29f2126 still unreviewed.

@@ -41,6 +41,9 @@ const lastW = Math.max(...SCHED.map(g => g.week));
 for (let w = lastW + 1; w <= 18; w++) SCHED.filter(g => g.week === 1).forEach(g => SCHED.push({ ...g, week: w, status: 'pre_game' }));
 
 const { L, body: SL } = buildLeague(ROOT);
+// (Dec 18, Gemini) a stray "</td></td>" was left in the Team cell when the column moved; browsers drop it silently, so
+// the rendered checks below can't see it: check the page source
+ok('page source: no doubled closing cell tags (</td></td>)', !/<\/td>\s*<\/td>/.test(fs.readFileSync(INDEX, 'utf8')));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 async function open(width) {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
