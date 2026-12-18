@@ -17,17 +17,18 @@ Every game is fetched, indoor ones too (cheap, and the lab decides what counts a
 
 usage: python scripts/backtests/proj_weather_lab/fetch_weather.py GAMES_CSV OUT_DIR
 """
-import gzip, json, os, sys, time, urllib.request, urllib.parse, urllib.error
+import gzip, json, os, sys, time, http.client, ssl, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 import pandas as pd
 
 GAMES, OUT = sys.argv[1], sys.argv[2]
+os.makedirs(OUT, exist_ok=True)
 HERE = os.path.dirname(os.path.abspath(__file__))
 S = json.load(open(os.path.join(HERE, "stadiums.json")))
 API = {"realized": "https://archive-api.open-meteo.com/v1/archive", "hforecast": "https://historical-forecast-api.open-meteo.com/v1/forecast",
        "prevrun": "https://previous-runs-api.open-meteo.com/v1/forecast"}
-if os.environ.get("OM_TEST_BASE"): API = {k: os.environ["OM_TEST_BASE"] + "/" + k for k in API}   # tests: a local mock server
+if os.environ.get("OM_TEST_BASE"): API = {k: os.environ["OM_TEST_BASE"] + "/" + k for k in API}   # e.g. http://127.0.0.1:8891   # tests: a local mock server
 BASE = ["rain", "snowfall", "wind_speed_10m", "temperature_2m"]   # 4 variables: the free tier weighs requests by variables and days
 HOURLY = {"realized": BASE, "hforecast": BASE + ["precipitation_probability"],
           "prevrun": [f"{v}_previous_day{d}" for d in (1, 2) for v in BASE]}
@@ -46,23 +47,33 @@ played = g[g.ko_utc < now - timedelta(days=2)]   # the archive lags a few days b
 print(f"{len(g)} regular-season games {min(SEASONS)}-{max(SEASONS)}; {len(played)} at least 2 days old (fetched)")
 
 STREAK = [0]   # consecutive 429s: three in a row = the hour / day quota is spent; the source stops and publishes what it has
-def fetch(src, lat, lon, start, end, tries=4):
+CONN = {}      # (Dec 17, third version) one kept-alive HTTPS connection per host: the second run lost 32 requests to TLS
+               # handshake timeouts (60 s each), opening a new connection for every game
+def _conn(host, fresh=False):
+    if fresh or host not in CONN:
+        try: CONN[host].close()
+        except Exception: pass
+        CONN[host] = (http.client.HTTPConnection(host, timeout=30) if host.startswith("127.") else
+                      http.client.HTTPSConnection(host, timeout=30, context=ssl.create_default_context()))
+    return CONN[host]
+def fetch(src, lat, lon, start, end, tries=5):
     q = urllib.parse.urlencode(dict(latitude=lat, longitude=lon, start_date=start, end_date=end, timezone="GMT",
                                     hourly=",".join(HOURLY[src]), wind_speed_unit="mph", temperature_unit="fahrenheit", precipitation_unit="mm"))
+    u = urllib.parse.urlparse(API[src]); host = u.netloc
     for k in range(tries):
         try:
-            with urllib.request.urlopen(f"{API[src]}?{q}", timeout=60) as r: STREAK[0] = 0; return json.load(r)
-        except urllib.error.HTTPError as e:
-            # 429 = the free tier's minute / hour limit: wait it out (Dec 17: season-long requests counted many times over and
-            # the first run timed out on retries)
-            print(f"  retry {k + 1}: HTTP {e.code}", flush=True)
-            if e.code == 429:
+            c = _conn(host, fresh=k > 0)
+            c.request("GET", f"{u.path}?{q}", headers={"User-Agent": "dynasty-trade-calc weather lab", "Connection": "keep-alive"})
+            r = c.getresponse(); body = r.read()
+            if r.status == 200: STREAK[0] = 0; return json.loads(body)
+            print(f"  retry {k + 1}: HTTP {r.status}", flush=True)
+            if r.status == 429:
                 STREAK[0] += 1
                 if STREAK[0] >= 3: return "quota"
                 time.sleep(65)
-            else: time.sleep(5 * (k + 1))
+            else: time.sleep(3 * (k + 1))
         except Exception as e:
-            print(f"  retry {k + 1}: {e}", flush=True); time.sleep(5 * (k + 1))
+            print(f"  retry {k + 1}: {type(e).__name__}: {e}", flush=True); time.sleep(3 * (k + 1))
     return None
 
 OUTNAME = {"realized": "weather_hist", "hforecast": "weather_hforecast", "prevrun": "weather_prevrun"}
@@ -93,7 +104,8 @@ for src in WHICH:
         start = grp.ko_utc.iloc[0].strftime("%Y-%m-%d"); end = (grp.ko_utc.iloc[0] + timedelta(hours=3, minutes=15)).strftime("%Y-%m-%d")
         d = fetch(src, lat, lon, start, end); calls += 1
         if d == "quota": print(f"[{src}] rate limit hit 3 times in a row after {calls} calls: stopping this source (partial file)", flush=True); failed.append("quota"); break
-        if calls % 200 == 0: print(f"[{src}] {calls} calls", flush=True)
+        if calls % 50 == 0: print(f"[{src}] {calls} calls, {len(rows)} games, {len(failed)} failed", flush=True)
+        if calls % 200 == 0: pd.DataFrame(rows).to_csv(os.path.join(OUT, OUTNAME[src] + ".partial.csv.gz"), index=False, compression="gzip")
         time.sleep(0 if os.environ.get("OM_TEST_BASE") else 0.2)   # about 5 a second, well inside the free tier's limits
         if not d or "hourly" not in d: failed.append(gid); continue
         H = pd.DataFrame(d["hourly"]); H["t"] = pd.to_datetime(H.time).dt.tz_localize("UTC")

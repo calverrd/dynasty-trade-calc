@@ -50,3 +50,8 @@ jobs:
             gh release upload proj-lab-weather proj_raw/weather_*.csv.gz proj_raw/weather_*.parquet "proj_raw/fetch_log_$src.txt" --clobber || true
           done
           exit $rc
+      - name: Upload partial files (also after a timeout or failure)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ls proj_raw/*.partial.csv.gz proj_raw/fetch_log_*.txt >/dev/null 2>&1 && gh release upload proj-lab-weather proj_raw/*.partial.csv.gz proj_raw/fetch_log_*.txt --clobber || true
