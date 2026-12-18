@@ -158,6 +158,16 @@ def sleeper(season, week):
     return out
 
 
+def write_json_atomic(path, obj):
+    """(Dec 17, Batch A) temp file -> re-read -> replace (before: written in place)."""
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(obj, fh, separators=(",", ":"), allow_nan=False)
+    with open(tmp) as fh:
+        json.load(fh)
+    os.replace(tmp, path)
+
+
 def snapshot():
     pj = json.load(open(os.path.join(DATA, "proj.json")))
     season, week, teams = int(pj["season"]), int(pj["week"]), [tk(t) for t in pj.get("teams", [])]
@@ -169,9 +179,13 @@ def snapshot():
     f = os.path.join(DATA, "projlog", f"{season}-w{week:02d}-kdst.json")
     os.makedirs(os.path.dirname(f), exist_ok=True)
     log = json.load(open(f)) if os.path.exists(f) else {"season": season, "week": week, "fields": FIELDS, "snaps": []}
-    log["snaps"].append({"run": pj.get("built") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "teams": sorted(t), "t": t})
-    with open(f, "w") as fh:
-        json.dump(log, fh, separators=(",", ":"), allow_nan=False)
+    run = pj.get("built") or datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+    # (Dec 17, swarm Pass 2 Batch A) one snapshot per projections build: the stamp is proj.json's build time, so a second
+    # write under it (a later stats-refresh run on the same proj.json) would carry later numbers under an earlier time
+    if any(x.get("run") == run for x in log["snaps"]):
+        print(f"  K / D/ST snapshot {season} week {week}: {run} already logged, not added again"); return
+    log["snaps"].append({"run": run, "teams": sorted(t), "t": t})
+    write_json_atomic(f, log)
     print(f"  K / D/ST snapshot {season} week {week}: {len(t)} teams ({sum(1 for v in t.values() if v[1] is not None)} with Sleeper K) -> {f}")
 
 
@@ -225,7 +239,10 @@ def grade():
         if not (ko and len(set(ad) & set(ko)) >= len(ko) - 1 and len(pt & set(ko)) >= len(ko) - 1):
             out["weeks"][key] = wait
             continue
-        snaps = sorted(log["snaps"], key=lambda s: s["run"])
+        # (Dec 17, Batch A) a run stamp logged twice before the write-time check: keep the first (taken at that time).
+        # Week 13 (2026) had one: K ours MAE 3.669 -> 3.609, D/ST ours 3.891 -> 3.905 (NOTES).
+        seen = set(); uniq = [x for x in log["snaps"] if not (x["run"] in seen or seen.add(x["run"]))]
+        snaps = sorted(uniq, key=lambda s: s["run"])
         rows = {"K": [], "DST": []}
         for tm, kot in ko.items():
             pre = [s for s in snaps if tm in s["t"] and datetime.strptime(s["run"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) < kot]
@@ -238,8 +255,7 @@ def grade():
             rows["DST"].append({"team": tm, "actual": ad.get(tm), "ours": fin[2], "sleeper": fin[3], "ours_first": first[2], "sleeper_first": first[3]})
         out["weeks"][key] = {"season": season, "week": week, "status": "graded",
                              **{k: {p: metrics(v, p) for p in ("ours", "sleeper", "ours_first", "sleeper_first")} for k, v in rows.items()}}
-    with open(os.path.join(DATA, "kdst-scorecard.json"), "w") as fh:
-        json.dump(out, fh, separators=(",", ":"), allow_nan=False)
+    write_json_atomic(os.path.join(DATA, "kdst-scorecard.json"), out)
     print(f"  K / D/ST scorecard: {sum(1 for w in out['weeks'].values() if w['status'] == 'graded')} graded weeks")
 
 

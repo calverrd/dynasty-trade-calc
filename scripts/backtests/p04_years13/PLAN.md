@@ -134,8 +134,7 @@ Population and target are stamped on every line of the output; the counts below 
   `players.json` inside its span; 2026 not final (14 weeks).
 - **TE 17+ is thin on Years 1–3.** Drafted TEs, classes 2011–2023, from `data/stats` (which, with 0-point weeks left out,
   if anything counts more hits): 4 at 17+ in Years 1–3, against 9 on the shipped label. 12+ is 27 against 32. A fit or a
-  Bonferroni bar at 17+ on 4 positives can't separate challengers. **Needs a rule before the run** (Gemini / owner): keep
-  17+ report-only on Years 1–3, or keep TE 17+ on its current label. This plan does not pick one.
+  Bonferroni bar at 17+ on 4 positives can't separate challengers. **Decided (owner, Dec 17): report-only**, see below.
 - **Shipped labels vs Years 1–3** (drafted, 2011–2023; shipped = the sheet where it has the player, else nflverse any
   season): WR 12+ 95 → 79, 14+ 68 → 57; RB 12+ 87 → 74, 15+ 50 → 42; TE 12+ 32 → 27, 17+ 9 → 4. A few go the other way
   (shipped 0, Years 1–3 1): WR 14+ 2, RB 12+ 2, TE 12+ 1. Step 1's disagreement list covers these.
@@ -147,9 +146,28 @@ Population and target are stamped on every line of the output; the counts below 
   RAS challenger can't run on free data, and the 10-yard split claimed for Fannin can't be checked here. Drafted TEs,
   2011–2024: 195; 167 have a combine-file row (by pfr id). Missing among those: forty 14.4%, vertical 24.6%, broad 27.5%,
   cone 38.9%, shuttle 35.3%. The dataset's forty agrees with the combine file on all 140 TEs that have both.
-  **3 TEs carry `no_forty = 1` but have a combine forty** (Charles Clay 2011, Evan Rodriguez 2012, Drake Dunsmore 2012):
-  resolve them before any TE no-forty flag is tested. Fannin (2025): forty 4.71, cone 6.97, shuttle 4.39, HaSS 100.95 in
+  **3 TEs carry `no_forty = 1` but have a combine forty** (Charles Clay 2011, Evan Rodriguez 2012, Drake Dunsmore 2012).
+  Root cause below; fixed in the January rebuild before any TE no-forty or weight input is tested. Fannin (2025): forty 4.71, cone 6.97, shuttle 4.39, HaSS 100.95 in
   the dataset. Loveland (2025): at the Combine, no drills, `no_forty = 1`, no HaSS.
 - **Joins:** every drafted WR / RB / TE in the combine file (810, 2011–2024) is in the dataset. 3 drafted dataset rows
   have no gsis id (late picks, sheet-labeled). 81 drafted players have no row in any stats file. They are late picks
   who never recorded a stat: 71 in rounds 6–7, the earliest pick 67.
+
+## Decisions (owner, Dec 17; they override anything above that disagrees)
+
+- **TE 17+ on Years 1–3 is report-only.** Descriptive counts by class only: no fit, no challenger, no bar. Years 1–3
+  grading for TEs is on 12+ (and the starter marks). The shipped TE 17+ output is untouched.
+- **Pass bar for every challenger:** beat the `log_pick`-only baseline on **both** LOCO and walk-forward log loss, and
+  keep the calibration slope's 90% class-block range covering 1.0. This replaces the per-feature bars in step 4 where
+  they disagree; the Bonferroni split across a family's forms stays.
+- **The combine join drops off-position workouts (root cause of the `no_forty` disagreements).** `scripts/predraft/build.py`
+  L71 keeps combine rows only when the combine position is WR / RB / TE (`cb.pos.isin(POSS)`). A player drafted at one of
+  those after working out as FB (or CB/WR) loses his combine row, so ht, wt, forty and the combine flag go missing and
+  `no_forty` becomes 1. Run Dec 17 on the dataset against nflverse's combine file (drafted rows with a combine row,
+  classes 2011–2026): **11 players**. 7 RBs listed FB (all Day 3: Owen Marecic, Anthony Sherman, Shaun Chapas, Stanley
+  Havili, Bradie Ewing, Tommy Bohanon, Nick Bawden), 3 TEs listed FB (Charles Clay, Evan Rodriguez, Drake Dunsmore),
+  1 WR listed CB/WR (Travis Hunter, 2025). 9 of the 11 have a forty on file but `no_forty = 1`. All 11 lack a weight.
+  **This also touches the shipped RB model's no-forty input** (Day 3 picks only, N54): 6 of the 7 RBs ran. Fix (January
+  rebuild, no `data/` edits during the playoffs pause): match a drafted player's combine row by pfr id whatever the
+  combine position, and keep the position filter only for undrafted rows. Then rebuild the dataset and refit, and report
+  the RB model's change from the fixed input on its own, before P-04's relabel, so the two effects aren't mixed.

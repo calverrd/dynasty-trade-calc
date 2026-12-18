@@ -97,22 +97,20 @@ Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
 
 - ### Pass — Post-Week 18 "Go" Checklist (#4)
 
-> **Trigger:** Execute only **after** Week 18 settles the `2024` NFL season stats and `data/` finishes refreshing via cron. Keep all runs on `swarm/dec-updates` until approved for merge to `main`.
+> **Trigger:** Execute only **after** Week 18 (Jan 10, 2027) finishes the 2026 regular season and `data/` finishes refreshing via cron. Keep all runs on `swarm/dec-updates` until approved for merge to `main`.
+> **2024 class (Dec 17 note):** its Year 3 is the 2026 season. By the builders' rule (`lcs = year − 1 if month >= 3 else year − 2`, qb_model.py) it doesn't settle until March 2027; the January runs set `lcs = 2026` explicitly (p04_years13/PLAN.md step 2), which is what makes 2011–2024 settled in January.
 
 #### 1. Data & Pre-Flight Confirmation
-- [ ] Confirm `2024` regular-season stats are settled in `data/stats/2024.json` and `settled_max = lcs - 2` covers `2011–2024`.
-- [ ] Confirm `scripts/backtests/p04_years13/PLAN.md` and `scripts/backtests/rookie_prior_anchor/PLAN.md` match the pre-flight findings from Pass #3.
+- [ ] Confirm the 2026 regular season is final in `data/stats/2026.json`, and that with the explicit `lcs = 2026` override `settled_max = lcs - 2` covers `2011–2024`.
+- [ ] Confirm `scripts/backtests/p04_years13/PLAN.md` matches the pre-flight findings from Pass #3 (its "Pre-flight findings" section).
 
 #### 2. Shadow-Mode Backtest Execution (No Live Writes Yet)
 - [ ] Run `p04_lab.py` in **shadow mode**:
   - Verify `LOCO` + walk-forward (`2016–2024`) **log loss** (primary), **Brier score**, **era calibration** (`2011–16` vs. `2017+`), and **AUC** with `3,000`-draw `90%` bootstrap ranges (Bonferroni-adjusted for new features).
-  - Record TE `HaSS` vs. `RAS` vs. `wt > 258` and `rec_yd_share` (`uncapped`, `0.30`, `0.22`) results.
+  - Record TE `HaSS` vs. `wt > 258` and `rec_yd_share` (`uncapped`, `0.30`, `0.22`) results (RAS and the 10-yard split aren't in nflverse's free combine file: Pass #3). TE 17+ on Years 1–3 is report-only (4 positives in 2011–2023, owner Dec 17).
   - Record RB `Ridge` vs. `L2 logistic` and receiving challenger deltas.
   - Print `R30` tier counts / QB 4-tier recheck, `N85` `BUY`-gate movers, Draft Capital Delta, and `J20` `yr_ppg` export check.
-- [ ] Run `rookie_prior_anchor` backtest in **shadow mode**:
-  - Compare Baseline vs. **Challenger A** (Bayesian prior offset) vs. **Challenger B** (prior offset + Empirical-Bayes early-usage shrinkage).
-  - Confirm `G2–G6` early checkpoints and high-prior (`P_predraft >= 50%`) prospects improve without degrading `G12–G17`.
-  - Print `G2..G17` trajectories for **Colston Loveland** and **Harold Fannin Jr.**
+- [ ] Run the TE Year 2–3 lab (`scripts/backtests/y2_te_r13_r15/`, which replaced the retired `rookie_prior_anchor` plan) in **shadow mode**, once its PLAN.md is filed.
 
 #### 3. Red-Team Gate & Atomic Promotion
 - [ ] Walk winning challengers through `RED_TEAM_CHECKLIST.md` — **halt** any feature that fails out-of-sample Brier/AUC or Bonferroni bars.

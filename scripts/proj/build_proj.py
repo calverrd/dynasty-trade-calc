@@ -124,11 +124,34 @@ def num(df, cols):
     return pd.Series(0.0, index=df.index)
 
 
+def write_json_atomic(path, obj):
+    """(Dec 17, swarm Pass 2 Batch A) temp file -> re-read -> replace, so a run that dies mid-write can't leave a cut-off
+    data/proj.json or projlog file for the page (before: written in place)."""
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(obj, fh, separators=(",", ":"), allow_nan=False)
+    with open(tmp) as fh:
+        json.load(fh)
+    os.replace(tmp, path)
+
+
+# (Dec 17, swarm Pass 2 Batch A; NUMBERS N119) Feb-Aug, the months the workflows' crons skip: a hand-started run there
+# would project next season's Week 1 from a schedule with no game played yet and overwrite this season's file. Such a run
+# writes nothing unless PROJ_OFFSEASON=1.
+OFFSEASON_MONTHS = range(2, 9)
+def offseason_skip(g_cur):
+    return (datetime.now(timezone.utc).month in OFFSEASON_MONTHS and not g_cur.home_score.notna().any()
+            and not os.environ.get("PROJ_OFFSEASON"))
+
+
 def main():
     games = pd.read_csv(get(GAMES_URL, "games.csv", fresh=True), low_memory=False)
     games = games[games.game_type == "REG"].copy()
     cur = int(games.season.max())
     g_cur = games[games.season == cur]
+    if offseason_skip(g_cur):
+        print(f"Offseason ({cur} schedule, no game played): nothing written (PROJ_OFFSEASON=1 to build anyway)")
+        return
     unplayed = g_cur[g_cur.home_score.isna()]
     if unplayed.empty:
         print("Regular season over; nothing to project.")
@@ -328,6 +351,7 @@ def main():
             if p == "QB":
                 test.loc[te, "proj6"] = fit(tr, test[te], F, "qb6")
     test["proj"] = test.proj.clip(lower=0)
+    test["proj6"] = test.proj6.clip(lower=0)   # (Dec 17, swarm Pass 2 Batch A) the same floor as proj; qb6 itself (L157) unchanged
 
     sl = ids[["gsis_id", "sleeper_id"]].dropna().drop_duplicates("gsis_id")
     sl["sleeper_id"] = pd.to_numeric(sl.sleeper_id, errors="coerce").dropna().astype(int).astype(str)
@@ -370,8 +394,7 @@ def main():
         if keep:
             out_doc = {**doc, "p": {**keep, **P}, "carried": len(keep)}
             print(f"  kept {len(keep)} players from teams already under way this week")
-    with open(OUT, "w") as f:
-        json.dump(out_doc, f, separators=(",", ":"), allow_nan=False)
+    write_json_atomic(OUT, out_doc)
     # line snapshot for this run (closing lines vs run-day lines, checked next offseason)
     log = os.path.join(os.path.dirname(OUT), "lines-log.csv")
     snap = todo[["season", "week", "home_team", "away_team", "spread_line", "total_line"]].copy()
@@ -421,8 +444,7 @@ def snapshot(doc, todo):
     log = json.load(open(f)) if os.path.exists(f) else {"season": doc["season"], "week": doc["week"], "blend": doc["blend"],
                                                           "fields": ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos"], "snaps": []}
     log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "p": rows})
-    with open(f, "w") as fh:
-        json.dump(log, fh, separators=(",", ":"), allow_nan=False)
+    write_json_atomic(f, log)
     print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")
 
 

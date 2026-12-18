@@ -126,8 +126,8 @@ the P-04 PLAN's new pre-flight section:
 - TE 17+ on Years 1–3 has 4 positives in 13 classes: keep it report-only, or keep TE 17+ on its current label? (The PLAN
   doesn't pick.)
 - The 3 `no_forty` disagreements: fix the dataset or keep them as they are?
-- Patch 123: this board names outside analysts (Master Backlog A and B). Swap them for "public projection research"?
-  And the Trade Log brief has a league id in it.
+- ~~Patch 123 scrub of this board~~: done Dec 17 (owner's call): outside analysts now read "public rankings" / "public
+  projection research", and the league id reads League D.
 - CLAUDE.md's Post-Week 18 trigger: say "after the lcs = 2026 override" instead of "after Week 18 settles 2024"?
 
 ### Pass — Non-Model Fixes (#2): Sleeper Trade Log & DST/Kicker Display
@@ -195,7 +195,7 @@ the P-04 PLAN's new pre-flight section:
 
 #### A. Specific Player / Label Sanity Checks (Do Alongside P-04 / Rookie Prior Runs)
 - [ ] **Colston Loveland:** Confirm `G2..G17` prior anchoring keeps him realistically anchored in September given his 90s prospect score.
-- [ ] **Harold Fannin Jr.:** Verify Combine agility/burst (`1.56` 10-yd / `6.97` 3-cone) and `rec_yd_share` handling; compare 2025 TE post-draft top-6 grades vs. JJ Zachariason's ranks (why 6th vs. 4th).
+- [ ] **Harold Fannin Jr.:** Verify Combine agility/burst (`1.56` 10-yd / `6.97` 3-cone) and `rec_yd_share` handling; compare 2025 TE post-draft top-6 grades vs. public rankings (why 6th vs. 4th).
 - [ ] **Eli Raridon:** Check updated TE prospect model output.
 - [ ] **Chris Olave:** Audit why a #11 overall pick displays a "Contributor" tag.
 
@@ -203,7 +203,7 @@ the P-04 PLAN's new pre-flight section:
 - [ ] **Tuesday Stat Refresh (`stats-refresh.yml`):** Diagnose duplicate/second run causing a failure email ~1 hour after stats already updated.
 - [ ] **Trade Log:** Audit missing Sleeper trades (week 1/off-season, 3+ team trades, pick-only trades, `previous_league_id` chains).
 - [ ] **Projections & Matchup:** Always display DST and Kicker rows/tabs even for leagues without DST/K starter slots (keep starter totals unchanged).
-- [ ] **In-Season Projection Benchmark (Research):** Compare site projections against Sean Koerner, Patrick Thorman, Joe Bond, Tyler Orginski, Jeff Ratcliffe, Nathan Jahnke, and Kevin Hanson.
+- [ ] **In-Season Projection Benchmark (Research):** Compare site projections against public projection research (several published weekly projection sets).
 
 #### C. Remaining Page Audits (Post-Core Fixes)
 - [ ] Stats page & Role Forecast
@@ -318,7 +318,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - **Crawl `season` + `next_season` (`str(int(season) + 1)`) during `post` / `off` / `pre` (`L94–97, 143–181`):**
   - Update `is_dynasty(lg, seasons)` to accept a set of active target seasons: `target_seasons = {season, next_season}` when `stype in ("post", "off", "pre")`, else `{season}`.
   - In discovery (`L169`), query `/user/{u}/leagues/nfl/{s}` for every `s` in `target_seasons`. Whenever a discovered `next_season` league has `lg.get("previous_league_id")` in `leagues`, mark the old league `leagues[prev]["arch"] = 1` so we immediately stop polling the pre-renewal copy.
-  - **Fix cache-loss seed recovery (`L156–165`):** If `SEEDS` are from an older season after a cache eviction, keep `src = list(SEEDS)` as a fallback when `leagues` is empty so `/league/{seed}/users` still retrieves active managers and rediscovers current-season dynasty leagues automatically. Add `DEFAULT_LEAGUES`'s 4th league (`1312088363624300544`) to `SEEDS`.
+  - **Fix cache-loss seed recovery (`L156–165`):** If `SEEDS` are from an older season after a cache eviction, keep `src = list(SEEDS)` as a fallback when `leagues` is empty so `/league/{seed}/users` still retrieves active managers and rediscovers current-season dynasty leagues automatically. Add `DEFAULT_LEAGUES`'s 4th league (League D) to `SEEDS`.
 - **Smart round polling & safe budget scaling (`L33, 36, 143, 178–187`):**
   - Skip transaction polling for leagues with `v.get("arch") == 1` (renewed) or `v.get("s") not in target_seasons`.
   - For `next_season` (`v["s"] > season`) leagues, poll **only round `[1]`** (both on initial read and daily, avoiding 17 wasted calls on empty Weeks `2–18` during `post`).

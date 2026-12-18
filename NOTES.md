@@ -1891,6 +1891,25 @@ different filter, and it silently looks like a worse model rather than a wrong t
   GITHUB_OUTPUT. Team codes stay nflverse's (LA) in the edition, because write_column.py matches them against the
   stats files; report.html shows LAR.
 
+- **Swarm Pass 2 Batch A, Dec 17 (pipeline; each claim checked before the fix).** (1) stats-refresh.yml: Streamers and
+  Grade streamers run only when the run builds projections (`steps.state.outputs.proj == 'true' || inputs.force_proj`).
+  Both read proj_raw, which only the projection steps download; Dec 15's two extra runs ran them anyway and
+  stream_grade.py failed (the emails). (2) build_streamers.py: with no games.csv, keep the kickoffs and game days already
+  in data/streamers.json for the same season and week (checked on a copy: before, 32 kickoffs → 0 and 74 row days →
+  null). (3) build_proj.py: `proj6` floored at 0 like `proj` (qb6's formula, Patch 114's INT rule, unchanged; no negative
+  value in today's file). (4) build_proj.py / build_lines.py: a run in February–August on a schedule with no game played
+  writes nothing (NUMBERS N119; the crons already skip those months, so this only stops a hand-started run;
+  PROJ_OFFSEASON=1 overrides). (5) kdst_log.py: one K / D/ST snapshot per proj.json build. The stamp is proj.json's build
+  time, so a second write under it carried later numbers under an earlier time; grading keeps the first copy of a stamp
+  logged twice. Week 13 (2026) had one: K ours MAE 3.669 → 3.609 (Sleeper 3.655 → 3.652), D/ST ours 3.891 → 3.905
+  (Sleeper 3.721 → 3.725); Week 14 unchanged; the next scheduled grade rewrites data/kdst-scorecard.json. (6) Atomic JSON
+  writes (temp → re-read → replace) in build_proj.py (proj.json, projlog), build_lines.py and kdst_log.py
+  (build_streamers.py already had them).
+- **Combine join drops off-position workouts (found Dec 17, Pass #3; fix in the January rebuild).** build.py L71 keeps
+  combine rows only at WR / RB / TE, so 11 drafted players who worked out as FB or CB/WR have no ht, wt or forty and
+  `no_forty = 1` (7 Day 3 RBs, 3 TEs, 1 WR; 9 of them ran). The RB model's no-forty input (N54, Day 3 only) reads 6 of
+  them wrong. Fix: join drafted players' combine rows by pfr id at any position. Details and names in
+  scripts/backtests/p04_years13/PLAN.md ("Decisions"). No data change during the playoffs pause.
 - **Swarm Pass 2, Dec 17 (branch swarm/dec-updates; SWARM_BOARD.md has the log).** Trade Log crawler
   (scripts/trades/crawl_trades.py): (1) next season's leagues. Sleeper's state carries league_create_season ("2027" on
   Dec 17) ahead of league_season. Dynasty leagues renew as soon as their own season ends, and the renewed league holds the
