@@ -46,6 +46,11 @@ def prop_event(eid):
     }
 
 
+def read_doc(path):
+    with gzip.open(path, "rt", encoding="utf-8") as f:
+        return json.load(f)
+
+
 class FakeApi:
     """Path -> response value, or an exception instance to raise. Mirrors the quota floor of the real client."""
 
@@ -133,7 +138,7 @@ class RunWeekTests(unittest.TestCase):
         run = fp.run_week(api, NOW)
         self.assertEqual(run["status"], "partial")
         self.assertEqual(run["market_keys"]["source"], "default_unconfirmed")
-        self.assertEqual(run["market_keys"]["keys"], fp.DEFAULT_MARKETS)
+        self.assertEqual(run["market_keys"]["keys"], fp.CORE_MARKETS)
         self.assertIn("markets: HTTP 500", run["errors"][0])
 
     def test_bulk_failure_is_recorded_and_props_empty(self):
@@ -218,6 +223,40 @@ class ClientTests(unittest.TestCase):
         self.assertIn("ValueError", str(cm.exception))
         self.assertNotIn("SECRET", str(cm.exception))
 
+    def test_core_filter_drops_non_core_markets(self):
+        api = FakeApi({
+            "/sports/football_nfl/events": EVENTS,
+            "/sports/football_nfl/events/g1/markets": [{"key": "player_pass_yds"}, {"key": "player_tackles_assists"}, {"key": "player_1st_td"}],
+            "/sports/football_nfl/odds": [prop_event("g1"), {"id": "g2", "bookmakers": [{"key": "bk", "markets": [
+                {"key": "player_tackles_assists", "outcomes": [{"name": "Over", "description": "LB", "point": 4.5, "price": -110}]}]}]}],
+        })
+        run = fp.run_week(api, NOW)
+        self.assertEqual(run["market_keys"]["keys"], ["player_pass_yds"])
+        self.assertEqual({p["market"] for p in run["props"]}, {"player_pass_yds"})
+
+    def test_upsert_keeps_last_good_snapshot_when_run_is_empty(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "2026-w15.json.gz"
+            full = {"status": "ok", "pulled_at": "A", "events": [EVENTS[0]], "props": fp.parse_props([prop_event("g1")])[0]}
+            fp.write_week(path, 2026, 15, full)
+            fp.write_week(path, 2026, 15, {"status": "partial", "pulled_at": "B", "events": [EVENTS[0]], "props": []})
+            game = read_doc(path)["games"]["g1"]
+            self.assertEqual(game["pulled_at"], "A")
+            self.assertEqual(len(game["rows"]), 1)
+            self.assertEqual(game["rows"][0][:3], ["QB One", "bk1", "player_pass_yds"])
+
+    def test_upsert_replaces_game_with_new_rows(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "2026-w15.json.gz"
+            fp.write_week(path, 2026, 15, {"status": "ok", "pulled_at": "A", "events": [EVENTS[0]], "props": fp.parse_props([prop_event("g1")])[0]})
+            b_props = fp.parse_props([prop_event("g1")])[0]
+            b_props[0]["prices"]["over"] = -130
+            fp.write_week(path, 2026, 15, {"status": "ok", "pulled_at": "B", "events": [EVENTS[0]], "props": b_props})
+            doc = read_doc(path)
+            self.assertEqual(doc["games"]["g1"]["pulled_at"], "B")
+            self.assertEqual(doc["games"]["g1"]["rows"][0][4], -130)
+            self.assertEqual(len(doc["runs"]), 2)
+
     def test_401_is_not_retried(self):
         def opener(req, timeout):
             raise urllib.error.HTTPError(req.full_url, 401, "no", email.message.Message(), None)
@@ -247,7 +286,7 @@ class MainTests(unittest.TestCase):
                 else:
                     os.environ["PROPLINE_API_KEY"] = old
             self.assertEqual(rc, 0)
-            doc = json.loads((out / "2026-w15.json").read_text())
+            doc = read_doc(out / "2026-w15.json.gz")
             self.assertEqual(doc["runs"][-1]["status"], "failed")
             self.assertTrue(doc["shadow_only"])
 
@@ -261,7 +300,7 @@ class MainTests(unittest.TestCase):
             finally:
                 if old is not None:
                     os.environ["PROPLINE_API_KEY"] = old
-            self.assertEqual(json.loads((out / "2026-w15.json").read_text())["runs"][-1]["status"], "no_key")
+            self.assertEqual(read_doc(out / "2026-w15.json.gz")["runs"][-1]["status"], "no_key")
 
     def test_isolated_from_proj_json(self):
         import os
@@ -279,16 +318,16 @@ class MainTests(unittest.TestCase):
                 fp.Api = real_api
                 os.environ.pop("PROPLINE_API_KEY", None)
             self.assertEqual(proj.read_bytes(), before)
-            self.assertEqual(sorted(p.name for p in out.iterdir()), ["2026-w15.json"])
+            self.assertEqual(sorted(p.name for p in out.iterdir()), ["2026-w15.json.gz"])
 
     def test_run_history_is_capped(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "2026-w15.json"
             for i in range(fp.MAX_RUNS + 3):
-                fp.write_week(path, 2026, 15, {"status": "ok", "i": i})
-            runs = json.loads(path.read_text())["runs"]
+                fp.write_week(path, 2026, 15, {"status": "ok", "pulled_at": str(i)})
+            runs = read_doc(path)["runs"]
             self.assertEqual(len(runs), fp.MAX_RUNS)
-            self.assertEqual(runs[-1]["i"], fp.MAX_RUNS + 2)
+            self.assertEqual(runs[-1]["pulled_at"], str(fp.MAX_RUNS + 2))
 
 
 if __name__ == "__main__":

@@ -31,17 +31,16 @@ RETRY_CAP_S = 60  # N123: longest Retry-After wait honoured
 TIMEOUT_S = 20  # N124: per-request timeout
 MAX_EVENTS = 16  # N125: most per-event odds calls in one run (fallback when the bulk call has no props)
 MAX_RUNS = 8  # N126: runs kept per week file
-DEFAULT_MARKETS = [  # N127: used only if the markets endpoint confirms no player_ keys
+CORE_MARKETS = [  # N127: the only markets logged (filter and fallback); the other 27 confirmed keys are dropped
     "player_pass_yds",
     "player_pass_tds",
-    "player_pass_completions",
-    "player_pass_attempts",
     "player_pass_interceptions",
     "player_rush_yds",
-    "player_rush_attempts",
-    "player_receptions",
     "player_reception_yds",
+    "player_receptions",
     "player_anytime_td",
+    "player_field_goals_made",
+    "player_kicking_points",
 ]
 
 REPO = Path(__file__).resolve().parents[2]
@@ -230,18 +229,20 @@ def run_week(api: Api, now: datetime) -> dict:
             return run
         try:
             keys, sample = confirm_markets(api, events[0]["id"])
-            if not keys:
-                raise ApiError("markets endpoint listed no player_ keys")
-            run["market_keys"] = {"source": "markets_endpoint", "keys": keys, "sample": sample}
+            use = [k for k in CORE_MARKETS if k in keys]
+            if not use:
+                raise ApiError("markets endpoint listed none of the core player_ keys")
+            keys = use
+            run["market_keys"] = {"source": "markets_endpoint", "keys": keys, "listed": len(keys), "sample": sample}
         except ApiError as e:
-            keys = DEFAULT_MARKETS
+            keys = CORE_MARKETS
             run["errors"].append(str(e))
             run["market_keys"] = {"source": "default_unconfirmed", "keys": keys}
             run["status"] = "partial"
         markets = ",".join(keys)
         try:
             props, covered = parse_props(api.get(f"/sports/{SPORT}/odds", {"markets": markets}))
-            run["props"].extend(props)
+            run["props"].extend(p for p in props if p["market"] in keys)
         except ApiError as e:
             run["errors"].append(str(e))
             run["status"] = "failed"
@@ -251,7 +252,7 @@ def run_week(api: Api, now: datetime) -> dict:
         for ev in missing:
             try:
                 p, _ = parse_props(api.get(f"/sports/{SPORT}/events/{ev['id']}/odds", {"markets": markets}), ev["id"])
-                run["props"].extend(p)
+                run["props"].extend(x for x in p if x["market"] in keys)
             except ApiError as e:
                 run["errors"].append(str(e))
                 run["status"] = "partial"
@@ -271,21 +272,47 @@ def run_week(api: Api, now: datetime) -> dict:
     return run
 
 
+COLS = ["player", "book", "market", "point", "over", "under"]  # compact row layout, stored once per file
+
+
 def write_week(path: Path, season, week, run: dict) -> None:
-    doc: dict = {"season": season, "week": week, "shadow_only": True, "runs": []}
+    """Upserts one snapshot per game: a game's rows are replaced only by a run that has rows for it, so the last
+    pre-kickoff pull stays. Games that kicked off are never listed by a run, so they are never touched."""
+    doc: dict = {"season": season, "week": week, "shadow_only": True, "cols": COLS, "games": {}, "runs": []}
     if path.exists():
         try:
-            old = json.loads(path.read_text(encoding="utf-8"))
+            with gzip.open(path, "rt", encoding="utf-8") as f:
+                old = json.load(f)
+            if isinstance(old.get("games"), dict):
+                doc["games"] = old["games"]
             if isinstance(old.get("runs"), list):
                 doc["runs"] = old["runs"]
-        except (OSError, ValueError, AttributeError):
+        except (OSError, EOFError, ValueError, AttributeError):
             # never overwrite a file we cannot read: move it aside and say so
-            path.replace(path.with_suffix(".json.bad"))
+            path.replace(path.with_name(path.name + ".bad"))
             doc["previous_file_unreadable"] = True
-    doc["runs"] = (doc["runs"] + [run])[-MAX_RUNS:]
+    rows_by_game: dict = {}
+    for p in run.get("props", []):
+        rows_by_game.setdefault(str(p["event_id"]), []).append(
+            [p["player"], p["book"], p["market"], p["point"], p["prices"].get("over"), p["prices"].get("under")]
+        )
+    written = 0
+    for ev in run.get("events", []):
+        gid = str(ev["id"])
+        rows = rows_by_game.get(gid, [])
+        if not rows and gid in doc["games"]:
+            continue  # this run saw no lines for the game: keep the last good snapshot
+        doc["games"][gid] = {"commence_time": ev.get("commence_time"), "home": ev.get("home"), "away": ev.get("away"),
+                             "pulled_at": run.get("pulled_at"), "rows": rows}
+        written += len(rows)
+    mk = run.get("market_keys") or {}
+    summary = {k: run.get(k) for k in ("pulled_at", "status", "errors", "calls", "quota_remaining")}
+    summary.update({"market_source": mk.get("source"), "market_keys": mk.get("keys"), "rows_written": written})
+    doc["runs"] = (doc["runs"] + [summary])[-MAX_RUNS:]
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_suffix(".json.tmp")
-    tmp.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
+    tmp = path.with_name(path.name + ".tmp")
+    with gzip.open(tmp, "wt", encoding="utf-8") as f:
+        json.dump(doc, f, separators=(",", ":"))
     os.replace(tmp, path)
 
 
@@ -309,7 +336,7 @@ def main(argv=None) -> int:
             return 0
         now = datetime.now(timezone.utc)
         key = os.environ.get("PROPLINE_API_KEY", "").strip()  # never printed
-        path = args.out_dir / f"{season}-w{week}.json"
+        path = args.out_dir / f"{season}-w{week}.json.gz"
         if not key:
             run = {"pulled_at": now.isoformat(timespec="seconds"), "status": "no_key",
                    "errors": ["PROPLINE_API_KEY not set"], "events": [], "market_keys": {}, "props": [], "calls": 0}
