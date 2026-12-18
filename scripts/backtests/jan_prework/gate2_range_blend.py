@@ -62,6 +62,27 @@ say("  " + " · ".join(f"{t} {(g.ppr < g.p20).mean():.0%}/{(g.ppr > g.p80).mean(
 say("\n## Median P80 - P20 and median P50 - shown number")
 for pos in ["QB", "RB", "WR", "TE"]:
     X = T[T.position == pos]; say(f"  {pos}: width {(X.p80 - X.p20).median():.1f}, P50 - shown {(X.p50 - X.c).median():+.1f}")
+# (Dec 18, Gemini's Gate 2 note) TE: flat fails the upper tail; score qgbm_swap and scaled for TE on the same rows
+say("\n## TE: three methods on the same rows (pass = each tail 17-23%; pinball lower is better)")
+te_rows = []
+for S in TEST:
+    tr = D[D.season.between(RG.RANGE_FIRST, S - 1)]; te = D[(D.season == S) & (D.position == "TE")].copy()
+    keep = RG.FLAT_POS; RG.FLAT_POS = set()
+    try:
+        Pq = RG.player_ranges(tr, te, te.c.values)   # the pooled quantile model, TE included (no flat override)
+    finally:
+        RG.FLAT_POS = keep
+    t = tr[tr.position == "TE"]; z = (t.ppr - t.proj) / np.sqrt(t.proj.clip(lower=0) + 1)
+    zq = np.array([z.quantile(q) for q in RG.QS]); c = te.c.values
+    Ps = np.maximum(np.sort(c[:, None] + np.sqrt(np.clip(c, 0, None) + 1)[:, None] * zq[None, :], axis=1), 0)
+    Pf = np.maximum(np.sort(c[:, None] * RG.flat_ratios(tr, "TE")[None, :], axis=1), 0)
+    te_rows.append((te, {"flat": Pf, "qgbm_swap": Pq, "scaled": Ps}))
+yv = np.concatenate([te.ppr.values for te, _ in te_rows])
+say("method      below P20  above P80  tails ok  pinball   seasons below / above")
+for mth in ["flat", "qgbm_swap", "scaled"]:
+    P = np.vstack([d[mth] for _, d in te_rows]); b = (yv < P[:, 0]).mean(); a = (yv > P[:, 2]).mean()
+    per = " · ".join(f"{te.season.iloc[0]} {(te.ppr.values < d[mth][:, 0]).mean():.0%}/{(te.ppr.values > d[mth][:, 2]).mean():.0%}" for te, d in te_rows)
+    say(f"{mth:<10}  {b:9.1%}  {a:9.1%}  {'yes' if ok(a) and ok(b) else 'NO':>8}  {pin(yv, P).mean():7.3f}   {per}")
 say("\nNotes: the Stage 3 lab scored these methods on its own frame (a 2020 start, no TE split or RB tier); this is the "
     "recipe that would ship. The page shows ranges only in full-PPR leagues.")
 open(OUT, "w").write("\n".join(lines) + "\n")

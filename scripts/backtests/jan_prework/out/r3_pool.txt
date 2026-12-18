@@ -1,0 +1,10 @@
+# R3: the 4-week player pool, run 2026-12-18 16:14Z (shadow)
+rows: 29401 player-games 2021-2025 (nflverse weekly stats, regular season), Weeks 3+ scored
+
+window  missed games  missed with 10+ PPR  their PPR (per season)  extra projections (didn't play)  extra per week
+   3            2172                  230                    1478                             8481           106.0
+   4            1792                  186                    1215                             9714           121.4
+   6            1382                  128                     860                            11397           142.5
+   8            1206                  107                     734                            12470           155.9
+
+Read: a longer window catches players back from a short absence but projects more players who don't play. The page zeroes Out / IR / Doubtful players from Sleeper's statuses, so most extras never show as a number.

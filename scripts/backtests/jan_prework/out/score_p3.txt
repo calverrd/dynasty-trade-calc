@@ -1,0 +1,11 @@
+# January pre-work variants vs base, run 2026-12-18 16:50Z (shadow)
+rows: 25131 player-weeks 2022-2026 (2026 through Week 14), out of sample, training from 2013; blend rows 2022-2025 with Sleeper: 19823; Bonferroni k = 4 (range at 97.5%)
+base: ours MAE 4.7005; blend MAE 4.5720
+
+variant        MAE diff  (boot mean)  range                 seasons  Spearman  blend MAE   QB      RB      WR      TE     moved  verdict
+P3_k8         -0.0015   (-0.0014)   [-0.0032, +0.0003]   4/5    +0.0001  -0.0003   -0.004  +0.000  -0.002  -0.001    6458  no
+P3_k16        -0.0002   (-0.0002)   [-0.0022, +0.0018]   3/5    +0.0001  -0.0000   +0.004  +0.001  -0.001  -0.002    6798  no
+P3_k0         +0.0002   (+0.0002)   [-0.0022, +0.0025]   2/5    -0.0003  +0.0005   +0.006  -0.000  -0.000  -0.002    8701  no
+P3_k2         +0.0006   (+0.0006)   [-0.0017, +0.0026]   2/5    -0.0003  +0.0004   +0.006  +0.001  -0.000  -0.001    7145  no
+
+MAE diff: variant minus base, full-sample point difference (bootstrap mean apart, rule 2); negative = better.

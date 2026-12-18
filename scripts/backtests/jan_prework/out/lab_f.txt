@@ -1,0 +1,29 @@
+# Lab F: K / D/ST early-season prior, run 2026-12-18 17:22Z (shadow; PLAN.md)
+rows: 25115 team-weeks 1999-2026 (Weeks 3+; 2026 through Week 14): K 12544, D/ST 12571
+check: default identical to the live kdst_log.py on 106 weeks: yes
+check: Weeks 9+ identical to base for every w: yes
+check: non-degenerate, largest Weeks 3-8 move at w = 0.5: K 0.69, D/ST 0.54
+check: no season scored with all-zero actuals (a missing K / D/ST file would show as one): yes
+check: failure injection, ARI given no last season (2019 Week 5): base number kept; others move: yes
+
+## K, Weeks 3-8, 2002-2026 (25 seasons, 4331 team-weeks)
+w picked by season: 2002 1, 2003 1, 2004 1, 2005 0.5, 2006 0.25, 2007 0.25, 2008 0.25, 2009 0.25, 2010 0.5, 2011 0.25, 2012 0.25, 2013 0.25, 2014 0.25, 2015 0.25, 2016 0.25, 2017 0.25, 2018 0.25, 2019 0.25, 2020 0.25, 2021 0.25, 2022 0.25, 2023 0.25, 2024 0.25, 2025 0.25, 2026 0.25
+MAE: base 3.6057, variant 3.6091; diff +0.0034 (boot mean +0.0034) [-0.0011, +0.0082] (90%, Bonferroni k = 2); better in 10 of 25 seasons
+Spearman within week: -0.0024; FantasyPros-style gap (top 12, 3-season slots): +0.60 on 150 weeks
+-> no pass (bar: range below 0, better in >= two-thirds of seasons, Spearman not worse, a move over 0.1)
+   fixed w = 0: MAE diff vs base +0.0000
+   fixed w = 0.25: MAE diff vs base +0.0007
+   fixed w = 0.5: MAE diff vs base +0.0027
+   fixed w = 0.75: MAE diff vs base +0.0059
+   fixed w = 1: MAE diff vs base +0.0103
+
+## DST, Weeks 3-8, 2002-2026 (25 seasons, 4342 team-weeks)
+w picked by season: 2002 0.25, 2003 0.25, 2004 0.25, 2005 0.25, 2006 0.25, 2007 0.25, 2008 0.25, 2009 0.25, 2010 0.25, 2011 0.25, 2012 0.25, 2013 0.25, 2014 0.25, 2015 0.25, 2016 0.25, 2017 0.25, 2018 0.25, 2019 0.25, 2020 0.25, 2021 0.25, 2022 0.25, 2023 0.25, 2024 0.25, 2025 0.25, 2026 0.25
+MAE: base 5.0259, variant 5.0271; diff +0.0012 (boot mean +0.0013) [-0.0009, +0.0034] (90%, Bonferroni k = 2); better in 12 of 25 seasons
+Spearman within week: +0.0012; FantasyPros-style gap (top 12, 3-season slots): +0.02 on 150 weeks
+-> no pass (bar: range below 0, better in >= two-thirds of seasons, Spearman not worse, a move over 0.1)
+   fixed w = 0: MAE diff vs base +0.0000
+   fixed w = 0.25: MAE diff vs base +0.0012
+   fixed w = 0.5: MAE diff vs base +0.0032
+   fixed w = 0.75: MAE diff vs base +0.0059
+   fixed w = 1: MAE diff vs base +0.0092

@@ -32,6 +32,14 @@ VARIANTS = {   # name -> [(anchor, replacement)]; values chosen before the run (
     "R4_leaf80": [("min_samples_leaf=40,", "min_samples_leaf=80,")],
     "R4_ridge0.3": [(SPLIT, "return 0.3 * r.predict(te[feats]) + 0.7 * h.predict(te[feats])")],
     "R4_ridge0.7": [(SPLIT, "return 0.7 * r.predict(te[feats]) + 0.3 * h.predict(te[feats])")],
+    # (Dec 18, owner's batch) R2: input window lengths (names kept, so the model's inputs are the same columns)
+    "R2_l4to6": [('        # window lengths (last 3 / 4, season, recency half-life 4, career last 6): NUMBERS.md N2, never compared (R2)\n        df[f"{c}_l4"] = sh.groupby(key).transform(lambda x: x.rolling(4, min_periods=1).mean())', '        # window lengths (last 3 / 4, season, recency half-life 4, career last 6): NUMBERS.md N2, never compared (R2)\n        df[f"{c}_l4"] = sh.groupby(key).transform(lambda x: x.rolling(6, min_periods=1).mean())')],
+    "R2_l3to2": [('        df[f"{c}_l3"] = sh.groupby(key).transform(lambda x: x.rolling(3, min_periods=1).mean())', '        df[f"{c}_l3"] = sh.groupby(key).transform(lambda x: x.rolling(2, min_periods=1).mean())')],
+    "R2_career8": [('df["ppr_career_l6"] = pg["ppr"].shift(1).groupby(df.player_id).transform(lambda x: x.rolling(6, min_periods=1).mean())', 'df["ppr_career_l6"] = pg["ppr"].shift(1).groupby(df.player_id).transform(lambda x: x.rolling(8, min_periods=1).mean())'),
+                   ('df["xfp_career_l6"] = pg["xfp"].shift(1).groupby(df.player_id).transform(lambda x: x.rolling(6, min_periods=1).mean())', 'df["xfp_career_l6"] = pg["xfp"].shift(1).groupby(df.player_id).transform(lambda x: x.rolling(8, min_periods=1).mean())')],
+    # 3-model blend: ridge + boosting + a random forest (imputed, leaf 40 like the boosting), a third each
+    "M3_rf": [(SPLIT, "rf = make_pipeline(SimpleImputer(strategy=\"median\"), RandomForestRegressor(n_estimators=200, min_samples_leaf=40, max_features=0.33, n_jobs=-1, random_state=42)); rf.fit(tr[feats], tr[y])\n        return (r.predict(te[feats]) + h.predict(te[feats]) + rf.predict(te[feats])) / 3"),
+              ("from sklearn.ensemble import HistGradientBoostingRegressor", "from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor")],
 }
 FEATS = ["snap_l4", "targets_l4", "carries_l4", "xfp_l4", "ppr_sd", "games_played_std", "td_dep", "implied_team_total",
          "team_spread", "total_line", "isQB", "isRB", "isWR"]
