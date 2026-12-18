@@ -114,7 +114,7 @@ numbers). Priors P1–P3 are above.
 
 | # | Number | Value | What it does | Source | Status |
 |---|---|---|---|---|---|
-| N1 | Training window (`FIRST_TRAIN`, build_proj.py) | 2020 on (2019 loaded only for last-season inputs) | The seasons the model is fit on | Set Dec 4 2026 with the builder (a806db4). No reason recorded. Fable's Dec 11 lab rebuilt the same training frame back to 2014, so the inputs reach further back. | No source → R1 |
+| N1 | Training window (`FIRST_TRAIN`, build_proj.py) | 2013 on (2012 loaded only for last-season inputs; was 2020 until Dec 18 2026) | The seasons the model is fit on | Stage 2.5 lab (`swarm/proj-lab`, `scripts/backtests/proj_ablation_lab/PLAN.md`, Dec 17): 2013 is the earliest season every input covers (snap counts start in 2013; the 2012 file is empty; expected points go back to 2006). Walk-forward 2022–2026 on ours: 4.711 against 4.724 for the 2020 start, −0.013 [−0.021, −0.006], better in 4 of 5 seasons; QB −0.059, RB −0.019, TE −0.014, WR +0.005 (1 of 5, noise). Not scored on the blend by itself. Live from Week 16 (owner, Dec 18). | Tested (on ours) |
 | N2 | Input windows (build_proj.py) | Last game, last 3, last 4, season, career last 6, recency half-life 4 games | The past-scoring and usage inputs | The README's v1 → v2 row: adding the usage, recency and injury inputs as a group cut the miss 4.74 → 4.72 (2022–2025). No comparison of window lengths is on record. | Result on record → R2 |
 | N3 | Who gets a projection (build_proj.py) | Played in the last 4 weeks; in Weeks 1–2 last season's players too | The pool projected each week | No reason recorded | No source → R3 |
 | N4 | Teammates out (build_proj.py) | Only teammates who played in the last 3 weeks count | Vacated target and carry shares | Code comment: tested, MAE −0.003, not significant | Tested |
@@ -354,6 +354,20 @@ only decide what gets logged and when the logger stops, so they don't change any
 | N127 | Core markets (`CORE_MARKETS`) | 9 keys: `player_pass_yds`, `player_pass_tds`, `player_pass_interceptions`, `player_rush_yds`, `player_reception_yds`, `player_receptions`, `player_anytime_td`, `player_field_goals_made`, `player_kicking_points` | The only markets logged and requested (filter and fallback). The other 27 confirmed keys (IDP, 1st / 2+ / 3+ TD, quarter / half, alt ladders, etc.) are dropped. | Chosen for fantasy scoring and kicking. The 9 keys are all in PropLine's confirmed list (run 50289563401, 36 keys listed). | Reason on record (fantasy scoring); no test on record |
 
 
+## Post-Week 18 projections bundle, staged (`scripts/proj/build_proj.py`, `scripts/proj/weather.py`; `swarm/dec-updates`)
+
+From the Stage 2.5 ablation lab and the Stage 1 weather lab (both on `swarm/proj-lab`: `scripts/backtests/proj_ablation_lab/`,
+`scripts/backtests/proj_weather_lab/`). Staged on `swarm/dec-updates` for one merge after Week 18; `main` doesn't have them.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N128 | TE component split (`TE_SPLIT`) | On, TE only | TEs fit receiving points (receptions + 0.1 × receiving yards + 6 × receiving TDs) and everything else apart, both on every position's rows with the position flags, and sum them; the component lags (last 4, season to date) are added to the TE fit | Stage 2.5 `C_comp_split`, walk-forward 2022–2026 from a 2013 start: −0.021 [−0.035, −0.008], 5 of 5 on ours; on the blend (2022–2025) −0.009 [−0.015, −0.003], 4 of 4. It hurts QBs (+0.032 ours, +0.015 blend), so it's TE only. | Tested |
+| N129 | RB vacated usage × depth tier (`RB_TIER`) | On, RB only | RBs get the vacated target / carry shares times a top-target / top-carry flag, and the two flags | Stage 2.5 `E2_vacated_x_tier`: −0.025 [−0.049, −0.003], 4 of 5 on ours; blend −0.008 [−0.014, −0.002], 3 of 4. From a 2020 start it was weaker (−0.018, range crosses 0), so it rides on N1's 2013 start. | Tested |
+| N130 | Tier cuts (`TIER_T`, `TIER_C`) | Top 2 by last-4 target share; top 1 by last-4 carry share; ranked within team and week across every position | Which players count as the team's top target / carry options | The blend check's tier-cut alternatives: the carry cut matters (top 2: −0.003 to −0.004, crosses 0), the target cut doesn't (top 1 / 2 / 3 equal). Target cut 2 kept as the best point estimate. | Tested (carry cut); target cut a tie |
+| N131 | Weather window (`WINDOW`) | Kickoff to kickoff + 3h15m; the hourly rows that overlap it | The hours summed for rain | The weather lab's window (its fetch script); not compared with other windows | Reason on record (game length); no test |
+| N132 | Rain cut (`RAIN_HEAVY_MM`) | Light > 0 and < 6 mm; heavy ≥ 6 mm; indoor zeroed; retractable roofs with no roof listed get no terms | Which games carry a rain term | The weather lab's pre-registered terms (weather research); the cut itself not compared with others | Reason on record; no test of the cut |
+| N133 | WR rain multiplier (`B_WR`) | light −0.101, heavy −0.135 (WR × (1 + b)) | Lowers WR projections in forecast rain; **shadow only**: logged, applied only with `PROJ_WEATHER_WR=1` | The lab's fit on the historical-forecast source for test season 2026 (fit on 2021–2025). Passes there: −0.0085 [−0.0134, −0.0036], 5 of 5 (realized: −0.0109, 5 of 5). **Fails on the true day-ahead forecast** (previous runs, day 1): −0.0045 [−0.0113, +0.0018], 2 of 5. The historical forecast is stitched from short-lead runs, so a pass there means rain known close to kickoff. Not scored on the blend. | Tested on near-realized forecasts only; not cleared for live |
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,
@@ -362,7 +376,7 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R | Number | The test |
 |---|---|---|
 | P1–P9 | Hand-set priors | NOTES J16 |
-| R1 | Projection training window (N1) | Refit from the earliest season every input supports; walk-forward against the README's 2022–2025 table |
+| R1 | Projection training window (N1) | Refit from the earliest season every input supports; walk-forward against the README's 2022–2025 table **Done Dec 18 2026: 2013 start, see N1.** |
 | R2 | Projection input windows (N2) | A few window lengths, walk-forward, same table |
 | R3 | Projection pool (N3) | How many real starters the 4-week rule leaves out, and what a longer window costs |
 | R4 | Projection fit settings (N5) | Alpha and leaf size over a small grid; the ridge / boosting split by position |

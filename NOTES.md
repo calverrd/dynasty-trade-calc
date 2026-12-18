@@ -440,6 +440,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - J7. Betting-line step (top_down_blend_test, graded live since Week 13: 4.264 -> 4.247): move it into the live blend
     for next season if it misses less in at least 4 of Weeks 13-17 and start / sit isn't worse; else it stays a
     scorecard line.
+    **N1 cutover (Dec 18 2026): from Week 16 the projection trains from 2013, not 2020 (NUMBERS N1).** Weeks 13-15 of
+    this check were graded on the 2020-trained projection, Weeks 16-17 on the 2013-trained one. Both sides of the
+    comparison use our projection, so the switch moves both; read Weeks 13-15 and 16-17 apart before calling it.
   - J8. Playoff odds with division seeding: pull the simulator out as a pure function, model division winners'
     automatic bids (the division quotas and bracket already in LEAGUE_RULES), regrade with the playoff backtest. Pass: division
     leagues' Brier skill up (today +5.6% overall against +15% without divisions) and no league worse.

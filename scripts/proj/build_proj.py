@@ -46,7 +46,14 @@ URL = {
 GAMES_URL = f"{REL}/schedules/games.csv"
 IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
 POS = ["QB", "RB", "WR", "TE"]
-FIRST_TRAIN = 2020   # NUMBERS.md N1: no reason on record (rework R1)
+FIRST_TRAIN = 2013   # NUMBERS.md N1: the earliest season every input covers (snap counts start 2013); Stage 2.5 lab, Dec 17
+# Post-Week 18 bundle (staged on swarm/dec-updates; Stage 2.5 lab on swarm/proj-lab, scripts/backtests/proj_ablation_lab/):
+# each change is applied only at the position where it passed on our number and on the blend. PROJ_BUNDLE_OFF=1 turns
+# both off (the before/after check; NUMBERS N128-N131).
+BUNDLE_ON = not os.environ.get("PROJ_BUNDLE_OFF")
+TE_SPLIT = BUNDLE_ON   # NUMBERS N128: TEs fit receiving points and the rest apart, summed (C_comp_split)
+RB_TIER = BUNDLE_ON    # NUMBERS N129: RBs get vacated usage x depth tier (E2_vacated_x_tier)
+TIER_T, TIER_C = 2, 1  # NUMBERS N130: tier = a top-2 target share / the top carry share on his team, last 4 games
 # POS_PRIOR stands in for last season's PPG when a player has none (rookies, a lost season); baseline_ppr pulls
 # toward it. Hand-set Dec 4 2026 with this builder, never fit or tested: NUMBERS.md P1, descriptive check in
 # scripts/backtests/priors_check/. The .fillna(8.0) below is never reached (only these four positions are kept).
@@ -178,6 +185,11 @@ def main():
     s["fl"] = num(s, ["rushing_fumbles_lost"]) + num(s, ["receiving_fumbles_lost"]) + num(s, ["sack_fumbles_lost"])
     s["ppr"] = num(s, ["fantasy_points_ppr"])
     s["qb6"] = s.pass_yd * 0.04 + s.pass_td * 6 - s.pass_int * 4 + s.rush_yd * 0.1 + s.rush_td * 6 - s.fl * 2
+    # PPR components, which sum exactly to ppr (the Stage 2.5 lab's definitions): receiving, rushing, the rest
+    # (passing, 2-pt conversions, fumbles). Their lags feed the TE split (TE_SPLIT).
+    s["c_rec"] = num(s, ["receptions"]) + 0.1 * num(s, ["receiving_yards"]) + 6 * num(s, ["receiving_tds"])
+    s["c_rush"] = 0.1 * s.rush_yd + 6 * s.rush_td
+    s["c_rest"] = s.ppr - s.c_rec - s.c_rush
     s["fut"] = 0
 
     # target-week rows: everyone who played in the last 4 weeks for a team that still plays this week
@@ -257,6 +269,11 @@ def main():
     df["ppr_career_l6"] = pg["ppr"].shift(1).groupby(df.player_id).transform(lambda x: x.rolling(6, min_periods=1).mean())
     df["xfp_career_l6"] = pg["xfp"].shift(1).groupby(df.player_id).transform(lambda x: x.rolling(6, min_periods=1).mean())
     df["last_ppr"] = g["ppr"].shift(1)
+    # component lags for the TE split: last 4 and season to date, the same shift-within-season pattern as above
+    for c in ["c_rec", "c_rush", "c_rest"]:
+        sh = g[c].shift(1)
+        df[f"{c}_l4"] = sh.groupby(key).transform(lambda x: x.rolling(4, min_periods=1).mean())
+        df[f"{c}_std"] = sh.groupby(key).transform(lambda x: x.expanding(min_periods=1).mean())
     prior = df.position.map(POS_PRIOR).fillna(8.0)
     anchor = df.prior_yr_ppr.fillna(prior)
     w = df.games_played_std / (df.games_played_std + 4.0)   # 4 games of weight: hand-set, not tested (NUMBERS.md P2)
@@ -317,6 +334,17 @@ def main():
         out_now = set(out[(out.season == cur) & (out.week == wk)].player_id)
         df = df[~((df.fut == 1) & df.player_id.isin(out_now))]
 
+    # RB depth tier (RB_TIER): his rank on his team that week by last-4 target share and carry share, among the
+    # players who played (past weeks) or are projected (the target week), every position counted; the lab's ranking
+    played_or_fut = (df.fut == 1) | (df.attempts + df.carries + df.targets > 0) | (df.ppr.fillna(0) != 0)
+    rk_by = [df.season, df.week, df.team]
+    rk_t = df.target_share_l4.where(played_or_fut).groupby(rk_by).rank(ascending=False, method="first")
+    rk_c = df.carry_share_l4.where(played_or_fut).groupby(rk_by).rank(ascending=False, method="first")
+    df["tier_t"] = (rk_t <= TIER_T).astype(float); df["tier_c"] = (rk_c <= TIER_C).astype(float)
+    df["vts_x_tier"] = df.vacated_target_share * df.tier_t; df["vcs_x_tier"] = df.vacated_carry_share * df.tier_c
+    F_COMP = [f"{c}_{h}" for c in ("c_rec", "c_rush", "c_rest") for h in ("l4", "std")]
+    F_TIER = ["vts_x_tier", "vcs_x_tier", "tier_t", "tier_c"]
+
     F = ["baseline_ppr", "ppr_l4", "ppr_std", "ppr_career_l6", "xfp_l4", "xfp_std", "xfp_career_l6", "prior_yr_ppr",
          "prior_yr_xfp", "prior_yr_games", "games_played_std", "targets_l4", "targets_std", "target_share_l4",
          "target_share_std", "carries_l4", "carries_std", "carry_share_l4", "attempts_l4", "air_yards_l4", "wopr_l4",
@@ -343,15 +371,49 @@ def main():
         te = test.position == p
         if not te.any():
             continue
-        if p == "TE":
+        if p == "TE" and TE_SPLIT:
+            # receiving points and everything else fit apart (both trained on every position, as TEs are), summed
+            fe = F + F_COMP + ["isQB", "isRB", "isWR"]
+            test.loc[te, "proj"] = (fit(train, test[te], fe, "c_rec")
+                                    + fit(train.assign(c_rushrest=train.ppr - train.c_rec), test[te], fe, "c_rushrest"))
+        elif p == "TE":
             test.loc[te, "proj"] = fit(train, test[te], F + ["isQB", "isRB", "isWR"], "ppr")
         else:
             tr = train[train.position == p]
-            test.loc[te, "proj"] = fit(tr, test[te], F, "ppr")
+            test.loc[te, "proj"] = fit(tr, test[te], F + (F_TIER if p == "RB" and RB_TIER else []), "ppr")
             if p == "QB":
                 test.loc[te, "proj6"] = fit(tr, test[te], F, "qb6")
     test["proj"] = test.proj.clip(lower=0)
     test["proj6"] = test.proj6.clip(lower=0)   # (Dec 17, swarm Pass 2 Batch A) the same floor as proj; qb6 itself (L157) unchanged
+
+    # (post-Week 18 bundle) WR rain, scripts/proj/weather.py: off by default. PROJ_WEATHER_LOG=folder writes a shadow log
+    # (each game's weather / roof tags, each WR before and after); PROJ_WEATHER_WR=1 also applies it (NUMBERS N133).
+    # Any failure leaves the projections as they are.
+    wx_dir, wx_apply = os.environ.get("PROJ_WEATHER_LOG"), bool(os.environ.get("PROJ_WEATHER_WR"))
+    if wx_dir or wx_apply:
+        try:
+            import weather
+            tags = weather.game_tags(todo, games)
+            is_wr = test.position == "WR"
+            mult = test.team.map(lambda t: weather.wr_multiplier(tags.get(t, {}))).where(is_wr, 1.0).astype(float)
+            base_wr = test.proj.copy()
+            if wx_apply:
+                test["proj"] = test.proj * mult
+            moved = int((is_wr & (mult != 1.0)).sum())
+            print(f"  weather: {len(tags) // 2} games tagged, {moved} WRs with a rain term, applied={wx_apply}")
+            if wx_dir:
+                os.makedirs(wx_dir, exist_ok=True)
+                name = "player_display_name" if "player_display_name" in test.columns else "player_id"
+                rows = [[r.player_id, getattr(r, name), r.team, round(float(b), 2), round(float(b * m), 2)]
+                        for r, b, m in zip(test[is_wr].itertuples(), base_wr[is_wr], mult[is_wr])]
+                games_out = {f"{t['away']}@{t['home']}": {k: v for k, v in t.items() if k != "road_in_dome"}
+                             for t in tags.values()}
+                write_json_atomic(os.path.join(wx_dir, f"{cur}-w{wk}.json"), {
+                    "season": cur, "week": wk, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+                    "shadow_only": not wx_apply, "b_wr": weather.B_WR, "games": games_out,
+                    "wr_cols": ["player_id", "name", "team", "base", "with_rain"], "wr": rows})
+        except Exception as e:
+            print(f"  weather: skipped ({type(e).__name__}: {str(e)[:200]}); projections unchanged")
 
     sl = ids[["gsis_id", "sleeper_id"]].dropna().drop_duplicates("gsis_id")
     sl["sleeper_id"] = pd.to_numeric(sl.sleeper_id, errors="coerce").dropna().astype(int).astype(str)

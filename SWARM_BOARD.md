@@ -508,3 +508,18 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — `test_asof_leakage_audit` (Dec 18, `swarm/dec-updates`)
 - Files: `tests/proj/check_asof_leakage.py`, `.github/workflows/proj-leakage.yml`, NOTES.md. No live code or data changed. Local run: all passed (2025 Week 10: 312 rows, 0 inputs moved; Week 11: 32 of 45 moved; injected leak caught).
+
+### Log — PropLine prop logger (Dec 18, `swarm/dec-updates`; workflow file only on `main`)
+- Files: `scripts/proj/fetch_props.py`, `tests/proj/test_fetch_props.py`, `.github/workflows/propslog.yml` (also on `main`, 5bf2380: checks out and commits only to this branch), NUMBERS N121–N127, `data/propslog/2026-w15.json.gz`. Nothing reads `data/propslog/`.
+- First clean run 50290321302: status ok, 9 core markets (confirmed by the markets endpoint, 36 `player_` keys listed), 60,233 rows, 15 of 16 games (Thursday's game had already been played), 4 calls, 992 of 1,000 left; file 359,370 bytes. 21 offline tests pass. The first three runs failed on a non-ASCII character in the API key secret (fixed by the owner).
+
+### Log — N1 2013 training start (Dec 18; on a `main` worktree, commit 4645d54 not pushed; same lines here)
+- Files: `scripts/proj/build_proj.py` (`FIRST_TRAIN` 2020 → 2013), NUMBERS N1 / R1, NOTES J7 (Week 16 cutover). Evidence: Stage 2.5 lab (`swarm/proj-lab`), ours 2022–2026: 4.724 → 4.711, −0.013 [−0.021, −0.006], 4 of 5; QB −0.059. Not scored on the blend by itself.
+- Checks on `main`'s builder: as-of leakage audit all passed (45 inputs). Week 15 rebuild, 440 players: mean change +0.02, mean |change| 0.27, max 1.95, 61 moved > 0.5. Build 68 s → 117 s.
+
+### Log — post-Week 18 projections bundle, staged (Dec 18, `swarm/dec-updates`, not pushed)
+- Files: `scripts/proj/build_proj.py` (TE split, RB tier, weather hook), `scripts/proj/weather.py`, `scripts/proj/stadiums.json` (copied from the weather lab), `tests/proj/test_weather.py`, `tests/proj/check_asof_leakage.py` (now also checks the bundle inputs), `.github/workflows/weather-shadow.yml`, NUMBERS N128–N133.
+- Before / after on the same Week 15 snapshot (`PROJ_BUNDLE_OFF=1` vs on, positions from `db_playerids.csv`): QB 52 of 52 identical; WR 186 of 187 identical (the one that moved is an RB in nflverse); RB 114 of 122 moved (mean −0.136, mean |change| 0.377, max 1.79); TE 98 of 108 moved (mean −0.040, mean |change| 0.151, max 0.72).
+- Leakage audit on this builder: all passed, 55 inputs (45 + 10 bundle). Weather unit tests 9 / 9. Weather end to end with no network: 15 games tagged (10 outdoor failed soft, 3 domes, 2 retractable roofs unknown), projections byte-identical.
+- WR rain (N133) stays shadow: it passed on the near-realized historical forecast, not on the day-ahead forecast. Apply only with `PROJ_WEATHER_WR=1` after a decision.
+- Where I'd look hardest for my own error: (1) the RB tier ranks the target week among projected players while the lab ranked among players who played, so a late scratch not on the injury report holds a tier slot live but not in the lab; (2) the TE split trains `c_rushrest = ppr − c_rec`, which assumes nflverse's `fantasy_points_ppr` matches the component formula (2-pt conversions and fumbles fall in the rest term, as in the lab); (3) the weather log hasn't seen a real Open-Meteo response yet: the first dry run is the check of the window and units.
