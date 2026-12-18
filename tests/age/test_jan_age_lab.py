@@ -70,3 +70,34 @@ class TestRuns(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestJ3(unittest.TestCase):
+    def setUp(self):
+        spec = importlib.util.spec_from_file_location("j3", os.path.join(ROOT, "scripts/backtests/jan_age/j3_missed_season.py"))
+        self.J = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.J)
+
+    def test_rows_and_flags(self):
+        ss = pd.DataFrame([dict(player_id="a", season=2009, gp=12, ppg=14.0, age=27.0), dict(player_id="a", season=2010, gp=5, ppg=9.0, age=28.0),
+                           dict(player_id="a", season=2011, gp=10, ppg=13.0, age=29.0), dict(player_id="b", season=2009, gp=16, ppg=20.0, age=25.0),
+                           dict(player_id="b", season=2011, gp=16, ppg=20.0, age=27.0)])
+        D = self.J.rows({"WR": ss}, 2010, 2012).set_index(["player_id", "season"])
+        self.assertEqual(D.loc[("a", 2010), "missed"], 1.0); self.assertEqual(D.loc[("a", 2010), "y"], 1)   # 5 games, then 13.0 over 10
+        self.assertEqual(D.loc[("a", 2010), "prior"], 14.0)
+        self.assertNotIn(("b", 2010), D.index)          # no games at all in s: not a row (lab 50: counted apart, not graded)
+
+    def test_grade_on_synthetic_rows(self):
+        rng = np.random.default_rng(2); n = 1200
+        D = pd.DataFrame(dict(season=rng.integers(2001, 2025, n), prior=rng.uniform(12, 22, n), age=rng.uniform(23, 33, n), gp_s=rng.integers(1, 18, n)))
+        D["missed"] = (D.gp_s <= 7).astype(float); D["isRB"] = 0.0; D["isTE"] = 0.0
+        D["y"] = (rng.uniform(size=n) < 1 / (1 + np.exp(-(-4 + 0.25 * D.prior - 0.8 * D.missed)))).astype(int)
+        g = self.J.grade(D, 2006)
+        self.assertEqual(g["n"], int((D.missed == 1).sum()))
+        self.assertTrue(all(b[4] in ("ok", "off", "can't tell") for b in g["bins"]))
+        self.assertTrue(all(b[4] == "can't tell" for b in g["bins"] if b[1] < self.J.BIN_MIN))
+
+    def test_waits_for_2026(self):
+        raw = tempfile.mkdtemp()
+        pd.DataFrame([dict(season=2026, game_type="REG", home_score=None), dict(season=2025, game_type="REG", home_score=20)]).to_csv(os.path.join(raw, "games.csv"), index=False)
+        r = subprocess.run([sys.executable, "-I", os.path.join(ROOT, "scripts/backtests/jan_age/j3_missed_season.py"), raw, os.path.join(raw, "o.txt")], capture_output=True, text=True)
+        self.assertNotEqual(r.returncode, 0); self.assertIn("2026 regular season is final", r.stderr)

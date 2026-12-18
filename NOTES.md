@@ -488,6 +488,19 @@ different filter, and it silently looks like a worse model rather than a wrong t
     +0.053; brief 41's 5 seasons had a range through zero), and its badges hold up (Window closing teams fell 83% of the
     time against 51% for unlabelled teams at the same rank). Single players: still no better than plain PPG (-0.007).
     January: re-grade with base 2025 only; no new curve.
+  - (Dec 18, later) Staged, nothing scored, each refuses or reports "waiting" until 2026 is final:
+    - J13 `scripts/backtests/j13_rb_odds/j13.py`: lab 52's rows reproduce the shipped RB odds exactly (b0 -0.3109,
+      n 2178); the W3 candidate is fit on 2016-2025 and frozen in j13_candidate.json (b0 -0.2805, x1 0.243, x2 0.027,
+      td 0.2518: the td weight is positive as in lab 52, and x1 takes most of x2's weight once td is in); `--confirm`
+      scores both on 2026 weeks 5-13 once (ship if the gain is above 0).
+    - J3 `scripts/backtests/jan_age/j3_missed_season.py`: lab 50 Part D's rows and model from 2001 (J12); on 2011-2024
+      it reproduces lab 50 (87 graded, 23 repeated, 935 fitted rows, Brier -0.0144, walk-forward -0.0185). Bins with
+      under 20 players read "can't tell" (P50-5). Base season 2025 scored once.
+    - J7 `scripts/backtests/jan_prework/j7_betting_line.py`: reads the live scorecard; Weeks 13-14 graded so far (tdg
+      better in both on MAE; pooled start / sit 0.638 vs 0.640, a hair worse so far); 13-15 and 16-17 printed apart.
+    - J5 `scripts/backtests/jan_prework/j5_injury_cuts.py`: 33 players tagged csell_ir and the rbuy_ir list, at their first
+      snapshot (Dec 10 / 16); played-again outcome after Week 18. The 25% cut itself can't be moved from these logs (they
+      keep redraft rank, not rdv): add rdv and RDV_MED to next season's tag rows to test other cuts.
   - (Dec 18, owner's calls) Filed before 2026's last weeks are seen: J11's tiebreak (the formula if it beats the base
     rate and PPG alone on base season 2025, else PPG alone; jan_age/PLAN.md); P1 × 0.75 / R4 alpha 10 / R2 last 3 → 2
     re-scored one by one and together on 2026 Weeks 15-18 (jan_prework/PLAN.md "January confirmation"); TE's lower

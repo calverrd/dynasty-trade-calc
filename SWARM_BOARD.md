@@ -612,3 +612,8 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Tests: tests/age 26 (sell table 3, J14 5, J17 5 new), check_proj_ranges 48/48, syntax 22/22.
 - Where I'd look hardest for my own error: (1) the QB divisor was set on the same pairs that showed the problem; (2) J14's peer rule leaves most SELL NOW players ungraded, which the owner may want to widen before Jan 11, never after; (3) the sell table's band edges and pooling are still unsourced (R60).
 - Follow-up (Dec 18): Gemini confirmed b99ec38 (League tab row done); J6 weights kept (owner); J14 adds a 50% fallback window for SELL NOW / SELL WINDOW, reported beside the 35% primary grade (picked on peer counts only, before Jan 11), with a test.
+
+### Log — J13 / J3 / J7 / J5 staged (Dec 18, `swarm/dec-updates`, not pushed)
+- Files: `scripts/backtests/j13_rb_odds/{j13.py, j13_candidate.json, j13_out.txt}`, `scripts/backtests/jan_age/j3_missed_season.py`, `scripts/backtests/jan_prework/{j7_betting_line.py, j5_injury_cuts.py}`, tests `tests/age/test_j7_j13.py` + J3 cases in `test_jan_age_lab.py` (age suite 36). NOTES J-list entry; NUMBERS N43.
+- Step 0s: J13 reproduces write_column.py's RB odds exactly; J3 reproduces lab 50 Part D on 2011-2024. J7 and J5 read live logs (Weeks 13-14 graded; 2 prediction snapshots).
+- Where I'd look hardest for my own error: (1) J13's candidate weights shift between x1 and x2 once td is in (collinear inputs), so read its gain, not its weights; (2) J7's verdict needs all five weeks, and Weeks 16-17 run on the 2013-trained projection; (3) J5's played-again outcome counts any regular-season game after the snapshot, including a one-snap return.
