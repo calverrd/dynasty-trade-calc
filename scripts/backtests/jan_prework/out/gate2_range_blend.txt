@@ -1,0 +1,27 @@
+# Gate 2: range calibration around the shown number (blend), run 2026-12-18 15:30Z (shadow)
+rows: 21108 player-weeks 2022-2025 (live recipe, out of sample); centred on the blend for 93.9% (ours alone where Sleeper has no projection); methods: QB qgbm_swap, RB qgbm_swap, WR qgbm_swap, TE flat
+
+## Coverage by position (target 20 / 60 / 20; pass = each tail 17-23%)
+pos     rows   below P20  inside  above P80   tails ok   pinball  flat pinball  diff
+QB      2620       22.3%   57.6%      20.1%        yes     2.317         2.391  -0.074
+RB      5517       18.6%   61.2%      20.2%        yes     1.770         1.814  -0.044
+WR      8594       20.0%   58.9%      21.2%        yes     1.843         1.875  -0.032
+TE      4377       17.5%   58.5%      24.0%         NO     1.445         1.445  +0.000
+ALL    21108       19.4%   59.3%      21.4%        yes     1.800         1.834  -0.033
+
+## By season, below P20 / above P80
+QB: 2022 21%/20% · 2023 22%/21% · 2024 20%/22% · 2025 26%/18%
+RB: 2022 23%/21% · 2023 15%/20% · 2024 17%/22% · 2025 20%/18%
+WR: 2022 22%/21% · 2023 18%/21% · 2024 19%/21% · 2025 21%/20%
+TE: 2022 19%/24% · 2023 17%/25% · 2024 17%/24% · 2025 17%/24%
+
+## QB by thirds of the shown number (below P20 / above P80)
+  low 31%/15% (875) · mid 18%/24% (871) · high 18%/22% (874)
+
+## Median P80 - P20 and median P50 - shown number
+  QB: width 12.5, P50 - shown -0.9
+  RB: width 9.6, P50 - shown -1.2
+  WR: width 9.6, P50 - shown -1.4
+  TE: width 6.0, P50 - shown -1.1
+
+Notes: the Stage 3 lab scored these methods on its own frame (a 2020 start, no TE split or RB tier); this is the recipe that would ship. The page shows ranges only in full-PPR leagues.
