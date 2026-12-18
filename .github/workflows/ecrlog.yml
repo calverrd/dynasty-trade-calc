@@ -1,9 +1,9 @@
-name: FantasyPros K / D/ST rankings log (shadow)
+name: FantasyPros weekly rankings log (shadow)
 
-# Shadow-only (owner, Dec 18: to know how our kicker model compares, not to show it). scripts/proj/fetch_fp_ecr.py saves
-# FantasyPros' K and D/ST consensus rankings (DynastyProcess's daily fp_latest_weekly scrape) to
-# data/ecrlog/<season>-w<week>.json on swarm/dec-updates, one row per team kept from its last run before kickoff.
-# Nothing reads that folder; our own K / D/ST numbers are frozen each run in data/projlog/*-kdst.json for the grading.
+# Shadow-only (owner, Dec 18: to know how all our rankings compare, not to show them). scripts/proj/fetch_fp_ecr.py saves
+# FantasyPros' QB / RB / WR / TE / K / D/ST consensus rankings (DynastyProcess's daily fp_latest_weekly scrape) to
+# data/ecrlog/<season>-w<week>.json on swarm/dec-updates, one row per player (K / D/ST: per team) kept from its last run
+# before kickoff. Nothing reads that folder; our own numbers are frozen each run in data/projlog for the grading.
 # Runs (UTC, December and January): Thu 23:30 (before the Thursday game), Fri 16:30 (holiday games), Sat 20:30, Sun 16:30;
 # and the manual button. GitHub runs schedules only from the default branch's copy of this file.
 # Runtime check (CLAUDE.md rule 4): two downloads (about 0.4 MB and 2 MB), no API quota, inside the 10-minute timeout.
@@ -38,7 +38,7 @@ jobs:
       - name: Unit tests (no network)
         run: python -m unittest discover -s tests/proj -p "test_fetch_fp_ecr.py"
 
-      - name: Log this week's K / D/ST rankings (data/ecrlog)
+      - name: Log this week's rankings (data/ecrlog)
         run: python scripts/proj/fetch_fp_ecr.py
 
       # Commits only data/ecrlog, to this branch. Never main.
@@ -50,7 +50,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes."
           else
-            git commit -m "FantasyPros K / D/ST rankings log ($(date -u +'%F %H:%M') UTC)"
+            git commit -m "FantasyPros rankings log ($(date -u +'%F %H:%M') UTC)"
             for i in 1 2 3; do
               if git pull --rebase -X theirs origin swarm/dec-updates && git push origin HEAD:swarm/dec-updates; then break; fi
               git rebase --abort 2>/dev/null || true

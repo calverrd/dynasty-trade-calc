@@ -97,24 +97,27 @@ def kdst_constants(games, cur, stats_dir, KL, first=1999):
             for r in K:
                 ak[(r["w"], KL.tk(r["tm"]))] = ak.get((r["w"], KL.tk(r["tm"])), 0.0) + KL.k_points(r)
             ad = {(r["w"], KL.tk(r["tm"])): KL.def_points(r) for r in D}
-            for wk in sorted({r[0] for r in rows if r[6] is not None}):
+            # (Dec 18 fix) K and D/ST each need only their own actual score: data/stats has kicker rows from 1999 but
+            # defense rows only from 2026, and the first version skipped every team-week without a defense row, so both
+            # constants came from 2026 alone
+            for wk in sorted({w for (w, _) in ak} | {w for (w, _) in ad}):
                 if wk < 3:
                     continue
                 for t, o in KL.ours(int(y), wk).items():
-                    if (wk, t) not in ad:
-                        continue
                     if o[0] is not None and (wk, t) in ak:
-                        pk.append((o[0], ak[(wk, t)]))
-                    if o[1] is not None:
-                        pd_.append((o[1], ad[(wk, t)]))
+                        pk.append((o[0], ak[(wk, t)], y))
+                    if o[1] is not None and (wk, t) in ad:
+                        pd_.append((o[1], ad[(wk, t)], y))
             cache.clear()
         KL.load_stats, KL.DATA = load, old_data
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
-    k = np.array(pk); d = np.array(pd_)
+    k = np.array(pk, dtype=float); d = np.array(pd_, dtype=float)
     kk = k[k[:, 0] > 0]
     rk = [round(float(np.quantile(kk[:, 1] / kk[:, 0], q)), 4) for q in QS]
-    zd = (d[:, 1] - d[:, 0]) / np.sqrt(np.clip(d[:, 0], 0, None) + 1)
-    rd = [round(float(np.quantile(zd, q)), 4) for q in QS]
-    return {"K": {"method": "flat", "q": rk, "rows": int(len(kk))},
-            "DST": {"method": "scaled", "q": rd, "rows": int(len(d))}, "seasons": [first, cur - 1]}
+    out = {"K": {"method": "flat", "q": rk, "rows": int(len(kk)), "seasons": [int(kk[:, 2].min()), int(kk[:, 2].max())]}}
+    if len(d):
+        zd = (d[:, 1] - d[:, 0]) / np.sqrt(np.clip(d[:, 0], 0, None) + 1)
+        out["DST"] = {"method": "scaled", "q": [round(float(np.quantile(zd, q)), 4) for q in QS], "rows": int(len(d)),
+                      "seasons": [int(d[:, 2].min()), int(d[:, 2].max())]}
+    return out

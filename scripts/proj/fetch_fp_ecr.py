@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""Shadow-only logger of FantasyPros' weekly K and D/ST consensus rankings (ECR), from DynastyProcess's daily scrape
-(fp_latest_weekly.csv). Owner, Dec 18: for knowing how our kicker model compares, not for showing on the page.
+"""Shadow-only logger of FantasyPros' weekly consensus rankings (ECR) for QB, RB, WR, TE, K and D/ST, from DynastyProcess's daily scrape
+(fp_latest_weekly.csv; the PPR pages for RB / WR / TE). Owner, Dec 18: to know how all our rankings and projections
+compare, not for showing on the page.
 
 Writes only data/ecrlog/<season>-w<week>.json. Season and week: the nflverse schedule game each row's kickoff falls on
 (the most common week), else data/proj.json (read only; on a branch it can lag main's live copy). One snapshot per
@@ -21,10 +22,10 @@ from pathlib import Path
 
 URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/fp_latest_weekly.csv"
 GAMES_URL = "https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv"
-POS = {"K", "DST"}
+POS = {"QB", "RB", "WR", "TE", "K", "DST"}
 TEAM = {"JAC": "JAX", "LAR": "LA", "WSH": "WAS", "LVR": "LV"}   # FantasyPros codes -> nflverse codes
 REPO = Path(__file__).resolve().parents[2]
-COLS = ["pos", "team", "name", "rank", "ecr", "sd", "best", "worst", "proj_pts", "opp", "kickoff_utc", "scrape_date"]
+COLS = ["pos", "team", "name", "fp_id", "rank", "ecr", "sd", "best", "worst", "proj_pts", "opp", "kickoff_utc", "scrape_date"]
 
 
 def parse(text: str) -> list[dict]:
@@ -38,14 +39,20 @@ def parse(text: str) -> list[dict]:
             ko = None
         num = lambda k: float(r[k]) if r.get(k) not in (None, "", "NA") else None
         out.append({"pos": r["pos"], "team": TEAM.get(r.get("team") or "", r.get("team") or ""), "name": r.get("player_name"),
+                    "fp_id": r.get("fantasypros_id"),
                     "rank": int(num("rank")) if num("rank") is not None else None, "ecr": num("ecr"), "sd": num("sd"),
                     "best": num("best"), "worst": num("worst"), "proj_pts": num("r2p_pts"), "opp": r.get("player_opponent"),
                     "kickoff_utc": ko, "scrape_date": r.get("scrape_date")})
-    # a team can list two kickers (a new signing): keep its best-ranked one, the kicker the page and the backtest use
+    # K / D/ST are one per team: a team can list two kickers (a new signing), so keep its best-ranked one, the kicker the
+    # page and the backtest use. Players are keyed by their FantasyPros id.
     best = {}
     for r in sorted(out, key=lambda r: r["rank"] if r["rank"] is not None else 10**6):
-        best.setdefault((r["pos"], r["team"]), r)
+        best.setdefault(key_of(r), r)
     return list(best.values())
+
+
+def key_of(r: dict) -> str:
+    return f"{r['pos']}|{r['team']}" if r["pos"] in ("K", "DST") else f"{r['pos']}|{r.get('fp_id') or r.get('name')}"
 
 
 def week_from_games(rows: list[dict], games_csv: str):
@@ -75,7 +82,7 @@ def merge(old: dict | None, rows: list[dict], season, week, now: datetime) -> di
          "cols": COLS, "rows": {}, "runs": []}
     kept = updated = 0
     for r in rows:
-        key = f"{r['pos']}|{r['team']}"
+        key = key_of(r)
         ko = r.get("kickoff_utc")
         started = ko is not None and datetime.fromisoformat(ko) <= now
         if key in doc["rows"] and started:
