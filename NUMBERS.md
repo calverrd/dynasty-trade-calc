@@ -372,6 +372,18 @@ From the Stage 2.5 ablation lab and the Stage 1 weather lab (both on `swarm/proj
 | N136 | Range method by position (`FLAT_POS`, `r_info.method`) | QB / RB / WR `qgbm_swap`; TE flat; K flat; D/ST scaled | How each position's range is made | Stage 3 blend-centred rerun (2022–2025, 3 of 4 seasons, Bonferroni k = 3): `qgbm_swap` passes QB −0.073, RB −0.037, WR −0.027 mean pinball vs flat; TE −0.008 [−0.017, +0.002], not a pass (owner, Dec 18: TE flat); K: nothing passes; D/ST scaled −0.013, passes. QB tails under `qgbm_swap` 20.9% / 21.3% | Tested |
 | N137 | Ranges on (`RANGES_ON`) and the page's scoring gate | On with the bundle (`PROJ_RANGES_OFF=1` off); the drawer shows numbers only when the league's scoring equals full PPR (`STATS_STD_SC`; K: `K_STD_SC`) | Where ranges appear | Owner, Dec 18 (ranges were fit and scored in full PPR only) | Reason on record |
 
+## Prop-implied points, staged (`scripts/proj/props_implied.py`; `swarm/dec-updates`, shadow)
+
+Turns the PropLine log (`data/propslog/`) into prop-implied fantasy points. Nothing live reads it; the January props lab
+grades it.
+
+| # | Number | Value | What it does | Source | Status |
+|---|---|---|---|---|---|
+| N138 | Probability clamp (`P_MIN`, `P_MAX`) | 0.005 / 0.995 | Every de-vigged probability is kept inside it, so a one-way or long-shot price can't reach 0, 1 or beyond | Set by hand (keeps `-ln(1 - p)` and the inverse normal finite) | No source → rework list |
+| N139 | Spread fits (`SD_FIT`) | sd = a × mean^b: pass yds 67.0 × m^0.015, rush yds 3.69 × m^0.538, rec yds 3.24 × m^0.583, K points 2.36 × m^0.310 | Turns a yardage or kicking-points line and its P(over) into a mean (Normal) | Fit Dec 18 on 2021–2025 regular-season games (nflverse weekly stats: player-seasons with 8+ games and a mean over 5; 181 / 624 / 1,447 player-seasons; kickers: 160 team-seasons from data/stats) | Reason on record (fit), not tested against results |
+| N140 | Core markets by position (`CORE`) | QB pass yds, pass TDs, INTs; RB rush yds, anytime TD; WR / TE rec yds, receptions, anytime TD; K kicking points | Which players count as "complete" (every core market priced) | Set by hand: the markets that carry most of each position's points | No source → rework list |
+| N141 | One-way prices | The missing side filled in as 1 + the book's median two-way overround − this side, then Shin (the all-book median when the book has no two-way market) | De-vigs a Yes with no No, or an Over with no Under | Set by hand (Shin's method needs both sides) | No source → rework list |
+
 ## Rework list
 
 Numbers with no source, or whose own value was never compared. Each gets a plan and pass rule filed before any run,

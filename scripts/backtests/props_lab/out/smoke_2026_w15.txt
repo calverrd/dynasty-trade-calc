@@ -1,0 +1,23 @@
+# Prop-implied points smoke test, 2026 Week 15, run 2026-12-18 14:44Z (shadow)
+props file: 60233 rows, 16 games, layout ['player', 'book', 'market', 'point', 'over', 'under']; players with a usable price: 464
+matched to a Sleeper id: 437 of 464 (26 names not found, 1 shared names left unmatched)
+  not found: Andy Borregales, Ben Sauls, Cam Ball, Cameron Skattebo, Cameron Ward, Charlie Smyth, Chig Okonkwo, Chigoziem Okonokwo, CJ Daniels, Drew Stevens, Jacob Bates, Jacory Merritt, Jeremy Reaves, Jo'Quavious Marks, Kevin Concepcion, Matt Hibner, Matthew Hibner, Max Bredeson, Mitch Tinsley, Nick Emmanwori ...
+data/proj.json: Week 15 (472 players); K: our kicker numbers for 32 teams (data/projlog K / D/ST log); data/ecrlog: 575 rows
+
+## Coverage and levels by position (complete = every core market priced; diffs on complete players only)
+pos   matched  complete  w/ ours  mean props  mean |props-ours|  max |props-ours|  mean (props-ours)  w/ FP  mean |props-FP|  max |props-FP|
+QB         34        29       28       16.12               1.38              4.47               0.56     29            0.83            2.74
+RB        106        53       52       10.48               1.66              6.29              -0.37     53            1.22            4.41
+WR        161        92       92        8.95               1.50              4.22              -0.55     92            1.26            9.42
+TE        111        47       47        6.59               0.99              2.67              -0.59     47            0.76            3.38
+K          25        25       22        7.16               1.28              2.14              -1.27     22            0.90            1.94
+
+## Sanity checks
+implied points outside 0-60: 0
+correlation, props vs ours (complete players, all positions): 0.950 on 241 players
+  QB biggest gaps: props below ours Jared Goff 14.2 vs 17.4, Bryce Young 17.9 vs 20.5; above Spencer Rattler 13.9 vs 10.2, Anthony Richardson 19.3 vs 14.8
+  RB biggest gaps: props below ours Emmett Johnson 6.0 vs 11.5, Rachaad White 2.0 vs 5.4; above Josh Williams 7.3 vs 3.0, Sean Tucker 10.5 vs 4.2
+  WR biggest gaps: props below ours Jakobi Meyers 9.2 vs 13.4, Omar Cooper Jr. 8.0 vs 11.7; above Justin Jefferson 21.1 vs 17.5, Matthew Golden 18.3 vs 14.6
+  TE biggest gaps: props below ours Travis Kelce 10.3 vs 12.9, Zach Ertz 3.2 vs 5.3; above Tyler Higbee 9.4 vs 7.8, Trey McBride 16.5 vs 14.2
+
+Note: Week 15's file was logged before the Yes / No fix, so Anytime TD comes only from books that posted it as Over 0.5 TDs; the next run logs every book's Yes price.

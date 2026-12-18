@@ -272,7 +272,9 @@ def run_week(api: Api, now: datetime) -> dict:
     return run
 
 
-COLS = ["player", "book", "market", "point", "over", "under"]  # compact row layout, stored once per file
+# compact row layout, stored once per file. (Dec 18) yes / no added: Anytime TD prices come as "Yes" / "No" outcomes, and
+# the first layout kept only over / under, so every Anytime TD price without a 0.5 line was dropped
+COLS = ["player", "book", "market", "point", "over", "under", "yes", "no"]
 
 
 def write_week(path: Path, season, week, run: dict) -> None:
@@ -285,6 +287,10 @@ def write_week(path: Path, season, week, run: dict) -> None:
                 old = json.load(f)
             if isinstance(old.get("games"), dict):
                 doc["games"] = old["games"]
+                oc = old.get("cols") or COLS[:6]
+                if oc != COLS:   # an earlier layout: rows padded to this one (missing columns as None)
+                    for g in doc["games"].values():
+                        g["rows"] = [[dict(zip(oc, r)).get(c) for c in COLS] for r in g.get("rows", [])]
             if isinstance(old.get("runs"), list):
                 doc["runs"] = old["runs"]
         except (OSError, EOFError, ValueError, AttributeError):
@@ -294,7 +300,8 @@ def write_week(path: Path, season, week, run: dict) -> None:
     rows_by_game: dict = {}
     for p in run.get("props", []):
         rows_by_game.setdefault(str(p["event_id"]), []).append(
-            [p["player"], p["book"], p["market"], p["point"], p["prices"].get("over"), p["prices"].get("under")]
+            [p["player"], p["book"], p["market"], p["point"], p["prices"].get("over"), p["prices"].get("under"),
+             p["prices"].get("yes"), p["prices"].get("no")]
         )
     written = 0
     for ev in run.get("events", []):

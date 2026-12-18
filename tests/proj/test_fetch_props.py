@@ -257,6 +257,21 @@ class ClientTests(unittest.TestCase):
             self.assertEqual(doc["games"]["g1"]["rows"][0][4], -130)
             self.assertEqual(len(doc["runs"]), 2)
 
+    def test_yes_no_prices_are_kept_and_old_rows_padded(self):
+        ev = {"id": "g1", "bookmakers": [{"key": "bk", "markets": [{"key": "player_anytime_td", "outcomes": [
+            {"name": "Yes", "description": "RB One", "price": 150}, {"name": "No", "description": "RB One", "price": -190}]}]}]}
+        props, _ = fp.parse_props([ev])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "2026-w15.json.gz"
+            old = {"season": 2026, "week": 15, "cols": fp.COLS[:6], "games": {"g0": {"rows": [["X", "b", "player_receptions", 4.5, -110, -110]]}}, "runs": []}
+            with gzip.open(path, "wt", encoding="utf-8") as f:
+                json.dump(old, f)
+            fp.write_week(path, 2026, 15, {"status": "ok", "pulled_at": "A", "events": [EVENTS[0]], "props": props})
+            doc = read_doc(path)
+            self.assertEqual(doc["cols"], fp.COLS)
+            self.assertEqual(doc["games"]["g1"]["rows"][0][fp.COLS.index("yes")], 150)
+            self.assertEqual(doc["games"]["g0"]["rows"][0], ["X", "b", "player_receptions", 4.5, -110, -110, None, None])
+
     def test_401_is_not_retried(self):
         def opener(req, timeout):
             raise urllib.error.HTTPError(req.full_url, 401, "no", email.message.Message(), None)
