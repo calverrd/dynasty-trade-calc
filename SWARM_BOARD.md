@@ -778,3 +778,20 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where I'd look hardest for my own error: (1) WR-A5 has no running test; (2) SC-A3 changes which free agents get the fluke
   tag in non-standard leagues (on purpose: the 40% cut was graded on standard PPR); (3) SC-A4's "Available" means a team
   with any unrostered player in its top 4 a slot.
+
+### Log — How it works number check (Dec 18, `swarm/dec-updates`, not pushed)
+- Checked every report-card number against its source: Proj 4.65 / 4.70 / 4.81 and 2025's 4.59 / 4.70 / 4.75 (scripts/proj/README.md,
+  2026 Weeks 1–12, 3,288 player-weeks); K / D/ST 0.34 / 0.17 vs 0.31 / 0.11, 99.4% / 99.7% (README K / D/ST table); Year 2–3
+  AUC_fin WR 0.91 / TE 0.89 / QB 0.80 / RB 0.79 (NOTES 6a, pinned); top-24 / top-12 skill 28 / 26 / 26 vs 28 / 25 / 22 (bt_odds.py
+  rerun today: 28.1 / 26.3 / 25.9 vs 28.0 / 24.9 / 22.3). All matched.
+- Added (index.html AB_GRADES): Proj note on the 2013 training start (N1: walk-forward 2022–2026, 4.711 vs 4.724, 4 of 5 seasons);
+  top-24 odds note on the first unseen 2026 check (fresh2026/starter_odds_2026_out.txt: pooled said 34.9 did 33.0, skill 38.7%,
+  RB +5.2). Fixed the stale code comment that said RB is unpinned in NOTES 6a (it is pinned: 0.7945).
+- AB_NEXT: added B2S per-mark fit (PLAN_permark.md), the three staged JAN changes (J10, J11, J17), the odds refit, kicker
+  forecast wind (k_dome_wind: wind15 −0.514 on 15+ mph rows; forecast logging from b0a2448).
+- tests/site/check_site.mjs: OFFLINE=1 TW_JS=<file> serves a real Tailwind build behind the stub, so the Glass layer-order
+  check reads z-index offline. With it: all passed; without TW_JS the 2 Glass layer-order failures are the stub (NaN), as before.
+- check_syntax: ok.
+- Where I'd look hardest for my own error: the Proj 2013 line quotes a walk-forward on ours, not the blend (N1 says so);
+  the card's main 4.65 table is still the 2020-start backtest and isn't rerun on 2013.
+

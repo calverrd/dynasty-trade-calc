@@ -13,6 +13,9 @@ import { buildLeague } from './fixture.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.');
 const PORT = +(process.env.PORT || 8790), OFFLINE = !!process.env.OFFLINE;
+// (Dec 18) OFFLINE=1 TW_JS=<a Tailwind browser build>: serve that build for the CDN, so the Glass layer-order check
+// can read z-index offline (with the empty stub the Tailwind classes never apply and every layer reads NaN)
+const TW = OFFLINE && process.env.TW_JS ? fs.readFileSync(process.env.TW_JS, 'utf8') : null;
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const fails = [], notes = [], passes = [];
 const fail = (name, detail) => fails.push([name, detail]), note = (name, detail) => notes.push([name, detail]), pass = name => passes.push(name);
@@ -50,7 +53,7 @@ async function openSite(width, query = '') {
   } catch (e) { /* */ } }, [L]);
   await page.route(/^https?:\/\/(?!localhost)/, route => {
     const u = new URL(route.request().url());
-    if (/cdn\.tailwindcss\.com/.test(u.host)) return OFFLINE ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
+    if (/cdn\.tailwindcss\.com/.test(u.host)) return OFFLINE ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};' + (TW ? '\n' + TW : ''), contentType: 'text/javascript' }) : route.continue();
     if (/api\.sleeper\.app/.test(u.host)) {
       if (/schedule\/nfl/.test(u.pathname)) return OFFLINE ? route.fulfill({ body: '[]', contentType: 'application/json' }) : route.continue();
       const p = u.pathname.replace('/v1', ''), b = SL[p];

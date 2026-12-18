@@ -10789,11 +10789,11 @@
     const AB_GRADES = [
       // scripts/proj/README.md (backtest) + data/proj-scorecard.json (live, read when this tab opens)
       { name: 'Weekly projections (Proj)', test: 'mostly', tab: 'stats', metric: '4.65', lbl: 'average miss, PPR points per player-week', vs: 'Sleeper 4.70 · our model alone 4.81', pop: '2026 Weeks 1–12 backtest, 3,288 player-weeks both projected', verdict: 'Edges Sleeper', cls: AB_MID, live: 'proj',
-        note: 'Proj blends Sleeper with our model, so use Proj, not Ours. On 2025, the season the weights were fit on: Proj 4.59, Sleeper 4.70, ours 4.75. 2026 isn\'t fully unseen: the 2025 fit gave QBs a 0.8 share, 2026 preferred 0.5, and 0.6 shipped. A 1% gap with no error bar yet, so "edges" until the live weeks below agree.' },
+        note: 'Proj blends Sleeper with our model, so use Proj, not Ours. On 2025, the season the weights were fit on: Proj 4.59, Sleeper 4.70, ours 4.75. 2026 isn\'t fully unseen: the 2025 fit gave QBs a 0.8 share, 2026 preferred 0.5, and 0.6 shipped. A 1% gap with no error bar yet, so "edges" until the live weeks below agree. Since Week 16 the model trains from 2013 instead of 2020 (the earliest season every input covers): walk-forward on 2022–2026, ours missed 4.711 against 4.724, better in 4 of 5 seasons; the table above is from the 2020 start.' },
       // scripts/proj/README.md, K / D/ST table (2023-2025 Weeks 4-18) + data/kdst-scorecard.json
       { name: 'K and D/ST projections', test: 'seasons', tab: 'stats', metric: '0.34 · 0.17', lbl: 'weekly ranking, D/ST · K (rank correlation)', vs: 'Sleeper 0.31 · 0.11', pop: '2023–2025 Weeks 4–18, 45 weeks, fit only on earlier seasons', verdict: 'Beats Sleeper', cls: AB_GOOD, live: 'kdst',
         note: 'Ours ranked better in 99.4% (D/ST) and 99.7% (K) of week resamples.' },
-      // NOTES.md 6a, canonical scorecard (AUC_fin); RB is unpinned there, so it is not quoted
+      // NOTES.md 6a, canonical scorecard (AUC_fin), all four positions pinned there
       { name: 'Year 2–3 odds', test: 'classes', tab: 'rookies', metric: 'WR 0.91 · TE 0.89 · QB 0.80 · RB 0.79', lbl: 'AUC at season end, all classes pooled', vs: '', pop: 'Classes 2011–2023 (TE 2013–2023), each class held out: WR 315, TE 118, QB 84 (QBs with 2+ rookie games), RB 222 players', verdict: 'Strong ranking (RB, QB: fair)', cls: AB_GOOD,
         note: 'Target: a hit season in Year 2 or 3 (8+ games; WR 14+, RB 15+ PPR, TE 12+ at 1.5 TEP, QB 20+ with 6-point passing TDs), graded on his end-of-rookie-year odds, each class scored by a fit that never saw it. AUC 1.0 = every hit ranked above every miss, all classes pooled; 0.5 = a coin flip. Within one class only: WR 0.93, TE 0.90, RB 0.86, QB 0.86. QB on the 16+ starter mark: 0.90. QB odds groups are small, so read QB odds as a ranking more than an exact percent.' },
       // (Dec 9 audit) computed live from data/predraft-*.json (MODEL rows): held-out odds vs plain draft order, no fit
@@ -10806,7 +10806,7 @@
         note: 'On KTC\'s scale risers gained about 4% at 6 weeks and 9% by 6 months; the edge is in cheaper players (75% of risers under 4,100 gained, 57% of pricier ones). Risers whose newest game fell off gained on their peers 56% of the time against 73% for the rest, hence WAIT A GAME. Role fallers were already priced (45%, about −1%), so they get no card. Until Dec 10 the sizes were quoted in DynastyProcess\'s steeper units (+20% / +42%).' },
       // scripts/report/write_column.py (bt_odds.py)
       { name: 'Weekly Report top-24 / top-12 odds', test: 'seasons', tab: 'report', metric: '28% · 26% · 26%', lbl: 'Brier skill over base rates, RB · WR · TE', vs: 'season PPG alone 28% · 25% · 22%', pop: 'Fit on 2016–2021 flagged movers, tested on 2022–2025 (RB 832, WR 1,555, TE 700)', verdict: 'Matches season PPG', cls: AB_MID,
-        note: 'His chance to score like a top-24 RB / WR (top-12 TE) over the next five weeks; most probability bins land within 10 points. For RBs and WRs a simple read of his season PPG does about as well (WR a little worse), so the odds mostly put that PPG on a percent scale. TEs also use his current role score (Dec 10): 23% → 26% on the same test, better in 6 of 7 seasons walk-forward.' },
+        note: 'His chance to score like a top-24 RB / WR (top-12 TE) over the next five weeks; most probability bins land within 10 points. For RBs and WRs a simple read of his season PPG does about as well (WR a little worse), so the odds mostly put that PPG on a percent scale. TEs also use his current role score (Dec 10): 23% → 26% on the same test, better in 6 of 7 seasons walk-forward. First unseen check, 2026 (Weeks 5–9, 348 movers): said 35%, 33% happened, skill 39%; RBs ran about 5 points high, WRs and TEs on the mark. Refit with 2026 after Week 18.' },
       // scripts/proj/build_streamers.py + stream_grade.py (Dec 10): live grade only, no backtest yet
       // scripts/backtests/streamers/ (Dec 10: the builder's bt_stream.py and Fable's sbt.py agree within a point or two)
       { name: 'Weekly Report: Streamers', test: 'seasons', tab: 'report', live: 'stream', metric: '33%', lbl: 'of listed players were usable starts (a QB1, RB2, WR3 or TE1 finish)', vs: 'above the range 53–62% · below it 9–19%', pop: '2022–25, 5,328 listed player-weeks, our projection fit only on earlier seasons (32.8%), and again on the real blend with Sleeper\'s past numbers (33.3%); live grade from Week 14, 2026', verdict: 'Sensible range', cls: AB_MID,
@@ -10915,10 +10915,14 @@
       'Trade History grades past deals at today\'s values, so it carries hindsight.',
       'Nothing reads the news: the Weekly Report column and the signals come from the numbers and Sleeper\'s injury status.'];
     const AB_NEXT = [['After Week 18', 'Refit the age-sell table (SELL NOW / SELL WINDOW): the 2025 flags did better than it expected. Rerun the WR next-year formula with 2025 → 2026 outcomes, and look at RBs and TEs again.'],
+      ['After Week 18', 'Prospect odds on one target, best two of Years 1–3 (B2S): a fit for each mark (WR / RB 10–20, TE 8–18), checked first on the 2024 class, which nothing has seen yet.'],
+      ['After Week 18', 'Three changes built and waiting on their 2026 checks: "Strong role" splits into New starter and Bigger role; QB next-year odds; a WR curve on the Role Forecast\'s ≈ PPG.'],
+      ['After Week 18', 'Refit the Weekly Report\'s top-24 / top-12 odds with 2026 in (RBs ran about 5 points high on 2026).'],
       ['Jan 11', 'Next-draft pick aging: separate the November-to-draft-day rise from 2-year retention.'],
       ['Jan 11', 'A rookie WR odds-riser card (odds up after Game 8). It shows only if it passes a fresh check.'],
       ['Mid-January', 'Refresh the 2027 Prospects and Draft Board once underclassmen declare.'],
       ['Feb 20', 'Pre-draft refresh: retest breakout age as a number plus a "no breakout found" flag, with "no college data" kept apart from "no breakout found".'],
+      ['2027 season', 'Kicker wind: the forecast before each game is logged from January; a wind term ships only if it passes on a full logged season (on recorded wind it did: about half a point lower in 15+ mph).'],
       ['Oct 2027', 'Re-test the retired CHEAP / PRICEY idea on the Year 2–3 odds with 12 months of 2026 prices.']];
     function abSub() { let s = 'ref'; try { s = localStorage.getItem('dtc_absub') || 'ref'; } catch (e) { /* storage off */ } return AB_SUBS.some(x => x[0] === s) ? s : 'ref'; }
     function abNlOff() { document.getElementById('abNl')?.remove(); }
