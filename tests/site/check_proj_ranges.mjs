@@ -11,6 +11,7 @@
 //   7. (Dec 18) Schedule Edge -> D/ST: the page's dstRangeHtml (standard DEF scoring shows the next game's floor / median /
 //      ceiling from r_info.kdst.DST, custom DEF scoring hides it with the reason, offensive keys don't count), and a real
 //      click on a team at 1280 and 390 (the schedule made up from the stats file, as check_kdst.mjs does).
+//   8. (Dec 18, R59) Matchups' muCall: QB vs QB on gap / 11.2, RB / WR / TE and mixed pairs unchanged, the 70% cap.
 // Usage: node tests/site/check_proj_ranges.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8791).
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -183,6 +184,21 @@ for (const width of [1280, 390]) {
   ok('D/ST: opened while loading, it says so', !r.err && /Loading the range/.test(r.before), r.err || r.before.slice(0, 160));
   ok('D/ST: the load finishing redraws the open drawer (no second click)', !r.err && /Floor · P20/.test(r.after) && !/Loading the range/.test(r.after), r.err || r.after.slice(0, 200));
   ok('D/ST: load-then-redraw, no page errors', !errs.length, errs.join(' | '));
+  await page.close();
+}
+
+// 8 (Dec 18, R59): Matchups' start / sit call words read QB-vs-QB gaps on 11.2, every other pair as before
+{
+  const { page, errs } = await open(1280);
+  const R = await ev(page, `(() => { const c = (pa, pb, g) => muCall({ pos: pa, v: 10 + g }, { pos: pb, v: 10 });
+    return { qb1: c('QB', 'QB', 1.0), wr1: c('WR', 'WR', 1.0), rbwr1: c('RB', 'WR', 1.0), qbrb1: c('QB', 'RB', 1.0), qb3: c('QB', 'QB', 3.0), qb09: c('QB', 'QB', 0.9), wr09: c('WR', 'WR', 0.9), qb7: c('QB', 'QB', 7.0), wr6: c('WR', 'WR', 6.0) }; })()`);
+  const P = (g, d) => Math.round(100 * (0.5 * (1 + erf(g / d / Math.SQRT2))));
+  function erf(x) { const t = 1 / (1 + 0.3275911 * Math.abs(x)), y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x); return x >= 0 ? y : -y; }
+  ok('start / sit: QB vs QB reads gap / 11.2', R.qb1.pct === P(1, 11.2) && R.qb3.pct === P(3, 11.2), JSON.stringify([R.qb1, R.qb3]));
+  ok('start / sit: a 0.9-point QB gap is a coin flip, the same WR gap a slight lean', R.qb09.word === 'coin flip' && R.wr09.word === 'slight lean', `${R.qb09.word} / ${R.wr09.word}`);
+  ok('start / sit: WR, RB-WR and QB-RB keep 9.6 / 9.6 / 9.8', R.wr1.pct === P(1, 9.6) && R.rbwr1.pct === P(1, 9.6) && R.qbrb1.pct === P(1, 9.8), JSON.stringify([R.wr1.pct, R.rbwr1.pct, R.qbrb1.pct]));
+  ok('start / sit: the 70% cap still holds at QB', R.qb7.pct === 70 && R.wr6.pct === 70, JSON.stringify([R.qb7, R.wr6]));
+  ok('start / sit: no page errors', !errs.length, errs.join(' | '));
   await page.close();
 }
 
