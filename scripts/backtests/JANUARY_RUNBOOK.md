@@ -28,7 +28,10 @@ goes through Gemini's audit and confirmation pass (rule 7) before it's called do
 
 ## Folded into the January merge (not runs)
 
-- Weather job at the merge (Dec 18): weather-shadow.yml now has a schedule (forecast wind for the kicker wind term, k_dome_wind/
+- Parked for after the January merge (owner, Dec 18): R12's 8 games / +0.8 or a home edge read from the season's own
+  lines (new plan; then the D/ST / K downstream check); the "Why so high / why so low?" bullets in the Projections and
+  Schedule Edge drawers (display only, from the inputs each projection already has).
+- Weather job at the merge (Dec 18; owner: switch it to write to main): weather-shadow.yml now has a schedule (forecast wind for the kicker wind term, k_dome_wind/
   PLAN.md "Forecast step"); schedules fire only from main, so it starts with the merge. It still checks out and writes to
   `swarm/dec-updates`: decide at the merge whether it writes to main's data/weatherlog instead (then change `ref:` and the push).
 - J5 schema (owner, Dec 18): the Tuesday prediction log's tag rows also log each player's raw redraft value (rdv) and

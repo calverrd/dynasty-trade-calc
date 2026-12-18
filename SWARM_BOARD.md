@@ -698,3 +698,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where I'd look hardest for my own error: (1) the target is the closing line; (2) the recent-seasons split was added after
   the first printout; (3) a fixed home edge can't follow a drifting league, which is why the follow-up reads it from the
   season's own lines.
+- Owner (Dec 18): keep R12's 6 / +0.8; park 8 / +0.8, the season-adaptive home edge and the "Why so high / low" drawer
+  bullets until after the January merge (runbook); the weather job switches to main at the merge.
