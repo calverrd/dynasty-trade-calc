@@ -3,13 +3,10 @@
  * Playwright checks for report.html (live smoke + Pass #2 regression fixtures).
  * Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] node tests/site/check_report.mjs [repoRoot]
  *
- * (Dec 17, saved from Gemini's draft on swarm/dec-updates) SPEC-FIRST: the 1280 and 390 smoke runs pass on today's page;
- * the fixture part tests Weekly Report / Streamers features not built yet (SWARM_BOARD "Final Audit Delta" and
- * "Additional Audit Delta" Pass #2 items): the "mostly priced" pill and "also Running hot" chip on Movers, the
- * All / RB / WR / TE [data-pos] toggle, "(hit as rookie)", the D/ST [data-smpos] pill and its list. It stops at the first
- * of those ("mostly priced") until they're built, so it is NOT in site-checks.yml yet. Changed from the draft: Playwright
- * from PW_MODULE / CHROME_PATH (the other checks' convention), outside hosts stubbed (offline fonts counted as page
- * errors), and the editions path data/reports/ (the draft had data/report/, so nothing was injected).
+ * (Dec 17, saved from Gemini's draft on swarm/dec-updates; in site-checks.yml once the Weekly Report part 2 fixes landed.)
+ * Changed from the draft: Playwright from PW_MODULE / CHROME_PATH, outside hosts stubbed (offline fonts counted as page
+ * errors), and the editions path data/reports/ (the draft had data/report/, so nothing was injected). The page before the
+ * fixes fails at the first fixture assertion ("mostly priced").
  */
 import http from 'node:http';
 import fs from 'node:fs';

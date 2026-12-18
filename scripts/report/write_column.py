@@ -266,9 +266,17 @@ def main():
             if off: h += f", but Week {C.n(m['late']['w'], 0)} fell off"
         p.append(f"Plan on about {C.n(m['exp'])} points a game from here, not the {C.n(m['fp_now'])} he has averaged lately: on {G.get('seasons', '2016-2025')}, "
                  f"flagged risers kept about {C.pc(G['up_kept'])} of their jump and {C.pc(G['up_beat'])} beat their own season average afterward.")
-        if V and not b and not off: p.append(f"For a dynasty trade, the market is slow on this: on {V['seasons']}, {C.pc(V['up_beat'])} of flagged risers gained on similar players (same "
+        kv = m.get("ktc_sf")   # (Dec 17, swarm Pass 2) his KTC superflex value today, from the edition (build_report.py)
+        if V and not b and not off and kv and kv >= V["cheap"]:
+            # priced: the backtest says the market had mostly caught up, so no "buy before the price catches up" (N120)
+            C.used.add(str(int(kv)))
+            p.append(f"For a dynasty trade, he's already priced: at {int(kv):,} on KTC he's above the {V['cheap']:,} line, and on {V['seasons']} "
+                     f"{C.pc(V['up_priced_beat'])} of risers that pricey gained on similar players (about {V['up_priced_6w']}% in six weeks, {V['up_priced_6m']}% by six months), "
+                     f"against {C.pc(V['up_cheap_beat'])} of cheaper ones. Start him; don't pay up for the role.")
+        elif V and not b and not off: p.append(f"For a dynasty trade, the market is slow on this: on {V['seasons']}, {C.pc(V['up_beat'])} of flagged risers gained on similar players (same "
                                  f"position, age and price) over the next six weeks, about {V['up_6w']}% in value and {V['up_6m']}% by six months. The edge is in the cheaper ones: "
-                                 f"{C.pc(V['up_cheap_beat'])} of risers valued under {V['cheap']:,} gained on their peers, against {C.pc(V['up_priced_beat'])} of pricier ones, whose bigger role the market had mostly priced. Buy before the price catches up.")
+                                 f"{C.pc(V['up_cheap_beat'])} of risers valued under {V['cheap']:,} gained on their peers, against {C.pc(V['up_priced_beat'])} of pricier ones, whose bigger role the market had mostly priced."
+                                 + (f" At {int(kv):,} he's one of the cheaper ones. Buy before the price catches up." if kv and not C.used.add(str(int(kv))) else " Buy before the price catches up."))
         if lt: p.append(lt)
         ol = odds_line(m)
         if ol: p.append(ol)

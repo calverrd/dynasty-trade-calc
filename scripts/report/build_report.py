@@ -67,7 +67,7 @@ UTIL_W = {"RB": dict(b0=1.6999, w=[0.03253, 6.84395, 12.65552, 0.15887, 0.33757]
 # +7%; cold -2% / -7%; fallers -1% / -1%. How often a flagged player beat his peers does not depend on the units: risers
 # 69% / 70%, hot 70% / 65%, cold 39% / 38%, fallers 45% / 50%. Risers by price (KTC 4,100 = DP 1,500, rank 83): cheaper
 # beat their peers 75% / 72% of the time (+7% / +12%), pricier 57% / 66% (+1% / +4%). The pages quote these (unit "ktc");
-# dp keeps the old figures for reference.
+# dp keeps the old figures for reference. cheap (4,100): the cheap / priced line for risers, NUMBERS N120.
 VALUE = dict(seasons="2020-2025", unit="ktc", up_6w=4, up_6m=9, up_beat=69, up_beat6m=70, up_n=220,
              cheap=4100, up_cheap_6w=7, up_cheap_6m=12, up_cheap_beat=75, up_priced_6w=1, up_priced_6m=4, up_priced_beat=57,
              hot_6w=4, hot_6m=7, hot_beat=70, hot_n=198, cold_6w=-2, cold_6m=-7, cold_beat=39, cold_n=216,
@@ -217,6 +217,14 @@ def main():
     # the 8-point riser / faller cut: NUMBERS.md N36 (R20)
     up_all = [m for m in mov if m["d"] >= 8 and not LONG_OUT.match(m["inj"])]; down_all = [m for m in mov if m["d"] <= -8]
     up = sorted(up_all, key=lambda m: -m["d"])[:15]; down = sorted(down_all, key=lambda m: m["d"])[:15]
+    # (Dec 17, swarm Pass 2) each riser's KTC superflex value today (ktc.json), so the page and column can tell a cheap
+    # riser from one the market has mostly priced (graded.value.cheap, VALUE below: NUMBERS N120)
+    try: KV = {str(p.get("sleeperId")): (p.get("superflexValues") or {}).get("value") for p in json.load(open(os.path.join(ROOT, "ktc.json")))["players"] if p.get("sleeperId")}
+    except Exception: KV = {}
+    for m in up:
+        q = next((p for p in SK if p["n"] == m["n"] and p["pos"] == m["pos"] and p["rows"] and p["rows"][-1]["tm"] == m["tm"]), None)
+        kv = KV.get(str((q or {}).get("sl") or ""))
+        if kv: m["ktc_sf"] = int(kv)
     # --- odds ---
     y2 = json.load(open(os.path.join(ROOT, "data/rookie-y2.json"))); rook, live = [], []
     for pos, PP in y2["pos"].items():
@@ -229,7 +237,10 @@ def main():
                 # starts from the pre-draft odds, so that is the "was" (sat = 1 tells the page)
                 was, sat = (q["now"], 0) if q.get("now") is not None else (q.get("pd"), 1)
                 if was is None: continue
-                live.append(dict(n=q["n"], pos=pos, mark=PP["mark"], yr=q["yr"], was=r1(was), now=r1(q["s2"]), stage=q["s2_stage"], ppg=r1(q.get("s2_ppg")), g=q.get("s2_g"), **({"sat": 1} if sat else {})))
+                # (Dec 17, swarm Pass 2) rky_hit: his finished rookie season already reached the mark (8+ games: N48), so the
+                # Year 2-3 odds are for ANOTHER such season; the page says so. Year 2 and 3 only (settled players have no odds).
+                hit = q["s2_stage"] in ("y2", "y3") and q.get("fin") and (q.get("gp") or 0) >= 8 and (q.get("ppg") or 0) >= PP["mark"] - 1e-9
+                live.append(dict(n=q["n"], pos=pos, mark=PP["mark"], yr=q["yr"], was=r1(was), now=r1(q["s2"]), stage=q["s2_stage"], ppg=r1(q.get("s2_ppg")), g=q.get("s2_g"), **({"sat": 1} if sat else {}), **({"rky_hit": 1} if hit else {})))
     rook_m = sorted([x for x in rook if x["ago4"] is not None and abs(x["now"] - x["ago4"]) >= 10], key=lambda x: -(x["now"] - x["ago4"]))
     live_m = sorted([x for x in live if abs(x["now"] - x["was"]) >= 25 and max(x["now"], x["was"]) >= 40], key=lambda x: -(x["now"] - x["was"]))
     out = dict(season=season, week=W + 1, recap=W, built=datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), scoring="PPR", min_games=min_g,
@@ -276,6 +287,11 @@ def main():
             prev = json.load(open(old))
             if prev.get("recap") == W and prev.get("odds_through") is not None and prev["odds_through"] >= W and "rookies" in prev and "live" in prev:
                 out["rookies"], out["live"], out["odds_through"] = prev["rookies"], prev["live"], prev["odds_through"]
+            if prev.get("recap") == W:   # (Dec 17) a same-week rerun keeps each riser's KTC value: no daily churn in the edition
+                pk = {(m["n"], m["pos"]): m.get("ktc_sf") for m in prev.get("up") or []}
+                for m in out["up"]:
+                    if pk.get((m["n"], m["pos"])) is not None: m["ktc_sf"] = pk[(m["n"], m["pos"])]
+                    elif (m["n"], m["pos"]) in pk: m.pop("ktc_sf", None)
         except Exception: pass
     if os.path.exists(old):                                                      # a rerun with nothing new leaves the file (and git) alone
         try:
