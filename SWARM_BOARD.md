@@ -656,3 +656,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   Projections); the D/ST drawer's "SEA D/ST is on ..." line and the kicker drawer's roster line are gone where the column
   shows (the D/ST range stays). check_se_roster 62/62 offline with Tailwind (the new drawer checks fail on b5d2705's
   parent page); check_kdst 48/48, check_proj_ranges 72/72.
+- Gemini (Dec 18) confirmed b5d2705's diff. 7c545fa (column moved to the right end after the owner's screenshot) and
+  29f2126 (Projections D/ST) are not in that pass; the NOTES Stats row says so. Value chart row: 460d87f still open too.
