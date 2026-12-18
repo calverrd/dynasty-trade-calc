@@ -1891,6 +1891,24 @@ different filter, and it silently looks like a worse model rather than a wrong t
   GITHUB_OUTPUT. Team codes stay nflverse's (LA) in the edition, because write_column.py matches them against the
   stats files; report.html shows LAR.
 
+- **Swarm Pass 2, second half (Dec 17; each claim checked first).** Weekly Report: risers carry `ktc_sf` and Year 2–3
+  players `rky_hit`; the column's dynasty advice reads the price, so a riser at or above `graded.value.cheap` (4,100, N120)
+  gets no "buy before the price catches up"; report.html adds Doubtful to HURT, the "mostly priced" pill, the "also Running
+  hot / cold" chips, an All / RB / WR / TE Movers filter and "another X+ PPG (hit as rookie)". The Streamers D/ST pill and
+  the empty-cache guard came in part 1. check_report.mjs is now in CI. index.html: Schedule Edge's next-4 cache is per
+  position (the Waiver Scanner's All view rebuilt it nearly every call); Scout's open handcuffs read the whole RB room like
+  the depth charts (S-11); usageRedraft weights xFP by xFP weeks; Matchups' last week is capped at 18; the trade
+  calculator's "which source fits" grades each source at its own Auto adjustment; teamArchetype fills empty slots at
+  waiver level like Win Now (LG-C3); the player card's This season panel shows this week's projection (when above 0) and
+  the Schedule Edge chip, redrawn when projections load; How it works: the Streamers row's live grade, "back to 1999",
+  and a redraw of the page when stats load. scorecard.py's write is atomic. **Checked and not changed:** Matchups' fill
+  order (narrow slots first is right); the "kickoff flip" (win odds switch to the season model once the week's first game
+  starts: blending live points with projections is an odds-model change, January); renderTradeTake's start count (it
+  counts long-out players, but it moves a trade-card score that card_replay.mjs must match: January); the board's
+  `nowDrop` ReferenceError (no such variable exists); `pts_ppr` for QBs (left as is on the owner's word). **Not done
+  yet:** the board's other player-card items (pmnSignalList, pmnRangeBlock longOut, pmnPriorTable labels, the injury
+  pill, teamKey, statsSpanOf aliases), Matchups' bye-week lock (needs Sleeper's projection rows to confirm), the Scout
+  "hit as rookie" label.
 - **Swarm Pass 2 Batch A, Dec 17 (pipeline; each claim checked before the fix).** (1) stats-refresh.yml: Streamers and
   Grade streamers run only when the run builds projections (`steps.state.outputs.proj == 'true' || inputs.force_proj`).
   Both read proj_raw, which only the projection steps download; Dec 15's two extra runs ran them anyway and

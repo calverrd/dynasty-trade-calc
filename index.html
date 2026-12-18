@@ -2813,7 +2813,7 @@
       // lineup leg = this season's strength (Win Now: FantasyCalc redraft values, long-term injured left out, the
       // Power Rankings measure) once redraft values are loaded; dynasty starting value before that
       const live = HAS_RDV();
-      const lineupOf = o => { const ids = T[o]?.ids || []; return live ? solveLineup(ids.filter(id => !longOut(id, o)), id => (P[id] && P[id].rdv) || 0).total : solveLineup(ids).total; };
+      const lineupOf = o => { const ids = T[o]?.ids || []; return live ? solveLineup(ids.filter(id => !longOut(id, o)), id => (P[id] && P[id].rdv) || 0, waiverFill('rdv')).total : solveLineup(ids).total; };   // (Dec 17, swarm Pass 2) empty slots at waiver level, as winNowOf / Rankings (LG-C3)
       const startVal = lineupOf(ownerKey);
       if (!ARCH_CACHE.starts || ARCH_CACHE.live !== live) ARCH_CACHE = { live, starts: owners.map(lineupOf).sort((a, b) => b - a) };   // once per render, not once per team
       const allStarts = ARCH_CACHE.starts;
@@ -4351,6 +4351,11 @@
       return `<div class="pmn-panel p-3.5 space-y-1.5">${pmnLbl(`This season · ${S.y}`)}
           <div class="pmn-mono text-xs font-bold"><span title="Games with an offensive snap">${A.g} G</span> · ${f('ppg', A.ppg)} PPG · ${f('pts', A.pts)} pts${A.xfpg ? ` · ${f('xfpg', A.xfpg)} xFP/G${dx}` : ''}</div>
           ${use ? `<div class="pmn-mono text-[11px] ${PMN_MUT}">${use}</div>` : ''}
+          ${(() => {   // (Dec 17, swarm Pass 2) this week's projection (Stats → Projections' blend, your league's scoring) and his Schedule Edge chip
+            let pj = null; try { pj = PROJ.doc && p.sleeperId ? projOf(String(p.sleeperId), statsScoringNow().sc) : null; } catch (e) { pj = null; }
+            const se = (() => { try { return schedEdgeChip(p); } catch (e) { return ''; } })();
+            return pj && pj.v > 0 ? `<div class="pmn-mono text-[11px] flex flex-wrap items-center gap-1.5"><b>Week ${PROJ.doc.week} proj ${pj.v.toFixed(1)}</b>${se}</div>` : se ? `<div class="text-[11px]">${se}</div>` : '';
+          })()}
           <div class="text-[10px] ${PMN_MUT}">Regular season, nflverse · points in ${owners.length ? 'your league’s' : 'standard PPR'} scoring · week by week on the Stats tab.</div>
           ${pmnRangeBlock(S.pos, A, S.F, S.lastW)}
         </div>`;
@@ -4874,7 +4879,7 @@
       // Which value source (at the current adjustment) makes these trades look fairest? Every usable trade counts here,
       // even trades (1-for-1s) too, so it still shows when none are uneven (patch 113 review: it used to vanish then).
       const sources = [['ktc', 'KTC'], ['fc', 'FantasyCalc'], ['blend', `Blend (${st.w}% KTC)`]].map(([m, label]) => {
-        const gaps = usable.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m).gapPct);
+        const gaps = usable.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m, srcAdj(m)).gapPct);   // (Dec 17, swarm Pass 2) each source at its own adjustment, as the trade analysis grades it: on Auto, KTC and FC were at the slider's value while Blend's legs were at their Auto values
         return { m, label, med: median(gaps), fairShare: gaps.filter(x => x <= st.fair).length / gaps.length };
       }).sort((a, b) => a.med - b.med);
       if (!fitSet.length) return { n: usable.length, uneven: 0, sources };
@@ -4927,7 +4932,7 @@
       });
       const rows = Object.entries(sum).sort((a, b) => b[1].net - a[1].net);
       const cal = calibrateAdj(graded);
-      const srcHtml = cal.sources ? `            <div class="pt-1 border-t border-blue-500/15"><strong>Which source fits your league best</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap on the same trades, adj. ×${st.adj.toFixed(2)} — lower = closer to what your league mates accept)</span></div>
+      const srcHtml = cal.sources ? `            <div class="pt-1 border-t border-blue-500/15"><strong>Which source fits your league best</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap on the same trades, ${st.adjAuto ? 'each at its own Auto adjustment' : `adj. ×${st.adj.toFixed(2)}`} — lower = closer to what your league mates accept)</span></div>
             <div class="flex flex-wrap gap-1.5">${cal.sources.map((r, i) => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${i === 0 ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-800 dark:text-emerald-200' : 'border-[#e3e6eb] dark:border-[#2a3039]'}">${i === 0 ? '★ ' : ''}${esc(r.label)}: ${r.med.toFixed(1)}% · ${Math.round(r.fairShare * 100)}% graded fair</span>`).join('')}
               ${cal.sources[0].m !== st.src ? `<button type="button" data-usesrc="${cal.sources[0].m}" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Use ${esc(cal.sources[0].label.split(' (')[0])}</button>` : ''}</div>
             <div class="text-[#5d6672] dark:text-[#98a2ae]">${cal.sources[1].med - cal.sources[0].med < 2 ? 'The sources are within 2 points of each other here, so no source clearly fits your league better — keep using the consensus check.' : `${esc(cal.sources[0].label.split(' (')[0])} matches your league’s accepted trades noticeably better.`}</div>` : '';
@@ -8081,7 +8086,7 @@
       return k;
     }
     function usageRedraft(U) {
-      const xOf = id => { const u = U && P[id] ? U.get(sidOf(P[id])) : null; if (!u) return 0; const g = (u.last ? u.last.g : 0) + (u.prior ? u.prior.g : 0); return g ? ((u.last ? u.last.xfpg * u.last.g : 0) + (u.prior ? u.prior.xfpg * u.prior.g : 0)) / g : 0; };
+      const xOf = id => { const u = U && P[id] ? U.get(sidOf(P[id])) : null; if (!u) return 0; const xg = (u.last ? u.last.xg || 0 : 0) + (u.prior ? u.prior.xg || 0 : 0); return xg ? ((u.last ? u.last.xfpg * (u.last.xg || 0) : 0) + (u.prior ? u.prior.xfpg * (u.prior.xg || 0) : 0)) / xg : 0; };   // (Dec 17, swarm Pass 2) xfpg is per xFP week: weight by xg, not games (they differ while xFP lags a week)
       const rate = {};
       ['QB', 'RB', 'WR', 'TE'].forEach(pos => {
         const rs = P.filter(p => p && !p.pick && p.pos === pos && OWN[p.id] && p.rdv > 0).sort((a, b) => a.rdv - b.rdv);
@@ -8163,7 +8168,7 @@
       const val = e => { const id = pidOf(e); return id != null ? V[id] || 0 : 0; };
       let n = 0;
       Object.keys(DC.data.teams).forEach(tm => {
-        const L = DC.data.teams[tm].filter(e => e.slot === 'RB').slice().sort((a, b) => a.o - b.o || val(b) - val(a)).slice(0, 4);
+        const L = DC.data.teams[tm].filter(e => e.slot === 'RB').slice().sort((a, b) => a.o - b.o || val(b) - val(a));   // (Dec 17, swarm Pass 2) the whole room, as the depth charts' 🧲 (S-11): a 4-deep cap missed a cuff behind three hurt backups
         if (!L[0]) return;
         const a = ageOf(L[0], tm), why = (L[0].inj && INJ_BAD.test(L[0].inj)) || (a && a >= 26.5);
         const k = L.findIndex((e, i) => i > 0 && !(e.inj && /^(Doubtful|Out|IR|PUP|Sus|NA|COV|NFI)/i.test(e.inj)));
@@ -9631,7 +9636,9 @@
       if (!d) { el.innerHTML = cardHead('Matchups', 'Loading this season\'s matchups from Sleeper…'); return; }
       const regEnd = d.regEnd, pws = regEnd + 1, rt = Number(lg.playoffType) || 0;
       const nR = Math.max(1, Math.ceil(Math.log2(Math.max(2, playoffFieldSize(lg)))));   // (Dec 14) the playoff model's field size
-      const lastWk = regEnd + (rt === 2 ? nR * 2 : rt === 1 ? nR + 1 : nR);
+      // (Dec 17, swarm Pass 2) clamped to Week 18, the last week Sleeper has: a Week 15 finish with two-week rounds and 3
+      // rounds came to 21, so the week picker offered weeks that don't exist
+      const lastWk = Math.min(18, regEnd + (rt === 2 ? nR * 2 : rt === 1 ? nR + 1 : nR));
       const st = d.state || {}, sw = Number(st.week) || 0;
       const sameSeason = !st.season || !lg.season || String(st.season) === String(lg.season);
       const seasonOver = !sameSeason || st.season_type === 'off' || st.season_type === 'post' || sw > lastWk;   // NFL postseason: Sleeper's week restarts at 1
@@ -10627,7 +10634,7 @@
         ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G × games / (games + 1) at your position\'s redraft-per-xFP rate, so a one- or two-game sample counts for less). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
         ['Injury fill-ins', 'Top of Scout (synced): your starters (best lineup by rest-of-season value, dynasty value if not loaded) who are Out, on IR, PUP, suspended (red) or Doubtful (amber), never Questionable. Each shows who steps in on the Sleeper depth chart (MY / FA / owner): the next healthy player behind him, or for a WR the first healthy receiver outside the top 3, who moves into 3-WR sets (the 3rd healthy receiver when he is already off the depth chart) and the 3 free agents at his position (not on bye) with the most usage over the last 4 games (2+ games played) (WOPR for WR / TE, xFP/G for RB / QB) with next game\'s Schedule Edge rank. Collapses to one line when everyone is healthy. IR and taxi players are never starters or fill-ins; when a flex starter slides over to cover, the bench player who fills the flex is named', 'Scout & Waivers'],
         ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (slots 1–4) or by team (QB, RB, LWR, RWR, SWR, TE). WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest. 🧲 = the first healthy (not Out / IR) unrostered back behind an RB1 who is injured or 26.5 or older (replaced Backfield Stash Alerts)', 'Scout & Waivers'],
-        ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 2016) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
+        ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 1999) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
         ['Schedule Edge names', 'Each team row lists its starters at the position: QB 1, RB 2 (RB1 + handcuff), WR 3, TE 1. QB and RB come from Sleeper\'s depth chart in its order, with injury tags (QB from the daily depth chart; if it hasn\'t loaded, the most pass attempts over the last 4 weeks). WR / TE starters = most snaps over the last 4 weeks (routes once nflverse publishes them after the season), on the player\'s current team. Every player\'s team comes from Sleeper\'s player list, refreshed daily, so cuts and trades show the next morning. Your players in blue (plus any other players of yours there), free agents in green with FA. QBs and RBs on IR / PUP / NFI / suspended are skipped', 'Stats → Schedule Edge'],
         ['Usage Chart', 'One menu, 10 views, QB / RB / WR / TE. xFP/G vs PPG (default): league-scored expected points a game vs points a game on the same partial scoring (rec, TE premium, pass TD, INT), the Players table\'s ± xFP; diagonal = break-even, below = role ahead of points (a rest-of-season points read, not a dynasty buy). Role Forecast vs PPG (RB / WR / TE): the next-4-games forecast vs PPR PPG. WOPR vs PPG and Target share vs PPG (WR / TE): least-squares trend line, dashed lines = 25th / 50th / 75th / 90th percentile of usage. Role split: WR / TE target share vs air-yard share with WOPR 0.3 / 0.5 / 0.7 bands; RB share of team RB carries vs target share (Workhorse 50%+ and 10%+, Grinder, Satellite, Committee); QB passing vs rushing xFP/G. Role momentum: season vs last-4 xFP/G (or Role Forecast), 4+ games with xFP and 2+ in the last 4 weeks, usage floor met in the season or the last 4. Dynasty value vs opportunity: xFP/G vs site value, colored by age (24 or younger, 25–27, 28+), trend line. Floor vs ceiling: PPG vs weekly standard deviation (4+ games), boom weeks QB 25+, RB / WR 20+, TE 15+ league points. TD regression: expected TDs a game (ffopportunity, QBs include passing) vs actual. Team environment: pass rate vs team xFP/G; tap a team to filter the Players table. Qualify: 3+ games (2+ of the last 4) and 6%+ target share (RB: 4+ xFP a game; QB: 15+ pass attempts). A view that doesn\'t fit the position shows xFP/G vs PPG. Rookies only, Breakout profile and Waiver Breakouts sit on the four usage-vs-points views: Rookies only shows first-year players (Sleeper years_exp 0) with lines still fit on everyone; Waiver Breakouts (synced leagues): last 4 weeks (WR / TE on WOPR, RB / QB on xFP/G), free agents at or above median usage and below the line, most below first; if none, above the 25th percentile; if still none, the 5 highest-usage free agents. Highlight: All / My roster / Free agents dims everyone else. Picked over a composite usage score (target share + air-yard share + YAC per catch): in a 2016–2025 backtest, YAC per catch barely predicted future PPG (+0.07–0.10) and the composite trailed plain target share, WOPR and xFP/G at every horizon. Weeks: Season, Last 4 or Custom (any range); on xFP/G, PPG uses the same weeks as xFP (it can publish a week after the box scores)', 'Stats → Usage Chart'],
         ['Stats search', 'Typing a name shows every player with 1+ game in the view, whatever the Min games setting (it greys out while you search)', 'Stats'],
@@ -10746,7 +10753,7 @@
         note: 'His chance to score like a top-24 RB / WR (top-12 TE) over the next five weeks; most probability bins land within 10 points. For RBs and WRs a simple read of his season PPG does about as well (WR a little worse), so the odds mostly put that PPG on a percent scale. TEs also use his current role score (Dec 10): 23% → 26% on the same test, better in 6 of 7 seasons walk-forward.' },
       // scripts/proj/build_streamers.py + stream_grade.py (Dec 10): live grade only, no backtest yet
       // scripts/backtests/streamers/ (Dec 10: the builder's bt_stream.py and Fable's sbt.py agree within a point or two)
-      { name: 'Weekly Report: Streamers', test: 'seasons', tab: 'report', metric: '33%', lbl: 'of listed players were usable starts (a QB1, RB2, WR3 or TE1 finish)', vs: 'above the range 53–62% · below it 9–19%', pop: '2022–25, 5,328 listed player-weeks, our projection fit only on earlier seasons (32.8%), and again on the real blend with Sleeper\'s past numbers (33.3%); live grade from Week 14, 2026', verdict: 'Sensible range', cls: AB_MID,
+      { name: 'Weekly Report: Streamers', test: 'seasons', tab: 'report', live: 'stream', metric: '33%', lbl: 'of listed players were usable starts (a QB1, RB2, WR3 or TE1 finish)', vs: 'above the range 53–62% · below it 9–19%', pop: '2022–25, 5,328 listed player-weeks, our projection fit only on earlier seasons (32.8%), and again on the real blend with Sleeper\'s past numbers (33.3%); live grade from Week 14, 2026', verdict: 'Sensible range', cls: AB_MID,
         note: 'QB 30%, RB 30%, WR 37%, TE 32%, steady every season; scored 9.9 against 10.1 projected. On the real blend (Sleeper\'s archived weekly numbers joined in; a best case, they already knew Sunday\'s inactives): listed 33.3% usable, blend miss 4.59 vs ours 4.77 and Sleeper 4.69; at the positions shown, the matchup and team total add about 4 points of usable rate each, clear of zero in every season; usage up, QB legs and goal-line carries lean positive, unproven; plain usage added nothing (+0.1) and was dropped as a reason. Counting reasons: none 31%, one 37%, two or more 42%. "If he sits" backups when the starter sat: RB 50%, TE 37%, WR 18%, QB 17%. Owned % tiers can\'t be tested (no history).' },
       // League → Playoff odds: scripts/backtests/playoff_odds/ (Fable, Dec 10, run in the browser on Sleeper's past seasons)
       { name: 'League: Playoff odds', test: 'seasons', tab: 'league', metric: '+5.6% · +7.1% · −0.1%', lbl: 'Brier skill over a records-only read, Playoffs · Bye · Title', vs: 'leagues without divisions: Playoffs +15%', pop: '10 finished seasons of the built-in leagues (2023–25), 1,716 team-weeks from Week 3; the Win Now term left out (past rosters\' values aren\'t kept)', verdict: 'Playoffs, Bye: hold up · Title: no edge', cls: AB_MID,
@@ -10875,8 +10882,8 @@
     function abLive() {   // the live scorecards and the B2S grade, read once
       if (AB.liveTried) return; AB.liveTried = true;
       const get = u => fetch(`${u}?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
-      Promise.all([get('./data/proj-scorecard.json'), get('./data/kdst-scorecard.json'), get('./data/predraft-b2s.json'), Promise.all(MODEL_P)]).then(([pj, kd, b2]) => {
-        AB.live = { pj, kd, b2 };
+      Promise.all([get('./data/proj-scorecard.json'), get('./data/kdst-scorecard.json'), get('./data/predraft-b2s.json'), Promise.all(MODEL_P), get('./data/stream-scorecard.json')]).then(([pj, kd, b2, , sm]) => {
+        AB.live = { pj, kd, b2, sm };
         if (NLON() && st.tab === 'about' && (abSub() === 'grades' || AB.q)) abNlPane();
       });
     }
@@ -10894,6 +10901,15 @@
         if (!W.length) return '';
         const r = (k, s) => { const n = W.reduce((t, w) => t + w[k][s].n, 0); return W.reduce((t, w) => t + w[k][s].rank * w[k][s].n, 0) / n; };
         return `Live (${W.length} week${W.length === 1 ? '' : 's'}): D/ST ranking ${f3(r('DST', 'ours'))} vs Sleeper ${f3(r('DST', 'sleeper'))} · K ${f3(r('K', 'ours'))} vs ${f3(r('K', 'sleeper'))}${W.length < 4 ? ' · too few weeks to judge yet' : ''}.`;
+      }
+      // (Dec 17, swarm Pass 2) Streamers' live grade: every graded week's listed players pooled, against the "% usable" the
+      // cards showed (each week's said weighted by its said_n)
+      if (g.live === 'stream' && L.sm && L.sm.weeks) {
+        const W = Object.values(L.sm.weeks).filter(w => w.status === 'graded' && w.summary && w.summary.all && w.summary.all.n);
+        if (!W.length) return '';
+        const n = W.reduce((t, w) => t + w.summary.all.n, 0), u = W.reduce((t, w) => t + w.summary.all.usable, 0);
+        const sn = W.reduce((t, w) => t + (w.summary.all.said_n || 0), 0), said = sn ? W.reduce((t, w) => t + (w.summary.all.said || 0) * (w.summary.all.said_n || 0), 0) / sn : null;
+        return `Live (${W.length} week${W.length === 1 ? '' : 's'}, ${n} listed players): ${Math.round(100 * u / n)}% were usable starts${said != null ? `, against the ${Math.round(said)}% the cards said` : ''}${W.length < 4 ? ' · too few weeks to judge yet' : ''}.`;
       }
       return '';
     }
@@ -11092,6 +11108,7 @@
         renderStats();
         if (STATS.index) muRedrawX();
         if (st.tab === 'scout') { try { renderScoutTab(); } catch (e) { console.error(e); } }
+        if (st.tab === 'about') { try { renderAbout(); } catch (e) { console.error(e); } }   // (Dec 17, swarm Pass 2) its Stats chip
         return;
       }
       if (STATS.files[y] || STATS.loading[y]) return;
@@ -11117,6 +11134,7 @@
       if (st.tab === 'stats') renderStats();
       if (STATS.files[y]) muRedrawX();
       if (st.tab === 'scout') renderScoutTab();
+      if (st.tab === 'about') { try { renderAbout(); } catch (e) { console.error(e); } }   // (Dec 17, swarm Pass 2) the Stats chip read "loading" until another redraw
     }
     // value-pool player for a stats player (Sleeper ID), so current-season rows get value, owner and + Calc
     let STATS_PMAP = { rev: -1, map: new Map() };
@@ -11470,7 +11488,7 @@
     }
     // Schedule Edge rank for the next 4 weeks, by NFL team, for one position (used by the Waiver Scanner).
     // Same math as the Schedule Edge table: season ratings in the current metric, opponents averaged, byes skipped, 1 = easiest.
-    let SE_CACHE = { key: '', d: null };
+    const SE_CACHE = {};   // (Dec 17, swarm Pass 2) one entry per position: the Waiver Scanner's All view alternates positions, and one shared slot rebuilt the model on almost every call
     function schedEdgeNext4(pos) {
       if (!['QB', 'RB', 'WR', 'TE'].includes(pos)) return null;
       if (!STATS.index) { if (!STATS.loading.idx) statsLoad().then(() => { if (STATS.index) statsLoad(STATS.index.current); }); return null; }
@@ -11485,7 +11503,7 @@
       const lo = Math.min(...futW), hi = Math.min(18, lo + 3);
       const { sc } = statsScoringNow();
       const key = `${cur}|${F.weeks}|${pos}|${SF.metric}|${lo}|${sched.length}|${JSON.stringify(sc)}|${P.length}`;
-      if (SE_CACHE.key === key) return SE_CACHE.d;
+      if (SE_CACHE[pos] && SE_CACHE[pos].key === key) return SE_CACHE[pos].d;
       const M = sfModel(F, sc), rate = {};
       Object.entries(M.def).forEach(([d, bp]) => { const L = bp[pos] || []; if (L.length) rate[d] = L.reduce((a, e) => a + e[SF.metric], 0) / L.length; });
       const out = {};
@@ -11496,7 +11514,7 @@
         return { tm, n, avg: n ? sum / n : null };
       }).filter(r => r.n).sort((a, b) => b.avg - a.avg);
       scored.forEach((r, i) => { out[r.tm] = { rk: i + 1, nT: scored.length, n: r.n, lo, hi }; });
-      SE_CACHE = { key, d: out };
+      SE_CACHE[pos] = { key, d: out };
       return out;
     }
     function schedEdgeChip(p) {
@@ -12254,6 +12272,7 @@
       try { if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); } catch (e) {}
       try { if (st.tab === 'stats' && STV.sub === 'stream' && SF.pos === 'K') renderStream(); } catch (e) {}
       try { renderMatchups(); } catch (e) {}
+      try { const el = document.getElementById('pmn'); if (st.pm && st.pm.nlTab === 'overview' && el && !el.classList.contains('hidden')) renderPmNl(); } catch (e) {}   // (Dec 17) an open card's Week N projection
     }
     const PROJ_BLEND = { QB: 0.6, RB: 0.25, WR: 0.3, TE: 0.45 };
     // points from a Sleeper projection's stats in a scoring map (its stat keys are Sleeper's scoring keys)

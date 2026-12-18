@@ -88,6 +88,13 @@ changes with the same data, so it's a data edge on this branch's Dec 16 values, 
   Gemini: its hand-set numbers (C grid, FIRST_K grid, 3,000 draws, walk-forward from 2018, era split 2019, classes
   2013–2024) need NUMBERS rows and window reasons (rules 5 and 6) when the PLAN is filed.
 
+### Pass #2 second half — Claude, Dec 17 night (e79c074 and the commit after it, not pushed)
+
+The changed paths, what was checked and changed, and what is left are in the NOTES entry "Swarm Pass 2, second half". Checks: check_syntax,
+check_data, check_site, check_report (now in CI), check_card_log, check_league (35), check_trades (22),
+check_trades_page (7), check_kdst (48), check_calc_picks and the write_column.py dry run pass. check_chart: the same
+single Tier Grid failure as before (22 of 23), left as a separate follow-up.
+
 ### Pass #2 follow-up — Claude, Dec 17 evening (owner's reply to the open questions)
 
 Commits on `swarm/dec-updates`, not pushed: **fe244eb** and **the Weekly Report part-1 commit after it**.
