@@ -3,7 +3,7 @@ name: Projections lab weather (swarm/proj-lab only)
 # (Dec 17, swarm proj-lab Stage 1) The lab workspace can't reach Open-Meteo, so its game-window weather is fetched here
 # and published as release assets (tag proj-lab-weather, a prerelease) for the lab to download. Runs only on pushes to
 # swarm/proj-lab that touch the fetch script, its stadium lookup or this file: main never runs it, and nothing is
-# committed to the repo. Data: Open-Meteo (free non-commercial tier, CC BY 4.0), about 300 calls per source a run.
+# committed to the repo. Data: Open-Meteo (free non-commercial tier, CC BY 4.0), about 1,150 per-game calls for realized weather and fewer for the forecasts.
 on:
   push:
     branches: [swarm/proj-lab]
@@ -22,7 +22,7 @@ concurrency:
 jobs:
   fetch:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -32,12 +32,21 @@ jobs:
         run: pip install pandas pyarrow
       - name: Schedule (nflverse games.csv)
         run: mkdir -p proj_raw && curl -sSfL -o proj_raw/games.csv https://github.com/nflverse/nflverse-data/releases/download/schedules/games.csv
-      - name: Fetch game-window weather
-        run: python scripts/backtests/proj_weather_lab/fetch_weather.py proj_raw/games.csv proj_raw | tee proj_raw/fetch_log.txt
-      - name: Publish (release proj-lab-weather)
+      # (Dec 17, second version) one source at a time, each published as soon as it's done, so a later stop keeps the
+      # earlier files; per-game requests (about one free-tier call each); unbuffered output so the log shows progress
+      - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view proj-lab-weather >/dev/null 2>&1 || gh release create proj-lab-weather --prerelease --target "$GITHUB_SHA" \
             --title "Projections lab weather (not a site release)" --notes "Game-window weather for scripts/backtests/proj_weather_lab (Open-Meteo, CC BY 4.0). Lab data only."
-          gh release upload proj-lab-weather proj_raw/weather_*.csv.gz proj_raw/weather_*.parquet proj_raw/fetch_log.txt --clobber
+      - name: Fetch and publish, one source at a time
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rc=0
+          for src in realized hforecast prevrun; do
+            python -u scripts/backtests/proj_weather_lab/fetch_weather.py proj_raw/games.csv proj_raw "$src" 2>&1 | tee "proj_raw/fetch_log_$src.txt" || rc=1
+            gh release upload proj-lab-weather proj_raw/weather_*.csv.gz proj_raw/weather_*.parquet "proj_raw/fetch_log_$src.txt" --clobber || true
+          done
+          exit $rc

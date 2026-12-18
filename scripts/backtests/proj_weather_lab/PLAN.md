@@ -98,6 +98,23 @@ deep-aDOT WR wind term.
 | Bootstrap | 3,000 season-week resamples, 90% | the lab convention (NOTES section 6) |
 | Seasons won | 4 of 6 | this plan (two-thirds, as other labs' bars) |
 
+## Amendments before the first run (Dec 17, after Step 0, before any weather term was scored)
+
+- **Step 0 passed.**
+  - Players: the live recipe reproduces the README's 4.729 exactly on its weeks (2022–2026 through 2026 Week 12,
+    24,562 player-weeks); it is 4.724 through 2026 Week 14 (25,131).
+  - K / D/ST: `ours()` with each snapshot run's own lines (data/lines-log.csv) matches every team within 0.05 for
+    Weeks 14 and 15, first and last snapshot. Week 13 misses on some teams; that week has the duplicate snapshot fixed
+    in Batch A (a second write under the same stamp, taken with other lines), so its two copies can't both match one
+    set of lines.
+- **Weather is scored on 2022–2026, not 2021–2026** (data limit). The terms are fit walk-forward on earlier seasons'
+  baseline residuals. 2021 is the first season the baseline itself can score (trained on 2020), so it has no earlier
+  residuals to fit on: it is used for fitting only. **Seasons-won bar: 4 of 5** (the plan's two-thirds, rounded up).
+  The baseline is still reported on 2021–2026.
+- **Forecast sources fit and score only where they have data.** Historical forecast from 2022 scores 2023–2026.
+  Previous runs is mostly 2024 on, so it may score 2025–2026 only; the printout states it, and a term needs that
+  source's own pass.
+
 ## Stop rule
 
 The run reports and stops: the results table, written to `out/`, and this PLAN. No promotion, no live forecast

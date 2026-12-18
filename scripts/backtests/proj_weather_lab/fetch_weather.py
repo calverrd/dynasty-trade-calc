@@ -17,7 +17,7 @@ Every game is fetched, indoor ones too (cheap, and the lab decides what counts a
 
 usage: python scripts/backtests/proj_weather_lab/fetch_weather.py GAMES_CSV OUT_DIR
 """
-import gzip, json, os, sys, time, urllib.request, urllib.parse
+import gzip, json, os, sys, time, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 import pandas as pd
@@ -28,7 +28,7 @@ S = json.load(open(os.path.join(HERE, "stadiums.json")))
 API = {"realized": "https://archive-api.open-meteo.com/v1/archive", "hforecast": "https://historical-forecast-api.open-meteo.com/v1/forecast",
        "prevrun": "https://previous-runs-api.open-meteo.com/v1/forecast"}
 if os.environ.get("OM_TEST_BASE"): API = {k: os.environ["OM_TEST_BASE"] + "/" + k for k in API}   # tests: a local mock server
-BASE = ["rain", "snowfall", "precipitation", "wind_speed_10m", "temperature_2m"]
+BASE = ["rain", "snowfall", "wind_speed_10m", "temperature_2m"]   # 4 variables: the free tier weighs requests by variables and days
 HOURLY = {"realized": BASE, "hforecast": BASE + ["precipitation_probability"],
           "prevrun": [f"{v}_previous_day{d}" for d in (1, 2) for v in BASE]}
 WHICH = (sys.argv[3].split(",") if len(sys.argv) > 3 else ["realized", "hforecast", "prevrun"])
@@ -45,14 +45,24 @@ now = datetime.now(timezone.utc)
 played = g[g.ko_utc < now - timedelta(days=2)]   # the archive lags a few days behind
 print(f"{len(g)} regular-season games {min(SEASONS)}-{max(SEASONS)}; {len(played)} at least 2 days old (fetched)")
 
+STREAK = [0]   # consecutive 429s: three in a row = the hour / day quota is spent; the source stops and publishes what it has
 def fetch(src, lat, lon, start, end, tries=4):
     q = urllib.parse.urlencode(dict(latitude=lat, longitude=lon, start_date=start, end_date=end, timezone="GMT",
                                     hourly=",".join(HOURLY[src]), wind_speed_unit="mph", temperature_unit="fahrenheit", precipitation_unit="mm"))
     for k in range(tries):
         try:
-            with urllib.request.urlopen(f"{API[src]}?{q}", timeout=60) as r: return json.load(r)
+            with urllib.request.urlopen(f"{API[src]}?{q}", timeout=60) as r: STREAK[0] = 0; return json.load(r)
+        except urllib.error.HTTPError as e:
+            # 429 = the free tier's minute / hour limit: wait it out (Dec 17: season-long requests counted many times over and
+            # the first run timed out on retries)
+            print(f"  retry {k + 1}: HTTP {e.code}", flush=True)
+            if e.code == 429:
+                STREAK[0] += 1
+                if STREAK[0] >= 3: return "quota"
+                time.sleep(65)
+            else: time.sleep(5 * (k + 1))
         except Exception as e:
-            print(f"  retry {k + 1}: {e}"); time.sleep(5 * (k + 1))
+            print(f"  retry {k + 1}: {e}", flush=True); time.sleep(5 * (k + 1))
     return None
 
 OUTNAME = {"realized": "weather_hist", "hforecast": "weather_hforecast", "prevrun": "weather_prevrun"}
@@ -76,11 +86,16 @@ bad = []
 for src in WHICH:
     played_src = played[played.ko_utc >= datetime(2022, 1, 1, tzinfo=timezone.utc)] if src == "hforecast" else played
     rows, calls, failed = [], 0, []
-    for (sid, season), grp in played_src.groupby(["sid", "season"]):
-        lat, lon, _ = S["ids"][sid]
-        start = (grp.ko_utc.min() - timedelta(days=1)).strftime("%Y-%m-%d"); end = (grp.ko_utc.max() + timedelta(days=1)).strftime("%Y-%m-%d")
-        d = fetch(src, lat, lon, start, end); calls += 1; time.sleep(0 if os.environ.get("OM_TEST_BASE") else 1.0)   # well inside the free tier's limits
-        if not d or "hourly" not in d: failed.append((sid, season)); continue
+    todo = played_src[[S["ids"][x][2] != "dome" for x in played_src.sid]]   # fixed roofs need no weather (the lab zeroes them)
+    print(f"[{src}] {len(todo)} games to fetch (fixed-roof domes skipped)", flush=True)
+    for gid, grp in todo.groupby("game_id"):   # one game a request: its own date(s), about one call on the free tier
+        sid = grp.sid.iloc[0]; lat, lon, _ = S["ids"][sid]
+        start = grp.ko_utc.iloc[0].strftime("%Y-%m-%d"); end = (grp.ko_utc.iloc[0] + timedelta(hours=3, minutes=15)).strftime("%Y-%m-%d")
+        d = fetch(src, lat, lon, start, end); calls += 1
+        if d == "quota": print(f"[{src}] rate limit hit 3 times in a row after {calls} calls: stopping this source (partial file)", flush=True); failed.append("quota"); break
+        if calls % 200 == 0: print(f"[{src}] {calls} calls", flush=True)
+        time.sleep(0 if os.environ.get("OM_TEST_BASE") else 0.2)   # about 5 a second, well inside the free tier's limits
+        if not d or "hourly" not in d: failed.append(gid); continue
         H = pd.DataFrame(d["hourly"]); H["t"] = pd.to_datetime(H.time).dt.tz_localize("UTC")
         for r in grp.itertuples():
             a, b = r.ko_utc, r.ko_utc + timedelta(hours=3, minutes=15)
@@ -95,10 +110,10 @@ for src in WHICH:
     try: W.to_parquet(os.path.join(OUT, OUTNAME[src] + ".parquet"), index=False); pq = "and .parquet"
     except Exception as e: pq = f"(no parquet: {e})"
     dis = W[((W.roof_lookup == "dome") & ~W.roof_nflverse.isin(["dome", "closed"])) | ((W.roof_lookup == "open") & W.roof_nflverse.isin(["dome", "closed"]))]
-    print(f"[{src}] {len(W)} games written {pq}; {calls} API calls; failed stadium-seasons: {failed or 'none'}")
+    print(f"[{src}] {len(W)} games written {pq}; {calls} API calls; failed games: {len(failed)}")
     print(f"roof disagreements (lookup vs nflverse): {len(dis)}: " + "; ".join(f"{r.game_id} {r.sid} lookup {r.roof_lookup} nflverse {r.roof_nflverse}" for r in dis.itertuples()))
     o = W if src != "realized" else W[W.roof_nflverse.isin(["outdoors", "open"]) & W.wind_nflverse.notna()]
     if len(o) and src == "realized": print(f"check vs nflverse on {len(o)} outdoor games with nflverse wind: mean |wind diff| {abs(o.wind_mph - o.wind_nflverse).mean():.1f} mph, mean |temp diff| {abs(o.temp_f - o.temp_nflverse).mean():.1f} F")
 
-    if failed: bad.append(src)
+    if "quota" in failed or len(failed) > 0.02 * max(1, len(todo)): bad.append(src)   # a few lost games are fine; a quota stop or 2%+ is not
 if bad: sys.exit(f"failed sources: {bad}")

@@ -37,7 +37,7 @@ def fit(tr, te, feats, y='ppr', rw=0.5, loss='squared_error', sw=None, hp=None):
     h = HistGradientBoostingRegressor(loss=loss, **kw)
     r.fit(tr[feats], tr[y], ridge__sample_weight=sw); h.fit(tr[feats], tr[y], sample_weight=sw)
     return r.predict(te[feats]), h.predict(te[feats])
-SEASONS = [2022, 2023, 2024, 2025, 2026]; P = {}
+import os; SEASONS = [int(x) for x in os.environ.get('PL_SEASONS', '2022,2023,2024,2025,2026').split(',')]; P = {}   # (Dec 17) PL_SEASONS: the weather lab scores 2021 too; default unchanged
 def run(name, feats_extra=(), allpos=('TE',), loss='squared_error', recency=False, hp=None):
     pr, ph = pd.Series(np.nan, D.index), pd.Series(np.nan, D.index)
     for S in SEASONS:
