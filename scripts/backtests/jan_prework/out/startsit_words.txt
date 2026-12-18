@@ -1,0 +1,31 @@
+# R59: start / sit call words, run 2026-12-18 17:45Z (shadow)
+pairs: 299899 same-position, same-week pairs of the blend 2022-2025 (both projected 6+, QB 12+; Sleeper's archive x ours walk-forward from 2013): {'WR': 185474, 'RB': 69430, 'QB': 23621, 'TE': 21374}
+page cutoffs as gaps (Phi(gap / 9.6)): 54% at 0.96 pts, 58% at 1.94 pts, 63% at 3.19 pts
+
+## By word: the chance the page shows (mean) vs how often the higher number won
+pos                     coin flip               slight lean                      lean                clear call
+QB        52.0% ->  51.1% (  4530)   56.0% ->  55.4% (  4259)   60.4% ->  58.0% (  4757)   71.3% ->  68.5% ( 10075)
+RB        52.0% ->  52.7% ( 10219)   56.0% ->  56.0% (  9489)   60.5% ->  61.0% ( 10726)   74.3% ->  74.2% ( 38996)
+WR        52.0% ->  52.0% ( 30419)   56.0% ->  57.0% ( 27940)   60.4% ->  60.7% ( 31425)   73.4% ->  73.0% ( 95690)
+TE        52.0% ->  51.0% (  5395)   56.0% ->  55.6% (  4500)   60.4% ->  59.7% (  4426)   70.5% ->  70.3% (  7053)
+ALL       52.0% ->  52.0% ( 50563)   56.0% ->  56.5% ( 46188)   60.4% ->  60.4% ( 51334)   73.3% ->  72.9% (151814)
+
+## Where the observed win rate reaches each cutoff (points of gap; logistic fit, 90% season-bootstrap range) vs the page
+pos    b                   54%: fit [range] / page           58%: fit [range] / page           63%: fit [range] / page
+QB     0.1423             1.13 [0.98-1.33] / 0.96           2.27 [1.97-2.67] / 1.94           3.74 [3.24-4.40] / 3.19
+RB     0.1688             0.95 [0.87-1.02] / 0.96           1.91 [1.75-2.04] / 1.94           3.15 [2.88-3.37] / 3.19
+WR     0.1656             0.97 [0.93-1.00] / 0.96           1.95 [1.86-2.02] / 1.94           3.21 [3.07-3.33] / 3.19
+TE     0.1634             0.98 [0.94-1.03] / 0.96           1.98 [1.88-2.08] / 1.94           3.26 [3.11-3.43] / 3.19
+ALL    0.1649             0.97 [0.94-1.01] / 0.96           1.96 [1.88-2.04] / 1.94           3.23 [3.11-3.37] / 3.19
+
+## Verdict per cutoff (holds = the page's gap is inside the fit's 90% range)
+QB    54%: page too loose  58%: page too loose  63%: page too loose
+RB    54%: holds  58%: holds  63%: holds
+WR    54%: holds  58%: holds  63%: holds
+TE    54%: holds  58%: holds  63%: holds
+ALL   54%: holds  58%: holds  63%: holds
+
+## Where I'd look hardest for my own error
+- The pairs overlap (one player is in many pairs), so the bootstrap resamples whole seasons; with 4 seasons the range is rough.
+- The fit forces 50% at a 0 gap; a page number with a real edge at tiny gaps would show as a too-small b, not a bias.
+- Only rows Sleeper projected and both players 6+ (QB 12+); the page also calls pairs below those floors.
