@@ -92,7 +92,8 @@ class Api:
                     status = getattr(resp, "status", None) or 200
                     ctype = resp.headers.get("Content-Type", "")
                     try:
-                        if enc == "gzip":
+                        # urllib does not decompress: gunzip when the header says gzip OR the bytes start with the gzip magic
+                        if enc == "gzip" or body[:2] == b"\x1f\x8b":
                             body = gzip.decompress(body)
                         return json.loads(body.decode("utf-8"))
                     except (OSError, ValueError) as e:
@@ -120,8 +121,9 @@ class Api:
                     self.sleep(5)
                     continue
                 raise ApiError(f"{path}: network {type(e).__name__}")
-            except ValueError:  # bad JSON or bad UTF-8
-                raise ApiError(f"{path}: unreadable response")
+            except ValueError as e:  # raised while sending the request or reading the response
+                msg = str(e).replace(self.key, "[key]")[:160]
+                raise ApiError(f"{path}: request failed ({type(e).__name__}: {msg})")
 
     def _take_quota(self, headers) -> None:
         rem = headers.get("X-Daily-Remaining") if headers is not None else None

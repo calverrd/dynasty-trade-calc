@@ -199,6 +199,25 @@ class ClientTests(unittest.TestCase):
         self.assertIn("<html>blocked", msg)
         self.assertNotIn("SECRET", msg)  # key redacted
 
+    def test_gzip_magic_decompressed_without_header(self):
+        body = gzip.compress(b'[{"id": "g1"}]')
+
+        def opener(req, timeout):
+            return Resp(body, {"Content-Type": "application/octet-stream"})
+
+        api = fp.Api("k", opener=opener, sleep=lambda s: None)
+        self.assertEqual(api.get("/x"), [{"id": "g1"}])
+
+    def test_send_side_valueerror_is_reported_and_key_redacted(self):
+        def opener(req, timeout):
+            raise ValueError("Invalid header value b'SECRET\\n'")
+
+        api = fp.Api("SECRET", opener=opener, sleep=lambda s: None)
+        with self.assertRaises(fp.ApiError) as cm:
+            api.get("/x")
+        self.assertIn("ValueError", str(cm.exception))
+        self.assertNotIn("SECRET", str(cm.exception))
+
     def test_401_is_not_retried(self):
         def opener(req, timeout):
             raise urllib.error.HTTPError(req.full_url, 401, "no", email.message.Message(), None)
