@@ -114,7 +114,7 @@ numbers). Priors P1–P3 are above.
 
 | # | Number | Value | What it does | Source | Status |
 |---|---|---|---|---|---|
-| N1 | Training window (`FIRST_TRAIN`, build_proj.py) | 2020 on (2019 loaded only for last-season inputs) | The seasons the model is fit on | Set Dec 4 2026 with the builder (a806db4). No reason recorded. Fable's Dec 11 lab rebuilt the same training frame back to 2014, so the inputs reach further back. | No source → R1 |
+| N1 | Training window (`FIRST_TRAIN`, build_proj.py) | 2013 on (2012 loaded only for last-season inputs; was 2020 until Dec 18 2026) | The seasons the model is fit on | Stage 2.5 lab (`swarm/proj-lab`, `scripts/backtests/proj_ablation_lab/PLAN.md`, Dec 17): 2013 is the earliest season every input covers (snap counts start in 2013; the 2012 file is empty; expected points go back to 2006). Walk-forward 2022–2026 on ours: 4.711 against 4.724 for the 2020 start, −0.013 [−0.021, −0.006], better in 4 of 5 seasons; QB −0.059, RB −0.019, TE −0.014, WR +0.005 (1 of 5, noise). Not scored on the blend by itself. Live from Week 16 (owner, Dec 18). | Tested (on ours) |
 | N2 | Input windows (build_proj.py) | Last game, last 3, last 4, season, career last 6, recency half-life 4 games | The past-scoring and usage inputs | The README's v1 → v2 row: adding the usage, recency and injury inputs as a group cut the miss 4.74 → 4.72 (2022–2025). No comparison of window lengths is on record. | Result on record → R2 |
 | N3 | Who gets a projection (build_proj.py) | Played in the last 4 weeks; in Weeks 1–2 last season's players too | The pool projected each week | No reason recorded | No source → R3 |
 | N4 | Teammates out (build_proj.py) | Only teammates who played in the last 3 weeks count | Vacated target and carry shares | Code comment: tested, MAE −0.003, not significant | Tested |
@@ -344,7 +344,7 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R | Number | The test |
 |---|---|---|
 | P1–P9 | Hand-set priors | NOTES J16 |
-| R1 | Projection training window (N1) | Refit from the earliest season every input supports; walk-forward against the README's 2022–2025 table |
+| R1 | Projection training window (N1) | Refit from the earliest season every input supports; walk-forward against the README's 2022–2025 table **Done Dec 18 2026: 2013 start, see N1.** |
 | R2 | Projection input windows (N2) | A few window lengths, walk-forward, same table |
 | R3 | Projection pool (N3) | How many real starters the 4-week rule leaves out, and what a longer window costs |
 | R4 | Projection fit settings (N5) | Alpha and leaf size over a small grid; the ridge / boosting split by position |

@@ -46,7 +46,7 @@ URL = {
 GAMES_URL = f"{REL}/schedules/games.csv"
 IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
 POS = ["QB", "RB", "WR", "TE"]
-FIRST_TRAIN = 2020   # NUMBERS.md N1: no reason on record (rework R1)
+FIRST_TRAIN = 2013   # NUMBERS.md N1: the earliest season every input covers (snap counts start 2013); Stage 2.5 lab, Dec 17
 # POS_PRIOR stands in for last season's PPG when a player has none (rookies, a lost season); baseline_ppr pulls
 # toward it. Hand-set Dec 4 2026 with this builder, never fit or tested: NUMBERS.md P1, descriptive check in
 # scripts/backtests/priors_check/. The .fillna(8.0) below is never reached (only these four positions are kept).
