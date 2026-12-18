@@ -408,10 +408,15 @@ def main():
                         for r, b, m in zip(test[is_wr].itertuples(), base_wr[is_wr], mult[is_wr])]
                 games_out = {f"{t['away']}@{t['home']}": {k: v for k, v in t.items() if k != "road_in_dome"}
                              for t in tags.values()}
-                write_json_atomic(os.path.join(wx_dir, f"{cur}-w{wk}.json"), {
+                path = os.path.join(wx_dir, f"{cur}-w{wk}.json")
+                try:
+                    prev = json.load(open(path)) if os.path.exists(path) else None
+                except ValueError:
+                    prev = None
+                write_json_atomic(path, weather.merge_log(prev, {   # per-game upsert: earlier pre-kickoff snapshots stay
                     "season": cur, "week": wk, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
                     "shadow_only": not wx_apply, "b_wr": weather.B_WR, "games": games_out,
-                    "wr_cols": ["player_id", "name", "team", "base", "with_rain"], "wr": rows})
+                    "wr_cols": ["player_id", "name", "team", "base", "with_rain"], "wr": rows}))
         except Exception as e:
             print(f"  weather: skipped ({type(e).__name__}: {str(e)[:200]}); projections unchanged")
 

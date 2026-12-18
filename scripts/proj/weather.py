@@ -123,3 +123,32 @@ def game_tags(todo, games, now=None, fetch=fetch_open_meteo):
 
 def wr_multiplier(tag):
     return 1.0 + B_WR["rain_light"] * tag.get("rain_light", 0.0) + B_WR["rain_heavy"] * tag.get("rain_heavy", 0.0)
+
+
+def merge_log(old, new, now=None):
+    """Per-game upsert of a week's shadow log, so a later run never erases an earlier run's pre-kickoff snapshot.
+    A game in `new` replaces its old entry only if it hasn't kicked off yet; a game (and its WRs) not in `new` is kept.
+    WR rows go with their game, by team. `old` may be None or unreadable (then `new` is written as is)."""
+    now = now or datetime.now(timezone.utc)
+    if not isinstance(old, dict) or not isinstance(old.get("games"), dict) or old.get("week") != new.get("week"):
+        return new
+    games = dict(old["games"])
+    team_game = {}
+    for key, g in old["games"].items():
+        for t in (g.get("home"), g.get("away")):
+            team_game[t] = key
+    taken = set()
+    for key, g in new["games"].items():
+        ko = g.get("kickoff_utc")
+        started = ko is not None and datetime.fromisoformat(ko) <= now
+        if key in games and started:
+            continue   # kicked off: keep the snapshot taken before kickoff
+        if key in games and str(g.get("status", "")).startswith("failed") and games[key].get("status") == "ok":
+            continue   # a failed fetch never replaces a good snapshot
+        g = dict(g, pulled_at=new.get("built"))
+        games[key] = g
+        taken.update({g.get("home"), g.get("away")})
+    rows = [r for r in old.get("wr", []) if r[2] not in taken] + [r for r in new.get("wr", []) if r[2] in taken]
+    runs = (old.get("runs") or [{"built": old.get("built"), "games": len(old["games"])}])
+    runs = (runs + [{"built": new.get("built"), "games": len(new["games"]), "updated": len(taken) // 2}])[-12:]
+    return dict(new, games=games, wr=rows, runs=runs)

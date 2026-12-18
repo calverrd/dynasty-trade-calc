@@ -97,5 +97,52 @@ class TagTests(unittest.TestCase):
             self.assertIn(kind, ("dome", "retractable", "open"), sid)
 
 
+def log(built, games, wr):
+    return {"season": 2026, "week": 15, "built": built, "games": games, "wr": wr}
+
+
+def game(home, away, ko):
+    return {"home": home, "away": away, "kickoff_utc": ko, "status": "ok", "rain_mm": 0.0}
+
+
+class MergeLogTests(unittest.TestCase):
+    SAT = log("2026-12-19T20:30Z", {"SEA@PHI": dict(game("PHI", "SEA", "2026-12-19T22:00+00:00"), rain_mm=2.0)},
+              [["p1", "A", "PHI", 10.0, 9.0], ["p2", "B", "SEA", 8.0, 7.2]])
+    SUN = log("2026-12-20T16:30Z", {"CIN@CAR": game("CAR", "CIN", "2026-12-20T18:00+00:00")},
+              [["p3", "C", "CAR", 12.0, 12.0]])
+
+    def test_sunday_run_keeps_saturday_snapshot(self):
+        m = wx.merge_log(self.SAT, self.SUN, now=datetime(2026, 12, 20, 16, 30, tzinfo=timezone.utc))
+        self.assertEqual(set(m["games"]), {"SEA@PHI", "CIN@CAR"})
+        self.assertEqual(m["games"]["SEA@PHI"]["rain_mm"], 2.0)
+        self.assertEqual(sorted(r[0] for r in m["wr"]), ["p1", "p2", "p3"])
+        self.assertEqual(len(m["runs"]), 2)
+
+    def test_started_game_is_not_overwritten(self):
+        again = log("2026-12-19T22:30Z", {"SEA@PHI": dict(game("PHI", "SEA", "2026-12-19T22:00+00:00"), rain_mm=0.0)},
+                    [["p1", "A", "PHI", 10.0, 10.0]])
+        m = wx.merge_log(self.SAT, again, now=datetime(2026, 12, 19, 22, 30, tzinfo=timezone.utc))
+        self.assertEqual(m["games"]["SEA@PHI"]["rain_mm"], 2.0)
+        self.assertIn(["p1", "A", "PHI", 10.0, 9.0], m["wr"])
+
+    def test_rerun_before_kickoff_replaces_game_and_its_wrs(self):
+        again = log("2026-12-19T21:00Z", {"SEA@PHI": dict(game("PHI", "SEA", "2026-12-19T22:00+00:00"), rain_mm=7.0)},
+                    [["p1", "A", "PHI", 10.0, 8.65]])
+        m = wx.merge_log(self.SAT, again, now=datetime(2026, 12, 19, 21, 0, tzinfo=timezone.utc))
+        self.assertEqual(m["games"]["SEA@PHI"]["rain_mm"], 7.0)
+        self.assertEqual(m["wr"], [["p1", "A", "PHI", 10.0, 8.65]])
+
+    def test_failed_fetch_does_not_replace_good_snapshot(self):
+        bad = log("2026-12-19T21:00Z", {"SEA@PHI": dict(game("PHI", "SEA", "2026-12-19T22:00+00:00"), status="failed: URLError")},
+                  [["p1", "A", "PHI", 10.0, 10.0]])
+        m = wx.merge_log(self.SAT, bad, now=datetime(2026, 12, 19, 21, 0, tzinfo=timezone.utc))
+        self.assertEqual(m["games"]["SEA@PHI"]["rain_mm"], 2.0)
+        self.assertIn(["p1", "A", "PHI", 10.0, 9.0], m["wr"])
+
+    def test_new_week_or_unreadable_old_starts_fresh(self):
+        self.assertIs(wx.merge_log(None, self.SUN), self.SUN)
+        self.assertIs(wx.merge_log(dict(self.SAT, week=14), self.SUN), self.SUN)
+
+
 if __name__ == "__main__":
     unittest.main()
