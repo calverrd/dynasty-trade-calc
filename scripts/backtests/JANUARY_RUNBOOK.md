@@ -34,6 +34,9 @@ After step 16 (February, with R28): rerun the two prospect challengers in feb_pr
 college competition level; WR college seasons vs draft age) on the B2S per-mark target, same pass rule. Their Dec
 shadow runs are previews only. The agreement flag waits for a second model's grades.
 
+After the B2S migration: the rookie trackers' future (NOTES "Rookie trackers after January": move the data to JSON and
+retire the pages, Gemini's recommendation; owner decides), then RT-A1, A2, A4, A6, A8, each checked before fixing.
+
 Each result goes into NUMBERS / NOTES with its window and counts (CLAUDE.md rules 2, 5, 6), and every page change
 goes through Gemini's audit and confirmation pass (rule 7) before it's called done.
 

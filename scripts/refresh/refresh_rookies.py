@@ -41,6 +41,16 @@ for c in ("home_team", "away_team"):
     gm[c] = gm[c].replace(TEAM)
 played = gm[gm.home_score.notna()]
 CUR = int(played.season.max())
+# (Dec 18, Gemini RT-A3) games.csv can show a new season's first game before nflverse publishes that season's weekly
+# stats or snap counts (fetch_nflverse.py lets those two files be missing). Reading them then crashed the whole run, so
+# ppg.json, bf.json and signals.json skipped that day too. Until both are out, build as of the season before: the same
+# state as the last run before the season began.
+_MISS = [f for f in (f"stats_player_week_{CUR}.csv", f"snap_counts_{CUR}.csv") if not os.path.exists(f"{RAW}/{f}")]
+if _MISS:
+    print(f"WARNING: {', '.join(_MISS)} not published yet though season {CUR} has a game played; building as of {CUR - 1}")
+    gm = gm[gm.season < CUR].copy()
+    played = gm[gm.home_score.notna()]
+    CUR -= 1
 done_by_season = gm.groupby("season").home_score.apply(lambda s: s.notna().all())
 LAST_DONE = int(max(s for s, ok in done_by_season.items() if ok))
 S = range(FIRST, CUR + 1)

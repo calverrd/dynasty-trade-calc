@@ -866,3 +866,15 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Owner (Dec 18): keeper.html is skipped; it becomes an offseason redraft / keeper project. The audit bundle is withdrawn,
   and the row says so.
 
+### Log — Rookie trackers: Gemini's audit, RT-A3 fixed, the rest deferred (Dec 18, `swarm/dec-updates`, not pushed)
+- RT-A3 verified: fetch_nflverse.py lets the current season's weekly stats and snap counts be missing; refresh_rookies.py
+  read them anyway and crashed, so ppg.json, bf.json and signals.json skipped that run (the step is continue-on-error and
+  the files are checked back out, so nothing was written wrong). Fix: when either file is missing, build as of the season
+  before, with a warning.
+- tests/refresh/check_missing_season.py (failure injection): one played game in the next season, no weekly files for
+  it. Fixed: the injected run gives all six outputs byte-identical to the normal run. Old code: exit 1, FileNotFoundError.
+  It needs a fetch_nflverse.py download, so it runs by hand (not in a workflow during the freeze).
+- RT-A1, A2, A4–A8 and the JSON / retire decision: NOTES "Rookie trackers after January", JANUARY_RUNBOOK. Not verified
+  yet.
+- Keeper page: still skipped (owner, Dec 18), though Gemini's reply asked for its bundle next.
+

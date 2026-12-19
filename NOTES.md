@@ -871,6 +871,17 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - the next week's do;
   - a builder copy with a lag that skips its shift is caught.
   First run (2025 Week 10, local cache): 312 rows, nothing moved; 32 of 45 inputs moved in Week 11.
+- **Rookie trackers after January (Gemini's tracker audit, Dec 18; reported, not yet verified by Claude except RT-A3).**
+  No page links the three tracker pages since Dec 9. Four scripts read their `const DATA` lines (backtest_market.py,
+  build_context.py, check_names.py, brief41's repro / ladder). Gemini's recommendation: move the data to JSON and retire
+  the pages after the January B2S migration, not during the freeze. Owner to decide then. Open items, each to be checked
+  first: RT-A1 (WR Usage / g on team games 1–4 vs the Week 1–4 cells shown next to them); RT-A2 (season_team() keeps one
+  team, so a traded player's game during that team's bye is dropped); RT-A4 (the pages' ladderBest / typBest use pick 300
+  for undrafted, the script 262, P16); RT-A5 (TE page: Year 2 has no Games 1–4 button, and its y2note has RB text);
+  RT-A6 (standalone loadKtc() has no NAME_ALIASES); RT-A7 (phone tap targets under 44 px, the outerHTML click forwarding,
+  dead iframe messages); RT-A8 (hand-set numbers without NUMBERS rows: backfield 0.03 share and 4 weeks, ppg 8+ games,
+  td8 >= 7, typBest 15 neighbours, LADDER_TS 2–30 by 0.5, SMALL / FULL 1-2 / 4-7 games, mvm n < 6, RB outL >= 2).
+  If the pages are retired, RT-A5 and RT-A7 go with them; RT-A1, A2, A4, A6 and A8 still apply to whatever keeps the data.
 - **Audit status (CLAUDE.md rule 7; update with every page's fixes and every confirmation result).** A page is done when
   Gemini's confirmation pass on its fix commits, and on every later change to it, finds nothing new.
   Dec 14: Gemini's check of 0d410ff found nothing new (fcLast is per draft year; the waiver fill on all three timeline
@@ -902,7 +913,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   | Scout & Waivers | Dec 9 (S-01 to S-14, 31b5dff); Dec 18 full audit (SC-A1 to SC-A7, plain-text bundle) | Dec 18: SC-A1 (retry counter), SC-A2 (live-odds text), SC-A3 (fluke TD share on standard PPR), SC-A4 (By team filters), SC-A5 (one inactive chip), SC-A6 (alias joins from ALIAS_PAIRS), SC-A7 (tap targets already set at line 307; NUMBERS N148-N150) — commit below | Dec 18: Gemini confirmed 7f10c3e, nothing new. **Done** | none |
   | How it works | not yet (number check by Claude, Dec 18) | Dec 18 number check: report card (Proj: the 2013 training start, N1; top-24 odds: the first unseen 2026 check, N43; the RB pinned-scorecard comment) and What's next (B2S per-mark fit, the three staged JAN changes, the odds refit, kicker forecast wind) | Dec 18: Gemini audited 2e43681 (Streamers source, comments, glossary drift, What's next); fixed in 80ee989 | Dec 18: Gemini confirmed 80ee989, nothing new. **Done** | none |
   | Keeper page (keeper.html) | skipped on purpose (owner, Dec 18: "that's going to become a redraft/keeper project in the offseason"); no audit on record, unchanged since Dec 8 (cf52631) | | not part of the Dec audits or the full-site pass; audited when the offseason redraft / keeper project rebuilds it | the whole page (offseason) |
-  | Rookie trackers (rookie-wr / rb / te-tracker.html) | never (found Dec 18: no audit on record; since Dec 14 only the Tuesday data refreshes) | | | the whole pages |
+  | Rookie trackers (rookie-wr / rb / te-tracker.html) | Dec 18, Gemini (RT-A1 to RT-A8, plain-text bundle) | RT-A3 fixed (refresh_rookies.py builds as of the season before when the new season's weekly files aren't out; tests/refresh/check_missing_season.py) | needs Gemini's confirmation pass on the RT-A3 commit. The rest is deferred on purpose (see "Rookie trackers after January" below) | the RT-A3 commit |
   | Player card (shared, every tab) | Dec 9 audit fixes (d91d490, patch 83); parts inside the Prospects audit (4546c68) | 493310f's Week N proj line | Dec 18: Gemini confirmed 493310f's card hunk with 183deb5. No row of its own until now: the whole card goes in the full-site pass | the whole card as one piece |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
