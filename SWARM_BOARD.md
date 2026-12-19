@@ -863,4 +863,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   player card Week N line, nothing new: Trade calc and Value chart rows Done.
 - New audit rows: Keeper page, Rookie trackers, Player card. keeper.html audit bundle built (its DEFAULT_LEAGUE id and
   the built-in display name on line 1128 are replaced with placeholders in the bundle only).
+- Owner (Dec 18): keeper.html is skipped; it becomes an offseason redraft / keeper project. The audit bundle is withdrawn,
+  and the row says so.
 
