@@ -841,3 +841,20 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - JANUARY_RUNBOOK: dataset rebuild with step 16 (not during the freeze), with a before / after diff of held-out odds.
 - NUMBERS R64: RB 15+ calibration by era (+3.9 / −3.3), a check only.
 
+### Log — Trade calc and Value chart re-check (Dec 18, `swarm/dec-updates`, not pushed)
+- Every index.html commit since 0d410ff mapped to the functions it touches, then to the functions these two pages call.
+  Already confirmed: 39fcaac, 460d87f (chart), 99bd2f0 (sideModelStats on the trade card, behind off switches). Never
+  confirmed for these pages: 493310f (Dec 17): teamArchetype (chart, the trade card's takeArch, Trade Ideas, pitch) and
+  calibrateAdj (Auto fit, Trade History). It was inside the Stats audit's diff range (6539c9e..343c608), not reviewed
+  as calc / chart code.
+- tests/site/check_arch_cal.mjs (new, in site-checks.yml): 10 / 10 at 1280 and 390; on a copy with the two 493310f
+  hunks reverted, 6 fail (3 per width). The made-up league has no redraft values offline, so the check uses a stand-in
+  (0.6 x dynasty value) and says so. On the made-up league the calibrateAdj change moves the source medians by under
+  0.01 points (KTC x0.89, FC x0.29, Blend x0.61 vs the slider's x0.61).
+- Found: check_chart's Tier Grid test failed on today's data (FantasyCalc view: Elijah Mitchell, no FC value, KTC 1,001,
+  chip 58 in the 59–79 band). Same failure on 0d410ff's page with today's data, none with 0d410ff's data: a data edge on
+  old code. Fix: tierScaleVal places a player with no FC value by the number his chip shows (FC_SCALE.toKtc(V)).
+  check_chart's Tier Grid now passes. Its phone (390) "wide 398" failure is offline only: it fails on 0d410ff with its own
+  data offline, and main's online run passed today (e325681).
+- Checks: check_syntax ok; check_calc_picks 40 / 40; check_site (OFFLINE, TW_JS) all passed; check_arch_cal 10 / 10.
+

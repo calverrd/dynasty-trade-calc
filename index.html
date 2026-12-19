@@ -5137,7 +5137,10 @@
     }
     function tierScaleVal(p) {
       if (st.src === 'ktc') return Number(p.k) || V[p.id] || Number(p.f) || 0;   // V: FantasyCalc-only players at their capped KTC value
-      if (st.src === 'fc') return Number(p.fRaw) > 0 ? FC_SCALE.toKtc(Number(p.fRaw)) : (Number(p.f) || Number(p.k) || 0);   // FantasyCalc's own number on KTC's scale, matching the chip and band labels
+      // FantasyCalc's own number on KTC's scale, matching the chip and band labels. (Dec 18) A player with no FantasyCalc
+      // value shows his KTC value converted and rounded (getVal: round(toFc(k))), so he's placed by that shown number too:
+      // placed by his KTC value, Elijah Mitchell (KTC 1,001, shown 58) sat in the 59+ band (check_chart's band test)
+      if (st.src === 'fc') return Number(p.fRaw) > 0 ? FC_SCALE.toKtc(Number(p.fRaw)) : (V[p.id] > 0 ? FC_SCALE.toKtc(V[p.id]) : (Number(p.f) || Number(p.k) || 0));
       return V[p.id] || 0;
     }
     function renderTierGrid(list, whoOf) {
