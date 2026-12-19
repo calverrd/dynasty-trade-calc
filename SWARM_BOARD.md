@@ -878,3 +878,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   yet.
 - Keeper page: still skipped (owner, Dec 18), though Gemini's reply asked for its bundle next.
 
+### Log — Gemini's once-over nits (Dec 18, `swarm/dec-updates`, not pushed)
+- Gemini's visual sweep of 14 screenshots and once_over.txt: no blockers. Fixed its three nits:
+  the Player Trade Idea Finder text no longer names the retired Rookie WR / RB / TE tabs (Offer is on Scout & Waivers'
+  Buys & sells and in Profile Buckets; Find offers in the player card; checked against renderBuySell, pmnFootHtml and
+  bucket-explorer.html); #buySellBox gets items-start (cards keep their own height); NOTES' Stats and How it works rows
+  had extra cells, now 5 like the header.
+- Left as they are (cosmetic, How it works): the "· 19 rules" count wrapping at 390, the Auto chip in the 1280 strip.
+- Checks: check_syntax ok; check_site all passed; check_scout_audit passed; check_calc_picks 40 / 40.
+
