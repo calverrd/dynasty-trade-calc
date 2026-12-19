@@ -811,3 +811,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Removed a committed .pyc (k_dome_wind/__pycache__) and added __pycache__ / *.pyc to .gitignore.
 - Checks: check_syntax ok; check_site (OFFLINE, TW_JS) all passed.
 
+### Log — February prospect challengers: plan filed (Dec 18, `swarm/dec-updates`, not pushed; no run yet)
+- scripts/backtests/feb_prospect_challengers/PLAN.md: Lab A (RB / TE college competition level, from the WR Breakout
+  Score's schedule rating), Lab B (WR college seasons vs draft age, the early-declare part of R28). Classes 2011–2023,
+  2024 held back as the B2S confirmation class; walk-forward 2016–2023. Shadow only; the February B2S rerun decides.
+- Wired: JANUARY_RUNBOOK (after step 16), NUMBERS R28. NOTES How it works row Done (ca1a594, Gemini confirmed 80ee989).
+
