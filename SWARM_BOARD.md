@@ -886,4 +886,21 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   had extra cells, now 5 like the header.
 - Left as they are (cosmetic, How it works): the "· 19 rules" count wrapping at 390, the Auto chip in the 1280 strip.
 - Checks: check_syntax ok; check_site all passed; check_scout_audit passed; check_calc_picks 40 / 40.
+### Log — swarm/dec-updates (6797221) merged into main, locally (Dec 18, not pushed; owner chose "merge locally now, hold")
+- Owner's answers: merge now (lifting the Jan 10 freeze), and the projection bundle (TE split N128, RB tier N129, ranges
+  N137) merged switched ON, so it goes live with main's next weekly projection run.
+- Conflicts: NUMBERS.md (the branch's rows, each a superset of main's); scripts/proj/build_proj.py (the branch's, exactly;
+  FIRST_TRAIN = 2013 as on main); weather-shadow.yml (main's three pre-kickoff runs plus the branch's Thursday and Sunday
+  night runs, months 9-12 and 1, and the branch's forecast-wind test step).
+- ecrlog.yml, propslog.yml and weather-shadow.yml now check out and push to main (they targeted swarm/dec-updates).
+- Daily data: main's (ktc.json, ktc / fc history, data/fc, depth chart, depth.json, data/proj.json all equal main's).
+  From the branch: data/stats 2016-2025 and the three shadow logs.
+- Not merged: 2ddf797 (the once-over nits) stays on the branch until Gemini confirms it.
+- Checks on the merge: JAN switches off; report.html = 7f10c3e; check_syntax ok; pytest 134 passed; check_site all
+  passed; check_jan_staged 43 / 43; check_kdst 48 / 48; check_proj_ranges passed.
+
+### Log — main (e9be521) merged back into swarm/dec-updates (Dec 18; owner pushed e9be521 to main at 20:48 CT)
+- Keeps the branch in step with main for January. Only conflict: this file (both sides appended a log entry; both kept).
+- Online checks on e9be521 (main): Site checks, Prospect Models (WR / RB / TE / QB: no change in any file), Projection
+  leakage audit and the Pages deploy all passed.
 
