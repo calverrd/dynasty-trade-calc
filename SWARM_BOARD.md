@@ -858,3 +858,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   data offline, and main's online run passed today (e325681).
 - Checks: check_syntax ok; check_calc_picks 40 / 40; check_site (OFFLINE, TW_JS) all passed; check_arch_cal 10 / 10.
 
+### Log — Trade calc and Value chart Done; never-audited pages listed (Dec 18, `swarm/dec-updates`, not pushed)
+- Gemini confirmed 183deb5 (teamArchetype fill, calibrateAdj per source, tierScaleVal, check_arch_cal) and 493310f's
+  player card Week N line, nothing new: Trade calc and Value chart rows Done.
+- New audit rows: Keeper page, Rookie trackers, Player card. keeper.html audit bundle built (its DEFAULT_LEAGUE id and
+  the built-in display name on line 1128 are replaced with placeholders in the bundle only).
+
