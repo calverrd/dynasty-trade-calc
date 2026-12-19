@@ -39,7 +39,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression, QuantileRegressor
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from y2_rules import current_season, season_end, write_json_atomic   # noqa: E402  (Dec 14: tested in tests/site/check_y2_rules.py)
+from y2_rules import SEASON_END_GAMES, current_season, season_end, team_season_games, write_json_atomic   # noqa: E402  (Dec 14: tested in tests/site/check_y2_rules.py)
 
 RAW, OUT = sys.argv[1], sys.argv[2]
 DATA = os.path.dirname(OUT) or "data"
@@ -99,6 +99,7 @@ THROUGH = int(max([w for w, ok in wk_done.items() if ok] or [0]))   # last week 
 g2 = pd.concat([played[["season", "week", "home_team"]].rename(columns={"home_team": "team"}),
                 played[["season", "week", "away_team"]].rename(columns={"away_team": "team"})]).sort_values(["season", "team", "week"])
 TW = {k: list(d.week) for k, d in g2.groupby(["season", "team"])}
+TL = team_season_games(zip(games.season, games.home_team, games.away_team))   # (Dec 18, R51) each team's own season length
 
 fresh = lambda y: 3 if y == CUR else None
 wk = pd.concat([pd.read_csv(get(f"{REL}/stats_player/stats_player_week_{y}.csv", f"stats_{y}.csv", fresh(y)), low_memory=False)
@@ -153,7 +154,7 @@ for r in dp.itertuples():
     best = max([v[si] for v in (y2, y3) if v] or [0])
     pdo, ptier = PD.get((pos, y, pk), (None, None))
     base = dict(pos=pos, yr=y, gid=gid, n=r.pfr_player_name, pk=pk, pd=pdo, ptier=ptier, best=best,
-                done=y + 2 <= LAST_DONE, y2done=y + 1 <= LAST_DONE, y2=(y2[si] if y2 else None))
+                done=y + 2 <= LAST_DONE, y2done=y + 1 <= LAST_DONE, y2=(y2[si] if y2 else None), tl=TL.get((y, tm), SEASON_END_GAMES))
     for k in range(4, min(17, len(weeks)) + 1):
         ws = weeks[:k]
         if pos == "QB":   # a QB's game counts when he threw a pass or ran (research rule; snaps would count kneel-down holders)
@@ -182,7 +183,9 @@ F["ppg"] = np.where(F.pos == "TE", F.tep, np.where(F.pos == "QB", F.qbp, F.ppr))
 F["scored"] = (F.k >= 4) & (F.gp >= 2) & F.pdl.notna()
 last = F.groupby("gid").k.transform("max")
 # (Dec 14, Gemini's Rookies audit) season end only once his season is over: every team has 16 games after Week 17
-F["fin"] = season_end(F.k, last, F.yr, LAST_DONE)
+# (Dec 18, R51) and at his team's own season length (16 / 17 / 2022's 16 for BUF and CIN), not a fixed 16; on 2011-2025
+# no team-season's season-end row moves (480 team-seasons checked against the schedule)
+F["fin"] = season_end(F.k, last, F.yr, LAST_DONE, F.tl)
 
 
 def X_(D, cols):

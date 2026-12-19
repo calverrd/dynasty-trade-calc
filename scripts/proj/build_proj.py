@@ -47,6 +47,14 @@ GAMES_URL = f"{REL}/schedules/games.csv"
 IDS_URL = "https://raw.githubusercontent.com/dynastyprocess/data/master/files/db_playerids.csv"
 POS = ["QB", "RB", "WR", "TE"]
 FIRST_TRAIN = 2013   # NUMBERS.md N1: the earliest season every input covers (snap counts start 2013); Stage 2.5 lab, Dec 17
+# Post-Week 18 bundle (staged on swarm/dec-updates; Stage 2.5 lab on swarm/proj-lab, scripts/backtests/proj_ablation_lab/):
+# each change is applied only at the position where it passed on our number and on the blend. PROJ_BUNDLE_OFF=1 turns
+# both off (the before/after check; NUMBERS N128-N131).
+BUNDLE_ON = not os.environ.get("PROJ_BUNDLE_OFF")
+TE_SPLIT = BUNDLE_ON   # NUMBERS N128: TEs fit receiving points and the rest apart, summed (C_comp_split)
+RB_TIER = BUNDLE_ON    # NUMBERS N129: RBs get vacated usage x depth tier (E2_vacated_x_tier)
+TIER_T, TIER_C = 2, 1  # NUMBERS N130: tier = a top-2 target share / the top carry share on his team, last 4 games
+RANGES_ON = BUNDLE_ON and not os.environ.get("PROJ_RANGES_OFF")   # NUMBERS N137: P20 / P50 / P80 ranges (ranges.py)
 # POS_PRIOR stands in for last season's PPG when a player has none (rookies, a lost season); baseline_ppr pulls
 # toward it. Hand-set Dec 4 2026 with this builder, never fit or tested: NUMBERS.md P1, descriptive check in
 # scripts/backtests/priors_check/. The .fillna(8.0) below is never reached (only these four positions are kept).
@@ -124,11 +132,34 @@ def num(df, cols):
     return pd.Series(0.0, index=df.index)
 
 
+def write_json_atomic(path, obj):
+    """(Dec 17, swarm Pass 2 Batch A) temp file -> re-read -> replace, so a run that dies mid-write can't leave a cut-off
+    data/proj.json or projlog file for the page (before: written in place)."""
+    tmp = path + ".tmp"
+    with open(tmp, "w") as fh:
+        json.dump(obj, fh, separators=(",", ":"), allow_nan=False)
+    with open(tmp) as fh:
+        json.load(fh)
+    os.replace(tmp, path)
+
+
+# (Dec 17, swarm Pass 2 Batch A; NUMBERS N119) Feb-Aug, the months the workflows' crons skip: a hand-started run there
+# would project next season's Week 1 from a schedule with no game played yet and overwrite this season's file. Such a run
+# writes nothing unless PROJ_OFFSEASON=1.
+OFFSEASON_MONTHS = range(2, 9)
+def offseason_skip(g_cur):
+    return (datetime.now(timezone.utc).month in OFFSEASON_MONTHS and not g_cur.home_score.notna().any()
+            and not os.environ.get("PROJ_OFFSEASON"))
+
+
 def main():
     games = pd.read_csv(get(GAMES_URL, "games.csv", fresh=True), low_memory=False)
     games = games[games.game_type == "REG"].copy()
     cur = int(games.season.max())
     g_cur = games[games.season == cur]
+    if offseason_skip(g_cur):
+        print(f"Offseason ({cur} schedule, no game played): nothing written (PROJ_OFFSEASON=1 to build anyway)")
+        return
     unplayed = g_cur[g_cur.home_score.isna()]
     if unplayed.empty:
         print("Regular season over; nothing to project.")
@@ -155,6 +186,11 @@ def main():
     s["fl"] = num(s, ["rushing_fumbles_lost"]) + num(s, ["receiving_fumbles_lost"]) + num(s, ["sack_fumbles_lost"])
     s["ppr"] = num(s, ["fantasy_points_ppr"])
     s["qb6"] = s.pass_yd * 0.04 + s.pass_td * 6 - s.pass_int * 4 + s.rush_yd * 0.1 + s.rush_td * 6 - s.fl * 2
+    # PPR components, which sum exactly to ppr (the Stage 2.5 lab's definitions): receiving, rushing, the rest
+    # (passing, 2-pt conversions, fumbles). Their lags feed the TE split (TE_SPLIT).
+    s["c_rec"] = num(s, ["receptions"]) + 0.1 * num(s, ["receiving_yards"]) + 6 * num(s, ["receiving_tds"])
+    s["c_rush"] = 0.1 * s.rush_yd + 6 * s.rush_td
+    s["c_rest"] = s.ppr - s.c_rec - s.c_rush
     s["fut"] = 0
 
     # target-week rows: everyone who played in the last 4 weeks for a team that still plays this week
@@ -221,6 +257,13 @@ def main():
     df = df.merge(py, on=["player_id", "season"], how="left")
     g = df.groupby(["player_id", "season"], sort=False)
     df["games_played_std"] = g.cumcount()
+    # range inputs (ranges.py; the lab's panel): spread of his earlier games this season, and the share of his points
+    # from touchdowns so far (6 a rushing / receiving TD, 4 a passing TD), both from weeks before the game
+    df["ppr_sd"] = g["ppr"].transform(lambda x: x.shift(1).expanding().std())
+    _td = 6 * (df.rush_td.fillna(0) + num(df, ["receiving_tds"])) + 4 * df.pass_td.fillna(0)
+    _cum_td = _td.groupby([df.player_id, df.season]).transform(lambda x: x.shift(1).cumsum())
+    _cum_pts = g["ppr"].transform(lambda x: x.shift(1).cumsum())
+    df["td_dep"] = np.where(_cum_pts > 0, _cum_td / _cum_pts, np.nan)
     key = [df.player_id, df.season]
     for c in ["ppr", "xfp", "targets", "target_share", "carries", "carry_share", "attempts", "air_yards", "wopr",
               "qb6", "snap", "ay_share"]:
@@ -234,6 +277,11 @@ def main():
     df["ppr_career_l6"] = pg["ppr"].shift(1).groupby(df.player_id).transform(lambda x: x.rolling(6, min_periods=1).mean())
     df["xfp_career_l6"] = pg["xfp"].shift(1).groupby(df.player_id).transform(lambda x: x.rolling(6, min_periods=1).mean())
     df["last_ppr"] = g["ppr"].shift(1)
+    # component lags for the TE split: last 4 and season to date, the same shift-within-season pattern as above
+    for c in ["c_rec", "c_rush", "c_rest"]:
+        sh = g[c].shift(1)
+        df[f"{c}_l4"] = sh.groupby(key).transform(lambda x: x.rolling(4, min_periods=1).mean())
+        df[f"{c}_std"] = sh.groupby(key).transform(lambda x: x.expanding(min_periods=1).mean())
     prior = df.position.map(POS_PRIOR).fillna(8.0)
     anchor = df.prior_yr_ppr.fillna(prior)
     w = df.games_played_std / (df.games_played_std + 4.0)   # 4 games of weight: hand-set, not tested (NUMBERS.md P2)
@@ -294,6 +342,17 @@ def main():
         out_now = set(out[(out.season == cur) & (out.week == wk)].player_id)
         df = df[~((df.fut == 1) & df.player_id.isin(out_now))]
 
+    # RB depth tier (RB_TIER): his rank on his team that week by last-4 target share and carry share, among the
+    # players who played (past weeks) or are projected (the target week), every position counted; the lab's ranking
+    played_or_fut = (df.fut == 1) | (df.attempts + df.carries + df.targets > 0) | (df.ppr.fillna(0) != 0)
+    rk_by = [df.season, df.week, df.team]
+    rk_t = df.target_share_l4.where(played_or_fut).groupby(rk_by).rank(ascending=False, method="first")
+    rk_c = df.carry_share_l4.where(played_or_fut).groupby(rk_by).rank(ascending=False, method="first")
+    df["tier_t"] = (rk_t <= TIER_T).astype(float); df["tier_c"] = (rk_c <= TIER_C).astype(float)
+    df["vts_x_tier"] = df.vacated_target_share * df.tier_t; df["vcs_x_tier"] = df.vacated_carry_share * df.tier_c
+    F_COMP = [f"{c}_{h}" for c in ("c_rec", "c_rush", "c_rest") for h in ("l4", "std")]
+    F_TIER = ["vts_x_tier", "vcs_x_tier", "tier_t", "tier_c"]
+
     F = ["baseline_ppr", "ppr_l4", "ppr_std", "ppr_career_l6", "xfp_l4", "xfp_std", "xfp_career_l6", "prior_yr_ppr",
          "prior_yr_xfp", "prior_yr_games", "games_played_std", "targets_l4", "targets_std", "target_share_l4",
          "target_share_std", "carries_l4", "carries_std", "carry_share_l4", "attempts_l4", "air_yards_l4", "wopr_l4",
@@ -315,19 +374,66 @@ def main():
         r.fit(tr[feats], tr[y]); h.fit(tr[feats], tr[y])
         return 0.5 * r.predict(te[feats]) + 0.5 * h.predict(te[feats])
 
-    test["proj"] = np.nan; test["proj6"] = np.nan
-    for p in POS:
-        te = test.position == p
-        if not te.any():
-            continue
-        if p == "TE":
-            test.loc[te, "proj"] = fit(train, test[te], F + ["isQB", "isRB", "isWR"], "ppr")
-        else:
-            tr = train[train.position == p]
-            test.loc[te, "proj"] = fit(tr, test[te], F, "ppr")
-            if p == "QB":
-                test.loc[te, "proj6"] = fit(tr, test[te], F, "qb6")
-    test["proj"] = test.proj.clip(lower=0)
+    def predict_ppr(trn, tst):
+        """The PPR projection recipe, per position (the live number and the range history both use it)."""
+        out = pd.Series(np.nan, index=tst.index)
+        for p in POS:
+            te = tst.position == p
+            if not te.any():
+                continue
+            if p == "TE" and TE_SPLIT:
+                # receiving points and everything else fit apart (both trained on every position, as TEs are), summed
+                fe = F + F_COMP + ["isQB", "isRB", "isWR"]
+                out[te] = (fit(trn, tst[te], fe, "c_rec")
+                           + fit(trn.assign(c_rushrest=trn.ppr - trn.c_rec), tst[te], fe, "c_rushrest"))
+            elif p == "TE":
+                out[te] = fit(trn, tst[te], F + ["isQB", "isRB", "isWR"], "ppr")
+            else:
+                tr = trn[trn.position == p]
+                out[te] = fit(tr, tst[te], F + (F_TIER if p == "RB" and RB_TIER else []), "ppr")
+        return out.clip(lower=0)
+
+    test["proj"] = predict_ppr(train, test); test["proj6"] = np.nan
+    qb = test.position == "QB"
+    if qb.any():
+        test.loc[qb, "proj6"] = fit(train[train.position == "QB"], test[qb], F, "qb6")
+    test["proj6"] = test.proj6.clip(lower=0)   # (Dec 17, swarm Pass 2 Batch A) the same floor as proj; qb6 itself (L157) unchanged
+
+    # (post-Week 18 bundle) WR rain, scripts/proj/weather.py: off by default. PROJ_WEATHER_LOG=folder writes a shadow log
+    # (each game's weather / roof tags, each WR before and after); PROJ_WEATHER_WR=1 also applies it (NUMBERS N133).
+    # Any failure leaves the projections as they are.
+    wx_dir, wx_apply = os.environ.get("PROJ_WEATHER_LOG"), bool(os.environ.get("PROJ_WEATHER_WR"))
+    wx_meta = None   # for the page's badge: when the weather was checked and whether it moved any projection
+    if wx_dir or wx_apply:
+        try:
+            import weather
+            tags = weather.game_tags(todo, games)
+            is_wr = test.position == "WR"
+            mult = test.team.map(lambda t: weather.wr_multiplier(tags.get(t, {}))).where(is_wr, 1.0).astype(float)
+            base_wr = test.proj.copy()
+            if wx_apply:
+                test["proj"] = test.proj * mult
+            moved = int((is_wr & (mult != 1.0)).sum())
+            print(f"  weather: {len(tags) // 2} games tagged, {moved} WRs with a rain term, applied={wx_apply}")
+            wx_meta = {"built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "applied": wx_apply, "wr_moved": moved if wx_apply else 0}
+            if wx_dir:
+                os.makedirs(wx_dir, exist_ok=True)
+                name = "player_display_name" if "player_display_name" in test.columns else "player_id"
+                rows = [[r.player_id, getattr(r, name), r.team, round(float(b), 2), round(float(b * m), 2)]
+                        for r, b, m in zip(test[is_wr].itertuples(), base_wr[is_wr], mult[is_wr])]
+                games_out = {f"{t['away']}@{t['home']}": {k: v for k, v in t.items() if k != "road_in_dome"}
+                             for t in tags.values()}
+                path = os.path.join(wx_dir, f"{cur}-w{wk}.json")
+                try:
+                    prev = json.load(open(path)) if os.path.exists(path) else None
+                except ValueError:
+                    prev = None
+                write_json_atomic(path, weather.merge_log(prev, {   # per-game upsert: earlier pre-kickoff snapshots stay
+                    "season": cur, "week": wk, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
+                    "shadow_only": not wx_apply, "b_wr": weather.B_WR, "games": games_out,
+                    "wr_cols": ["player_id", "name", "team", "base", "with_rain"], "wr": rows}))
+        except Exception as e:
+            print(f"  weather: skipped ({type(e).__name__}: {str(e)[:200]}); projections unchanged")
 
     sl = ids[["gsis_id", "sleeper_id"]].dropna().drop_duplicates("gsis_id")
     sl["sleeper_id"] = pd.to_numeric(sl.sleeper_id, errors="coerce").dropna().astype(int).astype(str)
@@ -340,10 +446,16 @@ def main():
         if r.position == "QB" and pd.notna(r.proj6):
             v.append(round(float(r.proj6), 2))
         P[r.sleeper_id] = v
+    sl_feed = fetch_sleeper(cur, wk)
+    R, R_INFO = build_ranges(test, train, predict_ppr, sl_feed, games, cur)
     doc = {"season": cur, "week": wk, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "blend": BLEND, "teams": sorted(teams_todo),   # teams still to play this week (others' players are locked)
            "note": "ours: [PPR, QB 6-pt-TD points]; the page blends with Sleeper's projection",
            "p": P}
+    if wx_meta:
+        doc["wx"] = wx_meta
+    if R:
+        doc["r"], doc["r_info"] = R, R_INFO   # P20 / P50 / P80 in full PPR and the centre used: [p20, p50, p80, c]
     # (patch 106) Questionable on the report, ruled out on Sleeper by this run: Sleeper ids, for checking a game-day run
     gs = dict(zip(sl.gsis_id.astype(str), sl.sleeper_id))
     doc["late_out"] = sorted(str(gs[g]) for g in late_out if isinstance(gs.get(g), str))
@@ -369,16 +481,17 @@ def main():
         keep = {sid: v for sid, v in prev["p"].items() if sid not in P and team_of.get(sid) and team_of[sid] not in teams_todo}
         if keep:
             out_doc = {**doc, "p": {**keep, **P}, "carried": len(keep)}
+            if isinstance(prev.get("r"), dict) and "r" in doc:
+                out_doc["r"] = {**{k: v for k, v in prev["r"].items() if k in keep}, **doc["r"]}
             print(f"  kept {len(keep)} players from teams already under way this week")
-    with open(OUT, "w") as f:
-        json.dump(out_doc, f, separators=(",", ":"), allow_nan=False)
+    write_json_atomic(OUT, out_doc)
     # line snapshot for this run (closing lines vs run-day lines, checked next offseason)
     log = os.path.join(os.path.dirname(OUT), "lines-log.csv")
     snap = todo[["season", "week", "home_team", "away_team", "spread_line", "total_line"]].copy()
     snap.insert(0, "run", doc["built"])
     snap.to_csv(log, mode="a", header=not os.path.exists(log), index=False)
     print(f"Wrote {OUT}: {len(P)} players, {cur} week {wk}")
-    snapshot(doc, todo)
+    snapshot(doc, todo, sl_feed)
 
 
 SLEEPER = "https://api.sleeper.com/projections/nfl/{s}/{w}?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE"
@@ -386,17 +499,68 @@ QB6 = {"pass_yd": 0.04, "pass_td": 6, "pass_int": -4, "rush_yd": 0.1, "rush_td":
 TEAM_FIX = {"LAR": "LA"}   # Sleeper code -> nflverse code
 
 
-def snapshot(doc, todo):
-    """Freeze this run's projections for the live scorecard (scripts/proj/scorecard.py): ours + Sleeper's projection
-    and injury status per player, appended to data/projlog/<season>-w<week>.json. The scorecard grades each team
-    from its last snapshot before kickoff, and the week's first snapshot separately (weekday vs closing lines)."""
+def build_ranges(test, train, predict_ppr, sl_feed, games, cur):
+    """P20 / P50 / P80 for this week's players around the shown number, plus the K / D/ST band constants
+    (scripts/proj/ranges.py; Stage 3 range lab). Returns (ranges by Sleeper id, info) or (None, None): any failure
+    skips the ranges and leaves the projections as they are."""
+    if not RANGES_ON:
+        return None, None
     try:
-        req = urllib.request.Request(SLEEPER.format(s=doc["season"], w=doc["week"]), headers={"User-Agent": "dynasty-trade-calc-proj"})
+        import ranges as RG
+        t0 = time.time()
+        hist = []
+        for S in range(RG.RANGE_FIRST, cur):   # out-of-sample projections: each season from a fit on the seasons before it
+            tr, te = train[train.season < S], train[train.season == S]
+            if len(tr) and len(te):
+                hist.append(te.assign(proj=predict_ppr(tr, te)))
+        hist = pd.concat(hist)
+        hist = hist[hist.proj.notna() & hist.ppr.notna()]
+        slp = {str(x["player_id"]): float(x["stats"]["pts_ppr"]) for x in sl_feed
+               if x.get("player_id") and (x.get("stats") or {}).get("pts_ppr") is not None}
+        t = test[test.sleeper_id.map(lambda v: isinstance(v, str))]
+        s = t.sleeper_id.map(slp)
+        # the shown number in full PPR: Sleeper + BLEND x (ours - Sleeper), ours alone where Sleeper has none
+        c = np.where(s.notna(), s + t.position.map(BLEND) * (t.proj - s), t.proj).astype(float)
+        Pq = RG.player_ranges(hist, t, c)
+        R = {sid: [round(float(a), 1), round(float(b), 1), round(float(d), 1), round(float(ce), 2)]
+             for sid, (a, b, d), ce in zip(t.sleeper_id, Pq, c)}
+        cov = RG.coverage(hist, cur - 1)
+        import kdst_log as KL
+        kd = RG.kdst_constants(games, cur, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "stats"), KL)
+        info = {"scoring": "full PPR", "method": {"QB": "qgbm_swap", "RB": "qgbm_swap", "WR": "qgbm_swap", "TE": "qgbm_swap",
+                                                  "K": "flat", "DST": "scaled"},
+                "train": [RG.RANGE_FIRST, cur - 1], "rows": int(len(hist)), "centred_on_blend": int(s.notna().sum()),
+                "centred_on_ours": int(s.isna().sum()), "kdst": kd,
+                "coverage_check": {"season": cur - 1, "centre": "ours", "below_p20_above_p80_n": cov}}
+        print(f"  ranges: {len(R)} players ({int(s.notna().sum())} on the blend), history {RG.RANGE_FIRST}-{cur - 1} "
+              f"({len(hist)} rows), {time.time() - t0:.0f} s; {cur - 1} coverage below P20 / above P80: "
+              + ", ".join(f"{k} {v[0]:.0%}/{v[1]:.0%}" for k, v in cov.items())
+              + f"; K x {kd['K']['q']}, D/ST z {kd['DST']['q']}")
+        return R, info
+    except Exception as e:  # noqa: BLE001
+        print(f"  ranges: skipped ({type(e).__name__}: {str(e)[:200]}); projections unchanged")
+        return None, None
+
+
+def fetch_sleeper(season, week):
+    """Sleeper's weekly QB-TE projections (a list), or [] when unavailable."""
+    try:
+        req = urllib.request.Request(SLEEPER.format(s=season, w=week), headers={"User-Agent": "dynasty-trade-calc-proj"})
         with urllib.request.urlopen(req, timeout=120) as r:
             sl = json.loads(r.read())
+        return sl if isinstance(sl, list) else []
     except Exception as e:  # noqa: BLE001
-        print(f"  Sleeper projections not available ({e}); snapshot has ours only")
-        sl = []
+        print(f"  Sleeper projections not available ({e}); snapshot has ours only, ranges centre on ours")
+        return []
+
+
+def snapshot(doc, todo, sl=None):
+    """Freeze this run's projections for the live scorecard (scripts/proj/scorecard.py): ours + Sleeper's projection
+    and injury status per player, appended to data/projlog/<season>-w<week>.json. The scorecard grades each team
+    from its last snapshot before kickoff, and the week's first snapshot separately (weekday vs closing lines).
+    sl: this run's Sleeper feed (fetch_sleeper), fetched once in main()."""
+    if sl is None:
+        sl = fetch_sleeper(doc["season"], doc["week"])
     S = {}
     for x in sl if isinstance(sl, list) else []:
         st, pl = x.get("stats") or {}, x.get("player") or {}
@@ -421,8 +585,7 @@ def snapshot(doc, todo):
     log = json.load(open(f)) if os.path.exists(f) else {"season": doc["season"], "week": doc["week"], "blend": doc["blend"],
                                                           "fields": ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos"], "snaps": []}
     log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "p": rows})
-    with open(f, "w") as fh:
-        json.dump(log, fh, separators=(",", ":"), allow_nan=False)
+    write_json_atomic(f, log)
     print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")
 
 

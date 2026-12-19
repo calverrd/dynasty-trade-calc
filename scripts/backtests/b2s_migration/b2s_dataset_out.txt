@@ -1,0 +1,28 @@
+# B2S dataset (migration step 1), run 2026-12-18 22:11Z
+window: classes 2011-2023 (13 classes; last finished NFL season 2025); drafted WR / RB / TE: WR 414, RB 283, TE 183; no NFL id: 3 (B2S 0)
+wrote scripts/backtests/b2s_migration/b2s_dataset.csv (880 rows)
+WR: shipped rows with a B2S 414 (2011-2023); joined on class + pick 414; undrafted (not joinable) 0; shipped pick not in draft_picks 0; agree to 0.05: 407 of 414; largest difference 2.47
+   2014 pick 42 Jordan Matthews: shipped 16.0 vs 13.53 (Years 1-3 here: 12.6, 14.4, 12.2); explained: the weekly file's position label (TE) sets the TE premium in build.py; on that rule 15.96
+   2019 pick 32 N'Keal Harry: shipped 6.7 vs 5.66 (Years 1-3 here: 5.6, 5.7, 3.4); explained: the weekly file's position label (TE) sets the TE premium in build.py; on that rule 6.72
+   2023 pick 197 Elijah Higgins: shipped 4.0 vs 3.27 (Years 1-3 here: 3.1, 3.3, 3.3); explained: the weekly file's position label (TE) sets the TE premium in build.py; on that rule 4.03
+   2015 pick 204 Darren Waller: shipped 1.8 vs 1.52 (Years 1-3 here: 0.0, 3.0, 0.0); explained: the weekly file's position label (TE) sets the TE premium in build.py; on that rule 1.77
+   2011 pick 155 Niles Paul: shipped 1.7 vs 1.47 (Years 1-3 here: 0.6, 2.2, 0.7); explained: the weekly file's position label (TE) sets the TE premium in build.py; on that rule 1.70
+   2011 pick 241 David Ausberry: shipped 1.1 vs 0.91 (Years 1-3 here: 0.4, 1.5, 0.0); explained: the weekly file's position label (TE) sets the TE premium in build.py; on that rule 1.13
+   2011 pick 44 Titus Young: shipped 9.6 vs 9.48 (Years 1-3 here: 9.3, 9.7, 0.0); NOT explained by the position rule
+   drafted WRs here with no shipped row: 0 (B2S > 0: 0; e.g. )
+RB: shipped rows with a B2S 283 (2011-2023); joined on class + pick 283; undrafted (not joinable) 0; shipped pick not in draft_picks 0; agree to 0.05: 281 of 283; largest difference 0.63
+   2011 pick 28 Mark Ingram: shipped 8.3 vs 7.67 (Years 1-3 here: 9.1, 6.2, 5.3); NOT explained by the position rule
+   2012 pick 128 Rhett Ellison: shipped 3.4 vs 2.93 (Years 1-3 here: 1.1, 2.4, 3.4); explained: the weekly file's position label (TE) sets the TE premium in build.py; on that rule 3.45
+   drafted RBs here with no shipped row: 0 (B2S > 0: 0; e.g. )
+TE: shipped rows with a B2S 183 (2011-2023); joined on class + pick 183; undrafted (not joinable) 0; shipped pick not in draft_picks 0; agree to 0.05: 180 of 183; largest difference 1.61
+   2018 pick 165 Jaylen Samuels: shipped 9.0 vs 10.61 (Years 1-3 here: 11.4, 9.8, 2.3); explained: the weekly file's position label (RB) sets the TE premium in build.py; on that rule 8.99
+   2022 pick 208 Connor Heyward: shipped 2.4 vs 2.99 (Years 1-3 here: 2.3, 3.7, 1.7); explained: the weekly file's position label (FB) sets the TE premium in build.py; on that rule 2.42
+   2018 pick 211 Jordan Thomas: shipped 2.3 vs 2.70 (Years 1-3 here: 5.4, 0.0, 0.0); explained: the weekly file's position label (LB) sets the TE premium in build.py; on that rule 2.34
+   drafted TEs here with no shipped row: 0 (B2S > 0: 0; e.g. )
+
+step 1 result: 868 of 880 joined rows agree to 0.05 PPG; of the 12 that don't, 10 are the TE-premium position rule (build.py: weekly label; here: drafted position), 2 not explained
+
+## Where I'd look hardest for my own error
+- The join is on class + pick, so a shipped row whose pick differs from draft_picks.csv (a typo, a supplemental pick) shows as 'not in draft_picks'.
+- The TE premium follows the drafted position; build.py uses the weekly file's position, which can differ for a player moved off TE.
+- Weeks 1-17 only, also in 18-week seasons (the plan's definition and build.py's): a Week 18 game never counts.

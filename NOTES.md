@@ -488,6 +488,49 @@ different filter, and it silently looks like a worse model rather than a wrong t
     +0.053; brief 41's 5 seasons had a range through zero), and its badges hold up (Window closing teams fell 83% of the
     time against 51% for unlabelled teams at the same rank). Single players: still no better than plain PPG (-0.007).
     January: re-grade with base 2025 only; no new curve.
+  - (Dec 18) J10 Strong role (scripts/backtests/j10_strong_role/, plan first; brief 41's rows, 2016-2025, reproduces its
+    numbers): newcomers +1.77 PPG over the next 4 weeks vs same-PPG free agents, jumps +0.72; newcomers lead by +1.05
+    (+0.51 to +1.62), 8 of 10 seasons -> the plan's rule says split into "New starter" and "Bigger role". Against
+    non-jumpers over the same xFP bar, jumps add only +0.09 (crosses 0): the "Bigger role" edge is the xFP level, not
+    the jump. Same seasons that raised the question; 2026 is the fresh check (runbook step 15). Page change in
+    January, with Gemini's audit. J19 parked for January (owner).
+  - (Dec 18) D/ST lab, Subvertadown's ideas (scripts/backtests/dst_lab/, plan filed first; 4,544 scored team-games
+    2017-2026, walk-forward, against a refit of the live projection, k = 4): opposing starting QB's sack / INT rates
+    +0.0052, opponent-adjusted offense (SOS ridge) +0.0060, pace -0.0027 (range crosses 0, 5 of 10 seasons), weather
+    as played +0.0018 (an upper bound): none passes. The live D/ST projection (MAE 4.646) stays.
+  - (Dec 18, owner) For the January merge: the prediction log's tag rows add rdv and RDV_MED (J5 schema; on the branch in
+    460d87f as two columns at the end, `rdv` and `rdv_med`; logging starts once pred-log.yml runs it from main). J16: P6-P7 need
+    Sleeper's head-to-head games (Actions only) and P4-P5 wait for the B2S switch; J19 needs its Step 0 inputs rebuilt
+    (scripts/backtests/JANUARY_RUNBOOK.md, "Not runnable from this workspace").
+  - (Dec 18, later) Staged, nothing scored, each refuses or reports "waiting" until 2026 is final:
+    - J13 `scripts/backtests/j13_rb_odds/j13.py`: lab 52's rows reproduce the shipped RB odds exactly (b0 -0.3109,
+      n 2178); the W3 candidate is fit on 2016-2025 and frozen in j13_candidate.json (b0 -0.2805, x1 0.243, x2 0.027,
+      td 0.2518: the td weight is positive as in lab 52, and x1 takes most of x2's weight once td is in); `--confirm`
+      scores both on 2026 weeks 5-13 once (ship if the gain is above 0).
+    - J3 `scripts/backtests/jan_age/j3_missed_season.py`: lab 50 Part D's rows and model from 2001 (J12); on 2011-2024
+      it reproduces lab 50 (87 graded, 23 repeated, 935 fitted rows, Brier -0.0144, walk-forward -0.0185). Bins with
+      under 20 players read "can't tell" (P50-5). Base season 2025 scored once.
+    - J7 `scripts/backtests/jan_prework/j7_betting_line.py`: reads the live scorecard; Weeks 13-14 graded so far (tdg
+      better in both on MAE; pooled start / sit 0.638 vs 0.640, a hair worse so far); 13-15 and 16-17 printed apart.
+    - J5 `scripts/backtests/jan_prework/j5_injury_cuts.py`: 33 players tagged csell_ir and the rbuy_ir list, at their first
+      snapshot (Dec 10 / 16); played-again outcome after Week 18. The 25% cut itself can't be moved from these logs (they
+      keep redraft rank, not rdv): add rdv and RDV_MED to next season's tag rows to test other cuts.
+  - (Dec 18, owner's calls) Filed before 2026's last weeks are seen: J11's tiebreak (the formula if it beats the base
+    rate and PPG alone on base season 2025, else PPG alone; jan_age/PLAN.md); P1 × 0.75 / R4 alpha 10 / R2 last 3 → 2
+    re-scored one by one and together on 2026 Weeks 15-18 (jan_prework/PLAN.md "January confirmation"); TE's lower
+    tail (2026 alone 17-23% or the TE lower quantile reopens). QB-vs-QB start / sit divisor 11.2 wired (N142).
+  - (Dec 18) Staged, nothing scored: J1 `scripts/age/build_sell_table.py` (parity with the shipped table on 2015-2024,
+    every cell; the age-curve table isn't reproducible from a recount and keeps its by-hand numbers until its recipe is
+    pinned; band edges and pooling → R60); J6 report (N6: shipped weights inside their ranges except WR 0.30, just
+    outside 0.20-0.25, +0.0014 MAE; owner's call); J14 `scripts/backtests/j14_signals/audit.py` (dry run to Dec 16:
+    integrity clean, values withheld; note before Jan 11: with the 35% / 3-peer rule only 3 of 11 SELL NOW and 5 of 8
+    SELL WINDOW players have enough peers on KTC. Owner, Dec 18: the 35% grade stays primary, and SELL NOW / SELL
+    WINDOW are also graded with peers within 50%, reported beside it (FALLBACK in audit.py; picked on peer counts only:
+    8 of 11 and 5 of 8 on KTC)); J6: owner keeps the weights as they are; J17 `scripts/backtests/j17_role_refit/refit.py` (R33 chain, cap p95
+    filed, N147; `--confirm` on 2026).
+  - (Dec 18) J2 / J4 / J11 staged: scripts and pass rules in scripts/backtests/jan_age/PLAN.md, `scripts/age/next_year_qb.py`
+    (J11) and `scripts/backtests/jan_age/jan_age_lab.py` (J2, J4), tests in tests/age/; both refuse to score before the 2026
+    season is final. B2S migration plan (owner, Dec 18): scripts/backtests/b2s_migration/PLAN.md (P-04 held).
   - J11. QB next-year odds (lab 50 passed, Dec 12): ship the formula (6-point passing TDs, 16+ next season, 8+ games)
     with scripts/age/ code like next_year_wr.py, after confirming on base season 2025 (outcome 2026), scored once.
     The card shows it like the WR line. Lab 50 also reran J3 (missed season: no) and J4 (RB, TE: no) on 2011-2024.
@@ -821,6 +864,24 @@ different filter, and it silently looks like a worse model rather than a wrong t
     pointer: bucket-explorer.html had no PROS_ALIAS / BOARD_ALIAS or draft_latest.json handling and 13 st === 'proj'
     checks (counted on 4ea5cf1, before the legacy buckets came out). Not a model change.
 
+- **As-of leakage audit (Dec 18; SWARM_BOARD `test_asof_leakage_audit`).** `tests/proj/check_asof_leakage.py`, run by
+  `proj-leakage.yml` when the builder or the test changes. It runs `build_proj.py`'s own feature code twice (a temp copy
+  that stops after the feature frame), the second time with one finished week's box score changed, and checks:
+  - that week's 45 inputs don't move;
+  - the next week's do;
+  - a builder copy with a lag that skips its shift is caught.
+  First run (2025 Week 10, local cache): 312 rows, nothing moved; 32 of 45 inputs moved in Week 11.
+- **Rookie trackers after January (Gemini's tracker audit, Dec 18; reported, not yet verified by Claude except RT-A3).**
+  No page links the three tracker pages since Dec 9. Four scripts read their `const DATA` lines (backtest_market.py,
+  build_context.py, check_names.py, brief41's repro / ladder). Gemini's recommendation: move the data to JSON and retire
+  the pages after the January B2S migration, not during the freeze. Owner to decide then. Open items, each to be checked
+  first: RT-A1 (WR Usage / g on team games 1–4 vs the Week 1–4 cells shown next to them); RT-A2 (season_team() keeps one
+  team, so a traded player's game during that team's bye is dropped); RT-A4 (the pages' ladderBest / typBest use pick 300
+  for undrafted, the script 262, P16); RT-A5 (TE page: Year 2 has no Games 1–4 button, and its y2note has RB text);
+  RT-A6 (standalone loadKtc() has no NAME_ALIASES); RT-A7 (phone tap targets under 44 px, the outerHTML click forwarding,
+  dead iframe messages); RT-A8 (hand-set numbers without NUMBERS rows: backfield 0.03 share and 4 weeks, ppg 8+ games,
+  td8 >= 7, typBest 15 neighbours, LADDER_TS 2–30 by 0.5, SMALL / FULL 1-2 / 4-7 games, mvm n < 6, RB outL >= 2).
+  If the pages are retired, RT-A5 and RT-A7 go with them; RT-A1, A2, A4, A6 and A8 still apply to whatever keeps the data.
 - **Audit status (CLAUDE.md rule 7; update with every page's fixes and every confirmation result).** A page is done when
   Gemini's confirmation pass on its fix commits, and on every later change to it, finds nothing new.
   Dec 14: Gemini's check of 0d410ff found nothing new (fcLast is per draft year; the waiver fill on all three timeline
@@ -839,13 +900,21 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
-  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. **Done** | none |
-  | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
+  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. Dec 18: reopened, 493310f (Dec 17, swarm Pass 2: calibrateAdj grades each source at srcAdj(m); teamArchetype's lineup fills empty slots at waiver level) was never confirmed for this page; check_arch_cal.mjs added; Gemini confirmed 183deb5 and 493310f's hunks, nothing new. **Done** | none |
+  | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done**  Dec 18: 460d87f (J5: strategyTagMap carries RDV_MED for the prediction log) confirmed, nothing new. Dec 18: reopened for 493310f's teamArchetype (the grid's and sheet's archetype dots) and a Tier Grid fix (FantasyCalc view: a player with no FantasyCalc value is placed by the number his chip shows); Gemini confirmed 183deb5, nothing new. **Done** | none |
   | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
-  | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. **Done** | none |
+  | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard), b99ec38 (Dec 18: Matchups' QB-vs-QB start / sit divisor 11.2, R59) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. Dec 18: b99ec38 confirmed by Gemini (`qb_startsit.diff`), nothing new. **Done** | none |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; Dec 14: a80b706, deab696 confirmed, nothing new. **Done** | none |
   | Profile Buckets | review and re-check, Dec 14 | 80a5551, b09f236, 813b726, 0d410ff (PB-F1 to PB-F3) | Dec 14: all confirmed; PB-F1 to PB-F3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Then the QB Type column fix (9199178) and the QB type note in its blurb (a800129); Dec 15: both confirmed, nothing new. **Done** | none |
+  | Trade Log | Dec 18, Gemini (`trade_log_audit.diff`: trades.html, crawl_trades.py, trade-log.yml, check_trades.py, check_trades_page.mjs, 9cd3ccc~1 .. 267205f) | 9cd3ccc (crawler: next season's renewed leagues, the seed fallback, weeks since the last read; page: ?pid= by id, the Updated stamp), d14f688 (?pid= lock drops on a typed or cleared search; check_trades_page root path) | Dec 18: confirmed, nothing new (check_trades 22/22, check_trades_page 7/7). **Done** | none |
+  | Stats (Schedule Edge, Projections) | Dec 18, Gemini (Gate 1: `stats_audit.diff`, index.html + the projection / range builders, merge base 6539c9e .. 343c608; Gate 2: ranges on the blend; the D/ST drawer review) | 0d2828d (the Gate 1 cleanups); 4d11e1e (the D/ST range drawer on Schedule Edge → D/ST); ed82ff4 (`projRerender` redraws D/ST when proj.json lands; TE ranges on `qgbm_swap`, N136) | Dec 18: 0d2828d, 4d11e1e and ed82ff4 confirmed, nothing new; Gate 1 and Gate 2 (all four offensive positions on `qgbm_swap`) signed off. **Done** (January: recheck TE's lower tail on 2026; 2023 alone was 16% below P20) | Dec 18: Gemini confirmed b5d2705, 7c545fa (one stray `</td>`, fixed in 1608215, which Gemini confirmed), 29f2126 (Projections D/ST view), nothing else new. **Done** | Dec 18: Gemini passed the staged J10 / J11 / J17 changes (99bd2f0) and R51 (d75cd06); its one catch (a QB at 90%+ got the WR "Shown as 90%+" note) fixed in 4fbf968, which Gemini confirmed. **Done** | none |
+  | Weekly Report | Dec 9 (W-01 to W-12, 6291ce0); Dec 18 full audit (WR-A1 to WR-A6, plain-text bundle) | Dec 18: WR-A1 (GV for older editions), WR-A2 (D/ST taken vs kicked off), WR-A3 (column's live-odds line), WR-A4 (5-95% clamp), WR-A5 (If he sits: this team's games only), WR-A6 (no change: both sides of the QB 6-pt grade match; N151), the find() / status() week note — commit below | Dec 18: Gemini confirmed 7f10c3e, nothing new. **Done** | none |
+  | Scout & Waivers | Dec 9 (S-01 to S-14, 31b5dff); Dec 18 full audit (SC-A1 to SC-A7, plain-text bundle) | Dec 18: SC-A1 (retry counter), SC-A2 (live-odds text), SC-A3 (fluke TD share on standard PPR), SC-A4 (By team filters), SC-A5 (one inactive chip), SC-A6 (alias joins from ALIAS_PAIRS), SC-A7 (tap targets already set at line 307; NUMBERS N148-N150) — commit below | Dec 18: Gemini confirmed 7f10c3e, nothing new. **Done** | none |
+  | How it works | not yet (number check by Claude, Dec 18) | Dec 18 number check: report card (Proj: the 2013 training start, N1; top-24 odds: the first unseen 2026 check, N43; the RB pinned-scorecard comment) and What's next (B2S per-mark fit, the three staged JAN changes, the odds refit, kicker forecast wind) | Dec 18: Gemini audited 2e43681 (Streamers source, comments, glossary drift, What's next); fixed in 80ee989 | Dec 18: Gemini confirmed 80ee989, nothing new. **Done** | none |
+  | Keeper page (keeper.html) | skipped on purpose (owner, Dec 18: "that's going to become a redraft/keeper project in the offseason"); no audit on record, unchanged since Dec 8 (cf52631) | | not part of the Dec audits or the full-site pass; audited when the offseason redraft / keeper project rebuilds it | the whole page (offseason) |
+  | Rookie trackers (rookie-wr / rb / te-tracker.html) | Dec 18, Gemini (RT-A1 to RT-A8, plain-text bundle) | RT-A3 fixed (refresh_rookies.py builds as of the season before when the new season's weekly files aren't out; tests/refresh/check_missing_season.py) | Dec 18: Gemini confirmed a217099, nothing new. **Done** (RT-A1, A2, A4–A8 and the JSON / retire decision deferred on purpose: "Rookie trackers after January") | none |
+  | Player card (shared, every tab) | Dec 9 audit fixes (d91d490, patch 83); parts inside the Prospects audit (4546c68) | 493310f's Week N proj line | Dec 18: Gemini confirmed 493310f's card hunk with 183deb5. No row of its own until now: the whole card goes in the full-site pass | the whole card as one piece |
 - **Profile Buckets audit fixes (Dec 14, Gemini's Profile Buckets review and re-check, verified here on the page's own code).**
   - Status: a player's Hit is a season at his position's headline mark, the count the rates and the tier popup use. The
     card read `r.up`, which for TEs is the 17+ flag, so 24 finished TEs with 12+ seasons (Goedert, Engram, Njoku, LaPorta
@@ -1819,7 +1888,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   is on that scale (a fraction of a point). The real fix is a second target at −2 INT in build_proj.py (and a choice by
   the league's pass_int on the page); worth doing with the January plumbing cleanup. ST-03: sfPills() and the
   Projections K pill follow the synced league's starting slots (all pills before a sync); a saved D/ST or K choice in a
-  league that doesn't start it falls back to QB / All.
+  league that doesn't start it falls back to QB / All. (Superseded Dec 17, swarm Pass 2, the owner's report that
+  D/ST wasn't on Schedule Edge: every pill shows in every league; see "Swarm Pass 2" below.)
 - **Round-3 audit, Dec 10 (R15-01 to R18-02; R15-01 shipped with patch 94, the rest patch 95).** R15-01: the tier-table
   footnote printed `${P.head}` as typed (patch 92 put it in a plain string). R15-02: sync_boards.py adds a big-board
   name inside MAX_RANK that our board file lacks (rank, posrank, "added": board date) and prints it; the Prospects page
@@ -1891,8 +1961,75 @@ different filter, and it silently looks like a worse model rather than a wrong t
   GITHUB_OUTPUT. Team codes stay nflverse's (LA) in the edition, because write_column.py matches them against the
   stats files; report.html shows LAR.
 
-- **Deferred to the mid-January prospect refresh (P-04, Gemini's call, Dec 9):** the prospect scripts bin tiers with ">"
-  where the site counts ">=" at a few edges. Fix it in scripts/predraft/* when the 2027 class is refreshed, then rebuild.
+- **Swarm Pass 2, second half (Dec 17; each claim checked first).** Weekly Report: risers carry `ktc_sf` and Year 2–3
+  players `rky_hit`; the column's dynasty advice reads the price, so a riser at or above `graded.value.cheap` (4,100, N120)
+  gets no "buy before the price catches up"; report.html adds Doubtful to HURT, the "mostly priced" pill, the "also Running
+  hot / cold" chips, an All / RB / WR / TE Movers filter and "another X+ PPG (hit as rookie)". The Streamers D/ST pill and
+  the empty-cache guard came in part 1. check_report.mjs is now in CI. index.html: Schedule Edge's next-4 cache is per
+  position (the Waiver Scanner's All view rebuilt it nearly every call); Scout's open handcuffs read the whole RB room like
+  the depth charts (S-11); usageRedraft weights xFP by xFP weeks; Matchups' last week is capped at 18; the trade
+  calculator's "which source fits" grades each source at its own Auto adjustment; teamArchetype fills empty slots at
+  waiver level like Win Now (LG-C3); the player card's This season panel shows this week's projection (when above 0) and
+  the Schedule Edge chip, redrawn when projections load; How it works: the Streamers row's live grade, "back to 1999",
+  and a redraw of the page when stats load. scorecard.py's write is atomic. **Checked and not changed:** Matchups' fill
+  order (narrow slots first is right); the "kickoff flip" (win odds switch to the season model once the week's first game
+  starts: blending live points with projections is an odds-model change, January); renderTradeTake's start count (it
+  counts long-out players, but it moves a trade-card score that card_replay.mjs must match: January); the board's
+  `nowDrop` ReferenceError (no such variable exists); `pts_ppr` for QBs (left as is on the owner's word). **Not done
+  yet:** the board's other player-card items (pmnSignalList, pmnRangeBlock longOut, pmnPriorTable labels, the injury
+  pill, teamKey, statsSpanOf aliases), Matchups' bye-week lock (needs Sleeper's projection rows to confirm), the Scout
+  "hit as rookie" label.
+- **Swarm Pass 2 Batch A, Dec 17 (pipeline; each claim checked before the fix).** (1) stats-refresh.yml: Streamers and
+  Grade streamers run only when the run builds projections (`steps.state.outputs.proj == 'true' || inputs.force_proj`).
+  Both read proj_raw, which only the projection steps download; Dec 15's two extra runs ran them anyway and
+  stream_grade.py failed (the emails). (2) build_streamers.py: with no games.csv, keep the kickoffs and game days already
+  in data/streamers.json for the same season and week (checked on a copy: before, 32 kickoffs → 0 and 74 row days →
+  null). (3) build_proj.py: `proj6` floored at 0 like `proj` (qb6's formula, Patch 114's INT rule, unchanged; no negative
+  value in today's file). (4) build_proj.py / build_lines.py: a run in February–August on a schedule with no game played
+  writes nothing (NUMBERS N119; the crons already skip those months, so this only stops a hand-started run;
+  PROJ_OFFSEASON=1 overrides). (5) kdst_log.py: one K / D/ST snapshot per proj.json build. The stamp is proj.json's build
+  time, so a second write under it carried later numbers under an earlier time; grading keeps the first copy of a stamp
+  logged twice. Week 13 (2026) had one: K ours MAE 3.669 → 3.609 (Sleeper 3.655 → 3.652), D/ST ours 3.891 → 3.905
+  (Sleeper 3.721 → 3.725); Week 14 unchanged; the next scheduled grade rewrites data/kdst-scorecard.json. (6) Atomic JSON
+  writes (temp → re-read → replace) in build_proj.py (proj.json, projlog), build_lines.py and kdst_log.py
+  (build_streamers.py already had them).
+- **Combine join drops off-position workouts (found Dec 17, Pass #3; fix in the January rebuild).** build.py L71 keeps
+  combine rows only at WR / RB / TE, so 11 drafted players who worked out as FB or CB/WR have no ht, wt or forty and
+  `no_forty = 1` (7 Day 3 RBs, 3 TEs, 1 WR; 9 of them ran). The RB model's no-forty input (N54, Day 3 only) reads 6 of
+  them wrong. Fix: join drafted players' combine rows by pfr id at any position. Details and names in
+  scripts/backtests/p04_years13/PLAN.md ("Decisions"). No data change during the playoffs pause.
+  **Code fixed Dec 18 on swarm/dec-updates** (build.py: drafted players' combine rows by pfr id at any position;
+  tests/predraft/check_combine_join.py: all 11 get combine = 1 and a weight, 9 a forty; only their rows change; the old
+  filter fails the check). data/predraft_dataset.csv and the models are not rebuilt: that's the January rebuild, which
+  reports the RB model's change from the fixed input on its own first (p04 PLAN).
+- **Swarm Pass 2, Dec 17 (branch swarm/dec-updates; SWARM_BOARD.md has the log).** Trade Log crawler
+  (scripts/trades/crawl_trades.py): (1) next season's leagues. Sleeper's state carries league_create_season ("2027" on
+  Dec 17) ahead of league_season. Dynasty leagues renew as soon as their own season ends, and the renewed league holds the
+  offseason trades, so until Dec 17 the log missed every trade in a renewed league until Sleeper rolled the season over.
+  Discovery now also looks up next-season leagues (their own cap: TRADE_MAX_LEAGUES each season) and reads them at week 1.
+  The league each renewed from (previous_league_id) is archived, and not read again, once it has been back-filled. (2) The
+  seeds are always in discovery's pool: after a lost cache in a new season they fail is_dynasty(), and before this the
+  crawler found 0 leagues for good. (3) Each league stores "w", the week it was read through; in the regular season a
+  league last read before last week is read from that week through this one, so a gap (an outage, a run past its time
+  limit) doesn't skip a week. A failed week keeps the old marker. (4) The run line counts read / found / added / trades by
+  season, and index.json gets next_season and next_leagues. No rate, cap or round count changed (RATE 5, MAX 3,000, 2
+  weeks normally), so no NUMBERS rows. Budget: see trade-log.yml's header. Already right before the change (checked, no
+  fix): 3+ team trades, pick-only and FAAB-only trades, de-duplication by the trade code. Trade Log page (trades.html): a
+  card's ?pid= link matches that Sleeper id only. The live log has one shared name, a WR and an LB both named Justin
+  Jefferson, and the WR's "See his trades" listed the LB's trades too. The Updated stamp parses with seconds as well.
+  Stats: D/ST and K pills, the K projections view and the header search's K / D/ST results show in every league (ST-03
+  had hidden them where the league starts none). defScoringNow() / kScoringNow() use the league's own keys only where it
+  starts that position, and Sleeper's standard keys otherwise, with "(your league doesn't start a D/ST)" in the label.
+  Before, a no-DEF league was scored on its own DEF keys under a "Standard DEF scoring" label, and a no-K league's
+  kickers were labeled with the league's K scoring. Matchups and lineup totals still count only the league's own slots
+  (checked word for word against the old page on a played week, both leagues, 1280 and 390). The Scout waiver scanner's
+  K / D/ST section still shows only where the league starts them (a waiver pick you can't start is noise).
+  Tests: check_trades.py (22; the old crawler fails 7 and finds no leagues), check_trades_page.mjs (7; old page fails 3),
+  check_kdst.mjs (48; old page fails 18).
+- **Tier edges use ">=" everywhere (checked Dec 17):** the Dec 9 note that the prospect scripts bin tiers with ">" is
+  out of date. wr_model.py, rbte_model.py and qb_model.py all tier with `p >= t["min"]`, and their mark counts use
+  `v >= t - 1e-9`, matching the site. What is still open is rounding: builders tier on unrounded odds and store them
+  rounded to one decimal (Ask B option 1, round then tier, queued for January with R30).
 - **Graded against plain draft order (Dec 9, How it works audit H-03 / H-04).** The Prospect Models card (How it works)
   and Profile Buckets' test line now compute AUC live from data/predraft-*.json: held-out odds (st 'oof') vs the draft
   input each model uses with no fit (WR `rk`, slot among WRs; RB / TE / QB `pk`). Which label goes with which odds:

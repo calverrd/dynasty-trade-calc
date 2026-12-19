@@ -1,0 +1,31 @@
+# Kicker dome and wind lab, run 2026-12-18 21:12Z (shadow; PLAN.md filed first)
+window: scored 2002-2026 (25 seasons; 2026 through Week 14), Weeks 3+, standard kicker scoring; fits walk-forward on 1999+ seasons before the one scored
+rows: 11243 kicker team-weeks; dome credit (fixed dome before kickoff): 1821; outdoor / open with wind on file: 8831; no wind on file: 591; wind >= 15 mph: 1016
+check: variant copy = live kdst_log.py on 91 weeks: yes
+check (failure injection: no wind on file): wind term exactly 0 on all 591 such rows: yes
+check: non-degenerate, rows moved per variant: nodome 1821, dome_wf 1821, wind_lin 7352, wind15 1016
+walk-forward coefficient dome_wf: 2002:+0.857 2010:+0.644 2016:+0.477 2020:+0.484 2025:+0.439 2026:+0.478
+walk-forward coefficient wind_lin: 2002:+0.001 2010:-0.004 2016:-0.001 2020:-0.002 2025:-0.008 2026:-0.010
+walk-forward coefficient wind15: 2002:-0.139 2010:-0.501 2016:-0.410 2020:-0.453 2025:-0.474 2026:-0.496
+(live dome coefficient 0.573; dome_wf above is the same quantity refit)
+
+MAE and Spearman within week, all rows
+  live      MAE 3.4858   rho 0.1704
+  nodome    MAE 3.4829   rho 0.1706
+  dome_wf   MAE 3.4858   rho 0.1696
+  wind_lin  MAE 3.4844   rho 0.1714
+  wind15    MAE 3.4819   rho 0.1729
+
+vs live, all rows; 90% week-cluster bootstrap (3000), Bonferroni k = 4; bar: range below 0, better in 2/3 of seasons, rho not worse
+  nodome    MAE diff -0.0028 (boot mean -0.0029) [-0.0076, +0.0017]  better in 14 of 25 (need 17)  Spearman +0.0003  no pass
+  dome_wf   MAE diff +0.0000 (boot mean +0.0000) [-0.0010, +0.0012]  better in 10 of 25 (need 17)  Spearman -0.0007  no pass
+  wind_lin  MAE diff -0.0014 (boot mean -0.0014) [-0.0021, -0.0008]  better in 21 of 25 (need 17)  Spearman +0.0011  PASS
+  wind15    MAE diff -0.0038 (boot mean -0.0039) [-0.0061, -0.0016]  better in 20 of 25 (need 17)  Spearman +0.0025  PASS
+
+subsets (descriptive): dome rows (1821): actual - nodome projection +0.434 pts a game (the live term adds +0.557); wind >= 15 rows (1016): actual - live -0.514
+
+## Where I'd look hardest for my own error
+- Wind is as recorded for the game, not a forecast: an upper bound on what a forecast could add.
+- Wind coverage drops in 2022 (51%), 2023 (79%) and 2026 (24%); those games get no wind term, which dilutes wind there.
+- Dome credit is the fixed domes only (a retractable roof is blank before kickoff, as on the site); closed retractable games count as no dome.
+- The walk-forward fits have no intercept and hold every other coefficient at its live value.

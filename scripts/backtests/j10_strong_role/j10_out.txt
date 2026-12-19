@@ -1,0 +1,18 @@
+# J10 Strong role halves (PLAN.md), pool A, seasons 2016-2025: 3108 tags (1450 newcomers, 1658 jumps)
+
+## 1. Each half against untagged players with the same last-3 PPG (keeps a tag: range above 0, 7+ of 10 seasons)
+  newcomer  929 matched rows: next-4 7.49 vs 5.69 PPG, edge +1.77 (+1.36 to +2.21), above in 10 of 10 -> keeps a tag
+  jumped    1418 matched rows: next-4 6.34 vs 5.65 PPG, edge +0.72 (+0.48 to +0.94), above in 9 of 10 -> keeps a tag
+
+## 2. Each half against non-jumpers over the same xFP bar (matched on xFP/G; wording only)
+  newcomer  735 matched rows: edge +0.42 (+0.05 to +0.84), above in 5 of 10
+  jumped    1331 matched rows: edge +0.09 (-0.10 to +0.25), above in 6 of 10
+
+## 3. Split? (newcomer edge minus jump edge, by season; split if the range is above 0 and newcomers lead 8+ of 10)
+  difference +1.05 (+0.51 to +1.62), newcomers lead in 8 of 10 seasons
+
+verdict: split into two tags ("New starter" for newcomers, "Bigger role" for jumps)
+
+## Where I'd look hardest for my own error
+- Same seasons that raised the question (brief 41): this decides the wording and split, it doesn't prove them; 2026 (--season 2026) is the fresh check.
+- Matches are the 5 nearest untagged players within 1.5 PPG (wv41's rule); a tag with no match drops out of the edge.

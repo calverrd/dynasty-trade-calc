@@ -82,7 +82,7 @@ const leagues = JSON.parse(DL);
 const pj = (() => { try { const d = JSON.parse(fs.readFileSync(path.join(REPO, 'data', 'proj.json'), 'utf8')); return { season: d.season ?? null, week: d.week ?? null }; } catch (e) { return { season: null, week: null }; } })();
 const doc = { built: new Date().toISOString().slice(0, 16) + 'Z', site: (process.env.GITHUB_SHA || '').slice(0, 7) || null, proj_season: pj.season, proj_week: pj.week, cards_only: CARDS_ONLY, leagues: [], smoke: {} };
 doc.fields = {
-  tags: ['sleeper_id', 'name', 'pos', 'value', 'C', 'R', 'C_rule', 'R_rule', 'dynasty_rank', 'redraft_rank'],
+  tags: ['sleeper_id', 'name', 'pos', 'value', 'C', 'R', 'C_rule', 'R_rule', 'dynasty_rank', 'redraft_rank', 'rdv (FantasyCalc redraft value)', 'rdv_med (his position\'s median, the 25% injury cut\'s base; Dec 18, J5)'],
   // (Fable R22-06a) the untagged players (HOLD / HOLD): the comparison group each tag is graded against
   hold: ['sleeper_id', 'pos', 'value', 'dynasty_rank', 'redraft_rank'],
   waivers: ['sleeper_id', 'name', 'pos', 'team', 'value', 'redraft_value'],
@@ -107,7 +107,7 @@ for (let i = 0; i < leagues.length; i++) {
     // (Gemini, Patch 101) wait for the Year 2-3 odds and all four prospect models too: strategyTagMap() returns a map
     // without them, and R:BUY? (the untested rule this log is for) reads them
     await until('!!strategyTagMap() && Y2IDX.rev > 0 && Object.keys(MODEL).length === 4', 60000);
-    const tg = JSON.parse(await ev(`JSON.stringify((() => { const m = strategyTagMap(); if (!m) return null; const o = [], h = []; m.forEach((t, id) => { const p = P[id], sid = String(p.sid || p.sleeperId || ''); if (t.c === 'HOLD' && t.r === 'HOLD') { h.push([sid, p.pos, Math.round(V[id] || 0), t.dr ?? null, t.rr ?? null]); return; } o.push([sid, p.name, p.pos, Math.round(V[id] || 0), t.c, t.r, t.kc || '', t.kr || '', t.dr ?? null, t.rr ?? null]); }); return { o, h }; })())`));
+    const tg = JSON.parse(await ev(`JSON.stringify((() => { const m = strategyTagMap(); if (!m) return null; const o = [], h = []; m.forEach((t, id) => { const p = P[id], sid = String(p.sid || p.sleeperId || ''); if (t.c === 'HOLD' && t.r === 'HOLD') { h.push([sid, p.pos, Math.round(V[id] || 0), t.dr ?? null, t.rr ?? null]); return; } o.push([sid, p.name, p.pos, Math.round(V[id] || 0), t.c, t.r, t.kc || '', t.kr || '', t.dr ?? null, t.rr ?? null, Math.round(p.rdv || 0), Math.round((m.rdvMed || {})[p.pos] || 0)]); }); return { o, h }; })())`));
     out.tags = tg ? tg.o : null; out.hold = tg ? tg.h : null;
     out.free = JSON.parse(await ev(`JSON.stringify(P.filter(p => p && !p.pick && !OWN[p.id] && (V[p.id] || 0) > 0).map(p => [String(p.sid || p.sleeperId || ''), p.pos, Math.round(V[p.id] || 0), Math.round(p.rdv || 0)]))`));
     // Waiver Scanner top 10, each mode by value, then Trending and Usage in Balanced; the owner's settings are put back

@@ -1,21 +1,24 @@
 name: Weather shadow (dry run)
 
 # Shadow-only dry run of the post-Week 18 bundle's WR rain adjustment (scripts/proj/weather.py, NUMBERS N131-N133).
-# Builds this branch's projection into a temp folder (never data/proj.json, never main) with PROJ_WEATHER_LOG set, so
+# Builds main's projection into a temp folder (never data/proj.json) with PROJ_WEATHER_LOG set, so
 # the only file written in the repo is data/weatherlog/<season>-w<week>.json: each game's Open-Meteo forecast and roof
 # tags, and every WR's projection before and after the rain term. Nothing reads that folder; the adjustment is not
 # applied (PROJ_WEATHER_WR is not set). Scheduled runs and the manual button. GitHub runs a workflow only from a file on the default branch.
 # Runtime check (CLAUDE.md rule 4): one builder run (about 2 minutes locally from a warm cache, more on a cold one) and
 # at most 16 Open-Meteo calls (one per outdoor game; free, no key), inside the 30-minute timeout.
+# (Dec 18 merge) main's three pre-kickoff runs (Sat 4:00 pm, Sun noon, Mon night; about 90 minutes ahead) plus the
+# branch's Thursday-night and Sunday-night runs, so every slot gets a pregame forecast for the kicker wind grade
+# (scripts/backtests/k_dome_wind/grade_forecast_wind.py; PLAN.md "Forecast step"). Months 9-12 and 1, so the 2027 season
+# is logged in full (main's copy ran December and January only). Each run updates the log one game at a time
+# (weather.merge_log), so a later run keeps the earlier runs' pre-kickoff snapshots. Holiday games need a manual run.
 on:
-  # (Dec 18) about 90 minutes before the outdoor kickoffs, December and January only (cron is UTC, no daylight switch):
-  # Sat 20:30 (2:30 pm CST, the 4:00 pm game), Sun 16:30 (10:30 am CST, the noon games), Mon 23:45 (5:45 pm CST,
-  # Monday night). Thursday and holiday games need a manual run. Each run updates the log one game at a time
-  # (weather.merge_log), so a later run keeps the earlier runs' pre-kickoff snapshots.
   schedule:
-    - cron: "30 20 * 1,12 6"
-    - cron: "30 16 * 1,12 0"
-    - cron: "45 23 * 1,12 1"
+    - cron: "30 20 * 1,9-12 6"    # Sat 20:30 UTC (2:30 pm CST)
+    - cron: "30 16 * 1,9-12 0"    # Sun 16:30 UTC (10:30 am CST)
+    - cron: "45 23 * 1,9-12 1"    # Mon 23:45 UTC (5:45 pm CST)
+    - cron: "43 21 * 1,9-12 4"    # Thu 21:43 UTC (3:43 pm CST), from the branch's copy
+    - cron: "23 23 * 1,9-12 0"    # Sun 23:23 UTC (5:23 pm CST, before Sunday night), from the branch's copy
   workflow_dispatch:
 
 permissions:
@@ -32,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: swarm/dec-updates
+          ref: main
 
       - uses: actions/setup-python@v6
         with:
@@ -48,7 +51,9 @@ jobs:
           restore-keys: proj-raw-
 
       - name: Unit tests (no network)
-        run: python -m unittest discover -s tests/proj -p "test_weather.py"
+        run: |
+          python -m unittest discover -s tests/proj -p "test_weather.py"
+          python -m unittest discover -s tests/proj -p "test_forecast_wind.py"
 
       # the build goes to a temp folder; the copy of data/proj.json lets it keep teams already under way, as live does
       - name: Shadow build (data/weatherlog only)
@@ -68,7 +73,7 @@ jobs:
           else
             git commit -m "Weather shadow dry run ($(date -u +'%F %H:%M') UTC)"
             for i in 1 2 3; do
-              if git pull --rebase -X theirs origin swarm/dec-updates && git push origin HEAD:swarm/dec-updates; then break; fi
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
               git rebase --abort 2>/dev/null || true
               if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
               sleep $((i * 15))

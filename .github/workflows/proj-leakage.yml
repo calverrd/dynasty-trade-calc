@@ -1,0 +1,34 @@
+name: Projection leakage audit
+
+# tests/proj/check_asof_leakage.py (SWARM_BOARD test_asof_leakage_audit): the weekly projection builder's inputs for a
+# finished week must not move when that week's own box score changes, and the next week's must. Runs the builder's own
+# feature code twice on fresh nflverse files (about 150 MB, downloaded into a temp cache); writes nothing in the repo.
+# Starts when the builder or the test changes, and by hand.
+on:
+  push:
+    paths: ["scripts/proj/build_proj.py", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: proj-leakage-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40   # locally: about 6 minutes for five builder runs on a warm cache, plus the downloads
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: pip install pandas numpy scikit-learn
+
+      - name: As-of leakage audit
+        run: python tests/proj/check_asof_leakage.py "$RUNNER_TEMP/proj-raw"

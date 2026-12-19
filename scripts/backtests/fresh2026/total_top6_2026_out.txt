@@ -1,0 +1,10 @@
+# B. Streamers 'total' reason on unseen 2026: top 6 vs top 8 (shadow; PLAN.md filed first; k = 1)
+window: 2026 Weeks 3-14; listed QB / WR / TE on ours alone (live band): 636 (QB 192, WR 312, TE 132); usable 29.2%
+top 6: tagged 76, usable 36.8%, gain +7.2 [-1.1, +16.7]
+top 8 (live): tagged 106, usable 36.8%, gain +7.3 [-0.7, +15.8]
+top 6 minus top 8: -0.2 points of usable rate (90% range -9.0 to +7.5); 30 listed players tagged differently
+rule (PLAN): supports top 6 only if the range is above 0 -> top 8 stays
+
+## Where I'd look hardest for my own error
+- Ours alone, not the live blend; and no Sleeper-only 'sat' candidates, so this isn't the live list exactly.
+- 12 weeks of one season: a small sample; the range says how small.

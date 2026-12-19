@@ -314,8 +314,12 @@ def main():
             wk["qb_6pt"] = grade(q.assign(actual=q.actual6, ours=q.ours6, sleeper=q.sleeper6, blend=q.blend6), ["ours", "sleeper", "blend"])["QB"]
         weeks[f"{season}-{week}"] = wk
     out = {"updated": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "note": __doc__.split("\n\n")[1], "weeks": weeks}
-    with open(os.path.join(DATA, "proj-scorecard.json"), "w") as f:
+    path = os.path.join(DATA, "proj-scorecard.json"); tmp = path + ".tmp"   # (Dec 17, Batch A) temp -> re-read -> replace
+    with open(tmp, "w") as f:
         json.dump(out, f, separators=(",", ":"), allow_nan=False)
+    with open(tmp) as f:
+        json.load(f)
+    os.replace(tmp, path)
     print(f"scorecard: {sum(1 for v in weeks.values() if v.get('status') == 'graded')} graded week(s), {len(weeks)} logged")
 
 

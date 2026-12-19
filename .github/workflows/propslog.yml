@@ -1,11 +1,11 @@
 name: Prop logger (shadow)
 
-# Shadow-only: logs PropLine NFL player props before kickoff into data/propslog/<season>-w<week>.json on this branch.
+# Shadow-only: logs PropLine NFL player props before kickoff into data/propslog/<season>-w<week>.json on main.
 # Nothing reads that folder yet, and nothing here touches data/proj.json or any live page.
 # Scheduled runs (cron is UTC, no daylight-time switch; the windows are wide): Sat 1pm / 2pm Eastern,
 # Sun 10am-11am Eastern and Sun 11:30am-12:30pm Eastern, before the 1pm and 4pm kickoffs. Plus the manual button.
 # GitHub only fires schedule triggers from the DEFAULT branch, so the cron runs start once this file is on main.
-# Until then use "Run workflow" on this branch.
+# Until then use "Run workflow" on main.
 # Runtime check (CLAUDE.md rule 4): at most 1 + 1 + 1 + 16 = 19 calls per run, 3 runs a week, against a 1,000/day quota.
 on:
   schedule:
@@ -28,7 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: swarm/dec-updates
+          ref: main
 
       - uses: actions/setup-python@v6
         with:
@@ -42,7 +42,7 @@ jobs:
           PROPLINE_API_KEY: ${{ secrets.PROPLINE_API_KEY }}
         run: python scripts/proj/fetch_props.py
 
-      # Commits only data/propslog, to this branch. Never main, never data/proj.json.
+      # Commits only data/propslog, to main (Dec 18 merge: retargeted from swarm/dec-updates), never data/proj.json.
       - name: Commit if anything changed
         run: |
           git config user.name "github-actions[bot]"
@@ -53,7 +53,7 @@ jobs:
           else
             git commit -m "Prop log shadow run ($(date -u +'%F %H:%M') UTC)"
             for i in 1 2 3; do
-              if git pull --rebase -X theirs origin swarm/dec-updates && git push origin HEAD:swarm/dec-updates; then break; fi
+              if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
               git rebase --abort 2>/dev/null || true
               if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
               sleep $((i * 15))

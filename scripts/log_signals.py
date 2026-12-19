@@ -49,6 +49,19 @@ ALIAS_PAIRS = [("hollywood brown", "marquise brown"), ("chig okonkwo", "chigozie
                ("kenny gainwell", "kenneth gainwell"), ("matt hibner", "matthew hibner"),
                ("kc concepcion", "kevin concepcion"), ("jam miller", "jamarion miller"),
                ("zonovan knight", "bam knight")]   # (Dec 13, Gemini) was missing; tests/site/check_ktc_names.mjs now checks this list
+# (Dec 18, Gemini SC-A6) one join key for every alias pair, built from ALIAS_PAIRS itself: both spellings of a pair map to
+# the second one's key, on both sides of every FantasyCalc / KTC / signals join. The hand-kept FC_TO_KTC map (6 of the 17
+# pairs) is gone, so a pair added to ALIAS_PAIRS joins everywhere at once.
+CANON = {}
+for _a2, _b2 in ALIAS_PAIRS:
+    CANON[key(_a2)] = key(_b2)
+
+
+def ckey(name):
+    k = key(name)
+    return CANON.get(k, k)
+
+
 SPELLINGS = {}
 for _a, _b in ALIAS_PAIRS:
     SPELLINGS.setdefault(_a, []).append(_b)
@@ -109,21 +122,18 @@ def main():
 
     K = {}
     for p in ktc.get("players", []):
-        K[f"{p.get('position')}|{key(p.get('playerName'))}"] = {
+        K[f"{p.get('position')}|{ckey(p.get('playerName'))}"] = {
             "name": p.get("playerName"), "pos": p.get("position"), "team": p.get("team"), "age": p.get("age"),
             "sid": p.get("sleeperId"),
             "ktc_sf": (p.get("superflexValues") or {}).get("value"), "ktc_1qb": (p.get("oneQBValues") or {}).get("value"),
         }
     ci = {x: i for i, x in enumerate(fc["fields"])}
-    # FantasyCalc spelling -> KTC spelling, same pairs as NAME_ALIASES in index.html (only the ones that differ)
-    FC_TO_KTC = {"chigokonkwo": "chigoziemokonkwo", "kennygainwell": "kennethgainwell", "matthibner": "matthewhibner",
-                 "hollywoodbrown": "marquisebrown", "kenwalker": "kennethwalker", "nathanieldell": "tankdell"}
-    F = {f"{r[ci['pos']]}|{FC_TO_KTC.get(key(r[ci['name']]), key(r[ci['name']]))}": r for r in fc["players"]}
+    F = {f"{r[ci['pos']]}|{ckey(r[ci['name']])}": r for r in fc["players"]}
 
     rows = {}   # pos|key -> logged row
 
     def row(pos, name):
-        k = f"{pos}|{key(name)}"
+        k = f"{pos}|{ckey(name)}"
         if k not in rows:
             m, f = K.get(k, {}), F.get(k)
             rows[k] = {
@@ -156,8 +166,8 @@ def main():
         for s in players:
             if s["pos"] != pos or s.get("yr") != season or (s.get("hp") or {}).get("4") is None:
                 continue
-            f = F.get(f"{pos}|{key(s['n'])}")
-            if (K.get(f"{pos}|{key(s['n'])}") or {}).get("ktc_sf") and f and f[ci["val"]]:
+            f = F.get(f"{pos}|{ckey(s['n'])}")
+            if (K.get(f"{pos}|{ckey(s['n'])}") or {}).get("ktc_sf") and f and f[ci["val"]]:
                 fpool.append((s, fc_on_ktc(f[ci["val"]])))
         if len(fpool) < 6:
             continue
@@ -167,13 +177,13 @@ def main():
             fr = next(j for j, x in enumerate(by_f) if x[0] is s) + 1
             gap = fr - (i + 1)
             big = abs(fv - by_f[i][1]) >= max(500, 0.15 * fv)
-            fc_flags[f"{pos}|{key(s['n'])}"] = ("CHEAP" if gap >= th else "PRICEY" if gap <= -th else "") if big else ""
+            fc_flags[f"{pos}|{ckey(s['n'])}"] = ("CHEAP" if gap >= th else "PRICEY" if gap <= -th else "") if big else ""
     for pos in ("WR", "RB", "TE"):
         pool = []
         for s in players:
             if s["pos"] != pos or s.get("yr") != season or (s.get("hp") or {}).get("4") is None:
                 continue
-            kv = (K.get(f"{pos}|{key(s['n'])}") or {}).get("ktc_sf") or 0
+            kv = (K.get(f"{pos}|{ckey(s['n'])}") or {}).get("ktc_sf") or 0
             if kv > 0:
                 pool.append((s, kv))
         n = len(pool)
@@ -194,7 +204,7 @@ def main():
             r = row(pos, s["n"])
             if flag and not stale:
                 r["flags"].append(flag)
-            r["mv"] = {"odds_rank": i + 1, "ktc_rank": kr, "pool": n, "fc_flag": fc_flags.get(f"{pos}|{key(s['n'])}", ""),
+            r["mv"] = {"odds_rank": i + 1, "ktc_rank": kr, "pool": n, "fc_flag": fc_flags.get(f"{pos}|{ckey(s['n'])}", ""),
                        "flag": flag or "", "stale": stale}
 
     # comparison group: every rookie on the rookie tabs this season and last (the WR BUY / JUMP / MISSED classes)
@@ -202,7 +212,7 @@ def main():
         row(s["pos"], s["n"])
 
     # odds and draft info for every logged rookie
-    by_key = {f"{s['pos']}|{key(s['n'])}": s for s in players}
+    by_key = {f"{s['pos']}|{ckey(s['n'])}": s for s in players}
     for k, r in rows.items():
         s = by_key.get(k)
         if s:

@@ -1,0 +1,4 @@
+# J13: RB starter odds, rows 2016-2025 recap weeks 5-13 (lab 52's): RB 2178, WR 3920, TE 1670
+step 0: the shipped RB odds refit on these rows: {'b0': -0.3109, 'w': [0.0375, 0.2367], 'n': 2178} vs write_column.py {'b0': -0.3109, 'w': [0.0375, 0.2367], 'n': 2178} -> MATCH
+candidate (frozen in j13_candidate.json): b0 -0.2805, w [0.243, 0.027, 0.2518] (x1, x2, td = PPG - xFP per game); td weight positive (lab 52: +0.25)
+January: python3 -I j13.py REPO OUT --confirm (once 2026 is final): ship if the 2026 gain is above 0, else keep the shipped odds.

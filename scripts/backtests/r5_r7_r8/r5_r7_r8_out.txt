@@ -1,0 +1,108 @@
+# R5 / R7 / R8, run 2026-12-18 22:07Z (shadow; PLAN.md filed first)
+window: 2022-2025 (4 seasons), Weeks 3-18; candidates 21141 (2492 Sleeper-projected with no stat line, counted 0); listed (live band) 4736
+check (replication): live band usable 32.8% here vs 33.3% in Dec 10's lab (sbt_blend_out.txt): within 2 points; by position QB 30.3%, RB 30.1%, WR 36.3%, TE 33.4%
+
+## R5: the band (report only; the top end can't be tested, PLAN.md)
+QB band 13-28: usable by 5-rank slice: 3-7 56%  8-12 48%  13-17* 41%  18-22* 29%  23-27* 23%  28-32 12%  33-37 4%  38-42 3%   (* inside the band)
+   bottom third of the band (24-28): 20.9% (R7's bar)
+   ends: top 5 inside 41% / 5 above 48%; bottom 5 inside 21% / 5 below 10%
+   ends moved by -25% / 0 / +25% of the width: 9-24: 16.0 a week, 36.9% | 9-28: 20.0 a week, 33.8% | 9-32: 23.9 a week, 29.9% | 13-24: 12.0 a week, 33.3% | 13-28: 16.0 a week, 30.3% | 13-32: 19.9 a week, 26.4% | 17-24: 8.0 a week, 28.3% | 17-28: 12.0 a week, 25.9% | 17-32: 15.9 a week, 22.1%
+RB band 25-45: usable by 5-rank slice: 15-19 61%  20-24 51%  25-29* 47%  30-34* 33%  35-39* 23%  40-44* 20%  45-49 12%  50-54 10%  55-59 8%   (* inside the band)
+   bottom third of the band (39-45): 19.4% (R7's bar)
+   ends: top 5 inside 47% / 5 above 51%; bottom 5 inside 18% / 5 below 12%
+   ends moved by -25% / 0 / +25% of the width: 20-40: 21.0 a week, 37.9% | 20-45: 26.0 a week, 34.1% | 20-50: 31.0 a week, 30.5% | 25-40: 16.0 a week, 33.7% | 25-45: 21.0 a week, 30.1% | 25-50: 26.0 a week, 26.5% | 30-40: 11.0 a week, 27.6% | 30-45: 16.0 a week, 24.7% | 30-50: 21.0 a week, 21.6%
+WR band 30-55: usable by 5-rank slice: 20-24 57%  25-29 55%  30-34* 45%  35-39* 42%  40-44* 37%  45-49* 32%  50-54* 30%  55-59 25%  60-64 20%  65-69 19%   (* inside the band)
+   bottom third of the band (48-55): 28.9% (R7's bar)
+   ends: top 5 inside 45% / 5 above 55%; bottom 5 inside 28% / 5 below 27%
+   ends moved by -25% / 0 / +25% of the width: 24-49: 26.0 a week, 42.5% | 24-55: 32.0 a week, 39.8% | 24-61: 38.0 a week, 37.5% | 30-49: 20.0 a week, 38.8% | 30-55: 26.0 a week, 36.3% | 30-61: 32.0 a week, 34.3% | 36-49: 14.0 a week, 35.8% | 36-55: 20.0 a week, 33.4% | 36-61: 26.0 a week, 31.6%
+TE band 10-20: usable by 5-rank slice: 1-5 61%  6-10 42%  11-15* 38%  16-20* 28%  21-25 24%  26-30 15%   (* inside the band)
+   bottom third of the band (18-20): 26.0% (R7's bar)
+   ends: top 5 inside 37% / 5 above 45%; bottom 5 inside 28% / 5 below 24%
+   ends moved by -25% / 0 / +25% of the width: 7-17: 11.0 a week, 37.9% | 7-20: 14.0 a week, 35.4% | 7-23: 17.0 a week, 33.5% | 10-17: 8.0 a week, 36.1% | 10-20: 11.0 a week, 33.4% | 10-23: 14.0 a week, 31.6% | 13-17: 5.0 a week, 35.6% | 13-20: 8.0 a week, 32.0% | 13-23: 11.0 a week, 30.1%
+
+## R8: reason thresholds (gain = usable rate with minus without, beyond the blend; 90% week bootstrap; neighbour vs live, Bonferroni k = 14)
+usage_up (QB/WR; 2688 listed):
+     2: tagged   379, usable  35.4%, gain  +0.8 [-3.2, +5.2]  vs live -1.4 [-6.7, +4.4], ahead in 2 of 4, 149 players change  
+     3 (live): tagged   230, usable  36.5%, gain  +2.2 [-3.2, +7.8]
+     4: tagged   137, usable  34.3%, gain  +0.2 [-6.1, +6.9]  vs live -1.9 [-9.5, +5.4], ahead in 2 of 4, 93 players change  
+     5: tagged    68, usable  32.4%, gain  -1.4 [-11.9, +10.9]  vs live -3.4 [-16.8, +12.4], ahead in 1 of 4, 162 players change  
+matchup (QB/WR; 2688 listed):
+     6: tagged   489, usable  36.6%, gain  +3.3 [-0.8, +7.6]  vs live -0.0 [-3.3, +3.2], ahead in 1 of 4, 167 players change  
+     8 (live): tagged   656, usable  36.4%, gain  +3.4 [-0.2, +6.8]
+    10: tagged   818, usable  35.3%, gain  +2.0 [-1.6, +5.9]  vs live -1.3 [-4.3, +2.0], ahead in 1 of 4, 162 players change  
+    12: tagged   986, usable  34.8%, gain  +1.4 [-1.9, +4.8]  vs live -1.9 [-6.0, +2.0], ahead in 2 of 4, 330 players change  
+total (QB/TE/WR; 3392 listed):
+     6: tagged   477, usable  40.7%, gain  +5.9 [+2.2, +9.7]  vs live +1.5 [-2.1, +5.3], ahead in 4 of 4, 192 players change  
+     8 (live): tagged   669, usable  38.9%, gain  +4.4 [+1.4, +7.3]
+    10: tagged   867, usable  37.3%, gain  +2.8 [-0.2, +5.5]  vs live -1.7 [-4.5, +1.6], ahead in 1 of 4, 198 players change  
+    12: tagged  1088, usable  36.5%, gain  +1.9 [-0.8, +4.5]  vs live -2.5 [-6.3, +1.3], ahead in 0 of 4, 419 players change  
+legs (QB; 1024 listed):
+     3: tagged   257, usable  34.2%, gain  +3.0 [-1.6, +7.7]  vs live +0.3 [-6.5, +8.5], ahead in 2 of 4, 98 players change  
+     4 (live): tagged   159, usable  34.6%, gain  +2.7 [-3.3, +8.7]
+     5: tagged    90, usable  37.8%, gain  +5.4 [-2.1, +12.7]  vs live +2.7 [-6.6, +11.2], ahead in 4 of 4, 69 players change  
+     6: tagged    53, usable  37.7%, gain  +4.8 [-6.1, +16.1]  vs live +2.1 [-14.9, +20.4], ahead in 3 of 4, 106 players change  
+i10 (RB; 1344 listed):
+     2: tagged   181, usable  37.0%, gain  +0.0 [-6.2, +6.0]  vs live +0.5 [+0.0, +2.0], ahead in 1 of 4, 1 players change  
+     3 (live): tagged   180, usable  36.7%, gain  -0.5 [-6.6, +5.6]
+     4: tagged   180, usable  36.7%, gain  -0.5 [-6.6, +5.6]  DEGENERATE: changes no listed player (fails as a variant)
+R8 result: every live threshold stays (no neighbour clears the bar)
+
+## R7: backup floors (pairs as the Dec 10 lab; graded where the starter sat)
+pairs 1205; starter sat in 64% (failure injection: 429 Questionable starters who played are left out of the graded set below)
+QB: 121 backups with the starter out; bar = the band's bottom third 20.9%; live floor 10
+   projected under 6: n    4, usable   0.0%
+   projected 6-8: n   10, usable  20.0%
+   projected 8-10: n   41, usable   7.3%  BELOW the bar
+   projected 10-12: n   22, usable  22.7%
+   projected 12-14: n   26, usable  23.1%
+   projected 14+: n   18, usable  22.2%
+   history clause 1.25x, 2+ games: adds   2 below the floor, usable   0.0%
+   history clause 1.5x, 1+ games: adds   6 below the floor, usable  16.7%
+   history clause 1.5x, 2+ games: adds   1 below the floor, usable   0.0% (live)
+   history clause 1.5x, 3+ games: adds   0 below the floor, usable   nan%
+   history clause 2.0x, 2+ games: adds   0 below the floor, usable   nan%
+RB: 124 backups with the starter out; bar = the band's bottom third 19.4%; live floor 6
+   projected under 4: n    5, usable   0.0%
+   projected 4-5: n    1, usable   0.0%
+   projected 5-6: n    7, usable   0.0%
+   projected 6-7: n    4, usable   0.0%
+   projected 7-8: n    6, usable  33.3%
+   projected 8-9: n    8, usable  37.5%
+   projected 9-10: n   10, usable  40.0%
+   projected 10+: n   83, usable  56.6%  at or above the bar
+   history clause 1.25x, 2+ games: adds   1 below the floor, usable   0.0%
+   history clause 1.5x, 1+ games: adds   0 below the floor, usable   nan%
+   history clause 1.5x, 2+ games: adds   0 below the floor, usable   nan% (live)
+   history clause 1.5x, 3+ games: adds   0 below the floor, usable   nan%
+   history clause 2.0x, 2+ games: adds   0 below the floor, usable   nan%
+WR: 402 backups with the starter out; bar = the band's bottom third 28.9%; live floor 7
+   projected under 5: n  159, usable   8.2%
+   projected 5-6: n   66, usable  12.1%  BELOW the bar
+   projected 6-7: n   68, usable   8.8%  BELOW the bar
+   projected 7-8: n   48, usable  25.0%  BELOW the bar
+   projected 8-9: n   43, usable  20.9%  BELOW the bar
+   projected 9+: n   18, usable  38.9%
+   history clause 1.25x, 2+ games: adds   5 below the floor, usable   0.0%
+   history clause 1.5x, 1+ games: adds   8 below the floor, usable   0.0%
+   history clause 1.5x, 2+ games: adds   1 below the floor, usable   0.0% (live)
+   history clause 1.5x, 3+ games: adds   0 below the floor, usable   nan%
+   history clause 2.0x, 2+ games: adds   0 below the floor, usable   nan%
+TE: 128 backups with the starter out; bar = the band's bottom third 26.0%; live floor 5
+   projected under 3: n   16, usable   6.2%
+   projected 3-4: n   18, usable   5.6%
+   projected 4-5: n   26, usable  11.5%
+   projected 5-6: n   25, usable  24.0%
+   projected 6-7: n   21, usable  14.3%
+   projected 7+: n   22, usable  31.8%
+   history clause 1.25x, 2+ games: adds   4 below the floor, usable  50.0%
+   history clause 1.5x, 1+ games: adds   2 below the floor, usable  50.0%
+   history clause 1.5x, 2+ games: adds   2 below the floor, usable  50.0% (live)
+   history clause 1.5x, 3+ games: adds   1 below the floor, usable 100.0%
+   history clause 2.0x, 2+ games: adds   0 below the floor, usable   nan%
+R7 result by the filed rule: WR 7 -> 9 (the 7-9 slice: 23.1% on 91, bar 28.9%, binomial SE 4.4 points)
+
+## Where I'd look hardest for my own error
+- Ours is today's walk-forward recipe (trained from 2013), not Dec 10's lab file; the replication line says how close the band came.
+- Sleeper's archived number already knew Sunday's inactives (Dec 10 lab, section 0), so the blend here is a best case next to a midweek list.
+- R7's depth chart is built from projections (as the Dec 10 lab), not the live page's depth file; the next man up can differ.
+- R8's gains are among listed players only; a looser threshold also tags more players, so the gain can fall while the count rises.

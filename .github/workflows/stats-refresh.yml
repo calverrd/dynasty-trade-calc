@@ -189,13 +189,17 @@ jobs:
 
       # Weekly Report -> Streamers (Dec 10): copies of proj-refresh.yml's two steps, here after the report because the list
       # reads this week's role risers. Neither step can hold the commit back.
+      # (Dec 17, swarm Pass 2 Batch A) only on a run that built projections: both read proj_raw, which only the projection
+      # steps download. Dec 15's two extra runs (proj already done) ran them anyway and stream_grade.py failed: the emails.
       - name: Streamers (data/streamers.json, data/streamlog)
         id: stream
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
         continue-on-error: true
         run: python scripts/proj/build_streamers.py proj_raw data
 
       - name: Grade streamers (data/stream-scorecard.json)
         id: sgrade
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
         continue-on-error: true
         run: python scripts/proj/stream_grade.py proj_raw data
 

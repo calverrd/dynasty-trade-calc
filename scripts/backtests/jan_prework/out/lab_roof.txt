@@ -1,0 +1,22 @@
+# Roof lab: K projection at retractable roofs, run 2026-12-18 17:52Z (shadow)
+rows: 11243 kicker team-weeks 2002-2026 (Weeks 3+; 2026 through Week 14); at a retractable roof: 1314
+check: variant copy with a 0 / 1 roof = live kdst_log.py on 91 weeks: yes
+check: games not at a retractable roof identical in every variant: yes
+check: non-degenerate, largest share - unknown move 0.66
+closed share going into 2026 (games with a known roof, all earlier seasons): ARI 87% of 161, ATL 75% of 73, DAL 93% of 138, HOU 76% of 195, IND 77% of 147, SF 100% of 3
+
+MAE (all rows / retractable rows), Spearman within week (all rows)
+  unknown  3.4858 / 3.6437   rho 0.1704
+  share    3.4859 / 3.6449   rho 0.1750
+  closed   3.4869 / 3.6534   rho 0.1759
+  oracle   3.4873 / 3.6563   rho 0.1750
+
+vs unknown (today's site), all rows; Bonferroni k = 2 (share, closed); oracle (the roof as played) shown for reference
+  share    MAE diff +0.0001 (boot mean +0.0002) [-0.0024, +0.0027]  better in 12 of 25 seasons  Spearman +0.0046  no pass
+  closed   MAE diff +0.0011 (boot mean +0.0011) [-0.0022, +0.0044]  better in 11 of 25 seasons  Spearman +0.0056  no pass
+  oracle   MAE diff +0.0015 (boot mean +0.0015) [-0.0016, +0.0046]  better in 11 of 25 seasons  Spearman +0.0046  
+
+## Where I'd look hardest for my own error
+- Retractable = a home team with any open / closed game in games.csv; a stadium's first seasons borrow the pooled share.
+- The share uses seasons before the one scored, not earlier weeks of the same season (a team's in-season habit is left out).
+- 'oracle' knows the roof after the fact; it shows the most a perfect roof call could gain, not something the site can do.

@@ -1,0 +1,18 @@
+# A. Starter odds on unseen 2026 (shadow; PLAN.md filed first)
+check (parity): rows on 2016-2025 as bt_odds.py builds them: RB 2178 (shipped fit n 2178), WR 3920 (shipped fit n 3920), TE 1670 (shipped fit n 1670) -> match
+window: season 2026, as-of Weeks 5-9 (each with Weeks W+1..W+5 played; data through Week 14); rows 348: RB 100, WR 151, TE 97
+RB: n 100, said 52.2% did 47.0% (gap +5.2, 90% range +3.9 to +6.4); Brier 0.1658 vs base rate 0.2491 (skill 33.4%)
+   by band: 0%-25% said 17% did 12% (n 24)  25%-50% said 36% did 24% (n 29)  75%-100% said 85% did 77% (n 35)
+WR: n 151, said 29.5% did 28.5% (gap +1.0, 90% range -1.9 to +3.7); Brier 0.1165 vs base rate 0.2037 (skill 42.8%)
+   by band: 0%-25% said 11% did 6% (n 88)  25%-50% said 40% did 41% (n 29)  50%-75% said 62% did 71% (n 24)
+TE: n 97, said 25.5% did 25.8% (gap -0.3, 90% range -0.6 to +0.0); Brier 0.1340 vs base rate 0.1913 (skill 30.0%)
+   by band: 0%-25% said 14% did 10% (n 63)  25%-50% said 35% did 50% (n 22)
+pooled: n 348, said 34.9% did 33.0% (gap +1.9, 90% range +0.5 to +3.3); Brier 0.1356 vs base rate 0.2213 (skill 38.7%)
+   by band: 0%-25% said 13% did 8% (n 175)  25%-50% said 37% did 38% (n 80)  50%-75% said 63% did 70% (n 44)  75%-100% said 85% did 82% (n 49)
+
+rule (PLAN): pooled within 5 points and the range contains 0 -> MISS: to the owner (refit with 2026 in January)
+
+## Where I'd look hardest for my own error
+- As-of weeks are few (5) and rows within a week share players, so the week bootstrap is coarse.
+- 2026 movers are scored with today's stats file; a stat correction since a week was written would differ from what the page showed.
+- The odds the page printed may differ slightly from this recomputation if the page's role score or cut line used a different snapshot.

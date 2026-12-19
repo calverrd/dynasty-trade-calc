@@ -1,0 +1,64 @@
+# P-04 pre-flight · run 2026-12-17 · lcs 2025 (qb_model rule) · classes 2011-2024
+  repo snapshot: 9f19515_2026-12-17
+
+## 0. Dataset rows (population: predraft_dataset.csv, WR/RB/TE, classes 2011-2024)
+     undrafted  drafted
+pos                    
+RB         172      302
+TE          96      195
+WR         260      449
+
+## 1. Combine coverage for TEs (population: drafted TEs in the dataset, classes 2011-2024)
+  drafted TEs: 195 across 14 classes
+  dataset's own fields, share missing: ht 14.4%, wt 14.4%, forty 26.7%, hass 26.7%, speed_score 26.7%
+  dataset combine flag: 167 at the Combine, 28 not; no_forty = 1: 52 (of them at the Combine but no forty: 24)
+  combine file: /home/claude/work/p3_dl/combine.csv · 8968 rows · seasons 2000-2026 · columns: season, draft_year, draft_team, draft_round, draft_ovr, pfr_id, cfb_id, player_name, pos, school, ht, wt, forty, bench, vertical, broad_jump, cone, shuttle
+  10-yard split: NOT in the nflverse combine file (no ten_yd column); RAS: not in it either (a third-party composite)
+  joined by pfr id: 167 of 195 drafted TEs have a combine-file row (28 none; no pfr id: 0)
+  combine-file fields, share missing among joined TEs: ht_c 0.0%, wt_c 0.0%, forty_c 14.4%, vertical 24.6%, broad_jump 27.5%, cone 38.9%, shuttle 35.3%, bench 28.7%
+  every TE row in the combine file 2011-2024 (drafted or not): 264; missing: forty 16.3%, vertical 26.1%, broad_jump 28.4%, cone 40.9%, shuttle 38.6%
+  dataset forty vs combine-file forty, both present: 140; differ by > 0.005 s: 0
+  no_forty = 1 in the dataset but a combine-file forty: 3: Charles Clay 2011, Evan Rodriguez 2012, Drake Dunsmore 2012
+  spot checks (2025 class, outside the window; dataset row, then combine-file row):
+    dataset: Harold Fannin 2025 pick 67.0 ht 75.0 wt 241.0 forty 4.71 combine 1.0 no_forty 0 hass 100.95417781566462
+    combine: Harold Fannin Jr. 2025 ht 6-3 wt 241.0 forty 4.71 vertical 34.0 broad 118.0 cone 6.97 shuttle 4.39
+    dataset: Colston Loveland 2025 pick 10.0 ht 78.0 wt 248.0 forty nan combine 1.0 no_forty 1 hass nan
+    combine: Colston Loveland 2025 ht 6-6 wt 248.0 forty nan vertical nan broad nan cone nan shuttle nan
+
+## 2. data/stats schema (population: every year file on disk)
+  year files 1999-2026 (28); index.json seasons 28; players.json keys ['g', 's', 'n'] (g: gsis id -> [first, last season])
+  cols differ from index.json in: none
+  regular season only: rows past the file's own week count (17 through 2020, 18 from 2021): 0; a week twice for one player: 0
+  player ids not in players.json: 0; a season outside his players.json span: 0
+  final flags: 2026 (not final, 14 weeks)
+
+  scoring parity, data/stats ppr() vs nflverse fantasy_points_ppr (population: REG player-weeks in both, QB/RB/WR/TE):
+    2013: 5251 nflverse rows, 5019 matched (232 only in nflverse); |diff| > 0.05 on 35, max 2.00
+      differences by size: {2.0: 35}
+      only in nflverse: fantasy_points_ppr all zero on 232 of 232; nonzero max 0.0; those ids in this year's stats file under another week: 204
+    2024: 5876 nflverse rows, 5673 matched (203 only in nflverse); |diff| > 0.05 on 26, max 2.00
+      differences by size: {2.0: 26}
+      only in nflverse: fantasy_points_ppr all zero on 203 of 203; nonzero max 0.0; those ids in this year's stats file under another week: 193
+
+## 3. Years 1-3 windows (target: best 8+-game REG season PPG in seasons yr..yr+2, full PPR, TE +0.5 a catch as build.py)
+  a class is settled for Years 1-3 when yr + 2 <= lcs (2025): classes 2011-2023 now. The 2024 class's Year 3 is the 2026 season; by the lcs rule it settles when lcs reaches 2026, in March 2027, not after Week 18, unless the plan overrides lcs (PLAN step 2).
+  drafted rows 946; no gsis id: 3; a gsis id with no row in any stats file: 81
+    no gsis id (build.py labels them 0 without a lookup): Ryan Swope WR 2013 #174 (src sheet); Jeremy Gallon WR 2014 #244 (src sheet); Bud Sasser WR 2015 #201 (src sheet)
+    those 81 by draft round: {3.0: 2, 4.0: 8, 5.0: 9, 6.0: 22, 7.0: 40}; by class: {2011: 8, 2012: 6, 2013: 6, 2014: 8, 2015: 7, 2016: 11, 2017: 9, 2018: 5, 2019: 9, 2020: 1, 2021: 4, 2022: 1, 2023: 2, 2024: 4}
+    in classes 2011-2023: 77; earliest picks: Jalen Hurd WR 2019 #67; Carlos Henderson WR 2017 #82; Bryce Love RB 2019 #112; Shaquelle Evans WR 2014 #115; Gary Jennings Jr WR 2019 #120; Joe Williams RB 2017 #121
+  WR · drafted, classes 2011-2023 (13 classes, 411 players):
+    safe 12+: Years 1-3 79 · any season (stats files) 98 · shipped label 95 (sheet 93, nflverse 2) · shipped 1 but Years 1-3 0: 16 · shipped 0 but Years 1-3 1: 0 · stats-file any-season vs shipped nflverse-sourced, disagree: 0
+    up 14+: Years 1-3 57 · any season (stats files) 76 · shipped label 68 (sheet 66, nflverse 2) · shipped 1 but Years 1-3 0: 13 · shipped 0 but Years 1-3 1: 2 · stats-file any-season vs shipped nflverse-sourced, disagree: 0
+  RB · drafted, classes 2011-2023 (13 classes, 283 players):
+    safe 12+: Years 1-3 74 · any season (stats files) 90 · shipped label 87 (sheet 87, nflverse 0) · shipped 1 but Years 1-3 0: 15 · shipped 0 but Years 1-3 1: 2 · stats-file any-season vs shipped nflverse-sourced, disagree: 0
+    up 15+: Years 1-3 42 · any season (stats files) 51 · shipped label 50 (sheet 50, nflverse 0) · shipped 1 but Years 1-3 0: 8 · shipped 0 but Years 1-3 1: 0 · stats-file any-season vs shipped nflverse-sourced, disagree: 0
+  TE · drafted, classes 2011-2023 (13 classes, 183 players):
+    safe 12+: Years 1-3 27 · any season (stats files) 34 · shipped label 32 (sheet 32, nflverse 0) · shipped 1 but Years 1-3 0: 6 · shipped 0 but Years 1-3 1: 1 · stats-file any-season vs shipped nflverse-sourced, disagree: 0
+    up 17+: Years 1-3 4 · any season (stats files) 10 · shipped label 9 (sheet 9, nflverse 0) · shipped 1 but Years 1-3 0: 5 · shipped 0 but Years 1-3 1: 0 · stats-file any-season vs shipped nflverse-sourced, disagree: 0
+
+## 4. Coverage between the dataset and the combine file's drafted players (population: draft_ovr present, WR/RB/TE, draft years 2011-2024)
+  drafted in the combine file: 810; not in the dataset by pfr id: 0
+  drafted in the dataset with a pfr id: 946; not in the combine file: 128 (the combine file lists invitees and drafted players)
+
+Notes: data/stats leaves out a player's 0-point weeks (all 'only in nflverse' rows above score 0), so games played and the 8-game bar differ from nflverse's; its fl is nflverse's fumbles_lost_total (return plays too), where nflverse's own fantasy_points_ppr counts scrimmage fumbles only: the 2.0 differences. Section 3's counts use data/stats; P-04's labels come from nflverse (PLAN step 1).
+(read-only: nothing written)

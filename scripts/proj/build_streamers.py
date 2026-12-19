@@ -183,6 +183,22 @@ def kick_days(season, week):
     return out
 
 
+def kept_games(season, week):
+    """(Dec 17, swarm Pass 2 Batch A) with no games.csv in RAW, the kickoffs and game days already in data/streamers.json
+    for this same season and week, so a run without the schedule doesn't blank them (before: ko {} and every day null).
+    Returns (ko, days); empty for another week or no file."""
+    prev = load(os.path.join(DATA, "streamers.json"))
+    if not prev or int(prev.get("season") or 0) != season or int(prev.get("week") or 0) != week:
+        return {}, {}
+    days = {}
+    for cols, key in ((prev.get("cols") or [], "rows"), (prev.get("ccols") or [], "cont"), (prev.get("dcols") or [], "dst")):
+        if "tm" in cols and "day" in cols:
+            i, j = cols.index("tm"), cols.index("day")
+            for r in prev.get(key) or []:
+                if len(r) > max(i, j) and r[j]: days.setdefault(r[i], r[j])
+    return dict(prev.get("ko") or {}), days
+
+
 def main():
     if not RAW or not DATA:
         sys.exit(__doc__)
@@ -209,7 +225,9 @@ def main():
         if sp is not None and tot is not None:
             imp[h], imp[a] = (tot + sp) / 2, (tot - sp) / 2
     imp_rk = {t: i + 1 for i, (t, _) in enumerate(sorted(imp.items(), key=lambda kv: -kv[1]))}
-    days = kick_days(season, week)
+    have_games = os.path.exists(os.path.join(RAW, "games.csv"))
+    keep_ko, keep_days = ({}, {}) if have_games else kept_games(season, week)
+    days = kick_days(season, week) if have_games else keep_days
 
     # season stats before this week: usage, PPR allowed by each defense to each position
     st = load(os.path.join(DATA, "stats", f"{season}.json"), {}) or {}
@@ -327,10 +345,14 @@ def main():
             q = P[bsid]
             bu = by_sid.get(bsid) or by_gid.get(str(bk[dci["gid"]]))
             su = by_sid.get(s0sid) or by_gid.get(str(s0[dci["gid"]]))
-            swk = {r[ci["w"]] for r in su["rows"]} if su else set()
+            # (Dec 18, Gemini WR-A5) only games for this team on both sides: a starter or backup traded mid-season otherwise
+            # had his other team's weeks counted as "with him" / "without him" by week number alone
+            swk = {r[ci["w"]] for r in su["rows"] if r[ci["tm"]] == tm} if su else set()
             wo, wi = [], []
             if bu:
                 for r in bu["rows"]:
+                    if r[ci["tm"]] != tm:
+                        continue
                     (wi if r[ci["w"]] in swk else wo).append(r)
             def mx(rs):   # xFP per game over the games that have one; None when none do
                 xs = [float(r[ci["xfp"]]) for r in rs if r[ci["xfp"]] is not None]
@@ -387,7 +409,7 @@ def main():
            "owned": bool(res), "rule": {"band": BAND, "use_line": USE_LINE, "blend": blend, "cont_floor": CONT_FLOOR, "odds": ODDS,
                                          "q_odds": Q_ODDS, "key_pos": {k: sorted(v) for k, v in KEY_POS.items()}},
            "note": __doc__.split("\n\n")[0], "cols": COLS, "rows": rows, "ccols": CCOLS, "cont": cont, "dcols": DCOLS, "dst": dst,
-           "ko": kick_times(season, week)}
+           "ko": kick_times(season, week) if have_games else keep_ko}
     save(os.path.join(DATA, "streamers.json"), out)
 
     # freeze this run for grading: one entry per projection run, never rewritten (Fable R21-05: a later re-run of an old
