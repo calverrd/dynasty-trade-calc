@@ -1,0 +1,110 @@
+check (parity, 2024 in): 449 of 449 settled WRs matched to the committed held-out odds; largest gap 0.050 points -> match
+
+# Lab B: WR college seasons vs draft age (shadow; PLAN.md filed first, amended before the run)
+window: classes 2011-2023 (13 classes), drafted WRs with a settled outcome: 414; 2024 held back (B2S confirmation class)
+targets: headline 14+ PPR (`up`), second 12+ (`safe`), as data/predraft_dataset.csv and wr_model.py; hit rates 16.4% / 22.9%
+note: college_seasons = college seasons with 6+ games in the ESPN data, not years since high school (redshirt and injury seasons don't count)
+missing college_seasons: 33 of 414 (by class: 2011 3, 2012 1, 2013 3, 2014 4, 2015 3, 2016 2, 2017 3, 2018 3, 2019 2, 2020 1, 2021 3, 2022 3, 2023 2); missing draft_age: 3
+missing values: class median in the number plus a 1/0 missing flag (Gemini's amendment); early_declare's comparisons treat a missing value as not early, as build.py does
+
+baseline (shipped inputs ['log_rank', 'early_declare', 'eb']): headline log loss 0.3344, AUC 0.8426; second 0.3895
+
+B1 draft age (number): inputs ['log_rank', 'age_num', 'age_miss', 'eb']
+    players whose headline odds moved: 414
+    headline log loss: base 0.3344 variant 0.3424; full-sample diff +0.0081; bootstrap mean +0.0081, adjusted range [-0.0016, +0.0163] (k=7)
+    second mark log loss diff (full sample) +0.0008
+    Brier diff (full sample) headline +0.0019; AUC headline base 0.8426 variant 0.8309
+    walk-forward 2016-2023: better in 3 of 8 (2016, 2022, 2023)
+    era calibration said - happened, base +0.1 / -0.2, variant +0.4 / -0.3 (2011-16 / 2017-23)
+    rule: headline log loss better, adjusted range below 0: NO
+    rule: second mark no worse than +0.002: yes
+    rule: walk-forward better in 6+ of 8: NO
+    rule: era calibration within 2.0 pts: yes
+    -> fail
+
+B2 college seasons (number): inputs ['log_rank', 'cs_num', 'cs_miss', 'eb']
+    players whose headline odds moved: 414
+    headline log loss: base 0.3344 variant 0.3314; full-sample diff -0.0029; bootstrap mean -0.0028, adjusted range [-0.0178, +0.0120] (k=7)
+    second mark log loss diff (full sample) -0.0025
+    Brier diff (full sample) headline -0.0011; AUC headline base 0.8426 variant 0.8454
+    walk-forward 2016-2023: better in 5 of 8 (2016, 2017, 2020, 2022, 2023)
+    era calibration said - happened, base +0.1 / -0.2, variant -0.2 / +0.1 (2011-16 / 2017-23)
+    rule: headline log loss better, adjusted range below 0: NO
+    rule: second mark no worse than +0.002: yes
+    rule: walk-forward better in 6+ of 8: NO
+    rule: era calibration within 2.0 pts: yes
+    -> fail
+
+B3 both numbers: inputs ['log_rank', 'age_num', 'age_miss', 'cs_num', 'cs_miss', 'eb']
+    players whose headline odds moved: 414
+    headline log loss: base 0.3344 variant 0.3324; full-sample diff -0.0020; bootstrap mean -0.0019, adjusted range [-0.0172, +0.0133] (k=7)
+    second mark log loss diff (full sample) -0.0016
+    Brier diff (full sample) headline -0.0008; AUC headline base 0.8426 variant 0.8445
+    walk-forward 2016-2023: better in 5 of 8 (2016, 2017, 2020, 2022, 2023)
+    era calibration said - happened, base +0.1 / -0.2, variant -0.2 / +0.1 (2011-16 / 2017-23)
+    rule: headline log loss better, adjusted range below 0: NO
+    rule: second mark no worse than +0.002: yes
+    rule: walk-forward better in 6+ of 8: NO
+    rule: era calibration within 2.0 pts: yes
+    -> fail
+
+B4a early declare at 2 seasons: inputs ['log_rank', 'ed_cs2', 'eb']
+    players whose headline odds moved: 414
+    headline log loss: base 0.3344 variant 0.3324; full-sample diff -0.0019; bootstrap mean -0.0018, adjusted range [-0.0137, +0.0087] (k=7)
+    second mark log loss diff (full sample) -0.0015
+    Brier diff (full sample) headline -0.0018; AUC headline base 0.8426 variant 0.8422
+    walk-forward 2016-2023: better in 4 of 8 (2016, 2017, 2022, 2023)
+    era calibration said - happened, base +0.1 / -0.2, variant -0.0 / -0.0 (2011-16 / 2017-23)
+    rule: headline log loss better, adjusted range below 0: NO
+    rule: second mark no worse than +0.002: yes
+    rule: walk-forward better in 6+ of 8: NO
+    rule: era calibration within 2.0 pts: yes
+    -> fail
+
+B4b early declare at 4 seasons: inputs ['log_rank', 'ed_cs4', 'eb']
+    players whose headline odds moved: 414
+    headline log loss: base 0.3344 variant 0.3444; full-sample diff +0.0100; bootstrap mean +0.0100, adjusted range [-0.0007, +0.0198] (k=7)
+    second mark log loss diff (full sample) +0.0014
+    Brier diff (full sample) headline +0.0026; AUC headline base 0.8426 variant 0.8297
+    walk-forward 2016-2023: better in 4 of 8 (2016, 2021, 2022, 2023)
+    era calibration said - happened, base +0.1 / -0.2, variant +0.5 / -0.4 (2011-16 / 2017-23)
+    rule: headline log loss better, adjusted range below 0: NO
+    rule: second mark no worse than +0.002: yes
+    rule: walk-forward better in 6+ of 8: NO
+    rule: era calibration within 2.0 pts: yes
+    -> fail
+
+B4c early declare under 21.0: inputs ['log_rank', 'ed_age21', 'eb']
+    players whose headline odds moved: 414
+    headline log loss: base 0.3344 variant 0.3336; full-sample diff -0.0008; bootstrap mean -0.0007, adjusted range [-0.0018, +0.0002] (k=7)
+    second mark log loss diff (full sample) -0.0005
+    Brier diff (full sample) headline -0.0002; AUC headline base 0.8426 variant 0.8434
+    walk-forward 2016-2023: better in 4 of 8 (2016, 2017, 2018, 2020)
+    era calibration said - happened, base +0.1 / -0.2, variant +0.1 / -0.2 (2011-16 / 2017-23)
+    rule: headline log loss better, adjusted range below 0: NO
+    rule: second mark no worse than +0.002: yes
+    rule: walk-forward better in 6+ of 8: NO
+    rule: era calibration within 2.0 pts: yes
+    -> fail
+
+B4d early declare under 22.0: inputs ['log_rank', 'ed_age22', 'eb']
+    players whose headline odds moved: 414
+    headline log loss: base 0.3344 variant 0.3370; full-sample diff +0.0026; bootstrap mean +0.0026, adjusted range [-0.0023, +0.0068] (k=7)
+    second mark log loss diff (full sample) +0.0001
+    Brier diff (full sample) headline +0.0006; AUC headline base 0.8426 variant 0.8384
+    walk-forward 2016-2023: better in 3 of 8 (2016, 2022, 2023)
+    era calibration said - happened, base +0.1 / -0.2, variant +0.1 / -0.1 (2011-16 / 2017-23)
+    rule: headline log loss better, adjusted range below 0: NO
+    rule: second mark no worse than +0.002: yes
+    rule: walk-forward better in 6+ of 8: NO
+    rule: era calibration within 2.0 pts: yes
+    -> fail
+
+summary: 0 of 7 pass: none. A pass is a preview for the February B2S rerun; no pass leaves today's inputs.
+
+## Where I'd look hardest for my own error
+- early_declare already uses college seasons and age, so B1-B3 overlap with it by construction.
+- college_seasons counts 6+ game seasons in the ESPN data; a redshirt or an injury year is invisible, so B2 is not
+  "years out of high school".
+- The class median fill uses the held-out class's own unlabeled values; small, but not zero.
+- 13 classes; the class bootstrap is coarse and Bonferroni (k=7) makes the bar strict on purpose.

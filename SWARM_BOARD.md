@@ -817,3 +817,21 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   2024 held back as the B2S confirmation class; walk-forward 2016–2023. Shadow only; the February B2S rerun decides.
 - Wired: JANUARY_RUNBOOK (after step 16), NUMBERS R28. NOTES How it works row Done (ca1a594, Gemini confirmed 80ee989).
 
+### Log — February prospect challengers run in shadow (Dec 18, `swarm/dec-updates`, not pushed; plan b14627d + amendment d5e0198 filed first)
+- Lab B (WR college seasons vs draft age, R28): 0 of 7 pass. Window 2011–2023, 414 drafted WRs, targets 14+ / 12+.
+  Parity first: 449 of 449 settled WRs (2024 in) reproduce data/predraft-wr.json's held-out odds, largest gap 0.05.
+  Missing college_seasons 33 of 414, filled with the class median plus a flag (Gemini's amendment); draft age 3.
+- Lab A (RB / TE competition level, R63): 0 of 6 pass. RB 283, TE 183. Parity: RB 302 / 302, TE 195 / 195, gap 0.05.
+  Schedule strength found for RB 267 / 283, TE 166 / 183 (rest: pool median). A3 TE can't move the 12+ headline by
+  construction (reported degenerate, as the rule says); its 17+ log loss was +0.0069 worse.
+- scripts/predraft/wr_model.py: the schedule rating moved into `schedule_ratings` (no other change). The WR builder
+  rerun in two scratch worktrees before and after: predraft-wr.json identical, 601 rows, 85 of them use the rating.
+- Finding (not fixed, owner's call): the committed data/predraft_dataset.csv predates the Dec 11 COLLEGE_NAME fix for
+  college_seasons. A rebuild fills it for 5 drafted WRs (Will Fuller, Marquise Brown, Olabisi Johnson, D'Wayne Eskridge,
+  Josh Palmer); 71 final_yard_share values also move slightly (ESPN file revisions). The labs use the committed file,
+  as the live fits do. The rebuild also gives 121 undrafted players new draft ages (a 1974 birth date stand-in); undrafted
+  rows reach no fit.
+- Also seen: on 2011–2023 held out, the shipped RB 15+ odds run +3.9 points high in 2011–16 and −3.3 in 2017–23.
+- Tests: tests/predraft/test_feb_challengers.py 4 / 4 (2024 guard with an injected row, missing flag never 0,
+  degenerate variant fails, schedule_ratings hand case and an unplayed game dropped).
+

@@ -94,6 +94,27 @@ def class_ranks(ranked, rest):
     return out + [k + j + 1 for j in range(len(rest))]
 
 
+def schedule_ratings(SC):
+    """(season, team_id) -> mean rating of that team's opponents that season. Ratings: ridge (1) on game margins capped
+    at 28 with a home edge (neutral sites 0), from espn_cfb_schedules rows. Moved out of current_class unchanged
+    (Dec 18) so the prospect labs (backtests/feb_prospect_challengers) use the same code; the 28 cap and ridge 1:
+    NUMBERS.md N52's Breakout Score inputs, no source (R29)."""
+    sos = {}
+    SC = SC[SC.home_score.notna() & SC.away_score.notna()]
+    for y, g in SC.groupby("season"):
+        teams = pd.Index(sorted(set(g.home_id) | set(g.away_id))); n = len(teams)
+        X = np.zeros((len(g), n + 1)); yv = np.clip((g.home_score - g.away_score).values, -28, 28)
+        X[np.arange(len(g)), teams.get_indexer(g.home_id)] = 1; X[np.arange(len(g)), teams.get_indexer(g.away_id)] = -1
+        X[:, n] = np.where(g.neutral_site.astype(str).str.lower() == "true", 0, 1)
+        r = dict(zip(teams, np.linalg.solve(X.T @ X + np.eye(n + 1), X.T @ yv)[:n]))
+        opp = {}
+        for h, a in zip(g.home_id, g.away_id):
+            opp.setdefault(h, []).append(r[a]); opp.setdefault(a, []).append(r[h])
+        for t in teams:
+            sos[(y, t)] = float(np.mean(opp[t]))
+    return sos
+
+
 def current_class(season, names):
     """College features for board prospects: seasons season-6 .. season-1."""
     yrs = range(season - 6, season)
@@ -113,19 +134,7 @@ def current_class(season, names):
     TB["att"] = pd.to_numeric(TB.completionAttempts.astype(str).str.split("/").str[1], errors="coerce")
     tg = TB.groupby(["season", "team_id"]).agg(t_games=("game_id", "nunique"), t_att=("att", "sum")).reset_index()
     pg = PB.groupby(["season", "athlete_id", "team_id"]).agg(games=("game_id", "nunique"), ry=("receivingYards", "sum")).reset_index().merge(tg, on=["season", "team_id"])
-    sos = {}
-    SC = SC[SC.home_score.notna() & SC.away_score.notna()]
-    for y, g in SC.groupby("season"):
-        teams = pd.Index(sorted(set(g.home_id) | set(g.away_id))); n = len(teams)
-        X = np.zeros((len(g), n + 1)); yv = np.clip((g.home_score - g.away_score).values, -28, 28)
-        X[np.arange(len(g)), teams.get_indexer(g.home_id)] = 1; X[np.arange(len(g)), teams.get_indexer(g.away_id)] = -1
-        X[:, n] = np.where(g.neutral_site.astype(str).str.lower() == "true", 0, 1)
-        r = dict(zip(teams, np.linalg.solve(X.T @ X + np.eye(n + 1), X.T @ yv)[:n]))
-        opp = {}
-        for h, a in zip(g.home_id, g.away_id):
-            opp.setdefault(h, []).append(r[a]); opp.setdefault(a, []).append(r[h])
-        for t in teams:
-            sos[(y, t)] = float(np.mean(opp[t]))
+    sos = schedule_ratings(SC)
     out = {}
     for nm in names:
         g = U[U.nk == norm(nm)]
