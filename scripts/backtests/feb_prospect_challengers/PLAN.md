@@ -81,3 +81,18 @@ Missing values: the class median, plus a missing flag only if 10+ rows in a clas
   likely result, and the Bonferroni bar is meant to keep noise out.
 - Classes are small (TE 183 drafted in 2011-2023), so the 17+ mark has few positives; it's printed, not a gate.
 - 2024 leakage: the assert and the injected 2024 row are the guard.
+
+## Amendments before the run (Dec 18, after Gemini's review of b14627d; no result seen)
+
+- Missing values (Gemini): any variant that uses college seasons or draft age as a number also gets a missing flag
+  (1 = no value), always, not only when a class has 10+ missing. The missing rows get the class median in the number
+  itself, so they are never read as 0 or as an early declare. The run prints the missing count per class. This
+  replaces the "flag only if 10+ rows" line above.
+- How it runs (rule 3): the shipped builders run unchanged in a scratch git worktree (`build.py` for each player's
+  college team-seasons; `wr_model.main` and `rbte_model.build` for the fits). Each challenger only changes the input
+  columns, plus a dataset limited to the 2011-2023 classes. The schedule rating moves out of
+  `wr_model.current_class` into a named function, `schedule_ratings`, so the lab calls the same code. The check: the
+  WR builder's output is identical before and after that move. TE's fit has fixed columns, so the lab adds a column
+  to a copy of `te_odds`. The check: with the added column empty, the copy matches production exactly.
+- Parity check before any challenger is scored: with the 2024 class put back in, each baseline must reproduce the
+  committed file's held-out odds (`data/predraft-wr/rb/te.json`, oof rows) to 0.1 points.
