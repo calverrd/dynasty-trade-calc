@@ -24,6 +24,12 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 15 | J10 Strong role split, fresh check | `python3 -I scripts/backtests/j10_strong_role/j10.py . OUT --season 2026` | j10_strong_role/PLAN.md: the split holds if 2026's halves keep their order; then set `JAN.j10` true (staged) |
 | 16 | B2S migration (WR / RB / TE) | `python3 -I scripts/backtests/b2s_migration/b2s_dataset.py . RAW --picks RAW/draft_picks.csv --out OUT.csv --lcs 2026`, then the per-mark run (script written from PLAN_permark.md before the run) | b2s_migration/PLAN_permark.md (the single-curve forms in PLAN.md failed the Dec 18 preview); TE's tier rung: 12+ if 2011-2024 hold 15+ TEs there, else today's TE tiers (owner, Dec 18) |
 
+With step 16 (B2S migration, January; owner / Gemini Dec 18: not during the freeze): rebuild
+data/predraft_dataset.csv with build.py. It picks up the Dec 11 college-name fix (college_seasons for 5 drafted WRs:
+Will Fuller, Marquise Brown, Olabisi Johnson, D'Wayne Eskridge, Josh Palmer), ESPN revisions to 71 final_yard_share
+values, and new draft ages for 121 undrafted rows (a 1974 birth-date stand-in). Diff the WR / RB / TE held-out odds
+before and after and log the movers. Then the R64 check: RB 15+ calibration by era.
+
 After step 16 (February, with R28): rerun the two prospect challengers in feb_prospect_challengers/PLAN.md (RB / TE
 college competition level; WR college seasons vs draft age) on the B2S per-mark target, same pass rule. Their Dec
 shadow runs are previews only. The agreement flag waits for a second model's grades.

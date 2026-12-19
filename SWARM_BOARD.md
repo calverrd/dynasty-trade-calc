@@ -835,3 +835,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Tests: tests/predraft/test_feb_challengers.py 4 / 4 (2024 guard with an injected row, missing flag never 0,
   degenerate variant fails, schedule_ratings hand case and an unplayed game dropped).
 
+### Log — follow-ups from Gemini's review of fb6682f (Dec 18, `swarm/dec-updates`, not pushed)
+- Gemini confirmed parity, schedule_ratings, te_odds_plus, the verdict code and A3 TE's degenerate reading (a
+  structural not-applicable, not a failed idea). Its caveat: parity was checked with 2024 in, not on the 2011–2023 slice.
+- JANUARY_RUNBOOK: dataset rebuild with step 16 (not during the freeze), with a before / after diff of held-out odds.
+- NUMBERS R64: RB 15+ calibration by era (+3.9 / −3.3), a check only.
+
