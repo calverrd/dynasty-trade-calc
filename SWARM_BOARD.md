@@ -904,3 +904,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Online checks on e9be521 (main): Site checks, Prospect Models (WR / RB / TE / QB: no change in any file), Projection
   leakage audit and the Pages deploy all passed.
 
+
+### Log — draft-capital delta lab (Dec 19, `swarm/dec-updates`, lab only)
+- Files: `scripts/backtests/dcd_lab/{PLAN.md, dump_frames.py, run_dcd.py, out/}`. Profile-only vs pick-only odds, leave one class out, every settled class. RB: the profile adds to the pick (log loss −0.020 [−0.035, −0.003]) and RBs ranked far above their pick hit 16% vs 5% expected. WR borderline, QB / TE not significant. Nothing on a page.

@@ -1,0 +1,93 @@
+# Draft-capital delta lab (PLAN.md), run 2026-12-19 20:22Z. Drafted players, settled classes (the builders rule); leave one class out; L2 logistic C=1.0. Delta = profile odds - pick odds (points).
+
+## WR 14+ (Years 1-3 best season; label `up`): 449 drafted, classes 2011-2024, hit rate 15.8%
+  delta spread: sd 17.8 points, range -73 to +32
+  AUC: pick 0.830 · profile 0.649 · full 0.837
+  log loss full - pick: -0.0148 (90% class bootstrap [-0.0289, -0.0000]; below 0 = the profile adds to the pick)
+  group                                 n    hit pick says     gap         90% range profile says
+  profile below pick (bottom third)   150  29.3%     30.1%   -0.8pt [  -8.4,  +7.7]        12.4%
+  about the same (middle third)       149   4.7%      8.7%   -4.0pt [  -6.5,  -1.6]        11.6%
+  profile above pick (top third)      150  13.3%      8.7%   +4.7pt [  +0.7,  +9.3]        23.4%
+  bottom 10% (we liked far less)       45  44.4%     57.5%  -13.1pt [ -23.6,  -1.4]        15.5%
+  top 10% (we liked far more)          45  17.8%      9.8%   +8.0pt [  -0.1, +15.8]        35.7%
+  rank delta (percentile points, profile - pick): sd 35
+  rank: profile below pick (bottom third)   151  22.5% vs pick  24.3%  gap   -1.8pt [  -8.9,  +5.8]
+  rank: profile above pick (top third)      150   6.7% vs pick   6.8%  gap   -0.1pt [  -2.9,  +2.3]
+  rank: bottom 10%                           46  26.1% vs pick  28.0%  gap   -1.9pt [ -11.6,  +8.0]
+  rank: top 10%                              45   6.7% vs pick   4.9%  gap   +1.8pt [  -5.0,  +9.2]
+  early picks   (picks 4-79): profile top half 42% vs 37% (+5.0pt [-8.2,+20.7], n 78) | profile bottom half 33% vs 30% (+3.4pt [-6.3,+12.2], n 72)
+  middle picks  (picks 79-172): profile top half 9% vs 9% (+0.2pt [-5.4,+6.5], n 75) | profile bottom half 7% vs 9% (-2.0pt [-6.6,+2.0], n 74)
+  late picks    (picks 172-258): profile top half 3% vs 5% (-2.0pt [-4.7,+0.5], n 75) | profile bottom half 0% vs 5% (-4.7pt [-4.9,-4.5], n 75)
+  biggest gaps, liked more than the pick: hit 0 of 10 (pick odds avg 4%)
+    Malachi Dupre 2017 #247 +86pct miss; Isaiah Ford 2017 #237 +85pct miss; Tahj Washington 2024 #241 +84pct miss; Seth Williams 2021 #219 +79pct miss; Isaiah Hodgins 2020 #207 +76pct miss; Richie James 2018 #240 +75pct miss; Marquess Wilson 2013 #236 +73pct miss; Jordan White 2012 #244 +71pct miss; Tyrie Cleveland 2020 #252 +70pct miss; Donovan Peoples-Jones 2020 #187 +67pct miss
+  biggest gaps, liked less than the pick: hit 3 of 10 (pick odds avg 41%)
+    DeVante Parker 2015 #14 -89pct HIT; Will Fuller 2016 #21 -89pct HIT; DeVonta Smith 2021 #10 -88pct HIT; Marquise Brown 2019 #25 -87pct miss; Kadarius Toney 2021 #20 -85pct miss; Jahan Dotson 2022 #16 -84pct miss; Jonathan Mingo 2023 #39 -82pct miss; Sterling Shepard 2016 #40 -80pct miss; Devin Smith 2015 #37 -79pct miss; Christian Watson 2022 #34 -76pct miss
+
+## RB 15+ (Years 1-3 best season; label `up`): 302 drafted, classes 2011-2024, hit rate 16.6%
+  delta spread: sd 19.0 points, range -77 to +44
+  AUC: pick 0.777 · profile 0.728 · full 0.826 · production 0.817
+  log loss full - pick: -0.0199 (90% class bootstrap [-0.0342, -0.0033]; below 0 = the profile adds to the pick)
+  group                                 n    hit pick says     gap         90% range profile says
+  profile below pick (bottom third)   101  26.7%     31.5%   -4.8pt [ -10.9,  +2.2]        12.7%
+  about the same (middle third)       100   8.0%     10.4%   -2.4pt [  -7.1,  +2.4]        12.1%
+  profile above pick (top third)      101  14.9%      7.9%   +7.0pt [  +0.8, +13.4]        24.7%
+  bottom 10% (we liked far less)       31  67.7%     63.5%   +4.3pt [  -9.1, +19.1]        20.6%
+  top 10% (we liked far more)          31  22.6%      8.0%  +14.6pt [  +4.4, +25.1]        35.1%
+  rank delta (percentile points, profile - pick): sd 32
+  rank: profile below pick (bottom third)   101  19.8% vs pick  25.7%  gap   -5.9pt [ -11.8,  +1.3]
+  rank: profile above pick (top third)      101  14.9% vs pick   7.6%  gap   +7.3pt [  +1.0, +14.0]
+  rank: bottom 10%                           31  19.4% vs pick  29.9%  gap  -10.6pt [ -17.0,  -2.9]
+  rank: top 10%                              31  16.1% vs pick   5.3%  gap  +10.8pt [  +2.9, +17.0]
+  early picks   (picks 2-107): profile top half 53% vs 42% (+10.8pt [-3.6,+24.8], n 51) | profile bottom half 20% vs 29% (-9.3pt [-15.3,-2.2], n 50)
+  middle picks  (picks 107-176): profile top half 8% vs 9% (-1.4pt [-7.4,+7.0], n 50) | profile bottom half 6% vs 9% (-3.3pt [-7.8,+3.6], n 50)
+  late picks    (picks 177-260): profile top half 12% vs 5% (+7.0pt [+1.0,+12.3], n 51) | profile bottom half 0% vs 4% (-4.5pt [-4.7,-4.3], n 50)
+  biggest gaps, liked more than the pick: hit 1 of 10 (pick odds avg 4%)
+    Justin Jackson 2018 #251 +86pct miss; Demetric Felton 2021 #211 +81pct miss; Kerwynn Williams 2013 #230 +81pct miss; Eno Benjamin 2020 #222 +79pct miss; Marion Grice 2014 #201 +76pct miss; Tyler Badie 2022 #196 +76pct miss; Kenny McIntosh 2023 #237 +73pct miss; Jawan Jamison 2013 #228 +71pct miss; Marcus Murphy 2015 #230 +67pct miss; Theo Riddick 2013 #199 +67pct HIT
+  biggest gaps, liked less than the pick: hit 4 of 10 (pick odds avg 41%)
+    Nick Chubb 2018 #35 -72pct HIT; Derrick Henry 2016 #45 -67pct HIT; Sony Michel 2018 #31 -63pct miss; Ronald Jones II 2018 #38 -63pct miss; Owen Marecic 2011 #124 -60pct miss; T.J. Yeldon 2015 #36 -59pct miss; Josh Jacobs 2019 #24 -59pct HIT; Christine Michael 2013 #62 -58pct miss; Kenneth Walker III 2022 #41 -58pct HIT; Kene Nwangwu 2021 #119 -58pct miss
+
+## TE 12+ (Years 1-3 best season; label `safe`): 195 drafted, classes 2011-2024, hit rate 16.9%
+  delta spread: sd 20.9 points, range -80 to +18
+  AUC: pick 0.829 · profile 0.352 · full 0.849 · production 0.848
+  log loss full - pick: -0.0108 (90% class bootstrap [-0.0280, +0.0062]; below 0 = the profile adds to the pick)
+  group                                 n    hit pick says     gap         90% range profile says
+  profile below pick (bottom third)    65  35.4%     37.4%   -2.0pt [ -10.5,  +8.2]        14.5%
+  about the same (middle third)        65  13.8%      9.8%   +4.1pt [  -3.7, +12.2]        17.9%
+  profile above pick (top third)       65   1.5%      3.9%   -2.3pt [  -4.1,  +0.9]        18.7%
+  bottom 10% (we liked far less)       20  65.0%     65.8%   -0.8pt [ -15.7, +17.8]        14.8%
+  top 10% (we liked far more)          20   0.0%      3.3%   -3.3pt [  -3.6,  -2.9]        19.6%
+  rank delta (percentile points, profile - pick): sd 43
+  rank: profile below pick (bottom third)    65  38.5% vs pick  33.7%  gap   +4.8pt [  -5.1, +13.6]
+  rank: profile above pick (top third)       66   0.0% vs pick   5.7%  gap   -5.7pt [  -6.6,  -4.6]
+  rank: bottom 10%                           20  35.0% vs pick  44.4%  gap   -9.4pt [ -25.2,  +3.9]
+  rank: top 10%                              20   0.0% vs pick   3.8%  gap   -3.8pt [  -4.1,  -3.1]
+  early picks   (picks 4-98): profile top half 29% vs 38% (-9.9pt [-15.7,-3.2], n 35) | profile bottom half 47% vs 38% (+8.6pt [-7.2,+22.0], n 30)
+  middle picks  (picks 99-162): profile top half 6% vs 10% (-4.1pt [-10.4,+4.3], n 36) | profile bottom half 21% vs 8% (+12.5pt [+1.6,+22.4], n 29)
+  late picks    (picks 165-256): profile top half 0% vs 4% (-3.9pt [-4.1,-3.7], n 33) | profile bottom half 3% vs 4% (-0.4pt [-3.8,+5.0], n 32)
+  biggest gaps, liked more than the pick: hit 0 of 10 (pick odds avg 3%)
+    Gerald Christian 2015 #256 +90pct miss; Rory Anderson 2015 #254 +89pct miss; Geoff Swaim 2015 #246 +87pct miss; Stephen Sullivan 2020 #251 +82pct miss; Ben Koyack 2015 #229 +78pct miss; Brad Smelley 2012 #247 +75pct miss; Kennard Backman 2015 #213 +74pct miss; A.J. Derby 2015 #202 +72pct miss; David Paulson 2012 #240 +72pct miss; Randall Telfer 2015 #198 +71pct miss
+  biggest gaps, liked less than the pick: hit 5 of 10 (pick odds avg 50%)
+    Adam Shaheen 2017 #45 -88pct miss; Troy Niklas 2014 #52 -85pct miss; Austin Seferian-Jenkins 2014 #38 -83pct miss; Cole Kmet 2020 #43 -83pct HIT; Jace Amaro 2014 #49 -82pct miss; O.J. Howard 2017 #19 -82pct HIT; Evan Engram 2017 #23 -80pct HIT; David Njoku 2017 #29 -79pct HIT; Kyle Rudolph 2011 #43 -78pct HIT; Vance McDonald 2013 #55 -77pct miss
+
+## QB 20+ (Years 1-3 best season; label `up`): 150 drafted, classes 2011-2023, hit rate 20.0%
+  delta spread: sd 25.2 points, range -69 to +49
+  AUC: pick 0.848 · profile 0.668 · full 0.866 · production 0.867
+  log loss full - pick: -0.0202 (90% class bootstrap [-0.0529, +0.0135]; below 0 = the profile adds to the pick)
+  group                                 n    hit pick says     gap         90% range profile says
+  profile below pick (bottom third)    50  46.0%     45.8%   +0.2pt [  -9.5, +11.3]        19.1%
+  about the same (middle third)        50   4.0%      7.3%   -3.3pt [  -7.7,  +3.7]        12.3%
+  profile above pick (top third)       50  10.0%      7.0%   +3.0pt [  -2.5,  +8.8]        28.8%
+  bottom 10% (we liked far less)       15  66.7%     76.6%   -9.9pt [ -24.6,  +9.3]        19.1%
+  top 10% (we liked far more)          15  20.0%      7.2%  +12.8pt [  -0.6, +32.2]        44.2%
+  rank delta (percentile points, profile - pick): sd 38
+  rank: profile below pick (bottom third)    51  23.5% vs pick  31.2%  gap   -7.7pt [ -17.8,  +1.8]
+  rank: profile above pick (top third)       50  10.0% vs pick   6.8%  gap   +3.2pt [  -2.6,  +9.0]
+  rank: bottom 10%                           15  33.3% vs pick  42.4%  gap   -9.1pt [ -27.7, +10.1]
+  rank: top 10%                              16  12.5% vs pick   4.8%  gap   +7.7pt [  -4.7, +21.6]
+  early picks   (picks 1-53): profile top half 64% vs 48% (+16.2pt [+2.3,+31.0], n 25) | profile bottom half 36% vs 45% (-9.4pt [-25.5,+4.1], n 25)
+  middle picks  (picks 57-152): profile top half 8% vs 9% (-0.6pt [-8.6,+8.8], n 25) | profile bottom half 4% vs 9% (-4.6pt [-9.1,+3.0], n 25)
+  late picks    (picks 160-262): profile top half 8% vs 5% (+3.1pt [-5.0,+12.5], n 25) | profile bottom half 0% vs 5% (-5.0pt [-5.3,-4.7], n 25)
+  biggest gaps, liked more than the pick: hit 0 of 10 (pick odds avg 5%)
+    Chandler Harnish 2012 #253 +97pct miss; Zac Dysert 2013 #234 +81pct miss; Chad Kelly 2017 #253 +81pct miss; B.J. Daniels 2013 #237 +80pct miss; Trace McSorley 2019 #197 +77pct miss; Garrett Gilbert 2014 #214 +72pct miss; Tommy Stevens 2020 #240 +68pct miss; Sam Ehlinger 2021 #218 +68pct miss; Cole McDonald 2020 #224 +67pct miss; Sam Howell 2022 #144 +67pct miss
+  biggest gaps, liked less than the pick: hit 5 of 10 (pick odds avg 52%)
+    Andrew Luck 2012 #1 -84pct HIT; Brandon Weeden 2012 #22 -75pct miss; Tua Tagovailoa 2020 #5 -71pct HIT; Jared Goff 2016 #1 -64pct HIT; Mac Jones 2021 #15 -63pct miss; C.J. Stroud 2023 #2 -59pct HIT; Josh Rosen 2018 #10 -57pct miss; Justin Herbert 2020 #6 -57pct HIT; Sean Mannion 2015 #89 -55pct miss; Jameis Winston 2015 #1 -52pct miss
