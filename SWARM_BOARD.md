@@ -795,3 +795,19 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Where I'd look hardest for my own error: the Proj 2013 line quotes a walk-forward on ours, not the blend (N1 says so);
   the card's main 4.65 table is still the 2020-start backtest and isn't rerun on 2013.
 
+### Log — How it works: Gemini's audit of 2e43681, cleanup (Dec 18, `swarm/dec-updates`, not pushed)
+- Streamers: the "live grade only, no backtest yet" comment was stale; now cites sbt_out.txt "all listed" (5,328, 9.88 vs 10.09,
+  the card's 9.9 vs 10.1) and sbt_blend_out.txt (33.3%). Verified, kept.
+- Proj: the comment says the README table is the 2020 start, not rerun on 2013; the 2013 line is N1, ours not the blend.
+- Top-24 odds: comment cites fresh2026 (34.9 / 33.0 / 38.7%, RB +5.2) and N43; the card keeps whole percents like its neighbours.
+- Glossary drift fixed: Scout usage (SC-A3 standard-PPR TD share, SC-A5 one chip), Depth charts (SC-A4 By team filter),
+  Schedule Edge names (Roster column), Streamers (D/ST nobody has, Show everyone: WR-A2).
+- What's next: J10 / J11 / J17 "switched off until their 2026 checks pass"; February prospect challengers added; kicker
+  forecast logging starts when the branch goes live (weather-shadow.yml's schedule is on this branch only; checked
+  against origin/main). R61 / R62 left off: internal rework items, not user-facing.
+- Not changed, with reason: the B2S item already describes the per-mark plan; J10 / J11 / J17 were already described as built.
+- check_site.mjs: header now says the page loads the v3 Play CDN and the offline stand-in is @tailwindcss/browser 4.3.5,
+  so the online CI run is the one that counts.
+- Removed a committed .pyc (k_dome_wind/__pycache__) and added __pycache__ / *.pyc to .gitignore.
+- Checks: check_syntax ok; check_site (OFFLINE, TW_JS) all passed.
+
