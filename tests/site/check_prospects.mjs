@@ -592,7 +592,7 @@ for (const width of [1280, 390]) {
         pre: tr.querySelector('[data-c="odds"]').textContent.trim(), b2: tr.querySelector('[data-c="b2"]').textContent.trim(), pick: tr.querySelector('[data-c="pick"]').textContent.trim(), res: tr.querySelector('[data-c="res"]').textContent.trim(),
         out: tr.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5 }; }))()`;
     const pick = async v => { await pg.selectOption('#clsf', v); await sleep(200); await ev('(st.more = 99, render(), true)'); await sleep(250); };
-    for (const y of width === 1280 ? [yrs[0], 2019, yrs[yrs.length - 1]] : [2019]) {
+    for (const y of width === 1280 ? [yrs[0], 2024, 2019, yrs[yrs.length - 1]] : [2019]) {
       await pick(String(y)); const rows = await J(look), bad = [];
       const want = Object.entries(FROWS).flatMap(([pos, rs]) => rs.filter(r => r.yr === y && r.st !== 'proj').map(r => ({ pos, r })));
       for (const { pos, r } of want) {
@@ -615,6 +615,12 @@ for (const width of [1280, 390]) {
       ok(`class ${y} (${width}): its ${want.length} drafted rows, each with the file's odds at his pick, tier, best-two, pick and result`, rows.length === want.length && want.length > 20 && !bad.length, `${rows.length} rows; ` + bad.slice(0, 4).join(' | '));
     }
     if (width === 1280) {
+      // (Gemini, Dec 20) an early QB hit reads from his seasons so far; an unfinished Starter chip is amber like a finished one
+      await pick('2024');
+      const early = await J(`(() => { const t = n => { const tr = document.querySelector('#rows > tr[data-open="' + CSS.escape(n) + '|2024"]'); const c = tr && tr.querySelector('[data-c="res"] span'); return c ? { t: c.textContent, amber: /amber/.test(c.className), green: /emerald/.test(c.className) } : null; };
+        return { daniels: t('Jayden Daniels'), odunze: t('Rome Odunze'), legend: !document.getElementById('resNote').hidden, tierOpt: document.querySelector('#tierf option[value="Pending"]').textContent }; })()`);
+      ok('2024: Jayden Daniels reads "Hit (20+) so far" (seasons so far); Rome Odunze\'s "Starter (12+) so far" chip is amber; the Result legend shows; the empty-tier option reads No tier',
+        early.daniels && early.daniels.t === 'Hit (20+) so far' && early.daniels.green && early.odunze && /^Starter \(12\+\) so far$/.test(early.odunze.t) && early.odunze.amber && !early.odunze.green && early.legend && early.tierOpt === 'No tier', JSON.stringify(early));
       // filters and sorts inside a past class
       await pick('2019');
       const pos = await J(`(st.pos = 'WR', render(), [...new Set([...document.querySelectorAll('#rows > tr[data-past] [data-c="pos"]')].map(t => t.textContent.trim()))])`);
@@ -639,6 +645,10 @@ for (const width of [1280, 390]) {
       const inj = await J(`(() => { const r = PM.WR.rows.find(r => r.yr === 2019 && r.st !== 'proj'); r.tier = null; delete B2ROWS.WR[ck(r.n) + '|2019']; PAST = null; st.cls = '2019'; render();
         const tr = document.querySelector('#rows > tr[data-open="' + CSS.escape(r.n) + '|2019"]'); return { tier: tr.querySelector('[data-c="tier"]').textContent.trim(), b2: tr.querySelector('[data-c="b2"]').textContent.trim() }; })()`);
       ok('injected: a past row with no tier and no best-two number shows "No tier" and "—"', inj.tier === 'No tier' && inj.b2 === '—', JSON.stringify(inj));
+      // (Gemini, Dec 20) a past-only sort doesn't follow you back to the board
+      await pick('2019'); await pg.click('th.sortable[data-k="res"]'); await sleep(150);
+      await pick(''); const ks = await J(`({ k: st.k, dir: st.dir, legend: document.getElementById('resNote').hidden, tierOpt: document.querySelector('#tierf option[value="Pending"]').textContent })`);
+      ok('a Result sort in a past class goes back to the odds sort on the board; the legend hides; the empty-tier option reads Pending again', ks.k === 'hit' && ks.dir === -1 && ks.legend && ks.tierOpt === 'Pending', JSON.stringify(ks));
       // back to the board class
       await pick(''); const back = await J(`({ c: document.getElementById('count').textContent, n: document.querySelectorAll('#rows > tr[data-open]:not([data-past])').length, past: document.querySelectorAll('#rows > tr[data-past]').length, res: document.getElementById('thRes').hidden, pre: document.getElementById('thPre').textContent })`);
       ok('back to the board class: its prospects, no past rows, no Result column, Pre-draft odds', /of \d+ prospects/.test(back.c) && back.n > 40 && back.past === 0 && back.res && back.pre === 'Pre-draft odds', JSON.stringify(back));

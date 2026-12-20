@@ -143,6 +143,7 @@
           <tbody id="rows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
         </table>
       </div>
+      <p id="resNote" hidden class="text-[11px] text-slate-600 dark:text-slate-300">Result: Hit or Starter = a season at that mark at any point so far (QB: Years 1–3; 8+ games). PPG = his best two seasons of Years 1–3, averaged. Classes with fewer than three NFL seasons show “so far” or In progress.</p>
       <p id="srcNote" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap a prospect to see past players the model put in the same tier, grouped by how they turned out. Projected picks are the consensus big-board rank (<span id="pdSrc">bigboard.cc</span>), an early estimate that will move before April; real picks replace them after the draft. How far boards miss the real slot hasn't been measured, so the odds before the draft are rougher than a drafted player's.</p>
     </section>
@@ -583,12 +584,13 @@
       return { n: r.n, pos, yr: r.yr, past: true, r, hit: r[hk] == null ? null : r[hk], second: r[sk] == null ? null : r[sk], mtier: r.tier || null,
         tierRank: ti < 0 ? 99 : ti, post: r[hk] == null ? null : r[hk], dcPick: r.pk || null, rd: r.rd || null, dcSrc: r.pk ? 'drafted' : 'undrafted',
         b2: (B2ROWS[pos] || {})[ck(r.n) + '|' + r.yr] ?? null, act: r.b2s == null ? null : r.b2s, fin, lvl,
-        res: fin ? (r.b2s == null ? -1 : r.b2s) : (lvl ? 50 + lvl : -2), typeLbl: pos === 'QB' && r.ty ? r.ty : null, why: `Locked at pick ${r.pk || '—'}` };
+        // (Gemini, Dec 20) Result sorts on the best-two of finished classes; unfinished and missing sort last both ways
+        res: fin && r.b2s != null ? r.b2s : null, typeLbl: pos === 'QB' && r.ty ? r.ty : null, why: `Locked at pick ${r.pk || '—'}` };
     }
     function resCell(p) {
       const P = PM[p.pos], hiM = Math.max(P.head, P.second), w = p.pos === 'TE' ? ['Bust', '', `Hit (${P.head}+)`, `Elite (${hiM}+)`] : ['Bust', `Starter (${P.second}+)`, `Hit (${P.head}+)`];
       const b2 = p.act != null ? ` · ${p.act.toFixed(1)} PPG` : '';
-      if (!p.fin) return p.lvl ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${RES_CLS.hit}" title="Already had a ${p.lvl >= 2 ? (p.lvl === 3 ? Math.max(P.head, P.second) : P.head) : P.second}+ season (8+ games); his class hasn't finished three NFL seasons">${w[p.lvl]} so far</span>`
+      if (!p.fin) return p.lvl ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${p.lvl >= 2 ? RES_CLS.hit : RES_CLS.st}" title="Already had a ${p.lvl >= 2 ? (p.lvl === 3 ? Math.max(P.head, P.second) : P.head) : P.second}+ season (8+ games); his class hasn't finished three NFL seasons">${w[p.lvl]} so far</span>`
         : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${RES_CLS.wait}" title="His class hasn't finished three NFL seasons">In progress</span>`;
       const c = p.lvl >= 2 ? RES_CLS.hit : p.lvl === 1 ? RES_CLS.st : RES_CLS.bust;
       return `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${c}" title="${w[p.lvl]} ${p.pos === 'QB' ? 'in Years 1–3' : 'at any point so far'}; best two seasons in Years 1–3 averaged${p.act != null ? ` ${p.act.toFixed(1)}` : ' —'} PPG">${w[p.lvl]}${b2}</span>`;
@@ -628,7 +630,7 @@
     }
     function render() {
       recompute();
-      { const o = tierSel.querySelector('option[value="Pending"]'); if (o) o.textContent = DRAFT ? 'Undrafted' : 'Pending'; }   // (Dec 14) after the draft, no tier = not drafted
+      { const o = tierSel.querySelector('option[value="Pending"]'); if (o) o.textContent = st.cls ? 'No tier' : DRAFT ? 'Undrafted' : 'Pending'; }   // (Gemini, Dec 20) past classes: as the pills say   // (Dec 14) after the draft, no tier = not drafted
       fillTypes(); syncHead();
       if (st.cls) { renderPast(); return; }
       let rows = D.pros.filter(p => (!st.pos || p.pos === st.pos) && (!st.tier || (st.tier === 'Pending' ? !p.mtier : p.mtier === st.tier)) && (!st.type || (p.pos === 'QB' && p.typeLbl === st.type)) && (!st.q || nn(p.n).includes(st.q)))
@@ -651,7 +653,7 @@
       const past = !!st.cls, pre = document.getElementById('thPre'), post = document.querySelector('th[data-k="post"]');
       pre.textContent = !past && DRAFT ? 'Post-draft odds' : 'Pre-draft odds';
       post.hidden = !past && !!DRAFT;
-      document.getElementById('thRes').hidden = !past;
+      document.getElementById('thRes').hidden = !past; document.getElementById('resNote').hidden = !past;
       document.getElementById('thPick').textContent = past || DRAFT ? 'Draft pick' : 'Proj. pick';
       document.getElementById('rows').dataset.drafted = DRAFT ? '1' : '';
     }
@@ -677,7 +679,9 @@
       clsSel.innerHTML = `<option value="">${SEASON} class (board)</option>` + ys.map(y => `<option value="${y}">${y} class</option>`).join('') + (ys.length ? `<option value="all">All drafted classes (${ys[ys.length - 1]}–${ys[0]})</option>` : '');
       clsSel.value = [...clsSel.options].some(o => o.value === st.cls) ? st.cls : (st.cls = '');
     }
-    clsSel.addEventListener('change', e => { st.cls = e.target.value; st.edit = null; st.frozen = null; st.more = 1; st.open.clear(); render(); });
+    clsSel.addEventListener('change', e => { st.cls = e.target.value; st.edit = null; st.frozen = null; st.more = 1; st.open.clear();
+      if (!st.cls && (st.k === 'res' || st.k === 'post')) { st.k = 'hit'; st.dir = -1; }   // (Gemini, Dec 20) the board has neither field
+      render(); });
     // live update while editing: recompute and patch cells in place (no re-sort, the editor stays mounted)
     function patch() {
       recompute();
@@ -765,7 +769,8 @@
     // (Dec 14, Gemini) nn() on both sides: "treydez" finds Trey'Dez Green. Every filter / sort change starts Show more over.
     document.getElementById('search').addEventListener('input', e => { st.q = nn(e.target.value); st.edit = null; st.frozen = null; st.more = 1; render(); });
     document.querySelectorAll('th.sortable').forEach(th => th.addEventListener('click', () => {
-      const k = th.dataset.k; st.dir = st.k === k ? -st.dir : (k === 'hit' ? -1 : 1); st.k = k; st.edit = null; st.frozen = null; st.more = 1; render();
+      // (Dec 20) odds, best-two and Result start highest first
+      const k = th.dataset.k; st.dir = st.k === k ? -st.dir : (['hit', 'post', 'b2', 'res'].includes(k) ? -1 : 1); st.k = k; st.edit = null; st.frozen = null; st.more = 1; render();
     }));
     render();
     const FILES = { WR: 'wr', RB: 'rb', TE: 'te', QB: 'qb' };
