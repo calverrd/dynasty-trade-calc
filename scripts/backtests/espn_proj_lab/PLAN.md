@@ -4,7 +4,8 @@ Lab on `swarm/proj-lab`. Nothing live changes, and the playoffs pause holds.
 
 ## Step 0: the data (`fetch_espn.py`, run by `proj-espn-lab.yml` in Actions; `test_fetch.py` checks the parser offline)
 
-- Fetch 2017–2026. 2017 errored on Dec 19 and is expected to be reported as missing. Each season's status and row
+- Run 1 (Dec 19): every season answered HTTP 400 to the player filter; the fetch now tries simpler filters, then none (the
+  web probe's request), and names the one used. Fetch 2017–2026. 2017 errored on Dec 19 and is expected to be reported as missing. Each season's status and row
   count goes in `espn_fetch_report.csv`.
 - **Pregame check.** A manual "snapshot" run saves the current season's not-yet-played weeks with the fetch time.
   After those games, the full fetch's numbers for the same weeks are compared with the snapshot.

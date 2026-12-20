@@ -19,11 +19,28 @@ OUT, FIRST, LAST = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]); SNAP = "--sn
 os.makedirs(OUT, exist_ok=True)
 URL = "https://lm-api-reads.fantasy.espn.com/apis/v3/games/ffl/seasons/{y}/segments/0/leaguedefaults/3?view=kona_player_info"
 SLOTS = [0, 2, 4, 6, 17, 16]   # ESPN slot ids: QB, RB, WR, TE, K, D/ST
-FILTER = json.dumps({"players": {"limit": 5000, "filterSlotIds": {"value": SLOTS}}})
+# (Dec 19, run 1: this exact filter got HTTP 400 for every season) filters tried in order; the first that returns players
+# is used and named in the report. The last is no filter at all (ESPN's default page: fewer players, but it answered
+# the Dec 19 web probe for 2018, 2019 and 2024).
+FILTERS = [("slots_owned", {"players": {"filterSlotIds": {"value": SLOTS}, "limit": 2000, "sortPercOwned": {"sortPriority": 1, "sortAsc": False}}}),
+           ("owned", {"players": {"limit": 2000, "sortPercOwned": {"sortPriority": 1, "sortAsc": False}}}),
+           ("none", None)]
 POS = {1: "QB", 2: "RB", 3: "WR", 4: "TE", 5: "K", 16: "DST"}
 
 def get(y):
-    req = urllib.request.Request(URL.format(y=y), headers={"X-Fantasy-Filter": FILTER, "Accept": "application/json", "User-Agent": "Mozilla/5.0"})
+    tried = []
+    for name, flt in FILTERS:
+        status, d = get_one(y, flt)
+        tried.append(f"{name}:{status}")
+        if d is not None and d.get("players"):
+            return f"{status} ({name}; tried {' '.join(tried)})", d
+    return " ".join(tried), None
+
+
+def get_one(y, flt):
+    h = {"Accept": "application/json", "User-Agent": "Mozilla/5.0"}
+    if flt is not None: h["X-Fantasy-Filter"] = json.dumps(flt)
+    req = urllib.request.Request(URL.format(y=y), headers=h)
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=120) as r:
