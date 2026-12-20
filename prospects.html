@@ -54,18 +54,27 @@
       html.nl main > section:nth-of-type(2) thead { display: none; }
       html.nl #rows, html.nl #rows > tr, html.nl #rows > tr > td { display: block; }
       html.nl #rows > :not([hidden]) ~ :not([hidden]) { border-top-width: 0; }
-      html.nl #rows > tr[data-open] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pos name odds" "tier tier pick"; column-gap: 8px; row-gap: 8px; align-items: center; padding: 10px 12px; margin-top: 8px; border: 1px solid #e3e6eb; border-radius: 12px; background: #f6f7f9; }
+      html.nl #rows > tr[data-open] { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "pos name odds" "tier b2 pick"; column-gap: 8px; row-gap: 8px; align-items: center; padding: 10px 12px; margin-top: 8px; border: 1px solid #e3e6eb; border-radius: 12px; background: #f6f7f9; }
       html.nl.dark #rows > tr[data-open] { border-color: #262b33; background: #0f1216; }
       html.nl #rows > tr[data-open] > td { padding: 0 !important; }
-      html.nl #rows > tr[data-open] > td:nth-child(1) { grid-area: name; white-space: normal; min-width: 0; }
-      html.nl #rows > tr[data-open] > td:nth-child(2) { grid-area: pos; }
-      html.nl #rows > tr[data-open] > td:nth-child(3) { grid-area: tier; }
-      html.nl #rows > tr[data-open] > td:nth-child(4) { grid-area: odds; text-align: right; }
-      html.nl #rows > tr[data-open] > td:nth-child(5) { grid-area: pick; text-align: right; }
+      /* (Dec 20) cells by name, not position: the board added Post-draft and Proj best 2 columns, past classes a Result */
+      html.nl #rows > tr[data-open] > td[data-c="name"] { grid-area: name; white-space: normal; min-width: 0; }
+      html.nl #rows > tr[data-open] > td[data-c="pos"] { grid-area: pos; }
+      html.nl #rows > tr[data-open] > td[data-c="tier"] { grid-area: tier; }
+      html.nl #rows > tr[data-open] > td[data-c="odds"] { grid-area: odds; text-align: right; }
+      html.nl #rows > tr[data-open] > td[data-c="pick"] { grid-area: pick; text-align: right; }
+      html.nl #rows > tr[data-open] > td[data-c="b2"] { grid-area: b2; text-align: right; }
+      html.nl #rows > tr[data-open] > td[data-c="post"] { grid-area: post; }
+      html.nl #rows > tr[data-open] > td[data-c="res"] { grid-area: res; }
+      html.nl #rows > tr[data-open]:not([data-past]) > td[data-c="post"], html.nl #rows > tr[data-past] > td[data-c="odds"] { display: none; }
+      html.nl #rows > tr[data-open] > td[data-c="b2"]::before { content: 'Proj best 2 '; font-size: 10px; color: #64748b; }
+      html.nl #rows:not([data-drafted="1"]) > tr[data-open]:not([data-past]) > td[data-c="odds"]::before { content: 'Pre-draft odds (move with the board)'; display: block; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 2px; }
+      html.nl #rows > tr[data-past] > td[data-c="post"]::before { content: 'Post-draft odds (locked at the pick)'; display: block; font-size: 10px; font-weight: 700; color: #64748b; margin-bottom: 2px; }
       html.nl #rows td[data-c="tier"] > div { display: none; }
       /* (Dec 14) phones: the odds bar gets its own full-width row in the card */
-      html.nl #rows > tr[data-open] { grid-template-areas: "pos name name" "odds odds odds" "tier tier pick"; }
-      html.nl #rows > tr[data-open] > td:nth-child(4) { text-align: left; }
+      html.nl #rows > tr[data-open] { grid-template-areas: "pos name name" "odds odds odds" "tier b2 pick"; }
+      html.nl #rows > tr[data-past] { grid-template-areas: "pos name name" "post post post" "tier b2 pick" "res res res"; }
+      html.nl #rows > tr[data-open] > td[data-c="odds"] { text-align: left; }
       html.nl #rows .pr-esbwrap { width: 100%; }
       html.nl #rows .pk-edit { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; margin: 0; border: 1px solid #d6dbe3; border-radius: 12px; background: #fff; text-decoration: none; }
       html.nl.dark #rows .pk-edit { border-color: #2e3540; background: #111418; }
@@ -110,6 +119,7 @@
           <button type="button" class="pos-btn px-3 py-1.5 border-l border-slate-300 dark:border-slate-700" data-pos="WR" aria-pressed="false">WR</button>
           <button type="button" class="pos-btn px-3 py-1.5 border-l border-slate-300 dark:border-slate-700" data-pos="TE" aria-pressed="false">TE</button>
         </div>
+        <select id="clsf" aria-label="Draft class" class="px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option value="">Upcoming class</option></select>
         <select id="tierf" aria-label="Model tier" class="px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option value="">All tiers</option></select>
         <select id="typef" aria-label="QB type" class="px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"><option value="">All QB types</option></select>
         <input id="search" type="search" placeholder="Search prospect…" class="px-3 py-2 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 w-full sm:w-56" />
@@ -123,8 +133,11 @@
               <th class="sortable text-left py-2 pr-2" data-k="n">Prospect</th>
               <th class="sortable text-left py-2 px-2" data-k="pos">Pos</th>
               <th class="sortable text-left py-2 px-2" data-k="tierRank">Model tier</th>
-              <th class="sortable text-left py-2 pl-2" data-k="hit" title="The share of outcomes at each mark: Hit (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ PPG), Starter only (WR / RB 12+, QB 16+; TE: dark green is 17+), Bust. Sorts by the hit odds">Model odds</th>
-              <th class="sortable text-right py-2 px-2 whitespace-nowrap" data-k="dcPick" title="Estimate before the draft: the consensus big-board rank, which shifts a lot between now and April. Real NFL picks replace it automatically after the draft. Sorts earliest first.">Proj. pick</th>
+              <th class="sortable text-left py-2 pl-2" data-k="hit" id="thPre" title="Pre-draft: the model's odds at his big-board slot, which move with the board until the draft. The share of outcomes at each mark: Hit (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ PPG), Starter only (WR / RB 12+, QB 16+; TE: dark green is 17+), Bust. Sorts by the hit odds">Pre-draft odds</th>
+              <th class="sortable text-left py-2 px-2 whitespace-nowrap" data-k="post" title="Post-draft: the model's odds at his real NFL pick. They lock at the draft and don't change after. Sorts by the hit odds">Post-draft odds</th>
+              <th class="sortable text-right py-2 px-2 whitespace-nowrap" data-k="b2" title="Projected best two seasons in Years 1–3, averaged (PPR PPG; TE +0.5 per catch). How well it did is under Tier track records">Proj best 2</th>
+              <th class="sortable text-right py-2 px-2 whitespace-nowrap" data-k="dcPick" id="thPick" title="Estimate before the draft: the consensus big-board rank, which shifts a lot between now and April. Real NFL picks replace it automatically after the draft. Sorts earliest first.">Proj. pick</th>
+              <th class="sortable text-left py-2 px-2 whitespace-nowrap" data-k="res" id="thRes" hidden title="What happened, the same event the odds predict: a Hit season (WR 14+, RB 15+, TE 12+ at 1.5 TEP, QB 20+ PPG) or a Starter season (WR / RB 12+, QB 16+; TE Elite is 17+), at any point so far (QB: Years 1–3; 8+ games). Then his best two seasons in Years 1–3 averaged (PPR PPG). Classes with fewer than three NFL seasons are still in progress. Sorts by his best-two average">Result</th>
             </tr>
           </thead>
           <tbody id="rows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
@@ -315,6 +328,7 @@
       if (!d || !d.pos) return;
       B2 = d.pos;
       Object.entries(d.pos).forEach(([pos, v]) => { const m = B2ROWS[pos] = {}; (v.rows || []).forEach(([n, yr, pb]) => { m[ck(n) + '|' + yr] = pb; }); });
+      PAST = null;   // past rows pick up the best-two numbers on the next render
       try { render(); } catch (e) { /* not ready yet: the first render picks it up */ }
     }).catch(() => {});
     function b2Calc(pos, r, pick, wrRank) {
@@ -431,7 +445,7 @@
     }
 
     // prospect list
-    const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set(), more: 1, mk: {}, b2pos: 'WR' };
+    const st = { pos: '', type: '', tier: '', q: '', k: 'hit', dir: -1, open: new Set(), more: 1, mk: {}, b2pos: 'WR', cls: '' };
     const NLON = () => document.documentElement.classList.contains('nl'), PHONE = () => window.innerWidth < 640;
     function inHub() { try { return window.self !== window.top; } catch (e) { return true; } }
     window.addEventListener('storage', e => { if (e.key === 'dtc_look') setTimeout(render); });   // (Dec 8) the card button follows a look switch
@@ -543,16 +557,68 @@
       // phones: the odds column sits off-screen until you scroll sideways, so the headline odds repeat under the tier pill
       tier: p => (PM[p.pos] ? tierPill(p.mtier, p.dcSrc === 'undrafted' ? 'Undrafted' : 'Pending') + (p.hit != null ? `<div class="sm:hidden text-[10px] font-bold tabular-nums mt-0.5 ${oddsCls(p.hit)}">${Math.floor(p.hit)}% <span class="font-normal text-slate-500 dark:text-slate-400">${PM[p.pos].head}+</span></div>` : '') : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
       odds: p => { const P = PM[p.pos]; if (p.hit == null || !P) return `<span class="text-slate-500 dark:text-slate-400 text-[11px]">${p.dcSrc === 'undrafted' ? 'Not drafted' : p.dcSrc === 'out' || !p.dcPick ? 'No odds until ranked' : '—'}</span>`;
-        return `${oddsBar(p, P)}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}${p.b2 != null ? `<div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap" title="Projected best two seasons, Years 1–3 (PPR PPG${p.pos === 'TE' ? ', TE +0.5 per catch' : ''}): how well it did is under Tier track records">Proj best 2 yrs <b class="tabular-nums text-slate-700 dark:text-slate-200">${p.b2.toFixed(1)}</b> PPG</div>` : ''}`; },
-      pick: p => pickCell(p)
+        return `${oddsBar(p, P)}${p.calc ? ' <span class="text-[9px] font-extrabold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300" title="Recalculated here with the model formula">CALC</span>' : ''}`; },
+      pick: p => pickCell(p),
+      // (Dec 20, owner: the prospect page mockup) the odds at his real pick, which lock at the draft; and his projected
+      // best two seasons in their own column (they used to sit under the odds bar)
+      post: p => (p.past ? C.odds(p) : '<span class="text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap" title="The odds lock at his real NFL pick on draft night">Locks at the draft</span>'),
+      b2: p => (p.b2 != null ? `<span class="tabular-nums font-semibold">${p.b2.toFixed(1)}</span> <span class="text-[10px] text-slate-500 dark:text-slate-400">PPG</span>` : '<span class="text-slate-500 dark:text-slate-400">—</span>'),
+      res: p => resCell(p)
     };
+    // ---- (Dec 20, owner: "filter by draft year so it's not just 2027") past classes, read straight from the model
+    // files: each drafted player's odds at his real pick (the file's own, as the tier track records use), his projected
+    // best two seasons (predraft-b2s.json) and what happened. Pre-draft odds weren't saved before the 2027 class: the
+    // weekly snapshots (scripts/predraft/snapshot_predraft.py, N155) start Dec 20, 2026.
+    const RES_CLS = { hit: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', st: 'bg-amber-400/20 text-amber-800 dark:text-amber-300', bust: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', wait: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
+    // the file's own outcome fields: TE's headline (12+) is "safe" and its second (17+) "up"; the others the reverse
+    const OUTF = pos => (pos === 'TE' ? ['safe', 'up'] : ['up', 'safe']);
+    function pastOf(pos, r) {
+      const P = PM[pos], [hk, sk] = HEADKEY(pos), [hf, sf] = OUTF(pos);
+      const fin = r.yr <= P.lcs - 2 || (pos === 'QB' && r.up != null);   // finished three NFL seasons: as P.hist counts them
+      // finished: the file's outcome fields. Unfinished: his seasons so far at the two marks (sc6, 8+ games), as the tier
+      // track records count early hits (hitsOf); the QB file leaves its outcome fields empty until a class finishes
+      const h = fin ? null : hitsOf(P, r);
+      const lvl = fin ? (r[hf] === 1 ? (pos === 'TE' && r[sf] === 1 ? 3 : 2) : (pos !== 'TE' && r[sf] === 1 ? 1 : 0)) : (pos === 'TE' ? (h ? h + 1 : 0) : h);
+      const ti = r.tier && P ? P.tiers.findIndex(t => t.name === r.tier) : -1;
+      return { n: r.n, pos, yr: r.yr, past: true, r, hit: r[hk] == null ? null : r[hk], second: r[sk] == null ? null : r[sk], mtier: r.tier || null,
+        tierRank: ti < 0 ? 99 : ti, post: r[hk] == null ? null : r[hk], dcPick: r.pk || null, rd: r.rd || null, dcSrc: r.pk ? 'drafted' : 'undrafted',
+        b2: (B2ROWS[pos] || {})[ck(r.n) + '|' + r.yr] ?? null, act: r.b2s == null ? null : r.b2s, fin, lvl,
+        res: fin ? (r.b2s == null ? -1 : r.b2s) : (lvl ? 50 + lvl : -2), typeLbl: pos === 'QB' && r.ty ? r.ty : null, why: `Locked at pick ${r.pk || '—'}` };
+    }
+    function resCell(p) {
+      const P = PM[p.pos], hiM = Math.max(P.head, P.second), w = p.pos === 'TE' ? ['Bust', '', `Hit (${P.head}+)`, `Elite (${hiM}+)`] : ['Bust', `Starter (${P.second}+)`, `Hit (${P.head}+)`];
+      const b2 = p.act != null ? ` · ${p.act.toFixed(1)} PPG` : '';
+      if (!p.fin) return p.lvl ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${RES_CLS.hit}" title="Already had a ${p.lvl >= 2 ? (p.lvl === 3 ? Math.max(P.head, P.second) : P.head) : P.second}+ season (8+ games); his class hasn't finished three NFL seasons">${w[p.lvl]} so far</span>`
+        : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${RES_CLS.wait}" title="His class hasn't finished three NFL seasons">In progress</span>`;
+      const c = p.lvl >= 2 ? RES_CLS.hit : p.lvl === 1 ? RES_CLS.st : RES_CLS.bust;
+      return `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${c}" title="${w[p.lvl]} ${p.pos === 'QB' ? 'in Years 1–3' : 'at any point so far'}; best two seasons in Years 1–3 averaged${p.act != null ? ` ${p.act.toFixed(1)}` : ' —'} PPG">${w[p.lvl]}${b2}</span>`;
+    }
+    const pastPick = p => (p.dcPick ? `<div class="font-semibold tabular-nums whitespace-nowrap">#${p.dcPick}</div><div class="text-[10px] text-slate-500 dark:text-slate-400 whitespace-nowrap">Rd ${p.rd || '—'} · ${p.yr}</div>` : '<div class="text-[10px] text-slate-500 dark:text-slate-400">Undrafted</div>');
+    let PAST = null;   // cls -> rows, built once the model files and best-two file are in
+    function pastList() {
+      if (!PAST) { PAST = []; ORDER.forEach(pos => { const P = PM[pos]; if (P) P.rows.forEach(r => { if (r.yr < SEASON && r.st !== 'proj') PAST.push(pastOf(pos, r)); }); }); }
+      return PAST.filter(p => st.cls === 'all' || p.yr === +st.cls);
+    }
+    function pastRowHtml(p) {
+      return `<tr data-open="${esc(p.n)}|${p.yr}" data-past="1">
+        <td class="py-2 pr-2 font-semibold whitespace-nowrap" data-c="name">${esc(p.n)}${p.typeLbl ? `<div class="text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc(p.typeLbl)}</div>` : ''}<div class="text-[10px] font-normal text-slate-500 dark:text-slate-400">${p.yr} class</div></td>
+        <td class="py-2 px-2" data-c="pos">${posTag(p.pos)}</td>
+        <td class="py-2 px-2 whitespace-nowrap" data-c="tier">${tierPill(p.mtier, 'No tier')}</td>
+        <td class="py-2 pl-2" data-c="odds"><span class="text-slate-500 dark:text-slate-400 text-[11px] whitespace-nowrap" title="Pre-draft odds have been saved weekly since Dec 20, 2026 (the 2027 class on)">Not saved for ${p.yr}</span></td>
+        <td class="py-2 px-2" data-c="post" title="${esc(p.why)}">${C.post(p)}</td>
+        <td class="py-2 px-2 text-right whitespace-nowrap" data-c="b2">${C.b2(p)}</td>
+        <td class="py-2 px-2 text-right" data-c="pick">${pastPick(p)}</td>
+        <td class="py-2 px-2" data-c="res">${resCell(p)}</td></tr>`;
+    }
     const byName = n => D.pros.find(p => p.n === n);
     function rowHtml(p) {
       return `<tr class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/40" data-open="${esc(p.n)}">
-        <td class="py-2 pr-2 font-semibold whitespace-nowrap"><span class="text-slate-500 dark:text-slate-400 mr-1">${st.open.has(p.n) ? '▾' : '▸'}</span>${esc(p.n)}${p.pos === 'QB' && p.typeLbl ? `<div class="text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc(p.typeLbl)}</div>` : ''}</td>
-        <td class="py-2 px-2">${posTag(p.pos)}</td>
+        <td class="py-2 pr-2 font-semibold whitespace-nowrap" data-c="name"><span class="text-slate-500 dark:text-slate-400 mr-1">${st.open.has(p.n) ? '▾' : '▸'}</span>${esc(p.n)}${p.pos === 'QB' && p.typeLbl ? `<div class="text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc(p.typeLbl)}</div>` : ''}</td>
+        <td class="py-2 px-2" data-c="pos">${posTag(p.pos)}</td>
         <td class="py-2 px-2 whitespace-nowrap" data-c="tier">${C.tier(p)}</td>
         <td class="py-2 pl-2" data-c="odds" title="${esc(p.why || '')}">${C.odds(p)}</td>
+        ${DRAFT ? '' : `<td class="py-2 px-2" data-c="post">${C.post(p)}</td>`}
+        <td class="py-2 px-2 text-right whitespace-nowrap" data-c="b2">${C.b2(p)}</td>
         <td class="py-2 px-2 text-right" data-c="pick">${C.pick(p)}</td></tr>${st.edit === p.n ? editorRow(p) : ''}${st.open.has(p.n) ? detail(p) : ''}`;
     }
     function syncResetAll() {
@@ -563,7 +629,8 @@
     function render() {
       recompute();
       { const o = tierSel.querySelector('option[value="Pending"]'); if (o) o.textContent = DRAFT ? 'Undrafted' : 'Pending'; }   // (Dec 14) after the draft, no tier = not drafted
-      fillTypes();
+      fillTypes(); syncHead();
+      if (st.cls) { renderPast(); return; }
       let rows = D.pros.filter(p => (!st.pos || p.pos === st.pos) && (!st.tier || (st.tier === 'Pending' ? !p.mtier : p.mtier === st.tier)) && (!st.type || (p.pos === 'QB' && p.typeLbl === st.type)) && (!st.q || nn(p.n).includes(st.q)))
         .sort((a, b) => {
           const va = a[st.k], vb = b[st.k];
@@ -578,6 +645,39 @@
       document.getElementById('rows').innerHTML = rows.map(rowHtml).join('');
       syncResetAll(); renderTop(); renderB2Grade(); prNl(all);
     }
+    // the header follows the view: an upcoming class before the draft has both odds columns (post-draft reads "Locks at
+    // the draft"); after its draft the one odds column is the locked one; a past class adds what happened
+    function syncHead() {
+      const past = !!st.cls, pre = document.getElementById('thPre'), post = document.querySelector('th[data-k="post"]');
+      pre.textContent = !past && DRAFT ? 'Post-draft odds' : 'Pre-draft odds';
+      post.hidden = !past && !!DRAFT;
+      document.getElementById('thRes').hidden = !past;
+      document.getElementById('thPick').textContent = past || DRAFT ? 'Draft pick' : 'Proj. pick';
+      document.getElementById('rows').dataset.drafted = DRAFT ? '1' : '';
+    }
+    function renderPast() {
+      const base = pastList(), cmp = (a, b) => {
+        const k = st.k === 'hit' ? 'post' : st.k, va = a[k], vb = b[k];
+        if (va === vb) return (a.dcPick || 999) - (b.dcPick || 999) || a.n.localeCompare(b.n);
+        if (va == null) return 1; if (vb == null) return -1;
+        return (typeof va === 'number' ? va - vb : String(va).localeCompare(String(vb))) * st.dir;
+      };
+      let rows = base.filter(p => (!st.pos || p.pos === st.pos) && (!st.tier || (st.tier === 'Pending' ? !p.mtier : p.mtier === st.tier)) && (!st.type || (p.pos === 'QB' && p.typeLbl === st.type)) && (!st.q || nn(p.n).includes(st.q))).sort(cmp);
+      const all = rows.length; if (NLON()) rows = rows.slice(0, (PHONE() ? 25 : 50) * st.more);
+      st.shown = rows.map(p => p.n + '|' + p.yr);
+      document.getElementById('count').textContent = `${rows.length} of ${base.length} drafted players${st.cls === 'all' ? '' : ` in ${st.cls}`}`;
+      document.getElementById('rows').innerHTML = rows.length ? rows.map(pastRowHtml).join('') : '<tr><td colspan="8" class="py-4 text-center text-xs text-slate-500 dark:text-slate-400">No drafted players match.</td></tr>';
+      document.getElementById('resetAll').hidden = true;
+      renderTop(); renderB2Grade(); prNl(all);
+    }
+    const clsSel = document.getElementById('clsf');
+    // filled once the model files are in: every class they hold, newest first, and all finished classes together
+    function fillClasses() {
+      const ys = [...new Set(ORDER.flatMap(pos => (PM[pos] ? PM[pos].rows.filter(r => r.yr < SEASON && r.st !== 'proj').map(r => r.yr) : [])))].sort((a, b) => b - a);
+      clsSel.innerHTML = `<option value="">${SEASON} class (board)</option>` + ys.map(y => `<option value="${y}">${y} class</option>`).join('') + (ys.length ? `<option value="all">All drafted classes (${ys[ys.length - 1]}–${ys[0]})</option>` : '');
+      clsSel.value = [...clsSel.options].some(o => o.value === st.cls) ? st.cls : (st.cls = '');
+    }
+    clsSel.addEventListener('change', e => { st.cls = e.target.value; st.edit = null; st.frozen = null; st.more = 1; st.open.clear(); render(); });
     // live update while editing: recompute and patch cells in place (no re-sort, the editor stays mounted)
     function patch() {
       recompute();
@@ -657,7 +757,7 @@
       }
       if (e.target.closest('tr[data-editor]')) return;
       const tr = e.target.closest('tr[data-open]');
-      if (!tr || e.target.closest('summary, details')) return;
+      if (!tr || tr.dataset.past || e.target.closest('summary, details')) return;
       const k = tr.dataset.open;
       st.open.has(k) ? st.open.delete(k) : st.open.add(k);
       render();
@@ -687,7 +787,7 @@
       });
       const bd = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.board).find(Boolean);
       if (bd) BOARD_DATE = bd;
-      PM_SETTLED = true;
+      PM_SETTLED = true; PAST = null; fillClasses();
       // (Dec 9 Prospects audit PD-02) the board's source comes from the model file, like its date
       const srcTxt = ['WR', 'RB', 'TE', 'QB'].map(x => PM[x] && PM[x].d.current && PM[x].d.current.source).find(Boolean), srcEl = document.getElementById('pdSrc');
       if (srcTxt && srcEl) srcEl.textContent = String(srcTxt).split(/[\s,;]/)[0];

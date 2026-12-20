@@ -35,6 +35,13 @@
 //      the card's board line finds every board nickname; the hub's and the page's nickname lists match
 //      scripts/predraft/sync_boards.py ALIAS (read by Python from the module itself)
 //  11. the page writes nothing to localStorage but its edits and sub-tab; no page errors on any load
+//  12. past classes and the new columns (Dec 20, owner): the class menu lists every class the model files hold; each
+//      class shows exactly its drafted rows, with the file's own odds at the real pick (bar segments), tier, pick, the
+//      best-two file's number and the Result from the file's outcome fields (TE: 12+ is "safe", 17+ "up"); filters,
+//      search and every sort in a past class; back to the board class restores the list; the upcoming class's Proj
+//      best 2 column = each prospect's best-two number; after its draft the header reads Post-draft and the extra odds
+//      column goes; injected: a past row with no tier and none in the best-two file shows "No tier" / "—"; phones keep
+//      past cards inside the screen
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<tailwind css>] node tests/site/check_prospects.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url'; import { execFileSync } from 'child_process';
 import { buildLeague } from './fixture.mjs';
@@ -568,6 +575,86 @@ for (const width of [1280, 390]) {
     r.n === r.want && r.n > 40 && ['WR', 'RB', 'TE', 'QB'].every(k => r.pos[k] > 0) && !r.bad.length, `${r.n} of ${r.want} rows; ` + r.bad.slice(0, 3).join(' | '));
   if (width === 390) ok('odds bar (390): every bar stays inside its card, nothing scrolls sideways', r.wide === 0 && r.sw <= r.vw, JSON.stringify({ wide: r.wide, sw: r.sw, vw: r.vw }));
   await ctx.close();
+}
+
+// ================================================================ 12. past classes and the new columns (Dec 20)
+{
+  const FILES = { WR: 'wr', RB: 'rb', TE: 'te', QB: 'qb' }, HK = { WR: ['p14', 'p12'] }, OUTF = { TE: ['safe', 'up'] };
+  const FROWS = {}; for (const [pos, f] of Object.entries(FILES)) { const d = disk(`data/predraft-${f}.json`); FROWS[pos] = d.rows.map(a => Object.fromEntries(d.fields.map((k, i) => [k, a[i]]))); }
+  const b2d = disk('data/predraft-b2s.json').pos, yrs = [...new Set(Object.values(FROWS).flatMap(rs => rs.filter(r => r.yr < SEASON && r.st !== 'proj').map(r => r.yr)))].sort((a, b) => b - a);
+  for (const width of [1280, 390]) {
+    const { ctx, pg, ev, J } = await openPage({ width, label: `past classes ${width}` });
+    if (width === 390) await ev(`(document.documentElement.classList.add('nl'), render(), true)`);
+    const opts = await J(`[...document.querySelectorAll('#clsf option')].map(o => o.value)`);
+    if (width === 1280) ok(`class menu: the board class, every class in the files (${yrs.length}: ${yrs[yrs.length - 1]}-${yrs[0]}) and all`, JSON.stringify(opts) === JSON.stringify(['', ...yrs.map(String), 'all']), JSON.stringify(opts));
+    const look = `(() => [...document.querySelectorAll('#rows > tr[data-past]')].map(tr => { const [n, yr] = tr.dataset.open.split('|'); const bar = tr.querySelector('[data-c="post"] .pr-esb');
+      return { n, yr: +yr, pos: tr.querySelector('[data-c="pos"]').textContent.trim(), tier: tr.querySelector('[data-c="tier"]').textContent.trim(), seg: bar ? [...bar.children].map(i => parseFloat(i.style.width)) : null,
+        pre: tr.querySelector('[data-c="odds"]').textContent.trim(), b2: tr.querySelector('[data-c="b2"]').textContent.trim(), pick: tr.querySelector('[data-c="pick"]').textContent.trim(), res: tr.querySelector('[data-c="res"]').textContent.trim(),
+        out: tr.getBoundingClientRect().right > document.documentElement.clientWidth + 0.5 }; }))()`;
+    const pick = async v => { await pg.selectOption('#clsf', v); await sleep(200); await ev('(st.more = 99, render(), true)'); await sleep(250); };
+    for (const y of width === 1280 ? [yrs[0], 2019, yrs[yrs.length - 1]] : [2019]) {
+      await pick(String(y)); const rows = await J(look), bad = [];
+      const want = Object.entries(FROWS).flatMap(([pos, rs]) => rs.filter(r => r.yr === y && r.st !== 'proj').map(r => ({ pos, r })));
+      for (const { pos, r } of want) {
+        const g = rows.find(x => x.n === r.n && x.pos === pos); if (!g) { bad.push(`${r.n}: missing`); continue; }
+        const [hk, sk] = HK[pos] || ['ph', 'p2'], te = pos === 'TE', F = Math.floor, h = r[hk], s2 = r[sk];
+        const seg = h == null ? null : s2 == null ? [F(h), 100 - F(h)] : te ? [F(s2), F(h) - F(s2), 100 - F(h)] : [F(h), F(s2) - F(h), 100 - F(s2)];
+        if (JSON.stringify(g.seg) !== JSON.stringify(seg && seg.filter(v => v > 0))) bad.push(`${r.n}: bar ${JSON.stringify(g.seg)} vs ${JSON.stringify(seg)}`);
+        if (g.tier !== (r.tier || 'No tier')) bad.push(`${r.n}: tier ${g.tier}`);
+        const fb = (b2d[pos].rows || []).find(x => x[0] === r.n && x[1] === r.yr); if (g.b2 !== (fb ? `${fb[2].toFixed(1)} PPG` : '—')) bad.push(`${r.n}: b2 ${g.b2} vs ${fb && fb[2]}`);
+        if (!(r.pk ? g.pick.startsWith(`#${r.pk}`) : g.pick === 'Undrafted')) bad.push(`${r.n}: pick ${g.pick}`);
+        if (!/^Not saved/.test(g.pre)) bad.push(`${r.n}: pre ${g.pre}`);
+        const [hf, sf] = OUTF[pos] || ['up', 'safe'], fin = r.yr <= SEASON - 4 || (pos === 'QB' && r.up != null);   // lcs = SEASON - 2 before the draft
+        const mk = disk(`data/predraft-${FILES[pos]}.json`).marks || [10, 12, 14, 16, 18, 20], hd = disk(`data/predraft-${FILES[pos]}.json`).head || 14, sd = disk(`data/predraft-${FILES[pos]}.json`).second || 12;
+        const sc = r.sc6 || [], hiM = Math.max(hd, sd), loM = Math.min(hd, sd), so = (sc[mk.indexOf(hiM)] || 0) >= 1 ? 2 : (sc[mk.indexOf(loM)] || 0) >= 1 ? 1 : 0;   // seasons so far, as the tier records count them
+        const lvl = fin ? (r[hf] === 1 ? (te && r[sf] === 1 ? 3 : 2) : (!te && r[sf] === 1 ? 1 : 0)) : (te ? (so ? so + 1 : 0) : so);
+        const word = !fin ? (lvl ? 'so far' : 'In progress') : lvl >= 2 ? (lvl === 3 ? 'Elite' : 'Hit') : lvl === 1 ? 'Starter' : 'Bust';
+        if (!g.res.includes(word) || (fin && r.b2s != null && !g.res.includes(r.b2s.toFixed(1)))) bad.push(`${r.n}: result "${g.res}" want ${word} ${r.b2s}`);
+        if (g.out) bad.push(`${r.n}: off screen`);
+      }
+      ok(`class ${y} (${width}): its ${want.length} drafted rows, each with the file's odds at his pick, tier, best-two, pick and result`, rows.length === want.length && want.length > 20 && !bad.length, `${rows.length} rows; ` + bad.slice(0, 4).join(' | '));
+    }
+    if (width === 1280) {
+      // filters and sorts inside a past class
+      await pick('2019');
+      const pos = await J(`(st.pos = 'WR', render(), [...new Set([...document.querySelectorAll('#rows > tr[data-past] [data-c="pos"]')].map(t => t.textContent.trim()))])`);
+      const tier = await J(`(st.pos = '', st.tier = 'Blue Chip', render(), [...new Set([...document.querySelectorAll('#rows > tr[data-past] [data-c="tier"]')].map(t => t.textContent.trim()))])`);
+      await ev(`(st.tier = '', render(), true)`); await pg.fill('#search', 'hockenson'); await sleep(150);
+      const srch = await J(`[...document.querySelectorAll('#rows > tr[data-past]')].map(tr => tr.dataset.open)`); await pg.fill('#search', ''); await sleep(150);
+      ok('past class: position, tier and search filters', JSON.stringify(pos) === '["WR"]' && JSON.stringify(tier) === '["Blue Chip"]' && JSON.stringify(srch) === '["T.J. Hockenson|2019"]', JSON.stringify({ pos, tier, srch }));
+      for (const k of ['n', 'pos', 'tierRank', 'hit', 'b2', 'dcPick', 'res']) {
+        await pg.click(`th.sortable[data-k="${k}"]`); await sleep(150);
+        const o = await J(`(() => { const L = pastList().filter(p => !st.q); const order = [...document.querySelectorAll('#rows > tr[data-past]')].map(tr => tr.dataset.open);
+          const by = Object.fromEntries(L.map(p => [p.n + '|' + p.yr, p])), kk = st.k === 'hit' ? 'post' : st.k; return { dir: st.dir, v: order.map(x => by[x][kk]) }; })()`);
+        const nn = o.v.filter(x => x != null), fn = o.v.findIndex(x => x == null);
+        const sorted = nn.every((x, i) => i === 0 || (typeof x === 'number' ? (x - nn[i - 1]) * o.dir >= 0 : String(x).localeCompare(String(nn[i - 1])) * o.dir >= 0));
+        ok(`past class sort ${k}: in order, empty last`, sorted && (fn < 0 || o.v.slice(fn).every(x => x == null)) && new Set(o.v).size > 1, JSON.stringify(o.v.slice(0, 6)));
+      }
+      await ev(`(st.k = 'hit', st.dir = -1, true)`);
+      // all classes
+      await pick('all'); const nAll = await J(`document.querySelectorAll('#rows > tr[data-past]').length`);
+      const wantAll = Object.values(FROWS).reduce((t, rs) => t + rs.filter(r => r.yr < SEASON && r.st !== 'proj').length, 0);
+      ok(`all drafted classes: ${wantAll} rows`, nAll === wantAll, `${nAll}`);
+      // injected: a row with no tier and no best-two number
+      const inj = await J(`(() => { const r = PM.WR.rows.find(r => r.yr === 2019 && r.st !== 'proj'); r.tier = null; delete B2ROWS.WR[ck(r.n) + '|2019']; PAST = null; st.cls = '2019'; render();
+        const tr = document.querySelector('#rows > tr[data-open="' + CSS.escape(r.n) + '|2019"]'); return { tier: tr.querySelector('[data-c="tier"]').textContent.trim(), b2: tr.querySelector('[data-c="b2"]').textContent.trim() }; })()`);
+      ok('injected: a past row with no tier and no best-two number shows "No tier" and "—"', inj.tier === 'No tier' && inj.b2 === '—', JSON.stringify(inj));
+      // back to the board class
+      await pick(''); const back = await J(`({ c: document.getElementById('count').textContent, n: document.querySelectorAll('#rows > tr[data-open]:not([data-past])').length, past: document.querySelectorAll('#rows > tr[data-past]').length, res: document.getElementById('thRes').hidden, pre: document.getElementById('thPre').textContent })`);
+      ok('back to the board class: its prospects, no past rows, no Result column, Pre-draft odds', /of \d+ prospects/.test(back.c) && back.n > 40 && back.past === 0 && back.res && back.pre === 'Pre-draft odds', JSON.stringify(back));
+      // the upcoming class's Proj best 2 column
+      const b2c = await J(`(() => { const bad = []; let n = 0; document.querySelectorAll('#rows > tr[data-open]:not([data-past])').forEach(tr => { const p = byName(tr.dataset.open); const t = tr.querySelector('[data-c="b2"]').textContent.trim();
+        if (p.b2 != null) n++; if (t !== (p.b2 != null ? p.b2.toFixed(1) + ' PPG' : '—')) bad.push(p.n + ': ' + t); }); return { n, bad }; })()`);
+      ok(`board class: Proj best 2 column = each prospect's best-two number (${b2c.n} with one)`, b2c.n > 30 && !b2c.bad.length, b2c.bad.slice(0, 3).join(' | '));
+      // after the draft: one locked odds column
+      const dr = await J(`(() => { DRAFT = { picks: {} }; render(); const o = { pre: document.getElementById('thPre').textContent, post: document.querySelector('th[data-k="post"]').hidden, cells: document.querySelectorAll('#rows [data-c="post"]').length, pick: document.getElementById('thPick').textContent }; DRAFT = null; render(); return o; })()`);
+      ok('after the draft: the odds header reads Post-draft, the extra odds column and its cells go, the pick header reads Draft pick', dr.pre === 'Post-draft odds' && dr.post && dr.cells === 0 && dr.pick === 'Draft pick', JSON.stringify(dr));
+    } else {
+      const sw = await J(`({ sw: document.documentElement.scrollWidth, vw: window.innerWidth })`);
+      ok('phones: a past class scrolls nothing sideways', sw.sw <= sw.vw, JSON.stringify(sw));
+    }
+    await ctx.close();
+  }
 }
 
 ok('no page errors', !errs.length, errs.slice(0, 4).join(' | '));
