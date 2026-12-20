@@ -45,6 +45,14 @@ use no outcomes, so they're done now; steps 4–7 are January's.
 - **Separate January item (owner's call):** the live WR / RB / TE models train on that "ever" label
   (scripts/predraft/build.py, best season of the whole career). Whether the page's hit should be Years 1–3 is its
   own decision, not part of this challenger.
+- **Owner's decision (Dec 20, with Gemini's review):** WR, RB and TE Hit and Starter move to **Years 1–3** in the
+  January refit, matching QB and Proj best 2. It is staged, not live: during the freeze the live models, tier track
+  records and page labels keep "ever". In January, all of these change together in one commit:
+  - build.py's `up` / `safe` labels;
+  - the three model files;
+  - the tier track records;
+  - the Prospects Result legend.
+  The challenger's secondary metric then becomes that Years 1–3 hit.
 
 ## 4. The search-replay shuffle test (January)
 - Shuffle each WR's EPA among WRs in his class and draft-round band, then rerun every variant from tests 4–6 on the

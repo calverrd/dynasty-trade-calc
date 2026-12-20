@@ -671,7 +671,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     number, class-year audit, frozen form and hashed odds, search-replay shuffle, shortened-label vetoes, class-year
     ablation; the QB-adjusted and TE EPA challengers are dropped. The active-odds amendments are at the end of its
     PLAN.md. **Separate owner decision:** the live WR / RB / TE hit label is "best season ever" (build.py), so older
-    classes have had more seasons to hit; should the page's hit be Years 1–3?
+    classes have had more seasons to hit. **Owner, Dec 20: yes, Years 1–3 for WR / RB / TE in the January refit**
+    (staged; live unchanged during the freeze; labels, models, tier records and the Prospects legend change together).
   - **Game-day active odds for Questionable players (Dec 20, active_odds_lab; pre-registered, smoke-tested only):**
     Stage A is a status × practice model of whether an injured player is active (2019+ nflverse injury reports and
     weekly rosters, scored 2020–2026). Stage B is projection × P(active) for Questionable players vs today's yes/no tag.
