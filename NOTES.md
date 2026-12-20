@@ -644,6 +644,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     factor), from the ESPN usage files the dataset build already reads, added to the WR model: RPS −0.0034, 12 of 13
     classes, both eras, walk-forward too. Explosive plays per target carries the same signal. Through the red-team
     checklist in January; test the class-year factors against a fitted age curve first.
+    **Drift (Dec 20, wr_epa_preview.py):** college EPA per target has climbed since 2022 (class means 0.53–0.56 for
+    2013–2021, 0.63 for 2022, 0.69–0.79 for 2023–2026), so the raw input lifts every recent WR (2024–26 class mean 14+
+    odds 9–10% → 12–16%; Travis Hunter 42% → 72%). The within-season z-scored version keeps class averages flat (9–10%)
+    and still beats today's model (RPS 0.0600 vs 0.0622; 0.0588 raw). January candidate: the z-scored version (or raw with
+    a per-season adjustment); raw EPA is not shippable as is.
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
   - **January near-miss challengers (Dec 20, nearmiss_lab rounds 1–2; second looks, so each must also hold on 2026):**
