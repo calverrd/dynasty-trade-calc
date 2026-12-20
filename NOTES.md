@@ -748,6 +748,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     And the QB-change lab (Dec 19, scripts/backtests/qb_change_lab/): his QB's quality, or next year's QB change, in the
     WR / TE next-year odds, 2000–2024: nothing passes (WR's own-QB quality comes closest, −0.002, range crosses 0; TE's
     QB change hurts, +0.011).
+    Second round the same night (leads_lab README): an athletic composite like the public score (adds nothing to the
+    pick at any position), a bias shift on Sleeper's feed (worse at every position). Weak lead only: WR shares with
+    garbage time removed (−0.0035, 4 of 5, at the edge of the bar): one blend-centred check in January.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

@@ -19,3 +19,18 @@ Where I'd look hardest:
 - The Year 2–3 test uses every checkpoint row (the model's own setup), so rows within a player are correlated; the
   class bootstrap covers that.
 - The expected-pick test can only use drafted players, so it overstates how well a fill would order undrafted ones.
+
+## Second round (Dec 19, later; from a public game model, a public athleticism score and a public open-source engine)
+
+| # | Idea | Run | Result | Verdict |
+|---|---|---|---|---|
+| 6 | Garbage-time-free usage: target and carry shares only on plays with win probability 0.10–0.90 | `garbage_time.py`, live recipe + 4 lagged shares, 2022–2026, k = 4 | WR −0.0035 [−0.0069, −0.0001], 4 of 5; QB / RB / TE and all players flat (+0.0002) | **Weak lead (WR only)**, at the edge of the bar. On the shown number WR is 30% ours, so about −0.001 there. Worth one blend-centred check, not more. |
+| 7 | An athletic composite like the public score (drill percentiles, size included, 0–10) | `athletic_score.py` on each builder's frame, each class held out | The tweet's pattern holds here too: hits are more often 8+ (WR 32% vs 21% of all drafted; RB 30 / 18; TE 36 / 17; QB 33 / 19). But it adds nothing once the pick is known: every position within ±0.011, no range below 0. | No lead. Athletic players get drafted earlier, and the pick already carries it. |
+| 8 | A bias shift on Sleeper's feed before it enters the blend (a public open-source engine's "QB bias shift") | `sleeper_bias.py`, walk-forward 2023–2025 | Sleeper's QBs do run high (actual − Sleeper −0.15 to −2.14 by season), but shifting by the past mean miss makes MAE worse at every position (+0.03 to +0.06) | No lead: a mean shift on skewed weekly scores hurts MAE, and the season-to-season bias isn't stable. |
+
+Also checked: that engine's "missing −2 per interception" vendor bug. On 2,103 QB-weeks of Sleeper's archive, the misses
+barely track projected interceptions (slope −0.44, not −1 or −2), so it doesn't apply to our feed. Its correlated
+simulation (QB–WR +0.33, QB vs the opposing D/ST −0.37) is for player-level sims; our playoff odds simulate team scores,
+whose spread already includes teammates moving together. Its zero-clamped normals: our simulator doesn't clamp.
+The college QB metrics article (TANY/A, EPA, QBR, rushing share, pressure-to-sack) is graded on draft slot, not NFL
+results; QB lab (Dec 14) already tried rushing share, passing efficiency and sack rate, and none passed.
