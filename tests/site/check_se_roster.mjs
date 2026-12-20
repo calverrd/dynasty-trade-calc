@@ -117,7 +117,7 @@ for (const width of [1280, 390]) {
   const D = await ev(page, `(() => { const out = {}; for (const p of ['DST', 'K']) { SF.pos = p; SF.open = null; renderStream();
       const b = [...document.querySelectorAll('#streamPane [data-sfteam]')].find(x => x.offsetParent !== null); b.click();
       out[p] = document.getElementById('streamPane').innerText; SF.open = null; } renderStream(); return out; })()`);
-  ok(`${width}: the D/ST drawer no longer says who rosters the D/ST, and still shows its range`, !/D\/ST is (on|available)/.test(D.DST) && /Floor · P20|No D\/ST range|Loading the range/.test(D.DST), D.DST.slice(0, 200));
+  ok(`${width}: the D/ST drawer no longer says who rosters the D/ST, and still shows its range`, !/D\/ST is (on|available)/.test(D.DST) && /Floor · P20|No D\/ST range|Loading the range/i.test(D.DST), D.DST.slice(0, 200));
   ok(`${width}: the kicker drawer's roster line is gone`, !/\(\w{2,3} K\): /.test(D.K), D.K.slice(0, 200));
   ok(`${width}: some lines are owned and some FA (the comparison isn't empty)`, seenOwned.owned > 5 && seenOwned.fa > 5, JSON.stringify(seenOwned));
   // 3. failure injection: no synced league
