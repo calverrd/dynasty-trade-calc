@@ -12521,6 +12521,7 @@
     // (ranges.py, proj.json r_info.kdst.DST; fit on 1999-2025). Standard DEF scoring only; no floor (a D/ST can score
     // below 0). Same look as the Projections drawer.
     const PROJ_SC_DEF = /^(pts_allow|yds_allow|def_|sack|int$|fum_rec|ff$|safe$|blk_kick)/;
+    const dstRangeQ = (c, k) => k.q.map(z => c.pj + Math.sqrt(Math.max(c.pj, 0) + 1) * z);   // (Dec 19) shared with the Range column
     function dstRangeHtml(c, dsc) {
       const d = PROJ.doc || {}, k = d.r_info && d.r_info.kdst && d.r_info.kdst.DST, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
       const badge = `<div class="flex flex-wrap gap-1.5 text-[10px] ${MUTED}"><span class="px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540]">Built ${esc(projStamp(d.built) || '—')}</span></div>`;
@@ -12529,34 +12530,51 @@
       if (!c || c.pj == null) return msg('No projected game in this window, so there\'s no range.');
       if (!k || !Array.isArray(k.q)) { if (!PROJ.doc) projLoad(); return msg(PROJ.doc ? 'No D/ST range in this week\'s build.' : 'Loading the range…'); }
       if (!projScSame(dsc && dsc.sc, DEF_STD_SC, PROJ_SC_DEF)) return msg('D/ST ranges are built in standard DEF scoring; this league scores D/STs differently, so they\'re hidden here.');
-      const v = c.pj, q = k.q.map(z => v + Math.sqrt(Math.max(v, 0) + 1) * z);
+      const v = c.pj, q = dstRangeQ(c, k);
       const tile = (lab, x, cap) => `<div class="rounded-md bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] px-2 py-1 text-center"><div class="text-[10px] font-bold uppercase tracking-wider ${MUTED}">${lab}</div><div class="text-sm font-extrabold tabular-nums">${f1(x)}</div><div class="text-[10px] ${MUTED}">${cap}</div></div>`;
       return box(`<div class="text-[11px] font-bold">Week ${esc(c.w)} ${c.away ? '@' : 'vs'} ${esc(c.opp)}</div>
         <div class="grid grid-cols-3 gap-1.5">${tile('Floor · P20', q[0], '1 in 5 games below')}${tile('Median · P50', q[1], 'the middle game')}${tile('Ceiling · P80', q[2], '1 in 5 games above')}</div>
         <div class="text-[11px] ${MUTED}">Proj ${f1(v)} is the average game${q[1] < v ? ', so it sits above the median: a few big games pull the average up' : ''}. Standard DEF scoring; scaled band from ${esc((k.seasons || []).join('–'))} (${esc(k.rows)} team-games).</div>`);
     }
-    function projRangeHtml(r, sc, ksc, isKP) {
+    // (Dec 19) the range lookup, shared by the drawer and the Range column: { q: [P20, P50, P80], method } or { msg }
+    function projRangeQ(r, sc, ksc, isKP) {
       const d = PROJ.doc || {}, info = d.r_info || {}, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
-      const badge = `<div class="flex flex-wrap gap-1.5 text-[10px] ${MUTED}"><span class="px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540]">Built ${esc(projStamp(d.built) || '—')}</span><span class="px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540]">${d.wx && d.wx.built ? `Weather ${d.wx.applied ? 'applied' : 'checked, not applied'} ${esc(projStamp(d.wx.built))}` : 'No weather adjustment'}</span></div>`;
-      const box = inner => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] p-2 space-y-1.5">${inner}${badge}</div>`;
-      const msg = t => box(`<div class="text-[11px] ${MUTED}">${t}</div>`);
-      if (/^(Out|IR|Sus|PUP)/i.test(r.inj || '')) return msg(`${esc(r.nm)} is ruled out (${esc(r.inj)}), so there's no range.`);
-      let q, method;
+      if (/^(Out|IR|Sus|PUP)/i.test(r.inj || '')) return { msg: `${esc(r.nm)} is ruled out (${esc(r.inj)}), so there's no range.` };
+      let q, method, scaled = null;
       if (isKP) {
         const k = info.kdst && info.kdst.K;
-        if (!k || !Array.isArray(k.q)) return msg('No kicker range in this week\'s build.');
-        if (!projScSame(ksc && ksc.sc, K_STD_SC, PROJ_SC_K)) return msg('Kicker ranges are built in standard kicker scoring; this league scores kickers differently, so they\'re hidden here.');
+        if (!k || !Array.isArray(k.q)) return { msg: 'No kicker range in this week\'s build.' };
+        if (!projScSame(ksc && ksc.sc, K_STD_SC, PROJ_SC_K)) return { msg: 'Kicker ranges are built in standard kicker scoring; this league scores kickers differently, so they\'re hidden here.' };
         q = k.q.map(x => Math.max(0, r.v * x)); method = 'flat band: Proj × the spread of past kicker weeks';
       } else {
         const rr = d.r && d.r[String(r.sid)];
-        if (!rr) return msg(d.r ? 'No range: he isn\'t in this run of our model (no game in the last four weeks on file, or no ID match), so Proj is Sleeper\'s number alone.' : 'No ranges in this week\'s build.');
-        if (!projScSame(sc, STATS_STD_SC, PROJ_SC_OFF, projScSkip(r.pos))) return msg(r.pos === 'QB' ? 'QB ranges are built in full PPR with 4-point passing TDs and −2 interceptions; this league scores passing differently, so they\'re hidden here.' : 'Ranges are built in full PPR; this league scores rushing or receiving differently, so they\'re hidden here.');
+        if (!rr) return { msg: d.r ? 'No range: he isn\'t in this run of our model (no game in the last four weeks on file, or no ID match), so Proj is Sleeper\'s number alone.' : 'No ranges in this week\'s build.' };
         q = rr.slice(0, 3); method = (info.method || {})[r.pos] === 'flat' ? 'flat band: Proj × the spread of past weeks at his position' : 'quantile model around Proj (usage, scoring spread, Vegas lines)';
-        if (Math.abs(r.v - rr[3]) >= 0.5) method += `; built around ${f1(rr[3])}, and Proj has moved to ${f1(r.v)} since (Sleeper's number changed)`;
+        // (Dec 19, owner: ranges were hidden in every league that isn't exactly full PPR) other scoring: the full-PPR
+        // range × this league's Proj / his full-PPR Proj. Checked on 2023-2025 (scripts/backtests/range_scoring_lab):
+        // half PPR and PPR + 6-point pass TDs + yardage bonuses + TE premium stay within 3 points of 20% / 20%; standard
+        // scoring runs a little low (24-27% of weeks under the floor for RB / WR / TE). NUMBERS N153.
+        if (!projScSame(sc, STATS_STD_SC, PROJ_SC_OFF, projScSkip(r.pos))) {
+          const ppr = projOf(r.sid, STATS_STD_SC), vp = ppr ? ppr.v : null;
+          if (!(vp >= PROJ_RNG_MINV) || !(r.v > 0)) return { msg: 'Ranges are built in full PPR, and his full-PPR projection is too small to scale to this league\'s scoring.' };
+          const k = r.v / vp; q = q.map(x => x * k); scaled = k;
+          method += `; scaled to this league's scoring: his full-PPR range × ${f1(r.v)} / ${f1(vp)}`;
+        }
+        if (Math.abs((scaled ? projOf(r.sid, STATS_STD_SC).v : r.v) - rr[3]) >= 0.5) method += `; built around ${f1(rr[3])}, and Proj has moved to ${f1(scaled ? projOf(r.sid, STATS_STD_SC).v : r.v)} in full PPR since (Sleeper's number changed)`;
       }
+      return { q, method, scaled };
+    }
+    const PROJ_RNG_MINV = 0.5;   // hand-set: smallest full-PPR Proj a range is scaled from (NUMBERS N153)
+    function projRangeHtml(r, sc, ksc, isKP) {
+      const d = PROJ.doc || {}, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+      const badge = `<div class="flex flex-wrap gap-1.5 text-[10px] ${MUTED}"><span class="px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540]">Built ${esc(projStamp(d.built) || '—')}</span><span class="px-1.5 py-0.5 rounded border border-[#d6dbe3] dark:border-[#2e3540]">${d.wx && d.wx.built ? `Weather ${d.wx.applied ? 'applied' : 'checked, not applied'} ${esc(projStamp(d.wx.built))}` : 'No weather adjustment'}</span></div>`;
+      const box = inner => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] p-2 space-y-1.5">${inner}${badge}</div>`;
+      const msg = t => box(`<div class="text-[11px] ${MUTED}">${t}</div>`);
+      const R = projRangeQ(r, sc, ksc, isKP); if (R.msg) return msg(R.msg);
+      const { q, method, scaled } = R;
       const tile = (lab, v, cap) => `<div class="rounded-md bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] px-2 py-1 text-center"><div class="text-[10px] font-bold uppercase tracking-wider ${MUTED}">${lab}</div><div class="text-sm font-extrabold tabular-nums">${f1(v)}</div><div class="text-[10px] ${MUTED}">${cap}</div></div>`;
       return box(`<div class="grid grid-cols-3 gap-1.5">${tile('Floor · P20', q[0], '1 in 5 weeks below')}${tile('Median · P50', q[1], 'the middle week')}${tile('Ceiling · P80', q[2], '1 in 5 weeks above')}</div>
-        <div class="text-[11px] ${MUTED}">Proj ${f1(r.v)} is the average week${q[1] < r.v ? ', so it sits above the median: a few big games pull the average up' : ''}. ${isKP ? 'Standard kicker scoring' : 'Full PPR'}; ${esc(method)}.</div>`);
+        <div class="text-[11px] ${MUTED}">Proj ${f1(r.v)} is the average week${q[1] < r.v ? ', so it sits above the median: a few big games pull the average up' : ''}. ${isKP ? 'Standard kicker scoring' : scaled ? 'This league\'s scoring' : 'Full PPR'}; ${esc(method)}.</div>`);
     }
     function renderProj() {
       const pane = document.getElementById('projPane');
@@ -12618,15 +12636,41 @@
       const th = 'px-2 py-1.5 text-left font-bold text-[10px] uppercase tracking-wider';
       // (Dec 18) D/ST rows open Schedule Edge's D/ST drawer; their roster tags show only where the league starts a D/ST
       const drawer = r => (isDP ? dstRangeHtml(r, dsc) : projRangeHtml(r, sc, ksc, isKP)), tagsOn = owners.length > 0 && (!isDP || dsc.startsDef);
+      // (Dec 19, owner) Range column, in the gap between Player and Proj from 768 px: each row's floor (P20) to ceiling
+      // (P80) as a line, the median (P50) as a tick and Proj (the average week) as a diamond, on one scale for the rows
+      // shown, so players compare at a glance. Same numbers and same hide rules as the drawer; a hidden row says why on hover.
+      const rngOf = r => { if (isDP) { const k = (PROJ.doc.r_info || {}).kdst && PROJ.doc.r_info.kdst.DST;
+          if (!k || !Array.isArray(k.q) || r.pj == null) return { msg: 'No D/ST range in this week\'s build.' };
+          if (!projScSame(dsc && dsc.sc, DEF_STD_SC, PROJ_SC_DEF)) return { msg: 'D/ST ranges are built in standard DEF scoring; this league scores D/STs differently, so they\'re hidden here.' };
+          return { q: dstRangeQ(r, k) }; } return projRangeQ(r, sc, ksc, isKP); };
+      const shown = rows.slice(0, PROJ.show), RNG = new Map(shown.map(r => [String(r.sid), rngOf(r)]));
+      const rq = [...RNG.values()].filter(x => x.q), STEP = 5;   // hand-set: gridlines every 5 points (NUMBERS N152)
+      const sLo = rq.length ? Math.min(0, Math.floor(Math.min(...rq.map(x => x.q[0])) / STEP) * STEP) : 0;
+      const sHi = rq.length ? Math.max(sLo + STEP, Math.ceil(Math.max(...rq.map(x => x.q[2]), ...shown.filter(r => RNG.get(String(r.sid)).q).map(r => r.v)) / STEP) * STEP) : STEP;
+      const RW = 200, rx = v => (RW * (v - sLo) / (sHi - sLo)).toFixed(1), ticks = [];
+      for (let t = sLo; t <= sHi + 1e-9; t += STEP * (sHi - sLo > 40 ? 2 : 1)) ticks.push(t);
+      // drawn with currentColor and inline sizes, so it needs no classes beyond the page's own (light / dark follow the text colour)
+      const grid = ticks.map(t => `<line x1="${rx(t)}" x2="${rx(t)}" y1="0" y2="16" stroke="currentColor" stroke-opacity="0.25" stroke-dasharray="1 2" vector-effect="non-scaling-stroke"/>`).join('');
+      const rngCell = r => { const R = RNG.get(String(r.sid)) || {}, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
+        if (!R.q) return `<td class="hidden md:table-cell px-2 py-1"><span class="text-[10px] ${MUTED}" title="${R.msg || ''}">—</span></td>`;
+        const [a, m, b] = R.q, tip = `Floor ${f1(a)} · median ${f1(m)} · ceiling ${f1(b)} (1 in 5 weeks below the floor, 1 in 5 above the ceiling) · ◆ Proj ${f1(r.v)}, the average week${R.scaled ? ' · scaled to this league\'s scoring from his full-PPR range' : ''}`;
+        const ln = (x1, x2, y1, y2, w, o) => `<line x1="${x1}" x2="${x2}" y1="${y1}" y2="${y2}" stroke="currentColor" stroke-opacity="${o}" stroke-width="${w}" vector-effect="non-scaling-stroke"/>`;
+        return `<td class="hidden md:table-cell px-2 py-1" data-projrng="${esc(String(r.sid))}" title="${tip}"><div class="relative h-4" role="img" aria-label="${tip}">
+          <svg viewBox="0 0 ${RW} 16" preserveAspectRatio="none" class="absolute inset-0 w-full h-full overflow-visible">${grid}${ln(rx(a), rx(b), 8, 8, 1.5, 0.55)}${ln(rx(a), rx(a), 4, 12, 1.5, 0.55)}${ln(rx(b), rx(b), 4, 12, 1.5, 0.55)}${ln(rx(m), rx(m), 1, 15, 2.5, 1)}</svg>
+          <span class="absolute top-1/2 leading-none text-blue-700 dark:text-blue-300" style="left:${(100 * rx(r.v) / RW).toFixed(1)}%;transform:translate(-50%,-50%);font-size:10px">◆</span></div></td>`; };
+      const rngHead = `<th class="${th} hidden md:table-cell" style="width:36%;min-width:180px" title="Each player's week: the line runs from his floor (P20) to his ceiling (P80), the bold tick is his median week, the diamond is Proj (his average week). One scale for the rows shown.">
+          <div class="flex items-center justify-between gap-2"><span>Range</span><span class="normal-case font-semibold tracking-normal ${MUTED}">floor ├ median ┃ <span class="text-blue-700 dark:text-blue-300">◆</span> Proj ┤ ceiling</span></div>
+          ${rq.length ? `<div class="relative h-3 mt-0.5 font-normal normal-case tracking-normal tabular-nums ${MUTED}">${ticks.map(t => `<span class="absolute" style="left:${(100 * rx(t) / RW).toFixed(1)}%;transform:translateX(-50%)">${t}</span>`).join('')}</div>` : ''}</th>`;
       const body = rows.slice(0, PROJ.show).map((r, i) => {
         const o = r.own != null && T[r.own] ? T[r.own].n : '';
         return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]">
           <td class="px-2 py-1 tabular-nums whitespace-nowrap ${MUTED}">${projRangeBtn(r)}${no[r.sid]}</td>
           <td class="px-2 py-1 sticky left-0 z-[1] bg-white dark:bg-[#171b21]">${(() => { const p = sid2p.get(String(r.sid)); return p ? `<button type="button" data-player="${p.id}" class="font-semibold text-left hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="font-semibold">${esc(r.nm)}</span>`; })()} <span class="text-[10px] ${MUTED}"><span title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span> · ${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}</span>${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</td>
+          ${rngCell(r)}
           <td class="px-2 py-1 text-right tabular-nums font-extrabold"><span class="inline-block min-w-[2.6rem] px-1.5 py-0.5 rounded-md"${projHeat(r)}>${r.v.toFixed(1)}</span></td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}">${r.sl == null ? '—' : r.sl.toFixed(1)}</td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}"${noOursTip(r)}>${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</td>
-          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (tagsOn ? 'FA' : '')}</td></tr>${PROJ.open.has(String(r.sid)) ? `<tr><td colspan="6" class="px-2 pb-2">${drawer(r)}</td></tr>` : ''}`;
+          <td class="px-2 py-1 truncate max-w-[9rem] ${o ? '' : MUTED}">${o ? esc(o) : (tagsOn ? 'FA' : '')}</td></tr>${PROJ.open.has(String(r.sid)) ? `<tr><td colspan="7" class="px-2 pb-2">${drawer(r)}</td></tr>` : ''}`;
       }).join('');
       const more = rows.length > PROJ.show ? `<button type="button" data-projmore="1" class="mt-2 px-3 py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-semibold cursor-pointer">Show more (${rows.length - PROJ.show} left)</button>` : '';
       const NLp = NLON();
@@ -12647,8 +12691,8 @@
             <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}${tagsOn ? ` · ${o ? esc(o) : 'FA'}` : ''} · Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} / <span${noOursTip(r)}>Ours ${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</span></div></div>
             <span class="shrink-0 flex items-center">${projRangeBtn(r, true)}<span class="min-w-[3rem] px-2 py-1 rounded-lg text-center text-xs font-extrabold tabular-nums"${projHeat(r)}>${r.v.toFixed(1)}</span></span></div>${PROJ.open.has(String(r.sid)) ? `<div class="px-1 pb-2">${drawer(r)}</div>` : ''}`; }).join('') || `<div class="p-4 text-xs ${MUTED}">No players match.</div>`}</div>` : '';
       pane.innerHTML = head + cmpBox + pjSort + pjRows + `<div class="${NLp ? 'pj-tbl ' : ''}overflow-x-auto"><table class="w-full text-xs"><thead><tr>
-          <th class="${th}">#</th>${sortTh('nm', 'Player', th + ' sticky left-0 z-[1] bg-white dark:bg-[#171b21]')}${sortTh('v', 'Proj', th + ' text-right', 'The blend of Sleeper\'s projection and ours')}${sortTh('sl', 'Sleeper', th + ' text-right', 'Sleeper\'s projection in this scoring')}${sortTh('oursSc', 'Ours', th + ' text-right', isDP ? 'Our D/ST projection, in this scoring' : isKP ? 'Our kicker model, in this scoring' : 'Our model alone, in this scoring (league extras like a TE premium follow Sleeper\'s catch projection)')}${owners.length ? sortTh('own', 'Roster', th) : `<th class="${th}">Roster</th>`}
-        </tr></thead><tbody>${body || `<tr><td colspan="6" class="p-4 ${MUTED}">No players match.</td></tr>`}</tbody></table></div>${more}`;
+          <th class="${th}">#</th>${sortTh('nm', 'Player', th + ' sticky left-0 z-[1] bg-white dark:bg-[#171b21]')}${rngHead}${sortTh('v', 'Proj', th + ' text-right', 'The blend of Sleeper\'s projection and ours')}${sortTh('sl', 'Sleeper', th + ' text-right', 'Sleeper\'s projection in this scoring')}${sortTh('oursSc', 'Ours', th + ' text-right', isDP ? 'Our D/ST projection, in this scoring' : isKP ? 'Our kicker model, in this scoring' : 'Our model alone, in this scoring (league extras like a TE premium follow Sleeper\'s catch projection)')}${owners.length ? sortTh('own', 'Roster', th) : `<th class="${th}">Roster</th>`}
+        </tr></thead><tbody>${body || `<tr><td colspan="7" class="p-4 ${MUTED}">No players match.</td></tr>`}</tbody></table></div>${more}`;
     }
     // ---- Stats tab, New look (Dec 8, Gemini's design): short tab labels on phones, a Filters toggle, a column-set switch
     // and player cards under 640 px (the table stays on desktop); the name opens his card, Log opens the weekly log.

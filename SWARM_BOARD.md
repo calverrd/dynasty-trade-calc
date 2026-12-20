@@ -916,3 +916,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — J19 R42 (Dec 19, `swarm/dec-updates`, lab only)
 - Files: `scripts/backtests/lab61/{r42_grid.py, r42_out/, PLAN.md}`, NOTES J19. Step 0: the strategy-tag backtest rebuilt from local DynastyProcess history and the Dec 2 site reproduces cuts_out.txt exactly. Grid of 10 cut changes, picked 2020–22, scored 2023–25 against the shipped Hold medians: none passes; all cuts stay.
+
+### Log — Projections Range column + scaled ranges (Dec 19, `swarm/dec-updates`)
+- Files: index.html (projRangeQ split out of the drawer, Range column, ratio scaling), tests/site/check_proj_ranges.mjs (sections 3 and 9), NUMBERS N152 / N153, NOTES, scripts/backtests/range_scoring_lab/. check_proj_ranges 83/83, check_site all passed, check_kdst 48/48, syntax ok. Needs Gemini's confirmation pass.
