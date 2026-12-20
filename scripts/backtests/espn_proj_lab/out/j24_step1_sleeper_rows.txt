@@ -1,0 +1,16 @@
+# J24 Step 1(a): 19823 player-weeks 2022-2025; with Sleeper 100.0%, with ESPN 99.9% (ESPN id matched for 100.0%)
+MAE on rows all three have: ours 4.755, sl 4.620, es 4.698, page 4.576
+
+## walk-forward
+  QB   page MAE 6.034 -> 6.013  Δ-0.0215 [-0.0452,+0.0017] better 3/3  rank +0.0036  ESPN weight by season: 2023 0.25, 2024 0.20, 2025 0.20 -> no
+  RB   page MAE 4.480 -> 4.489  Δ+0.0086 [-0.0080,+0.0294] better 2/3  rank +0.0015  ESPN weight by season: 2023 0.40, 2024 0.15, 2025 0.15 -> no
+  WR   page MAE 4.675 -> 4.654  Δ-0.0212 [-0.0325,-0.0106] better 3/3  rank +0.0040  ESPN weight by season: 2023 0.30, 2024 0.25, 2025 0.25 -> PASS
+  TE   page MAE 3.639 -> 3.613  Δ-0.0260 [-0.0414,-0.0138] better 3/3  rank +0.0075  ESPN weight by season: 2023 0.30, 2024 0.30, 2025 0.30 -> PASS
+  ALL  page MAE 4.561 -> 4.547  Δ-0.0143 [-0.0218,-0.0076] better 3/3  rank +0.0030 -> PASS
+
+## season held out
+  QB   page MAE 5.895 -> 5.875  Δ-0.0197 [-0.0387,-0.0011] better 4/4  rank +0.0042  ESPN weight by season: 2022 0.20, 2023 0.25, 2024 0.20, 2025 0.20 -> PASS
+  RB   page MAE 4.531 -> 4.527  Δ-0.0045 [-0.0126,+0.0037] better 3/4  rank +0.0028  ESPN weight by season: 2022 0.15, 2023 0.25, 2024 0.15, 2025 0.15 -> no
+  WR   page MAE 4.716 -> 4.698  Δ-0.0186 [-0.0293,-0.0081] better 4/4  rank +0.0042  ESPN weight by season: 2022 0.30, 2023 0.30, 2024 0.30, 2025 0.25 -> PASS
+  TE   page MAE 3.638 -> 3.617  Δ-0.0218 [-0.0327,-0.0102] better 4/4  rank +0.0066  ESPN weight by season: 2022 0.30, 2023 0.35, 2024 0.30, 2025 0.30 -> PASS
+  ALL  page MAE 4.574 -> 4.559  Δ-0.0156 [-0.0218,-0.0101] better 4/4  rank +0.0033 -> PASS

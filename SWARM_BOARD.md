@@ -513,3 +513,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Stage 2.5 draft: `scripts/backtests/proj_ablation_lab/PLAN.md` (not run).
 - Stage 2.5 run (Dec 17): `scripts/backtests/proj_ablation_lab/{PLAN.md, pbp_inputs.py, run_ablations.py, out/}`. Step 0: training from 2013 (every input covered) 4.711 vs the live 2020 start 4.724 (−0.013, 4/5); the 2013 start is the bar. Passes: TE component split −0.021 (5/5; −0.030 from 2020), RB vacated × tier −0.025 (4/5; weaker from 2020). Rest noise or hurts. K / D/ST early prior not run yet.
 - Stage 2.5 on the shown number (Dec 18): `run_blend_check.py`, `out/blend_check_train2013.txt`. 2022–2025 blend: TE component split −0.009 (4/4, pass); RB vacated × tier −0.008 (3/4, pass); the RB gain needs the top-1 carry cut (top-2 carry: noise), the target cut doesn't matter. Both go to the post-Week 18 bundle, each at its own position.
+
+### Log — J24 Step 1 run early (Dec 19, `swarm/proj-lab`, lab only)
+- Files: `scripts/backtests/espn_proj_lab/{j24_step1.py, out/, PLAN.md}`. 2022–2025. All rows: passes everywhere, but the big QB gain is rows Sleeper didn't project (ours 7.1 vs actual 2.4 for those backups). Sleeper rows only: WR −0.021, TE −0.026, ALL −0.014 pass; QB held-out only; RB no. Sleeper INT scoring checked: page QB MAE 5.895 → 5.892, no fix. Pregame snapshot check still open.

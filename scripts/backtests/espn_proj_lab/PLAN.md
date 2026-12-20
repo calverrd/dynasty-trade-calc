@@ -24,9 +24,40 @@ Lab on `swarm/proj-lab`. Nothing live changes, and the playoffs pause holds.
 - **Pass:** the MAE range is below 0, better in 3 of 4 seasons for (a), and rank not worse.
 - **Partial coverage:** where ESPN has no projection, the row keeps the two-way blend. Coverage is printed.
 
+## Step 1 result, before Step 0's pregame check (Dec 19 2026; `j24_step1.py`, `out/`)
+
+Window: 2022–2025, the seasons Sleeper's archive covers. ESPN data fetched for 2018–2026; 2017 returned 404.
+ESPN's projections correlate about 0.70 with the actual scores in every season, which looks like pregame values.
+The snapshot check is still needed before this counts.
+
+- **All rows** (21,108 player-weeks, including rows Sleeper didn't project):
+  - all four positions pass;
+  - QB −0.44 (walk-forward), which looked too big to be true.
+- **The QB gain is mostly not ESPN's information.** On the 427 QB-weeks Sleeper didn't project, the page falls back to
+  our number alone:
+  - ours averages 7.1 points there, the actual 2.4 and ESPN 0.1;
+  - these are mostly backups who didn't play;
+  - ESPN cuts MAE there from 5.89 to 2.99.
+  - The same thing is in RB and WR in smaller doses.
+  - A real finding about our own model: **for players Sleeper doesn't project, ours over-projects backups.**
+    On the live page that's a QB2 or bench player showing 7 points in a week he won't play. Fix in January:
+    either show nothing when Sleeper has no projection, or use ESPN's number there.
+- **Rows Sleeper projected** (19,823, the rows the page actually blends; `--with-sleeper`):
+  - WR, TE and ALL pass in both views: −0.021, −0.026 and −0.014 walk-forward.
+  - QB passes only with each season held out: −0.020, 4/4. Walk-forward range touches 0, so no.
+  - RB no.
+  - ESPN's weight is about 0.2–0.3: a small, real gain.
+- **Sleeper's interception scoring isn't the cause.**
+  - Sleeper's archived QB points run 1.02 above actual (projected INTs average 0.77 a game).
+  - Charging one more point per projected INT brings that to +0.26, so Sleeper's archive likely counts −1 per INT where
+    our target counts −2.
+  - The page's QB blend barely moves: 5.895 → 5.892 MAE on 2,193 QB-weeks.
+  - So no live-blend problem worth a fix now. It goes on the January list as a note.
+
 ## Hand-set numbers
 
 | Number | Value | From |
 |---|---|---|
 | Pregame match | 0.1 point, 95% of players | this plan (no source) |
 | Seasons won | 3 of 4 | Stage 1's two-thirds, as the range rerun |
+| Sleeper-row filter | rows where Sleeper has a projection | Dec 19 result above (the page's actual blend rows) |
