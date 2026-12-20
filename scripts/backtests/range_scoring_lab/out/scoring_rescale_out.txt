@@ -1,0 +1,25 @@
+population: 15805 player-weeks 2022-2025 (Sleeper PPR projection 3+), 728 players; seasons 2022 3979, 2023 3907, 2024 3919, 2025 4000
+(2022's band is fit on 2022 itself: no earlier archive season. Rows below are 2023-2025 unless marked.)
+
+## half scoring
+  ALL  n 11826 · PPR itself 19%/21% · PPR range unchanged 25%/16% · ratio 21%/22% ok · shift 14%/19%
+  QB   n  1637 · PPR itself 19%/25% · PPR range unchanged 19%/25% · ratio 19%/25% · shift 19%/25%
+  RB   n  3176 · PPR itself 18%/20% · PPR range unchanged 23%/15% · ratio 20%/20% ok · shift 16%/18%
+  WR   n  5011 · PPR itself 19%/20% · PPR range unchanged 27%/13% · ratio 21%/21% ok · shift 13%/18%
+  TE   n  2002 · PPR itself 19%/21% · PPR range unchanged 28%/13% · ratio 21%/21% ok · shift 12%/18%
+
+## std scoring
+  ALL  n 11826 · PPR itself 19%/21% · PPR range unchanged 34%/12% · ratio 24%/22% · shift 10%/18%
+  QB   n  1637 · PPR itself 19%/25% · PPR range unchanged 19%/25% · ratio 19%/25% · shift 19%/25%
+  RB   n  3176 · PPR itself 18%/20% · PPR range unchanged 30%/12% · ratio 23%/21% · shift 14%/17%
+  WR   n  5011 · PPR itself 19%/20% · PPR range unchanged 39%/9% · ratio 26%/22% · shift 6%/17%
+  TE   n  2002 · PPR itself 19%/21% · PPR range unchanged 41%/7% · ratio 27%/22% · shift 5%/15%
+
+## bonus scoring
+  ALL  n 11826 · PPR itself 19%/21% · PPR range unchanged 17%/25% · ratio 19%/22% ok · shift 20%/23% ok
+  QB   n  1637 · PPR itself 19%/25% · PPR range unchanged 16%/40% · ratio 20%/27% · shift 25%/29%
+  RB   n  3176 · PPR itself 18%/20% · PPR range unchanged 18%/20% · ratio 18%/20% ok · shift 18%/20% ok
+  WR   n  5011 · PPR itself 19%/20% · PPR range unchanged 19%/21% · ratio 19%/21% ok · shift 19%/21% ok
+  TE   n  2002 · PPR itself 19%/21% · PPR range unchanged 14%/31% · ratio 17%/22% ok · shift 23%/25%
+
+read: below P20 / above P80; 'ok' = both within 3 points of 20%.

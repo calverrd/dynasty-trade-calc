@@ -891,3 +891,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Checks on the merge: JAN switches off; report.html = 7f10c3e; check_syntax ok; pytest 134 passed; check_site all
   passed; check_jan_staged 43 / 43; check_kdst 48 / 48; check_proj_ranges passed.
 
+
+### Log — Projections Range column + scaled ranges (Dec 19, `swarm/dec-updates`)
+- Files: index.html (projRangeQ split out of the drawer, Range column, ratio scaling), tests/site/check_proj_ranges.mjs (sections 3 and 9), NUMBERS N152 / N153, NOTES, scripts/backtests/range_scoring_lab/. check_proj_ranges 83/83, check_site all passed, check_kdst 48/48, syntax ok. Needs Gemini's confirmation pass.

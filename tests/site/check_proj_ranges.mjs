@@ -4,7 +4,8 @@
 //   1. full PPR shows Floor P20 / Median P50 / Ceiling P80 and the mean-vs-median line;
 //   2. a league that also scores K and D/ST keys still counts as full PPR (failure injection: the first version's exact
 //      key match hid ranges in every synced league, and the check must catch that rule);
-//   3. half PPR hides them with the reason, a TE premium only for TEs (Dec 18, Gemini); no range, a ruled-out player and a moved Proj are explained;
+//   3. (Dec 19) other scoring scales the full-PPR range by league Proj / full-PPR Proj (it was hidden before; half PPR,
+//      a TE's premium, a QB's −1 INT), a near-0 full-PPR Proj can't be scaled and says why; no range, a ruled-out player and a moved Proj are explained;
 //   4. K: the flat band in standard kicker scoring, hidden in other kicker scoring;
 //   5. the build and weather badge;
 //   6. a real click on a row's toggle opens and closes the drawer, at 1280 and 390;
@@ -12,6 +13,9 @@
 //      ceiling from r_info.kdst.DST, custom DEF scoring hides it with the reason, offensive keys don't count), and a real
 //      click on a team at 1280 and 390 (the schedule made up from the stats file, as check_kdst.mjs does).
 //   8. (Dec 18, R59) Matchups' muCall: QB vs QB on gap / 11.2, RB / WR / TE and mixed pairs unchanged, the 70% cap.
+//   9. (Dec 19) the Range column: a bar per row on one scale (floor line, median tick, Proj diamond) from 768 px, a "—"
+//      with the reason where the drawer would hide the range (failure injection: a QB in this league's −1 INT scoring),
+//      hidden on phones, and the drawer's toggle still works beside it.
 // Usage: node tests/site/check_proj_ranges.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8791).
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -74,6 +78,10 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
 {
   const { page, errs } = await open(1280);
   const R = await ev(page, `(() => { PROJ.doc = ${DOC};
+    PROJ.sl = { '9001': { player: { position: 'WR', first_name: 'Test', last_name: 'Wideout', team: 'PHI' }, stats: { rec: 6, rec_yd: 70, rec_td: 0.5 } },
+                '9005': { player: { position: 'WR', first_name: 'Test', last_name: 'Tiny', team: 'PHI' }, stats: { rec: 0.2, rec_yd: 1 } } };
+    PROJ.doc.r['9005'] = [0.0, 0.2, 1.0, 0.3];
+    const vp = projOf('9001', STATS_STD_SC).v;
     const r = { sid: '9001', nm: 'Test Wideout', pos: 'WR', v: 12.0, inj: '' }, k = { sid: 'K1', nm: 'Test Kicker', pos: 'K', v: 8.0, inj: '' };
     const H = (x, sc, ksc, isKP) => projRangeHtml(x, sc, ksc || { sc: K_STD_SC }, !!isKP).replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ');
     const full = { ...STATS_STD_SC, fgm_0_19: 3, fgm_50p: 5, xpm: 1, sack: 1, int: 2, pts_allow_0: 10, def_td: 6 };
@@ -84,6 +92,7 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
       wrInt1: H(r, { ...STATS_STD_SC, pass_int: -1, pass_td: 6 }), qbInt1: H({ ...r, pos: 'QB' }, { ...STATS_STD_SC, pass_int: -1 }),
       wrTep: H(r, { ...STATS_STD_SC, bonus_rec_te: 0.5 }), qbTep: H({ ...r, pos: 'QB' }, { ...STATS_STD_SC, bonus_rec_te: 0.5, bonus_rec_rb: 0.25 }),
       teTep: H({ ...r, pos: 'TE' }, { ...STATS_STD_SC, bonus_rec_te: 0.5 }), teRbBonus: H({ ...r, pos: 'TE' }, { ...STATS_STD_SC, bonus_rec_rb: 0.5 }),
+      vp, tiny: H({ ...r, sid: '9005', v: 0.4 }, { ...STATS_STD_SC, rec: 0.5 }),
       none: H({ ...r, sid: '9003' }, STATS_STD_SC), out: H({ ...r, inj: 'Out' }, STATS_STD_SC), moved: H({ ...r, v: 13.0 }, STATS_STD_SC),
       kStd: H(k, STATS_STD_SC, { sc: K_STD_SC }, true), kOther: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, fgm_50p: 6 } }, true),
       kWithOff: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, rec: 1, pass_td: 6 } }, true) };
@@ -92,12 +101,14 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
   ok('full PPR: mean above the median is explained', /Proj 12\.0 is the average week, so it sits above the median/.test(R.ppr), R.ppr.slice(0, 300));
   ok('full PPR league that also scores K and D/ST keys still shows the range', /Floor · P20 6\.0/.test(R.withKD), R.withKD.slice(0, 200));
   ok('failure injection: the old exact-match rule would hide it (the check catches that rule)', R.oldRuleWithKD === false);
-  ok('half PPR hides the range and says why', /built in full PPR; this league scores rushing or receiving differently/.test(R.half) && !/Floor/.test(R.half), R.half.slice(0, 200));
+  const sc6 = x => (Math.round(x * 12.0 / R.vp * 10) / 10).toFixed(1);   // the full-PPR range × league Proj (12.0) / full-PPR Proj
+  ok('half PPR scales the range to this league (it used to hide it)', new RegExp(`Floor · P20 ${sc6(6)}`).test(R.half) && new RegExp(`Ceiling · P80 ${sc6(18)}`).test(R.half) && /This league's scoring; .*scaled to this league/.test(R.half) && R.vp > 12.5, `vp ${R.vp}; ${R.half.slice(0, 260)}`);
+  ok('failure injection: a full-PPR Proj under 0.5 can\'t be scaled and says why', /too small to scale/.test(R.tiny) && !/Floor/.test(R.tiny), R.tiny.slice(0, 200));
   ok('a WR keeps his range when only passing scoring differs (-1 INT, 6-pt pass TD)', /Floor · P20 6\.0/.test(R.wrInt1), R.wrInt1.slice(0, 200));
-  ok('a QB loses his range when passing scoring differs (-1 INT)', /QB ranges are built .* hidden here/.test(R.qbInt1) && !/Floor/.test(R.qbInt1), R.qbInt1.slice(0, 200));
+  ok('a QB in -1 INT scoring gets a scaled range', new RegExp(`Floor · P20 ${sc6(6)}`).test(R.qbInt1) && /scaled to this league/.test(R.qbInt1), R.qbInt1.slice(0, 200));
   ok('a TE premium keeps a WR\'s range (the bonus only moves TEs)', /Floor · P20 6\.0/.test(R.tep) && /Floor · P20 6\.0/.test(R.wrTep), R.wrTep.slice(0, 160));
   ok('a TE / RB premium keeps a QB\'s range', /Floor · P20 6\.0/.test(R.qbTep), R.qbTep.slice(0, 160));
-  ok('a TE premium hides a TE\'s range, with the reason', /hidden here/.test(R.teTep) && !/Floor/.test(R.teTep), R.teTep.slice(0, 160));
+  ok('a TE premium scales a TE\'s range', new RegExp(`Floor · P20 ${sc6(6)}`).test(R.teTep) && /scaled to this league/.test(R.teTep), R.teTep.slice(0, 200));
   ok('an RB premium keeps a TE\'s range', /Floor · P20 6\.0/.test(R.teRbBonus), R.teRbBonus.slice(0, 160));
   ok('no range for a player outside this run of our model', /No range: he isn't in this run/.test(R.none));
   ok('a ruled-out player gets no range', /is ruled out \(Out\)/.test(R.out) && !/Floor/.test(R.out));
@@ -242,6 +253,49 @@ for (const width of [1280, 390]) {
   ok('start / sit: WR, RB-WR and QB-RB keep 9.6 / 9.6 / 9.8', R.wr1.pct === P(1, 9.6) && R.rbwr1.pct === P(1, 9.6) && R.qbrb1.pct === P(1, 9.8), JSON.stringify([R.wr1.pct, R.rbwr1.pct, R.qbrb1.pct]));
   ok('start / sit: the 70% cap still holds at QB', R.qb7.pct === 70 && R.wr6.pct === 70, JSON.stringify([R.qb7, R.wr6]));
   ok('start / sit: no page errors', !errs.length, errs.join(' | '));
+  await page.close();
+}
+
+// ---------------------------------------------------------------- 9: the Range column (Dec 19)
+for (const width of [1280, 390]) {
+  const { page, errs } = await open(width);
+  const R = await ev(page, `(() => { PROJ.doc = ${DOC}; PROJ.doc.r['9004'] = [10.0, 16.0, 24.0, 17.0]; PROJ.doc.p['9004'] = [17.0];
+    PROJ.wk = 15; PROJ.loading = false; PROJ.pos = 'ALL'; PROJ.owner = 'all'; PROJ.q = ''; PROJ.open = new Set();
+    const pl = (pos, f, l) => ({ position: pos, first_name: f, last_name: l, team: 'PHI' });
+    PROJ.sl = { '9001': { player: pl('WR', 'Test', 'Wideout'), stats: { rec: 6, rec_yd: 70, rec_td: 0.5 } },
+                '9002': { player: pl('TE', 'Test', 'Tightend'), stats: { rec: 4, rec_yd: 40, rec_td: 0.3 } },
+                '9003': { player: pl('RB', 'Test', 'Back'), stats: { rush_yd: 60, rush_td: 0.4, rec: 2, rec_yd: 15 } },
+                '9004': { player: pl('QB', 'Test', 'Passer'), stats: { pass_yd: 250, pass_td: 1.6, pass_int: 0.8 } },
+                '9005': { player: pl('QB', 'Test', 'Tiny'), stats: { pass_yd: 5 } } };   // a QB: this league's −1 INT makes QB ranges scale
+    PROJ.doc.r['9005'] = [0.0, 0.2, 1.0, 0.3]; PROJ.doc.p['9005'] = [0.3];
+    switchTab('stats'); STV.sub = 'proj'; renderStats(); renderProj();
+    const cell = id => document.querySelector('#projPane [data-projrng="' + id + '"]');
+    const rowOf = nm => [...document.querySelectorAll('#projPane table tbody tr')].find(tr => tr.innerText.includes(nm));
+    const c1 = cell('9001'), lines = c1 ? [...c1.querySelectorAll('line')].filter(l => !l.getAttribute('stroke-dasharray')) : [];
+    const hdr = [...document.querySelectorAll('#projPane th')].find(t => /Range/.test(t.innerText));
+    const qbRow = rowOf('Test Passer'), rbRow = rowOf('Test Back');
+    const dash = tr => tr && [...tr.querySelectorAll('td')].map(td => td.querySelector('span[title]')).find(x => x && x.innerText === '—');
+    return { has1: !!c1, has2: !!cell('9002'), vis: c1 ? c1.offsetParent !== null : null, hdrVis: hdr ? hdr.offsetParent !== null : null,
+      ticks: hdr ? [...hdr.querySelectorAll('span.absolute')].map(x => x.textContent).join(' ') : '', top: hdr ? Math.max(...[...hdr.querySelectorAll('span.absolute')].map(x => +x.textContent)) : 0, x: lines.map(l => [l.getAttribute('x1'), l.getAttribute('x2')]), tip: c1 ? c1.getAttribute('title') : '',
+      qbDash: (dash(qbRow) || {}).title || '', rbDash: (dash(rbRow) || {}).title || '', qbCell: !!cell('9004'), qbTip: cell('9004') ? cell('9004').getAttribute('title') : '',
+      tinyDash: (dash(rowOf('Test Tiny')) || {}).title || '',
+      k: (() => { const x = projRangeQ({ sid: '9001', nm: 'Test Wideout', pos: 'WR', v: projOf('9001', statsScoringNow().sc).v, inj: '' }, statsScoringNow().sc, kScoringNow(), false); return x.scaled || 1; })(),
+      diamond: c1 ? (c1.querySelector('span.absolute') || { style: {} }).style.left : '' }; })()`);
+  if (width === 1280) {
+    ok('range column: a bar for each row with a range, visible from 768 px', R.has1 && R.has2 && R.vis === true && R.hdrVis === true, JSON.stringify(R).slice(0, 200));
+    // one scale from 0 to the top label (a multiple of 5 at or above every ceiling and Proj shown); 200 units wide. The WR's
+    // range in this league's scoring: full PPR [6, 11, 18] × his league Proj / full-PPR Proj (R.k, read from the page)
+    const X = v => (200 * v / R.top).toFixed(1), W = [6, 11, 18].map(v => v * R.k);
+    ok('range column: floor line, caps and median tick sit where the numbers put them on the shared scale', R.top % 5 === 0 && R.top >= 20 && JSON.stringify(R.x) === JSON.stringify([[X(W[0]), X(W[2])], [X(W[0]), X(W[0])], [X(W[2]), X(W[2])], [X(W[1]), X(W[1])]]), `top ${R.top}, k ${R.k}: ${JSON.stringify(R.x)}`);
+    ok('range column: the scale labels run 0 to the top in steps', /^0 5 10 15 20/.test(R.ticks) || /^0 10 20/.test(R.ticks), R.ticks);
+    ok('range column: the diamond sits at Proj and the tooltip gives all four numbers', /^\d+(\.\d)?%$/.test(R.diamond) && /Floor \d+\.\d · median \d+\.\d · ceiling \d+\.\d/.test(R.tip) && /Proj \d+\.\d/.test(R.tip), `${R.diamond}; ${R.tip}`);
+    ok('range column: a QB in this league\'s −1 INT scoring gets a scaled bar (hidden before Dec 19)', R.qbCell && /scaled to this league/.test(R.qbTip), R.qbTip);
+    ok('range column: a full-PPR Proj under 0.5 shows — with the reason (failure injection)', /too small to scale/.test(R.tinyDash), R.tinyDash);
+    ok('range column: a player with no range shows — with the reason', /No range: he isn't in this run/.test(R.rbDash), R.rbDash);
+  } else {
+    ok('390: the range column is hidden on phones', R.vis !== true && R.hdrVis !== true, JSON.stringify({ vis: R.vis, hdr: R.hdrVis }));
+  }
+  ok(`${width}: range column, no page errors`, !errs.length, errs.join(' | '));
   await page.close();
 }
 
