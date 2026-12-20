@@ -638,6 +638,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     favors them' can't run now that only KTC and FantasyCalc vote; remove with an exact DOM-text diff (CLAUDE.md rule 4).
     (c) `blendOnRows`: on near-total blowouts (a side worth ~99% of the trade) the shown Blend totals blow up (the
     share's s / (1 − s) term); the % and the verdict are right. Display only.
+  - **Pre-draft snapshots (Dec 20, owner):** wr-model.yml's "Weekly pre-draft snapshot" step saves the upcoming class's
+    pre-draft odds (all four positions, with board rank, tier and projected PPG) to
+    data/archive/predraft-snapshots/<class>/<date>.json once a week while the files say "projected" (N155). Past classes'
+    pre-draft odds were never kept; 2027 is the first class that will have both pre-draft and post-draft numbers.
   - **Hold card (Dec 19, owner):** the trade calculator's Hold read leads with the edge in 2 years (+24%, coloured like
     Market) and shows the change from today as a small coloured number beside it (−7.2%), so a shrinking edge no longer
     reads as a losing trade. Its subline now says how often similar trades ended ahead after 2 years (same 2-year edge
