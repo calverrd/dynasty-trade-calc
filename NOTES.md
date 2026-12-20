@@ -745,6 +745,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - Tested Dec 19, not pursued (leads lab): QB Next Gen Stats inputs in the weekly QB projection (+0.011, worse);
     rookie-season xFP in the Year 2–3 model (no position clears 0; worse in place of points at RB); an expected-pick
     fill for unranked board players (rank agreement 0.09–0.19 among picks 151+).
+    And the QB-change lab (Dec 19, scripts/backtests/qb_change_lab/): his QB's quality, or next year's QB change, in the
+    WR / TE next-year odds, 2000–2024: nothing passes (WR's own-QB quality comes closest, −0.002, range crosses 0; TE's
+    QB change hurts, +0.011).
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

@@ -1,0 +1,13 @@
+# QB-change lab (PLAN.md), base seasons 2000-2024 (target the next season, 8+ games); QB quality = EPA per dropback, shrunk n + 150
+
+## WR 12+ (ppg, C 1.0): 789 base seasons, 477 repeated; qb_delta nonzero on 36%, moved 13%, new QB 6%; base held-out log loss 0.5953
+  +qb_now            Δ-0.0023 [-0.0101,+0.0058] better 18/25; walk-forward -0.0030; 80%+ said 88 did 89 (n 145; base 88/87); coef qb_now +2.548 -> no
+  +qb_delta          Δ+0.0011 [-0.0032,+0.0053] better 13/25; walk-forward +0.0016; 80%+ said 88 did 86 (n 139; base 88/87); coef qb_delta -1.626, qb_next_new -0.381 -> no
+  +moved (control)   Δ-0.0012 [-0.0068,+0.0040] better 13/25; walk-forward +0.0057; 80%+ said 88 did 86 (n 138; base 88/87); coef moved -0.473 -> no
+  +qb_now+delta      Δ+0.0003 [-0.0076,+0.0088] better 14/25; walk-forward +0.0006; 80%+ said 88 did 88 (n 145; base 88/87); coef qb_now +2.301, qb_delta -0.383, qb_next_new -0.256 -> no
+
+## TE 12+ (ppg_notd, C 0.25): 245 base seasons, 141 repeated; qb_delta nonzero on 35%, moved 9%, new QB 7%; base held-out log loss 0.5897
+  +qb_now            Δ+0.0051 [-0.0019,+0.0165] better 14/25; walk-forward +0.0031; 80%+ said 87 did 84 (n 49; base 87/84); coef qb_now +0.875 -> no
+  +qb_delta          Δ+0.0107 [+0.0048,+0.0187] better 1/25; walk-forward +0.0163; 80%+ said 87 did 82 (n 51; base 87/84); coef qb_delta -0.074, qb_next_new -0.025 -> no
+  +moved (control)   Δ-0.0024 [-0.0168,+0.0143] better 15/25; walk-forward -0.0056; 80%+ said 88 did 84 (n 49; base 87/84); coef moved -0.861 -> no
+  +qb_now+delta      Δ+0.0157 [+0.0062,+0.0271] better 6/25; walk-forward +0.0197; 80%+ said 87 did 84 (n 51; base 87/84); coef qb_now +0.995, qb_delta +0.475, qb_next_new +0.027 -> no
