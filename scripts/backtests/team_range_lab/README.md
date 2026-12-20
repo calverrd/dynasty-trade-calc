@@ -23,3 +23,21 @@ Plan and pass rule are pre-registered in `run_team_range.py`'s docstring. Run:
   Either needs its own plan before another run.
 
 Where I'd look hardest: made-up drafts aren't real rosters; real teams start fewer backups, which narrows the spread.
+
+## Round 2 (Dec 19, PLAN_bias.md; `run_team_range2.py`, out/team_range2_out.txt): nothing passes either
+
+- Self-tests passed before scoring:
+  - a missing earlier week zeroes the lean;
+  - a week's own results don't move its lean;
+  - the next week's lean does move.
+- **lean** (running correction from earlier weeks of the season): 2023 and 2024 move to about 19% / 18–19%, but 2025 is
+  still 29% / 11% (random lineups) and 25% / 13% (stacked). The 2025 miss wasn't a lean that showed up early: it came
+  week by week, so a correction built from earlier weeks trails it.
+- **shock** (shared week effect): the fitted week-to-week correlation is 0.000–0.004, so it changes nothing
+  (non-degenerate rule fails). Weeks don't move together across games; the 2025 problem is a season, not single weeks.
+- **Players** (rule 2): QB's upper tail is 24% in this proxy band for every variant, including base, so rule 2 fails
+  everywhere. The page's own QB ranges (qgbm_swap) sit at 21.3%. A round 3 should use the page's ranges, not this
+  proxy, if one is run.
+- No variant chosen, so the 2026 lockbox stays unscored. Team ranges stay off Matchups.
+- Deviation, flagged in the script: `shock` was built as a shared-week correlation in the copula (keeps each player's
+  range exact) instead of a draw added to z. With a fitted correlation of 0.004, either form changes nothing.

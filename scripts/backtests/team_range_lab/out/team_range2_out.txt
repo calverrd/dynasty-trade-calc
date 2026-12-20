@@ -1,0 +1,35 @@
+self-tests: missing week zeroes later leans; a week's own results don't move its lean; they do move the next week's — passed
+2023: rho_week base 0.000 lean 0.000 shock 0.000 both 0.000; lean moved in Week 4+: 3652 player-weeks
+2024: rho_week base 0.000 lean 0.000 shock 0.003 both 0.001; lean moved in Week 4+: 3142 player-weeks
+2025: rho_week base 0.000 lean 0.000 shock 0.004 both 0.003; lean moved in Week 4+: 3453 player-weeks
+
+(shock is a shared-week correlation in the copula, not a draw added to z: see the docstring)
+
+## base
+  random  team weeks 648: 20.8% / 17.3%   2023 14%/21%  2024 17%/21%  2025 31%/10%   width 36.0  miss
+  stacked team weeks 648: 20.1% / 20.5%   2023 14%/27%  2024 17%/21%  2025 29%/13%   width 36.3  miss
+  players: QB 20%/24%  RB 19%/19%  TE 19%/21%  WR 19%/20%  miss
+  -> no
+
+## lean
+  random  team weeks 648: 22.2% / 15.7%   2023 19%/18%  2024 19%/19%  2025 29%/11%   width 36.0  miss
+  stacked team weeks 648: 20.8% / 19.3%   2023 18%/24%  2024 19%/21%  2025 25%/13%   width 36.3  miss
+  players: QB 21%/24%  RB 20%/19%  TE 21%/20%  WR 19%/20%  miss
+  non-degenerate: yes
+  -> no
+
+## shock
+  random  team weeks 648: 20.8% / 17.1%   2023 15%/21%  2024 17%/20%  2025 31%/10%   width 36.2  miss
+  stacked team weeks 648: 19.6% / 20.1%   2023 13%/26%  2024 17%/21%  2025 29%/12%   width 36.5  miss
+  players: QB 20%/24%  RB 19%/19%  TE 19%/21%  WR 19%/20%  miss
+  non-degenerate: NO
+  -> no
+
+## both
+  random  team weeks 648: 22.1% / 15.7%   2023 18%/18%  2024 19%/19%  2025 29%/10%   width 36.1  miss
+  stacked team weeks 648: 20.8% / 19.3%   2023 19%/24%  2024 19%/21%  2025 25%/13%   width 36.5  miss
+  players: QB 21%/24%  RB 20%/19%  TE 21%/20%  WR 19%/20%  miss
+  non-degenerate: NO
+  -> no
+
+passed: none; chosen (simplest): none. The 2026 lockbox is scored only if one is chosen.
