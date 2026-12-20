@@ -733,6 +733,18 @@ different filter, and it silently looks like a worse model rather than a wrong t
     - Pass: pixel diffs plus an exact-zero DOM-text diff at 1280 and 390 on every page (rule 4, zero-behavior refactor),
       and the browser tests run against the real built file instead of the stub.
     - The same idea came up for the redraft site the same day; its own chat handles that repo.
+  - J24. A third weekly projection source, ESPN (leads lab, Dec 19; scripts/backtests/leads_lab/README.md). ESPN's public
+    API still serves past weekly projections (checked 2018, 2019, 2024; 2017 errors), so a backtest is possible now.
+    - Plan: fetch 2018–2025 in GitHub Actions on a lab branch. Then score ours + Sleeper + ESPN against ours + Sleeper
+      on 2022–2025 (Sleeper's archive), and ours + ESPN on 2018–2025. Plan and pass rule filed first.
+    - Check first whether the archived numbers are pregame projections, not later rewrites.
+  - J25. DynastyProcess as a third value source (leads lab, Dec 19).
+    - Finding: it disagrees with KTC and FantasyCalc in a consistent way (+10% on WRs 28+, −7% on players 23.5 or
+      under), but there's no past KTC / FC history to test who's right.
+    - Next: log its values weekly beside KTC and FC from January, and grade them in a year (like R43's card log).
+  - Tested Dec 19, not pursued (leads lab): QB Next Gen Stats inputs in the weekly QB projection (+0.011, worse);
+    rookie-season xFP in the Year 2–3 model (no position clears 0; worse in place of points at RB); an expected-pick
+    fill for unranked board players (rank agreement 0.09–0.19 among picks 151+).
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

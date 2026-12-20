@@ -1,0 +1,4 @@
+# Leads lab, lead 4: expected pick from profile + combine (ridge alpha 1, each class held out; drafted players)
+  WR: 516 drafted, classes 2011-2026; held-out R² 0.21, within-class Spearman 0.46; among picks 151+ only 0.09
+  RB: 339 drafted, classes 2011-2026; held-out R² 0.33, within-class Spearman 0.51; among picks 151+ only 0.19
+  TE: 233 drafted, classes 2011-2026; held-out R² 0.23, within-class Spearman 0.44; among picks 151+ only 0.11

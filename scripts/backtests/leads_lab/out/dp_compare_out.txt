@@ -1,0 +1,19 @@
+matched in all three: 375 | KTC 464 FC 398 DP 581 DP with sleeper id 576
+
+== Superflex: 304 players worth 1,500+ on KTC or FC (all put on KTC's scale by rank)
+  rank agreement (Spearman): KTC-FC 0.965  KTC-DP 0.944  FC-DP 0.943
+  typical gap (median |log ratio|): KTC-FC 6.0%  KTC-DP 7.9%  FC-DP 7.4%
+  DP between KTC and FC: 30% of players; DP farther from the KTC/FC middle than KTC and FC are from each other: 71%
+  three-way blend vs today's 50/50: median move 2.4%, 90th pct 6.9%, moves 10%+: 13
+  DP much higher than KTC+FC: Kyler Murray QB 29 (+61%); A.J. Brown WR 30 (+53%); Daniel Jones QB 30 (+50%); Jaylen Waddle WR 28 (+45%); Michael Penix Jr. QB 27 (+36%); Bucky Irving RB 24 (+34%); Jalen Hurts QB 28 (+34%); Courtland Sutton WR 31 (+33%); Chris Godwin WR 31 (+31%); Rashid Shaheed WR 28 (+29%)
+  DP much lower than KTC+FC: Harrison Wallace WR 24 (-38%); Sean Tucker RB 25 (-38%); Spencer Rattler QB 26 (-36%); Zavion Thomas WR 23 (-28%); Mason Rudolph QB 31 (-28%); Chuba Hubbard RB 28 (-25%); Zach Charbonnet RB 26 (-24%); Jahmyr Gibbs RB 25 (-23%); Brock Bowers TE 24 (-22%); Jalon Daniels QB 24 (-22%)
+  DP vs the KTC/FC middle, median by group: QB +4% (n 47); RB 26+ -0% (n 35); TE -1% (n 47); WR 28+ +10% (n 19); age 23.5 or under -7% (n 42); other +1% (n 114)
+
+== 1QB: 324 players worth 1,500+ on KTC or FC (all put on KTC's scale by rank)
+  rank agreement (Spearman): KTC-FC 0.959  KTC-DP 0.948  FC-DP 0.940
+  typical gap (median |log ratio|): KTC-FC 6.1%  KTC-DP 7.4%  FC-DP 7.8%
+  DP between KTC and FC: 32% of players; DP farther from the KTC/FC middle than KTC and FC are from each other: 68%
+  three-way blend vs today's 50/50: median move 2.4%, 90th pct 7.0%, moves 10%+: 14
+  DP much higher than KTC+FC: Darnell Mooney WR 29 (+49%); Jauan Jennings WR 29 (+45%); Michael Pittman WR 29 (+43%); A.J. Brown WR 30 (+40%); Chris Godwin WR 31 (+37%); Colbie Young WR 24 (+34%); Marlin Klein TE 24 (+34%); Anthony Richardson QB 25 (+34%); Jaylen Waddle WR 28 (+33%); Courtland Sutton WR 31 (+33%)
+  DP much lower than KTC+FC: Harrison Wallace WR 24 (-50%); Sean Tucker RB 25 (-41%); Zavion Thomas WR 23 (-40%); Tyler Higbee TE 34 (-28%); Reggie Virgil WR 23 (-27%); Audric Estime RB 23 (-27%); Justice Hill RB 29 (-24%); Corey Kiner RB 25 (-23%); Darren Waller TE 34 (-22%); Chuba Hubbard RB 28 (-22%)
+  DP vs the KTC/FC middle, median by group: QB -0% (n 40); RB 26+ -1% (n 40); TE +1% (n 54); WR 28+ +11% (n 23); age 23.5 or under -6% (n 45); other +0% (n 122)

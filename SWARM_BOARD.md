@@ -910,3 +910,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — Keeper menu link (Dec 19, `swarm/dec-updates`, owner)
 - `index.html`: both Keeper menu links (desktop menu, phone sheet) now open https://calverrd.github.io/redraft-trade-calc/index.html#league instead of `./keeper.html`. NOTES.md updated. check_site and check_syntax pass.
+
+### Log — leads lab (Dec 19, `swarm/dec-updates`, lab only)
+- Files: `scripts/backtests/leads_lab/{README.md, qb_ngs.py, dump_y2.py, y2_xfp.py, expected_pick.py, dp_compare.py, out/}`, NOTES J24–J25 and a "tested, not pursued" line. ESPN's past weekly projections are still served (2018+): lead. QB NGS, rookie xFP in Y2 and the expected-pick fill: no lead. DynastyProcess: a consistent disagreement, testable only by logging forward.
