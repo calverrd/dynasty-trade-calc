@@ -666,6 +666,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     30+ targets that season, sd 0.28, so z −0.28. Not a sign bug.)
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
+  - **Game-day active odds for Questionable players (Dec 20, active_odds_lab; pre-registered, smoke-tested only):**
+    Stage A is a status × practice model of whether an injured player is active (2019+ nflverse injury reports and
+    weekly rosters, scored 2020–2026). Stage B is projection × P(active) for Questionable players vs today's yes/no tag.
+    The lab frame has no rows for weeks a player sat, so Stage B carries his last projection into those weeks (its
+    weakest assumption, checked with his next one). Run steps are in its README.
   - **January near-miss challengers (Dec 20, nearmiss_lab rounds 1–2; second looks, so each must also hold on 2026):**
     (a) WR weekly: target shares without garbage time (win probability 0.10–0.90) added, −0.0068 MAE [−0.0100, −0.0035],
     5 of 5 seasons; about 0.3× of that reaches the page through the WR blend. (b) ESPN projections in the weekly blend:

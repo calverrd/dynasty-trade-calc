@@ -1,0 +1,82 @@
+# Game-day active odds for injured players (plan filed Dec 20 2026; runs in January after Week 18)
+
+**Owner, Dec 20:** "build it and have it ready to go for january." The idea came from a public injury-report model.
+We rebuild it from nflverse files ourselves and don't copy its code.
+
+**Why.** Today the weekly model knows only a yes/no Questionable tag (build_proj.py, `questionable`). A player still
+Questionable at run time keeps his whole projection. Patch 106's late-news rule zeroes him only when Sleeper has
+already ruled him out. A Questionable player who missed every practice sits far more often than one who practiced in
+full. The page treats both the same.
+
+**Found while building (Dec 20):** the weekly lab frame (`pl_base.py` D) has no rows for weeks a player didn't play.
+In 2025, none of the 101 Questionable players who were inactive are in it. A test on the frame alone would only ever
+see the Questionable players who played, so Stage B adds those weeks back (below).
+
+## Data (prep_inputs.py)
+- nflverse `injuries_{y}.csv` (final report status, the week's practice status, primary injury) and
+  `roster_weekly_{y}.csv` (game-day status), 2019 on. 2019 is the first season with game-day INA statuses (data limit,
+  CLAUDE.md rule 5).
+- Kept: QB / RB / WR / TE regular-season rows.
+- Label: active on game day, meaning the roster status is ACT (1) or INA / RES (0). Other statuses are dropped and
+  counted.
+- Role comes from the weekly frame: snap share (recency-weighted, `snap_ew`) at his last played game before that week.
+  A player with no earlier game that season or the season before gets the median, plus a missing flag.
+
+## Stage A: the odds model (run_active_odds.py)
+- Logistic regression on every injury-report entry. Walk-forward: season S is trained on 2019..S−1 and scored
+  2020..2026, seven seasons. 2026 joins once Week 18 is final.
+- **Baseline:** final report status alone (Questionable / Doubtful / Out / none), as rates from the training seasons.
+- **Variants (k = 3):**
+  - a) status × practice status (DNP / LP / FP / none), plus position;
+  - b) a + role (snap share) + games missed earlier this season (0, 1, 2, 3+) + body part (12 groups);
+  - c) b + the player's own history: his shrunk average of (active − predicted) on earlier report entries, built
+    out of fold inside training. The shrink is n0 = 10, hand-set with no source and checked only at this one value.
+- **Primary population:** Questionable on the final report, the rows the page gets wrong today. Also printed: all rows
+  and Doubtful.
+- **Metrics:** log loss (primary) and Brier. Calibration by tenth (shown vs active rate). Week-block bootstrap, 3,000
+  draws, 90%, Bonferroni k = 3.
+- **Pass:** Questionable log loss range below 0 vs the baseline, better in at least 5 of 7 seasons, and the largest
+  calibration miss in any tenth with 50+ rows within ±0.08. If more than one passes, the simplest wins (a, b, c).
+
+## Stage B: what it does to the weekly projections (run_proj_effect.py)
+- **Rows:** every Questionable player-week on the final report, 2020–2026, played or not.
+- **Projection:**
+  - Weeks he played: the weekly model's walk-forward projection from the lab recipe (`pl_base.py` base run). It is
+    in-sample for the seasons it trains on, so only seasons after each fit are used.
+  - Weeks he sat: there is no frame row, so the stand-in is his most recent walk-forward projection before that week
+    (that season, else none, and the row is dropped and counted). This stand-in is the weakest assumption in the lab.
+    As a check, the result is also printed with each sat week's stand-in replaced by his projection for his next game.
+- **Actual:** his PPR if active, 0 if inactive.
+- **Variant:** projection × P(active) from Stage A's winner. Today's page is the baseline.
+- **Metrics:**
+  - MAE and bias on these rows;
+  - start/sit: pairs in the same position and week, between a Questionable player and anyone else, both inside the
+    position's start/sit tier (QB 6–16, RB / WR 12–36, TE 6–16, by the base projection), correctly ordered;
+  - the same at the page level, through the blend: page = Sleeper + w × (ours − Sleeper). This uses 2022–2025 rows with
+    Sleeper, and Sleeper's projection for a sat week is carried forward the same way.
+- **Pass:** MAE range below 0 (k = 1) and better in at least 5 of 7 seasons; start/sit not worse by more than 0.5 point.
+  The page-level result is reported but doesn't gate, because Sleeper rows exist only for 2022–2025.
+
+## What a pass would change (not before the owner says so)
+- **Projections page:** a Questionable player's projection becomes projection × P(active). He'd get a "plays X%" tag,
+  and his "if he plays" number stays in the drawer. Whether the page shows the expected number or the if-he-plays
+  number is the owner's call.
+- **Streamers:** the "If he sits" rows could use P(active).
+- **Process:** NUMBERS.md rows for every hand-set number above, in the same commit.
+
+## Self-tests (rule 4)
+- The label join drops no injury row silently: counts are printed by roster status.
+- Non-degenerate: each variant's predictions differ from the baseline's on at least 5% of Questionable rows by 0.02+.
+- Failure injection: a planted row with a missing practice status and an unknown body part gets odds, not an error.
+  A week whose roster file is missing is skipped and named, not scored as all-inactive.
+- Walk-forward: no row of season S is in its own training set (asserted).
+
+## Where I'd look hardest for my own error
+- **The sat-week projection stand-in (Stage B).** It decides how much a wrong 100% costs.
+- **RES (placed on IR the same week) counts as inactive.** Patch 106 already catches some of these through Sleeper
+  late news, so Stage B prints the result with and without the players that rule would have caught. This only works
+  for weeks with a Sleeper status in the projection logs, which is 2026 only; earlier seasons can't be split.
+- **Practice status is the week's last listed one** (nflverse keeps only that). A Wednesday DNP that turns into a
+  Friday full practice reads as full.
+- **Role from the frame is missing for players with no recent game.** Those get the median and a flag, so rookies and
+  returning players are the weakest rows.
