@@ -640,6 +640,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     favors them' can't run now that only KTC and FantasyCalc vote; remove with an exact DOM-text diff (CLAUDE.md rule 4).
     (c) `blendOnRows`: on near-total blowouts (a side worth ~99% of the trade) the shown Blend totals blow up (the
     share's s / (1 − s) term); the % and the verdict are right. Display only.
+  - **January WR challenger (Dec 20, prospect_ideas_lab test 4):** college EPA per target (peak season × class-year
+    factor), from the ESPN usage files the dataset build already reads, added to the WR model: RPS −0.0034, 12 of 13
+    classes, both eras, walk-forward too. Explosive plays per target carries the same signal. Through the red-team
+    checklist in January; test the class-year factors against a fitted age curve first.
+  - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
+    2.59 with yard share)?
   - **Pre-draft snapshots (Dec 20, owner):** wr-model.yml's "Weekly pre-draft snapshot" step saves the upcoming class's
     pre-draft odds (all four positions, with board rank, tier and projected PPG) to
     data/archive/predraft-snapshots/<class>/<date>.json once a week while the files say "projected" (N155). Past classes'

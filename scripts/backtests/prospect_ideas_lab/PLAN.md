@@ -142,3 +142,42 @@ of whether it adds anything at all.
 - Catch rate here includes uncatchable targets, which PFF removes.
 - The expected-catch fit uses every season in the pool, all classes, so it isn't fit fold by fold. Its two
   constants are fit on 2,341 WR seasons, so the leak is small, but it's said here.
+
+## Test 4 result (Dec 20; `run_t4.py`, out/t4_out.txt; checks in `run_t4_checks.py`, out/t4_checks_out.txt)
+
+**Two inputs pass, both from the ESPN college usage files we already read:**
+
+| Added to the WR model | RPS change | Range (Bonferroni k = 6) | Classes better |
+|---|---|---|---|
+| **EPA per target** (peak season × class-year factor) | **−0.0034** | [−0.0053, −0.0016] | **12 / 13** |
+| Explosive plays per target (same) | −0.0021 | [−0.0040, −0.0001] | 10 / 13 |
+| Catch composite | −0.0016 | crosses 0 | 8 / 13 |
+| Catch rate above expected | −0.0015 | crosses 0 | 8 / 13 |
+| Yards per team target | −0.0012 | crosses 0 | 11 / 13 |
+| Catch composite × draft rank | −0.0013 | crosses 0 | 7 / 13 |
+
+- With EPA per target, every rung's log loss improves. Hit (14+) AUC goes 0.823 → 0.842, and elite (18+) 0.760 → 0.773.
+- Explosive plays per target lifts the elite AUC more (0.830).
+
+**Follow-up checks (written after the result, to try to break it; not pre-registered):**
+- EPA per target holds in both eras (2011–16 −0.0034, 6 / 6; 2017–23 −0.0034, 6 / 7) and walking forward from 2015
+  (−0.0034).
+- Both inputs together are no better than EPA per target alone (−0.0032): they carry the same signal.
+- The age factor matters. Raw EPA per target with no class-year factor is half as good (−0.0015). The career
+  average is weaker still (−0.0008). It's the public model's peak-gated, age-weighted form that works.
+- In the 14+ fit, EPA per target's standardized weight is +0.53, against −0.87 for draft rank. It doesn't replace
+  early breakout, which keeps +0.26.
+- Held out, the 10% of WRs it raised most hit 14+ 34% of the time, the 10% it cut most hit 12%, and all WRs 10%.
+  - Raised most: Waddle +41, Smith-Njigba +24, Bateman +24, Tillman +22, Collins +22.
+  - Cut most: D.J. Moore −24 (a hit, the biggest miss), Ross −14, Kirk −13.
+
+**Where I'd look hardest before it ships:**
+- The class-year factors are the public model's hand-set numbers, and they do real work here (raw is half as good).
+  January should test a fitted age curve against them, and NUMBERS needs a row either way.
+- The peak gate (6+ games, 30+ targets, best yard-share season) is ours. A different gate could matter.
+- ESPN's EPA model can change between seasons. Check that the 2026 season's file has the same columns and scale
+  before the 2027 class is graded on it.
+- Labels are best-two-seasons in Years 1–3. Players who broke out in Year 4 (Collins) count as misses here.
+
+**Status:** a real lead for the January WR model refit. It goes through the red-team checklist with the other January
+challengers; no live change during the playoffs pause.
