@@ -80,3 +80,29 @@ they're out (no PFF data). These three ideas need only data we already have. Lab
   real tie, not a test that changed nothing.
 - **For January:** the B2S rungs can stay as separate fits made monotone. A tiered model is worth a second look only
   for RB, with more inputs, inside test 3.
+
+## Tests 2 and 3 result (Dec 20, moved up from January at the owner's request; `run_t23.py`, out/t23_out.txt): nothing passes
+
+College seasons came from a scratch copy of `scripts/predraft/build.py`: its own matching, with the usage files read as
+CSV. It matched 91–94% of drafted players. Class year is counted from a player's first 6+ game season.
+
+**Test 2, age-weighted peak production (RPS change, 90% range, classes better):**
+
+| Pos | Class-year weights (public model) | Age weights (ours) |
+|---|---|---|
+| WR, in place of early breakout | −0.0006 [−0.0022, +0.0009], 8 / 13 | +0.0002, 6 / 13 |
+| RB, in place of reception share | +0.0003, 8 / 13 | +0.0010, 6 / 13 |
+| TE, in place of yard share | +0.0015, 5 / 13 | +0.0009, 5 / 13 |
+
+- **WR with class-year weights** is the only one leaning the right way, and it's a weak lead: the range crosses 0.
+  It's about as good as our yes / no "broke out by 20", not better.
+
+**Test 3, heavier penalty on college inputs:**
+- WR and RB pick ratio 1 (today) on 2011–2019: there's nothing to change.
+- TE picks ratio 4 there, but it's worse on 2020–2023: +0.0025 [+0.0012, +0.0033], 0 of 4 classes. A fit that tunes
+  well on old classes and fails on new ones is the overfitting this rule was written to catch.
+
+**Reading:** with draft capital already in, our free college inputs are at their limit. These reshapings of the same
+receiving share don't add signal. The public model's edge, if it has one, is in its PFF inputs (yards per route run,
+catch rate above expected), which we can't use. Filed: the WR class-year version as a weak lead to recheck in January
+on the Years 1–3 labels.
