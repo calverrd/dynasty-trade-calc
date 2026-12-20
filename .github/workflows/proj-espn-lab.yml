@@ -1,0 +1,55 @@
+name: Projections lab ESPN (swarm/proj-lab only)
+
+# (Dec 19, J24) The lab workspace can't reach ESPN, so ESPN's public weekly projections for past seasons are fetched
+# here and published as release assets (tag proj-lab-espn, a prerelease) for the lab to download. One request per
+# season (about 10 in all). Runs on pushes to swarm/proj-lab that touch the fetch script or this file, and by hand
+# (snapshot: the current season's not-yet-played weeks, saved with the fetch time, for the pregame-vs-rewritten check).
+# main never runs it, and nothing is committed to the repo.
+on:
+  push:
+    branches: [swarm/proj-lab]
+    paths:
+      - scripts/backtests/espn_proj_lab/fetch_espn.py
+      - .github/workflows/proj-espn-lab.yml
+  workflow_dispatch:
+    inputs:
+      snapshot:
+        description: "Snapshot the current season only (for the pregame check)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: proj-espn-lab
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30   # about 10 requests with retries
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view proj-lab-espn >/dev/null 2>&1 || gh release create proj-lab-espn --prerelease --target "$GITHUB_SHA" \
+            --title "Projections lab ESPN (not a site release)" --notes "ESPN public weekly projections for scripts/backtests/espn_proj_lab (J24). Lab data only."
+      - name: Fetch
+        run: |
+          mkdir -p espn_raw
+          if [ "${{ inputs.snapshot }}" = "true" ]; then
+            python -u scripts/backtests/espn_proj_lab/fetch_espn.py espn_raw 2026 2026 --snapshot 2>&1 | tee espn_raw/fetch_log_snapshot.txt
+          else
+            python -u scripts/backtests/espn_proj_lab/fetch_espn.py espn_raw 2017 2026 2>&1 | tee espn_raw/fetch_log.txt
+          fi
+      - name: Publish (also after a failure)
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: ls espn_raw/* >/dev/null 2>&1 && gh release upload proj-lab-espn espn_raw/* --clobber || true
