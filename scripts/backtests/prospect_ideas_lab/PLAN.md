@@ -1,0 +1,63 @@
+# Prospect model ideas from a public WR model (pre-registered Dec 20 2026, before any run)
+
+Three ideas from a public, well-documented WR rookie model (its author's name stays out of the repo, Patch 123). Its
+college inputs are PFF-only (yards per route run, catch rate above expected, contested catches, avoided tackles), so
+they're out (no PFF data). These three ideas need only data we already have. Labs only, on `swarm/dec-updates`; no
+`data/` file or model script changes. Test 1 runs now; tests 2 and 3 run in the January model window, on the same rows.
+
+## Shared rows, labels and scoring (all three tests)
+
+- **Rows:** each production builder's own frame (`dcd_lab/dump_frames.py`; `/home/claude/work/dcd/frame_{WR,RB,TE}.pkl`),
+  drafted players in settled classes. The builders' settled rule today gives classes **2011–2023** (WR 414, RB 283,
+  TE 183). Rule 5: every class the frame supports. 2024+ have no final Years 1–3 label; 2026 isn't touched.
+- **Label:** best-two-seasons PPG in Years 1–3 (`b2s`, the builders' own column; TE in TE scoring), cut at January's
+  B2S rungs (owner, Dec 18): **WR / RB 10 / 12 / 14 / 16 / 18 / 20, TE 8 / 10 / 12 / 14 / 16.** That gives 7 tiers for
+  WR / RB and 6 for TE.
+- **Validation:** leave one class out (every class), with expanding-window walk-forward from 2015 printed beside it.
+- **Metrics (one primary, so there's one answer):**
+  - **Primary:** the ranked probability score (RPS): the mean, over the rungs, of the Brier score of "reached this
+    rung". It's the proper score for tiered outcomes.
+  - **Also printed:** log loss at each rung, the multi-tier log loss, and AUC at the hit rung (WR 14+, RB 15+ is not a
+    rung, so 14+; TE 12+) and the elite rung (18+, TE 16+).
+- **Uncertainty:** class-cluster bootstrap of the difference, 3,000 draws, 90%.
+- **Pass (each test):** the RPS difference range is below 0, the test is better in more than half the classes, and
+  no rung's log loss is worse by more than 0.005.
+
+## Test 1: one tiered model vs separate yes / no fits (now)
+
+- **Current way (the bar):** one L2 logistic per rung, C = 0.2 (the WR builder's setting), each fit on its own. Where
+  they cross (the 16+ odds above the 14+ odds), the bar is made monotone by taking a running minimum down the rungs.
+  The builders fit two rungs now; fitting every rung is the fair version of "separate fits".
+- **Test:** one cumulative-logit model with the same inputs: shared slopes, one cutpoint per rung, and the same L2
+  penalty on the slopes (1 / (2C), as sklearn's). Fitted with scipy, so no new package.
+- **Inputs, the same for both:**
+  - WR: the builder's (log class rank, early declare, early breakout = breakout age ≤ 20, missing 21.5).
+  - RB: log pick + college reception share (the projection's inputs).
+  - TE: log pick + college receiving-yard share.
+  - Missing values are imputed with the training median; inputs are standardized on the training fold.
+- **Non-degenerate check (rule 4):** the two must differ on at least half the rows by 0.5 points at some rung, or the
+  test reports "no difference to measure".
+
+## Test 2: age-weighted peak production (January)
+
+- Each college season's receiving share (WR, TE: yard share; RB: reception share) is multiplied by an age-class factor:
+  freshman 1.25, sophomore 1.00, junior 0.80, senior 0.65, super-senior 0.50. These are the public model's numbers,
+  hand-set there; they're tested here as given, plus one variant of ours (factors from age at the season, not class
+  year).
+- The best adjusted season replaces the input it's testing against: WR early breakout, RB reception share, TE yard share.
+- Needs per-season college rows with ages (the dataset build has them; the frames keep only best and final). The
+  January plan states the source file.
+
+## Test 3: shrink college inputs harder than draft capital (January)
+
+- One L2 penalty for draft capital and a heavier one for college inputs, on the test-1 winner. Three ratios: 1 (today),
+  2 and 4. Picked on leave-one-class-out through 2019, then scored on 2020–2023 so the pick isn't graded on its own
+  data.
+- Each ratio is a hand-set number and gets a NUMBERS row if it ships.
+
+## Where I'd look hardest
+
+- Separate fits made monotone by a running minimum are the fair "current way". Without that, the tiered model wins
+  for a cosmetic reason.
+- RB 15+ (the live hit line) isn't a rung; 14+ stands in. If test 1 passes, the January rungs decide the lines.
+- Small samples at the top rungs (WR 20+ is about 3% of 414). The elite AUC is printed, but RPS decides.
