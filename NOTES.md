@@ -903,6 +903,14 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Dec 14: Gemini's check of 0d410ff found nothing new (fcLast is per draft year; the waiver fill on all three timeline
   years is right), and its pass on the Value chart and Prospects (1e86992) found nothing new: every audited page is done.
   Still ahead: F14 (the after-the-draft audit before April) and the January items.
+  Dec 20 (owner: "filter by draft year so it's not just 2027"; the design-canvas mockup): Prospects gets a class menu
+  (the board class, every drafted class 2011–2026, all) and four columns: Pre-draft odds (moves with the board), Post-draft
+  odds (locks at the real pick; a past class's come from the model files' own odds), Proj best 2 (moved out from under
+  the odds bar) and, for past classes, Result (the files' outcome fields once a class finishes; before that, seasons so
+  far, as the tier records count early hits) with a visible legend. Pre-draft odds weren't saved before the 2027 class,
+  so past classes say "Not saved". Gemini audited it (4 fixes, 2 nits) and confirmed the fixes. **April item:** after
+  the 2027 draft, the Pre-draft column should read the last weekly snapshot (data/archive/predraft-snapshots/2027/,
+  N155) instead of moving to the one locked column. check_prospects 12.
   Dec 14, later: the QB four-tier change (J21) touched Prospects, Profile Buckets, the Draft Board, the Rookies tab's
   pre-draft tier and the strategy tags (Value chart, card). Gemini's confirmation pass on 39fcaac and be3c345 found
   nothing wrong in them and two small things: QB4-C1 (the Draft Board's runout chip) and QB4-C2 (check_chart's gate test
@@ -918,7 +926,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   |---|---|---|---|---|
   | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. Dec 18: reopened, 493310f (Dec 17, swarm Pass 2: calibrateAdj grades each source at srcAdj(m); teamArchetype's lineup fills empty slots at waiver level) was never confirmed for this page; check_arch_cal.mjs added; Gemini confirmed 183deb5 and 493310f's hunks, nothing new. **Done** | none |
   | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done**  Dec 18: 460d87f (J5: strategyTagMap carries RDV_MED for the prediction log) confirmed, nothing new. Dec 18: reopened for 493310f's teamArchetype (the grid's and sheet's archetype dots) and a Tier Grid fix (FantasyCalc view: a player with no FantasyCalc value is placed by the number his chip shows); Gemini confirmed 183deb5, nothing new. **Done** | none |
-  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
+  | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Dec 20 redesign (past classes; Pre-draft / Post-draft / Proj best 2 / Result columns): audited and fixes confirmed by Gemini, nothing new. **Done** | none |
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
   | League tab | review and re-check, Dec 14 | 982eaa0, 0d410ff (LG-C1, LG-C3, the loader guard), b99ec38 (Dec 18: Matchups' QB-vs-QB start / sit divisor 11.2, R59) | Dec 14: confirmed; LG-C1, LG-C3 and the guard fixed (LG-C2 withdrawn); 0d410ff confirmed, nothing new. Dec 18: b99ec38 confirmed by Gemini (`qb_startsit.diff`), nothing new. **Done** | none |
   | Draft Board | Dec 14 | d990e3b, 34dd18e, 993a329, 360691b | Dec 14: nothing new; three first-pass claims withdrawn. Dec 14: 39fcaac and be3c345 confirmed; QB4-C1 (the runout chip said Contributor-or-better for QBs) fixed in a80b706, its check made independent of which chips show in deab696; Dec 14: a80b706, deab696 confirmed, nothing new. **Done** | none |
