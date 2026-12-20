@@ -907,3 +907,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — draft-capital delta lab (Dec 19, `swarm/dec-updates`, lab only)
 - Files: `scripts/backtests/dcd_lab/{PLAN.md, dump_frames.py, run_dcd.py, out/}`. Profile-only vs pick-only odds, leave one class out, every settled class. RB: the profile adds to the pick (log loss −0.020 [−0.035, −0.003]) and RBs ranked far above their pick hit 16% vs 5% expected. WR borderline, QB / TE not significant. Nothing on a page.
+
+### Log — Keeper menu link (Dec 19, `swarm/dec-updates`, owner)
+- `index.html`: both Keeper menu links (desktop menu, phone sheet) now open https://calverrd.github.io/redraft-trade-calc/index.html#league instead of `./keeper.html`. NOTES.md updated. check_site and check_syntax pass.
