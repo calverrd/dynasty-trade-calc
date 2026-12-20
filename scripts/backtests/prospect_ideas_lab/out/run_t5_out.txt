@@ -1,0 +1,29 @@
+WR seasons with 30+ targets: 1944; teammates' EPA matched for 93% (by class: 2011:100% 2012:99% 2013:100% 2014:94% 2015:97% 2016:97% 2017:94% 2018:85% 2019:79% 2020:93% 2021:96% 2022:94% 2023:92% 2024:97% 2025:87% 2026:91%)
+
+WR classes 2011-2023 (414): base (rank, early declare, early breakout) RPS 0.0622
+  a) peak season (test 4 candidate)    vs base -0.0022 [-0.0039, -0.0004] 10/13 PASS  (found 93%)
+  b) latest season                     vs base -0.0007 [-0.0022, +0.0007] 9/13 no | vs a +0.0015 [+0.0003, +0.0029] 4/13  (found 93%)
+  c) last two seasons                  vs base -0.0008 [-0.0022, +0.0007] 9/13 no | vs a +0.0014 [-0.0001, +0.0030] 4/13  (found 93%)
+  d) all seasons                       vs base -0.0009 [-0.0024, +0.0007] 9/13 no | vs a +0.0013 [-0.0005, +0.0032] 4/13  (found 93%)
+  e) QB-adjusted, peak season          vs base -0.0031 [-0.0057, -0.0006] 10/13 PASS | vs a -0.0008 [-0.0030, +0.0017] 9/13  (found 87%)
+  f) QB-adjusted, latest season        vs base -0.0001 [-0.0011, +0.0009] 6/13 no | vs a +0.0021 [+0.0004, +0.0038] 4/13  (found 86%)
+rule: replaces a only if it passes vs base and beats a -> none; a stays the January candidate
+
+2024-2026 class mean 14+ odds: 2024: today9% a)9% b)9% c)9% d)9% e)9% f)9%; 2025: today10% a)9% b)9% c)9% d)9% e)9% f)10%; 2026: today10% a)9% b)10% c)9% d)9% e)9% f)9%
+14+ odds, 2024-2026 classes (today | a b c d e f):
+  KC Concepcion          2026   33% |  14%  29%  24%  22%  19%  29%
+  Carnell Tate           2026   42% |  63%  55%  47%  48%  61%  52%
+  Jordyn Tyson           2026   46% |  36%  39%  40%  39%  31%  47%
+  Travis Hunter          2025   42% |  33%  37%  37%  37%  35%  40%
+  Tetairoa McMillan      2025   33% |  36%  35%  38%  44%  44%  39%
+  Marvin Harrison Jr.    2024   42% |  46%  45%  42%  42%  56%  49%
+  Malik Nabers           2024   46% |  38%  42%  46%  46%  28%  40%
+  Emeka Egbuka           2025   39% |  30%  30%  30%  31%  31%  31%
+  Makai Lemon            2026   26% |  28%  28%  26%  27%  17%  23%
+  Jalen Royals           2025    5% |  15%   7%  10%  11%  10%   7%
+
+KC Concepcion's seasons (EPA per target, teammates' EPA per target, z, QB-adjusted z):
+ season  tg   ys  epa_t  oth     z    za
+   2023  90 0.33   0.51 0.37 -1.12 -0.28
+   2024  64 0.15   0.41 0.89 -1.63 -2.26
+   2025 100 0.27   0.48 0.38 -0.15 -0.38

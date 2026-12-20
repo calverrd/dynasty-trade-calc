@@ -652,6 +652,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Also before trusting big moves (owner question, Dec 20: KC Concepcion 33% → 14%, read off his 2023 freshman season
     at the 10th percentile, ×1.25): test which season EPA is read from (peak yard-share season vs latest vs last two
     pooled) and an adjustment for his QB / offense, both pre-registered with the challenger.
+    **Ran Dec 20 (prospect_ideas_lab test 5, run_t5.py):** the peak season reads best; latest (+0.0015 worse than peak,
+    range above 0), last two and all seasons are worse. QB-adjusted peak (his EPA per target minus his teammates') beat the
+    base the most (−0.0031 [−0.0057, −0.0006], 10/13) but not the peak version (−0.0008, crosses 0). January: peak
+    z-scored stays the candidate; QB-adjusted peak goes in as its challenger. Concepcion: 33% today, 14% peak, 19%
+    QB-adjusted (his 2023 teammates averaged 0.37 EPA per target, so most of his low number was the offense).
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
   - **January near-miss challengers (Dec 20, nearmiss_lab rounds 1–2; second looks, so each must also hold on 2026):**
