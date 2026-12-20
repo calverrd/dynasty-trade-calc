@@ -920,3 +920,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 ### Log — Projections Range column + scaled ranges (Dec 19, `swarm/dec-updates`)
 - Files: index.html (projRangeQ split out of the drawer, Range column, ratio scaling), tests/site/check_proj_ranges.mjs (sections 3 and 9), NUMBERS N152 / N153, NOTES, scripts/backtests/range_scoring_lab/. check_proj_ranges 83/83, check_site all passed, check_kdst 48/48, syntax ok. Needs Gemini's confirmation pass.
 - (Dec 19, later) Gemini review of 9cfc261: rngOf D/ST null guard (unreachable: renderProj returns while PROJ.doc is null), vp looked up once, N137 note. check_proj_ranges 83/83, check_kdst 48/48, check_site all passed.
+
+### Log — Matchups team ranges lab (Dec 19, `swarm/dec-updates`, lab only)
+- Files: `scripts/backtests/team_range_lab/`. Simulated team totals 2023–25: overall 20.8% / 17.3% below / above, but seasons swing (2025 31% / 10%); fails the per-season rule, so team ranges stay off Matchups. Teammate correlation small (QB–WR +0.24). Next: a plan for a running season-lean correction.
