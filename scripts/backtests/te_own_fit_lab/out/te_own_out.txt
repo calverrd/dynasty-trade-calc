@@ -1,0 +1,35 @@
+self-tests: TE-only training holds only TE rows; planted WR rows move the pooled fit (max 1.16) and not the TE-only fit — passed
+ran base (live: split, every position) (20s)
+ran a) split, TEs only (8s)
+ran b) no split, TEs only (5s)
+ran c) split, every position, TE rows x3 (120s)
+
+base check: live recipe TE MAE 2022-2026 3.6961 vs proj_ablation_lab C_comp_split 3.6961 (recorded); frame from 2013
+
+## primary 2018-2021: 4103 TE player-weeks, 4 seasons; base MAE 3.826, bias +0.055
+  base (live: split, every position)       MAE 3.826 start/sit 54.9% bias +0.055
+  a) split, TEs only                       MAE 3.835 Δ+0.0090 [-0.0173, +0.0312] better 0/4 (2018:+0.022 2019:+0.011 2020:+0.002 2021:+0.003) start/sit 53.3% (-1.5) bias +0.002
+  b) no split, TEs only                    MAE 3.834 Δ+0.0079 [-0.0170, +0.0326] better 0/4 (2018:+0.015 2019:+0.007 2020:+0.008 2021:+0.003) start/sit 53.8% (-1.0) bias +0.002
+  c) split, every position, TE rows x3     MAE 3.812 Δ-0.0144 [-0.0220, -0.0068] better 4/4 (2018:-0.016 2019:-0.012 2020:-0.022 2021:-0.007) start/sit 53.9% (-1.0) bias +0.025
+
+## replication 2022-2026: 5263 TE player-weeks, 5 seasons; base MAE 3.696, bias +0.043
+  base (live: split, every position)       MAE 3.696 start/sit 53.9% bias +0.043
+  a) split, TEs only                       MAE 3.701 Δ+0.0046 [-0.0116, +0.0200] better 2/5 (2022:-0.003 2023:+0.001 2024:-0.015 2025:+0.029 2026:+0.012) start/sit 53.7% (-0.2) bias +0.012
+  b) no split, TEs only                    MAE 3.693 Δ-0.0026 [-0.0190, +0.0130] better 3/5 (2022:-0.019 2023:-0.006 2024:-0.029 2025:+0.035 2026:+0.006) start/sit 54.1% (+0.2) bias -0.007
+  c) split, every position, TE rows x3     MAE 3.691 Δ-0.0052 [-0.0110, +0.0002] better 4/5 (2022:-0.011 2023:+0.003 2024:-0.006 2025:-0.007 2026:-0.004) start/sit 54.1% (+0.2) bias +0.023
+
+## all 2018-2026: 9366 TE player-weeks, 9 seasons; base MAE 3.753, bias +0.048
+  base (live: split, every position)       MAE 3.753 start/sit 54.3% bias +0.048
+  a) split, TEs only                       MAE 3.760 Δ+0.0065 [-0.0073, +0.0208] better 2/9 (2018:+0.022 2019:+0.011 2020:+0.002 2021:+0.003 2022:-0.003 2023:+0.001 2024:-0.015 2025:+0.029 2026:+0.012) start/sit 53.6% (-0.8) bias +0.007
+  b) no split, TEs only                    MAE 3.755 Δ+0.0020 [-0.0121, +0.0164] better 3/9 (2018:+0.015 2019:+0.007 2020:+0.008 2021:+0.003 2022:-0.019 2023:-0.006 2024:-0.029 2025:+0.035 2026:+0.006) start/sit 54.0% (-0.3) bias -0.003
+  c) split, every position, TE rows x3     MAE 3.744 Δ-0.0092 [-0.0136, -0.0046] better 8/9 (2018:-0.016 2019:-0.012 2020:-0.022 2021:-0.007 2022:-0.011 2023:+0.003 2024:-0.006 2025:-0.007 2026:-0.004) start/sit 54.0% (-0.3) bias +0.024
+
+## page blend at TE weight 0.45 (4104 rows with Sleeper, 2022-2025; 2026 Sleeper isn't in this file): base page MAE 3.636
+  a) split, TEs only                       page Δ-0.0021 [-0.0113, +0.0067] better 3/4
+  b) no split, TEs only                    page Δ-0.0026 [-0.0105, +0.0049] better 3/4
+  c) split, every position, TE rows x3     page Δ+0.0001 [-0.0030, +0.0032] better 2/4
+
+## pass rule (PLAN.md)
+  a) split, TEs only                       1 primary MAE MISS 2 start/sit MISS 3 bias ok 4 replication MISS 5 blend MISS -> no
+  b) no split, TEs only                    1 primary MAE MISS 2 start/sit ok 3 bias ok 4 replication ok 5 blend MISS -> no
+  c) split, every position, TE rows x3     1 primary MAE ok 2 start/sit ok 3 bias ok 4 replication ok 5 blend MISS -> no
