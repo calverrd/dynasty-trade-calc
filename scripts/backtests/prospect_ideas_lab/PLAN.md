@@ -274,3 +274,27 @@ sportsdataverse usage files the dataset build reads (seasons with 1+ games).
 - Receiving composite in place of reception share: +0.0002, 3/13.
 
 Every one has a positive coefficient, so receiving does matter, but best reception share already carries it.
+
+## Test 8: early breakout vs EPA when they disagree (filed Dec 20, before the run)
+
+Owner, Dec 20: the page put Malik Nabers (early breakout, below-average EPA) ahead of Marvin Harrison Jr. (late
+breakout, strong EPA), and so far Nabers hit. The question is which input was right more often when they point
+opposite ways.
+
+- **Data:** settled WR classes 2011–2023, on the page's own hit definition (the file's `up`: a 14+ season, 8+ games).
+  Inputs are the live file's (log WR rank, early declare, early breakout) plus EPA from test 6 (raw × class-year
+  factor, then z-scored within season).
+- **Scoring:** each class's odds come from a fit without that class. C = 0.2, and 14+ is capped at 12+, as the live
+  model does.
+- **Groups:**
+  - EB+ / EPA−: early breakout, EPA below 0.
+  - EB− / EPA+: no early breakout, EPA above 0.
+  - Both +.
+  - Both −.
+- **Printed for each group:** n, average odds today and with EPA, actual hit rate, Brier for both models, and the
+  players with the highest odds today.
+- **Reading:** in the two disagreement groups, the model whose average odds sit closer to the actual rate, with the
+  lower Brier, was right. If early breakout wins its group, the January challenger also tests an early breakout ×
+  EPA term (k grows by one).
+- **Not a pass test:** it only shapes the January plan. The groups are small, so a 95% interval on each group's hit
+  rate is printed.
