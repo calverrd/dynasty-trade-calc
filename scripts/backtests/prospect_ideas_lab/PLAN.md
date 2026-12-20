@@ -106,3 +106,39 @@ CSV. It matched 91–94% of drafted players. Class year is counted from a player
 receiving share don't add signal. The public model's edge, if it has one, is in its PFF inputs (yards per route run,
 catch rate above expected), which we can't use. Filed: the WR class-year version as a weak lead to recheck in January
 on the Years 1–3 labels.
+
+## Test 4: the public model's WR inputs, rebuilt from free data (pre-registered Dec 20, before the run)
+
+The owner asked to dig further into the WR side. That model's edge is its inputs. The usage files we already read
+have targets, catches, yards, EPA per target and explosive plays for every college season, so its main inputs can be
+approximated without PFF.
+
+**Rows, labels and scoring:** as tests 1–3, with WR only (414 players, classes 2011–2023), separate fits per rung,
+RPS, leave one class out. Each variant is **added** to the WR builder's inputs (log class rank, early declare, early
+breakout). Six variants, so the class bootstrap range is Bonferroni-widened (k = 6). Pass: range below 0, better in
+more than half the classes, and no rung's log loss worse by more than 0.005.
+
+**Inputs ("peak-gated" as the public model does):**
+- Each comes from his best season: his highest receiving-yard-share season with 6+ games and 30+ targets.
+- It's multiplied by the class-year factor (1.25 / 1.00 / 0.80 / 0.65 / 0.50).
+- If no season qualifies, the training median is used.
+
+| Name | Built as | Stands in for |
+|---|---|---|
+| `catch_ax` | catch rate minus the catch rate expected at his yards per catch (a straight-line fit over every WR season in the pool) | catch rate above expected; yards per catch stands in for depth of target, which we don't have |
+| `catch_comp` | 0.67 × `catch_ax` + 0.33 × his career catch rate above expected, each z-scored | the catch composite (same 67 / 33 weights) |
+| `epa_t` | EPA per target | yards per route run (efficiency per opportunity) |
+| `ypt` | receiving yards per team target | yards per team pass attempt, the free cousin of yards per route run |
+| `expl_t` | explosive plays per target | big-play ability |
+
+**Variants:** +`catch_comp`; +`catch_ax`; +`epa_t`; +`ypt`; +`expl_t`; +`catch_comp` and `catch_comp` × draft rank
+(the public model's point is that catching matters through its interaction with draft capital).
+
+**Also printed:** each input's partial correlation with best-two-seasons PPG after draft rank. This is a quick check
+of whether it adds anything at all.
+
+**Where I'd look hardest:**
+- Yards per catch is a weak stand-in for depth of target.
+- Catch rate here includes uncatchable targets, which PFF removes.
+- The expected-catch fit uses every season in the pool, all classes, so it isn't fit fold by fold. Its two
+  constants are fit on 2,341 WR seasons, so the leak is small, but it's said here.
