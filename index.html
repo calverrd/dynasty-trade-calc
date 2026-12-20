@@ -12540,7 +12540,7 @@
     function projRangeQ(r, sc, ksc, isKP) {
       const d = PROJ.doc || {}, info = d.r_info || {}, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
       if (/^(Out|IR|Sus|PUP)/i.test(r.inj || '')) return { msg: `${esc(r.nm)} is ruled out (${esc(r.inj)}), so there's no range.` };
-      let q, method, scaled = null;
+      let q, method, scaled = null, vp = null;   // vp: his full-PPR Proj, looked up once (Dec 19, Gemini)
       if (isKP) {
         const k = info.kdst && info.kdst.K;
         if (!k || !Array.isArray(k.q)) return { msg: 'No kicker range in this week\'s build.' };
@@ -12555,12 +12555,13 @@
         // half PPR and PPR + 6-point pass TDs + yardage bonuses + TE premium stay within 3 points of 20% / 20%; standard
         // scoring runs a little low (24-27% of weeks under the floor for RB / WR / TE). NUMBERS N153.
         if (!projScSame(sc, STATS_STD_SC, PROJ_SC_OFF, projScSkip(r.pos))) {
-          const ppr = projOf(r.sid, STATS_STD_SC), vp = ppr ? ppr.v : null;
+          const ppr = projOf(r.sid, STATS_STD_SC); vp = ppr ? ppr.v : null;
           if (!(vp >= PROJ_RNG_MINV) || !(r.v > 0)) return { msg: 'Ranges are built in full PPR, and his full-PPR projection is too small to scale to this league\'s scoring.' };
           const k = r.v / vp; q = q.map(x => x * k); scaled = k;
           method += `; scaled to this league's scoring: his full-PPR range × ${f1(r.v)} / ${f1(vp)}`;
         }
-        if (Math.abs((scaled ? projOf(r.sid, STATS_STD_SC).v : r.v) - rr[3]) >= 0.5) method += `; built around ${f1(rr[3])}, and Proj has moved to ${f1(scaled ? projOf(r.sid, STATS_STD_SC).v : r.v)} in full PPR since (Sleeper's number changed)`;
+        const vNow = scaled ? vp : r.v;
+        if (Math.abs(vNow - rr[3]) >= 0.5) method += `; built around ${f1(rr[3])}, and Proj has moved to ${f1(vNow)} in full PPR since (Sleeper's number changed)`;
       }
       return { q, method, scaled };
     }
@@ -12639,7 +12640,7 @@
       // (Dec 19, owner) Range column, in the gap between Player and Proj from 768 px: each row's floor (P20) to ceiling
       // (P80) as a line, the median (P50) as a tick and Proj (the average week) as a diamond, on one scale for the rows
       // shown, so players compare at a glance. Same numbers and same hide rules as the drawer; a hidden row says why on hover.
-      const rngOf = r => { if (isDP) { const k = (PROJ.doc.r_info || {}).kdst && PROJ.doc.r_info.kdst.DST;
+      const rngOf = r => { if (isDP) { const k = (((PROJ.doc || {}).r_info || {}).kdst || {}).DST;   // (Dec 19, Gemini) guarded like dstRangeHtml
           if (!k || !Array.isArray(k.q) || r.pj == null) return { msg: 'No D/ST range in this week\'s build.' };
           if (!projScSame(dsc && dsc.sc, DEF_STD_SC, PROJ_SC_DEF)) return { msg: 'D/ST ranges are built in standard DEF scoring; this league scores D/STs differently, so they\'re hidden here.' };
           return { q: dstRangeQ(r, k) }; } return projRangeQ(r, sc, ksc, isKP); };
