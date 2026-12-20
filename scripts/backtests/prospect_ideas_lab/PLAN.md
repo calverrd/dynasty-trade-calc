@@ -265,3 +265,12 @@ sportsdataverse usage files the dataset build reads (seasons with 1+ games).
 - **Where I'd look hardest:**
   - the usage files' RB rows can miss transfers (the match rate is printed);
   - "explosive" counts rushing plus receiving plays, so (d) partly measures workload.
+
+**Test 7 results (Dec 20, run_t7.py, out/run_t7_out.txt): nothing passes.** Base RPS 0.0714, 14+ AUC 0.873.
+- Career receiving yards per game: +0.0003, 6/13.
+- Best season's receiving yards per game: +0.0002, 6/13.
+- EPA per target: +0.0003, 7/13.
+- Explosive plays per game: +0.0004, 4/13.
+- Receiving composite in place of reception share: +0.0002, 3/13.
+
+Every one has a positive coefficient, so receiving does matter, but best reception share already carries it.
