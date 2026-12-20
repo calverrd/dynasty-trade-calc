@@ -1,37 +1,33 @@
-# Dynasty Rookie Model Adversarial & Red-Team Checklist
+# Prospect lab red-team checklist (rewritten Dec 20 2026 after Fable's second review)
 
-## Temporal Leakage & Splits
-- [ ] **Enforce strict expanding-window draft-class splits**
-  - Train on classes <= T-1, tune on T, hold out T+1; ban random K-fold splits across draft years.
-- [ ] **Audit pre-draft vs. post-draft timestamp cutoffs**
-  - Strip NFL Draft capital, landing spot, and camp buzz from pre-draft models; verify feature freeze dates.
-- [ ] **Apply multi-year horizon embargo buffers**
-  - Exclude draft classes without completed N-year outcome windows (e.g., Year 1-3 PPG/WAR) from training labels.
+Every line is a check the lab prints, with a threshold. The old 14 generic boxes are gone: several contradicted the
+repo (stripping draft capital, adding undrafted players, train / tune / hold-out splits, "reject trees"). The bar
+and order are in JANUARY_PROCESS.md. "To build" marks a helper that doesn't exist yet; it is written before January.
 
-## Target & Sample Bias
-- [ ] **Include undrafted and declared non-drafted cohorts**
-  - Eliminate survivorship bias by scoring all combine/declared prospects, not just drafted players.
-- [ ] **Stress-test injury and opportunity censoring**
-  - Compare games-played thresholds vs. per-game efficiency targets so early injuries do not masquerade as busts.
-- [ ] **Test multi-threshold binary targets (Top-12, Top-24, Flex)**
-  - Verify rank-order stability across hit tiers instead of tuning hyperparameters to a single arbitrary cutoff.
+## Before the run
+- [ ] **Reproduce the shipped file to the digit.** The lab's incumbent fit reproduces `data/predraft-<pos>.json`'s
+  settled odds within 0.05 points on every row. Command: the lab prints the largest gap and stops above 0.05.
+- [ ] **Hash every input file:** dataset CSV, frames, usage files, stats. The SHA-256s are printed at the top of the output.
+- [ ] **The settled-class rule:** classes ≤ (last final season − 2), from the one "season final" function
+  (JANUARY_PROCESS §1). The lab prints the class range and count.
+- [ ] **The register:** the variant is added to `scripts/backtests/REGISTER.md` before it is scored.
 
-## Feature & Covariate Shift
-- [ ] **Run adversarial validation (Train vs. OOT classifier)**
-  - Train a classifier to distinguish historical classes from the incoming class; drop features driving AUC > 0.60.
-- [ ] **Normalize college era, pace, and conference inflation**
-  - Use era-adjusted market shares (Dominator, YPRR, Adjusted Yards/Attempt) rather than raw counting stats.
-- [ ] **Inject noise and missingness perturbations**
-  - Simulate missing Combine/Pro Day testing and +/- 5% measurement noise; reject brittle high-variance trees.
-- [ ] **Ablate draft capital and consensus ADP anchors**
-  - Measure standalone prospect signal without draft pick/ADP to ensure the model finds edge beyond market consensus.
+## Scoring (printed for every variant)
+- [ ] **Against the incumbent,** leave one class out: primary metric Δ, Bonferroni range, classes won. Against
+  pick-only only as context.
+- [ ] **Exact sign-flip test** on the class means, beside the bootstrap range. The 13-class bootstrap's nominal 90%
+  covers about 85%.
+- [ ] **Most influential:** the result without its most influential player and without its most influential class.
+  One hit at 2% odds costs 3.9 log-loss units; a 0.003 gain across 411 WRs totals 1.2. A pass that flips sign when
+  one player is dropped is reported as fragile and isn't adopted on that lab alone.
+- [ ] **Inside Rounds 1–3:** the metric and AUC for picks 1–105 only, since pooled AUC (0.86–0.91) hides 0.65–0.74 there.
+- [ ] **Predicted vs actual hits by class:** sum of odds vs hits, each class, and the largest miss.
+- [ ] **Calibration by draft round** (1, 2, 3, Day 3): shown vs actual hit rate with n.
+- [ ] **Games-gate stress:** the result with a 6-game and a 10-game gate beside the 8-game label. A pass that
+  disappears at one of them is reported.
+- [ ] **Pick-only benchmark:** printed as context, not as the bar.
 
-## Calibration & Brier/AUC Audit
-- [ ] **Decompose Brier Score into Reliability, Resolution, and Uncertainty**
-  - Confirm Brier gains come from true probability calibration (Reliability) rather than base-rate shifts.
-- [ ] **Evaluate ROC-AUC alongside PR-AUC and Top-Decile Lift**
-  - Prevent high overall AUC driven by easy Round 7/UDFA negatives while failing to separate Rounds 1-2 rookies.
-- [ ] **Benchmark against naive Draft Capital + Age baseline**
-  - Require statistically significant out-of-time Brier Skill Score (BSS > 0) and paired bootstrap AUC gain over baseline.
-- [ ] **Audit subgroup calibration by position and draft round**
-  - Check reliability curves across RB/WR/TE/QB and Day 1 vs. Day 2-3 picks to catch systematic overconfidence.
+## After adoption
+- [ ] **Post-draft snapshot:** when a class turns "final" after the draft, its odds are saved (the numbers used in
+  rookie drafts). Extends `snapshot_predraft.py` (to build).
+- [ ] **Removal rule:** the input is re-scored on each newly settled class and removed after two against it.

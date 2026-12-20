@@ -8,10 +8,10 @@ from sklearn.linear_model import LogisticRegression
 WD, DPKL, LAST, OUTD = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4]; SMOKE = "--smoke" in sys.argv
 os.makedirs(OUTD, exist_ok=True)
 FIRST_TRAIN, FIRST_SCORE = 2019, 2020          # PLAN: 2019 is the first season with game-day INA statuses
-K, NB, LEVEL = 3, 3000, 0.90                   # Bonferroni k (variants a-c), bootstrap draws, range level
+K, NB, LEVEL = 2, 3000, 0.90                   # Bonferroni k (a vs status-only, b vs a; amended after Fable), draws, level
 N0 = 10.0                                      # PLAN variant c: player-history shrink (hand-set, no source, one value)
 C_REG = 1.0                                    # logistic regularization, sklearn default, unchanged for every variant
-CAL_TOL, CAL_MIN = 0.08, 50                    # PLAN pass rule: calibration miss per tenth with 50+ rows
+CAL_TOL, CAL_MIN = 0.05, 200                   # PLAN amendment: the Questionable-DNP cell within ±0.05 with 200+ rows (hand-set, no source)
 lines = []; say = lambda t="": (print(t, flush=True), lines.append(str(t)))
 rng = np.random.default_rng(20)
 
@@ -22,7 +22,14 @@ I = I.merge(R[["season", "week", "gsis_id", "status"]], on=["season", "week", "g
 say(f"injury-report rows {len(I)} ({I.season.min()}-{I.season.max()}); game-day roster status: " + ", ".join(f"{k} {v}" for k, v in I.status.fillna("missing").value_counts().items()))
 miss_wk = sorted({(s, w) for (s, w), g in I.groupby(["season", "week"]) if g.status.isna().all()})
 if miss_wk: say(f"weeks with no roster file rows, skipped (not scored as inactive): {miss_wk}")
-I = I[I.status.isin(["ACT", "INA", "RES"])].copy(); I["y"] = (I.status == "ACT").astype(int)
+# (Dec 20, amended) label = played an offensive snap. The roster's ACT was wrong for 77 of 79 Out players it marked
+# active; snap counts agree with INA / RES every time. Rows need a roster status for the week (the team's file exists).
+SNP = pd.read_csv(os.path.join(WD, "snap_rows.csv.gz"))
+I = I[I.status.isin(["ACT", "INA", "RES"])].merge(SNP, on=["season", "week", "gsis_id"], how="left")
+I["y"] = (I.offense_snaps.fillna(0) > 0).astype(int)
+say(f"label: played an offensive snap; roster ACT with no snap {int(((I.status == 'ACT') & (I.y == 0)).sum())}, INA / RES with a snap {int(((I.status != 'ACT') & (I.y == 1)).sum())}")
+out_act = I[I.report_status == "Out"].y.mean(); say(f"label check: Out rows that played a snap {out_act:.2%} (must be under 1%)")
+assert out_act < 0.01, "label check failed: Out players show as active"
 I["st"] = I.report_status.fillna("None")
 PR = {"Did Not Participate In Practice": "DNP", "Limited Participation in Practice": "LP", "Full Participation in Practice": "FP"}
 I["pr"] = I.practice_status.map(PR).fillna("None")
@@ -53,8 +60,7 @@ I["st_pr"] = I.st + "|" + I.pr
 if SMOKE:   # a code check before January: labels shuffled, so nothing printed is a result (the run is pre-registered)
     I["y"] = rng.permutation(I.y.values); say("SMOKE RUN: labels shuffled; no number below is a result")
 VAR = {"a) status x practice + position": (["st_pr", "position"], []),
-       "b) a + role + games missed + body part": (["st_pr", "position", "prev", "inj"], ["role", "role_missing"]),
-       "c) b + player history": (["st_pr", "position", "prev", "inj"], ["role", "role_missing", "hist"])}
+       "b) a + role + games missed + body part": (["st_pr", "position", "prev", "inj"], ["role", "role_missing"])}   # c (history) dropped: Fable
 def fit_pred(tr, te, cats, nums):
     Xtr = design(tr, cats, nums); Xte = design(te, cats, nums, list(Xtr.columns))
     mu, sd = Xtr[nums].mean(), Xtr[nums].std().replace(0, 1)
@@ -77,12 +83,10 @@ seasons = [s for s in range(FIRST_SCORE, LAST + 1) if s in set(I.season)]
 if SMOKE: seasons = seasons[-1:]   # the last season asked for (LAST), labels shuffled
 P = pd.DataFrame(index=I.index)
 for S in seasons:
-    tr, te = I[I.season < S].copy(), I[I.season == S].copy()
+    tr, te = I[(I.season < S) & (I.st == "Questionable")].copy(), I[(I.season == S) & (I.st == "Questionable")].copy()   # amendment: Questionable rows only
     assert not set(tr.index) & set(te.index) and (tr.season < S).all(), "walk-forward"
-    base = tr.groupby("st").y.mean(); P.loc[te.index, "base"] = te.st.map(base).fillna(tr.y.mean()).values
+    P.loc[te.index, "base"] = tr.y.mean()   # status-only: every Questionable row gets the training rate
     for nm, (cats, nums) in VAR.items():
-        if "hist" in nums:
-            h_tr, h_te = history(tr, te, cats, [n for n in nums if n != "hist"]); tr["hist"] = h_tr.values; te["hist"] = h_te.values
         P.loc[te.index, nm] = fit_pred(tr, te, cats, nums)[0]
     say(f"scored {S}: {len(te)} rows (trained on {tr.season.min()}-{S - 1}, {len(tr)} rows)")
 
@@ -90,13 +94,11 @@ for S in seasons:
 T = I.loc[P.dropna().index].copy(); T[P.columns] = P.loc[T.index]
 inj = I.iloc[:1].copy(); inj["pr"] = "None"; inj["inj"] = "unknown-part"; inj["st_pr"] = inj.st + "|None"
 cats, nums = VAR["b) a + role + games missed + body part"]
-p_inj = fit_pred(I[I.season < (seasons[0])], inj, cats, nums)[0]
+p_inj = fit_pred(I[(I.season < seasons[0]) & (I.st == "Questionable")], inj, cats, nums)[0]
 assert np.isfinite(p_inj).all(), "injected row with no practice status / unknown body part"
 q = T[T.st == "Questionable"]
 for nm in VAR:
     moved = (np.abs(q[nm] - q.base) >= 0.02).mean(); assert moved >= 0.05, f"degenerate: {nm} moved {moved:.1%} of Questionable rows"
-if I[I.season < seasons[-1]].season.nunique() >= 2:   # history needs two training seasons to build out of fold
-    hb = (np.abs(q["c) b + player history"] - q["b) a + role + games missed + body part"]) >= 0.02).mean(); assert hb >= 0.01, f"degenerate: history moved {hb:.1%}"
 say(f"self-tests: walk-forward, injected row ({p_inj[0]:.2f}), every variant moves Questionable rows — passed")
 
 # ---------------------------------------------------------------- scoring
@@ -105,24 +107,30 @@ def boot(d, wk):
     W = pd.DataFrame(dict(w=wk, d=d)).groupby("w").d.agg(["sum", "count"]); s, c = W["sum"].values, W["count"].values
     ix = rng.integers(0, len(s), (NB, len(s))); bs = s[ix].sum(1) / c[ix].sum(1); al = (1 - LEVEL) / K
     return np.percentile(bs, [100 * al / 2, 100 - 100 * al / 2])
-def calib(p, y):
-    df = pd.DataFrame(dict(p=p, y=y)); df["b"] = pd.qcut(df.p.rank(method="first"), 10, labels=False)
-    g = df.groupby("b").agg(p=("p", "mean"), y=("y", "mean"), n=("y", "size")); g = g[g.n >= CAL_MIN]
-    return (g.y - g.p).abs().max() if len(g) else np.nan, g
+def cell_cal(X, col):
+    """(amended) calibration by status x practice cell: shown vs actual active rate; the gate is the Questionable-DNP cell"""
+    g = X.groupby("pr").agg(p=(col, "mean"), y=("y", "mean"), n=("y", "size"))
+    dnp = g.loc["DNP"] if "DNP" in g.index else None
+    return g, (abs(dnp.y - dnp.p) if dnp is not None and dnp.n >= CAL_MIN else np.nan), (int(dnp.n) if dnp is not None else 0)
+X = T[T.st == "Questionable"]; y = X.y.values; wk = (X.season * 100 + X.week).values
+say(f"\n## Questionable (fit and scored on Questionable rows only): {len(X)} rows, {X.season.min()}-{X.season.max()} ({X.season.nunique()} seasons), active {y.mean():.1%}")
+names = list(VAR); ref = {names[0]: "base", names[1]: names[0]}   # amended: a vs status-only, then b vs a
 res = {}
-for lab, M in [("Questionable (primary)", T.st == "Questionable"), ("Doubtful", T.st == "Doubtful"), ("all report rows", T.st.notna())]:
-    X = T[M]; y = X.y.values; wk = (X.season * 100 + X.week).values; e0 = ll(X.base.values, y)
-    say(f"\n## {lab}: {len(X)} rows, {X.season.min()}-{X.season.max()} ({X.season.nunique()} seasons), active {y.mean():.1%}; baseline log loss {e0.mean():.4f}, Brier {((X.base - y) ** 2).mean():.4f}")
-    for nm in VAR:
-        e = ll(X[nm].values, y); d = e - e0; lo, hi = boot(d, wk); by = pd.Series(d).groupby(X.season.values).mean(); won = int((by < 0).sum())
-        cm, _ = calib(X[nm].values, y)
-        say(f"  {nm:42} log loss {e.mean():.4f} Δ{d.mean():+.4f} [{lo:+.4f}, {hi:+.4f}] better {won}/{len(by)}; Brier {((X[nm] - y) ** 2).mean():.4f}; worst tenth miss {cm:.3f}")
-        if lab.startswith("Questionable"): res[nm] = dict(hi=hi, won=won, n=len(by), cal=cm)
-say("\n## pass rule (PLAN.md): Questionable log loss range below 0, better in 5+ of 7 seasons, calibration within ±0.08")
-need = 5 if not SMOKE else 1
+for nm in names:
+    e = ll(X[nm].values, y); e0 = ll(X[ref[nm]].values, y); d = e - e0; lo, hi = boot(d, wk)
+    by = pd.Series(d).groupby(X.season.values).mean(); won = int((by < 0).sum())
+    g, cm, nd = cell_cal(X, nm)
+    say(f"  {nm:42} vs {ref[nm] if ref[nm] != 'base' else 'status-only'}: log loss {e.mean():.4f} Δ{d.mean():+.4f} [{lo:+.4f}, {hi:+.4f}] better {won}/{len(by)}; "
+        f"Brier {((X[nm] - y) ** 2).mean():.4f}; Questionable-DNP cell miss {cm:.3f} (n {nd})")
+    say("     by practice status (shown / actual, n): " + ", ".join(f"{k} {r.p:.0%}/{r.y:.0%} ({int(r.n)})" for k, r in g.iterrows()))
+    res[nm] = dict(hi=hi, won=won, n=len(by), cal=cm)
+say(f"\n## pass rule (PLAN.md amendments): log loss range below 0 vs its reference, better in 5+ of 7 seasons, Questionable-DNP cell within ±{CAL_TOL} with {CAL_MIN}+ rows")
+need = 5 if not SMOKE else 1; winner = None
 for nm, r in res.items():
     ok = r["hi"] < 0 and r["won"] >= min(need, r["n"]) and (r["cal"] <= CAL_TOL if r["cal"] == r["cal"] else False)
     say(f"  {nm:42} -> {'PASS' if ok else 'no'}")
+    if ok and (nm == names[0] or winner == names[0]): winner = nm
+say(f"  Stage A winner: {winner or 'none (Stage B does not run)'}")
 q = T[T.st == "Questionable"]
 say("\nQuestionable, by final practice status (shown with variant b / actual active rate): " + "; ".join(
     f"{k} n {len(g)} {g['b) a + role + games missed + body part'].mean():.0%} / {g.y.mean():.0%}" for k, g in q.groupby("pr")))

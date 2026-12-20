@@ -110,3 +110,11 @@ see the Questionable players who played, so Stage B adds those weeks back (below
 - **Page, if it passes (owner's call):** show "if he plays" plus "plays N%", and order by the product.
 - **Daily practice archive:** start now. nflverse keeps only the latest practice status, so a daily snapshot of the
   injury file's current week can't be backfilled later. That is a workflow on main (data only, no model change).
+- **Label (Dec 20, second amendment, before any real run):** "active" is now **played an offensive snap** (nflverse
+  snap counts via the DynastyProcess id file, as the live build joins them). The weekly roster's ACT was wrong for 77
+  of the 79 Out players it marked active, and 664 report rows were ACT with no snap; snap counts agree with INA / RES
+  every time.
+  - The Out label check is now 0.08%.
+  - Sat weeks for Stage B are Questionable rows with no offensive snap: 1,243, at most 14 per player, so 14 placeholder
+    passes.
+  - Stage B is rewritten for the placeholder rows: build_frame_ph.py builds them, check_frame_ph.py checks them.

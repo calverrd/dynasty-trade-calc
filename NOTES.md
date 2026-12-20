@@ -666,6 +666,16 @@ different filter, and it silently looks like a worse model rather than a wrong t
     30+ targets that season, sd 0.28, so z −0.28. Not a sign bug.)
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
+  - **Fable's second review (Dec 20): the January process and the live prospect models.** JANUARY_PROCESS.md (repo
+    root) now decides January: the page's label (Years 1–3, one label function), the bar (beat the incumbent, a bias
+    gate in every weekly lab, a removal rule, one register per dataset: scripts/backtests/REGISTER.md), the order
+    (input fixes → label switch → challengers → one refit → tiers → readers), and the readers list.
+    RED_TEAM_CHECKLIST.md is rewritten as runnable lines.
+    - **Checked:** the RB cap (no row in today's files has 15+ above 12+, but an edited pick could, so it's added in
+      the refit); the season-final month test copied into four scripts; and the label gates (best-two 7+ games in
+      weeks 1–17 vs the hit's 8+ in all weeks).
+    - **The active-odds label changed:** the weekly roster's ACT was wrong for 77 of 79 Out players it marked active.
+      The label is now "played an offensive snap", which agrees with INA / RES every time.
   - **Fable's design review (Dec 20) of the WR EPA challenger and the active-odds lab:** both amended before any run.
     The WR spec is in prospect_ideas_lab/JANUARY_SPEC.md: all-FBS pool, target shrinkage, percentile, one decay
     number, class-year audit, frozen form and hashed odds, search-replay shuffle, shortened-label vetoes, class-year

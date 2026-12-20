@@ -1,0 +1,47 @@
+# Register of every variant scored, by dataset (JANUARY_PROCESS.md §2; started Dec 20 2026)
+
+The search-replay shuffle replays this list. Add a line before a variant is scored. Earlier entries were rebuilt from
+the lab plans and outputs on Dec 20, so a variant scored but never written down can't be here: treat the counts as
+lower bounds.
+
+## Prospect classes 2011–2023 (WR 414, RB 283, TE 183, QB 150)
+
+**WR** (prospect_ideas_lab unless named)
+- Test 1: tiered (cumulative logit) vs separate fits.
+- Tests 2–3: age-weighted production, college shrinkage, class-year production, TE ratio.
+- Test 4: catch composite, catch rate over expected, EPA per target, yards per target, explosive per target,
+  catch composite × rank.
+- Test 4 follow-ups: z-scored within season, career EPA, raw half.
+- Near-miss items 5–7: catch, composite, yards per target, EPA × rank, EPA residual, new profile × draft capital.
+- Test 5: EPA from the peak, latest, last two or all seasons, QB-adjusted peak, QB-adjusted latest.
+- Test 6: z × factor, percentile × factor, raw × factor then z, z + factor.
+- Test 8: early breakout vs EPA groups (report).
+- JANUARY_SPEC step 2: the decay grid {1.0, 0.9, 0.8, 0.7, 0.6} for the frozen form.
+- Years 1–2 / Year 1 shortened labels.
+
+**RB**
+- Test 1: tiered.
+- Near-miss item 4: tiered with EPA, early declare, or both.
+- R2-G: tiered C = 0.5, tiered + pick × rush share.
+- Test 7: career rec yards / game, best-season rec yards / game, EPA per target, explosive / game, receiving composite.
+
+**TE**
+- Test 1: tiered.
+- Tests 2–3: ratio 4.
+- Near-miss item 3 and R2-A: EPA with 15+ / 30+ target gates, raw, in place of yard share, career, z within season,
+  EPA × yard share, last two pooled.
+
+**QB:** none since Dec 17.
+
+## Next-year odds (age / Year 1–3 players)
+- contracts_lab: own cap share, new paid competition, both (WR, TE).
+- Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
+
+## Weekly projections 2013–2026
+- nearmiss_lab item 1 / R2-C: ESPN weights (thirds, fitted, capped, 0.25 shift, ours + ESPN, starters only) by position.
+- Item 2 / R2-B: garbage-free target / carry shares (0.10–0.90, 0.20–0.80, 0.05–0.95, 4th quarter at 16, in place of raw),
+  TE-only training (reference line).
+- Item 10 / R2-D: QB simulated ranks (rush tail at 4 or 5 carries, ranks 8–16, rank average).
+- Item 11: team-range leans (4-week, half, both).
+- te_own_fit_lab: TE split on TEs only, no split on TEs only, TE × 3 weight.
+- active_odds_lab: Stage A a, b (c dropped before any run); Stage B projection × P(active).
