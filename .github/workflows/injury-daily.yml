@@ -1,0 +1,52 @@
+name: Daily injury-report archive
+
+# Saves the current week's injury report (final status and practice status) as nflverse has it each day, because
+# nflverse keeps only the latest one. For the January active-odds lab (scripts/backtests/active_odds_lab on
+# swarm/dec-updates). Data only: no page reads it. Twice a day in season: after the afternoon practice reports and
+# late evening.
+on:
+  schedule:
+    - cron: "41 21 * 9-12,1,2 *"
+    - cron: "41 3 * 9-12,1,2 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: injury-daily
+  cancel-in-progress: false
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install pandas
+        run: pip install pandas
+
+      - name: Save today's report
+        run: python scripts/refresh/injury_daily.py .
+
+      - name: Commit if something new was saved
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/archive/injury-daily
+          if git diff --cached --quiet; then
+            echo "Nothing new."
+          else
+            git commit -m "Injury report archive ($(date -u +%F))"
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi
