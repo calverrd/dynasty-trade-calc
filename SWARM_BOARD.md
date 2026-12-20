@@ -923,3 +923,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — Matchups team ranges lab (Dec 19, `swarm/dec-updates`, lab only)
 - Files: `scripts/backtests/team_range_lab/`. Simulated team totals 2023–25: overall 20.8% / 17.3% below / above, but seasons swing (2025 31% / 10%); fails the per-season rule, so team ranges stay off Matchups. Teammate correlation small (QB–WR +0.24). Next: a plan for a running season-lean correction.
+- (Dec 19, later) Gemini confirmed ad988c1, nothing new: NOTES Stats row Done. team_range_lab/PLAN_bias.md filed (round 2: running season lean / shared week shock; 2026 Weeks 1–16 as a lockbox), not run.
