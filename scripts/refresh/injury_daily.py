@@ -4,6 +4,7 @@ only the latest report and practice status for each week, so the day-by-day prac
 limited, Friday full) is lost unless it's saved as it happens. Each run saves the current week's QB / RB / WR / TE rows
 to data/archive/injury-daily/<season>/<US Eastern report date>.csv.gz, only when they differ from the last saved file.
 Reports come out mid-afternoon ET, so a run before 15:00 ET belongs to the day before. Data only: nothing reads it yet.
+Each write adds a row to _captures.csv in the same folder: file, UTC capture time, week, rows, SHA-256.
 usage: injury_daily.py REPO [--file LOCAL_CSV]   (--file: tests, no download)"""
 import datetime as dt, gzip, hashlib, io, os, sys, urllib.request
 from zoneinfo import ZoneInfo
@@ -34,4 +35,10 @@ if prev:
     if hashlib.sha256(old).hexdigest() == hashlib.sha256(body).hexdigest(): print(f"Unchanged since {prev[-1]}; nothing written."); sys.exit(0)
 path = os.path.join(out_dir, f"{day}.csv.gz")
 with gzip.GzipFile(path, "wb", mtime=0) as f: f.write(body)
+# (Dec 20, Gemini) nflverse's file has no date_modified, so each write logs its own UTC capture time in a small index
+# beside the snapshots (the snapshot itself stays content-only, so the unchanged check still compares like with like)
+idx = os.path.join(out_dir, "_captures.csv"); new = not os.path.exists(idx)
+with open(idx, "a") as f:
+    if new: f.write("file,captured_utc,week,rows,sha256\n")
+    f.write(f"{os.path.basename(path)},{now.strftime('%Y-%m-%dT%H:%M:%SZ')},{wk},{len(cur)},{hashlib.sha256(body).hexdigest()}\n")
 print(f"Wrote {path}: week {wk}, {len(cur)} rows ({cur.practice_status.notna().sum()} with a practice status)")
