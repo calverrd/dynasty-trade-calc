@@ -724,6 +724,15 @@ different filter, and it silently looks like a worse model rather than a wrong t
     D1, rank a TE at his 12+ hit odds (`now`), on one 12+ bar with WRs and RBs as the old comment meant (b09f236 labels
     his 10+ odds today); D2, rank Years 1-3 on the live hit odds (`y.now`, as youngOdds and the Rookies tab) instead of
     the rookie-end starter odds, which also gives the 2024 QBs (unranked since PB-C3) a number again. With P-04.
+  - J23. A pre-built Tailwind stylesheet in place of the CDN script (filed Dec 19; owner: "lets add it to the january
+    list"). Pages that load `cdn.tailwindcss.com` today: index.html, bucket-explorer.html, draft-board.html, prospects.html,
+    keeper.html and the three rookie trackers (8 pages). The CDN script builds styles in the browser after the page loads, so there's a flash of
+    unstyled content, and the browser tests stub it with a local file (`TW_CSS`).
+    - Plan: the Tailwind v3 CLI (the pages use v3 classes and `darkMode: 'class'`), one built file scanned from every
+      page, and a CI check that fails when a page adds a class the built file lacks.
+    - Pass: pixel diffs plus an exact-zero DOM-text diff at 1280 and 390 on every page (rule 4, zero-behavior refactor),
+      and the browser tests run against the real built file instead of the stub.
+    - The same idea came up for the redraft site the same day; its own chat handles that repo.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
