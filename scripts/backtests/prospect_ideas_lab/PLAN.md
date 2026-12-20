@@ -181,3 +181,19 @@ of whether it adds anything at all.
 
 **Status:** a real lead for the January WR model refit. It goes through the red-team checklist with the other January
 challengers; no live change during the playoffs pause.
+
+## Test 4 previews of two January checks (Dec 20, Gemini's; `run_t4_more.py`, out/t4_more_out.txt; not pre-registered)
+
+| Check | RPS change | 90% range | Classes better |
+|---|---|---|---|
+| WR, EPA per target as in test 4 | −0.0034 | [−0.0046, −0.0022] | 12 / 13 |
+| WR, z-scored within each college season first | −0.0022 | [−0.0035, −0.0010] | 10 / 13 |
+| TE, EPA per target (peak, class-year factor, 20+ targets) | −0.0010 | [−0.0019, −0.0001] | 9 / 13 |
+| TE, z-scored within season | −0.0000 | [−0.0009, +0.0009] | 5 / 13 |
+
+- **Z-scoring within each season keeps about two-thirds of the WR gain.** It drops more than a scale guard should, so
+  the season's level carries some of the signal. Part of that may be the small pool: only drafted players' seasons,
+  about 30 WRs a season. January should z-score against every FBS WR season, not just drafted players, before
+  choosing.
+- **TE:** a weak lead (the range just clears 0, 9 of 13). The 20+ target gate is hand-set here; January tests it
+  formally alongside TE's projection check.
