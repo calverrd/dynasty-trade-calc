@@ -666,6 +666,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     30+ targets that season, sd 0.28, so z −0.28. Not a sign bug.)
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
+  - **Fable's design review (Dec 20) of the WR EPA challenger and the active-odds lab:** both amended before any run.
+    The WR spec is in prospect_ideas_lab/JANUARY_SPEC.md: all-FBS pool, target shrinkage, percentile, one decay
+    number, class-year audit, frozen form and hashed odds, search-replay shuffle, shortened-label vetoes, class-year
+    ablation; the QB-adjusted and TE EPA challengers are dropped. The active-odds amendments are at the end of its
+    PLAN.md. **Separate owner decision:** the live WR / RB / TE hit label is "best season ever" (build.py), so older
+    classes have had more seasons to hit; should the page's hit be Years 1–3?
   - **Game-day active odds for Questionable players (Dec 20, active_odds_lab; pre-registered, smoke-tested only):**
     Stage A is a status × practice model of whether an injured player is active (2019+ nflverse injury reports and
     weekly rosters, scored 2020–2026). Stage B is projection × P(active) for Questionable players vs today's yes/no tag.

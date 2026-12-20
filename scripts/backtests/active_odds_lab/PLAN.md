@@ -80,3 +80,33 @@ see the Questionable players who played, so Stage B adds those weeks back (below
   Friday full practice reads as full.
 - **Role from the frame is missing for players with no recent game.** Those get the median and a flag, so rookies and
   returning players are the weakest rows.
+
+## Amendments (Dec 20, after Fable's design review; before any real run; these supersede the matching lines above)
+- **Stage A:**
+  - **Label check first.** Out rows must be active less than 1% of the time (printed). Also report a "played a snap"
+    label (snap counts from 2012) as a check that could let training start in 2016, when Probable was dropped.
+  - **Fit on Questionable rows only,** so the role and body-part weights aren't diluted by Out rows. Doubtful is
+    reported from its own fit.
+  - **Comparisons:** variant a against status-only, then b against a (k = 2), each by the same rule. "Simplest wins"
+    meant b could never win.
+  - **The player-history term (c) is dropped.** Training rows' history includes their own outcome and scored rows'
+    doesn't, so its weight comes out too large.
+  - **Calibration by status × practice cell,** not tenths (variant a has about 16 distinct values). Gate: the
+    Questionable–DNP cell within ±0.05 with 200+ rows (hand-set, no source; Fable's suggestion). Other cells are
+    reported.
+  - **Live use** applies the odds only after Friday's final report, the report the model learns from.
+- **Stage B:**
+  - **Sat weeks** get a placeholder row for the scheduled game, inserted before the lag features are built. The model
+    then projects him exactly as it would have that week. This replaces both the carry-forward stand-in and the
+    next-projection check. It needs the frame builder (`pl_base.py` D) to take the placeholder rows; that is built
+    and checked before January, with no outcomes used.
+  - **The expected number** (projection × P(active)) is graded on squared error and bias, not MAE. MAE rewards
+    shading a likely player down, and below 50% it prefers 0.
+  - **"If he plays"** is graded on MAE over played weeks.
+  - **Start/sit** is scored in points: the actual points of whichever player each method starts, summed over the same
+    pairs. Not worse than today by more than 0.25 points per decision (hand-set, no source).
+  - **Report only:** actual minus projection for Questionable players who played, by practice status.
+  - **Pass:** squared error range below 0, 5 of 7 seasons, and the start/sit rule.
+- **Page, if it passes (owner's call):** show "if he plays" plus "plays N%", and order by the product.
+- **Daily practice archive:** start now. nflverse keeps only the latest practice status, so a daily snapshot of the
+  injury file's current week can't be backfilled later. That is a workflow on main (data only, no model change).
