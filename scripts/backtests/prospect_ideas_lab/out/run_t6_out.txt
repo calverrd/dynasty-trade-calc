@@ -1,0 +1,20 @@
+WR seasons with 30+ targets: 1944; teammates' EPA matched for 93% (by class: 2011:100% 2012:99% 2013:100% 2014:94% 2015:97% 2016:97% 2017:94% 2018:85% 2019:79% 2020:93% 2021:96% 2022:94% 2023:92% 2024:97% 2025:87% 2026:91%)
+
+WR classes 2011-2023 (414): base RPS 0.0622; peak yard-share season for every variant
+  a) z x factor (reference)        vs base -0.0022 [-0.0038, -0.0005] 10/13 PASS
+  g) percentile x factor           vs base -0.0033 [-0.0047, -0.0017] 12/13 PASS | vs a -0.0011 [-0.0019, -0.0002]
+  h) raw x factor, then z          vs base -0.0034 [-0.0055, -0.0012] 11/13 PASS | vs a -0.0012 [-0.0023, -0.0001]
+  i) z + factor as its own input   vs base -0.0032 [-0.0066, +0.0002] 10/13 no | vs a -0.0009 [-0.0040, +0.0022]
+rule: qualifying fixes ['g) percentile x factor', 'h) raw x factor, then z']; chosen h) raw x factor, then z
+
+2024-2026 class mean 14+ odds: 2024: today 9% a) z 9% g) pe 9% h) ra 10% i) z 9%; 2025: today 10% a) z 9% g) pe 9% h) ra 10% i) z 10%; 2026: today 10% a) z 9% g) pe 9% h) ra 11% i) z 10%
+14+ odds (today | a) z | g) pe | h) ra | i) z):
+  KC Concepcion          2026    33%   14%   15%   22%   35%
+  Carnell Tate           2026    42%   63%   49%   69%   59%
+  Jordyn Tyson           2026    46%   36%   38%   42%   41%
+  Travis Hunter          2025    42%   33%   42%   50%   60%
+  Tetairoa McMillan      2025    33%   36%   33%   35%   29%
+  Marvin Harrison Jr.    2024    42%   46%   49%   53%   52%
+  Malik Nabers           2024    46%   38%   37%   34%   28%
+  Emeka Egbuka           2025    39%   30%   38%   42%   55%
+  Jalen Royals           2025     5%   15%   15%   28%   23%

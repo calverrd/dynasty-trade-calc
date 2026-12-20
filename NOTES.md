@@ -657,6 +657,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     base the most (−0.0031 [−0.0057, −0.0006], 10/13) but not the peak version (−0.0008, crosses 0). January: peak
     z-scored stays the candidate; QB-adjusted peak goes in as its challenger. Concepcion: 33% today, 14% peak, 19%
     QB-adjusted (his 2023 teammates averaged 0.37 EPA per target, so most of his low number was the offense).
+    **Test 6 (Dec 20, run_t6.py; Gemini's sign-flip catch):** z × class-year factor punishes a below-average freshman
+    hardest, and fixing it helps. Raw EPA × factor, then z-scored within season: −0.0034 vs base [−0.0055, −0.0012], 11/13,
+    beating z × factor by −0.0012 [−0.0023, −0.0001]. Percentile × factor gave −0.0033, 12/13. Class means stay at
+    10–11%. **January candidate is now raw × factor, then z.** Concepcion 22% (today 33%). QB-adjusted EPA can go
+    negative too, so its weighted version needs the same fix before it's tested again.
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
   - **January near-miss challengers (Dec 20, nearmiss_lab rounds 1–2; second looks, so each must also hold on 2026):**
