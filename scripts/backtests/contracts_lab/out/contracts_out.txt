@@ -1,0 +1,15 @@
+# Contracts lab (docstring plan). Contracts: 50718 with a gsis_id, signed 0-2026; unmapped teams {'NE/IND': 8, 'CAR/NE': 7, 'DET/CLE': 7, 'WAS/NO': 7, 'NYJ/IND': 6}
+
+## WR: contract coverage by base season 2000:4% 2001:7% 2002:10% 2003:26% 2004:24% 2005:27% 2006:30% 2007:52% 2008:60% 2009:80% 2010:74% 2011:91% 2012:94% 2013:97% 2014:100% 2015:100% 2016:97% 2017:96% 2018:90% 2019:95% 2020:97% 2021:97% 2022:94% 2023:97% 2024:100% -> window 2007-2024
+  588 base seasons, 358 repeated; new_deal on 27%, room_new > 0 on 91%, no contract found 10%; base held-out log loss 0.5881
+  +own_cap     Δ-0.0024 [-0.0102,+0.0052] better 10/18; 80%+ said 88 did 85 (n 121; base 88/83); coef own_cap +3.809, nocap -0.513 -> no
+  +new_deal    Δ+0.0021 [-0.0002,+0.0064] better 7/18; 80%+ said 88 did 84 (n 118; base 88/83); coef new_deal +0.097 -> no
+  +room_new    Δ-0.0001 [-0.0064,+0.0070] better 10/18; 80%+ said 88 did 84 (n 117; base 88/83); coef room_new -3.317 -> no
+  +all three   Δ-0.0025 [-0.0136,+0.0094] better 9/18; 80%+ said 88 did 84 (n 123; base 88/83); coef own_cap +4.620, nocap -0.652, new_deal -0.099, room_new -4.755 -> no
+
+## TE: contract coverage by base season 2000:17% 2001:33% 2002:50% 2003:67% 2004:50% 2005:57% 2006:56% 2007:71% 2008:71% 2009:85% 2010:92% 2011:86% 2012:92% 2013:93% 2014:100% 2015:93% 2016:100% 2017:88% 2018:100% 2019:100% 2020:100% 2021:92% 2022:100% 2023:100% 2024:92% -> window 2002-2024
+  236 base seasons, 137 repeated; new_deal on 26%, room_new > 0 on 70%, no contract found 12%; base held-out log loss 0.5959
+  +own_cap     Δ-0.0007 [-0.0224,+0.0238] better 13/23; 80%+ said 88 did 88 (n 49; base 87/83); coef own_cap +14.040, nocap +0.034 -> no
+  +new_deal    Δ+0.0024 [+0.0004,+0.0047] better 10/23; 80%+ said 87 did 83 (n 47; base 87/83); coef new_deal -0.083 -> no
+  +room_new    Δ+0.0019 [-0.0077,+0.0124] better 13/23; 80%+ said 87 did 83 (n 46; base 87/83); coef room_new -8.095 -> no
+  +all three   Δ-0.0009 [-0.0263,+0.0275] better 15/23; 80%+ said 87 did 88 (n 52; base 87/83); coef own_cap +15.859, nocap -0.102, new_deal -0.303, room_new -11.248 -> no

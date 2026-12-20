@@ -930,3 +930,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - (Dec 19, 23:55 CT) hold_read/hold_hit.py (lab): on bt3's 108,000 simulated trades, a positive 2-year edge was ahead after 24 months 62.4%; with Hit plus 70.3%, Hit minus 55.5% (difference +14.8 [+11.5, +18.7]). No site change.
 - (Dec 19, 00:05 CT Dec 20) Hold card: "right about 6 in 10" replaced by the share of similar trades ahead after 2 years (HH_ODDS, N154; hold_read/hold_hit_cells.py: by 2-year edge band x Hit, each band within ~5 pts across 2020–24 seasons); glossary line updated. check_card_log, check_calc_picks, check_site passed. Needs Gemini's confirmation.
 - (Dec 20) Hold card tooltip: season-spread wording softened and the untested pick-heavy trades named (Gemini nit on ab2c35b). Wording only.
+
+### Log — contracts lab (Dec 20, `swarm/dec-updates`, lab only)
+- Files: `scripts/backtests/contracts_lab/` (run_contracts.py, rds.py, out/). Over The Cap contracts (nflverse) added to the WR / TE next-year odds: own cap share, a new deal, new paid competition at his position. Nothing passes (WR best −0.0024 [−0.0102, +0.0052]; TE ranges cross 0). Next idea, not run: contracts for players without a track record (role model, Year 2–3 odds).
