@@ -111,3 +111,17 @@ use no outcomes, so they're done now; steps 4–7 are January's.
 - **Change to step 1:** test **age at the peak season** (birth date known for 80%; class year as the fallback) against
   the class-year factor. It's one comparison, inside the folds, replayed by the shuffle test. List:
   `out/class_year_audit.txt`.
+
+## Step 2 done (Dec 20, freeze_epa_form.py)
+- **Frozen form:** today's three inputs, plus the all-FBS EPA percentile (n0 = 195) of the peak season ×
+  d^(college year − 1), plus a missing-EPA flag.
+- **d = 0.7,** picked from {1.0, 0.9, 0.8, 0.7, 0.6} by leave-one-class-out RPS on the 2011–2023 training classes:
+  0.0611 / 0.0598 / 0.0589 / 0.0586 / 0.0587.
+  - Those five are in-sample choices for the frozen odds, **not** an out-of-sample gain.
+  - January re-chooses d inside each fold, and the shuffle test replays that choice.
+- **Matching:** the all-FBS percentile was found for 87% of the training WRs and 88% of 2024–26, joined on name and
+  season.
+  - The frame has no ESPN ids, so the join is by name. The 10 duplicate name-seasons in the pool take the higher.
+  - Join by ESPN id once the dataset build carries it.
+- **Frozen odds:** `out/frozen_2024_26.csv`, 102 WRs, today's and the frozen form's odds at every rung.
+  SHA-256 `d06ee5319d65d4e4adf8fa5e1c95e3d309bca9b2657c8bc70dee36a517fc9d15`. Any later change to this file breaks the freeze.
