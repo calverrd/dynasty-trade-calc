@@ -41,8 +41,14 @@ for S in SEASONS:
 A = pd.read_csv(PAC); A = A[(A.st == "Questionable") & A.season.isin(SEASONS)].rename(columns={"gsis_id": "player_id"})
 assert VARN in A.columns, f"no column {VARN!r} in {PAC}"
 if SMOKE: A[VARN] = rng.permutation(A[VARN].values); say("SMOKE RUN: P(active) shuffled; no number below is a result")
-played = A[A.y == 1].merge(D[["player_id", "season", "week", "position", "proj", "ppr"]], on=["player_id", "season", "week", "position"])
-sat = A[A.y == 0].merge(PH[["player_id", "season", "week", "proj"]], on=["player_id", "season", "week"]).assign(ppr=0.0)
+# a Questionable week with a real frame row is scored on it, whatever the label (about 40 no-snap weeks have one); the rest
+# of the no-snap weeks use their placeholder row (the build left out placeholders for weeks it has)
+fr = A.merge(D[["player_id", "season", "week", "position", "proj", "ppr"]], on=["player_id", "season", "week", "position"])
+played = fr[fr.y == 1]
+done = set(zip(fr.player_id, fr.season, fr.week))
+PH = PH[[k not in done for k in zip(PH.player_id, PH.season, PH.week)]]
+last = (D.season * 100 + D.week).max(); PH = PH[(PH.season * 100 + PH.week) <= last]   # the build's upcoming week: not scored
+sat = pd.concat([fr[fr.y == 0], A[A.y == 0].merge(PH[["player_id", "season", "week", "proj"]], on=["player_id", "season", "week"]).assign(ppr=0.0)], ignore_index=True)
 say(f"Questionable player-weeks {len(A)} ({A.season.min()}-{A.season.max()}): played with a frame row {len(played)} of {int((A.y == 1).sum())}, "
     f"sat with a placeholder projection {len(sat)} of {int((A.y == 0).sum())}")
 X = pd.concat([played, sat], ignore_index=True); X["new"] = X.proj * X[VARN]; y = X.ppr.values

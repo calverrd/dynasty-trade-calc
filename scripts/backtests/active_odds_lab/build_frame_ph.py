@@ -38,6 +38,15 @@ Q = Q.merge(R[["season", "week", "gsis_id", "status"]], on=["season", "week", "g
 SNP = pd.read_csv(os.path.join(WD, "snap_rows.csv.gz"))   # (amended) sat = no offensive snap, the Stage A label
 Q = Q[Q.status.isin(["ACT", "INA", "RES"])].merge(SNP, on=["season", "week", "gsis_id"], how="left")
 Q = Q[Q.offense_snaps.fillna(0) <= 0].rename(columns={"gsis_id": "player_id"}).sort_values(["player_id", "season", "week"])
+# a sat week with a stat row in the build (a special-teams stat, or a snap-count gap: about 40 of 1,243) isn't an absence:
+# the frame already has that week's real row, so no placeholder (check_frame_ph.py found these duplicating it)
+HIST = os.path.join(OUTD, "hist.pkl")
+if os.path.exists(HIST):
+    h = pd.read_pickle(HIST); hk = set(zip(h.player_id, h.season, h.week)); n0 = len(Q)
+    Q = Q[[k not in hk for k in zip(Q.player_id, Q.season, Q.week)]]
+    last = (h.season * 100 + h.week).max(); Q = Q[(Q.season * 100 + Q.week) <= last]   # past the build's last real week = its upcoming week: not a sat week yet
+    print(f"sat weeks with a stat row in the build, left to their real row: {n0 - len(Q)}", flush=True)
+elif ONLY != 0: raise SystemExit("run pass 0 first: it writes hist.pkl, which placeholder passes need")
 Q["k"] = Q.groupby("player_id").cumcount() + 1
 K = arg("--passes", int(Q.k.max()))
 print(f"sat weeks (Questionable, no offensive snap) {FROM}+: {len(Q)} for {Q.player_id.nunique()} players; passes 1..{K}", flush=True)
@@ -60,6 +69,7 @@ for k in passes:
         import pickle; pickle.dump(o["F"], open(os.path.join(OUTD, "F.pkl"), "wb"))
         assert o["outs"] is not None, "the build's Out list wasn't found (pl_base.py reads out.pkl)"
         o["outs"].to_pickle(os.path.join(OUTD, "out.pkl"))
+        o["df"][o["df"].fut == 0][["player_id", "season", "week", "ppr"]].to_pickle(os.path.join(OUTD, "hist.pkl"))   # every real row the lags see (check_frame_ph.py)
         print(f"pass 0: frame {tr.shape}, seasons {tr.season.min()}-{tr.season.max()}", flush=True); continue
     P = Q[Q.k == k][["season", "week", "player_id", "team", "position"]].copy()
     if "full_name" in Q: P["player_display_name"] = Q[Q.k == k].full_name.values

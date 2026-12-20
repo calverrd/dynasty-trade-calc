@@ -118,3 +118,13 @@ see the Questionable players who played, so Stage B adds those weeks back (below
   - Sat weeks for Stage B are Questionable rows with no offensive snap: 1,243, at most 14 per player, so 14 placeholder
     passes.
   - Stage B is rewritten for the placeholder rows: build_frame_ph.py builds them, check_frame_ph.py checks them.
+- **Placeholder rows built and checked (Dec 20; outcomes of the sat weeks unused):**
+  - Of 1,243 no-snap Questionable weeks, 68 have a stat row in the build (a special-teams stat or a snap-count gap), so
+    they keep their real frame row; 20 fall on the build's upcoming week. That leaves 1,155 placeholders in 12 passes.
+  - Every placeholder's ppr_l4 / ppr_std / last_ppr matches a hand rebuild from the build's own history (3,465 of
+    3,465; `out/check_frame_ph.txt`), and none carries its own week's stats.
+  - Stage B smoke (2024, P(active) shuffled) ran end to end.
+  - Of 273 Questionable players with a snap, 144 have a frame row; the rest played snaps with no stat line and have no
+    projection, so they're dropped and counted.
+  - **Peek on record:** the smoke printed one real report line for 2024, Questionable players who played vs their
+    projection by practice status (DNP −3.16, n 17). It is a report line, not a gate.
