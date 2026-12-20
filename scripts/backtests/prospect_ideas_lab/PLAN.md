@@ -228,3 +228,19 @@ freshman season). This test asks whether the season choice or the QB is causing 
   - name matching across transfers (the match rate is printed by class);
   - teammates' EPA for low-target teams (gate: 100+ other targets, else missing);
   - six variants on one sample, so the Bonferroni bar matters.
+
+## Test 6: class-year weight on a signed z-score (filed Dec 20, before the run)
+
+Gemini (Dec 20, relayed by the owner): multiplying a within-season z-score by the class-year factor (1.25 for a first
+season … 0.50 for a fifth) makes a freshman's below-average season count 2.5× as hard against him as a fifth-year's.
+The weight was built for raw EPA, which is always positive. Same frame, scoring and peak season as test 5.
+
+- **Variants:**
+  - a) z × factor: today's candidate, as the reference;
+  - g) within-season percentile (0–1) × factor, which never goes negative;
+  - h) raw EPA × factor, then z-scored within season;
+  - i) unweighted z plus the class-year factor as its own input (additive).
+- **Scoring:** each vs the base, k = 4; g, h and i paired against a, k = 3.
+- **Rule:** a fix replaces a if it passes vs the base and its paired range against a is not above 0. It doesn't have
+  to beat a, because it removes a known flaw. Among those that qualify, the best vs the base is chosen.
+- **Report only:** the chosen fix applied to the QB-adjusted peak (test 5's e), plus 2024–2026 odds for the named players.
