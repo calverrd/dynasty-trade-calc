@@ -85,3 +85,29 @@ use no outcomes, so they're done now; steps 4–7 are January's.
 - **n0 and the decay grid are new tuning.** Both are chosen without outcomes (n0) or inside training folds (d), and
   the shuffle test must replay them too.
 - **The all-FBS pool depends on usage-file coverage** for small schools in early seasons. Print the pool size by season.
+
+## Step 1 results (Dec 20, label-free; build_fbs_pool.py, build_epa_input.py, audit_class_year.py)
+- **Pool:** the usage files have no positions before 2014, so the pool is every FBS player-season with 30+ targets, any
+  position (10,242 seasons, 2006–2026; 354–614 a season). From 2014 it is about 78% WR, 10–15% TE and 8–12% RB every
+  season. Source hash in `out/epa_input_fbs.txt`.
+- **Drift:**
+  - **Level:** the pool's EPA per target averages 0.39–0.53 through 2020, then rises to 0.59 / 0.60 / 0.66 / 0.83
+    (2021–2024) and falls back to 0.36 / 0.35 (2025–2026).
+  - **Spread:** it widens too, from 0.25–0.31 before 2021 to 0.30–0.36 in 2021–2024.
+  - **Cause:** that looks like the source changing its EPA calculation, not football, and it's why the drafted-only
+    z-scores drifted. Within-season percentiles remove both the level and the spread.
+- **n0 = 195,** not Fable's 50–100. EPA per target barely repeats: r = 0.23 at a harmonic mean of 60 targets, and the
+  same in each era (n0 179–208). A 60-target season keeps about 24% of its distance from the season mean; 120 targets
+  keep 38%. r also includes real year-to-year change (QB, role), so 195 is an upper bound on the noise; frozen anyway.
+  Shrinkage moves the percentile a median 0.03.
+- **Class-year audit:** for the 482 WRs with a birth date, the first season in the dump vs the age-implied first fall
+  breaks down as:
+  - 197 at or before it;
+  - 158 one year later (mostly redshirts);
+  - 127 two or more years later.
+
+  The 127 include real JUCO / FCS starts (Cordarrelle Patterson, Kelvin Benjamin, Tyreek Hill, Dede Westbrook, Kenny
+  Golladay) but also late enrollers and age-rule noise (A.J. Green). Age can't fix the count reliably.
+- **Change to step 1:** test **age at the peak season** (birth date known for 80%; class year as the fallback) against
+  the class-year factor. It's one comparison, inside the folds, replayed by the shuffle test. List:
+  `out/class_year_audit.txt`.
