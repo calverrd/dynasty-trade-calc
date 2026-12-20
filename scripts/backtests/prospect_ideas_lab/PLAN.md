@@ -244,3 +244,24 @@ The weight was built for raw EPA, which is always positive. Same frame, scoring 
 - **Rule:** a fix replaces a if it passes vs the base and its paired range against a is not above 0. It doesn't have
   to beat a, because it removes a known flaw. Among those that qualify, the best vs the base is chosen.
 - **Report only:** the chosen fix applied to the QB-adjusted peak (test 5's e), plus 2024–2026 odds for the named players.
+
+## Test 7: RB receiving and explosive-play inputs (filed Dec 20, before the run)
+
+Owner, Dec 20: a public RB rookie model's write-up says receiving ability is the strongest college signal for RBs and
+rushing stats add little. It also says athleticism adds nothing once pick and production are in, which matches ours:
+no forty only, Day 3. Its routes and grades are PFF, which we don't use. These are the free stand-ins from the
+sportsdataverse usage files the dataset build reads (seasons with 1+ games).
+
+- **Frame and scoring:** the RB frame, classes 2011–2023 (283 RBs); rungs 10–20; the test 4 scoring and pass rule.
+  Bonferroni k = 5.
+- **Base:** today's live RB inputs: log pick, best reception share and nf_d3.
+- **Variants:**
+  - a) career receiving yards per game (all college seasons);
+  - b) best season's receiving yards per game (6+ games);
+  - c) EPA per target, z-scored within season among RBs with 10+ targets, target-weighted over his seasons;
+  - d) explosive plays per game, best two seasons (6+ games);
+  - e) receiving composite: the z-average of a, c and best reception share, in place of best reception share.
+- **Also printed:** each variant's coefficient, and 15+ AUC with and without.
+- **Where I'd look hardest:**
+  - the usage files' RB rows can miss transfers (the match rate is printed);
+  - "explosive" counts rushing plus receiving plays, so (d) partly measures workload.
