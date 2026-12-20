@@ -1,0 +1,46 @@
+WR classes 2011-2023 (414; EPA found for 93%), the page's hit: a 14+ season (8+ games), 16.4% hit
+all players: Brier today 0.1044, with EPA 0.0975
+
+## EB+ / EPA-  (Nabers-type): 48 WRs, 9 hit (19%, ±11); average odds today 27%, with EPA 18%; Brier today 0.1343, with EPA 0.1257
+  Drake London             2022 WR1  pick   8  today  78%  EPA  69%  HIT
+  D.J. Moore               2018 WR1  pick  24  today  76%  EPA  52%  HIT
+  N'Keal Harry             2019 WR2  pick  32  today  72%  EPA  66%  no
+  Quentin Johnston         2023 WR2  pick  21  today  70%  EPA  58%  no
+  Jalen Reagor             2020 WR4  pick  21  today  57%  EPA  39%  no
+  Michael Floyd            2012 WR2  pick  13  today  54%  EPA  37%  no
+  Robert Woods             2013 WR5  pick  41  today  48%  EPA  29%  HIT
+  Christian Kirk           2018 WR5  pick  47  today  48%  EPA  34%  HIT
+
+## EB- / EPA+  (Harrison-type): 132 WRs, 21 hit (16%, ±6); average odds today 13%, with EPA 16%; Brier today 0.1121, with EPA 0.1068
+  Justin Blackmon          2012 WR1  pick   5  today  68%  EPA  76%  no
+  Corey Coleman            2016 WR1  pick  15  today  64%  EPA  68%  no
+  A.J. Green               2011 WR1  pick   4  today  64%  EPA  57%  HIT
+  Henry Ruggs III          2020 WR1  pick  12  today  62%  EPA  62%  no
+  Garrett Wilson           2022 WR2  pick  10  today  51%  EPA  66%  HIT
+  Jaylen Waddle            2021 WR2  pick   6  today  51%  EPA  88%  HIT
+  Jonathan Baldwin         2011 WR3  pick  26  today  44%  EPA  44%  no
+  Josh Doctson             2016 WR3  pick  22  today  44%  EPA  45%  no
+
+## both +: 75 WRs, 29 hit (39%, ±11); average odds today 32%, with EPA 37%; Brier today 0.1765, with EPA 0.1564
+  Amari Cooper             2015 WR1  pick   4  today  80%  EPA  80%  HIT
+  Jaxon Smith-Njigba       2023 WR1  pick  20  today  79%  EPA  88%  HIT
+  Ja'Marr Chase            2021 WR1  pick   5  today  78%  EPA  91%  HIT
+  Sammy Watkins            2014 WR1  pick   4  today  75%  EPA  72%  HIT
+  Jerry Jeudy              2020 WR2  pick  15  today  71%  EPA  79%  no
+  Mike Williams            2017 WR2  pick   7  today  70%  EPA  76%  HIT
+  Julio Jones              2011 WR2  pick   6  today  69%  EPA  69%  HIT
+  DeAndre Hopkins          2013 WR2  pick  27  today  69%  EPA  69%  HIT
+
+## both -: 128 WRs, 7 hit (5%, ±4); average odds today 9%, with EPA 6%; Brier today 0.0544, with EPA 0.0525
+  Kevin White              2015 WR2  pick   7  today  54%  EPA  45%  no
+  Calvin Ridley            2018 WR2  pick  26  today  48%  EPA  30%  HIT
+  Tavon Austin             2013 WR1  pick   8  today  45%  EPA  39%  no
+  John Ross                2017 WR3  pick   9  today  42%  EPA  26%  no
+  A.J. Jenkins             2012 WR4  pick  30  today  40%  EPA  32%  no
+  Titus Young              2011 WR4  pick  44  today  37%  EPA  29%  no
+  Laquon Treadwell         2016 WR4  pick  23  today  37%  EPA  29%  no
+  Justin Hunter            2013 WR4  pick  34  today  37%  EPA  26%  no
+
+## today's odds 40%+ only:
+  EB+ / EPA-: 11 WRs, hit 45% — today 58%, with EPA 43%
+  EB- / EPA+: 11 WRs, hit 45% — today 52%, with EPA 60%

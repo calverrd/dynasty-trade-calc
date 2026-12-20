@@ -298,3 +298,14 @@ opposite ways.
   EPA term (k grows by one).
 - **Not a pass test:** it only shapes the January plan. The groups are small, so a 95% interval on each group's hit
   rate is printed.
+
+**Test 8 results (Dec 20, run_t8.py, out/run_t8_out.txt).** Overall Brier: today 0.1044, with EPA 0.0975.
+- EB+ / EPA− (48 WRs): hit 19%. Today's odds averaged 27%, EPA's 18%. EPA was closer.
+- EB− / EPA+ (132 WRs): hit 16%. Today 13%, EPA 16%. EPA was closer.
+- At the top of the board (today 40%+), both disagreement groups hit 45% (11 WRs each):
+  - Nabers-type: today 58%, EPA 43%;
+  - Harrison-type: today 52%, EPA 60%.
+
+So early breakout didn't win its group, and by the plan's rule no interaction term is added. At the top of the board
+the two signals tied, and EPA overstated the Harrison-type WRs by about 15 points. January: the challenger's
+calibration in the 40%+ band is checked by group before adoption.
