@@ -1,0 +1,13 @@
+population: WRs Sleeper projects 5+, 2022-2025 regular season, with a game last week in the same season: 5235 WR-weeks, 260 WRs, 68 weeks; groups rest 4858, high_air_low_pts 207, low_air_high_pts 170
+
+against Sleeper: mean actual minus projection, rest -0.05
+  high_air_low_pts  -0.108 pts vs rest [-1.253, +1.110]  by season 2022 -1.50 2023 +0.06 2024 -0.33 2025 +1.10  -> no
+  low_air_high_pts  +0.771 pts vs rest [-0.594, +2.231]  by season 2022 +0.97 2023 +1.63 2024 +0.62 2025 -0.23  -> no
+
+against our number: mean actual minus projection, rest +0.07
+  high_air_low_pts  -0.155 pts vs rest [-1.308, +1.048]  by season 2022 -1.53 2023 +0.05 2024 -0.50 2025 +1.14  -> no
+  low_air_high_pts  +0.538 pts vs rest [-0.883, +1.939]  by season 2022 +1.27 2023 +0.88 2024 +0.17 2025 -0.28  -> no
+
+against the page blend: mean actual minus projection, rest -0.01
+  high_air_low_pts  -0.122 pts vs rest [-1.246, +1.036]  by season 2022 -1.50 2023 +0.06 2024 -0.38 2025 +1.11  -> no
+  low_air_high_pts  +0.701 pts vs rest [-0.707, +2.155]  by season 2022 +1.06 2023 +1.40 2024 +0.48 2025 -0.25  -> no

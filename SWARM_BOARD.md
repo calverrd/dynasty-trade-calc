@@ -516,3 +516,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — J24 Step 1 run early (Dec 19, `swarm/proj-lab`, lab only)
 - Files: `scripts/backtests/espn_proj_lab/{j24_step1.py, out/, PLAN.md}`. 2022–2025. All rows: passes everywhere, but the big QB gain is rows Sleeper didn't project (ours 7.1 vs actual 2.4 for those backups). Sleeper rows only: WR −0.021, TE −0.026, ALL −0.014 pass; QB held-out only; RB no. Sleeper INT scoring checked: page QB MAE 5.895 → 5.892, no fix. Pregame snapshot check still open.
+
+### Log — QB simulated ranks + WR air-yards bounce (Dec 19, `swarm/proj-lab`, lab only)
+- Files: `scripts/backtests/qb_sim_rank_lab/`, `scripts/backtests/air_yards_bounce_lab/`, espn_proj_lab/PLAN.md (snapshot note). QB ranks from 10,000 simulated weeks: no gain over the shown number (rank corr −0.009; top-12 hits +0.17, range crosses 0). Air-yards bounce vs Sleeper 2022–25: no lead either way. ESPN pregame snapshot taken.

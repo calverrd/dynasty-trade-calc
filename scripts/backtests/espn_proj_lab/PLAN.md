@@ -54,6 +54,9 @@ The snapshot check is still needed before this counts.
   - The page's QB blend barely moves: 5.895 → 5.892 MAE on 2,193 QB-weeks.
   - So no live-blend problem worth a fix now. It goes on the January list as a note.
 
+- **Pregame snapshot taken Dec 19, 9:35 pm Central** (release asset `espn_snapshot_2026_2026-12-20T03.csv.gz`), before
+  Week 16's Sunday and Monday games. Compare with a full fetch after Monday night.
+
 ## Hand-set numbers
 
 | Number | Value | From |
