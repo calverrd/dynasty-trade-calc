@@ -646,6 +646,16 @@ different filter, and it silently looks like a worse model rather than a wrong t
     checklist in January; test the class-year factors against a fitted age curve first.
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
+  - **January near-miss challengers (Dec 20, nearmiss_lab rounds 1–2; second looks, so each must also hold on 2026):**
+    (a) WR weekly: target shares without garbage time (win probability 0.10–0.90) added, −0.0068 MAE [−0.0100, −0.0035],
+    5 of 5 seasons; about 0.3× of that reaches the page through the WR blend. (b) ESPN projections in the weekly blend:
+    WR fitted weight 0.25–0.3 (−0.021, 3/3) and TE a third each (−0.024, 4/4) pass; QB a fixed 0.25 shift is 4/4 but its
+    range touches 0 (−0.020 [−0.043, +0.003]). All three still need the ESPN pregame-snapshot check (J24 Step 0).
+    (c) TE weekly fit trained on TEs only, instead of all positions with position flags: −0.0246 MAE, an unplanned
+    reference line in R2-B, so it gets its own pre-registered test first. (d) Young TEs: new paid competition at TE
+    lowers next-year 12+ odds (Years 1–4 −0.0066 [−0.0149, +0.0010], 12/17; the 10+ PPG version clears 0), too few
+    breakouts (49) to pass yet. Closed: team-range leans (2025 drift), QB simulated ranks (gain shrinks with 2022 in),
+    RB tiered fits, TE EPA angles, young-WR cap share (mostly draft slot, corr −0.59), QB quality for young players.
   - **Pre-draft snapshots (Dec 20, owner):** wr-model.yml's "Weekly pre-draft snapshot" step saves the upcoming class's
     pre-draft odds (all four positions, with board rank, tier and projected PPG) to
     data/archive/predraft-snapshots/<class>/<date>.json once a week while the files say "projected" (N155). Past classes'

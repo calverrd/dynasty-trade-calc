@@ -1,0 +1,16 @@
+## WR, item 9, QB quality: young players (Years 1-3, 8+ games, under 12 PPG), base seasons 2000-2024: 1563 rows, 143 reached 12+ next season (9%); base log loss 0.2484
+  a) +QB quality now           Δ+0.0008 [-0.0012,+0.0032] better 15/25; coef qb_now -1.159 -> no
+  b) +QB change next season    Δ-0.0000 [-0.0034,+0.0039] better 15/25; coef qb_delta +1.234, qb_next_new -0.766 -> no
+  c) both                      Δ+0.0004 [-0.0038,+0.0052] better 13/25; coef qb_now -1.610, qb_delta +0.153, qb_next_new -0.834 -> no
+## WR, item 8, contracts: young players (Years 1-3, 8+ games, under 12 PPG), base seasons 2012-2024: 796 rows, 63 reached 12+ next season (8%); base log loss 0.2164
+  a) +own cap share            Δ-0.0055 [-0.0137,+0.0047] better 10/13; coef own_cap +37.469, nocap -2.646 -> no
+  b) +new paid competition     Δ+0.0020 [-0.0025,+0.0097] better 9/13; coef room_new -3.025 -> no
+  c) both                      Δ-0.0038 [-0.0133,+0.0078] better 9/13; coef own_cap +38.512, nocap -2.651, room_new -3.720 -> no
+## TE, item 9, QB quality: young players (Years 1-3, 8+ games, under 12 PPG), base seasons 2000-2024: 721 rows, 54 reached 12+ next season (7%); base log loss 0.2139
+  a) +QB quality now           Δ-0.0001 [-0.0023,+0.0027] better 13/25; coef qb_now +1.670 -> no
+  b) +QB change next season    Δ+0.0012 [-0.0011,+0.0038] better 16/25; coef qb_delta -1.538, qb_next_new -0.263 -> no
+  c) both                      Δ+0.0016 [-0.0014,+0.0050] better 14/25; coef qb_now +1.382, qb_delta -0.727, qb_next_new -0.208 -> no
+## TE, item 8, contracts: young players (Years 1-3, 8+ games, under 12 PPG), base seasons 2007-2024: 498 rows, 44 reached 12+ next season (9%); base log loss 0.2472
+  a) +own cap share            Δ-0.0005 [-0.0094,+0.0095] better 10/18; coef own_cap +21.535, nocap -1.073 -> no
+  b) +new paid competition     Δ-0.0034 [-0.0097,+0.0034] better 12/18; coef room_new -16.172 -> no
+  c) both                      Δ-0.0062 [-0.0183,+0.0056] better 11/18; coef own_cap +23.227, nocap -1.266, room_new -20.224 -> no

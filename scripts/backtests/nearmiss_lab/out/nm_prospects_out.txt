@@ -1,0 +1,23 @@
+## Items 5-7, WR (414, classes 2011-2023): new bar = draft rank, early declare, early breakout, EPA per target (RPS 0.0588); k = 5
+  a) +catch rate above expected                    RPS +0.0001 [-0.0010, +0.0016] better 7/13; worst rung +0.0016 -> no
+  b) +catch composite                              RPS -0.0000 [-0.0011, +0.0013] better 7/13; worst rung +0.0014 -> no
+  c) +yards per team target                        RPS +0.0002 [-0.0003, +0.0009] better 6/13; worst rung +0.0018 -> no
+  d) +EPA x draft rank                             RPS +0.0001 [-0.0007, +0.0008] better 7/13; worst rung +0.0015 -> no
+  e) EPA after yards per catch (in place of EPA)   RPS +0.0021 [+0.0006, +0.0038] better 4/13; worst rung +0.0149 -> no
+  item 7, old profile (early declare, early breakout): profile ranked well above pick (top third, n 138) hit 14+ 3% vs pick says 4% (gap -1.5 pts [-3.5, +0.3]); bottom third 13% vs 14%
+  item 7, new profile (+ EPA per target): profile ranked well above pick (top third, n 138) hit 14+ 6% vs pick says 4% (gap +1.3 pts [-1.0, +3.8]); bottom third 11% vs 14%
+
+## Item 3, TE (183): bar = log pick, yard share (RPS 0.0606); k = 5
+  a) gate 15+ targets                          RPS -0.0010 [-0.0024, +0.0005] better 9/13; worst rung -0.0009 -> no  (found for 89%)
+  b) gate 30+ targets                          RPS -0.0010 [-0.0022, +0.0004] better 9/13; worst rung -0.0010 -> no  (found for 81%)
+  c) raw, no class-year factor (20+)           RPS -0.0000 [-0.0009, +0.0011] better 7/13; worst rung +0.0001 -> no  (found for 89%)
+  d) in place of yard share (20+)              RPS +0.0001 [-0.0033, +0.0028] better 6/13; worst rung +0.0144 -> no  (found for 89%)
+  e) career EPA per target (20+ seasons)       RPS +0.0001 [-0.0006, +0.0008] better 6/13; worst rung +0.0022 -> no  (found for 89%)
+
+## Item 4, RB (283): tiered vs separate fits with the same inputs; k = 3
+  a) + EPA per target (15+ targets, peak, class-year)  tiered vs separate: RPS -0.0003 [-0.0029, +0.0020] better 6/13; worst rung +0.0053 -> no
+                                                       (separate with these inputs vs today's RB inputs: RPS -0.0002 [-0.0009, +0.0007] better 10/13; worst rung +0.0033 -> no)
+  b) + early declare                                   tiered vs separate: RPS -0.0007 [-0.0032, +0.0017] better 8/13; worst rung +0.0022 -> no
+                                                       (separate with these inputs vs today's RB inputs: RPS +0.0001 [-0.0005, +0.0009] better 7/13; worst rung +0.0030 -> no)
+  c) + both                                            tiered vs separate: RPS -0.0005 [-0.0030, +0.0018] better 6/13; worst rung +0.0025 -> no
+                                                       (separate with these inputs vs today's RB inputs: RPS -0.0001 [-0.0009, +0.0008] better 10/13; worst rung +0.0037 -> no)

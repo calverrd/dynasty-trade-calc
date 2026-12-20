@@ -96,3 +96,44 @@ playoffs pause holds, so anything that passes becomes a January challenger.
   Bonferroni, and every pass gets the follow-up checks.
 - **The more items pass here, the more suspicious I am.** By chance alone, at 90% with Bonferroni inside each item,
   about one of the 11 items could pass with nothing real behind it.
+
+## Round 2: new angles on the close calls (filed Dec 20, before these runs)
+
+Owner, Dec 20: "Test all of those too. Approach them at different angles." These are the round 1 results that came
+close without passing: TE EPA per target, TE garbage-free target shares, QB ESPN weight, QB simulated ranks, young-WR
+cap share, young-TE paid competition and RB tiered fits. Each gets new angles that are fixed here before any run. The
+same data, scoring and pass rules as round 1 apply. Bonferroni k counts this round's variants for that item only.
+
+**Forking-paths warning.** These are second looks at near misses. Whatever passes here goes to January as a
+challenger with a stricter bar: it has to hold on 2026, the unseen season. It is not adopted on this round's result.
+
+- **R2-A, TE EPA per target (prospects).** Bar: log pick and yard share. k = 3.
+  - a) z-scored within season among TEs with 20+ targets;
+  - b) EPA × yard share (efficiency counted only with volume);
+  - c) last two seasons pooled (summed EPA over summed targets, 20+ total).
+- **R2-B, TE garbage-free target shares (weekly).** k = 3. Pass rule: 4/5 seasons, as round 1.
+  - a) window 0.20–0.80;
+  - b) 0.10–0.90 in place of raw target shares;
+  - c) 0.10–0.90 added, with the TE fit trained on TEs only.
+- **R2-C, QB ESPN.** Scored 2022–2025, need 3 of 4 seasons. k = 3.
+  - a) ours and ESPN half each, with Sleeper out;
+  - b) a fixed 0.25 shift toward ESPN;
+  - c) a third each, scored only on QBs with a page projection of 15+.
+- **R2-D, QB simulated ranks.** k = 3.
+  - a) rushing flag at 4+ carries a game;
+  - b) rank by the average of the Proj rank and the top-12-chance rank, for all QBs;
+  - c) round 1's ranks 8–16 rerank (no fitted scale needed), scored on 2022–2025, need 3 of 4 seasons.
+- **R2-E, young WR cap share** (Years 1–3, under 12 PPG). Years 1–3 cap share is mostly the rookie deal, so it may only
+  be standing in for draft slot. k = 3.
+  - a) log draft pick in place of cap share;
+  - b) cap share with log pick also in;
+  - c) cap share over Years 1–4.
+- **R2-F, young TE paid competition.** k = 2, plus one report-only line.
+  - a) room_new over Years 1–4;
+  - b) room_new with log draft pick;
+  - report-only: a 10+ PPG target (more breakouts; a changed target, so it can't pass).
+- **R2-G, RB tiered.** k = 2.
+  - a) tiered with C = 0.5 (less shrinkage);
+  - b) tiered with a log pick × rush share term.
+- **Team ranges (item 11)** failed again. The 2025 miss is a whole-season drift that no in-season lean fixes. It is
+  not reworked again before round 3 on the live ranges in January.

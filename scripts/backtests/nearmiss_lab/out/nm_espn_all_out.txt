@@ -1,0 +1,24 @@
+## QB: 2193 rows with Sleeper, ours and ESPN, 2022-2025; page MAE 5.895; Bonferroni k = 4
+  a) a third each                  MAE -0.013 [-0.051, +0.028] better 3/4 seasons -> no
+  c) ESPN in place of our half     MAE +0.080 [-0.006, +0.180] better 0/4 seasons -> no
+  d) median of the three           MAE -0.001 [-0.063, +0.060] better 1/4 seasons -> no
+  b) fitted weight, capped at 0.5  MAE -0.021 [-0.049, +0.004] better 3/3 seasons (walk-forward 2023-25; weights {2023: 0.25, 2024: 0.2, 2025: 0.2}) -> no
+  (fitted weight, no cap)          MAE -0.021 [-0.049, +0.004] better 3/3 seasons (walk-forward 2023-25; weights {2023: 0.25, 2024: 0.2, 2025: 0.2}) -> no
+## RB: 5271 rows with Sleeper, ours and ESPN, 2022-2025; page MAE 4.535; Bonferroni k = 4
+  a) a third each                  MAE +0.017 [-0.003, +0.038] better 1/4 seasons -> no
+  c) ESPN in place of our half     MAE +0.001 [-0.018, +0.020] better 2/4 seasons -> no
+  d) median of the three           MAE +0.020 [-0.002, +0.044] better 1/4 seasons -> no
+  b) fitted weight, capped at 0.5  MAE +0.009 [-0.010, +0.035] better 2/3 seasons (walk-forward 2023-25; weights {2023: 0.4, 2024: 0.15, 2025: 0.15}) -> no
+  (fitted weight, no cap)          MAE +0.009 [-0.010, +0.036] better 2/3 seasons (walk-forward 2023-25; weights {2023: 0.4, 2024: 0.15, 2025: 0.15}) -> no
+## WR: 8239 rows with Sleeper, ours and ESPN, 2022-2025; page MAE 4.717; Bonferroni k = 4
+  a) a third each                  MAE -0.009 [-0.023, +0.005] better 3/4 seasons -> no
+  c) ESPN in place of our half     MAE -0.007 [-0.023, +0.009] better 3/4 seasons -> no
+  d) median of the three           MAE +0.014 [-0.004, +0.031] better 1/4 seasons -> no
+  b) fitted weight, capped at 0.5  MAE -0.021 [-0.035, -0.008] better 3/3 seasons (walk-forward 2023-25; weights {2023: 0.3, 2024: 0.25, 2025: 0.25}) -> PASS
+  (fitted weight, no cap)          MAE -0.021 [-0.034, -0.009] better 3/3 seasons (walk-forward 2023-25; weights {2023: 0.3, 2024: 0.25, 2025: 0.25}) -> PASS
+## TE: 4102 rows with Sleeper, ours and ESPN, 2022-2025; page MAE 3.640; Bonferroni k = 4
+  a) a third each                  MAE -0.024 [-0.038, -0.011] better 4/4 seasons -> PASS
+  c) ESPN in place of our half     MAE +0.032 [+0.008, +0.057] better 1/4 seasons -> no
+  d) median of the three           MAE +0.009 [-0.009, +0.028] better 1/4 seasons -> no
+  b) fitted weight, capped at 0.5  MAE -0.026 [-0.042, -0.011] better 3/3 seasons (walk-forward 2023-25; weights {2023: 0.3, 2024: 0.3, 2025: 0.3}) -> PASS
+  (fitted weight, no cap)          MAE -0.026 [-0.042, -0.012] better 3/3 seasons (walk-forward 2023-25; weights {2023: 0.3, 2024: 0.3, 2025: 0.3}) -> PASS
