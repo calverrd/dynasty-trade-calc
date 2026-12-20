@@ -1,0 +1,73 @@
+trades: 108000 (2020-2025 snapshots); with a 24-month result 90000; with a young player on either side 58488
+
+## 24 months
+  all trades:
+    every trade (one side's view)                n  90000  ahead 49.7%  avg  +0.0 pts
+    2-year edge positive                         n  45072  ahead 62.4%  avg +11.4 pts
+    2-year edge positive, Hit plus               n   8666  ahead 70.3%  avg +16.8 pts
+    2-year edge positive, Hit even               n  32238  ahead 61.1%  avg +10.9 pts
+    2-year edge positive, Hit minus              n   4168  ahead 55.5%  avg  +3.9 pts
+    2-year edge positive, Hit even or better     n  40904  ahead 63.1%  avg +12.2 pts
+    2-year edge negative, Hit plus               n   4116  ahead 44.6%  avg  -3.5 pts
+    Hit plus minus Hit minus, share ahead (2-year edge positive): +14.8 pts [+11.5, +18.7] (snapshot bootstrap, 90%)
+  a young player in the deal:
+    every trade (one side's view)                n  47792  ahead 49.9%  avg  -0.1 pts
+    2-year edge positive                         n  23902  ahead 63.4%  avg +11.2 pts
+    2-year edge positive, Hit plus               n   8666  ahead 70.3%  avg +16.8 pts
+    2-year edge positive, Hit even               n  11068  ahead 60.9%  avg  +9.6 pts
+    2-year edge positive, Hit minus              n   4168  ahead 55.5%  avg  +3.9 pts
+    2-year edge positive, Hit even or better     n  19734  ahead 65.0%  avg +12.7 pts
+    2-year edge negative, Hit plus               n   4116  ahead 44.6%  avg  -3.5 pts
+    Hit plus minus Hit minus, share ahead (2-year edge positive): +14.8 pts [+11.5, +18.5] (snapshot bootstrap, 90%)
+  near-even (Market within 5):
+    every trade (one side's view)                n  28938  ahead 49.5%  avg  -0.0 pts
+    2-year edge positive                         n  14409  ahead 60.4%  avg +10.0 pts
+    2-year edge positive, Hit plus               n   2886  ahead 67.5%  avg +14.5 pts
+    2-year edge positive, Hit even               n  10329  ahead 59.2%  avg  +9.6 pts
+    2-year edge positive, Hit minus              n   1194  ahead 53.9%  avg  +2.9 pts
+    2-year edge positive, Hit even or better     n  13215  ahead 61.0%  avg +10.7 pts
+    2-year edge negative, Hit plus               n   1185  ahead 46.7%  avg  -1.7 pts
+    Hit plus minus Hit minus, share ahead (2-year edge positive): +13.6 pts [+9.9, +17.6] (snapshot bootstrap, 90%)
+  near-even, a young player in the deal:
+    every trade (one side's view)                n  15418  ahead 49.7%  avg  -0.4 pts
+    2-year edge positive                         n   7739  ahead 61.1%  avg  +9.3 pts
+    2-year edge positive, Hit plus               n   2886  ahead 67.5%  avg +14.5 pts
+    2-year edge positive, Hit even               n   3659  ahead 58.3%  avg  +7.3 pts
+    2-year edge positive, Hit minus              n   1194  ahead 53.9%  avg  +2.9 pts
+    2-year edge positive, Hit even or better     n   6545  ahead 62.4%  avg +10.5 pts
+    2-year edge negative, Hit plus               n   1185  ahead 46.7%  avg  -1.7 pts
+    Hit plus minus Hit minus, share ahead (2-year edge positive): +13.6 pts [+10.0, +17.7] (snapshot bootstrap, 90%)
+
+## 12 months
+  all trades:
+    every trade (one side's view)                n 108000  ahead 49.8%  avg  -0.1 pts
+    2-year edge positive                         n  54049  ahead 61.8%  avg  +8.3 pts
+    2-year edge positive, Hit plus               n  10434  ahead 67.0%  avg +11.4 pts
+    2-year edge positive, Hit even               n  38427  ahead 60.8%  avg  +8.0 pts
+    2-year edge positive, Hit minus              n   5188  ahead 58.8%  avg  +4.6 pts
+    2-year edge positive, Hit even or better     n  48861  ahead 62.1%  avg  +8.7 pts
+    2-year edge negative, Hit plus               n   5102  ahead 41.3%  avg  -4.3 pts
+  a young player in the deal:
+    every trade (one side's view)                n  58488  ahead 49.9%  avg  -0.1 pts
+    2-year edge positive                         n  29232  ahead 62.5%  avg  +8.3 pts
+    2-year edge positive, Hit plus               n  10434  ahead 67.0%  avg +11.4 pts
+    2-year edge positive, Hit even               n  13610  ahead 60.6%  avg  +7.3 pts
+    2-year edge positive, Hit minus              n   5188  ahead 58.8%  avg  +4.6 pts
+    2-year edge positive, Hit even or better     n  24044  ahead 63.3%  avg  +9.0 pts
+    2-year edge negative, Hit plus               n   5102  ahead 41.3%  avg  -4.3 pts
+  near-even (Market within 5):
+    every trade (one side's view)                n  34769  ahead 49.7%  avg  -0.1 pts
+    2-year edge positive                         n  17266  ahead 57.8%  avg  +6.0 pts
+    2-year edge positive, Hit plus               n   3462  ahead 61.7%  avg  +8.6 pts
+    2-year edge positive, Hit even               n  12336  ahead 57.3%  avg  +5.8 pts
+    2-year edge positive, Hit minus              n   1468  ahead 52.3%  avg  +1.4 pts
+    2-year edge positive, Hit even or better     n  15798  ahead 58.3%  avg  +6.4 pts
+    2-year edge negative, Hit plus               n   1494  ahead 47.7%  avg  -0.7 pts
+  near-even, a young player in the deal:
+    every trade (one side's view)                n  18824  ahead 49.5%  avg  -0.4 pts
+    2-year edge positive                         n   9395  ahead 57.7%  avg  +5.5 pts
+    2-year edge positive, Hit plus               n   3462  ahead 61.7%  avg  +8.6 pts
+    2-year edge positive, Hit even               n   4465  ahead 56.4%  avg  +4.4 pts
+    2-year edge positive, Hit minus              n   1468  ahead 52.3%  avg  +1.4 pts
+    2-year edge positive, Hit even or better     n   7927  ahead 58.7%  avg  +6.2 pts
+    2-year edge negative, Hit plus               n   1494  ahead 47.7%  avg  -0.7 pts
