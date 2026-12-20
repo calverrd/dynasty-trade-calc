@@ -649,6 +649,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     odds 9–10% → 12–16%; Travis Hunter 42% → 72%). The within-season z-scored version keeps class averages flat (9–10%)
     and still beats today's model (RPS 0.0600 vs 0.0622; 0.0588 raw). January candidate: the z-scored version (or raw with
     a per-season adjustment); raw EPA is not shippable as is.
+    Also before trusting big moves (owner question, Dec 20: KC Concepcion 33% → 14%, read off his 2023 freshman season
+    at the 10th percentile, ×1.25): test which season EPA is read from (peak yard-share season vs latest vs last two
+    pooled) and an adjustment for his QB / offense, both pre-registered with the challenger.
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
   - **January near-miss challengers (Dec 20, nearmiss_lab rounds 1–2; second looks, so each must also hold on 2026):**
