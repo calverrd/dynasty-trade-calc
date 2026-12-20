@@ -61,3 +61,22 @@ they're out (no PFF data). These three ideas need only data we already have. Lab
   for a cosmetic reason.
 - RB 15+ (the live hit line) isn't a rung; 14+ stands in. If test 1 passes, the January rungs decide the lines.
 - Small samples at the top rungs (WR 20+ is about 3% of 414). The elite AUC is printed, but RPS decides.
+
+## Test 1 result (Dec 20, `run_tiers.py`, out/tiers_out.txt): no pass at any position. Keep separate fits.
+
+| Pos | Players | RPS, separate → tiered | 90% range | Classes better |
+|---|---|---|---|---|
+| WR | 414 | 0.0622 → 0.0624 | [−0.0004, +0.0008] | 5 / 13 |
+| RB | 283 | 0.0718 → 0.0713 | [−0.0026, +0.0013] | 6 / 13 (walk-forward −0.0026) |
+| TE | 183 | 0.0606 → 0.0629 | [+0.0012, +0.0039], worse | 2 / 13 |
+
+- **WR:** a tie. Hit (14+) AUC 0.823 vs 0.821; elite (18+) 0.760 vs 0.765.
+- **RB:** leans better (elite AUC 0.844 → 0.858), but the range crosses 0 and it's better in fewer than half the
+  classes.
+- **TE:** worse at every rung. TE's rungs don't share one slope: college yard share matters more at the low rungs
+  than at the top.
+- **Where I'd look hardest:** TE 16+ has 2 players in 183. Its separate-fit AUC (0.04) is a degenerate cell, so read
+  RPS, not that AUC. The two methods really do differ (85–100% of rows move 0.5+ points at some rung), so this is a
+  real tie, not a test that changed nothing.
+- **For January:** the B2S rungs can stay as separate fits made monotone. A tiered model is worth a second look only
+  for RB, with more inputs, inside test 3.

@@ -1,0 +1,21 @@
+## WR: classes 2011-2023, 414 players; rungs [10, 12, 14, 16, 18, 20]; share reaching each: 10+ 22% 12+ 15% 14+ 10% 16+ 5% 18+ 2% 20+ 1%
+  RPS separate 0.0622, tiered 0.0624; difference +0.0002 [-0.0004, +0.0008] (90% class bootstrap); better in 5/13 classes; walk-forward from 2015 +0.0003
+  log loss by rung (tiered - separate): 10+ +0.0017 12+ -0.0010 14+ +0.0030 16+ -0.0007 18+ -0.0007 20+ -0.0016
+  AUC hit 14+: separate 0.823 tiered 0.821; elite 18+: separate 0.760 tiered 0.765
+  rows where the two differ by 0.5+ points at some rung: 85%
+  -> no
+
+## RB: classes 2011-2023, 283 players; rungs [10, 12, 14, 16, 18, 20]; share reaching each: 10+ 27% 12+ 19% 14+ 13% 16+ 9% 18+ 6% 20+ 2%
+  RPS separate 0.0718, tiered 0.0713; difference -0.0005 [-0.0026, +0.0013] (90% class bootstrap); better in 6/13 classes; walk-forward from 2015 -0.0026
+  log loss by rung (tiered - separate): 10+ +0.0023 12+ -0.0016 14+ +0.0004 16+ +0.0001 18+ +0.0015 20+ -0.0006
+  AUC hit 14+: separate 0.865 tiered 0.864; elite 18+: separate 0.844 tiered 0.858
+  rows where the two differ by 0.5+ points at some rung: 100%
+  -> no
+
+## TE: classes 2011-2023, 183 players; rungs [8, 10, 12, 14, 16]; share reaching each: 8+ 22% 10+ 15% 12+ 8% 14+ 3% 16+ 1%
+  RPS separate 0.0606, tiered 0.0629; difference +0.0023 [+0.0012, +0.0039] (90% class bootstrap); better in 2/13 classes; walk-forward from 2015 +0.0019
+  log loss by rung (tiered - separate): 8+ +0.0063 10+ +0.0063 12+ +0.0044 14+ +0.0159 16+ +0.0090
+  AUC hit 12+: separate 0.867 tiered 0.868; elite 16+: separate 0.039 tiered 0.392
+  rows where the two differ by 0.5+ points at some rung: 99%
+  -> no
+

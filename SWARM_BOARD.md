@@ -934,3 +934,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 ### Log — contracts lab (Dec 20, `swarm/dec-updates`, lab only)
 - Files: `scripts/backtests/contracts_lab/` (run_contracts.py, rds.py, out/). Over The Cap contracts (nflverse) added to the WR / TE next-year odds: own cap share, a new deal, new paid competition at his position. Nothing passes (WR best −0.0024 [−0.0102, +0.0052]; TE ranges cross 0). Next idea, not run: contracts for players without a track record (role model, Year 2–3 odds).
 - (Dec 20) Pre-draft snapshots: scripts/predraft/snapshot_predraft.py + wr-model.yml step (weekly, N155); tested on today's files (81 players), a not-due week and a post-draft phase (skipped).
+
+### Log — prospect-ideas lab, test 1 (Dec 20, `swarm/dec-updates`, lab only)
+- Files: `scripts/backtests/prospect_ideas_lab/` (PLAN.md pre-registered and pushed first, run_tiers.py, out/). One tiered model vs separate fits on the B2S rungs, 2011–2023 classes: WR tie (+0.0002 RPS), RB −0.0005 range crosses 0, TE worse (+0.0023). No pass; keep separate fits. Tests 2–3 (age-weighted production, heavier college shrinkage) filed for January.
