@@ -1,0 +1,13 @@
+population: RBs in the Stage 3 range panel, regular season 2022-2025 walk-forward; 72 weeks, 5517 player-weeks, 10,000 simulated weeks each; top-24
+means: rank corr  shown 0.6743  p50 0.6643  fin_med 0.6653  top12 0.6663
+means: top-24 hits/week  shown 15.361  p50 15.278  fin_med 15.319  top12 15.292
+
+difference from shown (full-sample point difference; [90% bootstrap range, Bonferroni k=3]; seasons better)
+  p50      rho  -0.0100 [-0.0154, -0.0051]  better 0/4 -> no
+  p50      hit  -0.0833 [-0.3056, +0.1250]  better 1/4 -> no
+  fin_med  rho  -0.0091 [-0.0145, -0.0042]  better 0/4 -> no
+  fin_med  hit  -0.0417 [-0.2639, +0.1806]  better 1/4 -> no
+  top12    rho  -0.0081 [-0.0136, -0.0028]  better 1/4 -> no
+  top12    hit  -0.0694 [-0.2778, +0.1250]  better 1/4 -> no
+
+how often the orderings differ: share of weeks whose top 12 differs from shown's: p50 44%  fin_med 44%  top12 40% (by hits; a floor on real differences)

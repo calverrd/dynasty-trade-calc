@@ -519,3 +519,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — QB simulated ranks + WR air-yards bounce (Dec 19, `swarm/proj-lab`, lab only)
 - Files: `scripts/backtests/qb_sim_rank_lab/`, `scripts/backtests/air_yards_bounce_lab/`, espn_proj_lab/PLAN.md (snapshot note). QB ranks from 10,000 simulated weeks: no gain over the shown number (rank corr −0.009; top-12 hits +0.17, range crosses 0). Air-yards bounce vs Sleeper 2022–25: no lead either way. ESPN pregame snapshot taken.
+- (Dec 19, later) qb_sim_rank_lab (now `run_sim_rank.py <pos>`) run for RB / WR / TE: no pass; RB and WR simulated orders are worse than the shown number (range below 0).
