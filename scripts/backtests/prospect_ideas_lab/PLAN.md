@@ -197,3 +197,34 @@ challengers; no live change during the playoffs pause.
   choosing.
 - **TE:** a weak lead (the range just clears 0, 9 of 13). The 20+ target gate is hand-set here; January tests it
   formally alongside TE's projection check.
+
+## Test 5: which college season EPA is read from, and the QB (filed Dec 20, before the run)
+
+Owner, Dec 20: "Run the test now so we have a better idea for January. That seems like a big drop for Concepcion."
+The candidate is test 4's EPA per target z-scored within season, read from the peak yard-share season (6+ games,
+30+ targets, class-year factor). It moves some WRs a lot (KC Concepcion 33% → 14% for 14+, read from his 2023
+freshman season). This test asks whether the season choice or the QB is causing that.
+
+- **Data:** the same WR frame and seasons (classes 2011–2023, 414 WRs).
+  - New: teammates' EPA per target in each college season, from sportsdataverse espn_cfb_usage_players (the file the
+    dataset build reads): team target EPA minus his, over team targets minus his.
+  - Matched to his season by name, season and targets.
+- **Variants:** all are z-scored within season among WRs with 30+ targets, each season × its class-year factor.
+  - a) peak yard-share season: the test 4 candidate, as the reference;
+  - b) latest qualifying season;
+  - c) last two qualifying seasons, target-weighted;
+  - d) all qualifying seasons, target-weighted;
+  - e) QB-adjusted, peak season: his EPA per target minus his teammates', then z-scored within season;
+  - f) QB-adjusted, latest season.
+- **Scoring:** as test 4 (RPS, leave one class out, class-cluster bootstrap, 90%).
+  - Each variant vs the base without EPA: Bonferroni k = 6.
+  - Each of b–f paired against a: k = 5.
+- **Rule:** a variant replaces a only if it passes vs the base AND its paired range against a is below 0. Otherwise a
+  stays the January candidate, and the others are reported.
+- **Also printed:**
+  - 14+ odds for the 2024–2026 classes under each variant (Concepcion, Tate, Tyson and the biggest movers);
+  - class means, as a drift check.
+- **Where I'd look hardest:**
+  - name matching across transfers (the match rate is printed by class);
+  - teammates' EPA for low-target teams (gate: 100+ other targets, else missing);
+  - six variants on one sample, so the Bonferroni bar matters.
