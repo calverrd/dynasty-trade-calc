@@ -19,7 +19,7 @@ const kb = n => `${(n / 1024).toFixed(1)} KB`;
 // Code to include in full. prospects.html is frozen and skipped; research/ and backtests are one-off.
 // The other pages embed large data tables (the rookie trackers are 0.4-0.6 MB each); add them with --pages.
 const PAGES = process.argv.includes('--pages');
-const CODE_FILES = ['index.html', ...(PAGES ? ['bucket-explorer.html', 'draft-board.html', 'keeper.html', 'rookie-wr-tracker.html', 'rookie-rb-tracker.html', 'rookie-te-tracker.html'] : [])];
+const CODE_FILES = ['index.html', ...(PAGES ? ['bucket-explorer.html', 'draft-board.html', 'rookie-wr-tracker.html', 'rookie-rb-tracker.html', 'rookie-te-tracker.html'] : [])];
 const CODE_DIRS = ['scripts', 'scripts/refresh', 'scripts/predraft', '.github/workflows'];
 const CODE_EXT = /\.(mjs|js|py|ya?ml)$/;
 const SKIP_DIRS = /(^|\/)(__pycache__|research|node_modules)(\/|$)/;
