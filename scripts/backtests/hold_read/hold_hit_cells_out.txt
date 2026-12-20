@@ -1,0 +1,17 @@
+24-month results, 90000 trades from 2020-2024 snapshots (one side's view); share of trades whose side ended ahead
+
+## 2-year edge sign x Hit
+  edge > 0  Hit plus   n   8666   70.3%   by season 2020 78 2021 66 2022 68 2023 71 2024 70   spread 11 pts
+  edge > 0  Hit even   n  32238   61.1%   by season 2020 62 2021 64 2022 61 2023 60 2024 60   spread 4 pts
+  edge > 0  Hit minus  n   4168   55.5%   by season 2020 48 2021 58 2022 58 2023 55 2024 57   spread 10 pts
+  edge <= 0 Hit plus   n   4116   44.6%   by season 2020 54 2021 37 2022 43 2023 46 2024 44   spread 17 pts
+  edge <= 0 Hit even   n  32065   37.7%   by season 2020 38 2021 36 2022 39 2023 38 2024 38   spread 2 pts
+  edge <= 0 Hit minus  n   8747   30.7%   by season 2020 23 2021 34 2022 35 2023 29 2024 31   spread 12 pts
+
+## 2-year edge size x Hit
+  edge -15 or less  Hit plus: 32.6% (n 714) | Hit even: 30.0% (n 12827) | Hit minus: 23.1% (n 3718)
+  edge -15 to -5    Hit plus: 44.3% (n 2071) | Hit even: 40.5% (n 12366) | Hit minus: 33.4% (n 3407)
+  edge -5 to 0      Hit plus: 51.5% (n 1331) | Hit even: 46.7% (n 6872) | Hit minus: 42.4% (n 1622)
+  edge 0 to +5      Hit plus: 59.5% (n 1613) | Hit even: 52.0% (n 6709) | Hit minus: 46.7% (n 1431)
+  edge +5 to +15    Hit plus: 66.8% (n 3378) | Hit even: 58.3% (n 12673) | Hit minus: 57.6% (n 2022)
+  edge +15 or more  Hit plus: 78.3% (n 3675) | Hit even: 68.6% (n 12856) | Hit minus: 67.4% (n 715)

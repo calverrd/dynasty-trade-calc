@@ -642,7 +642,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     share's s / (1 − s) term); the % and the verdict are right. Display only.
   - **Hold card (Dec 19, owner):** the trade calculator's Hold read leads with the edge in 2 years (+24%, coloured like
     Market) and shows the change from today as a small coloured number beside it (−7.2%), so a shrinking edge no longer
-    reads as a losing trade. Display only; same numbers.
+    reads as a losing trade. Its subline now says how often similar trades ended ahead after 2 years (same 2-year edge
+    band and Hit read; N154, hold_read/hold_hit_cells.py: e.g. edge +15 or more with Hit plus 78%, Hit minus 67%), in place
+    of the fixed "right about 6 in 10".
   - **Range column (Dec 19, owner; swarm/dec-updates, not live until merged):** Projections shows each player's floor (P20) to
     ceiling (P80) as a bar between Player and Proj from 768 px, a tick at the median and a diamond at Proj, one scale for
     the rows shown (gridlines every 5, N152). Leagues that don't score exactly full PPR no longer hide ranges: the full-PPR
