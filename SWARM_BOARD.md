@@ -913,3 +913,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — leads lab (Dec 19, `swarm/dec-updates`, lab only)
 - Files: `scripts/backtests/leads_lab/{README.md, qb_ngs.py, dump_y2.py, y2_xfp.py, expected_pick.py, dp_compare.py, out/}`, NOTES J24–J25 and a "tested, not pursued" line. ESPN's past weekly projections are still served (2018+): lead. QB NGS, rookie xFP in Y2 and the expected-pick fill: no lead. DynastyProcess: a consistent disagreement, testable only by logging forward.
+
+### Log — J19 R42 (Dec 19, `swarm/dec-updates`, lab only)
+- Files: `scripts/backtests/lab61/{r42_grid.py, r42_out/, PLAN.md}`, NOTES J19. Step 0: the strategy-tag backtest rebuilt from local DynastyProcess history and the Dec 2 site reproduces cuts_out.txt exactly. Grid of 10 cut changes, picked 2020–22, scored 2023–25 against the shipped Hold medians: none passes; all cuts stay.

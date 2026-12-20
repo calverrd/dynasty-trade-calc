@@ -640,7 +640,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     favors them' can't run now that only KTC and FantasyCalc vote; remove with an exact DOM-text diff (CLAUDE.md rule 4).
     (c) `blendOnRows`: on near-total blowouts (a side worth ~99% of the trade) the shown Blend totals blow up (the
     share's s / (1 − s) term); the % and the verdict are right. Display only.
-  - J19. Lab 61 (plan filed Dec 13, scripts/backtests/lab61/PLAN.md): the calculator's ungraded rules. R42 tag cut
+  - J19. **R42 done Dec 19: Step 0 reproduced to the digit, then no cut change passes; every shipped tag cut stays**
+    (lab61/PLAN.md "R42 result", lab61/r42_out/). Was: Lab 61 (plan filed Dec 13, scripts/backtests/lab61/PLAN.md): the calculator's ungraded rules. R42 tag cut
     points (rebuild the 2020–25 tag backtest's inputs from the local DynastyProcess clone; Step 0 reproduces
     cuts_out.txt), R44 team types (an Actions runner on the owner's 2023–25 seasons), R43 trade card weights (forward
     logging from now; first grade June 2027). R44 done Dec 13: all four team-type lines kept
