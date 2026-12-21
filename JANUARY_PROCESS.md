@@ -188,8 +188,7 @@ Done Dec 20 on main (3bb4a05, awaiting Gemini):
 - the trend and divisions notes, and the Title note;
 - no Title change on trades, and whole-point changes.
 
-**Open, owner's call:** a team out of the playoffs keeps "Contender" and its C: tags. Mute them or say "eliminated"?
-teamArchetype feeds 19 callers.
+**Owner's call (Dec 20): teams out of the playoffs keep their Contender tag** (and its C: tags). No change.
 
 Before January (no new looks):
 - **J8 grade:** po_core as of each week with all-0 or all-equal Win Now (since Dec 20 the same thing: the league-mean
