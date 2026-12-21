@@ -172,6 +172,8 @@ Before January (re-grades, no new looks):
 - **Hot / cold, ± xFP:** hot adds about 6 points over unflagged high scorers; cold has no points signal. At 4 games,
   ± xFP past ±3 is about 36% chance alone. RBs over their xFP keep it up, so "over" at RB isn't a fade.
 - **REGISTER:** count the tag looks (the first trim, gapvar, cuts).
+- **rbuy_ir wording (Gemini nit, Dec 20):** "not shown to beat a coin flip" now sits before "so it's a short flip: sell
+  once he's back". Smooth it when the tag rules are revisited after the overlap check.
 
 Stopped (Fable):
 - the J13 RB confirmation on 2026 (it can't decide anything);
