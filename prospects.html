@@ -46,6 +46,7 @@
     html.nl :is(input[data-pk="num"], input[data-pk="range"], button[data-pk="reset"], button[data-pk="done"]) { min-height: 44px; }
     html.nl header > p:not(#prNlSub) { display: none; }
     html.nl main[data-prsub="board"] > section:nth-of-type(1), html.nl main[data-prsub="tiers"] > section:nth-of-type(2) { display: none; }
+    html.nl main[data-prsub="tiers"] > #w28 { display: none; }   /* (Dec 21, Gemini) the 2028 list goes with the board tab */
     html.nl [role="group"][aria-label="Position"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; border-radius: 12px; }
     html.nl .pos-btn, html.nl [data-b2pos], html.nl .w28-view, html.nl .w28-pos, html.nl #w28Yr { min-height: 44px; }
     html.nl #tierf, html.nl #typef, html.nl #search, html.nl #resetAll { min-height: 44px; border-radius: 12px; }
@@ -878,14 +879,16 @@
   (() => {
     const el = id => document.getElementById(id);
     const esc28 = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-    const pct = p => (p == null ? '&ndash;' : (p < 0.005 ? '&lt;1%' : Math.round(p * 100) + '%'));
+    // (Dec 21, Gemini) exactly 0 is "can't" (a sophomore isn't eligible for the 2027 draft), not "under 1%"
+    const pct = p => (p == null || p === 0 ? '&ndash;' : (p < 0.005 ? '&lt;1%' : Math.round(p * 100) + '%'));
+    const ord = c => c + (c === 1 ? 'st' : c === 2 ? 'nd' : c === 3 ? 'rd' : 'th');
     const day = iso => { const d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? esc28(iso) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
     let W = null, posF = '';
     function renderList() {
       const rows = W.board.filter(b => !posF || b.pos === posF);
-      el('w28Rows').innerHTML = rows.map(b => `<tr><td class="py-1.5 pl-1 font-semibold">${esc28(b.n)}<div class="sm:hidden text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc28(b.team)}</div></td>`
+      el('w28Rows').innerHTML = rows.map(b => `<tr><td class="py-1.5 pl-1 font-semibold">${esc28(b.n)}<div class="sm:hidden text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc28(b.team)}${b.cls ? ' &middot; ' + esc28(ord(b.cls)) + ' yr' : ''}</div></td>`
         + `<td class="py-1.5 px-1">${esc28(b.pos)}</td><td class="py-1.5 px-1 hidden sm:table-cell">${esc28(b.team)}</td>`
-        + `<td class="py-1.5 px-1 hidden sm:table-cell">${b.cls ? esc28(b.cls) + (b.cls === 2 ? 'nd' : b.cls === 3 ? 'rd' : 'th') : '&ndash;'}</td>`
+        + `<td class="py-1.5 px-1 hidden sm:table-cell">${b.cls ? esc28(ord(b.cls)) : '&ndash;'}</td>`
         + `<td class="py-1.5 px-1 text-right hidden sm:table-cell">${b.stars ? esc28(b.stars) + '&#9733;' : 'no grade'}</td>`
         + `<td class="py-1.5 px-1 text-right font-bold">${pct(b.p28)}</td><td class="py-1.5 px-1 text-right">${pct(b.p27)}</td>`
         + `<td class="py-1.5 px-1">${b.tier === 'watch' ? 'Watch' : 'Maybe'}</td></tr>`).join('')
@@ -893,9 +896,11 @@
     }
     function renderBack() {
       const y = W.lookback.find(v => String(v.draft) === el('w28Yr').value) || W.lookback[0];
+      if (!y) return;
       el('w28BackNote').innerHTML = `<strong>${esc28(y.draft)} draft</strong>, read two seasons before it (${esc28(y.label)}). `
-        + (y.top12_r13 == null ? 'Results come after that draft.' : `${esc28(y.top12_r13)} of the model's top 12 went in Rounds 1&ndash;3 that year.`)
-        + (String(y.label).startsWith('replayed') ? ' Replayed: each year is scored by a fit that left that season and its neighbours out, so it\'s a test, but not a live call made at the time.' : '');
+        + (y.top12_r13 == null ? 'Results come after that draft.' : `${esc28(y.top12_r13)} of the model's top 12 went in Rounds 1&ndash;3 that year (a player who left a year early or returned to school doesn't count, even if he went high).`)
+        + (String(y.label).startsWith('replayed') ? ' Replayed: each year is scored by a fit that left that season and its neighbours out, so it\'s a test, but not a live call made at the time.' : '')
+        + (String(y.label).startsWith('clean') ? ' The model was locked before this year was scored.' : '');
       el('w28BackRows').innerHTML = y.rows.map(r => `<tr><td class="py-1.5 pl-1 font-semibold">${esc28(r.n)}</td><td class="py-1.5 px-1">${esc28(r.pos)}</td>`
         + `<td class="py-1.5 px-1 hidden sm:table-cell">${esc28(r.team)}</td><td class="py-1.5 px-1 text-right">${pct(r.p)}</td><td class="py-1.5 px-1">${esc28(r.out)}</td></tr>`).join('');
     }

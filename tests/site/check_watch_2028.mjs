@@ -11,7 +11,11 @@
 //      come later
 //   F. injected: a player name with <img onerror> and quotes renders as text; a file that fails to load (404) and a file
 //      missing its tested rates keep the section hidden with no page error
-//   G. at 390 px the section doesn't scroll sideways, and the view and position buttons are 44 px targets
+//   G. at 390 px the section doesn't scroll sideways, the view and position buttons are 44 px targets, and the phone
+//      subline under each name carries school and year (Gemini, Dec 21)
+//   H. (Gemini, Dec 21) a player with a 2027 chance of exactly 0 (a sophomore) shows a dash, not "<1%"; the look-back
+//      tally says early leavers and returners don't count; the new look's Tier track records tab hides the section;
+//      an empty look-back throws nothing
 // Negative control: today's prospects.html (origin/main) has no #w28, so A fails and the run stops (Dec 21: exit 1).
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<sheet>] node tests/site/check_watch_2028.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -34,7 +38,7 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 let pass = 0, fail = 0;
 const ok = (m, c, x) => { if (c) pass++; else fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x ? ' :: ' + String(x).slice(0, 400) : ''}`); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const pct = p => (p < 0.005 ? '<1%' : Math.round(p * 100) + '%');
+const pct = p => (p === 0 ? '–' : p < 0.005 ? '<1%' : Math.round(p * 100) + '%');   // exactly 0 = not eligible
 
 async function open(width) {
   const ctx = await browser.newContext({ viewport: { width, height: 1000 } });
@@ -99,8 +103,26 @@ const listRows = page => page.$$eval('#w28Rows tr', trs => trs.map(t => [...t.qu
     await page.selectOption('#w28Yr', String(pend.draft));
     ok('E. the pending forward year says results come later', /Results come after that draft/.test(await page.$eval('#w28BackNote', e => e.textContent)));
   } else ok('E. the file has a pending forward year', false);
+  const soph = DATA.board.findIndex(b => b.p27 === 0);
+  await page.click('.w28-view[data-v="list"]');
+  const r2 = await listRows(page);
+  ok('H. a sophomore (2027 chance exactly 0) shows a dash', soph >= 0 && r2[soph][6] === '–', soph >= 0 ? r2[soph][6] : 'no p27 0 in file');
+  await page.click('.w28-view[data-v="back"]');
+  await page.selectOption('#w28Yr', String(firstDone.draft));
+  ok('H. the tally says early leavers and returners don\'t count', /left a year early or returned to school doesn.t count/.test(await page.$eval('#w28BackNote', e => e.textContent)));
+  await page.evaluate(() => { const m = document.querySelector('main'); document.documentElement.classList.add('nl'); m.setAttribute('data-prsub', 'tiers'); });
+  ok('H. new look, Tier track records tab: the section is hidden', await page.$eval('#w28', e => getComputedStyle(e).display === 'none'));
+  await page.evaluate(() => { document.documentElement.classList.remove('nl'); document.querySelector('main').removeAttribute('data-prsub'); });
   ok('page errors: none', !errs.length, errs.join('|'));
   await ctx.close();
+}
+{
+  override = JSON.stringify(Object.assign({}, DATA, { lookback: [] }));
+  const { ctx, page, errs } = await open(1280);
+  await sleep(400);
+  ok('H. an empty look-back: no page error', !errs.length, errs.join('|'));
+  await ctx.close();
+  override = null;
 }
 {
   const bad = JSON.parse(JSON.stringify(DATA));
@@ -127,6 +149,9 @@ const listRows = page => page.$$eval('#w28Rows tr', trs => trs.map(t => [...t.qu
   await page.evaluate(() => document.documentElement.classList.add('nl'));
   const h = await page.$$eval('.w28-view, .w28-pos', bs => bs.map(b => b.getBoundingClientRect().height));
   ok('G. 390 px: view and position buttons are 44 px targets (new look)', h.every(x => x >= 43.5), h.join(','));
+  const sub1 = await page.$eval('#w28Rows tr td div', d => d.textContent);
+  const b0 = DATA.board[0];
+  ok('G. 390 px: the subline carries school and year', sub1.includes(b0.team) && (!b0.cls || /\d(st|nd|rd|th) yr/.test(sub1)), sub1);
   await ctx.close();
 }
 await browser.close(); srv.close();
