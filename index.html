@@ -1611,8 +1611,11 @@
       // (Dec 21, Fable review 8) build_pick_odds.py pools a later group that beats an earlier one, so pooled rows show
       // the same numbers. Say so on the row (the group's full range and player count) so two equal rows don't read as
       // a bug; the tooltip has each group's own rate from the file's audit rows. The file stores rounded percents, not
-      // counts, so a count that isn't within 0.25 of whole says "about" (a 108-player group could be off by one).
-      const RAW = (PICK_ODDS_META && PICK_ODDS_META.audit && PICK_ODDS_META.audit[one ? 'oneQbRaw' : 'sfRaw']) || null;
+      // counts: a count is exact for groups of 100 or fewer (each count has its own whole percent), so only a group of
+      // over 100 says "about" (Fable review 8b).
+      const RAW0 = (PICK_ODDS_META && PICK_ODDS_META.audit && PICK_ODDS_META.audit[one ? 'oneQbRaw' : 'sfRaw']) || null;
+      // audit rows are read by position, so use them only if every shown row's pick range matches its audit row
+      const RAW = RAW0 && PICK_ODDS_LABELS.every((_, i) => RAW0[i] && T0[i] && RAW0[i].lo === T0[i][0] && RAW0[i].hi === T0[i][1]) ? RAW0 : null;
       const same = (a, c) => a && c && a[2] === c[2] && a[3] === c[3] && a[4] === c[4];
       // with the audit rows, a run counts as pooled only if a row in it differs from its own raw group (two groups can
       // round to the same numbers by chance: 1QB picks 9-12 and 13-18 are both 39% bust, unpooled)
@@ -1628,7 +1631,7 @@
         if (z > a) {
           const n = RAW ? RAW.slice(a, z + 1).reduce((t, r) => t + (r.n || 0), 0) : 0;
           rng += ` · pooled ${T0[a][0]}–${T0[z][1]}${n ? `, ${n} players` : ''}`;
-          tip = RAW ? RAW.slice(a, z + 1).map(r => { const k = r.hit * r.n / 100; return `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${Math.abs(k - Math.round(k)) > 0.25 ? 'about ' : ''}${Math.round(k)} of ${r.n})`; }).join('; ') + `. A later group can't be shown beating an earlier one, so these rows share the pooled ${e}%${n ? ` of ${n}` : ''}.` : 'Pooled with the row beside it: a later group can\'t be shown beating an earlier one.';
+          tip = RAW ? RAW.slice(a, z + 1).map(r => { const k = r.hit * r.n / 100; return `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${r.n > 100 ? 'about ' : ''}${Math.round(k)} of ${r.n})`; }).join('; ') + `. A later group can't be shown beating an earlier one, so these rows share the pooled ${e}%${n ? ` of ${n}` : ''}.` : 'Pooled with the row beside it: a later group can\'t be shown beating an earlier one.';
         }
         return `<div><div class="flex justify-between gap-2 text-xs mb-1"><span${tip ? ` title="${esc(tip)}"` : ''}><strong>${lab}</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${rng}</span></span><span class="shrink-0 whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae]">${e}% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold">${seg('bg-emerald-600 text-white', e)}${seg('bg-amber-400 text-amber-950', st0)}${seg('bg-rose-500 text-white', b)}</div></div>`; }).join('');
       if (desc) {

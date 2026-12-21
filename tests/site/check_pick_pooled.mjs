@@ -1,21 +1,24 @@
-// The hub's "What a rookie pick usually becomes" table (Dec 21, Fable review 8): build_pick_odds.py pools a later group
-// that beats an earlier one, so pooled rows show the same numbers. The row now says so. Headless Chromium on a made-up
-// 12-team league (fixture.mjs), using the page's own renderPickOddsGraph and the real data/pick-odds.json:
-//   A. superflex: every run of equal rows says "pooled <lo>-<hi>, <n> players", n summed from the file's audit rows
-//   B. rows that aren't pooled keep "rookie picks <lo>-<hi>" with no pooled tag
-//   C. a pooled row's tooltip gives each group's own rate and count from the audit rows
-//   D. failure injection: with the audit rows gone, pooled rows still say "pooled" (no count) and nothing breaks
-//   E. 1QB (no pooled pair in today's file): no row says "pooled"
-//   F. at 390 px the pooled label wraps inside its row (no sideways scroll in the grid). A guard only: it passes on
-//      c2e9e81 too, and this harness has no Tailwind build, so the real phone layout isn't measured here.
-//   G. the file itself: every row whose shown numbers differ from its raw audit group (it was pooled) sits in a run
-//      sharing all three numbers, the only case the page tags. build_pick_odds.py pools Hit and Starter-or-better
-//      separately, so a rebuild could pool only one. Checked on made-up files both ways; equal rounded numbers that
-//      weren't pooled (1QB picks 9-12 and 13-18, 39% bust each) don't fire it. January: the build writes which rows
-//      it pooled.
-//   H. 1QB: the 9-12 / 13-18 pair isn't tagged (equal bust % by chance, not pooled)
-// E uses the same equal-rows rule as the page, so it can't catch that rule being wrong; G is the independent check.
-// Negative control: origin/main c2e9e81 shows two equal rows with no tag, so A, C, D fail there (5 fails on c2e9e81 with this file, Dec 21).
+// The hub's "What a rookie pick usually becomes" table (Dec 21, Fable review 8; reworked after review 8b the same day):
+// build_pick_odds.py pools a later group that beats an earlier one, so pooled rows show the same numbers, and the row
+// says so. Headless Chromium on a made-up 12-team league (fixture.mjs), using the page's own renderPickOddsGraph.
+// Expectations come from the file, not from today's numbers, so a January rebuild that pools different rows doesn't
+// fail CI for nothing:
+//   A. each format (superflex and 1QB, real data/pick-odds.json): exactly the rows the file's own pooling implies are
+//      tagged "pooled <lo>-<hi>, <n> players", n summed from the audit rows; every other row keeps "rookie picks lo-hi"
+//   B. a made-up file with known pooled runs (so A can never pass on zero pooled rows): its runs are tagged, and an
+//      equal pair that wasn't pooled (equal by rounding only) isn't
+//   C. a pooled row's tooltip gives each group's own rate and count; "about" only for groups over 100 players
+//   D. failure injection: with the audit rows gone, or out of line with the table (a range that doesn't match its row),
+//      pooled rows still say "pooled" with no count, and nothing breaks
+//   E. the file: every audit row's pick range matches its table row, in both formats
+//   F. at 390 px the pooled label wraps inside its row. A guard only: it passes on c2e9e81 too, and this harness has
+//      no Tailwind build, so the real phone layout isn't measured here
+//   G. the file: every row whose numbers differ from its raw audit group (it was pooled) sits in a run sharing all three
+//      numbers, the only case the page tags. build_pick_odds.py pools Hit and Starter-or-better separately, so a
+//      rebuild could pool only one. Checked on made-up files both ways.
+// Known blind spot (Fable 8b): G and the page share the "moved" rule (hit exact, Starter or better within 1 point), so
+// a starter-only pool that moves a number by exactly 1 is invisible to both. January §11: the build writes its groups.
+// Negative control: origin/main c2e9e81 has no pooled tag, so A, B, C, D fail there.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_pick_pooled.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -34,6 +37,26 @@ let pass = 0, fail = 0;
 const ok = (m, c, x) => { if (c) pass++; else fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x ? ' :: ' + String(x).slice(0, 400) : ''}`); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const DATA = JSON.parse(fs.readFileSync(path.join(ROOT, 'data', 'pick-odds.json'), 'utf8'));
+const NR = 7;   // the table's 7 rows (PICK_ODDS_LABELS)
+
+// --- the expectation, from the file (written here, not copied from the page) ---
+const moved = (t, r) => t[2] !== r.hit || Math.abs(t[2] + t[3] - r.hit - r.starter) > 1;   // raw starter rounds apart from hit
+const eq3 = (p, q) => p && q && p[2] === q[2] && p[3] === q[3] && p[4] === q[4];
+function expectTags(T, RAW) {   // {row: {lo, hi, n, a, z}} for rows the page should tag
+  const out = {};
+  for (let i = 0; i < NR; i++) {
+    let a = i, z = i; while (a > 0 && eq3(T[a - 1], T[i])) a--; while (z < NR - 1 && eq3(T[z + 1], T[i])) z++;
+    if (z === a) continue;
+    const anyMoved = RAW ? RAW.slice(a, z + 1).some((r, k) => moved(T[a + k], r)) : true;
+    if (anyMoved) out[i] = { lo: T[a][0], hi: T[z][1], n: RAW ? RAW.slice(a, z + 1).reduce((t, r) => t + r.n, 0) : 0, a, z };
+  }
+  return out;
+}
+const partial = (T, RAW) => { const bad = []; for (let i = 0; i < NR; i++) {
+  const inRun = [i - 1, i + 1].some(j => j >= 0 && j < NR && eq3(T[j], T[i]));
+  if (moved(T[i], RAW[i]) && !inRun) bad.push(i); } return bad; };
+const aligned = (T, RAW) => Array.from({ length: NR }, (_, i) => i).every(i => RAW[i] && RAW[i].lo === T[i][0] && RAW[i].hi === T[i][1]);
+const tipFor = r => `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${r.n > 100 ? 'about ' : ''}${Math.round(r.hit * r.n / 100)} of ${r.n})`;
 
 async function open(sf, width) {
   const n = 12, rounds = 4;
@@ -57,56 +80,76 @@ async function open(sf, width) {
   return { ctx, page, ev, errs, ready };
 }
 const rows = ev => ev(`(renderPickOddsGraph(), [...document.querySelectorAll('#pickOddsGrid > div')].map(d => { const s = d.querySelector('span[title]'); return { t: d.querySelector('.text-\\\\[11px\\\\]').textContent, tip: s ? s.title : '' }; }))`);
+// swap in a made-up table for the format on screen; the page reads PICK_ODDS (superflex) or PICK_ODDS_1QB
+const inject = (ev, sf, T, RAW) => ev(`(() => { const T = ${JSON.stringify(T)}, R = ${JSON.stringify(RAW)};
+  ${sf ? 'PICK_ODDS = T;' : 'PICK_ODDS_1QB = T;'}
+  PICK_ODDS_META = Object.assign({}, PICK_ODDS_META, { audit: R === null ? undefined : Object.assign({}, PICK_ODDS_META.audit, { ${sf ? 'sfRaw' : 'oneQbRaw'}: R }) });
+  return 1; })()`);
 
-// the runs of equal rows in the file itself (the expectation, not the page's code)
-// G's rule: a row whose shown numbers differ from its raw group was pooled; it must sit in a run of rows that share all
-// three numbers (the only case the page tags). Equal rounded numbers alone aren't pooling.
-const partial = (T, RAW) => { const bad = []; for (let i = 0; i < Math.min(7, T.length); i++) {
-  const moved = T[i][2] !== RAW[i].hit || Math.abs(T[i][2] + T[i][3] - RAW[i].hit - RAW[i].starter) > 1;   // raw starter rounds apart from hit
-  const inRun = [i - 1, i + 1].some(j => T[j] && j < 7 && T[j][2] === T[i][2] && T[j][3] === T[i][3] && T[j][4] === T[i][4]);
-  if (moved && !inRun) bad.push(i); } return bad; };
-const runs = T => { const out = []; T.slice(0, 7).forEach((r, i) => { const p = out[out.length - 1]; if (p && T[p.z][2] === r[2] && T[p.z][3] === r[3] && T[p.z][4] === r[4]) p.z = i; else out.push({ a: i, z: i }); }); return out.filter(x => x.z > x.a); };
+function checkFormat(tag, R, T, RAW) {
+  const X = expectTags(T, RAW);
+  console.log(`   (${tag}: ${Object.keys(X).length} pooled rows expected from the file)`);
+  R.slice(0, NR).forEach((r, i) => {
+    const x = X[i];
+    if (x) {
+      ok(`A. ${tag} row ${i} says pooled ${x.lo}-${x.hi}, ${x.n} players`, r.t === `rookie picks ${T[i][0]}–${T[i][1]} · pooled ${x.lo}–${x.hi}, ${x.n} players`, r.t);
+      const want = RAW.slice(x.a, x.z + 1).map(tipFor);
+      ok(`C. ${tag} row ${i} tooltip has each group's own rate`, want.every(w => r.tip.includes(w)), r.tip);
+    } else ok(`A. ${tag} row ${i} not pooled keeps its own range`, r.t === `rookie picks ${T[i][0]}–${T[i][1]}` && !r.tip, r.t);
+  });
+}
 
-for (const [k, T, R] of [['sf', DATA.sf, DATA.audit.sfRaw], ['oneQb', DATA.oneQb, DATA.audit.oneQbRaw]]) ok(`G. ${k}: every pooled row is in a run the page tags`, partial(T, R).length === 0, JSON.stringify(partial(T, R)));
-{ const T = [[1, 4, 83, 6, 11], [5, 8, 54, 14, 32], [9, 12, 54, 20, 26]], R = [{ hit: 83, starter: 6 }, { hit: 53, starter: 14 }, { hit: 56, starter: 20 }];
+// E and G on the real file, both formats
+for (const [k, T, RAW] of [['sf', DATA.sf, DATA.audit.sfRaw], ['oneQb', DATA.oneQb, DATA.audit.oneQbRaw]]) {
+  ok(`E. ${k}: every audit row's pick range matches its table row`, aligned(T, RAW), JSON.stringify(RAW.map(r => [r.lo, r.hi])) + ' vs ' + JSON.stringify(T.map(r => [r[0], r[1]])));
+  ok(`G. ${k}: every pooled row is in a run the page tags`, partial(T, RAW).length === 0, JSON.stringify(partial(T, RAW)));
+}
+// G on made-up files, both ways
+{ const T = [[1, 4, 83, 6, 11], [5, 8, 54, 14, 32], [9, 12, 54, 20, 26], [13, 18, 33, 23, 44], [19, 24, 28, 9, 63], [25, 36, 16, 9, 75], [37, 48, 6, 7, 87]];
+  const R = [[83, 6], [53, 14], [56, 20], [33, 22], [28, 9], [16, 9], [6, 6]].map(([hit, starter]) => ({ hit, starter }));
   ok('G. fires on a made-up hit-only pool (5-8 and 9-12 share 54% hit, not starter)', partial(T, R).join() === '1,2', JSON.stringify(partial(T, R))); }
-{ const T = [[9, 12, 47, 14, 39], [13, 18, 41, 20, 39]], R = [{ hit: 47, starter: 14 }, { hit: 41, starter: 20 }];
-  ok('G. quiet on equal rounded numbers that weren\'t pooled (1QB 39% bust twice)', partial(T, R).length === 0); }
+{ const T = [[1, 4, 75, 11, 14], [5, 8, 61, 14, 25], [9, 12, 47, 14, 39], [13, 18, 41, 20, 39], [19, 24, 26, 9, 65], [25, 36, 15, 10, 75], [37, 48, 8, 6, 86]];
+  const R = T.map(t => ({ hit: t[2], starter: t[3] }));
+  ok('G. quiet on equal rounded numbers that weren\'t pooled (39% bust twice)', partial(T, R).length === 0); }
+
+// the made-up file for B, C and D: picks 5-12 pooled from 19 of 36 and 20 of 36; 25-48 pooled from two groups of 108
+// (so "about" shows); 13-18 and 19-24 equal by rounding only (not pooled)
+const FT = [[1, 4, 83, 6, 11], [5, 8, 54, 17, 29], [9, 12, 54, 17, 29], [13, 18, 30, 20, 50], [19, 24, 30, 20, 50], [25, 36, 10, 9, 81], [37, 48, 10, 9, 81], [49, 9999, 5, 2, 93]];
+const FR = [{ lo: 1, hi: 4, n: 36, hit: 83, starter: 6 }, { lo: 5, hi: 8, n: 36, hit: 53, starter: 14 }, { lo: 9, hi: 12, n: 36, hit: 56, starter: 19 },
+  { lo: 13, hi: 18, n: 54, hit: 30, starter: 20 }, { lo: 19, hi: 24, n: 54, hit: 30, starter: 20 }, { lo: 25, hi: 36, n: 108, hit: 9, starter: 9 },
+  { lo: 37, hi: 48, n: 108, hit: 11, starter: 9 }, { lo: 49, hi: 9999, n: 282, hit: 5, starter: 2 }];
+
 {
   const { ctx, page, ev, errs, ready } = await open(true, 1280);
   ok('superflex page loaded with the pick-odds file', ready, errs.join(' | '));
-  const R = await rows(ev), T = DATA.sf, RAW = DATA.audit.sfRaw, RU = runs(T);
-  ok('today\'s superflex file has a pooled run (the case this fixes)', RU.length > 0, JSON.stringify(T));
-  for (const { a, z } of RU) {
-    const n = RAW.slice(a, z + 1).reduce((t, r) => t + r.n, 0);
-    for (let i = a; i <= z; i++) {
-      ok(`A. row ${i} says pooled ${T[a][0]}-${T[z][1]}, ${n} players`, R[i].t.includes(`pooled ${T[a][0]}–${T[z][1]}, ${n} players`), R[i].t);
-      const want = RAW.slice(a, z + 1).map(r => `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${Math.round(r.hit * r.n / 100)} of ${r.n})`);
-      ok(`C. row ${i} tooltip has each group's own rate`, want.every(w => R[i].tip.includes(w)), R[i].tip);
-    }
-  }
-  const inRun = i => RU.some(({ a, z }) => i >= a && i <= z);
-  R.forEach((r, i) => { if (!inRun(i)) ok(`B. row ${i} not pooled keeps its own range`, r.t === `rookie picks ${T[i][0]}–${T[i][1]}` && !r.tip, r.t); });
-  const R2 = await ev(`(PICK_ODDS_META = Object.assign({}, PICK_ODDS_META, { audit: undefined }), 1)`).then(() => rows(ev));
-  ok('D. audit rows gone: pooled rows still tagged, no count, no error', RU.every(({ a }) => R2[a].t.includes('pooled') && !/players/.test(R2[a].t) && R2[a].tip.length > 0) && !errs.length, JSON.stringify(R2) + errs.join('|'));
+  checkFormat('sf', await rows(ev), DATA.sf, DATA.audit.sfRaw);
+  await inject(ev, true, FT, FR);
+  const R = await rows(ev), X = expectTags(FT, FR);
+  ok('B. made-up file: the expectation has the 5-12 run and the 25-48 run, not 13-24', Object.keys(X).join() === '1,2,5,6', JSON.stringify(X));
+  checkFormat('made-up', R, FT, FR);
+  ok('C. "about" only on groups over 100 players', /about 10 of 108/.test(R[5].tip) && /about 12 of 108/.test(R[6].tip) && !/about/.test(R[1].tip), R[5].tip + ' | ' + R[1].tip);
+  await inject(ev, true, FT, null);
+  const R2 = await rows(ev);
+  ok('D. audit rows gone: equal rows tagged pooled, no count, no error', [1, 2, 5, 6].every(i => /· pooled \d+–\d+$/.test(R2[i].t) && R2[i].tip.length > 0) && !errs.length, JSON.stringify(R2) + errs.join('|'));
+  await inject(ev, true, FT, FR.map((r, i) => i === 3 ? Object.assign({}, r, { lo: 14 }) : r));
+  const R3 = await rows(ev);
+  ok('D. audit rows out of line (a range that doesn\'t match its row): not used, so no counts', [1, 2].every(i => /· pooled 5–12$/.test(R3[i].t)) && !errs.length, JSON.stringify(R3.slice(0, 3)));
   await ctx.close();
 }
 {
   const { ctx, page, ev, errs, ready } = await open(false, 1280);
   ok('1QB page loaded', ready, errs.join(' | '));
-  const R = await rows(ev);
-  const RU = runs(DATA.oneQb);
-  ok('H. 1QB: no row tagged pooled (no row differs from its raw group)', R.every(r => !/pooled/.test(r.t)), JSON.stringify(R));
-  ok(`E. 1QB: pooled tags only on equal rows (${RU.length} runs in the file)`, R.filter(r => /pooled/.test(r.t)).length === RU.reduce((t, x) => t + x.z - x.a + 1, 0), JSON.stringify(R));
+  checkFormat('oneQb', await rows(ev), DATA.oneQb, DATA.audit.oneQbRaw);
+  await inject(ev, false, FT, FR);
+  checkFormat('oneQb made-up', await rows(ev), FT, FR);
   await ctx.close();
 }
 {
   const { ctx, page, ev, errs, ready } = await open(true, 390);
   ok('390 px page loaded', ready, errs.join(' | '));
+  await inject(ev, true, FT, FR);
   await rows(ev);
   const ov = await ev(`(() => { const g = document.getElementById('pickOddsGrid'); const d = g.closest('details'); if (d) d.open = true; const rs = [...g.children].map(c => c.scrollWidth - c.clientWidth); return [g.scrollWidth, g.clientWidth, Math.max(...rs)]; })()`);
-  // The page itself is 398 px wide at 390 in this harness on origin/main too (no Tailwind build here), so only the grid
-  // and its rows are checked: the longer pooled label must wrap inside its row.
   ok('F. 390 px: the grid and each row fit (the pooled label wraps)', ov[0] <= ov[1] + 1 && ov[2] <= 1, JSON.stringify(ov));
   await ctx.close();
 }
