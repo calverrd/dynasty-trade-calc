@@ -32,6 +32,9 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 6. career starts 15%;
 7. shared backfield 14%;
 8. pick vs rank (8a), about 5% overall (15% if its trigger fires).
+   - **Re-ranked Dec 21 (Fable review 11):** early declare pooled (3) and the pooled pick slope (QB and TE) drop to about 5% each, partly seen in the one-model
+     fit (its shared early-declare slope was 0.01, WR and TE pulling opposite ways; QB's pick slope far steeper than WR's). Under highest-chance-first,
+     early declare leaves the eight and TE yard share capped at 22% (8%) moves in. If either runs anyway it counts as a full look, marked "partly seen".
    - **If 8a's trigger doesn't fire, the slot goes to the pooled pick slope at QB** (12%), named now so it isn't
      chosen after seeing results (Fable, Dec 21). TE's pooled slope waits: TE has only 27 hits.
 - **Wait for 2028:**
@@ -43,7 +46,7 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - All of P-04 step 4 waits. Fable: the RB swap adds no information, and TE has 27 hits. The label switch itself
   (P-04 steps 1–3) is a definition change, not a look, and runs.
 
-**Year 2–3 odds (8 slots, all fit):**
+**Year 2–3 odds: finished Dec 21 2026** (all eight scored early, none passed; Fable review 11: no re-runs). The slots are open. The list, for the record:
 1. late-season usage 30%;
 2. usage per game played, first form 25%;
 3. target and air-yard share 20%;
@@ -188,7 +191,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   **Scored Dec 21: none passes,** against M or against the current model. Every-week change against M: late usage +0.0019, usage per game +0.0008 (swap) and +0.0019
   (added), target and air-yard share +0.0017, TE prior +0.0001, TE start at Game 8 +0.0011; season end 2016-23: route participation +0.0004, targets per
   route -0.0029 [-0.0107, +0.0042] (walk-forward +0.0086). They ran on today's pre-draft odds, and the TE lab's own bar and 2024 class weren't used.
-  Open for the owner and Fable: whether these eight still take 2027 slots.
+  **Fable review 11 (Dec 21): the list is finished.** They were 2026 looks by the owner's ruling, so the 2027 Year 2-3 slots are open, and none of the eight is re-run (a re-run is a
+  second draw on the same classes). One exception: true route counts, if a free source appears (looks 6 and 7 counted pass-blocking snaps). M's rules: y2_unified/FREEZE.md.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

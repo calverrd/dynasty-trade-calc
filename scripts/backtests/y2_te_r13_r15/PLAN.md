@@ -1,5 +1,8 @@
 # TE Year 2–3 lab: prior and start game (filed Dec 21 2026, revision 1 the same day, before any run; January, shadow)
 
+**Closed Dec 21 2026, not run in this form.** Both looks (the `pdl` prior and the Game 8 start) were scored early at the owner's request, on
+`y2_unified/PLAN_jan8.md`'s pooled bar, and neither passed. Fable review 11: no re-runs. Don't run this in January.
+
 **Revision 1** (Fable review 9):
 - The lab is down to two looks: the prior and one start game.
 - The two fit-strength looks are dropped; N22 is recorded as a convention shared with WR.

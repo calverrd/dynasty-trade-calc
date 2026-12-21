@@ -63,14 +63,15 @@ Gemini's confirmation pass still follows for any page change.
 1. label switch;
 2. challengers;
 3. refit;
-4. the TE Year 2–3 lab;
+4. Year 2–3 challenger M: its gate, then the 2024 tripwire (it took the TE lab's place Dec 21; that lab's two looks were scored early and failed);
 5. the Hold rookie-odds test.
 
 - **What depends on what:**
-  - The TE lab's `pdl` look needs the refit's odds.
-  - The Hold test needs the TE lab's decision.
+  - M's gate needs the refit's odds.
+  - The Hold test needs M's decision.
 - **`HH_FIT`** (the Hold card's odds) is refit after each step that moves the Year 2–3 or prospect odds.
-- **Before step 4,** the Year 2–3 scripts move onto `labels.py`, so TE parity is checked against the new label.
+- **Year 2–3 challenger M** (Dec 21, Fable review 11): after the refit and before the 2024 class joins any training, y2_unified/FREEZE.md's gate, then its tripwire.
+- **Before step 4,** the Year 2–3 scripts move onto `labels.py`, so parity is checked against the new label.
 - Weekly and K / D/ST work (step 5 below) doesn't depend on this chain and can run alongside it.
 
 1. **Input fixes on the old labels,** each reported alone (P-04 says this). The RB 15+ ≤ 12+ cap goes in here: no row
