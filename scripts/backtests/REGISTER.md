@@ -169,8 +169,14 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   shares, draft capital and silent games don't pass. **Stopped:** routes and catchable shares.
 
 ## K / D/ST (its own dataset; section started Dec 21 2026)
-- Earlier: the Dec 9-10 kicker refit check, k_dome_wind, dst_lab (QB, SOS, pace, weather), Lab F and the kicker lab (planned, not run).
+- Earlier: the Dec 9-10 kicker refit check, k_dome_wind, dst_lab (QB, SOS, pace, weather). **Lab F was run Dec 18 and failed for both** (jan_prework/out/lab_f.txt); entries calling it "never run" are out of date.
 - **Dec 21, filed before scoring (scripts/backtests/kdst_new/PLAN.md; scored in 2026; k = 3):** kicker averaged with Sleeper (1); D/ST averaged with Sleeper (1); D/ST built from parts (1).
+  **Scored Dec 21 (out/lab.txt):** the parts model passes, small (pairs right 60.1% -> 60.4%, +0.27 [+0.04, +0.50], 18 of 24 seasons). Neither average passes.
+- **Dec 21, filed before scoring (kdst_new/PLAN2.md):** the kicker lab's A, B and D run early (its 3 looks, scored in 2026).
+
+## Schedule edge, offense (its own dataset; section started Dec 21 2026)
+- Earlier (Dec 9-10): 17 ratings, the betting line, home, cross-position blends.
+- **Dec 21, filed before scoring (kdst_new/PLAN2.md; k = 3):** an estimated line for weeks with none posted (1); the spread (1); weights fit on every season from 1999 (1).
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one

@@ -1,0 +1,28 @@
+rows: K 12192, D/ST 12219 team-weeks, 1999-2025, Weeks 3-18 | the lab's inputs rebuild the live D/ST number: largest gap 0.005
+
+== Average with Sleeper, 2022-2025 (live -> average)
+BK kicker: n 1881 | pairs right 55.5% -> 55.0%, -0.50 pts [96.7% -1.38, +0.36], better in 2 of 4 seasons | rank 0.145 -> 0.137 | miss (mean-matched) 3.717 -> 3.713 | top 5 8.95 -> 8.76, top 12 8.58 -> 8.49, everyone 7.92  no
+     by season {2022: '+0.79', 2023: '+0.62', 2024: '-2.50', 2025: '-0.89'}
+BD D/ST: n 1918 | pairs right 60.9% -> 60.9%, +0.05 pts [96.7% -0.30, +0.38], better in 2 of 4 seasons | rank 0.288 -> 0.288 | miss (mean-matched) 4.537 -> 4.536 | top 5 9.92 -> 9.92, top 12 9.16 -> 9.19, everyone 7.31  no
+     by season {2022: '+0.31', 2023: '-0.12', 2024: '+0.15', 2025: '-0.15'}
+   (report) Sleeper alone against the live number:
+   K: n 1881 | pairs right 55.5% -> 53.6%, -1.89 pts [96.7% -3.46, -0.31], better in 2 of 4 seasons | rank 0.145 -> 0.100 | miss (mean-matched) 3.717 -> 3.731 | top 5 8.95 -> 8.41, top 12 8.58 -> 8.42, everyone 7.92  no
+     by season {2022: '+0.55', 2023: '+0.44', 2024: '-5.98', 2025: '-2.49'}
+   D/ST: n 1918 | pairs right 60.9% -> 60.0%, -0.88 pts [96.7% -1.78, -0.03], better in 0 of 4 seasons | rank 0.288 -> 0.263 | miss (mean-matched) 4.537 -> 4.604 | top 5 9.92 -> 9.94, top 12 9.16 -> 9.02, everyone 7.31  no
+     by season {2022: '-1.08', 2023: '-1.07', 2024: '-0.26', 2025: '-1.12'}
+
+== D/ST from parts, walk-forward 2002-2025
+PD parts vs the live inputs refit: n 10914 | pairs right 60.1% -> 60.4%, +0.27 pts [96.7% +0.04, +0.50], better in 18 of 24 seasons | rank 0.275 -> 0.283 | miss (mean-matched) 5.007 -> 5.000 | top 5 11.06 -> 11.10, top 12 10.06 -> 10.21, everyone 8.31  PASS
+   (report) by era and against the live number:
+   2002-2012: n 4930 | pairs right 60.2% -> 60.5%, +0.28 pts [96.7% -0.09, +0.65], better in 8 of 11 seasons | rank 0.280 -> 0.288 | miss (mean-matched) 5.282 -> 5.270 | top 5 11.89 -> 12.05, top 12 10.86 -> 11.04, everyone 9.08  no
+   2013-2025: n 5984 | pairs right 60.1% -> 60.3%, +0.25 pts [96.7% -0.03, +0.54], better in 10 of 13 seasons | rank 0.272 -> 0.279 | miss (mean-matched) 4.781 -> 4.776 | top 5 10.37 -> 10.32, top 12 9.40 -> 9.52, everyone 7.67  no
+   vs live weights, 2002-25: n 10914 | pairs right 60.2% -> 60.4%, +0.23 pts [96.7% +0.04, +0.42], better in 15 of 24 seasons | rank 0.276 -> 0.283 | miss (mean-matched) 5.025 -> 5.000 | top 5 11.02 -> 11.10, top 12 10.15 -> 10.21, everyone 8.31  no
+   what drives each part (fit through 2024): [('sack', {'league': np.float64(0.04), 'own': np.float64(0.027), 'opp': np.float64(0.122), 'opp implied': np.float64(-0.024), 'spread': np.float64(0.062)}), ('int', {'league': np.float64(0.099), 'own': np.float64(0.043), 'opp': np.float64(0.03), 'opp implied': np.float64(-0.02), 'spread': np.float64(0.083)}), ('fu', {'league': np.float64(0.075), 'own': np.float64(0.028), 'opp': np.float64(0.012), 'opp implied': np.float64(-0.065), 'spread': np.float64(0.014)}), ('td', {'league': np.float64(0.14), 'own': np.float64(0.039), 'opp': np.float64(0.037), 'opp implied': np.float64(-0.088), 'spread': np.float64(0.09)})]
+
+== Room to improve: how much of the week-to-week spread any of these explain (r squared, 2022-25)
+   K {'live': np.float64(0.016), 'sl': np.float64(0.013), 'mix': np.float64(0.018)} | spread of actual scores 4.67 | ours and Sleeper agree r 0.64
+   D/ST {'live': np.float64(0.085), 'sl': np.float64(0.063), 'mix': np.float64(0.084), 'parts': np.float64(0.092)} | spread of actual scores 6.05 | ours and Sleeper agree r 0.82
+
+real	0m37.293s
+user	0m36.941s
+sys	0m0.330s
