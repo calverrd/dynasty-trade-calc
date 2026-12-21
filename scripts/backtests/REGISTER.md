@@ -11,8 +11,7 @@ lower bounds.
 - **Overflow:** a dataset over 8 runs the looks with **the highest chance of passing first** (owner). The rest wait
   for 2028.
   - The chance is the look's pre-registered prior where one is filed (jan_ideas_lab's "Fable's prior" column).
-  - Fable is asked for a prior on each look that lacks one. Until then the order isn't set, and nothing over the cap
-    is scored.
+  - Fable gave priors for the rest in review 9b (Dec 21). The order is below.
 - **K / D/ST points are their own dataset** (owner), separate from weekly player projections.
 
 ### The 2027 order (Fable's priors, review 9b, Dec 21; judgement, good to about ±10 points; filed before any run so
