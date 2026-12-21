@@ -202,5 +202,11 @@ order.
   in training (1). **Scored Dec 21:** the 2020–2021 excess is gone (WR, RB and TE expected counts now match by class
   year). The base model now beats production only. The class count test is still no pass at every position, and it
   isn't re-tried as a pass.
+- Look 8 (Fable review 10b, Dec 21; the eighth and last slot for 2027): class-year terms (class 2 the reference, 3, 4,
+  5+) in place of the straight-line years used, on the final model; 98.75% one-sided bound (Bonferroni 4), walk-forward
+  the same way (1). **Scored Dec 21: pass.** −0.0032 [−0.0044, −0.0019] per row, 9 of 10 seasons, walk-forward 4 of 4.
+  The second- and third-year counts came back in line: class 2 is 103.6 expected against 113 actual (was 132.8),
+  class 3 101.7 against 100 (was 81.3). **Nothing else changes on this dataset in 2027, QB included** (QB uses the same
+  forms).
 - Look 6: do class hit totals vary more than chance once slots are known? Run first; it decides what goes beside
   the count test, not whether it runs (1).

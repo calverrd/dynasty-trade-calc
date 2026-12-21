@@ -124,8 +124,11 @@ target draft `D = s + 2`, and only data from season `s` and earlier.
 | NFL outcomes | nflverse stats_player_week, as P-04 | settled classes | bucket hit rates; the class test |
 
 **Windows.**
-- **Draft-slot model:** snapshot seasons 2013–2023 (target drafts 2015–2025), 11 seasons.
-  - 2013 is the first roster season with a class year.
+- **Draft-slot model:** snapshot seasons **2014–2023** (target drafts 2016–2025), 10 seasons.
+  - **2013 is dropped (Dec 21, Fable review 10b; a data limit, not a look).** It's the first roster season, and its
+    blank-position rows drop out by outcome: 268 of 269 have no later season. Blanks in 2014–2023 run 40–160 a
+    season, with 15–61% having no later season. Those are printed in every run.
+  - **Walk-forward** test seasons are 2020–2023: five seasons behind, plus the one-season lag.
   - **Holdout:** the 2024 snapshot (2026 draft) is held back as the unseen confirmation season, scored once with
     the model frozen.
 - **Bucket hit rates:** settled classes 2011–2023 now. 2024 settles after Week 18 (the January runs set

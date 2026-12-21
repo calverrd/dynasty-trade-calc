@@ -43,7 +43,9 @@ COVID_SUB = "--covid-sub" in sys.argv
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 C = 0.3                      # PLAN section 5: reused from y2_model.py (NUMBERS N22, no comparison: rework list)
-SNAP = range(2013, 2024)     # scored snapshot seasons; 2024 is the holdout (PLAN section 3)
+SNAP = range(2014, 2024)     # scored snapshot seasons 2014-2023; 2013 dropped (a data limit, Fable review 10b: its blank-
+                             # position rows drop out by outcome, 268 of 269 with no later season); 2024 is the holdout
+WF_FIRST = 2020              # walk-forward: five seasons behind and the one-season lag (train through s - 2)
 HOLDOUT = 2024
 NDRAW = 20000                # PLAN section 5 (Fable 8d)
 LOOK_ALPHA = 0.05 / 3        # one-sided, Bonferroni 3 -> a 96.7% two-sided range
@@ -110,6 +112,11 @@ F["D"] = F.season + 2
 F["years_at_D"] = F.D - F.hs
 F["yrs_used"] = F.season - F.hs + 1 - (((F.season >= 2020) & (F.hs <= 2020)).astype(float) if COVID_SUB else 0.0)
 F["true_class"] = F.season - F.hs + 1   # years since high school at s (the draft clock; COVID didn't change it)
+# Look 8 (Fable review 10b, one form filed before scoring): separate terms for class 2, 3, 4 and 5+, replacing the
+# straight-line years-used term; a player with no reading gets the oldest group (as yrs_used's fill does)
+_tc = F.true_class.fillna(F.true_class.max())
+for k_, lo_, hi_ in (("c3", 3, 3), ("c4", 4, 4), ("c5", 5, 99)):   # class 2 is the reference
+    F[k_] = _tc.between(lo_, hi_).astype(float)
 prior_team = U.sort_values("season").groupby("player_id")[["season", "pos_team_id"]].apply(lambda d: list(zip(d.season, d.pos_team_id)))
 F["transfer"] = [float(any(ss < s and tt != tm for ss, tt in prior_team.get(p, []))) for p, s, tm in zip(F.player_id, F.season, F.pos_team_id)]
 TT = pd.read_csv(os.path.join(ROOT, "data", "college", "cfb_team_talent.csv.gz"))
@@ -183,7 +190,7 @@ def run(cols, scheme):
             if scheme == "buffered":
                 tr = Fp[Fp.season.isin(SNAP) & ~Fp.season.isin([s - 1, s, s + 1])]
             else:
-                if s < 2019:
+                if s < WF_FIRST:
                     continue
                 tr = Fp[Fp.season.between(SNAP.start, s - 2)]
             te = Fp[Fp.season == s]
@@ -243,6 +250,24 @@ for nm, cols in LOOKS:
     if compare(nm, cur, cur + cols):
         cur = cur + cols
 print(f"   final draft-slot model inputs: {cur}")
+print("\n   report line (Fable 10b): recruit rank given team talent, 90% range")
+compare("rank given talent", [c for c in cur if c not in ("lrank_f", "unrated", "nofile")], cur, alpha=0.05)
+compare("talent given rank", [c for c in cur if c not in ("tpct", "tpct_miss")], cur, alpha=0.05)
+
+print("\n== Look 8: class-year terms (2 reference, 3, 4, 5+) in place of the straight-line years used, on the final "
+      "model (98.75% one-sided bound: Bonferroni 4, the fourth test in the family)")
+cur8 = [c for c in cur if c != "yrs_used"] + ["c3", "c4", "c5"]
+L8 = compare("L8 class-year terms", cur, cur8, alpha=0.05 / 4)
+for nm, a, b in (("before", cur, None), ("after", cur8, None)):
+    h = run(a, "buffered"); h["act"] = h.y.isin(["r1", "r23"]).astype(float)
+    t = h.groupby("true_class").agg(exp=("p_r13", "sum"), act=("act", "sum"))
+    print(f"   {nm}: expected / actual Round 1-3 by true class: " + "; ".join(f"{int(k)}: {r.exp:.1f} / {int(r.act)}" for k, r in t.iterrows() if r.act + r.exp >= 1))
+if L8:
+    cur = cur8
+    print("   Look 8 passes; the final model takes the class-year terms. Looks 1-2 on the new base, for the record:")
+    compare("L1 on the new base", [c for c in cur if c not in ("lrank_f", "unrated", "nofile")], cur, alpha=0.05)
+    compare("L2 on the new base", [c for c in cur if c not in ("tpct", "tpct_miss")], cur, alpha=0.05)
+print(f"   final draft-slot model inputs: {cur}")
 
 print("\n== diagnostics (Fable review 10)")
 Hc = run(cur, "buffered")
@@ -277,7 +302,17 @@ print(f"   team talent missing share by season: {miss}")
 later = set(U[U.season > 2013].player_id)
 b13 = U[(U.season == 2013) & U.position_group.isna()]
 print(f"   2013 blank-position rows: {len(b13)}; the player has a later season: {b13.player_id.isin(later).sum()}, "
-      f"no later season: {(~b13.player_id.isin(later)).sum()}")
+      f"no later season: {(~b13.player_id.isin(later)).sum()} (2013 is dropped from the scored seasons)")
+for yy in range(2014, 2024):
+    b = U[(U.season == yy) & U.position_group.isna()]
+    lat = set(U[U.season > yy].player_id)
+    print(f"   {yy} blank-position rows: {len(b)}, with a later season {b.player_id.isin(lat).sum()}, without {(~b.player_id.isin(lat)).sum()}")
+# WR drift watch (Fable 10b): expected vs actual for rated and unrated players by season
+w = Hc[Hc.position_group == "WR"].assign(rated=lambda d: np.where((d.unrated == 0) & (d.nofile == 0), "rated", "unrated/no file"))
+tw = w.groupby(["season", "rated"]).agg(exp=("p_r13", "sum"), act=("act", "sum")).unstack()
+print("   WR expected / actual Round 1-3, rated vs unrated, by snapshot: " + "; ".join(
+    f"{s}: {tw.loc[s, ('exp', 'rated')]:.1f}/{int(tw.loc[s, ('act', 'rated')])} rated, {tw.loc[s, ('exp', 'unrated/no file')]:.1f}/{int(tw.loc[s, ('act', 'unrated/no file')])} unrated"
+    for s in tw.index))
 
 print("\n== the class read's count test: held-out expected Round 1-3 picks per class vs actual (buffered)")
 H = run(cur, "buffered")

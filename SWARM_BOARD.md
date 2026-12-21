@@ -1071,3 +1071,8 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   (four-position cut +0.67/+0.68): WR −0.11, RB +0.45, TE −0.13, no pass. New: across other snapshots, class year 2 is
   over-predicted (122.7 vs 97) and class 3 under (76.1 vs 94). Placebo for L1: +0.0003 (about 0). 2013 blank-position
   rows: 268 of 269 have no later season.
+- Dec 21 (Fable review 10b): 2013 dropped (snapshots 2014–2023, walk-forward 2020–2023). Look 8 class-year terms:
+  −0.0032 [−0.0044, −0.0019], 9 of 10, walk-forward 4 of 4, PASS; class 2 / 3 counts 103.6 / 113 and 101.7 / 100. L1
+  given talent −0.0030 [−0.0043, −0.0015]; talent given rank −0.0064. Final inputs: share, short, transfer, recruit
+  rank + flags, team talent + flag, class 3 / 4 / 5+. Class test (4-position cut ~+0.70): WR −0.10, RB +0.42, TE +0.00,
+  no pass.
