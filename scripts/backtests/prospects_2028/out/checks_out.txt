@@ -1,9 +1,11 @@
 all-star rows dropped: 716 (['American', 'EAST All-Stars', 'East All-Stars', 'NORTH All-Stars', 'National', 'SOUTH All-Stars', 'Team Gaither', 'Team Robinson', 'WEST All-Stars', 'West All-Stars'])
-roster join, usage rows 2013+: 93.1% matched (by team 59.2%, by unique name 34.0%)
-position_group missing in the file: 17,807 rows; still blank after roster and other seasons: 10,879
-   still blank by season: {2009: 3029, 2010: 2708, 2011: 2163, 2012: 1493, 2013: 313, 2014: 104, 2015: 54, 2016: 169, 2017: 162, 2018: 166, 2019: 150, 2020: 106, 2021: 74, 2022: 66, 2023: 40, 2024: 55, 2025: 22, 2026: 5}
-   position source, rows: {'roster': 47490, 'none': 10879, 'usage': 4985, 'other seasons': 3539}
-STAMP: ESPN usage, seasons 2009-2026 (18 files); QB/RB/WR/TE (or unknown) rows 64,390; players 28,423
+   team crosswalk ESPN -> roster: 272 teams, 118 with a different name
+   name-only matches with different team names: 97 rows over 51 team pairs; top 10: Dixie State Trailblazers = Utah Tech Trailblazers (9); North Dakota = North Dakota Fighting Hawks (9); Tarleton Texans = Tarleton St. Texans (8); Texas A&M-Commerce Lions = East Texas A&M Lions (8); St. Thomas-Minnesota Tommies = St. Thomas (MN) Tommies (7); Pennsylvania Quakers = Penn Quakers (7); Florida A&M Rattlers = Presbyterian Blue Hose (2); Arizona Wildcats = Western Caro. Catamounts (2); Louisville Cardinals = Central Ark. Bears (2); Akron Zips = Campbell Fighting Camels (2) (all: out/roster_team_pairs.csv)
+roster join, usage rows 2013+: 95.2% matched (by team 95.0%, by unique name 0.2%)
+position_group missing in the file: 17,807 rows; still blank after roster and other seasons: 10,752
+   still blank by season: {2009: 3028, 2010: 2697, 2011: 2144, 2012: 1472, 2013: 269, 2014: 97, 2015: 53, 2016: 160, 2017: 157, 2018: 159, 2019: 148, 2020: 106, 2021: 74, 2022: 66, 2023: 40, 2024: 55, 2025: 22, 2026: 5}
+   position source, rows: {'roster': 48560, 'none': 10752, 'usage': 4059, 'other seasons': 3522}
+STAMP: ESPN usage, seasons 2009-2026 (18 files); QB/RB/WR/TE (or unknown) rows 64,393; players 28,425
 STAMP: nflverse draft picks QB/RB/WR/TE, drafts 2011-2026 (16), 1,273 picks; players.csv espn_id
 
 == college crosswalk: 124 nflverse colleges mapped from 707 id-linked picks; written to out/college_crosswalk.csv for review
@@ -86,9 +88,9 @@ season
 == 3. recruit join (recruit classes 2008-2026, 67,296 recruits after the earliest-class rule; 5,294 rows were duplicate ids)
    recruit-row coverage of matched drafted skill players, by draft: {2011: 22.1, 2012: 60.0, 2013: 93.6, 2014: 91.9, 2015: 93.6, 2016: 97.3, 2017: 91.0, 2018: 88.8, 2019: 87.5, 2020: 94.8, 2021: 91.7, 2022: 88.3, 2023: 89.9, 2024: 90.9, 2025: 88.2, 2026: 88.8}
    how matched: [('team', 1025), ('none', 187), ('', 33), ('fallback', 27), ('fallback, several', 1)]
-   roster reading 2+ years older than both other readings, team matches: 23 of 680
-   roster reading 2+ years older than both other readings, name only matches: 20 of 297
-   readings present among matched picks: recruit 1053, roster 977, first usage 1045; recruit rows treated as JUCO (unrated): 18
+   roster reading 2+ years older than both other readings, team matches: 42 of 987; birth date says the roster is right for 27, wrong for 15, no birth date 0 (a check only, never the rule)
+   roster reading 2+ years older than both other readings, name only matches: 2 of 2; birth date says the roster is right for 1, wrong for 1, no birth date 0 (a check only, never the rule)
+   readings present among matched picks: recruit 1053, roster 988, first usage 1045; recruit rows treated as JUCO (unrated): 18
    age at Sept 1 of the recruit class: n 1047, median 18.70, outside 17.5-19.6: 78 (7.4%)
    the 78 rows to read: out/age_screen.csv
 
@@ -139,7 +141,7 @@ season
    2013 R6 WR Corey Fuller (Virginia Tech): recruit -, roster -, first usage 2011
    2014 R2 RB Jeremy Hill (LSU): recruit 2012, roster 2012, first usage 2012
    2015 R3 WR Jaelen Strong (Arizona St.): recruit 2013, roster -, first usage 2013
-   2018 R6 TE Jordan Thomas (Mississippi St.): recruit 2016, roster -, first usage 2016
+   2016 R6 WR Mike Thomas (Southern Miss): recruit 2014, roster -, first usage 2014
    2019 R1 WR Marquise Brown (Oklahoma): recruit -, roster -, first usage 2017
    2022 R6 TE Andrew Ogletree (Youngstown St.): recruit -, roster -, first usage 2021
 

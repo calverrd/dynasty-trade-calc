@@ -1042,3 +1042,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   the kicker lab's bar; P1 / R4 / R2 re-scored), y2_te_r13_r15/PLAN.md rev 1 (2 looks), hold_read/ROOKIE_PLAN.md
   rev 1, prospects_2028/PLAN.md rev 5 + checks.py (name-only roster matches 2+ years older: 20 of 297 vs 23 of 680
   team matches). No scored run.
+
+## Dec 21: Fable's review 9b (priors and the 2027 order)
+- swarm: REGISTER.md (Fable's priors filed; the 2027 order per dataset; struck: P-04's two RB receiving forms and the
+  Year 2–3 QB passing look; waiting for 2028: P-04 step 4, the pick slope pair, 8b, the blend refit and the weekday
+  fit), p04_years13/PLAN.md, CLAUDE.md go-checklist, prospects_2028/PLAN.md and checks.py (ESPN → roster team
+  crosswalk, 95.0% team matches; only team matches feed the oldest rule; birth-date referee; too young in the window
+  back to 4).

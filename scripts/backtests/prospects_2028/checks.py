@@ -72,15 +72,33 @@ RO = pd.concat(RO, ignore_index=True)
 RO["nk"] = RO.player_name.map(norm)
 CLS = {"Fr.": 1, "So.": 2, "Jr.": 3, "Sr.": 4}
 RO["cn"] = RO.player_class.map(CLS)
-k1 = U.merge(RO.drop_duplicates(["nk", "team_name", "season"], keep=False), left_on=["nk", "pos_team", "season"],
+# team-name crosswalk, ESPN -> roster (Fable 9b): among players matched by a name + season unique on both sides, an
+# ESPN team whose roster team is the same one in 80%+ of them (10+ players) is mapped, so most name-only matches become
+# team matches; the map is written for review
+_u = U[~U.duplicated(["nk", "season"], keep=False)][["nk", "season", "pos_team"]]
+_r = RO[~RO.duplicated(["nk", "season"], keep=False)][["nk", "season", "team_name"]]
+_p = _u.merge(_r, on=["nk", "season"]).groupby(["pos_team", "team_name"]).size().rename("n").reset_index()
+_t = _p.groupby("pos_team").n.transform("sum")
+TXW = _p[(_p.n / _t >= 0.8) & (_p.n >= 10)].set_index("pos_team").team_name   # NUMBERS: 80% and 10, no source
+TXW.rename("roster_team").reset_index().to_csv(os.path.join(OUT, "roster_team_crosswalk.csv"), index=False)
+U["pos_team_r"] = U.pos_team.map(TXW).fillna(U.pos_team)
+print(f"   team crosswalk ESPN -> roster: {len(TXW)} teams, {(TXW.index != TXW.values).sum()} with a different name")
+k1 = U.merge(RO.drop_duplicates(["nk", "team_name", "season"], keep=False), left_on=["nk", "pos_team_r", "season"],
              right_on=["nk", "team_name", "season"], how="left", suffixes=("", "_r"))
-uniq_r = RO[~RO.duplicated(["nk", "season"], keep=False)][["nk", "season", "position", "cn"]]
+uniq_r = RO[~RO.duplicated(["nk", "season"], keep=False)][["nk", "season", "position", "cn", "team_name"]]
 uniq_u = U[~U.duplicated(["nk", "season"], keep=False)][["nk", "season"]]
 k2 = uniq_u.merge(uniq_r, on=["nk", "season"])
-k1 = k1.merge(k2.rename(columns={"position": "pos2", "cn": "cn2"}), on=["nk", "season"], how="left")
+k1 = k1.merge(k2.rename(columns={"position": "pos2", "cn": "cn2", "team_name": "team2"}), on=["nk", "season"], how="left")
 U["r_pos"] = k1.position.fillna(k1.pos2).values
 U["r_cn"] = k1.cn.fillna(k1.cn2).values
 U["r_how"] = np.where(k1.cn.notna(), "team", np.where(k1.cn2.notna(), "name only", "")).astype(object)
+# Fable 9b: a third of matches falling to name-only points to team names that differ between the two files; list the
+# ESPN / roster team pairs behind name-only matches, most common first, so a team crosswalk can turn them into team matches
+nm = pd.DataFrame({"espn": U.pos_team.values, "roster": k1.team2.values, "how": U.r_how.values})
+nm = nm[(nm.how == "name only") & (nm.espn != nm.roster)].groupby(["espn", "roster"]).size().sort_values(ascending=False)
+nm.rename("rows").reset_index().to_csv(os.path.join(OUT, "roster_team_pairs.csv"), index=False)
+print(f"   name-only matches with different team names: {int(nm.sum()):,} rows over {len(nm):,} team pairs; "
+      f"top 10: " + "; ".join(f"{a} = {b} ({n})" for (a, b), n in nm.head(10).items()) + " (all: out/roster_team_pairs.csv)")
 on_r = U.season >= 2013
 print(f"roster join, usage rows 2013+: {U.loc[on_r, 'r_pos'].notna().mean():.1%} matched "
       f"(by team {k1.loc[on_r.values, 'position'].notna().mean():.1%}, by unique name {(k1.position.isna() & k1.pos2.notna())[on_r.values].mean():.1%})")
@@ -209,7 +227,10 @@ print("   how matched:", Counter(D.rhow).most_common())
 
 # the three readings of the high-school class, and the oldest (Fable 8e); birth date is a check only, never the rule
 RR = U.dropna(subset=["r_cn"]).assign(hs=lambda d: d.season - d.r_cn + 1)
-rc_roster = RR.groupby("player_id").hs.min()
+# Fable 9b: name-only roster matches err old about twice as often as team matches, and the oldest rule takes the most
+# extreme reading, so only team matches feed the rule; name-only matches still give position (flagged pos_src)
+rc_roster = RR[RR.r_how == "team"].groupby("player_id").hs.min()
+rc_any = RR.groupby("player_id").hs.min()
 # which kind of roster match produced each player's oldest roster reading (Fable 9: a wrong name-only match errs old)
 rc_how = RR.sort_values("hs").groupby("player_id").r_how.first()
 D["hs_recruit"] = D.rclass
@@ -222,11 +243,19 @@ D["hs_oldest"] = D[["hs_recruit", "hs_roster", "hs_first"]].min(axis=1)
 other = D[["hs_roster", "hs_first"]].min(axis=1)
 D["juco_unrated"] = D.hs_recruit.notna() & (D.hs_recruit - other >= 2)   # a JUCO row: unrated for Look 1
 D["roster_how"] = D.link.map(rc_how)
-both = D.hs_roster.notna() & D[["hs_recruit", "hs_first"]].notna().any(axis=1)
-older2 = D.hs_roster <= D[["hs_recruit", "hs_first"]].min(axis=1) - 2
+D["hs_roster_any"] = D.link.map(rc_any)
+both = D.hs_roster_any.notna() & D[["hs_recruit", "hs_first"]].notna().any(axis=1)
+older2 = D.hs_roster_any <= D[["hs_recruit", "hs_first"]].min(axis=1) - 2
+bd0 = pd.to_datetime(D.birth_date, errors="coerce")
+age_r = [(pd.Timestamp(int(h), 9, 1) - b).days / 365.25 if pd.notna(h) and pd.notna(b) else np.nan for h, b in zip(D.hs_roster_any, bd0)]
+D["age_roster"] = age_r
 for h in ("team", "name only"):
     m = both & (D.roster_how == h)
-    print(f"   roster reading 2+ years older than both other readings, {h} matches: {(m & older2).sum()} of {m.sum()}")
+    f = D[m & older2]
+    ok_ = f.age_roster.between(AGE_LO, AGE_HI)
+    print(f"   roster reading 2+ years older than both other readings, {h} matches: {len(f)} of {m.sum()}; "
+          f"birth date says the roster is right for {ok_.sum()}, wrong for {(f.age_roster.notna() & ~ok_).sum()}, "
+          f"no birth date {f.age_roster.isna().sum()} (a check only, never the rule)")
 print(f"   readings present among matched picks: recruit {D.hs_recruit.notna().sum()}, roster {D.hs_roster.notna().sum()}, "
       f"first usage {D.hs_first.notna().sum()}; recruit rows treated as JUCO (unrated): {D.juco_unrated.sum()}")
 bd = pd.to_datetime(D.birth_date, errors="coerce")

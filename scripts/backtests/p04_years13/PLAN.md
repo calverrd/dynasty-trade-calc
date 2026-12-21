@@ -55,6 +55,12 @@ change is the owner's call on that principle, and the run reports rather than de
 
 ## 4. Challengers (each rule written here, before the run)
 
+**Dec 21 (owner's budget rule, Fable's priors, review 9b):** all of step 4 waits for 2028; none of it is scored in
+January.
+- The two RB receiving forms are struck: "reshaped receiving shares" is a stopped line.
+- The TE yard-share forms (8% and 5%) and the RB fit-form swap (5%) fall below the prospect dataset's 8 slots.
+- The rules below stay for when they run.
+
 All are scored on the new labels, against the position's own new-label fit.
 
 - **TE 12+ with receiving-yard share.** Add final-season receiving-yard share to the 12+ fit (today pick only), two

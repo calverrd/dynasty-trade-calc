@@ -15,14 +15,62 @@ lower bounds.
     is scored.
 - **K / D/ST points are their own dataset** (owner), separate from weekly player projections.
 
-| Dataset | Registered (Fable's count, Dec 21) | Over 8 |
-|---|---|---|
-| Prospect classes 2011–2023 | jan_ideas_lab 8, plus 2 conditional (8a, 8b), plus P-04 step 4's 5, plus the WR EPA test | about 16 |
-| Year 2–3 odds | 7 from review 4, plus the TE lab's 2 (cut from 6, Dec 21) | about 9 |
-| Weekly player projections | active odds 3, review 5's 6, label width 1 | 10 |
-| K / D/ST (new) | kicker lab 3, Lab F 2 (newly registered) | 5 of 8 |
-| Hold values | 5, plus the rookie-odds look | about 6 |
-| 2028 list (college-stage rows) | 6 | 6 of 8 |
+### The 2027 order (Fable's priors, review 9b, Dec 21; judgement, good to about ±10 points; filed before any run so
+they can be scored against what happens)
+A prior is the chance of passing, not the value of passing: the label-width look is likely to pass and changes
+little, while late-season usage is less likely and would matter more (Fable 9b). The owner's rule stands.
+
+**Struck, not queued** (each sits on a line already marked stopped):
+- P-04 step 4's two RB receiving forms ("reshaped receiving shares", stopped; test 7 scored close cousins).
+- Year 2–3 QB passing quality ("QB quality for young players", stopped under next-year odds).
+
+**Prospect classes 2011–2023 (8 slots):**
+1. sack rate 25%;
+2. WR EPA, frozen form 20%;
+3. early declare, pooled 20%;
+4. breakout from games-played shares 20%;
+5. recruiting rating, pooled 17%;
+6. career starts 15%;
+7. shared backfield 14%;
+8. pick vs rank (8a), about 5% overall (15% if its trigger fires). Its slot goes unused if the trigger doesn't
+   fire.
+- **Wait for 2028:**
+  - the pooled pick slope pair (12% each; k = 2, so it doesn't fit in one slot);
+  - TE yard share capped at 22% (8%);
+  - TE yard share uncapped (5%);
+  - RB direct logistic against the ridge (5%);
+  - no-forty removal (8b, no prior; it also waits on its trigger).
+- All of P-04 step 4 waits. Fable: the RB swap adds no information, and TE has 27 hits. The label switch itself
+  (P-04 steps 1–3) is a definition change, not a look, and runs.
+
+**Year 2–3 odds (8 slots, all fit):**
+1. late-season usage 30%;
+2. usage per game played, first form 25%;
+3. target and air-yard share 20%;
+4. usage per game played, second form 15%;
+5. TE prior `pdl` 12%;
+6. routes at season end, first form 12% (routes data starts in 2016, so fewer classes);
+7. routes, second form 8%;
+8. TE start game 8 8%.
+
+**Weekly player projections (8 slots):**
+1. active odds Stage A (status × practice) 85%;
+2. active odds Stage B (projection × odds) 65%. It depends on Stage A whatever the order says;
+3. ± xFP label width by games played 60%;
+4. drop `baseline_ppr` 45%. This is a removal test: its "pass" means the model is no worse without it;
+5. league-scoring gap scaled by the N153 ratio 40%;
+6. active odds Stage A with role and body part 35%;
+7. start/sit odds with spread from the ranges 35%;
+8. "teammate out" from the reserve list 30%.
+- **Wait for 2028:**
+  - blend weights refit walk-forward (15%);
+  - the weekday fit with status inputs off (10%). It can't be graded on history yet: past weekday statuses weren't
+    saved until the practice archive started Dec 20.
+
+**Under the cap, no order needed:**
+- K / D/ST: 5 (kicker lab 3, Lab F 2);
+- Hold values: about 6;
+- 2028 list: 6.
 
 - **Lab F, K / D/ST:** the kicker part and the D/ST part, 1 each. Registered Dec 21; run under the kicker lab's bar
   first (jan_prework).
