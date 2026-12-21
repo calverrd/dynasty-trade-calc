@@ -387,7 +387,18 @@ If a position fails, the board leaves it out and says why, rather than showing a
   - school, class and recruit stars;
   - a transfer flag.
 - The class read sits at the top if it passed; otherwise the "too early to tell" line goes there.
-- Coarse tiers only (watch / maybe / longshot). Their lines are hand-set before the scored run.
+- Coarse tiers only (watch / maybe / longshot), on P(Rounds 1–3 in 2028): 25%+ / 10–25% / under 10%. They were set
+  Dec 21 from the odds scale alone, before the 2028 board was built (section 8).
+- **What the page says (Fable review 10e):**
+  - **The number:** his chance of going in Rounds 1–3 of the 2028 draft. Not a hit chance, and not a talent ranking.
+  - **How good it is:** even the top names sit near 30%, so about two in three of them won't go that high that
+    year.
+  - **"Drafted in 2027"** is shown beside it, so juniors expected to leave early don't look weak.
+  - **The receiver caveat:** it has under-counted early receivers in each of the last five drafts.
+  - **Class strength:** "too early to tell".
+  - **The data stamp:** the date of the last game included.
+- **The page shows the frozen model** (out/frozen_model.json), never a refit with 2024 added, because the forward test
+  grades that model.
 - Feeds no other part of the site: no trade values, pick values, Hold card or team grades. Draft-day odds can't
   yet tell class totals apart, so nothing two years out moves a pick's price.
 - Refreshed yearly after the title game. In-season refreshes only move production, and the page says which week
@@ -411,7 +422,7 @@ If a position fails, the board leaves it out and says why, rather than showing a
 | the 2021 NIL / portal line | NCAA rule changes (outside fact) |
 | the TE bucket pooling | 12 positives |
 | the 20%+ share in Look 5 | wr_model.py's breakout rule, reused |
-| watch / maybe / longshot lines | to be set before scoring |
+| watch / maybe / longshot lines: P(Rounds 1–3 in 2028) of 25%+ / 10–25% / under 10% | set Dec 21 from the odds scale alone, before any 2028 board was built or any name seen (they weren't set before the scored run, as this plan said they would be: Fable review 10e). No source beyond round numbers under the model's top odds (about 30%) |
 | 5% family-wise over 4 class tests | Fable review 8b (the multiplicity point) |
 | 97.5% veto range per position | Fable review 8b |
 | the recruit-class window (first usage season − 2 to first usage season) | no source |

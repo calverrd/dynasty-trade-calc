@@ -211,5 +211,11 @@ order.
 - **Holdout (Dec 21, frozen at 0d26d76, scored once):** the 2024 snapshot holds at all four positions (log loss below
   the base rate's; Round 1–3 counts inside the 97.5% ranges). WR came in below actual (11.3 against 17), as the filed
   drift prediction said it would if the drift is real.
+- **2028 look, filed Dec 21 before the 2027 forward test grades anything (Fable review 10e):** split the unrated flag
+  in two, "recruited, grade missing" (a recruit row with a blank grade: 10 of the 11 under-counted receivers) and
+  "no recruit row" (mostly walk-ons). One form, about the cause, no new data. **What April means:** receivers low again
+  in the 2027 draft counts as confirmation. The look is scored first in 2028. Nothing changes in 2027.
+- 2028 housekeeping: `nofile` is zero for every row from 2014 on (a dead input), so it's dropped in 2028; it stays in
+  the frozen model.
 - Look 6: do class hit totals vary more than chance once slots are known? Run first; it decides what goes beside
   the count test, not whether it runs (1).

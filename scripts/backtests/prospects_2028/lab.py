@@ -96,7 +96,7 @@ PP["nofile"] = PP.lrank.isna() & ~PP.unrated              # before the file, or 
 PP["stars"] = rec.stars
 
 # --- the frame ---
-F = U[U.position_group.isin(["WR", "RB", "TE", "QB"]) & U.season.between(2013, HOLDOUT + 1)].copy()   # + the 2025 forward board
+F = U[U.position_group.isin(["WR", "RB", "TE", "QB"]) & U.season.between(2013, HOLDOUT + 2)].copy()   # + the 2025 forward board and the 2026 (2028-draft) board
 F = F.sort_values("yds", ascending=False).drop_duplicates(["player_id", "season"])   # one row per player-season
 tot = U.groupby(["season", "pos_team_id"]).agg(t_rec=("receiving_yards", "sum"), t_rush=("rush_yards", "sum"),
                                                t_g=("games", "max")).reset_index()
@@ -116,7 +116,7 @@ raw_u = pd.concat([pd.read_csv(os.path.join(CACHE, f"usage_players_{y}.csv"), lo
                    for y in range(2014, 2027)])
 star_ids = set(raw_u[raw_u.pos_team.fillna("").str.contains(G["ALLSTAR"])].pos_team_id.dropna().astype(int))
 QB = []
-for y in range(2014, HOLDOUT + 2):
+for y in range(2014, HOLDOUT + 3):
     pb = pd.read_csv(os.path.join(BOX, f"pbox_{y}.csv.gz"), low_memory=False)
     tb = pd.read_csv(os.path.join(BOX, f"tbox_{y}.csv.gz"), low_memory=False)
     pb, tb = pb[~pb.team_id.isin(star_ids)], tb[~tb.team_id.isin(star_ids)]
@@ -460,3 +460,59 @@ if "--score-holdout" in sys.argv:
         miss = ll > llb or not (lo <= act <= hi)
         print(f"   {pos}: rows {len(te):,}; log loss {ll:.4f} vs base rate {llb:.4f}; Round 1-3 expected "
               f"{z.p_r13.sum():.1f}, actual {act}, 97.5% range {lo:.0f}-{hi:.0f} -> {'MISS (veto)' if miss else 'holds'}")
+
+
+# --- the 2028 board (--board-2028): the 2026 snapshot scored by the FROZEN model file (no refit; Fable review 10e).
+# Tiers on P(Rounds 1-3 in 2028), set from the odds scale before this board was built (PLAN section 8):
+TIERS = ((0.25, "watch"), (0.10, "maybe"), (0.0, "longshot"))
+if "--board-2028" in sys.argv:
+    import json
+    M = json.load(open(os.path.join(OUT, "frozen_model.json")))
+    sched = pd.read_csv(os.path.join(CACHE.replace("p28cache", "cfbcache"), "cfb_schedule_2026.csv"), low_memory=False)
+    last = sched[sched.status == "STATUS_FINAL"].game_date.max()
+    out = []
+    for pos, m in M["positions"].items():
+        te = F[(F.position_group == pos) & (F.season == 2026)].copy()
+        X = (te[m["inputs"]].values - np.array(m["mean"])) / np.array(m["scale"])
+        z = X @ np.array(m["coef"]).T + np.array(m["intercept"])
+        P = np.exp(z - z.max(1, keepdims=True)); P /= P.sum(1, keepdims=True)
+        cl = m["classes"]
+        if "early" in cl:
+            P[~te.can_early.values, cl.index("early")] = 0.0
+            P /= P.sum(1, keepdims=True)
+        for j, c in enumerate(cl):
+            te[f"p_{c}"] = P[:, j]
+        te["p_r13_2028"] = te[[f"p_{c}" for c in cl if c in ("r1", "r23")]].sum(1)
+        te["p_drafted_2027"] = te["p_early"]
+        out.append(te)
+    Bd = pd.concat(out)
+    Bd["tier"] = [next(t for lo, t in TIERS if p >= lo) for p in Bd.p_r13_2028]
+    keep = ["player_name", "position_group", "pos_team", "true_class", "hs_recruit", "hs_roster", "hs_first", "hs",
+            "stars", "share", "tpct", "transfer", "p_drafted_2027", "p_r13_2028", "tier"]
+    Bd = Bd.sort_values("p_r13_2028", ascending=False)
+    Bd[keep + ["player_id"]].round(4).to_csv(os.path.join(OUT, "board_2028_draft.csv"), index=False)
+    print(f"\n== 2028 board (the 2026 season, games through {last}; frozen model {M['built_on_commit']}): "
+          f"{len(Bd):,} players; tiers {Bd.tier.value_counts().to_dict()}; by position {Bd.groupby('position_group').p_r13_2028.sum().round(1).to_dict()} expected Round 1-3")
+    print("   hand read (Fable 10b-2): the top 30, with every class-year reading")
+    for r in Bd.head(30).itertuples():
+        f_ = lambda v: "-" if pd.isna(v) else str(int(v))
+        print(f"   {r.p_r13_2028:5.1%} 2027 {r.p_drafted_2027:5.1%} {r.position_group} {r.player_name} ({r.pos_team}): "
+              f"class {f_(r.true_class)}, HS used {f_(r.hs)} (recruit {f_(r.hs_recruit)}, roster {f_(r.hs_roster)}, "
+              f"first usage {f_(r.hs_first)}), stars {f_(r.stars)}, tier {r.tier}")
+
+# --- report only (Fable review 10e): on the holdout, does the frozen model also beat production alone and stars
+# alone? It can't change anything (the holdout can only veto); it's the first unseen read on whether recruiting adds.
+if "--holdout-report" in sys.argv:
+    Z = pd.read_csv(os.path.join(OUT, "frozen_holdout_2024.csv"))
+    print("\n== holdout report (no decision): the frozen model against production only and stars only, 2024 snapshot")
+    for pos, classes in CLS.items():
+        te = F[(F.position_group == pos) & (F.season == HOLDOUT)]
+        tr = F[(F.position_group == pos) & F.season.isin(SNAP)]
+        z = Z[Z.position_group == pos].set_index("player_id").loc[te.player_id]
+        yi = np.array([classes.index(v) for v in te.y])
+        llf = -np.log(np.clip(z[[f"p_{c}" for c in classes]].values[np.arange(len(te)), yi], 1e-12, None)).mean()
+        res = []
+        for nm, cols in (("production only", ["share", "short"] + (["ypa"] if pos == "QB" else [])), ("stars only", ["lrank_f", "unrated", "nofile"])):
+            Pb = fit_pred(tr, te, cols, classes)
+            res.append(f"{nm} {-np.log(Pb[np.arange(len(te)), yi]).mean():.4f}")
+        print(f"   {pos}: frozen {llf:.4f}; " + "; ".join(res))

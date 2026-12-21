@@ -1087,3 +1087,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   0.1611 vs base rate 0.2419, Round 1–3 expected 11.3, actual 17 (97.5% range 5–19); RB 0.0987 vs 0.1949, 4.9 / 3
   (1–10); TE 0.2094 vs 0.3098, 5.6 / 9 (1–11); QB 0.1808 vs 0.2417, 7.0 / 4 (2–13). The filed WR prediction (below
   actual) came true: a watch item, inside the range.
+- Dec 21 (Fable review 10e): tier lines set from the odds scale before the board (25%+ watch, 10–25% maybe, under
+  10% longshot); the 2028 look (split the unrated flag) registered before April; page wording filed. 2028 board
+  (out/board_2028_draft.csv, the 2026 season through Dec 18, scored by the frozen model file, no refit): 3,775 players,
+  12 watch, 74 maybe; expected Round 1–3: QB 8.5, RB 5.2, TE 5.8, WR 15.9. Top-30 hand read (out/board_out.txt): every
+  class year consistent across readings (one with no recruit row, Kari Ashley, roster and first usage agree on a
+  2027-eligible junior). Holdout report, no decision: frozen beats production only and stars only at every position
+  (WR 0.1611 vs 0.1961 / 0.2309).
