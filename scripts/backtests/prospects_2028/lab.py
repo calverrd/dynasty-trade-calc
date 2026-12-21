@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""2028 prospect lab: the draft-slot model and Looks 1-3 (PLAN.md revision 5, sections 1, 3, 5 and 6).
+
+First scored run, Dec 21 2026. What it does:
+  - builds the D - 2 frame: every WR / RB / TE player-season with an ESPN usage row in snapshot season s, 2013-2023
+    (target drafts D = s + 2, 2015-2025; the 2024 snapshot is the holdout and isn't scored here)
+  - labels each row: drafted in D - 1 / Round 1 in D / Rounds 2-3 in D / Day 3 in D / not drafted in D (TE pools
+    Round 1 into Rounds 2-3)
+  - the eligibility rules (too young for D: out; too young for D - 1: that bucket set to 0 and renormalized; rows whose
+    outcome the rule makes impossible: dropped, counted and named), the COVID year
+  - the base model and the three baselines (base rate, production only, stars only), then Looks 1-3 in order
+  - grading on buffered leave-one-season-out (s - 1 and s + 1 out of training), walk-forward through s - 2 as the
+    second read (test seasons 2019-2023), bootstrap by recruit cohort and by season (the wider), 20,000 draws, each look
+    judged once across positions at 96.7% (Bonferroni 3)
+  - the class read's count test: held-out expected Round 1-3 picks per class against the actual count, Spearman, with
+    a permutation cut at 5% family-wise over the positions run
+
+Not in this run, and why:
+  - QB: its base inputs (passing YPA, rushing share) need the college box scores' passing rows, not in the usage file;
+    QB is added before the page, with the same rules.
+  - Look 4 (direct hit model) waits for jan_ideas_lab test 5 and a free slot; hit odds from slot buckets need the
+    January Years 1-3 labels (P-04), so P(hit) and Look 6 (class hit spread) wait for those labels too.
+  - Look 5 (WR cohort breakout count) is reported beside the WR class test; it's built in the next pass.
+
+Usage: python3 -I scripts/backtests/prospects_2028/lab.py <repo root> <cache dir> <nflverse dir>
+"""
+import io
+import os
+import runpy
+import sys
+from contextlib import redirect_stdout
+
+import numpy as np
+import pandas as pd
+from scipy.stats import spearmanr
+from sklearn.linear_model import LogisticRegression
+from sklearn.preprocessing import StandardScaler
+
+ROOT, CACHE, NFLV = sys.argv[1], sys.argv[2], sys.argv[3]
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT = os.path.join(HERE, "out")
+C = 0.3                      # PLAN section 5: reused from y2_model.py (NUMBERS N22, no comparison: rework list)
+SNAP = range(2013, 2024)     # scored snapshot seasons; 2024 is the holdout (PLAN section 3)
+HOLDOUT = 2024
+NDRAW = 20000                # PLAN section 5 (Fable 8d)
+LOOK_ALPHA = 0.05 / 3        # one-sided, Bonferroni 3 -> a 96.7% two-sided range
+MIN_G, MIN_G_2020 = 6, 0.5   # a production season: 6 games (N52, reused); 2020: half the team's games (Fable 8)
+RNG = np.random.default_rng(2028)
+
+# --- the outcome-free checks' frame (runs checks.py, keeps its output in the log) ---
+buf = io.StringIO()
+argv0 = sys.argv
+sys.argv = [os.path.join(HERE, "checks.py"), ROOT, CACHE, NFLV]
+with redirect_stdout(buf):
+    G = runpy.run_path(os.path.join(HERE, "checks.py"))
+sys.argv = argv0
+open(os.path.join(OUT, "lab_checks_log.txt"), "w").write(buf.getvalue())
+U, D, R, P1, norm = G["U"], G["D"], G["R"], G["P1"], G["norm"]
+print("STAMP: run Dec 21 2026 on the outcome-free checks' frame (out/lab_checks_log.txt); WR / RB / TE; "
+      f"snapshot seasons {SNAP.start}-{SNAP.stop - 1} ({len(SNAP)}), target drafts {SNAP.start + 2}-{SNAP.stop + 1}; "
+      f"holdout snapshot {HOLDOUT} not scored")
+
+# --- per-player readings of the high-school class, for every spine player (the plan's rule) ---
+pl = P1[["player_id", "nk", "pos_team_id", "first_season"]].copy()
+m = pl.merge(R[["nk", "season", "team_id", "grade", "stars", "recruit_id"]], on="nk", how="inner")
+m = m[(m.season >= m.first_season - 2) & (m.season <= m.first_season)]
+team_m = m[m.team_id == m.pos_team_id].sort_values("season").groupby("player_id").head(1)
+rest = m[~m.player_id.isin(team_m.player_id)]
+one = rest.groupby("player_id").recruit_id.nunique()
+fall = rest[rest.player_id.isin(one[one == 1].index)].sort_values("season").groupby("player_id").head(1)
+rec = pd.concat([team_m, fall]).set_index("player_id")
+hs_recruit = rec.season
+RR = U.dropna(subset=["r_cn"]).query("r_how == 'team'").assign(hs=lambda d: d.season - d.r_cn + 1)
+hs_roster = RR.groupby("player_id").hs.min()
+hs_first = P1.set_index("player_id").first_season.where(lambda s: s > 2009)   # 2009 is left-censored
+PP = pd.DataFrame({"hs_recruit": hs_recruit, "hs_roster": hs_roster, "hs_first": hs_first})
+base_rc = PP[["hs_recruit", "hs_first"]].min(axis=1)
+PP["hs"] = np.where(PP.hs_recruit.notna(),
+                    np.where(PP.hs_roster.notna() & (PP.hs_roster <= base_rc - 2), PP.hs_roster, base_rc),
+                    PP[["hs_roster", "hs_first"]].min(axis=1))
+juco = PP.hs_recruit.notna() & (PP.hs_recruit - PP[["hs_roster", "hs_first"]].min(axis=1) >= 2)
+
+# recruit rank from grade: within each recruit class, across positions, highest first, ties averaged (PLAN section 5)
+R2 = R.copy()
+R2["rank"] = R2.groupby("season").grade.rank(ascending=False, method="average")
+rk = R2.set_index("recruit_id")["rank"]
+PP["lrank"] = np.log(rec.recruit_id.map(rk))
+PP.loc[juco[juco].index, "lrank"] = np.nan               # a JUCO row: unrated for Look 1
+PP["unrated"] = PP.lrank.isna() & PP.hs.ge(2008)          # his class is in the file but he has no usable grade
+PP["nofile"] = PP.lrank.isna() & ~PP.unrated              # before the file, or no reading at all
+PP["stars"] = rec.stars
+
+# --- the frame ---
+F = U[U.position_group.isin(["WR", "RB", "TE"]) & U.season.between(2013, HOLDOUT)].copy()
+F = F.sort_values("yds", ascending=False).drop_duplicates(["player_id", "season"])   # one row per player-season
+tot = U.groupby(["season", "pos_team_id"]).agg(t_rec=("receiving_yards", "sum"), t_rush=("rush_yards", "sum"),
+                                               t_g=("games", "max")).reset_index()
+F = F.merge(tot, on=["season", "pos_team_id"], how="left")
+full = np.where(F.season == 2020, F.games >= MIN_G_2020 * F.t_g, F.games >= MIN_G)
+F["share"] = np.where(F.position_group == "RB",
+                      (F.rush_yards.fillna(0) + F.receiving_yards.fillna(0)) / (F.t_rec + F.t_rush),
+                      F.receiving_yards.fillna(0) / F.t_rec)
+F["share"] = np.where(full, F.share.clip(0, 1), 0.0)
+F["short"] = (~full).astype(float)
+F = F.merge(PP, left_on="player_id", right_index=True, how="left")
+F["D"] = F.season + 2
+F["years_at_D"] = F.D - F.hs
+F["yrs_used"] = F.season - F.hs + 1 - ((F.season >= 2020) & (F.hs <= 2020)).astype(float)   # the COVID year
+prior_team = U.sort_values("season").groupby("player_id")[["season", "pos_team_id"]].apply(lambda d: list(zip(d.season, d.pos_team_id)))
+F["transfer"] = [float(any(ss < s and tt != tm for ss, tt in prior_team.get(p, []))) for p, s, tm in zip(F.player_id, F.season, F.pos_team_id)]
+TT = pd.read_csv(os.path.join(ROOT, "data", "college", "cfb_team_talent.csv.gz"))
+TT["tpct"] = TT.groupby("season").talent_composite.rank(pct=True)
+F = F.merge(TT[["season", "team_id", "tpct"]].rename(columns={"team_id": "pos_team_id"}), on=["season", "pos_team_id"], how="left")
+F["tpct_miss"] = F.tpct.isna().astype(float)
+F["tpct"] = F.tpct.fillna(0.0)
+F["era21"] = (F.season >= 2021).astype(float)
+
+# labels
+pick = D.dropna(subset=["link"]).sort_values("season").drop_duplicates("link").set_index("link")
+F["dy"] = F.player_id.map(pick.season)
+F["drd"] = F.player_id.map(pick["round"])
+lab = np.full(len(F), "none", dtype=object)
+lab[(F.dy == F.D - 1).values] = "early"
+inD = (F.dy == F.D).values
+lab[inD & (F.drd == 1).values] = "r1"
+lab[inD & F.drd.between(2, 3).values] = "r23"
+lab[inD & (F.drd >= 4).values] = "d3"
+F["y"] = lab
+F.loc[(F.position_group == "TE") & (F.y == "r1"), "y"] = "r23"   # TE pools Round 1 into Rounds 2-3
+F = F[~(F.dy < F.D - 1)]   # drafted before D - 1 can't have a row at s; guard only
+# eligibility
+young = F.years_at_D < 3
+print(f"\nrows: {len(F):,} player-seasons; too young for D (out, belong on a later board): {young.sum():,}")
+F = F[~young].copy()
+F["can_early"] = ~(F.years_at_D - 1 < 3)   # three years out at D - 1
+imp = F[(F.y == "early") & ~F.can_early]
+print(f"rows the rule makes impossible (dropped, named): {len(imp)}")
+for r in imp.itertuples():
+    print(f"   {r.season} {r.position_group} {r.player_name} ({r.pos_team}): drafted {int(r.dy)}, HS class {r.hs}")
+F = F[~((F.y == "early") & ~F.can_early)].copy()
+F["cohort"] = F.hs.fillna(0).astype(int)
+
+CLS = {"WR": ["early", "r1", "r23", "d3", "none"], "RB": ["early", "r1", "r23", "d3", "none"], "TE": ["early", "r23", "d3", "none"]}
+Fs = F[F.season.isin(SNAP)]
+print("\noutcome mix, scored seasons (rows per bucket):")
+print(pd.crosstab([Fs.position_group], Fs.y).to_string())
+
+BASE = ["share", "short", "yrs_used", "transfer"]
+LOOKS = [("L1 recruit rank", ["lrank_f", "unrated", "nofile"]), ("L2 team talent", ["tpct", "tpct_miss"]),
+         ("L3 2021+ era", ["era21"])]
+F["lrank_f"] = F.lrank.fillna(F.lrank.max())   # no grade: the bottom rank, with its flag
+F["unrated"] = F.unrated.fillna(False).astype(float)
+F["nofile"] = F.nofile.fillna(True).astype(float)   # no reading at all counts as no file
+F["yrs_used"] = F.yrs_used.fillna(F.yrs_used.max())
+
+
+def fit_pred(tr, te, cols, classes):
+    if not cols:   # base rate
+        p = tr.y.value_counts(normalize=True).reindex(classes).fillna(1e-6).values
+        P = np.tile(p, (len(te), 1))
+    else:
+        sc = StandardScaler().fit(tr[cols].values)
+        lr = LogisticRegression(C=C, max_iter=3000).fit(sc.transform(tr[cols].values), tr.y.values)
+        P = np.zeros((len(te), len(classes)))
+        P[:, [classes.index(c) for c in lr.classes_]] = lr.predict_proba(sc.transform(te[cols].values))
+    if "early" in classes:   # too young for D - 1: that bucket is 0, the rest renormalized (a rule, not a fit)
+        e = classes.index("early")
+        P[~te.can_early.values, e] = 0.0
+    P = np.clip(P, 1e-9, None)
+    return P / P.sum(1, keepdims=True)
+
+
+def run(cols, scheme):
+    """held-out probabilities and per-row log loss, all positions; scheme 'buffered' or 'wf'"""
+    out = []
+    for pos, classes in CLS.items():
+        Fp = F[F.position_group == pos]
+        for s in SNAP:
+            if scheme == "buffered":
+                tr = Fp[Fp.season.isin(SNAP) & ~Fp.season.isin([s - 1, s, s + 1])]
+            else:
+                if s < 2019:
+                    continue
+                tr = Fp[Fp.season.between(SNAP.start, s - 2)]
+            te = Fp[Fp.season == s]
+            if te.empty:
+                continue
+            P = fit_pred(tr, te, cols, classes)
+            yi = np.array([classes.index(v) for v in te.y])
+            ll = -np.log(P[np.arange(len(te)), yi])
+            o = te[["player_id", "season", "position_group", "cohort", "y"]].copy()
+            o["ll"] = ll
+            o["p_r13"] = P[:, [classes.index(c) for c in classes if c in ("r1", "r23")]].sum(1)
+            out.append(o)
+    return pd.concat(out, ignore_index=True)
+
+
+def boot_range(diff, groups, alpha):
+    g = pd.Series(diff).groupby(groups.values)
+    sums, cnt = g.sum().values, g.size().values
+    idx = RNG.integers(0, len(sums), size=(NDRAW, len(sums)))
+    d = sums[idx].sum(1) / cnt[idx].sum(1)
+    return np.quantile(d, alpha), np.quantile(d, 1 - alpha)
+
+
+def compare(name, a_cols, b_cols, alpha=LOOK_ALPHA):
+    """b against a: mean log loss difference per row (b - a; below 0 = b better), both reads"""
+    res = {}
+    for scheme in ("buffered", "wf"):
+        A, B = run(a_cols, scheme), run(b_cols, scheme)
+        diff = (B.ll - A.ll).values
+        pt = diff.mean()
+        lo1, hi1 = boot_range(diff, A.cohort, alpha)
+        lo2, hi2 = boot_range(diff, A.season, alpha)
+        lo, hi = min(lo1, lo2), max(hi1, hi2)
+        seasons_better = (pd.Series(diff).groupby(A.season.values).mean() < 0).sum()
+        pos = pd.Series(diff).groupby(A.position_group.values).mean().round(4).to_dict()
+        res[scheme] = (pt, lo, hi, seasons_better, A.season.nunique(), pos)
+    b, w = res["buffered"], res["wf"]
+    passed = b[2] < 0 and w[0] < 0
+    print(f"   {name}: buffered {b[0]:+.4f} per row [{b[1]:+.4f}, {b[2]:+.4f}] (wider of cohort / season bootstrap), "
+          f"better in {b[3]} of {b[4]} seasons; by position {b[5]} | walk-forward {w[0]:+.4f} "
+          f"({w[3]} of {w[4]} seasons) -> {'PASS' if passed else 'no pass'}")
+    return passed
+
+
+print(f"\n== baselines and the base model (buffered held-out log loss per row; fit C {C}; {NDRAW:,} draws)")
+for nm, cols in (("base rate", []), ("production only", ["share", "short"]), ("stars only", ["lrank_f", "unrated", "nofile"]),
+                 ("base model", BASE)):
+    r = run(cols, "buffered")
+    print(f"   {nm:16s} {r.ll.mean():.4f}  by position " + str(r.groupby('position_group').ll.mean().round(4).to_dict()))
+print("\n== the base model against each baseline (b - a; 90% range, one test each, printed for the section 6 bar)")
+for nm, cols in (("base rate", []), ("production only", ["share", "short"]), ("stars only", ["lrank_f", "unrated", "nofile"])):
+    compare(f"base model vs {nm}", cols, BASE, alpha=0.05)
+
+print(f"\n== Looks 1-3, in order, each against the model with the earlier passes (96.7% range, Bonferroni 3)")
+cur = list(BASE)
+for nm, cols in LOOKS:
+    if compare(nm, cur, cur + cols):
+        cur = cur + cols
+print(f"   final draft-slot model inputs: {cur}")
+
+print("\n== the class read's count test: held-out expected Round 1-3 picks per class vs actual (buffered)")
+H = run(cur, "buffered")
+H["act"] = H.y.isin(["r1", "r23"]).astype(float)
+rows = []
+for pos in CLS:
+    h = H[H.position_group == pos].groupby("season").agg(exp=("p_r13", "sum"), act=("act", "sum"))
+    rho = spearmanr(h.exp, h.act).statistic
+    perm = np.array([spearmanr(h.exp, RNG.permutation(h.act.values)).statistic for _ in range(NDRAW)])
+    rows.append((pos, h, rho, perm))
+k = len(rows)
+for pos, h, rho, perm in rows:
+    c = np.quantile(perm, 1 - 0.05 / k)
+    print(f"   {pos}: rank correlation {rho:+.2f} over {len(h)} classes (drafts {h.index.min() + 2}-{h.index.max() + 2}); "
+          f"cut {c:+.2f} (5% family-wise over {k}) -> {'PASS' if rho > c else 'no pass'}")
+    print("      expected / actual by draft: " + "; ".join(f"{s + 2}: {e:.1f} / {int(a)}" for s, (e, a) in h.iterrows()))
+
+print("\n== section 6 bar: the final draft-slot model against each baseline (90% range) and calibration")
+for nm, cols in (("base rate", []), ("production only", ["share", "short"]), ("stars only", ["lrank_f", "unrated", "nofile"])):
+    compare(f"final model vs {nm}", cols, cur, alpha=0.05)
+for pos in CLS:
+    h = H[H.position_group == pos].copy()
+    h["dec"] = pd.qcut(h.p_r13.rank(method="first"), 10, labels=False)
+    t = h.groupby("dec").agg(pred=("p_r13", "mean"), obs=("act", "mean"), n=("act", "size"))
+    print(f"   {pos} P(Round 1-3 in D), held-out deciles (pred / obs): " +
+          "; ".join(f"{100 * a:.1f}/{100 * b:.1f}" for a, b in zip(t.pred, t.obs)) + f"  (n {int(t.n.iloc[0])} a decile)")
+    top = h.nlargest(max(1, len(h) // 100), "p_r13")
+    print(f"      top 1%: predicted {100 * top.p_r13.mean():.1f}%, observed {100 * top.act.mean():.1f}% (n {len(top)})")
+print("\n== where I'd look hardest: the expected counts run high for drafts 2022-2023 at every position (snapshots 2020-"
+      "2021, the COVID-year seasons); the era term (L3) didn't pass, so the excess is printed here for the next review")

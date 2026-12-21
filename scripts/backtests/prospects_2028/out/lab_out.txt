@@ -1,0 +1,53 @@
+STAMP: run Dec 21 2026 on the outcome-free checks' frame (out/lab_checks_log.txt); WR / RB / TE; snapshot seasons 2013-2023 (11), target drafts 2015-2025; holdout snapshot 2024 not scored
+
+rows: 35,692 player-seasons; too young for D (out, belong on a later board): 5,604
+rows the rule makes impossible (dropped, named): 4
+   2013 RB Jeremy Hill (LSU Tigers): drafted 2014, HS class 2012.0
+   2015 WR Mike Thomas (Southern Mississippi Golden Eagles): drafted 2016, HS class 2014.0
+   2018 WR Hollywood Brown (Oklahoma Sooners): drafted 2019, HS class 2017.0
+   2014 WR Jaelen Strong (Arizona State Sun Devils): drafted 2015, HS class 2013.0
+
+outcome mix, scored seasons (rows per bucket):
+y                d3  early   none  r1  r23
+position_group                            
+RB              144    215   8605  16   56
+TE               88    140   4313   0   53
+WR              192    340  12856  46   98
+
+== baselines and the base model (buffered held-out log loss per row; fit C 0.3; 20,000 draws)
+   base rate        0.2520  by position {'RB': 0.2374, 'TE': 0.286, 'WR': 0.2501}
+   production only  0.1945  by position {'RB': 0.1772, 'TE': 0.2269, 'WR': 0.195}
+   stars only       0.2231  by position {'RB': 0.2044, 'TE': 0.2583, 'WR': 0.2237}
+   base model       0.1926  by position {'RB': 0.1753, 'TE': 0.2249, 'WR': 0.1931}
+
+== the base model against each baseline (b - a; 90% range, one test each, printed for the section 6 bar)
+   base model vs base rate: buffered -0.0594 per row [-0.0632, -0.0555] (wider of cohort / season bootstrap), better in 11 of 11 seasons; by position {'RB': -0.0621, 'TE': -0.0611, 'WR': -0.0569} | walk-forward -0.0519 (5 of 5 seasons) -> PASS
+   base model vs production only: buffered -0.0019 per row [-0.0036, -0.0001] (wider of cohort / season bootstrap), better in 8 of 11 seasons; by position {'RB': -0.0019, 'TE': -0.0019, 'WR': -0.0018} | walk-forward +0.0021 (1 of 5 seasons) -> no pass
+   base model vs stars only: buffered -0.0306 per row [-0.0357, -0.0255] (wider of cohort / season bootstrap), better in 11 of 11 seasons; by position {'RB': -0.0291, 'TE': -0.0334, 'WR': -0.0306} | walk-forward -0.0249 (4 of 5 seasons) -> PASS
+
+== Looks 1-3, in order, each against the model with the earlier passes (96.7% range, Bonferroni 3)
+   L1 recruit rank: buffered -0.0160 per row [-0.0201, -0.0119] (wider of cohort / season bootstrap), better in 11 of 11 seasons; by position {'RB': -0.0166, 'TE': -0.0151, 'WR': -0.0159} | walk-forward -0.0150 (5 of 5 seasons) -> PASS
+   L2 team talent: buffered -0.0061 per row [-0.0095, -0.0032] (wider of cohort / season bootstrap), better in 11 of 11 seasons; by position {'RB': -0.0057, 'TE': -0.0057, 'WR': -0.0065} | walk-forward -0.0090 (5 of 5 seasons) -> PASS
+   L3 2021+ era: buffered +0.0005 per row [-0.0000, +0.0012] (wider of cohort / season bootstrap), better in 4 of 11 seasons; by position {'RB': 0.0006, 'TE': 0.0011, 'WR': 0.0002} | walk-forward +0.0001 (3 of 5 seasons) -> no pass
+   final draft-slot model inputs: ['share', 'short', 'yrs_used', 'transfer', 'lrank_f', 'unrated', 'nofile', 'tpct', 'tpct_miss']
+
+== the class read's count test: held-out expected Round 1-3 picks per class vs actual (buffered)
+   WR: rank correlation +0.66 over 11 classes (drafts 2015-2025); cut +0.66 (5% family-wise over 3) -> no pass
+      expected / actual by draft: 2015: 10.5 / 12; 2016: 11.3 / 8; 2017: 12.6 / 13; 2018: 11.7 / 11; 2019: 12.9 / 10; 2020: 13.5 / 17; 2021: 12.9 / 14; 2022: 21.1 / 16; 2023: 20.3 / 14; 2024: 13.8 / 16; 2025: 10.2 / 13
+   RB: rank correlation +0.02 over 11 classes (drafts 2015-2025); cut +0.65 (5% family-wise over 3) -> no pass
+      expected / actual by draft: 2015: 5.7 / 8; 2016: 6.4 / 3; 2017: 9.9 / 9; 2018: 7.2 / 8; 2019: 4.4 / 8; 2020: 6.1 / 9; 2021: 4.9 / 4; 2022: 11.0 / 6; 2023: 11.6 / 7; 2024: 7.4 / 4; 2025: 5.6 / 6
+   TE: rank correlation +0.00 over 11 classes (drafts 2015-2025); cut +0.65 (5% family-wise over 3) -> no pass
+      expected / actual by draft: 2015: 3.3 / 5; 2016: 4.4 / 3; 2017: 3.9 / 4; 2018: 2.8 / 4; 2019: 3.4 / 7; 2020: 3.5 / 4; 2021: 5.3 / 5; 2022: 10.9 / 4; 2023: 9.4 / 8; 2024: 6.9 / 3; 2025: 6.1 / 6
+
+== section 6 bar: the final draft-slot model against each baseline (90% range) and calibration
+   final model vs base rate: buffered -0.0815 per row [-0.0876, -0.0762] (wider of cohort / season bootstrap), better in 11 of 11 seasons; by position {'RB': -0.0845, 'TE': -0.0819, 'WR': -0.0794} | walk-forward -0.0758 (5 of 5 seasons) -> PASS
+   final model vs production only: buffered -0.0240 per row [-0.0277, -0.0203] (wider of cohort / season bootstrap), better in 11 of 11 seasons; by position {'RB': -0.0242, 'TE': -0.0227, 'WR': -0.0243} | walk-forward -0.0219 (5 of 5 seasons) -> PASS
+   final model vs stars only: buffered -0.0527 per row [-0.0583, -0.0480] (wider of cohort / season bootstrap), better in 11 of 11 seasons; by position {'RB': -0.0514, 'TE': -0.0542, 'WR': -0.053} | walk-forward -0.0488 (5 of 5 seasons) -> PASS
+   WR P(Round 1-3 in D), held-out deciles (pred / obs): 0.0/0.1; 0.0/0.1; 0.0/0.0; 0.0/0.0; 0.1/0.1; 0.1/0.1; 0.3/0.1; 0.5/0.8; 1.3/1.0; 8.8/8.4  (n 1354 a decile)
+      top 1%: predicted 35.9%, observed 34.1% (n 135)
+   RB P(Round 1-3 in D), held-out deciles (pred / obs): 0.0/0.0; 0.0/0.1; 0.0/0.0; 0.0/0.0; 0.0/0.0; 0.1/0.0; 0.2/0.1; 0.3/0.2; 0.8/1.2; 7.4/6.3  (n 904 a decile)
+      top 1%: predicted 33.4%, observed 28.9% (n 90)
+   TE P(Round 1-3 in D), held-out deciles (pred / obs): 0.0/0.0; 0.0/0.2; 0.0/0.0; 0.1/0.2; 0.1/0.2; 0.2/0.0; 0.4/0.0; 0.7/0.7; 1.6/1.5; 9.8/8.7  (n 460 a decile)
+      top 1%: predicted 36.4%, observed 28.9% (n 45)
+
+== where I'd look hardest: the expected counts run high for drafts 2022-2023 at every position (snapshots 2020-2021, the COVID-year seasons); the era term (L3) didn't pass, so the excess is printed here for the next review

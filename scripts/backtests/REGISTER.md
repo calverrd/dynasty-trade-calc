@@ -190,9 +190,9 @@ replaces the "underclassman pre-draft odds" note above. The baselines (base rate
 aren't looks. Looks 1–3 are each judged once across the four positions (owner, Dec 21): buffered held-out log loss, the wider
 bootstrap range at 96.7% (Bonferroni 3, 20,000 draws) clears zero, walk-forward may not go the other way; added in
 order.
-- Look 1: recruit log national rank (from grade) + no-file / unrated flags, draft-slot model (1).
-- Look 2: team talent percentile, draft-slot model (1).
-- Look 3: NIL / portal term for 2021+ snapshots, draft-slot model; COVID handled by rule (1).
+- Look 1: recruit log national rank (from grade) + no-file / unrated flags, draft-slot model (1). **Scored Dec 21: pass** (WR / RB / TE; QB not yet built).
+- Look 2: team talent percentile, draft-slot model (1). **Scored Dec 21: pass.**
+- Look 3: NIL / portal term for 2021+ snapshots, draft-slot model; COVID handled by rule (1). **Scored Dec 21: no pass.**
 - Look 4: direct hit model from college inputs, the challenger to slot-based hit odds (1). Scored after
   jan_ideas_lab test 5, as is the stars-only hit baseline. It also needs a free slot on the prospect hit-label cap
   (full with jan_ideas_lab's eight), so it runs in 2027 only if 8a or 8b doesn't run.

@@ -1054,3 +1054,14 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   (roster overrides a recruit row only when 2+ years older; the 15 too-old roster readings by gap; top-30 hand read
   before any page).
 - Dec 21 (Fable 9b-3): prospects_2028 PLAN: the 15 roster readings are late, not early; rows the rule makes impossible are dropped, counted and named.
+
+## Dec 21: 2028 lab, first scored run (scripts/backtests/prospects_2028/lab.py, out/lab_out.txt)
+- WR / RB / TE, snapshots 2013–2023 (drafts 2015–2025), 30,084 rows after the eligibility rules; 4 impossible rows
+  dropped and named. Buffered held-out log loss per row: base rate 0.2520, production only 0.1945, stars only 0.2231,
+  base model 0.1926.
+- Looks (96.7%, Bonferroni 3, wider of cohort / season bootstrap, 20,000 draws): L1 recruit rank −0.0160
+  [−0.0201, −0.0119], 11 of 11 seasons, walk-forward 5 of 5: PASS. L2 team talent −0.0061 [−0.0095, −0.0032]: PASS.
+  L3 2021+ era +0.0005: no pass.
+- Final model vs baselines: all pass (vs production only −0.0240, 11 of 11). Class count test: WR +0.66 (cut +0.66),
+  RB +0.02, TE +0.00: no pass at any position. Expected counts run high for drafts 2022–2023.
+- Not run yet: QB, P(hit) (needs January's Years 1–3 labels), Looks 4–6.
