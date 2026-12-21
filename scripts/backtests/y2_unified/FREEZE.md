@@ -8,7 +8,7 @@ Status: **promising, not confirmed.** Nothing live changes.
 - The coefficients are refit on the January data.
 
 ## Order in January
-1. The games-played rule is settled first (owner, open below), then the prospect refit on Years 1-3, then the current Year 2-3 model on the new odds.
+1. The games-played rule (settled by the owner Dec 21, JANUARY_PROCESS 1) goes in with the label function, then the prospect refit on Years 1-3, then the current Year 2-3 model on the new odds.
 2. **The gate:** M is re-scored once against that refit current model, classes 2011-2023. If its pooled log loss isn't below the current model's, or it isn't better in
    more than half of the 13 classes, it is dropped.
 3. **The tripwire:** the 2024 class, once, before it joins any training. Stop if M is worse by more than 0.005 a player. This only vetoes: Fable's
@@ -29,7 +29,8 @@ too; M is chosen over Y on Fable's review and Y's 3 of 8 walk-forward classes, n
 - **The walk-forward isn't fully walk-forward:** early classes' pre-draft odds were fit with later classes, on both sides.
 
 ## The games-played rule reaches this model
-A rookie's games, his points per game and his share of games all count games with a stat line. In 2013-2023, 273 of 574 rookie WR / RB / TE seasons had
+**Settled Dec 21 (owner): an offensive snap makes a game for WR / RB / TE; a pass attempt or a run for QB.** Both models are refit on it, so M's gate is scored on it.
+Today a rookie's games, his points per game and his share of games all count games with a stat line. In 2013-2023, 273 of 574 rookie WR / RB / TE seasons had
 at least one more game with an offensive snap (median 2, most 12). Snap counts start in 2012, so the 2011 class keeps the stat-line count under any rule.
 
 ## Top band

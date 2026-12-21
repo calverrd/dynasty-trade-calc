@@ -10,6 +10,11 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
   season ever" for WR / RB / TE.
 - **One label function, built before January** (`scripts/predraft/labels.py`, not wired live until the refit). Every
   builder uses it, so the five implementations agree on:
+  - **what a game is (owner, Dec 21):** WR / RB / TE = 1+ offensive snap, with or without a stat line (0 points); QB = a pass attempt or a run (whether to
+    ask for a minimum number of attempts is still open, next line but one). The 2011 season has no snap counts, so it keeps stat-line games. It holds for the
+    hit labels and for every per-game input: rookie PPG, games played, share of games. Counted (jan_prework/games_rule_count.py), classes 2011–2023: hits at
+    the headline mark don't change at WR or RB; TE loses one (Hunter Henry's 2017, 12.45 → 10.67). The inputs move more: 273 of 574 rookie seasons since
+    2013 gain at least one game. Starts with the refit; the site doesn't change before it;
   - the game gate (8+ games everywhere; today best-two uses 7+ in weeks 1–17 and the hit uses 8+ in all weeks);
   - the week range (every regular-season week, so post-2021 Week 18 counts the same way the whole season did before);
   - QB games (a game counts with a pass-attempt minimum, so a relief appearance doesn't dilute PPG; the flips are
