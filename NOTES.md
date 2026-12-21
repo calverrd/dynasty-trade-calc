@@ -666,6 +666,18 @@ different filter, and it silently looks like a worse model rather than a wrong t
     30+ targets that season, sd 0.28, so z −0.28. Not a sign bug.)
   - **January TE projection check (Dec 20, Gemini):** does TE projected PPG do better with draft pick alone (MAE 2.57 vs
     2.59 with yard share)?
+  - **Fable's third review (Dec 20): ideas by position.** Eight tests are pre-registered in jan_ideas_lab/PLAN.md for
+    after the January refit:
+    - QB sack rate and career starts;
+    - RB + TE early declare, pooled;
+    - WR breakout from game-level shares (inside F2);
+    - recruiting rating, pooled;
+    - RB shared backfield;
+    - TE / QB pooled pick slope;
+    - two conditional tests.
+    The rules are outcome-free screens first, one form per idea, and a cap of 8 new looks per dataset per year. The
+    same file lists the stopped lines. TE is at its ceiling for college inputs (effort goes to the Year 2–3 model) and
+    RB nearly so. The recruiting test needs pyarrow, so it runs in GitHub Actions.
   - **Fable's second review (Dec 20): the January process and the live prospect models.** JANUARY_PROCESS.md (repo
     root) now decides January: the page's label (Years 1–3, one label function), the bar (beat the incumbent, a bias
     gate in every weekly lab, a removal rule, one register per dataset: scripts/backtests/REGISTER.md), the order

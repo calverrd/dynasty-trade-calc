@@ -33,6 +33,13 @@ lower bounds.
 
 **QB:** none since Dec 17.
 
+**Pre-registered for after the January refit** (jan_ideas_lab/PLAN.md; not scored yet; at most 8 new looks a year):
+- QB sack rate; RB + TE early declare pooled; WR breakout from game-level shares (inside F2); QB career starts;
+  recruiting rating pooled; RB shared backfield; TE / QB pooled pick slope (k 2);
+  conditional: WR pick vs rank, RB no-forty removal.
+
+**Stopped lines:** see jan_ideas_lab/PLAN.md.
+
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
