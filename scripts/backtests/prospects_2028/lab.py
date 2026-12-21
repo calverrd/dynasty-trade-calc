@@ -585,11 +585,11 @@ if "--export-page" in sys.argv:
         years.append(dict(draft=snap + 2, label=label, rows=rows,
                           top12_r13=sum(1 for x in rows if x["hit13"]) if results else None))
     for snap in SNAP:
-        add(Hh, snap, "replayed (held out)", "p_r13")
+        add(Hh, snap, "replayed from past data", "p_r13")
     Zh = pd.read_csv(os.path.join(OUT, "frozen_holdout_2024.csv"))
-    add(Zh, HOLDOUT, "frozen holdout (the clean test)", "p_r13")
+    add(Zh, HOLDOUT, "clean past test, locked before scoring", "p_r13")
     Zf = pd.read_csv(os.path.join(OUT, "frozen_forward_2025.csv"))
-    add(Zf, HOLDOUT + 1, "frozen forward test", "p_r13", results=False)
+    add(Zf, HOLDOUT + 1, "locked ahead of the draft", "p_r13", results=False)
     doc = dict(built=datetime.date.today().isoformat(), model_commit=M["built_on_commit"], data_through=last,
                draft=2028, positions=["WR", "RB", "TE"],
                tiers=dict(watch=0.25, maybe=0.10),

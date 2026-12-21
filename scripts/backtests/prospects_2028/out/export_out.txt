@@ -111,15 +111,15 @@ WR              174    310  11754  40   92
 rule: years used with no COVID subtraction (filed since Fable review 10)
 
 == page data: ./data/prospects-2028.json: board 64 (watch 8), look-back 12 years; data through 2026-12-18
-   2016 replayed (held out): top 12 Round 1-3 5
-   2017 replayed (held out): top 12 Round 1-3 5
-   2018 replayed (held out): top 12 Round 1-3 5
-   2019 replayed (held out): top 12 Round 1-3 3
-   2020 replayed (held out): top 12 Round 1-3 7
-   2021 replayed (held out): top 12 Round 1-3 6
-   2022 replayed (held out): top 12 Round 1-3 7
-   2023 replayed (held out): top 12 Round 1-3 6
-   2024 replayed (held out): top 12 Round 1-3 4
-   2025 replayed (held out): top 12 Round 1-3 4
-   2026 frozen holdout (the clean test): top 12 Round 1-3 5
-   2027 frozen forward test: top 12 Round 1-3 None
+   2016 replayed from past data: top 12 Round 1-3 5
+   2017 replayed from past data: top 12 Round 1-3 5
+   2018 replayed from past data: top 12 Round 1-3 5
+   2019 replayed from past data: top 12 Round 1-3 3
+   2020 replayed from past data: top 12 Round 1-3 7
+   2021 replayed from past data: top 12 Round 1-3 6
+   2022 replayed from past data: top 12 Round 1-3 7
+   2023 replayed from past data: top 12 Round 1-3 6
+   2024 replayed from past data: top 12 Round 1-3 4
+   2025 replayed from past data: top 12 Round 1-3 4
+   2026 clean past test, locked before scoring: top 12 Round 1-3 5
+   2027 locked ahead of the draft: top 12 Round 1-3 None

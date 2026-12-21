@@ -672,7 +672,7 @@
 "lookback": [
 {
 "draft": 2027,
-"label": "frozen forward test",
+"label": "locked ahead of the draft",
 "rows": [
 {
 "n": "Jeremiah Smith",
@@ -775,7 +775,7 @@
 },
 {
 "draft": 2026,
-"label": "frozen holdout (the clean test)",
+"label": "clean past test, locked before scoring",
 "rows": [
 {
 "n": "Harold Fannin Jr.",
@@ -878,7 +878,7 @@
 },
 {
 "draft": 2025,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "Luther Burden III",
@@ -981,7 +981,7 @@
 },
 {
 "draft": 2024,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "Emeka Egbuka",
@@ -1084,7 +1084,7 @@
 },
 {
 "draft": 2023,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "Michael Mayer",
@@ -1187,7 +1187,7 @@
 },
 {
 "draft": 2022,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "Kyle Patterson",
@@ -1290,7 +1290,7 @@
 },
 {
 "draft": 2021,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "Amon-Ra St. Brown",
@@ -1393,7 +1393,7 @@
 },
 {
 "draft": 2020,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "Cam Akers",
@@ -1496,7 +1496,7 @@
 },
 {
 "draft": 2019,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "A.J. Brown",
@@ -1599,7 +1599,7 @@
 },
 {
 "draft": 2018,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "Calvin Ridley",
@@ -1702,7 +1702,7 @@
 },
 {
 "draft": 2017,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "JuJu Smith-Schuster",
@@ -1805,7 +1805,7 @@
 },
 {
 "draft": 2016,
-"label": "replayed (held out)",
+"label": "replayed from past data",
 "rows": [
 {
 "n": "Tyler Boyd",
