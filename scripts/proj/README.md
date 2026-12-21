@@ -37,9 +37,10 @@ Tried and dropped: wind / temperature (worse), bigger boosting (same), boosting 
 (−0.1 MAE only by projecting ~0.5 low: bad for matchup totals). Kept: TEs trained on all positions (start/sit 55.6 → 57.8%).
 
 Priors: the position prior (QB 15.5, RB 8.5, WR 8.5, TE 6.5), the 4-game baseline pull and the 4-game schedule-edge
-pull are hand-set and untested (NUMBERS.md P1–P3; tests are NOTES J16).
+pull are hand-set; the Dec 18 lab tried alternatives (NUMBERS.md P1–P3) and none changed the result enough to matter.
 
-Caveats: nflverse lines are closing lines, so live accuracy will be a little worse. Players ruled Out / Doubtful
+Caveats: nflverse lines are closing lines, so live accuracy will be a little worse. The own-injury and teammate-out inputs use the final report,
+which Tuesday–Thursday runs don't have yet (Fable review 5), so the backtest describes the week's last run. Players ruled Out / Doubtful
 get no projection; Sleeper injury status Out / IR / Suspended / PUP sets the projection to 0.
 
 ## Live scorecard (from Week 13, 2026)
@@ -47,7 +48,9 @@ get no projection; Sleeper injury status Out / IR / Suspended / PUP sets the pro
 `build_proj.py` freezes each run's projections (ours + Sleeper's, with Sleeper's injury status) in
 `data/projlog/<season>-w<week>.json`. `scorecard.py` grades every finished week into `data/proj-scorecard.json`:
 each team from its last snapshot before its own kickoff, players listed Out / IR / Suspended / PUP dropped, MAE /
-RMSE / bias / start-sit by position for ours, Sleeper and the blend (QBs also at 6-pt passing TDs), plus the week's
+RMSE / bias / start-sit by position for ours, Sleeper and the blend (QBs also at 6-pt passing TDs). A QB's Sleeper PPR is graded at
+−2 per interception like the page (pts_ppr − pass_int; snapshots from Dec 20 carry pass_int, earlier weeks stay on
+Sleeper's −1 and are counted in `qb_int_rule`); each snapshot stamps its model (training window, commit), plus the week's
 first (usually Tuesday) snapshot vs the final one on the same players. Week 13: KC / LAR played Thursday before the
 first snapshot, so they're skipped.
 

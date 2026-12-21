@@ -12418,7 +12418,9 @@
         v = six ? o[1] : o[0]; oSc = v;
       }
       const inj = s && s.player && s.player.injury_status ? s.player.injury_status : '';
-      if (/^(Out|IR|Sus|PUP)/i.test(inj)) v = 0;
+      // (Dec 20, Fable review 5) Doubtful too: the builder drops him (RULED_OUT) and the rest of the page counts him out
+      // for the week (INJ_OUT_WK), so Proj no longer falls back to Sleeper's number alone
+      if (/^(Out|Doubtful|IR|Sus|PUP)/i.test(inj)) v = 0;
       return { v: Math.max(0, Math.round(v * 10) / 10), sl: slv == null ? null : Math.round(slv * 10) / 10, ours: o ? o[0] : null, oursSc: oSc == null ? null : Math.max(0, Math.round(oSc * 10) / 10), pos,
         team: (s && s.team) || (muNameOf(sid) || {}).tm || '', opp: (s && s.opponent) || '', inj };
     }

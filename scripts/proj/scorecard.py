@@ -96,8 +96,18 @@ def tdg_coef(games, season):
     return out
 
 
+def sl_ppr(r):
+    """Sleeper's PPR for a snapshot row on the page's rule (Dec 20, Fable review 5): its pts_ppr counts an interception -1,
+    actuals and the page (R30-02) count -2, so a QB's is pts_ppr - pass_int. Snapshots from Dec 20 on carry Sleeper's
+    projected pass_int as field 8; older ones don't, and stay on -1 (counted per week in qb_int_rule)."""
+    if r[2] is None:
+        return None
+    return float(r[2]) - float(r[7]) if r[6] == "QB" and len(r) > 7 and r[7] is not None else float(r[2])
+
+
 def page_num(r, w):
     """The page's PPR number for a snapshot row: the blend, or the one source that has him."""
+    r = list(r); r[2] = sl_ppr(r)
     if r[0] is not None and r[2] is not None:
         return float(r[2]) + float(w.get(r[6], 0)) * (float(r[0]) - float(r[2]))
     return float(r[0]) if r[0] is not None else (float(r[2]) if r[2] is not None else None)
@@ -231,7 +241,7 @@ def main():
         tcoef = tdg_coef(games, season)
         TDG = tdg_sums(snaps, lines, season, week, w, tcoef) if tcoef else {}
         kw = float(np.median(kseen[season])) if kseen.get(season) else TD_K
-        rows = []
+        rows, qb_rule = [], {"fixed": 0, "old": 0}
         for sid, (a_ppr, a_qb6) in act.items():
             # final = last snapshot before this player's team kicked off; first = the week's earliest snapshot
             row = None
@@ -248,9 +258,13 @@ def main():
             r, run = row
             if r[0] is None or r[2] is None or str(r[4]).startswith(OUT_ST) or r[6] not in TIERS:
                 continue
+            # Sleeper's QB PPR on the page's interception rule (sl_ppr); older snapshots counted in qb_int_rule
+            if r[6] == "QB":
+                qb_rule["fixed" if len(r) > 7 and r[7] is not None else "old"] += 1
+            r = list(r); r[2] = sl_ppr(r)
             pos, wt = r[6], float(w.get(r[6], 0))
             rec = dict(sid=sid, pos=pos, tm=r[5], actual=a_ppr, ours=r[0], sleeper=r[2], blend=r[2] + wt * (r[0] - r[2]), run=run)
-            f0 = first
+            f0 = list(first); f0[2] = sl_ppr(f0)
             if f0[0] is not None and f0[2] is not None:
                 rec.update(ours_first=f0[0], sleeper_first=f0[2], blend_first=f0[2] + wt * (f0[0] - f0[2]))
             if pos == "QB" and r[1] is not None and r[3] is not None:
@@ -271,6 +285,10 @@ def main():
             continue
         wk = {"season": season, "week": week, "status": "graded", "players": int(len(df)),
               "teams_skipped": sorted(teams - set(df.tm)),
+              # QB rows graded with Sleeper's interception at -2 ("fixed") vs on its stored -1 (older snapshots)
+              "qb_int_rule": dict(qb_rule),
+              # the projection's training window and commit per snapshot run (snapshots from Dec 20 on)
+              "models": sorted({json.dumps(s.get("model")) for s in snaps if s.get("model")}),
               "final": grade(df, ["ours", "sleeper", "blend"])}
         fd = df.dropna(subset=["ours_first"])
         if len(fd) and len(snaps) > 1:

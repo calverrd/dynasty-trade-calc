@@ -566,25 +566,32 @@ def snapshot(doc, todo, sl=None):
         st, pl = x.get("stats") or {}, x.get("player") or {}
         if x.get("player_id") and st.get("pts_ppr") is not None:
             q6 = sum(v * float(st.get(k) or 0) for k, v in QB6.items())
+            # (Dec 20, Fable review 5) last field: Sleeper's projected interceptions, so the scorecard can grade a QB's
+            # Sleeper PPR at -2 per interception as the page does (R30-02); pts_ppr counts -1
             S[str(x["player_id"])] = [round(float(st["pts_ppr"]), 2), round(q6, 2) if pl.get("position") == "QB" else None,
-                                      pl.get("injury_status") or "", TEAM_FIX.get(x.get("team") or "", x.get("team") or ""), pl.get("position") or ""]
+                                      pl.get("injury_status") or "", TEAM_FIX.get(x.get("team") or "", x.get("team") or ""), pl.get("position") or "",
+                                      round(float(st.get("pass_int") or 0), 3) if pl.get("position") == "QB" else None]
     rows = {}
     # (patch 106, Gemini) late_out players too: Sleeper's feed has dropped them and they have no projection of ours, so
     # without a row here Streamers' "If he sits" would fall back to the depth chart's morning status (Questionable)
     for sid in set(doc["p"]) | set(S) | set(doc.get("late_out") or []):
         o = doc["p"].get(sid) or [None]
-        s_ = S.get(sid) or [None, None, "", "", ""]
+        s_ = S.get(sid) or [None, None, "", "", "", None]
         # (patch 106) status from this run's players file when it loaded: the projections feed's copy lags, and Sleeper
         # drops a ruled-out player's projection row entirely, which left his status blank (Thursday Dec 10, NE's Kyle
         # Williams after the inactives). Else the projections feed's copy, as before.
         st = SL_STATUS_SID.get(sid, s_[2]) if SL_STATUS_SID else s_[2]   # (Gemini) absent from the file (e.g. a FB): keep the feed's
-        rows[sid] = [o[0], o[1] if len(o) > 1 else None, s_[0], s_[1], st, s_[3], s_[4]]
+        rows[sid] = [o[0], o[1] if len(o) > 1 else None, s_[0], s_[1], st, s_[3], s_[4], s_[5]]
     d = os.path.join(os.path.dirname(OUT), "projlog")
     os.makedirs(d, exist_ok=True)
     f = os.path.join(d, f"{doc['season']}-w{doc['week']:02d}.json")
     log = json.load(open(f)) if os.path.exists(f) else {"season": doc["season"], "week": doc["week"], "blend": doc["blend"],
                                                           "fields": ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos"], "snaps": []}
-    log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "p": rows})
+    # (Dec 20) older snapshots in the same file keep 7 fields; the scorecard reads the 8th only when it's there
+    log["fields"] = ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos", "sleeper_pass_int"]
+    # (Dec 20, Fable review 5) which model made this run: its training window (N1) and commit
+    model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None}
+    log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "model": model, "p": rows})
     write_json_atomic(f, log)
     print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")
 
