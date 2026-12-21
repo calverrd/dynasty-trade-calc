@@ -118,6 +118,10 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - B: classes 1999-2010 added to the pick curve (1).
 - C: forward search over every unused column, selection inside each fold, scored as one procedure (1).
 - D: late-August rookie rankings against the pick, classes 2020-2023 (1).
+- **Results, Dec 21 (out/lab.txt, out/lab_ef.txt): none of A-F passes.** Pooled log loss against the incumbent, Years 1-3 label: A +0.0014
+  (worse; -0.0012 on the unseen 2004-2010 classes), B -0.0010 [-0.0048, +0.0026], C +0.0038, D +0.0034 (three classes; the 2020
+  archive has no August rookie list), E -0.0038 on 1999-2010 with a range through 0, F1 -0.0003. **Stopped:** scouting grades against the
+  pick; a search of the frame's college and combine columns. F0: the odds shown before the draft are calibrated.
 - E: WR Day 3 flag, judged on classes 1999-2010 (1). F: a slope and shift on the odds shown before the draft, graded on
   ESPN's boards 2011-2021 (1).
 
@@ -152,6 +156,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - Earlier: v2 blend; Lab 55 (xFP as an input); Lab 57 (WR curve); role_util_lab (HV, EFF, STAB, ALL); last-season PPG (Dec 9-10).
 - **Dec 21, filed before scoring (scripts/backtests/role_inputs/PLAN.md; k = 5):** route share (1); catchable target and
   air-yard shares (1); last-season PPG (1); draft capital for Years 1-3 (1); silent games as zeros (1).
+- **Results, Dec 21 (role_inputs/out/lab.txt):** last-season PPG passes at WR (3.192 -> 3.151, 8 of 8 seasons), not RB or TE. Routes, catchable
+  shares, draft capital and silent games don't pass. **Stopped:** routes and catchable shares.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
@@ -167,6 +173,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).
 
 ## Weekly projections (Fable's fifth review, Dec 20; k = looks)
+- **Peek on record (Dec 21 2026, counts against 2026):** a scan printed the best MAE blend weight per position on 2022-2025, with and without
+  snap-only games (ours filled by band means), and graded Weeks 13-15 both ways. Nothing is picked from it.
 - Blend weights refit walk-forward on earlier seasons only, 2023–2026 (1).
 - A weekday fit with the status inputs off, for Tuesday–Thursday runs (1).
 - "Teammate out" from the reserve list too, in training and live (1).
