@@ -1,4 +1,4 @@
-# 2028 prospect watch list: plan (filed Dec 21 2026; revisions 1 and 2 the same day, before any scored run)
+# 2028 prospect watch list: plan (filed Dec 21 2026; revisions 1–3 the same day, before any scored run)
 
 Owner (Dec 21): add future prospects (the 2028 class) to the site. That means pulling their names, how likely
 they are to hit, and how likely they are to enter the draft. Owner: "Let's push this one ahead of January. It
@@ -18,7 +18,7 @@ What changed:
 **Revision 2** follows Fable's review 8b (Dec 21). Changes:
 - The class test leaves out the held-back 2026 draft.
 - The class test's bar is set for the number of tests, and one target decides.
-- The bar is judged on player-clean held-out seasons.
+- The bar is judged on buffered held-out seasons (revision 3: neighbouring seasons out whole).
 - Players too young for draft D are out of training and the board.
 - The WR bucket hit rates are split by early declare.
 - The bootstrap runs by snapshot season as well as by cohort.
@@ -26,6 +26,13 @@ What changed:
 - Each look has a pass rule.
 - The recruit join gets a year window.
 - A k = 1 first question comes before any class number.
+
+**Revision 3** follows Fable's review 8c (Dec 21; owner: adopt all of it before any run). Changes:
+- Held-out seasons drop their neighbouring seasons whole, rather than dropping players by outcome.
+- Look 6's rule is turned the right way round.
+- Looks 1–3 get Bonferroni over 12 tests.
+- A player with no recruit row takes the roster class year first.
+- The run prints the grade ties.
 
 This is a lab. It doesn't touch any live model, value, tier, pick price or the Hold card. Nothing reaches the
 page until the lab passes its bar (section 6), Fable has reviewed it, and Gemini has confirmed the display
@@ -42,10 +49,15 @@ page until the lab passes its bar (section 6), Fable has reviewed it, and Gemini
   class hit totals vary more than chance?
   - It's measured on settled classes 2011–2023: the spread of actual hits per class against the spread simulated
     from each player's slot-bucket rate.
-  - If the spread isn't wider than chance (the simulated 90% range covers it), no class number can exist before
-    the draft. The page says so, and the class test below isn't run.
+  - **If there's no extra spread**, class strength is the pick count, so the Round 1–3 count test below is the one
+    that decides. It runs.
+  - **If there's extra spread**, that part of class strength is invisible to the slot route, whose bucket rates are
+    fixed. The count test still runs (it's about picks), and Look 5, the WR cohort breakout count, becomes the
+    candidate for the extra part. It's reported, not shipped, until a later pre-registered test.
+  - **A "no" is weak.** If WR classes truly differ by ±30%, Look 6 sees it about 33% of the time; for RB or TE about
+    19% (Fable 8c). The page reads a "no" as "can't tell", never as "classes are all alike".
 - **Test, filed now:**
-  - **The deciding target:** held-out (player-clean, section 3) D − 2 class totals of expected Round 1–3 picks
+  - **The deciding target:** held-out (buffered, section 3) D − 2 class totals of expected Round 1–3 picks
     against each class's actual count, drafts 2015–2025. That's 11 classes; the 2026 draft is the holdout (section 3).
   - **Reported, not deciding:** expected hits against actual Years 1–3 hits, settled classes 2015–2023 (9 classes).
     Expected hits are expected picks times fixed rates, so this test reuses nearly the same predictor (Fable 8b).
@@ -53,7 +65,7 @@ page until the lab passes its bar (section 6), Fable has reviewed it, and Gemini
     computes the cut by permutation and prints it before scoring. For scale:
     - one test at 11 classes needs about 0.52;
     - Fable's figure for eight tests (positions × both targets) is about 0.74 at 11 classes and 0.80 at 9;
-    - four tests sit between the two.
+    - four tests at 11 classes need about 0.68 (Fable 8c).
   - **WR's class test uses the model's class total.** Look 5 (the cohort breakout count) is reported beside it and
     can't decide the WR class read on its own, so there's still one form per test.
 - **What to expect: it probably fails.** Even on draft day the site's odds barely track class totals (Fable's
@@ -108,10 +120,19 @@ target draft `D = s + 2`, and only data from season `s` and earlier.
 - **Plain leave-one-season-out leaks** (Fable 8b). A held-out season's player often appears in the next season's
   training rows, and that row's label ("drafted a year early", or still in college) gives away the held-out
   outcome.
-- **Every bar in sections 1, 5 and 6 is judged player-clean:** the held-out season's players are dropped from every
-  training fold. That keeps all 11 seasons (drafts 2015–2025) as test points. Walk-forward from the sixth snapshot
-  season (once five are behind it, as in P-04; drafts 2020–2025) is the second read. A look or class read that
-  passes player-clean but goes the wrong way walk-forward doesn't pass.
+- **Dropping only the held-out season's players doesn't work either** (Fable 8c): it deletes rows by outcome. Anyone
+  drafted in the prior season's target year played in the held-out season, so the season before would keep no
+  drafted players at all.
+- **Every bar in sections 1, 5 and 6 is judged on buffered folds:** for held-out snapshot season `s`, seasons
+  `s − 1`, `s + 1` and `s + 2` are left out of training whole.
+  - `s − 1`'s labels reach the `s + 1` draft.
+  - A player's row in `s + 1` or `s + 2` shows he wasn't drafted in those years.
+  - `s − 2`'s labels end at the `s` draft, before the held-out outcomes.
+  - All 11 seasons (drafts 2015–2025) stay test points. Each fold prints its training seasons and their outcome mix
+    (rows per bucket).
+- **Walk-forward** from the sixth snapshot season (once five are behind it, as in P-04; drafts 2020–2025) is the
+  second read. A look or class read that passes on buffered folds but goes the wrong way walk-forward doesn't
+  pass.
 - Every printout stamps its window, its count of seasons, and its players per position (rule 2).
 
 **3a. Parquet.** `cfb_recruits` and `cfb_team_talent` come only as parquet, which this workspace can't read.
@@ -168,7 +189,7 @@ Transfers and JUCO players fall back to name + the same class window at any team
 All fits are L2 logistic or multinomial, **C = 0.3**. That's reused from y2_model.py: NUMBERS.md N22 has no
 comparison on record, so C goes on the rework list for this lab. It's fixed before scoring and not tuned.
 
-**Grading** is player-clean leave-one-season-out, with walk-forward as the second read (section 3). **Bootstrap
+**Grading** is buffered leave-one-season-out, with walk-forward as the second read (section 3). **Bootstrap
 draws run two ways, and each range uses the wider:**
 - by recruit-class cohort, since the timing data has several rows per player;
 - by snapshot season, since how many receivers go early in one draft is a shock shared by the whole season
@@ -194,9 +215,13 @@ WR 54, QB 39, RB 18, TE 12; Rounds 2–3 WR 115, RB 57, TE 55, QB 25 (Fable's co
     season) can't be drafted in D either. He's out of training and off this board; he belongs on the next one.
   - A player three years out at D but not at D − 1 gets 0 for "drafted in D − 1", and the other buckets are
     renormalized.
-  - **No recruit row (about 10% of drafted players):** years since high school is set from his first usage season,
-    as recruit class = first usage season (no redshirt assumed), flagged. The run prints how often that flag
-    disagrees with the roster's class year where both exist.
+  - **No recruit row (about 10% of drafted players):** years since high school comes from the **roster's class year**
+    where a roster row exists (Fr. = 1, So. = 2, Jr. = 3, Sr. = 4, in that season). Otherwise it comes from his
+    first usage season, as recruit class = first usage season, flagged.
+    - Setting a JUCO transfer's class from his first usage season would make a third-year player look like a
+      freshman (Fable 8c).
+    - **Free check:** count the players drafted in D whom the rule calls too young for D. It must be 0. Any that
+      remain are listed and read before scoring.
 - **The COVID year is a rule too:** players enrolled by 2020 got 2020 free. For seasons from 2020 on, their
   college years used = years since high school − 1. This term is zero for every 2026 board player, so no fitted
   era term carries it.
@@ -241,9 +266,13 @@ for the position, from classes 2011–2023 (TE: Rounds 1–3 pooled). The bucket
 - **Recruit rank** is computed from `grade`: there's no rank column in the file (Dec 21). Within each recruit
   class, across all positions, by grade from highest; ties share their average rank. A missing grade means
   unrated.
-- **Pass rule for Looks 1–3:** player-clean held-out multinomial log loss of the draft-slot model with the look, against
-  without it, at each position. A look passes at a position when the 90% range of the improvement (the wider of
-  the two bootstraps) clears zero. Looks are added in order (1, then 2, then 3), each against the model with the
+  - The run prints each class's count of distinct grades and its largest tie. If thousands share one grade, the rank
+    carries little below the top, and the printout says so before Look 1 is scored.
+- **Pass rule for Looks 1–3:** buffered held-out multinomial log loss of the draft-slot model with the look, against
+  without it, at each position. A look passes at a position when the range of the improvement clears zero:
+  - the wider of the two bootstraps;
+  - Bonferroni over 12 tests (3 looks × 4 positions; 12 tests at 5% each would give a 46% chance of at least one
+    false pass, Fable 8c), so 99.6% two-sided. Looks are added in order (1, then 2, then 3), each against the model with the
   earlier passes.
 - **Section 6's bar applies to the final draft-slot model:** the base plus the looks that passed.
 - **Look 4 uses the prospect hit labels**, so it counts on that dataset's cap as well. jan_ideas_lab's eight 2027
@@ -313,7 +342,9 @@ If a position fails, the board leaves it out and says why, rather than showing a
 | 5% family-wise over 4 class tests | Fable review 8b (the multiplicity point) |
 | 97.5% veto range per position | Fable review 8b |
 | the recruit-class window (first usage season − 2 to first usage season) | no source |
-| recruit class = first usage season when there's no recruit row | no source (no redshirt assumed) |
+| no recruit row: roster class year, else first usage season | Fable review 8c; the fallback has no source (no redshirt assumed) |
+| buffered folds (s − 1, s + 1, s + 2 out) | Fable review 8c; the label reach of each neighbour |
+| Bonferroni 12 for Looks 1–3 | Fable review 8c |
 | 3,000 draws and 90% | p04, reused |
 
 ## 9. Where I'd look hardest for my own error
@@ -331,10 +362,10 @@ If a position fails, the board leaves it out and says why, rather than showing a
   the test. Until it runs, the board labels P(hit) as "from draft-slot odds".
 - **The class test has 11 points.** A pass at that size can be luck, even past the family-wise cut. The filed rule
   is one deciding test per position (Round 1–3 count), with no second form tried after a fail, and the result is
-  reported either way. Look 6 can stop it before it starts.
-- **"No recruit row" sets the class from the first usage season.** A redshirt with no recruit row looks a year
-  younger than he is, so he's eligible a year earlier than the rule thinks. The flag and the roster cross-check are
-  the guard.
+  reported either way. Look 6 decides what happens alongside it, not whether it runs.
+- **"No recruit row" and no roster row.** Then the class comes from the first usage season. A redshirt looks a year
+  younger than he is, so he's eligible a year earlier than the rule thinks. The flag and the drafted-too-young
+  check are the guard.
 - **The transfer era sits inside the holdout.** The 2024 snapshot (2026 draft, 32% movers) looks least like
   training (2015–2021 drafts: 1–6% movers). A miss there may be the era, not the model. The rule above still
   vetoes it. The forward test on 2027 is the second read.

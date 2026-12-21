@@ -60,9 +60,11 @@ lower bounds.
 
 - **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
   new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
-  - Block A, fourth-down go rate in field goal range (1);
+  - Block A, fourth-down go rate in field goal range, close games (win probability 20–80%) (1);
   - Block B, red-zone stall share, offense and opponent defense (1);
-  - Block D, component model (attempts by band × make rates) (1).
+  - Block D, component model (attempts by band × make rates); runs whether or not A and B pass (1).
+  - Revision 1 (Fable 8c): W per input estimated in each fold, scrimmage plays only for B, incumbent refit
+    walk-forward.
   - Block C (spread, total, pace) is not run: Fable's Dec 9–10 kicker check already stopped it.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
@@ -107,10 +109,10 @@ lower bounds.
 
 
 ## 2028 prospect watch list (owner, Dec 21; its own dataset, cap 8 for 2027; k = looks)
-Plan: scripts/backtests/prospects_2028/PLAN.md, revision 2 after Fable's reviews 8 and 8b (filed before any run). It
+Plan: scripts/backtests/prospects_2028/PLAN.md, revision 3 after Fable's reviews 8, 8b and 8c (filed before any run). It
 replaces the "underclassman pre-draft odds" note above. The baselines (base rate, production only, stars only)
-aren't looks. Looks 1–3 pass on player-clean held-out log loss (the wider bootstrap range clears zero; walk-forward
-may not go the other way), added in order.
+aren't looks. Looks 1–3 pass on buffered held-out log loss (the wider bootstrap range clears zero, Bonferroni 12;
+walk-forward may not go the other way), added in order.
 - Look 1: recruit log national rank (from grade) + no-file / unrated flags, draft-slot model (1).
 - Look 2: team talent percentile, draft-slot model (1).
 - Look 3: NIL / portal term for 2021+ snapshots, draft-slot model; COVID handled by rule (1).
@@ -118,4 +120,5 @@ may not go the other way), added in order.
   jan_ideas_lab test 5, as is the stars-only hit baseline. It also needs a free slot on the prospect hit-label cap
   (full with jan_ideas_lab's eight), so it runs in 2027 only if 8a or 8b doesn't run.
 - Look 5: WR cohort breakout count, reported beside the WR class test (1).
-- Look 6: do class hit totals vary more than chance once slots are known? Run first (1).
+- Look 6: do class hit totals vary more than chance once slots are known? Run first; it decides what goes beside
+  the count test, not whether it runs (1).

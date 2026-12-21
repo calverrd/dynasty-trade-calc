@@ -1,4 +1,14 @@
-# Kicker "where drives stall" lab (January, shadow): plan filed Dec 21 2026, before any run
+# Kicker "where drives stall" lab (January, shadow): plan filed Dec 21 2026, revision 1 the same day, before any run
+
+**Revision 1** follows Fable's review 8c (Dec 21; owner: adopt all of it before any run). Fable measured the inputs
+on 2021–2025 play-by-play, using no kicker points. Changes:
+- **Shrinkage:** W is estimated per input, not set to 20 for all.
+- **Block A:** close games only, with last season's rate as the prior all year.
+- **Block B:** plays from scrimmage only (kickoffs sit at the 35).
+- **The incumbent** is refit walk-forward too.
+- **Block D** runs either way; the stop rule and "moves either way" are gone, and its week split is decided inside
+  each fold.
+- **Look count** stated.
 
 Owner (Dec 21) passed on a write-up asking for a pre-registered January kicker lab. It asks whether the K projection
 can rank weekly kickers better by modeling where a team's drives stall, as an outside streaming model the owner
@@ -36,6 +46,10 @@ The live K projection (index.html `kProjector`; scripts/proj/kdst_log.py, ported
   run says which.
 - **Parity check:** the lab's copy reproduces kdst_log.py's `ours` K number exactly on 2023–2026 snapshots before
   anything is scored.
+- **Refit walk-forward too (Fable 8c):** the live coefficients were fit on seasons being scored, while the
+  challengers only see earlier seasons. The incumbent's own terms (0.396, 0.155, 0.573, −0.28) are therefore refit
+  walk-forward on the same seasons the challengers use. **That refit incumbent is what every challenger is
+  scored against.** The live-coefficient version is printed beside it.
 
 ## Data and window (rule 5)
 
@@ -75,24 +89,44 @@ The live K projection (index.html `kProjector`; scripts/proj/kdst_log.py, ported
 
 ## Inputs, one form each (shrinkage and lags fixed now)
 
-**Team rate form.** A team's season-to-date rate is shrunk toward the league's season-to-date rate:
+**Team rate form.** A team's season-to-date rate is shrunk toward a prior:
 
-`(team count + W × league rate) / (team opportunities + W)`
+`(team count + W × prior) / (team opportunities + W)`
 
-- In Weeks 1–4 the prior season's team rate stands in for the league rate.
-- **W = 20 opportunities.** It's hand-set, no source, and goes on the rework list with a NUMBERS row.
+- **The prior is last season's team rate, all season** (itself shrunk toward that season's league rate with the same
+  W).
+  - Fable 8c: a team's go rate correlated 0.44 from one season to the next, but 0.04 between halves of the same
+    season, so switching to the league rate after a few weeks throws away the better information.
+  - After a head-coach change (nflverse games `home_coach` / `away_coach`), the prior is the league's last-season
+    rate.
+- **W is estimated for each input from the training seasons**, not set by hand. Fable 8c found the right W
+  differs twentyfold across these inputs (go rate about 28–54, stall shares 255–421, make rates 27–112), and at
+  W = 20 a team's own stall share would get about 80% of the weight by season's end, where the data support
+  16–24%.
+  - **Method:** within each walk-forward fold, W = chance variance ÷ true between-team variance, both from
+    team-season rates on the fold's training seasons (method of moments: observed variance minus the average
+    binomial variance gives the true part).
+  - It uses no kicker points, so it isn't a look. It's printed per input per fold, with its 90% range.
+  - A fold whose true variance estimate is ≤ 0 gets the prior alone (no team weight), flagged.
 - Every input enters as `s × (team rate − league rate)`, the same scaling as the live terms.
 
 **Block A, fourth-down aggressiveness (k = 1):**
 - **The rate:** the share of a team's fourth downs at `ydstogo ≤ 5` and `yardline_100 ≤ 40` where it ran a play
-  (`play_type` run or pass) rather than kicked or punted, excluding the last 2 minutes of each half.
+  (`play_type` run or pass) rather than kicked or punted.
+  - **Close games only:** win probability (`wp`) 20–80% at the snap, excluding the last 2 minutes of each half.
+  - Fable 8c: teams went for it 77% of the time with a win chance under 20%, 48% in close games and 38% when well
+    ahead. The rate follows the scoreboard, and in close games it shows more real team spread.
 - **Why:** going for it on 4th-and-short removes a field goal try.
 - **Era:** go rates rose sharply after 2017. The fitted coefficient and the rate are printed by season, and the
   pass rule (below) requires the result in both 2002–2017 and 2018–2025.
 
 **Block B, red-zone stall (k = 1, two terms):**
-- **Offense:** the share of its drives reaching `yardline_100 ≤ 35` that end in a field goal attempt (made or
-  missed).
+- **Offense:** the share of its drives reaching `yardline_100 ≤ 35` **on a play from scrimmage** (a run, pass,
+  sack, scramble or a penalty on a scrimmage down; never a kickoff, punt or field goal row) that end in a field goal
+  attempt (made or missed).
+  - Fable 8c: 13,557 of 13,784 kickoffs carry `yardline_100` = 35, so counting them makes every drive after a
+    kickoff "reach the 35". With kickoffs in, the share read 24%, not 38%.
+  - The drive-table check below confirms the rebuilt table counts scrimmage plays only.
 - **Opponent defense:** the same share for drives it allows.
 - Added on top of Block A's model if A passed, else on top of the incumbent.
 
@@ -106,24 +140,34 @@ The live K projection (index.html `kProjector`; scripts/proj/kdst_log.py, ported
 - **The structure:** project extra point attempts and field goal attempts in three bands (under 40, 40–49, 50+).
   - Attempts per band come from a walk-forward linear fit on the same inputs as the best model so far (the
     incumbent's, plus A and B where they passed).
-  - Each band gets a make rate: the kicker's season-to-date rate shrunk toward the league band rate, W = 20 tries,
-    the same form.
+  - Each band gets a make rate: the kicker's season-to-date rate shrunk toward his last-season rate (itself shrunk
+    toward the league band rate), with that band's own W estimated in the fold.
   - Points: 1 per extra point; 3, 4 and 5 by band in standard scoring; minus 1 a miss.
   - Dome and wind keep their live treatment.
 - **Week split (inside D, not a separate look):** Weeks 3–5 and Weeks 6+ get separate attempt fits only if the
-  pooled fit's residuals differ by more than 0.25 points a game between the two (hand-set, no source). That check
-  is outcome-free on training seasons only.
-- **Stop rule (from the write-up):** Blocks run in order A, A + B, D. If neither A nor A + B moves the within-week
-  pair order (either way), D doesn't run and the lab ends.
+  pooled fit's residuals differ by more than 0.25 points a game between the two (hand-set, no source). It's decided
+  **inside each walk-forward fold**, on that fold's training seasons only, never once on all seasons (Fable 8c).
+- **D's inputs:** the refit incumbent's inputs plus whichever of A and B passed. If neither passed, D uses the
+  incumbent's inputs only.
+- **Order:** A, then B on top of the model with A if A passed, then D. **D runs either way** (Fable 8c): it tests the
+  kicker and the distance, which A and B don't touch, and its look is already counted. The write-up's stop rule and
+  its "moves either way" wording are dropped.
+- Make rates use the per-input W (above): the under-40 band, 40–49 and 50+ each get their own.
 
 **Looks:** 3 (A, B, D), registered in REGISTER.md under the weekly dataset before scoring. Bonferroni k = 3.
+- These are the weekly dataset's only new looks for January. After the Dec 20 call, January's other weekly work is
+  re-scoring items that already passed, plus the active-odds lab's registered stages.
 
 ## The bar
 
 Scored against the incumbent on all scored rows (2002–2025), with each challenger shifted to the incumbent's mean
 before grading (bias-matched, JANUARY_PROCESS §7). Every result prints raw bias as well.
 
-**Primary (ranking, the write-up's goal): the within-week pair order.** That's the share of same-week kicker pairs
+**Primary (ranking, the write-up's goal): the within-week pair order.**
+- **Why pair order decides (Fable 8c's simulation of one real improvement):** pair order passed 90% of the time over
+  24 seasons against 44% for top-10 points, and 25% vs 8% over the write-up's 4 seasons. That improvement was worth
+  about 0.1 points a game in the top 10, while one week's top-10 gap swings about a point by chance.
+- **Bias matching doesn't change pair order** (a shift keeps the order). It matters only for the guards. That's the share of same-week kicker pairs
 the projection orders right (kdst_log.py's metric).
 - The 90% week-cluster bootstrap range of the difference (3,000 draws, Bonferroni k = 3) must be above 0.
 - The challenger must be better in at least two-thirds of scored seasons (16 of 24), and in at least half of the
@@ -163,7 +207,9 @@ is below 0 by more than its own 90% range.
 
 | Number | Source on record |
 |---|---|
-| W = 20 opportunities | no source: rework list |
+| W per input, estimated in each fold (method of moments) | Fable review 8c; not hand-set, but the method is printed |
+| close games: win probability 20–80% | Fable review 8c |
+| prior = last season's team rate; league rate after a coach change | Fable review 8c |
 | 4th-down cuts: `ydstogo ≤ 5`, `yardline_100 ≤ 40` | the write-up's example cuts |
 | excluding the last 2 minutes of each half | no source |
 | red-zone line `yardline_100 ≤ 35` | the write-up ("inside the 35") |
@@ -178,8 +224,11 @@ is below 0 by more than its own 90% range.
   MAE by 0.001–0.004 points. A pair-order gain will be small, and the bar is set so a small but steady gain can pass
   while noise can't.
 - **Fourth-down rates are about the coach.** Coaches change mid-season and between seasons, so a prior-season rate
-  can describe a coach who's gone. The weeks after a head-coach change are printed separately (from the nflverse
-  games file's coach fields).
+  can describe a coach who's gone. After a change the prior falls back to the league rate (above). The weeks after a
+  change are printed separately.
+- **W estimates are noisy.** Fable's ranges on five seasons were wide (stall share, defense: 203 and up). A W that
+  swings between folds moves every projection, so the per-fold W and its range are printed. A fold with an
+  undefined W is flagged rather than given a hand-set number.
 - **Block B partly double-counts the implied total.** Teams that reach the red zone often have high totals already.
   The coefficient printout shows whether B adds anything past the implied total.
 - **Bias matching can hide a level problem.** A component model that gets the level wrong passes the shifted test.

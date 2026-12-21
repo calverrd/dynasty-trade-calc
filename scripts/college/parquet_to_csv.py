@@ -25,7 +25,15 @@ SDV = "https://github.com/sportsdataverse/sportsdataverse-data/releases/download
 # Seasons: the first files on the release (checked Dec 21 2026; NUMBERS.md N157) through the current season.
 KEY = {"cfb_recruits": ["recruit_id", "player_name", "team_id", "stars", "grade", "position"],
        "cfb_team_talent": ["team_id", "talent_composite", "talent_rank"]}
-DROP = ("hometown", "city", "state_province", "latitude", "longitude", "country")   # not used; not republished
+# location columns, matched as whole underscore-separated name parts (a column that merely contains "city" isn't
+# dropped); not used, not republished. The names dropped are printed.
+DROP = {"hometown", "city", "state", "province", "latitude", "longitude", "country", "lat", "lon", "lng", "zip"}
+# a season fails if every row is empty in one of these (the 2028 lab ranks recruits by grade; Fable review 8c)
+NEED = {"cfb_recruits": ["grade", "recruit_id", "player_name"], "cfb_team_talent": ["talent_composite", "team_id"]}
+
+
+def dropped(cols):
+    return [c for c in cols if set(c.lower().split("_")) & DROP]
 KINDS = {
     "cfb_recruits": range(2008, 2027),
     "cfb_team_talent": range(2004, 2027),
@@ -44,10 +52,16 @@ def convert(root, kind, years, get):
     for y in years:
         try:
             d = pd.read_parquet(io.BytesIO(get(kind, y)))
-            d = d[[c for c in d.columns if not any(k in c.lower() for k in DROP)]]
+            gone = dropped(d.columns)
+            if gone:
+                print(f"{kind} {y}: dropped {gone}")
+            d = d.drop(columns=gone)
             d["_file"] = y
             if not len(d):
                 raise ValueError("zero rows")
+            empty = [c for c in NEED.get(kind, []) if c not in d.columns or d[c].notna().sum() == 0]
+            if empty:
+                raise ValueError(f"all empty: {empty}")
             frames.append(d)
             report.append(dict(season=y, rows=len(d), ok=True))
         except Exception as e:
@@ -77,21 +91,30 @@ def selftest():
         if y == 2010:
             raise OSError("404 (injected)")
         rows = [] if y == 2012 else [y, y]   # 2012: an empty season (injected)
+        cols = {"season": rows, "player_name": ["a", "b"][:len(rows)],
+                "grade": ([None, None] if y == 2013 else [90.1, 80.2])[:len(rows)],   # 2013: grade all empty (injected)
+                # a decimal column with a gap, as the real team_id: written "333.0" without convert_dtypes
+                "team_id": [333.0, None][:len(rows)],
+                "hometown_city": ["x", "y"][:len(rows)], "velocity": [1.0, 2.0][:len(rows)]}   # velocity: not a location
         b = io.BytesIO()
-        pd.DataFrame({"season": rows, "player_name": ["a", "b"][:len(rows)], "grade": [90.1, 80.2][:len(rows)],
-                      "team_id": pd.array([333, None][:len(rows)], dtype="Int64"),
-                      "hometown_city": ["x", "y"][:len(rows)]}).to_parquet(b)
+        pd.DataFrame(cols).to_parquet(b)
         return b.getvalue()
 
-    ok = convert(root, "fake", range(2008, 2013), fake)
+    NEED["fake"] = ["grade"]
+    ok = convert(root, "fake", range(2008, 2014), fake)
     f = os.path.join(root, "data", "college", "fake.csv.gz")
     d = pd.read_csv(f, dtype=str)
-    assert not ok, "an injected missing or empty season must fail the run"
+    assert not ok, "an injected missing, empty or all-empty-grade season must fail the run"
     assert sorted(d._file.unique()) == ["2008", "2009", "2011"], d._file.unique()
-    assert len(d) == 6 and set(d.columns) >= {"season", "player_name", "grade", "_file", "team_id"}
+    assert len(d) == 6 and set(d.columns) >= {"season", "player_name", "grade", "_file", "team_id", "velocity"}, d.columns
     assert "333" in set(d.team_id.dropna()) and not any("." in v for v in d.team_id.dropna()), d.team_id.tolist()
     assert not any("hometown" in c for c in d.columns), d.columns
-    print("selftest ok: 3 seasons converted; the 404 and the empty season reported; ids whole; hometown dropped")
+    # the fix is what makes the id whole: without convert_dtypes the same column is written with a decimal
+    raw = pd.DataFrame({"team_id": [333.0, None]}).to_csv(index=False)
+    assert "333.0" in raw, raw
+    assert dropped(["hometown_city", "velocity", "ethnicity", "state"]) == ["hometown_city", "state"]
+    print("selftest ok: 3 seasons converted; the 404, the empty season and the all-empty grade reported; "
+          "a decimal id with a gap written whole; location columns dropped by name part")
 
 
 if __name__ == "__main__":

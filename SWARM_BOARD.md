@@ -1004,3 +1004,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   uses audit rows only when aligned; "about" only past 100.
 - swarm: scripts/backtests/k_drive_stall/PLAN.md (new; kicker lab, January, shadow; no run), REGISTER.md (weekly: 3
   looks), JANUARY_PROCESS.md §11 line.
+
+## Dec 21: Fable's review 8c (owner: adopt all of it before any run)
+- swarm: prospects_2028/PLAN.md revision 3 (buffered folds, Look 6 turned round, Bonferroni 12 for Looks 1–3, roster
+  class year first, grade-tie printout); k_drive_stall/PLAN.md revision 1 (W per input, close-game go rate,
+  last-season prior, scrimmage plays only, refit incumbent, D either way, week split per fold); REGISTER.md;
+  scripts/college/parquet_to_csv.py (a decimal gap id that fails without the fix, dropped names printed and matched
+  by name part, an all-empty grade fails the season). No scored run.
