@@ -1017,3 +1017,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   Looks 1–3 judged across positions, 3 tests, 96.7%, 20,000 draws; older of two class-year readings);
   k_drive_stall/PLAN.md revision 2 (career-pooled make rates, spread around each season's league rate, gap shrunk not
   level, Block B any row with a down, bar text fixed); REGISTER.md. Converter: gzip mtime 0 (41e9d9f). No scored run.
+
+## Dec 21: 2028 lab outcome-free checks (no model, no outcome scored)
+- swarm: scripts/backtests/prospects_2028/checks.py + out/ (checks_out.txt, draft_links.csv, college_crosswalk.csv,
+  age_screen.csv). Answer key 617 of 623 (99.0%, 0 wrong players, 6 nicknames); 5 of 495 Round 1–3 picks unmatched
+  (Cam Newton, John Brown, Will Fuller, Adam Shaheen, Trey Lance); age screen 7.5% outside 17.5–19.6; drafted-too-young
+  25 on the recruit-class reading (mostly JUCO transfers whose only recruit row is their JUCO class); 91 of 191 on
+  the first-usage reading. The roster join isn't built.
