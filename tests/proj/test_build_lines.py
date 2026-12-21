@@ -1,5 +1,5 @@
 """build_lines.py keeps a posted line when the source goes blank (Dec 21 2026). Usage: python3 tests/proj/test_build_lines.py [repo root]"""
-import json, os, subprocess, sys, tempfile
+import json, os, shutil, subprocess, sys, tempfile
 import pandas as pd
 
 ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
@@ -32,7 +32,14 @@ with tempfile.TemporaryDirectory() as d:
     run(d, [G(16, "PHI", "HOU"), G(16, "SEA", "LA", 3, 41)]); j = json.load(open(os.path.join(d, "lines.json")))
     ok("blank again: the first date stays; a line that is back leaves the list", j["kept"] == {"16|PHI|HOU": "2026-12-20T17:33Z"}, j["kept"])
     # build_proj.py's side: the schedule itself is filled from the file
-    sys.path.insert(0, os.path.join(ROOT, "scripts/proj")); sys.argv = ["build_proj.py", d, os.path.join(d, "proj.json")]; from build_proj import fill_games
+    sys.path.insert(0, os.path.join(ROOT, "scripts/proj")); sys.argv = ["build_proj.py", d, os.path.join(d, "proj.json")]; from build_proj import fill_games, log_lines
+    # the line log: an old log without the column is upgraded, a filled line is marked, and it still reads as one table
+    lg = os.path.join(d, "lines-log.csv"); shutil.copy(os.path.join(ROOT, "data/lines-log.csv"), lg); o = pd.read_csv(lg); o7 = o[[c for c in o.columns if c != "kept"]]; o7.to_csv(lg, index=False)
+    sn = pd.DataFrame([dict(run="r1", season=2026, week=16, home_team="PHI", away_team="HOU", spread_line=-8.5, total_line=39.5), dict(run="r1", season=2026, week=16, home_team="SEA", away_team="LA", spread_line=1.0, total_line=40.0)])
+    log_lines(lg, sn, ["16|PHI|HOU"]); log_lines(lg, sn.assign(run="r2"), []); n = pd.read_csv(lg)
+    ok("line log: old rows unchanged and marked 0", n[o7.columns][:len(o7)].equals(o7) and (n.kept[:len(o7)] == 0).all())
+    ok("line log: only the filled line is marked", n.kept[len(o7):].tolist() == [1, 0, 0, 0], n.tail(4).to_dict("list"))
+    log_lines(os.path.join(d, "new.csv"), sn, ["16|PHI|HOU"]); ok("line log: a new file starts with the column", pd.read_csv(os.path.join(d, "new.csv")).kept.tolist() == [1, 0])
     q = pd.DataFrame([dict(season=2026, week=16, home_team="PHI", away_team="HOU", spread_line=None, total_line=None, home_score=None), dict(season=2026, week=16, home_team="SEA", away_team="LA", spread_line=1.0, total_line=40.0, home_score=None),
                       dict(season=2026, week=15, home_team="PHI", away_team="NYG", spread_line=None, total_line=None, home_score=20.0), dict(season=2025, week=16, home_team="PHI", away_team="HOU", spread_line=None, total_line=None, home_score=None)]).astype({"spread_line": float, "total_line": float})
     s = fill_games(q, os.path.join(d, "lines.json"), 2026)

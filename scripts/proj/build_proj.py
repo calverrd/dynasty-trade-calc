@@ -152,6 +152,21 @@ def offseason_skip(g_cur):
             and not os.environ.get("PROJ_OFFSEASON"))
 
 
+def log_lines(log, snap, kept):
+    """Append this run's lines to lines-log.csv. kept = 1: fill_games used the last posted line, so it isn't a fresh one (Dec 21 2026,
+    Fable). A log from before the column gets it first, as 0 (nothing was ever filled then), so every row has the same fields."""
+    if os.path.exists(log):
+        with open(log) as f:
+            old = f.read().splitlines()
+        if old and "kept" not in old[0].split(","):
+            tmp = log + ".tmp"
+            with open(tmp, "w") as f:
+                f.write("\n".join([old[0] + ",kept"] + [r + ",0" for r in old[1:] if r]) + "\n")
+            os.replace(tmp, log)
+    snap = snap.assign(kept=[int(f"{int(r.week)}|{r.home_team}|{r.away_team}" in kept) for r in snap.itertuples()])
+    snap.to_csv(log, mode="a", header=not os.path.exists(log), index=False)
+
+
 def fill_games(games, path, season):
     """(Dec 21 2026, Fable) Fills blank lines of this season's unplayed games, in place, from the last posted ones in data/lines.json (the
     twin of keep_posted in build_lines.py; kept here because labs and the leak test run copies of this file on their own). The whole old
@@ -517,7 +532,7 @@ def main():
     log = os.path.join(os.path.dirname(OUT), "lines-log.csv")
     snap = todo[["season", "week", "home_team", "away_team", "spread_line", "total_line"]].copy()
     snap.insert(0, "run", doc["built"])
-    snap.to_csv(log, mode="a", header=not os.path.exists(log), index=False)
+    log_lines(log, snap, kept)
     print(f"Wrote {OUT}: {len(P)} players, {cur} week {wk}")
     snapshot(doc, todo, sl_feed)
 
