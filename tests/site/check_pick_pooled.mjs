@@ -6,8 +6,16 @@
 //   C. a pooled row's tooltip gives each group's own rate and count from the audit rows
 //   D. failure injection: with the audit rows gone, pooled rows still say "pooled" (no count) and nothing breaks
 //   E. 1QB (no pooled pair in today's file): no row says "pooled"
-//   F. at 390 px the pooled label wraps inside its row (no sideways scroll in the grid)
-// Negative control: origin/main c2e9e81 shows two equal rows with no tag, so A, C, D fail there (run Dec 21: 6 fails, incl. F's old page-width form).
+//   F. at 390 px the pooled label wraps inside its row (no sideways scroll in the grid). A guard only: it passes on
+//      c2e9e81 too, and this harness has no Tailwind build, so the real phone layout isn't measured here.
+//   G. the file itself: every row whose shown numbers differ from its raw audit group (it was pooled) sits in a run
+//      sharing all three numbers, the only case the page tags. build_pick_odds.py pools Hit and Starter-or-better
+//      separately, so a rebuild could pool only one. Checked on made-up files both ways; equal rounded numbers that
+//      weren't pooled (1QB picks 9-12 and 13-18, 39% bust each) don't fire it. January: the build writes which rows
+//      it pooled.
+//   H. 1QB: the 9-12 / 13-18 pair isn't tagged (equal bust % by chance, not pooled)
+// E uses the same equal-rows rule as the page, so it can't catch that rule being wrong; G is the independent check.
+// Negative control: origin/main c2e9e81 shows two equal rows with no tag, so A, C, D fail there (5 fails on c2e9e81 with this file, Dec 21).
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_pick_pooled.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -51,8 +59,19 @@ async function open(sf, width) {
 const rows = ev => ev(`(renderPickOddsGraph(), [...document.querySelectorAll('#pickOddsGrid > div')].map(d => { const s = d.querySelector('span[title]'); return { t: d.querySelector('.text-\\\\[11px\\\\]').textContent, tip: s ? s.title : '' }; }))`);
 
 // the runs of equal rows in the file itself (the expectation, not the page's code)
+// G's rule: a row whose shown numbers differ from its raw group was pooled; it must sit in a run of rows that share all
+// three numbers (the only case the page tags). Equal rounded numbers alone aren't pooling.
+const partial = (T, RAW) => { const bad = []; for (let i = 0; i < Math.min(7, T.length); i++) {
+  const moved = T[i][2] !== RAW[i].hit || Math.abs(T[i][2] + T[i][3] - RAW[i].hit - RAW[i].starter) > 1;   // raw starter rounds apart from hit
+  const inRun = [i - 1, i + 1].some(j => T[j] && j < 7 && T[j][2] === T[i][2] && T[j][3] === T[i][3] && T[j][4] === T[i][4]);
+  if (moved && !inRun) bad.push(i); } return bad; };
 const runs = T => { const out = []; T.slice(0, 7).forEach((r, i) => { const p = out[out.length - 1]; if (p && T[p.z][2] === r[2] && T[p.z][3] === r[3] && T[p.z][4] === r[4]) p.z = i; else out.push({ a: i, z: i }); }); return out.filter(x => x.z > x.a); };
 
+for (const [k, T, R] of [['sf', DATA.sf, DATA.audit.sfRaw], ['oneQb', DATA.oneQb, DATA.audit.oneQbRaw]]) ok(`G. ${k}: every pooled row is in a run the page tags`, partial(T, R).length === 0, JSON.stringify(partial(T, R)));
+{ const T = [[1, 4, 83, 6, 11], [5, 8, 54, 14, 32], [9, 12, 54, 20, 26]], R = [{ hit: 83, starter: 6 }, { hit: 53, starter: 14 }, { hit: 56, starter: 20 }];
+  ok('G. fires on a made-up hit-only pool (5-8 and 9-12 share 54% hit, not starter)', partial(T, R).join() === '1,2', JSON.stringify(partial(T, R))); }
+{ const T = [[9, 12, 47, 14, 39], [13, 18, 41, 20, 39]], R = [{ hit: 47, starter: 14 }, { hit: 41, starter: 20 }];
+  ok('G. quiet on equal rounded numbers that weren\'t pooled (1QB 39% bust twice)', partial(T, R).length === 0); }
 {
   const { ctx, page, ev, errs, ready } = await open(true, 1280);
   ok('superflex page loaded with the pick-odds file', ready, errs.join(' | '));
@@ -77,6 +96,7 @@ const runs = T => { const out = []; T.slice(0, 7).forEach((r, i) => { const p = 
   ok('1QB page loaded', ready, errs.join(' | '));
   const R = await rows(ev);
   const RU = runs(DATA.oneQb);
+  ok('H. 1QB: no row tagged pooled (no row differs from its raw group)', R.every(r => !/pooled/.test(r.t)), JSON.stringify(R));
   ok(`E. 1QB: pooled tags only on equal rows (${RU.length} runs in the file)`, R.filter(r => /pooled/.test(r.t)).length === RU.reduce((t, x) => t + x.z - x.a + 1, 0), JSON.stringify(R));
   await ctx.close();
 }

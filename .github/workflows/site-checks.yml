@@ -106,6 +106,14 @@ jobs:
           OFFLINE: "1"
         run: node tests/site/check_calc_picks.mjs .
 
+      # the Value chart's pick-odds table (Dec 21, Fable review 8): pooled rows say they're pooled, with each group's own
+      # rate in the tooltip, and every row the build pooled sits in a run the page tags (a hit-only pool would fail)
+      - name: Pick-odds pooled rows
+        if: always()
+        env:
+          OFFLINE: "1"
+        run: node tests/site/check_pick_pooled.mjs .
+
       # Profile Buckets with only the new models (Dec 14, the owner retired the legacy profile buckets): no legacy / bucket
       # words on any view, no legacy bucket name in anything the site serves, search / card / Compare on the model rows
       - name: Profile Buckets, new models only

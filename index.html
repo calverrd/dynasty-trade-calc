@@ -1610,17 +1610,25 @@
       const seg = (cls, v) => `<div class="${cls} flex items-center justify-center" style="width:${v}%">${v >= 10 ? v + '%' : ''}</div>`;
       // (Dec 21, Fable review 8) build_pick_odds.py pools a later group that beats an earlier one, so pooled rows show
       // the same numbers. Say so on the row (the group's full range and player count) so two equal rows don't read as
-      // a bug; the tooltip has each group's own rate from the file's audit rows.
+      // a bug; the tooltip has each group's own rate from the file's audit rows. The file stores rounded percents, not
+      // counts, so a count that isn't within 0.25 of whole says "about" (a 108-player group could be off by one).
       const RAW = (PICK_ODDS_META && PICK_ODDS_META.audit && PICK_ODDS_META.audit[one ? 'oneQbRaw' : 'sfRaw']) || null;
       const same = (a, c) => a && c && a[2] === c[2] && a[3] === c[3] && a[4] === c[4];
-      const runOf = i => { let a = i, z = i; while (a > 0 && same(T0[a - 1], T0[i])) a--; while (z < PICK_ODDS_LABELS.length - 1 && same(T0[z + 1], T0[i])) z++; return [a, z]; };
+      // with the audit rows, a run counts as pooled only if a row in it differs from its own raw group (two groups can
+      // round to the same numbers by chance: 1QB picks 9-12 and 13-18 are both 39% bust, unpooled)
+      // hit is rounded the same way in both; Starter or better is off by up to 1 in the raw rows (hit and starter rounded
+      // apart), so it counts as moved only past 1 point
+      const moved = r => RAW && RAW[r] ? (T0[r][2] !== RAW[r].hit || Math.abs(T0[r][2] + T0[r][3] - RAW[r].hit - RAW[r].starter) > 1) : true;
+      const runOf = i => { let a = i, z = i; while (a > 0 && same(T0[a - 1], T0[i])) a--; while (z < PICK_ODDS_LABELS.length - 1 && same(T0[z + 1], T0[i])) z++;
+        for (let r = a; r <= z; r++) if (moved(r)) return [a, z];
+        return [i, i]; };
       grid.innerHTML = PICK_ODDS_LABELS.map((lab, i) => { const [lo, hi, e, st0, b] = T0[i];
         const [a, z] = runOf(i);
         let rng = `rookie picks ${lo}–${hi}`, tip = '';
         if (z > a) {
           const n = RAW ? RAW.slice(a, z + 1).reduce((t, r) => t + (r.n || 0), 0) : 0;
           rng += ` · pooled ${T0[a][0]}–${T0[z][1]}${n ? `, ${n} players` : ''}`;
-          tip = RAW ? RAW.slice(a, z + 1).map(r => `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${Math.round(r.hit * r.n / 100)} of ${r.n})`).join('; ') + `. A later group can't be shown beating an earlier one, so these rows share the pooled ${e}%${n ? ` of ${n}` : ''}.` : 'Pooled with the row beside it: a later group can\'t be shown beating an earlier one.';
+          tip = RAW ? RAW.slice(a, z + 1).map(r => { const k = r.hit * r.n / 100; return `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${Math.abs(k - Math.round(k)) > 0.25 ? 'about ' : ''}${Math.round(k)} of ${r.n})`; }).join('; ') + `. A later group can't be shown beating an earlier one, so these rows share the pooled ${e}%${n ? ` of ${n}` : ''}.` : 'Pooled with the row beside it: a later group can\'t be shown beating an earlier one.';
         }
         return `<div><div class="flex justify-between text-xs mb-1"><span${tip ? ` title="${esc(tip)}"` : ''}><strong>${lab}</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${rng}</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">${e}% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold">${seg('bg-emerald-600 text-white', e)}${seg('bg-amber-400 text-amber-950', st0)}${seg('bg-rose-500 text-white', b)}</div></div>`; }).join('');
       if (desc) {
