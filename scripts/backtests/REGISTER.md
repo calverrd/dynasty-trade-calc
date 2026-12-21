@@ -109,10 +109,11 @@ lower bounds.
 
 
 ## 2028 prospect watch list (owner, Dec 21; its own dataset, cap 8 for 2027; k = looks)
-Plan: scripts/backtests/prospects_2028/PLAN.md, revision 3 after Fable's reviews 8, 8b and 8c (filed before any run). It
+Plan: scripts/backtests/prospects_2028/PLAN.md, revision 4 after Fable's reviews 8, 8b, 8c and 8d (filed before any run). It
 replaces the "underclassman pre-draft odds" note above. The baselines (base rate, production only, stars only)
-aren't looks. Looks 1–3 pass on buffered held-out log loss (the wider bootstrap range clears zero, Bonferroni 12;
-walk-forward may not go the other way), added in order.
+aren't looks. Looks 1–3 are each judged once across the four positions (owner, Dec 21): buffered held-out log loss, the wider
+bootstrap range at 96.7% (Bonferroni 3, 20,000 draws) clears zero, walk-forward may not go the other way; added in
+order.
 - Look 1: recruit log national rank (from grade) + no-file / unrated flags, draft-slot model (1).
 - Look 2: team talent percentile, draft-slot model (1).
 - Look 3: NIL / portal term for 2021+ snapshots, draft-slot model; COVID handled by rule (1).

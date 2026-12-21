@@ -1,4 +1,4 @@
-# Kicker "where drives stall" lab (January, shadow): plan filed Dec 21 2026, revision 1 the same day, before any run
+# Kicker "where drives stall" lab (January, shadow): plan filed Dec 21 2026, revisions 1 and 2 the same day, before any run
 
 **Revision 1** follows Fable's review 8c (Dec 21; owner: adopt all of it before any run). Fable measured the inputs
 on 2021–2025 play-by-play, using no kicker points. Changes:
@@ -9,6 +9,13 @@ on 2021–2025 play-by-play, using no kicker points. Changes:
 - **Block D** runs either way; the stop rule and "moves either way" are gone, and its week split is decided inside
   each fold.
 - **Look count** stated.
+
+**Revision 2** follows Fable's review 8d (Dec 21). Changes:
+- Make rates pool each kicker's career to date.
+- Spread is measured around each season's league rate.
+- The gap from the league rate is shrunk, not the level.
+- Block B counts any row with a down.
+- The pair-order definition is back in its place.
 
 Owner (Dec 21) passed on a write-up asking for a pre-registered January kicker lab. It asks whether the K projection
 can rank weekly kickers better by modeling where a team's drives stall, as an outside streaming model the owner
@@ -89,16 +96,18 @@ The live K projection (index.html `kProjector`; scripts/proj/kdst_log.py, ported
 
 ## Inputs, one form each (shrinkage and lags fixed now)
 
-**Team rate form.** A team's season-to-date rate is shrunk toward a prior:
+**Team rate form.** What's shrunk is a team's **gap** from this season's league rate, not its level (Fable 8d).
+Shrinking the level toward last season's rate would drag every team below a rising league rate (go rates and long
+makes rise year over year):
 
-`(team count + W × prior) / (team opportunities + W)`
+`gap = (team count − team opportunities × league rate + W × prior gap) / (team opportunities + W)`, and the input is
+`league rate + gap`.
 
-- **The prior is last season's team rate, all season** (itself shrunk toward that season's league rate with the same
-  W).
+- The league rate is season-to-date (last season's in Weeks 1–2).
+- **The prior gap is last season's team gap, all season** (itself shrunk toward 0 with the same W).
   - Fable 8c: a team's go rate correlated 0.44 from one season to the next, but 0.04 between halves of the same
     season, so switching to the league rate after a few weeks throws away the better information.
-  - After a head-coach change (nflverse games `home_coach` / `away_coach`), the prior is the league's last-season
-    rate.
+  - After a head-coach change (nflverse games `home_coach` / `away_coach`), the prior gap is 0 (the league rate).
 - **W is estimated for each input from the training seasons**, not set by hand. Fable 8c found the right W
   differs twentyfold across these inputs (go rate about 28–54, stall shares 255–421, make rates 27–112), and at
   W = 20 a team's own stall share would get about 80% of the weight by season's end, where the data support
@@ -106,6 +115,10 @@ The live K projection (index.html `kProjector`; scripts/proj/kdst_log.py, ported
   - **Method:** within each walk-forward fold, W = chance variance ÷ true between-team variance, both from
     team-season rates on the fold's training seasons (method of moments: observed variance minus the average
     binomial variance gives the true part).
+  - **Spread is measured around each season's league rate** (Fable 8d). Otherwise the year-over-year rise counts as
+    team spread and W comes out too small.
+  - **Unit by input:** team rates (go rate, stall shares) by team-season, usable from three training seasons on
+    (Fable 8d: 1–4% of folds find no spread at three seasons). Make rates by kicker career to date (below).
   - It uses no kicker points, so it isn't a look. It's printed per input per fold, with its 90% range.
   - A fold whose true variance estimate is ≤ 0 gets the prior alone (no team weight), flagged.
 - Every input enters as `s × (team rate − league rate)`, the same scaling as the live terms.
@@ -121,9 +134,12 @@ The live K projection (index.html `kProjector`; scripts/proj/kdst_log.py, ported
   pass rule (below) requires the result in both 2002–2017 and 2018–2025.
 
 **Block B, red-zone stall (k = 1, two terms):**
-- **Offense:** the share of its drives reaching `yardline_100 ≤ 35` **on a play from scrimmage** (a run, pass,
-  sack, scramble or a penalty on a scrimmage down; never a kickoff, punt or field goal row) that end in a field goal
-  attempt (made or missed).
+- **Offense:** the share of its drives reaching `yardline_100 ≤ 35` **on any row with a down** (`down` not empty),
+  that end in a field goal attempt (made or missed).
+  - That keeps a drive whose first snap inside the 35 is the field goal try, the stalls that matter most, and it's
+    how Fable measured the 38%.
+  - It still excludes kickoffs, which have no down (Fable 8d; revision 1's "never a field goal row" wording dropped
+    those drives).
   - Fable 8c: 13,557 of 13,784 kickoffs carry `yardline_100` = 35, so counting them makes every drive after a
     kickoff "reach the 35". With kickoffs in, the share read 24%, not 38%.
   - The drive-table check below confirms the rebuilt table counts scrimmage plays only.
@@ -140,8 +156,12 @@ The live K projection (index.html `kProjector`; scripts/proj/kdst_log.py, ported
 - **The structure:** project extra point attempts and field goal attempts in three bands (under 40, 40–49, 50+).
   - Attempts per band come from a walk-forward linear fit on the same inputs as the best model so far (the
     incumbent's, plus A and B where they passed).
-  - Each band gets a make rate: the kicker's season-to-date rate shrunk toward his last-season rate (itself shrunk
-    toward the league band rate), with that band's own W estimated in the fold.
+  - Each band gets a make rate. **The kicker's career to date pools every season** (all his tries before the game),
+    and its gap from the league band rate is shrunk with that band's own W.
+  - W is estimated in the fold from kicker careers, not kicker-seasons. Fable 8d: with about 6 tries a season at 50+
+    yards, by-season estimates flip between "prior alone" and a small W in early folds, while careers pooled give a
+    W of 21–46 with no fold finding zero spread. Kickers keep their jobs for years.
+  - A kicker with no tries in a band gets the league band rate.
   - Points: 1 per extra point; 3, 4 and 5 by band in standard scoring; minus 1 a miss.
   - Dome and wind keep their live treatment.
 - **Week split (inside D, not a separate look):** Weeks 3–5 and Weeks 6+ get separate attempt fits only if the
@@ -167,8 +187,8 @@ before grading (bias-matched, JANUARY_PROCESS §7). Every result prints raw bias
 - **Why pair order decides (Fable 8c's simulation of one real improvement):** pair order passed 90% of the time over
   24 seasons against 44% for top-10 points, and 25% vs 8% over the write-up's 4 seasons. That improvement was worth
   about 0.1 points a game in the top 10, while one week's top-10 gap swings about a point by chance.
-- **Bias matching doesn't change pair order** (a shift keeps the order). It matters only for the guards. That's the share of same-week kicker pairs
-the projection orders right (kdst_log.py's metric).
+- **The metric:** the share of same-week kicker pairs the projection orders right (kdst_log.py's metric).
+- **Bias matching doesn't change pair order** (a shift keeps the order). It matters only for the guards.
 - The 90% week-cluster bootstrap range of the difference (3,000 draws, Bonferroni k = 3) must be above 0.
 - The challenger must be better in at least two-thirds of scored seasons (16 of 24), and in at least half of the
   seasons in each era (2002–2017 and 2018–2025).
@@ -209,7 +229,9 @@ is below 0 by more than its own 90% range.
 |---|---|
 | W per input, estimated in each fold (method of moments) | Fable review 8c; not hand-set, but the method is printed |
 | close games: win probability 20–80% | Fable review 8c |
-| prior = last season's team rate; league rate after a coach change | Fable review 8c |
+| prior = last season's team gap from the league rate; 0 after a coach change | Fable reviews 8c and 8d |
+| make rates by kicker career to date | Fable review 8d |
+| team rates usable from three training seasons | Fable review 8d |
 | 4th-down cuts: `ydstogo ≤ 5`, `yardline_100 ≤ 40` | the write-up's example cuts |
 | excluding the last 2 minutes of each half | no source |
 | red-zone line `yardline_100 ≤ 35` | the write-up ("inside the 35") |

@@ -1,4 +1,4 @@
-# 2028 prospect watch list: plan (filed Dec 21 2026; revisions 1–3 the same day, before any scored run)
+# 2028 prospect watch list: plan (filed Dec 21 2026; revisions 1–4 the same day, before any scored run)
 
 Owner (Dec 21): add future prospects (the 2028 class) to the site. That means pulling their names, how likely
 they are to hit, and how likely they are to enter the draft. Owner: "Let's push this one ahead of January. It
@@ -33,6 +33,13 @@ What changed:
 - Looks 1–3 get Bonferroni over 12 tests.
 - A player with no recruit row takes the roster class year first.
 - The run prints the grade ties.
+
+**Revision 4** follows Fable's review 8d (Dec 21). Changes:
+- The `s + 2` buffer is removed.
+- The walk-forward read trains through `s − 2` only.
+- **The owner's decision (Dec 21):** Looks 1–3 are judged across the four positions together, 3 tests at a 96.7%
+  range, with 20,000 draws.
+- The class year takes the older of the roster and first-usage readings.
 
 This is a lab. It doesn't touch any live model, value, tier, pick price or the Hold card. Nothing reaches the
 page until the lab passes its bar (section 6), Fable has reviewed it, and Gemini has confirmed the display
@@ -124,14 +131,20 @@ target draft `D = s + 2`, and only data from season `s` and earlier.
   drafted in the prior season's target year played in the held-out season, so the season before would keep no
   drafted players at all.
 - **Every bar in sections 1, 5 and 6 is judged on buffered folds:** for held-out snapshot season `s`, seasons
-  `s − 1`, `s + 1` and `s + 2` are left out of training whole.
+  `s − 1` and `s + 1` are left out of training whole.
   - `s − 1`'s labels reach the `s + 1` draft.
-  - A player's row in `s + 1` or `s + 2` shows he wasn't drafted in those years.
+  - A player's row in `s + 1` shows he wasn't drafted in the `s + 1` draft.
   - `s − 2`'s labels end at the `s` draft, before the held-out outcomes.
+  - `s + 2`'s labels are the `s + 3` and `s + 4` drafts, which share no draft with the held-out labels, and the model
+    sees a row's inputs and label, not who the player is. Revision 3 left it out too; Fable 8d: over-cautious, at
+    about 10% of the training data.
   - All 11 seasons (drafts 2015–2025) stay test points. Each fold prints its training seasons and their outcome mix
     (rows per bucket).
-- **Walk-forward** from the sixth snapshot season (once five are behind it, as in P-04; drafts 2020–2025) is the
-  second read. A look or class read that passes on buffered folds but goes the wrong way walk-forward doesn't
+- **Walk-forward** is the second read. It trains **through `s − 2` only**: when the board for season `s` is made,
+  season `s − 1`'s labels need the `s + 1` draft, which hasn't happened (Fable 8d). That's how the real board works:
+  the 2028 board (the 2026 snapshot) learns from snapshots through 2024.
+  - With five seasons behind it, the first walk-forward test is the 2019 snapshot, leaving five test drafts
+    (2021–2025). A look or class read that passes on buffered folds but goes the wrong way walk-forward doesn't
   pass.
 - Every printout stamps its window, its count of seasons, and its players per position (rule 2).
 
@@ -215,11 +228,12 @@ WR 54, QB 39, RB 18, TE 12; Rounds 2–3 WR 115, RB 57, TE 55, QB 25 (Fable's co
     season) can't be drafted in D either. He's out of training and off this board; he belongs on the next one.
   - A player three years out at D but not at D − 1 gets 0 for "drafted in D − 1", and the other buckets are
     renormalized.
-  - **No recruit row (about 10% of drafted players):** years since high school comes from the **roster's class year**
-    where a roster row exists (Fr. = 1, So. = 2, Jr. = 3, Sr. = 4, in that season). Otherwise it comes from his
-    first usage season, as recruit class = first usage season, flagged.
-    - Setting a JUCO transfer's class from his first usage season would make a third-year player look like a
-      freshman (Fable 8c).
+  - **No recruit row (about 10% of drafted players):** years since high school is **the older of two readings**,
+    flagged:
+    - the roster's class year where a roster row exists (Fr. = 1, So. = 2, Jr. = 3, Sr. = 4, in that season);
+    - his first usage season, as recruit class = first usage season.
+    - Both err young. The roster lists a redshirt sophomore as "So." though he's three years out (Fable 8d). The
+      first usage season makes a JUCO transfer's third year look like a freshman's (Fable 8c).
     - **Free check:** count the players drafted in D whom the rule calls too young for D. It must be 0. Any that
       remain are listed and read before scoring.
 - **The COVID year is a rule too:** players enrolled by 2020 got 2020 free. For seasons from 2020 on, their
@@ -268,12 +282,16 @@ for the position, from classes 2011–2023 (TE: Rounds 1–3 pooled). The bucket
   unrated.
   - The run prints each class's count of distinct grades and its largest tie. If thousands share one grade, the rank
     carries little below the top, and the printout says so before Look 1 is scored.
-- **Pass rule for Looks 1–3:** buffered held-out multinomial log loss of the draft-slot model with the look, against
-  without it, at each position. A look passes at a position when the range of the improvement clears zero:
-  - the wider of the two bootstraps;
-  - Bonferroni over 12 tests (3 looks × 4 positions; 12 tests at 5% each would give a 46% chance of at least one
-    false pass, Fable 8c), so 99.6% two-sided. Looks are added in order (1, then 2, then 3), each against the model with the
-  earlier passes.
+- **Pass rule for Looks 1–3 (the owner's choice, Dec 21):** each look is judged **once across the four positions
+  together**, on the buffered held-out multinomial log loss of the draft-slot model with the look against without
+  it, summed over positions.
+  - **The range:** the wider of the two bootstraps, Bonferroni over 3 tests (5% one-sided ÷ 3 = 1.67% each), so a
+    96.7% two-sided range must clear zero.
+  - **Why not per position:** 12 tests would need a 99.2% range (90% is a 5% one-sided test; Fable 8d), and with 11
+    seasons only 11 of 11 could pass.
+  - **The catch:** a look can't pass at one position alone. Results still print by position.
+  - **Draws:** 20,000, so the tail bound is placed by enough draws; 3,000 put a 99% bound on about a dozen.
+  - Looks are added in order (1, then 2, then 3), each against the model with the earlier passes.
 - **Section 6's bar applies to the final draft-slot model:** the base plus the looks that passed.
 - **Look 4 uses the prospect hit labels**, so it counts on that dataset's cap as well. jan_ideas_lab's eight 2027
   looks already fill it. Look 4 runs in 2027 only if one of those conditional tests (8a, 8b) doesn't run;
@@ -343,8 +361,10 @@ If a position fails, the board leaves it out and says why, rather than showing a
 | 97.5% veto range per position | Fable review 8b |
 | the recruit-class window (first usage season − 2 to first usage season) | no source |
 | no recruit row: roster class year, else first usage season | Fable review 8c; the fallback has no source (no redshirt assumed) |
-| buffered folds (s − 1, s + 1, s + 2 out) | Fable review 8c; the label reach of each neighbour |
-| Bonferroni 12 for Looks 1–3 | Fable review 8c |
+| buffered folds (s − 1 and s + 1 out) | Fable reviews 8c and 8d; the label reach of each neighbour |
+| walk-forward trains through s − 2 | Fable review 8d (real-use timing) |
+| Looks 1–3 judged across positions, 3 tests, 96.7% range | the owner's choice, Dec 21 (Fable review 8d's option) |
+| 20,000 bootstrap draws for the look bars | Fable review 8d |
 | 3,000 draws and 90% | p04, reused |
 
 ## 9. Where I'd look hardest for my own error

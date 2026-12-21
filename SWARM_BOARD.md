@@ -1011,3 +1011,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   last-season prior, scrimmage plays only, refit incumbent, D either way, week split per fold); REGISTER.md;
   scripts/college/parquet_to_csv.py (a decimal gap id that fails without the fix, dropped names printed and matched
   by name part, an all-empty grade fails the season). No scored run.
+
+## Dec 21: Fable's review 8d
+- swarm: prospects_2028/PLAN.md revision 4 (s + 2 buffer out; walk-forward trains through s − 2; owner's choice:
+  Looks 1–3 judged across positions, 3 tests, 96.7%, 20,000 draws; older of two class-year readings);
+  k_drive_stall/PLAN.md revision 2 (career-pooled make rates, spread around each season's league rate, gap shrunk not
+  level, Block B any row with a down, bar text fixed); REGISTER.md. Converter: gzip mtime 0 (41e9d9f). No scored run.
