@@ -182,6 +182,16 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   **Scored Dec 21 (out/edge_lab.txt):** the spread passes, barely (0.120 -> 0.125, +0.0052 [+0.0000, +0.0101], 17 of 24). The estimated line doesn't (+0.0057 [-0.0002, +0.0121], 13 of 24; better at QB and RB, worse at
   WR); more seasons doesn't (+0.0007). Ceiling: the real closing line for weeks 1-3 ahead, 0.085 -> 0.133.
 
+## Waiver order (its own dataset; section started Dec 21 2026)
+- Earlier: P14's games / (games + 1) discount (Dec 6); the Strong role and fluke tags (brief 41, J10).
+- **Dec 21, filed before scoring (scripts/backtests/waiver_report/PLAN.md, part W; scored in 2026; k = 4):** recent weight (1); fitted forecast (1); track record on top (1);
+  teammate out on top (1).
+
+## Weekly Report: starter odds and "expect next" (its own dataset; section started Dec 21 2026)
+- Earlier: starter odds with the role score (Dec 10), lab 52's forms (Dec 12), J13 frozen (Dec 18).
+- **Dec 21, filed before scoring (scripts/backtests/waiver_report/PLAN.md, part R; scored in 2026; k = 5):** starter odds + last season's PPG, RB / WR / TE (3); a fitted "expect next",
+  risers / fallers (2).
+
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
   age curve for every player, so a rookie the model rates far above or below his price gets the average multiplier). Graded
