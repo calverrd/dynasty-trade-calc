@@ -140,4 +140,10 @@ Stopped (Fable):
 - quoting 60.1% start/sit beside Sleeper's number;
 - the "4 of 5 weeks" rule.
 
-**Owner's call:** the near-miss weekly items already in REGISTER are second looks. Keep them or drop them for January?
+**Owner's call (Dec 20): drop the weekly second looks.** January's weekly work is:
+- the Sleeper archive rewrite check;
+- re-scoring the weekly items that passed (WR / TE ESPN blends, WR garbage-free shares) under bias-matched scoring,
+  with 2026 unseen;
+- the Questionable active-odds lab.
+
+Non-weekly leads (young TE paid competition, contracts_lab) stay. See REGISTER.

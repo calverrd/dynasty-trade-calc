@@ -45,12 +45,17 @@ lower bounds.
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
 
 ## Weekly projections 2013–2026
-- nearmiss_lab item 1 / R2-C: ESPN weights (thirds, fitted, capped, 0.25 shift, ours + ESPN, starters only) by position.
-- Item 2 / R2-B: garbage-free target / carry shares (0.10–0.90, 0.20–0.80, 0.05–0.95, 4th quarter at 16, in place of raw),
-  TE-only training (reference line).
-- Item 10 / R2-D: QB simulated ranks (rush tail at 4 or 5 carries, ranks 8–16, rank average).
-- Item 11: team-range leans (4-week, half, both).
-- te_own_fit_lab: TE split on TEs only, no split on TEs only, TE × 3 weight.
+- **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
+  that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season:
+  - nearmiss item 1: ESPN in the blend for WR (fitted 0.25–0.3) and TE (a third each; fitted 0.3), after the ESPN
+    pregame check;
+  - item 2: WR garbage-free target shares (0.10–0.90).
+- **Dropped, not run:**
+  - QB ESPN 0.25 shift (near miss), and RB;
+  - the other share bands and TE-only training (R2-B);
+  - QB simulated ranks (item 10 / R2-D);
+  - team-range leans (item 11);
+  - te_own_fit_lab's variants (none passed).
 - active_odds_lab: Stage A a, b (c dropped before any run); Stage B projection × P(active).
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
