@@ -648,6 +648,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     reads as a losing trade. Its subline now says how often similar trades ended ahead after 2 years (same 2-year edge
     band and Hit read; N154, hold_read/hold_hit_cells.py: e.g. edge +15 or more with Hit plus 78%, Hit minus 67%), in place
     of the fixed "right about 6 in 10".
+    Dec 20 (Fable's fourth review): the 18 cells became one smooth fit, the logistic of ahead-at-24-months on the 2-year
+    edge and Hit read (N154, hold_read/hold_hit_fit.py). It runs on the leave-season-out age curve (hc24): the cells used the
+    shipped in-sample curve and jumped at band edges, so +16% read 78% where the fit says 67%. Shown rounded to the nearest
+    5: about 30% at −25, 50% even, 70% at +25, Hit moving it about ±5. The subline says "in simulated player trades like
+    this"; the glossary says 2020–2024 values, seasons up to 8 points apart, and no picks in the simulation.
   - **Range column (Dec 19, owner):** Projections shows each player's floor (P20) to
     ceiling (P80) as a bar between Player and Proj from 768 px, a tick at the median and a diamond at Proj, one scale for
     the rows shown (gridlines every 5, N152). Leagues that don't score exactly full PPR no longer hide ranges: the full-PPR
@@ -925,7 +930,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
-  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. Dec 18: reopened, 493310f (Dec 17, swarm Pass 2: calibrateAdj grades each source at srcAdj(m); teamArchetype's lineup fills empty slots at waiver level) was never confirmed for this page; check_arch_cal.mjs added; Gemini confirmed 183deb5 and 493310f's hunks, nothing new. **Done** | none |
+  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. Dec 18: reopened, 493310f (Dec 17, swarm Pass 2: calibrateAdj grades each source at srcAdj(m); teamArchetype's lineup fills empty slots at waiver level) was never confirmed for this page; check_arch_cal.mjs added; Gemini confirmed 183deb5 and 493310f's hunks, nothing new. Dec 20: reopened for the Hold odds refit and the pick-fallback year fix (Fable's fourth review); **needs Gemini's confirmation pass** | none |
   | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done**  Dec 18: 460d87f (J5: strategyTagMap carries RDV_MED for the prediction log) confirmed, nothing new. Dec 18: reopened for 493310f's teamArchetype (the grid's and sheet's archetype dots) and a Tier Grid fix (FantasyCalc view: a player with no FantasyCalc value is placed by the number his chip shows); Gemini confirmed 183deb5, nothing new. **Done** | none |
   | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Dec 20 redesign (past classes; Pre-draft / Post-draft / Proj best 2 / Result columns): audited and fixes confirmed by Gemini, nothing new. **Done** | none |
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |

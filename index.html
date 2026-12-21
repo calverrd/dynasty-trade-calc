@@ -2470,7 +2470,10 @@
     function overallPickValue12T(overallPick, year) {
       // Smooth exponential decay calibrated to 12T picks: #1=7600, #6=5600, #12=3600, #24=1850, #36=850, #48=350, #72=120
       const base = 8200 * Math.exp(-0.062 * Math.max(1, overallPick - 1)) + 80;
-      const yrMult = year === 2027 ? 1.0 : year === 2028 ? 0.90 : 0.82;
+      // (Dec 20, Fable's fourth review) the discount goes by years out from the league's next draft, not by calendar year,
+      // so it rolls over with the season (it was hard-coded to 2027 / 2028). 1.0 / 0.90 / 0.82: NUMBERS N156 (no source).
+      const out = year - ((activeLeague && activeLeague.season) || 2026) - 1;
+      const yrMult = out <= 0 ? 1.0 : out === 1 ? 0.90 : 0.82;
       return Math.round(base * yrMult);
     }
 
@@ -2484,7 +2487,7 @@
       else if (pickObj.tier === 'Mid') { lo = startOverall + Math.ceil(n / 3); hi = startOverall + Math.ceil((2 * n) / 3) - 1; }
       else if (pickObj.tier === 'Late') { lo = startOverall + Math.ceil((2 * n) / 3); }
       const midPick = (lo + hi) / 2;
-      const scaled = overallPickValue12T(midPick, pickObj.year || 2027);
+      const scaled = overallPickValue12T(midPick, pickObj.year || (((activeLeague && activeLeague.season) || 2026) + 1));
       pickObj.f = scaled;
       pickObj.k = Math.round(scaled * 1.04);
     }
@@ -3386,7 +3389,7 @@
           const fK = !fv ? 0 : lot ? (lot.some((q, j) => pastFc(j + 1)) ? lot.reduce((a, q, j) => a + q * fcOnKtc(j + 1), 0) : FC_SCALE.toKtc(fv))
             : pastFc(slot) ? fcOnKtc(slot) : FC_SCALE.toKtc(fv);
           let fallback = 0;
-          if (!kv && !fv) fallback = overallPickValue12T((rd - 1) * nTeams + (slot || (nTeams + 1) / 2), year === y0 ? 2027 : year === y0 + 1 ? 2028 : 2029);
+          if (!kv && !fv) fallback = overallPickValue12T((rd - 1) * nTeams + (slot || (nTeams + 1) / 2), year);
           const tier = slot ? tierOf(slot) : 'Mid';
           if (rd > 4) {
             // Rounds 5+ (League C): neither KTC nor FantasyCalc prices them. Shape: 98% of the round's anchor at the top of
@@ -6272,11 +6275,13 @@
       const readStrip = (() => {
         const x = whyX, v = val[x];
         const sIn = sideModelStats(list[other(x)]), sOut = sideModelStats(list[x]), dH = sIn.yHits - sOut.yHits;
-        // (Dec 19, owner) "similar trades" for the Hold card: share ahead after 24 months by 2-year edge band (%: <=-15,
-        // -15..-5, -5..0, 0..+5, +5..+15, >+15) and Hit (+/-0.15 expected hits). scripts/backtests/hold_read/hold_hit_cells.py; NUMBERS N154.
-        const HH_ODDS = { plus: [33, 44, 52, 60, 67, 78], even: [30, 41, 47, 52, 58, 69], minus: [23, 33, 42, 47, 58, 67] };
-        const holdHitOdds = (e2, d) => { const b = e2 <= -15 ? 0 : e2 <= -5 ? 1 : e2 <= 0 ? 2 : e2 <= 5 ? 3 : e2 <= 15 ? 4 : 5;
-          return HH_ODDS[d > 0.15 ? 'plus' : d < -0.15 ? 'minus' : 'even'][b]; };
+        // (Dec 20, Fable's fourth review) the Hold card's "similar trades" odds: one logistic of ahead-at-24-months on the
+        // 2-year edge (on the leave-season-out age curve, hc24) and the Hit read (expected hits, clipped to +-0.5), in place of
+        // the 18 cells, which used the in-sample curve and jumped at band edges. Simulated player-for-player trades on
+        // 2020-2024 values (picks not in the panel). Rounded to the nearest 5. hold_read/hold_hit_fit.py; NUMBERS N154.
+        const HH_FIT = { b0: -0.0143, edge: 3.3187, hit: 0.5782 };
+        const holdHitOdds = (e2, d) => { const h = Math.max(-0.5, Math.min(0.5, d || 0)), z = HH_FIT.b0 + HH_FIT.edge * e2 / 100 + HH_FIT.hit * h;
+          return Math.round(100 / (1 + Math.exp(-z)) / 5) * 5; };
         const stale = list[other(x)].concat(list[x]).map(e => P[e.id]).filter(p => p && !p.pick).filter(p => { const yo = youngOdds(p); return yo && yo.src === 'y2' && yo.L && yo.L.y && !yo.L.y.s2on && Y2IDX.season && yo.L.y.yr < Y2IDX.season; }).map(p => p.name);
         const z = (n, eps) => Math.abs(n) < eps ? 0 : n;   // a hair under zero prints as +0.0, never −0.0
         const pc = n0 => { const n = z(n0, 0.05); return `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(Math.abs(n) < 10 ? 1 : 0)}%`; };
@@ -6284,7 +6289,7 @@
         const cell = (lbl, big, cls, sub, tip) => `<div class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] px-2.5 py-1.5 min-w-0" title="${esc(tip)}"><div class="text-[10px] uppercase tracking-wider font-bold text-[#5d6672] dark:text-[#98a2ae]">${lbl}</div><div class="text-sm font-extrabold tabular-nums ${cls}">${big}</div><div class="text-[10px] leading-snug text-[#5d6672] dark:text-[#98a2ae]">${sub}</div></div>`;
         const cells = [cell('Market', pc(v), tone(v, st.fair + 1e-9), `value today · ${SRC_NM[st.src]}`, 'Who wins on price today: % of the bigger side gained (received − sent). Inside your fair range counts as even.'),
           // (Dec 19, owner) the big number is the edge in 2 years; the change from today is the small number beside it
-          cell('Hold', `${pc(v + fut[x])} <span class="text-[11px] font-bold ${tone(fut[x], 3)}" data-holdchg>${pc(fut[x])}</span>`, tone(v + fut[x], st.fair + 1e-9), `edge in 2 years · ${pc(v)} today, ${pc(fut[x])} change · value age curves · similar trades ahead ${holdHitOdds(v + fut[x], dH)}% after 2 years`, "The edge in 2 years: the same trade on 2-year values. The small number is the change from today: a minus means the edge shrinks, not that this side loses value outright. Players age on the position's curve; later picks move toward the next draft. 'Similar trades': of 90,000 simulated trades on real 2020–24 values with this 2-year edge (six bands) and this Hit read (more than 0.15 expected hits either way, or even), the share where this side's value was ahead two years later (hold_read/hold_hit_cells.py). The big groups held within a few points across seasons; smaller ones swung more (up to 8–9 points in 2020). Trades built mostly on rookie picks weren't in the test."),
+          cell('Hold', `${pc(v + fut[x])} <span class="text-[11px] font-bold ${tone(fut[x], 3)}" data-holdchg>${pc(fut[x])}</span>`, tone(v + fut[x], st.fair + 1e-9), `edge in 2 years · ${pc(v)} today, ${pc(fut[x])} change · value age curves · in simulated player trades like this, ahead about ${holdHitOdds(v + fut[x], dH)}% after 2 years`, "The edge in 2 years: the same trade on 2-year values. The small number is the change from today: a minus means the edge shrinks, not that this side loses value outright. Players age on the position's curve; later picks move toward the next draft. 'Similar trades': of 90,000 simulated trades on real 2020–24 values with this 2-year edge (six bands) and this Hit read (more than 0.15 expected hits either way, or even), the share where this side's value was ahead two years later (hold_read/hold_hit_cells.py). The big groups held within a few points across seasons; smaller ones swung more (up to 8–9 points in 2020). Trades built mostly on rookie picks weren't in the test."),
           cell('Hit', sIn.yN || sOut.yN ? `${z(dH, 0.05) >= 0 ? '+' : '−'}${Math.abs(z(dH, 0.05)).toFixed(1)}` : '—', sIn.yN || sOut.yN ? tone(dH, 0.3) : 'text-[#5d6672] dark:text-[#98a2ae]', sIn.yN || sOut.yN ? `expected hits · get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : 'no young players or picks in the deal', 'Who gets more likely starters: expected hits = hit odds added up for Years 0–3 players and rookie picks received, minus those sent (the Model read below). Veterans are not in this number.')];
         if (nowP[x] != null) cells.push(cell('This season', pc(nowP[x]), tone(nowP[x], 1), `${mine ? 'your' : 'this side’s'} starting lineup, after vs before`, "This side's starting lineup after the trade vs before (long-term injuries left out)."));
         return `<div class="mt-1.5"><div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-1"><strong>${mine ? 'For you' : esc(nm[x])}</strong>, ${cells.length === 4 ? 'four' : 'three'} separate reads (the call is scored mostly on Market and your timeline):</div><div class="grid grid-cols-2 ${cells.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5">${cells.join('')}</div>${stale.length ? `<div class="mt-1 text-[10px] text-amber-800 dark:text-amber-300">Hit uses last season's end-of-rookie-year odds for ${esc(stale.join(', '))}: too early this season to move them, so read it loosely.</div>` : ''}</div>`;
@@ -10897,7 +10902,7 @@
         ['Retool', 'Everything else. Under 4 games, lineup rank alone (top / bottom third).']]],
       ['Calls', [
         ['Take it … Pass', 'Score +5 Take it · +1.5 Lean yes · between Coin flip · −1.5 Lean no · −5 Pass.'],
-        ['Hold', 'Your edge in 2 years on the value age curves, with the change from today beside it. Each card says how often similar trades (same edge band and Hit read) ended ahead after 2 years: from about 1 in 4 to about 4 in 5.'],
+        ['Hold', 'Your edge in 2 years on the value age curves, with the change from today beside it. Each card says how often simulated player-for-player trades with that 2-year edge and Hit read ended ahead after 2 years, on 2020–2024 values: about 25% to 75% across the usual range, with seasons up to 8 points apart. Picks weren\'t in the simulation.'],
         ['Offer check', 'Your edge over the larger of 12% and 2 × Fair on both KTC and FantasyCalc → "Likely rejected"; on one, with the two far apart → "Split market"; on one, with the two close → "Might be rejected".'],
         ['Weekly Report tags', 'BUY · WATCH (small role, or wait a game) · HOLD (borrowed role, or running hot) · DOWNGRADE (role drop) · SELL-LEAN (running cold).'],
         ['Streamers', 'Projected QB13–28 · RB25–45 · WR30–55 · TE10–20 this week (PPR blend, whole week\'s slate), healthy. Tiers by Sleeper rostered %. A usable start = QB1 · RB2 · WR3 · TE1 finish; "% usable" = that slot\'s 2022–25 rate (1 in 3 overall). "If he sits" = the backup behind a Questionable / Doubtful / Out starter. D/ST in a synced league lists only D/STs nobody has; when every one still to play is taken, a Show everyone button lists them all.'],
