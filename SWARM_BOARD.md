@@ -1083,3 +1083,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   out/frozen_holdout_2024.csv, out/frozen_forward_2025.csv (expected Round 1–3, holdout 2026 draft: QB 7.0, RB 4.9,
   TE 5.6, WR 11.3; forward 2027 draft: QB 7.8, RB 5.6, TE 5.2, WR 17.5). Filed: if the WR drift is real, WR runs
   below actual for 2026. Holdout not yet graded.
+- Dec 21: THE HOLDOUT, scored once on the frozen board (out/holdout_out.txt): holds at every position. WR log loss
+  0.1611 vs base rate 0.2419, Round 1–3 expected 11.3, actual 17 (97.5% range 5–19); RB 0.0987 vs 0.1949, 4.9 / 3
+  (1–10); TE 0.2094 vs 0.3098, 5.6 / 9 (1–11); QB 0.1808 vs 0.2417, 7.0 / 4 (2–13). The filed WR prediction (below
+  actual) came true: a watch item, inside the range.

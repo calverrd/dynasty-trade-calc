@@ -208,5 +208,8 @@ order.
   The second- and third-year counts came back in line: class 2 is 103.6 expected against 113 actual (was 132.8),
   class 3 101.7 against 100 (was 81.3). **Nothing else changes on this dataset in 2027, QB included** (QB uses the same
   forms).
+- **Holdout (Dec 21, frozen at 0d26d76, scored once):** the 2024 snapshot holds at all four positions (log loss below
+  the base rate's; Round 1–3 counts inside the 97.5% ranges). WR came in below actual (11.3 against 17), as the filed
+  drift prediction said it would if the drift is real.
 - Look 6: do class hit totals vary more than chance once slots are known? Run first; it decides what goes beside
   the count test, not whether it runs (1).

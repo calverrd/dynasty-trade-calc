@@ -426,3 +426,37 @@ if "--freeze" in sys.argv:
     print(f"\n== FROZEN on commit {sha}: out/frozen_model.json, out/frozen_holdout_2024.csv, out/frozen_forward_2025.csv")
     print("   expected Round 1-3 picks by board (filed before any grading):\n   " + ex.to_string().replace("\n", "\n   "))
     print("   filed prediction (Fable 10c): if the WR drift is real, WR expected picks run below actual for the 2026 draft.")
+
+# --- the holdout, scored once (PLAN section 6.3; --score-holdout, after the freeze commit). It reads the frozen board,
+# never refits it. A miss at a position: the holdout's log loss is worse than the base rate's, or its actual Round 1-3
+# count falls outside the class total's 97.5% range (fit uncertainty, by refits on resampled seasons, plus outcome
+# chance). One class can only veto.
+if "--score-holdout" in sys.argv:
+    Z = pd.read_csv(os.path.join(OUT, "frozen_holdout_2024.csv"))
+    print("\n== THE HOLDOUT, scored once: the 2024 snapshot against the 2025 (early) and 2026 drafts, frozen board "
+          "out/frozen_holdout_2024.csv")
+    for pos, classes in CLS.items():
+        te = F[(F.position_group == pos) & (F.season == HOLDOUT)]
+        z = Z[Z.position_group == pos].set_index("player_id").loc[te.player_id]
+        P = z[[f"p_{c}" for c in classes]].values
+        yi = np.array([classes.index(v) for v in te.y])
+        ll = -np.log(np.clip(P[np.arange(len(te)), yi], 1e-12, None)).mean()
+        tr = F[(F.position_group == pos) & F.season.isin(SNAP)]
+        Pb = fit_pred(tr, te, [], classes)
+        llb = -np.log(Pb[np.arange(len(te)), yi]).mean()
+        act = te.y.isin(["r1", "r23"]).sum()
+        cols_p = cur + (["ypa"] if pos == "QB" else [])
+        sims = []
+        seasons = np.array(list(SNAP))
+        for _ in range(300):
+            pick_s = RNG.choice(seasons, size=len(seasons), replace=True)
+            trb = pd.concat([tr[tr.season == s_] for s_ in pick_s])
+            if trb.y.nunique() < len(set(tr.y)):
+                continue
+            Pr = fit_pred(trb, te, cols_p, classes)
+            p13 = Pr[:, [classes.index(c) for c in classes if c in ("r1", "r23")]].sum(1)
+            sims.extend((RNG.random((20, len(p13))) < p13).sum(1).tolist())
+        lo, hi = np.quantile(sims, [0.0125, 0.9875])
+        miss = ll > llb or not (lo <= act <= hi)
+        print(f"   {pos}: rows {len(te):,}; log loss {ll:.4f} vs base rate {llb:.4f}; Round 1-3 expected "
+              f"{z.p_r13.sum():.1f}, actual {act}, 97.5% range {lo:.0f}-{hi:.0f} -> {'MISS (veto)' if miss else 'holds'}")
