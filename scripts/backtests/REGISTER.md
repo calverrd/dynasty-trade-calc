@@ -118,6 +118,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - B: classes 1999-2010 added to the pick curve (1).
 - C: forward search over every unused column, selection inside each fold, scored as one procedure (1).
 - D: late-August rookie rankings against the pick, classes 2020-2023 (1).
+- E: WR Day 3 flag, judged on classes 1999-2010 (1). F: a slope and shift on the odds shown before the draft, graded on
+  ESPN's boards 2011-2021 (1).
 
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).

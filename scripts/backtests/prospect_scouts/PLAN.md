@@ -50,3 +50,16 @@ Failures are filed as failures.
 - Name joins (the match rate by class is printed); ESPN lists fewer players in some years, which shifts ranks.
 - C can still only see the columns in the frame.
 - 1999-2010 scoring was lower at QB and TE, so B's indicator carries an era shift and may not carry a slope change.
+
+## Follow-ups (filed Dec 21 2026 after A-D were read, before E or F was scored; k = 2 more, 6 in all)
+- **E. WR Day 3 step.** Seen in the retest: WR said 28 / 14 / 6% in Rounds 2 / 3 / Day 3 and did 33 / 21 / 3%. Form: the
+  shipped inputs plus one flag, pick after 105. Because 2011-2023 suggested it, those classes can't confirm it. **The test is
+  1999-2010**: rank only against rank + flag, both fit on 2011-2023. Pass = 95% one-sided bootstrap bound below 0 there, and
+  held-out 2011-2023 not worse. Prior 30%.
+- **F. Odds shown before the draft.** The page puts the board rank where the pick goes (WR: the board's position rank). Never
+  graded, since past boards weren't kept; ESPN's overall ranks 2011-2021 allow it. Rows: every ranked QB / RB / WR / TE,
+  **undrafted ones included** (a hit is looked up by name and rookie year for them). F0 (report, no look): said vs did with the
+  pick curve fed the board rank. F1 (one look): the same log-odds times a slope plus a shift, one pair for all four positions,
+  leave one class out, against F0. Pass = the plan's bar at Bonferroni 6 (a 98.3% two-sided range). Prior 60%.
+  - College inputs are left out on both sides: they exist only for drafted players, so using them would leak who got drafted.
+  - One outlet's board is noisier than the consensus board the page uses, so the size of any correction is an upper bound.
