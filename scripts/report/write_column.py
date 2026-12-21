@@ -251,7 +251,8 @@ def main():
         if not so: return None
         pct, k = so
         pp = C.pc(pct)
-        return f"Next five weeks: about {a_n(pp[:-1])} {pp} chance he scores like a top-{C.n(k, 0)} {m['pos']}."
+        # (Dec 20, Fable review 6) the odds were fit on players with 2+ games in the next five weeks, so they mean "if he plays"
+        return f"Next five weeks, if he plays two or more of them: about {a_n(pp[:-1])} {pp} chance he scores like a top-{C.n(k, 0)} {m['pos']}."
 
     def up_take(m, pair=None):
         b = borrowed(S, DI, m, W)

@@ -5345,13 +5345,29 @@
       // once). Same rule with the odds check removed: 45%, -1.0 (915 rows). 5th field = the test's seasons.
       live: [62, 6.6, 130, 'v12', '2021–24']
     };
+    // (Dec 20, Fable review 6) each rule's rate counting every player once, and how many players: the n above counts
+    // snapshots (Weeks 5 / 9 / 12 of each season). scripts/backtests/strategy_tags/cuts_out.txt and gapvar_out.txt (the
+    // shipped rsell_gap: WR / TE 28+, no QBs); live from brief 36 (NOTES). csell_ir and rbuy_bucket weren't counted by player.
+    const STRAT_ONCE = { cbuy_gap: [67, 239], cbuy_top8: [69, 32], cbuy_top12: [86, 7], csell_gap: [73, 456], rbuy_ir: [57, 21],
+      rsell_age: [76, 66], rsell_gap: [57, 103], rsell_gate: [72, 229], dsell: [73, 241], live: [75, 51] };
+    // (Dec 20, Fable review 6) rules whose players-once rate doesn't clear a coin flip, and rules with too few players to grade
+    const STRAT_COIN = { rbuy_ir: 1, rsell_gap: 1 }, STRAT_FEW = { cbuy_top12: 1 };
     function stratTrack(k) {
       const t = STRAT_TRACK[k];
       if (!t) return '';
-      const [w, e, n, m, yrs] = t;
+      const [w, e, n, m, yrs] = t, once = STRAT_ONCE[k];
       // (Dec 10) value edges were measured in DynastyProcess's steeper units, so only the beat rate is quoted for them
       const edge = m === 'pts' ? `${e > 0 ? '+' : '−'}${Math.abs(e).toFixed(1)} ROS pts/g` : `trade value at ${m === 'v6' ? '6' : '12'} mo`;
-      return `${yrs || '2020–25'} test: ${k === 'csell_ir' ? 'scored below' : e > 0 ? 'beat' : 'trailed'} same-tier Hold ${w}% of the time (${edge}, n = ${n})${n < 60 ? ', small sample' : ''}${k === 'csell_ir' ? '; by definition, he isn\'t playing' : k === 'rbuy_ir' ? '; at 12 months it was a coin flip (55%), so it\'s a short flip: sell once he\'s back; that test had no model check on young players' : k === 'live' ? '; strongest for rookies early in the season. Without the Year 2–3 odds check, young players priced ahead of redraft did no better than Holds (45%)' : ''}`;
+      // (Dec 20, Fable review 6) only the young BUY (live) had its rule fixed before its test; the rest were trimmed on 2020-25
+      const when = yrs ? `${yrs} test (rule fixed before the test)` : '2020–25, the seasons its rules were chosen on';
+      const src = ' Graded on DynastyProcess values (mapped onto KTC\'s scale) and FantasyPros ranks; the live tags use KTC / FantasyCalc.';
+      if (k === 'csell_ir') return `${when}: scored below same-tier Hold, as it must, since he isn't playing (n = ${n} snapshots).${src}`;
+      if (STRAT_FEW[k]) return `${when}: too few to grade (${once ? once[1] : n} players).${src}`;
+      const cnt = once ? `${once[0]}% counting each of ${once[1]} players once` : `n = ${n} snapshots, players not counted`;
+      const small = (once ? once[1] : n) < 60 ? ', small sample' : '';
+      const note = k === 'rbuy_ir' ? '; at 12 months it was a coin flip (55%), so it\'s a short flip: sell once he\'s back; that test had no model check on young players'
+        : k === 'live' ? '; strongest for rookies early in the season. Without the Year 2–3 odds check, young players priced ahead of redraft did no better than Holds (45%)' : '';
+      return `${when}: ${e > 0 ? 'beat' : 'trailed'} same-tier Hold ${w}% of the time (${cnt}; 50% = no edge; ${edge})${small}${STRAT_COIN[k] ? '; not shown to beat a coin flip' : ''}${note}.${src}`;
     }
     const STRAT_INSAMPLE = { rsell_age: 'age-cliff table', rbuy_bucket: 'bucket hit rates', rsell_gap: 'age 28 cutoff' };
     // (Dec 13, Gemini chart audit) where the live rule differs from the one its record was graded on. The backtest's quality
