@@ -179,6 +179,10 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   a filed form and Fable's read before it is scored as a challenger.
 - **Rebuilt Year 2-3 model against the current one (scripts/backtests/y2_unified/PLAN.md; owner, Dec 21, filed before scoring; scored in 2026;
   k = 3):** S, ours with each player counted once (1); Y, one fit for four positions (1); M, their average (1).
+  **Scored Dec 21: M passes the filed rule** (every week, players equal: 0.3366 -> 0.3300, -0.0065 [96.7% -0.0114, -0.0019], 10 of 13 classes; season end -0.0079;
+  walk-forward -0.0042, 5 of 8, range through 0; no position worse). Y passes by the letter only (-0.0092 [-0.0188, -0.0001]; walk-forward -0.0008, 3 of 8). S no.
+  The 75%+ band is still too high (M said 86%, did 74%, n 35), so counting players once was not the main cause. Red-team: every leave-one-class-out
+  gain stays below 0 (weakest -0.0049). Next: Fable's review, a frozen model, then the 2024 class once in January. Nothing live changes.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).
