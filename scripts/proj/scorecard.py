@@ -15,7 +15,7 @@ Leak-free rules:
     line: a receiver on the field with no target scored 0 and counts as 0. The old rule skipped him, which hid how high
     our half runs on low-usage players. Special-teams-only players don't count. A player needs both our projection and
     Sleeper's; one without either is dropped, never scored as a 0 projection. A snap row that can't be matched to a
-    Sleeper id falls back to his stat line. A week with no snap counts yet for a team waits. Every logged week is
+    Sleeper id falls back to his stat line, matched on team and normalized name (Gemini, Dec 21). A week with no snap counts yet for a team waits. Every logged week is
     re-graded on this rule each run, so the record never mixes the two. The top-down tests below keep the stat-line
     rule their fits and their k were built on.
   - A week is graded only once every scheduled game has a final score AND box-score rows for both teams.
@@ -63,6 +63,9 @@ from zoneinfo import ZoneInfo
 
 import numpy as np
 import pandas as pd
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "predraft"))
+from wr_model import norm  # noqa: E402  (the repo's one name key: case, punctuation and Jr. / III dropped)
 
 RAW, DATA = sys.argv[1], sys.argv[2]
 TIERS = {"QB": (8, 16), "RB": (15, 36), "WR": (20, 48), "TE": (6, 16)}   # NUMBERS.md N14: no reason on record (R9)
@@ -186,7 +189,7 @@ def kickoffs(games, season, week):
 
 
 def snap_players(season, week, p2s, teams):
-    """(Sleeper ids with 1+ offensive snap that week, names of snap-takers with no Sleeper id), or (None, None) until the
+    """(Sleeper ids with 1+ offensive snap that week, (team, name) of snap-takers with no Sleeper id), or (None, None) until the
     snap file has rows for every team that played."""
     f = os.path.join(RAW, f"snaps_{season}.csv")
     if not os.path.exists(f):
@@ -196,7 +199,7 @@ def snap_players(season, week, p2s, teams):
     if not teams <= set(sn.team.astype(str)):
         return None, None
     ok = sn.pfr_player_id.astype(str).isin(p2s)
-    return {p2s[str(p)] for p in sn.pfr_player_id[ok]}, set(sn.player[~ok].astype(str))
+    return {p2s[str(p)] for p in sn.pfr_player_id[ok]}, {(str(t), norm(n)) for t, n in zip(sn.team[~ok], sn.player[~ok])}
 
 
 def grade(df, cols):
@@ -264,7 +267,8 @@ def main():
             weeks[f"{season}-{week}"] = {"season": season, "week": week, "status": "waiting for snap counts"}
             continue
         # everyone with an offensive snap (0 points without a stat line), plus stat lines whose snap row has no Sleeper id
-        names = {g2s[str(p)]: str(n) for p, n in zip(st.player_id, st.player_display_name if "player_display_name" in st.columns else st.player_id) if str(p) in g2s}
+        nm = st.player_display_name if "player_display_name" in st.columns else st.player_id
+        names = {g2s[str(p)]: (str(t), norm(n)) for p, t, n in zip(st.player_id, st[tcol], nm) if str(p) in g2s}
         onfield = played | {sid for sid in act if names.get(sid) in unmatched}
         act = {**{sid: (0.0, 0.0) for sid in onfield}, **act}
         snaps = sorted(log["snaps"], key=lambda s: s["run"])
@@ -291,7 +295,7 @@ def main():
             if r[0] is None or r[2] is None or str(r[4]).startswith(OUT_ST) or r[6] not in TIERS:
                 continue
             # Sleeper's QB PPR on the page's interception rule (sl_ppr); older snapshots counted in qb_int_rule
-            if r[6] == "QB":
+            if r[6] == "QB" and sid in onfield:   # the QBs in the record, so the two counts sum to final.QB.n
                 qb_rule["fixed" if len(r) > 7 and r[7] is not None else "old"] += 1
             r = list(r); r[2] = sl_ppr(r)
             pos, wt = r[6], float(w.get(r[6], 0))

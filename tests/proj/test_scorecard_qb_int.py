@@ -1,4 +1,4 @@
-"""Scorecard QB interception rule and model stamp (Dec 20, Fable review 5).
+"""Scorecard: QB interception rule and model stamp (Dec 20, Fable review 5); who counts as played (Dec 21, Gemini).
 
 Runs the real scripts/proj/scorecard.py on a made-up finished week:
   - a QB whose snapshot row has Sleeper's projected pass_int (8 fields) is graded at pts_ppr - pass_int;
@@ -6,6 +6,12 @@ Runs the real scripts/proj/scorecard.py on a made-up finished week:
   - a WR with an 8th field of None is untouched (the rule is QB-only);
   - the week lists the snapshot's model stamp.
 Failure injection: the same week with the rule off (field 8 removed) must grade the QB's Sleeper number 1 point worse.
+Offensive-snap rule, on the same week:
+  - a WR with offensive snaps and no stat line is graded as 0.0 and counted in no_stat_line;
+  - a special-teams-only player with a stat line and 0 offensive snaps is dropped, and a QB like that isn't in qb_int_rule;
+  - a player whose snap row has no Sleeper id is still graded through his stat line, with the name spelled another way
+    (D.J. ... Jr. / DJ ...); a namesake on the other team who never took an offensive snap is not;
+  - a week with no snap rows for one team, or no snap file, waits.
 Usage: python3 tests/proj/test_scorecard_qb_int.py [repo root]
 """
 import json, os, subprocess, sys, tempfile
@@ -14,7 +20,11 @@ ROOT = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else ".")
 SC = os.path.join(ROOT, "scripts", "proj", "scorecard.py")
 
 
-def run(rows, model=True):
+SNAPS = [("Q One", "P1", "AAA", 60, 0), ("Q Two", "P2", "BBB", 60, 0), ("W Three", "P3", "AAA", 50, 0)]
+STAT0 = ",0,0,0,0,0,0,0,0\n"
+
+
+def run(rows, model=True, snaps=SNAPS, stats=()):
     with tempfile.TemporaryDirectory() as d:
         raw, data = os.path.join(d, "raw"), os.path.join(d, "data")
         os.makedirs(raw); os.makedirs(os.path.join(data, "projlog"))
@@ -22,13 +32,18 @@ def run(rows, model=True):
             f.write("season,week,game_type,gameday,gametime,home_team,away_team,home_score,away_score\n")
             f.write("2026,13,REG,2026-12-06,13:00,AAA,BBB,20,17\n")
         with open(os.path.join(raw, "db_playerids.csv"), "w") as f:
-            f.write("gsis_id,sleeper_id\nG1,101\nG2,102\nG3,103\n")
+            f.write("gsis_id,sleeper_id,pfr_id\nG1,101,P1\nG2,102,P2\nG3,103,P3\nG4,104,P4\nG5,105,P5\nG6,106,\nG7,107,P7\nG8,108,P8\n")
+        if snaps is not None:
+            with open(os.path.join(raw, "snaps_2026.csv"), "w") as f:
+                f.write("season,week,game_type,player,pfr_player_id,team,offense_snaps,st_snaps\n")
+                f.writelines(f"2026,13,REG,{n},{p},{t},{o},{s}\n" for n, p, t, o, s in snaps)
         with open(os.path.join(raw, "stats_2026.csv"), "w") as f:
-            f.write("player_id,week,season_type,team,fantasy_points_ppr,passing_yards,passing_tds,passing_interceptions,"
+            f.write("player_id,player_display_name,week,season_type,team,fantasy_points_ppr,passing_yards,passing_tds,passing_interceptions,"
                     "rushing_yards,rushing_tds,rushing_fumbles_lost,receiving_fumbles_lost,sack_fumbles_lost\n")
-            f.write("G1,13,REG,AAA,18,250,1,2,10,0,0,0,0\n")   # QB with the new 8th field
-            f.write("G2,13,REG,BBB,18,250,1,2,10,0,0,0,0\n")   # QB on an old 7-field row
-            f.write("G3,13,REG,AAA,12,0,0,0,0,0,0,0,0\n")      # WR
+            f.write("G1,Q One,13,REG,AAA,18,250,1,2,10,0,0,0,0\n")   # QB with the new 8th field
+            f.write("G2,Q Two,13,REG,BBB,18,250,1,2,10,0,0,0,0\n")   # QB on an old 7-field row
+            f.write("G3,W Three,13,REG,AAA,12,0,0,0,0,0,0,0,0\n")      # WR
+            f.writelines(f"{g},{n},13,REG,{t},{pts}{STAT0}" for g, n, t, pts in stats)
         snap = {"run": "2026-12-05T15:00Z", "teams": ["AAA", "BBB"], "p": rows}
         if model:
             snap["model"] = {"first_train": 2013, "sha": "abc1234"}
@@ -60,5 +75,22 @@ w0 = run(old, model=False)
 ok("rule off: QB Sleeper MAE 0 (the -1 rule)", abs(w0["final"]["QB"]["sleeper"]["mae"]) < 1e-9, w0["final"]["QB"]["sleeper"]["mae"])
 ok("rule off: qb_int_rule all old", w0.get("qb_int_rule") == {"fixed": 0, "old": 2}, w0.get("qb_int_rule"))
 ok("rule off: no model stamp", w0.get("models") == [], w0.get("models"))
-print("## Scorecard QB interception rule\n" + "\n".join("- " + p for p in passes) + ("\n## FAIL\n" + "\n".join("- " + f for f in fails) if fails else ""))
+# who counts as played
+wr = lambda tm, o, s: [o, None, s, None, "", tm, "WR", None]
+more = {**new, "104": wr("AAA", 5.0, 2.0), "105": wr("AAA", 3.0, 1.0), "106": wr("BBB", 8.0, 9.0), "107": wr("AAA", 4.0, 4.0),
+        "108": [6.0, None, 7.0, None, "", "BBB", "QB", 0.5]}
+sn = SNAPS + [("Quiet Four", "P4", "AAA", 22, 3), ("Gunner Five", "P5", "AAA", 0, 17), ("DJ Six", "PX", "BBB", 40, 0), ("D.J. Six", "P7", "AAA", 0, 9),
+              ("Holder Eight", "P8", "BBB", 0, 6)]
+sx = [("G5", "Gunner Five", "AAA", 0), ("G6", "D.J. Six Jr.", "BBB", 10), ("G7", "D.J. Six", "AAA", 0), ("G8", "Holder Eight", "BBB", 0)]
+w1 = run(more, snaps=sn, stats=sx)
+W = w1["final"]["WR"]
+ok("WRs graded: the starter, the silent one and the unmatched one; not the two special-teamers", W["n"] == 3, W["n"])
+ok("no stat line = 0.0 points, counted once", w1["no_stat_line"] == 1 and abs(W["sleeper"]["mae"] - (0 + 2 + 1) / 3) < 2e-3, (w1["no_stat_line"], W["sleeper"]["mae"]))
+ok("his miss is our full 5.0", abs(W["ours"]["mae"] - (0 + 5 + 2) / 3) < 2e-3, W["ours"]["mae"])
+ok("qb_int_rule sums to the QBs graded (the holder isn't one)", sum(w1["qb_int_rule"].values()) == w1["final"]["QB"]["n"] == 2, (w1["qb_int_rule"], w1["final"]["QB"]["n"]))
+w2 = run(more, snaps=[x for x in sn if x[0] != "DJ Six"], stats=sx)
+ok("injection: without his snap row the unmatched WR drops out", w2["final"]["WR"]["n"] == 2, w2["final"]["WR"]["n"])
+ok("one team's snaps missing: the week waits", run(new, snaps=[x for x in SNAPS if x[2] != "BBB"])["status"] == "waiting for snap counts", "")
+ok("no snap file: the week waits", run(new, snaps=None)["status"] == "waiting for snap counts", "")
+print("## Scorecard: QB interception rule and who counts as played\n" + "\n".join("- " + p for p in passes) + ("\n## FAIL\n" + "\n".join("- " + f for f in fails) if fails else ""))
 sys.exit(1 if fails else 0)
