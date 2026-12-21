@@ -232,7 +232,11 @@ WR 54, QB 39, RB 18, TE 12; Rounds 2–3 WR 115, RB 57, TE 55, QB 25 (Fable's co
 
 - **Base inputs:**
   - the position's production share in season `s`: WR/TE receiving-yard share; RB scrimmage yards per team play;
-    QB the qb_model.py rushing share and YPA;
+    QB the qb_model.py rushing share and YPA. The rushing share uses qb_model.py's own form on its path without
+    play-by-play sacks (0.795 × his rushing yards per game ÷ his team's + 0.079), in every season, so the scale
+    is the same throughout; the sack files are about 0.5 GB a season. qb_model.py itself fits on rushing share only,
+    so YPA is this plan's filed input, not a copy of the live model's. All-star games are dropped from the box
+    scores first;
   - college years used (below);
   - a transfer flag (he played for another team in an earlier season).
 - **Eligibility is a rule, not a fit:**
@@ -417,6 +421,25 @@ If a position fails, the board leaves it out and says why, rather than showing a
 | Looks 1–3 judged across positions, 3 tests, 96.7% range | the owner's choice, Dec 21 (Fable review 8d's option) |
 | 20,000 bootstrap draws for the look bars | Fable review 8d |
 | 3,000 draws and 90% | p04, reused |
+
+## 8b. Before the freeze (Dec 21, Fable review 10c): the 11 unrated receivers
+The 11 unrated Round 1–3 receivers in the 2022–2023 snapshots (3.7 expected against 11 actual) are **not a join
+bug**. Each has a recruit row at his first school, but the source file has no grade and no stars for it:
+- Ricky Pearsall, Arizona State 2019;
+- Keon Coleman, Michigan State 2021;
+- Ja'Lynn Polk, Texas Tech 2020;
+- Adonai Mitchell, Georgia 2021;
+- Jermaine Burton, Georgia 2020;
+- Matthew Golden, Houston 2022;
+- Jayden Higgins, Eastern Kentucky 2021;
+- Tre Harris, Louisiana Tech 2020;
+- Jack Bech, LSU 2021;
+- Travis Hunter, Jackson State 2022.
+
+Isaac TeSlaa has no row at all (he came from Division II). No source row has stars without a grade, and the blank
+share is 20–33% for the 2018–2022 classes. So "unrated" in those classes partly means "the source dropped the
+grade", and real recruits sit in it. Nothing changes before the freeze: no free source here fills the gap. The flag
+stays as filed, and the drift stays a watch item. The holdout (the 2024 snapshot) has the same exposure.
 
 ## 9. Where I'd look hardest for my own error
 

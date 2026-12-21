@@ -1076,3 +1076,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   given talent −0.0030 [−0.0043, −0.0015]; talent given rank −0.0064. Final inputs: share, short, transfer, recruit
   rank + flags, team talent + flag, class 3 / 4 / 5+. Class test (4-position cut ~+0.70): WR −0.10, RB +0.42, TE +0.00,
   no pass.
+- Dec 21 (Fable review 10c): unrated-WR audit (not a join bug: the source has no grade for 10 real recruits, plus
+  TeSlaa with no row). QB added on the final forms (qb_model.py's no-sack rushing share, YPA, all-star games out):
+  passes section 6 against all three baselines (vs production only −0.0233 [−0.0361, −0.0105]); class test QB −0.21,
+  no pass. Look 8's 98.75% bound: −0.0019 (below 0 on the wider bootstrap). FROZEN: out/frozen_model.json,
+  out/frozen_holdout_2024.csv, out/frozen_forward_2025.csv (expected Round 1–3, holdout 2026 draft: QB 7.0, RB 4.9,
+  TE 5.6, WR 11.3; forward 2027 draft: QB 7.8, RB 5.6, TE 5.2, WR 17.5). Filed: if the WR drift is real, WR runs
+  below actual for 2026. Holdout not yet graded.
