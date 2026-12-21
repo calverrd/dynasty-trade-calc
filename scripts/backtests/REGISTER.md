@@ -185,6 +185,10 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   gain stays below 0 (weakest -0.0049). Next: Fable's review, a frozen model, then the 2024 class once in January. Nothing live changes.
 - **The eight filed Year 2-3 looks, run early on top of M (scripts/backtests/y2_unified/PLAN_jan8.md; owner, Dec 21, filed before scoring; scored in 2026;
   k = 8).** The 2027 list above keeps its order until the results and Fable's read are in.
+  **Scored Dec 21: none passes,** against M or against the current model. Every-week change against M: late usage +0.0019, usage per game +0.0008 (swap) and +0.0019
+  (added), target and air-yard share +0.0017, TE prior +0.0001, TE start at Game 8 +0.0011; season end 2016-23: route participation +0.0004, targets per
+  route -0.0029 [-0.0107, +0.0042] (walk-forward +0.0086). They ran on today's pre-draft odds, and the TE lab's own bar and 2024 class weren't used.
+  Open for the owner and Fable: whether these eight still take 2027 slots.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

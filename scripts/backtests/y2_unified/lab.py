@@ -54,7 +54,7 @@ def pick(tr):
 def boot(d, w, yr, a): c = np.unique(yr); S = np.array([[(d * w)[yr == k].sum(), w[yr == k].sum()] for k in c]); i = np.random.default_rng(11).integers(0, len(c), (20000, len(c))); z = S[i, 0].sum(1) / S[i, 1].sum(1); return np.quantile(z, [a, 1 - a])
 def show(lab, new, old, d, w, a=.1 / 3 / 2):
     ok = ~np.isnan(d[new].values) & ~np.isnan(d[old].values); d, w = d[ok], w[ok]; y = d.y.values; e = LL(y, d[new].values) - LL(y, d[old].values); lo, hi = boot(e, w, d.yr.values, a); by = pd.Series(e * w).groupby(d.yr.values).sum(); av = lambda v, m=slice(None): (v * w)[m].sum() / w[m].sum()
-    print(f"{lab}: {av(LL(y, d[old].values)):.4f} -> {av(LL(y, d[new].values)):.4f}, {av(e):+.4f} [96.7% {lo:+.4f}, {hi:+.4f}], better in {(by < 0).sum()} of {len(by)} | " + "  ".join(f"{p} {av(e, (d.pos == p).values):+.4f}" for p in POS))
+    print(f"{lab}: {av(LL(y, d[old].values)):.4f} -> {av(LL(y, d[new].values)):.4f}, {av(e):+.4f} [{100 * (1 - 2 * a):.4g}% {lo:+.4f}, {hi:+.4f}], better in {(by < 0).sum()} of {len(by)} | " + "  ".join(f"{p} {av(e, (d.pos == p).values):+.4f}" for p in POS))
 if __name__ == "__main__":
     for c in ("o", "S", "Y", "wo", "wS", "wY"): D[c] = np.nan
     ch = []
