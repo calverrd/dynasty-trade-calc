@@ -1608,8 +1608,21 @@
       if (!grid) return;
       const one = pickOddsIs1qb(), sf = useSfValues(activeLeague), T0 = pickOddsTable();
       const seg = (cls, v) => `<div class="${cls} flex items-center justify-center" style="width:${v}%">${v >= 10 ? v + '%' : ''}</div>`;
+      // (Dec 21, Fable review 8) build_pick_odds.py pools a later group that beats an earlier one, so pooled rows show
+      // the same numbers. Say so on the row (the group's full range and player count) so two equal rows don't read as
+      // a bug; the tooltip has each group's own rate from the file's audit rows.
+      const RAW = (PICK_ODDS_META && PICK_ODDS_META.audit && PICK_ODDS_META.audit[one ? 'oneQbRaw' : 'sfRaw']) || null;
+      const same = (a, c) => a && c && a[2] === c[2] && a[3] === c[3] && a[4] === c[4];
+      const runOf = i => { let a = i, z = i; while (a > 0 && same(T0[a - 1], T0[i])) a--; while (z < PICK_ODDS_LABELS.length - 1 && same(T0[z + 1], T0[i])) z++; return [a, z]; };
       grid.innerHTML = PICK_ODDS_LABELS.map((lab, i) => { const [lo, hi, e, st0, b] = T0[i];
-        return `<div><div class="flex justify-between text-xs mb-1"><span><strong>${lab}</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">rookie picks ${lo}–${hi}</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">${e}% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold">${seg('bg-emerald-600 text-white', e)}${seg('bg-amber-400 text-amber-950', st0)}${seg('bg-rose-500 text-white', b)}</div></div>`; }).join('');
+        const [a, z] = runOf(i);
+        let rng = `rookie picks ${lo}–${hi}`, tip = '';
+        if (z > a) {
+          const n = RAW ? RAW.slice(a, z + 1).reduce((t, r) => t + (r.n || 0), 0) : 0;
+          rng += ` · pooled ${T0[a][0]}–${T0[z][1]}${n ? `, ${n} players` : ''}`;
+          tip = RAW ? RAW.slice(a, z + 1).map(r => `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${Math.round(r.hit * r.n / 100)} of ${r.n})`).join('; ') + `. A later group can't be shown beating an earlier one, so these rows share the pooled ${e}%${n ? ` of ${n}` : ''}.` : 'Pooled with the row beside it: a later group can\'t be shown beating an earlier one.';
+        }
+        return `<div><div class="flex justify-between text-xs mb-1"><span${tip ? ` title="${esc(tip)}"` : ''}><strong>${lab}</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${rng}</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">${e}% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold">${seg('bg-emerald-600 text-white', e)}${seg('bg-amber-400 text-amber-950', st0)}${seg('bg-rose-500 text-white', b)}</div></div>`; }).join('');
       if (desc) {
         if (!desc.dataset.sf) desc.dataset.sf = desc.innerHTML;   // the superflex write-up, kept as it was
         const m = PICK_ODDS_META;
