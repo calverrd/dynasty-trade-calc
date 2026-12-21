@@ -1,0 +1,36 @@
+snap rows matched to a player id, 2012-25: builder's map 0.9979 | with nflverse players added 1.0
+
+games with an offensive snap, 2013-25 + 2012:
+kind  no stat row  stat row, no touch or points  trained on  share left out
+pos                                                                        
+QB            162                            22        8110           0.022
+RB           3676                           688       17336           0.201
+TE           4978                          1373       13288           0.323
+WR           3221                          2255       26815           0.170
+
+share left out by season:
+pos        QB     RB     TE     WR
+season                            
+2013    0.015  0.267  0.329  0.148
+2014    0.026  0.223  0.296  0.152
+2015    0.021  0.228  0.292  0.140
+2016    0.018  0.213  0.310  0.147
+2017    0.017  0.224  0.304  0.162
+2018    0.022  0.212  0.327  0.158
+2019    0.016  0.200  0.289  0.172
+2020    0.022  0.188  0.331  0.169
+2021    0.029  0.188  0.345  0.183
+2022    0.026  0.173  0.339  0.180
+2023    0.029  0.174  0.349  0.187
+2024    0.026  0.154  0.353  0.198
+2025    0.017  0.165  0.324  0.194
+
+left-out games by snap share:
+offense_pct  under 10%  10-25%  25-50%  over 50%
+pos                                             
+QB                 174      10       0         0
+RB                1830    1471     886       177
+TE                2002    2058    1799       492
+WR                3035    1614     620       207
+
+stat rows with no offensive snap, 2013-25 (special teams, or a snap gap): {'QB': {'rows': 33, 'with_touch_or_points': 6}, 'RB': {'rows': 1269, 'with_touch_or_points': 46}, 'TE': {'rows': 174, 'with_touch_or_points': 4}, 'WR': {'rows': 1302, 'with_touch_or_points': 70}}

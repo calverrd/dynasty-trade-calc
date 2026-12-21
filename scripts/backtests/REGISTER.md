@@ -64,7 +64,9 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 5. league-scoring gap scaled by the N153 ratio 40%;
 6. active odds Stage A with role and body part 35%;
 7. start/sit odds with spread from the ranges 35%;
-8. "teammate out" from the reserve list 30%.
+8. "teammate out" from the reserve list 30%. **Replaced Dec 21 by the snap-rows look** (train on every game with an offensive snap, then reset the RB / WR / TE
+   weights; one look, about 70%, Fable; scripts/backtests/snap_rows/PLAN.md). It ranks second by chance and runs first, after step 0. "Teammate out" waits for 2028.
+   - **Step 0 for all eight (Fable, Dec 21):** the current model is re-scored on every offensive-snap game before anything is compared to it.
 - **Wait for 2028:**
   - blend weights refit walk-forward (15%);
   - the weekday fit with status inputs off (10%). It can't be graded on history yet: past weekday statuses weren't

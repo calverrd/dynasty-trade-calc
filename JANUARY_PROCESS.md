@@ -91,7 +91,8 @@ Gemini's confirmation pass still follows for any page change.
    - Each tier needs 15+ settled players, and adjacent tiers must be separated, else they merge. Hits fall about 16%
      on the new label, so the 70+ tier shrinks.
    - Then everything that reads the odds (list below).
-5. **Weekly challengers:** ESPN first, then active odds.
+5. **Weekly challengers:** step 0 and the snap-rows look first (scripts/backtests/snap_rows/PLAN.md, Dec 21): the current model re-scored on every
+   offensive-snap game, then the one look that changes what the model trains on. Then ESPN, then active odds, all on that grading set.
    - The **double-discount check**: do Sleeper's or ESPN's projections already lower Questionable players? Measured on
      2022–2025 rows before Stage B runs. If they do, the page's multiply is applied to our number only, before the
      blend.
