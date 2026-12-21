@@ -980,3 +980,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ## Dec 21: 2028 prospect watch list plan (owner)
 - swarm: scripts/backtests/prospects_2028/PLAN.md (new; no run, no metrics), REGISTER.md (4 looks of 8).
+
+## Dec 21: Fable's review 8 (2028 prospect plan)
+- swarm: scripts/backtests/prospects_2028/PLAN.md (revision 1: class read and its test, draft-slot label with on-record
+  bucket hit rates, log national recruit rank, id answer key and carry-back, 2008+ recruit files, eligibility and
+  COVID rules, holdout fixed, 2027 forward test), REGISTER.md (5 looks of 8), .github/workflows/college-csv.yml and
+  scripts/college/parquet_to_csv.py (new; push-triggered; self-test with an injected missing season), NUMBERS.md N157.
+  No run, no metrics.
+- main (local 9627c77, not pushed): index.html renderPickOddsGraph (pooled rows tagged), tests/site/check_pick_pooled.mjs
+  (16 checks; 6 fail on c2e9e81), NOTES Audit status (Value chart reopened).

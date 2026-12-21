@@ -470,3 +470,11 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R62 | Scout badge and handcuff cuts (N149, N150) | Neighbours of each cut on 2016-2025, as R8 did for the Streamers reasons |
 | R63 | RB / TE college competition level (no number ships) | Lab A of scripts/backtests/feb_prospect_challengers/PLAN.md, run in shadow Dec 18 (classes 2011–2023, RB 283, TE 183; schedule strength from wr_model.schedule_ratings, the WR Breakout Score's rating): **0 of 6 pass** (k=5). Best: RB career schedule −0.0011 headline (range −0.0076 to +0.0057, 4 of 8 walk-forward); TE final-season +0.0008. The WR form (share × exp(0.15 × (schedule − 4))) hurt RB (+0.0082). Nothing added; the February B2S rerun runs Lab A again. |
 | R64 | RB 15+ odds calibration by era (rbte_model.py, no number changes) | Seen in Lab A (Dec 18): on classes 2011–2023 held out, the shipped RB 15+ odds run +3.9 points high in 2011–16 and −3.3 low in 2017–23. January / February, after the dataset rebuild: is it era scoring, draft-capital drift or the b2s target? Check only; no live input changes from this row. |
+
+## College csv conversion (`scripts/college/parquet_to_csv.py`; `swarm/dec-updates`)
+
+Feeds the 2028 prospect lab (scripts/backtests/prospects_2028/PLAN.md) and jan_ideas_lab test 5. Nothing live reads it.
+
+| ID | Number | Value | What it does | Source on record |
+|---|---|---|---|---|
+| N157 | Seasons converted (`KINDS`) | recruit classes 2008–2026; team talent 2004–2026 | Which parquet files become `data/college/*.csv` | Data limit: the first files on the sportsdataverse release (recruits checked Dec 21 2026 by shell probe and Fable's review 8; team talent from data/predraft_discover.txt). 2026 is the latest season. |

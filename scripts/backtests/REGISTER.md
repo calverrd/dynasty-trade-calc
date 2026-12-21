@@ -100,9 +100,12 @@ lower bounds.
 
 
 ## 2028 prospect watch list (owner, Dec 21; its own dataset, cap 8 for 2027; k = looks)
-Plan: scripts/backtests/prospects_2028/PLAN.md (filed before any run). Replaces the "underclassman pre-draft odds"
-note above. The baselines (base rate, stars only, production only) aren't looks.
-- Look 1: recruit grade percentile in the hit model (owner's idea) (1). Scored after jan_ideas_lab test 5.
-- Look 2: team talent percentile in the hit model (1).
-- Look 3: recruit grade percentile in the timing model (1). Scored after jan_ideas_lab test 5.
-- Look 4: 2021+ era term in the timing model (1).
+Plan: scripts/backtests/prospects_2028/PLAN.md, revision 1 after Fable's review 8 (filed before any run). It
+replaces the "underclassman pre-draft odds" note above. The baselines (base rate, production only, stars only)
+aren't looks.
+- Look 1: recruit log national rank + no-file / unrated flags, draft-slot model (1).
+- Look 2: team talent percentile, draft-slot model (1).
+- Look 3: NIL / portal term for 2021+ snapshots, draft-slot model; COVID handled by rule (1).
+- Look 4: direct hit model from college inputs, the challenger to slot-based hit odds (1). Scored after
+  jan_ideas_lab test 5, as is the stars-only hit baseline.
+- Look 5: WR cohort breakout count as a class-level input to the class test (1).

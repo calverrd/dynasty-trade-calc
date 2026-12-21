@@ -1,0 +1,46 @@
+name: College csv (recruits, team talent)
+
+# Converts the parquet-only sportsdataverse college files to csv under data/college/, for the 2028 prospect lab
+# (scripts/backtests/prospects_2028/PLAN.md section 3a) and jan_ideas_lab test 5. This workspace has no parquet
+# reader. Runs on a push to swarm/dec-updates that touches this file or the converter, because workflow_dispatch and
+# schedule only run from the default branch, and main is paused (Fable review 8). Writes only data/college/ and
+# commits it back to swarm/dec-updates; pushes made with GITHUB_TOKEN don't start workflows, so it doesn't loop.
+# Nothing live reads data/college/.
+on:
+  push:
+    branches: [swarm/dec-updates]
+    paths:
+      - .github/workflows/college-csv.yml
+      - scripts/college/parquet_to_csv.py
+
+permissions:
+  contents: write
+
+concurrency:
+  group: college-csv
+  cancel-in-progress: false
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15   # 42 small files (under 1 MB each); no rate-limited API
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Install pandas and pyarrow
+        run: pip install pandas pyarrow
+      - name: Self-test (made-up files, an injected missing season)
+        run: python3 scripts/college/parquet_to_csv.py . --selftest
+      - name: Convert (prints rows per season and the column list)
+        run: python3 scripts/college/parquet_to_csv.py .
+      - name: Commit data/college only
+        run: |
+          git add data/college
+          if git diff --cached --quiet; then echo "nothing new"; exit 0; fi
+          git diff --cached --stat
+          git -c user.name="github-actions[bot]" -c user.email="41898099+github-actions[bot]@users.noreply.github.com" \
+            commit -m "data/college: recruits 2008-2026 and team talent 2004-2026 as csv (college-csv.yml)"
+          git pull --rebase origin swarm/dec-updates   # the branch may have moved since checkout
+          git push origin HEAD:swarm/dec-updates
