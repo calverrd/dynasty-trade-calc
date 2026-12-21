@@ -1053,3 +1053,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   doesn't fire), JANUARY_PROCESS §2 table (TE variants and RB swap wait for 2028), prospects_2028 PLAN + checks.py
   (roster overrides a recruit row only when 2+ years older; the 15 too-old roster readings by gap; top-30 hand read
   before any page).
+- Dec 21 (Fable 9b-3): prospects_2028 PLAN: the 15 roster readings are late, not early; rows the rule makes impossible are dropped, counted and named.
