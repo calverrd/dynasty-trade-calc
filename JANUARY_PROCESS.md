@@ -180,3 +180,47 @@ Stopped (Fable):
 - more cut searches on the tags;
 - reading tiers or reasons off single Streamers weeks;
 - CHEAP / PRICEY, including any graded shadow record.
+
+## 9. League tab (Fable's seventh review, Dec 20)
+Done Dec 20 on main (3bb4a05, awaiting Gemini):
+- the no-Win-Now playoff odds shrink toward the league mean;
+- po_core.mjs runs again, with new step-0 checks;
+- the trend and divisions notes, and the Title note;
+- no Title change on trades, and whole-point changes.
+
+**Open, owner's call:** a team out of the playoffs keeps "Contender" and its C: tags. Mute them or say "eliminated"?
+teamArchetype feeds 19 callers.
+
+Before January (no new looks):
+- **J8 grade:** po_core as of each week with all-0 or all-equal Win Now (since Dec 20 the same thing: the league-mean
+  shrink), divisions and brackets applied. Report division seasons separately; resample by league-season. This grades
+  everything but the Win Now term.
+- **Weekly odds log** from now on, with no league or team names, so the Win Now term can be graded forward.
+- **By league format:** spread, mean and between-team spread. The weight of 8 implies teams differ by about 7.8 points
+  (22 ÷ √8), which the seasons can check.
+- **Pre-game win chances** graded on 2026's archived projections and Sleeper's saved starters. The 960-game check
+  graded the season-mean version, not the projection version.
+- **1.01 odds as-of:** they can't be graded yet; as-of mode divides today's Max PF by the earlier week count.
+- **Team types:** they're conventions that survived Lab 61, which tested stability, not usefulness. Describe them that
+  way.
+
+Stopped (Fable):
+- describing the team-type cuts as validated;
+- more cut searches on 156 team-seasons;
+- tuning the slope clamp on one league;
+- reading title-odds differences on 10 champions.
+
+## 10. WR early declare by era (Dec 20; outside models, then the owner's reviewer)
+An outside model's early-declare flag broke on 2020–23. In ours it weakened: given pick, +1.33 log-odds (2011–19) to
++0.61 (2020–23). That change is about one standard error, so it isn't distinguishable from chance (raw effect 1.39 → 0.87,
+change 0.52, SE 0.72). Lab B's era calibration for the whole WR model was +0.1 (2011–16) and −0.2 (2017–23). The Dec 20
+table used `up` (best season ever, career to date); January redoes it on the Years 1–3 label, where 2020–23 are finished.
+- **Rule, filed before the run:** the shipped early-declare term is checked on held-out 2020–23 classes (held-out
+  calibration of the term, Years 1–3 label). With about 20 hits in four classes the check will almost surely be
+  inconclusive, and **inconclusive means the term stays as it is**. The term changes only if its 2020–23 held-out effect
+  is below zero with its 90% range excluding the 2011–19 effect.
+- **Free only if nothing changes:** checking the shipped term costs no look. Dropping it or adding an era term is a new
+  variant and costs one (REGISTER).
+- **Why it may last:** NIL money and the transfer portal keep good receivers in school longer, not only the COVID year;
+  and "3 or fewer college seasons" depends on how a 2020 season is counted. Check how build.py counts it.
+

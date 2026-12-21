@@ -973,3 +973,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 ## Dec 20: Fable's sixth review (advice signals)
 - main (local 15e7b96, not pushed): index.html (stratTrack, STRAT_ONCE, STRAT_COIN, STRAT_FEW), report.html (Streamers 2026 29% of 888), scripts/report/write_column.py ("if he plays"), NOTES.md (Value chart and Weekly Report rows reopened), NUMBERS.md N85, tests/site/check_strat_track.mjs (fails on origin/main).
 - swarm: JANUARY_PROCESS.md §8, REGISTER.md (5 ideas, k = 5).
+
+## Dec 20: Fable's seventh review (League tab) and the early-declare check
+- main (local 3bb4a05, not pushed): index.html (playoffModel no-Win-Now shrink, trend / divisions / Title wording, trade odds whole points, no Title change), scripts/backtests/playoff_odds/po_core.mjs (+playoffFieldSize), po_core_step0.mjs (new checks; fails on the old page), NOTES.md (League tab and Trade calc rows reopened), NUMBERS.md P6.
+- swarm: JANUARY_PROCESS.md §9 and §10, REGISTER.md (5 League ideas; prospect notes).

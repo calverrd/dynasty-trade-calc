@@ -79,3 +79,19 @@ lower bounds.
 - Streamers against the same slots picked by Sleeper rank alone (streamers, 1).
 - Show a tag only after it has held N days, N fixed first (signal log, 1).
 - To do: total the tag looks already spent (first trim, gapvar, cuts) here.
+
+## League tab (Fable's seventh review, Dec 20; k = looks)
+- Redraw each team's mean once per simulated season (1).
+- Max PF so far as a past stand-in for Win Now, to test the weight of 8 (1).
+- Win-chance spread from projection error (about 19 points for a 9-starter superflex lineup) (1).
+- Team type from the page's own playoff odds (1).
+- Last season's league mean and spread in place of 110 and 22 (1).
+
+## Prospects from outside models (Dec 20; not registered as looks yet)
+- WR early declare on 2020–23: a check of the shipped term (JANUARY_PROCESS §10). Free unless it changes the model,
+  then 1.
+- Projected outcomes for unfinished careers (isotonic, from early seasons): a sensitivity check only, never the grading
+  label.
+- Underclassman pre-draft odds (career-stage rows, plus the first 4 games): only if the owner wants odds before players
+  declare. A large build with its own label problem (drafted at all).
+
