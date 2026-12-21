@@ -488,7 +488,8 @@ if "--board-2028" in sys.argv:
     Bd = pd.concat(out)
     Bd["tier"] = [next(t for lo, t in TIERS if p >= lo) for p in Bd.p_r13_2028]
     keep = ["player_name", "position_group", "pos_team", "true_class", "hs_recruit", "hs_roster", "hs_first", "hs",
-            "stars", "share", "tpct", "transfer", "p_drafted_2027", "p_r13_2028", "tier"]
+            "stars", "share", "short", "ypa", "lrank_f", "unrated", "nofile", "tpct", "tpct_miss", "transfer", "c3", "c4", "c5",
+            "p_drafted_2027", "p_r13_2028", "tier"]   # every model input, for review
     Bd = Bd.sort_values("p_r13_2028", ascending=False)
     Bd[keep + ["player_id"]].round(4).to_csv(os.path.join(OUT, "board_2028_draft.csv"), index=False)
     print(f"\n== 2028 board (the 2026 season, games through {last}; frozen model {M['built_on_commit']}): "
