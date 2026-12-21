@@ -280,9 +280,13 @@ WR 54, QB 39, RB 18, TE 12; Rounds 2–3 WR 115, RB 57, TE 55, QB 25 (Fable's co
         2028 list. Before anything is shown, the class year of the top 30 names is read by hand.
   - **Junior-college recruit rows are unrated for Look 1.** Where another reading is 2+ years older than the recruit
     class, the grade is on a JUCO scale, not the high-school one (18 drafted players, Dec 21).
-- **The COVID year is a rule too:** players enrolled by 2020 got 2020 free. For seasons from 2020 on, their
-  college years used = years since high school − 1. This term is zero for every 2026 board player, so no fitted
-  era term carries it.
+- ~~**The COVID year is a rule too:** players enrolled by 2020 got 2020 free; college years used = years since high
+  school − 1.~~ **Removed Dec 21 (Fable review 10; Look 7, a correction).** The draft clock runs on years since high
+  school, which COVID didn't change, and few Round 1–3 players took the extra year. The subtraction put 2020–2021
+  sophomores below any value in training and inflated the 2022–2023 draft counts. Years used = years since high
+  school at `s`, with no adjustment.
+- **The RB production measure, filed:** scrimmage yards ÷ the team's rush + receiving yards. It matches the WR and TE
+  form, and it isn't swapped for "per team play" later; that would be a second form (Fable review 10).
 - **The 2020 season:** a production season needs half the team's games, not 6 games, since only 112 teams had a
   player with 6+ games against 130 in 2019. Other seasons keep wr_model.py's 6 games (N52).
 

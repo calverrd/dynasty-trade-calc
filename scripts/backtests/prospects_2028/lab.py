@@ -37,6 +37,9 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
 ROOT, CACHE, NFLV = sys.argv[1], sys.argv[2], sys.argv[3]
+# --covid-sub: the first run's rule (years used minus 1 for players enrolled by 2020), kept only to reproduce the
+# Dec 21 confirmation; the filed rule since Fable review 10 is no subtraction (registered as Look 7, a correction)
+COVID_SUB = "--covid-sub" in sys.argv
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(HERE, "out")
 C = 0.3                      # PLAN section 5: reused from y2_model.py (NUMBERS N22, no comparison: rework list)
@@ -105,7 +108,8 @@ F["short"] = (~full).astype(float)
 F = F.merge(PP, left_on="player_id", right_index=True, how="left")
 F["D"] = F.season + 2
 F["years_at_D"] = F.D - F.hs
-F["yrs_used"] = F.season - F.hs + 1 - ((F.season >= 2020) & (F.hs <= 2020)).astype(float)   # the COVID year
+F["yrs_used"] = F.season - F.hs + 1 - (((F.season >= 2020) & (F.hs <= 2020)).astype(float) if COVID_SUB else 0.0)
+F["true_class"] = F.season - F.hs + 1   # years since high school at s (the draft clock; COVID didn't change it)
 prior_team = U.sort_values("season").groupby("player_id")[["season", "pos_team_id"]].apply(lambda d: list(zip(d.season, d.pos_team_id)))
 F["transfer"] = [float(any(ss < s and tt != tm for ss, tt in prior_team.get(p, []))) for p, s, tm in zip(F.player_id, F.season, F.pos_team_id)]
 TT = pd.read_csv(os.path.join(ROOT, "data", "college", "cfb_team_talent.csv.gz"))
@@ -188,7 +192,7 @@ def run(cols, scheme):
             P = fit_pred(tr, te, cols, classes)
             yi = np.array([classes.index(v) for v in te.y])
             ll = -np.log(P[np.arange(len(te)), yi])
-            o = te[["player_id", "season", "position_group", "cohort", "y"]].copy()
+            o = te[["player_id", "season", "position_group", "cohort", "y", "true_class", "unrated", "nofile"]].copy()
             o["ll"] = ll
             o["p_r13"] = P[:, [classes.index(c) for c in classes if c in ("r1", "r23")]].sum(1)
             out.append(o)
@@ -240,6 +244,41 @@ for nm, cols in LOOKS:
         cur = cur + cols
 print(f"   final draft-slot model inputs: {cur}")
 
+print("\n== diagnostics (Fable review 10)")
+Hc = run(cur, "buffered")
+Hc["act"] = Hc.y.isin(["r1", "r23"]).astype(float)
+t = Hc[Hc.season.isin([2020, 2021])].groupby(["season", "true_class"]).agg(exp=("p_r13", "sum"), act=("act", "sum"), n=("act", "size"))
+print("   snapshots 2020-2021, expected vs actual Round 1-3 picks by true class year (years since HS at s):")
+print("   " + t.round(1).to_string().replace("\n", "\n   "))
+t2 = Hc[~Hc.season.isin([2020, 2021])].groupby("true_class").agg(exp=("p_r13", "sum"), act=("act", "sum"), n=("act", "size"))
+print("   other snapshots, same: " + "; ".join(f"class {int(k)}: {r.exp:.1f} / {int(r.act)} (n {int(r.n)})" for k, r in t2.iterrows()))
+# L1 split: rated only, flags alone vs rank alone, and a placebo (rank shuffled among rated players within each season)
+def look_ll(cols_a, cols_b, rows=None):
+    A, B = run(cols_a, "buffered"), run(cols_b, "buffered")
+    d = B.ll - A.ll
+    if rows is not None:
+        d = d[rows(A)]
+    return d.mean(), len(d)
+base_noL1 = [c for c in cur if c not in ("lrank_f", "unrated", "nofile")]
+dr, nr = look_ll(base_noL1, cur, lambda A: (A.unrated == 0) & (A.nofile == 0))
+print(f"   L1 on rated players only: {dr:+.4f} per row (n {nr:,})")
+df_, _ = look_ll(base_noL1, base_noL1 + ["unrated", "nofile"])
+dk, _ = look_ll(base_noL1, base_noL1 + ["lrank_f"])
+print(f"   flags alone {df_:+.4f} per row; rank alone {dk:+.4f}; both (L1) {look_ll(base_noL1, cur)[0]:+.4f}")
+keep = F["lrank_f"].copy()
+rated = (F.unrated == 0) & (F.nofile == 0)
+F.loc[rated, "lrank_f"] = F[rated].groupby("season").lrank_f.transform(lambda x: x.sample(frac=1, random_state=7).values)
+dp, _ = look_ll(base_noL1 + ["unrated", "nofile"], cur)
+F["lrank_f"] = keep
+print(f"   placebo (rank shuffled among rated players within each season), on top of the flags: {dp:+.4f} per row "
+      f"(should be about 0; the real rank on top of the flags: {look_ll(base_noL1 + ['unrated', 'nofile'], cur)[0]:+.4f})")
+miss = F[F.season.isin(SNAP)].groupby("season").tpct_miss.mean().round(3).to_dict()
+print(f"   team talent missing share by season: {miss}")
+later = set(U[U.season > 2013].player_id)
+b13 = U[(U.season == 2013) & U.position_group.isna()]
+print(f"   2013 blank-position rows: {len(b13)}; the player has a later season: {b13.player_id.isin(later).sum()}, "
+      f"no later season: {(~b13.player_id.isin(later)).sum()}")
+
 print("\n== the class read's count test: held-out expected Round 1-3 picks per class vs actual (buffered)")
 H = run(cur, "buffered")
 H["act"] = H.y.isin(["r1", "r23"]).astype(float)
@@ -249,11 +288,11 @@ for pos in CLS:
     rho = spearmanr(h.exp, h.act).statistic
     perm = np.array([spearmanr(h.exp, RNG.permutation(h.act.values)).statistic for _ in range(NDRAW)])
     rows.append((pos, h, rho, perm))
-k = len(rows)
+k = 4   # the plan's family: four positions (QB not yet built), so the cut is the four-test one (Fable review 10)
 for pos, h, rho, perm in rows:
     c = np.quantile(perm, 1 - 0.05 / k)
     print(f"   {pos}: rank correlation {rho:+.2f} over {len(h)} classes (drafts {h.index.min() + 2}-{h.index.max() + 2}); "
-          f"cut {c:+.2f} (5% family-wise over {k}) -> {'PASS' if rho > c else 'no pass'}")
+          f"cut {c:+.2f} (5% family-wise over {k} positions) -> {'PASS' if rho > c else 'no pass'}")
     print("      expected / actual by draft: " + "; ".join(f"{s + 2}: {e:.1f} / {int(a)}" for s, (e, a) in h.iterrows()))
 
 print("\n== section 6 bar: the final draft-slot model against each baseline (90% range) and calibration")
@@ -267,5 +306,4 @@ for pos in CLS:
           "; ".join(f"{100 * a:.1f}/{100 * b:.1f}" for a, b in zip(t.pred, t.obs)) + f"  (n {int(t.n.iloc[0])} a decile)")
     top = h.nlargest(max(1, len(h) // 100), "p_r13")
     print(f"      top 1%: predicted {100 * top.p_r13.mean():.1f}%, observed {100 * top.act.mean():.1f}% (n {len(top)})")
-print("\n== where I'd look hardest: the expected counts run high for drafts 2022-2023 at every position (snapshots 2020-"
-      "2021, the COVID-year seasons); the era term (L3) didn't pass, so the excess is printed here for the next review")
+print(f"\nrule: years used {'minus 1 for players enrolled by 2020 (the first run, --covid-sub)' if COVID_SUB else 'with no COVID subtraction (filed since Fable review 10)'}")

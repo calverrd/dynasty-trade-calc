@@ -197,5 +197,10 @@ order.
   jan_ideas_lab test 5, as is the stars-only hit baseline. It also needs a free slot on the prospect hit-label cap
   (full with jan_ideas_lab's eight), so it runs in 2027 only if 8a or 8b doesn't run.
 - Look 5: WR cohort breakout count, reported beside the WR class test (1).
+- Look 7 (a correction, Fable review 10, Dec 21): drop the COVID subtraction from years used. The draft clock runs
+  on years since high school, which COVID didn't change; the subtraction pushed 2020–2021 sophomores below any value
+  in training (1). **Scored Dec 21:** the 2020–2021 excess is gone (WR, RB and TE expected counts now match by class
+  year). The base model now beats production only. The class count test is still no pass at every position, and it
+  isn't re-tried as a pass.
 - Look 6: do class hit totals vary more than chance once slots are known? Run first; it decides what goes beside
   the count test, not whether it runs (1).

@@ -1065,3 +1065,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Final model vs baselines: all pass (vs production only −0.0240, 11 of 11). Class count test: WR +0.66 (cut +0.66),
   RB +0.02, TE +0.00: no pass at any position. Expected counts run high for drafts 2022–2023.
 - Not run yet: QB, P(hit) (needs January's Years 1–3 labels), Looks 4–6.
+- Dec 21 (Fable review 10): COVID subtraction removed (Look 7, a correction; the first run's rule kept behind
+  --covid-sub, out/lab_out_covidsub.txt). Rerun: L1 −0.0160 [−0.0197, −0.0122], L2 −0.0060 [−0.0093, −0.0032]
+  pass; L3 no. Base vs production only now passes (−0.0029). 2020–2021 counts now match by class year. Class test
+  (four-position cut +0.67/+0.68): WR −0.11, RB +0.45, TE −0.13, no pass. New: across other snapshots, class year 2 is
+  over-predicted (122.7 vs 97) and class 3 under (76.1 vs 94). Placebo for L1: +0.0003 (about 0). 2013 blank-position
+  rows: 268 of 269 have no later season.
