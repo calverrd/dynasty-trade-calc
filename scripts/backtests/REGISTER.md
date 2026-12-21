@@ -148,6 +148,11 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
     walk-forward.
   - Block C (spread, total, pace) is not run: Fable's Dec 9–10 kicker check already stopped it.
 
+## Role Forecast windows 2016-2025 (its own dataset; section started Dec 21 2026, scored in 2026)
+- Earlier: v2 blend; Lab 55 (xFP as an input); Lab 57 (WR curve); role_util_lab (HV, EFF, STAB, ALL); last-season PPG (Dec 9-10).
+- **Dec 21, filed before scoring (scripts/backtests/role_inputs/PLAN.md; k = 5):** route share (1); catchable target and
+  air-yard shares (1); last-season PPG (1); draft capital for Years 1-3 (1); silent games as zeros (1).
+
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
   age curve for every player, so a rookie the model rates far above or below his price gets the average multiplier). Graded

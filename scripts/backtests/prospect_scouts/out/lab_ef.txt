@@ -1,0 +1,26 @@
+old WR without a gsis id by round: {3: 2, 4: 4, 5: 8, 6: 11, 7: 23}
+== E. WR Day 3 flag
+  1999-2010: n 395 hits 43 | 0.2687 -> 0.2649, diff -0.0038 [one-sided 95% bounds -0.0104, +0.0028], better in 7 of 12
+    R1: n 50 did 46.0%; rank said 43.2%, with flag 41.9%
+    R2-3: n 119 did 13.4%; rank said 17.5%, with flag 21.1%
+    D3: n 226 did 1.8%; rank said 4.7%, with flag 3.1%
+  2011-2023 held out (where the idea came from): -0.0017, better in 10 of 13
+
+== F. odds shown before the draft (ESPN board, 2011-2021)
+  rows 1175, drafted 65%, hits 127 (undrafted hits 2: James Robinson, Allen Hurns); drafted hits in these classes 128; ranks 1-373, by class {2011: 109, 2012: 80, 2013: 81, 2014: 108, 2015: 116, 2016: 113, 2017: 122, 2018: 101, 2019: 122, 2020: 109, 2021: 114}
+  F0 said / did:
+    0%-5%: n 597 said 3% did 2% | F1 says 2%
+    5%-10%: n 219 said 7% did 7% | F1 says 6%
+    10%-20%: n 170 said 14% did 12% | F1 says 12%
+    20%-40%: n 103 said 28% did 32% | F1 says 26%
+    40%-70%: n 69 said 54% did 48% | F1 says 53%
+    70%-100%: n 17 said 89% did 88% | F1 says 90%
+    WR: n 502 said 10.1% did 9.6%; AUC 0.852
+    RB: n 323 said 12.2% did 9.6%; AUC 0.858
+    TE: n 196 said 12.5% did 10.2%; AUC 0.884
+    QB: n 154 said 14.8% did 18.2%; AUC 0.832
+    board rank 1-32: n 109 said 52% did 53%
+    board rank 33-64: n 121 said 25% did 26%
+    board rank 65-105: n 143 said 13% did 11%
+    board rank 106-400: n 802 said 4% did 3%
+  F1 slope 1.06, shift -0.03 | log loss 0.2448 -> 0.2445, diff -0.0003 [98.3% -0.0034, +0.0031], better in 8 of 11 | WR +0.0009 RB -0.0038 TE -0.0017 QB +0.0048
