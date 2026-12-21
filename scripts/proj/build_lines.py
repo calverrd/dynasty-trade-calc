@@ -3,6 +3,9 @@
 Used by Stats -> Schedule Edge for D/ST and K (Dec 2026, from public research on D/ST and kickers):
   - games with a posted line use it (spread_line = expected home margin, total_line);
   - games without one use market ratings built from each team's last 6 posted lines (index.html).
+(Dec 21 2026) nflverse blanks the coming week's lines for a while on Sunday afternoons (seen Dec 20: 16 lines at 17:33Z, none at
+20:57Z, back by Monday). A blank then replaced the posted line until Tuesday's run. Now an unplayed game keeps the last line this
+file had while the source has none; a line the source does have always wins.
 Usage: python scripts/proj/build_lines.py <raw dir with games.csv> data/lines.json
 """
 import json
@@ -13,6 +16,25 @@ from datetime import datetime, timezone
 import pandas as pd
 
 TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "JAC": "JAX"}
+
+
+def keep_posted(rows, out, season):
+    """Fill an unplayed game's missing spread or total from the file already there (same season, week and teams)."""
+    try:
+        with open(out) as f:
+            old = json.load(f)
+    except (OSError, ValueError):
+        return 0
+    if old.get("season") != season:
+        return 0
+    was = {(r[0], r[1], r[2]): r for r in old.get("g", [])}
+    n = 0
+    for r in rows:
+        o = was.get((r[0], r[1], r[2]))
+        # both or neither: a spread from one run with a total from another would be a line nobody posted
+        if o and r[6] is None and r[7] is None and (r[3] is None or r[4] is None) and o[3] is not None and o[4] is not None:
+            r[3], r[4] = o[3], o[4]; n += 1
+    return n
 
 
 def main(raw, out):
@@ -29,6 +51,7 @@ def main(raw, out):
              num(r.spread_line), num(r.total_line), r.roof if isinstance(r.roof, str) else None,
              None if pd.isna(r.home_score) else int(r.home_score), None if pd.isna(r.away_score) else int(r.away_score)]
             for r in g.itertuples(index=False)]
+    kept = keep_posted(rows, out, cur)
     doc = {"season": cur, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "cols": ["w", "home", "away", "spread", "total", "roof", "hs", "as"],
            "note": "spread = expected home margin (nflverse spread_line); null = no line posted yet",
@@ -39,7 +62,7 @@ def main(raw, out):
     with open(tmp) as f:
         json.load(f)
     os.replace(tmp, out)
-    print(f"lines.json: {cur}, {len(rows)} games, {sum(r[3] is not None for r in rows)} with a line")
+    print(f"lines.json: {cur}, {len(rows)} games, {sum(r[3] is not None for r in rows)} with a line" + (f" ({kept} kept from the last run: blank at the source)" if kept else ""))
 
 
 if __name__ == "__main__":
