@@ -662,9 +662,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     about 6 points between weeks are simulation noise (500 runs a week). (4) A league with divisions but no LEAGUE_RULES
     entry says division winners' spots aren't modelled. (5) The card's test line says it was an earlier version (no Win
     Now term, no division rules) and that Title was no better than records alone (10 champions). Trade checks and idea
-    cards no longer show a Title change. (6) Trade odds changes show whole points, or "under 1". Not changed (owner's
-    call): Fable's must-fix 7, muting C: tags or saying "eliminated" for a team out of the playoffs, because
-    teamArchetype feeds 19 callers (trade card, strategy tags).
+    cards no longer show a Title change. (6) Trade odds changes show whole points, or "under 1". Not changed: Fable's must-fix 7
+    (mute C: tags or say "eliminated" for a team out of the playoffs). Owner, Dec 20: teams out of the playoffs keep
+    their Contender tag.
   - **Fable review 6, the advice signals (Dec 20):** wording fixes, live during the freeze. (1) Every strategy-tag record
     (stratTrack) says its seasons are the ones its rules were chosen on, except the young BUY (live), whose rule was fixed
     first. It shows the rate counting each player once with the player count (STRAT_ONCE, from strategy_tags/cuts_out.txt
