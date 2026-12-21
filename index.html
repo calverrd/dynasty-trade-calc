@@ -10415,6 +10415,18 @@
       (Array.isArray(P) ? P : Object.values(P)).forEach(x => { if (x && !x.pick && !x.alt && x.pos === pos) { [normName(x.name), boardKey(x.name)].forEach(k => { if (!m.has(k)) m.set(k, x.id); }); if (!ma.has(aliasKey(x.name))) ma.set(aliasKey(x.name), x.id); } });
       return p => { const id = m.get(normName(p.n)) ?? m.get(boardKey(p.n)) ?? ma.get(aliasKey(p.n)), o = id != null ? OWN[id] : undefined; return o == null ? 'fa' : o === ME ? 'me' : T[o] ? T[o].n : 'fa'; };
     }
+    // (Dec 21; Fable review 11, owner) the record of the highest odds, on the card itself: past rookies at 75%+ hit less often than their odds
+    // said. Counted from the file on every draw, all four positions together (3 to 20 players each, too few apart), on the players "Did the
+    // odds come true?" counts (settled, 6+ rookie games). 75 and the 5-point line: NUMBERS.md N158.
+    function y2TopBand(D) {
+      let n = 0, hit = 0, said = 0; const yrs = [];
+      Object.values(D.pos || {}).forEach(Q => Q.players.forEach(p => {
+        if (!(p.settled && p.fin && !p.thin && p.now != null && p.best != null && p.now >= 75)) return;
+        n++; said += p.now; hit += p.best >= Q.mark ? 1 : 0; yrs.push(p.yr); }));
+      if (!n) return '';
+      const s = Math.round(said / n), r = Math.round(100 * hit / n), hot = said / n - 100 * hit / n >= 5;
+      return `<p data-y2top class="text-[11px] leading-snug text-[#5d6672] dark:text-[#98a2ae]"><b class="text-[#1b1f24] dark:text-[#e8eaed]">${hot ? 'Read odds of 75% or more a little lower.' : 'Odds of 75% or more:'}</b> Past rookies there were given ${s}% on average, and ${hit} of ${n} (${r}%) hit (all four positions, ${Math.min(...yrs)}–${Math.max(...yrs)} classes).</p>`;
+    }
     function renderY2(pos) {
       const host = document.querySelector(`.rok-y2[data-pos="${pos}"]`); if (!host) return;
       const card = 'bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl';
@@ -10537,6 +10549,7 @@
             <div class="flex items-center gap-2 flex-wrap mt-1">${live ? (inProg ? `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-[#f2b51d]/20 text-[#8a5a00] dark:text-[#f2b51d]">Through Week ${D.through} · tiers lock after Week 18</span>` : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${Y2.yr} rookie season over · tiers locked</span>`) : `<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${Y2.yr} class · end-of-rookie-year numbers${rows.some(p => p.s2 != null && p.s2_stage && p.s2_stage !== 'hold') ? ' · live = this season' : ''}</span>`}<span class="text-[10.5px] cm-num ${sub2}">Graded on ${P.classes[0]}–${P.classes[1]}, ${P.n_train} ${pos}s</span></div></div>
             <div class="flex items-center gap-1.5"><select class="y2-year min-h-[44px] rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] px-2 text-xs font-semibold" aria-label="Draft class">${years.map(y => `<option value="${y}"${y === Y2.yr ? ' selected' : ''}>${y}${y === D.season && !(D.last_done >= D.season) ? ' (live)' : ''}</option>`).join('')}</select><button type="button" class="y2-all min-h-[44px] px-3 rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] text-xs font-bold hover:border-[#2563eb] cursor-pointer shrink-0">📈 All trends</button></div></div>
           <details class="nl-fold rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] px-3"><summary class="min-h-[44px] flex items-center cursor-pointer text-[11.5px] font-semibold">How this works<span class="ml-1.5 text-[10px] opacity-70" aria-hidden="true">▾</span></summary><p class="text-[11px] ${sub2} pb-2.5 leading-relaxed">${y2Para}</p><p class="text-[11px] ${sub2} pb-2.5 leading-relaxed">${y2Ret}</p><p class="text-[11px] ${sub2} pb-2.5 leading-relaxed"><b>The line under each player</b> is written from the model's own numbers after every game: "lifted by" = how many points of his odds each input adds against the average past rookie ${pos} after the same number of team games; the percentile compares him with those same rookies (${P.classes ? P.classes.join('–') : ''}); "most like" = the three past rookies closest to him on the model's inputs, with their best Year 2–3 PPG (✓ = ${P.mark}+). The closest-ten count is context, not a second set of odds: as a ranking of past rookies it does no better than the odds themselves.</p></details>
+          ${y2TopBand(D)}
           ${movers}
           ${ownSeg || sortSel ? `<div class="flex flex-wrap items-center justify-between gap-2">${ownSeg}${sortSel}</div>` : ''}
           ${phone ? (cards ? `<div class="space-y-2">${cards}</div>${shown.length > 12 ? `<button type="button" data-y2more="1" class="w-full min-h-[44px] rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216] text-xs font-bold text-[#2563eb] dark:text-[#60a5fa] cursor-pointer">${capped ? `Show all ${shown.length}` : 'Show the top 12'}</button>` : ''}` : `<div class="py-6 text-center text-xs ${sub2}">${shown.length === rows.length ? `No ${pos}s in this class.` : 'Nobody here matches the roster filter.'}</div>`) : y2Table}
@@ -10578,6 +10591,7 @@
           <button type="button" class="y2-all text-[11px] font-bold px-2 py-0.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216] hover:border-[#2563eb] cursor-pointer">📈 All trends</button>
         </div>
         <p class="text-[11px] ${sub} mb-2">${y2Para} ${y2Ret}</p>
+        <div class="mb-2">${y2TopBand(D)}</div>
         ${y2Table}
         ${y2Tiers}
       </div>`;
@@ -10605,6 +10619,8 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 21', 'Rookies: each card shows how the highest Year 2–3 odds have done. Past rookies at 75% or more hit less often than their odds said, so read those a little lower. The odds themselves didn\'t change.'],
+      ['Dec 21', 'How it works: the projections\' live record now counts everyone who was on the field. A player with an offensive snap and no stats counts as 0 (he used to be left out), and every graded week is redone that way.'],
       ['Dec 18', 'Matchups: a QB-for-QB start / sit call is read on a wider spread (gap ÷ 11.2, was 9.6), so it reads one step less sure at the same gap. On 23,621 QB pairs (2022–2025) the old number ran about 2 points hot ("lean" said 60%, 58% happened); RB, WR and TE calls already matched what happened and don\'t change.'],
       ['Dec 17', 'Weekly Report: risers priced at or above the backtest\'s cheap / priced line (KTC 4,100) say so ("mostly priced") instead of "buy before the price catches up"; Movers has an All / RB / WR / TE filter and "also Running hot / cold" chips; Doubtful players lose Expect next; a Year 2–3 player who hit as a rookie reads "another X+ PPG (hit as rookie)". Streamers has a D/ST pill and lists D/STs in every league, and a Sleeper outage no longer marks everyone free for 10 minutes.'],
       ['Dec 17', 'Stats: D/ST and K show in every league: the Schedule Edge pills, Projections → K and the header search. A league that doesn\'t start one is scored on Sleeper\'s standard keys, and the label says so (before, a league without a DEF slot was scored on its own DEF keys under a "Standard" label). Matchups and lineup totals still count only your league\'s starting slots.'],
