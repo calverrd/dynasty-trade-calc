@@ -10,7 +10,9 @@
 //   const m = playoffOdds({ league, owners, T, winNow, data, rules, asOf });
 //     league  { id, season, playoffTeams, playoffType, playoffReseed, median, draftOrder }  (the page's activeLeague)
 //     owners  team keys in the page's order;  T  { key: { r: 'w-l-t', pf, mpf, div, rid } }  (the page's T)
-//     winNow  { key: lineup value } (the page's winNowOf; all 0 = no lineup term, as the Dec 10 backtest ran)
+//     winNow  { key: lineup value } (the page's winNowOf). All 0 (or all equal) = no lineup term: each mean is points per game
+//             pulled toward the league mean with weight G / (G + 8). Before Dec 20 all 0 meant raw points per game, which is
+//             not the Dec 10 backtest (that shrank toward the league mean); J8 grades with all-equal or all-0 values now.
 //     data    { weeks: [Sleeper matchups per week], regEnd, state }  (the page's playoffData())
 //     rules   the league's LEAGUE_RULES entry or null;  asOf  { G, w, pf, N } or omitted (live)
 //   m.base = { po, bye, title, last, poN, cond } (percent per team in owners order), plus the model's means and spread.
@@ -37,7 +39,8 @@ export function coreSource(html) {
   if (!PO_N) throw new Error('index.html no longer sets PO_N');
   const ptsOf = (html.match(/^\s*const ptsOf = m => [^\n]+$/m) || [])[0];
   if (!ptsOf) throw new Error('index.html no longer defines ptsOf');
-  const fns = ['mulberry32', 'hashStr', 'playoffSeeds', 'runPlayoffSim', 'playoffModel', 'rebuildRecords'].map(n => extract(html, `function ${n}(`));
+  // (Dec 20) playoffFieldSize too: playoffModel calls it since 982eaa0 (Dec 14), and step 0 failed without it
+  const fns = ['mulberry32', 'hashStr', 'playoffFieldSize', 'playoffSeeds', 'runPlayoffSim', 'playoffModel', 'rebuildRecords'].map(n => extract(html, `function ${n}(`));
   const rules = { QUOTA_LOTTERY_RULES: extract(html, 'const QUOTA_LOTTERY_RULES = '), DIV_BRACKET_RULES: extract(html, 'const DIV_BRACKET_RULES = ') };
   return { PO_N, ptsOf: ptsOf.trim(), fns, rules };
 }

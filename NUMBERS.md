@@ -74,7 +74,7 @@ the xFP and injury files, which this workspace can't download. A GitHub Actions 
 
 | # | Prior | Value | What it does | Source | On record |
 |---|---|---|---|---|---|
-| P6 | Win Now weight | 8 games | Team mean = w × PPG + (1 − w) × (league mean + slope × Win Now gap), w = G / (G + 8) | Hand-set Nov 24 2026 (commit 5a6be03) | The weight of 8 was not compared with other weights. The spread's Bessel correction was tested on 960 real games, but that test was not about this weight. |
+| P6 | Win Now weight | 8 games | Team mean = w × PPG + (1 − w) × (league mean + slope × Win Now gap), w = G / (G + 8) | Hand-set Nov 24 2026 (commit 5a6be03) | The weight of 8 was not compared with other weights. The spread's Bessel correction was tested on 960 real games, but that test was not about this weight. Dec 20 (Fable review 7): with no Win Now values the same weight pulls toward the league mean (before, raw points per game). |
 | P7 | Spread stand-in | 22 points | Weekly score spread used until there are more than 10 team-games beyond the number of teams | Hand-set Nov 24 2026 (commit 0884d9f) | Not tested. Used only in the first weeks. |
 | P8 | Mean stand-in | 110 points | League scoring mean before any week is scored | Hand-set Nov 24 2026 | Not tested. Used only before Week 1 is scored. |
 | P9 | Max-points terms | League mean × 1.15 before any games; noise 0.7 × spread | Max points per game, for leagues that give the 1.01 to the non-playoff team with the lowest Max PF | Hand-set Nov 24 2026 | Not tested. |
