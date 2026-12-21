@@ -88,6 +88,16 @@ def cut_lines(S, W):
     return out
 
 
+LAST_WEEK = 18      # the regular season's last week (17 before 2021)
+ODDS_MIN_LEFT = 3   # NUMBERS.md N159: with two weeks left the odds run low (said 36%, got 54%; 2013-2025), so none are given
+
+
+def odds_window(W):
+    """(Dec 21 2026) What the odds cover after Week W: "Next five weeks", then the weeks that are left; None when under ODDS_MIN_LEFT."""
+    left = LAST_WEEK - W
+    return "Next five weeks" if left >= 5 else f"Weeks {W + 1}–{LAST_WEEK}" if left >= ODDS_MIN_LEFT else None
+
+
 def starter_odds(S, CUT, m, W):
     o, c = ODDS.get(m["pos"]), CUT.get(m["pos"])
     gid, p = find(S, m, W)
@@ -247,12 +257,13 @@ def main():
     takes, notes, seen = [], {}, set()
 
     def odds_line(m):
-        so = starter_odds(S, CUT, m, W)
-        if not so: return None
+        so, when = starter_odds(S, CUT, m, W), odds_window(W)
+        if not so or not when: return None
+        C.used.update(re.findall(r"\d+", when))
         pct, k = so
         pp = C.pc(pct)
         # (Dec 20, Fable review 6) the odds were fit on players with 2+ games in the next five weeks, so they mean "if he plays"
-        return f"Next five weeks, if he plays two or more of them: about {a_n(pp[:-1])} {pp} chance he scores like a top-{C.n(k, 0)} {m['pos']}."
+        return f"{when}, if he plays two or more of them: about {a_n(pp[:-1])} {pp} chance he scores like a top-{C.n(k, 0)} {m['pos']}."
 
     def up_take(m, pair=None):
         b = borrowed(S, DI, m, W)

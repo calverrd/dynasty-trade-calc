@@ -181,3 +181,8 @@ jobs:
       - name: Weekly Report
         if: always()
         run: node tests/site/check_report.mjs .
+
+      # (Dec 21) the column's starter-odds line, from the writer to the page's own pattern; "Weeks 16–18" late in the season
+      - name: Weekly Report odds line
+        if: always()
+        run: python3 tests/report/test_odds_line.py
