@@ -1024,3 +1024,11 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   (Cam Newton, John Brown, Will Fuller, Adam Shaheen, Trey Lance); age screen 7.5% outside 17.5–19.6; drafted-too-young
   25 on the recruit-class reading (mostly JUCO transfers whose only recruit row is their JUCO class); 91 of 191 on
   the first-usage reading. The roster join isn't built.
+
+## Dec 21: plans filed for the TE Year 2–3 lab and the Hold rookie-odds look; review 8e's check fixes
+- swarm: scripts/backtests/y2_te_r13_r15/PLAN.md (k = 6, replaces the script's 40-cell grid),
+  scripts/backtests/hold_read/ROOKIE_PLAN.md (k = 1, hit gap vs price; HH_FIT refit required), REGISTER.md.
+- prospects_2028/checks.py after Fable 8e: all-star rows out (716), positions and class year from the NCAA rosters
+  (93.1% of 2013+ rows matched), last team by most yards, the oldest of three readings (2009 first usage = censored),
+  JUCO recruit rows unrated (18). Answer key 614 of 620 (99.0%, 0 wrong); 7 of 495 Round 1–3 picks unmatched (all
+  FCS / D2 or name forms); too young on the oldest reading: 20, 4 of them in drafts 2015–2026, each named.

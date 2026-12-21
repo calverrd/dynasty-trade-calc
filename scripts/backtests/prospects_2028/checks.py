@@ -8,12 +8,16 @@ No model is fit and no draft-slot or hit outcome is scored. It builds the joins 
   3. the recruit join: coverage of drafted skill players by draft year, the age screen (age at Sept 1 of the recruit
      class year outside 17.5-19.6, from the nflverse birth date), and the recruit-id duplicates rule (earliest class)
   4. recruit rank from grade: distinct grades and the largest tie in each class
-  5. the drafted-too-young check on the recruit-class reading (must be 0); the roster reading (the older of two,
-     PLAN section 5) needs the NCAA roster join, which isn't built yet, so it's reported as pending
-  6. the college crosswalk (nflverse college -> ESPN team), built from the id-linked pairs, written for review
+  5. the drafted-too-young check on the oldest of three readings (recruit class, roster class year, first usage
+     season; Fable review 8e): every remaining player named with his readings
+  6. the college crosswalk (nflverse college -> ESPN team), built from the id-linked pairs, written for review, with
+     the mappings that rest on one pick listed
+Review 8e changes: all-star game rows are dropped before anything else; position and class year come from the NCAA
+rosters (2013+) for everyone; a player's last team is the one with the most yards in his last season; a recruit row
+two or more years younger than another reading is a junior-college row and is treated as unrated.
 
-Usage: python3 -I scripts/backtests/prospects_2028/checks.py <repo root> <cache dir with usage_players_<y>.csv>
-       <nflverse dir with draft_picks.csv and players.csv>
+Usage: python3 -I scripts/backtests/prospects_2028/checks.py <repo root> <cache dir with usage_players_<y>.csv and
+       ncaa_mfb_rosters_<y>.csv.gz> <nflverse dir with draft_picks.csv and players.csv>
 """
 import os
 import re
@@ -48,15 +52,50 @@ os.makedirs(OUT, exist_ok=True)
 U = pd.concat([pd.read_csv(os.path.join(CACHE, f"usage_players_{y}.csv"), low_memory=False) for y in USAGE_YEARS], ignore_index=True)
 U = U[U.player_id.notna()].copy()
 U["player_id"] = U.player_id.astype("int64")
+# all-star games (Fable 8e): an all-star row marks a senior headed for the draft and won't exist when a board is frozen
+ALLSTAR = re.compile(r"all.?stars?$|^(?:american|national|team gaither|team robinson)$", re.I)
+star = U.pos_team.fillna("").str.contains(ALLSTAR)
+print(f"all-star rows dropped: {star.sum():,} ({sorted(U[star].pos_team.unique())})")
+U = U[~star].copy()
 # the 2009-2013 files have no position_group (checked Dec 21): a player's position there is his position in his other
 # seasons; rows with none anywhere stay in the join (the draft pick gives the position) but are counted
+U["nk"] = U.player_name.map(norm)
+# --- the NCAA rosters (2013+): position and class year for everyone (Fable 8e), joined by name + team + season,
+# else name + season when that's unique on both sides ---
+RO = []
+for y in range(2013, 2027):
+    f = os.path.join(CACHE, f"ncaa_mfb_rosters_{y}.csv.gz")
+    if os.path.exists(f):
+        r = pd.read_csv(f, low_memory=False, usecols=["player_name", "team_name", "player_class", "position", "season"])
+        RO.append(r)
+RO = pd.concat(RO, ignore_index=True)
+RO["nk"] = RO.player_name.map(norm)
+CLS = {"Fr.": 1, "So.": 2, "Jr.": 3, "Sr.": 4}
+RO["cn"] = RO.player_class.map(CLS)
+k1 = U.merge(RO.drop_duplicates(["nk", "team_name", "season"], keep=False), left_on=["nk", "pos_team", "season"],
+             right_on=["nk", "team_name", "season"], how="left", suffixes=("", "_r"))
+uniq_r = RO[~RO.duplicated(["nk", "season"], keep=False)][["nk", "season", "position", "cn"]]
+uniq_u = U[~U.duplicated(["nk", "season"], keep=False)][["nk", "season"]]
+k2 = uniq_u.merge(uniq_r, on=["nk", "season"])
+k1 = k1.merge(k2.rename(columns={"position": "pos2", "cn": "cn2"}), on=["nk", "season"], how="left")
+U["r_pos"] = k1.position.fillna(k1.pos2).values
+U["r_cn"] = k1.cn.fillna(k1.cn2).values
+on_r = U.season >= 2013
+print(f"roster join, usage rows 2013+: {U.loc[on_r, 'r_pos'].notna().mean():.1%} matched "
+      f"(by team {k1.loc[on_r.values, 'position'].notna().mean():.1%}, by unique name {(k1.position.isna() & k1.pos2.notna())[on_r.values].mean():.1%})")
+blank0 = U.position_group.isna()
+U["pos_src"] = np.where(U.r_pos.isin(SKILL), "roster", np.where(U.position_group.notna(), "usage", ""))
+U["position_group"] = np.where(U.r_pos.isin(SKILL), U.r_pos, U.position_group)
+# 2009-2012 (no roster) and roster misses: the player's position in his other seasons
 pos = U.dropna(subset=["position_group"]).groupby("player_id").position_group.agg(lambda s: s.mode().iat[0])
 blank = U.position_group.isna()
 U.loc[blank, "position_group"] = U.loc[blank, "player_id"].map(pos)
-print(f"position_group missing in {blank.sum():,} rows (seasons {sorted(U[blank].season.unique().tolist())}); "
-      f"filled from other seasons for {U.loc[blank, 'position_group'].notna().sum():,}")
+U.loc[blank & U.position_group.notna(), "pos_src"] = "other seasons"
+print(f"position_group missing in the file: {blank0.sum():,} rows; still blank after roster and other seasons: "
+      f"{U.position_group.isna().sum():,}")
+print("   still blank by season:", U[U.position_group.isna()].groupby("season").size().to_dict())
+print("   position source, rows:", U.pos_src.replace("", "none").value_counts().to_dict())
 U = U[U.position_group.isin(SKILL) | U.position_group.isna()].copy()
-U["nk"] = U.player_name.map(norm)
 U["yds"] = U.rush_yards.fillna(0) + U.receiving_yards.fillna(0)
 first = U.groupby("player_id").season.min().rename("first_season")
 U = U.merge(first, on="player_id")
@@ -75,8 +114,10 @@ D["id_link"] = pd.to_numeric(D.espn_id, errors="coerce").where(lambda s: s.isin(
 print(f"STAMP: nflverse draft picks QB/RB/WR/TE, drafts {D.season.min()}-{D.season.max()} ({D.season.nunique()}), "
       f"{len(D):,} picks; players.csv espn_id")
 
-# college crosswalk from id-linked pairs (the D - 1 season's team)
-last = U.sort_values("season").groupby("player_id").tail(1)[["player_id", "pos_team", "pos_team_id", "season"]]
+# college crosswalk from id-linked pairs: his last season's team, the one with the most yards there (Fable 8e)
+lastS = U.groupby("player_id").season.max().rename("ls")
+last = (U.merge(lastS, on="player_id").query("season == ls").sort_values("yds", ascending=False)
+        .groupby("player_id").head(1)[["player_id", "pos_team", "pos_team_id", "season"]])
 L = D.dropna(subset=["id_link"]).merge(last.rename(columns={"player_id": "id_link"}), on="id_link")
 XW = (L.groupby(["college", "pos_team_id", "pos_team"]).size().rename("n").reset_index()
       .sort_values(["college", "n"], ascending=[True, False]).groupby("college").head(1))
@@ -84,6 +125,10 @@ XW.to_csv(os.path.join(OUT, "college_crosswalk.csv"), index=False)
 xw = dict(zip(XW.college, XW.pos_team_id))
 stamp(f"college crosswalk: {len(XW)} nflverse colleges mapped from {len(L)} id-linked picks; "
       f"written to out/college_crosswalk.csv for review")
+one = XW[XW.n == 1]
+print(f"   {len(one)} mappings rest on one pick (read by eye):")
+for r in one.itertuples():
+    print(f"     {r.college} -> {r.pos_team}")
 
 
 # --- the name join: one match per player, at his last college season before the draft, then carried back by id ---
@@ -112,6 +157,10 @@ print(f"   {same.sum()} of {len(K)} ({100 * same.mean():.1f}%); wrong player {((
 for r in K[~same].itertuples():
     print(f"   miss: {r.season} R{r.round} #{r.pick} {r.position} {r.pfr_player_name} ({r.college}): "
           f"{'no name match' if pd.isna(r.name_link) else 'picked ' + str(int(r.name_link))}")
+
+bl = set(U[U.position_group.isna()].player_id)
+print(f"\n   picks linked to a player whose position is blank in some season: {D.link.isin(bl).sum()} "
+      f"(they stay in the join; the pick gives the position, never the training row)")
 
 stamp("1b. every Round 1-3 skill pick with no ESPN match (id or name), drafts 2011-2026")
 M = D[(D["round"] <= 3) & D.link.isna()]
@@ -156,6 +205,19 @@ cov = D[D.link.notna()].groupby("season").rclass.apply(lambda s: round(100 * s.n
 print("   recruit-row coverage of matched drafted skill players, by draft:", cov.to_dict())
 print("   how matched:", Counter(D.rhow).most_common())
 
+# the three readings of the high-school class, and the oldest (Fable 8e); birth date is a check only, never the rule
+rc_roster = U.dropna(subset=["r_cn"]).assign(hs=lambda d: d.season - d.r_cn + 1).groupby("player_id").hs.min()
+D["hs_recruit"] = D.rclass
+D["hs_roster"] = D.link.map(rc_roster)
+D["hs_first"] = D.link.map(P1.set_index("player_id").first_season)
+# left-censored: the usage files jump from 2004 to 2009, so a first usage season of 2009 may be later in truth and
+# isn't a reading (it made 2011-2012 picks look too young in the first run of this check)
+D.loc[D.hs_first <= 2009, "hs_first"] = np.nan
+D["hs_oldest"] = D[["hs_recruit", "hs_roster", "hs_first"]].min(axis=1)
+other = D[["hs_roster", "hs_first"]].min(axis=1)
+D["juco_unrated"] = D.hs_recruit.notna() & (D.hs_recruit - other >= 2)   # a JUCO row: unrated for Look 1
+print(f"   readings present among matched picks: recruit {D.hs_recruit.notna().sum()}, roster {D.hs_roster.notna().sum()}, "
+      f"first usage {D.hs_first.notna().sum()}; recruit rows treated as JUCO (unrated): {D.juco_unrated.sum()}")
 bd = pd.to_datetime(D.birth_date, errors="coerce")
 D["age_rc"] = [(pd.Timestamp(int(c), 9, 1) - b).days / 365.25 if pd.notna(c) and pd.notna(b) else np.nan for c, b in zip(D.rclass, bd)]
 a = D.age_rc.dropna()
@@ -170,17 +232,20 @@ stamp("4. recruit rank from grade: distinct grades and the largest tie per class
 g = R.groupby("season").grade.agg(rows="size", rated=lambda s: s.notna().sum(), distinct="nunique",
                                   largest_tie=lambda s: s.value_counts().max() if s.notna().any() else 0)
 print(g.to_string())
+for y in (2017, 2018, 2019):
+    t = R[R.season == y].sort_values("grade", ascending=False).head(10)
+    print(f"   {y} top 10 by grade: " + "; ".join(f"{n} {gr:.4f} ({st:.0f}*)" for n, gr, st in zip(t.player_name, t.grade, t.stars)))
 
-stamp("5. drafted-too-young check (recruit-class reading): drafted in D with D - recruit class < 3 (must be 0)")
-young = D[D.rclass.notna() & (D.season - D.rclass < 3)]
-print(f"   {len(young)}")
+stamp("5. drafted-too-young check, on the oldest of three readings: drafted in D with D - HS class < 3 (each named)")
+fmt = lambda v: "-" if pd.isna(v) else str(int(v))
+for lab, col in (("recruit class alone", "hs_recruit"), ("oldest of three", "hs_oldest")):
+    n = (D[col].notna() & (D.season - D[col] < 3)).sum()
+    print(f"   {lab}: {n}")
+young = D[D.hs_oldest.notna() & (D.season - D.hs_oldest < 3)]
+print(f"   of these, in the draft-slot model's window (drafts 2015-2026): {(young.season >= 2015).sum()}")
 for r in young.itertuples():
-    print(f"   {r.season} R{r.round} {r.position} {r.pfr_player_name} ({r.college}): recruit class {int(r.rclass)} ({r.rhow})")
-nr = D[D.link.notna() & D.rclass.isna()]
-fy = nr.merge(P1[["player_id", "first_season"]], left_on="link", right_on="player_id", how="left")
-young2 = fy[fy.season - fy.first_season < 3]
-print(f"   no recruit row, first-usage reading: {len(young2)} of {len(nr)} drafted players read as too young "
-      f"(the roster reading, the older of the two, is pending the NCAA roster join)")
+    print(f"   {r.season} R{r.round} {r.position} {r.pfr_player_name} ({r.college}): recruit {fmt(r.hs_recruit)}, "
+          f"roster {fmt(r.hs_roster)}, first usage {fmt(r.hs_first)}")
 
 D.drop(columns=["nk"]).to_csv(os.path.join(OUT, "draft_links.csv"), index=False)
 print("\nwritten: out/draft_links.csv (every skill pick 2011-2026 with its id / name link, recruit class and age)")

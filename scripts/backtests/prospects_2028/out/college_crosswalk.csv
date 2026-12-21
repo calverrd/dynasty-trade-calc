@@ -1,128 +1,125 @@
 college,pos_team_id,pos_team,n
 Ala-Birmingham,5,UAB Blazers,2
-Alabama,333,Alabama Crimson Tide,24
+Alabama,333,Alabama Crimson Tide,26
 Appalachian St.,2026,Appalachian State Mountaineers,1
-Arizona,12,Arizona Wildcats,4
-Arizona St.,9,Arizona State Sun Devils,4
+Arizona,12,Arizona Wildcats,5
+Arizona St.,9,Arizona State Sun Devils,8
 Arkansas,8,Arkansas Razorbacks,4
 Auburn,2,Auburn Tigers,9
 BYU,252,BYU Cougars,6
-Baylor,239,Baylor Bears,2
-Boise St.,68,Boise State Broncos,4
-Boston Col.,103,Boston College Eagles,4
+Baylor,239,Baylor Bears,4
+Boise St.,68,Boise State Broncos,7
+Boston Col.,103,Boston College Eagles,5
 Bowling Green,189,Bowling Green Falcons,2
-Central Florida,2116,UCF Knights,5
-Central Michigan,2117,Central Michigan Chippewas,1
+Central Florida,2116,UCF Knights,7
+Central Michigan,2117,Central Michigan Chippewas,2
 Charlotte,2429,Charlotte 49ers,1
-Cincinnati,2132,Cincinnati Bearcats,7
-Clemson,228,Clemson Tigers,11
+Cincinnati,2132,Cincinnati Bearcats,10
+Clemson,228,Clemson Tigers,15
 Coastal Carolina,324,Coastal Carolina Chanticleers,1
-Colorado,38,Colorado Buffaloes,5
-Colorado St.,36,Colorado State Rams,2
+Colorado,38,Colorado Buffaloes,6
+Colorado St.,36,Colorado State Rams,4
 Connecticut,41,UConn Huskies,1
-Dayton,3145,NORTH All-Stars,1
-Duke,3145,NORTH All-Stars,1
+Duke,150,Duke Blue Devils,2
 East Carolina,151,East Carolina Pirates,1
-Florida,57,Florida Gators,11
+Florida,57,Florida Gators,15
 Florida Atlantic,2226,Florida Atlantic Owls,3
 Florida International,2229,Florida International Panthers,1
 Florida St.,52,Florida State Seminoles,9
 Fordham,2230,Fordham Rams,1
 Fresno St.,278,Fresno State Bulldogs,2
-Georgia,61,Georgia Bulldogs,23
+Georgia,61,Georgia Bulldogs,27
 Georgia St.,2247,Georgia State Panthers,1
 Georgia Tech,59,Georgia Tech Yellow Jackets,3
 Hawaii,62,Hawai'i Rainbow Warriors,1
-Houston,248,Houston Cougars,2
-Illinois,356,Illinois Fighting Illini,3
-Indiana,84,Indiana Hoosiers,6
+Houston,248,Houston Cougars,4
+Illinois,356,Illinois Fighting Illini,4
+Indiana,84,Indiana Hoosiers,7
 Iowa,2294,Iowa Hawkeyes,9
-Iowa St.,66,Iowa State Cyclones,6
+Iowa St.,66,Iowa State Cyclones,9
 James Madison,256,James Madison Dukes,1
 Kansas,2305,Kansas Jayhawks,2
-Kansas St.,2306,Kansas State Wildcats,3
-Kentucky,96,Kentucky Wildcats,8
-LSU,99,LSU Tigers,17
+Kansas St.,2306,Kansas State Wildcats,4
+Kentucky,96,Kentucky Wildcats,9
+LSU,99,LSU Tigers,19
 La-Monroe,2433,UL Monroe Warhawks,1
-Liberty,2335,Liberty Flames,1
-Louisiana,3193,American,2
-Louisville,97,Louisville Cardinals,7
+Liberty,2335,Liberty Flames,3
+Louisiana,309,Louisiana Ragin' Cajuns,2
+Louisville,97,Louisville Cardinals,8
 Marshall,276,Marshall Thundering Herd,1
-Maryland,120,Maryland Terrapins,6
-Massachusetts,3145,NORTH All-Stars,1
-Memphis,235,Memphis Tigers,2
-Miami (FL),2390,Miami Hurricanes,13
-Michigan,130,Michigan Wolverines,14
-Michigan St.,127,Michigan State Spartans,1
+Maryland,120,Maryland Terrapins,7
+Massachusetts,113,Massachusetts Minutemen,1
+Memphis,235,Memphis Tigers,5
+Miami (FL),2390,Miami Hurricanes,15
+Michigan,130,Michigan Wolverines,16
+Michigan St.,127,Michigan State Spartans,4
 Middle Tenn. St.,2393,Middle Tennessee Blue Raiders,1
 Minnesota,135,Minnesota Golden Gophers,2
-Mississippi,145,Ole Miss Rebels,11
-Mississippi St.,344,Mississippi State Bulldogs,3
-Missouri,142,Missouri Tigers,4
+Mississippi,145,Ole Miss Rebels,12
+Mississippi St.,344,Mississippi State Bulldogs,5
+Missouri,142,Missouri Tigers,6
 Montana St.,147,Montana State Bobcats,1
-Navy,3146,East All-Stars,1
-Nebraska,158,Nebraska Cornhuskers,3
-Nevada,3194,National,2
+Navy,2426,Navy Midshipmen,1
+Nebraska,158,Nebraska Cornhuskers,4
+Nevada,2440,Nevada Wolf Pack,2
 New Hampshire,160,New Hampshire Wildcats,1
-New Mexico St.,3145,NORTH All-Stars,1
-North Carolina,153,North Carolina Tar Heels,8
-North Carolina St.,152,NC State Wolfpack,3
+New Mexico St.,166,New Mexico State Aggies,2
+North Carolina,153,North Carolina Tar Heels,13
+North Carolina St.,152,NC State Wolfpack,4
 North Dakota St.,2449,North Dakota State Bison,4
 North Texas,249,North Texas Mean Green,1
-Northern Iowa,3146,East All-Stars,1
-Northwestern,77,Northwestern Wildcats,1
-Notre Dame,87,Notre Dame Fighting Irish,16
-Ohio St.,194,Ohio State Buckeyes,23
-Oklahoma,201,Oklahoma Sooners,12
-Oklahoma St.,197,Oklahoma State Cowboys,5
-Old Dominion,295,Old Dominion Monarchs,1
-Oregon,2483,Oregon Ducks,11
-Oregon St.,204,Oregon State Beavers,4
-Penn St.,213,Penn State Nittany Lions,13
-Pennsylvania,3145,NORTH All-Stars,1
+Northern Iowa,2460,Northern Iowa Panthers,1
+Northwestern,77,Northwestern Wildcats,3
+Notre Dame,87,Notre Dame Fighting Irish,19
+Ohio St.,194,Ohio State Buckeyes,25
+Oklahoma,201,Oklahoma Sooners,15
+Oklahoma St.,197,Oklahoma State Cowboys,7
+Old Dominion,295,Old Dominion Monarchs,2
+Oregon,2483,Oregon Ducks,12
+Oregon St.,204,Oregon State Beavers,6
+Penn St.,213,Penn State Nittany Lions,16
 Pittsburgh,221,Pittsburgh Panthers,6
-Princeton,3193,American,1
-Purdue,2509,Purdue Boilermakers,6
+Purdue,2509,Purdue Boilermakers,8
 Rhode Island,227,Rhode Island Rams,1
 Rice,242,Rice Owls,1
-Rutgers,164,Rutgers Scarlet Knights,2
+Rutgers,164,Rutgers Scarlet Knights,4
 SE Missouri St.,2546,Southeast Missouri State Redhawks,1
-SMU,2567,SMU Mustangs,5
+SMU,2567,SMU Mustangs,8
 Samford,2535,Samford Bulldogs,1
-San Diego St.,21,San Diego State Aztecs,3
+San Diego St.,21,San Diego State Aztecs,4
 San Jose St.,23,San Jose State Spartans,1
-South Alabama,3144,SOUTH All-Stars,1
-South Carolina,2579,South Carolina Gamecocks,6
-South Dakota St.,2571,South Dakota State Jackrabbits,3
+South Alabama,6,South Alabama Jaguars,2
+South Carolina,2579,South Carolina Gamecocks,9
+South Dakota St.,2571,South Dakota State Jackrabbits,4
 South Florida,58,South Florida Bulls,1
-Southern Miss,2572,Southern Mississippi Golden Eagles,1
-Stanford,24,Stanford Cardinal,13
+Southern Miss,2572,Southern Mississippi Golden Eagles,3
+Stanford,24,Stanford Cardinal,14
 Syracuse,183,Syracuse Orange,3
-TCU,2628,TCU Horned Frogs,7
-Temple,3144,SOUTH All-Stars,1
-Tennessee,2633,Tennessee Volunteers,9
-Texas,251,Texas Longhorns,15
-Texas A&M,245,Texas A&M Aggies,10
+TCU,2628,TCU Horned Frogs,8
+Temple,218,Temple Owls,1
+Tennessee,2633,Tennessee Volunteers,12
+Texas,251,Texas Longhorns,17
+Texas A&M,245,Texas A&M Aggies,11
 Texas Tech,2641,Texas Tech Red Raiders,7
 Toledo,2649,Toledo Rockets,1
 Troy,2653,Troy Trojans,1
-Tulane,2655,Tulane Green Wave,2
-UCLA,26,UCLA Bruins,7
+Tulane,2655,Tulane Green Wave,4
+UCLA,26,UCLA Bruins,12
 UNLV,2439,UNLV Rebels,1
 USC,30,USC Trojans,15
 UT Martin,2630,UT Martin Skyhawks,1
-Utah,254,Utah Utes,6
-Utah St.,328,Utah State Aggies,3
+Utah,254,Utah Utes,7
+Utah St.,328,Utah State Aggies,4
 Vanderbilt,238,Vanderbilt Commodores,1
-Virginia,258,Virginia Cavaliers,3
-Virginia Tech,259,Virginia Tech Hokies,5
-Wake Forest,154,Wake Forest Demon Deacons,1
-Washington,264,Washington Huskies,11
-Washington St.,265,Washington State Cougars,1
+Virginia,258,Virginia Cavaliers,4
+Virginia Tech,259,Virginia Tech Hokies,6
+Wake Forest,154,Wake Forest Demon Deacons,2
+Washington,264,Washington Huskies,13
+Washington St.,265,Washington State Cougars,3
 West Alabama,197,Oklahoma State Cowboys,1
-West Virginia,3144,SOUTH All-Stars,2
+West Virginia,277,West Virginia Mountaineers,2
 Western Kentucky,98,Western Kentucky Hilltoppers,2
 Western Michigan,2711,Western Michigan Broncos,2
-Wisconsin,275,Wisconsin Badgers,3
-Wyoming,2751,Wyoming Cowboys,1
+Wisconsin,275,Wisconsin Badgers,4
+Wyoming,2751,Wyoming Cowboys,2
 Youngstown St.,2754,Youngstown State Penguins,1

@@ -1,11 +1,49 @@
-position_group missing in 17,919 rows (seasons [2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]); filled from other seasons for 3,887
-STAMP: ESPN usage, seasons 2009-2026 (18 files); QB/RB/WR/TE (or unknown) rows 64,921; players 28,415
+all-star rows dropped: 716 (['American', 'EAST All-Stars', 'East All-Stars', 'NORTH All-Stars', 'National', 'SOUTH All-Stars', 'Team Gaither', 'Team Robinson', 'WEST All-Stars', 'West All-Stars'])
+roster join, usage rows 2013+: 93.1% matched (by team 59.2%, by unique name 34.0%)
+position_group missing in the file: 17,807 rows; still blank after roster and other seasons: 10,879
+   still blank by season: {2009: 3029, 2010: 2708, 2011: 2163, 2012: 1493, 2013: 313, 2014: 104, 2015: 54, 2016: 169, 2017: 162, 2018: 166, 2019: 150, 2020: 106, 2021: 74, 2022: 66, 2023: 40, 2024: 55, 2025: 22, 2026: 5}
+   position source, rows: {'roster': 47490, 'none': 10879, 'usage': 4985, 'other seasons': 3539}
+STAMP: ESPN usage, seasons 2009-2026 (18 files); QB/RB/WR/TE (or unknown) rows 64,390; players 28,423
 STAMP: nflverse draft picks QB/RB/WR/TE, drafts 2011-2026 (16), 1,273 picks; players.csv espn_id
 
-== college crosswalk: 127 nflverse colleges mapped from 711 id-linked picks; written to out/college_crosswalk.csv for review
+== college crosswalk: 124 nflverse colleges mapped from 707 id-linked picks; written to out/college_crosswalk.csv for review
+   33 mappings rest on one pick (read by eye):
+     Appalachian St. -> Appalachian State Mountaineers
+     Charlotte -> Charlotte 49ers
+     Coastal Carolina -> Coastal Carolina Chanticleers
+     Connecticut -> UConn Huskies
+     East Carolina -> East Carolina Pirates
+     Florida International -> Florida International Panthers
+     Fordham -> Fordham Rams
+     Georgia St. -> Georgia State Panthers
+     Hawaii -> Hawai'i Rainbow Warriors
+     James Madison -> James Madison Dukes
+     La-Monroe -> UL Monroe Warhawks
+     Marshall -> Marshall Thundering Herd
+     Massachusetts -> Massachusetts Minutemen
+     Middle Tenn. St. -> Middle Tennessee Blue Raiders
+     Montana St. -> Montana State Bobcats
+     Navy -> Navy Midshipmen
+     New Hampshire -> New Hampshire Wildcats
+     North Texas -> North Texas Mean Green
+     Northern Iowa -> Northern Iowa Panthers
+     Rhode Island -> Rhode Island Rams
+     Rice -> Rice Owls
+     SE Missouri St. -> Southeast Missouri State Redhawks
+     Samford -> Samford Bulldogs
+     San Jose St. -> San Jose State Spartans
+     South Florida -> South Florida Bulls
+     Temple -> Temple Owls
+     Toledo -> Toledo Rockets
+     Troy -> Troy Trojans
+     UNLV -> UNLV Rebels
+     UT Martin -> UT Martin Skyhawks
+     Vanderbilt -> Vanderbilt Commodores
+     West Alabama -> Oklahoma State Cowboys
+     Youngstown St. -> Youngstown State Penguins
 
 == 1. answer key: drafts 2019-2026 with an id link; does the name join pick the same player? (bar 98%+)
-   617 of 623 (99.0%); wrong player 0; no name match 6
+   614 of 620 (99.0%); wrong player 0; no name match 6
    miss: 2019 R1 #25 WR Marquise Brown (Oklahoma): no name match
    miss: 2019 R7 #247 WR Olabisi Johnson (Colorado St.): no name match
    miss: 2021 R2 #56 WR D'Wayne Eskridge (Western Michigan): no name match
@@ -13,13 +51,17 @@ STAMP: nflverse draft picks QB/RB/WR/TE, drafts 2011-2026 (16), 1,273 picks; pla
    miss: 2021 R5 #150 RB Kenneth Gainwell (Memphis): no name match
    miss: 2022 R6 #192 TE Andrew Ogletree (Youngstown St.): no name match
 
+   picks linked to a player whose position is blank in some season: 231 (they stay in the join; the pick gives the position, never the training row)
+
 == 1b. every Round 1-3 skill pick with no ESPN match (id or name), drafts 2011-2026
    2011 R1 #1 QB Cam Newton (Auburn)
    2014 R3 #91 WR John Brown (Pittsburg St.)
    2016 R1 #21 WR Will Fuller (Notre Dame)
    2017 R2 #45 TE Adam Shaheen (Ashland)
+   2020 R3 #105 TE Adam Trautman (Dayton)
    2021 R1 #3 QB Trey Lance (North Dakota St.)
-   total 5 of 495
+   2022 R2 #34 WR Christian Watson (North Dakota St.)
+   total 7 of 495
 
 == 2. match rate by draft year (id or name), and a usage row at D - 2 for Round 1-3 picks
 rgrp     R1-3   R4-7  R1-3 at D-2  n R1-3
@@ -30,22 +72,23 @@ season
 2014     97.1   95.2         94.3      35
 2015    100.0   98.0        100.0      30
 2016     95.5   94.5         90.9      22
-2017     97.1   93.9         94.1      34
-2018    100.0   96.3        100.0      29
+2017     97.1   91.8         94.1      34
+2018    100.0   94.4        100.0      29
 2019    100.0  100.0         93.9      33
-2020    100.0  100.0         97.2      36
+2020     97.2  100.0         97.2      36
 2021     96.9   95.3         93.8      32
-2022    100.0   97.9         93.5      31
-2023    100.0  100.0         97.1      35
+2022     96.8   97.9         96.8      31
+2023    100.0   97.8         97.1      35
 2024    100.0  100.0        100.0      29
 2025    100.0   98.2         96.8      31
 2026    100.0  100.0        100.0      33
 
 == 3. recruit join (recruit classes 2008-2026, 67,296 recruits after the earliest-class rule; 5,294 rows were duplicate ids)
-   recruit-row coverage of matched drafted skill players, by draft: {2011: 22.1, 2012: 60.0, 2013: 93.6, 2014: 91.9, 2015: 93.6, 2016: 97.3, 2017: 89.9, 2018: 87.7, 2019: 87.5, 2020: 93.6, 2021: 91.7, 2022: 88.5, 2023: 88.8, 2024: 90.9, 2025: 88.2, 2026: 88.8}
-   how matched: [('team', 1025), ('none', 191), ('', 28), ('fallback', 28), ('fallback, several', 1)]
-   age at Sept 1 of the recruit class: n 1048, median 18.70, outside 17.5-19.6: 79 (7.5%)
-   the 79 rows to read: out/age_screen.csv
+   recruit-row coverage of matched drafted skill players, by draft: {2011: 22.1, 2012: 60.0, 2013: 93.6, 2014: 91.9, 2015: 93.6, 2016: 97.3, 2017: 91.0, 2018: 88.8, 2019: 87.5, 2020: 94.8, 2021: 91.7, 2022: 88.3, 2023: 89.9, 2024: 90.9, 2025: 88.2, 2026: 88.8}
+   how matched: [('team', 1025), ('none', 187), ('', 33), ('fallback', 27), ('fallback, several', 1)]
+   readings present among matched picks: recruit 1053, roster 977, first usage 1045; recruit rows treated as JUCO (unrated): 18
+   age at Sept 1 of the recruit class: n 1047, median 18.70, outside 17.5-19.6: 78 (7.4%)
+   the 78 rows to read: out/age_screen.csv
 
 == 4. recruit rank from grade: distinct grades and the largest tie per class
         rows  rated  distinct  largest_tie
@@ -69,34 +112,33 @@ season
 2024    3809   3332       704          262
 2025    4035   3418       773          224
 2026    4239   3324       538          161
+   2017 top 10 by grade: Walker Little 100.2667 (5*); Jaelan Phillips 99.8929 (5*); Najee Harris 99.6664 (5*); Cam Akers 99.6429 (5*); Alex Leatherwood 99.5810 (5*); Foster Sarell 99.5007 (5*); Jeff Okudah 99.4087 (5*); Marvin Wilson 99.3745 (5*); Chase Young 99.3519 (5*); Baron Browning 99.2398 (5*)
+   2018 top 10 by grade: Trevor Lawrence 100.3222 (5*); Justin Fields 100.3199 (5*); Xavier Thomas 99.5797 (5*); Micah Parsons 99.5328 (5*); Justin Shorter 99.3611 (5*); Jamaree Salyer 99.3143 (5*); Patrick Surtain II 99.1950 (5*); Nicholas Petit-Frere 99.0657 (5*); Zamir White 99.0568 (5*); KJ Henry 98.9429 (5*)
+   2019 top 10 by grade: Nolan Smith 99.9755 (5*); Derek Stingley Jr. 99.8105 (5*); Kayvon Thibodeaux 99.5997 (5*); DeMarvin Leal 99.2218 (5*); Evan Neal 99.2062 (5*); Darnell Wright 99.0879 (5*); Zacch Pickens 99.0144 (5*); Zach Harrison 98.9385 (5*); Daxton Hill 98.8917 (5*); Garrett Wilson 98.7400 (5*)
 
-== 5. drafted-too-young check (recruit-class reading): drafted in D with D - recruit class < 3 (must be 0)
-   25
-   2011 R3 RB Alex Green (Hawaii): recruit class 2009 (fallback)
-   2011 R5 RB Dion Lewis (Pittsburgh): recruit class 2009 (team)
-   2011 R7 TE Ryan Taylor (North Carolina): recruit class 2009 (fallback)
-   2012 R5 RB Vick Ballard (Mississippi St.): recruit class 2010 (team)
-   2012 R7 WR Rishard Matthews (Nevada): recruit class 2010 (team)
-   2013 R1 WR Cordarrelle Patterson (Tennessee): recruit class 2012 (team)
-   2013 R4 WR Quinton Patton (Louisiana Tech): recruit class 2011 (team)
-   2014 R2 RB Jeremy Hill (LSU): recruit class 2012 (team)
-   2014 R6 RB Marion Grice (Arizona St.): recruit class 2012 (team)
-   2015 R1 WR Kevin White (West Virginia): recruit class 2013 (team)
-   2015 R3 WR Jaelen Strong (Arizona St.): recruit class 2013 (team)
-   2015 R4 WR Vince Mayle (Washington St.): recruit class 2013 (team)
-   2015 R5 RB Cameron Artis-Payne (Auburn): recruit class 2013 (team)
-   2015 R7 WR Mario Alford (West Virginia): recruit class 2013 (team)
-   2015 R7 TE Geoff Swaim (Texas): recruit class 2013 (team)
-   2016 R5 WR Tyreek Hill (West Alabama): recruit class 2014 (team)
-   2016 R6 WR Mike Thomas (Southern Miss): recruit class 2014 (team)
-   2017 R7 RB Devante Mays (Utah St.): recruit class 2015 (team)
-   2018 R4 TE Ian Thomas (Indiana): recruit class 2016 (team)
-   2018 R4 WR Jaleel Scott (New Mexico St.): recruit class 2016 (team)
-   2018 R6 TE Jordan Thomas (Mississippi St.): recruit class 2016 (team)
-   2019 R6 RB Darwin Thompson (Utah St.): recruit class 2018 (team)
-   2020 R1 WR Brandon Aiyuk (Arizona St.): recruit class 2018 (team)
-   2020 R3 RB Antonio Gibson (Memphis): recruit class 2018 (team)
-   2020 R5 WR John Hightower (Boise St.): recruit class 2018 (team)
-   no recruit row, first-usage reading: 91 of 191 drafted players read as too young (the roster reading, the older of the two, is pending the NCAA roster join)
+== 5. drafted-too-young check, on the oldest of three readings: drafted in D with D - HS class < 3 (each named)
+   recruit class alone: 25
+   oldest of three: 20
+   of these, in the draft-slot model's window (drafts 2015-2026): 4
+   2011 R3 TE Rob Housler (Florida Atlantic): recruit -, roster -, first usage 2010
+   2011 R3 RB Alex Green (Hawaii): recruit 2009, roster -, first usage -
+   2011 R4 TE Jordan Cameron (USC): recruit -, roster -, first usage 2010
+   2011 R4 WR Kris Durham (Georgia): recruit -, roster -, first usage 2010
+   2011 R4 TE Julius Thomas (Portland St.): recruit -, roster -, first usage 2010
+   2011 R5 RB Dion Lewis (Pittsburgh): recruit 2009, roster -, first usage -
+   2011 R6 TE Richard Gordon (Miami (FL)): recruit -, roster -, first usage 2010
+   2011 R7 TE Ryan Taylor (North Carolina): recruit 2009, roster -, first usage 2010
+   2012 R5 RB Bradie Ewing (Wisconsin): recruit -, roster -, first usage 2010
+   2012 R5 RB Vick Ballard (Mississippi St.): recruit 2010, roster -, first usage 2010
+   2012 R7 WR Rishard Matthews (Nevada): recruit 2010, roster -, first usage 2010
+   2012 R7 WR Toney Clemons (Colorado): recruit -, roster -, first usage 2010
+   2013 R1 WR Cordarrelle Patterson (Tennessee): recruit 2012, roster -, first usage 2012
+   2013 R4 WR Quinton Patton (Louisiana Tech): recruit 2011, roster -, first usage 2011
+   2013 R6 WR Corey Fuller (Virginia Tech): recruit -, roster -, first usage 2011
+   2014 R2 RB Jeremy Hill (LSU): recruit 2012, roster 2012, first usage 2012
+   2015 R3 WR Jaelen Strong (Arizona St.): recruit 2013, roster -, first usage 2013
+   2018 R6 TE Jordan Thomas (Mississippi St.): recruit 2016, roster -, first usage 2016
+   2019 R1 WR Marquise Brown (Oklahoma): recruit -, roster -, first usage 2017
+   2022 R6 TE Andrew Ogletree (Youngstown St.): recruit -, roster -, first usage 2021
 
 written: out/draft_links.csv (every skill pick 2011-2026 with its id / name link, recruit class and age)

@@ -76,6 +76,10 @@ lower bounds.
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 
+- **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
+  and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
+- The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).
+
 ## Weekly projections (Fable's fifth review, Dec 20; k = looks)
 - Blend weights refit walk-forward on earlier seasons only, 2023–2026 (1).
 - A weekday fit with the status inputs off, for Tuesday–Thursday runs (1).
