@@ -1630,7 +1630,7 @@
           rng += ` · pooled ${T0[a][0]}–${T0[z][1]}${n ? `, ${n} players` : ''}`;
           tip = RAW ? RAW.slice(a, z + 1).map(r => { const k = r.hit * r.n / 100; return `Picks ${r.lo}–${r.hi}: ${r.hit}% hit (${Math.abs(k - Math.round(k)) > 0.25 ? 'about ' : ''}${Math.round(k)} of ${r.n})`; }).join('; ') + `. A later group can't be shown beating an earlier one, so these rows share the pooled ${e}%${n ? ` of ${n}` : ''}.` : 'Pooled with the row beside it: a later group can\'t be shown beating an earlier one.';
         }
-        return `<div><div class="flex justify-between text-xs mb-1"><span${tip ? ` title="${esc(tip)}"` : ''}><strong>${lab}</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${rng}</span></span><span class="text-[#5d6672] dark:text-[#98a2ae]">${e}% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold">${seg('bg-emerald-600 text-white', e)}${seg('bg-amber-400 text-amber-950', st0)}${seg('bg-rose-500 text-white', b)}</div></div>`; }).join('');
+        return `<div><div class="flex justify-between gap-2 text-xs mb-1"><span${tip ? ` title="${esc(tip)}"` : ''}><strong>${lab}</strong> <span class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${rng}</span></span><span class="shrink-0 whitespace-nowrap text-[#5d6672] dark:text-[#98a2ae]">${e}% hit</span></div><div class="flex h-[14px] rounded overflow-hidden text-[10px] font-bold">${seg('bg-emerald-600 text-white', e)}${seg('bg-amber-400 text-amber-950', st0)}${seg('bg-rose-500 text-white', b)}</div></div>`; }).join('');
       if (desc) {
         if (!desc.dataset.sf) desc.dataset.sf = desc.innerHTML;   // the superflex write-up, kept as it was
         const m = PICK_ODDS_META;
