@@ -112,6 +112,13 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 
 **Stopped lines:** see jan_ideas_lab/PLAN.md.
 
+**Dec 21 2026, owner's request (scripts/backtests/prospect_scouts/PLAN.md; scored in 2026, so outside 2027's eight; k = 4):**
+- A: scouting grades (ESPN 2004-2021, NFL.com 2011-2023) against the pick, one shared coefficient; unseen classes
+  2004-2010 scored once (1).
+- B: classes 1999-2010 added to the pick curve (1).
+- C: forward search over every unused column, selection inside each fold, scored as one procedure (1).
+- D: late-August rookie rankings against the pick, classes 2020-2023 (1).
+
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
