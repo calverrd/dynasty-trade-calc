@@ -5947,7 +5947,7 @@
     function renderTradeTake(nA, nB, totA, totB, dry) {
       const el = dry ? null : document.getElementById('tradeTake');
       if (!dry && !el) return;
-      if (!st.A.length || !st.B.length) { if (el) { el.classList.add('hidden'); el.innerHTML = ''; } return null; }
+      if (!st.A.length || !st.B.length) { if (el) { el.classList.add('hidden'); el.innerHTML = ''; } if (!dry) { ASK_AI.ctx = null; ASK_AI.key = ''; } return null; }
       if (el) el.classList.remove('hidden');
       if (!dry && !HISTORY_TRIED) loadHistory().then(() => { if (HISTORY && st.A.length && st.B.length) renderTradeTake(nA, nB, ...(e => [e.gradeA ?? e.effA, e.gradeB ?? e.effB])(evalTrade(st.A, st.B))); });
       const sides = ['A', 'B'], other = x => x === 'A' ? 'B' : 'A';
@@ -6316,7 +6316,8 @@
           // (Dec 19, owner) the big number is the edge in 2 years; the change from today is the small number beside it
           cell('Hold', `${pc(v + fut[x])} <span class="text-[11px] font-bold ${tone(fut[x], 3)}" data-holdchg>${pc(fut[x])}</span>`, tone(v + fut[x], st.fair + 1e-9), `edge in 2 years · ${pc(v)} today, ${pc(fut[x])} change · value age curves · in simulated player trades like this, ahead about ${holdHitOdds(v + fut[x], dH)}% after 2 years`, "The edge in 2 years: the same trade on 2-year values. The small number is the change from today: a minus means the edge shrinks, not that this side loses value outright. Players age on the position's curve; later picks move toward the next draft. Similar trades: one curve fit on 90,000 simulated player-for-player trades on 2020–24 values (hold_read/hold_hit_fit.py), giving the share where this side\'s value was ahead two years later for this 2-year edge (capped at ±45%) and Hit read (capped at ±0.5 expected hits), rounded to the nearest 5. Seasons differ by up to 8 points. Picks weren\'t in the simulation, though the Hit read here counts any pick that carries odds."),
           cell('Hit', sIn.yN || sOut.yN ? `${z(dH, 0.05) >= 0 ? '+' : '−'}${Math.abs(z(dH, 0.05)).toFixed(1)}` : '—', sIn.yN || sOut.yN ? tone(dH, 0.3) : 'text-[#5d6672] dark:text-[#98a2ae]', sIn.yN || sOut.yN ? `expected hits · get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : 'no young players or picks in the deal', 'Who gets more likely starters: expected hits = hit odds added up for Years 0–3 players and rookie picks received, minus those sent (the Model read below). Veterans are not in this number.')];
-        aiReads = { x, market: v, hold: v + fut[x], chg: fut[x], holdOdds: holdHitOdds(v + fut[x], dH), hit: sIn.yN || sOut.yN ? dH : null, getH: sIn.yHits, giveH: sOut.yHits, season: nowP[x] };
+        // the card's own formatted strings, so the prompt can't round differently from the strip
+        aiReads = { x, hold: pc(v + fut[x]), chg: pc(fut[x]), holdOdds: holdHitOdds(v + fut[x], dH), hit: sIn.yN || sOut.yN ? `get ${sIn.yHits.toFixed(1)}, give ${sOut.yHits.toFixed(1)}` : null, season: nowP[x] != null ? pc(nowP[x]) : null, stale: stale.slice() };
         if (nowP[x] != null) cells.push(cell('This season', pc(nowP[x]), tone(nowP[x], 1), `${mine ? 'your' : 'this side’s'} starting lineup, after vs before`, "This side's starting lineup after the trade vs before (long-term injuries left out)."));
         return `<div class="mt-1.5"><div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae] mb-1"><strong>${mine ? 'For you' : esc(nm[x])}</strong>, ${cells.length === 4 ? 'four' : 'three'} separate reads (the call is scored mostly on Market and your timeline):</div><div class="grid grid-cols-2 ${cells.length === 4 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-1.5">${cells.join('')}</div>${stale.length ? `<div class="mt-1 text-[10px] text-amber-800 dark:text-amber-300">Hit uses last season's end-of-rookie-year odds for ${esc(stale.join(', '))}: too early this season to move them, so read it loosely.</div>` : ''}</div>`;
       })();
@@ -6378,7 +6379,9 @@
             <div class="mt-0.5 text-[10px] text-[#5d6672] dark:text-[#98a2ae]">Take it ≥ +5 · Lean yes ≥ +1.5 · Coin flip · Lean no ≤ −1.5 · Pass ≤ −5. Value counts about 0.3 points per 1% inside the fair range and about 1 point per 1% beyond it.</div>
           </details>
         </div>`;
-      try { ASK_AI.text = buildAiPrompt({ nm, key, list, teams, mine, take, reads: aiReads, srcList, bottom, mixed }); } catch (err) { ASK_AI.text = ''; }
+      // (Dec 21) the Ask AI prompt is built on click from this snapshot; the key says which trade it describes
+      ASK_AI.ctx = { nm: { ...nm }, key: { ...key }, list: { A: list.A.slice(), B: list.B.slice() }, teams, mine, take, reads: aiReads, src: { A: srcList('A'), B: srcList('B') }, bottom, mixed };
+      ASK_AI.key = askAiKey();
       el.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-2">
           <div class="min-w-0"><div class="text-[11px] uppercase tracking-wider font-bold text-blue-700 dark:text-blue-300" title="A rules-based read. Its weights are judgment calls, not fit to how past trades turned out; only its Hold part was tested (58% / 61%, How it works).">Would you take it? · Your verdict (value + fit, rules-based)</div>
           <div class="text-base sm:text-lg font-extrabold leading-snug">${bottom}</div>${readStrip}</div>
@@ -6392,75 +6395,113 @@
     // ---- (Dec 21, owner) "Ask AI": a ready-made prompt for the trade on the calculator, to paste into the AI app the user
     // likes. The site calls no AI: it only writes what it already shows (league settings, both rosters, values, the card's
     // reads, Years 1-3 odds, injury tags) and tells the AI to look up dated news first and treat the site's numbers as given.
-    const ASK_AI = { text: '' };
+    const ASK_AI = { ctx: null, key: '' };
+    // which trade the snapshot describes: both sides, both teams, the value source, the league and "me"
+    const askAiKey = () => JSON.stringify([st.A.map(e => e.id), st.B.map(e => e.id), st.tA || '', st.tB || '', st.src, (activeLeague || {}).id || '', ME || '']);
     function buildAiPrompt(c) {
-      const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
+      const dec = t => t.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&amp;/g, '&');
+      const strip = h => dec(String(h || '').replace(/<[^>]*>/g, '')).replace(/\s+/g, ' ').trim();
       const kv = modeValues('ktc').vals, fv = modeValues('fc').vals;
       const num = n => (n > 0 ? Math.round(n).toLocaleString('en-US') : '—');
-      const pc = n => `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(Math.abs(n) < 10 ? 1 : 0)}%`;
+      const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
+      const day = d => { const t = d ? new Date(d) : null; return t && !isNaN(t) ? t.toISOString().slice(0, 10) : null; };
       const injOf = p => { const sid = String(p.sid || p.sleeperId || ''); const ij = DEPTH && DEPTH.inj && sid ? DEPTH.inj[sid] : null; return ij ? String(Array.isArray(ij) ? ij[0] : ij) : ''; };
       const oddsTxt = p => {
         const o = youngOdds(p);
         if (!o) return '';
         if (o.src === 'pick') return `past picks in this range had a hit season ${Math.round(o.odds)}% of the time`;
         if (o.src === 'hit') return `already had a hit season (${o.lbl})`;
-        const y = o.L && o.L.y, pre = o.L && o.L.m && o.L.m.r && o.L.m.r.odds;
-        const bits = [`${Math.round(o.odds)}% odds of a hit season in Years 1-3${o.src === 'pre' ? ' (pre-draft model)' : ''}`];
+        const y = o.L && o.L.y, pre = o.L && o.L.m && o.L.m.r && o.L.m.r.odds, mark = (y && y.mark) || (o.L && o.L.m && o.L.m.M && o.L.m.M.head);
+        const bits = [`${Math.round(o.odds)}% odds of a hit season (${mark ? mark + '+ PPG' : 'his position\'s mark'}) in Years 1-3${o.src === 'pre' ? ' (pre-draft model)' : ''}`];
         if (o.src === 'y2' && pre != null) bits.push(`${Math.round(pre)}% before the draft`);
         if (y && y.gp) bits.push(`${y.ppg != null ? Number(y.ppg).toFixed(1) + ' PPG in ' : ''}${y.gp} games`);
         if (y && y.thin) bits.push('thin sample');
         return bits.join(', ');
       };
-      const cap = t => t ? t.charAt(0).toUpperCase() + t.slice(1) : t;
       const line = e => {
         const p = P[e.id]; if (!p) return '';
-        if (p.pick) return `- ${p.name} (pick). KTC ${num(kv[p.id])}, FantasyCalc ${num(fv[p.id])}.${oddsTxt(p) ? ' ' + cap(oddsTxt(p)) + '.' : ''}`;
-        const ij = injOf(p), od = oddsTxt(p);
-        return `- ${p.name} (${p.pos}${p.team ? ', ' + p.team : ''}${p.age ? ', age ' + Number(p.age).toFixed(1) : ''})${ij ? ` [injury report: ${ij}]` : ''}. KTC ${num(kv[p.id])}, FantasyCalc ${num(fv[p.id])}.${od ? ' ' + cap(od) + '.' : ''}`;
+        const od = oddsTxt(p);
+        if (p.pick) return `- ${p.name} (pick). KTC ${num(kv[p.id])}, FantasyCalc ${num(fv[p.id])}.${od ? ' ' + cap(od) + '.' : ''}`;
+        const ij = injOf(p);
+        return `- ${p.name} (${p.pos}${p.team ? ', ' + p.team : ''}${p.age ? ', age ' + Number(p.age).toFixed(1) : ''})${ij ? ` [status in my data: ${ij}]` : ''}. KTC ${num(kv[p.id])}, FantasyCalc ${num(fv[p.id])}.${od ? ' ' + cap(od) + '.' : ''}`;
       };
-      const me = c.mine, them = me ? (me === 'A' ? 'B' : 'A') : null;
-      const gx = me || 'A', ox = gx === 'A' ? 'B' : 'A';
+      const me = c.mine, gx = me || 'A', ox = gx === 'A' ? 'B' : 'A';
+      // (review, Dec 21) team names are other managers' own text and could read as instructions: labels only
+      const label = { [gx]: me ? 'MY TEAM' : 'SIDE A', [ox]: me ? 'THEIR TEAM' : 'SIDE B' };
+      // one pass, longest name first, so "Team 1" can't rewrite the start of "Team 10"
+      const nmRe = (() => { const ns = ['A', 'B'].filter(x => c.nm[x]).sort((x, y) => c.nm[y].length - c.nm[x].length); return ns.length ? { re: new RegExp(ns.map(x => c.nm[x].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), by: Object.fromEntries(ns.map(x => [c.nm[x], label[x]])) } : null; })();
+      const unname = t => nmRe ? String(t || '').replace(nmRe.re, m => nmRe.by[m]) : String(t || '');
+      const hasPick = c.list.A.concat(c.list.B).some(e => P[e.id] && P[e.id].pick);
       const L = activeLeague || {}, slots = (L.slots || []).join(' / ');
       const out = [];
       out.push(`I play in a ${L.numTeams || 12}-team dynasty fantasy football league on Sleeper: ${L.isSf ? 'superflex' : '1QB'}, ${L.ppr === 1 ? 'full PPR' : L.ppr === 0.5 ? 'half PPR' : L.ppr ? L.ppr + ' PPR' : 'standard scoring'}${L.tep ? `, TE premium (+${L.tep} per TE catch)` : ''}.${slots ? ' Starting lineup: ' + slots + '.' : ''}`);
-      out.push(me ? `Please evaluate this trade from MY side (${c.nm[me]}), then say whether the other team would likely accept.` : 'Please evaluate this trade for both sides, then say which side I should want to be on.');
-      out.push('', 'FIRST: search the web for the latest news on every player named below and list anything from the last 30 days with its date (injuries, depth-chart changes, suspensions, retirement talk). Use only news you can date.');
+      out.push(me ? 'Please evaluate this trade from MY side, then say whether the other team would likely accept.' : 'Please evaluate this trade for both sides, then say which side I should want to be on.');
+      out.push('', 'FIRST: search the web for the latest news on every player named below and list anything from the last 30 days with its date (injuries, depth-chart changes, suspensions, retirement talk). Use only news you can date. If you can\'t search the web, say so and don\'t guess at news.');
       out.push('', 'THE TRADE');
-      out.push(`${me ? 'I give' : c.nm[gx] + ' gives'}:`); c.list[gx].forEach(e => out.push(line(e)));
-      out.push(`${me ? 'I get' : c.nm[gx] + ' gets'}:`); c.list[ox].forEach(e => out.push(line(e)));
+      out.push(`${me ? 'I give' : 'Side A gives'}:`); c.list[gx].forEach(e => out.push(line(e)));
+      out.push(`${me ? 'I get' : 'Side A gets'}:`); c.list[ox].forEach(e => out.push(line(e)));
+      out.push('Values are on my calculator\'s scale: FantasyCalc numbers are converted to KTC\'s scale, so they won\'t match FantasyCalc\'s own site.');
       if (c.teams) {
-        const team = (x, who) => {
-          const k = c.key[x], t = T[k]; if (!t) return;
+        const team = x => {
+          const t = T[c.key[x]]; if (!t) return;
           const tk = c.take[x], arch = tk && tk.arch && tk.arch.label;
-          out.push('', `${who}: ${t.n}, record ${t.r}${arch ? ', team type: ' + arch : ''}.`);
+          out.push('', `${label[x]}: record ${t.r}${arch ? ', team type: ' + arch : ''}. Current roster before the trade, top players by dynasty value only:`);
           const by = {};
           (t.ids || []).map(id => P[id]).filter(p => p && !p.pick && V[p.id] > 0).sort((a, b) => V[b.id] - V[a.id]).forEach(p => { (by[p.pos] = by[p.pos] || []).push(p); });
           [['QB', 3], ['RB', 4], ['WR', 5], ['TE', 2]].forEach(([pos, n]) => {
             const a = (by[pos] || []).slice(0, n); if (!a.length) return;
             out.push(`- ${pos}: ${a.map(p => { const ij = injOf(p); return `${p.name} (${p.age ? Number(p.age).toFixed(1) : '?'}${ij ? ', ' + ij : ''})`; }).join(', ')}`);
           });
-          const pks = (t.pk || []).map(([id]) => P[id]).filter(Boolean).map(p => p.name);
+          const pks = (t.pk || []).map(([id]) => P[id]).filter(Boolean).map(p => unname(p.name));
           if (pks.length) out.push(`- Picks: ${pks.join(', ')}`);
         };
-        team(gx, me ? 'MY TEAM' : `SIDE A`); team(ox, me ? 'THEIR TEAM' : 'SIDE B');
+        team(gx); team(ox);
       }
-      const r = c.reads;
-      out.push('', `MY TRADE CALCULATOR'S READS (for ${c.nm[r ? r.x : gx]})`);
-      out.push(`- Market value today: ${(c.srcList(r ? r.x : gx) || []).join(', ')} (% of the bigger side gained; "fair" = inside my fair range).${c.mixed ? ' KTC and FantasyCalc disagree by more than 20 points on this deal.' : ''}`);
+      const r = c.reads, rx = r ? r.x : gx;
+      out.push('', `MY TRADE CALCULATOR'S READS (for ${label[rx]})`);
+      out.push(`- Market value today: ${(c.src[rx] || []).map(strip).join(', ')} (% of the bigger side gained; "fair" = inside my fair range).${c.mixed ? ' KTC and FantasyCalc disagree by more than 20 points on this deal.' : ''}`);
       if (r) {
-        out.push(`- Hold (edge in 2 years, from value age curves): ${pc(r.hold)} (${pc(r.chg)} change from today). In simulated player-for-player trades like this, the side was ahead about ${r.holdOdds}% of the time after 2 years (2020-2024 values; picks weren't in the simulation).`);
-        if (r.hit != null) out.push(`- Hit (expected hit seasons from the Years 1-3 model and pick hit rates): get ${r.getH.toFixed(1)}, give ${r.giveH.toFixed(1)}.`);
-        if (r.season != null) out.push(`- This season: the starting lineup changes ${pc(r.season)}.`);
+        out.push(`- Hold (edge in 2 years, from value age curves): ${r.hold} (${r.chg} change from today). In simulated player-for-player trades with that edge, the side was ahead about ${r.holdOdds}% of the time after 2 years (2020-2024 values).${hasPick ? ' Picks weren\'t in that simulation, so with a pick in this deal treat the figure as a rough guide.' : ''}`);
+        if (r.hit) out.push(`- Hit (expected hit seasons from the Years 1-3 model and pick hit rates): ${r.hit}.${r.stale && r.stale.length ? ` For ${r.stale.join(', ')} these are last season's end-of-rookie-year odds, not updated this season.` : ''}`);
+        if (r.season) out.push(`- This season: the starting lineup changes ${r.season}.`);
       }
-      out.push(`- The calculator's rules-based verdict: ${strip(c.bottom)}${c.teams && c.take ? ` (${c.nm.A}: ${c.take.A.call[0]}; ${c.nm.B}: ${c.take.B.call[0]})` : ''}`);
-      out.push('', 'Hit marks: QB 20+, RB 15+, WR 14+, TE 12+ PPG in a season (8+ games).');
+      out.push(`- The calculator's verdict: ${unname(strip(c.bottom))}${c.teams && c.take ? ` (${label.A}: ${c.take.A.call[0]}; ${label.B}: ${c.take.B.call[0]})` : ''}. It's a rules-based read whose weights are judgment calls, not fit to how past trades turned out, so disagree with it if the evidence says so.`);
       out.push('', 'HOW TO ANSWER');
-      out.push('- Treat the values and odds above as given; don\'t invent other numbers. Say where a number rests on a thin sample.');
-      out.push(`- Weigh each team's timeline, positional aging, what any picks could become, and the news you found.`);
+      out.push('- Use the values and odds above as my calculator\'s numbers rather than inventing others, but say where they look wrong given the news, and where a number rests on a thin sample.');
+      out.push('- Hit marks are my model\'s per-position PPG marks (shown on each line), not this league\'s scoring.');
+      out.push('- Weigh each team\'s timeline, positional aging, what any picks could become, and the news you found.');
       if (me) out.push('- Then: would the other team accept? Consider their record, team type and needs.');
       out.push('- End with a one-line verdict and a counter-offer if you would change the deal.');
-      out.push('', '(Values and odds as of ' + new Date().toISOString().slice(0, 10) + ', from my dynasty trade calculator.)');
-      return out.filter(x => x !== '').length ? out.join('\n') : '';
+      const vd = day(KTC_UPDATED_AT), dd = DEPTH && day(DEPTH.updatedAt);
+      out.push('', `(Copied ${new Date().toISOString().slice(0, 10)} from my dynasty trade calculator.${vd ? ' Values as of ' + vd + '.' : ''}${dd ? ' Injury statuses as of ' + dd + '.' : ''})`);
+      return out.join('\n');
+    }
+    // copy with a manual fallback: a sheet with the text selected, when the clipboard is blocked
+    function askAiCopy(txt) {
+      const ok = () => toast('AI prompt copied. Paste it into Claude, ChatGPT or Gemini (one with web search, so it can check the news).');
+      const sheet = () => {
+        document.getElementById('askAiSheet')?.remove();
+        const d = document.createElement('div');
+        d.id = 'askAiSheet';
+        d.className = 'fixed inset-0 z-[80] bg-black/50 flex items-end sm:items-center justify-center p-3';
+        d.innerHTML = `<div class="w-full max-w-2xl rounded-2xl bg-white dark:bg-[#171b21] border border-[#d6dbe3] dark:border-[#2e3540] p-3 space-y-2"><div class="flex items-center justify-between gap-2"><strong class="text-sm">Copy this prompt</strong><button type="button" data-askclose class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-[#d6dbe3] dark:border-[#2e3540] cursor-pointer">Close</button></div><div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Your browser blocked copying. Select all, copy, and paste it into your AI app.</div><textarea readonly class="w-full h-64 text-xs font-mono p-2 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216]"></textarea></div>`;
+        d.querySelector('textarea').value = txt;
+        d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-askclose]')) d.remove(); });
+        document.body.appendChild(d);
+        const ta = d.querySelector('textarea'); ta.focus(); ta.select();
+      };
+      const legacy = () => {
+        let done = false;
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+          document.body.appendChild(ta); ta.select();
+          done = document.execCommand('copy');
+          document.body.removeChild(ta);
+        } catch (e) { done = false; }
+        if (done) ok(); else sheet();
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, legacy); else legacy();
     }
 
     // Market-check status as an inline pill on the same row as the source chips (ring, not border, so the
@@ -13554,12 +13595,16 @@
         all();
       });
       document.getElementById('btnClearTrade')?.addEventListener('click', () => { st.A = []; st.B = []; all(); });
-      // (Dec 21, owner) Ask AI: copy the prompt for the trade on the card; the site calls no AI itself
+      // (Dec 21, owner) Ask AI: build the prompt for the trade on the card and copy it; the site calls no AI itself.
+      // If the card's snapshot describes another trade (no render since the last edit), redraw first.
       document.getElementById('btnAskAi')?.addEventListener('click', () => {
-        if (!st.A.length || !st.B.length || !ASK_AI.text) { toast('Add players to both sides first.'); return; }
-        const done = () => toast('AI prompt copied. Paste it into Claude, ChatGPT or Gemini (one with web search, so it can check the news).');
-        const fallback = () => { try { copyText(ASK_AI.text); done(); } catch (e) { toast('Could not copy automatically.'); } };
-        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(ASK_AI.text).then(done, fallback); else fallback();
+        if (!st.A.length || !st.B.length) { toast('Add players to both sides first.'); return; }
+        if (!ASK_AI.ctx || ASK_AI.key !== askAiKey()) { try { all(); } catch (e) { console.error('Ask AI: redraw failed', e); } }
+        let txt = '';
+        try { txt = ASK_AI.ctx && ASK_AI.key === askAiKey() ? buildAiPrompt(ASK_AI.ctx) : ''; }
+        catch (e) { console.error('Ask AI: building the prompt failed', e); }
+        if (!txt) { toast("Couldn't build the AI prompt for this trade. Try again after the page finishes loading."); return; }
+        askAiCopy(txt);
       });
       document.getElementById('btnCopySummary')?.addEventListener('click', () => {
         if (!st.A.length && !st.B.length) { toast('Add assets before copying.'); return; }

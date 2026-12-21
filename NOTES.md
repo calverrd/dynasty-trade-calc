@@ -663,7 +663,17 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
     It tells the AI to search for dated news on every player first and to treat the site's numbers as given. It's
     written from the user's side when a team is marked as theirs, otherwise for both sides.
-    Test: tests/site/check_ask_ai.mjs (25 checks, including 390 px; it fails on origin/main).
+    Test: tests/site/check_ask_ai.mjs. Reworked the same day after a review:
+    - **Built on click** from a snapshot the card stores with a key of the trade; a stale key redraws first.
+    - **Copying:** a build error says so; a blocked clipboard opens a sheet with the text.
+    - **Reads:** passed as the card's own formatted strings.
+    - **Team names left out:** MY TEAM / THEIR TEAM labels, one-pass and longest-first, since "Team 1" once rewrote
+      "Team 10".
+    - **The card's caveats:** the rules-based verdict, the Hold odds as a rough guide with a pick in the deal, and
+      last season's frozen odds.
+    - **Dates and wording:** the scale note, "status in my data", dates for values and injury statuses, a no-search
+      fallback, each player's own hit mark.
+    The test has 34 checks and fails with the stale guard off.
   - **Fable review 7, the League tab (Dec 20):** (1) Bug: with no Win Now values (FantasyCalc redraft values didn't load)
     each team's playoff mean was its raw points per game, with no pull toward the league mean (Fable's simulation: said 97%,
     89% happened; said 3%, 11%). It now uses the league mean with the same G / (G + 8) weight (P6). (2) po_core.mjs: it
