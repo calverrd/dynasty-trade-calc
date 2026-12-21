@@ -206,6 +206,11 @@ Before January (re-grades, no new looks):
 - **rbuy_ir wording (Gemini nit, Dec 20):** "not shown to beat a coin flip" now sits before "so it's a short flip: sell
   once he's back". Smooth it when the tag rules are revisited after the overlap check.
 
+- **Waiver order and "expect next" (Dec 21, scripts/backtests/waiver_report/FREEZE.md):** two fitted forecasts passed on 2016–2025. Refit on 2013–2025,
+  check once on 2026, then build. Reported beside them: FantasyCalc's redraft order on the free agents in the prediction log.
+- **Schedule edge's spread and D/ST from parts (Dec 21, scripts/backtests/kdst_new/):** both passed, barely. Fit frozen on seasons through 2025 and check once
+  on 2026: the difference must be above 0. If not, drop it.
+
 Stopped (Fable):
 - the J13 RB confirmation on 2026 (it can't decide anything);
 - more cut searches on the tags;

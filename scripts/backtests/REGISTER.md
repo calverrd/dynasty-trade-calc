@@ -186,11 +186,17 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - Earlier: P14's games / (games + 1) discount (Dec 6); the Strong role and fluke tags (brief 41, J10).
 - **Dec 21, filed before scoring (scripts/backtests/waiver_report/PLAN.md, part W; scored in 2026; k = 4):** recent weight (1); fitted forecast (1); track record on top (1);
   teammate out on top (1).
+  **Scored Dec 21 (out/lab.txt):** recent weight passes, small (Spearman +0.0060 [+0.0018, +0.0107], 16 of 20 seasons). The fitted forecast passes (0.460 -> 0.486, +0.0259 [+0.0103,
+  +0.0409], 8 of 10 seasons; the top 3's points a game 7.15 -> 7.51) and replaces it. Last season's PPG on top (+0.0040 [-0.0006, +0.0084]) and a teammate out (-0.0005) fail.
+  Report: players who missed 2+ team games scored 0.41 of what active players with the same usage did (the page uses x 0.3).
 
 ## Weekly Report: starter odds and "expect next" (its own dataset; section started Dec 21 2026)
 - Earlier: starter odds with the role score (Dec 10), lab 52's forms (Dec 12), J13 frozen (Dec 18).
 - **Dec 21, filed before scoring (scripts/backtests/waiver_report/PLAN.md, part R; scored in 2026; k = 5):** starter odds + last season's PPG, RB / WR / TE (3); a fitted "expect next",
   risers / fallers (2).
+  **Scored Dec 21 (out/lab.txt):** the fitted "expect next" passes for risers (MAE 3.774 -> 3.694, -0.080 [-0.142, -0.015], 9 of 10 seasons) and fallers (3.694 -> 3.598, -0.096 [-0.155,
+  -0.040], 9 of 10). Last season's PPG in the starter odds fails at all three positions (WR -0.0020 [-0.0047, +0.0010], TE -0.0024 [-0.0054, +0.0005], RB none).
+  Not a look: the shipped odds by weeks left, 2013-2025 (N159): fine to 3 weeks left, low with 2.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one

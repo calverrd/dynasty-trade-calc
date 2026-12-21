@@ -1,0 +1,24 @@
+## Part W: waiver order (pool A, Weeks 4-13; outcome = points per team game over the next 4 weeks)
+W1 recent weight vs the page: Spearman 0.4451 -> 0.4517 (+0.0060 a season, k=4 range +0.0018 to +0.0107), better 16 of 20 seasons (2006-2025, 732 position-weeks, 35609 player-weeks, 2330 players); top 3's points a game 6.81 -> 6.96: PASS
+    by position: QB rho 0.464 -> 0.469, top 3 7.87 -> 8.16; RB rho 0.331 -> 0.340, top 3 5.22 -> 5.51; WR rho 0.476 -> 0.488, top 3 7.63 -> 7.77; TE rho 0.528 -> 0.527, top 3 6.66 -> 6.49
+W2 fitted forecast vs the page: Spearman 0.4602 -> 0.4862 (+0.0259 a season, k=4 range +0.0103 to +0.0409), better 8 of 10 seasons (2016-2025, 397 position-weeks, 21086 player-weeks, 1474 players); top 3's points a game 7.15 -> 7.51: PASS
+    by position: QB rho 0.460 -> 0.460, top 3 8.60 -> 8.78; RB rho 0.378 -> 0.403, top 3 5.69 -> 6.54; WR rho 0.473 -> 0.529, top 3 7.55 -> 8.02; TE rho 0.530 -> 0.553, top 3 6.79 -> 6.74
+W3 + last season's PPG vs W2: Spearman 0.4862 -> 0.4902 (+0.0040 a season, k=4 range -0.0006 to +0.0084), better 8 of 10 seasons (2016-2025, 397 position-weeks, 21086 player-weeks, 1474 players); top 3's points a game 7.51 -> 7.74: fail
+    by position: QB rho 0.460 -> 0.466, top 3 8.78 -> 9.13; RB rho 0.403 -> 0.402, top 3 6.54 -> 6.66; WR rho 0.529 -> 0.531, top 3 8.02 -> 8.26; TE rho 0.553 -> 0.562, top 3 6.74 -> 6.94
+W4 + teammate out vs W2: Spearman 0.4862 -> 0.4858 (-0.0005 a season, k=4 range -0.0038 to +0.0030), better 4 of 10 seasons (2016-2025, 397 position-weeks, 21086 player-weeks, 1474 players); top 3's points a game 7.51 -> 7.60: fail
+    by position: QB rho 0.460 -> 0.453, top 3 8.78 -> 8.85; RB rho 0.403 -> 0.403, top 3 6.54 -> 6.68; WR rho 0.529 -> 0.533, top 3 8.02 -> 8.16; TE rho 0.553 -> 0.554, top 3 6.74 -> 6.76
+    W4 rows with a teammate out: 34.9%
+  Self-test, order changes: w1 70% of rows, w2 91% of rows, w3 76% of rows, w4 53% of rows
+  Report, missed 2+ team games (the page's x0.3): 16037 player-weeks scored 0.41 of what active players with the same usage value did; QB 0.42, RB 0.38, TE 0.46, WR 0.40
+
+## Part R: Weekly Report (movers, recap Weeks 5-13)
+R1 starter odds + last season's PPG, RB: Brier 0.1768 -> 0.1767 (-0.0001, k=5 range -0.0036 to +0.0035), better 7 of 10 seasons (2016-2025, 2178 rows, 217 players); average miss -0.000 -> -0.004: fail
+    no-skill Brier 0.2411; no last season on file: 25%
+R1 starter odds + last season's PPG, WR: Brier 0.1436 -> 0.1417 (-0.0020, k=5 range -0.0047 to +0.0010), better 8 of 10 seasons (2016-2025, 3920 rows, 347 players); average miss +0.001 -> +0.006: fail
+    no-skill Brier 0.1908; no last season on file: 22%
+R1 starter odds + last season's PPG, TE: Brier 0.1561 -> 0.1538 (-0.0024, k=5 range -0.0054 to +0.0005), better 8 of 10 seasons (2016-2025, 1670 rows, 165 players); average miss +0.005 -> +0.011: fail
+    no-skill Brier 0.2058; no last season on file: 19%
+R2 fitted expect next, risers: MAE 3.7743 -> 3.6944 (-0.0799, k=5 range -0.1424 to -0.0152), better 9 of 10 seasons (2016-2025, 4277 rows, 648 players); average miss -0.266 -> +0.032: PASS
+    by position: RB 4.309 -> 4.110; WR 3.704 -> 3.708; TE 3.285 -> 3.181
+R2 fitted expect next, fallers: MAE 3.6938 -> 3.5978 (-0.0959, k=5 range -0.1550 to -0.0402), better 9 of 10 seasons (2016-2025, 3674 rows, 568 players); average miss +0.220 -> +0.046: PASS
+    by position: RB 4.043 -> 3.870; WR 3.855 -> 3.790; TE 2.670 -> 2.599
