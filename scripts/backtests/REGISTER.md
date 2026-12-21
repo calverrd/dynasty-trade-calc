@@ -168,6 +168,11 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 
+- **Retest of the shipped end-of-rookie-year odds, Dec 21 2026 (scripts/backtests/y2_retest; owner asked; classes 2011-2023, held out by
+  class).** Three yardsticks were scored beside it: pre-draft odds only, rookie PPG only, both. "Both" is within noise of the shipped
+  model everywhere (WR -0.006, RB -0.008 in its favor; TE +0.006, QB +0.020 against it). Calibration slopes are 0.81-0.89 at every
+  position, and the 75%+ band said 87% and did 74% (26 of 35). **Seen in 2026, so a simpler or shrunk form is a new look** and needs a slot,
+  a filed form and Fable's read before it is scored as a challenger.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).
