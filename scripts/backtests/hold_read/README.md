@@ -14,3 +14,20 @@ headline (2-year edge = Market + Hold) and Hit split at ±0.15 hits. 24 months, 
 (n 45,072): ahead 62.4%; with Hit plus 70.3% (+16.8 pts), Hit even 61.1%, Hit minus 55.5% (+3.9 pts). Hit plus vs minus
 +14.8 points [+11.5, +18.7] (snapshot bootstrap, 90%). Near-even trades: 67.5% / 59.2% / 53.9%. A negative 2-year edge
 with Hit plus: 44.6%. Hit here is the Year 2 model's held-out odds for WR / RB / TE in Years 1-2 (the card counts more).
+
+## Hold odds refit (filed Dec 20, before the run; Fable's fourth review)
+The card's `HH_ODDS` (18 cells) has three problems:
+- it used the shipped in-sample 2-year curve (`h`), not the leave-season-out one (`hc24`);
+- the cells jump at band edges ("+15 or more" averages about +25);
+- the panel is simulated player-only packages, so it says nothing about picks.
+
+**One form, fixed now:** a logistic of "ahead at 24 months" on the 2-year edge e2 = m + hc24 and the Hit read d,
+clipped to ±0.5. That is three numbers: intercept, edge slope and Hit slope, with no bands and no interaction.
+- **Scoring:** fit leaving one season out (2020–2024). Printed:
+  - held-out log loss against the 18 cells rebuilt on hc24 (also out of season);
+  - calibration by edge tenth;
+  - the by-season spread at e2 = 0, +10 and +25.
+- **Ships if:** the held-out log loss is no worse than the hc24 cells, and calibration stays within 3 points in every
+  tenth with 2,000+ trades. The page then gets the three coefficients and the season range, rounded to the nearest 5.
+- **Card wording:** it states the support ("simulated player-for-player trades on 2020–2024 values; not tested with
+  picks").

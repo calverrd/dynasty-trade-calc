@@ -52,3 +52,9 @@ lower bounds.
 - Item 11: team-range leans (4-week, half, both).
 - te_own_fit_lab: TE split on TEs only, no split on TEs only, TE × 3 weight.
 - active_odds_lab: Stage A a, b (c dropped before any run); Stage B projection × P(active).
+
+## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
+- Hold: value level added to the 2-year curve (1); a pieces term, 2-for-1 and up (1); league fit vs the default
+  curve (1); a replication on a second market's history (1).
+- Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
+  QB passing quality (1).

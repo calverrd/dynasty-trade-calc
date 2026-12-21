@@ -74,6 +74,8 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 - **Pages:** Prospects (tiers, Result legend, tier track records), Profile Buckets, the Draft Board, the Rookies tab's
   pre-draft tier, the player card, the strategy tags.
 - **Docs:** the pinned scorecard (NOTES §6a) and "How it works".
+- **The Hold card** (trade calculator): its Hit read sums the Year 2–3 odds, so the refit moves it. Rerun
+  hold_read/hold_hit_fit.py on the refit odds in the same commit.
 
 ## 5. Systematic checks (report in January; act on what they find)
 - **The age rule for the upcoming class:**
@@ -89,3 +91,18 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 - **Choices that saw every class:** 258 lb, the 22% cap, age 20, pick 105 and the kept inputs. So "every rate is
   out-of-sample" overstates it, most at TE; the page's wording says so.
 - **`build.py`'s validation section** describes a v1 model and fills before the folds. It is dropped, not fixed.
+
+## 6. Trade calculator and Year 2–3 items (Fable's fourth review, Dec 20)
+Done Dec 20 on main (b18233a, awaiting Gemini): the Hold odds became one fit on the leave-season-out curve, with wording
+that names its support, and the 12-team pick fallback's year discount rolls with the season.
+
+Before January:
+- **calibrateAdj on trade-date values:** grade each logged trade on the values on its date (`histVal`), not today's.
+- **"Add X" regraded:** rerun the suggested add through evalIds and print how often it flips the call as promised.
+- **TE multiplier:** check the order it is applied in against the tiers it feeds.
+- **Year 2–3 scripts:** the time weight is `t = k/tl`; move the scripts onto labels.py; print calibration for Round 4+.
+- **The 2-year edge leans on Hold:** held-out weights 0.90 / 0.75, so it gets a range on the card, not a point.
+- **Notes on record (no change):** Fair is a convention, not a fit. The Auto adjustment is fit to the market, so it
+  isn't identified against outcomes. Undrafted rookies aren't in the Year 2–3 panel.
+
+The nine ideas are pre-registered in scripts/backtests/REGISTER.md (Year 2–3 / Hold panel).

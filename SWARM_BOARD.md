@@ -960,3 +960,8 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - (Dec 20) Fable's second review: JANUARY_PROCESS.md, RED_TEAM_CHECKLIST.md rewritten, scripts/backtests/REGISTER.md. Active-odds label moved to 'played an offensive snap' (roster ACT wrong for 77/79 Out-but-ACT; snaps agree with INA/RES always); prep_inputs adds snap rows; Stage A amended (Questionable-only fit, a vs status-only then b vs a, cell calibration); Stage B rewritten for placeholder rows (build_frame_ph.py, check_frame_ph.py), squared error and bias, start/sit in points.
 - (Dec 20) active_odds_lab placeholders: build_frame_ph.py (14 passes; 1,155 sat-week rows after leaving 68 weeks with a real row and 20 upcoming-week rows out), check_frame_ph.py all passed (3,465/3,465 lags match by hand), Stage B smoke end to end.
 - (Dec 20) Fable's third review: jan_ideas_lab/PLAN.md (8 pre-registered tests for after the January refit, outcome-free screens, cap 8 looks/dataset/year, stopped lines); REGISTER and NOTES updated. Screens done: RB/TE early declare and RB teammate_dc (coverage 100%, low overlap with pick).
+
+## Dec 20: Fable's fourth review (trade calc and Year 2–3)
+- main (local b18233a, not pushed): index.html, NUMBERS.md (N154 rewritten, N156 new), NOTES.md (Hold card note, Trade calc reopened).
+  Hold odds held-out log loss 0.6527 (fit, hc24) vs 0.6549 (cells, hc24); calibration within 1.1 pts by edge tenth; 90,000 simulated trades, 2020–2024.
+- swarm: hold_read/README.md (pre-registered form), hold_hit_fit.py, hold_hit_fit_out.txt; JANUARY_PROCESS.md §4 and §6; REGISTER.md.
