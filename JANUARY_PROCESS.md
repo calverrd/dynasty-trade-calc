@@ -147,3 +147,34 @@ Stopped (Fable):
 - the Questionable active-odds lab.
 
 Non-weekly leads (young TE paid competition, contracts_lab) stay. See REGISTER.
+
+## 8. Advice signals (Fable's sixth review, Dec 20)
+Done Dec 20 on main (15e7b96, awaiting Gemini): the tag records count players once, say they're in-sample and name
+their sources; csell_ir has no percentage; cbuy_top12 is too few to grade; rbuy_ir and rsell_gap are not shown to beat
+a coin flip; the starter odds say "if he plays"; Streamers quotes 2026's 29%.
+
+Before January (re-grades, no new looks):
+- **Tag agreement today.** Take the share of players tagged on DynastyProcess / FantasyPros inputs that are also tagged
+  on the page's KTC / FantasyCalc inputs. Under about 60% and the records don't describe the live tags.
+- **A by-season table for every tag,** each player counted once, with the trim replayed inside each held-out season.
+  This also settles where the young BUY's edge came from (2021–22 or 2023–24; nothing on record says).
+- **Players counted once for csell_ir and rbuy_bucket.** The page shows snapshots for these two.
+- **The R: record's off-list players:** how a player who drops off the value list is graded (backtest_market.py clips
+  him to 1).
+- **Log the tags and the report lists** (riser, hot, cold) in the signal log, or grade from the prediction log, which
+  has them. Use one fixed setting (superflex, Blend), with a parity check against the page's JS. Logging is not a
+  model change.
+- **Forward record, January:** integrity only (J14). Sample needed to clear a coin flip: about 71 players for a true
+  60% tag, 27 for 65%, 17 for 70%. The first real R: read is June 2027.
+- **Streamers slot rates** recomputed with 2026 once it's final. Grading needs about 5 weeks for ±5 points overall and a
+  season for slots or tiers, resampled by week. Beat-projection's base rate is 44% (bt_stream_out.txt), not 50%.
+- **Starter odds bands:** WR 25–40% said 32, did 40; RB said 32, did 26.
+- **Hot / cold, ± xFP:** hot adds about 6 points over unflagged high scorers; cold has no points signal. At 4 games,
+  ± xFP past ±3 is about 36% chance alone. RBs over their xFP keep it up, so "over" at RB isn't a fade.
+- **REGISTER:** count the tag looks (the first trim, gapvar, cuts).
+
+Stopped (Fable):
+- the J13 RB confirmation on 2026 (it can't decide anything);
+- more cut searches on the tags;
+- reading tiers or reasons off single Streamers weeks;
+- CHEAP / PRICEY, including any graded shadow record.

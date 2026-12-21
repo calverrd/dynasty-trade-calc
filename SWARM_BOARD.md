@@ -969,3 +969,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 ## Dec 20: Fable's fifth review (weekly projections)
 - main (local 290e4f8, not pushed): scripts/proj/build_proj.py (snapshot field 8 = Sleeper pass_int; model stamp), scripts/proj/scorecard.py (sl_ppr, qb_int_rule, models), index.html (projOf zeroes Doubtful), scripts/proj/README.md, NOTES.md (Stats row reopened), tests/proj/test_scorecard_qb_int.py (9 checks, failure injection).
 - swarm: JANUARY_PROCESS.md §7, REGISTER.md (6 ideas, k = 6).
+
+## Dec 20: Fable's sixth review (advice signals)
+- main (local 15e7b96, not pushed): index.html (stratTrack, STRAT_ONCE, STRAT_COIN, STRAT_FEW), report.html (Streamers 2026 29% of 888), scripts/report/write_column.py ("if he plays"), NOTES.md (Value chart and Weekly Report rows reopened), NUMBERS.md N85, tests/site/check_strat_track.mjs (fails on origin/main).
+- swarm: JANUARY_PROCESS.md §8, REGISTER.md (5 ideas, k = 5).

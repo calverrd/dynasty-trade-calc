@@ -71,3 +71,11 @@ lower bounds.
 - Start/sit odds with spread from the ranges (1).
 - Drop `baseline_ppr` (1); if nothing changes, the priors are moot.
 - League-scoring gap scaled by the N153 ratio (1).
+
+## Advice signals (Fable's sixth review, Dec 20; k = looks)
+- Age-matched peers (±2 years) for R: tags (tag backtest, 1).
+- C: tags against peers at the same redraft rank (tag backtest, 1).
+- ± xFP label width scaled by games played (weekly, 1).
+- Streamers against the same slots picked by Sleeper rank alone (streamers, 1).
+- Show a tag only after it has held N days, N fixed first (signal log, 1).
+- To do: total the tag looks already spent (first trim, gapvar, cuts) here.
