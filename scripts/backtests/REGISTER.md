@@ -183,6 +183,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   walk-forward -0.0042, 5 of 8, range through 0; no position worse). Y passes by the letter only (-0.0092 [-0.0188, -0.0001]; walk-forward -0.0008, 3 of 8). S no.
   The 75%+ band is still too high (M said 86%, did 74%, n 35), so counting players once was not the main cause. Red-team: every leave-one-class-out
   gain stays below 0 (weakest -0.0049). Next: Fable's review, a frozen model, then the 2024 class once in January. Nothing live changes.
+- **The eight filed Year 2-3 looks, run early on top of M (scripts/backtests/y2_unified/PLAN_jan8.md; owner, Dec 21, filed before scoring; scored in 2026;
+  k = 8).** The 2027 list above keeps its order until the results and Fable's read are in.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).
