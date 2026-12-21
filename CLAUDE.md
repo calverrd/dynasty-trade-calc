@@ -97,6 +97,7 @@ Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
 
 - ### Pass — Post-Week 18 "Go" Checklist (#4)
 
+> **Fable review (owner, Dec 20):** remind the owner to have Fable look over the January work at each checkpoint in JANUARY_PROCESS.md §3, starting with the plans before any run.
 > **Trigger:** Execute only **after** Week 18 (Jan 10, 2027) finishes the 2026 regular season and `data/` finishes refreshing via cron. Keep all runs on `swarm/dec-updates` until approved for merge to `main`.
 > **2024 class (Dec 17 note):** its Year 3 is the 2026 season. By the builders' rule (`lcs = year − 1 if month >= 3 else year − 2`, qb_model.py) it doesn't settle until March 2027; the January runs set `lcs = 2026` explicitly (p04_years13/PLAN.md step 2), which is what makes 2011–2024 settled in January.
 

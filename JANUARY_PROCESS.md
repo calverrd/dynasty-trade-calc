@@ -49,6 +49,16 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 | Game-day active odds | new information | log loss (A), then squared error and bias (B) | decide, as one of seven first-look seasons |
 
 ## 3. Order
+**Fable reviews the January work (owner, Dec 20: "when we work through our january list, remind me to have fable look
+it over").** Claude reminds the owner and builds a Fable bundle at each checkpoint below. A step's results don't count
+as final, and nothing goes to main, until Fable's review of that step is back and worked through:
+- **before the first run:** the plans and filed rules for every lab;
+- **after step 2:** the label switch's baseline;
+- **after steps 3–4:** the challenger results and the refit;
+- **after step 5:** the weekly results.
+
+Gemini's confirmation pass still follows for any page change.
+
 1. **Input fixes on the old labels,** each reported alone (P-04 says this). The RB 15+ ≤ 12+ cap goes in here: no row
    in today's files breaks it, but an edited pick on the page could.
 2. **The label switch** with the same model forms. That becomes the new baseline; it is a new target, so P-04's stop
