@@ -58,3 +58,11 @@ lower bounds.
   curve (1); a replication on a second market's history (1).
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
+
+## Weekly projections (Fable's fifth review, Dec 20; k = looks)
+- Blend weights refit walk-forward on earlier seasons only, 2023–2026 (1).
+- A weekday fit with the status inputs off, for Tuesday–Thursday runs (1).
+- "Teammate out" from the reserve list too, in training and live (1).
+- Start/sit odds with spread from the ranges (1).
+- Drop `baseline_ppr` (1); if nothing changes, the priors are moot.
+- League-scoring gap scaled by the N153 ratio (1).

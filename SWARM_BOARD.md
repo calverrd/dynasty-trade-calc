@@ -965,3 +965,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - main (local b18233a, not pushed): index.html, NUMBERS.md (N154 rewritten, N156 new), NOTES.md (Hold card note, Trade calc reopened).
   Hold odds held-out log loss 0.6527 (fit, hc24) vs 0.6549 (cells, hc24); calibration within 1.1 pts by edge tenth; 90,000 simulated trades, 2020–2024.
 - swarm: hold_read/README.md (pre-registered form), hold_hit_fit.py, hold_hit_fit_out.txt; JANUARY_PROCESS.md §4 and §6; REGISTER.md.
+
+## Dec 20: Fable's fifth review (weekly projections)
+- main (local 290e4f8, not pushed): scripts/proj/build_proj.py (snapshot field 8 = Sleeper pass_int; model stamp), scripts/proj/scorecard.py (sl_ppr, qb_int_rule, models), index.html (projOf zeroes Doubtful), scripts/proj/README.md, NOTES.md (Stats row reopened), tests/proj/test_scorecard_qb_int.py (9 checks, failure injection).
+- swarm: JANUARY_PROCESS.md §7, REGISTER.md (6 ideas, k = 6).

@@ -106,3 +106,38 @@ Before January:
   isn't identified against outcomes. Undrafted rookies aren't in the Year 2–3 panel.
 
 The nine ideas are pre-registered in scripts/backtests/REGISTER.md (Year 2–3 / Hold panel).
+
+## 7. Weekly projections (Fable's fifth review, Dec 20)
+Done Dec 20 on main (290e4f8, awaiting Gemini): the scorecard grades Sleeper's QBs at −2 per interception, the page
+zeroes Doubtful, and each snapshot stamps its model.
+
+Before January:
+- **Bias-matched scoring replaces the 0.05 PPR bias gate.** Shift each challenger to the incumbent's mean by position
+  before scoring, then compare. A pure 0.05 shift buys about 0.0075 MAE, more than several items that "passed".
+  Re-score those items: P1 × 0.75, last-2, garbage-free shares, and the betting-line pair.
+- **Start/sit tiers ranked by the average of the sources compared,** not by one source (Sleeper from 2022, the base model
+  before). Add points lost per wrong call on pairs within about 3 projected points. Print deeper tiers for the 24-team
+  league.
+- **Sleeper archive rewrite check:** the Week 13–14 snapshots' sleeper_ppr against what the endpoint returns now,
+  including the players missing from each. Every 2022–2025 comparison rests on it.
+- **Ranges:** coverage by position × projection band and by season. Add a note that P20 = 0 can't be undershot. Ranges
+  are fit on played weeks, so a Questionable player's floor is too high. build_ranges' QB centre also uses raw pts_ppr.
+- **J7 judged on `tdgm`,** with the live weeks as a veto. "4 of 5 weeks" passes 19% of the time by chance, and `tdg`
+  fails the bias gate.
+- **Start/sit odds:** the 70% cap sits under the 75–82% observed at gaps of 5+, and the divisors were fit on ours, not
+  the blend.
+- **January graders on the −2 rule:** jan_grade/grade_props.py reads r[2] raw for QBs.
+- **Scorecard design:** cumulative paired differences with week-block ranges; points projected for players who didn't
+  play, by source; the first-snapshot grade beside the final one as the weekday headline.
+- **xFP fallback:** log how often `xfp.fillna(ppr)` puts actual points in.
+- **Blend wording:** name which QB weight produced the README's 4.65. Stop saying the QB weight was fit on 2025
+  (0.6 was chosen on 2026).
+- **Sample:** blend vs Sleeper is about 0.05 in the backtest, ±0.04 a week. Weeks 13–18 can only veto; 2027 decides.
+
+Stopped (Fable):
+- second-look rounds on the weekly data (about 30 variants in December);
+- retesting P1–P3 (J16 closed for them);
+- quoting 60.1% start/sit beside Sleeper's number;
+- the "4 of 5 weeks" rule.
+
+**Owner's call:** the near-miss weekly items already in REGISTER are second looks. Keep them or drop them for January?
