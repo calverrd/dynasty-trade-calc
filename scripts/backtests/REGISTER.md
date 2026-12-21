@@ -120,6 +120,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - D: late-August rookie rankings against the pick, classes 2020-2023 (1).
 - **One model for all four positions (scripts/backtests/prospect_unified/PLAN.md; owner, Dec 21, filed before scoring; k = 2):** U, the
   unified fit (1); M, its log-odds averaged with the current models' (1). Partly overlaps the filed early-declare and pooled pick-slope looks.
+  **Scored Dec 21: neither passes.** U +0.0011 [-0.0064, +0.0087], 6 of 13 classes; M -0.0008 [-0.0045, +0.0030], 6 of 13; walk-forward U -0.0031 and M
+  -0.0034, both ranges through 0. No page built (the owner's condition). The current models stay; no variants of U are to be tried on these classes.
 - **Results, Dec 21 (out/lab.txt, out/lab_ef.txt): none of A-F passes.** Pooled log loss against the incumbent, Years 1-3 label: A +0.0014
   (worse; -0.0012 on the unseen 2004-2010 classes), B -0.0010 [-0.0048, +0.0026], C +0.0038, D +0.0034 (three classes; the 2020
   archive has no August rookie list), E -0.0038 on 1999-2010 with a range through 0, F1 -0.0003. **Stopped:** scouting grades against the
