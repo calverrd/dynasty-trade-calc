@@ -171,7 +171,7 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 ## K / D/ST (its own dataset; section started Dec 21 2026)
 - Earlier: the Dec 9-10 kicker refit check, k_dome_wind, dst_lab (QB, SOS, pace, weather). **Lab F was run Dec 18 and failed for both** (jan_prework/out/lab_f.txt); entries calling it "never run" are out of date.
 - **Dec 21, filed before scoring (scripts/backtests/kdst_new/PLAN.md; scored in 2026; k = 3):** kicker averaged with Sleeper (1); D/ST averaged with Sleeper (1); D/ST built from parts (1).
-  **Scored Dec 21 (out/lab.txt):** the parts model passes, small (pairs right 60.1% -> 60.4%, +0.27 [+0.04, +0.50], 18 of 24 seasons). Neither average passes.
+  **Not built (Fable review 13): too small to matter, and it also had the spread, which the comparison model didn't.** Scored Dec 21 (out/lab.txt): the parts model passes, small (pairs right 60.1% -> 60.4%, +0.27 [+0.04, +0.50], 18 of 24 seasons). Neither average passes.
 - **Dec 21, filed before scoring (kdst_new/PLAN2.md):** the kicker lab's A, B and D run early (its 3 looks, scored in 2026).
   **Scored Dec 21 (out/kick_lab.txt): none passes.** A (go rate) +0.06 pairs, 3 of 24 seasons: earlier folds find no true spread between teams, so it does nothing before 2021; on 2022-25 alone
   +0.36 [+0.11, +0.63], report only (a form built on that would be a new look). B +0.05 [-0.11, +0.21]. D -0.05 [-0.33, +0.21]. 2026 wasn't touched.
@@ -179,7 +179,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 ## Schedule edge, offense (its own dataset; section started Dec 21 2026)
 - Earlier (Dec 9-10): 17 ratings, the betting line, home, cross-position blends.
 - **Dec 21, filed before scoring (kdst_new/PLAN2.md; k = 3):** an estimated line for weeks with none posted (1); the spread (1); weights fit on every season from 1999 (1).
-  **Scored Dec 21 (out/edge_lab.txt):** the spread passes, barely (0.120 -> 0.125, +0.0052 [+0.0000, +0.0101], 17 of 24). The estimated line doesn't (+0.0057 [-0.0002, +0.0121], 13 of 24; better at QB and RB, worse at
+  **Closed as a miss Dec 21 (Fable review 13): the spread's low end is +0.0001 at 20,000 and at 200,000 draws, so not clearly above zero.** As first scored
+  (out/edge_lab.txt, 3,000 draws): the spread passes, barely (0.120 -> 0.125, +0.0052 [+0.0000, +0.0101], 17 of 24). The estimated line doesn't (+0.0057 [-0.0002, +0.0121], 13 of 24; better at QB and RB, worse at
   WR); more seasons doesn't (+0.0007). Ceiling: the real closing line for weeks 1-3 ahead, 0.085 -> 0.133.
 
 ## Waiver order (its own dataset; section started Dec 21 2026)
@@ -189,6 +190,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   **Scored Dec 21 (out/lab.txt):** recent weight passes, small (Spearman +0.0060 [+0.0018, +0.0107], 16 of 20 seasons). The fitted forecast passes (0.460 -> 0.486, +0.0259 [+0.0103,
   +0.0409], 8 of 10 seasons; the top 3's points a game 7.15 -> 7.51) and replaces it. Last season's PPG on top (+0.0040 [-0.0006, +0.0084]) and a teammate out (-0.0005) fail.
   Report: players who missed 2+ team games scored 0.41 of what active players with the same usage did (the page uses x 0.3).
+  **Check on W2, not a look (deep.py, rule and code committed together before the run):** past the owner's leagues' rostered counts, 0.307 -> 0.333 (+0.026 [+0.007, +0.045] at 90%), 7 of 10
+  seasons, top 3 3.03 -> 3.55 (10 of 10). RB's order is slightly worse there (0.250 -> 0.224) with a better top 3 (2.34 -> 2.51). Holds.
 
 ## Weekly Report: starter odds and "expect next" (its own dataset; section started Dec 21 2026)
 - Earlier: starter odds with the role score (Dec 10), lab 52's forms (Dec 12), J13 frozen (Dec 18).

@@ -1,0 +1,12 @@
+## Deep pool: 10991 of pool A's 21086 player-weeks, 2016-2025
+W2 vs the page: Spearman 0.3074 -> 0.3334 (+0.0262, 90% range +0.0068 to +0.0452), better 7 of 10 seasons, 293 position-weeks; top 3's points a game 3.03 -> 3.55, better 10 of 10: NOT WORSE
+    QB: 1 weeks, rho 0.639 -> 0.420, top 3 5.14 -> 5.14
+    RB: 92 weeks, rho 0.250 -> 0.224, top 3 2.34 -> 2.51
+    WR: 100 weeks, rho 0.303 -> 0.362, top 3 3.43 -> 4.27
+    TE: 100 weeks, rho 0.361 -> 0.404, top 3 3.24 -> 3.78
+
+## One season as a check (W2, pool A): season gains average +0.0259, spread 0.0232; a real gain of that size shows in one season 87% of the time, and misses half that size 29% of the time
+
+## R2: the old line with only its lean fixed (each season's lean taken from the seasons before it)
+risers: old 3.774, lean fixed 3.796, fitted 3.694: the lean is -0.022 of the 0.080 gain
+fallers: old 3.694, lean fixed 3.676, fitted 3.598: the lean is +0.018 of the 0.096 gain
