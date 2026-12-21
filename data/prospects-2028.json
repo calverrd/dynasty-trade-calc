@@ -1,0 +1,1910 @@
+{
+"built": "2026-12-21",
+"model_commit": "289b1ae",
+"data_through": "2026-12-18",
+"draft": 2028,
+"positions": [
+"WR",
+"RB",
+"TE"
+],
+"tiers": {
+"watch": 0.25,
+"maybe": 0.1
+},
+"tested": {
+"top": {
+"band": "50%+",
+"n": 30,
+"went": 21,
+"predicted": 0.64
+},
+"mid": {
+"band": "25-50%",
+"n": 85,
+"went": 33,
+"predicted": 0.33
+},
+"source": "every past WR / RB / TE at that level, held out 2014-2023 plus the frozen 2024 holdout"
+},
+"board": [
+{
+"n": "Dakorien Moore",
+"pos": "WR",
+"team": "Oregon Ducks",
+"cls": 2,
+"stars": 5,
+"p27": 0.0,
+"p28": 0.639,
+"tier": "watch"
+},
+{
+"n": "JJ Buchanan",
+"pos": "WR",
+"team": "Michigan Wolverines",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.526,
+"tier": "watch"
+},
+{
+"n": "Talyn Taylor",
+"pos": "WR",
+"team": "Georgia Bulldogs",
+"cls": 2,
+"stars": 5,
+"p27": 0.0,
+"p28": 0.36,
+"tier": "watch"
+},
+{
+"n": "Nate Sheppard",
+"pos": "RB",
+"team": "Duke Blue Devils",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.351,
+"tier": "watch"
+},
+{
+"n": "Chris Lawson",
+"pos": "WR",
+"team": "Washington Huskies",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.304,
+"tier": "watch"
+},
+{
+"n": "Andrew Marsh",
+"pos": "WR",
+"team": "Michigan Wolverines",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.279,
+"tier": "watch"
+},
+{
+"n": "DaSaahn Brame",
+"pos": "TE",
+"team": "Tennessee Volunteers",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.261,
+"tier": "watch"
+},
+{
+"n": "Dallas Wilson",
+"pos": "WR",
+"team": "Florida Gators",
+"cls": 2,
+"stars": 5,
+"p27": 0.0,
+"p28": 0.261,
+"tier": "watch"
+},
+{
+"n": "Kari Ashley",
+"pos": "TE",
+"team": "TCU Horned Frogs",
+"cls": 3,
+"stars": null,
+"p27": 0.278,
+"p28": 0.243,
+"tier": "maybe"
+},
+{
+"n": "Bo Jackson",
+"pos": "RB",
+"team": "Ohio State Buckeyes",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.24,
+"tier": "maybe"
+},
+{
+"n": "Malachi Toney",
+"pos": "WR",
+"team": "Miami Hurricanes",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.24,
+"tier": "maybe"
+},
+{
+"n": "Donovan Olugbode",
+"pos": "WR",
+"team": "Missouri Tigers",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.238,
+"tier": "maybe"
+},
+{
+"n": "Mike Matthews",
+"pos": "WR",
+"team": "Tennessee Volunteers",
+"cls": 3,
+"stars": 5,
+"p27": 0.58,
+"p28": 0.216,
+"tier": "maybe"
+},
+{
+"n": "Ryan Wingo",
+"pos": "WR",
+"team": "Texas Longhorns",
+"cls": 3,
+"stars": 5,
+"p27": 0.489,
+"p28": 0.216,
+"tier": "maybe"
+},
+{
+"n": "Cam Coleman",
+"pos": "WR",
+"team": "Texas Longhorns",
+"cls": 3,
+"stars": 5,
+"p27": 0.138,
+"p28": 0.206,
+"tier": "maybe"
+},
+{
+"n": "Ryan Coleman-Williams",
+"pos": "WR",
+"team": "Alabama Crimson Tide",
+"cls": 3,
+"stars": 5,
+"p27": 0.501,
+"p28": 0.206,
+"tier": "maybe"
+},
+{
+"n": "Jordan Shipp",
+"pos": "WR",
+"team": "North Carolina Tar Heels",
+"cls": 3,
+"stars": 4,
+"p27": 0.449,
+"p28": 0.199,
+"tier": "maybe"
+},
+{
+"n": "Bryant Wesco Jr.",
+"pos": "WR",
+"team": "Clemson Tigers",
+"cls": 3,
+"stars": 5,
+"p27": 0.426,
+"p28": 0.197,
+"tier": "maybe"
+},
+{
+"n": "Nick Marsh",
+"pos": "WR",
+"team": "Indiana Hoosiers",
+"cls": 3,
+"stars": 4,
+"p27": 0.145,
+"p28": 0.195,
+"tier": "maybe"
+},
+{
+"n": "Charlie Becker",
+"pos": "WR",
+"team": "Indiana Hoosiers",
+"cls": 3,
+"stars": 3,
+"p27": 0.4,
+"p28": 0.195,
+"tier": "maybe"
+},
+{
+"n": "Joseph Williams",
+"pos": "WR",
+"team": "Colorado Buffaloes",
+"cls": 3,
+"stars": 3,
+"p27": 0.115,
+"p28": 0.194,
+"tier": "maybe"
+},
+{
+"n": "Emmett Mosley V",
+"pos": "WR",
+"team": "Texas Longhorns",
+"cls": 3,
+"stars": 3,
+"p27": 0.105,
+"p28": 0.193,
+"tier": "maybe"
+},
+{
+"n": "KJ Duff",
+"pos": "WR",
+"team": "Rutgers Scarlet Knights",
+"cls": 3,
+"stars": 4,
+"p27": 0.364,
+"p28": 0.187,
+"tier": "maybe"
+},
+{
+"n": "Trey'Dez Green",
+"pos": "TE",
+"team": "LSU Tigers",
+"cls": 3,
+"stars": 5,
+"p27": 0.399,
+"p28": 0.186,
+"tier": "maybe"
+},
+{
+"n": "Mario Craver",
+"pos": "WR",
+"team": "Texas A&M Aggies",
+"cls": 3,
+"stars": 4,
+"p27": 0.1,
+"p28": 0.178,
+"tier": "maybe"
+},
+{
+"n": "T.J. Moore",
+"pos": "WR",
+"team": "Clemson Tigers",
+"cls": 3,
+"stars": 5,
+"p27": 0.37,
+"p28": 0.177,
+"tier": "maybe"
+},
+{
+"n": "Willie Rodriguez",
+"pos": "TE",
+"team": "Kentucky Wildcats",
+"cls": 3,
+"stars": 3,
+"p27": 0.294,
+"p28": 0.174,
+"tier": "maybe"
+},
+{
+"n": "Lotzeir Brooks",
+"pos": "WR",
+"team": "Alabama Crimson Tide",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.165,
+"tier": "maybe"
+},
+{
+"n": "Kwazi Gilmer",
+"pos": "WR",
+"team": "Nebraska Cornhuskers",
+"cls": 3,
+"stars": 3,
+"p27": 0.085,
+"p28": 0.159,
+"tier": "maybe"
+},
+{
+"n": "Kaleb Edwards",
+"pos": "TE",
+"team": "Alabama Crimson Tide",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.152,
+"tier": "maybe"
+},
+{
+"n": "Caleb Hawkins",
+"pos": "RB",
+"team": "Oklahoma State Cowboys",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.152,
+"tier": "maybe"
+},
+{
+"n": "Jeremiah Smith",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"cls": 3,
+"stars": 5,
+"p27": 0.819,
+"p28": 0.151,
+"tier": "maybe"
+},
+{
+"n": "Braylon Staley",
+"pos": "WR",
+"team": "Tennessee Volunteers",
+"cls": 3,
+"stars": 4,
+"p27": 0.259,
+"p28": 0.151,
+"tier": "maybe"
+},
+{
+"n": "Isaiah Mizell",
+"pos": "WR",
+"team": "Arizona Wildcats",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.15,
+"tier": "maybe"
+},
+{
+"n": "Dierre Hill Jr.",
+"pos": "RB",
+"team": "Oregon Ducks",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.139,
+"tier": "maybe"
+},
+{
+"n": "Micahi Danzy",
+"pos": "WR",
+"team": "Florida State Seminoles",
+"cls": 3,
+"stars": 4,
+"p27": 0.218,
+"p28": 0.136,
+"tier": "maybe"
+},
+{
+"n": "Kyle Frendt",
+"pos": "TE",
+"team": "Wyoming Cowboys",
+"cls": 2,
+"stars": 3,
+"p27": 0.0,
+"p28": 0.135,
+"tier": "maybe"
+},
+{
+"n": "Chris Durr Jr.",
+"pos": "WR",
+"team": "Maryland Terrapins",
+"cls": 3,
+"stars": 3,
+"p27": 0.064,
+"p28": 0.132,
+"tier": "maybe"
+},
+{
+"n": "Luke Dehnicke",
+"pos": "TE",
+"team": "Northwestern Wildcats",
+"cls": 2,
+"stars": null,
+"p27": 0.0,
+"p28": 0.129,
+"tier": "maybe"
+},
+{
+"n": "Anthony Evans III",
+"pos": "WR",
+"team": "Mississippi State Bulldogs",
+"cls": 4,
+"stars": 4,
+"p27": 0.487,
+"p28": 0.127,
+"tier": "maybe"
+},
+{
+"n": "Dalen Penson",
+"pos": "WR",
+"team": "Georgia Tech Yellow Jackets",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.127,
+"tier": "maybe"
+},
+{
+"n": "Micah Gilbert",
+"pos": "WR",
+"team": "Notre Dame Fighting Irish",
+"cls": 3,
+"stars": 4,
+"p27": 0.188,
+"p28": 0.126,
+"tier": "maybe"
+},
+{
+"n": "Linkon Cure",
+"pos": "TE",
+"team": "Kansas State Wildcats",
+"cls": 2,
+"stars": 5,
+"p27": 0.0,
+"p28": 0.123,
+"tier": "maybe"
+},
+{
+"n": "Cayden Lee",
+"pos": "WR",
+"team": "Missouri Tigers",
+"cls": 4,
+"stars": 4,
+"p27": 0.427,
+"p28": 0.122,
+"tier": "maybe"
+},
+{
+"n": "Mazeo Bennett Jr.",
+"pos": "WR",
+"team": "South Carolina Gamecocks",
+"cls": 3,
+"stars": 4,
+"p27": 0.186,
+"p28": 0.122,
+"tier": "maybe"
+},
+{
+"n": "Jaden Reddell",
+"pos": "TE",
+"team": "Georgia Bulldogs",
+"cls": 3,
+"stars": 4,
+"p27": 0.219,
+"p28": 0.121,
+"tier": "maybe"
+},
+{
+"n": "Reed Harris",
+"pos": "WR",
+"team": "Arizona State Sun Devils",
+"cls": 4,
+"stars": 4,
+"p27": 0.715,
+"p28": 0.12,
+"tier": "maybe"
+},
+{
+"n": "Ousmane Kromah",
+"pos": "RB",
+"team": "Florida State Seminoles",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.119,
+"tier": "maybe"
+},
+{
+"n": "Jeffrey Overton Jr.",
+"pos": "RB",
+"team": "Virginia Tech Hokies",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.115,
+"tier": "maybe"
+},
+{
+"n": "Caleb Odom",
+"pos": "TE",
+"team": "Ole Miss Rebels",
+"cls": 3,
+"stars": 5,
+"p27": 0.348,
+"p28": 0.113,
+"tier": "maybe"
+},
+{
+"n": "Luke Reynolds",
+"pos": "TE",
+"team": "Virginia Tech Hokies",
+"cls": 3,
+"stars": 4,
+"p27": 0.315,
+"p28": 0.113,
+"tier": "maybe"
+},
+{
+"n": "Joshua Long",
+"pos": "TE",
+"team": "Eastern Michigan Eagles",
+"cls": 3,
+"stars": null,
+"p27": 0.098,
+"p28": 0.113,
+"tier": "maybe"
+},
+{
+"n": "Jackson Harris",
+"pos": "WR",
+"team": "LSU Tigers",
+"cls": 4,
+"stars": 4,
+"p27": 0.347,
+"p28": 0.11,
+"tier": "maybe"
+},
+{
+"n": "Marshall Pritchett",
+"pos": "TE",
+"team": "Alabama Crimson Tide",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.11,
+"tier": "maybe"
+},
+{
+"n": "Christian Bentancur",
+"pos": "TE",
+"team": "Clemson Tigers",
+"cls": 3,
+"stars": 4,
+"p27": 0.187,
+"p28": 0.109,
+"tier": "maybe"
+},
+{
+"n": "Lawayne McCoy",
+"pos": "WR",
+"team": "Louisville Cardinals",
+"cls": 3,
+"stars": 4,
+"p27": 0.065,
+"p28": 0.109,
+"tier": "maybe"
+},
+{
+"n": "Nolan James Jr.",
+"pos": "RB",
+"team": "Notre Dame Fighting Irish",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.109,
+"tier": "maybe"
+},
+{
+"n": "Jordan Allen",
+"pos": "WR",
+"team": "Georgia Tech Yellow Jackets",
+"cls": 2,
+"stars": 3,
+"p27": 0.0,
+"p28": 0.109,
+"tier": "maybe"
+},
+{
+"n": "Que'Sean Brown",
+"pos": "WR",
+"team": "Virginia Tech Hokies",
+"cls": 4,
+"stars": 4,
+"p27": 0.382,
+"p28": 0.107,
+"tier": "maybe"
+},
+{
+"n": "Gideon Davidson",
+"pos": "RB",
+"team": "Clemson Tigers",
+"cls": 2,
+"stars": 4,
+"p27": 0.0,
+"p28": 0.107,
+"tier": "maybe"
+},
+{
+"n": "Elyiss Williams",
+"pos": "TE",
+"team": "Georgia Bulldogs",
+"cls": 2,
+"stars": 5,
+"p27": 0.0,
+"p28": 0.106,
+"tier": "maybe"
+},
+{
+"n": "Micah Hudson",
+"pos": "WR",
+"team": "Texas Tech Red Raiders",
+"cls": 3,
+"stars": 5,
+"p27": 0.187,
+"p28": 0.106,
+"tier": "maybe"
+},
+{
+"n": "Jadan Baugh",
+"pos": "RB",
+"team": "Florida Gators",
+"cls": 3,
+"stars": 4,
+"p27": 0.35,
+"p28": 0.101,
+"tier": "maybe"
+},
+{
+"n": "Keshaun Singleton",
+"pos": "WR",
+"team": "Auburn Tigers",
+"cls": 4,
+"stars": 3,
+"p27": 0.279,
+"p28": 0.1,
+"tier": "maybe"
+}
+],
+"lookback": [
+{
+"draft": 2027,
+"label": "frozen forward test",
+"rows": [
+{
+"n": "Jeremiah Smith",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"p": 0.862,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Cam Coleman",
+"pos": "WR",
+"team": "Auburn Tigers",
+"p": 0.516,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Ryan Coleman-Williams",
+"pos": "WR",
+"team": "Alabama Crimson Tide",
+"p": 0.495,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Ryan Wingo",
+"pos": "WR",
+"team": "Texas Longhorns",
+"p": 0.447,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "T.J. Moore",
+"pos": "WR",
+"team": "Clemson Tigers",
+"p": 0.423,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Trey'Dez Green",
+"pos": "TE",
+"team": "LSU Tigers",
+"p": 0.376,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "KJ Duff",
+"pos": "WR",
+"team": "Rutgers Scarlet Knights",
+"p": 0.35,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Jadan Baugh",
+"pos": "RB",
+"team": "Florida Gators",
+"p": 0.349,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Mike Matthews",
+"pos": "WR",
+"team": "Tennessee Volunteers",
+"p": 0.346,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Zachariah Branch",
+"pos": "WR",
+"team": "Georgia Bulldogs",
+"p": 0.343,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Duce Robinson",
+"pos": "WR",
+"team": "Florida State Seminoles",
+"p": 0.341,
+"out": "results after the April 2027 draft",
+"hit13": false
+},
+{
+"n": "Mario Craver",
+"pos": "WR",
+"team": "Texas A&M Aggies",
+"p": 0.315,
+"out": "results after the April 2027 draft",
+"hit13": false
+}
+],
+"top12_r13": null
+},
+{
+"draft": 2026,
+"label": "frozen holdout (the clean test)",
+"rows": [
+{
+"n": "Harold Fannin Jr.",
+"pos": "TE",
+"team": "Bowling Green Falcons",
+"p": 0.371,
+"out": "left a year early: Round 3, 2025",
+"hit13": false
+},
+{
+"n": "Zachariah Branch",
+"pos": "WR",
+"team": "Georgia Bulldogs",
+"p": 0.301,
+"out": "Round 3, 2026",
+"hit13": true
+},
+{
+"n": "Kevin Coleman Jr.",
+"pos": "WR",
+"team": "Mississippi State Bulldogs",
+"p": 0.294,
+"out": "Day 3 (Round 5), 2026",
+"hit13": false
+},
+{
+"n": "Jeremiyah Love",
+"pos": "RB",
+"team": "Notre Dame Fighting Irish",
+"p": 0.269,
+"out": "Round 1, 2026",
+"hit13": true
+},
+{
+"n": "Jayce Brown",
+"pos": "WR",
+"team": "Kansas State Wildcats",
+"p": 0.262,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Makai Lemon",
+"pos": "WR",
+"team": "USC Trojans",
+"p": 0.237,
+"out": "Round 1, 2026",
+"hit13": true
+},
+{
+"n": "Max Klare",
+"pos": "TE",
+"team": "Purdue Boilermakers",
+"p": 0.227,
+"out": "Round 2, 2026",
+"hit13": true
+},
+{
+"n": "Carnell Tate",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"p": 0.222,
+"out": "Round 1, 2026",
+"hit13": true
+},
+{
+"n": "Colston Loveland",
+"pos": "TE",
+"team": "Michigan Wolverines",
+"p": 0.218,
+"out": "left a year early: Round 1, 2025",
+"hit13": false
+},
+{
+"n": "Dane Key",
+"pos": "WR",
+"team": "Kentucky Wildcats",
+"p": 0.202,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Ian Strong",
+"pos": "WR",
+"team": "Rutgers Scarlet Knights",
+"p": 0.202,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Luther Burden III",
+"pos": "WR",
+"team": "Missouri Tigers",
+"p": 0.198,
+"out": "left a year early: Round 2, 2025",
+"hit13": false
+}
+],
+"top12_r13": 5
+},
+{
+"draft": 2025,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "Luther Burden III",
+"pos": "WR",
+"team": "Missouri Tigers",
+"p": 0.785,
+"out": "Round 2, 2025",
+"hit13": true
+},
+{
+"n": "Tetairoa McMillan",
+"pos": "WR",
+"team": "Arizona Wildcats",
+"p": 0.586,
+"out": "Round 1, 2025",
+"hit13": true
+},
+{
+"n": "Colston Loveland",
+"pos": "TE",
+"team": "Michigan Wolverines",
+"p": 0.392,
+"out": "Round 1, 2025",
+"hit13": true
+},
+{
+"n": "Omarion Hampton",
+"pos": "RB",
+"team": "North Carolina Tar Heels",
+"p": 0.381,
+"out": "Round 1, 2025",
+"hit13": true
+},
+{
+"n": "Ollie Gordon II",
+"pos": "RB",
+"team": "Oklahoma State Cowboys",
+"p": 0.337,
+"out": "Day 3 (Round 6), 2025",
+"hit13": false
+},
+{
+"n": "Elic Ayomanor",
+"pos": "WR",
+"team": "Stanford Cardinal",
+"p": 0.301,
+"out": "Day 3 (Round 4), 2025",
+"hit13": false
+},
+{
+"n": "Jaydn Ott",
+"pos": "RB",
+"team": "California Golden Bears",
+"p": 0.282,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Ja'Tavion Sanders",
+"pos": "TE",
+"team": "Texas Longhorns",
+"p": 0.281,
+"out": "left a year early: Day 3 (Round 4), 2024",
+"hit13": false
+},
+{
+"n": "Jake Briningstool",
+"pos": "TE",
+"team": "Clemson Tigers",
+"p": 0.246,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Marvin Harrison Jr.",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"p": 0.243,
+"out": "left a year early: Round 1, 2024",
+"hit13": false
+},
+{
+"n": "Malik Nabers",
+"pos": "WR",
+"team": "LSU Tigers",
+"p": 0.236,
+"out": "left a year early: Round 1, 2024",
+"hit13": false
+},
+{
+"n": "Brock Bowers",
+"pos": "TE",
+"team": "Georgia Bulldogs",
+"p": 0.234,
+"out": "left a year early: Round 1, 2024",
+"hit13": false
+}
+],
+"top12_r13": 4
+},
+{
+"draft": 2024,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "Emeka Egbuka",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"p": 0.712,
+"out": "returned to school: Round 1, 2025",
+"hit13": false
+},
+{
+"n": "Ja'Tavion Sanders",
+"pos": "TE",
+"team": "Texas Longhorns",
+"p": 0.612,
+"out": "Day 3 (Round 4), 2024",
+"hit13": false
+},
+{
+"n": "Marvin Harrison Jr.",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"p": 0.579,
+"out": "Round 1, 2024",
+"hit13": true
+},
+{
+"n": "Brock Bowers",
+"pos": "TE",
+"team": "Georgia Bulldogs",
+"p": 0.523,
+"out": "Round 1, 2024",
+"hit13": true
+},
+{
+"n": "Will Shipley",
+"pos": "RB",
+"team": "Clemson Tigers",
+"p": 0.461,
+"out": "Day 3 (Round 4), 2024",
+"hit13": false
+},
+{
+"n": "Troy Franklin",
+"pos": "WR",
+"team": "Oregon Ducks",
+"p": 0.397,
+"out": "Day 3 (Round 4), 2024",
+"hit13": false
+},
+{
+"n": "Xavier Worthy",
+"pos": "WR",
+"team": "Texas Longhorns",
+"p": 0.38,
+"out": "Round 1, 2024",
+"hit13": true
+},
+{
+"n": "Donovan Edwards",
+"pos": "RB",
+"team": "Michigan Wolverines",
+"p": 0.312,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Malik Nabers",
+"pos": "WR",
+"team": "LSU Tigers",
+"p": 0.278,
+"out": "Round 1, 2024",
+"hit13": true
+},
+{
+"n": "Marvin Mims Jr.",
+"pos": "WR",
+"team": "Oklahoma Sooners",
+"p": 0.241,
+"out": "left a year early: Round 2, 2023",
+"hit13": false
+},
+{
+"n": "Braelon Allen",
+"pos": "RB",
+"team": "Wisconsin Badgers",
+"p": 0.233,
+"out": "Day 3 (Round 4), 2024",
+"hit13": false
+},
+{
+"n": "Johnny Wilson",
+"pos": "WR",
+"team": "Florida State Seminoles",
+"p": 0.228,
+"out": "Day 3 (Round 6), 2024",
+"hit13": false
+}
+],
+"top12_r13": 4
+},
+{
+"draft": 2023,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "Michael Mayer",
+"pos": "TE",
+"team": "Notre Dame Fighting Irish",
+"p": 0.697,
+"out": "Round 2, 2023",
+"hit13": true
+},
+{
+"n": "Bijan Robinson",
+"pos": "RB",
+"team": "Texas Longhorns",
+"p": 0.66,
+"out": "Round 1, 2023",
+"hit13": true
+},
+{
+"n": "Ben Yurosek",
+"pos": "TE",
+"team": "Stanford Cardinal",
+"p": 0.62,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Josh Downs",
+"pos": "WR",
+"team": "North Carolina Tar Heels",
+"p": 0.601,
+"out": "Round 3, 2023",
+"hit13": true
+},
+{
+"n": "Jaxon Smith-Njigba",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"p": 0.601,
+"out": "Round 1, 2023",
+"hit13": true
+},
+{
+"n": "Tank Bigsby",
+"pos": "RB",
+"team": "Auburn Tigers",
+"p": 0.44,
+"out": "Round 3, 2023",
+"hit13": true
+},
+{
+"n": "Wan'Dale Robinson",
+"pos": "WR",
+"team": "Kentucky Wildcats",
+"p": 0.372,
+"out": "left a year early: Round 2, 2022",
+"hit13": false
+},
+{
+"n": "Jameson Williams",
+"pos": "WR",
+"team": "Alabama Crimson Tide",
+"p": 0.354,
+"out": "left a year early: Round 1, 2022",
+"hit13": false
+},
+{
+"n": "De'Von Achane",
+"pos": "RB",
+"team": "Texas A&M Aggies",
+"p": 0.303,
+"out": "Round 3, 2023",
+"hit13": true
+},
+{
+"n": "Jaheim Bell",
+"pos": "TE",
+"team": "South Carolina Gamecocks",
+"p": 0.287,
+"out": "returned to school: Day 3 (Round 7), 2024",
+"hit13": false
+},
+{
+"n": "Deuce Vaughn",
+"pos": "RB",
+"team": "Kansas State Wildcats",
+"p": 0.265,
+"out": "Day 3 (Round 6), 2023",
+"hit13": false
+},
+{
+"n": "Garrett Wilson",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"p": 0.249,
+"out": "left a year early: Round 1, 2022",
+"hit13": false
+}
+],
+"top12_r13": 6
+},
+{
+"draft": 2022,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "Kyle Patterson",
+"pos": "TE",
+"team": "Air Force Falcons",
+"p": 0.793,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Garrett Wilson",
+"pos": "WR",
+"team": "Ohio State Buckeyes",
+"p": 0.665,
+"out": "Round 1, 2022",
+"hit13": true
+},
+{
+"n": "Jalen Wydermyer",
+"pos": "TE",
+"team": "Texas A&M Aggies",
+"p": 0.468,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Isaiah Spiller",
+"pos": "RB",
+"team": "Texas A&M Aggies",
+"p": 0.389,
+"out": "Day 3 (Round 4), 2022",
+"hit13": false
+},
+{
+"n": "Eric Gray",
+"pos": "RB",
+"team": "Oklahoma Sooners",
+"p": 0.332,
+"out": "returned to school: Day 3 (Round 5), 2023",
+"hit13": false
+},
+{
+"n": "Treylon Burks",
+"pos": "WR",
+"team": "Arkansas Razorbacks",
+"p": 0.326,
+"out": "Round 1, 2022",
+"hit13": true
+},
+{
+"n": "Kevin Harris",
+"pos": "RB",
+"team": "South Carolina Gamecocks",
+"p": 0.321,
+"out": "Day 3 (Round 6), 2022",
+"hit13": false
+},
+{
+"n": "Wan'Dale Robinson",
+"pos": "WR",
+"team": "Kentucky Wildcats",
+"p": 0.321,
+"out": "Round 2, 2022",
+"hit13": true
+},
+{
+"n": "David Bell",
+"pos": "WR",
+"team": "Purdue Boilermakers",
+"p": 0.305,
+"out": "Round 3, 2022",
+"hit13": true
+},
+{
+"n": "George Pickens",
+"pos": "WR",
+"team": "Georgia Bulldogs",
+"p": 0.292,
+"out": "Round 2, 2022",
+"hit13": true
+},
+{
+"n": "Breece Hall",
+"pos": "RB",
+"team": "Iowa State Cyclones",
+"p": 0.255,
+"out": "Round 2, 2022",
+"hit13": true
+},
+{
+"n": "Jahan Dotson",
+"pos": "WR",
+"team": "Penn State Nittany Lions",
+"p": 0.251,
+"out": "Round 1, 2022",
+"hit13": true
+}
+],
+"top12_r13": 7
+},
+{
+"draft": 2021,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "Amon-Ra St. Brown",
+"pos": "WR",
+"team": "USC Trojans",
+"p": 0.372,
+"out": "Day 3 (Round 4), 2021",
+"hit13": false
+},
+{
+"n": "Pat Freiermuth",
+"pos": "TE",
+"team": "Penn State Nittany Lions",
+"p": 0.336,
+"out": "Round 2, 2021",
+"hit13": true
+},
+{
+"n": "Elijah Moore",
+"pos": "WR",
+"team": "Ole Miss Rebels",
+"p": 0.334,
+"out": "Round 2, 2021",
+"hit13": true
+},
+{
+"n": "Brevin Jordan",
+"pos": "TE",
+"team": "Miami Hurricanes",
+"p": 0.328,
+"out": "Day 3 (Round 5), 2021",
+"hit13": false
+},
+{
+"n": "Ja'Marr Chase",
+"pos": "WR",
+"team": "LSU Tigers",
+"p": 0.307,
+"out": "Round 1, 2021",
+"hit13": true
+},
+{
+"n": "Kyle Pitts Sr.",
+"pos": "TE",
+"team": "Florida Gators",
+"p": 0.287,
+"out": "Round 1, 2021",
+"hit13": true
+},
+{
+"n": "Quintin Morris",
+"pos": "TE",
+"team": "Bowling Green Falcons",
+"p": 0.277,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Hunter Bryant",
+"pos": "TE",
+"team": "Washington Huskies",
+"p": 0.262,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Tutu Atwell",
+"pos": "WR",
+"team": "Louisville Cardinals",
+"p": 0.26,
+"out": "Round 2, 2021",
+"hit13": true
+},
+{
+"n": "Seth Williams",
+"pos": "WR",
+"team": "Auburn Tigers",
+"p": 0.246,
+"out": "Day 3 (Round 6), 2021",
+"hit13": false
+},
+{
+"n": "Rashod Bateman",
+"pos": "WR",
+"team": "Minnesota Golden Gophers",
+"p": 0.231,
+"out": "Round 1, 2021",
+"hit13": true
+},
+{
+"n": "Colby Parkinson",
+"pos": "TE",
+"team": "Stanford Cardinal",
+"p": 0.218,
+"out": "left a year early: Day 3 (Round 4), 2020",
+"hit13": false
+}
+],
+"top12_r13": 6
+},
+{
+"draft": 2020,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "Cam Akers",
+"pos": "RB",
+"team": "Florida State Seminoles",
+"p": 0.526,
+"out": "Round 2, 2020",
+"hit13": true
+},
+{
+"n": "Jalen Reagor",
+"pos": "WR",
+"team": "TCU Horned Frogs",
+"p": 0.508,
+"out": "Round 1, 2020",
+"hit13": true
+},
+{
+"n": "Jerry Jeudy",
+"pos": "WR",
+"team": "Alabama Crimson Tide",
+"p": 0.436,
+"out": "Round 1, 2020",
+"hit13": true
+},
+{
+"n": "Lynn Bowden Jr.",
+"pos": "WR",
+"team": "Kentucky Wildcats",
+"p": 0.377,
+"out": "Round 3, 2020",
+"hit13": true
+},
+{
+"n": "Eno Benjamin",
+"pos": "RB",
+"team": "Arizona State Sun Devils",
+"p": 0.366,
+"out": "Day 3 (Round 7), 2020",
+"hit13": false
+},
+{
+"n": "Najee Harris",
+"pos": "RB",
+"team": "Alabama Crimson Tide",
+"p": 0.35,
+"out": "returned to school: Round 1, 2021",
+"hit13": false
+},
+{
+"n": "Tee Higgins",
+"pos": "WR",
+"team": "Clemson Tigers",
+"p": 0.342,
+"out": "Round 2, 2020",
+"hit13": true
+},
+{
+"n": "Donovan Peoples-Jones",
+"pos": "WR",
+"team": "Michigan Wolverines",
+"p": 0.329,
+"out": "Day 3 (Round 6), 2020",
+"hit13": false
+},
+{
+"n": "Jonathan Taylor",
+"pos": "RB",
+"team": "Wisconsin Badgers",
+"p": 0.316,
+"out": "Round 2, 2020",
+"hit13": true
+},
+{
+"n": "D'Andre Swift",
+"pos": "RB",
+"team": "Georgia Bulldogs",
+"p": 0.315,
+"out": "Round 2, 2020",
+"hit13": true
+},
+{
+"n": "Tylan Wallace",
+"pos": "WR",
+"team": "Oklahoma State Cowboys",
+"p": 0.306,
+"out": "returned to school: Day 3 (Round 4), 2021",
+"hit13": false
+},
+{
+"n": "Jeff Thomas",
+"pos": "WR",
+"team": "Miami Hurricanes",
+"p": 0.289,
+"out": "not drafted",
+"hit13": false
+}
+],
+"top12_r13": 7
+},
+{
+"draft": 2019,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "A.J. Brown",
+"pos": "WR",
+"team": "Ole Miss Rebels",
+"p": 0.534,
+"out": "Round 2, 2019",
+"hit13": true
+},
+{
+"n": "N'Keal Harry",
+"pos": "WR",
+"team": "Arizona State Sun Devils",
+"p": 0.525,
+"out": "Round 1, 2019",
+"hit13": true
+},
+{
+"n": "Tyler Johnson",
+"pos": "WR",
+"team": "Minnesota Golden Gophers",
+"p": 0.387,
+"out": "returned to school: Day 3 (Round 5), 2020",
+"hit13": false
+},
+{
+"n": "Kaden Smith",
+"pos": "TE",
+"team": "Stanford Cardinal",
+"p": 0.37,
+"out": "Day 3 (Round 6), 2019",
+"hit13": false
+},
+{
+"n": "Mecole Hardman Jr.",
+"pos": "WR",
+"team": "Georgia Bulldogs",
+"p": 0.277,
+"out": "Round 2, 2019",
+"hit13": true
+},
+{
+"n": "Tyler Vaughns",
+"pos": "WR",
+"team": "USC Trojans",
+"p": 0.271,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Tyrie Cleveland",
+"pos": "WR",
+"team": "Florida Gators",
+"p": 0.254,
+"out": "returned to school: Day 3 (Round 7), 2020",
+"hit13": false
+},
+{
+"n": "Bryan Edwards",
+"pos": "WR",
+"team": "South Carolina Gamecocks",
+"p": 0.229,
+"out": "returned to school: Round 3, 2020",
+"hit13": false
+},
+{
+"n": "Christian Kirk",
+"pos": "WR",
+"team": "Texas A&M Aggies",
+"p": 0.2,
+"out": "left a year early: Round 2, 2018",
+"hit13": false
+},
+{
+"n": "DJ Moore",
+"pos": "WR",
+"team": "Maryland Terrapins",
+"p": 0.2,
+"out": "left a year early: Round 1, 2018",
+"hit13": false
+},
+{
+"n": "Hayden Hurst",
+"pos": "TE",
+"team": "South Carolina Gamecocks",
+"p": 0.198,
+"out": "left a year early: Round 1, 2018",
+"hit13": false
+},
+{
+"n": "Calvin Ridley",
+"pos": "WR",
+"team": "Alabama Crimson Tide",
+"p": 0.196,
+"out": "left a year early: Round 1, 2018",
+"hit13": false
+}
+],
+"top12_r13": 3
+},
+{
+"draft": 2018,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "Calvin Ridley",
+"pos": "WR",
+"team": "Alabama Crimson Tide",
+"p": 0.643,
+"out": "Round 1, 2018",
+"hit13": true
+},
+{
+"n": "Christian Kirk",
+"pos": "WR",
+"team": "Texas A&M Aggies",
+"p": 0.569,
+"out": "Round 2, 2018",
+"hit13": true
+},
+{
+"n": "Derrius Guice",
+"pos": "RB",
+"team": "LSU Tigers",
+"p": 0.491,
+"out": "Round 2, 2018",
+"hit13": true
+},
+{
+"n": "Equanimeous St. Brown",
+"pos": "WR",
+"team": "Notre Dame Fighting Irish",
+"p": 0.447,
+"out": "Day 3 (Round 6), 2018",
+"hit13": false
+},
+{
+"n": "Saquon Barkley",
+"pos": "RB",
+"team": "Penn State Nittany Lions",
+"p": 0.353,
+"out": "Round 1, 2018",
+"hit13": true
+},
+{
+"n": "Leonard Fournette",
+"pos": "RB",
+"team": "LSU Tigers",
+"p": 0.305,
+"out": "left a year early: Round 1, 2017",
+"hit13": false
+},
+{
+"n": "Ronald Jones",
+"pos": "RB",
+"team": "USC Trojans",
+"p": 0.264,
+"out": "Round 2, 2018",
+"hit13": true
+},
+{
+"n": "Terry Godwin",
+"pos": "WR",
+"team": "Georgia Bulldogs",
+"p": 0.256,
+"out": "returned to school: Day 3 (Round 7), 2019",
+"hit13": false
+},
+{
+"n": "LJ Scott",
+"pos": "RB",
+"team": "Michigan State Spartans",
+"p": 0.254,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Mark Walton",
+"pos": "RB",
+"team": "Miami Hurricanes",
+"p": 0.246,
+"out": "Day 3 (Round 4), 2018",
+"hit13": false
+},
+{
+"n": "Deon Cain",
+"pos": "WR",
+"team": "Clemson Tigers",
+"p": 0.242,
+"out": "Day 3 (Round 6), 2018",
+"hit13": false
+},
+{
+"n": "Damien Harris",
+"pos": "RB",
+"team": "Alabama Crimson Tide",
+"p": 0.242,
+"out": "returned to school: Round 3, 2019",
+"hit13": false
+}
+],
+"top12_r13": 5
+},
+{
+"draft": 2017,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "JuJu Smith-Schuster",
+"pos": "WR",
+"team": "USC Trojans",
+"p": 0.887,
+"out": "Round 2, 2017",
+"hit13": true
+},
+{
+"n": "Leonard Fournette",
+"pos": "RB",
+"team": "LSU Tigers",
+"p": 0.864,
+"out": "Round 1, 2017",
+"hit13": true
+},
+{
+"n": "Malachi Dupre",
+"pos": "WR",
+"team": "LSU Tigers",
+"p": 0.782,
+"out": "Day 3 (Round 7), 2017",
+"hit13": false
+},
+{
+"n": "Dalvin Cook",
+"pos": "RB",
+"team": "Florida State Seminoles",
+"p": 0.676,
+"out": "Round 2, 2017",
+"hit13": true
+},
+{
+"n": "Chris Godwin Jr.",
+"pos": "WR",
+"team": "Penn State Nittany Lions",
+"p": 0.598,
+"out": "Round 3, 2017",
+"hit13": true
+},
+{
+"n": "Travis Rudolph",
+"pos": "WR",
+"team": "Florida State Seminoles",
+"p": 0.576,
+"out": "not drafted",
+"hit13": false
+},
+{
+"n": "Sony Michel",
+"pos": "RB",
+"team": "Georgia Bulldogs",
+"p": 0.569,
+"out": "returned to school: Round 1, 2018",
+"hit13": false
+},
+{
+"n": "Christian McCaffrey",
+"pos": "RB",
+"team": "Stanford Cardinal",
+"p": 0.562,
+"out": "Round 1, 2017",
+"hit13": true
+},
+{
+"n": "Royce Freeman",
+"pos": "RB",
+"team": "Oregon Ducks",
+"p": 0.509,
+"out": "returned to school: Round 3, 2018",
+"hit13": false
+},
+{
+"n": "Isaiah Ford",
+"pos": "WR",
+"team": "Virginia Tech Hokies",
+"p": 0.491,
+"out": "Day 3 (Round 7), 2017",
+"hit13": false
+},
+{
+"n": "Jalen Hurd",
+"pos": "RB",
+"team": "Tennessee Volunteers",
+"p": 0.439,
+"out": "returned to school: Round 3, 2019",
+"hit13": false
+},
+{
+"n": "Joseph Yearby",
+"pos": "RB",
+"team": "Miami Hurricanes",
+"p": 0.372,
+"out": "not drafted",
+"hit13": false
+}
+],
+"top12_r13": 5
+},
+{
+"draft": 2016,
+"label": "replayed (held out)",
+"rows": [
+{
+"n": "Tyler Boyd",
+"pos": "WR",
+"team": "Pittsburgh Panthers",
+"p": 0.809,
+"out": "Round 2, 2016",
+"hit13": true
+},
+{
+"n": "Demarcus Robinson",
+"pos": "WR",
+"team": "Florida Gators",
+"p": 0.741,
+"out": "Day 3 (Round 4), 2016",
+"hit13": false
+},
+{
+"n": "Hunter Henry",
+"pos": "TE",
+"team": "Arkansas Razorbacks",
+"p": 0.46,
+"out": "Round 2, 2016",
+"hit13": true
+},
+{
+"n": "Ezekiel Elliott",
+"pos": "RB",
+"team": "Ohio State Buckeyes",
+"p": 0.429,
+"out": "Round 1, 2016",
+"hit13": true
+},
+{
+"n": "Derrick Henry",
+"pos": "RB",
+"team": "Alabama Crimson Tide",
+"p": 0.36,
+"out": "Round 2, 2016",
+"hit13": true
+},
+{
+"n": "Mike Williams",
+"pos": "WR",
+"team": "Clemson Tigers",
+"p": 0.339,
+"out": "returned to school: Round 1, 2017",
+"hit13": false
+},
+{
+"n": "Laquon Treadwell",
+"pos": "WR",
+"team": "Ole Miss Rebels",
+"p": 0.324,
+"out": "Round 1, 2016",
+"hit13": true
+},
+{
+"n": "Alex Collins",
+"pos": "RB",
+"team": "Arkansas Razorbacks",
+"p": 0.306,
+"out": "Day 3 (Round 5), 2016",
+"hit13": false
+},
+{
+"n": "Jonnu Smith",
+"pos": "TE",
+"team": "Florida Intl Golden Panthers",
+"p": 0.305,
+"out": "returned to school: Round 3, 2017",
+"hit13": false
+},
+{
+"n": "Bucky Hodges",
+"pos": "TE",
+"team": "Virginia Tech Hokies",
+"p": 0.297,
+"out": "returned to school: Day 3 (Round 6), 2017",
+"hit13": false
+},
+{
+"n": "Pharoh Cooper",
+"pos": "WR",
+"team": "South Carolina Gamecocks",
+"p": 0.272,
+"out": "Day 3 (Round 4), 2016",
+"hit13": false
+},
+{
+"n": "Evan Engram",
+"pos": "TE",
+"team": "Ole Miss Rebels",
+"p": 0.263,
+"out": "returned to school: Round 1, 2017",
+"hit13": false
+}
+],
+"top12_r13": 5
+}
+]
+}

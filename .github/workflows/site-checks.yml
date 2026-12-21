@@ -73,6 +73,12 @@ jobs:
         if: always()
         run: node tests/site/check_prospects.mjs .
 
+      # the Prospects page's 2028 watch list and look-back (Dec 21, owner): the file's rows and odds, the filed notes, no
+      # position totals, filters, look-back years, markup in a name as text, a missing file hidden, phones
+      - name: 2028 watch list
+        if: always()
+        run: node tests/site/check_watch_2028.mjs .   # Tailwind from its CDN, as the Prospects page step
+
       # the Rookies tab (Gemini's Rookies audit, Dec 14): every position's card, an empty class, the sort reset, the owner
       # lookup, the track record, one number everywhere, the young-core count for early hitters, an injected offseason file
       # and a missing one, phones; and the Year 2-3 builders' shared rules (y2_rules.py) on made-up inputs

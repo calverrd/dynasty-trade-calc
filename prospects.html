@@ -27,7 +27,7 @@
   <style>
     body { font-family: 'Montserrat', system-ui, -apple-system, sans-serif; }
     button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
-    .pos-btn[aria-pressed="true"], .odds-btn[aria-pressed="true"] { background: #2563eb; color: #fff; }
+    .pos-btn[aria-pressed="true"], .odds-btn[aria-pressed="true"], .w28-view[aria-pressed="true"], .w28-pos[aria-pressed="true"] { background: #2563eb; color: #fff; }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: #0ea5e9; }
     /* (Dec 14) the Model odds bar (oddsBar): Hit / Starter only / Bust, the Draft Board's colors */
@@ -47,7 +47,7 @@
     html.nl header > p:not(#prNlSub) { display: none; }
     html.nl main[data-prsub="board"] > section:nth-of-type(1), html.nl main[data-prsub="tiers"] > section:nth-of-type(2) { display: none; }
     html.nl [role="group"][aria-label="Position"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; border-radius: 12px; }
-    html.nl .pos-btn, html.nl [data-b2pos] { min-height: 44px; }
+    html.nl .pos-btn, html.nl [data-b2pos], html.nl .w28-view, html.nl .w28-pos, html.nl #w28Yr { min-height: 44px; }
     html.nl #tierf, html.nl #typef, html.nl #search, html.nl #resetAll { min-height: 44px; border-radius: 12px; }
     html.nl #search { flex: 1 1 150px; }
     @media (max-width: 639.98px) {
@@ -146,6 +146,55 @@
       <p id="resNote" hidden class="text-[11px] text-slate-600 dark:text-slate-300">Result: Hit or Starter = a season at that mark at any point so far (QB: Years 1–3; 8+ games). PPG = his best two seasons of Years 1–3, averaged. Classes with fewer than three NFL seasons show “so far” or In progress.</p>
       <p id="srcNote" class="text-[11px] text-slate-500 dark:text-slate-400"></p>
       <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap a prospect to see past players the model put in the same tier, grouped by how they turned out. Projected picks are the consensus big-board rank (<span id="pdSrc">bigboard.cc</span>), an early estimate that will move before April; real picks replace them after the draft. How far boards miss the real slot hasn't been measured, so the odds before the draft are rougher than a drafted player's.</p>
+    </section>
+
+    <!-- (Dec 21, owner; Fable reviews 10e-10f) the 2028 watch list: draft-round odds from the frozen 2028 prospect
+         lab (scripts/backtests/prospects_2028 on swarm/dec-updates), read from data/prospects-2028.json. WR / RB / TE
+         only; QB comes after the April forward test. Not a hit chance; hit odds come in January. -->
+    <section id="w28" class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-3" hidden>
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-sm font-bold">2028 watch list <span class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">early read</span></h2>
+          <p id="w28Sub" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+        <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-semibold" role="group" aria-label="2028 view">
+          <button type="button" class="w28-view px-3 py-1.5" data-v="list" aria-pressed="true">2028 list</button>
+          <button type="button" class="w28-view px-3 py-1.5 border-l border-slate-300 dark:border-slate-700" data-v="back" aria-pressed="false">Look-back</button>
+        </div>
+      </div>
+      <ul id="w28Notes" class="text-[11px] text-slate-600 dark:text-slate-300 space-y-1 list-disc pl-4"></ul>
+      <div id="w28List">
+        <div class="inline-flex rounded-lg border border-slate-300 dark:border-slate-700 overflow-hidden text-xs font-semibold mb-2" role="group" aria-label="2028 position">
+          <button type="button" class="w28-pos px-3 py-1.5" data-p="" aria-pressed="true">All</button>
+          <button type="button" class="w28-pos px-3 py-1.5 border-l border-slate-300 dark:border-slate-700" data-p="WR" aria-pressed="false">WR</button>
+          <button type="button" class="w28-pos px-3 py-1.5 border-l border-slate-300 dark:border-slate-700" data-p="RB" aria-pressed="false">RB</button>
+          <button type="button" class="w28-pos px-3 py-1.5 border-l border-slate-300 dark:border-slate-700" data-p="TE" aria-pressed="false">TE</button>
+        </div>
+        <div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm">
+          <thead class="text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"><tr>
+            <th class="text-left py-2 pl-1">Player</th><th class="text-left py-2 px-1">Pos</th>
+            <th class="text-left py-2 px-1 hidden sm:table-cell">School</th>
+            <th class="text-left py-2 px-1 hidden sm:table-cell" title="Seasons since high school, counting 2026">Year</th>
+            <th class="text-right py-2 px-1 hidden sm:table-cell">Recruit</th>
+            <th class="text-right py-2 px-1" title="Chance he goes in Rounds 1-3 of the 2028 NFL draft">Rds 1&ndash;3 in 2028</th>
+            <th class="text-right py-2 px-1" title="Chance he is drafted a year early, in 2027 (any round)">Drafted in 2027</th>
+            <th class="text-left py-2 px-1">Tier</th>
+          </tr></thead>
+          <tbody id="w28Rows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table></div>
+      </div>
+      <div id="w28Back" hidden>
+        <label class="text-xs font-semibold">Draft <select id="w28Yr" aria-label="Look-back draft" class="ml-1 px-2 py-1.5 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700"></select></label>
+        <p id="w28BackNote" class="text-[11px] text-slate-600 dark:text-slate-300 my-2"></p>
+        <div class="overflow-x-auto"><table class="w-full text-xs sm:text-sm">
+          <thead class="text-[11px] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"><tr>
+            <th class="text-left py-2 pl-1">Player</th><th class="text-left py-2 px-1">Pos</th>
+            <th class="text-left py-2 px-1 hidden sm:table-cell">School then</th>
+            <th class="text-right py-2 px-1">Rds 1&ndash;3 odds then</th><th class="text-left py-2 px-1">What happened</th>
+          </tr></thead>
+          <tbody id="w28BackRows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+        </table></div>
+      </div>
     </section>
   </main>
 
@@ -821,6 +870,64 @@
       window.addEventListener('load', post);
       try { document.fonts && document.fonts.ready.then(post); } catch (e) {}
     }
+  })();
+  </script>
+  <script>
+  // (Dec 21, owner) the 2028 watch list and its look-back. Display only: the numbers are the frozen lab model's,
+  // nothing on the page refits them. Every string from the file goes through esc28.
+  (() => {
+    const el = id => document.getElementById(id);
+    const esc28 = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const pct = p => (p == null ? '&ndash;' : (p < 0.005 ? '&lt;1%' : Math.round(p * 100) + '%'));
+    const day = iso => { const d = new Date(iso + 'T12:00:00Z'); return isNaN(d) ? esc28(iso) : d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }); };
+    let W = null, posF = '';
+    function renderList() {
+      const rows = W.board.filter(b => !posF || b.pos === posF);
+      el('w28Rows').innerHTML = rows.map(b => `<tr><td class="py-1.5 pl-1 font-semibold">${esc28(b.n)}<div class="sm:hidden text-[10px] font-normal text-slate-500 dark:text-slate-400">${esc28(b.team)}</div></td>`
+        + `<td class="py-1.5 px-1">${esc28(b.pos)}</td><td class="py-1.5 px-1 hidden sm:table-cell">${esc28(b.team)}</td>`
+        + `<td class="py-1.5 px-1 hidden sm:table-cell">${b.cls ? esc28(b.cls) + (b.cls === 2 ? 'nd' : b.cls === 3 ? 'rd' : 'th') : '&ndash;'}</td>`
+        + `<td class="py-1.5 px-1 text-right hidden sm:table-cell">${b.stars ? esc28(b.stars) + '&#9733;' : 'no grade'}</td>`
+        + `<td class="py-1.5 px-1 text-right font-bold">${pct(b.p28)}</td><td class="py-1.5 px-1 text-right">${pct(b.p27)}</td>`
+        + `<td class="py-1.5 px-1">${b.tier === 'watch' ? 'Watch' : 'Maybe'}</td></tr>`).join('')
+        || '<tr><td colspan="8" class="py-2 text-slate-500">No players at this position in the watch or maybe tiers.</td></tr>';
+    }
+    function renderBack() {
+      const y = W.lookback.find(v => String(v.draft) === el('w28Yr').value) || W.lookback[0];
+      el('w28BackNote').innerHTML = `<strong>${esc28(y.draft)} draft</strong>, read two seasons before it (${esc28(y.label)}). `
+        + (y.top12_r13 == null ? 'Results come after that draft.' : `${esc28(y.top12_r13)} of the model's top 12 went in Rounds 1&ndash;3 that year.`)
+        + (String(y.label).startsWith('replayed') ? ' Replayed: each year is scored by a fit that left that season and its neighbours out, so it\'s a test, but not a live call made at the time.' : '');
+      el('w28BackRows').innerHTML = y.rows.map(r => `<tr><td class="py-1.5 pl-1 font-semibold">${esc28(r.n)}</td><td class="py-1.5 px-1">${esc28(r.pos)}</td>`
+        + `<td class="py-1.5 px-1 hidden sm:table-cell">${esc28(r.team)}</td><td class="py-1.5 px-1 text-right">${pct(r.p)}</td><td class="py-1.5 px-1">${esc28(r.out)}</td></tr>`).join('');
+    }
+    function setView(v) {
+      document.querySelectorAll('.w28-view').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+      el('w28List').hidden = v !== 'list'; el('w28Back').hidden = v !== 'back';
+    }
+    fetch('./data/prospects-2028.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
+      if (!d || !Array.isArray(d.board) || !Array.isArray(d.lookback) || !d.tested) return;
+      W = d;
+      const t = d.tested;
+      el('w28Sub').innerHTML = `Chance of going in Rounds 1&ndash;3 of the 2028 NFL draft, read from the 2026 college season (games through ${day(d.data_through)}). Receivers, backs and tight ends.`;
+      el('w28Notes').innerHTML = [
+        '<strong>This is a draft-round chance, not a hit chance and not a talent ranking.</strong> Hit odds come in January.',
+        `<strong>How good it is:</strong> of past players the model put at ${esc28(t.top.band)}, ${esc28(t.top.went)} of ${esc28(t.top.n)} went in Rounds 1&ndash;3 (it predicted ${pct(t.top.predicted)}); at ${esc28(t.mid.band)}, ${esc28(t.mid.went)} of ${esc28(t.mid.n)} did (it predicted ${pct(t.mid.predicted)}). So a Watch player can still go later than that, or stay in school.`,
+        '<strong>Drafted in 2027</strong> is his chance of leaving a year early. A junior with a modest 2028 number may simply be expected to go in 2027.',
+        '<strong>Receivers:</strong> the model has under-counted early-round receivers in each of the last five drafts.',
+        '<strong>Class strength: too early to tell.</strong> Class totals didn\'t track real classes in testing, so none are shown.',
+        '<strong>Quarterbacks</strong> come after the April 2027 forward test: the model ran high for them at the top.',
+        `<strong>Tiers:</strong> Watch ${pct(d.tiers.watch)}+, Maybe ${pct(d.tiers.maybe)}&ndash;${pct(d.tiers.watch)}. Everyone below is left off.`,
+      ].map(x => `<li>${x}</li>`).join('');
+      el('w28Yr').innerHTML = d.lookback.map(y => `<option value="${esc28(y.draft)}">${esc28(y.draft)}${y.top12_r13 == null ? ' (pending)' : ''}</option>`).join('');
+      const firstDone = d.lookback.find(y => y.top12_r13 != null);
+      if (firstDone) el('w28Yr').value = String(firstDone.draft);
+      renderList(); renderBack();
+      el('w28').hidden = false;
+    }).catch(e => console.error('2028 watch list: data file', e));
+    document.querySelectorAll('.w28-view').forEach(b => b.addEventListener('click', () => setView(b.dataset.v)));
+    document.querySelectorAll('.w28-pos').forEach(b => b.addEventListener('click', () => {
+      posF = b.dataset.p; document.querySelectorAll('.w28-pos').forEach(x => x.setAttribute('aria-pressed', String(x === b))); if (W) renderList();
+    }));
+    el('w28Yr')?.addEventListener('change', () => { if (W) renderBack(); });
   })();
   </script>
 </body>
