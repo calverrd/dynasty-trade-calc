@@ -977,3 +977,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 ## Dec 20: Fable's seventh review (League tab) and the early-declare check
 - main (local 3bb4a05, not pushed): index.html (playoffModel no-Win-Now shrink, trend / divisions / Title wording, trade odds whole points, no Title change), scripts/backtests/playoff_odds/po_core.mjs (+playoffFieldSize), po_core_step0.mjs (new checks; fails on the old page), NOTES.md (League tab and Trade calc rows reopened), NUMBERS.md P6.
 - swarm: JANUARY_PROCESS.md §9 and §10, REGISTER.md (5 League ideas; prospect notes).
+
+## Dec 21: 2028 prospect watch list plan (owner)
+- swarm: scripts/backtests/prospects_2028/PLAN.md (new; no run, no metrics), REGISTER.md (4 looks of 8).

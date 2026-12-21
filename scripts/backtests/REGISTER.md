@@ -98,3 +98,11 @@ lower bounds.
 - Underclassman pre-draft odds (career-stage rows, plus the first 4 games): only if the owner wants odds before players
   declare. A large build with its own label problem (drafted at all).
 
+
+## 2028 prospect watch list (owner, Dec 21; its own dataset, cap 8 for 2027; k = looks)
+Plan: scripts/backtests/prospects_2028/PLAN.md (filed before any run). Replaces the "underclassman pre-draft odds"
+note above. The baselines (base rate, stars only, production only) aren't looks.
+- Look 1: recruit grade percentile in the hit model (owner's idea) (1). Scored after jan_ideas_lab test 5.
+- Look 2: team talent percentile in the hit model (1).
+- Look 3: recruit grade percentile in the timing model (1). Scored after jan_ideas_lab test 5.
+- Look 4: 2021+ era term in the timing model (1).
