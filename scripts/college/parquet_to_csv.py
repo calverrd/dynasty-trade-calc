@@ -76,7 +76,9 @@ def convert(root, kind, years, get):
         print(json.dumps(r))
     if frames:
         all_ = pd.concat(frames, ignore_index=True).convert_dtypes()
-        all_.to_csv(os.path.join(out, f"{kind}.csv.gz"), index=False)
+        # mtime 0: the gzip header carries no timestamp, so a rerun with the same data writes the same bytes and the
+        # workflow commits nothing (Dec 21: the second run made a byte-only commit, fa20100)
+        all_.to_csv(os.path.join(out, f"{kind}.csv.gz"), index=False, compression={"method": "gzip", "mtime": 0})
         old = os.path.join(out, f"{kind}.csv")
         if os.path.exists(old):
             os.remove(old)   # the first run wrote plain csv
