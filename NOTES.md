@@ -653,6 +653,17 @@ different filter, and it silently looks like a worse model rather than a wrong t
     shipped in-sample curve and jumped at band edges, so +16% read 78% where the fit says 67%. Shown rounded to the nearest
     5: about 30% at −25, 50% even, 70% at +25, Hit moving it about ±5. The subline says "in simulated player trades like
     this"; the glossary says 2020–2024 values, seasons up to 8 points apart, and no picks in the simulation.
+  - **Ask AI button (Dec 21, owner):** a "🤖 Ask AI" button beside Copy summary on the calculator copies a ready-made
+    prompt for the trade on the card, to paste into the AI app the user likes. The site calls no AI (no key, no cost).
+    buildAiPrompt writes only what the page already has:
+    - the league settings (teams, superflex, PPR, TE premium, starting lineup);
+    - each asset's KTC and FantasyCalc values, injury-report status, and Years 1–3 odds (or a pick's hit rate);
+    - both teams' records, team types, top players by position and picks;
+    - the card's reads (Market by source, Hold with its "ahead" odds, Hit, This season) and the verdict.
+
+    It tells the AI to search for dated news on every player first and to treat the site's numbers as given. It's
+    written from the user's side when a team is marked as theirs, otherwise for both sides.
+    Test: tests/site/check_ask_ai.mjs (25 checks, including 390 px; it fails on origin/main).
   - **Fable review 7, the League tab (Dec 20):** (1) Bug: with no Win Now values (FantasyCalc redraft values didn't load)
     each team's playoff mean was its raw points per game, with no pull toward the league mean (Fable's simulation: said 97%,
     89% happened; said 3%, 11%). It now uses the league mean with the same G / (G + 8) weight (P6). (2) po_core.mjs: it
@@ -958,7 +969,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
 
   | Page | Gemini's audit | Fix commits | Confirmation pass | Not yet seen by Gemini |
   |---|---|---|---|---|
-  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. Dec 18: reopened, 493310f (Dec 17, swarm Pass 2: calibrateAdj grades each source at srcAdj(m); teamArchetype's lineup fills empty slots at waiver level) was never confirmed for this page; check_arch_cal.mjs added; Gemini confirmed 183deb5 and 493310f's hunks, nothing new. Dec 20: reopened for the Hold odds refit and the pick-fallback year fix (Fable's fourth review); b18233a, 1f5e0c9 (Gemini: edge clamp, tooltip, number season, check_hold_odds.mjs); Gemini confirmed 1f5e0c9, nothing new. Dec 20: reopened for Fable review 7's fixes (see the note under Fable review 7): 3bb4a05; Gemini confirmed it, nothing blocking. **Done** | none |
+  | Trade calc | pass 2, Dec 13 | 8d64fd9, 142e3ef, 372e64b, 19e1b17 (J18), 674111d (Lab 60's pick decay), 0d410ff (TC-C1 to TC-C3) | Dec 14: pass-2 fixes confirmed; TC-C1 to TC-C3 fixed; 0d410ff confirmed, nothing new. Dec 18: reopened, 493310f (Dec 17, swarm Pass 2: calibrateAdj grades each source at srcAdj(m); teamArchetype's lineup fills empty slots at waiver level) was never confirmed for this page; check_arch_cal.mjs added; Gemini confirmed 183deb5 and 493310f's hunks, nothing new. Dec 20: reopened for the Hold odds refit and the pick-fallback year fix (Fable's fourth review); b18233a, 1f5e0c9 (Gemini: edge clamp, tooltip, number season, check_hold_odds.mjs); Gemini confirmed 1f5e0c9, nothing new. Dec 20: reopened for Fable review 7's fixes (see the note under Fable review 7): 3bb4a05; Gemini confirmed it, nothing blocking. Dec 21: reopened for the Ask AI button (see the note under Ask AI); **needs Gemini's confirmation pass** | none |
   | Value chart | Dec 13 | 9dcb7a9, 67b9a53 | its third pass, Dec 13 (3 more, fixed in 67b9a53); Dec 14: 67b9a53 confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done**  Dec 18: 460d87f (J5: strategyTagMap carries RDV_MED for the prediction log) confirmed, nothing new. Dec 18: reopened for 493310f's teamArchetype (the grid's and sheet's archetype dots) and a Tier Grid fix (FantasyCalc view: a player with no FantasyCalc value is placed by the number his chip shows); Gemini confirmed 183deb5, nothing new. Dec 20: reopened for Fable review 6's wording fixes (tag records: players once, in-sample seasons, sources; see the note under Fable review 6): 15e7b96; Gemini confirmed it, nothing blocking. **Done** | none |
   | Prospects | two passes, Dec 14 | 4546c68, e6b7541, f6e0b14, 9674ead (+ bac67ea's part) | v2.1, v3, v4 (Dec 14); Dec 14: the last four confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. Dec 20 redesign (past classes; Pre-draft / Post-draft / Proj best 2 / Result columns): audited and fixes confirmed by Gemini, nothing new. **Done** | none |
   | Rookies tab | Dec 14 | 7faea25 (+5f8a949, dae905b), 0d410ff (RK-C1 to RK-C3) | Dec 14: confirmed; RK-C1 to RK-C3 fixed; 0d410ff confirmed, nothing new. Dec 14: 39fcaac (QB four tiers) and be3c345 confirmed, nothing new for this page. **Done** | none |
