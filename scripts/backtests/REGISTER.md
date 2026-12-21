@@ -4,6 +4,30 @@ The search-replay shuffle replays this list. Add a line before a variant is scor
 the lab plans and outputs on Dec 20, so a variant scored but never written down can't be here: treat the counts as
 lower bounds.
 
+
+## Budget for 2027 (Dec 21, Fable review 9; owner's rulings the same day)
+- **A look counts in the year it's scored**, not the year it's filed (owner).
+- **Cap:** 8 looks per dataset per year (Fable's rule, jan_ideas_lab).
+- **Overflow:** a dataset over 8 runs the looks with **the highest chance of passing first** (owner). The rest wait
+  for 2028.
+  - The chance is the look's pre-registered prior where one is filed (jan_ideas_lab's "Fable's prior" column).
+  - Fable is asked for a prior on each look that lacks one. Until then the order isn't set, and nothing over the cap
+    is scored.
+- **K / D/ST points are their own dataset** (owner), separate from weekly player projections.
+
+| Dataset | Registered (Fable's count, Dec 21) | Over 8 |
+|---|---|---|
+| Prospect classes 2011–2023 | jan_ideas_lab 8, plus 2 conditional (8a, 8b), plus P-04 step 4's 5, plus the WR EPA test | about 16 |
+| Year 2–3 odds | 7 from review 4, plus the TE lab's 2 (cut from 6, Dec 21) | about 9 |
+| Weekly player projections | active odds 3, review 5's 6, label width 1 | 10 |
+| K / D/ST (new) | kicker lab 3, Lab F 2 (newly registered) | 5 of 8 |
+| Hold values | 5, plus the rookie-odds look | about 6 |
+| 2028 list (college-stage rows) | 6 | 6 of 8 |
+
+- **Lab F, K / D/ST:** the kicker part and the D/ST part, 1 each. Registered Dec 21; run under the kicker lab's bar
+  first (jan_prework).
+- The weekly count no longer includes the kicker lab's 3, which moved to K / D/ST.
+
 ## Prospect classes 2011–2023 (WR 414, RB 283, TE 183, QB 150)
 
 **WR** (prospect_ideas_lab unless named)

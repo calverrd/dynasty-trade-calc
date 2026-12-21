@@ -59,6 +59,20 @@ as final, and nothing goes to main, until Fable's review of that step is back an
 
 Gemini's confirmation pass still follows for any page change.
 
+**One chain (Dec 21, Fable review 9).** Some steps need another's result, so they run in this order:
+1. label switch;
+2. challengers;
+3. refit;
+4. the TE Year 2–3 lab;
+5. the Hold rookie-odds test.
+
+- **What depends on what:**
+  - The TE lab's `pdl` look needs the refit's odds.
+  - The Hold test needs the TE lab's decision.
+- **`HH_FIT`** (the Hold card's odds) is refit after each step that moves the Year 2–3 or prospect odds.
+- **Before step 4,** the Year 2–3 scripts move onto `labels.py`, so TE parity is checked against the new label.
+- Weekly and K / D/ST work (step 5 below) doesn't depend on this chain and can run alongside it.
+
 1. **Input fixes on the old labels,** each reported alone (P-04 says this). The RB 15+ ≤ 12+ cap goes in here: no row
    in today's files breaks it, but an edited pick on the page could.
 2. **The label switch** with the same model forms. That becomes the new baseline; it is a new target, so P-04's stop

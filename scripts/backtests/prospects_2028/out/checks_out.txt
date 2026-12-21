@@ -51,7 +51,7 @@ STAMP: nflverse draft picks QB/RB/WR/TE, drafts 2011-2026 (16), 1,273 picks; pla
    miss: 2021 R5 #150 RB Kenneth Gainwell (Memphis): no name match
    miss: 2022 R6 #192 TE Andrew Ogletree (Youngstown St.): no name match
 
-   picks linked to a player whose position is blank in some season: 231 (they stay in the join; the pick gives the position, never the training row)
+   picks linked to a player whose position is blank in some season: 231 (the join still finds them; a season row with a blank position is out of training for drafted and undrafted players alike, so the pick never fills it)
 
 == 1b. every Round 1-3 skill pick with no ESPN match (id or name), drafts 2011-2026
    2011 R1 #1 QB Cam Newton (Auburn)
@@ -86,6 +86,8 @@ season
 == 3. recruit join (recruit classes 2008-2026, 67,296 recruits after the earliest-class rule; 5,294 rows were duplicate ids)
    recruit-row coverage of matched drafted skill players, by draft: {2011: 22.1, 2012: 60.0, 2013: 93.6, 2014: 91.9, 2015: 93.6, 2016: 97.3, 2017: 91.0, 2018: 88.8, 2019: 87.5, 2020: 94.8, 2021: 91.7, 2022: 88.3, 2023: 89.9, 2024: 90.9, 2025: 88.2, 2026: 88.8}
    how matched: [('team', 1025), ('none', 187), ('', 33), ('fallback', 27), ('fallback, several', 1)]
+   roster reading 2+ years older than both other readings, team matches: 23 of 680
+   roster reading 2+ years older than both other readings, name only matches: 20 of 297
    readings present among matched picks: recruit 1053, roster 977, first usage 1045; recruit rows treated as JUCO (unrated): 18
    age at Sept 1 of the recruit class: n 1047, median 18.70, outside 17.5-19.6: 78 (7.4%)
    the 78 rows to read: out/age_screen.csv

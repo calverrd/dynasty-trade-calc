@@ -1032,3 +1032,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   (93.1% of 2013+ rows matched), last team by most yards, the oldest of three readings (2009 first usage = censored),
   JUCO recruit rows unrated (18). Answer key 614 of 620 (99.0%, 0 wrong); 7 of 495 Round 1–3 picks unmatched (all
   FCS / D2 or name forms); too young on the oldest reading: 20, 4 of them in drafts 2015–2026, each named.
+
+## Dec 21: Fable's review 9 (January plans) and the owner's rulings
+- Owner: looks count in the year scored; overflow runs the highest-chance looks first (priors from Fable); K / D/ST
+  is its own dataset; P1 / R4 / R2 re-scored under bias-matched scoring.
+- swarm: REGISTER.md (2027 budget tally), JANUARY_PROCESS.md §3 (one chain), p04_years13/PLAN.md (Dec 17 bar and the
+  RB point-estimate rule struck; TE variants = the two yard-share forms; QB parity check), CLAUDE.md go-checklist
+  (TE variants; TE lab after the refit, then Hold), jan_prework/PLAN.md (P3 stopped; Lab F's kicker part first under
+  the kicker lab's bar; P1 / R4 / R2 re-scored), y2_te_r13_r15/PLAN.md rev 1 (2 looks), hold_read/ROOKIE_PLAN.md
+  rev 1, prospects_2028/PLAN.md rev 5 + checks.py (name-only roster matches 2+ years older: 20 of 297 vs 23 of 680
+  team matches). No scored run.

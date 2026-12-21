@@ -10,6 +10,9 @@ The variants below are already defined in it (P3_k0, P3_k2, P3_k8, P3_k16); none
 
 ## P3: the Schedule Edge pull inside the projection (`sched_edge`, NUMBERS P3)
 
+**Stopped (Dec 21, Fable review 9):** the owner's Dec 20 call dropped the weekly second looks (JANUARY_PROCESS §7), and
+P3 is one. It is not run; the text below stays for the record.
+
 - **What it is.** `build_proj.py` L300: `sched_edge = cum / (n + 4)`, the opponent's points allowed to the position
   above league average, shrunk toward 0 by 4 games. Hand-set Dec 4, never tested inside the model. The page's own
   Schedule Edge rating is a different number (index.html; its lab kept it unshrunk); P3 only moves the projection's
@@ -29,6 +32,14 @@ The variants below are already defined in it (P3_k0, P3_k2, P3_k8, P3_k16); none
   (status "Tested", the 4 kept).
 
 ## Lab F: the K / D/ST early-season prior (Stage 2.5 item F, never run)
+
+**Changed Dec 21 (Fable review 9; owner: K / D/ST is its own dataset).** Lab F's kicker part and the kicker lab
+(k_drive_stall) both change the kicker's early-season level, and Lab F scored 2026, the kicker lab's holdout.
+- Lab F's **kicker part runs first, on 2002–2025, under the kicker lab's bar**: pair order decides, with bias-matched
+  MAE and raw bias as guards.
+- The kicker lab then takes Lab F's result as its incumbent if it passed.
+- The **D/ST part** keeps Lab F's design, scored under bias-matched MAE with the same 2026 holdout rule.
+- Both count on the new K / D/ST dataset's budget (2 looks).
 
 - **What it is.** `kdst_log.ours()` (L115, L127) and the page's mirror of it (index.html L8990 D/ST, L11368 K) shrink
   each team toward this season's league average: D/ST own pace = (points + 16 x league average) / (games + 16); K =
@@ -72,6 +83,10 @@ Bonferroni k when they are.
 ## January confirmation rules (owner, Dec 18; filed before any 2026 Week 15-18 result exists)
 
 ### P1 × 0.75, R4 alpha 10, R2 last 3 → 2 (the three that passed the Stage 2.5 bar)
+
+**Changed Dec 21 (owner, after Fable review 9):** these are **re-scored under bias-matched scoring** (JANUARY_PROCESS
+§7), not confirmed on four weeks of plain MAE. P1 × 0.75 lowers the projection level, which is what bias matching
+exists to catch. Each ships only if it passes the January bias-matched bar; the rules below are kept for the record.
 
 - Rows: 2026 Weeks 15-18, the weeks no variant search saw. Dumps from `lab_variants.py` after the season's data
   refresh: `base`, `P1_x0.75`, `R4_alpha10`, `R2_l3to2` and `COMBO_P1R4R2` (all three patches together).

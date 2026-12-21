@@ -21,7 +21,9 @@ change is the owner's call on that principle, and the run reports rather than de
 - Marks unchanged (N47): WR 14+ (`up`) / 12+ (`safe`); RB 15+ (`up`) / 12+ (`safe`); TE 12+ (`safe`, its headline) /
   17+ (`up`). TE keeps its order: `head = ("safe", 12)`, `second = ("up", 17)` (rbte_model.py L41), so its 12+ and 17+
   columns don't swap. TE scoring keeps its `tep` setting as today (rbte_model.py L41).
-- QB: unchanged (already Years 1–3, 20+ / 16+, 6-point passing TDs; qb_model.py).
+- QB: the marks and window are unchanged (already Years 1–3, 20+ / 16+, 6-point passing TDs; qb_model.py). **But the
+  labels can move:** JANUARY_PROCESS §1's pass-attempt rule changes which QB seasons count (Fable review 9). The QB
+  parity check (the rebuilt labels against qb_model.py's, every changed player listed) runs before the switch.
 - The owner's Hit Rates sheet stays the source of the career hit columns on the pages. For the labels, nflverse decides.
   The run lists every player whose sheet tier and nflverse Years 1–3 flag disagree for a season inside Years 1–3
   (Gemini counted 8), so the owner can see each one.
@@ -56,12 +58,15 @@ change is the owner's call on that principle, and the run reports rather than de
 All are scored on the new labels, against the position's own new-label fit.
 
 - **TE 12+ with receiving-yard share.** Add final-season receiving-yard share to the 12+ fit (today pick only), two
-  forms: capped at 22% (N55's cap) and uncapped. Adopt one only if 12+ held-out log loss improves with the 97.5th
+  forms: capped at 22% (N55's cap) and uncapped. **These two are the TE variants** (Dec 21, Fable review 9 found three
+  lists disagreeing). The go-checklist's HaSS, weight-over-258 and 0.30-cap forms are out: size and speed are a stopped
+  line (jan_ideas_lab, "Stopped"), and 0.30 was a third form of one idea. Adopt one only if 12+ held-out log loss improves with the 97.5th
   percentile of the difference below zero, walk-forward 2016+ improves (point estimate), and 17+ is not worse (point
   estimate). The bar is Bonferroni for two forms (the draft's 90% range is the bar for one test).
 - **RB fit form.** Ridge(log1p(b2s)) then logistic, against a direct L2 logistic on the same inputs (C 0.3, as TE / QB).
-  A same-input swap, so point estimates decide, as F2's rule for same-column swaps: the direct fit replaces the ridge
-  only if it beats it at 15+ held out and walk-forward 2016+, and is not worse at 12+.
+  A same-input swap. ~~Point estimates decide~~ (struck Dec 21, Fable review 9: JANUARY_PROCESS §2 says **keep the
+  ridge unless the range clears 0**). The direct fit replaces the ridge only if its 15+ held-out improvement range is
+  below 0 and walk-forward 2016+ goes the same way, and it's not worse at 12+.
 - **RB receiving input.** Final-season reception share (`rs`, today) against (a) best-season reception share and
   (b) best-season receiving yards per team pass attempt, from the sportsdataverse college box scores the builders
   already read. Each replaces `rs` (one at a time). Adopt only if 15+ held-out log loss improves with the 97.5th
@@ -157,9 +162,10 @@ Population and target are stamped on every line of the output; the counts below 
 
 - **TE 17+ on Years 1–3 is report-only.** Descriptive counts by class only: no fit, no challenger, no bar. Years 1–3
   grading for TEs is on 12+ (and the starter marks). The shipped TE 17+ output is untouched.
-- **Pass bar for every challenger:** beat the `log_pick`-only baseline on **both** LOCO and walk-forward log loss, and
-  keep the calibration slope's 90% class-block range covering 1.0. This replaces the per-feature bars in step 4 where
-  they disagree; the Bonferroni split across a family's forms stays.
+- ~~**Pass bar for every challenger:** beat the `log_pick`-only baseline on both LOCO and walk-forward log loss, and
+  keep the calibration slope's 90% class-block range covering 1.0.~~ **Struck Dec 21 (Fable review 9):** JANUARY_PROCESS
+  §2 replaced it. A challenger beats today's model, not pick-only, with the range below 0, and the calibration-slope
+  gate is dropped. §2 decides every challenger here; the Bonferroni split across a family's forms stays.
 - **The combine join drops off-position workouts (root cause of the `no_forty` disagreements).** `scripts/predraft/build.py`
   L71 keeps combine rows only when the combine position is WR / RB / TE (`cb.pos.isin(POSS)`). A player drafted at one of
   those after working out as FB (or CB/WR) loses his combine row, so ht, wt, forty and the combine flag go missing and

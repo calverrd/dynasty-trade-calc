@@ -80,6 +80,7 @@ k2 = uniq_u.merge(uniq_r, on=["nk", "season"])
 k1 = k1.merge(k2.rename(columns={"position": "pos2", "cn": "cn2"}), on=["nk", "season"], how="left")
 U["r_pos"] = k1.position.fillna(k1.pos2).values
 U["r_cn"] = k1.cn.fillna(k1.cn2).values
+U["r_how"] = np.where(k1.cn.notna(), "team", np.where(k1.cn2.notna(), "name only", "")).astype(object)
 on_r = U.season >= 2013
 print(f"roster join, usage rows 2013+: {U.loc[on_r, 'r_pos'].notna().mean():.1%} matched "
       f"(by team {k1.loc[on_r.values, 'position'].notna().mean():.1%}, by unique name {(k1.position.isna() & k1.pos2.notna())[on_r.values].mean():.1%})")
@@ -160,7 +161,8 @@ for r in K[~same].itertuples():
 
 bl = set(U[U.position_group.isna()].player_id)
 print(f"\n   picks linked to a player whose position is blank in some season: {D.link.isin(bl).sum()} "
-      f"(they stay in the join; the pick gives the position, never the training row)")
+      f"(the join still finds them; a season row with a blank position is out of training for drafted and "
+      f"undrafted players alike, so the pick never fills it)")
 
 stamp("1b. every Round 1-3 skill pick with no ESPN match (id or name), drafts 2011-2026")
 M = D[(D["round"] <= 3) & D.link.isna()]
@@ -206,7 +208,10 @@ print("   recruit-row coverage of matched drafted skill players, by draft:", cov
 print("   how matched:", Counter(D.rhow).most_common())
 
 # the three readings of the high-school class, and the oldest (Fable 8e); birth date is a check only, never the rule
-rc_roster = U.dropna(subset=["r_cn"]).assign(hs=lambda d: d.season - d.r_cn + 1).groupby("player_id").hs.min()
+RR = U.dropna(subset=["r_cn"]).assign(hs=lambda d: d.season - d.r_cn + 1)
+rc_roster = RR.groupby("player_id").hs.min()
+# which kind of roster match produced each player's oldest roster reading (Fable 9: a wrong name-only match errs old)
+rc_how = RR.sort_values("hs").groupby("player_id").r_how.first()
 D["hs_recruit"] = D.rclass
 D["hs_roster"] = D.link.map(rc_roster)
 D["hs_first"] = D.link.map(P1.set_index("player_id").first_season)
@@ -216,6 +221,12 @@ D.loc[D.hs_first <= 2009, "hs_first"] = np.nan
 D["hs_oldest"] = D[["hs_recruit", "hs_roster", "hs_first"]].min(axis=1)
 other = D[["hs_roster", "hs_first"]].min(axis=1)
 D["juco_unrated"] = D.hs_recruit.notna() & (D.hs_recruit - other >= 2)   # a JUCO row: unrated for Look 1
+D["roster_how"] = D.link.map(rc_how)
+both = D.hs_roster.notna() & D[["hs_recruit", "hs_first"]].notna().any(axis=1)
+older2 = D.hs_roster <= D[["hs_recruit", "hs_first"]].min(axis=1) - 2
+for h in ("team", "name only"):
+    m = both & (D.roster_how == h)
+    print(f"   roster reading 2+ years older than both other readings, {h} matches: {(m & older2).sum()} of {m.sum()}")
 print(f"   readings present among matched picks: recruit {D.hs_recruit.notna().sum()}, roster {D.hs_roster.notna().sum()}, "
       f"first usage {D.hs_first.notna().sum()}; recruit rows treated as JUCO (unrated): {D.juco_unrated.sum()}")
 bd = pd.to_datetime(D.birth_date, errors="coerce")

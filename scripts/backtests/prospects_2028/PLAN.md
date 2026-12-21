@@ -1,4 +1,4 @@
-# 2028 prospect watch list: plan (filed Dec 21 2026; revisions 1–4 the same day, before any scored run)
+# 2028 prospect watch list: plan (filed Dec 21 2026; revisions 1–5 the same day, before any scored run)
 
 Owner (Dec 21): add future prospects (the 2028 class) to the site. That means pulling their names, how likely
 they are to hit, and how likely they are to enter the draft. Owner: "Let's push this one ahead of January. It
@@ -33,6 +33,15 @@ What changed:
 - Looks 1–3 get Bonferroni over 12 tests.
 - A player with no recruit row takes the roster class year first.
 - The run prints the grade ties.
+
+**Revision 5** (Fable reviews 8e and 9) brings the plan up to what `checks.py` does:
+- All-star game rows are out of the usage table.
+- Position and class year come from the NCAA rosters (2013+) for everyone.
+- Years since high school is the oldest of three readings.
+- A 2009 first usage season is censored.
+- Junior-college recruit rows are unrated.
+- The too-young check names each player rather than requiring 0.
+- Rows with a blank position are out for drafted and undrafted players alike.
 
 **Revision 4** follows Fable's review 8d (Dec 21). Changes:
 - The `s + 2` buffer is removed.
@@ -228,14 +237,25 @@ WR 54, QB 39, RB 18, TE 12; Rounds 2–3 WR 115, RB 57, TE 55, QB 25 (Fable's co
     season) can't be drafted in D either. He's out of training and off this board; he belongs on the next one.
   - A player three years out at D but not at D − 1 gets 0 for "drafted in D − 1", and the other buckets are
     renormalized.
-  - **No recruit row (about 10% of drafted players):** years since high school is **the older of two readings**,
-    flagged:
-    - the roster's class year where a roster row exists (Fr. = 1, So. = 2, Jr. = 3, Sr. = 4, in that season);
-    - his first usage season, as recruit class = first usage season.
-    - Both err young. The roster lists a redshirt sophomore as "So." though he's three years out (Fable 8d). The
-      first usage season makes a JUCO transfer's third year look like a freshman's (Fable 8c).
-    - **Free check:** count the players drafted in D whom the rule calls too young for D. It must be 0. Any that
-      remain are listed and read before scoring.
+  - **Years since high school, for every player, is the oldest of three readings** (revision 5, Fable 8e):
+    - the recruit class;
+    - the roster's class year (Fr. = 1, So. = 2, Jr. = 3, Sr. = 4, in that season);
+    - his first usage season, as recruit class = first usage season. A first usage season of 2009 is left-censored
+      (the usage files jump from 2004 to 2009) and isn't a reading.
+    - Each reading can only run late: a JUCO signee's recruit row is his transfer class, the roster lists a redshirt
+      sophomore as "So.", and the first usage season is late for anyone who sat. So the oldest is the tightest, and
+      only a wrong name match can push it too old.
+    - **Birth date is a check only, never the rule:** it exists only for drafted players, so using it would leak the
+      outcome.
+    - **The too-young check:** players drafted in D whom the rule calls too young are **each named with the reason**.
+      It can't be 0: Dion Lewis did a prep-school year.
+      - Dec 21 run: 20 in all, 4 in drafts 2015–2026 (two JUCO players with no roster match, Marquise Brown, and
+        Andrew Ogletree from Division II). The rest are 2011–2013 drafts with no roster file.
+    - **Name-only roster matches:** about a third of roster matches use the name + season fallback. The run prints
+      how often the roster reading is 2+ years older than both other readings, for name-only against team matches.
+      A much higher rate for name-only would mean wrong matches, which the oldest rule would take.
+  - **Junior-college recruit rows are unrated for Look 1.** Where another reading is 2+ years older than the recruit
+    class, the grade is on a JUCO scale, not the high-school one (18 drafted players, Dec 21).
 - **The COVID year is a rule too:** players enrolled by 2020 got 2020 free. For seasons from 2020 on, their
   college years used = years since high school − 1. This term is zero for every 2026 board player, so no fitted
   era term carries it.

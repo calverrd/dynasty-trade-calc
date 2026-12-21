@@ -1,4 +1,13 @@
-# Hold card: the 2-year multiplier for Year 1–3 players, scaled by their Years 1–3 hit odds (filed Dec 21 2026, before any run; January, shadow)
+# Hold card: the 2-year multiplier for Year 1–3 players, scaled by their Years 1–3 hit odds (filed Dec 21 2026, revision 1 the same day, before any run; January, shadow)
+
+**Revision 1** (Fable review 9):
+- Odds as known at the time (walk-forward).
+- One offseason snapshot per player-year.
+- The result at two floor values and on absolute error.
+- 5 of 5 seasons.
+- A pass on expert values is provisional until a crowd-value read agrees.
+- The term is named `g` throughout.
+- The lab runs after the TE lab, in JANUARY_PROCESS §3's chain.
 
 **Owner (Dec 20):** the Hold read's 2-year edge uses one value age curve (`AGE_2Y`) for every player at a position and
 age. So a rookie the Year 2–3 model rates far above or below his price gets the average multiplier. Registered Dec 20
@@ -19,17 +28,30 @@ Today's Hold edge for a player is the age-curve multiplier at his position and a
 ## Data and window (rule 5)
 - **Values:** 2020–2026 market history (DynastyProcess history by commit, dp_hist.py). Market values start in 2020,
   a data limit.
-- **Hit odds at each snapshot:** held out, never fit on the player's own class (the Year 2 model's held-out odds, as
-  hold_hit.py uses).
+- **Hit odds at each snapshot: walk-forward,** from a fit on classes settled before that snapshot. Leave-one-class-out
+  isn't used: the market in 2021 couldn't see a model fit on later classes (Fable 9).
+- **One snapshot per player per year, in the offseason** (the first after the draft), when the card's frozen
+  end-of-rookie-year odds are what users see.
 - **Target:** each Year 1–3 player's actual 2-year value change, the log of value 24 months later over value now,
   from snapshots 2020–2024. 2024 snapshots reach December 2026.
 - **Scored:** leave one snapshot season out, 2020–2024 (5 seasons).
   - The panel is player-snapshots, not simulated trades, since the question is about one player's multiplier.
 
 ## The bar
-- **Primary:** squared error of the 2-year log value change, the curve plus `b × dc` against the curve alone.
+- **Primary:** squared error of the 2-year log value change, the curve plus `b × g` against the curve alone.
   - It's held out by season. The player-cluster bootstrap range (3,000 draws, 90%) of the difference must be below 0.
-  - It must also be better in at least 4 of 5 seasons.
+  - It must be better in **5 of 5 seasons**. 4 of 5 passes 19% of the time by chance, the rule §7 already stopped for
+    weekly work; 5 of 5 is 3%.
+  - **It must hold three ways:** at two floor values for players who drop off the list (the lowest listed value, and
+    half of it), and on absolute error too. Players who drop off dominate squared error, so the floor could decide
+    the result.
+- **Five seasons is enough to veto, not to adopt.** The 24-month windows overlap, so there are about two and a half
+  independent periods. A pass here is provisional.
+- **The source problem (Fable 9):** the history is DynastyProcess, which is expert values, while the card shows crowd
+  values (KTC, FantasyCalc). Expert values are slow to price usage, so a pass could be lag that crowd values close in
+  days.
+  - A pass is confirmed only by the registered second-market look (Hold values dataset) or by the forward log of the
+    card's own values, whichever comes first. Until then nothing changes on the card.
 - **Printed:**
   - `b` by fold;
   - the same result split by Hit plus / even / minus;
@@ -58,4 +80,5 @@ Today's Hold edge for a player is the age-curve multiplier at his position and a
 | hit gap clip ±0.5 | hold_hit_fit.py `D_CLIP` (the card's Hit read clip), reused |
 | the price-implied odds form (linear in log value, by position and career year) | no source |
 | floor value for players who drop off | no source |
-| 4 of 5 seasons | JANUARY_PROCESS §2 ("wins most seasons") |
+| 5 of 5 seasons | Fable review 9 (4 of 5 passes 19% by chance) |
+| floor values: the lowest listed, and half of it | Fable review 9 |
