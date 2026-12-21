@@ -168,6 +168,10 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - **Results, Dec 21 (role_inputs/out/lab.txt):** last-season PPG passes at WR (3.192 -> 3.151, 8 of 8 seasons), not RB or TE. Routes, catchable
   shares, draft capital and silent games don't pass. **Stopped:** routes and catchable shares.
 
+## K / D/ST (its own dataset; section started Dec 21 2026)
+- Earlier: the Dec 9-10 kicker refit check, k_dome_wind, dst_lab (QB, SOS, pace, weather), Lab F and the kicker lab (planned, not run).
+- **Dec 21, filed before scoring (scripts/backtests/kdst_new/PLAN.md; scored in 2026; k = 3):** kicker averaged with Sleeper (1); D/ST averaged with Sleeper (1); D/ST built from parts (1).
+
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
   age curve for every player, so a rookie the model rates far above or below his price gets the average multiplier). Graded
