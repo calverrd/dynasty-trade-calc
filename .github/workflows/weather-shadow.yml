@@ -55,12 +55,13 @@ jobs:
           python -m unittest discover -s tests/proj -p "test_weather.py"
           python -m unittest discover -s tests/proj -p "test_forecast_wind.py"
 
-      # the build goes to a temp folder; the copy of data/proj.json lets it keep teams already under way, as live does
+      # the build goes to a temp folder; the copies of data/proj.json and data/lines.json let it keep teams
+      # already under way and lines the source has blanked, as live does
       - name: Shadow build (data/weatherlog only)
         env:
           PROJ_WEATHER_LOG: data/weatherlog
         run: |
-          cp data/proj.json "$RUNNER_TEMP/proj.json"
+          cp data/proj.json data/lines.json "$RUNNER_TEMP/"
           python scripts/proj/build_proj.py proj_raw "$RUNNER_TEMP/proj.json"
 
       - name: Commit if anything changed

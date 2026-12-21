@@ -19,22 +19,23 @@ TEAM = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR":
 
 
 def keep_posted(rows, out, season):
-    """Fill an unplayed game's missing spread or total from the file already there (same season, week and teams)."""
+    """Fill an unplayed game's missing spread or total from the file already there (same season, week and teams).
+    Returns {"week|home|away": the last run that saw the line at the source}, written to the file as "kept"."""
     try:
         with open(out) as f:
             old = json.load(f)
     except (OSError, ValueError):
-        return 0
+        return {}
     if old.get("season") != season:
-        return 0
+        return {}
     was = {(r[0], r[1], r[2]): r for r in old.get("g", [])}
-    n = 0
+    since, before = {}, old.get("kept") or {}
     for r in rows:
         o = was.get((r[0], r[1], r[2]))
         # both or neither: a spread from one run with a total from another would be a line nobody posted
         if o and r[6] is None and r[7] is None and (r[3] is None or r[4] is None) and o[3] is not None and o[4] is not None:
-            r[3], r[4] = o[3], o[4]; n += 1
-    return n
+            r[3], r[4] = o[3], o[4]; k = f"{r[0]}|{r[1]}|{r[2]}"; since[k] = before.get(k) or old.get("built")
+    return since
 
 
 def main(raw, out):
@@ -51,10 +52,12 @@ def main(raw, out):
              num(r.spread_line), num(r.total_line), r.roof if isinstance(r.roof, str) else None,
              None if pd.isna(r.home_score) else int(r.home_score), None if pd.isna(r.away_score) else int(r.away_score)]
             for r in g.itertuples(index=False)]
-    kept = keep_posted(rows, out, cur)
+    since = keep_posted(rows, out, cur); kept = len(since)
     doc = {"season": cur, "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),
            "cols": ["w", "home", "away", "spread", "total", "roof", "hs", "as"],
-           "note": "spread = expected home margin (nflverse spread_line); null = no line posted yet",
+           "note": "spread = expected home margin (nflverse spread_line); null = no line posted yet, or none now and none on file. "
+                   "kept = games whose line is blank at the source now, with the last run that saw it posted",
+           "kept": since,
            "g": rows}
     tmp = out + ".tmp"   # (Dec 17, Batch A) temp file -> re-read -> replace
     with open(tmp, "w") as f:

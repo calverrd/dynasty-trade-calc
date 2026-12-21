@@ -152,6 +152,25 @@ def offseason_skip(g_cur):
             and not os.environ.get("PROJ_OFFSEASON"))
 
 
+def fill_games(games, path, season):
+    """(Dec 21 2026, Fable) Fills blank lines of this season's unplayed games, in place, from the last posted ones in data/lines.json (the
+    twin of keep_posted in build_lines.py; kept here because labs and the leak test run copies of this file on their own). The whole old
+    line, never half of each. Returns the filled games."""
+    try:
+        old = json.load(open(path))
+    except (OSError, ValueError):
+        return []
+    if old.get("season") != season:
+        return []
+    was = {(r[0], r[1], r[2]): r for r in old.get("g") or [] if r[3] is not None and r[4] is not None}
+    done = []
+    for i, r in games[(games.season == season) & games.home_score.isna() & (games.spread_line.isna() | games.total_line.isna())].iterrows():
+        o = was.get((int(r.week), r.home_team, r.away_team))
+        if o:
+            games.loc[i, ["spread_line", "total_line"]] = [float(o[3]), float(o[4])]; done.append(f"{o[0]}|{o[1]}|{o[2]}")
+    return done
+
+
 def main():
     games = pd.read_csv(get(GAMES_URL, "games.csv", fresh=True), low_memory=False)
     games = games[games.game_type == "REG"].copy()
@@ -160,6 +179,12 @@ def main():
     if offseason_skip(g_cur):
         print(f"Offseason ({cur} schedule, no game played): nothing written (PROJ_OFFSEASON=1 to build anyway)")
         return
+    # (Dec 21 2026, Fable) nflverse blanks lines for a while on some Sundays; a team with no line gets no projection (the
+    # implied_team_total filter on `test` below), so an unplayed game keeps the last line data/lines.json has
+    kept = fill_games(games, os.path.join(os.path.dirname(OUT), "lines.json"), cur)
+    if kept:
+        print(f"  lines blank at the source, last posted ones used: {', '.join(kept)}")
+    g_cur = games[games.season == cur]
     unplayed = g_cur[g_cur.home_score.isna()]
     if unplayed.empty:
         print("Regular season over; nothing to project.")
@@ -365,6 +390,9 @@ def main():
     played = (df.attempts + df.carries + df.targets > 0) | (df.ppr != 0)
     train = df[(df.fut == 0) & played & df.implied_team_total.notna() & (df.season >= FIRST_TRAIN)]
     test = df[(df.fut == 1) & df.implied_team_total.notna()].copy()
+    noline = sorted(df[(df.fut == 1) & df.implied_team_total.isna()].team.unique())
+    if noline:
+        print(f"::warning::No betting line for {', '.join(noline)}: no projections of ours for them this run")
 
     # fit settings and the 50/50 average: NUMBERS.md N5 (bigger boosting and boosting alone were tried; the rest wasn't, R4)
     def fit(tr, te, feats, y):
