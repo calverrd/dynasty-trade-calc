@@ -1,36 +1,39 @@
 snap rows matched to a player id, 2012-25: builder's map 0.9979 | with nflverse players added 1.0
+snap rows of players the builder never carries (skipped): 2912 | snap-file position: {'FB': 2481, 'TE': 220, 'RB': 147, 'WR': 64} | most: {'JuszKy00': 193, 'BurtMi00': 146, 'HamxC.00': 141, 'SmitKe03': 126, 'SherAn00': 123, 'IngoAl01': 107}
 
 games with an offensive snap, 2013-25 + 2012:
 kind  no stat row  stat row, no touch or points  trained on  share left out
 pos                                                                        
-QB            162                            22        8110           0.022
-RB           3676                           688       17336           0.201
-TE           4978                          1373       13288           0.323
-WR           3221                          2255       26815           0.170
+QB            162                            21        8009           0.022
+RB           1042                           700       17391           0.091
+TE           4811                          1381       13532           0.314
+WR           3113                          2236       26617           0.167
+
+share left out, 2022-25: {'QB': 0.023, 'RB': 0.107, 'TE': 0.331, 'WR': 0.186}
 
 share left out by season:
 pos        QB     RB     TE     WR
 season                            
-2013    0.015  0.267  0.329  0.148
-2014    0.026  0.223  0.296  0.152
-2015    0.021  0.228  0.292  0.140
-2016    0.018  0.213  0.310  0.147
-2017    0.017  0.224  0.304  0.162
-2018    0.022  0.212  0.327  0.158
-2019    0.016  0.200  0.289  0.172
-2020    0.022  0.188  0.331  0.169
-2021    0.029  0.188  0.345  0.183
-2022    0.026  0.173  0.339  0.180
-2023    0.029  0.174  0.349  0.187
-2024    0.026  0.154  0.353  0.198
-2025    0.017  0.165  0.324  0.194
+2013    0.032  0.075  0.328  0.142
+2014    0.026  0.078  0.287  0.152
+2015    0.021  0.071  0.285  0.138
+2016    0.018  0.078  0.308  0.145
+2017    0.015  0.072  0.302  0.161
+2018    0.020  0.085  0.314  0.155
+2019    0.017  0.106  0.271  0.172
+2020    0.022  0.094  0.313  0.169
+2021    0.024  0.093  0.335  0.181
+2022    0.023  0.098  0.327  0.175
+2023    0.027  0.108  0.338  0.183
+2024    0.026  0.107  0.340  0.198
+2025    0.018  0.113  0.318  0.190
 
 left-out games by snap share:
 offense_pct  under 10%  10-25%  25-50%  over 50%
 pos                                             
-QB                 174      10       0         0
-RB                1830    1471     886       177
-TE                2002    2058    1799       492
-WR                3035    1614     620       207
+QB                 167      13       3         0
+RB                1228     371     123        20
+TE                1919    2018    1774       481
+WR                2958    1585     607       199
 
 stat rows with no offensive snap, 2013-25 (special teams, or a snap gap): {'QB': {'rows': 33, 'with_touch_or_points': 6}, 'RB': {'rows': 1269, 'with_touch_or_points': 46}, 'TE': {'rows': 174, 'with_touch_or_points': 4}, 'WR': {'rows': 1302, 'with_touch_or_points': 70}}
