@@ -86,6 +86,24 @@ Every rule here exists because something went wrong without it.
   purpose (January items).
 - Update the Audit status table in the same commit as a page's fixes or a confirmation result.
 
+### 8. Check a Review Before Acting on It
+- Owner (Dec 21 2026), from Anthropic's Opus 5.6 guide and Fable's edits to it.
+- Test each claim in a review from Gemini, Fable or any other model against the code or the data before changing anything. A reviewer can
+  be wrong, and an objection alone is not a reason to stop.
+- When a check disagrees with a review, say so in the next brief, with the evidence, so the reviewer can answer.
+- This never replaces rule 1's push authorization or rule 7's confirmation pass.
+
+### 9. Match the Testing to the Risk
+- **Light:** a change to text with no number and no logic gets one run of the test that covers it. Tested rates, counts in tooltips
+  and band records are numbers, so they are not light.
+- **Full:** everything else (models, scoring, data, pipelines, page logic, any number shown) keeps every check in this file,
+  including comparing old and new output.
+- A light change still needs Gemini's confirmation before its page is done (rule 7).
+
+### 10. File a Test's Plan and Code Together
+- Commit the plan, its pass rule and the code that scores it in one commit, before the first run. Results go in a later commit.
+- Note any partial or trial run in the plan, with what was seen.
+
 ## Commit attribution
 Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
