@@ -516,3 +516,28 @@ if "--holdout-report" in sys.argv:
             Pb = fit_pred(tr, te, cols, classes)
             res.append(f"{nm} {-np.log(Pb[np.arange(len(te)), yi]).mean():.4f}")
         print(f"   {pos}: frozen {llf:.4f}; " + "; ".join(res))
+
+# --- top-end check (Fable review 10e-2): does a 64% mean 64%? Every past player the model put at 50%+ and at 25-50%
+# for Rounds 1-3 in D, held out (buffered, 2014-2023) and on the frozen holdout (2024), with how many went, QB split out.
+if "--top-end" in sys.argv:
+    ACTIVE = ["WR", "RB", "TE", "QB"]
+    Hh = run(cur, "buffered")
+    Hh["act"] = Hh.y.isin(["r1", "r23"]).astype(int)
+    Hh["src"] = "held out 2014-2023"
+    Z = pd.read_csv(os.path.join(OUT, "frozen_holdout_2024.csv"))
+    te = F[F.season == HOLDOUT][["player_id", "position_group", "y"]]
+    Z = Z.merge(te, on=["player_id", "position_group"])
+    Z["act"] = Z.y.isin(["r1", "r23"]).astype(int)
+    Z["src"] = "frozen holdout 2024"
+    nm = F.drop_duplicates("player_id").set_index("player_id").player_name
+    A = pd.concat([Hh[["player_id", "season", "position_group", "p_r13", "act", "src", "y"]],
+                   Z[["player_id", "season", "position_group", "p_r13", "act", "src", "y"]]])
+    A["band"] = pd.cut(A.p_r13, [0.25, 0.5, 1.01], labels=["25-50%", "50%+"], right=False)
+    A["grp"] = np.where(A.position_group == "QB", "QB", "WR/RB/TE")
+    print("\n== top-end check: P(Rounds 1-3 in D), every past player at 25%+ (held out and the frozen holdout)")
+    t = A.dropna(subset=["band"]).groupby(["grp", "band"], observed=True).agg(n=("act", "size"), went=("act", "sum"), mean_p=("p_r13", "mean"))
+    t["rate"] = (t.went / t.n).round(3)
+    print("   " + t.round(3).to_string().replace("\n", "\n   "))
+    print("   every player at 50%+:")
+    for r in A[A.band == "50%+"].sort_values("p_r13", ascending=False).itertuples():
+        print(f"     {r.season} {r.position_group} {nm.get(r.player_id, r.player_id)}: {r.p_r13:.0%} -> {r.y} ({r.src})")

@@ -391,11 +391,18 @@ If a position fails, the board leaves it out and says why, rather than showing a
   Dec 21 from the odds scale alone, before the 2028 board was built (section 8).
 - **What the page says (Fable review 10e):**
   - **The number:** his chance of going in Rounds 1–3 of the 2028 draft. Not a hit chance, and not a talent ranking.
-  - **How good it is:** even the top names sit near 30%, so about two in three of them won't go that high that
-    year.
+  - **How good it is, from the tested rates** (Fable review 10e-2; out/top_end.txt, every past player held out
+    2014–2023 plus the frozen 2024 holdout):
+    - WR / RB / TE at 50%+: 21 of 30 went in Rounds 1–3 (70%, against 64% predicted);
+    - WR / RB / TE at 25–50%: 33 of 85 (39%, against 33% predicted);
+    - QB at 50%+: 2 of 4 (predicted 71%);
+    - QB at 25–50%: 4 of 19 (21%, against 35% predicted).
+    The page states the watch tier's tested rate by position group, not a single figure. QB's top end runs high on
+    few players, and the page says so.
   - **"Drafted in 2027"** is shown beside it, so juniors expected to leave early don't look weak.
   - **The receiver caveat:** it has under-counted early receivers in each of the last five drafts.
-  - **Class strength:** "too early to tell".
+  - **Class strength:** "too early to tell". **No position totals** (expected Round 1–3 picks by position) appear on
+    the page: they're a class-strength read, and that test failed (Fable review 10e-2).
   - **The data stamp:** the date of the last game included.
 - **The page shows the frozen model** (out/frozen_model.json), never a refit with 2024 added, because the forward test
   grades that model.

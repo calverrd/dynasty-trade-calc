@@ -1094,3 +1094,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   class year consistent across readings (one with no recruit row, Kari Ashley, roster and first usage agree on a
   2027-eligible junior). Holdout report, no decision: frozen beats production only and stars only at every position
   (WR 0.1611 vs 0.1961 / 0.2309).
+- Dec 21 (Fable 10e-2): top-end check (out/top_end.txt): WR/RB/TE 50%+ 21 of 30 went (64% predicted), 25–50% 33 of 85 (33% predicted); QB 50%+ 2 of 4 (71%), 25–50% 4 of 19 (35%). Page wording uses those rates; no position totals on the page. out/board_2028_top50.csv for review.
