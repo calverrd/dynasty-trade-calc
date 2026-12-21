@@ -382,10 +382,18 @@ If a position fails, the board leaves it out and says why, rather than showing a
 
 ## 7. Display (only after section 6)
 
-- A "2028 watch list" section on the prospects page, apart from the 2027 board. It sorts by P(2028 hit) and shows:
-  - the slot buckets and P(hit), with ranges;
-  - school, class and recruit stars;
-  - a transfer flag.
+- A "2028 watch list" section on the prospects page, apart from the 2027 board (built Dec 21, prospects.html; data
+  data/prospects-2028.json from `lab.py --export-page`). It sorts by the chance of going in Rounds 1–3 of the 2028
+  draft and shows:
+  - that chance and the chance of being drafted in 2027;
+  - school, year in college and recruit stars;
+  - the tier.
+  Draft odds only. P(hit) is added after January's Years 1–3 labels, as a derived number. WR / RB / TE only: QB stays
+  off until after the April forward test (Fable review 10f).
+- **The look-back** (Fable 10f): each past draft's top 12 WR / RB / TE two seasons out, with what happened:
+  - 2016–2025 are the lab's held-out odds, labelled "replayed";
+  - 2026 is the frozen holdout;
+  - 2027 is the frozen forward board, with results after April.
 - The class read sits at the top if it passed; otherwise the "too early to tell" line goes there.
 - Coarse tiers only (watch / maybe / longshot), on P(Rounds 1–3 in 2028): 25%+ / 10–25% / under 10%. They were set
   Dec 21 from the odds scale alone, before the 2028 board was built (section 8).

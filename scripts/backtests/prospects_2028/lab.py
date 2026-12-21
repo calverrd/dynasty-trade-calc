@@ -542,3 +542,63 @@ if "--top-end" in sys.argv:
     print("   every player at 50%+:")
     for r in A[A.band == "50%+"].sort_values("p_r13", ascending=False).itertuples():
         print(f"     {r.season} {r.position_group} {nm.get(r.player_id, r.player_id)}: {r.p_r13:.0%} -> {r.y} ({r.src})")
+
+# --- the page's data file (--export-page): data/prospects-2028.json for prospects.html's 2028 watch list and
+# look-back (Fable reviews 10e-10f). WR / RB / TE only: QB stays off the page until after the April forward test.
+# Board odds come from the frozen board file; look-back years 2014-2023 are the lab's held-out (replayed) odds, 2024 the
+# frozen holdout, 2025 the frozen forward board (results after the April 2027 draft).
+if "--export-page" in sys.argv:
+    import json, datetime
+    M = json.load(open(os.path.join(OUT, "frozen_model.json")))
+    Bd = pd.read_csv(os.path.join(OUT, "board_2028_draft.csv"))
+    Bd = Bd[Bd.position_group.isin(["WR", "RB", "TE"]) & Bd.tier.isin(["watch", "maybe"])]
+    sched = pd.read_csv(os.path.join(CACHE.replace("p28cache", "cfbcache"), "cfb_schedule_2026.csv"), low_memory=False)
+    last = (pd.to_datetime(sched[sched.status == "STATUS_FINAL"].game_date, utc=True).max()
+            .tz_convert("America/Chicago").date().isoformat())   # the last final game's local date
+    i = lambda v: None if pd.isna(v) else int(v)
+    board = [dict(n=r.player_name, pos=r.position_group, team=r.pos_team, cls=i(r.true_class), stars=i(r.stars),
+                  p27=round(float(r.p_drafted_2027), 3), p28=round(float(r.p_r13_2028), 3), tier=r.tier) for r in Bd.itertuples()]
+    ACTIVE = ["WR", "RB", "TE"]
+    Hh = run(cur, "buffered")
+    nm = F.drop_duplicates("player_id").set_index("player_id")
+    pk = D.dropna(subset=["link"]).sort_values("season").drop_duplicates("link").set_index("link")
+
+    def outcome(pid, Dyr):
+        if pid not in pk.index:
+            return "not drafted"
+        y, rd = int(pk.loc[pid, "season"]), int(pk.loc[pid, "round"])
+        tag = f"Round {rd}" if rd <= 3 else f"Day 3 (Round {rd})"
+        if y == Dyr:
+            return f"{tag}, {y}"
+        if y < Dyr:
+            return f"left a year early: {tag}, {y}"
+        return f"returned to school: {tag}, {y}"
+
+    years = []
+    def add(df, snap, label, pcol, results=True):
+        t = df[(df.season == snap) & df.position_group.isin(["WR", "RB", "TE"])].sort_values(pcol, ascending=False).head(12)
+        rows = []
+        for r in t.itertuples():
+            o = outcome(r.player_id, snap + 2) if results else "results after the April 2027 draft"
+            rows.append(dict(n=nm.player_name.get(r.player_id, ""), pos=r.position_group, team=nm.pos_team.get(r.player_id, ""),
+                             p=round(float(getattr(r, pcol)), 3), out=o, hit13=results and o.startswith("Round") and int(o.split()[1].rstrip(",")) <= 3))
+        years.append(dict(draft=snap + 2, label=label, rows=rows,
+                          top12_r13=sum(1 for x in rows if x["hit13"]) if results else None))
+    for snap in SNAP:
+        add(Hh, snap, "replayed (held out)", "p_r13")
+    Zh = pd.read_csv(os.path.join(OUT, "frozen_holdout_2024.csv"))
+    add(Zh, HOLDOUT, "frozen holdout (the clean test)", "p_r13")
+    Zf = pd.read_csv(os.path.join(OUT, "frozen_forward_2025.csv"))
+    add(Zf, HOLDOUT + 1, "frozen forward test", "p_r13", results=False)
+    doc = dict(built=datetime.date.today().isoformat(), model_commit=M["built_on_commit"], data_through=last,
+               draft=2028, positions=["WR", "RB", "TE"],
+               tiers=dict(watch=0.25, maybe=0.10),
+               tested=dict(top=dict(band="50%+", n=30, went=21, predicted=0.64), mid=dict(band="25-50%", n=85, went=33, predicted=0.33),
+                           source="every past WR / RB / TE at that level, held out 2014-2023 plus the frozen 2024 holdout"),
+               board=board, lookback=years[::-1])
+    out = os.path.join(ROOT, "data", "prospects-2028.json")
+    json.dump(doc, open(out, "w"), indent=0, ensure_ascii=False)
+    print(f"\n== page data: {out}: board {len(board)} (watch {sum(b['tier'] == 'watch' for b in board)}), look-back {len(years)} years; "
+          f"data through {last}")
+    for y in years:
+        print(f"   {y['draft']} {y['label']}: top 12 Round 1-3 {y['top12_r13']}")

@@ -217,5 +217,8 @@ order.
   in the 2027 draft counts as confirmation. The look is scored first in 2028. Nothing changes in 2027.
 - 2028 housekeeping: `nofile` is zero for every row from 2014 on (a dead input), so it's dropped in 2028; it stays in
   the frozen model.
+- **2028 look, filed Dec 21 (Fable review 10f): a pass-attempt floor for QB's YPA,** with QB judged on its own. The
+  board's second name, Tristan Ti'a, read 61% on 13.6 yards per attempt from **35 attempts in 6 games** (2026 box
+  scores, checked Dec 21); the build has a games floor but no attempts floor. QB stays off the page in 2027.
 - Look 6: do class hit totals vary more than chance once slots are known? Run first; it decides what goes beside
   the count test, not whether it runs (1).

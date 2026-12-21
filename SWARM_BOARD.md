@@ -1095,3 +1095,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   2027-eligible junior). Holdout report, no decision: frozen beats production only and stars only at every position
   (WR 0.1611 vs 0.1961 / 0.2309).
 - Dec 21 (Fable 10e-2): top-end check (out/top_end.txt): WR/RB/TE 50%+ 21 of 30 went (64% predicted), 25–50% 33 of 85 (33% predicted); QB 50%+ 2 of 4 (71%), 25–50% 4 of 19 (35%). Page wording uses those rates; no position totals on the page. out/board_2028_top50.csv for review.
+- Dec 21 (Fable review 10f): QB off the page (Ti'a: 35 attempts in 6 games; attempts floor filed for 2028). lab.py
+  --export-page writes data/prospects-2028.json (64 WR / RB / TE in watch / maybe, look-back 2016–2027). main branch
+  p2028-page (local 6ead992, not pushed): prospects.html 2028 watch list + look-back, check_watch_2028.mjs (29 checks),
+  site-checks step, NOTES Prospects reopened.
