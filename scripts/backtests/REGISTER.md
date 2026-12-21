@@ -118,6 +118,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - B: classes 1999-2010 added to the pick curve (1).
 - C: forward search over every unused column, selection inside each fold, scored as one procedure (1).
 - D: late-August rookie rankings against the pick, classes 2020-2023 (1).
+- **One model for all four positions (scripts/backtests/prospect_unified/PLAN.md; owner, Dec 21, filed before scoring; k = 2):** U, the
+  unified fit (1); M, its log-odds averaged with the current models' (1). Partly overlaps the filed early-declare and pooled pick-slope looks.
 - **Results, Dec 21 (out/lab.txt, out/lab_ef.txt): none of A-F passes.** Pooled log loss against the incumbent, Years 1-3 label: A +0.0014
   (worse; -0.0012 on the unseen 2004-2010 classes), B -0.0010 [-0.0048, +0.0026], C +0.0038, D +0.0034 (three classes; the 2020
   archive has no August rookie list), E -0.0038 on 1999-2010 with a range through 0, F1 -0.0003. **Stopped:** scouting grades against the
