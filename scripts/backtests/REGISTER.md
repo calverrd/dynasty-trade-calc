@@ -100,12 +100,15 @@ lower bounds.
 
 
 ## 2028 prospect watch list (owner, Dec 21; its own dataset, cap 8 for 2027; k = looks)
-Plan: scripts/backtests/prospects_2028/PLAN.md, revision 1 after Fable's review 8 (filed before any run). It
+Plan: scripts/backtests/prospects_2028/PLAN.md, revision 2 after Fable's reviews 8 and 8b (filed before any run). It
 replaces the "underclassman pre-draft odds" note above. The baselines (base rate, production only, stars only)
-aren't looks.
-- Look 1: recruit log national rank + no-file / unrated flags, draft-slot model (1).
+aren't looks. Looks 1–3 pass on player-clean held-out log loss (the wider bootstrap range clears zero; walk-forward
+may not go the other way), added in order.
+- Look 1: recruit log national rank (from grade) + no-file / unrated flags, draft-slot model (1).
 - Look 2: team talent percentile, draft-slot model (1).
 - Look 3: NIL / portal term for 2021+ snapshots, draft-slot model; COVID handled by rule (1).
 - Look 4: direct hit model from college inputs, the challenger to slot-based hit odds (1). Scored after
-  jan_ideas_lab test 5, as is the stars-only hit baseline.
-- Look 5: WR cohort breakout count as a class-level input to the class test (1).
+  jan_ideas_lab test 5, as is the stars-only hit baseline. It also needs a free slot on the prospect hit-label cap
+  (full with jan_ideas_lab's eight), so it runs in 2027 only if 8a or 8b doesn't run.
+- Look 5: WR cohort breakout count, reported beside the WR class test (1).
+- Look 6: do class hit totals vary more than chance once slots are known? Run first (1).

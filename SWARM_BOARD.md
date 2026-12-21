@@ -992,3 +992,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Follow-up (reviewer notes): main local 0123b4a (pooled rows tagged only where they differ from raw; check G for a
   hit-only pool; "about" counts; site-checks step; check_pick_pooled 21 checks, 5 fail on c2e9e81). swarm:
   JANUARY_PROCESS.md §11.
+
+## Dec 21: Fable's review 8b
+- swarm: scripts/backtests/prospects_2028/PLAN.md revision 2 (class test 2015–2025 with a family-wise cut, one
+  deciding target; player-clean held-out bar; eligibility at D; WR bucket rates by early declare; season bootstrap;
+  97.5% veto; look pass rules; recruit year window; Look 6 first), REGISTER.md (6 of 8);
+  scripts/college/parquet_to_csv.py (whole-number ids, zero-row fail, non-empty counts, csv.gz; self-test injects an
+  empty season and a gap id); data/college/*.csv removed (rewritten as .csv.gz on the next run); NUMBERS N157 path.
+  No scored run.
+- main (local 0205e07, not pushed): check_pick_pooled reworked (52 checks; 23 fail on c2e9e81, 6 on 2d489db); page
+  uses audit rows only when aligned; "about" only past 100.

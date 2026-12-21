@@ -3,7 +3,7 @@ name: College csv (recruits, team talent)
 # Converts the parquet-only sportsdataverse college files to csv under data/college/, for the 2028 prospect lab
 # (scripts/backtests/prospects_2028/PLAN.md section 3a) and jan_ideas_lab test 5. This workspace has no parquet
 # reader. Runs on a push to swarm/dec-updates that touches this file or the converter, because workflow_dispatch and
-# schedule only run from the default branch, and main is paused (Fable review 8). Writes only data/college/ and
+# schedule only run from the default branch, and main is paused (Fable review 8). Writes only data/college/*.csv.gz and
 # commits it back to swarm/dec-updates; pushes made with GITHUB_TOKEN don't start workflows, so it doesn't loop.
 # Nothing live reads data/college/.
 on:

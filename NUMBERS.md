@@ -477,4 +477,4 @@ Feeds the 2028 prospect lab (scripts/backtests/prospects_2028/PLAN.md) and jan_i
 
 | ID | Number | Value | What it does | Source on record |
 |---|---|---|---|---|
-| N157 | Seasons converted (`KINDS`) | recruit classes 2008–2026; team talent 2004–2026 | Which parquet files become `data/college/*.csv` | Data limit: the first files on the sportsdataverse release (recruits checked Dec 21 2026 by shell probe and Fable's review 8; team talent from data/predraft_discover.txt). 2026 is the latest season. |
+| N157 | Seasons converted (`KINDS`) | recruit classes 2008–2026; team talent 2004–2026 | Which parquet files become `data/college/*.csv.gz` | Data limit: the first files on the sportsdataverse release (recruits checked Dec 21 2026 by shell probe and Fable's review 8; team talent from data/predraft_discover.txt). 2026 is the latest season. |
