@@ -1049,3 +1049,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   fit), p04_years13/PLAN.md, CLAUDE.md go-checklist, prospects_2028/PLAN.md and checks.py (ESPN → roster team
   crosswalk, 95.0% team matches; only team matches feed the oldest rule; birth-date referee; too young in the window
   back to 4).
+- Dec 21 (Fable's follow-up): REGISTER (the eighth prospect slot goes to the QB pooled pick slope if 8a's trigger
+  doesn't fire), JANUARY_PROCESS §2 table (TE variants and RB swap wait for 2028), prospects_2028 PLAN + checks.py
+  (roster overrides a recruit row only when 2+ years older; the 15 too-old roster readings by gap; top-30 hand read
+  before any page).

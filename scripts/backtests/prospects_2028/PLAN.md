@@ -257,8 +257,20 @@ WR 54, QB 39, RB 18, TE 12; Rounds 2–3 WR 115, RB 57, TE 55, QB 25 (Fable's co
         had erred old about twice as often.
       - The run prints how often the roster reading is 2+ years older than both other readings, and what the birth
         date says about those (a check only).
-      - Dec 21: 42 of 987 team-matched picks, and the birth date calls the roster wrong for 15 of them. So roster
-        class labels themselves err old about 1.5% of the time. A question for Fable.
+      - Dec 21: 42 of 987 team-matched picks, and the birth date calls 15 of them too old. Roster labels can run
+        early, so "each reading can only run late" was too strong (Fable 9b-2).
+      - **The rule (Fable 9b-2):**
+        - **With a recruit row:** the oldest of recruit class and first usage season. The roster overrides only when
+          it's 2+ years older, the JUCO signal. A one-year gap is almost never real: in the prep-year cases the roster
+          reads young too.
+        - **With no recruit row:** the oldest of roster and first usage season, flagged.
+      - **Dec 21 run:** of the 15, 13 have no recruit row and 2 are JUCO cases (Cameron Artis-Payne, John Hightower).
+        Their gaps are 2 years for 12 and 3 years for 3. 11 of the 15 sit within 0.4 years above the 19.6 screen, so
+        most look like older players, not label errors. Birth date stays a check only.
+      - **Under 17.5 at the recruit class:** 2, Jamaal Williams and Parris Campbell, both real.
+      - The rule leaves 4 drafted too young in drafts 2015–2026, each named.
+      - **Page guard:** a 1.5% label error won't move a scored look, but it could put a 2029-eligible freshman on the
+        2028 list. Before anything is shown, the class year of the top 30 names is read by hand.
   - **Junior-college recruit rows are unrated for Look 1.** Where another reading is 2+ years older than the recruit
     class, the grade is on a JUCO scale, not the high-school one (18 drafted players, Dec 21).
 - **The COVID year is a rule too:** players enrolled by 2020 got 2020 free. For seasons from 2020 on, their

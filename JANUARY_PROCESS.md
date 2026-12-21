@@ -42,8 +42,8 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 | Years 1–3 label switch | definition | none; consistency checks, P-04's stop rule | settle the 2024 class |
 | R30 tiers, N85 BUY gate, J20 | definition / descriptive | none; consistency checks | nothing |
 | WR EPA (frozen) | new information | best-two RPS + not worse on the page's label | veto only |
-| TE variants (hasSS, weight, yard share) | new information | 12+ log loss (27 hits: print the drop-one-player result) | veto only |
-| RB ridge vs L2 logistic | same-input swap | 15+ log loss | nothing; **keep the ridge unless the range clears 0** |
+| ~~TE variants~~ | **waits for 2028** (Dec 21 budget order; HaSS and weight are a stopped line, yard share is below the cap) | — | — |
+| ~~RB ridge vs L2 logistic~~ | **waits for 2028** (Dec 21 budget order; when it runs: keep the ridge unless the range clears 0) | — | — |
 | WR garbage-free target shares | new information | MAE + bias gate + squared error | decide, because it is frozen now |
 | ESPN in the WR / TE / QB blend | new information | MAE + bias gate + squared error | decide, only if the pregame-snapshot check passes for 2026 too |
 | Game-day active odds | new information | log loss (A), then squared error and bias (B) | decide, as one of seven first-look seasons |

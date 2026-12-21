@@ -239,7 +239,17 @@ D["hs_first"] = D.link.map(P1.set_index("player_id").first_season)
 # left-censored: the usage files jump from 2004 to 2009, so a first usage season of 2009 may be later in truth and
 # isn't a reading (it made 2011-2012 picks look too young in the first run of this check)
 D.loc[D.hs_first <= 2009, "hs_first"] = np.nan
-D["hs_oldest"] = D[["hs_recruit", "hs_roster", "hs_first"]].min(axis=1)
+# the rule (Fable 9b-2, Dec 21): roster class labels can run early too (some schools list academic standing), so with a
+# recruit row the roster overrides only when it's 2+ years older (the JUCO signal); with no recruit row the roster is
+# used as before, flagged
+base_rc = D[["hs_recruit", "hs_first"]].min(axis=1)
+D["hs_oldest"] = np.where(
+    D.hs_recruit.notna(),
+    np.where(D.hs_roster.notna() & (D.hs_roster <= base_rc - 2), D.hs_roster, base_rc),
+    D[["hs_roster", "hs_first"]].min(axis=1))
+D["hs_rule"] = np.where(D.hs_recruit.notna(),
+                        np.where(D.hs_roster.notna() & (D.hs_roster <= base_rc - 2), "recruit, roster 2+ older (JUCO)", "recruit"),
+                        np.where(D.hs_roster.notna(), "no recruit row: roster (flagged)", "no recruit row: first usage"))
 other = D[["hs_roster", "hs_first"]].min(axis=1)
 D["juco_unrated"] = D.hs_recruit.notna() & (D.hs_recruit - other >= 2)   # a JUCO row: unrated for Look 1
 D["roster_how"] = D.link.map(rc_how)
@@ -249,6 +259,17 @@ older2 = D.hs_roster_any <= D[["hs_recruit", "hs_first"]].min(axis=1) - 2
 bd0 = pd.to_datetime(D.birth_date, errors="coerce")
 age_r = [(pd.Timestamp(int(h), 9, 1) - b).days / 365.25 if pd.notna(h) and pd.notna(b) else np.nan for h, b in zip(D.hs_roster_any, bd0)]
 D["age_roster"] = age_r
+# the roster readings the birth date calls too old, by gap size and recruit row (Fable 9b-2)
+ra = D.age_roster
+bad = D[older2 & both & ra.notna() & (ra > AGE_HI)].copy()
+bad["gap"] = (D[["hs_recruit", "hs_first"]].min(axis=1) - D.hs_roster_any)[bad.index]
+print(f"   roster readings the birth date calls too old: {len(bad)}; by gap: {bad.gap.value_counts().sort_index().to_dict()}; "
+      f"with a recruit row: {bad.hs_recruit.notna().sum()}")
+for r in bad.sort_values("gap").itertuples():
+    print(f"     {r.season} {r.position} {r.pfr_player_name}: roster {int(r.hs_roster_any)}, recruit "
+          f"{'-' if pd.isna(r.hs_recruit) else int(r.hs_recruit)}, first usage {'-' if pd.isna(r.hs_first) else int(r.hs_first)}, "
+          f"age on the roster reading {r.age_roster:.1f}, rule uses {'-' if pd.isna(r.hs_oldest) else int(r.hs_oldest)} ({r.hs_rule})")
+print("   the rule used, drafted picks:", D[D.link.notna()].hs_rule.value_counts().to_dict())
 for h in ("team", "name only"):
     m = both & (D.roster_how == h)
     f = D[m & older2]
@@ -263,6 +284,12 @@ D["age_rc"] = [(pd.Timestamp(int(c), 9, 1) - b).days / 365.25 if pd.notna(c) and
 a = D.age_rc.dropna()
 print(f"   age at Sept 1 of the recruit class: n {len(a)}, median {a.median():.2f}, "
       f"outside {AGE_LO}-{AGE_HI}: {((a < AGE_LO) | (a > AGE_HI)).sum()} ({100 * ((a < AGE_LO) | (a > AGE_HI)).mean():.1f}%)")
+yg = D[D.age_rc < AGE_LO]
+print(f"   under {AGE_LO} at the recruit class (truly young or a wrong row?): {len(yg)}; recruit class agrees with the roster for "
+      f"{(yg.hs_recruit == yg.hs_roster_any).sum()}, roster missing for {yg.hs_roster_any.isna().sum()}")
+for r in yg.itertuples():
+    print(f"     {r.season} {r.position} {r.pfr_player_name}: recruit {int(r.hs_recruit)}, roster "
+          f"{'-' if pd.isna(r.hs_roster_any) else int(r.hs_roster_any)}, age {r.age_rc:.1f}")
 odd = D[(D.age_rc < AGE_LO) | (D.age_rc > AGE_HI)].sort_values("age_rc")
 odd[["season", "round", "pick", "position", "pfr_player_name", "college", "rclass", "rhow", "age_rc"]].round(2).to_csv(
     os.path.join(OUT, "age_screen.csv"), index=False)
@@ -276,9 +303,9 @@ for y in (2017, 2018, 2019):
     t = R[R.season == y].sort_values("grade", ascending=False).head(10)
     print(f"   {y} top 10 by grade: " + "; ".join(f"{n} {gr:.4f} ({st:.0f}*)" for n, gr, st in zip(t.player_name, t.grade, t.stars)))
 
-stamp("5. drafted-too-young check, on the oldest of three readings: drafted in D with D - HS class < 3 (each named)")
+stamp("5. drafted-too-young check, on the rule (Fable 9b-2): drafted in D with D - HS class < 3 (each named)")
 fmt = lambda v: "-" if pd.isna(v) else str(int(v))
-for lab, col in (("recruit class alone", "hs_recruit"), ("oldest of three", "hs_oldest")):
+for lab, col in (("recruit class alone", "hs_recruit"), ("the rule (recruit; roster only if 2+ older)", "hs_oldest")):
     n = (D[col].notna() & (D.season - D[col] < 3)).sum()
     print(f"   {lab}: {n}")
 young = D[D.hs_oldest.notna() & (D.season - D.hs_oldest < 3)]

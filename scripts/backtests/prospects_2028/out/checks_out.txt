@@ -88,10 +88,30 @@ season
 == 3. recruit join (recruit classes 2008-2026, 67,296 recruits after the earliest-class rule; 5,294 rows were duplicate ids)
    recruit-row coverage of matched drafted skill players, by draft: {2011: 22.1, 2012: 60.0, 2013: 93.6, 2014: 91.9, 2015: 93.6, 2016: 97.3, 2017: 91.0, 2018: 88.8, 2019: 87.5, 2020: 94.8, 2021: 91.7, 2022: 88.3, 2023: 89.9, 2024: 90.9, 2025: 88.2, 2026: 88.8}
    how matched: [('team', 1025), ('none', 187), ('', 33), ('fallback', 27), ('fallback, several', 1)]
+   roster readings the birth date calls too old: 15; by gap: {2.0: 12, 3.0: 3}; with a recruit row: 2
+     2014 QB David Fales: roster 2010, recruit -, first usage 2012, age on the roster reading 19.9, rule uses 2010 (no recruit row: roster (flagged))
+     2015 WR DeAndre Smelter: roster 2011, recruit -, first usage 2013, age on the roster reading 19.7, rule uses 2011 (no recruit row: roster (flagged))
+     2015 RB Cameron Artis-Payne: roster 2011, recruit 2013, first usage 2013, age on the roster reading 21.2, rule uses 2011 (recruit, roster 2+ older (JUCO))
+     2015 TE A.J. Derby: roster 2011, recruit -, first usage 2013, age on the roster reading 19.9, rule uses 2011 (no recruit row: roster (flagged))
+     2017 WR Dede Westbrook: roster 2013, recruit -, first usage 2015, age on the roster reading 19.8, rule uses 2013 (no recruit row: roster (flagged))
+     2016 QB Carson Wentz: roster 2012, recruit -, first usage 2014, age on the roster reading 19.7, rule uses 2012 (no recruit row: roster (flagged))
+     2018 WR Javon Wims: roster 2014, recruit -, first usage 2016, age on the roster reading 20.0, rule uses 2014 (no recruit row: roster (flagged))
+     2020 WR John Hightower: roster 2016, recruit 2018, first usage 2018, age on the roster reading 20.3, rule uses 2016 (recruit, roster 2+ older (JUCO))
+     2026 WR Bryce Lance: roster 2022, recruit -, first usage 2024, age on the roster reading 20.0, rule uses 2022 (no recruit row: roster (flagged))
+     2022 RB Rachaad White: roster 2018, recruit -, first usage 2020, age on the roster reading 19.6, rule uses 2018 (no recruit row: roster (flagged))
+     2023 TE Tucker Kraft: roster 2020, recruit -, first usage 2022, age on the roster reading 19.8, rule uses 2020 (no recruit row: roster (flagged))
+     2024 WR Ryan Flournoy: roster 2020, recruit -, first usage 2022, age on the roster reading 20.8, rule uses 2020 (no recruit row: roster (flagged))
+     2015 WR Kaelin Clay: roster 2011, recruit -, first usage 2014, age on the roster reading 19.7, rule uses 2011 (no recruit row: roster (flagged))
+     2019 RB Cullen Gillaspia: roster 2015, recruit -, first usage 2018, age on the roster reading 20.3, rule uses 2015 (no recruit row: roster (flagged))
+     2025 TE Caleb Lohner: roster 2021, recruit -, first usage 2024, age on the roster reading 19.9, rule uses 2021 (no recruit row: roster (flagged))
+   the rule used, drafted picks: {'recruit': 1035, 'no recruit row: first usage': 106, 'no recruit row: roster (flagged)': 81, 'recruit, roster 2+ older (JUCO)': 18}
    roster reading 2+ years older than both other readings, team matches: 42 of 987; birth date says the roster is right for 27, wrong for 15, no birth date 0 (a check only, never the rule)
    roster reading 2+ years older than both other readings, name only matches: 2 of 2; birth date says the roster is right for 1, wrong for 1, no birth date 0 (a check only, never the rule)
    readings present among matched picks: recruit 1053, roster 988, first usage 1045; recruit rows treated as JUCO (unrated): 18
    age at Sept 1 of the recruit class: n 1047, median 18.70, outside 17.5-19.6: 78 (7.4%)
+   under 17.5 at the recruit class (truly young or a wrong row?): 2; recruit class agrees with the roster for 1, roster missing for 0
+     2017 RB Jamaal Williams: recruit 2012, roster 2012, age 17.4
+     2019 WR Parris Campbell: recruit 2014, roster 2015, age 17.1
    the 78 rows to read: out/age_screen.csv
 
 == 4. recruit rank from grade: distinct grades and the largest tie per class
@@ -120,9 +140,9 @@ season
    2018 top 10 by grade: Trevor Lawrence 100.3222 (5*); Justin Fields 100.3199 (5*); Xavier Thomas 99.5797 (5*); Micah Parsons 99.5328 (5*); Justin Shorter 99.3611 (5*); Jamaree Salyer 99.3143 (5*); Patrick Surtain II 99.1950 (5*); Nicholas Petit-Frere 99.0657 (5*); Zamir White 99.0568 (5*); KJ Henry 98.9429 (5*)
    2019 top 10 by grade: Nolan Smith 99.9755 (5*); Derek Stingley Jr. 99.8105 (5*); Kayvon Thibodeaux 99.5997 (5*); DeMarvin Leal 99.2218 (5*); Evan Neal 99.2062 (5*); Darnell Wright 99.0879 (5*); Zacch Pickens 99.0144 (5*); Zach Harrison 98.9385 (5*); Daxton Hill 98.8917 (5*); Garrett Wilson 98.7400 (5*)
 
-== 5. drafted-too-young check, on the oldest of three readings: drafted in D with D - HS class < 3 (each named)
+== 5. drafted-too-young check, on the rule (Fable 9b-2): drafted in D with D - HS class < 3 (each named)
    recruit class alone: 25
-   oldest of three: 20
+   the rule (recruit; roster only if 2+ older): 20
    of these, in the draft-slot model's window (drafts 2015-2026): 4
    2011 R3 TE Rob Housler (Florida Atlantic): recruit -, roster -, first usage 2010
    2011 R3 RB Alex Green (Hawaii): recruit 2009, roster -, first usage -

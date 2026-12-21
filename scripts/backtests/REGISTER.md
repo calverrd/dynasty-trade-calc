@@ -31,10 +31,11 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 5. recruiting rating, pooled 17%;
 6. career starts 15%;
 7. shared backfield 14%;
-8. pick vs rank (8a), about 5% overall (15% if its trigger fires). Its slot goes unused if the trigger doesn't
-   fire.
+8. pick vs rank (8a), about 5% overall (15% if its trigger fires).
+   - **If 8a's trigger doesn't fire, the slot goes to the pooled pick slope at QB** (12%), named now so it isn't
+     chosen after seeing results (Fable, Dec 21). TE's pooled slope waits: TE has only 27 hits.
 - **Wait for 2028:**
-  - the pooled pick slope pair (12% each; k = 2, so it doesn't fit in one slot);
+  - the pooled pick slope at TE (12%), and at QB too if 8a takes the slot;
   - TE yard share capped at 22% (8%);
   - TE yard share uncapped (5%);
   - RB direct logistic against the ridge (5%);
