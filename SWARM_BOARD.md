@@ -1099,3 +1099,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   --export-page writes data/prospects-2028.json (64 WR / RB / TE in watch / maybe, look-back 2016–2027). main branch
   p2028-page (local 6ead992, not pushed): prospects.html 2028 watch list + look-back, check_watch_2028.mjs (29 checks),
   site-checks step, NOTES Prospects reopened.
+- Dec 21 (afternoon and evening catch-up; full results in REGISTER.md): scripts/backtests/kdst_new/ (kicker, D/ST and schedule-edge looks; nothing goes
+  forward), scripts/backtests/waiver_report/ (waiver order: Spearman 0.460 → 0.486, scored 2016–2025, pool A; "expect next" average miss 3.774 → 3.694 risers,
+  3.694 → 3.598 fallers; both frozen in FREEZE.md for January), JANUARY_PROCESS.md, NUMBERS.md (N39, R61), REGISTER.md, CLAUDE.md rules 8–10.
+  main branch `ready` (local, not pushed): build_lines.py, build_proj.py, weather-shadow.yml, test_build_lines.py (betting lines, Gemini confirmed
+  b2253cf); write_column.py, report.html, test_odds_line.py, site-checks.yml, N159 (starter odds late in the season, waiting on Gemini);
+  odds_horizon_check.py, odds-check.yml (a free check run by hand).
