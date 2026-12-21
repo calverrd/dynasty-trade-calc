@@ -233,3 +233,16 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 - **Why it may last:** NIL money and the transfer portal keep good receivers in school longer, not only the COVID year;
   and "3 or fewer college seasons" depends on how a 2020 season is counted. Check how build.py counts it.
 
+
+## 11. Pick-odds table (Fable's review 8, Dec 21)
+- **The build writes which rows it pooled, and its counts.** `scripts/build_pick_odds.py` pools Hit and Starter-or-better
+  separately. Today the page infers pooling by comparing each shown row with its raw audit group (main 0123b4a,
+  check_pick_pooled G). The rebuild adds, for each row:
+  - the pooled group for each measure;
+  - the raw hit and starter counts, not only rounded percents.
+  The page then reads them directly, and a hit-only pool gets its own tag. It's a data rebuild, so it waits for
+  January.
+- No odds change from this. It's display and audit fields only.
+- **The 2028 prospect lab (scripts/backtests/prospects_2028/PLAN.md, revision 1):** Fable reads the plan before any
+  scored run. Looks 1–3 and 5 can run before January; Look 4 and the stars-only hit baseline wait for jan_ideas_lab
+  test 5.

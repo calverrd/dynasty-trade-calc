@@ -989,3 +989,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   No run, no metrics.
 - main (local 9627c77, not pushed): index.html renderPickOddsGraph (pooled rows tagged), tests/site/check_pick_pooled.mjs
   (16 checks; 6 fail on c2e9e81), NOTES Audit status (Value chart reopened).
+- Follow-up (reviewer notes): main local 0123b4a (pooled rows tagged only where they differ from raw; check G for a
+  hit-only pool; "about" counts; site-checks step; check_pick_pooled 21 checks, 5 fail on c2e9e81). swarm:
+  JANUARY_PROCESS.md §11.
