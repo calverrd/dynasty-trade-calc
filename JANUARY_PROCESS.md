@@ -246,3 +246,6 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 - **The 2028 prospect lab (scripts/backtests/prospects_2028/PLAN.md, revision 1):** Fable reads the plan before any
   scored run. Looks 1–3 and 5 can run before January; Look 4 and the stars-only hit baseline wait for jan_ideas_lab
   test 5.
+- **Kicker "where drives stall" lab (owner, Dec 21):** scripts/backtests/k_drive_stall/PLAN.md, shadow. 3 looks:
+  fourth-down rate, red-zone stall, component model. The bar is within-week pair order, with bias-matched MAE and raw
+  bias as guards. Scored 2002–2025, with 2026 as the holdout after Week 18. Fable reads the plan before the run.

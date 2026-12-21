@@ -1002,3 +1002,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   No scored run.
 - main (local 0205e07, not pushed): check_pick_pooled reworked (52 checks; 23 fail on c2e9e81, 6 on 2d489db); page
   uses audit rows only when aligned; "about" only past 100.
+- swarm: scripts/backtests/k_drive_stall/PLAN.md (new; kicker lab, January, shadow; no run), REGISTER.md (weekly: 3
+  looks), JANUARY_PROCESS.md §11 line.

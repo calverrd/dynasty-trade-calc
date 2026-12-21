@@ -58,6 +58,13 @@ lower bounds.
   - te_own_fit_lab's variants (none passed).
 - active_odds_lab: Stage A a, b (c dropped before any run); Stage B projection × P(active).
 
+- **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
+  new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
+  - Block A, fourth-down go rate in field goal range (1);
+  - Block B, red-zone stall share, offense and opponent defense (1);
+  - Block D, component model (attempts by band × make rates) (1).
+  - Block C (spread, total, pace) is not run: Fable's Dec 9–10 kicker check already stopped it.
+
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
   age curve for every player, so a rookie the model rates far above or below his price gets the average multiplier). Graded
