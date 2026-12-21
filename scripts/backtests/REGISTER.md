@@ -59,6 +59,9 @@ lower bounds.
 - active_odds_lab: Stage A a, b (c dropped before any run); Stage B projection × P(active).
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
+- Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
+  age curve for every player, so a rookie the model rates far above or below his price gets the average multiplier). Graded
+  on the 2-year value change, leaving one season out, against the age curve alone (1).
 - Hold: value level added to the 2-year curve (1); a pieces term, 2-for-1 and up (1); league fit vs the default
   curve (1); a replication on a second market's history (1).
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
