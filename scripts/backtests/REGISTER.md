@@ -173,10 +173,14 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - **Dec 21, filed before scoring (scripts/backtests/kdst_new/PLAN.md; scored in 2026; k = 3):** kicker averaged with Sleeper (1); D/ST averaged with Sleeper (1); D/ST built from parts (1).
   **Scored Dec 21 (out/lab.txt):** the parts model passes, small (pairs right 60.1% -> 60.4%, +0.27 [+0.04, +0.50], 18 of 24 seasons). Neither average passes.
 - **Dec 21, filed before scoring (kdst_new/PLAN2.md):** the kicker lab's A, B and D run early (its 3 looks, scored in 2026).
+  **Scored Dec 21 (out/kick_lab.txt): none passes.** A (go rate) +0.06 pairs, 3 of 24 seasons: earlier folds find no true spread between teams, so it does nothing before 2021; on 2022-25 alone
+  +0.36 [+0.11, +0.63], report only (a form built on that would be a new look). B +0.05 [-0.11, +0.21]. D -0.05 [-0.33, +0.21]. 2026 wasn't touched.
 
 ## Schedule edge, offense (its own dataset; section started Dec 21 2026)
 - Earlier (Dec 9-10): 17 ratings, the betting line, home, cross-position blends.
 - **Dec 21, filed before scoring (kdst_new/PLAN2.md; k = 3):** an estimated line for weeks with none posted (1); the spread (1); weights fit on every season from 1999 (1).
+  **Scored Dec 21 (out/edge_lab.txt):** the spread passes, barely (0.120 -> 0.125, +0.0052 [+0.0000, +0.0101], 17 of 24). The estimated line doesn't (+0.0057 [-0.0002, +0.0121], 13 of 24; better at QB and RB, worse at
+  WR); more seasons doesn't (+0.0007). Ceiling: the real closing line for weeks 1-3 ahead, 0.085 -> 0.133.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one

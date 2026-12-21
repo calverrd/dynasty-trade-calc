@@ -1,0 +1,16 @@
+rows 12192 kicker team-weeks 1999-2025 | live number rebuilt, largest gap 0.005 | rows with no play-by-play 0
+
+Scored 2002-2025, 10891 rows; incumbent = the live form refit on earlier seasons. W, first / middle / last fold (go rate, stall off, stall def, under 40, 40-49, 50+): [[inf, 1006.0, inf, 31.0, inf, inf], [inf, 588.0, 1253.0, 58.0, 313.0, 68.0], [195.0, 429.0, 2617.0, 77.0, 102.0, 82.0]]
+A fourth-down go rate: pairs right 56.63% -> 56.69% (+0.06 [96.7% +0.02, +0.11]), better in 3 of 24 (0/16 to 2017, 3/8 since) | miss 3.4789 -> 3.4780, squared 18.866 -> 18.856 | bias +0.056 -> +0.056 | top 5 8.49 -> 8.52, top 10 8.30 -> 8.32  no
+B red-zone stalls: pairs right 56.63% -> 56.68% (+0.05 [96.7% -0.11, +0.21]), better in 13 of 24 (8/16 to 2017, 5/8 since) | miss 3.4789 -> 3.4782, squared 18.866 -> 18.864 | bias +0.056 -> +0.056 | top 5 8.49 -> 8.48, top 10 8.30 -> 8.32  no
+D attempts x make rate: pairs right 56.63% -> 56.58% (-0.05 [96.7% -0.33, +0.21]), better in 10 of 24 (7/16 to 2017, 3/8 since) | miss 3.4789 -> 3.4792, squared 18.866 -> 18.836 | bias +0.056 -> -0.060 | top 5 8.49 -> 8.42, top 10 8.30 -> 8.32  no
+  (report)
+  live weights vs refit: pairs right 56.63% -> 56.63% (-0.00 [96.7% -0.28, +0.28]), better in 11 of 24 (5/16 to 2017, 6/8 since) | miss 3.4789 -> 3.4809, squared 18.866 -> 18.871 | bias +0.056 -> -0.006 | top 5 8.49 -> 8.52, top 10 8.30 -> 8.26  no
+  A, 2022-25 only: pairs right 55.16% -> 55.52% (+0.36 [96.7% +0.11, +0.63]), better in 3 of 4 (0/0 to 2017, 3/4 since) | miss 3.7467 -> 3.7418, squared 21.719 -> 21.667 | bias +0.220 -> +0.217 | top 5 8.75 -> 8.91, top 10 8.50 -> 8.58  no
+  B, 2022-25 only: pairs right 55.16% -> 55.15% (-0.01 [96.7% -0.39, +0.37]), better in 3 of 4 (0/0 to 2017, 3/4 since) | miss 3.7467 -> 3.7484, squared 21.719 -> 21.719 | bias +0.220 -> +0.213 | top 5 8.75 -> 8.71, top 10 8.50 -> 8.56  no
+  D, 2022-25 only: pairs right 55.16% -> 55.13% (-0.03 [96.7% -0.50, +0.46]), better in 2 of 4 (0/0 to 2017, 2/4 since) | miss 3.7467 -> 3.7407, squared 21.719 -> 21.647 | bias +0.220 -> +0.072 | top 5 8.75 -> 8.73, top 10 8.50 -> 8.60  no
+coefficients by season: {'A': [(2002, np.float64(0.0)), (2008, np.float64(0.0)), (2014, np.float64(0.0)), (2020, np.float64(0.0))], 'B': [(2002, np.float64(71.49), np.float64(0.0)), (2008, np.float64(38.06), np.float64(0.0)), (2014, np.float64(13.29), np.float64(14.76)), (2020, np.float64(13.55), np.float64(0.0))]}
+
+real	0m18.913s
+user	0m18.343s
+sys	0m0.327s

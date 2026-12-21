@@ -1,5 +1,7 @@
 # Kicker "where drives stall" lab (January, shadow): plan filed Dec 21 2026, revisions 1 and 2 the same day, before any run
 
+**Run Dec 21 2026, early, at the owner's request (kdst_new/PLAN2.md, kdst_new/out/kick_lab.txt): no block passed.** The 2026 holdout wasn't used. Don't re-run in January.
+
 **Revision 1** follows Fable's review 8c (Dec 21; owner: adopt all of it before any run). Fable measured the inputs
 on 2021–2025 play-by-play, using no kicker points. Changes:
 - **Shrinkage:** W is estimated per input, not set to 20 for all.
