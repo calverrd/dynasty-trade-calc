@@ -52,7 +52,7 @@ The expert consensus (weekly K and D/ST ranks, October 2020 on) is scored beside
 ## Files
 
 `fetch.py`, `rows.py`, `audit_scores.py`, `panel.py`, `ratings.py`, `base.py` (live formulas on past weeks), `explore.py` and `explore_dst.py` (2002-2017), `forms.py` (K2 / D2 and the
-verdict), `mixdata.py` and `mixdev.py` (Sleeper and the experts). After the verdict: `fair.py`, `ahead.py`, `bench.py`. Run order: ../stack_lab/README.md.
+verdict), `mixdata.py` and `mixdev.py` (Sleeper and the experts). After the verdict: `fair.py`, `era.py`, `ahead.py`, `bench.py`. Run order: ../stack_lab/README.md.
 
 ## Verdict on 2004-2025 (written Dec 22, before 2026 was opened; `out/forms_confirm.txt`)
 
@@ -73,9 +73,17 @@ verdict), `mixdata.py` and `mixdev.py` (Sleeper and the experts). After the verd
 - **On even terms (`out/fair.txt`):** the live kicker weights were fit on 2016-2025, so they had seen the answers there. With both formulas refit on earlier seasons only, K2 is ahead by
   +0.47 [+0.19, +0.76] over 2004-2025 (17 of 22) and +0.33 [-0.13, +0.79] over 2018-2025 (6 of 8). The spread alone brings +0.51 of the +0.65 before 2016 but +0.06 of the +0.27
   since; the cold weeks alone +0.06 and +0.12.
+- **The spread by era (`out/era.txt`):** +0.078 points a game per point of spread on 2000-2008 (t 4.4), +0.082 on 2009-2016 (4.2), +0.064 on 2017-2025 (3.3), with the implied total in: since
+  2017 it says more than the implied total does (t 1.9). So the effect is not old football, even though the pair gain since 2018 is small. Own pace is what changed: +0.02 (t 0.3) on 2000-2008,
+  +0.37 (4.7) on 2017-2025. K2 weighs every season alike and gives it 0.19; whether newer seasons should count more is January's look (NUMBERS R67), not a change made after seeing this.
 - **Weeks with no line yet (`out/ahead.txt`):** +0.55, +0.40 and +0.43 at 1, 2 and 3 weeks ahead over 2004-2025; ahead in 2026 at all three.
 - **Against Sleeper and the experts (`out/bench.txt`):** on the same team-weeks, kickers +2.09 pairs on Sleeper [+0.99, +3.19] and +0.39 on the consensus [-0.53, +1.33]; D/ST +0.70 [+0.12, +1.24]
   and +0.42 [-0.24, +1.07]. 2026 so far: level on kickers (both ranges include 0), +2.82 on the consensus for D/ST [+0.84, +4.66], one season.
+
+## The look this reopens
+
+The spread for kickers had been struck off: a Dec 9-10 check on 2016-2025 found no added input better, and the January kicker lab dropped its spread / total / pace block because of it. That check
+set new inputs against weights fit on the same ten seasons. The owner asked on Dec 22 for another look at what is published about good kicker models, which names the spread.
 
 ## Where I'd look hardest for my own error, after the fact
 

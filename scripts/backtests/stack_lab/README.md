@@ -35,7 +35,7 @@ pandas, numpy, scikit-learn, scipy, pyarrow. Every script reads those two and th
     python3 kdst_v2/panel.py; ratings.py; base.py; explore.py; explore_dst.py              # 2002-2017 only
     python3 kdst_v2/forms.py dev; forms.py confirm; forms.py 2026         # the two frozen forms
     python3 kdst_v2/mixdata.py; mixdev.py                                 # Sleeper and the experts, 2018-2021 only
-    python3 kdst_v2/fair.py; ahead.py; bench.py                           # after the verdicts
+    python3 kdst_v2/fair.py; era.py; ahead.py; bench.py                           # after the verdicts
     python3 kdst_v2/forms.py fit                                          # the page's and kdst_log.py's K2_W
 
 **January:** refit with 2026 in, in this order: `fetch.py`, the build steps, then `export_model.py`, `role_export.py`, `se_final.py` and `kdst_v2/forms.py fit` with their last training season

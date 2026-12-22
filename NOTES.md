@@ -969,7 +969,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
       in a league with ST TDs at 0); a second fumble on a play wasn't counted; a returner's safety went to the wrong team. Now, 2021–2026: points allowed the same in 3,166 of 3,166, the
       D/ST score in 97.7% (was 96.2%), kickers in 99.8% (was 94.7%). 2026's file gets it at the next stats run; 2016–2025 wait for January's rebuild (nothing on a page reads those rows).
     - **Kickers: the spread was missing.** With the implied total known it still says a lot (t +6.3 on 2002–2017). The second formula adds it and a cut for outdoor games from Week 13 on.
-      A Dec 10 lab had tried the spread on 2016–2025 alone and seen nothing: the first formula's weights came from those very seasons. Refit fairly, the gain is there since 2018 too, but small.
+      It had been struck off: a Dec 9–10 check on 2016–2025 saw nothing (the first formula's weights came from those very seasons), so January's kicker lab dropped its spread block. The spread's
+      weight is there in every era (t 4.4, 4.2, 3.3 since 2017); the gain in ordering since 2018 is small (+0.14 against the live weights, +0.33 with both refit).
     - **D/ST: nothing beat the live formula.** Adding the spread won on 2004–2017 (+0.31) and failed its test (2018–2025 −0.05, 3 of 8 seasons).
     - **Tried and dropped, both positions** (don't re-run without new data): Sleeper or the experts in the mix (ours already beats both), ratings by stat for D/ST in place of total points (the
       small early-December pass for "D/ST from parts" had the spread in it; with the spread on both sides the parts order teams no better), opponent-adjusted ratings with last season carried in, low / middle / high totals, division, rest, prime time, pace, drives, red zone, fourth-down habits, margin variance, surface, wind of the place, kicker
@@ -981,6 +982,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - **January:** rebuild 2016–2025 stats files (`--rebuild`; every season then counts a game one way, so past games, PPG and Role Forecasts move a little, and past K and D/ST rows get the Dec 22 scoring), rebuild
     finish-ranges.json on v3, refit all three with 2026 in (export_model.py, role_export.py, se_final.py). These replace J17 and R33 on the current season, and J6's weights are
     now only the mix's first step. 2026 Weeks 1–15 have been looked at once for each of the three; Weeks 16–18 not at all.
+  - **This reopened a stop.** On Dec 20 the owner had dropped second looks on weekly data (JANUARY_PROCESS §7); his Dec 22 ask reopened it. New here: Sleeper's archive goes back to 2018 (the labs
+    had used 2022 on), so 2018–2021 could be used to build and 2022–2025 to test. Every look is in the swarm branch's REGISTER.md.
   - **Tried on the way and dropped** (don't re-run without new data): a learned mix with no correction (−0.007), our half trained on no-stat games (−0.013), his own record against
     Sleeper (+0.016), a running position bias (−0.031); for the role, xFP, age, games missed, team total, curves, boosting, and
     **a usage score with no fantasy points in it** (2013–2019, average miss RB 3.498, WR 3.193, TE 2.179, against 3.421 / 3.107 / 2.155 with them and 3.474 / 3.151 / 2.223 for the score then live;
