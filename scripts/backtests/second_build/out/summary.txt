@@ -1,0 +1,213 @@
+PASS | 1 projections | ppr: Proj | 478 | 478 same | typical 0.000 | biggest 0
+PASS | 1 projections | ppr: Sleeper | 478 | 478 same | typical 0.000 | biggest 0
+PASS | 1 projections | ppr: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | half: Proj | 477 | 477 same | typical 0.000 | biggest 0
+PASS | 1 projections | half: Sleeper | 477 | 477 same | typical 0.000 | biggest 0
+PASS | 1 projections | half: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | tep: Proj | 479 | 479 same | typical 0.000 | biggest 0
+PASS | 1 projections | tep: Sleeper | 479 | 479 same | typical 0.000 | biggest 0
+PASS | 1 projections | tep: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | six: Proj | 478 | 478 same | typical 0.000 | biggest 0
+PASS | 1 projections | six: Sleeper | 478 | 478 same | typical 0.000 | biggest 0
+PASS | 1 projections | six: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | League A: Proj | 479 | 479 same | typical 0.000 | biggest 0
+PASS | 1 projections | League A: Sleeper | 479 | 479 same | typical 0.000 | biggest 0
+PASS | 1 projections | League A: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | League B: Proj | 479 | 479 same | typical 0.000 | biggest 0
+PASS | 1 projections | League B: Sleeper | 479 | 479 same | typical 0.000 | biggest 0
+PASS | 1 projections | League B: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | League C: Proj | 478 | 478 same | typical 0.000 | biggest 0
+PASS | 1 projections | League C: Sleeper | 478 | 478 same | typical 0.000 | biggest 0
+PASS | 1 projections | League C: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | League D: Proj | 477 | 477 same | typical 0.000 | biggest 0
+PASS | 1 projections | League D: Sleeper | 477 | 477 same | typical 0.000 | biggest 0
+PASS | 1 projections | League D: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | League E: Proj | 477 | 477 same | typical 0.000 | biggest 0
+PASS | 1 projections | League E: Sleeper | 477 | 477 same | typical 0.000 | biggest 0
+PASS | 1 projections | League E: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | League F: Proj | 481 | 481 same | typical 0.000 | biggest 0
+PASS | 1 projections | League F: Sleeper | 481 | 481 same | typical 0.000 | biggest 0
+PASS | 1 projections | League F: Ours | 407 | 407 same | typical 0.000 | biggest 0
+PASS | 1 projections | full PPR, my model against the page's Proj | 362 | 1 same | typical 0.118 | biggest 0.78 Jameis Winston QB40 · NYG vs DET
+PASS | 1 projections | half, my model against the page's Proj | 362 | 1 same | typical 0.120 | biggest 0.78 Jameis Winston QB40 · NYG vs DET
+PASS | 1 projections | tep, my model against the page's Proj | 362 | 0 same | typical 0.118 | biggest 0.78 Jameis Winston QB40 · NYG vs DET
+PASS | 1 projections | six, my model against the page's Proj | 362 | 1 same | typical 0.118 | biggest 0.76 Jameis Winston QB42 · NYG vs DET
+PASS | 2 our own number | the 40 starters (top 8 QB, 12 RB, 14 WR, 6 TE by Sleeper), PPR | 40 | 0 same | typical 0.299 | biggest 1.07 Tony Pollard RB
+PASS | 2 our own number | the 8 passers, 6-point scoring | 8 | 0 same | typical 0.285 | biggest 0.74 Jordan Love QB
+PASS | 2 our own number | every QB with a number | 53 | 0 same | typical 0.210 | biggest 0.65 Joe Milton QB
+PASS | 2 our own number | every RB with a number | 119 | 0 same | typical 0.174 | biggest 1.07 Tony Pollard RB
+PASS | 2 our own number | every WR with a number | 188 | 0 same | typical 0.153 | biggest 0.77 Makai Lemon WR
+PASS | 2 our own number | every TE with a number | 109 | 0 same | typical 0.084 | biggest 0.41 Trey McBride TE
+PASS | 3 start/sit | the set lineup's total | 82 | 82 same | typical 0.000 | biggest 0
+MISS | 3 start/sit | the best lineup's total, players who can start | 82 | 72 same | typical 0.545 | biggest 17.10 League A team 3
+PASS | 3 start/sit | the best lineup's total, taxi and IR counted as the page does | 82 | 82 same | typical 0.000 | biggest 0
+PASS | 3 start/sit | who goes in (same pool as the page) | 82 | 82 same | typical 0.000 | biggest 0
+PASS | 3 start/sit | each call's gap | 172 | 172 same | typical 0.000 | biggest 0
+PASS | 3 start/sit | each call's percent | 172 | 172 same | typical 0.000 | biggest 0
+PASS | 3 start/sit | each call's word | 103 | 103 same | typical 0.000 | biggest 0
+PASS | 3 start/sit | close calls really are coin flips | 69 | 69 same | typical 0.000 | biggest 0
+PASS | 4 kickers and D/ST | kickers, standard scoring | 32 | 32 same | typical 0.000 | biggest 0
+MISS | 4 kickers and D/ST | D/ST, standard scoring | 32 | 30 same | typical 0.006 | biggest 0.10 JAX D/ST DEF26 · JAX @ DAL
+PASS | 4 kickers and D/ST | D/ST, standard scoring, scored games from the stats file (play-by-play), its known keys only | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 4 kickers and D/ST | kickers, League C (its own) | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 4 kickers and D/ST | D/ST, League C (its own) | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 4 kickers and D/ST | D/ST, League C, scored games from the stats file (play-by-play), its known keys only | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 4 kickers and D/ST | kickers, League D (its own) | 32 | 32 same | typical 0.000 | biggest 0
+MISS | 4 kickers and D/ST | D/ST, League D (its own) | 32 | 29 same | typical 0.009 | biggest 0.10 DET D/ST DEF14 · DET vs NYG
+PASS | 4 kickers and D/ST | D/ST, League D, scored games from the stats file (play-by-play), its known keys only | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 4 kickers and D/ST | kickers, League F | 32 | 32 same | typical 0.000 | biggest 0
+MISS | 4 kickers and D/ST | D/ST, League F (its own) | 32 | 0 same | typical 1.259 | biggest 2.10 HOU D/ST DEF1 · HOU @ PHI
+PASS | 4 kickers and D/ST | D/ST, League F, scored games from the stats file (play-by-play), its known keys only | 32 | 32 same | typical 0.000 | biggest 0
+MISS | 5 Schedule Edge | League C QB: points allowed a game | 32 | 31 same | typical 0.003 | biggest 0.10 ATL
+MISS | 5 Schedule Edge | League C QB: points over expectation | 32 | 31 same | typical 0.006 | biggest 0.20 ATL
+PASS | 5 Schedule Edge | League C QB: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C QB: next 4 weeks, my own fit | 32 | 0 same | typical 0.104 | biggest 0.31 JAX QB
+PASS | 5 Schedule Edge | League C QB: each week's cell, my own fit | 96 | 0 same | typical 0.191 | biggest 0.58 NYG QB Wk 17
+MISS | 5 Schedule Edge | League C RB: points allowed a game | 32 | 30 same | typical 0.006 | biggest 0.10 ATL
+MISS | 5 Schedule Edge | League C RB: points over expectation | 30 | 24 same | typical 0.020 | biggest 0.10 ATL
+MISS | 5 Schedule Edge | League C RB: this week, the written formula | 32 | 31 same | typical 0.003 | biggest 0.10 TB
+PASS | 5 Schedule Edge | League C RB: next 4 weeks, my own fit | 32 | 0 same | typical 0.108 | biggest 0.26 CAR RB
+PASS | 5 Schedule Edge | League C RB: each week's cell, my own fit | 96 | 0 same | typical 0.201 | biggest 0.54 NE RB Wk 16
+MISS | 5 Schedule Edge | League C WR: points allowed a game | 32 | 31 same | typical 0.006 | biggest 0.20 BAL
+MISS | 5 Schedule Edge | League C WR: points over expectation | 32 | 29 same | typical 0.013 | biggest 0.20 BAL
+PASS | 5 Schedule Edge | League C WR: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C WR: next 4 weeks, my own fit | 32 | 0 same | typical 0.105 | biggest 0.36 DET WR
+PASS | 5 Schedule Edge | League C WR: each week's cell, my own fit | 96 | 0 same | typical 0.225 | biggest 0.69 NE WR Wk 18
+MISS | 5 Schedule Edge | League C TE: points allowed a game | 32 | 31 same | typical 0.006 | biggest 0.20 LA
+MISS | 5 Schedule Edge | League C TE: points over expectation | 31 | 28 same | typical 0.010 | biggest 0.10 LA
+PASS | 5 Schedule Edge | League C TE: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C TE: next 4 weeks, my own fit | 32 | 0 same | typical 0.083 | biggest 0.24 IND TE
+PASS | 5 Schedule Edge | League C TE: each week's cell, my own fit | 96 | 0 same | typical 0.138 | biggest 0.49 BAL TE Wk 17
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, QB: points allowed a game | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, QB: points over expectation | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, QB: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, RB: points allowed a game | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, RB: points over expectation | 30 | 30 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, RB: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, WR: points allowed a game | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, WR: points over expectation | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, WR: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, TE: points allowed a game | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, TE: points over expectation | 31 | 31 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League C, three plays credited as the site's file has them, TE: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+MISS | 5 Schedule Edge | League A QB: points allowed a game | 32 | 31 same | typical 0.003 | biggest 0.10 ATL
+MISS | 5 Schedule Edge | League A QB: points over expectation | 31 | 30 same | typical 0.006 | biggest 0.20 ATL
+MISS | 5 Schedule Edge | League A QB: this week, the written formula | 32 | 31 same | typical 0.003 | biggest 0.10 TB
+PASS | 5 Schedule Edge | League A QB: next 4 weeks, my own fit | 32 | 0 same | typical 0.101 | biggest 0.28 JAX QB
+PASS | 5 Schedule Edge | League A QB: each week's cell, my own fit | 96 | 0 same | typical 0.174 | biggest 0.58 JAX QB Wk 16
+MISS | 5 Schedule Edge | League A RB: points allowed a game | 32 | 30 same | typical 0.009 | biggest 0.20 ATL
+MISS | 5 Schedule Edge | League A RB: points over expectation | 31 | 23 same | typical 0.029 | biggest 0.20 ATL
+PASS | 5 Schedule Edge | League A RB: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A RB: next 4 weeks, my own fit | 32 | 0 same | typical 0.103 | biggest 0.27 CAR RB
+PASS | 5 Schedule Edge | League A RB: each week's cell, my own fit | 96 | 0 same | typical 0.202 | biggest 0.57 BAL RB Wk 17
+MISS | 5 Schedule Edge | League A WR: points allowed a game | 32 | 31 same | typical 0.003 | biggest 0.10 BAL
+MISS | 5 Schedule Edge | League A WR: points over expectation | 32 | 31 same | typical 0.006 | biggest 0.20 BAL
+MISS | 5 Schedule Edge | League A WR: this week, the written formula | 32 | 31 same | typical 0.003 | biggest 0.10 IND
+PASS | 5 Schedule Edge | League A WR: next 4 weeks, my own fit | 32 | 0 same | typical 0.120 | biggest 0.36 DET WR
+PASS | 5 Schedule Edge | League A WR: each week's cell, my own fit | 96 | 0 same | typical 0.227 | biggest 0.65 NE WR Wk 18
+MISS | 5 Schedule Edge | League A TE: points allowed a game | 32 | 31 same | typical 0.006 | biggest 0.20 LA
+MISS | 5 Schedule Edge | League A TE: points over expectation | 32 | 31 same | typical 0.006 | biggest 0.20 LA
+PASS | 5 Schedule Edge | League A TE: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A TE: next 4 weeks, my own fit | 32 | 0 same | typical 0.095 | biggest 0.26 IND TE
+PASS | 5 Schedule Edge | League A TE: each week's cell, my own fit | 96 | 0 same | typical 0.159 | biggest 0.56 NYJ TE Wk 18
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, QB: points allowed a game | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, QB: points over expectation | 31 | 31 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, QB: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, RB: points allowed a game | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, RB: points over expectation | 31 | 31 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, RB: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, WR: points allowed a game | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, WR: points over expectation | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, WR: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, TE: points allowed a game | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, TE: points over expectation | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 5 Schedule Edge | League A, three plays credited as the site's file has them, TE: this week, the written formula | 32 | 32 same | typical 0.000 | biggest 0
+PASS | 4 kickers and D/ST | League C K, Weeks 16-18 on Schedule Edge | 96 | 96 same | typical 0.000 | biggest 0
+MISS | 4 kickers and D/ST | League C DST, Weeks 16-18 on Schedule Edge | 96 | 95 same | typical 0.001 | biggest 0.10 GB DST Wk 17
+PASS | 6 floors and ceilings | ppr: the file's range in this scoring | 1224 | 1224 same | typical 0.000 | biggest 0
+PASS | 6 floors and ceilings | half: the file's range in this scoring | 1182 | 1182 same | typical 0.000 | biggest 0
+PASS | 6 floors and ceilings | tep: the file's range in this scoring | 1206 | 1206 same | typical 0.000 | biggest 0
+PASS | 6 floors and ceilings | six: the file's range in this scoring | 1224 | 1224 same | typical 0.000 | biggest 0
+PASS | 6 floors and ceilings | League C: the file's range in this scoring | 1182 | 1182 same | typical 0.000 | biggest 0
+PASS | 6 floors and ceilings | League A: the file's range in this scoring | 1182 | 1182 same | typical 0.000 | biggest 0
+PASS | 6 floors and ceilings | kickers and D/ST, the written rule | 189 | 189 same | typical 0.000 | biggest 0
+MISS | 6 floors and ceilings | the 150 highest projections: floor, my own models | 150 | 0 same | typical 0.301 | biggest 1.39 Ashton Jeanty
+MISS | 6 floors and ceilings | the 150 highest projections: median, my own models | 150 | 0 same | typical 0.425 | biggest 1.78 Jahmyr Gibbs
+MISS | 6 floors and ceilings | the 150 highest projections: ceiling, my own models | 150 | 0 same | typical 0.569 | biggest 2.36 Tee Higgins
+PASS | 6 floors and ceilings | every player: floor, my own models | 471 | 7 same | typical 0.183 | biggest 1.39 Ashton Jeanty
+PASS | 6 floors and ceilings | every player: median, my own models | 471 | 0 same | typical 0.246 | biggest 1.78 Jahmyr Gibbs
+MISS | 6 floors and ceilings | every player: ceiling, my own models | 471 | 0 same | typical 0.428 | biggest 3.01 J.K. Dobbins
+PASS | 7 win chances | each side's projected total | 82 | 82 same | typical 0.000 | biggest 0
+PASS | 7 win chances | win chance, played out at random | 41 | 0 same | typical 0.252 | biggest 0.52 League B 23 v 24
+MISS | 7b (not judged) starter by starter | win chance, starters drawn one by one | 41 | 0 same | typical 3.360 | biggest 10.06 League D 9 v 10
+PASS | 8 the blend | League A (superflex values, 1 a catch, TE +0.5): the blend | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League A (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed | 862 | 862 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League A (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent | 369 | 369 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League A (superflex values, 1 a catch, TE +0.5): position rank | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League B (superflex values, 1 a catch, TE +0.5): the blend | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League B (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed | 862 | 862 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League B (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent | 369 | 369 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League B (superflex values, 1 a catch, TE +0.5): position rank | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League C (1QB values, 1 a catch, TE +0): the blend | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League C (1QB values, 1 a catch, TE +0): KTC and FantasyCalc as printed | 862 | 862 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League C (1QB values, 1 a catch, TE +0): KTC against FantasyCalc, percent | 368 | 368 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League C (1QB values, 1 a catch, TE +0): position rank | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League D (1QB values, 0.5 a catch, TE +0): the blend | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League D (1QB values, 0.5 a catch, TE +0): KTC and FantasyCalc as printed | 862 | 862 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League D (1QB values, 0.5 a catch, TE +0): KTC against FantasyCalc, percent | 368 | 368 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League D (1QB values, 0.5 a catch, TE +0): position rank | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League E (1QB values, 0.5 a catch, TE +0): the blend | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League E (1QB values, 0.5 a catch, TE +0): KTC and FantasyCalc as printed | 862 | 862 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League E (1QB values, 0.5 a catch, TE +0): KTC against FantasyCalc, percent | 368 | 368 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League E (1QB values, 0.5 a catch, TE +0): position rank | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League F (superflex values, 1 a catch, TE +0.5): the blend | 482 | 482 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League F (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed | 862 | 862 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League F (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent | 369 | 369 same | typical 0.000 | biggest 0
+PASS | 8 the blend | League F (superflex values, 1 a catch, TE +0.5): position rank | 482 | 482 same | typical 0.000 | biggest 0
+MISS | 9 C: / R: tags | League A | 964 | 963 same
+MISS | 9 C: / R: tags | League B | 964 | 963 same
+MISS | 9 C: / R: tags | League C | 964 | 963 same
+MISS | 9 C: / R: tags | League D | 964 | 963 same
+MISS | 9 C: / R: tags | League E | 964 | 963 same
+MISS | 9 C: / R: tags | League F | 964 | 963 same
+PASS | 9 C: / R: tags, Years 1-3 | League A | 964 | 964 same
+PASS | 9 C: / R: tags, Years 1-3 | League B | 964 | 964 same
+PASS | 9 C: / R: tags, Years 1-3 | League C | 964 | 964 same
+PASS | 9 C: / R: tags, Years 1-3 | League D | 964 | 964 same
+PASS | 9 C: / R: tags, Years 1-3 | League E | 964 | 964 same
+PASS | 9 C: / R: tags, Years 1-3 | League F | 964 | 964 same
+PASS | 10 SELL odds | every cell's repeats and players | 72 | 72 same | typical 0.000 | biggest 0
+PASS | 10 SELL odds | the three medians | 3 | 3 same | typical 0.000 | biggest 0
+PASS | 10 SELL badges | League A: who has one, and which | 16 | 16 same
+PASS | 10 SELL odds | League A: the percent on each badge | 13 | 13 same | typical 0.000 | biggest 0
+PASS | 10 SELL odds | League A: the count beside a thin cell | 10 | 10 same | typical 0.000 | biggest 0
+PASS | 10 SELL badges | League B: who has one, and which | 16 | 16 same
+PASS | 10 SELL odds | League B: the percent on each badge | 13 | 13 same | typical 0.000 | biggest 0
+PASS | 10 SELL odds | League B: the count beside a thin cell | 10 | 10 same | typical 0.000 | biggest 0
+PASS | 10 SELL badges | League C: who has one, and which | 16 | 16 same
+PASS | 10 SELL odds | League C: the percent on each badge | 13 | 13 same | typical 0.000 | biggest 0
+PASS | 10 SELL odds | League C: the count beside a thin cell | 10 | 10 same | typical 0.000 | biggest 0
+PASS | 10 SELL badges | League D: who has one, and which | 16 | 16 same
+PASS | 10 SELL odds | League D: the percent on each badge | 13 | 13 same | typical 0.000 | biggest 0
+PASS | 10 SELL odds | League D: the count beside a thin cell | 10 | 10 same | typical 0.000 | biggest 0
+PASS | 10 SELL badges | League E: who has one, and which | 16 | 16 same
+PASS | 10 SELL odds | League E: the percent on each badge | 13 | 13 same | typical 0.000 | biggest 0
+PASS | 10 SELL odds | League E: the count beside a thin cell | 10 | 10 same | typical 0.000 | biggest 0
+PASS | 10 SELL badges | League F: who has one, and which | 16 | 16 same
+PASS | 10 SELL odds | League F: the percent on each badge | 13 | 13 same | typical 0.000 | biggest 0
+PASS | 10 SELL odds | League F: the count beside a thin cell | 10 | 10 same | typical 0.000 | biggest 0
+PASS | 11 Year 2-3 odds | 2026 rookies, now: hit odds | 60 | 0 same | typical 0.268 | biggest 0.55 WR Ja'Kobi Lane
+PASS | 11 Year 2-3 odds | 2026 rookies, now: starter odds | 60 | 0 same | typical 0.267 | biggest 0.52 RB Seth McGowan
+PASS | 11 Year 2-3 odds | 2026 rookies, now: projected best season | 60 | 2 same | typical 0.024 | biggest 0.05 WR Carnell Tate
+PASS | 11 Year 2-3 odds | 2025 rookies, end of their rookie year: hit odds | 67 | 0 same | typical 0.276 | biggest 0.55 RB TreVeyon Henderson
+PASS | 11 Year 2-3 odds | 2025 rookies, end of their rookie year: starter odds | 67 | 0 same | typical 0.303 | biggest 0.55 TE Harold Fannin
+PASS | 11 Year 2-3 odds | 2025 rookies, end of their rookie year: projected best season | 67 | 1 same | typical 0.028 | biggest 0.05 RB Ollie Gordon
+PASS | 11 Year 2-3 odds | 2025 rookies, live in Year 2: hit odds | 73 | 0 same | typical 0.309 | biggest 0.53 WR KeAndre Lambert-Smith
+PASS | 11 Year 2-3 odds, the file | hit odds at the end of the rookie year, or now | 928 | 0 same | typical 0.025 | biggest 0.05 WR Clyde Gates 2011
+PASS | 11 Year 2-3 odds, the file | starter odds | 928 | 0 same | typical 0.025 | biggest 0.05 WR Dyami Brown 2021
+PASS | 11 Year 2-3 odds, the file | projected best season | 928 | 31 same | typical 0.024 | biggest 0.05 WR Carnell Tate 2026
+PASS | 11 Year 2-3 odds, the file | live odds, 2025 class | 73 | 0 same | typical 0.024 | biggest 0.05 WR Jack Bech 2025
+PASS | 12 pick odds | superflex: every number on the chart's fold | 17 | 17 same | typical 0.000 | biggest 0
+PASS | 12 pick odds | superflex: the file behind it, all 8 groups | 24 | 24 same | typical 0.000 | biggest 0
+PASS | 12 pick odds | 1QB: every number on the chart's fold | 19 | 19 same | typical 0.000 | biggest 0
+PASS | 12 pick odds | 1QB: the file behind it, all 8 groups | 24 | 24 same | typical 0.000 | biggest 0

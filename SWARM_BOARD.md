@@ -929,3 +929,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Needs a confirmation pass on these fixes.
 - After the push: GitHub's first run of the updated tests/site/check_kdst.mjs failed on a missing library (it runs scripts/proj/kdst_log.py, which needs pandas; the job never installed it). site-checks.yml installs it now; reproduced and checked in a clean
   environment (without: the same error; with: 47 of 47). The other 38 steps passed, and nothing on the site was involved.
+
+### Log — The start/sit and trade numbers, worked out a second time (Dec 22, branch `second-build-dec22`, not pushed)
+- Owner: rebuild the numbers behind the weekly and trade advice from the raw data, own code, against what the page prints. Checks existing numbers only; no 2026 look used.
+- Files: scripts/backtests/second_build/ (new: PLAN.md, README.md, code, out/). No live file touched, no number changed.
+- Metrics: 213 comparisons (out/summary.txt). The same to the last digit: projections by the written rule (4,783 in ten scorings), kickers, D/ST in three scorings, the blend (2,892), SELL odds, pick odds, the C: / R: tags once the
+  model check is read as Years 1–3 (5,784). Fitted parts, typical gap: Proj 0.12 PPG, our own number 0.299 on 40 starters, Schedule Edge 0.10, win chances 0.25 points, Year 2–3 odds 0.3 points.
+- Missed: the lineup check's best total (72 of 82), League F's D/ST (0 of 32), the top 150 players' ranges (0.30 / 0.43 / 0.57).
+- Found on the site's side, nothing fixed (README, "What's off"): leftover Out tags; taxi and IR players in the lineup check; "Knocked out" and Title odds before Sleeper fills its bracket; 2,184 training games lost to old team codes; fourth-down stops not scored.
+- Needs: the owner's decision on each, then Gemini's pass on the code and on any fix.

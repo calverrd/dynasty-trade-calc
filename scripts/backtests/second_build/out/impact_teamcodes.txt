@@ -20,6 +20,3 @@ Caleb Williams            QB  CHI        19.8     20.1      19.0      19.1   +0.
 Malik Willis              QB  MIA        13.7     14.0      14.9      15.1   +0.12
 Trevor Lawrence           QB  JAX        19.2     19.0      19.9      19.7   -0.11
 
-real	1m45.136s
-user	3m14.489s
-sys	0m1.938s

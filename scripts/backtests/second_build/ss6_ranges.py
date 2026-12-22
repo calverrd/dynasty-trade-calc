@@ -48,6 +48,11 @@ if __name__ == "__main__":
     print("   players with a range: the file", len(PJ["r"]), "mine", len(mine)); top = sorted((s for s in mine if s in PJ["r"] and s in S1.FEED), key=lambda s: -S1.shown(s, full, tags=False)[0]); n = lambda s: f"{S1.FEED[s]['player']['first_name']} {S1.FEED[s]['player']['last_name']}"
     for g, lab in ((top[:150], "the 150 highest projections"), (top, "every player")):
         for i, w in enumerate(("floor", "median", "ceiling")): compare("6 floors and ceilings", f"{lab}: {w}, my own models", [(n(s), mine[s][i], PJ["r"][s][i]) for s in g], .3, big=1.5, unit=" points", show=4)
+    out_ = []
+    for s, g in PJ["r"].items():
+        v = S1.shown(s, full)[0] if s in S1.FEED else None
+        if v is not None and v > 0 and len(g) > 2 and not fix(g[0]) <= fix(v) <= fix(g[2]): q = S1.FEED[s]["player"]; out_.append((f"{q['first_name']} {q['last_name']}", fix(v), [fix(z) for z in g[:3]], "no line from Sleeper" if S1.FEED[s]["stats"].get("pts_ppr") is None else ""))
+    print("   shown number outside its own range, full PPR:", len(out_), out_)
     o1, _ = fit("auto", 1); o2, _ = fit("auto", 2); o3, _ = fit(False, 0)
     for lab, a_, b_ in (("two of my own fits against each other, only the random tenth held out changed", o1, o2), ("300 rounds, as the words say, against the page", o3, {s: np.array(PJ["r"][s][:3]) for s in top[:150]})):
         d = np.abs(np.array([a_[s] - b_[s] for s in top[:150]])); print(f"   {lab}, the same 150 players: floor {d[:, 0].mean():.2f}, median {d[:, 1].mean():.2f}, ceiling {d[:, 2].mean():.2f} on average; at most {d[:, 0].max():.1f} / {d[:, 1].max():.1f} / {d[:, 2].max():.1f}")

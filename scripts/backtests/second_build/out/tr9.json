@@ -1,0 +1,86 @@
+[
+ {
+  "item": "9 C: / R: tags",
+  "what": "League A",
+  "n": 964,
+  "same": 963,
+  "ok": false
+ },
+ {
+  "item": "9 C: / R: tags",
+  "what": "League B",
+  "n": 964,
+  "same": 963,
+  "ok": false
+ },
+ {
+  "item": "9 C: / R: tags",
+  "what": "League C",
+  "n": 964,
+  "same": 963,
+  "ok": false
+ },
+ {
+  "item": "9 C: / R: tags",
+  "what": "League D",
+  "n": 964,
+  "same": 963,
+  "ok": false
+ },
+ {
+  "item": "9 C: / R: tags",
+  "what": "League E",
+  "n": 964,
+  "same": 963,
+  "ok": false
+ },
+ {
+  "item": "9 C: / R: tags",
+  "what": "League F",
+  "n": 964,
+  "same": 963,
+  "ok": false
+ },
+ {
+  "item": "9 C: / R: tags, Years 1-3",
+  "what": "League A",
+  "n": 964,
+  "same": 964,
+  "ok": true
+ },
+ {
+  "item": "9 C: / R: tags, Years 1-3",
+  "what": "League B",
+  "n": 964,
+  "same": 964,
+  "ok": true
+ },
+ {
+  "item": "9 C: / R: tags, Years 1-3",
+  "what": "League C",
+  "n": 964,
+  "same": 964,
+  "ok": true
+ },
+ {
+  "item": "9 C: / R: tags, Years 1-3",
+  "what": "League D",
+  "n": 964,
+  "same": 964,
+  "ok": true
+ },
+ {
+  "item": "9 C: / R: tags, Years 1-3",
+  "what": "League E",
+  "n": 964,
+  "same": 964,
+  "ok": true
+ },
+ {
+  "item": "9 C: / R: tags, Years 1-3",
+  "what": "League F",
+  "n": 964,
+  "same": 964,
+  "ok": true
+ }
+]

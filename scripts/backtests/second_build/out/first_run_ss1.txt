@@ -152,6 +152,3 @@ START/SIT 2: our own number from raw stats
         Chris Manhertz TE: mine 0.618, page 2.120, gap -1.502
         Stephen Carlson TE: mine 2.015, page 3.510, gap -1.495
 
-real	0m8.543s
-user	0m8.777s
-sys	0m0.318s

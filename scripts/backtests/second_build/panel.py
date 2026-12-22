@@ -1,5 +1,6 @@
 """Trade half, shared: every player's seasons and rookie-year games from the raw files (nflverse weekly stats, snap counts, draft picks).
-A game = a week with a pass, a carry, a target, a catch or a point (the page: "games with a touch (a stat line)"). PPG in PPR; tight ends 1.5 a catch and passers 6 a passing touchdown wherever the site's marks say so (NUMBERS N28, N48)."""
+A season's games = the weeks he has a line in the weekly stats file, whatever is on it (the first run counted only games with a pass, a carry, a target, a catch or a point: one back, one receiver and one tight end landed in another cell of the sell table).
+PPG in PPR; tight ends 1.5 a catch and passers 6 a passing touchdown wherever the site's marks say so (NUMBERS N28, N48)."""
 import collections, datetime
 from common import *
 import weekly as W
@@ -8,24 +9,24 @@ FIRST = dict(QB=2011, RB=2011, WR=2011, TE=2013); LAST = 2023                   
 
 
 def _load():
-    S = collections.defaultdict(dict); L = collections.defaultdict(list)
+    L = collections.defaultdict(list); mine = set()
     for y in range(1999, NOW + 1):
         for r in rows(f"stats_{y}.csv"):
-            if r["season_type"] != "REG" or r["position_group"] not in ("QB", "RB", "WR", "TE") and num(r["targets"]) + num(r["carries"]) + num(r["attempts"]) == 0: continue
+            if r["season_type"] != "REG": continue
             a = W.points(r)[0]; t, c, p = num(r["targets"]), num(r["carries"]), num(r["attempts"]); rec = num(r["receptions"])
-            if t + c + p + rec == 0 and a == 0: continue
-            L[r["player_id"]].append(dict(y=y, w=int(r["week"]), tm=tm(r["team"]), pos=r["position"], ppr=a, te=a + .5 * rec, six=a + 2 * num(r["passing_tds"]), tgt=t, rec=rec, ry=num(r["receiving_yards"]), rtd=num(r["receiving_tds"]), touch=t + c + p + rec > 0, qb=p + c > 0))
-    return dict(L)
+            if r["position_group"] in ("QB", "RB", "WR", "TE") or t + c + p > 0: mine.add(r["player_id"])
+            L[r["player_id"]].append(dict(y=y, w=int(r["week"]), tm=tm(r["team"]), pos=r["position"], ppr=a, te=a + .5 * rec, six=a + 2 * num(r["passing_tds"]), tgt=t, rec=rec, ry=num(r["receiving_yards"]), rtd=num(r["receiving_tds"]), touch=t + c > 0, qb=p + c > 0))
+    return {g: v for g, v in L.items() if g in mine}
 
 
-GAMES = W.cached("career_games", _load); PTS = dict(QB="six", RB="ppr", WR="ppr", TE="te")
+GAMES = W.cached("career_games_2", _load); PTS = dict(QB="six", RB="ppr", WR="ppr", TE="te")
 
 
 def seasons(pid, pos):
     """{year: (games, points a game)} in the site's scoring for his position"""
     o = collections.defaultdict(list)
     for g in GAMES.get(pid, []):
-        if pos != "QB" or g["qb"]: o[g["y"]].append(g[PTS[pos]])
+        o[g["y"]].append(g[PTS[pos]])
     return {y: (len(v), sum(v) / len(v)) for y, v in o.items()}
 
 

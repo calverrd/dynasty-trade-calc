@@ -1,7 +1,7 @@
 """Opens the real page (index.html as main serves it) in Chrome and writes down what it prints. Nothing is taken from its code: every number here is text or a tooltip on the screen.
 Every Sleeper answer is kept the first time and handed back the same after that (SB_PRIV/snap), so the page and the second build work from one set of inputs. Two things are changed on the way in, never in the page:
 the league's scoring (to see one week in several scorings) and this week's opponents (Sleeper hasn't posted them yet; without them the page has no lineup check and no win chance to read).
-usage: python3 read_page.py setup | proj | edge | match | chart | sells | rookies [league tags]       (needs a server on SB_URL, Chrome, playwright; SB_TWCSS = a Tailwind sheet, since the CDN may be blocked)"""
+usage: python3 read_page.py setup | proj | edge | match | title | chart | sells | rookies [league tags]       (needs a server on SB_URL, Chrome, playwright; SB_TWCSS = a Tailwind sheet, since the CDN may be blocked)"""
 import asyncio, hashlib, json, os, re, sys
 from playwright.async_api import async_playwright
 from common import PRIV, NOW, WEEK, priv
@@ -140,6 +140,39 @@ async def match(tags):
                 if s.errs: print(t, r["roster_id"], s.errs)
         json.dump(out, open(os.path.join(CAP, f"match_{t}.json"), "w"), indent=0); print(t, len(out), "teams read;", sum("Your lineup check" in v for v in out.values()), "with a lineup check")
 
+def results_in(tag, part, seen):
+    """last week's playoff games settled in the bracket by their scores, and this week's opponents written in: what Sleeper does itself once it gets to it"""
+    pts = {m["roster_id"]: m["points"] for m in priv(f"wk{WEEK - 1}_{tag}.json")}
+    def fn(b):
+        by = {e["m"]: e for e in b}; now = max(1, WEEK - priv_start(tag) + 1)
+        for e in b:
+            if e["r"] == now - 1 and e.get("t1") and e.get("t2") and e.get("w") is None: a, c = e["t1"], e["t2"]; e["w"], e["l"] = (a, c) if pts[a] > pts[c] else (c, a)
+        for e in b:
+            if e["r"] == now:
+                for k in ("t1", "t2"):
+                    f = e.get(k + "_from")
+                    if e.get(k) is None and f: e[k] = by[f["w"]]["w"] if "w" in f else by[f["l"]]["l"]
+        return b
+    return fn
+
+
+def priv_start(tag):
+    for u, f in IX.items():
+        if u.endswith("/league/" + LG[tag]): return json.load(open(os.path.join(SNAP, f), encoding="utf-8"))["settings"]["playoff_week_start"]
+
+
+async def title(tags):
+    """the Matchups line and the Title odds card as the page has them on Tuesday, and with last week's results filled in on the way (needs SB_PRIV/wk15_<tag>.json, Sleeper's matchups of the week before)"""
+    for t in tags or ["C", "E", "F"]:
+        o = {}
+        for lab, P in (("as it is", {}), ("with last week's results", {**pairings(t), **{rf"/league/{LG[t]}/{p}": results_in(t, p, o) for p in ("winners_bracket", "losers_bracket")}})):
+            async with Site(P, storage(t, LG["owner"])) as s:
+                await s.open(URL + "#league", 6000); await s.pg.locator("[data-lgsub=season]:visible").first.click(); await s.pg.wait_for_timeout(9000); x = await s.pg.evaluate("document.body.innerText"); i, j = x.find("Matchups\n"), x.find("Title odds\n")
+                rows = re.findall(r"^(.+?)(?: (YOU))?\t(<?>?\d+%)\t(<?>?\d+%)\t(.+)$", x[j:j + 2500], re.M); o[lab] = dict(idle=x[i:i + 700], odds=[[y == "YOU", a, b, w] for _, y, a, b, w in rows])
+        json.dump(o, open(os.path.join(CAP, f"title_{t}.json"), "w"), indent=0)
+        for lab, v in o.items(): print(f"League {t}, {lab}: 'Knocked out' on the page: {'Knocked out' in v['idle']}; teams with title odds {len(v['odds'])}; the owner {next(((a, b) for y, a, b, w in v['odds'] if y), None)}")
+
+
 CHROWS = """()=>{const t=[...document.querySelectorAll('table')].find(t=>t.offsetParent&&/KTC VS FC/i.test(t.tHead?.innerText||''));if(!t)return null;
  return [...t.tBodies[0].rows].filter(r=>r.cells.length>6).map(r=>{const c=[...r.cells],b=c[1].querySelector('button[data-player]');return {chip:(c[1].querySelector('[class*=pos-]')||{}).innerText||'',name:b?b.innerText.trim():c[1].innerText.split('\\n')[1]||'',
   txt:c[1].innerText,tags:[...c[1].querySelectorAll('.strat-pill,[data-stratwhy]')].map(e=>[e.innerText.trim(),e.getAttribute('data-stratwhy')||'']),odds:[c[3].innerText.trim(),(c[3].querySelector('[title]')||{title:''}).title],src:c[4].innerText.trim(),gap:c[5].innerText.trim(),val:c[6].innerText.trim()}})}"""
@@ -191,4 +224,4 @@ async def rookies(tags):
         json.dump(o, open(os.path.join(CAP, "rookies.json"), "w"), indent=0); print({k: (len(v["rows"]) if v else None) for k, v in o.items()}, s.errs)
 
 
-if __name__ == "__main__": asyncio.run({"setup": setup}[sys.argv[1]]() if sys.argv[1] == "setup" else {"proj": proj, "edge": edge, "match": match, "chart": chart, "sells": sells, "rookies": rookies}[sys.argv[1]](sys.argv[2:]))
+if __name__ == "__main__": asyncio.run({"setup": setup}[sys.argv[1]]() if sys.argv[1] == "setup" else {"proj": proj, "edge": edge, "match": match, "title": title, "chart": chart, "sells": sells, "rookies": rookies}[sys.argv[1]](sys.argv[2:]))

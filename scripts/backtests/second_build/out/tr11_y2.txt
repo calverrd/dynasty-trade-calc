@@ -1,0 +1,60 @@
+   QB: past rookies 84, hits 25, rows 892; Year 2 update fit on 672 and 504 rows
+   RB: past rookies 222, hits 35, rows 2611; Year 2 update fit on 1167 and 780 rows
+   WR: past rookies 315, hits 54, rows 3666; Year 2 update fit on 1693 and 1104 rows
+   TE: past rookies 118, hits 21, rows 1318; Year 2 update fit on 659 and 432 rows
+  PASS 2026 rookies, now: hit odds: 60 compared, 0 the same as printed, typical gap 0.3 points (median 0.3), biggest 0.55 points WR Ja'Kobi Lane (mine 5.45, page 6.00); 0 over 5 points
+        WR Ja'Kobi Lane: mine 5.452, page 6.000, gap -0.548
+        TE Riley Nowakowski: mine 1.492, page 2.000, gap -0.508
+        QB Cade Klubnik: mine 4.493, page 5.000, gap -0.507
+        TE Will Kacmarek: mine 14.498, page 15.000, gap -0.502
+  PASS 2026 rookies, now: starter odds: 60 compared, 0 the same as printed, typical gap 0.3 points (median 0.3), biggest 0.52 points RB Seth McGowan (mine 11.48, page 12.00); 0 over 5 points
+        RB Seth McGowan: mine 11.478, page 12.000, gap -0.522
+        TE Eli Stowers: mine 13.489, page 14.000, gap -0.511
+        QB Cade Klubnik: mine 4.493, page 5.000, gap -0.507
+        WR Barion Brown: mine 1.503, page 2.000, gap -0.497
+  PASS 2026 rookies, now: projected best season: 60 compared, 2 the same as printed, typical gap 0.024 PPG (median 0.024), biggest 0.05 PPG WR Carnell Tate (mine 16.65, page 16.70); 0 over 1.5 PPG
+        WR Carnell Tate: mine 16.650, page 16.700, gap -0.050
+        WR Germie Bernard: mine 11.349, page 11.300, gap +0.049
+        WR Malachi Fields: mine 10.346, page 10.300, gap +0.046
+        RB Mike Washington Jr.: mine 6.845, page 6.800, gap +0.045
+  PASS 2025 rookies, end of their rookie year: hit odds: 67 compared, 0 the same as printed, typical gap 0.3 points (median 0.3), biggest 0.55 points RB TreVeyon Henderson (mine 35.45, page 36.00); 0 over 5 points
+        RB TreVeyon Henderson: mine 35.455, page 36.000, gap -0.545
+        QB Quinn Ewers: mine 2.486, page 3.000, gap -0.514
+        WR KeAndre Lambert-Smith: mine 0.487, page 1.000, gap -0.513
+        RB Omarion Hampton: mine 70.490, page 71.000, gap -0.510
+  PASS 2025 rookies, end of their rookie year: starter odds: 67 compared, 0 the same as printed, typical gap 0.3 points (median 0.3), biggest 0.55 points TE Harold Fannin (mine 82.45, page 83.00); 0 over 5 points
+        TE Harold Fannin: mine 82.451, page 83.000, gap -0.549
+        TE Elijah Arroyo: mine 28.454, page 29.000, gap -0.546
+        TE Tyler Warren: mine 96.455, page 97.000, gap -0.545
+        TE Colston Loveland: mine 91.460, page 92.000, gap -0.540
+  PASS 2025 rookies, end of their rookie year: projected best season: 67 compared, 1 the same as printed, typical gap 0.028 PPG (median 0.027), biggest 0.05 PPG RB Ollie Gordon (mine 5.55, page 5.60); 0 over 1.5 PPG
+        RB Ollie Gordon: mine 5.551, page 5.600, gap -0.049
+        WR KeAndre Lambert-Smith: mine 1.551, page 1.600, gap -0.049
+        QB Quinn Ewers: mine 3.548, page 3.500, gap +0.048
+        WR Jalen Royals: mine 1.847, page 1.800, gap +0.047
+  PASS 2025 rookies, live in Year 2: hit odds: 73 compared, 0 the same as printed, typical gap 0.3 points (median 0.3), biggest 0.53 points WR KeAndre Lambert-Smith (mine 0.47, page 1.00); 0 over 5 points
+        WR KeAndre Lambert-Smith: mine 0.468, page 1.000, gap -0.532
+        WR Luther Burden: mine 33.474, page 34.000, gap -0.526
+        WR Dont'e Thornton: mine 0.477, page 1.000, gap -0.523
+        QB Tommy Mellott: mine 0.480, page 1.000, gap -0.520
+        RB Trevor Etienne: mine 0.485, page 1.000, gap -0.515
+        QB Will Howard: mine 0.492, page 1.000, gap -0.508
+        TE Jackson Hawes: mine 3.495, page 4.000, gap -0.505
+        QB Shedeur Sanders: mine 2.506, page 3.000, gap -0.494
+   beside the file's own decimals (the page prints whole points), every class since 2011:
+  PASS hit odds at the end of the rookie year, or now: 928 compared, 0 the same as printed, typical gap 0.025 points (median 0.024), biggest 0.05 points WR Clyde Gates 2011 (mine 0.55, page 0.60); 0 over 5 points
+        WR Clyde Gates 2011: mine 0.550, page 0.600, gap -0.050
+        WR Quentin Johnston 2023: mine 23.350, page 23.400, gap -0.050
+        WR Cedric Tillman 2023: mine 4.550, page 4.600, gap -0.050
+  PASS starter odds: 928 compared, 0 the same as printed, typical gap 0.025 points (median 0.025), biggest 0.05 points WR Dyami Brown 2021 (mine 3.75, page 3.70); 0 over 5 points
+        WR Dyami Brown 2021: mine 3.750, page 3.700, gap +0.050
+        WR Clyde Gates 2011: mine 0.550, page 0.600, gap -0.050
+        WR Jordyn Tyson 2026: mine 21.950, page 21.900, gap +0.050
+  PASS projected best season: 928 compared, 31 the same as printed, typical gap 0.024 PPG (median 0.025), biggest 0.05 PPG WR Carnell Tate 2026 (mine 16.65, page 16.70); 0 over 1.5 PPG
+        WR Carnell Tate 2026: mine 16.650, page 16.700, gap -0.050
+        RB John Kelly 2018: mine 1.250, page 1.300, gap -0.050
+        RB Stevan Ridley 2011: mine 6.750, page 6.800, gap -0.050
+  PASS live odds, 2025 class: 73 compared, 0 the same as printed, typical gap 0.024 points (median 0.025), biggest 0.05 points WR Jack Bech 2025 (mine 1.95, page 1.90); 0 over 5 points
+        WR Jack Bech 2025: mine 1.949, page 1.900, gap +0.049
+        WR Jaylin Lane 2025: mine 0.551, page 0.600, gap -0.049
+        WR Jaylin Noel 2025: mine 2.446, page 2.400, gap +0.046

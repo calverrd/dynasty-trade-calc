@@ -1,0 +1,6 @@
+League C, as it is: 'Knocked out' on the page: True; teams with title odds 8; the owner ('6%', '20%')
+League C, with last week's results: 'Knocked out' on the page: False; teams with title odds 4; the owner ('12%', '50%')
+League E, as it is: 'Knocked out' on the page: True; teams with title odds 6; the owner ('17%', '58%')
+League E, with last week's results: 'Knocked out' on the page: False; teams with title odds 4; the owner ('13%', '45%')
+League F, as it is: 'Knocked out' on the page: True; teams with title odds 6; the owner ('16%', '27%')
+League F, with last week's results: 'Knocked out' on the page: False; teams with title odds 4; the owner ('30%', '44%')

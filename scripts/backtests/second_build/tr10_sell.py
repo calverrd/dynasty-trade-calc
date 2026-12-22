@@ -66,12 +66,17 @@ if __name__ == "__main__":
     compare("10 SELL odds", "the three medians", [(p, med[p], T[p]["med"]) for p in T], 0, exact=True)
     me = current(C, med)
     for tag in "ABCDEF":
-        pg = {}
+        pg, bare = {}, {}
         for r in priv(f"cap/chart_{tag}.json")["rows"]:
             for t, why in r["tags"]:
+                b = re.search(r"(SELL NOW|SELL WINDOW) \(under 8 games", why)                                          # under 8 games this season: the badge without odds
+                if b: bare[(re.match("[A-Z]+", r["chip"]).group(0), K.key(r["name"]))] = b.group(1)
                 m = re.search(r"(SELL NOW|SELL WINDOW) \((\d+)% of similar players repeat 12\+ PPG(?:: (\d+) of (\d+))?", why)
                 if m: pg[(re.match("[A-Z]+", r["chip"]).group(0), K.key(r["name"]))] = (m.group(1), int(m.group(2)), m.group(3), m.group(4))
-        mine = {k: v for k, v in me.items() if v[0]}; both = sorted(set(pg) & set(mine)); print(f"   League {tag}: badges on the chart {len(pg)}, flagged by me {len(mine)}; the same badge {sum(pg[k][0] == mine[k][0] for k in both)} of {len(both)}; only on the page {sorted(k[1] for k in set(pg) - set(mine))}; only mine {sorted(k[1] for k in set(mine) - set(pg))}")
+        mine = {k: v for k, v in me.items() if v[0]}; both = sorted(set(pg) & set(mine)); al = {**{k: v[0] for k, v in pg.items()}, **bare}; ok = al == {k: v[0] for k, v in mine.items()}
+        print(f"  {'PASS' if ok else 'MISS'} League {tag}: badges on the chart {len(al)} ({len(bare)} without odds: under 8 games this season), flagged by me {len(mine)}, the same player and badge {sum(al.get(k) == v[0] for k, v in mine.items())}; only on the page {sorted(k[1] for k in set(al) - set(mine))}; only mine {sorted(k[1] for k in set(mine) - set(al))}")
+        results.append(dict(item="10 SELL badges", what=f"League {tag}: who has one, and which", n=len(set(al) | set(mine)), same=sum(al.get(k) == v[0] for k, v in mine.items()), ok=ok))
         compare("10 SELL odds", f"League {tag}: the percent on each badge", [(k[1], mine[k][1], pg[k][1]) for k in both], 0, exact=True, dec=0)
         compare("10 SELL odds", f"League {tag}: the count beside a thin cell", [(k[1] + w, mine[k][i], float(pg[k][i])) for k in both if pg[k][3] for i, w in ((2, " repeats"), (3, " players"))], 0, exact=True, dec=0)
+    old = sorted(((b[1], round(b[2], 1), b[3], b[4], b[5]) for b in B if b[0] == "RB" and b[2] > med["RB"] and band("RB", b[1]) >= 4), reverse=True); print("   McCaffrey's cell, backs 28 or older over the median, the oldest first (age, PPG, did it again):", old)
     save("tr10")
