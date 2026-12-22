@@ -3,7 +3,7 @@
     python3 rookies.py RAW_DIR [repo root]      # prints one line a check, exits 1 if any is off. RAW_DIR: the folder rookies_v2/refresh.py fills
 
 Who is on the page, every game in its box, points a game, every result, career line, the tier tables and the comparison card are counted again and have to match. The 2025 and 2026 odds are fit again (own solver, random draws where the
-lab uses a grid) and have to land within a couple of points. This season's class is read off the week it has reached: each rookie at his own team's game, and at the end of the rookie year once the weeks his hit counts are over (17, or 18 for a
+lab uses a grid or a formula) and have to land within a couple of points. This season's class is read off the week it has reached: each rookie at his own team's game, and at the end of the rookie year once the weeks his hit counts are over (17, or 18 for a
 quarterback; the career rule waits for Week 18 everywhere). Draft-day odds are taken from the Prospects 2.0 Beta file, which prospects.py checks. Past classes' odds: rookies_v2/recheck.py.
 """
 import collections, math, os, sys
@@ -96,9 +96,18 @@ for pos, S in SPEC.items():
             Z2 = add(np.repeat(B[i:i + 1], PATHS, 0), d1); m = m2(Z2); d2 = np.where(rng.random(PATHS) < g2(Z2), np.maximum(m + s2(m) * rng.choice(u2, PATHS), .1), 0.0); Z3 = add(Z2, d2); m = m3(Z3); d3 = np.where(rng.random(PATHS) < g3(Z3), np.maximum(m + s3(m) * rng.choice(u3, PATHS), .1), 0.0)
             b2 = np.sort(np.column_stack([d1, d2, d3]), 1)[:, 1:].mean(1); out[i] = 100 * np.array([(b2 >= m - 1e-9).mean() for m in S["m"]]), 100 * ((d2 + d3) / 2 >= H - 1e-9).mean()
         return out
+    def this_year(k, who):      # the career number's first half: does this season end at the mark over 8+ games, Week 18 in? The team games left, played out at random
+        w = [X[q][:k] if k and s != k else X[q] for q, s in zip(pl, stand)]; P = [[v for b, v in g if b == "P"] for g in w]; n = np.array([len(p) for p in P], float); tot = np.array([sum(v for _, v in g) for g in w]); avg = tot / np.maximum(n, 1); var = np.array([np.var(p, ddof=1) if len(p) >= 4 else np.nan for p in P]); q = tr & (n >= 4)
+        A = one(pre[:, None]); fit = lambda t: np.linalg.lstsq(A[t] * np.sqrt(n[t])[:, None], avg[t] * np.sqrt(n[t]), rcond=None)[0]; grow = (var[q] * n[q]).sum() / (avg[q] * n[q]).sum(); v = np.average(var[q], weights=n[q]); pull = v / max(np.average((avg[q] - A[q] @ fit(q)) ** 2, weights=n[q]) - v * q.sum() / n[q].sum(), .5); mu = np.maximum((tot + pull * np.maximum(A @ fit(tr & (n > 0)), 0)) / (n + pull), .1)
+        steps = [(b[t - 1][0] == "P", sum(x == "P" for x, _ in b[:t]) / t, b[t][0] == "P") for q_, t_ in zip(pl, tr) if t_ for b in [X[q_]] for t in range(4, len(b))]; Z = np.array(steps, float); plays = logit(np.column_stack([Z[:, 0], Z[:, 1], Z[:, 0] * Z[:, 1]]), Z[:, 2], 1); out = {}
+        for i in who:
+            sh = n[i] / max(len(w[i]), 1); stay, back = plays(np.array([[1, sh, sh]]))[0], plays(np.array([[0, sh, 0]]))[0]; on = np.full(PATHS, bool(w[i]) and w[i][-1][0] == "P"); more = np.zeros(PATHS)
+            for _ in range(max(17 - len(w[i]), 0)): on = rng.random(PATHS) < np.where(on, stay, back); more += on
+            level = rng.normal(mu[i], np.sqrt(grow * mu[i] / (n[i] + pull)), PATHS); total = tot[i] + more * level + np.sqrt(more * grow * mu[i]) * rng.standard_normal(PATHS); games = n[i] + more; out[i] = float(np.mean((games >= 8) & (total >= (H - 1e-9) * games)))
+        return out
     gaps = collections.defaultdict(list); tiers = []; cut = lambda o: next(n for n, c in (("A", 50), ("B", 25), ("C", 10), ("D", 0)) if o >= c); iH, iS, iT = (S["m"].index(S[q]) for q in "hst")
     for season, k in [(NOW, int(s) or None) for s in sorted(set(stand[yr == NOW]))] + [(2025, None)]:
-        who = np.where((yr == season) & ((stand == (k or 0)) | (season != NOW)))[0]; a = shown(St[k]); known = k is None and (season < NOW or LAST >= 18); q = tr & (yr <= 2020) & ~(known & (l1 >= H - 1e-9)); car = 100 * logit(np.column_stack([pre, a])[q], best[q] >= H - 1e-9, .3)(np.column_stack([pre, a])); car = np.where(known & (l1 >= H - 1e-9), 100.0, car)
+        who = np.where((yr == season) & ((stand == (k or 0)) | (season != NOW)))[0]; a = shown(St[k]); known = k is None and (season < NOW or LAST >= 18); q = tr & (yr <= 2020) & ~(l1 >= H - 1e-9); later = logit(np.column_stack([pre, a])[q], best[q] >= H - 1e-9, .3)(np.column_stack([pre, a])); first = {i: float(l1[i] >= H - 1e-9) for i in who} if known else this_year(k, who); car = {i: 100 * (first[i] + (1 - first[i]) * later[i]) for i in who}
         O = new(k, who) if V["shows"] == "new" else (lambda o, n: {i: (o[i], n[i][iH]) for i in who})(live(hit, k), live(nxt, k))
         for i in who:
             r = page[pl[i]]; o, n = O[i]; o = np.where(Y[i, 0] >= np.array(S["m"]) - 1e-9, 100.0, o) if pos == "QB" and k is None and Y[i, 0] > 0 else o

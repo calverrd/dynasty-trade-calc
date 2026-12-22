@@ -2145,9 +2145,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Thursday on the live file has games of a week that isn't over, so the daily site checks would have gone red on Sunday, Dec 27. They compare
     only the rookies the live file isn't ahead on.
   - One rookie's row changed in the Week 15 data: Justin Joly (TE, no stats, 0%) stood at his 14th team game and has had 15.
-  - **Seen, not changed: the career number is too low for a rookie about to finish a hit season.** It doesn't know this season is nearly one. Classes 2011–2020 at team
-    games 14–15, 6+ played and at the mark: all 44 got a career hit season, and it said 84% on average. Now: Jonah Coleman 50% at 15.8 a game, Carnell Tate 89%.
-    It corrects itself after Week 18.
+  - **The career number knows about the season going on** (owner, the same afternoon: "correct it and then push"). It was too low for a rookie about to finish a hit
+    season: on classes 2011–2020, at the mark after team games 14–15 with 6+ played, it said 84% and all 44 made it. Now it adds the chance this season ends as a hit to the
+    chance a later one does, and says 97% there. Filed before its test (rookies_v2/PLAN.md, Amendment 3), worked out on 1999–2010, tested once on 2011–2020: a little closer at every
+    position, 0.3238 to 0.3204 together. Coleman 50% to 92%, Tate 89% to 95%. Only this season's career numbers moved; the B2S odds, tiers and past classes don't use it.
 - **Swarm Pass 2 Batch A, Dec 17 (pipeline; each claim checked before the fix).** (1) stats-refresh.yml: Streamers and
   Grade streamers run only when the run builds projections (`steps.state.outputs.proj == 'true' || inputs.force_proj`).
   Both read proj_raw, which only the projection steps download; Dec 15's two extra runs ran them anyway and

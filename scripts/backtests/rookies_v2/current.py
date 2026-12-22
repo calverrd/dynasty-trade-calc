@@ -13,6 +13,7 @@ import sys; ONE = "--season" in sys.argv      # read here: grade.py clears the c
 import hashlib, os, warnings
 import numpy as np, pandas as pd
 import forms as F, grade as G
+from career import career, moves, states
 from season import NOW, put
 from sklearn.linear_model import LogisticRegression
 warnings.filterwarnings("ignore"); HERE = G.HERE; LOCK = []
@@ -31,7 +32,7 @@ for pos, S in F.SPEC.items():
     me = W.yr == NOW; over = bool(R[R.yr == NOW].y1.notna().all())
     if not over: W.loc[me, "k"] = W.k[me].clip(upper=16 if S["kind"] == "one" else 15)      # the last game before the end
     own = W[me].groupby("pick").k.max(); assert own.min() >= min(G.KS), "the odds start after his team's 4th game"
-    A = {k: F.after(R, W, k, S) for k in G.KS}; more = {} if over else {int(k): F.after(R, W, k, S) for k in own.unique() if k not in A}; B = {**A, **more}; f, c = F.paths(S, ("main", "next")), G.career(S); live, ln = (converted(A, S, tr, label, more) for label in ("hit", "nx")); rows = []
+    A = states(R, W, S, G.KS); more = {} if over else states(R, W, S, [int(k) for k in own.unique() if k not in A]); B = {**A, **more}; f, c = F.paths(S, ("main", "next")), career(S, moves(W[W.yr <= G.LAST])); live, ln = (converted(A, S, tr, label, more) for label in ("hit", "nx")); rows = []
     for y in (NOW,) if ONE else (2024, 2025, NOW):
         q = (R.yr == y).values; wait = y == NOW and not over; ks = sorted(k for k in B if k <= own.max()) if wait else G.KS; new = {k: f(B[k][tr], B[k][q]) for k in ks}; car = {k: c(B[k][tr], B[k][q])["career"][:, 0] for k in ks}; w = np.where(q[~tr])[0]; E = {k: list(B[k][q].itertuples()) for k in ks}
         for i, r in enumerate(E[ks[-1]]):

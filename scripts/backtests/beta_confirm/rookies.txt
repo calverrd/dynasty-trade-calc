@@ -9,11 +9,11 @@ ok   careers: 481 of 481 match
 ok   draft-day odds, against the prospects tab: 481 of 481 match
 ok   the tier table, both halves and the newer counts, over 327 rookies
 ok   the comparison: 327 rookies, 39 hits, closer in 10 of 13 classes, AUC new 0.959, live 0.938, ppg 0.955, draft 0.787
-ok   2025-26 odds at the mark: 67 rebuilt, typical gap 0.14 points, largest 0.7 (Carnell Tate: 76.7 here, 77.4 on the page)
-ok   2025-26 odds at the starter mark: 67 rebuilt, typical gap 0.14 points, largest 0.8 (Tetairoa McMillan: 81.7 here, 82.5 on the page)
-ok   2025-26 odds at the top mark: 67 rebuilt, typical gap 0.09 points, largest 0.5 (Germie Bernard: 2.6 here, 2.1 on the page)
-ok   2025-26 odds next two years alone: 67 rebuilt, typical gap 0.13 points, largest 0.6 (Emeka Egbuka: 40.8 here, 41.4 on the page)
-ok   2025-26 odds career: 51 rebuilt, typical gap 0.04 points, largest 0.1 (Ted Hurst: 22.7 here, 22.6 on the page)
+ok   2025-26 odds at the mark: 67 rebuilt, typical gap 0.14 points, largest 0.6 (Carnell Tate: 76.8 here, 77.4 on the page)
+ok   2025-26 odds at the starter mark: 67 rebuilt, typical gap 0.17 points, largest 0.8 (Tetairoa McMillan: 81.7 here, 82.5 on the page)
+ok   2025-26 odds at the top mark: 67 rebuilt, typical gap 0.12 points, largest 0.5 (Ted Hurst: 1.7 here, 1.2 on the page)
+ok   2025-26 odds next two years alone: 67 rebuilt, typical gap 0.14 points, largest 0.5 (Tory Horton: 3.8 here, 3.3 on the page)
+ok   2025-26 odds career: 51 rebuilt, typical gap 0.06 points, largest 0.1 (Ted Hurst: 22.2 here, 22.1 on the page)
 ok   every 2025-26 rookie lands in the same tier
 
 RB
@@ -30,7 +30,7 @@ ok   2025-26 odds at the mark: 32 rebuilt, typical gap 0.05 points, largest 0.3 
 ok   2025-26 odds at the starter mark: 32 rebuilt, typical gap 0.05 points, largest 0.3 (Jacory Croskey-Merritt: 4.1 here, 4.4 on the page)
 ok   2025-26 odds at the top mark: 32 rebuilt, typical gap 0.06 points, largest 0.2 (Ashton Jeanty: 59.8 here, 59.6 on the page)
 ok   2025-26 odds next two years alone: 32 rebuilt, typical gap 0.06 points, largest 0.6 (Jeremiyah Love: 38.1 here, 37.5 on the page)
-ok   2025-26 odds career: 31 rebuilt, typical gap 0.06 points, largest 0.2 (Jonah Coleman: 50.8 here, 50.6 on the page)
+ok   2025-26 odds career: 31 rebuilt, typical gap 0.05 points, largest 0.3 (Jonah Coleman: 92.8 here, 92.5 on the page)
 ok   every 2025-26 rookie lands in the same tier
 
 TE
@@ -43,11 +43,11 @@ ok   careers: 221 of 221 match
 ok   draft-day odds, against the prospects tab: 221 of 221 match
 ok   the tier table, both halves and the newer counts, over 138 rookies
 ok   the comparison: 118 rookies, 13 hits, closer in 7 of 11 classes, AUC new 0.905, live 0.863, ppg 0.852, draft 0.842
-ok   2025-26 odds at the mark: 38 rebuilt, typical gap 0.21 points, largest 0.9 (Gunnar Helm: 12.1 here, 11.2 on the page)
-ok   2025-26 odds at the starter mark: 38 rebuilt, typical gap 0.20 points, largest 0.8 (Eli Raridon: 36.7 here, 35.9 on the page)
-ok   2025-26 odds at the top mark: 38 rebuilt, typical gap 0.08 points, largest 0.7 (Kenyon Sadiq: 16.9 here, 16.2 on the page)
-ok   2025-26 odds next two years alone: 38 rebuilt, typical gap 0.19 points, largest 0.9 (Gunnar Helm: 11.7 here, 10.8 on the page)
-ok   2025-26 odds career: 28 rebuilt, typical gap 0.09 points, largest 0.9 (Oronde Gadsden II: 36.5 here, 35.6 on the page)
+ok   2025-26 odds at the mark: 38 rebuilt, typical gap 0.18 points, largest 0.8 (Harold Fannin: 81.8 here, 81.0 on the page)
+ok   2025-26 odds at the starter mark: 38 rebuilt, typical gap 0.26 points, largest 0.9 (Mason Taylor: 54.7 here, 55.6 on the page)
+ok   2025-26 odds at the top mark: 38 rebuilt, typical gap 0.10 points, largest 0.6 (Harold Fannin: 54.1 here, 53.5 on the page)
+ok   2025-26 odds next two years alone: 38 rebuilt, typical gap 0.20 points, largest 0.8 (Eli Stowers: 5.8 here, 5.0 on the page)
+ok   2025-26 odds career: 28 rebuilt, typical gap 0.10 points, largest 0.9 (Oronde Gadsden II: 36.5 here, 35.6 on the page)
 ok   every 2025-26 rookie lands in the same tier
 
 QB
@@ -64,7 +64,7 @@ ok   2025-26 odds at the mark: 11 rebuilt, typical gap 0.03 points, largest 0.1 
 ok   2025-26 odds at the starter mark: 11 rebuilt, typical gap 0.04 points, largest 0.1 (Quinn Ewers: 2.5 here, 2.4 on the page)
 ok   2025-26 odds at the top mark: 11 rebuilt, typical gap 0.06 points, largest 0.1 (Tyler Shough: 6.4 here, 6.3 on the page)
 ok   2025-26 odds next two years alone: 11 rebuilt, typical gap 0.03 points, largest 0.1 (Quinn Ewers: 2.5 here, 2.4 on the page)
-ok   2025-26 odds career: 8 rebuilt, typical gap 0.07 points, largest 0.2 (Quinn Ewers: 3.0 here, 2.8 on the page)
+ok   2025-26 odds career: 8 rebuilt, typical gap 0.09 points, largest 0.2 (Quinn Ewers: 3.0 here, 2.8 on the page)
 ok   every 2025-26 rookie lands in the same tier
 
 ok   90%+ with the answer still open: 12 of 16, said 96%

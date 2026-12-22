@@ -2,7 +2,7 @@
   all                                 84 players, 29 hits, -0.0124 of the whole difference
   rookie year already a 20+ season    11 players, 11 hits, -0.0284 of the whole difference
   not settled                         73 players, 18 hits, +0.0160 of the whole difference
-  the 73 not settled: error new 0.4424, live 0.4240; new minus live +0.0184 [-0.0423, +0.0779], 7 of 13 classes; AUC new 0.825, live 0.839
+  the 73 not settled: error new 0.4424, live 0.4240; new minus live +0.0184 [-0.0422, +0.0780], 7 of 13 classes; AUC new 0.825, live 0.839
   the live model with a settled rookie marked done: error 0.3686, AUC 0.900; new minus it +0.0160 [-0.0371, +0.0655], 7 of 13 classes
   what the live model said for the 11 settled: 54% to 96%
   at WR, RB and TE nobody is settled after one year: B2S needs a second season
@@ -13,7 +13,7 @@
   new  75-90%: 11 names, said 83.2%, 10 hit (91%)
   new  50-75%: 33 names, said 58.9%, 19 hit (58%)
   live 95-100%:  5 names, said 98.1%, 3 hit (60%)
-  live 90-95%:  6 names, said 92.4%, 5 hit (83%)
+  live 90-95%:  6 names, said 92.3%, 5 hit (83%)
   live 75-90%: 15 names, said 83.7%, 11 hit (73%)
   live 50-75%: 52 names, said 61.1%, 31 hit (60%)
   3 or more misses in 14 if the odds were right (1.9% each): 0.20%
@@ -45,7 +45,7 @@
   QB: 37% of random sign flips by class
 
 6. THE CAREER NUMBER BY GAMES PLAYED, classes 2011-2020, after team games 4 to 15
-  0-0 games played: all 2892 said 8.3%, 3.8% did; at 50%+ 12 players, said 69%, 7 did
-  1-3 games played: all 1750 said 11.8%, 10.1% did; at 50%+ 32 players, said 68%, 16 did
-  4-6 games played: all 1985 said 25.3%, 27.5% did; at 50%+ 115 players, said 73%, 81 did
-  7-17 games played: all 2925 said 36.0%, 40.0% did; at 50%+ 123 players, said 75%, 93 did
+  0-0 games played: all 2892 said 7.9%, 3.8% did; at 50%+ 12 players, said 71%, 7 did
+  1-3 games played: all 1750 said 11.5%, 10.1% did; at 50%+ 32 players, said 68%, 17 did
+  4-6 games played: all 1985 said 24.6%, 27.5% did; at 50%+ 106 players, said 76%, 79 did
+  7-17 games played: all 2925 said 35.7%, 40.0% did; at 50%+ 119 players, said 79%, 93 did
