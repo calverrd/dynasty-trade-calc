@@ -4012,7 +4012,7 @@
     const pmnStatsCols = (cols, pos) => [...(['RB', 'WR', 'TE'].includes(pos) ? [['usage', 'Role Fcst · PPG', USAGE_TIP, 1]] : []), ...cols.filter(c => c[0] === 'xfpg'), ...cols.filter(c => c[0] !== 'xfpg')];
     // (Dec 8) the score and the PPR PPG it points to, side by side ("65 ≈13.5"); unit adds "PPG" (the summary chip)
     const pmnUsageVal = (a, unit) => (a.usage == null ? '—' : `${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal opacity-75">≈${a.usageProj.toFixed(1)}${unit ? ' PPG' : ''}</span>`);
-    const pmnUsageTip = a => (a.usage == null ? '' : ` title="${esc(a.g === 1 ? `Role Forecast ${Math.round(a.usage)} this game: a role and scoring like this game's point to about ${a.usageProj.toFixed(1)} PPR PPG over the next four games (he scored ${a.uppr.toFixed(1)} PPR)` : `Role Forecast ${Math.round(a.usage)}: his role and scoring so far point to about ${a.usageProj.toFixed(1)} PPR PPG over the next four games (he's at ${a.uppr.toFixed(1)} PPR so far in this window)`)}"`);
+    const pmnUsageTip = a => (a.usage == null ? '' : ` title="${esc(a.g === 1 ? `Role Forecast after this game: role ${Math.round(a.usage)} of 100, about ${a.usageProj.toFixed(1)} PPR PPG expected over the four games that followed or follow (he scored ${a.uppr.toFixed(1)} PPR in this one)` : `Role ${Math.round(a.usage)} of 100; about ${a.usageProj.toFixed(1)} PPR PPG expected over his next four games (he's at ${a.uppr.toFixed(1)} PPR in this window)`)}"`);
     function renderPmStats(p) {
       const box = document.getElementById(NLON() ? 'pmnStatsWrap' : 'pmStatsWrap');
       if (!box || !p) return;
@@ -4377,7 +4377,7 @@
       if (left < 2) return null;   // (Dec 8, Gemini) Weeks 17-18: too few games left for a range, so no panel
       if (lastW < W - 2) return { out: true, left };
       const b = left >= 10 ? '10+' : left >= 6 ? '6-9' : '2-5', t = FR.pos[pos][b];
-      const i = Math.max(0, Math.min(Math.round(((A.usageProjRaw ?? A.usageProj) - t.lo) / FR.step), t.p.length - 1));   // (J17) comps were matched on the raw forecast
+      const i = Math.max(0, Math.min(Math.round(((A.usageComp ?? A.usageProjRaw ?? A.usageProj) - t.lo) / FR.step), t.p.length - 1));   // comps were matched on the v2 forecast (rfComp)
       return { p: t.p[i], left, b };
     }
     function pmnRangeBlock(pos, A, F, lastW) {
@@ -4387,11 +4387,11 @@
       if (!r) return '';
       if (r.out) return `<div class="text-[11px] ${PMN_MUT}">Rest-of-season odds show once he is playing again.</div>`;
       const L = ['Top 6', '7–12', '13–24', '25–36', '37+', 'Missed half'];
-      return `<div class="pt-1.5 space-y-1" title="${esc(`From the 100 past ${pos}s (2016–2025) whose Role Forecast was closest to his ${(A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
+      return `<div class="pt-1.5 space-y-1" title="${esc(`From the 100 past ${pos}s (2016–2025) whose role and scoring were closest to his (${(A.usageComp ?? A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG on the earlier Role Forecast, which this table was built and checked on) with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
           <div class="text-[10.5px] font-semibold uppercase tracking-wider ${PMN_MUT}">Rest of season · ${r.left} weeks left · ${pos} finish (PPR)</div>
           <div class="flex h-2.5 rounded-full overflow-hidden">${r.p.map((v, i) => (v ? `<i style="width:${v}%;background:${FR_COL[i]}"></i>` : '')).join('')}</div>
           <div class="flex flex-wrap gap-x-2.5 gap-y-0.5 pmn-mono text-[11px]">${r.p.map((v, i) => `<span class="inline-flex items-center gap-1"><i class="inline-block w-2 h-2 rounded-sm" style="background:${FR_COL[i]}"></i>${L[i]} <b>${v}%</b></span>`).join('')}</div>
-          <div class="text-[10px] ${PMN_MUT}">From the 100 past ${pos}s with the closest Role Forecast (${(A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG). Top 12: ${r.p[0] + r.p[1]}% · top 24: ${r.p[0] + r.p[1] + r.p[2]}%${r.p[5] < 100 ? ` (${Math.round(100 * (r.p[0] + r.p[1] + r.p[2]) / (100 - r.p[5]))}% of those who played half the rest)` : ''}.</div>
+          <div class="text-[10px] ${PMN_MUT}">From the 100 past ${pos}s closest to him in role and scoring. Top 12: ${r.p[0] + r.p[1]}% · top 24: ${r.p[0] + r.p[1] + r.p[2]}%${r.p[5] < 100 ? ` (${Math.round(100 * (r.p[0] + r.p[1] + r.p[2]) / (100 - r.p[5]))}% of those who played half the rest)` : ''}.</div>
         </div>`;
     }
     function pmnSeasonPanel(p) {
@@ -10897,7 +10897,7 @@
         ['Schedule Edge', 'PAE for defense D at a position = what each opponent scored there that week (league scoring, all its players at the position; games with 0 still count) minus that offense\'s average there in its other games; averaged over the season or the defense\'s last 4 games. Raw FPA = points allowed (the default: in a 2016–2026 backtest, season Raw FPA predicted the next 3–4 weeks better than PAE, Last 4 or median ranks; for a single week they tie). Rank 1 = toughest, 32 = easiest. Window score = average of the opponents\' ratings, byes skipped; teams with no game in the window sort last. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced). Under each team: expected points a game for its whole position group vs its own average (0.22–0.30 per point the defense allows, fitted 2016–25). For a game with a posted betting line the defense counts less (0.12–0.23 per point allowed) and the offense\'s implied total vs its own average is added (QB 0.47, RB 0.27, WR 0.62, TE 0.27 per implied point; better in 10 of 10 seasons than points allowed alone), and This week is sorted by that.', 'Stats → Schedule Edge'],
         ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Projected score = each lineup\'s starters at their Stats → Projections number, kickers and team defenses included where the league starts them. Your lineup check = your set lineup vs the best projected one; each change shows the projected gap and how often the higher projection has scored more at that gap: normal CDF of gap ÷ 9.6 (same position, or RB / WR / TE mixed), ÷ 11.2 (QB against QB, Dec 18) or ÷ 9.8 (a QB against another position), fit on 430,299 same-week pairs of players projected 6+ (QB 12+) in 2022–2025, our projections made walk-forward; only the same-position divisor (was 10.5) moved by more than season-to-season noise (under 54% = coin flip, 54–57% slight lean, 58–62% lean, 63%+ clear call). Close calls = bench players within a coin flip of the weakest starter they could replace. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation)', 'League'],
         ['Playoff trend', 'Opened on the League tab. Each week from Week 3: records and points rebuilt from Sleeper\'s matchups (commissioner overrides and the median game counted), today\'s rosters for Win Now, 500 runs; the last point is the card\'s 2,000-run number. Off if the rebuilt records don\'t match Sleeper\'s standings', 'League'],
-        ['Role Fcst', 'Stats: Role Forecast (next 4 games), 0–100, for RBs / WRs / TEs from snap share, rush share, target share, air-yard share and PPR points per game, his last 4 games blended with his season so far (Dec 8: closer than the last-4-games version in 8–9 of 10 held-out seasons; scripts/backtests/role_forecast_blend.py); the ≈ number beside it is the PPR PPG it points to. A forecast, not a pure opportunity read (± xFP is the opportunity read). The Weekly Report\'s role score is the last-3-games version.', 'Stats'],
+        ['Role Fcst', 'Stats, RBs / WRs / TEs. Two numbers. The 0–100 score is his role this season: snap share, rush share, target share, air-yard share and PPR points a game over his last 4 games and his season, each also × 4 ÷ (games + 4) so a short season counts for less, plus his last 1 and 2 games against his season. The ≈ number is the PPR PPG expected over his next 4 games: the same 27 inputs plus last season\'s PPG (4+ games), draft pick and Years 1–3. One ridge fit per position on every 2013–2025 game with 1+ offensive snap (scripts/backtests/role_v3). 100 = 20.75 PPG at RB, 18.24 at WR, 15.05 at TE; about 1% of games reach it. Past seasons, whose files count games another way, keep the version before (his last 4 games blended with his season). A forecast, not a pure opportunity read (± xFP is). The Weekly Report\'s role score is the last-3-games version.', 'Stats'],
         ['± xFP', 'Points per game minus xFP/G at every position, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage / first-down bonuses left out of both). ▲ / ▼ at ±3 and 20%+; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ expected PPG. A rest-of-season points read, not a dynasty buy / sell: in 2016–2025, ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), while ▲ players\' dynasty values kept rising against similarly valued players and ▼ players\' kept falling (a count on those seasons; the check isn\'t in the repo yet)', 'Stats'],
         ['Tier Grid', '16 bands: 7,200 · 6,100 · 5,150 · 4,350 · 3,650 · 3,050 · 2,800 · 2,550 · 2,300 · 2,100 · 1,900 · 1,700 · 1,500 · 1,350 · 1,200 · 1,000 on KTC\'s scale; on FantasyCalc, players are placed by FantasyCalc\'s own value mapped onto that scale', 'Chart'],
         ['Picks', `${DRAFT_YEARS[0]} at its projected slot; later years at Mid; ${DRAFT_YEARS[1]}–${String(DRAFT_YEARS[2]).slice(2)} Early / Mid / Late chips in the calculator only; leagues over 12 teams price by overall pick`, 'Calculator, Chart, League'],
@@ -10923,7 +10923,7 @@
         ['Projected best two seasons', 'Prospects and the Draft Board rail: his projected best two of Years 1–3 (PPR PPG; TE +0.5 per catch), a ridge fit on draft capital plus one college production stat per position (WRs also an early-breakout flag). Finished classes are scored by a fit that never saw their class. It orders a class about as well as draft pick alone (a little better at QB); its use is putting a points number on the slot (grade table on Prospects)', 'Prospects, Draft Board'],
         ['Weekly Report', 'Every Tuesday, written from the edition\'s own numbers (it does not read the news): role risers → BUY (WATCH when the role is small; HOLD when it was borrowed while a teammate missed games; WATCH, wait a game, when his newest game fell off), role drops → DOWNGRADE, running hot → HOLD, running cold on a big workload → SELL-LEAN, big moves in rookie and Year 2–3 odds. Top-24 odds for each mover (a rank, not the 12+ starter mark): his chance to score like a top-24 RB / WR (top-12 TE) over the next five weeks', 'Weekly Report'],
         ['Buys & sells', 'Scout & Waivers: one card per signal that held up when re-tested on 2020–2025 trade values: Buy · role risers, Sell · age (SELL NOW / SELL WINDOW), Sell-lean · running cold, Hold · running hot, and Young players · live odds (information only). WR BUY, Y2 JUMPED, BREAKOUT and CHEAP / PRICEY were retired on Dec 8, 2026', 'Scout & Waivers'],
-        ['Player card', 'One card with Overview, Value, Outlook and Stats. Rest-of-season finish ranges (RB / WR / TE): from his Role Forecast and the weeks left, how the 100 past player-weeks (2016–2025) with the nearest forecast finished at his position by PPR PPG (top 6 / 7–12 / 13–24 / 25–36 / 37+, or under half the weeks played)', 'Player card'],
+        ['Player card', 'One card with Overview, Value, Outlook and Stats. Rest-of-season finish ranges (RB / WR / TE): from his role and scoring (the earlier Role Forecast, on games with a touch, as its table was built) and the weeks left, how the 100 past player-weeks (2016–2025) nearest to him finished at his position by PPR PPG (top 6 / 7–12 / 13–24 / 25–36 / 37+, or under half the weeks played)', 'Player card'],
         ['Strategy call (beta)', 'BUY / HOLD / SELL for a contender (C:) and a rebuilder (R:), from where he ranks at his position on dynasty value vs FantasyCalc redraft value (counted to QB 16 (24 in superflex), RB 36, WR 48, TE 18; a gap means 5+ places for QB / TE, 6+ for RB / WR). No tag under 1,500 when he ranks outside the redraft count. Contender: SELL when he is worth 2,000+ and ranks that much higher in dynasty than in redraft, or inside the count in dynasty but outside it in redraft (or is out for the season at 2,500+); BUY when he is inside the redraft count and ranks that much higher there (or top 8 in redraft by 4+, or top 12 in redraft and 16th or worse in dynasty). Rebuilder: BUY a young player (RB 23.5 or under, WR / TE 25.5, QB 26.5) priced 4+ places higher in dynasty when a model backs him (Year 2–3 odds 50%+, a Blue Chip / Cornerstone prospect before 2 NFL games (QBs: Blue Chip), or a hit season already), or a player worth 3,500+ who is out for the season (RB 24.5 or under, WR / TE 27, QB 29; on IR with under a quarter of a typical starter\'s redraft value left), with the same model check for a Year 1–3 player; SELL on an age-table flag (SELL NOW / SELL WINDOW), a WR / TE 28+ ranking that much higher in redraft, or a Year 3+ contender SELL with no model or usage signal behind him. Each tag\'s tooltip has that rule\'s 2020–2025 track record. Not the same as Scout\'s BUY / SELL signals', 'Player card, Trade Chart']
       ];
       const cards = document.getElementById('aboutRulesCards');
@@ -10971,7 +10971,7 @@
       'Schedule Edge': ['weekly', 'stats', 'How easy each team\'s upcoming matchups are at a position, from points allowed.'],
       'Matchups': ['team', 'league', 'This week\'s projected scores, your lineup check and each game\'s win chance.'],
       'Playoff trend': ['team', 'league', 'Your playoff odds week by week, rebuilt from Sleeper\'s results.'],
-      'Role Fcst': ['weekly', 'stats', 'A 0–100 forecast of his role over the next 4 games; the ≈ number is the PPR PPG it points to.'],
+      'Role Fcst': ['weekly', 'stats', 'His role this season from 0 to 100, and beside it (≈) the PPR PPG we expect over his next 4 games.'],
       '± xFP': ['weekly', 'stats', 'Points per game minus expected points per game, flagged at ±3 and 20%+: a rest-of-season read, not a dynasty one.'],
       'Tier Grid': ['values', 'chart', '16 value bands on KTC\'s scale.'],
       'Picks': ['values', 'calc', 'Next year\'s picks at their projected slot; later years at Mid.'],
@@ -11042,8 +11042,9 @@
       { name: 'Trade card: the Hold read', test: 'seasons', tab: 'calc', metric: '58% · 61%', lbl: 'favoured side ahead after 1 · 2 years, age curves refit without the test season', vs: 'shipped curves 59% · 64% · shuffled ages 51% · 50%', pop: 'Simulated near-even trades (1–3 for 1–3 within 15%, Market within 5 points) on real 2020–2025 values, 54,000 packages; Hold favoured a side by 5+', verdict: 'Holds up', cls: AB_GOOD,
         note: 'Hold = how the edge changes on 2-year values; it is part of the Take it / Pass score. The shipped age curves were fit on 2020–2024 history, which overlaps the test, so the headline uses curves refit on the other seasons. With the shipped curves every season landed 57–62% (1 year) and 61–65% (2 years). Simulated packages, not real trades.' },
       // index.html rule "Role Fcst"
-      { name: 'Role Forecast', test: 'seasons', tab: 'stats', metric: '3.39 · 3.16 · 2.45', lbl: 'average miss, next 4 games, PPR PPG, RB · WR · TE', vs: 'last-4-games version 3.44 · 3.24 · 2.50', pop: 'Held-out seasons 2016–2025, RB / WR / TE', verdict: 'Edges last 4', cls: AB_MID,
-        note: 'Blends his last 4 games with his season so far. A 1–2.5% smaller miss, but a steady one: closer in 8–9 of 10 held-out seasons, both halves (scripts/backtests/role_forecast_blend.py).' },
+      { name: 'Role Forecast', test: 'seasons', tab: 'stats', metric: '3.21 · 2.92 · 1.97', lbl: 'average miss, next 4 games, PPR PPG, RB · WR · TE', vs: 'version before 3.33 · 3.06 · 2.09', pop: '2020–2025, 31,385 forecasts from a player\'s first game on, each season by a fit that never saw it', verdict: 'Beats the last one', cls: AB_GOOD,
+        lines: ['Closer in 6 of 6 seasons at each position', '2026 Weeks 1–15: 3.13 · 2.74 · 1.87 vs 3.28 · 2.93 · 2.02', '0–100 score alone, all three positions: 2.80 vs 2.86'],
+        note: 'Since Dec 22. A 4–6% smaller miss from last season\'s PPG, draft pick, NFL year and his last game or two, and from counting games one way: the version before was fit on files that left out most games without a touch, so this season it ran high, by 0.2 PPG at RB and 0.5 at TE. What\'s left: WRs ran 0.2 high on 2020–2025, and TEs run 0.4 high this season.' },
       // index.html finish ranges (patch 63)
       { name: 'Rest-of-season finish ranges', test: 'seasons', tab: '', metric: '10.0–10.3%', lbl: 'Brier skill over base rates', vs: 'top-12 odds within 4–5 points', pop: 'Held-out check, 2016–2025 player-weeks', verdict: 'Calibrated', cls: AB_GOOD,
         note: 'On the player card\'s Overview for RB / WR / TE. One known miss: when the table said 90%+ for a top-24 finish, 82% happened (said 92, 147 player-weeks), so read the top-24 odds of 90%+ as about 10 points high.' }
@@ -11124,13 +11125,13 @@
         ['Points age curves', 'Next season\'s PPG against this season\'s by age, times the share still playing 8+ games: Team timeline. (The sell table is its own table.)']]],
       ['Windows', [
         ['3 games', 'Weekly Report role score, Scout usage.'],
-        ['4 games', 'Stats Last 4, Role Forecast (blended with the season), backfield share, Schedule Edge Last 4.'],
+        ['4 games', 'Stats Last 4, Role Forecast (with the season, last season and his newest game or two), backfield share, Schedule Edge Last 4.'],
         ['Horizons', 'This week (Projections) · next 4 games (Role Forecast) · 5 weeks (top-24 odds) · 6 weeks to 6 months (Scout cards) · next season (sell table, WR formula) · 2 years (Hold) · Years 2–3 (Year 2–3 odds) · Years 1–3 (QB Prospects) · any completed season so far (WR / RB / TE Prospects, pick odds).']]],
       ['Scoring basis', [
         ['Your league\'s scoring', 'Stats, Projections, ± xFP, Matchups, Schedule Edge, K and D/ST.'],
         ['PPR', 'Weekly Report, Role Forecast, finish ranges, Breakout, pick odds (TEs 1.5 a catch, QBs 6 a passing TD), the model marks.']]],
       ['What each record was measured on', [
-        ['Seasons', 'Pick odds 2015–2023 classes · Prospects 2011–2024 · Weekly Report points 2016–2025 · trade-value records 2020–2025 (KTC scale) · sell table and points age curves 2015–2024 · WR next-year formula 2011–2024 · value age curves 2020–2024 · finish ranges 2016–2025 · Breakout 2018–2024 · Schedule Edge 2016–2025 · D/ST 2016–2025.']]]
+        ['Seasons', 'Pick odds 2015–2023 classes · Prospects 2011–2024 · Weekly Report points 2016–2025 · trade-value records 2020–2025 (KTC scale) · sell table and points age curves 2015–2024 · WR next-year formula 2011–2024 · value age curves 2020–2024 · finish ranges 2016–2025 · Role Forecast 2013–2025 · Breakout 2018–2024 · Schedule Edge 2016–2025 · D/ST 2016–2025.']]]
     ];
     const abGlossHtml = (rows, open) => `<details class="ab-fold rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] bg-white dark:bg-[#171b21] px-3.5 text-xs"${open ? ' open' : ''}><summary class="min-h-[44px] flex items-center font-extrabold cursor-pointer">Glossary: what each word and number means</summary>
       <div class="pb-3 space-y-3">${rows.map(([g, items]) => `<div><div class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae] mb-1">${g}</div><dl class="space-y-1 text-[11.5px] leading-snug">${items.map(([t, d]) => `<div><dt class="inline font-bold">${t}:</dt> <dd class="inline text-[#3d4652] dark:text-[#c3cad3]">${d}</dd></div>`).join('')}</dl></div>`).join('')}</div></details>`;
@@ -11140,7 +11141,8 @@
       'Nothing reads the news: the Weekly Report column and the signals come from the numbers and Sleeper\'s injury status.'];
     const AB_NEXT = [['After Week 18', 'Refit the age-sell table (SELL NOW / SELL WINDOW): the 2025 flags did better than it expected. Rerun the WR next-year formula with 2025 → 2026 outcomes, and look at RBs and TEs again.'],
       ['After Week 18', 'Prospect odds on one target, best two of Years 1–3 (B2S): a fit for each mark (WR / RB 10–20, TE 8–18), checked first on the 2024 class, which nothing has seen yet.'],
-      ['After Week 18', 'Three changes built and switched off until their 2026 checks pass: "Strong role" splits into New starter and Bigger role; QB next-year odds; a WR curve on the Role Forecast\'s ≈ PPG.'],
+      ['After Week 18', 'Two changes built and switched off until their 2026 checks pass: "Strong role" splits into New starter and Bigger role; QB next-year odds. (A third, a WR curve on the old Role Forecast, was replaced by the Dec 22 version.)'],
+      ['After Week 18', 'Rebuild the 2016–2025 stats files so every season counts a game the same way (1+ offensive snap), then move the Role Forecast and the rest-of-season finish odds onto them.'],
       ['After Week 18', 'Refit the Weekly Report\'s top-24 / top-12 odds with 2026 in (RBs ran about 5 points high on 2026).'],
       ['Jan 11', 'Next-draft pick aging: separate the November-to-draft-day rise from 2-year retention.'],
       ['Jan 11', 'A rookie WR odds-riser card (odds up after Game 8). It shows only if it passes a fresh check.'],
@@ -11405,7 +11407,7 @@
       try {
         const d = await (await fetch(`data/stats/${y}.json`, { cache: 'no-cache' })).json();
         const players = [];
-        Object.entries(d.players).forEach(([gid, pl]) => players.push({ gid, n: pl.n, pos: pl.pos, sl: pl.sl || '', rows: pl.rows.map(r => statsRowObj(d.cols, r)) }));
+        Object.entries(d.players).forEach(([gid, pl]) => players.push({ gid, n: pl.n, pos: pl.pos, sl: pl.sl || '', rf: Array.isArray(pl.rf) ? pl.rf : null, rows: pl.rows.map(r => statsRowObj(d.cols, r)) }));
         // expected points (xFP, nflverse ffopportunity) can publish a week after the box scores: rows past the last
         // week that has any xFP are marked, so xFP/G and ± xFP average only the weeks that have it
         // rush share per row: his carries / his team's carries that week (summed over every player in the file)
@@ -11460,7 +11462,7 @@
     // PPG from snap share, rush share, target share, air-yard share and PPR points per game, fit on 2016-2025 rolling
     // 4-game windows (ridge, offline fit). Scaled so 100 = the 99th-percentile forecast at the position.
     // Held-out R^2 for next-4 PPG beat PPG alone: RB 0.54 vs 0.50, WR 0.54 vs 0.49, TE 0.50 vs 0.42.
-    const USAGE_TIP = 'Role Forecast, next 4 games (0–100): a forecast of his PPR PPG over the next four games. Since Dec 8 it blends two reads of the same inputs (snap share, rush share, target share, air-yard share and PPR points per game): his last 4 games and his season so far, with the season counting about two thirds (RB, TE) to three quarters (WR). Tested on seasons it was not fit on, it missed by 3.39 PPG for RBs, 3.16 for WRs and 2.45 for TEs, against 3.44 / 3.24 / 2.50 for the last-4-games version, and did better in 8–9 of 10 seasons. Not a pure opportunity measure (his PPG is about a third of it); ± xFP is the opportunity read. The ≈ number beside it is the PPR PPG it points to; on a game row it is the forecast as it stood after that game. Rough guide (PPR PPG): RB 60 ≈ 12, 80 ≈ 17 · WR 60 ≈ 11, 80 ≈ 15 · TE 60 ≈ 9, 80 ≈ 12. The Weekly Report keeps the last-3-games role score: a jump of 8+ makes him a role riser, and risers\' trade values beat similar players by about 20% over six weeks (2020–2025), unless his newest game fell off (Scout → Buys & sells).';
+    const USAGE_TIP = 'Role Forecast. The 0–100 score reads his role this season: snap share, rush share, target share, air-yard share and PPR points a game, over his last 4 games and his whole season, and whether his last game or two moved away from it. The ≈ number is the PPR PPG we expect over his next four games: the same inputs plus last season\'s PPG, his draft pick and his NFL year, which count most while the season is young. Tested on 2020–2025, each season by a fit that never saw it, the ≈ number missed by 3.21 PPG for RBs, 2.92 for WRs and 1.97 for TEs, against 3.33 / 3.06 / 2.09 for the version before, closer in 6 of 6 seasons. Not a pure opportunity measure (his own scoring is part of it); ± xFP is the opportunity read. On a game row, both as they stood after that game. Past seasons show the version before. Rough guide (PPR PPG): RB 60 ≈ 12, 80 ≈ 17 · WR 60 ≈ 11, 80 ≈ 15 · TE 60 ≈ 9, 80 ≈ 12. The Weekly Report keeps the last-3-games role score: a jump of 8+ makes him a role riser, and risers\' trade values beat similar players by about 20% over six weeks (2020–2025), unless his newest game fell off (Scout → Buys & sells).';
     const UTIL_W = { RB: { b0: 1.6999, w: [0.03253, 6.84395, 12.65552, 0.15887, 0.33757], top: 20.89 },
       WR: { b0: 0.6621, w: [0.03233, 13.87153, 21.65826, -1.26954, 0.33745], top: 18.21 },
       TE: { b0: 0.4853, w: [0.0296, 27.69977, 22.58976, 7.82827, 0.17684], top: 14.97 } };
@@ -11483,11 +11485,47 @@
       const x = [m('snpp'), m('rsh'), m('tsh'), m('aysh'), ppr];
       return M.b0 + M.w.reduce((t, w, i) => t + w * x[i], 0);
     }
-    // hist (his games this season through the window's last week) makes it v2; without it, v1 over the rows given
-    function usageScore(pos, rows, hist) {
+    // (Dec 22) Role Forecast v3 and the usage score, on one definition of a game (1+ offensive snap, or something in the box score). Two reads of the same
+    // season: f = the forecast (≈ PPG): snap, rush, target and air-yard share and PPR points a game over his last 4 games and his season, how thin
+    // the season still is, last season's points a game, NFL year and draft pick, and his last 1 and 2 games against his season; u = the
+    // 0-100 score: the same without last season, year and pick, so it stays a read of this season's role. Ridge fits on 2013-2025
+    // (weights in rfInputs' order, intercept first; scripts/backtests/role_v3/role_export.py; NUMBERS N164-N166). Each season 2020-2025 by a fit that never
+    // saw it: average miss RB 3.33 -> 3.21, WR 3.06 -> 2.92, TE 2.09 -> 1.97, better in 6 of 6 seasons at each; 2026 Weeks 1-15 the
+    // same way. top = v2's, so a 65 still means the same PPG (about 1% of forecasts reach 100).
+    // It needs "rf" on the player ([last season's PPR points a game or null, NFL season, draft pick]; build_stats.py), so season files built before that,
+    // and all past seasons until they're rebuilt, stay on v2, which was fit on those files.
+    const RF3_W = {
+      RB: { top: 20.75,
+        f: [0.51481, 0.047042, -0.076858, -3.2727, 9.3076, -3.2342, 16.705, -23.581, 18.568, 0.20957, 0.49013, 0.79472, 0.00020652, 0.10353, -5.5335, 3.0229, -16.7, 8.9376, 63.277, -55.662, -0.34883, -0.38579, 0.018063, 0.36683, 0.070951, 7.6637, 3.3042, -0.22359, -0.5319, -0.16259, 0.095436, -1.2342, 0.020682, 1.4465, 1.0519, 0.031405, 0.16056, 1.6119],
+        u: [0.87136, 0.052257, -0.098124, -2.7365, 9.953, 0.99783, 16.544, -27.112, 21.669, 0.25112, 0.47913, 1.4208, -0.025021, 0.16831, -10.402, 9.6696, -36.117, 30.418, 76.459, -70.188, -0.40004, -0.37107, 0.020592, 1.1866, 0.94195, 0.03074, 0.022897, 1.6112] },
+      WR: { top: 18.24,
+        f: [-0.19644, 0.016743, -0.026411, 38.562, -29.357, 5.3809, 11.103, -1.1763, -0.62573, 0.30457, 0.48132, 0.075011, 0.012342, 0.064849, -74.567, 65.326, -20.25, 7.0761, -3.7069, 6.4033, -0.78496, -0.093614, 0.0028651, 0.54109, 0.30714, 7.8022, 0.055123, 2.109, 0.071, -0.46173, 0.10821, -1.364, 0.0064062, 1.3563, 2.4628, 0.021391, 0.93803, 0.86754],
+        u: [0.31355, 0.01583, -0.043165, 36.901, -25.706, 5.1334, 14.829, -0.59905, -0.19932, 0.31259, 0.50254, 0.83876, 0.010477, 0.1116, -72.56, 65.109, -22.744, 14.763, -4.806, 6.9191, -0.78349, -0.10147, 0.0057753, 1.2558, 2.3199, 0.0215, 0.93217, 0.6746] },
+      TE: { top: 15.05,
+        f: [0.10851, 0.022501, -0.029934, 28.556, -11.02, 3.0048, 26.857, 4.4255, 0.11647, 0.14216, 0.31694, -0.66312, -0.023429, 0.079282, -51.985, 64.322, -27.549, 7.9898, -1.4673, -4.9542, -0.10485, -0.37588, -0.015126, 0.53564, -0.88368, 10.146, 1.0973, -0.025862, -0.13248, -0.085561, 0.20063, -1.7092, 0.0071081, 1.6912, -0.69275, 0.016971, -0.072143, 2.9219],
+        u: [0.43461, 0.022728, -0.043124, 24.876, -9.6875, 2.8112, 29.471, 3.9689, 3.3811, 0.15003, 0.30931, -0.31188, -0.02658, 0.11697, -39.748, 75.788, -25.953, 12.67, 0.15469, -8.4781, -0.11722, -0.33894, 0.0064557, 1.7601, -1.0737, 0.017497, -0.028133, 2.7591] } };
+    const RF3_THIN = 4;   // thin = 4 / (games + 4): 0.8 after one game, 0.5 after 4, 0.2 after 16
+    function rfInputs(pos, h, rf) {
+      const n = h.length, t = RF3_THIN / (n + RF3_THIN), mean = a => a.reduce((x, y) => x + y, 0) / a.length;
+      const V = {}; ['snpp', 'rsh', 'tsh', 'aysh', 'ppr'].forEach(k => { V[k] = h.map(r => (k === 'ppr' ? statsPoints(r, pos, STATS_STD_SC) : Number(r[k]) || 0)); });
+      const raw = ['snpp', 'rsh', 'tsh', 'aysh', 'ppr'].flatMap(k => [mean(V[k].slice(-4)), mean(V[k])]), now = [t, ...raw.map(x => x * t)];
+      const py = rf[0], no = py == null ? 1 : 0, yg = rf[1] != null && rf[1] <= 3 ? 1 : 0, lp = Math.log(rf[2] || 262);
+      const past = [py || 0, (py || 0) * t, no, no * t, yg, yg * t, lp * yg, lp * yg * t, lp * no, lp * no * t];
+      const move = [2, 1].flatMap(m => ['snpp', 'tsh', 'rsh'].map(k => mean(V[k].slice(-m)) - mean(V[k])));
+      return { f: [...raw, ...now, ...past, ...move], u: [...raw, ...now, ...move] };
+    }
+    const rfDot = (w, x) => Math.max(0, x.reduce((t, v, i) => t + w[i + 1] * v, w[0]));
+    // v2 on the games the finish-range table (data/finish-ranges.json) was matched on: its 2016-2025 files leave out most games he was on the field for with
+    // no touch, and this season's file has them. With them in, 2026 players land up to 3.6 PPG low in the table (0.5+ for 186 of 452)
+    const rfComp = (pos, h) => { const B = UTIL_W2[pos], q = h.filter(r => (Number(r.tgt) || 0) + (Number(r.car) || 0) + (Number(r.att) || 0) > 0 || statsPoints(r, pos, STATS_STD_SC) !== 0); return q.length ? Math.max(0, B.c + B.a * usagePred1(pos, q.slice(-4)) + B.b * usagePred1(pos, q)) : null; };
+    // hist (his games this season through the window's last week) makes it the forecast after that week: v3 with rf, else v2; without hist, v1 over the rows given.
+    // proj = ≈ PPG, projRaw = the same before the staged J17 curve (v2 only), comp = the forecast the finish-range table is read at
+    function usageScore(pos, rows, hist, rf) {
       const M = UTIL_W[pos]; if (!M || !rows.length) return null;
       const B = UTIL_W2[pos], h = hist && hist.length ? hist.slice().sort((a, b) => a.w - b.w) : null;
-      if (B && h) { const pred = B.c + B.a * usagePred1(pos, h.slice(-4)) + B.b * usagePred1(pos, h); return { score: Math.max(0, Math.min(100, 100 * pred / B.top)), proj: Math.max(0, pos === 'WR' && JAN.j17 ? rfWrQ(pred) : pred), projRaw: Math.max(0, pred), v: 2 }; }
+      if (h && Array.isArray(rf) && RF3_W[pos]) { const R = RF3_W[pos], x = rfInputs(pos, h, rf), p = rfDot(R.f, x.f);
+        return { score: Math.min(100, 100 * rfDot(R.u, x.u) / R.top), proj: p, projRaw: p, comp: rfComp(pos, h), v: 3 }; }
+      if (B && h) { const pred = B.c + B.a * usagePred1(pos, h.slice(-4)) + B.b * usagePred1(pos, h); return { score: Math.max(0, Math.min(100, 100 * pred / B.top)), proj: Math.max(0, pos === 'WR' && JAN.j17 ? rfWrQ(pred) : pred), projRaw: Math.max(0, pred), comp: Math.max(0, pred), v: 2 }; }
       const pred = usagePred1(pos, rows);
       return { score: Math.max(0, Math.min(100, 100 * pred / M.top)), proj: Math.max(0, pred), v: 1 };
     }
@@ -11529,7 +11567,7 @@
       a.tprr = a.rt ? a.tgt / a.rt : 0; a.yprr = a.rt ? a.cy / a.rt : 0; a.tps = a.snp ? a.tgt / a.snp : 0;
       a.cmpatt = a.att ? `${a.cmp}/${a.att}` : '';
       a.rshp = perG('rsh') * 100;
-      const us = usageScore(pos, rows, usageHist(pl, rows)); a.usage = us ? us.score : null; a.usageProj = us ? us.proj : null; a.usageProjRaw = us ? (us.projRaw ?? us.proj) : null;
+      const us = usageScore(pos, rows, usageHist(pl, rows), pl && pl.rf); a.usage = us ? us.score : null; a.usageProj = us ? us.proj : null; a.usageProjRaw = us ? (us.projRaw ?? us.proj) : null; a.usageComp = us ? (us.comp ?? a.usageProjRaw) : null;
       // ± column = ± xFP at every position (Dec 2026 audit): the Role Forecast leans on trailing PPG (about 38% of its
       // RB / WR weight), so a PPG-minus-forecast gap shrinks every top scorer toward the mean and isn't an opportunity
       // read. The forecast stays in its own column.
@@ -11548,7 +11586,7 @@
       if (none('wopr')) a.wopr = null;
       if (none('rt')) { a.rt = a.tprr = a.yprr = null; }
       if (none('snp') && none('snpp')) { a.snp = a.snpp = a.tps = null; }
-      if (none('snpp') || none('tsh')) { a.usage = a.usageProj = a.usageProjRaw = null; }
+      if (none('snpp') || none('tsh')) { a.usage = a.usageProj = a.usageProjRaw = a.usageComp = null; }
       return a;
     }
     // (Dec 11) a negative stat (rushing yards, aDOT) reads with a true minus, as the site's other numbers do
@@ -12161,7 +12199,7 @@
     // points read, same numbers as the Players table's ± xFP). Each entry: [key, label, one-line how-to-read].
     const UV_VIEWS = [
       ['xfp', 'xFP/G vs PPG', 'x = expected points a game from his carries and targets, y = points a game, both in your league\'s rec / TE premium / pass TD / INT values (the Players table\'s ± xFP). Below the diagonal = role ahead of points (due to score more the rest of the season), above = points ahead of role (due to score less). A points read, not a dynasty buy / sell: dynasty values kept following points in 2020–2025.'],
-      ['role', 'Role Forecast vs PPG', 'x = the Role Forecast (snaps, rush share, target share, air-yard share and PPR PPG: the next-4-games forecast), y = PPR PPG. Above the diagonal = scoring ahead of what the role forecasts. About 38% of the forecast is his own PPG, so gaps here are smaller than on xFP/G.'],
+      ['role', 'Role Forecast vs PPG', 'x = the PPR PPG we expect over his next 4 games (the ≈ number in the Players table: his role, scoring, last season and draft pick), y = his PPR PPG. Above the diagonal = scoring more than we expect from here. His own PPG is a third to a half of the forecast by midseason, so gaps here are smaller than on xFP/G.'],
       ['wopr', 'WOPR vs PPG', 'WOPR = 1.5 × target share + 0.7 × air-yard share. With target share, the best early-season predictor of later PPG for WRs / TEs in the 2016–2025 backtest. Line = trend over every qualified player.'],
       ['tsh', 'Target share vs PPG', 'Share of team targets. Best predictor of rest-of-season PPG for WRs / TEs in the backtest; ignores how deep the targets are. Line = trend over every qualified player.'],
       ['split', 'Role split', 'What kind of role. WR / TE: target share vs air-yard share (dashed = WOPR 0.3 / 0.5 / 0.7). RB: share of his team\'s RB carries vs target share. QB: passing vs rushing xFP/G.'],
@@ -12217,7 +12255,7 @@
         hasEp: xr.some(r => r.rec_x != null || r.td_x != null),
       };
       const us = usageScore(pos, rows); a.role = us ? us.proj : null;                       // v1 over these weeks (role momentum compares windows)
-      const uf = usageScore(pos, rows, usageHist(pl, rows)); a.roleF = uf ? (uf.projRaw ?? uf.proj) : null;   // (J17: the chart keeps the raw forecast) v2: the forecast after the window's last week
+      const uf = usageScore(pos, rows, usageHist(pl, rows), pl && pl.rf); a.roleF = uf ? (uf.projRaw ?? uf.proj) : null;   // the forecast after the window's last week, as the Players table shows it (J17's curve stays off the chart)
       if (wk.length >= 2) { const v = wk.reduce((t, q) => t + (q.p - ppgL) ** 2, 0) / (wk.length - 1); a.sd = Math.sqrt(v); }
       const lo = wk.reduce((m, q) => (q.p < m.p ? q : m), wk[0]), hi = wk.reduce((m, q) => (q.p > m.p ? q : m), wk[0]);
       a.min = lo; a.max = hi; a.boom = wk.length ? 100 * wk.filter(q => q.p >= UV_BOOM[pos]).length / wk.length : 0;
@@ -13148,7 +13186,7 @@
       const usageCell = r => {
         const a = r.a;
         if (a.usage == null) return '<td class="px-2 py-1.5 text-right text-[#5d6672] dark:text-[#98a2ae]">—</td>';
-        const tip = `Role Forecast ${Math.round(a.usage)}: his role and scoring so far point to about ${a.usageProj.toFixed(1)} PPR PPG over the next four games (he's at ${a.uppr.toFixed(1)} PPR so far in this window)`;
+        const tip = `Role ${Math.round(a.usage)} of 100; about ${a.usageProj.toFixed(1)} PPR PPG expected over his next four games (he's at ${a.uppr.toFixed(1)} PPR in this window)`;
         return `<td class="px-2 py-1.5 text-right font-bold"${heat(r, 'usage')} title="${esc(tip)}">${statsFmt('usage', a.usage)}<span class="ml-1 text-[10px] font-normal text-[#5d6672] dark:text-[#98a2ae]">≈${a.usageProj.toFixed(1)}</span></td>`;
       };
       const logInner = r => {

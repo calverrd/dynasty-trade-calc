@@ -16,6 +16,10 @@ Finder's D/ST view. Optional: if play-by-play is missing the players are written
 Raw box-score stats only: fantasy points are scored in the browser with each league's own Sleeper
 scoring_settings, so per-game bonuses (100-yard games, 50+ yard TDs) are counted from these rows.
 
+Each RB / WR / TE also carries "rf" (Dec 22 2026): what the Role Forecast needs besides this season's games, [PPR points a
+game last season, NFL season, draft pick] (role_priors below). A file without it (seasons built before) keeps the page
+on the older forecast.
+
 Past seasons are final once every regular-season game is played; a final season's file is never rewritten
 unless --rebuild is given. Each file is checked before it is written (rows present, no more than a 15% drop
 in players vs the file it replaces); a failed check leaves the old file in place and exits 1.
@@ -462,6 +466,10 @@ def build(y):
         players[pid] = o
     out = {"season": y, "final": FINAL.get(y, False), "built": datetime.now(timezone.utc).strftime("%Y-%m-%d"),
            "weeks": int(d.w.max()) if len(d) else 0, "cols": COLS, "players": players}
+    try:
+        role_priors(y, players)
+    except Exception as e:  # noqa: BLE001  (optional: the page keeps the older forecast without it)
+        print(f"  ({y}: role priors skipped: {type(e).__name__}: {e})")
     if FINAL.get(y):
         out["missing"] = [c for c in COV_COLS + SNAP_COLS if d[c].isna().all()]   # (Dec 12) columns the source didn't record this season
     if k_rows:
@@ -476,6 +484,43 @@ def build(y):
     except Exception as e:  # noqa: BLE001
         print(f"  (def block skipped: {e})")
     return out
+
+
+UDFA = 262        # the draft pick an undrafted player counts as (one past the last pick; NUMBERS N165)
+PRIOR_MIN = 4     # games last season for his points a game to count (NUMBERS N165)
+
+
+def role_priors(y, players):
+    """(Dec 22 2026) The Role Forecast's inputs that aren't in this season's games (index.html RF3; scripts/backtests/role_v3): "rf" on each RB / WR / TE =
+    [PPR points a game last season (null under 4 games), NFL season (1 = rookie; null unknown), overall draft pick (262 = undrafted)].
+    Last season's games are counted the way this file counts them (1+ offensive snap, or something in the box score) and scored by
+    nflverse's own PPR. Nothing is written when last season has no snap counts (before 2012). Never blocks the players."""
+    p = y - 1
+    sp, np_ = os.path.join(RAW, f"stats_player_week_{p}.csv"), os.path.join(RAW, f"snap_counts_{p}.csv")
+    if not (get(f"{REL}/stats_player/stats_player_week_{p}.csv", sp, optional=True) and get(f"{REL}/snap_counts/snap_counts_{p}.csv", np_, optional=True)):
+        print(f"  {y}: no role priors ({p} stats or snap counts missing)")
+        return 0
+    w = pd.read_csv(sp, low_memory=False)
+    w = w[w.season_type == "REG"].drop_duplicates(["player_id", "week"])
+    w = pd.DataFrame({"id": w.player_id, "w": col(w, "week").astype(int), "pts": col(w, "fantasy_points_ppr"),
+                      "touch": col(w, "carries") + col(w, "targets") + col(w, "attempts")})
+    sn = pd.read_csv(np_, low_memory=False)
+    sn = sn[sn.game_type == "REG"].merge(pfr2gsis, left_on="pfr_player_id", right_on="pfr_id", how="inner").drop_duplicates(["gsis_id", "week"])
+    sn = pd.DataFrame({"id": sn.gsis_id, "w": sn.week.astype(int), "snp": pd.to_numeric(sn.offense_snaps, errors="coerce").fillna(0)})
+    g = w.merge(sn, on=["id", "w"], how="outer").fillna({"pts": 0, "touch": 0, "snp": 0})
+    g = g[(g.snp > 0) | (g.touch > 0) | (g.pts != 0)].groupby("id").pts.agg(["mean", "size"])
+    ppg = {i: round(float(r["mean"]), 2) for i, r in g.iterrows() if r["size"] >= PRIOR_MIN}
+    info = pl.drop_duplicates("gsis_id").set_index("gsis_id")
+    rook, pick = pd.to_numeric(info.rookie_season, errors="coerce"), pd.to_numeric(info.draft_pick, errors="coerce")
+    n = 0
+    for pid, o in players.items():
+        if o["pos"] not in ("RB", "WR", "TE"):
+            continue
+        r0, d0 = rook.get(pid), pick.get(pid)
+        o["rf"] = [ppg.get(pid), None if r0 is None or pd.isna(r0) else max(1, y - int(r0) + 1), UDFA if d0 is None or pd.isna(d0) else int(d0)]
+        n += 1
+    print(f"  {y}: role priors on {n} players, {sum(1 for o in players.values() if o.get('rf') and o['rf'][0] is not None)} with a {p} season")
+    return n
 
 
 def check(y, new, old):
