@@ -50,7 +50,7 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 | ~~TE variants~~ | **waits for 2028** (Dec 21 budget order; HaSS and weight are a stopped line, yard share is below the cap) | — | — |
 | ~~RB ridge vs L2 logistic~~ | **waits for 2028** (Dec 21 budget order; when it runs: keep the ridge unless the range clears 0) | — | — |
 | WR garbage-free target shares | new information | MAE + bias gate + squared error | decide, because it is frozen now |
-| ESPN in the WR / TE / QB blend | new information | MAE + bias gate + squared error | decide, only if the pregame-snapshot check passes for 2026 too |
+| ESPN in the WR / TE / QB blend | new information | MAE + bias gate + squared error | decide (the pregame-snapshot check passed Dec 22, narrowly and on one week; see §3's J24 note) |
 | Game-day active odds | new information | log loss (A), then squared error and bias (B) | decide, as one of seven first-look seasons |
 
 ## 3. Order
@@ -87,6 +87,11 @@ Gemini's confirmation pass still follows for any page change.
    - Same-position winners are then fit **together**, and the combination is checked.
    - WR EPA is judged against both bases, with and without the breakout form (F2, a February item), because the notes
      say the breakout cutoff trails the model without it walk-forward.
+   - **J24 note, ESPN's pregame check (Dec 22; nearmiss_lab/j24_step0.py, out/j24_step0.txt).** Saturday night's snapshot against a fetch after Monday's game, Week 15 of 2026.
+     Filed rule: within 0.1 for 95%+ of players. **Pass, 95.5% (567 of 594).** Of the 342 projected above 0 it is 92.1%, so it rests on counting everyone, as filed. The 27 that
+     changed look like news before kickoff (six to 0, teammates up). Players projected both times who played got no closer to the actual score (MAE 4.122 to 4.158), and
+     nothing that had kicked off before the snapshot moved (125 rows of Week 15, all of Weeks 13 and 14). No sign of a rewrite after games. One week only.
+     ESPN's kept number is its last one before kickoff; the site builds earlier, so a live blend has to be graded on what ESPN showed at build time.
 4. **One refit with the winners, then the tier cuts once.**
    - Each tier needs 15+ settled players, and adjacent tiers must be separated, else they merge. Hits fall about 16%
      on the new label, so the 70+ tier shrinks.

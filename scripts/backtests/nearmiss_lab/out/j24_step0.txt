@@ -1,0 +1,14 @@
+fetched 2026-12-20T03:34Z -> 2026-12-22T14:01Z | Week 15 games by date and status now: {('2026-12-17', 'complete'): 1, ('2026-12-19', 'complete'): 2, ('2026-12-20', 'complete'): 12, ('2026-12-21', 'complete'): 1}
+Week 15 rows: both 719 | only before 0 | only after 1
+FILED RULE, all players with games after the snapshot: n=594; within 0.1: 95.5%; changed 27, median |change| 1.08, to zero 6, from zero 4; MAE to actual 2.669 -> 2.649; changed rows moved toward the actual 59%, changed-row MAE 3.35 -> 2.97
+  of them projected above 0 before or after: n=342; within 0.1: 92.1%; changed 27, median |change| 1.08, to zero 6, from zero 4; MAE to actual 4.071 -> 4.041; changed rows moved toward the actual 59%, changed-row MAE 3.35 -> 2.97
+    QB: n=27; within 0.1: 96.3%; changed 1, median |change| 0.13, to zero 0, from zero 0; MAE to actual 6.695 -> 6.699; changed rows moved toward the actual 0%, changed-row MAE 1.50 -> 1.64
+    RB: n=73; within 0.1: 89.0%; changed 8, median |change| 1.85, to zero 2, from zero 1; MAE to actual 3.486 -> 3.435; changed rows moved toward the actual 62%, changed-row MAE 3.37 -> 2.90
+    WR: n=120; within 0.1: 89.2%; changed 13, median |change| 0.84, to zero 3, from zero 1; MAE to actual 4.459 -> 4.416; changed rows moved toward the actual 62%, changed-row MAE 4.14 -> 3.75
+    TE: n=70; within 0.1: 94.3%; changed 4, median |change| 1.84, to zero 1, from zero 2; MAE to actual 3.115 -> 3.093; changed rows moved toward the actual 50%, changed-row MAE 1.31 -> 0.91
+    K: n=26; within 0.1: 100.0%; changed 0, median |change| nan, to zero 0, from zero 0; MAE to actual 3.820 -> 3.820
+    DST: n=26; within 0.1: 96.2%; changed 1, median |change| 0.17, to zero 0, from zero 0; MAE to actual 4.025 -> 4.015; changed rows moved toward the actual 100%, changed-row MAE 3.06 -> 2.89
+  projected both times and played: n=331; within 0.1: 94.9%; changed 17, median |change| 0.58, to zero 0, from zero 0; MAE to actual 4.122 -> 4.158; changed rows moved toward the actual 53%, changed-row MAE 3.68 -> 4.38
+Already played when the snapshot was taken: n=125; within 0.1: 100.0%; changed 0, median |change| nan, to zero 0, from zero 0; MAE to actual 2.595 -> 2.595
+Week 13 (finished before the snapshot): n=712; within 0.1: 100.0%; changed 0, median |change| nan, to zero 0, from zero 0; MAE to actual 2.604 -> 2.604
+Week 14 (finished before the snapshot): n=713; within 0.1: 100.0%; changed 0, median |change| nan, to zero 0, from zero 0; MAE to actual 2.747 -> 2.747
