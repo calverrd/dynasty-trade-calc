@@ -912,5 +912,11 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Tests: new tests/proj/test_mix.py (12), test_role_priors.py (3), tests/site/check_mix.mjs (25), check_role.mjs (24), check_se_edge.mjs (40), each new number checked against the lab's own
   fitted model; check_jan_staged and check_data updated. Mutation runs: 8 on the mix, 6 on the forecast, 7 on the Edge, all caught.
 - Raw FPA / PAE × Season / Last 4 × six positions × two windows: 1,536 rows identical to the live page. As-of leakage audit: passed.
+- Kickers and D/ST (same day, owner's add): scripts/backtests/kdst_v2/ (plan and both forms committed before any 2018+ score; k = 2).
+  - Scoring against Sleeper's box scores, 2021–2026: kicker points the same in 94.7% → 99.8%, D/ST points allowed 97.6% → 100% (3,166 team-games). build_stats.py `build_def`, `build_k`.
+  - Kicker formula K2 (spread, late-season outdoors): pairs 2004–2025 +0.58 [+0.23, +0.95], 18 of 22; 2018–2025 +0.14, 6 of 8; 2026 not vetoed. index.html `K2_W`, kdst_log.py `K2_W`.
+  - D/ST with the spread: fails (2018–2025 −0.05, 3 of 8). Not built. Sleeper / experts in the mix: no weight helped on 2018–2021, so 2022–2025 wasn't scored.
+  - Taken back out: the dome credit kickers would have got from `fill_roofs` (the Dec 18 roof lab had tested it: N144).
+  - tests/proj/test_kdst.py (9; 11 mutations caught), check_kdst.mjs 51 (page = script for every team-game left).
 - Off, waiting on the owner: the expert consensus inside the mix (N162).
 - Needs Gemini's confirmation: Stats, Player card, How it works, and the small parts of Scout, League and the Weekly Report named in NOTES "Audit status".

@@ -72,11 +72,21 @@ first snapshot, so they're skipped.
 runs. Stats → Schedule Edge uses it for D/ST and K: a posted line gives the implied team totals; games without one use
 team ratings from each team's last 6 posted lines (+0.8 home). Backtest 2016–2025 (each season fit on earlier ones):
 D/ST weekly ranking 0.31 with the line vs 0.23 without; 4-week windows 0.30 vs 0.23 (better in 99.8% of season
-bootstraps). K: implied team total + dome + team kicking pace 0.17 vs 0.10 for pace alone.
+bootstraps). K, second version (Dec 22 2026, scripts/backtests/kdst_v2): implied team total, spread, fixed dome, outdoors from Week 13 on and
+team kicking pace; pairs 56.8% vs 56.3% for the first version (no spread, no cold) over 2004-2025, 18 of 22 seasons.
 
-Graded against Sleeper's archived projections (api.sleeper.com/projections, pts_std), 2023-2025 Weeks 4-18, 45 weeks,
-our models fit only on earlier seasons (standard scoring; rank = within-week Spearman; pairs = share of two-team
-comparisons ordered right):
+Graded against Sleeper's archived projections (api.sleeper.com/projections, pts_std) and the weekly expert consensus (Friday ranks), our formulas
+refit for each season on earlier ones (standard scoring as Sleeper pays it; rank = within-week Spearman; pairs = share of two-team comparisons ordered
+right; scripts/backtests/kdst_v2/out/bench.txt):
+
+| Weeks 3+ | Rank | Pairs | Seasons ours better |
+|---|---|---|---|
+| K, 2018-2025: ours / Sleeper | 0.162 / 0.111 | 56.0% / 53.9% | 7 of 8 |
+| K, Oct 2020-2025: ours / experts | 0.162 / 0.148 | 55.8% / 55.4% | 5 of 6 |
+| D/ST, 2018-2025: ours / Sleeper | 0.279 / 0.258 | 60.3% / 59.6% | 7 of 8 |
+| D/ST, Oct 2020-2025: ours / experts | 0.266 / 0.252 | 59.9% / 59.4% | 5 of 6 |
+
+The first grading (early December: 2023-2025 Weeks 4-18, the first kicker version, before the scoring fixes):
 
 | | Rank | Pairs | Avg miss |
 |---|---|---|---|

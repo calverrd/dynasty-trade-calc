@@ -61,8 +61,20 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - the correction learns one vendor's habits: if Sleeper's projections change, it goes stale (live scorecard, "mix"; refit each January);
   - TE ceilings are beaten 24–25% of the time, not 20%;
   - the priors and input windows of our own number (P1–P5, N2).
+- **Kickers and D/ST** (`kProjector`, `dstProjector` in index.html; the same formulas in scripts/proj/kdst_log.py; kdst_v2): every game left, in any league's scoring.
+  - **Kickers** (second version, Dec 22 2026; N172): the league average, his team's kicking pace, its implied total, **the spread**, a fixed dome, and outdoor games from
+    Week 13 on. Fit on 2000–2025. Tested with each season fit on earlier ones: the better of two kickers 56.8% against 56.3% for the first version over 2004–2025
+    (+0.58 points [+0.23, +0.95], 18 of 22 seasons); on 2018–2025 alone +0.14, 6 of 8; 2026 squared error −0.262 [−0.535, −0.036].
+  - **D/ST** (Dec 2026, unchanged): the league average, the defense's own pace, the opponent's effect and the opponent's implied total.
+  - **Against others,** 2018–2025: kickers 56.0% vs Sleeper 53.9%, D/ST 60.3% vs 59.6%, 7 of 8 seasons each; against the weekly expert consensus since October 2020, 55.8% vs
+    55.4% and 59.9% vs 59.4%, 5 of 6 each, ranges still reaching 0 (ours has closing lines, their lists are from Friday).
+  - **Scoring:** each past game is scored as Sleeper scores it (Dec 22: blocked kicks are misses; points allowed leaves out safeties and fumbled-kick TDs): points allowed the same in
+    all 3,166 D/ST games since 2021, kicker points in 99.8%.
+  - **Weak spots:** about 3% of a week's differences between kickers and 8% between defenses is predictable by anything tried. Tested and no help: Sleeper or the experts in the mix,
+    the spread for D/ST, ratings by stat (sacks, interceptions, points allowed) in place of total points, opponent-adjusted ratings, pace, drives, red zone, fourth-down habits,
+    the kicker's accuracy.
 - **Streamers** (`scripts/proj/build_streamers.py`): a rank band on the week's slate, on the shown number (N8, backtested 2022–2025 on step 1: 33% of
-  listed players usable), with backup floors and reason thresholds (N10–N12). D/ST and K pace priors: P11–P13.
+  listed players usable), with backup floors and reason thresholds (N10–N12). D/ST and K pace pulls: P11–P13.
 
 ## 3. Role Forecast ("Role Fcst" and "≈ PPG" on the Stats tab)
 

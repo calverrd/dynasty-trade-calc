@@ -2,12 +2,13 @@
 season's final rating with LAM games of weight; every (season, week) is fit on games before it only. Out: the offense's and the defense's rating for each stat and the league average then.
 Frame LAB_DIR/kd/feat.pkl: one row per team-game (tm with the ball / kicking, opp), 2000 on, with ratings, lines, place, rest, kicker and quarterback inputs, and the K and D/ST points that followed.
 usage: RAW_DIR=... LAB_DIR=... python3 ratings.py"""
-import importlib.util, os, sys
+import importlib.util, os, subprocess, sys, tempfile
 import numpy as np, pandas as pd
 RAW, LAB = os.environ["RAW_DIR"], os.environ["LAB_DIR"]; HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.join(HERE, "..", "..", "..")
-argv = sys.argv; sys.argv = ["x", "/tmp/none", os.path.join(ROOT, "data")]; sp = importlib.util.spec_from_file_location("KL", os.path.join(ROOT, "scripts", "proj", "kdst_log.py")); KL = importlib.util.module_from_spec(sp); sp.loader.exec_module(KL); sys.argv = argv
+LIVE = "4e4c55c"   # "the live formula" in this lab = kdst_log.py at this commit, whatever it says since
+_f = os.path.join(tempfile.mkdtemp(), "kdst_live.py"); open(_f, "wb").write(subprocess.run(["git", "show", f"{LIVE}:scripts/proj/kdst_log.py"], cwd=ROOT, capture_output=True, check=True).stdout)
+argv = sys.argv; sys.argv = ["x", "/tmp/none", os.path.join(ROOT, "data")]; sp = importlib.util.spec_from_file_location("KL", _f); KL = importlib.util.module_from_spec(sp); sp.loader.exec_module(KL); sys.argv = argv
 RHO = 0.5
-FIXED_DOME_FROM_FILE = True
 
 
 def load():

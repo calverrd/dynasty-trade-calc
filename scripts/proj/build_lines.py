@@ -7,8 +7,8 @@ Used by Stats -> Schedule Edge for D/ST and K (Dec 2026, from public research on
 20:57Z, back by Monday). A blank then replaced the posted line until Tuesday's run. Now an unplayed game keeps the last line this
 file had while the source has none; a line the source does have always wins.
 (Dec 22 2026) A retractable roof is blank at the source until the game is over, so upcoming games in Arizona, Atlanta, Dallas, Houston and Indianapolis
-read as outdoors: no dome bonus for their kickers, no roof in Schedule Edge. They count as closed until played (fill_roofs, the same function
-as build_proj.py's; tests/proj/test_mix.py keeps the two alike). "roofs_assumed" lists them.
+read as outdoors in Schedule Edge. They count as closed until played (fill_roofs, the same function as build_proj.py's; tests/proj/test_mix.py keeps the two
+alike). "roofs_assumed" lists them. Kickers take no roof credit from it: only a fixed dome counts there (NUMBERS N144).
 Usage: python scripts/proj/build_lines.py <raw dir with games.csv> data/lines.json
 """
 import json

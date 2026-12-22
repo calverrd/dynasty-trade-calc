@@ -1,0 +1,34 @@
+Kickers 2018-2021 with Sleeper: base = k2
+  Sleeper alone                n  1530 | pairs 54.26% vs 56.98%  -2.72 (boot mean -2.72) [-4.05, -1.42], better in 0 of 4 seasons | squared error +0.651 [+0.358, +0.950], 0 of 4
+                               mean-matched miss 3.636 vs 3.573, miss 3.625 vs 3.560 | weekly rank corr 0.122 vs 0.184 | top 5 scored 8.09 vs 8.52, top 12 8.04 vs 8.21
+   0.15 Sleeper: pairs -0.19 [-0.46,+0.09] 1/4 | sq +0.017 [-0.026,+0.060]
+   0.25 Sleeper: pairs -0.27 [-0.71,+0.16] 2/4 | sq +0.044 [-0.027,+0.116]
+   0.35 Sleeper: pairs -0.64 [-1.19,-0.10] 2/4 | sq +0.084 [-0.017,+0.184]
+   0.50 Sleeper: pairs -1.04 [-1.79,-0.28] 0/4 | sq +0.168 [+0.021,+0.313]
+   0.65 Sleeper: pairs -1.48 [-2.39,-0.57] 0/4 | sq +0.279 [+0.088,+0.469]
+   0.80 Sleeper: pairs -2.01 [-3.13,-0.91] 1/4 | sq +0.420 [+0.185,+0.655]
+  experts alone (Oct 2020-2021) n   684 | pairs 56.23% vs 57.54%  -1.30 (boot mean -1.28) [-2.95, +0.42], better in 0 of 2 seasons | squared error +0.233 [-0.012, +0.493], 0 of 2
+                               mean-matched miss 3.642 vs 3.608, miss 3.639 vs 3.605 | weekly rank corr 0.171 vs 0.211 | top 5 scored 8.42 vs 8.75, top 12 8.24 vs 8.24
+   rank line [-0.099  9.081]
+   0.00 Sleeper 0.30 experts: pairs +0.06 [-0.61,+0.77] 1/2 | sq +0.010 [-0.062,+0.086]
+   0.00 Sleeper 0.50 experts: pairs -0.02 [-1.06,+1.09] 1/2 | sq +0.045 [-0.076,+0.172]
+   0.00 Sleeper 0.70 experts: pairs -0.66 [-1.99,+0.78] 0/2 | sq +0.103 [-0.067,+0.282]
+   0.25 Sleeper 0.35 experts: pairs -0.56 [-1.74,+0.73] 1/2 | sq +0.110 [-0.038,+0.262]
+   0.15 Sleeper 0.50 experts: pairs -0.55 [-1.82,+0.81] 1/2 | sq +0.103 [-0.051,+0.262]
+D/ST 2018-2021 with Sleeper: base = live_d
+  Sleeper alone                n  1783 | pairs 59.33% vs 60.16%  -0.83 (boot mean -0.83) [-1.55, -0.12], better in 1 of 4 seasons | squared error +0.573 [+0.034, +1.142], 1 of 4
+                               mean-matched miss 4.905 vs 4.869, miss 4.878 vs 4.842 | weekly rank corr 0.254 vs 0.278 | top 5 scored 10.09 vs 10.03, top 12 9.18 vs 9.15
+   0.15 Sleeper: pairs -0.02 [-0.13,+0.09] 2/4 | sq -0.092 [-0.172,-0.008]
+   0.25 Sleeper: pairs -0.11 [-0.27,+0.06] 1/4 | sq -0.119 [-0.252,+0.021]
+   0.35 Sleeper: pairs -0.18 [-0.41,+0.04] 1/4 | sq -0.117 [-0.303,+0.078]
+   0.50 Sleeper: pairs -0.15 [-0.45,+0.15] 1/4 | sq -0.063 [-0.327,+0.217]
+   0.65 Sleeper: pairs -0.32 [-0.72,+0.09] 1/4 | sq +0.055 [-0.291,+0.421]
+   0.80 Sleeper: pairs -0.59 [-1.11,-0.06] 0/4 | sq +0.235 [-0.193,+0.690]
+  experts alone (Oct 2020-2021) n   724 | pairs 58.84% vs 59.25%  -0.40 (boot mean -0.38) [-1.55, +0.72], better in 1 of 2 seasons | squared error +0.164 [-0.676, +0.980], 1 of 2
+                               mean-matched miss 4.771 vs 4.769, miss 4.731 vs 4.722 | weekly rank corr 0.237 vs 0.247 | top 5 scored 9.41 vs 9.68, top 12 8.56 vs 8.86
+   rank line [-0.184 10.064]
+   0.00 Sleeper 0.30 experts: pairs -0.07 [-0.51,+0.37] 0/2 | sq -0.155 [-0.400,+0.076]
+   0.00 Sleeper 0.50 experts: pairs +0.02 [-0.60,+0.61] 1/2 | sq -0.161 [-0.572,+0.227]
+   0.00 Sleeper 0.70 experts: pairs -0.17 [-1.03,+0.63] 1/2 | sq -0.089 [-0.672,+0.466]
+   0.25 Sleeper 0.35 experts: pairs -0.04 [-0.61,+0.55] 0/2 | sq -0.216 [-0.714,+0.256]
+   0.15 Sleeper 0.50 experts: pairs -0.11 [-0.81,+0.56] 1/2 | sq -0.176 [-0.716,+0.322]

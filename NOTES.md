@@ -953,20 +953,32 @@ different filter, and it silently looks like a worse model rather than a wrong t
   dead iframe messages); RT-A8 (hand-set numbers without NUMBERS rows: backfield 0.03 share and 4 weeks, ppg 8+ games,
   td8 >= 7, typBest 15 neighbours, LADDER_TS 2–30 by 0.5, SMALL / FULL 1-2 / 4-7 games, mvm n < 6, RB outL >= 2).
   If the pages are retired, RT-A5 and RT-A7 go with them; RT-A1, A2, A4, A6 and A8 still apply to whatever keeps the data.
-- **The weekly numbers rebuilt (Dec 22, branch `models-dec22`; owner: "make sure they are accurate, if you can find ways to make them better then do it").** Projections, Role Forecast /
-  usage score, Schedule Edge. METHODS §2, §3, §11; NUMBERS N161–N171; labs stack_lab, role_v3, sched_edge_v2 (a PLAN.md each: forms frozen and committed before their scores).
+- **The weekly numbers rebuilt (Dec 22, branch `models-dec22`; owner: "make sure they are accurate, if you can find ways to make them better then do it").** Projections (kickers and D/ST
+  too), Role Forecast / usage score, Schedule Edge. METHODS §2, §3, §11; NUMBERS N161–N173; labs stack_lab, role_v3, sched_edge_v2, kdst_v2 (a PLAN.md each: forms frozen and committed before their scores).
   - **Accuracy first, on raw nflverse and Sleeper files:** the live projection recipe rebuilds exactly (MAE 4.7005 on 25,131 rows); Weeks 13–15 as published match the
     rebuild (correlation 0.994); data/stats 2026 matches the source on all but 5–9 rows a stat. Sleeper's archive is pregame: 80.5% of 1,033 saved snapshot numbers unchanged to
     0.05, 7 moved 2+ (**this closes January's archive rewrite check**), and it goes back to 2018, not 2022.
   - **Bugs found.** (1) Two definitions of a game: 2026's stats file (and 2013–2015's) counts a game he was on the field for with no touch, 2016–2025's (built Nov 29, never
     rebuilt) mostly don't. The Role Forecast was fit on the second kind and shown on the first, so it ran high; and the card's finish odds read their table half a point or more low
     for 186 of 452 players. (2) Retractable roofs (ARI, ATL, DAL, HOU, IND) are blank at the source until the game is over, so coming games there read as outdoors: our QB
-    number 0.55 low, WR 0.37, and kickers without their dome bonus (0.57). (3) proj-scorecard.json's last digit moved from run to run (a set's order).
+    number 0.55 low, WR 0.37. Counted as closed until played, for players only (squared error −0.117 [−0.184, −0.048] in those games); kickers get nothing from it, as the
+    Dec 18 roof lab found (N144). (3) proj-scorecard.json's last digit moved from run to run (a set's order).
+  - **Kickers and D/ST** (owner, same day: "include dst and kicker projections"; kdst_v2, N172–N173, METHODS §2):
+    - **Scoring bugs, found by checking every K and D/ST game since 2018 against Sleeper's own box scores:** a blocked FG / PAT is a miss at Sleeper and wasn't here (5% of kicker
+      games a point high); points allowed kept safeties the offense gave up and TDs off a kick its returner fumbled, and filed those TDs under special teams (they're `def_td`, which matters
+      in a league with ST TDs at 0); a second fumble on a play wasn't counted; a returner's safety went to the wrong team. Now, 2021–2026: points allowed the same in 3,166 of 3,166, the
+      D/ST score in 97.7% (was 96.2%), kickers in 99.8% (was 94.7%). 2026's file gets it at the next stats run; 2016–2025 wait for January's rebuild (nothing on a page reads those rows).
+    - **Kickers: the spread was missing.** With the implied total known it still says a lot (t +6.3 on 2002–2017). The second formula adds it and a cut for outdoor games from Week 13 on.
+      A Dec 10 lab had tried the spread on 2016–2025 alone and seen nothing: the first formula's weights came from those very seasons. Refit fairly, the gain is there since 2018 too, but small.
+    - **D/ST: nothing beat the live formula.** Adding the spread won on 2004–2017 (+0.31) and failed its test (2018–2025 −0.05, 3 of 8 seasons).
+    - **Tried and dropped, both positions** (don't re-run without new data): Sleeper or the experts in the mix (ours already beats both), ratings by stat for D/ST in place of total points (the
+      small early-December pass for "D/ST from parts" had the spread in it; with the spread on both sides the parts order teams no better), opponent-adjusted ratings with last season carried in, low / middle / high totals, division, rest, prime time, pace, drives, red zone, fourth-down habits, margin variance, surface, wind of the place, kicker
+      accuracy, new kickers, boosted trees. Past field goals predict nothing (r² .001); extra points, sacks and points allowed do.
   - **What shipped:** the learned mix (Proj), Role Forecast v3 and a this-season-only 0–100 score, the Edge as Schedule Edge's default. Numbers in METHODS.
   - **Built but off, the owner's call:** the expert consensus inside the mix (`CONSENSUS_ON` in build_proj.py; N162). It about doubles the mix's gain. Dec 18 he set that feed as
     comparison only. Turning it on: that one word, tests/proj/test_mix.py's `test_off_by_default`, and the consensus wording in index.html (branch `models-dec22-consensus` has it).
   - **Data the pages wait for:** proj.json's "m" (next projections run) and "rf" in data/stats/2026.json (next stats run). Until each lands the page shows the old number, by design.
-  - **January:** rebuild 2016–2025 stats files (`--rebuild`; every season then counts a game one way, so past games, PPG and Role Forecasts move a little), rebuild
+  - **January:** rebuild 2016–2025 stats files (`--rebuild`; every season then counts a game one way, so past games, PPG and Role Forecasts move a little, and past K and D/ST rows get the Dec 22 scoring), rebuild
     finish-ranges.json on v3, refit all three with 2026 in (export_model.py, role_export.py, se_final.py). These replace J17 and R33 on the current season, and J6's weights are
     now only the mix's first step. 2026 Weeks 1–15 have been looked at once for each of the three; Weeks 16–18 not at all.
   - **Tried on the way and dropped** (don't re-run without new data): a learned mix with no correction (−0.007), our half trained on no-stat games (−0.013), his own record against
