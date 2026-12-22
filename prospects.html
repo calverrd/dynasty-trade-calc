@@ -69,7 +69,7 @@
       .bt-list tr.bt-row > td:is([data-c="pos"], [data-c="none"]), .bt-list:not([data-past]) tr.bt-row > td[data-c="res"] { display: none; }
       .bt-list td[data-c="name"] { grid-area: name; } .bt-list td[data-c="tier"] { grid-area: tier; } .bt-list td[data-c="odds"] { grid-area: odds; }
       .bt-list td[data-c="b2"] { grid-area: b2; } .bt-list tr.bt-row > td[data-c="pick"] { grid-area: pick; text-align: right; } .bt-list td[data-c="res"] { grid-area: res; } .bt-list tr.bt-row > td[data-c="res"]:empty { display: none; }   /* the board's prospects among past ones have no result */
-      .bt-list td[data-c="b2"]::before { content: 'Proj best 2 '; font-size: 11px; color: #64748b; } .bt-list[data-one] td[data-c="b2"]::before { content: 'Proj best season '; }
+      .bt-list td[data-c="b2"]::before { content: 'Proj best 2 '; font-size: 11px; color: #64748b; } :is(.bt-list, .bt-list tr)[data-one] td[data-c="b2"]::before { content: 'Proj best season '; }
       .dark .bt-list td[data-c="b2"]::before { color: #94a3b8; }
       .bt-list .pr-esbwrap { width: 100%; }
       .bt-list tr.bt-more, .bt-list tr.bt-more > td { display: block; }
@@ -616,12 +616,15 @@
     // Loaded the first time the tab opens; it keeps its own state and touches nothing the live board uses. Odds are rounded
     // down and tiers come from the file (cut on unrounded odds), as on the board. The file leaves out the 2024 class, which
     // January still has to grade. Every number shown comes from the file; BTP holds only each position's words.
-    const CL = window.betaClasses, BT = { d: null, v: null, state: '', pos: 'WR', cls: null, tier: '', q: '', k: 'h', dir: -1, open: new Set(), n: 12, max: 12 };   // cls: which classes (beta-classes.js); n: how many rows are drawn
+    const CL = window.betaClasses, BT = { d: null, v: null, all: null, state: '', pos: 'ALL', cls: null, tier: '', q: '', k: 'h', dir: -1, open: new Set(), n: 12, max: 12 };   // cls: which classes (beta-classes.js); n: how many rows are drawn
     const BT_SAME = 'Retrained on B2S, it puts prospects in about the same order as the live odds do, and as draft slot alone does.';
     const BT_B2S = { two: 'Best 2 seasons avg, Years 1–3', proj: 'Proj best 2', first: 'B2S comes first and sets the tiers.', cuts: 'The cuts are half the live model’s, because two seasons at a mark by Year 3 is harder than one season at any point.',
       odds: h => `averaging ${h}+ PPR points a game over his best two seasons in Years 1–3 (7+ games, weeks 1–17; a shorter season counts as 0)` };
     const btOlder = v => { const o = v.grade.older; return `From the ${o.classes.join('–')} classes, which it never learned from, ${o.hits} of its ${o.n} ${v.tiers[0].name}s hit, against ${o.slot} of the top ${o.n} by draft slot.`; };
+    // ALL (Dec 22, owner: "can we get an all filter as well, so I can see all the prospects at once"): the four lists in one. Each row keeps his own position's
+    // marks, odds, tier and facts; the tier matrix and the model's record stay with one position, and a short table says what counts at each
     const BTP = {
+      ALL: { many: 'prospects', one: 'prospect', proj: 'Proj points' },
       QB: { many: 'quarterbacks', one: 'quarterback', two: 'Best season, Years 1–3', proj: 'Proj best season', first: 'His best season in Years 1–3 comes first and sets the tiers.', cuts: 'The cuts are the live model’s own.',
         odds: h => `a season at ${h}+ points a game in Years 1–3 (8+ games, 6-point passing touchdowns)`,
         good: 'This is the live quarterback model. It already runs on his best season in Years 1–3, so nothing about it changes.',
@@ -640,24 +643,26 @@
       const host = document.getElementById('beta'); if (!host || BT.state === 'ok' || BT.state === 'loading') return;
       BT.state = 'loading'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">Loading the beta odds…</p>';
       fetch('./data/prospects-beta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
-        for (const v of Object.values(d.pos)) v.list = v.rows.map(x => Object.fromEntries(v.fields.map((f, i) => [f, x[i]])));
+        for (const [p, v] of Object.entries(d.pos)) v.list = v.rows.map(x => ({ p, ...Object.fromEntries(v.fields.map((f, i) => [f, x[i]])) }));
+        const L4 = Object.values(d.pos); BT.all = { list: L4.flatMap(v => v.list), tiers: ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'].filter(n => L4.some(v => v.tiers.some(t => t.name === n))).map(name => ({ name })) };
         { const L = Object.values(d.pos).flatMap(v => v.list), ys = q => [...new Set(L.filter(q).map(r => r.yr))].sort((a, b) => b - a); BT.cls = CL.make(d.season, d.held, ys(() => true), ys(r => r.b2s != null)); }
         BT.d = d; BT.state = 'ok'; betaPos(host, BT.pos);
       }).catch(e => { BT.state = 'failed'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">The beta odds didn’t load. ' + (CL ? 'Open the tab again' : 'Reload the page') + ' to retry.</p>'; console.warn('Prospects 2.0 Beta: data file', e); });
     }
     function betaPos(host, pos, focus) {   // the classes, the tier (where the position has it) and the search stay when the position changes; the sort and open rows don't
-      BT.pos = pos; BT.v = BT.d.pos[pos]; if (!BT.v.tiers.some(t => t.name === BT.tier)) BT.tier = ''; BT.k = 'h'; BT.dir = -1; BT.n = BT.max; BT.open.clear(); betaFrame(host); betaRows(); if (focus) host.querySelector(`[data-btp="${pos}"]`).focus();
+      BT.pos = pos; BT.v = pos === 'ALL' ? BT.all : BT.d.pos[pos]; if (!BT.v.tiers.some(t => t.name === BT.tier)) BT.tier = ''; BT.k = 'h'; BT.dir = -1; BT.n = BT.max; BT.open.clear(); betaFrame(host); betaRows(); if (focus) host.querySelector(`[data-btp="${pos}"]`).focus();
     }
+    const btMost = () => (BT.pos === 'ALL' ? 130 : 60);   // the longest list Show all opens in one tap; past it, 50 more at a time
     const btCard = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4';
     function betaFrame(host) {
-      const d = BT.d, v = BT.v, w = BTP[BT.pos], ctl = 'px-3 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700', g = v.grade;
+      const d = BT.d, v = BT.v, w = BTP[BT.pos], all = BT.pos === 'ALL', ctl = 'px-3 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700', g = v.grade;
       const th = (k, l, cls = 'text-left') => `<th class="${cls} py-2 px-2 whitespace-nowrap"><button type="button" data-btk="${k}" class="font-bold hover:text-sky-600 cursor-pointer" aria-pressed="${BT.k === k}">${l}</button></th>`;
       host.innerHTML = `<div class="${btCard} mb-4 text-sm leading-relaxed">
           <h2 class="font-bold">Prospects 2.0 <span class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Beta</span></h2>
           <p class="mt-1 text-slate-700 dark:text-slate-300">The live prospect models with one change: a hit is now <strong>B2S</strong>, his best two seasons in Years 1&ndash;3, averaged. The inputs are the same. Quarterbacks already run on their best season in Years 1&ndash;3, so their odds match the live board. The other three run lower here, because averaging two seasons at the mark is harder than reaching it once. This is a side test, not a preview of the board’s next update. Nothing else on the site uses this tab: the board, player cards and trade tags still show the live odds.</p>
         </div>
         <div class="${btCard} mb-4 space-y-3">
-          <div class="bt-pos grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold" role="group" aria-label="Beta position">${['QB', 'RB', 'WR', 'TE'].filter(p => d.pos[p]).map(p => `<button type="button" data-btp="${p}" aria-pressed="${p === BT.pos}" class="bt-btn ${p === BT.pos ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${p}</button>`).join('')}</div>
+          <div class="bt-pos grid grid-cols-5 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold" role="group" aria-label="Beta position">${['ALL', 'QB', 'RB', 'WR', 'TE'].filter(p => p === 'ALL' || d.pos[p]).map(p => `<button type="button" data-btp="${p}" aria-pressed="${p === BT.pos}" class="bt-btn ${p === BT.pos ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${p === 'ALL' ? 'All' : p}</button>`).join('')}</div>
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
             ${CL.menu(BT.cls, 'btCls', `${ctl} min-w-0 font-semibold`)}
             <select id="btTier" aria-label="Model tier" class="${ctl} min-w-0"><option value="">All tiers</option>${v.tiers.map(t => `<option${t.name === BT.tier ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
@@ -675,9 +680,9 @@
             <tbody id="btRows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
           </table>
           <button type="button" id="btMore" class="bt-btn w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs font-bold text-blue-600 dark:text-blue-400"></button>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap a prospect for more on him. Odds are his chance of ${w.odds(v.head)}. “Any year” is his chance of one ${v.head}+ season at any point. Odds for finished classes come from a fit that never saw that class. Results run through the ${d.season - 2} season and are scored at the position he was drafted at. ${d.season} picks are the consensus board from ${(x => isNaN(x) ? esc(d.board) : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))(new Date(d.board + 'T12:00:00Z'))}${BT.pos === 'WR' ? ', and those ages are estimated' : ''}. This tab doesn’t update when the board does.</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap a prospect for more on him. ${all ? 'Odds are his chance of a hit at his own position (the table below). “Any year” is his chance of one season at that mark at any point.' : `Odds are his chance of ${w.odds(v.head)}. “Any year” is his chance of one ${v.head}+ season at any point.`} Odds for finished classes come from a fit that never saw that class. Results run through the ${d.season - 2} season and are scored at the position he was drafted at. ${d.season} picks are the consensus board from ${(x => isNaN(x) ? esc(d.board) : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))(new Date(d.board + 'T12:00:00Z'))}${BT.pos === 'WR' ? ', and those ages are estimated' : all ? ', and receivers’ ages are estimated' : ''}. This tab doesn’t update when the board does.</p>
         </div>
-        <div class="${btCard} mb-4">
+        ${all ? betaMarks() : `<div class="${btCard} mb-4">
           <h2 class="text-sm font-bold">Tier matrix: ${w.many}</h2>
           <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-3">The share of each tier at each mark or more, classes ${g.classes[0]}&ndash;${g.classes[1]} (${g.n} drafted ${w.many}), each scored by a fit that never saw his class. ${w.first} ${w.cuts} The indigo chips count newer classes, which aren’t in the rates.</p>
           <table class="bt-heat w-full text-xs sm:text-sm border-separate" style="border-spacing:0 2px"><thead class="text-[11px] text-slate-500 dark:text-slate-400">
@@ -692,7 +697,7 @@
           <table id="btAuc" class="mt-2 text-xs sm:text-sm"><thead class="text-[11px] text-slate-500 dark:text-slate-400"><tr><th></th><th class="text-right py-1 pl-6">${v.head}+</th><th class="text-right py-1 pl-6">${v.second}+</th></tr></thead><tbody>
             ${[['b2s', BT.pos === 'QB' ? 'Live model' : 'Live model on B2S'], ['now', 'Live odds as they are'], ['slot', 'Draft slot alone']].filter(([k]) => g.auc[k]).map(([k, l], i) => `<tr class="${i ? '' : 'font-bold'}"><td class="py-1">${l}</td>${g.auc[k].map(x => `<td class="py-1 pl-6 text-right tabular-nums">${x.toFixed(3)}</td>`).join('')}</tr>`).join('')}
           </tbody></table>
-        </div>`;
+        </div>`}`;
       host.querySelectorAll('[data-btp]').forEach(b => b.addEventListener('click', () => { if (b.dataset.btp !== BT.pos) betaPos(host, b.dataset.btp, true); }));
       const again = () => { BT.q = ''; host.querySelector('#btQ').value = ''; BT.n = BT.max; betaPicks(host); betaRows(); };   // another set of classes: a search looks through all of them, so it's cleared
       host.querySelector('#btCls').addEventListener('change', e => { CL.set(BT.cls, e.target.value); again(); });
@@ -701,9 +706,20 @@
       host.querySelector('#btTier').addEventListener('change', e => { BT.tier = e.target.value; betaRows(); });
       host.querySelector('#btSort').addEventListener('change', e => { BT.k = e.target.value; BT.dir = BT.k === 'pk' ? 1 : -1; betaRows(); });
       host.querySelector('#btQ').addEventListener('input', e => { BT.q = e.target.value; betaRows(); });
-      host.querySelector('#btMore').addEventListener('click', () => { BT.n = CL.next(Math.min(BT.n, BT.total), BT.total, BT.max); betaRows(); });
+      host.querySelector('#btMore').addEventListener('click', () => { BT.n = CL.next(Math.min(BT.n, BT.total), BT.total, BT.max, btMost()); betaRows(); });
       host.querySelectorAll('[data-btk]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.btk; BT.dir = BT.k === k ? -BT.dir : k === 'pk' ? 1 : -1; BT.k = k; betaRows(); }));
       host.querySelector('#btRows').addEventListener('click', e => { const b = e.target.closest('[data-bt]'); if (!b) return; BT.open.has(b.dataset.bt) ? BT.open.delete(b.dataset.bt) : BT.open.add(b.dataset.bt); betaRows(b.dataset.bt); });
+    }
+    // All's own card: a tier is a cut on the odds, and both the mark and the cuts differ by position, so a Blue Chip tight end can have lower odds than a Cornerstone quarterback
+    function betaMarks() {
+      const hit = { QB: h => `One season at ${h}+ points a game (6-point passing touchdowns)`, TE: h => `His best two seasons average ${h}+ points a game (1.5 a catch)` }, two = h => `His best two seasons average ${h}+ points a game`;
+      return `<div class="${btCard} text-sm leading-relaxed"><h2 class="font-bold">What counts as a hit, by position</h2>
+          <p class="mt-1 text-slate-700 dark:text-slate-300">In Years 1&ndash;3. The marks and the tier cuts differ by position, so a Blue Chip at one can have lower odds than a Cornerstone at another.</p>
+          <table id="btMarks" class="mt-2 w-full text-xs sm:text-sm"><thead class="text-[11px] text-slate-500 dark:text-slate-400"><tr><th class="text-left py-1">Pos</th><th class="text-left py-1 px-2">A hit</th><th class="text-right py-1">Blue Chip from</th></tr></thead><tbody>
+            ${['QB', 'RB', 'WR', 'TE'].filter(p => BT.d.pos[p]).map(p => { const v = BT.d.pos[p]; return `<tr><td class="py-1.5 align-top">${posTag(p)}</td><td class="py-1.5 px-2">${(hit[p] || two)(v.head)}</td><td class="py-1.5 text-right tabular-nums font-semibold">${v.tiers[0].min}%</td></tr>`; }).join('')}
+          </tbody></table>
+          <p class="mt-2 text-slate-700 dark:text-slate-300">Pick a position above for its tier matrix and how its model has done.</p>
+        </div>`;
     }
     const down1 = v => (Math.floor(v * 10 + 1e-6) / 10).toFixed(1);   // points rounded down like the odds: 13.98 is a 13.9, not a 14.0 "Starter"
     const btPct = (k, n) => { const p = 100 * k / n, r = Math.round(p); return `${p > 0 && r === 0 ? 1 : p < 100 && r === 100 ? 99 : r}%`; };   // never 0% when someone did it
@@ -716,16 +732,16 @@
         ${cells('b2s', BTP[BT.pos].two)}${cells('any', 'A season at each mark, any year')}</tr>`;
     }
     function betaRow(r) {
-      const v = BT.v, w = BTP[BT.pos], past = r.yr < BT.d.season, mixed = BT.q || BT.cls.mode !== 'one', id = `${r.yr}-${r.pk}`, open = BT.open.has(id), lvl = r.b2s == null ? -1 : r.b2s >= v.head ? 2 : r.b2s >= v.second ? 1 : 0;
+      const v = BT.d.pos[r.p], w = BTP[r.p], all = BT.pos === 'ALL', past = r.yr < BT.d.season, mixed = BT.q || BT.cls.mode !== 'one', id = `${r.yr}-${r.pk}`, open = BT.open.has(id), lvl = r.b2s == null ? -1 : r.b2s >= v.head ? 2 : r.b2s >= v.second ? 1 : 0;
       const any = `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Any year ${v.head}+ <strong class="tabular-nums text-slate-700 dark:text-slate-300">${Math.floor(r.any)}%</strong></div>`;
       const bar = `<td class="py-2 px-2" data-c="odds">${oddsBar({ hit: r.h, second: r.s }, v)}${any}</td>`, none = `<td class="py-2 px-2 text-[11px] text-slate-500 dark:text-slate-400" data-c="none">${past ? `Not saved for ${r.yr}` : 'Locks at the draft'}</td>`;
       const res = !past ? '' : lvl < 0 ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${RES_CLS.wait}">In progress</span>`
         : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${[RES_CLS.bust, RES_CLS.st, RES_CLS.hit][lvl]}">${['Bust', `Starter (${v.second}+)`, `Hit (${v.head}+)`][lvl]} · ${down1(r.b2s)} PPG</span><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${r.bs ? `Best season ${down1(r.bs)} in ${r.bsy}` : 'No 8-game season'}</div>`;
       const fact = ([l, x]) => `<div><dt class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">${l}</dt><dd class="font-bold tabular-nums">${x}</dd></div>`, pc = x => `${Math.floor(x)}%`;
       const facts = [[`Draft slot alone, ${v.head}+`, pc(r.slot)], ...(w.now ? [[w.now, r.now == null ? 'No odds' : `${pc(r.now)} · ${esc(r.nt)}`]] : []), [`Starter, ${v.second}+`, pc(Math.max(r.s, r.h))], [`Top tier, ${v.top}+`, pc(r.t)], ...w.facts(r, past)];
-      return `<tr class="bt-row" data-id="${id}"><td class="py-2 pr-2" data-c="name"><button type="button" data-bt="${id}" aria-expanded="${open}" class="bt-name text-left cursor-pointer font-semibold"><span class="text-slate-500 dark:text-slate-400 mr-1">${open ? '▾' : '▸'}</span>${esc(r.n)}<span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">${esc(r.sc)}${past || mixed ? ` · ${r.yr} class` : ''}</span></button></td>
-        <td class="py-2 px-2" data-c="pos">${posTag(BT.pos)}</td><td class="py-2 px-2 whitespace-nowrap" data-c="tier">${tierPill(r.tier)}</td>${past ? none + bar : bar + none}
-        <td class="py-2 px-2 text-right whitespace-nowrap" data-c="b2"><span class="tabular-nums font-semibold">${r.pb.toFixed(1)}</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">PPG</span></td>
+      return `<tr class="bt-row" data-id="${id}"${all && r.p === 'QB' ? ' data-one' : ''}><td class="py-2 pr-2" data-c="name"><button type="button" data-bt="${id}" aria-expanded="${open}" class="bt-name text-left cursor-pointer font-semibold"><span class="text-slate-500 dark:text-slate-400 mr-1">${open ? '▾' : '▸'}</span>${esc(r.n)}<span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">${esc(r.sc)}${past || mixed ? ` · ${r.yr} class` : ''}</span></button></td>
+        <td class="py-2 px-2" data-c="pos">${posTag(r.p)}</td><td class="py-2 px-2 whitespace-nowrap" data-c="tier">${all ? `<span class="lg:hidden mr-1">${posTag(r.p)}</span>` : ''}${tierPill(r.tier)}</td>${past ? none + bar : bar + none}
+        <td class="py-2 px-2 text-right whitespace-nowrap" data-c="b2"><span class="tabular-nums font-semibold">${r.pb.toFixed(1)}</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">PPG</span>${all ? `<div class="hidden lg:block text-[11px] text-slate-500 dark:text-slate-400">${r.p === 'QB' ? 'best season' : 'best 2'}</div>` : ''}</td>
         <td class="py-2 px-2 text-right" data-c="pick"><div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${past ? `Rd ${r.rd} · ${r.yr}` : 'projected'}</div></td>
         <td class="py-2 px-2" data-c="res">${res}</td></tr>${open ? `<tr class="bt-more bg-slate-50 dark:bg-slate-800/40"><td colspan="8" class="px-3 py-3"><dl class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))">${facts.map(fact).join('')}</dl></td></tr>` : ''}`;
     }
@@ -737,12 +753,12 @@
       const past = rows.some(r => r.yr < d.season), list = document.querySelector('.bt-list'), more = document.getElementById('btMore'), srt = document.getElementById('btSort');
       srt.value = BT.k; srt.querySelector('[value="b2s"]').disabled = !base.some(r => r.b2s != null);
       list.toggleAttribute('data-past', past); list.querySelectorAll('thead th')[7].hidden = !past;
-      const other = q ? Object.keys(BTP).filter(p => p !== BT.pos && d.pos[p] && d.pos[p].list.some(r => nn(r.n).includes(q))) : [];   // he's on another position's list
+      const other = q && BT.pos !== 'ALL' ? Object.keys(BTP).filter(p => p !== BT.pos && d.pos[p] && d.pos[p].list.some(r => nn(r.n).includes(q))) : [];   // he's on another position's list
       BT.total = rows.length; document.getElementById('btRows').innerHTML = rows.length ? rows.slice(0, BT.n).map(betaRow).join('') : `<tr><td colspan="8" class="py-4 text-slate-500 dark:text-slate-400">${!q && !base.length ? 'Pick a class above to see its prospects.' : `No ${w.one} matches${other.length && !BT.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}. The ${d.held.join(', ')} class is closed until after this season.`}</td></tr>`;
       if (!past) document.querySelectorAll('#btRows td[data-c="res"]').forEach(c => { c.hidden = true; });
       document.querySelectorAll('#beta [data-btk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.btk === BT.k));
       document.getElementById('btCount').textContent = q ? `${rows.length} found` : BT.cls.mode === 'one' ? `${rows.length} of ${base.length} ${BT.cls.one === d.season ? `on the ${BT.cls.one} board` : `drafted ${w.many} in ${BT.cls.one}`}` : base.length ? `${rows.length} of ${base.length} ${w.many}, ${CL.say(BT.cls)}` : 'No class picked';
-      more.hidden = rows.length <= BT.max; more.textContent = CL.more(Math.min(BT.n, rows.length), rows.length);
+      more.hidden = rows.length <= BT.max; more.textContent = CL.more(Math.min(BT.n, rows.length), rows.length, btMost());
       if (focus) document.querySelector(`#btRows [data-bt="${focus}"]`)?.focus();
     }
     { let w = window.innerWidth; window.addEventListener('resize', () => { const was = w < 640; w = window.innerWidth; if (NLON() && (w < 640) !== was && !st.edit) render(); }); }
