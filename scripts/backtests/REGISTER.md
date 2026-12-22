@@ -183,6 +183,18 @@ side checks are in prospects_v3/looks.
   - team-range leans (item 11);
   - te_own_fit_lab's variants (none passed).
 - active_odds_lab: Stage A a, b (c dropped before any run); Stage B projection × P(active).
+- **What Dec 22 used up: 2026 Weeks 1–15 have now vetoed one form each for Projections, Role Forecast and Schedule Edge, and Weeks 3–15 for kickers and D/ST.** For those four tools only Weeks 16–18 of 2026 are still
+  unseen. A January test may print Weeks 1–15; it can't call them a fresh check.
+- **Dec 22 (owner reopened the weekly data: "make sure they are accurate, if you can find ways to make them better then do it"; branch `models-dec22`, scripts/backtests/stack_lab/PLAN.md,
+  forms committed before each score; scored in 2026; k = 3):** Sleeper's archive goes back to 2018, so it was built on 2018–2021 and tested on 2022–2025.
+  - a learned mix of Sleeper and ours, frozen, with the expert consensus in it (1); the same with a learned correction on top (1); that model with the ranks blank, taken after the
+    confirmation because it is the version that ships (1).
+  - **Results:** squared error against the fixed blend on 2022–2025: with the consensus −0.276 [−0.382, −0.174], 4 of 4; without it −0.136 [−0.194, −0.076], 4 of 4. 2026 Weeks 1–15, once: −0.322 and −0.162,
+    both ranges below 0. Built without the consensus; with it is the owner's call.
+  - Development tries on 2018–2021 only (not looks): no correction, our half trained on no-stat games, his own record against Sleeper, a running position bias. **Stopped.**
+  - **Amendment 2, same day, after an outside review (`midweek.py`; plan and what follows from each answer committed first, f82b1c9):** the shipped version on early-week numbers, Sleeper's and ours moved back
+    by real Tuesday-to-kickoff moves: −0.132 [−0.190, −0.072] on 2022–2025, 4 of 4. Holds; nothing changed. No new form, no refit.
+  - Start / sit pairs against today's page: 57.0% → 57.3% (+0.33 [+0.01, +0.64], 5 of 5). The gain on the live page is small.
 
 - **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
   new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
@@ -199,6 +211,13 @@ side checks are in prospects_v3/looks.
   air-yard shares (1); last-season PPG (1); draft capital for Years 1-3 (1); silent games as zeros (1).
 - **Results, Dec 21 (role_inputs/out/lab.txt):** last-season PPG passes at WR (3.192 -> 3.151, 8 of 8 seasons), not RB or TE. Routes, catchable
   shares, draft capital and silent games don't pass. **Stopped:** routes and catchable shares.
+- **Dec 22, owner's ask (branch `models-dec22`, scripts/backtests/role_v3/PLAN.md; frozen on 2013–2019, scored once on 2020–2025, then 2026 as a veto; k = 2):** the ≈ PPG with last season, draft pick,
+  Years 1–3 and the newest games, on one definition of a game (1); a 0–100 score from this season only (1).
+  - **Results:** miss RB 3.33 → 3.21, WR 3.06 → 2.92, TE 2.09 → 1.97, 6 of 6 seasons each; 2026 better at all three. The score pooled 2.855 → 2.801. Both built. Replaces J17 and R33 on the current season.
+  - WR ships with its bias rule missed (+0.12 → +0.18 PPG; the plan wanted it closer to 0), nearly all of it on forecasts of 4–10 PPG.
+  - **Not a look, a change checked and undone (`finish_lookup.py`, no plan filed first):** reading the finish odds, or the old forecast, on games with a touch only. Top-24 odds on 2013–2015 go from 4.8% said, 4.7%
+    done to 7.9% said; the old forecast misses by more at all three positions. The live lookup stays until the January rebuild.
+  - Dec 21's "last-season PPG at WR only" and "no draft capital" were on 2016–2025 with the old game counts; here the earlier seasons chose the form.
 
 ## K / D/ST (its own dataset; section started Dec 21 2026)
 - Earlier: the Dec 9-10 kicker refit check, k_dome_wind, dst_lab (QB, SOS, pace, weather). **Lab F was run Dec 18 and failed for both** (jan_prework/out/lab_f.txt); entries calling it "never run" are out of date.
@@ -207,6 +226,14 @@ side checks are in prospects_v3/looks.
 - **Dec 21, filed before scoring (kdst_new/PLAN2.md):** the kicker lab's A, B and D run early (its 3 looks, scored in 2026).
   **Scored Dec 21 (out/kick_lab.txt): none passes.** A (go rate) +0.06 pairs, 3 of 24 seasons: earlier folds find no true spread between teams, so it does nothing before 2021; on 2022-25 alone
   +0.36 [+0.11, +0.63], report only (a form built on that would be a new look). B +0.05 [-0.11, +0.21]. D -0.05 [-0.33, +0.21]. 2026 wasn't touched.
+- **Dec 22, owner's ask ("include dst and kicker projections"; branch `models-dec22`, scripts/backtests/kdst_v2/PLAN.md; forms frozen on seasons through 2017; k = 2, one per position):**
+  - kickers: the live inputs + the spread + outdoor games from Week 13 on (1). **Passes:** pairs 2004–2025 +0.58 [+0.23, +0.95], 18 of 22; 2018–2025 alone +0.14 [−0.37, +0.64], 6 of 8; 2026 Weeks 3–15 not vetoed
+    (+0.10; squared error −0.262 [−0.535, −0.036]). Built. **This is the block (C: spread, total, pace) the Dec 21 kicker lab left out** because a Dec 9–10 check on 2016–2025 had stopped it; that check set the spread against weights
+    fit on the same ten seasons. The spread's weight holds in every era (t 4.4, 4.2, 3.3).
+  - D/ST: the live inputs + the spread (1). **Fails:** 2004–2025 +0.17 [−0.03, +0.40], 14 of 22; 2018–2025 −0.05, 3 of 8. Not built. **Stopped.**
+  - Sleeper or the expert consensus in the mix: developed on 2018–2021, no weight helped at either position, so 2022–2025 wasn't scored for it. **Stopped.**
+  - **2026 Weeks 3–15 have now been used once for K and D/ST.** Weeks 16–18 haven't.
+  - Scoring rows changed the same day (blocked kicks, safeties, fumbled kicks): earlier entries were scored on the old rows (points differ in 5.3% of kicker games and 1.9% of D/ST games since 2004).
 
 ## Schedule edge, offense (its own dataset; section started Dec 21 2026)
 - Earlier (Dec 9-10): 17 ratings, the betting line, home, cross-position blends.
@@ -214,6 +241,14 @@ side checks are in prospects_v3/looks.
   **Closed as a miss Dec 21 (Fable review 13): the spread's low end is +0.0001 at 20,000 and at 200,000 draws, so not clearly above zero.** As first scored
   (out/edge_lab.txt, 3,000 draws): the spread passes, barely (0.120 -> 0.125, +0.0052 [+0.0000, +0.0101], 17 of 24). The estimated line doesn't (+0.0057 [-0.0002, +0.0121], 13 of 24; better at QB and RB, worse at
   WR); more seasons doesn't (+0.0007). Ceiling: the real closing line for weeks 1-3 ahead, 0.085 -> 0.133.
+- **Dec 22, owner's ask (branch `models-dec22`, scripts/backtests/sched_edge_v2/PLAN.md; frozen on 2002–2013, scored on 2014–2025, then 2026 as a veto; k = 3):** a fitted edge (allowed, last season, market rating, home, roof,
+  spread) (1); the same with the offense's own games left out of its opponents' ratings, a second look after the first one's next-4-weeks view failed (1); its posted-line form for a single week (1).
+  - **Results (second look):** next 4 weeks 0.092 → 0.131, 12 of 12 seasons; no line, 1–3 weeks ahead, 0.087 → 0.121, 11 of 12; 2026 0.103 → 0.186. Built. A single week with a posted line: +0.010, 7 of 12, short of the bar, not built.
+  - **Not a look, a benchmark for the owner's question the same day (no plan filed, nothing chosen on it):** points above expectation, the measure most public matchup tools show and the page's own PAE option, on the
+    same rows and target. Next 4 weeks 0.072, against 0.092 for raw points allowed and 0.131 for the Edge (12 of 12 seasons over either); one coming game with a posted line 0.090, 0.091 and 0.129. 2026 goes the same way.
+    To rebuild it: se_final.py's rows with each defense's average of (points allowed − that offense's average in its other games so far) in place of `fpa`.
+  - The same question for D/ST (2004–2025, Weeks 5+, the page's own formula, right pick of two): raw 56.7%, PAE 56.9%, projected points 60.3% (22 of 22 seasons over raw); with estimated lines, one week ahead 56.9%, 57.1%
+    and 59.0%, two weeks ahead 57.2%, 57.3% and 58.8% (20 of 22 each). A defense's own average so far, alone: 53.6%. Kickers: raw 52.5%, PAE 52.5%, the page's form 57.0%.
 
 ## Waiver order (its own dataset; section started Dec 21 2026)
 - Earlier: P14's games / (games + 1) discount (Dec 6); the Strong role and fluke tags (brief 41, J10).
