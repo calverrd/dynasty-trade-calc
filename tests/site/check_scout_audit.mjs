@@ -150,11 +150,12 @@ for (const width of [1280, 390]) {
     const fa = P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === 'WR' && P[i].team && !OWN[i] && sidOf(P[i]) && D.use.get(i) && D.opp[teamKey(P[i].team) + '|' + W]).sort((a, b) => D.use.get(b).v - D.use.get(a).v);
     const last = fa.slice(-1)[0], doc = { season: 2026, week: W, blend: { WR: 1 }, p: { [sidOf(P[last])]: [17.5, null], [sidOf(P[fa[0]])]: [3.5, null] } }, sl = {}; [last, fa[0]].forEach(i => { sl[sidOf(P[i])] = { player: { position: 'WR' }, stats: { pts_ppr: 0 } }; });
     const line = () => { renderInjuryAlert(); return document.getElementById('scoutInjury').textContent.replace(/\\s+/g, ' '); };
-    PROJ.doc = doc; PROJ.sl = sl; PROJ.wk = W; const a = line(); PROJ.wk = W - 1; const b = line();
-    Object.assign(PROJ, K); DEPTH = D0; waiverWeekInfo = keep0; st.tab = tab; return { a, b, top: P[last].name, use: P[fa[0]].name, n: fa.length, W }; })()`);
+    PROJ.doc = doc; PROJ.sl = sl; PROJ.wk = W; const a = line(); PROJ.wk = W - 1; const b = line(); PROJ.wk = W; PROJ.sl = {}; const e = line(); PROJ.sl = null; const f = line();
+    Object.assign(PROJ, K); DEPTH = D0; waiverWeekInfo = keep0; st.tab = tab; return { a, b, e, f, top: P[last].name, use: P[fa[0]].name, n: fa.length, W }; })()`);
   if (c1.skip) notes.push(`${width}: SC-C1 skipped (${c1.skip})`);
   else { const at = (s, n) => s.indexOf(n, s.indexOf('Best free agents:'));
     ok(`${width}: SC-C1 ranked by this week's projection`, /Free agents ranked by this week's projection/.test(c1.a) && /Proj 17\.5/.test(c1.a) && at(c1.a, c1.top) > 0 && at(c1.a, c1.top) < at(c1.a, c1.use), JSON.stringify(c1).slice(0, 700));
+    ok(`${width}: SC-C1 Sleeper's feed failed (an empty list) or isn't in: usage, not blank`, [c1.e, c1.f].every(t => /last-4 usage until/.test(t) && /WOPR/.test(t) && !/No free agent WRs/.test(t)), (c1.e || '').slice(0, 300));
     ok(`${width}: SC-C1 last week's file isn't used: usage, and it says so`, new RegExp(`last-4 usage until the Week ${c1.W} projections are in`).test(c1.b) && !/Proj 17\.5/.test(c1.b), c1.b.slice(0, 400)); }
   ok(`${width}: no page errors`, !errs.filter(e => !/tailwind is not defined/.test(e)).length, errs.join(' | '));
   await page.close();

@@ -9287,7 +9287,7 @@
       const avail = ppActive().filter(id => !hitIds.has(id) && !HURT.test(injNow(P[id])) && !(wki && wki.bye.has(teamKey(P[id].team || ''))));
       const entrants = solveLineup(avail, ppVal).filled.filter(f => f.id != null && P[f.id] && !startIds.has(f.id)), usedIn = new Set();
       if (!PROJ.doc) projLoad();
-      const pjSc = statsScoringNow().sc, pj = PROJ.doc && wk && Number(PROJ.wk) === wk ? i => { const q = projOf(sidOf(P[i]), pjSc); return q ? q.v : 0; } : null;
+      const pjSc = statsScoringNow().sc, pj = PROJ.doc && Object.keys(PROJ.sl || {}).length && wk && Number(PROJ.wk) === wk ? i => { const q = projOf(sidOf(P[i]), pjSc); return q ? q.v : 0; } : null;
       const rows = hit.map(x => {
         const p = x.p, pos = p.pos, tm = teamKey(p.team || ''), out = OUT.test(x.inj);
         const ent = entrants.find(f => f.slot === x.slot && !usedIn.has(f.id)) || entrants.find(f => !usedIn.has(f.id) && P[f.id].pos === pos)
