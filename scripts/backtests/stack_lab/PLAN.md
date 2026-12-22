@@ -101,7 +101,7 @@ the position's running miss -0.031, all three -0.034. Too small to spend another
   57.3% to 56.5% over 2022-2026 (+0.81 points [+0.32, +1.31], 4 of 5 seasons); against today's page, 57.3% to 57.0% (+0.33 [+0.01, +0.64], 5 of 5; 2022-2025 alone
   +0.30 [-0.04, +0.67]). A model trained without ranks at all does the same (-0.125), so one model file
   serves both.
-- **6-point leagues** (qb6.py): the mix's points scaled by Sleeper's 6-point number over its 4-point one. NUMBERS N164.
+- **6-point leagues** (qb6.py): the mix's points scaled by Sleeper's 6-point number over its 4-point one. NUMBERS N179.
 - **Retractable roofs** (roof.py): a builder bug found on the way, fixed for the live build. These scores used the roof as posted after the game, for the old number and
   the new one alike.
 - **Ranges** (ranges_check.py): centred on the new number they cover as before at QB, RB and WR; TE's high side goes from 23.3% above P80 to 24.5% (target 20%).

@@ -918,12 +918,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - D/ST with the spread: fails (2018–2025 −0.05, 3 of 8). Not built. Sleeper / experts in the mix: no weight helped on 2018–2021, so 2022–2025 wasn't scored.
   - Taken back out: the dome credit kickers would have got from `fill_roofs` (the Dec 18 roof lab had tested it: N144).
   - tests/proj/test_kdst.py (9; 11 mutations caught), check_kdst.mjs 51 (page = script for every team-game left).
-- Off, waiting on the owner: the expert consensus inside the mix (N162).
+- Off, waiting on the owner: the expert consensus inside the mix (N177).
 - Needs Gemini's confirmation: Stats, Player card, How it works, and the small parts of Scout, League and the Weekly Report named in NOTES "Audit status".
 
 ### Log — After an outside review of `models-dec22` (Dec 22, same branch, not pushed)
 - Fixed: `carry_over` (a played team keeps its mix), `check_inputs` (a missing input switches the mix off for that run and is named), the page's note and comparison when a run made no mix, report cards (Proj against the
   page before; K and D/ST with 2026; Role Forecast's WR bias), the finish odds' lookup back to v2 on every game.
 - Tests: test_mix.py 19 (was 12), check_mix.mjs 31 (was 25), check_role.mjs updated. New lab files: stack_lab/midweek.py, range2026.py, role_v3/finish_lookup.py, stamp.py.
-- `fixes-dec22` holds the bug fixes alone. The consensus stays off: its publisher's terms want permission first (N162).
+- `fixes-dec22` holds the bug fixes alone. The consensus stays off: its publisher's terms want permission first (N177).
 - Needs a confirmation pass on these fixes.

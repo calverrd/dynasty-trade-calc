@@ -41,13 +41,13 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - **Our number ("Ours"):**
   - **Inputs:** recent and season usage and scoring, career form, recency weighting, betting lines, matchup, teammates out, injury status (N2–N4).
   - **Target:** next-week PPR points. **Fit:** a ridge regression and boosted trees, averaged 50/50 (N5). **Seasons:** 2013 on (N1).
-  - A game under a retractable roof counts as indoors until it's played (N165; before Dec 22 it read as outdoors).
+  - A game under a retractable roof counts as indoors until it's played (N180; before Dec 22 it read as outdoors).
 - **The shown number ("Proj"), since Dec 22 2026** (scripts/proj/mix.py; stack_lab):
   1. Sleeper + w × (ours − Sleeper), w = QB 0.6, RB 0.25, WR 0.3, TE 0.45 (N6: the number shown before);
-  2. plus a small correction learned from Sleeper's stat line and our inputs: half ridge, half boosted trees, fit on 2018–2025 to what step 1 missed (N161).
-  3. Built, tested and **off**: the expert consensus ranks as a third source between the two steps (N162). The owner set that feed as comparison only, and its publisher's terms call for permission first.
+  2. plus a small correction learned from Sleeper's stat line and our inputs: half ridge, half boosted trees, fit on 2018–2025 to what step 1 missed (N176).
+  3. Built, tested and **off**: the expert consensus ranks as a third source between the two steps (N177). The owner set that feed as comparison only, and its publisher's terms call for permission first.
   - The builder writes it as points to add to Sleeper's number, so late news in Sleeper's feed moves Proj in full. Other scoring keeps the same points;
-    QBs in 6-point leagues scale them (N164). With no mix in the file the page shows step 1.
+    QBs in 6-point leagues scale them (N179). With no mix in the file the page shows step 1.
 - **Tested on seasons it never saw** (players on the field, projected above 0 by Sleeper; no stat line = 0 points; full-sample differences, 95% ranges):
   - 2022–2025, 23,144 player-games: squared error −0.136 [−0.194, −0.076] against step 1 alone, −0.499 [−0.628, −0.376] against Sleeper; 4 of 4 seasons each.
   - 2026 Weeks 1–15, 4,987: −0.162 [−0.321, −0.004] and −0.398 [−0.637, −0.158]. By position against step 1: QB −0.95, RB −0.16, TE −0.16, WR +0.01.
@@ -64,7 +64,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - TE ceilings are beaten 24–25% of the time, not 20%;
   - the priors and input windows of our own number (P1–P5, N2).
 - **Kickers and D/ST** (`kProjector`, `dstProjector` in index.html; the same formulas in scripts/proj/kdst_log.py; kdst_v2): every game left, in any league's scoring.
-  - **Kickers** (second version, Dec 22 2026; N172): the league average, his team's kicking pace, its implied total, **the spread**, a fixed dome, and outdoor games from
+  - **Kickers** (second version, Dec 22 2026; N187): the league average, his team's kicking pace, its implied total, **the spread**, a fixed dome, and outdoor games from
     Week 13 on. Fit on 2000–2025. Tested with each season fit on earlier ones: the better of two kickers 56.8% against 56.3% for the first version over 2004–2025
     (+0.58 points [+0.23, +0.95], 18 of 22 seasons); on 2018–2025 alone +0.14 [−0.37, +0.64], 6 of 8, so most of the gain is on older seasons; 2026 squared error
     −0.262 [−0.535, −0.036].
@@ -82,7 +82,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 
 ## 3. Role Forecast ("Role Fcst" and "≈ PPG" on the Stats tab)
 
-- **Two numbers since Dec 22 2026** (v3, scripts/backtests/role_v3; N166–N167):
+- **Two numbers since Dec 22 2026** (v3, scripts/backtests/role_v3; N181–N182):
   - **the 0–100 score:** his role this season. Snap share, rush share, target share, air-yard share and PPR points a game, over his last 4 games and his season,
     each also × 4 ÷ (games + 4) so a short season counts for less, plus his last 1 and 2 games against his season (27 inputs);
   - **the ≈ number:** the PPR PPG expected over his next 4 games. The same 27 inputs plus last season's PPG, draft pick and NFL Years 1–3 (37).
@@ -99,7 +99,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
     4.50 / 6.53 / 8.44. Above 10 they're on the mark. TEs run 0.39 high in 2026;
   - a player who leaves a game early drops for a week (his last game is an input);
   - a player traded mid-season keeps shares from both teams;
-  - the Weekly Report's role score and the card's rest-of-season finish odds still use the older forecast, the one they were graded on (N168); how often the odds say a player
+  - the Weekly Report's role score and the card's rest-of-season finish odds still use the older forecast, the one they were graded on (N183); how often the odds say a player
     "missed half" waits for the January rebuild of the 2016–2025 files.
 
 ## 4. Rookie tabs: usage, tags and hit odds
@@ -223,7 +223,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 
 ## 11. Schedule Edge (matchup rating)
 
-- **Edge, the default since Dec 22 2026** (`seEdges` in index.html; scripts/backtests/sched_edge_v2; N169–N171): points a game a team's whole position group should score
+- **Edge, the default since Dec 22 2026** (`seEdges` in index.html; scripts/backtests/sched_edge_v2; N184–N186): points a game a team's whole position group should score
   above or below its own average. Each game weighs:
   - the points the defense allows there above average (× games ÷ (games + 4)) and what it allowed last season (× 4 ÷ (games + 4));
   - the betting market's view of that defense (its opponents' implied totals, last 6 lines), home or away, playing indoors, and the spread both teams' recent lines point to;

@@ -299,7 +299,7 @@ def main():
         pr = r[2] + w * (r[0] - r[2]) if r[0] is not None and r[2] is not None else r[2] if r[2] is not None else r[0]
         p6 = r[3] + w * (r[1] - r[3]) if pos == "QB" and r[1] is not None and r[3] is not None else None
         # (Dec 22 2026) the page's own number once a run logs it: the learned mix (scripts/proj/mix.py), and for QBs in 6-point leagues
-        # the page's scaling of it (index.html projOf, NUMBERS N164)
+        # the page's scaling of it (index.html projOf, NUMBERS N179)
         if len(r) > 8 and r[8] is not None and r[2] is not None:
             pr, sl = float(r[8]), float(r[2]) - (float(r[7] or 0) if pos == "QB" else 0.0)
             if pos == "QB" and r[3] is not None and sl > 0:
