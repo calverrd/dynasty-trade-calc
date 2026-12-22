@@ -154,7 +154,7 @@ Every workflow (rebuilt from the yml files Dec 9, audit A-04; times are UTC, and
 | `update-ktc.yml` (Update KeepTradeCut Values Daily) | daily 11:17, backup run 15:43 (does nothing if the first ran) | `scripts/fetch-fc-cache.mjs`, `update-fc.mjs`, `update-ktc.mjs`, `build_context.py`, `check_names.py`, `log_signals.py` | `ktc.json`, `ktc-history.json`, `depth.json`, `draft_latest.json`, `data/fc/*`, `fc-history.json`, `data/sleeper-names.json`, `data/depth-chart.json`, `data/player-context.json`, `data/signal-log` (each JSON only if it parses) |
 | `trade-log.yml` (Trade log) | daily 09:23 | `scripts/trades/crawl_trades.py` (league list in the Actions cache, `.trade-state`) | `data/trades` only |
 | `wr-model.yml` (Prospect Models) | daily 12:41; the big board refreshes Mondays or on a manual run | `fetch_board.py`, `sync_boards.py`, `wr_model.py`, `rbte_model.py`, `qb_model.py`, `b2s_proj.py` | `data/predraft-{wr,rb,te,qb,b2s}.json`, the four `data/*-board.json`, `data/board-consensus.json` |
-| `stats-refresh.yml` (Tuesday refresh) | Jan and Sep–Dec: Tue 14:47, 16:11, 20:13 and Wed 13:13 (the Wednesday run allows a stale week) | `fetch_nflverse.py`, `build_stats.py`, `weekly_state.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py`, the projections steps below, `build_report.py`, then `write_column.py` only after a new edition | `data/stats`, `data/reports`, the rookie tabs + `ppg.json` / `signals.json` / `bf.json` / `data/player-context.json` / `data/refresh-state.json` (only if their gate passed), and the projections outputs |
+| `stats-refresh.yml` (Tuesday refresh) | Jan and Sep–Dec: Tue 14:47, 16:11, 20:13 and Wed 13:13 (the Wednesday run allows a stale week) | `fetch_nflverse.py`, `check_games.py` (Dec 22: nothing below runs while a finished game has no stats, except on Wednesday), `build_stats.py`, `weekly_state.py`, `refresh_rookies.py`, `build_context.py`, `check_outputs.py`, the projections steps below, `build_report.py`, then `write_column.py` only after a new edition | `data/stats`, `data/reports`, the rookie tabs + `ppg.json` / `signals.json` / `bf.json` / `data/player-context.json` / `data/refresh-state.json` (only if their gate passed), and the projections outputs |
 | `proj-refresh.yml` (Weekly projections) | Jan and Sep–Dec: Thu 14:23, Sat 15:23, Sun 15:07, plus Sun after inactives (about 11:41am and 3:05pm Eastern; a gate job picks the daylight- or standard-time cron) | `scripts/proj/build_proj.py`, `build_lines.py`, `kdst_log.py`, `scorecard.py`, `scripts/y2/y2_model.py`, `y2_stage2.py`, `log_y2.py` | `data/proj.json`, `data/lines.json`, `data/lines-log.csv`, `data/projlog`, `data/proj-scorecard.json`, `data/kdst-scorecard.json`, `data/rookie-y2.json`, `data/y2-log` |
 | `playoff-backtest.yml` (Backtest playoff odds) | manual only | `scripts/backtests/playoff_odds/playoff_odds_backtest.py` on the built-in leagues' past seasons (Sleeper) | nothing: pooled Brier scores in the run log |
 | `lab-runs.yml` (Lab runs (Sleeper)) | manual only | Labs that need Sleeper's API: `lab62b` (Lab 62 Part B, the Auto adjustment's pull; reads the trade crawler's league list from the Actions cache, read-only) and `r44` (Lab 61 R44, team types, on the built-in leagues' finished seasons and DynastyProcess's value history); self-tests first | nothing: pooled numbers in the run log |
@@ -2112,6 +2112,24 @@ different filter, and it silently looks like a worse model rather than a wrong t
   yet:** the board's other player-card items (pmnSignalList, pmnRangeBlock longOut, pmnPriorTable labels (done Dec 22), the injury
   pill, teamKey, statsSpanOf aliases), Matchups' bye-week lock (needs Sleeper's projection rows to confirm), the Scout
   "hit as rookie" label.
+- **The Tuesday refresh waits for missing stats (Dec 22; the owner said yes to giving the live refresh the check the Rookies 2.0 Beta
+  has).** The schedule can have a final score before the weekly stats have the game: nflverse rebuilds the stats overnight, 3 to 5 am Eastern,
+  so a night that job fails leaves a gap. Built then, both teams' players look as if they sat it out, and the rookie tabs keep that until the
+  next day's build.
+  - `scripts/refresh/check_games.py` runs right after the download. Every finished regular-season game needs stats and snap counts for both teams,
+    and the stats' points have to add up to the final score, so half a game doesn't pass (N175).
+  - A Tuesday slot that finds a gap builds nothing, commits nothing and stays green with a yellow note; the next slot tries again. Wednesday's slot goes
+    ahead without the game, ends red (GitHub emails), and doesn't record the rookie tabs as built, so running the workflow again once the game is in
+    fixes everything with no box to tick. A manual run holds too unless a box is ticked. If the check itself breaks, the site is built as before and
+    the run ends red.
+  - `y2_model.py` and `y2_stage2.py` use the same rule on every run, Thursday, Saturday and Sunday included: a game counts once its stats are in. Until
+    then both teams are a game behind, not a game short.
+  - It hasn't happened on the site: all eight Tuesday and Wednesday builds since Dec 1 had every game's stats and snap counts. On the
+    real gap of Dec 21 (NE at KC, my download during the game) the live code has five players' odds off, Raridon 24% for 31%; the changed code gives
+    last week's 28% until the game is in. On complete files it writes the same `rookie-y2.json` as the live code, and the same as the site's.
+  - Not touched: the projections and the streamers average the games they have, so a late game is only missing from the averages until their next run.
+  - Tests: `tests/site/check_tuesday_games.py` (34, walks the workflow's own `if:` lines), `tests/refresh/check_late_game.py` (both Year 2 stages with the
+    newest game's stats taken out; the code before this fails it).
 - **Swarm Pass 2 Batch A, Dec 17 (pipeline; each claim checked before the fix).** (1) stats-refresh.yml: Streamers and
   Grade streamers run only when the run builds projections (`steps.state.outputs.proj == 'true' || inputs.force_proj`).
   Both read proj_raw, which only the projection steps download; Dec 15's two extra runs ran them anyway and

@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/refresh/check_games.py", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -106,6 +106,12 @@ jobs:
       - name: Year 2-3 rules
         if: always()
         run: python3 tests/site/check_y2_rules.py .
+
+      # the Tuesday refresh's missing-game check (Dec 22, owner): the rule on made-up files, and stats-refresh.yml's own if:
+      # lines walked for each slot, so a finished game without stats can't be built into the site by a later edit
+      - name: Tuesday refresh waits for missing stats
+        if: always()
+        run: python3 tests/site/check_tuesday_games.py .
 
       # the League tab (Gemini's League audit, Dec 14): an orphan and a co-owned roster, the lottery, both draft orders,
       # playoff odds and their trend, a league's own playoff field, Rankings = the playoff model's numbers (a team with no
