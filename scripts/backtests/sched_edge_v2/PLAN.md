@@ -1,0 +1,34 @@
+# Schedule Edge v2: one fitted matchup rating in place of raw points allowed (frozen Dec 22 2026, before any 2014+ score)
+
+Owner (Dec 22): "take a look at ... our schedule edge ... if you can find ways to make them better then do it."
+
+## Why again
+Earlier labs (Dec 9-10: 17 ratings; Dec 21: 3) swapped one rating for another. Most tied, the betting line helped, and two came close
+(last season's prior; a line estimated from past lines). **Nobody fitted them together.** Each carries a little that the others don't.
+
+## Rows
+Every offense, position (QB / RB / WR / TE) and game, 1999-2026 (data/stats, games.csv), rated as of each week 2-17 from games before it. Target:
+the position group's PPR points minus that offense's own average so far (the earlier labs' target). Score: rank correlation of the
+rating with it across teams, within a week and position.
+
+## Development, 2002-2013 only (se_dev.py, se_dev2.py; each season held out)
+No line, 1-3 weeks ahead: page 0.076; all six inputs below 0.116 (12 of 12 seasons). Dropping last season -0.012, home / dome -0.012, line
+ratings -0.009; adding a ridge offense / defense fit, plays allowed or the QB rating: nothing. Next game with a line: page 0.110, all six 0.126 (10 of 12).
+
+## Frozen forms (ridge, penalty 2000 on standardized, within-week-centred inputs; one fit per position)
+- **No line posted:** points allowed above average x n / (n + 4); last season's points allowed above average x 4 / (n + 4); the market's view of that
+  defense (its opponents' average implied total, last 6 lined games, against the league's); home; dome; estimated spread (both teams' ratings
+  from their last 6 lines).
+- **Line posted:** the first two; the offense's implied total minus its own average; the spread; home; dome.
+n = the defense's games so far. The 4 is the builder's own pull (NUMBERS P3), not tuned here.
+
+## Confirmation: 2014-2025, walk-forward (fit on 2002 to S - 1), once. Then 2026 as a veto. k = 2
+Against the page: raw points allowed with no line; `SE_LINE` with a line (its weights were fit on 2016-2025, so it has seen most of these
+seasons). Each passes if the 95% range of the rank-correlation gain (3,000 draws, season-week clusters) is above 0 and it is better in 8 of 12 seasons,
+with no position worse with its range wholly below 0. Printed beside it: the next-4-weeks view (average of the four games, as the page sorts it),
+weeks 2-4 / 5-9 / 10+, and the easiest-8 minus hardest-8 gap in real points.
+
+## Where I'd look hardest for my own error
+- Closing lines stand in for the lines a Tuesday page has.
+- Home is worth points for everyone, so part of the gain is "who is at home", which raw points allowed never showed. That is schedule, but it's worth knowing.
+- `SE_LINE`'s edge is in league scoring on the page; the fit here is PPR.
