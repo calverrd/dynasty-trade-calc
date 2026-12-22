@@ -1,0 +1,57 @@
+# Weekly projections: learn from Sleeper's whole line, on seasons nobody has scored (filed Dec 22 2026, before any score)
+
+Owner (Dec 22): "Now that we have a stronger model ... take a look at the usage score ... our role forecaster, our
+schedule edge, our projections. Make sure they are accurate if you can find ways to make them better then do it."
+Lab only. Nothing live changes without the owner's `push`.
+
+## What's new
+1. **Sleeper's archive goes back to 2018, not 2022.** Every earlier lab calls 2022 "a data limit" (snap_rows, team_range,
+   scout_lists, the blend weights). The API serves 2018-2021 with full stat lines; `scripts/backtests/sleeper_archive.py`
+   was only ever run for 2022-2025. Checked before this plan: 217 players a week in 2018, about 300-340 from 2019; the stored
+   points equal the stat line; and Sleeper is about as much better than our half in 2018-2021 as in 2022-2026
+   (0.05-0.15 MAE), so they read like pregame numbers, not rewrites.
+2. **Nobody has trained on Sleeper's number.** The page mixes ours and Sleeper with one fixed weight per position. A
+   second-stage model can learn when each is right: small projections, new roles, QBs who run, returns from injury.
+
+## Peek on record
+Before this plan I printed MAE / RMSE / bias of ours, Sleeper and today's blend for each season 2018-2026, and the best
+fixed weight per season and position, on stat-line rows. So the "refit weights" control is not blind. No second-stage model
+has been scored on any season.
+
+## Rows (the January step-0 grading set, snap_rows/PLAN.md)
+- QB / RB / WR / TE with a Sleeper projection above 0 and 1+ offensive snap (or a touch / points). No stat line = 0 points.
+- Inputs: the live builder's own 45 + 10 inputs, rebuilt as-of for every such game (`xframe.py`; equal to the builder on
+  all 72,443 stat rows since 2014, every input).
+- **Incumbent = what the page shows:** Sleeper + BLEND x (ours - Sleeper) where ours exists (a stat row in the last 4
+  weeks; Weeks 1-2: any row last season), Sleeper alone where it doesn't. Ours = the live recipe, each season fit on the
+  seasons before it, from 2013. QBs at -2 an interception on both sides (R30-02).
+
+## Seasons
+- **Develop on 2018-2021 only** (each held out from the other three; ours stays walk-forward). Any number of forms here.
+- **Confirm once on 2022-2025,** walk-forward (trained on 2018 to S - 1). One frozen form. k = 1.
+- **2026 Weeks 1-15 once, last,** as a veto. Weeks 16-18 stay unseen for January.
+
+## Forms to develop (2018-2021)
+- W: today's form, weights refit by squared error. The control: it says how much is just better weights.
+- L: per position, a straight-line fit on Sleeper and ours.
+- S: ridge and / or boosting on Sleeper's number, ours, Sleeper's line (targets, catches, carries, yards, TDs, attempts)
+  and our inputs, fit to the points left over after a base, or to the points directly.
+- Pick by squared error pooled over positions; ties go to the simpler form.
+
+## Pass (confirmation, 2022-2025; against the incumbent)
+1. Squared error, all four positions pooled: 90% range below 0 (3,000 draws; clustered by player and by season-week,
+   whichever range is wider).
+2. Better in at least 3 of 4 seasons, and no position worse with its range wholly above 0.
+3. Average miss after both sides are shifted to the actual average by position: not worse.
+4. Start/sit: pairs inside the weekly tiers (QB 8-16, RB 15-36, WR 20-48, TE 6-16; tiers by the average of the two
+   numbers compared) ordered right at least as often.
+5. Against Sleeper alone too: squared error range below 0.
+6. 2026 Weeks 1-15: squared error doesn't go the other way with its range clear of 0.
+Printed beside it: raw MAE, bias, by position, by projection band, by week slice, W alone, and what moves most.
+
+## Where I'd look hardest for my own error
+- Sleeper's stored number is probably its last before kickoff, with inactives known. Midweek runs see an earlier one.
+  Today's blend has the same head start, so the comparison is fair, but both read better here than on a Tuesday.
+- The second stage trains on seasons whose projections come from one vendor. If the vendor changes its method (its average
+  bias moved from +0.3 in 2021 to -0.7 in 2023-24), a learned correction can go stale. The by-season table is the check.
+- A snap is known only after the game: every number means "if he gets on the field".
