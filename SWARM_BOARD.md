@@ -1199,4 +1199,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - Tests: check_prospects_beta 353 -> 454, check_rookies_beta 286 -> 397 (every row once across all classes, each tier, every sort, picked sets, phones, the hub frame), 20 planted faults caught, all 37 site test files pass on the merged tree.
   - The rookie beta's Tuesday job, first runs on GitHub: 51160645385 (by hand, 20:25 UTC) and 51167451256 (its own schedule, 20:55 UTC). Both found all 224 games and nothing newer than Week 15, so neither committed anything; 25 seconds or less.
   - Seen, not changed: at exactly 1,024 px wide the quarterbacks' table on Rookies 2.0 Beta runs 28 px past its card's padding since the projected column came in (tight ends 3 px; nothing scrolls sideways, 1,100 px and up is fine).
-  - Needs: Gemini's look at the class menu on both pages. It has confirmed both tabs as they were before it (98ac32f).
+  - Gemini confirmed both tabs as they were before it (98ac32f). No pass on the class menu itself: the owner's call, Dec 22 ("Mark them done"). Both pages done.
