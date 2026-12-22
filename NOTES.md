@@ -1,7 +1,8 @@
 # NOTES — read this first
 
 Single source of truth for every chat that works on this repo. **Read it before changing anything, and update it when you finish.**
-Last updated: Nov 25, 2026 (afternoon).
+Last updated: see `git log -1 -- NOTES.md`. This is `main`'s copy. The copy on `swarm/dec-updates` has the lab entries since Dec 18.
+The two join at the January merge.
 
 > This repo is **public**. Keep league strategy, trade plans and notes about other managers out of it. Those live in the owner's private doc.
 
@@ -25,7 +26,8 @@ Last updated: Nov 25, 2026 (afternoon).
 - **Reading live files**, by session type:
   - Some sessions can reach GitHub from the shell. Test with `git ls-remote https://github.com/calverrd/dynasty-trade-calc`. If it works, `git clone` and `git diff origin/main`.
   - If the shell has no network, fetch `raw.githubusercontent.com/calverrd/dynasty-trade-calc/main/<file>` from a github.com tab with Claude in Chrome's javascript tool.
-- **Pushing** (no git credentials in the sandbox), through Claude in Chrome on GitHub's upload page:
+- **Pushing:** `git push` from the clone, only after the owner types `push` (CLAUDE.md rule 1). Fixes: a branch off `origin/main`, then
+  `git push origin HEAD:main`. Labs and plans: `swarm/dec-updates`. **Only if a session has no git access,** Claude in Chrome on GitHub's upload page:
   1. Go to `github.com/calverrd/dynasty-trade-calc/upload/main[/subfolder]`. Use `/scripts` and `/.github/workflows` for files in those folders; each folder is a separate commit.
   2. Find the file input, then use `file_upload`. Only paths inside the session's working folder are allowed, not `/tmp`.
   3. Type a commit message and **click** "Commit changes". Pressing Enter doesn't submit.
