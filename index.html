@@ -8191,6 +8191,10 @@
       const sid = p && String(p.sid || p.sleeperId || '');
       if (!DEPTH || !sid) return '';
       if (DEPTH.out && DEPTH.out[sid]) return String(DEPTH.out[sid]);
+      // (Dec 21) inj: Out / Doubtful at every position. It was skipped, so a QB, WR or TE ruled out counted as healthy in
+      // "Starts for you" and the week's fill-ins (teams below lists RBs only)
+      const ij = DEPTH.inj && DEPTH.inj[sid], s0 = Array.isArray(ij) ? ij[0] : ij;
+      if (s0) return String(s0);
       for (const list of Object.values(DEPTH.teams || {})) { const e = list.find(z => z.sid === sid); if (e) return e.inj || ''; }
       return '';
     }
@@ -8198,6 +8202,8 @@
     function scoutSeason() { const s0 = Number(activeLeague.season); if (s0) return s0; const d = new Date(); return d.getMonth() < 7 ? d.getFullYear() - 1 : d.getFullYear(); }
     // Sleeper ID -> { pos, last: last 3 active games, prior: the games before them, lastW, maxW }
     let USAGE = { key: '', map: null };
+    // the waiver note's "Spot start": last-3 expected points a game at or above the Streamers' backup floors (NUMBERS.md N160, from N10)
+    const SPOT_XFP = { QB: 10, RB: 6, WR: 7, TE: 5 };
     // Scout → Young players · live odds row text. (Dec 18, Gemini SC-A2) the same rules as report.html's oddsLbl (Swarm Pass 2):
     // a settled player reads "hit", a QB who sat as a rookie moved "from pre-draft odds", and a player who hit as a rookie is
     // chasing "another" such season
@@ -8313,7 +8319,7 @@
       // checked on 2025 and 2026: per 1.0 of xFP/G, a one-game player went on to score about two-thirds of what a
       // 5+ game player did over the next 4 weeks. The per-position rate above is unchanged.
       const gOf = id => { const u = U && P[id] ? U.get(sidOf(P[id])) : null; return u ? (u.last ? u.last.g : 0) + (u.prior ? u.prior.g : 0) : 0; };
-      return id => { const p = P[id]; if (!p || p.pick) return 0; if (p.rdv > 0) return p.rdv; const x = xOf(id), g = gOf(id); return x > 0 && g > 0 ? x * (g / (g + 1)) * (rate[p.pos] || 0) : 0; };
+      return (id, usageOnly) => { const p = P[id]; if (!p || p.pick) return 0; if (p.rdv > 0 && !usageOnly) return p.rdv; const x = xOf(id), g = gOf(id); return x > 0 && g > 0 ? x * (g / (g + 1)) * (rate[p.pos] || 0) : 0; };
     }
     function lineupFit(cands, U) {
       const me = T[ME];
@@ -8592,7 +8598,8 @@
           // (Dec 18, J10 staged; JAN.j10) the two halves as separate tags: newcomers +1.77 PPG over the next 4 weeks vs
           // same-PPG free agents, jumps +0.72 (2016-2025, scripts/backtests/j10_strong_role/); a jump adds +0.09 over same-xFP
           // non-jumpers, so "Bigger role" is about the usage level, not the jump. 2026 is the fresh check (runbook step 15).
-          if (b && b.role && JAN.j10) out.push(b.newbie ? ['New starter', 'emerald', 'New to the lineup (under 2 earlier games) with half the snaps or more and top-quarter expected points among this league\'s free agents. Checked on 2016–2025: these scored about 1.8 PPG more over the next 4 weeks than free agents with the same recent PPG.']
+          const longHurt = /^(IR|PUP|NFI|Sus)/i.test(injNow(p) || '');   // (Dec 21) no role chip for a player on IR: the tags were graded on players who played on
+          if (longHurt) { /* no role chip */ } else if (b && b.role && JAN.j10) out.push(b.newbie ? ['New starter', 'emerald', 'New to the lineup (under 2 earlier games) with half the snaps or more and top-quarter expected points among this league\'s free agents. Checked on 2016–2025: these scored about 1.8 PPG more over the next 4 weeks than free agents with the same recent PPG.']
             : ['Bigger role', 'emerald', 'Top-quarter expected points among this league\'s free agents, after a jump in snaps, targets or carries. Checked on 2016–2025: about 0.7 PPG more over the next 4 weeks than free agents with the same recent PPG; the edge is the high usage, not the jump itself.']);
           else if (b && b.role) out.push(['Strong role', 'emerald', 'Top-quarter expected points among this league\'s free agents after a jump in snaps, targets or carries, or a newcomer with half the snaps. Checked on 2016–2025: these free agents scored about 1 PPG more over the next 4 weeks than free agents with the same recent PPG.']);
           if (b && b.fluke) out.push([b.fluke === 'spike' ? '1-game spike' : 'Box-score fluke?', 'rose', 'Points well above his expected points, 40%+ from touchdowns. Checked on 2016–2025: flagged players kept about 40% of their points over the next 4 weeks (similar players kept 76%).']);
@@ -8608,12 +8615,16 @@
           const divider = `<tr><td colspan="5" class="py-1.5 px-2 text-[11px] font-semibold text-[#5d6672] dark:text-[#98a2ae] bg-[#f6f7f9] dark:bg-[#0f1216]">${tierBreak === 0 ? 'No free agent here has a FantasyCalc redraft value (common in deep leagues): ranked by dynasty value, your RB handcuffs first.' : 'No redraft value below: no active redraft market, so ranked by dynasty value, your RB handcuffs first.'}</td></tr>`;
           wBody.innerHTML = fas.slice(0, ((st.scoutAll || {}).w ? 50 : scoutCap('w', NLON() ? 20 : 50, 12))).map((p, idx) => (idx === tierBreak ? divider : '') + (() => {
             let note = 'Depth stash';
+            // (Dec 21) "spot start" goes by what he's doing now, not by dynasty value (it showed on players out since Week 4)
+            const nu = ub.get(p.id), nL = nu && nu.u && nu.u.last, hurtNow = INJ_OUT_WK.test(injNow(p) || '');
+            const spot = !!(nL && nL.hasX && !missedTeamGames(p, nu.u) && nL.xfpg >= SPOT_XFP[p.pos]);
             // (Dec 9 Scout audit S-05) not for a QB with no NFL team, one tagged out, or one who played earlier this season
             // but not in the last 3 weeks (a backup with no snaps yet is the classic superflex stash and keeps it)
             const qb = ub.get(p.id), idleQb = !!(qb && !qb.none && qb.u && qb.u.lastW < qb.u.maxW - 3);
             if (p.pos === 'QB' && useSfValues(activeLeague) && p.team && p.team !== 'FA' && !/^(IR|PUP|NFI|Sus|Out)/i.test(injNow(p) || '') && !idleQb) note = 'High-scarcity QB stash';
+            else if (hurtNow) note = 'Hurt: a stash, not a start';
+            else if (spot) note = `Spot start: ${nL.xfpg.toFixed(1)} expected points a game lately`;
             else if (p.age && p.age <= 24.5) note = `Young upside (Age ${Number(p.age).toFixed(1)})`;
-            else if (V[p.id] >= 1200) note = 'Immediate flex / spot start';
             const tr = TRENDING.get(sidOf(p));
             if (tr) note = `🔥 ${fmt(tr)} Sleeper adds (24h) · ${note}`;
             const sub = mode === 'compete' ? (HAS_RDV() ? (p.rdv > 0 ? `Redraft ${fmt(p.rdv)}` : estRdv.has(p.id) ? `Est. ~${fmt(Math.round(estRdv.get(p.id)))}` : 'No redraft value') : '') : mode === 'rebuild' ? `2-yr ${fmt(Math.round(two.get(p.id) ?? score.get(p.id) ?? 0))}` : '';
@@ -8627,7 +8638,7 @@
                 <div class="flex items-center gap-2">
                   ${posTag(p.pos)}
                   <div class="min-w-0">
-                    <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${trendBadge(p)}
+                    <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${injMark(p)}${trendBadge(p)}
                     <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${schedEdgeChip(p)}${TRENDING.get(sidOf(p)) ? `<span class="md:hidden"> · 🔥 ${fmt(TRENDING.get(sidOf(p)))} adds</span>` : ''}</div>
                     ${usageLine(p)}
                     ${tg.length ? `<div class="flex flex-wrap gap-y-1 -ml-1 mt-0.5">${NLON() && tg.length > 2 && !SC_WEXP.has(p.id) ? `${tg.slice(0, 2).map(chip).join('')}<button type="button" data-wexp="${p.id}" class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer">+${tg.length - 2} more</button>` : tg.map(chip).join('')}</div>` : ''}
@@ -8916,7 +8927,9 @@
       const notYet = R ? '' : 'Loading the Weekly Report…';
       // (Dec 9 Scout audit S-02) a riser's tag: the Weekly Report column's own call when it makes one (HOLD = a borrowed
       // role, WATCH = a small role or, when his newest game fell off, WAIT A GAME), else this card's rule
-      const riserTag = m => { const t = notes[m.n] && notes[m.n].tag, off = !!(G.late && m.late && m.late.off); return t ? (t === 'WATCH' && off ? 'WAIT A GAME' : t) : off ? 'WAIT A GAME' : 'BUY'; };
+      // (Dec 21) today's status, not Tuesday's: a riser now on IR (or PUP / NFI / suspended) isn't a buy, as in the report itself
+      const riserInj = m => { const q = byName(m.n, m.pos); return q ? String(injNow(q) || '') : ''; };
+      const riserTag = m => { if (/^(IR|PUP|NFI|Sus)/i.test(riserInj(m))) return 'INJURY'; const t = notes[m.n] && notes[m.n].tag, off = !!(G.late && m.late && m.late.off); return t ? (t === 'WATCH' && off ? 'WAIT A GAME' : t) : off ? 'WAIT A GAME' : 'BUY'; };
       // (S-03) every card a player sits on, whatever the view
       const allRows = list => (list || []).map(r => { const n = Array.isArray(r) ? r[0] : r.n, pos = Array.isArray(r) ? r[1] : r.pos, q = byName(n, pos); return q ? { p: q, r } : null; }).filter(Boolean);
       const addAlso = (q, key, card0, tag, hz) => { (ALSO[q.id] = ALSO[q.id] || []).push({ key, card: card0, tag, hz }); };
@@ -8931,10 +8944,10 @@
       card('buy', 'Buy · role risers', 'buy', 'next 6 weeks to 6 months', VG
         ? `Role score up 8+ over his last 3 games. On ${VG.seasons}, ${VG.up_beat}% of flagged risers gained on similar players' trade values (same position, age and price) over the next six weeks, about ${VG.up_6w}% in value and ${VG.up_6m}% by six months (${VG.up_n} flags, both halves), borrowed roles included. The edge is in cheaper players: ${VG.up_cheap_beat}% of risers valued under ${VG.cheap.toLocaleString()} gained, against ${VG.up_priced_beat}% of pricier ones, marked "mostly priced". For points, plan on "expect next": risers kept about ${G.up_kept}% of the jump.${G.late ? ` Risers whose newest game fell off (snap share or that game's role score 15+ under his other recent games) are listed last, marked Wait a game: only ${G.late.off_beat}% of them gained on similar players over six weeks, against ${G.late.clean_beat}% (both halves).` : ''}`
         : `Role score up 8+ over his last 3 games.${G.up_kept ? ` Risers kept about ${G.up_kept}% of the jump in points.` : ''}`,
-        up.map((x, i) => [x, i]).sort((a, b) => { const k = x => ({ BUY: 0, 'WAIT A GAME': 2 }[riserTag(x.r)] ?? 1); return k(a[0]) - k(b[0]) || a[1] - b[1]; }).map(([x]) => { const m = x.r, nt = notes[m.n], off = !!(G.late && m.late && m.late.off), tg = riserTag(m);
+        up.map((x, i) => [x, i]).sort((a, b) => { const k = x => ({ BUY: 0, 'WAIT A GAME': 2 }[riserTag(x.r)] ?? 1); return k(a[0]) - k(b[0]) || a[1] - b[1]; }).map(([x]) => { const m = x.r, nt = notes[m.n], off = !!(G.late && m.late && m.late.off), tg = riserTag(m), sit = riserInj(m), out = INJ_OUT_WK.test(sit);   // out: no points number, as the report (W-06)
           const lt = rptLateTxt(m), rg = (m.log || []).length && m.log[0].length > 7 ? `Role by game: ${m.log.map(r => `Wk ${r[0]} <b>${r[7]}</b>`).join(' · ')}` : '';
-          return rowHtml(x.p, x.o, `${tg !== 'BUY' && !NL ? scTag(tg) + ' ' : ''}Role ${Math.round(m.was)} → ${Math.round(m.now)} · expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`,
-            (nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '')) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME && tg === 'BUY' ? offerBtn(x.p) : '', tg, 'buy'); }),
+          return rowHtml(x.p, x.o, `${tg !== 'BUY' && !NL ? scTag(tg) + ' ' : ''}Role ${Math.round(m.was)} → ${Math.round(m.now)} · ${out ? `${esc(sit.split(' ')[0])} now` : `expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`}`,
+            (nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '').replace(out ? /[.;]?\s*(?:Plan on|expect) about [\d.]+ a game\./ : /$^/, '.')) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME && tg === 'BUY' ? offerBtn(x.p) : '', tg, 'buy'); }),
         notYet || (view === 'mine' ? 'No role risers on your roster this week.' : 'No role risers on other rosters this week.'), rptWk,
         (VG ? `${VG.up_beat}% gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of cheaper risers, ${VG.up_priced_beat}% of those valued ${VG.cheap.toLocaleString()}+, marked mostly priced).` : 'Role score up 8+ over his last 3 games.') + ' Tags follow the Weekly Report column when it makes a call (HOLD: borrowed role; WATCH: small role); otherwise BUY, or WAIT A GAME when his newest game fell off (listed last).');
       // 2. Age sells
@@ -9158,7 +9171,7 @@
           // RB1 = depth-chart #1 (even if hurt: that's when his backup matters). RB2 = the next healthy back
           // (no IR / PUP / Out), unless one further down has clearly more of the work lately (+10 pts of share).
           const share = x => bfShare(x.n, tm) || 0;
-          const healthy = d.slice(1).filter(x => !/^(IR|PUP|Out|Sus)/i.test(x.inj || ''));
+          const healthy = d.slice(1).filter(x => !/^(Doubtful|Out|IR|PUP|Sus|NA|COV|NFI)/i.test(x.inj || ''));   // (Dec 21) the same list as the depth charts' 🧲 and scCuffs: a Doubtful back isn't "the next healthy back"
           if (!healthy.length) return;
           let pick = healthy[0];
           healthy.slice(1).forEach(x => { if (share(x) >= share(pick) + 0.10) pick = x; });   // +0.10 share: NUMBERS.md N150 (no source, R62)
@@ -9251,7 +9264,11 @@
       if (!el) return;
       if (!owners.length || !T[ME]) { el.classList.add('hidden'); el.innerHTML = ''; return; }
       const R = ppReady(), D = R ? ppData(R) : null, wk = (waiverWeekInfo() || {}).week || null;
-      const starters = solveLineup(ppActive(), ppVal).filled.filter(f => f.id != null && P[f.id]);
+      // (Dec 21) FantasyCalc takes a hurt player's rest-of-season value to about 0, so he left this lineup and the strip said "All
+      // healthy" with a starter out. Hurt within the last 3 weeks played: he counts at his usage value (what his workload is worth)
+      const U = HAS_RDV() ? usageMap() : null, est = U ? usageRedraft(U) : null;
+      const wasVal = id => { const v = ppVal(id), u = est && INJ_OUT_WK.test(injNow(P[id]) || '') ? U.get(sidOf(P[id])) : null; return u && u.lastW >= u.maxW - 3 ? Math.max(v, est(id, true)) : v; };
+      const starters = solveLineup(ppActive(), wasVal).filled.filter(f => f.id != null && P[f.id]);
       const OUT = /^(Out|IR|PUP|Sus|NFI)/i, DBT = /^Doubtful/i, HURT = /^(Doubtful|Out|IR|PUP|Sus|NFI|NA|COV)/i;
       const hit = starters.map(f => ({ ...f, p: P[f.id], inj: injNow(P[f.id]) })).filter(x => OUT.test(x.inj) || DBT.test(x.inj));
       el.classList.remove('hidden');
@@ -9307,7 +9324,7 @@
           <div class="pl-8 text-xs space-y-0.5">${bench}${bk}${fas}</div></div>`;
       }).join('');
       const nOut = hit.filter(x => OUT.test(x.inj)).length;
-      const injSub = `${nOut ? `${nOut} starter${nOut === 1 ? '' : 's'} Out, on IR or suspended` : ''}${nOut && hit.length > nOut ? ', ' : ''}${hit.length > nOut ? `${hit.length - nOut} Doubtful` : ''}. Starters = your best lineup by ${HAS_RDV() ? 'rest-of-season' : 'dynasty'} value. Free agents ranked by last-4 usage; the chip is that defense's rank vs the position (1 = easiest).`;
+      const injSub = `${nOut ? `${nOut} starter${nOut === 1 ? '' : 's'} Out, on IR or suspended` : ''}${nOut && hit.length > nOut ? ', ' : ''}${hit.length > nOut ? `${hit.length - nOut} Doubtful` : ''}. Starters = your best lineup by ${HAS_RDV() ? 'rest-of-season' : 'dynasty'} value${est ? ' (a player hurt in the last 3 weeks counts at his workload before it)' : ''}. Free agents ranked by last-4 usage; the chip is that defense's rank vs the position (1 = easiest).`;
       el.innerHTML = NLON() ? `<details data-scinj="1"${SC_NL.injOpen ? ' open' : ''} class="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-xl px-4 py-1">
         <summary class="min-h-[44px] flex items-center justify-between gap-2 cursor-pointer select-none"><span class="text-sm font-bold">🚑 Injury fill-ins · ${hit.length} starter${hit.length === 1 ? '' : 's'} ${nOut === hit.length ? 'out' : 'out or doubtful'}${wk ? ` · Week ${wk}` : ''}</span><span class="text-[11px] font-semibold ${MUTED} shrink-0">Show / hide</span></summary>
         <p class="text-[11px] ${MUTED}">${injSub}</p>

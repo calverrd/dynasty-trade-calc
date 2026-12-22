@@ -5,6 +5,7 @@
 //   SC-A3 the fluke test's TD share doesn't move with league scoring
 //   SC-A4 New look Depth Charts, By team: My teams / Available filter the teams shown
 //   SC-A5 (page source) one inactive chip on a waiver row, not two
+//   SC-B1 to SC-B6 (Dec 21) injuries at every position in "Starts for you", the injured-starters strip, waiver rows and riser cards
 // The server / league harness is check_se_roster.mjs's. Tailwind: live from the CDN in Actions; offline, OFFLINE=1 (and
 // optionally TW_JS=<a Tailwind browser build>).
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [OFFLINE=1 TW_JS=<file>] node tests/site/check_scout_audit.mjs [repo root] [--index <page>]
@@ -104,6 +105,44 @@ for (const width of [1280, 390]) {
     const all = count('all'), mine = count('mine'); DC.f = 'all'; DC.view = 'pos'; switchTab('stats'); return { all, mine }; })()`);
   if (a4.skip) notes.push(`${width}: SC-A4 skipped (${a4.skip})`);
   else ok(`${width}: SC-A4 By team, My teams shows fewer teams than All 32 (New look ${a4.all.nl})`, !a4.all.nl || (a4.mine.teams > 0 && a4.mine.teams < a4.all.teams), JSON.stringify(a4));
+  // SC-B1 to SC-B6 (Dec 21): injuries and notes. Players come from the made-up league; statuses are set here
+  const b1 = await ev(page, `(() => { const D0 = DEPTH, V0 = {}; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: { 'w1': ['Out', '', ''], 'w2': ['Doubtful', '', ''], 'w3': 'Out' } };
+    const r = ['w1', 'w2', 'w3', 'w4'].map(s => weeklyInj({ sid: s })); DEPTH = D0; return r; })()`);
+  ok(`${width}: SC-B1 weeklyInj reads Out / Doubtful at every position`, JSON.stringify(b1) === JSON.stringify(['Out', 'Doubtful', 'Out', '']), JSON.stringify(b1));
+  // SC-B2: a free agent who starts for you doesn't when he is ruled out
+  const b2 = await ev(page, `(() => { const D0 = DEPTH, U = usageMap(); if (!U) return { skip: 1 }; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} };
+    const fa = P.filter(p => p && !p.pick && !OWN[p.id] && ['QB', 'WR', 'TE'].includes(p.pos) && sidOf(p)); const q = fa[0], r0 = q.rdv, t0 = q.team; q.rdv = 1e6; if (!q.team) q.team = 'KC';
+    const u0 = U.get(sidOf(q)); U.set(sidOf(q), { pos: q.pos, last: { g: 3, xg: 3, xfpg: 20, hasX: true }, prior: null, lastW: 99, maxW: 99 });
+    const lab = () => (lineupFit([q], U).get(q.id) || {}).label || ''; const a = lab(); DEPTH.inj[sidOf(q)] = ['Out', '', '']; const b = lab();
+    q.rdv = r0; q.team = t0; u0 ? U.set(sidOf(q), u0) : U.delete(sidOf(q)); DEPTH = D0; return { a, b }; })()`);
+  ok(`${width}: SC-B2 a free agent ruled out isn't "Starts for you"`, b2.skip || (/^Starts for you/.test(b2.a) && b2.b === 'Starts once healthy'), JSON.stringify(b2));
+  // SC-B3: a starter hurt this week whose rest-of-season value went to 0 still shows in the strip; one gone since long ago doesn't
+  const b3 = await ev(page, `(() => { const D0 = DEPTH, U = usageMap(), tab = st.tab; if (!U || !HAS_RDV()) return { skip: 1 }; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} };
+    const s = solveLineup(ppActive(), ppVal).filled.map(f => f.id).find(i => P[i] && P[i].rdv > 0 && sidOf(P[i])), p = P[s], r0 = p.rdv, u0 = U.get(sidOf(p)); st.tab = 'scout';
+    const set = lastW => U.set(sidOf(p), { pos: p.pos, last: { g: 3, xg: 3, xfpg: 40, hasX: true }, prior: null, lastW, maxW: 15 });
+    set(15); renderInjuryAlert(); const n0 = SC_NL.inj; p.rdv = 0; DEPTH.inj[sidOf(p)] = ['Out', '', '']; renderInjuryAlert(); const n1 = SC_NL.inj; set(5); renderInjuryAlert(); const n2 = SC_NL.inj;
+    p.rdv = r0; u0 ? U.set(sidOf(p), u0) : U.delete(sidOf(p)); DEPTH = D0; st.tab = tab; return { n0, n1, n2 }; })()`);
+  ok(`${width}: SC-B3 a starter just ruled out counts, even at 0 rest-of-season value; one out since Week 5 doesn't`, b3.skip || (b3.n1 === b3.n0 + 1 && b3.n2 === b3.n0), JSON.stringify(b3));
+  // SC-B4: the waiver rows: status chip, the note, no role chip on IR
+  const b4 = await ev(page, `(() => { const D0 = DEPTH, tab = st.tab; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} }; switchTab('scout'); st.waiverPos = 'WR'; renderScout();
+    const id = Number(document.querySelector('#waiverBody [data-player]').dataset.player), row = () => { const b = document.querySelector('#waiverBody [data-player="' + id + '"]'); return b ? b.closest('tr').textContent.replace(/\\s+/g, ' ') : ''; };
+    const a = row(); INJ_SRC = null; DEPTH.out[sidOf(P[id])] = 'IR'; DEPTH.inj[sidOf(P[id])] = ['IR', '', '']; renderScout(); const b = row(), all = document.getElementById('waiverBody').textContent;
+    DEPTH = D0; INJ_SRC = null; st.waiverPos = 'ALL'; renderScout(); switchTab(tab); return { a, b, flex: /Immediate flex/.test(all) }; })()`);
+  ok(`${width}: SC-B4 a hurt free agent wears his status and reads "a stash, not a start"`, !/a stash, not a start/.test(b4.a) && / IR/.test(b4.b) && /Hurt: a stash, not a start/.test(b4.b) && !/Strong role|New starter|Bigger role/.test(b4.b), JSON.stringify(b4).slice(0, 400));
+  ok(`${width}: SC-B4 nobody is an "Immediate flex" on dynasty value alone`, !b4.flex);
+  // SC-B5: the riser card: Out has no points number, IR isn't a buy
+  const b5 = await ev(page, `(() => { const D0 = DEPTH, R0 = SCOUT_RPT, T0 = SCOUT_RPT_TRIED, p = P.find(q => q && !q.pick && !q.alt && q.pos === 'WR' && OWN[q.id] && OWN[q.id] !== ME && V[q.id] > 0 && sidOf(q));
+    DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} }; SCOUT_RPT_TRIED = true; const m = { n: p.name, pos: 'WR', tm: p.team, now: 80, was: 50, exp: 13.5, why: [], log: [] };
+    SCOUT_RPT = { ed: { recap: 14, up: [m], hot: [], cold: [], graded: {} }, art: { notes: { [p.name]: { tag: 'BUY', t: 'Role score 50 to 80. Plan on about 13.5 a game.' } } } };
+    const card = () => { renderBuySell(); return document.querySelector('[data-bscard="buy"]').textContent.replace(/\\s+/g, ' '); };
+    const a = card(); DEPTH.inj[sidOf(p)] = ['Out', '', '']; const b = card(); DEPTH.out[sidOf(p)] = 'IR'; const c = card(); DEPTH = D0; SCOUT_RPT = R0; SCOUT_RPT_TRIED = T0; try { renderBuySell(); } catch (e) { /* */ } return { a, b, c }; })()`);
+  ok(`${width}: SC-B5 healthy riser: expect 13.5, and the note`, /expect 13\.5 PPG next/.test(b5.a) && /Plan on about 13\.5/.test(b5.a), b5.a.slice(-260));
+  ok(`${width}: SC-B5 riser ruled out: no points number, still a buy`, /Out now/.test(b5.b) && !/13\.5/.test(b5.b) && /BUY/.test(b5.b), b5.b.slice(-260));
+  ok(`${width}: SC-B5 riser on IR: INJURY, no Offer`, /INJURY/.test(b5.c) && !/Offer →/.test(b5.c) && !/13\.5/.test(b5.c), b5.c.slice(-260));
+  // SC-B6: the next healthy back is never a Doubtful one (League's handcuffs, the Contender handcuff boost)
+  const b6 = await ev(page, `(() => { const D0 = DEPTH, rb = P.filter(q => q && !q.pick && q.pos === 'RB' && sidOf(q)).slice(0, 3), e = (q, o, inj) => ({ sid: sidOf(q), n: q.name, o, inj });
+    DEPTH = { updatedAt: '', out: {}, inj: {}, teams: { ZZZ: [e(rb[0], 1, ''), e(rb[1], 2, 'Doubtful'), e(rb[2], 3, '')] } }; const b = backfields(); DEPTH = D0; return [b[0] && b[0].rb2.sid, sidOf(rb[2])]; })()`);
+  ok(`${width}: SC-B6 a Doubtful back is skipped`, b6[0] === b6[1], JSON.stringify(b6));
   ok(`${width}: no page errors`, !errs.filter(e => !/tailwind is not defined/.test(e)).length, errs.join(' | '));
   await page.close();
 }
