@@ -52,3 +52,15 @@ The expert consensus (weekly K and D/ST ranks, October 2020 on) is scored beside
 ## Files
 
 `rows.py`, `audit_scores.py`, `fetch_sleeper.py`, `panel.py`, `ratings.py`, `base.py` (live formulas on past weeks), `forms.py` (K2 / D2 and the verdict).
+
+## Verdict on 2004-2025 (written Dec 22, before 2026 was opened; `out/forms_confirm.txt`)
+
+- **K2: passes 1 and 2.** Pooled +0.58 pairs [+0.23, +0.95], better in 18 of 22 seasons, squared error -0.090 [-0.161, -0.023], mean-matched miss 3.502 vs 3.513.
+  2018-2025 alone +0.14 [-0.37, +0.64], 6 of 8 seasons, squared error -0.034: above 0 as the rule asks, but small and not clear of 0 by itself. The live formula's
+  weights come from 2016-2025, so it had seen most of those seasons and K2 hadn't. Goes on to 2026.
+- **D2: fails both.** Pooled +0.17 [-0.03, +0.40], 14 of 22 (needed 15 and a range above 0); 2018-2025 -0.05, 3 of 8. Squared error is better (-0.322, 18 of 22): the
+  spread sharpens the level, not the order, and not lately. The D/ST formula stays.
+- **Sleeper and the experts in the mix (2018-2021 only): nothing to freeze.** Kickers: Sleeper alone orders pairs 2.7 points worse than K2, the experts 1.3 worse, and every
+  weight on Sleeper makes it worse. D/ST: Sleeper 0.8 worse than ours, experts 0.4 worse, no weight better than +0.02. 2022-2025 was not scored for a mix.
+
+2026 rule as filed: K2 is vetoed if pairs and squared error are both worse. D/ST is printed for the record only.
