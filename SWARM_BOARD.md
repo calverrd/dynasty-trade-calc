@@ -1134,4 +1134,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   check_rookies.mjs (4 checks), same branch. The odds are unchanged.
 - Dec 22: Fable's third review, of the Prospects 2.0 Beta tab. Confirmed: eight late-round backs the lab marked as having no forty who ran one, plus five more in 2005-2010 (five locked odds would rise 0.5 to 3.9 points;
   EXAM_AMENDMENT.md, Amendment 3, prints the corrected odds beside the locked ones), and six fullbacks marked the same way in the live file (found Dec 17, fixed in code Dec 18, waiting on January's rebuild). The tab header now says why the odds run lower.
-  Needs: Gemini's audit and confirmation of both beta views and the label fix. Nothing pushed.
+  Needed then: Gemini's audit of both beta views and the label fix (next line).
+- Dec 22: Gemini's audit of both beta views and the label. Two fixes, both checked first: data/prospects-beta.json still carried the 2024 class's tier counts (18 numbers, no results), drawn as '24 chips; and
+  data/rookies-beta.json named 2011-2023 for the tight ends' comparison, which is 2013-2023 (118 players). Its small notes are done. Found on the way: on phones under about 370 px the odds change ran into the games line.
+  rookies-beta.html, index.html (the card's footer), both make_beta_json.py, check_prospects_beta.mjs (346), check_rookies_beta.mjs (241), NOTES.md, two READMEs. No odds changed. Needs: Gemini's confirmation pass. Nothing pushed.
