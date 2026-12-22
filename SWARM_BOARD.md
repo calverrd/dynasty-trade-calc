@@ -1154,3 +1154,15 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
     TE .855 -> .877, QB .849 -> .861), so "slightly better than draft slot" came out; three quarterbacks' points a game; "hurt" for suspended rookies; what a game is; draft-day odds a point apart on the two tabs for twelve players; the beta's source check
     let half a game pass (Fable). prospects.html, rookies-beta.html, both data files, refresh.py, make_beta_json.py, grade.py and current.py (four decimals kept; the scorecard is identical), check_rookies_beta (261), check_prospects_beta (353),
     check_rookies_refresh (20), N174, NOTES.md, four READMEs. Gemini hasn't seen these fixes.
+- Dec 22 (592204f, 6d4d289 and 9f2c224 on main, pushed on the owner's word: "correct it and then push"): the Rookies 2.0 Beta updates itself on Tuesdays (owner: "yes"), and its career number is fixed.
+  - .github/workflows/stats-refresh.yml: a second job, `beta`, after the live one is over and pushed; the live job is the same, line for line. scripts/backtests/rookies_v2/refresh.py (`--weekly`: injury reports in the schedule check, two looks at what changed, last week's
+    files back if either fails), season.py (new: this season's class alone, by build.py as filed), current.py, grade.py (the career line waits for Week 18), make_beta_json.py, <pos>_current.csv, data/rookies-beta.json (one row: Justin Joly was a team game short),
+    rookies-beta.html (one sentence, the season-end labels), index.html (What changed), site-checks.yml, NUMBERS.md N174, NOTES.md, three READMEs.
+  - The version pushed that morning would have shown odds a game old after Week 17 and failed after Week 18. Now this season's class is scored like the past ones once its weeks are over (17; QB 18).
+  - Tests: check_rookies_refresh 20 -> 58, check_rookies_beta 261 -> 266, tests/refresh/check_rookies_weekly.py (new: 2025 replayed ends on the page's own class, 86 of 86), beta_confirm/rookies.py 61 of 61 on Week 15 and on made-up Weeks 16, 17 and 18, 18 planted faults
+    caught, all 33 site test files pass. No live model, number or file changes.
+  - A false alarm fixed with it: the daily site checks would have gone red on Dec 27, once the live rookie file has a Thursday game.
+  - **The career number** (rookies_v2/PLAN.md Amendment 3, career.py, career_test.py; plan and code filed in 6d4d289 before the test, results in 9f2c224): it didn't know a season was about to end as a hit (2011-2020, team games 14-15, at the mark with 6+ played:
+    said 84%, 44 of 44 did). Now this season's chance plus a later one's: 97% there; error 0.3238 -> 0.3204, lower at every position, better in 7 of 10 classes; four filed checks pass. Only this season's career numbers moved (41 rookies; Coleman 50% -> 92%, Tate 89% -> 95%,
+    Emmett Johnson 38% -> 27%). grade.py, current.py, <pos>_odds.csv (in-season career columns), N171, N173, beta_confirm/rookies.py (plays the games out at random, agrees). Scorecard and verdicts identical.
+  - Needs: Gemini's look at the Tuesday update and the career number.
