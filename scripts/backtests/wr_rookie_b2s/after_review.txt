@@ -1,0 +1,24 @@
+
+B2S 14+: 39 hits, new model's error 0.1653
+  rival                                          error    new minus it [90%]            classes    sign flips
+  the converted live model (usage)               0.2012   -0.0360 [-0.0645, -0.0088]   10 of 13   0.0586
+  draft-day odds + points a game                 0.1767   -0.0114 [-0.0185, -0.0038]   9 of 13   0.0352
+  draft-day odds + Year 1 as B2S counts it       0.1737   -0.0085 [-0.0158, -0.0005]   9 of 13   0.1040
+  the same + points a game                       0.1703   -0.0050 [-0.0113, +0.0021]   9 of 13   0.2603
+  new minus the converted live model, class by class: 2011 -0.067  2012 -0.111  2013 +0.027  2014 -0.170  2015 -0.038  2016 -0.074  2017 -0.028  2018 -0.020  2019 -0.030  2020 -0.041  2021 +0.029  2022 -0.018  2023 +0.061
+  by era, live then new: 2011-2015 0.2466 0.1673  2016-2019 0.2257 0.1871  2020-2023 0.1353 0.1446
+  2020-2023 without Tank Dell: 0.1329 0.1252
+  new  50-100%: 28 names, said 72%, hit 21   25-50%: 18 names, said 36%, hit 9   10-25%: 29 names, said 18%, hit 6   0-10%: 252 names, said 1%, hit 3
+  live 50-100%: 28 names, said 74%, hit 17   25-50%: 23 names, said 35%, hit 14   10-25%: 33 names, said 16%, hit 4   0-10%: 243 names, said 2%, hit 4
+
+THE NEXT TWO YEARS ALONE: Years 2 and 3 averaged, 14+: 32 hits, new model's error 0.1706
+  rival                                          error    new minus it [90%]            classes    sign flips
+  the converted live model (usage)               0.1929   -0.0223 [-0.0488, +0.0006]   7 of 13   0.1978
+  draft-day odds + points a game                 0.1845   -0.0140 [-0.0176, -0.0101]   12 of 13   0.0007
+  draft-day odds + Year 1 as B2S counts it       0.1819   -0.0113 [-0.0150, -0.0070]   12 of 13   0.0024
+  the same + points a game                       0.1808   -0.0103 [-0.0151, -0.0061]   12 of 13   0.0007
+  new minus the converted live model, class by class: 2011 +0.001  2012 -0.110  2013 +0.036  2014 -0.157  2015 -0.039  2016 -0.050  2017 -0.002  2018 -0.019  2019 -0.024  2020 +0.013  2021 +0.031  2022 +0.009  2023 +0.013
+  by era, live then new: 2011-2015 0.2324 0.1719  2016-2019 0.2267 0.2030  2020-2023 0.1248 0.1416
+  2020-2023 without Tank Dell: 0.1241 0.1346
+  new  50-100%: 17 names, said 68%, hit 11   25-50%: 27 names, said 37%, hit 12   10-25%: 31 names, said 17%, hit 6   0-10%: 252 names, said 1%, hit 3
+  live 50-100%: 22 names, said 69%, hit 13   25-50%: 21 names, said 34%, hit 7   10-25%: 34 names, said 15%, hit 8   0-10%: 250 names, said 2%, hit 4

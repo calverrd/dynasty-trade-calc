@@ -13,6 +13,9 @@ name: Tuesday refresh (stats, rookie tabs, projections, Weekly Report)
 # that day, and the rookie tabs once they were built that day from the latest stats week (scripts/refresh/weekly_state.py,
 # which records each rookie build in data/refresh-state.json). Every step that may fail without stopping the run is
 # reported after the commit, so a green run means every step worked.
+# (Dec 22 2026, owner) Nothing is built while a finished game has no stats yet (scripts/refresh/check_games.py): a Tuesday
+# run that finds one ends there, green with a yellow note, and the next slot tries again. Wednesday's goes ahead without
+# the game and ends red.
 # Completed seasons are built once and kept. Thursday / Saturday / Sunday projections stay in proj-refresh.yml; the
 # projections steps below are copies of that file's steps: keep the two in step.
 on:
@@ -28,7 +31,7 @@ on:
         type: boolean
         default: false
       stale_ok:
-        description: "Publish the Weekly Report even if the Year 2 odds are still a week behind"
+        description: "Go ahead even if a finished game's stats aren't in, or the Year 2 odds are a week behind (Weekly Report)"
         type: boolean
         default: false
       force_proj:
@@ -65,10 +68,20 @@ jobs:
       - name: Download nflverse data
         run: python scripts/refresh/fetch_nflverse.py nflverse_raw
 
+      # (Dec 22 2026, owner) the schedule can have a final score before the stats have the game: built then, both teams'
+      # players count as not playing. go=false stops the build, the rookie tabs, the projections and the Report below, so nothing is
+      # committed. Wednesday's slot (the week's last) and a manual run with a box ticked go ahead with what is there.
+      # The steps ask for go != 'false', so if the check itself breaks they run as before and the run ends red.
+      - name: Are the stats in for every finished game?
+        id: games
+        continue-on-error: true
+        run: python scripts/refresh/check_games.py nflverse_raw ${{ (github.event.schedule == '13 13 * 1,9-12 3' || inputs.stale_ok || inputs.force_proj || inputs.force_rookies) && '--stale-ok' || '' }}
+
       # build_stats.py checks each season before writing it (players present, no more than a 15% drop, 400+ players
       # in a completed season) and keeps the old file for any season that fails; it exits 1 if any did.
       - name: Build data/stats
         id: build
+        if: steps.games.outputs.go != 'false'
         continue-on-error: true
         run: python scripts/build_stats.py nflverse_raw data/stats ${{ inputs.rebuild && '--rebuild' || '' }}
 
@@ -76,6 +89,7 @@ jobs:
       # rookies=true when the rookie tabs weren't built today from the latest stats week
       - name: Which parts are behind the stats?
         id: state
+        if: steps.games.outputs.go != 'false'
         run: python scripts/refresh/weekly_state.py .
 
       # ---------------- 2. Rookie tabs (same steps as rookie-refresh.yml, from the download above) ----------------
@@ -100,7 +114,10 @@ jobs:
         continue-on-error: true
         run: |
           python scripts/refresh/check_outputs.py .
-          python scripts/refresh/weekly_state.py . --mark-rookies
+          # built without a game: not recorded, so any later run builds them again
+          if [ -z "$MISSING" ]; then python scripts/refresh/weekly_state.py . --mark-rookies; fi
+        env:
+          MISSING: ${{ steps.games.outputs.missing }}
 
       # ---------------- 3. Projections (same steps as proj-refresh.yml) ----------------
 
@@ -173,6 +190,7 @@ jobs:
       # projections step cannot hold an edition back altogether.
       - name: Build the Weekly Report numbers
         id: report
+        if: steps.games.outputs.go != 'false'
         continue-on-error: true
         run: python scripts/report/build_report.py nflverse_raw . ${{ (github.event.schedule == '13 13 * 1,9-12 3' || inputs.stale_ok) && '--stale-ok' || '' }}
 
@@ -242,6 +260,18 @@ jobs:
 
       # These fail the run on purpose (after the commit), so GitHub emails instead of showing a green run.
       # (outcome, not conclusion: a continue-on-error step that failed has conclusion success and outcome failure)
+      - name: Report a game built without its stats
+        if: ${{ !cancelled() && (steps.games.outcome == 'failure' || (steps.games.outputs.missing != '' && steps.games.outputs.go == 'true')) }}
+        env:
+          MISSING: ${{ steps.games.outputs.missing }}
+        run: |
+          if [ -n "$MISSING" ]; then
+            echo "::error::Built without $MISSING. The Year 2-3 odds leave a game with no stats out; the Stats tab, the rookie tabs and the Report show its players as not playing. Run this workflow again once it is in: no box to tick."
+          else
+            echo "::error::The check for games without stats did not run (see its log); everything was built as usual."
+          fi
+          exit 1
+
       - name: Report a failed projections step
         if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
         run: |

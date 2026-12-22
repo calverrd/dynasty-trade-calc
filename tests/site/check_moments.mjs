@@ -47,7 +47,7 @@ const bad = re => u => re.test(u);
 const FAILS = { 'sleeper-down': { at: 'wk10-sun-mid', dead: bad(/api\.sleeper\./) }, 'matchups-down': { at: 'wk15-mon-night', dead: bad(/\/matchups\//) }, 'schedule-down': { at: 'wk15-mon-night', dead: bad(/\/schedule\//) },
   'brackets-down': { at: 'wk15-mon-night', dead: bad(/_bracket/) }, 'state-down': { at: 'wk15-mon-night', dead: bad(/\/state\/nfl/) }, 'no-proj-file': { at: 'wk15-mon-night', dead: bad(/data\/proj\.json/) },
   'proj-feed-down': { at: 'wk15-mon-night', dead: bad(/api\.sleeper\.com/), league: true }, 'stale-proj': { at: 'wk15-wed', M: { projWeek: 14 } }, 'no-stats': { at: 'wk15-wed', dead: bad(/data\/stats\//) }, 'no-lines': { at: 'wk15-wed', dead: bad(/data\/lines\.json/) },
-  'no-depth-chart': { at: 'wk15-wed', dead: bad(/data\/(depth-chart|player-context|age-curves)\.json/) }, 'no-boards': { at: 'wk15-wed', dead: bad(/data\/(rookie-y2|pick-odds|board-consensus|[a-z]+-board|predraft-[a-z0-9]+|prospects-2028)\.json/) }, 'no-reports': { at: 'wk15-wed', dead: bad(/data\/(reports\/|streamers|stream-scorecard|proj-scorecard|kdst-scorecard|finish-ranges)/) } };
+  'no-depth-chart': { at: 'wk15-wed', dead: bad(/data\/(depth-chart|player-context|age-curves)\.json/) }, 'no-boards': { at: 'wk15-wed', dead: bad(/data\/(rookie-y2|pick-odds|board-consensus|[a-z]+-board|predraft-[a-z0-9]+|prospects-2028|prospects-beta|rookies-beta)\.json/) }, 'no-reports': { at: 'wk15-wed', dead: bad(/data\/(reports\/|streamers|stream-scorecard|proj-scorecard|kdst-scorecard|finish-ranges)/) } };
 let pass = 0, fail = 0; const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x != null ? ' :: ' + String(x).slice(0, 420) : ''}`); return c; };
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -75,7 +75,7 @@ async function open(M, dead, width) {
   await sleep(1200);
   return { B, D, ctx, page, errs, ev };
 }
-const FRAME = { trades: 'trades.html', draft: 'draft-board.html', buckets: 'bucket-explorer.html', report: 'report.html', pros: 'prospects.html' };
+const FRAME = { trades: 'trades.html', draft: 'draft-board.html', buckets: 'bucket-explorer.html', report: 'report.html', pros: 'prospects.html', rbs: 'rookies-beta.html' };
 async function text(page, tab) {
   const out = [await page.evaluate(() => (document.querySelector('main') || document.body).innerText)];
   if (FRAME[tab]) for (const fr of page.frames()) if (fr.url().includes(FRAME[tab])) { try { out.push(await fr.evaluate(() => document.body.innerText)); } catch (e) { /* gone */ } }
@@ -133,7 +133,7 @@ async function league(name, M, S) {
 }
 const ALL = { ...MOMENTS, ...Object.fromEntries(Object.entries(FAILS).filter(([k]) => k !== 'no-stats' && k !== 'sleeper-down').map(([k, F]) => [k, { ...MOMENTS[F.at], ...(F.M || {}) }])) };
 const wk0 = iso => new Date(Date.parse(iso) - 5 * 36e5).toISOString().slice(0, 10);   // the date in Eastern time
-const TABS = [['calc'], ['chart'], ['trades'], ['league', 'rankings'], ['league', 'season'], ['league', 'draft'], ['league', 'history'], ['rbs'], ['pros'], ['draft'], ['buckets'], ['scout', 'signals'], ['scout', 'depth'], ['scout', 'waivers'], ['scout', 'movers'],
+const TABS = [['calc'], ['chart'], ['trades'], ['league', 'rankings'], ['league', 'season'], ['league', 'draft'], ['league', 'history'], ['rbs'], ['rbs', 'beta'], ['pros'], ['pros', 'beta'], ['draft'], ['buckets'], ['scout', 'signals'], ['scout', 'depth'], ['scout', 'waivers'], ['scout', 'movers'],
   ['stats', 'players'], ['stats', 'proj'], ['stats', 'stream'], ['stats', 'usage'], ['report'], ['about']];
 async function read(name, S, width) {
   const { page, ev, errs } = S;
@@ -143,6 +143,9 @@ async function read(name, S, width) {
     try {
       await ev(`switchTab(${JSON.stringify(t)})`);
       if (t === 'league') await page.evaluate(s => { const b = document.querySelector(`#lgTabs [data-lgsub="${s}"]`); if (b) b.click(); }, sub);
+      // the two beta views (Dec 22): Rookies has a switch on the hub, Prospects a tab inside its own page
+      if (t === 'rbs') await page.evaluate(b => { const x = document.querySelector(`[data-rookview="${b}"]`); if (x) x.click(); }, sub || 'y2');
+      if (t === 'pros') { await sleep(900); for (const fr of page.frames()) if (fr.url().includes('prospects.html')) await fr.evaluate(b => { const x = document.querySelector(`#prNlTabs [data-prsub="${b}"]`); if (x) x.click(); }, sub || 'board').catch(() => {}); }
       if (t === 'scout') await page.evaluate(s => { const b = document.querySelector(`[data-scsub="${s}"]`); if (b) b.click(); }, sub);
       if (t === 'stats') await ev(`(STV.sub = ${JSON.stringify(sub)}, renderStats())`);
     } catch (e) { ok(`${at}: opens`, false, e.message); continue; }
@@ -167,6 +170,7 @@ async function read(name, S, width) {
     const loop = Object.entries(S.D.n).filter(([, c]) => c > 12); ok(`${at}: no file asked for over and over`, !loop.length, loop.map(([u, c]) => `${u} ×${c}`).join(', '));
     if (width < 640 && t === 'league' && sub === 'season' && name === 'wk15-mon-night') { const v = await page.evaluate(() => [...document.querySelectorAll('#playoffCard [data-title]')].map(e => { const b = e.getBoundingClientRect(), w = e.closest('.overflow-x-auto').getBoundingClientRect(); return b.width > 0 && b.right <= w.right + 1; })); ok(`${at}: the title odds are on screen without scrolling`, v.length > 1 && v.every(Boolean), JSON.stringify(v)); }
     if (width < 640) { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(`${at}: no sideways scroll`, o <= 2, `${o} px`); }
+    if (sub === 'beta' && name in MOMENTS) ok(`${at}: the beta view is up`, t === 'rbs' ? page.frames().some(f => f.url().includes('rookies-beta.html')) && await page.evaluate(() => !document.getElementById('rookBeta').classList.contains('hidden')) : /2\.0 Beta/.test(x) && x.length > 800, x.slice(0, 160));
     if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); fs.writeFileSync(path.join(DUMP, `${name}${width < 640 ? '-phone' : ''}__${t}${sub ? '-' + sub : ''}.txt`), x); }
   }
 }

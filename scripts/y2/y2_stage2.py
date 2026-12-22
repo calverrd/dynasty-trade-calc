@@ -38,6 +38,8 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+sys.path.append(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "refresh"))
+from check_games import no_stats   # noqa: E402  (tested in tests/site/check_tuesday_games.py)
 from y2_rules import league_weeks   # noqa: E402  (Dec 14: tested in tests/site/check_y2_rules.py)
 
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
@@ -75,10 +77,15 @@ def season_games(season):
 
 
 def load_inputs(raw, first=2011):
-    games = pd.read_csv(get(raw, f"{REL}/schedules/games.csv", "games.csv", 3), low_memory=False)
+    path = get(raw, f"{REL}/schedules/games.csv", "games.csv", 3)
+    games = pd.read_csv(path, low_memory=False)
     games = games[(games.game_type == "REG") & (games.season >= first)].copy()
     for c in ("home_team", "away_team"): games[c] = games[c].replace(TEAM)
     played = games[games.home_score.notna()] if "home_score" in games else games[games.result.notna()]
+    # (Dec 22 2026, owner) a game counts once its stats are in, as in y2_model.py: until then it hasn't been played here
+    now = int(played.season.max())
+    late = [g["game_id"] for g, _ in no_stats(path, get(raw, f"{REL}/stats_player/stats_player_week_{now}.csv", f"stats_{now}.csv", 3), now)]
+    played = played[~played.game_id.isin(late)]
     tw = {}
     for r in played.itertuples():
         for t in (r.home_team, r.away_team): tw.setdefault((int(r.season), t), []).append(int(r.week))
@@ -92,8 +99,8 @@ def load_inputs(raw, first=2011):
     for s in range(first, cur + 1):
         fresh = 3 if s == cur and not done[s] else None
         d = pd.read_csv(get(raw, f"{REL}/stats_player/stats_player_week_{s}.csv", f"stats_{s}.csv", fresh), low_memory=False,
-                        usecols=["player_id", "season", "week", "season_type", "team", "receptions", "fantasy_points_ppr", "passing_tds"])
-        d = d[d.season_type == "REG"].copy(); d["tep"] = d.fantasy_points_ppr + 0.5 * d.receptions.fillna(0); d["team"] = d.team.replace(TEAM)
+                        usecols=["player_id", "game_id", "season", "week", "season_type", "team", "receptions", "fantasy_points_ppr", "passing_tds"])
+        d = d[(d.season_type == "REG") & ~d.game_id.isin(late)].copy(); d["tep"] = d.fantasy_points_ppr + 0.5 * d.receptions.fillna(0); d["team"] = d.team.replace(TEAM)
         d["qbp"] = d.fantasy_points_ppr + 2 * d.passing_tds.fillna(0)                 # QB scoring: 6-point passing TDs
         for gid, x in d.groupby("player_id"): weekly[(gid, s)] = x.sort_values("week")
     return tw, done, started, cur, weekly
