@@ -9,10 +9,13 @@ ok   careers: 481 of 481 match
 ok   draft-day odds, against the prospects tab: 481 of 481 match
 ok   the tier table, both halves and the newer counts, over 327 rookies
 ok   the comparison: 327 rookies, 39 hits, closer in 10 of 13 classes, AUC new 0.959, live 0.938, ppg 0.955, draft 0.787
+ok   2025-26 projections: 67 rebuilt, typical gap 0.02 points a game, 0 off by half a point or more, largest 0.2 (Reggie Virgil: 7.19 here, 7.0 on the page)
+ok   2025-26 odds at all six marks, Years 1-3: 402 rebuilt, typical gap 0.12 points, largest 0.8 (Tez Johnson: 11.5 here, 10.7 on the page)
+ok   2025-26 odds at all six marks, career: 306 rebuilt, typical gap 0.05 points, largest 0.4 (Tory Horton: 30.5 here, 30.1 on the page)
 ok   2025-26 odds at the mark: 67 rebuilt, typical gap 0.14 points, largest 0.6 (Carnell Tate: 76.8 here, 77.4 on the page)
-ok   2025-26 odds at the starter mark: 67 rebuilt, typical gap 0.17 points, largest 0.8 (Tetairoa McMillan: 81.7 here, 82.5 on the page)
-ok   2025-26 odds at the top mark: 67 rebuilt, typical gap 0.12 points, largest 0.5 (Ted Hurst: 1.7 here, 1.2 on the page)
-ok   2025-26 odds next two years alone: 67 rebuilt, typical gap 0.14 points, largest 0.5 (Tory Horton: 3.8 here, 3.3 on the page)
+ok   2025-26 odds at the starter mark: 67 rebuilt, typical gap 0.18 points, largest 0.6 (Tetairoa McMillan: 81.9 here, 82.5 on the page)
+ok   2025-26 odds at the top mark: 67 rebuilt, typical gap 0.09 points, largest 0.5 (Ted Hurst: 1.7 here, 1.2 on the page)
+ok   2025-26 odds next two years alone: 67 rebuilt, typical gap 0.14 points, largest 0.5 (Pat Bryant: 1.8 here, 1.3 on the page)
 ok   2025-26 odds career: 51 rebuilt, typical gap 0.06 points, largest 0.1 (Ted Hurst: 22.2 here, 22.1 on the page)
 ok   every 2025-26 rookie lands in the same tier
 
@@ -26,6 +29,9 @@ ok   careers: 320 of 320 match
 ok   draft-day odds, against the prospects tab: 320 of 320 match
 ok   the tier table, both halves and the newer counts, over 228 rookies
 ok   the comparison: 228 rookies, 35 hits, closer in 10 of 13 classes, AUC new 0.872, live 0.865, ppg 0.881, draft 0.836
+ok   2025-26 projections: 32 rebuilt, typical gap 0.05 points a game, 0 off by half a point or more, largest 0.1 (LeQuint Allen: 2.52 here, 2.4 on the page)
+ok   2025-26 odds at all six marks, Years 1-3: 192 rebuilt, typical gap 0.05 points, largest 0.4 (Jonah Coleman: 66.1 here, 65.7 on the page)
+ok   2025-26 odds at all six marks, career: 186 rebuilt, typical gap 0.06 points, largest 0.6 (Jonah Coleman: 34.0 here, 33.4 on the page)
 ok   2025-26 odds at the mark: 32 rebuilt, typical gap 0.05 points, largest 0.3 (Jacory Croskey-Merritt: 4.1 here, 4.4 on the page)
 ok   2025-26 odds at the starter mark: 32 rebuilt, typical gap 0.05 points, largest 0.3 (Jacory Croskey-Merritt: 4.1 here, 4.4 on the page)
 ok   2025-26 odds at the top mark: 32 rebuilt, typical gap 0.06 points, largest 0.2 (Ashton Jeanty: 59.8 here, 59.6 on the page)
@@ -43,10 +49,13 @@ ok   careers: 221 of 221 match
 ok   draft-day odds, against the prospects tab: 221 of 221 match
 ok   the tier table, both halves and the newer counts, over 138 rookies
 ok   the comparison: 118 rookies, 13 hits, closer in 7 of 11 classes, AUC new 0.905, live 0.863, ppg 0.852, draft 0.842
-ok   2025-26 odds at the mark: 38 rebuilt, typical gap 0.18 points, largest 0.8 (Harold Fannin: 81.8 here, 81.0 on the page)
-ok   2025-26 odds at the starter mark: 38 rebuilt, typical gap 0.26 points, largest 0.9 (Mason Taylor: 54.7 here, 55.6 on the page)
-ok   2025-26 odds at the top mark: 38 rebuilt, typical gap 0.10 points, largest 0.6 (Harold Fannin: 54.1 here, 53.5 on the page)
-ok   2025-26 odds next two years alone: 38 rebuilt, typical gap 0.20 points, largest 0.8 (Eli Stowers: 5.8 here, 5.0 on the page)
+ok   2025-26 projections: 38 rebuilt, typical gap 0.04 points a game, 0 off by half a point or more, largest 0.2 (Joe Royer: 1.27 here, 1.1 on the page)
+ok   2025-26 odds at all six marks, Years 1-3: 228 rebuilt, typical gap 0.11 points, largest 1.1 (Oronde Gadsden II: 80.0 here, 78.9 on the page)
+ok   2025-26 odds at all six marks, career: 168 rebuilt, typical gap 0.08 points, largest 0.9 (Oronde Gadsden II: 36.5 here, 35.6 on the page)
+ok   2025-26 odds at the mark: 38 rebuilt, typical gap 0.19 points, largest 0.8 (Oronde Gadsden II: 19.7 here, 18.9 on the page)
+ok   2025-26 odds at the starter mark: 38 rebuilt, typical gap 0.20 points, largest 0.9 (Oronde Gadsden II: 51.6 here, 50.7 on the page)
+ok   2025-26 odds at the top mark: 38 rebuilt, typical gap 0.08 points, largest 0.7 (Harold Fannin: 54.2 here, 53.5 on the page)
+ok   2025-26 odds next two years alone: 38 rebuilt, typical gap 0.16 points, largest 0.8 (Oronde Gadsden II: 14.7 here, 13.9 on the page)
 ok   2025-26 odds career: 28 rebuilt, typical gap 0.10 points, largest 0.9 (Oronde Gadsden II: 36.5 here, 35.6 on the page)
 ok   every 2025-26 rookie lands in the same tier
 
@@ -60,6 +69,9 @@ ok   careers: 174 of 174 match
 ok   draft-day odds, against the prospects tab: 174 of 174 match
 ok   the tier table, both halves and the newer counts, over 84 rookies
 ok   the comparison: 84 rookies, 29 hits, closer in 9 of 13 classes, AUC new 0.892, live 0.900, ppg 0.855, draft 0.796
+ok   2025-26 projections: 11 rebuilt, typical gap 0.07 points a game, 0 off by half a point or more, largest 0.1 (Quinn Ewers: 1.2 here, 1.1 on the page)
+ok   2025-26 odds at all six marks, Years 1-3: 66 rebuilt, typical gap 0.05 points, largest 0.1 (Tyler Shough: 27.6 here, 27.5 on the page)
+ok   2025-26 odds at all six marks, career: 48 rebuilt, typical gap 0.05 points, largest 0.2 (Quinn Ewers: 6.3 here, 6.1 on the page)
 ok   2025-26 odds at the mark: 11 rebuilt, typical gap 0.03 points, largest 0.1 (Tyler Shough: 27.6 here, 27.5 on the page)
 ok   2025-26 odds at the starter mark: 11 rebuilt, typical gap 0.04 points, largest 0.1 (Quinn Ewers: 2.5 here, 2.4 on the page)
 ok   2025-26 odds at the top mark: 11 rebuilt, typical gap 0.06 points, largest 0.1 (Tyler Shough: 6.4 here, 6.3 on the page)
@@ -69,4 +81,4 @@ ok   every 2025-26 rookie lands in the same tier
 
 ok   90%+ with the answer still open: 12 of 16, said 96%
 
-Rookies 2.0 Beta, through Week 15 of 2026: 61 of 61 checks agree
+Rookies 2.0 Beta, through Week 15 of 2026: 73 of 73 checks agree

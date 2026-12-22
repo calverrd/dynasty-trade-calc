@@ -10,7 +10,11 @@ import collections, math, os, sys
 import numpy as np
 from common import *
 RAW, ROOT = sys.argv[1], os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-R = Raw(RAW, 2011); D, P = table(os.path.join(ROOT, "data", "rookies-beta.json")); _, PRO = table(os.path.join(ROOT, "data", "prospects-beta.json")); LAB = os.path.join(ROOT, "scripts", "backtests", "rookies_v2"); rng = np.random.default_rng(7); PATHS = 20000
+R = Raw(RAW, 2011); D, P = table(os.path.join(ROOT, "data", "rookies-beta.json")); _, PRO = table(os.path.join(ROOT, "data", "prospects-beta.json")); LAB = os.path.join(ROOT, "scripts", "backtests", "rookies_v2"); rng = np.random.default_rng(7); PATHS = 20000; EVEN = range(2, 31, 2)
+def fifty(p, floor):      # the mark where the odds fall through 50%
+    if np.isnan(p[0]): return np.nan
+    x, y = np.r_[0, EVEN], np.r_[100, p]; j = int(np.argmax(y < 50)) if (y < 50).any() else len(y) - 1; return max(floor, x[j] if y[j] >= 50 else x[j - 1] + (x[j] - x[j - 1]) * (y[j - 1] - 50) / (y[j - 1] - y[j]))
+
 LAST = min(R.open[NOW], default=19) - 1      # the last week with every game played
 AWAY = {"RES", "RSR", "RSN", "PUP", "NWT", "SUS", "EXE", "NFI"}; YEARS = [y for y in range(FIRST, NOW + 1) if y != HELD]
 SPEC = {"WR": dict(m=[10, 12, 14, 16, 18, 20], h=14, s=12, t=16, need=7), "RB": dict(m=[10, 12, 14, 16, 18, 20], h=14, s=12, t=16, need=7, C=.3), "TE": dict(m=[8, 10, 12, 14, 16, 18], h=12, s=10, t=14, need=7), "QB": dict(m=[16, 18, 20, 22, 24, 26], h=20, s=16, t=24, need=8, C=.03)}
@@ -78,9 +82,9 @@ for pos, S in SPEC.items():
         n, A = s["n"], one(pre[:, None]); fit = lambda q: np.linalg.lstsq(A[q] * np.sqrt(n[q])[:, None], s["pts"][q] / np.maximum(n[q], 1) * np.sqrt(n[q]), rcond=None)[0]; q = tr & (n >= 4); e = s["pts"][q] / n[q] - A[q] @ fit(q); ok = ~np.isnan(s["var"][q]); v = np.average(s["var"][q][ok], weights=n[q][ok])
         pull = v / max(np.average(e ** 2, weights=n[q]) - v * q.sum() / n[q].sum(), .5); return (s["pts"] + pull * np.maximum(A @ fit(tr), 0)) / (n + pull)
 
-    def live(label, k):      # the live rookie model aimed at this tab's hit: one logistic over every team game
+    def live(label, k, marks=None):      # the live rookie model aimed at this tab's hit: one logistic over every team game
         F = lambda j: (lambda x, t: np.hstack([x, x * t, t, t * t]))(np.column_stack([pre, St[j]["ppg"], St[j]["A"]]), St[j]["t"][:, None]); T = np.vstack([F(j)[tr & (St[j]["P"] >= 2)] for j in KS]); lab = np.concatenate([label[tr & (St[j]["P"] >= 2)] for j in KS])
-        o = np.minimum.accumulate(np.column_stack([logit(T, lab >= m - 1e-9, S["C"])(F(k)) for m in S["m"]]), 1) * 100; o[St[k]["P"] < 2] = np.nan; return o
+        o = np.minimum.accumulate(np.column_stack([logit(T, lab >= m - 1e-9, S["C"])(F(k)) if (lab >= m - 1e-9).any() else np.zeros(len(pl)) for m in (marks or S["m"])]), 1) * 100; o[St[k]["P"] < 2] = np.nan; return o
 
     def width(m, e, lo): c = np.linalg.lstsq(one(m[:, None]), np.abs(e) * np.sqrt(np.pi / 2), rcond=None)[0]; return lambda q: np.maximum(c[0] + c[1] * q, lo)
 
@@ -94,9 +98,9 @@ for pos, S in SPEC.items():
             if k: q = m1(F[i:i + 1])[0]; d1 = np.where(rng.random(PATHS) < gets[i], np.maximum(q + s1(q) * rng.choice(u1, PATHS), .1), 0.0)
             else: d1 = np.full(PATHS, Y[i, 0])
             Z2 = add(np.repeat(B[i:i + 1], PATHS, 0), d1); m = m2(Z2); d2 = np.where(rng.random(PATHS) < g2(Z2), np.maximum(m + s2(m) * rng.choice(u2, PATHS), .1), 0.0); Z3 = add(Z2, d2); m = m3(Z3); d3 = np.where(rng.random(PATHS) < g3(Z3), np.maximum(m + s3(m) * rng.choice(u3, PATHS), .1), 0.0)
-            b2 = np.sort(np.column_stack([d1, d2, d3]), 1)[:, 1:].mean(1); out[i] = 100 * np.array([(b2 >= m - 1e-9).mean() for m in S["m"]]), 100 * ((d2 + d3) / 2 >= H - 1e-9).mean()
+            b2 = np.sort(np.column_stack([d1, d2, d3]), 1)[:, 1:].mean(1); out[i] = 100 * np.array([(b2 >= m - 1e-9).mean() for m in S["m"]]), 100 * ((d2 + d3) / 2 >= H - 1e-9).mean(), float(np.median(b2))
         return out
-    def this_year(k, who):      # the career number's first half: does this season end at the mark over 8+ games, Week 18 in? The team games left, played out at random
+    def this_year(k, who, H=H):      # the career number's first half: does this season end at the mark over 8+ games, Week 18 in? The team games left, played out at random
         w = [X[q][:k] if k and s != k else X[q] for q, s in zip(pl, stand)]; P = [[v for b, v in g if b == "P"] for g in w]; n = np.array([len(p) for p in P], float); tot = np.array([sum(v for _, v in g) for g in w]); avg = tot / np.maximum(n, 1); var = np.array([np.var(p, ddof=1) if len(p) >= 4 else np.nan for p in P]); q = tr & (n >= 4)
         A = one(pre[:, None]); fit = lambda t: np.linalg.lstsq(A[t] * np.sqrt(n[t])[:, None], avg[t] * np.sqrt(n[t]), rcond=None)[0]; grow = (var[q] * n[q]).sum() / (avg[q] * n[q]).sum(); v = np.average(var[q], weights=n[q]); pull = v / max(np.average((avg[q] - A[q] @ fit(q)) ** 2, weights=n[q]) - v * q.sum() / n[q].sum(), .5); mu = np.maximum((tot + pull * np.maximum(A @ fit(tr & (n > 0)), 0)) / (n + pull), .1)
         steps = [(b[t - 1][0] == "P", sum(x == "P" for x, _ in b[:t]) / t, b[t][0] == "P") for q_, t_ in zip(pl, tr) if t_ for b in [X[q_]] for t in range(4, len(b))]; Z = np.array(steps, float); plays = logit(np.column_stack([Z[:, 0], Z[:, 1], Z[:, 0] * Z[:, 1]]), Z[:, 2], 1); out = {}
@@ -108,13 +112,22 @@ for pos, S in SPEC.items():
     gaps = collections.defaultdict(list); tiers = []; cut = lambda o: next(n for n, c in (("A", 50), ("B", 25), ("C", 10), ("D", 0)) if o >= c); iH, iS, iT = (S["m"].index(S[q]) for q in "hst")
     for season, k in [(NOW, int(s) or None) for s in sorted(set(stand[yr == NOW]))] + [(2025, None)]:
         who = np.where((yr == season) & ((stand == (k or 0)) | (season != NOW)))[0]; a = shown(St[k]); known = k is None and (season < NOW or LAST >= 18); q = tr & (yr <= 2020) & ~(l1 >= H - 1e-9); later = logit(np.column_stack([pre, a])[q], best[q] >= H - 1e-9, .3)(np.column_stack([pre, a])); first = {i: float(l1[i] >= H - 1e-9) for i in who} if known else this_year(k, who); car = {i: 100 * (first[i] + (1 - first[i]) * later[i]) for i in who}
-        O = new(k, who) if V["shows"] == "new" else (lambda o, n: {i: (o[i], n[i][iH]) for i in who})(live(hit, k), live(nxt, k))
+        O = new(k, who) if V["shows"] == "new" else (lambda o, n, f: {i: (o[i], n[i][iH], fifty(f[i], Y[i, 0] / (1 if pos == 'QB' else 2) if k is None else 0)) for i in who})(live(hit, k), live(nxt, k), live(hit, k, EVEN))
+        c_ = np.zeros((len(pl), 6))      # his career odds at all six marks, the same way
+        for j, m in enumerate(S["m"]):
+            e = tr & (yr <= 2020) & ~(l1 >= m - 1e-9); after = logit(np.column_stack([pre, a])[e], best[e] >= m - 1e-9, .3)(np.column_stack([pre, a])); now_ = {i: float(l1[i] >= m - 1e-9) for i in who} if known else this_year(k, who, m)
+            for i in who: c_[i, j] = 100 * (now_[i] + (1 - now_[i]) * after[i])
+        c_[:, iH:] = np.minimum.accumulate(c_[:, iH:], 1); c_[:, iH::-1] = np.maximum.accumulate(c_[:, iH::-1], 1)      # six fits can cross; the hit's stays put
         for i in who:
-            r = page[pl[i]]; o, n = O[i]; o = np.where(Y[i, 0] >= np.array(S["m"]) - 1e-9, 100.0, o) if pos == "QB" and k is None and Y[i, 0] > 0 else o
+            r = page[pl[i]]; o, n, mid = O[i]; o = np.where(Y[i, 0] >= np.array(S["m"]) - 1e-9, 100.0, o) if pos == "QB" and k is None and Y[i, 0] > 0 else o
             if r["h"] is None: say(np.isnan(o[iH]), f"{r['n']} {season}: no odds, as he has under two games") if not np.isnan(o[iH]) else None; continue
             for key, v in (("h", o[iH]), ("s", o[iS]), ("t", o[iT]), ("nx", min(n, o[iH])), ("c", max(car[i], o[iH]))): gaps[key] += [(abs(v - r[key]), r["n"], season, round(float(v), 1), r[key])] if r[key] is not None else []
+            gaps["p"].append((abs(max(mid, 1) - max(r["p"], 1)), r["n"], season, round(float(mid), 2), r["p"])); gaps["m"] += [(abs(v - w), r["n"], season, round(float(v), 1), w) for v, w in zip(o, r["m"])]
+            if r["a"] is not None: gaps["a"] += [(abs(max(c_[i, j], o[j]) - w), r["n"], season, round(float(max(c_[i, j], o[j])), 1), w) for j, w in enumerate(r["a"])]
             if cut(down(o[iH])) != r["tier"]: tiers.append((r["n"], season, round(float(o[iH]), 1), r["h"]))
-    for key, lab in (("h", "at the mark"), ("s", "at the starter mark"), ("t", "at the top mark"), ("nx", "next two years alone"), ("c", "career")): g = sorted(gaps[key], reverse=True); say(g[0][0] < 2 and np.median([x[0] for x in g]) < .4, f"2025-26 odds {lab}: {len(g)} rebuilt, typical gap {np.median([x[0] for x in g]):.2f} points, largest {g[0][0]:.1f} ({g[0][1]}: {g[0][3]} here, {g[0][4]} on the page)")
+    # (Dec 22, the opened row) his projection: the middle of these seasons played out at random, or for the live model where its own odds at the even marks fall to 50%. Under 1 the page prints "Under 1"
+    g = sorted(gaps["p"], reverse=True); say(np.median([x[0] for x in g]) < .15 and sum(x[0] >= .5 for x in g) <= len(g) // 20, f"2025-26 projections: {len(g)} rebuilt, typical gap {np.median([x[0] for x in g]):.2f} points a game, {sum(x[0] >= .5 for x in g)} off by half a point or more, largest {g[0][0]:.1f} ({g[0][1]}: {g[0][3]} here, {g[0][4]} on the page)")
+    for key, lab in (("m", "at all six marks, Years 1-3"), ("a", "at all six marks, career"), ("h", "at the mark"), ("s", "at the starter mark"), ("t", "at the top mark"), ("nx", "next two years alone"), ("c", "career")): g = sorted(gaps[key], reverse=True); say(g[0][0] < 2 and np.median([x[0] for x in g]) < .4, f"2025-26 odds {lab}: {len(g)} rebuilt, typical gap {np.median([x[0] for x in g]):.2f} points, largest {g[0][0]:.1f} ({g[0][1]}: {g[0][3]} here, {g[0][4]} on the page)")
     say(not tiers, "every 2025-26 rookie lands in the same tier" + (f", but {tiers}" if tiers else ""))
 hi = [(r["h"], r["B"] >= SPEC[p]["h"] - 1e-9) for p in SPEC for r in P[p][1] if r["yr"] <= DONE and r["h"] is not None and r["g"] >= 2 and r["h"] >= D["high"]["min"] and not (p == "QB" and r["Y"][0] >= 20 - 1e-9)]; print()
 say((len(hi), sum(b for _, b in hi), round(np.mean([a for a, _ in hi]))) == (D["high"]["n"], D["high"]["hit"], D["high"]["said"]), f"{D['high']['min']}%+ with the answer still open: {sum(b for _, b in hi)} of {len(hi)}, said {np.mean([a for a, _ in hi]):.0f}%")

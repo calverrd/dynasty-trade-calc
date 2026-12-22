@@ -77,3 +77,17 @@ Filed with its code (`career.py`, `career_test.py`) before the new number is sco
 4. The part for this season alone, classes 2011–2023: where it says 90% or more, at least 85% did; where it says under 10%, at most 10% did.
 
 If all four hold, the page shows it. Otherwise Amendment 1's number stays and the README says where it runs low. The B2S odds, tiers and verdicts don't use it, so they can't move.
+
+## Amendment 4 (Dec 22, afternoon, Chicago): what an opened rookie shows
+The owner asked for the colored row of marks in place of the list of facts under a rookie's name, and for his projected B2S. Written with `ladder.py`, before either new number was seen. No model changes and no verdict is touched.
+- **His own odds, not his tier's.** The screenshot he sent is the A tier's record from the bottom of the page. The opened row uses the same marks and colors with this rookie's odds, from the model his position already shows.
+- **Career at every mark:** Amendment 1's model fit at each mark instead of only the hit. A mark is shown only if, on classes 2011-2020, the number of players it said is within 20% of the number who did, or within 3 players. A mark that fails is blank at that position.
+- **Projected B2S** (QB: best season): the middle of the model's outcomes, the number he is as likely to beat as to miss. So it agrees with his odds: at the mark or above exactly when they are 50% or more. It is fixed as the middle, not the average, before any score.
+  It is shown whatever the test says, because he asked for it, with its average miss beside it. The test says how far off it is, class held out, and whether it beats a straight line on rookie points a game.
+- Trial runs before filing: `--shuffle` once (whole outcomes dealt to the wrong rookies, Year 1 with them): it runs, and most career marks fail the check, as they should. No real number was seen.
+- Changed after the first run (Dec 22): the career marks are six separate fits and can cross for one player (a 7th-round back read 6.9% at 12+ and 8.2% at 14+). The first code pulled the hit's number down to fix it, which moved a number already on the page.
+  Now the hit's number stays put and the other marks give way to it. Nothing else changed, and the projections are untouched.
+- Changed after the second build (Dec 22): `../beta_confirm/rookies.py` put Jeremiyah Love at 13.3 where this said 15.6. At RB and QB the live model is a separate fit at every mark, and neighbouring marks jump (Love: 72% at 13+, 34% at 13.5+, 56% at 14+), so the projection hung on
+  which in-between marks were asked. Now RB and QB use even marks only, the six on the page among them, with straight lines between. So the projection can be read off the row. WR and TE are untouched: their model gives one whole set of outcomes. The reason was the jump, not the score; both scores are in the README.
+- Moved onto Amendment 3 (Dec 22): it was filed as Amendment 3 the same hour as the one above, on its own branch. The career marks are now that amendment's number at each mark, not Amendment 1's. The check is asked twice: at the season's end as before, and after team games 4-15 on average, for rookies with 4+ games.
+  Written before the new in-season totals were seen.
