@@ -1166,3 +1166,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
     said 84%, 44 of 44 did). Now this season's chance plus a later one's: 97% there; error 0.3238 -> 0.3204, lower at every position, better in 7 of 10 classes; four filed checks pass. Only this season's career numbers moved (41 rookies; Coleman 50% -> 92%, Tate 89% -> 95%,
     Emmett Johnson 38% -> 27%). grade.py, current.py, <pos>_odds.csv (in-season career columns), N171, N173, beta_confirm/rookies.py (plays the games out at random, agrees). Scorecard and verdicts identical.
   - Needs: Gemini's look at the Tuesday update and the career number.
+- Dec 22 (2e0feab on main, pushed on the owner's word: "push"): the weekly numbers rebuilt. Projections (a learned mix of Sleeper and ours), Role Forecast v3 and the 0-100 score, Schedule Edge's Edge, the second kicker formula, and kickers and
+  D/ST scored as Sleeper scores it. The playoffs freeze was lifted for this work by the owner ("I want it on the live site when everything checks out so I can use it for my playoffs").
+  - The full log, files and deltas: main's SWARM_BOARD.md, "The weekly numbers rebuilt" and "After an outside review of `models-dec22`" (both still say "not pushed": written before the push), and NOTES.md. Numbers N176-N188, R65-R67.
+  - Merged first: 592204f, 6d4d289 and 9f2c224 (the rookie beta's Tuesday update). Only NOTES.md's audit table conflicted; both rows are in.
+  - The redraft site carries the same models: 8bf76d1 on its main.
+  - Tests on the pushed commit: all 36 site check files, tests/age (36), tests/proj; redraft's 29 steps. After both data jobs (126aacc here, ee051ad there): 436 mixed projections on each site, largest gap 0.0; the season files' players identical,
+    540 with `rf`; check_data, check_mix, check_role, check_se_edge, check_kdst, check_proj_ranges and check_report pass on the new data; both public pages opened and read.
+  - REGISTER.md: what the day's looks used up, and a benchmark of points above expectation against the Edge.
+  - Needs: a confirmation pass (Gemini, or a second build with no shared code) on Stats, Player card, How it works, League (Matchups' totals), Scout & Waivers (the "Sched #N" chip) and the Weekly Report's Streamers. The owner put it live before that pass.

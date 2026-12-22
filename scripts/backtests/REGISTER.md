@@ -244,6 +244,11 @@ side checks are in prospects_v3/looks.
 - **Dec 22, owner's ask (branch `models-dec22`, scripts/backtests/sched_edge_v2/PLAN.md; frozen on 2002–2013, scored on 2014–2025, then 2026 as a veto; k = 3):** a fitted edge (allowed, last season, market rating, home, roof,
   spread) (1); the same with the offense's own games left out of its opponents' ratings, a second look after the first one's next-4-weeks view failed (1); its posted-line form for a single week (1).
   - **Results (second look):** next 4 weeks 0.092 → 0.131, 12 of 12 seasons; no line, 1–3 weeks ahead, 0.087 → 0.121, 11 of 12; 2026 0.103 → 0.186. Built. A single week with a posted line: +0.010, 7 of 12, short of the bar, not built.
+  - **Not a look, a benchmark for the owner's question the same day (no plan filed, nothing chosen on it):** points above expectation, the measure most public matchup tools show and the page's own PAE option, on the
+    same rows and target. Next 4 weeks 0.072, against 0.092 for raw points allowed and 0.131 for the Edge (12 of 12 seasons over either); one coming game with a posted line 0.090, 0.091 and 0.129. 2026 goes the same way.
+    To rebuild it: se_final.py's rows with each defense's average of (points allowed − that offense's average in its other games so far) in place of `fpa`.
+  - The same question for D/ST (2004–2025, Weeks 5+, the page's own formula, right pick of two): raw 56.7%, PAE 56.9%, projected points 60.3% (22 of 22 seasons over raw); with estimated lines, one week ahead 56.9%, 57.1%
+    and 59.0%, two weeks ahead 57.2%, 57.3% and 58.8% (20 of 22 each). A defense's own average so far, alone: 53.6%. Kickers: raw 52.5%, PAE 52.5%, the page's form 57.0%.
 
 ## Waiver order (its own dataset; section started Dec 21 2026)
 - Earlier: P14's games / (games + 1) discount (Dec 6); the Strong role and fluke tags (brief 41, J10).
