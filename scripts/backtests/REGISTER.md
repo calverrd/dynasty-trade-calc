@@ -193,7 +193,7 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   - D/ST: the live inputs + the spread (1). **Fails:** 2004–2025 +0.17 [−0.03, +0.40], 14 of 22; 2018–2025 −0.05, 3 of 8. Not built. **Stopped.**
   - Sleeper or the expert consensus in the mix: developed on 2018–2021, no weight helped at either position, so 2022–2025 wasn't scored for it. **Stopped.**
   - **2026 Weeks 3–15 have now been used once for K and D/ST.** Weeks 16–18 haven't.
-  - Scoring rows changed the same day (blocked kicks, safeties, fumbled kicks): earlier entries were scored on the old rows, 5% of kicker games a point off and about 4% of D/ST games.
+  - Scoring rows changed the same day (blocked kicks, safeties, fumbled kicks): earlier entries were scored on the old rows (points differ in 5.3% of kicker games and 1.9% of D/ST games since 2004).
 
 ## Schedule edge, offense (its own dataset; section started Dec 21 2026)
 - Earlier (Dec 9-10): 17 ratings, the betting line, home, cross-position blends.
