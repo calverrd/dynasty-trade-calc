@@ -7,22 +7,36 @@ import bisect, re
 from common import *
 import ss1_proj as S1
 import weekly as W
-G = games(); POS = ("QB", "RB", "WR", "TE"); LINE1 = dict(QB=(.118, .469), RB=(.225, .273), WR=(.162, .617), TE=(.180, .265))
+import ss4_kdst as S4                                                                             # its games carry the lines as they stood when the site was built
+G = S4.G; POS = ("QB", "RB", "WR", "TE"); LINE1 = dict(QB=(.118, .469), RB=(.225, .273), WR=(.162, .617), TE=(.180, .265))
+
+
+# three plays the site's season file credits to someone else. Sleeper's own box scores side with nflverse's weekly file on the first two (Bucky Irving and Rachaad White lost those fumbles, not Baker Mayfield and Chig Okonkwo); in the third nflverse files Travis Hunter as a
+# defensive back and the site as a receiver: (week, team, position that loses it here, position that has it there, points)
+PLAYS = ((8, "TB", "RB", "QB"), (9, "WAS", "RB", "TE"), (9, "JAX", None, "WR"))
+
+
+def as_the_file(A, R):
+    A = dict(A)
+    for w, t, p, q in PLAYS:
+        if p: A[(NOW, w, t, p)] -= R.get("fum_lost", 0)
+        A[(NOW, w, t, q)] = A.get((NOW, w, t, q), 0.) + R.get("fum_lost", 0)
+    return A
 
 
 def stat_points(R):
     """{(season, week, offense, position): points in scoring R}, every regular season since 1999. R None: PPR as nflverse counts it"""
     def fn():
-        A = collections.defaultdict(float)
+        A = collections.defaultdict(float); L = collections.Counter((int(r["week"]), r["player_id"], r["kind"]) for r in rows(f"long_td_{NOW}.csv")) if R else {}      # touchdowns of 50+ yards, counted from play-by-play (fetch.sh)
         for y in range(1999 if R is None else NOW, NOW + 1):
             for r in rows(f"stats_{y}.csv"):
-                po = "RB" if r["position"] in ("FB", "HB") else r["position"]
+                po = r["position"]                                                              # fullbacks are their own position at nflverse and in no group on the page (first run: mine had them as backs)
                 if r["season_type"] != "REG" or po not in POS: continue
                 if R is None: v = W.points(r)[0]
                 else:
-                    ry, cy, py = num(r["rushing_yards"]), num(r["receiving_yards"]), num(r["passing_yards"]); rc = num(r["receptions"]); fl = num(r["sack_fumbles_lost"]) + num(r["rushing_fumbles_lost"]) + num(r["receiving_fumbles_lost"])
+                    ry, cy, py = num(r["rushing_yards"]), num(r["receiving_yards"]), num(r["passing_yards"]); rc = num(r["receptions"]); fl = num(r["fumbles_lost_total"]); w_ = int(r["week"]); lt = lambda k: L.get((w_, r["player_id"], k), 0)        # every lost fumble, returns too, as Sleeper counts them
                     s = {"pass_yd": py, "pass_td": num(r["passing_tds"]), "pass_int": num(r["passing_interceptions"]), "pass_2pt": num(r["passing_2pt_conversions"]), "rush_yd": ry, "rush_td": num(r["rushing_tds"]), "rush_2pt": num(r["rushing_2pt_conversions"]), "rec": rc, "rec_yd": cy,
-                         "rec_td": num(r["receiving_tds"]), "rec_2pt": num(r["receiving_2pt_conversions"]), "fum_lost": fl, "fum": num(r["fumbles_total"]) if "fumbles_total" in r else 0, "st_td": num(r["special_teams_tds"]), f"bonus_rec_{po.lower()}": rc,
+                         "rec_td": num(r["receiving_tds"]), "rec_2pt": num(r["receiving_2pt_conversions"]), "fum_lost": fl, "fum": num(r["fumbles_total"]) if "fumbles_total" in r else 0, "st_td": num(r["special_teams_tds"]), "pass_td_50p": lt("pass"), "rush_td_50p": lt("rush"), "rec_td_50p": lt("rec"), f"bonus_rec_{po.lower()}": rc,
                          "bonus_rush_yd_100": 100 <= ry < 200, "bonus_rush_yd_200": ry >= 200, "bonus_rec_yd_100": 100 <= cy < 200, "bonus_rec_yd_200": cy >= 200, "bonus_pass_yd_300": 300 <= py < 400, "bonus_pass_yd_400": py >= 400}
                     v = sum(float(x) * R[k] for k, x in s.items() if k in R)
                 A[(y, int(r["week"]), tm(r["team"]), po)] += v
@@ -109,8 +123,9 @@ def edges(B, O, p):
 if __name__ == "__main__":
     n1 = lambda s: float(re.search(r"[+−-]?\d+\.\d", s.replace("−", "-"))[0]); tn = lambda r: tm(r[0][0].split()[0]); O = W.cached("edge_fit", fit); print("   fit on", {k: v[1] for k, v in O.items()}, "team-games")
     for tag in ("C", "A"):
-        C = priv(f"cap/edge_{tag}.json"); R = S1.rules(tag); A = stat_points(R); B = Book(A); lab = f"League {tag}"
-        for p in POS:
+        C = priv(f"cap/edge_{tag}.json"); R = S1.rules(tag); A0 = stat_points(R)
+        for p, own in [(p, o) for o in (True, False) for p in POS]:
+            A = A0 if own else as_the_file(A0, R); B = Book(A); lab = f"League {tag}" + ("" if own else ", three plays credited as the site's file has them,")
             al = {t: [A.get((NOW, j, g["opp"], p), 0.) for j, g in B.T[(NOW, t)] if g["done"]] for (y, t) in B.T if y == NOW}; fp = {t: sum(v) / len(v) for t, v in al.items()}
             off = {t: [(j, A.get((NOW, j, t, p), 0.)) for j, g in B.T[(NOW, t)] if g["done"]] for (y, t) in B.T if y == NOW}
             pa = {}
@@ -123,13 +138,14 @@ if __name__ == "__main__":
             for r in C[f"{p}|pae"]["rows"]:
                 for c, t in r[3:-1]:
                     m = re.search(r"([A-Z]{2,3}) allows ([+−-][\d.]+)", t); sp_.update({tm(m[1]): float(m[2].replace("−", "-"))} if m else {})
-            compare("5 Schedule Edge", f"{lab} {p}: points allowed a game", [(d, fix(fp[d]), v) for d, v in sf.items()], 0, exact=True, show=3); compare("5 Schedule Edge", f"{lab} {p}: points over expectation", [(d, fix(pa[d]), v) for d, v in sp_.items()], 0, exact=True, show=3)
+            compare("5 Schedule Edge", f"{lab} {p}: points allowed a game", [(d, float(fp[d]), v) for d, v in sf.items()], 0, exact=True, show=3); compare("5 Schedule Edge", f"{lab} {p}: points over expectation", [(d, float(pa[d]), v) for d, v in sp_.items()], 0, exact=True, show=3)
             lg = sum(fp.values()) / len(fp); a, b = LINE1[p]; one = []
             for r in C[f"{p}|this"]["rows"]:
                 t = tn(r); g = G.get((NOW, WEEK, t))
                 if not g: continue
-                im = [q["imp"] for j, q in B.T[(NOW, t)] if q["done"] and q["imp"] is not None]; one.append((t, fix(a * (fp[g["opp"]] - lg) + b * (g["imp"] - sum(im) / len(im))), n1(r[2][0])))
+                im = [q["imp"] for j, q in B.T[(NOW, t)] if q["done"] and q["imp"] is not None]; one.append((t, float(a * (fp[g["opp"]] - lg) + b * (g["imp"] - sum(im) / len(im))), n1(r[2][0])))
             compare("5 Schedule Edge", f"{lab} {p}: this week, the written formula", one, 0, exact=True, show=3)
+            if not own: continue
             E = edges(B, O, p); nx, ce = [], []
             for r in C[f"{p}|next4"]["rows"]:
                 t = tn(r); v = [E[k][t] for k in E if t in E[k]]; nx.append((f"{t} {p}", sum(v) / len(v), n1(r[2][0])))
@@ -145,6 +161,6 @@ if __name__ == "__main__":
             v = f(R, w)
             for r in C[f"{k_}|next4"]["rows"]:
                 m = re.search(r"projected (-?[\d.]+) pts", r[4 + i][1].replace("−", "-"))
-                if m: pr.append((f"{tn(r)} {k_} Wk {w}", fix(v[tn(r)]), float(m[1])))
+                if m: pr.append((f"{tn(r)} {k_} Wk {w}", float(v[tn(r)]), float(m[1])))
         compare("4 kickers and D/ST", f"League C {k_}, Weeks 16-18 on Schedule Edge", pr, 0, exact=True, unit=" points", show=4)
     save("ss5")

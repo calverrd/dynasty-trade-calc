@@ -12,7 +12,7 @@ NOW, WEEK = 2026, 16                                        # the season going o
 MODERN = {"OAK": "LV", "LVR": "LV", "SD": "LAC", "SDG": "LAC", "STL": "LA", "LAR": "LA", "RAM": "LA", "JAC": "JAX", "ARZ": "ARI", "BLT": "BAL", "CLV": "CLE", "HST": "HOU", "SL": "LA", "WSH": "WAS", "GNB": "GB", "KAN": "KC", "NWE": "NE", "NOR": "NO", "SFO": "SF", "TAM": "TB"}
 tm = lambda t: MODERN.get(t, t)
 num = lambda v: float(v) if v not in ("", "NA", None, "NaN") else 0.0
-OUTS = {"Out", "Doubtful", "IR", "PUP", "Sus", "NFI", "NA", "COV", "DNR"}      # Sleeper statuses that zero a projection (the page's words: Out / Doubtful / IR / Suspended / PUP)
+OUTS = {"Out", "Doubtful", "IR", "PUP", "Sus"}      # Sleeper statuses that zero a projection: the page's own words (Out / Doubtful / IR / Suspended / PUP). "NA" is not among them
 
 
 def fix(x, d=1):
@@ -105,18 +105,26 @@ def ids():
 results = []
 
 
-def compare(item, what, pairs, tol, big=None, unit="", exact=False, show=4, pct=False):
-    """pairs: [(label, mine, the page's)]. exact: both sides printed alike or not. tol: the plan's line for the typical (mean absolute) gap; big: the size above which each one is named and has to be explained."""
-    P = [(l, float(a), float(b)) for l, a, b in pairs if a is not None and b is not None]; n = len(P)
+def compare(item, what, pairs, tol, big=None, unit="", exact=False, show=4, pct=False, dec=1):
+    """pairs: [(label, mine, the page's)], mine not rounded. exact: rounded as the page rounds, both sides printed alike or not (a number that lands exactly on a rounding edge, x.x5, can go either way in floating point: counted as the same and reported apart).
+    tol: the plan's line for the typical (mean absolute) gap; big: the size above which each one is named and has to be explained."""
+    P = [(l, float(a), float(b)) for l, a, b in pairs if a is not None and b is not None]; n = len(P); half = .5 * 10 ** -dec; edge = 0
     if not n: print(f"  {what}: nothing to compare"); results.append(dict(item=item, what=what, n=0, ok=False)); return
-    gap = sorted(((abs(a - b), l, a, b) for l, a, b in P), reverse=True); mean = sum(g[0] for g in gap) / n; med = st.median(g[0] for g in gap); same = sum(g[0] < 1e-9 for g in gap)
+    if exact:
+        Q = []
+        for l, a, b in P:
+            r = fix(a, dec)
+            if abs(r - b) > 1e-9 and abs(abs(a - b) - half) < 1e-7: edge += 1; r = b
+            Q.append((l, r, b))
+        P = Q
+    gap = sorted(((abs(a - b), l, a, b) for l, a, b in P), key=lambda g: (-g[0], g[1])); mean = sum(g[0] for g in gap) / n; med = st.median(g[0] for g in gap); same = sum(g[0] < 1e-9 for g in gap)
     over = [g for g in gap if big is not None and g[0] > big]
     ok = same == n if exact else mean <= tol
     d = 1 if pct else 3
-    print(f"  {'PASS' if ok else 'MISS'} {what}: {n} compared, {same} the same as printed, typical gap {mean:.{d}f}{unit} (median {med:.{d}f}), biggest {gap[0][0]:.2f}{unit} {gap[0][1]} (mine {gap[0][2]:.2f}, page {gap[0][3]:.2f})" + (f"; {len(over)} over {big}{unit}" if big is not None else ""))
-    if gap[0][0] > 1e-9 and show:
-        for g in gap[:show]: print(f"        {g[1]}: mine {g[2]:.3f}, page {g[3]:.3f}, gap {g[2] - g[3]:+.3f}")
-    results.append(dict(item=item, what=what, n=n, same=same, mean=mean, median=med, biggest=gap[0][0], whose=gap[0][1], mine=gap[0][2], page=gap[0][3], over=len(over), big=big, tol=None if exact else tol, exact=exact, ok=bool(ok), unit=unit))
+    print(f"  {'PASS' if ok else 'MISS'} {what}: {n} compared, {same} the same as printed{f' ({edge} on a rounding edge)' if edge else ''}, typical gap {mean:.{d}f}{unit} (median {med:.{d}f}), biggest {gap[0][0]:.2f}{unit}" + (f" {gap[0][1]} (mine {gap[0][2]:.2f}, page {gap[0][3]:.2f})" if gap[0][0] > 1e-9 else "") + (f"; {len(over)} over {big}{unit}" if big is not None else ""))
+    for g in gap[:show]:
+        if g[0] > 1e-9: print(f"        {g[1]}: mine {g[2]:.3f}, page {g[3]:.3f}, gap {g[2] - g[3]:+.3f}")
+    results.append(dict(item=item, what=what, n=n, same=same, edge=edge, mean=mean, median=med, biggest=gap[0][0], whose=gap[0][1], mine=gap[0][2], page=gap[0][3], over=len(over), big=big, tol=None if exact else tol, exact=exact, ok=bool(ok), unit=unit))
     return gap
 
 

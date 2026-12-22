@@ -15,18 +15,20 @@ def rules(tag):
 
 
 def parts(x):
-    s = x["stats"]; pi = float(s.get("pass_int") or 0); p4 = float(s["pts_ppr"]) - pi; return p4, p4 + 2 * float(s.get("pass_td") or 0), score(s, SIX)      # PPR at -2 an interception; the same with 6-point passing TDs; the 6-point scoring ours is fit in
+    s = x["stats"]
+    if s.get("pts_ppr") is None: return 0., 0., 0.
+    pi = float(s.get("pass_int") or 0); p4 = float(s["pts_ppr"]) - pi; return p4, p4 + 2 * float(s.get("pass_td") or 0), score(s, SIX)      # PPR at -2 an interception; the same with 6-point passing TDs; the 6-point scoring ours is fit in
 
 
 def shown(sid, R, m=None, p=None, tags=True):
     """(Proj, Sleeper, Ours) for one player in scoring R, not rounded. m / p: other corrections and other numbers of ours than the file's"""
     x = FEED.get(sid)
-    if not x or x["stats"].get("pts_ppr") is None: return None, None, None
+    if not x: return None, None, None
     pos = x["player"]["position"]; pos = "RB" if pos == "FB" else pos; sl = score(x["stats"], R); p4, p6, s6 = parts(x); six = pos == "QB" and R.get("pass_td", 4) >= 5
     m = PJ["m"].get(sid) if m is None else m; p = PJ["p"].get(sid) if p is None else p; own = None
     if p and pos in W.SHARE: own = p[1] + sl - s6 if six and len(p) > 1 and p[1] is not None else p[0] + sl - p4
     if tags and x["player"].get("injury_status") in OUTS: return 0., sl, None
-    if m is not None: v = sl + m * (min(1.6, max(.8, p6 / p4)) if six and p4 > 0 else 1)
+    if m is not None: v = sl + m * (min(1.6, max(.8, s6 / p4)) if six and p4 > 0 else 1)
     elif own is not None: v = sl + W.SHARE[pos] * (own - sl)
     else: v = sl
     return max(v, 0), sl, own
@@ -39,14 +41,17 @@ if __name__ == "__main__":
     print("PART A: the written rule, every player on the page")
     sets = [(v, {**BASE, **c}) for v, c in VARIANTS.items()] + [("league_" + t, rules(t)) for t in LG if len(t) == 1]
     for name, R in sets:
-        rowsP = [r for r in cap(name)["ALL"] if r["id"]]; pr, sl, ow = [], [], []
+        rowsP = [r for r in cap(name)["ALL"] if r["id"]]; pr, sl, ow, lost, noline = [], [], [], [], []
         for r in rowsP:
             a, b, c = shown(r["id"], R)
-            if a is None: print("   on the page, not in Sleeper's feed:", r["txt"]); continue
-            pr.append((r["txt"], fix(a), pn(r["proj"]))); sl.append((r["txt"], fix(b), pn(r["sl"])))
+            if a is None: lost.append(r["txt"]); continue
+            pr.append((r["txt"], a, pn(r["proj"]))); sl.append((r["txt"], b, pn(r["sl"])))
             if (c is None) != (pn(r["ours"]) is None): print("   one side has no number of ours:", r["txt"], c, r["ours"])
-            elif c is not None: ow.append((r["txt"], fix(c), pn(r["ours"])))
+            elif c is not None: ow.append((r["txt"], c, pn(r["ours"])))
+            if FEED[r["id"]]["stats"].get("pts_ppr") is None: noline.append(r)
         t = name.replace("league_", "League "); on = {r["id"] for r in rowsP}
+        if lost: print("   on the page, not in Sleeper's feed:", len(lost), lost[:5])
+        if name == "ppr": print(f"   {len(noline)} of the page's players have no line from Sleeper at all (it doesn't expect them to play); the page counts that as 0 and shows its share of our number:", [f"{r['txt'].split(' ·')[0]} {r['proj']}" for r in noline[:8]])
         miss = [f"{x['player']['first_name']} {x['player']['last_name']} {x['stats']['pts_ppr']}" for s, x in FEED.items() if x["player"]["position"] in ("QB", "RB", "WR", "TE") and (x["stats"].get("pts_ppr") or 0) > 0 and s not in on]
         compare("1 projections", f"{t}: Proj", pr, 0, exact=True); compare("1 projections", f"{t}: Sleeper", sl, 0, exact=True, show=2); compare("1 projections", f"{t}: Ours", ow, 0, exact=True, show=2)
         if miss: print("   Sleeper projects him above 0 and the page doesn't list him:", len(miss), miss[:6])
@@ -56,7 +61,9 @@ if __name__ == "__main__":
     MY, MM = {}, {}
     for i, m in enumerate(F["M"]):
         if m[5] != 2: continue
-        sid = F["g2s"][m[0]]; MY[sid] = (O[i][0], O[i][1]); x = FEED.get(sid); r = W.sleeper_row(x) if x else None
+        sid = F["g2s"].get(m[0])
+        if not sid: print("   no Sleeper id for", F["nm"].get(m[0]), m[3:5], round(O[i][0], 1)); continue
+        MY[sid] = (O[i][0], O[i][1]); x = FEED.get(sid); r = W.sleeper_row(x) if x else None
         if r and r[0] > 0: st1 = r[0] + W.SHARE[m[4]] * (O[i][0] - r[0]); MM[sid] = st1 + go(m[4], np.array([r[0], O[i][0], st1] + r[1]), F["X"][i]) - r[0]
     pickle_ = dict(my=MY, mm=MM); W.pickle.dump(pickle_, open(os.path.join(W.WORK, "mine.pkl"), "wb"))
     nm = lambda s: f"{FEED[s]['player']['first_name']} {FEED[s]['player']['last_name']} {FEED[s]['player']['position']}"

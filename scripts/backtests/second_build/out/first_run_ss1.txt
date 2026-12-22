@@ -1,0 +1,157 @@
+PART A: the written rule, every player on the page
+   one side has no number of ours: Rashod Bateman WR112 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+   72 of the page's players have no line from Sleeper at all (it doesn't expect them to play); the page counts that as 0 and shows its share of our number: ['Kyle McCord QB32 7.6', 'Andy Dalton QB33 7.4', 'Joe Milton QB34 6.3', "Aidan O'Connell QB35 4.7", 'DJ Uiagalelei QB36 4.4', 'Cade Klubnik QB37 4.2', 'Quinn Ewers QB38 4.1', 'Marcus Mariota QB39 4.0']
+  MISS ppr: Proj: 478 compared, 477 the same as printed (1 on a rounding edge), typical gap 0.004 (median 0.000), biggest 1.90 Rashod Bateman WR112 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR112 · BAL NA: mine 0.000, page 1.900, gap -1.900
+  PASS ppr: Sleeper: 478 compared, 478 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS ppr: Ours: 406 compared, 406 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 29 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR107 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS half: Proj: 477 compared, 476 the same as printed (2 on a rounding edge), typical gap 0.004 (median 0.000), biggest 1.90 Rashod Bateman WR107 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR107 · BAL NA: mine 0.000, page 1.900, gap -1.900
+  PASS half: Sleeper: 477 compared, 477 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS half: Ours: 406 compared, 406 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 30 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR112 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS tep: Proj: 479 compared, 478 the same as printed (1 on a rounding edge), typical gap 0.004 (median 0.000), biggest 1.90 Rashod Bateman WR112 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR112 · BAL NA: mine 0.000, page 1.900, gap -1.900
+  PASS tep: Sleeper: 479 compared, 479 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS tep: Ours: 406 compared, 406 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 28 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR112 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS six: Proj: 478 compared, 453 the same as printed (1 on a rounding edge), typical gap 0.011 (median 0.000), biggest 1.90 Rashod Bateman WR112 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR112 · BAL NA: mine 0.000, page 1.900, gap -1.900
+        Dak Prescott QB3 · DAL vs JAX: mine 25.200, page 24.900, gap +0.300
+        Tanner McKee QB31 · PHI vs HOU: mine 9.400, page 9.700, gap -0.300
+        Bo Nix QB14 · DEN vs BUF: mine 20.600, page 20.400, gap +0.200
+  PASS six: Sleeper: 478 compared, 478 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS six: Ours: 406 compared, 406 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 29 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR112 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS League A: Proj: 479 compared, 457 the same as printed (1 on a rounding edge), typical gap 0.010 (median 0.000), biggest 1.90 Rashod Bateman WR112 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR112 · BAL NA: mine 0.000, page 1.900, gap -1.900
+        Tanner McKee QB31 · PHI vs HOU: mine 8.800, page 9.100, gap -0.300
+        Anthony Richardson Sr. QB12 · IND vs CIN: mine 20.600, page 20.400, gap +0.200
+        Jayden Daniels QB26 · WAS vs MIN Questionable: mine 15.700, page 15.900, gap -0.200
+  PASS League A: Sleeper: 479 compared, 479 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: Ours: 406 compared, 406 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 28 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR112 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS League B: Proj: 479 compared, 458 the same as printed (1 on a rounding edge), typical gap 0.010 (median 0.000), biggest 1.90 Rashod Bateman WR112 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR112 · BAL NA: mine 0.000, page 1.900, gap -1.900
+        Tanner McKee QB31 · PHI vs HOU: mine 7.700, page 8.000, gap -0.300
+        Jayden Daniels QB26 · WAS vs MIN Questionable: mine 14.200, page 14.400, gap -0.200
+        Jameis Winston QB42 · NYG vs DET: mine 3.300, page 3.500, gap -0.200
+  PASS League B: Sleeper: 479 compared, 479 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: Ours: 406 compared, 406 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 28 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR112 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS League C: Proj: 478 compared, 453 the same as printed (1 on a rounding edge), typical gap 0.010 (median 0.000), biggest 1.90 Rashod Bateman WR112 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR112 · BAL NA: mine 0.000, page 1.900, gap -1.900
+        Tanner McKee QB31 · PHI vs HOU: mine 10.600, page 10.900, gap -0.300
+        Jameis Winston QB42 · NYG vs DET: mine 3.300, page 3.500, gap -0.200
+        Bo Nix QB14 · DEN vs BUF: mine 22.300, page 22.100, gap +0.200
+  PASS League C: Sleeper: 478 compared, 478 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: Ours: 406 compared, 406 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 29 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR107 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS League D: Proj: 477 compared, 455 the same as printed (2 on a rounding edge), typical gap 0.010 (median 0.000), biggest 1.90 Rashod Bateman WR107 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR107 · BAL NA: mine 0.000, page 1.900, gap -1.900
+        Tanner McKee QB31 · PHI vs HOU: mine 8.800, page 9.100, gap -0.300
+        Anthony Richardson Sr. QB12 · IND vs CIN: mine 20.600, page 20.400, gap +0.200
+        Jayden Daniels QB26 · WAS vs MIN Questionable: mine 15.700, page 15.900, gap -0.200
+  PASS League D: Sleeper: 477 compared, 477 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: Ours: 406 compared, 406 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 30 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR107 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS League E: Proj: 477 compared, 476 the same as printed, typical gap 0.004 (median 0.000), biggest 1.90 Rashod Bateman WR107 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR107 · BAL NA: mine 0.000, page 1.900, gap -1.900
+  PASS League E: Sleeper: 477 compared, 477 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: Ours: 406 compared, 406 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 30 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Rashod Bateman WR118 · BAL NA None 6.2
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  MISS League F: Proj: 481 compared, 457 the same as printed, typical gap 0.010 (median 0.000), biggest 1.90 Rashod Bateman WR118 · BAL NA (mine 0.00, page 1.90)
+        Rashod Bateman WR118 · BAL NA: mine 0.000, page 1.900, gap -1.900
+        Bo Nix QB14 · DEN vs BUF: mine 21.600, page 21.400, gap +0.200
+        Dak Prescott QB3 · DAL vs JAX: mine 25.100, page 24.900, gap +0.200
+        Jayden Daniels QB19 · WAS vs MIN Questionable: mine 19.400, page 19.600, gap -0.200
+  PASS League F: Sleeper: 481 compared, 481 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: Ours: 406 compared, 406 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 26 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+
+PART B: my own number and my own correction in place of the file's (full PPR)
+   correction fit on 42192 player-games, 2018-2025 (8 seasons)
+  PASS full PPR, my model against the page's Proj: 363 compared, 0 the same as printed, typical gap 0.217 PPG (median 0.182), biggest 1.82 PPG Jameis Winston QB40 · NYG vs DET (mine 5.12, page 3.30); 1 over 1.5 PPG
+        Jameis Winston QB40 · NYG vs DET: mine 5.118, page 3.300, gap +1.818
+        Malik Nabers WR8 · NYG vs DET: mine 16.613, page 15.700, gap +0.913
+        Garrett Wilson WR15 · NYJ vs NE: mine 14.198, page 13.400, gap +0.798
+        DJ Moore WR17 · BUF vs DEN: mine 12.547, page 13.300, gap -0.753
+        Luke Schoonmaker TE62 · DAL vs JAX: mine 1.068, page 1.800, gap -0.732
+        RJ Harvey RB30 · DEN vs BUF: mine 10.518, page 9.800, gap +0.718
+        Anthony Richardson Sr. QB7 · IND vs CIN: mine 18.285, page 19.000, gap -0.715
+        Matthew Stafford QB29 · LAR vs SEA: mine 11.637, page 12.300, gap -0.663
+  PASS half, my model against the page's Proj: 363 compared, 0 the same as printed, typical gap 0.219 PPG (median 0.186), biggest 1.82 PPG Jameis Winston QB40 · NYG vs DET (mine 5.12, page 3.30); 1 over 1.5 PPG
+        Jameis Winston QB40 · NYG vs DET: mine 5.118, page 3.300, gap +1.818
+        Malik Nabers WR12 · NYG vs DET: mine 13.528, page 12.600, gap +0.928
+        Garrett Wilson WR18 · NYJ vs NE: mine 11.768, page 10.900, gap +0.868
+  PASS tep, my model against the page's Proj: 363 compared, 0 the same as printed, typical gap 0.216 PPG (median 0.182), biggest 1.82 PPG Jameis Winston QB40 · NYG vs DET (mine 5.12, page 3.30); 1 over 1.5 PPG
+        Jameis Winston QB40 · NYG vs DET: mine 5.118, page 3.300, gap +1.818
+        Malik Nabers WR8 · NYG vs DET: mine 16.613, page 15.700, gap +0.913
+        Garrett Wilson WR15 · NYJ vs NE: mine 14.198, page 13.400, gap +0.798
+  PASS six, my model against the page's Proj: 363 compared, 0 the same as printed, typical gap 0.220 PPG (median 0.183), biggest 1.62 PPG Jameis Winston QB42 · NYG vs DET (mine 5.12, page 3.50); 1 over 1.5 PPG
+        Jameis Winston QB42 · NYG vs DET: mine 5.118, page 3.500, gap +1.618
+        Malik Nabers WR8 · NYG vs DET: mine 16.613, page 15.700, gap +0.913
+        Spencer Rattler QB13 · NO vs ARI: mine 20.301, page 21.100, gap -0.799
+
+START/SIT 2: our own number from raw stats
+  MISS the 40 starters (top 8 QB, 12 RB, 14 WR, 6 TE by Sleeper), PPR: 40 compared, 0 the same as printed, typical gap 0.542 PPG (median 0.435), biggest 2.44 PPG Jahmyr Gibbs RB (mine 26.90, page 24.46); 1 over 1.5 PPG
+        Jahmyr Gibbs RB: mine 26.903, page 24.460, gap +2.443
+        Malik Nabers WR: mine 15.700, page 14.540, gap +1.160
+        Christian McCaffrey RB: mine 18.988, page 20.010, gap -1.022
+        Fernando Mendoza QB: mine 16.456, page 17.470, gap -1.014
+        Brock Purdy QB: mine 17.600, page 18.600, gap -1.000
+        Chris Olave WR: mine 16.962, page 16.000, gap +0.962
+        Trevor Lawrence QB: mine 18.239, page 19.120, gap -0.881
+        Chuba Hubbard RB: mine 20.235, page 19.390, gap +0.845
+        Dak Prescott QB: mine 21.434, page 22.250, gap -0.816
+        Jaxon Smith-Njigba WR: mine 19.395, page 18.620, gap +0.775
+  MISS the 8 passers, 6-point scoring: 8 compared, 0 the same as printed, typical gap 0.775 PPG (median 0.813), biggest 1.23 PPG Trevor Lawrence QB (mine 19.94, page 21.17); 0 over 1.5 PPG
+        Trevor Lawrence QB: mine 19.941, page 21.170, gap -1.229
+        Dak Prescott QB: mine 22.870, page 23.970, gap -1.100
+        Fernando Mendoza QB: mine 17.490, page 18.500, gap -1.010
+        Brock Purdy QB: mine 19.679, page 20.570, gap -0.891
+   players with a number of ours: the file 472 mine 472 both 468 only the file: ['Jauan Jennings WR', 'Gage Larvadain WR', 'Beaux Collins WR'] only mine: ['Adam Prentice FB', 'Connor Heyward RB', 'Kyle Juszczyk FB', 'Andrew Beck RB']
+  MISS every QB with a number: 53 compared, 0 the same as printed, typical gap 0.825 PPG (median 0.601), biggest 3.20 PPG Sam Howell QB (mine 2.31, page 5.51); 8 over 1.5 PPG
+        Sam Howell QB: mine 2.306, page 5.510, gap -3.204
+        Quinn Ewers QB: mine 9.974, page 6.910, gap +3.064
+        Jameis Winston QB: mine 7.851, page 4.970, gap +2.881
+        Tyler Shough QB: mine 15.905, page 18.240, gap -2.335
+  MISS every RB with a number: 119 compared, 0 the same as printed, typical gap 0.868 PPG (median 0.794), biggest 2.51 PPG Jabari Small RB (mine 0.88, page 3.39); 20 over 1.5 PPG
+        Jabari Small RB: mine 0.876, page 3.390, gap -2.514
+        Jahmyr Gibbs RB: mine 26.903, page 24.460, gap +2.443
+        Ollie Gordon II RB: mine 9.609, page 11.920, gap -2.311
+        Davon Booth RB: mine 1.524, page 3.830, gap -2.306
+  MISS every WR with a number: 185 compared, 0 the same as printed, typical gap 0.838 PPG (median 0.654), biggest 2.38 PPG Nick DeGennaro WR (mine 0.10, page 2.48); 38 over 1.5 PPG
+        Nick DeGennaro WR: mine 0.097, page 2.480, gap -2.383
+        Luke McCaffrey WR: mine 0.007, page 2.360, gap -2.353
+        Tim Patrick WR: mine 1.870, page 4.080, gap -2.210
+        Malachi Corley WR: mine 0.495, page 2.610, gap -2.115
+  MISS every TE with a number: 109 compared, 0 the same as printed, typical gap 0.665 PPG (median 0.574), biggest 1.70 PPG Seydou Traore TE (mine 0.00, page 1.70); 3 over 1.5 PPG
+        Seydou Traore TE: mine 0.000, page 1.700, gap -1.700
+        Davis Allen TE: mine 2.741, page 4.430, gap -1.689
+        Chris Manhertz TE: mine 0.618, page 2.120, gap -1.502
+        Stephen Carlson TE: mine 2.015, page 3.510, gap -1.495
+
+real	0m8.543s
+user	0m8.777s
+sys	0m0.318s

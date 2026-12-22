@@ -1,0 +1,42 @@
+  PASS ppr: the file's range in this scoring: 1224 compared, 1224 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS half: the file's range in this scoring: 1182 compared, 1182 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS tep: the file's range in this scoring: 1206 compared, 1206 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS six: the file's range in this scoring: 1224 compared, 1224 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: the file's range in this scoring: 1182 compared, 1182 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: the file's range in this scoring: 1182 compared, 1182 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS kickers and D/ST, the written rule: 189 compared, 189 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   my range models: 26414 player-games, 2021-2025, each projected by a fit on earlier seasons
+   rounds before it stopped by itself (floor, median, ceiling): [123, 120, 135]
+   players with a range: the file 472 mine 472
+  MISS the 150 highest projections: floor, my own models: 150 compared, 0 the same as printed, typical gap 0.301 points (median 0.227), biggest 1.39 points Ashton Jeanty (mine 9.81, page 11.20); 0 over 1.5 points
+        Ashton Jeanty: mine 9.810, page 11.200, gap -1.390
+        Parker Washington: mine 7.589, page 8.800, gap -1.211
+        Jaxon Smith-Njigba: mine 10.611, page 11.700, gap -1.089
+        Dak Prescott: mine 12.880, page 11.800, gap +1.080
+  MISS the 150 highest projections: median, my own models: 150 compared, 0 the same as printed, typical gap 0.425 points (median 0.341), biggest 1.78 points Jahmyr Gibbs (mine 21.02, page 22.80); 1 over 1.5 points
+        Jahmyr Gibbs: mine 21.019, page 22.800, gap -1.781
+        Fernando Mendoza: mine 18.603, page 20.100, gap -1.497
+        Bijan Robinson: mine 15.052, page 13.700, gap +1.352
+        Jaxon Smith-Njigba: mine 16.788, page 18.100, gap -1.312
+  MISS the 150 highest projections: ceiling, my own models: 150 compared, 0 the same as printed, typical gap 0.569 points (median 0.433), biggest 2.36 points Tee Higgins (mine 21.44, page 23.80); 5 over 1.5 points
+        Tee Higgins: mine 21.437, page 23.800, gap -2.363
+        Rico Dowdle: mine 17.549, page 15.400, gap +2.149
+        Fernando Mendoza: mine 25.646, page 27.700, gap -2.054
+        Audric Estime: mine 12.743, page 14.700, gap -1.957
+  PASS every player: floor, my own models: 471 compared, 7 the same as printed, typical gap 0.183 points (median 0.139), biggest 1.39 points Ashton Jeanty (mine 9.81, page 11.20); 0 over 1.5 points
+        Ashton Jeanty: mine 9.810, page 11.200, gap -1.390
+        Parker Washington: mine 7.589, page 8.800, gap -1.211
+        Jaxon Smith-Njigba: mine 10.611, page 11.700, gap -1.089
+        Dak Prescott: mine 12.880, page 11.800, gap +1.080
+  PASS every player: median, my own models: 471 compared, 0 the same as printed, typical gap 0.246 points (median 0.152), biggest 1.78 points Jahmyr Gibbs (mine 21.02, page 22.80); 1 over 1.5 points
+        Jahmyr Gibbs: mine 21.019, page 22.800, gap -1.781
+        Fernando Mendoza: mine 18.603, page 20.100, gap -1.497
+        Bijan Robinson: mine 15.052, page 13.700, gap +1.352
+        Jaxon Smith-Njigba: mine 16.788, page 18.100, gap -1.312
+  MISS every player: ceiling, my own models: 471 compared, 0 the same as printed, typical gap 0.428 points (median 0.340), biggest 3.01 points J.K. Dobbins (mine 8.89, page 11.90); 11 over 1.5 points
+        J.K. Dobbins: mine 8.890, page 11.900, gap -3.010
+        Tee Higgins: mine 21.437, page 23.800, gap -2.363
+        Rico Dowdle: mine 17.549, page 15.400, gap +2.149
+        Fernando Mendoza: mine 25.646, page 27.700, gap -2.054
+   two of my own fits against each other, only the random tenth held out changed, the same 150 players: floor 0.28, median 0.26, ceiling 0.44 on average; at most 1.2 / 1.2 / 2.6
+   300 rounds, as the words say, against the page, the same 150 players: floor 0.40, median 0.42, ceiling 0.60 on average; at most 1.7 / 1.9 / 2.8
