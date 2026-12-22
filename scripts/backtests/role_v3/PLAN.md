@@ -45,3 +45,10 @@ frozen; if RF3 ships it replaces J17's refit and its WR curve.
   the ≈ PPG got its curve; this follows the same split.
 - A player who changes teams keeps his season's shares from both.
 - 2020-2025 were scored by many earlier Role Forecast looks (none of these forms). 2013-2015 never were; 2026 never was.
+
+## Result, 2020-2025 (scored once, Dec 22; out/confirm_2020_2025.txt), written before 2026 is opened
+- **RF3 against the live formula:** miss RB 3.328 -> 3.207 (-0.120 [-0.170, -0.071]), WR 3.061 -> 2.918 (-0.143 [-0.173, -0.113]), TE 2.092 ->
+  1.966 (-0.125 [-0.160, -0.091]); better in 6 of 6 seasons at each; rank order +0.018 to +0.021; also better on the earlier labs' windows.
+- RB and TE pass every condition. **WR misses condition 4:** its bias goes from +0.12 to +0.18 PPG (closer to 0 was the rule). Every fit on
+  2013 to S - 1 runs a little high on recent WRs (the plain refit +0.16): WR scoring has slipped since the 2010s. The miss is still much smaller.
+- **US3** passes pooled (its rule): 2.855 -> 2.801 (-0.054 [-0.068, -0.040], 6 of 6), bias +0.18 -> +0.08.
