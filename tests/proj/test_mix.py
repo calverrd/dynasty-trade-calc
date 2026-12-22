@@ -7,6 +7,8 @@
   - Consensus rules, for when it is switched on: last week's list and games already kicked off give nothing.
   - Retractable roofs (build_proj.fill_roofs): a blank roof counts as closed at a retractable stadium only, and only before the game.
   - The live scorecard grades the shown number from the week it is logged, and leaves older weeks alone.
+  - Later in the week a team that has played keeps its mix, not only its own numbers and ranges (build_proj.carry_over; found by an outside review, Dec 22).
+  - An input the model expects and the build doesn't have switches the mix off for that run, by name.
 Usage: python3 tests/proj/test_mix.py
 """
 import ast, json, math, os, sys, tempfile, unittest
@@ -117,6 +119,72 @@ class Consensus(unittest.TestCase):
         """Owner, Dec 18 2026: that feed is for comparison only. Turning it on is his call, and this test changes with it."""
         line = next(x for x in SRC.splitlines() if x.startswith("CONSENSUS_ON ="))
         self.assertTrue(line.startswith("CONSENSUS_ON = False"), line)
+
+
+class CarryOver(unittest.TestCase):
+    """Saturday's run, after AAA and LA have played (Thursday). Players: 1 and 2 on AAA, 3 on LA with no number of ours, 4 on BBB, 5 on BBB ruled out since, 6 on BBB."""
+    TEAM = {"1": "AAA", "2": "AAA", "4": "BBB", "5": "BBB", "6": "BBB"}
+    FEED = {**TEAM, "3": "LA", "7": ""}
+
+    def docs(self):
+        prev = {"season": 2026, "week": 16, "teams": ["AAA", "BBB", "LA"], "mix": {"players": 6}, "p": {"1": [12.0], "2": [9.0], "4": [14.0], "5": [8.0]},
+                "m": {"1": 1.5, "2": -0.8, "3": 0.4, "4": 2.0, "5": 0.7, "7": 0.2}, "r": {"1": [5, 11, 18, 13.5], "2": [2, 7, 12, 8.0], "4": [6, 13, 20, 15.0], "5": [1, 6, 11, 7.0]}}
+        now = {"season": 2026, "week": 16, "teams": ["BBB"], "mix": {"players": 2}, "p": {"4": [13.0], "6": [5.0]}, "m": {"4": 1.1, "6": 0.3}, "r": {"4": [6, 12, 19, 14.0], "6": [0, 4, 9, 5.0]}}
+        return now, prev
+
+    def go(self, now, prev):
+        import contextlib, io
+        with contextlib.redirect_stdout(io.StringIO()) as o:
+            d = builder("carry_over")(now, prev, self.TEAM, self.FEED, {"BBB"})
+        self.said = o.getvalue()
+        return d
+
+    def test_played_teams_keep_the_whole_number(self):
+        now, prev = self.docs(); d = self.go(now, prev)
+        self.assertEqual(d["p"], {"1": [12.0], "2": [9.0], "4": [13.0], "6": [5.0]})
+        self.assertEqual(d["m"], {"1": 1.5, "2": -0.8, "3": 0.4, "4": 1.1, "6": 0.3})     # 3: no number of ours, found by Sleeper's team; 4: this run's
+        self.assertEqual(set(d["r"]), {"1", "2", "4", "6"}); self.assertEqual(d["carried"], 2); self.assertEqual(d["mix"], now["mix"]); self.assertEqual(d["teams"], ["BBB"])
+        self.assertIn("2 players", self.said); self.assertIn("3 with their mix", self.said)
+        # what the page shows for a played player with ranges is what it showed before kickoff: every carried p has its m and its range
+        self.assertTrue(all(s in d["m"] and s in d["r"] for s in ("1", "2")))
+
+    def test_ruled_out_and_unknown_stay_out(self):
+        d = self.go(*self.docs())
+        for k in ("p", "m", "r"): self.assertNotIn("5", d[k])                             # on a team still to play: dropped by this run on purpose
+        self.assertNotIn("7", d["m"])                                                     # no team anywhere: not guessed
+
+    def test_run_without_a_mix(self):
+        now, prev = self.docs(); del now["m"], now["mix"]; d = self.go(now, prev)
+        self.assertEqual(d["m"], {"1": 1.5, "2": -0.8, "3": 0.4}); self.assertNotIn("mix", d)   # the page reads "no mix this run; started games keep theirs"
+
+    def test_nothing_to_carry(self):
+        now, prev = self.docs(); old = {k: v for k, v in prev.items() if k not in ("m", "mix")}
+        self.assertEqual(self.go(now, old)["m"], now["m"])                                # a file from before the mix
+        self.assertIs(self.go(now, {**prev, "week": 15}), now); self.assertIs(self.go(now, None), now); self.assertEqual(self.docs()[0], now)   # another week; no file; the run's own doc isn't touched
+
+    def test_main_uses_it(self):
+        self.assertEqual(SRC.count("carry_over(doc, prev, team_of, feed_team, set(teams_todo))"), 1)
+
+
+class Inputs(unittest.TestCase):
+    def test_all_named_and_a_missing_one_caught(self):
+        m = MX.load_model(); need = [c for c in m["features"] if c not in MX.OWN]
+        full = pd.DataFrame({c: [1.0, 2.0] for c in need}); gone, blank, n = MX.check_inputs(m, full); self.assertEqual((gone, blank, n), ([], [], len(need))); self.assertGreater(n, 40)
+        gone, blank, _ = MX.check_inputs(m, full.rename(columns={need[3]: "renamed"}).assign(**{need[5]: np.nan})); self.assertEqual((gone, blank), ([need[3]], [need[5]]))
+
+    def test_build_mix_refuses(self):
+        import contextlib, io
+        node = next(n for n in ast.parse(SRC).body if isinstance(n, ast.FunctionDef) and n.name == "build_mix")
+        ns = {"pd": pd, "np": np, "MIX_ON": True, "CONSENSUS_ON": False, "TEAM_FIX": {}, "BLEND": BLEND, "consensus_ranks": None}
+        exec(compile(ast.Module([node], []), "build_mix", "exec"), ns)
+        m = MX.load_model(); need = [c for c in m["features"] if c not in MX.OWN]
+        feed = [{"player_id": str(i), "team": "AAA", "stats": {"pts_ppr": 8.0 + i}, "player": {"position": "WR"}} for i in range(6)]
+        t = pd.DataFrame({c: np.arange(6, dtype=float) for c in need}).assign(sleeper_id=[str(i) for i in range(6)], position="WR", proj=10.0)
+        def go(x):
+            with contextlib.redirect_stdout(io.StringIO()) as o: r = ns["build_mix"](x, feed, None, None, 2026, 16, {"AAA"})
+            return r, o.getvalue()
+        (D, info), said = go(t); self.assertEqual(len(D), 6); self.assertIn(f"all {len(need)} builder inputs present", said)
+        (D, info), said = go(t.drop(columns=[need[0]])); self.assertIsNone(D); self.assertIsNone(info); self.assertIn(need[0], said); self.assertIn("not used", said)
 
 
 class Roofs(unittest.TestCase):

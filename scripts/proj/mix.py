@@ -69,6 +69,16 @@ def _trees(model, X):
     return out
 
 
+OWN = ["sl", "oursf", "gap", "has_ours", *LINE, "ep", "epgap", "ecr_sd", "isQB", "isRB", "isWR"]   # made in shown(); every other input comes from the builder
+
+
+def check_inputs(model, test):
+    """(inputs the model expects from the builder that aren't columns of its frame, the ones there but blank for everyone, how many it expects).
+    correction() fills a gap with the input's usual value, so a renamed column would change the number quietly."""
+    need = [c for c in model["features"] if c not in OWN]
+    return [c for c in need if c not in test.columns], [c for c in need if c in test.columns and pd.to_numeric(test[c], errors="coerce").isna().all()], len(need)
+
+
 def correction(model, df):
     """df: one row a player with `position` and every column in model["features"] (missing allowed). Points to add to `mixed`."""
     F = model["features"]

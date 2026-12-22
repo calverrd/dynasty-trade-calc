@@ -45,13 +45,15 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - **The shown number ("Proj"), since Dec 22 2026** (scripts/proj/mix.py; stack_lab):
   1. Sleeper + w × (ours − Sleeper), w = QB 0.6, RB 0.25, WR 0.3, TE 0.45 (N6: the number shown before);
   2. plus a small correction learned from Sleeper's stat line and our inputs: half ridge, half boosted trees, fit on 2018–2025 to what step 1 missed (N161).
-  3. Built, tested and **off**: the expert consensus ranks as a third source between the two steps (N162). The owner set that feed as comparison only.
+  3. Built, tested and **off**: the expert consensus ranks as a third source between the two steps (N162). The owner set that feed as comparison only, and its publisher's terms call for permission first.
   - The builder writes it as points to add to Sleeper's number, so late news in Sleeper's feed moves Proj in full. Other scoring keeps the same points;
     QBs in 6-point leagues scale them (N164). With no mix in the file the page shows step 1.
 - **Tested on seasons it never saw** (players on the field, projected above 0 by Sleeper; no stat line = 0 points; full-sample differences, 95% ranges):
   - 2022–2025, 23,144 player-games: squared error −0.136 [−0.194, −0.076] against step 1 alone, −0.499 [−0.628, −0.376] against Sleeper; 4 of 4 seasons each.
-  - 2026 Weeks 1–15, 4,987: −0.162 [−0.320, −0.012] and −0.398 [−0.637, −0.158].
-  - Close start / sit pairs in the right order, 2022–2026: 57.3% against Sleeper's 56.5% (+0.8 points [+0.3, +1.3]); at RB the two are level.
+  - 2026 Weeks 1–15, 4,987: −0.162 [−0.321, −0.004] and −0.398 [−0.637, −0.158]. By position against step 1: QB −0.95, RB −0.16, TE −0.16, WR +0.01.
+  - Close start / sit pairs in the right order, 2022–2026: 57.3% against Sleeper's 56.5% (+0.8 points [+0.3, +1.3]); at RB the two are level. Against step 1, the number
+    shown before: 57.3% to 57.0% (+0.33 [+0.01, +0.64], 5 of 5 seasons; 2022–2025 alone +0.30 [−0.04, +0.67]). The step up from the old page is small.
+  - On early-week numbers (Sleeper's and ours moved back by real Tuesday-to-kickoff moves), 2022–2025: −0.132 [−0.190, −0.072] against step 1, 4 of 4 seasons.
   - With the consensus on: −0.276 [−0.382, −0.174] and −0.322 [−0.510, −0.115] against step 1.
 - **Floor / median / ceiling** (scripts/proj/ranges.py) centre on the shown number. Players with a stat line, 2022–2025: 17 / 23% below / above at QB, 17 / 22 RB, 23 / 23 WR,
   20 / 24.5 TE (target 20 / 20).
@@ -64,10 +66,12 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - **Kickers and D/ST** (`kProjector`, `dstProjector` in index.html; the same formulas in scripts/proj/kdst_log.py; kdst_v2): every game left, in any league's scoring.
   - **Kickers** (second version, Dec 22 2026; N172): the league average, his team's kicking pace, its implied total, **the spread**, a fixed dome, and outdoor games from
     Week 13 on. Fit on 2000–2025. Tested with each season fit on earlier ones: the better of two kickers 56.8% against 56.3% for the first version over 2004–2025
-    (+0.58 points [+0.23, +0.95], 18 of 22 seasons); on 2018–2025 alone +0.14, 6 of 8; 2026 squared error −0.262 [−0.535, −0.036].
+    (+0.58 points [+0.23, +0.95], 18 of 22 seasons); on 2018–2025 alone +0.14 [−0.37, +0.64], 6 of 8, so most of the gain is on older seasons; 2026 squared error
+    −0.262 [−0.535, −0.036].
   - **D/ST** (Dec 2026, unchanged): the league average, the defense's own pace, the opponent's effect and the opponent's implied total.
   - **Against others,** 2018–2025: kickers 56.0% vs Sleeper 53.9%, D/ST 60.3% vs 59.6%, 7 of 8 seasons each; against the weekly expert consensus since October 2020, 55.8% vs
-    55.4% and 59.9% vs 59.4%, 5 of 6 each, ranges still reaching 0 (ours has closing lines, their lists are from Friday).
+    55.4% and 59.9% vs 59.4%, 5 of 6 each, ranges still reaching 0 (ours has closing lines, their lists are from Friday). 2026 Weeks 3–15 against Sleeper: D/ST 61.7% vs 60.8%
+    (+0.9 [−1.8, +2.9]), kickers 53.2% vs 54.6% (−1.3 [−4.5, +1.7]): behind so far.
   - **Scoring:** each past game is scored as Sleeper scores it (Dec 22: blocked kicks are misses; points allowed leaves out safeties and fumbled-kick TDs): points allowed the same in
     all 3,166 D/ST games since 2021, kicker points in 99.8%.
   - **Weak spots:** about 3% of a week's differences between kickers and 8% between defenses is predictable by anything tried. Tested and no help: Sleeper or the experts in the mix,
@@ -91,10 +95,12 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **2026 Weeks 1–15:** 3.28 → 3.13, 2.93 → 2.74, 2.02 → 1.87.
   - **The score alone,** three positions pooled: 2.855 → 2.801.
 - **Weak spots:**
-  - WRs run 0.18 PPG high on 2020–2025, and TEs 0.39 high in 2026;
+  - WRs run 0.18 PPG high on 2020–2025 (the plan allowed 0.15; shipped as a stated exception), nearly all of it on forecasts of 4–10 PPG: said 4.96 / 6.97 / 8.99, did
+    4.50 / 6.53 / 8.44. Above 10 they're on the mark. TEs run 0.39 high in 2026;
   - a player who leaves a game early drops for a week (his last game is an input);
   - a player traded mid-season keeps shares from both teams;
-  - the Weekly Report's role score and the card's rest-of-season finish odds still use the older forecast, the one they were graded on (N168).
+  - the Weekly Report's role score and the card's rest-of-season finish odds still use the older forecast, the one they were graded on (N168); how often the odds say a player
+    "missed half" waits for the January rebuild of the 2016–2025 files.
 
 ## 4. Rookie tabs: usage, tags and hit odds
 

@@ -9,10 +9,11 @@ The page (Stats tab → Projections, League tab → Matchups) shows, since Dec 2
                                                   (QBs where a passing TD pays 5+: scaled by Sleeper's 6-point number over its 4-point one)
 
 - **Fallback:** no "m" in the file (an older build, a failed step, `PROJ_MIX_OFF=1`) and the page shows step 1, the number it showed before; QBs in 6-point leagues then use the
-  6-point versions of both sides.
-- **The expert consensus** can be a third source between the two steps. It is built, tested and off (`CONSENSUS_ON`): the owner's call (N162).
+  6-point versions of both sides. An input the model expects and the build doesn't have (`check_inputs`) also switches the mix off for that run, and the log names it.
+- **Later in the week** (`carry_over`): teams that have played keep their p, m and r from the earlier run, so their number doesn't change after kickoff. "mix" describes this run only.
+- **The expert consensus** can be a third source between the two steps. It is built, tested and off (`CONSENSUS_ON`): it needs its publisher's permission, then the owner's call (N162).
 - **Tested** (scripts/backtests/stack_lab; games with an offensive snap that Sleeper projected above 0): squared error against step 1 −0.136 [−0.194, −0.076] on 2022–2025 (4 of 4
-  seasons) and −0.162 [−0.320, −0.012] in 2026 Weeks 1–15; close start/sit pairs 57.3% right against Sleeper's 56.5%, 2022–2026.
+  seasons) and −0.162 [−0.321, −0.004] in 2026 Weeks 1–15; close start/sit pairs 57.3% right, against 57.0% for step 1 and 56.5% for Sleeper, 2022–2026.
 - **Refit** each January: `scripts/backtests/stack_lab/export_model.py` writes mix_model.json; `make_fixture.py` rewrites the test's fixture from the same fit.
 - **Retractable roofs** (N165): nflverse leaves them blank until the game is over; an upcoming one counts as closed (`fill_roofs`, here and in build_lines.py).
 

@@ -539,26 +539,14 @@ def main():
     if len(P) < 9 * len(teams_todo):
         print(f"Only {len(P)} players projected for {len(teams_todo)} teams; not writing.")
         sys.exit(1)
-    # (patch 106, Gemini) later in the week only the teams still to play are projected. Keep the earlier run's numbers
-    # for the teams that have already played (or are playing) this week, so the page's Ours column doesn't empty out
-    # for them. Only players on a team outside teams_todo are carried: anyone on a team still to play who dropped out of
-    # this run (ruled out, say) stays out. doc["teams"] still lists only the teams still to play, and the snapshot
-    # below gets this run's own players only.
-    out_doc = doc
     try:
         prev = json.load(open(OUT)) if os.path.exists(OUT) else None
     except Exception:  # noqa: BLE001
         prev = None
-    if prev and prev.get("season") == cur and prev.get("week") == wk and isinstance(prev.get("p"), dict):
-        rt = recent[["player_id", "team"]].merge(sl, left_on="player_id", right_on="gsis_id", how="inner")
-        team_of = {str(a): b for a, b in zip(rt.sleeper_id, rt.team) if isinstance(a, str)}
-        keep = {sid: v for sid, v in prev["p"].items() if sid not in P and team_of.get(sid) and team_of[sid] not in teams_todo}
-        if keep:
-            out_doc = {**doc, "p": {**keep, **P}, "carried": len(keep)}
-            if isinstance(prev.get("r"), dict) and "r" in doc:
-                out_doc["r"] = {**{k: v for k, v in prev["r"].items() if k in keep}, **doc["r"]}
-            print(f"  kept {len(keep)} players from teams already under way this week")
-    write_json_atomic(OUT, out_doc)
+    rt = recent[["player_id", "team"]].merge(sl, left_on="player_id", right_on="gsis_id", how="inner")
+    team_of = {str(a): b for a, b in zip(rt.sleeper_id, rt.team) if isinstance(a, str)}
+    feed_team = {str(x["player_id"]): TEAM_FIX.get(x.get("team") or "", x.get("team") or "") for x in sl_feed if x.get("player_id")}
+    write_json_atomic(OUT, carry_over(doc, prev, team_of, feed_team, set(teams_todo)))
     # line snapshot for this run (closing lines vs run-day lines, checked next offseason)
     log = os.path.join(os.path.dirname(OUT), "lines-log.csv")
     snap = todo[["season", "week", "home_team", "away_team", "spread_line", "total_line"]].copy()
@@ -566,6 +554,33 @@ def main():
     log_lines(log, snap, kept)
     print(f"Wrote {OUT}: {len(P)} players, {cur} week {wk}")
     snapshot(doc, todo, sl_feed, MX)
+
+
+def carry_over(doc, prev, team_of, feed_team, teams_todo):
+    """(patch 106, Gemini) Later in the week only the teams still to play are projected. Keep the earlier run's numbers for the teams that have
+    already played (or are playing) this week, so the page's Ours column doesn't empty out for them. Only players on a team outside teams_todo are
+    carried: anyone on a team still to play who dropped out of this run (ruled out, say) stays out. doc["teams"] still lists only the teams still to
+    play, and the snapshot gets this run's own players only.
+
+    (Dec 22, outside review) "m" too, the points the shown number adds to Sleeper's: without it a played team went back to the fixed blend at the
+    next run, off the number it showed before kickoff and off the centre of its own ranges. It is kept even when this run made no mix of its own (then
+    the file has "m" for those players and no "mix", and the page says so), and for players with no number of ours, who are found by Sleeper's team."""
+    if not (prev and prev.get("season") == doc["season"] and prev.get("week") == doc["week"] and isinstance(prev.get("p"), dict)):
+        return doc
+    played = lambda t: bool(t) and t not in teams_todo
+    out = dict(doc)
+    keep = {sid: v for sid, v in prev["p"].items() if sid not in doc["p"] and played(team_of.get(sid))}
+    if keep:
+        out["p"], out["carried"] = {**keep, **doc["p"]}, len(keep)
+        if isinstance(prev.get("r"), dict) and "r" in doc:
+            out["r"] = {**{k: v for k, v in prev["r"].items() if k in keep}, **doc["r"]}
+    now = doc.get("m") or {}
+    mix = {sid: v for sid, v in (prev.get("m") or {}).items() if sid not in now and (sid in keep or (sid not in doc["p"] and played(team_of.get(sid) or feed_team.get(sid))))}
+    if mix:
+        out["m"] = {**mix, **now}
+    if keep or mix:
+        print(f"  kept {len(keep)} players from teams already under way this week, {len(mix)} with their mix")
+    return out
 
 
 SLEEPER = "https://api.sleeper.com/projections/nfl/{s}/{w}?season_type=regular&position[]=QB&position[]=RB&position[]=WR&position[]=TE"
@@ -604,6 +619,11 @@ def build_mix(test, sl_feed, games, ids, cur, wk, teams):
         lines = {k: v for k, v in lines.items() if TEAM_FIX.get(v["team"], v["team"]) in teams}   # teams still to play
         if model is None or not lines:
             return None, None
+        gone, blank, n_in = MX.check_inputs(model, test)
+        if gone:   # an input renamed or dropped here would be filled with its usual value, and the correction would drift without a word
+            print(f"  mix: {len(gone)} of its {n_in} builder inputs aren't in this build ({', '.join(gone[:8])}); not used")
+            return None, None
+        print(f"  mix: all {n_in} builder inputs present" + (f"; blank for everyone this run: {', '.join(blank)}" if blank else ""))
         ranks, scraped = consensus_ranks(ids, cur, wk, teams) if CONSENSUS_ON else ({}, None)
         D = MX.shown(test, lines, ranks, model, BLEND)
         if len(D) < 5 * len(teams):   # NUMBERS N163: a healthy run has 13-14 Sleeper-projected players a team

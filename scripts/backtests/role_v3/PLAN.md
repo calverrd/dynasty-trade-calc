@@ -66,8 +66,11 @@ frozen; if RF3 ships it replaces J17's refit and its WR curve.
   a "65" meaning the same PPG, and 0.7-1.2% of forecasts reach 100. A display choice; no score depends on it.
 - Checked against the site's own file (role_site_parity.py): 4,330 forecasts, average gap 0.005 PPG, largest 0.42 (return fumbles, which the page counts and nflverse's
   PPR doesn't).
-- **Finish odds** (rf_check.py): a second effect of the two definitions. finish-ranges.json was built from the old files, so this season's players were read half a point or
-  more too low in it for 186 of 452. The lookup now uses the older forecast on games with a touch.
+- **Finish odds: a change made and taken back the same day.** finish-ranges.json was built from the old files, so this season's players land lower in it than on touch games alone (half a
+  point or more for 186 of 452; rf_check.py). The branch first read them on touch games only. Checked later (finish_lookup.py, no plan filed first; it checks a change, and its answer is the
+  live page's behaviour): on 2013-2015, unseen by formula and table, players whose odds move finished top 24 4.7% of the time (5.2% counting touch games); every game says 4.8%, touch
+  games only 7.9%. 2026 agrees: 3.3% (3.8%), said 4.3% and 7.5%. So the lookup is v2 on every game again. The older forecast itself also misses by more on touch games only (out/finish_lookup.txt).
+  The share who "missed half" depends on which file counts his games (17% or 44% on 2013-2015, said 35%): that waits for the January rebuild of the 2016-2025 files.
 
 ## How this squares with Dec 21's role_inputs lab
 It tried last season's PPG, draft slot and "silent games" one at a time on windows from the 4th game of 8+ game seasons: last season passed at WR, the rest didn't. v3

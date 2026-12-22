@@ -904,7 +904,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 ### Log — The weekly numbers rebuilt: Projections, Role Forecast, Schedule Edge (Dec 22, branch `models-dec22` off main, not pushed)
 - Owner: check the usage score, Role Forecast, Schedule Edge and projections for accuracy, and make them better where that's possible.
 - Labs (plans committed before scores): scripts/backtests/stack_lab/, role_v3/, sched_edge_v2/. Full-sample differences, 95% ranges:
-  - Proj against the old fixed mix, squared error: 2022–2025 −0.136 [−0.194, −0.076], 4 of 4; 2026 Weeks 1–15 −0.162 [−0.320, −0.012].
+  - Proj against the old fixed mix, squared error: 2022–2025 −0.136 [−0.194, −0.076], 4 of 4; 2026 Weeks 1–15 −0.162 [−0.321, −0.004]. Start / sit pairs 57.0% → 57.3% (Sleeper 56.5%).
   - Role Forecast miss, 2020–2025: RB 3.328 → 3.207, WR 3.061 → 2.918, TE 2.092 → 1.966, 6 of 6 each; 2026 3.280 → 3.130, 2.929 → 2.744, 2.024 → 1.871.
   - Schedule Edge, next 4 weeks, rank correlation, 2014–2025: 0.092 → 0.131, 12 of 12 (second look); 2026 0.103 → 0.186.
 - Code: scripts/proj/mix.py + mix_model.json (new), build_proj.py (`build_mix`, `fill_roofs`, snapshot fields 9–10), build_lines.py (`fill_roofs`), build_streamers.py, scorecard.py
@@ -920,3 +920,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - tests/proj/test_kdst.py (9; 11 mutations caught), check_kdst.mjs 51 (page = script for every team-game left).
 - Off, waiting on the owner: the expert consensus inside the mix (N162).
 - Needs Gemini's confirmation: Stats, Player card, How it works, and the small parts of Scout, League and the Weekly Report named in NOTES "Audit status".
+
+### Log — After an outside review of `models-dec22` (Dec 22, same branch, not pushed)
+- Fixed: `carry_over` (a played team keeps its mix), `check_inputs` (a missing input switches the mix off for that run and is named), the page's note and comparison when a run made no mix, report cards (Proj against the
+  page before; K and D/ST with 2026; Role Forecast's WR bias), the finish odds' lookup back to v2 on every game.
+- Tests: test_mix.py 19 (was 12), check_mix.mjs 31 (was 25), check_role.mjs updated. New lab files: stack_lab/midweek.py, range2026.py, role_v3/finish_lookup.py, stamp.py.
+- `fixes-dec22` holds the bug fixes alone. The consensus stays off: its publisher's terms want permission first (N162).
+- Needs a confirmation pass on these fixes.

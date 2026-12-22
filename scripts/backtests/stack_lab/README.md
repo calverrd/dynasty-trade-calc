@@ -15,13 +15,14 @@ pandas, numpy, scikit-learn, scipy, pyarrow. Every script reads those two and th
     python3 stack_lab/xframe.py && python3 stack_lab/join.py && python3 stack_lab/build_stack.py && python3 stack_lab/ecr.py
     python3 stack_lab/dev1.py ... dev5.py              # development, 2018-2021 only
     python3 stack_lab/confirm.py                       # 2022-2025; --veto for the season in progress
-    python3 stack_lab/nocons.py; ss_nocons.py; ss_range.py; qb6.py; roof.py; roof_closed.py; ranges_check.py     # after the verdicts
+    python3 stack_lab/nocons.py; ss_nocons.py; ss_range.py; qb6.py; roof.py; roof_closed.py; ranges_check.py; midweek.py; range2026.py     # after the verdicts
     python3 stack_lab/export_model.py REPO             # writes scripts/proj/mix_model.json, then make_fixture.py REPO
 
     # the role
     python3 role_v3/role_build.py                      # one definition of a game, 2013 on
     python3 role_v3/role_dev1.py; role_dev2.py; role_dev3.py              # 2013-2019 only
     python3 role_v3/role_confirm.py                    # 2020-2025; --veto
+    python3 role_v3/finish_lookup.py                   # after the verdicts: which games the finish odds' lookup should read
     python3 role_v3/role_export.py $LAB_DIR/role_w3.json                  # the page's RF3_W; then role_fixture.py REPO STATS_FILE
 
     # the schedule

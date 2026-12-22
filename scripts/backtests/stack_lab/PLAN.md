@@ -97,8 +97,9 @@ the position's running miss -0.031, all three -0.034. Too small to spend another
 ## What ships, and what was looked at after the verdicts
 - **The consensus is off** (build_proj.CONSENSUS_ON). The owner set that feed as comparison only on Dec 18, so E+ runs with every rank missing until he says otherwise.
 - **That state is a third look (k = 3), taken after the confirmation** (nocons.py, ss_nocons.py): the same frozen model, ranks blank. 2022-2025: -0.136
-  [-0.194, -0.076], 4 of 4; 2026: -0.162 [-0.320, -0.012]. Against Sleeper: -0.499 [-0.628, -0.376] and -0.398 [-0.637, -0.158]. Start/sit against Sleeper
-  57.3% to 56.5% over 2022-2026 (+0.81 points [+0.32, +1.31], 4 of 5 seasons). A model trained without ranks at all does the same (-0.125), so one model file
+  [-0.194, -0.076], 4 of 4; 2026: -0.162 [-0.321, -0.004] (100,000 draws, range2026.py; 3,000-draw printouts gave its top end as -0.012 and -0.000). Against Sleeper: -0.499 [-0.628, -0.376] and -0.398 [-0.637, -0.158]. Start/sit against Sleeper
+  57.3% to 56.5% over 2022-2026 (+0.81 points [+0.32, +1.31], 4 of 5 seasons); against today's page, 57.3% to 57.0% (+0.33 [+0.01, +0.64], 5 of 5; 2022-2025 alone
+  +0.30 [-0.04, +0.67]). A model trained without ranks at all does the same (-0.125), so one model file
   serves both.
 - **6-point leagues** (qb6.py): the mix's points scaled by Sleeper's 6-point number over its 4-point one. NUMBERS N164.
 - **Retractable roofs** (roof.py): a builder bug found on the way, fixed for the live build. These scores used the roof as posted after the game, for the old number and
@@ -126,3 +127,12 @@ more than 0.05 before kickoff, 0.61 points on average, 7% by 2 or more; ours mov
 
 **What follows from it, decided now:** if the mix's squared error on the 2022-2025 early-week numbers is below the fixed blend's in at least 3 of 4 seasons with a 95% range below 0, nothing changes. If not, the builder
 writes `m` only on runs within a day of kickoff, and earlier in the week the page shows the fixed blend. 2026 can't overrule that either way.
+
+**Result (run once, Dec 22, after the lines above were committed; out/midweek.txt has the plan's hash and both times).** It holds, so nothing changes. 2022-2025 on early-week numbers: -0.132 [-0.190, -0.072]
+against the fixed blend, 4 of 4 seasons (final numbers: -0.134 [-0.195, -0.074]). The real first runs of 2026 Weeks 13-15, 949 player-games: -0.405 [-0.725, -0.094]; the last runs of the same games
+-0.342 [-0.654, -0.041]. The moves are borrowed from three weeks of one season, so this says the correction isn't fragile to moves of that size, not how early-week numbers did in 2022.
+
+## Amendment 3 (Dec 22, same review): two faults in the build, not in the model
+- **A played team lost its mix.** The builder's carry-over step kept a played team's own number and range but not `m`, so from the next run on its players went back to the fixed blend. Fixed
+  (`carry_over`), with unit tests, a page test and a replay of a Saturday run (Thursday's and Friday's games marked final).
+- **A missing input was filled with its usual value without a word.** Now the run names it and uses the fixed blend (`mix.check_inputs`). All of them are there today.

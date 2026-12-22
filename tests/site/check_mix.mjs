@@ -6,7 +6,9 @@
 //   3. late news: Sleeper's number moves after the build and Proj moves by the same amount (the old mix moved by its Sleeper share only);
 //   4. Out / Doubtful still 0; a player with no m, and a file with no m at all, use the old fixed mix;
 //   5. the note over the table is true in every state: mix without the consensus, with it, with it but no ranks yet, and no mix;
-//   6. it draws at 1280 and 390 with no page error and no sideways scroll, and How it works says what the page does.
+//   6. Saturday's file, after a Thursday game: the played team's players keep the number they had, also when that run made no mix of its own, and the
+//      note and the two-player comparison say which number it is (an outside review, Dec 22: the builder used to drop their m);
+//   7. it draws at 1280 and 390 with no page error and no sideways scroll, and How it works says what the page does.
 // Failure injection: the old formula on the same players must fail 1 and 3.
 // Usage: node tests/site/check_mix.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8793).
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -102,6 +104,21 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   const note = async d => { await set(page, d); await ev(page, `(() => { switchTab('stats'); STV.sub = 'proj'; PROJ.err = ''; renderStats(); return 1; })()`); await page.waitForTimeout(500);
     return page.evaluate(() => { const e = [...document.querySelectorAll('div')].filter(x => /Week \d+ projections/.test(x.textContent) && x.children.length < 12).pop(); return e ? e.textContent.replace(/\s+/g, ' ') : ''; }); };
   const a = await note(doc()), b = await note(doc({ mix: { consensus: true, ranked: 300 } })), c = await note(doc({ mix: { consensus: true, ranked: 0 } })), e = await note(noM);
+  // Saturday: KC has played (carried p and m), DEN hasn't; then the same with no new mix in the run
+  const two = { ...SLP, 9002: { ...P('WR', { ...WR, pts_ppr: 17 }), team: 'KC' }, 9004: { ...P('WR', { ...WR, pts_ppr: 17 }), team: 'DEN' } };
+  await set(page, doc({ m: { 9002: -1.2, 9004: 0.6 } }), two); const before = [(await proj(page, 9002)).v, (await proj(page, 9004)).v];
+  await set(page, doc({ teams: ['DEN'], carried: 1, m: { 9002: -1.2, 9004: 0.9 } }), two); const sat = [(await proj(page, 9002)).v, (await proj(page, 9004)).v];
+  ok('Saturday: the played team keeps its number, the other takes the new one', sat[0] === before[0] && near(sat[1], 17.9), `${before} -> ${sat}`);
+  const part = doc({ teams: ['DEN'], carried: 1, m: { 9002: -1.2 } }); delete part.mix; await set(page, part, two); const p2 = [(await proj(page, 9002)).v, (await proj(page, 9004)).v];
+  ok('a run with no mix: the played team still keeps its number, the rest use the fixed mix', p2[0] === before[0] && near(p2[1], 17 + 0.3 * (12 - 17)), JSON.stringify(p2));
+  const cmp = async (x, y) => { await ev(page, `(() => { PROJ.cmp = ['${x}', '${y}']; return 1; })()`); return (await ev(page, 'projCmpHtml()')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '); };
+  const far = { ...two, 9001: { ...P('QB', { ...QB, pts_ppr: 18 }), team: 'DEN' } }, f = await note(part);
+  await page.evaluate(([d, sl]) => { window.__d = d; window.__sl = sl; window.__ev('PROJ.doc = window.__d; PROJ.sl = window.__sl; 1'); }, [part, far]);
+  const mixedFlags = await ev(page, `[projOf('9002').mixed, projOf('9004').mixed]`), c1 = await cmp(9002, 9001);
+  ok('each number says what it is', mixedFlags[0] === true && mixedFlags[1] === false, JSON.stringify(mixedFlags));
+  ok('comparison: a played player against one on the fixed mix quotes the fixed shares, not the mix', !/Proj weighs both/.test(c1), c1.slice(0, 300));
+  ok('note: a run with no mix after a game has started', /moved toward ours/.test(f) && /this run made no new mix\. Players whose games have started keep the number they had/.test(f) && !/weighed by a model/.test(f), f.slice(0, 600));
+  ok('note: no line about started games in the other states', ![a, b, c, e].some(x => /keep the number they had/.test(x)));
   ok('note: the mix, consensus off', /mixes Sleeper's projection and ours/.test(a) && /57\.3%/.test(a) && !/consensus/i.test(a), a.slice(0, 400));
   ok('note: consensus on, ranks in', /plus the expert consensus rankings, weighed/.test(b) && /57\.5%/.test(b), b.slice(0, 400));
   ok('note: consensus on, no ranks yet this week', /once this week's are out/.test(c), c.slice(0, 400));

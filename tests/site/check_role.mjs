@@ -3,7 +3,7 @@
 //   1. the forecast (≈ PPG) and the 0-100 score equal the lab's fitted model on 60 player-weeks (fixtures/role_v3.json, scikit-learn's own answers);
 //   2. the score reads this season only: last season, NFL year and draft pick move the forecast, never the score;
 //   3. a player with no "rf" (past seasons, or a file built before) keeps v2, to the digit;
-//   4. the rest-of-season finish odds are read at the v2 forecast on games with a touch, as their table was built, not at the number shown;
+//   4. the rest-of-season finish odds are read at the v2 forecast on every game, as before v3 (role_v3/finish_lookup.py), not at the number shown;
 //   5. a game row shows both as they stood after that game (later games never leak in);
 //   6. Stats -> Players, the Usage Chart's role view and a player card draw at 1280 and 390 with no page error, on a stats file with "rf" and on one without.
 // Usage: node tests/site/check_role.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, TW_CSS, PORT (default 8794).
@@ -64,9 +64,9 @@ const asRow = g => ({ w: g.w, snpp: g.snpp, rsh: g.rsh, tsh: g.tsh, aysh: g.aysh
   const { page, errs } = await open(1280);
   // ---------------------------------------------------------------- 1-5: the functions
   const R = await page.evaluate(fx => { window.__fx = fx; return window.__ev(`window.__fx.map(x => { const us = usageScore(x.pos, x.h, x.h, x.rf), other = usageScore(x.pos, x.h, x.h, [x.rf[0] == null ? 12 : null, x.rf[1] <= 3 ? 9 : 1, x.rf[2] > 60 ? 3 : 262]);
-    const v2 = usageScore(x.pos, x.h, x.h), B = UTIL_W2[x.pos], q = x.h.filter(r => r.tgt > 0 || r.cy !== 0);
+    const v2 = usageScore(x.pos, x.h, x.h), B = UTIL_W2[x.pos];
     return { v: us.v, proj: us.proj, role: us.score * RF3_W[x.pos].top / 100, score: us.score, comp: us.comp, v2: v2.proj, v2v: v2.v, v2raw: Math.max(0, B.c + B.a * usagePred1(x.pos, x.h.slice(-4)) + B.b * usagePred1(x.pos, x.h)),
-      want: q.length ? Math.max(0, B.c + B.a * usagePred1(x.pos, q.slice(-4)) + B.b * usagePred1(x.pos, q)) : null, oScore: other.score, oProj: other.proj }; })`); },
+      oScore: other.score, oProj: other.proj }; })`); },
     FX.map(x => ({ ...x, h: x.h.map(asRow) })));
   const gap = k => Math.max(...R.map((r, i) => Math.abs(r[k] - FX[i][k])));
   ok(`forecast equals the lab's model on ${FX.length} player-weeks`, gap('proj') < 0.005, `largest gap ${gap('proj')}`);
@@ -75,8 +75,8 @@ const asRow = g => ({ w: g.w, snpp: g.snpp, rsh: g.rsh, tsh: g.tsh, aysh: g.aysh
   ok('last season, year and pick never move the score', R.every(r => Math.abs(r.oScore - r.score) < 1e-9));
   ok('and do move the forecast', R.filter(r => Math.abs(r.oProj - r.proj) > 0.2).length > 40, R.filter(r => Math.abs(r.oProj - r.proj) > 0.2).length);
   ok('no "rf": v2, to the digit', R.every(r => r.v2v === 2 && Math.abs(r.v2 - r.v2raw) < 1e-9));
-  ok('finish odds are read at v2 on games with a touch', R.every(r => (r.comp == null && r.want == null) || Math.abs(r.comp - r.want) < 1e-9));
-  ok('which differs from v2 on every game for someone here (so the filter was tested)', R.some(r => r.comp != null && Math.abs(r.comp - r.v2raw) > 0.3));
+  ok('finish odds are read at v2 on every game, the live page\'s number', R.every(r => Math.abs(r.comp - r.v2raw) < 1e-9));
+  ok('which is not the number shown (so the lookup was tested)', R.filter(r => Math.abs(r.comp - r.proj) > 0.3).length > 40, R.filter(r => Math.abs(r.comp - r.proj) > 0.3).length);
   // 5. a game row = the forecast after that game
   await statsReady(page);
   const g = await ev(page, `(() => { const F = STATS.files[STATS.index.current]; const pl = F.players.filter(p => p.pos === 'WR' && p.rf && p.rows.length >= 8)[3], mid = pl.rows[4];
