@@ -24,6 +24,7 @@
   </script>
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
+<script src="./beta-classes.js"></script>
   <style>
     body { font-family: 'Montserrat', system-ui, -apple-system, sans-serif; }
     button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
@@ -67,7 +68,7 @@
       .bt-list tr.bt-row > td { display: block; padding: 0; text-align: left; }
       .bt-list tr.bt-row > td:is([data-c="pos"], [data-c="none"]), .bt-list:not([data-past]) tr.bt-row > td[data-c="res"] { display: none; }
       .bt-list td[data-c="name"] { grid-area: name; } .bt-list td[data-c="tier"] { grid-area: tier; } .bt-list td[data-c="odds"] { grid-area: odds; }
-      .bt-list td[data-c="b2"] { grid-area: b2; } .bt-list tr.bt-row > td[data-c="pick"] { grid-area: pick; text-align: right; } .bt-list td[data-c="res"] { grid-area: res; }
+      .bt-list td[data-c="b2"] { grid-area: b2; } .bt-list tr.bt-row > td[data-c="pick"] { grid-area: pick; text-align: right; } .bt-list td[data-c="res"] { grid-area: res; } .bt-list tr.bt-row > td[data-c="res"]:empty { display: none; }   /* the board's prospects among past ones have no result */
       .bt-list td[data-c="b2"]::before { content: 'Proj best 2 '; font-size: 11px; color: #64748b; } .bt-list[data-one] td[data-c="b2"]::before { content: 'Proj best season '; }
       .dark .bt-list td[data-c="b2"]::before { color: #94a3b8; }
       .bt-list .pr-esbwrap { width: 100%; }
@@ -615,7 +616,7 @@
     // Loaded the first time the tab opens; it keeps its own state and touches nothing the live board uses. Odds are rounded
     // down and tiers come from the file (cut on unrounded odds), as on the board. The file leaves out the 2024 class, which
     // January still has to grade. Every number shown comes from the file; BTP holds only each position's words.
-    const BT = { d: null, v: null, state: '', pos: 'WR', cls: '', tier: '', q: '', k: 'h', dir: -1, open: new Set(), all: false, max: 12 };
+    const CL = window.betaClasses, BT = { d: null, v: null, state: '', pos: 'WR', cls: null, tier: '', q: '', k: 'h', dir: -1, open: new Set(), n: 12, max: 12 };   // cls: which classes (beta-classes.js); n: how many rows are drawn
     const BT_SAME = 'Retrained on B2S, it puts prospects in about the same order as the live odds do, and as draft slot alone does.';
     const BT_B2S = { two: 'Best 2 seasons avg, Years 1–3', proj: 'Proj best 2', first: 'B2S comes first and sets the tiers.', cuts: 'The cuts are half the live model’s, because two seasons at a mark by Year 3 is harder than one season at any point.',
       odds: h => `averaging ${h}+ PPR points a game over his best two seasons in Years 1–3 (7+ games, weeks 1–17; a shorter season counts as 0)` };
@@ -640,16 +641,16 @@
       BT.state = 'loading'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">Loading the beta odds…</p>';
       fetch('./data/prospects-beta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
         for (const v of Object.values(d.pos)) v.list = v.rows.map(x => Object.fromEntries(v.fields.map((f, i) => [f, x[i]])));
-        BT.d = d; BT.cls = String(d.season); BT.state = 'ok'; betaPos(host, BT.pos);
-      }).catch(e => { BT.state = 'failed'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">The beta odds didn’t load. Open the tab again to retry.</p>'; console.warn('Prospects 2.0 Beta: data file', e); });
+        { const L = Object.values(d.pos).flatMap(v => v.list), ys = q => [...new Set(L.filter(q).map(r => r.yr))].sort((a, b) => b - a); BT.cls = CL.make(d.season, d.held, ys(() => true), ys(r => r.b2s != null)); }
+        BT.d = d; BT.state = 'ok'; betaPos(host, BT.pos);
+      }).catch(e => { BT.state = 'failed'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">The beta odds didn’t load. ' + (CL ? 'Open the tab again' : 'Reload the page') + ' to retry.</p>'; console.warn('Prospects 2.0 Beta: data file', e); });
     }
-    function betaPos(host, pos, focus) {   // the class and the search stay when the position changes; the tier filter, the sort and open rows don't
-      BT.pos = pos; BT.v = BT.d.pos[pos]; BT.tier = ''; BT.k = 'h'; BT.dir = -1; BT.all = false; BT.open.clear(); betaFrame(host); betaRows(); if (focus) host.querySelector(`[data-btp="${pos}"]`).focus();
+    function betaPos(host, pos, focus) {   // the classes, the tier (where the position has it) and the search stay when the position changes; the sort and open rows don't
+      BT.pos = pos; BT.v = BT.d.pos[pos]; if (!BT.v.tiers.some(t => t.name === BT.tier)) BT.tier = ''; BT.k = 'h'; BT.dir = -1; BT.n = BT.max; BT.open.clear(); betaFrame(host); betaRows(); if (focus) host.querySelector(`[data-btp="${pos}"]`).focus();
     }
     const btCard = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4';
     function betaFrame(host) {
       const d = BT.d, v = BT.v, w = BTP[BT.pos], ctl = 'px-3 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700', g = v.grade;
-      const years = [...new Set([...v.list.map(r => r.yr), ...d.held])].sort((a, b) => b - a);
       const th = (k, l, cls = 'text-left') => `<th class="${cls} py-2 px-2 whitespace-nowrap"><button type="button" data-btk="${k}" class="font-bold hover:text-sky-600 cursor-pointer" aria-pressed="${BT.k === k}">${l}</button></th>`;
       host.innerHTML = `<div class="${btCard} mb-4 text-sm leading-relaxed">
           <h2 class="font-bold">Prospects 2.0 <span class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Beta</span></h2>
@@ -658,8 +659,9 @@
         <div class="${btCard} mb-4 space-y-3">
           <div class="bt-pos grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold" role="group" aria-label="Beta position">${['QB', 'RB', 'WR', 'TE'].filter(p => d.pos[p]).map(p => `<button type="button" data-btp="${p}" aria-pressed="${p === BT.pos}" class="bt-btn ${p === BT.pos ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${p}</button>`).join('')}</div>
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-            <select id="btCls" aria-label="Draft class" class="${ctl} min-w-0 font-semibold">${years.map(y => d.held.includes(y) ? `<option value="${y}" disabled>${y} class (closed)</option>` : `<option value="${y}"${String(y) === BT.cls ? ' selected' : ''}>${y} class</option>`).join('')}</select>
-            <select id="btTier" aria-label="Model tier" class="${ctl} min-w-0"><option value="">All tiers</option>${v.tiers.map(t => `<option>${esc(t.name)}</option>`).join('')}</select>
+            ${CL.menu(BT.cls, 'btCls', `${ctl} min-w-0 font-semibold`)}
+            <select id="btTier" aria-label="Model tier" class="${ctl} min-w-0"><option value="">All tiers</option>${v.tiers.map(t => `<option${t.name === BT.tier ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select>
+            <div id="btPick" class="col-span-2 sm:w-full sm:order-last" hidden></div>
             <select id="btSort" aria-label="Sort by" class="${ctl} min-w-0 lg:hidden">${[['h', 'Best odds'], ['pb', w.proj], ['pk', 'Draft pick'], ['b2s', 'Result']].map(([k, l]) => `<option value="${k}">Sort: ${l}</option>`).join('')}</select>
             <input id="btQ" type="search" value="${esc(BT.q)}" placeholder="Search ${w.many}…" aria-label="Search ${w.many}" class="${ctl} col-span-2 order-last sm:order-none w-full sm:w-auto sm:flex-1">
             <span id="btCount" class="text-xs text-slate-500 dark:text-slate-400"></span>
@@ -692,16 +694,20 @@
           </tbody></table>
         </div>`;
       host.querySelectorAll('[data-btp]').forEach(b => b.addEventListener('click', () => { if (b.dataset.btp !== BT.pos) betaPos(host, b.dataset.btp, true); }));
-      host.querySelector('#btCls').addEventListener('change', e => { BT.cls = e.target.value; BT.q = ''; host.querySelector('#btQ').value = ''; BT.all = false; betaRows(); });
+      const again = () => { BT.q = ''; host.querySelector('#btQ').value = ''; BT.n = BT.max; betaPicks(host); betaRows(); };   // another set of classes: a search looks through all of them, so it's cleared
+      host.querySelector('#btCls').addEventListener('change', e => { CL.set(BT.cls, e.target.value); again(); });
+      host.querySelector('#btPick').addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (!b) return; CL.pick(BT.cls, b.dataset.cp); again(); host.querySelector(`#btPick [data-cp="${b.dataset.cp}"]`).focus(); });
+      betaPicks(host);
       host.querySelector('#btTier').addEventListener('change', e => { BT.tier = e.target.value; betaRows(); });
       host.querySelector('#btSort').addEventListener('change', e => { BT.k = e.target.value; BT.dir = BT.k === 'pk' ? 1 : -1; betaRows(); });
       host.querySelector('#btQ').addEventListener('input', e => { BT.q = e.target.value; betaRows(); });
-      host.querySelector('#btMore').addEventListener('click', () => { BT.all = !BT.all; betaRows(); });
+      host.querySelector('#btMore').addEventListener('click', () => { BT.n = CL.next(Math.min(BT.n, BT.total), BT.total, BT.max); betaRows(); });
       host.querySelectorAll('[data-btk]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.btk; BT.dir = BT.k === k ? -BT.dir : k === 'pk' ? 1 : -1; BT.k = k; betaRows(); }));
       host.querySelector('#btRows').addEventListener('click', e => { const b = e.target.closest('[data-bt]'); if (!b) return; BT.open.has(b.dataset.bt) ? BT.open.delete(b.dataset.bt) : BT.open.add(b.dataset.bt); betaRows(b.dataset.bt); });
     }
     const down1 = v => (Math.floor(v * 10 + 1e-6) / 10).toFixed(1);   // points rounded down like the odds: 13.98 is a 13.9, not a 14.0 "Starter"
     const btPct = (k, n) => { const p = 100 * k / n, r = Math.round(p); return `${p > 0 && r === 0 ? 1 : p < 100 && r === 100 ? 99 : r}%`; };   // never 0% when someone did it
+    function betaPicks(host) { const p = host.querySelector('#btPick'); p.innerHTML = CL.buttons(BT.cls, 'bt-btn'); p.hidden = !p.innerHTML; host.querySelector('#btCls [value="pick"]').textContent = CL.label(BT.cls); }
     function betaTier(m) {
       const v = BT.v, t = v.tiers.find(x => x.name === m.tier), iH = v.marks.indexOf(v.head), iS = v.marks.indexOf(v.second), h = 100 * m.b2s[iH] / m.n, s2 = 100 * (m.b2s[iS] - m.b2s[iH]) / m.n;
       const cells = (key, label) => `<td class="bt-lab text-slate-500 dark:text-slate-400">${label}</td>` + m[key].map((k, i) => `<td data-m="${v.marks[i]}+" class="${key === 'any' && !i ? 'bt-gap' : ''} ${key === 'b2s' && i === iH ? 'font-extrabold' : ''}" style="background:${heat(k / m.n)};color:#111827" title="${k} of ${m.n}">${btPct(k, m.n)}</td>`).join('');
@@ -710,21 +716,21 @@
         ${cells('b2s', BTP[BT.pos].two)}${cells('any', 'A season at each mark, any year')}</tr>`;
     }
     function betaRow(r) {
-      const v = BT.v, w = BTP[BT.pos], past = r.yr < BT.d.season, id = `${r.yr}-${r.pk}`, open = BT.open.has(id), lvl = r.b2s == null ? -1 : r.b2s >= v.head ? 2 : r.b2s >= v.second ? 1 : 0;
+      const v = BT.v, w = BTP[BT.pos], past = r.yr < BT.d.season, mixed = BT.q || BT.cls.mode !== 'one', id = `${r.yr}-${r.pk}`, open = BT.open.has(id), lvl = r.b2s == null ? -1 : r.b2s >= v.head ? 2 : r.b2s >= v.second ? 1 : 0;
       const any = `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Any year ${v.head}+ <strong class="tabular-nums text-slate-700 dark:text-slate-300">${Math.floor(r.any)}%</strong></div>`;
       const bar = `<td class="py-2 px-2" data-c="odds">${oddsBar({ hit: r.h, second: r.s }, v)}${any}</td>`, none = `<td class="py-2 px-2 text-[11px] text-slate-500 dark:text-slate-400" data-c="none">${past ? `Not saved for ${r.yr}` : 'Locks at the draft'}</td>`;
       const res = !past ? '' : lvl < 0 ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${RES_CLS.wait}">In progress</span>`
         : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${[RES_CLS.bust, RES_CLS.st, RES_CLS.hit][lvl]}">${['Bust', `Starter (${v.second}+)`, `Hit (${v.head}+)`][lvl]} · ${down1(r.b2s)} PPG</span><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${r.bs ? `Best season ${down1(r.bs)} in ${r.bsy}` : 'No 8-game season'}</div>`;
       const fact = ([l, x]) => `<div><dt class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">${l}</dt><dd class="font-bold tabular-nums">${x}</dd></div>`, pc = x => `${Math.floor(x)}%`;
       const facts = [[`Draft slot alone, ${v.head}+`, pc(r.slot)], ...(w.now ? [[w.now, r.now == null ? 'No odds' : `${pc(r.now)} · ${esc(r.nt)}`]] : []), [`Starter, ${v.second}+`, pc(Math.max(r.s, r.h))], [`Top tier, ${v.top}+`, pc(r.t)], ...w.facts(r, past)];
-      return `<tr class="bt-row" data-id="${id}"><td class="py-2 pr-2" data-c="name"><button type="button" data-bt="${id}" aria-expanded="${open}" class="bt-name text-left cursor-pointer font-semibold"><span class="text-slate-500 dark:text-slate-400 mr-1">${open ? '▾' : '▸'}</span>${esc(r.n)}<span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">${esc(r.sc)}${past ? ` · ${r.yr} class` : ''}</span></button></td>
+      return `<tr class="bt-row" data-id="${id}"><td class="py-2 pr-2" data-c="name"><button type="button" data-bt="${id}" aria-expanded="${open}" class="bt-name text-left cursor-pointer font-semibold"><span class="text-slate-500 dark:text-slate-400 mr-1">${open ? '▾' : '▸'}</span>${esc(r.n)}<span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">${esc(r.sc)}${past || mixed ? ` · ${r.yr} class` : ''}</span></button></td>
         <td class="py-2 px-2" data-c="pos">${posTag(BT.pos)}</td><td class="py-2 px-2 whitespace-nowrap" data-c="tier">${tierPill(r.tier)}</td>${past ? none + bar : bar + none}
         <td class="py-2 px-2 text-right whitespace-nowrap" data-c="b2"><span class="tabular-nums font-semibold">${r.pb.toFixed(1)}</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">PPG</span></td>
         <td class="py-2 px-2 text-right" data-c="pick"><div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${past ? `Rd ${r.rd} · ${r.yr}` : 'projected'}</div></td>
         <td class="py-2 px-2" data-c="res">${res}</td></tr>${open ? `<tr class="bt-more bg-slate-50 dark:bg-slate-800/40"><td colspan="8" class="px-3 py-3"><dl class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))">${facts.map(fact).join('')}</dl></td></tr>` : ''}`;
     }
     function betaRows(focus) {
-      const d = BT.d, w = BTP[BT.pos], q = nn(BT.q), base = BT.v.list.filter(r => (q ? nn(r.n).includes(q) : String(r.yr) === BT.cls));
+      const d = BT.d, w = BTP[BT.pos], q = nn(BT.q), base = BT.v.list.filter(r => (q ? nn(r.n).includes(q) : CL.has(BT.cls, r.yr)));
       if (BT.k === 'b2s' && !base.some(r => r.b2s != null)) { BT.k = 'h'; BT.dir = -1; }   // nobody in view has a result yet
       const rows = base.filter(r => !BT.tier || r.tier === BT.tier)
         .sort((a, b) => (a[BT.k] == null) - (b[BT.k] == null) || BT.dir * ((a[BT.k] ?? 0) - (b[BT.k] ?? 0)) || b.h - a.h || a.pk - b.pk);
@@ -732,11 +738,11 @@
       srt.value = BT.k; srt.querySelector('[value="b2s"]').disabled = !base.some(r => r.b2s != null);
       list.toggleAttribute('data-past', past); list.querySelectorAll('thead th')[7].hidden = !past;
       const other = q ? Object.keys(BTP).filter(p => p !== BT.pos && d.pos[p] && d.pos[p].list.some(r => nn(r.n).includes(q))) : [];   // he's on another position's list
-      document.getElementById('btRows').innerHTML = rows.length ? rows.slice(0, BT.all ? rows.length : BT.max).map(betaRow).join('') : `<tr><td colspan="8" class="py-4 text-slate-500 dark:text-slate-400">No ${w.one} matches${other.length && !BT.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}. The ${d.held.join(', ')} class is closed until after this season.</td></tr>`;
+      BT.total = rows.length; document.getElementById('btRows').innerHTML = rows.length ? rows.slice(0, BT.n).map(betaRow).join('') : `<tr><td colspan="8" class="py-4 text-slate-500 dark:text-slate-400">${!q && !base.length ? 'Pick a class above to see its prospects.' : `No ${w.one} matches${other.length && !BT.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}. The ${d.held.join(', ')} class is closed until after this season.`}</td></tr>`;
       if (!past) document.querySelectorAll('#btRows td[data-c="res"]').forEach(c => { c.hidden = true; });
       document.querySelectorAll('#beta [data-btk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.btk === BT.k));
-      document.getElementById('btCount').textContent = q ? `${rows.length} found` : `${rows.length} of ${base.length} ${+BT.cls === d.season ? `on the ${BT.cls} board` : `drafted ${w.many} in ${BT.cls}`}`;
-      more.hidden = rows.length <= BT.max; more.textContent = BT.all ? 'Show fewer' : `Show all ${rows.length}`;
+      document.getElementById('btCount').textContent = q ? `${rows.length} found` : BT.cls.mode === 'one' ? `${rows.length} of ${base.length} ${BT.cls.one === d.season ? `on the ${BT.cls.one} board` : `drafted ${w.many} in ${BT.cls.one}`}` : base.length ? `${rows.length} of ${base.length} ${w.many}, ${CL.say(BT.cls)}` : 'No class picked';
+      more.hidden = rows.length <= BT.max; more.textContent = CL.more(Math.min(BT.n, rows.length), rows.length);
       if (focus) document.querySelector(`#btRows [data-bt="${focus}"]`)?.focus();
     }
     { let w = window.innerWidth; window.addEventListener('resize', () => { const was = w < 640; w = window.innerWidth; if (NLON() && (w < 640) !== was && !st.edit) render(); }); }

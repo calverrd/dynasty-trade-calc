@@ -46,6 +46,8 @@ tested once in a local lab and rejected (NOTES.md, lab 48); it stayed out of the
 | `draft-board.html` | Draft Board (the hub's Draft Board tab) |
 | `prospects.html` | 2027 Prospects (prospect-model odds) |
 | `rookie-wr-tracker.html`, `rookie-rb-tracker.html`, `rookie-te-tracker.html` | Rookie tabs; their data is embedded in the page and rewritten by the Tuesday refresh |
+| `rookies-beta.html` | Rookies 2.0 Beta (the Rookies tab's second view) |
+| `beta-classes.js` | The class menu of the two beta views, Rookies 2.0 Beta and Prospects 2.0 Beta: one class, any set of them, or all |
 | `bucket-explorer.html` | Profile Buckets: the prospect models' tiers, every class's players, and Compare |
 | `ktc.json`, `ktc-history.json`, `fc-history.json`, `depth.json`, `draft_latest.json` | Written daily by `update-ktc.yml`: KTC values and history, FantasyCalc history, depth charts and injuries, draft picks. Kept at the top level because the pages and workflows read these paths. NOTES.md section 4 says what each holds. |
 | `ppg.json`, `signals.json`, `bf.json` | Written by the Tuesday refresh (`stats-refresh.yml`): veteran PPG, the rookie signals, each RB's backfield share. NOTES.md section 4. |

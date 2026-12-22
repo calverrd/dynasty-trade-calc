@@ -23,6 +23,7 @@
   </script>
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
+<script src="./beta-classes.js"></script>
   <style>
     /* (Dec 22 2026, owner: "put these new rookie models on the website as a nested tab under the current rookies page") The page behind the Rookies tab's second view. It stands alone: nothing else on the site reads it or its file. */
     body { font-family: 'Montserrat', system-ui, -apple-system, sans-serif; }
@@ -49,7 +50,7 @@
       .rk-list tr.rk-row > td { display: block; padding: 0; text-align: left; }
       .rk-list tr.rk-row > td:is([data-c="dd"], [data-c="pick"]), .rk-list:not([data-past]) tr.rk-row > td[data-c="res"] { display: none; }
       .rk-list td[data-c="name"] { grid-area: name; } .rk-list td[data-c="tier"] { grid-area: tier; justify-self: end; } .rk-list td[data-c="odds"] { grid-area: odds; } .rk-list td[data-c="year"] { grid-area: year; } .rk-list tr.rk-row > td[data-c="trend"] { grid-area: trend; justify-self: end; text-align: right; } .rk-when { display: block; }   /* under the number: beside it, it ran into the games line on small phones */
-      .rk-list td[data-c="res"] { grid-area: res; }
+      .rk-list td[data-c="res"] { grid-area: res; } .rk-list tr.rk-row > td[data-c="res"]:empty { display: none; }   /* this season's rookies among past ones have no result */
       .rk-wrap { width: 100%; }
       .rk-list tr.rk-more, .rk-list tr.rk-more > td { display: block; }
       .rk-heat tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 12px 0 6px; }
@@ -69,7 +70,7 @@
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const nn = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
     const EMBED = window.parent !== window, POS = ['QB', 'RB', 'WR', 'TE'], host = document.getElementById('rk'), $ = s => host.querySelector(s);
-    const K = { d: null, v: null, live: null, pos: 'WR', cls: '', tier: '', q: '', k: 'h', dir: -1, open: new Set(), all: false, max: 12 };
+    const CL = window.betaClasses, K = { d: null, v: null, live: null, pos: 'WR', cls: null, tier: '', q: '', k: 'h', dir: -1, open: new Set(), n: 12, max: 12 };      // cls: which classes (beta-classes.js); n: how many rows are drawn
     try { const p = new URLSearchParams(location.search).get('pos') || localStorage.getItem('dtc_rkpos'); if (POS.includes(p)) K.pos = p; } catch (e) { /* no storage */ }
     const HEAT = [[[248, 180, 180], [253, 230, 138]], [[253, 230, 138], [134, 239, 172]]], heat = v => { const t = Math.max(0, Math.min(1, v)) * 2, i = Math.min(1, Math.floor(t)), f = t - i, [a, b] = HEAT[i]; return `rgb(${a.map((c, k) => Math.round(c + (b[k] - c) * f)).join(',')})`; };
     const TIER = { A: 'bg-[#1f9e3a] text-white', B: 'bg-[#9a6500] text-white', C: 'bg-[#e8a85b]/30 text-[#8a4b00] dark:text-[#f2c58a]', D: 'bg-[#d64545]/15 text-[#a32a2a] dark:text-[#ef8f8f]' };      // the Rookies page's tier colors
@@ -86,9 +87,10 @@
         : v.verdict === 'better' ? `Its odds were closer than the live rookie model’s in ${g.better} of ${g.of} past classes, when both aim at ${w.what === 'B2S' ? 'B2S' : 'his best season'}. ${tops} Sorting by rookie points a game finds about the same names; this says how sure to be.`
         : `It has a small lead over the live rookie model that isn’t proven: closer odds in ${g.better} of ${g.of} past classes, on ${g.hits} hits. ${tops}`; };
 
-    function setPos(pos, focus) { K.pos = pos; K.v = K.d.pos[pos]; K.tier = ''; K.k = 'h'; K.dir = -1; K.all = false; K.open.clear(); try { localStorage.setItem('dtc_rkpos', pos); } catch (e) { /* no storage */ } frame(); rows(); if (focus) $(`[data-rkp="${pos}"]`)?.focus(); }
+    function setPos(pos, focus) { K.pos = pos; K.v = K.d.pos[pos]; if (!K.v.tiers.some(t => t.name === K.tier)) K.tier = ''; K.k = 'h'; K.dir = -1; K.n = K.max; K.open.clear();      // the classes, the tier and the search stay
+      try { localStorage.setItem('dtc_rkpos', pos); } catch (e) { /* no storage */ } frame(); rows(); if (focus) $(`[data-rkp="${pos}"]`)?.focus(); }
     function frame() {
-      const d = K.d, v = K.v, w = WORDS[K.pos], g = v.grade, ctl = 'px-3 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700', years = [...new Set([...v.list.map(r => r.yr), ...d.held])].sort((a, b) => b - a);
+      const d = K.d, v = K.v, w = WORDS[K.pos], g = v.grade, ctl = 'px-3 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700';
       const th = (k, l, cls = 'text-left') => `<th class="${cls} py-2 px-2 whitespace-nowrap"><button type="button" data-rks="${k}" class="font-bold uppercase tracking-wider hover:text-sky-600 cursor-pointer" aria-pressed="${K.k === k}">${l}</button></th>`;
       host.innerHTML = `<div class="${card} mb-4 text-sm leading-relaxed">
           <h1 class="font-bold">Rookies 2.0 <span class="ml-1 align-middle text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Beta</span></h1>
@@ -98,8 +100,9 @@
         <div class="${card} mb-4 space-y-3">
           ${EMBED ? '' : `<div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold" role="group" aria-label="Position">${POS.filter(p => d.pos[p]).map(p => `<button type="button" data-rkp="${p}" aria-pressed="${p === K.pos}" class="rk-btn ${p === K.pos ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${p}</button>`).join('')}</div>`}
           <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-            <select id="rkCls" aria-label="Draft class" class="${ctl} min-w-0 font-semibold">${years.map(y => d.held.includes(y) ? `<option value="${y}" disabled>${y} class (closed)</option>` : `<option value="${y}"${String(y) === K.cls ? ' selected' : ''}>${y} class</option>`).join('')}</select>
-            <select id="rkTier" aria-label="Tier" class="${ctl} min-w-0"><option value="">All tiers</option>${v.tiers.map(t => `<option value="${esc(t.name)}">Tier ${esc(t.name)}</option>`).join('')}</select>
+            ${CL.menu(K.cls, 'rkCls', `${ctl} min-w-0 font-semibold`)}
+            <select id="rkTier" aria-label="Tier" class="${ctl} min-w-0"><option value="">All tiers</option>${v.tiers.map(t => `<option value="${esc(t.name)}"${t.name === K.tier ? ' selected' : ''}>Tier ${esc(t.name)}</option>`).join('')}</select>
+            <div id="rkPick" class="col-span-2 sm:w-full sm:order-last" hidden></div>
             <select id="rkSort" aria-label="Sort by" class="${ctl} min-w-0 lg:hidden">${[['h', 'Best odds'], ['c', 'Career odds'], ['pg', 'Rookie points'], ['pk', 'Draft pick'], ['b', 'Result']].map(([k, l]) => `<option value="${k}">Sort: ${l}</option>`).join('')}</select>
             <input id="rkQ" type="search" value="${esc(K.q)}" placeholder="Search ${w.many}…" aria-label="Search ${w.many}" class="${ctl} col-span-2 order-last sm:order-none w-full sm:w-auto sm:flex-1">
             <span id="rkCount" class="text-xs ${soft}"></span>
@@ -124,17 +127,21 @@
           <table id="rkAuc" class="mt-2 text-xs sm:text-sm"><tbody>${[['new', 'New model'], ['live', `Live rookie model, refit to ${w.what === 'B2S' ? 'B2S' : 'this target'}${g.done ? `, ${v.head}+ rookie years marked done` : ''}`], ['ppg', 'Rookie points a game'], ['draft', 'Draft-day odds']].map(([k, l]) => `<tr class="${k === v.shows ? 'font-bold' : ''}"><td class="py-1">${l}${k === v.shows ? ' (shown here)' : ''}</td><td class="py-1 pl-6 text-right tabular-nums">${g.auc[k].toFixed(3)}</td></tr>`).join('')}</tbody></table>
         </div>`;
       host.querySelectorAll('[data-rkp]').forEach(b => b.addEventListener('click', () => { if (b.dataset.rkp !== K.pos) setPos(b.dataset.rkp, true); }));
-      $('#rkCls').addEventListener('change', e => { K.cls = e.target.value; K.q = ''; $('#rkQ').value = ''; K.all = false; rows(); });
+      const again = () => { K.q = ''; $('#rkQ').value = ''; K.n = K.max; picks(); rows(); };      // another set of classes: a search looks through all of them, so it's cleared
+      $('#rkCls').addEventListener('change', e => { CL.set(K.cls, e.target.value); again(); });
+      $('#rkPick').addEventListener('click', e => { const b = e.target.closest('[data-cp]'); if (!b) return; CL.pick(K.cls, b.dataset.cp); again(); $(`#rkPick [data-cp="${b.dataset.cp}"]`).focus(); });
+      picks();
       $('#rkTier').addEventListener('change', e => { K.tier = e.target.value; rows(); });
       $('#rkSort').addEventListener('change', e => { K.k = e.target.value; K.dir = K.k === 'pk' ? 1 : -1; rows(); });
       $('#rkQ').addEventListener('input', e => { K.q = e.target.value; rows(); });
-      $('#rkMore').addEventListener('click', () => { K.all = !K.all; rows(); });
+      $('#rkMore').addEventListener('click', () => { K.n = CL.next(Math.min(K.n, K.total), K.total, K.max); rows(); });
       host.querySelectorAll('[data-rks]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.rks; K.dir = K.k === k ? -K.dir : k === 'pk' ? 1 : -1; K.k = k; rows(); }));
       $('#rkRows').addEventListener('click', e => {
         const c = e.target.closest('[data-rkcard]'); if (c) { const r = K.v.list.find(x => idOf(x) === c.dataset.rkcard); try { window.parent.postMessage({ type: 'dtc-open-player', name: r.n, pos: K.pos, yr: r.yr }, location.origin); } catch (err) { /* not in the hub */ } return; }
         const b = e.target.closest('[data-rk]'); if (!b) return; K.open.has(b.dataset.rk) ? K.open.delete(b.dataset.rk) : K.open.add(b.dataset.rk); rows(b.dataset.rk); });
     }
     const idOf = r => `${r.yr}-${r.pk}`;
+    function picks() { const p = $('#rkPick'); p.innerHTML = CL.buttons(K.cls, 'rk-btn'); p.hidden = !p.innerHTML; $('#rkCls [value="pick"]').textContent = CL.label(K.cls); }
     function tierRow(m) {
       const v = K.v, t = v.tiers.find(x => x.name === m.tier), iH = v.marks.indexOf(v.head), iS = v.marks.indexOf(v.second), n = m.n || 1, h = 100 * m.hit[iH] / n, s2 = 100 * (m.hit[iS] - m.hit[iH]) / n;
       const cells = (key, label) => `<td class="rk-lab ${soft}">${label}</td>` + m[key].map((k, i) => `<td data-m="${v.marks[i]}+" class="${key === 'any' && !i ? 'rk-gap' : ''} ${key === 'hit' && i === iH ? 'font-extrabold' : ''}" style="background:${heat(k / n)};color:#111827" title="${k} of ${m.n}">${m.n ? share(k, m.n) : '–'}</td>`).join('');
@@ -172,21 +179,21 @@
         <td class="py-2 px-2 whitespace-nowrap" data-c="trend">${spark(r)} ${move(r)}</td><td class="py-2 px-2 text-right tabular-nums" data-c="dd">${od(r.dd)}</td><td class="py-2 px-2 text-right" data-c="pick"><div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] ${soft}">Rd ${r.rd}</div></td><td class="py-2 px-2" data-c="res">${res}</td></tr>${open ? `<tr class="rk-more bg-slate-50 dark:bg-slate-800/40"><td colspan="8" class="px-3 py-3"><dl class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))">${facts.map(([l, x]) => `<div><dt class="text-[11px] ${soft} leading-tight">${l}</dt><dd class="font-bold tabular-nums">${x}</dd></div>`).join('')}</dl>${r.h == null ? '' : chart(r)}${EMBED ? `<button type="button" data-rkcard="${id}" class="rk-btn mt-3 px-4 border border-slate-300 dark:border-slate-700 text-xs font-bold text-blue-600 dark:text-blue-400">Open his player card</button>` : ''}</td></tr>` : ''}`;
     }
     function rows(focus) {
-      const d = K.d, w = WORDS[K.pos], q = nn(K.q), base = K.v.list.filter(r => (q ? nn(r.n).includes(q) : String(r.yr) === K.cls)); if (K.k === 'b' && !base.some(r => r.b != null)) { K.k = 'h'; K.dir = -1; }      // nobody in view has a result yet
+      const d = K.d, w = WORDS[K.pos], q = nn(K.q), base = K.v.list.filter(r => (q ? nn(r.n).includes(q) : CL.has(K.cls, r.yr))); if (K.k === 'b' && !base.some(r => r.b != null)) { K.k = 'h'; K.dir = -1; }      // nobody in view has a result yet
       const L = base.filter(r => !K.tier || r.tier === K.tier).sort((a, b) => (a[K.k] == null) - (b[K.k] == null) || K.dir * ((a[K.k] ?? 0) - (b[K.k] ?? 0)) || (b.h ?? -1) - (a.h ?? -1) || a.pk - b.pk), past = L.some(r => r.yr < d.season), list = $('.rk-list'), more = $('#rkMore'), srt = $('#rkSort');
       srt.value = K.k === 'dd' ? 'h' : K.k; srt.querySelector('[value="b"]').disabled = !base.some(r => r.b != null); list.toggleAttribute('data-past', past); list.querySelectorAll('thead th')[7].hidden = !past;
       const other = q ? POS.filter(p => p !== K.pos && d.pos[p] && d.pos[p].list.some(r => nn(r.n).includes(q))) : [];      // he's on another position's list
-      $('#rkRows').innerHTML = L.length ? L.slice(0, K.all ? L.length : K.max).map(row).join('') : `<tr><td colspan="8" class="py-4 ${soft}">No ${w.one} matches${other.length && !K.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}. The ${d.held.join(', ')} class is closed until after this season.</td></tr>`;
+      K.total = L.length; $('#rkRows').innerHTML = L.length ? L.slice(0, K.n).map(row).join('') : `<tr><td colspan="8" class="py-4 ${soft}">${!q && !base.length ? 'Pick a class above to see its rookies.' : `No ${w.one} matches${other.length && !K.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}. The ${d.held.join(', ')} class is closed until after this season.`}</td></tr>`;
       if (!past) host.querySelectorAll('#rkRows td[data-c="res"]').forEach(c => { c.hidden = true; });
-      host.querySelectorAll('[data-rks]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rks === K.k)); $('#rkCount').textContent = q ? `${L.length} found` : `${L.length} of ${base.length} drafted ${w.many} in ${K.cls}`;
-      more.hidden = L.length <= K.max; more.textContent = K.all ? 'Show fewer' : `Show all ${L.length}`; if (focus) $(`#rkRows [data-rk="${focus}"]`)?.focus();
+      host.querySelectorAll('[data-rks]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rks === K.k)); $('#rkCount').textContent = q ? `${L.length} found` : K.cls.mode === 'one' ? `${L.length} of ${base.length} drafted ${w.many} in ${K.cls.one}` : base.length ? `${L.length} of ${base.length} ${w.many}, ${CL.say(K.cls)}` : 'No class picked';
+      more.hidden = L.length <= K.max; more.textContent = CL.more(Math.min(K.n, L.length), L.length); if (focus) $(`#rkRows [data-rk="${focus}"]`)?.focus();
     }
     function load() {
       fetch('./data/rookies-beta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
         for (const v of Object.values(d.pos)) v.list = v.rows.map(x => Object.fromEntries(v.fields.map((f, i) => [f, x[i]])));
-        K.d = d; K.cls = String(d.season); setPos(d.pos[K.pos] ? K.pos : 'WR');
+        K.d = d; { const L = Object.values(d.pos).flatMap(v => v.list), ys = q => [...new Set(L.filter(q).map(r => r.yr))].sort((a, b) => b - a); K.cls = CL.make(d.season, d.held, ys(() => true), ys(r => r.b != null)); } setPos(d.pos[K.pos] ? K.pos : 'WR');
         fetch('./data/rookie-y2.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(y => { if (!y || !y.pos) return; K.live = {}; for (const [p, v] of Object.entries(y.pos)) K.live[p] = Object.fromEntries((v.players || []).filter(x => x.now != null).map(x => [`${x.yr}-${x.pk}`, { p: x.now, m: v.mark }])); if (K.open.size) rows(); }).catch(() => { /* the live number is an extra */ });
-      }).catch(e => { host.innerHTML = `<p class="text-sm ${soft} py-4">The beta odds didn’t load. <button type="button" id="rkRetry" class="rk-btn px-3 font-bold text-blue-600 dark:text-blue-400">Try again</button></p>`; document.getElementById('rkRetry').onclick = load; console.warn('Rookies 2.0 Beta: data file', e); });
+      }).catch(e => { host.innerHTML = `<p class="text-sm ${soft} py-4">The beta odds didn’t load. <button type="button" id="rkRetry" class="rk-btn px-3 font-bold text-blue-600 dark:text-blue-400">Try again</button></p>`; document.getElementById('rkRetry').onclick = () => CL ? load() : location.reload(); console.warn('Rookies 2.0 Beta: data file', e); });
     }
     load();
     if (EMBED) {
