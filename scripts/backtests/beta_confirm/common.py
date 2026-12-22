@@ -22,7 +22,7 @@ class Raw:
         s.raw = raw; s.W = collections.defaultdict(lambda: collections.defaultdict(dict)); s.draft = collections.defaultdict(list); s.games = collections.defaultdict(list)
         for y in range(first, NOW + 1):
             for r in s.rows(f"nfl_week_{y}.csv"):
-                if r["season_type"] == "REG": s.W[r["player_id"]][y][int(r["week"])] = tuple(num(r[c]) for c in ("fantasy_points_ppr", "receptions", "passing_tds", "targets", "carries", "attempts")) + (code(r["team"]),)
+                if r["season_type"] == "REG" and r["player_id"]: s.W[r["player_id"]][y][int(r["week"])] = tuple(num(r[c]) for c in ("fantasy_points_ppr", "receptions", "passing_tds", "targets", "carries", "attempts")) + (code(r["team"]),)
         for r in s.rows("draft_picks.csv"):
             if r["position"] in ("QB", "RB", "WR", "TE"): s.draft[(r["position"], int(r["season"]))].append(r)
         for r in s.rows("games.csv"):

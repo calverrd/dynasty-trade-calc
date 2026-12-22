@@ -1,7 +1,7 @@
 """What an opened rookie shows (PLAN.md Amendment 3): his own odds at every mark, over his best two of Years 1-3 and over his career, and his projected B2S. python3 ladder.py [--shuffle]  ->  <pos>_ladder.csv, ladder.txt, ladder.json
 
 projected = the middle of the same model's outcomes the tab's odds come from: the number he is as likely to beat as to miss. So it is at the mark or above exactly when his odds there are 50% or more. Past classes: by a fit without his class.
-career at each mark = grade.career's model (draft-day odds and points shown, classes to 2020, done if a finished rookie year already was one), fit at that mark; never below his odds over Years 1-3.
+career at each mark = grade.career's model (draft-day odds and points shown, classes to 2020, done if a finished rookie year already was one), fit at that mark; never below his odds over Years 1-3, and never out of order with the hit's own number.
 """
 import json, os, sys, warnings
 import numpy as np, pandas as pd
@@ -9,9 +9,10 @@ ARGS = "--shuffle" in sys.argv      # before grade.py trims it
 import forms as F, grade as G
 from sklearn.linear_model import LogisticRegression
 warnings.filterwarnings("ignore"); HERE = G.HERE; SHUF = ARGS; SHOWS = {"WR": "new", "RB": "live", "TE": "new", "QB": "live"}      # what the tab shows (make_beta_json.py)
-GRID = [float(x) for x in range(1, 31)]; L = []; OUT = {}; rng = np.random.default_rng(5)
+L = []; OUT = {}; rng = np.random.default_rng(5)
 def say(s): print(s, flush=True); L.append(s)
-def curve(P, floor):
+GRIDS = {"new": [float(x) for x in range(1, 31)], "live": [float(x) for x in range(2, 31, 2)]}      # the live model is a separate fit at every mark and jumps between neighbours (PLAN.md), so only even marks, the page's own six among them
+def curve(P, floor, GRID):
     """the point where the chance of reaching it falls to 50%, straight lines between the grid's points; never under what he already has"""
     out = np.full(len(P), np.nan); g = np.array([0.0] + GRID)
     for i, p in enumerate(P):
@@ -21,7 +22,8 @@ def curve(P, floor):
 def careers(S):
     def f(T, Q):
         o = [G.career({**S, "head": r})(T, Q)["career"][:, 0] if ((T.yr <= 2020) & (T.best_any >= r - 1e-9)).sum() > 1 else np.full(len(Q), .001) for r in S["rungs"]]
-        return {"c": np.minimum.accumulate(np.column_stack(o), 1)}
+        c, i = np.column_stack(o), S["rungs"].index(S["head"])      # six separate fits can cross: the page's own number (the hit's) stays put and the others give way to it
+        c[:, i:] = np.minimum.accumulate(c[:, i:], 1); c[:, :i + 1] = np.maximum.accumulate(c[:, i::-1], 1)[:, ::-1]; return {"c": c}
     return f
 def converted(A, S, tr):      # current.py's, for the classes after 2023
     P = pd.concat([A[k].assign(i=range(len(A[k]))) for k in A]); X = lambda d: (lambda x, t: np.hstack([x, x * t, t, t * t]))(d[S["live"]].values.astype(float), d.t.values[:, None]); T = P[P.i.isin(np.where(tr)[0]) & (P.gP >= 2) & (P.yr >= S["first"])]; z = F.z_(X(T)); out = {}
@@ -30,12 +32,12 @@ def converted(A, S, tr):      # current.py's, for the classes after 2023
     return out
 
 for pos, S in F.SPEC.items():
-    fine = {**S, "rungs": GRID}; R, W = G.load(pos); half = 1.0 if S["kind"] == "one" else .5
+    GRID = GRIDS[SHOWS[pos]]; fine = {**S, "rungs": GRID}; R, W = G.load(pos); half = 1.0 if S["kind"] == "one" else .5
     if SHUF: a = (R.yr <= G.LAST).values; i = np.where(a)[0]; j = rng.permutation(i); R.loc[i, ["y1", "y2", "y3", "hit", "best_any", "l1"]] = R.loc[j, ["y1", "y2", "y3", "hit", "best_any", "l1"]].values
     P = R[R.yr <= G.LAST].reset_index(drop=True); w = W[W.yr <= G.LAST]; pr = G.draft_day(pos, P); P["prior"] = [pr[c][i] for i, c in enumerate(P.yr)]; KS = G.KS; E = F.after(P, w, F.FINAL, S)
     if SHOWS[pos] == "new": Z = F.held(E, F.paths(fine, ("main",)), pr)["main"]
     else: Z = F.pooled({k: F.after(P, w, k, S) for k in KS}, fine, "hit", pr)[F.FINAL]
-    pj, C = curve(Z, half * P.y1.values), F.held(E, careers(S), pr)["c"]; head = f"{SHOWS[pos]}{S['head']}"; O = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_odds.csv")); main_ = O[[f"{SHOWS[pos]}{r}" for r in S["rungs"]]].values / 100; assert (O.pick.values == P.pick.values).all()
+    pj, C = curve(Z, half * P.y1.values, GRID), F.held(E, careers(S), pr)["c"]; head = f"{SHOWS[pos]}{S['head']}"; O = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_odds.csv")); main_ = O[[f"{SHOWS[pos]}{r}" for r in S["rungs"]]].values / 100; assert (O.pick.values == P.pick.values).all()
     if S["kind"] == "one": main_ = np.where(P.y1.values[:, None] >= np.array(S["rungs"]) - 1e-9, 1.0, main_)
     C = np.where(np.isnan(main_), C, np.fmax(C, main_)); T = P[["name", "yr", "pick"]].copy(); T["proj"] = pj.round(4)
     for a, r in enumerate(S["rungs"]): T[f"c{r}"] = (100 * C[:, a]).round(4)
@@ -58,7 +60,7 @@ for pos, S in F.SPEC.items():
     pr0 = G.draft_day(pos, R)[0]; R["prior"] = pr0; tr = (R.yr <= G.LAST).values; now = int(W[W.yr == 2026].k.max()); cur = pd.read_csv(os.path.join(HERE, f"{pos.lower()}_current.csv")); now = int(cur[cur.yr == 2026].team_games.max()); add = []
     A = {k: F.after(R, W[(W.yr < 2026) | (W.k <= now)], k, S) for k in KS}; live = converted(A, fine, tr) if SHOWS[pos] == "live" else None; wh = np.cumsum(~tr) - 1
     for y, k in ((2025, F.FINAL), (2026, now)):
-        q = (R.yr == y).values; z = F.paths(fine, ("main",))(A[k][tr], A[k][q])["main"] if live is None else live[k][wh[q]]; p = curve(z, half * np.nan_to_num(R.y1.values[q].astype(float)) if y == 2025 else 0.0); c = careers(S)(A[k][tr], A[k][q])["c"]
+        q = (R.yr == y).values; z = F.paths(fine, ("main",))(A[k][tr], A[k][q])["main"] if live is None else live[k][wh[q]]; p = curve(z, half * np.nan_to_num(R.y1.values[q].astype(float)) if y == 2025 else 0.0, GRID); c = careers(S)(A[k][tr], A[k][q])["c"]
         t = R.loc[q, ["name", "yr", "pick"]].reset_index(drop=True); t["proj"] = p.round(4); m = t.merge(cur, on=["yr", "pick"], suffixes=("", "_"), how="left"); M = m[[f"{SHOWS[pos]}{r}" for r in S["rungs"]]].values / 100
         if S["kind"] == "one" and y == 2025: M = np.where(m.y1.values[:, None] >= np.array(S["rungs"]) - 1e-9, 1.0, M)
         c = np.where(np.isnan(M), c, np.fmax(c, M))

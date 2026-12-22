@@ -1,6 +1,6 @@
 """One command to bring the Rookies 2.0 Beta tab up to date, and the check that has to pass first.
 
-    python3 refresh.py RAW_DIR            # this season's five files fresh, the check, then build.py, current.py and make_beta_json.py
+    python3 refresh.py RAW_DIR            # this season's five files fresh, the check, then build.py, current.py, ladder.py and make_beta_json.py
     python3 refresh.py RAW_DIR --check    # the check alone, on the files as they are
     python3 refresh.py RAW_DIR --all      # the check on every season the models use
 
@@ -62,7 +62,7 @@ def main():
     if miss or part: sys.exit("NOT BUILT. " + "; ".join(([f"finished games with no {k}: " + ", ".join(f"week {w} {t}" for w, t, m in miss if m == k) for k in dict.fromkeys(m for _, _, m in miss)]) + [f"week {w} isn't over" for w in part]))
     print(f"{now}: all {n} games through week {week} have stats, snap counts and rosters for both teams")
     if "--check" in sys.argv: return
-    run = lambda *a: subprocess.run([sys.executable, os.path.join(HERE, a[0]), *a[1:]], check=True); run("build.py", raw); json.dump(dict(season=now, week=week, games=n, weeks=hashes()), open(STAMP, "w"), indent=1); run("current.py"); run("make_beta_json.py")
+    run = lambda *a: subprocess.run([sys.executable, os.path.join(HERE, a[0]), *a[1:]], check=True); run("build.py", raw); json.dump(dict(season=now, week=week, games=n, weeks=hashes()), open(STAMP, "w"), indent=1); run("current.py"); run("ladder.py"); run("make_beta_json.py")
 
 
 if __name__ == "__main__": main()

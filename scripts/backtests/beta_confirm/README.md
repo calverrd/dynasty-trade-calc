@@ -3,7 +3,7 @@
 Gemini was out of usage, so the owner asked Claude to do its confirmation pass. Claude built both tabs, so reading the code again would have proved little. These scripts work both tabs out a second time, from the raw files and the
 words on the pages, and import nothing from the code that made them.
 
-    python3 rookies.py RAW_DIR        # Rookies 2.0 Beta: 57 checks (rookies.txt)
+    python3 rookies.py RAW_DIR        # Rookies 2.0 Beta: 69 checks (rookies.txt)
     python3 prospects.py RAW_DIR      # Prospects 2.0 Beta and the player card's "Before the draft" label: 49 checks (prospects.txt)
 
 RAW_DIR is the folder `rookies_v2/refresh.py` fills. Run `rookies.py` after every refresh of that tab: it fits the current odds again.
