@@ -53,6 +53,10 @@ class Scoring(unittest.TestCase):
         self.assertEqual((d["AWY"]["dtd"], d["AWY"]["sttd"], d["AWY"]["stfr"], d["HOM"]["pa"]), (1, 0, 1, 1))
         # a blocked punt taken back is a special-teams TD and is charged
         d = defense([dict(play_type="punt", punt_blocked=1, touchdown=1, td_team="AWY")], away=6); self.assertEqual((d["AWY"]["sttd"], d["AWY"]["blk"], d["AWY"]["dtd"], d["HOM"]["pa"]), (1, 1, 0, 6))
+        # so is one its punter picked up and lost again (2012 Week 6)
+        d = defense([dict(play_type="punt", punt_blocked=1, touchdown=1, td_team="AWY", fumble_lost=1, fumbled_1_team="HOM", fumble_recovery_1_team="AWY")], away=6); self.assertEqual((d["AWY"]["sttd"], d["AWY"]["dtd"], d["HOM"]["pa"]), (1, 0, 6))
+        # a fumbled kickoff: the receiving team is on offense in the play-by-play
+        d = defense([dict(play_type="kickoff", touchdown=1, td_team="AWY", fumble_lost=1, fumbled_1_team="HOM", fumble_recovery_1_team="AWY")], away=6); self.assertEqual((d["AWY"]["dtd"], d["AWY"]["sttd"], d["HOM"]["pa"]), (1, 0, 0))
 
     def test_safety_goes_to_the_team_that_scored(self):
         # HOM punts and its coverage tackles the returner in his end zone: 2 for HOM, off AWY's points allowed

@@ -222,9 +222,11 @@ def build_def(pbp_gz, team_csv=None):
             if isinstance(ft, str) and ft != fb:
                 side(w, ft)["stff" if st else "ff"] += 1
         td = col(r, "td_team")
-        if col(r, "touchdown") == 1 and isinstance(td, str) and st and isinstance(fb, str) and td != fb and col(r, "fumble_lost") == 1:
+        back = pos if col(r, "play_type") == "kickoff" else d   # the team fielding the kick (on kickoffs posteam receives)
+        if col(r, "touchdown") == 1 and isinstance(td, str) and st and fb == back and td != fb and col(r, "fumble_lost") == 1:
             # (Dec 22) a returner's fumble or muff the kicking team takes in: Sleeper scores it as a defensive TD and
-            # doesn't charge it to the other D/ST (all four since 2021 agree)
+            # doesn't charge it to the other D/ST (all four since 2021 agree; 44 of the 45 fumbled-kick TDs since 1999.
+            # The other, a blocked punt its punter picked up and lost, stays a special-teams TD)
             side(w, td)["dtd"] += 1
             side(w, fb)["turn"] += 1
         elif col(r, "touchdown") == 1 and isinstance(td, str) and st:

@@ -94,4 +94,6 @@ set new inputs against weights fit on the same ten seasons. The owner asked on D
 - **Closing lines.** Every score here uses them. The page has the posted line at its last build; a Tuesday number is worse for the live formula and K2 alike, but the comparison with the experts' Friday lists leans our way.
 - **The experts and Sleeper are scored on points in the league-average scoring of the site.** Sleeper's kicker number pays misses by distance; its rank order barely changes with that.
 - **Sleeper's 2018-2020 box scores** disagree with nflverse more often (points allowed 86-99% the same) than later ones (100%). The scoring rules were read off 2021-2026.
+- **One row moved after the runs.** Checking all 45 fumbled-kick touchdowns since 1999 showed one (2012 Week 6, a blocked punt its punter picked up and lost) that belongs to special teams; the builder now says so.
+  Rerun with it, no kicker number moves and no D/ST number by more than 0.01, so the printouts here are the filed runs.
 - **The neutral-site games** count the listed home team's roof and no home edge; there are 1 to 9 a season.
