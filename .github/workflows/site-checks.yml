@@ -211,3 +211,30 @@ jobs:
       - name: Weekly Report odds line
         if: always()
         run: python3 tests/report/test_odds_line.py
+
+  # (Dec 21, owner: "How do we still have so many bugs after these have been audited multiple times?") Every page at 25 moments
+  # of a season (Thursday night, mid-Sunday, Monday night, each playoff round, after the season, a new league year) and with 13
+  # kinds of missing data. About 22 minutes in all, so its own job in two halves; Tailwind live from the CDN.
+  moments:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        half: ["1/2", "2/2"]
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Season moments
+        env:
+          SHARD: ${{ matrix.half }}
+        run: node tests/site/check_moments.mjs .

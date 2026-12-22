@@ -1,5 +1,8 @@
 # January runbook (after Week 18 is final and data/ has refreshed)
 
+> **Commands only (Dec 21).** JANUARY_PROCESS.md (swarm/dec-updates) decides what runs, in what order and what counts as a pass; where the
+> two differ, it wins. Step 6 below was stopped there. The one chain is: label switch, challengers, refit, Year 2–3 challenger M, Hold test.
+
 Staged Dec 18 2026. Every script below refuses to score, or reports "waiting", until the 2026 regular season is
 final. Run on `swarm/dec-updates`; nothing here writes the site unless a step says `--write` (owner's go first).
 RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026), `players.csv`, `games.csv`,
@@ -12,7 +15,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 3 | P1 / R4 / R2 + combined | `lab_variants.py` (base, P1_x0.75, R4_alpha10, R2_l3to2, COMBO_P1R4R2), then score 2026 Weeks 15-18 | jan_prework/PLAN.md "January confirmation" |
 | 4 | TE range tail | `jan_prework/gate2_range_blend.py` with 2026 (Sleeper from the projlog) | same PLAN: 17-23% below P20 in 2026 |
 | 5 | J7 betting-line step | `python3 -I scripts/backtests/jan_prework/j7_betting_line.py . OUT` | NOTES J7 (4 of 5 weeks, start / sit not worse) |
-| 6 | J13 RB starter odds | `python3 -I scripts/backtests/j13_rb_odds/j13.py . OUT --confirm` | ship if the 2026 gain is above 0 |
+| ~~6~~ | ~~J13 RB starter odds~~ | — | **Stopped** (Fable, Dec 20: one more season can't decide it; JANUARY_PROCESS.md "Stopped") |
 | 7 | J1 sell table | `python3 -I scripts/age/build_sell_table.py RAW --parity`, then without `--parity` (2000-2025) | parity must pass; `--write` on the owner's go; R60 first if the layout changes |
 | 8 | J2 / J4 | `python3 -I scripts/backtests/jan_age/jan_age_lab.py RAW OUT` | jan_age/PLAN.md (after J1 if J1 changes the TE layout) |
 | 9 | J11 QB next-year | `python3 -I scripts/age/next_year_qb.py RAW --check` | jan_age/PLAN.md tiebreak; then `--write` (the page's QB branch is staged: the line appears once nextYear.QB exists; ppg.json gets q6 / pv6 at the first refresh after the merge) |

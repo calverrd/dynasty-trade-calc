@@ -86,17 +86,38 @@ Every rule here exists because something went wrong without it.
   purpose (January items).
 - Update the Audit status table in the same commit as a page's fixes or a confirmation result.
 
+### 8. Check a Review Before Acting on It
+- Owner (Dec 21 2026), from Anthropic's Opus 5.6 guide and Fable's edits to it.
+- Test each claim in a review from Gemini, Fable or any other model against the code or the data before changing anything. A reviewer can
+  be wrong, and an objection alone is not a reason to stop.
+- When a check disagrees with a review, say so in the next brief, with the evidence, so the reviewer can answer.
+- This never replaces rule 1's push authorization or rule 7's confirmation pass.
+
+### 9. Match the Testing to the Risk
+- **Light:** a change to text with no number and no logic gets one run of the test that covers it. Tested rates, counts in tooltips
+  and band records are numbers, so they are not light.
+- **Full:** everything else (models, scoring, data, pipelines, page logic, any number shown) keeps every check in this file,
+  including comparing old and new output.
+- A light change still needs Gemini's confirmation before its page is done (rule 7).
+
+### 10. File a Test's Plan and Code Together
+- Commit the plan, its pass rule and the code that scores it in one commit, before the first run. Results go in a later commit.
+- Note any partial or trial run in the plan, with what was seen.
+
 ## Commit attribution
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Co-Authored-By: Claude <the model doing the work, e.g. Opus 5.6> <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
 
 ## Git & Branching Rules
+- **What reaches `main` before Week 18 ends:** bug fixes, wording and tests, each from a branch off `origin/main`, after the owner types `push`
+  (rule 1). No model, number or ranking changes. JANUARY_PROCESS.md, REGISTER.md and the lab plans live on `swarm/dec-updates`.
 - **Default branch:** Commit and push all changes to `swarm/dec-updates` (create it from `main` if it does not exist). Never commit directly to `main` unless explicitly instructed—`main` runs live GitHub Actions cron workflows (`wr-model.yml`, `stats-refresh.yml`) and serves the production site.
 - **No silent force pushes:** Never use `git push --force` or `git reset --hard` on shared branches, as this rewrites history and drops audit trails.
 - **Handoff logging:** After any commit, log the changed file paths and test/metric deltas in `SWARM_BOARD.md`.
 
-- ### Pass — Post-Week 18 "Go" Checklist (#4)
+### Pass — Post-Week 18 "Go" Checklist (#4)
 
+> **Fable review (owner, Dec 20):** remind the owner to have Fable look over the January work at each checkpoint in JANUARY_PROCESS.md §3, starting with the plans before any run.
 > **Trigger:** Execute only **after** Week 18 (Jan 10, 2027) finishes the 2026 regular season and `data/` finishes refreshing via cron. Keep all runs on `swarm/dec-updates` until approved for merge to `main`.
 > **2024 class (Dec 17 note):** its Year 3 is the 2026 season. By the builders' rule (`lcs = year − 1 if month >= 3 else year − 2`, qb_model.py) it doesn't settle until March 2027; the January runs set `lcs = 2026` explicitly (p04_years13/PLAN.md step 2), which is what makes 2011–2024 settled in January.
 
@@ -107,10 +128,9 @@ Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
 #### 2. Shadow-Mode Backtest Execution (No Live Writes Yet)
 - [ ] Run `p04_lab.py` in **shadow mode**:
   - Verify `LOCO` + walk-forward (`2016–2024`) **log loss** (primary), **Brier score**, **era calibration** (`2011–16` vs. `2017+`), and **AUC** with `3,000`-draw `90%` bootstrap ranges (Bonferroni-adjusted for new features).
-  - Record TE `HaSS` vs. `wt > 258` and `rec_yd_share` (`uncapped`, `0.30`, `0.22`) results (RAS and the 10-yard split aren't in nflverse's free combine file: Pass #3). TE 17+ on Years 1–3 is report-only (4 positives in 2011–2023, owner Dec 17).
-  - Record RB `Ridge` vs. `L2 logistic` and receiving challenger deltas.
+  - P-04 step 4 (TE `rec_yd_share`, RB ridge vs. L2 logistic) **waits for 2028**; its RB receiving forms are struck (budget order in REGISTER.md, Dec 21). TE 17+ on Years 1–3 is report-only (4 positives in 2011–2023, owner Dec 17).
   - Print `R30` tier counts / QB 4-tier recheck, `N85` `BUY`-gate movers, Draft Capital Delta, and `J20` `yr_ppg` export check.
-- [ ] Run the TE Year 2–3 lab (`scripts/backtests/y2_te_r13_r15/`, which replaced the retired `rookie_prior_anchor` plan) in **shadow mode**, once its PLAN.md is filed.
+- [ ] Run the TE Year 2–3 lab (`scripts/backtests/y2_te_r13_r15/PLAN.md`, filed Dec 21) in **shadow mode**, **after** the refit (JANUARY_PROCESS §3's chain), then the Hold rookie-odds test (`scripts/backtests/hold_read/ROOKIE_PLAN.md`).
 
 #### 3. Red-Team Gate & Atomic Promotion
 - [ ] Walk winning challengers through `RED_TEAM_CHECKLIST.md` — **halt** any feature that fails out-of-sample Brier/AUC or Bonferroni bars.
