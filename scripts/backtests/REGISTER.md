@@ -196,6 +196,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   Rebuild list without the x 0.4 for age (1).
   **Scored Dec 21 (out/lab.txt):** fill-ins by projection pass (the 3 listed: 3.74 -> 4.41 points, +0.67 [+0.20, +1.17], 4 of 4 seasons 2022–2025; RB, WR and TE all up). Dropping the x 0.4 fails (626 -> 596
   on KTC's scale two years later, better in 1 of 5 seasons): it stays. 2 looks left for 2026.
+  **Check on the page's real blend (blend.py, Fable's question; rule filed first): doesn't hold in the deep pool** (+0.42 [-0.00, +0.78] at 90%, 3 of 4 seasons); clear in pool A (+1.15 [+0.72, +1.59], 4 of 4).
+  Held for January.
 
 ## Weekly Report: starter odds and "expect next" (its own dataset; section started Dec 21 2026)
 - Earlier: starter odds with the role score (Dec 10), lab 52's forms (Dec 12), J13 frozen (Dec 18).
