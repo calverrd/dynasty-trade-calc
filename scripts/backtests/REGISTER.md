@@ -280,6 +280,17 @@ side checks are in prospects_v3/looks.
   - **Where the gain is:** points a game in place of usage does most of it (0.1745); the form adds -0.0092 [-0.0175, -0.0007]. Hurt against benched adds nothing. Its top names match plain rookie points a game.
   - **On other targets it leans but doesn't clear:** Years 2 and 3 averaged -0.0223 [-0.0488, +0.0006]; the live target -0.0142 [-0.0440, +0.0137].
   - **Seen on 2011-2023, for whoever files the next rookie look:** points a game against usage at WR, points per healthy, played and team game, and usage on top of points.
+  - **Fable's review (Dec 22), rerun here and all of it holds (wr_rookie_b2s/after_review.txt).** Against a logistic told Year 1 the same way the lead is -0.0050 [-0.0113, +0.0021]. On Years 2 and 3 alone the live
+    model was ahead in each of the last four classes (2020-2023). What is solid: working B2S out from projected seasons beats a logistic on the same information on Years 2 and 3 alone, -0.0103 to -0.0140, 12 of 13.
+    The locked 2024-2026 file is for the record only, and the comparison on the live target stays out of January's contest.
+- **Rookies 2.0: the same model at RB, TE and QB, Dec 22 2026, the same side project** (owner: "We are going to put these new rookie models on the website as a nested tab under the current rookies page";
+  scripts/backtests/rookies_v2, plan filed and hashed before scoring, k = 3; WR is the look above). **Nothing here comes off the January list or changes it;** 2024-2026 weren't scored.
+  - **Rule:** a position shows the new model only if it has less error than the converted live rookie model at season end and over the season; otherwise the live one, converted.
+  - **Season end, 2011-2023, each class held out:** RB +0.0034 [90% -0.0266, +0.0386], 10 of 13, level or worse, so RB shows the live model. TE (B2S 12+) -0.0213 [-0.0760, +0.0300], 7 of 11, 13 hits, leaning. QB
+    (best single season of Years 1-3 at 20+) -0.0124 [-0.0605, +0.0286], 9 of 13, leaning; level by week (-0.0007) and behind on Years 2 and 3 alone (+0.0145).
+  - **Career number** (a hit season at any point; an ordinary logistic on draft-day odds and points shown, classes 2011-2020): two versions. The first ran 20-25% low at WR and TE and was replaced (PLAN.md, Amendment 1).
+    It is context on the tab, not a ranking, and it runs high after one to three games.
+  - **Seen on 2011-2023, for whoever files the next rookie look:** points a game against usage at RB and TE, points per healthy game at RB and TE, per game played at QB.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

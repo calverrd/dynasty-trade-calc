@@ -1110,7 +1110,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Dec 21 (night): scripts/backtests/scout_lists/ (F1 fill-ins by projection 3.74 → 4.41 points passes; A1 Rebuild × 0.4 stays). main branch `scout-fixes` (local, not pushed): index.html injury fixes and the
   fill-in order, check_scout_audit.mjs (40 checks), N160.
 - Dec 22: the Prospects 2.0 Beta tab and the prospect lab v3, a side project (owner, Dec 21). main branch `beta/prospects-2`: prospects.html,
-  data/prospects-beta.json, scripts/backtests/prospects_v3/, tests/site/check_prospects_beta.mjs (339 checks), site-checks.yml, tests/site/README.md,
+  data/prospects-beta.json, scripts/backtests/prospects_v3/, tests/site/check_prospects_beta.mjs (346 checks), site-checks.yml, tests/site/README.md,
   NUMBERS.md (N161-N168), NOTES.md (entry; Prospects audit row reopened). swarm branch `beta/register`: REGISTER.md, this file.
   The tab shows the live models retrained on B2S (QB unchanged), built from the live files and the live code (owner, Dec 22: "Yes. Just on the beta page.").
   The lab's own models aren't shown: on 2011-2023, each class held out, error at the tier mark against the live models on the same target went WR 0.2519 -> 0.2481,
@@ -1120,4 +1120,15 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   Needs: Gemini's audit and confirmation of the page.
 - Dec 22: WR rookie model on B2S, lab only (scripts/backtests/wr_rookie_b2s, local branch `lab/wr-rookie-b2s`, on top of `beta/prospects-2`). REGISTER.md entry. Classes 2011-2023, each held out:
   error at B2S 14+ 0.2012 (live rookie model converted to B2S) -> 0.1653, 10 of 13 classes; its 50%+ tier hit 21 of 28 against 17 of 28. 2024-2026 odds locked (sha256 baa9a446...). No live file, model or number
-  changes; JANUARY_PROCESS.md is unchanged. Needs: Fable's read.
+  changes; JANUARY_PROCESS.md is unchanged. Fable read it Dec 22: the numbers hold, the claim is narrower (against a rival told Year 1 the same way it isn't shown). README and REGISTER.md say so.
+- Dec 22: the Rookies 2.0 Beta view, a side project (owner: "We are going to put these new rookie models on the website as a nested tab under the current rookies page"; "I want the model based on B2S, but I also
+  like to include a career hit rate"). Local branch `lab/wr-rookie-b2s`, on top of `beta/prospects-2`: rookies-beta.html (new), index.html (the switch, `rookView`; two What changed lines),
+  data/rookies-beta.json, scripts/backtests/rookies_v2/ (the model at all four positions, plan, scorecard, recheck, locked 2024-2026 odds sha256 ad4a3b3b...), tests/site/check_rookies_beta.mjs (208 checks; seven planted
+  faults each fail), check_rookies.mjs (36), site-checks.yml, tests/site/README.md, NUMBERS.md (N169-N172), NOTES.md (entry; Rookies audit row reopened).
+  WR shows the new model (error 0.2012 -> 0.1653 against the live inputs retrained on B2S). TE and QB show it on small unproven leads. RB shows the live model retrained on B2S: the new one wasn't closer (+0.0034).
+  The four Year 2-3 cards are unchanged. The page doesn't refresh itself.
+- Dec 22: the player card's "Before the draft" column read "any of Years 1-3" for every position; true only for QB. Now "any season ever" for WR, RB and TE, and the same in the Ask AI text. index.html,
+  check_rookies.mjs (4 checks), same branch. The odds are unchanged.
+- Dec 22: Fable's third review, of the Prospects 2.0 Beta tab. Confirmed: eight late-round backs the lab marked as having no forty who ran one, plus five more in 2005-2010 (five locked odds would rise 0.5 to 3.9 points;
+  EXAM_AMENDMENT.md, Amendment 3, prints the corrected odds beside the locked ones), and six fullbacks marked the same way in the live file (found Dec 17, fixed in code Dec 18, waiting on January's rebuild). The tab header now says why the odds run lower.
+  Needs: Gemini's audit and confirmation of both beta views and the label fix. Nothing pushed.
