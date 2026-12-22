@@ -22,11 +22,11 @@ def draft_day(pos, R):
 
 
 def career(S):
-    """odds of a hit season (8+ games) at any point in his career. Done already if Year 1 is over and was one. Otherwise an ordinary logistic on draft-day odds and points shown, fit on classes to 2020: later ones haven't had the time.
+    """odds of a hit season (8+ games) at any point in his career. Done already if Year 1 is over, Week 18 included (l1 is blank until then), and was one. Otherwise an ordinary logistic on draft-day odds and points shown, fit on classes to 2020: later ones haven't had the time.
     Plan Amendment 1: the first version built it from the paths and ran 20-25% low at WR and TE."""
     h = S["head"] - 1e-9
     def f(T, Q):
-        a, b = F.shown(T, Q, S); over = Q.left.values.max() == 0; m = (T.yr.values <= 2020) & ~(over & (T.l1.values >= h)); p = F.chance(np.column_stack([T.prior.values, a])[m], (T.best_any.values[m] >= h).astype(int), .3)(np.column_stack([Q.prior.values, b]))
+        a, b = F.shown(T, Q, S); over = Q.left.values.max() == 0 and not Q.l1.isna().any(); m = (T.yr.values <= 2020) & ~(over & (T.l1.values >= h)); p = F.chance(np.column_stack([T.prior.values, a])[m], (T.best_any.values[m] >= h).astype(int), .3)(np.column_stack([Q.prior.values, b]))
         return {"career": np.where(over & (Q.l1.values >= h), 1.0, p)[:, None]}
     return f
 

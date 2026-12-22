@@ -1,20 +1,33 @@
-"""One command to bring the Rookies 2.0 Beta tab up to date, and the check that has to pass first.
+"""Bring the Rookies 2.0 Beta tab up to date, and the checks that have to pass first.
 
-    python3 refresh.py RAW_DIR            # this season's five files fresh, the check, then build.py, current.py and make_beta_json.py
-    python3 refresh.py RAW_DIR --check    # the check alone, on the files as they are
-    python3 refresh.py RAW_DIR --all      # the check on every season the models use
+    python3 refresh.py RAW_DIR --weekly [--last-slot]    # what the Tuesday refresh runs (stats-refresh.yml, job beta): this season's class alone
+    python3 refresh.py RAW_DIR            # by hand, every class: this season's files fresh, the check, then build.py, current.py and make_beta_json.py
+    python3 refresh.py RAW_DIR --check    # the schedule check alone, on the files as they are
+    python3 refresh.py RAW_DIR --all      # the schedule check on every season the models use
 
-The check (Dec 22 2026, from Fable's review): every finished regular-season game has its stats, snap counts and a roster for both teams, and the last week played is over. The first build mixed a weekly file from Monday night with a schedule
-from Tuesday morning, so New England's and Kansas City's rookies counted as not playing. Comparing with the live rookie file can't see that when the two files are on different weeks or share the gap. The schedule can.
-Stats and snap counts are checked by the live Tuesday refresh's own rule (scripts/refresh/check_games.py, N175): enough rows, and stats whose points add up to the final score, so half a game can't pass. The roster needs ROSTER rows a team.
+The schedule check (Dec 22 2026, from Fable's review): every finished regular-season game has its stats, snap counts, a roster and injury reports for both teams, and the last week played is over. The first build mixed a weekly file from Monday
+night with a schedule from Tuesday morning, so New England's and Kansas City's rookies counted as not playing. Comparing with the live rookie file can't see that when the two files are on different weeks or share the gap. The schedule can.
+Stats and snap counts are checked by the live Tuesday refresh's own rule (scripts/refresh/check_games.py, N175): enough rows, and stats whose points add up to the final score, so half a game can't pass. The roster needs ROSTER rows a team,
+and a week with no injury reports for REPORTS or more of the teams that played doesn't have them yet.
 A game that never gets a final score, called off say, leaves its week unfinished, and nothing is built from then on until the schedule drops the game (it dropped the only one so far, Buffalo at Cincinnati in 2022).
-It leaves source_check.json: the season, the week, the games, and the hashes of the week files built from them. make_beta_json.py won't write the page's data without a match. The check itself needs only the standard library, so the site checks can run it.
+It leaves source_check.json: the season, the week, the games, and the hashes of the week files built from them. make_beta_json.py won't write the page's data without a match.
+
+--weekly (Dec 22 2026, owner): downloads this season's files, runs the check, builds this season's rows (season.py), scores them (current.py --season) and writes the page's data. The other classes and the fits' own rows don't move.
+  A gap in the files: nothing changes, a yellow note, and the next slot tries again. With --last-slot (Wednesday's, the week's last) it ends red.
+  Nothing new: it stops before the fits.
+  Before the new data counts, two looks at what changed: the games already counted are still what they were (earlier), and the page's data differs only where it should (odd). If either fails, last week's files go back and it ends red.
+Everything but the building itself needs only the standard library, so the site checks can run it.
 """
-import ast, collections, csv, hashlib, json, os, subprocess, sys, urllib.request
+import ast, collections, csv, hashlib, io, json, os, subprocess, sys, time, urllib.request
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.append(os.path.join(HERE, "..", "..", "refresh")); import check_games as LIVE
-STAMP = os.path.join(HERE, "source_check.json"); POS = ["wr", "rb", "te", "qb"]
-ROSTER = 40      # roster rows for a team in a finished game; the fewest in any since 2002 is 51 (NUMBERS.md N174)
-SOURCES = [("stats", "nfl_week_{}.csv", 1999, "stats_player/stats_player_week_{}.csv"), ("snap counts", "snaps_{}.csv", 2013, "snap_counts/snap_counts_{}.csv"), ("roster", "roster_week_{}.csv", 2002, "weekly_rosters/roster_weekly_{}.csv")]
+STAMP = os.path.join(HERE, "source_check.json"); PAGE = os.path.join(HERE, "..", "..", "..", "data", "rookies-beta.json"); POS = ["wr", "rb", "te", "qb"]
+# NUMBERS.md N174
+ROSTER = 40      # roster rows for a team in a finished game; the fewest in any since 2002 is 51
+REPORTS = 3      # teams with no injury-report row in a finished week before the week counts as not in; since 2009 never more than one
+EARLIER = .05    # the share of this season's games already counted that may change from one run to the next (stat corrections)
+SOURCES = [("stats", "nfl_week_{}.csv", 1999, "stats_player/stats_player_week_{}.csv"), ("snap counts", "snaps_{}.csv", 2013, "snap_counts/snap_counts_{}.csv"), ("roster", "roster_week_{}.csv", 2002, "weekly_rosters/roster_weekly_{}.csv"),
+           ("injury reports", "injuries_{}.csv", 2009, "injuries/injuries_{}.csv")]
+EVERY = [("games.csv", "schedules/games.csv"), ("players.csv", "players/players.csv"), ("draft_picks.csv", "draft_picks/draft_picks.csv")]      # one file for all seasons
 
 
 def constants():
@@ -37,8 +50,14 @@ def gaps(raw, season):
     for name, f, since, _ in SOURCES:
         if season < since: continue
         if name in short: miss += sorted((int(g["week"]), t, name) for g, lack in short[name](at("games.csv"), at(f), season) for t in lack); continue
-        have = collections.Counter((int(r["week"]), code(r["team"])) for r in rows(f.format(season)) if r["game_type"] == "REG"); miss += [(w, t, name) for w, t in sorted(want) if have[(w, t)] < ROSTER]
+        have = collections.Counter((int(float(r["week"])), code(r["team"])) for r in rows(f.format(season)) if r["game_type"] == "REG"); lack = [(w, t, name) for w, t in sorted(want) if have[(w, t)] < (ROSTER if name == "roster" else 1)]
+        n = collections.Counter(w for w, _, _ in lack); miss += [x for x in lack if name == "roster" or n[x[0]] >= REPORTS]
     return len(want) // 2, max((w for w, _ in want), default=0), miss, sorted(w for w, v in weeks.items() if v == {True, False})
+
+
+def lacking(miss, part):
+    """the gaps in words"""
+    return "; ".join([f"finished games with no {k}: " + ", ".join(f"week {w} {t}" for w, t, m in miss if m == k) for k in dict.fromkeys(m for _, _, m in miss)] + [f"week {w} isn't over" for w in part])
 
 
 def hashes(): return {p: hashlib.sha256(open(os.path.join(HERE, f"{p}_weeks.csv"), "rb").read()).hexdigest() for p in POS}
@@ -50,19 +69,84 @@ def passed(season, week):
     s = json.load(open(STAMP)); return "" if (s["season"], s["week"]) == (season, week) and s["weeks"] == hashes() else "the week files aren't the ones the schedule check passed on: run refresh.py"
 
 
+def earlier(old, new, season):
+    """what is wrong with the games already counted, from one position's week file as it was and as it is now (text): [] when they are what they were, bar a few corrections"""
+    look = lambda t: {(r["pick"], int(r["week"])): r for r in csv.DictReader(io.StringIO(t)) if r["yr"] == str(season)}; a, b = look(old), look(new); gone = [k for k in a if k not in b]; moved = [k for k in a if k in b and {**a[k], "k": 0} != {**b[k], "k": 0}]
+    return [f"{len(gone)} gone and {len(moved)} changed of the {len(a)} team games already counted (at most {EARLIER:.0%})"] if len(gone) + len(moved) > EARLIER * len(a) else []
+
+
+def odd(old, new):
+    """what looks wrong in the page's new data next to the data it replaces: [] when nothing does. Only this season's rows, their counts by tier, the week and the season's end may differ"""
+    bad, now, weeks = [], old["season"], new["through"] - old["through"]; bad += [f"{k} changed" for k in sorted(set(old) | set(new)) if k not in ("through", "pos") and old.get(k) != new.get(k)]
+    if not 0 <= weeks <= 18: bad.append(f"it goes from Week {old['through']} to Week {new['through']}")
+    if set(old["pos"]) != set(new["pos"]): return bad + ["the positions changed"]
+    for p, a in old["pos"].items():
+        b = new["pos"][p]; bad += [f"{p}: {k} changed" for k in sorted(set(a) | set(b)) if k not in ("rows", "matrix", "over") and a.get(k) != b.get(k)]; still = lambda v: [{**m, "now": {y: n for y, n in m["now"].items() if y != str(now)}} for m in v["matrix"]]
+        if a["fields"] != b["fields"]: continue
+        A, B = ([dict(zip(v["fields"], r)) for r in v["rows"]] for v in (a, b)); past = lambda L: [r for r in L if r["yr"] != now]; x, y = ({r["pk"]: r for r in L if r["yr"] == now} for L in (A, B))
+        if still(a) != still(b) or past(A) != past(B): bad.append(f"{p}: a class before {now} changed")
+        if set(x) != set(y): bad.append(f"{p}: the {now} class isn't the same picks"); continue
+        for k, r in y.items():
+            q = x[k]; ok = 0 <= r["k"] - q["k"] <= weeks and r["g"] >= q["g"] - 1 and r["g"] + r["os"] + r["hu"] + r["be"] == r["k"]; o = [r["t"], r["h"], r["s"]]
+            ok = ok and (o == [None] * 3 and b["shows"] == "live" and r["g"] < 2 if None in o else 0 <= o[0] <= o[1] <= o[2] <= 100 and (r["c"] is None or r["c"] >= o[1]))
+            if not ok: bad.append(f"{p}: {r['n']} went from {q['g']} of {q['k']} games to {r['g']} of {r['k']}, odds {o}")
+    return bad
+
+
+def fetch(raw, now, rel):
+    """this season's files and the ones for every season, four tries each"""
+    os.makedirs(raw, exist_ok=True)
+    for name, url in [(f, u) for _, f, _, u in SOURCES] + EVERY:
+        p = os.path.join(raw, name.format(now))
+        for n in range(4):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(f"{rel}/{url.format(now)}", headers={"User-Agent": "dynasty-trade-calc-refresh"}), timeout=180) as r, open(p + ".new", "wb") as f: f.write(r.read())
+                break
+            except Exception as e:      # a dropped connection has many names
+                if n == 3: raise
+                print(f"retry {name.format(now)}: {e}"); time.sleep(5 * (n + 1))
+        os.replace(p + ".new", p)
+
+
+def run(*a): subprocess.run([sys.executable, os.path.join(HERE, a[0]), *a[1:]], check=True)
+def stop(why): print(f"::error::{why}", flush=True); sys.exit(1)
+def stamp(season, week, games): json.dump(dict(season=season, week=week, games=games, weeks=hashes()), open(STAMP, "w"), indent=1)
+
+
+def weekly(raw, now, last_slot):
+    """the Tuesday job, after its download. Ends the program itself when something is wrong"""
+    page = json.load(open(PAGE, encoding="utf-8")); still = f"Rookies 2.0 Beta: still through Week {page['through']}."; n, week, miss, part = gaps(raw, now)
+    if miss or part:
+        if last_slot: stop(f"{still} Not in yet: {lacking(miss, part)}. Run this workflow again once it is: no box to tick.")
+        print(f"::warning::{still} Not in yet: {lacking(miss, part)}. The next run tries again."); return
+    print(f"{now}: all {n} games through week {week} have stats, snap counts, rosters and injury reports for both teams", flush=True); F = [os.path.join(HERE, f"{p}_{k}.csv") for k in ("weeks", "rookies", "current") for p in POS] + [STAMP, PAGE]; was = {f: open(f, "rb").read() for f in F}
+    def back(why):
+        for f, b in was.items(): open(f, "wb").write(b)
+        stop(f"{still} Not updated: {why}.")
+    try:
+        run("season.py", raw)
+        if all(open(f, "rb").read() == was[f] for f in F[:8]) and json.loads(was[STAMP])["week"] == week: print(f"nothing new: the page is through Week {page['through']}"); return
+        wrong = [f"{p.upper()} {x}" for p, f in zip(POS, F) for x in earlier(was[f].decode(), open(f, encoding="utf-8").read(), now)]
+        if wrong: back("; ".join(wrong))
+        stamp(now, week, n); run("current.py", "--season"); run("make_beta_json.py"); wrong = odd(page, json.load(open(PAGE, encoding="utf-8")))
+    except subprocess.CalledProcessError as e: back(f"{os.path.basename(e.cmd[1])} stopped with an error (see above)")
+    if wrong: back("; ".join(wrong[:5]) + (f"; and {len(wrong) - 5} more" if len(wrong) > 5 else ""))
+    print(f"Rookies 2.0 Beta: through Week {week} (was {page['through']})")
+
+
 def main():
-    raw, C = sys.argv[1], constants(); now = C["NOW"]
+    raw, C = os.path.abspath(sys.argv[1]), constants(); now = C["NOW"]
     if "--all" in sys.argv:
         bad = 0
         for y in range(C["FIRST"], now + 1): n, w, miss, part = gaps(raw, y); bad += bool(miss and y >= 2011); print(f"{y}: {n} games through week {w}" + ("" if not miss else "; missing " + ", ".join(f"week {a} {b} {c}" for a, b, c in miss)))
         sys.exit(1 if bad else 0)
-    if "--check" not in sys.argv:
-        for name, url in [(f, u) for _, f, _, u in SOURCES] + [("injuries_{}.csv", "injuries/injuries_{}.csv"), ("games.csv", "schedules/games.csv")]: p = os.path.join(raw, name.format(now)); urllib.request.urlretrieve(f"{C['REL']}/{url.format(now)}", p + ".new"); os.replace(p + ".new", p)
+    if "--check" not in sys.argv: fetch(raw, now, C["REL"])
+    if "--weekly" in sys.argv: return weekly(raw, now, "--last-slot" in sys.argv)
     n, week, miss, part = gaps(raw, now)
-    if miss or part: sys.exit("NOT BUILT. " + "; ".join(([f"finished games with no {k}: " + ", ".join(f"week {w} {t}" for w, t, m in miss if m == k) for k in dict.fromkeys(m for _, _, m in miss)]) + [f"week {w} isn't over" for w in part]))
-    print(f"{now}: all {n} games through week {week} have stats, snap counts and rosters for both teams")
+    if miss or part: sys.exit("NOT BUILT. " + lacking(miss, part))
+    print(f"{now}: all {n} games through week {week} have stats, snap counts, rosters and injury reports for both teams")
     if "--check" in sys.argv: return
-    run = lambda *a: subprocess.run([sys.executable, os.path.join(HERE, a[0]), *a[1:]], check=True); run("build.py", raw); json.dump(dict(season=now, week=week, games=n, weeks=hashes()), open(STAMP, "w"), indent=1); run("current.py"); run("make_beta_json.py")
+    run("build.py", raw); run("season.py", raw); stamp(now, week, n); run("current.py"); run("make_beta_json.py")      # season.py once more: it fills in Year 1 at the season's end, which build.py leaves blank
 
 
 if __name__ == "__main__": main()

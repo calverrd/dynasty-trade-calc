@@ -19,14 +19,15 @@ def say(ok, text):
 class Raw:
     """weekly lines {player: {season: {week: (ppr, catches, passing tds, targets, carries, passes, team)}}}, the draft, the schedule"""
     def __init__(s, raw, first=2005):
-        s.raw = raw; s.W = collections.defaultdict(lambda: collections.defaultdict(dict)); s.draft = collections.defaultdict(list); s.games = collections.defaultdict(list)
+        s.raw = raw; s.W = collections.defaultdict(lambda: collections.defaultdict(dict)); s.draft = collections.defaultdict(list); s.games = collections.defaultdict(list); s.open = collections.defaultdict(set)      # open: weeks of a season with a game still to play
         for y in range(first, NOW + 1):
             for r in s.rows(f"nfl_week_{y}.csv"):
                 if r["season_type"] == "REG": s.W[r["player_id"]][y][int(r["week"])] = tuple(num(r[c]) for c in ("fantasy_points_ppr", "receptions", "passing_tds", "targets", "carries", "attempts")) + (code(r["team"]),)
         for r in s.rows("draft_picks.csv"):
             if r["position"] in ("QB", "RB", "WR", "TE"): s.draft[(r["position"], int(r["season"]))].append(r)
         for r in s.rows("games.csv"):
-            if r["game_type"] == "REG" and int(r["season"]) >= first and r["home_score"] not in ("", "NA"):
+            if r["game_type"] == "REG" and r["home_score"] in ("", "NA"): s.open[int(r["season"])].add(int(r["week"]))
+            elif r["game_type"] == "REG" and int(r["season"]) >= first:
                 for k in ("home_team", "away_team"): s.games[(int(r["season"]), code(r[k]))].append(int(r["week"]))
         s.by = {(p, y, int(r["pick"])): r for (p, y), v in s.draft.items() for r in v}
 
