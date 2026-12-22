@@ -1190,3 +1190,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
     the January list). (2) Question 4, a file that mixes Role Forecast versions: it can't, `build_stats.py` gives "rf" to every RB, WR and TE or to none.
   - Files: docs only. Here JANUARY_PROCESS.md and this board; on redraft-trade-calc docs/reports/weekly-models.md. After the League work landed on main (1281fa8, which adds an option to `projOf`), check_mix, check_role, check_se_edge,
     check_kdst, check_proj_ranges, check_league, check_jan_staged, check_report and check_scout_audit pass on it.
+- Dec 22 (ebfd982 on main: 0a3f2b7 and 49318b1, pushed on the owner's word: "Push"): both beta views can show one class, any set of classes, or all of them (owner: "can we add a feature to select which classes I want to view as well as an all classes filter. Then I'd be able to
+  look at all Blue Chip Tight ends for example").
+  - beta-classes.js (new: the class menu, the year buttons and the words, shared by both pages), rookies-beta.html, prospects.html (Prospects 2.0 Beta tab only), index.html (What changed), site-checks.yml (the new file in its path list), README.md, tests/site/README.md, NOTES.md
+    (entry and both audit rows).
+  - No model, odds, tier or data file changes: it filters what is listed. 2024 can't be picked and isn't in All classes. The tier filter now stays when the position changes, where the position has that tier.
+  - Merged first: main through 98ac32f (the weekly models, the rookie beta's opened row and projected B2S, the League fixes). The opened row changed rookies-beta.html too; theirs is the base and the class menu went back on top of it.
+  - Tests: check_prospects_beta 353 -> 454, check_rookies_beta 286 -> 397 (every row once across all classes, each tier, every sort, picked sets, phones, the hub frame), 20 planted faults caught, all 37 site test files pass on the merged tree.
+  - The rookie beta's Tuesday job, first runs on GitHub: 51160645385 (by hand, 20:25 UTC) and 51167451256 (its own schedule, 20:55 UTC). Both found all 224 games and nothing newer than Week 15, so neither committed anything; 25 seconds or less.
+  - Seen, not changed: at exactly 1,024 px wide the quarterbacks' table on Rookies 2.0 Beta runs 28 px past its card's padding since the projected column came in (tight ends 3 px; nothing scrolls sideways, 1,100 px and up is fine).
+  - Needs: Gemini's look at the class menu on both pages. It has confirmed both tabs as they were before it (98ac32f).
