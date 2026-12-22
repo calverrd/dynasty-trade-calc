@@ -900,3 +900,32 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - (Dec 19, 00:05 CT Dec 20) Hold card: "right about 6 in 10" replaced by the share of similar trades ahead after 2 years (HH_ODDS, N154; hold_read/hold_hit_cells.py: by 2-year edge band x Hit, each band within ~5 pts across 2020–24 seasons); glossary line updated. check_card_log, check_calc_picks, check_site passed. Needs Gemini's confirmation.
 - (Dec 20) Hold card tooltip: season-spread wording softened and the untested pick-heavy trades named (Gemini nit on ab2c35b). Wording only.
 - (Dec 20) Pre-draft snapshots: scripts/predraft/snapshot_predraft.py + wr-model.yml step (weekly, N155); tested on today's files (81 players), a not-due week and a post-draft phase (skipped).
+
+### Log — The weekly numbers rebuilt: Projections, Role Forecast, Schedule Edge (Dec 22, branch `models-dec22`; live on main since 2e0feab, Dec 22)
+- Owner: check the usage score, Role Forecast, Schedule Edge and projections for accuracy, and make them better where that's possible.
+- Labs (plans committed before scores): scripts/backtests/stack_lab/, role_v3/, sched_edge_v2/. Full-sample differences, 95% ranges:
+  - Proj against the old fixed mix, squared error: 2022–2025 −0.136 [−0.194, −0.076], 4 of 4; 2026 Weeks 1–15 −0.162 [−0.321, −0.004]. Start / sit pairs 57.0% → 57.3% (Sleeper 56.5%).
+  - Role Forecast miss, 2020–2025: RB 3.328 → 3.207, WR 3.061 → 2.918, TE 2.092 → 1.966, 6 of 6 each; 2026 3.280 → 3.130, 2.929 → 2.744, 2.024 → 1.871.
+  - Schedule Edge, next 4 weeks, rank correlation, 2014–2025: 0.092 → 0.131, 12 of 12 (second look); 2026 0.103 → 0.186.
+- Code: scripts/proj/mix.py + mix_model.json (new), build_proj.py (`build_mix`, `fill_roofs`, snapshot fields 9–10), build_lines.py (`fill_roofs`), build_streamers.py, scorecard.py
+  ("mix" block, repeatable last digit), scripts/build_stats.py (`role_priors`, "rf"), index.html (`projOf`, `usageScore` v3, `rfComp`, `seEdges`, How it works).
+- Tests: new tests/proj/test_mix.py (12), test_role_priors.py (3), tests/site/check_mix.mjs (25), check_role.mjs (24), check_se_edge.mjs (40), each new number checked against the lab's own
+  fitted model; check_jan_staged and check_data updated. Mutation runs: 8 on the mix, 6 on the forecast, 7 on the Edge, all caught.
+- Raw FPA / PAE × Season / Last 4 × six positions × two windows: 1,536 rows identical to the live page. As-of leakage audit: passed.
+- Kickers and D/ST (same day, owner's add): scripts/backtests/kdst_v2/ (plan and both forms committed before any 2018+ score; k = 2).
+  - Scoring against Sleeper's box scores, 2021–2026: kicker points the same in 94.7% → 99.8%, D/ST points allowed 97.6% → 100% (3,166 team-games). build_stats.py `build_def`, `build_k`.
+  - Kicker formula K2 (spread, late-season outdoors): pairs 2004–2025 +0.58 [+0.23, +0.95], 18 of 22; 2018–2025 +0.14, 6 of 8; 2026 not vetoed. index.html `K2_W`, kdst_log.py `K2_W`.
+  - D/ST with the spread: fails (2018–2025 −0.05, 3 of 8). Not built. Sleeper / experts in the mix: no weight helped on 2018–2021, so 2022–2025 wasn't scored.
+  - Taken back out: the dome credit kickers would have got from `fill_roofs` (the Dec 18 roof lab had tested it: N144).
+  - tests/proj/test_kdst.py (9; 11 mutations caught), check_kdst.mjs 51 (page = script for every team-game left).
+- Off, waiting on the owner: the expert consensus inside the mix (N177).
+- Needs Gemini's confirmation: Stats, Player card, How it works, and the small parts of Scout, League and the Weekly Report named in NOTES "Audit status".
+
+### Log — After an outside review of `models-dec22` (Dec 22, same branch; live with it)
+- Fixed: `carry_over` (a played team keeps its mix), `check_inputs` (a missing input switches the mix off for that run and is named), the page's note and comparison when a run made no mix, report cards (Proj against the
+  page before; K and D/ST with 2026; Role Forecast's WR bias), the finish odds' lookup back to v2 on every game.
+- Tests: test_mix.py 19 (was 12), check_mix.mjs 31 (was 25), check_role.mjs updated. New lab files: stack_lab/midweek.py, range2026.py, role_v3/finish_lookup.py, stamp.py.
+- `fixes-dec22` holds the bug fixes alone. The consensus stays off: its publisher's terms want permission first (N177).
+- Needs a confirmation pass on these fixes.
+- After the push: GitHub's first run of the updated tests/site/check_kdst.mjs failed on a missing library (it runs scripts/proj/kdst_log.py, which needs pandas; the job never installed it). site-checks.yml installs it now; reproduced and checked in a clean
+  environment (without: the same error; with: 47 of 47). The other 38 steps passed, and nothing on the site was involved.

@@ -1,0 +1,9 @@
+stamp: plan stack_lab/PLAN.md sha256 2e9b02abef19, commit f82b1c9 at 2026-12-22T11:16:02-06:00; script sha256 c58504c69d78 (not committed as run); run started 2026-12-22T11:19:10-06:00
+
+2022-2025: 23144 player-games, squared error against the fixed mix -0.1364; by position QB -0.322 RB -0.079 WR -0.121 TE -0.150
+   player clusters       (871), 100,000 draws: [-0.1929, -0.0795]; share of draws below 0 100.0%
+   season-week clusters  (72), 100,000 draws: [-0.1958, -0.0760]; share of draws below 0 100.0%
+
+2026 Weeks 1-15: 4987 player-games, squared error against the fixed mix -0.1623; by position QB -0.950 RB -0.163 WR +0.010 TE -0.157
+   player clusters       (550), 100,000 draws: [-0.2743, -0.0509]; share of draws below 0 99.8%
+   season-week clusters  (15), 100,000 draws: [-0.3206, -0.0036]; share of draws below 0 97.8%

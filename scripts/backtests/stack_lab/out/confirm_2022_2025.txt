@@ -1,0 +1,59 @@
+# Stack lab confirmation 2022-2025: 23144 player-games, Sleeper projected > 0 and on the field; 77% with a consensus rank; ranges 95%, wider of player / season-week clusters
+                  RMSE     dMSE     MAE   bmMAE   bias   dMSE by position / by season
+inc             5.8603  +0.0000  4.2702  4.2393  +0.10   QB +0.000 RB +0.000 WR +0.000 TE +0.000 | 2022 +0.000 2023 +0.000 2024 +0.000 2025 +0.000
+sl              5.8912  +0.3623  4.2179  4.2365  -0.07   QB +0.934 RB +0.375 WR +0.249 TE +0.319 | 2022 +0.567 2023 +0.394 2024 +0.168 2025 +0.313
+oursf           6.0140  +1.8243  4.5500  4.4003  +0.47   QB +1.632 RB +2.127 WR +2.003 TE +1.274 | 2022 +1.892 2023 +1.517 2024 +1.980 2025 +1.906
+W               5.8598  -0.0069  4.2710  4.2411  +0.11   QB -0.094 RB -0.007 WR +0.029 TE -0.034 | 2022 +0.048 2023 -0.035 2024 -0.004 2025 -0.039
+E               5.8503  -0.1182  4.2759  4.2307  +0.18   QB -0.267 RB +0.098 WR -0.203 TE -0.136 | 2022 -0.056 2023 -0.209 2024 -0.100 2025 -0.110
+E+              5.8367  -0.2764  4.2386  4.2196  +0.08   QB -0.582 RB -0.025 WR -0.373 TE -0.248 | 2022 -0.212 2023 -0.337 2024 -0.284 2025 -0.275
+
+E against inc: squared error -0.1182 [-0.1911, -0.0395] (season-week clusters); seasons better 4/4
+   QB: -0.267 [-0.612, +0.075] n 2196
+   RB: +0.098 [-0.061, +0.267] n 5750
+   WR: -0.203 [-0.308, -0.089] n 9667
+   TE: -0.136 [-0.228, -0.041] n 5531
+   bias-matched miss -0.0085; start/sit 0.5661 vs 0.5634 (52185 pairs), points lost per pair 3.175 vs 3.202
+
+E against sl: squared error -0.4805 [-0.6286, -0.3383] (player clusters); seasons better 4/4
+   QB: -1.201 [-2.017, -0.346] n 2196
+   RB: -0.277 [-0.579, +0.016] n 5750
+   WR: -0.453 [-0.646, -0.253] n 9667
+   TE: -0.455 [-0.749, -0.207] n 5531
+   bias-matched miss -0.0058; start/sit 0.5726 vs 0.5645 (52166 pairs), points lost per pair 3.130 vs 3.242
+=> E: conditions 1 True | 2 True | 3 True | 4 True | 5 (beats Sleeper) True -> PASS (2026 veto next)
+
+E+ against inc: squared error -0.2764 [-0.3822, -0.1739] (season-week clusters); seasons better 4/4
+   QB: -0.582 [-1.102, -0.067] n 2196
+   RB: -0.025 [-0.218, +0.188] n 5750
+   WR: -0.373 [-0.528, -0.224] n 9667
+   TE: -0.248 [-0.381, -0.130] n 5531
+   bias-matched miss -0.0196; start/sit 0.5675 vs 0.5623 (52183 pairs), points lost per pair 3.188 vs 3.245
+
+E+ against sl: squared error -0.6387 [-0.7889, -0.4955] (player clusters); seasons better 4/4
+   QB: -1.516 [-2.218, -0.779] n 2196
+   RB: -0.400 [-0.725, -0.078] n 5750
+   WR: -0.622 [-0.828, -0.401] n 9667
+   TE: -0.568 [-0.891, -0.306] n 5531
+   bias-matched miss -0.0169; start/sit 0.5730 vs 0.5630 (52180 pairs), points lost per pair 3.127 vs 3.262
+=> E+: conditions 1 True | 2 True | 3 True | 4 True | 5 (beats Sleeper) True -> PASS (2026 veto next)
+
+E+ against E: squared error -0.1582 [-0.2160, -0.1004] (season-week clusters); seasons better 4/4
+   QB: -0.315 [-0.604, -0.014] n 2196
+   RB: -0.123 [-0.240, -0.009] n 5750
+   WR: -0.170 [-0.264, -0.076] n 9667
+   TE: -0.113 [-0.194, -0.030] n 5531
+   bias-matched miss -0.0111; start/sit 0.5681 vs 0.5651 (52182 pairs), points lost per pair 3.168 vs 3.205
+=> E+ over E: earns its complexity
+
+shown minus actual, by Sleeper band:
+            sl   inc     E    E+       n
+sl                                      
+(0, 3]   -0.48  0.20  0.33  0.15  6731.0
+(3, 6]   -0.01  0.30  0.41  0.32  4138.0
+(6, 10]   0.08  0.08  0.08  0.01  4539.0
+(10, 15] -0.03 -0.18 -0.13 -0.15  4879.0
+(15, 40]  0.47  0.05  0.15  0.10  2857.0
+
+E by week slice: {Interval(0, 4, closed='right'): -0.181, Interval(4, 8, closed='right'): -0.166, Interval(8, 12, closed='right'): -0.009, Interval(12, 18, closed='right'): -0.114}
+ranked rows only: -0.1526 n 17924
+average move |E - today|: 0.3 points; moved 1+ point: 4%

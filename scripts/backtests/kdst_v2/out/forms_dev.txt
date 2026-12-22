@@ -1,0 +1,5 @@
+# K2 and D2 against the live formulas (dev); 2026-12-22 16:08Z; pairs = of two teams the same week, the one projected higher scored more; ranges 95%, week clusters, 3,000 draws
+Kickers, 2004-2017             n  6275 | pairs 57.21% vs 56.36%  +0.84 (boot mean +0.84) [+0.36, +1.32], better in 12 of 14 seasons | squared error -0.124 [-0.209, -0.033], 9 of 14
+                               mean-matched miss 3.421 vs 3.436, miss 3.420 vs 3.430 | weekly rank corr 0.193 vs 0.170 | top 5 scored 8.42 vs 8.33, top 12 8.25 vs 8.12
+D/ST, 2004-2017                n  6276 | pairs 60.29% vs 59.98%  +0.31 (boot mean +0.31) [+0.02, +0.59], better in 11 of 14 seasons | squared error -0.473 [-0.735, -0.203], 12 of 14
+                               mean-matched miss 5.148 vs 5.180, miss 5.143 vs 5.172 | weekly rank corr 0.281 vs 0.272 | top 5 scored 11.71 vs 11.58, top 12 10.56 vs 10.60
