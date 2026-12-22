@@ -51,7 +51,8 @@ The expert consensus (weekly K and D/ST ranks, October 2020 on) is scored beside
 
 ## Files
 
-`rows.py`, `audit_scores.py`, `fetch_sleeper.py`, `panel.py`, `ratings.py`, `base.py` (live formulas on past weeks), `forms.py` (K2 / D2 and the verdict).
+`fetch.py`, `rows.py`, `audit_scores.py`, `panel.py`, `ratings.py`, `base.py` (live formulas on past weeks), `explore.py` and `explore_dst.py` (2002-2017), `forms.py` (K2 / D2 and the
+verdict), `mixdata.py` and `mixdev.py` (Sleeper and the experts). After the verdict: `fair.py`, `ahead.py`, `bench.py`. Run order: ../stack_lab/README.md.
 
 ## Verdict on 2004-2025 (written Dec 22, before 2026 was opened; `out/forms_confirm.txt`)
 
@@ -64,3 +65,25 @@ The expert consensus (weekly K and D/ST ranks, October 2020 on) is scored beside
   weight on Sleeper makes it worse. D/ST: Sleeper 0.8 worse than ours, experts 0.4 worse, no weight better than +0.02. 2022-2025 was not scored for a mix.
 
 2026 rule as filed: K2 is vetoed if pairs and squared error are both worse. D/ST is printed for the record only.
+
+## 2026, and what was checked after (Dec 22)
+
+- **2026 Weeks 3-15 (`out/forms_2026.txt`):** K2 pairs +0.10 [-1.27, +1.56], squared error -0.262 [-0.535, -0.036]: not vetoed, so **K2 ships**. D2, for the record: -0.54 pairs,
+  squared error +0.280: the test was right to stop it.
+- **On even terms (`out/fair.txt`):** the live kicker weights were fit on 2016-2025, so they had seen the answers there. With both formulas refit on earlier seasons only, K2 is ahead by
+  +0.47 [+0.19, +0.76] over 2004-2025 (17 of 22) and +0.33 [-0.13, +0.79] over 2018-2025 (6 of 8). The spread alone brings +0.51 of the +0.65 before 2016 but +0.06 of the +0.27
+  since; the cold weeks alone +0.06 and +0.12.
+- **Weeks with no line yet (`out/ahead.txt`):** +0.55, +0.40 and +0.43 at 1, 2 and 3 weeks ahead over 2004-2025; ahead in 2026 at all three.
+- **Against Sleeper and the experts (`out/bench.txt`):** on the same team-weeks, kickers +2.09 pairs on Sleeper [+0.99, +3.19] and +0.39 on the consensus [-0.53, +1.33]; D/ST +0.70 [+0.12, +1.24]
+  and +0.42 [-0.24, +1.07]. 2026 so far: level on kickers (both ranges include 0), +2.82 on the consensus for D/ST [+0.84, +4.66], one season.
+
+## Where I'd look hardest for my own error, after the fact
+
+- **How much of K2 is old football.** The recent gain is small and its range includes 0 (2018-2025). The rule was met because it asked for the sign and 5 of 8 seasons there, not for a clear win. If a stricter
+  reader wants a clear win since 2018, K2 hasn't got one.
+- **Many looks came before.** At least six earlier labs scored kickers and D/STs on parts of 2002-2025 (one tried the spread for kickers on 2016-2025 and saw nothing), and the screen here ran some 80 inputs on
+  2002-2017. The spread's t of 6 survives any count of those; the cold cut's 3.7 is less certain, and Week 13 was simply the first week tried.
+- **Closing lines.** Every score here uses them. The page has the posted line at its last build; a Tuesday number is worse for the live formula and K2 alike, but the comparison with the experts' Friday lists leans our way.
+- **The experts and Sleeper are scored on points in the league-average scoring of the site.** Sleeper's kicker number pays misses by distance; its rank order barely changes with that.
+- **Sleeper's 2018-2020 box scores** disagree with nflverse more often (points allowed 86-99% the same) than later ones (100%). The scoring rules were read off 2021-2026.
+- **The neutral-site games** count the listed home team's roof and no home edge; there are 1 to 9 a season.

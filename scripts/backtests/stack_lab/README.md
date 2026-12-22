@@ -1,6 +1,6 @@
-# The three Dec 22 2026 labs: how to rerun them
+# The four Dec 22 2026 labs: how to rerun them
 
-`stack_lab/` (the shown projection), `../role_v3/` (Role Forecast and usage score), `../sched_edge_v2/` (Schedule Edge). Each has a PLAN.md: what was frozen when, what was scored once,
+`stack_lab/` (the shown projection), `../role_v3/` (Role Forecast and usage score), `../sched_edge_v2/` (Schedule Edge), `../kdst_v2/` (kickers and D/ST). Each has a PLAN.md: what was frozen when, what was scored once,
 and where to look hardest for a mistake. `out/` holds the printouts the page and METHODS quote.
 
 Two folders outside the repo, set by environment variables: `RAW_DIR` (downloads, about 450 MB; default ~/dec22_raw) and `LAB_DIR` (working files; default ~/dec22_lab). Needs
@@ -15,7 +15,7 @@ pandas, numpy, scikit-learn, scipy, pyarrow. Every script reads those two and th
     python3 stack_lab/xframe.py && python3 stack_lab/join.py && python3 stack_lab/build_stack.py && python3 stack_lab/ecr.py
     python3 stack_lab/dev1.py ... dev5.py              # development, 2018-2021 only
     python3 stack_lab/confirm.py                       # 2022-2025; --veto for the season in progress
-    python3 stack_lab/nocons.py; ss_nocons.py; ss_range.py; qb6.py; roof.py; ranges_check.py     # after the verdicts
+    python3 stack_lab/nocons.py; ss_nocons.py; ss_range.py; qb6.py; roof.py; roof_closed.py; ranges_check.py     # after the verdicts
     python3 stack_lab/export_model.py REPO             # writes scripts/proj/mix_model.json, then make_fixture.py REPO
 
     # the role
@@ -30,5 +30,13 @@ pandas, numpy, scikit-learn, scipy, pyarrow. Every script reads those two and th
     python3 sched_edge_v2/se_confirm.py; se_confirm_b.py                  # first look, second look; --veto
     python3 sched_edge_v2/se_final.py $LAB_DIR/se_w2.json                 # the page's SE2_W; then se_fixture.py REPO
 
-**January:** refit with 2026 in, in this order: `fetch.py`, the build steps, then `export_model.py`, `role_export.py` and `se_final.py` with their last training season moved from 2025 to
-2026, then the three fixtures. The page's tests fail until weights and fixtures agree.
+    # kickers and D/ST (needs statsmodels for explore.py)
+    python3 kdst_v2/fetch.py; rows.py; audit_scores.py                    # the site's own scoring code on every game since 1999, against Sleeper's box scores
+    python3 kdst_v2/panel.py; ratings.py; base.py; explore.py; explore_dst.py              # 2002-2017 only
+    python3 kdst_v2/forms.py dev; forms.py confirm; forms.py 2026         # the two frozen forms
+    python3 kdst_v2/mixdata.py; mixdev.py                                 # Sleeper and the experts, 2018-2021 only
+    python3 kdst_v2/fair.py; ahead.py; bench.py                           # after the verdicts
+    python3 kdst_v2/forms.py fit                                          # the page's and kdst_log.py's K2_W
+
+**January:** refit with 2026 in, in this order: `fetch.py`, the build steps, then `export_model.py`, `role_export.py`, `se_final.py` and `kdst_v2/forms.py fit` with their last training season
+moved from 2025 to 2026, then the three fixtures. The page's tests fail until weights and fixtures agree.
