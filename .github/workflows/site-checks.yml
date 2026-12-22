@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/refresh/check_games.py", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -79,6 +79,24 @@ jobs:
         if: always()
         run: node tests/site/check_watch_2028.mjs .   # Tailwind from its CDN, as the Prospects page step
 
+      # the Prospects page's Prospects 2.0 Beta tab (Dec 22, owner): its own file for QB / RB / WR / TE against every row, sort,
+      # filter and opened row it draws, no 2024 player, phones, a missing file, and the live board unchanged by it
+      - name: Prospects 2.0 Beta
+        if: always()
+        run: node tests/site/check_prospects_beta.mjs .   # Tailwind from its CDN, as the Prospects page step
+
+      # the Rookies tab's Rookies 2.0 Beta view (Dec 22, owner): its own file against the lab's and every row it draws, no 2024
+      # rookie, phones, a missing file, the switch in the hub, and the four Year 2-3 cards unchanged by it
+      - name: Rookies 2.0 Beta
+        if: always()
+        run: node tests/site/check_rookies_beta.mjs .   # Tailwind from its CDN, as the Prospects page step
+
+      # its sources (Dec 22, Fable): every finished game has stats for both teams before the page's file can be written, on
+      # made-up schedules; and the committed file was built from week files that passed
+      - name: Rookies 2.0 Beta sources
+        if: always()
+        run: python3 tests/site/check_rookies_refresh.py .
+
       # the Rookies tab (Gemini's Rookies audit, Dec 14): every position's card, an empty class, the sort reset, the owner
       # lookup, the track record, one number everywhere, the young-core count for early hitters, an injected offseason file
       # and a missing one, phones; and the Year 2-3 builders' shared rules (y2_rules.py) on made-up inputs
@@ -88,6 +106,12 @@ jobs:
       - name: Year 2-3 rules
         if: always()
         run: python3 tests/site/check_y2_rules.py .
+
+      # the Tuesday refresh's missing-game check (Dec 22, owner): the rule on made-up files, and stats-refresh.yml's own if:
+      # lines walked for each slot, so a finished game without stats can't be built into the site by a later edit
+      - name: Tuesday refresh waits for missing stats
+        if: always()
+        run: python3 tests/site/check_tuesday_games.py .
 
       # the League tab (Gemini's League audit, Dec 14): an orphan and a co-owned roster, the lottery, both draft orders,
       # playoff odds and their trend, a league's own playoff field, Rankings = the playoff model's numbers (a team with no

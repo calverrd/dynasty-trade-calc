@@ -1,0 +1,51 @@
+1. QB: SPLIT BY WHETHER THE ROOKIE YEAR SETTLED IT (a 20+ rookie season is already the hit)
+  all                                 84 players, 29 hits, -0.0124 of the whole difference
+  rookie year already a 20+ season    11 players, 11 hits, -0.0284 of the whole difference
+  not settled                         73 players, 18 hits, +0.0160 of the whole difference
+  the 73 not settled: error new 0.4424, live 0.4240; new minus live +0.0184 [-0.0423, +0.0779], 7 of 13 classes; AUC new 0.825, live 0.839
+  the live model with a settled rookie marked done: error 0.3686, AUC 0.900; new minus it +0.0160 [-0.0371, +0.0655], 7 of 13 classes
+  what the live model said for the 11 settled: 54% to 96%
+  at WR, RB and TE nobody is settled after one year: B2S needs a second season
+
+2. THE HIGHEST ODDS, answer not settled, season end, rookies with 2+ games
+  new  95-100%: 14 names, said 98.1%, 11 hit (79%); missed: Trent Richardson 2012 (99.7%, finished 13.0), Doug Martin 2012 (98.1%, finished 13.4), Kyle Pitts 2021 (99.4%, finished 11.4)
+  new  90-95%:  7 names, said 92.2%, 6 hit (86%); missed: Tank Dell 2023 (90.5%, finished 13.2)
+  new  75-90%: 11 names, said 83.2%, 10 hit (91%)
+  new  50-75%: 33 names, said 58.9%, 19 hit (58%)
+  live 95-100%:  5 names, said 98.1%, 3 hit (60%)
+  live 90-95%:  6 names, said 92.4%, 5 hit (83%)
+  live 75-90%: 15 names, said 83.7%, 11 hit (73%)
+  live 50-75%: 52 names, said 61.1%, 31 hit (60%)
+  3 or more misses in 14 if the odds were right (1.9% each): 0.20%
+  90% and up together: 21 names, said 96%, 17 hit (81%); by position RB 8 of 10, TE 1 of 2, WR 8 of 9
+  the career number at 75% and up, no hit season yet, classes 2011-2020: 23 names, said 84%, 21 did (91%); at 90% and up 4 names, 4 did
+
+3. A 95% CAP (not used: it would change a verdict after the fact)
+  WR: new minus live -0.0360, with the new model held to 95% -0.0355
+  RB: new minus live +0.0034, with the new model held to 95% -0.0125
+  TE: new minus live -0.0213, with the new model held to 95% -0.0388
+  QB: new minus live -0.0124, with the new model held to 95% -0.0058
+
+4. THE PIECES BEHIND THE TOP, each class by a fit without it
+  projected 0-8 points in Year 2: 303 who played, off by +0.0 on average, spread said 3.1, real 3.3
+  projected 8-12 points in Year 2: 145 who played, off by -0.0 on average, spread said 3.6, real 3.9
+  projected 12-16 points in Year 2:  78 who played, off by +0.2 on average, spread said 4.1, real 4.1
+  projected 16- points in Year 2:  61 who played, off by -0.2 on average, spread said 4.5, real 4.9
+  of 139 projected at 12+, 4 fell more than 2 spreads short: Elijah Moore 2021 (projected 13.4 after 12.6, got 6.6), Trent Richardson 2012 (projected 19.1 after 17.0, got 9.1), Kyle Pitts 2021 (projected 17.3 after 12.9, got 9.0), Jake Haener 2023 (projected 14.4 after 0.0, got 1.9)
+  said 93%+ to have a Year 2 season: 113 players, said 96%, 92% did
+  said 80%+ to have a Year 2 season: 188 players, said 87%, 87% did
+  said 50%+ to have a Year 2 season: 299 players, said 68%, 71% did
+  after a full rookie year, no Year 3 season: 67% when Year 2 was lost (119 players), 22% otherwise
+  the same among those said 80%+ to play Year 2: 47% (34), 14%
+
+5. THE SHOWING RULE (any lead at season end and over the season): how often a no-better model passes
+  WR: 45% of random sign flips by class
+  RB: 46% of random sign flips by class
+  TE: 46% of random sign flips by class
+  QB: 37% of random sign flips by class
+
+6. THE CAREER NUMBER BY GAMES PLAYED, classes 2011-2020, after team games 4 to 15
+  0-0 games played: all 2892 said 8.3%, 3.8% did; at 50%+ 12 players, said 69%, 7 did
+  1-3 games played: all 1750 said 11.8%, 10.1% did; at 50%+ 32 players, said 68%, 16 did
+  4-6 games played: all 1985 said 25.3%, 27.5% did; at 50%+ 115 players, said 73%, 81 did
+  7-17 games played: all 2925 said 36.0%, 40.0% did; at 50%+ 123 players, said 75%, 93 did

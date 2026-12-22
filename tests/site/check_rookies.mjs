@@ -138,6 +138,8 @@ const TABS = { QB: 'qbs', WR: 'rookies', RB: 'rbs', TE: 'tes' };
     return { live: live.length, bad: live.filter(x => x.idx !== x.tab || !x.on).slice(0, 3), qbUnit: qb ? qb.unit : null, qbLive: qb && qb.s2on ? y2Live(qb) : null }; })()`);
   ok(`a Year 2-3 player's live odds are the same in the tab's file and the site-wide index (${n6.live} players)`, n6.live > 5 && !n6.bad.length, JSON.stringify(n6.bad));
   ok(`QB marks and PPG say 6-point passing TDs (${n6.qbUnit}${n6.qbLive ? '; ' + n6.qbLive.slice(0, 60) : ''})`, n6.qbUnit === ' (6-pt passing TDs)' && (!n6.qbLive || /6-pt passing TDs/.test(n6.qbLive)), JSON.stringify(n6));
+  // 7a. (Dec 22) the card's two columns say what they are: before the draft = any season ever (QB: Years 1-3, the model's own window), now = Year 2 or 3
+  for (const [pos, want] of [['WR', 'any season ever'], ['RB', 'any season ever'], ['TE', 'any season ever'], ['QB', 'any of Years 1–3']]) { const t = await ev(`(() => { const x = Y2IDX.by, k = Object.keys(x).find(z => z.startsWith('${pos}|') && x[z].yr === Y2IDX.season && x[z].now != null); return pmnPriorTable({ pos: '${pos}', name: x[k].n }, x[k]); })()`); ok(`${pos} card: before the draft reads "${want}", now "Year 2 or 3 only"`, t.includes(`>${want}<`) && t.includes('>Year 2 or 3 only<'), t.slice(0, 300)); }
   // 7. the young-core count and the card
   const h7 = await J(`(() => { const E = P.filter(p => p && !p.pick && V[p.id] && (lifeStage(p) || {}).early).map(p => { const y = youngOdds(p), L = lifeStage(p);
       return { n: p.name, odds: y && y.odds, src: y && y.src, live: !!(L.y && L.y.s2on), panel: L.y && L.y.s2on ? (pmnLivePanel(p) || '').replace(/<[^>]+>/g, ' ').includes(L.y.s2_stage === 'settled' ? 'Year 2' : Math.round(L.y.now) + '%') : null }; });

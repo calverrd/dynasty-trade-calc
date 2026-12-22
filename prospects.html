@@ -47,6 +47,37 @@
     html.nl header > p:not(#prNlSub) { display: none; }
     html.nl main[data-prsub="board"] > section:nth-of-type(1), html.nl main[data-prsub="tiers"] > section:nth-of-type(2) { display: none; }
     html.nl main[data-prsub="tiers"] > #w28 { display: none; }   /* (Dec 21, Gemini) the 2028 list goes with the board tab */
+    /* (Dec 21, owner: "nest this under the prospects tab as a Prospects 2.0 Beta") the beta tab: its own section, New look
+       only, and the rest of the page hidden while it is open. Everything in it is prefixed bt- so no live rule reaches it */
+    #beta { display: none; }
+    html.nl main[data-prsub="beta"] > :not(header):not(#prNlTabs):not(#beta) { display: none; }
+    html.nl main[data-prsub="beta"] > #beta { display: block; }
+    #beta :is(select, input, .bt-btn) { min-height: 44px; border-radius: 12px; }
+    #beta .bt-name { min-height: 44px; }
+    .bt-heat td { text-align: right; padding: 8px; font-variant-numeric: tabular-nums; }
+    .bt-heat td.bt-t { text-align: left; min-width: 15rem; padding-left: 2px; }
+    .bt-heat .bt-gap { border-left: 6px solid #fff; } .dark .bt-heat .bt-gap { border-left-color: #0f172a; }
+    .bt-heat .bt-lab { display: none; }
+    @media (max-width: 1023.98px) {   /* cards below 1024: the eight columns and the twelve-mark matrix need about 960 */
+      .bt-list thead, .bt-heat thead { display: none; }
+      #beta tr:hover > td { background-image: none; }   /* the tables' row tint would show as patches on a card */
+      .bt-list, .bt-list tbody, .bt-heat, .bt-heat tbody { display: block; }
+      .bt-list tr.bt-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name tier" "odds odds" "b2 pick" "res res"; gap: 8px; align-items: center; padding: 10px 12px; margin-top: 8px; border: 1px solid #e3e6eb; border-radius: 12px; background: #f6f7f9; }
+      .dark .bt-list tr.bt-row { border-color: #262b33; background: #0f1216; }
+      .bt-list tr.bt-row > td { display: block; padding: 0; text-align: left; }
+      .bt-list tr.bt-row > td:is([data-c="pos"], [data-c="none"]), .bt-list:not([data-past]) tr.bt-row > td[data-c="res"] { display: none; }
+      .bt-list td[data-c="name"] { grid-area: name; } .bt-list td[data-c="tier"] { grid-area: tier; } .bt-list td[data-c="odds"] { grid-area: odds; }
+      .bt-list td[data-c="b2"] { grid-area: b2; } .bt-list tr.bt-row > td[data-c="pick"] { grid-area: pick; text-align: right; } .bt-list td[data-c="res"] { grid-area: res; }
+      .bt-list td[data-c="b2"]::before { content: 'Proj best 2 '; font-size: 11px; color: #64748b; } .bt-list[data-one] td[data-c="b2"]::before { content: 'Proj best season '; }
+      .dark .bt-list td[data-c="b2"]::before { color: #94a3b8; }
+      .bt-list .pr-esbwrap { width: 100%; }
+      .bt-list tr.bt-more, .bt-list tr.bt-more > td { display: block; }
+      .bt-heat tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 12px 0 6px; }
+      .bt-heat td { padding: 6px 2px; text-align: center; } .bt-heat .bt-gap, .dark .bt-heat .bt-gap { border-left: 0; }
+      .bt-heat td.bt-t { grid-column: 1 / -1; padding: 0 0 4px; min-width: 0; }
+      .bt-heat td.bt-lab { display: block; grid-column: 1 / -1; text-align: left; font-size: 11px; padding: 6px 0 3px; }
+      .bt-heat td[data-m]::before { content: attr(data-m); display: block; font-size: 11px; font-weight: 400; line-height: 1.2; }
+    }
     html.nl [role="group"][aria-label="Position"] { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); width: 100%; border-radius: 12px; }
     html.nl .pos-btn, html.nl [data-b2pos], html.nl .w28-view, html.nl .w28-pos, html.nl #w28Yr { min-height: 44px; }
     html.nl #tierf, html.nl #typef, html.nl #search, html.nl #resetAll { min-height: 44px; border-radius: 12px; }
@@ -197,6 +228,11 @@
         </table></div>
       </div>
     </section>
+
+    <!-- (Dec 21-22, owner) Prospects 2.0 Beta: the live models retrained on B2S (scripts/backtests/prospects_v3/live_on_b2s.py),
+         read from data/prospects-beta.json and drawn by betaShow() when the tab opens. New look only. Nothing else on the
+         site reads that file; the board, tiers, cards and tags stay on the live odds. -->
+    <section id="beta" aria-label="Prospects 2.0 Beta"></section>
   </main>
 
   <script>
@@ -552,15 +588,16 @@
       if (!document.getElementById('nl-inter')) { const l = document.createElement('link'); l.id = 'nl-inter'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap'; document.head.appendChild(l); }
       if (det && !det.dataset.nlclosed && !st.nlSeen) { det.open = false; det.dataset.nlclosed = '1'; }   // "How to read this" starts closed
       st.nlSeen = true;
-      if (!st.sub) { try { st.sub = localStorage.getItem('dtc_prsub') === 'tiers' ? 'tiers' : 'board'; } catch (e) { st.sub = 'board'; } }
+      if (!st.sub) { try { const v = localStorage.getItem('dtc_prsub'); st.sub = v === 'tiers' || v === 'beta' ? v : 'board'; } catch (e) { st.sub = 'board'; } }
       main.dataset.prsub = st.sub;
       const h1 = document.querySelector('header h1');
       let sub = document.getElementById('prNlSub');
       if (!sub) { sub = document.createElement('p'); sub.id = 'prNlSub'; sub.className = 'text-[11px] text-slate-500 dark:text-slate-400 mt-0.5'; h1.after(sub); }
       sub.textContent = `${BOARD_DATE ? `Consensus board ${boardDay()} · ` : ''}${PM_SETTLED ? `${D.pros.length} prospects` : 'Loading the model files'} · tier and odds from the Prospect Models`;
       let tabs = document.getElementById('prNlTabs');
-      if (!tabs) { tabs = document.createElement('div'); tabs.id = 'prNlTabs'; tabs.setAttribute('role', 'tablist'); tabs.className = 'grid grid-cols-2 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold'; sec[0].before(tabs); }
-      tabs.innerHTML = [['board', PM_SETTLED ? `Prospect board (${D.pros.length})` : 'Prospect board'], ['tiers', 'Tier track records']].map(([k, l]) => `<button type="button" role="tab" data-prsub="${k}" aria-selected="${st.sub === k}" class="min-h-[44px] rounded-lg ${st.sub === k ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${l}</button>`).join('');
+      if (!tabs) { tabs = document.createElement('div'); tabs.id = 'prNlTabs'; tabs.setAttribute('role', 'tablist'); tabs.className = 'grid grid-cols-3 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold'; sec[0].before(tabs); }
+      tabs.innerHTML = [['board', PM_SETTLED ? `Prospect board (${D.pros.length})` : 'Prospect board'], ['tiers', 'Tier track records'], ['beta', 'Prospects 2.0 Beta']].map(([k, l]) => `<button type="button" role="tab" data-prsub="${k}" aria-selected="${st.sub === k}" class="min-h-[44px] rounded-lg ${st.sub === k ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${l}</button>`).join('');
+      if (st.sub === 'beta') betaShow();
       let more = document.getElementById('prMore');
       const need = !st.frozen && all > (st.shown || []).length;
       if (need && !more) { more = document.createElement('button'); more.type = 'button'; more.id = 'prMore'; more.className = 'w-full min-h-[44px] rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs font-bold text-blue-600 dark:text-blue-400'; document.getElementById('srcNote').before(more); }
@@ -572,6 +609,136 @@
       const b2p = e.target.closest('[data-b2pos]'); if (b2p) { st.b2pos = b2p.dataset.b2pos; renderB2Grade(); return; }
       const mk = e.target.closest('[data-prmark]'); if (mk) { const [pos, i] = mk.dataset.prmark.split('|'); st.mk[pos] = +i; renderTop(); }
     });
+    // ---- (Dec 21-22, owner) Prospects 2.0 Beta: the live models with one change, what counts as a hit: B2S (his best two
+    // seasons of Years 1-3, averaged) for WR, RB and TE; QB keeps his best single season of Years 1-3 (owner, Dec 18), so its
+    // odds are the live file's. Built by scripts/backtests/prospects_v3/live_on_b2s.py from the live files and the live code.
+    // Loaded the first time the tab opens; it keeps its own state and touches nothing the live board uses. Odds are rounded
+    // down and tiers come from the file (cut on unrounded odds), as on the board. The file leaves out the 2024 class, which
+    // January still has to grade. Every number shown comes from the file; BTP holds only each position's words.
+    const BT = { d: null, v: null, state: '', pos: 'WR', cls: '', tier: '', q: '', k: 'h', dir: -1, open: new Set(), all: false, max: 12 };
+    const BT_SAME = 'Retrained on B2S, it puts prospects in about the same order as the live odds do, and as draft slot alone does.';
+    const BT_B2S = { two: 'Best 2 seasons avg, Years 1–3', proj: 'Proj best 2', first: 'B2S comes first and sets the tiers.', cuts: 'The cuts are half the live model’s, because two seasons at a mark by Year 3 is harder than one season at any point.',
+      odds: h => `averaging ${h}+ PPR points a game over his best two seasons in Years 1–3 (7+ games, weeks 1–17; a shorter season counts as 0)` };
+    const btOlder = v => { const o = v.grade.older; return `From the ${o.classes.join('–')} classes, which it never learned from, ${o.hits} of its ${o.n} ${v.tiers[0].name}s hit, against ${o.slot} of the top ${o.n} by draft slot.`; };
+    const BTP = {
+      QB: { many: 'quarterbacks', one: 'quarterback', two: 'Best season, Years 1–3', proj: 'Proj best season', first: 'His best season in Years 1–3 comes first and sets the tiers.', cuts: 'The cuts are the live model’s own.',
+        odds: h => `a season at ${h}+ points a game in Years 1–3 (8+ games, 6-point passing touchdowns)`,
+        good: 'This is the live quarterback model. It already runs on his best season in Years 1–3, so nothing about it changes.',
+        facts: r => [['Share of team’s rushing yards, final season', r.ru == null ? 'Unknown' : `${r.ru}%`], ['Type', esc(r.ty || 'Unknown')]] },
+      RB: { ...BT_B2S, many: 'running backs', one: 'running back',
+        cuts: 'Blue Chip starts at 50%, as it does for quarterbacks: the model gives him better than even odds.',
+        good: BT_SAME, now: 'Live board today, a 15+ season ever',
+        facts: (r, past) => [['Share of team’s catches, final season', r.rs == null ? 'Unknown' : `${r.rs}%`], ['Combine forty (counts on Day 3)', r.nf == null ? (past ? 'Unknown' : 'Not yet') : r.nf ? 'Didn’t run' : 'Ran']] },
+      WR: { ...BT_B2S, many: 'receivers', one: 'receiver',
+        good: BT_SAME, now: 'Live board today, a 14+ season ever',
+        facts: r => [['Draft rank among receivers', `WR${r.rk}`], ['Early declare', r.ed ? 'Yes' : 'No'], ['Breakout age (20.0 or younger counts)', r.bo == null ? 'None found' : r.bo.toFixed(1)]] },
+      TE: { ...BT_B2S, many: 'tight ends', one: 'tight end', odds: h => `${BT_B2S.odds(h).replace('PPR points a game', 'points a game')}, with 1.5 points a catch`,
+        good: `${BT_SAME} That’s on only 14 hits.`, now: 'Live board today, a 12+ season ever',
+        facts: (r, past) => [['Weight (over 258 counts against him)', r.wt == null ? (past ? 'Unknown' : 'Not yet') : `${r.wt} lb`], ['Share of team’s receiving yards (counts for 14+)', r.ms == null ? 'Unknown' : `${r.ms}%`]] } };
+    function betaShow() {
+      const host = document.getElementById('beta'); if (!host || BT.state === 'ok' || BT.state === 'loading') return;
+      BT.state = 'loading'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">Loading the beta odds…</p>';
+      fetch('./data/prospects-beta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+        for (const v of Object.values(d.pos)) v.list = v.rows.map(x => Object.fromEntries(v.fields.map((f, i) => [f, x[i]])));
+        BT.d = d; BT.cls = String(d.season); BT.state = 'ok'; betaPos(host, BT.pos);
+      }).catch(e => { BT.state = 'failed'; host.innerHTML = '<p class="text-sm text-slate-500 dark:text-slate-400 py-4">The beta odds didn’t load. Open the tab again to retry.</p>'; console.warn('Prospects 2.0 Beta: data file', e); });
+    }
+    function betaPos(host, pos, focus) {   // the class and the search stay when the position changes; the tier filter, the sort and open rows don't
+      BT.pos = pos; BT.v = BT.d.pos[pos]; BT.tier = ''; BT.k = 'h'; BT.dir = -1; BT.all = false; BT.open.clear(); betaFrame(host); betaRows(); if (focus) host.querySelector(`[data-btp="${pos}"]`).focus();
+    }
+    const btCard = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4';
+    function betaFrame(host) {
+      const d = BT.d, v = BT.v, w = BTP[BT.pos], ctl = 'px-3 rounded-lg text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700', g = v.grade;
+      const years = [...new Set([...v.list.map(r => r.yr), ...d.held])].sort((a, b) => b - a);
+      const th = (k, l, cls = 'text-left') => `<th class="${cls} py-2 px-2 whitespace-nowrap"><button type="button" data-btk="${k}" class="font-bold hover:text-sky-600 cursor-pointer" aria-pressed="${BT.k === k}">${l}</button></th>`;
+      host.innerHTML = `<div class="${btCard} mb-4 text-sm leading-relaxed">
+          <h2 class="font-bold">Prospects 2.0 <span class="ml-1 align-middle text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Beta</span></h2>
+          <p class="mt-1 text-slate-700 dark:text-slate-300">The live prospect models with one change: a hit is now <strong>B2S</strong>, his best two seasons in Years 1&ndash;3, averaged. The inputs are the same. Quarterbacks already run on their best season in Years 1&ndash;3, so their odds match the live board. The other three run lower here, because averaging two seasons at the mark is harder than reaching it once. This is a side test, not a preview of the board’s next update. Nothing else on the site uses this tab: the board, player cards and trade tags still show the live odds.</p>
+        </div>
+        <div class="${btCard} mb-4 space-y-3">
+          <div class="bt-pos grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold" role="group" aria-label="Beta position">${['QB', 'RB', 'WR', 'TE'].filter(p => d.pos[p]).map(p => `<button type="button" data-btp="${p}" aria-pressed="${p === BT.pos}" class="bt-btn ${p === BT.pos ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${p}</button>`).join('')}</div>
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <select id="btCls" aria-label="Draft class" class="${ctl} min-w-0 font-semibold">${years.map(y => d.held.includes(y) ? `<option value="${y}" disabled>${y} class (closed)</option>` : `<option value="${y}"${String(y) === BT.cls ? ' selected' : ''}>${y} class</option>`).join('')}</select>
+            <select id="btTier" aria-label="Model tier" class="${ctl} min-w-0"><option value="">All tiers</option>${v.tiers.map(t => `<option>${esc(t.name)}</option>`).join('')}</select>
+            <select id="btSort" aria-label="Sort by" class="${ctl} min-w-0 lg:hidden">${[['h', 'Best odds'], ['pb', w.proj], ['pk', 'Draft pick'], ['b2s', 'Result']].map(([k, l]) => `<option value="${k}">Sort: ${l}</option>`).join('')}</select>
+            <input id="btQ" type="search" value="${esc(BT.q)}" placeholder="Search ${w.many}…" aria-label="Search ${w.many}" class="${ctl} col-span-2 order-last sm:order-none w-full sm:w-auto sm:flex-1">
+            <span id="btCount" class="text-xs text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <table class="bt-list w-full text-xs sm:text-sm"${BT.pos === 'QB' ? ' data-one' : ''}>
+            <thead class="text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800"><tr>
+              <th class="text-left py-2 pr-2">Prospect</th><th class="text-left py-2 px-2">Pos</th>${th('h', 'Model tier')}
+              <th class="text-left py-2 px-2 whitespace-nowrap">Pre-draft odds</th><th class="text-left py-2 px-2 whitespace-nowrap">Post-draft odds</th>
+              ${th('pb', w.proj, 'text-right')}${th('pk', 'Draft pick', 'text-right')}${th('b2s', 'Result')}
+            </tr></thead>
+            <tbody id="btRows" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+          </table>
+          <button type="button" id="btMore" class="bt-btn w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs font-bold text-blue-600 dark:text-blue-400"></button>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Tap a prospect for more on him. Odds are his chance of ${w.odds(v.head)}. “Any year” is his chance of one ${v.head}+ season at any point. Odds for finished classes come from a fit that never saw that class. Results run through the ${d.season - 2} season and are scored at the position he was drafted at. ${d.season} picks are the consensus board from ${(x => isNaN(x) ? esc(d.board) : x.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }))(new Date(d.board + 'T12:00:00Z'))}${BT.pos === 'WR' ? ', and those ages are estimated' : ''}. This tab doesn’t update when the board does.</p>
+        </div>
+        <div class="${btCard} mb-4">
+          <h2 class="text-sm font-bold">Tier matrix: ${w.many}</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-3">The share of each tier at each mark or more, classes ${g.classes[0]}&ndash;${g.classes[1]} (${g.n} drafted ${w.many}), each scored by a fit that never saw his class. ${w.first} ${w.cuts} The indigo chips count newer classes, which aren’t in the rates.</p>
+          <table class="bt-heat w-full text-xs sm:text-sm border-separate" style="border-spacing:0 2px"><thead class="text-[11px] text-slate-500 dark:text-slate-400">
+            <tr><th></th><th colspan="6" class="pb-1 text-center font-bold text-sky-700 dark:text-sky-400">${w.two}</th><th colspan="6" class="pb-1 text-center font-bold text-emerald-700 dark:text-emerald-400">A season at each mark, any year of his career</th></tr>
+            <tr><th class="text-left py-1.5">Tier · n</th>${[0, 1].map(() => v.marks.map(m => `<th class="text-right px-2 py-1.5">${m}+</th>`).join('')).join('')}</tr>
+          </thead><tbody id="btHeat">${v.matrix.map(betaTier).join('')}</tbody></table>
+        </div>
+        <div class="${btCard} text-sm leading-relaxed">
+          <h2 class="font-bold">How does the ${BT.pos} model do${BT.pos === 'QB' ? '' : ' on B2S'}?</h2>
+          <p id="btGood" class="mt-1 text-slate-700 dark:text-slate-300">${w.good} ${btOlder(v)}</p>
+          <p class="mt-2 text-slate-700 dark:text-slate-300">This is how often each one puts a ${w.one} who made the mark above one who didn’t (AUC; 0.5 is a coin flip), classes ${g.classes[0]}&ndash;${g.classes[1]}. The odds come from fits that never saw the class. Draft slot is just the order they were picked in.</p>
+          <table id="btAuc" class="mt-2 text-xs sm:text-sm"><thead class="text-[11px] text-slate-500 dark:text-slate-400"><tr><th></th><th class="text-right py-1 pl-6">${v.head}+</th><th class="text-right py-1 pl-6">${v.second}+</th></tr></thead><tbody>
+            ${[['b2s', BT.pos === 'QB' ? 'Live model' : 'Live model on B2S'], ['now', 'Live odds as they are'], ['slot', 'Draft slot alone']].filter(([k]) => g.auc[k]).map(([k, l], i) => `<tr class="${i ? '' : 'font-bold'}"><td class="py-1">${l}</td>${g.auc[k].map(x => `<td class="py-1 pl-6 text-right tabular-nums">${x.toFixed(3)}</td>`).join('')}</tr>`).join('')}
+          </tbody></table>
+        </div>`;
+      host.querySelectorAll('[data-btp]').forEach(b => b.addEventListener('click', () => { if (b.dataset.btp !== BT.pos) betaPos(host, b.dataset.btp, true); }));
+      host.querySelector('#btCls').addEventListener('change', e => { BT.cls = e.target.value; BT.q = ''; host.querySelector('#btQ').value = ''; BT.all = false; betaRows(); });
+      host.querySelector('#btTier').addEventListener('change', e => { BT.tier = e.target.value; betaRows(); });
+      host.querySelector('#btSort').addEventListener('change', e => { BT.k = e.target.value; BT.dir = BT.k === 'pk' ? 1 : -1; betaRows(); });
+      host.querySelector('#btQ').addEventListener('input', e => { BT.q = e.target.value; betaRows(); });
+      host.querySelector('#btMore').addEventListener('click', () => { BT.all = !BT.all; betaRows(); });
+      host.querySelectorAll('[data-btk]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.btk; BT.dir = BT.k === k ? -BT.dir : k === 'pk' ? 1 : -1; BT.k = k; betaRows(); }));
+      host.querySelector('#btRows').addEventListener('click', e => { const b = e.target.closest('[data-bt]'); if (!b) return; BT.open.has(b.dataset.bt) ? BT.open.delete(b.dataset.bt) : BT.open.add(b.dataset.bt); betaRows(b.dataset.bt); });
+    }
+    const down1 = v => (Math.floor(v * 10 + 1e-6) / 10).toFixed(1);   // points rounded down like the odds: 13.98 is a 13.9, not a 14.0 "Starter"
+    const btPct = (k, n) => { const p = 100 * k / n, r = Math.round(p); return `${p > 0 && r === 0 ? 1 : p < 100 && r === 100 ? 99 : r}%`; };   // never 0% when someone did it
+    function betaTier(m) {
+      const v = BT.v, t = v.tiers.find(x => x.name === m.tier), iH = v.marks.indexOf(v.head), iS = v.marks.indexOf(v.second), h = 100 * m.b2s[iH] / m.n, s2 = 100 * (m.b2s[iS] - m.b2s[iH]) / m.n;
+      const cells = (key, label) => `<td class="bt-lab text-slate-500 dark:text-slate-400">${label}</td>` + m[key].map((k, i) => `<td data-m="${v.marks[i]}+" class="${key === 'any' && !i ? 'bt-gap' : ''} ${key === 'b2s' && i === iH ? 'font-extrabold' : ''}" style="background:${heat(k / m.n)};color:#111827" title="${k} of ${m.n}">${btPct(k, m.n)}</td>`).join('');
+      return `<tr data-tier="${esc(m.tier)}"><td class="bt-t"><div class="flex items-center gap-2"><span class="font-bold text-sm">${esc(m.tier)}</span><span class="w-24 h-2.5 rounded overflow-hidden flex shrink-0" role="img" aria-label="${v.head}+ ${btPct(m.b2s[iH], m.n)}, ${v.second} to ${v.head} ${Math.round(s2)}%, under ${v.second} ${Math.round(100 - h - s2)}%"><i class="pr-e block h-full" style="width:${h}%"></i><i class="pr-s block h-full" style="width:${s2}%"></i><i class="pr-b block h-full" style="width:${100 - h - s2}%"></i></span></div>
+        <div class="flex flex-wrap items-center gap-1 mt-1 text-[11px]"><span class="px-1.5 rounded font-bold ${TIER_CLS[m.tier] || ''}">${t.max >= 100 ? '\u2265' + t.min + '%' : t.min === 0 ? '<' + t.max + '%' : t.min + '\u2013' + t.max + '%'}</span><span class="text-slate-500 dark:text-slate-400">${m.b2s[iH]}/${m.n}</span>${m.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-600 dark:text-amber-400">small sample</span>' : ''}${Object.entries(m.now).filter(x => x[1]).map(([y, n]) => `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold">${n} in '${y.slice(2)}</span>`).join('')}</div></td>
+        ${cells('b2s', BTP[BT.pos].two)}${cells('any', 'A season at each mark, any year')}</tr>`;
+    }
+    function betaRow(r) {
+      const v = BT.v, w = BTP[BT.pos], past = r.yr < BT.d.season, id = `${r.yr}-${r.pk}`, open = BT.open.has(id), lvl = r.b2s == null ? -1 : r.b2s >= v.head ? 2 : r.b2s >= v.second ? 1 : 0;
+      const any = `<div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Any year ${v.head}+ <strong class="tabular-nums text-slate-700 dark:text-slate-300">${Math.floor(r.any)}%</strong></div>`;
+      const bar = `<td class="py-2 px-2" data-c="odds">${oddsBar({ hit: r.h, second: r.s }, v)}${any}</td>`, none = `<td class="py-2 px-2 text-[11px] text-slate-500 dark:text-slate-400" data-c="none">${past ? `Not saved for ${r.yr}` : 'Locks at the draft'}</td>`;
+      const res = !past ? '' : lvl < 0 ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${RES_CLS.wait}">In progress</span>`
+        : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${[RES_CLS.bust, RES_CLS.st, RES_CLS.hit][lvl]}">${['Bust', `Starter (${v.second}+)`, `Hit (${v.head}+)`][lvl]} · ${down1(r.b2s)} PPG</span><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${r.bs ? `Best season ${down1(r.bs)} in ${r.bsy}` : 'No 8-game season'}</div>`;
+      const fact = ([l, x]) => `<div><dt class="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">${l}</dt><dd class="font-bold tabular-nums">${x}</dd></div>`, pc = x => `${Math.floor(x)}%`;
+      const facts = [[`Draft slot alone, ${v.head}+`, pc(r.slot)], ...(w.now ? [[w.now, r.now == null ? 'No odds' : `${pc(r.now)} · ${esc(r.nt)}`]] : []), [`Starter, ${v.second}+`, pc(Math.max(r.s, r.h))], [`Top tier, ${v.top}+`, pc(r.t)], ...w.facts(r, past)];
+      return `<tr class="bt-row" data-id="${id}"><td class="py-2 pr-2" data-c="name"><button type="button" data-bt="${id}" aria-expanded="${open}" class="bt-name text-left cursor-pointer font-semibold"><span class="text-slate-500 dark:text-slate-400 mr-1">${open ? '▾' : '▸'}</span>${esc(r.n)}<span class="block text-[11px] font-normal text-slate-500 dark:text-slate-400">${esc(r.sc)}${past ? ` · ${r.yr} class` : ''}</span></button></td>
+        <td class="py-2 px-2" data-c="pos">${posTag(BT.pos)}</td><td class="py-2 px-2 whitespace-nowrap" data-c="tier">${tierPill(r.tier)}</td>${past ? none + bar : bar + none}
+        <td class="py-2 px-2 text-right whitespace-nowrap" data-c="b2"><span class="tabular-nums font-semibold">${r.pb.toFixed(1)}</span> <span class="text-[11px] text-slate-500 dark:text-slate-400">PPG</span></td>
+        <td class="py-2 px-2 text-right" data-c="pick"><div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${past ? `Rd ${r.rd} · ${r.yr}` : 'projected'}</div></td>
+        <td class="py-2 px-2" data-c="res">${res}</td></tr>${open ? `<tr class="bt-more bg-slate-50 dark:bg-slate-800/40"><td colspan="8" class="px-3 py-3"><dl class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(8.5rem,1fr))">${facts.map(fact).join('')}</dl></td></tr>` : ''}`;
+    }
+    function betaRows(focus) {
+      const d = BT.d, w = BTP[BT.pos], q = nn(BT.q), base = BT.v.list.filter(r => (q ? nn(r.n).includes(q) : String(r.yr) === BT.cls));
+      if (BT.k === 'b2s' && !base.some(r => r.b2s != null)) { BT.k = 'h'; BT.dir = -1; }   // nobody in view has a result yet
+      const rows = base.filter(r => !BT.tier || r.tier === BT.tier)
+        .sort((a, b) => (a[BT.k] == null) - (b[BT.k] == null) || BT.dir * ((a[BT.k] ?? 0) - (b[BT.k] ?? 0)) || b.h - a.h || a.pk - b.pk);
+      const past = rows.some(r => r.yr < d.season), list = document.querySelector('.bt-list'), more = document.getElementById('btMore'), srt = document.getElementById('btSort');
+      srt.value = BT.k; srt.querySelector('[value="b2s"]').disabled = !base.some(r => r.b2s != null);
+      list.toggleAttribute('data-past', past); list.querySelectorAll('thead th')[7].hidden = !past;
+      const other = q ? Object.keys(BTP).filter(p => p !== BT.pos && d.pos[p] && d.pos[p].list.some(r => nn(r.n).includes(q))) : [];   // he's on another position's list
+      document.getElementById('btRows').innerHTML = rows.length ? rows.slice(0, BT.all ? rows.length : BT.max).map(betaRow).join('') : `<tr><td colspan="8" class="py-4 text-slate-500 dark:text-slate-400">No ${w.one} matches${other.length && !BT.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}. The ${d.held.join(', ')} class is closed until after this season.</td></tr>`;
+      if (!past) document.querySelectorAll('#btRows td[data-c="res"]').forEach(c => { c.hidden = true; });
+      document.querySelectorAll('#beta [data-btk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.btk === BT.k));
+      document.getElementById('btCount').textContent = q ? `${rows.length} found` : `${rows.length} of ${base.length} ${+BT.cls === d.season ? `on the ${BT.cls} board` : `drafted ${w.many} in ${BT.cls}`}`;
+      more.hidden = rows.length <= BT.max; more.textContent = BT.all ? 'Show fewer' : `Show all ${rows.length}`;
+      if (focus) document.querySelector(`#btRows [data-bt="${focus}"]`)?.focus();
+    }
     { let w = window.innerWidth; window.addEventListener('resize', () => { const was = w < 640; w = window.innerWidth; if (NLON() && (w < 640) !== was && !st.edit) render(); }); }
     new MutationObserver(() => { if ((st.lastNl || false) !== NLON()) { st.lastNl = NLON(); render(); } }).observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
     st.lastNl = NLON();

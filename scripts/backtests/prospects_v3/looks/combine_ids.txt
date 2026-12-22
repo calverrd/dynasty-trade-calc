@@ -1,0 +1,41 @@
+RB: 13 Day 3 backs of classes 2005-2026 flagged as having no Combine forty who ran one
+  2005 Manuel White         pick 120  4.64
+  2005 Anthony Davis        pick 243  4.50
+  2006 Cedric Humes         pick 240  4.62
+  2007 Nate Ilaoa           pick 236  4.77
+  2010 Charles Scott        pick 200  4.68
+  2017 De'Angelo Henderson  pick 203  4.48
+  2021 Gerrid Doaks         pick 244  4.58
+  2023 Evan Hull            pick 176  4.47
+  2024 Isaiah Davis         pick 173  4.57
+  2024 Dylan Laube          pick 208  4.54
+  2025 Woody Marks          pick 116  4.54
+  2025 Jaydon Blue          pick 149  4.38
+  2026 Jam Miller           pick 245  4.42
+  error, best two seasons average, as built -> put right:
+    v3            2011-2023 at 14+ 0.2549 -> 0.2554, all marks 0.3281 -> 0.3288; 2005-2010 at 14+ 0.2812 -> 0.2818
+    current form  2011-2023 at 14+ 0.2742 -> 0.2753, all marks 0.3362 -> 0.3372; 2005-2010 at 14+ 0.3015 -> 0.3035
+  the locked RB odds made again: largest gap 0.000000
+  locked odds at 14+ over the seasons each class will have had -> put right
+    2024 Isaiah Davis     v3  0.4% ->  2.7%   current form  1.3% ->  5.0%
+    2024 Dylan Laube      v3  0.3% ->  1.7%   current form  1.0% ->  3.8%
+    2025 Woody Marks      v3  1.7% ->  5.6%   current form  1.5% ->  5.0%
+    2025 Jaydon Blue      v3  0.6% ->  1.9%   current form  0.9% ->  3.1%
+    2026 Jam Miller       v3  0.2% ->  0.7%   current form  0.6% ->  1.8%
+  everyone else in the locked file: largest change 0.35 points (Cam Skattebo), typical 0.04
+
+TE: 5 tight ends of classes 2005-2026 whose pounds over 258 change
+  2005 Tony Jackson         pick 196  used nothing, Combine 266
+  2006 Charles Davis        pick 167  used nothing, Combine 263
+  2006 T.J. Williams        pick 202  used nothing, Combine 269
+  2007 Michael Allan        pick 231  used nothing, Combine 255
+  2026 Will Kacmarek        pick  87  used 264, Combine 261
+  error, best two seasons average, as built -> put right:
+    v3            2011-2023 at 12+ 0.1914 -> 0.1914, all marks 0.2517 -> 0.2517; 2005-2010 at 12+ 0.2379 -> 0.2378
+    current form  2011-2023 at 12+ 0.2138 -> 0.2138, all marks 0.2520 -> 0.2520; 2005-2010 at 12+ 0.2292 -> 0.2287
+  the locked TE odds made again: largest gap 0.000000
+  locked odds at 12+ over the seasons each class will have had -> put right
+    2026 Will Kacmarek    v3  0.3% ->  0.4%   current form  2.0% ->  2.3%
+  everyone else in the locked file: largest change 0.00 points (Brock Bowers), typical 0.00
+
+wrote right_flags_2024_2026.csv (106 players), sha256 92075777e5589d28bcffc41c724a5de61a8d5fd94661fa4f642f69621f76f91f
