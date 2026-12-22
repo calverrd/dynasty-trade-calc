@@ -1,7 +1,7 @@
 """Opens the real page (index.html as main serves it) in Chrome and writes down what it prints. Nothing is taken from its code: every number here is text or a tooltip on the screen.
 Every Sleeper answer is kept the first time and handed back the same after that (SB_PRIV/snap), so the page and the second build work from one set of inputs. Two things are changed on the way in, never in the page:
 the league's scoring (to see one week in several scorings) and this week's opponents (Sleeper hasn't posted them yet; without them the page has no lineup check and no win chance to read).
-usage: python3 read_page.py setup | proj | edge | match [league tags]       (needs a server on SB_URL, Chrome, playwright; SB_TWCSS = a Tailwind sheet, since the CDN may be blocked)"""
+usage: python3 read_page.py setup | proj | edge | match | chart | sells | rookies [league tags]       (needs a server on SB_URL, Chrome, playwright; SB_TWCSS = a Tailwind sheet, since the CDN may be blocked)"""
 import asyncio, hashlib, json, os, re, sys
 from playwright.async_api import async_playwright
 from common import PRIV, NOW, WEEK, priv
@@ -140,4 +140,55 @@ async def match(tags):
                 if s.errs: print(t, r["roster_id"], s.errs)
         json.dump(out, open(os.path.join(CAP, f"match_{t}.json"), "w"), indent=0); print(t, len(out), "teams read;", sum("Your lineup check" in v for v in out.values()), "with a lineup check")
 
-if __name__ == "__main__": asyncio.run({"setup": setup}[sys.argv[1]]() if sys.argv[1] == "setup" else {"proj": proj, "edge": edge, "match": match}[sys.argv[1]](sys.argv[2:]))
+CHROWS = """()=>{const t=[...document.querySelectorAll('table')].find(t=>t.offsetParent&&/KTC VS FC/i.test(t.tHead?.innerText||''));if(!t)return null;
+ return [...t.tBodies[0].rows].filter(r=>r.cells.length>6).map(r=>{const c=[...r.cells],b=c[1].querySelector('button[data-player]');return {chip:(c[1].querySelector('[class*=pos-]')||{}).innerText||'',name:b?b.innerText.trim():c[1].innerText.split('\\n')[1]||'',
+  txt:c[1].innerText,tags:[...c[1].querySelectorAll('.strat-pill,[data-stratwhy]')].map(e=>[e.innerText.trim(),e.getAttribute('data-stratwhy')||'']),odds:[c[3].innerText.trim(),(c[3].querySelector('[title]')||{title:''}).title],src:c[4].innerText.trim(),gap:c[5].innerText.trim(),val:c[6].innerText.trim()}})}"""
+
+
+async def more(pg):
+    for _ in range(40):
+        m = pg.locator("button:visible", has_text=re.compile(r"^\s*Show more"))
+        if not await m.count(): return
+        await m.first.click(); await pg.wait_for_timeout(350)
+
+
+async def chart(tags):
+    """the Trade Chart: every row's value, the two sources beside it, the C: / R: tags with their reasons; and the pick-odds fold above it"""
+    for t in tags or TAGS:
+        async with Site({}, storage(t)) as s:
+            await s.open(URL + "#chart", 9000); await more(s.pg); r = await s.pg.evaluate(CHROWS)
+            p = await s.pg.evaluate("(()=>{const d=[...document.querySelectorAll('details')].find(e=>/What a rookie pick usually becomes/.test(e.innerText));if(!d)return '';d.open=true;return d.innerText})()")
+            json.dump({"rows": r, "picks": p}, open(os.path.join(CAP, f"chart_{t}.json"), "w"), indent=0); print(t, len(r or []), "rows,", sum(bool(x["tags"]) for x in r), "with a tag,", len(p), "letters of pick odds", s.errs)
+
+
+async def sells(tags):
+    """Scout & Waivers, Signals, whole league: the card of players past their position's age line, with the odds printed for each"""
+    for t in tags or TAGS:
+        async with Site({}, storage(t)) as s:
+            await s.open(URL + "#scout", 8000); await s.pg.locator("button[data-scsub=signals]:visible").last.click(); await s.pg.wait_for_timeout(900); await s.pg.locator("[data-bsview=all]:visible").first.click(); await s.pg.wait_for_timeout(1200)
+            for _ in range(8):
+                m = s.pg.locator("[data-scoutall]:visible", has_text=re.compile("^Show all"))
+                if not await m.count(): break
+                await m.first.click(); await s.pg.wait_for_timeout(400)
+            x = await s.pg.evaluate("document.body.innerText"); i = x.upper().find("SELL · AGE\n"); json.dump(x[i:i + 9000], open(os.path.join(CAP, f"sells_{t}.json"), "w")); print(t, i, s.errs)
+
+
+async def rookies(tags):
+    """Models, Rookies: the Year 2-3 odds table of every position and class the page lists"""
+    async with Site({}, storage("A")) as s:
+        o = {}
+        for pos, h in (("QB", "qbs"), ("WR", "rookies"), ("RB", "rbs"), ("TE", "tes")):
+            await s.open(URL + "?" + h + "#" + h, 6000)
+            sel = s.pg.locator("select:visible", has_text="(live)").first; yrs = await sel.evaluate("e=>[...e.options].map(o=>[o.value,o.text.trim()]).filter(o=>/^20/.test(o[1]))")
+            for v, y in yrs:
+                sel = s.pg.locator("select:visible", has_text="(live)").first; await sel.select_option(v); await s.pg.wait_for_timeout(500)
+                for _ in range(8):
+                    m = s.pg.locator("button:visible", has_text=re.compile(r"^\s*Show (all|more|the)", re.I))
+                    if not await m.count(): break
+                    await m.first.click(); await s.pg.wait_for_timeout(300)
+                o[f"{pos}|{y[:4]}"] = await s.pg.evaluate("""()=>{const t=[...document.querySelectorAll('table')].find(t=>t.offsetParent&&/PLAYER/i.test(t.tHead?.innerText||'')&&/PROJ|BEST/i.test(t.tHead.innerText));if(!t)return null;
+                  return {head:[...t.tHead.querySelectorAll('th')].map(x=>x.innerText.trim()),rows:[...t.tBodies[0].rows].filter(r=>r.dataset.y2open).map(r=>({id:r.dataset.y2open,c:[...r.cells].map(c=>c.innerText.replace(/\\s+/g,' ').trim()),t:[...r.cells].map(c=>c.title||'')}))}}""")
+        json.dump(o, open(os.path.join(CAP, "rookies.json"), "w"), indent=0); print({k: (len(v["rows"]) if v else None) for k, v in o.items()}, s.errs)
+
+
+if __name__ == "__main__": asyncio.run({"setup": setup}[sys.argv[1]]() if sys.argv[1] == "setup" else {"proj": proj, "edge": edge, "match": match, "chart": chart, "sells": sells, "rookies": rookies}[sys.argv[1]](sys.argv[2:]))
