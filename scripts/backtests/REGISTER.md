@@ -200,6 +200,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   **Scored Dec 21 (out/lab.txt):** the fitted "expect next" passes for risers (MAE 3.774 -> 3.694, -0.080 [-0.142, -0.015], 9 of 10 seasons) and fallers (3.694 -> 3.598, -0.096 [-0.155,
   -0.040], 9 of 10). Last season's PPG in the starter odds fails at all three positions (WR -0.0020 [-0.0047, +0.0010], TE -0.0024 [-0.0054, +0.0005], RB none).
   Not a look: the shipped odds by weeks left, 2013-2025 (N159): fine to 3 weeks left, low with 2.
+- **Dec 21 (evening), filed with its code before scoring (scripts/backtests/report_cuts/PLAN.md; scored in 2026; k = 3, which uses this dataset's last 3 of 8 for 2026):** BUY against WATCH on
+  trade values (1); movers picked by a forecast (1); running hot picked by a forecast (1). Neighbouring cuts are printed as reports: no cut changes from them.
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one
