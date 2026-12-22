@@ -1,0 +1,9 @@
+## 2022-2025: 23144 player-games, RMSE new 5.849, old mix 5.860, Sleeper 5.891
+  vs sl   squared error -0.499 [-0.628, -0.376], seasons better 4/4 | pairs right 57.24% vs 56.42%  +0.82 [+0.24, +1.40] seasons better 3/4  QB +4.5 RB +0.0 TE +1.3 WR +0.9
+  vs inc  squared error -0.136 [-0.194, -0.076], seasons better 4/4 | pairs right 57.12% vs 56.82%  +0.30 [-0.04, +0.67] seasons better 4/4  QB +0.9 RB -0.0 TE +0.5 WR +0.4
+## 2026 W1-15: 4987 player-games, RMSE new 5.755, old mix 5.769, Sleeper 5.790
+  vs sl   squared error -0.398 [-0.637, -0.158], seasons better 1/1 | pairs right 57.85% vs 57.06%  +0.78 [-0.18, +1.79] seasons better 1/1  QB +3.3 RB -1.0 TE +3.8 WR +1.2
+  vs inc  squared error -0.162 [-0.320, -0.012], seasons better 1/1 | pairs right 58.15% vs 57.71%  +0.44 [-0.02, +0.86] seasons better 1/1  QB +4.4 RB -0.7 TE +2.2 WR +0.5
+## 2022-2026: 28131 player-games, RMSE new 5.832, old mix 5.844, Sleeper 5.873
+  vs sl   squared error -0.481 [-0.592, -0.367], seasons better 5/5 | pairs right 57.34% vs 56.53%  +0.81 [+0.32, +1.31] seasons better 4/5  QB +4.3 RB -0.1 TE +1.7 WR +0.9
+  vs inc  squared error -0.141 [-0.198, -0.082], seasons better 5/5 | pairs right 57.30% vs 56.97%  +0.33 [+0.01, +0.64] seasons better 5/5  QB +1.5 RB -0.2 TE +0.8 WR +0.4

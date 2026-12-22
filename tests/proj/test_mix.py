@@ -1,0 +1,165 @@
+"""The learned mix behind the shown projection (scripts/proj/mix.py, Dec 22 2026) and what feeds it.
+
+  - Same answer as the scikit-learn model that was scored: 70 player-games (fixtures/mix_parity.json, written by the lab from its own
+    fitted objects), with the consensus ranks in and with them missing.
+  - The consensus is OFF in the build (the owner's Dec 18 call: that feed is for comparison only).
+  - Fails soft: no model file, a broken one, no Sleeper feed. A player we have no number for keeps Sleeper's number.
+  - Consensus rules, for when it is switched on: last week's list and games already kicked off give nothing.
+  - Retractable roofs (build_proj.fill_roofs): a blank roof counts as closed at a retractable stadium only, and only before the game.
+  - The live scorecard grades the shown number from the week it is logged, and leaves older weeks alone.
+Usage: python3 tests/proj/test_mix.py
+"""
+import ast, json, math, os, sys, tempfile, unittest
+from datetime import datetime, timedelta, timezone
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))   # not sys.argv: other files in this folder rewrite it under discover
+sys.path.insert(0, os.path.join(ROOT, "scripts", "proj"))
+import numpy as np  # noqa: E402
+import pandas as pd  # noqa: E402
+import mix as MX  # noqa: E402
+
+BLEND = {"QB": 0.6, "RB": 0.25, "WR": 0.3, "TE": 0.45}
+SRC = open(os.path.join(ROOT, "scripts", "proj", "build_proj.py"), encoding="utf-8").read()
+
+
+def builder(name):
+    """One function out of build_proj.py, without running the script (it reads sys.argv and downloads on import)."""
+    node = next(n for n in ast.parse(SRC).body if isinstance(n, ast.FunctionDef) and n.name == name)
+    ns = {"pd": pd, "np": np}
+    exec(compile(ast.Module([node], []), name, "exec"), ns)
+    return ns[name]
+
+
+class Parity(unittest.TestCase):
+    def setUp(self):
+        self.m = MX.load_model()
+        self.rows = json.load(open(os.path.join(ROOT, "tests", "proj", "fixtures", "mix_parity.json")))["rows"]
+
+    def frame(self, ranks):
+        X = pd.DataFrame([r["x"] for r in self.rows]).astype(float)
+        if not ranks:
+            X[["ep", "epgap", "ecr_sd"]] = np.nan
+        return X.assign(position=[r["position"] for r in self.rows])
+
+    def test_correction_equals_the_scored_model(self):
+        for ranks, key in ((True, "correction"), (False, "correction_no_ranks")):
+            got = MX.correction(self.m, self.frame(ranks))
+            gap = np.abs(got - np.array([r[key] for r in self.rows])).max()
+            self.assertLess(gap, 1e-5, f"{key}: largest gap {gap}")
+        a, b = (np.array([r[k] for r in self.rows]) for k in ("correction", "correction_no_ranks"))
+        self.assertGreater(np.abs(a - b).max(), 0.05)   # the two cases really differ, so both were tested
+
+    def test_consensus_step(self):
+        for r in self.rows:
+            ep = MX.consensus_points(self.m, r["position"], r["ecr"])
+            want = r["mixed"]
+            got = r["today"] if math.isnan(ep) else r["today"] + self.m["we"] * (ep - r["today"])
+            self.assertAlmostEqual(got, want, places=4)
+
+    def test_curve_falls_with_rank(self):
+        for p, last in (("QB", 32), ("RB", 60), ("WR", 80), ("TE", 32)):
+            v = [MX.consensus_points(self.m, p, r) for r in range(1, last + 1)]
+            self.assertTrue(all(a > b for a, b in zip(v, v[1:])), p)
+
+
+class Shown(unittest.TestCase):
+    def setUp(self):
+        self.m = MX.load_model()
+        feed = [{"player_id": "1", "team": "AAA", "stats": {"pts_ppr": 18.0, "pass_int": 1.0, "pass_yd": 250}, "player": {"position": "QB"}},
+                {"player_id": "2", "team": "AAA", "stats": {"pts_ppr": 12.0, "rec": 5.0}, "player": {"position": "WR"}},
+                {"player_id": "3", "team": "BBB", "stats": {"pts_ppr": 0}, "player": {"position": "WR"}},
+                {"player_id": "4", "team": "BBB", "stats": {"pts_ppr": 9.0}, "player": {"position": "K"}}]
+        self.lines = MX.sleeper_lines(feed)
+
+    def test_lines(self):
+        self.assertEqual(set(self.lines), {"1", "2"})            # no projection or no position of ours: left out
+        self.assertAlmostEqual(self.lines["1"]["sl"], 17.0)      # QBs at -2 an interception (Sleeper's feed counts -1)
+        self.assertAlmostEqual(self.lines["2"]["sl"], 12.0)
+
+    def test_no_number_of_ours_keeps_sleeper(self):
+        t = pd.DataFrame({"sleeper_id": ["1"], "position": ["QB"], "proj": [20.0]})
+        D = MX.shown(t, self.lines, {}, self.m, BLEND).set_index("sid")
+        self.assertEqual(float(D.loc["2", "delta"]), 0.0)
+        self.assertAlmostEqual(float(D.loc["1", "today"]), 17.0 + 0.6 * 3.0)
+        self.assertLess(abs(float(D.loc["1", "shown"]) - float(D.loc["1", "today"])), 3.0)
+        self.assertAlmostEqual(float(D.loc["1", "delta"]), float(D.loc["1", "shown"]) - 17.0)
+
+    def test_rank_moves_him_we_of_the_way(self):
+        t = pd.DataFrame({"sleeper_id": [], "position": [], "proj": []})
+        D = MX.shown(t, self.lines, {"2": (3.0, 1.0)}, self.m, BLEND).set_index("sid")
+        ep = MX.consensus_points(self.m, "WR", 3.0)
+        self.assertAlmostEqual(float(D.loc["2", "shown"]), 12.0 + self.m["we"] * (ep - 12.0), places=6)
+
+    def test_fails_soft(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertIsNone(MX.load_model(os.path.join(d, "none.json")))
+            bad = os.path.join(d, "bad.json")
+            open(bad, "w").write("{\"features\": []}")
+            self.assertIsNone(MX.load_model(bad))
+        self.assertEqual(MX.sleeper_lines([]), {})
+        self.assertEqual(len(MX.shown(pd.DataFrame({"sleeper_id": [], "proj": []}), {}, {}, self.m, BLEND)), 0)
+
+
+class Consensus(unittest.TestCase):
+    def rows(self, hours):
+        k = (datetime.now(timezone.utc) + timedelta(hours=hours)).isoformat()
+        return [{"pos": "WR", "ecr": 4.0, "sd": 1.5, "team": "AAA", "fp_id": "9", "kickoff_utc": k},
+                {"pos": "K", "ecr": 1.0, "sd": 1.0, "team": "AAA", "fp_id": "8", "kickoff_utc": k}]
+
+    def test_rules(self):
+        ids, teams = {"9": "2", "8": "7"}, {"AAA"}
+        self.assertEqual(MX.consensus(self.rows(30), (2026, 16), 2026, 16, ids, teams), {"2": (4.0, 1.5)})
+        self.assertEqual(MX.consensus(self.rows(30), (2026, 15), 2026, 16, ids, teams), {})   # last week's list
+        self.assertEqual(MX.consensus(self.rows(-1), (2026, 16), 2026, 16, ids, teams), {})   # his game has kicked off
+        self.assertEqual(MX.consensus(self.rows(30), (2026, 16), 2026, 16, ids, {"BBB"}), {})
+
+    def test_off_by_default(self):
+        """Owner, Dec 18 2026: that feed is for comparison only. Turning it on is his call, and this test changes with it."""
+        line = next(x for x in SRC.splitlines() if x.startswith("CONSENSUS_ON ="))
+        self.assertTrue(line.startswith("CONSENSUS_ON = False"), line)
+
+
+class Roofs(unittest.TestCase):
+    def test_fill(self):
+        g = []
+        for s in (2024, 2025):
+            for wk in range(1, 9):
+                g += [dict(season=s, week=wk, home_team="RET", roof="closed" if wk % 4 else "open", home_score=20.0),
+                      dict(season=s, week=wk, home_team="OUT", roof="outdoors", home_score=20.0),
+                      dict(season=s, week=wk, home_team="DOM", roof="dome", home_score=20.0)]
+        g += [dict(season=2025, week=9, home_team="OUT", roof="closed", home_score=20.0)]   # one odd neutral-site game doesn't make it retractable
+        g += [dict(season=2026, week=16, home_team=t, roof=None, home_score=None) for t in ("RET", "OUT", "DOM")]
+        g += [dict(season=2026, week=15, home_team="RET", roof=None, home_score=24.0)]      # already played: left as the source has it
+        G = pd.DataFrame(g)
+        self.assertEqual(builder("fill_roofs")(G, 2026), ["16|RET"])
+        now = G[(G.season == 2026) & (G.week == 16)].set_index("home_team").roof
+        self.assertEqual(now["RET"], "closed")
+        self.assertTrue(pd.isna(now["OUT"]) and pd.isna(now["DOM"]))
+        self.assertTrue(G[(G.season == 2026) & (G.week == 15)].roof.isna().all())
+
+
+class Scorecard(unittest.TestCase):
+    """scripts/proj/scorecard.py on the made-up week of test_scorecard_qb_int.py, with fields 9-10 on two of the three rows."""
+
+    def test_mix_block(self):
+        src = open(os.path.join(ROOT, "tests", "proj", "test_scorecard_qb_int.py"), encoding="utf-8").read()
+        ns = {"__file__": "x", "__name__": "helper"}
+        argv, sys.argv = sys.argv, ["x", ROOT]
+        try:
+            exec(compile(src.split("\nfails, passes")[0], "helper", "exec"), ns)
+        finally:
+            sys.argv = argv
+        old = {"101": [18.0, None, 18.0, None, "", "AAA", "QB", 1.0], "103": [10.0, None, 14.0, None, "", "AAA", "WR", None]}
+        self.assertNotIn("mix", ns["run"](old))
+        new = {"101": old["101"] + [16.5, None], "103": old["103"] + [12.5, 13.0], "102": [18.0, None, 18.0, None, "", "BBB", "QB"]}
+        w = ns["run"](new)
+        self.assertEqual(w["mix"]["ALL"]["n"], 2)                                  # the row with no shown number isn't in it
+        self.assertAlmostEqual(w["mix"]["WR"]["shown"]["mae"], 0.5)                # actual 12.0
+        self.assertAlmostEqual(w["mix"]["WR"]["blend"]["mae"], abs(14 + 0.3 * -4 - 12))
+        self.assertAlmostEqual(w["mix"]["QB"]["shown"]["mae"], 1.5)                # actual 18.0
+        self.assertEqual(w["mix"]["ranked"], 1)
+        self.assertEqual(w["final"]["ALL"]["n"], 3)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

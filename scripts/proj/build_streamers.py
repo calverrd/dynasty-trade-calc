@@ -6,7 +6,8 @@ Built on the newest projection snapshot (data/projlog/<season>-w<week>.json, wri
 so the list, its projections and the grade all come from the same frozen numbers.
 
 Who is listed (the pick rule; backtested Dec 10 2026, see ODDS and scripts/backtests/streamers/):
-  - this week's projection = the blend the site shows, in PPR (Sleeper + w x (ours - Sleeper), w per position from
+  - this week's projection = the number the site shows, in PPR: the learned mix since Dec 22 2026 (scripts/proj/mix.py), before that, or when a
+    run has none, the blend (Sleeper + w x (ours - Sleeper), w per position from
     the snapshot; QBs ranked on 4-pt passing TDs, the 6-pt number is kept for display)
   - healthy (Sleeper status not Out / Doubtful / IR / PUP / Suspended / NA / COV / NFI), team still to play
   - his rank at the position on the WHOLE week's slate (Fable R21-01): a team that has kicked off keeps its players'
@@ -297,6 +298,12 @@ def main():
         w = float(blend.get(pos, 0))
         pr = r[2] + w * (r[0] - r[2]) if r[0] is not None and r[2] is not None else r[2] if r[2] is not None else r[0]
         p6 = r[3] + w * (r[1] - r[3]) if pos == "QB" and r[1] is not None and r[3] is not None else None
+        # (Dec 22 2026) the page's own number once a run logs it: the learned mix (scripts/proj/mix.py), and for QBs in 6-point leagues
+        # the page's scaling of it (index.html projOf, NUMBERS N163)
+        if len(r) > 8 and r[8] is not None and r[2] is not None:
+            pr, sl = float(r[8]), float(r[2]) - (float(r[7] or 0) if pos == "QB" else 0.0)
+            if pos == "QB" and r[3] is not None and sl > 0:
+                p6 = max(0.0, float(r[3]) + max(0.8, min(1.6, float(r[3]) / sl)) * (pr - sl))
         if pr is None:
             continue
         P[sid] = {"pos": pos, "tm": tm, "st": stat, "proj": pr, "proj6": p6, "live": tm in teams}
