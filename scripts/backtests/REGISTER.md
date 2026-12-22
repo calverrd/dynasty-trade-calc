@@ -267,6 +267,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - Win-chance spread from projection error (about 19 points for a 9-starter superflex lineup) (1).
 - Team type from the page's own playoff odds (1).
 - Last season's league mean and spread in place of 110 and 22 (1).
+- Win chance during games: score so far plus projections still to come, against the pre-game chance (1). Dec 21,
+  plan and code `scripts/backtests/league_live/`, filed together before the run. Scores 2023–2025; 2026 untouched.
 
 ## Prospects from outside models (Dec 20; not registered as looks yet)
 - WR early declare on 2020–23: a check of the shipped term (JANUARY_PROCESS §10). Free unless it changes the model,
