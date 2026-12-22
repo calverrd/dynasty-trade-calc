@@ -184,7 +184,10 @@ jobs:
         if: always()
         env:
           OFFLINE: "1"
-        run: node tests/site/check_kdst.mjs .
+        # (Dec 22) pandas: the test holds the page's kicker and D/ST numbers against scripts/proj/kdst_log.py, which imports it
+        run: |
+          pip install -q pandas
+          node tests/site/check_kdst.mjs .
 
       # (Dec 18) Schedule Edge's Roster column: every listed player's line names the team the page's ownership maps say,
       # names level with their roster lines (Tailwind live from the CDN here), gone with no synced league; 1280 and 390

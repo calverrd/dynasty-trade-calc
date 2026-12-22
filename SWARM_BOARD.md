@@ -901,7 +901,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - (Dec 20) Hold card tooltip: season-spread wording softened and the untested pick-heavy trades named (Gemini nit on ab2c35b). Wording only.
 - (Dec 20) Pre-draft snapshots: scripts/predraft/snapshot_predraft.py + wr-model.yml step (weekly, N155); tested on today's files (81 players), a not-due week and a post-draft phase (skipped).
 
-### Log — The weekly numbers rebuilt: Projections, Role Forecast, Schedule Edge (Dec 22, branch `models-dec22` off main, not pushed)
+### Log — The weekly numbers rebuilt: Projections, Role Forecast, Schedule Edge (Dec 22, branch `models-dec22`; live on main since 2e0feab, Dec 22)
 - Owner: check the usage score, Role Forecast, Schedule Edge and projections for accuracy, and make them better where that's possible.
 - Labs (plans committed before scores): scripts/backtests/stack_lab/, role_v3/, sched_edge_v2/. Full-sample differences, 95% ranges:
   - Proj against the old fixed mix, squared error: 2022–2025 −0.136 [−0.194, −0.076], 4 of 4; 2026 Weeks 1–15 −0.162 [−0.321, −0.004]. Start / sit pairs 57.0% → 57.3% (Sleeper 56.5%).
@@ -921,9 +921,11 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Off, waiting on the owner: the expert consensus inside the mix (N177).
 - Needs Gemini's confirmation: Stats, Player card, How it works, and the small parts of Scout, League and the Weekly Report named in NOTES "Audit status".
 
-### Log — After an outside review of `models-dec22` (Dec 22, same branch, not pushed)
+### Log — After an outside review of `models-dec22` (Dec 22, same branch; live with it)
 - Fixed: `carry_over` (a played team keeps its mix), `check_inputs` (a missing input switches the mix off for that run and is named), the page's note and comparison when a run made no mix, report cards (Proj against the
   page before; K and D/ST with 2026; Role Forecast's WR bias), the finish odds' lookup back to v2 on every game.
 - Tests: test_mix.py 19 (was 12), check_mix.mjs 31 (was 25), check_role.mjs updated. New lab files: stack_lab/midweek.py, range2026.py, role_v3/finish_lookup.py, stamp.py.
 - `fixes-dec22` holds the bug fixes alone. The consensus stays off: its publisher's terms want permission first (N177).
 - Needs a confirmation pass on these fixes.
+- After the push: GitHub's first run of the updated tests/site/check_kdst.mjs failed on a missing library (it runs scripts/proj/kdst_log.py, which needs pandas; the job never installed it). site-checks.yml installs it now; reproduced and checked in a clean
+  environment (without: the same error; with: 47 of 47). The other 38 steps passed, and nothing on the site was involved.
