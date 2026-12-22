@@ -1175,3 +1175,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
     540 with `rf`; check_data, check_mix, check_role, check_se_edge, check_kdst, check_proj_ranges and check_report pass on the new data; both public pages opened and read.
   - REGISTER.md: what the day's looks used up, and a benchmark of points above expectation against the Edge.
   - Needs: a confirmation pass (Gemini, or a second build with no shared code) on Stats, Player card, How it works, League (Matchups' totals), Scout & Waivers (the "Sched #N" chip) and the Weekly Report's Streamers. The owner put it live before that pass.
+- Dec 22, later: **Gemini confirmed the weekly models on all six dynasty pages**, no blockers (NOTES.md, under the audit table: what it read, and each of its notes checked). One goes on the January list: `carry_over` and a player who changes teams
+  mid-week. Two are closed with a count: two fumbles on one kick (1 touchdown in 136,837 kicks, counted right) and kicker scaling in odd leagues (0.84 to 1.10, same top five).
+  - Needs: Gemini on the redraft site's own changes. Its answer took those from the bundle's parity notes. Sent the same day as one text file; most of that site's copies are byte for byte, or line for line, what it has confirmed here.

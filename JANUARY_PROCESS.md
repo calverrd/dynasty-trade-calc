@@ -179,6 +179,8 @@ the order without the commit times.
 
 **Reopened Dec 22 by the owner** (branch `models-dec22`; REGISTER): Projections, Role Forecast, Schedule Edge and the kicker formula have new versions there. Once they're on main, January refits them with 2026 in (stack_lab/README.md has the
 order), rebuilds the 2016–2025 stats files and finish-ranges.json, and drops J17, R33 and J6's re-weighting. NUMBERS R65–R67 are the open questions on them.
+**From Gemini's pass on them (Dec 22):** `carry_over` (build_proj.py) can't tell that a player changed teams mid-week, so one who signs with a team that has already played keeps his old number until the next run of a new week. Store each
+player's team in proj.json and carry a number only when it hasn't changed. Rare: 18 of 619 players had changed teams at all by Week 15. Test: test_mix.py `CarryOver`. The redraft site's copy of build_proj.py changes with it.
 
 **Owner's call (Dec 20): drop the weekly second looks.** January's weekly work is:
 - the Sleeper archive rewrite check (done Dec 22);
