@@ -134,6 +134,38 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - E: WR Day 3 flag, judged on classes 1999-2010 (1). F: a slope and shift on the odds shown before the draft, graded on
   ESPN's boards 2011-2021 (1).
 
+**Dec 21-22 2026, a side project at the owner's request ("Create the best wr prospect model you can", then RB, TE and QB; scripts/backtests/prospects_v3, on
+the branch beta/prospects-2 off main). About 360 looks on WR, 90 on RB, 125 on TE, 85 on QB: far past the cap of 8, on the owner's say.**
+**Nothing here comes off the January list or changes it (owner, Dec 22: "Don't pull anything from our January list. This is a side project I wanted you to work
+on.").** Fable's review of the project proposed marking eight 2027 looks used, pulling WR EPA and changing the January label. None of that was done: every
+filed look, its label and its order stand as filed. What was seen is listed only so a later reader knows.
+The looks weren't entered here first. Three plans were written and hashed before scoring (prospects_v3/plans); every RB, TE and QB round's printout and the WR
+side checks are in prospects_v3/looks.
+- **Outcome:** odds a little closer than the live models retrained on the same target, names no better (55 hits each in 103 top names). The owner put the live models,
+  retrained on B2S, on the beta tab instead (Dec 22). Two ways of doing that were compared: a plain retrain, and keeping the live order and only rescaling the odds. Level.
+- **Classes read:** 2011-2023 for college inputs at all four positions; 2005-2010 for WR, TE and QB, and once for RB. The project's own odds for 2024-2026 are
+  locked (three files, hashes in its README) and graded once, after the January list's own tests are finished, so they can't steer those.
+- **Results against today's inputs and form, B2S (QB: best single season of Years 1-3), each class held out:** RB -7.0% at 14+ [-0.0381, -0.0017], 10 of 13.
+  On its one sealed look (2005-2010) it had 6.7% less error too, but that came from the draft score: without its college inputs it did as well there (.2835
+  against .2812), and its Blue Chip backs hit 5 of 13 against 7 of the current model's first 13. WR -1.5% [-0.0112, +0.0040], 8 of 13. TE -10.5% at 12+
+  [-0.0438, -0.0026], 6 of 13, but level with January's plan once one player is out. QB -2.0% at 20+ [-0.0139, +0.0015], 9 of 13. The first WR, TE and QB
+  forms each failed the sealed look.
+- **Inputs on the January or 2027 lists that the project also looked at, and what it saw** (a record, not a ruling on any of them):
+  - QB career starts (games with 15+ passes): 20+ error lower, all marks not. In the project's QB form, picked after its sealed look.
+  - RB shared backfield: worse on top of the project's inputs.
+  - Recruiting rank: no gain at RB, TE or QB; wrong sign at QB.
+  - Early declare: worse at RB; better at TE but with leaving early as a minus, so not taken.
+  - TE yard share uncapped: helps on 2011-2023, hurts on 2005-2010 (.2607 against .2230 for draft slot at 12+).
+  - RB direct logistic against the ridge, and pick against rank: the project's RB is a direct logistic on both.
+  - WR EPA, frozen form: best-two ranked probability score -0.0022 [-0.0032, -0.0012] on 2011-2023 (11 of 13), +0.0030 on 2005-2010 (2 of 6). A note for whoever
+    runs it: the share of college incompletions that names the receiver goes 72% (2020), 55, 48, 42, 20% (2024), 88, 94% (2026), and EPA per target reads
+    0.42, 0.52, 0.53, 0.58, 0.76, 0.31, 0.30 in the same seasons (prospects_v3/capture.csv).
+- **A head to head with an outside model** is filed too: which one puts more hit / non-hit pairs of the same class and position in the right order, over WR, RB
+  and TE of 2024-2026. The outside scores stay with the owner, off the repo (three files, sha256 a6eb6e43..., 08464cd9..., 2ec87297...; the script
+  da10025b...). Reported, not a gate, and run after the January list's own tests like the rest.
+- **Lines marked stopped that it reopened, for itself only:** schedule strength, draft age, college seasons, size and speed, value-chart points. Schedule and age came
+  back only inside its WR, RB and TE production inputs; seasons is an input at its WR; the rest didn't help.
+
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
@@ -239,6 +271,29 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   route -0.0029 [-0.0107, +0.0042] (walk-forward +0.0086). They ran on today's pre-draft odds, and the TE lab's own bar and 2024 class weren't used.
   **Fable review 11 (Dec 21): the list is finished.** They were 2026 looks by the owner's ruling, so the 2027 Year 2-3 slots are open, and none of the eight is re-run (a re-run is a
   second draw on the same classes). One exception: true route counts, if a free source appears (looks 6 and 7 counted pass-blocking snaps). M's rules: y2_unified/FREEZE.md.
+- **WR rookie model on B2S, Dec 22 2026, a side project at the owner's request** ("The goal of the rookie models is to take their rookie season production and use them to project how
+  likely they are to be successful in their future two years. It gets graded on b2s as well."; scripts/backtests/wr_rookie_b2s, on the branch lab/wr-rookie-b2s, filed and hashed before
+  scoring, k = 3). **Nothing here comes off the January list or changes it:** M wasn't rerun, its gate and 2024 check stay unused, and 2024-2026 weren't scored.
+  - **Form:** B2S worked out from its own definition (Year 1 known, Years 2 and 3 as spreads built from draft-day odds and points per healthy game). Picked on 1999-2010 (17 forms at season end, 4 by week).
+  - **Result, B2S 14+ on 2011-2023 against the live rookie model's inputs and shape retrained on B2S:** 0.2012 -> 0.1653, -0.0360 [90% -0.0645, -0.0088], 10 of 13; Games 4-16 -0.0278
+    [-0.0450, -0.0115], 11 of 13. Sign flips 0.059. Passes its filed rule. Adding usage: +0.0009. Averaging the two: +0.0103.
+  - **Where the gain is:** points a game in place of usage does most of it (0.1745); the form adds -0.0092 [-0.0175, -0.0007]. Hurt against benched adds nothing. Its top names match plain rookie points a game.
+  - **On other targets it leans but doesn't clear:** Years 2 and 3 averaged -0.0223 [-0.0488, +0.0006]; the live target -0.0142 [-0.0440, +0.0137].
+  - **Seen on 2011-2023, for whoever files the next rookie look:** points a game against usage at WR, points per healthy, played and team game, and usage on top of points.
+  - **Fable's review (Dec 22), rerun here and all of it holds (wr_rookie_b2s/after_review.txt).** Against a logistic told Year 1 the same way the lead is -0.0050 [-0.0113, +0.0021]. On Years 2 and 3 alone the live
+    model was ahead in each of the last four classes (2020-2023). What is solid: working B2S out from projected seasons beats a logistic on the same information on Years 2 and 3 alone, -0.0103 to -0.0140, 12 of 13.
+    The locked 2024-2026 file is for the record only, and the comparison on the live target stays out of January's contest.
+- **Rookies 2.0: the same model at RB, TE and QB, Dec 22 2026, the same side project** (owner: "We are going to put these new rookie models on the website as a nested tab under the current rookies page";
+  scripts/backtests/rookies_v2, plan filed and hashed before scoring, k = 3; WR is the look above). **Nothing here comes off the January list or changes it;** 2024-2026 weren't scored.
+  - **Rule:** a position shows the new model only if it has less error than the converted live rookie model at season end and over the season; otherwise the live one, converted.
+  - **Season end, 2011-2023, each class held out:** RB +0.0034 [90% -0.0266, +0.0386], 10 of 13, level or worse, so RB shows the live model. TE (B2S 12+) -0.0213 [-0.0760, +0.0300], 7 of 11, 13 hits, leaning. QB
+    (best single season of Years 1-3 at 20+) -0.0124 [-0.0605, +0.0286], 9 of 13, leaning; level by week (-0.0007) and behind on Years 2 and 3 alone (+0.0145).
+  - **Fable's review (Dec 22), rerun here and it holds (rookies_v2/after_review.txt).** QB's lead is the 11 rookies whose first year had already made 20+; on the other 73 the new model is behind (0.4424 against 0.4240), so
+    the tab shows the live model there (PLAN.md, Amendment 2; owner). At 95%+ with the answer open the new model said it 14 times and 11 hit. A 95% cap would turn RB from +0.0034 to -0.0125; not used. "Any lead" passes a no-better
+    model 37% to 46% of the time: file a margin next time. These were looks on 2011-2023, made after the tests.
+  - **Career number** (a hit season at any point; an ordinary logistic on draft-day odds and points shown, classes 2011-2020): two versions. The first ran 20-25% low at WR and TE and was replaced (PLAN.md, Amendment 1).
+    It is context on the tab, not a ranking, and it runs high after one to three games.
+  - **Seen on 2011-2023, for whoever files the next rookie look:** points a game against usage at RB and TE, points per healthy game at RB and TE, per game played at QB.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

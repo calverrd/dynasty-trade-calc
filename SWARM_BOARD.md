@@ -1109,8 +1109,65 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   (74% / 67%); cuts kept. JANUARY_PROCESS.md, NUMBERS.md, REGISTER.md. No live file changed.
 - Dec 21 (night): scripts/backtests/scout_lists/ (F1 fill-ins by projection 3.74 → 4.41 points passes; A1 Rebuild × 0.4 stays). main branch `scout-fixes` (local, not pushed): index.html injury fixes and the
   fill-in order, check_scout_audit.mjs (40 checks), N160.
+- Dec 22: the Prospects 2.0 Beta tab and the prospect lab v3, a side project (owner, Dec 21). main branch `beta/prospects-2`: prospects.html,
+  data/prospects-beta.json, scripts/backtests/prospects_v3/, tests/site/check_prospects_beta.mjs (346 checks), site-checks.yml, tests/site/README.md,
+  NUMBERS.md (N161-N168), NOTES.md (entry; Prospects audit row reopened). swarm branch `beta/register`: REGISTER.md, this file.
+  The tab shows the live models retrained on B2S (QB unchanged), built from the live files and the live code (owner, Dec 22: "Yes. Just on the beta page.").
+  The lab's own models aren't shown: on 2011-2023, each class held out, error at the tier mark against the live models on the same target went WR 0.2519 -> 0.2481,
+  RB 0.2742 -> 0.2549, TE 0.2138 -> 0.1914, QB 0.3295 -> 0.3228, but they pick out no better names (55 hits each in 103). No live file, model or number changes.
+  Fable reviewed the lab twice Dec 22; every RB, TE and QB number was recomputed and matched, and its one open item is closed (EXAM_AMENDMENT.md, Amendment 2). Owner's
+  ruling ("Don't pull anything from our January list"): nothing that touches the January list was done; JANUARY_PROCESS.md is unchanged.
+  Needs: Gemini's audit and confirmation of the page.
+- Dec 22: WR rookie model on B2S, lab only (scripts/backtests/wr_rookie_b2s, local branch `lab/wr-rookie-b2s`, on top of `beta/prospects-2`). REGISTER.md entry. Classes 2011-2023, each held out:
+  error at B2S 14+ 0.2012 (live rookie model converted to B2S) -> 0.1653, 10 of 13 classes; its 50%+ tier hit 21 of 28 against 17 of 28. 2024-2026 odds locked (sha256 baa9a446...). No live file, model or number
+  changes; JANUARY_PROCESS.md is unchanged. Fable read it Dec 22: the numbers hold, the claim is narrower (against a rival told Year 1 the same way it isn't shown). README and REGISTER.md say so.
+- Dec 22: the Rookies 2.0 Beta view, a side project (owner: "We are going to put these new rookie models on the website as a nested tab under the current rookies page"; "I want the model based on B2S, but I also
+  like to include a career hit rate"). Local branch `lab/wr-rookie-b2s`, on top of `beta/prospects-2`: rookies-beta.html (new), index.html (the switch, `rookView`; two What changed lines),
+  data/rookies-beta.json, scripts/backtests/rookies_v2/ (the model at all four positions, plan, scorecard, recheck, locked 2024-2026 odds sha256 ad4a3b3b...), tests/site/check_rookies_beta.mjs (221 checks; planted
+  faults each fail), check_rookies.mjs (36), site-checks.yml, tests/site/README.md, NUMBERS.md (N169-N172), NOTES.md (entry; Rookies audit row reopened).
+  WR shows the new model (error 0.2012 -> 0.1653 against the live inputs retrained on B2S). TE shows it on a small unproven lead. RB and QB show the live model retrained on the same target: the new one wasn't closer
+  (RB +0.0034; QB +0.0184 on the 73 rookies whose first year hadn't settled it).
+  The four Year 2-3 cards are unchanged. The page doesn't refresh itself.
+- Dec 22: Fable's review of Rookies 2.0, rerun and it holds (rookies_v2/after_review.py, .txt, .json). Owner's answers: QB shows the live model (PLAN.md, Amendment 2), TE keeps the new one. rookies-beta.html: an open chance prints 95%+ at
+  most, a line on how the 90%+ rookies did (12 of 16), the career number from his 4th game, Week 18 named where it decides a career season, the chart's last label no longer cut off. NUMBERS.md N172 and N173.
+- Dec 22: the player card's "Before the draft" column read "any of Years 1-3" for every position; true only for QB. Now "any season ever" for WR, RB and TE, and the same in the Ask AI text. index.html,
+  check_rookies.mjs (4 checks), same branch. The odds are unchanged.
+- Dec 22: Fable's third review, of the Prospects 2.0 Beta tab. Confirmed: eight late-round backs the lab marked as having no forty who ran one, plus five more in 2005-2010 (five locked odds would rise 0.5 to 3.9 points;
+  EXAM_AMENDMENT.md, Amendment 3, prints the corrected odds beside the locked ones), and six fullbacks marked the same way in the live file (found Dec 17, fixed in code Dec 18, waiting on January's rebuild). The tab header now says why the odds run lower.
+  Needed then: Gemini's audit of both beta views and the label fix (next line).
+- Dec 22: Gemini's audit of both beta views and the label. Two fixes, both checked first: data/prospects-beta.json still carried the 2024 class's tier counts (18 numbers, no results), drawn as '24 chips; and
+  data/rookies-beta.json named 2011-2023 for the tight ends' comparison, which is 2013-2023 (118 players). Its small notes are done. Found on the way: on phones under about 370 px the odds change ran into the games line.
+  rookies-beta.html, index.html (the card's footer), both make_beta_json.py, check_prospects_beta.mjs (346), check_rookies_beta.mjs, NOTES.md, two READMEs. No odds changed.
+- Dec 22: Rookies 2.0 Beta was a game short for New England and Kansas City. The weekly stats file was from Monday night, during the game, and the schedule from Tuesday morning. Eli Raridon 10.8% -> 16.2%, Emmett Johnson 22.3% -> 19.4%, Cyrus Allen the same.
+  scripts/backtests/rookies_v2/ (current.py writes the lock once and never again; make_beta_json.py stops if a rookie is a game short of the live file; <pos>_weeks.csv, <pos>_current.csv), data/rookies-beta.json,
+  check_rookies_beta.mjs (245), README, NOTES.md. The locked file (ad4a3b3b...) stands, with the gap noted. The branch sits on this morning's refresh (4e4c55c).
+- Dec 22: Fable on that guard: it can't see a gap both files share, and doesn't run when they are on different weeks. Right (the live file was through Week 14 when the page was first built). Its third hole is narrower than written: the live file
+  counts a target with no catch, so only a game with nothing but returns gets by. New: scripts/backtests/rookies_v2/refresh.py checks every finished game against the schedule (stats, snap counts, roster, both teams) and builds the page in one
+  command; source_check.json ties the page's data to the files that passed; tests/site/check_rookies_refresh.py (16 checks, made-up files; the first build's files fail it); site-checks.yml, NUMBERS.md N174, NOTES.md, README. The page's data
+  is unchanged. 2001-2025 pass; the source lacks three games of 1999 and 2000. Found, not done: the live Tuesday refresh has no such check (NOTES.md). Needs: Gemini's confirmation pass. Nothing pushed.
+- Dec 22 (605c7db on main, pushed on the owner's word: "when everything has cleared, I want you to push"): the live refresh check, Claude's confirmation pass in place of Gemini's (out of usage; owner: "you'll have to do the double checking"), and
+  everything above that was waiting on `lab/wr-rookie-b2s` (both beta views, the card label).
+  - **Tuesday refresh waits for missing stats** (e56dd03): scripts/refresh/check_games.py, stats-refresh.yml, y2_model.py, y2_stage2.py, tests/site/check_tuesday_games.py (34), tests/refresh/check_late_game.py, site-checks.yml, NUMBERS.md N175, NOTES.md.
+    Every finished game needs stat rows, points that add up to its score, and snap counts for both teams. A Tuesday slot with a gap builds nothing; Wednesday's goes ahead and ends red. Complete files give the same rookie-y2.json as before.
+    On Dec 21's real gap the old code had five players' odds off (Raridon 24% for 31%). None of the eight Tuesday and Wednesday builds since Dec 1 had a gap.
+  - **The double check** (605c7db): scripts/backtests/beta_confirm/ builds both tabs a second time from the raw files, no shared code: 57 and 49 checks agree. Off, and fixed: the prospects tab's "Draft slot alone" AUC went through a fit (WR .809 -> .820, RB .837 -> .857,
+    TE .855 -> .877, QB .849 -> .861), so "slightly better than draft slot" came out; three quarterbacks' points a game; "hurt" for suspended rookies; what a game is; draft-day odds a point apart on the two tabs for twelve players; the beta's source check
+    let half a game pass (Fable). prospects.html, rookies-beta.html, both data files, refresh.py, make_beta_json.py, grade.py and current.py (four decimals kept; the scorecard is identical), check_rookies_beta (261), check_prospects_beta (353),
+    check_rookies_refresh (20), N174, NOTES.md, four READMEs. Gemini hasn't seen these fixes.
+- Dec 22 (592204f, 6d4d289 and 9f2c224 on main, pushed on the owner's word: "correct it and then push"): the Rookies 2.0 Beta updates itself on Tuesdays (owner: "yes"), and its career number is fixed.
+  - .github/workflows/stats-refresh.yml: a second job, `beta`, after the live one is over and pushed; the live job is the same, line for line. scripts/backtests/rookies_v2/refresh.py (`--weekly`: injury reports in the schedule check, two looks at what changed, last week's
+    files back if either fails), season.py (new: this season's class alone, by build.py as filed), current.py, grade.py (the career line waits for Week 18), make_beta_json.py, <pos>_current.csv, data/rookies-beta.json (one row: Justin Joly was a team game short),
+    rookies-beta.html (one sentence, the season-end labels), index.html (What changed), site-checks.yml, NUMBERS.md N174, NOTES.md, three READMEs.
+  - The version pushed that morning would have shown odds a game old after Week 17 and failed after Week 18. Now this season's class is scored like the past ones once its weeks are over (17; QB 18).
+  - Tests: check_rookies_refresh 20 -> 58, check_rookies_beta 261 -> 266, tests/refresh/check_rookies_weekly.py (new: 2025 replayed ends on the page's own class, 86 of 86), beta_confirm/rookies.py 61 of 61 on Week 15 and on made-up Weeks 16, 17 and 18, 18 planted faults
+    caught, all 33 site test files pass. No live model, number or file changes.
+  - A false alarm fixed with it: the daily site checks would have gone red on Dec 27, once the live rookie file has a Thursday game.
+  - **The career number** (rookies_v2/PLAN.md Amendment 3, career.py, career_test.py; plan and code filed in 6d4d289 before the test, results in 9f2c224): it didn't know a season was about to end as a hit (2011-2020, team games 14-15, at the mark with 6+ played:
+    said 84%, 44 of 44 did). Now this season's chance plus a later one's: 97% there; error 0.3238 -> 0.3204, lower at every position, better in 7 of 10 classes; four filed checks pass. Only this season's career numbers moved (41 rookies; Coleman 50% -> 92%, Tate 89% -> 95%,
+    Emmett Johnson 38% -> 27%). grade.py, current.py, <pos>_odds.csv (in-season career columns), N171, N173, beta_confirm/rookies.py (plays the games out at random, agrees). Scorecard and verdicts identical.
+  - Needs: Gemini's look at the Tuesday update and the career number.
 - Dec 21 (late): scripts/backtests/league_live/ (win chance during games, 1 look, pass: log loss 0.491 → 0.304 after Sunday's 1 p.m. games, 1,225 games 2023–2025), REGISTER.md,
   JANUARY_PROCESS.md. main branch `league-audit` (local, not pushed): index.html (League playoff-week and game-day bugs, live win chance, Title odds, Scout / Stats / Rookies
   fixes), tests/site/check_moments.mjs + moments.mjs + fixtures/sched-2026.json, site-checks.yml (its own job), NOTES, NUMBERS (now N176, N177). Season moments 2,789 checks, 0 failed.
 - Dec 22: J24 Step 0 (ESPN pregame check): pass, 95.5% of 594 within 0.1 (92.1% of those projected above 0). scripts/backtests/nearmiss_lab/j24_step0.py + out/, JANUARY_PROCESS.md. No challenger scored, no look used.
-- Dec 22: main branch `rookies-row` (local, not pushed; b193691, ba46de0, bea83b3 on main 9f2c224): Rookies 2.0 Beta opened row and projected B2S. rookies-beta.html, data/rookies-beta.json, rookies_v2/{ladder,current,make_beta_json}.py, beta_confirm, check_rookies_beta.mjs, NOTES, NUMBERS N178. Projection miss (class held out): WR 2.13, RB 2.70, TE 2.03, QB 3.92. check_rookies_beta 282, second build 73, refresh 58.
+- Dec 22: main branch `rookies-row` (b193691 to 649ba59, on main 9f2c224; Gemini confirmed c30aece, nothing blocking): Rookies 2.0 Beta opened row and projected B2S. rookies-beta.html, data/rookies-beta.json, rookies_v2/{ladder,current,make_beta_json}.py, beta_confirm, check_rookies_beta.mjs, NOTES, NUMBERS N178. Projection miss (class held out): WR 2.13, RB 2.70, TE 2.03, QB 3.92. check_rookies_beta 282, second build 73, refresh 58.
