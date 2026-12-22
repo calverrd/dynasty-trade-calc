@@ -50,7 +50,7 @@ RED_TEAM_CHECKLIST.md lists the runnable checks each prospect lab prints.
 | ~~TE variants~~ | **waits for 2028** (Dec 21 budget order; HaSS and weight are a stopped line, yard share is below the cap) | — | — |
 | ~~RB ridge vs L2 logistic~~ | **waits for 2028** (Dec 21 budget order; when it runs: keep the ridge unless the range clears 0) | — | — |
 | WR garbage-free target shares | new information | MAE + bias gate + squared error | decide, because it is frozen now |
-| ESPN in the WR / TE / QB blend | new information | MAE + bias gate + squared error | decide, only if the pregame-snapshot check passes for 2026 too |
+| ESPN in the WR / TE / QB blend | new information | MAE + bias gate + squared error | decide (the pregame-snapshot check passed Dec 22, narrowly and on one week; see §3's J24 note) |
 | Game-day active odds | new information | log loss (A), then squared error and bias (B) | decide, as one of seven first-look seasons |
 
 ## 3. Order
@@ -87,6 +87,11 @@ Gemini's confirmation pass still follows for any page change.
    - Same-position winners are then fit **together**, and the combination is checked.
    - WR EPA is judged against both bases, with and without the breakout form (F2, a February item), because the notes
      say the breakout cutoff trails the model without it walk-forward.
+   - **J24 note, ESPN's pregame check (Dec 22; nearmiss_lab/j24_step0.py, out/j24_step0.txt).** Saturday night's snapshot against a fetch after Monday's game, Week 15 of 2026.
+     Filed rule: within 0.1 for 95%+ of players. **Pass, 95.5% (567 of 594).** Of the 342 projected above 0 it is 92.1%, so it rests on counting everyone, as filed. The 27 that
+     changed look like news before kickoff (six to 0, teammates up). Players projected both times who played got no closer to the actual score (MAE 4.122 to 4.158), and
+     nothing that had kicked off before the snapshot moved (125 rows of Week 15, all of Weeks 13 and 14). No sign of a rewrite after games. One week only.
+     ESPN's kept number is its last one before kickoff; the site builds earlier, so a live blend has to be graded on what ESPN showed at build time.
 4. **One refit with the winners, then the tier cuts once.**
    - Each tier needs 15+ settled players, and adjacent tiers must be separated, else they merge. Hits fall about 16%
      on the new label, so the 70+ tier shrinks.
@@ -182,6 +187,14 @@ order), rebuilds the 2016–2025 stats files and finish-ranges.json, and drops J
 **From Gemini's pass on them (Dec 22):** `carry_over` (build_proj.py) can't tell that a player changed teams mid-week, so one who signs with a team that has already played keeps his old number until the next run of a new week. Store each
 player's team in proj.json and carry a number only when it hasn't changed. Rare: 18 of 619 players had changed teams at all by Week 15. Test: test_mix.py `CarryOver`. The redraft site's copy of build_proj.py changes with it.
 
+**Last week's "Out" tags on Tuesday and Wednesday (found Dec 22, both sites, older than the weekly models).** `projOf` shows 0 for anyone Sleeper has as Out, Doubtful, IR, PUP or suspended, and most Out tags on a Tuesday are left over from the
+game just played: 28 players on Dec 22, nine of them projected for 10+ points by Sleeper. The redraft Cheat Sheet has counted such a tag only from the Thursday after the team's last game since Dec 21 (`tagsFreshFrom`), so its number and the
+Stats page's disagree until then.
+- **Seen once, with no plan filed (rule 10):** the first Tuesday run of Weeks 14 and 15, players with 3+ points from Sleeper. 31 had such a tag and 22 of them played. Sleeper said 10.2 on average and they scored 5.7 (0 for those who sat). Squared
+  error 82 showing 0, 45 showing Sleeper's number; average miss 5.65 and 5.94. So neither number is right, and a discount may beat both.
+- **To test:** 0, the Thursday rule, and Sleeper's number × the share who play, on the Tuesday runs of Weeks 14-18 (data/projlog), with the share from 2010-2025 injury reports. Everything that reads the tag changes together: `projOf`,
+  `weeklyInj` / `INJ_OUT_WK`, build_proj.py's `RULED_OUT`, and the redraft site's `vorp.js` and `stats.html`.
+
 **Owner's call (Dec 20): drop the weekly second looks.** January's weekly work is:
 - the Sleeper archive rewrite check (done Dec 22);
 - re-scoring the weekly items that passed (WR / TE ESPN blends, WR garbage-free shares) under bias-matched scoring,
@@ -224,6 +237,8 @@ Before January (re-grades, no new looks):
   "expect next" 8+. The price split was found on these seasons, so it needs one check on 2026 (a 2027 look). Running hot stays as it is: it is HOLD advice, and the forecast list holds value less often.
 - **Injury fill-ins ranked by projection (Dec 21, scripts/backtests/scout_lists/):** built and tested on branch `scout-rank`, not live. Passed on Sleeper alone, just missed on the page's blend in deep pools. One check
   on 2026 with the logged free agents and the page's own projections, then ship or drop.
+- **Early betting lines: closed (Dec 21).** The Odds API's free check (odds-check.yml, run Dec 21, 7:44 p.m. Central): only the coming week's games have lines (14 games, none for Weeks 17–18), and on one October Tuesday in each of
+  2020–2025 it listed only that week's games. Its paid history ($30) would add nothing over nflverse's lines for the coming week, so it isn't worth buying for Schedule Edge.
 - **Not going to January (Fable review 13, Dec 21):** schedule edge's spread (at 200,000 draws its low end is still +0.0001, so it counts as a miss) and D/ST from parts
   (3 more right calls per 1,000 pairs; 15 of 24 seasons against the live number).
 
@@ -291,3 +306,6 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 - **Scored Dec 21, none passed (REGISTER); its left-out spread block was run Dec 22 and passed.** Kicker "where drives stall" lab (owner, Dec 21): scripts/backtests/k_drive_stall/PLAN.md, shadow. 3 looks:
   fourth-down rate, red-zone stall, component model. The bar is within-week pair order, with bias-matched MAE and raw
   bias as guards. Scored 2002–2025, with 2026 as the holdout after Week 18. Fable reads the plan before the run.
+- **Quota league's playoff pairs (found Dec 21):** the regular-season playoff simulation re-seeds it when Sleeper's setting is on (2025 and 2026), but its 2025
+  bracket kept bracket order (2023 and 2024 too, setting off). See this year's Week 16 pairs, then decide; it shifts that league's title odds next fall.
+- **Season-moments check:** run `tests/site/check_moments.mjs` on main after every January merge, and re-date `moments.mjs` when the stats move to 2027.

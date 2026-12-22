@@ -357,6 +357,11 @@ side checks are in prospects_v3/looks.
 - Win-chance spread from projection error (about 19 points for a 9-starter superflex lineup) (1).
 - Team type from the page's own playoff odds (1).
 - Last season's league mean and spread in place of 110 and 22 (1).
+- Win chance during games: score so far plus projections still to come, against the pre-game chance (1). Dec 21,
+  plan and code `scripts/backtests/league_live/`, filed together before the run. Scores 2023–2025; 2026 untouched.
+  **PASS (run 1).** 10 league-seasons, 1,225 games. Log loss, pre-game -> live: after Saturday 0.491 -> 0.462 (+0.029, 90% +0.018 to +0.041), after
+  Sunday's 1 p.m. games 0.491 -> 0.304, after the 4 p.m. games 0.496 -> 0.178, before Monday night 0.495 -> 0.137. Favorite won 75% -> 77 / 86 / 92 /
+  94%. Every 20-point band within 2 points. Not tested: games in progress, and the title odds built on it. Live on main branch `league-audit`.
 
 ## Prospects from outside models (Dec 20; not registered as looks yet)
 - WR early declare on 2020–23: a check of the shipped term (JANUARY_PROCESS §10). Free unless it changes the model,
