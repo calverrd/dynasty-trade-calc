@@ -965,8 +965,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Each rookie's odds of B2S at the mark (QB: his best season of Years 1–3), with Year 1 counted as he plays it, then his odds of a hit season at
     any point. Past rookies show their result and how many of their seasons were hits.
   - **Which model:** a new one at WR (better than the live inputs refit to B2S: error 0.2012 to 0.1653, 10 of 13 classes, top tier 21 of 28 against
-    17 of 28), and at TE and QB (small leads, not proven). RB shows the live model refit to B2S: the new one wasn't closer. The lab, its plans and
-    Fable's review: `scripts/backtests/rookies_v2/README.md`, `scripts/backtests/wr_rookie_b2s/README.md`; N169–N172.
+    17 of 28) and at TE (a small lead, not proven). RB and QB show the live model refit to the target: the new one wasn't closer. At QB its lead was only
+    the 11 whose rookie year had already made 20+, so a finished 20+ rookie year is marked done there (Fable's review; owner, Dec 22). The lab, its plans
+    and Fable's reviews: `scripts/backtests/rookies_v2/README.md`, `scripts/backtests/wr_rookie_b2s/README.md`; N169–N173.
+  - **How it prints:** an open chance never reads above 95%+ (past rookies at 90%+ made it 12 of 16 times), and the career number starts at his 4th game.
+    B2S counts weeks 1–17; a career season counts Week 18, and the row says so when that decides it (Loveland 2025).
   - **It isn't on a schedule.** Through Week 15 of 2026; to refresh: build.py, current.py, make_beta_json.py in rookies_v2. Next August a new class
     needs it too.
   - 2024 is left out until January's own tests are done. Nothing here is on the January list or changes it.

@@ -49,3 +49,11 @@ The 2024–2026 rookies' odds are locked when the tab is built, **for the record
 The four tests ran once and stand. The career number as filed failed its own check: on classes 2011–2020 it said 45 receivers and 20 tight ends would have a hit season, and 58 and 26 did (RB 48 against 50, QB 30
 against 33). The owner asked for the number, so it's made a plainer way instead: an ordinary logistic on draft-day odds and points shown, fit on classes 2011–2020 with the graded class out, or 100% once a finished
 rookie year was already a hit. Same check. It is context beside the B2S odds, no verdict uses it, and the tab never shows it below them (two seasons averaging the mark means at least one reached it).
+
+## Amendment 2 (Dec 22, 8:43 am Chicago): QB shows the live model
+Made after the results were in, so it is the owner's call and not the filed rule's. He made it on Fable's review of the graded run. The verdicts and the scorecard stand as graded.
+- **Why:** a 20+ rookie season is already the QB hit. For those quarterbacks nothing is left to predict: the new model says 100% and the live one, a logistic, said 54% to 96%.
+- **What changes:** the comparison that picks the model for the tab counts only rookies whose answer is still open at season end. At WR, RB and TE that is everyone, because B2S needs a second season. At QB it leaves out 11 of 84,
+  and on the other 73 the new model is behind (error 0.4424 against 0.4240, +0.0184 [90% -0.0423, +0.0779]; after_review.txt).
+- **So QB shows the live model, converted,** and a finished 20+ rookie year is marked as done.
+- **TE stays on the new model** (the owner's answer the same morning): its lead isn't proven, and none of it comes from settled players.

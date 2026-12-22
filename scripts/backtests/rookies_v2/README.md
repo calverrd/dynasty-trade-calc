@@ -9,25 +9,32 @@ What the Rookies 2.0 Beta tab shows (rookies-beta.html, data/rookies-beta.json).
 | WR, 327 players, 39 hits | AUC .959, top tier 21 of 28 | .938, 17 of 28 | −0.036 [−0.065, −0.009], 10 of 13 classes | better | new |
 | RB, 228 players, 35 hits | .872, 19 of 25 | .865, 19 of 24 | +0.003 [−0.027, +0.039], 10 of 13 | level | live, converted |
 | TE, 118 players, 13 hits | .905, 3 of 6 | .863, 3 of 6 | −0.021 [−0.076, +0.030], 7 of 11 | leaning better | new |
-| QB, 84 players, 29 hits | .892, 14 of 17 | .890, 22 of 31 | −0.012 [−0.061, +0.029], 9 of 13 | leaning better | new |
+| QB, 84 players, 29 hits | .892, 14 of 17 | .890, 22 of 31 | −0.012 [−0.061, +0.029], 9 of 13 | leaning better | **live, converted** (Amendment 2) |
 
 ## Read these first
-- **Only the receivers' lead is shown.** TE rests on 13 hits. At QB the two are level over the season (−0.001 a week) and the live model is ahead on the next two years alone (+0.015).
+- **Only the receivers' lead is shown.** TE rests on 13 hits.
+- **QB's lead was never a lead** (Fable's review; after_review.txt). It is the 11 quarterbacks whose rookie year was already a 20+ season, which is the hit. On the other 73 the new model is behind (0.4424 against 0.4240). So the tab shows the
+  live model there, with a finished 20+ rookie year marked done (PLAN.md, Amendment 2, the owner's call).
+- **The highest odds run high.** With the answer still open, the new model said 95% or more 14 times and 11 hit; at 90% or more, 17 of 21 (WR 8 of 9, RB 8 of 10, TE 1 of 2). The live one has the same fault (8 of 11). No single part explains it:
+  the size of the Year 2 spread fits at every level, and the chance of playing in Year 2 is a little high at the top (said 96%, 92% did). The tab prints 95%+ at most until it's settled, and says how the 90%+ rookies did.
+- **A 95% cap in the model would flip RB's verdict** (+0.0034 to −0.0125). It wasn't tried before the tests, so it isn't used.
+- **Next time, file a margin.** "Any lead at season end and over the season" passes a no-better model 37% to 46% of the time.
 - **"Better" is against the live model's inputs.** Against a plain logistic told the same things (draft-day odds, points a game, Year 1), WR is −0.005 [−0.011, +0.002], RB +0.005, TE −0.005, QB −0.009: none clears zero. On the next two years alone the receivers' form does
   beat that logistic (−0.010 [−0.015, −0.006], 12 of 13 classes).
 - **At WR the live model has been ahead on the next two years alone in each of the last four classes** (2020–2023; ../wr_rookie_b2s/after_review.txt, Fable's point).
 - **It finds the same names as rookie points a game.** AUC of points a game alone: WR .955, RB .881, TE .853, QB .855.
 - **RB lost on two players.** It gave Trent Richardson and Doug Martin (2012) 98% or more; they finished at 13.0 and 13.4. It was closer in 10 of 13 classes and still lost overall.
 - **The career number** (a hit season at any point) is context: an ordinary logistic fit on classes 2011–2020. On those classes it said 58, 50, 26 and 33 players (WR, RB, TE, QB) and 58, 50, 26 and 33 did. The first version ran low and was replaced (PLAN.md, Amendment 1).
-  **Early in a season it can run high:** of the 24 rookies (2011–2020) who ever stood at 50–75% after one to three games, 9 got there. After four games it holds (4–6 games: said 61%, 54% did; 7+: said 62%, 65% did). Look at that before the tab updates each week.
+  **Early in a season it can run high:** of the 32 rookies (2011–2020) who ever stood at 50% or more while they had played one to three games, 16 got there (it said 68%). From four games it holds (4–6: said 73%, 81 of 115; 7+: said 75%, 93 of 123). So the tab shows it from his 4th game.
 
 ## The tab's rules
 - Tiers are the live rookie page's: A 50%+, B 25–50, C 10–25, D under 10. Odds and points are rounded down.
 - Past classes stand as they did at the end of the rookie year. 2025 doesn't include its second season. 2024 is left out until January's own tests are done.
-- A back with 0–1 games has no odds, because the live model gives none.
+- A back or a quarterback with 0–1 games has no odds, because the live model gives none.
+- **Two season rules, both shown.** B2S counts weeks 1–17 and 7+ games. A career season counts Week 18 and 8+ games. Colston Loveland (2025) is 10.9 by the first and 12.1 by the second, so his row says "12.1 with Week 18".
 - **It doesn't refresh itself.** To update: `build.py RAW`, `current.py`, `make_beta_json.py`.
 
 ## Files
-`PLAN.md` (hashes in `PLAN.sha256`), `build.py`, `forms.py` (the models), `dev.py` (1999–2010, one question), `grade.py` (`scorecard.txt`, `summary.json`, `<pos>_odds.csv`), `recheck.py` (all four rebuilt with separate code: typical gap 0.1 points), `current.py` (2025 and 2026),
+`PLAN.md` (hashes in `PLAN.sha256`), `build.py`, `forms.py` (the models), `dev.py` (1999–2010, one question), `grade.py` (`scorecard.txt`, `summary.json`, `<pos>_odds.csv`), `recheck.py` (all four rebuilt with separate code: typical gap 0.1 points), `after_review.py` (Fable's review rerun: `after_review.txt`, `after_review.json`), `current.py` (2025 and 2026),
 `make_beta_json.py`. `locked_2024_2026.csv` (sha256 in `locked.sha256`) is for the record only: whatever it shows, no model changes because of it.
-The receivers' own test, plan and red team are in ../wr_rookie_b2s. Hand-set numbers: NUMBERS.md N169–N172.
+The receivers' own test, plan and red team are in ../wr_rookie_b2s. Hand-set numbers: NUMBERS.md N169–N173.
