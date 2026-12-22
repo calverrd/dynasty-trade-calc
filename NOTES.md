@@ -984,6 +984,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     4–10 PPG run half a point high. Found while checking it: the finish odds' new lookup made the top-24 odds worse, so it's back to the live page's (N168). Held up: the mix on early-week numbers (stack_lab
     amendment 2), and the order of the commits (score files are written seconds after each freeze; verdicts now carry a stamp, scripts/backtests/stamp.py).
   - **The bug fixes alone** are on branch `fixes-dec22` (kicker and D/ST scoring, retractable roofs, the scorecard's last digit), merged into this one.
+  - **The redraft site has the same models** (owner, Dec 22: "both sites are using the same thing"; the redraft-trade-calc repo, branch `weekly-models-dec22`): its stats.html, builders and engines carry copies of
+    `projOf`, `kProjector` / `dstProjector`, `usageScore` v3, `seEdges`, mix.py and build_def / build_k. A model change here has to go there too; its tests/site/check_models.mjs holds the numbers together. On the same data
+    files the two gave the same answer for every player, team and week (540 forecasts, 2,176 edges, 96 K and D/ST games, 3,306 projections in each of three scorings).
   - **Data the pages wait for:** proj.json's "m" (next projections run) and "rf" in data/stats/2026.json (next stats run). Until each lands the page shows the old number, by design.
   - **January:** rebuild 2016–2025 stats files (`--rebuild`; every season then counts a game one way, so past games, PPG and Role Forecasts move a little, and past K and D/ST rows get the Dec 22 scoring), rebuild
     finish-ranges.json on v3, refit all three with 2026 in (export_model.py, role_export.py, se_final.py). These replace J17 and R33 on the current season, and J6's weights are
