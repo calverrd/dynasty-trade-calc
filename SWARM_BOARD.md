@@ -1123,10 +1123,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   changes; JANUARY_PROCESS.md is unchanged. Fable read it Dec 22: the numbers hold, the claim is narrower (against a rival told Year 1 the same way it isn't shown). README and REGISTER.md say so.
 - Dec 22: the Rookies 2.0 Beta view, a side project (owner: "We are going to put these new rookie models on the website as a nested tab under the current rookies page"; "I want the model based on B2S, but I also
   like to include a career hit rate"). Local branch `lab/wr-rookie-b2s`, on top of `beta/prospects-2`: rookies-beta.html (new), index.html (the switch, `rookView`; two What changed lines),
-  data/rookies-beta.json, scripts/backtests/rookies_v2/ (the model at all four positions, plan, scorecard, recheck, locked 2024-2026 odds sha256 ad4a3b3b...), tests/site/check_rookies_beta.mjs (208 checks; seven planted
+  data/rookies-beta.json, scripts/backtests/rookies_v2/ (the model at all four positions, plan, scorecard, recheck, locked 2024-2026 odds sha256 ad4a3b3b...), tests/site/check_rookies_beta.mjs (221 checks; planted
   faults each fail), check_rookies.mjs (36), site-checks.yml, tests/site/README.md, NUMBERS.md (N169-N172), NOTES.md (entry; Rookies audit row reopened).
-  WR shows the new model (error 0.2012 -> 0.1653 against the live inputs retrained on B2S). TE and QB show it on small unproven leads. RB shows the live model retrained on B2S: the new one wasn't closer (+0.0034).
+  WR shows the new model (error 0.2012 -> 0.1653 against the live inputs retrained on B2S). TE shows it on a small unproven lead. RB and QB show the live model retrained on the same target: the new one wasn't closer
+  (RB +0.0034; QB +0.0184 on the 73 rookies whose first year hadn't settled it).
   The four Year 2-3 cards are unchanged. The page doesn't refresh itself.
+- Dec 22: Fable's review of Rookies 2.0, rerun and it holds (rookies_v2/after_review.py, .txt, .json). Owner's answers: QB shows the live model (PLAN.md, Amendment 2), TE keeps the new one. rookies-beta.html: an open chance prints 95%+ at
+  most, a line on how the 90%+ rookies did (12 of 16), the career number from his 4th game, Week 18 named where it decides a career season, the chart's last label no longer cut off. NUMBERS.md N172 and N173.
 - Dec 22: the player card's "Before the draft" column read "any of Years 1-3" for every position; true only for QB. Now "any season ever" for WR, RB and TE, and the same in the Ask AI text. index.html,
   check_rookies.mjs (4 checks), same branch. The odds are unchanged.
 - Dec 22: Fable's third review, of the Prospects 2.0 Beta tab. Confirmed: eight late-round backs the lab marked as having no forty who ran one, plus five more in 2005-2010 (five locked odds would rise 0.5 to 3.9 points;

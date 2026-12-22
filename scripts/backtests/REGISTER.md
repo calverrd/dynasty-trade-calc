@@ -288,6 +288,9 @@ side checks are in prospects_v3/looks.
   - **Rule:** a position shows the new model only if it has less error than the converted live rookie model at season end and over the season; otherwise the live one, converted.
   - **Season end, 2011-2023, each class held out:** RB +0.0034 [90% -0.0266, +0.0386], 10 of 13, level or worse, so RB shows the live model. TE (B2S 12+) -0.0213 [-0.0760, +0.0300], 7 of 11, 13 hits, leaning. QB
     (best single season of Years 1-3 at 20+) -0.0124 [-0.0605, +0.0286], 9 of 13, leaning; level by week (-0.0007) and behind on Years 2 and 3 alone (+0.0145).
+  - **Fable's review (Dec 22), rerun here and it holds (rookies_v2/after_review.txt).** QB's lead is the 11 rookies whose first year had already made 20+; on the other 73 the new model is behind (0.4424 against 0.4240), so
+    the tab shows the live model there (PLAN.md, Amendment 2; owner). At 95%+ with the answer open the new model said it 14 times and 11 hit. A 95% cap would turn RB from +0.0034 to -0.0125; not used. "Any lead" passes a no-better
+    model 37% to 46% of the time: file a margin next time. These were looks on 2011-2023, made after the tests.
   - **Career number** (a hit season at any point; an ordinary logistic on draft-day odds and points shown, classes 2011-2020): two versions. The first ran 20-25% low at WR and TE and was replaced (PLAN.md, Amendment 1).
     It is context on the tab, not a ranking, and it runs high after one to three games.
   - **Seen on 2011-2023, for whoever files the next rookie look:** points a game against usage at RB and TE, points per healthy game at RB and TE, per game played at QB.
