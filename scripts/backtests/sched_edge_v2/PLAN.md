@@ -32,3 +32,15 @@ weeks 2-4 / 5-9 / 10+, and the easiest-8 minus hardest-8 gap in real points.
 - Closing lines stand in for the lines a Tuesday page has.
 - Home is worth points for everyone, so part of the gain is "who is at home", which raw points allowed never showed. That is schedule, but it's worth knowing.
 - `SE_LINE`'s edge is in league scoring on the page; the fit here is PPR.
+
+## Result, 2014-2025 (scored once, Dec 22; out/confirm_2014_2025.txt)
+- **No line posted: passes.** 0.087 -> 0.111 (+0.024 [+0.015, +0.031]), 12 of 12 seasons, better at every position and 1, 2 and 3 weeks out.
+- **Line posted: no.** 0.129 -> 0.137 (+0.008 [-0.001, +0.017]), 7 of 12.
+- **The next-4-weeks view (the page's default): not shown.** 0.092 -> 0.100 (+0.007 [-0.006, +0.021]), 7 of 12; WR worse (0.093 -> 0.080).
+
+## Amendment 1 (Dec 22, after that result; so this is a second look at 2014-2025, k = 3 in all, ranges at 98.3%)
+**The flaw it showed:** the target is points against the offense's *own average so far*, and that average already has his past schedule in it. A dome team's
+average includes its dome games, so "dome" counts them twice; the same goes for home games and for the defenses it has already faced. It
+hardly shows in one game and builds up over four. **Fix:** every input is the coming game's value minus the average of the same input over the
+games that offense has already played, both rated as of today. Same six inputs, same fit. Developed on 2002-2013 only, on both the single game
+and the next-4 view, then scored on 2014-2025, then 2026.
