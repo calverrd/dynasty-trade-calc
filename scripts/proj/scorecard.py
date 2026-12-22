@@ -50,6 +50,10 @@ here from Fable's lab): miss 4.586 -> tdg 4.559 (4 of 4 seasons), start/sit 56.8
 tdgm 4.569, bias -0.15. Each week also reports the played share per group (what the players who played were projected,
 over the group sum), the live analog of k.
 
+The learned mix (Dec 22 2026, scripts/proj/mix.py): from the first run that logs it (snapshot field 9, "shown_ppr") the page shows that number, not the
+blend. "mix" grades it beside the blend and Sleeper on the same players; "blend" stays the old fixed-weight number in every block, so the older
+tests keep their yardstick.
+
 Usage: python scripts/proj/scorecard.py RAW_DIR DATA_DIR   (RAW_DIR = build_proj.py's download folder)
 """
 from __future__ import annotations
@@ -115,7 +119,8 @@ def sl_ppr(r):
 
 
 def page_num(r, w):
-    """The page's PPR number for a snapshot row: the blend, or the one source that has him."""
+    """The fixed-weight blend for a snapshot row, or the one source that has him: the page's number until the learned mix (Dec 22
+    2026), and still the yardstick of the top-down tests."""
     r = list(r); r[2] = sl_ppr(r)
     if r[0] is not None and r[2] is not None:
         return float(r[2]) + float(w.get(r[6], 0)) * (float(r[0]) - float(r[2]))
@@ -270,7 +275,7 @@ def main():
         nm = st.player_display_name if "player_display_name" in st.columns else st.player_id
         names = {g2s[str(p)]: (str(t), norm(n)) for p, t, n in zip(st.player_id, st[tcol], nm) if str(p) in g2s}
         onfield = played | {sid for sid in act if names.get(sid) in unmatched}
-        act = {**{sid: (0.0, 0.0) for sid in onfield}, **act}
+        act = {**{sid: (0.0, 0.0) for sid in sorted(onfield)}, **act}   # sorted: a set's order changed the last digit from run to run
         snaps = sorted(log["snaps"], key=lambda s: s["run"])
         runs = [datetime.strptime(s["run"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) for s in snaps]
         TDF = td_factors(snaps, lines, season, week)
@@ -300,6 +305,8 @@ def main():
             r = list(r); r[2] = sl_ppr(r)
             pos, wt = r[6], float(w.get(r[6], 0))
             rec = dict(sid=sid, stat=sid in stat, onfield=sid in onfield, pos=pos, tm=r[5], actual=a_ppr, ours=r[0], sleeper=r[2], blend=r[2] + wt * (r[0] - r[2]), run=run)
+            if len(r) > 8 and r[8] is not None:   # the learned mix, when this run logged it: what the page showed
+                rec.update(shown=float(r[8]), ranked=len(r) > 9 and r[9] is not None)
             f0 = list(first); f0[2] = sl_ppr(f0)
             if f0[0] is not None and f0[2] is not None:
                 rec.update(ours_first=f0[0], sleeper_first=f0[2], blend_first=f0[2] + wt * (f0[0] - f0[2]))
@@ -327,6 +334,9 @@ def main():
               # the projection's training window and commit per snapshot run (snapshots from Dec 20 on)
               "models": sorted({json.dumps(s.get("model")) for s in snaps if s.get("model")}),
               "final": grade(df, ["ours", "sleeper", "blend"])}
+        mx = df.dropna(subset=["shown"]) if "shown" in df.columns else pd.DataFrame()
+        if len(mx):
+            wk["mix"] = {**grade(mx, ["sleeper", "blend", "shown"]), "ranked": int(mx.ranked.astype(bool).sum())}
         fd = df.dropna(subset=["ours_first"])
         if len(fd) and len(snaps) > 1:
             wk["first_vs_final"] = {"first_run": snaps[0]["run"], "n": int(len(fd)),

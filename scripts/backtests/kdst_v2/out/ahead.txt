@@ -1,0 +1,10 @@
+# K2 against the live formula with estimated lines (weeks ahead); ranges 95%
+1 week ahead, 2004-2025        n  9322 | pairs 55.76% vs 55.20%  +0.55 (boot mean +0.56) [+0.15, +0.96], better in 16 of 22 seasons | squared error -0.071 [-0.139, -0.003], 15 of 22
+1 week ahead, 2018-2025        n  3483 | pairs 55.39% vs 55.03%  +0.36 (boot mean +0.35) [-0.20, +0.91], better in 5 of 8 seasons | squared error -0.045 [-0.140, +0.055], 6 of 8
+1 week ahead, 2026             n   352 | pairs 53.40% vs 52.70%  +0.70 (boot mean +0.70) [-0.70, +2.05], better in 1 of 1 seasons | squared error -0.330 [-0.642, -0.080], 1 of 1
+2 weeks ahead, 2004-2025       n  8669 | pairs 55.67% vs 55.27%  +0.40 (boot mean +0.41) [-0.01, +0.81], better in 14 of 22 seasons | squared error -0.039 [-0.106, +0.028], 13 of 22
+2 weeks ahead, 2018-2025       n  3233 | pairs 55.46% vs 54.89%  +0.57 (boot mean +0.57) [+0.04, +1.10], better in 6 of 8 seasons | squared error -0.003 [-0.096, +0.095], 4 of 8
+2 weeks ahead, 2026            n   320 | pairs 52.69% vs 52.34%  +0.35 (boot mean +0.35) [-1.49, +2.22], better in 1 of 1 seasons | squared error -0.359 [-0.761, -0.043], 1 of 1
+3 weeks ahead, 2004-2025       n  8040 | pairs 55.70% vs 55.27%  +0.43 (boot mean +0.43) [-0.01, +0.89], better in 11 of 22 seasons | squared error -0.030 [-0.102, +0.041], 12 of 22
+3 weeks ahead, 2018-2025       n  2997 | pairs 55.81% vs 55.43%  +0.38 (boot mean +0.39) [-0.22, +0.98], better in 3 of 8 seasons | squared error +0.029 [-0.080, +0.135], 3 of 8
+3 weeks ahead, 2026            n   290 | pairs 51.41% vs 51.20%  +0.21 (boot mean +0.18) [-1.88, +2.19], better in 1 of 1 seasons | squared error -0.298 [-0.754, +0.076], 1 of 1
