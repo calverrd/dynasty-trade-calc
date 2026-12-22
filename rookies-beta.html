@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <script>
+    // opened on its own, follow the hub's saved theme, else the system setting (as prospects.html); inside the hub, its dtc-theme message decides
+    (function () {
+      if (window.top !== window) return;
+      let t = null; try { t = new URLSearchParams(location.search).get('theme') || JSON.parse(localStorage.getItem('dtv_hub_state_v2') || '{}').theme || null; } catch (e) { /* no storage */ }
+      const dark = t === 'dark' || ((!t || t === 'system') && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
+      document.documentElement.classList.toggle('dark', dark);
+    })();
+  </script>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rookies 2.0 Beta</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = { darkMode: 'class', theme: { extend: { fontFamily: { sans: ['Montserrat', 'system-ui', '-apple-system', 'sans-serif'] } } } };
+  </script>
+<link rel="stylesheet" href="./newlook.css">
+<script src="./newlook.js"></script>
+  <style>
+    /* (Dec 22 2026, owner: "put these new rookie models on the website as a nested tab under the current rookies page") The page behind the Rookies tab's second view. It stands alone: nothing else on the site reads it or its file. */
+    body { font-family: 'Montserrat', system-ui, -apple-system, sans-serif; }
+    html.nl body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+    :is(select, input, .rk-btn) { min-height: 44px; border-radius: 12px; }
+    .rk-name { min-height: 44px; }
+    .rk-bar { display: flex; height: 18px; border-radius: 5px; overflow: hidden; font: 700 11px/18px 'JetBrains Mono', ui-monospace, monospace; }
+    .rk-bar > i { font-style: normal; display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+    .rk-e { background: #059669; color: #fff; } .rk-s { background: #fbbf24; color: #451a03; } .rk-b { background: #f43f5e; color: #fff; }
+    .rk-key { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 3px; font-size: 11px; color: #64748b; } .dark .rk-key { color: #94a3b8; }
+    .rk-key span { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; } .rk-dot { width: 7px; height: 7px; border-radius: 2px; display: inline-block; }
+    .rk-wrap { width: 15rem; max-width: 100%; }
+    .rk-heat td { text-align: right; padding: 8px; font-variant-numeric: tabular-nums; }
+    .rk-heat td.rk-t { text-align: left; min-width: 14rem; padding-left: 2px; }
+    .rk-heat .rk-gap { border-left: 6px solid #fff; } .dark .rk-heat .rk-gap { border-left-color: #0f172a; }
+    .rk-heat .rk-lab { display: none; }
+    @media (max-width: 1023.98px) {   /* cards below 1024: the eight columns and the twelve-mark matrix need about 960 */
+      .rk-list thead, .rk-heat thead { display: none; }
+      #rk tr:hover > td { background-image: none; }   /* the tables' row tint would show as patches on a card */
+      .rk-list, .rk-list tbody, .rk-heat, .rk-heat tbody { display: block; }
+      .rk-list tr.rk-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "name tier" "odds odds" "year trend" "res res"; gap: 8px; align-items: center; padding: 10px 12px; margin-top: 8px; border: 1px solid #e3e6eb; border-radius: 12px; background: #f6f7f9; }
+      .dark .rk-list tr.rk-row { border-color: #262b33; background: #0f1216; }
+      .rk-list tr.rk-row > td { display: block; padding: 0; text-align: left; }
+      .rk-list tr.rk-row > td:is([data-c="dd"], [data-c="pick"]), .rk-list:not([data-past]) tr.rk-row > td[data-c="res"] { display: none; }
+      .rk-list td[data-c="name"] { grid-area: name; } .rk-list td[data-c="tier"] { grid-area: tier; justify-self: end; } .rk-list td[data-c="odds"] { grid-area: odds; } .rk-list td[data-c="year"] { grid-area: year; } .rk-list td[data-c="trend"] { grid-area: trend; justify-self: end; } .rk-list td[data-c="res"] { grid-area: res; }
+      .rk-wrap { width: 100%; }
+      .rk-list tr.rk-more, .rk-list tr.rk-more > td { display: block; }
+      .rk-heat tr { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); padding: 12px 0 6px; }
+      .rk-heat td { padding: 6px 2px; text-align: center; } .rk-heat .rk-gap, .dark .rk-heat .rk-gap { border-left: 0; }
+      .rk-heat td.rk-t { grid-column: 1 / -1; padding: 0 0 4px; min-width: 0; }
+      .rk-heat td.rk-lab { display: block; grid-column: 1 / -1; text-align: left; font-size: 11px; padding: 6px 0 3px; }
+      .rk-heat td[data-m]::before { content: attr(data-m); display: block; font-size: 11px; font-weight: 400; line-height: 1.2; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 antialiased">
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-4" id="rk"><p class="text-sm text-slate-500 dark:text-slate-400 py-4">Loading the beta odds…</p></main>
+  <script>
+  (() => {
+    // Rookies 2.0 Beta. Every number comes from data/rookies-beta.json (scripts/backtests/rookies_v2/make_beta_json.py), rounded down there; WORDS holds only each position's words. The one live number, the Rookies page's own odds, is read
+    // from data/rookie-y2.json when a row opens. Text from either file goes through esc().
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const nn = s => String(s || '').normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/['’.]/g, '').replace(/\b(jr|sr|ii|iii|iv|v)\b/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+    const EMBED = window.parent !== window, POS = ['QB', 'RB', 'WR', 'TE'], host = document.getElementById('rk'), $ = s => host.querySelector(s);
+    const K = { d: null, v: null, live: null, pos: 'WR', cls: '', tier: '', q: '', k: 'h', dir: -1, open: new Set(), all: false, max: 12 };
+    try { const p = new URLSearchParams(location.search).get('pos') || localStorage.getItem('dtc_rkpos'); if (POS.includes(p)) K.pos = p; } catch (e) { /* no storage */ }
+    const HEAT = [[[248, 180, 180], [253, 230, 138]], [[253, 230, 138], [134, 239, 172]]], heat = v => { const t = Math.max(0, Math.min(1, v)) * 2, i = Math.min(1, Math.floor(t)), f = t - i, [a, b] = HEAT[i]; return `rgb(${a.map((c, k) => Math.round(c + (b[k] - c) * f)).join(',')})`; };
+    const TIER = { A: 'bg-[#1f9e3a] text-white', B: 'bg-[#9a6500] text-white', C: 'bg-[#e8a85b]/30 text-[#8a4b00] dark:text-[#f2c58a]', D: 'bg-[#d64545]/15 text-[#a32a2a] dark:text-[#ef8f8f]' };      // the Rookies page's tier colors
+    const RES = { 2: 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300', 1: 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 0: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', wait: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300' };
+    const card = 'rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4', soft = 'text-slate-500 dark:text-slate-400', body = 'text-slate-700 dark:text-slate-300', pc = x => `${Math.floor(x)}%`;
+    const share = (k, n) => { const p = 100 * k / n, r = Math.round(p); return `${p > 0 && r === 0 ? 1 : p < 100 && r === 100 ? 99 : r}%`; };      // never 0% when someone did it
+    const B2S = { what: 'B2S', two: 'Best 2 seasons avg, Years 1–3', short: 'best two seasons in Years 1–3, averaged', next: h => `Next two years alone, averaging ${h}+`, rule: 'A season needs 7+ games in weeks 1–17; a shorter one counts as 0.' };
+    const WORDS = {
+      QB: { what: 'his best season', many: 'quarterbacks', one: 'quarterback', two: 'Best season, Years 1–3', short: 'best single season in Years 1–3', next: h => `Next two years alone, a ${h}+ season`, rule: 'A season needs 8+ games, with 6-point passing touchdowns.', sat: 'Games he sat behind someone don’t count against him.' },
+      RB: { ...B2S, many: 'running backs', one: 'running back' }, WR: { ...B2S, many: 'receivers', one: 'receiver' }, TE: { ...B2S, many: 'tight ends', one: 'tight end', rule: `${B2S.rule} Catches are worth 1.5 points.` } };
+    const good = v => { const g = v.grade, t = g.tops, w = WORDS[K.pos], tops = `Its A tier hit ${t.new.hit} of ${t.new.n}, against ${t.live.hit} of ${t.live.n} for the live model’s.`;
+      return v.shows === 'live' ? `The new model didn’t beat the live one for ${w.many}, so these are the live rookie model’s odds, refit to ${w.what === 'B2S' ? 'B2S' : 'his best season'}.`
+        : v.verdict === 'better' ? `Its odds were closer than the live rookie model’s in ${g.better} of ${g.of} past classes, when both aim at ${w.what === 'B2S' ? 'B2S' : 'his best season'}. ${tops} Sorting by rookie points a game finds about the same names; this says how sure to be.`
+        : `It has a small lead over the live rookie model that isn’t proven: closer odds in ${g.better} of ${g.of} past classes, on ${g.hits} hits. ${tops}`; };
+
+    function setPos(pos, focus) { K.pos = pos; K.v = K.d.pos[pos]; K.tier = ''; K.k = 'h'; K.dir = -1; K.all = false; K.open.clear(); try { localStorage.setItem('dtc_rkpos', pos); } catch (e) { /* no storage */ } frame(); rows(); if (focus) $(`[data-rkp="${pos}"]`)?.focus(); }
+    function frame() {
+      const d = K.d, v = K.v, w = WORDS[K.pos], g = v.grade, ctl = 'px-3 text-sm bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700', years = [...new Set([...v.list.map(r => r.yr), ...d.held])].sort((a, b) => b - a);
+      const th = (k, l, cls = 'text-left') => `<th class="${cls} py-2 px-2 whitespace-nowrap"><button type="button" data-rks="${k}" class="font-bold uppercase tracking-wider hover:text-sky-600 cursor-pointer" aria-pressed="${K.k === k}">${l}</button></th>`;
+      host.innerHTML = `<div class="${card} mb-4 text-sm leading-relaxed">
+          <h1 class="font-bold">Rookies 2.0 <span class="ml-1 align-middle text-[11px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/15 dark:text-amber-300">Beta</span></h1>
+          <p class="mt-1 ${body}">Each rookie’s chance of <strong>${w.what === 'B2S' ? `B2S ${v.head}+` : `a ${v.head}+ season`}</strong>: his ${w.short}, at ${v.head}+ points a game. His rookie year is one of the three. The Year 2–3 odds ask for one big season in Year 2 or 3, so the two won’t match. Under each bar is his career number: the chance of a ${v.head}+ season at any point.</p>
+          <p class="mt-2 ${body}">Through Week ${d.through} of ${d.season}. This page doesn’t update by itself yet. It’s a side test, and nothing else on the site uses it.</p>
+        </div>
+        <div class="${card} mb-4 space-y-3">
+          ${EMBED ? '' : `<div class="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-200/70 dark:bg-slate-800/70 text-xs font-bold" role="group" aria-label="Position">${POS.filter(p => d.pos[p]).map(p => `<button type="button" data-rkp="${p}" aria-pressed="${p === K.pos}" class="rk-btn ${p === K.pos ? 'bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300'}">${p}</button>`).join('')}</div>`}
+          <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+            <select id="rkCls" aria-label="Draft class" class="${ctl} min-w-0 font-semibold">${years.map(y => d.held.includes(y) ? `<option value="${y}" disabled>${y} class (closed)</option>` : `<option value="${y}"${String(y) === K.cls ? ' selected' : ''}>${y} class</option>`).join('')}</select>
+            <select id="rkTier" aria-label="Tier" class="${ctl} min-w-0"><option value="">All tiers</option>${v.tiers.map(t => `<option value="${esc(t.name)}">Tier ${esc(t.name)}</option>`).join('')}</select>
+            <select id="rkSort" aria-label="Sort by" class="${ctl} min-w-0 lg:hidden">${[['h', 'Best odds'], ['c', 'Career odds'], ['pg', 'Rookie points'], ['pk', 'Draft pick'], ['b', 'Result']].map(([k, l]) => `<option value="${k}">Sort: ${l}</option>`).join('')}</select>
+            <input id="rkQ" type="search" value="${esc(K.q)}" placeholder="Search ${w.many}…" aria-label="Search ${w.many}" class="${ctl} col-span-2 order-last sm:order-none w-full sm:w-auto sm:flex-1">
+            <span id="rkCount" class="text-xs ${soft}"></span>
+          </div>
+          <table class="rk-list w-full text-xs sm:text-sm"><thead class="text-[11px] uppercase tracking-wider ${soft} border-b border-slate-200 dark:border-slate-800"><tr>
+            <th class="text-left py-2 pr-2">Rookie</th><th class="text-left py-2 px-2">Tier</th>${th('h', w.what === 'B2S' ? `B2S ${v.head}+` : `${v.head}+ season`)}${th('pg', 'Rookie year')}<th class="text-left py-2 px-2">Odds by game</th>${th('dd', 'Draft day', 'text-right')}${th('pk', 'Pick', 'text-right')}${th('b', 'Result')}</tr></thead><tbody id="rkRows"></tbody></table>
+          <button type="button" id="rkMore" class="rk-btn w-full border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950/40 text-xs font-bold text-blue-600 dark:text-blue-400"></button>
+          <p class="text-[11px] ${soft}">Tap a rookie for more on him. ${w.rule} Odds are rounded down. Past classes are shown as they stood at the end of the rookie year, from a fit that never saw that class, and the 2025 class doesn’t include its second season yet. Career seasons count 8+ games, through ${d.season - 1}.</p>
+        </div>
+        <div class="${card} mb-4">
+          <h2 class="text-sm font-bold">Did the odds come true? ${w.many[0].toUpperCase() + w.many.slice(1)}</h2>
+          <p class="text-xs ${soft} mt-0.5 mb-3">The share of each tier at each mark or more, classes ${g.classes[0]}&ndash;${g.classes[1]}, for the ${v.matrix.reduce((a, t) => a + t.n, 0)} ${w.many} who played 2+ games as rookies. Years 1–3 set the tiers. The any-year numbers are his whole career so far. The indigo chips count newer classes, which aren’t in the rates.</p>
+          <table class="rk-heat w-full text-xs sm:text-sm border-separate" style="border-spacing:0 2px"><thead class="text-[11px] ${soft}">
+            <tr><th></th><th colspan="6" class="pb-1 text-center font-bold text-sky-700 dark:text-sky-400">${w.two}</th><th colspan="6" class="pb-1 text-center font-bold text-emerald-700 dark:text-emerald-400">A season at each mark, any year of his career</th></tr>
+            <tr><th class="text-left py-1.5">Tier</th>${[0, 1].map(() => v.marks.map(m => `<th class="text-right px-2 py-1.5">${m}+</th>`).join('')).join('')}</tr></thead><tbody id="rkHeat">${v.matrix.map(tierRow).join('')}</tbody></table>
+        </div>
+        <div class="${card} text-sm leading-relaxed">
+          <h2 class="font-bold">How does it do for ${w.many}?</h2>
+          <p id="rkGood" class="mt-1 ${body}">${good(v)}</p>
+          <p class="mt-2 ${body}">This is how often each one puts a ${w.one} who made the mark above one who didn’t (AUC; 0.5 is a coin flip), at the end of the rookie year, classes ${g.classes[0]}&ndash;${g.classes[1]}. ${g.n} ${w.many}, ${g.hits} hits.</p>
+          <table id="rkAuc" class="mt-2 text-xs sm:text-sm"><tbody>${[['new', 'New model'], ['live', `Live rookie model, refit to ${w.what === 'B2S' ? 'B2S' : 'this target'}`], ['ppg', 'Rookie points a game'], ['draft', 'Draft-day odds']].map(([k, l]) => `<tr class="${k === v.shows ? 'font-bold' : ''}"><td class="py-1">${l}${k === v.shows ? ' (shown here)' : ''}</td><td class="py-1 pl-6 text-right tabular-nums">${g.auc[k].toFixed(3)}</td></tr>`).join('')}</tbody></table>
+        </div>`;
+      host.querySelectorAll('[data-rkp]').forEach(b => b.addEventListener('click', () => { if (b.dataset.rkp !== K.pos) setPos(b.dataset.rkp, true); }));
+      $('#rkCls').addEventListener('change', e => { K.cls = e.target.value; K.q = ''; $('#rkQ').value = ''; K.all = false; rows(); });
+      $('#rkTier').addEventListener('change', e => { K.tier = e.target.value; rows(); });
+      $('#rkSort').addEventListener('change', e => { K.k = e.target.value; K.dir = K.k === 'pk' ? 1 : -1; rows(); });
+      $('#rkQ').addEventListener('input', e => { K.q = e.target.value; rows(); });
+      $('#rkMore').addEventListener('click', () => { K.all = !K.all; rows(); });
+      host.querySelectorAll('[data-rks]').forEach(b => b.addEventListener('click', () => { const k = b.dataset.rks; K.dir = K.k === k ? -K.dir : k === 'pk' ? 1 : -1; K.k = k; rows(); }));
+      $('#rkRows').addEventListener('click', e => {
+        const c = e.target.closest('[data-rkcard]'); if (c) { const r = K.v.list.find(x => idOf(x) === c.dataset.rkcard); try { window.parent.postMessage({ type: 'dtc-open-player', name: r.n, pos: K.pos, yr: r.yr }, location.origin); } catch (err) { /* not in the hub */ } return; }
+        const b = e.target.closest('[data-rk]'); if (!b) return; K.open.has(b.dataset.rk) ? K.open.delete(b.dataset.rk) : K.open.add(b.dataset.rk); rows(b.dataset.rk); });
+    }
+    const idOf = r => `${r.yr}-${r.pk}`;
+    function tierRow(m) {
+      const v = K.v, t = v.tiers.find(x => x.name === m.tier), iH = v.marks.indexOf(v.head), iS = v.marks.indexOf(v.second), n = m.n || 1, h = 100 * m.hit[iH] / n, s2 = 100 * (m.hit[iS] - m.hit[iH]) / n;
+      const cells = (key, label) => `<td class="rk-lab ${soft}">${label}</td>` + m[key].map((k, i) => `<td data-m="${v.marks[i]}+" class="${key === 'any' && !i ? 'rk-gap' : ''} ${key === 'hit' && i === iH ? 'font-extrabold' : ''}" style="background:${heat(k / n)};color:#111827" title="${k} of ${m.n}">${m.n ? share(k, m.n) : '–'}</td>`).join('');
+      return `<tr data-tier="${esc(m.tier)}"><td class="rk-t"><div class="flex items-center gap-2">${pill(m.tier)}<span class="w-24 h-2.5 rounded overflow-hidden flex shrink-0" role="img" aria-label="${v.head}+ ${share(m.hit[iH], n)}, ${v.second} to ${v.head} ${Math.round(s2)}%, under ${v.second} ${Math.round(100 - h - s2)}%"><i class="rk-e block h-full" style="width:${h}%"></i><i class="rk-s block h-full" style="width:${s2}%"></i><i class="rk-b block h-full" style="width:${100 - h - s2}%"></i></span></div>
+        <div class="flex flex-wrap items-center gap-1 mt-1 text-[11px]"><span class="px-1.5 rounded font-bold ${RES.wait}">${t.max > 100 ? `≥${t.min}%` : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`}</span><span class="${soft}">said ${m.said == null ? '–' : Math.round(m.said) + '%'}, hit ${m.hit[iH]} of ${m.n}</span>${m.n < 15 ? '<span class="px-1 rounded border border-amber-400/60 text-amber-700 dark:text-amber-400">small sample</span>' : ''}${Object.entries(m.now).filter(x => x[1]).map(([y, c]) => `<span class="px-1 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-bold">${c} in '${esc(y.slice(2))}</span>`).join('')}</div></td>
+        ${cells('hit', WORDS[K.pos].two)}${cells('any', 'A season at each mark, any year')}</tr>`;
+    }
+    const pill = t => t ? `<span class="inline-flex items-center justify-center w-7 h-6 rounded text-xs font-extrabold ${TIER[t] || ''}" title="Tier ${esc(t)}">${esc(t)}</span>` : `<span class="inline-block text-[11px] font-bold px-1.5 py-0.5 rounded ${RES.wait}">No odds yet</span>`;
+    function bar(r, v) {
+      if (r.h == null) return `<p class="text-[11px] ${soft}">No odds until he has played 2 games. ${pc(r.dd)} on draft day.</p>`;
+      const a = Math.floor(r.h), b = Math.max(a, Math.floor(r.s)), seg = [[a, 'e', `${v.head}+`, 'Hit'], [b - a, 's', `${v.second}–${v.head}`, 'Starter only'], [100 - b, 'b', `under ${v.second}`, 'Bust']], say = seg.map(([x, , m, w]) => `${w} (${m} PPG) ${x}%`).join(', ');
+      return `<div class="rk-wrap"><div class="rk-bar" role="img" aria-label="${say}" title="${say}">${seg.map(([x, c]) => x > 0 ? `<i class="rk-${c}" style="width:${x}%">${x >= 9 ? x + '%' : ''}</i>` : '').join('')}</div><div class="rk-key">${seg.map(([, c, m]) => `<span><b class="rk-dot rk-${c}"></b>${m}</span>`).join('')}</div></div>`;
+    }
+    function move(r) { const a = r.v.filter(x => x != null); if (r.yr !== K.d.season || a.length < 2) return ''; const d = Math.round(10 * (a[a.length - 1] - a[a.length - 2])) / 10; return Math.abs(d) < .1 ? `<span class="text-[11px] ${soft}">no change</span>` : `<span class="text-[11px] font-bold tabular-nums ${d > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}" title="Since the game before">${d > 0 ? '▲ +' : '▼ −'}${Math.abs(d).toFixed(1)}</span> <span class="text-[11px] ${soft}">last game</span>`; }
+    function spark(r) { const p = r.v.map((x, i) => x == null ? null : [i, x]).filter(Boolean); if (p.length < 2) return ''; const X = i => 2 + i * 56 / 12, Y = x => 18 - x * .16; return `<svg width="60" height="20" viewBox="0 0 60 20" aria-hidden="true" class="inline-block align-middle text-sky-600 dark:text-sky-400"><line x1="0" x2="60" y1="${Y(50)}" y2="${Y(50)}" stroke="currentColor" stroke-opacity=".25"/><polyline fill="none" stroke="currentColor" stroke-width="1.75" points="${p.map(([i, x]) => `${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join(' ')}"/></svg>`; }
+    function chart(r) {      // his odds after each game, from the draft on
+      const p = [[-1, r.dd], ...r.v.map((x, i) => [i, x]).filter(x => x[1] != null)]; if (p.length < 3) return ''; const L = 44, W = 640, H = 170, n = 13, X = i => L + (i + 1) * (W - L - 44) / n, Y = x => 12 + (100 - x) * (H - 40) / 100, last = p[p.length - 1], fin = r.yr < K.d.season;
+      const lab = i => i < 0 ? 'Draft' : i === 12 && fin ? 'End' : `G${i + 4}`, ticks = [-1, 0, 4, 8, 12].filter(i => i <= last[0]); if (ticks[ticks.length - 1] !== last[0]) { if (last[0] - ticks[ticks.length - 1] < 2) ticks.pop(); ticks.push(last[0]); }
+      return `<figure class="mt-3"><figcaption class="text-[11px] ${soft} mb-1">His ${WORDS[K.pos].what === 'B2S' ? `B2S ${K.v.head}+` : `${K.v.head}+ season`} odds after each team game</figcaption><svg viewBox="0 0 ${W} ${H}" class="w-full h-auto text-sky-600 dark:text-sky-400" style="max-width:40rem" role="img" aria-label="${lab(p[0][0])} ${pc(p[0][1])}, ${lab(last[0])} ${pc(last[1])}">
+        ${[0, 25, 50, 75, 100].map(y => `<line x1="${L}" x2="${W - 44}" y1="${Y(y)}" y2="${Y(y)}" stroke="#94a3b8" stroke-opacity="${y === 50 ? .6 : .25}"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end" font-size="12" fill="#64748b" class="dark:fill-slate-400">${y}%</text>`).join('')}
+        ${ticks.map(i => `<text x="${X(i)}" y="${H - 8}" text-anchor="${i < 0 ? 'start' : 'middle'}" font-size="12" fill="#64748b" class="dark:fill-slate-400">${lab(i)}</text>`).join('')}
+        <polyline fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" points="${p.map(([i, x]) => `${X(i).toFixed(1)},${Y(x).toFixed(1)}`).join(' ')}"/>${p.map(([i, x]) => `<circle cx="${X(i).toFixed(1)}" cy="${Y(x).toFixed(1)}" r="4" fill="currentColor"><title>${lab(i)}: ${pc(x)}</title></circle>`).join('')}
+        <text x="${X(last[0]) + 9}" y="${Y(last[1]) + 5}" font-size="14" font-weight="700" fill="currentColor">${pc(last[1])}</text></svg></figure>`;
+    }
+    function row(r) {
+      const v = K.v, w = WORDS[K.pos], d = K.d, id = idOf(r), open = K.open.has(id), old = r.yr < d.season - 1, lvl = r.b == null ? -1 : r.b >= v.head ? 2 : r.b >= v.second ? 1 : 0, played = r.yr === d.season ? `${r.g} of ${r.k} games` : `${r.g} games`, miss = [r.hu ? `${r.hu} hurt` : '', r.be ? `${r.be} not used` : ''].filter(Boolean).join(', ');
+      const hits = r.sn ? `${r.hs} of ${r.sn} seasons at ${v.head}+` : 'No 8-game season', res = r.yr === d.season ? '' : lvl < 0 ? `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold ${RES.wait}">In progress</span>`
+        : `<span class="inline-block px-2 py-0.5 rounded-full text-[11px] font-bold whitespace-nowrap ${RES[lvl]}">${['Bust', `Starter (${v.second}+)`, `Hit (${v.head}+)`][lvl]} · ${r.b.toFixed(1)} PPG</span><div class="text-[11px] ${soft} mt-0.5">Career: ${hits}</div>`;
+      const lv = K.live && K.live[K.pos] && K.live[K.pos][id], facts = [[`Career: a ${v.head}+ season ever`, pc(r.c)], ...(r.nx == null ? [] : [[w.next(v.head), pc(r.nx)], [`Starter, ${v.second}+`, pc(Math.max(r.s, r.h))], [`Top tier, ${v.top}+`, pc(r.t)]]), ['Draft-day odds', pc(r.dd)], ...(lv == null ? [] : [[`Rookies page: one ${lv.m}+ season in Years 2–3`, pc(lv.p)]]), ['Missed', miss || 'No games'],
+        ...(old ? [['Year 1, 2 and 3', r.y.map(x => x ? x.toFixed(1) : '–').join(' · ')], ['Best season', r.bs ? `${r.bs.toFixed(1)} in ${r.bsy}` : 'None'], ['Career', hits]] : [])];
+      return `<tr class="rk-row" data-id="${id}"><td class="py-2 pr-2" data-c="name"><button type="button" data-rk="${id}" aria-expanded="${open}" class="rk-name text-left cursor-pointer font-semibold"><span class="${soft} mr-1">${open ? '▾' : '▸'}</span>${esc(r.n)}<span class="block text-[11px] font-normal ${soft}">Pick ${r.pk} · ${r.yr} class</span></button></td>
+        <td class="py-2 px-2" data-c="tier">${pill(r.tier)}</td><td class="py-2 px-2" data-c="odds">${bar(r, v)}<div class="text-[11px] ${soft} mt-0.5">Career ${v.head}+ <strong class="tabular-nums ${body}">${pc(r.c)}</strong></div></td>
+        <td class="py-2 px-2 whitespace-nowrap" data-c="year">${r.pg == null ? `<span class="${soft}">Hasn’t played</span>` : `<span class="font-semibold tabular-nums">${r.pg.toFixed(1)}</span> <span class="text-[11px] ${soft}">PPG</span>`}<div class="text-[11px] ${soft}">${played}${r.hu ? ` · ${r.hu} hurt` : ''}</div></td>
+        <td class="py-2 px-2 whitespace-nowrap" data-c="trend">${spark(r)} ${move(r)}</td><td class="py-2 px-2 text-right tabular-nums" data-c="dd">${pc(r.dd)}</td><td class="py-2 px-2 text-right" data-c="pick"><div class="font-semibold tabular-nums">#${r.pk}</div><div class="text-[11px] ${soft}">Rd ${r.rd}</div></td><td class="py-2 px-2" data-c="res">${res}</td></tr>${open ? `<tr class="rk-more bg-slate-50 dark:bg-slate-800/40"><td colspan="8" class="px-3 py-3"><dl class="grid gap-3" style="grid-template-columns:repeat(auto-fit,minmax(9rem,1fr))">${facts.map(([l, x]) => `<div><dt class="text-[11px] ${soft} leading-tight">${l}</dt><dd class="font-bold tabular-nums">${x}</dd></div>`).join('')}</dl>${r.h == null ? '' : chart(r)}${EMBED ? `<button type="button" data-rkcard="${id}" class="rk-btn mt-3 px-4 border border-slate-300 dark:border-slate-700 text-xs font-bold text-blue-600 dark:text-blue-400">Open his player card</button>` : ''}</td></tr>` : ''}`;
+    }
+    function rows(focus) {
+      const d = K.d, w = WORDS[K.pos], q = nn(K.q), base = K.v.list.filter(r => (q ? nn(r.n).includes(q) : String(r.yr) === K.cls)); if (K.k === 'b' && !base.some(r => r.b != null)) { K.k = 'h'; K.dir = -1; }      // nobody in view has a result yet
+      const L = base.filter(r => !K.tier || r.tier === K.tier).sort((a, b) => (a[K.k] == null) - (b[K.k] == null) || K.dir * ((a[K.k] ?? 0) - (b[K.k] ?? 0)) || (b.h ?? -1) - (a.h ?? -1) || a.pk - b.pk), past = L.some(r => r.yr < d.season), list = $('.rk-list'), more = $('#rkMore'), srt = $('#rkSort');
+      srt.value = K.k === 'dd' ? 'h' : K.k; srt.querySelector('[value="b"]').disabled = !base.some(r => r.b != null); list.toggleAttribute('data-past', past); list.querySelectorAll('thead th')[7].hidden = !past;
+      const other = q ? POS.filter(p => p !== K.pos && d.pos[p] && d.pos[p].list.some(r => nn(r.n).includes(q))) : [];      // he's on another position's list
+      $('#rkRows').innerHTML = L.length ? L.slice(0, K.all ? L.length : K.max).map(row).join('') : `<tr><td colspan="8" class="py-4 ${soft}">No ${w.one} matches${other.length && !K.tier ? `, but there’s a match under ${other.join(' and ')}` : ''}. The ${d.held.join(', ')} class is closed until after this season.</td></tr>`;
+      if (!past) host.querySelectorAll('#rkRows td[data-c="res"]').forEach(c => { c.hidden = true; });
+      host.querySelectorAll('[data-rks]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rks === K.k)); $('#rkCount').textContent = q ? `${L.length} found` : `${L.length} of ${base.length} drafted ${w.many} in ${K.cls}`;
+      more.hidden = L.length <= K.max; more.textContent = K.all ? 'Show fewer' : `Show all ${L.length}`; if (focus) $(`#rkRows [data-rk="${focus}"]`)?.focus();
+    }
+    function load() {
+      fetch('./data/rookies-beta.json', { cache: 'no-cache' }).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+        for (const v of Object.values(d.pos)) v.list = v.rows.map(x => Object.fromEntries(v.fields.map((f, i) => [f, x[i]])));
+        K.d = d; K.cls = String(d.season); setPos(d.pos[K.pos] ? K.pos : 'WR');
+        fetch('./data/rookie-y2.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(y => { if (!y || !y.pos) return; K.live = {}; for (const [p, v] of Object.entries(y.pos)) K.live[p] = Object.fromEntries((v.players || []).filter(x => x.now != null).map(x => [`${x.yr}-${x.pk}`, { p: x.now0 != null ? x.now0 : x.now, m: v.mark }])); if (K.open.size) rows(); }).catch(() => { /* the live number is an extra */ });
+      }).catch(e => { host.innerHTML = `<p class="text-sm ${soft} py-4">The beta odds didn’t load. <button type="button" id="rkRetry" class="rk-btn px-3 font-bold text-blue-600 dark:text-blue-400">Try again</button></p>`; document.getElementById('rkRetry').onclick = load; console.warn('Rookies 2.0 Beta: data file', e); });
+    }
+    load();
+    if (EMBED) {
+      host.classList.remove('px-3', 'sm:px-5', 'py-4');      // the hub has its own margins
+      window.addEventListener('message', e => { if (e.origin !== location.origin || !e.data) return; if (e.data.type === 'dtc-theme') document.documentElement.classList.toggle('dark', e.data.theme === 'dark'); if (e.data.type === 'dtc-rookpos' && POS.includes(e.data.pos)) { if (!K.d) K.pos = e.data.pos; else if (e.data.pos !== K.pos) setPos(e.data.pos); } });
+      const post = () => { try { window.parent.postMessage({ type: 'dtc-height', frame: 'rookbeta', height: Math.ceil(document.documentElement.getBoundingClientRect().height) }, location.origin); } catch (e) { /* not in the hub */ } };
+      if ('ResizeObserver' in window) { const ro = new ResizeObserver(post); ro.observe(document.documentElement, { box: 'border-box' }); ro.observe(document.body, { box: 'border-box' }); }
+      window.addEventListener('load', post); try { document.fonts && document.fonts.ready.then(post); } catch (e) { /* no font API */ }
+    }
+  })();
+  </script>
+</body>
+</html>

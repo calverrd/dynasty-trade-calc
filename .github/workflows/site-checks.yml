@@ -85,6 +85,12 @@ jobs:
         if: always()
         run: node tests/site/check_prospects_beta.mjs .   # Tailwind from its CDN, as the Prospects page step
 
+      # the Rookies tab's Rookies 2.0 Beta view (Dec 22, owner): its own file against the lab's and every row it draws, no 2024
+      # rookie, phones, a missing file, the switch in the hub, and the four Year 2-3 cards unchanged by it
+      - name: Rookies 2.0 Beta
+        if: always()
+        run: node tests/site/check_rookies_beta.mjs .   # Tailwind from its CDN, as the Prospects page step
+
       # the Rookies tab (Gemini's Rookies audit, Dec 14): every position's card, an empty class, the sort reset, the owner
       # lookup, the track record, one number everywhere, the young-core count for early hitters, an injected offseason file
       # and a missing one, phones; and the Year 2-3 builders' shared rules (y2_rules.py) on made-up inputs

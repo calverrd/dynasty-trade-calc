@@ -44,3 +44,8 @@ The 2024–2026 rookies' odds are locked when the tab is built, **for the record
 1. QB: 30 hits, and Year 1 can settle the answer alone. A good score there may be mostly that.
 2. TE: 14 hits, 11 classes for R.
 3. The career number leans on classes whose careers are still going.
+
+## Amendment 1 (Dec 22, 7:19 am Chicago): the career number
+The four tests ran once and stand. The career number as filed failed its own check: on classes 2011–2020 it said 45 receivers and 20 tight ends would have a hit season, and 58 and 26 did (RB 48 against 50, QB 30
+against 33). The owner asked for the number, so it's made a plainer way instead: an ordinary logistic on draft-day odds and points shown, fit on classes 2011–2020 with the graded class out, or 100% once a finished
+rookie year was already a hit. Same check. It is context beside the B2S odds, no verdict uses it, and the tab never shows it below them (two seasons averaging the mark means at least one reached it).

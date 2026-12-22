@@ -483,6 +483,13 @@
   <!-- ==================== MAIN CONTENT ==================== -->
   <main class="max-w-7xl mx-auto px-3 sm:px-5 py-4 space-y-5">
 
+    <!-- (Dec 22, owner: "put these new rookie models on the website as a nested tab under the current rookies page") the Rookies tab's two views; rookView() below -->
+    <div id="rookViewBar" class="hidden">
+      <div role="group" aria-label="Rookie odds" class="grid grid-cols-2 sm:inline-grid gap-1 p-1 rounded-xl bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039]">
+        <button type="button" data-rookview="y2" class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg text-sm font-extrabold cursor-pointer">Year 2–3 odds</button>
+        <button type="button" data-rookview="beta" class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg text-sm font-extrabold cursor-pointer">Rookies 2.0 Beta</button>
+      </div>
+    </div>
     <!-- Rookies tab: one top tab, QB / WR / RB / TE switcher over the four Year 2–3 odds cards (#qbs, #rookies, #rbs and #tes
          keep working as links; the tracker-page iframes were retired Dec 9; QB added Dec 9) -->
     <div id="rookiePosBar" class="hidden sticky top-0 z-20 -mx-1 px-1 py-1.5 bg-[#f6f7f9]/95 dark:bg-[#0f1216]/95 backdrop-blur">
@@ -1056,6 +1063,12 @@
     <section id="view-buckets" class="hidden">
       <iframe id="buckets-frame" data-src="./bucket-explorer.html" title="Dynasty Profile Bucket Explorer" allow="web-share"
         class="w-full border-0 rounded-xl" style="min-height: calc(100vh - 140px); height: 1400px;" loading="lazy"></iframe>
+    </section>
+
+    <!-- ==================== TAB: ROOKIES · Rookies 2.0 Beta (rookies-beta.html, lazy iframe; Dec 22) ==================== -->
+    <section id="rookBeta" class="hidden">
+      <iframe id="rookbeta-frame" data-src="./rookies-beta.html" title="Rookies 2.0 Beta"
+        class="w-full border-0 rounded-xl" style="min-height: calc(100vh - 190px); height: 1400px;"></iframe>
     </section>
 
     <!-- ==================== TAB: ROOKIES · QB (Year 2–3 odds card, renderY2; Dec 9) ==================== -->
@@ -2206,6 +2219,33 @@
       try { fr.contentDocument.documentElement.classList.toggle('dark', dark); } catch (e) {}
     }
 
+    // ---- Rookies 2.0 Beta (rookies-beta.html; Dec 22, owner): the Rookies tab's second view. The position bar drives both views; the odds cards
+    // stay as they are and are only hidden while the beta is open. Nothing else on the site reads the beta page or its file ----
+    let ROOK_BETA = false; try { ROOK_BETA = localStorage.getItem('dtv_rookie_view') === 'beta'; } catch (e) {}
+    function rookView() {
+      const here = ROOKIE_TABS.includes(st.tab), on = ROOK_BETA && here, fr = document.getElementById('rookbeta-frame');
+      document.getElementById('rookViewBar')?.classList.toggle('hidden', !here);
+      document.getElementById('rookBeta')?.classList.toggle('hidden', !on);
+      if (on) ROOKIE_TABS.forEach(t => document.getElementById(`view-${t}`)?.classList.add('hidden'));
+      document.querySelectorAll('[data-rookview]').forEach(b => {
+        const me = (b.dataset.rookview === 'beta') === ROOK_BETA;
+        b.setAttribute('aria-pressed', me ? 'true' : 'false');
+        b.classList.toggle('bg-[#2563eb]', me); b.classList.toggle('text-white', me);
+        b.classList.toggle('text-[#5d6672]', !me); b.classList.toggle('dark:text-[#98a2ae]', !me);
+      });
+      if (!on || !fr) return;
+      const pos = ROK_POS[st.tab];
+      if (!fr.getAttribute('src')) { fr.addEventListener('load', syncRookBetaTheme); fr.src = `${freshSrc(fr.dataset.src)}&pos=${pos}`; }
+      else { try { fr.contentWindow.postMessage({ type: 'dtc-rookpos', pos }, location.origin); } catch (e) {} }
+    }
+    function syncRookBetaTheme() {
+      const fr = document.getElementById('rookbeta-frame');
+      if (!fr || !fr.getAttribute('src')) return;
+      const dark = document.documentElement.classList.contains('dark');
+      try { fr.contentWindow.postMessage({ type: 'dtc-theme', theme: dark ? 'dark' : 'light' }, location.origin); fr.contentWindow.postMessage({ type: 'dtc-rookpos', pos: ROK_POS[st.tab] }, location.origin); } catch (e) {}
+      try { fr.contentDocument.documentElement.classList.toggle('dark', dark); } catch (e) {}
+    }
+
     // ---- Real trades iframe (trades.html). q = a player or pick to search for; the hub's light / dark setting is passed on ----
     function loadTradesFrame(q, pid) {   // pid (the player card): his Sleeper id, every month loaded
       const fr = document.getElementById('trades-frame');
@@ -2354,6 +2394,7 @@
       if (e.data.frame === 'draft') { const fr = document.getElementById('draft-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
       else if (e.data.frame === 'report') { const fr = document.getElementById('report-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
       else if (e.data.frame === 'pros') { const fr = document.getElementById('pros-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200) fr.style.height = `${n}px`; }
+      else if (e.data.frame === 'rookbeta') { const fr = document.getElementById('rookbeta-frame'); const n = Math.ceil(Number(e.data.height) || 0); if (fr && n > 200 && Math.abs(parseFloat(fr.style.height) - n) > 1) fr.style.height = `${n}px`; }
       else resizeBucketsFrame(e.data.height);
     });
 
@@ -2369,6 +2410,7 @@
       syncReportFrameTheme();
       syncDraftFrameTheme();
       syncTradesFrameTheme();
+      syncRookBetaTheme();
       try { if (ROOKIE_TABS.includes(st.tab)) renderY2(ROK_POS[st.tab]); } catch (e) {}
     }
 
@@ -13284,6 +13326,7 @@
       if (tab === 'scout') { PP.tries = 0; try { renderScoutTab(); } catch (e) { console.error(e); } }
       if (tab === 'buckets') loadBucketsFrame();
       if (isRookie) { try { renderY2(ROK_POS[tab]); } catch (e) { console.error(e); } }
+      try { rookView(); } catch (e) { console.error(e); }
       if (tab === 'pros') loadProsFrame();
       if (tab === 'report') loadReportFrame();
       if (tab === 'draft') loadDraftFrame();
@@ -13383,6 +13426,7 @@
         });
       });
       document.querySelectorAll('.rook-pos').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.rookpos)));
+      document.querySelectorAll('[data-rookview]').forEach(b => b.addEventListener('click', () => { ROOK_BETA = b.dataset.rookview === 'beta'; try { localStorage.setItem('dtv_rookie_view', b.dataset.rookview); } catch (e) {} switchTab(st.tab); }));
       document.querySelectorAll('.trade-sub').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tradetab)));
       // "Real trades: Name ↗" on the trade card opens the Real trades view searched for that player (the link still works alone)
       document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[data-trq]'); if (!a || e.metaKey || e.ctrlKey) return; e.preventDefault(); closePm(); loadTradesFrame(a.dataset.trq || null, a.dataset.trqpid || null); switchTab('trades'); window.scrollTo(0, 0); });
