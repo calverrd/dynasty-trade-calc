@@ -29,4 +29,7 @@ for pos, S in F.SPEC.items():
             rows.append(o)
     O = pd.DataFrame(rows); O[O.yr > 2024].to_csv(os.path.join(HERE, f"{pos.lower()}_current.csv"), index=False); LOCK.append(O[["name", "yr", "pick", "team_games", "games", "draft_day", "next", "career"] + [f"{m}{g}" for m in ("new", "live") for g in S["rungs"]]].rename(columns={f"{m}{g}": f"{m}_mark{a + 1}" for m in ("new", "live") for a, g in enumerate(S["rungs"])}).assign(pos=pos))
     print(f"{pos}: 2026 rookies after {now} team games"); print(O[O.yr == 2026].sort_values(f"new{S['head']}", ascending=False)[["name", "pick", "games", "hurt", "ppg", "draft_day", f"new{S['head']}", f"live{S['head']}", "next", "career"]].head(10).to_string(index=False))
-p = os.path.join(HERE, "locked_2024_2026.csv"); pd.concat(LOCK, ignore_index=True).to_csv(p, index=False); h = hashlib.sha256(open(p, "rb").read()).hexdigest(); open(os.path.join(HERE, "locked.sha256"), "w").write(f"{h}  locked_2024_2026.csv\n"); print("locked", h)
+p = os.path.join(HERE, "locked_2024_2026.csv"); now = pd.concat(LOCK, ignore_index=True)
+if not os.path.exists(p): now.to_csv(p, index=False); h = hashlib.sha256(open(p, "rb").read()).hexdigest(); open(os.path.join(HERE, "locked.sha256"), "w").write(f"{h}  locked_2024_2026.csv\n"); print("locked", h)
+else:      # a lock is written once. A rerun only says how far today's odds are from it
+    old = pd.read_csv(p); m = old.merge(now, on=["pos", "name", "yr", "pick"], suffixes=("_o", "_n")); d = (m.new_mark3_o - m.new_mark3_n).abs(); assert len(m) == len(old) == len(now); print(f"the lock stands ({hashlib.sha256(open(p, 'rb').read()).hexdigest()[:8]}): {(d > .05).sum()} of {len(m)} rookies' odds at the hit mark have moved since, by {d.max():.1f} points at most")
