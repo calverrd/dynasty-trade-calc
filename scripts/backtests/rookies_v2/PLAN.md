@@ -1,0 +1,46 @@
+# Rookies 2.0: the receiver model at every position
+
+Filed Dec 22 2026, 7:17 am Chicago, before any RB, TE or QB class of 2011–2023 was scored with it. Side project. Nothing on the January list moves: the frozen Year 2–3 challenger isn't
+rerun, the 2024 class stays shut, and 2025–2026 aren't scored.
+
+**Owner, Dec 22:** "We are going to put these new rookie models on the website as a Nesta tab under the current rookies page. We will call our rookies 2.0 beta." And: "I want the model based on B2S, but I
+also like to include a career hit rate to add more context to a player and their career."
+
+## The model
+The receiver model of ../wr_rookie_b2s (its plan, test and red team are there), **unchanged**. Nothing is chosen or tuned on RB, TE or QB. Only the facts of a position differ:
+
+| | Hit | Points | A season counts | Shown as a rookie |
+|---|---|---|---|---|
+| WR, RB | B2S 14+ | PPR | 7+ games, weeks 1–17 | points per healthy game |
+| TE | B2S 12+ | PPR, 1.5 a catch | 7+ games, weeks 1–17 | points per healthy game |
+| QB | best single season of Years 1–3, 20+ | 6-point passing touchdowns | 8+ games | points per game played |
+
+QB is per game played because a rookie who sits behind a starter isn't being judged. On 1999–2010 the two ways score about the same everywhere (dev.txt).
+Draft-day odds are the Prospects 2.0 Beta tab's, held out twice, as in the receiver test.
+
+## Graded against, classes 2011–2023, rookies with 2+ games, each class held out
+- **R, the live rookie page's model converted to the same target:** its own inputs, shape and strength at each position (TE from 2013, where its snap counts start).
+- **The fair rival (Fable's point on the receiver test):** a plain logistic on draft-day odds, points a game, and Year 1 as the target counts it. R never sees Year 1's points at WR and TE, so beating R alone doesn't show the form is better.
+- Draft-day odds alone.
+
+## Rule, one test a position (k = 3; the receivers' test is already in)
+Log loss at the hit mark, season end, new minus R:
+- **Better:** lower, its 90% range (classes redrawn) below 0, better in more than half the classes, and lower on average over Games 4–15 and season end.
+- **Leaning better:** lower in both, with the range through 0. Anything else is level or worse.
+- Any claim also states the result against the fair rival.
+
+**What the tab shows:** the new model where it is better or leaning better, otherwise R. Either way the tab says which, and how it did.
+
+## Beside the B2S odds
+- **The next two years alone** (Years 2 and 3 averaged; QB: the better of the two), from the same paths.
+- **His career number:** the chance of a hit season (8+ games) at any point. It is the chance he has done it by the end of Year 3, from the same paths, plus the chance that someone who hasn't does it later: a
+  logistic on draft-day odds and points shown, fit on players of classes 2011–2020 who hadn't hit by Year 3 (later classes haven't had the time). Checked on classes 2011–2020. Shown only if what it said adds up to
+  within 20% of the players who did it.
+
+## The locked file
+The 2024–2026 rookies' odds are locked when the tab is built, **for the record only**: whatever they show, no model changes because of it (Fable's caution on the receiver file, which this note covers too).
+
+## Where I'd look hardest
+1. QB: 30 hits, and Year 1 can settle the answer alone. A good score there may be mostly that.
+2. TE: 14 hits, 11 classes for R.
+3. The career number leans on classes whose careers are still going.
