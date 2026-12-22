@@ -4323,6 +4323,7 @@
     // the card (Devon: one live model, Years 2-3).
     // (Dec 8) pre-draft vs now at the same PPG marks (the hit mark and the starter mark), so the two numbers on a row
     // measure the same thing: pre-draft = the profile model (data/predraft-*.json: a season at the mark, any season; QB Years 1-3), now = the Year 2-3 model.
+    // (Dec 22, owner: "How come the old model also says B2S?") the column says which: it read "any of Years 1–3" for everyone, true only for QB.
     // The pre-draft starter odds exist when the profile model's second mark is the Year 2-3 starter mark (WR / RB 12+;
     // the TE profile model's second mark is 17+, so TE shows a dash for 10+).
     function pmnPriorTable(p, y) {
@@ -4331,7 +4332,7 @@
       const f = v => (v == null ? '—' : `${(Math.round(v * 10) / 10).toFixed(1)}%`);
       const row = (mk, a, b) => `<tr class="border-t border-[#e3e6eb] dark:border-[#262b33]"><td class="py-1.5 pr-2 font-bold">${mk}+ PPG</td><td class="py-1.5 px-2 text-right"${pmnHeat(a == null ? null : a / 100)}>${f(a)}</td><td class="py-1.5 pl-2 text-right"${pmnHeat(b == null ? null : b / 100)}>${f(b)}</td></tr>`;
       return `<div class="pmn-tile px-3 py-2">
-            <table class="w-full pmn-mono text-xs"><thead><tr class="text-[10px] uppercase tracking-wider ${PMN_MUT}"><th class="text-left font-semibold pb-1">A season of</th><th class="text-right font-semibold pb-1 px-2">Before the draft<br><span class="normal-case tracking-normal font-normal">any of Years 1–3</span></th><th class="text-right font-semibold pb-1 pl-2">Now<br><span class="normal-case tracking-normal font-normal">Year 2 or 3 only</span></th></tr></thead>
+            <table class="w-full pmn-mono text-xs"><thead><tr class="text-[10px] uppercase tracking-wider ${PMN_MUT}"><th class="text-left font-semibold pb-1">A season of</th><th class="text-right font-semibold pb-1 px-2">Before the draft<br><span class="normal-case tracking-normal font-normal">${p.pos === 'QB' ? 'any of Years 1–3' : 'any season ever'}</span></th><th class="text-right font-semibold pb-1 pl-2">Now<br><span class="normal-case tracking-normal font-normal">Year 2 or 3 only</span></th></tr></thead>
             <tbody>${row(y.mark, y.pd != null ? Number(y.pd) : null, y.now != null ? Number(y.now) : null)}${row(y.starter || 12, pre2, y.now12 != null ? Number(y.now12) : null)}</tbody></table>
             <div class="flex justify-between gap-2 text-[10.5px] ${PMN_MUT} mt-1.5"><span>${y.ptier ? `Profile tier: <strong class="text-[#14181d] dark:text-[#f3f5f7]">${esc(y.ptier)}</strong>` : ''}</span><span>Proj best Y2–3: <strong class="text-[#14181d] dark:text-[#f3f5f7]">${y.proj != null ? `${y.proj.toFixed(1)} PPG` : '—'}</strong></span></div>
           </div>`;
@@ -6478,7 +6479,7 @@
         if (o.src === 'pick') return `past picks in this range had a hit season ${Math.round(o.odds)}% of the time`;
         if (o.src === 'hit') return `already had a hit season (${o.lbl})`;
         const y = o.L && o.L.y, pre = o.L && o.L.m && o.L.m.r && o.L.m.r.odds, mark = (y && y.mark) || (o.L && o.L.m && o.L.m.M && o.L.m.M.head);
-        const bits = [`${Math.round(o.odds)}% odds of a hit season (${mark ? mark + '+ PPG' : 'his position\'s mark'}) in Years 1-3${o.src === 'pre' ? ' (pre-draft model)' : ''}`];
+        const bits = [`${Math.round(o.odds)}% odds of a hit season (${mark ? mark + '+ PPG' : 'his position\'s mark'}) ${o.src === 'y2' ? 'in Year 2 or 3' : `${p.pos === 'QB' ? 'in Years 1-3' : 'at any point in his career'} (pre-draft model)`}`];   // (Dec 22) it said "in Years 1-3" for all of them
         if (o.src === 'y2' && pre != null) bits.push(`${Math.round(pre)}% before the draft`);
         if (y && y.gp) bits.push(`${y.ppg != null ? Number(y.ppg).toFixed(1) + ' PPG in ' : ''}${y.gp} games`);
         if (y && y.thin) bits.push('thin sample');
@@ -10681,6 +10682,8 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 22', 'Two beta views to look at. Rookies has Rookies 2.0 Beta: each rookie\'s chance that his best two seasons in Years 1–3 average 14+ (TE 12+; QB: one 20+ season), with his career odds beside it, through Week 15. Prospects has Prospects 2.0 Beta: the prospect models with a hit counted the same way. Nothing else on the site uses either one.'],
+      ['Dec 22', 'Player card: "Before the draft" now says "any season ever" for WR, RB and TE. That is what those odds always were; the label said Years 1–3, which is only true for quarterbacks.'],
       ['Dec 21', 'Scout & Waivers: injuries now count at every position. A free agent who is ruled out no longer says "Starts for you", your own hurt starters show up at the top with who can fill in, and hurt free agents wear their status.'],
       ['Dec 21', 'Rookies: each card shows how the highest Year 2–3 odds have done. Past rookies at 75% or more hit less often than their odds said, so read those a little lower. The odds themselves didn\'t change.'],
       ['Dec 21', 'How it works: the projections\' live record now counts everyone who was on the field. A player with an offensive snap and no stats counts as 0 (he used to be left out), and every graded week is redone that way.'],

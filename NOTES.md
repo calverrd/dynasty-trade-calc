@@ -2100,7 +2100,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
   starts: blending live points with projections is an odds-model change, January); renderTradeTake's start count (it
   counts long-out players, but it moves a trade-card score that card_replay.mjs must match: January); the board's
   `nowDrop` ReferenceError (no such variable exists); `pts_ppr` for QBs (left as is on the owner's word). **Not done
-  yet:** the board's other player-card items (pmnSignalList, pmnRangeBlock longOut, pmnPriorTable labels, the injury
+  yet:** the board's other player-card items (pmnSignalList, pmnRangeBlock longOut, pmnPriorTable labels (done Dec 22), the injury
   pill, teamKey, statsSpanOf aliases), Matchups' bye-week lock (needs Sleeper's projection rows to confirm), the Scout
   "hit as rookie" label.
 - **Swarm Pass 2 Batch A, Dec 17 (pipeline; each claim checked before the fix).** (1) stats-refresh.yml: Streamers and

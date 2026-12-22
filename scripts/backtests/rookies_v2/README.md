@@ -19,6 +19,7 @@ What the Rookies 2.0 Beta tab shows (rookies-beta.html, data/rookies-beta.json).
 - **It finds the same names as rookie points a game.** AUC of points a game alone: WR .955, RB .881, TE .853, QB .855.
 - **RB lost on two players.** It gave Trent Richardson and Doug Martin (2012) 98% or more; they finished at 13.0 and 13.4. It was closer in 10 of 13 classes and still lost overall.
 - **The career number** (a hit season at any point) is context: an ordinary logistic fit on classes 2011–2020. On those classes it said 58, 50, 26 and 33 players (WR, RB, TE, QB) and 58, 50, 26 and 33 did. The first version ran low and was replaced (PLAN.md, Amendment 1).
+  **Early in a season it can run high:** of the 24 rookies (2011–2020) who ever stood at 50–75% after one to three games, 9 got there. After four games it holds (4–6 games: said 61%, 54% did; 7+: said 62%, 65% did). Look at that before the tab updates each week.
 
 ## The tab's rules
 - Tiers are the live rookie page's: A 50%+, B 25–50, C 10–25, D under 10. Odds and points are rounded down.
