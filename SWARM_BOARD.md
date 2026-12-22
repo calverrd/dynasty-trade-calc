@@ -1105,3 +1105,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   main branch `ready` (local, not pushed): build_lines.py, build_proj.py, weather-shadow.yml, test_build_lines.py (betting lines, Gemini confirmed
   b2253cf); write_column.py, report.html, test_odds_line.py, site-checks.yml, N159 (starter odds late in the season, waiting on Gemini);
   odds_horizon_check.py, odds-check.yml (a free check run by hand).
+- Dec 21 (night): scripts/backtests/report_cuts/ (R20, R21, R22, R24): movers by forecast +0.80 → +1.53 PPG and hot by forecast 0.55 → 1.89 pass, 2016–2025; BUY against WATCH fails
+  (74% / 67%); cuts kept. JANUARY_PROCESS.md, NUMBERS.md, REGISTER.md. No live file changed.

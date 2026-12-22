@@ -35,3 +35,7 @@ week, then +6 weeks; peers = same position, value within 25%, age within 2, not 
 - The PPG-only line is straight; if the true pull back to normal bends, a forecast could still gain a little from it. The dry run's gain should be near zero, and is printed in out/dry.txt.
 - A forecast list may read less like "roles that changed". The owner's call even if it passes.
 - The 4,100 split was found on these same seasons, so the cheap / priced table can't confirm it.
+
+## Rerun
+`git clone --filter=blob:none --no-checkout https://github.com/dynastyprocess/data <clone>`, then `python3 -W ignore lab.py REPO <clone>`. The anchor came out at 70% of 196 (69% of 220 on file; this
+build skips a few players whose name matches two rows).

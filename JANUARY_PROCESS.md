@@ -208,6 +208,9 @@ Before January (re-grades, no new looks):
 
 - **Waiver order and "expect next" (Dec 21, scripts/backtests/waiver_report/FREEZE.md):** two fitted forecasts passed on 2016–2025. Refit on 2013–2025,
   check once on 2026, then build. Reported beside them: FantasyCalc's redraft order on the free agents in the prediction log.
+- **Weekly Report lists (Dec 21, scripts/backtests/report_cuts/):** the cuts stay. Two calls for the owner: (a) movers picked by the forecast instead of the role-score change (about 60% of
+  the list changes; its trade-value record isn't measured yet, and BUY is trade advice, so measure that first); (b) a BUY rule on price (cheap risers 82%, priced 57%, newest game fine) instead of
+  "expect next" 8+. The price split was found on these seasons, so it needs one check on 2026 (a 2027 look). Running hot stays as it is: it is HOLD advice, and the forecast list holds value less often.
 - **Not going to January (Fable review 13, Dec 21):** schedule edge's spread (at 200,000 draws its low end is still +0.0001, so it counts as a miss) and D/ST from parts
   (3 more right calls per 1,000 pairs; 15 of 24 seasons against the live number).
 

@@ -202,6 +202,9 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   Not a look: the shipped odds by weeks left, 2013-2025 (N159): fine to 3 weeks left, low with 2.
 - **Dec 21 (evening), filed with its code before scoring (scripts/backtests/report_cuts/PLAN.md; scored in 2026; k = 3, which uses this dataset's last 3 of 8 for 2026):** BUY against WATCH on
   trade values (1); movers picked by a forecast (1); running hot picked by a forecast (1). Neighbouring cuts are printed as reports: no cut changes from them.
+  **Scored Dec 21 (out/lab.txt):** BUY against WATCH fails (74% of 93 against 67% of 78 beat similar players, +8 points [-6, +21]): the fell-off half works (60%), the "expect 8+" half doesn't
+  (small roles 77%). Movers by forecast pass (+0.80 -> +1.53 PPG beyond what his average predicts, +0.74 [+0.59, +0.87], 10 of 10); running hot by forecast passes (0.55 -> 1.89, +1.34 [+0.75, +1.98],
+  10 of 10), but that list holds trade value less often (58% against 68%). Cuts sit on flat stretches: riser 6 to 12 points, floors 25 to 45, hot / cold 8 to 12 xFP. **2026's eight are used.**
 
 ## Year 2–3 odds and the Hold panel (Fable's fourth review, Dec 20; k = looks)
 - Hold: the 2-year multiplier for Year 1–3 players scaled by their Years 1–3 hit odds (owner, Dec 20: the edge uses one

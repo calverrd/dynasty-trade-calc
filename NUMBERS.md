@@ -425,11 +425,11 @@ on every season the data supports (rule 5). Model changes ship in January.
 | R17 | Projected PPG alpha (N30) | A small grid, held out by class, scored on the miss in best Year 2–3 PPG |
 | R18 | Stage 2 rows (N32) | Every game as a row (weighted per player) against the four checkpoints |
 | R19 | Stage 2 clips (N33) | The fit with and without each clip, held out by class |
-| R20 | Riser / faller cut and windows (N36–N37) | Cuts 6 / 8 / 10 / 12 and windows 2 / 3 / 4 games, on what the lists are graded on (kept share, next-games PPG, trade values) |
-| R21 | Fell-off and teammate-back cuts (N38) | 10 / 15 / 20 and 4 / 5 / 6 xFP, on the same grading |
-| R22 | Hot / cold floor and odds movers (N40, N42) | 8 / 10 / 12 xFP and the games floor; the odds-mover cut against how often those moves held |
+| R20 | Riser / faller cut and windows (N36–N37) | Cuts 6 / 8 / 10 / 12 and windows 2 / 3 / 4 games, on what the lists are graded on (kept share, next-games PPG, trade values) **Run Dec 21 (scripts/backtests/report_cuts/, 2013–2025):** the change cut (6 / 8 / 10 / 12) and the floor (25 / 35 / 45) barely matter: 49–51% of risers and 63% of fallers go the right way at every setting. A longer window keeps more of the change (33% / 43% / 52% at 2 / 3 / 4 games) without calling more of them right. Kept. |
+| R21 | Fell-off and teammate-back cuts (N38) | 10 / 15 / 20 and 4 / 5 / 6 xFP, on the same grading **Run Dec 21 (scripts/backtests/report_cuts/, 2013–2025):** 10 / 15 / 20 all separate (trade values 63 / 61 / 63% against 69–70% for the rest). Kept; the teammate-back cut not run. |
+| R22 | Hot / cold floor and odds movers (N40, N42) | 8 / 10 / 12 xFP and the games floor; the odds-mover cut against how often those moves held **Run Dec 21 (scripts/backtests/report_cuts/, 2013–2025):** hot and cold read the same at 8 / 10 / 12 xFP (hot scored less 75 / 73 / 71%). Kept; the odds-mover cut not run. |
 | R23 | Starter-level definition (N43) | Write down what the line stands for, then compare top 24 / 30 / 36 and 3 / 5 / 8 weeks for how well the odds are calibrated and used |
-| R24 | Column picks (N44) | Grade the BUY / WATCH tags and hot / cold picks on 2016–2025 like the lists |
+| R24 | Column picks (N44) | Grade the BUY / WATCH tags and hot / cold picks on 2016–2025 like the lists **Run Dec 21 (scripts/backtests/report_cuts/, 2013–2025):** BUY doesn't clearly beat WATCH on trade values (74% against 67%, range −6 to +21): "fell off" separates, "expect 8+" doesn't. Price does (82% cheap, 57% priced), found on the same seasons. January, owner's call. |
 | R25 | Finish-range cuts (N45) | The weeks-left bands and comp count against the Dec 8 grade |
 | R26 | Hit-season rule (N48) | 6 / 8 / 10 games, and "any season so far" against Years 1–3, each class held out |
 | R27 | Prospect fit strengths (N49) | Rerun weaker and stronger settings for all four models and write down the values and results |
