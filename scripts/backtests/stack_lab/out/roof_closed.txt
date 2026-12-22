@@ -1,0 +1,16 @@
+OURS alone: read as closed, against outdoors (as it was)
+  all                n  7100 | squared -0.127 [-0.277, +0.031] seasons better 7/9 | miss 4.889 -> 4.924 | mean-matched 4.946 -> 4.936 | bias -0.35 -> -0.06
+  QB                 n   880 | squared -0.147 [-0.782, +0.460] seasons better 7/9 | miss 6.451 -> 6.479 | mean-matched 6.488 -> 6.496 | bias -0.69 -> -0.21
+  RB                 n  1843 | squared -0.043 [-0.099, +0.012] seasons better 7/9 | miss 4.902 -> 4.915 | mean-matched 4.954 -> 4.952 | bias -0.25 -> -0.17
+  TE                 n  1478 | squared -0.072 [-0.214, +0.065] seasons better 5/9 | miss 3.689 -> 3.727 | mean-matched 3.730 -> 3.724 | bias -0.21 -> +0.02
+  WR                 n  2899 | squared -0.202 [-0.438, +0.027] seasons better 6/9 | miss 5.017 -> 5.068 | mean-matched 5.077 -> 5.066 | bias -0.38 -> +0.01
+OURS alone: roof as played (an oracle), against outdoors
+  all                n  7100 | squared -0.128 [-0.285, +0.025] seasons better 7/9 | miss 4.889 -> 4.919 | mean-matched 4.946 -> 4.938 | bias -0.35 -> -0.10
+SHOWN (step 1): closed against outdoors
+  all                n  6403 | squared -0.117 [-0.184, -0.048] seasons better 7/9 | miss 4.800 -> 4.805 | mean-matched 4.869 -> 4.865 | bias -0.62 -> -0.51
+  QB                 n   695 | squared -0.393 [-0.800, +0.029] seasons better 7/9 | miss 6.357 -> 6.345 | mean-matched 6.342 -> 6.346 | bias -1.11 -> -0.82
+  RB                 n  1695 | squared -0.015 [-0.030, +0.000] seasons better 7/9 | miss 4.710 -> 4.712 | mean-matched 4.794 -> 4.794 | bias -0.54 -> -0.52
+  TE                 n  1335 | squared -0.103 [-0.172, -0.034] seasons better 6/9 | miss 3.705 -> 3.712 | mean-matched 3.769 -> 3.768 | bias -0.57 -> -0.46
+  WR                 n  2678 | squared -0.117 [-0.191, -0.044] seasons better 6/9 | miss 4.999 -> 5.008 | mean-matched 5.062 -> 5.061 | bias -0.57 -> -0.45
+and against every game elsewhere: our bias there (same seasons, players with a stat line)
+   {'QB': 0.23, 'RB': 0.03, 'TE': 0.06, 'WR': 0.13}

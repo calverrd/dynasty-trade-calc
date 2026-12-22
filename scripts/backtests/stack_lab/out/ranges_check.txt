@@ -1,0 +1,24 @@
+
+## players with a stat line (the range lab's rows), 2022-2025: share below P20 / above P80, pinball loss, width
+  QB  old mix: 16.7/23.2 2.4011 w12.6   new, no ranks: 16.7/22.8 2.3959 w12.6   new, with ranks: 17.2/21.6 2.3893 w12.7   n 2116
+  RB  old mix: 16.3/22.5 1.7669 w9.2   new, no ranks: 16.7/21.8 1.7652 w9.3   new, with ranks: 17.1/20.9 1.7609 w9.4   n 5294
+  WR  old mix: 23.0/22.1 1.8002 w9.0   new, no ranks: 22.6/22.7 1.7999 w8.9   new, with ranks: 22.8/22.2 1.7946 w9.0   n 8487
+  TE  old mix: 20.6/23.3 1.4299 w7.3   new, no ranks: 20.2/24.5 1.4381 w7.1   new, with ranks: 20.3/24.9 1.4394 w7.1   n 4225
+
+## players with a stat line (the range lab's rows), 2026 W1-15: share below P20 / above P80, pinball loss, width
+  QB  old mix: 17.9/23.9 2.5147 w13.1   new, no ranks: 17.0/23.4 2.4914 w13.1   new, with ranks: 17.7/23.0 2.4886 w13.2   n 435
+  RB  old mix: 17.2/21.4 1.7503 w9.2   new, no ranks: 17.8/21.3 1.7440 w9.3   new, with ranks: 17.2/20.9 1.7340 w9.4   n 1049
+  WR  old mix: 25.6/23.8 1.7474 w8.3   new, no ranks: 25.2/24.4 1.7548 w8.2   new, with ranks: 25.0/23.5 1.7429 w8.4   n 1779
+  TE  old mix: 27.9/21.5 1.3821 w7.0   new, no ranks: 27.7/23.2 1.3835 w6.9   new, with ranks: 27.4/23.6 1.3900 w6.8   n 1002
+
+## everyone on the field, 2022-2025: share below P20 / above P80, pinball loss, width
+  QB  old mix: 16.8/23.1 2.4049 w12.6   new, no ranks: 16.8/22.7 2.3991 w12.6   new, with ranks: 17.3/21.6 2.3925 w12.7   n 2119
+  RB  old mix: 19.1/21.7 1.7214 w9.0   new, no ranks: 19.5/21.1 1.7201 w9.1   new, with ranks: 20.0/20.2 1.7168 w9.2   n 5488
+  WR  old mix: 28.8/20.4 1.7170 w8.6   new, no ranks: 28.5/20.9 1.7146 w8.6   new, with ranks: 28.7/20.4 1.7112 w8.6   n 9218
+  TE  old mix: 34.3/19.1 1.2775 w6.7   new, no ranks: 33.9/20.1 1.2790 w6.5   new, with ranks: 34.0/20.5 1.2785 w6.5   n 5140
+
+## everyone on the field, 2026 W1-15: share below P20 / above P80, pinball loss, width
+  QB  old mix: 17.9/23.9 2.5147 w13.1   new, no ranks: 17.0/23.4 2.4914 w13.1   new, with ranks: 17.7/23.0 2.4886 w13.2   n 435
+  RB  old mix: 20.5/20.5 1.6960 w9.0   new, no ranks: 21.2/20.3 1.6901 w9.0   new, with ranks: 20.5/20.0 1.6821 w9.1   n 1096
+  WR  old mix: 30.3/22.3 1.6816 w8.1   new, no ranks: 30.0/22.8 1.6863 w8.0   new, with ranks: 29.8/22.0 1.6760 w8.1   n 1902
+  TE  old mix: 41.6/17.4 1.2091 w6.3   new, no ranks: 41.6/18.7 1.2070 w6.2   new, with ranks: 41.3/19.0 1.2082 w6.1   n 1239

@@ -11,7 +11,7 @@ SHUF = "--shuffle" in sys.argv      # before grade.py trims it
 import forms as F, grade as G
 from career import LAST, career, moves, states
 warnings.filterwarnings("ignore"); HERE = G.HERE; SHOWS = {"WR": "new", "RB": "live", "TE": "new", "QB": "live"}      # what the tab shows (make_beta_json.py, which checks it)
-GRIDS = {"new": [float(x) for x in range(1, 31)], "live": [float(x) for x in range(2, 31, 2)]}      # NUMBERS.md N178. The live model is a separate fit at every mark and jumps between neighbours (PLAN.md), so only even marks, the page's own six among them
+GRIDS = {"new": [float(x) for x in range(1, 31)], "live": [float(x) for x in range(2, 31, 2)]}      # NUMBERS.md N191. The live model is a separate fit at every mark and jumps between neighbours (PLAN.md), so only even marks, the page's own six among them
 
 
 def curve(P, floor, grid):

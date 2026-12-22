@@ -1,0 +1,8 @@
+
+retractable-roof games 2020-2026: our number with the roof known vs as the live build sees it (outdoors)
+             n  mean change  miss known  miss live  bias known  bias live
+position                                                                 
+QB         700       -0.446       6.464      6.433      -0.101     -0.547
+RB        1463       -0.073       4.887      4.873      -0.165     -0.238
+TE        1163       -0.204       3.663      3.622       0.037     -0.168
+WR        2282       -0.355       5.017      4.974      -0.011     -0.366

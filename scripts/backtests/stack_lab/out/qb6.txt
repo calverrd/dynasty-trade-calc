@@ -1,0 +1,8 @@
+QBs, 6-point passing TDs and -4 INT 2644
+2022-2025 sl6: RMSE 9.706 miss 7.769 bias +0.37 | today6: RMSE 9.580 miss 7.674 bias -0.20 | new6 (same points): RMSE 9.575 miss 7.687 bias +0.14 | new6 (scaled): RMSE 9.569 miss 7.681 bias +0.11 |
+2026 sl6: RMSE 10.114 miss 8.209 bias -0.12 | today6: RMSE 10.062 miss 8.106 bias -0.63 | new6 (same points): RMSE 9.995 miss 8.084 bias -0.25 | new6 (scaled): RMSE 9.989 miss 8.071 bias -0.28 |
+
+no number of ours: 1494 rows; sl RMSE 4.295 E RMSE 4.276 E+ RMSE 4.273
+all rows, E+ everywhere vs E+ only where we have a number: 33.8718 33.8731
+size of the learned change on top of the mix: {'count': 28131.0, 'mean': -0.09, 'std': 0.34, 'min': -2.53, '1%': -0.91, '5%': -0.59, '50%': -0.11, '95%': 0.47, '99%': 0.85, 'max': 2.27}
+points added to Sleeper: {'count': 28131.0, 'mean': 0.14, 'std': 0.88, 'min': -6.12, '1%': -2.29, '5%': -1.35, '50%': 0.17, '95%': 1.48, '99%': 2.11, 'max': 10.5}

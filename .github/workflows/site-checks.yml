@@ -184,7 +184,10 @@ jobs:
         if: always()
         env:
           OFFLINE: "1"
-        run: node tests/site/check_kdst.mjs .
+        # (Dec 22) pandas: the test holds the page's kicker and D/ST numbers against scripts/proj/kdst_log.py, which imports it
+        run: |
+          pip install -q pandas
+          node tests/site/check_kdst.mjs .
 
       # (Dec 18) Schedule Edge's Roster column: every listed player's line names the team the page's ownership maps say,
       # names level with their roster lines (Tailwind live from the CDN here), gone with no synced league; 1280 and 390
@@ -199,6 +202,20 @@ jobs:
       - name: Schedule Edge roster column
         if: always()
         run: node tests/site/check_se_roster.mjs .
+
+      # (Dec 22) the three rebuilt numbers, each against the lab's own fitted model (tests/site/fixtures), and every fallback: the shown projection
+      # (proj.json "m"), the Role Forecast and usage score ("rf" in the season file), Schedule Edge's Edge (and Raw FPA / PAE as before)
+      - name: Projections mix
+        if: always()
+        run: node tests/site/check_mix.mjs .
+
+      - name: Role Forecast and usage score
+        if: always()
+        run: node tests/site/check_role.mjs .
+
+      - name: Schedule Edge rating
+        if: always()
+        run: node tests/site/check_se_edge.mjs .
 
       # (Dec 17, swarm Pass 2) Weekly Report on the live edition with injected fixtures: smoke at 1280 / 390, the "mostly
       # priced" pill (graded.value.cheap), "also Running hot", Doubtful without Expect next, the Movers position toggle,

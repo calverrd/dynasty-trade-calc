@@ -1,0 +1,11 @@
+stamp: plan stack_lab/PLAN.md sha256 2e9b02abef19, commit f82b1c9 at 2026-12-22T11:16:02-06:00; script sha256 89813dc380c8; run started 2026-12-22T11:16:03-06:00
+moves, Weeks 14-15, 784 players: Sleeper within 0.05 29%, average 0.66, 2+ 8%; ours average 0.36
+
+2022-2025
+last numbers before kickoff (as confirmed)   RMSE Sleeper 5.891, blend 5.860, mix 5.849 | mix against blend -0.1342 [-0.1948, -0.0736] (season-week clusters), better in 4 of 4 | QB -0.382 RB -0.064 WR -0.113 TE -0.145
+early-week numbers (20 draws)                RMSE Sleeper 6.042, blend 5.955, mix 5.944 | mix against blend -0.1318 [-0.1898, -0.0717] (season-week clusters), better in 4 of 4 | QB -0.360 RB -0.179 WR -0.064 TE -0.111
+=> amendment 2: HOLDS, nothing changes
+
+2026 Weeks 13-15, real snapshots (graded on the same 949 player-games)
+the week's first run                         RMSE Sleeper 5.880, blend 5.834, mix 5.800 | mix against blend -0.4046 [-0.7249, -0.0937] (player clusters), better in 1 of 1 | QB -3.137 RB -0.396 WR +0.006 TE -0.099
+last run before kickoff                      RMSE Sleeper 5.799, blend 5.765, mix 5.735 | mix against blend -0.3421 [-0.6544, -0.0408] (player clusters), better in 1 of 1 | QB -2.783 RB -0.196 WR +0.008 TE -0.163
