@@ -113,3 +113,16 @@ the position's running miss -0.031, all three -0.034. Too small to spend another
 - **RB:** no gain on Sleeper in start/sit order (-0.1 points), in any version.
 - **The trees are read by our own numpy code** (mix.py), not scikit-learn: checked on 4,987 rows (largest gap 4e-7) and on 70 fixture rows in tests/proj/test_mix.py, six of them
   exactly on a cut point.
+
+## Amendment 2 (Dec 22, after a review of the branch): does the mix hold on early-week numbers?
+
+**Why.** Everything above scored Sleeper's last number before kickoff. The page shows Proj from Tuesday. In the 2026 snapshots (data/projlog, Weeks 14-15, first run to last) 66% of Sleeper's numbers move by
+more than 0.05 before kickoff, 0.61 points on average, 7% by 2 or more; ours move 0.35. A learned correction leans on Sleeper's number harder than one fixed weight does.
+
+**The test (`midweek.py`), no refit, no new form.** The walk-forward models of the confirmation, ranks blank (the version that ships), are given early-week inputs:
+- 2022-2025: each player's Sleeper number and ours are moved back by a pair of real Tuesday-to-kickoff moves drawn from the 2026 snapshots of players at his position with a similar number (20 draws);
+  his Sleeper stat line is scaled with it. Everything else stays.
+- 2026 Weeks 13-15: the real first-run numbers, about 1,200 player-games. Too few to decide anything; printed beside it.
+
+**What follows from it, decided now:** if the mix's squared error on the 2022-2025 early-week numbers is below the fixed blend's in at least 3 of 4 seasons with a 95% range below 0, nothing changes. If not, the builder
+writes `m` only on runs within a day of kickoff, and earlier in the week the page shows the fixed blend. 2026 can't overrule that either way.
