@@ -1,5 +1,7 @@
 name: Tuesday refresh (stats, rookie tabs, projections, Weekly Report)
 
+# (Dec 22 2026, owner) Two jobs. stats is the live refresh, described next. beta (at the end) brings the Rookies 2.0 Beta tab
+# up to date once stats has pushed its work; it writes that tab's own files and nothing else.
 # One run, in order: (1) data/stats/YYYY.json (weekly nflverse rows per season) for the Stats tab, (2) the rookie tabs
 # (rookie-*-tracker.html, ppg.json, signals.json, bf.json, data/player-context.json; the steps of rookie-refresh.yml,
 # from the same nflverse download), (3) the Weekly projections steps, incl. the Year 2 rookie odds
@@ -301,3 +303,46 @@ jobs:
         run: |
           echo "::error::One or more seasons failed their checks; their old files were kept (see the Build data/stats log)."
           exit 1
+
+  # ---------------- The Rookies 2.0 Beta tab (Dec 22 2026, owner) ----------------
+  # A side test nothing else on the site reads, so it has a job of its own: it starts when the live refresh above is over,
+  # whichever way that ended, and can't hold it back, break it or get into its commit.
+  # refresh.py --weekly has a stricter check of its own (a roster and injury reports too, and the week has to be over), builds
+  # this season's class only, and puts last week's files back if what comes out looks wrong. No new stats: it stops there and
+  # commits nothing. A game that isn't in yet: a yellow note on Tuesday, and Wednesday's slot, the week's last, ends red.
+  beta:
+    needs: stats
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # main as it is now, with what the job above just pushed, not the commit this run started from
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      # the versions the tab's numbers were made with, so a library update can't move them
+      - name: Install
+        run: pip install numpy==2.5.3 pandas==3.0.5 scikit-learn==1.9.1
+
+      - name: Update the Rookies 2.0 Beta
+        run: python scripts/backtests/rookies_v2/refresh.py beta_raw --weekly ${{ github.event.schedule == '13 13 * 1,9-12 3' && '--last-slot' || '' }}
+
+      - name: Commit the beta if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rookies-beta.json scripts/backtests/rookies_v2/source_check.json scripts/backtests/rookies_v2/{wr,rb,te,qb}_{weeks,rookies,current}.csv
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Rookies 2.0 Beta: through Week $(python -c "import json; print(json.load(open('data/rookies-beta.json'))['through'])") ($(date -u +%F))"
+          # another workflow can push in between: rebase and try again (nothing else writes these files)
+          for i in 1 2 3; do
+            if git pull --rebase -X theirs origin main && git push origin HEAD:main; then break; fi
+            git rebase --abort 2>/dev/null || true
+            if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+            sleep $((i * 15))
+          done

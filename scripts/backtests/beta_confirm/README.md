@@ -3,10 +3,11 @@
 Gemini was out of usage, so the owner asked Claude to do its confirmation pass. Claude built both tabs, so reading the code again would have proved little. These scripts work both tabs out a second time, from the raw files and the
 words on the pages, and import nothing from the code that made them.
 
-    python3 rookies.py RAW_DIR        # Rookies 2.0 Beta: 69 checks (rookies.txt)
+    python3 rookies.py RAW_DIR        # Rookies 2.0 Beta: 73 checks (rookies.txt)
     python3 prospects.py RAW_DIR      # Prospects 2.0 Beta and the player card's "Before the draft" label: 49 checks (prospects.txt)
 
-RAW_DIR is the folder `rookies_v2/refresh.py` fills. Run `rookies.py` after every refresh of that tab: it fits the current odds again.
+RAW_DIR is the folder `rookies_v2/refresh.py` fills. Run `rookies.py` after an update by hand, and when something about the tab changes: it fits the current odds again. The Tuesday run has checks of its own and doesn't need it. It follows this season's class to the
+end of the rookie year too: it agreed with the Tuesday run on made-up Weeks 16, 17 and 18 (61 of 61 each). It plays the rest of a season out at random for the career number, where the lab has a formula.
 
 **What held.** All 1,196 rookies: who is on the page, every game in its box, every result and career line. The 2025 and 2026 odds land within a point (typical gap 0.03 to 0.2) and in the same tiers. All 1,277 prospects' odds land within 0.15. Both
 tier tables, both AUC tables, the 2005–2010 lines and the 90%+ line count the same. The label is right: the live WR, RB and TE files flag a season in any year of his career, the QB file one in Years 1–3.

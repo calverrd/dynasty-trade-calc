@@ -2,6 +2,7 @@
 import json, os, sys, warnings
 import numpy as np, pandas as pd
 import forms as F
+from career import career, moves, states      # the career number (PLAN.md, Amendments 1 and 3)
 warnings.filterwarnings("ignore"); HERE = os.path.dirname(os.path.abspath(__file__)); sys.argv = sys.argv[:1]; sys.path.insert(0, os.path.join(HERE, "..", "prospects_v3")); import live_on_b2s as LB      # the Prospects 2.0 Beta tab's models: draft-day odds
 FIRST, LAST = 2011, 2023; KS = list(range(4, 16)) + [F.FINAL]; L = []; OUT = {}
 def say(s=""): print(s, flush=True); L.append(s)
@@ -21,20 +22,10 @@ def draft_day(pos, R):
     return out
 
 
-def career(S):
-    """odds of a hit season (8+ games) at any point in his career. Done already if Year 1 is over and was one. Otherwise an ordinary logistic on draft-day odds and points shown, fit on classes to 2020: later ones haven't had the time.
-    Plan Amendment 1: the first version built it from the paths and ran 20-25% low at WR and TE."""
-    h = S["head"] - 1e-9
-    def f(T, Q):
-        a, b = F.shown(T, Q, S); over = Q.left.values.max() == 0; m = (T.yr.values <= 2020) & ~(over & (T.l1.values >= h)); p = F.chance(np.column_stack([T.prior.values, a])[m], (T.best_any.values[m] >= h).astype(int), .3)(np.column_stack([Q.prior.values, b]))
-        return {"career": np.where(over & (Q.l1.values >= h), 1.0, p)[:, None]}
-    return f
-
-
 def main():
     for pos, S in F.SPEC.items():
         R, W = load(pos); R, W = R[R.yr <= LAST], W[W.yr <= LAST]; prior = draft_day(pos, R); R["prior"] = [prior[c][i] for i, c in enumerate(R.yr)]; yr, v = R.yr.values, R.hit.values; h, j = S["head"], S["rungs"].index(S["head"]); y = (v >= h - 1e-9).astype(int); R["nx"] = R[["y2", "y3"]].max(axis=1) if S["kind"] == "one" else (R.y2 + R.y3) / 2
-        A = {k: F.after(R, W, k, S) for k in KS}; E = A[F.FINAL]; m = (E.gP >= 2).values; G = {k: F.held(A[k], F.paths(S, ("main", "next")), prior) for k in KS}; C = {k: F.held(A[k], career(S), prior) for k in KS}; live = F.pooled(A, S, "hit", prior); old = F.pooled(A, S, "nx", prior)[F.FINAL]
+        A, M = states(R, W, S, KS), moves(W); E = A[F.FINAL]; m = (E.gP >= 2).values; G = {k: F.held(A[k], F.paths(S, ("main", "next")), prior) for k in KS}; C = {k: F.held(A[k], career(S, M), prior) for k in KS}; live = F.pooled(A, S, "hit", prior); old = F.pooled(A, S, "nx", prior)[F.FINAL]
         new = {k: G[k]["main"] for k in KS}; P, N, Q = new[F.FINAL], G[F.FINAL]["next"], live[F.FINAL]; day = F.plain(E, S, ["prior"], "hit", prior); fair = F.plain(E, S, ["prior", "ppg", "y1"], "hit", prior); b = m & ~np.isnan(Q[:, j]); say(f"\n==== {pos}: {'best single season of Years 1-3' if S['kind'] == 'one' else 'B2S'} {h}+ ====\n{len(R)} drafted, {y.sum()} hits. Played 2+ games as rookies: {m.sum()}, {y[m].sum()} hits" + (f"; graded on the {b.sum()} the live model covers ({y[b].sum()} hits)" if b.sum() < m.sum() else ""))
         for n, p in (("draft-day odds alone", day), ("draft-day odds + points a game + Year 1", fair), ("R: the live rookie model, converted", Q), ("the new model", P)): say(f"  {n:42s} error {F.ll(y, p[:, j])[b].mean():.4f}  AUC {F.auc(y[b], p[b, j]):.3f}  ladder {F.rps(v, p, S['rungs'])[b].mean():.4f}")
         def test(name, p, q, y, v, m):
