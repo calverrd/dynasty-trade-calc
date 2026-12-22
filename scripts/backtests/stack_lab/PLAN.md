@@ -71,3 +71,15 @@ Printed beside it: raw MAE, bias, by position, by projection band, by week slice
 - **A Friday rank against Sleeper's last pre-kickoff number:** the backtest understates the consensus a little on Sundays and
   is about right on Fridays. On Tuesday runs the consensus is thinner; the live log's scrape dates will show it.
 - **Owner's call before anything uses it:** on Dec 18 he said this feed was "for comparison only, not shown on the page".
+
+## Freeze (Dec 22, before any 2022+ score of these forms; k = 2, ranges at 95%)
+Development, 2020-2021, 11,042 rows, change in squared error against today's blend: consensus alone is worse than the blend (+0.88 on
+ranked rows), but mixed in at 0.3-0.4 it takes off 0.33 on ranked rows and 0.28 over all rows. The optimum is flat (0.2 to 0.5 all
+help), and it helps every position at 0.3-0.4.
+- **E (primary): shown = 0.65 x today's blend + 0.35 x consensus points.** One weight for every position (0.35: the middle of the flat
+  0.3-0.4 stretch, not a per-position pick). Consensus points = a curve per position on log rank, rank and square root of rank,
+  least squares, fit on 2020 to S - 1. No rank, or his team already played: today's blend.
+- **E+ (second look): E plus a learned correction** = the average of a heavy ridge (alpha 3000, per position) and boosting (depth 3, 150
+  rounds, rate 0.03, leaf 200, L2 50, all positions) fit to what E misses, on Sleeper's line, ours, the consensus and our inputs,
+  2018 to S - 1. It has to beat **E**, not only today's blend, to be worth its complexity.
+- Everything else as filed. Code: `confirm.py`, committed with this freeze.
