@@ -54,3 +54,10 @@ and the next-4 view, then scored on 2014-2025, then 2026.
   the games it has already played. Development: no line 0.076 -> 0.116 (12 of 12), line 0.110 -> 0.127 (11 of 12), next 4 weeks 0.078 -> 0.113 (11 of 12).
 - **Scored next on 2014-2025 (second look; three views judged: no line, line, next 4 weeks; k = 3, 98.3% ranges; same bar), then 2026.** The page's sort for a
   window changes only if the next-4 view passes; the one-week sort only if the line view passes.
+
+## Result, second look (Dec 22; out/confirm_b_2014_2025.txt, out/confirm_b_strict.txt), written before 2026 is opened
+- **Next 4 weeks, the page's default view: passes.** 0.092 -> 0.133 (+0.041), 12 of 12 seasons, better at every position. Easiest 8 minus hardest 8 schedules, in real points a
+  game: QB 1.2 -> 2.1, RB 2.1 -> 2.8, WR 2.4 -> 3.6, TE 0.9 -> 1.2.
+- **No line, 1-3 weeks ahead: passes.** 0.087 -> 0.123 (+0.036), 11 of 12.
+- **Next game with a line: no** (+0.010, 7 of 12 seasons, 8 needed). The one-week view keeps `SE_LINE`.
+- The script first printed 96.7% ranges (the house rule for k = 3); this plan had said 98.3%. Both passes hold at 98.3% (confirm_b_strict.txt).

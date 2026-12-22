@@ -3,7 +3,7 @@
 import sys; sys.argv_=sys.argv[:]
 from se_dev import rc,fitp,POS,KEY
 import numpy as np, pandas as pd
-VETO='--veto' in sys.argv; SEAS=[2026] if VETO else list(range(2014,2026)); NB=3000; rng=np.random.default_rng(14); al=.10/3; VERD={}
+VETO='--veto' in sys.argv; SEAS=[2026] if VETO else list(range(2014,2026)); NB=3000; rng=np.random.default_rng(14); al=(.05/3 if '--strict' in sys.argv else .10/3); VERD={}
 E=pd.read_pickle('/home/claude/lab/se_loo.pkl').reset_index(drop=True)
 for c in E.columns:
     if c not in ('tm','opp','pos'): E[c]=pd.to_numeric(E[c],errors='coerce').astype(float)
