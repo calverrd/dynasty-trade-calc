@@ -57,3 +57,11 @@ Made after the results were in, so it is the owner's call and not the filed rule
   and on the other 73 the new model is behind (error 0.4424 against 0.4240, +0.0184 [90% -0.0423, +0.0779]; after_review.txt).
 - **So QB shows the live model, converted,** and a finished 20+ rookie year is marked as done.
 - **TE stays on the new model** (the owner's answer the same morning): its lead isn't proven, and none of it comes from settled players.
+
+## Amendment 3 (Dec 22, afternoon, Chicago): what an opened rookie shows
+The owner asked for the colored row of marks in place of the list of facts under a rookie's name, and for his projected B2S. Written with `ladder.py`, before either new number was seen. No model changes and no verdict is touched.
+- **His own odds, not his tier's.** The screenshot he sent is the A tier's record from the bottom of the page. The opened row uses the same marks and colors with this rookie's odds, from the model his position already shows.
+- **Career at every mark:** Amendment 1's model fit at each mark instead of only the hit. A mark is shown only if, on classes 2011-2020, the number of players it said is within 20% of the number who did, or within 3 players. A mark that fails is blank at that position.
+- **Projected B2S** (QB: best season): the middle of the model's outcomes, the number he is as likely to beat as to miss. So it agrees with his odds: at the mark or above exactly when they are 50% or more. It is fixed as the middle, not the average, before any score.
+  It is shown whatever the test says, because he asked for it, with its average miss beside it. The test says how far off it is, class held out, and whether it beats a straight line on rookie points a game.
+- Trial runs before filing: `--shuffle` once (whole outcomes dealt to the wrong rookies, Year 1 with them): it runs, and most career marks fail the check, as they should. No real number was seen.
