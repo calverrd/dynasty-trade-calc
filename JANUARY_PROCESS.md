@@ -93,6 +93,9 @@ Gemini's confirmation pass still follows for any page change.
    - Then everything that reads the odds (list below).
 5. **Weekly challengers:** step 0 and the snap-rows look first (scripts/backtests/snap_rows/PLAN.md, Dec 21): the current model re-scored on every
    offensive-snap game, then the one look that changes what the model trains on. Then ESPN, then active odds, all on that grading set.
+   - **If `models-dec22` is on main by then, the baseline is the learned mix, not the fixed blend** (stack_lab grades on the same offensive-snap set). The mix already takes back most of what the snap-rows look was after:
+     with it on top, training on no-stat games was worth −0.013 squared error on 2018–2021 (dev5.py). An outside review (Dec 22) puts that look's chance of passing at about 25%, from 60%. Its plan needs a revision
+     filed before it runs: which number is "today's", and condition 6's "today's weights".
    - The **double-discount check**: do Sleeper's or ESPN's projections already lower Questionable players? Measured on
      2022–2025 rows before Stage B runs. If they do, the page's multiply is applied to our number only, before the
      blend.
@@ -170,6 +173,9 @@ Stopped (Fable):
 - retesting P1–P3 (J16 closed for them);
 - quoting 60.1% start/sit beside Sleeper's number;
 - the "4 of 5 weeks" rule.
+
+**A stamp on every verdict (from Dec 22):** a verdict's printout starts with the plan's hash, the commit it was frozen in and the time the run started (scripts/backtests/stamp.py on `models-dec22`), so a reader can check
+the order without the commit times.
 
 **Reopened Dec 22 by the owner** (branch `models-dec22`; REGISTER): Projections, Role Forecast, Schedule Edge and the kicker formula have new versions there. Once they're on main, January refits them with 2026 in (stack_lab/README.md has the
 order), rebuilds the 2016–2025 stats files and finish-ranges.json, and drops J17, R33 and J6's re-weighting. NUMBERS R65–R67 are the open questions on them.

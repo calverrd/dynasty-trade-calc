@@ -151,6 +151,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   - team-range leans (item 11);
   - te_own_fit_lab's variants (none passed).
 - active_odds_lab: Stage A a, b (c dropped before any run); Stage B projection × P(active).
+- **What Dec 22 used up: 2026 Weeks 1–15 have now vetoed one form each for Projections, Role Forecast and Schedule Edge, and Weeks 3–15 for kickers and D/ST.** For those four tools only Weeks 16–18 of 2026 are still
+  unseen. A January test may print Weeks 1–15; it can't call them a fresh check.
 - **Dec 22 (owner reopened the weekly data: "make sure they are accurate, if you can find ways to make them better then do it"; branch `models-dec22`, scripts/backtests/stack_lab/PLAN.md,
   forms committed before each score; scored in 2026; k = 3):** Sleeper's archive goes back to 2018, so it was built on 2018–2021 and tested on 2022–2025.
   - a learned mix of Sleeper and ours, frozen, with the expert consensus in it (1); the same with a learned correction on top (1); that model with the ranks blank, taken after the
@@ -158,6 +160,9 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   - **Results:** squared error against the fixed blend on 2022–2025: with the consensus −0.276 [−0.382, −0.174], 4 of 4; without it −0.136 [−0.194, −0.076], 4 of 4. 2026 Weeks 1–15, once: −0.322 and −0.162,
     both ranges below 0. Built without the consensus; with it is the owner's call.
   - Development tries on 2018–2021 only (not looks): no correction, our half trained on no-stat games, his own record against Sleeper, a running position bias. **Stopped.**
+  - **Amendment 2, same day, after an outside review (`midweek.py`; plan and what follows from each answer committed first, f82b1c9):** the shipped version on early-week numbers, Sleeper's and ours moved back
+    by real Tuesday-to-kickoff moves: −0.132 [−0.190, −0.072] on 2022–2025, 4 of 4. Holds; nothing changed. No new form, no refit.
+  - Start / sit pairs against today's page: 57.0% → 57.3% (+0.33 [+0.01, +0.64], 5 of 5). The gain on the live page is small.
 
 - **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
   new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
@@ -177,6 +182,9 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - **Dec 22, owner's ask (branch `models-dec22`, scripts/backtests/role_v3/PLAN.md; frozen on 2013–2019, scored once on 2020–2025, then 2026 as a veto; k = 2):** the ≈ PPG with last season, draft pick,
   Years 1–3 and the newest games, on one definition of a game (1); a 0–100 score from this season only (1).
   - **Results:** miss RB 3.33 → 3.21, WR 3.06 → 2.92, TE 2.09 → 1.97, 6 of 6 seasons each; 2026 better at all three. The score pooled 2.855 → 2.801. Both built. Replaces J17 and R33 on the current season.
+  - WR ships with its bias rule missed (+0.12 → +0.18 PPG; the plan wanted it closer to 0), nearly all of it on forecasts of 4–10 PPG.
+  - **Not a look, a change checked and undone (`finish_lookup.py`, no plan filed first):** reading the finish odds, or the old forecast, on games with a touch only. Top-24 odds on 2013–2015 go from 4.8% said, 4.7%
+    done to 7.9% said; the old forecast misses by more at all three positions. The live lookup stays until the January rebuild.
   - Dec 21's "last-season PPG at WR only" and "no draft capital" were on 2016–2025 with the old game counts; here the earlier seasons chose the form.
 
 ## K / D/ST (its own dataset; section started Dec 21 2026)
