@@ -138,6 +138,28 @@ class Roofs(unittest.TestCase):
         self.assertTrue(G[(G.season == 2026) & (G.week == 15)].roof.isna().all())
 
 
+    def test_lines_file(self):
+        """data/lines.json (kickers' dome bonus, Schedule Edge) gets the same rule: one function, kept alike in both builders."""
+        other = open(os.path.join(ROOT, "scripts", "proj", "build_lines.py"), encoding="utf-8").read()
+        body = lambda src: next(ast.dump(n) for n in ast.parse(src).body if isinstance(n, ast.FunctionDef) and n.name == "fill_roofs")
+        self.assertEqual(body(SRC), body(other))
+        import build_lines as BL
+        with tempfile.TemporaryDirectory() as d:
+            rows = ["season,week,game_type,gameday,gametime,home_team,away_team,spread_line,total_line,roof,home_score,away_score"]
+            for s in (2024, 2025):
+                rows += [f"{s},{w},REG,{s}-10-{w:02d},13:00,ATL,CAR,3,44,{'open' if w == 3 else 'closed'},20,17" for w in range(1, 6)]
+                rows += [f"{s},{w},REG,{s}-10-{w:02d},13:00,CHI,CAR,3,44,outdoors,20,17" for w in range(1, 6)]
+            rows += ["2026,15,REG,2026-12-20,13:00,ATL,CAR,3,44,open,20,17", "2026,16,REG,2026-12-27,13:00,ATL,TB,3,44,,,", "2026,16,REG,2026-12-27,13:00,CHI,GB,3,44,,,"]
+            open(os.path.join(d, "games.csv"), "w").write("\n".join(rows) + "\n")
+            BL.main(d, os.path.join(d, "lines.json"))
+            doc = json.load(open(os.path.join(d, "lines.json")))
+            roof = {(r[0], r[1]): r[5] for r in doc["g"]}
+            self.assertEqual(roof[(16, "ATL")], "closed")       # a coming game under a retractable roof
+            self.assertEqual(roof[(15, "ATL")], "open")         # a played one keeps what the source says
+            self.assertIsNone(roof[(16, "CHI")])                # an open-air stadium is left alone
+            self.assertEqual(doc["roofs_assumed"], ["16|ATL"])
+
+
 class Scorecard(unittest.TestCase):
     """scripts/proj/scorecard.py on the made-up week of test_scorecard_qb_int.py, with fields 9-10 on two of the three rows."""
 
