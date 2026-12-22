@@ -110,8 +110,8 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   // How it works
   await ev(page, `(() => { switchTab('about'); return 1; })()`); await page.waitForTimeout(500);
   const about = await ev(page, `JSON.stringify([(ABOUT_R.find(r => r.includes('Projections') && r.some(x => /^Proj = /.test(x))) || []).join(' '), AB_GRADES.find(g => g.live === 'proj')])`);
-  ok('How it works: the rule and the report card describe the mix', /points a model adds or takes off/.test(about) && /57\.3%/.test(about) && /Edges Sleeper/.test(about), about.slice(0, 300));
   const srcOn = /^CONSENSUS_ON = True/m.test(fs.readFileSync(path.join(ROOT, 'scripts/proj/build_proj.py'), 'utf8'));
+  ok('How it works: the rule and the report card describe the mix, with the numbers of the version the build makes', /points a model adds or takes off/.test(about) && about.includes(srcOn ? '57.5%' : '57.3%') && !about.includes(srcOn ? '57.3%' : '57.5%') && /Edges Sleeper/.test(about), about.slice(0, 300));
   ok('How it works mentions the consensus only when the build uses it', /consensus/i.test(about) === srcOn, `build ${srcOn}`);
   await page.close();
 }
