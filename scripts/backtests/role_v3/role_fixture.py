@@ -2,7 +2,9 @@
 """tests/site/fixtures/role_v3.json: 60 player-weeks of 2026 (no names) from the site's own stats file, with the forecast and the score the lab's fitted
 objects give (scikit-learn, trained on 2013-2025), so the page's weights and its input arithmetic are both checked against the model that was scored.
 usage: python3 role_fixture.py REPO STATS_2026.json"""
-import sys, json, os; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys, json, os; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 REPO,SF=sys.argv[1],sys.argv[2]; sys.argv=sys.argv[:1]
 from role_confirm import *
 A2=full(A); F=json.load(open(SF)); c=F['cols']; ix={k:i for i,k in enumerate(c)}; tc={}

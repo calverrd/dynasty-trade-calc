@@ -2,10 +2,13 @@
 """Schedule Edge v2 form B with "dome" as the page can know it: a coming game under a retractable roof counts as indoors whatever the roof later did (nflverse
 posts open / closed only after the game). 1) does the confirmed result hold on 2014-2025 and 2026; 2) the weights for the page, fit on 2002-2025.
 usage: python3 se_final.py [OUT.json]"""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 import sys, json; ARG=sys.argv[1:]; sys.argv=sys.argv[:1]
 from se_dev import rc,POS
 import numpy as np, pandas as pd
-E=pd.read_pickle('/home/claude/lab/se_loo.pkl').reset_index(drop=True); g=pd.read_csv('/home/claude/raw/games.csv',low_memory=False); g=g[(g.game_type=='REG')&(g.season>=1999)]; FIX={'OAK':'LV','SD':'LAC','STL':'LA','LAR':'LA','JAC':'JAX'}
+E=pd.read_pickle((LAB+'/se_loo.pkl')).reset_index(drop=True); g=pd.read_csv((RAW_+'/games.csv'),low_memory=False); g=g[(g.game_type=='REG')&(g.season>=1999)]; FIX={'OAK':'LV','SD':'LAC','STL':'LA','LAR':'LA','JAC':'JAX'}
 for c in E.columns:
     if c not in ('tm','opp','pos'): E[c]=pd.to_numeric(E[c],errors='coerce').astype(float)
 can={}   # roof as known before kickoff
@@ -32,7 +35,7 @@ def run(SEAS,tag):
     v=N[N.yr.isin(SEAS)&(N.ah>=1)]; print(tag,'calibration, no line: slope of real points on the edge',' '.join(f"{p} {np.polyfit(A[(A.ah>=1)&(A.pos==p)].new,dm(A[(A.ah>=1)&(A.pos==p)],['res']).res,1)[0]:.2f}" for p in POS),'| next 4',' '.join(f"{p} {np.polyfit(W[W.pos==p].new,W[W.pos==p].res-W[W.pos==p].groupby(['yr','t']).res.transform('mean'),1)[0]:.2f}" for p in POS)); return A
 run(list(range(2014,2026)),'2014-2025'); A26=run([2026],'2026     ')
 f=N[(N.ah>=1)&(N.yr<=2025)]; l=N[(N.ah==0)&(N.yr<=2025)&N.dimp.notna()&N.dspr.notna()]; O=dict(order=dict(none=NOL,line=LIN),none={p:[round(float(x),4) for x in w] for p,w in fit(f,NOL).items()},line={p:[round(float(x),4) for x in w] for p,w in fit(l,LIN).items()})
-print(json.dumps(O,indent=0)); json.dump(O,open(ARG[0] if ARG else '/home/claude/lab/se_w2.json','w')); A26.to_pickle('/home/claude/lab/se_2026_new.pkl')
+print(json.dumps(O,indent=0)); json.dump(O,open(ARG[0] if ARG else (LAB+'/se_w2.json'),'w')); A26.to_pickle((LAB+'/se_2026_new.pkl'))
 # what an easy schedule was worth: easiest 8 minus hardest 8 next-4-week schedules, real points a game for the group against its own average
 def gaps(SEAS):
     B=N[N.yr.isin(SEAS)].copy(); B['new']=np.nan

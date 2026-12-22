@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Writes scripts/proj/mix_model.json: form E+ (PLAN.md), trained on 2018-2025, the model 2026 was checked with. Then reads it back through
 scripts/proj/mix.py and compares with scikit-learn on every 2026 row. usage: python3 export_model.py REPO"""
-import sys, json, hashlib, os; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys, json, hashlib, os; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from mixlib import *
 REPO=sys.argv[1]; sys.path.insert(0,os.path.join(REPO,'scripts/proj')); import mix
-WE=0.35; d=frame(); F=inputs(d); G=pd.read_pickle('/home/claude/lab/g3.pkl'); FE=['sl','oursf','gap','has_ours']+LINE+F+['ep','epgap','ecr_sd']; FH=FE+['isQB','isRB','isWR']
+WE=0.35; d=frame(); F=inputs(d); G=pd.read_pickle((LAB+'/g3.pkl')); FE=['sl','oursf','gap','has_ours']+LINE+F+['ep','epgap','ecr_sd']; FH=FE+['isQB','isRB','isWR']
 LAST=2025; tr,te=G[G.season<=LAST].copy(),G[G.season==LAST+1].copy(); tc=tr[tr.season>=2020]; C={}
 for p in POS:
     t=tc[(tc.position==p)&tc.ecr.notna()]; A=basis(t.ecr); b=np.linalg.solve(A.T@A+1e-3*len(t)*np.diag([0,1e-3,1e-3,1e-3]),A.T@t.ppr); C[p]=[float(x) for x in b]
@@ -24,7 +26,7 @@ m=mix.load_model(f); lin=pd.Series(0.,index=te.index)
 for p in POS:
     t=tr[tr.position==p]; k=te.position==p; ff=R[p]['f']; lin[k]=make_pipeline(SimpleImputer(strategy='median'),StandardScaler(),Ridge(alpha=3000.)).fit(t[ff],t.ppr-t.base).predict(te.loc[k,ff])
 ref=(lin+h.predict(te[FH]))/2; mine=mix.correction(m,te); print('correction, module vs scikit-learn on',len(te),'rows of 2026: largest gap',float(np.abs(ref.values-mine).max()))
-Z=pd.read_pickle('/home/claude/lab/nocons.pkl'); Z=Z[Z.season==2026]; print('shown vs the scored E+ on 2026: largest gap',float(np.abs((te.E.values+mine)-Z['E+'].values).max()))
+Z=pd.read_pickle((LAB+'/nocons.pkl')); Z=Z[Z.season==2026]; print('shown vs the scored E+ on 2026: largest gap',float(np.abs((te.E.values+mine)-Z['E+'].values).max()))
 if '--debug' in sys.argv:
     X=te.reindex(columns=m['features']).apply(pd.to_numeric,errors='coerce').to_numpy(float); a=mix._trees(m,X); b=h.predict(te[FH]); print('trees gap',np.abs(a-b).max(),'rows over 1e-4',int((np.abs(a-b)>1e-4).sum()))
     l2=mix.correction(m,te)*2-a; print('ridge gap',np.abs(l2-lin.values).max())

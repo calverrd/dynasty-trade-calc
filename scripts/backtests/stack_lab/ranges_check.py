@@ -1,9 +1,11 @@
 """Do the weekly 20-80 ranges hold when they're centred on the new number? Walk-forward: quantile fits on 2021 to S-1 (ours, out of sample, players
 with a stat line, as the live build), then the projection input swapped for the shown number. Bar: 17-23% a tail (the range lab's)."""
-import sys; sys.path[:0]=['/home/claude/lab','/home/claude/wt-live/scripts/proj']
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys; sys.path[:0]=[_HERE,_os.path.join(REPO_,'scripts','proj')]
 import numpy as np, pandas as pd, ranges as RG
-S=pd.read_pickle('/home/claude/lab/stack.pkl'); Z=pd.read_pickle('/home/claude/lab/nocons.pkl')
-F=pd.read_pickle('/home/claude/lab/frame.pkl')['train'][['player_id','season','week','td_dep']].drop_duplicates(['player_id','season','week'])
+S=pd.read_pickle((LAB+'/stack.pkl')); Z=pd.read_pickle((LAB+'/nocons.pkl'))
+F=pd.read_pickle((LAB+'/frame.pkl'))['train'][['player_id','season','week','td_dep']].drop_duplicates(['player_id','season','week'])
 def dep(D):   # td_dep as of the game; a game with no stat line takes the next one's (nothing was added in between), else the last known
     D=D.merge(F,on=['player_id','season','week'],how='left').sort_values(['player_id','season','week']); g=D.groupby(['player_id','season']).td_dep; D['td_dep']=g.bfill().fillna(g.ffill()); return D
 S,Z=dep(S),dep(Z)

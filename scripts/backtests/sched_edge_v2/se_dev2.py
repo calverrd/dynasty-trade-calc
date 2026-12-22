@@ -1,5 +1,8 @@
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from se_dev import *
-E=pd.read_pickle('/home/claude/lab/se.pkl').reset_index(drop=True)
+E=pd.read_pickle((LAB+'/se.pkl')).reset_index(drop=True)
 for c in E.columns:
     if c not in ('tm','opp','pos'): E[c]=pd.to_numeric(E[c],errors='coerce').astype(float)
 E['fpan']=E.fpa*E.n/(E.n+4); E['prevn']=E.prev*4/(E.n+4); E['homec']=E.home-.5; E['spr_est']=E.me-E.med-(E.omk-E.dmk); E['dspr']=E.imp-E.oimp; E['dmkn']=E.dmk*np.minimum(E.t-1,6)/6

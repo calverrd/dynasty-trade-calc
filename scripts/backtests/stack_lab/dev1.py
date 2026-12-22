@@ -1,3 +1,6 @@
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from slib import *
 d=frame(); G=load(); F=inputs(d); D=G[G.season<=2021].copy().reset_index(drop=True)
 print('dev rows',len(D),D.season.value_counts().sort_index().to_dict())
@@ -32,4 +35,4 @@ for S in range(2018,2022):
     te['avg']=(te.ridge3000+te.hgb)/2; R.append(te)
 R=pd.concat(R); R['base2']=R.W; rep(R,['inc','sl','W','L','ridge300','ridge3000','hgb','hgb_pp','hgb_big','hgb_small','avg'])
 for c in ['W','L','hgb','avg']: a,b,n,la,lb=ss(R,c,'inc'); print(c,'start/sit %.4f vs inc %.4f on %d pairs, points lost %.3f vs %.3f'%(a,b,n,la,lb))
-R.to_pickle('/home/claude/lab/dev1.pkl')
+R.to_pickle((LAB+'/dev1.pkl'))

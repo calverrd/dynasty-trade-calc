@@ -1,6 +1,8 @@
 """data/stats/<year>.json (what the page's usage score reads) against the raw nflverse files, every RB / WR / TE row."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
 import json, pandas as pd, numpy as np, sys, warnings; warnings.filterwarnings('ignore')
-R='/home/claude/calverrd/dynasty-trade-calc/data/stats'; RAW='/home/claude/raw'
+R=(REPO_+'/data/stats'); RAW=RAW_
 ids=pd.read_csv(f'{RAW}/db_playerids.csv',low_memory=False).dropna(subset=['pfr_id','gsis_id']).drop_duplicates('pfr_id'); pl=pd.read_csv(f'{RAW}/players.csv',low_memory=False).dropna(subset=['pfr_id','gsis_id']).drop_duplicates('pfr_id')
 m={**dict(zip(pl.pfr_id,pl.gsis_id)),**dict(zip(ids.pfr_id,ids.gsis_id))}
 for y in [int(a) for a in sys.argv[1:]]:

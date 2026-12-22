@@ -1,6 +1,9 @@
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from se_dev import rc,fitp,POS,KEY
 import numpy as np,pandas as pd
-E=pd.read_pickle('/home/claude/lab/se_rel.pkl'); DEV=list(range(2002,2014)); D=E[E.yr.isin(DEV)].reset_index(drop=True)
+E=pd.read_pickle((LAB+'/se_rel.pkl')); DEV=list(range(2002,2014)); D=E[E.yr.isin(DEV)].reset_index(drop=True)
 A=['fpan','prevn','dmk','homec','dome','spr_est']; R=['r_'+c for c in A]; AL=['fpan','prevn','dimp','dspr','homec','dome']; RL=['r_fpan','r_prevn','dimp','r_dspr','r_homec','r_dome']
 F={'absolute (first look)':(A,AL),'relative':(R,RL),'relative, no spread':([c for c in R if 'spr' not in c],[c for c in RL if 'spr' not in c]),'both':(R+['fpan','prevn'],RL+['fpan','prevn']),'relative, dome absolute':([c for c in R if c!='r_dome']+['dome'],[c for c in RL if c!='r_dome']+['dome']),'fpan absolute, rest relative':(['fpan','prevn']+R[2:],['fpan','prevn','dimp','r_dspr','r_homec','r_dome']),'points allowed only, relative':(['r_fpan'],['r_fpan','dimp'])}
 SE={'QB':[.118,.469],'RB':[.225,.273],'WR':[.162,.617],'TE':[.180,.265]}

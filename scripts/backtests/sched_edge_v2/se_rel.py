@@ -1,11 +1,13 @@
 """Adds each input's average over the games the offense has already played (rated as of week t) to the lab rows."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
 import numpy as np, pandas as pd
-E=pd.read_pickle('/home/claude/lab/se.pkl').reset_index(drop=True); L=pd.read_pickle('/home/claude/lab/se_lines.pkl')
+E=pd.read_pickle((LAB+'/se.pkl')).reset_index(drop=True); L=pd.read_pickle((LAB+'/se_lines.pkl'))
 for c in E.columns:
     if c not in ('tm','opp','pos'): E[c]=pd.to_numeric(E[c],errors='coerce').astype(float)
 E['fpan']=E.fpa*E.n/(E.n+4); E['prevn']=E.prev*4/(E.n+4); E['homec']=E.home-.5; E['spr_est']=E.me-E.med-(E.omk-E.dmk); E['dspr']=E.imp-E.oimp
 # ratings of each defense as of (yr, t): any row where it is the opponent; defenses not on the next-4 slate are filled from the season tables below
-G=pd.read_pickle('/home/claude/lab/se_games.pkl'); out=[]
+G=pd.read_pickle((LAB+'/se_games.pkl')); out=[]
 prev={}
 for y in range(1999,2027):
     Ly=L[L.yr==y].copy(); Ly['spr']=Ly.imp-Ly.oimp; Gy=G[G.yr==y]
@@ -22,4 +24,4 @@ for y in range(1999,2027):
         for d,x in v.items(): prev[(y,p,d)]=x
 M=pd.concat(out); E=E.merge(M,on=['yr','t','tm','pos'],how='left')
 for c in ('fpan','prevn','dmk','homec','dome','spr_est'): E['r_'+c]=E[c]-E['m_'+c].fillna(0)
-E['r_dspr']=E.dspr-E.m_spr.fillna(0); E.to_pickle('/home/claude/lab/se_rel.pkl'); print(len(E),E[['r_fpan','r_dome','r_homec','r_dspr']].describe().loc[['mean','std']].round(3).to_string())
+E['r_dspr']=E.dspr-E.m_spr.fillna(0); E.to_pickle((LAB+'/se_rel.pkl')); print(len(E),E[['r_fpan','r_dome','r_homec','r_dspr']].describe().loc[['mean','std']].round(3).to_string())

@@ -1,3 +1,6 @@
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from role_dev1 import *
 PRI=['py0','py_t','nopy','nopy_t','young','young_t','lp_y','lp_yt','lp_n','lp_nt']; TH=['thin']+[c+'_t' for c in RAW]; TR=['snpp_d','tsh_d','rsh_d']
 A2=feats(A,4.); BASE=RAW+TH+PRI+TR

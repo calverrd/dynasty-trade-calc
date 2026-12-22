@@ -397,6 +397,13 @@ try:
             badr.append(f"{sid}: {o[0]}")
         if len(o) > 1 and o[1] is not None and not (fin(o[1]) and -10 <= o[1] <= 60):
             badr.append(f"{sid}: 6-pt {o[1]}")
+    # (Dec 22) the learned mix: points to add to Sleeper's number (scripts/proj/mix.py; -6 to +10.5 on 28,131 past player-games)
+    MX = pj.get("m") or {}
+    for sid, v in MX.items():
+        if not (fin(v) and abs(v) <= 15):
+            badr.append(f"{sid}: mix {v}")
+    if MX and T and len(MX) < 5 * len(T):
+        badr.append(f"mix: {len(MX)} players for {len(T)} teams (expected 5+ a team)")
     sm = load("data/streamers.json"); C = sm.get("cols") or []
     oi = C.index("odds") if "odds" in C else None
     for r in sm.get("rows") or []:
@@ -407,6 +414,20 @@ try:
     (fails.append(("projections / streamers", "; ".join(badr[:4]))) if badr else passes.append(f"projections and streamers in range ({len(P)} projections, {len(sm.get('rows') or [])} streamers)"))
 except Exception as e:  # noqa: BLE001
     fails.append(("projections / streamers", str(e)[:160]))
+
+# (Dec 22) the Role Forecast's extra inputs on the current season's players (scripts/build_stats.py role_priors): last season's PPG or null, NFL season, pick
+try:
+    RF = [(p.get("n"), p["rf"]) for p in (STATS.get("players") or {}).values() if "rf" in p]
+    badr = [f"{n}: {r}" for n, r in RF if not (isinstance(r, list) and len(r) == 3 and (r[0] is None or (fin(r[0]) and -5 <= r[0] <= 40))
+                                               and (r[1] is None or 1 <= r[1] <= 25) and fin(r[2]) and 1 <= r[2] <= 262)]
+    if RF and sum(1 for _, r in RF if r[0] is not None) < 100:
+        badr.append(f"only {sum(1 for _, r in RF if r[0] is not None)} of {len(RF)} players have a last season")
+    if RF:
+        (fails.append(("Role Forecast inputs", "; ".join(badr[:4]))) if badr else passes.append(f"Role Forecast inputs on {len(RF)} players"))
+    else:
+        notes.append(("Role Forecast inputs", "not in this season's file yet: the Stats tab shows the older forecast until the next stats build"))
+except Exception as e:  # noqa: BLE001
+    fails.append(("Role Forecast inputs", str(e)[:160]))
 
 # age table, WR next-year formula, ppg.json's last-season PPG (patch 118)
 try:
@@ -541,7 +562,7 @@ try:
              "Prospect Models": "classes", "Projected best two seasons": "classes", "Weekly Report and Scout signals": "count",
              "Weekly Report top-24 / top-12 odds": "seasons", "Weekly Report: Streamers": "seasons",
              "League: Playoff odds": "seasons", "Trade card: the Hold read": "seasons", "Role Forecast": "seasons",
-             "Rest-of-season finish ranges": "seasons"}
+             "Rest-of-season finish ranges": "seasons", "Schedule Edge": "seasons"}
     got = dict(re.findall(r"\{ name: '([^']+)', test: '(\w+)'", src))
     badw = [f"{k}: {got.get(k)!r} (expected {v!r})" for k, v in WORDS.items() if got.get(k) != v]
     badw += [f"{k}: a line not in this table" for k in got if k not in WORDS]

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """Role Forecast v3 confirmation (role_v3/PLAN.md). Frozen forms; 2020-2025 walk-forward, or 2026 with --veto."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from role_dev1 import *
 from scipy.stats import spearmanr
 VETO='--veto' in sys.argv; SEAS=[2026] if VETO else list(range(2020,2026)); NB=3000; rng=np.random.default_rng(33); K=2; al=.10/K
@@ -15,7 +18,7 @@ if __name__=='__main__':
         for p in ('RB','WR','TE'):
             tr,te=A2[(A2.season<S)&(A2.position==p)],A2[(A2.season==S)&(A2.position==p)].copy()
             te['RF3']=rfit(tr,te,RF3); te['US3']=rfit(tr,te,US3); te['refit']=rfit(tr,te,['v4','vs']); out.append(te)
-    R=pd.concat(out); R.to_pickle('/home/claude/lab/role_confirm%s.pkl'%('_2026' if VETO else ''))
+    R=pd.concat(out); R.to_pickle((LAB+'/role_confirm%s.pkl')%('_2026' if VETO else ''))
     print(f"# Role Forecast v3, {'2026 veto (Weeks 1-15)' if VETO else 'confirmation 2020-2025, walk-forward'}: {len(R)} forecasts, every one the page would show; {R.player_id.nunique()} players"); score(R,['live','refit','US3','RF3'])
     def ci(d,g,w):
         s=pd.DataFrame({'g':g.values,'n':(d*w).values,'w':w.values}).groupby('g')[['n','w']].sum().values; ix=rng.integers(0,len(s),(NB,len(s))); b=s[ix,0].sum(1)/s[ix,1].sum(1); return np.percentile(b,[100*al/2,100*(1-al/2)])

@@ -38,46 +38,51 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 
 ## 2. Weekly projections (Projections, Lineup, Streamers)
 
-- **Inputs:** recent and season usage and scoring, career form, recency weighting, teammates out, injury status (N2–N4).
-- **Target:** next-week fantasy points.
-- **Fit:**
-  - a ridge regression and a boosted-tree model, averaged 50/50 (N5);
-  - then blended with Sleeper's projection by position: our share QB 0.6, RB 0.25, WR 0.3, TE 0.45 (N6). The blend
-    weights are the owner's call.
-- **Seasons:** trained from 2020 (N1, no reason recorded).
-- **Tested:**
-  - walk-forward by week;
-  - adding the usage, recency and injury inputs as a group cut the miss from 4.74 to 4.72 PPR (2022–2025, N2);
-  - the blend weights were fit on 2025.
-- **Typical miss, 2026 Weeks 1–12:** QB 6.1, RB 4.7, WR 4.7, TE 3.9 points (N90).
+- **Our number ("Ours"):**
+  - **Inputs:** recent and season usage and scoring, career form, recency weighting, betting lines, matchup, teammates out, injury status (N2–N4).
+  - **Target:** next-week PPR points. **Fit:** a ridge regression and boosted trees, averaged 50/50 (N5). **Seasons:** 2013 on (N1).
+  - A game under a retractable roof counts as indoors until it's played (N165; before Dec 22 it read as outdoors).
+- **The shown number ("Proj"), since Dec 22 2026** (scripts/proj/mix.py; stack_lab):
+  1. Sleeper + w × (ours − Sleeper), w = QB 0.6, RB 0.25, WR 0.3, TE 0.45 (N6: the number shown before);
+  2. plus a small correction learned from Sleeper's stat line and our inputs: half ridge, half boosted trees, fit on 2018–2025 to what step 1 missed (N161).
+  3. Built, tested and **off**: the expert consensus ranks as a third source between the two steps (N162). The owner set that feed as comparison only.
+  - The builder writes it as points to add to Sleeper's number, so late news in Sleeper's feed moves Proj in full. Other scoring keeps the same points;
+    QBs in 6-point leagues scale them (N164). With no mix in the file the page shows step 1.
+- **Tested on seasons it never saw** (players on the field, projected above 0 by Sleeper; no stat line = 0 points; full-sample differences, 95% ranges):
+  - 2022–2025, 23,144 player-games: squared error −0.136 [−0.194, −0.076] against step 1 alone, −0.499 [−0.628, −0.376] against Sleeper; 4 of 4 seasons each.
+  - 2026 Weeks 1–15, 4,987: −0.162 [−0.320, −0.012] and −0.398 [−0.637, −0.158].
+  - Close start / sit pairs in the right order, 2022–2026: 57.3% against Sleeper's 56.5% (+0.8 points [+0.3, +1.3]); at RB the two are level.
+  - With the consensus on: −0.276 [−0.382, −0.174] and −0.322 [−0.510, −0.115] against step 1.
+- **Floor / median / ceiling** (scripts/proj/ranges.py) centre on the shown number. Players with a stat line, 2022–2025: 17 / 23% below / above at QB, 17 / 22 RB, 23 / 23 WR,
+  20 / 24.5 TE (target 20 / 20).
 - **Weak spots:**
-  - the priors are untested (P1–P5, including the QB 15.5, NOTES J16; the test needs files only GitHub Actions can
-    download);
-  - the training window (N1);
-  - input windows and fit settings not compared (N2, N5).
-- **Streamers** (`scripts/proj/build_streamers.py`): a rank band on the week's slate (N8, backtested 2022–2025: 33% of
+  - the backtest uses Sleeper's last number before kickoff; a Tuesday number is earlier and a little worse, for Sleeper and for us;
+  - step 1's shares were set in early December on 2025, with part of 2026 in view, so the comparison with Sleeper isn't fully unseen (the one with step 1 is);
+  - the correction learns one vendor's habits: if Sleeper's projections change, it goes stale (live scorecard, "mix"; refit each January);
+  - TE ceilings are beaten 24–25% of the time, not 20%;
+  - the priors and input windows of our own number (P1–P5, N2).
+- **Streamers** (`scripts/proj/build_streamers.py`): a rank band on the week's slate, on the shown number (N8, backtested 2022–2025 on step 1: 33% of
   listed players usable), with backup floors and reason thresholds (N10–N12). D/ST and K pace priors: P11–P13.
 
 ## 3. Role Forecast ("Role Fcst" and "≈ PPG" on the Stats tab)
 
-- **Inputs:** snap share, rush share, target share, air-yard share and PPR PPG, over his last 4 games and over his
-  season to date.
-- **Target:** PPR PPG over his next 4 games.
-- **Fit:**
-  - five fixed base weights from a Dec 4 offline ridge fit (N59);
-  - a least-squares blend of the last-4 and season reads (N60, about two thirds season);
-  - shown as 0–100, where 100 is the 99th-percentile forecast.
-- **Seasons:** 2016–2025.
-- **Tested** (labs 55–57, held out by season, 5,000 season resamples or a jackknife):
-  - **Average miss:** RB 3.39, WR 3.16, TE 2.45 PPG.
-  - **Against xFP/G** fitted the same way, it's closer at every position (RB +0.118, WR +0.053, TE +0.086 PPG).
-  - **Adding xFP/G, volume counts, or unfreezing the blend:** nothing passes.
-  - **Noise floor (descriptive):** it is within 0.02–0.15 PPG of a forecast that knows the player's whole season.
-- **Calibration (lab 57):** at WR it reads low at both ends and high in the middle. A quadratic curve fixes that
-  (passes; a January candidate, NOTES J17). RB and TE: no fix passed.
+- **Two numbers since Dec 22 2026** (v3, scripts/backtests/role_v3; N166–N167):
+  - **the 0–100 score:** his role this season. Snap share, rush share, target share, air-yard share and PPR points a game, over his last 4 games and his season,
+    each also × 4 ÷ (games + 4) so a short season counts for less, plus his last 1 and 2 games against his season (27 inputs);
+  - **the ≈ number:** the PPR PPG expected over his next 4 games. The same 27 inputs plus last season's PPG, draft pick and NFL Years 1–3 (37).
+- **One definition of a game:** 1+ offensive snap, or something in the box score. The version before (v2, N59–N60) was fit on season files that leave
+  out most games without a touch and shown on one that has them, so it ran high.
+- **Fit:** one ridge per position, 2013–2025. **Data needed:** "rf" on each player in the season file (scripts/build_stats.py). Past seasons don't have it until
+  they're rebuilt, so they still show v2.
+- **Tested,** 2020–2025, each season by a fit on the seasons before it, every forecast from a player's first game (31,385):
+  - **Average miss:** RB 3.33 → 3.21, WR 3.06 → 2.92, TE 2.09 → 1.97 PPG; 6 of 6 seasons at each; also closer on the earlier labs' windows (4th game on, 4 left).
+  - **2026 Weeks 1–15:** 3.28 → 3.13, 2.93 → 2.74, 2.02 → 1.87.
+  - **The score alone,** three positions pooled: 2.855 → 2.801.
 - **Weak spots:**
-  - the base weights don't reproduce from the repo's refit (R33, to be refit in January);
-  - the decile bias at WR until J17 ships.
+  - WRs run 0.18 PPG high on 2020–2025, and TEs 0.39 high in 2026;
+  - a player who leaves a game early drops for a week (his last game is an input);
+  - a player traded mid-season keeps shares from both teams;
+  - the Weekly Report's role score and the card's rest-of-season finish odds still use the older forecast, the one they were graded on (N168).
 
 ## 4. Rookie tabs: usage, tags and hit odds
 
@@ -200,9 +205,20 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 
 ## 11. Schedule Edge (matchup rating)
 
-- **Method:** points allowed against the league average, plus the offense's implied total against its own average
-  where a line is posted (N89).
-- **Tested:** fitted 2016–25 on closing lines; rank correlation 0.098 → 0.141, better in 10 of 10 seasons.
+- **Edge, the default since Dec 22 2026** (`seEdges` in index.html; scripts/backtests/sched_edge_v2; N169–N171): points a game a team's whole position group should score
+  above or below its own average. Each game weighs:
+  - the points the defense allows there above average (× games ÷ (games + 4)) and what it allowed last season (× 4 ÷ (games + 4));
+  - the betting market's view of that defense (its opponents' implied totals, last 6 lines), home or away, playing indoors, and the spread both teams' recent lines point to;
+  - where the game's own line is posted: the implied total against the team's usual, and the posted spread, in place of the two market estimates.
+- **Two rules in how it's built:** a defense's ratings leave out its games against the team being rated; market, home, roof and spread count only as far as they differ from the
+  games the team has already played.
+- **A single week with posted lines** keeps the older formula (N89): the new one was better by 0.010, in 7 of 12 seasons, short of its bar.
+- **Raw FPA and PAE** are still there, unchanged. D/ST and K are separate models.
+- **Fit:** one ridge per position, 2002–2025. **Tested** on 2014–2025, each season by a fit on the seasons before it (rank correlation with real points):
+  - next 4 weeks 0.092 → 0.131, 12 of 12 seasons; 1–3 weeks ahead, no line, 0.087 → 0.121, 11 of 12; 2026 next 4 weeks 0.103 → 0.186;
+  - the 8 easiest next-4-week schedules beat the 8 hardest by QB 2.1, RB 2.8, WR 3.5, TE 1.2 real points a game (raw points allowed: 1.2, 2.1, 2.4, 0.9).
+- **Weak spots:** this was the second look at 2014–2025 (the first form's next-4 view didn't pass); the size it shows runs cautious (real gaps are about 1.2 to 1.6 times it);
+  closing lines stand in for a Tuesday's.
 
 ## 12. Strategy tags (C: / R: BUY / SELL on the chart and card)
 

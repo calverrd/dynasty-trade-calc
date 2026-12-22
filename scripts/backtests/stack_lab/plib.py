@@ -1,4 +1,6 @@
 """Shared pieces for the projection labs: the live recipe (build_proj.py fit / predict_ppr) and the Sleeper join."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
 import pickle, numpy as np, pandas as pd, warnings
 from sklearn.ensemble import HistGradientBoostingRegressor
 from sklearn.impute import SimpleImputer
@@ -7,7 +9,7 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 warnings.filterwarnings('ignore')
 POS=['QB','RB','WR','TE']; BLEND={"QB":0.6,"RB":0.25,"WR":0.3,"TE":0.45}
-def frame(p='/home/claude/lab/frame.pkl'):
+def frame(p=(LAB+'/frame.pkl')):
     d=pickle.load(open(p,'rb')); return d
 def fit(tr,te,feats,y):
     r=make_pipeline(SimpleImputer(strategy='median'),StandardScaler(),Ridge(alpha=50.0))

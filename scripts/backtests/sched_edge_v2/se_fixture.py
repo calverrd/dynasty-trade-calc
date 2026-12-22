@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """tests/site/fixtures/sched_edge_v2.json: the 2026 season as it stood before Week 11 (team points by position, last season's, lines and roofs) and the edge the
 lab's own fitted model gave every offense for Weeks 11-14, so the page's arithmetic is checked against the model that was scored. usage: se_fixture.py REPO"""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
 import sys, json, os, pandas as pd, numpy as np
-REPO=sys.argv[1]; T=11; G=pd.read_pickle('/home/claude/lab/se_games.pkl'); A=pd.read_pickle('/home/claude/lab/se_2026_new.pkl'); FIX={'OAK':'LV','SD':'LAC','STL':'LA','LAR':'LA','JAC':'JAX'}
+REPO=sys.argv[1]; T=11; G=pd.read_pickle((LAB+'/se_games.pkl')); A=pd.read_pickle((LAB+'/se_2026_new.pkl')); FIX={'OAK':'LV','SD':'LAC','STL':'LA','LAR':'LA','JAC':'JAX'}
 pts=lambda y,hi:[[int(r.w),r.tm,r.opp,r.pos,round(float(r.fp),2)] for r in G[(G.yr==y)&(G.w<hi)].itertuples()]
-g=pd.read_csv('/home/claude/raw/games.csv',low_memory=False); g=g[(g.game_type=='REG')&(g.season==2026)]; num=lambda v:None if pd.isna(v) else float(v); L=[]
+g=pd.read_csv((RAW_+'/games.csv'),low_memory=False); g=g[(g.game_type=='REG')&(g.season==2026)]; num=lambda v:None if pd.isna(v) else float(v); L=[]
 for r in g.sort_values(['week']).itertuples():
     if r.week>14: continue
     roof='closed' if r.week>=T and r.roof in('open','closed') else (r.roof if isinstance(r.roof,str) else None); post=r.week<=T   # lines known for Week 11, not yet for 12-14

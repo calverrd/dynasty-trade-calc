@@ -1,9 +1,12 @@
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from slib import *
 if __name__!="__main__": raise SystemExit
-G=load(); E=pd.read_pickle('/home/claude/lab/ecr.pkl'); E=E.dropna(subset=['player_id'])[['season','week','player_id','pos','ecr','sd','prank']].rename(columns={'sd':'ecr_sd','pos':'epos'})
+G=load(); E=pd.read_pickle((LAB+'/ecr.pkl')); E=E.dropna(subset=['player_id'])[['season','week','player_id','pos','ecr','sd','prank']].rename(columns={'sd':'ecr_sd','pos':'epos'})
 G=G.merge(E,on=['season','week','player_id'],how='left'); G.loc[G.epos!=G.position,['ecr','prank','ecr_sd']]=np.nan
 print('share of graded rows with a consensus rank'); print(G[G.season>=2020].groupby(['season','position']).ecr.apply(lambda s:round(s.notna().mean(),2)).unstack().to_string())
-G.to_pickle('/home/claude/lab/g3.pkl')
+G.to_pickle((LAB+'/g3.pkl'))
 def basis(r): r=np.asarray(r,float); return np.c_[np.ones(len(r)),np.log(r),r,np.sqrt(r)]
 def curve(tr,te,col='ecr'):
     o=pd.Series(np.nan,index=te.index)

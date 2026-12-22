@@ -486,8 +486,8 @@ def build(y):
     return out
 
 
-UDFA = 262        # the draft pick an undrafted player counts as (one past the last pick; NUMBERS N165)
-PRIOR_MIN = 4     # games last season for his points a game to count (NUMBERS N165)
+UDFA = 262        # the draft pick an undrafted player counts as (one past the last pick; NUMBERS N167)
+PRIOR_MIN = 4     # games last season for his points a game to count (NUMBERS N167)
 
 
 def role_priors(y, players):

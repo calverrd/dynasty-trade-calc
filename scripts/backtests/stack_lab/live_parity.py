@@ -1,9 +1,11 @@
-import sys,json; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys,json; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from plib import *
 from join import ids
-R='/home/claude/calverrd/dynasty-trade-calc'
-X=pd.read_pickle('/home/claude/lab/stack.pkl'); X=X[(X.season==2026)&X.week.between(13,15)]; m={v:k for k,v in ids().items()}
-gm=pd.read_csv('/home/claude/raw/games.csv',low_memory=False); gm=gm[(gm.season==2026)&(gm.game_type=='REG')]
+R=REPO_
+X=pd.read_pickle((LAB+'/stack.pkl')); X=X[(X.season==2026)&X.week.between(13,15)]; m={v:k for k,v in ids().items()}
+gm=pd.read_csv((RAW_+'/games.csv'),low_memory=False); gm=gm[(gm.season==2026)&(gm.game_type=='REG')]
 from datetime import datetime,timezone; from zoneinfo import ZoneInfo
 ko={}
 for r in gm.itertuples():

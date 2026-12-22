@@ -1,11 +1,13 @@
 """Role Forecast windows on ONE definition of a game (1+ offensive snap, or a touch / points), 2013-2026, RB / WR / TE.
 A forecast after every game from his first; target = PPR a game over his next 1-4 games that season. Also flags the old
 population (8+ games, 4th game on, 4 games left) and carries the same inputs on the OLD game definition (stat rows only)."""
-import sys; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 import pandas as pd, numpy as np, warnings; warnings.filterwarnings('ignore')
 from plib import frame
-X=pd.read_pickle('/home/claude/lab/xframe.pkl'); X=X[X.position.isin(['RB','WR','TE'])]
-S=pd.concat([pd.read_csv(f'/home/claude/raw/stats_{y}.csv',low_memory=False,usecols=['player_id','season','week','season_type','target_share','air_yards_share','carries','targets','receptions','receiving_yards','receiving_tds','rushing_yards','rushing_tds','fantasy_points_ppr']) for y in range(2012,2027)]); S=S[S.season_type=='REG'].drop_duplicates(['player_id','season','week'])
+X=pd.read_pickle((LAB+'/xframe.pkl')); X=X[X.position.isin(['RB','WR','TE'])]
+S=pd.concat([pd.read_csv((RAW_+f'/stats_{y}.csv'),low_memory=False,usecols=['player_id','season','week','season_type','target_share','air_yards_share','carries','targets','receptions','receiving_yards','receiving_tds','rushing_yards','rushing_tds','fantasy_points_ppr']) for y in range(2012,2027)]); S=S[S.season_type=='REG'].drop_duplicates(['player_id','season','week'])
 D=frame()['df']; D=D.loc[:,~D.columns.duplicated()][['player_id','season','week','carry_share','xfp']]
 R=X[['player_id','season','week','team','opp','position','ppr','has_stat','offense_pct','offense_snaps','touch','onfield','implied_team_total','is_home']].merge(S[['player_id','season','week','target_share','air_yards_share','carries','targets','receptions']],on=['player_id','season','week'],how='left').merge(D,on=['player_id','season','week'],how='left')
 for c in ['target_share','air_yards_share','carry_share','xfp','offense_pct','carries','targets','receptions']: R[c]=R[c].fillna(0.0)
@@ -28,12 +30,12 @@ def windows(R,mask,tag):
 new=windows(R,R.onfield,'new'); old=windows(R,R.has_stat==1,'old')
 # last season (on the new definition), years in the league and draft slot
 ps=R[R.onfield].groupby(['player_id','season']).agg(py_ppg=('ppr','mean'),py_g=('ppr','size'),py_xfp=('xfp','mean'),py_snp=('snpp','mean')).reset_index(); ps['season']+=1
-pl=pd.read_csv('/home/claude/raw/players.csv',low_memory=False)[['gsis_id','rookie_season','draft_pick','draft_round','birth_date']].rename(columns={'gsis_id':'player_id'}).drop_duplicates('player_id')
+pl=pd.read_csv((RAW_+'/players.csv'),low_memory=False)[['gsis_id','rookie_season','draft_pick','draft_round','birth_date']].rename(columns={'gsis_id':'player_id'}).drop_duplicates('player_id')
 for A in (new,old):
     pass
 new=new.merge(ps,on=['player_id','season'],how='left').merge(pl,on='player_id',how='left'); old=old.merge(ps,on=['player_id','season'],how='left').merge(pl,on='player_id',how='left')
 for A in (new,old): A['yr']=(A.season-A.rookie_season+1).clip(lower=1); A['pick']=A.draft_pick.fillna(262)
-new.to_pickle('/home/claude/lab/role_new.pkl'); old.to_pickle('/home/claude/lab/role_old.pkl')
+new.to_pickle((LAB+'/role_new.pkl')); old.to_pickle((LAB+'/role_old.pkl'))
 print('games: new definition',len(new),'old (stat rows)',len(old)); 
 def show(A,m,l):
     for p in ['RB','WR','TE']:

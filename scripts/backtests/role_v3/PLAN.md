@@ -52,3 +52,24 @@ frozen; if RF3 ships it replaces J17's refit and its WR curve.
 - RB and TE pass every condition. **WR misses condition 4:** its bias goes from +0.12 to +0.18 PPG (closer to 0 was the rule). Every fit on
   2013 to S - 1 runs a little high on recent WRs (the plain refit +0.16): WR scoring has slipped since the 2010s. The miss is still much smaller.
 - **US3** passes pooled (its rule): 2.855 -> 2.801 (-0.054 [-0.068, -0.040], 6 of 6), bias +0.18 -> +0.08.
+
+## 2026 veto (Weeks 1-15, opened once, Dec 22; out/veto_2026_w1_15.txt)
+4,330 forecasts, 502 players. **RF3:** miss RB 3.280 -> 3.130 (-0.151 [-0.266, -0.028]), WR 2.929 -> 2.744 (-0.184 [-0.274, -0.084]), TE 2.024 -> 1.871 (-0.153
+[-0.214, -0.090]); rank order up at each. Nothing goes the other way: condition 6 holds. TEs still run high (+0.39 PPG, from +0.52). **US3** pooled 2.735 -> 2.679 (-0.056
+[-0.090, -0.021]). Weeks 16-18 weren't touched.
+
+## What ships
+- RF3 as the ≈ PPG and US3 as the 0-100 score, fit on 2013-2025 (role_export.py), on seasons whose file has "rf". RB and TE passed every condition; **WR ships with
+  condition 4 missed** (bias +0.12 -> +0.18 on 2020-2025, -0.08 in 2026): its miss is 4.7% smaller, better in 6 of 6 seasons, and the bias is a drift in WR scoring that every fit on past
+  seasons shares.
+- **100 on the score stays at v2's marks** (20.75 / 18.24 / 15.05), not US3's own 99th percentile (20.3 / 18.4 / 14.5 over every forecast): the plan said its own; the old marks keep
+  a "65" meaning the same PPG, and 0.7-1.2% of forecasts reach 100. A display choice; no score depends on it.
+- Checked against the site's own file (role_site_parity.py): 4,330 forecasts, average gap 0.005 PPG, largest 0.42 (return fumbles, which the page counts and nflverse's
+  PPR doesn't).
+- **Finish odds** (rf_check.py): a second effect of the two definitions. finish-ranges.json was built from the old files, so this season's players were read half a point or
+  more too low in it for 186 of 452. The lookup now uses the older forecast on games with a touch.
+
+## How this squares with Dec 21's role_inputs lab
+It tried last season's PPG, draft slot and "silent games" one at a time on windows from the 4th game of 8+ game seasons: last season passed at WR, the rest didn't. v3
+fits them together, on every forecast from a player's first game (31,385 in 2020-2025, against 15,495 on that lab's kind of window), and lets a short season lean on them (thin). That's where they earn their place: after 1-3
+games the miss falls RB 0.10, WR 0.22, TE 0.16. On that lab's kind of window the gain is smaller but still there (RB 0.108, WR 0.118, TE 0.112).

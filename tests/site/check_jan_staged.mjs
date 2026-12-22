@@ -5,7 +5,8 @@
 //   2. zero change while off: the Stats (WR) and Scout tabs' text and the WR / QB usage numbers equal the page before
 //      the staging (git's HEAD copy, or --before), no nextYear.QB on file
 //   3. J17 on: WR ≈ PPG = the capped quadratic of the raw forecast (continuous at the cap, slope 1 above it), the 0-100
-//      score and RB / TE unchanged, the finish-range comps and the Usage Chart still read the raw forecast
+//      score and RB / TE unchanged, the finish-range comps and the Usage Chart still read the raw forecast. (Dec 22) J17 is a
+//      curve on the older forecast (v2), so the season file is served without "rf"; with it (v3) the switch changes nothing
 //   4. J11 with a made-up nextYear.QB: a 16+ QB gets the formula's odds and a "16+" line; under 16, under 8 games this
 //      season, or no nextYear.QB: no line (failure injection); a QB stays out of the roster repeat-12+ average
 //   5. J10: usageBadges marks a newcomer (under 2 earlier games) apart from a jump; with the switch on the chips read
@@ -26,13 +27,15 @@ const fails = [], passes = [], notes = [];
 const ok = (name, cond, detail = '') => (cond ? passes.push(name) : fails.push(`${name}${detail ? `  [${detail}]` : ''}`));
 const HOOK_AT = '    function all() {';
 const hook = s => s.replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
+const CURF = `/data/stats/${JSON.parse(fs.readFileSync(path.join(ROOT, 'data/stats/index.json'), 'utf8')).current}.json`;
+const NORF = (() => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, CURF), 'utf8')); Object.values(d.players).forEach(p => { delete p.rf; }); return JSON.stringify(d); })();
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   if (u === '/' || u === '/index.html') { r.writeHead(200, { 'content-type': 'text/html' }); r.end(hook(NOW)); return; }
   if (u === '/before.html' && BEFORE) { r.writeHead(200, { 'content-type': 'text/html' }); r.end(hook(BEFORE)); return; }
   const f = path.join(ROOT, u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  r.writeHead(200, { 'content-type': f.endsWith('.json') ? 'application/json' : 'text/plain' }); r.end(fs.readFileSync(f));
+  r.writeHead(200, { 'content-type': f.endsWith('.json') ? 'application/json' : 'text/plain' }); r.end(u === CURF ? NORF : fs.readFileSync(f));
 }).listen(PORT);
 const { L, body: SL } = buildLeague(ROOT);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -137,8 +140,10 @@ for (const width of [1280, 390]) {
   ok(`${width}: J17 on: RB / TE ≈ PPG and every score unchanged from off`, oth.every(([k, v]) => JSON.stringify(v) === JSON.stringify(uA[k])) && wr.every(([k, v]) => v[0] === uA[k][0] && v[2] === uA[k][2]));
   const cont = await ev(C.page, `[rfWrQ(15.87 - 1e-9), rfWrQ(15.87 + 1e-9), rfWrQ(20) - rfWrQ(19)]`);
   ok(`${width}: J17 curve continuous at the cap, slope 1 above it`, Math.abs(cont[0] - cont[1]) < 1e-6 && Math.abs(cont[2] - 1) < 1e-9, JSON.stringify(cont));
-  const fr = await ev(C.page, `String(frRanges).includes('(A.usageProjRaw ?? A.usageProj) - t.lo')`);
-  ok(`${width}: J17 on: the finish-range comps look up the raw forecast (frRanges source)`, fr);
+  const fr = await ev(C.page, `String(frRanges).includes('(A.usageComp ?? A.usageProjRaw ?? A.usageProj) - t.lo')`);
+  ok(`${width}: J17 on: the finish-range comps look up the raw v2 forecast (frRanges source)`, fr);
+  const v3 = await ev(C.page, `(() => { const F = STATS.files[STATS.index.current], on = [], off = []; F.players.filter(p => p.pos === 'WR' && p.rows.length >= 3).slice(0, 80).forEach(p => { const go = o => { const u = usageScore('WR', p.rows, p.rows, [12, 5, 40]); o.push(u.v, u.proj, u.score); }; go(on); JAN.j17 = false; go(off); JAN.j17 = true; }); return { n: on.length, same: JSON.stringify(on) === JSON.stringify(off), v: on[0] }; })()`);
+  ok(`${width}: J17 on changes nothing on the Dec 22 forecast (v3)`, v3.same && v3.v === 3 && v3.n > 150, JSON.stringify(v3));
   ok(`${width}: no page errors (switches on)`, !C.errs.filter(e => !/tailwind is not defined/.test(e)).length, C.errs.join(' | '));
   await C.page.close();
 }

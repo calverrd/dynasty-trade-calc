@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Schedule Edge v2, form B (sched_edge_v2/PLAN.md amendment 2): second look at 2014-2025, walk-forward; 2026 with --veto."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 import sys; sys.argv_=sys.argv[:]
 from se_dev import rc,fitp,POS,KEY
 import numpy as np, pandas as pd
 VETO='--veto' in sys.argv; SEAS=[2026] if VETO else list(range(2014,2026)); NB=3000; rng=np.random.default_rng(14); al=(.05/3 if '--strict' in sys.argv else .10/3); VERD={}
-E=pd.read_pickle('/home/claude/lab/se_loo.pkl').reset_index(drop=True)
+E=pd.read_pickle((LAB+'/se_loo.pkl')).reset_index(drop=True)
 for c in E.columns:
     if c not in ('tm','opp','pos'): E[c]=pd.to_numeric(E[c],errors='coerce').astype(float)
 NOL=['l_fpan','l_prevn','r_dmk','r_homec','r_dome','r_spr_est']; LIN=['l_fpan','l_prevn','dimp','r_dspr','r_homec','r_dome']; SE={'QB':[.118,.469],'RB':[.225,.273],'WR':[.162,.617],'TE':[.180,.265]}

@@ -1,5 +1,8 @@
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from mixlib import *
-d=frame(); F=inputs(d); G=pd.read_pickle('/home/claude/lab/g3.pkl').merge(pd.read_pickle('/home/claude/lab/ours2.pkl'),on=['player_id','season','week'],how='left')
+d=frame(); F=inputs(d); G=pd.read_pickle((LAB+'/g3.pkl')).merge(pd.read_pickle((LAB+'/ours2.pkl')),on=['player_id','season','week'],how='left')
 WE=0.35
 # player's history of beating Sleeper's number (as-of, across seasons, last ~6 games weighted), and the position's running miss this season
 G=G.sort_values(['player_id','season','week']).reset_index(drop=True); G['r0']=G.ppr-G.sl

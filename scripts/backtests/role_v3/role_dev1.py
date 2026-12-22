@@ -1,7 +1,9 @@
-import sys; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 import pandas as pd, numpy as np, warnings; warnings.filterwarnings('ignore')
 from sklearn.linear_model import Ridge; from sklearn.ensemble import HistGradientBoostingRegressor
-A=pd.read_pickle('/home/claude/lab/role_new.pkl'); A=A[(A.nf>=1)].copy(); DEV=range(2013,2020)
+A=pd.read_pickle((LAB+'/role_new.pkl')); A=A[(A.nf>=1)].copy(); DEV=range(2013,2020)
 IN=['snpp','rsh','tsh','aysh','ppr']; RAW=[f'{c}_{h}' for c in IN for h in ('4','s')]
 def feats(A,k=4.0):
     A=A.copy(); s=k/(A.n+k)          # how thin his season still is: 0.8 after 1 game, 0.5 after 4, 0.2 after 16
@@ -39,5 +41,5 @@ if __name__=='__main__':
             tr,te=D[(D.season!=S)&(D.position==p)],D[(D.season==S)&(D.position==p)].copy()
             for n,cs in SETS.items(): te[n]=rfit(tr,te,cs)
             full=SETS['... + slot + thin inputs']+['n','py_snp','yr']; te['boosting']=hfit(tr,te,full); te['ridge+boost']=(te['... + draft slot']+te.boosting)/2; R.append(te)
-    R=pd.concat(R); R.to_pickle('/home/claude/lab/role_dev1.pkl'); C=['live']+list(SETS)+['boosting','ridge+boost']
+    R=pd.concat(R); R.to_pickle((LAB+'/role_dev1.pkl')); C=['live']+list(SETS)+['boosting','ridge+boost']
     print('development 2013-2019, each season held out, every forecast from his first game;',len(R),'forecasts'); score(R,C); print('\nafter 1-3 games'); score(R[R.n<=3],C); print('\nafter 4-8'); score(R[R.n.between(4,8)],['live','refit 2 inputs','raw 10','v + last season x thin','... + draft slot','ridge+boost']); print('\nafter 9+'); score(R[R.n>=9],['live','refit 2 inputs','raw 10','v + last season x thin','... + draft slot','ridge+boost'])

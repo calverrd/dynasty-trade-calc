@@ -1,6 +1,8 @@
 """Schedule Edge lab rows: every offense x position x (as-of week t, game week w = t..t+3), 1999-2026. Ratings frozen before week t."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
 import json, numpy as np, pandas as pd, warnings; warnings.filterwarnings('ignore')
-R='/home/claude/calverrd/dynasty-trade-calc/data/stats'; POS=['QB','RB','WR','TE']; FIX={'OAK':'LV','SD':'LAC','STL':'LA','LAR':'LA','JAC':'JAX'}
+R=(REPO_+'/data/stats'); POS=['QB','RB','WR','TE']; FIX={'OAK':'LV','SD':'LAC','STL':'LA','LAR':'LA','JAC':'JAX'}
 rows=[]
 for y in range(1999,2027):
     d=json.load(open(f'{R}/{y}.json')); C=d['cols']
@@ -12,12 +14,12 @@ D=pd.DataFrame(rows,columns=['yr','w','tm','opp','pos','fp','car','tgt','att']);
 tg=G[['yr','w','tm','opp']].drop_duplicates(); V=tg.groupby(['yr','w','tm','opp'],as_index=False)[[]].sum()
 vol=G.groupby(['yr','w','tm'],as_index=False)[['car','tgt','att']].sum().rename(columns={'car':'tcar','att':'tatt'})
 G=tg.merge(pd.DataFrame({'pos':POS}),how='cross').merge(G,how='left').fillna(0).merge(vol[['yr','w','tm','tcar','tatt']],on=['yr','w','tm'])
-gm=pd.read_csv('/home/claude/raw/games.csv',low_memory=False); gm=gm[(gm.season>=1999)&(gm.game_type=='REG')]; L=[]
+gm=pd.read_csv((RAW_+'/games.csv'),low_memory=False); gm=gm[(gm.season>=1999)&(gm.game_type=='REG')]; L=[]
 for r in gm.itertuples():
     h,a=FIX.get(r.home_team,r.home_team),FIX.get(r.away_team,r.away_team); ok=pd.notna(r.total_line) and pd.notna(r.spread_line); dm=float(r.roof in('dome','closed'))
     L.append((r.season,r.week,h,a,1.,r.total_line/2+r.spread_line/2 if ok else np.nan,r.total_line/2-r.spread_line/2 if ok else np.nan,dm)); L.append((r.season,r.week,a,h,0.,r.total_line/2-r.spread_line/2 if ok else np.nan,r.total_line/2+r.spread_line/2 if ok else np.nan,dm))
 L=pd.DataFrame(L,columns=['yr','w','tm','opp','home','imp','oimp','dome']); G=G.merge(L.drop(columns='opp'),on=['yr','w','tm'],how='left')
-G.to_pickle('/home/claude/lab/se_games.pkl'); L.to_pickle('/home/claude/lab/se_lines.pkl')
+G.to_pickle((LAB+'/se_games.pkl')); L.to_pickle((LAB+'/se_lines.pkl'))
 def ridge2(g,col,lam):
     T=sorted(set(g.tm)|set(g.opp)); ix={t:i for i,t in enumerate(T)}; n=len(T); X=np.zeros((len(g),2*n)); X[np.arange(len(g)),[ix[a] for a in g.tm]]=1; X[np.arange(len(g)),[n+ix[a] for a in g.opp]]=1; y=g[col].values-g[col].mean(); b=np.linalg.solve(X.T@X+lam*np.eye(2*n),X.T@y); return {t:b[n+ix[t]] for t in T}
 out=[]; prev={}
@@ -39,4 +41,4 @@ for y in range(1999,2027):
     for p in POS:
         S=G[(G.yr==y)&(G.pos==p)]; v=S.groupby('opp').fp.mean()-S.fp.mean()
         for d_,x in v.items(): prev[(y,p,d_)]=x
-E=pd.concat(out); E=E[E.oavg.notna()]; E['res']=E.fp-E.oavg; E['ah']=E.w-E.t; E['dimp']=E.imp-E.ownimp; E.to_pickle('/home/claude/lab/se.pkl'); print(len(E),E.groupby('yr').size().to_dict())
+E=pd.concat(out); E=E[E.oavg.notna()]; E['res']=E.fp-E.oavg; E['ah']=E.w-E.t; E['dimp']=E.imp-E.ownimp; E.to_pickle((LAB+'/se.pkl')); print(len(E),E.groupby('yr').size().to_dict())

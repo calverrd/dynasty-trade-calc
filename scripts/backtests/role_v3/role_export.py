@@ -2,9 +2,11 @@
 """Role Forecast v3 and the usage score for the page: the frozen forms (role_v3/PLAN.md) fit on 2013-2025, the exact fits 2026 was checked with, as plain
 weights (intercept + one weight per input, standardization folded in). Prints the JS constant and checks it against the fitted objects on 2026.
 usage: python3 role_export.py OUT.json"""
-import sys, json; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys, json; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from role_confirm import *
-A2=full(A); OUTF=sys.argv[1] if len(sys.argv)>1 else '/home/claude/lab/role_w3.json'
+A2=full(A); OUTF=sys.argv[1] if len(sys.argv)>1 else (LAB+'/role_w3.json')
 def weights(tr,cs,a=30.0):
     X0=tr[cs].values.astype(float); w=tr.nf.values; mu=np.average(X0,axis=0,weights=w); sd=np.sqrt(np.average((X0-mu)**2,axis=0,weights=w))+1e-9
     m=Ridge(alpha=a).fit((X0-mu)/sd,tr.nxt,sample_weight=w); b=m.coef_/sd; return float(m.intercept_-(b*mu).sum()),b

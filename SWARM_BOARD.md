@@ -900,3 +900,17 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - (Dec 19, 00:05 CT Dec 20) Hold card: "right about 6 in 10" replaced by the share of similar trades ahead after 2 years (HH_ODDS, N154; hold_read/hold_hit_cells.py: by 2-year edge band x Hit, each band within ~5 pts across 2020–24 seasons); glossary line updated. check_card_log, check_calc_picks, check_site passed. Needs Gemini's confirmation.
 - (Dec 20) Hold card tooltip: season-spread wording softened and the untested pick-heavy trades named (Gemini nit on ab2c35b). Wording only.
 - (Dec 20) Pre-draft snapshots: scripts/predraft/snapshot_predraft.py + wr-model.yml step (weekly, N155); tested on today's files (81 players), a not-due week and a post-draft phase (skipped).
+
+### Log — The weekly numbers rebuilt: Projections, Role Forecast, Schedule Edge (Dec 22, branch `models-dec22` off main, not pushed)
+- Owner: check the usage score, Role Forecast, Schedule Edge and projections for accuracy, and make them better where that's possible.
+- Labs (plans committed before scores): scripts/backtests/stack_lab/, role_v3/, sched_edge_v2/. Full-sample differences, 95% ranges:
+  - Proj against the old fixed mix, squared error: 2022–2025 −0.136 [−0.194, −0.076], 4 of 4; 2026 Weeks 1–15 −0.162 [−0.320, −0.012].
+  - Role Forecast miss, 2020–2025: RB 3.328 → 3.207, WR 3.061 → 2.918, TE 2.092 → 1.966, 6 of 6 each; 2026 3.280 → 3.130, 2.929 → 2.744, 2.024 → 1.871.
+  - Schedule Edge, next 4 weeks, rank correlation, 2014–2025: 0.092 → 0.131, 12 of 12 (second look); 2026 0.103 → 0.186.
+- Code: scripts/proj/mix.py + mix_model.json (new), build_proj.py (`build_mix`, `fill_roofs`, snapshot fields 9–10), build_lines.py (`fill_roofs`), build_streamers.py, scorecard.py
+  ("mix" block, repeatable last digit), scripts/build_stats.py (`role_priors`, "rf"), index.html (`projOf`, `usageScore` v3, `rfComp`, `seEdges`, How it works).
+- Tests: new tests/proj/test_mix.py (12), test_role_priors.py (3), tests/site/check_mix.mjs (25), check_role.mjs (24), check_se_edge.mjs (40), each new number checked against the lab's own
+  fitted model; check_jan_staged and check_data updated. Mutation runs: 8 on the mix, 6 on the forecast, 7 on the Edge, all caught.
+- Raw FPA / PAE × Season / Last 4 × six positions × two windows: 1,536 rows identical to the live page. As-of leakage audit: passed.
+- Off, waiting on the owner: the expert consensus inside the mix (N162).
+- Needs Gemini's confirmation: Stats, Player card, How it works, and the small parts of Scout, League and the Weekly Report named in NOTES "Audit status".

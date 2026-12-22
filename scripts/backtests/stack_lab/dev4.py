@@ -1,5 +1,8 @@
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from mixlib import *
-d=frame(); F=inputs(d); G=pd.read_pickle('/home/claude/lab/g3.pkl'); D=G[G.season<=2021].copy().reset_index(drop=True)
+d=frame(); F=inputs(d); G=pd.read_pickle((LAB+'/g3.pkl')); D=G[G.season<=2021].copy().reset_index(drop=True)
 WE=0.35
 FE=['sl','oursf','gap','has_ours']+LINE+F
 def fr(tr,te,f,a):

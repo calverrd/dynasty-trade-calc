@@ -1,8 +1,10 @@
 """Report for the version that ships by default (consensus switched off): the frozen E+ model with every rank missing, against Sleeper alone and
 today's fixed blend. Squared error and start/sit pairs, ranges by week cluster and by player, the wider one kept."""
-import sys; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from slib import *
-Z=pd.read_pickle('/home/claude/lab/nocons.pkl').reset_index(drop=True); rng=np.random.default_rng(11); A='E+ model, ranks missing'
+Z=pd.read_pickle((LAB+'/nocons.pkl')).reset_index(drop=True); rng=np.random.default_rng(11); A='E+ model, ranks missing'
 def weekly(G,a,b):
     R=[]
     for (s,w,p),g in G.groupby(['season','week','position']):

@@ -61,3 +61,20 @@ and the next-4 view, then scored on 2014-2025, then 2026.
 - **No line, 1-3 weeks ahead: passes.** 0.087 -> 0.123 (+0.036), 11 of 12.
 - **Next game with a line: no** (+0.010, 7 of 12 seasons, 8 needed). The one-week view keeps `SE_LINE`.
 - The script first printed 96.7% ranges (the house rule for k = 3); this plan had said 98.3%. Both passes hold at 98.3% (confirm_b_strict.txt).
+
+## 2026 veto (opened once, Dec 22; out/veto_b_2026.txt)
+Next 4 weeks 0.103 -> 0.195 (+0.093 [+0.056, +0.140]); no line, 1-3 weeks ahead, better too. Nothing goes the other way. **Form B passes.**
+
+## What ships (se_final.py, out/final_pregame_roofs.txt)
+- **Roofs as known before kickoff.** The labs used the roof nflverse posts after the game; a coming game under a retractable roof now counts as indoors either way. Same form,
+  refit: next 4 weeks 0.092 -> 0.131 (+0.0385 [+0.0244, +0.0533]), 12 of 12; no line 0.087 -> 0.121, 11 of 12; 2026 0.103 -> 0.186. These are the numbers the page quotes.
+- Weights fit on 2002-2025. The page equals this model on 464 offense-games of 2026 (tests/site/check_se_edge.mjs).
+- The one-week view with posted lines keeps `SE_LINE`. Raw FPA and PAE stay as choices, unchanged (48 views, 1,536 rows, identical to the page before).
+- **The size runs cautious:** the 8 easiest minus 8 hardest next-4 schedules came out at QB 2.1, RB 2.8, WR 3.5, TE 1.2 real points; the rating itself said 1.3, 2.3, 1.9, 0.8.
+
+## Where I'd look hardest for my own error, after the fact
+- **It is a second look.** The first form's next-4 view failed on the same twelve seasons. The fix was found and frozen on 2002-2013, but the reader should know the order of events.
+- **Contamination is the trap in this problem** (amendment 2). The page's test plants a +30 game and checks that a team's own big game never makes its next meeting with that defense
+  look easy.
+- Dec 21's lab closed the spread and an estimated line as misses, each added alone to raw points allowed. Here they enter with last season and home, against the games already
+  played; I didn't re-test them alone.

@@ -175,6 +175,20 @@ jobs:
         if: always()
         run: node tests/site/check_se_roster.mjs .
 
+      # (Dec 22) the three rebuilt numbers, each against the lab's own fitted model (tests/site/fixtures), and every fallback: the shown projection
+      # (proj.json "m"), the Role Forecast and usage score ("rf" in the season file), Schedule Edge's Edge (and Raw FPA / PAE as before)
+      - name: Projections mix
+        if: always()
+        run: node tests/site/check_mix.mjs .
+
+      - name: Role Forecast and usage score
+        if: always()
+        run: node tests/site/check_role.mjs .
+
+      - name: Schedule Edge rating
+        if: always()
+        run: node tests/site/check_se_edge.mjs .
+
       # (Dec 17, swarm Pass 2) Weekly Report on the live edition with injected fixtures: smoke at 1280 / 390, the "mostly
       # priced" pill (graded.value.cheap), "also Running hot", Doubtful without Expect next, the Movers position toggle,
       # "another X+ PPG (hit as rookie)", the Streamers D/ST pill with no empty tags, no empty league cache after a 500

@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Schedule Edge v2 confirmation (sched_edge_v2/PLAN.md). Frozen forms, 2014-2025 walk-forward; 2026 with --veto."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 import sys; sys.argv_=sys.argv[:]
 from se_dev import rc,fitp,POS,KEY
 import numpy as np, pandas as pd
 VETO='--veto' in sys.argv; SEAS=[2026] if VETO else list(range(2014,2026)); NB=3000; rng=np.random.default_rng(14); al=.10/2
-E=pd.read_pickle('/home/claude/lab/se.pkl').reset_index(drop=True)
+E=pd.read_pickle((LAB+'/se.pkl')).reset_index(drop=True)
 for c in E.columns:
     if c not in ('tm','opp','pos'): E[c]=pd.to_numeric(E[c],errors='coerce').astype(float)
 E['fpan']=E.fpa*E.n/(E.n+4); E['prevn']=E.prev*4/(E.n+4); E['homec']=E.home-.5; E['spr_est']=E.me-E.med-(E.omk-E.dmk); E['dspr']=E.imp-E.oimp

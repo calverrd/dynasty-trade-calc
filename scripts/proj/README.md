@@ -1,10 +1,22 @@
 # Weekly projections
 
 `build_proj.py` writes `data/proj.json` (run by `.github/workflows/proj-refresh.yml` Thu / Sat / Sun in season, and on Tuesdays by `.github/workflows/stats-refresh.yml`, right after the stats build and before the Weekly Report).
-The page (Stats tab → Projections, League tab → Matchups) blends it with Sleeper's own projection in each league's scoring:
+The page (Stats tab → Projections, League tab → Matchups) shows, since Dec 22 2026, a learned mix of ours and Sleeper's (`mix.py`, `mix_model.json`; NUMBERS N161–N164):
 
-    final = Sleeper (league scoring) + w × (ours − Sleeper (PPR))        QBs in 6-pt passing TD leagues use the 6-pt versions
-    w (our share): QB 0.6, RB 0.25, WR 0.3, TE 0.45
+    step 1  = Sleeper + w × (ours − Sleeper)      full PPR, QBs at −2 an interception; w (our share): QB 0.6, RB 0.25, WR 0.3, TE 0.45
+    shown   = step 1 + a learned correction       half ridge, half boosted trees, fit on 2018–2025 to what step 1 missed
+    "m"     = shown − Sleeper                     written to proj.json; the page adds it to Sleeper's live number in the league's scoring
+                                                  (QBs where a passing TD pays 5+: scaled by Sleeper's 6-point number over its 4-point one)
+
+- **Fallback:** no "m" in the file (an older build, a failed step, `PROJ_MIX_OFF=1`) and the page shows step 1, the number it showed before; QBs in 6-point leagues then use the
+  6-point versions of both sides.
+- **The expert consensus** can be a third source between the two steps. It is built, tested and off (`CONSENSUS_ON`): the owner's call (N162).
+- **Tested** (scripts/backtests/stack_lab; games with an offensive snap that Sleeper projected above 0): squared error against step 1 −0.136 [−0.194, −0.076] on 2022–2025 (4 of 4
+  seasons) and −0.162 [−0.320, −0.012] in 2026 Weeks 1–15; close start/sit pairs 57.3% right against Sleeper's 56.5%, 2022–2026.
+- **Refit** each January: `scripts/backtests/stack_lab/export_model.py` writes mix_model.json; `make_fixture.py` rewrites the test's fixture from the same fit.
+- **Retractable roofs** (N165): nflverse leaves them blank until the game is over; an upcoming one counts as closed (`fill_roofs`, here and in build_lines.py).
+
+The tables below are from the two weeks before that, for step 1 ("Blend") and our own number.
 
 ## Backtest (Dec 2026)
 
@@ -48,7 +60,7 @@ get no projection; Sleeper injury status Out / IR / Suspended / PUP sets the pro
 `build_proj.py` freezes each run's projections (ours + Sleeper's, with Sleeper's injury status) in
 `data/projlog/<season>-w<week>.json`. `scorecard.py` grades every finished week into `data/proj-scorecard.json`:
 each team from its last snapshot before its own kickoff, players listed Out / IR / Suspended / PUP dropped, MAE /
-RMSE / bias / start-sit by position for ours, Sleeper and the blend (QBs also at 6-pt passing TDs). A QB's Sleeper PPR is graded at
+RMSE / bias / start-sit by position for ours, Sleeper and step 1 ("blend"; from the first run that logs it, "mix" grades the shown number beside them on the same players) (QBs also at 6-pt passing TDs). A QB's Sleeper PPR is graded at
 −2 per interception like the page (pts_ppr − pass_int; snapshots from Dec 20 carry pass_int, earlier weeks stay on
 Sleeper's −1 and are counted in `qb_int_rule`); each snapshot stamps its model (training window, commit), plus the week's
 first (usually Tuesday) snapshot vs the final one on the same players. Week 13: KC / LAR played Thursday before the

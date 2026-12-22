@@ -1,10 +1,12 @@
 """As se_rel.py, but every defense rating used for an offense leaves that offense's own games out (points allowed and line ratings), for past AND coming opponents."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
 import numpy as np, pandas as pd
-E=pd.read_pickle('/home/claude/lab/se.pkl').reset_index(drop=True); L=pd.read_pickle('/home/claude/lab/se_lines.pkl')
+E=pd.read_pickle((LAB+'/se.pkl')).reset_index(drop=True); L=pd.read_pickle((LAB+'/se_lines.pkl'))
 for c in E.columns:
     if c not in ('tm','opp','pos'): E[c]=pd.to_numeric(E[c],errors='coerce').astype(float)
 E['homec']=E.home-.5; E['dspr']=E.imp-E.oimp
-G=pd.read_pickle('/home/claude/lab/se_games.pkl'); prev={}; out=[]
+G=pd.read_pickle((LAB+'/se_games.pkl')); prev={}; out=[]
 for y in range(1999,2027):
     Ly=L[L.yr==y].copy(); Gy=G[G.yr==y]; Ey=E[E.yr==y]
     for t in range(2,18):
@@ -34,7 +36,7 @@ for y in range(1999,2027):
     for p in ('QB','RB','WR','TE'):
         S=Gy[Gy.pos==p]; v=S.groupby('opp').fp.mean()-S.fp.mean()
         for d,z in v.items(): prev[(y,p,d)]=z
-E2=pd.concat(out).reset_index(drop=True); E2.to_pickle('/home/claude/lab/se_loo.pkl'); print(len(E2))
+E2=pd.concat(out).reset_index(drop=True); E2.to_pickle((LAB+'/se_loo.pkl')); print(len(E2))
 # how much of each rating is just the offense's own average so far (should be near zero for a schedule rating)
-E1=pd.read_pickle('/home/claude/lab/se_rel.pkl'); E2['ow']=E2.oavg-E2.lgavg; E1['ow']=E1.oavg-E1.lgavg
+E1=pd.read_pickle((LAB+'/se_rel.pkl')); E2['ow']=E2.oavg-E2.lgavg; E1['ow']=E1.oavg-E1.lgavg
 for n,X in (('own games counted',E1),('own games left out',E2)): print(n,'correlation of r_fpan with the offense\'s own average:',X.groupby('pos').apply(lambda g:round(g.r_fpan.corr(g.ow),3)).to_dict())

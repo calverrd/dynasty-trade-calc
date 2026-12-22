@@ -3,10 +3,12 @@
 row, not only games with a stat row. As-of construction: the state after each stat row (rolling / expanding / weighted,
 including that row) is carried to any later target week by merge_asof on strictly earlier weeks, so a game never sees
 itself. On stat rows it must equal the builder's own inputs (checked below, every input). Writes xframe.pkl."""
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
 import sys, numpy as np, pandas as pd, warnings
-sys.path.insert(0, '/home/claude/lab'); warnings.filterwarnings('ignore')
+sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]; warnings.filterwarnings('ignore')
 from plib import frame, POS
-RAW = '/home/claude/raw'
+RAW = RAW_
 d = frame(); D = d['df']; D = D.loc[:, ~D.columns.duplicated()].copy()
 D = D.sort_values(['player_id', 'season', 'week']).reset_index(drop=True)
 F = d['F']; FC = d['F_COMP']
@@ -90,4 +92,4 @@ for c in F + FC + d['F_TIER']:
     x, y = Z[c].astype(float), Z[c + '__b'].astype(float); diff = (x - y).abs(); mis = ((diff > 1e-6) | (x.isna() != y.isna())); bad[c] = int(mis.sum())
 print('parity on', len(Z), 'stat rows; inputs that differ anywhere:', {k: v for k, v in bad.items() if v})
 print('rows', len(X), 'stat', int(X.has_stat.sum()), 'snap-only', int((X.has_stat == 0).sum())); print(X[X.onfield].groupby(['season', 'position']).size().unstack())
-X.to_pickle('/home/claude/lab/xframe.pkl')
+X.to_pickle((LAB+'/xframe.pkl'))

@@ -1,8 +1,10 @@
 """Weekly consensus ranks -> (season, week, player_id). Friday scrape; teams that had already played are left out; the page's PPR lists."""
-import sys; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 import pandas as pd, numpy as np
 from datetime import timedelta
-RAW='/home/claude/raw'
+RAW=RAW_
 TF={"JAC":"JAX","LAR":"LA","OAK":"LV","LVR":"LV","SD":"LAC","STL":"LA","WSH":"WAS"}
 def load():
     F=pd.read_parquet(f'{RAW}/fpecr.parquet',columns=['fp_page','page_type','player','id','pos','team','ecr','sd','best','worst','ecr_type','scrape_date'])
@@ -23,4 +25,4 @@ def load():
     F['prank']=F.groupby(['season','week','pos']).ecr.rank(method='first'); F['src']=F.page_type
     return F
 if __name__=='__main__':
-    F=load(); print(len(F),'rows; matched',round(F.player_id.notna().mean(),3)); print(F.groupby('season').agg(weeks=('week','nunique'),rows=('id','size'),matched=('player_id',lambda s:round(s.notna().mean(),3)))); print(F[F.player_id.isna()&(F.prank<=30)].groupby('player').size().sort_values(ascending=False).head(12)); print(F.groupby(['season']).week.unique().to_string()); F.to_pickle('/home/claude/lab/ecr.pkl')
+    F=load(); print(len(F),'rows; matched',round(F.player_id.notna().mean(),3)); print(F.groupby('season').agg(weeks=('week','nunique'),rows=('id','size'),matched=('player_id',lambda s:round(s.notna().mean(),3)))); print(F[F.player_id.isna()&(F.prank<=30)].groupby('player').size().sort_values(ascending=False).head(12)); print(F.groupby(['season']).week.unique().to_string()); F.to_pickle((LAB+'/ecr.pkl'))

@@ -1,8 +1,10 @@
-import sys; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from plib import *
 LINE=['s_rec_tgt','s_rec','s_rec_yd','s_rec_td','s_rush_att','s_rush_yd','s_rush_td','s_pass_att','s_pass_yd','s_pass_td','s_int_']
 def load():
-    O=pd.read_pickle('/home/claude/lab/stack.pkl'); G=O[(O.season>=2018)&O.sl.notna()&O.onfield].copy()
+    O=pd.read_pickle((LAB+'/stack.pkl')); G=O[(O.season>=2018)&O.sl.notna()&O.onfield].copy()
     for c in LINE: G[c]=G[c].fillna(0.0) if c!='s_rec_tgt' else G[c]
     G['ours0']=G.ours; G['has_ours']=G.inpool.astype(float)
     G['w']=G.position.map(BLEND); G['oursf']=np.where(G.inpool,G.ours,G.sl); G['inc']=G.sl+G.w*(G.oursf-G.sl)

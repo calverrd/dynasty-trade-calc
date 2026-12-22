@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Stack lab confirmation (PLAN.md freeze). Walk-forward: each season's curve, correction and "ours" fit on earlier seasons only.
 2022-2025 first; 2026 Weeks 1-15 only with --veto (run after the 2022-2025 verdict is written down)."""
-import sys; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from mixlib import *
 VETO='--veto' in sys.argv; SEAS=[2026] if VETO else [2022,2023,2024,2025]; NB=3000; rng=np.random.default_rng(22); K=2; WE=0.35
-d=frame(); F=inputs(d); G=pd.read_pickle('/home/claude/lab/g3.pkl')
+d=frame(); F=inputs(d); G=pd.read_pickle((LAB+'/g3.pkl'))
 FE=['sl','oursf','gap','has_ours']+LINE+F+['ep','epgap','ecr_sd']
 def fr(tr,te,f,a):
     o=pd.Series(0.0,index=te.index)
@@ -18,7 +20,7 @@ for S in SEAS:
     tr,te=G[G.season<S].copy(),G[G.season==S].copy(); tc=tr[tr.season>=2020]; tr['ep']=curve(tc,tr); te['ep']=curve(tc,te)
     for x in (tr,te): x['E']=(x.inc+WE*(x.ep-x.inc)).fillna(x.inc); x['base']=x.E; x['epgap']=x.ep-x.sl
     te['E+']=te.E+(fr(tr,te,FE,3000.)+fh(tr,te,FE))/2; te['W']=mix(tr,te,['sl','oursf'])[0]; R.append(te)
-R=pd.concat(R).reset_index(drop=True); R.to_pickle('/home/claude/lab/confirm%s.pkl'%('_2026' if VETO else ''))
+R=pd.concat(R).reset_index(drop=True); R.to_pickle((LAB+'/confirm%s.pkl')%('_2026' if VETO else ''))
 def boot(dv,grp):
     s=pd.DataFrame({'g':grp.values,'d':dv.values}).groupby('g').d.agg(['sum','count']); a,b=s['sum'].values,s['count'].values; ix=rng.integers(0,len(a),(NB,len(a))); return a[ix].sum(1)/b[ix].sum(1)
 def rng_(dv,G,al):

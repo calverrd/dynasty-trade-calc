@@ -89,3 +89,27 @@ Both forms pass conditions 1-5, better in 4 of 4 seasons. E -0.118 [-0.191, -0.0
 -0.158 [-0.216, -0.100], so it earns its complexity. Written down before 2026 is looked at.
 Development after this result, on 2018-2021 only (dev5.py): our half trained on zero-stat games -0.013, his record against Sleeper +0.016,
 the position's running miss -0.031, all three -0.034. Too small to spend another look on; E+ stays as frozen.
+
+## 2026 veto (Weeks 1-15, opened once, Dec 22; out/veto_2026_w1_15.txt)
+4,987 player-games, 90% with a consensus rank. E -0.135 [-0.300, +0.030]; **E+ -0.322 [-0.510, -0.115]**, better at every position; against Sleeper -0.558
+[-0.853, -0.248]; start/sit 58.1% against 57.5%. Condition 6 holds. **E+ passes.** Weeks 16-18 weren't touched.
+
+## What ships, and what was looked at after the verdicts
+- **The consensus is off** (build_proj.CONSENSUS_ON). The owner set that feed as comparison only on Dec 18, so E+ runs with every rank missing until he says otherwise.
+- **That state is a third look (k = 3), taken after the confirmation** (nocons.py, ss_nocons.py): the same frozen model, ranks blank. 2022-2025: -0.136
+  [-0.194, -0.076], 4 of 4; 2026: -0.162 [-0.320, -0.012]. Against Sleeper: -0.499 [-0.628, -0.376] and -0.398 [-0.637, -0.158]. Start/sit against Sleeper
+  57.3% to 56.5% over 2022-2026 (+0.81 points [+0.32, +1.31], 4 of 5 seasons). A model trained without ranks at all does the same (-0.125), so one model file
+  serves both.
+- **6-point leagues** (qb6.py): the mix's points scaled by Sleeper's 6-point number over its 4-point one. NUMBERS N164.
+- **Retractable roofs** (roof.py): a builder bug found on the way, fixed for the live build. These scores used the roof as posted after the game, for the old number and
+  the new one alike.
+- **Ranges** (ranges_check.py): centred on the new number they cover as before at QB, RB and WR; TE's high side goes from 23.3% above P80 to 24.5% (target 20%).
+
+## Where I'd look hardest for my own error, after the fact
+- **Step 1's weights aren't blind.** 0.6 / 0.25 / 0.3 / 0.45 were fit on 2025, and QB's 0.6 was picked with 2026 Weeks 1-12 in view. E+ against step 1 is fair (both carry
+  them). E+ against Sleeper alone is a little flattered.
+- **Fringe players carry some of the gain.** Our half runs high on them, and the correction takes that back: by Sleeper band, 0-3 points, the shown number's bias goes from
+  +0.20 to +0.15 with the ranks. A start/sit reader never sees those players; the start/sit line is the one that matters to him, and it is the smaller gain.
+- **RB:** no gain on Sleeper in start/sit order (-0.1 points), in any version.
+- **The trees are read by our own numpy code** (mix.py), not scikit-learn: checked on 4,987 rows (largest gap 4e-7) and on 70 fixture rows in tests/proj/test_mix.py, six of them
+  exactly on a cut point.

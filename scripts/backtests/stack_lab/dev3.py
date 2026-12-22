@@ -1,6 +1,9 @@
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys as _sys; _sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from slib import *
 from mixlib import *
-G=pd.read_pickle('/home/claude/lab/g3.pkl'); D=G[G.season.isin([2020,2021])].copy().reset_index(drop=True); R=[]
+G=pd.read_pickle((LAB+'/g3.pkl')); D=G[G.season.isin([2020,2021])].copy().reset_index(drop=True); R=[]
 for S in (2020,2021):
     tr,te=D[D.season!=S].copy(),D[D.season==S].copy(); te['ep']=curve(tr,te); R.append(te)
 R=pd.concat(R); H=R[R.ep.notna()].copy()

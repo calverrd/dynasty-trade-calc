@@ -2,9 +2,11 @@
 """tests/proj/fixtures/mix_parity.json: 70 player-games of 2026 (no names; the last 6 sit exactly on a cut point of a tree) with the correction scikit-learn's own fitted objects give, with the consensus
 ranks in and with every rank missing, so the test compares scripts/proj/mix.py with the model that was scored, not with itself.
 usage: python3 make_fixture.py REPO"""
-import sys, json, os; sys.path.insert(0,'/home/claude/lab')
+import os as _os  # paths: LAB_DIR = this lab's working files, RAW_DIR = the downloads (stack_lab/README.md)
+_HERE=_os.path.dirname(_os.path.abspath(__file__)); LAB=_os.environ.get('LAB_DIR',_os.path.expanduser('~/dec22_lab')); RAW_=_os.environ.get('RAW_DIR',_os.path.expanduser('~/dec22_raw')); REPO_=_os.path.dirname(_os.path.dirname(_os.path.dirname(_HERE)))
+import sys, json, os; sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]
 from mixlib import *
-REPO=sys.argv[1]; WE=0.35; d=frame(); F=inputs(d); G=pd.read_pickle('/home/claude/lab/g3.pkl'); FE=['sl','oursf','gap','has_ours']+LINE+F+['ep','epgap','ecr_sd']; FH=FE+['isQB','isRB','isWR']
+REPO=sys.argv[1]; WE=0.35; d=frame(); F=inputs(d); G=pd.read_pickle((LAB+'/g3.pkl')); FE=['sl','oursf','gap','has_ours']+LINE+F+['ep','epgap','ecr_sd']; FH=FE+['isQB','isRB','isWR']
 tr,te=G[G.season<=2025].copy(),G[G.season==2026].copy(); tc=tr[tr.season>=2020]
 for x in (tr,te): x['ep']=curve(tc,x); x['E']=(x.inc+WE*(x.ep-x.inc)).fillna(x.inc); x['epgap']=x.ep-x.sl; x['base']=x.E
 h=HistGradientBoostingRegressor(max_depth=3,learning_rate=.03,max_iter=150,min_samples_leaf=200,l2_regularization=50.,random_state=42).fit(tr[FH],tr.ppr-tr.base); R={}
