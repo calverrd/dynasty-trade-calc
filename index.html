@@ -1810,9 +1810,10 @@
       const t = nextYearText(x);
       return ` · <span title="${x.kind === 'qb' ? `QB formula (6-point passing TDs): this season's PPG, last season's and age, fit on ${x.M.n} QB seasons of ${x.M.mark || 16}+ PPG, ${x.M.seasons}` : x.kind === 'wr' ? `WR formula: this season's PPG, last season's and age, fit on ${x.M.n} WR seasons of 12+ PPG, ${x.M.seasons}` : 'Share of similar players (position, age, PPG) who posted 12+ PPG again the next season, 2015-2024'}">Next-year odds: <strong>${t.odds}</strong> ${t.tgt} (${t.paren})</span>`;
     }
+    function ageMiss() { AGE_ERR = true; try { renderTimeline(); } catch (e) { /* not on screen */ } }
     fetch(`./data/age-curves.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d && d.sell && d.ageCurves) { SELL = d.sell.table; AGE_R = d.ageCurves.table; NEXTY = d.nextYear || null; try { all(); } catch (e) { /* app not ready yet */ } }
-    }).catch(() => {});
+      if (d && d.sell && d.ageCurves) { SELL = d.sell.table; AGE_R = d.ageCurves.table; NEXTY = d.nextYear || null; try { all(); } catch (e) { /* app not ready yet */ } } else ageMiss();
+    }).catch(ageMiss);
     fetch(`./ppg.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (d && d.players) { PPG = aliasIndex(d.players); PPG_SEASON = d.season || null; try { all(); } catch (e) { /* app not ready yet; next render picks it up */ } }
     }).catch(() => {});
@@ -3293,7 +3294,9 @@
       return rows;
     }
 
+    let SYNC_FAILED = false;   // the last sync ended in an error
     async function syncLiveSleeperAndFC(isAuto = false) {
+      SYNC_FAILED = false;
       const pill = document.getElementById('syncPill');
       const status = document.getElementById('syncStatus');
       if (pill) {
@@ -3734,6 +3737,7 @@
           pill.textContent = 'Offline Snapshot';
           pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25';
         }
+        SYNC_FAILED = true; try { if (st.tab === 'league') renderLeague(); } catch (e) { /* not on screen */ }
         if (status) status.textContent = `Sync failed: ${err.message}`;
         if (!isAuto) toast(`Sync error: ${err.message}`);
       }
@@ -6747,7 +6751,7 @@
       if (LS_CACHE.key === ck) return LS_CACHE.v;
       let G = 0;
       d.weeks.forEach((wk, i) => { if ((wk || []).some(m => Number(m.points) > 0)) G = i + 1; });
-      const stw = d.state && String(d.state.season) === String(activeLeague.season) && d.state.season_type === 'regular' ? Number(d.state.week) : null;
+      const stw = d.state && !d.state.guess && String(d.state.season) === String(activeLeague.season) && d.state.season_type === 'regular' ? Number(d.state.week) : null;
       if (stw && G >= stw) G = stw - 1;
       G = Math.min(G, d.regEnd);
       const by = {};
@@ -8033,8 +8037,10 @@
       if (m && !m.loading) {
         muLbl = m.over ? 'Season' : `Wk ${m.w}${m.isPo ? ' · playoffs' : ''}`;
         const res = m.opp && m.status !== 'upcoming' ? `${m.status === 'final' ? (m.a > m.b ? 'W ' : m.a < m.b ? 'L ' : 'T ') : 'Live '}${f1(m.a)}–${f1(m.b)}` : '';
-        if (m.over) { muVal = 'Season over'; muNote = res ? `Wk ${m.w}: ${res}` : ''; }
-        else if (m.opp) { muVal = `vs ${esc(T[m.opp] ? T[m.opp].n : '')}`; muNote = res || (m.pa != null ? `${pc(m.pa)} to win` : ''); }
+        if (m.notYet && !m.opp) { muLbl = 'Season'; muVal = 'Not started'; }
+        else if (m.over) { muVal = 'Season over'; muNote = res ? `Wk ${m.w}: ${res}` : ''; }
+        else if (m.opp) { muVal = `vs ${esc(T[m.opp] ? T[m.opp].n : '')}`; muNote = [res, m.pa != null && (!res || m.live) ? `${pc(m.pa)} to win` : ''].filter(Boolean).join(' · '); }
+        else if (m.idle) { muVal = / bye$/.test(m.idle) ? 'Bye' : 'No game'; muNote = m.idle; }
         else { muVal = m.bye ? 'Bye' : 'No game'; }
       }
       const best = c.allRows.filter(r => r.o !== ME && c.fit[r.o]).sort((a, b) => c.fit[b.o].score - c.fit[a.o].score)[0];
@@ -8067,7 +8073,10 @@
       const empty = make('lgEmpty', 'div', 'bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-6 text-center space-y-1.5', el => {
         el.innerHTML = `<div class="text-sm font-extrabold">No league synced yet</div><p class="text-xs ${MUTED}">Add your Sleeper league from the top bar (+ League) to see your matchups, playoff odds, value rankings, trade fits and pick ownership.</p>`;
         tabs.after(el); });
-      if (!owners.length) { snap.classList.add('hidden'); tabs.classList.add('hidden'); empty.classList.remove('hidden'); v.dataset.lgsub = 'none'; return; }
+      if (!owners.length) { snap.classList.add('hidden'); tabs.classList.add('hidden'); empty.classList.remove('hidden'); v.dataset.lgsub = 'none';
+        // (Dec 21) a saved league Sleeper didn't answer for isn't "no league": it told the owner to add it again
+        if (SYNC_FAILED && activeLeague.id) empty.innerHTML = `<div class="text-sm font-extrabold">Sleeper isn't answering right now</div><p class="text-xs ${MUTED}">${esc(activeLeague.name || 'Your league')} is still saved here. Try Sync in the top bar in a minute.</p>`;
+        return; }
       empty.classList.add('hidden'); tabs.classList.remove('hidden');
       lgApply(lgSub());
       lgSnap();
@@ -8204,7 +8213,7 @@
       SCHED = { season, data: Array.isArray(data) ? data : null, loading: false };
       if (st.tab === 'scout') renderScoutTab();
       if (st.tab === 'stats' && STV.sub === 'stream') renderStats();
-      if (st.tab === 'stats' && STV.sub === 'proj' && PROJ.pos === 'DST') { try { renderProj(); } catch (e) { /* not ready */ } }   // (Dec 18) Projections → D/ST waits on the schedule
+      if (st.tab === 'stats' && STV.sub === 'proj') { try { renderProj(); } catch (e) { /* not ready */ } }   // (Dec 18) Projections → D/ST waits on the schedule
       muRedrawX();
     }
     const sidOf = p => String((p && (p.sid || p.sleeperId)) || '');   // KTC rows carry sid, FantasyCalc rows sleeperId
@@ -8214,11 +8223,25 @@
       const d = SCHED.data;
       if (!d || !d.length) return null;
       const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-      const wk = d.filter(g => String(g.date) > iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
+      let wk = d.filter(g => String(g.date) > iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
+      // (Dec 21, Gemini) the last day of the last week that counts: a game still to kick off today keeps that week up (it moved
+      // to Week 18, or to no week, on the morning of a championship's last game, and Scout said "Season over")
+      const end = owners.length ? leagueChampWeek().end : 18;
+      if (wk > end && d.some(g => Number(g.week) === end && String(g.date) >= iso && (g.status || 'pre_game') === 'pre_game')) wk = end;
       if (wk === 99) return null;
       const playing = new Set(d.filter(g => Number(g.week) === wk).flatMap(g => [teamKey(g.home), teamKey(g.away)]));
       const all = new Set(d.flatMap(g => [teamKey(g.home), teamKey(g.away)]));
-      return { week: wk, bye: new Set([...all].filter(x => !playing.has(x))) };
+      // (Dec 21 season-moments check) teams whose game that week has already kicked off: from Thursday night to Monday, their
+      // players can't be this week's fill-ins
+      const begun = new Set(d.filter(g => Number(g.week) === wk && (String(g.date) < iso || /^(in_game|complete)$/.test(g.status))).flatMap(g => [teamKey(g.home), teamKey(g.away)]));
+      return { week: wk, bye: new Set([...all].filter(x => !playing.has(x))), begun };
+    }
+    // (Dec 21 season-moments check) no more weeks that count for the synced league: the NFL's regular season is over, or its
+    // playoffs ended before the coming week (Week 18 in most leagues). Weekly pickups and fill-ins stop there.
+    function pickupsOver() {
+      if (!SCHED.data || !SCHED.data.length || SCHED.season !== scoutSeason()) return false;
+      const w = (waiverWeekInfo() || {}).week;
+      return w == null || (owners.length > 0 && w > leagueChampWeek().end);
     }
     // the NFL week being played now: the first week with a game today or later (Monday night counts); 19 once every
     // regular-season game is past. Waivers use waiverWeekInfo (strictly after today) instead.
@@ -8384,11 +8407,12 @@
         if (U && !u && (Number(STATS.files[scoutSeason()]?.weeks) || 0) >= 4) return;
         if (u && missedTeamGames(p, u) >= 2) return;
         const inH = solveLineup(healthy.concat([p.id]), val).filled.find(f => f.id === p.id);
-        const bye = !!(wk && wk.bye.has(teamKey(p.team))), off = offWk(p.id);
+        const bye = !!(wk && wk.bye.has(teamKey(p.team))), begun = !!(wk && wk.begun.has(teamKey(p.team))), off = begun || offWk(p.id);
         const inW = off ? null : solveLineup(thisWk.concat([p.id]), val).filled.find(f => f.id === p.id);
         if (inW && inH) out.set(p.id, { label: `Starts for you (${sl(inW.slot)})`, c: 'emerald', starts: true });
         else if (inW) out.set(p.id, { label: `Wk ${wk ? wk.week : ''} fill-in (${sl(inW.slot)})`.replace('Wk  ', ''), c: 'sky', fill: true });
         else if (inH && bye) out.set(p.id, { label: 'On bye · starts next wk', c: 'sky' });
+        else if (inH && begun && !offWk(p.id)) out.set(p.id, { label: `Wk ${wk.week} game started · starts next wk`, c: 'sky' });
         else if (inH && off) out.set(p.id, { label: 'Starts once healthy', c: 'sky' });
       });
       return out;
@@ -8446,20 +8470,20 @@
       if (!el || !NLON()) return;
       if (!owners.length || !T[ME]) { el.classList.add('hidden'); el.innerHTML = ''; return; }
       el.classList.remove('hidden');
-      const a = teamArchetype(ME), wk = (waiverWeekInfo() || {}).week, cuffs = scCuffs(), S = SC_NL;
+      const a = teamArchetype(ME), wk = (waiverWeekInfo() || {}).week, cuffs = scCuffs(), S = SC_NL, over = pickupsOver();
       const aCls = { contender: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', retool: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', rebuild: 'bg-blue-500/15 text-blue-700 dark:text-blue-300' }[a.archetype] || 'bg-slate-500/15 text-slate-700 dark:text-slate-300';
       const tile = (attr, lbl, val, note, cls = '') => `<button type="button" ${attr} class="min-w-0 text-left min-h-[44px] px-2.5 py-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] hover:border-blue-500/50 cursor-pointer">
           <div class="text-[10px] uppercase font-bold tracking-wider ${MUTED} truncate">${lbl}</div><div class="font-extrabold tabular-nums truncate ${cls}">${val}</div>${note ? `<div class="text-[10px] ${MUTED} truncate">${note}</div>` : ''}</button>`;
       const sells = S.age + S.cold;
       el.innerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap">
-          <div class="flex items-center gap-1.5 min-w-0"><strong class="text-sm truncate">For ${esc(T[ME].n)} this week</strong><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${aCls}">${esc(a.label)}</span></div>
-          ${wk ? `<span class="text-[11px] ${MUTED} tabular-nums">Week ${wk}</span>` : ''}
+          <div class="flex items-center gap-1.5 min-w-0"><strong class="text-sm truncate">For ${esc(T[ME].n)}${over ? '' : ' this week'}</strong><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${aCls}">${esc(a.label)}</span></div>
+          ${over ? `<span class="text-[11px] ${MUTED}">Season over</span>` : wk ? `<span class="text-[11px] ${MUTED} tabular-nums">Week ${wk}</span>` : ''}
         </div>
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-          ${tile('data-scjump="inj"', 'Injured starters', S.inj == null ? 'Checking…' : S.inj ? `${S.inj} out · fill-ins` : 'All healthy', S.inj ? 'tap for who fills in' : '', S.inj ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400')}
-          ${tile('data-scsub="signals"', 'Buy · role risers', S.rpt ? `${S.buy} target${S.buy === 1 ? '' : 's'}` : 'Loading…', S.rpt ? (S.wait ? `+${S.wait} to hold or wait on` : 'on other rosters or free') : '', 'text-emerald-600 dark:text-emerald-400')}
-          ${tile('data-scsub="signals"', 'Sell / hold · yours', S.rpt ? `${sells} sell${sells === 1 ? '' : 's'} · ${S.hot} hold` : 'Loading…', S.rpt ? `${S.age} age · ${S.cold} running cold` : '')}
-          ${tile('data-scsub="depth" data-sccuff="1"', 'Open handcuffs', cuffs == null ? 'Loading…' : `${cuffs} 🧲 RB2${cuffs === 1 ? '' : 's'}`, 'free, RB1 hurt or 26.5+', 'text-blue-700 dark:text-blue-300')}
+          ${over ? tile('data-scsub="waivers"', 'Injured starters', 'Season over', 'no more lineups to fill') : tile('data-scjump="inj"', 'Injured starters', S.inj == null ? 'Checking…' : S.inj ? `${S.inj} out · fill-ins` : 'All healthy', S.inj ? 'tap for who fills in' : '', S.inj ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400')}
+          ${tile('data-scsub="signals"', 'Buy · role risers', S.rpt ? `${S.buy} target${S.buy === 1 ? '' : 's'}` : SCOUT_RPT_ERR ? 'Not available' : 'Loading…', S.rpt ? (S.wait ? `+${S.wait} to hold or wait on` : 'on other rosters or free') : '', 'text-emerald-600 dark:text-emerald-400')}
+          ${tile('data-scsub="signals"', 'Sell / hold · yours', S.rpt ? `${sells} sell${sells === 1 ? '' : 's'} · ${S.hot} hold` : SCOUT_RPT_ERR ? 'Not available' : 'Loading…', S.rpt ? `${S.age} age · ${S.cold} running cold` : '')}
+          ${tile('data-scsub="depth" data-sccuff="1"', 'Open handcuffs', cuffs == null ? (DC.err ? 'Not available' : 'Loading…') : `${cuffs} 🧲 RB2${cuffs === 1 ? '' : 's'}`, 'free, RB1 hurt or 26.5+', 'text-blue-700 dark:text-blue-300')}
         </div>`;
     }
     function scMovBar() {
@@ -8875,7 +8899,7 @@
     // (running hot) and Young players (Year 2-3 odds, information only). The rookie tags (WR BUY, Y2 JUMPED, BREAKOUT, CHEAP /
     // PRICEY) were retired: none beat the odds the site already shows or similar-priced classmates on value (Scout tests 1-5).
     // Report lists and their grading come from the newest edition (data/reports/), its column from <edition>.article.json.
-    let SCOUT_RPT = null, SCOUT_RPT_TRIED = false;
+    let SCOUT_RPT = null, SCOUT_RPT_TRIED = false, SCOUT_RPT_ERR = false;
     // (Dec 8, patch 61) a riser's newest game from the Weekly Report (build_report.py newest_game): his snap share or that game's
     // role score 15+ under his other recent games ("fell off": values beat similar players by only 4% over six weeks, against 26%,
     // graded.late), or a teammate at his position back in it (a points caution, 35 risers). Plain text; callers escape it.
@@ -8888,17 +8912,19 @@
     }
     function scoutReportLoad() {
       if (SCOUT_RPT_TRIED) return; SCOUT_RPT_TRIED = true;
+      const miss = () => { SCOUT_RPT_ERR = true; try { renderBuySell(); if (NLON()) scStrip(); } catch (err) { /* not on screen */ } };   // (Dec 21) it said "Loading…" for good
       fetch(`./data/reports/index.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(async idx => {
-        const e = idx && idx.editions && idx.editions[0]; if (!e) return;
+        const e = idx && idx.editions && idx.editions[0]; if (!e) { miss(); return; }
         const ed = await fetch(`./data/reports/${e.file}?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
         const art = e.article ? await fetch(`./data/reports/${e.file.replace('.json', '.article.json')}?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null) : null;
         // (Dec 11, Fable R29-03) season ranges read "2020–2025" (en dash), as everywhere else on the site
         const dash = o => { if (o && typeof o.seasons === 'string') o.seasons = o.seasons.replace(/(\d{4})-(\d{4})/g, '$1–$2'); };
         if (ed && ed.graded) { dash(ed.graded); dash(ed.graded.value); }
+        if (!ed) miss();
         if (ed) { SCOUT_RPT = { ed, art, file: e.file }; try { renderBuySell(); } catch (err) { console.error(err); }
           // (Dec 8) a New look card opened before the report loaded: redraw its Overview so the Scout signals show
           try { const d = document.getElementById('pmn'); if (st.pm && st.pm.nlTab === 'overview' && d && !d.classList.contains('hidden')) renderPmNl(); } catch (err) { console.error(err); } }
-      }).catch(() => {});
+      }).catch(miss);
     }
     // the 2025 flags re-checked against 2026 so far (Scout test 5, Dec 8, through Week 13): the age table looked too pessimistic
     const SELL_CHECK = { thru: 13, n: 12, hit: 8, exp: 3.7 };
@@ -8967,7 +8993,7 @@
           </div>`;
       };
       const rptWk = R ? `Weekly Report, Week ${R.recap}` : 'Weekly Report';
-      const notYet = R ? '' : 'Loading the Weekly Report…';
+      const notYet = R ? '' : SCOUT_RPT_ERR ? 'The Weekly Report didn\'t load. Try reloading the page.' : 'Loading the Weekly Report…';
       // (Dec 9 Scout audit S-02) a riser's tag: the Weekly Report column's own call when it makes one (HOLD = a borrowed
       // role, WATCH = a small role or, when his newest game fell off, WAIT A GAME), else this card's rule
       // (Dec 21) today's status, not Tuesday's: a riser now on IR (or PUP / NFI / suspended) isn't a buy, as in the report itself
@@ -9067,7 +9093,7 @@
     // PPG / this-season PPG among players with 8+ games both years, times the share who played 8+ games
     // next season. 3-year age windows; forced non-increasing after the peak. Only ranks and changes
     // relative to the league are shown, since every curve sits below 1 (regression to the mean).
-    let AGE_R = null;   // from data/age-curves.json (see SELL above)
+    let AGE_ERR = false, AGE_R = null;   // from data/age-curves.json (see SELL above)
     // age curves: NUMBERS.md N95
     function ageRet(pos, age) {
       const arr = AGE_R && AGE_R[pos];
@@ -9091,7 +9117,7 @@
       if (!el) return;
       if (owners.length < 4) { el.classList.add('hidden'); return; }
       el.classList.remove('hidden');
-      if (!AGE_R) { el.innerHTML = cardHead('Team timeline', 'Loading age curves…'); return; }
+      if (!AGE_R) { el.innerHTML = cardHead('Team timeline', AGE_ERR ? 'The age curves didn\'t load. Try reloading the page.' : 'Loading age curves…'); return; }
       if (!HAS_RDV()) { el.innerHTML = cardHead('Team timeline', 'Needs FantasyCalc redraft (Win Now) values, which didn\'t load. Try Sync.'); return; }
       const rows = timelineRows();
       const avg = y => rows.reduce((a, r) => a + r.s[y], 0) / rows.length;
@@ -9244,14 +9270,16 @@
       if (!STATS.index) { if (!STATS.loading.idx) statsLoad().then(() => { if (STATS.index) statsLoad(STATS.index.current); }); return null; }
       const cur = STATS.index.current, F = STATS.files[cur];
       if (!F) { statsLoad(cur); return null; }
-      if (SCHED.season !== cur) { loadSched(cur); return null; }
+      // (Dec 21 season-moments check) the league's own season: with the stats still on last year's (May to Week 1), this and the
+      // waiver list asked for two seasons' schedules in turn, over and over, and the matchups shown were last year's
+      const sy = scoutSeason(); if (SCHED.season !== sy) { loadSched(sy); return null; }
       if (!SCHED.data || !SCHED.data.length) return null;
       if (!DC.data) dcLoad();
       return { F, sched: SCHED.data };
     }
     function ppData(R) {
       const { F, sched } = R, { sc } = statsScoringNow(), dsc = defScoringNow();
-      const key = `${F.season}|${F.weeks}|${SF.metric}|${sched.length}|${JSON.stringify(sc)}|${JSON.stringify(dsc.sc)}|${P.length}|${VALUES_REV}`;
+      const key = `${F.season}|${F.weeks}|${SF.metric}|${SCHED.season}:${sched.length}|${JSON.stringify(sc)}|${JSON.stringify(dsc.sc)}|${P.length}|${VALUES_REV}`;
       if (PP_CACHE.key === key) return PP_CACHE.d;
       const M = sfModel(F, sc), rank = {};
       let dst = null;
@@ -9306,6 +9334,7 @@
       const el = document.getElementById('scoutInjury');
       if (!el) return;
       if (!owners.length || !T[ME]) { el.classList.add('hidden'); el.innerHTML = ''; return; }
+      if (pickupsOver()) { SC_NL.inj = 0; el.classList.add('hidden'); el.innerHTML = ''; if (NLON()) scStrip(); return; }
       const R = ppReady(), D = R ? ppData(R) : null, wk = (waiverWeekInfo() || {}).week || null;
       // (Dec 21) FantasyCalc takes a hurt player's rest-of-season value to about 0, so he left this lineup and the strip said "All
       // healthy" with a starter out. A player hurt within the last 3 weeks played counts as a starter when his workload makes
@@ -9327,7 +9356,7 @@
       // your own bench first: re-solve the lineup without the hurt starters (and anyone hurt or on bye this week);
       // whoever moves in at that starter's slot is the in-house fill-in
       const wki = waiverWeekInfo(), hitIds = new Set(hit.map(x => x.id)), startIds = new Set(starters.map(f => f.id));
-      const avail = ppActive().filter(id => !hitIds.has(id) && !HURT.test(injNow(P[id])) && !(wki && wki.bye.has(teamKey(P[id].team || ''))));
+      const avail = ppActive().filter(id => !hitIds.has(id) && !HURT.test(injNow(P[id])) && !(wki && (wki.bye.has(teamKey(P[id].team || '')) || wki.begun.has(teamKey(P[id].team || '')))));
       const entrants = solveLineup(avail, ppVal).filled.filter(f => f.id != null && P[f.id] && !startIds.has(f.id)), usedIn = new Set();
       const rows = hit.map(x => {
         const p = x.p, pos = p.pos, tm = teamKey(p.team || ''), out = OUT.test(x.inj);
@@ -9361,7 +9390,7 @@
         // best free agents at his position: last-4 usage, next game's matchup
         let fas = '';
         if (D) {
-          const L = P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === pos && P[i].team && !OWN[i] && D.use.get(i) && !HURT.test(injNow(P[i])) && (!wk || D.opp[`${teamKey(P[i].team)}|${wk}`]))   // skip players on bye this week
+          const L = P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === pos && P[i].team && !OWN[i] && D.use.get(i) && !HURT.test(injNow(P[i])) && (!wk || (D.opp[`${teamKey(P[i].team)}|${wk}`] && !wki.begun.has(teamKey(P[i].team)))))   // skip players on bye this week or already playing
             .sort((a, b) => D.use.get(b).v - D.use.get(a).v).slice(0, 3);
           fas = L.length ? `<div><span class="${MUTED}">Best free agents:</span> ${L.map(i => { const u = D.use.get(i), g = wk ? D.opp[`${teamKey(P[i].team)}|${wk}`] : null; return `${ppName(i)} <span class="text-[10px] ${MUTED}">${u.lab} ${u.f(u.v)}${g ? ` · ${g.home ? '' : '@'}${g.o} ` : wk ? ' · bye' : ''}</span>${g ? ppChip(D.rank[pos] ? D.rank[pos][g.o] : null) : ''}`; }).join('<span class="' + MUTED + '"> · </span>')}</div>` : `<div class="${MUTED}">No free agent ${pos}s with recent usage.</div>`;
         }
@@ -9395,14 +9424,14 @@
       DC.loading = true;
       fetch(`./data/depth-chart.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
         DC.loading = false;
-        if (!d || !d.teams || !d.cols) { DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); return; }
+        if (!d || !d.teams || !d.cols) { DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); try { scStrip(); } catch (e) { /* not on screen */ } setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); return; }
         const ci = Object.fromEntries(d.cols.map((c, i) => [c, i])), teams = {};
         Object.entries(d.teams).forEach(([tm, rows]) => { teams[tm] = rows.map(r => ({ sid: String(r[ci.sid]), n: r[ci.n], slot: r[ci.slot], o: Number(r[ci.o]), inj: r[ci.inj] || '', gid: r[ci.gid] || '' })); });
         DC.data = { updatedAt: d.updatedAt, teams };
         renderDepthCharts();
         if (st.tab === 'scout') { try { renderInjuryAlert(); } catch (e) {} }
         if (st.tab === 'stats' && SF.pos === 'QB') { try { renderStream(); } catch (e) {} }   // Schedule Edge QB starters
-      }).catch(() => { DC.loading = false; DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); });
+      }).catch(() => { DC.loading = false; DC.err = 'missing'; DC.errAt = Date.now(); renderDepthCharts(); try { scStrip(); } catch (e) { /* not on screen */ } setTimeout(() => { if (!DC.data && st.tab === 'scout') renderDepthCharts(); }, 61000); });
     }
     function renderDepthCharts() {
       const el = document.getElementById('stashList');
@@ -9528,7 +9557,9 @@
         for (let w = 1; w <= regEnd; w++) reqs.push(fetch(`https://api.sleeper.app/v1/league/${lg.id}/matchups/${w}`).then(r => (r.ok ? r.json() : [])).catch(() => []));
         const weeks = await Promise.all(reqs);
         const state = await fetch('https://api.sleeper.app/v1/state/nfl').then(r => (r.ok ? r.json() : null)).catch(() => null);
-        PLAYOFF = { key, data: { weeks, regEnd, state }, loading: false };
+        // (Dec 21) no answer on the NFL week: the last week with points stands in (the card fell back to Week 1, "Upcoming")
+        const lastPts = weeks.reduce((g, wk, i) => ((wk || []).some(m => Number(m.points) > 0) ? i + 1 : g), 0);
+        PLAYOFF = { key, data: { weeks, regEnd, state: state || { season: lg.season, season_type: 'regular', week: Math.max(1, lastPts), guess: true } }, loading: false, at: Date.now() };
         renderPlayoffCard();
         try { renderMatchups(); } catch (e) { console.error(e); }
         try { renderCalc(); fillIdeaOdds(); } catch (e) { console.error(e); }
@@ -9565,7 +9596,7 @@
       // (Wins + losses can't be used: leagues with a median game log two results a week.)
       let G = 0;
       d.weeks.forEach((wk, i) => { if ((wk || []).some(m => Number(m.points) > 0)) G = i + 1; });
-      const stw = d.state && String(d.state.season) === String(activeLeague.season) && d.state.season_type === 'regular' ? Number(d.state.week) : null;
+      const stw = d.state && !d.state.guess && String(d.state.season) === String(activeLeague.season) && d.state.season_type === 'regular' ? Number(d.state.week) : null;
       if (stw && G >= stw) G = stw - 1;
       G = Math.min(G, d.regEnd);
       if (asOf) G = asOf.G;
@@ -9779,7 +9810,7 @@
     // Regular-season weeks reuse the matchups the playoff card already loaded; playoff weeks are fetched the first
     // time you step to them. Scores use Sleeper's commissioner override when there is one. Win chances come from the
     // playoff model (each team's expected weekly score and the league's weekly spread), so no extra simulations.
-    let MU = { lid: '', week: null, all: false, open: null, cache: {}, fresh: {}, at: {}, loading: {}, br: {}, names: null, namesLoading: false, sidMap: null, sidP: null, needX: false };
+    let MU = { lid: '', week: null, all: false, open: null, cache: {}, fresh: {}, at: {}, loading: {}, failed: {}, tried: {}, br: {}, ko: null, koLoading: false, names: null, namesLoading: false, sidMap: null, sidP: null, needX: false };
     const muCdf = z => { const t = 1 / (1 + 0.2316419 * Math.abs(z)), d = 0.3989423 * Math.exp(-z * z / 2);
       const q = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z >= 0 ? 1 - q : q; };
     function muNameOf(sid) {
@@ -9810,13 +9841,95 @@
       const k = `${lid}|${w}`;
       if (MU.loading[k]) return;
       MU.loading[k] = true;
-      fetch(`https://api.sleeper.app/v1/league/${lid}/matchups/${w}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : [])).catch(() => [])
-        .then(j => { MU.loading[k] = false; (fresh ? MU.fresh : MU.cache)[k] = Array.isArray(j) ? j : []; MU.at[k] = new Date(); if (activeLeague.id === lid) renderMatchups(); });
+      // (Dec 21 League audit) a refresh that fails keeps the scores already loaded (it replaced them with an empty week)
+      fetch(`https://api.sleeper.app/v1/league/${lid}/matchups/${w}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+        .then(j => { MU.loading[k] = false; MU.tried[k] = Date.now(); const ok = Array.isArray(j); MU.failed[k] = !ok;
+          if (ok || !fresh) { (fresh ? MU.fresh : MU.cache)[k] = ok ? j : []; if (ok) MU.at[k] = new Date(); }
+          if (activeLeague.id === lid) renderMatchups(); });
+    }
+    // (Dec 21 League audit) One NFL team's game in week w, from Sleeper's schedule: 'pre_game', 'in_game', 'complete', or ''
+    // for no game that week; null while the schedule isn't loaded. The lineup check locks players with it (proj.json's team
+    // list is only as new as the last projections build, so on Monday night Sunday's late games still read as unplayed).
+    // The Stats tab and the lines keep SCHED on the stats' season, which is last year's until a new season's first refresh, so the
+    // league's season has its own copy.
+    let LSCH = { season: null, data: null, loading: false, at: 0 };
+    function lgSched(force) {
+      const y = Number(activeLeague.season); if (!y) return null;
+      if ((LSCH.season !== y || force) && !LSCH.loading) {
+        LSCH.loading = true;
+        fetch(`https://api.sleeper.app/schedule/nfl/regular/${y}`).then(r => (r.ok ? r.json() : null)).catch(() => null)
+          .then(j => { LSCH = { season: y, data: Array.isArray(j) ? j : LSCH.season === y ? LSCH.data : null, loading: false, at: Date.now() }; renderMatchups(); });
+      }
+      return LSCH.season === y ? LSCH.data : null;
+    }
+    function muGameOf(w) {
+      const S = lgSched(); if (!S || !S.length) return null;
+      const by = {}; S.forEach(g => { if (Number(g.week) === w) by[teamKey(g.home)] = by[teamKey(g.away)] = String(g.status || 'pre_game'); });
+      return tm => by[teamKey(tm)] || '';
+    }
+    const muWeekDone = w => (gs => gs.length > 0 && gs.every(g => /^(complete|cancell?ed)$/.test(g.status)))((lgSched() || []).filter(g => Number(g.week) === w));
+    // ---- Win chance during games (Dec 21) ----
+    // (points so far + projections still to come, A minus B) / spread, spread² = the league's weekly spread² x (the share of
+    // A's projection still to come + B's). Before kickoff it's the projected-lineups chance unchanged. Tested before it went
+    // on the page (scripts/backtests/league_live, rule filed first): 1,225 finished games of these leagues, 2023-2025, log
+    // loss 0.49 at kickoff, 0.46 after Saturday, 0.30 after Sunday's 1 p.m. games, 0.18 after the 4 p.m. games, 0.14 before Monday
+    // night; every 20-point band within 2 points of what happened. Games in progress count the share of the clock left
+    // (190 minutes from kickoff, NUMBERS.md N190): that part isn't tested.
+    function muKoLoad() {
+      if (MU.ko || MU.koLoading) return;
+      MU.koLoading = true;
+      fetch('./data/streamers.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+        .then(j => { MU.ko = { season: j ? Number(j.season) : 0, week: j ? Number(j.week) : 0, by: (j && j.ko) || {} }; MU.koLoading = false; renderMatchups(); });
+    }
+    function muLeft(tm, w, gameOf, at) {   // share of the team's game still to play
+      const g = gameOf(tm);
+      if (g === 'pre_game') return 1;
+      if (g !== 'in_game') return 0;
+      muKoLoad();
+      const K = MU.ko && MU.ko.week === w && MU.ko.season === Number(activeLeague.season) ? MU.ko.by : {}, k = Object.keys(K).find(t => teamKey(t) === teamKey(tm)), t0 = k ? Date.parse(K[k]) : NaN;
+      return t0 > 0 ? Math.max(0.03, Math.min(1, 1 - (at - t0) / 11400000)) : 0.5;
+    }
+    // this week's projections for a lineup: v = now (ruled out = 0), set = as projected at kickoff; null when they aren't week w's
+    function muProjFor(w) {
+      if (!(PROJ.doc && PROJ.sl && Number(PROJ.wk) === w)) return null;
+      const lg = activeLeague, sc = lg.sc && Object.keys(lg.sc).length ? lg.sc : null, xP = muTeamProjFor(w);
+      return { v: id => projOf(id, sc) || xP(id), set: id => projOf(id, sc, true) || xP(id) };
+    }
+    const muTeamOf = (id, q) => (q && q.team) || (/^[A-Z]{2,3}$/.test(String(id)) ? String(id) : (muNameOf(id) || {}).tm || '');
+    // one side: points so far, projection still to come, and the share of its projection that is
+    function muSide(x, w, pj, gameOf) {
+      const at = Number(MU.at[`${activeLeague.id}|${w}`] || (w <= (PLAYOFF.data ? PLAYOFF.data.regEnd : 0) && PLAYOFF.at) || Date.now());
+      let left = 0, tot = 0;
+      (x.starters || []).forEach(id => {
+        if (!id || id === '0') return;
+        const q = pj.v(id), q0 = pj.set(id); if (!q0) return;
+        const f = muLeft(muTeamOf(id, q0), w, gameOf, at);
+        left += f * (q ? q.v : 0); tot += f === 1 ? (q ? q.v : 0) : q0.v;
+      });
+      const now = ptsOf(x);
+      return { now, left, fin: now + left, share: tot > 0 ? Math.min(1, left / tot) : 0 };
+    }
+    function muLiveP(A, B, sd) { const d = A.fin - B.fin, v = sd * sd * (A.share + B.share); return v > 1e-9 ? muCdf(d / Math.sqrt(v)) : d > 0 ? 1 : d < 0 ? 0 : 0.5; }
+    // The games of a bracket's round that still lead to its first place: the first 2^(rounds left) by game number, placement
+    // games out (checked on the owner's leagues' 10 finished brackets, 2023-2025: right every time). Sleeper gives round-1
+    // losers' next games no place number, so they read "Playoffs R2" here before.
+    function brTitleGames(arr, r) {
+      const R = Math.max(0, ...arr.map(e => Number(e.r) || 0));
+      return arr.filter(e => Number(e.r) === r && (e.p == null || Number(e.p) === 1)).sort((a, b) => a.m - b.m).slice(0, 2 ** (R - r));
+    }
+    // a team with no game in a playoff week: on a bye, knocked out, or never in it (all read "Bye" before)
+    function muIdleOf(br, rid, r, losersName) {
+      if (!br || !br.w.length) return 'Not playing';
+      const later = arr => arr.some(e => Number(e.r) > r && (e.t1 === rid || e.t2 === rid)), lost = arr => arr.some(e => e.l === rid);
+      if (later(br.w) && !lost(br.w)) return 'Playoff bye';
+      if (br.w.some(e => e.t1 === rid || e.t2 === rid)) return 'Knocked out';
+      if (later(br.l) && !lost(br.l)) return `${losersName} bye`;
+      return 'Missed the playoffs';
     }
     // ---- Lineup check (Matchups): best projected lineup for your team vs the one set in Sleeper ----
     // Greedy fill in order of how restrictive a slot is (QB, RB, WR, TE, then W/R, W/T, FLEX, SUPER_FLEX), which is
-    // optimal for these nested slot types. K / DEF stay as set (no projections). Players whose team already played or
-    // kicked off this week (not in proj.json's teams list) stay where they are.
+    // optimal for these nested slot types (W/R beside W/T isn't nested: both orders are tried). K / DEF stay as set (no projections). Players whose team already played or
+    // kicked off this week (Sleeper's schedule; proj.json's teams list until it loads) stay where they are.
     const MU_ELIG = { QB: ['QB'], RB: ['RB'], WR: ['WR'], TE: ['TE'], WRRB_FLEX: ['RB', 'WR'], REC_FLEX: ['WR', 'TE'], FLEX: ['RB', 'WR', 'TE'], SUPER_FLEX: ['QB', 'RB', 'WR', 'TE'] };
     const MU_TM = { LAR: 'LA' };   // Sleeper team codes that differ from nflverse's
     const MU_ORDER = ['QB', 'RB', 'WR', 'TE', 'WRRB_FLEX', 'REC_FLEX', 'FLEX', 'SUPER_FLEX'];
@@ -9841,22 +9954,29 @@
       const slots = lg.startSlots && lg.startSlots.length ? lg.startSlots : [];
       const starters = x.starters || [];
       if (!slots.length || !starters.length) return '';
-      const teams = Array.isArray(PROJ.doc.teams) ? new Set(PROJ.doc.teams) : null;
-      const info = id => { const q = id && id !== '0' ? projOf(id, sc) : null; const n = muNameOf(id); return { id, q, v: q ? q.v : 0, pos: q ? q.pos : (n && n.pos) || '', name: n ? n.n : id, locked: !!(teams && q && q.team && !teams.has(MU_TM[q.team] || q.team)) }; };
+      const teams = Array.isArray(PROJ.doc.teams) ? new Set(PROJ.doc.teams) : null, gameOf = muGameOf(Number(PROJ.wk));
+      const started = tm => (gameOf && gameOf(tm) ? gameOf(tm) !== 'pre_game' : !!teams && !teams.has(MU_TM[tm] || tm));
+      const info = id => { const q = id && id !== '0' ? projOf(id, sc) : null; const n = muNameOf(id); return { id, q, v: q ? q.v : 0, pos: q ? q.pos : (n && n.pos) || '', name: n ? n.n : id, locked: (tm => !!tm && started(tm))((q && q.team) || (n && n.tm)) }; };   // his team from Sleeper's player list when he has no projection
       const reserve = new Set([...(x.reserve || []), ...(x.taxi || [])]);
       const pool = (x.players || []).filter(id => !reserve.has(id)).map(info);
       const byId = new Map(pool.map(p => [p.id, p]));
       const cur = starters.map((id, i) => ({ slot: slots[i], p: byId.get(id) || (id && id !== '0' ? info(id) : null) }));
-      const best = cur.map(c => ({ slot: c.slot, p: null }));
-      const used = new Set();
-      // keep K / DEF / unknown slots and locked starters as they are
-      cur.forEach((c, i) => { if (!MU_ELIG[c.slot] || (c.p && c.p.locked)) { best[i].p = c.p; if (c.p) used.add(c.p.id); } });
-      MU_ORDER.forEach(sl => best.forEach((b, i) => {
-        if (b.slot !== sl || b.p) return;
-        const pick = pool.filter(p => !used.has(p.id) && !p.locked && MU_ELIG[sl].includes(p.pos)).sort((a, c) => c.v - a.v)[0];
-        if (pick) { b.p = pick; used.add(pick.id); }
-      }));
       const tot = arr => arr.reduce((t, c) => t + (c.p && MU_ELIG[c.slot] ? c.p.v : 0), 0);
+      const fill = order => {
+        const best = cur.map(c => ({ slot: c.slot, p: null })), used = new Set();
+        // keep K / DEF / unknown slots and locked starters as they are
+        cur.forEach((c, i) => { if (!MU_ELIG[c.slot] || (c.p && c.p.locked)) { best[i].p = c.p; if (c.p) used.add(c.p.id); } });
+        order.forEach(sl => best.forEach(b => {
+          if (b.slot !== sl || b.p) return;
+          const pick = pool.filter(p => !used.has(p.id) && !p.locked && MU_ELIG[sl].includes(p.pos)).sort((a, c) => c.v - a.v)[0];
+          if (pick) { b.p = pick; used.add(pick.id); }
+        }));
+        return best;
+      };
+      // (Dec 21 League audit) W/R and W/T overlap without one holding the other, so a league with both tries each first
+      let best = fill(MU_ORDER);
+      if (slots.includes('WRRB_FLEX') && slots.includes('REC_FLEX')) { const b2 = fill(['QB', 'RB', 'WR', 'TE', 'REC_FLEX', 'WRRB_FLEX', 'FLEX', 'SUPER_FLEX']); if (tot(b2) > tot(best) + 1e-9) best = b2; }
+      const allIn = cur.length > 0 && cur.every(c => !MU_ELIG[c.slot] || (c.p && c.p.locked));
       const curT = tot(cur), bestT = tot(best), gain = bestT - curT;
       const curIds = new Set(cur.filter(c => c.p && MU_ELIG[c.slot]).map(c => c.p.id)), bestIds = new Set(best.filter(c => c.p && MU_ELIG[c.slot]).map(c => c.p.id));
       const ins = best.filter(c => c.p && MU_ELIG[c.slot] && !curIds.has(c.p.id)).map(c => c.p).sort((a, b) => b.v - a.v);
@@ -9888,7 +10008,7 @@
       const closeL = close.sort((p, q) => p.o.gap - q.o.gap).filter(z => !swapped.has(`${z.a.id}|${z.b.id}`)).filter(z => !seenB.has(z.b.id) && seenB.add(z.b.id)).slice(0, 3);
       return `<div class="rounded-lg border ${fix ? 'border-amber-500/50 bg-amber-500/5' : 'border-emerald-500/40 bg-emerald-500/5'} p-2.5 text-xs space-y-1">
         <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-bold">Your lineup check</span><span class="tabular-nums ${MUTED}">Set ${curT.toFixed(1)} · best ${bestT.toFixed(1)}${gain >= 0.1 ? ` <b class="text-amber-700 dark:text-amber-300">(+${gain.toFixed(1)})</b>` : ''}${slots.some(x => x === 'K' || x === 'DEF') ? ' · without K / DEF' : ''}</span></div>
-        ${fix ? `<ul class="list-disc pl-4 space-y-0.5">${lines}${swapL}</ul>` : `<div>Your starters are already the best projected lineup.</div>`}
+        ${fix ? `<ul class="list-disc pl-4 space-y-0.5">${lines}${swapL}</ul>` : `<div>${allIn ? 'Every starter\'s game has kicked off, so your lineup is set.' : 'Your starters are already the best projected lineup.'}</div>`}
         ${closeL.length ? `<div><b>Close call${closeL.length > 1 ? 's' : ''}:</b> ${closeL.map(z => `${esc(z.a.name)}${z.a.q && z.a.q.inj ? ` (${esc(z.a.q.inj)})` : ''} over ${esc(z.b.name)}${z.b.q && z.b.q.inj ? ` (${esc(z.b.q.inj)})` : ''} (+${z.o.gap.toFixed(1)}, ${z.o.pct}%)`).join('; ')}. Either is fine; go with your read.</div>` : ''}
         ${zeros.length ? `<div class="text-rose-700 dark:text-rose-300">Projected 0: ${zeros.map(p => esc(p.name)).join(', ')} (check status; no better option on the bench).</div>` : ''}
         <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set, and the Set / best totals leave K / DEF out (Matchups' totals include them). The % is how often the higher projection has scored more at that gap (131,421 same-position pairs of players, 2022–2025; 430,299 pairs in all): about 53% under 1 point, 57% at 1–2, 62% at 2–3, 67% at 3–5, 75% at 5–8 (shown as 70%+ past about 5 points; 83%+ for a QB against another position past about 9).</div>
@@ -9939,20 +10059,33 @@
       // (Dec 17, swarm Pass 2) clamped to Week 18, the last week Sleeper has: a Week 15 finish with two-week rounds and 3
       // rounds came to 21, so the week picker offered weeks that don't exist
       const lastWk = Math.min(18, regEnd + (rt === 2 ? nR * 2 : rt === 1 ? nR + 1 : nR));
-      const st = d.state || {}, sw = Number(st.week) || 0;
+      const st = d.state || {};
+      // (Dec 21 season-moments check) not started: Sleeper counts preseason weeks too (August's "Week 2" read as the league's Week 2),
+      // and a new league year before its first game read "Season over"
+      const notYet = st.season_type === 'pre' || (!d.weeks.some(wk => (wk || []).some(m => ptsOf(m) > 0)) && (st.season_type === 'off' || Number(lg.season) > Number(st.season)));
+      const sw = notYet ? 1 : Number(st.week) || 0;
       const sameSeason = !st.season || !lg.season || String(st.season) === String(lg.season);
-      const seasonOver = !sameSeason || st.season_type === 'off' || st.season_type === 'post' || sw > lastWk;   // NFL postseason: Sleeper's week restarts at 1
+      const seasonOver = !notYet && (!sameSeason || st.season_type === 'off' || st.season_type === 'post' || sw > lastWk);   // NFL postseason: Sleeper's week restarts at 1
       if (MU.week == null) MU.week = seasonOver ? lastWk : Math.min(Math.max(1, sw), lastWk);
       const w = Math.min(Math.max(1, MU.week), lastWk);
       const k = `${lid}|${w}`;
+      const isPo = w > regEnd;
       let data = MU.fresh[k] || (w <= regEnd ? d.weeks[w - 1] : MU.cache[k]);
       if (!data) { muFetchWeek(lid, w, false); data = null; }
-      const isPo = w > regEnd;
       // round and "Week 1 of 2" for two-week rounds (round length is Sleeper's playoff_round_type)
       const r = !isPo ? 0 : rt === 2 ? Math.floor((w - pws) / 2) + 1 : Math.min(w - pws + 1, nR);
       const wkOf = !isPo ? 0 : rt === 2 ? ((w - pws) % 2) + 1 : rt === 1 && r === nR ? w - (pws + nR - 1) + 1 : 0;
       const posted = !!data && data.some(m => ptsOf(m) > 0);
-      const status = seasonOver || w < sw ? 'final' : w === sw && posted ? 'live' : 'upcoming';
+      if (!seasonOver && w === sw) {
+        muGameOf(w);   // loads Sleeper's schedule once
+        // (Dec 21 League audit) a page left open: this week's scores and game statuses are asked for again when the card
+        // redraws and they're over 10 minutes old (NUMBERS.md N189), so kicked-off players lock without a reload
+        const old = t => t > 0 && Date.now() - t > 600000;
+        if (old(MU.tried[k] || (isPo ? 0 : PLAYOFF.at))) muFetchWeek(lid, w, true);
+        if (old(LSCH.at)) lgSched(true);
+      }
+      // (Dec 21 League audit) final once every NFL game of the week is over (it read "In progress" until Sleeper moved on)
+      const status = seasonOver || w < sw || (w === sw && posted && muWeekDone(w)) ? 'final' : w === sw && posted ? 'live' : 'upcoming';
       const m = playoffModel();
       const sim = !isPo && status !== 'final' && m && w === m.G + 1 ? simulatePlayoffs() : null;   // stakes: next week only
       const keyByRid = {}; owners.forEach(o => { keyByRid[T[o].rid] = o; });
@@ -9968,12 +10101,13 @@
         if (v.length) med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
       }
       const br = isPo ? muBrackets(lid) : null;
+      const losersName = Number(lg.losersType) === 1 && !(LEAGUE_RULES[lid] && LEAGUE_RULES[lid].bracket) ? 'Consolation' : 'Toilet Bowl';   // a league whose own rules run one calls it that
       const brLabel = (a, b) => {
         if (!br) return '';
         const hit = arr => arr.find(e => Number(e.r) === r && ((e.t1 === a && e.t2 === b) || (e.t1 === b && e.t2 === a)));
         const wn = hit(br.w), ls = hit(br.l);
-        if (wn) return wn.p === 1 ? 'Championship' : wn.p === 3 ? '3rd-place game' : wn.p ? `${wn.p}th-place game` : `Playoffs R${r}`;
-        if (ls) return `${Number(lg.losersType) === 1 ? 'Consolation' : 'Toilet Bowl'} R${r}`;
+        if (wn) return wn.p === 1 ? 'Championship' : wn.p === 3 ? '3rd-place game' : wn.p ? `${wn.p}th-place game` : brTitleGames(br.w, r).includes(wn) ? `Playoffs R${r}` : 'Placement game';
+        if (ls) return `${losersName} R${r}`;
         return '';
       };
       // Order: your game first, then by importance. Upcoming / live: (playoff swing A + B) × closeness
@@ -9982,9 +10116,8 @@
       // tag: the only pre-game numbers available are today's, not what the model said that week.
       // projected lineups (this week's projections, before the games are final): totals and win chances
       if (status !== 'final') projLoad();
-      const pjOn = status !== 'final' && PROJ.doc && PROJ.sl && Number(PROJ.wk) === w;
-      const scL = lg.sc && Object.keys(lg.sc).length ? lg.sc : null, xProj = pjOn ? muTeamProjFor(w) : null;
-      const muProj = id => projOf(id, scL) || (xProj ? xProj(id) : null);   // QB / RB / WR / TE, else a kicker or team defense
+      const pjW = status !== 'final' ? muProjFor(w) : null, pjOn = !!pjW, gameOf = status === 'live' ? muGameOf(w) : null;
+      const muProj = id => { const q0 = gameOf && pjW.set(id), g = q0 && gameOf(muTeamOf(id, q0)); return g && g !== 'pre_game' ? q0 : pjW.v(id); };   // QB / RB / WR / TE, else a kicker or team defense; as projected at kickoff once he has played
       const pjTot = x => { if (!pjOn) return null; const ids = (x.starters || []).filter(id => id && id !== '0'); if (!ids.length) return null;
         return ids.reduce((t, id) => { const q = muProj(id); return t + (q ? q.v : 0); }, 0); };
       const swingOf = o => { const c = sim && sim.res[o] && sim.res[o].cond; return c && c.nW >= 20 && c.nL >= 20 ? Math.max(0, 100 * (c.cW / c.nW - c.cL / c.nL)) : 0; };
@@ -9994,12 +10127,14 @@
         if (b && m) { const ia = m.ix[ka], ib = m.ix[kb]; if (ia != null && ib != null) { x.pa = muCdf((m.mu[ia] - m.mu[ib]) / (m.sd * Math.SQRT2)); x.mu = m.mu[ia] + m.mu[ib]; } }
         x.pjA = pjTot(a); x.pjB = b ? pjTot(b) : null;
         if (x.pjA != null && x.pjB != null && status === 'upcoming') { const sd = m ? m.sd : 25; x.pa = muCdf((x.pjA - x.pjB) / (sd * Math.SQRT2)); x.mu = x.pjA + x.pjB; x.pjUsed = true; }
+        // (Dec 21) during games: the score so far plus what's still to come (it showed the season-strength chance from before kickoff)
+        if (status === 'live' && pjOn && gameOf && b) { x.lA = muSide(a, w, pjW, gameOf); x.lB = muSide(b, w, pjW, gameOf); x.pa = muLiveP(x.lA, x.lB, m ? m.sd : 25); x.mu = x.lA.fin + x.lB.fin; x.pjA = x.lA.fin; x.pjB = x.lB.fin; x.live = true; }
         x.close = x.pa == null ? 0 : 1 - Math.abs(x.pa - 0.5) * 2;
         x.sw = b ? swingOf(ka) + swingOf(kb) : 0;
         x.imp = x.sw * x.close;
         x.margin = b ? Math.abs(ptsOf(a) - ptsOf(b)) : 1e9;
         x.lbl = isPo && b ? brLabel(a.roster_id, b.roster_id) : '';
-        x.tier = !isPo ? 0 : /^(Championship|Playoffs)/.test(x.lbl) ? 0 : /place/.test(x.lbl) ? 1 : x.lbl ? 2 : 3;
+        x.tier = !isPo ? 0 : /^(Championship|Playoffs)/.test(x.lbl) ? 0 : /place/i.test(x.lbl) ? 1 : x.lbl ? 2 : 3;
       });
       const rest = games.filter(x => !mineOf(x.g)), mineG = games.filter(x => mineOf(x.g));
       if (status === 'final') rest.sort((a, b) => a.tier - b.tier || a.margin - b.margin);
@@ -10008,7 +10143,7 @@
       // (Dec 8) the New look League snapshot shows my game in the current week
       if (w === (seasonOver ? lastWk : Math.min(Math.max(1, sw), lastWk))) {
         const g0 = mineG[0], b0 = g0 && g0.g[1];
-        MU.mine = !data ? { lid, w, loading: true } : { lid, w, isPo, status, over: seasonOver, bye: bye.some(x => keyByRid[x.roster_id] === ME), opp: b0 ? keyByRid[b0.roster_id] : null, pa: g0 ? g0.pa : null, a: g0 ? ptsOf(g0.g[0]) : 0, b: b0 ? ptsOf(b0) : 0 };
+        MU.mine = !data ? { lid, w, loading: true } : { lid, w, isPo, status, over: seasonOver, notYet, bye: bye.some(x => keyByRid[x.roster_id] === ME), idle: isPo && bye.some(x => keyByRid[x.roster_id] === ME) ? muIdleOf(br, T[ME].rid, r, losersName) : '', opp: b0 ? keyByRid[b0.roster_id] : null, pa: g0 ? g0.pa : null, live: !!(g0 && g0.live), a: g0 ? ptsOf(g0.g[0]) : 0, b: b0 ? ptsOf(b0) : 0 };
       }
       const gotw = status !== 'final' ? games.filter(x => x.sw >= 10).sort((a, b) => b.imp - a.imp)[0] : null;
       const tight = status === 'final' && games.length ? games.filter(x => x.g[1]).sort((a, b) => a.margin - b.margin)[0] : null;   // your game can be the closest too
@@ -10041,15 +10176,15 @@
         const pa = status !== 'final' ? x.pa : null;
         const done = status === 'final' && b && (sa > 0 || sb > 0);
         const winA = done && sa > sb, winB = done && sb > sa;
-        const side = (o, sc, p, win, lose, pj) => {
+        const live = !!x.live, side = (o, sc, p, win, lose, pj) => {
           let tag = '';
           if (med != null && status !== 'upcoming') tag = sc > med ? '<span class="ml-1 text-[9px] font-bold text-emerald-700 dark:text-emerald-400">Beat median</span>' : sc === med ? '<span class="ml-1 text-[9px] font-bold text-amber-700 dark:text-amber-300">Tied median</span>' : '';
           let stake = '';
           if (sim && sim.res[o] && sim.res[o].cond) { const c = sim.res[o].cond; if (c.nW >= 20 && c.nL >= 20) { const sg = Math.round(100 * (c.cW / c.nW - c.cL / c.nL)); if (sg >= 10) stake = `<div class="text-[10px] font-bold text-amber-700 dark:text-amber-300"><span title="From the Playoff odds simulation (season-strength model), not this card's projected win chance">Playoff swing: +${sg} pts (playoff odds if they win ${Math.round(100 * c.cW / c.nW)}% · lose ${Math.round(100 * c.cL / c.nL)}%; season-strength model)</span></div>`; } }
           return `<div class="flex items-center gap-2 ${lose ? 'opacity-60' : ''}"><div class="min-w-0 flex-1"><div class="truncate text-xs ${win ? 'font-extrabold' : 'font-semibold'}">${nm(o)}${tag}</div>${stake}</div>
-            ${pj != null ? `<span class="tabular-nums text-[11px] ${MUTED}" title="Projected points for the current starters (this week's projections)">proj ${pj.toFixed(1)}</span>` : ''}
+            ${pj != null ? `<span class="${live ? 'hidden sm:inline ' : ''}tabular-nums text-[11px] ${MUTED}" title="${status === 'live' ? 'Points so far plus the projections of starters still to play' : 'Projected points for the current starters (this week\'s projections)'}">proj ${pj.toFixed(1)}</span>` : ''}
             ${status === 'upcoming' ? '' : `<span class="tabular-nums text-sm ${win ? 'font-extrabold' : 'font-semibold'}">${f1(sc)}</span>`}
-            ${p != null ? `<span class="w-12 text-right tabular-nums text-[11px] ${status === 'live' ? MUTED : 'font-bold'}" title="${status === 'live' ? 'Pre-game win chance' : 'Win chance'}: expected weekly score ± this league's weekly spread (the playoff model; the spread was corrected and scored on the same 960 games of these leagues, not on unseen ones)">${pct(p)}</span>` : ''}</div>`;
+            ${p != null ? `<span class="w-12 text-right tabular-nums text-[11px] ${status === 'live' && !live ? MUTED : 'font-bold'}" title="${live ? 'Win chance now: the score so far plus the projections still to come, ± this league\'s weekly spread. On 1,225 finished games (2023–2025) the favorite won 75% of the time at kickoff, 86% after Sunday\'s 1 p.m. games and 94% before Monday night' : `${status === 'live' ? 'Pre-game win chance' : 'Win chance'}: expected weekly score ± this league's weekly spread (the playoff model; the spread was corrected and scored on the same 960 games of these leagues, not on unseen ones)`}">${pct(p)}</span>` : ''}</div>`;
         };
         const label = [x.lbl, x === gotw ? '★ Game of the Week' : '', x === tight ? 'Closest finish' : ''].filter(Boolean).join(' · ');
         const margin = done ? (sa === sb ? 'Tie' : `${esc(T[winA ? ka : kb].n)} by ${f1(Math.abs(sa - sb))}`) : '';
@@ -10059,8 +10194,8 @@
             ${label || mineOf(g) ? `<div class="text-[10px] font-bold uppercase tracking-wider ${MUTED}">${[mineOf(g) ? 'Your matchup' : '', esc(label)].filter(Boolean).join(' · ')}</div>` : ''}
             ${side(ka, sa, pa, winA, winB, x.pjA)}
             ${b ? side(kb, sb, pa != null ? 1 - pa : null, winB, winA, x.pjB) : `<div class="text-[11px] ${MUTED}">No opponent listed</div>`}
-            ${x.pjA != null && x.pjB != null ? `<div class="text-[11px] font-semibold">Projected ${x.pjA.toFixed(1)} – ${x.pjB.toFixed(1)} <span class="${MUTED} font-normal">· total ${(x.pjA + x.pjB).toFixed(1)} · ${Math.abs(x.pjA - x.pjB) < 0.05 ? 'even' : `${esc(T[x.pjA > x.pjB ? ka : kb].n)} by ${Math.abs(x.pjA - x.pjB).toFixed(1)}`}</span></div>` : ''}
-            <div class="flex justify-between text-[10px] ${MUTED}"><span>${margin}${status === 'live' ? 'In progress' : ''}${status === 'upcoming' && pa != null ? (x.pjUsed ? 'Win chances (projected lineups)' : 'Win chances (playoff model)') : ''}</span><span>${open ? 'Hide box score ▴' : 'Box score ▾'}</span></div>
+            ${x.pjA != null && x.pjB != null ? `<div class="text-[11px] font-semibold">${live ? 'Projected finish' : 'Projected'} ${x.pjA.toFixed(1)} – ${x.pjB.toFixed(1)} <span class="${MUTED} font-normal">· total ${(x.pjA + x.pjB).toFixed(1)} · ${Math.abs(x.pjA - x.pjB) < 0.05 ? 'even' : `${esc(T[x.pjA > x.pjB ? ka : kb].n)} by ${Math.abs(x.pjA - x.pjB).toFixed(1)}`}</span></div>` : ''}
+            <div class="flex justify-between text-[10px] ${MUTED}"><span>${margin}${status === 'live' ? (live ? 'In progress · win chances count the score' : pa != null ? 'In progress · pre-game win chances' : 'In progress') : ''}${status === 'upcoming' && pa != null ? (x.pjUsed ? 'Win chances (projected lineups)' : 'Win chances (playoff model)') : ''}</span><span>${open ? 'Hide box score ▴' : 'Box score ▾'}</span></div>
           </button>
           ${open ? box(g) : ''}
         </div>`;
@@ -10070,7 +10205,8 @@
       const sub = [isPo ? `Playoffs${r ? ` · Round ${r}` : ''}${wkOf ? ` · Week ${wkOf} of 2` : ''}` : 'Regular season',
         status === 'final' ? 'Final' : status === 'live' ? 'In progress' : 'Upcoming',
         med != null ? `Median ${f1(med)}` : ''].filter(Boolean).join(' · ');
-      const canRefresh = !seasonOver && w >= sw && w <= sw + 0;
+      const byeRows = Object.entries(bye.reduce((o, x) => { const l = isPo ? muIdleOf(br, x.roster_id, r, losersName) : 'On bye / not playing'; (o[l] = o[l] || []).push(x); return o; }, {}));
+      const canRefresh = !seasonOver && w === sw;
       const at = MU.at[k];
       el.innerHTML = `<div class="flex flex-wrap items-start justify-between gap-2">${cardHead('Matchups', sub)}
         <div class="flex items-center gap-1 text-xs">
@@ -10079,14 +10215,15 @@
           <button type="button" data-mu-week="${w + 1}" ${w >= lastWk ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] font-bold disabled:opacity-30" aria-label="Next week">›</button>
           ${canRefresh ? `<button type="button" data-mu-refresh="${w}" class="ml-1 px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] font-semibold" title="Reload this week's scores from Sleeper">↻ Refresh</button>` : ''}
         </div></div>
-        ${canRefresh && at ? `<div class="text-[10px] ${MUTED}">Updated ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</div>` : ''}
+        ${canRefresh && (at || MU.failed[k]) ? `<div class="text-[10px] ${MUTED}">${MU.failed[k] ? 'Sleeper didn\'t answer just now. ' : ''}${at ? `Updated ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : MU.failed[k] ? 'Showing the last scores loaded.' : ''}</div>` : ''}
         ${!data ? `<div class="text-xs ${MUTED}">Loading Week ${w} from Sleeper…</div>` : !games.length && !bye.length ? `<div class="text-xs ${MUTED}">No matchups for Week ${w} yet.</div>` : `
-        ${pjOn ? muLineupCheck((data || []).find(x => keyByRid[x.roster_id] === ME), lg) : ''}
+        ${pjOn ? muLineupCheck((data || []).find(x => keyByRid[x.roster_id] === ME && !(isPo && x.matchup_id == null)), lg) : ''}
         ${!pjOn && status !== 'final' && PROJ.doc && PROJ.sl && Number(PROJ.wk) < w ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] text-amber-800 dark:text-amber-200">Week ${w}'s projections aren't built yet (the newest file is Week ${esc(PROJ.wk)}), so there are no projected scores or lineup check. The projections job runs Thursday, Saturday and Sunday mornings, again on Sundays after the inactive lists post, and with the Tuesday refresh.</div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${shown.map(card).join('')}</div>
         ${phone && games.length > shown.length ? `<button type="button" data-mu-all="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${games.length} games</button>` : phone && MU.all && games.length > 1 ? `<button type="button" data-mu-all="0" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show only my matchup</button>` : ''}
-        ${bye.length ? `<div class="text-[11px] ${MUTED}"><span class="font-bold">On bye / not playing:</span> ${bye.map(x => esc(T[keyByRid[x.roster_id]].n)).join(', ')}</div>` : ''}`}`;
+        ${byeRows.map(([lab, L]) => `<div class="text-[11px] ${MUTED}"><span class="font-bold">${esc(lab)}:</span> ${L.map(x => esc(T[keyByRid[x.roster_id]].n)).join(', ')}</div>`).join('')}`}`;
       if (NLON()) lgSnap();
+      if (m && m.left === 0) { try { renderPlayoffCard(); } catch (e) { console.error(e); } }   // title odds move with this week's scores
     }
     document.addEventListener('click', e => {
       const wk = e.target.closest('[data-mu-week]');
@@ -10096,7 +10233,7 @@
       const al = e.target.closest('[data-mu-all]');
       if (al) { MU.all = al.dataset.muAll === '1'; renderMatchups(); return; }
       const rf = e.target.closest('[data-mu-refresh]');
-      if (rf) { rf.disabled = true; rf.textContent = '↻ …'; muFetchWeek(activeLeague.id, Number(rf.dataset.muRefresh), true); }
+      if (rf) { rf.disabled = true; rf.textContent = '↻ …'; lgSched(true); muFetchWeek(activeLeague.id, Number(rf.dataset.muRefresh), true); }
     });
     let muW = window.innerWidth;
     window.addEventListener('resize', () => { if ((window.innerWidth < 640) !== (muW < 640)) { muW = window.innerWidth; renderMatchups(); } else muW = window.innerWidth; });
@@ -10187,6 +10324,98 @@
         : PO_TREND.pts ? `Replayed with today's rosters and values, not what the card said that week: records and points through each week (Week ${PO_TREND_FROM} on), ${PO_TREND_N} runs per past week, so moves under about 6 points between weeks are simulation noise; the last point is this card's 2,000-run number. Line color: green = higher than at Week ${PO_TREND_FROM}, red = lower, grey = no change. Tap a line to enlarge.` : '';
       return `<div class="flex flex-wrap items-center gap-2 text-[11px]"><button type="button" data-potrend="1" class="min-h-[44px] sm:min-h-0 px-2 py-1 rounded-lg font-bold border border-[#d6dbe3] dark:border-[#2e3540] hover:bg-[#eef0f4] dark:hover:bg-[#232933]">${PO_TREND.on ? 'Hide trend' : '📈 Week-by-week trend'}</button>${st0 ? `<span class="${MUTED}">${st0}</span>` : ''}</div>`;
     }
+    // ---- Title odds during the playoffs (Dec 21; the card said only "The regular season is over") ----
+    // Sleeper's own bracket, results in. Every way it can still go is added up exactly (no simulation): this week's games at
+    // the Matchups card's chance, later rounds at the playoff model's (each team's expected weekly score ± the league's
+    // spread). Sleeper leaves the next round blank until the games are over; the pairing then is Sleeper's stated one, else
+    // best seed against worst in a re-seeded league, else bracket order. Checked on the owner's leagues' 10 finished brackets:
+    // re-seeding matched all 3 of the re-seeded league's seasons; the league with division spots kept bracket order in all
+    // 3 of its seasons, one of them with re-seeding switched on, so quota leagues use bracket order.
+    function bracketOdds(arr, pOf, rankOf, reseed) {
+      const R = Math.max(0, ...arr.map(e => Number(e.r) || 0)), champ = {}, fin = {};
+      if (!R) return null;
+      const games = Array.from({ length: R + 1 }, (_, r) => (r ? brTitleGames(arr, r) : [])), num = v => (v == null ? null : Number(v));
+      let ok = true;
+      const go = (r, byGame, prev, pr) => {
+        if (r > R) { champ[prev[0]] = (champ[prev[0]] || 0) + pr; return; }
+        const gs = games[r];
+        let pairs = gs.map(e => [1, 2].map(i => { const f = e[`t${i}_from`], t = num(e[`t${i}`]); return t != null ? t : f && f.w != null && byGame[f.w] != null ? byGame[f.w] : null; }));
+        if (pairs.some(q => q[0] == null || q[1] == null)) {
+          const set = new Set(pairs.flat().filter(t => t != null)), free = prev.filter(t => !set.has(t));
+          if (reseed) { const all = [...set, ...free].sort((a, b) => rankOf(a) - rankOf(b)); pairs = gs.map((_, i) => [all[i], all[all.length - 1 - i]]); }
+          else pairs = pairs.map(q => q.map(t => (t == null ? free.shift() : t)));
+        }
+        if (pairs.some(q => q[0] == null || q[1] == null || q[0] === q[1])) { ok = false; return; }
+        if (r === R) pairs[0].forEach(t => { fin[t] = (fin[t] || 0) + pr; });
+        const rec = (i, won, by, q) => {
+          if (q <= 0) return;
+          if (i === gs.length) { go(r + 1, by, won, q); return; }
+          const [a, b] = pairs[i], p = gs[i].w != null ? (num(gs[i].w) === a ? 1 : 0) : pOf(r, a, b);
+          rec(i + 1, [...won, a], { ...by, [gs[i].m]: a }, q * p); rec(i + 1, [...won, b], { ...by, [gs[i].m]: b }, q * (1 - p));
+        };
+        rec(0, [], byGame, pr);
+      };
+      go(1, {}, [], 1);
+      return ok ? { champ, fin, R, games } : null;
+    }
+    // what the card shows once the regular season is over: { wait } while things load, { msg }, or the odds
+    function playoffNow() {
+      const lg = activeLeague, lid = lg.id, d = playoffData(), m = playoffModel();
+      if (!d || !m || m.left > 0) return null;
+      const br = muBrackets(lid);
+      if (!br) return { wait: true };
+      if (!br.w.length) return { msg: 'Sleeper hasn\'t posted this league\'s bracket yet.' };
+      const s = d.state || {}, sw = Number(s.week) || 0, pws = d.regEnd + 1, R = Math.max(...br.w.map(e => Number(e.r) || 0));
+      const over = (s.season && lg.season && String(s.season) !== String(lg.season)) || s.season_type === 'off' || s.season_type === 'post' || sw >= pws + R + (Number(lg.playoffType) ? R : 0);
+      const final = brTitleGames(br.w, R)[0], keyOf = {}; owners.forEach(o => { keyOf[T[o].rid] = o; });
+      if (final && final.w != null) return { champ: keyOf[final.w], second: keyOf[final.l] };
+      if (over) return { msg: 'Sleeper has no result for the final.' };
+      if (Number(lg.playoffType)) return { msg: 'Title odds aren\'t worked out for leagues with two-week rounds.' };
+      const cur = Math.max(1, Math.min(R, sw - pws + 1)), w = pws + cur - 1, k = `${lid}|${w}`, data = MU.fresh[k] || MU.cache[k];
+      if (!data) { muFetchWeek(lid, w, false); return { wait: true }; }
+      projLoad();
+      const row = {}; data.forEach(x => { row[x.roster_id] = x; });
+      const ix = rid => m.ix[keyOf[rid]], later = (a, b) => (ix(a) == null || ix(b) == null ? 0.5 : muCdf((m.mu[ix(a)] - m.mu[ix(b)]) / (m.sd * Math.SQRT2)));
+      const posted = sw === w && data.some(x => ptsOf(x) > 0), pj = muProjFor(w), gameOf = muGameOf(w), done = posted && muWeekDone(w), memo = {};
+      // seeds: the league's own order where it has division spots, else record then points (as the playoff model breaks ties)
+      const byRec = m.keys.slice().sort((a, b) => m.w0[m.ix[b]] - m.w0[m.ix[a]] || m.pf0[m.ix[b]] - m.pf0[m.ix[a]]);
+      const seeds = m.quota ? playoffSeeds(byRec.map(k => m.ix[k]), m.pt, m.quota, m.div, null).map(i => m.keys[i]) : [], bySeed = [...seeds, ...byRec.filter(k => !seeds.includes(k))], rankOf = rid => bySeed.indexOf(keyOf[rid]);
+      // (Dec 21, Gemini) a level score goes to the higher seed, Sleeper's playoff rule (it read 100% for both teams)
+      const won = (a, b) => { const x = ptsOf(row[a]), y = ptsOf(row[b]); return x > y || (x === y && rankOf(a) < rankOf(b)) ? 1 : 0; };
+      // (Dec 22, Gemini) a game Sleeper has settled goes by its result, as in bracketOdds: a commissioner's change or a late stat fix can go against the score
+      const settled = (r, a, b) => [...br.w, ...br.l].find(e => Number(e.r) === r && e.w != null && [e.t1, e.t2].map(Number).includes(Number(a)) && [e.t1, e.t2].map(Number).includes(Number(b)));
+      const pOf = (r, a, b) => {
+        const z = settled(r, a, b); if (z) return Number(z.w) === Number(a) ? 1 : 0;
+        if (r !== cur || !row[a] || !row[b]) return later(a, b);
+        const id = `${a}|${b}`;
+        if (memo[id] == null) memo[id] = done ? won(a, b) : pj && gameOf ? muLiveP(muSide(row[a], w, pj, gameOf), muSide(row[b], w, pj, gameOf), m.sd) : later(a, b);
+        return memo[id];
+      };
+      const reseed = !!lg.playoffReseed && !m.quota && !m.bracket, o = bracketOdds(br.w, pOf, rankOf, reseed);
+      if (!o) return { msg: 'Sleeper\'s bracket for this league couldn\'t be read.' };
+      const tb = m.bracket && br.l.length ? bracketOdds(br.l, pOf, rankOf, false) : null;   // leagues whose rules give 1.01 to the Toilet Bowl winner
+      return { o, tb, cur, R, w, keyOf, pOf, row, live: posted && !done && !!(pj && gameOf), pjUsed: !!(pj && gameOf), posted, done };
+    }
+    function renderPlayoffNow(el) {
+      const x = playoffNow();
+      if (!x) return false;
+      const you = k => (k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''), nm = k => (k && T[k] ? `${esc(T[k].n)}${you(k)}` : 'Unknown team');
+      if (x.wait) { el.innerHTML = cardHead('Playoff odds', 'Loading the bracket from Sleeper…'); return true; }
+      if (x.champ) { el.innerHTML = `${cardHead('Playoffs', 'The season is over.')}<div class="text-sm"><b>Champion:</b> ${nm(x.champ)}${x.second ? ` <span class="${MUTED}">over ${nm(x.second)}</span>` : ''}</div>`; return true; }
+      if (x.msg) { el.innerHTML = cardHead('Playoff odds', `The regular season is over. ${x.msg}`); return true; }
+      const pc = p => (p <= 0 ? '0%' : p < 0.005 ? '<1%' : p >= 1 ? '100%' : p > 0.995 ? '>99%' : `${Math.round(100 * p)}%`);
+      const opp = {}; x.o.games[x.cur].forEach(e => { if (e.t1 != null && e.t2 != null) { opp[e.t1] = e.t2; opp[e.t2] = e.t1; } });
+      const rows = Object.keys(x.o.champ).map(Number).concat(Object.keys(opp).map(Number)).filter((r, i, a) => a.indexOf(r) === i && x.keyOf[r])
+        .map(rid => ({ rid, k: x.keyOf[rid], t: x.o.champ[rid] || 0, f: x.o.fin[rid] || 0, op: opp[rid] })).filter(r => r.t > 0 || r.op != null).sort((a, b) => b.t - a.t || b.f - a.f);
+      const wk = r => (r.op == null ? 'Bye' : (p => `<b class="tabular-nums">${pc(p)}</b> <span class="${MUTED}">vs ${esc(T[x.keyOf[r.op]].n)}${x.posted && x.row[r.rid] && x.row[r.op] ? ` · ${ptsOf(x.row[r.rid]).toFixed(1)}–${ptsOf(x.row[r.op]).toFixed(1)}` : ''}</span>`)(x.pOf(x.cur, r.rid, r.op)));
+      const rd = x.cur === x.R ? 'Championship week' : `Round ${x.cur} of ${x.R}`, sub = `${rd}, Week ${x.w}${x.live ? ', games in progress' : x.done ? ', games over' : ''}. This week's chances ${x.pjUsed ? `${x.posted ? 'count the score so far and' : 'use'} the projections of starters still to play, as on the Matchups card` : 'use each team\'s season strength (its projections aren\'t loaded)'}${x.cur < x.R ? '; later rounds use season strength (points per game so far and the Win Now lineup)' : ''}. The bracket is Sleeper's, and every way it can still go is added up. The weekly chance was tested on 1,225 finished games (2023–2025); title odds can't be tested on this few champions, so read them loosely.`;
+      const tb = x.tb ? Object.entries(x.tb.champ).sort((a, b) => b[1] - a[1]).filter(z => z[1] > 0) : [];
+      el.innerHTML = cardHead('Title odds', sub) + `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
+          <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="px-1.5 text-right">Win title</th>${x.cur < x.R ? '<th class="px-1.5 text-right">Reach final</th>' : ''}<th class="px-1.5 text-left">Week ${x.w}</th></tr></thead>
+          <tbody>${rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1.5 pr-2 font-semibold" style="overflow-wrap:anywhere;min-width:6.5rem">${nm(r.k)}</td><td class="px-1.5 text-right tabular-nums font-bold" data-title="1">${pc(r.t)}</td>${x.cur < x.R ? `<td class="px-1.5 text-right tabular-nums">${pc(r.f)}</td>` : ''}<td class="px-1.5" style="overflow-wrap:anywhere">${wk(r)}</td></tr>`).join('')}</tbody>
+        </table></div>${tb.length ? `<div class="text-[11px]"><b>Toilet Bowl</b> <span class="${MUTED}">(the winner picks 1.01):</span> ${tb.map(([rid, p]) => `${nm(x.keyOf[rid])} <b class="tabular-nums">${pc(p)}</b>`).join(' · ')}</div>` : ''}`;
+      return true;
+    }
     function renderPlayoffCard() {
       const el = document.getElementById('playoffCard');
       if (!el) return;
@@ -10198,7 +10427,7 @@
       }
       const sim = simulatePlayoffs();
       if (!sim) return;
-      if (sim.left === 0) { el.innerHTML = cardHead('Playoff odds', `The regular season is over (${sim.G} weeks played).`); return; }
+      if (sim.left === 0 && renderPlayoffNow(el)) return;
       const n = owners.length;
       const wnRank = {}; owners.slice().sort((a, b) => (sim.wn[b] || 0) - (sim.wn[a] || 0)).forEach((k, i) => { wnRank[k] = i + 1; });
       const flag = k => {
@@ -10357,10 +10586,10 @@
         <p class="mt-1"><span class="font-semibold">Most like:</span> ${cm} · <span class="font-semibold">${b.c10} of the 10 closest</span> hit ${P.mark}+.</p></div>`;
     }
     async function y2Load() {
-      if (Y2.data || Y2.loading) return;
+      if (Y2.data || Y2.loading || (Y2.errAt && Date.now() - Y2.errAt < 60000)) return;   // (Dec 21) a failed load waits a minute: its own redraw asked again, without end
       Y2.loading = true;
       try { Y2.data = await (await fetch('data/rookie-y2.json', { cache: 'no-cache' })).json(); }
-      catch (e) { Y2.err = 'Year 2–3 odds aren’t available yet.'; }
+      catch (e) { Y2.err = 'Year 2–3 odds aren’t available yet.'; Y2.errAt = Date.now(); }
       Y2.loading = false;
       if (ROOKIE_TABS.includes(st.tab)) renderY2(ROK_POS[st.tab]);
     }
@@ -10689,6 +10918,9 @@
       ['Dec 22', 'Tuesday refresh: if a finished game\'s stats aren\'t posted yet, the site now waits for the next try that day instead of treating both teams\' players as if they sat out. By Wednesday morning it goes ahead either way.'],
       ['Dec 22', 'Two beta views to look at. Rookies has Rookies 2.0 Beta: each rookie\'s chance that his best two seasons in Years 1–3 average 14+ (TE 12+; QB: one 20+ season), with his career odds beside it. It updates on Tuesdays. Prospects has Prospects 2.0 Beta: the prospect models with a hit counted the same way. In both you can look at one class, any set of classes or all of them at once, so every Blue Chip tight end fits on one list. Nothing else on the site uses either one.'],
       ['Dec 22', 'Player card: "Before the draft" now says "any season ever" for WR, RB and TE. That is what those odds always were; the label said Years 1–3, which is only true for quarterbacks.'],
+      ['Dec 21', 'Checked at every point of a season. Scout\'s fill-ins leave out players whose game has started and stop when your league\'s season ends, Projections marks who has played, Stats lists players from Week 1 on, and old projections say so in the offseason.'],
+      ['Dec 21', 'League: during games, win chances now count the score and who is still to play (they stayed at the pre-game number). In the playoffs, Title odds replaces "the regular season is over": this week\'s chance, reaching the final and winning it, from Sleeper\'s real bracket.'],
+      ['Dec 21', 'League: playoff-week fixes. The lineup check no longer offers players whose games have started, a week reads Final once its last game ends, teams that missed the playoffs say so instead of "Bye", and placement games aren\'t called playoff rounds.'],
       ['Dec 21', 'Scout & Waivers: injuries now count at every position. A free agent who is ruled out no longer says "Starts for you", your own hurt starters show up at the top with who can fill in, and hurt free agents wear their status.'],
       ['Dec 21', 'Rookies: each card shows how the highest Year 2–3 odds have done. Past rookies at 75% or more hit less often than their odds said, so read those a little lower. The odds themselves didn\'t change.'],
       ['Dec 21', 'How it works: the projections\' live record now counts everyone who was on the field. A player with an offensive snap and no stats counts as 0 (he used to be left out), and every graded week is redone that way.'],
@@ -11942,6 +12174,7 @@
       if (!STATS.index) { if (!STATS.loading.idx) statsLoad().then(() => { if (STATS.index) statsLoad(STATS.index.current); }); return null; }
       const cur = STATS.index.current, F = STATS.files[cur];
       if (!F) { statsLoad(cur); return null; }
+      if (scoutSeason() !== Number(cur)) return null;   // (Dec 21) last year's schedule has no weeks left to rate
       if (SCHED.season !== cur) { loadSched(cur); return null; }
       const sched = SCHED.data;
       if (!sched || !sched.length) return null;
@@ -12219,6 +12452,7 @@
         </div>
         ${isDst ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">${SF.dsort === 'proj' ? `Sorted by projected D/ST points, a total for Weeks ${lo}–${hi} (a bye counts 0): each game = the betting line (the opponent's implied team total, the strongest D/ST signal) plus the defense's own points a game (${formTxt}) and that opponent's effect, both pulled toward average. ${lnNote}` : 'Sorted by matchup only (how generous the opponents are), ignoring how good each defense is and the betting lines. "Projected pts" adds them in.'}</div>` : ''}
         ${isK ? `<div class="text-[11px] font-semibold text-blue-700 dark:text-blue-300">${SF.dsort === 'proj' ? `Sorted by projected kicker points, a total for Weeks ${lo}–${hi} (a bye counts 0): each game = the betting line (how much his team is favored by and its implied points, the main kicker signals), a small dome bonus or late-season outdoor cut, and the team's kicking points a game (${formTxt}) pulled toward average. ${lnNote}` : 'Sorted by matchup only (kicking points the opposing defenses allow), ignoring the team\'s own offense and the betting lines. "Projected pts" adds them in.'}</div>` : ''}
+        ${futW.length ? '' : `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">The ${esc(cur)} regular season is over, so this looks back at its last weeks. A new season's schedule shows here once its first week of stats is in.</div>`}
         <div class="text-[11px] ${MUTED}">${isK ? `Weeks ${lo}–${hi} · K · rows are kickers by team; ${byProj ? 'cells: opponent and projected points (~ = no line yet, estimated)' : `cells grade the defense they face: ${SF.metric === 'pae' ? 'K points above expectation that defense allows' : 'K points that defense allows per game'}, ${formTxt}; opponent, rank (1 toughest · ${nD} easiest)`}, ${ksc.label}. Data through Week ${M.weeks}.` : isDst ? `Weeks ${lo}–${hi} · D/ST · rows are defenses to stream; cells grade the offense they face: ${SF.metric === 'pae' ? 'D/ST points above expectation that offense gives up (what each defense scored against it, minus that defense\'s average in its other games)' : 'D/ST points that offense gives up per game'}, ${formTxt} offense, ${dsc.label}. Cells: opponent, offense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points'}. Data through Week ${M.weeks}.` : byEdge ? `Weeks ${lo}–${hi} · ${pos} · <b>Edge</b> = points a game a team's ${pos}s together should score above or below their own average, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring, from ${byLine ? 'the points the defense allows and the betting line (implied team total against its usual). Easy and hard matchups usually differ by a point or two for the whole group' : `${E2 ? 'what each defense allows (this season and last), how the betting market rates the matchup, home or away, and playing indoors, all against the games the team has already played. In past seasons the 8 easiest next-4-week schedules beat the 8 hardest by about ' + SE2_GAP[pos].toFixed(1) + ' points a game for the whole group' : `the points each defense allows this season alone (${F.weeks < 1 || thisW <= 1 ? 'no games to go on yet' : 'last season\'s ratings or the betting lines haven\'t loaded'}). Easy and hard schedules usually differ by a point or two for the whole group`}`}, less for one starter. Cells: opponent, defense rank (1 toughest · ${nD} easiest), edge. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ' Playoffs = Weeks 15–17 (sync a league for its own).' : ''}` : `Weeks ${lo}–${hi} · ${pos} · ${SF.metric === 'pae' ? `points above expectation allowed (what an offense scores at ${pos} vs that defense, minus its average in its other games)` : `raw ${pos} points allowed per game`}, ${formTxt} defense, in ${statsScoringNow().league ? 'your league\'s' : 'standard PPR'} scoring. Cells: opponent, defense rank (1 toughest · ${nD} easiest), ${SF.metric === 'pae' ? 'PAE' : 'points allowed'}. The small number by each team is its Edge: about how many points a game its ${pos}s together should score above or below their own average. Data through Week ${M.weeks}.${small ? ' <b>Small sample:</b> only ' + M.weeks + ' week' + (M.weeks === 1 ? '' : 's') + ' played.' : ''}${po.start && !synced ? ' Playoffs = Weeks 15–17 (sync a league for its own).' : ''}`}</div>`;
       let body;
       if (phone) {
@@ -12721,8 +12955,10 @@
     const PROJ = { doc: null, sl: null, wk: null, loading: false, err: '', pos: 'ALL', owner: 'all', q: '', show: 60, sort: 'v', dir: -1, cmp: [null, null], open: new Set() };   // sort: v / sl / oursSc / nm / own (Dec 8)
     const PROJ_POS = ['QB', 'RB', 'WR', 'TE'];
     // (Dec 9 audit A-03) Sleeper's current week, fetched once, so a weekly file that is behind it (a missed job) says so
-    let NFL_NOW = null;
+    let NFL_NOW = null, NFL_ST = null;   // NFL_ST: Sleeper's answer in any part of the year
     fetch('https://api.sleeper.app/v1/state/nfl').then(r => (r.ok ? r.json() : null)).catch(() => null).then(s => {
+      NFL_ST = s;
+      if (s && s.season_type !== 'regular') { try { if (st.tab === 'stats') renderStats(); } catch (e) {} }
       if (!s || s.season_type !== 'regular') return;
       NFL_NOW = { season: Number(s.season), week: Number(s.week) };
       try { if (st.tab === 'stats') renderStats(); } catch (e) {}
@@ -12767,7 +13003,8 @@
     }
     const PROJ_QB6 = { pass_yd: 0.04, pass_td: 6, pass_int: -4, rush_yd: 0.1, rush_td: 6, fum_lost: -2 };
     // one player's projection in the league's scoring: { v, sl, ours, pos, team, opp, inj } or null
-    function projOf(sid, sc) {
+    // asSet: skip the ruled-out zero (a player hurt during his game still projected something at kickoff)
+    function projOf(sid, sc, asSet) {
       if (!PROJ.doc || !PROJ.sl) return null;
       sid = String(sid);
       const s = PROJ.sl[sid], o = PROJ.doc.p ? PROJ.doc.p[sid] : null;
@@ -12797,7 +13034,7 @@
       const inj = s && s.player && s.player.injury_status ? s.player.injury_status : '';
       // (Dec 20, Fable review 5) Doubtful too: the builder drops him (RULED_OUT) and the rest of the page counts him out
       // for the week (INJ_OUT_WK), so Proj no longer falls back to Sleeper's number alone
-      if (/^(Out|Doubtful|IR|Sus|PUP)/i.test(inj)) v = 0;
+      if (!asSet && /^(Out|Doubtful|IR|Sus|PUP)/i.test(inj)) v = 0;
       return { v: Math.max(0, Math.round(v * 10) / 10), sl: slv == null ? null : Math.round(slv * 10) / 10, ours: o ? o[0] : null, oursSc: oSc == null ? null : Math.max(0, Math.round(oSc * 10) / 10), pos,
         mixed: slv != null && !!PROJ.doc.m && PROJ.doc.m[sid] != null,   // his Proj is the learned mix (else the fixed blend, or one source alone)
         team: (s && s.team) || (muNameOf(sid) || {}).tm || '', opp: (s && s.opponent) || '', inj };
@@ -12875,7 +13112,7 @@
         const p = sid2p.get(r.sid), on = win === i, o = ownOf(r);
         return `<div class="rounded-xl border ${on ? 'border-emerald-500 ring-1 ring-emerald-500/40 bg-emerald-500/[0.06]' : 'border-[#e3e6eb] dark:border-[#2a3039]'} p-3 min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">${posTag(r.pos)}${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}</div>
-          <div class="mt-0.5 text-[10.5px] ${sub} truncate">${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}${o ? ` · ${esc(o)}` : ''}${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</div>
+          <div class="mt-0.5 text-[10.5px] ${sub} truncate">${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}${projBegun(r.team)}${o ? ` · ${esc(o)}` : ''}${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</div>
           <div class="mt-2 flex items-end justify-between gap-2"><span class="text-2xl font-extrabold cm-num" style="font-variant-numeric:tabular-nums">${r.v.toFixed(1)}</span>${on ? `<span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">▲ +${Math.abs(gap).toFixed(1)}</span>` : ''}</div>
           <div class="text-[10.5px] ${sub} cm-num" style="font-variant-numeric:tabular-nums">Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} · Ours ${(r.oursSc ?? r.ours) == null ? '—' : (r.oursSc ?? r.ours).toFixed(1)}</div></div>`; };
       let note = '';
@@ -12972,10 +13209,18 @@
       return box(`<div class="grid grid-cols-3 gap-1.5">${tile('Floor · P20', q[0], '1 in 5 weeks below')}${tile('Median · P50', q[1], 'the middle week')}${tile('Ceiling · P80', q[2], '1 in 5 weeks above')}</div>
         <div class="text-[11px] ${MUTED}">Proj ${f1(r.v)} is the average week${q[1] < r.v ? ', so it sits above the median: a few big games pull the average up' : ''}. ${isKP ? 'Standard kicker scoring' : scaled ? 'This league\'s scoring' : 'Full PPR'}; ${esc(method)}.</div>`);
     }
+    // (Dec 21 season-moments check) his game this week has kicked off: the row says so, so he isn't read as a start for later
+    function projBegun(tm) {
+      const d = PROJ.doc; if (!d || !SCHED.data || Number(SCHED.season) !== Number(d.season)) return '';
+      const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`, k = teamKey(tm);
+      const g = SCHED.data.find(x => Number(x.week) === Number(d.week) && (teamKey(x.home) === k || teamKey(x.away) === k));
+      return !g || Number(d.week) < 1 ? '' : /^complete$/.test(g.status) || String(g.date) < iso ? ' · played' : g.status === 'in_game' ? ' · playing now' : '';
+    }
     function renderProj() {
       const pane = document.getElementById('projPane');
       if (!pane) return;
       if (!PROJ.doc) { projLoad(); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${PROJ.err || 'Loading this week\'s projections…'}</div>`; return; }
+      if (PROJ.pos !== 'DST' && SCHED.season !== Number(PROJ.doc.season)) loadSched(Number(PROJ.doc.season));   // which games have kicked off (D/ST loads its own season's)
       const { sc, league } = statsScoringNow();
       const sid2p = new Map(); P.forEach(p => { if (p && p.sleeperId) sid2p.set(String(p.sleeperId), p); });
       const ownerOf = sid => { const p = sid2p.get(sid); return p && OWN[p.id] !== undefined ? OWN[p.id] : (SID_OWNER[sid] ?? null); };   // (Dec 5 audit) Sleeper roster when he isn't on the value list
@@ -13028,6 +13273,7 @@
           <input id="projSearch" type="search" placeholder="Find a player…" value="${esc(PROJ.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
         </div>
         <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${isDP ? `${esc(dsc.label)}. ${kNote}` : isKP ? `${esc(ksc.label)}. ${kNote}` : `${league ? `${esc(league)} scoring` : 'full PPR (sync a league for its scoring)'}. ${hasOurs ? `${d.mix ? `Proj mixes Sleeper's projection and ours (usage, recent scoring, Vegas lines, matchup, teammates out)${projCons() ? `, plus the expert consensus rankings${projRanked() ? '' : ' once this week\'s are out (usually Wednesday or Thursday)'}` : ''}, weighed by a model. Tested on 2022–2026, each season by a model fit on earlier ones, it put ${projCons() ? '57.5' : '57.3'}% of close start / sit pairs in the right order, against Sleeper's 56.5% and the old fixed mix's 57.0% (How it works has the live weekly scorecard).` : `Sleeper's projection moved toward ours (usage, recent scoring, Vegas lines, matchup, teammates out): ${PROJ_POS.map(p => `${p} ${Math.round(100 * ((d.blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}%`).join(', ')} ours, about level with Sleeper alone in the backtest.${d.m && Object.keys(d.m).length ? ' That is every player still to play: this run made no new mix. Players whose games have started keep the number they had.' : ''}`} Sleeper and Ours (same scoring) show where they disagree.${d.built ? ` Built ${esc(d.built.slice(0, 10))}.` : ''}` : 'Our model\'s file isn\'t posted yet, so these are Sleeper\'s alone.'}`} Proj is shaded within each position (green = top of that position's startable group, red = bottom).${isDP ? '' : ' D/ST projections are under the D/ST pill and on Schedule Edge → D/ST.'}</div>
+        ${NFL_ST && (NFL_ST.season_type !== 'regular' || Number(NFL_ST.season) > Number(d.season)) ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">These are last season's Week ${esc(d.week)} projections (${esc(d.season)}). New ones start with Week 1.</div>` : ''}
         ${NFL_NOW && NFL_NOW.season === Number(d.season) && NFL_NOW.week > Number(d.week) ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">These are Week ${esc(d.week)} projections, and Sleeper is on Week ${NFL_NOW && NFL_NOW.week}: the projections job hasn't run for this week yet.</div>` : ''}`;
       const th = 'px-2 py-1.5 text-left font-bold text-[10px] uppercase tracking-wider';
       // (Dec 18) D/ST rows open Schedule Edge's D/ST drawer; their roster tags show only where the league starts a D/ST
@@ -13061,7 +13307,7 @@
         const o = r.own != null && T[r.own] ? T[r.own].n : '';
         return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]">
           <td class="px-2 py-1 tabular-nums whitespace-nowrap ${MUTED}">${projRangeBtn(r)}${no[r.sid]}</td>
-          <td class="px-2 py-1 sticky left-0 z-[1] bg-white dark:bg-[#171b21]">${(() => { const p = sid2p.get(String(r.sid)); return p ? `<button type="button" data-player="${p.id}" class="font-semibold text-left hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="font-semibold">${esc(r.nm)}</span>`; })()} <span class="text-[10px] ${MUTED}"><span title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span> · ${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}</span>${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</td>
+          <td class="px-2 py-1 sticky left-0 z-[1] bg-white dark:bg-[#171b21]">${(() => { const p = sid2p.get(String(r.sid)); return p ? `<button type="button" data-player="${p.id}" class="font-semibold text-left hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="font-semibold">${esc(r.nm)}</span>`; })()} <span class="text-[10px] ${MUTED}"><span title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span> · ${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}${projBegun(r.team)}</span>${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</td>
           ${rngCell(r)}
           <td class="px-2 py-1 text-right tabular-nums font-extrabold"><span class="inline-block min-w-[2.6rem] px-1.5 py-0.5 rounded-md"${projHeat(r)}>${r.v.toFixed(1)}</span></td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}">${r.sl == null ? '—' : r.sl.toFixed(1)}</td>
@@ -13084,7 +13330,7 @@
       const pjRows = NLp ? `<div class="pj-rows divide-y divide-[#e3e6eb] dark:divide-[#2a3039] -mx-1">${rows.slice(0, PROJ.show).map((r, i) => { const o = r.own != null && T[r.own] ? T[r.own].n : '', p = sid2p.get(String(r.sid));
           return `<div class="px-1 py-2 flex items-center justify-between gap-2 min-h-[52px]"><div class="min-w-0 flex-1">
             <div class="flex items-center gap-1.5 min-w-0"><span class="w-5 shrink-0 text-[10.5px] tabular-nums ${MUTED}">${no[r.sid]}</span>${posTag(r.pos)}<span class="text-[10px] font-bold ${MUTED} shrink-0" title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span>${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}${r.inj ? `<span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">${esc(r.inj)}</span>` : ''}</div>
-            <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}${tagsOn ? ` · ${o ? esc(o) : 'FA'}` : ''} · Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} / <span${noOursTip(r)}>Ours ${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</span></div></div>
+            <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}${projBegun(r.team)}${tagsOn ? ` · ${o ? esc(o) : 'FA'}` : ''} · Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} / <span${noOursTip(r)}>Ours ${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</span></div></div>
             <span class="shrink-0 flex items-center">${projRangeBtn(r, true)}<span class="min-w-[3rem] px-2 py-1 rounded-lg text-center text-xs font-extrabold tabular-nums"${projHeat(r)}>${r.v.toFixed(1)}</span></span></div>${PROJ.open.has(String(r.sid)) ? `<div class="px-1 pb-2">${drawer(r)}</div>` : ''}`; }).join('') || `<div class="p-4 text-xs ${MUTED}">No players match.</div>`}</div>` : '';
       pane.innerHTML = head + cmpBox + pjSort + pjRows + `<div class="${NLp ? 'pj-tbl ' : ''}overflow-x-auto"><table class="w-full text-xs"><thead><tr>
           <th class="${th}">#</th>${sortTh('nm', 'Player', th + ' sticky left-0 z-[1] bg-white dark:bg-[#171b21]')}${rngHead}${sortTh('v', 'Proj', th + ' text-right', 'The blend of Sleeper\'s projection and ours')}${sortTh('sl', 'Sleeper', th + ' text-right', 'Sleeper\'s projection in this scoring')}${sortTh('oursSc', 'Ours', th + ' text-right', isDP ? 'Our D/ST projection, in this scoring' : isKP ? 'Our kicker model, in this scoring' : 'Our model alone, in this scoring (league extras like a TE premium follow Sleeper\'s catch projection)')}${owners.length ? sortTh('own', 'Roster', th) : `<th class="${th}">Roster</th>`}
@@ -13217,11 +13463,12 @@
       const hasRoutes = F.players.some(pl => pl.rows.some(r => r.rt > 0));
       const lo = STV.view === 'week' ? STV.week : STV.view === 'last4' ? Math.max(1, F.weeks - 3) : 1, hi = STV.view === 'week' ? STV.week : F.weeks;
       const q = STV.q.trim().toLowerCase();
+      const mG = Math.min(STV.minG, Math.max(1, F.weeks || 1));   // (Dec 21) the 4+ default left the table empty through Week 3
       // byes: 3 of the last 4 weeks counts; a typed search shows everyone with 1+ game, so part-timers can always be looked up
-      const minG = q || STV.view === 'week' ? 1 : STV.view === 'last4' ? Math.min(STV.minG, 3) : STV.minG;
+      const minG = q || STV.view === 'week' ? 1 : STV.view === 'last4' ? Math.min(mG, 3) : mG;
       // (Dec 11, Fable R28-05) the row number is his place in the unsearched list (same filters and sort), as patch 114
       // did for Projections; a searched player below that list's games filter shows no number
-      const minG0 = STV.view === 'week' ? 1 : STV.view === 'last4' ? Math.min(STV.minG, 3) : STV.minG;
+      const minG0 = STV.view === 'week' ? 1 : STV.view === 'last4' ? Math.min(mG, 3) : mG;
       const rowsOut = [], pool = [];   // pool: every player at the position in these weeks (heat colors rank against it)
       F.players.forEach(pl => {
         const pid = statsPid(pl.sl, pl), vp = pid != null ? P[pid] : null;

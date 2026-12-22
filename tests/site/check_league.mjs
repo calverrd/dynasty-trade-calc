@@ -19,7 +19,7 @@
 //   9. a league switch while the old league's trades load (delayed, injected): the new league's trades load after it
 //  10. the sell card says "Players", not "Starters" (it scans the whole roster), its empty state too (Dec 14, LG-C1)
 //  11. a finished regular season (state Week 15, Week 14 scored, injected): the simulation stops (left = 0) and the
-//      card says so; on Week 14 it doesn't
+//      card says so (this league has no bracket: Dec 21, title odds from it are check_moments.mjs's); on Week 14 it doesn't
 //  12. phones (390): the 4 New look sub-tabs, nothing scrolls sideways
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_league.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -248,7 +248,7 @@ const switchTo = id => `(() => { const s = document.getElementById('leagueSel');
   const { ctx, errs, ev, J, until } = await open(1280, OVER);
   const ready = await until(`owners.length === 12 && P.length > 100 && !!playoffData() && !PLAYOFF.loading`, 90000);
   await ev(`switchTab('league')`); await sleep(800);
-  const r = await J(`(() => { const s = simulatePlayoffs(); renderPlayoffCard(); const t = document.getElementById('playoffCard').textContent; return { left: s && s.left, G: s && s.G, over: /regular season is over \\(14 weeks played\\)/.test(t) }; })()`);
+  const r = await J(`(() => { const s = simulatePlayoffs(); renderPlayoffCard(); const t = document.getElementById('playoffCard').textContent; return { left: s && s.left, G: s && s.G, over: /regular season is over\\. Sleeper hasn't posted this league's bracket yet/.test(t) }; })()`);
   ok(`the regular season over (Week 14 scored, Sleeper on 15, injected): left ${r.left}, the card says so`, ready && r.left === 0 && r.G === 14 && r.over, JSON.stringify(r));
   ok('no page errors (season over)', !errs.length, errs.join(' | '));
   await ctx.close();

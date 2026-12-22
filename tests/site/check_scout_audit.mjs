@@ -38,6 +38,9 @@ Object.values(SFILE.players).forEach(p => (p.rows || []).forEach(r => { const [w
   if (!seen.has(k)) { seen.add(k); SCHED.push({ week: w, home: h, away: v, date: '2026-09-10', status: 'complete' }); } }));
 const lastW = Math.max(...SCHED.map(g => g.week));
 for (let w = lastW + 1; w <= 18; w++) SCHED.filter(g => g.week === 1).forEach(g => SCHED.push({ ...g, week: w, status: 'pre_game' }));
+// (Dec 21) weeks still to come are dated ahead of today, from Week 16 on at the latest: with every game in September the page rightly
+// reads the season as over and drops the weekly fill-ins
+{ const base = Math.min(lastW, 15); SCHED.forEach(g => { if (g.week > base) { g.date = new Date(Date.now() + (7 * (g.week - base) - 3) * 864e5).toISOString().slice(0, 10); g.status = 'pre_game'; } }); }
 
 const { L, body: SL } = buildLeague(ROOT);
 // (Dec 18, Gemini) a stray "</td></td>" was left in the Team cell when the column moved; browsers drop it silently, so
