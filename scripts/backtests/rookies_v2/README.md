@@ -43,6 +43,7 @@ What the Rookies 2.0 Beta tab shows (rookies-beta.html, data/rookies-beta.json).
 - **What a game is.** WR, RB, TE: he has a stat line that week, the site's rule for a season. QB: he threw or ran. A rookie can be on the field in more games than that (380 were), so the file counts the rest: "out" (hurt, ill, suspended or on an exempt list; the row prints it), "on the field" (a snap, no stat) and "not used". The opened row listed all three until Dec 22, when the owner found the list confusing.
 - Draft-day odds are read from the Prospects 2.0 Beta tab's file, so the two tabs print the same number. Four decimals are kept until the page rounds down.
 - Tiers are the live rookie page's: A 50%+, B 25–50, C 10–25, D under 10. Odds and points are rounded down.
+- **100% is only for what is done** (Gemini, Dec 22): with games left, odds that round up to 100 are kept at 99.9, which prints as 95%+. Before that a rookie could read 100% with games to play: replaying 2025, Tyler Warren's career 8+ did so in Week 8. `check_rookies_weekly.py` and `check_rookies_beta.mjs` test it.
 - Past classes stand as they did at the end of the rookie year. 2025 doesn't include its second season. 2024 is left out until January's own tests are done.
 - A back or a quarterback with 0–1 games has no odds, because the live model gives none.
 - **Two season rules, both shown.** B2S counts weeks 1–17 and 7+ games. A career season counts Week 18 and 8+ games. Colston Loveland (2025) is 10.9 by the first and 12.1 by the second, so his row says "12.1 with Week 18".
