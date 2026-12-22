@@ -55,3 +55,19 @@ Printed beside it: raw MAE, bias, by position, by projection band, by week slice
 - The second stage trains on seasons whose projections come from one vendor. If the vendor changes its method (its average
   bias moved from +0.3 in 2021 to -0.7 in 2023-24), a learned correction can go stale. The by-season table is the check.
 - A snap is known only after the game: every number means "if he gets on the field".
+
+## Amendment 1 (Dec 22, after development on 2018-2021, before any 2022+ score)
+- **Development result so far (2018-2021, each season held out, 19,370 rows; change in squared error against today's blend):** refit
+  weights -0.03, straight-line fit -0.02, heavy ridge on every input -0.08, boosting +0.00, ridge + boosting averaged -0.08.
+  Today's blend already beats Sleeper alone by 0.53, so a second stage adds little: these inputs are nearly used up.
+- **So a second look, on new information: expert consensus ranks (k = 2 now).** The repo already logs them (fetch_fp_ecr.py) and compared the page
+  with them (fp_accuracy: about level), but never added them. The archive (`db_fpecr.parquet`, weekly position pages, Friday
+  scrapes) runs from 2020.
+- **Form:** consensus position rank -> points by a curve per position fit on earlier seasons only (points on log rank and rank);
+  then points = a mix of Sleeper, ours and the consensus points, weights per position fit by squared error on earlier seasons.
+  A player with no consensus rank, or whose team had played before the scrape, keeps the two-source number.
+- **Develop on 2020-2021, confirm on 2022-2025** (each season fit on 2020 to S - 1), same six conditions, ranges at 95%
+  (Bonferroni 2). 2026 Weeks 1-15 once, last.
+- **A Friday rank against Sleeper's last pre-kickoff number:** the backtest understates the consensus a little on Sundays and
+  is about right on Fridays. On Tuesday runs the consensus is thinner; the live log's scrape dates will show it.
+- **Owner's call before anything uses it:** on Dec 18 he said this feed was "for comparison only, not shown on the page".
