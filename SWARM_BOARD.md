@@ -1137,4 +1137,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   Needed then: Gemini's audit of both beta views and the label fix (next line).
 - Dec 22: Gemini's audit of both beta views and the label. Two fixes, both checked first: data/prospects-beta.json still carried the 2024 class's tier counts (18 numbers, no results), drawn as '24 chips; and
   data/rookies-beta.json named 2011-2023 for the tight ends' comparison, which is 2013-2023 (118 players). Its small notes are done. Found on the way: on phones under about 370 px the odds change ran into the games line.
-  rookies-beta.html, index.html (the card's footer), both make_beta_json.py, check_prospects_beta.mjs (346), check_rookies_beta.mjs (241), NOTES.md, two READMEs. No odds changed. Needs: Gemini's confirmation pass. Nothing pushed.
+  rookies-beta.html, index.html (the card's footer), both make_beta_json.py, check_prospects_beta.mjs (346), check_rookies_beta.mjs, NOTES.md, two READMEs. No odds changed.
+- Dec 22: Rookies 2.0 Beta was a game short for New England and Kansas City. It was built after Monday night's score was posted and before its stats were. Eli Raridon 10.8% -> 16.2%, Emmett Johnson 22.3% -> 19.4%, Cyrus Allen the same.
+  scripts/backtests/rookies_v2/ (current.py writes the lock once and never again; make_beta_json.py stops if a rookie is a game short of the live file; <pos>_weeks.csv, <pos>_current.csv), data/rookies-beta.json,
+  check_rookies_beta.mjs (245), README, NOTES.md. The locked file (ad4a3b3b...) stands, with the gap noted. The branch sits on this morning's refresh (4e4c55c). Needs: Gemini's confirmation pass. Nothing pushed.
