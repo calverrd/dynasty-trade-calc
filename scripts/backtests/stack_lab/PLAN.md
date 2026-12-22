@@ -83,3 +83,9 @@ help), and it helps every position at 0.3-0.4.
   rounds, rate 0.03, leaf 200, L2 50, all positions) fit to what E misses, on Sleeper's line, ours, the consensus and our inputs,
   2018 to S - 1. It has to beat **E**, not only today's blend, to be worth its complexity.
 - Everything else as filed. Code: `confirm.py`, committed with this freeze.
+
+## Result, 2022-2025 (scored once, Dec 22; out/confirm_2022_2025.txt)
+Both forms pass conditions 1-5, better in 4 of 4 seasons. E -0.118 [-0.191, -0.040]; **E+ -0.276 [-0.382, -0.174]**, and E+ beats E by
+-0.158 [-0.216, -0.100], so it earns its complexity. Written down before 2026 is looked at.
+Development after this result, on 2018-2021 only (dev5.py): our half trained on zero-stat games -0.013, his record against Sleeper +0.016,
+the position's running miss -0.031, all three -0.034. Too small to spend another look on; E+ stays as frozen.
