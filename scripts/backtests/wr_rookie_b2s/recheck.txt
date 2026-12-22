@@ -1,0 +1,4 @@
+second version, written from the plan: 327 rookies with 2+ games, 39 hits
+error at 14+: 0.1646 (first version 0.1652), AUC 0.958 (first 0.959)
+odds, second against first: typical gap 0.13 points, largest 3.60 (Kelvin Benjamin 2014: 63.8 and 67.5); correlation 0.99954
+second version minus the converted live model: -0.0367, better in 10 of 13 classes

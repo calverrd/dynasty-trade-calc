@@ -1,0 +1,18 @@
+2026 rookies after 14 team games (week 15); trained on classes 2011-2023
+odds of B2S 14+ now, on draft day, and the live page's odds (its own target: one 14+ season in Years 2-3)
+  Carnell Tate           pick   4  14.3 points in 12 games, 2 hurt, 0 benched   now  77.4%   12+  95.4%   draft day  41.6%   live page 84.4
+  KC Concepcion          pick  24  10.8 points in 14 games, 0 hurt, 0 benched   now  32.1%   12+  58.9%   draft day  31.7%   live page 74.6
+  Omar Cooper            pick  30  11.7 points in  6 games, 6 hurt, 0 benched   now  17.9%   12+  37.2%   draft day  18.5%   live page 9.8
+  Caleb Douglas          pick  75  10.1 points in 11 games, 3 hurt, 0 benched   now  16.9%   12+  37.7%   draft day   9.0%   live page 23.1
+  Jordyn Tyson           pick   8   8.3 points in  7 games, 7 hurt, 0 benched   now  16.6%   12+  35.0%   draft day  44.5%   live page 17.2
+  Antonio Williams       pick  71   9.6 points in 12 games, 2 hurt, 0 benched   now  15.4%   12+  34.6%   draft day  11.0%   live page 23.9
+  Makai Lemon            pick  20   8.2 points in 14 games, 0 hurt, 0 benched   now  12.4%   12+  28.1%   draft day  26.3%   live page 48.3
+  Denzel Boston          pick  39   8.8 points in 13 games, 1 hurt, 0 benched   now  12.0%   12+  27.8%   draft day  13.9%   live page 33.7
+  Germie Bernard         pick  47   7.9 points in 13 games, 0 hurt, 0 benched   now   7.0%   12+  17.9%   draft day  12.3%   live page 27.4
+  Ted Hurst              pick  84   7.6 points in 13 games, 0 hurt, 0 benched   now   4.7%   12+  13.1%   draft day   6.4%   live page 11.7
+  Malachi Fields         pick  74   7.0 points in 14 games, 0 hurt, 0 benched   now   4.5%   12+  12.7%   draft day   9.9%   live page 25.5
+  Reggie Virgil          pick 143  10.5 points in  5 games, 0 hurt, 4 benched   now   3.1%   12+   9.1%   draft day   3.7%   live page 1.5
+  Ja'Kobi Lane           pick  80   6.0 points in  8 games, 4 hurt, 0 benched   now   1.7%   12+   5.9%   draft day   7.5%   live page 4.5
+  Josh Cameron           pick 191   6.1 points in 14 games, 0 hurt, 0 benched   now   0.8%   12+   3.1%   draft day   1.0%   live page 4.3
+  De'Zhaun Stribling     pick  33   0.0 points in  0 games, 13 hurt, 0 benched   now   0.4%   12+   1.7%   draft day  15.9%   live page nan
+locked: baa9a4463c06149038c7863e4a242caa4d16ec743b2ba1efb64eda2eac6f69bf

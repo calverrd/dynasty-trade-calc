@@ -1,0 +1,32 @@
+season end, 2+ games: new minus converted live -0.0360
+by class: 2011 -0.067  2012 -0.111  2013 +0.027  2014 -0.170  2015 -0.038  2016 -0.074  2017 -0.028  2018 -0.020  2019 -0.030  2020 -0.041  2021 +0.029  2022 -0.018  2023 +0.061
+if the two were equal, how often luck alone does this by class (all 8192 sign flips): 0.059 two-sided
+dropping any one class: weakest -0.0244
+dropping its 5 best players: -0.0157; its 5 best and 5 worst: -0.0298
+
+IS THE CONVERTED LIVE MODEL A FAIR RIVAL? The same test against stronger versions of its shape
+  live shape, points a game in place of usage: error 0.1745, AUC 0.951. New minus it: -0.0092 [90% -0.0175, -0.0007], better in 9 of 13 classes | ladder -0.0087 [-0.0191, +0.0009]
+  live shape with both: error 0.1757, AUC 0.950. New minus it: -0.0104 [90% -0.0189, -0.0017], better in 9 of 13 classes | ladder -0.0103 [-0.0225, +0.0015]
+  live shape at season end only (no earlier weeks): error 0.2040, AUC 0.935. New minus it: -0.0387 [90% -0.0669, -0.0115], better in 9 of 13 classes | ladder -0.0467 [-0.0799, -0.0181]
+  logistic on the new model's own inputs: error 0.1714, AUC 0.954. New minus it: -0.0062 [90% -0.0117, -0.0003], better in 10 of 13 classes | ladder -0.0110 [-0.0160, -0.0056]
+  live shape, strength 0.1 (live 0.3): error 0.2011, AUC 0.937. New minus it: -0.0358 [90% -0.0641, -0.0087], better in 10 of 13 classes | ladder -0.0417 [-0.0745, -0.0134]
+  live shape, strength 1.0 (live 0.3): error 0.2019, AUC 0.938. New minus it: -0.0367 [90% -0.0652, -0.0097], better in 10 of 13 classes | ladder -0.0399 [-0.0738, -0.0114]
+  live shape, strength 10.0 (live 0.3): error 0.2033, AUC 0.938. New minus it: -0.0380 [90% -0.0663, -0.0112], better in 10 of 13 classes | ladder -0.0395 [-0.0753, -0.0097]
+
+DOES THE HURT / BENCHED SPLIT CARRY IT? The new model with games counted three ways
+  points per healthy game: error 0.1653  AUC 0.959  ladder 0.2528 | everyone drafted 0.1310
+  points per played game: error 0.1649  AUC 0.960  ladder 0.2544 | everyone drafted 0.1306
+  points per team game: error 0.1709  AUC 0.952  ladder 0.2488 | everyone drafted 0.1352
+  rookies who missed 4+ games hurt and still played 2+: 72, 6 hits. Error: converted live 0.1864, new 0.1675. Said: live 6%, new 9%, did 8%
+
+IS IT JUST YEAR 1 ALREADY COUNTING? Year 1 is part of B2S, so the same comparison on what comes after
+  Years 2 and 3 averaged, 14+: 32 hits
+    new                                error 0.1706  AUC 0.941  hits in the top 20 / 30 / 40: 13 / 16 / 20
+    converted live, retrained on this  error 0.1929  AUC 0.926  hits in the top 20 / 30 / 40: 12 / 14 / 19
+    rookie points a game alone         error 0.1859  AUC 0.930  hits in the top 20 / 30 / 40: 12 / 16 / 21
+    draft-day odds + points a game     error 0.1845  AUC 0.934  hits in the top 20 / 30 / 40: 12 / 15 / 19
+  best of Years 2 and 3, 14+: 53 hits
+    new                                error 0.2414  AUC 0.927  hits in the top 20 / 30 / 40: 17 / 23 / 30
+    converted live, retrained on this  error 0.2567  AUC 0.917  hits in the top 20 / 30 / 40: 16 / 24 / 29
+    rookie points a game alone         error 0.2623  AUC 0.908  hits in the top 20 / 30 / 40: 15 / 24 / 30
+    draft-day odds + points a game     error 0.2513  AUC 0.920  hits in the top 20 / 30 / 40: 17 / 22 / 29

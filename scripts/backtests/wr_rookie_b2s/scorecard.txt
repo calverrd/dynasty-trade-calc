@@ -1,0 +1,71 @@
+WR rookie model on B2S, classes 2011-2023, graded Dec 22 2026 (PLAN.md)
+414 drafted, 39 with B2S 14+. Played 2+ games as rookies: 327, 39 hits (315 of them have live odds)
+
+SEASON END, the 327 rookies with 2+ games. Error is log loss at 14+; the ladder covers 10 to 20 (lower is better for both)
+  draft-day odds alone                           error at 14+ 0.3080  AUC 0.787  ladder 0.4691
+  rookie points a game alone                     error at 14+ 0.1781  AUC 0.952  ladder 0.2745
+  the two together                               error at 14+ 0.1767  AUC 0.954  ladder 0.2773
+  R: the live rookie model converted to B2S      error at 14+ 0.2012  AUC 0.938  ladder 0.2932
+  A: the new model                               error at 14+ 0.1653  AUC 0.959  ladder 0.2528
+  A + usage                                      error at 14+ 0.1662  AUC 0.958  ladder 0.2534
+  average of A and R                             error at 14+ 0.1755  AUC 0.952  ladder 0.2598
+  the live odds as they are, by order only: AUC 0.934 (A on the same 315: 0.957, R 0.935)
+
+THE TEST
+  A minus R, season end: -0.0360 [90% -0.0645, -0.0088], better in 10 of 13 classes | ladder -0.0405 [-0.0736, -0.0121]
+  A minus R, Games 4-16, every rookie counting once: -0.0278 [90% -0.0450, -0.0115], better in 11 of 13 classes | ladder -0.0281 [-0.0531, -0.0059]
+  Look 2, A + usage minus A: +0.0009 [95% -0.0007, +0.0030], better in 5 of 13 classes | ladder +0.0007 [-0.0010, +0.0028]
+  Look 3, average minus A: +0.0103 [95% -0.0056, +0.0260], better in 4 of 13 classes | ladder +0.0070 [-0.0075, +0.0230]
+  for the record, A minus the two together: -0.0114 [90% -0.0185, -0.0038], better in 9 of 13 classes | ladder -0.0245 [-0.0308, -0.0176]
+  for the record, average minus R: -0.0257 [90% -0.0411, -0.0114], better in 10 of 13 classes | ladder -0.0335 [-0.0543, -0.0167]
+  verdict by the filed rule: BETTER
+
+By game, 2+ games so far: error at 14+ and AUC, R then A
+  after game  4  n 220  0.3413 / 0.850   0.3248 / 0.866
+  after game  6  n 257  0.2989 / 0.871   0.2773 / 0.894
+  after game  8  n 286  0.2741 / 0.883   0.2425 / 0.915
+  after game 10  n 298  0.2481 / 0.909   0.2194 / 0.928
+  after game 12  n 313  0.2283 / 0.919   0.1998 / 0.941
+  after game 14  n 320  0.2113 / 0.931   0.1820 / 0.950
+  after game 16  n 327  0.2012 / 0.938   0.1653 / 0.959
+
+TOP NAMES at season end, hits among the same number of names
+  top 10: A 9, R 7, live as it is 7, points a game 9, draft-day odds 4
+  top 20: A 16, R 14, live as it is 14, points a game 17, draft-day odds 9
+  top 30: A 22, R 18, live as it is 18, points a game 22, draft-day odds 13
+  top 40: A 27, R 25, live as it is 25, points a game 28, draft-day odds 16
+  top 50: A 32, R 30, live as it is 30, points a game 32, draft-day odds 17
+
+TIERS (the live page's cuts), season end, 2+ games: players, said, B2S 14+, 12-13.9, Years 2 and 3 averaging 14+
+  A tier A:  28  said 72%  hit 21 (75%)  7  16
+  A tier B:  18  said 36%  hit 9 (50%)  4  8
+  A tier C:  29  said 18%  hit 6 (21%)  5  5
+  A tier D: 252  said 1%  hit 3 (1%)  6  3
+  R tier A:  28  said 74%  hit 17 (61%)  8  14
+  R tier B:  23  said 35%  hit 14 (61%)  6  11
+  R tier C:  33  said 16%  hit 4 (12%)  3  4
+  R tier D: 243  said 2%  hit 4 (2%)  5  3
+
+SAID against DID at each mark, season end, 2+ games (A)  10+ 26.6%/27.5%  12+ 17.9%/18.7%  14+ 10.7%/11.9%  16+ 5.7%/6.7%  18+ 2.8%/2.8%  20+ 1.3%/0.9%
+Three eras, error at 14+, R then A: 2011-2015 0.2466 0.1673  2016-2019 0.2257 0.1871  2020-2023 0.1353 0.1446
+
+EVERY DRAFTED ROOKIE (414). R keeps a rookie with 0-1 games on his draft-day odds, as the live page does
+  R                                              error at 14+ 0.1684  AUC 0.942  ladder 0.2401
+  A                                              error at 14+ 0.1310  AUC 0.968  ladder 0.2003
+  A minus R: -0.0374 [90% -0.0594, -0.0154], better in 10 of 13 classes | ladder -0.0397 [-0.0653, -0.0164]
+
+THE NEXT TWO YEARS ALONE: Years 2 and 3 averaged, season end, 2+ games
+  32 reached 14+
+  R, retrained on this                           error at 14+ 0.1929  AUC 0.926  ladder 0.3024
+  A, the same paths                              error at 14+ 0.1706  AUC 0.941  ladder 0.2909
+  A minus R: -0.0223 [90% -0.0488, +0.0006], better in 7 of 13 classes | ladder -0.0115 [-0.0385, +0.0135]
+
+THE LIVE MODEL'S OWN TARGET: best single season of Years 2-3 at 14+, 8+ games, season end
+  315 rookies, 54 hits; both on the live pre-draft odds
+  the live odds, as published                    error at 14+ 0.2672  AUC 0.913  ladder 0.5653
+  A aimed at it                                  error at 14+ 0.2530  AUC 0.925  ladder 0.3984
+  A minus the live odds: -0.0142 [90% -0.0440, +0.0137], better in 7 of 13 classes
+
+BIGGEST DIFFERENCES at season end, A against R
+  helped: Martavis Bryant 2014 (R 4%, A 24%, B2S 14.2), Brandin Cooks 2014 (R 15%, A 67%, B2S 16.1), Justin Blackmon 2012 (R 82%, A 39%, B2S 5.8), Amari Cooper 2015 (R 89%, A 66%, B2S 13.9), Kelvin Benjamin 2014 (R 90%, A 67%, B2S 13.2), Tyreek Hill 2016 (R 17%, A 53%, B2S 18.6), Greg Little 2011 (R 59%, A 13%, B2S 9.0), JuJu Smith-Schuster 2017 (R 35%, A 70%, B2S 16.3)
+  hurt: Tank Dell 2023 (R 34%, A 90%, B2S 13.2), Jarvis Landry 2014 (R 63%, A 32%, B2S 15.9), DeAndre Hopkins 2013 (R 35%, A 18%, B2S 17.6), Garrett Wilson 2022 (R 86%, A 48%, B2S 14.1), DeVonta Smith 2021 (R 42%, A 24%, B2S 14.7), Stefon Diggs 2015 (R 28%, A 17%, B2S 14.5), Sammy Watkins 2014 (R 81%, A 51%, B2S 14.6), Chris Godwin 2017 (R 3%, A 2%, B2S 15.6)
