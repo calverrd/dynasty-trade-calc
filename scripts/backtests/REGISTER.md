@@ -192,6 +192,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   Report: players who missed 2+ team games scored 0.41 of what active players with the same usage did (the page uses x 0.3).
   **Check on W2, not a look (deep.py, rule and code committed together before the run):** past the owner's leagues' rostered counts, 0.307 -> 0.333 (+0.026 [+0.007, +0.045] at 90%), 7 of 10
   seasons, top 3 3.03 -> 3.55 (10 of 10). RB's order is slightly worse there (0.250 -> 0.224) with a better top 3 (2.34 -> 2.51). Holds.
+- **Dec 21 (night), filed with its code before scoring (scripts/backtests/scout_lists/PLAN.md; scored in 2026; k = 2, making 6 of 8):** the week's fill-in free agents ordered by projection (1); the
+  Rebuild list without the x 0.4 for age (1).
 
 ## Weekly Report: starter odds and "expect next" (its own dataset; section started Dec 21 2026)
 - Earlier: starter odds with the role score (Dec 10), lab 52's forms (Dec 12), J13 frozen (Dec 18).
