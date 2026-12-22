@@ -282,3 +282,6 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 - **Kicker "where drives stall" lab (owner, Dec 21):** scripts/backtests/k_drive_stall/PLAN.md, shadow. 3 looks:
   fourth-down rate, red-zone stall, component model. The bar is within-week pair order, with bias-matched MAE and raw
   bias as guards. Scored 2002–2025, with 2026 as the holdout after Week 18. Fable reads the plan before the run.
+- **Quota league's playoff pairs (found Dec 21):** the regular-season playoff simulation re-seeds it when Sleeper's setting is on (2025 and 2026), but its 2025
+  bracket kept bracket order (2023 and 2024 too, setting off). See this year's Week 16 pairs, then decide; it shifts that league's title odds next fall.
+- **Season-moments check:** run `tests/site/check_moments.mjs` on main after every January merge, and re-date `moments.mjs` when the stats move to 2027.

@@ -1109,3 +1109,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   (74% / 67%); cuts kept. JANUARY_PROCESS.md, NUMBERS.md, REGISTER.md. No live file changed.
 - Dec 21 (night): scripts/backtests/scout_lists/ (F1 fill-ins by projection 3.74 → 4.41 points passes; A1 Rebuild × 0.4 stays). main branch `scout-fixes` (local, not pushed): index.html injury fixes and the
   fill-in order, check_scout_audit.mjs (40 checks), N160.
+- Dec 21 (late): scripts/backtests/league_live/ (win chance during games, 1 look, pass: log loss 0.491 → 0.304 after Sunday's 1 p.m. games, 1,225 games 2023–2025), REGISTER.md,
+  JANUARY_PROCESS.md. main branch `league-audit` (local, not pushed): index.html (League playoff-week and game-day bugs, live win chance, Title odds, Scout / Stats / Rookies
+  fixes), tests/site/check_moments.mjs + moments.mjs + fixtures/sched-2026.json, site-checks.yml (its own job), NOTES, NUMBERS (N161, N162). Season moments 2,789 checks, 0 failed.

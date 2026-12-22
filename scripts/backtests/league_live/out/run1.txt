@@ -1,0 +1,13 @@
+10 league-seasons 2023-2025, 1225 games; weekly spread 21 to 29 points
+  after Saturday (1225 games with points still to come): log loss 0.491 pre-game -> 0.462 live (+0.029, 90% +0.018 to +0.041); the favorite won 75% -> 77%
+  after Sunday 1 p.m. games (1225 games with points still to come): log loss 0.491 pre-game -> 0.304 live (+0.187, 90% +0.167 to +0.208); the favorite won 75% -> 86%
+  after Sunday 4 p.m. games (1123 games with points still to come): log loss 0.496 pre-game -> 0.178 live (+0.318, 90% +0.297 to +0.340); the favorite won 74% -> 92%
+  before Monday night (923 games with points still to come): log loss 0.495 pre-game -> 0.137 live (+0.357, 90% +0.336 to +0.380); the favorite won 75% -> 94%
+  calibration, all moments, both sides of each game (said, got, n):
+    0%-20%: 4%, 2%, 2940
+    20%-40%: 30%, 29%, 1058
+    40%-60%: 50%, 50%, 996
+    60%-80%: 70%, 71%, 1058
+    80%-100%: 96%, 98%, 2940
+    95%+: 99.1%, 99.6%, 2027
+  PASS (log loss better at every moment; calibration within 6 points)

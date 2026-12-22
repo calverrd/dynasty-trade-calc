@@ -25,3 +25,6 @@ The card's % during games, and title odds during the playoffs (the same formula 
 
 ## Partial runs
 Dec 21: `--dry` once (random winners, `out/dry.txt`): fails as it should, every band near 50%. No real result was seen before filing.
+
+## Result (Dec 21, run 1, `out/run1.txt`)
+Pass: lower log loss at all four moments (smallest gain +0.029, 90% +0.018 to +0.041, after Saturday) and every band within 2 points.
