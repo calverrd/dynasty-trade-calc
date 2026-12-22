@@ -47,12 +47,13 @@ When a new bug is fixed, add a check for it here so it can't come back quietly.
 
 ## Season moments (Dec 21): check_moments.mjs, moments.mjs
 
-Every tab at 17 moments of a season (the real 2026 NFL schedule, a made-up league, the page's clock set to that moment) and
-with 12 kinds of missing data; two moments again at 390. It asks for page errors, junk values, anything stuck on
+Every tab at 25 moments of a season (the real 2026 NFL schedule, a made-up league, the page's clock set to that moment) and
+with 13 kinds of missing data; two moments again at 390. It asks for page errors, junk values, anything stuck on
 "Loading" and files asked for over and over everywhere, plus what each page should say at that moment. A page's audit
 isn't finished until this passes and its text has been read: `DUMP=<folder>` writes each tab's text, `ONLY=wk15-mon-night`
-runs one moment, `SHARD=1/2` half of them (about 17 minutes in all). Not covered: real leagues with odd settings, two-week
-playoff rounds, the K / DEF slots (the made-up league has none). **Each summer:** `moments.mjs` is dated 2026 and reads
+runs one moment, `SHARD=1/2` half of them (about 22 minutes in all). Eight are Gemini's (Dec 21): the last day of a
+championship week, and leagues that re-seed, play two-week rounds or a Toilet Bowl for 1.01, start a K and a D/ST, have a
+starter hurt mid-game or a level playoff game. Not covered: divisions with quotas, and the owner's real leagues. **Each summer:** `moments.mjs` is dated 2026 and reads
 data/stats/2026.json; when the stats move to a new season, save that season's schedule and re-date the moments.
 
 ## Heat colors (Dec 13)

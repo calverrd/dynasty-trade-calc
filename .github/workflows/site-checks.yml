@@ -187,9 +187,9 @@ jobs:
         if: always()
         run: python3 tests/report/test_odds_line.py
 
-  # (Dec 21, owner: "How do we still have so many bugs after these have been audited multiple times?") Every page at 17 moments
-  # of a season (Thursday night, mid-Sunday, Monday night, each playoff round, after the season, a new league year) and with 12
-  # kinds of missing data. About 17 minutes in all, so its own job in two halves; Tailwind live from the CDN.
+  # (Dec 21, owner: "How do we still have so many bugs after these have been audited multiple times?") Every page at 25 moments
+  # of a season (Thursday night, mid-Sunday, Monday night, each playoff round, after the season, a new league year) and with 13
+  # kinds of missing data. About 22 minutes in all, so its own job in two halves; Tailwind live from the CDN.
   moments:
     runs-on: ubuntu-latest
     timeout-minutes: 25

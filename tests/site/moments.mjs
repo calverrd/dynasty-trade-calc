@@ -13,19 +13,27 @@ function kickoffs(ROOT, shift = 0) {
   return g;
 }
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 2 ** 32; };
-// M: { now (ISO), week, type: regular / post / off / pre, season, field (playoff teams), over, fresh (a new league year) }
+// M: { now (ISO), week, type: regular / post / off / pre, season, field (playoff teams), fresh (a new league year), pws (first
+//   playoff week, 15), reseed / twoWeek (Sleeper's playoff settings), div (4 divisions), kdef (a kicker and a D/ST start),
+//   hurt (a starter in a game being played goes Out), tie (the 4 v 5 seeds' game ends level, not yet settled by Sleeper) }
 export function buildMoment(ROOT, M) {
   const now = Date.parse(M.now), season = M.season || 2026, shift = season === 2026 ? 0 : 364, KO = kickoffs(ROOT, shift);
   const st = g => (now >= g.ko + 3.2 * H ? 'complete' : now >= g.ko ? 'in_game' : 'pre_game');
   const names = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/sleeper-names.json'), 'utf8')).p, proj0 = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/proj.json'), 'utf8'));
-  const gameOf = (w, tm) => KO.find(g => g.week === w && (g.home === tm || g.away === tm)), tmOf = id => (names[id] || [])[2] || '';
-  const { L, body } = buildLeague(ROOT), n = 12, field = M.field || 6, regEnd = 14, league = body[`/league/${L}`], rosters = body[`/league/${L}/rosters`];
+  const gameOf = (w, tm) => KO.find(g => g.week === w && (g.home === tm || g.away === tm)), tmOf = id => (names[id] || [])[2] || (/^[A-Z]{2,3}$/.test(id) ? id : '');
+  const { L, body } = buildLeague(ROOT), n = 12, field = M.field || 6, regEnd = (M.pws || 15) - 1, league = body[`/league/${L}`], rosters = body[`/league/${L}/rosters`];
   // one player's points in week w as of now (a deterministic draw around his projection)
   const full = (id, w) => Math.round(100 * Math.max(0, ((proj0.p[id] || [6])[0]) * (0.3 + 1.4 * hash(`${id}|${w}`)))) / 100;
   const pts = (id, w) => { const g = gameOf(w, tmOf(id)); if (!g) return 0; const s = st(g); return s === 'complete' ? full(id, w) : s === 'in_game' ? Math.round(100 * full(id, w) * (now - g.ko) / (3.2 * H)) / 100 : 0; };
   // lineups: legal ones (the fixture's own starters are just the 9 most valuable), best projection first
   const OK = [['QB'], ['RB'], ['RB'], ['WR'], ['WR'], ['TE'], ['RB', 'WR', 'TE'], ['RB', 'WR', 'TE'], ['QB', 'RB', 'WR', 'TE']], ph = id => (proj0.p[id] || [0])[0];
   rosters.forEach(r => { const used = new Set(), L0 = r.players.slice().sort((a, b) => ph(b) - ph(a)); r.starters = OK.map(ps => { const id = L0.find(x => !used.has(x) && ps.includes((names[x] || [])[1])) || '0'; used.add(id); return id; }); });
+  if (M.kdef) {   // one kicker and one D/ST a team, both starting
+    const tms = [...new Set(KO.flatMap(g => [g.home, g.away]))].sort(), kOf = tm => Object.keys(names).find(id => names[id][1] === 'K' && names[id][2] === tm), ks = tms.map(kOf).filter(Boolean), pos0 = league.roster_positions;
+    rosters.forEach((r, i) => { const k = ks[i], d = tms[tms.length - 1 - i]; r.players = [...r.players, k, d]; r.starters = [...r.starters, k, d]; });
+    league.roster_positions = [...pos0.filter(x => !/^(BN|IR|TAXI)$/.test(x)), 'K', 'DEF', ...pos0.filter(x => /^(BN|IR|TAXI)$/.test(x))];
+    Object.assign(league.scoring_settings, { fgm_0_19: 3, fgm_20_29: 3, fgm_30_39: 3, fgm_40_49: 4, fgm_50p: 5, xpm: 1, sack: 1, int: 2, fum_rec: 2, def_td: 6, safe: 2, pts_allow_0: 10, pts_allow_1_6: 7, pts_allow_7_13: 4, pts_allow_14_20: 1, pts_allow_28_34: -1, pts_allow_35p: -4 });
+  }
   // roster 1 (you) starts a weak RB and WR, so the lineup check has work to do
   const mk = (rid, mid, w) => { const r = rosters[rid - 1], sp = r.starters.map(id => pts(id, w)), pp = {}; r.players.forEach(id => { pp[id] = pts(id, w); });
     return { roster_id: rid, matchup_id: mid, starters: r.starters, players: r.players, starters_points: sp, players_points: pp, points: Math.round(100 * sp.reduce((a, b) => a + b, 0)) / 100 }; };
@@ -41,14 +49,15 @@ export function buildMoment(ROOT, M) {
     if (w <= lastReg) { const by = {}; rows.forEach(x => { (by[x.matchup_id] = by[x.matchup_id] || []).push(x); }); Object.values(by).forEach(([a, b]) => { const A = rec[a.roster_id - 1], B = rec[b.roster_id - 1]; A.pf += a.points; B.pf += b.points; if (a.points >= b.points) { A.w++; B.l++; } else { B.w++; A.l++; } }); }
   }
   const order = rec.map((r, i) => i + 1).sort((a, b) => rec[b - 1].w - rec[a - 1].w || rec[b - 1].pf - rec[a - 1].pf);
-  rosters.forEach((r, i) => { r.settings = { wins: rec[i].w, losses: rec[i].l, ties: 0, fpts: Math.floor(rec[i].pf), fpts_decimal: 0, ppts: Math.floor(rec[i].pf * 1.12), ppts_decimal: 0 }; });
+  rosters.forEach((r, i) => { r.settings = { wins: rec[i].w, losses: rec[i].l, ties: 0, fpts: Math.floor(rec[i].pf), fpts_decimal: 0, ppts: Math.floor(rec[i].pf * 1.12), ppts_decimal: 0, ...(M.div ? { division: (i % 4) + 1 } : {}) }; });
   // brackets in Sleeper's shape (its placement games in round 2 of an 8-team field carry no p)
   const wb = [], lb = [], seed = i => order[i - 1], e = (r, m, t1, t2, x = {}) => ({ r, m, t1, t2, w: null, l: null, ...x });
   if (!M.fresh) {
     if (field === 8) { wb.push(e(1, 1, seed(1), seed(8)), e(1, 2, seed(4), seed(5)), e(1, 3, seed(2), seed(7)), e(1, 4, seed(3), seed(6)), e(2, 5, null, null, { t1_from: { w: 1 }, t2_from: { w: 2 } }), e(2, 6, null, null, { t1_from: { w: 3 }, t2_from: { w: 4 } }),
       e(2, 7, null, null, { t1_from: { l: 1 }, t2_from: { l: 2 } }), e(2, 8, null, null, { t1_from: { l: 3 }, t2_from: { l: 4 } }), e(3, 9, null, null, { p: 1, t1_from: { w: 5 }, t2_from: { w: 6 } }), e(3, 10, null, null, { p: 3, t1_from: { l: 5 }, t2_from: { l: 6 } }), e(3, 11, null, null, { p: 5, t1_from: { w: 7 }, t2_from: { w: 8 } }), e(3, 12, null, null, { p: 7, t1_from: { l: 7 }, t2_from: { l: 8 } }));
       lb.push(e(1, 1, seed(9), seed(12)), e(1, 2, seed(10), seed(11)), e(2, 3, null, null, { p: 1, t1_from: { w: 1 }, t2_from: { w: 2 } }), e(2, 4, null, null, { p: 3, t1_from: { l: 1 }, t2_from: { l: 2 } })); }
-    else { const six = (B, a) => B.push(e(1, 1, a(4), a(5)), e(1, 2, a(3), a(6)), e(2, 3, a(1), null, { t2_from: { w: 1 } }), e(2, 4, a(2), null, { t2_from: { w: 2 } }), e(2, 5, null, null, { p: 5, t1_from: { l: 1 }, t2_from: { l: 2 } }), e(3, 6, null, null, { p: 1, t1_from: { w: 3 }, t2_from: { w: 4 } }), e(3, 7, null, null, { p: 3, t1_from: { l: 3 }, t2_from: { l: 4 } })); six(wb, seed); six(lb, i => seed(i + 6)); }
+    else { const six = (B, a) => B.push(e(1, 1, a(4), a(5)), e(1, 2, a(3), a(6)), e(2, 3, a(1), null, { t2_from: { w: 1 } }), e(2, 4, a(2), null, { t2_from: { w: 2 } }), e(2, 5, null, null, { p: 5, t1_from: { l: 1 }, t2_from: { l: 2 } }), e(3, 6, null, null, { p: 1, t1_from: { w: 3 }, t2_from: { w: 4 } }), e(3, 7, null, null, { p: 3, t1_from: { l: 3 }, t2_from: { l: 4 } })); six(wb, seed); six(lb, i => seed(i + 6));
+      if (M.reseed) [wb, lb].forEach(B => B.filter(g => g.r === 2).forEach(g => { delete g.t1_from; delete g.t2_from; })); }   // Sleeper leaves a re-seeded league's round 2 blank
   }
   for (let w = regEnd + 1; w <= 18; w++) {
     const r = w - regEnd, rows = [], seen = new Set(); let mid = 0;
@@ -61,8 +70,9 @@ export function buildMoment(ROOT, M) {
   }
   for (let w = 1; w <= 18; w++) { body[`/league/${L}/matchups/${w}`] = body[`/league/${L}/wk/${w}`] || []; delete body[`/league/${L}/wk/${w}`]; }
   body[`/league/${L}/winners_bracket`] = wb; body[`/league/${L}/losers_bracket`] = lb;
+  if (M.tie) { const rs = body[`/league/${L}/matchups/${M.week}`]; [seed(4), seed(5)].forEach(t => { rs.find(x => x.roster_id === t).custom_points = 111.1; }); const g = wb[0]; [g.t1, g.t2] = [seed(5), seed(4)]; }
   Object.assign(league, { season: String(season), status: M.fresh ? M.status || 'pre_draft' : M.type === 'regular' && M.week <= 17 ? 'in_season' : 'complete' });
-  Object.assign(league.settings, { playoff_teams: field, playoff_type: 0, playoff_round_type: 0, playoff_seed_type: 0, leg: M.week });
+  Object.assign(league.settings, { playoff_teams: field, playoff_type: 0, playoff_round_type: M.twoWeek ? 2 : 0, playoff_seed_type: M.reseed ? 1 : 0, playoff_week_start: regEnd + 1, leg: M.week });
   body['/state/nfl'] = { season: String(M.stateSeason || season), season_type: M.type, week: M.week, display_week: M.week, leg: M.week, league_season: String(season), previous_season: String(season - 1) };
   // the weekly files: week and season moved; a projections run lists the teams still to play at its last build (Sunday 3:57 p.m. Eastern at the latest)
   const pw = M.projWeek != null ? M.projWeek : Math.max(1, Math.min(18, M.type === 'regular' ? M.week : 18)), wkG = KO.filter(g => g.week === pw), sun = Math.max(...wkG.filter(g => new Date(g.date + 'T12:00Z').getUTCDay() === 0).map(g => g.ko)), built = Math.min(now, sun - 4.4 * H);
@@ -73,10 +83,14 @@ export function buildMoment(ROOT, M) {
   const thru = M.season && M.season > 2026 ? 18 : M.type === 'regular' ? M.week - 1 : 18;
   files['data/stats/2026.json'] = b => { const o = { ...b, weeks: Math.min(b.weeks, thru), players: {} }; Object.entries(b.players).forEach(([k, p]) => { const rows = p.rows.filter(r => r[0] <= thru); if (rows.length) o.players[k] = { ...p, rows }; });
     if (Array.isArray(b.k)) o.k = b.k.filter(r => r[0] <= thru); if (b.def && b.def.rows) o.def = { ...b.def, rows: b.def.rows.filter(r => r[0] <= thru) }; return o; };
+  // hurt: a starter whose game is being played right now, tagged Out (your opponent's first, else anyone's)
+  const hurt = M.hurt ? (() => { const rs = body[`/league/${L}/matchups/${M.week}`], me = rs[0] && rs.find(x => x.roster_id === 1), L1 = [...rs.filter(x => me && x.matchup_id === me.matchup_id && x !== me), ...rs];
+    for (const x of L1) { const id = x.matchup_id != null && x.starters.find(i => { const g = gameOf(M.week, tmOf(i)); return g && st(g) === 'in_game' && ph(i) >= 5; }); if (id) return { id, rid: x.roster_id }; } return null; })() : null;
   const sleeperProj = url => { const u = new URL(url), pos = u.searchParams.getAll('position[]'), w = +u.pathname.split('/').pop();
+    if (pos.includes('K')) return Object.keys(names).filter(id => names[id][1] === 'K' && gameOf(w, tmOf(id))).map(id => { const g = gameOf(w, tmOf(id)), tm = tmOf(id); return { player_id: id, team: tm, opponent: g.home === tm ? g.away : g.home, stats: { fgm: 1.7, fgm_30_39: 1.7, xpm: 2.2 }, player: { position: 'K', first_name: names[id][0].split(' ')[0], last_name: names[id][0].split(' ').slice(1).join(' '), injury_status: null, team: tm } }; });
     return Object.entries(proj0.p).filter(([id]) => names[id] && pos.includes(names[id][1]) && gameOf(w, tmOf(id))).map(([id, v]) => { const g = gameOf(w, tmOf(id)), tm = tmOf(id);
-      return { player_id: id, team: tm, opponent: g.home === tm ? g.away : g.home, stats: { rec_yd: v[0] * 10, pts_ppr: v[0] }, player: { position: names[id][1], first_name: names[id][0].split(' ')[0], last_name: names[id][0].split(' ').slice(1).join(' '), injury_status: null, team: tm } }; }); };
+      return { player_id: id, team: tm, opponent: g.home === tm ? g.away : g.home, stats: { rec_yd: v[0] * 10, pts_ppr: v[0] }, player: { position: names[id][1], first_name: names[id][0].split(' ')[0], last_name: names[id][0].split(' ').slice(1).join(' '), injury_status: hurt && hurt.id === id ? 'Out' : null, team: tm } }; }); };
   const list = K => K.map((g, i) => ({ status: st(g), date: g.date, home: g.home, week: g.week, game_id: String(i), away: g.away }));
   return { L, body, files, sched: list(KO), schedOf: y => (y === 2026 || y === 2027 ? list(y === season ? KO : kickoffs(ROOT, y === 2026 ? 0 : 364)) : []),   // each season asked for gets its own
-    sleeperProj, statusOf: (w, tm) => { const g = gameOf(w, tm); return g ? st(g) : ''; }, tmOf, names, order, seed };
+    sleeperProj, statusOf: (w, tm) => { const g = gameOf(w, tm); return g ? st(g) : ''; }, tmOf, names, order, seed, hurt };
 }

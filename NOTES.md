@@ -1088,7 +1088,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     draft_latest.json in `pool()`. Done (Audit status).
 - **Season moments (Dec 21; owner: "How do we still have so many bugs after these have been audited multiple times?").** The
   audits ran on a normal week; these bugs only show while games are on, in the playoffs or outside the season.
-  tests/site/check_moments.mjs opens every tab at 17 moments and with 12 kinds of missing data (tests/site/README.md); on the
+  tests/site/check_moments.mjs opens every tab at 25 moments and with 13 kinds of missing data (tests/site/README.md); on the
   site before the fixes it failed 26+ times. From now on an audit runs it, and reads its text dump, before calling a page done.
   - League, Matchups: `muGameOf(w)` reads each NFL game's status from Sleeper's schedule for the league's own season
     (`lgSched`, apart from `SCHED`, which follows the stats' season). It locks the lineup check, makes a week Final once its last
@@ -1100,6 +1100,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Sleeper fills them: its stated ones, else re-seeded (matched 3 of 3 seasons), else bracket order (quota leagues, 3 of 3).
     Not worked out for two-week rounds. January: the regular-season simulation still re-seeds the quota league when Sleeper's
     setting says so; its 2025 bracket didn't. Check this year's Week 16 pairs before changing it.
+  - Gemini's audit (Dec 21) held the branch for two edge cases, both reproduced first, then fixed: a level playoff game read
+    100% for both teams until Sleeper settled it (now the higher seed, Sleeper's rule); Scout said "Season over" on the last
+    day of a championship week before its last kickoff (`waiverWeekInfo` now stays on that week; lifting the "over" flag alone
+    would have offered Week 18 fill-ins). Its blind spots are moments in the check now.
   - Scout: `pickupsOver()` (no more weeks that count for the synced league) stops the weekly fill-ins; `waiverWeekInfo().begun`
     leaves out teams already playing. `ppReady` uses the league's season (it and the waiver list asked for two seasons'
     schedules in turn, without end, whenever the stats were still on last year's).

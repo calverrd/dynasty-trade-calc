@@ -8180,7 +8180,11 @@
       const d = SCHED.data;
       if (!d || !d.length) return null;
       const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-      const wk = d.filter(g => String(g.date) > iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
+      let wk = d.filter(g => String(g.date) > iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
+      // (Dec 21, Gemini) the last day of the last week that counts: a game still to kick off today keeps that week up (it moved
+      // to Week 18, or to no week, on the morning of a championship's last game, and Scout said "Season over")
+      const end = owners.length ? leagueChampWeek().end : 18;
+      if (wk > end && d.some(g => Number(g.week) === end && String(g.date) >= iso && (g.status || 'pre_game') === 'pre_game')) wk = end;
       if (wk === 99) return null;
       const playing = new Set(d.filter(g => Number(g.week) === wk).flatMap(g => [teamKey(g.home), teamKey(g.away)]));
       const all = new Set(d.flatMap(g => [teamKey(g.home), teamKey(g.away)]));
@@ -10330,13 +10334,17 @@
       const row = {}; data.forEach(x => { row[x.roster_id] = x; });
       const ix = rid => m.ix[keyOf[rid]], later = (a, b) => (ix(a) == null || ix(b) == null ? 0.5 : muCdf((m.mu[ix(a)] - m.mu[ix(b)]) / (m.sd * Math.SQRT2)));
       const posted = sw === w && data.some(x => ptsOf(x) > 0), pj = muProjFor(w), gameOf = muGameOf(w), done = posted && muWeekDone(w), memo = {};
+      // seeds: the league's own order where it has division spots, else record then points (as the playoff model breaks ties)
+      const byRec = m.keys.slice().sort((a, b) => m.w0[m.ix[b]] - m.w0[m.ix[a]] || m.pf0[m.ix[b]] - m.pf0[m.ix[a]]);
+      const seeds = m.quota ? playoffSeeds(byRec.map(k => m.ix[k]), m.pt, m.quota, m.div, null).map(i => m.keys[i]) : [], bySeed = [...seeds, ...byRec.filter(k => !seeds.includes(k))], rankOf = rid => bySeed.indexOf(keyOf[rid]);
+      // (Dec 21, Gemini) a level score goes to the higher seed, Sleeper's playoff rule (it read 100% for both teams)
+      const won = (a, b) => { const x = ptsOf(row[a]), y = ptsOf(row[b]); return x > y || (x === y && rankOf(a) < rankOf(b)) ? 1 : 0; };
       const pOf = (r, a, b) => {
         if (r !== cur || !row[a] || !row[b]) return later(a, b);
         const id = `${a}|${b}`;
-        if (memo[id] == null) memo[id] = done ? (ptsOf(row[a]) >= ptsOf(row[b]) ? 1 : 0) : pj && gameOf ? muLiveP(muSide(row[a], w, pj, gameOf), muSide(row[b], w, pj, gameOf), m.sd) : later(a, b);
+        if (memo[id] == null) memo[id] = done ? won(a, b) : pj && gameOf ? muLiveP(muSide(row[a], w, pj, gameOf), muSide(row[b], w, pj, gameOf), m.sd) : later(a, b);
         return memo[id];
       };
-      const byRec = m.keys.slice().sort((a, b) => m.w0[m.ix[b]] - m.w0[m.ix[a]] || m.pf0[m.ix[b]] - m.pf0[m.ix[a]]), rankOf = rid => byRec.indexOf(keyOf[rid]);
       const reseed = !!lg.playoffReseed && !m.quota && !m.bracket, o = bracketOdds(br.w, pOf, rankOf, reseed);
       if (!o) return { msg: 'Sleeper\'s bracket for this league couldn\'t be read.' };
       const tb = m.bracket && br.l.length ? bracketOdds(br.l, pOf, rankOf, false) : null;   // leagues whose rules give 1.01 to the Toilet Bowl winner

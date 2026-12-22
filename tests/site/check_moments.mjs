@@ -31,7 +31,13 @@ const MOMENTS = {
   'wk14-tue': { now: '2026-12-15T15:00Z', week: 14, type: 'regular' }, 'wk15-wed': { now: '2026-12-16T18:00Z', week: 15, type: 'regular' },
   'wk15-sun-mid': { now: '2026-12-20T19:30Z', week: 15, type: 'regular' }, 'wk15-mon-night': { now: '2026-12-22T02:30Z', week: 15, type: 'regular', field: 8 },
   'wk15-tue': { now: '2026-12-22T15:00Z', week: 15, type: 'regular' }, 'wk16-sun-mid': { now: '2026-12-27T19:30Z', week: 16, type: 'regular', field: 8 },
-  'wk17-mon-night': { now: '2027-01-05T02:30Z', week: 17, type: 'regular' }, 'wk18-wed': { now: '2027-01-06T18:00Z', week: 18, type: 'regular' },
+  'wk17-mon-night': { now: '2027-01-05T02:30Z', week: 17, type: 'regular' },
+  // (Gemini, Dec 21) the last day of a championship week before its last game, and league shapes the ones above don't have
+  'wk17-mon-noon': { now: '2027-01-04T21:00Z', week: 17, type: 'regular' }, 'wk18-sun-morn': { now: '2027-01-10T15:00Z', week: 18, type: 'regular', pws: 16 },
+  'reseeded': { now: '2026-12-20T19:30Z', week: 15, type: 'regular', reseed: true }, 'two-week-rounds': { now: '2026-12-22T02:30Z', week: 15, type: 'regular', twoWeek: true },
+  'toilet-bowl': { now: '2026-12-22T02:30Z', week: 15, type: 'regular', field: 8, div: true, rules: true }, 'kicker-dst': { now: '2026-12-20T19:30Z', week: 15, type: 'regular', field: 8, kdef: true },
+  'hurt-mid-game': { now: '2026-12-20T19:30Z', week: 15, type: 'regular', field: 8, hurt: true }, 'tied-playoff': { now: '2026-12-22T15:00Z', week: 15, type: 'regular', tie: true },
+  'wk18-wed': { now: '2027-01-06T18:00Z', week: 18, type: 'regular' },
   'nfl-playoffs': { now: '2027-01-20T18:00Z', week: 2, type: 'post' }, 'february': { now: '2027-02-20T18:00Z', week: 0, type: 'off' },
   'may-new-league': { now: '2027-05-10T18:00Z', week: 0, type: 'off', season: 2027, fresh: true, noSched: true, projSeason: 2026, projWeek: 18 },
   'aug-preseason': { now: '2027-08-20T18:00Z', week: 2, type: 'pre', season: 2027, fresh: true, status: 'in_season', projSeason: 2026, projWeek: 18 },
@@ -40,7 +46,7 @@ const MOMENTS = {
 const bad = re => u => re.test(u);
 const FAILS = { 'sleeper-down': { at: 'wk10-sun-mid', dead: bad(/api\.sleeper\./) }, 'matchups-down': { at: 'wk15-mon-night', dead: bad(/\/matchups\//) }, 'schedule-down': { at: 'wk15-mon-night', dead: bad(/\/schedule\//) },
   'brackets-down': { at: 'wk15-mon-night', dead: bad(/_bracket/) }, 'state-down': { at: 'wk15-mon-night', dead: bad(/\/state\/nfl/) }, 'no-proj-file': { at: 'wk15-mon-night', dead: bad(/data\/proj\.json/) },
-  'stale-proj': { at: 'wk15-wed', M: { projWeek: 14 } }, 'no-stats': { at: 'wk15-wed', dead: bad(/data\/stats\//) }, 'no-lines': { at: 'wk15-wed', dead: bad(/data\/lines\.json/) },
+  'proj-feed-down': { at: 'wk15-mon-night', dead: bad(/api\.sleeper\.com/), league: true }, 'stale-proj': { at: 'wk15-wed', M: { projWeek: 14 } }, 'no-stats': { at: 'wk15-wed', dead: bad(/data\/stats\//) }, 'no-lines': { at: 'wk15-wed', dead: bad(/data\/lines\.json/) },
   'no-depth-chart': { at: 'wk15-wed', dead: bad(/data\/(depth-chart|player-context|age-curves)\.json/) }, 'no-boards': { at: 'wk15-wed', dead: bad(/data\/(rookie-y2|pick-odds|board-consensus|[a-z]+-board|predraft-[a-z0-9]+|prospects-2028)\.json/) }, 'no-reports': { at: 'wk15-wed', dead: bad(/data\/(reports\/|streamers|stream-scorecard|proj-scorecard|kdst-scorecard|finish-ranges)/) } };
 let pass = 0, fail = 0; const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x != null ? ' :: ' + String(x).slice(0, 420) : ''}`); return c; };
@@ -77,12 +83,12 @@ async function text(page, tab) {
 }
 const JUNK = /\bNaN\b|\bundefined\b|\[object |\bInfinity\b|Invalid Date|(?<![A-Za-z] )\bnull\b(?! )/, STUCK = /^.*\bLoading\b.*$/gm;
 async function league(name, M, S) {
-  const { B, page, ev } = S, live = M.type === 'regular', w = M.week, wk = B.sched.filter(g => g.week === w), all = live && wk.every(g => g.status === 'complete'), any = live && wk.some(g => g.status !== 'pre_game');
+  const p0 = M.pws || 15, { B, page, ev } = S, live = M.type === 'regular', w = M.week, wk = B.sched.filter(g => g.week === w), all = live && wk.every(g => g.status === 'complete'), any = live && wk.some(g => g.status !== 'pre_game');
   await page.evaluate(() => { try { localStorage.setItem('dtc_lgsub', 'season'); } catch (e) { /* */ } }); await ev(`switchTab('league')`); await sleep(3200);
   const T = async id => (await page.evaluate(i => { const e = document.getElementById(i); return e && !e.classList.contains('hidden') ? e.textContent.replace(/\s+/g, ' ') : ''; }, id)), mu = await T('matchupsCard'), po = await T('playoffCard'), snap = await T('lgSnap');
   if (M.type === 'pre') { ok(`${name}: preseason weeks aren't the league's weeks (Week 1 is up)`, /Wk 1(?!\d)/.test(snap) && /^Matchups.{0,60}Upcoming/.test(mu), `${snap.slice(80, 240)} || ${mu.slice(0, 90)}`); return; }
   if (M.fresh && !live) { ok(`${name}: a new league year reads "Not started"`, /Not started/.test(snap) && !/Season over/.test(snap) && !/Final/.test(mu.slice(0, 80)), `${snap.slice(80, 240)} || ${mu.slice(0, 90)}`); return; }
-  if (live && w <= 17) {
+  if (live && w <= p0 + 2) {
     const want = all ? 'Final' : any ? 'In progress' : 'Upcoming'; ok(`${name}: the week reads ${want}`, new RegExp(`^Matchups.{0,60}${want}`).test(mu), mu.slice(0, 120));
     if (!all) {
       const pr = await page.evaluate(() => [...document.querySelectorAll('[data-mu-open]')].map(b => [...b.querySelectorAll('span.w-12')].map(x => x.textContent)).filter(x => x.length === 2)), num = x => (/^</.test(x) ? 0 : /^>/.test(x) ? 100 : parseInt(x, 10));
@@ -100,16 +106,26 @@ async function league(name, M, S) {
     ok(`${name}: the lineup check moves nobody whose game has started`, !names.some(t => started.some(n => t.includes(n))), names.join(' | '));
     if (!any && w <= 14) ok(`${name}: the lineup check has something to say before kickoff (the case can fail)`, names.length > 0, mu.slice(0, 200));
   }
-  if (live && w >= 15 && w <= 17) {
+  const wkData = `(MU.fresh['${B.L}|${w}'] || MU.cache['${B.L}|${w}'] || [])`;
+  if (M.twoWeek) { ok(`${name}: two-week rounds say why there are no title odds`, /two-week rounds/.test(po) && !/NaN/.test(po), po.slice(0, 160)); return; }
+  if (M.reseed) {   // every round 2 pair the odds can reach: the best seed left meets the worst (byes 1 and 2; 3 v 6 and 4 v 5 in round 1)
+    const P2 = JSON.parse(await ev(`JSON.stringify((() => { const out = [], rk = ${JSON.stringify(B.order)}; bracketOdds(muBrackets('${B.L}').w, (r, a, b) => { if (r === 2) out.push([rk.indexOf(a) + 1, rk.indexOf(b) + 1].sort((x, y) => x - y)); return 0.5; }, t => rk.indexOf(t), true); return out; })())`));
+    ok(`${name}: round 2 pairs the best seed with the worst one left (${P2.length} pairs)`, (z => z.length === 6 && ['1-4', '1-5', '1-6', '2-3', '2-4', '2-5'].every((k, i) => z[i] === k))([...new Set(P2.map(q => q.join('-')))].sort()), JSON.stringify(P2.slice(0, 12)));
+  }
+  if (M.rules) { const t = (po.match(/the winner picks 1\.01\): (.*)$/) || [])[1] || '', s = [...t.matchAll(/(<|>)?(\d+)%/g)].reduce((a, x) => a + (x[1] === '<' ? 0.25 : +x[2]), 0); ok(`${name}: the Toilet Bowl's chances at 1.01 add to 100`, Math.abs(s - 100) <= 3, t || po.slice(-160)); }
+  if (M.kdef) { const r = JSON.parse(await ev(`JSON.stringify((() => { const pj = muProjFor(${w}); return ${wkData}.map(x => x.starters.slice(-2).map(id => (pj.v(id) || {}).v)); })())`)); ok(`${name}: every kicker and D/ST with a game carries a projection`, r.length === 12 && r.every(([k, d]) => k > 0 && d != null), JSON.stringify(r)); }
+  if (M.hurt) { const h = B.hurt, r = h && JSON.parse(await ev(`JSON.stringify((() => { const pj = muProjFor(${w}), g = muGameOf(${w}), x = ${wkData}.find(z => z.roster_id === ${h.rid}), S = muSide(x, ${w}, pj, g), S0 = muSide({ ...x, starters: x.starters.filter(i => i !== '${h.id}') }, ${w}, pj, g); return { now: pj.v('${h.id}').v, set: pj.set('${h.id}').v, left: S.left - S0.left, share: S.share, share0: S0.share }; })())`)); ok(`${name}: a starter hurt in his game adds nothing more, and doesn't widen his team's spread`, r && r.now === 0 && r.set > 0 && Math.abs(r.left) < 1e-9 && r.share < r.share0, JSON.stringify(r)); }
+  if (M.tie) { const c = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#playoffCard tbody tr')].map(r => [r.cells[0].textContent.trim().replace(/ YOU$/, ''), r.lastElementChild.textContent]))), a = c[`Team ${B.order[3]}`], b = c[`Team ${B.order[4]}`]; ok(`${name}: a level playoff game goes to the higher seed, 100 / 0`, /^100%/.test(a) && /^0%/.test(b), `higher seed ${a} | lower seed ${b}`); }
+  if (live && w >= p0 && w <= p0 + 2) {
     const f = M.field || 6, inn = new Set(B.order.slice(0, f)), nm = r => `Team ${r}`, idle = B.body[`/league/${B.L}/matchups/${w}`].filter(x => x.matchup_id == null).map(x => x.roster_id);
     const line = lab => { const m = mu.match(new RegExp(`${lab}: ((?:Team \\d+(?:, )?)+)`)); return m ? m[1].split(', ') : []; };
-    if (idle.length) ok(`${name}: teams without a game are told apart (${idle.length})`, !/On bye \/ not playing/.test(mu) && idle.every(r => (w === 15 ? (inn.has(r) ? line('Playoff bye') : [...line('Toilet Bowl bye'), ...line('Missed the playoffs')]) : inn.has(r) ? [...line('Knocked out')] : [...line('Missed the playoffs'), ...line('Toilet Bowl bye')]).includes(nm(r))), mu.slice(-260));
-    const nPo = (mu.match(new RegExp(`Playoffs R${w - 14}(?!\\d)`, 'g')) || []).length; if (w === 16) ok(`${name}: 2 semifinals read "Playoffs R2", placement games don't`, nPo === 2, nPo);
+    if (idle.length) ok(`${name}: teams without a game are told apart (${idle.length})`, !/On bye \/ not playing/.test(mu) && idle.every(r => (w === p0 ? (inn.has(r) ? line('Playoff bye') : [...line('Toilet Bowl bye'), ...line('Missed the playoffs')]) : inn.has(r) ? [...line('Knocked out')] : [...line('Missed the playoffs'), ...line('Toilet Bowl bye')]).includes(nm(r))), mu.slice(-260));
+    const nPo = (mu.match(new RegExp(`Playoffs R${w - p0 + 1}(?!\\d)`, 'g')) || []).length; if (w === 16) ok(`${name}: 2 semifinals read "Playoffs R2", placement games don't`, nPo === 2, nPo);
     const tt = await page.evaluate(() => [...document.querySelectorAll('#playoffCard tbody tr')].map(r => r.querySelector('[data-title]').textContent)), s = tt.reduce((a, x) => a + (/^</.test(x) ? 0.25 : /^>/.test(x) ? 99.75 : parseFloat(x)), 0);
     ok(`${name}: title odds are up and add to 100`, tt.length >= 2 && Math.abs(s - 100) <= 3, `${tt.length} teams, ${s} :: ${po.slice(0, 160)}`);
-    if (w === 17 && !all) ok(`${name}: championship week shows two teams`, tt.length === 2, tt.length);
+    if (w === p0 + 2 && !all) ok(`${name}: championship week shows two teams`, tt.length === 2, tt.length);
   }
-  if (!live && !M.fresh || (live && w === 18)) { const fin = B.body[`/league/${B.L}/winners_bracket`].find(x => x.p === 1); ok(`${name}: the champion is named`, fin && fin.w && po.includes(`Champion: Team ${fin.w} `), po.slice(0, 200)); ok(`${name}: the snapshot says the season is over`, /Season over/.test(snap), snap.slice(0, 260)); }
+  if (!live && !M.fresh || (live && w > p0 + 2)) { const fin = B.body[`/league/${B.L}/winners_bracket`].find(x => x.p === 1); ok(`${name}: the champion is named`, fin && fin.w && po.includes(`Champion: Team ${fin.w} `), po.slice(0, 200)); ok(`${name}: the snapshot says the season is over`, /Season over/.test(snap), snap.slice(0, 260)); }
   if (name === 'wk15-mon-night') {   // a refresh Sleeper doesn't answer keeps the scores
     const before = await page.evaluate(() => document.querySelectorAll('[data-mu-open]').length); S.D.dead = u => /matchups|schedule/.test(u); await page.evaluate(() => document.querySelector('[data-mu-refresh]').click()); await sleep(900);
     const after = await page.evaluate(() => document.querySelectorAll('[data-mu-open]').length); ok(`${name}: a failed refresh keeps the ${before} games`, before > 0 && after === before, after); S.D.dead = () => false;
@@ -135,8 +151,9 @@ async function read(name, S, width) {
     ok(`${at}: no page errors`, errs.length === n0, errs.slice(n0, n0 + 2).join(' | '));
     const j = x.match(JUNK); ok(`${at}: no junk values`, !j, j && x.slice(Math.max(0, j.index - 80), j.index + 60).replace(/\s+/g, ' '));
     // after the season, and in its first weeks (each of these was wrong before Dec 21)
-    const T0 = ALL[name], end = T0 && !T0.fresh && (T0.type !== 'regular' || T0.week >= 18);
+    const T0 = ALL[name], end = T0 && !T0.fresh && (T0.type !== 'regular' || T0.week > (T0.pws || 15) + 2);
     if (end && t === 'scout' && sub === 'signals') ok(`${at}: no weekly fill-ins after the league's last week`, /Season over/i.test(x) && !/Injury fill-ins/.test(x), x.slice(0, 200));
+    if ((name === 'wk17-mon-noon' || name === 'wk18-sun-morn') && t === 'scout' && sub === 'signals') ok(`${at}: Scout stays on the championship week until its last kickoff`, !/Season over/i.test(x) && new RegExp(`Week ${T0.week}\\b`).test(x.slice(0, 200)) && /Injury fill-ins/.test(x), x.slice(0, 200).replace(/\n/g, ' | '));
     if (T0 && T0.type !== 'regular' && t === 'stats' && sub === 'proj') ok(`${at}: old projections say so`, /last season's Week \d+ projections/.test(x), x.slice(0, 200));
     if (T0 && T0.type !== 'regular' && !T0.fresh && t === 'stats' && sub === 'stream') ok(`${at}: a finished schedule says so`, /regular season is over/.test(x), x.slice(0, 200));
     if (T0 && t === 'stats' && sub === 'players') ok(`${at}: the season's players are listed`, !/No players match/.test(x) && !/· 0 players/.test(x), (x.match(/.{0,40}players · .{0,20}/) || [])[0]);
@@ -157,9 +174,9 @@ const [SI, SN] = (process.env.SHARD || '1/1').split('/').map(Number); let unit =
 const skip = nm => (ONLY.length ? !ONLY.includes(nm) : unit++ % SN !== SI - 1);
 try {
   for (const [name, M] of Object.entries(MOMENTS)) { if (skip(name)) continue;
-    const S = await open(M, null, 1280); ok(`${name}: the league loads`, await ev12(S)); await league(name, M, S); await read(name, S, 1280); await S.ctx.close(); console.log(`-- ${name} read (${pass} ok, ${fail} failed so far)`); }
+    const S = await open(M, null, 1280); ok(`${name}: the league loads`, await ev12(S)); if (M.rules) { await S.ev(`(LEAGUE_RULES['${S.B.L}'] = DIV_BRACKET_RULES, syncLiveSleeperAndFC(true).then(() => 1))`); await sleep(1500); } await league(name, M, S); await read(name, S, 1280); await S.ctx.close(); console.log(`-- ${name} read (${pass} ok, ${fail} failed so far)`); }
   for (const name of ['wk15-mon-night', 'new-season-wk1']) { if (skip(name + '-phone')) continue; const S = await open(MOMENTS[name], null, 390); await read(name, S, 390); await S.ctx.close(); }
-  for (const [name, F] of Object.entries(FAILS)) { if (skip(name)) continue; const M = { ...MOMENTS[F.at], ...(F.M || {}) }, S = await open(M, F.dead, 1280); await read(name, S, 1280); await S.ctx.close(); console.log(`-- ${name} read (${pass} ok, ${fail} failed so far)`); }
+  for (const [name, F] of Object.entries(FAILS)) { if (skip(name)) continue; const M = { ...MOMENTS[F.at], ...(F.M || {}) }, S = await open(M, F.dead, 1280); if (F.league) await league(name, M, S); await read(name, S, 1280); await S.ctx.close(); console.log(`-- ${name} read (${pass} ok, ${fail} failed so far)`); }
 } finally { await browser.close(); srv.close(); }
 async function ev12(S) { try { return (await S.ev('owners.length')) === 12; } catch (e) { return false; } }
 console.log(`\n${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0;
