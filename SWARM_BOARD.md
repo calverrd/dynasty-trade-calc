@@ -1109,3 +1109,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   (74% / 67%); cuts kept. JANUARY_PROCESS.md, NUMBERS.md, REGISTER.md. No live file changed.
 - Dec 21 (night): scripts/backtests/scout_lists/ (F1 fill-ins by projection 3.74 → 4.41 points passes; A1 Rebuild × 0.4 stays). main branch `scout-fixes` (local, not pushed): index.html injury fixes and the
   fill-in order, check_scout_audit.mjs (40 checks), N160.
+- Dec 22: the Prospects 2.0 Beta tab and the prospect lab v3, a side project (owner, Dec 21). main branch `beta/prospects-2`: prospects.html,
+  data/prospects-beta.json, scripts/backtests/prospects_v3/, tests/site/check_prospects_beta.mjs (339 checks), site-checks.yml, tests/site/README.md,
+  NUMBERS.md (N161-N168), NOTES.md (entry; Prospects audit row reopened). swarm branch `beta/register`: REGISTER.md, this file.
+  The tab shows the live models retrained on B2S (QB unchanged), built from the live files and the live code (owner, Dec 22: "Yes. Just on the beta page.").
+  The lab's own models aren't shown: on 2011-2023, each class held out, error at the tier mark against the live models on the same target went WR 0.2519 -> 0.2481,
+  RB 0.2742 -> 0.2549, TE 0.2138 -> 0.1914, QB 0.3295 -> 0.3228, but they pick out no better names (55 hits each in 103). No live file, model or number changes.
+  Fable reviewed the lab twice Dec 22; every RB, TE and QB number was recomputed and matched, and its one open item is closed (EXAM_AMENDMENT.md, Amendment 2). Owner's
+  ruling ("Don't pull anything from our January list"): nothing that touches the January list was done; JANUARY_PROCESS.md is unchanged.
+  Needs: Gemini's audit and confirmation of the page.

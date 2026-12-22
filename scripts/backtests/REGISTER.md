@@ -134,6 +134,38 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - E: WR Day 3 flag, judged on classes 1999-2010 (1). F: a slope and shift on the odds shown before the draft, graded on
   ESPN's boards 2011-2021 (1).
 
+**Dec 21-22 2026, a side project at the owner's request ("Create the best wr prospect model you can", then RB, TE and QB; scripts/backtests/prospects_v3, on
+the branch beta/prospects-2 off main). About 360 looks on WR, 90 on RB, 125 on TE, 85 on QB: far past the cap of 8, on the owner's say.**
+**Nothing here comes off the January list or changes it (owner, Dec 22: "Don't pull anything from our January list. This is a side project I wanted you to work
+on.").** Fable's review of the project proposed marking eight 2027 looks used, pulling WR EPA and changing the January label. None of that was done: every
+filed look, its label and its order stand as filed. What was seen is listed only so a later reader knows.
+The looks weren't entered here first. Three plans were written and hashed before scoring (prospects_v3/plans); every RB, TE and QB round's printout and the WR
+side checks are in prospects_v3/looks.
+- **Outcome:** odds a little closer than the live models retrained on the same target, names no better (55 hits each in 103 top names). The owner put the live models,
+  retrained on B2S, on the beta tab instead (Dec 22). Two ways of doing that were compared: a plain retrain, and keeping the live order and only rescaling the odds. Level.
+- **Classes read:** 2011-2023 for college inputs at all four positions; 2005-2010 for WR, TE and QB, and once for RB. The project's own odds for 2024-2026 are
+  locked (three files, hashes in its README) and graded once, after the January list's own tests are finished, so they can't steer those.
+- **Results against today's inputs and form, B2S (QB: best single season of Years 1-3), each class held out:** RB -7.0% at 14+ [-0.0381, -0.0017], 10 of 13.
+  On its one sealed look (2005-2010) it had 6.7% less error too, but that came from the draft score: without its college inputs it did as well there (.2835
+  against .2812), and its Blue Chip backs hit 5 of 13 against 7 of the current model's first 13. WR -1.5% [-0.0112, +0.0040], 8 of 13. TE -10.5% at 12+
+  [-0.0438, -0.0026], 6 of 13, but level with January's plan once one player is out. QB -2.0% at 20+ [-0.0139, +0.0015], 9 of 13. The first WR, TE and QB
+  forms each failed the sealed look.
+- **Inputs on the January or 2027 lists that the project also looked at, and what it saw** (a record, not a ruling on any of them):
+  - QB career starts (games with 15+ passes): 20+ error lower, all marks not. In the project's QB form, picked after its sealed look.
+  - RB shared backfield: worse on top of the project's inputs.
+  - Recruiting rank: no gain at RB, TE or QB; wrong sign at QB.
+  - Early declare: worse at RB; better at TE but with leaving early as a minus, so not taken.
+  - TE yard share uncapped: helps on 2011-2023, hurts on 2005-2010 (.2607 against .2230 for draft slot at 12+).
+  - RB direct logistic against the ridge, and pick against rank: the project's RB is a direct logistic on both.
+  - WR EPA, frozen form: best-two ranked probability score -0.0022 [-0.0032, -0.0012] on 2011-2023 (11 of 13), +0.0030 on 2005-2010 (2 of 6). A note for whoever
+    runs it: the share of college incompletions that names the receiver goes 72% (2020), 55, 48, 42, 20% (2024), 88, 94% (2026), and EPA per target reads
+    0.42, 0.52, 0.53, 0.58, 0.76, 0.31, 0.30 in the same seasons (prospects_v3/capture.csv).
+- **A head to head with an outside model** is filed too: which one puts more hit / non-hit pairs of the same class and position in the right order, over WR, RB
+  and TE of 2024-2026. The outside scores stay with the owner, off the repo (three files, sha256 a6eb6e43..., 08464cd9..., 2ec87297...; the script
+  da10025b...). Reported, not a gate, and run after the January list's own tests like the rest.
+- **Lines marked stopped that it reopened, for itself only:** schedule strength, draft age, college seasons, size and speed, value-chart points. Schedule and age came
+  back only inside its WR, RB and TE production inputs; seasons is an input at its WR; the rest didn't help.
+
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
