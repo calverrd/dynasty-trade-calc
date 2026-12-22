@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/refresh/check_games.py", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -92,7 +92,8 @@ jobs:
         run: node tests/site/check_rookies_beta.mjs .   # Tailwind from its CDN, as the Prospects page step
 
       # its sources (Dec 22, Fable): every finished game has stats for both teams before the page's file can be written, on
-      # made-up schedules; and the committed file was built from week files that passed
+      # made-up schedules; and the committed file was built from week files that passed. And its Tuesday run (Dec 22, owner):
+      # what it does with a gap, a failed step or data that looks wrong, and that its job can't touch the live refresh
       - name: Rookies 2.0 Beta sources
         if: always()
         run: python3 tests/site/check_rookies_refresh.py .

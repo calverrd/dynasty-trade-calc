@@ -3,13 +3,15 @@
     python3 rookies.py RAW_DIR [repo root]      # prints one line a check, exits 1 if any is off. RAW_DIR: the folder rookies_v2/refresh.py fills
 
 Who is on the page, every game in its box, points a game, every result, career line, the tier tables and the comparison card are counted again and have to match. The 2025 and 2026 odds are fit again (own solver, random draws where the
-lab uses a grid) and have to land within a couple of points. Draft-day odds are taken from the Prospects 2.0 Beta file, which prospects.py checks. Past classes' odds: rookies_v2/recheck.py.
+lab uses a grid or a formula) and have to land within a couple of points. This season's class is read off the week it has reached: each rookie at his own team's game, and at the end of the rookie year once the weeks his hit counts are over (17, or 18 for a
+quarterback; the career rule waits for Week 18 everywhere). Draft-day odds are taken from the Prospects 2.0 Beta file, which prospects.py checks. Past classes' odds: rookies_v2/recheck.py.
 """
 import collections, math, os, sys
 import numpy as np
 from common import *
 RAW, ROOT = sys.argv[1], os.path.abspath(sys.argv[2]) if len(sys.argv) > 2 else os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
 R = Raw(RAW, 2011); D, P = table(os.path.join(ROOT, "data", "rookies-beta.json")); _, PRO = table(os.path.join(ROOT, "data", "prospects-beta.json")); LAB = os.path.join(ROOT, "scripts", "backtests", "rookies_v2"); rng = np.random.default_rng(7); PATHS = 20000
+LAST = min(R.open[NOW], default=19) - 1      # the last week with every game played
 AWAY = {"RES", "RSR", "RSN", "PUP", "NWT", "SUS", "EXE", "NFI"}; YEARS = [y for y in range(FIRST, NOW + 1) if y != HELD]
 SPEC = {"WR": dict(m=[10, 12, 14, 16, 18, 20], h=14, s=12, t=16, need=7), "RB": dict(m=[10, 12, 14, 16, 18, 20], h=14, s=12, t=16, need=7, C=.3), "TE": dict(m=[8, 10, 12, 14, 16, 18], h=12, s=10, t=14, need=7), "QB": dict(m=[16, 18, 20, 22, 24, 26], h=20, s=16, t=24, need=8, C=.03)}
 
@@ -40,11 +42,11 @@ def boxes(pos, y, pick):
 
 for pos, S in SPEC.items():
     V, rows = P[pos]; page = {(r["yr"], r["pk"]): r for r in rows}; mine = {(y, int(r["pick"])) for y in YEARS for r in R.draft[(pos, y)]}; print(f"\n{pos}")
-    say(mine == set(page), f"the same {len(page)} drafted players as the draft file"); now = next(r["k"] for r in rows if r["yr"] == NOW); H = S["h"]
+    say(mine == set(page), f"the same {len(page)} drafted players as the draft file"); H = S["h"]; fin = LAST >= (18 if pos == "QB" else 17); say(D["through"] == LAST and V["over"] == fin, f"through Week {LAST}, the last one with every game played, and this season's class {'stands at the end of its rookie year' if fin else 'is still in its rookie year'}")
     X = {}; off = collections.defaultdict(list)
     for (y, pk), r in page.items():
-        g = R.by[(pos, y, pk)]["gsis_id"]; b = boxes(pos, y, pk); b = b[:now] if y == NOW else b; X[(y, pk)] = b; c = collections.Counter(k for k, _ in b); played = [v for k, v in b if k == "P"]; ppg = down(sum(played) / len(played)) if played else None
-        if (r["g"], r["os"], r["hu"], r["be"]) != (c["P"], c["S"], c["H"], c["B"]): off["games in their boxes"].append((r["n"], y, dict(c)))
+        g = R.by[(pos, y, pk)]["gsis_id"]; b = boxes(pos, y, pk); X[(y, pk)] = b; c = collections.Counter(k for k, _ in b); played = [v for k, v in b if k == "P"]; ppg = down(sum(played) / len(played)) if played else None
+        if (r["g"], r["os"], r["hu"], r["be"]) != (c["P"], c["S"], c["H"], c["B"]) or (y == NOW and r["k"] != len(b)): off["games in their boxes"].append((r["n"], y, dict(c)))
         if r["pg"] != ppg: off["points a game"].append((r["n"], y, ppg, r["pg"]))
         if y <= DONE:
             v, ys = R.result(pos, g, y); C = [q for q in R.career(pos, g, y)]; m = max(C); year1 = ppg if pos == "QB" and ys[0] > 0 else down(ys[0])
@@ -63,13 +65,14 @@ for pos, S in SPEC.items():
     A = dict(new=auc(y, at(f"new{H}")), live=auc(y, np.where(over, 100, at(f"live{H}"))), ppg=auc(y, [r["pg"] for r in Q]), draft=auc(y, [r["dd"] for r in Q])); L = lambda p: -np.where(y, np.log(np.clip(p / 100, .001, .999)), np.log(1 - np.clip(p / 100, .001, .999))); d = L(at(f"new{H}")) - L(at(f"live{H}")); yr = np.array([r["yr"] for r in Q]); won = sum(d[yr == c].sum() < 0 for c in set(yr))
     say(len(Q) == G["n"] and y.sum() == G["hits"] and won == G["better"] and all(abs(A[k] - G["auc"][k]) < .002 for k in A), f"the comparison: {len(Q)} rookies, {y.sum()} hits, closer in {won} of {len(set(yr))} classes, AUC " + ", ".join(f"{k} {v:.3f}" for k, v in A.items()))
     # the odds of the 2025 and 2026 rookies
-    pl = sorted(page); yr = np.array([y for y, _ in pl]); tr = yr <= DONE; pre = lgt(np.array([page[k]["dd"] for k in pl]) / 100); gid = [R.by[(pos, *k)]["gsis_id"] for k in pl]; res = [R.result(pos, g, y) if y <= DONE else (np.nan, [R.season(pos, g, y, 18 if pos == "QB" else 17, S["need"]) if y < NOW else 0.0, np.nan, np.nan]) for g, y in zip(gid, yr)]
-    Y = np.array([q[1] for q in res]); hit = np.array([q[0] for q in res]); nxt = np.nan_to_num(Y[:, 1:]); nxt = nxt.max(1) if pos == "QB" else nxt.mean(1); best = np.array([max(R.career(pos, g, y))[0] if y <= DONE else np.nan for g, y in zip(gid, yr)]); l1 = np.array([R.season(pos, g, y, 18, 8) if y < NOW else 0.0 for g, y in zip(gid, yr)])
+    pl = sorted(page); yr = np.array([y for y, _ in pl]); tr = yr <= DONE; pre = lgt(np.array([page[k]["dd"] for k in pl]) / 100); gid = [R.by[(pos, *k)]["gsis_id"] for k in pl]; res = [R.result(pos, g, y) if y <= DONE else (np.nan, [R.season(pos, g, y, 18 if pos == "QB" else 17, S["need"]) if y < NOW or fin else 0.0, np.nan, np.nan]) for g, y in zip(gid, yr)]
+    Y = np.array([q[1] for q in res]); hit = np.array([q[0] for q in res]); nxt = np.nan_to_num(Y[:, 1:]); nxt = nxt.max(1) if pos == "QB" else nxt.mean(1); best = np.array([max(R.career(pos, g, y))[0] if y <= DONE else np.nan for g, y in zip(gid, yr)]); l1 = np.array([R.season(pos, g, y, 18, 8) if y < NOW or LAST >= 18 else 0.0 for g, y in zip(gid, yr)])
+    stand = np.array([0 if y < NOW or fin else min(len(X[(y, pk)]), 16 if pos == "QB" else 15) for y, pk in pl])      # the game this season's rookies stand at; 0: the end. A game more than that (no bye, after a move) counts with the one before
 
     def state(k):
-        w = [X[q][:k] if k else X[q] for q in pl]; c = lambda s: np.array([sum(b in s for b, _ in g) for g in w], float); use = "P" if pos == "QB" else "PSB"; n = c(use); tg = np.array([max(len(g), 1) for g in w], float); tot = np.array([sum(v for _, v in g) for g in w]); G_ = c("P")
+        w = [X[q][:k] if k and s != k else X[q] for q, s in zip(pl, stand)]; c = lambda s: np.array([sum(b in s for b, _ in g) for g in w], float); use = "P" if pos == "QB" else "PSB"; n = c(use); tg = np.array([max(len(g), 1) for g in w], float); tot = np.array([sum(v for _, v in g) for g in w]); G_ = c("P")
         return dict(P=G_, n=n, pts=tot, ppg=tot / np.maximum(G_, 1), A=G_ / tg, t=(tg if k is None else np.full(len(pl), k)) / 17, on=np.array([bool(g) and g[-1][0] in "PS" for g in w], float), var=np.array([np.var([v for b, v in g if b in use], ddof=1) if m >= 4 else np.nan for g, m in zip(w, n)]))
-    KS = list(range(4, 16)) + [None]; St = {k: state(k) for k in KS}
+    KS = list(range(4, 16)) + [None]; St = {k: state(k) for k in KS + sorted({int(s) for s in stand if s} - set(KS))}
 
     def shown(s):      # points a game, pulled toward what his draft-day odds say
         n, A = s["n"], one(pre[:, None]); fit = lambda q: np.linalg.lstsq(A[q] * np.sqrt(n[q])[:, None], s["pts"][q] / np.maximum(n[q], 1) * np.sqrt(n[q]), rcond=None)[0]; q = tr & (n >= 4); e = s["pts"][q] / n[q] - A[q] @ fit(q); ok = ~np.isnan(s["var"][q]); v = np.average(s["var"][q][ok], weights=n[q][ok])
@@ -93,9 +96,18 @@ for pos, S in SPEC.items():
             Z2 = add(np.repeat(B[i:i + 1], PATHS, 0), d1); m = m2(Z2); d2 = np.where(rng.random(PATHS) < g2(Z2), np.maximum(m + s2(m) * rng.choice(u2, PATHS), .1), 0.0); Z3 = add(Z2, d2); m = m3(Z3); d3 = np.where(rng.random(PATHS) < g3(Z3), np.maximum(m + s3(m) * rng.choice(u3, PATHS), .1), 0.0)
             b2 = np.sort(np.column_stack([d1, d2, d3]), 1)[:, 1:].mean(1); out[i] = 100 * np.array([(b2 >= m - 1e-9).mean() for m in S["m"]]), 100 * ((d2 + d3) / 2 >= H - 1e-9).mean()
         return out
+    def this_year(k, who):      # the career number's first half: does this season end at the mark over 8+ games, Week 18 in? The team games left, played out at random
+        w = [X[q][:k] if k and s != k else X[q] for q, s in zip(pl, stand)]; P = [[v for b, v in g if b == "P"] for g in w]; n = np.array([len(p) for p in P], float); tot = np.array([sum(v for _, v in g) for g in w]); avg = tot / np.maximum(n, 1); var = np.array([np.var(p, ddof=1) if len(p) >= 4 else np.nan for p in P]); q = tr & (n >= 4)
+        A = one(pre[:, None]); fit = lambda t: np.linalg.lstsq(A[t] * np.sqrt(n[t])[:, None], avg[t] * np.sqrt(n[t]), rcond=None)[0]; grow = (var[q] * n[q]).sum() / (avg[q] * n[q]).sum(); v = np.average(var[q], weights=n[q]); pull = v / max(np.average((avg[q] - A[q] @ fit(q)) ** 2, weights=n[q]) - v * q.sum() / n[q].sum(), .5); mu = np.maximum((tot + pull * np.maximum(A @ fit(tr & (n > 0)), 0)) / (n + pull), .1)
+        steps = [(b[t - 1][0] == "P", sum(x == "P" for x, _ in b[:t]) / t, b[t][0] == "P") for q_, t_ in zip(pl, tr) if t_ for b in [X[q_]] for t in range(4, len(b))]; Z = np.array(steps, float); plays = logit(np.column_stack([Z[:, 0], Z[:, 1], Z[:, 0] * Z[:, 1]]), Z[:, 2], 1); out = {}
+        for i in who:
+            sh = n[i] / max(len(w[i]), 1); stay, back = plays(np.array([[1, sh, sh]]))[0], plays(np.array([[0, sh, 0]]))[0]; on = np.full(PATHS, bool(w[i]) and w[i][-1][0] == "P"); more = np.zeros(PATHS)
+            for _ in range(max(17 - len(w[i]), 0)): on = rng.random(PATHS) < np.where(on, stay, back); more += on
+            level = rng.normal(mu[i], np.sqrt(grow * mu[i] / (n[i] + pull)), PATHS); total = tot[i] + more * level + np.sqrt(more * grow * mu[i]) * rng.standard_normal(PATHS); games = n[i] + more; out[i] = float(np.mean((games >= 8) & (total >= (H - 1e-9) * games)))
+        return out
     gaps = collections.defaultdict(list); tiers = []; cut = lambda o: next(n for n, c in (("A", 50), ("B", 25), ("C", 10), ("D", 0)) if o >= c); iH, iS, iT = (S["m"].index(S[q]) for q in "hst")
-    for season, k in ((NOW, now), (2025, None)):
-        who = np.where(yr == season)[0]; a = shown(St[k]); q = tr & (yr <= 2020) & ~((k is None) & (l1 >= H - 1e-9)); car = 100 * logit(np.column_stack([pre, a])[q], best[q] >= H - 1e-9, .3)(np.column_stack([pre, a])); car = np.where((k is None) & (l1 >= H - 1e-9), 100.0, car)
+    for season, k in [(NOW, int(s) or None) for s in sorted(set(stand[yr == NOW]))] + [(2025, None)]:
+        who = np.where((yr == season) & ((stand == (k or 0)) | (season != NOW)))[0]; a = shown(St[k]); known = k is None and (season < NOW or LAST >= 18); q = tr & (yr <= 2020) & ~(l1 >= H - 1e-9); later = logit(np.column_stack([pre, a])[q], best[q] >= H - 1e-9, .3)(np.column_stack([pre, a])); first = {i: float(l1[i] >= H - 1e-9) for i in who} if known else this_year(k, who); car = {i: 100 * (first[i] + (1 - first[i]) * later[i]) for i in who}
         O = new(k, who) if V["shows"] == "new" else (lambda o, n: {i: (o[i], n[i][iH]) for i in who})(live(hit, k), live(nxt, k))
         for i in who:
             r = page[pl[i]]; o, n = O[i]; o = np.where(Y[i, 0] >= np.array(S["m"]) - 1e-9, 100.0, o) if pos == "QB" and k is None and Y[i, 0] > 0 else o

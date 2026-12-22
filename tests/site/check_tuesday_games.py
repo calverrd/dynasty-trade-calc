@@ -96,9 +96,12 @@ c, o, t = run(broken); ok(f"a column gone from the stats file: an error (exit {c
 
 # ---------------------------------------------------------------- 3. the workflow
 def read_steps():
-    """[{name, id, if, coe, run}] from the file's own lines (the site checks' python has no yaml module)"""
-    out = []
+    """[{name, id, if, coe, run}] of the live job, from the file's own lines (the site checks' python has no yaml module). The beta's job after it: check_rookies_refresh.py"""
+    out, job = [], ""
     for l in open(FLOW, encoding="utf-8"):
+        j = re.match(r"^  (\w+):$", l)
+        if j: job = j[1]
+        if job != "stats": continue
         m = re.match(r"^      - (?:name|uses|id): (.*)", l)
         if m: out.append(dict(name=m[1].strip(), id="", cond="", coe=False, run="")); body = False; continue
         if not out: continue
