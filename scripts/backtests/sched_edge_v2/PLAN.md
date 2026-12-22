@@ -44,3 +44,13 @@ average includes its dome games, so "dome" counts them twice; the same goes for 
 hardly shows in one game and builds up over four. **Fix:** every input is the coming game's value minus the average of the same input over the
 games that offense has already played, both rated as of today. Same six inputs, same fit. Developed on 2002-2013 only, on both the single game
 and the next-4 view, then scored on 2014-2025, then 2026.
+
+## Amendment 2 (Dec 22, development on 2002-2013 only, before the second look)
+- **A trap found on the way (se_rel.py, se_loo.py).** Measured against past opponents, points allowed first looked enormous (next-4 rank correlation 0.078
+  -> 0.224). It was contamination: a past opponent's points allowed include what *this offense* scored on it, so the input was
+  mostly the offense's own average turned upside down (correlation -0.27), and hot offenses cool off (own average alone: 0.38). That isn't schedule and
+  would show good offenses with hard schedules. **Every rating an offense sees now leaves its own games out** (correlation -0.02 to -0.05).
+- **Frozen form B:** points allowed and last season's as before, own games left out; the line rating, home, dome and spread as the coming game minus the average of
+  the games it has already played. Development: no line 0.076 -> 0.116 (12 of 12), line 0.110 -> 0.127 (11 of 12), next 4 weeks 0.078 -> 0.113 (11 of 12).
+- **Scored next on 2014-2025 (second look; three views judged: no line, line, next 4 weeks; k = 3, 98.3% ranges; same bar), then 2026.** The page's sort for a
+  window changes only if the next-4 view passes; the one-week sort only if the line view passes.
