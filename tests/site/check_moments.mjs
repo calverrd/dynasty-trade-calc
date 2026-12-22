@@ -105,7 +105,7 @@ async function league(name, M, S) {
     const line = lab => { const m = mu.match(new RegExp(`${lab}: ((?:Team \\d+(?:, )?)+)`)); return m ? m[1].split(', ') : []; };
     if (idle.length) ok(`${name}: teams without a game are told apart (${idle.length})`, !/On bye \/ not playing/.test(mu) && idle.every(r => (w === 15 ? (inn.has(r) ? line('Playoff bye') : [...line('Toilet Bowl bye'), ...line('Missed the playoffs')]) : inn.has(r) ? [...line('Knocked out')] : [...line('Missed the playoffs'), ...line('Toilet Bowl bye')]).includes(nm(r))), mu.slice(-260));
     const nPo = (mu.match(new RegExp(`Playoffs R${w - 14}(?!\\d)`, 'g')) || []).length; if (w === 16) ok(`${name}: 2 semifinals read "Playoffs R2", placement games don't`, nPo === 2, nPo);
-    const tt = await page.evaluate(() => [...document.querySelectorAll('#playoffCard tbody tr')].map(r => r.lastElementChild.textContent)), s = tt.reduce((a, x) => a + (/^</.test(x) ? 0.25 : /^>/.test(x) ? 99.75 : parseFloat(x)), 0);
+    const tt = await page.evaluate(() => [...document.querySelectorAll('#playoffCard tbody tr')].map(r => r.querySelector('[data-title]').textContent)), s = tt.reduce((a, x) => a + (/^</.test(x) ? 0.25 : /^>/.test(x) ? 99.75 : parseFloat(x)), 0);
     ok(`${name}: title odds are up and add to 100`, tt.length >= 2 && Math.abs(s - 100) <= 3, `${tt.length} teams, ${s} :: ${po.slice(0, 160)}`);
     if (w === 17 && !all) ok(`${name}: championship week shows two teams`, tt.length === 2, tt.length);
   }
@@ -148,6 +148,7 @@ async function read(name, S, width) {
     const s = x.match(STUCK); ok(`${at}: nothing stuck loading`, !s, s && [...new Set(s)].slice(0, 3).join(' | '));
     if (name === 'sleeper-down' && t === 'league') ok(`${at}: a saved league isn't "no league"`, /Sleeper isn't answering/.test(x) && !/No league synced yet/.test(x), x.slice(0, 160));
     const loop = Object.entries(S.D.n).filter(([, c]) => c > 12); ok(`${at}: no file asked for over and over`, !loop.length, loop.map(([u, c]) => `${u} ×${c}`).join(', '));
+    if (width < 640 && t === 'league' && sub === 'season' && name === 'wk15-mon-night') { const v = await page.evaluate(() => [...document.querySelectorAll('#playoffCard [data-title]')].map(e => { const b = e.getBoundingClientRect(), w = e.closest('.overflow-x-auto').getBoundingClientRect(); return b.width > 0 && b.right <= w.right + 1; })); ok(`${at}: the title odds are on screen without scrolling`, v.length > 1 && v.every(Boolean), JSON.stringify(v)); }
     if (width < 640) { const o = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); ok(`${at}: no sideways scroll`, o <= 2, `${o} px`); }
     if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); fs.writeFileSync(path.join(DUMP, `${name}${width < 640 ? '-phone' : ''}__${t}${sub ? '-' + sub : ''}.txt`), x); }
   }
