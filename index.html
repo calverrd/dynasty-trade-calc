@@ -9886,7 +9886,7 @@
       if (g === 'pre_game') return 1;
       if (g !== 'in_game') return 0;
       muKoLoad();
-      const K = MU.ko && MU.ko.week === w && MU.ko.season === activeLeague.season ? MU.ko.by : {}, k = Object.keys(K).find(t => teamKey(t) === teamKey(tm)), t0 = k ? Date.parse(K[k]) : NaN;
+      const K = MU.ko && MU.ko.week === w && MU.ko.season === Number(activeLeague.season) ? MU.ko.by : {}, k = Object.keys(K).find(t => teamKey(t) === teamKey(tm)), t0 = k ? Date.parse(K[k]) : NaN;
       return t0 > 0 ? Math.max(0.03, Math.min(1, 1 - (at - t0) / 11400000)) : 0.5;
     }
     // this week's projections for a lineup: v = now (ruled out = 0), set = as projected at kickoff; null when they aren't week w's
@@ -10382,7 +10382,10 @@
       const seeds = m.quota ? playoffSeeds(byRec.map(k => m.ix[k]), m.pt, m.quota, m.div, null).map(i => m.keys[i]) : [], bySeed = [...seeds, ...byRec.filter(k => !seeds.includes(k))], rankOf = rid => bySeed.indexOf(keyOf[rid]);
       // (Dec 21, Gemini) a level score goes to the higher seed, Sleeper's playoff rule (it read 100% for both teams)
       const won = (a, b) => { const x = ptsOf(row[a]), y = ptsOf(row[b]); return x > y || (x === y && rankOf(a) < rankOf(b)) ? 1 : 0; };
+      // (Dec 22, Gemini) a game Sleeper has settled goes by its result, as in bracketOdds: a commissioner's change or a late stat fix can go against the score
+      const settled = (r, a, b) => [...br.w, ...br.l].find(e => Number(e.r) === r && e.w != null && [e.t1, e.t2].map(Number).includes(Number(a)) && [e.t1, e.t2].map(Number).includes(Number(b)));
       const pOf = (r, a, b) => {
+        const z = settled(r, a, b); if (z) return Number(z.w) === Number(a) ? 1 : 0;
         if (r !== cur || !row[a] || !row[b]) return later(a, b);
         const id = `${a}|${b}`;
         if (memo[id] == null) memo[id] = done ? won(a, b) : pj && gameOf ? muLiveP(muSide(row[a], w, pj, gameOf), muSide(row[b], w, pj, gameOf), m.sd) : later(a, b);

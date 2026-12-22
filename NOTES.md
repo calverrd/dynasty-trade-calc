@@ -1165,6 +1165,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - Scout: `pickupsOver()` (no more weeks that count for the synced league) stops the weekly fill-ins; `waiverWeekInfo().begun`
     leaves out teams already playing. `ppReady` uses the league's season (it and the waiver list asked for two seasons'
     schedules in turn, without end, whenever the stats were still on last year's).
+  - Dec 22, Gemini's two small notes on the same card: a game Sleeper has already settled now goes by its result in both columns (a commissioner's change or a late
+    stat fix can go against the score; the new moment `settled-playoff` failed before the fix), and the kickoff file's season is compared as a number.
 - **League tab audit fixes (Dec 14, Gemini's League review and its re-check).**
   - Trade History: a league switch clears the manager filter (`st.thFilter`, kept across leagues, filtered the new
     league's list to nobody), and `renderTradeHistory` falls back to every trade when the filter names no manager in

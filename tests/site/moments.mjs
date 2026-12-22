@@ -15,7 +15,7 @@ function kickoffs(ROOT, shift = 0) {
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 2 ** 32; };
 // M: { now (ISO), week, type: regular / post / off / pre, season, field (playoff teams), fresh (a new league year), pws (first
 //   playoff week, 15), reseed / twoWeek (Sleeper's playoff settings), div (4 divisions), kdef (a kicker and a D/ST start),
-//   hurt (a starter in a game being played goes Out), tie (the 4 v 5 seeds' game ends level, not yet settled by Sleeper) }
+//   hurt (a starter in a game being played goes Out), tie (the 4 v 5 seeds' game ends level, not yet settled by Sleeper; 'settled': Sleeper has it for the lower seed, as after a commissioner's change) }
 export function buildMoment(ROOT, M) {
   const now = Date.parse(M.now), season = M.season || 2026, shift = season === 2026 ? 0 : 364, KO = kickoffs(ROOT, shift);
   const st = g => (now >= g.ko + 3.2 * H ? 'complete' : now >= g.ko ? 'in_game' : 'pre_game');
@@ -70,7 +70,7 @@ export function buildMoment(ROOT, M) {
   }
   for (let w = 1; w <= 18; w++) { body[`/league/${L}/matchups/${w}`] = body[`/league/${L}/wk/${w}`] || []; delete body[`/league/${L}/wk/${w}`]; }
   body[`/league/${L}/winners_bracket`] = wb; body[`/league/${L}/losers_bracket`] = lb;
-  if (M.tie) { const rs = body[`/league/${L}/matchups/${M.week}`]; [seed(4), seed(5)].forEach(t => { rs.find(x => x.roster_id === t).custom_points = 111.1; }); const g = wb[0]; [g.t1, g.t2] = [seed(5), seed(4)]; }
+  if (M.tie) { const rs = body[`/league/${L}/matchups/${M.week}`]; [seed(4), seed(5)].forEach(t => { rs.find(x => x.roster_id === t).custom_points = 111.1; }); const g = wb[0]; [g.t1, g.t2] = [seed(5), seed(4)]; if (M.tie === 'settled') { g.w = seed(5); g.l = seed(4); } }
   Object.assign(league, { season: String(season), status: M.fresh ? M.status || 'pre_draft' : M.type === 'regular' && M.week <= 17 ? 'in_season' : 'complete' });
   Object.assign(league.settings, { playoff_teams: field, playoff_type: 0, playoff_round_type: M.twoWeek ? 2 : 0, playoff_seed_type: M.reseed ? 1 : 0, playoff_week_start: regEnd + 1, leg: M.week });
   body['/state/nfl'] = { season: String(M.stateSeason || season), season_type: M.type, week: M.week, display_week: M.week, leg: M.week, league_season: String(season), previous_season: String(season - 1) };
