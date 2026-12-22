@@ -8,7 +8,7 @@ What the Rookies 2.0 Beta tab shows (rookies-beta.html, data/rookies-beta.json).
 |---|---|---|---|---|---|
 | WR, 327 players, 39 hits | AUC .959, top tier 21 of 28 | .938, 17 of 28 | −0.036 [−0.065, −0.009], 10 of 13 classes | better | new |
 | RB, 228 players, 35 hits | .872, 19 of 25 | .865, 19 of 24 | +0.003 [−0.027, +0.039], 10 of 13 | level | live, converted |
-| TE, 118 players, 13 hits | .905, 3 of 6 | .863, 3 of 6 | −0.021 [−0.076, +0.030], 7 of 11 | leaning better | new |
+| TE, from 2013 (the live model's snap counts start there), 118 players, 13 hits | .905, 3 of 6 | .863, 3 of 6 | −0.021 [−0.076, +0.030], 7 of 11 | leaning better | new |
 | QB, 84 players, 29 hits | .892, 14 of 17 | .890, 22 of 31 | −0.012 [−0.061, +0.029], 9 of 13 | leaning better | **live, converted** (Amendment 2) |
 
 ## Read these first

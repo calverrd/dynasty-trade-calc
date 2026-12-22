@@ -27,7 +27,7 @@ as the spread. The best two of the three are averaged on every path (forms.py, `
 - **The live model has been ahead on Years 2 and 3 alone in each of the last four classes** (2020–2023). The new model's lead there comes from 2011–2019.
 - **Against a plain logistic told Year 1 the same way**, the lead on B2S is −0.005 [−0.011, +0.002]: not shown.
 - **On the live model's own target** (one 14+ season in Years 2–3) it leads by −0.014 [−0.044, +0.014]: also not proven. That line grades a rival to the January list's frozen challenger on its own classes, so it stays out of January's contest.
-- **It loses on three classes:** 2013, 2021 and 2023. Tank Dell (91%, then a broken leg) is the biggest single miss.
+- **It loses on three classes:** 2013, 2021 and 2023. Tank Dell (90%, then a broken leg) is the biggest single miss.
 - **By sign flips across classes,** luck alone would do this 6% of the time. The bootstrap range is the filed rule.
 - **Hurt or benched didn't matter.** Points per game played gives the same score. Counting missed games as zeros is worse.
 - **Lost rookie years:** 35 receivers played 0 to 6 games and missed more to injury than to the bench. None reached 12+.

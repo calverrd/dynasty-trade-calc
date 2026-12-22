@@ -4,7 +4,7 @@
     python3 scripts/backtests/prospects_v3/make_beta_json.py [repo root]
 
 No fitting here: odds, tiers and projections are copied; the matrix is counted from the rows. Results are written only for classes whose three years are over (through 2023).
-The 2024 class's players are left out: the January list still has to grade it. Only how many of them sit in each tier is shown.
+The 2024 class is left out of everything here, the tier counts too: the January list still has to grade it.
 """
 import json, os, sys
 import numpy as np, pandas as pd
@@ -24,7 +24,7 @@ def position(p):
             + [d(r[k]) if callable(d) else num(r[k], d) for k, d in FACTS[p].items()] for r in D[~D.yr.isin(HELD)].sort_values(["yr", "p_head", "pick"], ascending=[False, False, True]).to_dict("records")]
     F, tiers, fields, matrix = D[D.yr <= DONE], list(c["tiers"].items()), BASE + list(FACTS[p]), []
     for n, _ in tiers:
-        g = F[F.tier == n]; at = lambda col: [int((g[col] >= k - 1e-9).sum()) for k in M]; m = dict(tier=n, n=len(g), b2s=at("best_two"), any=at("best_any"), now={str(y): int(((D.yr == y) & (D.tier == n)).sum()) for y in sorted(D.yr[D.yr > DONE].unique())}); matrix.append(m)
+        g = F[F.tier == n]; at = lambda col: [int((g[col] >= k - 1e-9).sum()) for k in M]; m = dict(tier=n, n=len(g), b2s=at("best_two"), any=at("best_any"), now={str(y): int(((D.yr == y) & (D.tier == n)).sum()) for y in sorted(D.yr[(D.yr > DONE) & ~D.yr.isin(HELD)].unique())}); matrix.append(m)
         q = [dict(zip(fields, r)) for r in rows if r[1] <= DONE and r[5] == n]; assert m["b2s"] == [sum(r["b2s"] >= k for r in q) for k in M] and m["any"] == [sum((r["bs"] or 0) >= k for r in q) for k in M], (p, n)      # the rows the page shows recount to the matrix
     g = G[p]; print(f"{p}: {len(rows)} rows, classes {D.yr.min()}-{D.yr.max()} without {HELD}; tiers through {DONE} ({h}+): " + ", ".join(f"{m['tier']} {m['b2s'][M.index(h)]}/{m['n']}" for m in matrix))
     return dict(marks=M, head=h, second=c["second"], top=c["top"], tiers=[dict(name=n, min=x, max=tiers[i - 1][1] if i else 100) for i, (n, x) in enumerate(tiers)], fields=fields, rows=rows, matrix=matrix, grade=dict(classes=[int(F.yr.min()), int(F.yr.max())], n=len(F), auc=g["auc"], older=g["older"]), live=g["live"])
