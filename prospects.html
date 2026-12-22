@@ -616,7 +616,7 @@
     // down and tiers come from the file (cut on unrounded odds), as on the board. The file leaves out the 2024 class, which
     // January still has to grade. Every number shown comes from the file; BTP holds only each position's words.
     const BT = { d: null, v: null, state: '', pos: 'WR', cls: '', tier: '', q: '', k: 'h', dir: -1, open: new Set(), all: false, max: 12 };
-    const BT_SAME = 'Retrained on B2S, it puts prospects in about the same order as the live odds do, and in a slightly better one than draft slot alone.';
+    const BT_SAME = 'Retrained on B2S, it puts prospects in about the same order as the live odds do, and as draft slot alone does.';
     const BT_B2S = { two: 'Best 2 seasons avg, Years 1–3', proj: 'Proj best 2', first: 'B2S comes first and sets the tiers.', cuts: 'The cuts are half the live model’s, because two seasons at a mark by Year 3 is harder than one season at any point.',
       odds: h => `averaging ${h}+ PPR points a game over his best two seasons in Years 1–3 (7+ games, weeks 1–17; a shorter season counts as 0)` };
     const btOlder = v => { const o = v.grade.older; return `From the ${o.classes.join('–')} classes, which it never learned from, ${o.hits} of its ${o.n} ${v.tiers[0].name}s hit, against ${o.slot} of the top ${o.n} by draft slot.`; };
@@ -686,7 +686,7 @@
         <div class="${btCard} text-sm leading-relaxed">
           <h2 class="font-bold">How does the ${BT.pos} model do${BT.pos === 'QB' ? '' : ' on B2S'}?</h2>
           <p id="btGood" class="mt-1 text-slate-700 dark:text-slate-300">${w.good} ${btOlder(v)}</p>
-          <p class="mt-2 text-slate-700 dark:text-slate-300">This is how often each one puts a ${w.one} who made the mark above one who didn’t (AUC; 0.5 is a coin flip), classes ${g.classes[0]}&ndash;${g.classes[1]}, each scored by a fit that never saw it.</p>
+          <p class="mt-2 text-slate-700 dark:text-slate-300">This is how often each one puts a ${w.one} who made the mark above one who didn’t (AUC; 0.5 is a coin flip), classes ${g.classes[0]}&ndash;${g.classes[1]}. The odds come from fits that never saw the class. Draft slot is just the order they were picked in.</p>
           <table id="btAuc" class="mt-2 text-xs sm:text-sm"><thead class="text-[11px] text-slate-500 dark:text-slate-400"><tr><th></th><th class="text-right py-1 pl-6">${v.head}+</th><th class="text-right py-1 pl-6">${v.second}+</th></tr></thead><tbody>
             ${[['b2s', BT.pos === 'QB' ? 'Live model' : 'Live model on B2S'], ['now', 'Live odds as they are'], ['slot', 'Draft slot alone']].filter(([k]) => g.auc[k]).map(([k, l], i) => `<tr class="${i ? '' : 'font-bold'}"><td class="py-1">${l}</td>${g.auc[k].map(x => `<td class="py-1 pl-6 text-right tabular-nums">${x.toFixed(3)}</td>`).join('')}</tr>`).join('')}
           </tbody></table>

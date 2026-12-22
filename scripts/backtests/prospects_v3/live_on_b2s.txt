@@ -1,14 +1,14 @@
 The live prospect models retrained on B2S (QB: unchanged). live_on_b2s.py, Dec 22 2026
 QB: the refit form is within 0.11 points of the live file; the live file's odds and tiers are what the tab shows
 
-QB, classes 2011-2023, each held out: 150 players, 30 at 20+. Error at 20+: retrained 0.3296, draft slot alone 0.3486. AUC 20+ / 16+: retrained 0.868 / 0.875, draft slot 0.849 / 0.847
+QB, classes 2011-2023, each held out: 150 players, 30 at 20+. Error at 20+: retrained 0.3296, draft slot alone 0.3486. AUC 20+ / 16+: retrained 0.868 / 0.875, draft order 0.861 / 0.857
   Blue Chip      50%+  n  23  said  67%  hit 17  starter  4  bust   2  any year 19
   Cornerstone    25%+  n  15  said  36%  hit  6  starter  1  bust   8  any year  7
   Upside         10%+  n  32  said  16%  hit  3  starter  2  bust  27  any year  6
   Longshot        0%+  n  80  said   5%  hit  4  starter  1  bust  75  any year  5
   classes 2005-2010, never trained on (75 players, 2 at 20+): 1 of its 5 Blue Chips hit, 1 of the first 5 by draft slot
 
-RB, classes 2011-2023, each held out: 283 players, 36 at 14+. Error at 14+: retrained 0.2744, draft slot alone 0.2887. AUC 14+ / 12+: retrained 0.863 / 0.835, live odds as they are 0.870 / 0.838, draft slot 0.837 / 0.808
+RB, classes 2011-2023, each held out: 283 players, 36 at 14+. Error at 14+: retrained 0.2744, draft slot alone 0.2887. AUC 14+ / 12+: retrained 0.863 / 0.835, live odds as they are 0.870 / 0.838, draft order 0.857 / 0.822
   Blue Chip      50%+  n  12  said  77%  hit 10  starter  1  bust   1  any year 11
   Cornerstone    25%+  n  24  said  35%  hit  9  starter  3  bust  12  any year 13
   Contributor    10%+  n  64  said  16%  hit 11  starter  6  bust  47  any year 21
@@ -16,7 +16,7 @@ RB, classes 2011-2023, each held out: 283 players, 36 at 14+. Error at 14+: retr
   Longshot        0%+  n 111  said   3%  hit  2  starter  3  bust 106  any year  8
   classes 2005-2010, never trained on (121 players, 16 at 14+): 7 of its 15 Blue Chips hit, 7 of the first 15 by draft slot
 
-WR, classes 2011-2023, each held out: 414 players, 39 at 14+. Error at 14+: retrained 0.2519, draft slot alone 0.2604. AUC 14+ / 12+: retrained 0.822 / 0.839, live odds as they are 0.833 / 0.837, draft slot 0.809 / 0.841
+WR, classes 2011-2023, each held out: 414 players, 39 at 14+. Error at 14+: retrained 0.2519, draft slot alone 0.2604. AUC 14+ / 12+: retrained 0.822 / 0.839, live odds as they are 0.833 / 0.837, draft order 0.820 / 0.846
   Blue Chip      35%+  n  20  said  45%  hit  9  starter  2  bust   9  any year 14
   Cornerstone    20%+  n  37  said  25%  hit 10  starter  1  bust  26  any year 17
   Contributor    10%+  n  64  said  14%  hit  7  starter 14  bust  43  any year 22
@@ -24,7 +24,7 @@ WR, classes 2011-2023, each held out: 414 players, 39 at 14+. Error at 14+: retr
   Longshot        0%+  n 213  said   3%  hit  5  starter  2  bust 206  any year 10
   classes 2005-2010, never trained on (195 players, 12 at 14+): 3 of its 6 Blue Chips hit, 2 of the first 6 by draft slot
 
-TE, classes 2011-2023, each held out: 183 players, 14 at 12+. Error at 12+: retrained 0.2132, draft slot alone 0.2182. AUC 12+ / 10+: retrained 0.869 / 0.885, live odds as they are 0.884 / 0.886, draft slot 0.855 / 0.862
+TE, classes 2011-2023, each held out: 183 players, 14 at 12+. Error at 12+: retrained 0.2132, draft slot alone 0.2182. AUC 12+ / 10+: retrained 0.869 / 0.885, live odds as they are 0.884 / 0.886, draft order 0.877 / 0.876
   Blue Chip      25%+  n  10  said  43%  hit  5  starter  3  bust   2  any year  9
   Cornerstone  12.5%+  n  16  said  17%  hit  4  starter  5  bust   7  any year  8
   Upside          5%+  n  49  said   8%  hit  4  starter  4  bust  41  any year 11

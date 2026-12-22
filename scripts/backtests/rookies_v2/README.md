@@ -28,19 +28,23 @@ What the Rookies 2.0 Beta tab shows (rookies-beta.html, data/rookies-beta.json).
   **Early in a season it can run high:** of the 32 rookies (2011–2020) who ever stood at 50% or more while they had played one to three games, 16 got there (it said 68%). From four games it holds (4–6: said 73%, 81 of 115; 7+: said 75%, 93 of 123). So the tab shows it from his 4th game.
 
 ## The tab's rules
+- **What a game is.** WR, RB, TE: he has a stat line that week, the site's rule for a season. QB: he threw or ran. A rookie can be on the field in more games than that (380 were), so an opened row lists the rest: "out" (hurt, ill, suspended or on an exempt list), "on the field" (a snap, no stat) and "not used".
+- Draft-day odds are read from the Prospects 2.0 Beta tab's file, so the two tabs print the same number. Four decimals are kept until the page rounds down.
 - Tiers are the live rookie page's: A 50%+, B 25–50, C 10–25, D under 10. Odds and points are rounded down.
 - Past classes stand as they did at the end of the rookie year. 2025 doesn't include its second season. 2024 is left out until January's own tests are done.
 - A back or a quarterback with 0–1 games has no odds, because the live model gives none.
 - **Two season rules, both shown.** B2S counts weeks 1–17 and 7+ games. A career season counts Week 18 and 8+ games. Colston Loveland (2025) is 10.9 by the first and 12.1 by the second, so his row says "12.1 with Week 18".
 - **It doesn't refresh itself.** To update: `python3 refresh.py RAW`. It downloads this season's files fresh, checks them against the schedule, then runs `build.py`, `current.py` and `make_beta_json.py`. Every finished game needs stats, snap counts
-  and a roster for both teams, and the last week has to be over. Without that `make_beta_json.py` won't write the page's data (`source_check.json`).
+  and a roster for both teams, and the last week has to be over. Without that `make_beta_json.py` won't write the page's data (`source_check.json`). Then run `../beta_confirm/rookies.py RAW`: it builds the tab a second way and compares.
+- **What counts as in** is the live Tuesday refresh's rule (`scripts/refresh/check_games.py`, N175): enough stat rows, stats whose points add up to the final score, and enough snap-count rows. A roster needs 40 rows a team (N174). A row count alone let half a game through (Fable).
+- **A game that never gets a final score blocks every refresh from its week on,** until the schedule drops it. That is on purpose. The only one called off so far, Buffalo at Cincinnati in 2022, was dropped.
 - **Why the check exists:** the first build mixed a weekly file from Monday night (Dec 21, 9:34 pm, during New England at Kansas City) with a schedule from Tuesday morning, so that game's rookies counted as not playing. The first guard compared with the
   live rookie file. That can't see a gap both files share, or run when they are on different weeks (Fable).
-- **Past seasons pass too** (`refresh.py RAW --all`): 2001 to 2025 have every game. The source has no stats for three older ones (1999 week 1, Baltimore and St. Louis; 2000 week 3, Kansas City and San Diego, and week 6, Buffalo and Miami). Those classes only
+- **Past seasons pass too** (`refresh.py RAW --all`): 2001 to 2025 have every game. The source has no stats for three older ones (1999 week 1, Baltimore and St. Louis; 2000 week 3, Kansas City and San Diego, and week 6, Buffalo and Miami). Two more are 4 and 6 points short of their score, plays the file credits to nobody (2003 week 5, Minnesota; 2005 week 1, San Francisco). Those classes only
   helped pick the form.
 
 ## Files
 `PLAN.md` (hashes in `PLAN.sha256`), `build.py`, `forms.py` (the models), `dev.py` (1999–2010, one question), `grade.py` (`scorecard.txt`, `summary.json`, `<pos>_odds.csv`), `recheck.py` (all four rebuilt with separate code: typical gap 0.1 points), `after_review.py` (Fable's review rerun: `after_review.txt`, `after_review.json`), `refresh.py` (one command to update the tab, and the schedule check), `current.py` (2025 and 2026),
-`make_beta_json.py`. `locked_2024_2026.csv` (sha256 in `locked.sha256`) is for the record only: whatever it shows, no model changes because of it. It is written once. It was written from the first build, without Monday night's game, so three 2026 rookies are a game short in it (Eli Raridon,
+`make_beta_json.py`. A second build of the whole tab: `../beta_confirm/`. `locked_2024_2026.csv` (sha256 in `locked.sha256`) is for the record only: whatever it shows, no model changes because of it. It is written once. It was written from the first build, without Monday night's game, so three 2026 rookies are a game short in it (Eli Raridon,
 Emmett Johnson, Cyrus Allen). With the game in, the new model moves Raridon from 10.8% to 16.2%, and the converted live one moves him from 11.6% to 15.1% and Johnson from 22.4% to 19.5%. The page has the game.
 The receivers' own test, plan and red team are in ../wr_rookie_b2s. Hand-set numbers: NUMBERS.md N169–N174.

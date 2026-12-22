@@ -1,7 +1,7 @@
 # The Prospects 2.0 Beta tab, and the prospect models v3 lab (WR, RB, TE, QB)
 
 **The tab shows the live models, retrained on B2S** (owner, Dec 22: "Yes. Just on the beta page."). `live_on_b2s.py` takes the live files, the live inputs and the live code and changes one thing, what counts as a hit; `make_beta_json.py` writes data/prospects-beta.json from it. QB already ran on
-his best season of Years 1-3, so its odds are the live file's. Numbers in live_on_b2s.txt: on 2011-2023 (each class held out) the retrained models put B2S hits in about the order the live odds do (AUC WR .822 against .833, RB .863 against .870, TE .869 against .884) and a little better than draft slot (.809, .837, .855).
+his best season of Years 1-3, so its odds are the live file's. Numbers in live_on_b2s.txt: on 2011-2023 (each class held out) the retrained models put B2S hits in about the order the live odds do (AUC WR .822 against .833, RB .863 against .870, TE .869 against .884), and about where plain draft order does (.820, .857, .877). It said "a little better than draft slot" until the confirmation pass: that was against a fitted slot, which loses up to .022 to the fit (../beta_confirm/README.md).
 
 **v3 is a finished lab, not shown anywhere.** Built Dec 21-22 2026 at the owner's request ("Create the best wr prospect model you can", then RB, TE and QB, "same goals as before"). It sets odds a little closer than the live models retrained on the same target, and doesn't pick out better names: 55 hits each in 103 top names.
 The live board, tiers, cards, tags and odds don't read anything here. **It's a side project (owner, Dec 22: "Don't pull anything from our January list. This is a side project I wanted you to work on.").** JANUARY_PROCESS.md, its queue,
