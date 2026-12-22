@@ -1,0 +1,43 @@
+after game 4: 171 receivers with 2+ games, 22 hits
+    live shape (one fit, all weeks)    error at 14+ 0.3269  AUC 0.827  ladder 0.4407
+    logistic, slot + pulled points     error at 14+ 0.3194  AUC 0.843  ladder 0.4387
+    arithmetic, Year 1 carried on      error at 14+ 0.2987  AUC 0.847  ladder 0.4282
+    arithmetic, Year 1 not carried on  error at 14+ 0.3043  AUC 0.847  ladder 0.4326
+after game 6: 199 receivers with 2+ games, 23 hits
+    live shape (one fit, all weeks)    error at 14+ 0.2844  AUC 0.845  ladder 0.4001
+    logistic, slot + pulled points     error at 14+ 0.2810  AUC 0.857  ladder 0.3965
+    arithmetic, Year 1 carried on      error at 14+ 0.2644  AUC 0.870  ladder 0.3883
+    arithmetic, Year 1 not carried on  error at 14+ 0.2684  AUC 0.872  ladder 0.3904
+after game 8: 224 receivers with 2+ games, 23 hits
+    live shape (one fit, all weeks)    error at 14+ 0.2508  AUC 0.863  ladder 0.3522
+    logistic, slot + pulled points     error at 14+ 0.2442  AUC 0.878  ladder 0.3481
+    arithmetic, Year 1 carried on      error at 14+ 0.2313  AUC 0.889  ladder 0.3408
+    arithmetic, Year 1 not carried on  error at 14+ 0.2332  AUC 0.886  ladder 0.3406
+after game 10: 234 receivers with 2+ games, 23 hits
+    live shape (one fit, all weeks)    error at 14+ 0.2484  AUC 0.856  ladder 0.3389
+    logistic, slot + pulled points     error at 14+ 0.2447  AUC 0.868  ladder 0.3370
+    arithmetic, Year 1 carried on      error at 14+ 0.2304  AUC 0.881  ladder 0.3273
+    arithmetic, Year 1 not carried on  error at 14+ 0.2341  AUC 0.880  ladder 0.3285
+after game 12: 244 receivers with 2+ games, 23 hits
+    live shape (one fit, all weeks)    error at 14+ 0.2296  AUC 0.876  ladder 0.3173
+    logistic, slot + pulled points     error at 14+ 0.2267  AUC 0.886  ladder 0.3128
+    arithmetic, Year 1 carried on      error at 14+ 0.2109  AUC 0.897  ladder 0.3033
+    arithmetic, Year 1 not carried on  error at 14+ 0.2139  AUC 0.896  ladder 0.3013
+after game 14: 255 receivers with 2+ games, 23 hits
+    live shape (one fit, all weeks)    error at 14+ 0.2194  AUC 0.879  ladder 0.3108
+    logistic, slot + pulled points     error at 14+ 0.2135  AUC 0.892  ladder 0.3033
+    arithmetic, Year 1 carried on      error at 14+ 0.1997  AUC 0.901  ladder 0.2966
+    arithmetic, Year 1 not carried on  error at 14+ 0.2012  AUC 0.901  ladder 0.2938
+after game 16: 266 receivers with 2+ games, 23 hits
+    live shape (one fit, all weeks)    error at 14+ 0.2176  AUC 0.876  ladder 0.3022
+    logistic, slot + pulled points     error at 14+ 0.2110  AUC 0.892  ladder 0.2942
+    arithmetic, Year 1 carried on      error at 14+ 0.1947  AUC 0.903  ladder 0.2785
+    arithmetic, Year 1 not carried on  error at 14+ 0.1984  AUC 0.903  ladder 0.2832
+
+average over these games
+    live shape (one fit, all weeks)    error at 14+ 0.2539  AUC 0.860  ladder 0.3517
+    logistic, slot + pulled points     error at 14+ 0.2486  AUC 0.874  ladder 0.3473
+    arithmetic, Year 1 carried on      error at 14+ 0.2329  AUC 0.884  ladder 0.3376
+    arithmetic, Year 1 not carried on  error at 14+ 0.2362  AUC 0.884  ladder 0.3386
+
+season end, arithmetic minus live shape: -0.0229 [90% -0.0379, -0.0086], better in 9 of 12 classes
