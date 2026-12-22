@@ -11,7 +11,7 @@ Typical gap = average of the absolute gaps. "First run" is the first comparison,
 |---|---|---|---|---|---|---|
 | 1 | Projection, the written rule, 10 scorings | 4,783 | 0 | 0 | 143 off, by 1.9 at most | Pass |
 | 1 | Projection, my model in place of the site's | 362 | 0.12 PPG | 0.78 Jameis Winston | 0.22, 1.82 | Pass |
-| 2 | Our own number, 40 starters | 40 | 0.299 PPG | 1.07 Tony Pollard | **0.54, 2.44** | Pass, just |
+| 2 | Our own number, 40 starters | 40 | 0.299 PPG (0.19 to 0.27 on ten other random holdouts, `out/ss2_spread.txt`) | 1.07 Tony Pollard | **0.54, 2.44** | Pass |
 | 3 | Lineup check: set total, who goes in, 172 calls and percents | 82 teams | 0 | 0 | about half the totals 0.1 off | Pass |
 | 3 | Lineup check: best total | 82 teams | 0.55 points | 17.1, League A team 3 | 0.59, 17.1 | **Miss: the site** (1) |
 | 4 | Kickers | 128 | 0 | 0 | 19 off by 0.1 | Pass |
@@ -95,4 +95,4 @@ Ordered by what it does to a decision. The owner decides on each.
     export SB_RAW=... SB_PRIV=... SB_TWCSS=...          # see common.py; SB_PRIV holds league data and never goes in the repo
     bash fetch.sh && python3 fetch_sleeper.py           # raw files
     python3 read_page.py setup                          # then proj, edge, match, title, chart, sells, rookies (Chrome; a server on the repo)
-    for f in ss1_proj ss3_lineups ss4_kdst ss5_edge ss6_ranges ss7_win tr8_blend tr9_tags tr10_sell tr11_y2 tr11_mismatch tr12_picks impact_teamcodes impact_outtags; do python3 $f.py > out/$f.txt; done; python3 summary.py > out/summary.txt
+    for f in ss1_proj ss3_lineups ss4_kdst ss5_edge ss6_ranges ss7_win tr8_blend tr9_tags tr10_sell tr11_y2 tr11_mismatch tr12_picks ss2_spread impact_teamcodes impact_outtags; do python3 $f.py > out/$f.txt; done; python3 summary.py > out/summary.txt

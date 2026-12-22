@@ -1,0 +1,1 @@
+40 starters, typical gap with ten other random holdouts: [0.193, 0.197, 0.239, 0.243, 0.274, 0.231, 0.248, 0.224, 0.223, 0.249] average 0.232, over 0.30 in 0 of 10; the ten averaged first: 0.179, biggest 0.63
