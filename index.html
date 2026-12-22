@@ -9265,9 +9265,12 @@
       if (!owners.length || !T[ME]) { el.classList.add('hidden'); el.innerHTML = ''; return; }
       const R = ppReady(), D = R ? ppData(R) : null, wk = (waiverWeekInfo() || {}).week || null;
       // (Dec 21) FantasyCalc takes a hurt player's rest-of-season value to about 0, so he left this lineup and the strip said "All
-      // healthy" with a starter out. Hurt within the last 3 weeks played: he counts at his usage value (what his workload is worth)
+      // healthy" with a starter out. A player hurt within the last 3 weeks played counts as a starter when his workload makes
+      // the lineup, everyone compared on workload (usageRedraft's own value sits well below a healthy starter's price)
       const U = HAS_RDV() ? usageMap() : null, est = U ? usageRedraft(U) : null;
-      const wasVal = id => { const v = ppVal(id), u = est && INJ_OUT_WK.test(injNow(P[id]) || '') ? U.get(sidOf(P[id])) : null; return u && u.lastW >= u.maxW - 3 ? Math.max(v, est(id, true)) : v; };
+      const byUse = est ? new Set(solveLineup(ppActive(), id => est(id, true)).filled.map(f => f.id)) : null;
+      const justHurt = id => { const u = byUse && byUse.has(id) && INJ_OUT_WK.test(injNow(P[id]) || '') ? U.get(sidOf(P[id])) : null; return !!u && u.lastW >= u.maxW - 3; };
+      const wasVal = id => (justHurt(id) ? 1e6 + est(id, true) : ppVal(id));
       const starters = solveLineup(ppActive(), wasVal).filled.filter(f => f.id != null && P[f.id]);
       const OUT = /^(Out|IR|PUP|Sus|NFI)/i, DBT = /^Doubtful/i, HURT = /^(Doubtful|Out|IR|PUP|Sus|NFI|NA|COV)/i;
       const hit = starters.map(f => ({ ...f, p: P[f.id], inj: injNow(P[f.id]) })).filter(x => OUT.test(x.inj) || DBT.test(x.inj));
@@ -9324,7 +9327,7 @@
           <div class="pl-8 text-xs space-y-0.5">${bench}${bk}${fas}</div></div>`;
       }).join('');
       const nOut = hit.filter(x => OUT.test(x.inj)).length;
-      const injSub = `${nOut ? `${nOut} starter${nOut === 1 ? '' : 's'} Out, on IR or suspended` : ''}${nOut && hit.length > nOut ? ', ' : ''}${hit.length > nOut ? `${hit.length - nOut} Doubtful` : ''}. Starters = your best lineup by ${HAS_RDV() ? 'rest-of-season' : 'dynasty'} value${est ? ' (a player hurt in the last 3 weeks counts at his workload before it)' : ''}. Free agents ranked by last-4 usage; the chip is that defense's rank vs the position (1 = easiest).`;
+      const injSub = `${nOut ? `${nOut} starter${nOut === 1 ? '' : 's'} Out, on IR or suspended` : ''}${nOut && hit.length > nOut ? ', ' : ''}${hit.length > nOut ? `${hit.length - nOut} Doubtful` : ''}. Starters = your best lineup by ${HAS_RDV() ? 'rest-of-season' : 'dynasty'} value${est ? ' (a player hurt in the last 3 weeks counts if his workload made the lineup)' : ''}. Free agents ranked by last-4 usage; the chip is that defense's rank vs the position (1 = easiest).`;
       el.innerHTML = NLON() ? `<details data-scinj="1"${SC_NL.injOpen ? ' open' : ''} class="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-xl px-4 py-1">
         <summary class="min-h-[44px] flex items-center justify-between gap-2 cursor-pointer select-none"><span class="text-sm font-bold">🚑 Injury fill-ins · ${hit.length} starter${hit.length === 1 ? '' : 's'} ${nOut === hit.length ? 'out' : 'out or doubtful'}${wk ? ` · Week ${wk}` : ''}</span><span class="text-[11px] font-semibold ${MUTED} shrink-0">Show / hide</span></summary>
         <p class="text-[11px] ${MUTED}">${injSub}</p>
@@ -10636,6 +10639,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 21', 'Scout & Waivers: injuries now count at every position. A free agent who is ruled out no longer says "Starts for you", your own hurt starters show up at the top with who can fill in, and hurt free agents wear their status.'],
       ['Dec 21', 'Rookies: each card shows how the highest Year 2–3 odds have done. Past rookies at 75% or more hit less often than their odds said, so read those a little lower. The odds themselves didn\'t change.'],
       ['Dec 21', 'How it works: the projections\' live record now counts everyone who was on the field. A player with an offensive snap and no stats counts as 0 (he used to be left out), and every graded week is redone that way.'],
       ['Dec 18', 'Matchups: a QB-for-QB start / sit call is read on a wider spread (gap ÷ 11.2, was 9.6), so it reads one step less sure at the same gap. On 23,621 QB pairs (2022–2025) the old number ran about 2 points hot ("lean" said 60%, 58% happened); RB, WR and TE calls already matched what happened and don\'t change.'],
