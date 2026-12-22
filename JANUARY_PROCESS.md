@@ -213,6 +213,8 @@ Before January (re-grades, no new looks):
   "expect next" 8+. The price split was found on these seasons, so it needs one check on 2026 (a 2027 look). Running hot stays as it is: it is HOLD advice, and the forecast list holds value less often.
 - **Injury fill-ins ranked by projection (Dec 21, scripts/backtests/scout_lists/):** built and tested on branch `scout-rank`, not live. Passed on Sleeper alone, just missed on the page's blend in deep pools. One check
   on 2026 with the logged free agents and the page's own projections, then ship or drop.
+- **Early betting lines: closed (Dec 21).** The Odds API's free check (odds-check.yml, run Dec 21, 7:44 p.m. Central): only the coming week's games have lines (14 games, none for Weeks 17–18), and on one October Tuesday in each of
+  2020–2025 it listed only that week's games. Its paid history ($30) would add nothing over nflverse's lines for the coming week, so it isn't worth buying for Schedule Edge.
 - **Not going to January (Fable review 13, Dec 21):** schedule edge's spread (at 200,000 draws its low end is still +0.0001, so it counts as a miss) and D/ST from parts
   (3 more right calls per 1,000 pairs; 15 of 24 seasons against the live number).
 
