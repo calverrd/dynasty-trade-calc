@@ -1,0 +1,16 @@
+RB: 2005-2010, 121 drafted, 16 at 14+; inputs known: {'rs': 0.93, 'nf_d3': 1.0, 'wyd_car': 0.93}
+   new           14+ 0.2812  all 0.3218  AUC 14+ 0.887  10+ 0.880  order 0.645  said 17.6% did 13.2%
+   draft slot    14+ 0.3150  all 0.3378  AUC 14+ 0.894  10+ 0.907  order 0.604  said 19.4% did 13.2%
+   current       14+ 0.3015  all 0.3329  AUC 14+ 0.898  10+ 0.887  order 0.634  said 19.1% did 13.2%
+   January plan  14+ 0.3347  all 0.3464  AUC 14+ 0.884  10+ 0.898  order 0.593  said 20.0% did 13.2%
+      new vs draft slot   14+ -10.7% [-0.0744,+0.0099] 3/6   all  -4.7% [-0.0386,+0.0064] 4/6
+      new vs current      14+  -6.7% [-0.0455,+0.0081] 3/6   all  -3.3% [-0.0262,+0.0054] 4/6
+      new vs January plan 14+ -16.0% [-0.0911,-0.0187] 5/6   all  -7.1% [-0.0488,-0.0024] 4/6
+TE: 2005-2010, 92 drafted, 7 at 12+; inputs known: {'ms': 0.89, 'heavy': 0.93}
+   new           12+ 0.2710  all 0.2711  AUC 12+ 0.741  10+ 0.859  order 0.671  said 6.2% did 7.6%
+   draft slot    12+ 0.2230  all 0.2729  AUC 12+ 0.850  10+ 0.843  order 0.569  said 7.0% did 7.6%
+   current       12+ 0.2292  all 0.2693  AUC 12+ 0.850  10+ 0.862  order 0.635  said 6.8% did 7.6%
+   January plan  12+ 0.2607  all 0.2778  AUC 12+ 0.748  10+ 0.844  order 0.617  said 6.6% did 7.6%
+      new vs draft slot   12+ +21.5% [+0.0205,+0.0749] 1/6   all  -0.6% [-0.0185,+0.0141] 4/6
+      new vs current      12+ +18.2% [+0.0140,+0.0732] 1/6   all  +0.7% [-0.0069,+0.0108] 4/6
+      new vs January plan 12+  +4.0% [-0.0118,+0.0307] 3/6   all  -2.4% [-0.0227,+0.0071] 4/6

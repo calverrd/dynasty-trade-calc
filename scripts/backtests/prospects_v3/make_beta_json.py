@@ -1,0 +1,35 @@
+"""The live prospect models retrained on B2S -> data/prospects-beta.json, the file behind the Prospects page's "Prospects 2.0 Beta" tab (prospects.html). Nothing else reads it.
+
+    python3 scripts/backtests/prospects_v3/live_on_b2s.py [repo root]      # first: the fits (live_on_b2s.csv, .json)
+    python3 scripts/backtests/prospects_v3/make_beta_json.py [repo root]
+
+No fitting here: odds, tiers and projections are copied; the matrix is counted from the rows. Results are written only for classes whose three years are over (through 2023).
+The 2024 class's players are left out: the January list still has to grade it. Only how many of them sit in each tier is shown.
+"""
+import json, os, sys
+import numpy as np, pandas as pd
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, "..", "..", ".."); sys.argv = sys.argv[:1] + [ROOT]; sys.path.insert(0, HERE); from live_on_b2s import SPEC
+DONE, HELD, SEASON = 2023, [2024], 2027
+down = lambda x, k: None if pd.isna(x) else float(np.floor((float(x) + 1e-9) * k) / k); ppg, odds = lambda x: down(x, 100), lambda x: down(x, 10)      # rounded down, as the page shows them: a 13.98 isn't a 14, a 34.96% isn't a 35% (Blue Chip)
+num = lambda x, d=1: None if pd.isna(x) else (int(round(float(x))) if d == 0 else round(float(x), d)); word = lambda x: x if isinstance(x, str) else None
+MARKS = {"QB": [16, 18, 20, 22, 24, 26], "RB": [10, 12, 14, 16, 18, 20], "WR": [10, 12, 14, 16, 18, 20], "TE": [8, 10, 12, 14, 16, 18]}      # the matrix's columns, as on the live Tier matrix
+BASE = ["n", "yr", "pk", "rd", "sc", "tier", "h", "s", "t", "any", "pb", "slot", "now", "nt", "b2s", "bs", "bsy"]      # odds at the tier mark, the second mark, the top mark, any year at the tier mark; projected; draft slot alone; the live board's odds and tier; result, best season, its year
+FACTS = {"QB": dict(ru=1, ty=word), "RB": dict(rs=1, nf=0), "WR": dict(rk=0, ed=0, bo=1), "TE": dict(ms=1, wt=0)}      # the live model's own inputs
+T, G = pd.read_csv(os.path.join(HERE, "live_on_b2s.csv")), json.load(open(os.path.join(HERE, "live_on_b2s.json")))
+
+
+def position(p):
+    c, M, D = SPEC[p], MARKS[p], T[T.pos == p]; h = c["head"]; assert D[D.yr > DONE][["best_two", "best_any"]].isna().all().all(), "a result after 2023 is in the file"
+    rows = [[r["name"], int(r["yr"]), int(r["pick"]), num(r["rd"], 0), word(r["school"]) or "", r["tier"], odds(r["p_head"]), odds(r["p_second"]), odds(r["p_top"]), odds(r["p_any"]), num(r["projected"]), odds(r["slot"]), num(r["now"]), word(r["now_tier"]), ppg(r["best_two"]), ppg(r["best_any"]), num(r["best_any_year"], 0)]
+            + [d(r[k]) if callable(d) else num(r[k], d) for k, d in FACTS[p].items()] for r in D[~D.yr.isin(HELD)].sort_values(["yr", "p_head", "pick"], ascending=[False, False, True]).to_dict("records")]
+    F, tiers, fields, matrix = D[D.yr <= DONE], list(c["tiers"].items()), BASE + list(FACTS[p]), []
+    for n, _ in tiers:
+        g = F[F.tier == n]; at = lambda col: [int((g[col] >= k - 1e-9).sum()) for k in M]; m = dict(tier=n, n=len(g), b2s=at("best_two"), any=at("best_any"), now={str(y): int(((D.yr == y) & (D.tier == n)).sum()) for y in sorted(D.yr[D.yr > DONE].unique())}); matrix.append(m)
+        q = [dict(zip(fields, r)) for r in rows if r[1] <= DONE and r[5] == n]; assert m["b2s"] == [sum(r["b2s"] >= k for r in q) for k in M] and m["any"] == [sum((r["bs"] or 0) >= k for r in q) for k in M], (p, n)      # the rows the page shows recount to the matrix
+    g = G[p]; print(f"{p}: {len(rows)} rows, classes {D.yr.min()}-{D.yr.max()} without {HELD}; tiers through {DONE} ({h}+): " + ", ".join(f"{m['tier']} {m['b2s'][M.index(h)]}/{m['n']}" for m in matrix))
+    return dict(marks=M, head=h, second=c["second"], top=c["top"], tiers=[dict(name=n, min=x, max=tiers[i - 1][1] if i else 100) for i, (n, x) in enumerate(tiers)], fields=fields, rows=rows, matrix=matrix, grade=dict(classes=[int(F.yr.min()), int(F.yr.max())], n=len(F), auc=g["auc"], older=g["older"]), live=g["live"])
+
+
+pos = {p: position(p) for p in ("WR", "RB", "TE", "QB")}; board = {g["board"] for g in G.values()}; assert len(board) == 1, board
+out = dict(version="live-on-b2s 2026-12-22", board=board.pop(), season=SEASON, done=DONE, held=HELD, pos=pos); f = os.path.join(ROOT, "data", "prospects-beta.json")
+json.dump(out, open(f, "w"), ensure_ascii=False, separators=(",", ":"), allow_nan=False); print("wrote", os.path.normpath(f), os.path.getsize(f) // 1024, "KB")

@@ -1,0 +1,221 @@
+// The Prospects page's "Prospects 2.0 Beta" tab (Dec 21-22, owner): the live QB, RB, WR and TE models retrained on B2S (QB
+// unchanged), read from data/prospects-beta.json (built by scripts/backtests/prospects_v3/live_on_b2s.py, make_beta_json.py). Headless Chromium on the repo's
+// files, no network. What it checks, for each of the four positions unless it says otherwise:
+//   A. the file: no row and no result for the held class (2024), no result for any class after `done`, one row per pick,
+//      every odds value inside its tier's cuts, top <= head <= second mark, any year >= Years 1-3, the matrix and the AUCs
+//      at the tier mark recounted from the rows
+//   L. against the live files, while they're the versions the tab was built from: the live odds and tier on every row, QB's own
+//      odds and tiers, WR's and TE's any-year odds, the live projection, and the live inputs an opened row shows
+//   B. the tab: third of three, opens the section, hides the board / tiers / 2028 list; the other two tabs still open their
+//      own sections and hide this one; the choice survives a reload; the file is fetched only when the tab opens, and once
+//   C. every class in the menu: exactly the file's rows, each cell against the file (odds rounded down, tier, pick, projected
+//      and actual result rounded down, the hit / starter / bust pill), 2024 disabled and none of its players on the tab
+//   D. each sort in both directions, each tier filter, the search (an apostrophe, a name from another class or another
+//      position, no match, a 2024 name), Show all / Show fewer
+//   E. the opened row: every fact against the file; it closes again; focus stays on the button
+//   F. the matrix cells and chips, and the AUC table, against the file; the words, and the top tier's record on the older classes
+//   P. the position switch: keeps the class and the search, clears the tier filter, the sort and the open rows
+//   G. 390, 340 and 800 px: cards, nothing scrolls sideways, 44 px targets, the sort menu works; no "NaN" / "undefined" / "null"
+//   H. injected: a 404 file shows a message and retries when the tab is opened again; a name with markup renders as text
+//   I. the live board: its rows read the same with the beta file missing as with it there (the beta touches nothing live)
+// Negative control: origin/main's prospects.html before this tab has no beta button, so B fails and the run stops.
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 [TW_CSS=<sheet>] node tests/site/check_prospects_beta.mjs [repo root]
+import http from 'http'; import fs from 'fs'; import path from 'path';
+
+const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8801), OFFLINE = process.env.OFFLINE === '1', FILE = '/data/prospects-beta.json';
+const { chromium } = await import(process.env.PW_MODULE || 'playwright');
+const J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')), D = J(FILE), POS = ['QB', 'RB', 'WR', 'TE'];
+const R = Object.fromEntries(POS.map(p => [p, D.pos[p].rows.map(x => Object.fromEntries(D.pos[p].fields.map((f, i) => [f, x[i]])))]));
+let pass = 0, fail = 0, override = null, asked = 0;
+const ok = (m, c, x) => { if (c) pass++; else fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 400) : ''}`); };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const fl = v => Math.floor(v), f1 = v => (Math.floor(v * 10 + 1e-6) / 10).toFixed(1), nn = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, ''), key = r => `${r.yr}-${r.pk}`;
+const WORDS = { QB: ['quarterbacks', 'quarterback', 'Best season, Years 1–3', 'Proj best season'], RB: ['running backs', 'running back', 'Best 2 seasons avg, Years 1–3', 'Proj best 2'], WR: ['receivers', 'receiver', 'Best 2 seasons avg, Years 1–3', 'Proj best 2'], TE: ['tight ends', 'tight end', 'Best 2 seasons avg, Years 1–3', 'Proj best 2'] };
+const MARKS = { QB: [20, 16, 24], RB: [14, 12, 16], WR: [14, 12, 16], TE: [12, 10, 14] };   // the owner's tier marks (Dec 18), the second mark and the top one
+const CUT = { QB: 50, RB: 50, WR: 35, TE: 25 }, LAB = J('scripts/backtests/prospects_v3/live_on_b2s.json');   // where Blue Chip starts (N162); the grades the builder wrote
+const LIVE = { QB: ['ph', 'a'], RB: ['ph', 'a 15+ season ever'], WR: ['p14', 'a 14+ season ever'], TE: ['ph', 'a 12+ season ever'] };
+const FACTS = {   // what an opened row says, from the file
+  QB: r => [['Share of team’s rushing yards, final season', r.ru == null ? 'Unknown' : `${r.ru}%`], ['Type', r.ty || 'Unknown']],
+  RB: r => [['Share of team’s catches, final season', r.rs == null ? 'Unknown' : `${r.rs}%`], ['Combine forty (counts on Day 3)', r.nf == null ? (r.yr < D.season ? 'Unknown' : 'Not yet') : r.nf ? 'Didn’t run' : 'Ran']],
+  WR: r => [['Draft rank among receivers', `WR${r.rk}`], ['Early declare', r.ed ? 'Yes' : 'No'], ['Breakout age (20.0 or younger counts)', r.bo == null ? 'None found' : r.bo.toFixed(1)]],
+  TE: r => [['Weight (over 258 counts against him)', r.wt == null ? (r.yr < D.season ? 'Unknown' : 'Not yet') : `${r.wt} lb`], ['Share of team’s receiving yards (counts for 14+)', r.ms == null ? 'Unknown' : `${r.ms}%`]] };
+
+// ---------------------------------------------------------------- A. the file
+const NAMES24 = {};
+ok('A. four positions, the held class is 2024', Object.keys(D.pos).sort().join() === 'QB,RB,TE,WR' && D.held.join() === '2024', [Object.keys(D.pos), D.held]);
+ok('A. the board date is a real day, not after the live board\'s (the beta keeps the board it was built on)', /^\d{4}-\d\d-\d\d$/.test(D.board) && !isNaN(new Date(D.board)) && D.board <= J('data/wr-board.json').updated, D.board);
+for (const p of POS) {
+  const V = D.pos[p], Rp = R[p], F = Rp.filter(r => r.yr <= D.done), T = Object.fromEntries(V.tiers.map(t => [t.name, t])), M = V.marks, L = J(`data/predraft-${p.toLowerCase()}.json`), at = k => L.fields.indexOf(k);
+  NAMES24[p] = L.rows.filter(r => D.held.includes(r[at('yr')])).map(r => r[at('n')]);   // the held class, from the live model's file
+  ok(`A. ${p}: marks ${MARKS[p].join('/')}, all in the matrix`, [V.head, V.second, V.top].join() === MARKS[p].join() && MARKS[p].every(m => M.includes(m)), [V.head, V.second, V.top, M]);
+  ok(`A. ${p}: the top tier starts at ${CUT[p]}%, and the grades are the builder's`, V.tiers[0].min === CUT[p] && JSON.stringify(V.grade.older) === JSON.stringify(LAB[p].older) && JSON.stringify(V.grade.auc) === JSON.stringify(LAB[p].auc) && V.grade.older.hits <= V.grade.older.n && V.live === LAB[p].live, [V.tiers[0], V.grade, LAB[p]]);
+  ok(`A. ${p}: no row for the held class`, !Rp.some(r => D.held.includes(r.yr)) && NAMES24[p].length > 5, NAMES24[p].length);
+  const late = Rp.filter(r => r.yr > D.done && (r.b2s != null || r.bs != null || r.bsy != null)); ok(`A. ${p}: no result for a class after ${D.done}`, !late.length, late.slice(0, 3));
+  ok(`A. ${p}: every finished player has a result (${F.length})`, F.every(r => r.b2s != null) && F.length === V.grade.n);
+  ok(`A. ${p}: one row per pick`, new Set(Rp.map(key)).size === Rp.length);
+  const out = Rp.filter(r => !(r.h >= T[r.tier].min && (r.h < T[r.tier].max || T[r.tier].max >= 100))); ok(`A. ${p}: every ${V.head}+ chance sits inside its tier's cuts`, !out.length, out.slice(0, 3));
+  ok(`A. ${p}: ${V.top}+ never above ${V.head}+, ${V.head}+ never above ${V.second}+, any year never below Years 1-3`, Rp.every(r => r.t <= r.h && r.h <= r.s && r.any >= r.h), Rp.filter(r => !(r.t <= r.h && r.h <= r.s && r.any >= r.h)).slice(0, 2));
+  V.matrix.forEach(m => { const g = F.filter(r => r.tier === m.tier), c = k => M.map(x => g.filter(r => (r[k] || 0) >= x).length);
+    ok(`A. ${p} ${m.tier}: ${m.n} players and both rows of the matrix recount from the rows`, g.length === m.n && c('b2s').join() === m.b2s.join() && c('bs').join() === m.any.join(), [g.length, c('b2s'), c('bs'), m]);
+    const now = Object.fromEntries(Object.keys(m.now).filter(y => !D.held.includes(+y)).map(y => [y, Rp.filter(r => r.yr === +y && r.tier === m.tier).length])); ok(`A. ${p} ${m.tier}: the newer classes' counts recount`, Object.entries(now).every(([y, n]) => m.now[y] === n), [now, m.now]); });
+  // AUC = share of hit / non-hit pairs in the right order (ties half), from the printed odds: 0.003 for their rounding
+  const auc = (k, mark) => { const h = F.filter(r => r.b2s >= mark), z = F.filter(r => r.b2s < mark); let s = 0; h.forEach(a => z.forEach(b => { s += a[k] > b[k] ? 1 : a[k] === b[k] ? 0.5 : 0; })); return s / (h.length * z.length); };
+  [['b2s', 'h', V.head], ...(p === 'QB' ? [] : [['now', 'now', V.head], ['now', 'now', V.second]]), ['slot', 'slot', V.head], ['b2s', 's', V.second]].forEach(([g, k, m]) => { const a = auc(k, m), w = V.grade.auc[g][m === V.head ? 0 : 1]; ok(`A. ${p}: ${g} AUC at ${m}+ recounts to ${w}`, Math.abs(a - w) <= 0.003, a); });
+}
+
+// ---------------------------------------------------------------- L. against the live files
+for (const p of POS) {
+  const V = D.pos[p], L = J(`data/predraft-${p.toLowerCase()}.json`); if (L.version !== V.live) { console.log(`note L. ${p}: the live file is ${L.version} and the tab was built from ${V.live}; not compared`); continue; }
+  const k = (r, f) => r[L.fields.indexOf(f)], M = new Map(L.rows.map(r => [`${k(r, 'yr')}-${k(r, 'pk') ?? k(r, 'bd')}`, r])), bad = [], c = LIVE[p][0], B = new Map(J('data/predraft-b2s.json').pos[p].rows.map(r => [`${r[0]}|${r[1]}`, r[2]])), same = (a, b) => (a ?? null) === (b ?? null);
+  for (const r of R[p]) { const l = M.get(key(r)), e = []; if (!l) { bad.push(`${r.n} ${r.yr}: not in the live file`); continue; }
+    if (k(l, 'n') !== r.n) e.push('name'); if (k(l, c) !== r.now || k(l, 'tier') !== r.nt) e.push(`live odds ${r.now} ${r.nt} not ${k(l, c)} ${k(l, 'tier')}`);
+    if (p === 'QB' && !((r.h === k(l, 'ph') || (k(l, 'ph') === V.tiers.find(t => t.name === r.tier).max && r.h === +(k(l, 'ph') - 0.1).toFixed(1))) && r.s === Math.max(k(l, 'p2'), k(l, 'ph')) && r.t === Math.min(k(l, 'pe'), k(l, 'ph')) && r.tier === k(l, 'tier'))) e.push(`QB odds ${r.h} ${r.s} ${r.t} ${r.tier}`);
+    if ((p === 'WR' || p === 'TE') && r.any !== Math.max(r.now, r.h)) e.push(`any year ${r.any}, live ${r.now}, B2S ${r.h}`); if (p !== 'QB' && r.pb !== B.get(`${r.n}|${r.yr}`)) e.push(`projection ${r.pb}`);
+    const f = { QB: [['ru', 'cs'], ['ty', 'ty']], RB: [['rs', 'rs'], ['nf', 'nf']], WR: [['rk', 'rk'], ['ed', 'ed'], ['bo', 'bo']], TE: [['wt', 'wt']] }[p]; f.forEach(([a, b]) => { if (!same(r[a], k(l, b))) e.push(`${a} ${r[a]} not ${k(l, b)}`); }); if (e.length) bad.push(`${r.n} ${r.yr}: ${e.join('; ')}`); }
+  ok(`L. ${p}: all ${R[p].length} rows carry the live file's odds, tier and inputs${p === 'QB' ? ', and its odds are the live ones' : ''}`, !bad.length, bad.slice(0, 4));
+}
+
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/prospects.html' : u);
+  if (u === FILE) { asked++; if (override === '404') { r.writeHead(404); r.end(); return; } if (override) { r.writeHead(200, { 'content-type': 'application/json' }); r.end(override); return; } }
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(fs.readFileSync(f));
+}).listen(PORT);
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+async function open(width, beta = true) {
+  const ctx = await browser.newContext({ viewport: { width, height: 900 } }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
+  await page.route(/^https?:\/\/(?!localhost)/, rt => { const u = new URL(rt.request().url());   // as check_watch_2028.mjs
+    if (/cdn\.tailwindcss\.com/.test(u.host)) return OFFLINE ? rt.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : rt.continue();
+    return rt.fulfill({ status: 404, body: '' }); });
+  await page.goto(`http://localhost:${PORT}/prospects.html`); await ready(page);
+  if (beta) { await tab(page, 'beta'); await page.waitForSelector('#btRows tr', { timeout: 15000 }); }
+  return { ctx, page, errs };
+}
+async function ready(page) {
+  if (OFFLINE && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
+  await page.waitForFunction(() => document.querySelectorAll('#prNlTabs button').length > 0 && /\d+ prospects/.test(document.body.innerText), null, { timeout: 30000 }); await sleep(500);
+}
+const tab = (page, k) => page.evaluate(x => { const b = [...document.querySelectorAll('#prNlTabs button')].find(e => ({ board: /^Prospect board/, tiers: /^Tier track/, beta: /2\.0 Beta/ })[x].test(e.textContent.trim())); if (!b) throw new Error('no ' + x + ' tab'); b.click(); }, k);
+const styled = () => sleep(OFFLINE ? 30 : 400);   // Tailwind's CDN script styles new markup a moment after it lands
+const pick = async (page, p) => { await page.click(`#beta [data-btp="${p}"]`); await styled(); };
+const shown = page => page.evaluate(() => [...document.querySelector('main').children].filter(e => e.getClientRects().length).map(e => e.id || e.tagName + (e.querySelector('#tierRec, #tierMatrix') ? ':tiers' : '')));
+const set = (page, sel, v) => page.evaluate(([s, x]) => { const e = document.querySelector(s); e.value = x; e.dispatchEvent(new Event(e.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); }, [sel, v]);
+const all = page => page.evaluate(() => { const b = document.getElementById('btMore'); if (!b.hidden && /all/.test(b.textContent)) b.click(); });
+const read = page => page.$$eval('#btRows tr.bt-row', trs => trs.map(t => { const c = k => { const e = t.querySelector(`[data-c="${k}"]`); return e ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }, w = [...t.querySelectorAll('[data-c="odds"] [role="img"]')];
+  return { id: t.dataset.id, name: t.querySelector('.bt-name').childNodes[1].textContent.trim(), sub: t.querySelector('.bt-name span:last-child').textContent, pos: t.querySelector('[data-c="pos"]').textContent.trim(), tier: c('tier'), odds: c('odds'), label: w.map(e => e.getAttribute('aria-label') || '').join(' '), b2: c('b2'), pick: c('pick'), res: c('res') }; }));
+const cellCheck = (p, r, g) => { const V = D.pos[p], e = [], past = r.yr < D.season, lvl = r.b2s == null ? -1 : r.b2s >= V.head ? 2 : r.b2s >= V.second ? 1 : 0;
+  if (g.name !== r.n) e.push('name'); if (g.tier !== r.tier) e.push('tier'); if (g.pos !== p) e.push('pos ' + g.pos); if (g.sub !== r.sc + (past ? ` · ${r.yr} class` : '')) e.push('school ' + g.sub);
+  if (!g.odds.includes(`Any year ${V.head}+ ${fl(r.any)}%`)) e.push('any ' + g.odds);
+  const h = fl(r.h), s = Math.max(h, fl(r.s)), want = `Hit (${V.head}+ PPG) ${h}%, Starter only (${V.second}–${V.head} PPG) ${s - h}%, Bust (under ${V.second} PPG) ${100 - s}%`; if (g.label !== want) e.push(`bar "${g.label}" not "${want}"`);
+  if (!g.b2.includes(r.pb.toFixed(1) + ' PPG')) e.push('projected ' + g.b2); if (!g.pick.startsWith('#' + r.pk + ' ') || !g.pick.includes(past ? `Rd ${r.rd} · ${r.yr}` : 'projected')) e.push('pick ' + g.pick);
+  const pill = !past ? '' : lvl < 0 ? 'In progress' : `${['Bust', `Starter (${V.second}+)`, `Hit (${V.head}+)`][lvl]} · ${f1(r.b2s)} PPG`; if (!(pill ? g.res.startsWith(pill) : g.res === '')) e.push(`result "${g.res}" not "${pill}"`);
+  if (lvl >= 0 && !(r.bs ? g.res.includes(`Best season ${f1(r.bs)} in ${r.bsy}`) : g.res.includes('No 8-game season'))) e.push('best season ' + g.res); return e; };
+
+// ---------------------------------------------------------------- B. the tab
+asked = 0;
+{
+  const { ctx, page, errs } = await open(1280, false);
+  const tabs = await page.$$eval('#prNlTabs button', b => b.map(e => e.textContent.trim()));
+  ok('B. three tabs, the beta last', tabs.length === 3 && /^Prospect board/.test(tabs[0]) && /^Tier track records/.test(tabs[1]) && tabs[2] === 'Prospects 2.0 Beta', tabs);
+  if (!tabs.some(t => /2\.0 Beta/.test(t))) { console.log(`\n${pass} passed, ${fail + 1} failed`); process.exit(1); }
+  ok('B. the file isn\'t fetched until the tab opens', asked === 0, asked);
+  const board = await shown(page); await tab(page, 'tiers'); await sleep(200); const tiers = await shown(page);
+  await tab(page, 'beta'); await page.waitForSelector('#btRows tr'); const beta = await shown(page);
+  ok('B. the beta tab shows only the header, the tabs and its own section', beta.length === 3 && beta.includes('beta') && beta.includes('prNlTabs'), beta);
+  ok('B. the other tabs don\'t show it', !board.includes('beta') && !tiers.includes('beta') && board.length > 2 && tiers.length > 2, [board, tiers]);
+  await tab(page, 'board'); await sleep(200); ok('B. back on the board, the same sections as before', (await shown(page)).join() === board.join(), await shown(page));
+  await tab(page, 'tiers'); await sleep(200); ok('B. and on Tier track records', (await shown(page)).join() === tiers.join(), await shown(page));
+  await tab(page, 'beta'); await sleep(200); for (const p of POS) await pick(page, p); ok('B. fetched once, through four positions', asked === 1, asked);
+  await page.reload(); await ready(page); await page.waitForSelector('#btRows tr', { timeout: 15000 }); ok('B. a reload opens on the beta again', (await shown(page)).includes('beta'));
+  ok('B. no page errors', !errs.length, errs); await ctx.close();
+}
+
+// ---------------------------------------------------------------- C-F, one desktop page for each position
+for (const p of POS) {
+  const { ctx, page, errs } = await open(1280), V = D.pos[p], Rp = R[p], [many, one, two, proj] = WORDS[p]; await pick(page, p);
+  ok(`C. ${p}: its button is the pressed one and has the focus`, await page.evaluate(x => { const b = [...document.querySelectorAll('#beta [data-btp]')]; return b.map(e => e.dataset.btp).join() === 'QB,RB,WR,TE' && b.filter(e => e.getAttribute('aria-pressed') === 'true').map(e => e.dataset.btp).join() === x && (document.activeElement.dataset.btp === x || x === 'WR'); }, p));
+  const menu = await page.$$eval('#btCls option', o => o.map(e => [e.value, e.disabled, e.textContent])), want = [...new Set([...Rp.map(r => r.yr), ...D.held])].sort((a, b) => b - a);
+  ok(`C. ${p}: the menu lists ${want.length} classes, newest first, only 2024 disabled`, menu.map(m => +m[0]).join() === want.join() && menu.filter(m => m[1]).map(m => m[0]).join() === '2024', menu);
+  let seen = 0, bad = [];
+  for (const y of want.filter(x => !D.held.includes(x))) { await set(page, '#btCls', String(y)); await all(page); const g = await read(page), rs = Rp.filter(r => r.yr === y), M = new Map(rs.map(r => [key(r), r]));
+    if (g.length !== rs.length || g.some(x => !M.has(x.id))) bad.push(`${y}: ${g.length} rows, ${rs.length} in the file`); g.forEach(x => { seen++; const e = M.has(x.id) ? cellCheck(p, M.get(x.id), x) : ['unknown']; if (e.length) bad.push(`${x.id} ${e.join('; ')}`); }); }
+  ok(`C. ${p}: all ${Rp.length} rows match the file, cell by cell`, seen === Rp.length && !bad.length, bad.slice(0, 4));
+  if (p === 'WR') { await set(page, '#btCls', '2023'); await all(page); const add = (await read(page)).find(x => x.name === 'Jordan Addison'); ok('C. a 13.98 best two is a Starter shown as 13.9, not a Hit or a 14.0', add && add.res.startsWith('Starter (12+) · 13.9'), add); }
+  const txt = await page.evaluate(() => document.getElementById('beta').textContent), mine = new Set(Rp.map(r => r.n));
+  ok(`C. none of the ${NAMES24[p].length} ${many} of 2024 is on the tab`, !NAMES24[p].some(n => txt.includes(n) && !mine.has(n)), NAMES24[p].filter(n => txt.includes(n)));
+
+  // D. sorts, filters, search, Show all
+  const y0 = 2017, g0 = Rp.filter(r => r.yr === y0), first = {}; await set(page, '#btCls', String(y0)); await all(page);
+  for (const k of ['pb', 'pk', 'b2s', 'h']) for (const turn of [0, 1]) { await page.click(`#beta [data-btk="${k}"]`); await sleep(40); const ids = (await read(page)).map(x => x.id), v = ids.map(i => g0.find(r => key(r) === i)[k]), up = v.every((x, i) => !i || v[i - 1] <= x), dn = v.every((x, i) => !i || v[i - 1] >= x);
+    if (!turn) first[k] = up; ok(`D. ${p}: sort by ${k}, click ${turn + 1}: all ${ids.length} rows, ${up ? 'rising' : dn ? 'falling' : 'out of order'}${turn ? ', turned round' : ''}`, ids.length === g0.length && up !== dn && (!turn || up !== first[k]), v.slice(0, 8)); }
+  for (const t of V.tiers) { const y = [...new Set(Rp.filter(r => r.tier === t.name).map(r => r.yr))].sort()[2]; await set(page, '#btCls', String(y)); await set(page, '#btTier', t.name); await all(page); const g = await read(page), n = Rp.filter(r => r.yr === y && r.tier === t.name).length; ok(`D. ${p}: ${t.name} filter, ${y}: ${n}`, g.length === n && g.every(x => x.tier === t.name) && n > 0, g.length); }
+  await set(page, '#btTier', ''); await set(page, '#btCls', '2027');
+  for (const q of { QB: ['Lamar', 'c.j. stroud'], RB: ["mccaffrey", "D'Andre"], WR: ["ja'marr", 'JAMARR CHASE', 'smith-njigba'], TE: ['kelce', "tre' mc"] }[p]) { await set(page, '#btQ', q); await all(page); const g = await read(page), n = Rp.filter(r => nn(r.n).includes(nn(q))); ok(`D. ${p}: search "${q}" reaches every class`, g.length === n.length && n.length > 0, g.map(x => x.name)); }
+  await set(page, '#btQ', 'zzzz'); const none = await page.$eval('#btRows', e => e.textContent); ok(`D. ${p}: no match says so and mentions the held class`, none.startsWith(`No ${one} matches. The 2024 class`), none);
+  const [q2, p2] = p === 'RB' ? ['Mahomes', 'QB'] : ['Bijan Robinson', 'RB']; await set(page, '#btQ', q2); const hint = await page.$eval('#btRows', e => e.textContent); ok(`D. ${p}: "${q2}" points to ${p2}`, hint.startsWith(`No ${one} matches, but there’s a match under ${p2}. The`), hint);
+  const only24 = NAMES24[p].find(n => !POS.some(x => R[x].some(r => nn(r.n).includes(nn(n))))); await set(page, '#btQ', only24); const h24 = await page.$eval('#btRows', e => e.textContent); ok(`D. ${p}: a 2024 player isn't found`, !(await read(page)).length && /^No .* matches\. The/.test(h24), h24);
+  const big = [...new Set(Rp.map(r => r.yr))].map(y => [y, Rp.filter(r => r.yr === y).length]).sort((a, b) => b[1] - a[1])[0]; await set(page, '#btQ', ''); await set(page, '#btCls', String(big[0])); let g = await read(page); const more = () => page.$eval('#btMore', e => [e.hidden, e.textContent]);
+  ok(`D. ${p}: 12 of ${big[1]} in ${big[0]} until Show all`, big[1] > 12 && g.length === 12 && (await more())[1] === `Show all ${big[1]}`, [g.length, await more()]); await page.click('#btMore'); g = await read(page); ok(`D. ${p}: Show all, then Show fewer`, g.length === big[1] && (await more())[1] === 'Show fewer'); await page.click('#btMore'); ok(`D. ${p}: back to 12`, (await read(page)).length === 12);
+
+  // E. the opened rows: a finished class and the 2027 board
+  bad = []; let opened = 0;
+  for (const y of [2023, 2025, 2027]) { await set(page, '#btCls', String(y)); await all(page);
+    for (const r of Rp.filter(x => x.yr === y)) { const id = key(r); opened++; await page.click(`#btRows [data-bt="${id}"]`); const f = await page.$$eval('#btRows .bt-more dl > div', d => d.map(e => [e.querySelector('dt').textContent, e.querySelector('dd').textContent]));
+      const w = [[`Draft slot alone, ${V.head}+`, `${fl(r.slot)}%`], ...(p === 'QB' ? [] : [[`Live board today, ${LIVE[p][1]}`, `${fl(r.now)}% · ${r.nt}`]]), [`Starter, ${V.second}+`, `${fl(Math.max(r.s, r.h))}%`], [`Top tier, ${V.top}+`, `${fl(r.t)}%`], ...FACTS[p](r)];
+      if (JSON.stringify(f) !== JSON.stringify(w)) bad.push(`${r.n}: ${JSON.stringify(f)} not ${JSON.stringify(w)}`); const foc = await page.evaluate(() => document.activeElement && document.activeElement.dataset.bt); if (foc !== id) bad.push(`${r.n}: focus on ${foc}`); await page.click(`#btRows [data-bt="${id}"]`); } }
+  ok(`E. ${p}: all ${opened} rows of 2023, 2025 and 2027 open to the file's facts and keep focus`, opened > 20 && !bad.length, bad.slice(0, 3)); ok(`E. ${p}: and close`, !(await page.$$('#btRows .bt-more')).length);
+
+  // F. the matrix, the AUC table and the position's words
+  const M = await page.$$eval('#btHeat tr', t => t.map(r => ({ tier: r.dataset.tier, cells: [...r.querySelectorAll('td[data-m]')].map(c => c.textContent), titles: [...r.querySelectorAll('td[data-m]')].map(c => c.title), marks: [...r.querySelectorAll('td[data-m]')].map(c => c.dataset.m), head: r.querySelector('.bt-t').innerText.replace(/\s+/g, ' ') })));
+  const pct = (k, n) => { const x = 100 * k / n, r = Math.round(x); return `${x > 0 && r === 0 ? 1 : x < 100 && r === 100 ? 99 : r}%`; };
+  V.matrix.forEach((m, i) => { const t = V.tiers[i], cut = t.max >= 100 ? `≥${t.min}%` : t.min === 0 ? `<${t.max}%` : `${t.min}–${t.max}%`; ok(`F. ${p} ${m.tier}: twelve cells, the cut and the counts match the file`, M[i].tier === m.tier && t.name === m.tier && M[i].cells.join() === [...m.b2s, ...m.any].map(k => pct(k, m.n)).join() && M[i].titles.join() === [...m.b2s, ...m.any].map(k => `${k} of ${m.n}`).join() && M[i].marks.join() === [...V.marks, ...V.marks].map(x => x + '+').join() && M[i].head.includes(cut) && M[i].head.includes(`${m.b2s[V.marks.indexOf(V.head)]}/${m.n}`) && /small sample/.test(M[i].head) === m.n < 15 && Object.entries(m.now).every(([y, n]) => !n || M[i].head.includes(`${n} in '${y.slice(2)}`)), M[i]); });
+  const A = await page.$$eval('#btAuc tr', t => t.map(r => [...r.cells].map(c => c.textContent))); ok(`F. ${p}: the AUC table matches the file`, A.length === (p === 'QB' ? 3 : 4) && A[0].slice(1).join() === [V.head + '+', V.second + '+'].join() && (p === 'QB' ? ['b2s', 'slot'] : ['b2s', 'now', 'slot']).every((k, i) => A[i + 1].slice(1).join() === V.grade.auc[k].map(v => v.toFixed(3)).join())
+    && A.slice(1).map(r => r[0]).join() === (p === 'QB' ? 'Live model,Draft slot alone' : 'Live model on B2S,Live odds as they are,Draft slot alone'), A);
+  const good = await page.$eval('#btGood', e => e.textContent), old = V.grade.older;
+  ok(`F. ${p}: says what the model is, and claims no win over the live one`, (p === 'QB' ? /^This is the live quarterback model\./ : /^Retrained on B2S, it puts prospects in about the same order as the live odds do/).test(good) && !/beats|better than the live|undefined|NaN/i.test(good), good);
+  ok(`F. ${p}: and gives its top tier's record on the older classes (${old.hits} of ${old.n}, draft slot ${old.slot})`, good.endsWith(`From the 2005–2010 classes, which it never learned from, ${old.hits} of its ${old.n} ${V.tiers[0].name}s hit, against ${old.slot} of the top ${old.n} by draft slot.`), good);
+  const say = await page.evaluate(() => document.getElementById('beta').innerText), heads = await page.$$eval('#beta table thead', t => t.map(e => e.textContent.replace(/\s+/g, ' ')).join(' | '));
+  ok(`F. ${p}: its own words (${two}; ${proj}; ${V.grade.n} drafted ${many})`, heads.includes(two) && heads.includes(proj) && say.includes(`(${V.grade.n} drafted ${many})`) && say.includes(`Tier matrix: ${many}`) && say.includes(`How does the ${p} model do`) && (p === 'QB') === say.includes('6-point passing touchdowns') && (p === 'TE') === say.includes('1.5 points a catch'), heads);
+  ok(`F. ${p}: says it's a side test, that the odds run lower, and whose rules score a result`, say.includes('This is a side test, not a preview of the board’s next update.') && say.includes('The other three run lower here') && say.includes('scored at the position he was drafted at'));
+  if (p !== 'QB') { const cur = Rp.filter(r => r.yr >= 2025), low = Rp.filter(r => r.h < r.now); ok(`F. ${p}: and the odds do run lower: all ${cur.length} players of 2025 on, ${low.length} of ${Rp.length} overall`, cur.every(r => r.h < r.now) && low.length > .9 * Rp.length, cur.filter(r => r.h >= r.now).map(r => r.n)); }
+  ok(`C-F. ${p}: no "NaN", "undefined" or "null" on the tab`, !/\bNaN\b|undefined|\bnull\b/.test(say)); ok(`C-F. ${p}: no page errors`, !errs.length, errs); await ctx.close();
+}
+
+// ---------------------------------------------------------------- P. the position switch
+{
+  const { ctx, page, errs } = await open(1280); const state = () => page.evaluate(() => [document.getElementById('btCls').value, document.getElementById('btTier').value, document.getElementById('btSort').value, document.getElementById('btQ').value, document.querySelectorAll('.bt-more').length].join('|'));
+  ok('P. opens on WR, the 2027 class, best odds first', (await state()) === '2027||h||0' && await page.$eval('[data-btp="WR"]', e => e.getAttribute('aria-pressed') === 'true'), await state());
+  await set(page, '#btCls', '2020'); await set(page, '#btTier', 'Cornerstone'); await set(page, '#btSort', 'pk'); await page.click('#btRows [data-bt]'); const before = await state();
+  await pick(page, 'RB'); ok('P. a switch keeps the class and clears the tier filter, the sort and the open row', before === '2020|Cornerstone|pk||1' && (await state()) === '2020||h||0', [before, await state()]);
+  await set(page, '#btQ', 'williams'); const n = p => R[p].filter(r => nn(r.n).includes('williams')).length; for (const p of ['WR', 'TE', 'QB', 'RB']) { await pick(page, p); await all(page); const g = await read(page); ok(`P. the search follows to ${p}: ${n(p)} named Williams`, g.length === n(p) && g.every(x => x.pos === p && /williams/i.test(x.name)), g.map(x => x.name)); }
+  await set(page, '#btQ', '<b>"x'); await pick(page, 'WR'); ok('P. a search with markup survives the switch as text', (await page.$eval('#btQ', e => e.value)) === '<b>"x' && !(await page.$('#beta b:not(.pr-dot)')), await page.$eval('#btQ', e => e.value));
+  ok('P. no page errors', !errs.length, errs); await ctx.close();
+}
+
+// ---------------------------------------------------------------- G. phones and tablets
+for (const w of [390, 340, 800]) {
+  const { ctx, page, errs } = await open(w); const wide = async () => { await styled(); return page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth); };
+  for (const p of POS) {
+    await pick(page, p); await set(page, '#btCls', '2027'); await page.click('#btRows [data-bt]'); const a = await wide(); await set(page, '#btCls', '2018'); await all(page); await page.click('#btRows [data-bt]'); const b = await wide();
+    ok(`G. ${w} px ${p}: nothing scrolls sideways, rows open or closed`, a <= 0 && b <= 0, [a, b]);
+    if (process.env.TW_CSS || !OFFLINE) { const small = await page.$$eval('#beta select, #beta input, #beta button', e => e.filter(x => x.getClientRects().length).map(x => [x.id || x.textContent.slice(0, 20), x.getBoundingClientRect().height]).filter(x => x[1] < 43.5)); ok(`G. ${w} px ${p}: every control is a 44 px target`, !small.length, small.slice(0, 4));
+      const cards = await page.$$eval('#btRows tr.bt-row', t => t.slice(0, 5).map(r => getComputedStyle(r).display)); ok(`G. ${w} px ${p}: rows are cards`, cards.length === 5 && cards.every(x => x === 'grid'), cards);
+      const lab = await page.$eval('#btRows [data-c="b2"]', e => getComputedStyle(e, '::before').content); ok(`G. ${w} px ${p}: the card says "${WORDS[p][3]}"`, lab.includes(WORDS[p][3] + ' '), lab); }
+    await set(page, '#btSort', 'b2s'); const ids = (await read(page)).map(x => R[p].find(r => key(r) === x.id).b2s); ok(`G. ${w} px ${p}: the sort menu sorts (${ids.length} rows by result)`, ids.length === R[p].filter(r => r.yr === 2018).length && ids.every((x, i) => !i || ids[i - 1] >= x));
+    await set(page, '#btCls', '2027'); ok(`G. ${w} px ${p}: Result can't sort a class with no results`, await page.$eval('#btSort', e => e.value === 'h' && e.querySelector('[value="b2s"]').disabled));
+  }
+  ok(`G. ${w} px: no page errors`, !errs.length, errs); await ctx.close();
+}
+
+// ---------------------------------------------------------------- H. injected files; I. the live board with and without the file
+{
+  const board = async page => page.evaluate(() => [...document.querySelectorAll('main > section')].filter(s => s.id !== 'beta').map(s => s.innerHTML).join('\n'));
+  const a = await open(1280, false), with0 = await board(a.page); await a.ctx.close();
+  override = '404'; const { ctx, page, errs } = await open(1280, false); const w1 = await board(page); ok(`I. the live board and tiers are the same with the beta file missing (${with0.length} characters)`, w1 === with0 && with0.length > 50000, [w1.length, with0.length]);
+  await tab(page, 'beta'); await sleep(500); const msg = await page.$eval('#beta', e => e.innerText); ok('H. a missing file says it didn\'t load', /didn’t load/.test(msg), msg); override = null;
+  await tab(page, 'board'); await tab(page, 'beta'); await page.waitForSelector('#btRows tr', { timeout: 8000 }).catch(() => {}); ok('H. opening the tab again retries', (await page.$$('#btRows tr.bt-row')).length === 12); ok('H. no page errors', !errs.length, errs); await ctx.close();
+  const bad = JSON.parse(JSON.stringify(D)), i = bad.pos.WR.rows.findIndex(r => r[1] === D.season); bad.pos.WR.rows[i][0] = '<img src=x onerror="window.__xss=1">"Q\''; bad.pos.WR.rows[i][4] = '<b>School</b>'; override = JSON.stringify(bad);
+  const x = await open(1280); await sleep(300); const nm = await x.page.$eval('#btRows .bt-name', e => e.textContent); ok('H. a name with markup renders as text', nm.includes('<img src=x') && nm.includes('<b>School</b>') && !(await x.page.evaluate(() => window.__xss)), nm); await x.ctx.close(); override = null;
+}
+await browser.close(); srv.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
