@@ -17,3 +17,10 @@ Trial runs: `--dry` shuffles every outcome.
 - F1's projection is Sleeper's last one before kickoff; the page's list is read midweek. A best case.
 - A1's five seasons overlap in their two-year outcomes. Deep players' values are small and noisy.
 - A1 says nothing about the 0.4 for a player you'd flip next month instead of holding two years.
+
+## Follow-up on F1 (Fable, Dec 21; rule committed with blend.py before it was run; a check on F1, not a new look)
+Fable: F1 used Sleeper alone, and our half runs high on low-usage players, which is who fill-ins are. blend.py repeats F1 with the page's real mix (ours × QB .6 / RB .25 / WR .3 / TE .45, the rest Sleeper), ours from the live
+builder walk-forward (fp_accuracy/dump_ours.py), on the rows both sides have. **F1 holds** if the blend's top 3 beat last-4 usage with a 90% range above 0 and in at least 3 of 4 seasons. If not, the ranking change is dropped.
+Also printed: the blend against Sleeper alone, how far each runs high or low on this pool, and pool A (past 30 QB / 60 RB / 72 WR / 24 TE), which fits shallower leagues.
+Limit seen in the dry run: our walk-forward file only has players who recorded a stat that week (61% of the deep pool's rows, 75% of pool A's), so both lists here choose among players who turned out to play. That lifts both
+averages and tests the order only. The first F1 didn't have this limit.
