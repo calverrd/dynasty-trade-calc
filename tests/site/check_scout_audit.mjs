@@ -143,6 +143,19 @@ for (const width of [1280, 390]) {
   const b6 = await ev(page, `(() => { const D0 = DEPTH, rb = P.filter(q => q && !q.pick && q.pos === 'RB' && sidOf(q)).slice(0, 3), e = (q, o, inj) => ({ sid: sidOf(q), n: q.name, o, inj });
     DEPTH = { updatedAt: '', out: {}, inj: {}, teams: { ZZZ: [e(rb[0], 1, ''), e(rb[1], 2, 'Doubtful'), e(rb[2], 3, '')] } }; const b = backfields(); DEPTH = D0; return [b[0] && b[0].rb2.sid, sidOf(rb[2])]; })()`);
   ok(`${width}: SC-B6 a Doubtful back is skipped`, b6[0] === b6[1], JSON.stringify(b6));
+  // SC-C1 (Dec 21): the fill-ins' free agents rank by this week's projection when the weekly file covers this week, else by usage
+  const c1 = await ev(page, `(() => { const D0 = DEPTH, tab = st.tab, K = { doc: PROJ.doc, sl: PROJ.sl, wk: PROJ.wk }, R = ppReady(), wk = (waiverWeekInfo() || {}).week, keep0 = waiverWeekInfo;
+    if (!R || !DC.data) return { skip: 'stats, schedule or depth chart not loaded' }; const D = ppData(R); if (!wk) waiverWeekInfo = () => ({ week: 18, bye: new Set() }); const W = (waiverWeekInfo() || {}).week;
+    const s = solveLineup(ppActive(), ppVal).filled.map(f => f.id).find(i => P[i] && P[i].pos === 'WR' && sidOf(P[i])); DEPTH = { updatedAt: '', teams: {}, out: {}, inj: { [sidOf(P[s])]: ['Out', '', ''] } }; st.tab = 'scout';
+    const fa = P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === 'WR' && P[i].team && !OWN[i] && sidOf(P[i]) && D.use.get(i) && D.opp[teamKey(P[i].team) + '|' + W]).sort((a, b) => D.use.get(b).v - D.use.get(a).v);
+    const last = fa.slice(-1)[0], doc = { season: 2026, week: W, blend: { WR: 1 }, p: { [sidOf(P[last])]: [17.5, null], [sidOf(P[fa[0]])]: [3.5, null] } }, sl = {}; [last, fa[0]].forEach(i => { sl[sidOf(P[i])] = { player: { position: 'WR' }, stats: { pts_ppr: 0 } }; });
+    const line = () => { renderInjuryAlert(); return document.getElementById('scoutInjury').textContent.replace(/\\s+/g, ' '); };
+    PROJ.doc = doc; PROJ.sl = sl; PROJ.wk = W; const a = line(); PROJ.wk = W - 1; const b = line();
+    Object.assign(PROJ, K); DEPTH = D0; waiverWeekInfo = keep0; st.tab = tab; return { a, b, top: P[last].name, use: P[fa[0]].name, n: fa.length, W }; })()`);
+  if (c1.skip) notes.push(`${width}: SC-C1 skipped (${c1.skip})`);
+  else { const at = (s, n) => s.indexOf(n, s.indexOf('Best free agents:'));
+    ok(`${width}: SC-C1 ranked by this week's projection`, /Free agents ranked by this week's projection/.test(c1.a) && /Proj 17\.5/.test(c1.a) && at(c1.a, c1.top) > 0 && at(c1.a, c1.top) < at(c1.a, c1.use), JSON.stringify(c1).slice(0, 700));
+    ok(`${width}: SC-C1 last week's file isn't used: usage, and it says so`, new RegExp(`last-4 usage until the Week ${c1.W} projections are in`).test(c1.b) && !/Proj 17\.5/.test(c1.b), c1.b.slice(0, 400)); }
   ok(`${width}: no page errors`, !errs.filter(e => !/tailwind is not defined/.test(e)).length, errs.join(' | '));
   await page.close();
 }

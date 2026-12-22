@@ -9286,6 +9286,8 @@
       const wki = waiverWeekInfo(), hitIds = new Set(hit.map(x => x.id)), startIds = new Set(starters.map(f => f.id));
       const avail = ppActive().filter(id => !hitIds.has(id) && !HURT.test(injNow(P[id])) && !(wki && wki.bye.has(teamKey(P[id].team || ''))));
       const entrants = solveLineup(avail, ppVal).filled.filter(f => f.id != null && P[f.id] && !startIds.has(f.id)), usedIn = new Set();
+      if (!PROJ.doc) projLoad();
+      const pjSc = statsScoringNow().sc, pj = PROJ.doc && wk && Number(PROJ.wk) === wk ? i => { const q = projOf(sidOf(P[i]), pjSc); return q ? q.v : 0; } : null;
       const rows = hit.map(x => {
         const p = x.p, pos = p.pos, tm = teamKey(p.team || ''), out = OUT.test(x.inj);
         const ent = entrants.find(f => f.slot === x.slot && !usedIn.has(f.id)) || entrants.find(f => !usedIn.has(f.id) && P[f.id].pos === pos)
@@ -9315,19 +9317,21 @@
             bk = `<div><span class="${MUTED}" title="Next on the depth chart (Sleeper's order); not a tested forecast of who gets the role">Next up:</span> ${ok ? ppName(bid) : `<span class="font-semibold">${esc(nxt.n)}</span>`} ${tag}${nxt.inj ? ` <span class="text-[10px] text-amber-700 dark:text-amber-300">${esc(nxt.inj)}</span>` : ''}</div>`;
           }
         }
-        // best free agents at his position: last-4 usage, next game's matchup
+        // best free agents at his position: this week's projection (league scoring) once the weekly file covers this week, else
+        // last-4 usage; next game's matchup. (Dec 21) the 3 by projection scored 4.41 a game against 3.74 by usage, better in 4 of 4
+        // seasons 2022-2025, on free agents past our leagues' roster counts (scripts/backtests/scout_lists)
         let fas = '';
         if (D) {
-          const L = P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === pos && P[i].team && !OWN[i] && D.use.get(i) && !HURT.test(injNow(P[i])) && (!wk || D.opp[`${teamKey(P[i].team)}|${wk}`]))   // skip players on bye this week
-            .sort((a, b) => D.use.get(b).v - D.use.get(a).v).slice(0, 3);
-          fas = L.length ? `<div><span class="${MUTED}">Best free agents:</span> ${L.map(i => { const u = D.use.get(i), g = wk ? D.opp[`${teamKey(P[i].team)}|${wk}`] : null; return `${ppName(i)} <span class="text-[10px] ${MUTED}">${u.lab} ${u.f(u.v)}${g ? ` · ${g.home ? '' : '@'}${g.o} ` : wk ? ' · bye' : ''}</span>${g ? ppChip(D.rank[pos] ? D.rank[pos][g.o] : null) : ''}`; }).join('<span class="' + MUTED + '"> · </span>')}</div>` : `<div class="${MUTED}">No free agent ${pos}s with recent usage.</div>`;
+          const L = P.map((q, i) => i).filter(i => P[i] && !P[i].pick && P[i].pos === pos && P[i].team && !OWN[i] && (pj ? pj(i) > 0 : D.use.get(i)) && !HURT.test(injNow(P[i])) && (!wk || D.opp[`${teamKey(P[i].team)}|${wk}`]))   // skip players on bye this week
+            .sort((a, b) => (pj ? pj(b) - pj(a) : D.use.get(b).v - D.use.get(a).v)).slice(0, 3);
+          fas = L.length ? `<div><span class="${MUTED}">Best free agents:</span> ${L.map(i => { const u = D.use.get(i), g = wk ? D.opp[`${teamKey(P[i].team)}|${wk}`] : null; return `${ppName(i)} <span class="text-[10px] ${MUTED}">${pj ? `Proj ${pj(i).toFixed(1)}` : `${u.lab} ${u.f(u.v)}`}${g ? ` · ${g.home ? '' : '@'}${g.o} ` : wk ? ' · bye' : ''}</span>${g ? ppChip(D.rank[pos] ? D.rank[pos][g.o] : null) : ''}`; }).join('<span class="' + MUTED + '"> · </span>')}</div>` : `<div class="${MUTED}">No free agent ${pos}s with ${pj ? 'a projection this week' : 'recent usage'}.</div>`;
         }
         return `<div class="py-2 border-t first:border-t-0 border-rose-200/60 dark:border-rose-900/40 space-y-0.5 ${out ? '' : 'opacity-90'}">
           <div class="flex flex-wrap items-baseline gap-1.5"><span class="text-[10px] font-bold ${MUTED} w-7">${ppSlotLab(x.slot)}</span>${ppName(x.id)}<span class="text-[10px] ${MUTED}">${esc(p.team || '')}</span><span class="px-1 rounded text-[10px] font-bold ${out ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${esc(x.inj)}</span></div>
           <div class="pl-8 text-xs space-y-0.5">${bench}${bk}${fas}</div></div>`;
       }).join('');
       const nOut = hit.filter(x => OUT.test(x.inj)).length;
-      const injSub = `${nOut ? `${nOut} starter${nOut === 1 ? '' : 's'} Out, on IR or suspended` : ''}${nOut && hit.length > nOut ? ', ' : ''}${hit.length > nOut ? `${hit.length - nOut} Doubtful` : ''}. Starters = your best lineup by ${HAS_RDV() ? 'rest-of-season' : 'dynasty'} value${est ? ' (a player hurt in the last 3 weeks counts if his workload made the lineup)' : ''}. Free agents ranked by last-4 usage; the chip is that defense's rank vs the position (1 = easiest).`;
+      const injSub = `${nOut ? `${nOut} starter${nOut === 1 ? '' : 's'} Out, on IR or suspended` : ''}${nOut && hit.length > nOut ? ', ' : ''}${hit.length > nOut ? `${hit.length - nOut} Doubtful` : ''}. Starters = your best lineup by ${HAS_RDV() ? 'rest-of-season' : 'dynasty'} value${est ? ' (a player hurt in the last 3 weeks counts if his workload made the lineup)' : ''}. Free agents ranked by ${pj ? 'this week\'s projection' : `last-4 usage${wk ? ` until the Week ${wk} projections are in` : ''}`}; the chip is that defense's rank vs the position (1 = easiest).`;
       el.innerHTML = NLON() ? `<details data-scinj="1"${SC_NL.injOpen ? ' open' : ''} class="bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/50 rounded-xl px-4 py-1">
         <summary class="min-h-[44px] flex items-center justify-between gap-2 cursor-pointer select-none"><span class="text-sm font-bold">🚑 Injury fill-ins · ${hit.length} starter${hit.length === 1 ? '' : 's'} ${nOut === hit.length ? 'out' : 'out or doubtful'}${wk ? ` · Week ${wk}` : ''}</span><span class="text-[11px] font-semibold ${MUTED} shrink-0">Show / hide</span></summary>
         <p class="text-[11px] ${MUTED}">${injSub}</p>
@@ -10639,7 +10643,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 21', 'Scout & Waivers: injuries now count at every position. A free agent who is ruled out no longer says "Starts for you", your own hurt starters show up at the top with who can fill in, and hurt free agents wear their status.'],
+      ['Dec 21', 'Scout & Waivers: injuries now count at every position. A free agent who is ruled out no longer says "Starts for you", your own hurt starters show up at the top with who can fill in, and hurt free agents wear their status. The best free agents for a fill-in are ranked by this week\'s projection once it\'s out (Tuesday); on 2022–2025 those picks scored 4.4 points each against 3.7 the old way.'],
       ['Dec 21', 'Rookies: each card shows how the highest Year 2–3 odds have done. Past rookies at 75% or more hit less often than their odds said, so read those a little lower. The odds themselves didn\'t change.'],
       ['Dec 21', 'How it works: the projections\' live record now counts everyone who was on the field. A player with an offensive snap and no stats counts as 0 (he used to be left out), and every graded week is redone that way.'],
       ['Dec 18', 'Matchups: a QB-for-QB start / sit call is read on a wider spread (gap ÷ 11.2, was 9.6), so it reads one step less sure at the same gap. On 23,621 QB pairs (2022–2025) the old number ran about 2 points hot ("lean" said 60%, 58% happened); RB, WR and TE calls already matched what happened and don\'t change.'],
@@ -12583,6 +12587,7 @@
     function projRerender() {
       try { if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); } catch (e) {}
       try { if (st.tab === 'stats' && STV.sub === 'stream' && (SF.pos === 'K' || SF.pos === 'DST')) renderStream(); } catch (e) {}   // (Dec 18, Gemini) D/ST's range drawer waits on proj.json too
+      try { if (st.tab === 'scout') renderInjuryAlert(); } catch (e) {}   // (Dec 21) the fill-ins' free agents rank by projection
       try { renderMatchups(); } catch (e) {}
       try { const el = document.getElementById('pmn'); if (st.pm && st.pm.nlTab === 'overview' && el && !el.classList.contains('hidden')) renderPmNl(); } catch (e) {}   // (Dec 17) an open card's Week N projection
     }
