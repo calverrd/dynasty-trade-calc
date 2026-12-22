@@ -1107,3 +1107,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   odds_horizon_check.py, odds-check.yml (a free check run by hand).
 - Dec 21 (night): scripts/backtests/report_cuts/ (R20, R21, R22, R24): movers by forecast +0.80 → +1.53 PPG and hot by forecast 0.55 → 1.89 pass, 2016–2025; BUY against WATCH fails
   (74% / 67%); cuts kept. JANUARY_PROCESS.md, NUMBERS.md, REGISTER.md. No live file changed.
+- Dec 21 (night): scripts/backtests/scout_lists/ (F1 fill-ins by projection 3.74 → 4.41 points passes; A1 Rebuild × 0.4 stays). main branch `scout-fixes` (local, not pushed): index.html injury fixes and the
+  fill-in order, check_scout_audit.mjs (40 checks), N160.

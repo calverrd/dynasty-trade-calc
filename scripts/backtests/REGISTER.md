@@ -194,6 +194,8 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   seasons, top 3 3.03 -> 3.55 (10 of 10). RB's order is slightly worse there (0.250 -> 0.224) with a better top 3 (2.34 -> 2.51). Holds.
 - **Dec 21 (night), filed with its code before scoring (scripts/backtests/scout_lists/PLAN.md; scored in 2026; k = 2, making 6 of 8):** the week's fill-in free agents ordered by projection (1); the
   Rebuild list without the x 0.4 for age (1).
+  **Scored Dec 21 (out/lab.txt):** fill-ins by projection pass (the 3 listed: 3.74 -> 4.41 points, +0.67 [+0.20, +1.17], 4 of 4 seasons 2022–2025; RB, WR and TE all up). Dropping the x 0.4 fails (626 -> 596
+  on KTC's scale two years later, better in 1 of 5 seasons): it stays. 2 looks left for 2026.
 
 ## Weekly Report: starter odds and "expect next" (its own dataset; section started Dec 21 2026)
 - Earlier: starter odds with the role score (Dec 10), lab 52's forms (Dec 12), J13 frozen (Dec 18).
