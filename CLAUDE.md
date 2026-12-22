@@ -105,15 +105,17 @@ Every rule here exists because something went wrong without it.
 - Note any partial or trial run in the plan, with what was seen.
 
 ## Commit attribution
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
+Co-Authored-By: Claude <the model doing the work, e.g. Opus 5.6> <noreply@anthropic.com>
 Claude-Session: https://claude.ai/code/session_016rdbNwhen2xJHZ4txo7z3k
 
 ## Git & Branching Rules
+- **What reaches `main` before Week 18 ends:** bug fixes, wording and tests, each from a branch off `origin/main`, after the owner types `push`
+  (rule 1). No model, number or ranking changes. JANUARY_PROCESS.md, REGISTER.md and the lab plans live on `swarm/dec-updates`.
 - **Default branch:** Commit and push all changes to `swarm/dec-updates` (create it from `main` if it does not exist). Never commit directly to `main` unless explicitly instructed—`main` runs live GitHub Actions cron workflows (`wr-model.yml`, `stats-refresh.yml`) and serves the production site.
 - **No silent force pushes:** Never use `git push --force` or `git reset --hard` on shared branches, as this rewrites history and drops audit trails.
 - **Handoff logging:** After any commit, log the changed file paths and test/metric deltas in `SWARM_BOARD.md`.
 
-- ### Pass — Post-Week 18 "Go" Checklist (#4)
+### Pass — Post-Week 18 "Go" Checklist (#4)
 
 > **Fable review (owner, Dec 20):** remind the owner to have Fable look over the January work at each checkpoint in JANUARY_PROCESS.md §3, starting with the plans before any run.
 > **Trigger:** Execute only **after** Week 18 (Jan 10, 2027) finishes the 2026 regular season and `data/` finishes refreshing via cron. Keep all runs on `swarm/dec-updates` until approved for merge to `main`.
