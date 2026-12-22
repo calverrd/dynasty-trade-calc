@@ -32,11 +32,15 @@ What the Rookies 2.0 Beta tab shows (rookies-beta.html, data/rookies-beta.json).
 - Past classes stand as they did at the end of the rookie year. 2025 doesn't include its second season. 2024 is left out until January's own tests are done.
 - A back or a quarterback with 0–1 games has no odds, because the live model gives none.
 - **Two season rules, both shown.** B2S counts weeks 1–17 and 7+ games. A career season counts Week 18 and 8+ games. Colston Loveland (2025) is 10.9 by the first and 12.1 by the second, so his row says "12.1 with Week 18".
-- **It doesn't refresh itself.** To update: `build.py RAW`, `current.py`, `make_beta_json.py`. The last one stops if any rookie is a game short of the live rookie file for the same week: the schedule gets a final score hours before the
-  weekly file gets the stats, and a rookie in that game would count as not playing.
+- **It doesn't refresh itself.** To update: `python3 refresh.py RAW`. It downloads this season's files fresh, checks them against the schedule, then runs `build.py`, `current.py` and `make_beta_json.py`. Every finished game needs stats, snap counts
+  and a roster for both teams, and the last week has to be over. Without that `make_beta_json.py` won't write the page's data (`source_check.json`).
+- **Why the check exists:** the first build mixed a weekly file from Monday night (Dec 21, 9:34 pm, during New England at Kansas City) with a schedule from Tuesday morning, so that game's rookies counted as not playing. The first guard compared with the
+  live rookie file. That can't see a gap both files share, or run when they are on different weeks (Fable).
+- **Past seasons pass too** (`refresh.py RAW --all`): 2001 to 2025 have every game. The source has no stats for three older ones (1999 week 1, Baltimore and St. Louis; 2000 week 3, Kansas City and San Diego, and week 6, Buffalo and Miami). Those classes only
+  helped pick the form.
 
 ## Files
-`PLAN.md` (hashes in `PLAN.sha256`), `build.py`, `forms.py` (the models), `dev.py` (1999–2010, one question), `grade.py` (`scorecard.txt`, `summary.json`, `<pos>_odds.csv`), `recheck.py` (all four rebuilt with separate code: typical gap 0.1 points), `after_review.py` (Fable's review rerun: `after_review.txt`, `after_review.json`), `current.py` (2025 and 2026),
-`make_beta_json.py`. `locked_2024_2026.csv` (sha256 in `locked.sha256`) is for the record only: whatever it shows, no model changes because of it. It is written once. It was written before Monday night's stats (New England at Kansas City, Dec 21) were out, so three 2026 rookies are a game short in it (Eli Raridon,
+`PLAN.md` (hashes in `PLAN.sha256`), `build.py`, `forms.py` (the models), `dev.py` (1999–2010, one question), `grade.py` (`scorecard.txt`, `summary.json`, `<pos>_odds.csv`), `recheck.py` (all four rebuilt with separate code: typical gap 0.1 points), `after_review.py` (Fable's review rerun: `after_review.txt`, `after_review.json`), `refresh.py` (one command to update the tab, and the schedule check), `current.py` (2025 and 2026),
+`make_beta_json.py`. `locked_2024_2026.csv` (sha256 in `locked.sha256`) is for the record only: whatever it shows, no model changes because of it. It is written once. It was written from the first build, without Monday night's game, so three 2026 rookies are a game short in it (Eli Raridon,
 Emmett Johnson, Cyrus Allen). With the game in, the new model moves Raridon from 10.8% to 16.2%, and the converted live one moves him from 11.6% to 15.1% and Johnson from 22.4% to 19.5%. The page has the game.
-The receivers' own test, plan and red team are in ../wr_rookie_b2s. Hand-set numbers: NUMBERS.md N169–N173.
+The receivers' own test, plan and red team are in ../wr_rookie_b2s. Hand-set numbers: NUMBERS.md N169–N174.
