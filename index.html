@@ -10917,7 +10917,7 @@
         ['Waiver schedule chip', 'Sched #N on each Waiver Scanner row = that player\'s NFL team\'s Schedule Edge rank at his position for the next 4 weeks (1 = easiest; green = top 8, red = bottom 8), in your league\'s scoring and the Schedule Edge metric', 'Scout & Waivers'],
         ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points to 0.05 on about 99.5% of player-weeks: 2026 Weeks 1–13, rostered QB / RB / WR / TE in four leagues; most misses are under 2 points); yardage bonuses are ranges and don\'t stack', 'Stats'],
         // (Dec 9) rules the reference was missing, added with the New look redesign (both looks show them)
-        ['Projections', 'Proj = Sleeper\'s projection in your league\'s scoring + w × (ours − Sleeper, both PPR), w = QB 0.6 · RB 0.25 · WR 0.3 · TE 0.45; QBs in leagues with 5+ points per passing TD use the 6-pt versions (6 per passing TD, −4 per INT; in a −2 INT league the INT part of the gap is on that −4 scale, a fraction of a point). Ours: per position, half ridge and half gradient boosting on games before the week: past scoring, usage (snap %, target / carry / air-yard share), the betting lines, points the opponent allows, teammates out and his own Questionable tag. 2026 Weeks 1–12 backtest (3,288 player-weeks both projected): average miss Proj 4.65, Sleeper 4.70, ours alone 4.81. Sleeper Out / IR / Suspended / PUP sets Proj to 0. Compare two players puts two projections side by side with the typical miss at those positions', 'Stats → Projections, League matchups'],
+        ['Projections', 'Proj = Sleeper\'s projection in your league\'s scoring + the points a model adds or takes off (full PPR; for QBs where a passing TD pays 5+, scaled up to 6-point scoring). The model starts from Sleeper + w × (ours − Sleeper), w = QB 0.6 · RB 0.25 · WR 0.3 · TE 0.45, then adds a small learned correction from Sleeper\'s stat line and our inputs (half ridge, half boosted trees, fit on 2018–2025). If a build has no mix, Proj is the w formula alone. Ours: per position, half ridge and half gradient boosting on games before the week: past scoring, usage (snap %, target / carry / air-yard share), the betting lines, points the opponent allows, teammates out and his own Questionable tag. Tested on 2022–2025 and 2026 games it hadn\'t seen: squared error below the old formula and Sleeper in all 5 seasons. Sleeper Out / IR / Suspended / PUP sets Proj to 0. Compare two players puts two projections side by side with the typical miss at those positions', 'Stats → Projections, League matchups'],
         ['Year 2–3 odds', 'Rookies: odds of a hit season in Year 2 or 3 (8+ games; WR 14+, RB 15+ PPR, TE 12+ at 1.5 TEP, QB 20+ with 6-point passing TDs) after each team game from Game 4. Inputs: WR our pre-draft odds + usage per team game + share of games played; RB pre-draft odds + PPR points per game + share of games; TE draft pick + usage + share of games; QB pre-draft odds + points per game played + share of games. Logistic fit on classes 2011–2023 (TE 2013–2023), each class scored by a fit that never saw it. QBs who sat as rookies (0–1 games) keep their pre-draft odds until Game 4 of Year 2. Season-end tiers: A 50%+, B 25–50, C 10–25, D under 10. After the rookie season the odds keep updating through Years 2 and 3 with what he has done since: each new season, a player holds his end-of-rookie-year odds until his team\'s Game 4 (TEs: Game 8), then the live number starts. The line under each player: what lifted or held back his odds, his usage and PPG percentiles, and the past rookies closest to him (context, not a second set of odds)', 'Rookies'],
         ['Prospect Models', 'Every WR / RB / TE / QB drafted since 2011 plus the next class, tiered by his odds of a big season: WR 14+ PPR (draft slot among WRs, early declare, early breakout), RB 15+ (draft pick, college reception share, and for Day 3 picks no Combine forty: mostly RBs not invited; before the Combine, its expected value for his pick), TE 12+ at 1.5 TEP (draft pick, weight), QB 20+ with 6-pt passing TDs (draft pick, college rushing-yard share). Tiers: Blue Chip 70%+, Cornerstone 40–70, Contributor 20–40, Upside 10–20, Longshot under 10 (TEs and QBs: Blue Chip 50%+, Cornerstone 25–50, Upside 10–25, Longshot under 10). Past classes are scored out of sample; until the draft the next class uses his consensus big-board rank as the pick', 'Prospects, Profile Buckets'],
         ['Projected best two seasons', 'Prospects and the Draft Board rail: his projected best two of Years 1–3 (PPR PPG; TE +0.5 per catch), a ridge fit on draft capital plus one college production stat per position (WRs also an early-breakout flag). Finished classes are scored by a fit that never saw their class. It orders a class about as well as draft pick alone (a little better at QB); its use is putting a points number on the slot (grade table on Prospects)', 'Prospects, Draft Board'],
@@ -10990,7 +10990,7 @@
       'Stats search': ['weekly', 'stats', 'Typing a name shows him even below the Min games filter.'],
       'Waiver schedule chip': ['weekly', 'scout', 'Sched #N = the next 4 weeks\' Schedule Edge rank for that player\'s team (1 = easiest).'],
       'Stats scoring': ['weekly', 'stats', 'Your league\'s own Sleeper scoring applied to weekly stats (matches Sleeper on about 99.5% of player-weeks this season).'],
-      'Projections': ['weekly', 'stats', 'Proj moves Sleeper\'s weekly projection toward our model; about level with Sleeper so far (a 0.05-point edge in the 2026 backtest).'],
+      'Projections': ['weekly', 'stats', 'Proj mixes Sleeper and our model: 57.3% of close start / sit pairs in the right order on unseen seasons, against Sleeper\'s 56.5%.'],
       'Year 2–3 odds': ['models', 'rookies', 'Live odds that a rookie has a hit season in Year 2 or 3, updated after every team game.'],
       'Prospect Models': ['models', 'pros', 'Pre-draft odds of a big season for every drafted WR / RB / TE / QB, tiered Blue Chip to Longshot.'],
       'Projected best two seasons': ['models', 'pros', 'A PPG number for his best two of Years 1–3, mostly from draft capital.'],
@@ -11007,10 +11007,10 @@
     // weight was set after looking at 2026), so that line can't say 'unseen seasons' outright.
     const AB_TEST = { seasons: 'Tested on unseen seasons', mostly: 'Mostly unseen seasons: one weight set after looking', classes: 'Tested on unseen draft classes', count: 'A count of past players, not refit' };
     const AB_GRADES = [
-      // scripts/proj/README.md (backtest, 2020 training start; not rerun on the 2013 start) + data/proj-scorecard.json (live,
-      // read when this tab opens). The 2013 line in the note: NUMBERS.md N1 (walk-forward 2022-2026 on ours, not the blend)
-      { name: 'Weekly projections (Proj)', test: 'mostly', tab: 'stats', metric: '4.65', lbl: 'average miss, PPR points per player-week', vs: 'Sleeper 4.70 · our model alone 4.81', pop: '2026 Weeks 1–12 backtest, 3,288 player-weeks both projected', verdict: 'Edges Sleeper', cls: AB_MID, live: 'proj',
-        note: 'Proj blends Sleeper with our model, so use Proj, not Ours. On 2025, the season the weights were fit on: Proj 4.59, Sleeper 4.70, ours 4.75. 2026 isn\'t fully unseen: the 2025 fit gave QBs a 0.8 share, 2026 preferred 0.5, and 0.6 shipped. A 1% gap with no error bar yet, so "edges" until the live weeks below agree. Since Week 16 the model trains from 2013 instead of 2020 (the earliest season every input covers): walk-forward on 2022–2026, ours missed 4.711 against 4.724, better in 4 of 5 seasons; the table above is from the 2020 start.' },
+      // scripts/backtests/stack_lab (Dec 22; out/no_consensus_vs_sleeper.txt) + data/proj-scorecard.json (live, read when this tab opens)
+      { name: 'Weekly projections (Proj)', test: 'seasons', tab: 'stats', metric: '57.3%', lbl: 'of close start / sit pairs in the right order', vs: 'Sleeper 56.5%', pop: '2022–2026 Week 15: 28,131 player-games he was on the field, every fit on earlier seasons only', verdict: 'Edges Sleeper', cls: AB_MID, live: 'proj',
+        lines: ['Proj minus Sleeper: +0.8 points (95% range +0.3 to +1.3), better in 4 of 5 seasons', 'RMSE 2022–25 · 2026: Proj 5.85 · 5.76, old fixed mix 5.86 · 5.77, Sleeper 5.89 · 5.79'],
+        note: 'Since Dec 22 a model weighs Sleeper and ours, in place of one fixed share per position. It was developed on 2018–2021, then scored on 2022–2025 and on 2026. Its lead on Sleeper is at QB, TE and WR; at RB the order is level with Sleeper\'s. A close pair is still nearly a coin flip: most of a week\'s score is chance. Backtests use Sleeper\'s last number before kickoff, so weekday numbers do a little worse.' },
       // scripts/proj/README.md, K / D/ST table (2023-2025 Weeks 4-18) + data/kdst-scorecard.json
       { name: 'K and D/ST projections', test: 'seasons', tab: 'stats', metric: '0.34 · 0.17', lbl: 'weekly ranking, D/ST · K (rank correlation)', vs: 'Sleeper 0.31 · 0.11', pop: '2023–2025 Weeks 4–18, 45 weeks, fit only on earlier seasons', verdict: 'Beats Sleeper', cls: AB_GOOD, live: 'kdst',
         note: 'Ours ranked better in 99.4% (D/ST) and 99.7% (K) of week resamples.' },
@@ -11179,7 +11179,11 @@
         const W = Object.values(L.pj.weeks).filter(w => w.status === 'graded' && w.final && w.final.ALL);
         if (!W.length) return '';
         const n = W.reduce((t, w) => t + w.final.ALL.n, 0), m = k => W.reduce((t, w) => t + w.final.ALL[k].mae * w.final.ALL.n, 0) / n;
-        return `Live since the snapshots began (${W.length} week${W.length === 1 ? '' : 's'}, ${n} player-weeks): Proj ${f3(m('blend'))}, Sleeper ${f3(m('sleeper'))}, ours ${f3(m('ours'))}${W.length < 4 ? ' · too few weeks to judge yet' : ''}.`;
+        // (Dec 22) weeks that logged the learned mix are graded on it, beside the old fixed mix on the same players; both by average miss and by
+        // squared error (rmse), since a number that runs low flatters the miss
+        const X = W.filter(w => w.mix && w.mix.ALL && w.mix.ALL.shown), xn = X.reduce((t, w) => t + w.mix.ALL.n, 0), x = (k, e) => X.reduce((t, w) => t + w.mix.ALL[k][e] * w.mix.ALL.n, 0) / xn;
+        const nw = X.length ? ` New mix, ${X.length} week${X.length === 1 ? '' : 's'}: miss ${f3(x('shown', 'mae'))} (old mix ${f3(x('blend', 'mae'))}, Sleeper ${f3(x('sleeper', 'mae'))}), RMSE ${f3(x('shown', 'rmse'))} (${f3(x('blend', 'rmse'))}, ${f3(x('sleeper', 'rmse'))}).` : '';
+        return `Live since the snapshots began (${W.length} week${W.length === 1 ? '' : 's'}, ${n} player-weeks): old mix ${f3(m('blend'))}, Sleeper ${f3(m('sleeper'))}, ours ${f3(m('ours'))}${W.length < 4 ? ' · too few weeks to judge yet' : ''}.${nw}`;
       }
       if (g.live === 'kdst' && L.kd && L.kd.weeks) {
         const W = Object.values(L.kd.weeks).filter(w => w.status === 'graded' && w.K && w.DST);
@@ -12548,8 +12552,11 @@
     // ---- Weekly projections (Stats tab "Projections" view + Matchups) ----
     // data/proj.json (scripts/proj/build_proj.py, weekly Action): our PPR projection per Sleeper id ([PPR, QB 6-pt-TD]).
     // Sleeper's own projection is fetched live. Each player = Sleeper's projection in the league's scoring, moved toward
-    // ours by the position's blend share: final = Sleeper(league) + w × (ours − Sleeper(same scoring as ours)).
-    // Backtest, 2026 weeks 1-12 (blend shares fit on 2025): average miss 4.65 PPR points vs Sleeper 4.70, ours 4.81.
+    // the learned mix (Dec 22, scripts/proj/mix.py; proj.json "m" = points to add to Sleeper's number): Sleeper and ours, weighed by a model fit on
+    // 2018-2025. On 2022-2025 games it had not seen it beat the fixed blend below in 4 of 4 seasons (squared error -0.14, 95% range -0.19 to
+    // -0.08), and in 2026 Weeks 1-15 too (-0.16). Without "m" in the file (an older build, a failed step): the fixed blend, ours by the
+    // position's share: final = Sleeper(league) + w × (ours − Sleeper(same scoring as ours)).
+    // mix.consensus: the expert ranks are in the mix too (build_proj.CONSENSUS_ON; off until the owner says yes). The notes below say so when it's on.
     const PROJ = { doc: null, sl: null, wk: null, loading: false, err: '', pos: 'ALL', owner: 'all', q: '', show: 60, sort: 'v', dir: -1, cmp: [null, null], open: new Set() };   // sort: v / sl / oursSc / nm / own (Dec 8)
     const PROJ_POS = ['QB', 'RB', 'WR', 'TE'];
     // (Dec 9 audit A-03) Sleeper's current week, fetched once, so a weekly file that is behind it (a missed job) says so
@@ -12587,6 +12594,8 @@
       try { const el = document.getElementById('pmn'); if (st.pm && st.pm.nlTab === 'overview' && el && !el.classList.contains('hidden')) renderPmNl(); } catch (e) {}   // (Dec 17) an open card's Week N projection
     }
     const PROJ_BLEND = { QB: 0.6, RB: 0.25, WR: 0.3, TE: 0.45 };
+    const projCons = () => !!((PROJ.doc || {}).mix || {}).consensus;   // the expert consensus is in the mix (off by default)
+    const projRanked = () => (projCons() && Number(PROJ.doc.mix.ranked)) || 0;   // players with a consensus rank in this build (0 early in the week)
     // points from a Sleeper projection's stats in a scoring map (its stat keys are Sleeper's scoring keys)
     function projPts(stats, sc) {
       let t = 0; for (const k in sc) { const v = Number(stats[k]); if (v) t += sc[k] * v; }
@@ -12614,8 +12623,13 @@
         // (Dec 11, Fable R30-02) Our PPR number counts an interception -2 (nflverse); Sleeper's stored pts_ppr counts it
         // -1, so for QBs its side of the gap is pts_ppr - pass_int: same rule both sides (the 6-point branch already is).
         const slPpr = (Number(s.stats.pts_ppr) || 0) - (pos === 'QB' ? (Number(s.stats.pass_int) || 0) : 0);
-        if (o) { oSc = slv + (six ? o[1] - projPts(s.stats, PROJ_QB6) : o[0] - slPpr); v = slv + w * (oSc - slv); }
-        else v = slv;
+        if (o) oSc = slv + (six ? o[1] - projPts(s.stats, PROJ_QB6) : o[0] - slPpr);
+        // (Dec 22) "m" is in full PPR and added to Sleeper's live number, so late news in Sleeper's feed moves Proj in full. Other scoring keeps the
+        // same points, as our gap always did, except QBs where a passing TD pays 5+: scaled by Sleeper's 6-point number over its 4-point one
+        // (kept within 0.8-1.6; 2,644 QB weeks 2022-2026: a little closer than the old 6-point blend, bias -0.20 -> +0.11). NUMBERS N163
+        const mx = PROJ.doc.m && PROJ.doc.m[sid] != null ? Number(PROJ.doc.m[sid]) : null;
+        const qk = mx != null && pos === 'QB' && (Number(sc.pass_td) || 0) >= 5 && slPpr > 0 ? Math.max(0.8, Math.min(1.6, projPts(s.stats, PROJ_QB6) / slPpr)) : 1;
+        v = mx != null ? slv + qk * mx : oSc != null ? slv + w * (oSc - slv) : slv;
       } else {
         v = six ? o[1] : o[0]; oSc = v;
       }
@@ -12710,7 +12724,7 @@
         const oa = a.oursSc ?? a.ours, ob = b.oursSc ?? b.ours;
         if (a.sl != null && b.sl != null && oa != null && ob != null) { const ds = a.sl - b.sl, dq = oa - ob;
           if (Math.abs(ds) >= 0.1 && Math.abs(dq) >= 0.1 && Math.sign(ds) !== Math.sign(dq)) { const sL = ds > 0 ? a : b, qL = dq > 0 ? a : b;
-            note += ` Sleeper and our model split: Sleeper has ${esc(sL.nm)} ahead by ${Math.abs(ds).toFixed(1)}, ours has ${esc(qL.nm)} ahead by ${Math.abs(dq).toFixed(1)}; Proj weighs ours ${[...new Set([a.pos, b.pos])].map(p => `${Math.round(100 * (((PROJ.doc || {}).blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}% at ${p}`).join(', ')}.`; } }
+            note += ` Sleeper and our model split: Sleeper has ${esc(sL.nm)} ahead by ${Math.abs(ds).toFixed(1)}, ours has ${esc(qL.nm)} ahead by ${Math.abs(dq).toFixed(1)}; Proj weighs ${(PROJ.doc || {}).m ? `both${projRanked() ? ' and the expert consensus' : ''}` : `ours ${[...new Set([a.pos, b.pos])].map(p => `${Math.round(100 * (((PROJ.doc || {}).blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}% at ${p}`).join(', ')}`}.`; } }
         const ps = [...new Set([a.pos, b.pos])].filter(p => PROJ_MISS[p]);
         if (ps.length) note += ` <span class="${sub}">For scale: a ${ps.map(p => `${p} projection misses by about ${PROJ_MISS[p].toFixed(1)} points`).join(' and a ')} a week on average (the blend, 2026 Weeks 1–12 backtest, PPR).</span>`;
       }
@@ -12832,7 +12846,7 @@
       const oursOf = r => (/^(Out|IR|Sus|PUP)/i.test(r.inj || '') ? null : (r.oursSc ?? r.ours)), ownN = r => r.own != null && T[r.own] ? T[r.own].n : '';
       // (Dec 11, Fable R28-02) say why Ours is blank: our model only projects players with a game in the last four
       // weeks that it can match to Sleeper's ID; then Proj is Sleeper's number alone
-      const noOursTip = r => (!isKP && !isDP && r.ours == null && !/^(Out|IR|Sus|PUP)/i.test(r.inj || '') ? ` title="No number of ours: he has no game in the last four weeks on file, or no ID match yet, so Proj is Sleeper's number alone"` : '');
+      const noOursTip = r => (!isKP && !isDP && r.ours == null && !/^(Out|IR|Sus|PUP)/i.test(r.inj || '') ? ` title="No number of ours: he has no game in the last four weeks on file, or no ID match yet, so Proj is Sleeper's number${(PROJ.doc.m || {})[r.sid] != null && projRanked() ? ', moved toward the expert consensus' : ' alone'}"` : '');
       const SK = { v: r => r.v, sl: r => r.sl, oursSc: oursOf, nm: r => r.nm, own: r => ownN(r) || null };
       if (PROJ.sort !== 'v' || PROJ.dir !== -1) { const f = SK[PROJ.sort] || SK.v, dr = PROJ.dir;
         rows.sort((a, b) => { const x = f(a), y = f(b); if (x == null || x === '') return (y == null || y === '') ? b.v - a.v : 1; if (y == null || y === '') return -1;
@@ -12851,7 +12865,7 @@
           ${ownOpts}
           <input id="projSearch" type="search" placeholder="Find a player…" value="${esc(PROJ.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
         </div>
-        <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${isDP ? `${esc(dsc.label)}. ${kNote}` : isKP ? `${esc(ksc.label)}. ${kNote}` : `${league ? `${esc(league)} scoring` : 'full PPR (sync a league for its scoring)'}. ${hasOurs ? `Sleeper's projection moved toward ours (usage, recent scoring, Vegas lines, matchup, teammates out): ${PROJ_POS.map(p => `${p} ${Math.round(100 * ((d.blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}%`).join(', ')} ours. Backtest (2026 Weeks 1–12): misses 4.65 points per player vs Sleeper's 4.70 and ours alone 4.81, a 0.05-point edge, so about level with Sleeper so far (How it works has the live weekly scorecard). Sleeper and Ours (same scoring) show where they disagree.${d.built ? ` Built ${esc(d.built.slice(0, 10))}.` : ''}` : 'Our model\'s file isn\'t posted yet, so these are Sleeper\'s alone.'}`} Proj is shaded within each position (green = top of that position's startable group, red = bottom).${isDP ? '' : ' D/ST projections are under the D/ST pill and on Schedule Edge → D/ST.'}</div>
+        <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${isDP ? `${esc(dsc.label)}. ${kNote}` : isKP ? `${esc(ksc.label)}. ${kNote}` : `${league ? `${esc(league)} scoring` : 'full PPR (sync a league for its scoring)'}. ${hasOurs ? `${d.m ? `Proj mixes Sleeper's projection and ours (usage, recent scoring, Vegas lines, matchup, teammates out)${projCons() ? `, plus the expert consensus rankings${projRanked() ? '' : ' once this week\'s are out (usually Wednesday or Thursday)'}` : ''}, weighed by a model. On 2022–2026 games it hadn't seen, it put ${projCons() ? '57.5' : '57.3'}% of close start / sit pairs in the right order against Sleeper's 56.5%, and missed by less than our old fixed mix in all 5 seasons (How it works has the live weekly scorecard).` : `Sleeper's projection moved toward ours (usage, recent scoring, Vegas lines, matchup, teammates out): ${PROJ_POS.map(p => `${p} ${Math.round(100 * ((d.blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}%`).join(', ')} ours, about level with Sleeper alone in the backtest.`} Sleeper and Ours (same scoring) show where they disagree.${d.built ? ` Built ${esc(d.built.slice(0, 10))}.` : ''}` : 'Our model\'s file isn\'t posted yet, so these are Sleeper\'s alone.'}`} Proj is shaded within each position (green = top of that position's startable group, red = bottom).${isDP ? '' : ' D/ST projections are under the D/ST pill and on Schedule Edge → D/ST.'}</div>
         ${NFL_NOW && NFL_NOW.season === Number(d.season) && NFL_NOW.week > Number(d.week) ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">These are Week ${esc(d.week)} projections, and Sleeper is on Week ${NFL_NOW && NFL_NOW.week}: the projections job hasn't run for this week yet.</div>` : ''}`;
       const th = 'px-2 py-1.5 text-left font-bold text-[10px] uppercase tracking-wider';
       // (Dec 18) D/ST rows open Schedule Edge's D/ST drawer; their roster tags show only where the league starts a D/ST
