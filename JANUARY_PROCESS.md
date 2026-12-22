@@ -149,7 +149,7 @@ Before January:
 - **Start/sit tiers ranked by the average of the sources compared,** not by one source (Sleeper from 2022, the base model
   before). Add points lost per wrong call on pairs within about 3 projected points. Print deeper tiers for the 24-team
   league.
-- **Sleeper archive rewrite check:** the Week 13–14 snapshots' sleeper_ppr against what the endpoint returns now,
+- **Done Dec 22 (stack_lab): 80.5% of 1,033 saved numbers unchanged to 0.05, 7 moved 2+ points, so the archive is pregame.** Sleeper archive rewrite check: the Week 13–14 snapshots' sleeper_ppr against what the endpoint returns now,
   including the players missing from each. Every 2022–2025 comparison rests on it.
 - **Ranges:** coverage by position × projection band and by season. Add a note that P20 = 0 can't be undershot. Ranges
   are fit on played weeks, so a Questionable player's floor is too high. build_ranges' QB centre also uses raw pts_ppr.
@@ -171,8 +171,11 @@ Stopped (Fable):
 - quoting 60.1% start/sit beside Sleeper's number;
 - the "4 of 5 weeks" rule.
 
+**Reopened Dec 22 by the owner** (branch `models-dec22`; REGISTER): Projections, Role Forecast, Schedule Edge and the kicker formula have new versions there. Once they're on main, January refits them with 2026 in (stack_lab/README.md has the
+order), rebuilds the 2016–2025 stats files and finish-ranges.json, and drops J17, R33 and J6's re-weighting. NUMBERS R65–R67 are the open questions on them.
+
 **Owner's call (Dec 20): drop the weekly second looks.** January's weekly work is:
-- the Sleeper archive rewrite check;
+- the Sleeper archive rewrite check (done Dec 22);
 - re-scoring the weekly items that passed (WR / TE ESPN blends, WR garbage-free shares) under bias-matched scoring,
   with 2026 unseen;
 - the Questionable active-odds lab.
@@ -277,6 +280,6 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 - **The 2028 prospect lab (scripts/backtests/prospects_2028/PLAN.md, revision 1):** Fable reads the plan before any
   scored run. Looks 1–3 and 5 can run before January; Look 4 and the stars-only hit baseline wait for jan_ideas_lab
   test 5.
-- **Kicker "where drives stall" lab (owner, Dec 21):** scripts/backtests/k_drive_stall/PLAN.md, shadow. 3 looks:
+- **Scored Dec 21, none passed (REGISTER); its left-out spread block was run Dec 22 and passed.** Kicker "where drives stall" lab (owner, Dec 21): scripts/backtests/k_drive_stall/PLAN.md, shadow. 3 looks:
   fourth-down rate, red-zone stall, component model. The bar is within-week pair order, with bias-matched MAE and raw
   bias as guards. Scored 2002–2025, with 2026 as the holdout after Week 18. Fable reads the plan before the run.
