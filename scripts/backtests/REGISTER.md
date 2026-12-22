@@ -271,6 +271,15 @@ side checks are in prospects_v3/looks.
   route -0.0029 [-0.0107, +0.0042] (walk-forward +0.0086). They ran on today's pre-draft odds, and the TE lab's own bar and 2024 class weren't used.
   **Fable review 11 (Dec 21): the list is finished.** They were 2026 looks by the owner's ruling, so the 2027 Year 2-3 slots are open, and none of the eight is re-run (a re-run is a
   second draw on the same classes). One exception: true route counts, if a free source appears (looks 6 and 7 counted pass-blocking snaps). M's rules: y2_unified/FREEZE.md.
+- **WR rookie model on B2S, Dec 22 2026, a side project at the owner's request** ("The goal of the rookie models is to take their rookie season production and use them to project how
+  likely they are to be successful in their future two years. It gets graded on b2s as well."; scripts/backtests/wr_rookie_b2s, on the branch lab/wr-rookie-b2s, filed and hashed before
+  scoring, k = 3). **Nothing here comes off the January list or changes it:** M wasn't rerun, its gate and 2024 check stay unused, and 2024-2026 weren't scored.
+  - **Form:** B2S worked out from its own definition (Year 1 known, Years 2 and 3 as spreads built from draft-day odds and points per healthy game). Picked on 1999-2010 (17 forms at season end, 4 by week).
+  - **Result, B2S 14+ on 2011-2023 against the live rookie model's inputs and shape retrained on B2S:** 0.2012 -> 0.1653, -0.0360 [90% -0.0645, -0.0088], 10 of 13; Games 4-16 -0.0278
+    [-0.0450, -0.0115], 11 of 13. Sign flips 0.059. Passes its filed rule. Adding usage: +0.0009. Averaging the two: +0.0103.
+  - **Where the gain is:** points a game in place of usage does most of it (0.1745); the form adds -0.0092 [-0.0175, -0.0007]. Hurt against benched adds nothing. Its top names match plain rookie points a game.
+  - **On other targets it leans but doesn't clear:** Years 2 and 3 averaged -0.0223 [-0.0488, +0.0006]; the live target -0.0142 [-0.0440, +0.0137].
+  - **Seen on 2011-2023, for whoever files the next rookie look:** points a game against usage at WR, points per healthy, played and team game, and usage on top of points.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

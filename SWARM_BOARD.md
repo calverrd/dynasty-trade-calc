@@ -1118,3 +1118,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   Fable reviewed the lab twice Dec 22; every RB, TE and QB number was recomputed and matched, and its one open item is closed (EXAM_AMENDMENT.md, Amendment 2). Owner's
   ruling ("Don't pull anything from our January list"): nothing that touches the January list was done; JANUARY_PROCESS.md is unchanged.
   Needs: Gemini's audit and confirmation of the page.
+- Dec 22: WR rookie model on B2S, lab only (scripts/backtests/wr_rookie_b2s, local branch `lab/wr-rookie-b2s`, on top of `beta/prospects-2`). REGISTER.md entry. Classes 2011-2023, each held out:
+  error at B2S 14+ 0.2012 (live rookie model converted to B2S) -> 0.1653, 10 of 13 classes; its 50%+ tier hit 21 of 28 against 17 of 28. 2024-2026 odds locked (sha256 baa9a446...). No live file, model or number
+  changes; JANUARY_PROCESS.md is unchanged. Needs: Fable's read.
