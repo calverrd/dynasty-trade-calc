@@ -270,7 +270,7 @@ def main():
         nm = st.player_display_name if "player_display_name" in st.columns else st.player_id
         names = {g2s[str(p)]: (str(t), norm(n)) for p, t, n in zip(st.player_id, st[tcol], nm) if str(p) in g2s}
         onfield = played | {sid for sid in act if names.get(sid) in unmatched}
-        act = {**{sid: (0.0, 0.0) for sid in onfield}, **act}
+        act = {**{sid: (0.0, 0.0) for sid in sorted(onfield)}, **act}   # sorted: a set's order changed the last digit from run to run
         snaps = sorted(log["snaps"], key=lambda s: s["run"])
         runs = [datetime.strptime(s["run"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) for s in snaps]
         TDF = td_factors(snaps, lines, season, week)

@@ -900,3 +900,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - (Dec 19, 00:05 CT Dec 20) Hold card: "right about 6 in 10" replaced by the share of similar trades ahead after 2 years (HH_ODDS, N154; hold_read/hold_hit_cells.py: by 2-year edge band x Hit, each band within ~5 pts across 2020–24 seasons); glossary line updated. check_card_log, check_calc_picks, check_site passed. Needs Gemini's confirmation.
 - (Dec 20) Hold card tooltip: season-spread wording softened and the untested pick-heavy trades named (Gemini nit on ab2c35b). Wording only.
 - (Dec 20) Pre-draft snapshots: scripts/predraft/snapshot_predraft.py + wr-model.yml step (weekly, N155); tested on today's files (81 players), a not-due week and a post-draft phase (skipped).
+
+### Log — Bug fixes only (Dec 22, branch `fixes-dec22` off main, not pushed)
+- After a review of `models-dec22` suggested landing the bug fixes apart from the models. Files: scripts/build_stats.py (`build_k`, `build_def`), scripts/proj/build_proj.py (`fill_roofs`),
+  scripts/proj/scorecard.py (one line), index.html (the Schedule Edge D/ST rule, two changelog lines), tests/proj/test_dec22_fixes.py (8), proj-leakage.yml, NUMBERS N165, NOTES.
+- Left out: the Role Forecast's two definitions of a game and the finish odds' lookup. Tested, and the small version of that fix makes both worse (NOTES).
+- Needs a confirmation pass.

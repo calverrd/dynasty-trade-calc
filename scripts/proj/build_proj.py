@@ -186,6 +186,19 @@ def fill_games(games, path, season):
     return done
 
 
+def fill_roofs(games, season):
+    """(Dec 22 2026) nflverse posts "open" / "closed" for a retractable roof only once the game is over, so an upcoming game there came with a
+    blank roof and read as outdoors, while the model learned those stadiums as indoors (closed 5 times in 6 since 2021). In those
+    games our number ran 0.55 points low for QBs and 0.37 for WRs (2020-2026; -0.10 and -0.01 with the roof known). A blank roof at
+    a home team whose last two seasons of home games were mostly posted open / closed now counts as closed (NUMBERS N165). In place; returns the games filled."""
+    past = games[games.season.between(season - 2, season) & games.roof.notna()]
+    share = past.roof.isin(["open", "closed"]).groupby(past.home_team).mean()
+    retract = set(share[share > 0.5].index)   # by stadium: ARI, ATL, DAL, HOU, IND today; the odd neutral-site game doesn't make a team one
+    blank = (games.season == season) & games.home_score.isna() & games.roof.isna() & games.home_team.isin(retract)
+    games.loc[blank, "roof"] = "closed"
+    return [f"{int(r.week)}|{r.home_team}" for r in games[blank].itertuples()]
+
+
 def main():
     games = pd.read_csv(get(GAMES_URL, "games.csv", fresh=True), low_memory=False)
     games = games[games.game_type == "REG"].copy()
@@ -199,6 +212,9 @@ def main():
     kept = fill_games(games, os.path.join(os.path.dirname(OUT), "lines.json"), cur)
     if kept:
         print(f"  lines blank at the source, last posted ones used: {', '.join(kept)}")
+    roofs = fill_roofs(games, cur)
+    if roofs:
+        print(f"  retractable roofs not posted yet, counted as closed: {len(roofs)} games")
     g_cur = games[games.season == cur]
     unplayed = g_cur[g_cur.home_score.isna()]
     if unplayed.empty:

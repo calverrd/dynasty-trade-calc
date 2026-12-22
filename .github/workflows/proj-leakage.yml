@@ -6,7 +6,7 @@ name: Projection leakage audit
 # Starts when the builder or the test changes, and by hand.
 on:
   push:
-    paths: ["scripts/proj/build_proj.py", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
+    paths: ["scripts/proj/build_proj.py", "scripts/proj/scorecard.py", "scripts/build_stats.py", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,10 @@ jobs:
 
       - name: Install
         run: pip install pandas numpy scikit-learn
+
+      # (Dec 22) kicker and D/ST scoring rules, retractable roofs before kickoff, the scorecard's fixed order
+      - name: Scoring, roofs, scorecard order
+        run: python -m unittest discover -s tests/proj -p "test_dec22_fixes.py"
 
       - name: As-of leakage audit
         run: python tests/proj/check_asof_leakage.py "$RUNNER_TEMP/proj-raw"
