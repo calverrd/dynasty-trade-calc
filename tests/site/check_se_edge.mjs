@@ -94,7 +94,7 @@ const mk = (rows, season, weeks) => { const by = {}; rows.forEach(([w, tm, opp, 
   ok('one early line doesn\'t switch a week to the line form', Object.entries(C.QB).filter(([k]) => k.endsWith('|12')).every(([, x]) => !x.line));
 
   // ---------------------------------------------------------------- 4-5: the table on the repo's own files
-  await seOpen(page, 'WR'); await ready(page, `STATS.files[STATS.index.current] && STATS.files[STATS.index.current - 1] && LINES.data && SCHED.data && LX_READY()`.replace(' && LX_READY()', '')); await seOpen(page, 'WR'); await page.waitForTimeout(500);
+  await seOpen(page, 'WR'); await ready(page, `STATS.files[STATS.index.current] && STATS.files[STATS.index.current - 1] && LINES.data && schedOf(STATS.index.current) && LX_READY()`.replace(' && LX_READY()', '')); await seOpen(page, 'WR'); await page.waitForTimeout(500);
   const table = () => page.evaluate(() => { const num = s => (s == null ? null : Number(String(s).replace('−', '-').replace('+', '').replace(/[^\d.-]/g, '')));
     const head = [...document.querySelectorAll('#streamPane thead th')].map(x => x.textContent.trim());
     return { head, note: document.getElementById('streamPane').textContent, rows: [...document.querySelectorAll('#streamPane tbody tr')].filter(r => r.querySelector('[data-sfteam]')).map(r => { const td = [...r.children]; const big = td[2].querySelector('span'), small = td[2].querySelector('div');
@@ -118,7 +118,7 @@ const mk = (rows, season, weeks) => { const by = {}; rows.forEach(([w, tm, opp, 
   await ev(page, `(() => { window.__keep = LINES.data; const d = JSON.parse(JSON.stringify(LINES.data)); let i = 0; d.g.forEach(g => { if (g[0] === ${WK0}) { g[3] = [3, -2.5, 6, -7, 1][i % 5]; g[4] = [44.5, 41, 48.5, 51][i++ % 4]; } }); d.built = 'posted'; LINES.data = d; LINES.cache = null; return 1; })()`);
   await seOpen(page, 'QB', "SF.preset = 'this'"); await page.waitForTimeout(300);
   const W = await table(), wantLine = await ev(page, `(() => { const F = STATS.files[STATS.index.current], M = sfModel(F, statsScoringNow().sc), LX = linesIdx(), out = {}; const lg = M.lgAvg.QB, rate = {}; Object.entries(M.def).forEach(([d, b]) => { const L = b.QB || []; if (L.length) rate[d] = L.reduce((a, e) => a + e.fpa, 0) / L.length; });
-    SCHED.data.filter(g => Number(g.week) === ${WK0}).forEach(g => [[g.home, g.away], [g.away, g.home]].forEach(([t, o]) => { const tm = teamKey(t), v = []; for (let w = 1; w < ${WK0}; w++) { const x = LX.by[tm + '|' + w]; if (x && x.src === 'line') v.push(x.imp); } out[tm] = SE_LINE.QB[0] * (rate[teamKey(o)] - lg) + SE_LINE.QB[1] * (LX.by[tm + '|${WK0}'].imp - v.reduce((a, b) => a + b, 0) / v.length); })); return out; })()`);
+    schedOf(STATS.index.current).filter(g => Number(g.week) === ${WK0}).forEach(g => [[g.home, g.away], [g.away, g.home]].forEach(([t, o]) => { const tm = teamKey(t), v = []; for (let w = 1; w < ${WK0}; w++) { const x = LX.by[tm + '|' + w]; if (x && x.src === 'line') v.push(x.imp); } out[tm] = SE_LINE.QB[0] * (rate[teamKey(o)] - lg) + SE_LINE.QB[1] * (LX.by[tm + '|${WK0}'].imp - v.reduce((a, b) => a + b, 0) / v.length); })); return out; })()`);
   ok('This week with posted lines keeps the line formula', W.rows.length > 20 && W.rows.filter(r => r.cells.length).every(r => Math.abs(r.big - wantLine[r.tm]) <= 0.051), W.rows.filter(r => r.cells.length && Math.abs(r.big - wantLine[r.tm]) > 0.051).slice(0, 3).map(r => `${r.tm} ${r.big} vs ${wantLine[r.tm]}`).join());
   ok('and says the betting line is in it', /the points the defense allows and the betting line/.test(W.note));
   ok('the season / last-4 switch shows only for the plain ratings', !/Last 4/.test(W.note));
@@ -128,7 +128,7 @@ const mk = (rows, season, weeks) => { const by = {}; rows.forEach(([w, tm, opp, 
 // ---------------------------------------------------------------- 6: something missing
 for (const [lab, p] of [['last season\'s file', `/data/stats/${CUR - 1}.json`], ['the lines file', '/data/lines.json']]) {
   block = p; const { page, errs } = await open(1280);
-  await seOpen(page, 'WR'); await ready(page, 'STATS.files[STATS.index.current] && SCHED.data'); await page.waitForTimeout(1200); await seOpen(page, 'WR'); await page.waitForTimeout(400);
+  await seOpen(page, 'WR'); await ready(page, 'STATS.files[STATS.index.current] && schedOf(STATS.index.current)'); await page.waitForTimeout(1200); await seOpen(page, 'WR'); await page.waitForTimeout(400);
   const T = await page.evaluate(() => ({ head: [...document.querySelectorAll('#streamPane thead th')].map(x => x.textContent.trim()), n: document.querySelectorAll('#streamPane tbody [data-sfteam]').length, avg: [...document.querySelectorAll('#streamPane tbody tr')].map(r => r.children[2] && r.children[2].querySelector('div')).filter(Boolean).map(x => parseFloat(x.textContent)).filter(Number.isFinite), note: document.getElementById('streamPane').textContent }));
   ok(`${lab} missing: the edge rests on points allowed alone, in that order, and the note says why`, T.n === 32 && T.avg.length >= 28 && T.avg.every((v, i) => !i || T.avg[i - 1] >= v - 1e-9) && /haven't loaded/.test(T.note), `${T.n} ${T.avg.slice(0, 5)} ${T.note.slice(180, 420)}`);
   ok(`${lab} missing: no page error`, !errs.length, errs.join(' | ')); await page.close(); block = null;
@@ -136,7 +136,7 @@ for (const [lab, p] of [['last season\'s file', `/data/stats/${CUR - 1}.json`], 
 // ---------------------------------------------------------------- 7: a phone
 {
   const { page, errs } = await open(390);
-  await seOpen(page, 'RB', 'SF.all = false'); await ready(page, 'STATS.files[STATS.index.current] && STATS.files[STATS.index.current - 1] && LINES.data && SCHED.data'); await seOpen(page, 'RB', 'SF.all = false'); await page.waitForTimeout(500);
+  await seOpen(page, 'RB', 'SF.all = false'); await ready(page, 'STATS.files[STATS.index.current] && STATS.files[STATS.index.current - 1] && LINES.data && schedOf(STATS.index.current)'); await seOpen(page, 'RB', 'SF.all = false'); await page.waitForTimeout(500);
   const T = await page.evaluate(() => ({ t: document.getElementById('streamPane').textContent, over: document.documentElement.scrollWidth - window.innerWidth, big: [...document.querySelectorAll('#streamPane [data-sfteam]')].map(b => b.lastElementChild.textContent.trim()) }));
   ok('390: signed points on each team, easiest first', T.big.length >= 10 && T.big.every(x => /^[+−]\d|^0\.0$/.test(x)), T.big.slice(0, 5).join());
   if (process.env.TW_CSS) ok('390: no sideways scroll', T.over <= 1, T.over);

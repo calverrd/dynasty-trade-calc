@@ -1151,8 +1151,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     season check's junk rule let it through (it allowed "null" after a word) and doesn't now. A long team name in Projections' roster menu made a phone scroll sideways. And a team name with HTML in it ran as
     HTML in one place, the pick grid's tooltip (not escaped; section X tries it on every place). In WebKit (2.52, the engine of Safari) 31 places, two leagues, phone and desktop widths, read the same as in
     Chrome; a `safari` job runs part of check_paths.mjs there from now on, without failing the run yet.
-  - **Found and left for January** (only from May to the first Tuesday of the season): the page keeps one season's NFL schedule at a time, and by then the stats and the league are on different seasons, so in
-    Week 1 a card's "playing now" and Scout's week depend on which tab was open last.
+- **One NFL schedule per season (Dec 23, found by the sweep; branch `sched-by-season`, on top of `in-between`; for after Week 18).** The page kept one season's schedule at a time (`SCHED`), with a
+  second copy for the League tab. From May to the Tuesday after Week 1 the league is on the new season and the stats on the last one, so each tab asked for its own and threw the other's away. In Week 1 of
+  2027, in a league that starts a D/ST, Scout and Projections took turns asking Sleeper for the two, about 28 times a second for as long as the tab was open; elsewhere a card's "playing now" and Scout's
+  week depended on which tab was open last. Now `SCHEDS` keeps each season's once, and every reader names the season it means (`schedOf`, `schedIn`, `loadSched`); the League tab's fresh game statuses go
+  through it too. check_paths section N; the four real leagues read the same everywhere today, before and after.
 - **Cheat Sheet on Waivers (Dec 22, owner: "On the redraft website, we have a cheat sheet section. Can we directly copy that into the dynasty website as well? It could be
   nested in the waivers section somewhere"; "it's easy to look and see who is available. And I like that it can be sorted between rest of season rankings and weekly rankings").**
   - **Where:** Scout & Waivers → Waivers has a switch, Free agents | Cheat sheet (`csView`). `renderCheat` draws it from `csData` (every player's points by week) and `csRank` (one

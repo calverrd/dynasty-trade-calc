@@ -213,7 +213,7 @@ for (const width of [1280, 390]) {
   const R = await ev(page, `(() => { renderProj(); const pane = document.getElementById('projPane');
     const pill = [...pane.querySelectorAll('[data-projpos="DST"]')].find(x => x.offsetParent !== null);
     const rows = projDstRows(defScoringNow(), () => {}), f = muTeamProjFor(15);
-    const playing = new Set((SCHED.data || []).filter(g => Number(g.week) === 15).flatMap(g => [teamKey(g.home), teamKey(g.away)]));
+    const playing = new Set((schedOf(Number(PROJ.doc.season)) || []).filter(g => Number(g.week) === 15).flatMap(g => [teamKey(g.home), teamKey(g.away)]));
     const bad = rows.filter(r => { const m = f(r.sid); return !m || Math.abs(m.v - r.v) > 1e-9; }).map(r => r.sid);
     const vis = [...pane.querySelectorAll(${width < 640 ? "'.pj-rows [data-projrange]'" : "'table [data-projrange]'"})].filter(x => x.offsetParent !== null);
     const pr = pill && pill.getBoundingClientRect(), qr = pane.getBoundingClientRect();
@@ -232,7 +232,7 @@ for (const width of [1280, 390]) {
   await page.waitForTimeout(300);
   ok(`${width}: Projections D/ST, a second click closes it`, !/Floor · P20/.test(await ev(page, `document.getElementById('projPane').innerText`)));
   const T2 = await ev(page, `(() => { activeLeague.startSlots = activeLeague.startSlots.filter(x => x !== 'DEF'); renderProj(); const a = document.getElementById('projPane').innerText;
-    const keep = SCHED.data; SCHED.data = null; renderProj(); const b = document.getElementById('projPane').innerText; SCHED.data = keep;
+    const H = SCHEDS[Number(PROJ.doc.season)], keep = H.data; H.data = null; renderProj(); const b = document.getElementById('projPane').innerText; H.data = keep;
     PROJ.pos = 'WR'; renderProj(); const c = document.getElementById('projPane').innerText; return { a, b, c }; })()`);
   ok(`${width}: Projections D/ST in a league that starts one shows roster tags (so the no-slot check below isn't empty)`, /\bFA\b/.test(R.txt + open1), R.txt.slice(0, 200));
   ok(`${width}: Projections D/ST in a league with no D/ST slot: standard scoring said, no FA tags`, /Standard DEF scoring \(your league doesn't start a D\/ST\)/.test(T2.a) && /Roster tags are off/.test(T2.a) && !/\bFA\b/.test(T2.a), T2.a.slice(0, 300));

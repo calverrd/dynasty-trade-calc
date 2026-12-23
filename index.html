@@ -4635,7 +4635,6 @@
       if (y < now) return { t: `Last season · ${y}`, last: true, note: NFL_ST && NFL_ST.season_type === 'regular' ? `${now} stats start with Tuesday's update.` : '' };
       return { t: `This season · ${y}${F && F.final ? ', final' : F && F.weeks ? `, through Week ${F.weeks}` : ''}`, last: false, note: '' };
     }
-    const PMN_SCHED = new Set();   // schedules the card has asked for, once each: the page keeps one season's at a time
     function pmnSeasonPanel(p) {
       const S = pmnSeasonAgg(p);
       if (!S) return `<div class="pmn-panel p-3.5">${pmnLbl('This season')}<div class="text-xs ${PMN_MUT} mt-1">${STATS.index ? statsWait(STATS.index.current) : STATS.err || 'Loading stats…'}</div></div>`;
@@ -4653,10 +4652,10 @@
             // say so (January and February: the season is over). The card loads what it needs (it showed a projection only if another tab had fetched one).
             if (NFL_NOW && !PROJ.doc && !PROJ.err) projLoad();   // once: a failed load redraws the card
             const ps = PROJ.doc ? Number(PROJ.doc.season) : null, live = ps != null && NFL_NOW && NFL_NOW.season === ps;
-            if (live && !SCHED.loading && SCHED.season !== ps && !PMN_SCHED.has(ps)) { PMN_SCHED.add(ps); loadSched(ps); }
+            if (live) loadSched(ps);
             const pj = pmnPj(p);
             const old = ps != null && (NFL_ST ? Number(NFL_ST.season) > ps : SL.last), over = !old && ps != null && NFL_ST && NFL_ST.season_type !== 'regular';
-            const se = live && ps !== S.y ? '' : (() => { try { return schedEdgeChip(p); } catch (e) { return ''; } })();   // one season's schedule at a time: the projections' comes first
+            const se = live && ps !== S.y ? '' : (() => { try { return schedEdgeChip(p); } catch (e) { return ''; } })();   // the chip rates the stats' season, and in Week 1 that one is over
             return pj && pj.v > 0 ? `<div class="pmn-mono text-[11px] flex flex-wrap items-center gap-1.5"><b>${old ? "Last season's " : ''}Week ${PROJ.doc.week} proj ${pj.v.toFixed(1)}${old ? '' : over ? ' · season over' : projBegun(pj.team || p.team)}</b>${pj.was && !old && !over ? injChip(pj) : ''}${se}</div>` : se ? `<div class="text-[11px]">${se}</div>` : '';
           })()}
           <div class="text-[10px] ${PMN_MUT}">Regular season, nflverse · points in ${owners.length ? 'your league’s' : 'standard PPR'} scoring · week by week on the Stats tab.</div>
@@ -8434,17 +8433,22 @@
     // Usage = the weekly Stats file for the league's season, joined on Sleeper ID (no name matching), loaded in the
     // background the first time Scout opens. Byes come from Sleeper's NFL schedule; the waiver week is the first week
     // with a game after today (on a Monday-night Monday that's already next week).
-    let SCHED = { season: null, data: null, loading: false };
-    async function loadSched(season) {
-      if (!season || SCHED.loading || SCHED.season === season) return;
-      SCHED.loading = true;
+    // One schedule per season: from May to the Tuesday after Week 1 the league and the projections are on the new season and the stats on the last one. The page
+    // kept one at a time, so a card's "playing now", Scout's week and its matchup chips depended on which tab had asked last.
+    const SCHEDS = {};   // season -> { data (null: it didn't load), loading, at }
+    const schedOf = season => (SCHEDS[season] && SCHEDS[season].data) || null;   // its games, once in
+    const schedIn = season => !!SCHEDS[season] && (!SCHEDS[season].loading || !!SCHEDS[season].data);   // answered, games or not
+    async function loadSched(season, again) {   // again: fresh game statuses; the games it has stay up meanwhile, and if none come
+      const h = SCHEDS[season], had = h ? h.data : null;
+      if (!season || (h && (h.loading || (!again && (h.data || Date.now() - h.at < 6e4))))) return;   // once each; a minute's wait after a failure
+      SCHEDS[season] = { data: had, loading: true, at: h ? h.at : 0 };
       let data = null;
       try { const r = await fetch(`https://api.sleeper.app/schedule/nfl/regular/${season}`); data = r.ok ? await r.json() : null; } catch (e) { data = null; }
-      SCHED = { season, data: Array.isArray(data) ? data : null, loading: false };
+      SCHEDS[season] = { data: Array.isArray(data) ? data : had, loading: false, at: Date.now() };
       if (st.tab === 'scout') renderScoutTab();
       if (st.tab === 'stats' && STV.sub === 'stream') renderStats();
       if (st.tab === 'stats' && STV.sub === 'proj') { try { renderProj(); } catch (e) { /* not ready */ } }   // (Dec 18) Projections → D/ST waits on the schedule
-      muRedrawX(); pmnLate();
+      try { renderMatchups(); } catch (e) { /* card not on screen */ } pmnLate();
     }
     const sidOf = p => String((p && (p.sid || p.sleeperId)) || '');   // KTC rows carry sid, FantasyCalc rows sleeperId
     const TEAM_ALIAS = { LA: 'LAR', JAC: 'JAX', WSH: 'WAS', LVR: 'LV', OAK: 'LV', SD: 'LAC', STL: 'LAR' };
@@ -8458,7 +8462,7 @@
       return `${o.year}-${o.month}-${o.day}`;
     }
     function waiverWeekInfo() {
-      const d = SCHED.data;
+      const d = schedOf(scoutSeason());
       if (!d || !d.length) return null;
       const iso = nflToday();
       let wk = d.filter(g => String(g.date) > iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
@@ -8477,14 +8481,14 @@
     // (Dec 21 season-moments check) no more weeks that count for the synced league: the NFL's regular season is over, or its
     // playoffs ended before the coming week (Week 18 in most leagues). Weekly pickups and fill-ins stop there.
     function pickupsOver() {
-      if (!SCHED.data || !SCHED.data.length || SCHED.season !== scoutSeason()) return false;
+      if (!(schedOf(scoutSeason()) || []).length) return false;
       const w = (waiverWeekInfo() || {}).week;
       return w == null || (owners.length > 0 && w > leagueChampWeek().end);
     }
     // the NFL week being played now: the first week with a game today or later (Monday night counts); 19 once every
     // regular-season game is past. Waivers use waiverWeekInfo (strictly after today) instead.
     function activeWeekNow() {
-      const d = SCHED.data;
+      const d = schedOf(scoutSeason());
       if (!d || !d.length) return null;
       const iso = nflToday();
       const wk = d.filter(g => String(g.date) >= iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
@@ -8809,7 +8813,7 @@
     // A team that plays before that Thursday (Thanksgiving Eve): from the evening before its game. Returns tm => is a tag there still the old one.
     // Days since 1970-01-01, a Thursday, so Thursdays are multiples of 7.
     function csOldTags(w) {
-      const day = g => Date.parse(`${g.date}T00:00:00Z`) / 864e5, on = k => (SCHED.data || []).filter(g => Number(g.week) === k && !/^cancell?ed$/.test(g.status || '') && Number.isFinite(day(g)));
+      const day = g => Date.parse(`${g.date}T00:00:00Z`) / 864e5, on = k => (schedOf(Number(PROJ.doc.season)) || []).filter(g => Number(g.week) === k && !/^cancell?ed$/.test(g.status || '') && Number.isFinite(day(g)));
       const L = on(w - 1).map(day), now = Math.floor(Date.now() / 864e5), plays = {}; if (!L.length) return () => false;
       on(w).forEach(g => { plays[teamKey(g.home)] = plays[teamKey(g.away)] = day(g); });
       const thu = (Math.floor(Math.max(...L) / 7) + 1) * 7; return tm => now < Math.min(thu, plays[tm] || thu);
@@ -8837,7 +8841,7 @@
       const iso = nflToday();
       const ros = ROSP.doc && Number(ROSP.doc.season) === season ? ROSP.doc : null, thru = ros ? Number(ros.through) : 99;
       const game = new Map(), plays = new Set(), all = {}, left = {}, lastG = {}, lag = {};   // game: 'TM|week' → a game still to play; plays: any game that week, so no game there is a bye; lag: a team's games since the file's last week
-      SCHED.data.forEach(g => {
+      schedOf(season).forEach(g => {
         const w = Number(g.week), h = teamKey(g.home), a = teamKey(g.away), begun = String(g.date) < iso || /^(in_game|complete)$/.test(g.status || ''); if (/^cancell?ed$/.test(g.status || '')) return;
         if (begun) [h, a].forEach(t => { lastG[t] = Math.max(lastG[t] || 0, w); }); if (w < w1) { if (w > thru) [h, a].forEach(t => { lag[t] = (lag[t] || 0) + 1; }); return; }
         plays.add(`${h}|${w}`); plays.add(`${a}|${w}`); all[w] = (all[w] || 0) + 1; if (begun) return;
@@ -8917,8 +8921,8 @@
       if (!PROJ.doc) return say(PROJ.err ? esc(PROJ.err) : 'Loading this week\'s projections…');
       const season = Number(PROJ.doc.season);
       if (season !== scoutSeason()) return say(`No projections for the ${scoutSeason()} season yet. The cheat sheet starts with Week 1.`);
-      if (SCHED.season !== season) { loadSched(season); return say('Loading the NFL schedule…'); }
-      if (!SCHED.data || !SCHED.data.length) return say('The NFL schedule didn\'t load, so there\'s no cheat sheet right now. Reload the page to try again.');
+      loadSched(season); if (!schedIn(season)) return say('Loading the NFL schedule…');
+      if (!(schedOf(season) || []).length) return say('The NFL schedule didn\'t load, so there\'s no cheat sheet right now. Reload the page to try again.');
       const wEnd = leagueChampWeek().end, wNow = activeWeekNow(), over = owners.length > 0 && wEnd < 18 && Number(PROJ.doc.week) >= wEnd && wNow <= 18
         ? `Season over: ${esc(activeLeague.name || 'your league')}'s last week was Week ${wEnd}.${wNow > wEnd ? ` Stats → Projections still has the NFL's Week ${wNow}.` : ''}` : 'Season over. The cheat sheet is back with next season\'s Week 1 projections.';
       if (pickupsOver()) return say(over);
@@ -9748,14 +9752,14 @@
       if (!F) { statsLoad(cur); return null; }
       // (Dec 21 season-moments check) the league's own season: with the stats still on last year's (May to Week 1), this and the
       // waiver list asked for two seasons' schedules in turn, over and over, and the matchups shown were last year's
-      const sy = scoutSeason(); if (SCHED.season !== sy) { loadSched(sy); return null; }
-      if (!SCHED.data || !SCHED.data.length) return null;
+      const sy = scoutSeason(), sched = schedOf(sy); loadSched(sy);
+      if (!sched || !sched.length) return null;
       if (!DC.data) dcLoad();
-      return { F, sched: SCHED.data };
+      return { F, sched };
     }
     function ppData(R) {
       const { F, sched } = R, { sc } = statsScoringNow(), dsc = defScoringNow();
-      const key = `${F.season}|${F.weeks}|${SF.metric}|${SCHED.season}:${sched.length}|${JSON.stringify(sc)}|${JSON.stringify(dsc.sc)}|${P.length}|${VALUES_REV}`;
+      const key = `${F.season}|${F.weeks}|${SF.metric}|${scoutSeason()}:${sched.length}|${JSON.stringify(sc)}|${JSON.stringify(dsc.sc)}|${P.length}|${VALUES_REV}`;
       if (PP_CACHE.key === key) return PP_CACHE.d;
       const M = sfModel(F, sc), rank = {};
       let dst = null;
@@ -10334,18 +10338,8 @@
     // (Dec 21 League audit) One NFL team's game in week w, from Sleeper's schedule: 'pre_game', 'in_game', 'complete', or ''
     // for no game that week; null while the schedule isn't loaded. The lineup check locks players with it (proj.json's team
     // list is only as new as the last projections build, so on Monday night Sunday's late games still read as unplayed).
-    // The Stats tab and the lines keep SCHED on the stats' season, which is last year's until a new season's first refresh, so the
-    // league's season has its own copy.
-    let LSCH = { season: null, data: null, loading: false, at: 0 };
-    function lgSched(force) {
-      const y = Number(activeLeague.season); if (!y) return null;
-      if ((LSCH.season !== y || force) && !LSCH.loading) {
-        LSCH.loading = true;
-        fetch(`https://api.sleeper.app/schedule/nfl/regular/${y}`).then(r => (r.ok ? r.json() : null)).catch(() => null)
-          .then(j => { LSCH = { season: y, data: Array.isArray(j) ? j : LSCH.season === y ? LSCH.data : null, loading: false, at: Date.now() }; renderMatchups(); });
-      }
-      return LSCH.season === y ? LSCH.data : null;
-    }
+    // The league's own season, which isn't the stats' until a new season's first refresh.
+    function lgSched(again) { const y = Number(activeLeague.season); if (!y) return null; loadSched(y, again); return schedOf(y); }
     function muGameOf(w) {
       const S = lgSched(); if (!S || !S.length) return null;
       const by = {}; S.forEach(g => { if (Number(g.week) === w) by[teamKey(g.home)] = by[teamKey(g.away)] = String(g.status || 'pre_game'); });
@@ -10547,11 +10541,11 @@
         const isDef = /^[A-Z]{2,3}$/.test(sid), isK = !isDef && !!(PROJ.slK && PROJ.slK[sid]);
         if (!isDef && !isK) return null;
         const cur = STATS.index ? STATS.index.current : null, F = cur != null ? STATS.files[cur] : null;
-        if (!F || !LINES.data || (isDef && SCHED.season !== cur)) {
+        if (!F || !LINES.data || (isDef && !schedIn(cur))) {
           MU.needX = true;
           if (!STATS.index) statsLoad(); else if (!F) statsLoad(cur);
           linesLoad();
-          if (isDef && cur != null && SCHED.season !== cur) loadSched(cur);
+          if (isDef && cur != null) loadSched(cur);
           if (isDef) return null;   // a kicker falls back to Sleeper's number until our model's inputs are in
         }
         if (isK) {
@@ -10559,7 +10553,7 @@
           return kMap[sid] ? { v: kMap[sid].v, pos: 'K', team: kMap[sid].team } : null;   // his team says whether his game is over: without it he counted as done
         }
         if (!F.def || !F.def.length) return null;
-        const tm = teamKey(sid), g = (SCHED.data || []).find(x => Number(x.week) === w && (teamKey(x.home) === tm || teamKey(x.away) === tm));
+        const tm = teamKey(sid), g = (schedOf(cur) || []).find(x => Number(x.week) === w && (teamKey(x.home) === tm || teamKey(x.away) === tm));
         if (!g) return null;   // bye
         if (!DP) DP = dstProjector(F, defScoringNow().sc, false, linesIdx());
         const o = DP.projOf(tm, teamKey(g.home) === tm ? teamKey(g.away) : teamKey(g.home), w);
@@ -10604,7 +10598,7 @@
         // redraws and they're over 10 minutes old (NUMBERS.md N189), so kicked-off players lock without a reload
         const old = t => t > 0 && Date.now() - t > 600000;
         if (old(MU.tried[k] || (isPo ? 0 : PLAYOFF.at))) muFetchWeek(lid, w, true);
-        if (old(LSCH.at)) lgSched(true);
+        if (old((SCHEDS[Number(lg.season)] || {}).at)) lgSched(true);
       }
       // (Dec 21 League audit) final once every NFL game of the week is over (it read "In progress" until Sleeper moved on)
       const status = seasonOver || w < sw || (w === sw && posted && muWeekDone(w)) ? 'final' : w === sw && posted ? 'live' : 'upcoming';
@@ -12725,8 +12719,7 @@
       const cur = STATS.index.current, F = STATS.files[cur];
       if (!F) { statsLoad(cur); return null; }
       if (scoutSeason() !== Number(cur)) return null;   // (Dec 21) last year's schedule has no weeks left to rate
-      if (SCHED.season !== cur) { loadSched(cur); return null; }
-      const sched = SCHED.data;
+      const sched = schedOf(cur); loadSched(cur);
       if (!sched || !sched.length) return null;
       const iso = nflToday();
       const futW = sched.filter(g => String(g.date) >= iso).map(g => Number(g.week) || 99);
@@ -12813,9 +12806,9 @@
       if (!pane || !STATS.index) return;
       const cur = STATS.index.current, F = STATS.files[cur];
       if (!F) { statsLoad(cur); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${statsWait(cur)}</div>`; return; }
-      if (SCHED.season !== cur) loadSched(cur);
-      const sched = SCHED.season === cur ? SCHED.data : null;
-      if (!sched) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${SCHED.loading ? 'Loading the NFL schedule…' : 'The NFL schedule could not be loaded from Sleeper.'}</div>`; if (!SCHED.loading) setTimeout(() => { if (SCHED.season !== cur) loadSched(cur); }, 0); return; }
+      loadSched(cur);
+      const sched = schedOf(cur);
+      if (!sched) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${schedIn(cur) ? 'The NFL schedule could not be loaded from Sleeper.' : 'Loading the NFL schedule…'}</div>`; return; }
       if (!sfPills().includes(SF.pos)) { SF.pos = 'QB'; SF.avail = false; SF.open = null; }   // (ST-03) a league that doesn't start D/ST or K
       const pos = SF.pos, phone = window.innerWidth < 640, isDst = pos === 'DST', isK = pos === 'K', isTP = isDst || isK;   // TP: rows are teams (D/ST, K)
       const dsc = isDst ? defScoringNow() : null, ksc = isK ? kScoringNow() : null;
@@ -13641,11 +13634,11 @@
     function projDstRows(dsc, note) {
       const cur = STATS.index && STATS.index.current, F = cur != null ? STATS.files[cur] : null, w = Number(PROJ.doc.week);
       linesLoad(); if (!F) { if (STATS.index) statsLoad(cur); else statsLoad(); }
-      if (F && SCHED.season !== cur) loadSched(cur);
-      if (!F || !F.def || !F.def.length || !LINES.data || SCHED.season !== cur) { note('Loading the D/ST model (team defense stats, the NFL schedule and betting lines)…'); return []; }
-      if (!SCHED.data) { note('The NFL schedule didn\'t load, so there are no D/ST projections right now.'); return []; }
+      if (F) loadSched(cur);
+      if (!F || !F.def || !F.def.length || !LINES.data || !schedIn(cur)) { note('Loading the D/ST model (team defense stats, the NFL schedule and betting lines)…'); return []; }
+      if (!schedOf(cur)) { note('The NFL schedule didn\'t load, so there are no D/ST projections right now.'); return []; }
       const DP = dstProjector(F, dsc.sc, false, linesIdx()), out = [];
-      SCHED.data.filter(g => Number(g.week) === w).forEach(g => [[teamKey(g.home), teamKey(g.away), false], [teamKey(g.away), teamKey(g.home), true]].forEach(([tm, opp, away]) => {
+      schedOf(cur).filter(g => Number(g.week) === w).forEach(g => [[teamKey(g.home), teamKey(g.away), false], [teamKey(g.away), teamKey(g.home), true]].forEach(([tm, opp, away]) => {
         const o = tm && DP.projOf(tm, opp, w); if (!o) return;
         const v = Math.max(0, Math.round(o.pj * 10) / 10);
         out.push({ sid: tm, nm: `${tm} D/ST`, pos: 'DEF', team: tm, opp, away, inj: '', v, sl: null, ours: v, pj: o.pj, w, own: dsc.startsDef ? (SID_OWNER[tm] ?? SID_OWNER[{ LAR: 'LA' }[tm]] ?? null) : null });
@@ -13785,9 +13778,9 @@
     }
     // (Dec 21 season-moments check) his game this week has kicked off: the row says so, so he isn't read as a start for later
     function projBegun(tm) {
-      const d = PROJ.doc; if (!d || !SCHED.data || Number(SCHED.season) !== Number(d.season)) return '';
+      const d = PROJ.doc, S = d && schedOf(Number(d.season)); if (!S) return '';
       const iso = nflToday(), k = teamKey(tm);
-      const g = SCHED.data.find(x => Number(x.week) === Number(d.week) && (teamKey(x.home) === k || teamKey(x.away) === k));
+      const g = S.find(x => Number(x.week) === Number(d.week) && (teamKey(x.home) === k || teamKey(x.away) === k));
       return !g || Number(d.week) < 1 ? '' : /^complete$/.test(g.status) || String(g.date) < iso ? ' · played' : g.status === 'in_game' ? ' · playing now' : '';
     }
     function renderProj() {
@@ -13795,7 +13788,7 @@
       if (!pane) return;
       if (!PROJ.doc) { projLoad(); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${PROJ.err || 'Loading this week\'s projections…'}</div>`; return; }
       if (!Object.keys(PROJ.sl || {}).length) muEnsureNames();   // Sleeper's list didn't come: names for our own
-      if (PROJ.pos !== 'DST' && SCHED.season !== Number(PROJ.doc.season)) loadSched(Number(PROJ.doc.season));   // which games have kicked off (D/ST loads its own season's)
+      if (PROJ.pos !== 'DST') loadSched(Number(PROJ.doc.season));   // which games have kicked off (D/ST loads its own season's)
       const { sc, league } = statsScoringNow();
       const sid2p = new Map(); P.forEach(p => { if (p && p.sleeperId) sid2p.set(String(p.sleeperId), p); });
       const ownerOf = sid => { const p = sid2p.get(sid); return p && OWN[p.id] !== undefined ? OWN[p.id] : (SID_OWNER[sid] ?? null); };   // (Dec 5 audit) Sleeper roster when he isn't on the value list
