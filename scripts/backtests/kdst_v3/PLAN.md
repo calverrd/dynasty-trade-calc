@@ -202,3 +202,20 @@ Checks: stalls and tries a team-game by season printed (tries must match out/dia
 each band's rating pull and how well it predicts itself; both forms move every scored row; an offense-game with no drive on file gets ratings from its earlier games only and is counted.
 
 Files: `curve.py build` (drives by band from play-by-play into LAB_DIR/kd/curve.pkl), `curve.py test` (writes out/i.txt).
+
+## Result of test I (Dec 23; `out/i_build.txt`, `out/i.txt`)
+
+| Form | 2004-2025 | 2018-2025 | 2026 Weeks 3-15 | Verdict |
+|---|---|---|---|---|
+| I1 the curve | -0.03 pairs [-0.11, +0.04], 8 of 22 seasons, squared error -0.001 | +0.03, 3 of 8 | +0.29, squared error +0.006 | Does not pass |
+| I2 tries by band | -0.07 [-0.25, +0.09], 9 of 22, squared error +0.012 | +0.03, 4 of 8 | +0.27, squared error +0.061 | Does not pass |
+
+Why: where a team's drives stall does not repeat. Opponent-adjusted ratings of stalls in each kicking band predict the next game's stalls there worse than the league
+average does, in both eras (-0.2% to -0.7% of the stat explained, at the heaviest pull tried). Touchdown drives repeat (+9%, +8%), and the implied total already carries
+them. Tries from 50+ repeat faintly (+0.30% on 2002-2017, +0.45% on 2018-2025) and take the largest weights in I2 (offense +2.47, defense +1.57 points per try a game),
+which agrees with what his pages say about long kicks; it is too thin to reorder kickers.
+
+**Where I'd look hardest:** this is not his model. His pages say each band has its own predictive model with other inputs (passing, turnovers, aggressiveness); here each
+band is predicted from its own past counts, opponent-adjusted. A band model fed by other inputs could find what past counts don't, and nothing here rules that out.
+The bands' worth is the league's (one go-or-kick habit and make rate for everyone). The pull for each rating was picked on 2002-2017; all eight took the heaviest (48 games)
+except touchdown drives, and a heavier one still was not tried.

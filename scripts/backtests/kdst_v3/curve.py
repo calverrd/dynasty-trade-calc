@@ -51,4 +51,8 @@ if __name__ == "__main__":
         for lab, cols in (("I1 the curve", L.K2 + ["curve"]), ("I2 tries by band", L.K2 + R)):
             T["c"] = L.walk(T, "k", cols, ALL); say(f"   {lab}: weights by the fit through 2025: {L.weights(T, 'k', cols)}"); L.stage2(lab, T, "c", "k2", "k", 2)
             r = L.score(T, "c", "k2", "k", range(2004, 2018)); L.show(lab + ", 2004-2017 (for the record)", r)
+        own = []
+        for c in [f"s_{b}" for b in keys] + TRY:
+            r = [100 * (1 - (((d[f"lg_{c}"] + d[f"O_{c}"] + d[f"D_{c}"]) - d[c]) ** 2).mean() / ((d[c] - d[f"lg_{c}"]) ** 2).mean()) for d in (g[g.season.between(a, b) & (g.week >= 3)] for a, b in ((2002, 2017), (2018, 2025)))]; own.append(f"{c} {r[0]:+.2f}% / {r[1]:+.2f}%")
+        say("Report only: how much of each stat its own ratings explain, 2002-2017 / 2018-2025 (below 0 = worse than the league average alone): " + ", ".join(own))
         open(os.path.join(HERE, "out", "i.txt"), "w").write("\n".join(L.OUT) + "\n")

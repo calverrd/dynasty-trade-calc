@@ -1127,6 +1127,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     though it held on 2026, the one window the screen had not seen (+0.73 pairs [+0.05, +1.54], squared error -0.042), and on 2018-2025 where it was found (+0.31, 7 of 8, squared error better in 8 of 8).
     Default: no change. If the owner wants it, the form is H1 (weights by the fit through 2025: implied 0.0693, spread 0.0721, indoor 0.4814, own pace 0.1897, cold -0.2583, constant -0.1653), about
     +0.4 for a kicker in Arizona, Atlanta, Dallas, Houston or Indianapolis against the rest; page, kdst_log.py and the redraft copies together, with Gemini's pass. NUMBERS R68.
+  - **Kicking from different parts of the field (owner, same day: "like subvertadown does"; amendment 2, test I).** Checked before: all tries, tries from 50+, drives reaching the 38, red-zone drives,
+    the kicker's makes by distance (none mattered, either era). New here: the field in four bands (kicks under 30, the 30s, the 40s, 50+), as a curve of where this offense and this defense stall
+    turned into points, and as tries by band. Neither passes (-0.03 and -0.07 pairs on 2004-2025; +0.03 each on 2018-2025). Where drives stall does not repeat: past stalls in a band predict the
+    next game's worse than the league average does. Only tries from 50+ repeat, faintly. Not his model: his bands have their own models with other inputs; ours were each band's own past counts.
   - **Calibration (report only):** a projected kicker point is 0.94 of a point on 2018-2025 (fine). The live D/ST formula's is 0.87 [0.77, 0.97] (0.76 on 2004-2017, 0.88 in 2026): its numbers are
     spread about an eighth too wide. The order of D/STs doesn't feel it; D/ST against other positions (lineup totals, the redraft site's value over replacement) does, a little. R70.
   - **Cautions:** the kicker-pull test ran only on 2004-2017, when pace carried no weight, so it shows nothing about the pull now (with R67 in January); closing lines throughout; 2026 is 13 weeks.
