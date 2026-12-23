@@ -162,10 +162,10 @@ less than this test can see: its range is +/-0.2). The filed rule asked for a ga
   (kdst_v2 `out/era.txt`: -0.02 on 2009-2016), and pairs has little power for a term that touches a tenth of the rows. That argues the bar was the wrong shape,
   not that it was met. The level miss is the stronger evidence, and it was measured after the verdict.
 - **2026 is 13 weeks:** 384 team-weeks, 56 under a retractable roof. H's +0.73 there has a range that starts at +0.05.
-- **G's t values take no account of 162 looks.** The roof's 5.0 survives that count; QB hits' 3.5 does not on its own (it also showed 2.7 on 2002-2017).
+- **G's t values take no account of 167 looks.** The roof's 5.0 survives that count; QB hits' 3.5 does not on its own (it also showed 2.7 on 2002-2017).
 - **Closing lines throughout,** as in kdst_v2; the page has the posted line at its last build.
 - **F used the quarterback who played.** Even with that head start it did not pass, so the page not knowing the starter costs nothing here.
 - **Weighted ridge in A:** weights scaled to average 1 with the penalty left at 400, so the half-life fits are shrunk a little more than the plain fit (fewer
   effective rows). A lighter penalty was not tried.
-- **Roof by stadium:** `ret` is the roof field reading open or closed after the game, which marks the five stadiums (and 6 team-weeks of a 2020 home game
+- **Roof by stadium:** `ret` is the roof field reading open or closed after the game, which marks the five stadiums (and three 2020 San Francisco home games
   moved to Arizona). An upcoming game is named by the lines file's stand-in ("closed").

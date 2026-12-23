@@ -1109,6 +1109,29 @@ different filter, and it silently looks like a worse model rather than a wrong t
     **a usage score with no fantasy points in it** (2013–2019, average miss RB 3.498, WR 3.193, TE 2.179, against 3.421 / 3.107 / 2.155 with them and 3.474 / 3.151 / 2.223 for the score then live;
     role_v3/out/dev2_2013_2019.txt); for schedules, a ridge offense / defense fit, plays allowed,
     the QB rating, and every rating measured against past opponents with the offense's own games left in (that one looks huge and is an artifact).
+- **Kickers and D/ST, a third look (Dec 23, branch `kdst-v3`, shadow; owner: "try to make it better. Look at our notes to see what has been done and if there were flaws or we missed anything").**
+  scripts/backtests/kdst_v3 (PLAN.md filed before any score, amendment 1 before test H; printouts in out/). **Nothing live changed: `kProjector`, `dstProjector` and kdst_log.py are as they were.**
+  - **Reproduced first:** kdst_v2's filed runs rebuilt from the raw files (14,344 kicker and 14,376 D/ST team-games; the kicker lines to the digit, D/ST within 0.01). kdst_log.py's rebuild of Week 16
+    is the logged snapshot for all 32 teams; tests/proj/test_kdst.py 10 of 10.
+  - **Flaws found in the notes.** (1) **R67's premise overstates the trend:** own pace's weight is not "about 0 to 0.37 and growing". By blocks: about 0 through 2012, +0.26 on 2013-2016, +0.56 on
+    2017-2020 (2017 alone is the outlier), +0.20 on 2021-2025, which is what K2 carries (0.19). (2) **The retractable-roof stop (N144) rested on a miss (MAE) bar** on the first formula; kdst_v2 then
+    measured by pairs but took N144 as given, so the roof was never scored the way K2 was. (3) **The input screen stopped in 2017,** so nothing that began to matter later could show. (4) **P11-P13's
+    pulls had no record of an alternative.** (5) **dst_lab's QB inputs read a passer with little history as average,** so inexperience itself was never an input.
+  - **Tested, none passes** (rows and measure are kdst_v2's): season weights for K2 on 2018-2025 (half-life 6 the best, +0.21 pairs [-0.04, +0.44], 7 of 8 seasons, squared error no better);
+    the cold week (10, 11, 12, 14 against 13 on 2004-2017: all within 0.05); cold by the stadium's own temperature (-0.01); kicker pull 4 / 16 (-0.01 each, but see the caution); D/ST pulls 8 / 32 and
+    4 / 16 (within 0.02); a green or stand-in quarterback across from the D/ST (+0.26 on 2006-2017, then +0.06 on 2018-2025, 4 of 8; a stand-in is worth about a point in level, not in order).
+  - **The screen on 2018-2025 (report only)** found two things at |t| 3.5+: kickers under a retractable roof (t +5.0; +2.0 on 2002-2017) and D/ST against an offense that gives up QB hits (+3.5; +2.7).
+  - **The open call, the owner's: retractable roofs for kickers.** K2 runs low there in every window: +0.29 points a game on 2004-2017, +0.59 on 2018-2025, +0.78 in 2026 Weeks 3-15; +0.45 over all
+    1,290 team-weeks (standard error 0.13), the visiting kicker (+0.43) as much as the home one (+0.46), so it is the roof and not the five home teams' kickers. Counting such a stadium as indoors
+    (test H, filed as an amendment after the screen, so **chosen after looking**) **did not pass its filed rule**: no gain in order on 2004-2017 (-0.01 pairs, 7 of 14 seasons; squared error -0.010),
+    though it held on 2026, the one window the screen had not seen (+0.73 pairs [+0.05, +1.54], squared error -0.042), and on 2018-2025 where it was found (+0.31, 7 of 8, squared error better in 8 of 8).
+    Default: no change. If the owner wants it, the form is H1 (weights by the fit through 2025: implied 0.0693, spread 0.0721, indoor 0.4814, own pace 0.1897, cold -0.2583, constant -0.1653), about
+    +0.4 for a kicker in Arizona, Atlanta, Dallas, Houston or Indianapolis against the rest; page, kdst_log.py and the redraft copies together, with Gemini's pass. NUMBERS R68.
+  - **Calibration (report only):** a projected kicker point is 0.94 of a point on 2018-2025 (fine). The live D/ST formula's is 0.87 [0.77, 0.97] (0.76 on 2004-2017, 0.88 in 2026): its numbers are
+    spread about an eighth too wide. The order of D/STs doesn't feel it; D/ST against other positions (lineup totals, the redraft site's value over replacement) does, a little. R70.
+  - **Cautions:** the kicker-pull test ran only on 2004-2017, when pace carried no weight, so it shows nothing about the pull now (with R67 in January); closing lines throughout; 2026 is 13 weeks.
+  - **Not testable yet:** the books' kicking-points and field-goals-made props (data/propslog, logged from Week 15) are the one input nobody has scored; a season of them is needed. R71.
+  - **January:** R67 as filed, with the pull beside it; R68 on 2026 Weeks 16-18 and 2027; R69 (QB hits allowed, needs a new column); R70; R71.
 - **While a league loads (Dec 22, owner: yes to fixing the League tab, which said "No league synced yet" while his league was loading; branch `league-loading`).** All in `syncLiveSleeperAndFC` and
   what it calls. Four faults, all live until this:
   - **The League tab's text.** It had one line for "none saved" and one for "Sleeper is down", drawn only if the tab was open when the load failed. Now `lgNoTeams`: loading (which league), didn't load and
