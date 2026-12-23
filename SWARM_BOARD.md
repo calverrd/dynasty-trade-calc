@@ -970,4 +970,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - index.html: `muLineupCheck` (words only; no projection, total, order or win chance changes), the Matchups rule, one What changed line. tests/site/check_matchups.mjs 161 (was 129), and it now waits until nothing
   is still loading: under load it could read the card before the projections were in. NOTES (audit rows: League tab, How it works), tests/site/README.md.
 - Old page against new, the owner's six leagues that morning: 82 lineup checks, 22 the same, 60 that differ only by the new words. 14 deliberate breaks of the new code, all caught.
+- Every script in tests/site passes, check_moments 5,024 of 5,024. Main 484d497 is merged in.
 - Needs Gemini's confirmation: League tab, How it works.
