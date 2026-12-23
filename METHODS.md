@@ -76,7 +76,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
     55.4% and 59.9% vs 59.4%, 5 of 6 each, ranges still reaching 0 (ours has closing lines, their lists are from Friday). 2026 Weeks 3–15 against Sleeper: D/ST 61.7% vs 60.8%
     (+0.9 [−1.8, +2.9]), kickers 53.2% vs 54.6% (−1.3 [−4.5, +1.7]): behind so far.
   - **Scoring:** each past game is scored as Sleeper scores it (Dec 22: blocked kicks are misses; points allowed leaves out safeties and fumbled-kick TDs): points allowed the same in
-    all 3,166 D/ST games since 2021, kicker points in 99.8%.
+    all 3,166 D/ST games since 2021, kicker points in 99.8%. Fourth-down stops count in leagues that pay for them: the same count in 3,156 of the 3,166.
   - **Weak spots:** about 3% of a week's differences between kickers and 8% between defenses is predictable by anything tried. Tested and no help: Sleeper or the experts in the mix,
     the spread for D/ST, ratings by stat (sacks, interceptions, points allowed) in place of total points, opponent-adjusted ratings, pace, drives, red zone, fourth-down habits,
     the kicker's accuracy.
