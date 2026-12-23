@@ -33,7 +33,7 @@ jobs:
       # (Dec 22) the learned mix against the scored model, its fallbacks, retractable roofs, the scorecard's mix block; the stats file's "rf" block;
       # kicker and D/ST scoring rules and the kicker formula
       - name: Mix, roofs and role inputs
-        run: python -m unittest discover -s tests/proj -p "test_mix.py" && python -m unittest discover -s tests/proj -p "test_role_priors.py" && python -m unittest discover -s tests/proj -p "test_kdst.py" && python -m unittest discover -s tests/proj -p "test_dec22_fixes.py"
+        run: python -m unittest discover -s tests/proj -p "test_mix.py" && python -m unittest discover -s tests/proj -p "test_role_priors.py" && python -m unittest discover -s tests/proj -p "test_two_way.py" && python -m unittest discover -s tests/proj -p "test_kdst.py" && python -m unittest discover -s tests/proj -p "test_dec22_fixes.py"
 
       # (Dec 22) the Cheat Sheet's rest-of-season numbers: a made-up league year through the real builder, the middle of a week, a bad build, and the page's fixture
       - name: Rest-of-season numbers
