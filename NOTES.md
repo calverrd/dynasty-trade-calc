@@ -1261,7 +1261,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
       line formula in the table, so the table and the Sched # now read each game's edge from one function (`seEdgeOf`). No rating changed: same games, same numbers, fewer weeks averaged.
     - `movePids` followed a player whose Sleeper ID was gone from the new list to a namesake with another ID, and took the first of two men with one name and position. Now he leaves the trade and is named. No two
       valued players share a name today, so nobody was moved wrongly.
-    - The rest of that audit (the trade card in Week 16, close one-for-one swaps, its labs) is January's, and that chat's to file. The player card's two commits it confirmed aren't on GitHub yet.
+    - The rest of that audit (the trade card in Week 16, close one-for-one swaps, its labs) is January's, and that chat's to file.
+  - **Gemini's confirmation (Dec 23, 4 p.m.; `after_audit_2.zip`, its four code files in full).** The fixes, both finds from the other reviews and the 62 small changes check out. One thing left in
+    `loadPlayoffData`: another league and straight back, so two loads of this league were on their way at once, and the older one failing first threw the newer one's good weeks away ("Sleeper didn't send all
+    of this season's matchups" until Try again or a minute later). Of the eight orders the two can end in, that one and one more were wrong. Good weeks count now whichever load brings them, and a failure only
+    when it's the newest load's and nothing good is in (`PO_RUN`; the plain counter it suggested fixes its order, leaves the other wrong and breaks a third). Its two nits, left: `ensureYoungCache` goes by the season of
+    rookie-y2.json, which loads once a visit; and with two finished rounds both missing the title odds name only the later one.
   - **Found and left for January** (only from May to the first Tuesday of the season): the page keeps one season's NFL schedule at a time, and by then the stats and the league are on different seasons, so in
     Week 1 a card's "playing now" and Scout's week depend on which tab was open last.
 - **Cheat Sheet on Waivers (Dec 22, owner: "On the redraft website, we have a cheat sheet section. Can we directly copy that into the dynasty website as well? It could be

@@ -10025,7 +10025,7 @@
     });
     document.getElementById('scoutStash')?.addEventListener('change', e => { if (e.target.id === 'dcTeam') { DC.team = e.target.value; renderDepthCharts(); } });
     // ---- Playoff odds (simulates the rest of the regular season) ----
-    let PLAYOFF = { key: '', data: null, loading: '' };   // loading: the league whose weeks are on their way; after a load with weeks missing: lid + failed (when)
+    let PLAYOFF = { key: '', data: null, loading: '' }, PO_RUN = 0;   // loading: the league whose weeks are on their way; after a load with weeks missing: lid + failed (when). PO_RUN: the newest load
     const playoffFailed = () => !!PLAYOFF.failed && PLAYOFF.lid === activeLeague.id, PO_AGAIN = '<button type="button" data-poretry="1" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#d6dbe3] dark:border-[#2e3540] hover:bg-[#eef0f4] dark:hover:bg-[#232933] cursor-pointer">Try again</button>';
     // This league's matchups, or null (and a reload starts) when what's loaded belongs to another league. Before Nov 30
     // a league switch kept the first league's weeks, so playoff odds ran on the wrong league's scores until a reload.
@@ -10039,16 +10039,17 @@
       const key = `${lg.id}|${owners.length}|${Object.values(T).map(t => t.r).join(',')}`;
       if (!lg.id || PLAYOFF.loading === lg.id || PLAYOFF.key === key) return;
       PLAYOFF.loading = lg.id;
-      const k0 = lineupScale().k;
+      const k0 = lineupScale().k, run = ++PO_RUN;
       try {
         const regEnd = (Number(lg.playoffWeekStart) || 15) - 1;
         const reqs = []; let bad = 0;
         for (let w = 1; w <= regEnd; w++) reqs.push(fetch(`https://api.sleeper.app/v1/league/${lg.id}/matchups/${w}`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(r.status))).catch(() => { bad++; return []; }));
         const weeks = await Promise.all(reqs);
         const state = await fetch('https://api.sleeper.app/v1/state/nfl').then(r => (r.ok ? r.json() : null)).catch(() => null);
-        // (Dec 23, Gemini) another league was picked meanwhile: its own load has the page. It used to wait for this one's
-        if (PLAYOFF.loading !== lg.id) return;
-        if (lg.id !== activeLeague.id) { PLAYOFF.loading = ''; return; }
+        // (Dec 23, Gemini) another league picked meanwhile has its own load; it used to wait for this one's. Back on this league, two of its loads can be on their way at once: good weeks
+        // count whichever brings them, a failure only when it's the newest load's and nothing good is in (the older one's failure had thrown the newer one's weeks away)
+        const old = run !== PO_RUN, have = !!PLAYOFF.data && PLAYOFF.key.startsWith(`${lg.id}|`);
+        if (lg.id !== activeLeague.id || (have && (old || bad)) || (bad && old)) { if (!old) PLAYOFF.loading = ''; return; }
         // (Dec 21) no answer on the NFL week: the last week with points stands in (the card fell back to Week 1, "Upcoming")
         const lastPts = weeks.reduce((g, wk, i) => ((wk || []).some(m => Number(m.points) > 0) ? i + 1 : g), 0);
         // (Dec 23) a week Sleeper didn't send isn't a week nobody played: the odds read "14 regular-season weeks left" in December
@@ -10057,7 +10058,7 @@
         try { renderMatchups(); } catch (e) { console.error(e); }
         try { renderCalc(); if (lineupScale().k !== k0) renderTradeIdeas(); fillIdeaOdds(); } catch (e) { console.error(e); }   // the Finder's calls use the same lineup scale as the card's
       } catch (e) {
-        if (PLAYOFF.loading === lg.id) PLAYOFF.loading = '';
+        if (run === PO_RUN) PLAYOFF.loading = '';
       }
     }
     // Common random numbers: every run (baseline and each "what if" trade) replays the same 2,000 seeded seasons,
