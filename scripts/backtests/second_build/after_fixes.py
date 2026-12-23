@@ -1,6 +1,6 @@
 """The second build against the page with the four fixes in it (branch fixes-second-build): the same checks as before, with my own version of the new tag rule in place of "Out = 0".
 The rule, from its description (NUMBERS N192), not from the page's code: a tag (Out, Doubtful, IR, PUP, Sus) is left over from last week when Sleeper's return date is on or before the game and Sleeper still projects
-points for him. Out and Doubtful count again from the day his team's final injury report is due: two calendar days before the game, one for a game on a Wednesday or Thursday.
+points for him. Out and Doubtful count again from the day his team's final injury report is due: two calendar days before the game, one for a game on a Wednesday, Thursday or Friday.
 usage: SB_PRIV=<a copy of the captures, read off the fixed page> python3 after_fixes.py proj | lineups | kdst | win        (the frozen Sleeper answers and AS_OF, the day the page was read, decide which tags are old)"""
 import datetime, json, os, re, runpy, sys
 import common
@@ -10,7 +10,7 @@ AS_OF = datetime.date.fromisoformat(os.environ.get("AS_OF", "2026-12-22")); seen
 def old_tag(x):
     p = x.get("player") or {}; tag, back, day = p.get("injury_status"), (p.get("metadata") or {}).get("injury_return_date"), x.get("date")
     if tag not in common.OUTS or not back or not day or not float((x.get("stats") or {}).get("pts_ppr") or 0) > 0: return False
-    game = datetime.date.fromisoformat(day); final = game - datetime.timedelta(days=1 if game.strftime("%a") in ("Wed", "Thu") else 2)
+    game = datetime.date.fromisoformat(day); final = game - datetime.timedelta(days=1 if game.strftime("%a") in ("Wed", "Thu", "Fri") else 2)
     return datetime.date.fromisoformat(back) <= game and (tag not in ("Out", "Doubtful") or AS_OF < final)
 
 
