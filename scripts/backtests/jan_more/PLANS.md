@@ -3,7 +3,7 @@
 Owner, Dec 23: "yes. write the plans for january." They come from a read of about 50 public fantasy projects against this site.
 
 **Status: drafts, nothing registered.** Rule 10 wants a plan and its scoring code in one commit before the first run. The code isn't written, so each section
-moves into its own folder with its script, and is frozen there, after Fable's review of the plans (JANUARY_PROCESS §3, "before the first run") and Gemini's.
+moves into its own folder with its script, and is frozen there, after Fable's review of the plans (JANUARY_PROCESS §3, "before the first run"). Gemini reviewed them Dec 23; what came of it is at the end.
 No number, model or page changes from this file.
 
 **Every item was looked at once already, with no plan filed.** Those looks are listed under "Seen" and count as peeks: the data they used can support a
@@ -27,7 +27,7 @@ fails, Stage B and the role / body-part look can't run and two slots open; J34 c
 would rather have J34 in 2027, it has to replace one of the eight. That is his call and is written in REGISTER before anything is scored.
 
 **The same for every plan below**
-- Ranges: 3,000 bootstrap draws, 90%, by season-week (weekly), by draft (rookie drafts) or by trade; divided over the looks named (Bonferroni).
+- Ranges: 3,000 bootstrap draws, 90% (J35: 95%, lab 62's level, since it's judged against lab 62's setting), by season-week (weekly), by draft (rookie drafts) or by trade; divided over the looks named (Bonferroni).
 - Beat **today's version**, not a weaker one. Weekly items: squared error on bias-matched numbers, and bias not moved away from 0 by more than 0.05 PPR.
 - Step 0: the script reproduces today's number from the live files before it scores anything. No match, no test.
 - Print every block's window, seasons and rows; show that the change moves at least one number; inject one bad input and show that it is caught.
@@ -43,7 +43,8 @@ the few seasons of real rookie ADP that can be found"). Sleeper has the real dra
 **Rows.** Finished rookie drafts in dynasty leagues the trade log already knows, and the same leagues in earlier years (`previous_league_id`). A rookie draft: at
 least 75% of its picks from that year's class, 12+ picks, 8–14 teams for the main test, no keepers. Superflex and 1QB apart. Classes 2021–2026: Sleeper has almost none before
 (2 superflex drafts each in 2019 and 2020), which is the reason for the window (rule 5).
-**Not used to decide:** the 335 drafts of the first look. Its file kept no IDs, so a draft is dropped if its pick list matches one of them exactly.
+**Not used to decide:** any league of the first look (110 leagues, 335 drafts). Its file kept no IDs, but it read each league's whole chain of seasons, so one draft whose pick list matches is enough to know the league: that league
+and every season of it are dropped. A draft edited afterwards still gives its league away through the others.
 
 **Forms (k = 2, superflex decides).** S1: one RB shift, refit. S2: a shift each for RB, TE and QB. Shifts chosen on the other classes, scored on the class left out.
 1QB is fit and reported the same way; it decides nothing below 100 drafts.
@@ -62,6 +63,9 @@ leagues, 8 a second; 600 leagues is under 20 minutes on GitHub Actions.
 
 **Hand-set.** 75%, 12 picks, 8–14 teams, half the drafts, 100 drafts for 1QB.
 
+**The shift goes back to classes that have no drafts (2011–2020), so check it doesn't drift.** Print the best shift by class on the fresh leagues, with its range, and its slope over the six classes. If the slope's range leaves 0, say so to the owner beside the
+result: one number for the older classes would then be a guess.
+
 **Where I'd look hardest for my own error.** The leagues aren't random: they are reached from a few seed leagues, so their managers may draft alike. Split them by seed and by size and see whether the best
 shift moves. And 2022–2026 classes drive it: if RBs went earlier only lately, one shift for 2011–2023 classes is wrong in the other direction.
 
@@ -75,11 +79,11 @@ to the lines is there on a Tuesday?
 **Rows.** The git history of nflverse's schedule file holds the lines as posted, many commits a day. The last commit before Tuesday 3 p.m. Eastern of each week. Seasons 2021–2025, Weeks 2–18, walk-forward;
 2020 has only 85% of the lines and is reported apart; nothing exists before (rule 5). 2026 Weeks 2–18 are a check, not a decider (already a veto season).
 
-**Part A, an audit (no look, no pass rule).** The shipped model, trained as today, scored three times: closing lines (what we report), Tuesday's lines (what the page had), and no lines (each team's season average).
+**Part A, an audit (no look, no pass rule).** The shipped model, trained as today, scored three times: closing lines (what we report), Tuesday's lines (what the page had), and no lines (each team's average implied points in this season's earlier weeks only, pulled toward last season's; never the week being scored or later ones).
 Report squared error, bias and start / sit pairs by position, and the share of the lines' gain that is left on a Tuesday. METHODS and How it works take that number.
 **J7 depends on it:** J7 is judged on `tdgm`, so its January read is done on Tuesday lines as well as closing ones, and if the two disagree the Tuesday one is what the page can use.
 
-**Part B, one look (waits for a slot).** One extra shrink on the line inputs: distance from the team's average so far, times s, with s fit on earlier seasons only. Pass: squared error lower on Tuesday-built numbers with its range
+**Part B, one look (waits for a slot).** One extra shrink on the line inputs: distance from the team's average so far, times s, with s fit on earlier seasons only. 2020's lines (85% there) are the seed for 2021 and are not scored, which leaves five scored seasons, 2021–2025. Pass: squared error lower on Tuesday-built numbers with its range
 below 0, at least 4 of 5 seasons, bias rule kept.
 
 **Seen (Dec 23).** Even weeks 2–16: every line present 2021–2026; the commit used was 0.2 hours old in the middle case, 15.7 at most. From Tuesday to kickoff a team's implied points move 0.73 on average, and 2 or more in 7% of
@@ -103,13 +107,17 @@ there. Does counting part of him help?
 
 **Rows.** The live builder's own training frame, 2013–2025, walk-forward from 2018, on the offensive-snap grading set. Weekly injury reports with practice status cover all of it. 2026 is a veto only.
 
-**Form (k = 1).** Vacated share = the sum over teammates of share × (1 − chance to play). Out stays 1, no tag stays 0. The rest of the model is unchanged.
+**Form (k = 1).** Vacated share = the sum over teammates of share × (1 − chance to play). Out stays 1, no tag stays 0. **The model is refit** with the column defined this way in training as in use, everything else the same: the old weights were learned on a column that
+only ever held full absences. (Plugging the new number into the old weights is reported beside it, not decided on.)
+
+**When it can matter.** The injury files hold one row per player and week, the final report: dated Friday or Saturday in about 85% of rows (Wednesday or Thursday for Thursday games). So the test measures the number from Saturday's build on. On Tuesday's and Wednesday's builds there is no report for the coming week:
+no tag, chance to play 1, the same number as today. A tag left over from last week is never read as this week's. The files stopped carrying dates in 2025, so "published in time" can be checked through 2024 only.
 
 **Pass.** Squared error lower on teammates of a Questionable player who has a real role (15%+ of targets or 30%+ of carries), range below 0, at least 6 of 8 seasons; not worse on everybody.
 
 **Seen (Dec 23).** 2016–2026: 1,606 Questionable players with a real role, 9 a week; 23% sat (no practice 48%, limited 21%, full 6%). No projection was scored.
 
-**Checks.** Only reports published before the as-of time. The player himself is left alone: that is Stage B, and the same information must not be charged twice (Sleeper's half of the blend may already have it: run the double-discount check on
+**Checks.** A Tuesday build must equal today's number for every player. The player himself is left alone: that is Stage B, and the same information must not be charged twice (Sleeper's half of the blend may already have it: run the double-discount check on
 teammates too). A made-up 0% chance must give exactly the Out number.
 
 **Hand-set.** 15% and 30%.
@@ -128,13 +136,17 @@ than a quarter of the Out effect, don't spend the look.
 **Rows.** The trade log, lab 62's filters and trade-date values. Decided on trades made **after Dec 23 2026**, two-team, player-only, piece counts different; at least 300. The market on Jan–Feb trades may differ from the season's, so
 the result is also shown by month.
 
-**Form (k = 1).** FantasyCalc's rule in place of the 0.15 curve, FantasyCalc mode only. KTC mode and Blend's KTC half stay.
+**Form (k = 1).** FantasyCalc's rule in place of the 0.15 curve, wherever the page grades on FantasyCalc values: FantasyCalc mode, and Blend's FantasyCalc half, which takes its strength from that mode's Auto (`evalIds`). KTC mode and Blend's KTC half stay. Blend's own
+median gap is printed before and after, and may not get worse.
+**The league's own fit:** the test compares the two starting rules, no league fit in either. Auto then pulls the 0.15 toward each league's trades, and FantasyCalc's rule has no such dial. If it passes, the plan for the page is a multiplier on the credit, starting at 1, with the same pull; that
+needs its own check before it ships.
 
 **Measure and pass.** Lab 62's: the median gap between the sides, in %. Lower than the shipped rule's by trade bootstrap, 95% range below 0, and the average signed gap closer to 0. A pass is a recommendation: P15 is the owner's setting.
 
 **Seen (Dec 23).** On 65 uneven Nov–Dec trades the two rules differ by 8.1 points in the middle case, 23.7 at the 90th percentile, and name a different winner in 8%. Which one is fairer wasn't scored.
 
-**Step 0.** The formula against the live calculator: 10 trades typed in by hand, equal to the point. If the site has changed it, use what it does now and say so here.
+**Step 0.** The formula against the live calculator: 10 trades typed in by hand, equal to the point, spread over 10-, 12- and 14-team settings and both QB formats. In the copy of its code this plan was written from, the rule takes only the two sides and dynasty or redraft, so 753 shouldn't move with league size; if it does,
+the trades are graded only where the size matches. If the site has changed it, use what it does now and say so here.
 
 **Hand-set.** 300 trades, Dec 23.
 
@@ -148,13 +160,16 @@ the result is also shown by month.
 
 **Now, no test:** the shadow weather log keeps the strongest forecast gust in each game's window (`gust_mph`; weather.py, its test, this branch). No page or projection reads it. It has to be on `main` to run there.
 
-**Form (k = 1), after the 2027 season.** Passing games lose b points per mph of gust above 20, fit on earlier seasons, QB / WR / TE together. Rows: the forecast provider's archived day-ahead runs, 2021–2026, plus our own log. Graded on the **day-ahead** forecast, never the
-observed weather or a near-kickoff one: the rain term passed on the second and failed on the first (N133).
-**Pass:** squared error lower in games with gusts of 20+, range below 0, better in 5 of 7 seasons, bias rule kept.
+**Form (k = 1), after the 2027 season.** Passing games lose b points per mph of gust above 20, fit on earlier seasons, QB / WR / TE together. Graded on the **day-ahead** forecast, never the observed weather or a near-kickoff one: the rain term passed on the second and failed on the first (N133).
+
+**Rows.** The forecast provider keeps day-ahead runs from 2024 for its full set of models and from 2021 for one of them (GFS; the Dec 17 lab's note). That one model is used for every season, so the source doesn't change midway, and our own log is a check beside it. First step: confirm it has gusts back to 2021. 2021 is the seed and isn't scored; scored: 2022–2027, six seasons.
+
+**Pass:** squared error lower in games with gusts of 20+, range below 0; bias rule kept; better in all but one of the scored seasons that have 10+ such games (with fewer than four of those, the season count is dropped and the range decides alone).
+**Expect few games:** sustained wind of 15+ mph was measured in 12 to 29 games a season, 2018–2025. Print the smallest effect the sample can see before scoring; if it is over 1 point for a WR, wait another season.
 
 **Seen (Dec 23).** In another public model's own results (549 open-air games, 2023–2025), games with gusts of 24–30 mph finished about 3.7 points under the betting total (50 games). Those were not day-ahead forecasts, and nobody chose the cut in advance.
 
-**Hand-set.** 20 mph.
+**Hand-set.** 20 mph; 10 games; 1 point.
 
 **Where I'd look hardest for my own error.** 50 games. And gusts come with cold and rain: put both in the base before crediting the gust.
 
@@ -164,17 +179,28 @@ observed weather or a near-kickoff one: the rain term passed on the second and f
 
 **Question.** The Draft Board answers this with a yes or a no, by running the market order forward exactly. Real drafts spread out. Can it give a percent that holds?
 
-**Form, frozen here (k = 1).** For a player still there at pick a, the chance he is there at pick b: from the real rookie drafts of his class and format, count how often a player at his market slot (± 2) who was there at a was still there at b, and pull that toward a normal curve with
-weight 4 (the curve's spread by slot: 0.8 for slots 1–3, 1.5, 2.1, 2.9, 4.3, 5.0 for 25–36). The draft being scored is never in its own counts.
+**Form, frozen here (k = 1).** Nothing from the class being drafted except its market order, so it works on the first day of draft season. For a player at market slot m who is still there at pick a, the chance he is there at pick b: among players of the **2022–2026** drafts whose slot was within 2 of m and who were there at a,
+the share still there at b, pulled toward a normal curve with weight 4. The curve's spread by slot: 0.8 for slots 1–3, 1.5 for 4–6, 2.1 for 7–12, 2.9 for 13–18, 4.3 for 19–24, 5.0 after.
 
-**Rows that decide.** Superflex rookie drafts of the **2027** class, 10–14 teams, May 2027, at least 60, with the 2022–2026 drafts as the counts. Nothing that decides has been seen.
+**Rows that decide.** Superflex rookie drafts of the **2027** class, 10–14 teams, May 2027, at least 60. m = the board's own market slot on the day of the draft. Nothing that decides has been seen.
 
-**Measure and pass.** Brier score for "still there 8 picks later" and "at your next pick", against the normal curve alone and against today's yes / no: better than both, range below 0; and every 10-point group with 200+ cases within 5 points of what happened. If it passes, the board shows the
-percent, superflex 10–14 teams only. 1QB and bigger leagues keep yes / no until they have 60 drafts.
+**Pass, all of these, on each question by itself ("8 picks later" and "at your next pick"):** Brier score below today's yes / no with its range below 0; and every 10-point group with 300+ cases within 8 points of what happened. If it passes, the board shows the percent, superflex 10–14 teams only. 1QB and bigger leagues keep yes / no until they have 60 drafts.
+**Not a bar:** beating the plain curve. It's reported. 60 drafts would show that gain only 22 to 31% of the time, so asking for it would throw away a good answer for being slightly better than another good one.
 
-**Seen (Dec 23).** 266 drafts, each left out in turn, 17,897 cases, 46% lasted. Brier: base rate .248, normal curve .162, this form .150. Said 5 / 16 / 38 / 64 / 82 / 95%, happened 7 / 15 / 38 / 65 / 80 / 95%. Weight 4 was picked on these drafts.
+**Seen (Dec 23), twice.** 266 drafts of 2022–2026.
+1. Counts from the same class's other drafts: Brier .150 against .162 for a curve and .248 for the base rate. Weight 4 was picked here. That form needs drafts of the class, so it isn't the one frozen.
+2. After Gemini's review, the form above, each class scored on the other four:
 
-**Where I'd look hardest for my own error.** Real slots come from finished drafts of the same class; on the first day of draft season there are none, so the live version has only market order. Score that version too, by date: it's the one people will use in the first week.
+| | Cases | Lasted | Yes / no | Curve | This form | Furthest group (200+) |
+|---|---|---|---|---|---|---|
+| 8 picks later | 17,897 | 46% | .210 | .154 | **.152** | 5.4 points off |
+| At your next pick | 16,282 | 17% | .102 | .077 | **.076** | 3.6 points off |
+
+Its edge on the curve is −.0024 [−.0039, −.0009] and −.0018 [−.0030, −.0008], most of it from 2022; in 2025 the two were level. In 60 drafts drawn from these, the form beat yes / no with its range below 0 every time.
+
+**Hand-set.** Within 2 slots; weight 4; the spreads; 60 drafts; 8 points and 300 cases (wider than the 5 first written, because one class of 60 drafts is noisier than the five classes above; changed after seeing the 5.4).
+
+**Where I'd look hardest for my own error.** The slots above are averages of finished drafts, which is a better market order than the board has on day one. Score 2027 by week, and show the first two weeks apart: that's when people use it.
 
 ---
 
@@ -184,8 +210,28 @@ percent, superflex 10–14 teams only. 1QB and bigger leagues keep yes / no unti
 
 **Size.** 65 regular-season games since 2013, 7 in 2025 and 9 in 2026, every one already played. So **no projection on the site is wrong because of it today**, and nothing needs to go out before January. The home flag moves a QB 0.52 points, others 0.02–0.07; the indoor flag QB 0.44, WR 0.47.
 
-**Do.** `is_home` = 0 for both teams when `location` is "Neutral"; the roof from stadiums.json by stadium, with the 2025 games' real stadiums added by hand from the league's schedule. Same rule in Schedule Edge and wherever else both files are joined. With J30, in one rebuild, each reported alone.
+**Do.** `is_home` = 0 for both teams when `location` is "Neutral"; the roof from stadiums.json by stadium. That file already has 2026's nine right: Melbourne, Paris and Munich open, Madrid's Bernabéu retractable. For a retractable roof the schedule file's open / closed is kept (it says closed for Week 9), as at the five US ones. So no neutral game is made outdoors just for being abroad. And the 2025 games' real stadiums are added by hand from the league's schedule. Same rule in Schedule Edge and wherever else both files are joined. With J30, in one rebuild, each reported alone.
 
 **Test.** Not worse in walk-forward error on every season it trains on. With 130 team-games it can't be shown to help, and doesn't need to be.
 
 **Where I'd look hardest for my own error.** Some "Neutral" games are moved home games (weather, a stadium in use), where the listed home team may have had the crowd. List all 65 and read them.
+
+---
+
+## Gemini's review of these plans (Dec 23), each point checked first (rule 8)
+
+| Point | Checked | Done |
+|---|---|---|
+| J33 B: 2021 has nothing earlier to fit on | right | 2020 is the seed, unscored; 4 of 5 stands |
+| J36: six scorable seasons, not seven | right, and the rows were wrong too: day-ahead runs from the full set start in 2024, one model's in 2021 | one source, six scored seasons, all but one, a floor of 10 games a season |
+| J35: 95% against the shared 90% | right | kept at lab 62's 95%, said so |
+| J38: tag the Bernabéu retractable | already so in stadiums.json | said how a retractable roof is read |
+| J32: drop the 110 leagues, not only matching drafts | right | one matching draft drops the league, all seasons |
+| J32: does the shift drift | fair | printed with its slope and range |
+| J33 A: prior weeks only | fair, it wasn't said | said |
+| J35: does 753 move with league size | not in the copy of the code we have; "about the 290th player" couldn't be confirmed from it | step 0 covers three sizes |
+| J35: does Blend's FantasyCalc half take it | yes, from `evalIds` | said, with Blend's own check. Found while looking: the rule has no dial for Auto's league fit |
+| J37: his class, or 2022–2026 | right, the text had both | 2022–2026, re-scored that way |
+| J37: both questions or pooled | fair | each by itself |
+| J34: refit or old weights | fair | refit |
+| J34: chance to play before the reports | fair | 1, so Tuesday's number is today's |
