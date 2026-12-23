@@ -12,6 +12,7 @@
 //   8. (Dec 22) a tag left over from last week: set aside only while Sleeper's own return date is on or before the game, it still projects him and, for Out and Doubtful,
 //      the final injury report isn't due (every kickoff day of the week, minute by minute around midnight, and across the clock change); then Proj, the kicker number, the range, the table
 //      and the comparison treat him as playing and say "was Out"; without a return date, with a later one or unprojected he stays at 0.
+//   9. (Dec 23, Gemini) every tag that rules a player out does so for a receiver and a kicker alike: 0, no range, a dash under Ours, and the comparison says why.
 // Failure injection: the old formula on the same players must fail 1 and 3.
 // Usage: node tests/site/check_mix.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8793).
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -185,6 +186,18 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   await page.clock.setFixedTime(new Date('2026-12-26T18:00:00Z')); await load(); const sat = await all();
   ok('Saturday, after the final report: the same Out tag counts and he projects 0; the player due off IR still projects', sat[0][0] === 0 && sat[0][1] === 'Out' && sat[0][2] === '' && sat[1][0] === 15.8 && sat[1][2] === 'IR' && sat[3][0] === 15.8, JSON.stringify(sat));
   ok('old tags: no page error', !errs.length, errs.join(' | ')); await page.close();
+}
+{   // 9. (Dec 23, Gemini) one list of tags, for every position and every line about them: a Doubtful kicker kept his full number, and a Doubtful receiver's 0 stood beside our healthy one
+  const { page, errs } = await open(1280), OUT = ['Out', 'Doubtful', 'IR', 'PUP', 'Sus', 'NFI'], ALL = [...OUT, 'Questionable', ''], TM = ['KC', 'DEN', 'BUF', 'MIA', 'BAL', 'CIN', 'DAL', 'SEA'], nm = t => `Tag${t || 'None'}`;
+  const row = (t, i, pos, stats) => ({ stats, player: { position: pos, injury_status: t, first_name: 'Test', last_name: nm(t) }, team: TM[i], opponent: 'NYG' }), W = Object.fromEntries(ALL.map((t, i) => [9301 + i, row(t, i, 'WR', { ...WR, pts_ppr: 17 })])), K = Object.fromEntries(ALL.map((t, i) => [9401 + i, row(t, i, 'K', { fgm: 2, fgm_30_39: 2, xpm: 2, pts_std: 8 })])), ids = Object.keys(W);
+  await set(page, doc({ p: Object.fromEntries(ids.map(i => [i, [12]])), m: Object.fromEntries(ids.map(i => [i, -1.2])), r: Object.fromEntries(ids.map(i => [i, [8, 14, 22, 15.8]])), r_info: { method: { WR: 'flat' } } }), W); await page.evaluate(k => { window.__k = k; window.__ev('PROJ.slK = window.__k; PROJ.wk = 16; renderProj(); 1'); }, K);
+  const v = await ev(page, `JSON.stringify(${JSON.stringify(ALL)}.map((t, i) => { const w = projOf(9301 + i, STATS_STD_SC), k = projKRows(K_STD_SC, () => {}).find(r => r.sid === String(9401 + i)), g = projRangeQ({ ...w, sid: String(9301 + i), nm: 'He' }, STATS_STD_SC, null, false); return { t, w: w.v, k: k ? k.v : 0, msg: g.msg || '', q: !!g.q }; }))`).then(JSON.parse), off = v.filter(x => OUT.includes(x.t)), on = v.filter(x => !OUT.includes(x.t));
+  ok('every tag that rules a player out: 0 for a receiver and for a kicker', off.every(x => x.w === 0 && x.k === 0), JSON.stringify(off)); ok('Questionable and no tag: both keep their numbers', on.length === 2 && on.every(x => x.w > 10 && x.k > 3), JSON.stringify(on));
+  ok('no range for a 0, and why', off.every(x => !x.q && (x.t === 'Doubtful' ? /^He is Doubtful and projects 0, so there's no range/ : /^He is ruled out \(/).test(x.msg)) && on.every(x => x.q), JSON.stringify(v.map(x => [x.t, x.msg])));
+  const rows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#projPane tbody tr')].map(tr => { const h = [...tr.closest('table').querySelectorAll('thead th')].findIndex(x => /ours/i.test(x.textContent)), c = [...tr.children]; return [((tr.innerText.match(/Test Tag(\w+)/) || [])[1]), (c[h] || {}).textContent]; })));
+  ok('the Ours column has a dash beside a 0, our number beside the others', OUT.every(t => rows[t] === undefined || rows[t].trim() === '—') && Object.keys(rows).filter(t => OUT.includes(t)).length > 0 && ['Questionable', 'None'].every(t => /12\.0/.test(rows[t] || '')), JSON.stringify(rows));
+  const cmp = async t => { await ev(page, `(() => { PROJ.cmp = ['${9301 + ALL.indexOf(t)}', '${9301 + ALL.indexOf('')}']; return 1; })()`); return (await ev(page, 'projCmpHtml()')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '); }, said = []; for (const t of ALL) said.push([t, /listed Out or Doubtful, on IR, PUP or suspended projects 0/.test(await cmp(t))]);
+  ok('the comparison says why he projects 0', said.every(([t, x]) => x === OUT.includes(t)), JSON.stringify(said)); ok('tags: no page error', !errs.length, errs.join(' | ')); await page.close();
 }
 await browser.close(); srv.close();
 console.log(`## Projections: the learned mix\n\n${passes.map(p => `- ${p}`).join('\n')}\n${fails.length ? `\n**${fails.length} failed**\n\n${fails.map(f => `- ${f}`).join('\n')}` : `\nAll ${passes.length} checks passed.`}`);

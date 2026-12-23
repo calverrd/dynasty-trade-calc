@@ -10,16 +10,21 @@
      loaded, or a choice it reads back from storage did nothing. The choices are then kept in memory, for this visit and
      for the pages shown inside this one. When it's only full, each one is still written if it fits, and what's removed
      leaves the browser too, or it would stay full for good. */
-  var came = '';
-  try { if (/^dtc:/.test(window.name)) { came = window.name.slice(4); window.name = ''; } } catch (e) { /* no name */ }
-  try { localStorage.setItem('dtc_try', '1'); localStorage.removeItem('dtc_try'); } catch (e) {
+  var came = null;
+  try { if (/^dtc:/.test(window.name)) { var note = window.name.slice(4); window.name = ''; came = JSON.parse(note); } } catch (e) { /* not ours */ }
+  if (!came || typeof came !== 'object' || Array.isArray(came)) came = {};
+  try {
+    localStorage.setItem('dtc_try', '1'); localStorage.removeItem('dtc_try');
+    /* (Dec 23, Gemini) there's room again, so what came along is written. It was dropped here: the trade was gone */
+    Object.keys(came).forEach(function (k) { (k === 'dtc_again' ? sessionStorage : localStorage).setItem(k, came[k]); });
+  } catch (e) {
     var kept = null, real = null;
     try { real = window.localStorage; } catch (x) { /* off */ }
     try { kept = window.parent !== window && window.parent.dtcKept; } catch (x) { /* inside another site */ }
     if (!kept) {
       kept = {};
       try { Object.keys(real).forEach(function (k) { kept[k] = real.getItem(k); }); } catch (x) { /* off */ }
-      try { Object.assign(kept, JSON.parse(came || '{}')); } catch (x) { /* not ours */ }
+      Object.keys(came).forEach(function (k) { kept[k] = String(came[k]); });
     }
     window.dtcKept = kept;
     /* before the hub loads itself again (index.html, syncAll): what isn't in the browser goes along in the tab's name, the

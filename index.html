@@ -8262,7 +8262,7 @@
       // this week's game (renderMatchups records it for the current week)
       const m = MU.mine && MU.mine.lid === activeLeague.id ? MU.mine : null;
       const pc = x => (x < 0.005 ? '<1%' : x > 0.995 ? '>99%' : `${Math.round(x * 100)}%`), f1 = x => (Math.round(x * 10) / 10).toFixed(1);
-      let muLbl = 'Matchup', muVal = playoffFailed() ? 'Not available' : 'Loading…', muNote = '';
+      let muLbl = 'Matchup', muVal = playoffFailed() || (m && m.failed) ? 'Not available' : 'Loading…', muNote = '';
       if (m && !m.loading) {
         muLbl = m.over ? 'Season' : `Wk ${m.w}${m.isPo ? ' · playoffs' : ''}`;
         const res = m.opp && m.status !== 'upcoming' ? `${m.status === 'final' ? (m.a > m.b ? 'W ' : m.a < m.b ? 'L ' : 'T ') : 'Live '}${f1(m.a)}–${f1(m.b)}` : '';
@@ -8270,6 +8270,7 @@
         else if (m.over) { muVal = 'Season over'; muNote = res ? `Wk ${m.w}: ${res}` : ''; }
         else if (m.opp) { muVal = `vs ${esc(T[m.opp] ? T[m.opp].n : '')}`; muNote = [res, m.pa != null && (!res || m.live) ? `${pc(m.pa)} to win` : ''].filter(Boolean).join(' · '); }
         else if (m.idle && m.idle.endsWith(MU_NOPOST)) { muVal = m.idle.slice(0, -MU_NOPOST.length); muNote = 'Opponent not posted yet'; }
+        else if (m.idle === 'Not decided yet') muVal = m.idle;   // he may well have a game: last round's result isn't in
         else if (m.idle) { muVal = / bye$/.test(m.idle) ? 'Bye' : 'No game'; muNote = m.idle; }
         else { muVal = m.bye ? 'Bye' : 'No game'; }
       }
@@ -10022,20 +10023,20 @@
     });
     document.getElementById('scoutStash')?.addEventListener('change', e => { if (e.target.id === 'dcTeam') { DC.team = e.target.value; renderDepthCharts(); } });
     // ---- Playoff odds (simulates the rest of the regular season) ----
-    let PLAYOFF = { key: '', data: null, loading: false };   // after a load with weeks missing: lid + failed (when)
+    let PLAYOFF = { key: '', data: null, loading: '' };   // loading: the league whose weeks are on their way; after a load with weeks missing: lid + failed (when)
     const playoffFailed = () => !!PLAYOFF.failed && PLAYOFF.lid === activeLeague.id, PO_AGAIN = '<button type="button" data-poretry="1" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#d6dbe3] dark:border-[#2e3540] hover:bg-[#eef0f4] dark:hover:bg-[#232933] cursor-pointer">Try again</button>';
     // This league's matchups, or null (and a reload starts) when what's loaded belongs to another league. Before Nov 30
     // a league switch kept the first league's weeks, so playoff odds ran on the wrong league's scores until a reload.
     function playoffData() {
       if (PLAYOFF.data && String(PLAYOFF.key).startsWith(`${activeLeague.id}|`)) return PLAYOFF.data;
-      if (activeLeague.id && !PLAYOFF.loading && !(playoffFailed() && Date.now() - PLAYOFF.failed < 6e4)) loadPlayoffData();   // a minute's wait after a failure
+      if (activeLeague.id && PLAYOFF.loading !== activeLeague.id && !(playoffFailed() && Date.now() - PLAYOFF.failed < 6e4)) loadPlayoffData();   // a minute's wait after a failure
       return null;
     }
     async function loadPlayoffData() {
       const lg = activeLeague;
       const key = `${lg.id}|${owners.length}|${Object.values(T).map(t => t.r).join(',')}`;
-      if (!lg.id || PLAYOFF.loading || PLAYOFF.key === key) return;
-      PLAYOFF.loading = true;
+      if (!lg.id || PLAYOFF.loading === lg.id || PLAYOFF.key === key) return;
+      PLAYOFF.loading = lg.id;
       const k0 = lineupScale().k;
       try {
         const regEnd = (Number(lg.playoffWeekStart) || 15) - 1;
@@ -10043,15 +10044,18 @@
         for (let w = 1; w <= regEnd; w++) reqs.push(fetch(`https://api.sleeper.app/v1/league/${lg.id}/matchups/${w}`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(r.status))).catch(() => { bad++; return []; }));
         const weeks = await Promise.all(reqs);
         const state = await fetch('https://api.sleeper.app/v1/state/nfl').then(r => (r.ok ? r.json() : null)).catch(() => null);
+        // (Dec 23, Gemini) another league was picked meanwhile: its own load has the page. It used to wait for this one's
+        if (PLAYOFF.loading !== lg.id) return;
+        if (lg.id !== activeLeague.id) { PLAYOFF.loading = ''; return; }
         // (Dec 21) no answer on the NFL week: the last week with points stands in (the card fell back to Week 1, "Upcoming")
         const lastPts = weeks.reduce((g, wk, i) => ((wk || []).some(m => Number(m.points) > 0) ? i + 1 : g), 0);
         // (Dec 23) a week Sleeper didn't send isn't a week nobody played: the odds read "14 regular-season weeks left" in December
-        PLAYOFF = bad ? { key: '', data: null, loading: false, lid: lg.id, failed: Date.now() } : { key, data: { weeks, regEnd, state: state || { season: lg.season, season_type: 'regular', week: Math.max(1, lastPts), guess: true } }, loading: false, at: Date.now() };
+        PLAYOFF = bad ? { key: '', data: null, loading: '', lid: lg.id, failed: Date.now() } : { key, data: { weeks, regEnd, state: state || { season: lg.season, season_type: 'regular', week: Math.max(1, lastPts), guess: true } }, loading: '', at: Date.now() };
         renderPlayoffCard();
         try { renderMatchups(); } catch (e) { console.error(e); }
         try { renderCalc(); if (lineupScale().k !== k0) renderTradeIdeas(); fillIdeaOdds(); } catch (e) { console.error(e); }   // the Finder's calls use the same lineup scale as the card's
       } catch (e) {
-        PLAYOFF.loading = false;
+        if (PLAYOFF.loading === lg.id) PLAYOFF.loading = '';
       }
     }
     // Common random numbers: every run (baseline and each "what if" trade) replays the same 2,000 seeded seasons,
@@ -10316,25 +10320,31 @@
       fetch('./data/sleeper-names.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
         .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); csRedraw(); if (st.tab === 'stats' && STV.sub === 'usage' && UV.rook) renderUsage(); if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); });
     }
+    // (Dec 23) A bracket or a week Sleeper didn't send isn't one it hasn't posted: the cards said "hasn't posted this league's bracket yet" and "No game" for the whole visit.
+    // They say it didn't come, and it's asked for again after a minute, or at once with Try again
+    const muMiss = k => !!MU.failed[k] && !MU.loading[k];
     function muBrackets(lid) {
-      if (MU.br[lid]) return MU.br[lid].data;
+      const had = MU.br[lid];
+      if (had && (had.data || !had.failed || Date.now() - had.failed < 6e4)) return had.data;
       MU.br[lid] = { data: null };
-      // Sleeper's docs spell the second one loses_bracket; the real endpoint is losers_bracket
-      Promise.all(['winners_bracket', 'losers_bracket'].map(b => fetch(`https://api.sleeper.app/v1/league/${lid}/${b}`).then(r => (r.ok ? r.json() : [])).catch(() => [])))
-        .then(([w, l]) => { MU.br[lid].data = { w: Array.isArray(w) ? w : [], l: Array.isArray(l) ? l : [] }; if (activeLeague.id === lid) renderMatchups(); });
+      const get = b => fetch(`https://api.sleeper.app/v1/league/${lid}/${b}`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(r.status)));
+      // Sleeper's docs spell the second one loses_bracket; the real endpoint is losers_bracket. Without it only its own labels and odds are missing
+      Promise.all([get('winners_bracket'), get('losers_bracket').catch(() => [])])
+        .then(([w, l]) => { MU.br[lid].data = { w: Array.isArray(w) ? w : [], l: Array.isArray(l) ? l : [] }; }, () => { MU.br[lid].failed = Date.now(); })
+        .then(() => { if (activeLeague.id === lid) renderMatchups(); });
       return null;
     }
     const muOffOf = r => [...(r.reserve || []), ...(r.taxi || [])].map(String);   // a roster's IR and taxi slots, by Sleeper id
     function muFetchWeek(lid, w, fresh) {
       const k = `${lid}|${w}`;
-      if (MU.loading[k]) return;
+      if (MU.loading[k] || (!fresh && muMiss(k) && Date.now() - MU.failed[k] < 6e4)) return;
       MU.loading[k] = true;
-      const get = p => fetch(`https://api.sleeper.app/v1/league/${lid}/${p}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
+      const get = p => fetch(`https://api.sleeper.app/v1/league/${lid}/${p}`, { cache: 'no-store' }).then(r => (r.ok ? r.json().then(j => j || []) : r.status === 404 ? [] : null)).catch(() => null);
       // (Dec 21 League audit) a refresh that fails keeps the scores already loaded (it replaced them with an empty week)
       // (Dec 22, Gemini) a refresh also asks who is in an IR or taxi slot: with the page left open, a player just moved out of one wasn't offered until the next sync
       Promise.all([get(`matchups/${w}`), fresh ? get('rosters') : null])
-        .then(([j, ro]) => { MU.loading[k] = false; MU.tried[k] = Date.now(); const ok = Array.isArray(j); MU.failed[k] = !ok;
-          if (ok || !fresh) { (fresh ? MU.fresh : MU.cache)[k] = ok ? j : []; if (ok) MU.at[k] = new Date(); }
+        .then(([j, ro]) => { MU.loading[k] = false; MU.tried[k] = Date.now(); const ok = Array.isArray(j); MU.failed[k] = ok ? 0 : Date.now();
+          if (ok) { (fresh ? MU.fresh : MU.cache)[k] = j; MU.at[k] = new Date(); }
           if (Array.isArray(ro) && activeLeague.id === lid) ro.forEach(r => { const o = owners.find(x => T[x].rid === r.roster_id); if (o) T[o].offSids = muOffOf(r); });
           if (activeLeague.id === lid) renderMatchups(); });
     }
@@ -10434,17 +10444,17 @@
       const br = muBrackets(lid), lg = activeLeague, d = playoffData();
       if (!br || !d || !br.w.length || Number(lg.playoffType)) return br;   // two-week rounds stay as Sleeper has them
       const s = d.state || {}, sw = Number(s.week) || 0, ended = (s.season && lg.season && String(s.season) !== String(lg.season)) || s.season_type === 'off' || s.season_type === 'post';
-      const rows = {}; let wait = false;
+      const rows = {}; let wait = false, lost = 0;
       new Set([...br.w, ...br.l].filter(e => e.w == null).map(e => Number(e.r))).forEach(r => {
         const w = d.regEnd + r, k = `${lid}|${w}`, data = MU.fresh[k] || MU.cache[k];
         if (!ended && w >= sw) return;   // not over yet
-        if (!data) { muFetchWeek(lid, w, false); wait = true; return; }
+        if (!data) { muFetchWeek(lid, w, false); if (muMiss(k)) lost = w; else wait = true; return; }   // lost: that round stays open, and the title odds say so
         if (data.some(x => ptsOf(x) > 0)) { rows[r] = {}; data.forEach(x => { rows[r][x.roster_id] = x; }); }
       });
       if (wait) return null;
-      if (!Object.keys(rows).length) return br;
+      if (!Object.keys(rows).length) return lost ? { ...br, lost } : br;
       const m = playoffModel(), rankOf = m ? poRankOf(m) : null, scoreOf = (r, rid) => (rows[r] && rows[r][rid] ? ptsOf(rows[r][rid]) : null);
-      return { w: brFill(br.w, scoreOf, rankOf, false), l: brFill(br.l, scoreOf, rankOf, Number(lg.losersType) !== 1) };
+      return { w: brFill(br.w, scoreOf, rankOf, false), l: brFill(br.l, scoreOf, rankOf, Number(lg.losersType) !== 1), lost };
     }
     // a team with no game in a playoff week (all read "Bye" before Dec 21): on a bye, knocked out, still in with its game not posted, or never in it.
     // (Dec 22) Only a loss up to that round counts: a team that had a bye in Round 1 and lost in Round 2 read "Knocked out" in Round 1's week too
@@ -10706,7 +10716,7 @@
       // (Dec 8) the New look League snapshot shows my game in the current week
       if (w === (seasonOver ? lastWk : Math.min(Math.max(1, sw), lastWk))) {
         const g0 = mineG[0], b0 = g0 && g0.g[1];
-        MU.mine = !data ? { lid, w, loading: true } : { lid, w, isPo, status, over: seasonOver, notYet, bye: bye.some(x => keyByRid[x.roster_id] === ME), idle: isPo && bye.some(x => keyByRid[x.roster_id] === ME) ? muIdleOf(br, T[ME].rid, r, losersName) : '', opp: b0 ? keyByRid[b0.roster_id] : null, pa: g0 ? g0.pa : null, live: !!(g0 && g0.live), a: g0 ? ptsOf(g0.g[0]) : 0, b: b0 ? ptsOf(b0) : 0 };
+        MU.mine = !data ? { lid, w, loading: true, failed: muMiss(k) } : { lid, w, isPo, status, over: seasonOver, notYet, bye: bye.some(x => keyByRid[x.roster_id] === ME), idle: isPo && bye.some(x => keyByRid[x.roster_id] === ME) ? muIdleOf(br, T[ME].rid, r, losersName) : '', opp: b0 ? keyByRid[b0.roster_id] : null, pa: g0 ? g0.pa : null, live: !!(g0 && g0.live), a: g0 ? ptsOf(g0.g[0]) : 0, b: b0 ? ptsOf(b0) : 0 };
       }
       const gotw = status !== 'final' ? games.filter(x => x.sw >= 10).sort((a, b) => b.imp - a.imp)[0] : null;
       const tight = status === 'final' && games.length ? games.filter(x => x.g[1]).sort((a, b) => a.margin - b.margin)[0] : null;   // your game can be the closest too
@@ -10778,8 +10788,8 @@
           <button type="button" data-mu-week="${w + 1}" ${w >= lastWk ? 'disabled' : ''} class="px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] font-bold disabled:opacity-30" aria-label="Next week">›</button>
           ${canRefresh ? `<button type="button" data-mu-refresh="${w}" class="ml-1 px-2 py-1 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] font-semibold" title="Reload this week's scores from Sleeper">↻ Refresh</button>` : ''}
         </div></div>
-        ${canRefresh && (at || MU.failed[k]) ? `<div class="text-[10px] ${MUTED}">${MU.failed[k] ? 'Sleeper didn\'t answer just now. ' : ''}${at ? `Updated ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : MU.failed[k] ? 'Showing the last scores loaded.' : ''}</div>` : ''}
-        ${!data ? `<div class="text-xs ${MUTED}">Loading Week ${w} from Sleeper…</div>` : !games.length && !bye.length ? `<div class="text-xs ${MUTED}">No matchups for Week ${w} yet.</div>` : `
+        ${data && canRefresh && (at || MU.failed[k]) ? `<div class="text-[10px] ${MUTED}">${MU.failed[k] ? 'Sleeper didn\'t answer just now. ' : ''}${at ? `Updated ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : MU.failed[k] ? 'Showing the last scores loaded.' : ''}</div>` : ''}
+        ${!data ? (muMiss(k) ? `<div class="text-xs ${MUTED}">Sleeper didn't send Week ${w}'s matchups.</div>${PO_AGAIN}` : `<div class="text-xs ${MUTED}">Loading Week ${w} from Sleeper…</div>`) : !games.length && !bye.length ? `<div class="text-xs ${MUTED}">No matchups for Week ${w} yet.</div>` : `
         ${unposted ? `<div class="text-[11px] ${MUTED}">Sleeper hasn't posted this week's games yet: they're paired from its bracket and last week's scores.</div>` : ''}${pjOn ? muLineupCheck((data || []).find(x => keyByRid[x.roster_id] === ME && (!isPo || midOf(x) != null || muIdleOf(br, x.roster_id, r, losersName).endsWith(MU_NOPOST))), lg) : ''}
         ${!pjOn && status !== 'final' && PROJ.doc && PROJ.sl && Number(PROJ.wk) < w ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] text-amber-800 dark:text-amber-200">Week ${w}'s projections aren't built yet (the newest file is Week ${esc(PROJ.wk)}), so there are no projected scores or lineup check. The projections job runs Thursday, Saturday and Sunday mornings, again on Sundays after the inactive lists post, and with the Tuesday refresh.</div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${shown.map(card).join('')}</div>
@@ -10933,7 +10943,8 @@
       const lg = activeLeague, lid = lg.id, d = playoffData(), m = playoffModel();
       if (!d || !m || m.left > 0) return null;
       const br = muBracketNow(lid);   // (Dec 22) last round's results from its scores until Sleeper has them: the odds played finished games again
-      if (!br) return { wait: true };
+      const gone = (no, what) => (no ? { msg: `Sleeper didn't send ${what}.`, again: true } : { wait: true });
+      if (!br) return gone(MU.br[lid] && MU.br[lid].failed, 'this league\'s bracket');
       if (!br.w.length) return { msg: 'Sleeper hasn\'t posted this league\'s bracket yet.' };
       const s = d.state || {}, sw = Number(s.week) || 0, pws = d.regEnd + 1, R = Math.max(...br.w.map(e => Number(e.r) || 0));
       const over = (s.season && lg.season && String(s.season) !== String(lg.season)) || s.season_type === 'off' || s.season_type === 'post' || sw >= pws + R + (Number(lg.playoffType) ? R : 0);
@@ -10942,7 +10953,7 @@
       if (over) return { msg: 'Sleeper has no result for the final.' };
       if (Number(lg.playoffType)) return { msg: 'Title odds aren\'t worked out for leagues with two-week rounds.' };
       const cur = Math.max(1, Math.min(R, sw - pws + 1)), w = pws + cur - 1, k = `${lid}|${w}`, data = MU.fresh[k] || MU.cache[k];
-      if (!data) { muFetchWeek(lid, w, false); return { wait: true }; }
+      if (!data) { muFetchWeek(lid, w, false); return gone(muMiss(k), `Week ${w}'s matchups`); }
       projLoad();
       const row = {}; data.forEach(x => { row[x.roster_id] = x; });
       const ix = rid => m.ix[keyOf[rid]], later = (a, b) => (ix(a) == null || ix(b) == null ? 0.5 : muCdf((m.mu[ix(a)] - m.mu[ix(b)]) / (m.sd * Math.SQRT2)));
@@ -10962,7 +10973,7 @@
       const reseed = !!lg.playoffReseed && !m.quota && !m.bracket, o = bracketOdds(br.w, pOf, rankOf, reseed);
       if (!o) return { msg: 'Sleeper\'s bracket for this league couldn\'t be read.' };
       const tb = m.bracket && br.l.length ? bracketOdds(br.l, pOf, rankOf, false) : null;   // leagues whose rules give 1.01 to the Toilet Bowl winner
-      return { o, tb, cur, R, w, keyOf, pOf, row, est: br.w.some(e => e.est), later: rid => br.w.some(e => Number(e.r) > cur && (e.t1 === rid || e.t2 === rid)), live: posted && !done && !!(pj && gameOf), pjUsed: !!(pj && gameOf), posted, done };
+      return { o, tb, cur, R, w, keyOf, pOf, row, est: br.w.some(e => e.est), lost: br.lost, later: rid => br.w.some(e => Number(e.r) > cur && (e.t1 === rid || e.t2 === rid)), live: posted && !done && !!(pj && gameOf), pjUsed: !!(pj && gameOf), posted, done };
     }
     function renderPlayoffNow(el) {
       const x = playoffNow();
@@ -10970,7 +10981,7 @@
       const you = k => (k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''), nm = k => (k && T[k] ? `${esc(T[k].n)}${you(k)}` : 'Unknown team');
       if (x.wait) { el.innerHTML = cardHead('Playoff odds', 'Loading the bracket from Sleeper…'); return true; }
       if (x.champ) { el.innerHTML = `${cardHead('Playoffs', 'The season is over.')}<div class="text-sm"><b>Champion:</b> ${nm(x.champ)}${x.second ? ` <span class="${MUTED}">over ${nm(x.second)}</span>` : ''}</div>${x.est ? `<div class="text-[11px] ${MUTED}">By the final's score. Sleeper hasn't made it official yet.</div>` : ''}`; return true; }   // (Dec 22, Gemini) a stat correction can still change it
-      if (x.msg) { el.innerHTML = cardHead('Playoff odds', `The regular season is over. ${x.msg}`); return true; }
+      if (x.msg) { el.innerHTML = cardHead('Playoff odds', `The regular season is over. ${x.msg}`) + (x.again ? PO_AGAIN : ''); return true; }
       const pc = p => (p <= 0 ? '0%' : p < 0.005 ? '<1%' : p >= 1 ? '100%' : p > 0.995 ? '>99%' : `${Math.round(100 * p)}%`);
       const opp = {}; x.o.games[x.cur].forEach(e => { if (e.t1 != null && e.t2 != null) { opp[e.t1] = e.t2; opp[e.t2] = e.t1; } });
       const rows = Object.keys(x.o.champ).map(Number).concat(Object.keys(opp).map(Number)).filter((r, i, a) => a.indexOf(r) === i && x.keyOf[r])
@@ -10978,7 +10989,7 @@
       const wk = r => (r.op == null ? (x.later(r.rid) ? 'Bye' : `<span class="${MUTED}">Opponent not posted yet</span>`) : (p => `<b class="tabular-nums">${pc(p)}</b> <span class="${MUTED}">vs ${esc(T[x.keyOf[r.op]].n)}${x.posted && x.row[r.rid] && x.row[r.op] ? ` · ${ptsOf(x.row[r.rid]).toFixed(1)}–${ptsOf(x.row[r.op]).toFixed(1)}` : ''}</span>`)(x.pOf(x.cur, r.rid, r.op)));
       const rd = x.cur === x.R ? 'Championship week' : `Round ${x.cur} of ${x.R}`, sub = `${rd}, Week ${x.w}${x.live ? ', games in progress' : x.done ? ', games over' : ''}. This week's chances ${x.pjUsed ? `${x.posted ? 'count the score so far and' : 'use'} the projections of starters still to play, as on the Matchups card` : 'use each team\'s season strength (its projections aren\'t loaded)'}${x.cur < x.R ? '; later rounds use season strength (points per game so far and the Win Now lineup)' : ''}. The bracket is Sleeper's${x.est ? ' (it hasn\'t filled in last week\'s results yet, so those are read off the scores)' : ''}, and every way it can still go is added up. The weekly chance was tested on 1,225 finished games (2023–2025); title odds can't be tested on this few champions, so read them loosely.`;
       const tb = x.tb ? Object.entries(x.tb.champ).sort((a, b) => b[1] - a[1]).filter(z => z[1] > 0) : [];
-      el.innerHTML = cardHead('Title odds', sub) + `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
+      el.innerHTML = cardHead('Title odds', sub) + (x.lost ? `<div class="text-xs ${MUTED}">Sleeper didn't send Week ${x.lost}'s scores, so that round counts as not played yet.</div>${PO_AGAIN}` : '') + `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="px-1.5 text-right">Win title</th>${x.cur < x.R ? '<th class="px-1.5 text-right">Reach final</th>' : ''}<th class="px-1.5 text-left">Week ${x.w}</th></tr></thead>
           <tbody>${rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1.5 pr-2 font-semibold" style="overflow-wrap:anywhere;min-width:6.5rem">${nm(r.k)}</td><td class="px-1.5 text-right tabular-nums font-bold" data-title="1">${pc(r.t)}</td>${x.cur < x.R ? `<td class="px-1.5 text-right tabular-nums">${pc(r.f)}</td>` : ''}<td class="px-1.5" style="overflow-wrap:anywhere">${wk(r)}</td></tr>`).join('')}</tbody>
         </table></div>${tb.length ? `<div class="text-[11px]"><b>Toilet Bowl</b> <span class="${MUTED}">(the winner picks 1.01):</span> ${tb.map(([rid, p]) => `${nm(x.keyOf[rid])} <b class="tabular-nums">${pc(p)}</b>`).join(' · ')}</div>` : ''}`;
@@ -10989,7 +11000,7 @@
       if (!el) return;
       if (owners.length < 4 || !activeLeague.id) { el.classList.add('hidden'); return; }
       el.classList.remove('hidden');
-      if (!playoffData() || PLAYOFF.loading) {
+      if (!playoffData() || PLAYOFF.loading === activeLeague.id) {
         el.innerHTML = playoffFailed() ? cardHead('Playoff odds', 'No odds right now: Sleeper didn\'t send all of this season\'s matchups.') + PO_AGAIN : cardHead('Playoff odds', 'Loading this season\'s matchups from Sleeper…');
         return;
       }
@@ -11479,6 +11490,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 23', 'Projections: a Doubtful kicker projects 0, like a Doubtful player at any other position; he kept his full number. And a Doubtful player no longer shows a range, or our healthy number, beside his 0. League: when Sleeper doesn\'t send the playoff bracket or this week\'s games, the page says so, with Try again. It used to say the bracket wasn\'t posted, or No game.'],
       ['Dec 23', 'Matchups: the lineup check now says "If he plays" about a player who is Questionable, or was Out last week, and when the other one plays if his game locks first. It used to call it a "clear call" on the points alone. It also names the starters it\'s counting on who might not play, and says when your kicker or D/ST slot is empty, or when nobody on your bench can fill a slot.'],
       ['Dec 23', 'A page left open, on a phone for days, stayed in the week it was opened in: last week\'s projections, stats, injuries and matchup under a green "Live", and Sync didn\'t change that. Now Sync, or coming back after an hour away, loads the page again with your tab and trade still there, and a page left on the screen overnight says which day it\'s from. The site also works with cookies blocked, where it used to stay empty; a league added, or a setting changed, in another tab isn\'t lost; and adding a league you already have keeps your name and its settings.'],
       ['Dec 23', 'Bugs that only showed on the way from one thing to another: after a league switch, before everything had loaded, or on a weak signal. An answer that gets lost is now asked for again, and a list that couldn\'t load says so; it used to say there were no trades, nobody to sell, or 14 weeks left. The Trade Finder\'s calls match their trade cards, and its every-team list follows the Fair and adjustment sliders. The Trade Chart\'s owner menu shows the open league\'s team tags. Title odds count a kicker who hasn\'t played yet. Losing Sleeper for a minute no longer resets a league\'s Auto adjustment.'],
@@ -13598,7 +13610,7 @@
     // this game's date and it still projects him for points. Out and Doubtful count again from the day his team's final injury report is due, two days before the game (one
     // before a Wednesday, Thursday or Friday game). IR, PUP and a suspension don't: teams activate a player as late as the day before (six of the eight Sleeper still projected on a
     // Saturday in Weeks 13-15 were off IR by Sunday morning, and it had dropped the other two). s = his row of Sleeper's projections feed. NUMBERS.md N197
-    const INJ_ZERO = /^(Out|Doubtful|IR|Sus|PUP)/i, INJ_FINAL_DAYS = 2, INJ_FINAL_DAYS_THU = 1;
+    const INJ_ZERO = INJ_OUT_WK, INJ_FINAL_DAYS = 2, INJ_FINAL_DAYS_THU = 1;
     function injLeft(s, now) {
       const p = s && s.player, back = p && p.metadata && p.metadata.injury_return_date, day = s && s.date;
       if (!p || !INJ_ZERO.test(p.injury_status || '') || !back || !day || String(back) > String(day) || !(Number(s.stats && s.stats.pts_ppr) > 0)) return false;
@@ -13665,7 +13677,7 @@
         const o = KP && top ? KP.projOf(tm, teamKey(x.opponent || ''), w) : null;
         const { inj, was } = injOf(x);
         const ours = o ? Math.round(o.pj * 10) / 10 : null;
-        const v = /^(Out|IR|Sus|PUP)/i.test(inj) ? 0 : ours != null ? ours : slv;
+        const v = INJ_ZERO.test(inj) ? 0 : ours != null ? ours : slv;   // (Dec 23, Gemini) the other positions' list: this one was older, and a Doubtful kicker kept his full number
         return { sid, nm: x.player ? `${x.player.first_name} ${x.player.last_name}` : sid, pos: 'K', team: tm, opp: x.opponent || '', inj, was, v: Math.max(0, Math.round(v * 10) / 10), sl: Math.round(slv * 10) / 10, ours, own: SID_OWNER[sid] ?? null, src: o && o.ln ? o.ln.src : null };
       }).filter(r => r.v > 0.5 || r.ours);
       if (KP) note(`Proj = our kicker model: the betting line (how much his team is favored by and its implied points), a small dome bonus or late-season outdoor cut, and the team's kicking pace. Graded against Sleeper's own kicker projections on 2018–2025, each season by weights fit on earlier ones: the better of two kickers 56.0% vs 53.9%, better in 7 of 8 seasons; average miss 3.66 vs 3.72 points.`);
@@ -13729,7 +13741,7 @@
       if (both) {
         const [a, b] = R, lead = win < 0 ? null : R[win], other = win < 0 ? null : R[1 - win];
         note += win < 0 ? `<b>Even:</b> both project ${a.v.toFixed(1)}.` : `<b>${esc(lead.nm)}</b> projects ${Math.abs(gap).toFixed(1)} more (${lead.v.toFixed(1)} vs ${other.v.toFixed(1)}${league ? `, ${esc(league)} scoring` : ''}).`;
-        if (a.inj && /^(Out|IR|Sus|PUP)/i.test(a.inj) || b.inj && /^(Out|IR|Sus|PUP)/i.test(b.inj)) note += ' A player listed Out, on IR, PUP or suspended projects 0.';
+        if (INJ_ZERO.test(a.inj || '') || INJ_ZERO.test(b.inj || '')) note += ' A player listed Out or Doubtful, on IR, PUP or suspended projects 0.';
         const back = R.filter(r => r.was).map(r => `${esc(r.nm)} (${esc(r.was)})`);
         if (back.length) note += ` ${back.join(' and ')} still ${back.length > 1 ? 'carry tags' : 'carries a tag'} from before; Sleeper has ${back.length > 1 ? 'them' : 'him'} back for this game, so it isn't counted.`;
         const oa = a.oursSc ?? a.ours, ob = b.oursSc ?? b.ours;
@@ -13783,7 +13795,7 @@
     // (Dec 19) the range lookup, shared by the drawer and the Range column: { q: [P20, P50, P80], method } or { msg }
     function projRangeQ(r, sc, ksc, isKP) {
       const d = PROJ.doc || {}, info = d.r_info || {}, f1 = x => (Math.round(x * 10) / 10).toFixed(1);
-      if (/^(Out|IR|Sus|PUP)/i.test(r.inj || '')) return { msg: `${esc(r.nm)} is ruled out (${esc(r.inj)}), so there's no range.` };
+      if (INJ_ZERO.test(r.inj || '')) return { msg: `${esc(r.nm)} ${/^Doubtful/i.test(r.inj) ? 'is Doubtful and projects 0' : `is ruled out (${esc(r.inj)})`}, so there's no range.` };
       let q, method, scaled = null, vp = null;   // vp: his full-PPR Proj, looked up once (Dec 19, Gemini)
       if (isKP) {
         const k = info.kdst && info.kdst.K;
@@ -13862,11 +13874,11 @@
       const q = PROJ.q.trim().toLowerCase();
       if (q) rows = rows.filter(r => r.nm.toLowerCase().includes(q));
       // (Dec 8) sortable columns: position ranks above stay by Proj; empty values sort last either way
-      // (Fable R22-05) a row zeroed for Out / IR / Sus / PUP shows — under Ours too, not his healthy number
-      const oursOf = r => (/^(Out|IR|Sus|PUP)/i.test(r.inj || '') ? null : (r.oursSc ?? r.ours)), ownN = r => r.own != null && T[r.own] ? T[r.own].n : '';
+      // (Fable R22-05) a row zeroed for his tag shows — under Ours too, not his healthy number
+      const oursOf = r => (INJ_ZERO.test(r.inj || '') ? null : (r.oursSc ?? r.ours)), ownN = r => r.own != null && T[r.own] ? T[r.own].n : '';
       // (Dec 11, Fable R28-02) say why Ours is blank: our model only projects players with a game in the last four
       // weeks that it can match to Sleeper's ID; then Proj is Sleeper's number alone
-      const noOursTip = r => (!isKP && !isDP && r.ours == null && !/^(Out|IR|Sus|PUP)/i.test(r.inj || '') ? ` title="No number of ours: he has no game in the last four weeks on file, or no ID match yet, so Proj is Sleeper's number${(PROJ.doc.m || {})[r.sid] != null && projRanked() ? ', moved toward the expert consensus' : ' alone'}"` : '');
+      const noOursTip = r => (!isKP && !isDP && r.ours == null && !INJ_ZERO.test(r.inj || '') ? ` title="No number of ours: he has no game in the last four weeks on file, or no ID match yet, so Proj is Sleeper's number${(PROJ.doc.m || {})[r.sid] != null && projRanked() ? ', moved toward the expert consensus' : ' alone'}"` : '');
       const SK = { v: r => r.v, sl: r => r.sl, oursSc: oursOf, nm: r => r.nm, own: r => ownN(r) || null };
       if (PROJ.sort !== 'v' || PROJ.dir !== -1) { const f = SK[PROJ.sort] || SK.v, dr = PROJ.dir;
         rows.sort((a, b) => { const x = f(a), y = f(b); if (x == null || x === '') return (y == null || y === '') ? b.v - a.v : 1; if (y == null || y === '') return -1;
@@ -14914,7 +14926,7 @@
         const saBtn = e.target.closest('[data-scoutall]');
         if (saBtn) { st.scoutAll = st.scoutAll || {}; st.scoutAll[saBtn.dataset.scoutall] = true; renderScout(); try { renderBuySell(); renderTradeHistory(); } catch (err) {} return; }
         if (e.target.closest('[data-thretry]')) { TRADE_HISTORY = null; loadTradeHistory(); return; }
-        if (e.target.closest('[data-poretry]')) { PLAYOFF.failed = 0; renderPlayoffCard(); renderMatchups(); return; }
+        if (e.target.closest('[data-poretry]')) { PLAYOFF.failed = 0; MU.failed = {}; Object.keys(MU.br).forEach(l => { if (MU.br[l].failed) delete MU.br[l]; }); renderPlayoffCard(); renderMatchups(); return; }
         const thOpen = e.target.closest('[data-thopen]');
         if (thOpen && TRADE_HISTORY) {
           const t = TRADE_HISTORY.find(x => x.transaction_id === thOpen.dataset.thopen), g = t && gradeTrade(t);
@@ -15150,7 +15162,9 @@
       switchTab(HASH_TABS.includes(initialHash) ? initialHash : 'calc');
       TAB_HIST = true;
       PAGE_DAY = nflToday();
-      try { const m = window.dtcKept; KEPT = JSON.parse((m ? m.dtc_again : sessionStorage.getItem('dtc_again')) || 'null'); if (m) delete m.dtc_again; else sessionStorage.removeItem('dtc_again'); } catch (e) { KEPT = null; }
+      { const m = window.dtcKept; let x = m && m.dtc_again; if (m) delete m.dtc_again;   // the trade: taken from both places it can be in, so none is left to come back another day
+        try { x = x || sessionStorage.getItem('dtc_again'); sessionStorage.removeItem('dtc_again'); } catch (e) { /* storage off */ }
+        try { KEPT = JSON.parse(x || 'null'); } catch (e) { KEPT = null; } }
       if (document.hidden) AWAY_AT = Date.now();   // opened in a tab behind this one
       const seen = () => { if (document.hidden) { AWAY_AT = Date.now(); return; } if (AWAY_AT && Date.now() - AWAY_AT >= PAGE_OLD) syncAll(true); else pageDay(); AWAY_AT = 0; };
       document.addEventListener('visibilitychange', seen);
