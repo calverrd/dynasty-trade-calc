@@ -5,7 +5,7 @@
 //   3. each week's edges average 0; a team on bye has none; a lone early line doesn't switch a week to the line form;
 //   4. the table: Edge (the default) is sorted by the edge, shows it as the big number, and the cells average to it; Raw FPA, PAE and Last 4 keep the plain
 //      rating; This week with posted lines keeps the line formula (SE_LINE);
-//   5. the waiver chip's next-4-weeks rank is the table's own order;
+//   5. the waiver chip's next-4-weeks rank is the table's own order; Next 3, Next 4 and the chip stop at the league's last playoff week (Dec 23);
 //   6. with last season's file or the lines missing, the edge rests on points allowed alone (the old order) and the note says so;
 //   7. 1280 and 390, no page error, no sideways scroll.
 // Usage: node tests/site/check_se_edge.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, TW_CSS, PORT (default 8796).
@@ -114,6 +114,15 @@ const mk = (rows, season, weeks) => { const by = {}; rows.forEach(([w, tm, opp, 
     await seOpen(page, 'RB', x); await page.waitForTimeout(250); const T = await table(), v = T.rows.filter(r => r.cells.length);
     ok(`${lab}: keeps the plain rating, sorted by it, edge underneath`, T.head.includes('Avg') && v.every((r, i) => !i || v[i - 1].big >= r.big - 1e-9) && v.every(r => /edge$/.test(r.small)), `${T.head.slice(0, 4)} ${JSON.stringify(v[0])}`);
   }
+  // (Dec 23) Next 3 and Next 4 stop at the league's last playoff week, in the table and in the Sched # alike, and the words name the weeks counted. Week 14 is next here
+  const span = async (end, pre) => { await ev(page, `(() => { const lg = activeLeague; window.__po = window.__po || { s: lg.playoffWeekStart, t: lg.playoffType }; lg.playoffType = 0; for (lg.playoffWeekStart = 1; leagueChampWeek().end < ${end}; lg.playoffWeekStart++); return 1; })()`);
+    await seOpen(page, 'WR', `SF.preset = '${pre}'`); await page.waitForTimeout(250); const T = await table(), m = await ev(page, `JSON.stringify(Object.entries(schedEdgeNext4('WR')).map(([t, x]) => [t, x.rk, x.lo, x.hi]))`), c = JSON.parse(m), tip = await ev(page, `schedEdgeChip(P.find(p => p && p.pos === 'WR' && p.team))`);
+    return { end: await ev(page, 'leagueChampWeek().end'), sel: await ev(page, '`${SF.from}-${SF.to}`'), chip: `${c[0][2]}-${c[0][3]}`, unlike: c.filter(([t, k]) => { const r = T.rows.find(r => r.tm === t); return r && r.cells.length && r.rank !== k; }).length, says: (/(Weeks? [\d–]+) · WR/.exec(T.note) || [])[1], tip: (/Schedule Edge, (Weeks? [\d–]+):/.exec(tip) || [])[1] }; };
+  for (const [end, pre, want, says] of [[18, 'next4', '14-17', 'Weeks 14–17'], [17, 'next4', '14-17', 'Weeks 14–17'], [16, 'next4', '14-16', 'Weeks 14–16'], [16, 'next3', '14-16', 'Weeks 14–16'], [15, 'next3', '14-15', 'Weeks 14–15'], [15, 'next4', '14-15', 'Weeks 14–15'], [14, 'next4', '14-14', 'Week 14'], [13, 'next4', '14-14', 'Week 14']]) {
+    const r = await span(end, pre); ok(`a final in Week ${end}, ${pre === 'next4' ? 'Next 4' : 'Next 3'}: the table counts ${says}, and says so`, r.end === end && r.sel === want && r.says === says, JSON.stringify(r));
+    if (pre === 'next4') ok(`a final in Week ${end}: the Sched # counts the same weeks, says so, and gives the table's rank`, r.chip === want && r.tip === says && r.unlike === 0, JSON.stringify(r)); }
+  const free = await ev(page, `(() => { const o = owners; owners = []; SF.preset = 'next4'; renderStream(); const x = SF.from + '-' + SF.to; owners = o; return x; })()`); ok('no league: Next 4 as it was, no further than Week 17', free === '14-17', free);
+  await ev(page, '(() => { activeLeague.playoffWeekStart = window.__po.s; activeLeague.playoffType = window.__po.t; return 1; })()');
   // This week, lines posted for it (made up: this season's Week 13 lines on this week's games)
   await ev(page, `(() => { window.__keep = LINES.data; const d = JSON.parse(JSON.stringify(LINES.data)); let i = 0; d.g.forEach(g => { if (g[0] === ${WK0}) { g[3] = [3, -2.5, 6, -7, 1][i % 5]; g[4] = [44.5, 41, 48.5, 51][i++ % 4]; } }); d.built = 'posted'; LINES.data = d; LINES.cache = null; return 1; })()`);
   await seOpen(page, 'QB', "SF.preset = 'this'"); await page.waitForTimeout(300);
@@ -122,6 +131,8 @@ const mk = (rows, season, weeks) => { const by = {}; rows.forEach(([w, tm, opp, 
   ok('This week with posted lines keeps the line formula', W.rows.length > 20 && W.rows.filter(r => r.cells.length).every(r => Math.abs(r.big - wantLine[r.tm]) <= 0.051), W.rows.filter(r => r.cells.length && Math.abs(r.big - wantLine[r.tm]) > 0.051).slice(0, 3).map(r => `${r.tm} ${r.big} vs ${wantLine[r.tm]}`).join());
   ok('and says the betting line is in it', /the points the defense allows and the betting line/.test(W.note));
   ok('the season / last-4 switch shows only for the plain ratings', !/Last 4/.test(W.note));
+  const one = await span(14, 'next4'); ok('a final this week, lines posted: the Sched # follows the line formula too', one.chip === '14-14' && one.unlike === 0, JSON.stringify(one));
+  await ev(page, '(() => { activeLeague.playoffWeekStart = window.__po.s; activeLeague.playoffType = window.__po.t; return 1; })()');
   await ev(page, '(() => { LINES.data = window.__keep; LINES.cache = null; return 1; })()');
   ok('no page error at 1280', !errs.length, errs.join(' | ')); await page.close();
 }

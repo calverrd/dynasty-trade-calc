@@ -116,7 +116,18 @@ const trade = `JSON.stringify([st.A, st.B].map(x => x.map(a => (P[a.id] || {}).n
 {
   const S = await open({ A: 0, B: 0 }, { tab: 'calc' }); await S.in('A'); await sleep(400); await S.ev(set(`p => p.name === 'Josh Allen', p => p.pick && p.rd === 2`, `p => p.name === "Ja'Marr Chase", p => p.pos === 'TE' && !p.pick`)); const a = await S.ev(trade), f0 = await S.ev(`(() => { const e = document.getElementById('ideaPlayerSel'); e.value = [...e.options][3].value; return P[Number(e.value)].name; })()`), i0 = await S.ev(`P.findIndex(p => p.name === 'Josh Allen')`);
   await S.ev(`(savedLeagues[0].qbValMode = '1qb', activeLeague = { ...savedLeagues[0] }, applyActiveLeagueConfig(), syncLiveSleeperAndFC(false))`); await S.until(`P.findIndex(p => p.name === 'Josh Allen') !== ${i0}`); await sleep(400); ok('T. the QB setting changed: the list is in another order now', await S.ev(`P.findIndex(p => p.name === 'Josh Allen')`) !== i0); ok('T. and the trade has the same players and pick', await S.ev(trade) === a, [a, await S.ev(trade)]); ok('T. and the Finder the same player', await S.ev(`P[Number(document.getElementById('ideaPlayerSel').value)].name`) === f0, [f0, await S.ev(`P[Number(document.getElementById('ideaPlayerSel').value)].name`)]);
-  await S.ev('syncLiveSleeperAndFC(false)'); await sleep(2500); ok('T. a plain Sync changes nothing in it', await S.ev(trade) === a, await S.ev(trade)); await S.pick('B'); await S.in('B'); ok('T. another league starts with an empty trade', await S.ev(trade) === '[[],[]]', await S.ev(trade)); await done(S, 'T. QB setting');
+  await S.ev('syncLiveSleeperAndFC(false)'); await sleep(2500); ok('T. a plain Sync changes nothing in it', await S.ev(trade) === a, await S.ev(trade)); await S.pick('B'); await S.in('B'); ok('T. another league starts with an empty trade', await S.ev(trade) === '[[],[]]', await S.ev(trade));
+  // (Dec 23, Gemini) namesakes, on made-up lists: nobody turns into a man with his name
+  const move = (from, to) => S.ev(`(() => { const L = (rows, z) => rows.map(([name, pos, sleeperId, pick], i) => ({ id: i, name, pos, sleeperId, pick: !!pick, z })), A = L(${JSON.stringify(from)}), B = L(${JSON.stringify(to)}), k = { A: st.A, B: st.B }; st.A = A.map((_, i) => ({ id: i })); st.B = []; const lost = movePids(A, B, true), r = JSON.stringify([st.A.map(a => a.id), lost]); st.A = k.A; st.B = k.B; return r; })()`);
+  for (const [nm, from, to, want] of [
+    ['his ID is there: he moves by it, past a namesake listed first', [['Josh Allen', 'QB', '17']], [['Josh Allen', 'QB', '99'], ['X', 'WR', '3'], ['Josh Allen', 'QB', '17']], [[2], []]],
+    ['his ID is gone and a namesake has another: he leaves, and is named', [['Josh Allen', 'QB', '17']], [['X', 'WR', '3'], ['Josh Allen', 'QB', '99']], [[], ['Josh Allen']]],
+    ['his ID is gone and one row with his name has none: that\'s him', [['Josh Allen', 'QB', '17']], [['Josh Allen', 'QB', ''], ['Josh Allen', 'QB', '99']], [[0], []]],
+    ['no ID, from the built-in list, one man with his name: that\'s him', [['Josh Allen', 'QB', '']], [['X', 'WR', '3'], ['Josh Allen', 'QB', '17'], ['Josh Allen', 'LB', '5']], [[1], []]],
+    ['no ID and two men with his name and position: he leaves, and is named', [['Mike Williams', 'WR', '']], [['Mike Williams', 'WR', '1'], ['Mike Williams', 'WR', '2']], [[], ['Mike Williams']]],
+    ['a pick goes by its name', [['2027 1st (Mid)', 'PICK', '', 1]], [['X', 'WR', '3'], ['2027 1st (Mid)', 'PICK', '', 1], ['2027 1st (Mid)', 'PICK', '', 1]], [[1], []]],
+  ]) { const r = await move(from, to); ok(`T. ${nm}`, r === JSON.stringify(want), r); }
+  await done(S, 'T. QB setting');
 }
 // ---------------------------------------------------------------- N. none saved, a wrong ID, a phone
 {
