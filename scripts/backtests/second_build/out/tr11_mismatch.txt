@@ -1,0 +1,41 @@
+   2026 rookies on the page with both numbers: 60; don't fit: 1
+       ('high odds, low projection', 'RB', 'Jeremiyah Love', 61, 12.6, 15, -2.4)
+   2025 rookies on the page with both numbers: 67; don't fit: 4
+       ('high odds, low projection', 'RB', 'Cam Skattebo', 58, 11.5, 15, -3.5)
+       ('high odds, low projection', 'RB', 'Omarion Hampton', 71, 13.7, 15, -1.3)
+       ('high odds, low projection', 'QB', 'Cam Ward', 63, 19.6, 20, -0.4)
+       ('high odds, low projection', 'TE', 'Harold Fannin', 77, 11.8, 12, -0.2)
+   2025 rookies whose live odds don't fit the projection beside them: 4
+       ('high odds, low projection', 'RB', 'Bhayshul Tuten', 'end of rookie year 8%, live 54%', 7.5, 15)
+       ('low odds, high projection', 'WR', 'Emeka Egbuka', 'end of rookie year 85%, live 35%', 17.3, 14)
+       ('high odds, low projection', 'WR', 'Matthew Golden', 'end of rookie year 7%, live 99%', 8.5, 14)
+       ('high odds, low projection', 'TE', 'Harold Fannin', 'end of rookie year 77%, live 100%', 11.8, 12)
+   past rookies (classes 2011-2023) with both numbers: 739
+      high odds, low projection, QB: 6 players, average odds 55%, hit 3 (50%); projected 18.1 on average, median best season 21.6
+      high odds, low projection, RB: 10 players, average odds 56%, hit 8 (80%); projected 13.3 on average, median best season 17.1
+      high odds, low projection, WR: 9 players, average odds 57%, hit 4 (44%); projected 13.6 on average, median best season 13.4
+      high odds, low projection, TE: 4 players, average odds 61%, hit 1 (25%); projected 11.1 on average, median best season 11.7
+      high odds, low projection, all: 29 players, average odds 57%, hit 16 (55%); projected 14.1 on average, median best season 15.4
+      low odds, high projection, TE: 1 players, average odds 38%, hit 1 (100%); projected 12.4 on average, median best season 13.4
+      low odds, high projection, all: 1 players, average odds 38%, hit 1 (100%); projected 12.4 on average, median best season 13.4
+   how far the projection leans, by the odds beside it (past rookies): share whose best Year 2-3 season beat the projection; 50% is a fair middle
+      QB odds 0-10%: 31 players, projected 3.0, did (median) 0.0, beat it 23%; odds said 4%, hit 6%
+      QB odds 10-25%: 10 players, projected 9.8, did (median) 6.1, beat it 50%; odds said 16%, hit 10%
+      QB odds 25-50%: 25 players, projected 15.7, did (median) 17.5, beat it 60%; odds said 39%, hit 48%
+      QB odds 50-100%: 18 players, projected 21.4, did (median) 20.5, beat it 39%; odds said 63%, hit 56%
+      RB odds 0-10%: 128 players, projected 3.6, did (median) 2.6, beat it 40%; odds said 5%, hit 8%
+      RB odds 10-25%: 50 players, projected 8.0, did (median) 8.1, beat it 44%; odds said 15%, hit 8%
+      RB odds 25-50%: 22 players, projected 11.8, did (median) 11.4, beat it 36%; odds said 35%, hit 18%
+      RB odds 50-100%: 22 players, projected 16.2, did (median) 19.5, beat it 64%; odds said 68%, hit 77%
+      WR odds 0-10%: 207 players, projected 4.0, did (median) 4.0, beat it 46%; odds said 2%, hit 2%
+      WR odds 10-25%: 35 players, projected 9.8, did (median) 10.3, beat it 60%; odds said 17%, hit 23%
+      WR odds 25-50%: 33 players, projected 12.0, did (median) 12.5, beat it 55%; odds said 36%, hit 33%
+      WR odds 50-100%: 40 players, projected 16.2, did (median) 16.1, beat it 48%; odds said 76%, hit 75%
+      TE odds 0-10%: 71 players, projected 4.9, did (median) 4.3, beat it 44%; odds said 3%, hit 1%
+      TE odds 10-25%: 19 players, projected 8.0, did (median) 7.9, beat it 58%; odds said 17%, hit 26%
+      TE odds 25-50%: 17 players, projected 9.6, did (median) 10.2, beat it 59%; odds said 36%, hit 47%
+      TE odds 50-100%: 11 players, projected 13.3, did (median) 12.9, beat it 55%; odds said 72%, hit 64%
+      all odds 0-10%: 437 players, projected 4.0, did (median) 3.5, beat it 42%; odds said 3%, hit 4%
+      all odds 10-25%: 114 players, projected 8.7, did (median) 8.9, beat it 52%; odds said 16%, hit 16%
+      all odds 25-50%: 97 players, projected 12.5, did (median) 12.5, beat it 53%; odds said 37%, hit 36%
+      all odds 50-100%: 91 players, projected 16.9, did (median) 17.0, beat it 51%; odds said 71%, hit 70%

@@ -1,0 +1,26 @@
+   as How it works words it:
+  MISS League A: 964 calls, 963 the same
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 38, redraft 46, value 3444), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR38 (−8; ranks among players with a redraft value)
+  MISS League B: 964 calls, 963 the same
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 38, redraft 46, value 3444), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR38 (−8; ranks among players with a redraft value)
+  MISS League C: 964 calls, 963 the same
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 39, redraft 46, value 4100), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR39 (−7; ranks among players with a redraft value)
+  MISS League D: 964 calls, 963 the same
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 39, redraft 46, value 4120), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR39 (−7; ranks among players with a redraft value)
+  MISS League E: 964 calls, 963 the same
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 39, redraft 46, value 4120), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR39 (−7; ranks among players with a redraft value)
+  MISS League F: 964 calls, 963 the same
+         Jordan Addison R: mine BUY (young, backed by a model; dynasty 38, redraft 46, value 3444), page SELL Rebuild SELL: Year 4, dynasty price ahead of the production and no model signal backing it: Redraft WR46 vs dynasty WR38 (−8; ranks among players with a redraft value)
+   players with any difference: ['Jordan Addison'] ; the same over six leagues: {('C', 'hold'): 2340, ('R', 'hold'): 2585, ('R', 'BUY'): 76, ('C', 'SELL'): 319, ('R', 'SELL'): 225, ('C', 'BUY'): 233}
+   with the model check held to NFL Years 1-3, as the page has it:
+  PASS League A: 964 calls, 964 the same
+  PASS League B: 964 calls, 964 the same
+  PASS League C: 964 calls, 964 the same
+  PASS League D: 964 calls, 964 the same
+  PASS League E: 964 calls, 964 the same
+  PASS League F: 964 calls, 964 the same
+   players with any difference: [] ; the same over six leagues: {('C', 'hold'): 2340, ('R', 'hold'): 2585, ('R', 'BUY'): 76, ('C', 'SELL'): 319, ('R', 'SELL'): 231, ('C', 'BUY'): 233}
+   League A, QBs worth 2,000+ and inside the count on dynasty value, redraft value 0, not on IR, so no tag: [('Drake Maye', 7024, 5, 'Out'), ('Tyler Shough', 4180, 21, 'Out')]
+   League A, RBs worth 2,000+ and inside the count on dynasty value, redraft value 0, not on IR, so no tag: [('Bucky Irving', 3992, 23, 'Out')]
+   League A, WRs worth 2,000+ and inside the count on dynasty value, redraft value 0, not on IR, so no tag: []
+   League A, TEs worth 2,000+ and inside the count on dynasty value, redraft value 0, not on IR, so no tag: [('Kenyon Sadiq', 4223, 10, None), ('Eli Raridon', 3338, 16, None), ('Eli Stowers', 3224, 18, 'Questionable')]

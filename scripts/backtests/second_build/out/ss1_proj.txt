@@ -1,0 +1,120 @@
+PART A: the written rule, every player on the page
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+   72 of the page's players have no line from Sleeper at all (it doesn't expect them to play); the page counts that as 0 and shows its share of our number: ['Kyle McCord QB32 7.6', 'Andy Dalton QB33 7.4', 'Joe Milton QB34 6.3', "Aidan O'Connell QB35 4.7", 'DJ Uiagalelei QB36 4.4', 'Cade Klubnik QB37 4.2', 'Quinn Ewers QB38 4.1', 'Marcus Mariota QB39 4.0']
+  PASS ppr: Proj: 478 compared, 478 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS ppr: Sleeper: 478 compared, 478 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS ppr: Ours: 407 compared, 407 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 29 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS half: Proj: 477 compared, 477 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS half: Sleeper: 477 compared, 477 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS half: Ours: 407 compared, 407 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 30 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS tep: Proj: 479 compared, 479 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS tep: Sleeper: 479 compared, 479 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS tep: Ours: 407 compared, 407 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 28 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS six: Proj: 478 compared, 478 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS six: Sleeper: 478 compared, 478 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS six: Ours: 407 compared, 407 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 29 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS League A: Proj: 479 compared, 479 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: Sleeper: 479 compared, 479 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: Ours: 407 compared, 407 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 28 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS League B: Proj: 479 compared, 479 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: Sleeper: 479 compared, 479 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: Ours: 407 compared, 407 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 28 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS League C: Proj: 478 compared, 478 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: Sleeper: 478 compared, 478 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: Ours: 407 compared, 407 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 29 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS League D: Proj: 477 compared, 477 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: Sleeper: 477 compared, 477 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: Ours: 407 compared, 407 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 30 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS League E: Proj: 477 compared, 477 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: Sleeper: 477 compared, 477 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: Ours: 407 compared, 407 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 30 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+   one side has no number of ours: Treylon Burks WR171 · WAS vs MIN Doubtful None 6.8
+  PASS League F: Proj: 481 compared, 481 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: Sleeper: 481 compared, 481 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: Ours: 407 compared, 407 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+   Sleeper projects him above 0 and the page doesn't list him: 26 ['Kayshon Boutte 2.51', 'Zavier Scott 0.05', 'Dallen Bentley 0.22', 'Davante Adams 14.24', 'Hayden Large 0.11', 'Tanner Arkin 0.12']
+
+PART B: my own number and my own correction in place of the file's (full PPR)
+   correction fit on 41585 player-games, 2018-2025 (8 seasons)
+   no Sleeper id for Matthew Hibner ('BAL', 'TE') 4.8
+   no Sleeper id for Max Bredeson ('MIN', 'RB') 3.0
+   no Sleeper id for Hayden Large ('CHI', 'TE') 2.9
+   no Sleeper id for Gregory Desrosiers ('NYG', 'RB') 2.9
+   no Sleeper id for CJ Daniels ('LA', 'WR') 3.1
+  PASS full PPR, my model against the page's Proj: 362 compared, 1 the same as printed, typical gap 0.118 PPG (median 0.098), biggest 0.78 PPG Jameis Winston QB40 · NYG vs DET (mine 4.08, page 3.30); 0 over 1.5 PPG
+        Jameis Winston QB40 · NYG vs DET: mine 4.080, page 3.300, gap +0.780
+        C.J. Stroud QB22 · HOU vs PHI: mine 14.404, page 15.000, gap -0.596
+        AJ Barner TE20 · SEA vs LAR: mine 7.993, page 7.600, gap +0.393
+        Josh Downs WR41 · KC vs SF: mine 8.507, page 8.900, gap -0.393
+        DeVonta Smith WR18 · PHI vs HOU Questionable: mine 12.923, page 13.300, gap -0.377
+        Anthony Richardson Sr. QB7 · IND vs CIN: mine 19.366, page 19.000, gap +0.366
+        Calvin Ridley WR62 · TEN vs LV: mine 6.352, page 6.700, gap -0.348
+        Carson Beck QB27 · ARI vs NO: mine 13.434, page 13.100, gap +0.334
+  PASS half, my model against the page's Proj: 362 compared, 1 the same as printed, typical gap 0.120 PPG (median 0.096), biggest 0.78 PPG Jameis Winston QB40 · NYG vs DET (mine 4.08, page 3.30); 0 over 1.5 PPG
+        Jameis Winston QB40 · NYG vs DET: mine 4.080, page 3.300, gap +0.780
+        C.J. Stroud QB22 · HOU vs PHI: mine 14.404, page 15.000, gap -0.596
+        Josh Downs WR47 · KC vs SF: mine 6.572, page 7.000, gap -0.428
+  PASS tep, my model against the page's Proj: 362 compared, 0 the same as printed, typical gap 0.118 PPG (median 0.097), biggest 0.78 PPG Jameis Winston QB40 · NYG vs DET (mine 4.08, page 3.30); 0 over 1.5 PPG
+        Jameis Winston QB40 · NYG vs DET: mine 4.080, page 3.300, gap +0.780
+        C.J. Stroud QB22 · HOU vs PHI: mine 14.404, page 15.000, gap -0.596
+        Josh Downs WR41 · KC vs SF: mine 8.507, page 8.900, gap -0.393
+  PASS six, my model against the page's Proj: 362 compared, 1 the same as printed, typical gap 0.118 PPG (median 0.099), biggest 0.76 PPG Jameis Winston QB42 · NYG vs DET (mine 4.26, page 3.50); 0 over 1.5 PPG
+        Jameis Winston QB42 · NYG vs DET: mine 4.257, page 3.500, gap +0.757
+        C.J. Stroud QB22 · HOU vs PHI: mine 17.189, page 17.800, gap -0.611
+        AJ Barner TE20 · SEA vs LAR: mine 7.993, page 7.600, gap +0.393
+
+START/SIT 2: our own number from raw stats
+  PASS the 40 starters (top 8 QB, 12 RB, 14 WR, 6 TE by Sleeper), PPR: 40 compared, 0 the same as printed, typical gap 0.299 PPG (median 0.229), biggest 1.07 PPG Tony Pollard RB (mine 18.19, page 17.12); 0 over 1.5 PPG
+        Tony Pollard RB: mine 18.193, page 17.120, gap +1.073
+        Christian McCaffrey RB: mine 19.185, page 20.010, gap -0.825
+        Kenneth Walker III RB: mine 17.421, page 18.110, gap -0.689
+        Chris Olave WR: mine 16.685, page 16.000, gap +0.685
+        Jahmyr Gibbs RB: mine 25.123, page 24.460, gap +0.663
+        Dak Prescott QB: mine 21.624, page 22.250, gap -0.626
+        Amon-Ra St. Brown WR: mine 18.628, page 18.040, gap +0.588
+        Josh Jacobs RB: mine 14.520, page 14.050, gap +0.470
+        Ja'Marr Chase WR: mine 19.897, page 19.480, gap +0.417
+        Trey McBride TE: mine 15.178, page 14.770, gap +0.408
+  PASS the 8 passers, 6-point scoring: 8 compared, 0 the same as printed, typical gap 0.285 PPG (median 0.230), biggest 0.74 PPG Jordan Love QB (mine 18.75, page 19.49); 0 over 1.5 PPG
+        Jordan Love QB: mine 18.754, page 19.490, gap -0.736
+        Josh Allen QB: mine 25.693, page 26.170, gap -0.477
+        Caleb Williams QB: mine 21.618, page 21.910, gap -0.292
+        Brock Purdy QB: mine 20.285, page 20.570, gap -0.285
+   players with a number of ours: the file 472 mine 472 both 472 only the file: [] only mine: []
+  PASS every QB with a number: 53 compared, 0 the same as printed, typical gap 0.210 PPG (median 0.170), biggest 0.65 PPG Joe Milton QB (mine 9.83, page 10.48); 0 over 1.5 PPG
+        Joe Milton QB: mine 9.825, page 10.480, gap -0.655
+        Dak Prescott QB: mine 21.624, page 22.250, gap -0.626
+        Aidan O'Connell QB: mine 7.283, page 7.800, gap -0.517
+        Sam Howell QB: mine 6.027, page 5.510, gap +0.517
+  PASS every RB with a number: 119 compared, 0 the same as printed, typical gap 0.174 PPG (median 0.122), biggest 1.07 PPG Tony Pollard RB (mine 18.19, page 17.12); 0 over 1.5 PPG
+        Tony Pollard RB: mine 18.193, page 17.120, gap +1.073
+        Christian McCaffrey RB: mine 19.185, page 20.010, gap -0.825
+        Kenneth Walker III RB: mine 17.421, page 18.110, gap -0.689
+        Isiah Pacheco RB: mine 6.833, page 7.500, gap -0.667
+  PASS every WR with a number: 188 compared, 0 the same as printed, typical gap 0.153 PPG (median 0.116), biggest 0.77 PPG Makai Lemon WR (mine 7.30, page 8.07); 0 over 1.5 PPG
+        Makai Lemon WR: mine 7.302, page 8.070, gap -0.768
+        DJ Moore WR: mine 12.489, page 13.190, gap -0.701
+        Chris Olave WR: mine 16.685, page 16.000, gap +0.685
+        Khalil Shakir WR: mine 12.427, page 13.020, gap -0.593
+  PASS every TE with a number: 109 compared, 0 the same as printed, typical gap 0.084 PPG (median 0.063), biggest 0.41 PPG Trey McBride TE (mine 15.18, page 14.77); 0 over 1.5 PPG
+        Trey McBride TE: mine 15.178, page 14.770, gap +0.408
+        Isaiah Likely TE: mine 13.063, page 12.790, gap +0.273
+        Pat Freiermuth TE: mine 8.415, page 8.150, gap +0.265
+        Zach Ertz TE: mine 4.683, page 4.940, gap -0.257

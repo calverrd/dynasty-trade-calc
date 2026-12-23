@@ -1,0 +1,32 @@
+# kdst_v3 test F; 2026-12-23 15:01Z; rows = kdst_v2's table, Weeks 3+, standard scoring, closing lines; pairs = of two teams the same week, the one projected higher scored more; ranges by week clusters, 3,000 draws
+F. D/ST: a green or stand-in quarterback across the field; control = the live formula's inputs refit walk-forward (fit from 2002); live = the shipped formula
+control vs live, 2006-2017     n  5380 | pairs 59.77% vs 59.67%  +0.10 (boot mean +0.09) [-0.21, +0.40], (95.00% range) better in 8 of 12 seasons | squared error -0.432 [-0.758, -0.119], 11 of 12
+                               mean-matched miss 5.164 vs 5.188, miss 5.154 vs 5.178 | weekly rank corr 0.266 vs 0.264 | top 5 scored 11.41 vs 11.45, top 12 10.45 vs 10.48
+                               rows moved 5380 of 5380 | pairs gain by season 2006:+0.2 2007:-0.6 2008:+0.7 2009:+0.4 2010:+0.2 2011:-0.1 2012:+0.3 2013:+0.2 2014:+0.2 2015:-0.1 2016:-0.3 2017:+0.1
+QB flags, 2006-2025 scored D/ST team-weeks 9122: green 1192 (13.1%), stand-in 1783 (19.5%), both 752; played games with no passer on file (flags 0): 0
+   green + stand-in QB: weights by the fit through 2025: dimp_d -0.3450, own_d +0.2721, opp_d +0.2865, green +0.2787, standin +0.9547, constant -0.2604 (n 10914)
+green + stand-in QB, 2006-2017 n  5380 | pairs 60.03% vs 59.77%  +0.26 (boot mean +0.26) [-0.02, +0.54], (95.00% range) better in 8 of 12 seasons | squared error -0.109 [-0.282, +0.077], 8 of 12
+                               mean-matched miss 5.160 vs 5.164, miss 5.146 vs 5.154 | weekly rank corr 0.273 vs 0.266 | top 5 scored 11.32 vs 11.41, top 12 10.54 vs 10.45
+                               rows moved 5380 of 5380 | pairs gain by season 2006:-0.3 2007:+0.2 2008:+0.9 2009:-0.7 2010:-0.1 2011:+0.4 2012:+0.2 2013:-0.2 2014:+0.1 2015:+0.7 2016:+0.9 2017:+1.0
+                               stage 1: gain above 0 yes, seasons 8 of 12 (needs 8), squared error not worse yes -> goes on
+green + stand-in QB vs control, 2006-2025 n  9122 | pairs 60.24% vs 60.06%  +0.18 (boot mean +0.18) [-0.02, +0.38], (95.00% range) better in 12 of 20 seasons | squared error -0.077 [-0.201, +0.052], 12 of 20
+                               mean-matched miss 4.970 vs 4.973, miss 4.961 vs 4.966 | weekly rank corr 0.278 vs 0.273 | top 5 scored 10.81 vs 10.88, top 12 9.99 vs 9.93
+                               rows moved 9122 of 9122 | pairs gain by season 2006:-0.3 2007:+0.2 2008:+0.9 2009:-0.7 2010:-0.1 2011:+0.4 2012:+0.2 2013:-0.2 2014:+0.1 2015:+0.7 2016:+0.9 2017:+1.0 2018:+0.3 2019:-0.0 2020:+0.4 2021:-0.2 2022:-0.4 2023:+0.5 2024:-0.5 2025:+0.5
+green + stand-in QB vs control, 2018-2025 n  3742 | pairs 60.55% vs 60.49%  +0.06 (boot mean +0.06) [-0.20, +0.33], (95.00% range) better in 4 of 8 seasons | squared error -0.032 [-0.197, +0.124], 4 of 8
+                               mean-matched miss 4.696 vs 4.699, miss 4.694 vs 4.696 | weekly rank corr 0.285 vs 0.283 | top 5 scored 10.07 vs 10.12, top 12 9.19 vs 9.18
+                               rows moved 3742 of 3742 | pairs gain by season 2018:+0.3 2019:-0.0 2020:+0.4 2021:-0.2 2022:-0.4 2023:+0.5 2024:-0.5 2025:+0.5
+green + stand-in QB vs control, 2026 Weeks 3-15 n   384 | pairs 62.21% vs 61.85%  +0.36 (boot mean +0.36) [-0.56, +1.36], (95.00% range) better in 1 of 1 seasons | squared error -0.015 [-0.419, +0.367], 1 of 1
+                               mean-matched miss 4.089 vs 4.103, miss 4.093 vs 4.103 | weekly rank corr 0.343 vs 0.336 | top 5 scored 8.66 vs 9.09, top 12 8.22 vs 8.21
+                               rows moved 384 of 384
+                               (i) pooled fails; (ii) 2018-2025 fails; (iii) 2026 not vetoed -> does not pass
+green + stand-in QB vs live, 2006-2025 n  9122 | pairs 60.24% vs 60.07%  +0.17 (boot mean +0.17) [-0.10, +0.43], (95.00% range) better in 12 of 20 seasons | squared error -0.341 [-0.570, -0.119], 16 of 20
+                               mean-matched miss 4.970 vs 4.986, miss 4.961 vs 4.978 | weekly rank corr 0.278 vs 0.273 | top 5 scored 10.81 vs 10.84, top 12 9.99 vs 9.95
+                               rows moved 9122 of 9122 | pairs gain by season 2006:-0.1 2007:-0.4 2008:+1.6 2009:-0.3 2010:+0.1 2011:+0.4 2012:+0.5 2013:-0.0 2014:+0.2 2015:+0.6 2016:+0.6 2017:+1.2 2018:+0.1 2019:-0.0 2020:+0.5 2021:-0.7 2022:-0.4 2023:+0.2 2024:-0.7 2025:+0.3
+green + stand-in QB vs live, 2018-2025 n  3742 | pairs 60.55% vs 60.66%  -0.11 (boot mean -0.11) [-0.39, +0.17], (95.00% range) better in 4 of 8 seasons | squared error -0.055 [-0.249, +0.133], 6 of 8
+                               mean-matched miss 4.696 vs 4.697, miss 4.694 vs 4.691 | weekly rank corr 0.285 vs 0.286 | top 5 scored 10.07 vs 9.96, top 12 9.19 vs 9.19
+                               rows moved 3742 of 3742 | pairs gain by season 2018:+0.1 2019:-0.0 2020:+0.5 2021:-0.7 2022:-0.4 2023:+0.2 2024:-0.7 2025:+0.3
+green + stand-in QB vs live, 2026 Weeks 3-15 n   384 | pairs 62.21% vs 61.77%  +0.44 (boot mean +0.43) [-0.48, +1.37], (95.00% range) better in 1 of 1 seasons | squared error +0.086 [-0.363, +0.521], 0 of 1
+                               mean-matched miss 4.089 vs 4.113, miss 4.093 vs 4.110 | weekly rank corr 0.343 vs 0.336 | top 5 scored 8.66 vs 9.34, top 12 8.22 vs 8.10
+                               rows moved 384 of 384
+                               (i) pooled fails; (ii) 2018-2025 fails; (iii) 2026 not vetoed -> does not pass
+                               both: does not pass

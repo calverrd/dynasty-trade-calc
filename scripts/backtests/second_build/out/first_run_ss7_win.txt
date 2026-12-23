@@ -1,0 +1,22 @@
+   team not found on a card in League B
+   weekly spread by league: {'A': 27.9, 'B': 20.7, 'C': 28.5, 'D': 25.2, 'E': 24.3, 'F': 35.3}
+  MISS each side's projected total: 78 compared, 24 the same as printed, typical gap 2.591 (median 0.100), biggest 9.20 League D 9 v 10 (first) (mine 38.20, page 47.40)
+        League D 9 v 10 (first): mine 38.200, page 47.400, gap -9.200
+        League D 11 v 12 (first): mine 96.800, page 105.800, gap -9.000
+        League D 1 v 2 (second): mine 139.500, page 148.300, gap -8.800
+        League D 7 v 8 (first): mine 45.300, page 53.500, gap -8.200
+        League D 5 v 6 (second): mine 92.900, page 101.100, gap -8.200
+        League C 10 v 12 (first): mine 112.100, page 120.200, gap -8.100
+  PASS win chance, played out at random: 39 compared, 0 the same as printed, typical gap 0.3 points (median 0.3), biggest 1.18 points League D 11 v 12 (mine 44.82, page 46.00); 0 over 2 points
+        League D 11 v 12: mine 44.816, page 46.000, gap -1.184
+        League C 4 v 7: mine 66.005, page 65.000, gap +1.005
+        League F 2 v 3: mine 40.116, page 41.000, gap -0.884
+        League C 5 v 11: mine 52.777, page 52.000, gap +0.777
+        League D 5 v 6: mine 33.753, page 33.000, gap +0.753
+        League D 1 v 2: mine 2.629, page 2.000, gap +0.629
+   for the record, every starter drawn on his own:
+  MISS win chance, starters drawn one by one: 39 compared, 0 the same as printed, typical gap 3.7 points (median 3.0), biggest 11.20 points League D 9 v 10 (mine 2.80, page 14.00); 12 over 5 points
+        League D 9 v 10: mine 2.800, page 14.000, gap -11.200
+        League C 2 v 8: mine 89.943, page 81.000, gap +8.943
+        League C 4 v 7: mine 73.582, page 65.000, gap +8.582
+        League B 19 v 20: mine 3.572, page 12.000, gap -8.428

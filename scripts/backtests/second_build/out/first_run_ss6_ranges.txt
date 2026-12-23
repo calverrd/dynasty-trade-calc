@@ -1,0 +1,68 @@
+  MISS ppr: the file's range in this scoring: 1224 compared, 1137 the same as printed, typical gap 0.051 (median 0.000), biggest 2.00 Carson Beck QB27 · ARI vs NO ceiling (mine 18.20, page 20.20)
+        Carson Beck QB27 · ARI vs NO ceiling: mine 18.200, page 20.200, gap -2.000
+        Sam Darnold QB20 · SEA vs LAR ceiling: mine 19.100, page 20.900, gap -1.800
+        Matthew Stafford QB29 · LAR vs SEA ceiling: mine 17.800, page 19.400, gap -1.600
+        Justin Herbert QB9 · LAC vs MIA ceiling: mine 23.300, page 24.800, gap -1.500
+  MISS half: the file's range in this scoring: 1176 compared, 775 the same as printed, typical gap 0.085 (median 0.000), biggest 2.00 Carson Beck QB27 · ARI vs NO ceiling (mine 18.20, page 20.20)
+        Carson Beck QB27 · ARI vs NO ceiling: mine 18.200, page 20.200, gap -2.000
+        Sam Darnold QB20 · SEA vs LAR ceiling: mine 19.100, page 20.900, gap -1.800
+        Matthew Stafford QB29 · LAR vs SEA ceiling: mine 17.800, page 19.400, gap -1.600
+        Justin Herbert QB9 · LAC vs MIA ceiling: mine 23.300, page 24.800, gap -1.500
+  MISS tep: the file's range in this scoring: 1176 compared, 986 the same as printed, typical gap 0.065 (median 0.000), biggest 2.00 Carson Beck QB27 · ARI vs NO ceiling (mine 18.20, page 20.20)
+        Carson Beck QB27 · ARI vs NO ceiling: mine 18.200, page 20.200, gap -2.000
+        Sam Darnold QB20 · SEA vs LAR ceiling: mine 19.100, page 20.900, gap -1.800
+        Matthew Stafford QB29 · LAR vs SEA ceiling: mine 17.800, page 19.400, gap -1.600
+        Justin Herbert QB9 · LAC vs MIA ceiling: mine 23.300, page 24.800, gap -1.500
+  MISS six: the file's range in this scoring: 1176 compared, 1071 the same as printed, typical gap 0.063 (median 0.000), biggest 2.30 Carson Beck QB27 · ARI vs NO ceiling (mine 21.60, page 23.90)
+        Carson Beck QB27 · ARI vs NO ceiling: mine 21.600, page 23.900, gap -2.300
+        Sam Darnold QB18 · SEA vs LAR ceiling: mine 22.500, page 24.700, gap -2.200
+        Matthew Stafford QB29 · LAR vs SEA ceiling: mine 20.900, page 22.800, gap -1.900
+        Justin Herbert QB9 · LAC vs MIA ceiling: mine 27.300, page 29.000, gap -1.700
+  MISS League C: the file's range in this scoring: 1176 compared, 1071 the same as printed, typical gap 0.067 (median 0.000), biggest 2.40 Carson Beck QB27 · ARI vs NO ceiling (mine 23.00, page 25.40)
+        Carson Beck QB27 · ARI vs NO ceiling: mine 23.000, page 25.400, gap -2.400
+        Sam Darnold QB23 · SEA vs LAR ceiling: mine 23.500, page 25.700, gap -2.200
+        Matthew Stafford QB29 · LAR vs SEA ceiling: mine 22.400, page 24.400, gap -2.000
+        Justin Herbert QB11 · LAC vs MIA ceiling: mine 28.900, page 30.800, gap -1.900
+  MISS League A: the file's range in this scoring: 1176 compared, 968 the same as printed, typical gap 0.072 (median 0.000), biggest 2.20 Carson Beck QB27 · ARI vs NO ceiling (mine 19.70, page 21.90)
+        Carson Beck QB27 · ARI vs NO ceiling: mine 19.700, page 21.900, gap -2.200
+        Sam Darnold QB22 · SEA vs LAR ceiling: mine 20.900, page 22.900, gap -2.000
+        Matthew Stafford QB29 · LAR vs SEA ceiling: mine 19.500, page 21.300, gap -1.800
+        Justin Herbert QB10 · LAC vs MIA ceiling: mine 25.900, page 27.600, gap -1.700
+  MISS kickers and D/ST, the written rule: 189 compared, 163 the same as printed, typical gap 0.014 (median 0.000), biggest 0.10 Brandon Aubrey K13 · DAL vs JAX ceiling (mine 12.20, page 12.30)
+        Brandon Aubrey K13 · DAL vs JAX ceiling: mine 12.200, page 12.300, gap -0.100
+        Cam Little K5 · JAX vs DAL ceiling: mine 13.700, page 13.800, gap -0.100
+        Trey Smack K24 · GB vs CHI ceiling: mine 11.200, page 11.300, gap -0.100
+        Brandon Aubrey K13 · DAL vs JAX median: mine 7.800, page 7.900, gap -0.100
+        Brandon McManus K29 · LAR vs SEA median: mine 6.900, page 6.800, gap +0.100
+   my range models: 29401 player-games, 2021-2025, each projected by a fit on earlier seasons
+(stopped here: my own models hit a missing player id; the first complete run follows)
+  MISS the 150 highest projections: floor, my own models: 150 compared, 0 the same as printed, typical gap 0.396 points (median 0.331), biggest 1.75 points Bijan Robinson (mine 9.35, page 7.60); 1 over 1.5 points
+        Bijan Robinson: mine 9.347, page 7.600, gap +1.747
+        CeeDee Lamb: mine 12.499, page 11.100, gap +1.399
+        Blake Corum: mine 5.770, page 7.100, gap -1.330
+        Justin Jefferson: mine 10.516, page 9.200, gap +1.316
+  MISS the 150 highest projections: median, my own models: 150 compared, 0 the same as printed, typical gap 0.416 points (median 0.321), biggest 1.89 points Bijan Robinson (mine 15.59, page 13.70); 3 over 1.5 points
+        Bijan Robinson: mine 15.594, page 13.700, gap +1.894
+        KC Concepcion Jr.: mine 11.776, page 10.100, gap +1.676
+        Anthony Richardson Sr.: mine 18.699, page 17.100, gap +1.599
+        Kenneth Walker III: mine 17.136, page 18.600, gap -1.464
+  MISS the 150 highest projections: ceiling, my own models: 150 compared, 0 the same as printed, typical gap 0.597 points (median 0.493), biggest 2.80 points Justin Jefferson (mine 21.30, page 24.10); 7 over 1.5 points
+        Justin Jefferson: mine 21.298, page 24.100, gap -2.802
+        Rico Dowdle: mine 17.447, page 15.400, gap +2.047
+        Jonathan Taylor: mine 25.574, page 23.600, gap +1.974
+        Parker Washington: mine 21.512, page 23.300, gap -1.788
+  PASS every player: floor, my own models: 471 compared, 9 the same as printed, typical gap 0.232 points (median 0.155), biggest 1.75 points Bijan Robinson (mine 9.35, page 7.60); 1 over 1.5 points
+        Bijan Robinson: mine 9.347, page 7.600, gap +1.747
+        CeeDee Lamb: mine 12.499, page 11.100, gap +1.399
+        Blake Corum: mine 5.770, page 7.100, gap -1.330
+        Justin Jefferson: mine 10.516, page 9.200, gap +1.316
+  PASS every player: median, my own models: 471 compared, 0 the same as printed, typical gap 0.280 points (median 0.195), biggest 1.89 points Bijan Robinson (mine 15.59, page 13.70); 3 over 1.5 points
+        Bijan Robinson: mine 15.594, page 13.700, gap +1.894
+        KC Concepcion Jr.: mine 11.776, page 10.100, gap +1.676
+        Anthony Richardson Sr.: mine 18.699, page 17.100, gap +1.599
+        Kenneth Walker III: mine 17.136, page 18.600, gap -1.464
+  MISS every player: ceiling, my own models: 471 compared, 0 the same as printed, typical gap 0.658 points (median 0.452), biggest 2.86 points J.K. Dobbins (mine 9.04, page 11.90); 57 over 1.5 points
+        J.K. Dobbins: mine 9.045, page 11.900, gap -2.855
+        Justin Jefferson: mine 21.298, page 24.100, gap -2.802
+        Quinn Ewers: mine 13.466, page 10.800, gap +2.666
+        Cody White: mine 1.686, page 3.900, gap -2.214
