@@ -982,4 +982,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - No file a page reads changed: index.html, scripts/proj and data are untouched; tests/proj/test_kdst.py 10 of 10.
 - Owner, Dec 23, on the roof: "Only if it makes it better." Not shown by the rule K2 passed (+0.11 pairs [-0.04, +0.26], 14 of 22 seasons), so no change; R68 holds it.
 - Gemini, Dec 23: sound, no blocker, hold every candidate. Its four points checked (PLAN.md, last section); notes only changed after its read (PLAN, NOTES, NUMBERS R67).
-- Pushed to GitHub as the branch `kdst-v3` on Dec 23 (the owner typed it). Not on main: it is lab files and notes only, and waits for his word.
+- Pushed to GitHub as the branch `kdst-v3` on Dec 23 (the owner typed it), then to main the same morning (he typed it again, asked whether the branch should go to main as well). Lab files and notes only; no file a page reads changed.
