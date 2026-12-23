@@ -1144,7 +1144,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     `newlook.js` now keeps them in memory for the visit, shared with the embedded pages. A broken row in the saved leagues, or a saved KTC copy that isn't a list, stopped the page the same way. A KTC copy pasted
     long ago stands in when ktc.json doesn't load, and read "Live": the pill says "KTC from a saved copy". Two tabs: every sync wrote its own older list over the saved leagues, so one added in the other tab was
     lost (`LG_KNOWN`). Adding a league already there wiped its username, QB setting and draft order.
-  - **Elsewhere.** Six places compared a game's date with the visitor's own: in Europe or Australia, Thursday night's game read "played" before it kicked off. `nflToday()` is New York's date, turning at 4 a.m.
+  - **Elsewhere.** Seven places compared a game's date with the visitor's own (the seventh, `injLeft`, came in with the old-tag rule): in Europe or Australia, Thursday night's game read "played" before it kicked off. `nflToday()` is New York's date, turning at 4 a.m.
     (N198). In a German browser everything reads the same but the number and date formats.
   - **Other leagues, and Safari's engine.** 90 made-up leagues of other shapes (4 to 32 teams, odd ones, two-QB, no tight end, K, D/ST and IDP, IR and taxi, 4 to 8 playoff teams from Week 14 to 16, a median
     game, divisions, orphans, an empty roster, odd team names), every place read, sums checked. With one week left the Cheat Sheet's second button read "Week null" (every league gets there in its last week); the

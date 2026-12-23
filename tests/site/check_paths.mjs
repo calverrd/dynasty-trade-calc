@@ -36,7 +36,7 @@ const M = { now: '2026-12-17T18:00Z', week: 15, type: 'regular' }, LB = '9000000
 const rand = a => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const DATA = url => /json|sleeper/.test(url) && !/\.(html|js|css)(\?|$)/.test(url);
 
-// o: { on: 'A' | 'B', hash, width, tz, tweak: (Sleeper's answers, the open league's id) => changes, store: {localStorage}, bare (nothing saved: the site's own first league, answered as Alpha), pre: a function run before the page, delay: url => ms, noWait, edit: { file: json => json } }. S.gate: a RegExp whose answers wait while it's set; S.fail: { re, st } (no st: the connection drops)
+// o: { on: 'A' | 'B', hash, width, tz, tweak: (Sleeper's answers, the open league's id) => changes, store: {localStorage}, bare (nothing saved: the site's own first league, answered as Alpha), pre: a function run before the page, proj: Sleeper's projections => changed, delay: url => ms, noWait, edit: { file: json => json } }. S.gate: a RegExp whose answers wait while it's set; S.fail: { re, st } (no st: the connection drops)
 async function open(o = {}) {
   let A, LA, body; const on = o.on || 'A', world = M => {
   A = buildMoment(ROOT, M); const B = buildMoment(ROOT, { ...M, kdef: true, field: 8, div: true }); LA = A.L; body = { ...A.body };
@@ -57,7 +57,7 @@ async function open(o = {}) {
     if (S.fail && S.fail.re.test(url)) return S.fail.st ? js(r, {}, S.fail.st) : r.abort().catch(() => 0);
     if (u.host.startsWith('localhost')) { const f = u.pathname.slice(1); if (/^probe/.test(f)) return S.probe(r, f); const w = o.edit && o.edit[f], g = A.files[f]; return (w || g) && fs.existsSync(path.join(ROOT, f)) ? js(r, [g, w].filter(Boolean).reduce((x, h) => h(x), JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')))) : r.continue().catch(() => 0); }
     if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? r.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }).catch(() => 0) : r.continue().catch(() => 0);
-    if (/api\.sleeper\.com/.test(u.host)) return js(r, A.sleeperProj(url));
+    if (/api\.sleeper\.com/.test(u.host)) return js(r, (o.proj || (x => x))(A.sleeperProj(url)));
     if (/api\.sleeper\.app/.test(u.host)) { const q = o.bare && body[p] === undefined ? p.replace(/^\/league\/\d+/, `/league/${LA}`) : p, x = /schedule\/nfl/.test(p) ? A.schedOf(+p.split('/').pop()) : body[q] !== undefined ? body[q] : []; return js(r, q !== p && x.league_id ? { ...x, league_id: p.split('/')[2] } : x); }
     return /fantasycalc/.test(u.host) ? js(r, {}, 500) : r.fulfill({ body: '' }).catch(() => 0); });
   S.css = async () => { if (OFF && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') }); };
@@ -197,8 +197,10 @@ const RUN = {
   },
   Z: async () => {
     const PL = ['league/season', 'scout/signals', 'scout/waivers', 'scout/cheat', 'stats/proj', 'stats/stream', 'card/Josh Allen|QB|overview'], clock = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.replace(/\d+:\d\d [AP]M/g, 'time')]));
-    const H = await open({ on: 'B' }), home = clock(await read(H, PL)); for (const [t, d] of [['2026-12-18T05:30Z', '2026-12-17'], ['2026-12-18T08:59Z', '2026-12-17'], ['2026-12-18T09:01Z', '2026-12-18'], ['2026-09-15T07:59Z', '2026-09-14'], ['2026-09-15T08:01Z', '2026-09-15']]) { await H.page.clock.setFixedTime(new Date(t)); const x = await H.ev('typeof nflToday === "function" ? nflToday() : "the visitor\'s date"'); ok(`Z. at ${t} the schedule's day is ${d}`, x === d, x); } await H.done('Z. Wisconsin');
-    for (const tz of ['Australia/Sydney', 'Europe/London', 'Pacific/Honolulu']) { const S = await open({ on: 'B', tz }); same(`Z. the same minute in ${tz}`, home, clock(await read(S, PL))); await S.done(`Z. ${tz}`); }
+    // and last week's tags: Out, back for Sunday's game, so set aside until Friday, the day the final report is due. It's Thursday here and Friday in Sydney
+    const proj = x => { const top = x.filter(z => z.player.position !== 'K').sort((a, b) => b.stats.pts_ppr - a.stats.pts_ppr).slice(0, 12).map(z => z.player_id); return x.map(z => (top.includes(z.player_id) ? { ...z, date: '2026-12-20', player: { ...z.player, injury_status: 'Out', metadata: { injury_return_date: '2026-12-20' } } } : z)); };
+    const H = await open({ on: 'B', proj }), home = clock(await read(H, PL)); ok('Z. an old tag is set aside here', (home['stats/proj'].match(/was Out/g) || []).length >= 5, home['stats/proj'].slice(0, 300)); for (const [t, d] of [['2026-12-18T05:30Z', '2026-12-17'], ['2026-12-18T08:59Z', '2026-12-17'], ['2026-12-18T09:01Z', '2026-12-18'], ['2026-09-15T07:59Z', '2026-09-14'], ['2026-09-15T08:01Z', '2026-09-15']]) { await H.page.clock.setFixedTime(new Date(t)); const x = await H.ev('typeof nflToday === "function" ? nflToday() : "the visitor\'s date"'); ok(`Z. at ${t} the schedule's day is ${d}`, x === d, x); } await H.done('Z. Wisconsin');
+    for (const tz of ['Australia/Sydney', 'Europe/London', 'Pacific/Honolulu']) { const S = await open({ on: 'B', tz, proj }); same(`Z. the same minute in ${tz}`, home, clock(await read(S, PL))); await S.done(`Z. ${tz}`); }
   },
   X: async () => {
     // a league-mate picks his own team name. Everyone's here carries HTML, the league's too, and one team holds five firsts, so the pick grid has names to warn about

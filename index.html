@@ -8450,7 +8450,7 @@
     const TEAM_ALIAS = { LA: 'LAR', JAC: 'JAX', WSH: 'WAS', LVR: 'LV', OAK: 'LV', SD: 'LAC', STL: 'LAR' };
     const teamKey = t => { const u = String(t || '').toUpperCase(); return TEAM_ALIAS[u] || u; };
     // (Dec 23) The day it is for the NFL schedule. Its dates are New York's, and a late game runs past midnight there, so the day turns at 4 a.m. Eastern (NUMBERS N198).
-    // Six places used the visitor's own date: in Europe, Thursday night's game read "played" before it kicked off
+    // Seven places used the visitor's own date: in Europe, Thursday night's game read "played" before it kicked off
     const NY_DATE = (() => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { return null; } })();
     function nflToday() {
       const t = new Date(Date.now() - 4 * 36e5), o = {};
@@ -13564,7 +13564,7 @@
     function injLeft(s, now) {
       const p = s && s.player, back = p && p.metadata && p.metadata.injury_return_date, day = s && s.date;
       if (!p || !INJ_ZERO.test(p.injury_status || '') || !back || !day || String(back) > String(day) || !(Number(s.stats && s.stats.pts_ppr) > 0)) return false;
-      const g = new Date(`${day}T12:00:00`), t = now || new Date(), left = Math.round((g - new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)) / 864e5);   // days to his game, by the calendar
+      const g = new Date(`${day}T12:00:00`), t = now ? new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12) : new Date(`${nflToday()}T12:00:00`), left = Math.round((g - t) / 864e5);   // days to his game, by the schedule's own day (nflToday)
       return !/^(Out|Doubtful)/i.test(p.injury_status) || left > ([3, 4, 5].includes(g.getDay()) ? INJ_FINAL_DAYS_THU : INJ_FINAL_DAYS);
     }
     // his tag this week: { inj: the one that counts, was: one set aside }
