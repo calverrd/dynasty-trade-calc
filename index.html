@@ -1717,7 +1717,7 @@
     // Odds a current starter posts 12+ PPG again next season (8+ games), by position, age band and whether
     // his PPG is above that position's median. Cells are [hits, players]. Age bands with under 10 players
     // are pooled with the next-younger band, and bands are pooled so odds never rise with age.
-    let PPG = {}, PPG_SEASON = null;
+    let PPG = {}, PPG_SEASON = null, PPG_ERR = false;
     // Sell-window and age-curve tables live in data/age-curves.json (shared with bucket-explorer.html);
     // loaded below, and every view re-renders once they arrive. NEXTY = the WR next-year formula (patch 118).
     let SELL = null, NEXTY = null;
@@ -1822,13 +1822,17 @@
       const t = nextYearText(x);
       return ` · <span title="${x.kind === 'qb' ? `QB formula (6-point passing TDs): this season's PPG, last season's and age, fit on ${x.M.n} QB seasons of ${x.M.mark || 16}+ PPG, ${x.M.seasons}` : x.kind === 'wr' ? `WR formula: this season's PPG, last season's and age, fit on ${x.M.n} WR seasons of 12+ PPG, ${x.M.seasons}` : 'Share of similar players (position, age, PPG) who posted 12+ PPG again the next season, 2015-2024'}">Next-year odds: <strong>${t.odds}</strong> ${t.tgt} (${t.paren})</span>`;
     }
-    function ageMiss() { AGE_ERR = true; try { renderTimeline(); } catch (e) { /* not on screen */ } }
+    function ageMiss() { AGE_ERR = true; try { all(); } catch (e) { /* not ready */ } }
+    function ppgMiss() { PPG_ERR = true; try { all(); } catch (e) { /* not ready */ } }
+    // what the sell lists say when they're empty: with either file missing they had said nobody was in a sell window
+    const noSells = t => (AGE_ERR || PPG_ERR ? `The ${AGE_ERR ? 'age table' : 'points file'} didn\'t load, so sell windows can\'t be worked out. Try reloading the page.` : t);
     fetch(`./data/age-curves.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (d && d.sell && d.ageCurves) { SELL = d.sell.table; AGE_R = d.ageCurves.table; NEXTY = d.nextYear || null; try { all(); } catch (e) { /* app not ready yet */ } } else ageMiss();
     }).catch(ageMiss);
     fetch(`./ppg.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (d && d.players) { PPG = aliasIndex(d.players); PPG_SEASON = d.season || null; try { all(); } catch (e) { /* app not ready yet; next render picks it up */ } }
-    }).catch(() => {});
+      else ppgMiss();
+    }).catch(ppgMiss);
 
     // ---- Prospect-model tiers (data/predraft-{wr,rb,te,qb}.json, the Profile Buckets model view) ----
     // The player card shows the model tier and the tier's real outcomes (Hit = a season at the headline PPG mark,
@@ -1964,7 +1968,7 @@
     const YS_CACHE = { key: '', pct: {} };
     // young-player hit odds by position, sorted (percentile pool for youngScore and pickYoungScore)
     function ensureYoungCache() {
-      const key = `${P.length}|${Object.keys(MODEL).length}|${Y2IDX.season}`;
+      const key = `${VALUES_REV}|${P.length}|${Object.keys(MODEL).length}|${Y2IDX.season}`;
       if (YS_CACHE.key !== key) {
         YS_CACHE.key = key; YS_CACHE.pct = {};
         const by = {};
@@ -2631,6 +2635,7 @@
       // (Dec 8) the Finder's player / partner / focus menus show values and sort by them: refill them whenever values change
       // (they were filled once, before the first values existed, so the live menu showed "(QB · 0)" and sorted at random)
       populateIdeaSelectors();
+      populateDropdowns();   // the chart's owner menu says each team's tag, so it comes after the values (filled before them, a newly picked league's menu had tags worked out against the last league's lineups)
       all();
       sendValuesToFrames();
       sendDraftCtx();
@@ -3328,7 +3333,7 @@
     // a line that says to sync a league: while the saved one is loading, or when it didn't load, that's what it says instead
     const syncHint = how => { const nm = activeLeague.name || 'your league'; return owners.length || !activeLeague.id ? how : !SYNC_FAILED ? `Loading ${nm}…` : SYNC_FAILED === 'gone' ? `Sleeper can't find ${nm}.` : `${nm} didn't load. Try Sync in the top bar.`; };
     // the league at the top didn't load: the last one's teams don't stay up under its name
-    function clearTeams() { T = {}; OWN = {}; SID_OWNER = {}; RID_TO_KEY = {}; SLOT_BY_RID = {}; owners = []; TEAMS_LID = null; TRADE_HISTORY = null; BRACKET_NOTE = ''; populateDropdowns(); }
+    function clearTeams() { T = {}; OWN = {}; SID_OWNER = {}; RID_TO_KEY = {}; SLOT_BY_RID = {}; owners = []; TEAMS_LID = null; TRADE_HISTORY = null; BRACKET_NOTE = ''; }
     // A trade, the Finder's player and an open card know a player by his place in P. A new P has him somewhere else: a trade built while the page was loading, or before a
     // QB setting change, turned into other players. They move with him; one the new list doesn't have leaves the trade, and its name is returned
     function movePids(from, to) {
@@ -3728,7 +3733,7 @@
         SLOT_BY_RID = slotByRosterId;
         RID_TO_KEY = rosterIdToKey;
         if (TH_LID !== activeLeague.id) st.thFilter = 'ALL';   // (Dec 14, Gemini) a new league starts on every manager's trades
-        TRADE_HISTORY = null; // re-load for the newly synced league (in the background when Auto is on)
+        TRADE_HISTORY = null; TH_BAD = 0; PLAYOFF.failed = 0; // re-load for the newly synced league (in the background when Auto is on)
         loadAutoFit();
         applyAutoAdj();
         owners = Object.keys(T).sort((a, b) => T[a].n.localeCompare(T[b].n)); TEAMS_LID = owners.length ? lid : null;
@@ -3755,8 +3760,7 @@
         if (!st.tB || !T[st.tB] || st.tB === st.tA) st.tB = owners.find(o => o !== st.tA) || '';
         if (!st.radarTeam || !T[st.radarTeam]) st.radarTeam = st.tA;
 
-        populateDropdowns();
-        recompute();   // also fills the Finder's menus, once values exist
+        recompute();   // also fills the menus, once values exist
 
         const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         const ktcDateStr = KTC_UPDATED_AT ? new Date(KTC_UPDATED_AT).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
@@ -3812,8 +3816,7 @@
       HISTORY_TRIED = true;
       try {
         const res = await fetch(`./ktc-history.json?t=${Date.now()}`, { cache: 'no-store' });
-        if (!res.ok) return;
-        const d = await res.json();
+        const d = res.ok ? await res.json() : {};   // no KTC file: FantasyCalc's history is still asked for
         const dates = Object.keys(d.days || {}).sort();
         if (dates.length) HISTORY = { dates, days: d.days, rankCache: {} };
       } catch (e) { /* no history file yet */ }
@@ -3885,11 +3888,13 @@
     const SRC_NAME = { ktc: 'KTC', fc: 'FantasyCalc', blend: 'Blend' };
     // Graph the calculator's own source when there's enough saved history for it; otherwise KTC
     function listMode() {
-      return st.src !== 'ktc' && FC_HISTORY && (useSfValues(activeLeague) ? FC_HISTORY.dates.length : FC_HISTORY.dates.filter(fcHas1qb).length) >= 2 ? st.src : 'ktc';
+      const m = st.src !== 'ktc' && FC_HISTORY && (useSfValues(activeLeague) ? FC_HISTORY.dates.length : FC_HISTORY.dates.filter(fcHas1qb).length) >= 2 ? st.src : 'ktc';
+      return m === 'blend' && !HISTORY ? 'fc' : m;   // KTC's history didn't load: half a blend isn't one (a short list was still headed "Blend value change")
     }
     function graphMode(p) {
-      if (listMode() === 'ktc' || !p || p.pick) return 'ktc';
-      return histSeries(p, 0, st.src).length >= 2 ? st.src : 'ktc';
+      const m = listMode();
+      if (m === 'ktc' || !p || p.pick) return 'ktc';
+      return histSeries(p, 0, m).length >= 2 ? m : 'ktc';
     }
     // Column in a history row for this league's format (TE rows carry the TE-premium tiers)
     function histCol(pos) {
@@ -4186,7 +4191,7 @@
       }
       const F = STATS.files[sel];
       // (Dec 13, Gemini chart audit) a file that failed says so, as Career does (it waited on "Loading" until the 30-second retry)
-      if (!F) { statsLoad(sel); box.innerHTML = pills + `<div class="text-xs ${MUTED}">${STATS.fail[sel] && !STATS.loading[sel] ? `Couldn’t load ${sel} stats; open it again in a moment to retry.` : `Loading ${sel}…`}</div>`; return; }
+      if (!F) { statsLoad(sel); box.innerHTML = pills + `<div class="text-xs ${MUTED}">${statsWait(sel)}</div>`; return; }
       const pl = statsPlFor(F, p);
       if (!pl || !pl.rows.length) { box.innerHTML = pills + `<div class="text-xs ${MUTED}">No ${sel} regular-season stats for ${esc(p.name)}.</div>`; return; }
       const NL = NLON(), ps = pos === 'ALL' ? pl.pos : pos, cols = NL ? pmnStatsCols(colsFor(F), ps) : colsFor(F), A = statsAgg(pl, pl.rows, sc, ps);
@@ -4600,7 +4605,7 @@
     const PMN_SCHED = new Set();   // schedules the card has asked for, once each: the page keeps one season's at a time
     function pmnSeasonPanel(p) {
       const S = pmnSeasonAgg(p);
-      if (!S) return `<div class="pmn-panel p-3.5">${pmnLbl('This season')}<div class="text-xs ${PMN_MUT} mt-1">Loading stats…</div></div>`;
+      if (!S) return `<div class="pmn-panel p-3.5">${pmnLbl('This season')}<div class="text-xs ${PMN_MUT} mt-1">${STATS.index ? statsWait(STATS.index.current) : STATS.err || 'Loading stats…'}</div></div>`;
       const SL = pmnSeasonLbl(S.y), snote = SL.note ? `<div class="text-[10.5px] ${PMN_MUT}">${SL.note}</div>` : '';
       if (S.none) return `<div class="pmn-panel p-3.5">${pmnLbl(SL.t)}<div class="text-xs ${PMN_MUT} mt-1">No ${S.y} regular-season games.</div>${snote}</div>`;
       const A = S.A, f = statsFmt;
@@ -4910,7 +4915,7 @@
       if (tab === 'value') pmnRenderValue(p);
       // hist cards (past players) keep their three record panels on Overview and have no Outlook tab
       if (tab === 'outlook') document.getElementById('pmnOutlook').innerHTML = [pmnCurvePanel(p), pmnLivePanel(p), pmnTierPanel(p), pmnCompsPanel(p), pmnLadderPanel(p), pmnAgePanel(p)].filter(Boolean).join('')
-        || `<div class="pmn-panel p-3.5 text-xs ${PMN_MUT}">No outlook models cover ${esc(p.name || 'this player')} yet.</div>`;
+        || `<div class="pmn-panel p-3.5 text-xs ${PMN_MUT}">${/^(QB|RB|WR|TE)$/.test(p.pos) && !MODEL[p.pos] ? `The ${p.pos} model file hasn't loaded. If it stays that way, try reloading the page.` : `No outlook models cover ${esc(p.name || 'this player')} yet.`}</div>`;
       if (tab === 'stats') renderPmStats(p);
       if (folds.length) body.querySelectorAll('details').forEach(d => { if (folds.includes(fold(d))) d.open = true; });
       const foot = document.getElementById('pmnFoot'), fh = pmnFootHtml(p, kind);
@@ -4996,21 +5001,23 @@
     let TRADE_HISTORY_LOADING = false;
     let TRADE_PREV_MGR = new Set();   // roster ids whose manager changed since last season (L-03)
     let TH_LID = null, TH_AGAIN = false;   // the league the list is for; a load asked for another league while one ran
+    let TH_BAD = 0;   // how many of the last load's requests Sleeper didn't answer
     async function loadTradeHistory() {
       // (Dec 14, Gemini's League audit) asked for a new league while the old league's load runs: start it when that one ends
       if (TRADE_HISTORY_LOADING && TH_LID !== activeLeague.id) TH_AGAIN = true;
       if (TRADE_HISTORY || TRADE_HISTORY_LOADING || !owners.length) return;
       TRADE_HISTORY_LOADING = true; TH_LID = activeLeague.id;
       renderTradeHistory();
-      const leagueId = activeLeague.id;
+      const leagueId = activeLeague.id, get = u => fetch(u).then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(r.status))).catch(() => { bad++; return []; });   // 404 = last season's league was deleted: an answer
+      let bad = 0;
       try {
         const leagues = [{ id: activeLeague.id, season: activeLeague.season }];
         if (activeLeague.prevId) leagues.push({ id: activeLeague.prevId, season: activeLeague.season ? activeLeague.season - 1 : null });
         const reqs = [];
-        leagues.forEach(lg => { for (let wk = 0; wk <= 18; wk++) reqs.push(fetch(`https://api.sleeper.app/v1/league/${lg.id}/transactions/${wk}`).then(r => r.ok ? r.json() : []).catch(() => []).then(a => (a || []).map(t => ({ ...t, _season: lg.season })))); });
+        leagues.forEach(lg => { for (let wk = 0; wk <= 18; wk++) reqs.push(get(`https://api.sleeper.app/v1/league/${lg.id}/transactions/${wk}`).then(a => (a || []).map(t => ({ ...t, _season: lg.season })))); });
         // (Dec 9 League audit L-03) who held each roster last season: a roster that changed hands keeps last season's
         // trades out of the new manager's name and totals
-        const own = await Promise.all(leagues.map(lg => fetch(`https://api.sleeper.app/v1/league/${lg.id}/rosters`).then(r => (r.ok ? r.json() : [])).catch(() => [])));
+        const own = await Promise.all(leagues.map(lg => get(`https://api.sleeper.app/v1/league/${lg.id}/rosters`)));
         const all = (await Promise.all(reqs)).flat();
         if (leagueId !== activeLeague.id) return; // league switched while loading
         const ownOf = L => new Map((L || []).map(r => [r.roster_id, String(r.owner_id || '')]));
@@ -5020,18 +5027,19 @@
         TRADE_HISTORY = all
           .filter(t => t && t.type === 'trade' && t.status === 'complete' && !seen.has(t.transaction_id) && seen.add(t.transaction_id))
           .sort((a, b) => (b.status_updated || b.created || 0) - (a.status_updated || a.created || 0));
+        if (bad && !TRADE_HISTORY.length) TRADE_HISTORY = null;   // not "no trades": nobody knows yet
       } catch (e) {
         // (Dec 14, Gemini's League confirmation) an old league's failure: the finally below still clears the flag and starts
         // the new league's load, but nothing after it should draw or fit on the old league's account
         if (leagueId !== activeLeague.id) return;
-        TRADE_HISTORY = [];
+        TRADE_HISTORY = null; bad = bad || 1;
       } finally {
         TRADE_HISTORY_LOADING = false;
         if (leagueId !== activeLeague.id) { TH_LID = null; if (TH_AGAIN) { TH_AGAIN = false; setTimeout(() => loadTradeHistory(), 0); } }
         else TH_AGAIN = false;   // back on the league it loaded (A -> B -> A): nothing left to start
       }
-      if (refreshAutoFit()) { all(); return; }
-      renderTradeHistory();
+      TH_BAD = bad;
+      if (refreshAutoFit()) all(); else renderTradeHistory();
       if (st.tab === 'about') { try { renderAbout(); } catch (e) {} }   // the Auto pill reads the fit
       syncControls();
     }
@@ -5123,14 +5131,14 @@
     function srcAdj(m) { return st.adjAuto ? autoAdjFor(m).k : st.adj; }
     // Fit every source on this league's recent trades (only once trade history is loaded)
     function refreshAutoFit() {
-      if (!TRADE_HISTORY) return false;
+      if (!TRADE_HISTORY || TH_BAD) return false;   // nor from part of the list: Sleeper down for a minute had wiped the league's saved fit
+      const at = () => ['ktc', 'fc', st.src].map(m => srcAdj(m).toFixed(4)).join(), before = at();   // KTC's and FantasyCalc's too: the consensus check and Blend read them
       const cal = calibrateAdj(TRADE_HISTORY.map(gradeTrade));
       AUTO_FIT = { league: activeLeague.id, w: st.w, n: cal.n, uneven: cal.uneven || 0,
         fit: cal.best == null ? {} : { ktc: cal.bestK, fc: cal.bestF, blend: cal.bestB } };
       try { localStorage.setItem(autoFitKey(), JSON.stringify(AUTO_FIT)); } catch (e) {}
-      const before = st.adj;
       applyAutoAdj();
-      return Math.abs(before - st.adj) > 1e-9;
+      return at() !== before;
     }
     function autoAdjNote() {
       const a = autoAdjFor(st.src);
@@ -5188,7 +5196,8 @@
       const box = document.getElementById('tradeHistoryBox');
       if (!box) return;
       if (TRADE_HISTORY_LOADING) { box.innerHTML = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">Loading trades from Sleeper…</div>'; return; }
-      if (!TRADE_HISTORY) { box.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync a league to load its trade history.'))}</div>`; return; }
+      const again = ' <button type="button" data-thretry="1" class="min-h-[44px] sm:min-h-0 px-2 py-1 rounded-lg font-bold text-blue-700 dark:text-blue-300 underline cursor-pointer">Try again</button>';
+      if (!TRADE_HISTORY) { box.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${owners.length && TH_BAD ? `Sleeper didn't send this league's trades.${again}` : esc(syncHint('Sync a league to load its trade history.'))}</div>`; return; }
       if (!TRADE_HISTORY.length) { box.innerHTML = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No completed trades found this season or last.</div>'; return; }
       const graded = TRADE_HISTORY.map(gradeTrade);
       // Per-manager summary: value received minus value sent, at today's values
@@ -5235,7 +5244,7 @@
       // (Dec 9 League audit L-02) "Show all" shows all: 60 on wide screens and 5 on phones until it's tapped, then every trade
       const thCap = (st.scoutAll || {}).th ? list.length : scoutCap('th', 60, 5);
       const calFold = window.innerWidth < 640 ? `<details class="rounded-xl border border-[#e3e6eb] dark:border-[#2a3039] px-2.5 py-2 text-xs"><summary class="cursor-pointer font-bold">Value adjustment &amp; source check</summary><div class="pt-2">${calHtml}</div></details>` : calHtml;
-      box.innerHTML = `${calFold}
+      box.innerHTML = `${TH_BAD ? `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae]" data-thmissing="1">Sleeper didn't answer for part of this list, so some trades may be missing.${again}</div>` : ''}${calFold}
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead><tr class="border-b border-[#e3e6eb] dark:border-[#2a3039] text-[11px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
@@ -6978,7 +6987,7 @@
     // Playoff / bye / title odds before → after the trade in the calculator, for both teams
     function tradeOddsStrip(sendAIds, sendBIds) {
       if (owners.length < 4 || !activeLeague.id || !st.A.length || !st.B.length) return '';
-      if (!playoffData()) { return `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">Loading playoff odds…</div>`; }
+      if (!playoffData()) { return `<div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${playoffFailed() ? 'No playoff odds right now: Sleeper didn\'t send all of this season\'s matchups.' : 'Loading playoff odds…'}</div>`; }
       const idsA = [...(T[st.tA].ids || []).filter(id => !sendAIds.has(id)), ...sendBIds];
       const idsB = [...(T[st.tB].ids || []).filter(id => !sendBIds.has(id)), ...sendAIds];
       const x = tradeOddsImpact([{ key: st.tA, idsAfter: idsA }, { key: st.tB, idsAfter: idsB }]);
@@ -7114,7 +7123,7 @@
     const priceChip = p => { const t = priceTag(p); if (!t) return ''; const hi = t.t === 'high';
       return ` <span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${hi ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300' : 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300'}" title="Among ${t.grp}: value ${t.vp}th percentile, model odds ${t.op}th percentile (${esc(t.y.lbl)}). A soft label: not yet validated against later prices.">Priced ${hi ? 'high' : 'low'}</span>`; };
     function posValuePct(p) {
-      const key = `${P.length}|${st.src}|${st.w}|${Object.keys(MODEL).length}|${Y2IDX.season}`;
+      const key = `${VALUES_REV}|${P.length}|${st.src}|${st.w}|${Object.keys(MODEL).length}|${Y2IDX.season}`;
       if (VP_CACHE.key !== key) { VP_CACHE.key = key; VP_CACHE.a = {}; P.forEach(q => { if (q.pick || !V[q.id] || !youngOdds(q)) return; (VP_CACHE.a[q.pos] = VP_CACHE.a[q.pos] || []).push(V[q.id]); }); Object.values(VP_CACHE.a).forEach(a => a.sort((x, z) => x - z)); }
       const a = VP_CACHE.a[p.pos], v = V[p.id]; if (!a || a.length < 5 || !v) return null;
       let lo = 0; while (lo < a.length && a[lo] < v) lo++;
@@ -7204,8 +7213,11 @@
       if ((document.getElementById('ideaGoalSel')?.value || 'closest') !== 'hit') return;
       ideas.forEach(x => { const h = ideaHit(x.send, x.recv); x.score += Math.max(-25, Math.min(30, h.d * 25)) + (h.best >= 50 ? 8 : h.best >= 30 ? 3 : 0); });
     }
+    // everything a kept verdict was worked out with; when any of it changes it's worked out again (the Finder's calls didn't follow the league's weekly scores
+    // once they landed, so an idea could say Coin flip and its trade card Lean yes; the every-team list didn't follow the Fair and adjustment sliders)
+    const ideaRev = () => [VALUES_REV, st.src, st.w, st.adj, st.adjAuto, srcAdj('ktc'), srcAdj('fc'), st.fair, lineupScale().k, Y2IDX.rev].join('|');
     function ideaCard(tKey, partner, send, recv, meArch) {
-      const key = `${tKey}>${partner}|${meArch || ''}|${send.map(x => x.id).join(',')}|${recv.map(x => x.id).join(',')}|${VALUES_REV}|${st.src}|${st.w}|${st.adj}|${st.adjAuto}|${st.fair}|${Y2IDX.rev}`;
+      const key = `${tKey}>${partner}|${meArch || ''}|${send.map(x => x.id).join(',')}|${recv.map(x => x.id).join(',')}|${ideaRev()}`;
       if (IDEA_TAKE_CACHE.has(key)) return IDEA_TAKE_CACHE.get(key);
       const keep = { A: st.A, B: st.B, tA: st.tA, tB: st.tB };
       let out = null;
@@ -7610,7 +7622,7 @@
       const tKey = document.getElementById('ideaTeamSel')?.value;
       if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync league rosters to generate tailored trade ideas.'))}</div>`; return; }
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL', goal = document.getElementById('ideaGoalSel')?.value || 'closest';
-      const key = [VALUES_REV, tKey, posF, goal, ideaTol(), ideaArch(), ideaMeArch(tKey), owners.join(',')].join('|');
+      const key = [ideaRev(), tKey, posF, goal, ideaTol(), ideaArch(), ideaMeArch(tKey), owners.join(',')].join('|');
       if (!ALL_IDEAS || ALL_IDEAS.key !== key) {
         const run = ++ALL_RUN;
         const teams = owners.filter(o => o !== tKey && ideaArchOk(o));   // Partners filter
@@ -8210,7 +8222,7 @@
       // this week's game (renderMatchups records it for the current week)
       const m = MU.mine && MU.mine.lid === activeLeague.id ? MU.mine : null;
       const pc = x => (x < 0.005 ? '<1%' : x > 0.995 ? '>99%' : `${Math.round(x * 100)}%`), f1 = x => (Math.round(x * 10) / 10).toFixed(1);
-      let muLbl = 'Matchup', muVal = 'Loading…', muNote = '';
+      let muLbl = 'Matchup', muVal = playoffFailed() ? 'Not available' : 'Loading…', muNote = '';
       if (m && !m.loading) {
         muLbl = m.over ? 'Season' : `Wk ${m.w}${m.isPo ? ' · playoffs' : ''}`;
         const res = m.opp && m.status !== 'upcoming' ? `${m.status === 'final' ? (m.a > m.b ? 'W ' : m.a < m.b ? 'L ' : 'T ') : 'Live '}${f1(m.a)}–${f1(m.b)}` : '';
@@ -8658,7 +8670,7 @@
       const aCls = { contender: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', retool: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', rebuild: 'bg-blue-500/15 text-blue-700 dark:text-blue-300' }[a.archetype] || 'bg-slate-500/15 text-slate-700 dark:text-slate-300';
       const tile = (attr, lbl, val, note, cls = '') => `<button type="button" ${attr} class="min-w-0 text-left min-h-[44px] px-2.5 py-2 rounded-lg bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] hover:border-blue-500/50 cursor-pointer">
           <div class="text-[10px] uppercase font-bold tracking-wider ${MUTED} truncate">${lbl}</div><div class="font-extrabold tabular-nums truncate ${cls}">${val}</div>${note ? `<div class="text-[10px] ${MUTED} truncate">${note}</div>` : ''}</button>`;
-      const sells = S.age + S.cold;
+      const sells = S.age + S.cold, noAge = AGE_ERR || PPG_ERR;
       el.innerHTML = `<div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-1.5 min-w-0"><strong class="text-sm truncate">For ${esc(T[ME].n)}${over ? '' : ' this week'}</strong><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${aCls}">${esc(a.label)}</span></div>
           ${over ? `<span class="text-[11px] ${MUTED}">Season over</span>` : wk ? `<span class="text-[11px] ${MUTED} tabular-nums">Week ${wk}</span>` : ''}
@@ -8666,7 +8678,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
           ${over ? tile('data-scsub="waivers"', 'Injured starters', 'Season over', 'no more lineups to fill') : tile('data-scjump="inj"', 'Injured starters', S.inj == null ? 'Checking…' : S.inj ? `${S.inj} out · fill-ins` : 'All healthy', S.inj ? 'tap for who fills in' : '', S.inj ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400')}
           ${tile('data-scsub="signals"', 'Buy · role risers', S.rpt ? `${S.buy} target${S.buy === 1 ? '' : 's'}` : SCOUT_RPT_ERR ? 'Not available' : 'Loading…', S.rpt ? (S.wait ? `+${S.wait} to hold or wait on` : 'on other rosters or free') : '', 'text-emerald-600 dark:text-emerald-400')}
-          ${tile('data-scsub="signals"', 'Sell / hold · yours', S.rpt ? `${sells} sell${sells === 1 ? '' : 's'} · ${S.hot} hold` : SCOUT_RPT_ERR ? 'Not available' : 'Loading…', S.rpt ? `${S.age} age · ${S.cold} running cold` : '')}
+          ${tile('data-scsub="signals"', 'Sell / hold · yours', S.rpt ? `${noAge ? S.cold : sells} sell${(noAge ? S.cold : sells) === 1 ? '' : 's'} · ${S.hot} hold` : SCOUT_RPT_ERR ? 'Not available' : 'Loading…', S.rpt ? `${noAge ? 'age list didn\'t load' : `${S.age} age`} · ${S.cold} running cold` : '')}
           ${tile('data-scsub="depth" data-sccuff="1"', 'Open handcuffs', cuffs == null ? (DC.err ? 'Not available' : 'Loading…') : `${cuffs} 🧲 RB2${cuffs === 1 ? '' : 's'}`, 'free, RB1 hurt or 26.5+', 'text-blue-700 dark:text-blue-300')}
         </div>`;
     }
@@ -9156,7 +9168,7 @@
         // (Dec 6) the window comes from the players listed, not from whichever row happens to be first
         const listed = ups.concat(downs), part = listed.filter(x => !x.t.full && x.t.from);
         sub.textContent = src === 'fc'
-          ? 'Not enough saved KTC history yet, so this shows FantasyCalc’s 30-day change. KTC 7-day and 30-day movers appear as daily snapshots build up.'
+          ? 'KTC’s value history didn’t load, so this shows FantasyCalc’s 30-day change.'
           : !listed.length ? `No ${who === 'fa' ? 'free agent' : who === 'me' ? 'player on your roster' : 'player'} worth 1,000+ moved over the last ${days} days (${SRC_NAME[lm]} values).`
           : `${SRC_NAME[lm]} value change over ${part.length === listed.length ? `the ${(lm === 'ktc' ? HISTORY : FC_HISTORY).dates.length} days saved so far (since ${shortDate(part.map(x => x.t.from).sort()[0])})` : `the last ${days} days${part.length ? ` (${part.length} of the ${listed.length} listed ${part.length === 1 ? 'has' : 'have'} fewer saved days)` : ''}`}. Click a player for his graphs.`;
       }
@@ -9268,7 +9280,7 @@
       const head = NLON() ? lgFoldHead('Sell windows on your roster', sellSub)   // New look: the method behind a tap
         : `<div><h2 class="text-sm font-bold">Sell windows on your roster</h2>
         <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${sellSub}</p></div>`;
-      if (!mine.length) { el.innerHTML = head + `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">No players on your roster are in a sell window right now.</div>`; return; }
+      if (!mine.length) { el.innerHTML = head + `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${noSells('No players on your roster are in a sell window right now.')}</div>`; return; }
       const { rows } = getLeaguePartnerProfiles();
       const buyers = pos => rows.filter(r => r.o !== ME && r.arch.label === 'Contender').sort((a, b) => a.posTotals[pos] - b.posTotals[pos]).slice(0, 2).map(r => r.t.n);
       el.innerHTML = head + `<div class="grid sm:grid-cols-2 gap-2">${mine.map(p => {
@@ -9448,7 +9460,7 @@
         `His chance of 12+ PPG again next season, from players of the same position, age and PPG (2015–24). RBs from 27, WRs from 29 (under 15 PPG) or 31, TEs from 31 (under 14.4). Check on 2026 so far (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} flagged starters repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected, so the table may be too pessimistic; it gets refit after Week 18.`,
         sells.map(x => rowHtml(x.p, x.o, `${NL ? '' : `<span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${x.si.flag === 'now' ? 'bg-rose-500/15 text-rose-700 dark:text-rose-300' : 'bg-amber-400/20 text-amber-800 dark:text-amber-300'}">${x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW'}</span> `}age ${x.si.age.toFixed(1)} · ${x.si.last ? `under 8 games in ${PPG_SEASON}: no repeat odds` : `${x.si.odds}% repeat 12+ (${x.si.k} of ${x.si.n} like him)`}`,
           `${x.si.ppg} PPG in ${x.si.season}${x.p.f > 0 && x.p.k > 0 ? ` · ask ${fmt(Math.max(x.p.f, x.p.k))} (${x.p.f >= x.p.k ? 'FantasyCalc' : 'KTC'}, the higher price)` : ''}`, x.o === ME ? findBtn(x.p) : '', x.si.flag === 'now' ? 'SELL NOW' : 'SELL WINDOW', 'age')),
-        view === 'mine' || view === 'suggested' ? 'No age sells on your roster right now.' : 'No age sells right now.', 'Age table',
+        noSells(view === 'mine' || view === 'suggested' ? 'No age sells on your roster right now.' : 'No age sells right now.'), 'Age table',
         `Past his position's age cliff. 2026 check (through Week ${SELL_CHECK.thru}): ${SELL_CHECK.hit} of ${SELL_CHECK.n} repeated 12+ against about ${Math.round(SELL_CHECK.exp)} expected; refit after Week 18.`);
       // 3. Sell-lean: running cold
       const cold = R ? reportRows(R.cold, 'sell') : [];
@@ -9611,7 +9623,7 @@
     // Without a fresh depth.json, RB1 / RB2 fall back to value order.
     let DEPTH = null, BFSH = null;
     fetch(`./depth.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
-      if (d && d.teams && Date.now() - Date.parse(d.updatedAt) < 4 * 864e5) { DEPTH = d; try { all(); } catch (e) { /* not ready */ } }
+      if (d && d.teams && Date.now() - Date.parse(d.updatedAt) < 4 * 864e5) { DEPTH = d; try { if (owners.length) recompute(); else all(); } catch (e) { /* not ready */ } }   // with a league in, not just a redraw: lineups, waiver levels and the best free agents leave out long-term injured players, and are kept until values change
     }).catch(() => {});
     fetch(`./bf.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (d && d.players) { BFSH = aliasIndex(d.players); try { all(); } catch (e) { /* not ready */ } }
@@ -9863,9 +9875,9 @@
         return;
       }
       const synced = owners.length > 0, phone = window.innerWidth < 640, NL = NLON();
-      if (!synced && DC.f !== 'all') DC.f = 'all';
-      // (Dec 8) New look: rows filter to handcuffs / my teams / available (Classic dims instead); starts on handcuffs
-      if (NL && !DC.nlInit) { DC.nlInit = true; if (synced && DC.view === 'pos' && DC.pos === 'RB') DC.f = 'cuff'; }
+      if (!synced) { DC.f = 'all'; DC.nlInit = false; }
+      // (Dec 8) New look: rows filter to handcuffs / my teams / available (Classic dims instead); starts on handcuffs once the league is in (opened before that, it stayed on All 32)
+      if (NL && synced && !DC.nlInit) { DC.nlInit = true; if (DC.view === 'pos' && DC.pos === 'RB') DC.f = 'cuff'; }
       if (!NL && DC.f === 'cuff') DC.f = 'all';
       const cuffOk = DC.view === 'pos' && DC.pos === 'RB' && synced, nlf = DC.f === 'cuff' && !cuffOk ? 'all' : DC.f;
       const teams = Object.keys(DC.data.teams).sort();
@@ -9959,12 +9971,13 @@
     });
     document.getElementById('scoutStash')?.addEventListener('change', e => { if (e.target.id === 'dcTeam') { DC.team = e.target.value; renderDepthCharts(); } });
     // ---- Playoff odds (simulates the rest of the regular season) ----
-    let PLAYOFF = { key: '', data: null, loading: false };
+    let PLAYOFF = { key: '', data: null, loading: false };   // after a load with weeks missing: lid + failed (when)
+    const playoffFailed = () => !!PLAYOFF.failed && PLAYOFF.lid === activeLeague.id, PO_AGAIN = '<button type="button" data-poretry="1" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg text-xs font-bold border border-[#d6dbe3] dark:border-[#2e3540] hover:bg-[#eef0f4] dark:hover:bg-[#232933] cursor-pointer">Try again</button>';
     // This league's matchups, or null (and a reload starts) when what's loaded belongs to another league. Before Nov 30
     // a league switch kept the first league's weeks, so playoff odds ran on the wrong league's scores until a reload.
     function playoffData() {
       if (PLAYOFF.data && String(PLAYOFF.key).startsWith(`${activeLeague.id}|`)) return PLAYOFF.data;
-      if (activeLeague.id && !PLAYOFF.loading) loadPlayoffData();
+      if (activeLeague.id && !PLAYOFF.loading && !(playoffFailed() && Date.now() - PLAYOFF.failed < 6e4)) loadPlayoffData();   // a minute's wait after a failure
       return null;
     }
     async function loadPlayoffData() {
@@ -9972,18 +9985,20 @@
       const key = `${lg.id}|${owners.length}|${Object.values(T).map(t => t.r).join(',')}`;
       if (!lg.id || PLAYOFF.loading || PLAYOFF.key === key) return;
       PLAYOFF.loading = true;
+      const k0 = lineupScale().k;
       try {
         const regEnd = (Number(lg.playoffWeekStart) || 15) - 1;
-        const reqs = [];
-        for (let w = 1; w <= regEnd; w++) reqs.push(fetch(`https://api.sleeper.app/v1/league/${lg.id}/matchups/${w}`).then(r => (r.ok ? r.json() : [])).catch(() => []));
+        const reqs = []; let bad = 0;
+        for (let w = 1; w <= regEnd; w++) reqs.push(fetch(`https://api.sleeper.app/v1/league/${lg.id}/matchups/${w}`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : Promise.reject(r.status))).catch(() => { bad++; return []; }));
         const weeks = await Promise.all(reqs);
         const state = await fetch('https://api.sleeper.app/v1/state/nfl').then(r => (r.ok ? r.json() : null)).catch(() => null);
         // (Dec 21) no answer on the NFL week: the last week with points stands in (the card fell back to Week 1, "Upcoming")
         const lastPts = weeks.reduce((g, wk, i) => ((wk || []).some(m => Number(m.points) > 0) ? i + 1 : g), 0);
-        PLAYOFF = { key, data: { weeks, regEnd, state: state || { season: lg.season, season_type: 'regular', week: Math.max(1, lastPts), guess: true } }, loading: false, at: Date.now() };
+        // (Dec 23) a week Sleeper didn't send isn't a week nobody played: the odds read "14 regular-season weeks left" in December
+        PLAYOFF = bad ? { key: '', data: null, loading: false, lid: lg.id, failed: Date.now() } : { key, data: { weeks, regEnd, state: state || { season: lg.season, season_type: 'regular', week: Math.max(1, lastPts), guess: true } }, loading: false, at: Date.now() };
         renderPlayoffCard();
         try { renderMatchups(); } catch (e) { console.error(e); }
-        try { renderCalc(); fillIdeaOdds(); } catch (e) { console.error(e); }
+        try { renderCalc(); if (lineupScale().k !== k0) renderTradeIdeas(); fillIdeaOdds(); } catch (e) { console.error(e); }   // the Finder's calls use the same lineup scale as the card's
       } catch (e) {
         PLAYOFF.loading = false;
       }
@@ -10248,7 +10263,7 @@
       if (MU.names || MU.namesLoading) return;
       MU.namesLoading = true;
       fetch('./data/sleeper-names.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); csRedraw(); if (UV.rook && STV.sub === 'usage' && st.tab === 'stats') renderUsage(); });
+        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); csRedraw(); if (st.tab === 'stats' && STV.sub === 'usage' && UV.rook) renderUsage(); if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); });
     }
     function muBrackets(lid) {
       if (MU.br[lid]) return MU.br[lid].data;
@@ -10455,7 +10470,7 @@
         }
         if (isK) {
           if (!kMap) { kMap = {}; projKRows(kScoringNow().sc, () => {}).forEach(r => { kMap[r.sid] = r; }); }
-          return kMap[sid] ? { v: kMap[sid].v, pos: 'K' } : null;
+          return kMap[sid] ? { v: kMap[sid].v, pos: 'K', team: kMap[sid].team } : null;   // his team says whether his game is over: without it he counted as done
         }
         if (!F.def || !F.def.length) return null;
         const tm = teamKey(sid), g = (SCHED.data || []).find(x => Number(x.week) === w && (teamKey(x.home) === tm || teamKey(x.away) === tm));
@@ -10474,7 +10489,7 @@
       el.classList.remove('hidden');
       if (MU.lid !== lid) MU = { ...MU, lid, week: null, all: false, open: null };
       const d = playoffData();
-      if (!d) { el.innerHTML = cardHead('Matchups', 'Loading this season\'s matchups from Sleeper…'); return; }
+      if (!d) { el.innerHTML = playoffFailed() ? cardHead('Matchups', 'Sleeper didn\'t send all of this season\'s matchups.') + PO_AGAIN : cardHead('Matchups', 'Loading this season\'s matchups from Sleeper…'); if (NLON() && playoffFailed()) lgSnap(); return; }
       const regEnd = d.regEnd, pws = regEnd + 1, rt = Number(lg.playoffType) || 0;
       const nR = Math.max(1, Math.ceil(Math.log2(Math.max(2, playoffFieldSize(lg)))));   // (Dec 14) the playoff model's field size
       // (Dec 17, swarm Pass 2) clamped to Week 18, the last week Sleeper has: a Week 15 finish with two-week rounds and 3
@@ -10657,7 +10672,7 @@
       if (rf) { rf.disabled = true; rf.textContent = '↻ …'; lgSched(true); muFetchWeek(activeLeague.id, Number(rf.dataset.muRefresh), true); }
     });
     let muW = window.innerWidth;
-    window.addEventListener('resize', () => { if ((window.innerWidth < 640) !== (muW < 640)) { muW = window.innerWidth; renderMatchups(); } else muW = window.innerWidth; });
+    window.addEventListener('resize', () => { const was = muW < 640; muW = window.innerWidth; if ((muW < 640) !== was) { renderMatchups(); try { renderTradeHistory(); if (st.tab === 'scout') renderScoutTab(); } catch (e) { console.error(e); } } });   // a phone turned: these lists have a phone layout too
     // ---- Week-by-week playoff odds trend (League tab, computed only when opened) ----
     // Each past week g (from Week 3): records and points rebuilt from Sleeper's matchups through g (commissioner overrides
     // and the median game included), today's rosters for the Win Now term, 500 runs. The last point is the card's own
@@ -10843,7 +10858,7 @@
       if (owners.length < 4 || !activeLeague.id) { el.classList.add('hidden'); return; }
       el.classList.remove('hidden');
       if (!playoffData() || PLAYOFF.loading) {
-        el.innerHTML = cardHead('Playoff odds', 'Loading this season\'s matchups from Sleeper…');
+        el.innerHTML = playoffFailed() ? cardHead('Playoff odds', 'No odds right now: Sleeper didn\'t send all of this season\'s matchups.') + PO_AGAIN : cardHead('Playoff odds', 'Loading this season\'s matchups from Sleeper…');
         return;
       }
       const sim = simulatePlayoffs();
@@ -11332,6 +11347,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 23', 'Bugs that only showed on the way from one thing to another: after a league switch, before everything had loaded, or on a weak signal. An answer that gets lost is now asked for again, and a list that couldn\'t load says so; it used to say there were no trades, nobody to sell, or 14 weeks left. The Trade Finder\'s calls match their trade cards, and its every-team list follows the Fair and adjustment sliders. The Trade Chart\'s owner menu shows the open league\'s team tags. Title odds count a kicker who hasn\'t played yet. Losing Sleeper for a minute no longer resets a league\'s Auto adjustment.'],
       ['Dec 23', 'Loading a league: the League tab now says it\'s loading, or why it didn\'t load, with a Try again button. It used to say no league was synced. Switching leagues before the first one had finished could save one league\'s username, draft order and QB setting over the other\'s; that can\'t happen now. If you\'ve ever switched quickly, check each league\'s settings under + League. And a trade keeps its players when the values reload: one built while the page was loading, or before a QB setting change, could turn into other players.'],
       ['Dec 22', 'Scout & Waivers: a Cheat sheet, the second view on Waivers. Every position side by side, ranked by projected points in your league\'s scoring, with your players (✓) and the available ones (+) marked. Switch between Rest of season and Weekly, hide everyone else, or compare with one team. Later weeks count how often injured players really come back. A player with an Out tag left over from last week\'s game gets half his projection until this week\'s injury reports are in, marked DNP if he missed that game or HURT if he was hurt in it.'],
       ['Dec 22', 'Player card: checked as one piece, bugs fixed. Two players who share a name no longer share stats (Mike Williams, Marvin Harrison and his father). A SELL badge above a contender BUY now says why both can be right, a riser\'s call matches Scout\'s, and a player on IR no longer shows finish odds. The card says which season its stats and projection are from, and whether his game has started. Where the rookie odds and the projected best season contradict each other (Jeremiyah Love), it says so.'],
@@ -12097,6 +12113,8 @@
     const ST_OU = { minG: 4, minG4: 3, snp: 40, xfp: 5, gap: 3, rel: 0.2 };
     const ST_DXU_TIP = 'PPR PPG minus the PPR PPG his Usage score points to (RB / WR / TE; QBs: minus xFP/G). Above it = likely to cool off over the next four games, below = likely to pick up: it called those moves better than ± xFP in 2016–2025 games. ▲ Over / ▼ Under at ±3 and 20%+, with 4+ games (3 in Last 4), 40%+ snaps and 5+ expected PPG.';
     const ST_DXP_TIP = 'PPG minus xFP/G, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage and first-down bonuses left out of both sides). ▲ Over / ▼ Under at ±3 and 20%+ of xFP/G, with 4+ games (3 in Last 4), 40%+ snaps and 5+ xFP/G. A rest-of-season points read, not a dynasty buy / sell. In 2016–2025, ▲ WRs and TEs scored about 1.5–2 PPG less the rest of the season than players with the same PPG, and ▼ WRs and QBs about 1–1.5 more; RB flags didn\'t hold. Dynasty values went the other way: over the next 12 months ▲ players gained on similarly valued players and ▼ players lost ground (2020–2025).';
+    // a season's stats file that isn't here: on its way, or it failed (it said "Loading 2026…" for good)
+    function statsWait(y) { return STATS.fail[y] && !STATS.loading[y] ? `Couldn’t load ${y} stats; open this again in a moment to retry.` : `Loading ${y}…`; }
     async function statsLoad(y) {
       // (Dec 5 audit) a failed load is not retried for 30 s: every pane that draws without data calls statsLoad(), and
       // statsLoad() redraws the panes when it ends, so a missing file used to be requested again without pause
@@ -12693,7 +12711,7 @@
       const pane = document.getElementById('streamPane');
       if (!pane || !STATS.index) return;
       const cur = STATS.index.current, F = STATS.files[cur];
-      if (!F) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">Loading ${cur}…</div>`; statsLoad(cur); return; }
+      if (!F) { statsLoad(cur); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${statsWait(cur)}</div>`; return; }
       if (SCHED.season !== cur) loadSched(cur);
       const sched = SCHED.season === cur ? SCHED.data : null;
       if (!sched) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${SCHED.loading ? 'Loading the NFL schedule…' : 'The NFL schedule could not be loaded from Sleeper.'}</div>`; if (!SCHED.loading) setTimeout(() => { if (SCHED.season !== cur) loadSched(cur); }, 0); return; }
@@ -13158,7 +13176,7 @@
       const pane = document.getElementById('usagePane');
       if (!pane) return;
       const cur = STATS.index.current;
-      if (!STATS.files[cur]) { pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">Loading ${cur}…</div>`; statsLoad(cur); return; }
+      if (!STATS.files[cur]) { statsLoad(cur); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${statsWait(cur)}</div>`; return; }
       const F0 = STATS.files[cur], phone = window.innerWidth < 640, view = uvView(), isTeam = view === 'team';
       const synced0 = owners.length > 0 && !F0.final;
       if (!synced0 && UV.roster !== 'all') UV.roster = 'all';
@@ -13409,11 +13427,9 @@
         }
         if (!season || !week) { PROJ.err = 'Projections aren\'t available right now.'; PROJ.loading = false; PROJ.failed = Date.now(); projRerender(); return; }
         const q = PROJ_POS.map(p => `position[]=${p}`).join('&');
-        const sl = await fetch(`https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular&${q}`).then(r => (r.ok ? r.json() : [])).catch(() => []);
-        const m = {};
-        (Array.isArray(sl) ? sl : []).forEach(x => { if (x && x.player_id && x.stats) m[String(x.player_id)] = x; });
-        const slK = await fetch(`https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular&position[]=K`).then(r => (r.ok ? r.json() : [])).catch(() => []);
-        const mk = {}; (Array.isArray(slK) ? slK : []).forEach(x => { if (x && x.player_id && x.stats) mk[String(x.player_id)] = x; });
+        const get = ps => fetch(`https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular&${ps}`).then(r => (r.ok ? r.json() : [])).catch(() => []);
+        const byId = a => { const o = {}; (Array.isArray(a) ? a : []).forEach(x => { if (x && x.player_id && x.stats) o[String(x.player_id)] = x; }); return o; };
+        const [m, mk] = (await Promise.all([get(q), get('position[]=K')])).map(byId);   // side by side: in turn, they took twice as long to give up on a Sleeper that's down
         PROJ.doc = doc || { season, week, p: {}, blend: {} }; PROJ.sl = m; PROJ.slK = mk; PROJ.wk = week; PROJ.loading = false;
         if (!Object.keys(m).length && !doc) PROJ.err = 'Sleeper\'s projections didn\'t load.';
         projRerender();
@@ -13656,6 +13672,7 @@
       const pane = document.getElementById('projPane');
       if (!pane) return;
       if (!PROJ.doc) { projLoad(); pane.innerHTML = `<div class="p-4 text-xs ${MUTED}">${PROJ.err || 'Loading this week\'s projections…'}</div>`; return; }
+      if (!Object.keys(PROJ.sl || {}).length) muEnsureNames();   // Sleeper's list didn't come: names for our own
       if (PROJ.pos !== 'DST' && SCHED.season !== Number(PROJ.doc.season)) loadSched(Number(PROJ.doc.season));   // which games have kicked off (D/ST loads its own season's)
       const { sc, league } = statsScoringNow();
       const sid2p = new Map(); P.forEach(p => { if (p && p.sleeperId) sid2p.set(String(p.sleeperId), p); });
@@ -13859,6 +13876,8 @@
       STV.sub = STV.sub || 'players';
       document.querySelectorAll('[data-statssub]').forEach(b => { const on = b.dataset.statssub === STV.sub; b.classList.toggle('bg-blue-600', on); b.classList.toggle('text-white', on); b.setAttribute('aria-pressed', on); });
       stNl();
+      const { sc, league, gaps } = statsScoringNow(), scEl = document.getElementById('statsScoring');   // on every sub-tab: only Players wrote this line, so the others kept the last league's name, or "Loading", under this one's numbers
+      if (scEl) scEl.textContent = league ? `Points: ${league} scoring${gaps.length ? ` (not counted: ${gaps.join(', ')})` : ''}` : `Points: standard full PPR (${syncHint('sync a league to use its scoring')})`;
       document.getElementById('statsPlayersPane')?.classList.toggle('hidden', STV.sub !== 'players');
       document.getElementById('streamPane')?.classList.toggle('hidden', STV.sub !== 'stream');
       document.getElementById('usagePane')?.classList.toggle('hidden', STV.sub !== 'usage');
@@ -13879,7 +13898,7 @@
       if (sSel && sSel.options.length !== seasons.length) sSel.innerHTML = seasons.map(y => `<option value="${y}">${y}</option>`).join('');
       if (sSel) sSel.value = String(STV.season);
       const F = STATS.files[STV.season];
-      if (!F) { box.innerHTML = `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">${STATS.err || `Loading ${STV.season}…`}</div>`; statsLoad(STV.season); return; }
+      if (!F) { statsLoad(STV.season); box.innerHTML = `<div class="p-4 text-xs text-[#5d6672] dark:text-[#98a2ae]">${statsWait(STV.season)}</div>`; return; }
       const wSel = document.getElementById('statsWeek');
       if (wSel) {
         if (wSel.options.length !== F.weeks || wSel.dataset.season !== String(F.season)) { wSel.innerHTML = Array.from({ length: F.weeks }, (_, i) => `<option value="${i + 1}">Week ${i + 1}</option>`).join(''); wSel.dataset.season = String(F.season); }
@@ -13892,9 +13911,6 @@
       const oSel = document.getElementById('statsOwner'); if (oSel) { oSel.value = STV.owner; oSel.disabled = !owners.length; }
       const ouSel = document.getElementById('statsOU'); if (ouSel) { ouSel.value = STV.ou; ouSel.classList.toggle('hidden', STV.view === 'week'); ouSel.title = ST_DXP_TIP; }
       const mSel = document.getElementById('statsMinG'); if (mSel) { mSel.value = String(STV.minG); mSel.disabled = STV.view === 'week' || !!STV.q.trim(); mSel.title = STV.q.trim() ? 'Search shows every player with 1+ game' : ''; }
-      const { sc, league, gaps } = statsScoringNow();
-      const scEl = document.getElementById('statsScoring');
-      if (scEl) scEl.textContent = league ? `Points: ${league} scoring${gaps.length ? ` (not counted: ${gaps.join(', ')})` : ''}` : `Points: standard full PPR (${syncHint('sync a league to use its scoring')})`;
       const current = F.season === STATS.index.current && !F.final;
       const hasRoutes = F.players.some(pl => pl.rows.some(r => r.rt > 0));
       const lo = STV.view === 'week' ? STV.week : STV.view === 'last4' ? Math.max(1, F.weeks - 3) : 1, hi = STV.view === 'week' ? STV.week : F.weeks;
@@ -14110,6 +14126,7 @@
     let nlSync = null;   // set by wireEvents (New look menus)
     function switchTab(tab) {
       if (!['chart', 'calc', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'qbs', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].includes(tab)) tab = 'calc';
+      if (st.tab !== tab) { ideaSheet(false); chartSheet(false); }   // a phone's Back with a filter sheet open changed the tab and left the sheet over it
       st.tab = tab;
       ['chart', 'calc', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'qbs', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'].forEach(t => {
         const sec = document.getElementById(`view-${t}`);
@@ -14408,13 +14425,13 @@
       })();
 
       document.querySelectorAll('.src-btn').forEach(btn => {
-        btn.addEventListener('click', () => { st.src = btn.dataset.src; applyAutoAdj(); recompute(); });
+        btn.addEventListener('click', () => { st.src = btn.dataset.src; refreshAutoFit(); applyAutoAdj(); recompute(); });
       });
       document.getElementById('blendSlider')?.addEventListener('input', e => { st.w = Number(e.target.value); MODE_CACHE = {}; if (st.src === 'blend' && st.adjAuto && !refreshAutoFit()) applyAutoAdj(); recompute(); });
       document.getElementById('adjSlider')?.addEventListener('input', e => { st.adj = Number(e.target.value); st.adjAuto = false; all(); });
       document.getElementById('adjNote')?.addEventListener('click', e => {
         if (!e.target.closest('#adjBackAuto')) return;
-        st.adjAuto = true; applyAutoAdj(); all();
+        st.adjAuto = true; refreshAutoFit(); applyAutoAdj(); all();   // the kept fit may be for another blend: with the slider moved in between, Auto came back without it
         toast(`Value adjustment back to Auto ×${st.adj.toFixed(2)}`);
         if (!TRADE_HISTORY) loadTradeHistory();
       });
@@ -14712,7 +14729,7 @@
         }
         const useAdj = e.target.closest('[data-useadj]');
         if (useAdj) {
-          if (useAdj.dataset.useadj === 'auto') { st.adjAuto = true; applyAutoAdj(); }
+          if (useAdj.dataset.useadj === 'auto') { st.adjAuto = true; refreshAutoFit(); applyAutoAdj(); }
           else { st.adj = Number(useAdj.dataset.useadj); st.adjAuto = false; }
           all();
           toast(`Value adjustment set to ${st.adjAuto && st.src === 'blend' ? `Auto: KTC ×${srcAdj('ktc').toFixed(2)} / FC ×${srcAdj('fc').toFixed(2)}` : `${st.adjAuto ? 'Auto ' : ''}×${st.adj.toFixed(2)}`}`);
@@ -14735,6 +14752,8 @@
         }
         const saBtn = e.target.closest('[data-scoutall]');
         if (saBtn) { st.scoutAll = st.scoutAll || {}; st.scoutAll[saBtn.dataset.scoutall] = true; renderScout(); try { renderBuySell(); renderTradeHistory(); } catch (err) {} return; }
+        if (e.target.closest('[data-thretry]')) { TRADE_HISTORY = null; loadTradeHistory(); return; }
+        if (e.target.closest('[data-poretry]')) { PLAYOFF.failed = 0; renderPlayoffCard(); renderMatchups(); return; }
         const thOpen = e.target.closest('[data-thopen]');
         if (thOpen && TRADE_HISTORY) {
           const t = TRADE_HISTORY.find(x => x.transaction_id === thOpen.dataset.thopen), g = t && gradeTrade(t);

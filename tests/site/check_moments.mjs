@@ -88,7 +88,7 @@ async function text(page, tab) {
 const JUNK = /\bNaN\b|\bundefined\b|\[object |\bInfinity\b|Invalid Date|(?<![A-Za-z] )\bnull\b(?! )/, STUCK = /^.*\bLoading\b.*$/gm;
 async function league(name, M, S) {
   const p0 = M.pws || 15, { B, page, ev } = S, live = M.type === 'regular', w = M.week, wk = B.sched.filter(g => g.week === w), all = live && wk.every(g => g.status === 'complete'), any = live && wk.some(g => g.status !== 'pre_game');
-  await page.evaluate(() => { try { localStorage.setItem('dtc_lgsub', 'season'); } catch (e) { /* */ } }); await ev(`switchTab('league')`); await sleep(3200);
+  await page.evaluate(() => { try { localStorage.setItem('dtc_lgsub', 'season'); } catch (e) { /* */ } }); await ev(`switchTab('league')`); await sleep(3200); for (let i = 0; i < 20 && await ev('PROJ.loading'); i++) await sleep(300);
   const T = async id => (await page.evaluate(i => { const e = document.getElementById(i); return e && !e.classList.contains('hidden') ? e.textContent.replace(/\s+/g, ' ') : ''; }, id)), mu = await T('matchupsCard'), po = await T('playoffCard'), snap = await T('lgSnap');
   if (M.type === 'pre') { ok(`${name}: preseason weeks aren't the league's weeks (Week 1 is up)`, /Wk 1(?!\d)/.test(snap) && /^Matchups.{0,60}Upcoming/.test(mu), `${snap.slice(80, 240)} || ${mu.slice(0, 90)}`); return; }
   if (M.fresh && !live) { ok(`${name}: a new league year reads "Not started"`, /Not started/.test(snap) && !/Season over/.test(snap) && !/Final/.test(mu.slice(0, 80)), `${snap.slice(80, 240)} || ${mu.slice(0, 90)}`); return; }
@@ -155,7 +155,7 @@ async function read(name, S, width) {
       if (t === 'stats') await ev(`(STV.sub = ${JSON.stringify(sub)}, renderStats())`);
     } catch (e) { ok(`${at}: opens`, false, e.message); continue; }
     await sleep(t === 'stats' || FRAME[t] ? 1300 : 700); let x = await text(page, t);
-    if (STUCK.test(x)) { await sleep(2500); x = await text(page, t); } STUCK.lastIndex = 0;
+    for (let i = 0; i < 5 && (STUCK.lastIndex = 0, STUCK.test(x)); i++) { await sleep(1500); x = await text(page, t); } STUCK.lastIndex = 0;   // an answer that's lost is asked for twice more, 0.7 and 2 seconds apart
     ok(`${at}: no page errors`, errs.length === n0, errs.slice(n0, n0 + 2).join(' | '));
     const j = x.match(JUNK); ok(`${at}: no junk values`, !j, j && x.slice(Math.max(0, j.index - 80), j.index + 60).replace(/\s+/g, ' '));
     // after the season, and in its first weeks (each of these was wrong before Dec 21)

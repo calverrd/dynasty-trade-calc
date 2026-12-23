@@ -18,6 +18,24 @@
   window.addEventListener('storage', function (e) { if (e.key === 'dtc_look') apply(); });
   window.dtcLook = { isNew: isNew, set: function () { apply(); } };
 
+  /* (Dec 23) Here because every page loads this file before it asks for anything. One request lost on a weak signal left
+     its part of the page empty, or saying there was nothing to show ("No completed trades found"). A read gets two more
+     tries, after 0.7 and then 2 seconds, when the connection drops, the server is busy (429, 5xx), or nothing has come
+     back in 20 seconds (a phone leaving its Wi-Fi: "Loading" stayed up until the browser gave up). A 404 is an answer. */
+  var ask = window.fetch;
+  if (ask) window.fetch = function (u, o) {
+    var read = !(o && o.method && !/^get$/i.test(o.method)), left = read ? 2 : 0;
+    function later() { return new Promise(function (z) { setTimeout(z, left-- === 2 ? 700 : 2000); }).then(go); }
+    function go() {
+      var c = read && !(o && o.signal) && window.AbortController ? new AbortController() : null;
+      var t = c && setTimeout(function () { c.abort(); }, 20000);
+      return ask.call(window, u, c ? Object.assign({}, o, { signal: c.signal }) : o).then(
+        function (r) { clearTimeout(t); return left && (r.status === 429 || r.status >= 500) ? later() : r; },
+        function (e) { clearTimeout(t); if (left) return later(); throw e; });
+    }
+    return go();
+  };
+
   /* (Dec 12) Glass: an opt-in style on top of the look above. On (localStorage dtc_glass = '1') = html.glass plus
      glass.css linked; off = neither, so the page is exactly the plain look. Every page loads this file, and the
      storage event carries a change made in the hub to the embedded pages and other open tabs.

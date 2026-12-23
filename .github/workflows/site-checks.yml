@@ -128,12 +128,6 @@ jobs:
         if: always()
         run: node tests/site/check_league.mjs .   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
 
-      # (Dec 22, owner) while a league loads, when it doesn't, and when another one is picked meanwhile: what each tab says, whose teams are up, that every saved league keeps its own
-      # settings, and that a trade, the Finder's player and an open card stay on the same players when the list is rebuilt
-      - name: Loading and switching leagues
-        if: always()
-        run: node tests/site/check_sync.mjs .   # Tailwind from its CDN: the phone check measures the layout
-
       # the Draft Board (Gemini's Draft Board audit and F14's Draft Board part, Dec 14), embedded in the hub: the handoff,
       # the lottery draw against the exact odds, Lottery / What-if / Reset, pick edits in both saved forms, the big-board
       # players, the sorts and ghost picks, a live league draft with a nickname pick and replay, the post-draft files, phones
@@ -273,3 +267,29 @@ jobs:
         env:
           SHARD: ${{ matrix.half }}
         run: node tests/site/check_moments.mjs .
+
+  # (Dec 22-23) what happens in between: a league loading, failing, or picked while another loads; then the same place reached by another road (another league was up before, a file
+  # landed late, an answer was lost, a slider went out and back). Its own job: `check` already takes 18 of its 25 minutes.
+  between:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Loading and switching leagues
+        run: node tests/site/check_sync.mjs .   # Tailwind from its CDN: the phone check measures the layout
+
+      - name: The same place by another road
+        if: always()
+        env:
+          JOBS: 3
+        run: node tests/site/check_paths.mjs .

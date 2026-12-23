@@ -25,7 +25,7 @@ const srv = http.createServer((q, r) => {
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const M = { now: '2026-12-22T23:30Z', week: 16, type: 'regular' }, LB = '999999999999999992', NAME = { A: 'Alpha', B: 'Bravo' };
 
-// o: { tab, width, only: one league saved }. S.net.A / S.net.B: ms to wait, 'hang', or a failure: 'down', 'e503', 'rosters', 'json', 'gone', 'null'; S.net.values = false: no values file
+// o: { tab, width, only: one league saved }. S.net.A / S.net.B: ms to wait, 'hang', or a failure: 'down', 'e503', 'rosters', 'json', 'gone', 'null'; S.net.values = false: no values file; S.net.late: ms more for Alpha's teams, after its league has answered
 async function open(net, o = {}) {
   const B = buildMoment(ROOT, M), LA = B.L, ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: 900 }, timezoneId: 'America/Chicago' }), page = await ctx.newPage(), errs = [], held = [], S = { net, page, ctx, errs, LA };
   await page.clock.setFixedTime(new Date(M.now)); page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 220)));
@@ -39,7 +39,7 @@ async function open(net, o = {}) {
     if (/api\.sleeper\.com/.test(u.host)) return js(r, B.sleeperProj(url));
     if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(p)) return js(r, B.schedOf(+p.split('/').pop())); const m = /^\/league\/(\d+)(\/.*)?$/.exec(p); if (!m) { const x = B.body[p]; return js(r, x !== undefined ? x : []); }
       const k = m[1] === LA ? 'A' : m[1] === LB ? 'B' : null, n = k ? S.net[k] : 'gone', sub = m[2] || '';
-      if (n === 'hang') await new Promise(z => held.push(z)); else if (typeof n === 'number' && n) await sleep(n);
+      if (n === 'hang') await new Promise(z => held.push(z)); else if (typeof n === 'number' && n) await sleep(n); if (k === 'A' && sub && S.net.late) await sleep(S.net.late);
       const w = k ? S.net[k] : 'gone'; if (w === 'down') return r.abort().catch(() => 0); if (w === 'e503' || (w === 'rosters' && sub === '/rosters')) return js(r, {}, 503); if (w === 'json' && !sub) return js(r, '<html>busy</html>'); if (w === 'gone') return js(r, 'null', 404); if (w === 'null' && !sub) return js(r, 'null');
       let x = B.body[`/league/${LA}${sub}`]; x = x === undefined ? [] : JSON.parse(JSON.stringify(x)); if (!sub) { x.league_id = m[1]; x.name = NAME[k]; } if (sub === '/users') x.forEach((z, i) => { z.metadata = { ...(z.metadata || {}), team_name: `${NAME[k]} ${i + 1}` }; }); return js(r, x); }
     if (/fantasycalc/.test(u.host)) return r.fulfill({ status: 500, body: 'x' }); return r.fulfill({ body: '' }); });
@@ -98,7 +98,7 @@ const got = S => Promise.all(inner(S).map(f => f.evaluate(() => window.__got || 
   const S = await open({ A: 0, B: 0 }); await S.in('A'); S.net.A = 'down'; await S.ev('syncLiveSleeperAndFC(false)'); await S.failed(); await sleep(500); ok('S. Sync on the league that\'s up, and Sleeper is down: its teams stay', /Alpha 1\b/.test(await S.league()) && !/didn't load/.test(await S.league()), (await S.league()).slice(0, 90)); await done(S, 'S. re-sync');
 }
 // ---------------------------------------------------------------- O. one picked while another is loading
-for (const [nm, net, act, end] of [['Bravo answers first', { A: 1500, B: 100 }, async S => { await S.pick('B'); }, 'B'], ['Alpha answers first', { A: 500, B: 1500 }, async S => { await S.pick('B'); }, 'B'], ['there and back', { A: 600, B: 300 }, async S => { await S.pick('B'); await sleep(150); await S.pick('A'); }, 'A'],
+for (const [nm, net, act, end] of [['Bravo answers first', { A: 1500, B: 100 }, async S => { await S.pick('B'); }, 'B'], ['Alpha answers first', { A: 500, B: 1500 }, async S => { await S.pick('B'); }, 'B'], ['Alpha\'s teams answer after Bravo is in', { A: 0, B: 0, late: 2500 }, async S => { await S.pick('B'); }, 'B'], ['there and back', { A: 600, B: 300 }, async S => { await S.pick('B'); await sleep(150); await S.pick('A'); }, 'A'],
   ['Alpha fails after Bravo is in', { A: 'hang', B: 0 }, async S => { await S.pick('B'); await S.in('B'); S.net.A = 'down'; S.free(); }, 'B'], ['Alpha missing after Bravo is in', { A: 'hang', B: 0 }, async S => { await S.pick('B'); await S.in('B'); S.net.A = 'gone'; S.free(); }, 'B']]) {
   const S = await open(net); await sleep(350); await act(S); ok(`O. ${nm}: the picked league comes in`, await S.in(end)); await sleep(4200); const x = await S.saved(), L = end === 'A' ? S.LA : LB;
   ok(`O. ${nm}: and the page stays on it`, await S.in(end) && (await S.page.$eval('#headerTitle', e => e.textContent)) === NAME[end] && !(await S.ev('SYNC_FAILED')) && new RegExp(`${NAME[end]} \\d`).test(await S.league()), [await S.ev('activeLeague.name'), await S.ev('SYNC_FAILED')]);

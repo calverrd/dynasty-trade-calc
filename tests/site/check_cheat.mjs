@@ -190,7 +190,7 @@ for (const [lab, change] of [['half PPR', { rec: 0.5 }], ['tight-end premium', {
 {
   const S = await open(TUE); await S.go(); let R = await S.rows(); ok('B. a league that starts no K or D/ST: All is the four positions, and says why', Object.keys(R).sort().join() === 'QB,RB,TE,WR' && /doesn't start a kicker or a D\/ST/.test(await S.text())); await S.press('pos', 'K'); R = await S.rows();
   ok('B. K still ranks when asked for, with no marks and standard scoring', R.K.length > 25 && R.K.every(x => x.st === 'none' && !x.mark) && /Standard K scoring/.test(await S.text())); await S.press('hide'); ok('B. Hide others hides nobody there', (await S.rows()).K.length === R.K.length); await S.ctx.close();
-  const U = await open(TUE, { sync: false }); await U.go(); R = await U.rows(); ok('B. no league: six positions, nobody marked, a line to sync', Object.keys(R).length === 6 && ALL6.every(p => R[p].length > 20 && R[p].every(x => x.st === 'none' && !x.mark)) && /Sync a league/.test(await U.text()) && !(await U.page.$('#scoutCheat [data-cs="hide"], #scoutCheat select[data-cs="vs"]')) && !U.errs.length, U.errs); await U.ctx.close();
+  const U = await open(TUE, { sync: false }); await U.go(); R = await U.rows(); ok('B. no teams (the league didn\'t load): six positions, nobody marked, and it says so', Object.keys(R).length === 6 && ALL6.every(p => R[p].length > 20 && R[p].every(x => x.st === 'none' && !x.mark)) && /didn't load\. Try Sync/.test(await U.text()) && !(await U.page.$('#scoutCheat [data-cs="hide"], #scoutCheat select[data-cs="vs"]')) && !U.errs.length, U.errs); await U.ctx.close();
 }
 // ---------------------------------------------------------------- D. the clock
 {
