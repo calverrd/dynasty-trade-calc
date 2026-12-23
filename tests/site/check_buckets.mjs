@@ -27,18 +27,19 @@
 //      live text has one level of brackets, the TE / QB unit, and the year from his class
 //  16. (Dec 14, the owner) the QB tier popup's Type and Rush-yd share right after the pick (they had been off the right
 //      edge in the hub), each row the file's type and share; WR / TE popups have neither
+//  17. (J27) once the file marks a class's third season finished: results on the card, in the search and in Compare, no odds from his rookie year
 // Negative control: run it on a checkout from before the removal (git show 4ea5cf1) and it fails; 7-13 fail on 9674ead;
 // 14 fails on 80a5551; 15 fails on b09f236; 16 fails on 4d7474e.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] node tests/site/check_buckets.mjs [repo root]
-import http from 'http'; import fs from 'fs'; import path from 'path';
+import http from 'http'; import fs from 'fs'; import path from 'path'; import { finishY2 } from './moments.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const HOOK_BE = '    function renderWRMClass() {';   // the page's script runs inside a closure: the test reaches it through this hook
-const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), MODE = { post: false, drop: [] };   // drop: paths answered 404
+const FX = path.join(ROOT, 'tests/site/fixtures/postdraft'), MODE = { post: false, drop: [], json: {} };   // drop: paths answered 404; json: { path: its JSON => another }
 const srv = http.createServer((q, r) => { const u = decodeURIComponent(q.url.split('?')[0]);
   const fx = MODE.post && /^\/(data\/predraft-(wr|rb|te|qb|b2s)\.json|draft_latest\.json)$/.test(u) ? path.join(FX, path.basename(u)) : null, f = fx || path.join(ROOT, u);
   if (MODE.drop.includes(u) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  let b = fs.readFileSync(f); if (u === '/bucket-explorer.html') b = b.toString('utf8').replace(HOOK_BE, `    window.__ev = s => eval(s);\n${HOOK_BE}`);
+  let b = fs.readFileSync(f); if (MODE.json[u]) b = Buffer.from(JSON.stringify(MODE.json[u](JSON.parse(b.toString('utf8'))))); if (u === '/bucket-explorer.html') b = b.toString('utf8').replace(HOOK_BE, `    window.__ev = s => eval(s);\n${HOOK_BE}`);
   r.writeHead(200, { 'content-type': u.endsWith('.html') ? 'text/html' : u.endsWith('.js') ? 'text/javascript' : u.endsWith('.css') ? 'text/css' : 'application/json' }); r.end(b); }).listen(PORT);
 const br = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 let pass = 0, fail = 0; const ok = (m, c, x) => { if (c) pass++; else fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x ? ' :: ' + String(x).slice(0, 300) : ''}`); };
@@ -139,7 +140,9 @@ async function openBe(width) {
   const y2 = await J(`(() => { const one = n => { const p = ALL_PLAYERS.find(x => x.name === n && x.row); const y = p && y2Find(p); return p ? { yr: p.year, y: y ? { now: Math.round(y.now), s2: y.s2 != null ? Math.round(y.s2) : null, live: !!y.s2on } : null, meta: liveMeta(p) } : null; };
     return { golden: one('Matthew Golden'), nabers: one('Malik Nabers') }; })()`);
   ok(`10. Matthew Golden's Year 2–3 odds read his live ${y2.golden && y2.golden.y && y2.golden.y.s2}% everywhere (card and Compare read y.now)`, y2.golden && y2.golden.y && y2.golden.y.live && y2.golden.y.now === y2.golden.y.s2 && y2.golden.y.s2 > 50, JSON.stringify(y2.golden));
-  ok(`10. the 2024 class's Year 3 odds are found (Malik Nabers ${y2.nabers && y2.nabers.y && y2.nabers.y.now}%)`, y2.nabers && y2.nabers.yr === 2024 && y2.nabers.y && y2.nabers.y.live, JSON.stringify(y2.nabers));
+  // (Dec 23, J27) until the file marks their third season finished, the Tuesday after Week 18; from then on his result (17 below has both, whatever the date)
+  const Y2D = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/rookie-y2.json'))), over24 = Y2D.last_done >= 2026;
+  if (Y2D.season === 2026) ok(over24 ? `10. the 2024 class is done: Malik Nabers reads what he did (${y2.nabers && y2.nabers.meta && y2.nabers.meta.line})` : `10. the 2024 class's Year 3 odds are found (Malik Nabers ${y2.nabers && y2.nabers.y && y2.nabers.y.now}%)`, y2.nabers && y2.nabers.yr === 2024 && y2.nabers.y && (over24 ? !y2.nabers.y.live && !/%/.test((y2.nabers.meta || {}).line || '') : y2.nabers.y.live), JSON.stringify(y2.nabers));
   // the card line and Compare's starter row, drawn
   await pg.evaluate(() => window.__ev(`openPlayerModal(ALL_PLAYERS.find(x => x.name === 'Matthew Golden' && x.row).id)`)); await sleep(1500);
   const card = await pg.evaluate(() => document.getElementById('modalModel').innerText.replace(/\s+/g, ' '));
@@ -273,6 +276,26 @@ ok('16. the fit-to-window step never drops QB Type or Rush-yd share (it drops on
   ok(`13. after the draft: "Hollywood Smothers" (the draft's spelling) keys to Daylan Smothers too`, a.keys.includes(a.dkey), JSON.stringify(a.keys));
   ok('13. no page errors after the draft', !errs.length, errs.join(' | '));
   MODE.post = false; await pg.close();
+}
+
+{ // 17. (Dec 23, J27) the Tuesday after Week 18 the file marks the class two years back finished: the page says what each man did. It would have shown the odds
+  // from the end of their rookie years again (Marvin Harrison Jr. "Yr 3 · 79% to hit 14+")
+  MODE.json['/data/rookie-y2.json'] = finishY2;
+  const { pg, errs, J } = await openBe(1280);
+  await pg.evaluate(() => window.__ev(`Promise.all([y2Load(), ...['WR', 'RB', 'TE', 'QB'].map(p => wrmLoad(p))]).then(() => 1)`)); await sleep(1000);
+  const a = await J(`(() => { const S = Y2C.data.season, L = ALL_PLAYERS.filter(p => p.row && !p.prospect && p.year === S - 2), Y = L.map(p => [p, y2Find(p)]).filter(x => x[1]), tx = p => { const m = liveMeta(p) || statusMeta(p.status, p); return m.label + ' · ' + (m.line || formatSeasonLine(p)); };
+      const miss = Y.find(([p, y]) => y.now >= 50 && y.best > 0 && y.best < y.mark && p.status !== 'hit'), hit = Y.find(([p, y]) => y.best >= y.mark && p.status !== 'hit');
+      return { n: L.length, odds: L.filter(p => /%/.test(tx(p))).map(p => p.name + ': ' + tx(p)), miss: miss && [miss[0].name, miss[0].pos, miss[0].year, miss[1].best, tx(miss[0])], hit: hit && [hit[0].name, hit[1].mark, tx(hit[0])], early: L.filter(p => p.status === 'hit' && !/^Hit · /.test(tx(p))).map(p => p.name) }; })()`);
+  ok(`17. a finished class reads by what each man did, with no odds left (${a.n} men; ${a.miss && a.miss[0]}: ${a.miss && a.miss[4]})`, a.n > 60 && !a.odds.length && a.miss && a.miss[4] === `Yr 3 · best Year 2–3 season ${a.miss[3].toFixed(1)} PPG${{ TE: ' (1.5 TEP)', QB: ' (6-pt passing TDs)' }[a.miss[1]] || ''}`, `${a.odds.length}: ${a.odds.slice(0, 3).join(' | ')}`);
+  ok(`17. a first hit in his third year is a Hit (${a.hit && a.hit[0]}: ${a.hit && a.hit[2]}), and so are the men who had already hit`, a.hit && /^Hit · best Year 2–3 season/.test(a.hit[2]) && !a.early.length, JSON.stringify([a.hit, a.early.slice(0, 4)]));
+  await pg.evaluate(n => window.__ev(`openPlayerModal(ALL_PLAYERS.find(x => x.name === ${JSON.stringify(n)} && x.row).id)`), a.miss[0]); await sleep(1200);
+  const card = await pg.evaluate(() => document.getElementById('modalModel').innerText.replace(/\s+/g, ' '));
+  ok('17. his card on this page: his result, and what his odds had been', /Years 2–3: best season [\d.]+ PPG.*, no \d+\+ season · his odds were \d+% after his rookie year/.test(card) && !/Year 2–3 odds:/.test(card), card.slice(-300));
+  await pg.keyboard.press('Escape'); await sleep(300); await pg.evaluate(() => document.querySelector('#bkNlTabs [data-bksub="compare"]')?.click()); await sleep(300);
+  for (const [id, v] of [['cmpA', `${a.miss[0]} (${a.miss[1]} ${a.miss[2]})`], ['cmpB', '']]) { await pg.fill('#' + id, v); await pg.dispatchEvent('#' + id, 'change'); } await sleep(2500);
+  const cmp = await pg.evaluate(() => document.getElementById('cmpOut').innerText.replace(/\s+/g, ' '));
+  ok("17. Compare: the same, and no odds bar for him", cmp.includes(a.miss[0]) && /Best Year 2–3 season [\d.]+ PPG/.test(cmp) && /was \d+% after his rookie year/.test(cmp) && !/Year 2–3 odds \d+%/.test(cmp), cmp.slice(0, 700));
+  ok('17. no page errors', !errs.length, errs.join(' | ')); MODE.json = {}; await pg.close();
 }
 
 console.log(`\n## Profile Buckets without the legacy buckets: ${pass} of ${pass + fail} passed`);

@@ -576,10 +576,12 @@
       // (Dec 14) not the upcoming class either: it has no NFL year yet (rookieLabel names it)
       // (Dec 14, Gemini) Years 1-3, as the hub's lifeStage: the 2024 class's Year 3 odds are live this season too
       if (!Y2C.data || p.prospect || p.year > Y2C.data.season || p.year < (Y2C.data.season ?? 0) - 2) return null;
+      // (Dec 23, J27) a man with a hit season whose third year is over (y2Over) reads Hit from his own seasons, as he will once the March rebuild rates his class
+      if (y2Over(p) && p.status === 'hit') return null;
       const yr = Y2C.data.season - p.year + 1, y = y2Find(p);
       const mk = (Y2C.data.pos?.[p.pos] || {}).mark;      // the mark lives on the position block, not the player row
       const o = y ? (y.s2 != null && y.s2_stage && y.s2_stage !== 'hold' ? y.s2 : y.now) : null;
-      const hit = !!(y && y.s2_stage === 'settled');
+      const over = y2Over(p), hit = over ? !!(y && y.best != null && y.best >= mk) : !!(y && y.s2_stage === 'settled');
       return {
         label: hit ? 'Hit' : `Yr ${yr}`,
         badgeCls: hit ? 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-slate-950'
@@ -589,7 +591,8 @@
         chipCls: hit ? 'bg-emerald-100/90 hover:bg-emerald-200/90 dark:bg-emerald-500/18 dark:hover:bg-emerald-500/30 text-emerald-950 dark:text-emerald-100 border-emerald-300 dark:border-emerald-500/45'
           : 'bg-sky-100/90 hover:bg-sky-200/90 dark:bg-sky-500/18 dark:hover:bg-sky-500/30 text-sky-950 dark:text-sky-100 border-sky-300 dark:border-sky-500/45',
         // no odds yet (held, or no row): say the year and nothing more, rather than rounding a null to 0%
-        line: hit ? `hit ${mk}+ in Year 2`
+        line: over ? (y ? y2Res(y) : null)
+          : hit ? `hit ${mk}+ in Year 2`
           : o == null ? null
           : `${Math.round(o)}% to hit ${mk}+${y.s2_g ? ` · ${y.s2_ppg} PPG in ${y.s2_g} game${y.s2_g === 1 ? '' : 's'}` : ''}`
       };
@@ -867,7 +870,9 @@
           kpi(f1(hit), `Tier hit (${C.head}+)`, 'text-emerald-600 dark:text-emerald-400', `Share of rated ${r.tier} ${p.pos}s with a season over ${C.head} PPG`),
           kpi(f1(so), 'Tier starter only', 'text-amber-700 dark:text-amber-400', 'Share whose best season cleared the lower mark but not the hit mark'),
           kpi(f1(bu), 'Tier bust', 'text-rose-600 dark:text-rose-400', 'Share with neither'));
-        const y2 = y && y.now != null ? `<div class="rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs ${y.thin ? 'opacity-70' : ''}">
+        const y2 = y && y2Over(p) ? `<div class="rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs">
+            <b class="text-slate-900 dark:text-white">Years 2–3:</b> ${y.best > 0 ? `best season <b class="${y.best >= y.mark ? 'text-emerald-700 dark:text-emerald-300' : ''}">${y.best.toFixed(1)} PPG</b>${esc(y.unit || '')} (8+ games)${y.best >= y.mark ? `, a ${y.mark}+ hit` : `, no ${y.mark}+ season`}` : 'no season of 8+ games'}${y.now != null ? `<span class="text-slate-500 dark:text-slate-400"> · his odds were ${Math.round(y.now)}% after his rookie year</span>` : ''}</div>`
+          : y && y.now != null ? `<div class="rounded-lg border border-emerald-200 dark:border-emerald-500/30 bg-white dark:bg-slate-900 px-3 py-2 text-xs ${y.thin ? 'opacity-70' : ''}">
             <b class="text-slate-900 dark:text-white">Year 2–3 odds:</b> <b class="text-emerald-700 dark:text-emerald-300">${Math.round(y.now)}%</b> chance of a ${Y2C.data.pos[p.pos].mark}+ PPG season in Year 2 or 3${y.now12 != null ? ` · ${Y2C.data.pos[p.pos].starter}+ ${Math.round(y.now12)}%` : ''}${y.proj != null ? ` · projected ${y.proj.toFixed(1)} PPG` : ''}${y.tier && !y.thin ? ` · tier ${esc(y.tier)}` : ''}
             <span class="text-slate-500 dark:text-slate-400"> · ${y2Live(y) || `${y.gp} of ${y.k} rookie games${y.ppg != null ? `, ${y.ppg.toFixed(1)} PPG` : ''}`}${y.thin ? ' · thin: 5 or fewer rookie games' : ''}${y.s2on && y.now12 != null ? ` · the ${Y2C.data.pos[p.pos].starter}+ odds are from the end of his rookie year` : ''}</span></div>` : '';
         // (NUMBERS.md N113) a rate from fewer than 15 players is faded / tagged "small sample"
@@ -1179,6 +1184,10 @@
       });
       return Y2C.loading;
     }
+    // (Dec 23, J27) his third season is over: the file's last_done, the Tuesday after Week 18, is his Year 3. His odds end with it, as on the hub (lifeStage), and
+    // what he did takes their place; without this the page showed the odds from the end of his rookie year again (Marvin Harrison Jr.: 79%)
+    const y2Over = p => p.year + 2 <= (Number(Y2C.data?.last_done) || 0);
+    const y2Res = y => (y.best > 0 ? `best Year 2–3 season ${y.best.toFixed(1)} PPG${y.unit || ''}` : 'no season of 8+ games in Years 2–3');
     // Years 1-3 (this season's rookies and the two classes before them), as the hub; older classes have played Years 2-3
     function y2Find(p) { if (p.year < (Y2C.data?.season ?? 0) - 2) return null; for (const k of nameKeys(p.name)) { const x = Y2C.by.get(`${p.pos}|${p.year}|${k}`); if (x) return x; } return null; }
     // (Dec 14, Gemini's confirmation pass PB-C1) every live row reads its own season, never the rookie year beside a live
@@ -1420,7 +1429,7 @@
       const head = d => `<div class="flex flex-wrap items-center gap-1.5"><span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold ${POS_META[d.p.pos].badgeCls}">${d.p.pos}</span><span class="font-extrabold text-slate-900 dark:text-white text-[13px] sm:text-sm leading-tight" style="overflow-wrap:anywhere">${esc(d.p.name)}</span></div>
         <div class="text-[11px] text-slate-500 dark:text-slate-400">${d.p.year} class${d.tr && d.tr.rd != null ? ` · Rd ${d.tr.rd} · #${d.tr.pk}${d.wrRank ? ` · WR${d.wrRank}` : ''}` : d.tr ? ' · undrafted' : ''}${d.tr?.tm ? ` · ${esc(d.tr.tm)}` : ''}</div>
         ${d.wm ? `<button type="button" data-wrm-tier="${esc(d.wm.tier)}" data-wrm-pos="${d.p.pos}" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.wm.tier]} hover:underline cursor-pointer text-left" style="overflow-wrap:anywhere" title="${d.p.pos} Prospect Model tier: tap for its players">${esc(d.wm.tier)} · ${Math.floor(d.wm.p14 + 1e-9)}% ${wrmCfg(d.p.pos).head}+</button>` : ''}
-        ${d.y2 && d.y2.now != null ? `<div class="mt-1 text-[11px] font-bold ${d.y2.thin ? 'text-slate-400' : 'text-blue-700 dark:text-blue-300'}" title="Year 2–3 hit odds: chance of a ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ PPG season in Year 2 or 3 (Rookies tab)">Year 2–3 odds ${Math.round(d.y2.now)}% ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+${d.y2.tier ? ` · tier ${d.y2.tier}` : d.y2.thin ? ' · thin' : ''}</div>` : ''}
+        ${d.y2 && y2Over(d.p) ? `<div class="mt-1 text-[11px] font-bold ${d.y2.best >= d.y2.mark ? 'text-emerald-700 dark:text-emerald-300' : 'text-slate-500 dark:text-slate-400'}" title="His Years 2 and 3 are over: this is what he did in them">${esc(y2Res(d.y2).replace(/^./, c => c.toUpperCase()))}</div>` : d.y2 && d.y2.now != null ? `<div class="mt-1 text-[11px] font-bold ${d.y2.thin ? 'text-slate-400' : 'text-blue-700 dark:text-blue-300'}" title="Year 2–3 hit odds: chance of a ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ PPG season in Year 2 or 3 (Rookies tab)">Year 2–3 odds ${Math.round(d.y2.now)}% ${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+${d.y2.tier ? ` · tier ${d.y2.tier}` : d.y2.thin ? ' · thin' : ''}</div>` : ''}
         ${d.pm ? `<button type="button" data-wrm-tier="${esc(d.pm.tier)}" data-wrm-pos="${d.p.pos}" class="mt-1 max-w-full text-[11px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md ${WRM_CLS[d.pm.tier]} hover:underline cursor-pointer text-left" title="${d.p.pos} Prospect Model tier">${d.p.pos} model: ${esc(d.pm.tier)} · ${Math.floor(d.pm.p14 + 1e-9)}% ${wrmCfg(d.p.pos).head}+</button>` : ''}
         ${!d.wm && !d.pm ? '<div class="text-[10px] text-slate-400">No model tier yet (no board rank)</div>' : ''}`;
       let h = (N >= 2 ? rankSummary(ds, ex) : '');
@@ -1433,7 +1442,8 @@
       const lineSafe = cmpBar('Safe', each(d => flo(d, d.safe)), each(d => d.wm ? `${cmpMk(d.wm).sLbl} PPG` : safeLbl(d.p.pos)), samePos);
       const lineUp = cmpBar('Upside', each(d => flo(d, d.up)), each(d => d.wm ? `${cmpMk(d.wm).uLbl} PPG` : upLbl(d.p.pos)), samePos);
       const lineEl = ds.some(d => d.wm && d.wm.pos === 'QB' && d.wm.pe != null) ? cmpBar('Elite', each(d => d.wm && d.wm.pos === 'QB' ? Math.floor(d.wm.pe) : null), each(d => d.wm && d.wm.pos === 'QB' ? '24+ PPG' : null), samePos) : '';
-      const lineY2 = ds.some(d => d.y2 && d.y2.now != null) ? cmpBar('Year 2–3 odds', each(d => d.y2 && d.y2.now != null ? d.y2.now : null), each(d => d.y2 && d.y2.now != null ? `${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ in Y2–3${d.y2.thin ? ' · thin' : ''}` : null), samePos) : '';
+      const liveY2 = d => !!d.y2 && d.y2.now != null && !y2Over(d.p);   // (J27) odds only while there is a season left to play
+      const lineY2 = ds.some(liveY2) ? cmpBar('Year 2–3 odds', each(d => liveY2(d) ? d.y2.now : null), each(d => liveY2(d) ? `${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ in Y2–3${d.y2.thin ? ' · thin' : ''}` : null), samePos) : '';
       const MODEL_TXT = { WR: 'WR draft slot, early declare, early breakout', RB: 'draft pick, reception share, Combine forty or not (Day 3)', TE: 'draft pick, weight (17+ adds receiving-yard share); 1.5 TEP', QB: 'draft pick, rushing-yard share; 6-pt pass TDs' };
       h += cmpStrip('Prospect Model odds', (up ? lineUp + lineSafe : lineSafe + lineUp) + lineEl + lineY2
         + (anyWm ? `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Prospect Model odds: chance of a season over each mark (8+ games; any season, QBs in Years 1–3), from ${[...new Set(ds.filter(d => d.wm).map(d => d.p.pos))].map(x => `${x}: ${MODEL_TXT[x]}`).join(' · ')}. Out-of-sample for past classes. Tap the tier for its players.</p>` : '')
@@ -1464,12 +1474,13 @@
         const sub = 'text-slate-400';
         const spark = v => { const pts = v.map((x, i) => x == null ? null : [i, x]).filter(Boolean); if (pts.length < 2) return ''; return ` <svg width="60" height="14" viewBox="0 0 60 14" style="max-width:100%" class="inline align-middle text-blue-600 dark:text-blue-400"><polyline fill="none" stroke="currentColor" stroke-width="1.5" points="${pts.map(([i, x]) => `${(2 + i * 56 / 13).toFixed(1)},${(13 - x * 12 / 100).toFixed(1)}`).join(' ')}"/></svg>`; };
         const now = d => { const y = d.y2; if (!hasY2(d)) return '—'; if (y.now == null) return `<span class="${sub}">${y.gp <= 1 ? '0–1 games: pre-draft only' : 'before Game 4'}</span>`;
+          if (y2Over(d.p)) return `<span class="${sub}">was ${Math.round(y.now)}% after his rookie year</span>`;   // (J27) his result is the next rows'
           return `<strong class="${y.thin ? 'opacity-60' : ''}">${Math.round(y.now)}%</strong>${spark(y.v)} <span class="${sub}">(${y2Live(y) || `${y.gp} of ${y.k} games${y.fin ? ', final' : ''}`}${y.thin ? ', thin' : ''})</span>`; };
         const tier = d => { const y = d.y2; if (!hasY2(d)) return '—'; return y.tier ? `<strong>${y.tier}</strong> <span class="${sub}">(A 50%+ · B 25–50 · C 10–25 · D under 10)</span>` : `<span class="${sub}">${y.fin ? 'no tier (5 or fewer games)' : 'locks after Week 18'}</span>`; };
         const ppg = d => d.y2 && d.y2.ppg != null ? `<strong>${d.y2.ppg.toFixed(1)}</strong> <span class="${sub}">rookie PPG${d.y2.unit || ''}</span>` : '—';
         const outc = d => { const y = d.y2; if (!y) return '—'; if (y.best != null) return `best Year 2–3 <strong>${y.best.toFixed(1)}</strong> ${y.best >= (Y2C.data?.pos?.[d.p.pos]?.mark ?? 12) ? `<span class="text-[10px] font-bold px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">${(Y2C.data?.pos?.[d.p.pos]?.mark ?? 12)}+ hit</span>` : ''}`; if (y.y2 != null) return `Year 2 <strong>${y.y2.toFixed(1)}</strong> <span class="${sub}">· Year 3 pending</span>`; return `<span class="${sub}">pending</span>`; };
         // (Dec 14, Gemini) now12 is the position's starter mark (WR / RB 12+, TE 10+, QB 16+), from the end of his rookie year
-        const s12 = d => d.y2 && d.y2.now12 != null ? `<strong>${Math.round(d.y2.now12)}%</strong> <span class="${sub}">${d.y2.starter}+${d.y2.s2on ? ', after his rookie year' : ''}</span>` : '—';
+        const s12 = d => d.y2 && d.y2.now12 != null ? `<strong>${Math.round(d.y2.now12)}%</strong> <span class="${sub}">${d.y2.starter}+${d.y2.s2on || y2Over(d.p) ? ', after his rookie year' : ''}</span>` : '—';
         const proj = d => d.y2 && d.y2.proj != null ? `<strong>${d.y2.proj.toFixed(1)}</strong> <span class="${sub}">PPG (middle outcome)${d.y2.unit || ''}</span>` : '—';
         h += cmpStrip('Year 2–3 odds (rookie season → Years 2–3)', cmpRow(`Hit season in Year 2 or 3 <span class="font-normal text-slate-400">(${y2MarkTxt('mark')})</span>`, each(now)) + cmpRow(`Starter season in Year 2 or 3 <span class="font-normal text-slate-400">(${y2MarkTxt('starter')})</span>`, each(s12)) + cmpRow('Projected best Year 2–3 PPG', each(proj)) + cmpRow('Season-end tier', each(tier)) + cmpRow('Rookie season', each(ppg)) + (ds.some(d => d.y2 && (d.y2.best != null || d.y2.y2 != null)) ? cmpRow('Outcome', each(outc)) : '')
           + `<p class="text-[10px] text-slate-500 dark:text-slate-400 pt-1">Same model as the Rookies tab: his Prospect Model odds (TE: his draft pick), his rookie production per team game (WR / TE usage, RB / QB points) and the share of games he played, updated after every game from Game 4 (2+ games played). In Years 2 and 3 the hit odds move with that season's games.</p>`);

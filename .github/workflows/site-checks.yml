@@ -66,7 +66,7 @@ jobs:
         run: node tests/site/check_arch_cal.mjs .
 
       # the player card as one piece (Dec 22, owner): whose stats it shows, against every tab it shares a number with, its words
-      # at game time, in January, in May, in the next Week 1 and after the draft, late files, Back on a phone; about 2 minutes
+      # at game time, in January, in May, in the next Week 1 and after the draft, late files, Back on a phone, the seconds before the values are in; about 3 minutes
       - name: Player card
         if: always()
         run: node tests/site/check_card.mjs .   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
