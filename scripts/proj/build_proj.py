@@ -704,9 +704,13 @@ def snapshot(doc, todo, sl=None, mx=None):
     sl: this run's Sleeper feed (fetch_sleeper), fetched once in main()."""
     if sl is None:
         sl = fetch_sleeper(doc["season"], doc["week"])
-    S = {}
+    S, back = {}, {}
     for x in sl if isinstance(sl, list) else []:
         st, pl = x.get("stats") or {}, x.get("player") or {}
+        # (Dec 22) a player Sleeper has as ruled out and still projects: [tag, its return date, his game's date], so January can grade the
+        # page's rule for tags left over from last week (index.html injLeft, NUMBERS N192). Nothing reads it yet
+        if x.get("player_id") and str(pl.get("injury_status") or "").startswith(RULED_OUT) and float(st.get("pts_ppr") or 0) > 0:
+            back[str(x["player_id"])] = [pl["injury_status"], (pl.get("metadata") or {}).get("injury_return_date"), x.get("date")]
         if x.get("player_id") and st.get("pts_ppr") is not None:
             q6 = sum(v * float(st.get(k) or 0) for k, v in QB6.items())
             # (Dec 20, Fable review 5) last field: Sleeper's projected interceptions, so the scorecard can grade a QB's
@@ -737,7 +741,7 @@ def snapshot(doc, todo, sl=None, mx=None):
     log["fields"] = ["ours_ppr", "ours_qb6", "sleeper_ppr", "sleeper_qb6", "status", "team", "pos", "sleeper_pass_int", "shown_ppr", "consensus_ppr"]
     # (Dec 20, Fable review 5) which model made this run: its training window (N1) and commit
     model = {"first_train": FIRST_TRAIN, "sha": (os.environ.get("GITHUB_SHA") or "")[:7] or None}
-    log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "model": model, "p": rows})
+    log["snaps"].append({"run": doc["built"], "teams": doc["teams"], "model": model, "p": rows, "back": back})
     write_json_atomic(f, log)
     print(f"  snapshot {doc['built']}: {len(rows)} players ({len(S)} with Sleeper) -> {f}")
 

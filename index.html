@@ -9982,7 +9982,7 @@
       const ins = best.filter(c => c.p && MU_ELIG[c.slot] && !curIds.has(c.p.id)).map(c => c.p).sort((a, b) => b.v - a.v);
       const outs = cur.filter(c => c.p && MU_ELIG[c.slot] && !bestIds.has(c.p.id)).map(c => c.p).sort((a, b) => a.v - b.v);
       const empty = cur.filter(c => MU_ELIG[c.slot] && !c.p).length;
-      const tag = p => `${esc(p.name)} <span class="${MUTED}">${esc(p.pos)} ${p.v.toFixed(1)}${p.q && p.q.inj ? ` · ${esc(p.q.inj)}` : ''}</span>`;
+      const tag = p => `${esc(p.name)} <span class="${MUTED}">${esc(p.pos)} ${p.v.toFixed(1)}${injTxt(p.q) ? ` · ${esc(injTxt(p.q))}` : ''}</span>`;
       const fix = gain >= 0.1 || empty;
       const lines = `<li><b>Start</b> ${ins.map(tag).join(', ')}</li>${outs.length ? `<li><b>Bench</b> ${outs.map(tag).join(', ')}</li>` : ''}${empty ? `<li>${empty} empty starting slot${empty > 1 ? 's' : ''} filled</li>` : ''}`;
       const zeros = cur.filter(c => c.p && MU_ELIG[c.slot] && c.p.v === 0 && !c.p.locked && bestIds.has(c.p.id)).map(c => c.p);
@@ -10009,7 +10009,7 @@
       return `<div class="rounded-lg border ${fix ? 'border-amber-500/50 bg-amber-500/5' : 'border-emerald-500/40 bg-emerald-500/5'} p-2.5 text-xs space-y-1">
         <div class="flex flex-wrap items-baseline justify-between gap-2"><span class="font-bold">Your lineup check</span><span class="tabular-nums ${MUTED}">Set ${curT.toFixed(1)} · best ${bestT.toFixed(1)}${gain >= 0.1 ? ` <b class="text-amber-700 dark:text-amber-300">(+${gain.toFixed(1)})</b>` : ''}${slots.some(x => x === 'K' || x === 'DEF') ? ' · without K / DEF' : ''}</span></div>
         ${fix ? `<ul class="list-disc pl-4 space-y-0.5">${lines}${swapL}</ul>` : `<div>${allIn ? 'Every starter\'s game has kicked off, so your lineup is set.' : 'Your starters are already the best projected lineup.'}</div>`}
-        ${closeL.length ? `<div><b>Close call${closeL.length > 1 ? 's' : ''}:</b> ${closeL.map(z => `${esc(z.a.name)}${z.a.q && z.a.q.inj ? ` (${esc(z.a.q.inj)})` : ''} over ${esc(z.b.name)}${z.b.q && z.b.q.inj ? ` (${esc(z.b.q.inj)})` : ''} (+${z.o.gap.toFixed(1)}, ${z.o.pct}%)`).join('; ')}. Either is fine; go with your read.</div>` : ''}
+        ${closeL.length ? `<div><b>Close call${closeL.length > 1 ? 's' : ''}:</b> ${closeL.map(z => `${esc(z.a.name)}${injTxt(z.a.q) ? ` (${esc(injTxt(z.a.q))})` : ''} over ${esc(z.b.name)}${injTxt(z.b.q) ? ` (${esc(injTxt(z.b.q))})` : ''} (+${z.o.gap.toFixed(1)}, ${z.o.pct}%)`).join('; ')}. Either is fine; go with your read.</div>` : ''}
         ${zeros.length ? `<div class="text-rose-700 dark:text-rose-300">Projected 0: ${zeros.map(p => esc(p.name)).join(', ')} (check status; no better option on the bench).</div>` : ''}
         <div class="text-[10px] ${MUTED}">From this week's projections in your league's scoring. K / DEF and players whose games have started stay as set, and the Set / best totals leave K / DEF out (Matchups' totals include them). The % is how often the higher projection has scored more at that gap (131,421 same-position pairs of players, 2022–2025; 430,299 pairs in all): about 53% under 1 point, 57% at 1–2, 62% at 2–3, 67% at 3–5, 75% at 5–8 (shown as 70%+ past about 5 points; 83%+ for a QB against another position past about 9).</div>
       </div>`;
@@ -10911,6 +10911,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 22', 'Projections: a player Sleeper still lists as Out from last week no longer shows 0 early in the week. While Sleeper has him back for this game and still projects him, he keeps his projection and reads "was Out". If the tag is still there once his team\'s final injury report is due (two days before the game, one before a Thursday or Friday game), he goes to 0. A player due off IR keeps his projection until he\'s activated or Sleeper drops him. The lineup check, win chances and title odds follow. This rule hasn\'t been tested on past weeks: the return dates weren\'t saved, and are from now on.'],
       ['Dec 22', 'Projections: Proj now comes from a model that weighs Sleeper and ours player by player, in place of one fixed share per position. Tested on 2022–2026, each season by a model fit on earlier ones, it put 57.3% of close start / sit pairs in the right order, against 57.0% for the old mix and 56.5% for Sleeper, and missed by a little less than the old mix in all 5 seasons. Games under a retractable roof no longer read as outdoors before kickoff: our QB number ran about half a point low there.'],
       ['Dec 22', 'Role Forecast: the ≈ PPG now also knows last season, draft pick, NFL year and whether his last game or two moved away from his season. Average miss over the next four games: RB 3.21, WR 2.92, TE 1.97, from 3.33 / 3.06 / 2.09, better in 6 of 6 held-out seasons. The 0–100 score stays a read of this season\'s role. Both count every game he was on the field; the old version was fit on files that skipped most games without a touch, so it ran high this season (RB +0.2 PPG, TE +0.5).'],
       ['Dec 22', 'Schedule Edge: a new default, Edge: about how many points a game a team\'s position group should score above or below its own average. To points allowed it adds last season, the betting market, home field and roofs. Over the next four weeks it ranked schedules better than raw points allowed in 12 of 12 held-out seasons (8 easiest minus 8 hardest for WRs: 3.5 real points a game, was 2.4). Raw FPA and PAE are one tap away, and This week with posted lines works as before.'],
@@ -11199,7 +11200,7 @@
         ['Waiver schedule chip', 'Sched #N on each Waiver Scanner row = that player\'s NFL team\'s Schedule Edge rank at his position for the next 4 weeks (1 = easiest; green = top 8, red = bottom 8), in your league\'s scoring, by the Edge (or by Raw FPA or PAE when that is what Schedule Edge is set to)', 'Scout & Waivers'],
         ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points to 0.05 on about 99.5% of player-weeks: 2026 Weeks 1–13, rostered QB / RB / WR / TE in four leagues; most misses are under 2 points); yardage bonuses are ranges and don\'t stack', 'Stats'],
         // (Dec 9) rules the reference was missing, added with the New look redesign (both looks show them)
-        ['Projections', 'Proj = Sleeper\'s projection in your league\'s scoring + the points a model adds or takes off (full PPR; for QBs where a passing TD pays 5+, scaled up to 6-point scoring). The model starts from Sleeper + w × (ours − Sleeper), w = QB 0.6 · RB 0.25 · WR 0.3 · TE 0.45, then adds a small learned correction from Sleeper\'s stat line and our inputs (half ridge, half boosted trees, fit on 2018–2025). If a build has no mix, Proj is the w formula alone. Ours: per position, half ridge and half gradient boosting on games before the week: past scoring, usage (snap %, target / carry / air-yard share), the betting lines, points the opponent allows, teammates out and his own Questionable tag. Tested on 2022–2026, each season by a model fit on earlier ones: squared error below the w formula and Sleeper in all 5 seasons. Sleeper Out / IR / Suspended / PUP sets Proj to 0. Compare two players puts two projections side by side with the typical miss at those positions', 'Stats → Projections, League matchups'],
+        ['Projections', 'Proj = Sleeper\'s projection in your league\'s scoring + the points a model adds or takes off (full PPR; for QBs where a passing TD pays 5+, scaled up to 6-point scoring). The model starts from Sleeper + w × (ours − Sleeper), w = QB 0.6 · RB 0.25 · WR 0.3 · TE 0.45, then adds a small learned correction from Sleeper\'s stat line and our inputs (half ridge, half boosted trees, fit on 2018–2025). If a build has no mix, Proj is the w formula alone. Ours: per position, half ridge and half gradient boosting on games before the week: past scoring, usage (snap %, target / carry / air-yard share), the betting lines, points the opponent allows, teammates out and his own Questionable tag. Tested on 2022–2026, each season by a model fit on earlier ones: squared error below the w formula and Sleeper in all 5 seasons. Sleeper Out / Doubtful / IR / Suspended / PUP sets Proj to 0, unless the tag is left over from last week: Sleeper\'s own return date for him is on or before this game and it still projects him. Then he\'s projected as usual and reads "was Out" (or "due off IR"). An Out or Doubtful tag counts again once his team\'s final injury report is due, two days before the game (one before a Wednesday, Thursday or Friday game). Compare two players puts two projections side by side with the typical miss at those positions', 'Stats → Projections, League matchups'],
         ['Year 2–3 odds', 'Rookies: odds of a hit season in Year 2 or 3 (8+ games; WR 14+, RB 15+ PPR, TE 12+ at 1.5 TEP, QB 20+ with 6-point passing TDs) after each team game from Game 4. Inputs: WR our pre-draft odds + usage per team game + share of games played; RB pre-draft odds + PPR points per game + share of games; TE draft pick + usage + share of games; QB pre-draft odds + points per game played + share of games. Logistic fit on classes 2011–2023 (TE 2013–2023), each class scored by a fit that never saw it. QBs who sat as rookies (0–1 games) keep their pre-draft odds until Game 4 of Year 2. Season-end tiers: A 50%+, B 25–50, C 10–25, D under 10. After the rookie season the odds keep updating through Years 2 and 3 with what he has done since: each new season, a player holds his end-of-rookie-year odds until his team\'s Game 4 (TEs: Game 8), then the live number starts. The line under each player: what lifted or held back his odds, his usage and PPG percentiles, and the past rookies closest to him (context, not a second set of odds)', 'Rookies'],
         ['Prospect Models', 'Every WR / RB / TE / QB drafted since 2011 plus the next class, tiered by his odds of a big season: WR 14+ PPR (draft slot among WRs, early declare, early breakout), RB 15+ (draft pick, college reception share, and for Day 3 picks no Combine forty: mostly RBs not invited; before the Combine, its expected value for his pick), TE 12+ at 1.5 TEP (draft pick, weight), QB 20+ with 6-pt passing TDs (draft pick, college rushing-yard share). Tiers: Blue Chip 70%+, Cornerstone 40–70, Contributor 20–40, Upside 10–20, Longshot under 10 (TEs and QBs: Blue Chip 50%+, Cornerstone 25–50, Upside 10–25, Longshot under 10). Past classes are scored out of sample; until the draft the next class uses his consensus big-board rank as the pick', 'Prospects, Profile Buckets'],
         ['Projected best two seasons', 'Prospects and the Draft Board rail: his projected best two of Years 1–3 (PPR PPG; TE +0.5 per catch), a ridge fit on draft capital plus one college production stat per position (WRs also an early-breakout flag). Finished classes are scored by a fit that never saw their class. It orders a class about as well as draft pick alone (a little better at QB); its use is putting a points number on the slot (grade table on Prospects)', 'Prospects, Draft Board'],
@@ -13002,7 +13003,26 @@
       return t;
     }
     const PROJ_QB6 = { pass_yd: 0.04, pass_td: 6, pass_int: -4, rush_yd: 0.1, rush_td: 6, fum_lost: -2 };
-    // one player's projection in the league's scoring: { v, sl, ours, pos, team, opp, inj } or null
+    // (Dec 22) A tag left over from last week. On a Tuesday Sleeper still lists last week's inactives as Out, and each of them projected 0 (Dec 22: 27 players, 18.2 points for
+    // Amon-Ra St. Brown), in the lineup check, win chances and title odds too. The tag is set aside when Sleeper itself expects him back: its return date is on or before
+    // this game's date and it still projects him for points. Out and Doubtful count again from the day his team's final injury report is due, two days before the game (one
+    // before a Wednesday, Thursday or Friday game). IR, PUP and a suspension don't: teams activate a player as late as the day before (six of the eight Sleeper still projected on a
+    // Saturday in Weeks 13-15 were off IR by Sunday morning, and it had dropped the other two). s = his row of Sleeper's projections feed. NUMBERS.md N192
+    const INJ_ZERO = /^(Out|Doubtful|IR|Sus|PUP)/i, INJ_FINAL_DAYS = 2, INJ_FINAL_DAYS_THU = 1;
+    function injLeft(s, now) {
+      const p = s && s.player, back = p && p.metadata && p.metadata.injury_return_date, day = s && s.date;
+      if (!p || !INJ_ZERO.test(p.injury_status || '') || !back || !day || String(back) > String(day) || !(Number(s.stats && s.stats.pts_ppr) > 0)) return false;
+      const g = new Date(`${day}T12:00:00`), t = now || new Date(), left = Math.round((g - new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)) / 864e5);   // days to his game, by the calendar
+      return !/^(Out|Doubtful)/i.test(p.injury_status) || left > ([3, 4, 5].includes(g.getDay()) ? INJ_FINAL_DAYS_THU : INJ_FINAL_DAYS);
+    }
+    // his tag this week: { inj: the one that counts, was: one set aside }
+    const injOf = s => { const t = s && s.player && s.player.injury_status ? s.player.injury_status : ''; return t && injLeft(s) ? { inj: '', was: t } : { inj: t, was: '' }; };
+    const injWasTxt = t => (/^(Out|Doubtful)/i.test(t) ? `was ${t}` : /^Sus/i.test(t) ? 'due back' : `due off ${t}`);   // Out and Doubtful are for one game; IR, PUP and a suspension run until he's back
+    const injWasTip = t => `Sleeper's tag still says ${t}, but it has him back for this game and projects him, so he counts here.${/^(Out|Doubtful)/i.test(t) ? ' If the tag is still there when his team\'s final injury report is due (two days before the game, one before a Thursday or Friday game), he projects 0.' : ''}`;
+    const injTxt = q => (!q ? '' : q.inj || (q.was ? injWasTxt(q.was) : ''));
+    const injChip = r => (r.inj ? `<span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">${esc(r.inj)}</span>`
+      : r.was ? `<span class="text-[9px] font-bold px-1 rounded bg-amber-400/20 text-amber-800 dark:text-amber-300 shrink-0" title="${esc(injWasTip(r.was))}">${esc(injWasTxt(r.was))}</span>` : '');
+    // one player's projection in the league's scoring: { v, sl, ours, pos, team, opp, inj, was } or null
     // asSet: skip the ruled-out zero (a player hurt during his game still projected something at kickoff)
     function projOf(sid, sc, asSet) {
       if (!PROJ.doc || !PROJ.sl) return null;
@@ -13031,13 +13051,13 @@
       } else {
         v = six ? o[1] : o[0]; oSc = v;
       }
-      const inj = s && s.player && s.player.injury_status ? s.player.injury_status : '';
+      const { inj, was } = injOf(s);
       // (Dec 20, Fable review 5) Doubtful too: the builder drops him (RULED_OUT) and the rest of the page counts him out
       // for the week (INJ_OUT_WK), so Proj no longer falls back to Sleeper's number alone
-      if (!asSet && /^(Out|Doubtful|IR|Sus|PUP)/i.test(inj)) v = 0;
+      if (!asSet && INJ_ZERO.test(inj)) v = 0;
       return { v: Math.max(0, Math.round(v * 10) / 10), sl: slv == null ? null : Math.round(slv * 10) / 10, ours: o ? o[0] : null, oursSc: oSc == null ? null : Math.max(0, Math.round(oSc * 10) / 10), pos,
         mixed: slv != null && !!PROJ.doc.m && PROJ.doc.m[sid] != null,   // his Proj is the learned mix (else the fixed blend, or one source alone)
-        team: (s && s.team) || (muNameOf(sid) || {}).tm || '', opp: (s && s.opponent) || '', inj };
+        team: (s && s.team) || (muNameOf(sid) || {}).tm || '', opp: (s && s.opponent) || '', inj, was };
     }
     // Stats → Projections K (Dec 2026): our kicker model (kProjector: betting line + place + team kicking pace) for each
     // team's top kicker in Sleeper's K projections; Sleeper's own number beside it. Proj = ours: graded against Sleeper's
@@ -13053,10 +13073,10 @@
       const out = Object.entries(sl).map(([sid, x]) => {
         const tm = teamKey(x.team || (x.player && x.player.team) || ''), slv = projPts(x.stats, ksc), top = best[tm] && best[tm].sid === sid;
         const o = KP && top ? KP.projOf(tm, teamKey(x.opponent || ''), w) : null;
-        const inj = x.player && x.player.injury_status ? x.player.injury_status : '';
+        const { inj, was } = injOf(x);
         const ours = o ? Math.round(o.pj * 10) / 10 : null;
         const v = /^(Out|IR|Sus|PUP)/i.test(inj) ? 0 : ours != null ? ours : slv;
-        return { sid, nm: x.player ? `${x.player.first_name} ${x.player.last_name}` : sid, pos: 'K', team: tm, opp: x.opponent || '', inj, v: Math.max(0, Math.round(v * 10) / 10), sl: Math.round(slv * 10) / 10, ours, own: SID_OWNER[sid] ?? null, src: o && o.ln ? o.ln.src : null };
+        return { sid, nm: x.player ? `${x.player.first_name} ${x.player.last_name}` : sid, pos: 'K', team: tm, opp: x.opponent || '', inj, was, v: Math.max(0, Math.round(v * 10) / 10), sl: Math.round(slv * 10) / 10, ours, own: SID_OWNER[sid] ?? null, src: o && o.ln ? o.ln.src : null };
       }).filter(r => r.v > 0.5 || r.ours);
       if (KP) note(`Proj = our kicker model: the betting line (how much his team is favored by and its implied points), a small dome bonus or late-season outdoor cut, and the team's kicking pace. Graded against Sleeper's own kicker projections on 2018–2025, each season by weights fit on earlier ones: the better of two kickers 56.0% vs 53.9%, better in 7 of 8 seasons; average miss 3.66 vs 3.72 points.`);
       return out;
@@ -13112,7 +13132,7 @@
         const p = sid2p.get(r.sid), on = win === i, o = ownOf(r);
         return `<div class="rounded-xl border ${on ? 'border-emerald-500 ring-1 ring-emerald-500/40 bg-emerald-500/[0.06]' : 'border-[#e3e6eb] dark:border-[#2a3039]'} p-3 min-w-0">
           <div class="flex items-center gap-1.5 min-w-0">${posTag(r.pos)}${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}</div>
-          <div class="mt-0.5 text-[10.5px] ${sub} truncate">${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}${projBegun(r.team)}${o ? ` · ${esc(o)}` : ''}${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</div>
+          <div class="mt-0.5 text-[10.5px] ${sub} truncate">${esc(r.team)}${r.opp ? ` vs ${esc(r.opp)}` : ''}${projBegun(r.team)}${o ? ` · ${esc(o)}` : ''}${r.inj || r.was ? ` ${injChip(r)}` : ''}</div>
           <div class="mt-2 flex items-end justify-between gap-2"><span class="text-2xl font-extrabold cm-num" style="font-variant-numeric:tabular-nums">${r.v.toFixed(1)}</span>${on ? `<span class="text-[11px] font-extrabold text-emerald-700 dark:text-emerald-300">▲ +${Math.abs(gap).toFixed(1)}</span>` : ''}</div>
           <div class="text-[10.5px] ${sub} cm-num" style="font-variant-numeric:tabular-nums">Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} · Ours ${(r.oursSc ?? r.ours) == null ? '—' : (r.oursSc ?? r.ours).toFixed(1)}</div></div>`; };
       let note = '';
@@ -13120,6 +13140,8 @@
         const [a, b] = R, lead = win < 0 ? null : R[win], other = win < 0 ? null : R[1 - win];
         note += win < 0 ? `<b>Even:</b> both project ${a.v.toFixed(1)}.` : `<b>${esc(lead.nm)}</b> projects ${Math.abs(gap).toFixed(1)} more (${lead.v.toFixed(1)} vs ${other.v.toFixed(1)}${league ? `, ${esc(league)} scoring` : ''}).`;
         if (a.inj && /^(Out|IR|Sus|PUP)/i.test(a.inj) || b.inj && /^(Out|IR|Sus|PUP)/i.test(b.inj)) note += ' A player listed Out, on IR, PUP or suspended projects 0.';
+        const back = R.filter(r => r.was).map(r => `${esc(r.nm)} (${esc(r.was)})`);
+        if (back.length) note += ` ${back.join(' and ')} still ${back.length > 1 ? 'carry tags' : 'carries a tag'} from before; Sleeper has ${back.length > 1 ? 'them' : 'him'} back for this game, so it isn't counted.`;
         const oa = a.oursSc ?? a.ours, ob = b.oursSc ?? b.ours;
         if (a.sl != null && b.sl != null && oa != null && ob != null) { const ds = a.sl - b.sl, dq = oa - ob;
           if (Math.abs(ds) >= 0.1 && Math.abs(dq) >= 0.1 && Math.sign(ds) !== Math.sign(dq)) { const sL = ds > 0 ? a : b, qL = dq > 0 ? a : b;
@@ -13307,7 +13329,7 @@
         const o = r.own != null && T[r.own] ? T[r.own].n : '';
         return `<tr class="border-t border-[#e3e6eb] dark:border-[#2a3039]">
           <td class="px-2 py-1 tabular-nums whitespace-nowrap ${MUTED}">${projRangeBtn(r)}${no[r.sid]}</td>
-          <td class="px-2 py-1 sticky left-0 z-[1] bg-white dark:bg-[#171b21]">${(() => { const p = sid2p.get(String(r.sid)); return p ? `<button type="button" data-player="${p.id}" class="font-semibold text-left hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="font-semibold">${esc(r.nm)}</span>`; })()} <span class="text-[10px] ${MUTED}"><span title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span> · ${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}${projBegun(r.team)}</span>${r.inj ? ` <span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300">${esc(r.inj)}</span>` : ''}</td>
+          <td class="px-2 py-1 sticky left-0 z-[1] bg-white dark:bg-[#171b21]">${(() => { const p = sid2p.get(String(r.sid)); return p ? `<button type="button" data-player="${p.id}" class="font-semibold text-left hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="font-semibold">${esc(r.nm)}</span>`; })()} <span class="text-[10px] ${MUTED}"><span title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span> · ${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}${projBegun(r.team)}</span>${r.inj || r.was ? ` ${injChip(r)}` : ''}</td>
           ${rngCell(r)}
           <td class="px-2 py-1 text-right tabular-nums font-extrabold"><span class="inline-block min-w-[2.6rem] px-1.5 py-0.5 rounded-md"${projHeat(r)}>${r.v.toFixed(1)}</span></td>
           <td class="px-2 py-1 text-right tabular-nums ${MUTED}">${r.sl == null ? '—' : r.sl.toFixed(1)}</td>
@@ -13329,7 +13351,7 @@
       const pjSort = NLp ? `<div class="pj-rows pj-sort items-center gap-2 text-[11px] font-semibold ${MUTED}"><span>Sort</span>${grp([['v', 'Proj'], ['sl', 'Sleeper'], ['oursSc', 'Ours']].map(([k, l]) => `<button type="button" data-projsort="${k}" class="px-3 min-h-[44px] cursor-pointer ${PROJ.sort === k ? 'bg-blue-600 text-white' : ''}">${l}${PROJ.sort === k && PROJ.dir > 0 ? ' ▴' : ''}</button>`).join(''), 'Sort')}</div>` : '';
       const pjRows = NLp ? `<div class="pj-rows divide-y divide-[#e3e6eb] dark:divide-[#2a3039] -mx-1">${rows.slice(0, PROJ.show).map((r, i) => { const o = r.own != null && T[r.own] ? T[r.own].n : '', p = sid2p.get(String(r.sid));
           return `<div class="px-1 py-2 flex items-center justify-between gap-2 min-h-[52px]"><div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5 min-w-0"><span class="w-5 shrink-0 text-[10.5px] tabular-nums ${MUTED}">${no[r.sid]}</span>${posTag(r.pos)}<span class="text-[10px] font-bold ${MUTED} shrink-0" title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span>${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}${r.inj ? `<span class="text-[9px] font-bold px-1 rounded bg-rose-500/15 text-rose-700 dark:text-rose-300 shrink-0">${esc(r.inj)}</span>` : ''}</div>
+            <div class="flex items-center gap-1.5 min-w-0"><span class="w-5 shrink-0 text-[10.5px] tabular-nums ${MUTED}">${no[r.sid]}</span>${posTag(r.pos)}<span class="text-[10px] font-bold ${MUTED} shrink-0" title="${esc(r.pos)}${rk[r.sid]} by this week's projection">${esc(r.pos)}${rk[r.sid]}</span>${p ? `<button type="button" data-player="${p.id}" class="text-xs font-bold truncate hover:underline cursor-pointer text-left">${esc(r.nm)}</button>` : `<span class="text-xs font-bold truncate">${esc(r.nm)}</span>`}${injChip(r)}</div>
             <div class="pl-6 mt-0.5 text-[10.5px] ${MUTED} truncate">${esc(r.team)}${r.opp ? `${r.away ? ' @ ' : ' vs '}${esc(r.opp)}` : ''}${projBegun(r.team)}${tagsOn ? ` · ${o ? esc(o) : 'FA'}` : ''} · Slp ${r.sl == null ? '—' : r.sl.toFixed(1)} / <span${noOursTip(r)}>Ours ${oursOf(r) == null ? '—' : oursOf(r).toFixed(1)}</span></div></div>
             <span class="shrink-0 flex items-center">${projRangeBtn(r, true)}<span class="min-w-[3rem] px-2 py-1 rounded-lg text-center text-xs font-extrabold tabular-nums"${projHeat(r)}>${r.v.toFixed(1)}</span></span></div>${PROJ.open.has(String(r.sid)) ? `<div class="px-1 pb-2">${drawer(r)}</div>` : ''}`; }).join('') || `<div class="p-4 text-xs ${MUTED}">No players match.</div>`}</div>` : '';
       pane.innerHTML = head + cmpBox + pjSort + pjRows + `<div class="${NLp ? 'pj-tbl ' : ''}overflow-x-auto"><table class="w-full text-xs"><thead><tr>
