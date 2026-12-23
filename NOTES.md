@@ -810,11 +810,28 @@ different filter, and it silently looks like a worse model rather than a wrong t
     the mark; 13 of them hit (52%; the odds said 57.7% on average). One had it the other way round. Too few to say which to trust. Test: the guess
     read off one set of odds (the mark where they fall through 50%, as the Rookies 2.0 Beta does, N191) against the ridge fit, median miss and
     log loss, each class held out.
-  - J27. The 2024 class after its Year 3 (filed Dec 22, the card audit; dated: about Jan 12, when data/rookie-y2.json marks it settled and drops its
-    live odds). The card, the Value chart's badge and the "PPG ahead of odds" flag read what he did. Still on the odds from the end of his rookie
-    year, because they feed calls and counts: `youngOdds` (young-core counts, Trade Finder, the price tag), the strategy tags' gate ("Year 2–3 odds
-    79% at 14+, set after his 2024 rookie year") and Profile Buckets' Compare. One line would do it (`lifeStage` returning 'vet' for a settled
-    row), but it moves calls: the owner's decision. check_buckets.mjs 10 asks for Malik Nabers' live Year 3 odds, so it goes red then.
+  - J27. The 2024 class after its Year 3 (filed Dec 22, the card audit). **Decided, Dec 22 (owner: "I'm fine with right
+    after week 18").** When: Monday, Jan 11 2027, after Week 18's last game (Jan 10) and before Tuesday's stats refresh
+    (Jan 12, 8:47 am Central). That run marks the class finished in data/rookie-y2.json (`last_done` 2026) and drops its
+    live odds. Left alone, `youngOdds` goes back that morning to the odds from the end of each man's rookie year (Marvin
+    Harrison Jr.: 0.1% live today, 79% then), and everything that reads it follows: the young-core counts, the strategy
+    tags' rebuild gate, the trade card's Hit and Hold, Trade Finder, the price tag. The card, the Value chart's badge and
+    "PPG ahead of odds" already read what he did.
+    What to do: three edits in index.html, tried on a scratch copy. (Not the one line first filed here, `lifeStage`
+    returning 'vet' for a settled row: a man whose first hit came in Year 3, Bucky Irving, would have dropped out of the
+    young core, and his chart badge would have read 0× 15+ until March.)
+    - the Year 2–3 loader, after `Y2IDX.season = d.season;`: `Y2IDX.done = Number(d.last_done) || 0;`
+    - `lifeStage`, before the line that returns stage 'y2': `if (yr + 2 <= Y2IDX.done) return { stage: 'vet', m, y: y && y.yr === yr ? y : null,
+      early: !!(y && y.yr === yr && y2ResHit(y)), res: true };`
+    - `bucketBadge`, before its 'vet' line: `if (L.res && L.y) return y2Badge(p, L.y);`
+    On today's files the edits change nothing: 0 of 482 players, 0 of 12 teams. On made-up January files (Week 18 final,
+    the class finished), against leaving it alone: two calls change, Harrison Jr. and Xavier Worthy, rebuild BUY to SELL;
+    the 49 without a hit carry no odds; Irving counts 100%, like the 8 who had already hit (they keep it until the next
+    season's file, as now); expected young hits fall by 0 to 0.8 a team and no team type changes. check_card 107 of 107;
+    check_chart, check_league, check_ask_ai, check_scout_audit pass.
+    Still to do then: Profile Buckets reads the file on its own (`liveMeta`, `y2Find`, Compare), so Malik Nabers would
+    read "Yr 3 · 99%" there. It needs its own edit, and check_buckets.mjs 10, which asks for his live Year 3 odds, goes
+    red that Tuesday. Then Gemini's pass and the owner's push.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
