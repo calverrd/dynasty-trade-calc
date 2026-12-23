@@ -68,6 +68,9 @@ out/results_2.txt: 14,795 player-weeks, 2019–2025, Weeks 5–16. Run three tim
 | Questionable (1,014, 7 seasons) | 0.1892 | – | 0.1893 | 4 of 7 | P0, as it was |
 
 - **Tags left over from the last game** (689 player-weeks, this week's game and the later ones): D 0.2216, B 0.2323, 5 of 7 seasons. D ships.
+- **Half, in points** (leftover_count.py, out/leftover_count.txt; run after the lab, nothing chosen by it): the 73 players still tagged on those two Tuesdays scored 56% of what Sleeper had for
+  them that morning, and the 27 it had at 3+ points also 56%. A player hurt in his last game, whom the review would put at 0: 5 of 20 played the next one (Tuesday depth charts, Weeks 13–15),
+  all 3 whom Sleeper had at 3+ points and none of the other 6 in Weeks 14–15. Half of a small number is small, so Sleeper's own number already does most of that.
 - **Guard:** the average miss over everyone goes from 3.903 to 3.883 PPR points a team game, and over tagged players from 3.357 to 3.251.
 - **What ships, for the pages' text** (printed after the first run; nothing was chosen by it): over the same player-weeks the average miss is 3.88 PPR points a team game with this
   week's tags and 4.05 on a Tuesday, against 4.72 for a season average. PLAN.md's 3.86 and 3.98 are the first version's, at the model's six cutoffs.

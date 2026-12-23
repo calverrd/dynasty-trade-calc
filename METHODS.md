@@ -96,7 +96,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
     3.78, TE 3.13. On tagged players' own later games the counted rates beat one shift over all games left: Brier 0.2175 against 0.2489 (Out and Doubtful, 6 of 7 seasons), 0.1626 against
     0.2051 (IR, 3 of 3). 2026 through Week 15, looked at once, with the first version's tags: 3.87 and, on Tuesdays, 4.00 against 4.73.
   - **Weak spots:** nothing before Week 4 is in; no matchups in later weeks at the four positions (the redraft lab found almost no gain from them); the league's report stood in for
-    Sleeper's tags in the test; half for a player hurt in his last game rests on 14 players in the site's logs (5 played); a healthy player's chance is one number for every game left, a
+    Sleeper's tags in the test; the half rests on two Tuesdays of the site's logs (73 players, who scored 56% of Sleeper's number); a healthy player's chance is one number for every game left, a
     little low for the next one; the redraft site's version with fresh expert ranks is closer (2026: 3.58 against 3.79 without, that site's own test).
 
 ## 3. Role Forecast ("Role Fcst" and "≈ PPG" on the Stats tab)

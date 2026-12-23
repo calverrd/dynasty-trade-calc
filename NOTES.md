@@ -1076,8 +1076,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - **Two older faults found on the way, fixed with it:** every click inside Scout counted as a click on a sub-tab (`#view-scout` carries `data-scsub`); and with both projection sources down,
     `projLoad` asked for them again on every redraw, over a hundred times in a few seconds (now once a minute).
   - **Where I'd look hardest for my own error:** the league's injury report stood in for Sleeper's tags in the test; a player who changed teams this week is on his new team's schedule with
-    his old rate; the IR rule takes a Sleeper projection of 1+ points as "may be back" (6 of 13 in the logs played); HURT and DNP players get the same half,
-    and the logs hold only 14 HURT ones (5 played); a player hurt in this week's early game and put on IR has it counted among his four missed games, one too many; kickers get the other
+    his old rate; the IR rule takes a Sleeper projection of 1+ points as "may be back" (4 of 5 in the logs played); HURT and DNP players get the same half:
+    over two Tuesdays all of them together scored 56% of Sleeper's number, but of 20 hurt in their last game only 5 played the next one (all 3 whom Sleeper had at 3+ points); a player hurt in this week's early game and put on IR has it counted among his four missed games, one too many; kickers get the other
     positions' return rates; suspended players the ruled-out ones.
   - **Opened in the owner's four current leagues** (Dec 22, 12 to 24 teams, two with K and D/ST): every mark matched the rosters. The only rostered players in no list were a cornerback who
     plays some receiver (Sleeper files him under DB, so Stats → Projections leaves him out too) and a kicker on IR.
