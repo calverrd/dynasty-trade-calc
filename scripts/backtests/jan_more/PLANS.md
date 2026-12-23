@@ -235,3 +235,5 @@ Its edge on the curve is −.0024 [−.0039, −.0009] and −.0018 [−.0030, �
 | J37: both questions or pooled | fair | each by itself |
 | J34: refit or old weights | fair | refit |
 | J34: chance to play before the reports | fair | 1, so Tuesday's number is today's |
+
+Second pass, the same day: the revised plans confirmed, no new points.

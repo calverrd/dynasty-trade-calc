@@ -1009,4 +1009,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - scripts/proj/weather.py: the shadow log asks for `wind_gusts_10m` and keeps the strongest in the game's window as `gust_mph`. Logged only: no term, page or projection reads it. tests/proj/test_weather.py 15 (was 14).
 - Gemini reviewed the plans Dec 23. Every point was checked; the table is at the end of PLANS.md. J36's rows were wrong beyond its point (day-ahead runs start in 2024, one model's in 2021), and J37 was
   re-scored with other classes only (a second look at 2022-2026, marked as one).
-- Needs: Gemini's pass on the logger (its Dec 23 answer covers the plans only); Fable's review of the plans before the first run.
+- Gemini, second pass, Dec 23: the logger confirmed (nothing reads `gust_mph`), and the revised plans confirmed, J37's wider calibration bar included ("fair").
+- Needs: the owner's `push`; Fable's review of the plans before the first run.
