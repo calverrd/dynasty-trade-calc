@@ -27,7 +27,8 @@ window.betaClasses = {
     const off = 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300', b = (k, t, on, x = '') => `<button type="button" data-cp="${k}"${on == null ? '' : ` aria-pressed="${on}"`}${x} class="${cls} min-w-[44px] px-1 sm:px-3 text-xs font-bold ${on ? 'bg-blue-600 text-white border border-blue-600' : off}">${t}</button>`;
     return `<div role="group" aria-label="Classes to show"><div class="grid grid-cols-3 sm:flex gap-1.5">${b('all', 'All')}${b('done', 'With results')}${b('none', 'Clear')}</div><div class="grid grid-cols-5 sm:flex sm:flex-wrap gap-1.5 mt-1.5">${[...S.years, ...S.held].sort((a, b) => b - a).map(y => S.held.includes(y) ? b(y, y, null, ` disabled title="The ${y} class is closed until after this season" style="opacity:.45"`) : b(y, y, S.picks.has(y))).join('')}</div></div>`;
   },
-  // a long list: the first few rows, then all of it, or 50 more at a time when it's over 60. n: rows drawn now
-  more: (n, total) => n >= total ? 'Show fewer' : total <= 60 ? `Show all ${total}` : `Show ${Math.min(50, total - n)} more (${n} of ${total} shown)`,
-  next: (n, total, first) => n >= total ? first : total <= 60 ? total : n + 50,
+  // a long list: the first few rows, then all of it, or 50 more at a time when it's over 60. n: rows drawn now. most: 60, or what the page asks for (Prospects' All: 130, so a
+  // whole class, up to 86 players, is still one tap)
+  more: (n, total, most = 60) => n >= total ? 'Show fewer' : total <= most ? `Show all ${total}` : `Show ${Math.min(50, total - n)} more (${n} of ${total} shown)`,
+  next: (n, total, first, most = 60) => n >= total ? first : total <= most ? total : n + 50,
 };
