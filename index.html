@@ -3017,8 +3017,12 @@
     function sendLeagueToFrames() {
       sendValuesToFrames();
       sendDraftCtx();
+      const post = msg => ['buckets-frame', 'report-frame'].forEach(id => {
+        const fr = document.getElementById(id);
+        if (fr && fr.getAttribute('src') && fr.contentWindow) fr.contentWindow.postMessage(msg, location.origin);
+      });
       try {
-        if (!owners.length) return;
+        if (!owners.length) { if (SYNC_FAILED) post({ type: 'dtc-league' }); return; }   // no teams in it: they drop the last league's
         const { rows } = getLeaguePartnerProfiles();
         const fit = computeFit(rows);
         const teams = {};
@@ -3027,10 +3031,7 @@
         const playersPos = {};   // Profile Buckets: the same owners by position, so namesakes at other positions don't collide
         Object.entries(OWN).forEach(([pid, o]) => { const p = P[pid]; if (p && !p.pick) { players[normName(p.name)] = o; playersPos[`${p.pos}|${normName(p.name)}`] = o; } });
         const msg = { type: 'dtc-league', league: activeLeague.name || '', teams, players, playersPos, aliases: NAME_ALIASES };
-        ['buckets-frame', 'report-frame'].forEach(id => {
-          const fr = document.getElementById(id);
-          if (fr && fr.getAttribute('src') && fr.contentWindow) fr.contentWindow.postMessage(msg, location.origin);
-        });
+        post(msg);
       } catch (e) { /* frames not ready */ }
     }
 
@@ -3246,9 +3247,9 @@
     }
 
     async function fetchSleeperLeagueMeta(leagueId) {
-      const res = await fetch(`https://api.sleeper.app/v1/league/${leagueId}`);
+      const res = await fetch(`https://api.sleeper.app/v1/league/${leagueId}`), d = res.ok ? await res.json() : null;
+      if (res.status === 404 || (res.ok && !d)) throw Object.assign(new Error('Sleeper has no league with that ID'), { why: 'gone' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const d = await res.json();
       const validSlots = ['QB', 'RB', 'WR', 'TE', 'FLEX', 'SUPER_FLEX', 'WRRB_FLEX', 'REC_FLEX'];
       const slots = (d.roster_positions || []).filter(s => validSlots.includes(s));
       const isSf = slots.includes('SUPER_FLEX') || slots.filter(s => s === 'QB').length >= 2;
@@ -3319,9 +3320,32 @@
       return rows;
     }
 
-    let SYNC_FAILED = false;   // the last sync ended in an error
+    // (Dec 22, owner: the League tab said "No league synced yet" while a saved league was loading)
+    // SYNC_FAILED: why the last load gave no teams ('sleeper', 'gone', 'values', 'other'); '' while one runs and after a good one.
+    // SYNC_RUN: only the newest load may change the page. A league picked while another was still loading had its username, draft order and QB setting saved over the other
+    // one's, and the page could end up back on the first. TEAMS_LID: the league the teams on the page belong to, which isn't the one at the top while that one loads.
+    let SYNC_FAILED = '', SYNC_RUN = 0, TEAMS_LID = null;
+    // a line that says to sync a league: while the saved one is loading, or when it didn't load, that's what it says instead
+    const syncHint = how => { const nm = activeLeague.name || 'your league'; return owners.length || !activeLeague.id ? how : !SYNC_FAILED ? `Loading ${nm}…` : SYNC_FAILED === 'gone' ? `Sleeper can't find ${nm}.` : `${nm} didn't load. Try Sync in the top bar.`; };
+    // the league at the top didn't load: the last one's teams don't stay up under its name
+    function clearTeams() { T = {}; OWN = {}; SID_OWNER = {}; RID_TO_KEY = {}; SLOT_BY_RID = {}; owners = []; TEAMS_LID = null; TRADE_HISTORY = null; BRACKET_NOTE = ''; populateDropdowns(); }
+    // A trade, the Finder's player and an open card know a player by his place in P. A new P has him somewhere else: a trade built while the page was loading, or before a
+    // QB setting change, turned into other players. They move with him; one the new list doesn't have leaves the trade, and its name is returned
+    function movePids(from, to) {
+      const sid = new Map(), key = new Map(), k = p => (p.pick ? `pick|${p.name}` : `${normName(p.name)}|${p.pos}`), lost = [];
+      to.forEach((p, i) => { if (p.sleeperId && !p.pick) sid.set(p.sleeperId, i); if (!key.has(k(p))) key.set(k(p), i); });
+      const at = id => { const p = from[id]; return !p ? null : !p.pick && p.sleeperId && sid.has(p.sleeperId) ? sid.get(p.sleeperId) : key.has(k(p)) ? key.get(k(p)) : null; };
+      ['A', 'B'].forEach(x => { st[x] = st[x].map(a => { const id = at(a.id); if (id === null && from[a.id]) lost.push(from[a.id].name); return { ...a, id }; }).filter(a => a.id !== null); });
+      if (st.acquire != null) st.acquire = at(st.acquire);
+      ['ideaPlayerSel', 'ideaFocusSel'].forEach(x => { const o = document.getElementById(x)?.selectedOptions[0], m = o && /^((?:send|recv):)?(\d+)$/.exec(o.value); if (m) { const id = at(Number(m[2])); o.value = id === null ? '' : `${m[1] || ''}${id}`; } });
+      if (st.pm && st.pm.id != null) { const id = at(st.pm.id); if (id !== null) st.pm.id = id; else if (pmIsOpen()) closePm(); }
+      return lost;
+    }
     async function syncLiveSleeperAndFC(isAuto = false) {
-      SYNC_FAILED = false;
+      const run = ++SYNC_RUN, lid = activeLeague.id; let why = 'sleeper';
+      SYNC_FAILED = '';
+      // say it's loading, and which league: the League tab alone while another league's teams are up, every tab when there are none (the first load follows a full draw)
+      if (run > 1 && TEAMS_LID !== lid) try { if (owners.length) renderLeague(); else recompute(); } catch (e) { console.error(e); }
       const pill = document.getElementById('syncPill');
       const status = document.getElementById('syncStatus');
       if (pill) {
@@ -3330,7 +3354,9 @@
       }
       try {
         // 1. Update league metadata from Sleeper
-        const meta = await fetchSleeperLeagueMeta(activeLeague.id);
+        if (!lid) throw Object.assign(new Error('no league saved'), { why: 'gone' });
+        const meta = await fetchSleeperLeagueMeta(lid);
+        if (run !== SYNC_RUN) return;
         activeLeague = { ...activeLeague, ...meta };
         const idx = savedLeagues.findIndex(l => l.id === activeLeague.id);
         if (idx >= 0) savedLeagues[idx] = { ...activeLeague };
@@ -3350,7 +3376,7 @@
         const bracketP = tbLeague ? Promise.all(['losers_bracket', 'winners_bracket'].map(b => fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/${b}`).then(r => (r.ok ? r.json() : [])).catch(() => [])))
           : Promise.resolve([[], []]);
         const [fcRes, uRes, rRes, tpRes] = await Promise.all([
-          fetch(fcUrl, { cache: 'no-cache' }),
+          fetch(fcUrl, { cache: 'no-cache' }).catch(() => ({ ok: false })),
           fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/users`),
           fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/rosters`),
           fetch(`https://api.sleeper.app/v1/league/${activeLeague.id}/traded_picks`),
@@ -3358,16 +3384,19 @@
           fetchTrending()
         ]);
 
-        if (!fcRes.ok) throw new Error('FantasyCalc values unavailable');
+        if (run !== SYNC_RUN) return;
+        if (!fcRes.ok) throw Object.assign(new Error('FantasyCalc values unavailable'), { why: 'values' });
         // (Dec 9 audit R12-01) a Sleeper error (429 / 5xx) used to become an empty list and a green "Live" pill; values
         // still load, but the pill and status row now say the league didn't
         const sleeperBad = [['users', uRes], ['rosters', rRes], ['traded picks', tpRes]].filter(([, x]) => !x.ok).map(([n, x]) => `${n} ${x.status}`);
         const [fcData, users, rosters, tradedPicks] = await Promise.all([
-          fcRes.json().then(fcFromCache),
+          fcRes.json().then(fcFromCache).catch(e => { throw Object.assign(e, { why: 'values' }); }),
           uRes.ok ? uRes.json() : [],
           rRes.ok ? rRes.json() : [],
           tpRes.ok ? tpRes.json() : []
         ]);
+        if (run !== SYNC_RUN) return;
+        why = 'other';
 
         // 3. Build P[]: FantasyCalc players, matched to KTC (by Sleeper ID, then name), plus KTC-only players
         const newP = [];
@@ -3610,7 +3639,7 @@
 
         BRACKET_NOTE = '';
         if (tbLeague) {
-          const [lbr, wbr] = await bracketP;
+          const [lbr, wbr] = await bracketP; if (run !== SYNC_RUN) return;
           const pinned = applyBracketPins(sortedForDraft, lbr, wbr);
           if (pinned) { sortedForDraft.splice(0, sortedForDraft.length, ...pinned.order); BRACKET_NOTE = pinned.note; }
         }
@@ -3688,6 +3717,7 @@
           }
         });
 
+        const lost = movePids(P, newP);
         P = newP;
         slTeamApply();
         T = newT;
@@ -3701,7 +3731,8 @@
         TRADE_HISTORY = null; // re-load for the newly synced league (in the background when Auto is on)
         loadAutoFit();
         applyAutoAdj();
-        owners = Object.keys(T).sort((a, b) => T[a].n.localeCompare(T[b].n));
+        owners = Object.keys(T).sort((a, b) => T[a].n.localeCompare(T[b].n)); TEAMS_LID = owners.length ? lid : null;
+        if (!owners.length) SYNC_FAILED = rRes.ok ? 'other' : 'sleeper';   // the values came, the rosters didn't
 
         // Match ME to actual key
         const meLower = (activeLeague.me || '').toLowerCase();
@@ -3753,16 +3784,19 @@
           status.textContent = (sleeperBad.length ? `Sleeper didn't answer (${sleeperBad.join(', ')}), so ${rRes.ok ? 'some league data is' : 'rosters are'} missing; try Sync again in a minute. ` : '')
             + `Synced ${P.length} assets across ${owners.length} teams at ${timeStr}${ktcNote}.${FC_CAPPED ? ' FantasyCalc values are 16-team (its maximum).' : ''}`;
         }
-        if (!isAuto) toast(`Synced ${activeLeague.name}!`);
+        if (lost.length) toast(`${lost.join(', ')} ${lost.length > 1 ? "aren't" : "isn't"} in this league's list, so ${lost.length > 1 ? 'they' : 'it'} left the trade. Add ${lost.length > 1 ? 'them' : 'it'} again.`);
+        else if (!isAuto) toast(`Synced ${activeLeague.name}!`);
         loadHistory().then(() => { if (HISTORY) all(); });
         if (st.adjAuto || st.tab === 'league') loadTradeHistory();   // (Dec 14) the League tab's list too, with Auto off
       } catch (err) {
         console.error('Sync error:', err);
+        if (run !== SYNC_RUN) return;   // a newer load has the page
         if (pill) {
           pill.textContent = 'Offline Snapshot';
           pill.className = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/25';
         }
-        SYNC_FAILED = true; try { if (st.tab === 'league') renderLeague(); } catch (e) { /* not on screen */ }
+        SYNC_FAILED = err.why || why;
+        if (TEAMS_LID !== lid) try { clearTeams(); recompute(); } catch (e) { console.error(e); }   // every tab says so, open or not
         if (status) status.textContent = `Sync failed: ${err.message}`;
         if (!isAuto) toast(`Sync error: ${err.message}`);
       }
@@ -5154,7 +5188,7 @@
       const box = document.getElementById('tradeHistoryBox');
       if (!box) return;
       if (TRADE_HISTORY_LOADING) { box.innerHTML = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">Loading trades from Sleeper…</div>'; return; }
-      if (!TRADE_HISTORY) { box.innerHTML = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">Sync a league to load its trade history.</div>'; return; }
+      if (!TRADE_HISTORY) { box.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync a league to load its trade history.'))}</div>`; return; }
       if (!TRADE_HISTORY.length) { box.innerHTML = '<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">No completed trades found this season or last.</div>'; return; }
       const graded = TRADE_HISTORY.map(gradeTrade);
       // Per-manager summary: value received minus value sent, at today's values
@@ -5262,7 +5296,8 @@
     function populateIdeaSelectors() {
       const tSel = document.getElementById('ideaTeamSel');
       const pSel = document.getElementById('ideaPlayerSel');
-      if (!tSel || !pSel || !owners.length) return;
+      if (!tSel || !pSel) return;
+      if (!owners.length) { ['ideaTeamSel', 'ideaPlayerSel', 'ideaPartnerSel', 'ideaFocusSel'].forEach(id => { const e = document.getElementById(id); if (e) e.innerHTML = ''; }); return; }
       const curTeam = (tSel.value && T[tSel.value]) ? tSel.value : (T[ME] ? ME : owners[0]);
       tSel.innerHTML = owners.map(o => `<option value="${esc(o)}" ${o === curTeam ? 'selected' : ''}>Team: ${esc(T[o].n)}</option>`).join('');
 
@@ -7573,7 +7608,7 @@
     const ALL_CHECK = 150, ALL_POOL = 20;   // per team: card checks and top assets per side (one-team mode: 400 and 30)
     function renderAllIdeas(listEl) {
       const tKey = document.getElementById('ideaTeamSel')?.value;
-      if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">Sync league rosters to generate tailored trade ideas.</div>`; return; }
+      if (!tKey || !T[tKey]) { listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync league rosters to generate tailored trade ideas.'))}</div>`; return; }
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL', goal = document.getElementById('ideaGoalSel')?.value || 'closest';
       const key = [VALUES_REV, tKey, posF, goal, ideaTol(), ideaArch(), ideaMeArch(tKey), owners.join(',')].join('|');
       if (!ALL_IDEAS || ALL_IDEAS.key !== key) {
@@ -7742,7 +7777,7 @@
       const posF = document.getElementById('ideaPosSel')?.value || 'ALL';
 
       if (!listEl || !tKey || !T[tKey] || !P[pId]) {
-        if (listEl) listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">Sync league rosters to generate tailored trade ideas.</div>`;
+        if (listEl) listEl.innerHTML = `<div class="text-xs text-[#5d6672] dark:text-[#98a2ae] py-3">${esc(syncHint('Sync league rosters to generate tailored trade ideas.'))}</div>`;
         return;
       }
 
@@ -8200,6 +8235,15 @@
           ${tile('rankings', 'Value rank', `#${rk} of ${c.allRows.length}`, `${fmt(me.totalVal)} total value`)}
         </div>`;
     }
+    // the League tab while it has no teams: the saved league is loading, or didn't load and why. "No league synced yet" is only for when none is saved (Dec 21, Dec 22)
+    function lgNoTeams() {
+      const nm = esc(activeLeague.name || 'Your league');
+      const [t, p, again] = !activeLeague.id ? ['No league synced yet', 'Add your Sleeper league from the top bar (+ League) to see your matchups, playoff odds, value rankings, trade fits and pick ownership.']
+        : !SYNC_FAILED ? [`Loading ${nm}…`, 'Its teams are on the way from Sleeper. On a slow connection this can take a few seconds.']
+        : SYNC_FAILED === 'gone' ? [`Sleeper can't find ${nm}`, 'No league has its ID any more. Pick another league in the top bar, or add the new one with + League.']
+        : [`${nm} didn't load`, `${{ sleeper: "Sleeper isn't answering right now.", values: "The site's player values didn't come through." }[SYNC_FAILED] || 'Something went wrong on the way.'} The league is still saved here.`, true];
+      return `<div class="text-sm font-extrabold">${t}</div><p class="text-xs ${MUTED}">${p}</p>${again ? '<button type="button" data-lgretry class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold cursor-pointer">Try again</button>' : ''}`;
+    }
     function lgNlAfter(c) {
       if (!NLON()) { lgNlOff(); return; }
       const v = document.getElementById('view-league');
@@ -8212,12 +8256,9 @@
         el.setAttribute('role', 'tablist'); el.setAttribute('aria-label', 'League sections');
         el.innerHTML = LG_SUBS.map(([k, l]) => `<button type="button" role="tab" data-lgsub="${k}">${l}</button>`).join('');
         snap.after(el); });
-      const empty = make('lgEmpty', 'div', 'bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-6 text-center space-y-1.5', el => {
-        el.innerHTML = `<div class="text-sm font-extrabold">No league synced yet</div><p class="text-xs ${MUTED}">Add your Sleeper league from the top bar (+ League) to see your matchups, playoff odds, value rankings, trade fits and pick ownership.</p>`;
-        tabs.after(el); });
-      if (!owners.length) { snap.classList.add('hidden'); tabs.classList.add('hidden'); empty.classList.remove('hidden'); v.dataset.lgsub = 'none';
-        // (Dec 21) a saved league Sleeper didn't answer for isn't "no league": it told the owner to add it again
-        if (SYNC_FAILED && activeLeague.id) empty.innerHTML = `<div class="text-sm font-extrabold">Sleeper isn't answering right now</div><p class="text-xs ${MUTED}">${esc(activeLeague.name || 'Your league')} is still saved here. Try Sync in the top bar in a minute.</p>`;
+      const empty = make('lgEmpty', 'div', 'bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-6 text-center space-y-1.5', el => { el.setAttribute('role', 'status'); el.tabIndex = -1; tabs.after(el); });
+      if (!owners.length || TEAMS_LID !== activeLeague.id) { snap.classList.add('hidden'); tabs.classList.add('hidden'); empty.classList.remove('hidden'); v.dataset.lgsub = 'none';
+        const h = lgNoTeams(); if (empty.lgText !== h) { empty.lgText = h; empty.innerHTML = h; }
         return; }
       empty.classList.add('hidden'); tabs.classList.remove('hidden');
       lgApply(lgSub());
@@ -8274,6 +8315,7 @@
       if (!NLON()) return;
       const da = e.target.closest('[data-lgdraftall]');
       if (da) { LG_DRAFT_ALL = !LG_DRAFT_ALL; renderLeague(); return; }
+      if (e.target.closest('[data-lgretry]')) { syncLiveSleeperAndFC(false); document.getElementById('lgEmpty').focus({ preventScroll: true }); return; }   // the button is gone once it's loading
       const b = e.target.closest('[data-lgsub]');
       if (!b || !owners.length) return;
       const sub = b.dataset.lgsub, o = b.dataset.lgopen;
@@ -8879,7 +8921,7 @@
       const note = (CS.mode === 'ros' && !ros ? `${why}, so this is Week ${wk}. ` : '') + behind + (ros ? `<b>Rest of season</b>: projected points over ${span}, the fantasy weeks left, so a bye or an injury counts against a player. ${wks[0] === D.w1 ? `Week ${D.w1} is Proj, the same number as Stats → Projections${wks.length > 1 ? `; after that, ${later}` : ''}.` : `It uses ${later}; Week ${wks[0]}'s matchup numbers come Tuesday morning.`} Players with no game yet this season are only in Weekly.${dnp}${tags}`
         : wk === D.w1 ? `<b>Week ${wk}</b>: Proj, the same number as Stats → Projections. Not listed: anyone ruled out, on a bye, or whose game has started.${dnp}`
         : `<b>Week ${wk}</b>: ${later}. His matchup counts once that week's projections are built on Tuesday morning; K and D/ST already use theirs.${dnp}${tags}`);
-      const sub = `Projected points for ${ros ? span : `Week ${wk}`}, ${D.league ? `${esc(D.league)} scoring` : 'full PPR'}. ${D.synced ? `<span class="font-bold text-blue-700 dark:text-blue-300">✓</span> your team · <span class="font-bold text-emerald-700 dark:text-emerald-300">+</span> ${V.vs === 'free' ? 'available' : `${esc(T[V.vs].n)} (FA = available)`} · no mark: on another team` : 'Sync a league to see who\'s yours and who\'s available.'}`;
+      const sub = `Projected points for ${ros ? span : `Week ${wk}`}, ${D.league ? `${esc(D.league)} scoring` : 'full PPR'}. ${D.synced ? `<span class="font-bold text-blue-700 dark:text-blue-300">✓</span> your team · <span class="font-bold text-emerald-700 dark:text-emerald-300">+</span> ${V.vs === 'free' ? 'available' : `${esc(T[V.vs].n)} (FA = available)`} · no mark: on another team` : esc(syncHint('Sync a league to see who\'s yours and who\'s available.'))}`;
       const offs = [offK && 'a kicker', offD && 'a D/ST'].filter(Boolean).join(' or ');
       el.innerHTML = `${top(sub, ctl)}${cols}<p class="text-[11px] leading-relaxed ${MUTED}" data-csnote>${note}${para(offs && !one ? `${esc(activeLeague.name || 'Your league')} doesn't start ${offs}, so ${offK && offD ? 'they\'re' : 'it\'s'} left out of All; the buttons above still rank ${offK && offD ? 'them' : 'it'} in standard scoring.` : (CS.pos === 'K' && offK) || (CS.pos === 'DST' && offD) ? `${esc((CS.pos === 'K' ? D.ksc : D.dsc).label)}, and no roster marks.` : '')}</p>`;
       if (focus) { const f = el.querySelector(focus); if (f) f.focus({ preventScroll: true }); }
@@ -9451,7 +9493,7 @@
             <span class="inline-flex rounded-xl border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden">${pill('auto', 'Auto')}${pill('rebuild', 'Rebuilder')}${pill('contender', 'Contender')}</span>
           </div>
           <div class="text-[11px] ${MUTED}">${view === 'suggested' ? 'Buys from other rosters and free agents; sells and holds from your roster. ' : ''}${who}: ${order.map(k => ORDER_NM[k]).join(' → ')}.</div></div>`
-        : `<div class="lg:col-span-2 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-3 text-[11px] ${MUTED}">Whole league. Sync a Sleeper league for Suggested: buys from other rosters, sells and holds from yours.</div>`;
+        : `<div class="lg:col-span-2 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-3 text-[11px] ${MUTED}">Whole league. ${esc(syncHint('Sync a Sleeper league for Suggested: buys from other rosters, sells and holds from yours.'))}</div>`;
       el.innerHTML = (NL ? barNl : bar) + order.map(k => cards[k]).join('');
       // (Dec 8) counts for the New look "for my team this week" strip, whatever the view
       if (NL) {
@@ -9862,7 +9904,7 @@
           ${synced ? grp(pill('data-dcf', 'all', DC.f === 'all', 'All') + pill('data-dcf', 'avail', DC.f === 'avail', 'Available') + pill('data-dcf', 'mine', DC.f === 'mine', 'My roster'), 'Filter') : ''}
         </div>`;
       const legend = synced ? `<div class="text-[11px] ${MUTED}"><b class="text-blue-700 dark:text-blue-300">Bold blue</b> = yours · <b class="text-emerald-700 dark:text-emerald-300">green FA</b> = free agent · grey = another team (tap or hover for the owner) · Q / D / O / IR = injury. Tap a name for the player card.</div>`
-        : `<div class="text-[11px] ${MUTED}">Sync a league to color players by who rosters them. Tap a name for the player card.</div>`;
+        : `<div class="text-[11px] ${MUTED}">${esc(syncHint('Sync a league to color players by who rosters them.'))} Tap a name for the player card.</div>`;
       const th = 'px-2 py-1.5 text-left';
       let body = '';
       if (DC.view === 'pos') {
@@ -11290,6 +11332,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 23', 'Loading a league: the League tab now says it\'s loading, or why it didn\'t load, with a Try again button. It used to say no league was synced. Switching leagues before the first one had finished could save one league\'s username, draft order and QB setting over the other\'s; that can\'t happen now. If you\'ve ever switched quickly, check each league\'s settings under + League. And a trade keeps its players when the values reload: one built while the page was loading, or before a QB setting change, could turn into other players.'],
       ['Dec 22', 'Scout & Waivers: a Cheat sheet, the second view on Waivers. Every position side by side, ranked by projected points in your league\'s scoring, with your players (✓) and the available ones (+) marked. Switch between Rest of season and Weekly, hide everyone else, or compare with one team. Later weeks count how often injured players really come back. A player with an Out tag left over from last week\'s game gets half his projection until this week\'s injury reports are in, marked DNP if he missed that game or HURT if he was hurt in it.'],
       ['Dec 22', 'Player card: checked as one piece, bugs fixed. Two players who share a name no longer share stats (Mike Williams, Marvin Harrison and his father). A SELL badge above a contender BUY now says why both can be right, a riser\'s call matches Scout\'s, and a player on IR no longer shows finish odds. The card says which season its stats and projection are from, and whether his game has started. Where the rookie odds and the projected best season contradict each other (Jeremiyah Love), it says so.'],
       ['Dec 22', 'Projections: Proj now comes from a model that weighs Sleeper and ours player by player, in place of one fixed share per position. Tested on 2022–2026, each season by a model fit on earlier ones, it put 57.3% of close start / sit pairs in the right order, against 57.0% for the old mix and 56.5% for Sleeper, and missed by a little less than the old mix in all 5 seasons. Games under a retractable roof no longer read as outdoors before kickoff: our QB number ran about half a point low there.'],
@@ -13665,7 +13708,7 @@
           ${ownOpts}
           <input id="projSearch" type="search" placeholder="Find a player…" value="${esc(PROJ.q)}" class="w-36 bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2.5 py-1.5" />
         </div>
-        <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${isDP ? `${esc(dsc.label)}. ${kNote}` : isKP ? `${esc(ksc.label)}. ${kNote}` : `${league ? `${esc(league)} scoring` : 'full PPR (sync a league for its scoring)'}. ${hasOurs ? `${d.mix ? `Proj mixes Sleeper's projection and ours (usage, recent scoring, Vegas lines, matchup, teammates out)${projCons() ? `, plus the expert consensus rankings${projRanked() ? '' : ' once this week\'s are out (usually Wednesday or Thursday)'}` : ''}, weighed by a model. Tested on 2022–2026, each season by a model fit on earlier ones, it put ${projCons() ? '57.5' : '57.3'}% of close start / sit pairs in the right order, against Sleeper's 56.5% and the old fixed mix's 57.0% (How it works has the live weekly scorecard).` : `Sleeper's projection moved toward ours (usage, recent scoring, Vegas lines, matchup, teammates out): ${PROJ_POS.map(p => `${p} ${Math.round(100 * ((d.blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}%`).join(', ')} ours, about level with Sleeper alone in the backtest.${d.m && Object.keys(d.m).length ? ' That is every player still to play: this run made no new mix. Players whose games have started keep the number they had.' : ''}`} Sleeper and Ours (same scoring) show where they disagree.${d.built ? ` Built ${esc(d.built.slice(0, 10))}.` : ''}` : 'Our model\'s file isn\'t posted yet, so these are Sleeper\'s alone.'}`} Proj is shaded within each position (green = top of that position's startable group, red = bottom).${isDP ? '' : ' D/ST projections are under the D/ST pill and on Schedule Edge → D/ST.'}</div>
+        <div class="text-[11px] ${MUTED}"><b>Week ${d.week} projections</b>, ${isDP ? `${esc(dsc.label)}. ${kNote}` : isKP ? `${esc(ksc.label)}. ${kNote}` : `${league ? `${esc(league)} scoring` : `full PPR (${esc(syncHint('sync a league for its scoring'))})`}. ${hasOurs ? `${d.mix ? `Proj mixes Sleeper's projection and ours (usage, recent scoring, Vegas lines, matchup, teammates out)${projCons() ? `, plus the expert consensus rankings${projRanked() ? '' : ' once this week\'s are out (usually Wednesday or Thursday)'}` : ''}, weighed by a model. Tested on 2022–2026, each season by a model fit on earlier ones, it put ${projCons() ? '57.5' : '57.3'}% of close start / sit pairs in the right order, against Sleeper's 56.5% and the old fixed mix's 57.0% (How it works has the live weekly scorecard).` : `Sleeper's projection moved toward ours (usage, recent scoring, Vegas lines, matchup, teammates out): ${PROJ_POS.map(p => `${p} ${Math.round(100 * ((d.blend || PROJ_BLEND)[p] ?? PROJ_BLEND[p]))}%`).join(', ')} ours, about level with Sleeper alone in the backtest.${d.m && Object.keys(d.m).length ? ' That is every player still to play: this run made no new mix. Players whose games have started keep the number they had.' : ''}`} Sleeper and Ours (same scoring) show where they disagree.${d.built ? ` Built ${esc(d.built.slice(0, 10))}.` : ''}` : 'Our model\'s file isn\'t posted yet, so these are Sleeper\'s alone.'}`} Proj is shaded within each position (green = top of that position's startable group, red = bottom).${isDP ? '' : ' D/ST projections are under the D/ST pill and on Schedule Edge → D/ST.'}</div>
         ${NFL_ST && (NFL_ST.season_type !== 'regular' || Number(NFL_ST.season) > Number(d.season)) ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">These are last season's Week ${esc(d.week)} projections (${esc(d.season)}). New ones start with Week 1.</div>` : ''}
         ${NFL_NOW && NFL_NOW.season === Number(d.season) && NFL_NOW.week > Number(d.week) ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] font-semibold text-amber-800 dark:text-amber-200">These are Week ${esc(d.week)} projections, and Sleeper is on Week ${NFL_NOW && NFL_NOW.week}: the projections job hasn't run for this week yet.</div>` : ''}`;
       const th = 'px-2 py-1.5 text-left font-bold text-[10px] uppercase tracking-wider';
@@ -13851,7 +13894,7 @@
       const mSel = document.getElementById('statsMinG'); if (mSel) { mSel.value = String(STV.minG); mSel.disabled = STV.view === 'week' || !!STV.q.trim(); mSel.title = STV.q.trim() ? 'Search shows every player with 1+ game' : ''; }
       const { sc, league, gaps } = statsScoringNow();
       const scEl = document.getElementById('statsScoring');
-      if (scEl) scEl.textContent = league ? `Points: ${league} scoring${gaps.length ? ` (not counted: ${gaps.join(', ')})` : ''}` : 'Points: standard full PPR (sync a league to use its scoring)';
+      if (scEl) scEl.textContent = league ? `Points: ${league} scoring${gaps.length ? ` (not counted: ${gaps.join(', ')})` : ''}` : `Points: standard full PPR (${syncHint('sync a league to use its scoring')})`;
       const current = F.season === STATS.index.current && !F.final;
       const hasRoutes = F.players.some(pl => pl.rows.some(r => r.rt > 0));
       const lo = STV.view === 'week' ? STV.week : STV.view === 'last4' ? Math.max(1, F.weeks - 3) : 1, hi = STV.view === 'week' ? STV.week : F.weeks;

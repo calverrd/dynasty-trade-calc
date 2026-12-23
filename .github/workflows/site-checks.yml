@@ -128,6 +128,12 @@ jobs:
         if: always()
         run: node tests/site/check_league.mjs .   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
 
+      # (Dec 22, owner) while a league loads, when it doesn't, and when another one is picked meanwhile: what each tab says, whose teams are up, that every saved league keeps its own
+      # settings, and that a trade, the Finder's player and an open card stay on the same players when the list is rebuilt
+      - name: Loading and switching leagues
+        if: always()
+        run: node tests/site/check_sync.mjs .   # Tailwind from its CDN: the phone check measures the layout
+
       # the Draft Board (Gemini's Draft Board audit and F14's Draft Board part, Dec 14), embedded in the hub: the handoff,
       # the lottery draw against the exact odds, Lottery / What-if / Reset, pick edits in both saved forms, the big-board
       # players, the sorts and ghost picks, a live league draft with a nickname pick and replay, the post-draft files, phones
