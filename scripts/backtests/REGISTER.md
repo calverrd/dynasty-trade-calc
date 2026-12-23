@@ -258,10 +258,14 @@ those looks are counted there.
   Wednesday: an Out, Doubtful or Questionable left over from the last game is left out, or read with its own weights. 2026 is printed once, after the rules decide.
   **Scored Dec 22** (2019–2025, 8,064 player-cutoffs, each season by models and weights from earlier ones; average miss, PPR points per team game left through Week 17): (1) the tags
   ship, 3.861 against 4.066, 7 of 7 seasons; (2) old tags left out: on the 945 rows with one, their own weights came to 4.226 against 4.286 but won only 4 of 7 seasons (the rule asked
-  for 5). The season average misses by 4.608. 2026 after the rules, through Week 15: 3.92 (Thursday on) and 4.00 (Tuesday, Wednesday) against 4.73. scripts/backtests/ros_tags/out/results.txt.
+  for 5). The season average misses by 4.608. 2026 after the rules, through Week 15: 3.92 (Thursday on) and 4.00 (Tuesday, Wednesday) against 4.73 (3.87 and 4.00 on the files as refreshed that evening). scripts/backtests/ros_tags/out/results.txt.
 - **Dec 22, a second look, after a review of the Cheat Sheet before its push (PLAN_2.md, filed with its code at 1060ff1 before the first run; k = 3):** what a tag does to the weeks after
   this one. The rule above moved the whole season's chance and put all of it in later weeks, so with two games left a player ruled out got 100% for the next one. Counted return rates
   against that rule and the review's two rules, on tagged players' own later games. Not blind: the counts over all seasons were read first (the plan lists them).
+  **Scored Dec 22** (14,795 player-weeks, 2019–2025, Weeks 5–16; Brier on later games, each season on counts from earlier ones; out/results_2.txt): Out and Doubtful, counted rates 0.2175
+  against 0.2489 and 0.2490 (6 of 7 seasons), ship. IR 0.1626 against 0.2051 and 0.1974 (3 of 3), ship. Questionable 0.1893 against 0.1892 (4 of 7), no change. A tag left over from the last
+  game, half this week and then the rates against leaving it out: 0.2216 against 0.2323 (5 of 7), ships. Average miss with all of it 3.88 PPR points a team game, 4.05 on a Tuesday, against
+  4.72 for the season average. This dataset has used 5 of its 8 looks for 2026.
 
 ## Waiver order (its own dataset; section started Dec 21 2026)
 - Earlier: P14's games / (games + 1) discount (Dec 6); the Strong role and fluke tags (brief 41, J10).

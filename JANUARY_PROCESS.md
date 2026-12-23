@@ -194,6 +194,12 @@ Stats page's disagree until then.
   error 82 showing 0, 45 showing Sleeper's number; average miss 5.65 and 5.94. So neither number is right, and a discount may beat both.
 - **To test:** 0, the Thursday rule, and Sleeper's number × the share who play, on the Tuesday runs of Weeks 14-18 (data/projlog), with the share from 2010-2025 injury reports. Everything that reads the tag changes together: `projOf`,
   `weeklyInj` / `INJ_OUT_WK`, build_proj.py's `RULED_OUT`, and the redraft site's `vorp.js` and `stats.html`.
+- **The dynasty Cheat Sheet (Dec 22) uses half until Wednesday evening** (NUMBERS N196; scripts/backtests/ros_tags/PLAN_2.md) and splits these players in two: DNP if he missed his last game, HURT if he played in it. In the
+  same two Tuesday files, at any Sleeper number: 34 of 73 played (0–1 points 10 of 32, 1–3 points 5 of 14, 3+ 19 of 27) and scored 56% of what Sleeper had for them. Of 20 hurt in their last game (Tuesday depth charts, Weeks
+  13–15) 5 played the next one: all 3 whom Sleeper had at 3+ points, none of the other 6 in Weeks 14–15. ros_tags/leftover_count.py counts it again on more weeks; try a share that rises with Sleeper's number.
+- **The weeks after a tag, same sheet.** It uses counted return rates. For the window: a model of weeks to return in their place, with cutoffs after Weeks 15 and 16 too (the review's idea); suspended players on their
+  own (they share the ruled-out line); players on IR whom Sleeper projects (4 of 5 with 1+ points played, Weeks 14–15); kickers (they borrow the other positions' rates); and a chance that falls with games
+  ahead for players with no tag (they played 91% of their next games and 81% of the sixth after; the model has one number, 80% on average).
 
 **Owner's call (Dec 20): drop the weekly second looks.** January's weekly work is:
 - the Sleeper archive rewrite check (done Dec 22);
