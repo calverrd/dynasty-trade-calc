@@ -930,13 +930,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - After the push: GitHub's first run of the updated tests/site/check_kdst.mjs failed on a missing library (it runs scripts/proj/kdst_log.py, which needs pandas; the job never installed it). site-checks.yml installs it now; reproduced and checked in a clean
   environment (without: the same error; with: 47 of 47). The other 38 steps passed, and nothing on the site was involved.
 
-### Log — The player card audited as one piece (Dec 22, branch `card-audit` off main 32553f2; not pushed)
-- Owner: "Audit the player card on my dynasty site as one piece, and fix the bugs you find." What was wrong and what's left: NOTES, the Player card audit note under "Audit status"; January items J26, J27.
+### Log — The player card audited as one piece (Dec 22, branch `card-audit` off main 32553f2)
+- Owner: "Audit the player card on my dynasty site as one piece, and fix the bugs you find." What was wrong and what's left: NOTES, the Player card audit note under "Audit status"; January items J26, J27, J28.
 - Bug fixes only. No model, projection, odds or ranking changed: on the 554 cards of the made-up league, every tab read before and after, no number turned into another one
   (what left: finish odds on 6 IR cards, "0.0" for a comp with no season, old seasons that weren't his).
 - Changed: index.html (the card: `statsGidOf`, `statsNameSpan`, `statsCanBe`, `valuedElsewhere`, `pmnDrafted`, `pmnWhyBoth`, `pmnResultPanel`, `pmnSeasonLbl`, `pmnLate`; shared: `riserCall`, `rptCurrent`, `y2HitTxt`,
   `y2ResTxt`, `y2Badge`, `playerByRef`, `schedEdgeNext4`, `loadTradesFrame`), bucket-explorer.html (`wrmStatComps`), NUMBERS.md (N192, N193), NOTES.md, this board.
-- Tests: new tests/site/check_card.mjs, 107 checks: all pass, 65 of them fail on 32553f2. check_moments.mjs opens one card of each kind (was none): 4,832 passed, 0 failed (32553f2: 4,802 and 30). moments.mjs drops a finished season's `final` at a moment
+- Tests: new tests/site/check_card.mjs, 108 checks (one added after Gemini's pass: no two men share a name, position and class): all pass, 65 of them fail on 32553f2. check_moments.mjs opens one card of each kind (was none): 4,832 passed, 0 failed (32553f2: 4,802 and 30). moments.mjs drops a finished season's `final` at a moment
   inside it, so these don't go red in January. check_jan_staged.mjs and check_site.mjs follow two wording changes. The other checks: same results as before.
 - Workflow: site-checks.yml runs check_card.mjs (about 2 minutes; the job took 13 of its 20 before).
-- Needs Gemini's confirmation: Player card, and the small shared parts of the Value chart, Stats, Scout & Waivers, Profile Buckets and Trade Log named in NOTES "Audit status".
+- Gemini, Dec 22: no blockers, signed off (the card, and the shared parts of the Value chart, Stats, Scout & Waivers, Profile Buckets and Trade Log named in NOTES "Audit status"). Its points were tested; what came of them is in the NOTES note, and J27 and J28.
