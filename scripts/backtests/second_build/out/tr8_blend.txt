@@ -1,0 +1,30 @@
+   League A (superflex values, 1 a catch, TE +0.5): 482 players on the chart, not found in the files [], in the files but not on the chart []
+  PASS League A (superflex values, 1 a catch, TE +0.5): the blend: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed: 862 compared, 862 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent: 369 compared, 369 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A (superflex values, 1 a catch, TE +0.5): position rank: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League B (superflex values, 1 a catch, TE +0.5): 482 players on the chart, not found in the files [], in the files but not on the chart []
+  PASS League B (superflex values, 1 a catch, TE +0.5): the blend: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed: 862 compared, 862 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent: 369 compared, 369 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B (superflex values, 1 a catch, TE +0.5): position rank: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League C (1QB values, 1 a catch, TE +0): 482 players on the chart, not found in the files [], in the files but not on the chart []
+  PASS League C (1QB values, 1 a catch, TE +0): the blend: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C (1QB values, 1 a catch, TE +0): KTC and FantasyCalc as printed: 862 compared, 862 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C (1QB values, 1 a catch, TE +0): KTC against FantasyCalc, percent: 368 compared, 368 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C (1QB values, 1 a catch, TE +0): position rank: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League D (1QB values, 0.5 a catch, TE +0): 482 players on the chart, not found in the files [], in the files but not on the chart []
+  PASS League D (1QB values, 0.5 a catch, TE +0): the blend: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D (1QB values, 0.5 a catch, TE +0): KTC and FantasyCalc as printed: 862 compared, 862 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D (1QB values, 0.5 a catch, TE +0): KTC against FantasyCalc, percent: 368 compared, 368 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D (1QB values, 0.5 a catch, TE +0): position rank: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League E (1QB values, 0.5 a catch, TE +0): 482 players on the chart, not found in the files [], in the files but not on the chart []
+  PASS League E (1QB values, 0.5 a catch, TE +0): the blend: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E (1QB values, 0.5 a catch, TE +0): KTC and FantasyCalc as printed: 862 compared, 862 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E (1QB values, 0.5 a catch, TE +0): KTC against FantasyCalc, percent: 368 compared, 368 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E (1QB values, 0.5 a catch, TE +0): position rank: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   League F (superflex values, 1 a catch, TE +0.5): 482 players on the chart, not found in the files [], in the files but not on the chart []
+  PASS League F (superflex values, 1 a catch, TE +0.5): the blend: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F (superflex values, 1 a catch, TE +0.5): KTC and FantasyCalc as printed: 862 compared, 862 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F (superflex values, 1 a catch, TE +0.5): KTC against FantasyCalc, percent: 369 compared, 369 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F (superflex values, 1 a catch, TE +0.5): position rank: 482 compared, 482 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
