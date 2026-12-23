@@ -107,7 +107,8 @@ there. Does counting part of him help?
 
 **Runs only if active odds Stage A passes.** Its winner gives each player's chance to play from his tag and his practice week.
 
-**Rows.** The live builder's own training frame, 2013–2025, walk-forward from 2018, on the offensive-snap grading set. Weekly injury reports with practice status cover all of it. 2026 is a veto only.
+**Rows.** The live builder's own training frame, from 2013, on the offensive-snap grading set. **Scored: 2020–2025, six seasons, walk-forward,** because Stage A's chance to play is out of sample only from 2020 (its game-day statuses start in 2019). 2026 is a veto only.
+The training rows of 2013–2019 need a chance to play too: the same form as Stage A's winner, fit with "played" = one offensive snap that week, each season left out of its own fit. Step 0 checks that label against the game-day status on 2019–2025 rows and prints how often they agree; under 97%, the lab trains and scores from 2019 on instead.
 
 **Form (k = 1).** Vacated share = the sum over teammates of share × (1 − chance to play). Out stays 1, no tag stays 0. **The model is refit** with the column defined this way in training as in use, everything else the same: the old weights were learned on a column that
 only ever held full absences. (Plugging the new number into the old weights is reported beside it, not decided on.)
@@ -115,14 +116,14 @@ only ever held full absences. (Plugging the new number into the old weights is r
 **When it can matter.** The injury files hold one row per player and week, the final report: dated Friday or Saturday in about 85% of rows (Wednesday or Thursday for Thursday games). So the test measures the number from Saturday's build on. On Tuesday's and Wednesday's builds there is no report for the coming week:
 no tag, chance to play 1, the same number as today. A tag left over from last week is never read as this week's. The files stopped carrying dates in 2025, so "published in time" can be checked through 2024 only.
 
-**Pass.** Squared error lower on teammates of a Questionable player who has a real role (15%+ of targets or 30%+ of carries), range below 0, at least 6 of 8 seasons; not worse on everybody.
+**Pass.** Squared error lower on teammates of a Questionable player who has a real role (15%+ of targets or 30%+ of carries), range below 0, at least 5 of 6 seasons; not worse on everybody.
 
-**Seen (Dec 23).** 2016–2026: 1,606 Questionable players with a real role, 9 a week; 23% sat (no practice 48%, limited 21%, full 6%). No projection was scored.
+**Seen (Dec 23).** 2016–2026: 1,606 Questionable players with a real role, 9 a week; 23% sat (no practice 48%, limited 21%, full 6%). No projection was scored. About 860 of the 1,606 are in the six scored seasons (112 to 176 a season).
 
 **Checks.** A Tuesday build must equal today's number for every player. The player himself is left alone: that is Stage B, and the same information must not be charged twice (Sleeper's half of the blend may already have it: run the double-discount check on
 teammates too). A made-up 0% chance must give exactly the Out number.
 
-**Hand-set.** 15% and 30%.
+**Hand-set.** 15% and 30%; 97%.
 
 **Where I'd look hardest for my own error.** Power. The average effect is a quarter of an Out, on 9 players a week, so "no difference found" is the likely result even if it's real. Work out the smallest gain the test can see before running it; if that is larger
 than a quarter of the Out effect, don't spend the look.
@@ -239,3 +240,5 @@ Its edge on the curve is −.0024 [−.0039, −.0009] and −.0018 [−.0030, �
 | J35: chance to play before the reports | fair | 1, so Tuesday's number is today's |
 
 Second pass, the same day: the revised plans confirmed, no new points.
+
+**After Gemini's second pass (Dec 23, found while packing these for Fable; Gemini hasn't seen it):** J35 said it would score eight seasons from 2018. Stage A has no out-of-sample chance to play before 2020, so it is six, 5 of 6, with a rule for the older training rows.
