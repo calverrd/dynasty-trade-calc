@@ -8677,8 +8677,8 @@
       if (season !== scoutSeason()) return say(`No projections for the ${scoutSeason()} season yet. The cheat sheet starts with Week 1.`);
       if (SCHED.season !== season) { loadSched(season); return say('Loading the NFL schedule…'); }
       if (!SCHED.data || !SCHED.data.length) return say('The NFL schedule didn\'t load, so there\'s no cheat sheet right now. Reload the page to try again.');
-      const wEnd = leagueChampWeek().end, over = owners.length > 0 && wEnd < 18 && Number(PROJ.doc.week) >= wEnd && activeWeekNow() <= 18
-        ? `Season over: ${esc(activeLeague.name || 'your league')}'s last week was Week ${wEnd}. Stats → Projections still has the NFL's Week ${activeWeekNow()}.` : 'Season over. The cheat sheet is back with next season\'s Week 1 projections.';
+      const wEnd = leagueChampWeek().end, wNow = activeWeekNow(), over = owners.length > 0 && wEnd < 18 && Number(PROJ.doc.week) >= wEnd && wNow <= 18
+        ? `Season over: ${esc(activeLeague.name || 'your league')}'s last week was Week ${wEnd}.${wNow > wEnd ? ` Stats → Projections still has the NFL's Week ${wNow}.` : ''}` : 'Season over. The cheat sheet is back with next season\'s Week 1 projections.';
       if (pickupsOver()) return say(over);
       rosLoad(); muEnsureNames();
       if (ROSP.loading) return say('Loading the rest-of-season projections…');

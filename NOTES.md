@@ -1029,7 +1029,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - **Two older faults found on the way, fixed with it:** every click inside Scout counted as a click on a sub-tab (`#view-scout` carries `data-scsub`); and with both projection sources down,
     `projLoad` asked for them again on every redraw, over a hundred times in a few seconds (now once a minute).
   - **Where I'd look hardest for my own error:** the league's injury report stood in for Sleeper's tags in the test; a player who changed teams this week is on his new team's schedule with
-    his old rate; the IR rule takes a Sleeper projection of 1+ points as "back"; the made-up league can't show a real one's odd rosters.
+    his old rate; the IR rule takes a Sleeper projection of 1+ points as "back".
+  - **Opened in the owner's four current leagues** (Dec 22, 12 to 24 teams, two with K and D/ST): every mark matched the rosters. The only rostered players in no list were a cornerback who
+    plays some receiver (Sleeper files him under DB, so Stats → Projections leaves him out too) and a kicker on IR.
   - **Later:** Weeks 1–3 have no rest-of-season numbers (as on the redraft site).
 - **Rookies 2.0 Beta (Dec 22, owner: "We are going to put these new rookie models on the website as a nested tab under the current rookies
   page").** The Rookies tab gets a switch, Year 2–3 odds | Rookies 2.0 Beta. The beta is its own page (`rookies-beta.html`, a lazy iframe) on its

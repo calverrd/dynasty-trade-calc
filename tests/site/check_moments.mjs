@@ -157,8 +157,13 @@ async function read(name, S, width) {
     // after the season, and in its first weeks (each of these was wrong before Dec 21)
     const T0 = ALL[name], end = T0 && !T0.fresh && (T0.type !== 'regular' || T0.week > (T0.pws || 15) + 2);
     if (end && t === 'scout' && sub === 'signals') ok(`${at}: no weekly fill-ins after the league's last week`, /Season over/i.test(x) && !/Injury fill-ins/.test(x), x.slice(0, 200));
-    if (t === 'scout' && sub === 'cheat') { const live = T0 && T0.type === 'regular' && !end, n = await page.evaluate(() => document.querySelectorAll('#scoutCheat [data-csrow]').length);
-      if (end) ok(`${at}: the cheat sheet says the season is over`, /Season over/.test(x) && !n, x.slice(0, 200)); else if (live && name in MOMENTS) ok(`${at}: the cheat sheet has a list for every position`, n > 200, n); }
+    // the Cheat Sheet: full lists while a later week is left; in the league's last week (and Week 1, before the rest-of-season file) only teams still to play; then nobody
+    if (t === 'scout' && sub === 'cheat' && T0 && (end || (T0.type === 'regular' && name in MOMENTS))) {
+      const tms = await page.evaluate(() => [...document.querySelectorAll('#scoutCheat [data-csrow]')].map(r => (r.children[1].lastElementChild.textContent.match(/[A-Z]{2,3}/) || [''])[0])), later = !T0.fresh && T0.week < (T0.pws || 15) + 2, key = z => ({ LA: 'LAR', JAC: 'JAX' }[z] || z);
+      const left = new Set(end ? [] : S.B.sched.filter(g => g.week === T0.week && g.status === 'pre_game' && g.date >= wk0(T0.now)).flatMap(g => [key(g.home), key(g.away)]));
+      if (later) ok(`${at}: the cheat sheet has full lists`, tms.length > 200, tms.length);
+      else if (left.size) ok(`${at}: the cheat sheet lists the ${left.size} teams still to play this week, nobody else`, tms.length >= Math.min(200, 8 * left.size) && tms.every(z => left.has(z)), `${tms.length} rows; ${[...new Set(tms.filter(z => !left.has(z)))].join()}`);
+      else ok(`${at}: the cheat sheet says the season is over`, /Season over/.test(x) && !tms.length, x.slice(0, 200)); }
     if ((name === 'wk17-mon-noon' || name === 'wk18-sun-morn') && t === 'scout' && sub === 'signals') ok(`${at}: Scout stays on the championship week until its last kickoff`, !/Season over/i.test(x) && new RegExp(`Week ${T0.week}\\b`).test(x.slice(0, 200)) && /Injury fill-ins/.test(x), x.slice(0, 200).replace(/\n/g, ' | '));
     if (T0 && T0.type !== 'regular' && t === 'stats' && sub === 'proj') ok(`${at}: old projections say so`, /last season's Week \d+ projections/.test(x), x.slice(0, 200));
     if (T0 && T0.type !== 'regular' && !T0.fresh && t === 'stats' && sub === 'stream') ok(`${at}: a finished schedule says so`, /regular season is over/.test(x), x.slice(0, 200));
