@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 API = "https://api.open-meteo.com/v1/forecast"
-# the lab's forecast set, and (Dec 23) gusts: logged only, no term reads them (NOTES J36)
+# the lab's forecast set, and (Dec 23) gusts: logged only, no term reads them (NOTES J37)
 HOURLY = ["rain", "snowfall", "wind_speed_10m", "temperature_2m", "precipitation_probability", "wind_gusts_10m"]
 ET = ZoneInfo("America/New_York")   # nflverse gametime is US Eastern for every game
 WINDOW = timedelta(hours=3, minutes=15)   # N131: kickoff to kickoff + 3h15m (the lab's window)

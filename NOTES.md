@@ -870,10 +870,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     tenth": ten refits, 0.28 PPG from lowest to highest on average, 1.5 at most). Test: the average of several fits on random draws of the training
     rows against today's single fit, on the seasons and folds of scripts/backtests/ros_tags/PLAN.md: error no worse, and how far a number still moves
     when one player is left out. Evidence: scripts/backtests/second_build/impact_ros.py, out/impact_ros.txt.
-  - J32 to J38. Seven more, drafted Dec 23 (owner: "yes. write the plans for january."): scripts/backtests/jan_more/PLANS.md. J32 real rookie draft
-    order for the pick odds; J33 lines as they stood on Tuesday (part A before J7 is read); J34 Questionable teammates; J35 FantasyCalc's own
-    adjustment for uneven trades; J36 wind gusts (logged from now, tested after 2027); J37 a percent for "will he last to my next pick" (2027
-    drafts); J38 neutral-site games. J33 B, J34 and J36 have no slot in 2027's weekly budget. Drafts: each needs its scoring code in the same commit (rule 10),
+  - J33 to J39. Seven more, drafted Dec 23 (owner: "yes. write the plans for january."): scripts/backtests/jan_more/PLANS.md. J33 real rookie draft
+    order for the pick odds; J34 lines as they stood on Tuesday (part A before J7 is read); J35 Questionable teammates; J36 FantasyCalc's own
+    adjustment for uneven trades; J37 wind gusts (logged from now, tested after 2027); J38 a percent for "will he last to my next pick" (2027
+    drafts); J39 neutral-site games. J34 B, J35 and J37 have no slot in 2027's weekly budget. Drafts: each needs its scoring code in the same commit (rule 10),
     and Fable's and Gemini's review, before a run.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to

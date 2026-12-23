@@ -1005,9 +1005,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 
 ### Log — More January plans, and gusts in the weather log (Dec 23, branch `jan-plans-dec23` off main de66044; not pushed)
 - Owner: "yes. write the plans for january."
-- New: scripts/backtests/jan_more/PLANS.md (J32 to J38, drafts, nothing run or registered); NOTES §8, one entry.
+- New: scripts/backtests/jan_more/PLANS.md (J33 to J39, drafts, nothing run or registered); NOTES §8, one entry.
 - scripts/proj/weather.py: the shadow log asks for `wind_gusts_10m` and keeps the strongest in the game's window as `gust_mph`. Logged only: no term, page or projection reads it. tests/proj/test_weather.py 15 (was 14).
-- Gemini reviewed the plans Dec 23. Every point was checked; the table is at the end of PLANS.md. J36's rows were wrong beyond its point (day-ahead runs start in 2024, one model's in 2021), and J37 was
+- Gemini reviewed the plans Dec 23. Every point was checked; the table is at the end of PLANS.md. J37's rows were wrong beyond its point (day-ahead runs start in 2024, one model's in 2021), and J38 was
   re-scored with other classes only (a second look at 2022-2026, marked as one).
-- Gemini, second pass, Dec 23: the logger confirmed (nothing reads `gust_mph`), and the revised plans confirmed, J37's wider calibration bar included ("fair").
+- Gemini, second pass, Dec 23: the logger confirmed (nothing reads `gust_mph`), and the revised plans confirmed, J38's wider calibration bar included ("fair").
 - Needs: the owner's `push`; Fable's review of the plans before the first run.
+- Renumbered J32-J38 to J33-J39: main's J32 is a player-card item filed the same day.

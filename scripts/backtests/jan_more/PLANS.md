@@ -1,6 +1,8 @@
-# Seven more January items (J32 to J38): plans, drafted Dec 23 2026
+# Seven more January items (J33 to J39): plans, drafted Dec 23 2026
 
 Owner, Dec 23: "yes. write the plans for january." They come from a read of about 50 public fantasy projects against this site.
+
+**Numbers:** first filed as J32 to J38, and moved up one the same day (J33 to J39): J32 went to a player-card item on main. Gemini's reviews of Dec 23 use the old numbers.
 
 **Status: drafts, nothing registered.** Rule 10 wants a plan and its scoring code in one commit before the first run. The code isn't written, so each section
 moves into its own folder with its script, and is frozen there, after Fable's review of the plans (JANUARY_PROCESS §3, "before the first run"). Gemini reviewed them Dec 23; what came of it is at the end.
@@ -13,21 +15,21 @@ result, but can't be the only thing that decides it. Each plan names data the pe
 
 | Item | What it would fix | Dataset (REGISTER cap: 8 a year) | Looks | Chance to pass | When |
 |---|---|---|---|---|---|
-| J38 Neutral-site games | a bug: a "home" edge and the wrong roof abroad | weekly projections, bug fix | 0 | not a test | January, same rebuild as J30 |
-| J33 Tuesday lines, part A | what our backtests overstate by grading on closing lines | weekly projections, audit | 0 | report only | January, **before J7 is read** |
-| J32 Real rookie draft order | the pick odds' stand-in for rookie draft position | rookie drafts (new) | 2 | 85% / 70% | January |
-| J35 FantasyCalc's own adjustment | uneven trades graded on FantasyCalc values | trade log | 1 | 45% | January, owner decides (P15 is his) |
-| J37 "Will he last to my next pick" | the Draft Board's yes / no answer | rookie drafts (new) | 1 | 85% | decided on 2027 drafts, May |
-| J33 part B, Tuesday lines in the fit | the projection itself | weekly projections, **full** | 1 | 20% | 2028, unless a slot opens |
-| J34 Questionable teammates | targets and carries a doubtful teammate leaves | weekly projections, **full** | 1 | 25% | 2028, unless a slot opens |
-| J36 Wind gusts | windy games | weekly projections, **full** | 1 | 20% | log from now, decide after the 2027 season |
+| J39 Neutral-site games | a bug: a "home" edge and the wrong roof abroad | weekly projections, bug fix | 0 | not a test | January, same rebuild as J30 |
+| J34 Tuesday lines, part A | what our backtests overstate by grading on closing lines | weekly projections, audit | 0 | report only | January, **before J7 is read** |
+| J33 Real rookie draft order | the pick odds' stand-in for rookie draft position | rookie drafts (new) | 2 | 85% / 70% | January |
+| J36 FantasyCalc's own adjustment | uneven trades graded on FantasyCalc values | trade log | 1 | 45% | January, owner decides (P15 is his) |
+| J38 "Will he last to my next pick" | the Draft Board's yes / no answer | rookie drafts (new) | 1 | 85% | decided on 2027 drafts, May |
+| J34 part B, Tuesday lines in the fit | the projection itself | weekly projections, **full** | 1 | 20% | 2028, unless a slot opens |
+| J35 Questionable teammates | targets and carries a doubtful teammate leaves | weekly projections, **full** | 1 | 25% | 2028, unless a slot opens |
+| J37 Wind gusts | windy games | weekly projections, **full** | 1 | 20% | log from now, decide after the 2027 season |
 
-The weekly set has its 8 looks for 2027, the lowest at 35%, so under the owner's rule (highest chance first) J33 B, J34 and J36 wait. If active odds Stage A
-fails, Stage B and the role / body-part look can't run and two slots open; J34 can't use one, since it needs Stage A too, so J33 B is next in line. If the owner
-would rather have J34 in 2027, it has to replace one of the eight. That is his call and is written in REGISTER before anything is scored.
+The weekly set has its 8 looks for 2027, the lowest at 35%, so under the owner's rule (highest chance first) J34 B, J35 and J37 wait. If active odds Stage A
+fails, Stage B and the role / body-part look can't run and two slots open; J35 can't use one, since it needs Stage A too, so J34 B is next in line. If the owner
+would rather have J35 in 2027, it has to replace one of the eight. That is his call and is written in REGISTER before anything is scored.
 
 **The same for every plan below**
-- Ranges: 3,000 bootstrap draws, 90% (J35: 95%, lab 62's level, since it's judged against lab 62's setting), by season-week (weekly), by draft (rookie drafts) or by trade; divided over the looks named (Bonferroni).
+- Ranges: 3,000 bootstrap draws, 90% (J36: 95%, lab 62's level, since it's judged against lab 62's setting), by season-week (weekly), by draft (rookie drafts) or by trade; divided over the looks named (Bonferroni).
 - Beat **today's version**, not a weaker one. Weekly items: squared error on bias-matched numbers, and bias not moved away from 0 by more than 0.05 PPR.
 - Step 0: the script reproduces today's number from the live files before it scores anything. No match, no test.
 - Print every block's window, seasons and rows; show that the change moves at least one number; inject one bad input and show that it is caught.
@@ -35,7 +37,7 @@ would rather have J34 in 2027, it has to replace one of the eight. That is his c
 
 ---
 
-## J32. The real order of rookie drafts
+## J33. The real order of rookie drafts
 
 **Question.** The pick odds (data/pick-odds) have no past rookie draft position to rest on, so N71 stands in for it: NFL pick order with RBs moved up 18 (R39: "against
 the few seasons of real rookie ADP that can be found"). Sleeper has the real drafts. How far off is the stand-in, and what do the odds look like with it fixed?
@@ -71,7 +73,7 @@ shift moves. And 2022–2026 classes drive it: if RBs went earlier only lately, 
 
 ---
 
-## J33. Lines as they stood on Tuesday
+## J34. Lines as they stood on Tuesday
 
 **Question.** The projection is trained and graded on closing lines, but the page shows a Tuesday number built on Tuesday's lines. METHODS lists this as a weak spot. How much of what the backtests credit
 to the lines is there on a Tuesday?
@@ -98,7 +100,7 @@ cases. No projection has been scored on them. Lines for later weeks are in the h
 
 ---
 
-## J34. Questionable teammates
+## J35. Questionable teammates
 
 **Question.** When a teammate is out, the model gives his share of targets and carries to the others (`vacated_target_share`, `vacated_carry_share`), but only for players ruled Out or Doubtful. A Questionable player counts as fully
 there. Does counting part of him help?
@@ -127,7 +129,7 @@ than a quarter of the Out effect, don't spend the look.
 
 ---
 
-## J35. FantasyCalc's own adjustment for uneven trades
+## J36. FantasyCalc's own adjustment for uneven trades
 
 **Question.** On FantasyCalc values the page grades a 2-for-1 with KTC's curve at 0.15 strength (P15; lab 62 found 0.15–0.25 about right). FantasyCalc's own calculator uses a different rule. Does that rule make real uneven trades look fairer?
 
@@ -154,7 +156,7 @@ the trades are graded only where the size matches. If the site has changed it, u
 
 ---
 
-## J36. Wind gusts
+## J37. Wind gusts
 
 **Question.** Sustained wind was tested in the Dec 17 weather lab and adds almost nothing once the line is in. Gusts were left out on purpose then. Do they say something the line doesn't?
 
@@ -175,7 +177,7 @@ the trades are graded only where the size matches. If the site has changed it, u
 
 ---
 
-## J37. "Will he last to my next pick"
+## J38. "Will he last to my next pick"
 
 **Question.** The Draft Board answers this with a yes or a no, by running the market order forward exactly. Real drafts spread out. Can it give a percent that holds?
 
@@ -204,7 +206,7 @@ Its edge on the curve is −.0024 [−.0039, −.0009] and −.0018 [−.0030, �
 
 ---
 
-## J38. Neutral-site games (bug fix)
+## J39. Neutral-site games (bug fix)
 
 **What's wrong.** The schedule file names a home team in games abroad, and build_proj.py gives it the home edge. It also trusts that file's roof: for 2025's games abroad it holds the listed home team's own US stadium, and for 2026 it calls Melbourne, Paris and Munich domes, which are open-air.
 
@@ -222,18 +224,18 @@ Its edge on the curve is −.0024 [−.0039, −.0009] and −.0018 [−.0030, �
 
 | Point | Checked | Done |
 |---|---|---|
-| J33 B: 2021 has nothing earlier to fit on | right | 2020 is the seed, unscored; 4 of 5 stands |
-| J36: six scorable seasons, not seven | right, and the rows were wrong too: day-ahead runs from the full set start in 2024, one model's in 2021 | one source, six scored seasons, all but one, a floor of 10 games a season |
-| J35: 95% against the shared 90% | right | kept at lab 62's 95%, said so |
-| J38: tag the Bernabéu retractable | already so in stadiums.json | said how a retractable roof is read |
-| J32: drop the 110 leagues, not only matching drafts | right | one matching draft drops the league, all seasons |
-| J32: does the shift drift | fair | printed with its slope and range |
-| J33 A: prior weeks only | fair, it wasn't said | said |
-| J35: does 753 move with league size | not in the copy of the code we have; "about the 290th player" couldn't be confirmed from it | step 0 covers three sizes |
-| J35: does Blend's FantasyCalc half take it | yes, from `evalIds` | said, with Blend's own check. Found while looking: the rule has no dial for Auto's league fit |
-| J37: his class, or 2022–2026 | right, the text had both | 2022–2026, re-scored that way |
-| J37: both questions or pooled | fair | each by itself |
-| J34: refit or old weights | fair | refit |
-| J34: chance to play before the reports | fair | 1, so Tuesday's number is today's |
+| J34 B: 2021 has nothing earlier to fit on | right | 2020 is the seed, unscored; 4 of 5 stands |
+| J37: six scorable seasons, not seven | right, and the rows were wrong too: day-ahead runs from the full set start in 2024, one model's in 2021 | one source, six scored seasons, all but one, a floor of 10 games a season |
+| J36: 95% against the shared 90% | right | kept at lab 62's 95%, said so |
+| J39: tag the Bernabéu retractable | already so in stadiums.json | said how a retractable roof is read |
+| J33: drop the 110 leagues, not only matching drafts | right | one matching draft drops the league, all seasons |
+| J33: does the shift drift | fair | printed with its slope and range |
+| J34 A: prior weeks only | fair, it wasn't said | said |
+| J36: does 753 move with league size | not in the copy of the code we have; "about the 290th player" couldn't be confirmed from it | step 0 covers three sizes |
+| J36: does Blend's FantasyCalc half take it | yes, from `evalIds` | said, with Blend's own check. Found while looking: the rule has no dial for Auto's league fit |
+| J38: his class, or 2022–2026 | right, the text had both | 2022–2026, re-scored that way |
+| J38: both questions or pooled | fair | each by itself |
+| J35: refit or old weights | fair | refit |
+| J35: chance to play before the reports | fair | 1, so Tuesday's number is today's |
 
 Second pass, the same day: the revised plans confirmed, no new points.
