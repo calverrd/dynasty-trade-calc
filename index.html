@@ -8551,11 +8551,11 @@
     // vorp.js buildProjections) on this site's own numbers:
     //   this week      Proj (projOf) and the K and D/ST rows of Stats → Projections, 0 once his game has started;
     //   a later week   data/ros.json (that site's rest-of-season model without the expert ranks; ros_model.py): stats a game in the league's scoring × his chance of
-    //                  playing with today's injury tag in it (csAvail), 0 on a bye; K and D/ST = their own projection for that week's game (kProjector, dstProjector);
+    //                  playing that game with today's injury tag in it (csChance), 0 on a bye; K and D/ST = their own projection for that week's game (kProjector, dstProjector);
     //   rest of season the sum of the weeks left, through the league's last playoff week.
-    // Nothing else on the site reads any of this. NUMBERS N192-N193.
+    // Nothing else on the site reads any of this. NUMBERS N192-N194.
     const CS_POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DST'];
-    const CS_DEPTH = { QB: 40, RB: 80, WR: 100, TE: 40, K: 32, DST: 32 }, CS_FREE = 10, CS_PHONE = [10, 5], CS_BACK = 1, CS_THRU = 17;
+    const CS_DEPTH = { QB: 40, RB: 80, WR: 100, TE: 40, K: 32, DST: 32 }, CS_FREE = 10, CS_PHONE = [10, 5], CS_BACK = 1, CS_HALF = 0.5;
     const CS = { on: false, mode: 'ros', hide: false, pos: 'ALL', week: null, vs: 'free' };
     try { const s = JSON.parse(localStorage.getItem('dtc_cheat') || '{}') || {}; CS.on = s.on === true; CS.mode = s.mode === 'week' ? 'week' : 'ros'; CS.hide = s.hide === true; } catch (e) { /* storage off */ }
     const ROSP = { doc: null, loading: false, err: false };   // the rest-of-season file; asked for once, when the cheat sheet opens
@@ -8563,7 +8563,7 @@
       if (ROSP.doc || ROSP.loading || ROSP.err) return;
       ROSP.loading = true;
       fetch('./data/ros.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.inj) ROSP.doc = j; else ROSP.err = true; csRedraw(); });
+        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.inj && Array.isArray(j.inj.out)) ROSP.doc = j; else ROSP.err = true; csRedraw(); });
     }
     const csOpen = () => CS.on && st.tab === 'scout' && (document.getElementById('view-scout') || { dataset: {} }).dataset.scsub === 'waivers';
     function csRedraw(focus) { if (csOpen()) try { renderCheat(focus); } catch (e) { console.error(e); } }
@@ -8585,11 +8585,15 @@
       on(w).forEach(g => { plays[teamKey(g.home)] = plays[teamKey(g.away)] = day(g); });
       const thu = (Math.floor(Math.max(...L) / 7) + 1) * 7; return tm => now < Math.min(thu, plays[tm] || thu);
     }
-    // his chance of playing each game left, with an injury tag in it: ros_model.py's tag_avail on the file's weights [chance before tags, on IR, IR × games left, out,
-    // out × games left, questionable, constant]. left: his team's games to come through Week 17, this week's included
-    function csAvail(p, w, tag, left) {
-      const ir = /^(IR|PUP|NFI)/i.test(tag), out = /^(Out|Doubtful|Sus)/i.test(tag), q = /^Questionable/i.test(tag);
-      return Math.max(0.01, Math.min(1, w[0] * p.avail + (ir ? w[1] + w[2] * left : 0) + (out ? w[3] + w[4] * left : 0) + (q ? w[5] : 0) + w[6]));
+    // his chance of playing his team's game number t from here, 0 being this week's (ros_model.py's chance(), on the file's numbers c). Ruled out: how often such players
+    // were back 1, 2, 3 … games later, never above his chance with no tag. On IR: nobody before four games out, then how often they were back after that. miss: games in a
+    // row he had missed when the file was built. bye: no game this week, so game 0 is next week's. again: he may be back this week with the tag still on (it's left over
+    // from the last game, or he's on IR and Sleeper projects him). A kicker has no chance of his own in the file, so 1 before tags
+    function csChance(c, pos, avail, tag, miss, t, bye, again) {
+      const ir = /^(IR|PUP|NFI)/i.test(tag), out = /^(Out|Doubtful|Sus)/i.test(tag), q = /^Questionable/i.test(tag) && !again, b = c.base[pos];
+      const u = b ? Math.max(0.01, Math.min(1, b[0] * avail + (q ? b[1] : 0) + b[2])) : 1; if (!ir && !out) return u;
+      const o = bye ? 1 : 0, off = ir && !again, j = off ? t + o - Math.max(0, c.ir_min - 1 + o - miss) : t + (bye || again ? 1 : 0), L = off ? c.ir : c.out;
+      return j < 1 ? 0 : Math.min(off ? 1 : u, L[Math.min(j, L.length) - 1]);
     }
     // points a game from the file's stat line in a league's scoring: its stat names → Sleeper's keys (a two-point conversion counts as his position's usual kind)
     function csRate(p, stats, sc) {
@@ -8602,14 +8606,15 @@
       const d = PROJ.doc, season = Number(d.season), w1 = Number(d.week), end = leagueChampWeek().end, synced = owners.length > 0 && !!activeLeague.id;
       const { sc, league } = statsScoringNow(), ksc = kScoringNow(), dsc = defScoringNow();
       const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-      const game = new Map(), plays = new Set(), all = {}, left = {}, lastG = {};   // game: 'TM|week' → a game still to play; plays: any game that week, so no game there is a bye
+      const ros = ROSP.doc && Number(ROSP.doc.season) === season ? ROSP.doc : null, thru = ros ? Number(ros.through) : 99;
+      const game = new Map(), plays = new Set(), all = {}, left = {}, lastG = {}, lag = {};   // game: 'TM|week' → a game still to play; plays: any game that week, so no game there is a bye; lag: a team's games since the file's last week
       SCHED.data.forEach(g => {
         const w = Number(g.week), h = teamKey(g.home), a = teamKey(g.away), begun = String(g.date) < iso || /^(in_game|complete)$/.test(g.status || ''); if (/^cancell?ed$/.test(g.status || '')) return;
-        if (begun) [h, a].forEach(t => { lastG[t] = Math.max(lastG[t] || 0, w); }); if (w < w1) return;
+        if (begun) [h, a].forEach(t => { lastG[t] = Math.max(lastG[t] || 0, w); }); if (w < w1) { if (w > thru) [h, a].forEach(t => { lag[t] = (lag[t] || 0) + 1; }); return; }
         plays.add(`${h}|${w}`); plays.add(`${a}|${w}`); all[w] = (all[w] || 0) + 1; if (begun) return;
         left[w] = (left[w] || 0) + 1; game.set(`${h}|${w}`, { opp: a, away: false }); game.set(`${a}|${w}`, { opp: h, away: true });
       });
-      const ros = ROSP.doc && Number(ROSP.doc.season) === season ? ROSP.doc : null, weeks = [];
+      const weeks = [];
       for (let w = w1; w <= end; w++) if (left[w]) weeks.push(w);
       if (!weeks.length) return null;
       // it opens on the first week with half its games still to play, so from Sunday afternoon that's next week (the redraft site's rule). Next week needs the file
@@ -8620,6 +8625,7 @@
       const cur = STATS.index ? Number(STATS.index.current) : null, F = cur === season ? STATS.files[cur] : null, lastP = {};
       if (F) (F.players || []).forEach(p => { if (p.sl) lastP[p.sl] = p.rows.reduce((m, r) => Math.max(m, r.w), 0); });
       const missed = (sid, tm) => !!F && Number(F.weeks) >= lastG[tm] && lastP[sid] !== undefined && lastP[sid] < lastG[tm];
+      const nth = (tm, w) => { let n = -1; for (let v = w1; v <= w; v++) if (plays.has(`${tm}|${v}`)) n++; return n; };   // which of his team's games from here that week's is, 0 the first
       const status = (o, on) => (!synced || !on ? 'none' : !o ? 'free' : o === ME ? 'mine' : 'other');
       new Set(Object.keys(sl).concat(Object.keys(d.p || {}), ros ? Object.keys(ros.players) : [])).forEach(sid => {
         const r = ros ? ros.players[sid] : null, x = projOf(sid, sc); if (!x && !r) return;
@@ -8628,16 +8634,13 @@
         const pid0 = SLEEPER_TO_PID.get(sid), pid = pid0 != null && P[pid0] ? pid0 : null, tm = teamKey((s && s.team) || (known ? k.tm : r ? r.team : ''));
         const tag = (s ? x && x.inj : pid != null ? injNow(P[pid]) : '') || '', out = INJ_OUT_WK.test(tag), wkTag = /^(Out|Doubtful)/i.test(tag), here = game.has(`${tm}|${w1}`);
         // past: a game tag about a game he has already missed, last week's or, once his team has played or is on its bye, this week's
-        // still projected with a tag on: last week's Out or Doubtful, or on IR and Sleeper has him back (its number is over a point)
-        const past = !here || old(tm), keep = out && (wkTag ? past : !!s && (Number(s.stats && s.stats.pts_ppr) || 0) >= CS_BACK);
-        const now = !x || !here ? 0 : !out ? x.v : keep ? projOf(sid, sc, true).v : 0;
-        // later weeks: an Out, Doubtful or Questionable counts only when it's about a game still to come this week (tested: scripts/backtests/ros_tags), and an IR tag
-        // doesn't once Sleeper has him back. Ruled out this week: the games he's expected to play fall in the ones after it
-        let left = 0; for (let w = w1; w <= CS_THRU; w++) if (game.has(`${tm}|${w}`)) left++;
-        const live = !!tag && !keep && !(/^(Out|Doubtful|Questionable)/i.test(tag) && past);
-        let av = r && left ? csAvail(r, ros.inj[pos], live ? tag : '', left) : 0;
-        if (live && out && here && left > 1) av = Math.min(1, av * left / (left - 1));
-        const rate = r ? csRate(r, ros.stats, sc) : 0, by = {}; weeks.forEach(w => { by[w] = w === w1 ? now : game.has(`${tm}|${w}`) ? rate * av : 0; });
+        // may be back this week with a tag on: last week's Out or Doubtful, or on IR and Sleeper projects him (over a point). About half of them play (the site's logs), so
+        // half his projection until the new reports are in. Ruled out this week, or on IR: 0
+        const past = !here || old(tm), keep = out && (wkTag ? here && past : here && !!s && (Number(s.stats && s.stats.pts_ppr) || 0) >= CS_BACK);
+        const now = !x || !here ? 0 : !out ? x.v : keep ? projOf(sid, sc, true).v * CS_HALF : 0;
+        // later weeks: his chance of playing each game (tested: scripts/backtests/ros_tags, PLAN_2.md)
+        const bye = !plays.has(`${tm}|${w1}`), again = keep || (past && /^Questionable/i.test(tag)), miss = r ? (Number(r.miss) || 0) + (lag[tm] || 0) : 0;
+        const rate = r ? csRate(r, ros.stats, sc) : 0, by = {}; weeks.forEach(w => { by[w] = w === w1 ? now : r && game.has(`${tm}|${w}`) ? rate * csChance(ros.inj, pos, r.avail, tag, miss, nth(tm, w), bye, again) : 0; });
         const o = own(pid, sid);
         rows[pos].push({ sid, pid, nm, tm, by, o, st: status(o, true), inRos: !!r, bye: byeOf(tm), tag: out && !(wkTag && past) ? tag : '', dnp: wkTag && past ? tag : '', hurt: !missed(sid, tm) });
       });
@@ -8647,9 +8650,10 @@
       const kr = projKRows(ksc.sc, () => {}), KP = F && F.k && F.k.length && LX ? kProjector(F, ksc.sc, false) : null, top = {};
       kr.forEach(r => { if (!top[r.team] || r.sl > top[r.team].sl) top[r.team] = r; });
       const kick = (sid, nm, tm, r) => {
-        const main = !r || top[tm] === r, tag = (r && r.inj) || '', wkTag = /^(Out|Doubtful)/i.test(tag), out = INJ_OUT_WK.test(tag), past = !game.has(`${tm}|${w1}`) || old(tm), by = {};
+        const main = !r || top[tm] === r, tag = (r && r.inj) || '', wkTag = /^(Out|Doubtful)/i.test(tag), out = INJ_OUT_WK.test(tag), here = game.has(`${tm}|${w1}`), past = !here || old(tm), by = {};
+        const keep = out && here && (wkTag ? past : (Number(r && r.sl) || 0) >= CS_BACK), bye = !plays.has(`${tm}|${w1}`);   // as above; no one counted kickers' returns, so they get the other positions'
         weeks.forEach(w => { const g = game.get(`${tm}|${w}`), o = g && KP && main ? KP.projOf(tm, g.opp, w) : null;
-          by[w] = !g ? 0 : w === w1 ? (!r ? 0 : wkTag && past ? (r.ours != null ? r.ours : r.sl) : out ? 0 : r.v) : o ? one(o) : 0; });
+          by[w] = !g ? 0 : w === w1 ? (!r ? 0 : keep ? (r.ours != null ? r.ours : r.sl) * CS_HALF : out ? 0 : r.v) : o ? one(o) * (ros && out ? csChance(ros.inj, 'K', 1, tag, 0, nth(tm, w), bye, keep) : 1) : 0; });
         const o = SID_OWNER[sid] || null;
         rows.K.push({ sid, pid: null, nm, tm, by, o, st: status(o, ksc.startsK), inRos: main, bye: byeOf(tm), tag: out && !(wkTag && past) ? tag : '', dnp: wkTag && past ? tag : '', hurt: true });
       };
@@ -8729,13 +8733,16 @@
       // four columns: K sits under QB and D/ST under TE, the two short lists (one column on a phone, in the usual order)
       const cols = one ? `<div class="max-w-xl">${col(CS.pos)}</div>` : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5">${[['QB', ...(offK ? [] : ['K'])], ['RB'], ['WR'], ['TE', ...(offD ? [] : ['DST'])]].map(G => `<div class="contents sm:block sm:space-y-5 min-w-0">${G.map(col).join('')}</div>`).join('')}</div>`;
       const wks = D.weeks.filter(w => w >= D.w0), span = wks.length > 1 ? `Weeks ${wks[0]}–${wks[wks.length - 1]}` : `Week ${wks[0]}`, some = f => CS_POS.some(p => D.rows[p].some(r => r.dnp && f(r)));
-      const what = ' DNP: he missed his last game. HURT: he was hurt in it, or its stats aren\'t in yet.', dnp = (wk == null ? wks[0] : wk) === D.w1 && some(r => r.by[D.w1] > 0) ? `${what} His projection stands until this week's injury reports come out (Stats → Projections has him at 0 until his tag clears).`
+      const what = ' DNP: he missed his last game. HURT: he was hurt in it, or its stats aren\'t in yet.', dnp = (wk == null ? wks[0] : wk) === D.w1 && some(r => r.by[D.w1] > 0) ? `${what} About half of them play the next game, so they get half their projection until this week's injury reports come out (Stats → Projections has them at 0 until the tag clears).`
         : some(r => (wk == null ? wks.some(w => r.by[w] > 0) : r.by[wk] > 0)) ? `${what} There's no word yet on the next one.` : '';
+      const back = (wk == null ? wks[0] : wk) === D.w1 && CS_POS.some(p => D.rows[p].some(r => r.tag && r.by[D.w1] > 0)) ? ' On IR with points for this week: Sleeper has him back, so half his projection too.' : '';
+      const tags = D.ros && (wk == null ? wks.some(w => w > D.w1) : wk > D.w1) ? ' After an injury tag, a later week counts how often such players were back by then: ruled out, about 1 in 3 the next game and 2 in 3 by the third; on IR, nobody for four games, then 1 in 10, rising to 4 in 10.' : '';
+      const behind = D.ros && Number(D.ros.through) < D.w1 - 1 && (wk == null || wk > D.w1) ? `<b>The rest-of-season numbers are behind: they only run through Week ${Number(D.ros.through)}.</b> ` : '';
       const later = `each player's rest-of-season rate, his points a game × his chance of playing${D.ros ? `, from games through Week ${esc(D.ros.through)}` : ''}`;
       const why = D.w1 <= 4 ? 'Rest of season starts once four weeks of the season are in' : 'The rest-of-season numbers aren\'t available right now';
-      const note = (CS.mode === 'ros' && !ros ? `${why}, so this is Week ${wk}. ` : '') + (ros ? `<b>Rest of season</b>: projected points over ${span}, the fantasy weeks left, so a bye or an injury counts against a player. ${wks[0] === D.w1 ? `Week ${D.w1} is Proj, the same number as Stats → Projections${wks.length > 1 ? `; after that, ${later}` : ''}.` : `It uses ${later}; Week ${wks[0]}'s matchup numbers come Tuesday morning.`} Players with no game yet this season are only in Weekly.${dnp}`
-        : wk === D.w1 ? `<b>Week ${wk}</b>: Proj, the same number as Stats → Projections. Not listed: anyone ruled out, on a bye, or whose game has started.${dnp}`
-        : `<b>Week ${wk}</b>: ${later}. His matchup counts once that week's projections are built on Tuesday morning; K and D/ST already use theirs.${dnp}`);
+      const note = (CS.mode === 'ros' && !ros ? `${why}, so this is Week ${wk}. ` : '') + behind + (ros ? `<b>Rest of season</b>: projected points over ${span}, the fantasy weeks left, so a bye or an injury counts against a player. ${wks[0] === D.w1 ? `Week ${D.w1} is Proj, the same number as Stats → Projections${wks.length > 1 ? `; after that, ${later}` : ''}.` : `It uses ${later}; Week ${wks[0]}'s matchup numbers come Tuesday morning.`} Players with no game yet this season are only in Weekly.${dnp}${back}${tags}`
+        : wk === D.w1 ? `<b>Week ${wk}</b>: Proj, the same number as Stats → Projections. Not listed: anyone ruled out, on a bye, or whose game has started.${dnp}${back}`
+        : `<b>Week ${wk}</b>: ${later}. His matchup counts once that week's projections are built on Tuesday morning; K and D/ST already use theirs.${dnp}${tags}`);
       const sub = `Projected points for ${ros ? span : `Week ${wk}`}, ${D.league ? `${esc(D.league)} scoring` : 'full PPR'}. ${D.synced ? `<span class="font-bold text-blue-700 dark:text-blue-300">✓</span> your team · <span class="font-bold text-emerald-700 dark:text-emerald-300">+</span> ${V.vs === 'free' ? 'available' : `${esc(T[V.vs].n)} (FA = available)`} · no mark: on another team` : 'Sync a league to see who\'s yours and who\'s available.'}`;
       const offs = [offK && 'a kicker', offD && 'a D/ST'].filter(Boolean).join(' or ');
       el.innerHTML = `${top(sub, ctl)}${cols}<p class="text-[11px] leading-relaxed ${MUTED}" data-csnote>${note}${offs && !one ? ` ${esc(activeLeague.name || 'Your league')} doesn't start ${offs}, so ${offK && offD ? 'they\'re' : 'it\'s'} left out of All; the buttons above still rank ${offK && offD ? 'them' : 'it'} in standard scoring.` : (CS.pos === 'K' && offK) || (CS.pos === 'DST' && offD) ? ` ${esc((CS.pos === 'K' ? D.ksc : D.dsc).label)}, and no roster marks.` : ''}</p>`;

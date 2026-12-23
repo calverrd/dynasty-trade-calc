@@ -1,7 +1,7 @@
 """Offline tests of the rest-of-season numbers (scripts/proj/ros_model.py, build_ros.py; Dec 22 2026). No network, made-up data.
 
   python3 tests/proj/test_ros.py            runs them (tests/site/fixtures/ros_avail.json must match the model)
-  python3 tests/proj/test_ros.py --write    writes that fixture again, after the weights change (the page's csAvail is checked against it)
+  python3 tests/proj/test_ros.py --write    writes that fixture again, after the weights change (the page's csChance is checked against it)
 """
 import io
 import json
@@ -31,22 +31,27 @@ def ok(name, cond, extra=""):
         print("FAIL", name, extra)
 
 
-# ---- the chance of playing, and the fixture the page is checked against
-R = random.Random(22)
-rows = [[p, round(R.uniform(.03, 1), 3), t, left] for p in M.POS for t in ("", "IR", "PUP", "NFI", "Out", "Doubtful", "Sus", "Questionable") for left in (1, 2, 7)]
+# ---- the chance of playing each game, and the fixture the page is checked against
+C, R = COEF["tags"], random.Random(22)
+rows = [[p, round(R.uniform(.03, 1), 3), t, m, k, bye, again] for p in M.POS + ["K"] for t in ("", "IR", "PUP", "NFI", "Out", "Doubtful", "Sus", "Questionable") for m in (0, 2, 3, 5) for k in (0, 1, 2, 4, 9) for bye in (0, 1) for again in (0, 1) if R.random() < .3]
 for r in rows:
-    r.append(round(float(M.tag_avail(COEF["tags"][r[0]], [r[1]], [r[2]], [r[3]])[0]), 9))
+    r.append(round(M.chance(C, *r[:5], bye=bool(r[5]), again=bool(r[6])), 9))
 if "--write" in sys.argv:
-    json.dump({"what": "tests/proj/test_ros.py --write: [position, chance before tags, tag, games left, ros_model.tag_avail]", "inj": COEF["tags"], "rows": rows}, open(FIX, "w"))
+    json.dump({"what": "tests/proj/test_ros.py --write: [position, chance before tags, tag, games missed so far, which game (0 = this week's), on a bye, may be back this week, ros_model.chance]", "inj": C, "rows": rows}, open(FIX, "w"))
 F = json.load(open(FIX))
-ok("the fixture is this model's", F["inj"] == COEF["tags"] and all(abs(a[4] - b[4]) < 1e-9 and a[:4] == b[:4] for a, b in zip(F["rows"], rows)) and len(F["rows"]) == len(rows), "run with --write")
-one = lambda pos, a, t, left: float(M.tag_avail(COEF["tags"][pos], [a], [t], [left])[0])
-ok("a tag only lowers it: none > Questionable > Out and IR", all(one(p, .8, "", 4) > one(p, .8, "Questionable", 4) > one(p, .8, "Out", 4) and one(p, .8, "", 4) > one(p, .8, "IR", 4) for p in M.POS))
-ok("Doubtful and suspended read as Out, PUP and NFI as IR", all(one(p, .7, "Doubtful", 3) == one(p, .7, "Out", 3) == one(p, .7, "Sus", 3) and one(p, .7, "PUP", 3) == one(p, .7, "IR", 3) == one(p, .7, "NFI-R", 3) for p in M.POS))
-ok("always between 1% and 100%", all(.01 <= r[4] <= 1 for r in rows))
-# by hand: a WR at 80% with 2 games left, Out
-w = COEF["tags"]["WR"]
-ok("by hand", abs(one("WR", .8, "Out", 2) - max(.01, w[0] * .8 + w[3] + w[4] * 2 + w[6])) < 1e-12)
+ok("the fixture is this model's", F["inj"] == C and all(abs(a[7] - b[7]) < 1e-9 and a[:7] == b[:7] for a, b in zip(F["rows"], rows)) and len(F["rows"]) == len(rows) > 600, "run with --write")
+one = lambda pos, a, t, m, k, **kw: M.chance(C, pos, a, t, m, k, **kw)  # noqa: E731
+ok("the next game: no tag > Questionable > ruled out > on IR", all(one(p, .8, "", 0, 1) > one(p, .8, "Questionable", 0, 1) > one(p, .8, "Out", 0, 1) > one(p, .8, "IR", 0, 1) == 0 for p in M.POS))
+ok("Doubtful and suspended read as Out, PUP and NFI as IR", all(one(p, .7, "Doubtful", 1, k) == one(p, .7, "Out", 1, k) == one(p, .7, "Sus", 1, k) and one(p, .7, "PUP", 4, k) == one(p, .7, "IR", 4, k) == one(p, .7, "NFI-R", 4, k) for p in M.POS for k in (1, 3)))
+ok("always between 0% and 100%", all(0 <= r[7] <= 1 for r in rows))
+# what happened, written here by hand from the counts read before the test (PLAN_2.md): ruled out, 33% / 51% / 67% played 1 / 2 / 3 games later; on IR, one game past the minimum about 1 in 7
+ok("ruled out: about a third are back for the next game, half for the one after, two thirds for the third", all(abs(one("WR", .95, "Out", 0, k) - v) < .06 for k, v in ((1, .33), (2, .51), (3, .67))), [one("WR", .95, "Out", 0, k) for k in (1, 2, 3)])
+ok("IR: put on it this week, nobody for four games, then about 1 in 7 or fewer", [one("RB", .9, "IR", 0, k) for k in range(4)] == [0] * 4 and .05 < one("RB", .9, "IR", 0, 4) < .15)
+ok("IR: two games missed before this week, two more to go; three or more, the next one", one("RB", .9, "IR", 2, 1) == 0 < one("RB", .9, "IR", 2, 2) == one("RB", .9, "IR", 3, 1) == one("RB", .9, "IR", 9, 1))
+ok("IR on a bye: the off week isn't a game missed", one("RB", .9, "IR", 3, 0, bye=True) == 0 < one("RB", .9, "IR", 3, 1, bye=True) == one("RB", .9, "IR", 4, 0, bye=True))
+ok("a tag from the last game: one game further along the same line, as on a bye", one("TE", .9, "Out", 0, 1, again=True) == one("TE", .9, "Out", 0, 2) and one("TE", .9, "Out", 0, 0, bye=True) == one("TE", .9, "Out", 0, 1))
+ok("never above his chance with no tag", all(r[7] <= M.chance(C, r[0], r[1], "", 0, 0) + 1e-9 for r in rows if r[2] not in ("IR", "PUP", "NFI")))
+ok("an old Questionable does nothing", one("QB", .8, "Questionable", 0, 1, again=True) == one("QB", .8, "", 0, 1))
 
 # ---- a made-up league year: 4 teams, 3 seasons, one of them under way
 rng = np.random.default_rng(7)
@@ -117,6 +122,10 @@ with tempfile.TemporaryDirectory() as d:
     ok("no player without a Sleeper id; one the depth charts know is kept", ids["ANT-WR5"] not in doc["players"] and "7777" in doc["players"] and len(doc["players"]) > 50, len(doc["players"]))
     ok("no leftover temporary file", not os.path.exists(f"{d}/data/ros.json.tmp"))
     ok("a starter's points a game are above a backup's", M.score(dict(zip(doc["stats"], doc["players"][ids["ANT-RB0"]]["pg"]))) > M.score(dict(zip(doc["stats"], doc["players"][ids["ANT-RB3"]]["pg"]))) + 3)
+    st, sch = pd.read_csv(f"{d}/stats_2018.csv"), g[(g.season == 2018) & g.home_score.notna()]
+    want = {p: int(sum(w > x.week.max() for w in sch[(sch.home_team == x.team.iloc[-1]) | (sch.away_team == x.team.iloc[-1])].week)) for p, x in st.sort_values("week").groupby("player_id")}
+    got = {p: doc["players"][s]["miss"] for p, s in ids.items() if s in doc["players"]}
+    ok("games missed in a row, counted again from the stats", all(got[p] == want[p] for p in got) and len(set(got.values())) > 1, [(p, got[p], want[p]) for p in got if got[p] != want[p]][:4])
     before = open(f"{d}/data/ros.json").read()
 
     # in the middle of a week: ANT and its opponent have played Week 9, the rest haven't. The others must not read as having missed a game
@@ -129,7 +138,7 @@ with tempfile.TemporaryDirectory() as d:
     old = B.team_clock
     rc, log = run(d)
     mid = json.load(open(f"{d}/data/ros.json"))
-    B.team_clock = lambda reg, k: {t: {"games": k, "last": k, "k": k} for t in T}
+    B.team_clock = lambda reg, k: {t: {"games": k, "last": k, "k": k, "weeks": list(range(1, k + 1))} for t in T}
     run(d)
     wrong = json.load(open(f"{d}/data/ros.json"))
     B.team_clock = old
@@ -144,8 +153,9 @@ with tempfile.TemporaryDirectory() as d:
         rc, log = run(d)
         ok(f"{name}: exits 1 and keeps the old file", rc == 1 and "not written" in log and open(f"{d}/data/ros.json").read() == before, log)
         B.FLOORS, B.TOP_PPG = keep
-    ok("the check itself: a missing number, a chance over 100%, missing weights", all(B.problems({**json.loads(before), **x}) for x in (
-        {"players": {**json.loads(before)["players"], "1": {"pos": "WR", "team": "A", "avail": .5, "pg": [1.0] * 12 + [float("nan")]}}}, {"players": {**json.loads(before)["players"], "1": {"pos": "WR", "team": "A", "avail": 1.2, "pg": [1.0] * 13}}}, {"inj": {}})) and not B.problems(json.loads(before)))
+    ok("the check itself: a missing number, a chance over 100%, no games-missed count, missing injury numbers", all(B.problems({**json.loads(before), **x}) for x in (
+        {"players": {**json.loads(before)["players"], "1": {"pos": "WR", "team": "A", "avail": .5, "miss": 0, "pg": [1.0] * 12 + [float("nan")]}}}, {"players": {**json.loads(before)["players"], "1": {"pos": "WR", "team": "A", "avail": 1.2, "miss": 0, "pg": [1.0] * 13}}},
+        {"players": {**json.loads(before)["players"], "1": {"pos": "WR", "team": "A", "avail": .5, "pg": [1.0] * 13}}}, {"inj": {}}, {"inj": {**C, "ir": []}})) and not B.problems(json.loads(before)))
 
 with tempfile.TemporaryDirectory() as d:
     world(d, [2015, 2016, 2017], 3)

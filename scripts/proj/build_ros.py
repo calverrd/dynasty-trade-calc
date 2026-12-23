@@ -4,8 +4,8 @@ Usage: python scripts/proj/build_ros.py RAW_DIR data/ros.json      (RAW_DIR: bui
 
 The model, and what it was graded on, is in ros_model.py; its weights are in ros_coef.json (scripts/backtests/ros_tags/lab.py). Each run trains it on every
 finished season since 2016, reads this season through the last week in the stats and writes for each player: position, team, his chance of playing before any
-injury tag, and his stats a game. The page scores those stats in the league's own settings and applies the day's injury tags (csAvail in index.html), so a
-player ruled out on a Friday counts as out at once, without a new build. Runs in the Tuesday refresh (stats-refresh.yml), after the projections.
+injury tag, how many of his team's games in a row he has missed, and his stats a game. The page scores those stats in the league's own settings and applies the
+day's injury tags (csChance in index.html), so a player ruled out on a Friday counts as out at once, without a new build. Runs in the Tuesday refresh (stats-refresh.yml), after the projections.
 
 Nothing is written, and it exits 0, before Week 4's games are in (the model was graded from Week 4 on) and once no regular-season games are left. The output is
 checked before it replaces the old file; a failed check keeps the old one and exits 1.
@@ -57,7 +57,8 @@ def team_clock(reg, k):
     todo = pd.concat([reg[reg.home_score.isna() & (reg.week <= k)][["week", c]].rename(columns={c: "team"}) for c in ("home_team", "away_team")])
     behind = todo.groupby("team").week.min()
     n, last = done.groupby("team").size(), done.groupby("team").week.max()
-    return {t: {"games": int(n[t]), "last": int(last[t]), "k": int(min(k, behind.get(t, 99) - 1))} for t in n.index}
+    weeks = done.groupby("team").week.apply(lambda s: sorted(int(w) for w in s))
+    return {t: {"games": int(n[t]), "last": int(last[t]), "k": int(min(k, behind.get(t, 99) - 1)), "weeks": weeks[t]} for t in n.index}
 
 
 def project(raw, season, k, coef, games):
@@ -72,11 +73,12 @@ def project(raw, season, k, coef, games):
     f["played_last"] = (f.last_week >= at("last", k)).astype(float)
     f["k"], f["k0"] = at("k", k).astype(float), k
     f["gap"] = (f.k - f.last_week).clip(lower=0).astype(float)
+    f["miss"] = [sum(w > lw for w in clock[t]["weeks"]) if t in clock else 0 for t, lw in zip(f.team, f.last_week)]
     out = []
     for pos, t in M.predict(models, f).groupby("position"):
         av, st = M.apply_stack(coef["stack"][pos], t)
         sc = M.pg_scale(coef["pg"][pos], M.score({s: st[s] for s in M.PPR}))
-        out.append(pd.DataFrame({"pid": t.pid.values, "pos": pos, "team": t.team.values, "avail": av, **{s: st[s] * sc for s in M.OUT_STATS}}))
+        out.append(pd.DataFrame({"pid": t.pid.values, "pos": pos, "team": t.team.values, "avail": av, "miss": f.loc[t.index, "miss"].values, **{s: st[s] * sc for s in M.OUT_STATS}}))
     return pd.concat(out)
 
 
@@ -90,9 +92,12 @@ def problems(doc):
             errs.append(f"{sid}: {M.score(dict(zip(doc['stats'], p['pg']))):.1f} PPR points a game")
         if not 0 < p["avail"] <= 1:
             errs.append(f"{sid}: chance of playing {p['avail']}")
+        if not isinstance(p.get("miss"), int) or not 0 <= p["miss"] <= LAST_REG:
+            errs.append(f"{sid}: games missed {p.get('miss')}")
     errs += [f"only {count.get(p, 0)} {p}s" for p, n in FLOORS.items() if count.get(p, 0) < n]
-    if set(doc["inj"]) != set(M.POS) or any(len(w) != 7 for w in doc["inj"].values()):
-        errs.append("injury weights missing")
+    c = doc["inj"]
+    if set(c.get("base", {})) != set(M.POS) or any(len(w) != 3 for w in c["base"].values()) or any(not c.get(q) or not all(0 < v <= 1 for v in c[q]) for q in ("out", "ir")) or not c.get("ir_min"):
+        errs.append("injury numbers missing")
     return errs
 
 
@@ -133,7 +138,7 @@ def main() -> int:
         if not sid:
             skipped.append(r.pid)
             continue
-        doc["players"][str(sid)] = {"pos": r.pos, "team": r.team, "avail": round(float(r.avail), 3), "pg": [round(float(getattr(r, s)), 3) for s in M.OUT_STATS]}
+        doc["players"][str(sid)] = {"pos": r.pos, "team": r.team, "avail": round(float(r.avail), 3), "miss": int(r.miss), "pg": [round(float(getattr(r, s)), 3) for s in M.OUT_STATS]}
     errs = problems(doc)
     if errs:
         print(f"::error::{out} not written: " + "; ".join(errs[:10]))

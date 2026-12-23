@@ -6,8 +6,8 @@ it, scripts/backtests/ros_tags/lab.py grades it. The steps:
   1. per position, a ridge model for each stat a game over the rest of the season (from season-to-date, last-4 and last-season rates, expected stats, team
      volume and shares) and a boosted model for the share of his team's games he plays; trained on every season since 2016 at six cutoffs;
   2. each stat capped, then combined with his season-to-date rate; the chance of playing combined with the share he has played so far (ros_coef.json);
-  3. his injury tag moves the chance of playing. An Out, Doubtful or Questionable left over from the game just played, which is all there is on a Tuesday, is
-     left out; it counts once the new week's reports are in (scripts/backtests/ros_tags). The page applies this step with that day's tags (csAvail in
+  3. his injury tag sets the chance game by game (chance(), PLAN_2.md in scripts/backtests/ros_tags): ruled out, how often such players were back 1, 2, 3 … games
+     later; on IR, nobody before four games out, then how often they were back after that. The page applies this step with that day's tags (csChance in
      index.html), so a Friday "Out" counts at once.
 Hand-set numbers and where they come from: NUMBERS N193.
 """
@@ -179,6 +179,25 @@ def flags(tag):
     return tuple(float(bool(re.match(p, t, re.I))) for p in ("IR|PUP|NFI", "Out|Doubtful|Sus", "Questionable"))
 
 
+def chance(c, pos, avail, tag, miss, t, bye=False, again=False):
+    """Step 3: his chance of playing his team's game number t from here; 0 is this week's, whose own number is Proj and not this.
+
+    c: ros_coef.json's "tags". avail: the chance before tags. miss: team games in a row he had missed when the file was built. bye: his team has no game this
+    week, so game 0 is next week's. again: he may be back this week with the tag still on (it is left over from the last game, or Sleeper projects him off IR).
+    An Out, a Doubtful and a suspension share one line; a kicker (no "base" for his position) has no chance of his own before tags."""
+    res, out, q = flags(tag)
+    b = c["base"].get(pos)
+    u = 1.0 if b is None else float(np.clip(b[0] * avail + (b[1] if q and not again else 0) + b[2], AV_LO, AV_HI))
+    if not (res or out):
+        return u
+    if res and not again:
+        j, line, cap = t + bye - max(0, c["ir_min"] - 1 + bye - miss), c["ir"], 1.0
+    else:
+        j, line, cap = t + (bye or again), c["out"], u
+    return 0.0 if j < 1 else min(cap, line[min(j, len(line)) - 1])
+
+
+# Step 3 as first filed (PLAN.md): one shift over all the games left. lab.py fits it, and port_check.py and chance()'s "base" still use it for players with no tag
 def tag_X(avail, tags, left):
     """Step 3's inputs. left: his team's games still to come through Week 17, the next one included. The caller leaves old game tags out."""
     res, out, q = np.array([flags(t) for t in tags]).reshape(-1, 3).T

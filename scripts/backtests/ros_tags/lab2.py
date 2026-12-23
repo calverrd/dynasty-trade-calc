@@ -229,13 +229,14 @@ say("  IR, games past the four-game minimum: ", rates["ir"], "from", n["ir"], "g
 say("  Questionable, times his untagged chance:", rates["q"], "from", n["q"], "games")
 p = os.path.join(HERE, "..", "..", "proj", "ros_coef.json")
 coef = json.load(open(p))
-if r1 and r2 and r3 and r4:
-    late = coef["tags"] if "QB" in coef["tags"] else coef["tags_v1"]
-    coef["tags_v1"] = late                                             # PLAN.md's weights: only the first and last are used now, for a player with no tag
-    coef["tags"] = {"none": {q: [w[0], w[6]] for q, w in late.items()}, "out": rates["out"], "ir": rates["ir"], "ir_min": IR_MIN, "q": rates["q"], "old": OLD}
-    json.dump(coef, open(p, "w"), indent=1)
-    say("written")
-else:
-    say("NOT written: a rule chose something else, so the page needs that variant instead")
+assert r1 and r2 and r4, "a rule chose P1 or B: the page would need that variant"      # ros_model.chance() is P2 for Out, Doubtful and IR, and D
+late = coef["tags"] if "QB" in coef["tags"] else coef["tags_v1"]                       # PLAN.md's weights, as lab.py writes them
+coef["tags_v1"] = late
+coef["what"] = "scripts/proj/ros_model.py steps 2 and 3. Written by scripts/backtests/ros_tags/lab.py, then its tags by lab2.py; don't edit by hand."
+coef["old"] = "half his projection this week, then the ruled-out line one game further along (PLAN_2.md, rule 4)"
+# base: his chance before tags -> the chance used, with Questionable's shift (rule 3 kept it); the rest are the counts above
+coef["tags"] = {"base": {q: [w[0], w[5], w[6]] for q, w in late.items()}, "out": rates["out"], "ir": rates["ir"], "ir_min": IR_MIN}
+json.dump(coef, open(p, "w"), indent=1)
+say("  written, with PLAN.md's line for a player with no tag and for Questionable" + ("" if not r3 else " (rule 3 chose the ratio: change chance() to use it)"))
 os.makedirs(OUT, exist_ok=True)
 open(f"{OUT}/results_2.txt", "w").write("\n".join(LINES) + "\n")
