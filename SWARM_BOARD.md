@@ -1224,4 +1224,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - Merged on the way: main's four fixes of the same morning (8dabebf: old injury tags, the lineup check, playoff rounds, fourth-down stops). Not in the bundle: cf6c5e6, the old-tag rule counts days by the schedule's calendar too (it used the visitor's date);
     fa505bb, the season check no longer needs an injured starter on the made-up team (it failed on main that morning), and the new Matchups check allows for the retry. On the combined version: check_matchups 129, check_paths 335, check_sync 167, the season check
     5,024, check_mix 43, check_kdst 50, check_cheat 120, check_card 112; the owner's four leagues differ from main only in title odds and the Finder, and only the two with kickers.
-  - After Week 18: branch `sched-by-season` (one commit on b604f30, to be put on top of main), JANUARY_PROCESS.md §11.
+  - 484d497 on main (the owner's push, 8:50): check_paths.mjs, tests only. Its first run on GitHub failed on its own line: "Best 2 seasons" reads in capitals where the embedded pages are styled, and Safari's engine reports a layout notice as an error. Offline
+    runs style the embedded pages too now (TW_CSS needs a sheet built from every page). Jobs `between` and `safari` pass on GitHub.
+  - After Week 18: branch `sched-by-season` (da6a14d, one commit on 31492b2, on GitHub since Dec 23 so it isn't lost; not live), JANUARY_PROCESS.md §11. Run check_paths and the season check on it again before it goes in.
