@@ -984,9 +984,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Gemini, Dec 23: sound, no blocker, hold every candidate. Its four points checked (PLAN.md, last section); notes only changed after its read (PLAN, NOTES, NUMBERS R67).
 - Pushed to GitHub as the branch `kdst-v3` on Dec 23 (the owner typed it), then to main the same morning (he typed it again, asked whether the branch should go to main as well). Lab files and notes only; no file a page reads changed.
 
-### Log — The lineup check's "plays first" by schedule and kickoff (Dec 23, branch `kickoff-dec23` off main c0d7602; not pushed)
+### Log — The lineup check's "plays first" by schedule and kickoff (Dec 23, branch `kickoff-dec23` off main c0d7602; pushed the same day, the owner typed it)
 - Owner: yes, now rather than January. Details: NOTES, "Which game comes first" (in "Four fixes from a second build").
 - index.html: `muLineupCheck` (`soon`; `dayOf` from the schedule), `muKoOf` (new; `muLeft` reads kickoffs through it, unchanged), `MU_INACT`; the Matchups rule and one What changed line. NUMBERS N200.
   check_matchups.mjs 192 (was 161), 9 deliberate breaks, all caught. The owner's six leagues, old page against new: 82 lineup checks, 78 the same, 4 with the new note.
 - Also on this branch: the audit table with Gemini's answer of Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines confirmed).
-- Needs Gemini's confirmation: League tab, How it works.
+- Gemini, Dec 23, before the push: all three changes and the 90-minute line confirmed, no blockers (League tab, How it works). What those pages still wait for is other branches' work: the audit table in NOTES.
+- Tests: every script that reads the League tab or its code passes on 8ade32a, check_moments 5,024 of 5,024; the rest run on GitHub with the push.
