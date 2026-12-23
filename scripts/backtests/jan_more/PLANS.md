@@ -17,7 +17,7 @@ result, but can't be the only thing that decides it. Each plan names data the pe
 |---|---|---|---|---|---|
 | J39 Neutral-site games | a bug: a "home" edge and the wrong roof abroad | weekly projections, bug fix | 0 | not a test | January, same rebuild as J30 |
 | J34 Tuesday lines, part A | what our backtests overstate by grading on closing lines | weekly projections, audit | 0 | report only | January, **before J7 is read** |
-| J33 Real rookie draft order | the pick odds' stand-in for rookie draft position | rookie drafts (new) | 2 | 85% / 70% | January |
+| J33 Real rookie draft order | the pick odds' stand-in for rookie draft position | rookie drafts (new) | A: 0, B: 2 | A: not a test. B: 30% / 45% | January |
 | J36 FantasyCalc's own adjustment | uneven trades graded on FantasyCalc values | trade log | 1 | 45% | January, owner decides (P15 is his) |
 | J38 "Will he last to my next pick" | the Draft Board's yes / no answer | rookie drafts (new) | 1 | 85% | decided on 2027 drafts, May |
 | J34 part B, Tuesday lines in the fit | the projection itself | weekly projections, **full** | 1 | 20% | 2028, unless a slot opens |
@@ -48,28 +48,33 @@ least 75% of its picks from that year's class, 12+ picks, 8–14 teams for the m
 **Not used to decide:** any league of the first look (110 leagues, 335 drafts). Its file kept no IDs, but it read each league's whole chain of seasons, so one draft whose pick list matches is enough to know the league: that league
 and every season of it are dropped. A draft edited afterwards still gives its league away through the others.
 
-**Forms (k = 2, superflex decides).** S1: one RB shift, refit. S2: a shift each for RB, TE and QB. Shifts chosen on the other classes, scored on the class left out.
-1QB is fit and reported the same way; it decides nothing below 100 drafts.
+**The pick odds rest on nine classes, 2015–2023** (`CLASSES`, build_pick_odds.py). Real drafts exist for the last three of them, so the item has two parts.
+
+**Part A, a correction (no look).** In a class with 20+ real drafts of the format, a player's place is his real average slot, not the stand-in's. Where a class has fewer, the stand-in stays. Every cell that changes is listed, with the count of players who change group; the owner decides.
+
+**Part B, the stand-in for 2015–2020 (k = 2, superflex decides).** S1: one RB shift, refit. S2: a shift each for RB, TE and QB. Shifts chosen on the other classes of 2021–2026, scored on the class left out. 1QB is fit and reported the same way; it decides nothing below 100 drafts.
 
 **Measure.** Average gap between a player's real average slot and his slot in the stand-in, over players drafted in at least half the drafts; and rank agreement.
 
-**Pass.** Smaller gap than RB 18 with its range below 0, better in at least 5 of 6 classes. S2 has to beat S1 the same way, else S1. Then `build_pick_odds.py` is rebuilt with it,
-every changed cell is listed, and the owner decides. The hit rates themselves aren't tested here: only which players sit in which group.
+**Pass (B).** Smaller gap than RB 18, better in at least 5 of 6 classes, and its range below 0, **drawn by whole class**, not by draft: more drafts of the same six classes measure those classes better, but there are still only six. If both pass, S2 is used only if it beats S1 the same way. Neither: 18 stays for 2015–2020.
+The hit rates themselves aren't tested here: only which players sit in which group.
 
 **Seen (Dec 23).** 335 rookie drafts from 110 leagues. Superflex gap by RB shift: 0 → 5.91, 18 → 5.35, 24 → 5.26, 30 → 5.18, **36 → 5.12**, 42 → 5.16. With TEs down 20 as well, 4.93.
 1QB (139 players, 2024–26): 6.68 at 18, 6.20 at 42 or more. Best shift by class 60 / 39 / 42 / 21 / 36 / 48, so the exact number is soft. Odds rebuilt at 36: superflex picks 9–12, 54% → 50%;
 5–8, 54% → 56%; 1QB 5–8, 61% → 53%; most others within 4 points.
+**Seen again (Dec 23, after Gemini's note on classes).** Part B's own comparison run on those same drafts: S1 −0.20 slots [−0.37, +0.06], S2 −0.30 [−0.55, −0.04], each better in 5 of 6 classes (2024 the exception). So S1 would most likely miss and S2 just pass. New leagues will move these little, because the classes are the same: the result is
+half known already, and a pass here is weaker evidence than its range says. The first true check is the 2027 class, in May.
 
 **Checks.** At RB 18 the rebuild equals the live file cell for cell (it did). A draft with a third of its picks veterans has to be thrown out by the filter. Sleeper calls: about 1,250 for 110
 leagues, 8 a second; 600 leagues is under 20 minutes on GitHub Actions.
 
-**Hand-set.** 75%, 12 picks, 8–14 teams, half the drafts, 100 drafts for 1QB.
+**Hand-set.** 75%, 12 picks, 8–14 teams, half the drafts, 20 drafts a class, 100 drafts for 1QB.
 
-**The shift goes back to classes that have no drafts (2011–2020), so check it doesn't drift.** Print the best shift by class on the fresh leagues, with its range, and its slope over the six classes. If the slope's range leaves 0, say so to the owner beside the
+**Part B's shift goes back to classes that have no drafts (2015–2020), so check it doesn't drift.** Print the best shift by class on the fresh leagues, with its range, and its slope over the six classes. If the slope's range leaves 0, say so to the owner beside the
 result: one number for the older classes would then be a guess.
 
 **Where I'd look hardest for my own error.** The leagues aren't random: they are reached from a few seed leagues, so their managers may draft alike. Split them by seed and by size and see whether the best
-shift moves. And 2022–2026 classes drive it: if RBs went earlier only lately, one shift for 2011–2023 classes is wrong in the other direction.
+shift moves. And 2022–2026 classes drive it: if RBs went earlier only lately, one shift for 2015–2020 is wrong in the other direction.
 
 ---
 
@@ -108,7 +113,8 @@ there. Does counting part of him help?
 **Runs only if active odds Stage A passes.** Its winner gives each player's chance to play from his tag and his practice week.
 
 **Rows.** The live builder's own training frame, from 2013, on the offensive-snap grading set. **Scored: 2020–2025, six seasons, walk-forward,** because Stage A's chance to play is out of sample only from 2020 (its game-day statuses start in 2019). 2026 is a veto only.
-The training rows of 2013–2019 need a chance to play too: the same form as Stage A's winner, fit with "played" = one offensive snap that week, each season left out of its own fit. Step 0 checks that label against the game-day status on 2019–2025 rows and prints how often they agree; under 97%, the lab trains and scores from 2019 on instead.
+The training rows of 2013–2019 need a chance to play too: the same form as Stage A's winner, fit with "played" = one offensive snap that week, each season left out of its own fit. **Step 0 for that label was run Dec 23** (no projection or points in it): on Questionable players with a real role, 2019–2025, it agrees with the game-day status in 99.0% of 997 cases, 97.8 to 99.4% by season; all ten misses were active without a snap. On every Questionable player it is 94.2%, on the whole injury report 95.5%:
+backups who dress and don't play. They carry little of the vacated share. The lab prints it again; under 97% on the real-role players, J35 doesn't run. There's no fallback window: Stage A is in sample in 2019, so starting there would leave five seasons.
 
 **Form (k = 1).** Vacated share = the sum over teammates of share × (1 − chance to play). Out stays 1, no tag stays 0. **The model is refit** with the column defined this way in training as in use, everything else the same: the old weights were learned on a column that
 only ever held full absences. (Plugging the new number into the old weights is reported beside it, not decided on.)
@@ -242,3 +248,12 @@ Its edge on the curve is −.0024 [−.0039, −.0009] and −.0018 [−.0030, �
 Second pass, the same day: the revised plans confirmed, no new points.
 
 **After Gemini's second pass (Dec 23, found while packing these for Fable; Gemini hasn't seen it):** J35 said it would score eight seasons from 2018. Stage A has no out-of-sample chance to play before 2020, so it is six, 5 of 6, with a rule for the older training rows.
+
+**Gemini's third pass (Dec 23, 5:40 p.m.), each point checked:**
+
+| Point | Checked | Done |
+|---|---|---|
+| J35: measure the label on Questionable, real-role players, not every row | right: 99.0% there, 94.2% over all Questionable. The check as first written would have failed for a reason that doesn't matter | run and written in |
+| J35: the window if the label fails | right, it left 2020 with an in-sample year | no window: it doesn't run |
+| J33: the six classes are the real sample | right, and it changes the plan: by whole class the RB shift's range crosses 0 on the drafts already seen. Our 85% was an answer to the wrong question | range by class, odds cut to 30% / 45% |
+| (found while checking) J33 said the pick odds go back to 2011 | they use 2015–2023, and three of those classes have real drafts | Part A uses the drafts themselves there |
