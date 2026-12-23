@@ -1,0 +1,195 @@
+"""The rest-of-season model behind the Cheat Sheet (Dec 22 2026, owner): each player's stats a game and his chance of playing over the games left.
+
+It is the redraft site's model (that repo's ROS lab, runs 1, 3 and 4) without the expert ranks, which the owner keeps for comparison only on this site
+(Dec 18). Everything the daily build and the backtest share lives here, so the site can't drift from what was graded: build_ros.py makes data/ros.json with
+it, scripts/backtests/ros_tags/lab.py grades it. The steps:
+  1. per position, a ridge model for each stat a game over the rest of the season (from season-to-date, last-4 and last-season rates, expected stats, team
+     volume and shares) and a boosted model for the share of his team's games he plays; trained on every season since 2016 at six cutoffs;
+  2. each stat capped, then combined with his season-to-date rate; the chance of playing combined with the share he has played so far (ros_coef.json);
+  3. his injury tag moves the chance of playing. Two sets of weights: "late" for the coming game's report, "early" for the report on the game just played,
+     which is all there is on a Tuesday. The page applies this step with that day's tags (csAvail in index.html), so a Friday "Out" counts at once.
+Hand-set numbers and where they come from: NUMBERS N193.
+"""
+from __future__ import annotations
+
+import re
+import warnings
+
+import numpy as np
+import pandas as pd
+
+warnings.filterwarnings("ignore")
+POS = ["QB", "RB", "WR", "TE"]
+FIRST = 2015                                   # the first season of expected stats this model reads: the prior season of the first training year, 2016
+CUTOFFS = [4, 6, 8, 10, 12, 14]                # after these weeks: what it was trained and graded on
+LAST_WEEK = 17                                 # fantasy seasons end by Week 17
+STATS = ["pass_att", "pass_yd", "pass_td", "pass_int", "carries", "rush_yd", "rush_td", "targets", "rec", "rec_yd", "rec_td", "fum_lost", "two_pt", "rec_1d", "rush_1d"]
+OUT_STATS = STATS[:13]                         # the ones a league scores
+XSTATS = ["x_rec", "x_rec_yd", "x_rec_td", "x_rush_yd", "x_rush_td", "x_pass_yd", "x_pass_td", "x_pass_int"]
+PPR = dict(pass_yd=.04, pass_td=4, pass_int=-2, rush_yd=.1, rush_td=6, rec=1, rec_yd=.1, rec_td=6, fum_lost=-2, two_pt=2)
+CAP = 2.0                                      # a stat may reach twice his best rate (season, last four, last season) plus his position's average
+AV_LO, AV_HI, SCALE_LO, SCALE_HI = .01, 1.0, .25, 4.0   # guards against wild inputs, wide enough to matter for fringe players only
+
+
+def score(st, s=PPR):
+    return sum(st[k] * v for k, v in s.items())
+
+
+def load(raw, seasons):
+    """(one row a player-game, one row a team-game) from proj_raw's stats_<y>.csv, ep_<y>.csv and games.csv."""
+    rows = []
+    for y in seasons:
+        s = pd.read_csv(f"{raw}/stats_{y}.csv", low_memory=False)
+        s = s[(s.season_type == "REG") & s.position.isin(POS)]
+        d = pd.DataFrame({
+            "pid": s.player_id, "name": s.player_display_name, "position": s.position, "season": s.season, "week": s.week, "team": s.team, "opp": s.opponent_team,
+            "pass_att": s.attempts, "pass_yd": s.passing_yards, "pass_td": s.passing_tds, "pass_int": s.passing_interceptions, "carries": s.carries,
+            "rush_yd": s.rushing_yards, "rush_td": s.rushing_tds, "targets": s.targets, "rec": s.receptions, "rec_yd": s.receiving_yards, "rec_td": s.receiving_tds,
+            "fum_lost": s.rushing_fumbles_lost.fillna(0) + s.receiving_fumbles_lost.fillna(0) + s.sack_fumbles_lost.fillna(0),
+            "two_pt": s.passing_2pt_conversions.fillna(0) + s.rushing_2pt_conversions.fillna(0) + s.receiving_2pt_conversions.fillna(0),
+            "rec_1d": s.receiving_first_downs, "rush_1d": s.rushing_first_downs, "st_td": s.special_teams_tds.fillna(0)})
+        e = pd.read_csv(f"{raw}/ep_{y}.csv", low_memory=False).rename(columns={"player_id": "pid"})
+        e = e[["pid", "season", "week", "receptions_exp", "rec_yards_gained_exp", "rec_touchdown_exp", "rush_yards_gained_exp", "rush_touchdown_exp",
+               "pass_yards_gained_exp", "pass_touchdown_exp", "pass_interception_exp"]]
+        e.columns = ["pid", "season", "week"] + XSTATS
+        rows.append(d.merge(e.groupby(["pid", "season", "week"], as_index=False).sum(), on=["pid", "season", "week"], how="left"))
+    df = pd.concat(rows, ignore_index=True)
+    for c in STATS + ["st_td"]:
+        df[c] = pd.to_numeric(df[c], errors="coerce").fillna(0.0)
+    for x in XSTATS:                           # a missing expected stat: the actual one stands in
+        df[x] = df[x].fillna(df[x[2:]])
+    df["pts"] = score(df) + 6 * df.st_td
+    g = pd.read_csv(f"{raw}/games.csv", low_memory=False)
+    g = g[(g.game_type == "REG") & g.season.isin(list(seasons))]
+    a, b = (g[["season", "week", x, y]].set_axis(["season", "week", "team", "opp"], axis=1) for x, y in (("home_team", "away_team"), ("away_team", "home_team")))
+    return df, pd.concat([a, b])
+
+
+def cutoff_frame(df, tg, season, k, last=LAST_WEEK):
+    """Every player with a game by Week k: his inputs, and what he then did through Week `last`."""
+    cur, prev = df[(df.season == season) & (df.week <= k)], df[df.season == season - 1]
+    fut = df[(df.season == season) & (df.week > k) & (df.week <= last)]
+    tgs = tg[tg.season == season]
+    team = cur.groupby(["team", "week"])[["pass_att", "carries", "targets"]].sum().groupby("team").mean()
+    team.columns = ["tm_pass_att", "tm_carries", "tm_targets"]
+    agg = cur.sort_values("week").groupby("pid")
+    base = agg.agg(name=("name", "last"), position=("position", "last"), team=("team", "last"), games=("week", "size"), last_week=("week", "max"))
+    std = agg[STATS + XSTATS].sum().div(base.games, axis=0).add_prefix("std_")
+    l4 = cur.sort_values("week").groupby("pid").tail(4).groupby("pid")[STATS + XSTATS].mean().add_prefix("l4_")
+    pg = prev.groupby("pid")
+    pr = pg[STATS + XSTATS].sum().div(pg.size(), axis=0).add_prefix("pr_")
+    pr["pr_games"] = pg.size()
+    f = base.join(std).join(l4).join(pr).join(team, on="team")
+    f["team_games_to"] = f.team.map(tgs[tgs.week <= k].groupby("team").size()).fillna(k)
+    f["avail_to"] = (f.games / f.team_games_to).clip(0, 1)
+    f["played_last"] = (f.last_week == f.team.map(tgs[tgs.week <= k].groupby("team").week.max())).astype(float)
+    f["gap"] = (k - f.last_week).astype(float)
+    mine = cur.merge(cur.groupby(["team", "week"])[["targets", "carries", "pass_att"]].sum().add_prefix("t_").reset_index(), on=["team", "week"])
+    sh = mine.groupby("pid")[["targets", "carries", "pass_att", "t_targets", "t_carries", "t_pass_att"]].sum()
+    for a, b in (("tgt_share", "targets"), ("car_share", "carries"), ("att_share", "pass_att")):
+        f[a] = (sh[b] / sh["t_" + b].replace(0, np.nan)).fillna(0)
+    f["pr_missing"] = f.pr_games.isna().astype(float)
+    f["k"] = float(k)
+    f["ros_team_games"] = f.team.map(tgs[(tgs.week > k) & (tgs.week <= last)].groupby("team").size()).fillna(0)
+    ft = fut.groupby("pid")
+    f["ros_games"] = ft.size()
+    f["ros_games"] = f.ros_games.fillna(0)
+    for s in STATS:
+        f[f"y_{s}"] = ft[s].sum() / f.ros_games.replace(0, np.nan)
+    f["ros_pts"] = ft.pts.sum()
+    f["ros_pts"] = f.ros_pts.fillna(0)
+    f["std_pts"] = agg.pts.sum() / f.games
+    f["season"] = season
+    return f[f.ros_team_games > 0].reset_index()
+
+
+def feats(f):
+    cols = [c for c in f.columns if c.startswith(("std_", "l4_", "pr_")) and c not in ("std_pts", "pr_missing", "pr_games")]
+    cols += ["pr_games", "tm_pass_att", "tm_carries", "tm_targets", "tgt_share", "car_share", "att_share", "games", "avail_to", "played_last", "gap", "k", "pr_missing"]
+    X = f[cols].copy()
+    for c in [c for c in cols if c.startswith("pr_") and c not in ("pr_games", "pr_missing")]:   # no last season (rookies): this season's rate stands in
+        X[c] = X[c].fillna(X["std_" + c[3:]])
+    return X.fillna(0.0)
+
+
+def fit_models(train):
+    """{position: {stat: ridge model, "_avail": boosted model}}, weighted by the games each player went on to play."""
+    from sklearn.ensemble import HistGradientBoostingRegressor
+    from sklearn.linear_model import RidgeCV
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import StandardScaler
+    models = {}
+    for pos in POS:
+        t = train[train.position == pos]
+        X, played, m = feats(t), t.ros_games > 0, {}
+        for s in STATS:
+            m[s] = make_pipeline(StandardScaler(), RidgeCV(alphas=np.logspace(-2, 3, 12)))
+            m[s].fit(X[played], t.loc[played, f"y_{s}"].values, ridgecv__sample_weight=t.loc[played, "ros_games"].values)
+        # early_stopping off: on, it holds out a random tenth of a big training set, so the same data gave a different model every run
+        m["_avail"] = HistGradientBoostingRegressor(max_iter=150, learning_rate=0.05, min_samples_leaf=40, early_stopping=False)
+        m["_avail"].fit(X, (t.ros_games / t.ros_team_games).clip(0, 1))
+        models[pos] = m
+    return models
+
+
+def predict(models, f):
+    """Step 1 and the cap: p_avail and c_<stat> on every row."""
+    out = []
+    for pos in POS:
+        t = f[f.position == pos].copy()
+        if t.empty:
+            continue
+        X = feats(t)
+        for s in STATS:
+            t[f"p_{s}"] = np.clip(models[pos][s].predict(X), 0, None)
+        t["p_avail"] = np.clip(models[pos]["_avail"].predict(X), .02, 1)
+        out.append(t)
+    p = pd.concat(out)
+    for s in OUT_STATS:
+        best = p[[f"std_{s}", f"l4_{s}", f"pr_{s}"]].max(axis=1).fillna(p[f"std_{s}"])
+        p[f"c_{s}"] = np.minimum(p[f"p_{s}"], CAP * best + p.groupby(["season", "k0", "position"])[f"std_{s}"].transform("mean"))
+    return p
+
+
+def lstsq(X, y, w=None):
+    X1 = np.column_stack([X, np.ones(len(X))])
+    sw = np.ones(len(X)) if w is None else np.sqrt(np.asarray(w, float))
+    return np.linalg.lstsq(X1 * sw[:, None], np.asarray(y, float) * sw, rcond=None)[0]
+
+
+def fit_stack(tr):
+    """Step 2's weights for one position from out-of-sample rows: {"avail": [3], "stats": {stat: [3]}}."""
+    a = lstsq(tr[["p_avail", "avail_to"]].values, tr.ros_games / tr.ros_team_games)
+    t = tr[tr.ros_games > 0]
+    return {"avail": a.tolist(), "stats": {s: lstsq(t[[f"c_{s}", f"std_{s}"]].values, t[f"y_{s}"].fillna(0), t.ros_games).tolist() for s in OUT_STATS}}
+
+
+def apply_stack(c, t):
+    """(chance of playing, {stat: per game}) for rows of one position."""
+    a = c["avail"]
+    st = {s: np.clip(t[f"c_{s}"].values * w[0] + t[f"std_{s}"].values * w[1] + w[2], 0, None) for s, w in c["stats"].items()}
+    return np.clip(t.p_avail.values * a[0] + t.avail_to.values * a[1] + a[2], .02, 1), st
+
+
+def flags(tag):
+    """(on a long-absence list, Out / Doubtful / suspended, Questionable), Sleeper's words or the league report's."""
+    t = str(tag or "")
+    return tuple(float(bool(re.match(p, t, re.I))) for p in ("IR|PUP|NFI", "Out|Doubtful|Sus", "Questionable"))
+
+
+def tag_X(avail, tags, left):
+    """Step 3's inputs. left: his team's games still to come through Week 17, the next one included."""
+    res, out, q = np.array([flags(t) for t in tags]).reshape(-1, 3).T
+    left = np.asarray(left, float)
+    return np.column_stack([np.asarray(avail, float), res, res * left, out, out * left, q])
+
+
+def tag_avail(w, avail, tags, left):
+    w = np.asarray(w, float)
+    return np.clip(tag_X(avail, tags, left) @ w[:-1] + w[-1], AV_LO, AV_HI)
+
+
+def pg_scale(w, ppg):
+    """What to multiply a stat line by: its points a game after step 3's straight-line correction over the points before it."""
+    ppg = np.asarray(ppg, float)
+    return np.clip(np.clip(ppg * w[0] + w[1], .1, None) / np.maximum(ppg, .5), SCALE_LO, SCALE_HI)
