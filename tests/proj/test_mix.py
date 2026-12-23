@@ -9,9 +9,10 @@
   - The live scorecard grades the shown number from the week it is logged, and leaves older weeks alone.
   - Later in the week a team that has played keeps its mix, not only its own numbers and ranges (build_proj.carry_over; found by an outside review, Dec 22).
   - An input the model expects and the build doesn't have switches the mix off for that run, by name.
+  - Each run's log keeps Sleeper's return date for the players it has as ruled out and still projects (Dec 22, for January's test of old tags).
 Usage: python3 tests/proj/test_mix.py
 """
-import ast, json, math, os, sys, tempfile, unittest
+import ast, contextlib, io, json, math, os, sys, tempfile, unittest
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))   # not sys.argv: other files in this folder rewrite it under discover
@@ -249,6 +250,28 @@ class Scorecard(unittest.TestCase):
         self.assertAlmostEqual(w["mix"]["QB"]["shown"]["mae"], 1.5)                # actual 18.0
         self.assertEqual(w["mix"]["ranked"], 1)
         self.assertEqual(w["final"]["ALL"]["n"], 3)
+
+
+class ReturnDates(unittest.TestCase):
+    """(Dec 22) each run's log keeps Sleeper's return date for everyone it has as ruled out and still projects, beside the rows, which don't change"""
+    def test_log(self):
+        def row(sid, tag, pts, back=None):
+            return {"player_id": sid, "date": "2026-12-27", "team": "KC", "stats": {} if pts is None else {"pts_ppr": pts},
+                    "player": {"position": "WR", "injury_status": tag, "metadata": {"injury_return_date": back} if back else None}}
+        feed = [row("1", "Out", 12.5, "2026-12-27"), row("2", "IR", 8.0), row("3", "Out", 0), row("4", "Out", None), row("5", "Questionable", 9.0, "2026-12-27"),
+                row("6", None, 15.0), row("7", "Doubtful", 3.1, "2027-01-03")]
+        keep = [n for n in ast.parse(SRC).body if (isinstance(n, ast.FunctionDef) and n.name in ("snapshot", "write_json_atomic"))
+                or (isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") in ("RULED_OUT", "QB6", "TEAM_FIX"))]
+        with tempfile.TemporaryDirectory() as d:
+            ns = {"pd": pd, "np": np, "os": os, "json": json, "OUT": os.path.join(d, "proj.json"), "SL_STATUS_SID": {}, "FIRST_TRAIN": 2013}
+            exec(compile(ast.Module(keep, []), "snapshot", "exec"), ns)
+            with contextlib.redirect_stdout(io.StringIO()):
+                ns["snapshot"]({"season": 2026, "week": 16, "built": "2026-12-22T15:35Z", "teams": ["KC"], "blend": {}, "p": {"1": [10.0]}}, None, feed)
+            with open(os.path.join(d, "projlog", "2026-w16.json")) as f:
+                s = json.load(f)["snaps"][0]
+        self.assertEqual(s["back"], {"1": ["Out", "2026-12-27", "2026-12-27"], "2": ["IR", None, "2026-12-27"], "7": ["Doubtful", "2027-01-03", "2026-12-27"]})
+        self.assertEqual(s["p"]["1"][:7], [10.0, None, 12.5, None, "Out", "KC", "WR"])
+        self.assertEqual(sorted(s["p"]), ["1", "2", "3", "5", "6", "7"])
 
 
 if __name__ == "__main__":

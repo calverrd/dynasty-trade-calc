@@ -35,7 +35,7 @@ const srv = http.createServer((q, r) => {
 }).listen(PORT);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
-// o: { width, tags: { sleeper id: tag }, noproj: [ids Sleeper has at 0], dead: url => bool, files, league: (league body) => void, sync, sched: games => games }
+// o: { width, tags: { sleeper id: tag }, back: Sleeper has every tagged player back for this game, noproj: [ids Sleeper has at 0], dead: url => bool, files, league: (league body) => void, sync, sched: games => games }
 async function open(M, o = {}) {
   const B = buildMoment(ROOT, M), ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: 900 }, timezoneId: 'America/Chicago' }), page = await ctx.newPage(), errs = [], n = {}, dead = o.dead || (() => false), sync = o.sync !== false;
   if (o.league) o.league(B.body[`/league/${B.L}`], B);
@@ -44,7 +44,8 @@ async function open(M, o = {}) {
   await page.addInitScript(([lg, sync, saved]) => { try { if (saved) localStorage.setItem('dtc_cheat', saved);
     if (sync) { localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto' }])); } } catch (e) { /* */ } }, [B.L, sync, o.saved || '']);
   const js = (route, x) => route.fulfill({ body: JSON.stringify(x), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
-  const proj = url => B.sleeperProj(url).map(x => { const t = (o.tags || {})[x.player_id], z = (o.noproj || []).includes(x.player_id); return t === undefined && !z ? x : { ...x, stats: z ? { rec_yd: 0, pts_ppr: 0 } : x.stats, player: { ...x.player, ...(t !== undefined ? { injury_status: t } : {}) } }; });
+  const proj = url => B.sleeperProj(url).map(x => { const t = (o.tags || {})[x.player_id], z = (o.noproj || []).includes(x.player_id); return t === undefined && !z ? x : { ...x, stats: z ? { rec_yd: 0, pts_ppr: 0 } : x.stats, player: { ...x.player, ...(t !== undefined ? { injury_status: t } : {}) } }; })
+    .map(x => { const g = o.back && (o.tags || {})[x.player_id] && B.sched.find(z => z.week === M.week && [z.home, z.away].includes(x.team)); return g ? { ...x, date: g.date, stats: { pts_ppr: 7, ...x.stats }, player: { ...x.player, metadata: { ...x.player.metadata, injury_return_date: g.date } } } : x; });
   await page.route(/./, route => { const url = route.request().url(), u = new URL(url); n[u.host + u.pathname] = (n[u.host + u.pathname] || 0) + 1;
     if (dead(url)) return u.host.startsWith('localhost') ? route.fulfill({ status: 404, body: '' }) : route.abort();
     if (u.host.startsWith('localhost')) { const f = u.pathname.slice(1), g = files[f] || B.files[f]; return g && fs.existsSync(path.join(ROOT, f)) ? js(route, g(J(f))) : route.continue(); }
@@ -143,6 +144,13 @@ const TUE = { now: '2026-12-22T22:30Z', week: 16, type: 'regular' };
   await T.press('mode', 'week'); R = await T.rows(); ok('C. and isn\'t in Weekly', !R.QB.some(x => x.sid === q1) && !R.RB.some(x => x.sid === r1)); await T.ctx.close();
   const E = await open({ now: '2026-12-24T01:00Z', week: 16, type: 'regular' }, { tags, noproj }); await E.go(); D = await E.data(); ok('C. the change comes Wednesday evening (7 p.m. Central)', D.rows.QB.find(r => r.sid === q1).by[16] === 0); await E.ctx.close();
   const N = await open({ now: '2026-12-23T23:30Z', week: 16, type: 'regular' }, { tags, noproj }); await N.go(); D = await N.data(); ok('C. and not before (5:30 p.m.)', D.rows.QB.find(r => r.sid === q1).dnp === 'Out'); await N.ctx.close();
+  // (Dec 22) the same tags with Sleeper's return date on this game, so Stats -> Projections sets them aside (index.html injLeft): the sheet keeps its own rule
+  { const k1 = D1.rows.K.filter(r => r.by[16] > 4 && r.inRos)[0].sid, kt = { ...tags, [k1]: 'Out' };
+    for (const [lab, now] of [['Tuesday', TUE.now], ['Thursday', '2026-12-24T15:00Z']]) { const two = [];
+      for (const back of [false, true]) { const X = await open({ ...TUE, now, kdef: true }, { tags: kt, noproj, back }); await X.go(); await sleep(400); two.push([JSON.stringify(await X.data()), JSON.stringify(await X.rows()), await X.ev(`${JSON.stringify([q1, r1, w2])}.map(i => { const q = projOf(i, statsScoringNow().sc); return [q.v, q.was]; }).concat([(r => [r.v, r.was])(projKRows(kScoringNow().sc, () => {}).find(r => r.sid === '${k1}'))])`), await X.text(), X.errs]); await X.ctx.close(); }
+      const [a, b] = two; ok(`C. ${lab}: a return date changes nothing on the sheet, every player, week and mark`, a[0] === b[0] && a[1] === b[1] && !b[4].length, b[4]);
+      if (lab === 'Tuesday') { ok('C. Tuesday: Projections has them, the kicker too, at 0 without one and at the full number with one', a[2].every(v => v[0] === 0 && !v[1]) && b[2].every(v => v[0] > 4 && /Out|Doubtful/.test(v[1])), [a[2], b[2]]);
+        ok('C. and the sheet says so', /Projections gives anyone Sleeper has back for this game his full number, marked "was Out" or "due off IR", and the others 0\./.test(b[3]), b[3].slice(-900)); } } }
   const fx = J('tests/site/fixtures/ros_avail.json'), S9 = await open(TUE); const av = await S9.ev(`(${JSON.stringify(fx.rows)}).map(r => csChance(${JSON.stringify(fx.inj)}, r[0], r[1], r[2], r[3], r[4], !!r[5], !!r[6]))`); ok(`C. the chance of playing equals ros_model.py's on ${fx.rows.length} made-up players`, av.length > 600 && av.every((x, i) => near(x, fx.rows[i][7], 1e-6)), av.map((x, i) => [x, fx.rows[i]]).filter(([x, r]) => !near(x, r[7], 1e-6)).slice(0, 3)); await S9.ctx.close();
   // a kicker ruled out: 0 this week, 35% of next week's; left over from last week: half this week's
   { const K0 = await open({ ...TUE, kdef: true }); await K0.go(); await sleep(400); const k0 = (await K0.data()).rows.K.filter(r => r.by[16] > 4 && r.by[17] > 4)[0]; await K0.ctx.close(); const kt = { [k0.sid]: 'Out' }, kr = async now => { const S = await open({ now, week: 16, type: 'regular', kdef: true }, { tags: kt }); await S.go(); await sleep(400); const r = (await S.data()).rows.K.find(r => r.sid === k0.sid), x = (await S.rows()).K.find(x => x.sid === k0.sid); await S.ctx.close(); return { ...r, x }; }, a = await kr(TUE.now), b = await kr('2026-12-24T15:00Z');

@@ -55,6 +55,9 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
     shown before: 57.3% to 57.0% (+0.33 [+0.01, +0.64], 5 of 5 seasons; 2022–2025 alone +0.30 [−0.04, +0.67]). The step up from the old page is small.
   - On early-week numbers (Sleeper's and ours moved back by real Tuesday-to-kickoff moves), 2022–2025: −0.132 [−0.190, −0.072] against step 1, 4 of 4 seasons.
   - With the consensus on: −0.276 [−0.382, −0.174] and −0.322 [−0.510, −0.115] against step 1.
+- **Injury tags:** a player Sleeper has as Out, Doubtful, IR, PUP or suspended projects 0. Since Dec 22, not while the tag is left over from last week: Sleeper's return date is on or before the
+  game and it still projects him (an Out or Doubtful tag counts again once the final injury report is due; N197). He then shows the usual number and "was Out". Not tested; of 31 players with an old
+  tag on two Tuesdays 22 played, so the number probably runs high. The Cheat Sheet gives the same player half (N196).
 - **Floor / median / ceiling** (scripts/proj/ranges.py) centre on the shown number. Players with a stat line, 2022–2025: 17 / 23% below / above at QB, 17 / 22 RB, 23 / 23 WR,
   20 / 24.5 TE (target 20 / 20).
 - **Weak spots:**
@@ -73,7 +76,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
     55.4% and 59.9% vs 59.4%, 5 of 6 each, ranges still reaching 0 (ours has closing lines, their lists are from Friday). 2026 Weeks 3–15 against Sleeper: D/ST 61.7% vs 60.8%
     (+0.9 [−1.8, +2.9]), kickers 53.2% vs 54.6% (−1.3 [−4.5, +1.7]): behind so far.
   - **Scoring:** each past game is scored as Sleeper scores it (Dec 22: blocked kicks are misses; points allowed leaves out safeties and fumbled-kick TDs): points allowed the same in
-    all 3,166 D/ST games since 2021, kicker points in 99.8%.
+    all 3,166 D/ST games since 2021, kicker points in 99.8%. Fourth-down stops count in leagues that pay for them: the same count in 3,156 of the 3,166.
   - **Weak spots:** about 3% of a week's differences between kickers and 8% between defenses is predictable by anything tried. Tested and no help: Sleeper or the experts in the mix,
     the spread for D/ST, ratings by stat (sacks, interceptions, points allowed) in place of total points, opponent-adjusted ratings, pace, drives, red zone, fourth-down habits,
     the kicker's accuracy.
@@ -225,6 +228,8 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **No divisions (6 league-seasons):** playoffs +15.4%.
   - **All 10:** +8.5% equal-season, +6.9% pooled.
   - **Seasons where a league's division rules match Sleeper (2):** about even (−1.7%).
+- **In the playoffs, Title odds** add up every way Sleeper's bracket can still go: this week's games at Matchups' chance, later rounds at season strength. Since Dec 22, a finished round Sleeper hasn't
+  settled goes by its scores (the same as Sleeper in 249 of 249 of the owner's leagues' finished games).
 - **Weak spots:**
   - division leagues need their own plan (NOTES J8);
   - P6–P10 untested;

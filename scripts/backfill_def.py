@@ -7,9 +7,12 @@ player row). 1999-2015 were built later, so they have it. This script runs build
 from its source, not copied) and writes only the "def" key, leaving every other key of the file as it was.
 
   --check SEASON [SEASON ...]   rebuild those seasons' def blocks and compare them with the files' own, row for row,
-                                on the weeks the file has (exit 1 on any difference); writes nothing
+                                on the weeks and columns the file has (exit 1 on any difference); writes nothing
+  --redo SEASON [SEASON ...]    (Dec 22) the same check, then write the new block: for a column build_def() has gained
+                                (stop4, fourth-down stops), so the season's file has it before its next refresh. Nothing is
+                                written if any number the file already has comes out different
   SEASON [SEASON ...]           backfill: only seasons whose file has no def block; refuses to overwrite one
-usage: python3 scripts/backfill_def.py RAW_DIR STATS_DIR (--check SEASONS | SEASONS)
+usage: python3 scripts/backfill_def.py RAW_DIR STATS_DIR (--check SEASONS | --redo SEASONS | SEASONS)
 """
 import ast, json, os, sys, urllib.request
 import pandas as pd
@@ -63,10 +66,20 @@ def build(ns, raw, y):
     return ns["build_def"](pbp, team)
 
 
+def write(path, doc, block):
+    """the season's file with its def block set to this one, every other key as it was"""
+    doc["def"] = block
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        json.dump(doc, f, separators=(",", ":"), allow_nan=False)
+    os.replace(tmp, path)
+
+
 def main():
     raw, stats = sys.argv[1], sys.argv[2]
     args = sys.argv[3:]
-    check = bool(args) and args[0] == "--check"
+    redo = bool(args) and args[0] == "--redo"
+    check = redo or (bool(args) and args[0] == "--check")
     seasons = [int(a) for a in (args[1:] if check else args)]
     ns = load_build_def()
     bad = 0
@@ -78,24 +91,24 @@ def main():
             if not (isinstance(old, dict) and old.get("rows")):
                 print(f"{y}: no def block to check against"); bad += 1; continue
             new = build(ns, raw, y)
-            weeks = {r[0] for r in old["rows"]}
-            a = sorted(tuple(r) for r in old["rows"]); b = sorted(tuple(r) for r in new["rows"] if r[0] in weeks)
+            weeks, n = {r[0] for r in old["rows"]}, len(old["cols"])
+            a = sorted(tuple(r) for r in old["rows"]); b = sorted(tuple(r[:n]) for r in new["rows"] if r[0] in weeks)
             diff = [(x, z) for x, z in zip(a, b) if x != z]
-            ok = len(a) == len(b) and not diff and old["cols"] == new["cols"]
+            ok = len(a) == len(b) and not diff and old["cols"] == new["cols"][:n]
             print(f"{y}: {'PARITY' if ok else 'DIFFERENT'}: file {len(a)} team-games, rebuilt {len(b)} on the same weeks "
-                  f"({min(weeks)}-{max(weeks)}); {len(diff)} rows differ" + (f"; first: file {diff[0][0]} vs rebuilt {diff[0][1]}" if diff else ""))
+                  f"({min(weeks)}-{max(weeks)}); {len(diff)} rows differ" + (f"; first: file {diff[0][0]} vs rebuilt {diff[0][1]}" if diff else "")
+                  + (f"; new columns {new['cols'][n:]}" if new["cols"][n:] else ""))
             bad += 0 if ok else 1
+            if redo and ok:
+                write(path, doc, {"cols": new["cols"], "rows": [r for r in new["rows"] if r[0] in weeks]})
+                print(f"{y}: written")
             continue
         if isinstance(old, dict) and old.get("rows"):
             print(f"{y}: already has a def block ({len(old['rows'])} rows); left as it is"); continue
         new = build(ns, raw, y)
         if not new:
             print(f"{y}: play-by-play gave no rows; nothing written"); bad += 1; continue
-        doc["def"] = new
-        tmp = path + ".tmp"
-        with open(tmp, "w", encoding="utf-8") as f:
-            json.dump(doc, f, separators=(",", ":"), allow_nan=False)
-        os.replace(tmp, path)
+        write(path, doc, new)
         print(f"{y}: wrote def block, {len(new['rows'])} team-games, weeks {min(r[0] for r in new['rows'])}-{max(r[0] for r in new['rows'])}")
     sys.exit(1 if bad else 0)
 

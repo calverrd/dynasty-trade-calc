@@ -1,0 +1,169 @@
+// League -> Matchups and Title odds, three things a second build of the numbers found wrong on Dec 22 2026 (scripts/backtests/second_build), on the made-up
+// league (moments.mjs), no network:
+//   A. the lineup check starts nobody in an IR or taxi slot. Sleeper's matchup rows don't mark them (only the rosters do), so 10 of the owner's 36 taxi-league lineups were offered one
+//   B. the day or two after a playoff round, before Sleeper settles it (moments.mjs `blank`: no results, no teams in the next round, no games posted). The page has to read as it
+//      does once Sleeper has filled the bracket in: the same games, win chances, title odds, Toilet Bowl odds, tile and lineup check, for a 6-team field with byes, an 8-team
+//      field with a Consolation bracket, and a league whose own rules play for 1.01. Then: a re-seeded league (the pairs aren't knowable from Sleeper's bracket: "opponent not posted
+//      yet", the odds already right), a level score, a commissioner's change to a score, last week's scores not loading, the weeks before and after, and the final
+//   C. a tag left over from last week (check_mix.mjs has the rule itself): the lineup check and the win chance count him, and say "was Out"; on Saturday they don't
+// The results are worked out here from the made-up scores, not read off the page. Run it on an older index.html (first argument) and it fails.
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1: list passes too] [PART=A|B|C] node tests/site/check_matchups.mjs [repo root]
+import http from 'http'; import fs from 'fs'; import path from 'path';
+import { buildMoment } from './moments.mjs';
+const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799), OFF = process.env.OFFLINE === '1', FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const { chromium } = await import(process.env.PW_MODULE || 'playwright');
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace('    function all() {', '    window.__ev = s => eval(s);\n    function all() {');
+  r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
+}).listen(PORT);
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}), sleep = ms => new Promise(r => setTimeout(r, ms));
+let pass = 0, fail = 0;
+const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x != null ? ' :: ' + String(x).slice(0, 700) : ''}`); return c; };
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// the League tab's season page at a moment M. edit(B) changes the made-up answers first; o: { me (roster number), dead (addresses that don't answer), rules }
+async function open(M, edit, o = {}) {
+  const B = buildMoment(FIX, M); if (edit) edit(B);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/Chicago' }), page = await ctx.newPage(), errs = [], n = {};
+  await page.clock.setFixedTime(new Date(M.now)); page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 220)));
+  await page.addInitScript(([lg, me]) => { try { localStorage.setItem('dtc_lgsub', 'season'); localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: `Team${me}`, qbValMode: 'auto' }])); } catch (e) { /* */ } }, [B.L, o.me || 1]);
+  const js = (route, x) => route.fulfill({ body: JSON.stringify(x), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
+  await page.route(/./, route => {
+    const url = route.request().url(), u = new URL(url); n[u.host + u.pathname] = (n[u.host + u.pathname] || 0) + 1;
+    if (o.dead && o.dead.test(url)) return route.abort();
+    if (u.host.startsWith('localhost')) { const f = u.pathname.slice(1); return B.files[f] && fs.existsSync(path.join(ROOT, f)) ? js(route, B.files[f](JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')))) : route.continue(); }
+    if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
+    if (/api\.sleeper\.com/.test(u.host)) return js(route, B.sleeperProj(url));
+    if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) return js(route, B.schedOf(+u.pathname.split('/').pop())); const b = B.body[u.pathname.replace('/v1', '')]; return js(route, b !== undefined ? b : []); }
+    if (/fantasycalc/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });
+    return route.fulfill({ body: '' });
+  });
+  await page.goto(`http://localhost:${PORT}/index.html#league`); if (OFF && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
+  const ev = s => page.evaluate(x => window.__ev(x), s);
+  for (let i = 0; i < 40; i++) { try { if (await ev('owners.length') >= 12) break; } catch (e) { /* */ } await sleep(300); }
+  if (o.rules) { await ev(`(LEAGUE_RULES['${B.L}'] = DIV_BRACKET_RULES, syncLiveSleeperAndFC(true).then(() => 1))`); await sleep(800); }
+  const S = { B, page, errs, ev, n, close: () => ctx.close() }; await settle(S); return S;
+}
+async function settle(S) { let last = ''; for (let i = 0; i < 40; i++) { await sleep(300); const t = await S.page.evaluate(() => ['matchupsCard', 'playoffCard', 'lgSnap'].map(i => (document.getElementById(i) || {}).textContent || '').join('|')); if (t === last && !/Loading/.test(t) && /Lineup|lineup|odds|Champion/.test(t)) return; last = t; } }
+// what the two cards and the tile say
+const read = S => S.page.evaluate(() => {
+  const T = x => x.replace(/\s+/g, ' ').trim(), mu = document.getElementById('matchupsCard'), po = document.getElementById('playoffCard'), tm = x => T(x).replace(/ ?YOU$/, '');
+  const games = [...mu.querySelectorAll('[data-mu-open]')].map(b => { const lab = b.querySelector('.uppercase'), nm = [...b.querySelectorAll('.truncate.text-xs')].map(e => tm(e.textContent)), pc = [...b.querySelectorAll('span.w-12')].map(e => e.textContent); return { k: nm.slice().sort().join(' v '), lab: lab ? T(lab.textContent) : '', p: Object.fromEntries(nm.map((x, i) => [x, pc[i]]).sort()) }; });
+  const idle = {}; [...mu.querySelectorAll('div')].forEach(d => { const m = !d.querySelector('div') && T(d.textContent).match(/^(Playoff bye|Knocked out|Missed the playoffs|Not decided yet|Still in, opponent not posted yet|(?:Toilet Bowl|Consolation)(?: bye|, opponent not posted yet)): (.*)$/); if (m) idle[m[1]] = m[2].split(', ').sort(); });
+  const lc = [...mu.querySelectorAll('div')].find(d => /^Your lineup check/.test(T(d.textContent)));
+  return { games: games.sort((a, b) => (a.k < b.k ? -1 : 1)), idle, unposted: /hasn't posted this week's games yet/.test(mu.textContent), lineup: lc ? T(lc.textContent) : '', status: T(mu.textContent).slice(0, 60),
+    title: Object.fromEntries([...po.querySelectorAll('tbody tr')].map(r => [tm(r.cells[0].textContent), [...r.cells].slice(1).map(c => T(c.textContent))])), tb: (T(po.textContent).match(/the winner picks 1\.01\): (.*)$/) || [])[1] || '', po: T(po.textContent),
+    tile: (e => (e ? T(e.closest('button').textContent) : ''))([...document.querySelectorAll('#lgSnap button div')].find(d => /Wk \d+|Season|Matchup/.test(d.textContent))) };
+});
+const PART = process.env.PART || 'ABC', TUE = { now: '2026-12-22T18:00Z', week: 16, type: 'regular' }, WED = { now: '2026-12-16T18:00Z', week: 15, type: 'regular' }, nm = r => `Team ${r}`, vs = (a, b) => [nm(a), nm(b)].sort().join(' v ');
+
+try {
+  // ---- A. IR and taxi (Week 10, a Wednesday: nobody has kicked off) ----
+  if (PART.includes('A')) {
+    const M = { now: '2026-11-11T18:00Z', week: 10, type: 'regular' }, startOf = t => (t.match(/Start (.*?)(?:Bench|$)/) || ['', ''])[1], S0 = await open(M), r0 = await read(S0), names = S0.B.names, mine = S0.B.body[`/league/${S0.B.L}/rosters`][0];
+    const ins = mine.players.filter(id => !mine.starters.includes(id) && names[id] && startOf(r0.lineup).includes(`${names[id][0]} `)); await S0.close();
+    ok(`A. the case can fail: the check starts ${ins.length} bench players`, ins.length >= 2, r0.lineup);
+    const put = (t, i) => B => { const r = B.body[`/league/${B.L}/rosters`][0]; r.taxi = t; r.reserve = i; }, S = await open(M, put([ins[0]], [ins[1]])), r = await read(S);
+    ok('A. neither the one on the taxi squad nor the one on IR is offered, as a start or a close call', r.lineup && !r.lineup.includes(names[ins[0]][0]) && !r.lineup.includes(names[ins[1]][0]), r.lineup);
+    // the best total, worked out here: every legal lineup from the players who can start, at the page's own projections
+    const pr = JSON.parse(await S.ev(`JSON.stringify(Object.fromEntries(${JSON.stringify(mine.players)}.map(i => [i, (projOf(i, activeLeague.sc) || { v: 0 }).v])))`)), pos = id => (names[id] || [])[1];
+    const bestOf = out => { const L = mine.players.filter(i => !out.includes(i)).sort((a, b) => pr[b] - pr[a]), by = p => L.filter(i => pos(i) === p), used = [...by('QB').slice(0, 1), ...by('RB').slice(0, 2), ...by('WR').slice(0, 2), ...by('TE').slice(0, 1)], rest = L.filter(i => !used.includes(i)), fl = rest.filter(i => pos(i) !== 'QB'), q = rest.find(i => pos(i) === 'QB');
+      const a = [...fl.slice(0, 2)], sf = [q, fl[2]].filter(Boolean).sort((x, y) => pr[y] - pr[x])[0]; return [...used, ...a, sf].reduce((t, i) => t + pr[i], 0).toFixed(1); };
+    const shown = (r.lineup.match(/best ([\d.]+)/) || [])[1];
+    ok(`A. the best lineup is the best one without them (${shown})`, shown === bestOf([ins[0], ins[1]]) && shown !== bestOf([]), `${shown} against ${bestOf([ins[0], ins[1]])}, with them ${bestOf([])}`);
+    ok('A. no page error', !S.errs.length, S.errs.join(' | ')); await S.close();
+    // the page left open while he moves the one on the taxi squad up, in Sleeper: 11 minutes later the card asks again
+    const later = async (S, m) => { await S.page.clock.setFixedTime(new Date(Date.parse(M.now.replace('Z', ':00Z')) + m * 60000)); await S.ev('(renderMatchups(), 1)'); await settle(S); return read(S); }, rost = S => S.n[`api.sleeper.app/v1/league/${S.B.L}/rosters`];
+    const S2 = await open(M, put([ins[0]], [])), a = await read(S2), n0 = rost(S2); S2.B.body[`/league/${S2.B.L}/rosters`][0].taxi = []; const a9 = await later(S2, 9), n9 = rost(S2), b = await later(S2, 11);
+    ok('A. moved off the taxi squad with the page open: offered at the next refresh, as on a new page', !a.lineup.includes(names[ins[0]][0]) && a9.lineup === a.lineup && b.lineup === r0.lineup, b.lineup);
+    ok('A. that refresh asks for the rosters once, and not before 10 minutes', n9 === n0 && rost(S2) === n0 + 1 && !S2.errs.length, `${n0} ${n9} ${rost(S2)} ${S2.errs}`); await S2.close();
+    // moved up and started, and the rosters don't answer: he's in the lineup, so he counts
+    const o = {}, S3 = await open(M, put([ins[0]], []), o), L3 = S3.B.body[`/league/${S3.B.L}/matchups/10`].find(x => x.roster_id === 1), out = L3.starters.filter(i => pos(i) === pos(ins[0])).sort((x, y) => pr[x] - pr[y])[0]; L3.starters = L3.starters.map(i => (i === out ? ins[0] : i)); o.dead = /\/rosters$/;
+    const c = await later(S3, 11), [set, best] = (c.lineup.match(/Set ([\d.]+) · best ([\d.]+)/) || []).slice(1).map(Number);
+    ok('A. in the lineup Sleeper has, with the rosters not answering: he counts, so the best is never under what\'s set', best >= set && set > 0 && !new RegExp(`Bench [^.]*${names[ins[0]][0]}`).test(c.lineup), c.lineup.slice(0, 400)); await S3.close();
+  }
+
+  // ---- B. the round after, before Sleeper settles it ----
+  if (PART.includes('B')) {
+  const pts = (B, w, r) => { const x = B.body[`/league/${B.L}/matchups/${w}`].find(z => z.roster_id === r); return x.custom_points != null ? x.custom_points : x.points; };
+  for (const [name, X, o] of [['6 teams, 2 byes, a Toilet Bowl', {}, {}], ['8 teams, a Consolation bracket', { field: 8, consol: true }, {}], ['8 teams, the Toilet Bowl plays for 1.01', { field: 8, consol: true, div: true }, { rules: true }]]) {
+    const F = await open({ ...TUE, ...X }, null, o), f = await read(F), B = F.B, sd = B.seed; await F.close();
+    // who should be through, from the scores: the higher one, in a Toilet Bowl the lower one
+    const go = (a, b, low) => ((pts(B, 15, a) > pts(B, 15, b)) !== !!low ? [a, b] : [b, a]), g8 = X.field === 8;
+    const W = g8 ? [go(sd(1), sd(8)), go(sd(4), sd(5)), go(sd(2), sd(7)), go(sd(3), sd(6))] : [go(sd(4), sd(5)), go(sd(3), sd(6))], N = g8 ? [go(sd(9), sd(12), !X.consol), go(sd(10), sd(11), !X.consol)] : [go(sd(10), sd(11), !X.consol), go(sd(9), sd(12), !X.consol)];
+    const want = g8 ? [vs(W[0][0], W[1][0]), vs(W[2][0], W[3][0]), vs(W[0][1], W[1][1]), vs(W[2][1], W[3][1]), vs(N[0][0], N[1][0]), vs(N[0][1], N[1][1])] : [vs(sd(1), W[0][0]), vs(sd(2), W[1][0]), vs(W[0][1], W[1][1]), vs(sd(7), N[0][0]), vs(sd(8), N[1][0]), vs(N[0][1], N[1][1])];
+    const title = g8 ? [W[0][0], W[1][0], W[2][0], W[3][0]] : [sd(1), sd(2), W[0][0], W[1][0]], out = W.map(x => x[1]);
+    for (const me of [title[0], title[title.length - 1], out[0], N[0][0]]) {   // seen as a favorite, a team that just won, one that's out and one that never was in
+      const tag = `B. ${name}, as ${me === title[0] ? 'a title team' : me === out[0] ? 'a team knocked out' : me === N[0][0] ? 'a team outside the playoffs' : 'last week\'s winner'}`;
+      const S1 = await open({ ...TUE, ...X }, null, { ...o, me }), full = await read(S1); await S1.close();
+      const S = await open({ ...TUE, ...X, blank: true }, null, { ...o, me }), r = await read(S);
+      ok(`${tag}: the 6 games are paired from last week's scores`, same(r.games.map(g => g.k), want.slice().sort()), `${r.games.map(g => g.k)} against ${want.slice().sort()}`);
+      ok(`${tag}: labels and win chances as once Sleeper has posted them`, same(r.games, full.games) && r.games.length === 6, JSON.stringify([r.games, full.games]));
+      ok(`${tag}: nobody is called knocked out, and nobody is idle`, same(r.idle, {}) && same(full.idle, {}), JSON.stringify(r.idle));
+      ok(`${tag}: title odds as with Sleeper's results, only the 4 teams left in it`, same(r.title, full.title) && same(Object.keys(r.title).sort(), title.map(nm).sort()), JSON.stringify([r.title, full.title]));
+      ok(`${tag}: the 1.01 odds too`, r.tb === full.tb && (o.rules ? r.tb.split(' · ').length === 2 && N.every(x => r.tb.includes(nm(x[0]))) : r.tb === ''), `${r.tb} against ${full.tb}`);
+      ok(`${tag}: the tile and the lineup check`, r.tile === full.tile && /vs Team \d+.*to win/.test(r.tile) && r.lineup === full.lineup && r.lineup.length > 100, `${r.tile} against ${full.tile}`);
+      ok(`${tag}: it says where the games come from, and stops saying so once they're posted`, r.unposted && !full.unposted && /hasn't filled in last week's results yet/.test(r.po) && !/hasn't filled in/.test(full.po), r.po.slice(0, 400));
+      ok(`${tag}: no page error, last week asked for once`, !S.errs.length && !S1.errs.length && S.n[`api.sleeper.app/v1/league/${B.L}/matchups/15`] === 1, `${S.errs} ${S.n[`api.sleeper.app/v1/league/${B.L}/matchups/15`]}`);
+      if (me === title[0]) {   // the weeks on either side of it
+        const page = async w => { await S.page.evaluate(w => { const b = document.querySelector(`[data-mu-week="${w}"]`); b.click(); }, w); await settle(S); return read(S); };
+        const w17 = await page(17), w16 = await page(16), w15 = await page(15);
+        ok(`${tag}: next week's page says who isn't decided and who is out`, same(w17.idle['Not decided yet'], title.map(nm).sort()) && same(w17.idle['Knocked out'], out.map(nm).sort()), JSON.stringify(w17.idle));
+        ok(`${tag}: last week's page still has its games${g8 ? '' : ', and its byes'}`, w15.games.length === 6 - (g8 ? 0 : 2) && (g8 || same(w15.idle['Playoff bye'], [nm(sd(1)), nm(sd(2))].sort())) && !w15.idle['Knocked out'], JSON.stringify([w15.games.length, w15.idle]));
+        ok(`${tag}: and back`, same(w16.games, r.games), JSON.stringify(w16.games));
+      }
+      await S.close();
+    }
+  }
+  {   // re-seeded: Sleeper's bracket doesn't say who plays whom
+    const F = await open({ ...TUE, reseed: true }), f = await read(F), sd = F.B.seed, B = F.B; await F.close();
+    const W = [[4, 5], [3, 6]].map(([a, b]) => (pts(B, 15, sd(a)) > pts(B, 15, sd(b)) ? sd(a) : sd(b))), alive = [sd(1), sd(2), ...W].map(nm).sort();
+    const S = await open({ ...TUE, reseed: true, blank: true }, null, { me: W[0] }), r = await read(S), strip = t => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v.slice(0, 2)]));
+    ok('B. re-seeded: 4 teams still in, their opponents not posted yet', same(r.idle['Still in, opponent not posted yet'], alive) && !r.games.some(g => alive.some(a => g.k.split(' v ').includes(a))), JSON.stringify([r.idle, r.games]));
+    ok('B. re-seeded: the odds are already the ones with Sleeper\'s pairs', same(strip(r.title), strip(f.title)) && Object.values(r.title).every(v => v[2] === 'Opponent not posted yet'), JSON.stringify([r.title, f.title]));
+    ok('B. re-seeded: your tile and lineup check know you\'re in', /Still in ?Opponent not posted yet/.test(r.tile) && r.lineup.length > 100, r.tile); await S.close();
+  }
+  {   // a level score, and a commissioner's change
+    const set = (r1, v1, r2, v2) => B => { const L = B.body[`/league/${B.L}/matchups/15`]; L.find(x => x.roster_id === B.seed(r1)).custom_points = v1; L.find(x => x.roster_id === B.seed(r2)).custom_points = v2; };
+    const T1 = await open({ ...TUE, blank: true }, set(4, 111.1, 5, 111.1)), t = await read(T1), sd = T1.B.seed; ok('B. a level score goes to the higher seed', t.games.some(g => g.k === vs(sd(1), sd(4))) && !!t.title[nm(sd(4))] && !t.title[nm(sd(5))], JSON.stringify(t.games.map(g => g.k))); await T1.close();
+    for (const [a, b] of [[4, 5], [5, 4]]) { const S = await open({ ...TUE, blank: true }, set(a, 200, b, 1)), r = await read(S); ok(`B. a score the commissioner set counts (seed ${a} through)`, r.games.some(g => g.k === vs(sd(1), sd(a))) && !!r.title[nm(sd(a))] && !r.title[nm(sd(b))], JSON.stringify(r.games.map(g => g.k))); await S.close(); }
+    const L1 = await open({ ...TUE, blank: true }, set(9, 50, 12, 50)), l = await read(L1);
+    ok('B. a level Toilet Bowl score waits for Sleeper', !l.games.some(g => g.k.split(' v ').includes(nm(sd(8)))) && (l.idle['Toilet Bowl, opponent not posted yet'] || []).includes(nm(sd(8))) && [9, 12].every(i => (l.idle['Missed the playoffs'] || []).includes(nm(sd(i)))), JSON.stringify([l.games.map(g => g.k), l.idle])); await L1.close();
+  }
+  {   // last week's scores don't load: nothing is claimed
+    const S = await open({ ...TUE, blank: true }, null, { dead: /\/matchups\/15$/ }), r = await read(S), sd = S.B.seed, tot = Object.values(r.title).reduce((a, v) => a + (/^</.test(v[0]) ? 0.25 : /^>/.test(v[0]) ? 99.75 : parseFloat(v[0])), 0);
+    ok('B. last week\'s scores missing: "not decided yet", nobody knocked out', same(r.idle['Not decided yet'], [3, 4, 5, 6].map(i => nm(sd(i))).sort()) && same(r.idle['Still in, opponent not posted yet'], [1, 2].map(i => nm(sd(i))).sort()) && !r.idle['Knocked out'] && !r.unposted, JSON.stringify(r.idle));
+    ok('B. last week\'s scores missing: odds for all six, adding to 100, and it asks once', Object.keys(r.title).length === 6 && Math.abs(tot - 100) <= 3 && S.n[`api.sleeper.app/v1/league/${S.B.L}/matchups/15`] === 1 && !S.errs.length, `${tot} ${S.n[`api.sleeper.app/v1/league/${S.B.L}/matchups/15`]} ${S.errs}`); await S.close();
+  }
+  {   // Sunday afternoon: a score that can still change isn't a result
+    const S = await open({ now: '2026-12-27T19:30Z', week: 16, type: 'regular' }), r = await read(S);
+    ok('B. games in progress: all four still have a chance, and nothing is read off this week\'s scores', Object.keys(r.title).length === 4 && Object.values(r.title).every(v => v[0] !== '0%' && !/^(0|100)%/.test(v[2])) && !/hasn't filled in/.test(r.po) && /In progress/.test(r.status), JSON.stringify([r.title, r.status])); await S.close();
+  }
+  {   // after the final, before Sleeper names the champion; and a bye team that has lost since, in the week it had off
+    const M = { now: '2027-01-05T18:00Z', week: 18, type: 'regular' }, F = await open(M), fin = F.B.body[`/league/${F.B.L}/winners_bracket`].find(x => x.p === 1), f = await read(F);
+    const S = await open({ ...M, blank: true }), r = await read(S);
+    const note = 'By the final\'s score. Sleeper hasn\'t made it official yet.';
+    ok('B. the champion is the final\'s higher score until Sleeper says, and the card says that', r.po.includes(`Champion: Team ${fin.w} `) && r.po.includes(`over Team ${fin.l}`) && r.po === f.po + note && !f.po.includes('official') && pts(F.B, 17, fin.w) > pts(F.B, 17, fin.l), `${r.po.slice(0, 200)} against ${f.po.slice(0, 200)}`);
+    ok('B. and the season reads as over', /Season over/.test(r.tile) && r.tile === f.tile, r.tile); await S.close();
+    await F.page.evaluate(() => { const b = document.querySelector('[data-mu-week="16"]'); b.click(); }); await settle(F); await F.page.evaluate(() => { const b = document.querySelector('[data-mu-week="15"]'); b.click(); }); await settle(F); const w15 = await read(F), sd = F.B.seed;
+    ok('B. Round 1\'s page keeps its byes, whatever happened to them later', same(w15.idle['Playoff bye'], [nm(sd(1)), nm(sd(2))].sort()) && !w15.idle['Knocked out'], JSON.stringify(w15.idle)); await F.close();
+  }
+  }
+
+  // ---- C. a tag left over from last week, in the lineup check and the win chance ----
+  if (PART.includes('C')) {
+    const tagged = (ids, back) => B => { const f = B.sleeperProj, day = tm => (B.sched.find(g => g.week === 15 && (g.home === tm || g.away === tm)) || {}).date; B.sleeperProj = u => f(u).map(x => (ids.includes(x.player_id) ? { ...x, date: day(x.team), player: { ...x.player, injury_status: 'Out', metadata: { injury_return_date: back || day(x.team) } } } : x)); };
+    const M = { ...WED, field: 8 }, S0 = await open(M), r0 = await read(S0), rows = S0.B.body[`/league/${S0.B.L}/matchups/15`], mine = rows.find(x => x.roster_id === 1), opp = rows.find(x => x !== mine && x.matchup_id === mine.matchup_id), N = S0.B.names, ph = JSON.parse(await S0.ev(`JSON.stringify(Object.fromEntries(${JSON.stringify([...mine.players, ...opp.starters])}.map(i => [i, (projOf(i, activeLeague.sc) || { v: 0 }).v])))`)); await S0.close();
+    const late = id => { const g = S0.B.sched.find(z => z.week === 15 && (z.home === N[id][2] || z.away === N[id][2])); return g && new Date(`${g.date}T12:00Z`).getUTCDay() === 0; }, top = L => L.filter(late).sort((a, b) => ph[b] - ph[a])[0], bench = top(mine.players.filter(i => !mine.starters.includes(i) && r0.lineup.includes(N[i][0]))), foe = top(opp.starters);   // Sunday players
+    ok('C. the case can fail: a bench player worth starting and an opponent worth 10+', !!bench && ph[foe] >= 10, `${bench} ${ph[foe]}`);
+    const S = await open(M, tagged([bench, foe])), r = await read(S);
+    ok('C. Wednesday, tags from last week: the same win chance and lineup as without them', same(r.games, r0.games) && r.lineup.replace(/ · was Out| \(was Out\)/g, '') === r0.lineup && / was Out/.test(r.lineup), `${r.lineup.slice(0, 500)} || ${r0.lineup.slice(0, 500)}`); await S.close();
+    const S2 = await open(M, tagged([bench, foe], '2027-01-03')), r2 = await read(S2);
+    ok('C. out for this game too: he isn\'t started, and his opponent is the likelier winner', !new RegExp(`Start [^.]*${N[bench][0]}`).test(r2.lineup) && !same(r2.games, r0.games), r2.lineup.slice(0, 400)); await S2.close();
+    const S3 = await open({ ...M, now: '2026-12-19T18:00Z' }, tagged([bench, foe])), r3 = await read(S3);
+    ok('C. Saturday: the same tags count', !new RegExp(`Start [^.]*${N[bench][0]}`).test(r3.lineup) && !/was Out/.test(r3.lineup), r3.lineup.slice(0, 400)); await S3.close();
+  }
+} finally { await browser.close(); srv.close(); }
+console.log(`\n${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0;

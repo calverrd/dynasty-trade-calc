@@ -8,7 +8,10 @@
 //   5. the note over the table is true in every state: mix without the consensus, with it, with it but no ranks yet, and no mix;
 //   6. Saturday's file, after a Thursday game: the played team's players keep the number they had, also when that run made no mix of its own, and the
 //      note and the two-player comparison say which number it is (an outside review, Dec 22: the builder used to drop their m);
-//   7. it draws at 1280 and 390 with no page error and no sideways scroll, and How it works says what the page does.
+//   7. it draws at 1280 and 390 with no page error and no sideways scroll, and How it works says what the page does;
+//   8. (Dec 22) a tag left over from last week: set aside only while Sleeper's own return date is on or before the game, it still projects him and, for Out and Doubtful,
+//      the final injury report isn't due (every kickoff day of the week, minute by minute around midnight, and across the clock change); then Proj, the kicker number, the range, the table
+//      and the comparison treat him as playing and say "was Out"; without a return date, with a later one or unprojected he stays at 0.
 // Failure injection: the old formula on the same players must fail 1 and 3.
 // Usage: node tests/site/check_mix.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8793).
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -141,6 +144,47 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   ok('390: draws with no page error', !errs.length, errs.join(' | '));
   if (process.env.TW_CSS) ok('390: no sideways scroll', over <= 1, over);
   await page.close();
+}
+{ // 8. last week's tags
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/Chicago' }), errs = []; page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
+  await page.clock.setFixedTime(new Date('2026-12-22T18:00:00Z'));   // Tuesday noon
+  await page.route(/^https?:\/\/(?!localhost)/, r => (/tailwindcss/.test(r.request().url()) ? r.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : r.fulfill({ status: 500, body: 'x' }))); await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  await page.waitForFunction(() => typeof window.__ev === 'function', null, { timeout: 30000 }); await page.waitForTimeout(1200);
+  const row = (inj, back, x = {}) => { const r = P(x.pos || 'WR', { ...(x.stats || { ...WR, pts_ppr: 17 }) }, inj); r.player.last_name = x.name || 'Tagged'; r.player.metadata = back ? { injury_return_date: back } : null; r.date = x.date === undefined ? '2026-12-27' : x.date; return r; };
+  // the last minute the tag is set aside, for a game on each day (Thursday Dec 24 to Wednesday Dec 30)
+  const lastDay = (r, from) => page.evaluate(([r, from]) => { window.__r = r; let last = 'never', gap = false, on = true; const [y, m, d] = from.split('-').map(Number), end = new Date(`${r.date}T23:59:00`);
+    for (let i = 0; i < 12; i++) for (const [h, k] of [[0, 1], [12, 0], [23, 59]]) { const t = new Date(y, m - 1, d + i, h, k); if (t > end) break; window.__t = t; const v = window.__ev('injLeft(window.__r, window.__t)'); if (v && !on) gap = true; on = v; if (v) last = `${t.getMonth() + 1}/${t.getDate()} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}`; }
+    return gap ? 'comes back on' : last; }, [r, from]);
+  const want = { '2026-12-24': '12/22 23:59', '2026-12-25': '12/23 23:59', '2026-12-26': '12/23 23:59', '2026-12-27': '12/24 23:59', '2026-12-28': '12/25 23:59', '2026-12-30': '12/28 23:59' }, got = {};
+  for (const d of Object.keys(want)) got[d] = await lastDay(row('Out', d, { date: d }), '2026-12-22');
+  ok('an old tag is set aside until the day the final injury report is due: two days before the game, one for a Wednesday, Thursday or Friday game', JSON.stringify(got) === JSON.stringify(want), JSON.stringify(got));
+  ok('the same across the clock change (Monday, Nov 2: through Friday, Oct 30)', (await lastDay(row('Out', '2026-11-02', { date: '2026-11-02' }), '2026-10-27')) === '10/30 23:59');
+  const never = { 'no return date': row('Out', ''), 'a later return date': row('Out', '2027-01-03'), 'not projected': row('Out', '2026-12-27', { stats: { pts_ppr: 0 } }), 'no points in the feed': row('Out', '2026-12-27', { stats: { rec: 1 } }), 'no game': row('Out', '2026-12-27', { date: null }), Questionable: row('Questionable', '2026-12-27'), 'no tag': row('', '2026-12-27') };
+  const bad = []; for (const [k, r] of Object.entries(never)) { const v = await lastDay({ ...r, date: r.date || '2026-12-27', ...(k === 'no game' ? { date: '' } : {}) }, '2026-12-22'); if (v !== 'never') bad.push(`${k}: ${v}`); }
+  ok('every other tag counts as before', !bad.length, bad.join(' · '));
+  for (const [st, w] of [['Doubtful', '12/24 23:59'], ['IR', '12/27 23:59'], ['PUP', '12/27 23:59'], ['Sus', '12/27 23:59']]) { const v = await lastDay(row(st, '2026-12-27'), '2026-12-22'); if (v !== w) bad.push(`${st} ${v}`); }
+  ok('Doubtful follows Out; IR, PUP and a suspension are set aside until he plays', !bad.length, bad.join(' · '));
+  // the page: 9101 left over, 9102 IR and due back, 9103 out for this game too, 9104 healthy
+  const S = { 9101: row('Out', '2026-12-27', { name: 'Leftover' }), 9102: row('IR', '2026-12-27', { name: 'Reserve' }), 9103: row('Out', '2027-01-03', { name: 'Stillout' }), 9104: row('', '', { name: 'Healthy' }) }, ids = Object.keys(S);
+  const D = doc({ p: Object.fromEntries(ids.map(i => [i, [12]])), m: Object.fromEntries(ids.map(i => [i, -1.2])), r: Object.fromEntries(ids.map(i => [i, [8, 14, 22, 15.8]])), r_info: { method: { WR: 'flat' } } });
+  const kick = (inj, back) => ({ ...row(inj, back, { pos: 'K', name: `Kicker${inj}`, stats: { fgm: 2, fgm_30_39: 2, xpm: 2, pts_ppr: 8 } }) });
+  const load = async () => { await set(page, D, S); await page.evaluate(k => { window.__k = k; window.__ev('PROJ.slK = window.__k; PROJ.wk = 16; 1'); }, { 9201: kick('Out', '2026-12-27'), 9202: kick('Out', '2027-01-03') }); };
+  const all = (sc = 'STATS_STD_SC') => ev(page, `JSON.stringify(${JSON.stringify(ids)}.map(i => { const r = projOf(i, ${sc}); return [r.v, r.inj, r.was, r.oursSc, !!projRangeQ({ ...r, sid: i, nm: 'x' }, STATS_STD_SC, null, false).q]; }))`).then(JSON.parse);
+  await load(); const tue = await all(), half = await all(HALF);
+  ok('Tuesday: he projects what a healthy player with his line does, range included, and keeps the tag as "was"', JSON.stringify(tue[0]) === JSON.stringify([15.8, '', 'Out', 12, true]) && JSON.stringify(tue[1]) === JSON.stringify([15.8, '', 'IR', 12, true]) && tue[3][0] === 15.8, JSON.stringify(tue));
+  ok('Tuesday: out for this game too = 0', tue[2][0] === 0 && tue[2][1] === 'Out' && !tue[2][4], JSON.stringify(tue[2]));
+  ok('half PPR: the same', half[0][0] === half[3][0] && half[0][0] > 0 && half[2][0] === 0, JSON.stringify(half));
+  const ks = JSON.parse(await ev(page, `JSON.stringify(projKRows(K_STD_SC, () => {}).map(r => [r.sid, r.v > 0, r.inj, r.was]))`));
+  ok('kickers: the same rule', JSON.stringify(ks) === JSON.stringify([['9201', true, '', 'Out']]), JSON.stringify(ks));   // the other projects 0 and isn't listed
+  await ev(page, `(() => { switchTab('stats'); STV.sub = 'proj'; PROJ.pos = 'ALL'; PROJ.err = ''; renderStats(); return 1; })()`); await page.waitForTimeout(500);
+  const rows = await page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#projPane tbody tr')].map(tr => [((tr.innerText.match(/Test (\w+)/) || [])[1]), tr.innerText.replace(/\s+/g, ' ')]))), tip = await page.evaluate(() => [...document.querySelectorAll('#projPane tbody [title]')].map(e => e.title).find(t => /tag still says Out/.test(t)) || '');
+  ok('the table says so', / was Out /.test(rows.Leftover) && /due off IR/.test(rows.Reserve) && !/ was |due /.test(`${rows.Healthy}${rows.Stillout || ''}`) && /has him back for this game/.test(tip), JSON.stringify([rows, tip]));
+  const cmp = async (x, y) => { await ev(page, `(() => { PROJ.cmp = ['${x}', '${y}']; return 1; })()`); return (await ev(page, 'projCmpHtml()')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '); };
+  const c1 = await cmp(9101, 9104), c2 = await cmp(9103, 9104);
+  ok('the comparison: an old tag is explained, one that counts projects 0', /Test Leftover \(Out\) still carries a tag from before; Sleeper has him back for this game/.test(c1) && !/projects 0/.test(c1) && /projects 0/.test(c2) && !/from before/.test(c2), c1.slice(0, 500));
+  await page.clock.setFixedTime(new Date('2026-12-26T18:00:00Z')); await load(); const sat = await all();
+  ok('Saturday, after the final report: the same Out tag counts and he projects 0; the player due off IR still projects', sat[0][0] === 0 && sat[0][1] === 'Out' && sat[0][2] === '' && sat[1][0] === 15.8 && sat[1][2] === 'IR' && sat[3][0] === 15.8, JSON.stringify(sat));
+  ok('old tags: no page error', !errs.length, errs.join(' | ')); await page.close();
 }
 await browser.close(); srv.close();
 console.log(`## Projections: the learned mix\n\n${passes.map(p => `- ${p}`).join('\n')}\n${fails.length ? `\n**${fails.length} failed**\n\n${fails.map(f => `- ${f}`).join('\n')}` : `\nAll ${passes.length} checks passed.`}`);
