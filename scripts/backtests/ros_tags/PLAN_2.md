@@ -74,8 +74,9 @@ out/results_2.txt: 14,795 player-weeks, 2019–2025, Weeks 5–16. Run three tim
 - **The review was right about the size of it.** The next game after being ruled out: played 38% of the time (2019–2025), given 54% by the weights and 33% by the counts. On IR: played 5%,
   given 26% and 6%. The page then added this week's share on top, so with two games left it showed 100% and 82–88%. Its cap alone barely helps: with more than one game left a
   tagged player's flat chance was already under his untagged one, so the cap touched 33 of 697 rows. What was wrong is one number for every game left.
-- **Seen in the same printout, not changed:** a player with no tag played 91% of his next games and 81% of the sixth after, and the model gives 80% for each. Near the end of a season
-  that is 8 to 10 points low for everyone healthy, which moves the points and hardly the order. For the January window.
+- **Seen in the same printout, not changed:** players with no tag played 91% of their next games and 81% of the sixth after, and the model gives them 80% on average for each, because it has
+  one number for every game left. Late in a season that is 8 to 11 points low on average (the review's regulars, who had played 75% of their games and the last one, are closer: 88–90%
+  against 93%). It moves the points more than the order. For the January window.
 
 ## Where I'd look hardest for my own error
 
