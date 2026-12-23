@@ -964,3 +964,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Dec 23, on the morning's data: check_scout_audit.mjs SC-B3 failed here and on main as it was (Jalen Hurts, on the test's made-up team, went on IR at 0 value and took the tested starter's QB slot). The test
   leaves the depth-chart file's real tags out now; 2 deliberate breaks of the rule it checks are still caught. Every other script passes (the season moments run on GitHub with the push).
 - A stats refresh that started before the push writes data/stats/2026.json without the new column. Take its file and run `python3 scripts/backfill_def.py <fresh nflverse files> data/stats --redo 2026` on it (check_kdst.mjs reads the column).
+
+### Log — The rest of the card audit (Dec 23, branch `card-dec23` off main 484d497)
+- Replaces the local branch `card-nosync` (never pushed): its fix for players who changed when a load landed was found on `league-loading` the same night, and that one went live. Brought over: only what the live page still did wrong.
+- Before the first load lands, or while Sleeper doesn't answer: index.html (`poolBuiltIn`, `pmOwnCard`, `ktcMissing`; `syncLiveSleeperAndFC` draws an open search list again; `statsPid`, `pmNoteTxt`, `pmnHeaderHtml`, `pmnRenderValue`,
+  one toast). From a review the owner passed on, checked first (rule 8): `pmnSignalList`, `pmnWhyBoth` (Running hot quotes its record), `STATS_LATE`, `statsGidOf`, `statsNameSpan` (NUMBERS.md N192). No model, projection or ranking.
+- Tests: check_card.mjs 137 (was 112; new: `nosync` 7, `resync` 14, `calls` 2, `ids` 2; 12 of the 25 fail on e318bdb).
+- Not taken from that review: the Cheat Sheet's two rules for tagged players, because main already had something tested better (NOTES, "The weeks after a tag").
