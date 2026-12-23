@@ -879,7 +879,12 @@ different filter, and it silently looks like a worse model rather than a wrong t
     valued player with no model row of his own would wear a past player's: his badge, his card, the young-core count. Nobody does today: no two valued players share a name and position, and
     the 411 with a row were 20.9 to 27 in their draft years (the 27 is right: Devaughn Vele). 68 have none. Look before the 2027 class comes in (April). (c) Prospects 2.0 Beta, All: a row's id
     is class and pick, no two alike in 1,277 rows; with the position in it, none ever could be.
-  - J33. Sleeper's "NA" tag (not active; filed Dec 23, from Gemini's read of the tag lists). 14 of the 15 players who carry it in the Week 16 projections have no team. The other is Rashod Bateman ("Personal"):
+  - J33 to J39. Seven more, drafted Dec 23 (owner: "yes. write the plans for january."): scripts/backtests/jan_more/PLANS.md. J33 real rookie draft
+    order for the pick odds; J34 lines as they stood on Tuesday (part A before J7 is read); J35 Questionable teammates; J36 FantasyCalc's own
+    adjustment for uneven trades; J37 wind gusts (logged from now, tested after 2027); J38 a percent for "will he last to my next pick" (2027
+    drafts); J39 neutral-site games. J34 B, J35 and J37 have no slot in 2027's weekly budget. Drafts: each needs its scoring code in the same commit (rule 10),
+    and Fable's and Gemini's review, before a run.
+  - J40. Sleeper's "NA" tag (not active; filed Dec 23, from Gemini's read of the tag lists). 14 of the 15 players who carry it in the Week 16 projections have no team. The other is Rashod Bateman ("Personal"):
     Sleeper projects nothing for him, our model 6.2, and Proj shows 1.9 with NA beside him. Whether NA should mean 0, as Out does, can't be told yet: he is the only one in the projection logs of Weeks 13–16. Do: count
     who played among players tagged NA with a team, from the logs by then, and put it in `INJ_OUT_WK` and the builder's `RULED_OUT` (which has no NFI either) if hardly any did.
   **February (the Feb 20 pre-draft rebuild):**
@@ -1259,7 +1264,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
       weeks: 5.8 seconds where those took 6, 0.8 now. Each league's load runs by itself. Every tab was then tried with a league picked while the other's answers were on their way: 16 of 16 as if opened alone.
     - A Doubtful kicker kept his full number: `projKRows` had an older list of tags. Four more lines of Projections had it too, so beside a Doubtful receiver's 0 stood our healthy number and a range, the range's
       note gave a wrong reason in other scorings, and the comparison didn't say why he projects 0. There is one list now (`INJ_ZERO` is `INJ_OUT_WK`). Its other example, "NFI", doesn't come up: in the 3,274
-      rows of Sleeper's Week 16 projections the tags are Out, Doubtful, Questionable, IR, PUP, Sus and NA (NA: J33).
+      rows of Sleeper's Week 16 projections the tags are Out, Doubtful, Questionable, IR, PUP, Sus and NA (NA: J40).
     - Found beside them: a playoff bracket Sleeper didn't send read "hasn't posted this league's bracket yet", and a playoff week it didn't send "No game", for the whole visit. Both say they didn't come, are asked for
       again after a minute, and have Try again (`muBrackets`, `muFetchWeek`). With last week's scores missing the odds still count that round as open, as on Dec 22, and now say so.
     - Its four small points, left: `wexpKey` is text already; an empty week of trades that Sleeper answered with a 404 would read "didn't answer" for good if the open league's 404 stopped counting as "none"; no saved
