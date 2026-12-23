@@ -1003,6 +1003,18 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Gemini, Dec 23, before the push: all three changes and the 90-minute line confirmed, no blockers (League tab, How it works). What those pages still wait for is other branches' work: the audit table in NOTES.
 - Tests: every script that reads the League tab or its code passes on 8ade32a, check_moments 5,024 of 5,024. After the push, all of GitHub's Site checks passed on 9dc1ff4.
 
+### Log — The rest of the card audit (Dec 23, branch `card-dec23` off main 484d497)
+- Replaces the local branch `card-nosync` (never pushed): its fix for players who changed when a load landed was found on `league-loading` the same night, and that one went live. Brought over: only what the live page still did wrong.
+- Before the first load lands, or while Sleeper doesn't answer: index.html (`poolBuiltIn`, `pmOwnCard`, `ktcMissing`; `syncLiveSleeperAndFC` draws an open search list again; `statsPid`, `pmNoteTxt`, `pmnHeaderHtml`, `pmnRenderValue`,
+  one toast). From a review the owner passed on, checked first (rule 8): `pmnSignalList`, `pmnWhyBoth` (Running hot quotes its record), `STATS_LATE`, `statsGidOf`, `statsNameSpan` (NUMBERS.md N192). No model, projection or ranking.
+- Tests: check_card.mjs 138 (was 112; new: `nosync` 7, `resync` 15, `calls` 2, `ids` 2; 12 of the 26 fail on e318bdb).
+- J27, its own commit: index.html (the Year 2-3 loader, `lifeStage`, `bucketBadge`), bucket-explorer.html (`y2Over`, `y2Res`, `liveMeta`, `renderModalModel`, Compare). It waits for the file: today 0 of 479 players and 0 of 12
+  teams differ; on made-up January files 49 men of the 2024 class do, and nobody else. check_card.mjs 143 (part `settled` 5, 2 fail before), check_buckets.mjs 73 (new: 17, 5 checks, 4 fail before), moments.mjs `finishY2`.
+- Not taken from that review: the Cheat Sheet's two rules for tagged players, because main already had something tested better (NOTES, "The weeks after a tag").
+- Gemini, Dec 23: both commits confirmed, no blockers, J27 can go now. One guard asked for and added after its pass (`pmOwnCard`: a prospect's card can't become a valued namesake's; one check, which fails without it);
+  Gemini confirmed it the same day. Its other two points are J32. The same pass confirmed Prospects' All (32553f2, fdd283e), no blockers.
+- Main de66044 merged in. Pushed Dec 23 (the owner typed it).
+
 ### Log — More January plans, and gusts in the weather log (Dec 23, branch `jan-plans-dec23` off main de66044; not pushed)
 - Owner: "yes. write the plans for january."
 - New: scripts/backtests/jan_more/PLANS.md (J33 to J39, drafts, nothing run or registered); NOTES §8, one entry.

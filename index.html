@@ -1884,7 +1884,7 @@
     const Y2IDX = { by: {}, season: null, rev: 0 };
     fetch('./data/rookie-y2.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (!d || !d.pos) return;
-      Y2IDX.season = d.season; Y2IDX.rev++; Y2IDX.firstK = (d.s2 && d.s2.first_game) || {}; Y2IDX.s2s = Number((d.s2 && d.s2.season) || d.season);
+      Y2IDX.season = d.season; Y2IDX.done = Number(d.last_done) || 0; Y2IDX.rev++; Y2IDX.firstK = (d.s2 && d.s2.first_game) || {}; Y2IDX.s2s = Number((d.s2 && d.s2.season) || d.season);
       // (Dec 9) track record for the player card: past rookies by their end-of-rookie-year odds (the Rookies tab's tier
       // groups, WR A split at 75%), and how many then hit the mark in Year 2 or 3 (best season over the mark, as the tab)
       Y2IDX.track = {};
@@ -1925,6 +1925,9 @@
       const y = y2By(p.pos, p.name);
       const hiI = Math.max(1, (MODEL_MARKS[p.pos] || []).indexOf(m.M.head));
       if (((m.r.sc6 || [])[hiI] || 0) >= 1) return { stage: 'vet', m, early: true, y: y && y.yr === yr && y.now != null ? y : null };
+      // (Dec 23, J27) his third season is over (the file's last_done: the Tuesday after Week 18), so the odds are too: a veteran, by what he did. A season at
+      // his mark in Year 2 or 3 is a hit like an earlier one. Without this he went back to the odds from the end of his rookie year (y.now) that morning
+      if (yr + 2 <= Y2IDX.done) return { stage: 'vet', m, y: y && y.yr === yr ? y : null, early: !!(y && y.yr === yr && y2ResHit(y)), res: true };
       if (y && y.yr === yr && y.now != null) return { stage: 'y2', m, y };
       return { stage: 'pre', m };
     }
@@ -2062,6 +2065,7 @@
         const L = lifeStage(p);
         if (!L) return '';
         if (L.stage === 'y2') return y2Badge(p, L.y);
+        if (L.res && L.y) return y2Badge(p, L.y);   // (J27) his result: the career count takes that season in only with the March rebuild
         if (L.stage === 'vet') return careerBadge(p, L.m);
         return modelBadge(p) || `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-500/12 text-slate-600 dark:text-slate-300" title="${L.m.r.yr} ${esc(p.pos)} prospect model: odds once he has a big-board rank">Pre-draft: Pending</span>`;
       }
@@ -2390,7 +2394,7 @@
         if (p) { openPlayerModal(p.id); return; }
         if (NLON() && d.pos && openModelCard(d)) return;
         if (d.ref && e.source) { try { e.source.postMessage({ type: 'dtc-open-player-miss', ref: d.ref }, location.origin); return; } catch (err) { /* toast below */ } }   // Profile Buckets opens its own card
-        toast(`${d.name} isn't in the current values`);
+        toast(poolBuiltIn() ? `Today's values haven't loaded, so ${d.name} has no card yet` : `${d.name} isn't in the current values`);
         return;
       }
       if (e.data.type !== 'dtc-build-offer') return;
@@ -3352,6 +3356,17 @@
       if (st.pm && st.pm.id != null) { const id = at(st.pm.id); if (id !== null) st.pm.id = id; else if (pmIsOpen()) closePm(); }
       return lost;
     }
+    // (Dec 23) still the site's built-in list (no load has come in yet): nobody in it has a Sleeper ID, and nobody else's value is known
+    const poolBuiltIn = () => !P.some(q => q && !q.pick && q.sleeperId);
+    // (Dec 23) a card opened without a value (stats only, a past player, a prospect) before the values were in: his own card, once he has one. A stats card by the stats
+    // file's own ID for him, as a tap on his row finds him (statsPid; by name, a retired father's became his son's). A past player's or a prospect's only if the valued
+    // man's own card reads this very model row (Gemini, Dec 23): a prospect with no odds yet isn't in that lookup, so any namesake passed for him. Called after recompute()
+    function pmOwnCard() {
+      if (!st.pm || st.pm.id != null || !pmIsOpen()) return;
+      const x = st.pm.extra, m = st.pm.mp, F = x && Object.values(STATS.files).filter(f => f && f.players).sort((a, b) => b.season - a.season).find(f => f.players.some(r => r.gid === x.gid));
+      const r = F && F.players.find(z => z.gid === x.gid), q = m && playerByRef({ name: m.name, pos: m.pos, yr: m.mrow.r.yr }), w = q && modelRow(q), id = r ? statsPid(r.sl, { n: r.n, pos: r.pos, ssn: F.season }) : w && w.r === m.mrow.r ? q.id : null;
+      if (id != null) { st.pm = { ...st.pm, id, extra: undefined, mp: undefined, season: null }; renderPlayerModal(); }
+    }
     // (Dec 23) A page left open, on a phone for days. Most files are asked for once a visit, so it stayed in the week it was opened in: last week's projections, stats, injuries,
     // schedule and matchup under a green "Live", and Sync brought only new values and rosters. A page an hour old (NUMBERS N199) is now loaded again, keeping its tab, league and
     // trade, when Sync is pressed, another league is picked, or someone comes back to it after an hour away. One that stayed on the screen overnight says which day it's from.
@@ -3790,6 +3805,9 @@
         if (!st.radarTeam || !T[st.radarTeam]) st.radarTeam = st.tA;
 
         recompute();   // also fills the menus, once values exist
+        pmOwnCard();
+        // (Dec 23) a search list still open names players by their place in the old list: draw it again
+        [['searchA', 'dropA'], ['searchB', 'dropB'], ['nlPalInput', 'nlPalette']].forEach(([i, l]) => { if (document.getElementById(l)?.classList.contains('hidden') === false) document.getElementById(i)?.dispatchEvent(new Event('input')); });
 
         const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         const ktcDateStr = KTC_UPDATED_AT ? new Date(KTC_UPDATED_AT).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
@@ -4102,13 +4120,13 @@
     function statsNameSpan(p) {
       const S = STATS.span; if (!S || !p || !p.name || !p.pos) return null;
       const dy = p.mrow ? Number(p.mrow.r.yr) : 0, vp = p.id != null ? P[p.id] : null, his = y => (dy ? y >= dy : statsCanBe(vp, y));
-      const at = q => { const v = S.n.get(`${normName(p.name)}|${q}`) || S.n.get(`${aliasKey(p.name)}|${q}`); if (!v) return null; let a = v[0]; while (a <= v[1] && !his(a)) a++; return a <= v[1] ? [a, v[1]] : null; };
+      const at = q => { const v = S.n.get(`${normName(p.name)}|${q}`) || S.n.get(`${aliasKey(p.name)}|${q}`); if (!v) return null; let a = v[0]; while (a <= v[1] && !his(a)) a++; return a <= v[1] && !(dy && a > dy + STATS_LATE) ? [a, v[1]] : null; };
       return at(p.pos) || (dy ? ['QB', 'RB', 'WR', 'TE'].map(at).find(Boolean) || null : null);
     }
     // (Dec 22, card audit) whose stats a past player's card shows. By name and position it mixed namesakes (Mike Williams 2017
     // listed two other Mike Williamses' 2005-2014) and found nothing for 21 men the files list at another position (Cordarrelle
     // Patterson). Now his stats ID: the Year 2-3 file's, same draft class; without one there (he didn't play as a rookie), the ID
-    // under his name whose first season is his draft year or later, his own position first, then the earliest. sure: only once
+    // under his name whose first season is his draft year or up to STATS_LATE years later, his own position first, then the earliest. sure: only once
     // every season under his name is in (Chris Harper 2013, with only 2015 loaded, would be the other Chris Harper).
     const statsNamed = (F, k) => { if (!F._nm) { F._nm = new Map(); F.players.forEach(pl => { const a = aliasKey(pl.n); if (F._nm.has(a)) F._nm.get(a).push(pl); else F._nm.set(a, [pl]); }); } return F._nm.get(k) || []; };
     function statsGidOf(p, sure) {
@@ -4118,7 +4136,7 @@
       const y = y2By(p.pos, r.n); if (y && y.yr === r.yr && y.gid) return y.gid;
       if (sure) { const w = statsNameSpan(p); if (!w || !STATS.index || STATS.index.seasons.some(s => s.season >= w[0] && s.season <= w[1] && !STATS.files[s.season])) return null; }
       const k = aliasKey(r.n), c = new Map();
-      Object.values(STATS.files).forEach(F => { if (F && F.players) statsNamed(F, k).forEach(pl => { const s = STATS.span && STATS.span.g[pl.gid], f0 = s ? s[0] : F.season; if (f0 >= r.yr && !(c.has(pl.gid) && c.get(pl.gid).f0 <= f0)) c.set(pl.gid, { g: pl.gid, f0, own: pl.pos === p.pos ? 0 : 1 }); }); });
+      Object.values(STATS.files).forEach(F => { if (F && F.players) statsNamed(F, k).forEach(pl => { const s = STATS.span && STATS.span.g[pl.gid], f0 = s ? s[0] : F.season; if (f0 >= r.yr && f0 <= r.yr + STATS_LATE && !(c.has(pl.gid) && c.get(pl.gid).f0 <= f0)) c.set(pl.gid, { g: pl.gid, f0, own: pl.pos === p.pos ? 0 : 1 }); }); });
       const L = [...c.values()].sort((a, b) => a.own - b.own || a.f0 - b.f0);
       return L.length ? L[0].g : null;
     }
@@ -4280,8 +4298,11 @@
       document.getElementById('pmRankChart').innerHTML = lineChartSvg(ser.filter(x => x.r).map(x => ({ d: x.d, y: x.r })), { invert: true, color: '#7c3aed', label: `${posLbl} rank`, fmtY: v => '#' + v });
       document.getElementById('pmNote').textContent = pmNoteTxt(p, gm, gName);
     }
+    // (Dec 22) no player has a KTC key: the values never loaded (Sleeper didn't answer, or no ktc.json), so nobody can be called "not on KeepTradeCut"
+    const ktcMissing = () => !P.some(q => q && !q.pick && q.ktcKey);
     // the value / rank graphs' footnote (both looks)
     function pmNoteTxt(p, gm, gName) {
+      if (gm === 'ktc' && !p.ktcKey && ktcMissing()) return "KeepTradeCut's values haven't loaded, so there is no history to show. Try Sync in the top bar.";
       const nDays = HISTORY ? HISTORY.dates.length : 0;
       const fcDays = FC_HISTORY ? FC_HISTORY.dates.length : 0;
       // (Dec 8) the reason a card graphs KTC while the calculator uses Blend / FantasyCalc: picks (FantasyCalc history saves
@@ -4373,11 +4394,11 @@
         const sub = kind === 'prospect'
           ? [b && b.school ? esc(b.school) : '', dr ? `${r.yr} Class` : `${r.yr} prospect`, dr ? `Rd ${r.rd || Math.ceil(r.pk / 32)} Pick ${r.pk}` : b ? `Big board #${b.rank} (${esc(p.pos)}${b.posrank})` : r.rk ? `${esc(p.pos)}${r.rk} on the board` : ''].filter(Boolean).join(' · ')
           : [`${r.yr} Class`, r.pk ? `Rd ${r.rd || Math.ceil(r.pk / 32)} Pick ${r.pk}` : 'Undrafted', r.ht ? `${pmnHt(r.ht)}${r.wt ? ` ${r.wt} lb` : ''}` : ''].filter(Boolean).join(' · ');
-        return `<div class="flex items-center gap-2 flex-wrap">${nm}${posTag(p.pos)}</div><div class="pmn-mono text-[11px] ${PMN_MUT} mt-0.5">${sub}</div><div class="text-[11px] ${PMN_MUT} mt-1">${kind === 'prospect' ? (dr ? 'Drafted, but not in today\u2019s KTC or FantasyCalc values: model odds only' : 'Not drafted yet: model odds only')
+        return `<div class="flex items-center gap-2 flex-wrap">${nm}${posTag(p.pos)}</div><div class="pmn-mono text-[11px] ${PMN_MUT} mt-0.5">${sub}</div><div class="text-[11px] ${PMN_MUT} mt-1">${kind === 'prospect' ? (dr ? `Drafted, but ${poolBuiltIn() ? 'today\u2019s values haven\u2019t loaded' : 'not in today\u2019s KTC or FantasyCalc values'}: model odds only` : 'Not drafted yet: model odds only')
           : el ? `Valued as ${el.pos === 'RB' ? 'an' : 'a'} ${esc(el.pos)} today. This is his record and his ${esc(p.pos)} profile from before the draft.<button type="button" data-player="${el.id}" class="pmn-h44 flex items-center font-bold text-blue-700 dark:text-blue-300 cursor-pointer">Open his ${esc(el.pos)} card (${fmt(V[el.id])}) →</button>`
-          : 'Not in today\u2019s KTC or FantasyCalc values: his record and his pre-draft profile'}</div>`;
+          : `${poolBuiltIn() ? 'Today\u2019s values haven\u2019t loaded' : 'Not in today\u2019s KTC or FantasyCalc values'}: his record and his pre-draft profile`}</div>`;
       }
-      if (kind === 'stats') return `<div class="flex items-center gap-2 flex-wrap">${nm}${posTag(p.pos)}</div><div class="pmn-mono text-[11px] ${PMN_MUT} mt-0.5">${esc(p.team || 'FA')} · not in KTC or FantasyCalc values, so stats only</div>`;
+      if (kind === 'stats') return `<div class="flex items-center gap-2 flex-wrap">${nm}${posTag(p.pos)}</div><div class="pmn-mono text-[11px] ${PMN_MUT} mt-0.5">${esc(p.team || 'FA')} · ${poolBuiltIn() ? 'today\u2019s values haven\u2019t loaded' : 'not in KTC or FantasyCalc values'}, so stats only</div>`;
       const inj = kind === 'player' ? pmnInj(p) : '';
       const si = kind === 'player' ? sellInfo(p) : null;
       const sell = si && si.flag ? `<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold ${si.flag === 'now' ? PMN_TONE.down : PMN_TONE.amber}" title="${sellTip(p, si)}">${sellTxt(si)}</span>` : '';
@@ -4409,7 +4430,10 @@
       const si = sellInfo(p), has = k => (sig || []).some(x => x[0].startsWith(k)), own = [], tiles = [];   // [direction, its name, the question it answers]
       if (si && si.flag) own.push(['SELL', 'SELL badge', `${PPG_SEASON + 1}, by his age`]);
       if (has('ROLE RISER · BUY')) own.push(['BUY', 'Role riser', 'his trade value over the next six weeks']);
-      if (has('RUNNING HOT')) own.push(['BUY', 'Running hot', "his points may dip, but his trade value usually beats similar players'"]);
+      // (Dec 23, review) it said "his trade value usually beats similar players'" with no look at the record. It quotes the edition's own number now, and only
+      // while more than half of them gained: on half or fewer, or with no record, a hot call says nothing about his value, so nothing here needs explaining
+      const hb = Number(((sig || []).find(x => x[0].startsWith('RUNNING HOT')) || [])[3]) || 0;
+      if (hb > 50) own.push(['BUY', 'Running hot', `his points may dip, but ${hb}% like him gained on similar players' trade values`]);
       if (has('RUNNING COLD')) own.push(['SELL', 'Running cold', 'his trade value over the next six weeks']);
       // a HOLD under a SELL badge reads as a disagreement too
       if (t && (t.c !== 'HOLD' || (si && si.flag))) tiles.push([t.c === 'HOLD' ? 'BUY' : t.c, `Contender ${t.c}`, 'win-now points for his price']);
@@ -4459,7 +4483,7 @@
         else if (call === 'INJURY') out.push(['ROLE RISER · INJURY', `${role}, so he isn't a buy while he's out`, 'down']);
         else if (call && call !== 'BUY') out.push([`ROLE RISER · ${call}`, `${wkT}${rptNoteTxt(u) || role.slice(wkT.length) + '.'}${call === 'WATCH' ? ' Still a small number, so the report says watch, not buy.' : ''}`, 'amber']);
         else if (u) out.push(['ROLE RISER · BUY', `${role}${VG ? `; ${VG.up_beat}% of risers gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of those valued under ${VG.cheap.toLocaleString()}, ${VG.up_priced_beat}% of pricier ones; ${VG.seasons})` : ''}${ul ? `. ${ul}` : ''}`, 'up']);
-        if (h) out.push(['RUNNING HOT · HOLD', `${wkT}${h[4].toFixed(1)} PPR PPG on ${aNum(h[5].toFixed(1))}-point PPR workload: plan on fewer points${VG ? `, but don't sell on it (${VG.hot_beat}% gained on similar players' trade values over six weeks)` : ''}`, 'amber']);
+        if (h) out.push(['RUNNING HOT · HOLD', `${wkT}${h[4].toFixed(1)} PPR PPG on ${aNum(h[5].toFixed(1))}-point PPR workload: plan on fewer points${VG ? `, but don't sell on it (${VG.hot_beat}% gained on similar players' trade values over six weeks)` : ''}`, 'amber', VG ? VG.hot_beat : null]);   // its record goes along: pmnWhyBoth quotes it
         if (c) out.push(['RUNNING COLD · SELL-LEAN', `${wkT}${c[4].toFixed(1)} PPR PPG on ${aNum(c[5].toFixed(1))}-point PPR workload${VG ? `; only ${VG.cold_beat}% kept up with similar players' trade values over six weeks` : ''}`, 'down']);
       }
       const L = lifeStage(p);
@@ -4834,7 +4858,7 @@
       }
       const rg = ['7', '30', 'all'].map(k => `<button type="button" data-pmnrange="${k}" aria-pressed="${String(range) === k}" class="pmn-h44 min-w-[44px] px-3 font-semibold cursor-pointer ${String(range) === k ? 'bg-blue-600 text-white' : ''}">${k === 'all' ? 'All' : k + 'D'}</button>`).join('');
       const blendWhy = legs ? `<p class="text-[10.5px] ${PMN_MUT} leading-snug px-0.5">Blend: FantasyCalc is first put on KTC's scale by rank (the KTC value at his FantasyCalc rank), then the two are averaged ${st.w} / ${100 - st.w}.${kL === fL ? ' Both sources rank him at the same spot, so his blend equals his KTC value.' : ''} The trends and graph below use the same blend.</p>` : '';
-      const ktcWhy = gm === 'ktc' && st.src !== 'ktc' ? (p.pick ? 'picks: KTC history only' : 'not enough FantasyCalc history for him') : '';
+      const ktcWhy = gm === 'ktc' && st.src !== 'ktc' && (p.ktcKey || !ktcMissing()) ? (p.pick ? 'picks: KTC history only' : 'not enough FantasyCalc history for him') : '';
       box.innerHTML = `<div class="grid grid-cols-2 gap-2">${tiles}</div>${blendWhy}${pick}${pmnTradesPanel(p)}
         <div class="pmn-panel p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">${pmnLbl(`${esc(gName)} value${ktcWhy ? ` <span class="normal-case font-normal tracking-normal">(${ktcWhy})</span>` : ''}`)}<div class="inline-flex rounded-lg border border-[#e3e6eb] dark:border-[#262b33] overflow-hidden text-[11px] pmn-tile">${rg}</div></div>
@@ -11472,6 +11496,8 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 23', 'Year 2–3 odds end when a class\'s third season does. After the January 12 refresh the 2024 class shows what each player did in Years 2 and 3, on the player card, the Value chart, the young-core counts and Profile Buckets. It would have gone back to the odds from the end of his rookie year. Nothing changes before then.'],
+      ['Dec 23', 'Player card, opened before the values are in (the first seconds, or while Sleeper isn\'t answering): it says they haven\'t loaded, has his stats, and becomes his full card once they arrive. It used to say he had no value, no KTC history or no games this season. A name typed in a search in those seconds opens or adds that player; it could be someone else. And a Running hot line quotes its record: 70% of players like him gained on similar players\' trade values.'],
       ['Dec 23', 'Matchups: the lineup check now says "If he plays" about a player who is Questionable, or was Out last week, and when the other one plays if his game locks first. It used to call it a "clear call" on the points alone. It also names the starters it\'s counting on who might not play, and says when your kicker or D/ST slot is empty, or when nobody on your bench can fill a slot.'],
       ['Dec 23', 'A page left open, on a phone for days, stayed in the week it was opened in: last week\'s projections, stats, injuries and matchup under a green "Live", and Sync didn\'t change that. Now Sync, or coming back after an hour away, loads the page again with your tab and trade still there, and a page left on the screen overnight says which day it\'s from. The site also works with cookies blocked, where it used to stay empty; a league added in another tab isn\'t lost; and adding a league you already have keeps your name and its settings.'],
       ['Dec 23', 'Bugs that only showed on the way from one thing to another: after a league switch, before everything had loaded, or on a weak signal. An answer that gets lost is now asked for again, and a list that couldn\'t load says so; it used to say there were no trades, nobody to sell, or 14 weeks left. The Trade Finder\'s calls match their trade cards, and its every-team list follows the Fair and adjustment sliders. The Trade Chart\'s owner menu shows the open league\'s team tags. Title odds count a kicker who hasn\'t played yet. Losing Sleeper for a minute no longer resets a league\'s Auto adjustment.'],
@@ -12295,6 +12321,9 @@
     // 1999-2008 and Chris Brazzell's 1999-2000 were read as their sons'. Under 19 on Sep 1 of that season, it isn't him
     // (NUMBERS.md N192).
     const STATS_MIN_AGE = 19;
+    // (Dec 23, review) and by name alone, a drafted man's first season comes at most this many years after his draft. The longest wait on file is 4: Rodney Adams
+    // (2017, first in 2021) and Temarrick Hemingway (2016, 2020); 2 of the 1,023 found by ID waited 4 too. Later than that it's a namesake. NUMBERS.md N192
+    const STATS_LATE = 4;
     const statsCanBe = (p, y) => !p || !y || !(Number(p.age) > 0) || seasonAge(Number(p.age), y) >= STATS_MIN_AGE;
     function statsPid(sl, pl) {
       if (STATS_PMAP.rev !== VALUES_REV) {
@@ -12306,7 +12335,8 @@
         });
         STATS_PMAP = { rev: VALUES_REV, map: m, byName };
       }
-      if (sl) return STATS_PMAP.map.get(String(sl));
+      // (Dec 22) the built-in list (Sleeper hasn't answered) has no Sleeper IDs at all, so its players are matched by name below
+      if (sl && STATS_PMAP.map.size) return STATS_PMAP.map.get(String(sl));
       // no Sleeper ID in the stats file yet (a new rookie the ID table hasn't mapped): match name + position, if unique
       if (pl && pl.n) { const i = STATS_PMAP.byName.get(aliasKey(pl.n) + '|' + pl.pos); return i != null && i >= 0 && statsCanBe(P[i], pl.ssn) ? i : undefined; }
       return undefined;

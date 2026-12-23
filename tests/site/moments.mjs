@@ -101,3 +101,10 @@ export function buildMoment(ROOT, M) {
   return { L, body, files, sched: list(KO), schedOf: y => (y === 2026 || y === 2027 ? list(y === season ? KO : kickoffs(ROOT, y === 2026 ? 0 : 364)) : []),   // each season asked for gets its own
     sleeperProj, statusOf: (w, tm) => { const g = gameOf(w, tm); return g ? st(g) : ''; }, tmOf, names, order, seed, hurt };
 }
+// data/rookie-y2.json as the Tuesday after Week 18 writes it (y2_model.py, y2_stage2.py), made up from the committed one: last_done is this season; the
+// class whose Year 3 it was is settled (best: his best Year 2 or 3 season of 8+ games; no live fields); a Year 2 man has hit or waits for Year 3
+export const finishY2 = d => { const b = structuredClone(d), S = b.season; if (b.last_done >= S) return b; b.last_done = S; b.through = 18;
+  Object.values(b.pos).forEach(P => P.players.forEach(x => {
+    if (x.yr === S - 2) { x.best = Math.max(x.y2 || 0, (x.s2_g || 0) >= 8 ? x.s2_ppg || 0 : 0); x.settled = true; Object.keys(x).filter(k => k.startsWith('s2')).forEach(k => delete x[k]); }
+    else if (x.yr === S - 1 && x.s2 != null) { if ((x.s2_g || 0) >= 8 && x.s2_ppg >= P.mark) { x.y2 = x.s2_ppg; x.s2 = 100; x.s2_stage = 'settled'; } else x.s2_stage = 'offseason'; } }));
+  return b; };
