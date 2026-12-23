@@ -1011,6 +1011,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - J27, its own commit: index.html (the Year 2-3 loader, `lifeStage`, `bucketBadge`), bucket-explorer.html (`y2Over`, `y2Res`, `liveMeta`, `renderModalModel`, Compare). It waits for the file: today 0 of 479 players and 0 of 12
   teams differ; on made-up January files 49 men of the 2024 class do, and nobody else. check_card.mjs 143 (part `settled` 5, 2 fail before), check_buckets.mjs 73 (new: 17, 5 checks, 4 fail before), moments.mjs `finishY2`.
 - Not taken from that review: the Cheat Sheet's two rules for tagged players, because main already had something tested better (NOTES, "The weeks after a tag").
-- Gemini, Dec 23: both commits confirmed, no blockers, J27 can go now. One guard asked for and added after its pass (`pmOwnCard`: a prospect's card can't become a valued namesake's; one check, which fails without it), so
-  that line waits for its confirmation. Its other two points are J32. The same pass confirmed Prospects' All (32553f2, fdd283e), no blockers.
-- Main de66044 merged in. Waits for the owner's push.
+- Gemini, Dec 23: both commits confirmed, no blockers, J27 can go now. One guard asked for and added after its pass (`pmOwnCard`: a prospect's card can't become a valued namesake's; one check, which fails without it);
+  Gemini confirmed it the same day. Its other two points are J32. The same pass confirmed Prospects' All (32553f2, fdd283e), no blockers.
+- Main de66044 merged in. Pushed Dec 23 (the owner typed it).
