@@ -1212,3 +1212,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - New numbers, read by nothing else (2019–2025, 14,795 player-weeks, average miss in PPR points a team game): 3.88 with this week's tags, 4.05 on a Tuesday or Wednesday, 4.72 for a season average.
   - check_cheat 115 (23 planted faults each fail), test_ros 24, the port 605 of 605 again, the season check and every other page check pass. Needs: Gemini's audit (bundle sent).
   - Seen, not changed: the League tab says "No league synced yet" for as long as a saved league takes to load.
+- Dec 23: main branch `in-between` (three commits on 8c08231, **not pushed**; needs Gemini's audit, then the owner's push). Owner: "Yes" to fixing the League tab's "No league synced yet", then "What needs to be overlooked. I have a lot of usage to use up."
+  - 69d1211, a league loading: it says so, or why it didn't load; two loads at once can't mix two leagues' settings; a trade keeps its players when the list is rebuilt.
+  - c56f154, the in-between sweep: the same place reached by another road reads the same (after a league switch, a file landing last, an answer lost, a slider out and back, a phone turned). `newlook.js` asks twice more for a read that gets lost.
+  - b604f30, a page left open: it kept the week it was opened in, and Sync didn't help. Sync, a league switch or coming back after an hour away loads an hour-old page again, with its tab and trade. Also storage off, two tabs, other time zones,
+    "Week null" on the Cheat Sheet in a league's last week, HTML in a team name.
+  - No model, projection, odds formula or ranking changed. Title odds and live win chances move in leagues with a kicker (he counted as done before his game; about a point on the owner's two), and so do the Finder's calls there. The two leagues without
+    kickers read the same everywhere. NUMBERS N197 (when an NFL day ends) and N198 (how old a page may get).
+  - Files: index.html, newlook.js, bucket-explorer.html, draft-board.html, NOTES.md, NUMBERS.md, site-checks.yml (jobs `between` and `safari`), tests/site/{check_sync,check_paths}.mjs (new), check_cheat, check_card, check_moments, check_mix, check_proj_ranges, README.
+  - Checks: check_sync 167, check_paths 334, the season check 5,024, every other page check; 71 planted faults. 90 made-up leagues of other shapes, and Safari's engine against Chrome on 31 places.
+  - After Week 18: branch `sched-by-season` (one commit on top of it), JANUARY_PROCESS.md §11.

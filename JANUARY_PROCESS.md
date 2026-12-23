@@ -315,3 +315,9 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 - **Quota league's playoff pairs (found Dec 21):** the regular-season playoff simulation re-seeds it when Sleeper's setting is on (2025 and 2026), but its 2025
   bracket kept bracket order (2023 and 2024 too, setting off). See this year's Week 16 pairs, then decide; it shifts that league's title odds next fall.
 - **Season-moments check:** run `tests/site/check_moments.mjs` on main after every January merge, and re-date `moments.mjs` when the stats move to 2027.
+- **One NFL schedule per season (found Dec 23; branch `sched-by-season`, on top of `in-between`):** merge after Week 18 and before May. From May to the Tuesday after Week 1 the league is on the new season and the stats on the last one, and the
+  page kept only one season's schedule: in Week 1 of 2027, in a league that starts a D/ST, Scout and Projections would ask Sleeper for the two in turn, about 28 times a second. The four real leagues read the same today with and without it.
+- **Before the Classic look's code goes:** `newlook.js` needs a second try in every page's head. A page that loses that one file today falls back to the old look; without the old code it would break.
+- **The site's styling comes from one outside address** (cdn.tailwindcss.com), built in each visitor's browser. When it doesn't answer, the page has no styling at all. A built sheet kept with the site (64 KB for the hub) would end that and load
+  faster on a phone, for one more build step after each change. The owner's call.
+- **The `safari` job in site-checks.yml** doesn't fail the run yet; take `continue-on-error` off once it has passed a few times.
