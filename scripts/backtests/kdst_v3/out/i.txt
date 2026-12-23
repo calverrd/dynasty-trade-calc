@@ -1,0 +1,33 @@
+# kdst_v3 test I; 2026-12-23 15:14Z; rows = kdst_v2's table, Weeks 3+, standard scoring, closing lines; pairs = of two teams the same week, the one projected higher scored more; ranges by week clusters, 3,000 draws
+I (amendment 2). Where drives stop: K2 + the curve (I1), K2 + field-goal tries by band (I2); k = 2; kdst_v2's rule; no 2004-2017 gate
+   a band's worth, kicker points per drive stalling there (per touchdown drive), league, seasons before 2026: u30 2.48, k30 2.40, k40 2.41, k50 0.83, td 0.87
+   scored team-weeks 10398; with no curve on file 0; the curve's sd 0.410 kicker points
+   I1 the curve: weights by the fit through 2025: dimp +0.0895, spread +0.0697, dome +0.3612, own_k +0.2092, cold -0.3416, curve -0.2071, constant -0.0717 (n 11780)
+I1 the curve, 2004-2025        n 10014 | pairs 56.80% vs 56.83%  -0.03 (boot mean -0.03) [-0.11, +0.04], (97.50% range) better in 8 of 22 seasons | squared error -0.001 [-0.007, +0.007], 11 of 22
+                               mean-matched miss 3.502 vs 3.502, miss 3.502 vs 3.503 | weekly rank corr 0.184 vs 0.184 | top 5 scored 8.44 vs 8.44, top 12 8.27 vs 8.27
+                               rows moved 10014 of 10014 | pairs gain by season 2004:+0.1 2005:+0.0 2006:+0.2 2007:+0.1 2008:-0.5 2009:-0.0 2010:-0.2 2011:-0.0 2012:+0.1 2013:-0.2 2014:-0.1 2015:-0.1 2016:+0.0 2017:-0.2 2018:+0.2 2019:+0.1 2020:-0.0 2021:-0.1 2022:-0.1 2023:+0.3 2024:+0.0 2025:-0.0
+I1 the curve, 2018-2025        n  3739 | pairs 56.24% vs 56.21%  +0.03 (boot mean +0.03) [-0.11, +0.17], (97.50% range) better in 3 of 8 seasons | squared error -0.002 [-0.017, +0.012], 4 of 8
+                               mean-matched miss 3.637 vs 3.637, miss 3.641 vs 3.642 | weekly rank corr 0.171 vs 0.171 | top 5 scored 8.52 vs 8.48, top 12 8.28 vs 8.29
+                               rows moved 3739 of 3739 | pairs gain by season 2018:+0.2 2019:+0.1 2020:-0.0 2021:-0.1 2022:-0.1 2023:+0.3 2024:+0.0 2025:-0.0
+I1 the curve, 2026 Weeks 3-15  n   384 | pairs 53.63% vs 53.34%  +0.29 (boot mean +0.29) [-0.17, +0.76], (95.00% range) better in 1 of 1 seasons | squared error +0.006 [-0.046, +0.054], 0 of 1
+                               mean-matched miss 3.809 vs 3.808, miss 3.798 vs 3.797 | weekly rank corr 0.095 vs 0.089 | top 5 scored 8.71 vs 8.85, top 12 8.90 vs 8.83
+                               rows moved 384 of 384
+                               (i) pooled fails; (ii) 2018-2025 fails; (iii) 2026 not vetoed -> does not pass
+I1 the curve, 2004-2017 (for the record) n  6275 | pairs 57.14% vs 57.21%  -0.07 (boot mean -0.07) [-0.15, +0.01], (95.00% range) better in 5 of 14 seasons | squared error +0.000 [-0.006, +0.007], 7 of 14
+                               mean-matched miss 3.421 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.192 vs 0.193 | top 5 scored 8.40 vs 8.42, top 12 8.27 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:+0.1 2005:+0.0 2006:+0.2 2007:+0.1 2008:-0.5 2009:-0.0 2010:-0.2 2011:-0.0 2012:+0.1 2013:-0.2 2014:-0.1 2015:-0.1 2016:+0.0 2017:-0.2
+   I2 tries by band: weights by the fit through 2025: dimp +0.0783, spread +0.0711, dome +0.3504, own_k +0.1772, cold -0.3386, O_t_u40 -0.6448, D_t_u40 -0.3377, O_t_40 +0.0524, D_t_40 +0.2035, O_t_50 +2.4738, D_t_50 +1.5665, constant -0.0751 (n 11780)
+I2 tries by band, 2004-2025    n 10014 | pairs 56.76% vs 56.83%  -0.07 (boot mean -0.07) [-0.25, +0.09], (97.50% range) better in 9 of 22 seasons | squared error +0.012 [-0.010, +0.034], 10 of 22
+                               mean-matched miss 3.504 vs 3.502, miss 3.504 vs 3.503 | weekly rank corr 0.182 vs 0.184 | top 5 scored 8.44 vs 8.44, top 12 8.29 vs 8.27
+                               rows moved 10014 of 10014 | pairs gain by season 2004:-0.2 2005:-0.1 2006:+0.1 2007:+0.1 2008:-0.8 2009:+0.1 2010:-0.1 2011:-0.5 2012:-0.1 2013:-0.6 2014:-0.3 2015:-0.1 2016:+0.3 2017:+0.3 2018:+0.0 2019:+0.3 2020:+0.1 2021:-0.6 2022:-0.1 2023:-0.4 2024:+0.1 2025:+0.9
+I2 tries by band, 2018-2025    n  3739 | pairs 56.24% vs 56.21%  +0.03 (boot mean +0.03) [-0.22, +0.29], (97.50% range) better in 4 of 8 seasons | squared error -0.002 [-0.038, +0.031], 5 of 8
+                               mean-matched miss 3.637 vs 3.637, miss 3.642 vs 3.642 | weekly rank corr 0.170 vs 0.171 | top 5 scored 8.67 vs 8.48, top 12 8.34 vs 8.29
+                               rows moved 3739 of 3739 | pairs gain by season 2018:+0.0 2019:+0.3 2020:+0.1 2021:-0.6 2022:-0.1 2023:-0.4 2024:+0.1 2025:+0.9
+I2 tries by band, 2026 Weeks 3-15 n   384 | pairs 53.61% vs 53.34%  +0.27 (boot mean +0.27) [-0.41, +0.92], (95.00% range) better in 1 of 1 seasons | squared error +0.061 [-0.054, +0.168], 0 of 1
+                               mean-matched miss 3.811 vs 3.808, miss 3.800 vs 3.797 | weekly rank corr 0.089 vs 0.089 | top 5 scored 9.34 vs 8.85, top 12 8.90 vs 8.83
+                               rows moved 384 of 384
+                               (i) pooled fails; (ii) 2018-2025 fails; (iii) 2026 not vetoed -> does not pass
+I2 tries by band, 2004-2017 (for the record) n  6275 | pairs 57.07% vs 57.21%  -0.14 (boot mean -0.14) [-0.32, +0.04], (95.00% range) better in 5 of 14 seasons | squared error +0.021 [-0.003, +0.046], 5 of 14
+                               mean-matched miss 3.424 vs 3.421, miss 3.422 vs 3.420 | weekly rank corr 0.188 vs 0.193 | top 5 scored 8.30 vs 8.42, top 12 8.26 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:-0.2 2005:-0.1 2006:+0.1 2007:+0.1 2008:-0.8 2009:+0.1 2010:-0.1 2011:-0.5 2012:-0.1 2013:-0.6 2014:-0.3 2015:-0.1 2016:+0.3 2017:+0.3
+Report only: how much of each stat its own ratings explain, 2002-2017 / 2018-2025 (below 0 = worse than the league average alone): s_u30 -0.48% / -0.41%, s_k30 -0.20% / -0.74%, s_k40 -0.28% / -0.24%, s_k50 -0.52% / -0.53%, s_td +9.08% / +8.27%, t_u40 -0.07% / -0.42%, t_40 -0.33% / -0.34%, t_50 +0.30% / +0.45%

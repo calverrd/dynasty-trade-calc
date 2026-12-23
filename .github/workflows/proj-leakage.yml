@@ -6,7 +6,7 @@ name: Projection leakage audit
 # Starts when the builder or the test changes, and by hand.
 on:
   push:
-    paths: ["scripts/proj/build_proj.py", "scripts/proj/build_lines.py", "scripts/proj/mix.py", "scripts/proj/mix_model.json", "scripts/proj/scorecard.py", "scripts/proj/kdst_log.py", "scripts/build_stats.py", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
+    paths: ["scripts/proj/build_proj.py", "scripts/proj/build_lines.py", "scripts/proj/mix.py", "scripts/proj/mix_model.json", "scripts/proj/scorecard.py", "scripts/proj/kdst_log.py", "scripts/build_stats.py", "scripts/proj/ros_model.py", "scripts/proj/ros_coef.json", "scripts/proj/build_ros.py", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
   workflow_dispatch:
 
 permissions:
@@ -34,6 +34,10 @@ jobs:
       # kicker and D/ST scoring rules and the kicker formula
       - name: Mix, roofs and role inputs
         run: python -m unittest discover -s tests/proj -p "test_mix.py" && python -m unittest discover -s tests/proj -p "test_role_priors.py" && python -m unittest discover -s tests/proj -p "test_kdst.py" && python -m unittest discover -s tests/proj -p "test_dec22_fixes.py"
+
+      # (Dec 22) the Cheat Sheet's rest-of-season numbers: a made-up league year through the real builder, the middle of a week, a bad build, and the page's fixture
+      - name: Rest-of-season numbers
+        run: python tests/proj/test_ros.py
 
       - name: As-of leakage audit
         run: python tests/proj/check_asof_leakage.py "$RUNNER_TEMP/proj-raw"

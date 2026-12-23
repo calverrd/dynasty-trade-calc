@@ -42,11 +42,12 @@ Ordered by what it does to a decision. The owner decides on each.
 1. **Out tags left over from last week** (known before the start). 27 players carry a tag while Sleeper still projects them and expects them back by this week's game (`out/impact_outtags.txt`). The page shows 0 for all of them.
 2. **Lineup check offers taxi and IR players.** 10 of 36 teams in Leagues A and B get a "best lineup" with someone who can't start. The filter is there (`muLineupCheck`) but is handed Sleeper's matchup row, which has no taxi or reserve list.
 3. **The random tenth.** NUMBERS N5 says 300 rounds. The library stops early by itself above 10,000 rows, on a random tenth it holds out, so RB, WR and TE run 129 to 241. Two fits that differ only in that tenth are 0.28 / 0.26 / 0.44 apart on the ranges and 0.28 on our own number
-   (highest against lowest of ten; up to 1.5). Not a bug; the words are wrong and the last half point of a ceiling isn't real.
+   (highest against lowest of ten; up to 1.5). Not a bug; the words are wrong and the last half point of a ceiling isn't real. The Cheat Sheet's chance to play has a stronger version of it: NOTES J31.
 4. **"Knocked out" and Title odds, until Sleeper fills its bracket** (it hadn't by 5:10 pm Central on Tuesday). Every team still alive reads "Knocked out", and Title odds plays last week's finished games again: beaten teams keep a share. With last week's scores filled in, the owner's
    three teams go 6% to 12%, 17% to 13% and 16% to 30% (`out/title_odds.txt`). `muIdleOf` never looks at who won, and `playoffNow` only reads a result once Sleeper has settled it.
 5. **2,184 training games lost** in `build_proj.py`: the schedule says STL, SD and OAK, the stats say LA, LAC and LV (Rams 2013-15, Chargers 2013-16, Raiders 2013-19). It also skews "points allowed" for those seasons. Matched, our number moves 0.06 on average and the shown one 0.02
-   (0.30 at most, `out/impact_teamcodes.txt`). A number change, so January unless the owner says otherwise.
+   (0.30 at most, `out/impact_teamcodes.txt`). A number change, so January: NOTES J30. Found Dec 23: `ros_model.py`, the Cheat Sheet's rest of season, loses 448 of 30,548 training rows the same way
+   (`impact_ros.py`, `out/impact_ros.txt`).
 6. **League F pays for fourth-down stops** (`def_4_and_stop`, 2 points) and the page doesn't know the setting. Every D/ST there reads 0.6 to 2.1 low (1.3 on average), with no note. (Corrected Dec 22: this said 1.0 to 2.1.)
 7. **Small ones.**
    - Lost fumbles sit on the wrong teammate in two games (TB Week 8, WAS Week 9).
@@ -62,7 +63,7 @@ Ordered by what it does to a decision. The owner decides on each.
    - METHODS doesn't say that the Year 2-3 fit pools every team game, or name the Year 2 update's inputs.
    - NUMBERS says the TE split and RB tier inputs aren't on main. They are.
 
-**Fixed for Gemini to check (Dec 22, the owner said yes to 1, 2, 4 and 6):** branch `fixes-second-build`, not pushed. `after_fixes.py` runs items 1 to 4 and 7 of this build against that page, with my own version of the new tag rule: `out/after_fixes.txt`.
+**Fixed (the owner said yes to 1, 2, 4 and 6 on Dec 22; live since Dec 23 after Gemini's pass):** NOTES, "Four fixes from a second build of the numbers". `after_fixes.py` runs items 1 to 4 and 7 of this build against that page, with my own version of the new tag rule: `out/after_fixes.txt`.
 Projections (4,823 in ten scorings), kickers, League F's D/ST and all 82 lineup totals come out the same, and 41 win chances are within 0.6 of a point. What still differs differed before: ties and rounding edges in who goes in, D/ST a tenth apart where the box score and play-by-play disagree, and the
 starters-one-by-one version of the win chance, which is only for the record. It shares my reading of the rules, so it shows the page does what I meant, not that the rules are right.
 
@@ -100,3 +101,4 @@ starters-one-by-one version of the win chance, which is only for the record. It 
     bash fetch.sh && python3 fetch_sleeper.py           # raw files
     python3 read_page.py setup                          # then proj, edge, match, title, chart, sells, rookies (Chrome; a server on the repo)
     for f in ss1_proj ss3_lineups ss4_kdst ss5_edge ss6_ranges ss7_win tr8_blend tr9_tags tr10_sell tr11_y2 tr11_mismatch tr12_picks ss2_spread impact_teamcodes impact_outtags; do python3 $f.py > out/$f.txt; done; python3 summary.py > out/summary.txt
+    python3 impact_ros.py > out/impact_ros.txt          # Dec 23: the site's own rest-of-season code, a few seconds a fit

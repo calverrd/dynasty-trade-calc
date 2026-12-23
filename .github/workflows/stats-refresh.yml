@@ -137,6 +137,15 @@ jobs:
         continue-on-error: true
         run: python scripts/proj/build_proj.py proj_raw data/proj.json
 
+      # (Dec 22 2026, owner) the Cheat Sheet's rest-of-season numbers (Scout & Waivers -> Waivers), from the files the step above downloaded. Tuesdays only: the page
+      # applies the day's injury tags itself, so proj-refresh.yml doesn't need it. It checks its own output and keeps the old file if that fails; before Week 4 is in
+      # and after the season it writes nothing.
+      - name: Rest-of-season numbers for the Cheat Sheet (data/ros.json)
+        id: ros
+        if: steps.state.outputs.proj == 'true' || inputs.force_proj
+        continue-on-error: true
+        run: python scripts/proj/build_ros.py proj_raw data/ros.json
+
       - name: Lines (data/lines.json)
         id: lines
         if: steps.state.outputs.proj == 'true' || inputs.force_proj
@@ -237,7 +246,7 @@ jobs:
           fi
           # the projections outputs (same list as proj-refresh.yml); each added only if it exists, so one missing file
           # can't make git add skip the rest
-          for p in data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
+          for p in data/proj.json data/ros.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
             if [ -e "$p" ]; then git add "$p"; fi
           done
           if git diff --cached --quiet; then
@@ -275,9 +284,9 @@ jobs:
           exit 1
 
       - name: Report a failed projections step
-        if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.proj.outcome == 'failure' || steps.ros.outcome == 'failure' || steps.lines.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
         run: |
-          echo "::error::A projections step failed this run (proj ${{ steps.proj.outcome }}, lines ${{ steps.lines.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); everything else was saved. The Weekly Report waits for the Year 2 odds."
+          echo "::error::A projections step failed this run (proj ${{ steps.proj.outcome }}, rest of season ${{ steps.ros.outcome }}, lines ${{ steps.lines.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); everything else was saved. The Weekly Report waits for the Year 2 odds."
           exit 1
 
       - name: Report a failed rookie tabs build

@@ -6,6 +6,25 @@
    markup and code paths are still in the pages, unused, until the January cleanup removes them. */
 (function () {
   var FONT = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap';
+  /* (Dec 23) Storage switched off (cookies blocked, some in-app browsers) or full: the hub stopped before any league
+     loaded, or a choice it reads back from storage did nothing. The choices are then kept in memory, for this visit and
+     for the pages shown inside this one. */
+  try { localStorage.setItem('dtc_try', '1'); localStorage.removeItem('dtc_try'); } catch (e) {
+    var kept = null;
+    try { kept = window.parent !== window && window.parent.dtcKept; } catch (x) { /* inside another site */ }
+    if (!kept) {
+      kept = {};
+      try { Object.keys(localStorage).forEach(function (k) { kept[k] = localStorage.getItem(k); }); } catch (x) { /* off */ }
+    }
+    window.dtcKept = kept;
+    try {
+      Object.defineProperty(window, 'localStorage', { configurable: true, value: {
+        getItem: function (k) { return Object.prototype.hasOwnProperty.call(kept, k) ? kept[k] : null; },
+        setItem: function (k, v) { kept[k] = String(v); },
+        removeItem: function (k) { delete kept[k]; }
+      } });
+    } catch (x) { /* the pages' own guards */ }
+  }
   try { if (localStorage.getItem('dtc_look') === 'classic') localStorage.setItem('dtc_look', 'new'); } catch (e) {}
   function isNew() { return true; }
   function font() {
@@ -17,6 +36,24 @@
   apply();
   window.addEventListener('storage', function (e) { if (e.key === 'dtc_look') apply(); });
   window.dtcLook = { isNew: isNew, set: function () { apply(); } };
+
+  /* (Dec 23) Here because every page loads this file before it asks for anything. One request lost on a weak signal left
+     its part of the page empty, or saying there was nothing to show ("No completed trades found"). A read gets two more
+     tries, after 0.7 and then 2 seconds, when the connection drops, the server is busy (429, 5xx), or nothing has come
+     back in 20 seconds (a phone leaving its Wi-Fi: "Loading" stayed up until the browser gave up). A 404 is an answer. */
+  var ask = window.fetch;
+  if (ask) window.fetch = function (u, o) {
+    var read = !(o && o.method && !/^(get|head)$/i.test(o.method)), left = read ? 2 : 0;
+    function later() { return new Promise(function (z) { setTimeout(z, left-- === 2 ? 700 : 2000); }).then(go); }
+    function go() {
+      var c = read && !(o && o.signal) && window.AbortController ? new AbortController() : null;
+      var t = c && setTimeout(function () { c.abort(); }, 20000);
+      return ask.call(window, u, c ? Object.assign({}, o, { signal: c.signal }) : o).then(
+        function (r) { clearTimeout(t); return left && (r.status === 429 || r.status >= 500) ? later() : r; },
+        function (e) { clearTimeout(t); if (left) return later(); throw e; });
+    }
+    return go();
+  };
 
   /* (Dec 12) Glass: an opt-in style on top of the look above. On (localStorage dtc_glass = '1') = html.glass plus
      glass.css linked; off = neither, so the page is exactly the plain look. Every page loads this file, and the

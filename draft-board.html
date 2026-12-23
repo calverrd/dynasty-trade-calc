@@ -547,11 +547,12 @@
     // ---------- Phase 2: player pool, Best Available, ghost picks ----------
     // (Dec 4) prospect-model tiers (data/predraft-*.json) replace the legacy profile tiers; the top three drive run alerts
     const TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
-    const MODEL_DB = {};   // pos|keyName -> { tier, odds, head, yr, bd } (newest class wins)
+    const MODEL_DB = {}, MODEL_IN = new Set();   // pos|keyName -> { tier, odds, head, yr, bd } (newest class wins); the positions whose file is in
     ['WR', 'RB', 'TE', 'QB'].forEach(pos => fetch(`./data/predraft-${pos.toLowerCase()}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (!d || !d.rows) return;
       const F = d.fields, ix = k => F.indexOf(k), oc = pos === 'WR' ? 'p14' : 'ph', head = pos === 'WR' ? 14 : d.head;
       d.rows.forEach(a => { const k = `${pos}|${keyName(a[ix('n')])}`, yr = a[ix('yr')]; if (!MODEL_DB[k] || MODEL_DB[k].yr < yr) MODEL_DB[k] = { tier: a[ix('tier')], odds: a[ix(oc)], head, yr, bd: a[ix('bd')] }; });
+      MODEL_IN.add(pos);
       try { render(); } catch (e) { /* not ready */ }
     }).catch(() => {}));
     // (Dec 9) projected best two seasons, Years 1-3 PPR PPG (data/predraft-b2s.json; graded on the Prospects tab)
@@ -950,7 +951,7 @@
       const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} ${runLbl(a.pos)}-or-better left now, ~${a.left.length} by ${next.label}` : `${runLbl(a.pos)}-or-better all gone`}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
       box.innerHTML = `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">${head}${then ? `<span class="text-slate-500 text-xs">then ${then}</span>` : ''}</div>
         ${alerts.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5"><span class="text-[11px] font-bold text-slate-500">Tier runout:</span>${alerts.map(chip).join('')}</div>
-          <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor; TEs and QBs have no Contributor tier, so Blue Chip / Cornerstone), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">No position is projected to run out of Contributor-or-better players (TE / QB: Cornerstone-or-better) before ${next.label}.</p>`}`;
+          <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor; TEs and QBs have no Contributor tier, so Blue Chip / Cornerstone), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">${MODEL_IN.size < 4 ? 'Tier runout needs all four prospect model files, and they haven\'t all loaded.' : `No position is projected to run out of Contributor-or-better players (TE / QB: Cornerstone-or-better) before ${next.label}.`}</p>`}`;
       box.classList.remove('hidden');
     }
     const pickName = p => [p.metadata?.first_name, p.metadata?.last_name].filter(Boolean).join(' ') || `Player ${p.player_id}`;

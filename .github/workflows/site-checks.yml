@@ -23,7 +23,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
 
@@ -64,6 +64,12 @@ jobs:
       - name: Trade calc / Value chart (493310f's archetype lineup and source grading)
         if: always()
         run: node tests/site/check_arch_cal.mjs .
+
+      # the player card as one piece (Dec 22, owner): whose stats it shows, against every tab it shares a number with, its words
+      # at game time, in January, in May, in the next Week 1 and after the draft, late files, Back on a phone; about 2 minutes
+      - name: Player card
+        if: always()
+        run: node tests/site/check_card.mjs .   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
 
       # the Prospects page (Gemini's audit, Dec 14): the page's odds and best-two formulas against every row the model files
       # scored (TE on both file formats), the caps, the model-shape guard, filters, sorts, Show more, the pick editor and
@@ -199,6 +205,12 @@ jobs:
         if: always()
         run: node tests/site/check_scout_audit.mjs .
 
+      # (Dec 22, owner) the Cheat Sheet on Waivers: every number worked out again from data/ros.json, the schedule and the league's scoring, the yours / available marks
+      # against the rosters, injury tags before and after Wednesday evening, byes, a week under way, missing files, phones
+      - name: Cheat Sheet
+        if: always()
+        run: node tests/site/check_cheat.mjs .
+
       - name: Schedule Edge roster column
         if: always()
         run: node tests/site/check_se_roster.mjs .
@@ -255,3 +267,60 @@ jobs:
         env:
           SHARD: ${{ matrix.half }}
         run: node tests/site/check_moments.mjs .
+
+      # (Dec 22) Matchups and Title odds: IR and taxi slots, the day or two before Sleeper settles a playoff round, last week's injury tags. Here, not in the job above:
+      # that one is at 13 to 15 of its 20 minutes, this half at 11 of 25
+      - name: Matchups
+        if: ${{ !cancelled() && matrix.half == '2/2' }}
+        run: node tests/site/check_matchups.mjs .
+
+  # (Dec 22-23) what happens in between: a league loading, failing, or picked while another loads; then the same place reached by another road (another league was up before, a file
+  # landed late, an answer was lost, a slider went out and back). Its own job: `check` already takes 18 of its 25 minutes.
+  between:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Playwright
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+
+      - name: Loading and switching leagues
+        run: node tests/site/check_sync.mjs .   # Tailwind from its CDN: the phone check measures the layout
+
+      - name: The same place by another road
+        if: always()
+        env:
+          JOBS: 3
+        run: node tests/site/check_paths.mjs .
+
+  # (Dec 23) the same, in Safari's engine: a phone's browser is most often Safari, and every other check runs in Chrome. New here, so a failure shows on the job without
+  # failing the run; take continue-on-error off once it has passed a few times
+  safari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Playwright with WebKit
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps webkit
+
+      - name: Two roads, a page left open, a phone
+        env:
+          BROWSER: webkit
+          ONLY: R,L,P
+          JOBS: 2
+        run: node tests/site/check_paths.mjs .

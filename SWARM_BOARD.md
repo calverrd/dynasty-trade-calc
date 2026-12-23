@@ -377,7 +377,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - `kdst_log.py:171–174`: Dedupe snapshots by `run` (fixes live duplicate in `2026-w13-kdst.json`).
   - Atomic `.tmp` + `os.replace` writes in `build_proj.py` (`L373, L424`), `build_lines.py` (`L31`), `scorecard.py` (`L317`), and `kdst_log.py` (`L173, L241`).
 - **Weekly Report (`report.html:245`):** Add `Doubtful` to `HURT` (`/^(IR|PUP|NFI|Sus|Out|Doubtful)/i`) to match `write_column.py:41` (`OUTISH`).
-- **Player Cards `#pmn` (`index.html:3899–4357, 12250–12254`):**
+- **Player Cards `#pmn` (`index.html:3899–4357, 12250–12254`):** *(all done: the `pmnPriorTable` labels and the Overview line earlier, the rest Dec 22 in the card audit, log at the end)*
   - `pmnSignalList()` (`L4187–4196`): Sync with Scout's `riserTag()` (`HOLD` / `WATCH` / `WAIT A GAME` / `MOSTLY PRICED` with `VG.up_priced_beat%` and column note).
   - `pmnRangeBlock()` / `frRanges()` (`L4320–4355`): Pass `p`, check `longOut(p.id, null)` (`null` ownerKey so stale manager IR slots on healthy players don't suppress the bar).
   - `pmnPriorTable()` (`L4238, 4277`): `QB` → `any of Years 1–3`; `WR/RB/TE` → `any season`.
@@ -937,4 +937,68 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   model check is read as Years 1–3 (5,784). Fitted parts, typical gap: Proj 0.12 PPG, our own number 0.299 on 40 starters, Schedule Edge 0.10, win chances 0.25 points, Year 2–3 odds 0.3 points.
 - Missed: the lineup check's best total (72 of 82), League F's D/ST (0 of 32), the top 150 players' ranges (0.30 / 0.43 / 0.57).
 - Found on the site's side, nothing fixed (README, "What's off"): leftover Out tags; taxi and IR players in the lineup check; "Knocked out" and Title odds before Sleeper fills its bracket; 2,184 training games lost to old team codes; fourth-down stops not scored.
-- Needs: the owner's decision on each, then Gemini's pass on the code and on any fix.
+- Owner, Dec 22: yes to four of the five; live Dec 23 (entries below). The training games wait for January: J30. Found Dec 23 while filing it (impact_ros.py): the Cheat Sheet's model loses 448 rows the same way, and its
+  chance to play moves by itself, 7.4 points at most between two builds of the same week (J31).
+- Needs: Gemini's pass on the code (second_build_review_dec22.zip).
+
+### Log — The player card audited as one piece (Dec 22, branch `card-audit` off main 32553f2)
+- Owner: "Audit the player card on my dynasty site as one piece, and fix the bugs you find." What was wrong and what's left: NOTES, the Player card audit note under "Audit status"; January items J26, J27, J28.
+- Bug fixes only. No model, projection, odds or ranking changed: on the 554 cards of the made-up league, every tab read before and after, no number turned into another one
+  (what left: finish odds on 6 IR cards, "0.0" for a comp with no season, old seasons that weren't his).
+- Changed: index.html (the card: `statsGidOf`, `statsNameSpan`, `statsCanBe`, `valuedElsewhere`, `pmnDrafted`, `pmnWhyBoth`, `pmnResultPanel`, `pmnSeasonLbl`, `pmnLate`; shared: `riserCall`, `rptCurrent`, `y2HitTxt`,
+  `y2ResTxt`, `y2Badge`, `playerByRef`, `schedEdgeNext4`, `loadTradesFrame`), bucket-explorer.html (`wrmStatComps`), NUMBERS.md (N192, N193), NOTES.md, this board.
+- Tests: new tests/site/check_card.mjs, 108 checks (one added after Gemini's pass: no two men share a name, position and class): all pass, 65 of them fail on 32553f2. check_moments.mjs opens one card of each kind (was none): 4,832 passed, 0 failed (32553f2: 4,802 and 30). moments.mjs drops a finished season's `final` at a moment
+  inside it, so these don't go red in January. check_jan_staged.mjs and check_site.mjs follow two wording changes. The other checks: same results as before.
+- Workflow: site-checks.yml runs check_card.mjs (about 2 minutes; the job took 13 of its 20 before).
+- Gemini, Dec 22: no blockers, signed off (the card, and the shared parts of the Value chart, Stats, Scout & Waivers, Profile Buckets and Trade Log named in NOTES "Audit status"). Its points were tested; what came of them is in the NOTES note, and J27 and J28.
+
+### Log — Four fixes from a second build of the numbers (Dec 22, branch `fixes-second-build` off main 32553f2, main 1dc2b36 merged in; pushed Dec 23, the owner typed it)
+- Owner: yes to building fixes 1 to 4 for Gemini to check. Fix 5 of that report (2,184 training games lost to old team codes) waits for January. Details: NOTES, "Four fixes from a second build".
+- 1, old injury tags: index.html (`injLeft`, `injOf`, `projOf`, `projKRows`, the chips, the comparison, the lineup check's labels), scripts/proj/build_proj.py (projlog `back`), N197. check_mix.mjs 43 (was 31), test_mix.py 20 (was 19).
+- 2, IR and taxi: index.html (`offSids`, `muLineupCheck`). New tests/site/check_matchups.mjs (its run is in site-checks.yml's second moments half).
+- 3, playoff rounds Sleeper hasn't settled: index.html (`brFill`, `muBracketNow`, `muIdleOf`, `poRankOf`, `playoffNow`, `renderMatchups`, the snapshot tile). moments.mjs: `blank`, `consol`, and the made-up Toilet Bowl
+  now sends the lower score on, as Sleeper does.
+- 4, fourth-down stops: index.html (`defSc`, `defPoints`), scripts/build_stats.py (`stop4`), scripts/backfill_def.py (`--redo`), data/stats/2026.json. check_kdst.mjs 50 (was 47), test_kdst.py 10 (was 9).
+- Before and after, the owner's leagues on Tuesday evening: 13 of the 23 real games in the four leagues whose bracket gives the pairs moved 5+ points of win chance (the most 46); the best lineup is right in 82 of 82 lineup checks (was 72); Title odds for his three playoff
+  teams 6 / 17 / 16% → 7 / 13 / 28%.
+- Tests on the finished branch: every script in tests/site as on main, check_moments 4,107 of 4,107, check_matchups 126 of 126 (105 fail on main's page). check_prospects_beta fails the same 2 of 484 here on main and on the
+  branch; GitHub's own run of main passed. 24 deliberate breaks of the new code, all caught.
+- Old page against new on three of the owner's leagues, 63 tab readings: 48 the same to the letter, the other 15 are the League tab and Projections.
+- Gemini, Dec 22: no blockers; fix 1 "can't tell" until January. Its points, tested, and what came of them (NOTES, the same section): index.html (`playoffNow`'s `est` and the champion's note; `muFetchWeek` asks for the rosters on a
+  refresh, `muOffOf`, `muLineupCheck`; the card's `pmnPj` and `pmnRangeBlock`), NUMBERS N197 (was N192; main has N192 to N196 now) and N189. check_matchups.mjs 129 (was 126), check_card.mjs 112 (was 108); 6 more deliberate breaks, all caught.
+  January's test of the tag rule is filed as J29.
+- Main's Cheat Sheet (live the same evening) takes its tag from `projOf`: merged as it stood it doubled 28 players' numbers, and no check noticed. It reads Sleeper's own tag now (`csData`), the same numbers
+  as on main for all 3,111 players (the league that pays for fourth-down stops: its 32 D/STs rise with fix 4, as on Projections); check_cheat.mjs 119 (was 115), 2 more deliberate breaks, both caught.
+- With main 8c08231 merged in (87ce9f6), every script in tests/site and tests/proj passes: check_moments 5,024 of 5,024. check_prospects_beta's 2 failures above were the test machine's old offline copy of the styles.
+- Gemini confirmed the changes after its pass on Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines). What those pages still wait for is other branches' work: the audit table in NOTES.
+- The old-tag number stays full until January's test (NOTES, "Full or half"). Two gaps in the lineup check's wording found Dec 23: built the same day, next entry.
+- Dec 23, on the morning's data: check_scout_audit.mjs SC-B3 failed here and on main as it was (Jalen Hurts, on the test's made-up team, went on IR at 0 value and took the tested starter's QB slot). The test
+  leaves the depth-chart file's real tags out now; 2 deliberate breaks of the rule it checks are still caught. Every other script passes (the season moments run on GitHub with the push).
+- A stats refresh that started before the push writes data/stats/2026.json without the new column. Take its file and run `python3 scripts/backfill_def.py <fresh nflverse files> data/stats --redo 2026` on it (check_kdst.mjs reads the column).
+
+### Log — The lineup check: "If he plays", who it counts on, empty slots (Dec 23, branch `lineup-check-dec23` off main e318bdb; pushed the same day, the owner typed it)
+- Owner: yes to both fixes. Details: NOTES, "The lineup check, a player who might not play and a slot with nobody in it" (in "Four fixes from a second build").
+- index.html: `muLineupCheck` (words only; no projection, total, order or win chance changes), the Matchups rule, one What changed line. tests/site/check_matchups.mjs 161 (was 129), and it now waits until nothing
+  is still loading: under load it could read the card before the projections were in. NOTES (audit rows: League tab, How it works), tests/site/README.md.
+- Old page against new, the owner's six leagues that morning: 82 lineup checks, 22 the same, 60 that differ only by the new words. 14 deliberate breaks of the new code, all caught.
+- Every script in tests/site passes, check_moments 5,024 of 5,024. Main 484d497 is merged in.
+- Gemini, Dec 23, after the push: B1 to B5 confirmed, no blockers. One gap: "plays first" compared days, not kickoffs. Built the same day, last entry here.
+
+### Log — Kickers and D/ST, a third look (Dec 23, branch `kdst-v3` off main 484d497, replayed on main 3807e8b for the push; shadow, nothing live)
+- Owner: "try to make it better. Look at our notes to see what has been done and if there were flaws or we missed anything."
+- Files: scripts/backtests/kdst_v3/ (PLAN.md, diag_era.py, lab.py, screen2018.py, after_h.py, out/), NOTES (the new section after the Dec 22 rebuild), NUMBERS (R67, N144, P11-P13 notes; new R68-R71).
+- Commits: plan and code before any score (dfe28dc); results of A-G with amendment 1 and test H's code before its score (ce6837e); H's result (c23b5e8); then the notes.
+- kdst_v2's filed runs reproduce. Tests A-F: none passes. Test H (retractable roofs, chosen after looking): does not pass as filed; K2 runs +0.45 a game low there. The owner's call (R68).
+- Amendment 2, test I (the owner's follow-up: kicking by part of the field, as Subvertadown's pages describe): curve.py, out/i_build.txt, out/i.txt; plan and code committed before the score (a38793b). Neither form passes.
+- No file a page reads changed: index.html, scripts/proj and data are untouched; tests/proj/test_kdst.py 10 of 10.
+- Owner, Dec 23, on the roof: "Only if it makes it better." Not shown by the rule K2 passed (+0.11 pairs [-0.04, +0.26], 14 of 22 seasons), so no change; R68 holds it.
+- Gemini, Dec 23: sound, no blocker, hold every candidate. Its four points checked (PLAN.md, last section); notes only changed after its read (PLAN, NOTES, NUMBERS R67).
+- Pushed to GitHub as the branch `kdst-v3` on Dec 23 (the owner typed it), then to main the same morning (he typed it again, asked whether the branch should go to main as well). Lab files and notes only; no file a page reads changed.
+
+### Log — The lineup check's "plays first" by schedule and kickoff (Dec 23, branch `kickoff-dec23` off main c0d7602; pushed the same day, the owner typed it)
+- Owner: yes, now rather than January. Details: NOTES, "Which game comes first" (in "Four fixes from a second build").
+- index.html: `muLineupCheck` (`soon`; `dayOf` from the schedule), `muKoOf` (new; `muLeft` reads kickoffs through it, unchanged), `MU_INACT`; the Matchups rule and one What changed line. NUMBERS N200.
+  check_matchups.mjs 192 (was 161), 9 deliberate breaks, all caught. The owner's six leagues, old page against new: 82 lineup checks, 78 the same, 4 with the new note.
+- Also on this branch: the audit table with Gemini's answer of Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines confirmed).
+- Gemini, Dec 23, before the push: all three changes and the 90-minute line confirmed, no blockers (League tab, How it works). What those pages still wait for is other branches' work: the audit table in NOTES.
+- Tests: every script that reads the League tab or its code passes on 8ade32a, check_moments 5,024 of 5,024; the rest run on GitHub with the push.

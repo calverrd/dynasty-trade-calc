@@ -1545,7 +1545,7 @@
     // =========================================================================
     // Positions share one chart and modal; WRM.data / rows / byKey always point at the position on screen (WRM.pos).
     // Row idx is unique across positions (WR 0+, RB 10000+, TE 20000+) so Compare can take any of them.
-    const WRM = { pos: 'WR', store: {}, ylo: null, yhi: null, q: '', compact: (typeof window !== 'undefined' && window.innerWidth < 640), repOpen: false };   // repOpen: the repeater columns, collapsed sideways by default
+    const WRM = { pos: 'WR', store: {}, ylo: null, yhi: null, q: '', compact: null, repOpen: false };   // repOpen: the repeater columns, collapsed sideways by default
     const wrmS = (p = WRM.pos) => WRM.store[p] || (WRM.store[p] = { data: null, rows: [], byKey: new Map(), loading: null, failed: false });
     Object.defineProperties(WRM, { data: { get: () => wrmS().data }, rows: { get: () => wrmS().rows }, byKey: { get: () => wrmS().byKey }, failed: { get: () => wrmS().failed } });
     const WRM_TIERS = ['Blue Chip', 'Cornerstone', 'Contributor', 'Upside', 'Longshot'];
@@ -1703,8 +1703,8 @@
           <span id="wrmCount" class="text-[11px] text-slate-500"></span>
         </div>`;
       ctl.dataset.pos = WRM.pos;
-      const cb = document.getElementById('wrmCompact'); if (cb) cb.checked = WRM.compact;
-      const c = WRM.compact, G = 'g', A = 'a';
+      const c = WRM.compact ?? window.innerWidth < 640, G = 'g', A = 'a';   // phones start compact; read at each draw (at load the frame can still be narrow, and a computer got the phone's table)
+      const cb = document.getElementById('wrmCompact'); if (cb) cb.checked = c;
       // Hit rate at each mark, QB's Years 1-3 pair, best two seasons (patch 110: the Repeat column is gone site-wide)
       // (Dec 10, Devon) phones (Compact): three numbers per tier, a season at the starter / hit / elite line or more, in place of
       // the hit column. Elite = the popup's line: WR 16, RB 18, TE 17, QB 24
@@ -1787,6 +1787,7 @@
       ctl.addEventListener('click', e => { if (e.target.id === 'wrmYreset') { WRM.ylo = WRM.yhi = null; renderWRM(); } });
       document.querySelectorAll('[data-wrm-pos-btn]').forEach(b => b.addEventListener('click', () => wrmSetPos(b.dataset.wrmPosBtn)));
       document.getElementById('wrmCompact')?.addEventListener('change', e => { WRM.compact = e.target.checked; renderWRM(); });
+      { let w = window.innerWidth; window.addEventListener('resize', () => { const was = w < 640; w = window.innerWidth; if ((w < 640) !== was && WRM.compact == null) renderWRM(); }); }
       renderWRM();
       wrmLoad('WR').then(() => { renderWRM(); wrmAddCompare(); if (CMP.ids.some(Boolean)) renderCompare(); });
       Promise.all([wrmLoad('RB'), wrmLoad('TE'), wrmLoad('QB')]).then(() => wrmAddCompare());   // so RB / TE / QB model rows can be sent to Compare
@@ -2283,8 +2284,10 @@
     function wrmVec(r) { return WRM_CF.WR.v(r); }
     function wrmStatComps(r, k = 3) {
       const pos = r.pos || 'WR', CF = WRM_CF[pos], S = wrmS(pos);
-      const pool = S.rows.filter(x => x.b2s != null && x.idx !== r.idx && (pos === 'WR' ? x.rk : (x.ep || x.pk)));
-      if (!S._sd) { S._sd = {}; CF.w.forEach(([f]) => { const v = pool.map(x => CF.v(x)[f]).filter(v => v != null); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); S._sd[f] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1; }); }
+      // (Dec 22, card audit) each input's spread is taken over every past player, as the hub's player card does. It left out whoever was opened first, and is
+      // worked out once, so the same player's third comp could change with the order players were opened in (Brock Bowers: Engram or Hurst)
+      const all = S.rows.filter(x => x.b2s != null && (pos === 'WR' ? x.rk : (x.ep || x.pk))), pool = all.filter(x => x.idx !== r.idx);
+      if (!S._sd) { S._sd = {}; CF.w.forEach(([f]) => { const v = all.map(x => CF.v(x)[f]).filter(v => v != null); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); S._sd[f] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1; }); }
       const a = CF.v(r);
       return pool.map(x => { const b = CF.v(x); let d = 0, w = 0; CF.w.forEach(([f, wt]) => { if (a[f] != null && b[f] != null) { d += wt * ((a[f] - b[f]) / S._sd[f]) ** 2; w += wt; } }); return { x, d: w >= 2 ? Math.sqrt(d / w) : 99 }; })
         .sort((p, q) => p.d - q.d).slice(0, k).map(p => p.x);

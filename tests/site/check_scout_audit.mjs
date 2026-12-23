@@ -120,11 +120,12 @@ for (const width of [1280, 390]) {
     q.rdv = r0; q.team = t0; u0 ? U.set(sidOf(q), u0) : U.delete(sidOf(q)); DEPTH = D0; return { a, b }; })()`);
   ok(`${width}: SC-B2 a free agent ruled out isn't "Starts for you"`, b2.skip || (/^Starts for you/.test(b2.a) && b2.b === 'Starts once healthy'), JSON.stringify(b2));
   // SC-B3: a starter hurt this week whose rest-of-season value went to 0 still shows in the strip; one gone since long ago doesn't
-  const b3 = await ev(page, `(() => { const D0 = DEPTH, U = usageMap(), tab = st.tab; if (!U || !HAS_RDV()) return { skip: 1 }; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} };
+  // (Dec 23) the depth-chart file's real tags are left out: Jalen Hurts, on this made-up team, went on IR at 0 value and took the QB slot of the starter being tested
+  const b3 = await ev(page, `(() => { const D0 = DEPTH, C0 = DC.data, U = usageMap(), tab = st.tab; if (!U || !HAS_RDV()) return { skip: 1 }; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} }; if (C0) DC.data = { ...C0, teams: {} };
     const s = solveLineup(ppActive(), ppVal).filled.map(f => f.id).find(i => P[i] && P[i].rdv > 0 && sidOf(P[i])), p = P[s], r0 = p.rdv, u0 = U.get(sidOf(p)); st.tab = 'scout';
     const set = lastW => U.set(sidOf(p), { pos: p.pos, last: { g: 3, xg: 3, xfpg: 60, hasX: true }, prior: null, lastW, maxW: 15 });
     set(15); renderInjuryAlert(); const n0 = SC_NL.inj; p.rdv = 0; DEPTH.inj[sidOf(p)] = ['Out', '', '']; renderInjuryAlert(); const n1 = SC_NL.inj; set(5); renderInjuryAlert(); const n2 = SC_NL.inj;
-    p.rdv = r0; u0 ? U.set(sidOf(p), u0) : U.delete(sidOf(p)); DEPTH = D0; st.tab = tab; return { n0, n1, n2 }; })()`);
+    p.rdv = r0; u0 ? U.set(sidOf(p), u0) : U.delete(sidOf(p)); DEPTH = D0; DC.data = C0; st.tab = tab; return { n0, n1, n2 }; })()`);
   ok(`${width}: SC-B3 a starter just ruled out counts, even at 0 rest-of-season value; one out since Week 5 doesn't`, b3.skip || (b3.n1 === b3.n0 + 1 && b3.n2 === b3.n0), JSON.stringify(b3));
   // SC-B4: the waiver rows: status chip, the note, no role chip on IR
   const b4 = await ev(page, `(() => { const D0 = DEPTH, tab = st.tab; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} }; switchTab('scout'); st.waiverPos = 'WR'; renderScout();
