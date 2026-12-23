@@ -929,3 +929,18 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Needs a confirmation pass on these fixes.
 - After the push: GitHub's first run of the updated tests/site/check_kdst.mjs failed on a missing library (it runs scripts/proj/kdst_log.py, which needs pandas; the job never installed it). site-checks.yml installs it now; reproduced and checked in a clean
   environment (without: the same error; with: 47 of 47). The other 38 steps passed, and nothing on the site was involved.
+
+### Log — Four fixes from a second build of the numbers (Dec 22, branch `fixes-second-build` off main 32553f2; not pushed)
+- Owner: yes to building fixes 1 to 4 for Gemini to check. Fix 5 of that report (2,184 training games lost to old team codes) waits for January. Details: NOTES, "Four fixes from a second build".
+- 1, old injury tags: index.html (`injLeft`, `injOf`, `projOf`, `projKRows`, the chips, the comparison, the lineup check's labels), scripts/proj/build_proj.py (projlog `back`), N192. check_mix.mjs 43 (was 31), test_mix.py 20 (was 19).
+- 2, IR and taxi: index.html (`offSids`, `muLineupCheck`). New tests/site/check_matchups.mjs (its run is in site-checks.yml's second moments half).
+- 3, playoff rounds Sleeper hasn't settled: index.html (`brFill`, `muBracketNow`, `muIdleOf`, `poRankOf`, `playoffNow`, `renderMatchups`, the snapshot tile). moments.mjs: `blank`, `consol`, and the made-up Toilet Bowl
+  now sends the lower score on, as Sleeper does.
+- 4, fourth-down stops: index.html (`defSc`, `defPoints`), scripts/build_stats.py (`stop4`), scripts/backfill_def.py (`--redo`), data/stats/2026.json. check_kdst.mjs 50 (was 47), test_kdst.py 10 (was 9).
+- Before and after, the owner's leagues on Tuesday evening: 13 of the 23 real games in the four leagues whose bracket gives the pairs moved 5+ points of win chance (the most 46); the best lineup is right in 82 of 82 lineup checks (was 72); Title odds for his three playoff
+  teams 6 / 17 / 16% → 7 / 13 / 28%.
+- Tests on the finished branch: every script in tests/site as on main, check_moments 4,107 of 4,107, check_matchups 126 of 126 (105 fail on main's page). check_prospects_beta fails the same 2 of 484 here on main and on the
+  branch; GitHub's own run of main passed. 24 deliberate breaks of the new code, all caught.
+- Old page against new on three of the owner's leagues, 63 tab readings: 48 the same to the letter, the other 15 are the League tab and Projections.
+- Needs Gemini's confirmation: League tab, Stats, How it works, Player card.
+- At the push: main's refreshes rewrite data/stats/2026.json without the new column. Take main's file and run `python3 scripts/backfill_def.py <fresh nflverse files> data/stats --redo 2026` on it (check_kdst.mjs reads the column).
