@@ -133,7 +133,7 @@ async function league(name, M, S) {
 }
 const ALL = { ...MOMENTS, ...Object.fromEntries(Object.entries(FAILS).filter(([k]) => k !== 'no-stats' && k !== 'sleeper-down').map(([k, F]) => [k, { ...MOMENTS[F.at], ...(F.M || {}) }])) };
 const wk0 = iso => new Date(Date.parse(iso) - 5 * 36e5).toISOString().slice(0, 10);   // the date in Eastern time
-const TABS = [['calc'], ['chart'], ['trades'], ['league', 'rankings'], ['league', 'season'], ['league', 'draft'], ['league', 'history'], ['rbs'], ['rbs', 'beta'], ['pros'], ['pros', 'beta'], ['draft'], ['buckets'], ['scout', 'signals'], ['scout', 'depth'], ['scout', 'waivers'], ['scout', 'movers'],
+const TABS = [['calc'], ['chart'], ['trades'], ['league', 'rankings'], ['league', 'season'], ['league', 'draft'], ['league', 'history'], ['rbs'], ['rbs', 'beta'], ['pros'], ['pros', 'beta'], ['draft'], ['buckets'], ['scout', 'signals'], ['scout', 'depth'], ['scout', 'waivers'], ['scout', 'cheat'], ['scout', 'movers'],
   ['stats', 'players'], ['stats', 'proj'], ['stats', 'stream'], ['stats', 'usage'], ['report'], ['about']];
 async function read(name, S, width) {
   const { page, ev, errs } = S;
@@ -146,7 +146,8 @@ async function read(name, S, width) {
       // the two beta views (Dec 22): Rookies has a switch on the hub, Prospects a tab inside its own page
       if (t === 'rbs') await page.evaluate(b => { const x = document.querySelector(`[data-rookview="${b}"]`); if (x) x.click(); }, sub || 'y2');
       if (t === 'pros') { await sleep(900); for (const fr of page.frames()) if (fr.url().includes('prospects.html')) await fr.evaluate(b => { const x = document.querySelector(`#prNlTabs [data-prsub="${b}"]`); if (x) x.click(); }, sub || 'board').catch(() => {}); }
-      if (t === 'scout') await page.evaluate(s => { const b = document.querySelector(`[data-scsub="${s}"]`); if (b) b.click(); }, sub);
+      // (Dec 22) Waivers has two views, its free agents and the Cheat sheet
+      if (t === 'scout') await page.evaluate(s => { const b = document.querySelector(`#scTabs [data-scsub="${s === 'cheat' ? 'waivers' : s}"]`) || document.querySelector(`button[data-scsub="${s}"]`); if (b) b.click(); if (s === 'cheat' || s === 'waivers') document.querySelector(`[data-wview="${s === 'cheat' ? 'cheat' : 'list'}"]`)?.click(); }, sub);
       if (t === 'stats') await ev(`(STV.sub = ${JSON.stringify(sub)}, renderStats())`);
     } catch (e) { ok(`${at}: opens`, false, e.message); continue; }
     await sleep(t === 'stats' || FRAME[t] ? 1300 : 700); let x = await text(page, t);
@@ -156,6 +157,8 @@ async function read(name, S, width) {
     // after the season, and in its first weeks (each of these was wrong before Dec 21)
     const T0 = ALL[name], end = T0 && !T0.fresh && (T0.type !== 'regular' || T0.week > (T0.pws || 15) + 2);
     if (end && t === 'scout' && sub === 'signals') ok(`${at}: no weekly fill-ins after the league's last week`, /Season over/i.test(x) && !/Injury fill-ins/.test(x), x.slice(0, 200));
+    if (t === 'scout' && sub === 'cheat') { const live = T0 && T0.type === 'regular' && !end, n = await page.evaluate(() => document.querySelectorAll('#scoutCheat [data-csrow]').length);
+      if (end) ok(`${at}: the cheat sheet says the season is over`, /Season over/.test(x) && !n, x.slice(0, 200)); else if (live && name in MOMENTS) ok(`${at}: the cheat sheet has a list for every position`, n > 200, n); }
     if ((name === 'wk17-mon-noon' || name === 'wk18-sun-morn') && t === 'scout' && sub === 'signals') ok(`${at}: Scout stays on the championship week until its last kickoff`, !/Season over/i.test(x) && new RegExp(`Week ${T0.week}\\b`).test(x.slice(0, 200)) && /Injury fill-ins/.test(x), x.slice(0, 200).replace(/\n/g, ' | '));
     if (T0 && T0.type !== 'regular' && t === 'stats' && sub === 'proj') ok(`${at}: old projections say so`, /last season's Week \d+ projections/.test(x), x.slice(0, 200));
     if (T0 && T0.type !== 'regular' && !T0.fresh && t === 'stats' && sub === 'stream') ok(`${at}: a finished schedule says so`, /regular season is over/.test(x), x.slice(0, 200));

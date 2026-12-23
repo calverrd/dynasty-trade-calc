@@ -949,7 +949,7 @@
       </nav>
       <details class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl px-4 py-3 text-xs sm:text-sm">
         <summary class="cursor-pointer font-bold">How to use this tab</summary>
-        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells:</strong> one card per signal that held up when we re-counted everything on past seasons (both halves of 2020–2025 shown; a count, not a refit on unseen seasons): role risers to buy, age sells, running-cold players to sell, running-hot players to hold, and the young players whose odds moved. Each card shows its record. Open "How each card was tested" for the numbers and what was retired.</li><li><strong>Value movers (Risers and Fallers):</strong> the biggest trade-value changes over 7 or 30 days for players worth 1,000+: rostered players, free agents too on "All". Not the Weekly Report's role-score movers.</li><li><strong>Injury fill-ins (top):</strong> which starters are out and who replaces them (your bench, the next man up on the depth chart, or the best free agents). For playoff matchups, see Stats → Schedule Edge.</li><li><strong>Depth Charts:</strong> every team's QB, RB, WR and TE depth chart, colored by who rosters each player, so open backups and handcuffs stand out. 🧲 marks a free-agent RB2 behind an injured or aging starter, worth a bench spot before the starter goes down.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
+        <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] leading-relaxed"><li><strong>Buys &amp; sells:</strong> one card per signal that held up when we re-counted everything on past seasons (both halves of 2020–2025 shown; a count, not a refit on unseen seasons): role risers to buy, age sells, running-cold players to sell, running-hot players to hold, and the young players whose odds moved. Each card shows its record. Open "How each card was tested" for the numbers and what was retired.</li><li><strong>Value movers (Risers and Fallers):</strong> the biggest trade-value changes over 7 or 30 days for players worth 1,000+: rostered players, free agents too on "All". Not the Weekly Report's role-score movers.</li><li><strong>Injury fill-ins (top):</strong> which starters are out and who replaces them (your bench, the next man up on the depth chart, or the best free agents). For playoff matchups, see Stats → Schedule Edge.</li><li><strong>Depth Charts:</strong> every team's QB, RB, WR and TE depth chart, colored by who rosters each player, so open backups and handcuffs stand out. 🧲 marks a free-agent RB2 behind an injured or aging starter, worth a bench spot before the starter goes down.</li><li><strong>Best Available:</strong> the most valuable unrostered players in your league, with Sleeper add trends. Check it before waivers run.</li><li><strong>Cheat sheet (on Waivers):</strong> every position ranked by projected points in your league's scoring, for the rest of the season or one week, with your players and the available ones marked.</li><li>Tap any name for his value history and odds; everything follows the value mix you set at the top.</li></ul>
       </details>
       <!-- Injury fill-in alert (synced leagues): starters who are Out / IR / PUP / suspended, their backup, best free agents -->
       <div id="scoutInjury" class="hidden"></div>
@@ -1009,6 +1009,15 @@
         </div>
         <div id="stashList"></div>
       </div>
+
+      <!-- (Dec 22, owner) Waivers' two views: the free agents, and the Cheat Sheet from the redraft site; csView(), renderCheat() below -->
+      <div id="wvBar">
+        <div role="group" aria-label="Waivers view" class="grid grid-cols-2 sm:inline-grid gap-1 p-1 rounded-xl bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039]">
+          <button type="button" data-wview="list" aria-pressed="true" class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg text-sm font-extrabold cursor-pointer bg-blue-600 text-white">Free agents</button>
+          <button type="button" data-wview="cheat" aria-pressed="false" class="min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg text-sm font-extrabold cursor-pointer">Cheat sheet</button>
+        </div>
+      </div>
+      <div id="scoutCheat" class="hidden scroll-mt-14 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3"></div>
 
       <!-- Best Available Free Agents / Waiver Scanner -->
       <div id="scoutWaivers" class="scroll-mt-14 bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
@@ -1129,7 +1138,7 @@
           <li><b>Values</b> blend KeepTradeCut and FantasyCalc (KTC share on the slider), refreshed every morning, and adjusted to your league's format once you sync it.</li>
           <li><b>Trade calculator</b> adds a stud premium so two good players don't automatically beat one great one; within 5% is fair. <b>League</b> shows every roster, playoff odds, pick odds and this week's matchups.</li>
           <li><b>Stats</b>: Players (every stat in your scoring), Schedule Edge (which matchups are easy, by position, from points allowed), Usage Chart (10 views in one menu; the default, xFP/G vs PPG, puts players scoring below their role under the diagonal).</li>
-          <li><b>Scout &amp; Waivers</b>: injury fill-ins at the top, then buy / sell signals checked on past seasons, movers, depth charts and the waiver scanner.</li>
+          <li><b>Scout &amp; Waivers</b>: injury fill-ins at the top, then buy / sell signals checked on past seasons, movers, depth charts, the waiver scanner and a cheat sheet of every position with who's available.</li>
           <li><b>Rookies, Profile Buckets, Prospects, Draft Board</b>: rookie usage models and the Prospect Models, for dynasty decisions. Profile Buckets opens with the Prospect Models, with a WR / RB / TE / QB toggle: every player drafted since 2011, tiered by his odds of a big season (WRs: draft capital, early declare, early breakout; RBs: draft capital and reception share; TEs: draft capital and weight, with receiving-yard share added for 17+, 1.5 TEP; QBs: draft capital and college rushing-yard share, typed Konami / Scramble / Pocket).</li>
           <li><b>Rule of thumb</b>: most numbers here were checked on past seasons before they shipped. The report card says which checks used seasons the model never saw and which are counts of the same past players, and the few untested rules say so where they appear. Where a choice was made (the Edge over raw points allowed, WOPR over a composite usage score), the reason is in the reference below.</li>
         </ul>
@@ -8503,7 +8512,7 @@
       if (!NLON()) { scNlOff(); return; }
       const v = document.getElementById('view-scout');
       if (!v) return;
-      [['scoutBuys', 'signals'], ['scoutWaivers', 'waivers'], ['scoutStash', 'depth'], ['scoutMovers', 'movers']].forEach(([id, sub]) => { const el = document.getElementById(id); if (el) el.dataset.scsec = sub; });
+      [['scoutBuys', 'signals'], ['wvBar', 'waivers'], ['scoutWaivers', 'waivers'], ['scoutCheat', 'waivers'], ['scoutStash', 'depth'], ['scoutMovers', 'movers']].forEach(([id, sub]) => { const el = document.getElementById(id); if (el) el.dataset.scsec = sub; });
       let strip = document.getElementById('scStrip');
       if (!strip) { strip = document.createElement('div'); strip.id = 'scStrip'; strip.className = 'hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] border-l-4 border-l-blue-600 dark:border-l-blue-500 rounded-xl p-3.5 space-y-2.5'; v.prepend(strip); }
       if (!document.getElementById('scTabs')) {
@@ -8524,15 +8533,219 @@
       if (mv) { SC_NL.mov = mv.dataset.scmov; scMovBar(); return; }
       const j = e.target.closest('[data-scjump]');
       if (j) { const d = document.querySelector('#scoutInjury details'); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } return; }
-      const b = e.target.closest('[data-scsub]');
+      const b = e.target.closest('button[data-scsub]');   // (Dec 22) the buttons only: #view-scout carries data-scsub too, so any click in the tab matched it
       if (!b) return;
       const sub = b.dataset.scsub;
       try { localStorage.setItem('dtc_scsub', sub); } catch (err) { /* storage off */ }
-      scApply(sub);
+      scApply(sub); csRedraw();
       if (b.dataset.sccuff) { DC.view = 'pos'; DC.pos = 'RB'; DC.f = 'cuff'; renderDepthCharts(); }
       if (b.closest('#scStrip')) document.getElementById('scTabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.addEventListener('toggle', e => { if (e.target && e.target.matches && e.target.matches('details[data-scinj]')) SC_NL.injOpen = e.target.open; }, true);
+
+    // ==== Scout & Waivers → Waivers → Cheat sheet (Dec 22 2026, owner: "On the redraft website, we have a cheat sheet section. Can we directly copy that
+    // into the dynasty website as well? It could be nested in the waivers section somewhere"; "it's easy to look and see who is available. And I like that it
+    // can be sorted between rest of season rankings and weekly rankings") ====
+    // Every position side by side, ranked by projected points in the synced league's scoring, for the rest of the season or one week; each player marked as
+    // yours (blue ✓), available (green +) or on another team (plain, whose on hover). The redraft site's page and rules (its engines/cheatsheet.js and
+    // vorp.js buildProjections) on this site's own numbers:
+    //   this week      Proj (projOf) and the K and D/ST rows of Stats → Projections, 0 once his game has started;
+    //   a later week   data/ros.json (that site's rest-of-season model without the expert ranks; ros_model.py): stats a game in the league's scoring × his chance of
+    //                  playing with today's injury tag in it (csAvail), 0 on a bye; K and D/ST = their own projection for that week's game (kProjector, dstProjector);
+    //   rest of season the sum of the weeks left, through the league's last playoff week.
+    // Nothing else on the site reads any of this. NUMBERS N192-N193.
+    const CS_POS = ['QB', 'RB', 'WR', 'TE', 'K', 'DST'];
+    const CS_DEPTH = { QB: 40, RB: 80, WR: 100, TE: 40, K: 32, DST: 32 }, CS_FREE = 10, CS_PHONE = [10, 5], CS_BACK = 1, CS_THRU = 17;
+    const CS = { on: false, mode: 'ros', hide: false, pos: 'ALL', week: null, vs: 'free' };
+    try { const s = JSON.parse(localStorage.getItem('dtc_cheat') || '{}') || {}; CS.on = s.on === true; CS.mode = s.mode === 'week' ? 'week' : 'ros'; CS.hide = s.hide === true; } catch (e) { /* storage off */ }
+    const ROSP = { doc: null, loading: false, err: false };   // the rest-of-season file; asked for once, when the cheat sheet opens
+    function rosLoad() {
+      if (ROSP.doc || ROSP.loading || ROSP.err) return;
+      ROSP.loading = true;
+      fetch('./data/ros.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
+        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.inj) ROSP.doc = j; else ROSP.err = true; csRedraw(); });
+    }
+    const csOpen = () => CS.on && st.tab === 'scout' && (document.getElementById('view-scout') || { dataset: {} }).dataset.scsub === 'waivers';
+    function csRedraw(focus) { if (csOpen()) try { renderCheat(focus); } catch (e) { console.error(e); } }
+    // Waivers' two views: the free-agent list or the cheat sheet
+    function csView() {
+      const list = document.getElementById('scoutWaivers'), el = document.getElementById('scoutCheat');
+      if (!list || !el) return;
+      list.classList.toggle('hidden', CS.on); el.classList.toggle('hidden', !CS.on);
+      document.querySelectorAll('[data-wview]').forEach(b => { const me = (b.dataset.wview === 'cheat') === CS.on; b.setAttribute('aria-pressed', String(me));
+        b.className = `min-h-[44px] sm:min-h-0 px-4 py-2 rounded-lg text-sm font-extrabold cursor-pointer ${me ? 'bg-blue-600 text-white' : MUTED}`; });
+    }
+    // Out and Doubtful tags are about the week just played until the new week's first practice reports (Wednesday): they count from Thursday, UTC (Wednesday
+    // evening here), after the last game of the week before. The redraft site's rule (vorp.js tagsFreshFrom), read by the week so a team off its bye is in it.
+    // Days since 1970-01-01, a Thursday, so Thursdays are multiples of 7; the 2 lets a Wednesday game (Christmas) wait for the Thursday of the week after.
+    function csOldTags(w) {
+      const L = (SCHED.data || []).filter(g => Number(g.week) === w - 1 && !/^cancell?ed$/.test(g.status || '')).map(g => Date.parse(`${g.date}T00:00:00Z`) / 864e5).filter(Number.isFinite);
+      return L.length > 0 && Math.floor(Date.now() / 864e5) < Math.ceil((Math.max(...L) + 2) / 7) * 7;
+    }
+    // his chance of playing each game left, with an injury tag in it: ros_model.py's tag_avail on the file's weights [chance before tags, on IR, IR × games left, out,
+    // out × games left, questionable, constant]. left: his team's games to come through Week 17, this week's included
+    function csAvail(p, w, tag, left) {
+      const ir = /^(IR|PUP|NFI)/i.test(tag), out = /^(Out|Doubtful|Sus)/i.test(tag), q = /^Questionable/i.test(tag);
+      return Math.max(0.01, Math.min(1, w[0] * p.avail + (ir ? w[1] + w[2] * left : 0) + (out ? w[3] + w[4] * left : 0) + (q ? w[5] : 0) + w[6]));
+    }
+    // points a game from the file's stat line in a league's scoring: its stat names → Sleeper's keys (a two-point conversion counts as his position's usual kind)
+    function csRate(p, stats, sc) {
+      const o = {}; stats.forEach((k, i) => { o[k] = Number(p.pg[i]) || 0; });
+      o.rush_att = o.carries; o[`bonus_rec_${String(p.pos).toLowerCase()}`] = o.rec; o[{ QB: 'pass_2pt', RB: 'rush_2pt' }[p.pos] || 'rec_2pt'] = o.two_pt;
+      return Math.max(0, projPts(o, sc));
+    }
+    // every player's points by week: { weeks (left to play), w0 (the week it opens on), w1 (Proj's week), ros (is there a rest-of-season file), rows by position }
+    function csData() {
+      const d = PROJ.doc, season = Number(d.season), w1 = Number(d.week), end = leagueChampWeek().end, synced = owners.length > 0 && !!activeLeague.id;
+      const { sc, league } = statsScoringNow(), ksc = kScoringNow(), dsc = defScoringNow();
+      const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      const game = new Map(), plays = new Set(), all = {}, left = {};   // game: 'TM|week' → a game still to play; plays: any game that week, so no game there is a bye
+      SCHED.data.forEach(g => {
+        const w = Number(g.week), h = teamKey(g.home), a = teamKey(g.away); if (w < w1 || /^cancell?ed$/.test(g.status || '')) return;
+        plays.add(`${h}|${w}`); plays.add(`${a}|${w}`); all[w] = (all[w] || 0) + 1;
+        if (String(g.date) < iso || /^(in_game|complete)$/.test(g.status || '')) return;
+        left[w] = (left[w] || 0) + 1; game.set(`${h}|${w}`, { opp: a, away: false }); game.set(`${a}|${w}`, { opp: h, away: true });
+      });
+      const ros = ROSP.doc && Number(ROSP.doc.season) === season ? ROSP.doc : null, weeks = [];
+      for (let w = w1; w <= end; w++) if (left[w]) weeks.push(w);
+      if (!weeks.length) return null;
+      // it opens on the first week with half its games still to play, so from Sunday afternoon that's next week (the redraft site's rule). Next week needs the file
+      const w0 = ros ? weeks.find(w => left[w] >= all[w] / 2) || weeks[0] : weeks[0];
+      const rows = Object.fromEntries(CS_POS.map(p => [p, []])), sl = PROJ.sl || {}, old = csOldTags(w1), byeOf = tm => weeks.find(w => w >= w0 && !plays.has(`${tm}|${w}`)) || null;
+      const own = (pid, sid) => (pid != null && OWN[pid] ? OWN[pid] : SID_OWNER[sid] || null);
+      const status = (o, on) => (!synced || !on ? 'none' : !o ? 'free' : o === ME ? 'mine' : 'other');
+      new Set(Object.keys(sl).concat(Object.keys(d.p || {}), ros ? Object.keys(ros.players) : [])).forEach(sid => {
+        const r = ros ? ros.players[sid] : null, x = projOf(sid, sc); if (!x && !r) return;
+        const s = sl[sid], k = muNameOf(sid), known = !!k && k.n[0] !== '#', pos = x ? x.pos : r.pos; if (!SF_POS.includes(pos)) return;
+        const nm = s && s.player ? `${s.player.first_name} ${s.player.last_name}` : known ? k.n : ''; if (!nm) return;
+        const pid0 = SLEEPER_TO_PID.get(sid), pid = pid0 != null && P[pid0] ? pid0 : null, tm = teamKey((s && s.team) || (known ? k.tm : r ? r.team : ''));
+        const tag = (s ? x && x.inj : pid != null ? injNow(P[pid]) : '') || '', out = INJ_OUT_WK.test(tag), wkTag = /^(Out|Doubtful)/i.test(tag), here = game.has(`${tm}|${w1}`);
+        // still projected with a tag on: last week's Out or Doubtful, or on IR and Sleeper has him back (its number is over a point)
+        const keep = out && (wkTag ? old : !!s && (Number(s.stats && s.stats.pts_ppr) || 0) >= CS_BACK);
+        const now = !x || !here ? 0 : !out ? x.v : keep ? projOf(sid, sc, true).v : 0;
+        // later weeks: an Out, Doubtful or Questionable counts only when it's about a game still to come this week (tested: scripts/backtests/ros_tags), and an IR tag
+        // doesn't once Sleeper has him back. Ruled out this week: the games he's expected to play fall in the ones after it
+        let left = 0; for (let w = w1; w <= CS_THRU; w++) if (game.has(`${tm}|${w}`)) left++;
+        const live = !!tag && !keep && !(/^(Out|Doubtful|Questionable)/i.test(tag) && (old || !here));
+        let av = r && left ? csAvail(r, ros.inj[pos], live ? tag : '', left) : 0;
+        if (live && out && here && left > 1) av = Math.min(1, av * left / (left - 1));
+        const rate = r ? csRate(r, ros.stats, sc) : 0, by = {}; weeks.forEach(w => { by[w] = w === w1 ? now : game.has(`${tm}|${w}`) ? rate * av : 0; });
+        const o = own(pid, sid);
+        rows[pos].push({ sid, pid, nm, tm, by, o, st: status(o, true), inRos: !!r, bye: byeOf(tm), tag: out && !(wkTag && old) ? tag : '', dnp: wkTag && old ? tag : '' });
+      });
+      // kickers: his team's top kicker in Sleeper's list gets our number every week, as on Stats → Projections; a team on its bye isn't in that list, so its
+      // kicker comes from the names file (the one somebody in the league has, when it names two)
+      const cur = STATS.index ? Number(STATS.index.current) : null, F = cur === season ? STATS.files[cur] : null, LX = linesIdx(), one = o => Math.max(0, Math.round(o.pj * 10) / 10);
+      const kr = projKRows(ksc.sc, () => {}), KP = F && F.k && F.k.length && LX ? kProjector(F, ksc.sc, false) : null, top = {};
+      kr.forEach(r => { if (!top[r.team] || r.sl > top[r.team].sl) top[r.team] = r; });
+      const kick = (sid, nm, tm, r) => {
+        const main = !r || top[tm] === r, tag = (r && r.inj) || '', wkTag = /^(Out|Doubtful)/i.test(tag), out = INJ_OUT_WK.test(tag), by = {};
+        weeks.forEach(w => { const g = game.get(`${tm}|${w}`), o = g && KP && main ? KP.projOf(tm, g.opp, w) : null;
+          by[w] = !g ? 0 : w === w1 ? (!r ? 0 : wkTag && old ? (r.ours != null ? r.ours : r.sl) : out ? 0 : r.v) : o ? one(o) : 0; });
+        const o = SID_OWNER[sid] || null;
+        rows.K.push({ sid, pid: null, nm, tm, by, o, st: status(o, ksc.startsK), inRos: main, bye: byeOf(tm), tag: out && !(wkTag && old) ? tag : '', dnp: wkTag && old ? tag : '' });
+      };
+      kr.forEach(r => kick(r.sid, r.nm, r.team, r));
+      const byTm = {}; Object.entries((MU.names && MU.names.p) || {}).forEach(([sid, x]) => { const tm = x[1] === 'K' && x[2] ? teamKey(x[2]) : ''; if (tm && !top[tm]) (byTm[tm] = byTm[tm] || []).push([sid, x[0]]); });
+      Object.entries(byTm).forEach(([tm, L]) => { const k = L.find(([sid]) => SID_OWNER[sid]) || L[0]; kick(k[0], k[1], tm, null); });
+      const DP = F && F.def && F.def.length && LX ? dstProjector(F, dsc.sc, false, LX) : null;
+      if (DP) [...new Set([...plays].map(k => k.split('|')[0]))].forEach(tm => {
+        const by = {}; weeks.forEach(w => { const g = game.get(`${tm}|${w}`), o = g ? DP.projOf(tm, g.opp, w) : null; by[w] = o ? one(o) : 0; });
+        const o = SID_OWNER[tm] || SID_OWNER[{ LAR: 'LA' }[tm]] || null;
+        rows.DST.push({ sid: tm, pid: null, nm: `${tm} D/ST`, tm, by, o, st: status(o, dsc.startsDef), inRos: true, bye: byeOf(tm), tag: '', dnp: '' });
+      });
+      return { season, w1, w0, weeks: ros ? weeks : weeks.slice(0, 1), end, ros, rows, game, synced, league, ksc, dsc, kReady: !!KP, dReady: !!DP };
+    }
+    // one position ranked for the view: ranks count everyone, then Hide others drops the rest, then the list is cut. It runs past its usual length until
+    // CS_FREE available players are on it, since in a deep dynasty league the first ones can sit far down
+    function csRank(D, pos, V) {
+      const pts = r => (V.wk == null ? D.weeks.reduce((a, w) => a + (w >= D.w0 ? r.by[w] : 0), 0) : r.by[V.wk]);
+      const vs = V.vs !== 'free', L = D.rows[pos].filter(r => V.wk != null || r.inRos).map(r => ({ ...r, pts: pts(r), st: vs && r.st === 'other' && r.o === V.vs ? 'vs' : r.st }))
+        .filter(r => r.pts > 0.05).sort((a, b) => b.pts - a.pts || a.nm.localeCompare(b.nm)).map((r, i) => ({ ...r, rank: i + 1 }));
+      const show = V.hide ? L.filter(r => r.st === 'mine' || r.st === 'none' || (vs ? r.st === 'vs' : r.st === 'free')) : L;
+      let cut = CS_DEPTH[pos];
+      if (!vs && show.some(r => r.st === 'free')) { let n = 0, i = 0; while (i < show.length && n < CS_FREE) if (show[i++].st === 'free') n++; cut = Math.max(cut, i); }
+      return show.slice(0, cut);
+    }
+    function renderCheat(focus) {
+      const el = document.getElementById('scoutCheat'); if (!el) return;
+      const top = (sub, ctl = '') => `<div><h2 class="text-sm sm:text-base font-bold">📝 Cheat Sheet</h2><p class="text-xs ${MUTED}">${sub}</p></div>${ctl}`;
+      const say = msg => { el.innerHTML = `${top('Every position ranked by projected points, with who is yours and who is available.')}<p data-cssay class="text-xs py-3">${msg}</p>`; };
+      if (!PROJ.doc && !PROJ.err) projLoad();
+      if (!PROJ.doc) return say(PROJ.err ? esc(PROJ.err) : 'Loading this week\'s projections…');
+      const season = Number(PROJ.doc.season);
+      if (season !== scoutSeason()) return say(`No projections for the ${scoutSeason()} season yet. The cheat sheet starts with Week 1.`);
+      if (SCHED.season !== season) { loadSched(season); return say('Loading the NFL schedule…'); }
+      if (!SCHED.data || !SCHED.data.length) return say('The NFL schedule didn\'t load, so there\'s no cheat sheet right now. Reload the page to try again.');
+      const wEnd = leagueChampWeek().end, over = owners.length > 0 && wEnd < 18 && Number(PROJ.doc.week) >= wEnd && activeWeekNow() <= 18
+        ? `Season over: ${esc(activeLeague.name || 'your league')}'s last week was Week ${wEnd}. Stats → Projections still has the NFL's Week ${activeWeekNow()}.` : 'Season over. The cheat sheet is back with next season\'s Week 1 projections.';
+      if (pickupsOver()) return say(over);
+      rosLoad(); muEnsureNames();
+      if (ROSP.loading) return say('Loading the rest-of-season projections…');
+      const D = csData(); if (!D) return say(over);
+      if (CS.vs !== 'free' && (!T[CS.vs] || CS.vs === ME || !owners.includes(CS.vs))) CS.vs = 'free';
+      const ros = CS.mode === 'ros' && !!D.ros, wk = ros ? null : D.weeks.includes(CS.week) ? CS.week : D.w0, V = { wk, vs: CS.vs, hide: CS.hide && D.synced };
+      const ord = n => ['order-1', 'order-2', 'order-3', 'order-4', 'order-5'][n - 1] + ' sm:order-none';   // phones: the views and Hide others on one line, then the menus
+      const seg = (k, v, on, lab, cls = 'px-3', off = '') => `<button type="button" data-cs="${k}" data-v="${v}" aria-pressed="${on}"${off ? ` disabled title="${off}"` : ''} class="min-h-[44px] sm:min-h-0 ${cls} py-1.5 font-semibold whitespace-nowrap ${off ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${on ? 'bg-blue-600 text-white' : ''}">${lab}</button>`;
+      const box = 'rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216]', sel = `${box} min-h-[44px] sm:min-h-0 px-2 py-1.5 font-semibold cursor-pointer max-w-full truncate`;
+      const ctl = `<div class="flex flex-wrap items-center gap-2 text-xs">
+          <div role="group" aria-label="Rankings" class="inline-flex overflow-hidden ${ord(1)} ${box}">${seg('mode', 'ros', ros, 'Rest of season', 'px-3', D.ros ? '' : D.w1 <= 4 ? 'Starts once four weeks of the season are in' : 'Not available right now')}${seg('mode', 'week', !ros, D.weeks.length > 1 ? 'Weekly' : `Week ${wk}`)}</div>
+          ${!ros && D.weeks.length > 1 ? `<select data-cs="week" aria-label="Week" class="${ord(3)} ${sel}">${D.weeks.map(w => `<option value="${w}"${w === wk ? ' selected' : ''}>Week ${w}</option>`).join('')}</select>` : ''}
+          ${D.synced ? `<select data-cs="vs" aria-label="Who gets the plus: everyone available, or one team" class="${ord(4)} ${sel} sm:max-w-[210px]"><option value="free"${CS.vs === 'free' ? ' selected' : ''}>+ All available</option>${owners.filter(o => o !== ME).map(o => `<option value="${esc(o)}"${CS.vs === o ? ' selected' : ''}>+ ${esc(T[o].n)}</option>`).join('')}</select>
+          <button type="button" data-cs="hide" aria-pressed="${CS.hide}" class="${ord(2)} ${box} min-h-[44px] sm:min-h-0 px-3 py-1.5 font-semibold cursor-pointer ${CS.hide ? '!bg-blue-600 text-white' : ''}">Hide others</button>` : ''}
+          <div role="group" aria-label="Position" class="grid grid-cols-7 w-full sm:w-auto sm:inline-flex overflow-hidden ${ord(5)} ${box}">${['ALL', ...CS_POS].map(p => seg('pos', p, CS.pos === p, p === 'ALL' ? 'All' : p === 'DST' ? 'D/ST' : p, 'px-0 sm:px-3')).join('')}</div>
+        </div>`;
+      const offK = D.synced && !D.ksc.startsK, offD = D.synced && !D.dsc.startsDef, one = CS.pos !== 'ALL';
+      const tint = { mine: 'bg-blue-600/10 dark:bg-blue-500/20', vs: 'bg-emerald-500/15 dark:bg-emerald-500/20', free: 'bg-emerald-500/10 dark:bg-emerald-500/15' };
+      const abbr = t => (/^Doubtful/i.test(t) ? 'D' : /^Out/i.test(t) ? 'O' : /^Sus/i.test(t) ? 'SUS' : esc(t));
+      const row = (r, phone) => {
+        const g = wk != null ? D.game.get(`${r.tm}|${wk}`) : null, who = r.o && T[r.o] ? T[r.o].n : '';
+        const mark = r.st === 'mine' ? ['✓', 'your team', 'text-blue-700 dark:text-blue-300'] : r.st === 'vs' ? ['+', who, 'text-emerald-700 dark:text-emerald-300']
+          : r.st === 'free' ? [V.vs === 'free' ? '+' : 'FA', 'available', `text-emerald-700 dark:text-emerald-300 ${V.vs === 'free' ? '' : 'text-[9px]'}`] : ['', r.st === 'other' ? `on ${who || 'another team'}` : '', ''];
+        const badge = r.tag ? `<span class="shrink-0 text-[9px] font-extrabold text-rose-700 dark:text-rose-300" title="${esc(r.tag)}">${abbr(r.tag)}</span>` : r.dnp ? `<span class="shrink-0 text-[9px] font-extrabold text-amber-800 dark:text-amber-300" title="Missed his last game (${esc(r.dnp)}); no word yet on this one">DNP</span>` : '';
+        return `<li data-csrow="${esc(r.sid)}" data-st="${r.st}" class="${phone ? 'flex' : 'hidden sm:flex'} items-center gap-1.5 px-1.5 sm:py-[3px] rounded-md ${tint[r.st] || ''}"${mark[1] ? ` title="${esc(mark[1])}"` : ''}>
+            <span class="w-6 shrink-0 text-right text-[11px] tabular-nums ${MUTED}">${r.rank}</span>
+            <span class="flex-1 min-w-0 flex items-center gap-1.5">${r.pid != null ? `<button type="button" data-player="${r.pid}" class="min-w-0 truncate text-left font-semibold hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="min-w-0 truncate font-semibold min-h-[44px] sm:min-h-0 inline-flex items-center">${esc(r.nm)}</span>`}${badge}<span class="shrink-0 text-[10.5px] ${MUTED}">${g ? `<span class="${one ? '' : 'lg:hidden'}">${esc(r.tm)} </span>${g.away ? '@' : 'v'} ${esc(g.opp)}` : `${esc(r.tm)}${wk == null && r.bye ? ` · bye ${r.bye}` : ''}`}</span></span>
+            <span class="shrink-0 text-[11px] tabular-nums">${r.pts.toFixed(1)}</span>
+            <span class="w-4 shrink-0 text-center font-extrabold ${mark[2]}"${mark[1] ? ` role="img" aria-label="${esc(mark[1])}"` : ''}>${mark[0]}</span></li>`;
+      };
+      const col = pos => {
+        const L = csRank(D, pos, V), lab = pos === 'DST' ? 'D/ST' : pos, busy = (pos === 'K' && !D.kReady) || (pos === 'DST' && !D.dReady);
+        // All on a phone: each position's first ten and, under them, the five best available (in a deep league they start far down). With Hide others on, its first fifteen
+        const [n1, n2] = CS_PHONE, far = L.map((r, i) => (i >= n1 && r.st === 'free' ? i : -1)).filter(i => i >= 0).slice(0, n2), split = !one && !V.hide && V.vs === 'free' && far.length > 0;
+        const small = i => one || (split ? i < n1 || far.includes(i) : i < n1 + n2), rowsHtml = L.map((r, i) => `${split && i === far[0] ? '<li class="sm:hidden pt-1.5 px-1.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">Best available</li>' : ''}${row(r, small(i))}`).join('');
+        const none = busy ? (STATS.index && Number(STATS.index.current) !== D.season ? 'Starts once Week 1 is in.' : 'Loading…') : V.hide && D.rows[pos].length ? 'None to show with Hide others on.' : 'No projections.';
+        return `<section data-cscol="${pos}" aria-label="${lab}" class="min-w-0 ${['order-1', 'order-2', 'order-3', 'order-4', 'order-5', 'order-6'][CS_POS.indexOf(pos)]} sm:order-none"><h3 class="text-xs font-extrabold px-1.5 pb-1">${lab}</h3>${L.length ? `<ol class="text-xs space-y-px">${rowsHtml}</ol>` : `<p class="text-xs px-1.5 ${MUTED}">${none}</p>`}
+          ${!one && L.some((r, i) => !small(i)) ? `<button type="button" data-cs="pos" data-v="${pos}" class="sm:hidden w-full min-h-[44px] text-xs font-bold text-blue-700 dark:text-blue-300 cursor-pointer">All ${L.length} ${lab === 'D/ST' ? lab : `${lab}s`} ›</button>` : ''}</section>`;
+      };
+      // four columns: K sits under QB and D/ST under TE, the two short lists (one column on a phone, in the usual order)
+      const cols = one ? `<div class="max-w-xl">${col(CS.pos)}</div>` : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5">${[['QB', ...(offK ? [] : ['K'])], ['RB'], ['WR'], ['TE', ...(offD ? [] : ['DST'])]].map(G => `<div class="contents sm:block sm:space-y-5 min-w-0">${G.map(col).join('')}</div>`).join('')}</div>`;
+      const wks = D.weeks.filter(w => w >= D.w0), span = wks.length > 1 ? `Weeks ${wks[0]}–${wks[wks.length - 1]}` : `Week ${wks[0]}`, dnp = CS_POS.some(p => D.rows[p].some(r => r.dnp && r.by[D.w1] > 0)) ? ' DNP: he missed his last game. His projection stands until this week\'s injury reports come out (Stats → Projections has him at 0 until his tag clears).' : '';
+      const later = `each player's rest-of-season rate, his points a game × his chance of playing${D.ros ? `, from games through Week ${esc(D.ros.through)}` : ''}`;
+      const why = D.w1 <= 4 ? 'Rest of season starts once four weeks of the season are in' : 'The rest-of-season numbers aren\'t available right now';
+      const note = (CS.mode === 'ros' && !ros ? `${why}, so this is Week ${wk}. ` : '') + (ros ? `<b>Rest of season</b>: projected points over ${span}, the fantasy weeks left, so a bye or an injury counts against a player. ${wks[0] === D.w1 ? `Week ${D.w1} is Proj, the same number as Stats → Projections${wks.length > 1 ? `; after that, ${later}` : ''}.` : `It uses ${later}; Week ${wks[0]}'s matchup numbers come Tuesday morning.`} Players with no game yet this season are only in Weekly.${wks[0] === D.w1 ? dnp : ''}`
+        : wk === D.w1 ? `<b>Week ${wk}</b>: Proj, the same number as Stats → Projections. Not listed: anyone ruled out, on a bye, or whose game has started.${dnp}`
+        : `<b>Week ${wk}</b>: ${later}. His matchup counts once that week's projections are built on Tuesday morning; K and D/ST already use theirs.`);
+      const sub = `${D.league ? `${esc(D.league)} scoring` : 'Full PPR'}. ${D.synced ? `<span class="font-bold text-blue-700 dark:text-blue-300">✓</span> your team · <span class="font-bold text-emerald-700 dark:text-emerald-300">+</span> ${V.vs === 'free' ? 'available' : `${esc(T[V.vs].n)} (FA = available)`} · no mark: on another team` : 'Sync a league to see who\'s yours and who\'s available.'}`;
+      const offs = [offK && 'a kicker', offD && 'a D/ST'].filter(Boolean).join(' or ');
+      el.innerHTML = `${top(sub, ctl)}${cols}<p class="text-[11px] leading-relaxed ${MUTED}" data-csnote>${note}${offs && !one ? ` ${esc(activeLeague.name || 'Your league')} doesn't start ${offs}, so ${offK && offD ? 'they\'re' : 'it\'s'} left out of All; the buttons above still rank ${offK && offD ? 'them' : 'it'} in standard scoring.` : (CS.pos === 'K' && offK) || (CS.pos === 'DST' && offD) ? ` ${esc((CS.pos === 'K' ? D.ksc : D.dsc).label)}, and no roster marks.` : ''}</p>`;
+      if (focus) { const f = el.querySelector(focus); if (f) f.focus({ preventScroll: true }); }
+    }
+    document.addEventListener('click', e => {
+      const v = e.target.closest('[data-wview]');
+      if (v) { CS.on = v.dataset.wview === 'cheat'; csSave(); csView(); csRedraw(); return; }
+      const b = e.target.closest('#scoutCheat button[data-cs]'); if (!b || b.disabled) return;
+      const k = b.dataset.cs, far = k === 'pos' && b.closest('[data-cscol]');
+      if (k === 'hide') CS.hide = !CS.hide; else if (k === 'mode') CS.mode = b.dataset.v; else if (k === 'pos') CS.pos = b.dataset.v;
+      csSave(); csRedraw(`button[data-cs="${k}"]${b.dataset.v ? `[data-v="${b.dataset.v}"]` : ''}`);
+      if (far) document.getElementById('scoutCheat').scrollIntoView({ block: 'start' });   // "All 80 RBs ›" sits at the end of a phone's list
+    });
+    document.addEventListener('change', e => {
+      const s = e.target.closest && e.target.closest('#scoutCheat select[data-cs]'); if (!s) return;
+      if (s.dataset.cs === 'week') CS.week = Number(s.value); else CS.vs = s.value;
+      csRedraw(`select[data-cs="${s.dataset.cs}"]`);
+    });
+    const csSave = () => { try { localStorage.setItem('dtc_cheat', JSON.stringify({ on: CS.on, mode: CS.mode, hide: CS.hide })); } catch (e) { /* storage off */ } };
 
     function renderScoutTab() {
       renderScout();
@@ -8540,6 +8753,7 @@
       try { renderInjuryAlert(); } catch (e) { console.error(e); }
       try { renderMovers(); } catch (e) { console.error(e); }
       scNlAfter();
+      csView(); csRedraw();
     }
     function renderScout() {
       // Best available free agents (the Sell-High / Buy-Low radars were retired Nov 26: never backtested)
@@ -9827,7 +10041,7 @@
       if (MU.names || MU.namesLoading) return;
       MU.namesLoading = true;
       fetch('./data/sleeper-names.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); if (UV.rook && STV.sub === 'usage' && st.tab === 'stats') renderUsage(); });
+        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); csRedraw(); if (UV.rook && STV.sub === 'usage' && st.tab === 'stats') renderUsage(); });
     }
     function muBrackets(lid) {
       if (MU.br[lid]) return MU.br[lid].data;
@@ -10911,6 +11125,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 22', 'Scout & Waivers: a Cheat sheet, the second view on Waivers. Every position side by side, ranked by projected points in your league\'s scoring, with your players (✓) and the available ones (+) marked. Switch between Rest of season and Weekly, hide everyone else, or compare with one team. A player who missed last week\'s game keeps his projection, marked DNP, until this week\'s injury reports come out.'],
       ['Dec 22', 'Projections: Proj now comes from a model that weighs Sleeper and ours player by player, in place of one fixed share per position. Tested on 2022–2026, each season by a model fit on earlier ones, it put 57.3% of close start / sit pairs in the right order, against 57.0% for the old mix and 56.5% for Sleeper, and missed by a little less than the old mix in all 5 seasons. Games under a retractable roof no longer read as outdoors before kickoff: our QB number ran about half a point low there.'],
       ['Dec 22', 'Role Forecast: the ≈ PPG now also knows last season, draft pick, NFL year and whether his last game or two moved away from his season. Average miss over the next four games: RB 3.21, WR 2.92, TE 1.97, from 3.33 / 3.06 / 2.09, better in 6 of 6 held-out seasons. The 0–100 score stays a read of this season\'s role. Both count every game he was on the field; the old version was fit on files that skipped most games without a touch, so it ran high this season (RB +0.2 PPG, TE +0.5).'],
       ['Dec 22', 'Schedule Edge: a new default, Edge: about how many points a game a team\'s position group should score above or below its own average. To points allowed it adds last season, the betting market, home field and roofs. Over the next four weeks it ranked schedules better than raw points allowed in 12 of 12 held-out seasons (8 easiest minus 8 hardest for WRs: 3.5 real points a game, was 2.4). Raw FPA and PAE are one tap away, and This week with posted lines works as before.'],
@@ -11200,6 +11415,7 @@
         ['Stats scoring', 'Your league\'s own Sleeper scoring applied to weekly nflverse stats (matches Sleeper\'s points to 0.05 on about 99.5% of player-weeks: 2026 Weeks 1–13, rostered QB / RB / WR / TE in four leagues; most misses are under 2 points); yardage bonuses are ranges and don\'t stack', 'Stats'],
         // (Dec 9) rules the reference was missing, added with the New look redesign (both looks show them)
         ['Projections', 'Proj = Sleeper\'s projection in your league\'s scoring + the points a model adds or takes off (full PPR; for QBs where a passing TD pays 5+, scaled up to 6-point scoring). The model starts from Sleeper + w × (ours − Sleeper), w = QB 0.6 · RB 0.25 · WR 0.3 · TE 0.45, then adds a small learned correction from Sleeper\'s stat line and our inputs (half ridge, half boosted trees, fit on 2018–2025). If a build has no mix, Proj is the w formula alone. Ours: per position, half ridge and half gradient boosting on games before the week: past scoring, usage (snap %, target / carry / air-yard share), the betting lines, points the opponent allows, teammates out and his own Questionable tag. Tested on 2022–2026, each season by a model fit on earlier ones: squared error below the w formula and Sleeper in all 5 seasons. Sleeper Out / IR / Suspended / PUP sets Proj to 0. Compare two players puts two projections side by side with the typical miss at those positions', 'Stats → Projections, League matchups'],
+        ['Cheat Sheet', 'This week is Proj. Later weeks come from our rest-of-season model: his stats a game in your league\'s scoring × his chance of playing each game left, with today\'s injury tag in it. Rest of season adds up the fantasy weeks left, so byes and injuries count. Tested on 2019–2025, each season by models fit on earlier ones: it missed by 3.86 PPR points per team game, against 4.61 for a season average, and by 3.98 on a Tuesday or Wednesday, when the injury tags are still last week\'s. Matchups count for this week only, except for kickers and D/ST. Starts once four weeks of the season are in', 'Scout & Waivers'],
         ['Year 2–3 odds', 'Rookies: odds of a hit season in Year 2 or 3 (8+ games; WR 14+, RB 15+ PPR, TE 12+ at 1.5 TEP, QB 20+ with 6-point passing TDs) after each team game from Game 4. Inputs: WR our pre-draft odds + usage per team game + share of games played; RB pre-draft odds + PPR points per game + share of games; TE draft pick + usage + share of games; QB pre-draft odds + points per game played + share of games. Logistic fit on classes 2011–2023 (TE 2013–2023), each class scored by a fit that never saw it. QBs who sat as rookies (0–1 games) keep their pre-draft odds until Game 4 of Year 2. Season-end tiers: A 50%+, B 25–50, C 10–25, D under 10. After the rookie season the odds keep updating through Years 2 and 3 with what he has done since: each new season, a player holds his end-of-rookie-year odds until his team\'s Game 4 (TEs: Game 8), then the live number starts. The line under each player: what lifted or held back his odds, his usage and PPG percentiles, and the past rookies closest to him (context, not a second set of odds)', 'Rookies'],
         ['Prospect Models', 'Every WR / RB / TE / QB drafted since 2011 plus the next class, tiered by his odds of a big season: WR 14+ PPR (draft slot among WRs, early declare, early breakout), RB 15+ (draft pick, college reception share, and for Day 3 picks no Combine forty: mostly RBs not invited; before the Combine, its expected value for his pick), TE 12+ at 1.5 TEP (draft pick, weight), QB 20+ with 6-pt passing TDs (draft pick, college rushing-yard share). Tiers: Blue Chip 70%+, Cornerstone 40–70, Contributor 20–40, Upside 10–20, Longshot under 10 (TEs and QBs: Blue Chip 50%+, Cornerstone 25–50, Upside 10–25, Longshot under 10). Past classes are scored out of sample; until the draft the next class uses his consensus big-board rank as the pick', 'Prospects, Profile Buckets'],
         ['Projected best two seasons', 'Prospects and the Draft Board rail: his projected best two of Years 1–3 (PPR PPG; TE +0.5 per catch), a ridge fit on draft capital plus one college production stat per position (WRs also an early-breakout flag). Finished classes are scored by a fit that never saw their class. It orders a class about as well as draft pick alone (a little better at QB); its use is putting a points number on the slot (grade table on Prospects)', 'Prospects, Draft Board'],
@@ -11247,6 +11463,7 @@
       'Sources disagree ⚡': ['values', 'chart', '⚡ when the two sources are 20%+ apart on a player both value at 1,500+.'],
       'Acceptance banner': ['team', 'calc', 'Warns when KTC and FantasyCalc say the other side loses by too much to accept.'],
       'Breakout profile': ['weekly', 'stats', 'Usage Chart filter: young Round 1–2 WRs with a big role but under 12 PPG; about half hit 12+ the next season.'],
+      'Cheat Sheet': ['weekly', 'scout', 'Every position ranked by projected points, for the rest of the season or one week, with who\'s yours and who\'s available.'],
       'D/ST projected points': ['weekly', 'stats', 'D/ST projections from the betting line, the defense\'s own pace and the offense it faces.'],
       'K projected points': ['weekly', 'stats', 'Kicker projections from the betting line (his team\'s points and the spread), its kicking pace, domes and late-season cold.'],
       'Schedule Edge D/ST': ['weekly', 'stats', 'Defenses to stream, graded by the offenses they face, in your league\'s DEF scoring.'],
@@ -12964,7 +13181,7 @@
       try { if (st.tab === 'stats') renderStats(); } catch (e) {}
     });
     function projLoad() {
-      if (PROJ.doc || PROJ.loading) return;
+      if (PROJ.doc || PROJ.loading || Date.now() - (PROJ.failed || -1e9) < 6e4) return;   // (Dec 22) a minute's wait after both sources fail: each redraw asked again at once
       PROJ.loading = true;
       fetch(`./data/proj.json?t=${Date.now()}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(async doc => {
         let season = doc && doc.season, week = doc && doc.week;
@@ -12972,7 +13189,7 @@
           const s = await fetch('https://api.sleeper.app/v1/state/nfl').then(r => (r.ok ? r.json() : null)).catch(() => null);
           season = s && Number(s.season); week = s && Number(s.week);
         }
-        if (!season || !week) { PROJ.err = 'Projections aren\'t available right now.'; PROJ.loading = false; projRerender(); return; }
+        if (!season || !week) { PROJ.err = 'Projections aren\'t available right now.'; PROJ.loading = false; PROJ.failed = Date.now(); projRerender(); return; }
         const q = PROJ_POS.map(p => `position[]=${p}`).join('&');
         const sl = await fetch(`https://api.sleeper.com/projections/nfl/${season}/${week}?season_type=regular&${q}`).then(r => (r.ok ? r.json() : [])).catch(() => []);
         const m = {};
@@ -12988,6 +13205,7 @@
       try { if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); } catch (e) {}
       try { if (st.tab === 'stats' && STV.sub === 'stream' && (SF.pos === 'K' || SF.pos === 'DST')) renderStream(); } catch (e) {}   // (Dec 18, Gemini) D/ST's range drawer waits on proj.json too
       try { renderMatchups(); } catch (e) {}
+      csRedraw();
       try { const el = document.getElementById('pmn'); if (st.pm && st.pm.nlTab === 'overview' && el && !el.classList.contains('hidden')) renderPmNl(); } catch (e) {}   // (Dec 17) an open card's Week N projection
     }
     const PROJ_BLEND = { QB: 0.6, RB: 0.25, WR: 0.3, TE: 0.45 };

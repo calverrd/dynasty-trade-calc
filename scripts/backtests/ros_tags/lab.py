@@ -166,19 +166,20 @@ for p in M.POS + ["All"]:
 
 # ---- final weights: every out-of-sample row, 2018-2025
 prod = {"what": "scripts/proj/ros_model.py steps 2 and 3. Written by scripts/backtests/ros_tags/lab.py; don't edit by hand.", "seasons": [min(TEST), max(TEST)], "rows": int(len(R)),
-        "stack": {}, "tags": {"late": None, "early": None}, "old": "own weights" if early_c else "left out"}
+        "stack": {}, "tags": None, "old": "own weights" if early_c else "left out"}
 r = lambda x: [round(float(v), 5) for v in x]
 for p in M.POS:                                # step 3 below is fit on step 2 as each season saw it, not on these final weights
     c = M.fit_stack(R[R.position == p])
     prod["stack"][p] = {"avail": r(c["avail"]), "stats": {s: r(w) for s, w in c["stats"].items()}}
 prod["pg"] = {p: r(w) for p, w in fit_pg(R).items()}
-prod["tags"]["late"] = {p: r(w) for p, w in fit_tags(R, "new").items()} if late_ok else {p: [1, 0, 0, 0, 0, 0, 0] for p in M.POS}
-prod["tags"]["early"] = {p: r(w) for p, w in fit_tags(R, "old").items()} if early_c else prod["tags"]["late"]
+late = {p: r(w) for p, w in fit_tags(R, "new").items()} if late_ok else {p: [1, 0, 0, 0, 0, 0, 0] for p in M.POS}
+early = {p: r(w) for p, w in fit_tags(R, "old").items()} if early_c else late
+prod["tags"] = {"late": late, "early": early} if early_c else late     # rule 2 kept B: one set, and the page leaves old tags out (csAvail)
 json.dump(prod, open(os.path.join(HERE, "..", "..", "proj", "ros_coef.json"), "w"), indent=1)
 say(f"\nFinal weights: {len(R)} rows, {min(TEST)}-{max(TEST)}, in scripts/proj/ros_coef.json")
-for s in ("late", "early"):
+for s, w in (("late", late), ("early", early)):
     for p in M.POS:
-        say(f"  {s:5s} {p}", prod["tags"][s][p])
+        say(f"  {s:5s} {p}", w[p])
 
 # ---- 2026, printed once after the rules: decides nothing
 done = int(df[df.season == 2026].week.max())
@@ -193,7 +194,7 @@ sched = tg[tg.season == 2026]
 left = {(t, k): int(((sched.team == t) & (sched.week > k) & (sched.week <= M.LAST_WEEK)).sum()) for t in sched.team.unique() for k in cuts}
 seen_games = b.ros_team_games.copy()
 b["ros_team_games"] = [left[(t, int(k))] for t, k in zip(b.team, b.k0)]     # the tags know the real season's games left, not only the graded ones
-b = variants(b, prod["tags"]["late"], prod["tags"]["early"], prod["pg"])
+b = variants(b, late, early, prod["pg"])
 if not early_c:
     b["C"] = b["B"]
 b["y"] = b.ros_pts / seen_games

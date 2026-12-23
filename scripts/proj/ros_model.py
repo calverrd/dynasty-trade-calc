@@ -6,8 +6,9 @@ it, scripts/backtests/ros_tags/lab.py grades it. The steps:
   1. per position, a ridge model for each stat a game over the rest of the season (from season-to-date, last-4 and last-season rates, expected stats, team
      volume and shares) and a boosted model for the share of his team's games he plays; trained on every season since 2016 at six cutoffs;
   2. each stat capped, then combined with his season-to-date rate; the chance of playing combined with the share he has played so far (ros_coef.json);
-  3. his injury tag moves the chance of playing. Two sets of weights: "late" for the coming game's report, "early" for the report on the game just played,
-     which is all there is on a Tuesday. The page applies this step with that day's tags (csAvail in index.html), so a Friday "Out" counts at once.
+  3. his injury tag moves the chance of playing. An Out, Doubtful or Questionable left over from the game just played, which is all there is on a Tuesday, is
+     left out; it counts once the new week's reports are in (scripts/backtests/ros_tags). The page applies this step with that day's tags (csAvail in
+     index.html), so a Friday "Out" counts at once.
 Hand-set numbers and where they come from: NUMBERS N193.
 """
 from __future__ import annotations
@@ -28,6 +29,7 @@ OUT_STATS = STATS[:13]                         # the ones a league scores
 XSTATS = ["x_rec", "x_rec_yd", "x_rec_td", "x_rush_yd", "x_rush_td", "x_pass_yd", "x_pass_td", "x_pass_int"]
 PPR = dict(pass_yd=.04, pass_td=4, pass_int=-2, rush_yd=.1, rush_td=6, rec=1, rec_yd=.1, rec_td=6, fum_lost=-2, two_pt=2)
 CAP = 2.0                                      # a stat may reach twice his best rate (season, last four, last season) plus his position's average
+MEAN_GAMES = 2                                 # that average is over players with 2+ games, as graded (the redraft site's build uses everyone; it moves a few stats by a hair)
 AV_LO, AV_HI, SCALE_LO, SCALE_HI = .01, 1.0, .25, 4.0   # guards against wild inputs, wide enough to matter for fringe players only
 
 
@@ -147,7 +149,7 @@ def predict(models, f):
     p = pd.concat(out)
     for s in OUT_STATS:
         best = p[[f"std_{s}", f"l4_{s}", f"pr_{s}"]].max(axis=1).fillna(p[f"std_{s}"])
-        p[f"c_{s}"] = np.minimum(p[f"p_{s}"], CAP * best + p.groupby(["season", "k0", "position"])[f"std_{s}"].transform("mean"))
+        p[f"c_{s}"] = np.minimum(p[f"p_{s}"], CAP * best + p[f"std_{s}"].where(p.games >= MEAN_GAMES).groupby([p.season, p.k0, p.position]).transform("mean"))
     return p
 
 
@@ -178,7 +180,7 @@ def flags(tag):
 
 
 def tag_X(avail, tags, left):
-    """Step 3's inputs. left: his team's games still to come through Week 17, the next one included."""
+    """Step 3's inputs. left: his team's games still to come through Week 17, the next one included. The caller leaves old game tags out."""
     res, out, q = np.array([flags(t) for t in tags]).reshape(-1, 3).T
     left = np.asarray(left, float)
     return np.column_stack([np.asarray(avail, float), res, res * left, out, out * left, q])
