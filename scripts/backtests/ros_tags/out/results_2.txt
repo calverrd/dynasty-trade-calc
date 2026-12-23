@@ -1,4 +1,4 @@
-Injury tags and the weeks after this one (PLAN_2.md). Built 2026-12-23 03:22 UTC
+Injury tags and the weeks after this one (PLAN_2.md). Built 2026-12-23 03:48 UTC
 Graded: 14795 player-weeks, seasons 2019-2025, weeks 5-16, later games through Week 17; tags for week W: {'none': 11937, 'Q': 1014, 'Out': 697, 'IR': 1147}
 Score: Brier, the average squared gap between the chance and playing (lower is better).
 player-weeks where P1 differs from P0: 33 of 697
@@ -85,6 +85,11 @@ Rule 3 (Questionable): P2 beats P0 in [2019, 2020, 2021, 2025] -> P0
 Rule 4 (left-over tags): D beats B in [2019, 2020, 2021, 2022, 2025] -> D
 
 Rule 5: average miss in PPR points per team game left, 14795 player-weeks: PLAN.md's L1 3.903, with what ships 3.883 (fine); tagged players only (2858): 3.357 and 3.251
+What ships, the same 14795 player-weeks: 3.883 with this week's tags, 4.046 on a Tuesday (last week's tags), against 4.715 for the season average
+  QB  5.05 / 5.23 against 6.60   (2310)
+  RB  3.80 / 3.95 against 4.48   (4634)
+  WR  3.78 / 3.95 against 4.48   (5548)
+  TE  3.13 / 3.28 against 3.86   (2303)
 
 Counted on every season (Out, Doubtful, Questionable 2012-2025; IR 2022-2025), for scripts/proj/ros_coef.json:
   Out or Doubtful, games after this one: [0.35, 0.557, 0.674, 0.719, 0.728, 0.745, 0.747, 0.714] from [1346, 1234, 1118, 1020, 907, 777, 653, 1321] games

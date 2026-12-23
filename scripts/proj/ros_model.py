@@ -9,7 +9,7 @@ it, scripts/backtests/ros_tags/lab.py grades it. The steps:
   3. his injury tag sets the chance game by game (chance(), PLAN_2.md in scripts/backtests/ros_tags): ruled out, how often such players were back 1, 2, 3 … games
      later; on IR, nobody before four games out, then how often they were back after that. The page applies this step with that day's tags (csChance in
      index.html), so a Friday "Out" counts at once.
-Hand-set numbers and where they come from: NUMBERS N193.
+Hand-set numbers and where they come from: NUMBERS N195.
 """
 from __future__ import annotations
 

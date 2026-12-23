@@ -30,7 +30,7 @@ import ros_model as M  # noqa: E402
 REL = "https://github.com/nflverse/nflverse-data/releases/download"
 URL = {"stats": REL + "/stats_player/stats_player_week_{y}.csv", "ep": "https://github.com/ffverse/ffopportunity/releases/download/latest-data/ep_weekly_{y}.csv"}
 MIN_WEEK, LAST_REG = 4, 18                     # graded at cutoffs from Week 4; the regular season's last week since 2021
-# a normal week has well over these many players; no one has averaged 45 PPR points a game over a season (NUMBERS N193)
+# a normal week has well over these many players; no one has averaged 45 PPR points a game over a season (NUMBERS N195)
 FLOORS, TOP_PPG = {"QB": 30, "RB": 60, "WR": 80, "TE": 40}, 45
 
 

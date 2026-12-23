@@ -11,6 +11,8 @@
 //   and are there in every playoff week; after the final, the champion   7. a failed refresh keeps the scores
 // Other pages, by moment: Scout stops weekly fill-ins after the league's last week; old projections and a finished schedule say
 // so; Stats lists players from Week 2 on. DUMP the text and read it too: this only catches what it asks.
+// One player card of each kind (owner, Dec 22 2026: this test never opened one): a current player, a draft pick, a past player, a prospect
+// and a player with stats but no trade value, every tab of each, at every moment and with every failure. check_card.mjs checks their numbers.
 // Failures: Sleeper down, matchups / schedule / brackets down, no projections file, last week's projections, each data file missing.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [ONLY=<moment,..>] [SHARD=1/2] [V=1: list passes too] [DUMP=<folder for each tab's text>] node tests/site/check_moments.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -182,13 +184,43 @@ async function read(name, S, width) {
     if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); fs.writeFileSync(path.join(DUMP, `${name}${width < 640 ? '-phone' : ''}__${t}${sub ? '-' + sub : ''}.txt`), x); }
   }
 }
+// the five kinds of player card, every tab
+const VAL = `(p => p && !p.pick && !p.alt && (V[p.id] || 0) > 0)`, CARDS = {
+  player: `openPlayerModal(P.find(p => ${VAL}(p) && p.pos === 'RB').id)`, pick: `openPlayerModal(P.find(p => p && p.pick && !p.alt && (V[p.id] || 0) > 0).id)`,
+  past: `openModelCard({ name: 'Todd Gurley', pos: 'RB', yr: 2015 })`, prospect: `openModelCard((r => ({ name: r.n, pos: 'WR', yr: r.yr }))(MODEL.WR.rows.filter(x => x.yr > (Y2IDX.season || 0)).sort((a, b) => (a.rk || 99) - (b.rk || 99))[0]))`,
+  stats: `openStatsCard((x => ({ gid: x.gid, name: x.n, pos: x.pos, team: '' }))(STATS.files[STATS.index.current].players.find(x => x.pos === 'WR' && statsPid(x.sl, x) == null)))` };
+async function cards(name, S, width) {
+  const { page, ev, errs, B } = S, T0 = ALL[name], ph = width < 640 ? ' (phone)' : '', gone = k => (['past', 'prospect'].includes(k) && name === 'no-boards') || (k === 'stats' && name === 'no-stats');
+  S.D.n = {}; await ev(`switchTab('chart')`); await sleep(500);
+  for (const [k, js] of Object.entries(CARDS)) {
+    if (gone(k)) continue; const at = `${name} card → ${k}${ph}`, n0 = errs.length;
+    const up = await ev(`(async () => { try { ${js}; await new Promise(r => setTimeout(r, 60)); return pmIsOpen(); } catch (e) { return String(e.message || e); } })()`); if (!ok(`${at}: opens`, up === true, up)) continue;
+    let all = '';
+    for (const t of await page.evaluate(() => { const L = [...document.querySelectorAll('#pmnTabs [data-pmntab]')].filter(b => !b.classList.contains('hidden')).map(b => b.dataset.pmntab); return L.length ? L : ['']; })) {
+      if (t) await page.evaluate(x => { const b = document.querySelector(`#pmnTabs [data-pmntab="${x}"]`); if (b && b.offsetParent) b.click(); }, t); await sleep(250);
+      let x = await page.evaluate(() => document.getElementById('pmn').innerText); for (let i = 0; i < 12 && STUCK.test(x); i++) { STUCK.lastIndex = 0; await sleep(400); x = await page.evaluate(() => document.getElementById('pmn').innerText); } STUCK.lastIndex = 0;
+      const j = x.match(JUNK), s = name === 'no-stats' ? null : x.match(STUCK), o = width < 640 ? await page.evaluate(() => Math.max(document.documentElement.scrollWidth - innerWidth, document.getElementById('pmnScroll').scrollWidth - document.getElementById('pmnScroll').clientWidth)) : 0;
+      if (j) ok(`${at} ${t}: no junk values`, false, x.slice(Math.max(0, j.index - 80), j.index + 60).replace(/\s+/g, ' ')); if (s) ok(`${at} ${t}: nothing stuck loading`, false, s.slice(0, 2).join(' | ')); if (o > 2) ok(`${at} ${t}: no sideways scroll`, false, `${o} px`);
+      all += `== ${t}\n${x}\n`;
+    }
+    ok(`${at}: reads clean (${all.length} characters)`, all.length > 150, all.slice(0, 200)); ok(`${at}: no page errors`, errs.length === n0, errs.slice(n0, n0 + 2).join(' | '));
+    if (k === 'player' && T0 && name !== 'no-stats') {   // the season's name, and his projection's, as the season stands
+      const old = !!T0.fresh, tm = await ev(`(P[st.pm.id] || {}).team || ''`), g = T0.type === 'regular' ? B.statusOf(T0.projWeek || T0.week, { LAR: 'LA' }[tm] || tm) : '', pj = (all.match(/^.*Week \d+ proj [\d.]+.*$/m) || [''])[0].replace(/\s*Sched.*/, '');
+      ok(`${at}: ${old ? "last season's stats aren't this season's" : 'his line is this season'}`, old ? /last season · 2026/i.test(all) && !/this season · /i.test(all) : /this season · 2026/i.test(all), (all.match(/^.*season · .*$/im) || [])[0]);
+      if (pj) ok(`${at}: his projection reads as the week stands`, T0.type !== 'regular' ? (old ? /^Last season's/ : / · season over$/).test(pj) : !/^Last/.test(pj) && (name === 'schedule-down' || (/ · played$/.test(pj) ? 'complete' : / · playing now$/.test(pj) ? 'in_game' : 'pre_game') === (g || 'pre_game')), `${pj} (${tm}: ${g})`);
+    }
+    if (DUMP) { fs.mkdirSync(DUMP, { recursive: true }); fs.writeFileSync(path.join(DUMP, `${name}${width < 640 ? '-phone' : ''}__card-${k}.txt`), all); }
+  }
+  await page.evaluate(() => document.getElementById('pmnClose')?.click());
+  const loop = Object.entries(S.D.n).filter(([, c]) => c > 12); ok(`${name} cards${ph}: no file asked for over and over`, !loop.length, loop.map(([u, c]) => `${u} ×${c}`).join(', '));
+}
 const [SI, SN] = (process.env.SHARD || '1/1').split('/').map(Number); let unit = 0;   // SHARD=1/2: every 2nd moment, for two jobs side by side
 const skip = nm => (ONLY.length ? !ONLY.includes(nm) : unit++ % SN !== SI - 1);
 try {
   for (const [name, M] of Object.entries(MOMENTS)) { if (skip(name)) continue;
-    const S = await open(M, null, 1280); ok(`${name}: the league loads`, await ev12(S)); if (M.rules) { await S.ev(`(LEAGUE_RULES['${S.B.L}'] = DIV_BRACKET_RULES, syncLiveSleeperAndFC(true).then(() => 1))`); await sleep(1500); } await league(name, M, S); await read(name, S, 1280); await S.ctx.close(); console.log(`-- ${name} read (${pass} ok, ${fail} failed so far)`); }
-  for (const name of ['wk15-mon-night', 'new-season-wk1']) { if (skip(name + '-phone')) continue; const S = await open(MOMENTS[name], null, 390); await read(name, S, 390); await S.ctx.close(); }
-  for (const [name, F] of Object.entries(FAILS)) { if (skip(name)) continue; const M = { ...MOMENTS[F.at], ...(F.M || {}) }, S = await open(M, F.dead, 1280); if (F.league) await league(name, M, S); await read(name, S, 1280); await S.ctx.close(); console.log(`-- ${name} read (${pass} ok, ${fail} failed so far)`); }
+    const S = await open(M, null, 1280); ok(`${name}: the league loads`, await ev12(S)); if (M.rules) { await S.ev(`(LEAGUE_RULES['${S.B.L}'] = DIV_BRACKET_RULES, syncLiveSleeperAndFC(true).then(() => 1))`); await sleep(1500); } await league(name, M, S); await read(name, S, 1280); await cards(name, S, 1280); await S.ctx.close(); console.log(`-- ${name} read (${pass} ok, ${fail} failed so far)`); }
+  for (const name of ['wk15-mon-night', 'new-season-wk1']) { if (skip(name + '-phone')) continue; const S = await open(MOMENTS[name], null, 390); await read(name, S, 390); await cards(name, S, 390); await S.ctx.close(); }
+  for (const [name, F] of Object.entries(FAILS)) { if (skip(name)) continue; const M = { ...MOMENTS[F.at], ...(F.M || {}) }, S = await open(M, F.dead, 1280); if (F.league) await league(name, M, S); await read(name, S, 1280); await cards(name, S, 1280); await S.ctx.close(); console.log(`-- ${name} read (${pass} ok, ${fail} failed so far)`); }
 } finally { await browser.close(); srv.close(); }
 async function ev12(S) { try { return (await S.ev('owners.length')) === 12; } catch (e) { return false; } }
 console.log(`\n${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0;

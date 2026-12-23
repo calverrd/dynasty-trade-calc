@@ -2283,8 +2283,10 @@
     function wrmVec(r) { return WRM_CF.WR.v(r); }
     function wrmStatComps(r, k = 3) {
       const pos = r.pos || 'WR', CF = WRM_CF[pos], S = wrmS(pos);
-      const pool = S.rows.filter(x => x.b2s != null && x.idx !== r.idx && (pos === 'WR' ? x.rk : (x.ep || x.pk)));
-      if (!S._sd) { S._sd = {}; CF.w.forEach(([f]) => { const v = pool.map(x => CF.v(x)[f]).filter(v => v != null); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); S._sd[f] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1; }); }
+      // (Dec 22, card audit) each input's spread is taken over every past player, as the hub's player card does. It left out whoever was opened first, and is
+      // worked out once, so the same player's third comp could change with the order players were opened in (Brock Bowers: Engram or Hurst)
+      const all = S.rows.filter(x => x.b2s != null && (pos === 'WR' ? x.rk : (x.ep || x.pk))), pool = all.filter(x => x.idx !== r.idx);
+      if (!S._sd) { S._sd = {}; CF.w.forEach(([f]) => { const v = all.map(x => CF.v(x)[f]).filter(v => v != null); const m = v.reduce((a, b) => a + b, 0) / (v.length || 1); S._sd[f] = Math.sqrt(v.reduce((a, b) => a + (b - m) ** 2, 0) / (v.length || 1)) || 1; }); }
       const a = CF.v(r);
       return pool.map(x => { const b = CF.v(x); let d = 0, w = 0; CF.w.forEach(([f, wt]) => { if (a[f] != null && b[f] != null) { d += wt * ((a[f] - b[f]) / S._sd[f]) ** 2; w += wt; } }); return { x, d: w >= 2 ? Math.sqrt(d / w) : 99 }; })
         .sort((p, q) => p.d - q.d).slice(0, k).map(p => p.x);

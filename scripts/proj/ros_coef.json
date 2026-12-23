@@ -1,5 +1,5 @@
 {
- "what": "scripts/proj/ros_model.py steps 2 and 3. Written by scripts/backtests/ros_tags/lab.py; don't edit by hand.",
+ "what": "scripts/proj/ros_model.py steps 2 and 3. Written by scripts/backtests/ros_tags/lab.py, then its tags by lab2.py; don't edit by hand.",
  "seasons": [
   2018,
   2025
@@ -347,7 +347,7 @@
   ],
   "ir_min": 4
  },
- "old": "left out",
+ "old": "half his projection this week, then the ruled-out line one game further along (PLAN_2.md, rule 4)",
  "pg": {
   "QB": [
    0.86754,

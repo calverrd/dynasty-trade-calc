@@ -16,7 +16,9 @@ RAW, OUT = sys.argv[1], sys.argv[2]
 SRC = open(os.path.join(HERE, "lab.py")).read()
 CUT = "\nrows, seen = [], None\n"
 assert SRC.count(CUT) == 1
-exec(compile(SRC.split(CUT)[0].replace("os.path.abspath(__file__)", repr(os.path.join(HERE, "lab.py"))), "lab.py (setup)", "exec"))   # noqa: S102
+LOGLINE = 'open(os.path.join(OUT, "results.txt"), "w")'            # its setup opens (and so empties) the first look's printout: not from here
+assert SRC.count(LOGLINE) == 1
+exec(compile(SRC.split(CUT)[0].replace(LOGLINE, "open(os.devnull, 'w')").replace("os.path.abspath(__file__)", repr(os.path.join(HERE, "lab.py"))), "lab.py (setup)", "exec"))   # noqa: S102
 LINES = []
 
 
@@ -107,7 +109,7 @@ for S in GRADED:                               # lab.py holds the model's six cu
     for w in WEEKS:
         if (S, w - 1) not in frames:
             frames[(S, w - 1)] = M.cutoff_frame(df, tg, S, w - 1)
-rows, seen, six = [], None, []
+rows, seen, six, fitw = [], None, [], {}
 for S in TEST:
     b = tags(predict(S, M.CUTOFFS, M.LAST_WEEK))
     b = step2(b, seen)
@@ -118,6 +120,7 @@ for S in TEST:
         tr = seen
         wt, pg = fit_tags(tr, "new"), fit_pg(tr)
         rt, _ = counts(COUNT_FROM, S - 1)
+        fitw.update({(S, q): wt[q] for q in wt})
         for r in x.itertuples():
             W = int(r.k0) + 1
             T = SCH.get((S, FIX.get(r.team, r.team)), ())
@@ -127,7 +130,7 @@ for S in TEST:
                 continue
             w, left, m = wt[r.position], 1 + len(nx), missed(S, W, r.pid, FIX.get(r.team, r.team)) if (S, r.pid) in PLAYED else 0
             u = float(np.clip(w[0] * r.av + w[6], M.AV_LO, M.AV_HI))
-            rows.append(dict(S=S, W=W, pid=r.pid, pos=r.position, new=kind(r.new), old=kind(r.old) if kind(r.old) == "Out" else "", u=u, m=m, left=left, now=int(W in P), y=[int(v in P) for v in nx],
+            rows.append(dict(S=S, W=W, pid=r.pid, pos=r.position, new=kind(r.new), old=kind(r.old) if kind(r.old) == "Out" else "", oldk=kind(r.old), sa=float(r.season_avg), u=u, m=m, left=left, now=int(W in P), y=[int(v in P) for v in nx],
                              a=float(M.tag_avail(w, [r.av], [r.new], [left])[0]), pts=float(r.ppg * M.pg_scale(pg[r.position], [r.ppg])[0]), tot=float(r.ros_pts / r.ros_team_games), rt=rt))
     seen = pd.concat(six)
     print(f"  {S}: {len(rows)} rows", flush=True)
@@ -221,6 +224,25 @@ tg = (G.new != "").values
 say(f"\nRule 5: average miss in PPR points per team game left, {len(G)} player-weeks: PLAN.md's L1 {l1:.3f}, with what ships {new:.3f} ({'fine' if new <= l1 + .005 else 'STOP'}); tagged players only ({int(tg.sum())}): "
     f"{float((G.pts * G.a - G.tot).abs()[tg].mean()):.3f} and {float(np.abs(np.array(tot) - G.tot.values)[tg].mean()):.3f}")
 assert new <= l1 + .005, "rule 5"
+
+# added after the first run, for the pages' text only (nothing is chosen by it): the same rows for a season average, and for what ships on a Tuesday, when the tags are last week's
+tue = []
+for r in G.itertuples():
+    n_ = r.left - 1
+    if r.oldk == "Out":
+        c = r.D
+    elif r.oldk == "IR" and r.S > IR_FROM:
+        c = [0.] + [0. if irq(r.m, j) < 1 else r.rt["ir"][min(irq(r.m, j), Q) - 1] or 0. for j in range(1, n_ + 1)]
+    elif r.oldk == "IR":                        # before the four-game rule has a season to count: PLAN.md's shift, as in rule 5
+        w = fitw[(r.S, r.pos)]
+        c = [0.] + [min(1., max(M.AV_LO, r.u + w[1] + w[2] * r.left) * r.left / n_)] * n_
+    else:
+        c = r.B
+    tue.append(r.pts * sum(c) / r.left)
+say(f"What ships, the same {len(G)} player-weeks: {new:.3f} with this week's tags, {float(np.abs(np.array(tue) - G.tot.values).mean()):.3f} on a Tuesday (last week's tags), against {float((G.sa - G.tot).abs().mean()):.3f} for the season average")
+for q in M.POS:
+    m_ = (G.pos == q).values
+    say(f"  {q:3s} {float(np.abs(np.array(tot) - G.tot.values)[m_].mean()):.2f} / {float(np.abs(np.array(tue) - G.tot.values)[m_].mean()):.2f} against {float((G.sa - G.tot).abs()[m_].mean()):.2f}   ({int(m_.sum())})")
 
 rates, n = counts(COUNT_FROM, 2025)
 say("\nCounted on every season (Out, Doubtful, Questionable 2012-2025; IR 2022-2025), for scripts/proj/ros_coef.json:")

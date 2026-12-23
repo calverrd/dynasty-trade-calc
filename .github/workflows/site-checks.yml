@@ -65,6 +65,12 @@ jobs:
         if: always()
         run: node tests/site/check_arch_cal.mjs .
 
+      # the player card as one piece (Dec 22, owner): whose stats it shows, against every tab it shares a number with, its words
+      # at game time, in January, in May, in the next Week 1 and after the draft, late files, Back on a phone; about 2 minutes
+      - name: Player card
+        if: always()
+        run: node tests/site/check_card.mjs .   # Tailwind from its CDN, as the Rookies step: the phone check measures the layout
+
       # the Prospects page (Gemini's audit, Dec 14): the page's odds and best-two formulas against every row the model files
       # scored (TE on both file formats), the caps, the model-shape guard, filters, sorts, Show more, the pick editor and
       # its saved edits, an injected draft file / 404 model file / slow model file, phones, and every prospect's player

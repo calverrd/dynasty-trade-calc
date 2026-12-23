@@ -59,7 +59,7 @@ The first start stopped with a missing-key error before anything was graded (the
 
 ## Results (Dec 22 2026)
 
-out/results_2.txt: 14,795 player-weeks, 2019–2025, Weeks 5–16. Run twice, the same to the digit.
+out/results_2.txt: 14,795 player-weeks, 2019–2025, Weeks 5–16. Run three times, the same to the digit (the third added the "What ships" lines).
 
 | Later games of | P0, the page as reviewed | P1, the review's cap | P2, counted rates | P2 better than both | Ships |
 |---|---|---|---|---|---|
@@ -69,6 +69,8 @@ out/results_2.txt: 14,795 player-weeks, 2019–2025, Weeks 5–16. Run twice, th
 
 - **Tags left over from the last game** (689 player-weeks, this week's game and the later ones): D 0.2216, B 0.2323, 5 of 7 seasons. D ships.
 - **Guard:** the average miss over everyone goes from 3.903 to 3.883 PPR points a team game, and over tagged players from 3.357 to 3.251.
+- **What ships, for the pages' text** (printed after the first run; nothing was chosen by it): over the same player-weeks the average miss is 3.88 PPR points a team game with this
+  week's tags and 4.05 on a Tuesday, against 4.72 for a season average. PLAN.md's 3.86 and 3.98 are the first version's, at the model's six cutoffs.
 - **The review was right about the size of it.** The next game after being ruled out: played 38% of the time (2019–2025), given 54% by the weights and 33% by the counts. On IR: played 5%,
   given 26% and 6%. The page then added this week's share on top, so with two games left it showed 100% and 82–88%. Its cap alone barely helps: with more than one game left a
   tagged player's flat chance was already under his untagged one, so the cap touched 33 of 697 rows. What was wrong is one number for every game left.

@@ -377,7 +377,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - `kdst_log.py:171–174`: Dedupe snapshots by `run` (fixes live duplicate in `2026-w13-kdst.json`).
   - Atomic `.tmp` + `os.replace` writes in `build_proj.py` (`L373, L424`), `build_lines.py` (`L31`), `scorecard.py` (`L317`), and `kdst_log.py` (`L173, L241`).
 - **Weekly Report (`report.html:245`):** Add `Doubtful` to `HURT` (`/^(IR|PUP|NFI|Sus|Out|Doubtful)/i`) to match `write_column.py:41` (`OUTISH`).
-- **Player Cards `#pmn` (`index.html:3899–4357, 12250–12254`):**
+- **Player Cards `#pmn` (`index.html:3899–4357, 12250–12254`):** *(all done: the `pmnPriorTable` labels and the Overview line earlier, the rest Dec 22 in the card audit, log at the end)*
   - `pmnSignalList()` (`L4187–4196`): Sync with Scout's `riserTag()` (`HOLD` / `WATCH` / `WAIT A GAME` / `MOSTLY PRICED` with `VG.up_priced_beat%` and column note).
   - `pmnRangeBlock()` / `frRanges()` (`L4320–4355`): Pass `p`, check `longOut(p.id, null)` (`null` ownerKey so stale manager IR slots on healthy players don't suppress the bar).
   - `pmnPriorTable()` (`L4238, 4277`): `QB` → `any of Years 1–3`; `WR/RB/TE` → `any season`.
@@ -929,3 +929,14 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Needs a confirmation pass on these fixes.
 - After the push: GitHub's first run of the updated tests/site/check_kdst.mjs failed on a missing library (it runs scripts/proj/kdst_log.py, which needs pandas; the job never installed it). site-checks.yml installs it now; reproduced and checked in a clean
   environment (without: the same error; with: 47 of 47). The other 38 steps passed, and nothing on the site was involved.
+
+### Log — The player card audited as one piece (Dec 22, branch `card-audit` off main 32553f2)
+- Owner: "Audit the player card on my dynasty site as one piece, and fix the bugs you find." What was wrong and what's left: NOTES, the Player card audit note under "Audit status"; January items J26, J27, J28.
+- Bug fixes only. No model, projection, odds or ranking changed: on the 554 cards of the made-up league, every tab read before and after, no number turned into another one
+  (what left: finish odds on 6 IR cards, "0.0" for a comp with no season, old seasons that weren't his).
+- Changed: index.html (the card: `statsGidOf`, `statsNameSpan`, `statsCanBe`, `valuedElsewhere`, `pmnDrafted`, `pmnWhyBoth`, `pmnResultPanel`, `pmnSeasonLbl`, `pmnLate`; shared: `riserCall`, `rptCurrent`, `y2HitTxt`,
+  `y2ResTxt`, `y2Badge`, `playerByRef`, `schedEdgeNext4`, `loadTradesFrame`), bucket-explorer.html (`wrmStatComps`), NUMBERS.md (N192, N193), NOTES.md, this board.
+- Tests: new tests/site/check_card.mjs, 108 checks (one added after Gemini's pass: no two men share a name, position and class): all pass, 65 of them fail on 32553f2. check_moments.mjs opens one card of each kind (was none): 4,832 passed, 0 failed (32553f2: 4,802 and 30). moments.mjs drops a finished season's `final` at a moment
+  inside it, so these don't go red in January. check_jan_staged.mjs and check_site.mjs follow two wording changes. The other checks: same results as before.
+- Workflow: site-checks.yml runs check_card.mjs (about 2 minutes; the job took 13 of its 20 before).
+- Gemini, Dec 22: no blockers, signed off (the card, and the shared parts of the Value chart, Stats, Scout & Waivers, Profile Buckets and Trade Log named in NOTES "Audit status"). Its points were tested; what came of them is in the NOTES note, and J27 and J28.

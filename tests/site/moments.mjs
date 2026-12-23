@@ -81,7 +81,8 @@ export function buildMoment(ROOT, M) {
     'data/streamers.json': b => ({ ...b, season: ps, week: pw, run: new Date(built).toISOString().slice(0, 16) + 'Z', ko: Object.fromEntries(wkG.flatMap(g => [g.home, g.away].map(t => [ALIAS[t] || t, new Date(g.ko).toISOString().slice(0, 16) + 'Z']))) }) };
   // season stats as they stood after the last Tuesday refresh
   const thru = M.season && M.season > 2026 ? 18 : M.type === 'regular' ? M.week - 1 : 18;
-  files['data/stats/2026.json'] = b => { const o = { ...b, weeks: Math.min(b.weeks, thru), players: {} }; Object.entries(b.players).forEach(([k, p]) => { const rows = p.rows.filter(r => r[0] <= thru); if (rows.length) o.players[k] = { ...p, rows }; });
+  files['data/stats/2026.json'] = b => { const o = { ...b, final: thru >= 18 && !!b.final, weeks: Math.min(b.weeks, thru), players: {} };   // (Dec 22) once the real season is over its file says final; at a moment inside it, it isn't
+    Object.entries(b.players).forEach(([k, p]) => { const rows = p.rows.filter(r => r[0] <= thru); if (rows.length) o.players[k] = { ...p, rows }; });
     if (Array.isArray(b.k)) o.k = b.k.filter(r => r[0] <= thru); if (b.def && b.def.rows) o.def = { ...b.def, rows: b.def.rows.filter(r => r[0] <= thru) }; return o; };
   // hurt: a starter whose game is being played right now, tagged Out (your opponent's first, else anyone's)
   const hurt = M.hurt ? (() => { const rs = body[`/league/${L}/matchups/${M.week}`], me = rs[0] && rs.find(x => x.roster_id === 1), L1 = [...rs.filter(x => me && x.matchup_id === me.matchup_id && x !== me), ...rs];

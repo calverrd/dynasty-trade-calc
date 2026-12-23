@@ -80,18 +80,24 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
 - **Streamers** (`scripts/proj/build_streamers.py`): a rank band on the week's slate, on the shown number (N8, backtested 2022–2025 on step 1: 33% of
   listed players usable), with backup floors and reason thresholds (N10–N12). D/ST and K pace pulls: P11–P13.
 
-- **Rest of season** (Scout & Waivers → Waivers → Cheat sheet; scripts/proj/ros_model.py and build_ros.py, data/ros.json; N192, N193; since Dec 22 2026). This week is
-  Proj. A later week is his stats a game in the league's scoring × his chance of playing each game left, 0 on a bye; kickers and D/ST keep their own model for each week's
+- **Rest of season** (Scout & Waivers → Waivers → Cheat sheet; scripts/proj/ros_model.py and build_ros.py, data/ros.json; N194–N196; since Dec 22 2026). This week is
+  Proj. A later week is his stats a game in the league's scoring × his chance of playing that game, 0 on a bye; kickers and D/ST keep their own model for each week's
   game. Rest of season adds up the fantasy weeks left.
   - **The model** is the redraft site's, refit without its expert ranks: a ridge fit per stat and boosted trees for the share of games he plays, from season-to-date, last-4 and
     last-season rates, expected stats, team volume and shares; each stat capped, then combined with his season rate; then his injury tag.
-  - **Injury tags** are applied by the page, on the day. An Out, Doubtful or Questionable left over from the last game is left out until the new week's reports (Wednesday evening,
-    or the evening before a game that comes sooner), and the player is marked DNP or, if he played in that game, HURT; a player on IR counts as back once Sleeper projects him.
-  - **Tested** on 2019–2025, each season by models and weights from earlier ones (top 30 QB, 60 RB, 72 WR, 30 TE after Weeks 4–14; 8,064 rows; points per team game left through
-    Week 17, a missed game 0), full-sample average miss: 3.86 PPR points with this week's tags, 3.98 on a Tuesday or Wednesday, 4.61 for the season average. QB 5.02, RB 3.78, WR 3.72, TE
-    3.19. 2026 through Week 15, looked at once after the rules: 3.92 and 4.00 against 4.73.
+  - **Injury tags** are applied by the page, on the day, one game at a time, as the share of such players who were back by then (2012–2025; IR from 2022, when four games became the
+    minimum). Ruled out, Doubtful or suspended: 0 this week, then 35, 56, 67, 72, 73, 75, 75 and 71% (eight games on, and after), never above his chance with no tag. On IR, PUP or NFI: 0
+    until he has missed four games, then 11, 20, 28, 35, 42, 45, 42%. Questionable: a small fitted cut for every game.
+  - **Old tags.** An Out, Doubtful or Questionable left over from the last game is old until the new week's reports (Wednesday evening, or the evening before a game that comes
+    sooner). An old Out or Doubtful gives half his projection this week and the line above one game further along, marked DNP or, if he played in that game, HURT; an old Questionable
+    does nothing. A player on IR whom Sleeper projects this week gets the same half.
+  - **Tested** on 2019–2025, each season by models, weights and counts from earlier ones (top 30 QB, 60 RB, 72 WR, 30 TE at Weeks 5–16; 14,795 player-weeks; points per team game left
+    through Week 17, a missed game 0), full-sample average miss: 3.88 PPR points with this week's tags, 4.05 on a Tuesday or Wednesday, 4.72 for the season average. QB 5.05, RB 3.80, WR
+    3.78, TE 3.13. On tagged players' own later games the counted rates beat one shift over all games left: Brier 0.2175 against 0.2489 (Out and Doubtful, 6 of 7 seasons), 0.1626 against
+    0.2051 (IR, 3 of 3). 2026 through Week 15, looked at once, with the first version's tags: 3.87 and, on Tuesdays, 4.00 against 4.73.
   - **Weak spots:** nothing before Week 4 is in; no matchups in later weeks at the four positions (the redraft lab found almost no gain from them); the league's report stood in for
-    Sleeper's tags in the test, and it comes out before games, so leaving out the tag of a player hurt in his last game (HURT) is untested; the redraft site's version with fresh expert ranks is closer (2026: 3.58 against 3.79 without, that site's own test).
+    Sleeper's tags in the test; half for a player hurt in his last game rests on 14 players in the site's logs (5 played); a healthy player's chance is one number for every game left, a
+    little low for the next one; the redraft site's version with fresh expert ranks is closer (2026: 3.58 against 3.79 without, that site's own test).
 
 ## 3. Role Forecast ("Role Fcst" and "≈ PPG" on the Stats tab)
 

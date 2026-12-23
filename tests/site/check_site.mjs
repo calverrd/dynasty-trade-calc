@@ -357,7 +357,7 @@ try {
       }
     }
     // R37-01: a player who still has Year 2-3 odds gets no age-table panel (it read as a contradiction beside them)
-    const at = JSON.parse(await ev(page, `(() => { const ys = P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && (lifeStage(p) || {}).stage === 'y2' && sellInfo(p));
+    const at = JSON.parse(await ev(page, `(() => { const ys = P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && (lifeStage(p) || {}).stage === 'y2' && !((lifeStage(p) || {}).y || {}).settled && sellInfo(p));   // (Dec 22) settled: his Years 2 and 3 are over, so the next-year line is back
       return JSON.stringify({ n: ys.length, shown: ys.filter(p => pmnAgePanel(p) || sellLine(p)).map(p => p.name).slice(0, 4) }); })()`));
     if (!at.n) note('age table on Year 1-3 players', 'no Year 2-3 player with an age-table cell in this data; check skipped');
     else if (at.shown.length) fail('age table on Year 1-3 players', `shown for ${at.shown.join(', ')}`);
