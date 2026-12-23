@@ -103,6 +103,10 @@ def counts(lo, hi):
 
 
 # ---- PLAN.md's walk-forward numbers, at every week from 4 to 15
+for S in GRADED:                               # lab.py holds the model's six cutoffs; the ones between are only predicted, never trained on
+    for w in WEEKS:
+        if (S, w - 1) not in frames:
+            frames[(S, w - 1)] = M.cutoff_frame(df, tg, S, w - 1)
 rows, seen, six = [], None, []
 for S in TEST:
     b = tags(predict(S, M.CUTOFFS, M.LAST_WEEK))

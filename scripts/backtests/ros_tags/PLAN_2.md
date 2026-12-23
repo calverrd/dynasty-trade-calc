@@ -53,6 +53,10 @@ Brier score: the average squared gap between the chance and whether he played, o
 
 The production numbers are then counted on every season (Out, Doubtful, Questionable 2012–2025; IR 2022–2025) and written to scripts/proj/ros_coef.json.
 
+## Runs
+
+The first start stopped with a missing-key error before anything was graded (the weeks between the model's six cutoffs hadn't been built); nothing was seen. The next run is the first.
+
 ## Where I'd look hardest for my own error
 
 - The league's report and roster stand in for Sleeper's tags, as in PLAN.md.
