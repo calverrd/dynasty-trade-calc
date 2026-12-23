@@ -253,9 +253,15 @@ side checks are in prospects_v3/looks.
 ## Rest-of-season rows, 2018–2025 (its own dataset; section started Dec 22 2026, scored in 2026)
 Player-cutoffs after Weeks 4–14 with what each player did through Week 17. The redraft site's ROS lab built the model on the same kind of rows (its runs 1–4, that repo);
 those looks are counted there.
-- **Dec 22, owner's ask (the redraft site's Cheat Sheet here, on our own numbers; branch `cheat-sheet`, scripts/backtests/ros_tags/PLAN.md, filed with its code at 95d72f1 before
-  the first run; k = 2):** no expert ranks. (1) Thursday on: do injury tags help the chance of playing (no tags against the redraft's form refit on 2018–2025)? (2) Tuesday and
+- **Dec 22, owner's ask (the redraft site's Cheat Sheet here, on our own numbers; branch `cheat-sheet`, scripts/backtests/ros_tags/PLAN.md, filed with its code before the
+  first run; that commit, 95d72f1, was lost with the work machine before a push and is 33c24a4 now, put back from the chat's record; k = 2):** no expert ranks. (1) Thursday on: do injury tags help the chance of playing (no tags against the redraft's form refit on 2018–2025)? (2) Tuesday and
   Wednesday: an Out, Doubtful or Questionable left over from the last game is left out, or read with its own weights. 2026 is printed once, after the rules decide.
+  **Scored Dec 22** (2019–2025, 8,064 player-cutoffs, each season by models and weights from earlier ones; average miss, PPR points per team game left through Week 17): (1) the tags
+  ship, 3.861 against 4.066, 7 of 7 seasons; (2) old tags left out: on the 945 rows with one, their own weights came to 4.226 against 4.286 but won only 4 of 7 seasons (the rule asked
+  for 5). The season average misses by 4.608. 2026 after the rules, through Week 15: 3.92 (Thursday on) and 4.00 (Tuesday, Wednesday) against 4.73. scripts/backtests/ros_tags/out/results.txt.
+- **Dec 22, a second look, after a review of the Cheat Sheet before its push (PLAN_2.md, filed with its code at 1060ff1 before the first run; k = 3):** what a tag does to the weeks after
+  this one. The rule above moved the whole season's chance and put all of it in later weeks, so with two games left a player ruled out got 100% for the next one. Counted return rates
+  against that rule and the review's two rules, on tagged players' own later games. Not blind: the counts over all seasons were read first (the plan lists them).
 
 ## Waiver order (its own dataset; section started Dec 21 2026)
 - Earlier: P14's games / (games + 1) discount (Dec 6); the Strong role and fluke tags (brief 41, J10).
