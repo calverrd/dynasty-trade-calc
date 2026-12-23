@@ -1002,3 +1002,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Also on this branch: the audit table with Gemini's answer of Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines confirmed).
 - Gemini, Dec 23, before the push: all three changes and the 90-minute line confirmed, no blockers (League tab, How it works). What those pages still wait for is other branches' work: the audit table in NOTES.
 - Tests: every script that reads the League tab or its code passes on 8ade32a, check_moments 5,024 of 5,024. After the push, all of GitHub's Site checks passed on 9dc1ff4.
+
+### Log — More January plans, and gusts in the weather log (Dec 23, branch `jan-plans-dec23` off main de66044; not pushed)
+- Owner: "yes. write the plans for january."
+- New: scripts/backtests/jan_more/PLANS.md (J32 to J38, drafts, nothing run or registered); NOTES §8, one entry.
+- scripts/proj/weather.py: the shadow log asks for `wind_gusts_10m` and keeps the strongest in the game's window as `gust_mph`. Logged only: no term, page or projection reads it. tests/proj/test_weather.py 15 (was 14).
+- Needs: Gemini's pass on the logger, Fable's and Gemini's on the plans.
