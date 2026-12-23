@@ -8041,6 +8041,7 @@
         if (m.notYet && !m.opp) { muLbl = 'Season'; muVal = 'Not started'; }
         else if (m.over) { muVal = 'Season over'; muNote = res ? `Wk ${m.w}: ${res}` : ''; }
         else if (m.opp) { muVal = `vs ${esc(T[m.opp] ? T[m.opp].n : '')}`; muNote = [res, m.pa != null && (!res || m.live) ? `${pc(m.pa)} to win` : ''].filter(Boolean).join(' · '); }
+        else if (m.idle && m.idle.endsWith(MU_NOPOST)) { muVal = m.idle.slice(0, -MU_NOPOST.length); muNote = 'Opponent not posted yet'; }
         else if (m.idle) { muVal = / bye$/.test(m.idle) ? 'Bye' : 'No game'; muNote = m.idle; }
         else { muVal = m.bye ? 'Bye' : 'No game'; }
       }
@@ -9918,14 +9919,51 @@
       const R = Math.max(0, ...arr.map(e => Number(e.r) || 0));
       return arr.filter(e => Number(e.r) === r && (e.p == null || Number(e.p) === 1)).sort((a, b) => a.m - b.m).slice(0, 2 ** (R - r));
     }
-    // a team with no game in a playoff week: on a bye, knocked out, or never in it (all read "Bye" before)
+    // (Dec 22) Sleeper leaves a finished round blank for a day or two: no results, and no teams in the next round's games. On Tuesday, Dec 22 every team in a bracket
+    // read "Knocked out" and the title odds played Week 15 again. Until Sleeper fills it in, a finished game goes by the scores Sleeper has for that week, and the next
+    // round's teams by its own "winner (or loser) of game N". The higher score goes through, except in a Toilet Bowl (its playoff_type 0), where the lower one does:
+    // the same as Sleeper in all 249 games, and all 256 teams it then moved on, of the owner's leagues' finished brackets, 2019-2025. A level score goes to the higher
+    // seed; in a Toilet Bowl it waits for Sleeper. est marks a result read off the scores.
+    function brFill(arr, scoreOf, rankOf, low) {
+      const out = arr.map(e => ({ ...e })), by = {}; out.forEach(e => { by[e.m] = e; });
+      out.slice().sort((a, b) => Number(a.r) - Number(b.r) || a.m - b.m).forEach(e => {
+        ['t1', 't2'].forEach(k => { const f = e[`${k}_from`], g = f && by[f.w != null ? f.w : f.l], t = g && (f.w != null ? g.w : g.l); if (e[k] == null && t != null) e[k] = t; });
+        if (e.w != null || e.t1 == null || e.t2 == null) return;
+        const a = scoreOf(Number(e.r), e.t1), b = scoreOf(Number(e.r), e.t2);
+        if (a == null || b == null || (a === b && (low || !rankOf))) return;
+        const one = a === b ? rankOf(e.t1) < rankOf(e.t2) : (a > b) !== low;
+        e.w = one ? e.t1 : e.t2; e.l = one ? e.t2 : e.t1; e.est = true;
+      });
+      return out;
+    }
+    // Sleeper's two brackets, with any finished round it hasn't settled filled in from that week's scores; null while something loads
+    function muBracketNow(lid) {
+      const br = muBrackets(lid), lg = activeLeague, d = playoffData();
+      if (!br || !d || !br.w.length || Number(lg.playoffType)) return br;   // two-week rounds stay as Sleeper has them
+      const s = d.state || {}, sw = Number(s.week) || 0, ended = (s.season && lg.season && String(s.season) !== String(lg.season)) || s.season_type === 'off' || s.season_type === 'post';
+      const rows = {}; let wait = false;
+      new Set([...br.w, ...br.l].filter(e => e.w == null).map(e => Number(e.r))).forEach(r => {
+        const w = d.regEnd + r, k = `${lid}|${w}`, data = MU.fresh[k] || MU.cache[k];
+        if (!ended && w >= sw) return;   // not over yet
+        if (!data) { muFetchWeek(lid, w, false); wait = true; return; }
+        if (data.some(x => ptsOf(x) > 0)) { rows[r] = {}; data.forEach(x => { rows[r][x.roster_id] = x; }); }
+      });
+      if (wait) return null;
+      if (!Object.keys(rows).length) return br;
+      const m = playoffModel(), rankOf = m ? poRankOf(m) : null, scoreOf = (r, rid) => (rows[r] && rows[r][rid] ? ptsOf(rows[r][rid]) : null);
+      return { w: brFill(br.w, scoreOf, rankOf, false), l: brFill(br.l, scoreOf, rankOf, Number(lg.losersType) !== 1) };
+    }
+    // a team with no game in a playoff week (all read "Bye" before Dec 21): on a bye, knocked out, still in with its game not posted, or never in it.
+    // (Dec 22) Only a loss up to that round counts: a team that had a bye in Round 1 and lost in Round 2 read "Knocked out" in Round 1's week too
+    const MU_NOPOST = ', opponent not posted yet';
     function muIdleOf(br, rid, r, losersName) {
       if (!br || !br.w.length) return 'Not playing';
-      const later = arr => arr.some(e => Number(e.r) > r && (e.t1 === rid || e.t2 === rid)), lost = arr => arr.some(e => e.l === rid);
-      if (later(br.w) && !lost(br.w)) return 'Playoff bye';
-      if (br.w.some(e => e.t1 === rid || e.t2 === rid)) return 'Knocked out';
-      if (later(br.l) && !lost(br.l)) return `${losersName} bye`;
-      return 'Missed the playoffs';
+      const has = e => e.t1 === rid || e.t2 === rid;
+      const at = arr => (!arr.some(has) ? '' : arr.some(e => Number(e.r) <= r && e.l === rid) ? 'out' : arr.some(e => has(e) && Number(e.r) < r && e.w == null) ? 'open'
+        : arr.some(e => has(e) && Number(e.r) > r) ? 'bye' : arr.some(e => Number(e.r) >= r) ? 'next' : 'done');   // open: an earlier game of his has no result yet
+      const w = at(br.w), l = at(br.l);
+      if (w) return w === 'out' ? 'Knocked out' : w === 'open' ? 'Not decided yet' : w === 'bye' ? 'Playoff bye' : `Still in${MU_NOPOST}`;
+      return l === 'bye' ? `${losersName} bye` : l === 'next' ? `${losersName}${MU_NOPOST}` : 'Missed the playoffs';
     }
     // ---- Lineup check (Matchups): best projected lineup for your team vs the one set in Sleeper ----
     // Greedy fill in order of how restrictive a slot is (QB, RB, WR, TE, then W/R, W/T, FLEX, SUPER_FLEX), which is
@@ -10090,8 +10128,13 @@
       const m = playoffModel();
       const sim = !isPo && status !== 'final' && m && w === m.G + 1 ? simulatePlayoffs() : null;   // stakes: next week only
       const keyByRid = {}; owners.forEach(o => { keyByRid[T[o].rid] = o; });
+      const br = isPo ? muBracketNow(lid) : null;
+      // (Dec 22) Sleeper puts up a round's lineups a day or two before its games: until then the teams its own bracket puts together are paired here
+      const pairOf = {};
+      if (br && data && data.length && data.every(x => x.matchup_id == null)) [...br.w, ...br.l].forEach((e, i) => { if (Number(e.r) === r && e.t1 != null && e.t2 != null) pairOf[e.t1] = pairOf[e.t2] = 901 + i; });
+      const midOf = x => x.matchup_id ?? pairOf[x.roster_id] ?? null, unposted = Object.keys(pairOf).length > 0;
       const groups = {}, bye = [];
-      (data || []).forEach(x => { const o = keyByRid[x.roster_id]; if (!o) return; if (x.matchup_id == null) bye.push(x); else (groups[x.matchup_id] = groups[x.matchup_id] || []).push(x); });
+      (data || []).forEach(x => { const o = keyByRid[x.roster_id], id = midOf(x); if (!o) return; if (id == null) bye.push(x); else (groups[id] = groups[id] || []).push(x); });
       const mineOf = g => g.some(x => keyByRid[x.roster_id] === ME);
       const games = Object.entries(groups).map(([id, g]) => ({ id, g: g.sort((a, b) => (keyByRid[b.roster_id] === ME) - (keyByRid[a.roster_id] === ME)) }))
         .sort((a, b) => mineOf(b.g) - mineOf(a.g) || Number(a.id) - Number(b.id));
@@ -10101,7 +10144,6 @@
         const v = data.filter(x => keyByRid[x.roster_id] && x.points != null).map(ptsOf).sort((a, b) => a - b);
         if (v.length) med = v.length % 2 ? v[(v.length - 1) / 2] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2;
       }
-      const br = isPo ? muBrackets(lid) : null;
       const losersName = Number(lg.losersType) === 1 && !(LEAGUE_RULES[lid] && LEAGUE_RULES[lid].bracket) ? 'Consolation' : 'Toilet Bowl';   // a league whose own rules run one calls it that
       const brLabel = (a, b) => {
         if (!br) return '';
@@ -10218,7 +10260,7 @@
         </div></div>
         ${canRefresh && (at || MU.failed[k]) ? `<div class="text-[10px] ${MUTED}">${MU.failed[k] ? 'Sleeper didn\'t answer just now. ' : ''}${at ? `Updated ${at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}` : MU.failed[k] ? 'Showing the last scores loaded.' : ''}</div>` : ''}
         ${!data ? `<div class="text-xs ${MUTED}">Loading Week ${w} from Sleeper…</div>` : !games.length && !bye.length ? `<div class="text-xs ${MUTED}">No matchups for Week ${w} yet.</div>` : `
-        ${pjOn ? muLineupCheck((data || []).find(x => keyByRid[x.roster_id] === ME && !(isPo && x.matchup_id == null)), lg) : ''}
+        ${unposted ? `<div class="text-[11px] ${MUTED}">Sleeper hasn't posted this week's games yet: they're paired from its bracket and last week's scores.</div>` : ''}${pjOn ? muLineupCheck((data || []).find(x => keyByRid[x.roster_id] === ME && (!isPo || midOf(x) != null || muIdleOf(br, x.roster_id, r, losersName).endsWith(MU_NOPOST))), lg) : ''}
         ${!pjOn && status !== 'final' && PROJ.doc && PROJ.sl && Number(PROJ.wk) < w ? `<div class="rounded-lg border border-amber-500/50 bg-amber-500/5 p-2 text-[11px] text-amber-800 dark:text-amber-200">Week ${w}'s projections aren't built yet (the newest file is Week ${esc(PROJ.wk)}), so there are no projected scores or lineup check. The projections job runs Thursday, Saturday and Sunday mornings, again on Sundays after the inactive lists post, and with the Tuesday refresh.</div>` : ''}
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">${shown.map(card).join('')}</div>
         ${phone && games.length > shown.length ? `<button type="button" data-mu-all="1" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show all ${games.length} games</button>` : phone && MU.all && games.length > 1 ? `<button type="button" data-mu-all="0" class="w-full py-1.5 rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] text-xs font-bold">Show only my matchup</button>` : ''}
@@ -10359,11 +10401,18 @@
       go(1, {}, [], 1);
       return ok ? { champ, fin, R, games } : null;
     }
+    // seeds: the league's own order where it has division spots, else record then points (as the playoff model breaks ties)
+    function poRankOf(m) {
+      const keyOf = {}; owners.forEach(o => { keyOf[T[o].rid] = o; });
+      const byRec = m.keys.slice().sort((a, b) => m.w0[m.ix[b]] - m.w0[m.ix[a]] || m.pf0[m.ix[b]] - m.pf0[m.ix[a]]);
+      const seeds = m.quota ? playoffSeeds(byRec.map(k => m.ix[k]), m.pt, m.quota, m.div, null).map(i => m.keys[i]) : [], bySeed = [...seeds, ...byRec.filter(k => !seeds.includes(k))];
+      return rid => bySeed.indexOf(keyOf[rid]);
+    }
     // what the card shows once the regular season is over: { wait } while things load, { msg }, or the odds
     function playoffNow() {
       const lg = activeLeague, lid = lg.id, d = playoffData(), m = playoffModel();
       if (!d || !m || m.left > 0) return null;
-      const br = muBrackets(lid);
+      const br = muBracketNow(lid);   // (Dec 22) last round's results from its scores until Sleeper has them: the odds played finished games again
       if (!br) return { wait: true };
       if (!br.w.length) return { msg: 'Sleeper hasn\'t posted this league\'s bracket yet.' };
       const s = d.state || {}, sw = Number(s.week) || 0, pws = d.regEnd + 1, R = Math.max(...br.w.map(e => Number(e.r) || 0));
@@ -10378,9 +10427,7 @@
       const row = {}; data.forEach(x => { row[x.roster_id] = x; });
       const ix = rid => m.ix[keyOf[rid]], later = (a, b) => (ix(a) == null || ix(b) == null ? 0.5 : muCdf((m.mu[ix(a)] - m.mu[ix(b)]) / (m.sd * Math.SQRT2)));
       const posted = sw === w && data.some(x => ptsOf(x) > 0), pj = muProjFor(w), gameOf = muGameOf(w), done = posted && muWeekDone(w), memo = {};
-      // seeds: the league's own order where it has division spots, else record then points (as the playoff model breaks ties)
-      const byRec = m.keys.slice().sort((a, b) => m.w0[m.ix[b]] - m.w0[m.ix[a]] || m.pf0[m.ix[b]] - m.pf0[m.ix[a]]);
-      const seeds = m.quota ? playoffSeeds(byRec.map(k => m.ix[k]), m.pt, m.quota, m.div, null).map(i => m.keys[i]) : [], bySeed = [...seeds, ...byRec.filter(k => !seeds.includes(k))], rankOf = rid => bySeed.indexOf(keyOf[rid]);
+      const rankOf = poRankOf(m);
       // (Dec 21, Gemini) a level score goes to the higher seed, Sleeper's playoff rule (it read 100% for both teams)
       const won = (a, b) => { const x = ptsOf(row[a]), y = ptsOf(row[b]); return x > y || (x === y && rankOf(a) < rankOf(b)) ? 1 : 0; };
       // (Dec 22, Gemini) a game Sleeper has settled goes by its result, as in bracketOdds: a commissioner's change or a late stat fix can go against the score
@@ -10395,7 +10442,7 @@
       const reseed = !!lg.playoffReseed && !m.quota && !m.bracket, o = bracketOdds(br.w, pOf, rankOf, reseed);
       if (!o) return { msg: 'Sleeper\'s bracket for this league couldn\'t be read.' };
       const tb = m.bracket && br.l.length ? bracketOdds(br.l, pOf, rankOf, false) : null;   // leagues whose rules give 1.01 to the Toilet Bowl winner
-      return { o, tb, cur, R, w, keyOf, pOf, row, live: posted && !done && !!(pj && gameOf), pjUsed: !!(pj && gameOf), posted, done };
+      return { o, tb, cur, R, w, keyOf, pOf, row, est: br.w.some(e => e.est), later: rid => br.w.some(e => Number(e.r) > cur && (e.t1 === rid || e.t2 === rid)), live: posted && !done && !!(pj && gameOf), pjUsed: !!(pj && gameOf), posted, done };
     }
     function renderPlayoffNow(el) {
       const x = playoffNow();
@@ -10408,8 +10455,8 @@
       const opp = {}; x.o.games[x.cur].forEach(e => { if (e.t1 != null && e.t2 != null) { opp[e.t1] = e.t2; opp[e.t2] = e.t1; } });
       const rows = Object.keys(x.o.champ).map(Number).concat(Object.keys(opp).map(Number)).filter((r, i, a) => a.indexOf(r) === i && x.keyOf[r])
         .map(rid => ({ rid, k: x.keyOf[rid], t: x.o.champ[rid] || 0, f: x.o.fin[rid] || 0, op: opp[rid] })).filter(r => r.t > 0 || r.op != null).sort((a, b) => b.t - a.t || b.f - a.f);
-      const wk = r => (r.op == null ? 'Bye' : (p => `<b class="tabular-nums">${pc(p)}</b> <span class="${MUTED}">vs ${esc(T[x.keyOf[r.op]].n)}${x.posted && x.row[r.rid] && x.row[r.op] ? ` · ${ptsOf(x.row[r.rid]).toFixed(1)}–${ptsOf(x.row[r.op]).toFixed(1)}` : ''}</span>`)(x.pOf(x.cur, r.rid, r.op)));
-      const rd = x.cur === x.R ? 'Championship week' : `Round ${x.cur} of ${x.R}`, sub = `${rd}, Week ${x.w}${x.live ? ', games in progress' : x.done ? ', games over' : ''}. This week's chances ${x.pjUsed ? `${x.posted ? 'count the score so far and' : 'use'} the projections of starters still to play, as on the Matchups card` : 'use each team\'s season strength (its projections aren\'t loaded)'}${x.cur < x.R ? '; later rounds use season strength (points per game so far and the Win Now lineup)' : ''}. The bracket is Sleeper's, and every way it can still go is added up. The weekly chance was tested on 1,225 finished games (2023–2025); title odds can't be tested on this few champions, so read them loosely.`;
+      const wk = r => (r.op == null ? (x.later(r.rid) ? 'Bye' : `<span class="${MUTED}">Opponent not posted yet</span>`) : (p => `<b class="tabular-nums">${pc(p)}</b> <span class="${MUTED}">vs ${esc(T[x.keyOf[r.op]].n)}${x.posted && x.row[r.rid] && x.row[r.op] ? ` · ${ptsOf(x.row[r.rid]).toFixed(1)}–${ptsOf(x.row[r.op]).toFixed(1)}` : ''}</span>`)(x.pOf(x.cur, r.rid, r.op)));
+      const rd = x.cur === x.R ? 'Championship week' : `Round ${x.cur} of ${x.R}`, sub = `${rd}, Week ${x.w}${x.live ? ', games in progress' : x.done ? ', games over' : ''}. This week's chances ${x.pjUsed ? `${x.posted ? 'count the score so far and' : 'use'} the projections of starters still to play, as on the Matchups card` : 'use each team\'s season strength (its projections aren\'t loaded)'}${x.cur < x.R ? '; later rounds use season strength (points per game so far and the Win Now lineup)' : ''}. The bracket is Sleeper's${x.est ? ' (it hasn\'t filled in last week\'s results yet, so those are read off the scores)' : ''}, and every way it can still go is added up. The weekly chance was tested on 1,225 finished games (2023–2025); title odds can't be tested on this few champions, so read them loosely.`;
       const tb = x.tb ? Object.entries(x.tb.champ).sort((a, b) => b[1] - a[1]).filter(z => z[1] > 0) : [];
       el.innerHTML = cardHead('Title odds', sub) + `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="px-1.5 text-right">Win title</th>${x.cur < x.R ? '<th class="px-1.5 text-right">Reach final</th>' : ''}<th class="px-1.5 text-left">Week ${x.w}</th></tr></thead>
@@ -10914,6 +10961,7 @@
     const ABOUT_CHANGES = [
       ['Dec 22', 'Projections: a player Sleeper still lists as Out from last week no longer shows 0 early in the week. While Sleeper has him back for this game and still projects him, he keeps his projection and reads "was Out". If the tag is still there once his team\'s final injury report is due (two days before the game, one before a Thursday or Friday game), he goes to 0. A player due off IR keeps his projection until he\'s activated or Sleeper drops him. The lineup check, win chances and title odds follow. This rule hasn\'t been tested on past weeks: the return dates weren\'t saved, and are from now on.'],
       ['Dec 22', 'Matchups: the lineup check no longer offers players on your taxi squad or in an IR slot. It never knew who they were, so its best lineup could count points you can\'t start.'],
+      ['Dec 22', 'Playoffs: Sleeper takes a day or two to settle a finished round. Until it does, Matchups and Title odds now go by last week\'s scores: teams that won no longer read "Knocked out", your next game, win chance and lineup check are there on Tuesday, and the odds no longer play last week\'s games again. After the final, the champion is named from the score.'],
       ['Dec 22', 'Projections: Proj now comes from a model that weighs Sleeper and ours player by player, in place of one fixed share per position. Tested on 2022–2026, each season by a model fit on earlier ones, it put 57.3% of close start / sit pairs in the right order, against 57.0% for the old mix and 56.5% for Sleeper, and missed by a little less than the old mix in all 5 seasons. Games under a retractable roof no longer read as outdoors before kickoff: our QB number ran about half a point low there.'],
       ['Dec 22', 'Role Forecast: the ≈ PPG now also knows last season, draft pick, NFL year and whether his last game or two moved away from his season. Average miss over the next four games: RB 3.21, WR 2.92, TE 1.97, from 3.33 / 3.06 / 2.09, better in 6 of 6 held-out seasons. The 0–100 score stays a read of this season\'s role. Both count every game he was on the field; the old version was fit on files that skipped most games without a touch, so it ran high this season (RB +0.2 PPG, TE +0.5).'],
       ['Dec 22', 'Schedule Edge: a new default, Edge: about how many points a game a team\'s position group should score above or below its own average. To points allowed it adds last season, the betting market, home field and roofs. Over the next four weeks it ranked schedules better than raw points allowed in 12 of 12 held-out seasons (8 easiest minus 8 hardest for WRs: 3.5 real points a game, was 2.4). Raw FPA and PAE are one tap away, and This week with posted lines works as before.'],
@@ -11180,7 +11228,7 @@
         ['K projected points', 'Schedule Edge → K and Stats → Projections → K, in your league\'s K scoring. Each game = league kicker average + 0.191 × (his team\'s kicking pace − average), plus, when the game has a betting line (or a rating from recent lines, marked ~), f × (0.076 × (his team\'s implied total − the league\'s average implied total) + 0.069 × the points his team is favored by + 0.367 in a fixed dome − 0.346 outdoors from Week 13 on − 0.071). f = your league\'s kicker average ÷ the same games\' average in standard scoring. A retractable roof gets neither, since nobody says before the game if it will be open. Pace = (team kicker points + 8 × league average) ÷ (games + 8); Last 4 uses the last 4 games. The spread and the cold-weather cut are new (Dec 22): over 2004–2025, each season by weights fit on earlier ones, it put the better of two kickers first 56.8% of the time against 56.3% before, ahead in 18 of 22 seasons; on 2018–2025 alone the lead is small (56.2% vs 56.1%, 6 of 8). Kickers are still close to a coin flip: the average miss is 3.5 points a game. The opposing defense, his accuracy, fourth-down habits and red-zone stalls added nothing', 'Stats → Schedule Edge, Projections'],
         ['Schedule Edge D/ST', 'Rows are defenses to stream; cells grade the offense faced. Per team-game DEF points from play-by-play in the league\'s DEF scoring (standard Sleeper DEF scoring where the league doesn\'t start a DEF). Points allowed leaves out what Sleeper leaves out: interception / fumble-return TDs and safeties its own offense gave up, and TDs off a kick its returner fumbled. Special-teams plays use the def_st_* keys. Checked against Sleeper\'s own box scores (Dec 22): the same points allowed in all 3,166 team-games of 2021–2026, the same score in 98%; the rest is mostly a forced fumble one source credits and the other doesn\'t. MY / FA badges and filters only where the league starts a DEF', 'Stats → Schedule Edge'],
         ['Schedule Edge', 'Edge (the default) = about how many points a game a team\'s whole position group should score above or below its own average, in your league\'s scoring. Each game weighs the points the defense allows there above average (× games ÷ (games + 4)) and what it allowed last season (× 4 ÷ (games + 4)); how the betting market rates that defense (its opponents\' implied totals over its last 6 lines); home or away; playing indoors; and the spread both teams\' recent lines point to. Where the game\'s own line is posted, his team\'s implied total against its usual and the posted spread replace the two market estimates. A defense\'s ratings leave out its games against the team being rated, and market, home, roof and spread count only as far as they differ from the games that team has already played. One ridge fit per position on 2002–2025 (scripts/backtests/sched_edge_v2). This week, once its lines are posted, keeps the older formula: points allowed plus the implied total against its usual (QB 0.47, RB 0.27, WR 0.62, TE 0.27 a point). If last season\'s file or the lines don\'t load, the Edge rests on points allowed alone. A window is the average of its games, byes skipped; teams with no game in it sort last. Raw FPA = points allowed; PAE = what each opponent scored there minus that offense\'s average in its other games; both over the season or the defense\'s last 4 games. Rank 1 = toughest defense, 32 = easiest. Presets: This week (next week with games), Next 3, Next 4, Rest of season (through your league\'s championship week), Playoffs (your league\'s playoff weeks; 15–17 unsynced).', 'Stats → Schedule Edge'],
-        ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Projected score = each lineup\'s starters at their Stats → Projections number, kickers and team defenses included where the league starts them. Your lineup check = your set lineup vs the best projected one, players in an IR or taxi slot left out; each change shows the projected gap and how often the higher projection has scored more at that gap: normal CDF of gap ÷ 9.6 (same position, or RB / WR / TE mixed), ÷ 11.2 (QB against QB, Dec 18) or ÷ 9.8 (a QB against another position), fit on 430,299 same-week pairs of players projected 6+ (QB 12+) in 2022–2025, our projections made walk-forward; only the same-position divisor (was 10.5) moved by more than season-to-season noise (under 54% = coin flip, 54–57% slight lean, 58–62% lean, 63%+ clear call). Close calls = bench players within a coin flip of the weakest starter they could replace. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation)', 'League'],
+        ['Matchups', 'Scores use Sleeper\'s commissioner override when set. Projected score = each lineup\'s starters at their Stats → Projections number, kickers and team defenses included where the league starts them. Your lineup check = your set lineup vs the best projected one, players in an IR or taxi slot left out; each change shows the projected gap and how often the higher projection has scored more at that gap: normal CDF of gap ÷ 9.6 (same position, or RB / WR / TE mixed), ÷ 11.2 (QB against QB, Dec 18) or ÷ 9.8 (a QB against another position), fit on 430,299 same-week pairs of players projected 6+ (QB 12+) in 2022–2025, our projections made walk-forward; only the same-position divisor (was 10.5) moved by more than season-to-season noise (under 54% = coin flip, 54–57% slight lean, 58–62% lean, 63%+ clear call). Close calls = bench players within a coin flip of the weakest starter they could replace. Win chance = normal CDF of (expected score A − B) ÷ (weekly spread × √2) from the playoff model. Playoff swing (next week only) = odds if they win − odds if they lose, shown at 10+ points. Median line in median-game leagues; Beat median = strictly above. Bench = sum of non-starters\' points. Order: your game, then (swing A + swing B) × closeness (1 − |win chance − 50%| × 2) for upcoming weeks, with ★ Game of the Week on the top one at 10+ combined swing; finished weeks by closest margin (playoff games before consolation). Sleeper takes a day or two to settle a playoff round. Until it does, results are read off that week\'s scores (the higher score goes through, in a Toilet Bowl the lower one; level scores go to the higher seed), this week\'s games are paired from Sleeper\'s own bracket, and Title odds uses both. In a re-seeded league the pairs wait for Sleeper', 'League'],
         ['Playoff trend', 'Opened on the League tab. Each week from Week 3: records and points rebuilt from Sleeper\'s matchups (commissioner overrides and the median game counted), today\'s rosters for Win Now, 500 runs; the last point is the card\'s 2,000-run number. Off if the rebuilt records don\'t match Sleeper\'s standings', 'League'],
         ['Role Fcst', 'Stats, RBs / WRs / TEs. Two numbers. The 0–100 score is his role this season: snap share, rush share, target share, air-yard share and PPR points a game over his last 4 games and his season, each also × 4 ÷ (games + 4) so a short season counts for less, plus his last 1 and 2 games against his season. The ≈ number is the PPR PPG expected over his next 4 games: the same 27 inputs plus last season\'s PPG (4+ games), draft pick and Years 1–3. One ridge fit per position on every 2013–2025 game with 1+ offensive snap (scripts/backtests/role_v3). 100 = 20.75 PPG at RB, 18.24 at WR, 15.05 at TE; about 1% of games reach it. Past seasons, whose files count games another way, keep the version before (his last 4 games blended with his season). A forecast, not a pure opportunity read (± xFP is). The Weekly Report\'s role score is the last-3-games version.', 'Stats'],
         ['± xFP', 'Points per game minus xFP/G at every position, both in your league\'s reception, TE-premium, pass-TD and INT values (yardage / first-down bonuses left out of both). ▲ / ▼ at ±3 and 20%+; needs 4+ games (3 in Last 4), 40%+ snaps, 5+ expected PPG. A rest-of-season points read, not a dynasty buy / sell: in 2016–2025, ▲ WRs / TEs scored less the rest of the way than players with the same PPG and ▼ WRs / QBs more (RB flags didn\'t hold), while ▲ players\' dynasty values kept rising against similarly valued players and ▼ players\' kept falling (a count on those seasons; the check isn\'t in the repo yet)', 'Stats'],

@@ -15,7 +15,9 @@ function kickoffs(ROOT, shift = 0) {
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 2 ** 32; };
 // M: { now (ISO), week, type: regular / post / off / pre, season, field (playoff teams), fresh (a new league year), pws (first
 //   playoff week, 15), reseed / twoWeek (Sleeper's playoff settings), div (4 divisions), kdef (a kicker and a D/ST start),
-//   hurt (a starter in a game being played goes Out), tie (the 4 v 5 seeds' game ends level, not yet settled by Sleeper; 'settled': Sleeper has it for the lower seed, as after a commissioner's change) }
+//   hurt (a starter in a game being played goes Out), tie (the 4 v 5 seeds' game ends level, not yet settled by Sleeper; 'settled': Sleeper has it for the lower seed, as after a commissioner's change),
+//   consol (the losers bracket is a Consolation, playoff_type 1: winners go on; else a Toilet Bowl, where Sleeper sends the lower score on),
+//   blank (Dec 22: the day or two after a round before Sleeper settles it: no results, the next round's teams blank unless they had a bye, nobody's opponent posted) }
 export function buildMoment(ROOT, M) {
   const now = Date.parse(M.now), season = M.season || 2026, shift = season === 2026 ? 0 : 364, KO = kickoffs(ROOT, shift);
   const st = g => (now >= g.ko + 3.2 * H ? 'complete' : now >= g.ko ? 'in_game' : 'pre_game');
@@ -63,16 +65,20 @@ export function buildMoment(ROOT, M) {
     const r = w - regEnd, rows = [], seen = new Set(); let mid = 0;
     if (M.type !== 'regular' || w <= M.week) [wb, lb].forEach(B => B.filter(g => g.r === r).forEach(g => {
       const res = (f, k) => { if (!f) return; const x = B.find(y => y.m === (f.w || f.l)); if (x && x.w != null) g[k] = f.w ? x.w : x.l; }; res(g.t1_from, 't1'); res(g.t2_from, 't2');
+      if (M.reseed && B === wb && r === 2 && g.p == null) g.t2 = B.filter(x => x.r === 1).map(x => x.w).sort((a, b) => order.indexOf(a) - order.indexOf(b))[g.m === 3 ? 1 : 0];   // Sleeper's own pairing: the best seed left meets the worst
       if (g.t1 == null || g.t2 == null) return; mid++; const a = mk(g.t1, mid, w), b = mk(g.t2, mid, w); rows.push(a, b); seen.add(g.t1); seen.add(g.t2);
-      if (M.type !== 'regular' || w < M.week) { const aw = a.points >= b.points; g.w = aw ? g.t1 : g.t2; g.l = aw ? g.t2 : g.t1; } }));
+      if (M.type !== 'regular' || w < M.week) { const aw = (a.points >= b.points) === (B === wb || !!M.consol); g.w = aw ? g.t1 : g.t2; g.l = aw ? g.t2 : g.t1; } }));
     if (r <= 3 && rows.length) order.forEach(rid => { if (!seen.has(rid)) rows.push(mk(rid, null, w)); });
     body[`/league/${L}/wk/${w}`] = rows;
   }
   for (let w = 1; w <= 18; w++) { body[`/league/${L}/matchups/${w}`] = body[`/league/${L}/wk/${w}`] || []; delete body[`/league/${L}/wk/${w}`]; }
   body[`/league/${L}/winners_bracket`] = wb; body[`/league/${L}/losers_bracket`] = lb;
+  if (M.blank) { const r = M.week - regEnd;
+    [wb, lb].forEach(B => B.forEach(g => { if (g.r === r - 1) g.w = g.l = null; if (g.r >= r) ['t1', 't2'].forEach((k, i) => { if (g[`${k}_from`] || (M.reseed && g.r === 2 && i)) g[k] = null; }); }));
+    for (let w = M.week; w <= 18; w++) body[`/league/${L}/matchups/${w}`] = order.map(rid => mk(rid, null, w)); }   // Sleeper has everyone's lineup for the weeks to come, with no opponent
   if (M.tie) { const rs = body[`/league/${L}/matchups/${M.week}`]; [seed(4), seed(5)].forEach(t => { rs.find(x => x.roster_id === t).custom_points = 111.1; }); const g = wb[0]; [g.t1, g.t2] = [seed(5), seed(4)]; if (M.tie === 'settled') { g.w = seed(5); g.l = seed(4); } }
   Object.assign(league, { season: String(season), status: M.fresh ? M.status || 'pre_draft' : M.type === 'regular' && M.week <= 17 ? 'in_season' : 'complete' });
-  Object.assign(league.settings, { playoff_teams: field, playoff_type: 0, playoff_round_type: M.twoWeek ? 2 : 0, playoff_seed_type: M.reseed ? 1 : 0, playoff_week_start: regEnd + 1, leg: M.week });
+  Object.assign(league.settings, { playoff_teams: field, playoff_type: 0, playoff_round_type: M.twoWeek ? 2 : 0, playoff_seed_type: M.reseed ? 1 : 0, playoff_type: M.consol ? 1 : 0, playoff_week_start: regEnd + 1, leg: M.week });
   body['/state/nfl'] = { season: String(M.stateSeason || season), season_type: M.type, week: M.week, display_week: M.week, leg: M.week, league_season: String(season), previous_season: String(season - 1) };
   // the weekly files: week and season moved; a projections run lists the teams still to play at its last build (Sunday 3:57 p.m. Eastern at the latest)
   const pw = M.projWeek != null ? M.projWeek : Math.max(1, Math.min(18, M.type === 'regular' ? M.week : 18)), wkG = KO.filter(g => g.week === pw), sun = Math.max(...wkG.filter(g => new Date(g.date + 'T12:00Z').getUTCDay() === 0).map(g => g.ko)), built = Math.min(now, sun - 4.4 * H);

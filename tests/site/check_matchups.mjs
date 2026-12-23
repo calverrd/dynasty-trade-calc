@@ -1,6 +1,10 @@
-// League -> Matchups and Title odds, two things a second build of the numbers found wrong on Dec 22 2026 (scripts/backtests/second_build), on the made-up
+// League -> Matchups and Title odds, three things a second build of the numbers found wrong on Dec 22 2026 (scripts/backtests/second_build), on the made-up
 // league (moments.mjs), no network:
 //   A. the lineup check starts nobody in an IR or taxi slot. Sleeper's matchup rows don't mark them (only the rosters do), so 10 of the owner's 36 taxi-league lineups were offered one
+//   B. the day or two after a playoff round, before Sleeper settles it (moments.mjs `blank`: no results, no teams in the next round, no games posted). The page has to read as it
+//      does once Sleeper has filled the bracket in: the same games, win chances, title odds, Toilet Bowl odds, tile and lineup check, for a 6-team field with byes, an 8-team
+//      field with a Consolation bracket, and a league whose own rules play for 1.01. Then: a re-seeded league (the pairs aren't knowable from Sleeper's bracket: "opponent not posted
+//      yet", the odds already right), a level score, a commissioner's change to a score, last week's scores not loading, the weeks before and after, and the final
 //   C. a tag left over from last week (check_mix.mjs has the rule itself): the lineup check and the win chance count him, and say "was Out"; on Saturday they don't
 // The results are worked out here from the made-up scores, not read off the page. Run it on an older index.html (first argument) and it fails.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1: list passes too] [PART=A|B|C] node tests/site/check_matchups.mjs [repo root]
@@ -53,7 +57,7 @@ const read = S => S.page.evaluate(() => {
     title: Object.fromEntries([...po.querySelectorAll('tbody tr')].map(r => [tm(r.cells[0].textContent), [...r.cells].slice(1).map(c => T(c.textContent))])), tb: (T(po.textContent).match(/the winner picks 1\.01\): (.*)$/) || [])[1] || '', po: T(po.textContent),
     tile: (e => (e ? T(e.closest('button').textContent) : ''))([...document.querySelectorAll('#lgSnap button div')].find(d => /Wk \d+|Season|Matchup/.test(d.textContent))) };
 });
-const PART = process.env.PART || 'AC', WED = { now: '2026-12-16T18:00Z', week: 15, type: 'regular' };
+const PART = process.env.PART || 'ABC', TUE = { now: '2026-12-22T18:00Z', week: 16, type: 'regular' }, WED = { now: '2026-12-16T18:00Z', week: 15, type: 'regular' }, nm = r => `Team ${r}`, vs = (a, b) => [nm(a), nm(b)].sort().join(' v ');
 
 try {
   // ---- A. IR and taxi (Week 10, a Wednesday: nobody has kicked off) ----
@@ -70,6 +74,72 @@ try {
     const shown = (r.lineup.match(/best ([\d.]+)/) || [])[1];
     ok(`A. the best lineup is the best one without them (${shown})`, shown === bestOf([ins[0], ins[1]]) && shown !== bestOf([]), `${shown} against ${bestOf([ins[0], ins[1]])}, with them ${bestOf([])}`);
     ok('A. no page error', !S.errs.length, S.errs.join(' | ')); await S.close();
+  }
+
+  // ---- B. the round after, before Sleeper settles it ----
+  if (PART.includes('B')) {
+  const pts = (B, w, r) => { const x = B.body[`/league/${B.L}/matchups/${w}`].find(z => z.roster_id === r); return x.custom_points != null ? x.custom_points : x.points; };
+  for (const [name, X, o] of [['6 teams, 2 byes, a Toilet Bowl', {}, {}], ['8 teams, a Consolation bracket', { field: 8, consol: true }, {}], ['8 teams, the Toilet Bowl plays for 1.01', { field: 8, consol: true, div: true }, { rules: true }]]) {
+    const F = await open({ ...TUE, ...X }, null, o), f = await read(F), B = F.B, sd = B.seed; await F.close();
+    // who should be through, from the scores: the higher one, in a Toilet Bowl the lower one
+    const go = (a, b, low) => ((pts(B, 15, a) > pts(B, 15, b)) !== !!low ? [a, b] : [b, a]), g8 = X.field === 8;
+    const W = g8 ? [go(sd(1), sd(8)), go(sd(4), sd(5)), go(sd(2), sd(7)), go(sd(3), sd(6))] : [go(sd(4), sd(5)), go(sd(3), sd(6))], N = g8 ? [go(sd(9), sd(12), !X.consol), go(sd(10), sd(11), !X.consol)] : [go(sd(10), sd(11), !X.consol), go(sd(9), sd(12), !X.consol)];
+    const want = g8 ? [vs(W[0][0], W[1][0]), vs(W[2][0], W[3][0]), vs(W[0][1], W[1][1]), vs(W[2][1], W[3][1]), vs(N[0][0], N[1][0]), vs(N[0][1], N[1][1])] : [vs(sd(1), W[0][0]), vs(sd(2), W[1][0]), vs(W[0][1], W[1][1]), vs(sd(7), N[0][0]), vs(sd(8), N[1][0]), vs(N[0][1], N[1][1])];
+    const title = g8 ? [W[0][0], W[1][0], W[2][0], W[3][0]] : [sd(1), sd(2), W[0][0], W[1][0]], out = W.map(x => x[1]);
+    for (const me of [title[0], title[title.length - 1], out[0], N[0][0]]) {   // seen as a favorite, a team that just won, one that's out and one that never was in
+      const tag = `B. ${name}, as ${me === title[0] ? 'a title team' : me === out[0] ? 'a team knocked out' : me === N[0][0] ? 'a team outside the playoffs' : 'last week\'s winner'}`;
+      const S1 = await open({ ...TUE, ...X }, null, { ...o, me }), full = await read(S1); await S1.close();
+      const S = await open({ ...TUE, ...X, blank: true }, null, { ...o, me }), r = await read(S);
+      ok(`${tag}: the 6 games are paired from last week's scores`, same(r.games.map(g => g.k), want.slice().sort()), `${r.games.map(g => g.k)} against ${want.slice().sort()}`);
+      ok(`${tag}: labels and win chances as once Sleeper has posted them`, same(r.games, full.games) && r.games.length === 6, JSON.stringify([r.games, full.games]));
+      ok(`${tag}: nobody is called knocked out, and nobody is idle`, same(r.idle, {}) && same(full.idle, {}), JSON.stringify(r.idle));
+      ok(`${tag}: title odds as with Sleeper's results, only the 4 teams left in it`, same(r.title, full.title) && same(Object.keys(r.title).sort(), title.map(nm).sort()), JSON.stringify([r.title, full.title]));
+      ok(`${tag}: the 1.01 odds too`, r.tb === full.tb && (o.rules ? r.tb.split(' · ').length === 2 && N.every(x => r.tb.includes(nm(x[0]))) : r.tb === ''), `${r.tb} against ${full.tb}`);
+      ok(`${tag}: the tile and the lineup check`, r.tile === full.tile && /vs Team \d+.*to win/.test(r.tile) && r.lineup === full.lineup && r.lineup.length > 100, `${r.tile} against ${full.tile}`);
+      ok(`${tag}: it says where the games come from, and stops saying so once they're posted`, r.unposted && !full.unposted && /hasn't filled in last week's results yet/.test(r.po) && !/hasn't filled in/.test(full.po), r.po.slice(0, 400));
+      ok(`${tag}: no page error, last week asked for once`, !S.errs.length && !S1.errs.length && S.n[`api.sleeper.app/v1/league/${B.L}/matchups/15`] === 1, `${S.errs} ${S.n[`api.sleeper.app/v1/league/${B.L}/matchups/15`]}`);
+      if (me === title[0]) {   // the weeks on either side of it
+        const page = async w => { await S.page.evaluate(w => { const b = document.querySelector(`[data-mu-week="${w}"]`); b.click(); }, w); await settle(S); return read(S); };
+        const w17 = await page(17), w16 = await page(16), w15 = await page(15);
+        ok(`${tag}: next week's page says who isn't decided and who is out`, same(w17.idle['Not decided yet'], title.map(nm).sort()) && same(w17.idle['Knocked out'], out.map(nm).sort()), JSON.stringify(w17.idle));
+        ok(`${tag}: last week's page still has its games${g8 ? '' : ', and its byes'}`, w15.games.length === 6 - (g8 ? 0 : 2) && (g8 || same(w15.idle['Playoff bye'], [nm(sd(1)), nm(sd(2))].sort())) && !w15.idle['Knocked out'], JSON.stringify([w15.games.length, w15.idle]));
+        ok(`${tag}: and back`, same(w16.games, r.games), JSON.stringify(w16.games));
+      }
+      await S.close();
+    }
+  }
+  {   // re-seeded: Sleeper's bracket doesn't say who plays whom
+    const F = await open({ ...TUE, reseed: true }), f = await read(F), sd = F.B.seed, B = F.B; await F.close();
+    const W = [[4, 5], [3, 6]].map(([a, b]) => (pts(B, 15, sd(a)) > pts(B, 15, sd(b)) ? sd(a) : sd(b))), alive = [sd(1), sd(2), ...W].map(nm).sort();
+    const S = await open({ ...TUE, reseed: true, blank: true }, null, { me: W[0] }), r = await read(S), strip = t => Object.fromEntries(Object.entries(t).map(([k, v]) => [k, v.slice(0, 2)]));
+    ok('B. re-seeded: 4 teams still in, their opponents not posted yet', same(r.idle['Still in, opponent not posted yet'], alive) && !r.games.some(g => alive.some(a => g.k.split(' v ').includes(a))), JSON.stringify([r.idle, r.games]));
+    ok('B. re-seeded: the odds are already the ones with Sleeper\'s pairs', same(strip(r.title), strip(f.title)) && Object.values(r.title).every(v => v[2] === 'Opponent not posted yet'), JSON.stringify([r.title, f.title]));
+    ok('B. re-seeded: your tile and lineup check know you\'re in', /Still in ?Opponent not posted yet/.test(r.tile) && r.lineup.length > 100, r.tile); await S.close();
+  }
+  {   // a level score, and a commissioner's change
+    const set = (r1, v1, r2, v2) => B => { const L = B.body[`/league/${B.L}/matchups/15`]; L.find(x => x.roster_id === B.seed(r1)).custom_points = v1; L.find(x => x.roster_id === B.seed(r2)).custom_points = v2; };
+    const T1 = await open({ ...TUE, blank: true }, set(4, 111.1, 5, 111.1)), t = await read(T1), sd = T1.B.seed; ok('B. a level score goes to the higher seed', t.games.some(g => g.k === vs(sd(1), sd(4))) && !!t.title[nm(sd(4))] && !t.title[nm(sd(5))], JSON.stringify(t.games.map(g => g.k))); await T1.close();
+    for (const [a, b] of [[4, 5], [5, 4]]) { const S = await open({ ...TUE, blank: true }, set(a, 200, b, 1)), r = await read(S); ok(`B. a score the commissioner set counts (seed ${a} through)`, r.games.some(g => g.k === vs(sd(1), sd(a))) && !!r.title[nm(sd(a))] && !r.title[nm(sd(b))], JSON.stringify(r.games.map(g => g.k))); await S.close(); }
+    const L1 = await open({ ...TUE, blank: true }, set(9, 50, 12, 50)), l = await read(L1);
+    ok('B. a level Toilet Bowl score waits for Sleeper', !l.games.some(g => g.k.split(' v ').includes(nm(sd(8)))) && (l.idle['Toilet Bowl, opponent not posted yet'] || []).includes(nm(sd(8))) && [9, 12].every(i => (l.idle['Missed the playoffs'] || []).includes(nm(sd(i)))), JSON.stringify([l.games.map(g => g.k), l.idle])); await L1.close();
+  }
+  {   // last week's scores don't load: nothing is claimed
+    const S = await open({ ...TUE, blank: true }, null, { dead: /\/matchups\/15$/ }), r = await read(S), sd = S.B.seed, tot = Object.values(r.title).reduce((a, v) => a + (/^</.test(v[0]) ? 0.25 : /^>/.test(v[0]) ? 99.75 : parseFloat(v[0])), 0);
+    ok('B. last week\'s scores missing: "not decided yet", nobody knocked out', same(r.idle['Not decided yet'], [3, 4, 5, 6].map(i => nm(sd(i))).sort()) && same(r.idle['Still in, opponent not posted yet'], [1, 2].map(i => nm(sd(i))).sort()) && !r.idle['Knocked out'] && !r.unposted, JSON.stringify(r.idle));
+    ok('B. last week\'s scores missing: odds for all six, adding to 100, and it asks once', Object.keys(r.title).length === 6 && Math.abs(tot - 100) <= 3 && S.n[`api.sleeper.app/v1/league/${S.B.L}/matchups/15`] === 1 && !S.errs.length, `${tot} ${S.n[`api.sleeper.app/v1/league/${S.B.L}/matchups/15`]} ${S.errs}`); await S.close();
+  }
+  {   // Sunday afternoon: a score that can still change isn't a result
+    const S = await open({ now: '2026-12-27T19:30Z', week: 16, type: 'regular' }), r = await read(S);
+    ok('B. games in progress: all four still have a chance, and nothing is read off this week\'s scores', Object.keys(r.title).length === 4 && Object.values(r.title).every(v => v[0] !== '0%' && !/^(0|100)%/.test(v[2])) && !/hasn't filled in/.test(r.po) && /In progress/.test(r.status), JSON.stringify([r.title, r.status])); await S.close();
+  }
+  {   // after the final, before Sleeper names the champion; and a bye team that has lost since, in the week it had off
+    const M = { now: '2027-01-05T18:00Z', week: 18, type: 'regular' }, F = await open(M), fin = F.B.body[`/league/${F.B.L}/winners_bracket`].find(x => x.p === 1), f = await read(F);
+    const S = await open({ ...M, blank: true }), r = await read(S);
+    ok('B. the champion is the final\'s higher score until Sleeper says', r.po.includes(`Champion: Team ${fin.w} `) && r.po.includes(`over Team ${fin.l}`) && r.po === f.po && pts(F.B, 17, fin.w) > pts(F.B, 17, fin.l), `${r.po.slice(0, 200)} against ${f.po.slice(0, 200)}`);
+    ok('B. and the season reads as over', /Season over/.test(r.tile) && r.tile === f.tile, r.tile); await S.close();
+    await F.page.evaluate(() => { const b = document.querySelector('[data-mu-week="16"]'); b.click(); }); await settle(F); await F.page.evaluate(() => { const b = document.querySelector('[data-mu-week="15"]'); b.click(); }); await settle(F); const w15 = await read(F), sd = F.B.seed;
+    ok('B. Round 1\'s page keeps its byes, whatever happened to them later', same(w15.idle['Playoff bye'], [nm(sd(1)), nm(sd(2))].sort()) && !w15.idle['Knocked out'], JSON.stringify(w15.idle)); await F.close();
+  }
   }
 
   // ---- C. a tag left over from last week, in the lineup check and the win chance ----

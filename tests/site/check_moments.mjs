@@ -35,7 +35,7 @@ const MOMENTS = {
   // (Gemini, Dec 21) the last day of a championship week before its last game, and league shapes the ones above don't have
   'wk17-mon-noon': { now: '2027-01-04T21:00Z', week: 17, type: 'regular' }, 'wk18-sun-morn': { now: '2027-01-10T15:00Z', week: 18, type: 'regular', pws: 16 },
   'reseeded': { now: '2026-12-20T19:30Z', week: 15, type: 'regular', reseed: true }, 'two-week-rounds': { now: '2026-12-22T02:30Z', week: 15, type: 'regular', twoWeek: true },
-  'toilet-bowl': { now: '2026-12-22T02:30Z', week: 15, type: 'regular', field: 8, div: true, rules: true }, 'kicker-dst': { now: '2026-12-20T19:30Z', week: 15, type: 'regular', field: 8, kdef: true },
+  'toilet-bowl': { now: '2026-12-22T02:30Z', week: 15, type: 'regular', field: 8, div: true, rules: true, consol: true }, 'kicker-dst': { now: '2026-12-20T19:30Z', week: 15, type: 'regular', field: 8, kdef: true },
   'hurt-mid-game': { now: '2026-12-20T19:30Z', week: 15, type: 'regular', field: 8, hurt: true }, 'tied-playoff': { now: '2026-12-22T15:00Z', week: 15, type: 'regular', tie: true }, 'settled-playoff': { now: '2026-12-22T15:00Z', week: 15, type: 'regular', tie: 'settled' },
   'wk18-wed': { now: '2027-01-06T18:00Z', week: 18, type: 'regular' },
   'nfl-playoffs': { now: '2027-01-20T18:00Z', week: 2, type: 'post' }, 'february': { now: '2027-02-20T18:00Z', week: 0, type: 'off' },
