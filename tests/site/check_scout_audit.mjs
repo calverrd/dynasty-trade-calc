@@ -6,6 +6,7 @@
 //   SC-A4 New look Depth Charts, By team: My teams / Available filter the teams shown
 //   SC-A5 (page source) one inactive chip on a waiver row, not two
 //   SC-B1 to SC-B6 (Dec 21) injuries at every position in "Starts for you", the injured-starters strip, waiver rows and riser cards
+//   SC-C1 to SC-C7 (Dec 23) "Starts for you" needs this week's projections to agree (it went by redraft value alone); C1, C2, C4, C5 and C7 fail before the fix
 // The server / league harness is check_se_roster.mjs's. Tailwind: live from the CDN in Actions; offline, OFFLINE=1 (and
 // optionally TW_JS=<a Tailwind browser build>).
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [OFFLINE=1 TW_JS=<file>] node tests/site/check_scout_audit.mjs [repo root] [--index <page>]
@@ -147,6 +148,26 @@ for (const width of [1280, 390]) {
   const b6 = await ev(page, `(() => { const D0 = DEPTH, rb = P.filter(q => q && !q.pick && q.pos === 'RB' && sidOf(q)).slice(0, 3), e = (q, o, inj) => ({ sid: sidOf(q), n: q.name, o, inj });
     DEPTH = { updatedAt: '', out: {}, inj: {}, teams: { ZZZ: [e(rb[0], 1, ''), e(rb[1], 2, 'Doubtful'), e(rb[2], 3, '')] } }; const b = backfields(); DEPTH = D0; return [b[0] && b[0].rb2.sid, sidOf(rb[2])]; })()`);
   ok(`${width}: SC-B6 a Doubtful back is skipped`, b6[0] === b6[1], JSON.stringify(b6));
+  // SC-C1 to SC-C7: one free agent, with a redraft value (rdv) and a projection made up here; everyone on the roster is projected 10
+  const c = await ev(page, `(() => { const D0 = DEPTH, U = usageMap(); if (!U) return { skip: 1 }; DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} };
+    const keep = { ...PROJ }, cs0 = csData, rs0 = renderScoutTab, r1 = { ...ROSP }, wk = waiverWeekInfo(), W = wk.week, tab = st.tab, okTm = [...new Set(P.filter(p => p && p.team).map(p => teamKey(p.team)))].find(x => x && x !== 'FA' && !wk.bye.has(x) && !wk.begun.has(x));
+    const q = P.find(p => p && !p.pick && !OWN[p.id] && p.pos === 'WR' && sidOf(p)), r0 = q.rdv, t0 = q.team, u0 = U.get(sidOf(q)); q.team = okTm; U.set(sidOf(q), { pos: q.pos, last: { g: 3, xg: 3, xfpg: 20, hasX: true }, prior: null, lastW: 99, maxW: 99 });
+    const row = (p, x) => ({ player: { position: p.pos }, team: okTm, stats: { rec_yd: 10 * x, pts_ppr: x } });
+    const set = (rdv, x, w = W) => { q.rdv = rdv; PROJ.doc = { season: scoutSeason(), week: w, p: {}, blend: {} }; PROJ.wk = w; PROJ.err = ''; PROJ.loading = false; PROJ.sl = {}; (T[ME].ids || []).forEach(id => { if (P[id]) PROJ.sl[sidOf(P[id])] = row(P[id], 10); }); if (x != null) PROJ.sl[sidOf(q)] = row(q, x); };
+    const lab = () => (lineupFit([q], U).get(q.id) || {}).label || ''; const o = { W };
+    set(1e6, 1); o.c1 = lab(); set(1, 30); o.c2 = lab(); set(1e6, 30); o.c3 = lab(); set(1e6, null); o.c4 = lab();
+    set(1e6, 30); const doc = PROJ.doc; PROJ.doc = null; PROJ.loading = true; o.c5 = lab(); let n = 0; renderScoutTab = () => { n++; }; st.tab = 'scout'; PROJ.doc = doc; PROJ.loading = false; projRerender(); projRerender(); o.c5n = n; renderScoutTab = rs0; st.tab = tab; o.c5b = lab();
+    PROJ.doc = null; PROJ.err = 'down'; o.c6 = lab();
+    const later = x => { csData = () => ({ weeks: [W - 1, W], rows: { QB: [], RB: [], TE: [], WR: [{ sid: sidOf(q), by: { [W - 1]: 30 - x, [W]: x } }].concat((T[ME].ids || []).filter(id => P[id]).map(id => ({ sid: sidOf(P[id]), by: { [W - 1]: 10, [W]: 10 } }))) } }); ROSP.doc = { players: {} }; set(1e6, 30 - x, W - 1); return lab(); };
+    o.c7a = later(30); o.c7b = later(1);
+    csData = cs0; Object.assign(ROSP, r1); Object.assign(PROJ, keep); q.rdv = r0; q.team = t0; u0 ? U.set(sidOf(q), u0) : U.delete(sidOf(q)); DEPTH = D0; return o; })()`), cs = JSON.stringify(c), starts = x => /^Starts for you/.test(x);
+  ok(`${width}: SC-C1 the most valuable man on waivers, projected below everyone he'd replace: no tag`, c.skip || c.c1 === '', cs);
+  ok(`${width}: SC-C2 little value, the best projection this week: this week's fill-in`, c.skip || new RegExp(`^Wk ${c.W} fill-in`).test(c.c2), cs);
+  ok(`${width}: SC-C3 both: "Starts for you"`, c.skip || starts(c.c3), cs);
+  ok(`${width}: SC-C4 no projection this week: no tag`, c.skip || c.c4 === '', cs);
+  ok(`${width}: SC-C5 projections still loading: no tag yet, one redraw when they're in, then the tag`, c.skip || (c.c5 === '' && c.c5n === 1 && starts(c.c5b)), cs);
+  ok(`${width}: SC-C6 projections that didn't load: by value, as before`, c.skip || starts(c.c6), cs);
+  ok(`${width}: SC-C7 the projections are a week behind the pickup: the Cheat Sheet's number for the coming week decides`, c.skip || (starts(c.c7a) && c.c7b === ''), cs);
   ok(`${width}: no page errors`, !errs.filter(e => !/tailwind is not defined/.test(e)).length, errs.join(' | '));
   await page.close();
 }

@@ -6901,7 +6901,7 @@
             : `<div class="px-3 py-2 rounded-lg bg-emerald-500/15 border border-emerald-500/40 text-emerald-800 dark:text-emerald-200 text-xs font-bold">✓ Safe to send — every value source calls this fair (within ±${st.fair}%).</div>`;
         } else if (lopsided) {
           const minGap = Math.min(...valid.map(r => r.gap));
-          banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Likely rejected — every source says you win by ${Math.floor(minGap)}%+. Offers this lopsided usually get declined; give a little back if you want it accepted. <span class="font-normal">(A rule on the two value sources, not tested on real offers.)</span></div>`;
+          banner = `<div class="px-3 py-2 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-200 text-xs font-bold">Lopsided your way — every source says you win by ${Math.floor(minGap)}%+. They may turn it down, so be ready to give a little back. <span class="font-normal">(A caution, not a prediction: over half of the accepted trades we checked were past 12%, but few were past 50%.)</span></div>`;
         } else if (over.length) {
           const hi = over[0], lo = mk.find(r => r !== hi), sHi = signed(hi), sLo = lo ? signed(lo) : null;
           const pctS = n => { const r = Math.abs(n) < 10 ? Math.round(n * 10) / 10 : Math.round(n); return r === 0 ? '0%' : `${r > 0 ? '+' : '−'}${Math.abs(r)}%`; };   // one decimal under 10%, so a fair −4.9% doesn't print as −5% beside a Fair (4.9%) chip (Gemini audit pass 2)
@@ -8620,9 +8620,10 @@
       });
       return out;
     }
-    // "Starts for you": your lineup with vs without him (same solver as the trade card), on FantasyCalc redraft value;
-    // a free agent with no redraft value gets his xFP/G × this position's redraft-per-xFP rate among rostered depth
-    // players (the bottom half of rostered redraft values). IR, taxi and long-term-out players never count.
+    // "Starts for you": your lineup with vs without him (same solver as the trade card), twice: this week on projected points (pickupPts), and
+    // with everyone healthy on FantasyCalc redraft value, where a free agent with no redraft value gets his xFP/G × this position's
+    // redraft-per-xFP rate among rostered depth players (the bottom half of rostered redraft values). IR, taxi and long-term-out players never
+    // count. (Dec 23, audit) both used to go by value: in the owner's four leagues 78 of 190 tags named a man projected below the one he replaced.
     // Redraft-scale value from usage, for players FantasyCalc gives no redraft value: recent xFP/G × the median
     // redraft-value-per-xFP of the lower half of rostered players at the position. Shared by "Starts for you"
     // and the Compete waiver ranking, so both read a player the same way.
@@ -8659,11 +8660,30 @@
       const gOf = id => { const u = U && P[id] ? U.get(sidOf(P[id])) : null; return u ? (u.last ? u.last.g : 0) + (u.prior ? u.prior.g : 0) : 0; };
       return (id, usageOnly) => { const p = P[id]; if (!p || p.pick) return 0; if (p.rdv > 0 && !usageOnly) return p.rdv; const x = xOf(id), g = gOf(id); return x > 0 && g > 0 ? x * (g / (g + 1)) * (rate[p.pos] || 0) : 0; };
     }
+    // A player's points in the week a pickup would play (w), as the rest of the site has them: Proj in the projections' own week, the Cheat Sheet's
+    // number in a later one (from Monday until Tuesday's new projections). Returns id => points; false while they load (Scout redraws when they're
+    // in: fitRedraw); null when there are none for that week, and the tags go by value alone, as they did before
+    let FIT_WAIT = false;
+    function pickupPts(w) {
+      const wait = () => { FIT_WAIT = true; return false; };
+      if (!PROJ.doc) { if (PROJ.err) return null; projLoad(); return wait(); }
+      if (Number(PROJ.doc.season) !== scoutSeason() || Number(PROJ.wk) > w) return null;
+      let of = null;
+      if (Number(PROJ.wk) === w) { const sc = statsScoringNow().sc; of = sid => (projOf(sid, sc) || {}).v; }
+      else {
+        if (!ROSP.doc) { if (ROSP.err) return null; rosLoad(); return wait(); }
+        const D = csData(), by = new Map(); if (!D || !D.weeks.includes(w)) return null;
+        PROJ_POS.forEach(p => D.rows[p].forEach(r => by.set(String(r.sid), r.by[w]))); of = sid => by.get(sid);
+      }
+      const seen = new Map();   // asked for the same players once a free agent
+      return id => { if (!seen.has(id)) seen.set(id, (P[id] && Number(of(String(sidOf(P[id]))))) || 0); return seen.get(id); };
+    }
+    function fitRedraw() { if (!FIT_WAIT) return; FIT_WAIT = false; if (st.tab === 'scout') try { renderScoutTab(); } catch (e) { console.error(e); } }
     function lineupFit(cands, U) {
       const me = T[ME];
       if (!me || !owners.length) return new Map();
       const wk = waiverWeekInfo(), out = new Map();
-      const val = usageRedraft(U);
+      const val = usageRedraft(U), pts = wk ? pickupPts(wk.week) : null;
       const res = new Set(me.res || []), tx = new Set(me.tx || []);
       const healthy = (me.ids || []).filter(id => !res.has(id) && !tx.has(id) && !longOut(id, ME));
       const offWk = id => { const p = P[id]; return !!p && ((wk && wk.bye.has(teamKey(p.team))) || INJ_OUT_WK.test(weeklyInj(p))); };
@@ -8680,7 +8700,7 @@
         if (u && missedTeamGames(p, u) >= 2) return;
         const inH = solveLineup(healthy.concat([p.id]), val).filled.find(f => f.id === p.id);
         const bye = !!(wk && wk.bye.has(teamKey(p.team))), begun = !!(wk && wk.begun.has(teamKey(p.team))), off = begun || offWk(p.id);
-        const inW = off ? null : solveLineup(thisWk.concat([p.id]), val).filled.find(f => f.id === p.id);
+        const inW = off || pts === false || (pts && !(pts(p.id) > 0)) ? null : solveLineup(thisWk.concat([p.id]), pts || val).filled.find(f => f.id === p.id);
         if (inW && inH) out.set(p.id, { label: `Starts for you (${sl(inW.slot)})`, c: 'emerald', starts: true });
         else if (inW) out.set(p.id, { label: `Wk ${wk ? wk.week : ''} fill-in (${sl(inW.slot)})`.replace('Wk  ', ''), c: 'sky', fill: true });
         else if (inH && bye) out.set(p.id, { label: 'On bye · starts next wk', c: 'sky' });
@@ -8826,7 +8846,7 @@
       if (ROSP.doc || ROSP.loading || ROSP.err) return;
       ROSP.loading = true;
       fetch('./data/ros.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.inj && Array.isArray(j.inj.out)) ROSP.doc = j; else ROSP.err = true; csRedraw(); });
+        .then(j => { ROSP.loading = false; if (j && j.players && Array.isArray(j.stats) && j.inj && Array.isArray(j.inj.out)) ROSP.doc = j; else ROSP.err = true; csRedraw(); fitRedraw(); });
     }
     const csOpen = () => CS.on && st.tab === 'scout' && (document.getElementById('view-scout') || { dataset: {} }).dataset.scsub === 'waivers';
     function csRedraw(focus) { if (csOpen()) try { renderCheat(focus); } catch (e) { console.error(e); } }
@@ -11517,6 +11537,9 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 23', 'Scout & Waivers: "Starts for you" now needs this week\'s projections to agree. It went by season value alone, and about 4 in 10 tags named a player projected below the one he\'d replace. One who only makes your lineup this week reads "Wk N fill-in".'],
+      ['Dec 23', 'Stats: Travis Hunter\'s catches and carries count. The stats source lists him as a cornerback, so this season showed 13 games of zeros.'],
+      ['Dec 23', 'Calculator: the "Likely rejected" note now reads "Lopsided your way". It shows when KTC and FantasyCalc both have you winning by more than 12%, and more than half of the accepted trades we checked were past that.'],
       ['Dec 23', 'Schedule Edge: Next 3 and Next 4, and the Sched # on waiver rows and player cards, stop at your league\'s last playoff week. From Week 15 on they also counted Week 18, even in a league whose final is in Week 17.'],
       ['Dec 23', 'Projections: a Doubtful kicker projects 0, like a Doubtful player at any other position; he kept his full number. And a Doubtful player no longer shows a range, or our healthy number, beside his 0. League: when Sleeper doesn\'t send the playoff bracket or this week\'s games, the page says so, with Try again. It used to say the bracket wasn\'t posted, or No game.'],
       ['Dec 23', 'Year 2–3 odds end when a class\'s third season does. After the January 12 refresh the 2024 class shows what each player did in Years 2 and 3, on the player card, the Value chart, the young-core counts and Profile Buckets. It would have gone back to the odds from the end of his rookie year. Nothing changes before then.'],
@@ -11791,7 +11814,7 @@
         ['Finder window', '±3 / ±5 / ±10% (separate from Fair ±); Even = within ±2%', 'Trade Finder'],
         ['KTC vs FC spread', 'Needs 1,000+ on at least one source (the larger of the two) and a value on both; inline tag at ≥10%', 'Chart, League drawer, phone rows, Profile Buckets'],
         ['Sources disagree ⚡', 'Same spread, rounded the same way, at 20%+ when both sources are 1,500+ (estimated picks never)', 'Chart table and Tier Grid'],
-        ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Likely rejected. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
+        ['Acceptance banner', `KTC and FantasyCalc only (Blend sits between them). Both over max(12%, 2 × Fair) → Lopsided your way, a caution and not a prediction: of 389 player-for-player trades accepted in 12-team superflex leagues, Nov 23 to Dec 23, 57% were past 12% on both at Dec 23 values (50% of the 40 from the last week) and 8% were past 50%. Refused offers aren't on record anywhere, so how often one gets turned down isn't known. One over and the two 20+ points apart → Split market (the other source's fans see it as fair / a smaller edge). One over, closer than 20 → Might be rejected`, 'Calculator'],
         ['Breakout profile', 'Usage Chart, WRs: drafted in round 1–2 (data/player-context.json; undrafted never qualify), in NFL seasons 1–3, average snap share 60%+ and target share 18%+ over the chosen weeks, season PPG under 12 in standard PPR (the backtest\'s scoring; the chart still plots your league\'s). Backtest (scripts/backtests/breakout_profile.py), 2018–2024 seasons → next season 12+ PPR PPG (fewer than 8 games counts as a miss): Weeks 9–12 usage 42% (14 of 33); season to date as of Week 4 / 8 / 12 / 17: 61 / 59 / 52 / 48% (18–27 players each); 14+: 18% on Weeks 9–12, 30–44% on season to date; round 3+ with the same usage 15–21%; every year 1–3 WR with 60%+ snaps and under 12 PPG, whatever his target share, 22–25%. These are counts on the same seasons the cut lines were picked on, not a test on unseen ones. NFL year from draft year. Bold green = 8+ PPR PPG already. The trend line still uses every WR', 'Stats → Usage Chart'],
         ['D/ST projected points', 'Default D/ST sort. A game with a betting line (or a rating from recent lines, marked ~) = league D/ST average + 0.172 × (own pace − average) + 0.15 × opponent effect − (average ÷ 6.16) × (0.406 × (the opponent\'s implied team total − the league\'s average implied total) + 0.062). Own pace and opponent effect are the shrunk numbers described next, which are also the whole projection when no line is available. Each game = the defense\'s own DEF points a game in your league\'s scoring (season, or last 4 with Last 4) + the opponent offense\'s effect (its average PAE vs D/ST: what defenses score against it above their own averages); summed over the window, byes 0. Both are shrunk: own pace = (points + 16 × league D/ST average) ÷ (games + 16), opponent effect = PAE total ÷ (games + 8). In a 2016–2025 backtest (3,788 team-games) that cut the error from 6.13 to 5.67 points a game (guessing the league average: 5.81) with the same ranking; Season ranked better than Last 4. Shown as Proj (phone: blue number); each week\'s value is in the cell tooltip. Matchup only = the opponent ratings alone', 'Stats → Schedule Edge'],
         ['K projected points', 'Schedule Edge → K and Stats → Projections → K, in your league\'s K scoring. Each game = league kicker average + 0.191 × (his team\'s kicking pace − average), plus, when the game has a betting line (or a rating from recent lines, marked ~), f × (0.076 × (his team\'s implied total − the league\'s average implied total) + 0.069 × the points his team is favored by + 0.367 in a fixed dome − 0.346 outdoors from Week 13 on − 0.071). f = your league\'s kicker average ÷ the same games\' average in standard scoring. A retractable roof gets neither, since nobody says before the game if it will be open. Pace = (team kicker points + 8 × league average) ÷ (games + 8); Last 4 uses the last 4 games. The spread and the cold-weather cut are new (Dec 22): over 2004–2025, each season by weights fit on earlier ones, it put the better of two kickers first 56.8% of the time against 56.3% before, ahead in 18 of 22 seasons; on 2018–2025 alone the lead is small (56.2% vs 56.1%, 6 of 8). Kickers are still close to a coin flip: the average miss is 3.5 points a game. The opposing defense, his accuracy, fourth-down habits and red-zone stalls added nothing', 'Stats → Schedule Edge, Projections'],
@@ -11809,7 +11832,7 @@
         ['Playoff paths', 'From the same 2,000 simulated seasons: playoff odds if a team wins or loses next week, and if it wins out (shown when 20+ seasons take that path, else "needs … + help"). The path line shows only for teams between 5% and 95%; above or below that, the odds column says it (with "In / Out in every simulation" at the very ends). Percents print <1% / >99% rather than 0 / 100 when a few seasons go the other way', 'League'],
         ['Scout usage', 'Last 3 games played vs the games before them (Stats files, by Sleeper ID). Strong role: snap share +10 pts, target share +5 pts and 1.4×, or carries +4 a game and 1.4×, with xFP/G in the top quarter of that position\'s free agents (and 5+); under 2 earlier games, 50%+ snaps. Fluke: PPG ≥ xFP/G + 5 and 1.5×, 40%+ from TDs (1 game: "1-game spike"); the TD share is figured on standard PPR points (4-point passing TDs) whatever your league\'s scoring. A player with "Hasn\'t played since Wk N" shows that chip alone, not also "Missed last N team games"', 'Scout'],
         ['Draft Board', 'Each open pick shows its value in the active source and Hit / Starter / Bust odds (the pick-odds table for this league\'s format); in a lottery league the lottery picks show the average over where the lottery can send them. Lottery: the exact odds per team and a one-draw simulator; What-if: tap two teams to swap slots. Picks move with their original team; both orders stay in your browser. Best available ranks prospects by market value, or before a class has values by an estimate (~): what last year\'s rookies drafted at his projected NFL pick are worth now. Projected pick = consensus big-board rank; with no slot on that board, the Nth prospect at a position (your board\'s order) gets the pick where last year\'s Nth player at that position after pick 100 went, and none once that list runs out (—). Best available can also sort by hit odds or by projected best two seasons ("proj"; handy for late picks, not a better draft order). Ghost picks fill each open pick with the best player left in that order: a projection, not real picks', 'Draft Board'],
-        ['Starts for you', 'Your lineup with vs without him (trade-card solver, FantasyCalc redraft value; no redraft value → his xFP/G × games / (games + 1) at your position\'s redraft-per-xFP rate, so a one- or two-game sample counts for less). This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
+        ['Starts for you', 'Your lineup with vs without him (trade-card solver), and he has to make it twice: this week on projected points (Proj; once the week is over, the Cheat Sheet\'s number for the next one), and with everyone healthy on FantasyCalc redraft value (no redraft value → his xFP/G × games / (games + 1) at your position\'s redraft-per-xFP rate, so a one- or two-game sample counts for less). This week only → "Wk N fill-in". This week leaves out byes (Sleeper schedule) and Out / Doubtful; on bye → "starts next wk". If the projections don\'t load, both go by value. No game in the last 3 weeks of stats (from Week 4) → "Hasn\'t played since Wk N", never a starts tag. IR and taxi never count; the drop line uses the trade card\'s bench-cut order', 'Scout'],
         ['Injury fill-ins', 'Top of Scout (synced): your starters (best lineup by rest-of-season value, dynasty value if not loaded) who are Out, on IR, PUP, suspended (red) or Doubtful (amber), never Questionable. Each shows who steps in on the Sleeper depth chart (MY / FA / owner): the next healthy player behind him, or for a WR the first healthy receiver outside the top 3, who moves into 3-WR sets (the 3rd healthy receiver when he is already off the depth chart) and the 3 free agents at his position (not on bye) with the most usage over the last 4 games (2+ games played) (WOPR for WR / TE, xFP/G for RB / QB) with next game\'s Schedule Edge rank. Collapses to one line when everyone is healthy. IR and taxi players are never starters or fill-ins; when a flex starter slides over to cover, the bench player who fills the flex is named', 'Scout & Waivers'],
         ['Depth charts', 'Scout & Waivers → Depth Charts: Sleeper\'s QB / RB / WR / TE depth charts for every team (data/depth-chart.json, rebuilt each morning). By position (slots 1–4) or by team (QB, RB, LWR, RWR, SWR, TE). WRs share one order across their three spots; ties go to the higher-valued player. Synced leagues: bold blue = yours, green FA = free agent, grey = another team; All / Available / My roster fade the rest (in New look, By team with Available or My roster lists only the teams that have such a player). 🧲 = the first healthy (not Out / IR) unrostered back behind an RB1 who is injured or 26.5 or older (replaced Backfield Stash Alerts)', 'Scout & Waivers'],
         ['Player card stats', 'Stats toggle on any player card: this season week by week (or any season back to 1999) with the Stats tab\'s columns, or Career (one row per season). Points use your league\'s scoring; regular season only', 'Player card'],
@@ -11885,7 +11908,7 @@
       'Playoff paths': ['team', 'league', 'Each team\'s playoff odds if it wins or loses next week, from 2,000 simulated seasons.'],
       'Scout usage': ['weekly', 'scout', 'Strong roles and box-score flukes over each player\'s last 3 games.'],
       'Draft Board': ['models', 'draft', 'Every open pick\'s value and Hit / Starter / Bust odds, plus lottery odds and what-if swaps.'],
-      'Starts for you': ['weekly', 'scout', 'Whether a player would make your starting lineup this week.'],
+      'Starts for you': ['weekly', 'scout', 'He would make your starting lineup this week on projected points, and with everyone healthy on redraft value.'],
       'Injury fill-ins': ['weekly', 'scout', 'Your injured starters and who steps in: the depth chart\'s next man up or the best free agents.'],
       'Depth charts': ['weekly', 'scout', 'Sleeper\'s depth chart for every team, colored by who rosters each player.'],
       'Player card stats': ['values', '', 'Week-by-week and career stats on any player card, in your league\'s scoring.'],
@@ -12019,7 +12042,7 @@
       ['Calls', [
         ['Take it … Pass', 'Score +5 Take it · +1.5 Lean yes · between Coin flip · −1.5 Lean no · −5 Pass.'],
         ['Hold', 'Your edge in 2 years on the value age curves, with the change from today beside it. Each card says how often simulated player-for-player trades with that 2-year edge and Hit read ended ahead after 2 years, on 2020–2024 values: about 25% to 75% across the usual range, with seasons up to 8 points apart. Picks weren\'t in the simulation.'],
-        ['Offer check', 'Your edge over the larger of 12% and 2 × Fair on both KTC and FantasyCalc → "Likely rejected"; on one, with the two far apart → "Split market"; on one, with the two close → "Might be rejected".'],
+        ['Offer check', 'Your edge over the larger of 12% and 2 × Fair on both KTC and FantasyCalc → "Lopsided your way"; on one, with the two far apart → "Split market"; on one, with the two close → "Might be rejected".'],
         ['Weekly Report tags', 'BUY · WATCH (small role, or wait a game) · HOLD (borrowed role, or running hot) · DOWNGRADE (role drop) · SELL-LEAN (running cold).'],
         ['Streamers', 'Projected QB13–28 · RB25–45 · WR30–55 · TE10–20 this week (PPR blend, whole week\'s slate), healthy. Tiers by Sleeper rostered %. A usable start = QB1 · RB2 · WR3 · TE1 finish; "% usable" = that slot\'s 2022–25 rate (1 in 3 overall). "If he sits" = the backup behind a Questionable / Doubtful / Out starter. D/ST in a synced league lists only D/STs nobody has; when every one still to play is taken, a Show everyone button lists them all.'],
         ['Scout cards', 'Buy · role risers (marked "mostly priced" at 4,100+) · Sell · age · Sell-lean · running cold · Hold · running hot · Young players · live odds (information only).'],
@@ -13631,7 +13654,7 @@
       try { if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); } catch (e) {}
       try { if (st.tab === 'stats' && STV.sub === 'stream' && (SF.pos === 'K' || SF.pos === 'DST')) renderStream(); } catch (e) {}   // (Dec 18, Gemini) D/ST's range drawer waits on proj.json too
       try { renderMatchups(); } catch (e) {}
-      csRedraw();
+      csRedraw(); fitRedraw();
       try { const el = document.getElementById('pmn'); if (st.pm && st.pm.nlTab === 'overview' && el && !el.classList.contains('hidden')) renderPmNl(); } catch (e) {}   // (Dec 17) an open card's Week N projection
     }
     const PROJ_BLEND = { QB: 0.6, RB: 0.25, WR: 0.3, TE: 0.45 };
