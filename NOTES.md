@@ -1121,11 +1121,13 @@ different filter, and it silently looks like a worse model rather than a wrong t
     the cold week (10, 11, 12, 14 against 13 on 2004-2017: all within 0.05); cold by the stadium's own temperature (-0.01); kicker pull 4 / 16 (-0.01 each, but see the caution); D/ST pulls 8 / 32 and
     4 / 16 (within 0.02); a green or stand-in quarterback across from the D/ST (+0.26 on 2006-2017, then +0.06 on 2018-2025, 4 of 8; a stand-in is worth about a point in level, not in order).
   - **The screen on 2018-2025 (report only)** found two things at |t| 3.5+: kickers under a retractable roof (t +5.0; +2.0 on 2002-2017) and D/ST against an offense that gives up QB hits (+3.5; +2.7).
-  - **The open call, the owner's: retractable roofs for kickers.** K2 runs low there in every window: +0.29 points a game on 2004-2017, +0.59 on 2018-2025, +0.78 in 2026 Weeks 3-15; +0.45 over all
+  - **Retractable roofs for kickers: found, not shipped.** K2 runs low there in every window: +0.29 points a game on 2004-2017, +0.59 on 2018-2025, +0.78 in 2026 Weeks 3-15; +0.45 over all
     1,290 team-weeks (standard error 0.13), the visiting kicker (+0.43) as much as the home one (+0.46), so it is the roof and not the five home teams' kickers. Counting such a stadium as indoors
     (test H, filed as an amendment after the screen, so **chosen after looking**) **did not pass its filed rule**: no gain in order on 2004-2017 (-0.01 pairs, 7 of 14 seasons; squared error -0.010),
     though it held on 2026, the one window the screen had not seen (+0.73 pairs [+0.05, +1.54], squared error -0.042), and on 2018-2025 where it was found (+0.31, 7 of 8, squared error better in 8 of 8).
-    Default: no change. If the owner wants it, the form is H1 (weights by the fit through 2025: implied 0.0693, spread 0.0721, indoor 0.4814, own pace 0.1897, cold -0.2583, constant -0.1653), about
+    **Owner, Dec 23: "Only if it makes it better."** It hasn't been shown to: by the rule K2 itself had to pass (kdst_v2's), H1 over 2004-2025 is +0.11 pairs [-0.04, +0.26] and better in 14 of 22
+    seasons where 15 were needed, with squared error -0.030 [-0.056, -0.004] (17 of 22). The points under those roofs come out closer; which kicker ranks above which is not reliably changed. **So no change;** R68 keeps it.
+    If that ever turns, the form is H1 (weights by the fit through 2025: implied 0.0693, spread 0.0721, indoor 0.4814, own pace 0.1897, cold -0.2583, constant -0.1653), about
     +0.4 for a kicker in Arizona, Atlanta, Dallas, Houston or Indianapolis against the rest; page, kdst_log.py and the redraft copies together, with Gemini's pass. NUMBERS R68.
   - **Kicking from different parts of the field (owner, same day: "like subvertadown does"; amendment 2, test I).** Checked before: all tries, tries from 50+, drives reaching the 38, red-zone drives,
     the kicker's makes by distance (none mattered, either era). New here: the field in four bands (kicks under 30, the 30s, the 40s, 50+), as a curve of where this offense and this defense stall
