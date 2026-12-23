@@ -1247,7 +1247,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     on the page first, all real, fixed on the same branch:
     - Storage full at the start, and room again before the page loads itself (he cleared a pasted KTC copy): what came along in the tab's name was dropped, the trade with it. It's written now (`newlook.js`).
     - `loadPlayoffData` didn't check for a league picked meanwhile. Nothing of the old league's ever showed, since every reader checks whose weeks they are, but the new league's odds waited for the old one's
-      weeks: 5.8 seconds where those took 6, 0.7 now. Each league's load runs by itself. Every tab was then tried with a league picked while the other's answers were on their way: 16 of 16 as if opened alone.
+      weeks: 5.8 seconds where those took 6, 0.8 now. Each league's load runs by itself. Every tab was then tried with a league picked while the other's answers were on their way: 16 of 16 as if opened alone.
     - A Doubtful kicker kept his full number: `projKRows` had an older list of tags. Four more lines of Projections had it too, so beside a Doubtful receiver's 0 stood our healthy number and a range, the range's
       note gave a wrong reason in other scorings, and the comparison didn't say why he projects 0. There is one list now (`INJ_ZERO` is `INJ_OUT_WK`). Its other example, "NFI", doesn't come up: in the 3,274
       rows of Sleeper's Week 16 projections the tags are Out, Doubtful, Questionable, IR, PUP, Sus and NA (NA: J32).
