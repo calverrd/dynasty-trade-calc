@@ -100,7 +100,7 @@ for (const width of [1280, 390]) {
     res.none = [nextYearInfo(qbs[0]), sellLine(qbs[0])];
     NEXTY = Object.assign({}, keep, { QB: { intercept: -6.2, ppg: 0.33, age: -0.05, prev: 0.08, noprev: -0.4, prevMean: 18.5, n: 300, hits: 150, seasons: '2000–2025', mark: 16 } });
     const M = NEXTY.QB, a = qbs[0], ageS = seasonAge(Number(a.age), PPG_SEASON), z = M.intercept + M.ppg * 24.3 + M.age * ageS + M.prev * 22.0;
-    res.want = Math.round(100 / (1 + Math.exp(-z)));
+    res.want = Math.round(100 / (1 + Math.exp(-z))); res.next = PPG_SEASON + 1;
     res.got = nextYearInfo(a); res.line = sellLine(a);
     // (Dec 18, Gemini) a QB at 90%+ must not get the WR formula's "Shown as 90%+" note (QBs have no display cap)
     const hi = Object.assign({}, NEXTY.QB, { intercept: 4 }); NEXTY = Object.assign({}, NEXTY, { QB: hi }); res.hiOdds = nextYearInfo(a).odds; res.hiPanel = pmnAgePanel(a);
@@ -111,7 +111,7 @@ for (const width of [1280, 390]) {
   else {
     ok(`${width}: J11 with no nextYear.QB: no QB line (as today)`, Q.none[0] === null && Q.none[1] === '');
     ok(`${width}: J11 a 16+ QB gets the formula's odds`, Q.got && Q.got.kind === 'qb' && Q.got.odds === Q.want, JSON.stringify([Q.got && Q.got.odds, Q.want]));
-    ok(`${width}: J11 the line says 16+ and 6-point passing TDs`, /to repeat 16\+ PPG next season/.test(Q.line) && /6-pt pass TDs/.test(Q.line), Q.line.slice(0, 200));
+    ok(`${width}: J11 the line says 16+, the year (Dec 22) and 6-point passing TDs`, Q.line.includes(`to repeat 16+ PPG in ${Q.next}`) && /6-pt pass TDs/.test(Q.line), Q.line.slice(0, 200));
     ok(`${width}: J11 under 16, or under 8 games this season: no line (failure injection)`, Q.under === null && Q.lastSeason === null);
     ok(`${width}: J11 a QB at ${Q.hiOdds}% gets no "Shown as 90%+" note (Gemini, Dec 18)`, Q.hiOdds >= 90 && !/Shown as 90%\+/.test(Q.hiPanel) && Q.hiPanel.includes(`${Q.hiOdds}%`), String(Q.hiPanel).slice(0, 200));
     ok(`${width}: J11 the card panel names the QB formula`, !Q.panel || /QB formula/.test(Q.panel), String(Q.panel).slice(0, 160));

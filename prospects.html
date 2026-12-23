@@ -712,11 +712,13 @@
     }
     // All's own card: a tier is a cut on the odds, and both the mark and the cuts differ by position, so a Blue Chip tight end can have lower odds than a Cornerstone quarterback
     function betaMarks() {
-      const hit = { QB: h => `One season at ${h}+ points a game (6-point passing touchdowns)`, TE: h => `His best two seasons average ${h}+ points a game (1.5 a catch)` }, two = h => `His best two seasons average ${h}+ points a game`;
+      // how often everyone drafted in the graded classes reached the mark, from the same counts as the tier matrices: why Best odds leans toward quarterbacks and backs
+      const past = v => { const i = v.marks.indexOf(v.head), k = v.matrix.reduce((a, m) => a + m.b2s[i], 0), n = v.matrix.reduce((a, m) => a + m.n, 0); return `<div class="tabular-nums font-semibold">${btPct(k, n)}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">${k} of ${n}</div>`; };
+      const c = Object.values(BT.d.pos)[0].grade.classes, hit = { QB: h => `One season at ${h}+ points a game (6-point passing touchdowns)`, TE: h => `His best two seasons average ${h}+ points a game (1.5 a catch)` }, two = h => `His best two seasons average ${h}+ points a game`;
       return `<div class="${btCard} text-sm leading-relaxed"><h2 class="font-bold">What counts as a hit, by position</h2>
-          <p class="mt-1 text-slate-700 dark:text-slate-300">In Years 1&ndash;3. The marks and the tier cuts differ by position, so a Blue Chip at one can have lower odds than a Cornerstone at another.</p>
-          <table id="btMarks" class="mt-2 w-full text-xs sm:text-sm"><thead class="text-[11px] text-slate-500 dark:text-slate-400"><tr><th class="text-left py-1">Pos</th><th class="text-left py-1 px-2">A hit</th><th class="text-right py-1">Blue Chip from</th></tr></thead><tbody>
-            ${['QB', 'RB', 'WR', 'TE'].filter(p => BT.d.pos[p]).map(p => { const v = BT.d.pos[p]; return `<tr><td class="py-1.5 align-top">${posTag(p)}</td><td class="py-1.5 px-2">${(hit[p] || two)(v.head)}</td><td class="py-1.5 text-right tabular-nums font-semibold">${v.tiers[0].min}%</td></tr>`; }).join('')}
+          <p class="mt-1 text-slate-700 dark:text-slate-300">In Years 1&ndash;3. The marks and the tier cuts differ by position, so a Blue Chip at one can have lower odds than a Cornerstone at another. Of everyone drafted ${c[0]}&ndash;${c[1]}, quarterbacks and running backs reached theirs more often than receivers and tight ends, so with many classes in view they fill the top of Best odds.</p>
+          <table id="btMarks" class="mt-2 w-full text-xs sm:text-sm"><thead class="text-[11px] text-slate-500 dark:text-slate-400"><tr><th class="text-left py-1">Pos</th><th class="text-left py-1 px-2">A hit</th><th class="text-right py-1 px-2">Past hit rate</th><th class="text-right py-1">Blue Chip from</th></tr></thead><tbody>
+            ${['QB', 'RB', 'WR', 'TE'].filter(p => BT.d.pos[p]).map(p => { const v = BT.d.pos[p]; return `<tr><td class="py-1.5 align-top">${posTag(p)}</td><td class="py-1.5 px-2 align-top">${(hit[p] || two)(v.head)}</td><td class="py-1.5 px-2 text-right align-top">${past(v)}</td><td class="py-1.5 text-right tabular-nums font-semibold align-top">${v.tiers[0].min}%</td></tr>`; }).join('')}
           </tbody></table>
           <p class="mt-2 text-slate-700 dark:text-slate-300">Pick a position above for its tier matrix and how its model has done.</p>
         </div>`;

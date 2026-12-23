@@ -56,7 +56,7 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - On early-week numbers (Sleeper's and ours moved back by real Tuesday-to-kickoff moves), 2022–2025: −0.132 [−0.190, −0.072] against step 1, 4 of 4 seasons.
   - With the consensus on: −0.276 [−0.382, −0.174] and −0.322 [−0.510, −0.115] against step 1.
 - **Injury tags:** a player Sleeper has as Out, Doubtful, IR, PUP or suspended projects 0. Since Dec 22, not while the tag is left over from last week: Sleeper's return date is on or before the
-  game and it still projects him (an Out or Doubtful tag counts again once the final injury report is due; N192). He then shows the usual number and "was Out". Not tested; of 31 players with an old
+  game and it still projects him (an Out or Doubtful tag counts again once the final injury report is due; N194). He then shows the usual number and "was Out". Not tested; of 31 players with an old
   tag on two Tuesdays 22 played, so the number probably runs high.
 - **Floor / median / ceiling** (scripts/proj/ranges.py) centre on the shown number. Players with a stat line, 2022–2025: 17 / 23% below / above at QB, 17 / 22 RB, 23 / 23 WR,
   20 / 24.5 TE (target 20 / 20).
