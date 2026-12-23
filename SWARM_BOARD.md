@@ -930,7 +930,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - After the push: GitHub's first run of the updated tests/site/check_kdst.mjs failed on a missing library (it runs scripts/proj/kdst_log.py, which needs pandas; the job never installed it). site-checks.yml installs it now; reproduced and checked in a clean
   environment (without: the same error; with: 47 of 47). The other 38 steps passed, and nothing on the site was involved.
 
-### Log — The start/sit and trade numbers, worked out a second time (Dec 22, branch `second-build-dec22`, not pushed)
+### Log — The start/sit and trade numbers, worked out a second time (Dec 22, branch `second-build-dec22`; on main since Dec 23, the owner typed it)
 - Owner: rebuild the numbers behind the weekly and trade advice from the raw data, own code, against what the page prints. Checks existing numbers only; no 2026 look used.
 - Files: scripts/backtests/second_build/ (new: PLAN.md, README.md, code, out/). No live file touched, no number changed.
 - Metrics: 213 comparisons (out/summary.txt). The same to the last digit: projections by the written rule (4,783 in ten scorings), kickers, D/ST in three scorings, the blend (2,892), SELL odds, pick odds, the C: / R: tags once the
@@ -1001,4 +1001,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   check_matchups.mjs 192 (was 161), 9 deliberate breaks, all caught. The owner's six leagues, old page against new: 82 lineup checks, 78 the same, 4 with the new note.
 - Also on this branch: the audit table with Gemini's answer of Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines confirmed).
 - Gemini, Dec 23, before the push: all three changes and the 90-minute line confirmed, no blockers (League tab, How it works). What those pages still wait for is other branches' work: the audit table in NOTES.
-- Tests: every script that reads the League tab or its code passes on 8ade32a, check_moments 5,024 of 5,024; the rest run on GitHub with the push.
+- Tests: every script that reads the League tab or its code passes on 8ade32a, check_moments 5,024 of 5,024. After the push, all of GitHub's Site checks passed on 9dc1ff4.
