@@ -3359,11 +3359,12 @@
     // (Dec 23) still the site's built-in list (no load has come in yet): nobody in it has a Sleeper ID, and nobody else's value is known
     const poolBuiltIn = () => !P.some(q => q && !q.pick && q.sleeperId);
     // (Dec 23) a card opened without a value (stats only, a past player, a prospect) before the values were in: his own card, once he has one. A stats card by the stats
-    // file's own ID for him, as a tap on his row finds him (statsPid; by name, a retired father's became his son's). Called after recompute()
+    // file's own ID for him, as a tap on his row finds him (statsPid; by name, a retired father's became his son's). A past player's or a prospect's only if the valued
+    // man's own card reads this very model row (Gemini, Dec 23): a prospect with no odds yet isn't in that lookup, so any namesake passed for him. Called after recompute()
     function pmOwnCard() {
       if (!st.pm || st.pm.id != null || !pmIsOpen()) return;
       const x = st.pm.extra, m = st.pm.mp, F = x && Object.values(STATS.files).filter(f => f && f.players).sort((a, b) => b.season - a.season).find(f => f.players.some(r => r.gid === x.gid));
-      const r = F && F.players.find(z => z.gid === x.gid), q = m && playerByRef({ name: m.name, pos: m.pos, yr: m.mrow && m.mrow.r.yr }), id = r ? statsPid(r.sl, { n: r.n, pos: r.pos, ssn: F.season }) : q ? q.id : null;
+      const r = F && F.players.find(z => z.gid === x.gid), q = m && playerByRef({ name: m.name, pos: m.pos, yr: m.mrow.r.yr }), w = q && modelRow(q), id = r ? statsPid(r.sl, { n: r.n, pos: r.pos, ssn: F.season }) : w && w.r === m.mrow.r ? q.id : null;
       if (id != null) { st.pm = { ...st.pm, id, extra: undefined, mp: undefined, season: null }; renderPlayerModal(); }
     }
     // (Dec 23) A page left open, on a phone for days. Most files are asked for once a visit, so it stayed in the week it was opened in: last week's projections, stats, injuries,
