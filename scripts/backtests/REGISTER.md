@@ -250,6 +250,13 @@ side checks are in prospects_v3/looks.
   - The same question for D/ST (2004–2025, Weeks 5+, the page's own formula, right pick of two): raw 56.7%, PAE 56.9%, projected points 60.3% (22 of 22 seasons over raw); with estimated lines, one week ahead 56.9%, 57.1%
     and 59.0%, two weeks ahead 57.2%, 57.3% and 58.8% (20 of 22 each). A defense's own average so far, alone: 53.6%. Kickers: raw 52.5%, PAE 52.5%, the page's form 57.0%.
 
+## Rest-of-season rows, 2018–2025 (its own dataset; section started Dec 22 2026, scored in 2026)
+Player-cutoffs after Weeks 4–14 with what each player did through Week 17. The redraft site's ROS lab built the model on the same kind of rows (its runs 1–4, that repo);
+those looks are counted there.
+- **Dec 22, owner's ask (the redraft site's Cheat Sheet here, on our own numbers; branch `cheat-sheet`, scripts/backtests/ros_tags/PLAN.md, filed with its code at 95d72f1 before
+  the first run; k = 2):** no expert ranks. (1) Thursday on: do injury tags help the chance of playing (no tags against the redraft's form refit on 2018–2025)? (2) Tuesday and
+  Wednesday: an Out, Doubtful or Questionable left over from the last game is left out, or read with its own weights. 2026 is printed once, after the rules decide.
+
 ## Waiver order (its own dataset; section started Dec 21 2026)
 - Earlier: P14's games / (games + 1) discount (Dec 6); the Strong role and fluke tags (brief 41, J10).
 - **Dec 21, filed before scoring (scripts/backtests/waiver_report/PLAN.md, part W; scored in 2026; k = 4):** recent weight (1); fitted forecast (1); track record on top (1);
