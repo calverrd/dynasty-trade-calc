@@ -1204,11 +1204,11 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   No number changed. check_prospects_beta 484, check_rookies_beta 397. A second reviewer read it the same evening and found nothing (not Gemini; whether that stands in for its pass is the owner's call, asked).
 - Dec 22: pushed to main on the owner's word: the Past hit rate column under All (fdd283e: prospects.html, check_prospects_beta.mjs, tests/site/README.md, NOTES). No odds, tier or order changed. check_prospects_beta 485. Needs: Gemini's pass (in the
   Cheat Sheet's bundle).
-- Dec 22: main branch `cheat-sheet` (33c24a4 to 8c08231, main 1e73cd2 merged in; local, waits for the owner's push): the redraft site's Cheat Sheet as a second view on Scout & Waivers → Waivers (owner). index.html (`csData`, `csChance`, `csRank`,
+- Dec 22: pushed to main on the owner's word (22:41 CT): branch `cheat-sheet` (33c24a4 to 8c08231, main 1e73cd2 merged in), the redraft site's Cheat Sheet as a second view on Scout & Waivers → Waivers (owner). index.html (`csData`, `csChance`, `csRank`,
   `renderCheat`; the Scout tab's click rule; `projLoad` waits a minute when both sources fail), scripts/proj/{ros_model,build_ros}.py + ros_coef.json, data/ros.json, stats-refresh.yml (a Tuesday step), site-checks.yml, proj-leakage.yml,
   scripts/backtests/ros_tags/ (REGISTER.md), check_cheat.mjs, test_ros.py, check_moments.mjs, NOTES, METHODS, NUMBERS N194–N196 (N192 and N193 went to the player card first).
   - A second reviewer found its later weeks far too high for tagged players: with two games left, 100% for a player ruled out and 82–88% for one just put on IR. Counted return rates now: 35% for the next game, and nobody on IR before four games out.
     Error on tagged players' own later games 0.2489 -> 0.2175 (Out, Doubtful; 6 of 7 seasons) and 0.2051 -> 0.1626 (IR; 3 of 3). A tag left over from last week's game: half his projection until the new reports.
   - New numbers, read by nothing else (2019–2025, 14,795 player-weeks, average miss in PPR points a team game): 3.88 with this week's tags, 4.05 on a Tuesday or Wednesday, 4.72 for a season average.
-  - check_cheat 115 (23 planted faults each fail), test_ros 24, the port 605 of 605 again, the season check and every other page check pass. Needs: the owner's push, then Gemini's audit (bundle sent).
+  - check_cheat 115 (23 planted faults each fail), test_ros 24, the port 605 of 605 again, the season check and every other page check pass. Needs: Gemini's audit (bundle sent).
   - Seen, not changed: the League tab says "No league synced yet" for as long as a saved league takes to load.
