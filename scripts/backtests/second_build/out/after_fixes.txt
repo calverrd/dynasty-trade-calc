@@ -1,0 +1,77 @@
+The second build against the page with the four fixes in it, Dec 22 2026 (after_fixes.py; my own version of the tag rule in place of Out = 0). Leagues are letters.
+
+== proj
+  PASS ppr: Proj: 482 compared, 482 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS ppr: Sleeper: 482 compared, 482 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS ppr: Ours: 429 compared, 429 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS half: Proj: 481 compared, 481 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS half: Sleeper: 481 compared, 481 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS half: Ours: 429 compared, 429 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS tep: Proj: 483 compared, 483 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS tep: Sleeper: 483 compared, 483 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS tep: Ours: 429 compared, 429 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS six: Proj: 482 compared, 482 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS six: Sleeper: 482 compared, 482 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS six: Ours: 429 compared, 429 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: Proj: 483 compared, 483 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: Sleeper: 483 compared, 483 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League A: Ours: 429 compared, 429 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: Proj: 483 compared, 483 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: Sleeper: 483 compared, 483 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League B: Ours: 429 compared, 429 the same as printed (3 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: Proj: 482 compared, 482 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: Sleeper: 482 compared, 482 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League C: Ours: 429 compared, 429 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: Proj: 481 compared, 481 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: Sleeper: 481 compared, 481 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League D: Ours: 429 compared, 429 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: Proj: 481 compared, 481 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: Sleeper: 481 compared, 481 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League E: Ours: 429 compared, 429 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: Proj: 485 compared, 485 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: Sleeper: 485 compared, 485 the same as printed (1 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS League F: Ours: 429 compared, 429 the same as printed (2 on a rounding edge), typical gap 0.000 (median 0.000), biggest 0.00
+  PASS full PPR, my model against the page's Proj: 384 compared, 1 the same as printed, typical gap 0.119 PPG (median 0.100), biggest 0.78 PPG Jameis Winston QB41 · NYG vs DET (mine 4.08, page 3.30); 0 over 1.5 PPG
+  PASS half, my model against the page's Proj: 384 compared, 1 the same as printed, typical gap 0.122 PPG (median 0.098), biggest 0.78 PPG Jameis Winston QB41 · NYG vs DET (mine 4.08, page 3.30); 0 over 1.5 PPG
+  PASS tep, my model against the page's Proj: 384 compared, 0 the same as printed, typical gap 0.119 PPG (median 0.098), biggest 0.78 PPG Jameis Winston QB41 · NYG vs DET (mine 4.08, page 3.30); 0 over 1.5 PPG
+  PASS six, my model against the page's Proj: 384 compared, 1 the same as printed, typical gap 0.119 PPG (median 0.101), biggest 0.76 PPG Jameis Winston QB43 · NYG vs DET (mine 4.26, page 3.50); 0 over 1.5 PPG
+  PASS the 40 starters (top 8 QB, 12 RB, 14 WR, 6 TE by Sleeper), PPR: 40 compared, 0 the same as printed, typical gap 0.299 PPG (median 0.229), biggest 1.07 PPG Tony Pollard RB (mine 18.19, page 17.12); 0 over 1.5 PPG
+  PASS the 8 passers, 6-point scoring: 8 compared, 0 the same as printed, typical gap 0.285 PPG (median 0.230), biggest 0.74 PPG Jordan Love QB (mine 18.75, page 19.49); 0 over 1.5 PPG
+  PASS every QB with a number: 53 compared, 0 the same as printed, typical gap 0.210 PPG (median 0.170), biggest 0.65 PPG Joe Milton QB (mine 9.83, page 10.48); 0 over 1.5 PPG
+  PASS every RB with a number: 119 compared, 0 the same as printed, typical gap 0.174 PPG (median 0.122), biggest 1.07 PPG Tony Pollard RB (mine 18.19, page 17.12); 0 over 1.5 PPG
+  PASS every WR with a number: 188 compared, 0 the same as printed, typical gap 0.153 PPG (median 0.116), biggest 0.77 PPG Makai Lemon WR (mine 7.30, page 8.07); 0 over 1.5 PPG
+  PASS every TE with a number: 109 compared, 0 the same as printed, typical gap 0.084 PPG (median 0.063), biggest 0.41 PPG Trey McBride TE (mine 15.18, page 14.77); 0 over 1.5 PPG
+   old tags set aside by my rule: 27: Darius Cooper (Out), Marlin Klein (Out), Dallas Goedert (Out), Saquon Barkley (Out), Zavier Scott (IR), Keleki Latu (Out), Davante Adams (IR), Zach Charbonnet (Out), Colston Loveland (Out), Drew Ogletree (Out), Quinshon Judkins (Out), TreVeyon Henderson (IR), Darren Waller (Out), Kimani Vidal (Out), Jack Bech (Out), Ollie Gordon II (Out), Tre' Harris (Out), Carnell Tate (Out), Jeremiyah Love (IR), Trevor Lawrence (Out), Bucky Irving (Out), Mike Evans (Out), Jake Ferguson (Out), Drake London (Out), Isiah Pacheco (Out), Darnell Mooney (Out), Amon-Ra St. Brown (Out)
+
+== lineups
+82 lineup checks read; 10 totals 0.1 apart because a player sits exactly on a rounding edge (counted as the same)
+  PASS the set lineup's total: 82 compared, 82 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS the best lineup's total, players who can start: 82 compared, 82 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS the best lineup's total, taxi and IR counted as the page does: 82 compared, 82 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  MISS who goes in (same pool as the page): 82 compared, 79 the same as printed, typical gap 0.037 (median 0.000), biggest 1.00 League A team 1 (mine 1.00, page 0.00)
+  MISS each call's gap: 187 compared, 184 the same as printed, typical gap 0.002 (median 0.000), biggest 0.10 Jordan Mason over Saquon Barkley (mine 1.00, page 1.10)
+  MISS each call's percent: 187 compared, 185 the same as printed, typical gap 0.011 points (median 0.000), biggest 1.00 points Jordan Mason over Saquon Barkley (1.1) (mine 54.00, page 55.00)
+  PASS each call's word: 129 compared, 129 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS close calls really are coin flips: 58 compared, 58 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+   old tags set aside by my rule: 27: Darius Cooper (Out), Marlin Klein (Out), Dallas Goedert (Out), Saquon Barkley (Out), Zavier Scott (IR), Keleki Latu (Out), Davante Adams (IR), Zach Charbonnet (Out), Colston Loveland (Out), Drew Ogletree (Out), Quinshon Judkins (Out), TreVeyon Henderson (IR), Darren Waller (Out), Kimani Vidal (Out), Jack Bech (Out), Ollie Gordon II (Out), Tre' Harris (Out), Carnell Tate (Out), Jeremiyah Love (IR), Trevor Lawrence (Out), Bucky Irving (Out), Mike Evans (Out), Jake Ferguson (Out), Drake London (Out), Isiah Pacheco (Out), Darnell Mooney (Out), Amon-Ra St. Brown (Out)
+
+== kdst
+  PASS kickers, standard scoring: 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  MISS D/ST, standard scoring: 32 compared, 30 the same as printed, typical gap 0.006 points (median 0.000), biggest 0.10 points JAX D/ST DEF26 · JAX @ DAL (mine 5.20, page 5.10)
+  PASS D/ST, standard scoring, scored games from the stats file (play-by-play), its known keys only: 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  PASS kickers, League C (its own): 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  PASS D/ST, League C (its own): 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  PASS D/ST, League C, scored games from the stats file (play-by-play), its known keys only: 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  PASS kickers, League D (its own): 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  MISS D/ST, League D (its own): 32 compared, 29 the same as printed, typical gap 0.009 points (median 0.000), biggest 0.10 points DET D/ST DEF14 · DET vs NYG (mine 8.80, page 8.70)
+  PASS D/ST, League D, scored games from the stats file (play-by-play), its known keys only: 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  PASS kickers, League F: 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  PASS D/ST, League F (its own): 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+  PASS D/ST, League F, scored games from the stats file (play-by-play), its known keys only: 32 compared, 32 the same as printed, typical gap 0.000 points (median 0.000), biggest 0.00 points
+   old tags set aside by my rule: 27: Darius Cooper (Out), Marlin Klein (Out), Dallas Goedert (Out), Saquon Barkley (Out), Zavier Scott (IR), Keleki Latu (Out), Davante Adams (IR), Zach Charbonnet (Out), Colston Loveland (Out), Drew Ogletree (Out), Quinshon Judkins (Out), TreVeyon Henderson (IR), Darren Waller (Out), Kimani Vidal (Out), Jack Bech (Out), Ollie Gordon II (Out), Tre' Harris (Out), Carnell Tate (Out), Jeremiyah Love (IR), Trevor Lawrence (Out), Bucky Irving (Out), Mike Evans (Out), Jake Ferguson (Out), Drake London (Out), Isiah Pacheco (Out), Darnell Mooney (Out), Amon-Ra St. Brown (Out)
+
+== win
+  PASS each side's projected total: 82 compared, 82 the same as printed, typical gap 0.000 (median 0.000), biggest 0.00
+  PASS win chance, played out at random: 41 compared, 0 the same as printed, typical gap 0.2 points (median 0.2), biggest 0.59 points League C 2 v 8 (mine 81.59, page 81.00); 0 over 2 points
+  MISS win chance, starters drawn one by one: 41 compared, 0 the same as printed, typical gap 3.2 points (median 2.8), biggest 10.19 points League D 9 v 10 (mine 3.81, page 14.00); 8 over 5 points
+   old tags set aside by my rule: 28: Darius Cooper (Out), Marlin Klein (Out), Dallas Goedert (Out), Saquon Barkley (Out), Zavier Scott (IR), Keleki Latu (Out), Davante Adams (IR), Zach Charbonnet (Out), Colston Loveland (Out), Drew Ogletree (Out), Quinshon Judkins (Out), TreVeyon Henderson (IR), Darren Waller (Out), Kimani Vidal (Out), Jack Bech (Out), Ollie Gordon II (Out), Tre' Harris (Out), Carnell Tate (Out), Jeremiyah Love (IR), Trevor Lawrence (Out), Bucky Irving (Out), Mike Evans (Out), Jake Ferguson (Out), Drake London (Out), Isiah Pacheco (Out), Darnell Mooney (Out), Amon-Ra St. Brown (Out), Chris Boswell (Out)

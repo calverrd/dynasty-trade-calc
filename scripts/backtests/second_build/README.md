@@ -47,7 +47,7 @@ Ordered by what it does to a decision. The owner decides on each.
    three teams go 6% to 12%, 17% to 13% and 16% to 30% (`out/title_odds.txt`). `muIdleOf` never looks at who won, and `playoffNow` only reads a result once Sleeper has settled it.
 5. **2,184 training games lost** in `build_proj.py`: the schedule says STL, SD and OAK, the stats say LA, LAC and LV (Rams 2013-15, Chargers 2013-16, Raiders 2013-19). It also skews "points allowed" for those seasons. Matched, our number moves 0.06 on average and the shown one 0.02
    (0.30 at most, `out/impact_teamcodes.txt`). A number change, so January unless the owner says otherwise.
-6. **League F pays for fourth-down stops** (`def_4_and_stop`, 2 points) and the page doesn't know the setting. Every D/ST there reads 1.0 to 2.1 low, with no note.
+6. **League F pays for fourth-down stops** (`def_4_and_stop`, 2 points) and the page doesn't know the setting. Every D/ST there reads 0.6 to 2.1 low (1.3 on average), with no note. (Corrected Dec 22: this said 1.0 to 2.1.)
 7. **Small ones.**
    - Lost fumbles sit on the wrong teammate in two games (TB Week 8, WAS Week 9).
    - 72 listed players have no Sleeper line and show a share of our number (7.6 for Kyle McCord).
@@ -61,6 +61,10 @@ Ordered by what it does to a decision. The owner decides on each.
    - The 6-point scale takes 4 points off an interception.
    - METHODS doesn't say that the Year 2-3 fit pools every team game, or name the Year 2 update's inputs.
    - NUMBERS says the TE split and RB tier inputs aren't on main. They are.
+
+**Fixed for Gemini to check (Dec 22, the owner said yes to 1, 2, 4 and 6):** branch `fixes-second-build`, not pushed. `after_fixes.py` runs items 1 to 4 and 7 of this build against that page, with my own version of the new tag rule: `out/after_fixes.txt`.
+Projections (4,823 in ten scorings), kickers, League F's D/ST and all 82 lineup totals come out the same, and 41 win chances are within 0.6 of a point. What still differs differed before: ties and rounding edges in who goes in, D/ST a tenth apart where the box score and play-by-play disagree, and the
+starters-one-by-one version of the win chance, which is only for the record. It shares my reading of the rules, so it shows the page does what I meant, not that the rules are right.
 
 ## Odds that don't fit the projected best season (item 11, the owner's question)
 
