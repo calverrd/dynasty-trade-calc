@@ -973,14 +973,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Every script in tests/site passes, check_moments 5,024 of 5,024. Main 484d497 is merged in.
 - Live before Gemini's confirmation, which it still needs: League tab, How it works.
 
-### Log — Kickers and D/ST, a third look (Dec 23, branch `kdst-v3` off main 484d497; shadow, nothing live)
+### Log — Kickers and D/ST, a third look (Dec 23, branch `kdst-v3` off main 484d497, replayed on main 3807e8b for the push; shadow, nothing live)
 - Owner: "try to make it better. Look at our notes to see what has been done and if there were flaws or we missed anything."
 - Files: scripts/backtests/kdst_v3/ (PLAN.md, diag_era.py, lab.py, screen2018.py, after_h.py, out/), NOTES (the new section after the Dec 22 rebuild), NUMBERS (R67, N144, P11-P13 notes; new R68-R71).
-- Commits: plan and code before any score (37d9b40); results of A-G with amendment 1 and test H's code before its score (1cc6973); H's result (2b7929e); then the notes.
+- Commits: plan and code before any score (dfe28dc); results of A-G with amendment 1 and test H's code before its score (ce6837e); H's result (c23b5e8); then the notes.
 - kdst_v2's filed runs reproduce. Tests A-F: none passes. Test H (retractable roofs, chosen after looking): does not pass as filed; K2 runs +0.45 a game low there. The owner's call (R68).
-- Amendment 2, test I (the owner's follow-up: kicking by part of the field, as Subvertadown's pages describe): curve.py, out/i_build.txt, out/i.txt; plan and code committed before the score (108c4d2). Neither form passes.
+- Amendment 2, test I (the owner's follow-up: kicking by part of the field, as Subvertadown's pages describe): curve.py, out/i_build.txt, out/i.txt; plan and code committed before the score (a38793b). Neither form passes.
 - No file a page reads changed: index.html, scripts/proj and data are untouched; tests/proj/test_kdst.py 10 of 10.
 - Owner, Dec 23, on the roof: "Only if it makes it better." Not shown by the rule K2 passed (+0.11 pairs [-0.04, +0.26], 14 of 22 seasons), so no change; R68 holds it.
 - Gemini, Dec 23: sound, no blocker, hold every candidate. Its four points checked (PLAN.md, last section); notes only changed after its read (PLAN, NOTES, NUMBERS R67).
-- Not pushed.
-
+- Pushed to GitHub as the branch `kdst-v3` on Dec 23 (the owner typed it). Not on main: it is lab files and notes only, and waits for his word.
