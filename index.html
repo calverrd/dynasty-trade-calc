@@ -3362,9 +3362,10 @@
     const PAGE_AT = Date.now(), PAGE_OLD = 36e5; let PAGE_DAY = '', AWAY_AT = 0, KEPT = null;
     const AMBER = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25';
     function pageDay() {
-      const pill = document.getElementById('syncPill'); if (!pill || !PAGE_DAY || nflToday() === PAGE_DAY) return;
-      pill.textContent = `From ${new Date(PAGE_AT).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}: press Sync`; pill.className = AMBER;
-      pill.title = 'This page was opened that day, and most of its numbers are from then. Sync loads it again with your tab and trade.';
+      const pill = document.getElementById('syncPill'), at = new Date(PAGE_AT); if (!pill || !PAGE_DAY || nflToday() === PAGE_DAY) return;
+      // the NFL's day turns in the middle of a morning in Europe: a page from earlier the same day says the time, not the date it still is
+      pill.textContent = `From ${at.toDateString() === new Date().toDateString() ? at.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : at.toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}: press Sync`; pill.className = AMBER;
+      pill.title = 'Most of the numbers here are from when this page was opened. Sync loads it again with your tab and trade.';
     }
     async function syncAll(isAuto) {
       if (Date.now() - PAGE_AT < PAGE_OLD || (KTC_SOURCE === 'manual' && nflToday() === PAGE_DAY)) return syncLiveSleeperAndFC(isAuto);   // KTC values pasted today would go with the page

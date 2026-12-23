@@ -1238,6 +1238,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
       by setting against the list as this tab last saw it (`LG_KNOWN`); the open league's come in with its next sync.
     - A card opened in the second before a reloaded page's league was in could turn into a player of the trade coming back (`movePids` runs on the page's list and the trade's one at a time).
     - A waiver row opened out ("+2 more") was remembered by the player's place in the list, so another league's player there showed all of his (`wexpKey`).
+    - And the wording of the pill: the NFL's day turns at 4 a.m. Eastern, the middle of a morning in Europe, so a page opened at 9 there read "From Wed, Dec 23: press Sync" at 11 the same Wednesday. It gives the
+      time now.
   - **Found and left for January** (only from May to the first Tuesday of the season): the page keeps one season's NFL schedule at a time, and by then the stats and the league are on different seasons, so in
     Week 1 a card's "playing now" and Scout's week depend on which tab was open last.
 - **Cheat Sheet on Waivers (Dec 22, owner: "On the redraft website, we have a cheat sheet section. Can we directly copy that into the dynasty website as well? It could be
