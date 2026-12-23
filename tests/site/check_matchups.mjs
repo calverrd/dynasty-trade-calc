@@ -25,10 +25,10 @@ let pass = 0, fail = 0;
 const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x != null ? ' :: ' + String(x).slice(0, 700) : ''}`); return c; };
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// the League tab's season page at a moment M. edit(B) changes the made-up answers first; o: { me (roster number), dead (addresses that don't answer), rules }
+// the League tab's season page at a moment M. edit(B) changes the made-up answers first; o: { me (roster number), dead (addresses that don't answer), rules, tz }
 async function open(M, edit, o = {}) {
   const B = buildMoment(FIX, M); if (edit) edit(B);
-  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: 'America/Chicago' }), page = await ctx.newPage(), errs = [], n = {};
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, timezoneId: o.tz || 'America/Chicago' }), page = await ctx.newPage(), errs = [], n = {};
   await page.clock.setFixedTime(new Date(M.now)); page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 220)));
   await page.addInitScript(([lg, me]) => { try { localStorage.setItem('dtc_lgsub', 'season'); localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify([{ id: lg, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: `Team${me}`, qbValMode: 'auto' }])); } catch (e) { /* */ } }, [B.L, o.me || 1]);
   const js = (route, x) => route.fulfill({ body: JSON.stringify(x), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
@@ -169,7 +169,7 @@ try {
     const late = id => { const g = S0.B.sched.find(z => z.week === 15 && (z.home === N[id][2] || z.away === N[id][2])); return g && new Date(`${g.date}T12:00Z`).getUTCDay() === 0; }, top = L => L.filter(late).sort((a, b) => ph[b] - ph[a])[0], bench = top(mine.players.filter(i => !mine.starters.includes(i) && r0.lineup.includes(N[i][0]))), foe = top(opp.starters);   // Sunday players
     ok('C. the case can fail: a bench player worth starting and an opponent worth 10+', !!bench && ph[foe] >= 10, `${bench} ${ph[foe]}`);
     const S = await open(M, tagged([bench, foe])), r = await read(S);
-    ok('C. Wednesday, tags from last week: the same win chance and lineup as without them', same(r.games, r0.games) && r.lineup.replace(/ · was Out| \(was Out\)|If he plays, /g, '') === r0.lineup && / was Out/.test(r.lineup) && /If he plays, /.test(r.lineup), `${r.lineup.slice(0, 500)} || ${r0.lineup.slice(0, 500)}`); await S.close();
+    ok('C. Wednesday, tags from last week: the same win chance and lineup as without them', same(r.games, r0.games) && r.lineup.replace(/ · was Out| \(was Out\)|If he plays, | · [^·]+ plays first, (?:on [A-Z][a-z]+day|[A-Z][a-z]+day at [\d:]+\s[AP]M)/g, '') === r0.lineup && / was Out/.test(r.lineup) && /If he plays, /.test(r.lineup), `${r.lineup.slice(0, 500)} || ${r0.lineup.slice(0, 500)}`); await S.close();
     const S2 = await open(M, tagged([bench, foe], '2027-01-03')), r2 = await read(S2);
     ok('C. out for this game too: he isn\'t started, and his opponent is the likelier winner', !new RegExp(`Start [^.]*${N[bench][0]}`).test(r2.lineup) && !same(r2.games, r0.games), r2.lineup.slice(0, 400)); await S2.close();
     const S3 = await open({ ...M, now: '2026-12-19T18:00Z' }, tagged([bench, foe])), r3 = await read(S3);
@@ -183,18 +183,30 @@ try {
     const tag = (d, t, back) => ({ ...d, player: { ...d.player, injury_status: t, ...(back ? { metadata: { injury_return_date: d.date } } : {}) } }), clean = L => L.map(t => t.replace(/ · (Questionable|was Out)/g, '')), noPlay = t => !/If he plays|Counting on|plays first/.test(t);
     const M = { ...WED, field: 8 }, S0 = await open(M, rows()), r0 = await read(S0), N = S0.B.names, mine = S0.B.body[`/league/${S0.B.L}/matchups/15`].find(x => x.roster_id === 1), nmOf = id => N[id][0];
     const sw = r0.li.map(t => t.match(/^(.+?) over (.+?): \+/)).filter(Boolean).map(m => [1, 2].map(i => mine.players.find(id => nmOf(id) === m[i])))[0] || []; await S0.close();
-    const [a, b] = sw, line = r => r.li.find(t => t.includes(`${nmOf(a)} over ${nmOf(b)}: `)) || '';
+    const [a, b] = sw, line = r => r.li.find(t => t.includes(`${nmOf(a)} over ${nmOf(b)}: `)) || '', call = t => t.split(' · implied')[0], bare = t => t.replace(/ · [^·]+ plays first, (?:on [A-Z][a-z]+day|[A-Z][a-z]+day at [\d:]+\s[AP]M)/, '');   // call: without the betting line's words, which go by team
     ok('D. the case can fail: a change is suggested, and with nobody tagged the check has no "if"', !!a && !!b && noPlay(r0.lineup) && line(r0).startsWith(nmOf(a)), r0.lineup.slice(0, 500));
-    { // the one it would start is Questionable. Same day as the other, a later one, an earlier one
-      const day = (da, db) => (d, id) => (id === a ? { ...tag(d, 'Questionable'), date: da } : id === b ? { ...d, date: db } : null), R = [];
-      for (const [x, y] of [['2026-12-20', '2026-12-20'], ['2026-12-20', '2026-12-17'], ['2026-12-17', '2026-12-21']]) { const S = await open(M, rows(day(x, y))), r = await read(S); R.push(r); ok(`D. Questionable (his game ${x}, the other's ${y}): no page error`, !S.errs.length, S.errs.join()); await S.close(); }
-      ok('D. Questionable: "If he plays" in front of the same call', line(R[0]) === `If he plays, ${line(r0)}` && same(clean(R[0].li).map(t => t.replace('If he plays, ', '')), r0.li) && !R[0].count, JSON.stringify([R[0].li, r0.li]));
-      ok('D. the other one plays on an earlier day: it says which', line(R[1]).includes(`${nmOf(b)} plays first, on Thursday`) && line(R[1]).startsWith(`If he plays, ${line(r0).split(' · implied')[0]}`), line(R[1]));
-      const S = await open(M, rows((d, id) => (id === a ? { ...d, date: '2026-12-20' } : id === b ? { ...d, date: '2026-12-17' } : null))), r = await read(S); ok('D. nobody tagged and the other one plays sooner: nothing about that either', noPlay(r.lineup) && line(r).startsWith(nmOf(a)), line(r)); await S.close();
-      ok('D. the same day or a later one: nothing about that', !/plays first/.test(R[0].lineup + R[2].lineup) && line(R[2]) === line(R[0]), line(R[2]));
+    // the two get a team each, so the day and the kickoff are the ones meant here, whoever they are: Week 15 has SF on Thursday, CHI on Saturday, DAL and MIA on Sunday, NE on Monday
+    const on = (ta, tb, t = 'Questionable', more = {}) => rows((d, id) => (id === a ? { ...(t ? tag(d, t) : d), team: ta, ...more.a } : id === b ? { ...d, team: tb, ...more.b } : null)), go = async (e, o) => { const S = await open(M, e, o), r = await read(S); ok('D. his day: no page error', !S.errs.length, S.errs.join()); await S.close(); return r; };
+    { const days = Object.fromEntries(['SF', 'CHI', 'DAL', 'MIA', 'NE'].map(t => [t, new Date(`${(S0.B.sched.find(g => g.week === 15 && (g.home === t || g.away === t)) || {}).date}T12:00Z`).getUTCDay()])); ok('D. the days these teams play', same(days, { SF: 4, CHI: 6, DAL: 0, MIA: 0, NE: 1 }), JSON.stringify(days)); }
+    { // the one it would start is Questionable: an earlier day, the same game, a later day, by the schedule
+      const same1 = await go(on('DAL', 'DAL')); ok('D. Questionable: "If he plays" in front of the same call, and nothing else changes', line(same1) === `If he plays, ${call(line(r0))}` && same(clean(same1.li).map(t => call(t.replace('If he plays, ', ''))), r0.li.map(call)) && !same1.count, JSON.stringify([same1.li, r0.li]));
+      for (const [ta, tb, say] of [['DAL', 'SF', 'Thursday'], ['DAL', 'CHI', 'Saturday'], ['NE', 'DAL', 'Sunday'], ['SF', 'NE', ''], ['DAL', 'NE', '']]) { const x = line(await go(on(ta, tb))); ok(`D. his game ${ta}'s, the other one's ${tb}'s: ${say || 'nothing about it'}`, x.startsWith(`If he plays, ${call(line(r0))}`) && (say ? x.includes(` · ${nmOf(b)} plays first, on ${say}`) : !/plays first/.test(x)), x); }
+      const blank = line(await go(on('DAL', 'SF', 'Questionable', { b: { date: null } }))); ok('D. Sleeper gives the other one no date (it does that at 0 points): the schedule has it', blank.includes(`${nmOf(b)} plays first, on Thursday`), blank);
+      const early = line(await go(on('DAL', 'DAL', 'Questionable', { a: { date: '2026-12-20' }, b: { date: '2026-12-17' } }), { dead: /schedule\/nfl/ })); ok('D. no schedule: the day on the projection stands in', early.includes(`${nmOf(b)} plays first, on Thursday`), early);
+      const none = await go(on('DAL', 'SF', '')); ok('D. nobody tagged and the other one plays sooner: nothing about that either', noPlay(none.lineup) && line(none).startsWith(nmOf(a)), line(none));
+    }
+    { // the same day, by kickoff: DAL for the one who might not play, MIA for the other. He locks before a's inactives (90 minutes before a's game), or he doesn't
+      const at = (ka, kb, week, t) => B => { on('DAL', 'MIA', t)(B); const f = B.files['data/streamers.json']; B.files['data/streamers.json'] = x => { const o = f(x); return { ...o, week: week || o.week, ko: { ...o.ko, DAL: ka, MIA: kb } }; }; }, one = async (e, o) => line(await go(e, o));
+      const noon = '2026-12-20T18:00Z', night = '2026-12-21T01:20Z', says = new RegExp(` · ${nmOf(b)} plays first, Sunday at 12:00\\sPM`);
+      const first = await one(at(night, noon)); ok('D. the same Sunday, noon against the night game: it says he plays first, and when', /^If he plays, /.test(first) && says.test(first), first);
+      for (const [lab, ka, kb, yes] of [['4:05 against 4:25 Eastern', '2026-12-20T21:25Z', '2026-12-20T21:05Z', false], ['89 minutes', '2026-12-20T19:29Z', noon, false], ['90 minutes', '2026-12-20T19:30Z', noon, true], ['the other one later', noon, night, false]]) { const x = await one(at(ka, kb)); ok(`D. the same Sunday, ${lab}: ${yes ? 'said' : 'nothing'}`, /^If he plays, /.test(x) && says.test(x) === yes && /plays first/.test(x) === yes, x); }
+      const none = await one(at(night, noon, 0, '')); ok('D. the same Sunday, nobody tagged: nothing', noPlay(none) && none.startsWith(nmOf(a)), none);
+      const old = await one(at(night, noon, 14)), gone = await one(at(night, noon), { dead: /streamers\.json/ }); ok('D. kickoffs from another week, or none at all: nothing is claimed about the same day', [old, gone].every(x => /^If he plays, /.test(x) && !/plays first/.test(x)), JSON.stringify([old, gone]));
+      const syd = await one(at(night, noon), { tz: 'Australia/Sydney' }); ok('D. a visitor in Sydney reads his own day and time', new RegExp(`${nmOf(b)} plays first, Monday at 5:00\\sAM`).test(syd), syd);
+      const thu = await one(on('DAL', 'SF'), { dead: /streamers\.json/ }); ok('D. an earlier day is said without the kickoffs', thu.includes(`${nmOf(b)} plays first, on Thursday`), thu);
     }
     { // a tag set aside, and one that counts
-      const S = await open(M, rows((d, id) => (id === a ? tag(d, 'Out', true) : null))), r = await read(S); ok('D. an Out tag left over from last week: "If he plays" too', line(r) === `If he plays, ${line(r0)}` && /was Out/.test(r.li[0]), JSON.stringify(r.li)); await S.close();
+      const S = await open(M, rows((d, id) => (id === a ? tag(d, 'Out', true) : null))), r = await read(S); ok('D. an Out tag left over from last week: "If he plays" too', bare(line(r)) === `If he plays, ${line(r0)}` && /was Out/.test(r.li[0]), JSON.stringify(r.li)); await S.close();
       const S2 = await open(M, rows((d, id) => (id === a ? tag(d, 'Questionable') : id === b ? tag(d, 'Out') : null))), r2 = await read(S2); ok('D. the other one is out: "If he plays" there as well', new RegExp(`^If he plays, ${nmOf(a)} over ${nmOf(b)}: \\+[\\d.]+ \\(${nmOf(b)} projects 0, Out\\)`).test(line(r2)), JSON.stringify(r2.li)); await S2.close();
     }
     { // starters who stay in: Team 1 with a change to make, then Team 2 with its changes made. (Sunday's date on the two: an old tag counts from the day before a Thursday game)

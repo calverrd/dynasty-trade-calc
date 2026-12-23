@@ -971,7 +971,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   is still loading: under load it could read the card before the projections were in. NOTES (audit rows: League tab, How it works), tests/site/README.md.
 - Old page against new, the owner's six leagues that morning: 82 lineup checks, 22 the same, 60 that differ only by the new words. 14 deliberate breaks of the new code, all caught.
 - Every script in tests/site passes, check_moments 5,024 of 5,024. Main 484d497 is merged in.
-- Gemini, Dec 23, after the push: B1 to B5 confirmed, no blockers. One gap, not built: "plays first" compares days, not kickoffs (NOTES, same place).
+- Gemini, Dec 23, after the push: B1 to B5 confirmed, no blockers. One gap: "plays first" compared days, not kickoffs. Built the same day, last entry here.
 
 ### Log — Kickers and D/ST, a third look (Dec 23, branch `kdst-v3` off main 484d497, replayed on main 3807e8b for the push; shadow, nothing live)
 - Owner: "try to make it better. Look at our notes to see what has been done and if there were flaws or we missed anything."
@@ -983,3 +983,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Owner, Dec 23, on the roof: "Only if it makes it better." Not shown by the rule K2 passed (+0.11 pairs [-0.04, +0.26], 14 of 22 seasons), so no change; R68 holds it.
 - Gemini, Dec 23: sound, no blocker, hold every candidate. Its four points checked (PLAN.md, last section); notes only changed after its read (PLAN, NOTES, NUMBERS R67).
 - Pushed to GitHub as the branch `kdst-v3` on Dec 23 (the owner typed it), then to main the same morning (he typed it again, asked whether the branch should go to main as well). Lab files and notes only; no file a page reads changed.
+
+### Log — The lineup check's "plays first" by schedule and kickoff (Dec 23, branch `kickoff-dec23` off main c0d7602; not pushed)
+- Owner: yes, now rather than January. Details: NOTES, "Which game comes first" (in "Four fixes from a second build").
+- index.html: `muLineupCheck` (`soon`; `dayOf` from the schedule), `muKoOf` (new; `muLeft` reads kickoffs through it, unchanged), `MU_INACT`; the Matchups rule and one What changed line. NUMBERS N200.
+  check_matchups.mjs 192 (was 161), 9 deliberate breaks, all caught. The owner's six leagues, old page against new: 82 lineup checks, 78 the same, 4 with the new note.
+- Also on this branch: the audit table with Gemini's answer of Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines confirmed).
+- Needs Gemini's confirmation: League tab, How it works.
