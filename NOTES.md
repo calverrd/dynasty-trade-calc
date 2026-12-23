@@ -1023,9 +1023,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     offers Weekly alone.
   - **Leftover tags.** On a Tuesday an "Out" is about the game just played. Here he keeps his projection until Wednesday evening (`csOldTags`; the redraft site's rule, read by the
     week), or until the evening before a game that comes sooner (Thanksgiving Eve). Once his team has played, a tag is about that game. He's marked DNP if he missed that game and
-    HURT if he played in it or its stats aren't in yet; the redraft site says DNP for both, and on Dec 22 nine of the 62 players tagged Out or Doubtful had played in Week 15. **Stats → Projections,
-    Matchups and Title odds still show him at 0 until Sleeper clears the tag**, so the two disagree early in the week, and the sheet says so. Moving the rule there changes live
-    numbers: the owner's call, not made yet.
+    HURT if he played in it or its stats aren't in yet; the redraft site says DNP for both, and on Dec 22 nine of the 62 players tagged Out or Doubtful (with a rest-of-season
+    number) had played in Week 15. **Stats → Projections, Matchups and Title odds still show him at 0 until Sleeper clears the tag**, so the two disagree early in the week, and the
+    sheet says so. Moving the rule there changes live numbers: a test on the January list (JANUARY_PROCESS.md, "Last week's Out tags").
   - **Tested** (scripts/backtests/ros_tags, plan, rules and code filed before the run): this week's tags help in 7 of 7 seasons; old ones are best left out (their own weights won 4 of
     7, short of the 5 asked for).
   - **Two older faults found on the way, fixed with it:** every click inside Scout counted as a click on a sub-tab (`#view-scout` carries `data-scsub`); and with both projection sources down,

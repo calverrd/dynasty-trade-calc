@@ -159,7 +159,7 @@ async function read(name, S, width) {
     if (end && t === 'scout' && sub === 'signals') ok(`${at}: no weekly fill-ins after the league's last week`, /Season over/i.test(x) && !/Injury fill-ins/.test(x), x.slice(0, 200));
     // the Cheat Sheet: full lists while a later week is left; in the league's last week (and Week 1, before the rest-of-season file) only teams still to play; then nobody
     if (t === 'scout' && sub === 'cheat' && T0 && (end || (T0.type === 'regular' && name in MOMENTS))) {
-      const tms = await page.evaluate(() => [...document.querySelectorAll('#scoutCheat [data-csrow]')].map(r => (r.children[1].lastElementChild.textContent.match(/[A-Z]{2,3}/) || [''])[0])), later = !T0.fresh && T0.week < (T0.pws || 15) + 2, key = z => ({ LA: 'LAR', JAC: 'JAX' }[z] || z);
+      const tms = await page.evaluate(() => [...document.querySelectorAll('#scoutCheat [data-csrow]')].map(r => (r.children[1].lastElementChild.textContent.match(/[A-Z]{2,3}/) || [''])[0])), later = !end && !T0.fresh && T0.week < (T0.pws || 15) + 2, key = z => ({ LA: 'LAR', JAC: 'JAX' }[z] || z);
       const left = new Set(end ? [] : S.B.sched.filter(g => g.week === T0.week && g.status === 'pre_game' && g.date >= wk0(T0.now)).flatMap(g => [key(g.home), key(g.away)]));
       if (later) ok(`${at}: the cheat sheet has full lists`, tms.length > 200, tms.length);
       else if (left.size) ok(`${at}: the cheat sheet lists the ${left.size} teams still to play this week, nobody else`, tms.length >= Math.min(200, 8 * left.size) && tms.every(z => left.has(z)), `${tms.length} rows; ${[...new Set(tms.filter(z => !left.has(z)))].join()}`);
