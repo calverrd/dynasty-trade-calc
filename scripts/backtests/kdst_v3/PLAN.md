@@ -129,3 +129,43 @@ by window.
 
 **Not amended in:** the D/ST input at 3.5 (the opposing offense's QB hits allowed: t +3.5 on 2018-2025, +2.7 on 2002-2017). It needs a column the site's
 stats files don't carry, and kdst_v2 already scored it on 2004-2017 beside the spread (+0.09 pairs, no pass). It goes on the January list as G says.
+
+## Results (Dec 23; printouts in `out/`, each stamped with its run time)
+
+Step 0: kdst_v2's filed runs rebuilt from the raw files first (14,344 kicker and 14,376 D/ST team-games; `forms.py dev / confirm / 2026` print the filed kicker
+lines to the digit, D/ST within 0.01, the one-row fix its plan names).
+
+| Test | Result | Verdict |
+|---|---|---|
+| A. Season weights (R67 (1)), 2018-2025, 3,739 team-weeks | newest 10 seasons +0.13 pairs [-0.20, +0.46], 5 of 8, squared error +0.009; half-life 6 +0.21 [-0.04, +0.44], 7 of 8, +0.006; half-life 10 +0.11 [-0.07, +0.29], 6 of 8, +0.001. 2026: +0.21 / +0.08 / +0.21. Own pace's weight by the fit through 2025: 0.36 / 0.26 / 0.24 against 0.19 | None passes: every range includes 0 and squared error is no better |
+| B. Cold week (R67 (2)), 2004-2017, 6,275 | Weeks 10 / 11 / 12 / 14 against 13: -0.05 / -0.00 / -0.01 / +0.00 pairs | No week wins; Week 13 stays; 2018 on not opened |
+| C. Cold by place, 2004-2017 | -0.01 pairs, 6 of 14, squared error +0.005 (weight -0.14 a game per 10 F colder) | Stops at stage 1 |
+| D. Kicker pull 4 / 16, 2004-2017 | -0.01 / -0.01 pairs | Stops at stage 1 (see the first caution below) |
+| E. D/ST pulls, 2004-2017, 6,276 | own 8 / 32: -0.01 / -0.01; opponent 4 / 16: +0.01 / +0.02, 8 of 14 each | All stop at stage 1 |
+| F. Green or stand-in QB, D/ST | 2006-2017 +0.26 pairs, 8 of 12, squared error -0.109: goes on. 2006-2025 against the control +0.18 [-0.02, +0.38], 12 of 20; 2018-2025 +0.06, 4 of 8; against the live formula 2018-2025 -0.11. 2026 +0.36 / +0.44. Weights: green +0.28, stand-in +0.95 points | Does not pass (pooled range includes 0, 12 of 20 where 14 were needed, 4 of 8 where 5) |
+| G. Screen on 2018-2025 (report) | At 3.5+: kickers under a retractable roof t +5.0 (2002-2017 +2.0); D/ST against an offense that gives up QB hits t +3.5 (+2.7); the spread for D/ST with only the implied total beside it (known, kdst_v2) | Led to amendment 1; QB hits go to January |
+| H. A roof is a roof (amendment 1) | H1: 2004-2017 -0.01 pairs [-0.21, +0.18], 7 of 14, squared error -0.010 (9 of 14); 2026 +0.73 [+0.05, +1.54], squared error -0.042; where it was found, 2018-2025, +0.31 [+0.08, +0.53], 7 of 8, squared error -0.064 (8 of 8). H2: -0.05, 5 of 14; 2026 +0.93; 2018-2025 +0.29 | **Does not pass** as filed: (1) fails on 2004-2017 (no gain in order, 7 of 14 where 9 were needed); (2) holds on 2026 |
+| Calibration (report) | Kickers: a projected point is 0.97 of a point on 2004-2017, 0.94 [0.76, 1.15] on 2018-2025. D/ST live formula: 0.76 [0.69, 0.83] on 2004-2017, **0.87 [0.77, 0.97] on 2018-2025**, 0.88 [0.64, 1.07] in 2026 | Kickers fine. D/ST numbers are spread about an eighth too wide; the order of D/STs is not touched by that |
+
+**After H's verdict (`after_h.py`, `out/after_h.txt`, report only).** K2 misses low under a retractable roof in every window: +0.29 points a game on 2004-2017
+(648 team-weeks), +0.59 on 2018-2025 (586), +0.78 in 2026 (56); all seasons +0.45 (standard error 0.13, 1,290). It is the place, not the five home
+teams' kickers: the home kicker +0.46 (0.18), the visiting kicker +0.43 (0.18). In fixed domes K2's level is right (-0.08). H1 takes the miss to -0.10 / +0.29 / +0.40.
+So the level is off there by about 0.45 a game and the order of kickers barely feels it on 2004-2017 (a 0.3-point shift on a tenth of the rows moves pairs by
+less than this test can see: its range is +/-0.2). The filed rule asked for a gain in order, so H fails it. The owner decides; the default is no change.
+
+## Where I'd look hardest for my own error
+
+- **D's stage 1 could not have seen a kicker pull.** Own pace carried no weight before 2013 (`out/diag_era.txt`), so 4, 8 or 16 games of pull all gave the same
+  numbers on 2004-2017. The plan stopped it there and 2018 on was not opened: the pull is untested on the seasons where pace counts, not shown harmless. It
+  belongs with R67 in January.
+- **H was found on 2018-2025 and its rule was written by the one who found it.** The rule's first half leans on an era when the dome's own weight was unsteady
+  (kdst_v2 `out/era.txt`: -0.02 on 2009-2016), and pairs has little power for a term that touches a tenth of the rows. That argues the bar was the wrong shape,
+  not that it was met. The level miss is the stronger evidence, and it was measured after the verdict.
+- **2026 is 13 weeks:** 384 team-weeks, 56 under a retractable roof. H's +0.73 there has a range that starts at +0.05.
+- **G's t values take no account of 162 looks.** The roof's 5.0 survives that count; QB hits' 3.5 does not on its own (it also showed 2.7 on 2002-2017).
+- **Closing lines throughout,** as in kdst_v2; the page has the posted line at its last build.
+- **F used the quarterback who played.** Even with that head start it did not pass, so the page not knowing the starter costs nothing here.
+- **Weighted ridge in A:** weights scaled to average 1 with the penalty left at 400, so the half-life fits are shrunk a little more than the plain fit (fewer
+  effective rows). A lighter penalty was not tried.
+- **Roof by stadium:** `ret` is the roof field reading open or closed after the game, which marks the five stadiums (and 6 team-weeks of a 2020 home game
+  moved to Arizona). An upcoming game is named by the lines file's stand-in ("closed").

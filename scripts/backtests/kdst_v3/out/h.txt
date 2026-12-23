@@ -1,0 +1,33 @@
+# kdst_v3 test H; 2026-12-23 15:04Z; rows = kdst_v2's table, Weeks 3+, standard scoring, closing lines; pairs = of two teams the same week, the one projected higher scored more; ranges by week clusters, 3,000 draws
+H (amendment 1). A roof is a roof: K2 with a retractable-roof stadium counted; k = 2; passes on 2004-2017 and 2026 together; 2018-2025 is where the idea was found (G), printed for the record only
+   scored kicker team-weeks under a retractable roof: 2004-2017 648 of 6275, 2018-2025 586 of 3739, 2026-2026 56 of 384
+   H1 indoor = dome or retractable: weights by the fit through 2025: dimp +0.0693, spread +0.0721, indoor +0.4814, own_k +0.1897, cold -0.2583, constant -0.1653 (n 11780)
+H1 indoor = dome or retractable, 2004-2017 n  6275 | pairs 57.20% vs 57.21%  -0.01 (boot mean -0.01) [-0.21, +0.18], (97.50% range) better in 7 of 14 seasons | squared error -0.010 [-0.044, +0.024], 9 of 14
+                               mean-matched miss 3.421 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.193 vs 0.193 | top 5 scored 8.39 vs 8.42, top 12 8.20 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:+0.0 2005:+0.7 2006:+0.2 2007:-0.0 2008:-0.2 2009:-0.8 2010:+0.4 2011:+0.0 2012:+0.3 2013:+0.2 2014:-0.6 2015:+0.1 2016:-0.1 2017:-0.3
+H1 indoor = dome or retractable, 2026 Weeks 3-15 n   384 | pairs 54.08% vs 53.34%  +0.73 (boot mean +0.73) [+0.05, +1.54], (97.50% range) better in 1 of 1 seasons | squared error -0.042 [-0.188, +0.104], 1 of 1
+                               mean-matched miss 3.798 vs 3.808, miss 3.788 vs 3.797 | weekly rank corr 0.109 vs 0.089 | top 5 scored 9.46 vs 8.85, top 12 8.79 vs 8.83
+                               rows moved 384 of 384
+H1 indoor = dome or retractable, 2018-2025 (for the record) n  3739 | pairs 56.52% vs 56.21%  +0.31 (boot mean +0.31) [+0.08, +0.53], (97.50% range) better in 7 of 8 seasons | squared error -0.064 [-0.103, -0.026], 8 of 8
+                               mean-matched miss 3.631 vs 3.637, miss 3.638 vs 3.642 | weekly rank corr 0.178 vs 0.171 | top 5 scored 8.56 vs 8.48, top 12 8.35 vs 8.29
+                               rows moved 3739 of 3739 | pairs gain by season 2018:-0.1 2019:+0.1 2020:+0.5 2021:+0.2 2022:+0.1 2023:+0.2 2024:+1.0 2025:+0.6
+H1 indoor = dome or retractable, 2004-2025 (for the record) n 10014 | pairs 56.94% vs 56.83%  +0.11 (boot mean +0.11) [-0.04, +0.26], (97.50% range) better in 14 of 22 seasons | squared error -0.030 [-0.056, -0.004], 17 of 22
+                               mean-matched miss 3.500 vs 3.502, miss 3.502 vs 3.503 | weekly rank corr 0.188 vs 0.184 | top 5 scored 8.45 vs 8.44, top 12 8.26 vs 8.27
+                               rows moved 10014 of 10014 | pairs gain by season 2004:+0.0 2005:+0.7 2006:+0.2 2007:-0.0 2008:-0.2 2009:-0.8 2010:+0.4 2011:+0.0 2012:+0.3 2013:+0.2 2014:-0.6 2015:+0.1 2016:-0.1 2017:-0.3 2018:-0.1 2019:+0.1 2020:+0.5 2021:+0.2 2022:+0.1 2023:+0.2 2024:+1.0 2025:+0.6
+                               (1) 2004-2017: gain above 0 no, seasons 7 of 14 (needs 9), squared error not worse yes; (2) 2026: gain above 0 yes, squared error not worse yes -> does not pass
+                               under a retractable roof, actual minus projected: 2004-2017 K2 +0.29 this form -0.10 (n 648), 2018-2025 K2 +0.59 this form +0.29 (n 586), 2026-2026 K2 +0.78 this form +0.40 (n 56)
+   H2 retractable its own input: weights by the fit through 2025: dimp +0.0697, spread +0.0719, dome +0.4630, ret +0.5002, own_k +0.1894, cold -0.2594, constant -0.1640 (n 11780)
+H2 retractable its own input, 2004-2017 n  6275 | pairs 57.15% vs 57.21%  -0.05 (boot mean -0.06) [-0.20, +0.08], (97.50% range) better in 5 of 14 seasons | squared error +0.013 [-0.010, +0.036], 6 of 14
+                               mean-matched miss 3.422 vs 3.421, miss 3.422 vs 3.420 | weekly rank corr 0.192 vs 0.193 | top 5 scored 8.41 vs 8.42, top 12 8.21 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:-0.2 2005:-0.1 2006:+0.2 2007:+0.2 2008:-0.1 2009:-0.2 2010:-0.1 2011:+0.1 2012:+0.3 2013:+0.1 2014:-0.7 2015:-0.1 2016:-0.1 2017:-0.3
+H2 retractable its own input, 2026 Weeks 3-15 n   384 | pairs 54.27% vs 53.34%  +0.93 (boot mean +0.93) [+0.13, +1.82], (97.50% range) better in 1 of 1 seasons | squared error -0.048 [-0.199, +0.103], 1 of 1
+                               mean-matched miss 3.798 vs 3.808, miss 3.787 vs 3.797 | weekly rank corr 0.112 vs 0.089 | top 5 scored 9.46 vs 8.85, top 12 8.80 vs 8.83
+                               rows moved 384 of 384
+H2 retractable its own input, 2018-2025 (for the record) n  3739 | pairs 56.50% vs 56.21%  +0.29 (boot mean +0.29) [+0.07, +0.50], (97.50% range) better in 8 of 8 seasons | squared error -0.059 [-0.096, -0.023], 8 of 8
+                               mean-matched miss 3.632 vs 3.637, miss 3.638 vs 3.642 | weekly rank corr 0.178 vs 0.171 | top 5 scored 8.54 vs 8.48, top 12 8.36 vs 8.29
+                               rows moved 3739 of 3739 | pairs gain by season 2018:+0.0 2019:+0.1 2020:+0.2 2021:+0.1 2022:+0.1 2023:+0.1 2024:+1.1 2025:+0.5
+H2 retractable its own input, 2004-2025 (for the record) n 10014 | pairs 56.91% vs 56.83%  +0.07 (boot mean +0.07) [-0.05, +0.19], (97.50% range) better in 13 of 22 seasons | squared error -0.014 [-0.034, +0.008], 14 of 22
+                               mean-matched miss 3.501 vs 3.502, miss 3.502 vs 3.503 | weekly rank corr 0.187 vs 0.184 | top 5 scored 8.46 vs 8.44, top 12 8.27 vs 8.27
+                               rows moved 10014 of 10014 | pairs gain by season 2004:-0.2 2005:-0.1 2006:+0.2 2007:+0.2 2008:-0.1 2009:-0.2 2010:-0.1 2011:+0.1 2012:+0.3 2013:+0.1 2014:-0.7 2015:-0.1 2016:-0.1 2017:-0.3 2018:+0.0 2019:+0.1 2020:+0.2 2021:+0.1 2022:+0.1 2023:+0.1 2024:+1.1 2025:+0.5
+                               (1) 2004-2017: gain above 0 no, seasons 5 of 14 (needs 9), squared error not worse no; (2) 2026: gain above 0 yes, squared error not worse yes -> does not pass
+                               under a retractable roof, actual minus projected: 2004-2017 K2 +0.29 this form +0.05 (n 648), 2018-2025 K2 +0.59 this form +0.31 (n 586), 2026-2026 K2 +0.78 this form +0.38 (n 56)
