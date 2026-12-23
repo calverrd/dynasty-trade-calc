@@ -941,7 +941,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Workflow: site-checks.yml runs check_card.mjs (about 2 minutes; the job took 13 of its 20 before).
 - Gemini, Dec 22: no blockers, signed off (the card, and the shared parts of the Value chart, Stats, Scout & Waivers, Profile Buckets and Trade Log named in NOTES "Audit status"). Its points were tested; what came of them is in the NOTES note, and J27 and J28.
 
-### Log — Four fixes from a second build of the numbers (Dec 22, branch `fixes-second-build` off main 32553f2; not pushed)
+### Log — Four fixes from a second build of the numbers (Dec 22, branch `fixes-second-build` off main 32553f2, main 1e73cd2 merged in; not pushed)
 - Owner: yes to building fixes 1 to 4 for Gemini to check. Fix 5 of that report (2,184 training games lost to old team codes) waits for January. Details: NOTES, "Four fixes from a second build".
 - 1, old injury tags: index.html (`injLeft`, `injOf`, `projOf`, `projKRows`, the chips, the comparison, the lineup check's labels), scripts/proj/build_proj.py (projlog `back`), N194. check_mix.mjs 43 (was 31), test_mix.py 20 (was 19).
 - 2, IR and taxi: index.html (`offSids`, `muLineupCheck`). New tests/site/check_matchups.mjs (its run is in site-checks.yml's second moments half).
@@ -953,5 +953,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Tests on the finished branch: every script in tests/site as on main, check_moments 4,107 of 4,107, check_matchups 126 of 126 (105 fail on main's page). check_prospects_beta fails the same 2 of 484 here on main and on the
   branch; GitHub's own run of main passed. 24 deliberate breaks of the new code, all caught.
 - Old page against new on three of the owner's leagues, 63 tab readings: 48 the same to the letter, the other 15 are the League tab and Projections.
-- Needs Gemini's confirmation: League tab, Stats, How it works, Player card.
+- Gemini, Dec 22: no blockers; fix 1 "can't tell" until January. Its points, tested, and what came of them (NOTES, the same section): index.html (`playoffNow`'s `est` and the champion's note; `muFetchWeek` asks for the rosters on a
+  refresh, `muOffOf`, `muLineupCheck`; the card's `pmnPj` and `pmnRangeBlock`), NUMBERS N194 (was N192, taken by the card audit) and N189. check_matchups.mjs 129 (was 126), check_card.mjs 112 (was 108); 6 more deliberate breaks, all caught.
+- Still needs Gemini's confirmation, for those changes only: League tab, How it works, Player card. Stats is done.
 - At the push: main's refreshes rewrite data/stats/2026.json without the new column. Take main's file and run `python3 scripts/backfill_def.py <fresh nflverse files> data/stats --redo 2026` on it (check_kdst.mjs reads the column).

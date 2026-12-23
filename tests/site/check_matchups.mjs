@@ -74,6 +74,15 @@ try {
     const shown = (r.lineup.match(/best ([\d.]+)/) || [])[1];
     ok(`A. the best lineup is the best one without them (${shown})`, shown === bestOf([ins[0], ins[1]]) && shown !== bestOf([]), `${shown} against ${bestOf([ins[0], ins[1]])}, with them ${bestOf([])}`);
     ok('A. no page error', !S.errs.length, S.errs.join(' | ')); await S.close();
+    // the page left open while he moves the one on the taxi squad up, in Sleeper: 11 minutes later the card asks again
+    const later = async (S, m) => { await S.page.clock.setFixedTime(new Date(Date.parse(M.now.replace('Z', ':00Z')) + m * 60000)); await S.ev('(renderMatchups(), 1)'); await settle(S); return read(S); }, rost = S => S.n[`api.sleeper.app/v1/league/${S.B.L}/rosters`];
+    const S2 = await open(M, put([ins[0]], [])), a = await read(S2), n0 = rost(S2); S2.B.body[`/league/${S2.B.L}/rosters`][0].taxi = []; const a9 = await later(S2, 9), n9 = rost(S2), b = await later(S2, 11);
+    ok('A. moved off the taxi squad with the page open: offered at the next refresh, as on a new page', !a.lineup.includes(names[ins[0]][0]) && a9.lineup === a.lineup && b.lineup === r0.lineup, b.lineup);
+    ok('A. that refresh asks for the rosters once, and not before 10 minutes', n9 === n0 && rost(S2) === n0 + 1 && !S2.errs.length, `${n0} ${n9} ${rost(S2)} ${S2.errs}`); await S2.close();
+    // moved up and started, and the rosters don't answer: he's in the lineup, so he counts
+    const o = {}, S3 = await open(M, put([ins[0]], []), o), L3 = S3.B.body[`/league/${S3.B.L}/matchups/10`].find(x => x.roster_id === 1), out = L3.starters.filter(i => pos(i) === pos(ins[0])).sort((x, y) => pr[x] - pr[y])[0]; L3.starters = L3.starters.map(i => (i === out ? ins[0] : i)); o.dead = /\/rosters$/;
+    const c = await later(S3, 11), [set, best] = (c.lineup.match(/Set ([\d.]+) · best ([\d.]+)/) || []).slice(1).map(Number);
+    ok('A. in the lineup Sleeper has, with the rosters not answering: he counts, so the best is never under what\'s set', best >= set && set > 0 && !new RegExp(`Bench [^.]*${names[ins[0]][0]}`).test(c.lineup), c.lineup.slice(0, 400)); await S3.close();
   }
 
   // ---- B. the round after, before Sleeper settles it ----
@@ -135,7 +144,8 @@ try {
   {   // after the final, before Sleeper names the champion; and a bye team that has lost since, in the week it had off
     const M = { now: '2027-01-05T18:00Z', week: 18, type: 'regular' }, F = await open(M), fin = F.B.body[`/league/${F.B.L}/winners_bracket`].find(x => x.p === 1), f = await read(F);
     const S = await open({ ...M, blank: true }), r = await read(S);
-    ok('B. the champion is the final\'s higher score until Sleeper says', r.po.includes(`Champion: Team ${fin.w} `) && r.po.includes(`over Team ${fin.l}`) && r.po === f.po && pts(F.B, 17, fin.w) > pts(F.B, 17, fin.l), `${r.po.slice(0, 200)} against ${f.po.slice(0, 200)}`);
+    const note = 'By the final\'s score. Sleeper hasn\'t made it official yet.';
+    ok('B. the champion is the final\'s higher score until Sleeper says, and the card says that', r.po.includes(`Champion: Team ${fin.w} `) && r.po.includes(`over Team ${fin.l}`) && r.po === f.po + note && !f.po.includes('official') && pts(F.B, 17, fin.w) > pts(F.B, 17, fin.l), `${r.po.slice(0, 200)} against ${f.po.slice(0, 200)}`);
     ok('B. and the season reads as over', /Season over/.test(r.tile) && r.tile === f.tile, r.tile); await S.close();
     await F.page.evaluate(() => { const b = document.querySelector('[data-mu-week="16"]'); b.click(); }); await settle(F); await F.page.evaluate(() => { const b = document.querySelector('[data-mu-week="15"]'); b.click(); }); await settle(F); const w15 = await read(F), sd = F.B.seed;
     ok('B. Round 1\'s page keeps its byes, whatever happened to them later', same(w15.idle['Playoff bye'], [nm(sd(1)), nm(sd(2))].sort()) && !w15.idle['Knocked out'], JSON.stringify(w15.idle)); await F.close();

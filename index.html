@@ -3649,7 +3649,7 @@
             // ids / res / tx keep only valued players, so kickers, defenses and unvalued players were missing from the count.
             nAct: (r.players || []).filter(sid => !(r.reserve || []).includes(sid) && !(r.taxi || []).includes(sid)).length,
             nRes: (r.reserve || []).length,   // (Dec 9 audit R10-01) IR slots used, from Sleeper's own list (K, DEF and unvalued players too)
-            offSids: [...(r.reserve || []), ...(r.taxi || [])].map(String),   // (Dec 22) everyone in an IR or taxi slot by Sleeper id, valued or not: the lineup check can't start them
+            offSids: muOffOf(r),   // (Dec 22) everyone in an IR or taxi slot by Sleeper id, valued or not: the lineup check can't start them
             pk: []
           };
         });
@@ -4530,6 +4530,7 @@
       const i = Math.max(0, Math.min(Math.round(((A.usageComp ?? A.usageProjRaw ?? A.usageProj) - t.lo) / FR.step), t.p.length - 1));   // comps were matched on the v2 forecast (rfComp)
       return { p: t.p[i], left, b };
     }
+    const pmnPj = p => { try { return PROJ.doc && p.sleeperId ? projOf(String(p.sleeperId), statsScoringNow().sc) : null; } catch (e) { return null; } };   // his row on Projections, in this league's scoring
     function pmnRangeBlock(pos, A, F, lastW, p) {
       frLoad();
       if (!['RB', 'WR', 'TE'].includes(pos)) return '';
@@ -4539,7 +4540,8 @@
       // Montgomery), and one ruled out this week had no word about it
       const inj = String(injNow(p) || '').split(' ')[0], ir = /^(IR|PUP|NFI|Sus)/i.test(inj);
       if (r.out || ir) return `<div class="text-[11px] ${PMN_MUT}">${ir ? `${/^Sus/i.test(inj) ? 'Suspended' : `On ${esc(inj)}`}: rest` : 'Rest'}-of-season odds show once he is playing again.</div>`;
-      const outNow = /^(Out|Doubtful)/i.test(inj) ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300" data-pmnout="1">He's listed ${esc(inj)}, and these odds don't count that.</div>` : '';
+      const pj = pmnPj(p), back = pj && pj.v > 0 && pj.was;   // (Dec 22, Gemini) a tag left over from last week (injOf): the projection above has him playing
+      const outNow = /^(Out|Doubtful)/i.test(inj) ? `<div class="text-[11px] font-semibold text-amber-700 dark:text-amber-300" data-pmnout="1">${back ? `Sleeper still lists him ${esc(inj)}, but has him back for Week ${PROJ.doc.week}.` : `He's listed ${esc(inj)}, and these odds don't count that.`}</div>` : '';
       const L = ['Top 6', '7–12', '13–24', '25–36', '37+', 'Missed half'];
       return `<div class="pt-1.5 space-y-1" title="${esc(`From the 100 past ${pos}s (2016–2025) whose role and scoring were closest to his (${(A.usageComp ?? A.usageProjRaw ?? A.usageProj).toFixed(1)} PPG on the earlier Role Forecast, which this table was built and checked on) with ${r.b} weeks left: where they finished the rest of the season, ranked by PPR PPG among ${pos}s who played at least half the remaining weeks. Missed half = played fewer than half of them (injury, benching). Checked on seasons the table did not use: top-12 odds were within 4–5 points of what happened.`)}">
           <div class="text-[10.5px] font-semibold uppercase tracking-wider ${PMN_MUT}">Rest of season · Weeks ${Number(F.weeks) + 1}–${Number(F.weeks) + r.left} · ${pos} finish (PPR)</div>${outNow}
@@ -4574,10 +4576,10 @@
             if (NFL_NOW && !PROJ.doc && !PROJ.err) projLoad();   // once: a failed load redraws the card
             const ps = PROJ.doc ? Number(PROJ.doc.season) : null, live = ps != null && NFL_NOW && NFL_NOW.season === ps;
             if (live && !SCHED.loading && SCHED.season !== ps && !PMN_SCHED.has(ps)) { PMN_SCHED.add(ps); loadSched(ps); }
-            let pj = null; try { pj = PROJ.doc && p.sleeperId ? projOf(String(p.sleeperId), statsScoringNow().sc) : null; } catch (e) { pj = null; }
+            const pj = pmnPj(p);
             const old = ps != null && (NFL_ST ? Number(NFL_ST.season) > ps : SL.last), over = !old && ps != null && NFL_ST && NFL_ST.season_type !== 'regular';
             const se = live && ps !== S.y ? '' : (() => { try { return schedEdgeChip(p); } catch (e) { return ''; } })();   // one season's schedule at a time: the projections' comes first
-            return pj && pj.v > 0 ? `<div class="pmn-mono text-[11px] flex flex-wrap items-center gap-1.5"><b>${old ? "Last season's " : ''}Week ${PROJ.doc.week} proj ${pj.v.toFixed(1)}${old ? '' : over ? ' · season over' : projBegun(pj.team || p.team)}</b>${se}</div>` : se ? `<div class="text-[11px]">${se}</div>` : '';
+            return pj && pj.v > 0 ? `<div class="pmn-mono text-[11px] flex flex-wrap items-center gap-1.5"><b>${old ? "Last season's " : ''}Week ${PROJ.doc.week} proj ${pj.v.toFixed(1)}${old ? '' : over ? ' · season over' : projBegun(pj.team || p.team)}</b>${pj.was && !old && !over ? injChip(pj) : ''}${se}</div>` : se ? `<div class="text-[11px]">${se}</div>` : '';
           })()}
           <div class="text-[10px] ${PMN_MUT}">Regular season, nflverse · points in ${owners.length ? 'your league’s' : 'standard PPR'} scoring · week by week on the Stats tab.</div>
           ${SL.last ? '' : pmnRangeBlock(S.pos, A, S.F, S.lastW, p)}
@@ -9984,14 +9986,18 @@
         .then(([w, l]) => { MU.br[lid].data = { w: Array.isArray(w) ? w : [], l: Array.isArray(l) ? l : [] }; if (activeLeague.id === lid) renderMatchups(); });
       return null;
     }
+    const muOffOf = r => [...(r.reserve || []), ...(r.taxi || [])].map(String);   // a roster's IR and taxi slots, by Sleeper id
     function muFetchWeek(lid, w, fresh) {
       const k = `${lid}|${w}`;
       if (MU.loading[k]) return;
       MU.loading[k] = true;
+      const get = p => fetch(`https://api.sleeper.app/v1/league/${lid}/${p}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
       // (Dec 21 League audit) a refresh that fails keeps the scores already loaded (it replaced them with an empty week)
-      fetch(`https://api.sleeper.app/v1/league/${lid}/matchups/${w}`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { MU.loading[k] = false; MU.tried[k] = Date.now(); const ok = Array.isArray(j); MU.failed[k] = !ok;
+      // (Dec 22, Gemini) a refresh also asks who is in an IR or taxi slot: with the page left open, a player just moved out of one wasn't offered until the next sync
+      Promise.all([get(`matchups/${w}`), fresh ? get('rosters') : null])
+        .then(([j, ro]) => { MU.loading[k] = false; MU.tried[k] = Date.now(); const ok = Array.isArray(j); MU.failed[k] = !ok;
           if (ok || !fresh) { (fresh ? MU.fresh : MU.cache)[k] = ok ? j : []; if (ok) MU.at[k] = new Date(); }
+          if (Array.isArray(ro) && activeLeague.id === lid) ro.forEach(r => { const o = owners.find(x => T[x].rid === r.roster_id); if (o) T[o].offSids = muOffOf(r); });
           if (activeLeague.id === lid) renderMatchups(); });
     }
     // (Dec 21 League audit) One NFL team's game in week w, from Sleeper's schedule: 'pre_game', 'in_game', 'complete', or ''
@@ -10141,8 +10147,9 @@
       const teams = Array.isArray(PROJ.doc.teams) ? new Set(PROJ.doc.teams) : null, gameOf = muGameOf(Number(PROJ.wk));
       const started = tm => (gameOf && gameOf(tm) ? gameOf(tm) !== 'pre_game' : !!teams && !teams.has(MU_TM[tm] || tm));
       const info = id => { const q = id && id !== '0' ? projOf(id, sc) : null; const n = muNameOf(id); return { id, q, v: q ? q.v : 0, pos: q ? q.pos : (n && n.pos) || '', name: n ? n.n : id, locked: (tm => !!tm && started(tm))((q && q.team) || (n && n.tm)) }; };   // his team from Sleeper's player list when he has no projection
-      // (Dec 22) players in an IR or taxi slot can't start. Sleeper's matchup rows don't say who they are (they were looked for there, so nobody was left out); the roster does
-      const off = new Set((T[ME] && T[ME].offSids) || []), pool = (x.players || []).filter(id => !off.has(String(id))).map(info);
+      // (Dec 22) players in an IR or taxi slot can't start. Sleeper's matchup rows don't say who they are (they were looked for there, so nobody was left out); the roster does.
+      // One he is starting isn't in such a slot any more, whatever the last roster we have says
+      const off = new Set(((T[ME] && T[ME].offSids) || []).filter(id => !starters.includes(id))), pool = (x.players || []).filter(id => !off.has(String(id))).map(info);
       const byId = new Map(pool.map(p => [p.id, p]));
       const cur = starters.map((id, i) => ({ slot: slots[i], p: byId.get(id) || (id && id !== '0' ? info(id) : null) }));
       const tot = arr => arr.reduce((t, c) => t + (c.p && MU_ELIG[c.slot] ? c.p.v : 0), 0);
@@ -10563,7 +10570,7 @@
       const s = d.state || {}, sw = Number(s.week) || 0, pws = d.regEnd + 1, R = Math.max(...br.w.map(e => Number(e.r) || 0));
       const over = (s.season && lg.season && String(s.season) !== String(lg.season)) || s.season_type === 'off' || s.season_type === 'post' || sw >= pws + R + (Number(lg.playoffType) ? R : 0);
       const final = brTitleGames(br.w, R)[0], keyOf = {}; owners.forEach(o => { keyOf[T[o].rid] = o; });
-      if (final && final.w != null) return { champ: keyOf[final.w], second: keyOf[final.l] };
+      if (final && final.w != null) return { champ: keyOf[final.w], second: keyOf[final.l], est: !!final.est };
       if (over) return { msg: 'Sleeper has no result for the final.' };
       if (Number(lg.playoffType)) return { msg: 'Title odds aren\'t worked out for leagues with two-week rounds.' };
       const cur = Math.max(1, Math.min(R, sw - pws + 1)), w = pws + cur - 1, k = `${lid}|${w}`, data = MU.fresh[k] || MU.cache[k];
@@ -10594,7 +10601,7 @@
       if (!x) return false;
       const you = k => (k === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''), nm = k => (k && T[k] ? `${esc(T[k].n)}${you(k)}` : 'Unknown team');
       if (x.wait) { el.innerHTML = cardHead('Playoff odds', 'Loading the bracket from Sleeper…'); return true; }
-      if (x.champ) { el.innerHTML = `${cardHead('Playoffs', 'The season is over.')}<div class="text-sm"><b>Champion:</b> ${nm(x.champ)}${x.second ? ` <span class="${MUTED}">over ${nm(x.second)}</span>` : ''}</div>`; return true; }
+      if (x.champ) { el.innerHTML = `${cardHead('Playoffs', 'The season is over.')}<div class="text-sm"><b>Champion:</b> ${nm(x.champ)}${x.second ? ` <span class="${MUTED}">over ${nm(x.second)}</span>` : ''}</div>${x.est ? `<div class="text-[11px] ${MUTED}">By the final's score. Sleeper hasn't made it official yet.</div>` : ''}`; return true; }   // (Dec 22, Gemini) a stat correction can still change it
       if (x.msg) { el.innerHTML = cardHead('Playoff odds', `The regular season is over. ${x.msg}`); return true; }
       const pc = p => (p <= 0 ? '0%' : p < 0.005 ? '<1%' : p >= 1 ? '100%' : p > 0.995 ? '>99%' : `${Math.round(100 * p)}%`);
       const opp = {}; x.o.games[x.cur].forEach(e => { if (e.t1 != null && e.t2 != null) { opp[e.t1] = e.t2; opp[e.t2] = e.t1; } });
@@ -11104,9 +11111,9 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 22', 'Projections: a player Sleeper still lists as Out from last week no longer shows 0 early in the week. While Sleeper has him back for this game and still projects him, he keeps his projection and reads "was Out". If the tag is still there once his team\'s final injury report is due (two days before the game, one before a Thursday or Friday game), he goes to 0. A player due off IR keeps his projection until he\'s activated or Sleeper drops him. The lineup check, win chances and title odds follow. This rule hasn\'t been tested on past weeks: the return dates weren\'t saved, and are from now on.'],
+      ['Dec 22', 'Projections: a player Sleeper still lists as Out from last week no longer shows 0 early in the week. While Sleeper has him back for this game and still projects him, he keeps his projection and reads "was Out". If the tag is still there once his team\'s final injury report is due (two days before the game, one before a Thursday or Friday game), he goes to 0. A player due off IR keeps his projection until he\'s activated or Sleeper drops him. The lineup check, win chances and title odds follow, and his player card says so. This rule hasn\'t been tested on past weeks: the return dates weren\'t saved, and are from now on.'],
       ['Dec 22', 'Matchups: the lineup check no longer offers players on your taxi squad or in an IR slot. It never knew who they were, so its best lineup could count points you can\'t start.'],
-      ['Dec 22', 'Playoffs: Sleeper takes a day or two to settle a finished round. Until it does, Matchups and Title odds now go by last week\'s scores: teams that won no longer read "Knocked out", your next game, win chance and lineup check are there on Tuesday, and the odds no longer play last week\'s games again. After the final, the champion is named from the score.'],
+      ['Dec 22', 'Playoffs: Sleeper takes a day or two to settle a finished round. Until it does, Matchups and Title odds now go by last week\'s scores: teams that won no longer read "Knocked out", your next game, win chance and lineup check are there on Tuesday, and the odds no longer play last week\'s games again. After the final, the champion is named from the score, and it says so until Sleeper makes it official.'],
       ['Dec 22', 'D/ST: fourth-down stops now count in leagues that pay for them. They were left out, so in a league paying 2 a stop every D/ST projected 0.6 to 2.1 points low this week.'],
       ['Dec 22', 'Player card: checked as one piece, bugs fixed. Two players who share a name no longer share stats (Mike Williams, Marvin Harrison and his father). A SELL badge above a contender BUY now says why both can be right, a riser\'s call matches Scout\'s, and a player on IR no longer shows finish odds. The card says which season its stats and projection are from, and whether his game has started. Where the rookie odds and the projected best season contradict each other (Jeremiyah Love), it says so.'],
       ['Dec 22', 'Projections: Proj now comes from a model that weighs Sleeper and ours player by player, in place of one fixed share per position. Tested on 2022–2026, each season by a model fit on earlier ones, it put 57.3% of close start / sit pairs in the right order, against 57.0% for the old mix and 56.5% for Sleeper, and missed by a little less than the old mix in all 5 seasons. Games under a retractable roof no longer read as outdoors before kickoff: our QB number ran about half a point low there.'],
