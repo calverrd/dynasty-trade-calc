@@ -1212,13 +1212,16 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - New numbers, read by nothing else (2019–2025, 14,795 player-weeks, average miss in PPR points a team game): 3.88 with this week's tags, 4.05 on a Tuesday or Wednesday, 4.72 for a season average.
   - check_cheat 115 (23 planted faults each fail), test_ros 24, the port 605 of 605 again, the season check and every other page check pass. Needs: Gemini's audit (bundle sent).
   - Seen, not changed: the League tab says "No league synced yet" for as long as a saved league takes to load.
-- Dec 23: main branch `in-between` (three commits on 8c08231, **not pushed**; needs Gemini's audit, then the owner's push). Owner: "Yes" to fixing the League tab's "No league synced yet", then "What needs to be overlooked. I have a lot of usage to use up."
+- Dec 23: pushed to main on the owner's word ("Push", 7:08; live 8:02 CT, 31492b2), branch `in-between`. **Needs Gemini's audit** (bundle `in_between_review.zip`: 69d1211, c56f154, b604f30, sent before the merge below). Owner: "Yes" to fixing the League tab's "No league synced yet", then "What needs to be overlooked. I have a lot of usage to use up."
   - 69d1211, a league loading: it says so, or why it didn't load; two loads at once can't mix two leagues' settings; a trade keeps its players when the list is rebuilt.
   - c56f154, the in-between sweep: the same place reached by another road reads the same (after a league switch, a file landing last, an answer lost, a slider out and back, a phone turned). `newlook.js` asks twice more for a read that gets lost.
   - b604f30, a page left open: it kept the week it was opened in, and Sync didn't help. Sync, a league switch or coming back after an hour away loads an hour-old page again, with its tab and trade. Also storage off, two tabs, other time zones,
     "Week null" on the Cheat Sheet in a league's last week, HTML in a team name.
   - No model, projection, odds formula or ranking changed. Title odds and live win chances move in leagues with a kicker (he counted as done before his game; about a point on the owner's two), and so do the Finder's calls there. The two leagues without
-    kickers read the same everywhere. NUMBERS N197 (when an NFL day ends) and N198 (how old a page may get).
+    kickers read the same everywhere. NUMBERS N198 (when an NFL day ends) and N199 (how old a page may get); the commit messages and the bundle call them N197 and N198, the numbers they had before main's old-tag rule took N197.
   - Files: index.html, newlook.js, bucket-explorer.html, draft-board.html, NOTES.md, NUMBERS.md, site-checks.yml (jobs `between` and `safari`), tests/site/{check_sync,check_paths}.mjs (new), check_cheat, check_card, check_moments, check_mix, check_proj_ranges, README.
   - Checks: check_sync 167, check_paths 334, the season check 5,024, every other page check; 71 planted faults. 90 made-up leagues of other shapes, and Safari's engine against Chrome on 31 places.
-  - After Week 18: branch `sched-by-season` (one commit on top of it), JANUARY_PROCESS.md §11.
+  - Merged on the way: main's four fixes of the same morning (8dabebf: old injury tags, the lineup check, playoff rounds, fourth-down stops). Not in the bundle: cf6c5e6, the old-tag rule counts days by the schedule's calendar too (it used the visitor's date);
+    fa505bb, the season check no longer needs an injured starter on the made-up team (it failed on main that morning), and the new Matchups check allows for the retry. On the combined version: check_matchups 129, check_paths 335, check_sync 167, the season check
+    5,024, check_mix 43, check_kdst 50, check_cheat 120, check_card 112; the owner's four leagues differ from main only in title odds and the Finder, and only the two with kickers.
+  - After Week 18: branch `sched-by-season` (one commit on b604f30, to be put on top of main), JANUARY_PROCESS.md §11.
