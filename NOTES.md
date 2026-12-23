@@ -843,6 +843,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
     1 clock it still said "Buy · role risers: 9 targets", until the next season's first edition in late September. Use
     `rptCurrent` in `renderBuySell` and the strip's counts, with a line saying when the calls come back. (b) Wording: in
     `pmnWhyBoth`, `si.last` (no percent on the card) reads "SELL badge: by his age", without the year.
+  - J29. Old injury tags: grade the return-date rule (filed Dec 22, from Gemini's pass on it: "can't tell" until real return dates are in).
+    JANUARY_PROCESS.md (`swarm/dec-updates`) already tests three ways to show a player with last week's tag on a Tuesday: 0, the Thursday
+    rule, and Sleeper's number × the share who play. Add the live rule (N194) as the fourth. Each projlog run holds what it needs from the
+    first build after the push: `back` = {Sleeper ID: [tag, return date, game date]} for every tagged player it still projects. Print how many
+    whom Sleeper had back for the game played, Out and IR apart, by day of the week, beside what each way would have shown.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
