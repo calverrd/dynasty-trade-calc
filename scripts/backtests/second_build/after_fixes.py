@@ -1,5 +1,5 @@
 """The second build against the page with the four fixes in it (branch fixes-second-build): the same checks as before, with my own version of the new tag rule in place of "Out = 0".
-The rule, from its description (NUMBERS N192), not from the page's code: a tag (Out, Doubtful, IR, PUP, Sus) is left over from last week when Sleeper's return date is on or before the game and Sleeper still projects
+The rule, from its description (NUMBERS N197), not from the page's code: a tag (Out, Doubtful, IR, PUP, Sus) is left over from last week when Sleeper's return date is on or before the game and Sleeper still projects
 points for him. Out and Doubtful count again from the day his team's final injury report is due: two calendar days before the game, one for a game on a Wednesday, Thursday or Friday.
 usage: SB_PRIV=<a copy of the captures, read off the fixed page> python3 after_fixes.py proj | lineups | kdst | win        (the frozen Sleeper answers and AS_OF, the day the page was read, decide which tags are old)"""
 import datetime, json, os, re, runpy, sys
