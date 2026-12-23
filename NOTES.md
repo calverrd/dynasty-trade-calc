@@ -1137,6 +1137,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     spread about an eighth too wide. The order of D/STs doesn't feel it; D/ST against other positions (lineup totals, the redraft site's value over replacement) does, a little. R70.
   - **Cautions:** the kicker-pull test ran only on 2004-2017, when pace carried no weight, so it shows nothing about the pull now (with R67 in January); closing lines throughout; 2026 is 13 weeks.
   - **Not testable yet:** the books' kicking-points and field-goals-made props (data/propslog, logged from Week 15) are the one input nobody has scored; a season of them is needed. R71.
+  - **Gemini, Dec 23 (the whole branch):** sound as a shadow lab, no blocker, agrees nothing ships and the roof waits (R68). Its points were tested (kdst_v3/PLAN.md, last section): the QB test's
+    "starter" is the most-dropbacks passer, the listed starter in 96.7% of 9,122 games (it leans toward that test, which failed anyway); the weighted fits' penalty goes into R67; two lab caveats.
   - **January:** R67 as filed, with the pull beside it; R68 on 2026 Weeks 16-18 and 2027; R69 (QB hits allowed, needs a new column); R70; R71.
 - **While a league loads (Dec 22, owner: yes to fixing the League tab, which said "No league synced yet" while his league was loading; branch `league-loading`).** All in `syncLiveSleeperAndFC` and
   what it calls. Four faults, all live until this:

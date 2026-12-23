@@ -219,3 +219,22 @@ which agrees with what his pages say about long kicks; it is too thin to reorder
 band is predicted from its own past counts, opponent-adjusted. A band model fed by other inputs could find what past counts don't, and nothing here rules that out.
 The bands' worth is the league's (one go-or-kick habit and make rate for everyone). The pull for each rating was picked on 2002-2017; all eight took the heaviest (48 games)
 except touchdown drives, and a heavier one still was not tried.
+
+## Gemini's read (Dec 23, the whole branch as one diff) and what was checked against it
+
+Verdict: sound as a shadow lab; hold every candidate; H1 does not ship now, R68 as filed. No blocker. Its four points, each tested before anything was changed (rule 8):
+
+- **`qbflags()`: the "starter" is the passer with the most dropbacks, which is what happened, not who was named.** True, and measured: against the schedule file's listed starter
+  (2006-2025, Weeks 3+, 9,122 offense-games) the two agree in 96.7%; in 302 the listed starter was outthrown by his relief, and 22 games have a tie for most dropbacks (one is kept, by
+  sort order). Those 302 make the stand-in flag know something of the game, which helps test F, and it still did not pass. If F is ever run again: the listed starter (`home_qb_id` /
+  `away_qb_id`), then a depth-chart key for the page. The part of its note about the frame's order does not hold: the function sorts by week, team and dropbacks before it takes the last row.
+  The dropbacks counted as "before" leave the game's own out, as it says.
+- **`fitw()`: the penalty stays at 400 while half-life weights leave fewer effective rows,** so those fits are pulled a little harder. Already in the cautions above; R67 now says to try the
+  penalty scaled to the effective rows in January's run. It would not have turned test A: squared error was no better for any weighting.
+- **`place()` keys a stadium's temperature by the home team.** A move changes the place under the same code. Checked the cases: San Francisco's three 2020 home games in Arizona were under a
+  roof, so they are in no temperature pool; the Rams' and Chargers' first outdoor seasons in Los Angeles fall back to the league figure or carry San Diego's. Test C stopped at stage 1; a lab caveat only.
+- **`screen2018.py` runs explore.py by its text up to a heading.** If that heading changes the script stops with an error at once (`str.index`), so it cannot run on the wrong lines quietly.
+  A helper in explore.py would be cleaner; left for January's tidy-up.
+
+Its list of what it could not check names the printouts both as missing and as present; all thirteen files under out/ were in the diff it read.
+
