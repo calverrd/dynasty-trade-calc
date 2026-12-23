@@ -1,0 +1,98 @@
+Injury tags and the weeks after this one (PLAN_2.md). Built 2026-12-23 03:48 UTC
+Graded: 14795 player-weeks, seasons 2019-2025, weeks 5-16, later games through Week 17; tags for week W: {'none': 11937, 'Q': 1014, 'Out': 697, 'IR': 1147}
+Score: Brier, the average squared gap between the chance and playing (lower is better).
+player-weeks where P1 differs from P0: 33 of 697
+player-weeks where P2 differs from P1: 697 of 697
+player-weeks where P2 differs from P1: 399 of 439
+player-weeks where P2 differs from P0: 1014 of 1014
+player-weeks where D differs from B: 689 of 689
+
+OUT OR DOUBTFUL, later games: 697 player-weeks, 4327 games
+season        P0       P1       P2    games
+2019      0.2637   0.2660   0.2209      790
+2020      0.2418   0.2413   0.2484      471
+2021      0.2622   0.2620   0.2331      556
+2022      0.2562   0.2559   0.2185      677
+2023      0.2340   0.2340   0.1930      452
+2024      0.2322   0.2313   0.1964      622
+2025      0.2445   0.2439   0.2143      759
+all       0.2489   0.2490   0.2175
+
+ON IR, later games: 439 player-weeks, 2217 games
+season        P0       P1       P2    games
+2023      0.2152   0.2075   0.1755      727
+2024      0.2204   0.2112   0.1600      585
+2025      0.1871   0.1804   0.1540      905
+all       0.2051   0.1974   0.1626
+
+QUESTIONABLE, later games: 1014 player-weeks, 6144 games
+season        P0       P2    games
+2019      0.1860   0.1829      952
+2020      0.1887   0.1833      885
+2021      0.2204   0.2181     1082
+2022      0.1820   0.1847     1024
+2023      0.1784   0.1820      832
+2024      0.1471   0.1555      752
+2025      0.2180   0.2154      617
+all       0.1892   0.1893
+
+OUT OR DOUBTFUL LEFT OVER FROM THE LAST GAME, this week's game and later ones: 689 player-weeks, 4851 games
+season         B        D    games
+2019      0.2388   0.2217      864
+2020      0.2537   0.2430      544
+2021      0.2539   0.2358      657
+2022      0.2369   0.2229      764
+2023      0.2002   0.2027      481
+2024      0.2043   0.2048      684
+2025      0.2318   0.2197      857
+all       0.2323   0.2216
+
+Chance given against what happened, by games after this one (all graded seasons)
+  Out or Doubtful  +1: played  38% of   697   P0  54%  P1  54%  P2  33%
+  Out or Doubtful  +2: played  59% of   637   P0  54%  P1  53%  P2  53%
+  Out or Doubtful  +3: played  69% of   582   P0  54%  P1  54%  P2  63%
+  Out or Doubtful  +4: played  73% of   528   P0  56%  P1  55%  P2  66%
+  Out or Doubtful  +5: played  74% of   472   P0  57%  P1  56%  P2  66%
+  Out or Doubtful  +6: played  75% of   406   P0  58%  P1  58%  P2  68%
+  IR               +1: played   5% of   439   P0  26%  P1  19%  P2   6%
+  IR               +2: played  11% of   379   P0  27%  P1  22%  P2  13%
+  IR               +3: played  18% of   328   P0  28%  P1  25%  P2  21%
+  IR               +4: played  26% of   278   P0  30%  P1  30%  P2  29%
+  IR               +5: played  33% of   232   P0  32%  P1  32%  P2  38%
+  IR               +6: played  38% of   185   P0  34%  P1  34%  P2  45%
+  Questionable     +1: played  81% of  1014   P0  71%  P2  69%
+  Questionable     +2: played  81% of   923   P0  71%  P2  69%
+  Questionable     +3: played  80% of   820   P0  71%  P2  69%
+  Questionable     +4: played  77% of   732   P0  71%  P2  69%
+  Questionable     +5: played  76% of   638   P0  71%  P2  69%
+  Questionable     +6: played  76% of   557   P0  71%  P2  69%
+  no tag           +1: played  91% of 11937   P0  80%
+  no tag           +2: played  87% of 10908   P0  80%
+  no tag           +3: played  85% of  9871   P0  80%
+  no tag           +4: played  83% of  8803   P0  80%
+  no tag           +5: played  82% of  7726   P0  80%
+  no tag           +6: played  81% of  6654   P0  81%
+
+The same with one later game left (this week is Week 16, or the last but one)
+  Out or Doubtful  played  38% of   60   P0  60%  P1  58%  P2  33%
+  IR               played   2% of   60   P0  22%  P1   0%  P2   7%
+  Questionable     played  73% of   91   P0  71%  P2  68%
+  no tag           played  88% of 1029   P0  80%
+
+Rule 1 (Out, Doubtful): P2 beats both in [2019, 2021, 2022, 2023, 2024, 2025] -> P2
+Rule 2 (IR): P2 beats both in [2023, 2024, 2025] -> P2
+Rule 3 (Questionable): P2 beats P0 in [2019, 2020, 2021, 2025] -> P0
+Rule 4 (left-over tags): D beats B in [2019, 2020, 2021, 2022, 2025] -> D
+
+Rule 5: average miss in PPR points per team game left, 14795 player-weeks: PLAN.md's L1 3.903, with what ships 3.883 (fine); tagged players only (2858): 3.357 and 3.251
+What ships, the same 14795 player-weeks: 3.883 with this week's tags, 4.046 on a Tuesday (last week's tags), against 4.715 for the season average
+  QB  5.05 / 5.23 against 6.60   (2310)
+  RB  3.80 / 3.95 against 4.48   (4634)
+  WR  3.78 / 3.95 against 4.48   (5548)
+  TE  3.13 / 3.28 against 3.86   (2303)
+
+Counted on every season (Out, Doubtful, Questionable 2012-2025; IR 2022-2025), for scripts/proj/ros_coef.json:
+  Out or Doubtful, games after this one: [0.35, 0.557, 0.674, 0.719, 0.728, 0.745, 0.747, 0.714] from [1346, 1234, 1118, 1020, 907, 777, 653, 1321] games
+  IR, games past the four-game minimum:  [0.109, 0.196, 0.281, 0.351, 0.421, 0.45, 0.415] from [551, 474, 388, 322, 247, 180, 258] games
+  Questionable, times his untagged chance: 0.91 from 12472 games
+  written, with PLAN.md's line for a player with no tag and for Questionable

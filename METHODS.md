@@ -56,8 +56,8 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - On early-week numbers (Sleeper's and ours moved back by real Tuesday-to-kickoff moves), 2022–2025: −0.132 [−0.190, −0.072] against step 1, 4 of 4 seasons.
   - With the consensus on: −0.276 [−0.382, −0.174] and −0.322 [−0.510, −0.115] against step 1.
 - **Injury tags:** a player Sleeper has as Out, Doubtful, IR, PUP or suspended projects 0. Since Dec 22, not while the tag is left over from last week: Sleeper's return date is on or before the
-  game and it still projects him (an Out or Doubtful tag counts again once the final injury report is due; N194). He then shows the usual number and "was Out". Not tested; of 31 players with an old
-  tag on two Tuesdays 22 played, so the number probably runs high.
+  game and it still projects him (an Out or Doubtful tag counts again once the final injury report is due; N197). He then shows the usual number and "was Out". Not tested; of 31 players with an old
+  tag on two Tuesdays 22 played, so the number probably runs high. The Cheat Sheet gives the same player half (N196).
 - **Floor / median / ceiling** (scripts/proj/ranges.py) centre on the shown number. Players with a stat line, 2022–2025: 17 / 23% below / above at QB, 17 / 22 RB, 23 / 23 WR,
   20 / 24.5 TE (target 20 / 20).
 - **Weak spots:**
@@ -82,6 +82,25 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
     the kicker's accuracy.
 - **Streamers** (`scripts/proj/build_streamers.py`): a rank band on the week's slate, on the shown number (N8, backtested 2022–2025 on step 1: 33% of
   listed players usable), with backup floors and reason thresholds (N10–N12). D/ST and K pace pulls: P11–P13.
+
+- **Rest of season** (Scout & Waivers → Waivers → Cheat sheet; scripts/proj/ros_model.py and build_ros.py, data/ros.json; N194–N196; since Dec 22 2026). This week is
+  Proj. A later week is his stats a game in the league's scoring × his chance of playing that game, 0 on a bye; kickers and D/ST keep their own model for each week's
+  game. Rest of season adds up the fantasy weeks left.
+  - **The model** is the redraft site's, refit without its expert ranks: a ridge fit per stat and boosted trees for the share of games he plays, from season-to-date, last-4 and
+    last-season rates, expected stats, team volume and shares; each stat capped, then combined with his season rate; then his injury tag.
+  - **Injury tags** are applied by the page, on the day, one game at a time, as the share of such players who were back by then (2012–2025; IR from 2022, when four games became the
+    minimum). Ruled out, Doubtful or suspended: 0 this week, then 35, 56, 67, 72, 73, 75, 75 and 71% (eight games on, and after), never above his chance with no tag. On IR, PUP or NFI: 0
+    until he has missed four games, then 11, 20, 28, 35, 42, 45, 42%. Questionable: a small fitted cut for every game.
+  - **Old tags.** An Out, Doubtful or Questionable left over from the last game is old until the new week's reports (Wednesday evening, or the evening before a game that comes
+    sooner). An old Out or Doubtful gives half his projection this week and the line above one game further along, marked DNP or, if he played in that game, HURT; an old Questionable
+    does nothing. A player on IR whom Sleeper projects this week gets the same half.
+  - **Tested** on 2019–2025, each season by models, weights and counts from earlier ones (top 30 QB, 60 RB, 72 WR, 30 TE at Weeks 5–16; 14,795 player-weeks; points per team game left
+    through Week 17, a missed game 0), full-sample average miss: 3.88 PPR points with this week's tags, 4.05 on a Tuesday or Wednesday, 4.72 for the season average. QB 5.05, RB 3.80, WR
+    3.78, TE 3.13. On tagged players' own later games the counted rates beat one shift over all games left: Brier 0.2175 against 0.2489 (Out and Doubtful, 6 of 7 seasons), 0.1626 against
+    0.2051 (IR, 3 of 3). 2026 through Week 15, looked at once, with the first version's tags: 3.87 and, on Tuesdays, 4.00 against 4.73.
+  - **Weak spots:** nothing before Week 4 is in; no matchups in later weeks at the four positions (the redraft lab found almost no gain from them); the league's report stood in for
+    Sleeper's tags in the test; the half rests on two Tuesdays of the site's logs (73 players, who scored 56% of Sleeper's number); a healthy player's chance is one number for every game left, a
+    little low for the next one; the redraft site's version with fresh expert ranks is closer (2026: 3.58 against 3.79 without, that site's own test).
 
 ## 3. Role Forecast ("Role Fcst" and "≈ PPG" on the Stats tab)
 

@@ -941,9 +941,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Workflow: site-checks.yml runs check_card.mjs (about 2 minutes; the job took 13 of its 20 before).
 - Gemini, Dec 22: no blockers, signed off (the card, and the shared parts of the Value chart, Stats, Scout & Waivers, Profile Buckets and Trade Log named in NOTES "Audit status"). Its points were tested; what came of them is in the NOTES note, and J27 and J28.
 
-### Log — Four fixes from a second build of the numbers (Dec 22, branch `fixes-second-build` off main 32553f2, main 1e73cd2 merged in; not pushed)
+### Log — Four fixes from a second build of the numbers (Dec 22, branch `fixes-second-build` off main 32553f2, main 8c08231 merged in; not pushed)
 - Owner: yes to building fixes 1 to 4 for Gemini to check. Fix 5 of that report (2,184 training games lost to old team codes) waits for January. Details: NOTES, "Four fixes from a second build".
-- 1, old injury tags: index.html (`injLeft`, `injOf`, `projOf`, `projKRows`, the chips, the comparison, the lineup check's labels), scripts/proj/build_proj.py (projlog `back`), N194. check_mix.mjs 43 (was 31), test_mix.py 20 (was 19).
+- 1, old injury tags: index.html (`injLeft`, `injOf`, `projOf`, `projKRows`, the chips, the comparison, the lineup check's labels), scripts/proj/build_proj.py (projlog `back`), N197. check_mix.mjs 43 (was 31), test_mix.py 20 (was 19).
 - 2, IR and taxi: index.html (`offSids`, `muLineupCheck`). New tests/site/check_matchups.mjs (its run is in site-checks.yml's second moments half).
 - 3, playoff rounds Sleeper hasn't settled: index.html (`brFill`, `muBracketNow`, `muIdleOf`, `poRankOf`, `playoffNow`, `renderMatchups`, the snapshot tile). moments.mjs: `blank`, `consol`, and the made-up Toilet Bowl
   now sends the lower score on, as Sleeper does.
@@ -954,7 +954,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   branch; GitHub's own run of main passed. 24 deliberate breaks of the new code, all caught.
 - Old page against new on three of the owner's leagues, 63 tab readings: 48 the same to the letter, the other 15 are the League tab and Projections.
 - Gemini, Dec 22: no blockers; fix 1 "can't tell" until January. Its points, tested, and what came of them (NOTES, the same section): index.html (`playoffNow`'s `est` and the champion's note; `muFetchWeek` asks for the rosters on a
-  refresh, `muOffOf`, `muLineupCheck`; the card's `pmnPj` and `pmnRangeBlock`), NUMBERS N194 (was N192, taken by the card audit) and N189. check_matchups.mjs 129 (was 126), check_card.mjs 112 (was 108); 6 more deliberate breaks, all caught.
+  refresh, `muOffOf`, `muLineupCheck`; the card's `pmnPj` and `pmnRangeBlock`), NUMBERS N197 (was N192; main has N192 to N196 now) and N189. check_matchups.mjs 129 (was 126), check_card.mjs 112 (was 108); 6 more deliberate breaks, all caught.
   With main merged in, every script passes but check_prospects_beta's same 2 (they fail here on main too); check_moments 4,832 of 4,832, as on main. January's test of the tag rule is filed as J29.
-- Still needs Gemini's confirmation, for those changes only: League tab, How it works, Player card. Stats is done.
+- Main's Cheat Sheet (live the same evening) takes its tag from `projOf`: merged as it stood it doubled 28 players' numbers, and no check noticed. It reads Sleeper's own tag now (`csData`), the same numbers
+  as on main for all 3,111 players; check_cheat.mjs 119 (was 115), 2 more deliberate breaks, both caught.
+- Still needs Gemini's confirmation, for those changes only: League tab, How it works, Player card, the Cheat Sheet's two lines. Stats is done.
 - At the push: main's refreshes rewrite data/stats/2026.json without the new column. Take main's file and run `python3 scripts/backfill_def.py <fresh nflverse files> data/stats --redo 2026` on it (check_kdst.mjs reads the column).

@@ -23,7 +23,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v6
 
@@ -204,6 +204,12 @@ jobs:
       - name: Scout & Waivers audit fixes
         if: always()
         run: node tests/site/check_scout_audit.mjs .
+
+      # (Dec 22, owner) the Cheat Sheet on Waivers: every number worked out again from data/ros.json, the schedule and the league's scoring, the yours / available marks
+      # against the rosters, injury tags before and after Wednesday evening, byes, a week under way, missing files, phones
+      - name: Cheat Sheet
+        if: always()
+        run: node tests/site/check_cheat.mjs .
 
       - name: Schedule Edge roster column
         if: always()
