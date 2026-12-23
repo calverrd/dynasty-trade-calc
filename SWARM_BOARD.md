@@ -1022,5 +1022,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Gemini reviewed the plans Dec 23. Every point was checked; the table is at the end of PLANS.md. J37's rows were wrong beyond its point (day-ahead runs start in 2024, one model's in 2021), and J38 was
   re-scored with other classes only (a second look at 2022-2026, marked as one).
 - Gemini, second pass, Dec 23: the logger confirmed (nothing reads `gust_mph`), and the revised plans confirmed, J38's wider calibration bar included ("fair").
-- Needs: Fable's review of the plans before the first run.
+- Fable reviewed J33 to J39 on Dec 23: J35 parked, J36 moved to about April, J38's bar and odds changed, J34 scored by build day. Table at the end of PLANS.md.
+- Needs: Fable's read of the rewritten J33 and the redraft site's waiver-bid plan; then the scoring code.
 - Renumbered J32-J38 to J33-J39: main's J32 is a player-card item filed the same day.

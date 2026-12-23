@@ -880,10 +880,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
     the 411 with a row were 20.9 to 27 in their draft years (the 27 is right: Devaughn Vele). 68 have none. Look before the 2027 class comes in (April). (c) Prospects 2.0 Beta, All: a row's id
     is class and pick, no two alike in 1,277 rows; with the position in it, none ever could be.
   - J33 to J39. Seven more, drafted Dec 23 (owner: "yes. write the plans for january."): scripts/backtests/jan_more/PLANS.md. J33 real rookie draft
-    order for the pick odds; J34 lines as they stood on Tuesday (part A before J7 is read); J35 Questionable teammates; J36 FantasyCalc's own
-    adjustment for uneven trades; J37 wind gusts (logged from now, tested after 2027); J38 a percent for "will he last to my next pick" (2027
-    drafts); J39 neutral-site games. J34 B, J35 and J37 have no slot in 2027's weekly budget. Drafts: each needs its scoring code in the same commit (rule 10),
-    and Fable's and Gemini's review, before a run.
+    order for the pick odds; J34 lines as they stood on each build day (part A before J7 is read; J7 must pass on both); J35 Questionable teammates (parked: too small to see); J36 FantasyCalc's own
+    adjustment for uneven trades (when 300 new trades are in, about April); J37 wind gusts (logged from now, tested after 2027); J38 a percent for "will he last to my next pick" (2027
+    drafts); J39 neutral-site games. J34 B and J37 have no slot in 2027's weekly budget. Drafts: each needs its scoring code in the same commit (rule 10),
+    before a run. Gemini and Fable reviewed them Dec 23; J33's rewrite still needs Fable.
   - J40. Sleeper's "NA" tag (not active; filed Dec 23, from Gemini's read of the tag lists). 14 of the 15 players who carry it in the Week 16 projections have no team. The other is Rashod Bateman ("Personal"):
     Sleeper projects nothing for him, our model 6.2, and Proj shows 1.9 with NA beside him. Whether NA should mean 0, as Out does, can't be told yet: he is the only one in the projection logs of Weeks 13–16. Do: count
     who played among players tagged NA with a team, from the logs by then, and put it in `INJ_OUT_WK` and the builder's `RULED_OUT` (which has no NFI either) if hardly any did.
