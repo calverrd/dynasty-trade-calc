@@ -2489,6 +2489,9 @@
       return Boolean(lg.isSf) || startingQbCount(lg) >= 20;
     }
 
+    // the browser's saved list, without broken rows; null when there's none. LG_KNOWN: the leagues in it when this tab last read or wrote it
+    const lgStored = () => { try { const a = JSON.parse(localStorage.getItem(LEAGUES_KEY) || 'null'); return Array.isArray(a) ? a.filter(l => l && l.id) : null; } catch (e) { return null; } };
+    let LG_KNOWN = new Set();
     function loadSavedLeagues() {
       // (Dec 10, owner's call on audit R12-02) The built-in leagues are the owner's. A browser that has never saved a
       // league (a visitor) gets ONE of them to look at, with no team marked as theirs, and adds its own with + League;
@@ -2496,10 +2499,8 @@
       // league with its built-in username) keeps getting any missing built-in league, as before. On a new device the
       // owner opens the site once with ?me=<his username> to load all of them with him as "you" (a league-mate can do the
       // same with his own name).
-      let raw = null;
-      try { raw = JSON.parse(localStorage.getItem(LEAGUES_KEY) || 'null'); } catch (e) { raw = null; }
       const meParam = (() => { try { return (new URLSearchParams(location.search).get('me') || '').trim(); } catch (e) { return ''; } })();
-      savedLeagues = Array.isArray(raw) && raw.length ? raw : [];
+      savedLeagues = lgStored() || [];
       if (meParam) {
         const owner = DEFAULT_LEAGUES.some(d => d.me.toLowerCase() === meParam.toLowerCase());   // the owner (any case): each built-in league keeps its own username
         DEFAULT_LEAGUES.forEach(def => {
@@ -2527,12 +2528,20 @@
           localStorage.setItem(LEAGUES_KEY, JSON.stringify(savedLeagues));
         }
       } catch (e) {}
-      const activeId = localStorage.getItem(ACTIVE_LG_KEY) || savedLeagues[0].id;
+      let activeId = null; try { activeId = localStorage.getItem(ACTIVE_LG_KEY); } catch (e) { /* storage off: the page used to stop here, with no league and no values */ }
       activeLeague = { ...(savedLeagues.find(l => l.id === activeId) || savedLeagues[0]) };
+      LG_KNOWN = new Set((lgStored() || []).map(l => l.id));
     }
 
     function saveLeaguesToStorage() {
       try {
+        // (Dec 23) a league added or removed in another tab since then stays that way: every sync here used to write this tab's older list over it
+        const there = lgStored();
+        if (there) {
+          savedLeagues = savedLeagues.filter(l => l.id === activeLeague.id || !LG_KNOWN.has(l.id) || there.some(x => x.id === l.id));
+          there.forEach(l => { if (!LG_KNOWN.has(l.id) && !savedLeagues.some(x => x.id === l.id)) savedLeagues.push(l); });
+        }
+        LG_KNOWN = new Set(savedLeagues.map(l => l.id));
         localStorage.setItem(LEAGUES_KEY, JSON.stringify(savedLeagues));
         localStorage.setItem(ACTIVE_LG_KEY, activeLeague.id);
       } catch (e) {}
@@ -3097,11 +3106,8 @@
     // ============================================================================
     function loadSavedKtc() {
       try {
-        const raw = localStorage.getItem(KTC_STORAGE_KEY);
-        if (raw) {
-          LIVE_KTC_ARRAY = JSON.parse(raw);
-          KTC_SOURCE = 'local';
-        }
+        const a = JSON.parse(localStorage.getItem(KTC_STORAGE_KEY) || 'null');
+        if (Array.isArray(a) && a.length >= 20) { LIVE_KTC_ARRAY = a; KTC_SOURCE = 'local'; }   // the paste box's own rule
       } catch (e) { LIVE_KTC_ARRAY = null; }
     }
 
@@ -3345,6 +3351,26 @@
       ['ideaPlayerSel', 'ideaFocusSel'].forEach(x => { const o = document.getElementById(x)?.selectedOptions[0], m = o && /^((?:send|recv):)?(\d+)$/.exec(o.value); if (m) { const id = at(Number(m[2])); o.value = id === null ? '' : `${m[1] || ''}${id}`; } });
       if (st.pm && st.pm.id != null) { const id = at(st.pm.id); if (id !== null) st.pm.id = id; else if (pmIsOpen()) closePm(); }
       return lost;
+    }
+    // (Dec 23) A page left open, on a phone for days. Most files are asked for once a visit, so it stayed in the week it was opened in: last week's projections, stats, injuries,
+    // schedule and matchup under a green "Live", and Sync brought only new values and rosters. A page an hour old (NUMBERS N198) is now loaded again, keeping its tab, league and
+    // trade, when Sync is pressed, another league is picked, or someone comes back to it after an hour away. One that stayed on the screen overnight says which day it's from.
+    const PAGE_AT = Date.now(), PAGE_OLD = 36e5; let PAGE_DAY = '', AWAY_AT = 0, KEPT = null;
+    const AMBER = 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25';
+    function pageDay() {
+      const pill = document.getElementById('syncPill'); if (!pill || !PAGE_DAY || nflToday() === PAGE_DAY) return;
+      pill.textContent = `From ${new Date(PAGE_AT).toLocaleDateString([], { weekday: 'short', month: 'short', day: 'numeric' })}: press Sync`; pill.className = AMBER;
+      pill.title = 'This page was opened that day, and most of its numbers are from then. Sync loads it again with your tab and trade.';
+    }
+    async function syncAll(isAuto) {
+      if (Date.now() - PAGE_AT < PAGE_OLD || (KTC_SOURCE === 'manual' && nflToday() === PAGE_DAY)) return syncLiveSleeperAndFC(isAuto);   // KTC values pasted today would go with the page
+      const pill = document.getElementById('syncPill'); if (pill) { pill.textContent = 'Syncing…'; pill.className = AMBER; }
+      // with no connection an old page is better than none (newlook.js asks three times: a phone's Wi-Fi can be a second behind its screen)
+      const there = await Promise.race([fetch('./depth.json', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false), new Promise(z => setTimeout(() => z(false), 6000))]);
+      const one = a => { const p = P[a.id] || {}; return { ...a, p: { sleeperId: p.sleeperId, name: p.name, pos: p.pos, pick: p.pick } }; };
+      let safe = there; if (there) try { sessionStorage.setItem('dtc_again', JSON.stringify({ lg: activeLeague.id, A: st.A.map(one), B: st.B.map(one), tA: st.tA, tB: st.tB, say: !isAuto })); } catch (e) { safe = !st.A.length && !st.B.length; }
+      if (!safe) return syncLiveSleeperAndFC(isAuto);
+      saveLeaguesToStorage(); location.reload(); setTimeout(() => syncLiveSleeperAndFC(isAuto), 8000);   // still here: this browser doesn't let a page load itself again
     }
     async function syncLiveSleeperAndFC(isAuto = false) {
       const run = ++SYNC_RUN, lid = activeLeague.id; let why = 'sleeper';
@@ -3722,7 +3748,9 @@
           }
         });
 
-        const lost = movePids(P, newP);
+        const kept = KEPT && KEPT.lg === lid && !st.A.length && !st.B.length ? KEPT : null; KEPT = null;   // the trade this page had before it was loaded again
+        if (kept) { st.A = kept.A.map(({ p, ...a }, i) => ({ ...a, id: i })); st.B = kept.B.map(({ p, ...a }, i) => ({ ...a, id: kept.A.length + i })); st.tA = kept.tA; st.tB = kept.tB; }
+        const lost = movePids(kept ? [...kept.A, ...kept.B].map(a => a.p) : P, newP);
         P = newP;
         slTeamApply();
         T = newT;
@@ -3765,31 +3793,33 @@
         const timeStr = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
         const ktcDateStr = KTC_UPDATED_AT ? new Date(KTC_UPDATED_AT).toLocaleDateString([], { month: 'short', day: 'numeric' }) : '';
         const ktcAgeH = KTC_UPDATED_AT ? (Date.now() - new Date(KTC_UPDATED_AT).getTime()) / 36e5 : 0;
-        const ktcStale = KTC_SOURCE === 'hosted' && ktcAgeH > 48;
+        const ktcStale = KTC_SOURCE === 'hosted' && ktcAgeH > 48, ktcOwn = ktcCount && KTC_SOURCE === 'local';   // ktcOwn: ktc.json didn't come, so a copy pasted on an earlier visit stands in; its age isn't known, and it used to read "Live"
         const fcAgeH = FC_UPDATED ? (Date.now() - Date.parse(FC_UPDATED)) / 3.6e6 : 0;
         const fcStale = fcAgeH > 48;
         if (pill) {
           pill.textContent = sleeperBad.length ? 'Sleeper unavailable'
+            : ktcOwn ? 'KTC from a saved copy'
             : fcStale && !ktcStale ? `FC stale (${new Date(FC_UPDATED).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })})`
             : ktcCount
             ? (ktcStale ? (fcStale ? 'KTC and FC stale' : `KTC stale (${ktcDateStr})`) : KTC_SOURCE === 'hosted' ? `Live + Auto KTC${ktcDateStr ? ` (${ktcDateStr})` : ''}` : `Live + KTC (${timeStr})`)
             : `FC cache + Sleeper (${timeStr})`;   // (R12-03) FantasyCalc is the daily cache, never live
-          pill.title = (ktcStale ? `ktc.json was last updated ${Math.round(ktcAgeH / 24)} days ago — check the GitHub Action. ` : '')
+          pill.title = (ktcOwn ? "Today's KTC values (ktc.json) didn't load, so this page uses the copy you once pasted in; it may be old. Sync to try again. " : '') + (ktcStale ? `ktc.json was last updated ${Math.round(ktcAgeH / 24)} days ago — check the GitHub Action. ` : '')
             + (fcStale ? `The FantasyCalc cache was last updated ${Math.round(fcAgeH / 24)} days ago — check the GitHub Action. ` : '')
             + (FC_UPDATED ? `FantasyCalc values: daily cache from ${new Date(FC_UPDATED).toLocaleString()} (12-team).` : '');
-          pill.className = (ktcStale || fcStale || sleeperBad.length)
+          pill.className = (ktcStale || ktcOwn || fcStale || sleeperBad.length)
             ? 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/25'
             : 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/25';
         }
         if (status) {
           const ktcNote = ktcCount
-            ? (KTC_SOURCE === 'hosted' ? ` · Auto-loaded ktc.json (${ktcCount} players${ktcDateStr ? `, updated ${ktcDateStr}` : ''})` : ` · Saved KTC (${ktcCount} players)`)
+            ? (KTC_SOURCE === 'hosted' ? ` · Auto-loaded ktc.json (${ktcCount} players${ktcDateStr ? `, updated ${ktcDateStr}` : ''})` : KTC_SOURCE === 'local' ? ` · ktc.json didn't load: KTC values are the copy saved in this browser (${ktcCount} players), which may be old` : ` · Pasted KTC (${ktcCount} players)`)
             : ' · Using FC values (no ktc.json found)';
           status.textContent = (sleeperBad.length ? `Sleeper didn't answer (${sleeperBad.join(', ')}), so ${rRes.ok ? 'some league data is' : 'rosters are'} missing; try Sync again in a minute. ` : '')
             + `Synced ${P.length} assets across ${owners.length} teams at ${timeStr}${ktcNote}.${FC_CAPPED ? ' FantasyCalc values are 16-team (its maximum).' : ''}`;
         }
         if (lost.length) toast(`${lost.join(', ')} ${lost.length > 1 ? "aren't" : "isn't"} in this league's list, so ${lost.length > 1 ? 'they' : 'it'} left the trade. Add ${lost.length > 1 ? 'them' : 'it'} again.`);
-        else if (!isAuto) toast(`Synced ${activeLeague.name}!`);
+        else if (!isAuto || (kept && kept.say)) toast(`Synced ${activeLeague.name}!`);
+        pageDay();
         loadHistory().then(() => { if (HISTORY) all(); });
         if (st.adjAuto || st.tab === 'league') loadTradeHistory();   // (Dec 14) the League tab's list too, with Auto off
       } catch (err) {
@@ -8327,7 +8357,7 @@
       if (!NLON()) return;
       const da = e.target.closest('[data-lgdraftall]');
       if (da) { LG_DRAFT_ALL = !LG_DRAFT_ALL; renderLeague(); return; }
-      if (e.target.closest('[data-lgretry]')) { syncLiveSleeperAndFC(false); document.getElementById('lgEmpty').focus({ preventScroll: true }); return; }   // the button is gone once it's loading
+      if (e.target.closest('[data-lgretry]')) { syncAll(false); document.getElementById('lgEmpty').focus({ preventScroll: true }); return; }   // the button is gone once it's loading
       const b = e.target.closest('[data-lgsub]');
       if (!b || !owners.length) return;
       const sub = b.dataset.lgsub, o = b.dataset.lgopen;
@@ -8415,10 +8445,18 @@
     const sidOf = p => String((p && (p.sid || p.sleeperId)) || '');   // KTC rows carry sid, FantasyCalc rows sleeperId
     const TEAM_ALIAS = { LA: 'LAR', JAC: 'JAX', WSH: 'WAS', LVR: 'LV', OAK: 'LV', SD: 'LAC', STL: 'LAR' };
     const teamKey = t => { const u = String(t || '').toUpperCase(); return TEAM_ALIAS[u] || u; };
+    // (Dec 23) The day it is for the NFL schedule. Its dates are New York's, and a late game runs past midnight there, so the day turns at 4 a.m. Eastern (NUMBERS N197).
+    // Six places used the visitor's own date: in Europe, Thursday night's game read "played" before it kicked off
+    const NY_DATE = (() => { try { return new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }); } catch (e) { return null; } })();
+    function nflToday() {
+      const t = new Date(Date.now() - 4 * 36e5), o = {};
+      if (NY_DATE) NY_DATE.formatToParts(t).forEach(x => { o[x.type] = x.value; }); else { o.year = t.getFullYear(); o.month = String(t.getMonth() + 1).padStart(2, '0'); o.day = String(t.getDate()).padStart(2, '0'); }
+      return `${o.year}-${o.month}-${o.day}`;
+    }
     function waiverWeekInfo() {
       const d = SCHED.data;
       if (!d || !d.length) return null;
-      const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      const iso = nflToday();
       let wk = d.filter(g => String(g.date) > iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
       // (Dec 21, Gemini) the last day of the last week that counts: a game still to kick off today keeps that week up (it moved
       // to Week 18, or to no week, on the morning of a championship's last game, and Scout said "Season over")
@@ -8444,7 +8482,7 @@
     function activeWeekNow() {
       const d = SCHED.data;
       if (!d || !d.length) return null;
-      const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      const iso = nflToday();
       const wk = d.filter(g => String(g.date) >= iso).reduce((m, g) => Math.min(m, Number(g.week) || 99), 99);
       return wk === 99 ? 19 : wk;
     }
@@ -8792,7 +8830,7 @@
     function csData() {
       const d = PROJ.doc, season = Number(d.season), w1 = Number(d.week), end = leagueChampWeek().end, synced = owners.length > 0 && !!activeLeague.id;
       const { sc, league } = statsScoringNow(), ksc = kScoringNow(), dsc = defScoringNow();
-      const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+      const iso = nflToday();
       const ros = ROSP.doc && Number(ROSP.doc.season) === season ? ROSP.doc : null, thru = ros ? Number(ros.through) : 99;
       const game = new Map(), plays = new Set(), all = {}, left = {}, lastG = {}, lag = {};   // game: 'TM|week' → a game still to play; plays: any game that week, so no game there is a bye; lag: a team's games since the file's last week
       SCHED.data.forEach(g => {
@@ -8888,7 +8926,7 @@
       const seg = (k, v, on, lab, cls = 'px-3', off = '') => `<button type="button" data-cs="${k}" data-v="${v}" aria-pressed="${on}"${off ? ` disabled title="${off}"` : ''} class="min-h-[44px] sm:min-h-0 ${cls} py-1.5 font-semibold whitespace-nowrap ${off ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'} ${on ? 'bg-blue-600 text-white' : ''}">${lab}</button>`;
       const box = 'rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] bg-[#f6f7f9] dark:bg-[#0f1216]', sel = `${box} min-h-[44px] sm:min-h-0 px-2 py-1.5 font-semibold cursor-pointer max-w-full truncate`;
       const ctl = `<div class="flex flex-wrap items-center gap-2 text-xs">
-          <div role="group" aria-label="Rankings" class="inline-flex overflow-hidden ${ord(1)} ${box}">${seg('mode', 'ros', ros, 'Rest of season', 'px-3', D.ros ? '' : D.w1 <= 4 ? 'Starts once four weeks of the season are in' : 'Not available right now')}${seg('mode', 'week', !ros, D.weeks.length > 1 ? 'Weekly' : `Week ${wk}`)}</div>
+          <div role="group" aria-label="Rankings" class="inline-flex overflow-hidden ${ord(1)} ${box}">${seg('mode', 'ros', ros, 'Rest of season', 'px-3', D.ros ? '' : D.w1 <= 4 ? 'Starts once four weeks of the season are in' : 'Not available right now')}${seg('mode', 'week', !ros, D.weeks.length > 1 ? 'Weekly' : `Week ${D.weeks[0]}`)}</div>
           ${!ros && D.weeks.length > 1 ? `<select data-cs="week" aria-label="Week" class="${ord(3)} ${sel}">${D.weeks.map(w => `<option value="${w}"${w === wk ? ' selected' : ''}>Week ${w}</option>`).join('')}</select>` : ''}
           ${D.synced ? `<select data-cs="vs" aria-label="Who gets the plus: everyone available, or one team" class="${ord(4)} ${sel} sm:max-w-[210px]"><option value="free"${CS.vs === 'free' ? ' selected' : ''}>+ All available</option>${owners.filter(o => o !== ME).map(o => `<option value="${esc(o)}"${CS.vs === o ? ' selected' : ''}>+ ${esc(T[o].n)}</option>`).join('')}</select>
           <button type="button" data-cs="hide" aria-pressed="${CS.hide}" class="${ord(2)} ${box} min-h-[44px] sm:min-h-0 px-3 py-1.5 font-semibold cursor-pointer ${CS.hide ? '!bg-blue-600 text-white' : ''}">Hide others</button>` : ''}
@@ -9369,10 +9407,11 @@
       const synced = owners.length && T[ME];
       let view = 'suggested';
       try { view = localStorage.getItem('dtc_bsview') || 'suggested'; } catch (e) { /* storage off */ }
-      if (!synced) view = 'all';
+      if (!synced) view = 'all'; else if (!['suggested', 'mine', 'all'].includes(view)) view = 'suggested';
       const autoArch = synced ? teamArchetype(ME).archetype : 'neutral';
       let winPick = 'auto';
       try { winPick = localStorage.getItem(`dtc_bswin_${activeLeague.id}`) || 'auto'; } catch (e) { /* storage off */ }
+      if (!['contender', 'rebuild'].includes(winPick)) winPick = 'auto';   // the pills' own choices
       const myArch = winPick === 'auto' ? autoArch : winPick;
       const R = SCOUT_RPT && SCOUT_RPT.ed, ART = SCOUT_RPT && SCOUT_RPT.art, G = (R && R.graded) || {}, VG = G.value && G.value.unit === 'ktc' ? G.value : null;   // (Dec 10) KTC-scale record only
       const notes = (ART && ART.notes) || {};
@@ -9608,7 +9647,7 @@
         const cls = n === 0 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300' : n >= 2 ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-extrabold' : '';
         const tip = n ? v.map(x => (x === 'own' ? 'own pick' : `via ${x}`)).join(', ') : 'traded away';
         const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x === 'own' ? o : owners.find(k => T[k].n === x)).filter(k => k && weakOrigin[k]) : [];
-        return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${T[k].n} (${weakOrigin[k]})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
+        return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${esc(T[k].n)} (${weakOrigin[k]})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
       };
       el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks): rounds 1–${maxRd} of ${DRAFT_YEARS[0]}, rounds 1–2 after${(activeLeague.rounds || 4) > 2 ? ` (the league drafts ${activeLeague.rounds || 4}, all in Trade Calc)` : ''}. Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st from a team with an aging roster or a thin lineup, so it could land early (hover for whose; a rule, not tested on past drafts).`) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
@@ -11347,6 +11386,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 23', 'A page left open, on a phone for days, stayed in the week it was opened in: last week\'s projections, stats, injuries and matchup under a green "Live", and Sync didn\'t change that. Now Sync, or coming back after an hour away, loads the page again with your tab and trade still there, and a page left on the screen overnight says which day it\'s from. The site also works with cookies blocked, where it used to stay empty; a league added in another tab isn\'t lost; and adding a league you already have keeps your name and its settings.'],
       ['Dec 23', 'Bugs that only showed on the way from one thing to another: after a league switch, before everything had loaded, or on a weak signal. An answer that gets lost is now asked for again, and a list that couldn\'t load says so; it used to say there were no trades, nobody to sell, or 14 weeks left. The Trade Finder\'s calls match their trade cards, and its every-team list follows the Fair and adjustment sliders. The Trade Chart\'s owner menu shows the open league\'s team tags. Title odds count a kicker who hasn\'t played yet. Losing Sleeper for a minute no longer resets a league\'s Auto adjustment.'],
       ['Dec 23', 'Loading a league: the League tab now says it\'s loading, or why it didn\'t load, with a Try again button. It used to say no league was synced. Switching leagues before the first one had finished could save one league\'s username, draft order and QB setting over the other\'s; that can\'t happen now. If you\'ve ever switched quickly, check each league\'s settings under + League. And a trade keeps its players when the values reload: one built while the page was loading, or before a QB setting change, could turn into other players.'],
       ['Dec 22', 'Scout & Waivers: a Cheat sheet, the second view on Waivers. Every position side by side, ranked by projected points in your league\'s scoring, with your players (✓) and the available ones (+) marked. Switch between Rest of season and Weekly, hide everyone else, or compare with one team. Later weeks count how often injured players really come back. A player with an Out tag left over from last week\'s game gets half his projection until this week\'s injury reports are in, marked DNP if he missed that game or HURT if he was hurt in it.'],
@@ -12627,7 +12667,7 @@
       if (SCHED.season !== cur) { loadSched(cur); return null; }
       const sched = SCHED.data;
       if (!sched || !sched.length) return null;
-      const t0 = new Date(), iso = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
+      const iso = nflToday();
       const futW = sched.filter(g => String(g.date) >= iso).map(g => Number(g.week) || 99);
       if (!futW.length) return null;
       const lo = Math.min(...futW), hi = Math.min(18, lo + 3);
@@ -12735,7 +12775,7 @@
       const M = isDst ? sfDefModel(F, dsc.sc) : isK ? sfKModel(F, ksc.sc) : sfModel(F, sc);
       const LX = linesIdx();
       // weeks: this week = first week with a game after today; presets
-      const t0 = new Date(), iso = `${t0.getFullYear()}-${String(t0.getMonth() + 1).padStart(2, '0')}-${String(t0.getDate()).padStart(2, '0')}`;
+      const iso = nflToday();
       const futW = sched.filter(g => String(g.date) >= iso).map(g => Number(g.week) || 99);
       const thisW = futW.length ? Math.min(...futW) : Math.min(18, (F.weeks || 0) + 1);
       const po = leagueChampWeek();
@@ -13664,7 +13704,7 @@
     // (Dec 21 season-moments check) his game this week has kicked off: the row says so, so he isn't read as a start for later
     function projBegun(tm) {
       const d = PROJ.doc; if (!d || !SCHED.data || Number(SCHED.season) !== Number(d.season)) return '';
-      const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`, k = teamKey(tm);
+      const iso = nflToday(), k = teamKey(tm);
       const g = SCHED.data.find(x => Number(x.week) === Number(d.week) && (teamKey(x.home) === k || teamKey(x.away) === k));
       return !g || Number(d.week) < 1 ? '' : /^complete$/.test(g.status) || String(g.date) < iso ? ' · played' : g.status === 'in_game' ? ' · playing now' : '';
     }
@@ -13716,7 +13756,7 @@
       const grp = (inner, label) => `<div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${label}">${inner}</div>`;
       // (Dec 18) eight position pills with D/ST don't fit one row of 44 px taps on a phone: two rows of four there, one row from 640 px
       const grpX = (inner, label) => `<div class="grid grid-cols-4 w-full sm:w-auto sm:inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-[#f6f7f9] dark:bg-[#0f1216]" role="group" aria-label="${label}">${inner.replace(/class="px-2\.5 py-1\.5/g, 'class="whitespace-nowrap px-2.5 py-1.5')}</div>`;
-      const ownOpts = owners.length ? `<select id="projOwner" aria-label="Rosters" class="bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5">
+      const ownOpts = owners.length ? `<select id="projOwner" aria-label="Rosters" class="max-w-full bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#d6dbe3] dark:border-[#2e3540] rounded-lg px-2 py-1.5">
           <option value="all"${PROJ.owner === 'all' ? ' selected' : ''}>All players</option><option value="mine"${PROJ.owner === 'mine' ? ' selected' : ''}>My roster</option><option value="fa"${PROJ.owner === 'fa' ? ' selected' : ''}>Free agents</option>
           ${owners.filter(o => o !== ME).map(o => `<option value="${esc(o)}"${PROJ.owner === o ? ' selected' : ''}>${esc(T[o].n)}</option>`).join('')}</select>` : '';
       const d = PROJ.doc, hasOurs = d.p && Object.keys(d.p).length;
@@ -14166,6 +14206,7 @@
       if (tab === 'draft') loadDraftFrame();
       if (tab === 'league') loadTradeHistory();
       try { nlSync && nlSync(tab); } catch (e) { console.error(e); }   // New look menus (no-op in Classic: all hidden)
+      pageDay();
       try {   // (Dec 9 audit R12-04) a tab change by click or link adds a history entry, so Back steps through tabs; arriving by
         // Back, a typed hash or the first load only rewrites the current entry
         if (TAB_HIST && location.hash !== `#${tab}`) { if (PM_HIST === 1) closePm(); if (PM_HIST === 2) PM_HIST = 3; history.pushState(null, '', `#${tab}`); }
@@ -14618,7 +14659,7 @@
           st.acquire = null; ALL_IDEAS = null; ALL_RUN++;   // Trade Idea Finder: no stale scan or target from the old league
           saveLeaguesToStorage();
           applyActiveLeagueConfig();
-          syncLiveSleeperAndFC(false);
+          syncAll(false);
         }
       });
 
@@ -14654,8 +14695,8 @@
         status.textContent = 'Detecting league settings from Sleeper…';
         try {
           const meta = await fetchSleeperLeagueMeta(m[1]);
-          const entry = { ...meta, me: user, qbValMode: 'auto' };   // no username: the league is shown with no team as yours
-          const idx = savedLeagues.findIndex(l => l.id === entry.id);
+          const idx = savedLeagues.findIndex(l => l.id === meta.id), was = savedLeagues[idx] || {};
+          const entry = { ...was, ...meta, me: user || was.me || '', qbValMode: was.qbValMode || 'auto' };   // no username: the league is shown with no team as yours; one already here keeps its own, and its settings
           if (idx >= 0) savedLeagues[idx] = entry;
           else savedLeagues.push(entry);
           activeLeague = { ...entry };
@@ -14674,7 +14715,7 @@
       const syncModal = document.getElementById('syncModal');
       document.getElementById('btnOpenSync')?.addEventListener('click', () => syncModal.classList.remove('hidden'));
       document.getElementById('btnCloseSync')?.addEventListener('click', () => syncModal.classList.add('hidden'));
-      document.getElementById('btnSyncLive')?.addEventListener('click', () => syncLiveSleeperAndFC(false));
+      document.getElementById('btnSyncLive')?.addEventListener('click', () => syncAll(false));
       document.querySelectorAll('.dorder-btn').forEach(b => b.addEventListener('click', () => {
         const mode = b.dataset.dorder;
         if ((activeLeague.draftOrder || 'standings') === mode) return;
@@ -14696,7 +14737,7 @@
           if (!Array.isArray(arr) || arr.length < 20) throw new Error('Expected playersArray JSON array.');
           LIVE_KTC_ARRAY = arr;
           KTC_SOURCE = 'manual';
-          localStorage.setItem(KTC_STORAGE_KEY, JSON.stringify(arr));
+          try { localStorage.setItem(KTC_STORAGE_KEY, JSON.stringify(arr)); } catch (e) { /* no room: used for this visit */ }
           status.textContent = 'Saved pasted KTC values — re-syncing…';
           toast('Saved KTC — re-syncing');
           syncLiveSleeperAndFC(false);
@@ -14988,6 +15029,13 @@
       const initialHash = (location.hash || '').replace('#', '').toLowerCase();
       switchTab(HASH_TABS.includes(initialHash) ? initialHash : 'calc');
       TAB_HIST = true;
+      PAGE_DAY = nflToday();
+      try { KEPT = JSON.parse(sessionStorage.getItem('dtc_again') || 'null'); sessionStorage.removeItem('dtc_again'); } catch (e) { KEPT = null; }
+      if (document.hidden) AWAY_AT = Date.now();   // opened in a tab behind this one
+      const seen = () => { if (document.hidden) { AWAY_AT = Date.now(); return; } if (AWAY_AT && Date.now() - AWAY_AT >= PAGE_OLD) syncAll(true); else pageDay(); AWAY_AT = 0; };
+      document.addEventListener('visibilitychange', seen);
+      window.addEventListener('pageshow', e => { if (e.persisted) seen(); });   // back to it from another site
+      window.addEventListener('focus', pageDay);   // a computer woken up in the morning
       // (Dec 9 Stats audit ST-07) a #tab typed into the address bar, or a link to one, switches the view (switchTab itself
       // uses pushState / replaceState, which fire no hashchange, so this never loops)
       window.addEventListener('hashchange', () => {   // (R12-08) case doesn't matter; an unknown hash is put back to the open tab's

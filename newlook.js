@@ -6,6 +6,25 @@
    markup and code paths are still in the pages, unused, until the January cleanup removes them. */
 (function () {
   var FONT = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap';
+  /* (Dec 23) Storage switched off (cookies blocked, some in-app browsers) or full: the hub stopped before any league
+     loaded, or a choice it reads back from storage did nothing. The choices are then kept in memory, for this visit and
+     for the pages shown inside this one. */
+  try { localStorage.setItem('dtc_try', '1'); localStorage.removeItem('dtc_try'); } catch (e) {
+    var kept = null;
+    try { kept = window.parent !== window && window.parent.dtcKept; } catch (x) { /* inside another site */ }
+    if (!kept) {
+      kept = {};
+      try { Object.keys(localStorage).forEach(function (k) { kept[k] = localStorage.getItem(k); }); } catch (x) { /* off */ }
+    }
+    window.dtcKept = kept;
+    try {
+      Object.defineProperty(window, 'localStorage', { configurable: true, value: {
+        getItem: function (k) { return Object.prototype.hasOwnProperty.call(kept, k) ? kept[k] : null; },
+        setItem: function (k, v) { kept[k] = String(v); },
+        removeItem: function (k) { delete kept[k]; }
+      } });
+    } catch (x) { /* the pages' own guards */ }
+  }
   try { if (localStorage.getItem('dtc_look') === 'classic') localStorage.setItem('dtc_look', 'new'); } catch (e) {}
   function isNew() { return true; }
   function font() {
@@ -24,7 +43,7 @@
      back in 20 seconds (a phone leaving its Wi-Fi: "Loading" stayed up until the browser gave up). A 404 is an answer. */
   var ask = window.fetch;
   if (ask) window.fetch = function (u, o) {
-    var read = !(o && o.method && !/^get$/i.test(o.method)), left = read ? 2 : 0;
+    var read = !(o && o.method && !/^(get|head)$/i.test(o.method)), left = read ? 2 : 0;
     function later() { return new Promise(function (z) { setTimeout(z, left-- === 2 ? 700 : 2000); }).then(go); }
     function go() {
       var c = read && !(o && o.signal) && window.AbortController ? new AbortController() : null;

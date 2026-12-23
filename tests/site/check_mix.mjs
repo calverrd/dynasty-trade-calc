@@ -50,6 +50,7 @@ async function open(width) {
   await page.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => typeof window.__ev === 'function', null, { timeout: 30000 });
   await page.waitForTimeout(1500);
+  for (let i = 0; i < 50 && await page.evaluate(() => window.__ev('PROJ.loading')); i++) await page.waitForTimeout(200);   // the page's own projections first (it asks a busy Sleeper twice more), or they land on top of the ones set here
   return { page, errs };
 }
 const ev = (page, s) => page.evaluate(s => window.__ev(s), s);

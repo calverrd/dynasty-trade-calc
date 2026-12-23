@@ -85,7 +85,7 @@ async function text(page, tab) {
   if (FRAME[tab]) for (const fr of page.frames()) if (fr.url().includes(FRAME[tab])) { try { out.push(await fr.evaluate(() => document.body.innerText)); } catch (e) { /* gone */ } }
   return out.join('\n');
 }
-const JUNK = /\bNaN\b|\bundefined\b|\[object |\bInfinity\b|Invalid Date|(?<![A-Za-z] )\bnull\b(?! )/, STUCK = /^.*\bLoading\b.*$/gm;
+const JUNK = /\bNaN\b|\bundefined\b|\[object |\bInfinity\b|Invalid Date|\bnull\b/, STUCK = /^.*\bLoading\b.*$/gm;
 async function league(name, M, S) {
   const p0 = M.pws || 15, { B, page, ev } = S, live = M.type === 'regular', w = M.week, wk = B.sched.filter(g => g.week === w), all = live && wk.every(g => g.status === 'complete'), any = live && wk.some(g => g.status !== 'pre_game');
   await page.evaluate(() => { try { localStorage.setItem('dtc_lgsub', 'season'); } catch (e) { /* */ } }); await ev(`switchTab('league')`); await sleep(3200); for (let i = 0; i < 20 && await ev('PROJ.loading'); i++) await sleep(300);

@@ -293,3 +293,28 @@ jobs:
         env:
           JOBS: 3
         run: node tests/site/check_paths.mjs .
+
+  # (Dec 23) the same, in Safari's engine: a phone's browser is most often Safari, and every other check runs in Chrome. New here, so a failure shows on the job without
+  # failing the run; take continue-on-error off once it has passed a few times
+  safari:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: "22"
+
+      - name: Playwright with WebKit
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps webkit
+
+      - name: Two roads, a page left open, a phone
+        env:
+          BROWSER: webkit
+          ONLY: R,L,P
+          JOBS: 2
+        run: node tests/site/check_paths.mjs .

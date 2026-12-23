@@ -23,7 +23,7 @@ const srv = http.createServer((q, r) => {
   r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
 }).listen(PORT);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
-const M = { now: '2026-12-22T23:30Z', week: 16, type: 'regular' }, LB = '999999999999999992', NAME = { A: 'Alpha', B: 'Bravo' };
+const M = { now: '2026-12-22T23:30Z', week: 16, type: 'regular' }, LB = '900000000000000002', NAME = { A: 'Alpha', B: 'Bravo' };
 
 // o: { tab, width, only: one league saved }. S.net.A / S.net.B: ms to wait, 'hang', or a failure: 'down', 'e503', 'rosters', 'json', 'gone', 'null'; S.net.values = false: no values file; S.net.late: ms more for Alpha's teams, after its league has answered
 async function open(net, o = {}) {
@@ -123,7 +123,7 @@ const trade = `JSON.stringify([st.A, st.B].map(x => x.map(a => (P[a.id] || {}).n
   const S = await open({ A: 0, B: 0 }, { only: 1 }); await S.in('A'); await S.ev(`(savedLeagues = [], activeLeague = {}, applyActiveLeagueConfig(), syncLiveSleeperAndFC(false))`); await S.failed(); await sleep(500); ok('N. no league saved: that\'s when it says so', /^No league synced yet Add your Sleeper league/.test(await S.league()), await S.league()); await S.ctx.close();
 }
 {
-  const S = await open({ A: 0, B: 0 }); await S.in('A'); await S.page.evaluate(() => { document.getElementById('btnOpenLeagueModal').click(); document.getElementById('newLeagueInput').value = '123456789012345678'; document.getElementById('btnAddLeague').click(); }); await sleep(900); const x = await S.page.$eval('#leagueModalStatus', e => e.textContent);
+  const S = await open({ A: 0, B: 0 }); await S.in('A'); await S.page.evaluate(() => { document.getElementById('btnOpenLeagueModal').click(); document.getElementById('newLeagueInput').value = '900000000000000009'; document.getElementById('btnAddLeague').click(); }); await sleep(900); const x = await S.page.$eval('#leagueModalStatus', e => e.textContent);
   ok('N. a wrong ID under + League: said plainly, and nothing changes', x === 'Could not load league: Sleeper has no league with that ID' && await S.in('A') && (await S.saved()).all === SAVED, [x, await S.saved()]); await done(S, 'N. wrong ID');
 }
 for (const w of [390, 340]) { const S = await open({ A: 'down', B: 0 }, { width: w }); await S.failed(); await sleep(400); if (STYLED) { const b = await S.page.$eval('[data-lgretry]', e => { const r = e.getBoundingClientRect(); return [r.height, r.left, r.right]; }); ok(`N. ${w} px: Try again is a 44 px target, and nothing scrolls sideways`, b[0] >= 43.5 && b[1] >= 0 && b[2] <= w && await S.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), b); } await done(S, `N. ${w} px`); }
