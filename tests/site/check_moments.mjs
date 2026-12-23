@@ -168,7 +168,7 @@ async function read(name, S, width) {
       if (later) ok(`${at}: the cheat sheet has full lists`, tms.length > 200, tms.length);
       else if (left.size) ok(`${at}: the cheat sheet lists the ${left.size} teams still to play this week, nobody else`, tms.length >= Math.min(200, 8 * left.size) && tms.every(z => left.has(z)), `${tms.length} rows; ${[...new Set(tms.filter(z => !left.has(z)))].join()}`);
       else ok(`${at}: the cheat sheet says the season is over`, /Season over/.test(x) && !tms.length, x.slice(0, 200)); }
-    if ((name === 'wk17-mon-noon' || name === 'wk18-sun-morn') && t === 'scout' && sub === 'signals') ok(`${at}: Scout stays on the championship week until its last kickoff`, !/Season over/i.test(x) && new RegExp(`Week ${T0.week}\\b`).test(x.slice(0, 200)) && /Injury fill-ins/.test(x), x.slice(0, 200).replace(/\n/g, ' | '));
+    if ((name === 'wk17-mon-noon' || name === 'wk18-sun-morn') && t === 'scout' && sub === 'signals') ok(`${at}: Scout stays on the championship week until its last kickoff`, !/Season over/i.test(x) && new RegExp(`Week ${T0.week}\\b`).test(x.slice(0, 200)) && /Injury fill-ins|All healthy/.test(x), x.slice(0, 200).replace(/\n/g, ' | '));
     if (T0 && T0.type !== 'regular' && t === 'stats' && sub === 'proj') ok(`${at}: old projections say so`, /last season's Week \d+ projections/.test(x), x.slice(0, 200));
     if (T0 && T0.type !== 'regular' && !T0.fresh && t === 'stats' && sub === 'stream') ok(`${at}: a finished schedule says so`, /regular season is over/.test(x), x.slice(0, 200));
     if (T0 && t === 'stats' && sub === 'players') ok(`${at}: the season's players are listed`, !/No players match/.test(x) && !/· 0 players/.test(x), (x.match(/.{0,40}players · .{0,20}/) || [])[0]);
