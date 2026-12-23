@@ -1079,6 +1079,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     his old rate; the IR rule takes a Sleeper projection of 1+ points as "may be back" (4 of 5 in the logs played); HURT and DNP players get the same half:
     over two Tuesdays all of them together scored 56% of Sleeper's number, but of 20 hurt in their last game only 5 played the next one (all 3 whom Sleeper had at 3+ points); a player hurt in this week's early game and put on IR has it counted among his four missed games, one too many; kickers get the other
     positions' return rates; suspended players the ruled-out ones.
+  - **Seen while testing, not changed:** the League tab says "No league synced yet" for as long as a saved league takes to load (nine seconds with Sleeper answering in four). It has its own line only once
+    the sync has failed. The season check read that page before the sync gave up on a busy machine and failed on the live page too; it waits for it now.
   - **Opened in the owner's four current leagues** (Dec 22, 12 to 24 teams, two with K and D/ST): every mark matched the rosters. The only rostered players in no list were a cornerback who
     plays some receiver (Sleeper files him under DB, so Stats → Projections leaves him out too) and a kicker on IR.
   - **Later:** Weeks 1–3 have no rest-of-season numbers (as on the redraft site). A league that scores first downs gets them this week (Sleeper projects them) but not in later weeks; none

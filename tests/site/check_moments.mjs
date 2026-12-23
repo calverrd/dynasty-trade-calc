@@ -73,7 +73,9 @@ async function open(M, dead, width) {
   await page.goto(`http://localhost:${PORT}/index.html#calc`);
   if (OFF && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
   const ev = s => page.evaluate(x => window.__ev(x), s);
-  for (let i = 0; i < 30; i++) { try { if (await ev('owners.length') >= 12) break; } catch (e) { /* */ } await sleep(400); if (i > 14 && dead) break; }
+  // Sleeper down: read the page once its sync has given up, not after a fixed wait (on a busy machine that came first, and the League tab still said "No league synced yet")
+  const gone = !!dead && dead('https://api.sleeper.app/v1/league/1');
+  for (let i = 0; i < (gone ? 75 : 30); i++) { try { if (await ev(gone ? 'SYNC_FAILED' : 'owners.length >= 12')) break; } catch (e) { /* */ } await sleep(400); if (i > 14 && dead && !gone) break; }
   await sleep(1200);
   return { B, D, ctx, page, errs, ev };
 }
