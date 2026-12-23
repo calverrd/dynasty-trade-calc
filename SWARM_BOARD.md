@@ -959,7 +959,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Main's Cheat Sheet (live the same evening) takes its tag from `projOf`: merged as it stood it doubled 28 players' numbers, and no check noticed. It reads Sleeper's own tag now (`csData`), the same numbers
   as on main for all 3,111 players (the league that pays for fourth-down stops: its 32 D/STs rise with fix 4, as on Projections); check_cheat.mjs 119 (was 115), 2 more deliberate breaks, both caught.
 - With main 8c08231 merged in (87ce9f6), every script in tests/site and tests/proj passes: check_moments 5,024 of 5,024. check_prospects_beta's 2 failures above were the test machine's old offline copy of the styles.
-- Still needs Gemini's confirmation, for the changes after its pass: League tab, How it works, Player card, the Cheat Sheet's two lines. Stats is done.
+- Gemini confirmed the changes after its pass on Dec 23 (League tab, How it works, Player card, the Cheat Sheet's two lines). What those pages still wait for is other branches' work: the audit table in NOTES.
 - The old-tag number stays full until January's test (NOTES, "Full or half"). Two gaps in the lineup check's wording found Dec 23: built the same day, next entry.
 - Dec 23, on the morning's data: check_scout_audit.mjs SC-B3 failed here and on main as it was (Jalen Hurts, on the test's made-up team, went on IR at 0 value and took the tested starter's QB slot). The test
   leaves the depth-chart file's real tags out now; 2 deliberate breaks of the rule it checks are still caught. Every other script passes (the season moments run on GitHub with the push).
@@ -971,4 +971,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   is still loading: under load it could read the card before the projections were in. NOTES (audit rows: League tab, How it works), tests/site/README.md.
 - Old page against new, the owner's six leagues that morning: 82 lineup checks, 22 the same, 60 that differ only by the new words. 14 deliberate breaks of the new code, all caught.
 - Every script in tests/site passes, check_moments 5,024 of 5,024. Main 484d497 is merged in.
-- Live before Gemini's confirmation, which it still needs: League tab, How it works.
+- Gemini, Dec 23, after the push: B1 to B5 confirmed, no blockers. One gap, not built: "plays first" compares days, not kickoffs (NOTES, same place).
