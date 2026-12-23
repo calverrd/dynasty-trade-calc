@@ -1884,7 +1884,7 @@
     const Y2IDX = { by: {}, season: null, rev: 0 };
     fetch('./data/rookie-y2.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (!d || !d.pos) return;
-      Y2IDX.season = d.season; Y2IDX.rev++; Y2IDX.firstK = (d.s2 && d.s2.first_game) || {}; Y2IDX.s2s = Number((d.s2 && d.s2.season) || d.season);
+      Y2IDX.season = d.season; Y2IDX.done = Number(d.last_done) || 0; Y2IDX.rev++; Y2IDX.firstK = (d.s2 && d.s2.first_game) || {}; Y2IDX.s2s = Number((d.s2 && d.s2.season) || d.season);
       // (Dec 9) track record for the player card: past rookies by their end-of-rookie-year odds (the Rookies tab's tier
       // groups, WR A split at 75%), and how many then hit the mark in Year 2 or 3 (best season over the mark, as the tab)
       Y2IDX.track = {};
@@ -1925,6 +1925,9 @@
       const y = y2By(p.pos, p.name);
       const hiI = Math.max(1, (MODEL_MARKS[p.pos] || []).indexOf(m.M.head));
       if (((m.r.sc6 || [])[hiI] || 0) >= 1) return { stage: 'vet', m, early: true, y: y && y.yr === yr && y.now != null ? y : null };
+      // (Dec 23, J27) his third season is over (the file's last_done: the Tuesday after Week 18), so the odds are too: a veteran, by what he did. A season at
+      // his mark in Year 2 or 3 is a hit like an earlier one. Without this he went back to the odds from the end of his rookie year (y.now) that morning
+      if (yr + 2 <= Y2IDX.done) return { stage: 'vet', m, y: y && y.yr === yr ? y : null, early: !!(y && y.yr === yr && y2ResHit(y)), res: true };
       if (y && y.yr === yr && y.now != null) return { stage: 'y2', m, y };
       return { stage: 'pre', m };
     }
@@ -2062,6 +2065,7 @@
         const L = lifeStage(p);
         if (!L) return '';
         if (L.stage === 'y2') return y2Badge(p, L.y);
+        if (L.res && L.y) return y2Badge(p, L.y);   // (J27) his result: the career count takes that season in only with the March rebuild
         if (L.stage === 'vet') return careerBadge(p, L.m);
         return modelBadge(p) || `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-500/12 text-slate-600 dark:text-slate-300" title="${L.m.r.yr} ${esc(p.pos)} prospect model: odds once he has a big-board rank">Pre-draft: Pending</span>`;
       }
@@ -11461,6 +11465,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 23', 'Year 2–3 odds end when a class\'s third season does. After the January 12 refresh the 2024 class shows what each player did in Years 2 and 3, on the player card, the Value chart, the young-core counts and Profile Buckets. It would have gone back to the odds from the end of his rookie year. Nothing changes before then.'],
       ['Dec 23', 'Player card, opened before the values are in (the first seconds, or while Sleeper isn\'t answering): it says they haven\'t loaded, has his stats, and becomes his full card once they arrive. It used to say he had no value, no KTC history or no games this season. A name typed in a search in those seconds opens or adds that player; it could be someone else. And a Running hot line quotes its record: 70% of players like him gained on similar players\' trade values.'],
       ['Dec 23', 'A page left open, on a phone for days, stayed in the week it was opened in: last week\'s projections, stats, injuries and matchup under a green "Live", and Sync didn\'t change that. Now Sync, or coming back after an hour away, loads the page again with your tab and trade still there, and a page left on the screen overnight says which day it\'s from. The site also works with cookies blocked, where it used to stay empty; a league added in another tab isn\'t lost; and adding a league you already have keeps your name and its settings.'],
       ['Dec 23', 'Bugs that only showed on the way from one thing to another: after a league switch, before everything had loaded, or on a weak signal. An answer that gets lost is now asked for again, and a list that couldn\'t load says so; it used to say there were no trades, nobody to sell, or 14 weeks left. The Trade Finder\'s calls match their trade cards, and its every-team list follows the Fair and adjustment sliders. The Trade Chart\'s owner menu shows the open league\'s team tags. Title odds count a kicker who hasn\'t played yet. Losing Sleeper for a minute no longer resets a league\'s Auto adjustment.'],

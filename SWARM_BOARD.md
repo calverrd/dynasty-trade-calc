@@ -970,4 +970,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Before the first load lands, or while Sleeper doesn't answer: index.html (`poolBuiltIn`, `pmOwnCard`, `ktcMissing`; `syncLiveSleeperAndFC` draws an open search list again; `statsPid`, `pmNoteTxt`, `pmnHeaderHtml`, `pmnRenderValue`,
   one toast). From a review the owner passed on, checked first (rule 8): `pmnSignalList`, `pmnWhyBoth` (Running hot quotes its record), `STATS_LATE`, `statsGidOf`, `statsNameSpan` (NUMBERS.md N192). No model, projection or ranking.
 - Tests: check_card.mjs 137 (was 112; new: `nosync` 7, `resync` 14, `calls` 2, `ids` 2; 12 of the 25 fail on e318bdb).
+- J27, its own commit: index.html (the Year 2-3 loader, `lifeStage`, `bucketBadge`), bucket-explorer.html (`y2Over`, `y2Res`, `liveMeta`, `renderModalModel`, Compare). It waits for the file: today 0 of 479 players and 0 of 12
+  teams differ; on made-up January files 49 men of the 2024 class do, and nobody else. check_card.mjs 142 (part `settled` 5, 2 fail before), check_buckets.mjs 73 (new: 17, 5 checks, 4 fail before), moments.mjs `finishY2`.
 - Not taken from that review: the Cheat Sheet's two rules for tagged players, because main already had something tested better (NOTES, "The weeks after a tag").
+- Needs Gemini's confirmation pass and the owner's push.

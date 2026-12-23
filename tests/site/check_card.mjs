@@ -13,12 +13,13 @@
 //   late     betting lines and depth charts that come in after the card is drawn
 //   moments  game time, after the season, May, Week 1 of the next season, after the draft
 //   phone    Back, and no sideways scroll on any of the five kinds of card
+//   settled  a class's third season is over (J27): its Year 2-3 odds end with it, and what each man did counts
 //   nosync   Sleeper doesn't answer: the built-in players, who carry no Sleeper ID and no KTC key, still get their own stats and true words
 //   resync   a load builds a new list of players: a card opened before anyone's value was in and an open search end up on their own man, and with the
 //            values in another order the trade, the Finder's player and every name and + button on 11 screens stay on theirs (check_sync.mjs has the rest)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [ONLY=ids,odds,..] [V=1: list passes too] node tests/site/check_card.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildMoment } from './moments.mjs';
+import { buildMoment, finishY2 } from './moments.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8811), OFF = process.env.OFFLINE === '1', ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');   // the fixture's data come from this checkout, also when ROOT is an older one
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -281,7 +282,7 @@ try {
     const pid = who && await ev(`(p => (p ? p.id : null))(P.find(x => x && !x.pick && String(x.sleeperId || x.sid) === '${who}'))`); if (pid != null) { await ev(`(openPlayerModal(${pid}), 1)`); await sleep(900); } ok('late: Questionable shows without opening Scout first', pid != null && /Questionable/.test(await head()), `${who}: ${await head()}`);
     const many = Object.entries(S.n).filter(([k, c]) => c > 3 && /^data|^ppg|^ktc|schedule/.test(k)); ok('late: no file is asked for over and over', !many.length, many.join(' ')); ok('late: no page errors', !S.errs.length, S.errs.slice(0, 2).join(' | ')); await S.ctx.close();
   });
-  // the files once Week 18 is final
+  // the files once Week 18 is final (the Year 2-3 file apart: finishY2)
   const fin = { 'data/stats/2026.json': b => ({ ...b, final: true, weeks: 18 }), 'data/stats/index.json': b => ({ ...b, current: 2026, seasons: b.seasons.filter(s => s.season <= 2026).map(s => (s.season === 2026 ? { ...s, final: true, weeks: 18 } : s)) }), ...Object.fromEntries(['wr', 'rb', 'te', 'qb'].map(p => [`data/predraft-${p}.json`, b => ({ ...b, lcs: 2025 })])) };
   await part('moments', async () => {
     const vet = `P.filter(p => p && !p.pick && (V[p.id] || 0) > 0 && p.pos === 'RB' && modelRow(p) && modelRow(p).r.yr < 2025)`;
@@ -322,6 +323,16 @@ try {
     await ev(`(openPlayerModal(${v}), 1)`); await page.locator('#pmnClose').tap(); await back(); ok('phone: Back after the X goes to the tab before', (await st()).join() === 'false,calc', await st());
     await ev(`switchTab('trades')`); await sleep(2500); await ev(`switchTab('chart')`); await sleep(300); await ev(`(openPlayerModal(${v}), window.__card('value'), 1)`); await sleep(300); await page.locator('#pmn a[data-trq]').first().tap(); await sleep(2500); const at = await st(), f = page.frames().find(x => x.url().includes('trades.html')); ok('phone: See his trades opens the Trade Log on him', at[1] === 'trades' && /pid=/.test(f ? f.url() : ''), f && f.url()); await back(); ok('phone: one Back from there returns to the chart', (await st()).join() === 'false,chart', await st());
     ok('phone: no page errors', !S.errs.length, S.errs.slice(0, 2).join(' | ')); await S.ctx.close();
+  });
+  await part('settled', async () => {
+    // (J27) the Tuesday after Week 18 the Year 2-3 file marks the class two years back finished and drops its live odds. The page then went back to the odds
+    // from the end of their rookie years (Marvin Harrison Jr.: 0.1% live on Dec 22 2026, 79% that morning), and the young core and the calls read those
+    const Y = disk('data/rookie-y2.json'), cls = Y.season - 2, q = `P.filter(p => p && !p.pick && !p.alt && (V[p.id] || 0) > 0 && modelRow(p) && modelRow(p).r.yr === ${cls}).map(p => { const y = youngOdds(p), L = lifeStage(p); return { n: p.name, src: y ? y.src : null, o: y ? Math.round(y.odds) : null, res: !!L.res, best: L.y ? L.y.best : null, mark: L.y ? L.y.mark : null, badge: window.__t(bucketBadge(p)) }; })`;
+    if (Y.last_done < Y.season) { const S = await open(NOW); await S.warm(); const A = await S.ev(q), n = A.filter(x => x.src === 'y2').length; ok(`settled: until then nothing changes: ${n} of ${A.length} valued men of ${cls} have live odds, and the rule touches nobody`, n > 10 && await S.ev(`P.filter(p => p && !p.pick && (lifeStage(p) || {}).res).length`) === 0, A.slice(0, 2)); await S.ctx.close(); }
+    const S = await open({ now: '2027-01-13T18:00Z', week: 1, type: 'post' }, { files: { ...fin, 'data/rookie-y2.json': finishY2 } }), { ev } = S; await S.warm(); const A = await ev(q), hit = A.filter(x => x.best != null && x.best >= x.mark), old = A.filter(x => x.src && x.src !== 'hit');
+    ok(`settled: the class is done, so nobody in it carries odds from his rookie year (${A.length} men)`, A.length > 30 && !old.length, `${old.length}: ${old.slice(0, 5).map(x => `${x.n} ${x.o}%`).join(', ')}`); ok(`settled: a season at his mark in Year 2 or 3 counts as a hit, a first one in Year 3 too (${hit.length} men)`, hit.length >= 3 && hit.every(x => x.src === 'hit' && x.o === 100), hit.filter(x => x.o !== 100).map(x => x.n));
+    const b = A.filter(x => x.best != null && /\d%/.test(x.badge)); ok("settled: the chart's badge says what he did, not odds", !b.length && A.some(x => /^No \d+\+ in Y2–3/.test(x.badge)) && A.some(x => /^Hit \d+\+ in Y2–3|× /.test(x.badge)), b.slice(0, 3).map(x => `${x.n}: ${x.badge}`));
+    ok('settled: no page errors', !S.errs.length, S.errs[0]); await S.ctx.close();
   });
   await part('nosync', async () => {
     // (Dec 22) with no sync the pool is the site's built-in list. Its cards said "No 2026 regular-season games." and "not on KeepTradeCut"
