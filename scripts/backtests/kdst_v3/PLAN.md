@@ -169,3 +169,36 @@ less than this test can see: its range is +/-0.2). The filed rule asked for a ga
   effective rows). A lighter penalty was not tried.
 - **Roof by stadium:** `ret` is the roof field reading open or closed after the game, which marks the five stadiums (and three 2020 San Francisco home games
   moved to Arizona). An upcoming game is named by the lines file's stand-in ("closed").
+
+## Amendment 2 (filed Dec 23, before any score of test I)
+
+Owner, Dec 23, after the results above: "Have we checked kicking from different parts of the field like subvertadown does?"
+
+**What his public pages describe** (read Dec 23; none of his numbers or rankings are used or stored here): a curve, for this offense against this defense, of how many
+drives are expected to stop at each yard line against the league's, so 30-yard, 40-yard and 50-yard kicks each have their own drivers; and that long field goals are the
+kind that repeats while medium and very short ones do not.
+
+**What the notes had checked, and hadn't.** kdst_v2's screen (2002-2017) and test G (2018-2025) rated, for the offense and the defense across from it: all field-goal tries,
+tries from 50+, drives reaching the 38, red-zone drives and touchdowns, drives ending in a try, fourth-down choices, and the kicker's makes over expected by distance.
+None reached |t| 3 in either window, and kdst_v2's "parts" sets ordered kickers worse than pace alone. **Not checked:** the field cut into bands. Tries from the 40s
+were counted by the panel and never rated; where drives stall short of a try was never an input; no curve was ever turned into points.
+
+**I. Where drives stop (k = 2).** Against K2, walk-forward as everywhere here. Bands by the kick they would mean: under 30 yards (line of scrimmage inside the 13), the
+30s (13-22), the 40s (23-32), 50+ (33-43).
+- **I1, the curve:** K2 plus one input. For each band, opponent-adjusted ratings (kdst_v2's `ratings()`: this season's earlier games, last season carried in) of the
+  offense's and the defense's stalls there a game (a drive ending in a field-goal try, a punt or a turnover on downs with its last snap in the band), and of touchdown drives.
+  The input is the sum over bands of (offense rating + defense rating) x the league's kicker points per such drive in all earlier seasons (so the league's own choice to
+  kick or go, and its make rate from there, set each band's worth).
+- **I2, tries by band:** K2 plus six inputs: the same ratings of field-goal tries from under 40, the 40s and 50+, offense and defense.
+
+Each rating's pull is picked as kdst_v2 picked its own: the one of 3 / 6 / 12 / 24 / 48 games that predicts that stat best on 2002-2017.
+
+*Passes* by kdst_v2's rule, with no 2004-2017 gate this time, because the question is about today's game and the long kick is new (made 50+ a team-game: 0.09 in 2004,
+0.19 in 2013, 0.35 in 2026; out/diag_era.txt): (i) 2004-2025 pooled, pairs gain with its range above 0 (95% over k = 2), at least 15 of 22 seasons, squared error and
+mean-matched miss not worse; (ii) 2018-2025 alone, gain above 0, at least 5 of 8, squared error not worse; (iii) 2026 Weeks 3-15: vetoed if pairs and squared error are both worse.
+This opens 2018-2025 for kickers once more (after K2 itself, test A, the report-only screen and H's for-the-record line).
+
+Checks: stalls and tries a team-game by season printed (tries must match out/diag_era.txt's to 0.05 or so; the play-by-play and the stat file count a few blocked kicks apart);
+each band's rating pull and how well it predicts itself; both forms move every scored row; an offense-game with no drive on file gets ratings from its earlier games only and is counted.
+
+Files: `curve.py build` (drives by band from play-by-play into LAB_DIR/kd/curve.pkl), `curve.py test` (writes out/i.txt).
