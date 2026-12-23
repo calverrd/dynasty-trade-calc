@@ -102,3 +102,30 @@ Half-lives 6 and 10 and "newest 10" (R67's own); weeks 10-14 (R67's own); place 
 
 `diag_era.py` (the look before the plan), `lab.py {a|b|c|d|e|f|calib}` (the tests; each writes `out/<test>.txt`), `screen2018.py` (G). Needs kdst_v2's run
 first (`fetch.py`, `rows.py`, `panel.py`, `ratings.py`, `base.py`, `forms.py dev`), same RAW_DIR / LAB_DIR.
+
+## Amendment 1 (filed Dec 23, after tests A-G were run and read, before test H was scored)
+
+**What G showed.** For kickers, a game at a retractable-roof stadium (`ret`: Arizona, Atlanta since 2017, Dallas, Houston, Indianapolis) carries t +5.0 on
+2018-2025 with the spread, dome and both kicking ratings in, and +2.0 on 2002-2017, the same sign. K2 gives those games nothing: N144 left a retractable roof
+without the dome credit, and the Dec 18 roof lab kept it that way on a miss (MAE) bar, on the first formula, over 2002-2026 (MAE +0.0001; its rank
+correlation rose +0.005 in every variant, which that bar didn't count). kdst_v2 then measured by pairs but took N144 as given. A roof that is shut five
+times in six should play like a roof, so the missing credit is a flaw to test, not only a pattern in a screen.
+
+**Why this is not held for January, and what that costs.** By this plan's own rule G names January candidates only. The owner asked for a better model
+now, three of this week's games and three of next week's are under such roofs, and two windows exist that G's 2018-2025 look did not use up: 2004-2017
+walk-forward (seen only as the in-sample t of +2.0 above) and 2026 Weeks 3-15 (not seen for this at all). 2018-2025 cannot confirm it: that is where it was
+found. Anything that passes here is **chosen after looking** and says so wherever it is quoted.
+
+**H. A roof is a roof (k = 2).** Against K2, walk-forward as everywhere here:
+- **H1:** K2 with `dome` replaced by `indoor` = a fixed dome or a retractable-roof stadium (no new weight).
+- **H2:** K2 plus `ret` as its own input beside `dome`.
+
+Known before kickoff: the stadium, not whether its roof is open. *Passes* if both hold: (1) 2004-2017: pairs gain above 0, at least 9 of 14 seasons, squared
+error not worse; (2) 2026 Weeks 3-15: pairs gain above 0 and squared error not worse (stricter than a veto: it is the only window G left unseen).
+2018-2025 is printed for the record. If both forms pass, H1 is the one to carry (one fewer weight). Ranges are printed at 97.5%.
+
+Checks: `ret` + `dome` + outdoors = 1 on every scored row; H1 with `ret` zeroed returns K2 exactly; the count of scored rows under a retractable roof
+by window.
+
+**Not amended in:** the D/ST input at 3.5 (the opposing offense's QB hits allowed: t +3.5 on 2018-2025, +2.7 on 2002-2017). It needs a column the site's
+stats files don't carry, and kdst_v2 already scored it on 2004-2017 beside the spread (+0.09 pairs, no pass). It goes on the January list as G says.

@@ -1,0 +1,19 @@
+# kdst_v3 test B; 2026-12-23 15:01Z; rows = kdst_v2's table, Weeks 3+, standard scoring, closing lines; pairs = of two teams the same week, the one projected higher scored more; ranges by week clusters, 3,000 draws
+B. The week cold starts (R67 (2)); first 2004-2017 (14 seasons), k = 4, against Week 13
+cold from Week 10, 2004-2017   n  6275 | pairs 57.16% vs 57.21%  -0.05 (boot mean -0.05) [-0.17, +0.06], (98.75% range) better in 6 of 14 seasons | squared error -0.006 [-0.033, +0.022], 7 of 14
+                               mean-matched miss 3.421 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.192 vs 0.193 | top 5 scored 8.40 vs 8.42, top 12 8.25 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:-0.1 2005:-0.0 2006:+0.1 2007:-0.1 2008:+0.0 2009:-0.2 2010:+0.0 2011:-0.2 2012:+0.1 2013:-0.1 2014:+0.2 2015:+0.2 2016:-0.1 2017:-0.5
+                               range above 0 no, squared error not worse yes -> does not win
+cold from Week 11, 2004-2017   n  6275 | pairs 57.21% vs 57.21%  -0.00 (boot mean -0.00) [-0.09, +0.09], (98.75% range) better in 8 of 14 seasons | squared error -0.004 [-0.031, +0.022], 8 of 14
+                               mean-matched miss 3.422 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.193 vs 0.193 | top 5 scored 8.43 vs 8.42, top 12 8.24 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:+0.1 2005:+0.0 2006:+0.0 2007:-0.1 2008:+0.0 2009:-0.2 2010:+0.1 2011:-0.2 2012:+0.1 2013:+0.0 2014:+0.2 2015:+0.1 2016:-0.1 2017:-0.2
+                               range above 0 no, squared error not worse yes -> does not win
+cold from Week 12, 2004-2017   n  6275 | pairs 57.19% vs 57.21%  -0.01 (boot mean -0.01) [-0.08, +0.06], (98.75% range) better in 3 of 14 seasons | squared error +0.005 [-0.010, +0.020], 6 of 14
+                               mean-matched miss 3.422 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.192 vs 0.193 | top 5 scored 8.43 vs 8.42, top 12 8.25 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:+0.0 2005:-0.0 2006:-0.0 2007:-0.1 2008:-0.0 2009:-0.1 2010:+0.1 2011:-0.1 2012:-0.1 2013:-0.0 2014:+0.1 2015:+0.2 2016:-0.1 2017:-0.0
+                               range above 0 no, squared error not worse no -> does not win
+cold from Week 14, 2004-2017   n  6275 | pairs 57.21% vs 57.21%  +0.00 (boot mean +0.00) [-0.06, +0.06], (98.75% range) better in 7 of 14 seasons | squared error +0.004 [-0.013, +0.024], 7 of 14
+                               mean-matched miss 3.422 vs 3.421, miss 3.420 vs 3.420 | weekly rank corr 0.193 vs 0.193 | top 5 scored 8.43 vs 8.42, top 12 8.26 vs 8.25
+                               rows moved 6275 of 6275 | pairs gain by season 2004:-0.0 2005:+0.2 2006:+0.0 2007:+0.0 2008:-0.1 2009:-0.1 2010:-0.2 2011:+0.1 2012:+0.1 2013:-0.1 2014:+0.1 2015:+0.1 2016:-0.0 2017:+0.0
+                               range above 0 no, squared error not worse no -> does not win
+No week wins on 2004-2017: Week 13 stays; 2018 on is not opened for this question.

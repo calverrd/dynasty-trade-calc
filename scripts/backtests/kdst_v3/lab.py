@@ -1,6 +1,6 @@
 """K and D/ST, third look (PLAN.md): season weights and the cold week for K2 (NUMBERS R67), cold by place, the pace pulls (P11-P13), a green or stand-in quarterback
 for D/ST, and how the shipped numbers are calibrated. Rows, base and measure are kdst_v2's (imported, not copied). Each test writes out/<test>.txt.
-usage: RAW_DIR=... LAB_DIR=... python3 lab.py {a|b|c|d|e|f|calib}"""
+usage: RAW_DIR=... LAB_DIR=... python3 lab.py {a|b|c|d|e|f|h|calib}"""
 import os, sys
 import numpy as np, pandas as pd
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "kdst_v2"))
@@ -53,6 +53,10 @@ def outdoors():
         for t in (r.h, r.a): o[(r.season, int(r.week), t)] = float(r.roof == "outdoors"); h[(r.season, int(r.week), t)] = r.h
     T["outd"] = [o[(s, w, t)] for s, w, t in zip(T.season, T.week, T.tm)]; T["home"] = [h[(s, w, t)] for s, w, t in zip(T.season, T.week, T.tm)]
     assert np.allclose(T.outd * (T.week >= 13), T.cold), "cold at Week 13 is not the table's column"
+    r = {}
+    for g in G.itertuples():
+        for t in (g.h, g.a): r[(g.season, int(g.week), t)] = float(g.roof in ("open", "closed"))
+    T["ret"] = [r[(s, w, t)] for s, w, t in zip(T.season, T.week, T.tm)]; T["indoor"] = T.dome + T.ret
 
 
 def k2base(years):
@@ -87,9 +91,9 @@ def place():
         h = g[g.season.between(S - 5, S - 1)]; lg = h.temp.mean(); a = h.groupby("h").temp.agg(["mean", "size"])
         for t, r in a.iterrows():
             if r["size"] >= 3: lag[(S, t)] = (lg - r["mean"]) / 10
-    v = [lag.get((s, h), 0.0) for s, h in zip(T.season, T.home)]; T["coldx"] = T.cold * v
-    none = int(((T.cold == 1) & [(s, h) not in lag for s, h in zip(T.season, T.home)]).sum())
-    assert all(T.coldx[[(s, h) not in lag for s, h in zip(T.season, T.home)]] == 0), "a stadium with no earlier late outdoor games must get exactly 0"
+    v = np.array([lag.get((s, h), 0.0) for s, h in zip(T.season, T.home)]); no = np.array([(s, h) not in lag for s, h in zip(T.season, T.home)]); T["coldx"] = T.cold.values * v
+    none = int(((T.cold.values == 1) & no).sum())
+    assert (T.coldx.values[no] == 0).all(), "a stadium with no earlier late outdoor games must get exactly 0"
     say(f"place term: {int((T.coldx != 0).sum())} cold team-weeks carry one, {none} cold team-weeks at a stadium with fewer than 3 earlier late outdoor games get 0; by home team, fit-through-2025 view (F colder than the usual late outdoor site, x10): "
         + " ".join(f"{t}:{10 * lag[(2026, t)]:+.0f}" for t in sorted(t for (s, t) in lag if s == 2026)))
 
@@ -164,6 +168,17 @@ if __name__ == "__main__":
             T[f"c{i}"] = walk(T, "d", cols, ALL, first=first); say(f"   {lab}: weights by the fit through 2025: {weights(T, 'd', cols, first=first)}"); go += [(lab, f"c{i}")] if stage1(lab, T, f"c{i}", "ctl", "d", range(y0, 2018), 9 if mode == "e" else 8) else []
         for lab, c in go:
             a = stage2(lab + " vs control", T, c, "ctl", "d", len(go), y0, 15 if mode == "e" else 14); b = stage2(lab + " vs live", T, c, "live_d", "d", len(go), y0, 15 if mode == "e" else 14); say(" " * 31 + f"both: {'PASSES' if a and b else 'does not pass'}")
+    elif mode == "h":
+        T["k2"] = k2base(ALL); sc = T[T.season.between(2004, 2026) & T.k.notna() & T.k2.notna()]; assert ((sc.dome + sc.ret + sc.outd) == 1).all(), "a scored row is not exactly one of dome / retractable / outdoors"
+        say("H (amendment 1). A roof is a roof: K2 with a retractable-roof stadium counted; k = 2; passes on 2004-2017 and 2026 together; 2018-2025 is where the idea was found (G), printed for the record only")
+        say("   scored kicker team-weeks under a retractable roof: " + ", ".join(f"{a}-{b} {int(sc[sc.season.between(a, b) & (sc.week <= (15 if a == 2026 else 18))].ret.sum())} of {len(sc[sc.season.between(a, b) & (sc.week <= (15 if a == 2026 else 18))])}" for a, b in ((2004, 2017), (2018, 2025), (2026, 2026))))
+        Z = T.copy(); Z["indoor"] = Z.dome; z = walk(Z, "k", ["dimp", "spread", "indoor", "own_k", "cold"], ALL); m = z.notna(); assert np.allclose(z[m], T.k2[m]), "H1 with the retractable roofs zeroed is not K2"
+        for lab, cols in (("H1 indoor = dome or retractable", ["dimp", "spread", "indoor", "own_k", "cold"]), ("H2 retractable its own input", ["dimp", "spread", "dome", "ret", "own_k", "cold"])):
+            T["c"] = walk(T, "k", cols, ALL); say(f"   {lab}: weights by the fit through 2025: {weights(T, 'k', cols)}"); a = score(T, "c", "k2", "k", range(2004, 2018), 2); show(lab + ", 2004-2017", a, 2); c = score(T, "c", "k2", "k", [2026], 2, 15); show(lab + ", 2026 Weeks 3-15", c, 2)
+            b = score(T, "c", "k2", "k", range(2018, 2026), 2); show(lab + ", 2018-2025 (for the record)", b, 2); p = score(T, "c", "k2", "k", range(2004, 2026), 2); show(lab + ", 2004-2025 (for the record)", p, 2)
+            one = a["dp"] > 0 and a["up"] >= 9 and a["dq"] <= 0; two = c["dp"] > 0 and c["dq"] <= 0
+            say(" " * 31 + f"(1) 2004-2017: gain above 0 {'yes' if a['dp'] > 0 else 'no'}, seasons {a['up']} of 14 (needs 9), squared error not worse {'yes' if a['dq'] <= 0 else 'no'}; (2) 2026: gain above 0 {'yes' if c['dp'] > 0 else 'no'}, squared error not worse {'yes' if c['dq'] <= 0 else 'no'} -> {'PASSES (chosen after looking)' if one and two else 'does not pass'}")
+            r = T[T.season.between(2004, 2026) & T.k.notna() & T.c.notna() & (T.ret == 1)]; say(" " * 31 + "under a retractable roof, actual minus projected: " + ", ".join(f"{x}-{y} K2 {(g.k - g.k2).mean():+.2f} this form {(g.k - g.c).mean():+.2f} (n {len(g)})" for (x, y) in ((2004, 2017), (2018, 2025), (2026, 2026)) for g in [r[r.season.between(x, y) & (r.week <= (15 if x == 2026 else 18))]]))
     elif mode == "calib":
         T["k2"] = k2base(ALL); say("Calibration (report only): by fifths of the projection above the league average; slope = actual on projected, least squares (1.00 = a projected point is a point)")
         for nm, c, p in (("Kickers, K2 walk-forward", "k2", "k"), ("D/ST, the live formula", "live_d", "d")):
