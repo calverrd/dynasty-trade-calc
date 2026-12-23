@@ -1044,9 +1044,11 @@ different filter, and it silently looks like a worse model rather than a wrong t
       the line under it says "Sleeper still lists him Out, but has him back for Week 16." (`pmnPj`, `pmnRangeBlock`). Its header still shows Sleeper's own tag.
     - The Cheat Sheet and `injOf`: true, and the one that mattered most. The sheet went live on main the same evening and takes its tag from `projOf`, which these fixes empty for an old one. Main
       merged in as it stood, 28 players had twice their number on the sheet (Lawrence 13.4 → 26.7, and too much for the weeks after), and none of its 115 checks noticed. It reads Sleeper's own tag
-      now (`x.inj || x.was`, kickers too): all 3,111 players on it have the numbers and marks they have on main. Four checks added; its small print says what Projections shows now.
+      now (`x.inj || x.was`, kickers too): all 3,111 players on it have the numbers and marks they have on main. (In the league that pays for fourth-down stops its 32 D/STs rise with fix 4, as on
+      Projections.) Four checks added; its small print says what Projections shows now.
     - **Open, the owner's call:** such a player has his full number on Projections, in Matchups and in Title odds, and half on the Cheat Sheet. The counts are nearer half: of the 27 whom Sleeper had at 3+
-      points with an old Out or Doubtful tag on two Tuesdays, 19 played, and together they scored 56% of its number (scripts/backtests/ros_tags/leftover_count.py).
+      points with an old Out or Doubtful tag on two Tuesdays, 19 played, and together they scored 56% of its number (scripts/backtests/ros_tags/leftover_count.py). It matters for about a day: of the
+      42 such players with 1+ points in the first run of Weeks 14 and 15 (a Tuesday), one still had the tag in Wednesday morning's (data/projlog).
     - The IR and taxi list was only as new as the last sync: true, and worse than said. A player moved up from the taxi squad and started with the page open gave "Set 130.7 · best 120.1" in the test. The
       ten-minute refresh of the week's scores now asks for the rosters too (`muFetchWeek`, N189), and nobody in Sleeper's lineup counts as being in such a slot.
     - N192 used twice: true. Main's card audit has N192 and N193 and the Cheat Sheet N194 to N196, so the tag rule is N197. Main is merged in.

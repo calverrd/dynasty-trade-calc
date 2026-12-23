@@ -955,8 +955,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Old page against new on three of the owner's leagues, 63 tab readings: 48 the same to the letter, the other 15 are the League tab and Projections.
 - Gemini, Dec 22: no blockers; fix 1 "can't tell" until January. Its points, tested, and what came of them (NOTES, the same section): index.html (`playoffNow`'s `est` and the champion's note; `muFetchWeek` asks for the rosters on a
   refresh, `muOffOf`, `muLineupCheck`; the card's `pmnPj` and `pmnRangeBlock`), NUMBERS N197 (was N192; main has N192 to N196 now) and N189. check_matchups.mjs 129 (was 126), check_card.mjs 112 (was 108); 6 more deliberate breaks, all caught.
-  With main merged in, every script passes but check_prospects_beta's same 2 (they fail here on main too); check_moments 4,832 of 4,832, as on main. January's test of the tag rule is filed as J29.
+  January's test of the tag rule is filed as J29.
 - Main's Cheat Sheet (live the same evening) takes its tag from `projOf`: merged as it stood it doubled 28 players' numbers, and no check noticed. It reads Sleeper's own tag now (`csData`), the same numbers
-  as on main for all 3,111 players; check_cheat.mjs 119 (was 115), 2 more deliberate breaks, both caught.
+  as on main for all 3,111 players (the league that pays for fourth-down stops: its 32 D/STs rise with fix 4, as on Projections); check_cheat.mjs 119 (was 115), 2 more deliberate breaks, both caught.
+- With main 8c08231 merged in (87ce9f6), every script in tests/site and tests/proj passes: check_moments 5,024 of 5,024. check_prospects_beta's 2 failures above were the test machine's old offline copy of the styles.
 - Still needs Gemini's confirmation, for those changes only: League tab, How it works, Player card, the Cheat Sheet's two lines. Stats is done.
 - At the push: main's refreshes rewrite data/stats/2026.json without the new column. Take main's file and run `python3 scripts/backfill_def.py <fresh nflverse files> data/stats --redo 2026` on it (check_kdst.mjs reads the column).
