@@ -965,10 +965,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   leaves the depth-chart file's real tags out now; 2 deliberate breaks of the rule it checks are still caught. Every other script passes (the season moments run on GitHub with the push).
 - A stats refresh that started before the push writes data/stats/2026.json without the new column. Take its file and run `python3 scripts/backfill_def.py <fresh nflverse files> data/stats --redo 2026` on it (check_kdst.mjs reads the column).
 
-### Log — The lineup check: "If he plays", who it counts on, empty slots (Dec 23, branch `lineup-check-dec23` off main e318bdb; not pushed)
+### Log — The lineup check: "If he plays", who it counts on, empty slots (Dec 23, branch `lineup-check-dec23` off main e318bdb; pushed the same day, the owner typed it)
 - Owner: yes to both fixes. Details: NOTES, "The lineup check, a player who might not play and a slot with nobody in it" (in "Four fixes from a second build").
 - index.html: `muLineupCheck` (words only; no projection, total, order or win chance changes), the Matchups rule, one What changed line. tests/site/check_matchups.mjs 161 (was 129), and it now waits until nothing
   is still loading: under load it could read the card before the projections were in. NOTES (audit rows: League tab, How it works), tests/site/README.md.
 - Old page against new, the owner's six leagues that morning: 82 lineup checks, 22 the same, 60 that differ only by the new words. 14 deliberate breaks of the new code, all caught.
 - Every script in tests/site passes, check_moments 5,024 of 5,024. Main 484d497 is merged in.
-- Needs Gemini's confirmation: League tab, How it works.
+- Live before Gemini's confirmation, which it still needs: League tab, How it works.
