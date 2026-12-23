@@ -255,3 +255,9 @@ jobs:
         env:
           SHARD: ${{ matrix.half }}
         run: node tests/site/check_moments.mjs .
+
+      # (Dec 22) Matchups and Title odds: IR and taxi slots, the day or two before Sleeper settles a playoff round, last week's injury tags. Here, not in the job above:
+      # that one is at 13 to 15 of its 20 minutes, this half at 11 of 25
+      - name: Matchups
+        if: ${{ !cancelled() && matrix.half == '2/2' }}
+        run: node tests/site/check_matchups.mjs .
