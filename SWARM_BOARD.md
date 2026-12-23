@@ -1227,3 +1227,14 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - 484d497 on main (the owner's push, 8:50): check_paths.mjs, tests only. Its first run on GitHub failed on its own line: "Best 2 seasons" reads in capitals where the embedded pages are styled, and Safari's engine reports a layout notice as an error. Offline
     runs style the embedded pages too now (TW_CSS needs a sheet built from every page). Jobs `between` and `safari` pass on GitHub.
   - After Week 18: branch `sched-by-season` (da6a14d, one commit on 31492b2, on GitHub since Dec 23 so it isn't lost; not live), JANUARY_PROCESS.md §11. Run check_paths and the season check on it again before it goes in.
+- Dec 23: pushed to main on the owner's word ("push everything", 4:17; live 5:05 CT, 77c9fcf), branch `after-audit`: what a second reading and Gemini's read of the code found in the morning's work, and two finds from its reviews of other chats' bundles. NOTES, "A second reading" and
+  "Gemini reads the code". No model, rating or projection model changed; the schedule ranks do, because Week 18 no longer counts for a league that ends before it.
+  - Storage off or full, two tabs, an open card, waiver rows, the "From …: press Sync" pill (23a53da, 5a07a22). What came along in the tab's name is written when there's room again; a league's playoff weeks load by themselves; one list of ruling-out tags (a Doubtful kicker projects 0, and a
+    Doubtful player's 0 stands alone); a playoff bracket or week Sleeper doesn't send says so, with Try again (a0a2270). Next 3, Next 4 and the Sched # stop at the league's last playoff week, and `movePids` follows nobody to a namesake (1137fdc). Two loads of one league at once: the good weeks
+    count (9103bab).
+  - Files: index.html, newlook.js, NOTES.md, NUMBERS.md (N89, N198), tests/site/{check_paths,check_sync,check_se_edge,check_mix,check_card}.mjs, tests/site/README.md.
+  - Checks on the version pushed (main ce581e5, 6955966 and ba04b2f merged in): every page check; check_paths 413, check_sync 173, check_se_edge 56, check_mix 49, check_card 143, the season check 5,024. 44 planted faults since the morning's push, each caught. On the owner's four leagues, 34 places
+    each, only the schedule ranks read differently (all four end in Week 17).
+  - check_card's new resync check read a waiver row's "+2 more" as a place in the list; it goes by the player's Sleeper ID since this branch, so the check does too (1f6c611).
+  - Gemini: `after_audit_review.zip` and `after_audit_2.zip` read in full, confirmed but for the last find, fixed as 9103bab. **Waiting for its confirmation of that one** (`playoff_load_fix.zip`), and for its audit of the Cheat Sheet (`cheat_sheet_review.zip`).
+  - January: J40 (the NA tag; J32 to J39 are other chats'), next free J41.
