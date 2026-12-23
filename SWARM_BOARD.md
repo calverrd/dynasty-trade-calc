@@ -978,6 +978,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Files: scripts/backtests/kdst_v3/ (PLAN.md, diag_era.py, lab.py, screen2018.py, after_h.py, out/), NOTES (the new section after the Dec 22 rebuild), NUMBERS (R67, N144, P11-P13 notes; new R68-R71).
 - Commits: plan and code before any score (37d9b40); results of A-G with amendment 1 and test H's code before its score (1cc6973); H's result (2b7929e); then the notes.
 - kdst_v2's filed runs reproduce. Tests A-F: none passes. Test H (retractable roofs, chosen after looking): does not pass as filed; K2 runs +0.45 a game low there. The owner's call (R68).
-- Amendment 2, test I (the owner's follow-up: kicking by part of the field, as Subvertadown's pages describe): curve.py, out/i_build.txt, out/i.txt; plan and code committed before the score (108c4d2). Neither form passes.\n- No file a page reads changed: index.html, scripts/proj and data are untouched; tests/proj/test_kdst.py 10 of 10.
+- Amendment 2, test I (the owner's follow-up: kicking by part of the field, as Subvertadown's pages describe): curve.py, out/i_build.txt, out/i.txt; plan and code committed before the score (108c4d2). Neither form passes.
+- No file a page reads changed: index.html, scripts/proj and data are untouched; tests/proj/test_kdst.py 10 of 10.
 - Needs: the owner's decision on R68; Gemini's read of the lab if he wants one. Not pushed.
 
