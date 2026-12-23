@@ -6,8 +6,10 @@
 //      field with a Consolation bracket, and a league whose own rules play for 1.01. Then: a re-seeded league (the pairs aren't knowable from Sleeper's bracket: "opponent not posted
 //      yet", the odds already right), a level score, a commissioner's change to a score, last week's scores not loading, the weeks before and after, and the final
 //   C. a tag left over from last week (check_mix.mjs has the rule itself): the lineup check and the win chance count him, and say "was Out"; on Saturday they don't
+//   D. (Dec 23, owner) the lineup check says "If he plays" about a player whose tag says he might not (it said "clear call (70%+)" on the points alone), which day the other one plays
+//      when that's sooner, and which of the starters it's counting on; and it says when a kicker, D/ST or any other starting slot has nobody in it
 // The results are worked out here from the made-up scores, not read off the page. Run it on an older index.html (first argument) and it fails.
-// Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1: list passes too] [PART=A|B|C] node tests/site/check_matchups.mjs [repo root]
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1: list passes too] [PART=A|B|C|D] node tests/site/check_matchups.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment } from './moments.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799), OFF = process.env.OFFLINE === '1', FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -46,18 +48,26 @@ async function open(M, edit, o = {}) {
   if (o.rules) { await ev(`(LEAGUE_RULES['${B.L}'] = DIV_BRACKET_RULES, syncLiveSleeperAndFC(true).then(() => 1))`); await sleep(800); }
   const S = { B, page, errs, ev, n, close: () => ctx.close() }; await settle(S); return S;
 }
-async function settle(S) { let last = ''; for (let i = 0; i < 40; i++) { await sleep(300); const t = await S.page.evaluate(() => ['matchupsCard', 'playoffCard', 'lgSnap'].map(i => (document.getElementById(i) || {}).textContent || '').join('|')); if (t === last && !/Loading/.test(t) && /Lineup|lineup|odds|Champion/.test(t)) return; last = t; } }
+// the cards as they end up: the same text three times running with nothing on its way (with a busy machine it stood still for a moment before the projections landed)
+async function settle(S) {
+  let last = '', n = 0;
+  for (let i = 0; i < 80; i++) {
+    await sleep(300); const busy = await S.ev('PROJ.loading || LINES.loading || LSCH.loading || SCHED.loading || MU.koLoading ? 1 : 0');
+    const t = await S.page.evaluate(() => ['matchupsCard', 'playoffCard', 'lgSnap'].map(i => (document.getElementById(i) || {}).textContent || '').join('|'));
+    n = !busy && t === last && !/Loading/.test(t) && /Lineup|lineup|odds|Champion/.test(t) ? n + 1 : 0; last = t; if (n >= 2) return;
+  }
+}
 // what the two cards and the tile say
 const read = S => S.page.evaluate(() => {
   const T = x => x.replace(/\s+/g, ' ').trim(), mu = document.getElementById('matchupsCard'), po = document.getElementById('playoffCard'), tm = x => T(x).replace(/ ?YOU$/, '');
   const games = [...mu.querySelectorAll('[data-mu-open]')].map(b => { const lab = b.querySelector('.uppercase'), nm = [...b.querySelectorAll('.truncate.text-xs')].map(e => tm(e.textContent)), pc = [...b.querySelectorAll('span.w-12')].map(e => e.textContent); return { k: nm.slice().sort().join(' v '), lab: lab ? T(lab.textContent) : '', p: Object.fromEntries(nm.map((x, i) => [x, pc[i]]).sort()) }; });
   const idle = {}; [...mu.querySelectorAll('div')].forEach(d => { const m = !d.querySelector('div') && T(d.textContent).match(/^(Playoff bye|Knocked out|Missed the playoffs|Not decided yet|Still in, opponent not posted yet|(?:Toilet Bowl|Consolation)(?: bye|, opponent not posted yet)): (.*)$/); if (m) idle[m[1]] = m[2].split(', ').sort(); });
   const lc = [...mu.querySelectorAll('div')].find(d => /^Your lineup check/.test(T(d.textContent)));
-  return { games: games.sort((a, b) => (a.k < b.k ? -1 : 1)), idle, unposted: /hasn't posted this week's games yet/.test(mu.textContent), lineup: lc ? T(lc.textContent) : '', status: T(mu.textContent).slice(0, 60),
+  return { games: games.sort((a, b) => (a.k < b.k ? -1 : 1)), idle, unposted: /hasn't posted this week's games yet/.test(mu.textContent), lineup: lc ? T(lc.textContent) : '', li: lc ? [...lc.querySelectorAll('li')].map(e => T(e.textContent)) : [], count: ((lc && T(lc.textContent).match(/Counting on .*? to play(?: \([^)]*\))?\./)) || [''])[0], status: T(mu.textContent).slice(0, 60),
     title: Object.fromEntries([...po.querySelectorAll('tbody tr')].map(r => [tm(r.cells[0].textContent), [...r.cells].slice(1).map(c => T(c.textContent))])), tb: (T(po.textContent).match(/the winner picks 1\.01\): (.*)$/) || [])[1] || '', po: T(po.textContent),
     tile: (e => (e ? T(e.closest('button').textContent) : ''))([...document.querySelectorAll('#lgSnap button div')].find(d => /Wk \d+|Season|Matchup/.test(d.textContent))) };
 });
-const PART = process.env.PART || 'ABC', TUE = { now: '2026-12-22T18:00Z', week: 16, type: 'regular' }, WED = { now: '2026-12-16T18:00Z', week: 15, type: 'regular' }, nm = r => `Team ${r}`, vs = (a, b) => [nm(a), nm(b)].sort().join(' v ');
+const PART = process.env.PART || 'ABCD', TUE = { now: '2026-12-22T18:00Z', week: 16, type: 'regular' }, WED = { now: '2026-12-16T18:00Z', week: 15, type: 'regular' }, nm = r => `Team ${r}`, vs = (a, b) => [nm(a), nm(b)].sort().join(' v ');
 
 try {
   // ---- A. IR and taxi (Week 10, a Wednesday: nobody has kicked off) ----
@@ -159,11 +169,69 @@ try {
     const late = id => { const g = S0.B.sched.find(z => z.week === 15 && (z.home === N[id][2] || z.away === N[id][2])); return g && new Date(`${g.date}T12:00Z`).getUTCDay() === 0; }, top = L => L.filter(late).sort((a, b) => ph[b] - ph[a])[0], bench = top(mine.players.filter(i => !mine.starters.includes(i) && r0.lineup.includes(N[i][0]))), foe = top(opp.starters);   // Sunday players
     ok('C. the case can fail: a bench player worth starting and an opponent worth 10+', !!bench && ph[foe] >= 10, `${bench} ${ph[foe]}`);
     const S = await open(M, tagged([bench, foe])), r = await read(S);
-    ok('C. Wednesday, tags from last week: the same win chance and lineup as without them', same(r.games, r0.games) && r.lineup.replace(/ · was Out| \(was Out\)/g, '') === r0.lineup && / was Out/.test(r.lineup), `${r.lineup.slice(0, 500)} || ${r0.lineup.slice(0, 500)}`); await S.close();
+    ok('C. Wednesday, tags from last week: the same win chance and lineup as without them', same(r.games, r0.games) && r.lineup.replace(/ · was Out| \(was Out\)|If he plays, /g, '') === r0.lineup && / was Out/.test(r.lineup) && /If he plays, /.test(r.lineup), `${r.lineup.slice(0, 500)} || ${r0.lineup.slice(0, 500)}`); await S.close();
     const S2 = await open(M, tagged([bench, foe], '2027-01-03')), r2 = await read(S2);
     ok('C. out for this game too: he isn\'t started, and his opponent is the likelier winner', !new RegExp(`Start [^.]*${N[bench][0]}`).test(r2.lineup) && !same(r2.games, r0.games), r2.lineup.slice(0, 400)); await S2.close();
     const S3 = await open({ ...M, now: '2026-12-19T18:00Z' }, tagged([bench, foe])), r3 = await read(S3);
     ok('C. Saturday: the same tags count', !new RegExp(`Start [^.]*${N[bench][0]}`).test(r3.lineup) && !/was Out/.test(r3.lineup), r3.lineup.slice(0, 400)); await S3.close();
+  }
+
+  // ---- D. might not play, and nobody in a slot ----
+  if (PART.includes('D')) {
+    // every projection gets its game's date, as Sleeper sends them; fix(row, id) changes some
+    const rows = fix => B => { const f = B.sleeperProj, day = (w, tm) => (B.sched.find(g => g.week === w && (g.home === tm || g.away === tm)) || {}).date; B.sleeperProj = u => { const w = +new URL(u).pathname.split('/').pop(); return f(u).map(x => { const d = { ...x, date: day(w, x.team) }; return (fix && fix(d, String(x.player_id))) || d; }); }; };
+    const tag = (d, t, back) => ({ ...d, player: { ...d.player, injury_status: t, ...(back ? { metadata: { injury_return_date: d.date } } : {}) } }), clean = L => L.map(t => t.replace(/ · (Questionable|was Out)/g, '')), noPlay = t => !/If he plays|Counting on|plays first/.test(t);
+    const M = { ...WED, field: 8 }, S0 = await open(M, rows()), r0 = await read(S0), N = S0.B.names, mine = S0.B.body[`/league/${S0.B.L}/matchups/15`].find(x => x.roster_id === 1), nmOf = id => N[id][0];
+    const sw = r0.li.map(t => t.match(/^(.+?) over (.+?): \+/)).filter(Boolean).map(m => [1, 2].map(i => mine.players.find(id => nmOf(id) === m[i])))[0] || []; await S0.close();
+    const [a, b] = sw, line = r => r.li.find(t => t.includes(`${nmOf(a)} over ${nmOf(b)}: `)) || '';
+    ok('D. the case can fail: a change is suggested, and with nobody tagged the check has no "if"', !!a && !!b && noPlay(r0.lineup) && line(r0).startsWith(nmOf(a)), r0.lineup.slice(0, 500));
+    { // the one it would start is Questionable. Same day as the other, a later one, an earlier one
+      const day = (da, db) => (d, id) => (id === a ? { ...tag(d, 'Questionable'), date: da } : id === b ? { ...d, date: db } : null), R = [];
+      for (const [x, y] of [['2026-12-20', '2026-12-20'], ['2026-12-20', '2026-12-17'], ['2026-12-17', '2026-12-21']]) { const S = await open(M, rows(day(x, y))), r = await read(S); R.push(r); ok(`D. Questionable (his game ${x}, the other's ${y}): no page error`, !S.errs.length, S.errs.join()); await S.close(); }
+      ok('D. Questionable: "If he plays" in front of the same call', line(R[0]) === `If he plays, ${line(r0)}` && same(clean(R[0].li).map(t => t.replace('If he plays, ', '')), r0.li) && !R[0].count, JSON.stringify([R[0].li, r0.li]));
+      ok('D. the other one plays on an earlier day: it says which', line(R[1]).includes(`${nmOf(b)} plays first, on Thursday`) && line(R[1]).startsWith(`If he plays, ${line(r0).split(' · implied')[0]}`), line(R[1]));
+      const S = await open(M, rows((d, id) => (id === a ? { ...d, date: '2026-12-20' } : id === b ? { ...d, date: '2026-12-17' } : null))), r = await read(S); ok('D. nobody tagged and the other one plays sooner: nothing about that either', noPlay(r.lineup) && line(r).startsWith(nmOf(a)), line(r)); await S.close();
+      ok('D. the same day or a later one: nothing about that', !/plays first/.test(R[0].lineup + R[2].lineup) && line(R[2]) === line(R[0]), line(R[2]));
+    }
+    { // a tag set aside, and one that counts
+      const S = await open(M, rows((d, id) => (id === a ? tag(d, 'Out', true) : null))), r = await read(S); ok('D. an Out tag left over from last week: "If he plays" too', line(r) === `If he plays, ${line(r0)}` && /was Out/.test(r.li[0]), JSON.stringify(r.li)); await S.close();
+      const S2 = await open(M, rows((d, id) => (id === a ? tag(d, 'Questionable') : id === b ? tag(d, 'Out') : null))), r2 = await read(S2); ok('D. the other one is out: "If he plays" there as well', new RegExp(`^If he plays, ${nmOf(a)} over ${nmOf(b)}: \\+[\\d.]+ \\(${nmOf(b)} projects 0, Out\\)`).test(line(r2)), JSON.stringify(r2.li)); await S2.close();
+    }
+    { // starters who stay in: Team 1 with a change to make, then Team 2 with its changes made. (Sunday's date on the two: an old tag counts from the day before a Thursday game)
+      const out = new Set(r0.li.map(t => t.match(/^(?:If he plays, )?.+? over (.+?): \+/)).filter(Boolean).map(m => m[1])), W15 = S0.B.body[`/league/${S0.B.L}/matchups/15`], stay = mine.starters.filter(id => N[id] && !out.has(nmOf(id))).slice(0, 2), sunD = { date: '2026-12-20' };
+      const S = await open(M, rows((d, id) => (id === stay[0] ? tag({ ...d, ...sunD }, 'Questionable') : id === stay[1] ? tag({ ...d, ...sunD }, 'Out', true) : null))), r = await read(S);
+      ok('D. starters already in the lineup who might not play are named, the rest as before', [0, 1].some(i => r.count === `Counting on ${nmOf(stay[i])} (${i ? 'was Out' : 'Questionable'}) and ${nmOf(stay[1 - i])} (${i ? 'Questionable' : 'was Out'}) to play.`) && same(r.li, r0.li), JSON.stringify([r.count, stay.map(nmOf), r.li])); await S.close();
+      const F = await open(M, rows(), { me: 2 }), f = await read(F), two = W15.find(x => x.roster_id === 2), idOf = n => two.players.find(id => nmOf(id) === n), swap = {}; await F.close();
+      f.li.map(t => t.match(/^(.+?) over (.+?): \+/)).filter(Boolean).forEach(m => { swap[idOf(m[2])] = idOf(m[1]); });
+      const best = two.starters.map(id => swap[id] || id), put = (rid, L) => B => { B.body[`/league/${B.L}/matchups/15`].find(x => x.roster_id === rid).starters = L; B.body[`/league/${B.L}/rosters`].find(x => x.roster_id === rid).starters = L; }, q = best[0];
+      const T2 = await open(M, B => { put(2, best)(B); rows((d, id) => (id === q ? tag(d, 'Questionable') : null))(B); }, { me: 2 }), t2 = await read(T2);
+      ok('D. a lineup that is already the best: it says that, and who it counts on', new RegExp(`already the best projected lineup\\. ?Counting on ${nmOf(q)} to play \\(Questionable\\)\\.`).test(t2.lineup) && !t2.li.length, t2.lineup.slice(0, 400)); await T2.close();
+      // Sunday morning, everyone tagged, on a team with someone who played on Thursday or Saturday: he has played or he hasn't
+      const sun = { ...M, now: '2026-12-20T15:00Z' }, B1 = buildMoment(FIX, sun), st = id => B1.statusOf(15, B1.tmOf(id)), team = W15.filter(x => x.roster_id > 1).find(x => ['pre_game', 'complete'].every(z => x.starters.some(id => st(id) === z)));
+      const U = await open(sun, rows((d, id) => (team.starters.includes(id) ? tag(d, 'Questionable') : null)), { me: team.roster_id }), u = await read(U), pre = team.starters.filter(id => st(id) === 'pre_game' && u.count.includes(nmOf(id))), gone = team.starters.filter(id => st(id) === 'complete');
+      ok(`D. Sunday morning: starters still to play are named (${pre.length}), the ones who have played (${gone.length}) aren't, and the tag they share is said once`, pre.length > 1 && /^Counting on [^()]+ to play \(Questionable\)\.$/.test(u.count) && gone.length > 0 && !gone.some(id => u.count.includes(nmOf(id))), JSON.stringify([u.count, gone.map(nmOf)])); await U.close();
+    }
+    // a league that starts a kicker and a D/ST. slot(B, who's in the last two slots, who else is on the roster)
+    const K10 = { now: '2026-11-11T18:00Z', week: 10, type: 'regular', kdef: true }, at = (me, k, d, more = [], drop = []) => B => { rows()(B); const x = B.body[`/league/${B.L}/matchups/10`].find(z => z.roster_id === me), r = B.body[`/league/${B.L}/rosters`].find(z => z.roster_id === me), n = x.starters.length, fix = L => L.map((id, i) => (i === n - 2 ? (k === null ? id : k) : i === n - 1 ? (d === null ? id : d) : id)); x.starters = fix(x.starters); r.starters = x.starters; x.players = [...x.players.filter(id => !drop.includes(id)), ...more]; r.players = x.players; };
+    const KS = await open(K10, at(2, null, null), { me: 2 }), k0 = await read(KS), two = KS.B.body[`/league/${KS.B.L}/matchups/10`].find(x => x.roster_id === 2), [k2, d2] = two.starters.slice(-2), kn = KS.B.names[k2][0], byes = [...new Set(KS.B.sched.flatMap(g => [g.home, g.away]))].filter(t => !KS.B.sched.some(g => g.week === 10 && (g.home === t || g.away === t))); await KS.close();
+    const see = async (m, e, me = 2) => { const S = await open(m, e, { me }), r = await read(S); ok('D. slots: no page error', !S.errs.length, S.errs.join()); await S.close(); return r; };
+    ok('D. a kicker and a D/ST in their slots: nothing about slots', !/slot/.test(k0.lineup.split('From this week')[0]) && /already the best projected lineup/.test(k0.lineup), k0.lineup.slice(0, 300));
+    let r = await see(K10, at(2, null, '0')); ok('D. nobody in the D/ST slot: it says so and names the one on his bench, with no empty "Start"', same(r.li, [`Your D/ST slot is empty. ${d2} D/ST is on your bench.`]) && !/already the best/.test(r.lineup), JSON.stringify([r.li, r.lineup.slice(0, 200)]));
+    r = await see(K10, at(2, '0', '0')); ok('D. nor a kicker: both, by name', same(r.li, [`Your kicker slot is empty. ${kn} is on your bench.`, `Your D/ST slot is empty. ${d2} D/ST is on your bench.`]), JSON.stringify(r.li));
+    r = await see(K10, at(2, null, '0', [], [d2])); ok('D. he dropped it: the slot is empty, and nobody is offered', same(r.li, ['Your D/ST slot is empty.']), JSON.stringify(r.li));
+    r = await see(K10, B => { at(2, '0', null)(B); const f = B.sleeperProj; B.sleeperProj = u => f(u).map(x => (String(x.player_id) === k2 ? tag(x, 'Out') : x)); }); ok('D. a kicker who is out isn\'t offered', same(r.li, ['Your kicker slot is empty.']), JSON.stringify(r.li));
+    ok(`D. Week 10 has byes (${byes.join()})`, byes.length > 1); r = await see(K10, at(2, null, '0', byes.slice(0, 1), [d2])); ok('D. a D/ST on its bye isn\'t offered', same(r.li, ['Your D/ST slot is empty.']), JSON.stringify(r.li));
+    r = await see(K10, at(1, null, '0'), 1); ok('D. with a change to make as well: the empty slot first, then the change', /^Your D\/ST slot is empty\./.test(r.li[0]) && /^Start /.test(r.li[1]) && r.li.length > 3, JSON.stringify(r.li));
+    // Sunday evening and Monday night
+    for (const [lab, now] of [['Sunday afternoon', '2026-11-15T19:30Z'], ['Monday, before the last game', '2026-11-16T18:00Z'], ['Monday night, the last game on', '2026-11-17T02:00Z']]) {
+      const S = await open({ ...K10, now }, at(2, null, '0'), { me: 2 }), x = await read(S), st = S.B.statusOf(10, d2), any = S.B.sched.some(g => g.week === 10 && g.status === 'pre_game'), e = x.li.find(t => /D\/ST slot/.test(t)) || '';
+      ok(`D. ${lab} (his D/ST: ${st}, games to come: ${any}): ${any ? 'still said' : 'no longer said'}`, any ? e === `Your D/ST slot is empty.${st === 'pre_game' ? ` ${d2} D/ST is on your bench.` : ''}` : !e, JSON.stringify([x.li, x.lineup.slice(0, 200)])); await S.close();
+    }
+    { // an ordinary slot: filled from the bench, and with nobody left to fill it
+      const cut = keep => B => { rows()(B); const x = B.body[`/league/${B.L}/matchups/15`].find(z => z.roster_id === 2), r = B.body[`/league/${B.L}/rosters`].find(z => z.roster_id === 2); x.starters = x.starters.map((id, i) => (i === 7 ? '0' : id)); r.starters = x.starters; if (!keep) { x.players = x.starters.filter(id => id !== '0'); r.players = x.players; } };
+      const S = await open(M, cut(true), { me: 2 }), x = await read(S); ok('D. an empty FLEX with someone on the bench: started, and filled', /^Start /.test(x.li[0]) && x.li.includes('1 empty starting slot filled'), JSON.stringify(x.li)); await S.close();
+      const S2 = await open(M, cut(false), { me: 2 }), y = await read(S2); ok('D. with nobody on the bench: it doesn\'t say it filled it', same(y.li, ['A starting slot is empty, and nobody on your bench can fill it.']), JSON.stringify(y.li)); await S2.close();
+    }
   }
 } finally { await browser.close(); srv.close(); }
 console.log(`\n${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0;
