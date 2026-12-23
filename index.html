@@ -8577,10 +8577,13 @@
     }
     // Out and Doubtful tags are about the week just played until the new week's first practice reports (Wednesday): they count from Thursday, UTC (Wednesday
     // evening here), after the last game of the week before. The redraft site's rule (vorp.js tagsFreshFrom), read by the week so a team off its bye is in it.
-    // Days since 1970-01-01, a Thursday, so Thursdays are multiples of 7; the 2 lets a Wednesday game (Christmas) wait for the Thursday of the week after.
+    // A team that plays before that Thursday (Thanksgiving Eve): from the evening before its game. Returns tm => is a tag there still the old one.
+    // Days since 1970-01-01, a Thursday, so Thursdays are multiples of 7.
     function csOldTags(w) {
-      const L = (SCHED.data || []).filter(g => Number(g.week) === w - 1 && !/^cancell?ed$/.test(g.status || '')).map(g => Date.parse(`${g.date}T00:00:00Z`) / 864e5).filter(Number.isFinite);
-      return L.length > 0 && Math.floor(Date.now() / 864e5) < Math.ceil((Math.max(...L) + 2) / 7) * 7;
+      const day = g => Date.parse(`${g.date}T00:00:00Z`) / 864e5, on = k => (SCHED.data || []).filter(g => Number(g.week) === k && !/^cancell?ed$/.test(g.status || '') && Number.isFinite(day(g)));
+      const L = on(w - 1).map(day), now = Math.floor(Date.now() / 864e5), plays = {}; if (!L.length) return () => false;
+      on(w).forEach(g => { plays[teamKey(g.home)] = plays[teamKey(g.away)] = day(g); });
+      const thu = (Math.floor(Math.max(...L) / 7) + 1) * 7; return tm => now < Math.min(thu, plays[tm] || thu);
     }
     // his chance of playing each game left, with an injury tag in it: ros_model.py's tag_avail on the file's weights [chance before tags, on IR, IR × games left, out,
     // out × games left, questionable, constant]. left: his team's games to come through Week 17, this week's included
@@ -8599,11 +8602,11 @@
       const d = PROJ.doc, season = Number(d.season), w1 = Number(d.week), end = leagueChampWeek().end, synced = owners.length > 0 && !!activeLeague.id;
       const { sc, league } = statsScoringNow(), ksc = kScoringNow(), dsc = defScoringNow();
       const t = new Date(), iso = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
-      const game = new Map(), plays = new Set(), all = {}, left = {};   // game: 'TM|week' → a game still to play; plays: any game that week, so no game there is a bye
+      const game = new Map(), plays = new Set(), all = {}, left = {}, lastG = {};   // game: 'TM|week' → a game still to play; plays: any game that week, so no game there is a bye
       SCHED.data.forEach(g => {
-        const w = Number(g.week), h = teamKey(g.home), a = teamKey(g.away); if (w < w1 || /^cancell?ed$/.test(g.status || '')) return;
-        plays.add(`${h}|${w}`); plays.add(`${a}|${w}`); all[w] = (all[w] || 0) + 1;
-        if (String(g.date) < iso || /^(in_game|complete)$/.test(g.status || '')) return;
+        const w = Number(g.week), h = teamKey(g.home), a = teamKey(g.away), begun = String(g.date) < iso || /^(in_game|complete)$/.test(g.status || ''); if (/^cancell?ed$/.test(g.status || '')) return;
+        if (begun) [h, a].forEach(t => { lastG[t] = Math.max(lastG[t] || 0, w); }); if (w < w1) return;
+        plays.add(`${h}|${w}`); plays.add(`${a}|${w}`); all[w] = (all[w] || 0) + 1; if (begun) return;
         left[w] = (left[w] || 0) + 1; game.set(`${h}|${w}`, { opp: a, away: false }); game.set(`${a}|${w}`, { opp: h, away: true });
       });
       const ros = ROSP.doc && Number(ROSP.doc.season) === season ? ROSP.doc : null, weeks = [];
@@ -8613,6 +8616,10 @@
       const w0 = ros ? weeks.find(w => left[w] >= all[w] / 2) || weeks[0] : weeks[0];
       const rows = Object.fromEntries(CS_POS.map(p => [p, []])), sl = PROJ.sl || {}, old = csOldTags(w1), byeOf = tm => weeks.find(w => w >= w0 && !plays.has(`${tm}|${w}`)) || null;
       const own = (pid, sid) => (pid != null && OWN[pid] ? OWN[pid] : SID_OWNER[sid] || null);
+      // an old Out means he missed his team's last game (DNP), or was hurt in it (HURT): told apart by whether he has stats from it, once that week's stats are in
+      const cur = STATS.index ? Number(STATS.index.current) : null, F = cur === season ? STATS.files[cur] : null, lastP = {};
+      if (F) (F.players || []).forEach(p => { if (p.sl) lastP[p.sl] = p.rows.reduce((m, r) => Math.max(m, r.w), 0); });
+      const missed = (sid, tm) => !!F && Number(F.weeks) >= lastG[tm] && lastP[sid] !== undefined && lastP[sid] < lastG[tm];
       const status = (o, on) => (!synced || !on ? 'none' : !o ? 'free' : o === ME ? 'mine' : 'other');
       new Set(Object.keys(sl).concat(Object.keys(d.p || {}), ros ? Object.keys(ros.players) : [])).forEach(sid => {
         const r = ros ? ros.players[sid] : null, x = projOf(sid, sc); if (!x && !r) return;
@@ -8620,30 +8627,31 @@
         const nm = s && s.player ? `${s.player.first_name} ${s.player.last_name}` : known ? k.n : ''; if (!nm) return;
         const pid0 = SLEEPER_TO_PID.get(sid), pid = pid0 != null && P[pid0] ? pid0 : null, tm = teamKey((s && s.team) || (known ? k.tm : r ? r.team : ''));
         const tag = (s ? x && x.inj : pid != null ? injNow(P[pid]) : '') || '', out = INJ_OUT_WK.test(tag), wkTag = /^(Out|Doubtful)/i.test(tag), here = game.has(`${tm}|${w1}`);
+        // past: a game tag about a game he has already missed, last week's or, once his team has played or is on its bye, this week's
         // still projected with a tag on: last week's Out or Doubtful, or on IR and Sleeper has him back (its number is over a point)
-        const keep = out && (wkTag ? old : !!s && (Number(s.stats && s.stats.pts_ppr) || 0) >= CS_BACK);
+        const past = !here || old(tm), keep = out && (wkTag ? past : !!s && (Number(s.stats && s.stats.pts_ppr) || 0) >= CS_BACK);
         const now = !x || !here ? 0 : !out ? x.v : keep ? projOf(sid, sc, true).v : 0;
         // later weeks: an Out, Doubtful or Questionable counts only when it's about a game still to come this week (tested: scripts/backtests/ros_tags), and an IR tag
         // doesn't once Sleeper has him back. Ruled out this week: the games he's expected to play fall in the ones after it
         let left = 0; for (let w = w1; w <= CS_THRU; w++) if (game.has(`${tm}|${w}`)) left++;
-        const live = !!tag && !keep && !(/^(Out|Doubtful|Questionable)/i.test(tag) && (old || !here));
+        const live = !!tag && !keep && !(/^(Out|Doubtful|Questionable)/i.test(tag) && past);
         let av = r && left ? csAvail(r, ros.inj[pos], live ? tag : '', left) : 0;
         if (live && out && here && left > 1) av = Math.min(1, av * left / (left - 1));
         const rate = r ? csRate(r, ros.stats, sc) : 0, by = {}; weeks.forEach(w => { by[w] = w === w1 ? now : game.has(`${tm}|${w}`) ? rate * av : 0; });
         const o = own(pid, sid);
-        rows[pos].push({ sid, pid, nm, tm, by, o, st: status(o, true), inRos: !!r, bye: byeOf(tm), tag: out && !(wkTag && old) ? tag : '', dnp: wkTag && old ? tag : '' });
+        rows[pos].push({ sid, pid, nm, tm, by, o, st: status(o, true), inRos: !!r, bye: byeOf(tm), tag: out && !(wkTag && past) ? tag : '', dnp: wkTag && past ? tag : '', hurt: !missed(sid, tm) });
       });
       // kickers: his team's top kicker in Sleeper's list gets our number every week, as on Stats → Projections; a team on its bye isn't in that list, so its
       // kicker comes from the names file (the one somebody in the league has, when it names two)
-      const cur = STATS.index ? Number(STATS.index.current) : null, F = cur === season ? STATS.files[cur] : null, LX = linesIdx(), one = o => Math.max(0, Math.round(o.pj * 10) / 10);
+      const LX = linesIdx(), one = o => Math.max(0, Math.round(o.pj * 10) / 10);
       const kr = projKRows(ksc.sc, () => {}), KP = F && F.k && F.k.length && LX ? kProjector(F, ksc.sc, false) : null, top = {};
       kr.forEach(r => { if (!top[r.team] || r.sl > top[r.team].sl) top[r.team] = r; });
       const kick = (sid, nm, tm, r) => {
-        const main = !r || top[tm] === r, tag = (r && r.inj) || '', wkTag = /^(Out|Doubtful)/i.test(tag), out = INJ_OUT_WK.test(tag), by = {};
+        const main = !r || top[tm] === r, tag = (r && r.inj) || '', wkTag = /^(Out|Doubtful)/i.test(tag), out = INJ_OUT_WK.test(tag), past = !game.has(`${tm}|${w1}`) || old(tm), by = {};
         weeks.forEach(w => { const g = game.get(`${tm}|${w}`), o = g && KP && main ? KP.projOf(tm, g.opp, w) : null;
-          by[w] = !g ? 0 : w === w1 ? (!r ? 0 : wkTag && old ? (r.ours != null ? r.ours : r.sl) : out ? 0 : r.v) : o ? one(o) : 0; });
+          by[w] = !g ? 0 : w === w1 ? (!r ? 0 : wkTag && past ? (r.ours != null ? r.ours : r.sl) : out ? 0 : r.v) : o ? one(o) : 0; });
         const o = SID_OWNER[sid] || null;
-        rows.K.push({ sid, pid: null, nm, tm, by, o, st: status(o, ksc.startsK), inRos: main, bye: byeOf(tm), tag: out && !(wkTag && old) ? tag : '', dnp: wkTag && old ? tag : '' });
+        rows.K.push({ sid, pid: null, nm, tm, by, o, st: status(o, ksc.startsK), inRos: main, bye: byeOf(tm), tag: out && !(wkTag && past) ? tag : '', dnp: wkTag && past ? tag : '', hurt: true });
       };
       kr.forEach(r => kick(r.sid, r.nm, r.team, r));
       const byTm = {}; Object.entries((MU.names && MU.names.p) || {}).forEach(([sid, x]) => { const tm = x[1] === 'K' && x[2] ? teamKey(x[2]) : ''; if (tm && !top[tm]) (byTm[tm] = byTm[tm] || []).push([sid, x[0]]); });
@@ -8652,7 +8660,7 @@
       if (DP) [...new Set([...plays].map(k => k.split('|')[0]))].forEach(tm => {
         const by = {}; weeks.forEach(w => { const g = game.get(`${tm}|${w}`), o = g ? DP.projOf(tm, g.opp, w) : null; by[w] = o ? one(o) : 0; });
         const o = SID_OWNER[tm] || SID_OWNER[{ LAR: 'LA' }[tm]] || null;
-        rows.DST.push({ sid: tm, pid: null, nm: `${tm} D/ST`, tm, by, o, st: status(o, dsc.startsDef), inRos: true, bye: byeOf(tm), tag: '', dnp: '' });
+        rows.DST.push({ sid: tm, pid: null, nm: `${tm} D/ST`, tm, by, o, st: status(o, dsc.startsDef), inRos: true, bye: byeOf(tm), tag: '', dnp: '', hurt: false });
       });
       return { season, w1, w0, weeks: ros ? weeks : weeks.slice(0, 1), end, ros, rows, game, synced, league, ksc, dsc, kReady: !!KP, dReady: !!DP };
     }
@@ -8702,7 +8710,7 @@
         const g = wk != null ? D.game.get(`${r.tm}|${wk}`) : null, who = r.o && T[r.o] ? T[r.o].n : '';
         const mark = r.st === 'mine' ? ['✓', 'your team', 'text-blue-700 dark:text-blue-300'] : r.st === 'vs' ? ['+', who, 'text-emerald-700 dark:text-emerald-300']
           : r.st === 'free' ? [V.vs === 'free' ? '+' : 'FA', 'available', `text-emerald-700 dark:text-emerald-300 ${V.vs === 'free' ? '' : 'text-[9px]'}`] : ['', r.st === 'other' ? `on ${who || 'another team'}` : '', ''];
-        const badge = r.tag ? `<span class="shrink-0 text-[9px] font-extrabold text-rose-700 dark:text-rose-300" title="${esc(r.tag)}">${abbr(r.tag)}</span>` : r.dnp ? `<span class="shrink-0 text-[9px] font-extrabold text-amber-800 dark:text-amber-300" title="Missed his last game (${esc(r.dnp)}); no word yet on this one">DNP</span>` : '';
+        const badge = r.tag ? `<span class="shrink-0 text-[9px] font-extrabold text-rose-700 dark:text-rose-300" title="${esc(r.tag)}">${abbr(r.tag)}</span>` : r.dnp ? `<span class="shrink-0 text-[9px] font-extrabold text-amber-800 dark:text-amber-300" title="${r.hurt ? `${esc(r.dnp)} since his last game` : `Missed his last game (${esc(r.dnp)})`}; no word yet on the next one">${r.hurt ? 'HURT' : 'DNP'}</span>` : '';
         return `<li data-csrow="${esc(r.sid)}" data-st="${r.st}" class="${phone ? 'flex' : 'hidden sm:flex'} items-center gap-1.5 px-1.5 sm:py-[3px] rounded-md ${tint[r.st] || ''}"${mark[1] ? ` title="${esc(mark[1])}"` : ''}>
             <span class="w-6 shrink-0 text-right text-[11px] tabular-nums ${MUTED}">${r.rank}</span>
             <span class="flex-1 min-w-0 flex items-center gap-1.5">${r.pid != null ? `<button type="button" data-player="${r.pid}" class="min-w-0 truncate text-left font-semibold hover:underline cursor-pointer">${esc(r.nm)}</button>` : `<span class="min-w-0 truncate font-semibold min-h-[44px] sm:min-h-0 inline-flex items-center">${esc(r.nm)}</span>`}${badge}<span class="shrink-0 text-[10.5px] ${MUTED}">${g ? `<span class="${one ? '' : 'lg:hidden'}">${esc(r.tm)} </span>${g.away ? '@' : 'v'} ${esc(g.opp)}` : `${esc(r.tm)}${wk == null && r.bye ? ` · bye ${r.bye}` : ''}`}</span></span>
@@ -8720,12 +8728,14 @@
       };
       // four columns: K sits under QB and D/ST under TE, the two short lists (one column on a phone, in the usual order)
       const cols = one ? `<div class="max-w-xl">${col(CS.pos)}</div>` : `<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-5">${[['QB', ...(offK ? [] : ['K'])], ['RB'], ['WR'], ['TE', ...(offD ? [] : ['DST'])]].map(G => `<div class="contents sm:block sm:space-y-5 min-w-0">${G.map(col).join('')}</div>`).join('')}</div>`;
-      const wks = D.weeks.filter(w => w >= D.w0), span = wks.length > 1 ? `Weeks ${wks[0]}–${wks[wks.length - 1]}` : `Week ${wks[0]}`, dnp = CS_POS.some(p => D.rows[p].some(r => r.dnp && r.by[D.w1] > 0)) ? ' DNP: he missed his last game. His projection stands until this week\'s injury reports come out (Stats → Projections has him at 0 until his tag clears).' : '';
+      const wks = D.weeks.filter(w => w >= D.w0), span = wks.length > 1 ? `Weeks ${wks[0]}–${wks[wks.length - 1]}` : `Week ${wks[0]}`, some = f => CS_POS.some(p => D.rows[p].some(r => r.dnp && f(r)));
+      const what = ' DNP: he missed his last game. HURT: he was hurt in it, or its stats aren\'t in yet.', dnp = (wk == null ? wks[0] : wk) === D.w1 && some(r => r.by[D.w1] > 0) ? `${what} His projection stands until this week's injury reports come out (Stats → Projections has him at 0 until his tag clears).`
+        : some(r => (wk == null ? wks.some(w => r.by[w] > 0) : r.by[wk] > 0)) ? `${what} There's no word yet on the next one.` : '';
       const later = `each player's rest-of-season rate, his points a game × his chance of playing${D.ros ? `, from games through Week ${esc(D.ros.through)}` : ''}`;
       const why = D.w1 <= 4 ? 'Rest of season starts once four weeks of the season are in' : 'The rest-of-season numbers aren\'t available right now';
-      const note = (CS.mode === 'ros' && !ros ? `${why}, so this is Week ${wk}. ` : '') + (ros ? `<b>Rest of season</b>: projected points over ${span}, the fantasy weeks left, so a bye or an injury counts against a player. ${wks[0] === D.w1 ? `Week ${D.w1} is Proj, the same number as Stats → Projections${wks.length > 1 ? `; after that, ${later}` : ''}.` : `It uses ${later}; Week ${wks[0]}'s matchup numbers come Tuesday morning.`} Players with no game yet this season are only in Weekly.${wks[0] === D.w1 ? dnp : ''}`
+      const note = (CS.mode === 'ros' && !ros ? `${why}, so this is Week ${wk}. ` : '') + (ros ? `<b>Rest of season</b>: projected points over ${span}, the fantasy weeks left, so a bye or an injury counts against a player. ${wks[0] === D.w1 ? `Week ${D.w1} is Proj, the same number as Stats → Projections${wks.length > 1 ? `; after that, ${later}` : ''}.` : `It uses ${later}; Week ${wks[0]}'s matchup numbers come Tuesday morning.`} Players with no game yet this season are only in Weekly.${dnp}`
         : wk === D.w1 ? `<b>Week ${wk}</b>: Proj, the same number as Stats → Projections. Not listed: anyone ruled out, on a bye, or whose game has started.${dnp}`
-        : `<b>Week ${wk}</b>: ${later}. His matchup counts once that week's projections are built on Tuesday morning; K and D/ST already use theirs.`);
+        : `<b>Week ${wk}</b>: ${later}. His matchup counts once that week's projections are built on Tuesday morning; K and D/ST already use theirs.${dnp}`);
       const sub = `Projected points for ${ros ? span : `Week ${wk}`}, ${D.league ? `${esc(D.league)} scoring` : 'full PPR'}. ${D.synced ? `<span class="font-bold text-blue-700 dark:text-blue-300">✓</span> your team · <span class="font-bold text-emerald-700 dark:text-emerald-300">+</span> ${V.vs === 'free' ? 'available' : `${esc(T[V.vs].n)} (FA = available)`} · no mark: on another team` : 'Sync a league to see who\'s yours and who\'s available.'}`;
       const offs = [offK && 'a kicker', offD && 'a D/ST'].filter(Boolean).join(' or ');
       el.innerHTML = `${top(sub, ctl)}${cols}<p class="text-[11px] leading-relaxed ${MUTED}" data-csnote>${note}${offs && !one ? ` ${esc(activeLeague.name || 'Your league')} doesn't start ${offs}, so ${offK && offD ? 'they\'re' : 'it\'s'} left out of All; the buttons above still rank ${offK && offD ? 'them' : 'it'} in standard scoring.` : (CS.pos === 'K' && offK) || (CS.pos === 'DST' && offD) ? ` ${esc((CS.pos === 'K' ? D.ksc : D.dsc).label)}, and no roster marks.` : ''}</p>`;
@@ -11125,7 +11135,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
-      ['Dec 22', 'Scout & Waivers: a Cheat sheet, the second view on Waivers. Every position side by side, ranked by projected points in your league\'s scoring, with your players (✓) and the available ones (+) marked. Switch between Rest of season and Weekly, hide everyone else, or compare with one team. A player who missed last week\'s game keeps his projection, marked DNP, until this week\'s injury reports come out.'],
+      ['Dec 22', 'Scout & Waivers: a Cheat sheet, the second view on Waivers. Every position side by side, ranked by projected points in your league\'s scoring, with your players (✓) and the available ones (+) marked. Switch between Rest of season and Weekly, hide everyone else, or compare with one team. An Out tag left over from last week\'s game doesn\'t count until this week\'s injury reports are in: the player keeps his projection, marked DNP if he missed that game or HURT if he was hurt in it.'],
       ['Dec 22', 'Projections: Proj now comes from a model that weighs Sleeper and ours player by player, in place of one fixed share per position. Tested on 2022–2026, each season by a model fit on earlier ones, it put 57.3% of close start / sit pairs in the right order, against 57.0% for the old mix and 56.5% for Sleeper, and missed by a little less than the old mix in all 5 seasons. Games under a retractable roof no longer read as outdoors before kickoff: our QB number ran about half a point low there.'],
       ['Dec 22', 'Role Forecast: the ≈ PPG now also knows last season, draft pick, NFL year and whether his last game or two moved away from his season. Average miss over the next four games: RB 3.21, WR 2.92, TE 1.97, from 3.33 / 3.06 / 2.09, better in 6 of 6 held-out seasons. The 0–100 score stays a read of this season\'s role. Both count every game he was on the field; the old version was fit on files that skipped most games without a touch, so it ran high this season (RB +0.2 PPG, TE +0.5).'],
       ['Dec 22', 'Schedule Edge: a new default, Edge: about how many points a game a team\'s position group should score above or below its own average. To points allowed it adds last season, the betting market, home field and roofs. Over the next four weeks it ranked schedules better than raw points allowed in 12 of 12 held-out seasons (8 easiest minus 8 hardest for WRs: 3.5 real points a game, was 2.4). Raw FPA and PAE are one tap away, and This week with posted lines works as before.'],

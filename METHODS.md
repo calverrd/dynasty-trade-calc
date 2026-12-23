@@ -85,13 +85,13 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   game. Rest of season adds up the fantasy weeks left.
   - **The model** is the redraft site's, refit without its expert ranks: a ridge fit per stat and boosted trees for the share of games he plays, from season-to-date, last-4 and
     last-season rates, expected stats, team volume and shares; each stat capped, then combined with his season rate; then his injury tag.
-  - **Injury tags** are applied by the page, on the day. An Out, Doubtful or Questionable left over from the last game is left out until the new week's reports (Wednesday evening);
-    a player on IR counts as back once Sleeper projects him.
+  - **Injury tags** are applied by the page, on the day. An Out, Doubtful or Questionable left over from the last game is left out until the new week's reports (Wednesday evening,
+    or the evening before a game that comes sooner), and the player is marked DNP or, if he played in that game, HURT; a player on IR counts as back once Sleeper projects him.
   - **Tested** on 2019–2025, each season by models and weights from earlier ones (top 30 QB, 60 RB, 72 WR, 30 TE after Weeks 4–14; 8,064 rows; points per team game left through
     Week 17, a missed game 0), full-sample average miss: 3.86 PPR points with this week's tags, 3.98 on a Tuesday or Wednesday, 4.61 for the season average. QB 5.02, RB 3.78, WR 3.72, TE
     3.19. 2026 through Week 15, looked at once after the rules: 3.92 and 4.00 against 4.73.
   - **Weak spots:** nothing before Week 4 is in; no matchups in later weeks at the four positions (the redraft lab found almost no gain from them); the league's report stood in for
-    Sleeper's tags in the test; the redraft site's version with fresh expert ranks is closer (2026: 3.58 against 3.79 without, that site's own test).
+    Sleeper's tags in the test, and it comes out before games, so leaving out the tag of a player hurt in his last game (HURT) is untested; the redraft site's version with fresh expert ranks is closer (2026: 3.58 against 3.79 without, that site's own test).
 
 ## 3. Role Forecast ("Role Fcst" and "≈ PPG" on the Stats tab)
 

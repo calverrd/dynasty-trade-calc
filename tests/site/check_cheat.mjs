@@ -5,14 +5,17 @@
 //      order; the same in half PPR, a tight-end premium and 6-point passing touchdowns
 //   B. the marks, against the rosters: yours, available, another team's; Hide others and a compared team change no rank; ten available players on every list; a league that
 //      starts no K or D/ST leaves them out of All and marks nobody at those two; no league, no marks
-//   C. injury tags: Out from last week's game keeps his projection on Tuesday and Wednesday (DNP) and counts from Wednesday night; on IR with a Sleeper projection he's
-//      listed with the tag, without one he isn't; ruled out this week, the games he's expected to play fall in the weeks after; csAvail equals ros_model.py's tag_avail
-//      (fixtures/ros_avail.json, written and checked by tests/proj/test_ros.py)
+//   C. injury tags: Out from last week's game keeps his projection on Tuesday and Wednesday (DNP if he missed it, HURT if he played in it) and counts from Wednesday
+//      night, from the night before for a team that plays on Wednesday, and after a last game moved to midweek; once his team has played, a tag is about that game; on IR
+//      with a Sleeper projection he's listed with the tag, without one he isn't; ruled out this week, the games he's expected to play fall in the weeks after; csAvail
+//      equals ros_model.py's tag_avail (fixtures/ros_avail.json, written and checked by tests/proj/test_ros.py)
 //   D. the clock: a game under way leaves the week, Sunday afternoon opens on next week with this one still on the menu, byes, a season that's over, next season's Week 1
 //   E. missing files: the rest-of-season file, last year's file, the schedule, Sleeper's projections, the stats, the names: it says so, asks once, never sticks on Loading
 //   F. the controls: focus stays on what was pressed, the choices are kept, a click inside Scout isn't a sub-tab click, opening a card, the free-agent list untouched
 //   G. 1280, 800, 390 and 340 px: nothing scrolls sideways, 44 px targets on a phone, a phone's All shows the first ten and the five best available
-// Planted faults (Dec 22, each run once on a changed copy): last week's tags read as this week's; byes ignored; a hidden row renumbering the list; the old Scout click rule.
+// Planted faults (Dec 22, each run once on a changed copy): last week's tags read as this week's; byes ignored; a hidden row renumbering the list; the old Scout click rule; a
+// player whose game has started kept in; his later weeks doubled; a Wednesday game waiting for Thursday; a midweek finish holding tags back a week; Sunday night's tags read as
+// next week's; DNP on a player who played.
 // Usage: [OFFLINE=1 TW_CSS=<sheet>] node tests/site/check_cheat.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8817), V=1.
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment } from './moments.mjs';
@@ -30,7 +33,7 @@ const srv = http.createServer((q, r) => {
 }).listen(PORT);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 
-// o: { width, tags: { sleeper id: tag }, noproj: [ids Sleeper has at 0], dead: url => bool, files, league: (league body) => void, sync, ros }
+// o: { width, tags: { sleeper id: tag }, noproj: [ids Sleeper has at 0], dead: url => bool, files, league: (league body) => void, sync, ros, sched: games => games }
 async function open(M, o = {}) {
   const B = buildMoment(ROOT, M), ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: 900 }, timezoneId: 'America/Chicago' }), page = await ctx.newPage(), errs = [], n = {}, dead = o.dead || (() => false), sync = o.sync !== false;
   if (o.league) o.league(B.body[`/league/${B.L}`], B);
@@ -45,7 +48,7 @@ async function open(M, o = {}) {
     if (u.host.startsWith('localhost')) { const f = u.pathname.slice(1), g = files[f] || B.files[f]; return g && fs.existsSync(path.join(ROOT, f)) ? js(route, g(J(f))) : route.continue(); }
     if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
     if (/api\.sleeper\.com/.test(u.host)) return js(route, proj(url));
-    if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) return js(route, B.schedOf(+u.pathname.split('/').pop())); const b = B.body[u.pathname.replace('/v1', '')]; return js(route, b !== undefined ? b : []); }
+    if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) return js(route, (o.sched || (x => x))(B.schedOf(+u.pathname.split('/').pop()))); const b = B.body[u.pathname.replace('/v1', '')]; return js(route, b !== undefined ? b : []); }
     if (/fantasycalc/.test(u.host)) return route.fulfill({ status: 500, body: 'x' }); return route.fulfill({ body: '' }); });
   await page.goto(`http://localhost:${PORT}/index.html#calc`); if (OFF && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') });
   const ev = s => page.evaluate(x => window.__ev(x), s); for (let i = 0; i < 30; i++) { try { if (!sync || await ev('owners.length') >= 12) break; } catch (e) { /* */ } await sleep(300); if (i > 12 && o.dead) break; }
@@ -56,7 +59,7 @@ async function open(M, o = {}) {
   S.press = async (k, v) => { await page.evaluate(([k, v]) => { const e = document.querySelector(`#scoutCheat button[data-cs="${k}"]${v ? `[data-v="${v}"]` : ''}`); e.focus(); e.click(); }, [k, v || '']); await sleep(80); };
   S.pick = async (k, v) => { await page.evaluate(([k, v]) => { const e = document.querySelector(`#scoutCheat select[data-cs="${k}"]`); e.value = v; e.dispatchEvent(new Event('change', { bubbles: true })); }, [k, v]); await sleep(80); };
   S.rows = () => page.evaluate(() => Object.fromEntries([...document.querySelectorAll('#scoutCheat [data-cscol]')].map(c => [c.dataset.cscol, [...c.querySelectorAll('[data-csrow]')].map(r => { const s = r.children; return { sid: r.dataset.csrow, st: r.dataset.st, rank: +s[0].textContent, pts: +s[2].textContent, mark: s[3].textContent.trim(), txt: s[1].textContent, title: r.title }; })])));
-  S.data = () => ev(`(() => { const D = csData(); return { w1: D.w1, w0: D.w0, weeks: D.weeks, end: D.end, ros: !!D.ros, rows: Object.fromEntries(CS_POS.map(p => [p, D.rows[p].map(r => ({ sid: r.sid, nm: r.nm, tm: r.tm, by: r.by, st: r.st, tag: r.tag, dnp: r.dnp, bye: r.bye, inRos: r.inRos }))])), dc: Object.fromEntries(SF_POS.flatMap(p => D.rows[p].filter(r => !(PROJ.sl || {})[r.sid] && r.pid != null).map(r => [r.sid, injNow(P[r.pid]) || '']))) }; })()`);
+  S.data = () => ev(`(() => { const D = csData(); return { w1: D.w1, w0: D.w0, weeks: D.weeks, end: D.end, ros: !!D.ros, rows: Object.fromEntries(CS_POS.map(p => [p, D.rows[p].map(r => ({ sid: r.sid, nm: r.nm, tm: r.tm, by: r.by, st: r.st, tag: r.tag, dnp: r.dnp, hurt: r.hurt, bye: r.bye, inRos: r.inRos }))])), dc: Object.fromEntries(SF_POS.flatMap(p => D.rows[p].filter(r => !(PROJ.sl || {})[r.sid] && r.pid != null).map(r => [r.sid, injNow(P[r.pid]) || '']))) }; })()`);
   return S;
 }
 const near = (a, b, e = 0.006) => Math.abs(a - b) <= e, ALIAS = { LA: 'LAR', JAC: 'JAX', WSH: 'WAS' }, key = t => ALIAS[t] || t;
@@ -102,7 +105,7 @@ const TUE = { now: '2026-12-22T22:30Z', week: 16, type: 'regular' };
   const t5 = await S.ev(`owners.find(o => T[o].n === 'Team 5')`); await S.pick('vs', t5); const V = await S.rows(); ok('B. compared with a team, Hide others on: yours and theirs, theirs marked', ALL6.every(p => V[p].every(x => (own[x.sid] === 1 && x.st === 'mine') || (own[x.sid] === 5 && x.st === 'vs' && x.mark === '+')) && V[p].every(x => x.rank === rank0[x.sid])) && V.WR.some(x => x.st === 'vs'), V.WR.slice(0, 3));
   await S.press('hide'); const V2 = await S.rows(); ok('B. and off: free agents read FA', V2.QB.some(x => x.st === 'free' && x.mark === 'FA') && V2.QB.some(x => x.st === 'other')); await S.pick('vs', 'free');
   // C. the tags, Tuesday
-  const f = (p, s) => D.rows[p].find(r => r.sid === s); ok('C. Tuesday: last week\'s Out and Doubtful keep their projection and read DNP', [['QB', q1], ['RB', r1], ['WR', w2]].every(([p, s]) => f(p, s).by[16] > 6 && f(p, s).dnp && !f(p, s).tag) && /DNP/.test(R.QB.find(x => x.sid === q1).txt));
+  const f = (p, s) => D.rows[p].find(r => r.sid === s); ok('C. Tuesday: last week\'s Out and Doubtful keep their projection and are marked', [['QB', q1], ['RB', r1], ['WR', w2]].every(([p, s]) => f(p, s).by[16] > 6 && f(p, s).dnp && !f(p, s).tag) && /DNP|HURT/.test(R.QB.find(x => x.sid === q1).txt));
   ok('C. their later weeks as if untagged; a Questionable left over changes nothing', [['QB', q1], ['WR', w1], ['WR', w2]].every(([p, s]) => near(f(p, s).by[17], Math.max(0, rate(ROS.players[s], S.B.body[`/league/${S.B.L}`].scoring_settings)) * chance(ROS.players[s], '', 2))));
   ok('C. on IR or PUP with a Sleeper projection: listed, with the tag', f('RB', r2).by[16] > 6 && f('RB', r2).tag === 'IR' && f('TE', t1).tag === 'PUP' && f('TE', t1).by[16] > 6 && / IR|IR /.test(R.RB.find(x => x.sid === r2).txt.replace(/([a-z.])IR/, '$1 IR ')));
   ok('C. on IR without one: 0 this week', f('WR', ir0).by[16] === 0 && f('WR', ir0).tag === 'IR');
@@ -126,6 +129,34 @@ const TUE = { now: '2026-12-22T22:30Z', week: 16, type: 'regular' };
   const E = await open({ now: '2026-12-24T01:00Z', week: 16, type: 'regular' }, { tags, noproj }); await E.go(); D = await E.data(); ok('C. the change comes Wednesday evening (7 p.m. Central)', D.rows.QB.find(r => r.sid === q1).by[16] === 0); await E.ctx.close();
   const N = await open({ now: '2026-12-23T23:30Z', week: 16, type: 'regular' }, { tags, noproj }); await N.go(); D = await N.data(); ok('C. and not before (5:30 p.m.)', D.rows.QB.find(r => r.sid === q1).dnp === 'Out'); await N.ctx.close();
   const fx = J('tests/site/fixtures/ros_avail.json'), S9 = await open(TUE); const av = await S9.ev(`(${JSON.stringify(fx.rows)}).map(r => csAvail({ avail: r[1] }, (${JSON.stringify(fx.inj)})[r[0]], r[2], r[3]))`); ok(`C. the chance of playing equals ros_model.py's on ${fx.rows.length} made-up players`, av.length > 50 && av.every((x, i) => near(x, fx.rows[i][4], 1e-6)), av.map((x, i) => [x, fx.rows[i]]).filter(([x, r]) => !near(x, r[4], 1e-6)).slice(0, 3)); await S9.ctx.close();
+}
+// ---------------------------------------------------------------- C. which game a tag is about
+{
+  const ST = Object.values(J('data/stats/2026.json').players), rowsOf = Object.fromEntries(ST.filter(p => p.sl).map(p => [String(p.sl), p.rows.map(r => r[0])])), lastWk = (S, tm, w) => Math.max(...S.B.sched.filter(g => g.week < w && [key(g.home), key(g.away)].includes(tm)).map(g => g.week));
+  const all = D => POS.flatMap(p => D.rows[p]), row = (D, s) => all(D).find(r => r.sid === s), lab = (R, s) => { const x = Object.values(R).flat().find(r => r.sid === s); return x ? (x.txt.match(/DNP|HURT/) || [''])[0] : null; }, plain = (S, r, left) => Math.max(0, rate(ROS.players[r.sid], S.B.body[`/league/${S.B.L}`].scoring_settings)) * chance(ROS.players[r.sid], '', left);
+  // Tuesday, one who missed Week 15 and one who played in it, at each position that has both
+  const S0 = await open(TUE); await S0.go(); let D = await S0.data(); const top = new Set(Object.values(await S0.rows()).flat().filter(x => x.rank <= 30).map(x => x.sid)), good = all(D).filter(r => top.has(r.sid) && rowsOf[r.sid]), missed = r => !rowsOf[r.sid].includes(lastWk(S0, r.tm, 16)), a = good.filter(missed).slice(0, 4), b = good.filter(r => !missed(r)).slice(0, 4); await S0.ctx.close();
+  const tags = Object.fromEntries([...a, ...b].map((r, i) => [r.sid, i % 2 ? 'Doubtful' : 'Out'])); let S = await open(TUE, { tags }); await S.go(); let R = await S.rows();
+  ok(`C. an old tag reads DNP on the ${a.length} who missed last week's game, HURT on the ${b.length} who played in it`, a.length > 1 && b.length > 1 && a.every(r => lab(R, r.sid) === 'DNP') && b.every(r => lab(R, r.sid) === 'HURT') && /DNP: he missed his last game\. HURT: he was hurt in it/.test(await S.text()), [...a, ...b].map(r => [r.nm, lab(R, r.sid)])); await S.ctx.close();
+  // no stats file: it can't tell, so it doesn't say he missed it
+  S = await open(TUE, { tags, dead: u => /data\/stats\/2026/.test(u) }); await S.go(); await sleep(800); R = await S.rows(); ok('C. no stats file: HURT, never DNP', [...a, ...b].every(r => lab(R, r.sid) === 'HURT'), [...a, ...b].map(r => [r.nm, lab(R, r.sid)])); await S.ctx.close();
+
+  // Sunday night: a tag on a player whose team has played is about that game; on one who plays Monday it still counts
+  const SUN = { now: '2026-12-28T03:30Z', week: 16, type: 'regular' }, S1 = await open(SUN); await S1.go(); D = await S1.data(); const mon = new Set(S1.B.sched.filter(g => g.week === 16 && g.date === '2026-12-28').flatMap(g => [key(g.home), key(g.away)])), some = all(D).filter(r => r.by[17] > 4 && ROS.players[r.sid]), done = some.filter(r => !mon.has(r.tm)).slice(0, 6), yet = some.filter(r => mon.has(r.tm) && r.by[16] > 4).slice(0, 2); await S1.ctx.close();
+  S = await open(SUN, { tags: Object.fromEntries([...done, ...yet].map(r => [r.sid, 'Out'])) }); await S.go(); D = await S.data(); R = await S.rows(); const c17 = r => { const p = ROS.players[r.sid]; return Math.max(0, rate(p, S.B.body[`/league/${S.B.L}`].scoring_settings)) * Math.min(1, chance(p, 'Out', 2) * 2); };
+  ok(`C. Sunday night, Out for a game that's over (${done.length}): Week 17 as if untagged, marked HURT, and the note says what that is`, done.length > 3 && done.every(r => near(row(D, r.sid).by[17], plain(S, r, 1)) && !row(D, r.sid).tag && lab(R, r.sid) === 'HURT') && /There's no word yet on the next one/.test(await S.text()), done.map(r => [r.nm, row(D, r.sid), plain(S, r, 1)]).slice(0, 2));
+  ok(`C. and Out for Monday's game (${yet.length}): 0 tonight's week, Week 17 with the tag in it, marked O`, yet.length > 0 && yet.every(r => row(D, r.sid).by[16] === 0 && near(row(D, r.sid).by[17], c17(r)) && row(D, r.sid).tag === 'Out'), yet.map(r => [row(D, r.sid), c17(r)])); await S.ctx.close();
+
+  // Thanksgiving Eve (Week 12, Wednesday Nov 25): its two teams' tags count from Tuesday evening, everyone else's from Wednesday evening
+  const W12 = now => ({ now, week: 12, type: 'regular' }), S2 = await open(W12('2026-11-24T18:00Z')); await S2.go(); D = await S2.data(); const eve = new Set(S2.B.sched.filter(g => g.week === 12 && g.date === '2026-11-25').flatMap(g => [key(g.home), key(g.away)])), can = all(D).filter(r => r.by[12] > 4 && ROS.players[r.sid]), e = can.filter(r => eve.has(r.tm)).slice(0, 3), o = can.filter(r => !eve.has(r.tm)).slice(0, 3), T12 = Object.fromEntries([...e, ...o].map(r => [r.sid, 'Out'])); await S2.ctx.close();
+  const at = async now => { const S = await open(W12(now), { tags: T12 }); await S.go(); const D = await S.data(); await S.ctx.close(); return L => L.map(r => (row(D, r.sid).by[12] === 0 && row(D, r.sid).tag === 'Out' ? 'counts' : row(D, r.sid).by[12] > 4 && row(D, r.sid).dnp ? 'old' : '?')); };
+  const noon = await at('2026-11-24T18:00Z'), tue = await at('2026-11-25T00:30Z'), wed = await at('2026-11-26T00:30Z');
+  ok(`C. Thanksgiving Eve (${[...eve].join(' and ')}): tags old on Tuesday at noon, counting there from Tuesday evening, elsewhere from Wednesday evening`, eve.size === 2 && e.length > 0 && o.length > 0 && [...noon(e), ...noon(o)].every(x => x === 'old') && tue(e).every(x => x === 'counts') && tue(o).every(x => x === 'old') && wed(o).every(x => x === 'counts'), [noon(e), noon(o), tue(e), tue(o), wed(o)]);
+
+  // Week 15's last game moved to Wednesday (as in 2020): this week's tags still count by Friday
+  const moved = L => { const m = L.filter(g => +g.week === 15).sort((x, y) => (x.date < y.date ? 1 : -1))[0]; return L.map(g => (g === m ? { ...g, date: '2026-12-23' } : g)); }, FRI = { now: '2026-12-25T15:00Z', week: 16, type: 'regular' };
+  S = await open(FRI); await S.go(); D = await S.data(); const f = all(D).filter(r => r.by[16] > 4).slice(0, 5); await S.ctx.close();
+  S = await open(FRI, { tags: Object.fromEntries(f.map(r => [r.sid, 'Out'])), sched: moved }); await S.go(); D = await S.data(); ok('C. last week\'s last game moved to Wednesday: this week\'s tags count by Friday', f.length === 5 && f.every(r => row(D, r.sid).by[16] === 0 && row(D, r.sid).tag === 'Out'), f.map(r => row(D, r.sid))); await S.ctx.close();
 }
 // ---------------------------------------------------------------- A. other scoring
 for (const [lab, change] of [['half PPR', { rec: 0.5 }], ['tight-end premium', { bonus_rec_te: 0.5 }], ['6-point passing touchdowns', { pass_td: 6, pass_int: -4 }]]) {
