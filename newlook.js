@@ -8,20 +8,32 @@
   var FONT = 'https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap';
   /* (Dec 23) Storage switched off (cookies blocked, some in-app browsers) or full: the hub stopped before any league
      loaded, or a choice it reads back from storage did nothing. The choices are then kept in memory, for this visit and
-     for the pages shown inside this one. */
+     for the pages shown inside this one. When it's only full, each one is still written if it fits, and what's removed
+     leaves the browser too, or it would stay full for good. */
+  var came = '';
+  try { if (/^dtc:/.test(window.name)) { came = window.name.slice(4); window.name = ''; } } catch (e) { /* no name */ }
   try { localStorage.setItem('dtc_try', '1'); localStorage.removeItem('dtc_try'); } catch (e) {
-    var kept = null;
+    var kept = null, real = null;
+    try { real = window.localStorage; } catch (x) { /* off */ }
     try { kept = window.parent !== window && window.parent.dtcKept; } catch (x) { /* inside another site */ }
     if (!kept) {
       kept = {};
-      try { Object.keys(localStorage).forEach(function (k) { kept[k] = localStorage.getItem(k); }); } catch (x) { /* off */ }
+      try { Object.keys(real).forEach(function (k) { kept[k] = real.getItem(k); }); } catch (x) { /* off */ }
+      try { Object.assign(kept, JSON.parse(came || '{}')); } catch (x) { /* not ours */ }
     }
     window.dtcKept = kept;
+    /* before the hub loads itself again (index.html, syncAll): what isn't in the browser goes along in the tab's name, the
+       one thing a reload keeps without storage. A league added this visit was gone after an hour away */
+    window.dtcCarry = function () {
+      var o = {};
+      Object.keys(kept).forEach(function (k) { var r = null; try { r = real.getItem(k); } catch (x) { /* off */ } if (kept[k] !== r) o[k] = kept[k]; });
+      try { window.name = 'dtc:' + JSON.stringify(o); } catch (x) { /* it opens as a first visit */ }
+    };
     try {
       Object.defineProperty(window, 'localStorage', { configurable: true, value: {
         getItem: function (k) { return Object.prototype.hasOwnProperty.call(kept, k) ? kept[k] : null; },
-        setItem: function (k, v) { kept[k] = String(v); },
-        removeItem: function (k) { delete kept[k]; }
+        setItem: function (k, v) { kept[k] = String(v); try { real.setItem(k, kept[k]); } catch (x) { /* off, or no room */ } },
+        removeItem: function (k) { delete kept[k]; try { real.removeItem(k); } catch (x) { /* off */ } }
       } });
     } catch (x) { /* the pages' own guards */ }
   }

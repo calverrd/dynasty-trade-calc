@@ -2099,7 +2099,7 @@
     function NLON() { return document.documentElement.classList.contains('nl'); }   // New look on (newlook.js sets html.nl)
     // (Dec 8) New look Scout: counts for its "for my team this week" strip, filled by the Scout renderers
     let SC_NL = { inj: null, injOpen: true, rpt: false, buy: 0, wait: 0, cold: 0, hot: 0, age: 0, mov: 'up' };
-    const SC_WEXP = new Set();   // waiver rows showing all their chips
+    const SC_WEXP = new Set(), wexpKey = p => sidOf(p) || p.name;   // waiver rows showing all their chips: by player (by his place in the list, another league's player showed his)
     function posTag(pos, label) {
       const p = String(pos || 'WR').toUpperCase();
       return `<span class="pos-${p} px-1.5 py-0.5 rounded text-[10px] font-extrabold tracking-wide shrink-0">${esc(label || p)}</span>`;
@@ -2489,9 +2489,9 @@
       return Boolean(lg.isSf) || startingQbCount(lg) >= 20;
     }
 
-    // the browser's saved list, without broken rows; null when there's none. LG_KNOWN: the leagues in it when this tab last read or wrote it
+    // the browser's saved list, without broken rows; null when there's none. LG_KNOWN: that list, league by league, as this tab last read or wrote it
     const lgStored = () => { try { const a = JSON.parse(localStorage.getItem(LEAGUES_KEY) || 'null'); return Array.isArray(a) ? a.filter(l => l && l.id) : null; } catch (e) { return null; } };
-    let LG_KNOWN = new Set();
+    let LG_KNOWN = new Map(); const lgNote = a => { LG_KNOWN = new Map(a.map(l => [l.id, { ...l }])); };
     function loadSavedLeagues() {
       // (Dec 10, owner's call on audit R12-02) The built-in leagues are the owner's. A browser that has never saved a
       // league (a visitor) gets ONE of them to look at, with no team marked as theirs, and adds its own with + League;
@@ -2530,19 +2530,22 @@
       } catch (e) {}
       let activeId = null; try { activeId = localStorage.getItem(ACTIVE_LG_KEY); } catch (e) { /* storage off: the page used to stop here, with no league and no values */ }
       activeLeague = { ...(savedLeagues.find(l => l.id === activeId) || savedLeagues[0]) };
-      LG_KNOWN = new Set((lgStored() || []).map(l => l.id));
+      lgNote(lgStored() || []);
     }
 
     function saveLeaguesToStorage() {
       try {
-        // (Dec 23) a league added or removed in another tab since then stays that way: every sync here used to write this tab's older list over it
-        const there = lgStored();
+        // (Dec 23) what another tab did since then stays: a league added or removed, a username, QB setting or draft order changed. Every sync here used to write this tab's
+        // older list over it. Setting by setting: one changed there and not here is taken over (the open league's come in with its next sync), one changed here is kept
+        const there = lgStored(), j = JSON.stringify;
         if (there) {
           savedLeagues = savedLeagues.filter(l => l.id === activeLeague.id || !LG_KNOWN.has(l.id) || there.some(x => x.id === l.id));
-          there.forEach(l => { if (!LG_KNOWN.has(l.id) && !savedLeagues.some(x => x.id === l.id)) savedLeagues.push(l); });
+          there.forEach(x => { const was = LG_KNOWN.get(x.id), l = savedLeagues.find(y => y.id === x.id);
+            if (!was && !l) savedLeagues.push(x);
+            if (was && l) Object.keys(x).forEach(k => { if (j(x[k]) !== j(was[k]) && j(l[k]) === j(was[k])) l[k] = x[k]; }); });
         }
-        LG_KNOWN = new Set(savedLeagues.map(l => l.id));
         localStorage.setItem(LEAGUES_KEY, JSON.stringify(savedLeagues));
+        lgNote(savedLeagues);   // after the write: one that didn't fit isn't in the browser, and the next sync would read the older list there as another tab's change
         localStorage.setItem(ACTIVE_LG_KEY, activeLeague.id);
       } catch (e) {}
     }
@@ -3342,11 +3345,12 @@
     function clearTeams() { T = {}; OWN = {}; SID_OWNER = {}; RID_TO_KEY = {}; SLOT_BY_RID = {}; owners = []; TEAMS_LID = null; TRADE_HISTORY = null; BRACKET_NOTE = ''; }
     // A trade, the Finder's player and an open card know a player by his place in P. A new P has him somewhere else: a trade built while the page was loading, or before a
     // QB setting change, turned into other players. They move with him; one the new list doesn't have leaves the trade, and its name is returned
-    function movePids(from, to) {
+    function movePids(from, to, tradeOnly) {
       const sid = new Map(), key = new Map(), k = p => (p.pick ? `pick|${p.name}` : `${normName(p.name)}|${p.pos}`), lost = [];
       to.forEach((p, i) => { if (p.sleeperId && !p.pick) sid.set(p.sleeperId, i); if (!key.has(k(p))) key.set(k(p), i); });
       const at = id => { const p = from[id]; return !p ? null : !p.pick && p.sleeperId && sid.has(p.sleeperId) ? sid.get(p.sleeperId) : key.has(k(p)) ? key.get(k(p)) : null; };
       ['A', 'B'].forEach(x => { st[x] = st[x].map(a => { const id = at(a.id); if (id === null && from[a.id]) lost.push(from[a.id].name); return { ...a, id }; }).filter(a => a.id !== null); });
+      if (tradeOnly) return lost;
       if (st.acquire != null) st.acquire = at(st.acquire);
       ['ideaPlayerSel', 'ideaFocusSel'].forEach(x => { const o = document.getElementById(x)?.selectedOptions[0], m = o && /^((?:send|recv):)?(\d+)$/.exec(o.value); if (m) { const id = at(Number(m[2])); o.value = id === null ? '' : `${m[1] || ''}${id}`; } });
       if (st.pm && st.pm.id != null) { const id = at(st.pm.id); if (id !== null) st.pm.id = id; else if (pmIsOpen()) closePm(); }
@@ -3368,9 +3372,10 @@
       // with no connection an old page is better than none (newlook.js asks three times: a phone's Wi-Fi can be a second behind its screen)
       const there = await Promise.race([fetch('./depth.json', { method: 'HEAD', cache: 'no-store' }).then(r => r.ok, () => false), new Promise(z => setTimeout(() => z(false), 6000))]);
       const one = a => { const p = P[a.id] || {}; return { ...a, p: { sleeperId: p.sleeperId, name: p.name, pos: p.pos, pick: p.pick } }; };
-      let safe = there; if (there) try { sessionStorage.setItem('dtc_again', JSON.stringify({ lg: activeLeague.id, A: st.A.map(one), B: st.B.map(one), tA: st.tA, tB: st.tB, say: !isAuto })); } catch (e) { safe = !st.A.length && !st.B.length; }
+      const trade = JSON.stringify({ lg: activeLeague.id, A: st.A.map(one), B: st.B.map(one), tA: st.tA, tB: st.tB, say: !isAuto });
+      let safe = there; if (there) try { if (window.dtcKept) window.dtcKept.dtc_again = trade; else sessionStorage.setItem('dtc_again', trade); } catch (e) { safe = !st.A.length && !st.B.length; }
       if (!safe) return syncLiveSleeperAndFC(isAuto);
-      saveLeaguesToStorage(); location.reload(); setTimeout(() => syncLiveSleeperAndFC(isAuto), 8000);   // still here: this browser doesn't let a page load itself again
+      saveLeaguesToStorage(); if (window.dtcCarry) window.dtcCarry(); location.reload(); setTimeout(() => syncLiveSleeperAndFC(isAuto), 8000);   // still here: this browser doesn't let a page load itself again
     }
     async function syncLiveSleeperAndFC(isAuto = false) {
       const run = ++SYNC_RUN, lid = activeLeague.id; let why = 'sleeper';
@@ -3388,10 +3393,11 @@
         if (!lid) throw Object.assign(new Error('no league saved'), { why: 'gone' });
         const meta = await fetchSleeperLeagueMeta(lid);
         if (run !== SYNC_RUN) return;
-        activeLeague = { ...activeLeague, ...meta };
-        const idx = savedLeagues.findIndex(l => l.id === activeLeague.id);
-        if (idx >= 0) savedLeagues[idx] = { ...activeLeague };
+        const saved = () => savedLeagues.find(l => l.id === lid);
+        activeLeague = { ...activeLeague, ...saved(), ...meta };
+        if (saved()) Object.assign(saved(), activeLeague);
         saveLeaguesToStorage();
+        activeLeague = { ...activeLeague, ...saved() };   // with what another tab changed
         applyActiveLeagueConfig();
 
         // 2. Fetch FantasyCalc + Sleeper users/rosters/traded_picks in parallel
@@ -3750,8 +3756,8 @@
         });
 
         const kept = KEPT && KEPT.lg === lid && !st.A.length && !st.B.length ? KEPT : null; KEPT = null;   // the trade this page had before it was loaded again
-        if (kept) { st.A = kept.A.map(({ p, ...a }, i) => ({ ...a, id: i })); st.B = kept.B.map(({ p, ...a }, i) => ({ ...a, id: kept.A.length + i })); st.tA = kept.tA; st.tB = kept.tB; }
-        const lost = movePids(kept ? [...kept.A, ...kept.B].map(a => a.p) : P, newP);
+        const lost = movePids(P, newP);
+        if (kept) { st.A = kept.A.map(({ p, ...a }, i) => ({ ...a, id: i })); st.B = kept.B.map(({ p, ...a }, i) => ({ ...a, id: kept.A.length + i })); st.tA = kept.tA; st.tB = kept.tB; lost.push(...movePids([...kept.A, ...kept.B].map(a => a.p), newP, true)); }
         P = newP;
         slTeamApply();
         T = newT;
@@ -8757,7 +8763,7 @@
     document.addEventListener('click', e => {
       if (!NLON()) return;
       const w = e.target.closest('[data-wexp]');
-      if (w) { const id = Number(w.dataset.wexp); SC_WEXP.has(id) ? SC_WEXP.delete(id) : SC_WEXP.add(id); renderScout(); return; }
+      if (w) { const id = w.dataset.wexp; SC_WEXP.has(id) ? SC_WEXP.delete(id) : SC_WEXP.add(id); renderScout(); return; }
       const mv = e.target.closest('[data-scmov]');
       if (mv) { SC_NL.mov = mv.dataset.scmov; scMovBar(); return; }
       const j = e.target.closest('[data-scjump]');
@@ -9172,7 +9178,7 @@
                     <button type="button" data-player="${p.id}" class="font-semibold hover:underline cursor-pointer text-left">${esc(p.name)}</button>${injMark(p)}${trendBadge(p)}
                     <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${esc(p.team || 'FA')}${p.age ? ` · Age ${Number(p.age).toFixed(1)}` : ''}${schedEdgeChip(p)}${TRENDING.get(sidOf(p)) ? `<span class="md:hidden"> · 🔥 ${fmt(TRENDING.get(sidOf(p)))} adds</span>` : ''}</div>
                     ${usageLine(p)}
-                    ${tg.length ? `<div class="flex flex-wrap gap-y-1 -ml-1 mt-0.5">${NLON() && tg.length > 2 && !SC_WEXP.has(p.id) ? `${tg.slice(0, 2).map(chip).join('')}<button type="button" data-wexp="${p.id}" class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer">+${tg.length - 2} more</button>` : tg.map(chip).join('')}</div>` : ''}
+                    ${tg.length ? `<div class="flex flex-wrap gap-y-1 -ml-1 mt-0.5">${NLON() && tg.length > 2 && !SC_WEXP.has(wexpKey(p)) ? `${tg.slice(0, 2).map(chip).join('')}<button type="button" data-wexp="${esc(wexpKey(p))}" class="ml-1 px-1.5 py-0.5 rounded text-[10px] font-bold text-blue-700 dark:text-blue-300 cursor-pointer">+${tg.length - 2} more</button>` : tg.map(chip).join('')}</div>` : ''}
                   </div>
                 </div>
               </td>
@@ -11462,7 +11468,7 @@
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
       ['Dec 23', 'Matchups: the lineup check now says "If he plays" about a player who is Questionable, or was Out last week, and which day the other one plays when that comes first. It used to call it a "clear call" on the points alone. It also names the starters it\'s counting on who might not play, and says when your kicker or D/ST slot is empty, or when nobody on your bench can fill a slot.'],
-      ['Dec 23', 'A page left open, on a phone for days, stayed in the week it was opened in: last week\'s projections, stats, injuries and matchup under a green "Live", and Sync didn\'t change that. Now Sync, or coming back after an hour away, loads the page again with your tab and trade still there, and a page left on the screen overnight says which day it\'s from. The site also works with cookies blocked, where it used to stay empty; a league added in another tab isn\'t lost; and adding a league you already have keeps your name and its settings.'],
+      ['Dec 23', 'A page left open, on a phone for days, stayed in the week it was opened in: last week\'s projections, stats, injuries and matchup under a green "Live", and Sync didn\'t change that. Now Sync, or coming back after an hour away, loads the page again with your tab and trade still there, and a page left on the screen overnight says which day it\'s from. The site also works with cookies blocked, where it used to stay empty; a league added, or a setting changed, in another tab isn\'t lost; and adding a league you already have keeps your name and its settings.'],
       ['Dec 23', 'Bugs that only showed on the way from one thing to another: after a league switch, before everything had loaded, or on a weak signal. An answer that gets lost is now asked for again, and a list that couldn\'t load says so; it used to say there were no trades, nobody to sell, or 14 weeks left. The Trade Finder\'s calls match their trade cards, and its every-team list follows the Fair and adjustment sliders. The Trade Chart\'s owner menu shows the open league\'s team tags. Title odds count a kicker who hasn\'t played yet. Losing Sleeper for a minute no longer resets a league\'s Auto adjustment.'],
       ['Dec 23', 'Loading a league: the League tab now says it\'s loading, or why it didn\'t load, with a Try again button. It used to say no league was synced. Switching leagues before the first one had finished could save one league\'s username, draft order and QB setting over the other\'s; that can\'t happen now. If you\'ve ever switched quickly, check each league\'s settings under + League. And a trade keeps its players when the values reload: one built while the page was loading, or before a QB setting change, could turn into other players.'],
       ['Dec 22', 'Projections: a player Sleeper still lists as Out from last week no longer shows 0 early in the week. While Sleeper has him back for this game and still projects him, he keeps his projection and reads "was Out". If the tag is still there once his team\'s final injury report is due (two days before the game, one before a Thursday or Friday game), he goes to 0. A player due off IR keeps his projection until he\'s activated or Sleeper drops him. The lineup check, win chances and title odds follow, and his player card says so. This rule hasn\'t been tested on past weeks: the return dates weren\'t saved, and are from now on.'],
@@ -15132,7 +15138,7 @@
       switchTab(HASH_TABS.includes(initialHash) ? initialHash : 'calc');
       TAB_HIST = true;
       PAGE_DAY = nflToday();
-      try { KEPT = JSON.parse(sessionStorage.getItem('dtc_again') || 'null'); sessionStorage.removeItem('dtc_again'); } catch (e) { KEPT = null; }
+      try { const m = window.dtcKept; KEPT = JSON.parse((m ? m.dtc_again : sessionStorage.getItem('dtc_again')) || 'null'); if (m) delete m.dtc_again; else sessionStorage.removeItem('dtc_again'); } catch (e) { KEPT = null; }
       if (document.hidden) AWAY_AT = Date.now();   // opened in a tab behind this one
       const seen = () => { if (document.hidden) { AWAY_AT = Date.now(); return; } if (AWAY_AT && Date.now() - AWAY_AT >= PAGE_OLD) syncAll(true); else pageDay(); AWAY_AT = 0; };
       document.addEventListener('visibilitychange', seen);
