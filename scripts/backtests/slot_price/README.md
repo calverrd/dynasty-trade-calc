@@ -24,6 +24,6 @@ The other slots don't: 1.02 is at 1.02 in trades, 0.94 and 0.96 by the rookie ta
 
 **Where I'd look hardest for my own error**
 - **9 deals.** A tight range on 9 deals mostly says they agreed with each other.
-- **Two classes,** each with one first pick. Both players stood out.
+- **Two classes,** each with one first pick. A class without a clear one would show less.
 - The page's price is lowest for the 1.01 when the step from Early to Mid is small, as it is for far-off years. For 2028 on, nobody knows the slot, so it doesn't matter there.
 - FantasyCalc prices thirds as well, so its half of the Blend has the same line in it. Not tested.
