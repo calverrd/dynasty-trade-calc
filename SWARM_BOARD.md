@@ -1035,3 +1035,29 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Tests: all 41 site checks and 26 other test files pass on 1c03b01 (check_moments 5,024 of 5,024). check_scout_audit 50 (was 36), tests/proj/test_two_way.py 5 (new). Not run here: the six that need raw downloads, a props log or the
   owner's name list.
 - Gemini, Dec 23, on eb1289d: all three confirmed, no blockers. Main merged in after its pass changed no file a page reads (January plans only). Pushed Dec 23 (the owner typed it).
+
+### Log — Small risers read WATCH everywhere (Dec 23, branch `fix/small-risers` off main 98cad5e)
+- Owner, asked whether small risers should read WATCH or BUY in both places (WATCH recommended): "go with that".
+- index.html: `RISER_BUY` (new), `riserCall`, the Buy card's line, the card's WATCH sentence, two How it works badges, one What changed line. report.html: `upTag` (new), both mover cards. NOTES, NUMBERS (N44: no new number, its 8 is read in two more places).
+- No model, projection, odds or ranking changed. The last four editions: 15 of 29 BUY tags on Scout become WATCH; no other tag on Scout moves.
+- NOTES also files J44 (the audits' model ideas) and the small things they left.
+- Tests: check_scout_audit 58 (was 50), check_report (one new check). Gemini, Dec 23, on 5cae7bd: confirmed, no blockers. All 41 site checks pass. Pushed Dec 23 (the owner typed it).
+
+### Log — Scoring code for J33, J34 part A and J39 with J30 (Dec 23, branch `jan-code-dec23` off main 98cad5e)
+- Owner, on starting the code now and running nothing until Week 18 is over: "yes".
+- New: scripts/backtests/season_final.py (the guard), j33_rookie_order, j34_line_days, j39_neutral (PLAN.md and code in each), tests/proj/test_jan_labs.py. The plans' text moved out of jan_more/PLANS.md. JANUARY_RUNBOOK.md steps 17 to 19; NOTES J33 to J39.
+- No page, builder, model or data file changed. Nothing real was scored. Run on real files, without a score of anything new: J33's and J34's step 0 (both equal today's), J39's row check, and the lines' history.
+- Tests: 25, all passing; 21 deliberate breaks of the code, all caught (two weren't at first, and got better tests).
+- Gemini, the same evening, on 68f55fe: nothing wrong in any of the six points. Not read: the tests, the docs, the plans and the two live builders.
+- Checked against the code, all of it holds. Its note that the Raiders' 2020 "last season" falls back to the league average is right and touches 2020 only, which is reported apart. Its point on ties showed the J33 plan's words were
+  loose: a player taken in exactly half the drafts has no slot either. Words fixed, code the same.
+- Claude's mistake: the bundle asked Gemini for a J7 bar on four Tuesday weeks (it said 3 of 4). JANUARY_PROCESS §7 had stopped week counts on Dec 20. J7's Tuesday reading is its 2022-2025 backtest on Tuesday's lines; live weeks only veto. NOTES, the runbook and
+  the J34 plan now say so.
+- Owner, on writing J7's plan and script next: "yes". New: scripts/backtests/j7_lines_step (PLAN.md, lab.py), tests/proj/test_j7_lab.py (14 tests; 28 deliberate breaks, all caught, two after better tests). Runbook step 20.
+- What changed from the old J7: the yardstick is the learned mix the page has shown since Dec 22, not the blend; it must pass on closing and on Tuesday's lines; 2026 and the live record can only veto.
+- Run on real files: step 0 only (the step equals scorecard.py's on every saved snapshot; the shown number rebuilt equals Dec 22's printout). Nothing scored.
+- Gemini, the same evening, on 372bbfe: nothing wrong in any of the seven points; the Tuesday reading is harder than a real Tuesday, the learned mix is the right yardstick, three vetoes are the right number. Not read: J7's tests, scorecard.py, lines_asof.py
+  (read in the bundle before), confirm.py, slib.py, nocons.py.
+- Checked on the real files, no scores: nobody is on the field twice. At most 55 player-weeks since 2022 (72 of about 216,000 projected points, 0.03%) could be counted twice, men whose Sleeper ID has no match: too few to matter. One reason it
+  gave is off, its conclusion right: the mix's weight on the expert ranks is 0.35, not 0; with the ranks off there is nothing to weigh, so mixed = today's blend.
+- Needs: the owner's `push`.

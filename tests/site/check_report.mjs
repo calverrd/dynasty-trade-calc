@@ -67,6 +67,17 @@ function injectPass2Fixtures(ed) {
       exp: 9.6, g_now: 3, fp_now: 9.2, xfp_now: 8.8, inj: 'Doubtful', lim: false,
       ktc_sf: 2200, why: ['Snaps up'], log: [[14, 'DET', 78, 0, 7, 10.0, 9.1, 50]],
     },
+    // (Dec 23) two the column wrote no note for: one still small, one not
+    {
+      n: 'Fixture Small Riser', pos: 'WR', tm: 'NO', was: 20, now: 44, d: 24,
+      exp: 5.1, g_now: 3, fp_now: 6.0, xfp_now: 5.5, inj: '', lim: false,
+      ktc_sf: 700, why: ['Targets up'], log: [[14, 'TB', 60, 0, 5, 6.1, 5.4, 44]],
+    },
+    {
+      n: 'Fixture Unnoted Riser', pos: 'WR', tm: 'NYJ', was: 40, now: 60, d: 20,
+      exp: 8, g_now: 3, fp_now: 9.0, xfp_now: 8.5, inj: '', lim: false,
+      ktc_sf: 1500, why: ['Targets up'], log: [[14, 'BUF', 70, 0, 6, 9.1, 8.4, 60]],
+    },
     ...(clone.up || []),
   ];
   clone.hot = [
@@ -207,6 +218,13 @@ async function runPass2Fixtures(browser, baseUrl) {
 
   const doubtfulCard = page.locator('article', { hasText: 'Fixture Doubtful Riser' }).first();
   assert.doesNotMatch(await doubtfulCard.innerText(), /Expect/i, 'Doubtful mover should hide Expect next (HURT)');
+
+  // (Dec 23) a riser with no note: WATCH when he's expected under 8 points a game, as Scout; no tag at 8 or more. Both looks
+  const tagsNow = () => page.evaluate(() => Object.fromEntries(['Fixture Small Riser', 'Fixture Unnoted Riser', 'Fixture Cheap Riser'].map((n) => {
+    const a = [...document.querySelectorAll('article')].find((x) => x.textContent.includes(n)); return [n, a ? [...a.querySelectorAll('.n-tag, .pill')].map((t) => t.textContent.trim()).filter((t) => /^[A-Z][A-Z -]+$/.test(t)) : null]; })));
+  const all = page.locator('[data-open="mvup"]').first();
+  if (await all.count()) await all.click();
+  assert.deepEqual(await tagsNow(), { 'Fixture Small Riser': ['WATCH'], 'Fixture Unnoted Riser': [], 'Fixture Cheap Riser': ['BUY'] }, 'New look: a small riser with no note reads WATCH');
 
   // Position toggle filters Movers cleanly
   await page.locator('[data-pos="TE"]').first().click();

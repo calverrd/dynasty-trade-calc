@@ -14,7 +14,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 2 | Weekly graders (Jan 10) | `bash scripts/backtests/jan_grade/run_jan10.sh RAW` | PropLine Phase 3 and WR rain (jan_grade) |
 | 3 | P1 / R4 / R2 + combined | `lab_variants.py` (base, P1_x0.75, R4_alpha10, R2_l3to2, COMBO_P1R4R2), then score 2026 Weeks 15-18 | jan_prework/PLAN.md "January confirmation" |
 | 4 | TE range tail | `jan_prework/gate2_range_blend.py` with 2026 (Sleeper from the projlog) | same PLAN: 17-23% below P20 in 2026 |
-| 5 | J7 betting-line step | `python3 -I scripts/backtests/jan_prework/j7_betting_line.py . OUT` | NOTES J7 (4 of 5 weeks, start / sit not worse) |
+| 5 | J7 betting-line step | step 20 below. (`jan_prework/j7_betting_line.py` still prints a verdict by the stopped "4 of 5 weeks" rule: don't use it) | j7_lines_step/PLAN.md |
 | ~~6~~ | ~~J13 RB starter odds~~ | — | **Stopped** (Fable, Dec 20: one more season can't decide it; JANUARY_PROCESS.md "Stopped") |
 | 7 | J1 sell table | `python3 -I scripts/age/build_sell_table.py RAW --parity`, then without `--parity` (2000-2025) | parity must pass; `--write` on the owner's go; R60 first if the layout changes |
 | 8 | J2 / J4 | `python3 -I scripts/backtests/jan_age/jan_age_lab.py RAW OUT` | jan_age/PLAN.md (after J1 if J1 changes the TE layout) |
@@ -26,6 +26,15 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 14 | QB start / sit words | `jan_prework/startsit_words.py` on 2026 pairs with `QB=11.2` | R59: 2026 is 11.2's first unseen check |
 | 15 | J10 Strong role split, fresh check | `python3 -I scripts/backtests/j10_strong_role/j10.py . OUT --season 2026` | j10_strong_role/PLAN.md: the split holds if 2026's halves keep their order; then set `JAN.j10` true (staged) |
 | 16 | B2S migration (WR / RB / TE) | `python3 -I scripts/backtests/b2s_migration/b2s_dataset.py . RAW --picks RAW/draft_picks.csv --out OUT.csv --lcs 2026`, then the per-mark run (script written from PLAN_permark.md before the run) | b2s_migration/PLAN_permark.md (the single-curve forms in PLAN.md failed the Dec 18 preview); TE's tier rung: 12+ if 2011-2024 hold 15+ TEs there, else today's TE tiers (owner, Dec 18) |
+
+Added Dec 23 (J33, J34 part A, J39 with J30; each folder's PLAN.md is the rule). RAW here is build_proj.py's folder; every path but the script's is outside the repo:
+
+| Order | Item | Command | Rule / decision |
+|---|---|---|---|
+| 17 | J39 + J30 neutral sites, old team codes | `python3 -I scripts/backtests/j39_neutral/lab.py --prep RAW`, `--check RAW`, then `--score RAW OUT` | bug fixes: ship unless error is worse with its range above 0; before the refit, which then trains on the right rows |
+| 18 | J34 A lines by build day | `python3 -I scripts/backtests/j34_line_days/lines_asof.py NFLDATA RAW/games.csv LINES.csv`, then `lab.py --step0 FRAME`, `lab.py --score FRAME LINES.csv RAW/games.csv` | an audit; before J7 (step 5) is read. NFLDATA = a full clone of nflverse/nfldata; FRAME = stack_lab/dump_frame.py's pickle |
+| 19 | J33 real rookie order | `python3 -I scripts/backtests/j33_rookie_order/fetch_drafts.py index.html DRAFTS.json`, `lab.py --step0 RAW`, `--counts DRAFTS.json RAW/db_playerids.csv`, `--build RAW DRAFTS.json RAW/db_playerids.csv OUT` | a correction: the owner reads the changes and decides. RAW = build_pick_odds.py's folder, games.csv in it; run the pick-odds workflow first, so step 0 compares the same seasons |
+| 20 | J7 betting-line step | the stack_lab files first (its README, from `fetch.py` through `ecr.py`, then `dev2.py` and `nocons.py`), then `python3 -I scripts/backtests/j7_lines_step/lab.py --step0 LAB RAW .` and `--score LAB RAW . LINES.csv` | must pass on closing **and** Tuesday's lines, against the learned mix; 2026 and the live record can veto. After 17 and 18. LAB and RAW are stack_lab's two folders, LINES.csv is step 18's |
 
 With step 16 (B2S migration, January; owner / Gemini Dec 18: not during the freeze): rebuild
 data/predraft_dataset.csv with build.py. It picks up the Dec 11 college-name fix (college_seasons for 5 drafted WRs:
