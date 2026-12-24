@@ -93,6 +93,10 @@ try {
     const o = {}, S3 = await open(M, put([ins[0]], []), o), L3 = S3.B.body[`/league/${S3.B.L}/matchups/10`].find(x => x.roster_id === 1), out = L3.starters.filter(i => pos(i) === pos(ins[0])).sort((x, y) => pr[x] - pr[y])[0]; L3.starters = L3.starters.map(i => (i === out ? ins[0] : i)); o.dead = /\/rosters$/;
     const c = await later(S3, 11), [set, best] = (c.lineup.match(/Set ([\d.]+) · best ([\d.]+)/) || []).slice(1).map(Number);
     ok('A. in the lineup Sleeper has, with the rosters not answering: he counts, so the best is never under what\'s set', best >= set && set > 0 && !new RegExp(`Bench [^.]*${names[ins[0]][0]}`).test(c.lineup), c.lineup.slice(0, 400)); await S3.close();
+    // (Dec 24) a starter on his bye: no game for his team in the schedule, no projection for his teammates. He counted as already under way, so the check never said to bench him
+    const away = mine.starters.find(i => ['RB', 'WR'].includes(pos(i)) && !new RegExp(`Bench [^.]*${names[i][0]}`).test(r0.lineup)), tm = names[away][2], bye = B => { const f = B.schedOf, g = B.sleeperProj; B.schedOf = y => f(y).filter(x => x.week !== 10 || (x.home !== tm && x.away !== tm)); B.sleeperProj = u => { const x = g(u); return Array.isArray(x) ? x.filter(z => (z.team || (z.player || {}).team) !== tm) : x; }; const h = B.files['data/proj.json']; B.files['data/proj.json'] = x => { const o = h(x); return { ...o, teams: (o.teams || []).filter(t => t !== tm), p: Object.fromEntries(Object.entries(o.p).filter(([i]) => (names[i] || [])[2] !== tm)) }; }; };
+    const S4 = await open(M, bye), d = await read(S4), line = d.li.find(t => t.includes(`over ${names[away][0]}`)) || '', nm0 = names[away][0]; ok('A. a starter on his bye: the check says to bench him, and why', new RegExp(`Bench [^.]*${nm0}|, ${nm0}`).test(d.lineup) && line.includes(`(${nm0} projects 0, on bye)`) && !S4.errs.length, [names[away], line, d.lineup.slice(0, 500), S4.errs]);
+    await S4.ev(`(P.find(p => p && String(p.sleeperId) === '${away}').team = 'FA', renderMatchups(), 1)`); await settle(S4); const fa = (await read(S4)).li.find(t => t.includes(`over ${nm0}`)) || ''; ok('A. one without a team is benched too, and isn\'t called on bye', fa.includes(`(${nm0} projects 0)`), fa); await S4.close();
   }
 
   // ---- B. the round after, before Sleeper settles it ----
@@ -151,11 +155,11 @@ try {
     const S = await open({ now: '2026-12-27T19:30Z', week: 16, type: 'regular' }), r = await read(S);
     ok('B. games in progress: all four still have a chance, and nothing is read off this week\'s scores', Object.keys(r.title).length === 4 && Object.values(r.title).every(v => v[0] !== '0%' && !/^(0|100)%/.test(v[2])) && !/hasn't filled in/.test(r.po) && /In progress/.test(r.status), JSON.stringify([r.title, r.status])); await S.close();
   }
-  {   // after the final, before Sleeper names the champion; and a bye team that has lost since, in the week it had off
+  {   // (a made-up final can end level, as it did on Dec 24's prices: the bracket's winner stands) after the final, before Sleeper names the champion; and a bye team that has lost since, in the week it had off
     const M = { now: '2027-01-05T18:00Z', week: 18, type: 'regular' }, F = await open(M), fin = F.B.body[`/league/${F.B.L}/winners_bracket`].find(x => x.p === 1), f = await read(F);
     const S = await open({ ...M, blank: true }), r = await read(S);
     const note = 'By the final\'s score. Sleeper hasn\'t made it official yet.';
-    ok('B. the champion is the final\'s higher score until Sleeper says, and the card says that', r.po.includes(`Champion: Team ${fin.w} `) && r.po.includes(`over Team ${fin.l}`) && r.po === f.po + note && !f.po.includes('official') && pts(F.B, 17, fin.w) > pts(F.B, 17, fin.l), `${r.po.slice(0, 200)} against ${f.po.slice(0, 200)}`);
+    ok('B. the champion is the final\'s higher score until Sleeper says, and the card says that', r.po.includes(`Champion: Team ${fin.w} `) && r.po.includes(`over Team ${fin.l}`) && r.po === f.po + note && !f.po.includes('official') && pts(F.B, 17, fin.w) >= pts(F.B, 17, fin.l), `${r.po.slice(0, 200)} against ${f.po.slice(0, 200)}`);
     ok('B. and the season reads as over', /Season over/.test(r.tile) && r.tile === f.tile, r.tile); await S.close();
     await F.page.evaluate(() => { const b = document.querySelector('[data-mu-week="16"]'); b.click(); }); await settle(F); await F.page.evaluate(() => { const b = document.querySelector('[data-mu-week="15"]'); b.click(); }); await settle(F); const w15 = await read(F), sd = F.B.seed;
     ok('B. Round 1\'s page keeps its byes, whatever happened to them later', same(w15.idle['Playoff bye'], [nm(sd(1)), nm(sd(2))].sort()) && !w15.idle['Knocked out'], JSON.stringify(w15.idle)); await F.close();

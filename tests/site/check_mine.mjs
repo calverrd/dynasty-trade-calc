@@ -37,6 +37,9 @@ body[`/league/${B}`].settings.reserve_allow_out = 1;   // B lets an Out player s
 co.co_owners = ['coo']; body[`/league/${B}/users`].push({ user_id: 'coo', display_name: 'CoBoss', metadata: {} });
 // three of A's best are free agents in B (their B team dropped them)
 const DROPPED = mineA.filter(s => rb.some(r => r !== co && r.players.includes(s))).slice(0, 3); rb.forEach(r => { r.players = r.players.filter(s => !DROPPED.includes(s)); });
+// (Dec 24) two players on both my teams whatever the day's prices: that day the two drafts left none. Two of A's that other B teams hold come over for two of mine there
+{ const far = mineA.slice(7).filter(s => !co.players.includes(s) && rb.some(r => r !== co && r.players.includes(s))).slice(0, 2), give = co.players.filter(s => !mineA.includes(s)).slice(-far.length - 3, -3);
+  if (far.length < 2) throw new Error('no two players to share'); far.forEach((s, i) => { const r = rb.find(x => x.players.includes(s)); r.players[r.players.indexOf(s)] = give[i]; co.players[co.players.indexOf(give[i])] = s; }); }
 // (Dec 24) on both teams the two least valuable are the ones in an IR slot and on the taxi squad, so "your lowest there" has to look past them
 const [TAXI, STASH] = mineA.slice(-2); mineA.push('KICKER1', 'DEN'); ra[0].reserve = [STASH]; ra[0].taxi = [TAXI];
 { const w = s => ((by.get(s).oneQBValues || {}).tep || {}).value || 0, L = co.players.slice().sort((a, b) => w(a) - w(b)); co.reserve = [L[0]]; co.taxi = [L[1]]; }

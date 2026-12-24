@@ -23,7 +23,7 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40   # (Dec 24) a run takes about 20; that morning the browser alone took 12 minutes to install and the last eight checks never ran
     steps:
       - uses: actions/checkout@v6
 
@@ -266,7 +266,7 @@ jobs:
   # kinds of missing data. About 22 minutes in all, so its own job in two halves; Tailwind live from the CDN.
   moments:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -298,7 +298,7 @@ jobs:
   # landed late, an answer was lost, a slider went out and back). Its own job: `check` takes 21 of its 25 minutes (Dec 24).
   between:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v6
 
