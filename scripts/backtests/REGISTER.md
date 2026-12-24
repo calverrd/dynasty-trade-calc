@@ -349,6 +349,7 @@ those looks are counted there.
   - **KTC_PLAN.md revision 4 (filed Dec 24, before its run): 1 look.** H6: a likely range (25th-75th percentile) for a player's price 12 months on, from position, age and price.
     - **Result (Dec 24): no, by one check of four.** On KTC the likely range held 50% and the wide one 80%, 48-53% in every start year, 43-53% in every group. From December, on the experts' prices, it held 62% (60 allowed): too wide.
   - **Revision 5 (filed Dec 24, before its run): 1 look, a diagnostic.** H7: H6's ranges on FantasyCalc's own 2026 prices, to say whether the source or the date made them too wide. It can't pass H6.
+    - **Result (Dec 24): the source.** They held 53% and 86% on FantasyCalc, inside H6's limits. January re-files H6 with a moving market as its out-of-season check.
   - **KTC's own prices, 2020-2026: 7 looks used in 2026 (H1-H7), cap 8.**
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
