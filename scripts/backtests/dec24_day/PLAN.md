@@ -126,3 +126,17 @@ printed again with it. The development runs weren't affected (F is weighed by pl
   players it hadn't seen, part of it from overfitting less, and the control I filed was the wrong one for a form like this. By the letter it isn't a pass.
 - **S3: no, by a hair.** -0.0022 [97.5% -0.0048, +0.0003], 8 of 13; -0.0056 with only older classes in training, 5 of 6. Shuffled: -0.0027, no pass.
 - **For Fable.** Is S2 worth a gate next to M's? The clean test is the 2024 class once Year 3 is over (after Week 18): this form, fit on 2011-2023, against today's, once. Nothing here has read a class after 2023, and nothing live changes.
+
+## Part T. Rookies 2.0 with its fits shared by the four positions (filed Dec 24 before any run; the owner, 10:06 am: "If you haven't taken a look at the 2.0 prospect and 2.0 rookie, those would be good places to look")
+**Prospects 2.0 already had its turn:** part P is its forms on its own target, and one model for all four positions was tried on the prospects on Dec 21 (prospect_unified: no). So this is Rookies 2.0 only.
+**Idea.** Rookies 2.0 works his best two seasons out from Years 1, 2 and 3 as spreads. Each step (does he play enough games, at how many points a game, how wide the misses run) is fit for each position by itself, on 84 to 327 rookies. Here
+they are fit once for all: points as a share of the position's mark, shared slopes, each position's own level. That is what helped in part S, on another target.
+**Development, 1999-2010 only, season end** (draft slot stands in for draft-day odds, as in rookies_v2/dev.py): one fit for all four; one for WR, RB and TE with QB on its own; and each averaged with 2.0's own form in log-odds. Lowest log loss at the hit mark is the form.
+**Score (1 look), 2011-2023, each class held out, rookies with 2+ games, all positions together, each counting once,** against what the beta tab shows today: 2.0's own form at WR and TE, the live rookie model converted at RB and QB; a finished 20+
+year is a QB's hit on both sides. Pass, all six:
+1. season-end log loss at the mark at least 0.003 lower (the margin rookies_v2's README asks for), its 95% range (13 classes resampled) below 0;
+2. better in more than half the classes; 3. lower over Games 4-15 too; 4. no position worse by more than 0.005; 5. the whole ladder of marks not worse;
+6. **a control that fits the form** (part S's lesson: shared fits gain on noise as well): the season-end gain is bigger than the biggest of 10 runs with Years 2 and 3 shuffled between rookies of a position.
+**What a pass means:** nothing goes on the tab by itself. It goes to Fable and the owner; 2024-2026 stay shut (the files hold those classes; they are dropped as they are read).
+**My odds:** 25%. WR's own form was already strong, and TE's lead rests on 13 hits.
+**Where I'd look hardest for my own error:** 1999-2010 also picked one setting of 2.0 (per healthy game), and 2011-2023 has been read by 2.0's own test, its review and part S; pooling was chosen after seeing it help in part S on nearly the same players.
