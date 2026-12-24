@@ -1355,7 +1355,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     experience are aged to next season by the draft years in the model files, so it doesn't matter when Sleeper turns them over.
   - **What it costs a team.** The first version added up the trade value of everyone past the limit: up to 17,000 a team in the owner's four leagues. That's mostly players no better than free agents. Now only what's above the league's last spot
     counts: with 240 spots in all, the 240th best player or pick, free agents included. By that, 20 of the 60 teams lose anyone at all. No hand-set number.
-  - **Checks:** tests/site/check_room.mjs, 33; 22 planted bugs, all caught. Looked at privately on the owner's four leagues; a second count in Python gave the same players, rookies, taxi room and overs for all 60 teams.
+  - **Checks:** tests/site/check_room.mjs, 42; 23 planted bugs, all caught. Looked at privately on the owner's four leagues; a second count in Python gave the same players, rookies, taxi room and overs for all 60 teams.
   - **Where I'd look hardest for my own error:** (1) Rookies count at their pick's price; by the draft they'll have their own. (2) Teams don't cut in order of trade value. (3) A league that adds bench spots for next season changes everything on
     the card; it reads this season's until the league renews. (4) In a league that drafts from everyone (League C), a pick can bring a veteran, which doesn't change the count.
 - **My Players: every saved league at once (Dec 24, branch `dec24`; not live).** Owner, Dec 23, 10:26 p.m.: "start exploring ways to make all of the ideas and features better … specifically look at the dynasty side of it". The site
