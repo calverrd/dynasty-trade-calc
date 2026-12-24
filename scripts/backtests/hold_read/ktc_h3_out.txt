@@ -1,0 +1,28 @@
+LOOK H3 (KTC_PLAN.md, revision 1). Experts' superflex rank against KTC's, both on the 2026 KTC scale. Top 200 by KTC at the start, 2020-2025
+  2020: experts' file of 2020-08-28, 402 players; 200 of 200 of KTC's top 200 in it
+  2021: experts' file of 2021-08-27, 520 players; 198 of 200 of KTC's top 200 in it
+  2022: experts' file of 2022-08-26, 550 players; 200 of 200 of KTC's top 200 in it
+  2023: experts' file of 2023-09-01, 576 players; 200 of 200 of KTC's top 200 in it
+  2024: experts' file of 2024-08-30, 536 players; 200 of 200 of KTC's top 200 in it
+  2025: experts' file of 2025-08-29, 546 players; 200 of 200 of KTC's top 200 in it
+  1198 player-years (12 months), 998 (24). Typical gap 6%; log change in KTC value from the start year's average, one start year left out
+  12 months: squared error 0.1271 -> 0.1271, -0.0001 [-0.0010, +0.0009], better in 4 of 6 start years; absolute error -0.0004; γ +0.18 +0.14 +0.18 +0.20 +0.27 +0.30
+  24 months: squared error 0.2265 -> 0.2250, -0.0015 [-0.0039, +0.0009], better in 4 of 5 start years; absolute error -0.0015; γ +0.35 +0.39 +0.41 +0.42 +0.46
+  24 months, half the floor: squared error 0.3168 -> 0.3147, -0.0021 [-0.0056, +0.0015], better in 3 of 5 start years; absolute error -0.0021; γ +0.39 +0.49 +0.52 +0.54 +0.57
+  RULE: 24 months, range below 0 NO; 5 of 5 start years NO; 12 months ok; γ above 0 in every fit ok; half the floor and absolute error ok -> no
+  reported, 12 months: beat players of the same age, price and position, by fifth (KTC higher to experts higher): 47% (-2%), 55% (-2%), 53% (-1%), 54% (+1%), 55% (+4%)
+    receivers 28 and over: experts 10%+ higher 33% beat, -7% (n 9); KTC 10%+ higher 40%, -11% (n 10)
+    23 and under: experts 10%+ higher 58% beat, +10% (n 19); KTC 10%+ higher 48%, +1% (n 110)
+    QB: experts 10%+ higher 58% beat, +7% (n 74); KTC 10%+ higher 50%, -9% (n 20)
+    RB: experts 10%+ higher 65% beat, +10% (n 40); KTC 10%+ higher 52%, +1% (n 54)
+    WR: experts 10%+ higher 47% beat, -3% (n 19); KTC 10%+ higher 45%, -3% (n 101)
+    TE: experts 10%+ higher 58% beat, -2% (n 12); KTC 10%+ higher 64%, +5% (n 22)
+  reported, 24 months: beat players of the same age, price and position, by fifth (KTC higher to experts higher): 52% (-2%), 49% (-4%), 56% (+0%), 53% (-0%), 54% (+6%)
+    receivers 28 and over: experts 10%+ higher 29% beat, -17% (n 7); KTC 10%+ higher 22%, -26% (n 9)
+    23 and under: experts 10%+ higher 47% beat, +6% (n 17); KTC 10%+ higher 59%, +4% (n 83)
+    QB: experts 10%+ higher 57% beat, +11% (n 56); KTC 10%+ higher 35%, -18% (n 17)
+    RB: experts 10%+ higher 50% beat, +5% (n 38); KTC 10%+ higher 52%, -3% (n 31)
+    WR: experts 10%+ higher 46% beat, -5% (n 13); KTC 10%+ higher 50%, -3% (n 88)
+    TE: experts 10%+ higher 100% beat, +32% (n 6); KTC 10%+ higher 65%, +13% (n 17)
+  reported, the other way: the experts' own value a year later moves +0.67 toward KTC's per unit of gap (n 984); KTC's moves +0.21 toward the experts'
+

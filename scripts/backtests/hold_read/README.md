@@ -46,3 +46,8 @@ top 200 at the start. Plan and code were committed before the one run (af8b59c).
   anything about his price later: squared error +0.0006 [−0.0019, +0.0031] at 24 months, −0.0002 [−0.0013, +0.0010] at 12. By
   September the market already has what last season's numbers say. No "cheap for his forecast" list.
 - The 2027 list's "replication on a second market" is this look, so that slot is free.
+- **H3, experts against KTC (revision 1, ktc_h3_out.txt): no.** The expert consensus says a little about KTC's price a year or two later, not
+  enough to pass: −0.0001 [−0.0010, +0.0009] at 12 months, −0.0015 [−0.0039, +0.0009] at 24, better in 4 of 5 start years (n 1,198 / 998). The
+  other direction is the finding: over the next year the experts' price moves **0.67** of the gap toward KTC's, and KTC's moves **0.21** toward
+  theirs. KTC leads. So the experts don't belong in the calculator as a third source, and the year of logging the leads lab
+  planned (lead 5) isn't needed.
