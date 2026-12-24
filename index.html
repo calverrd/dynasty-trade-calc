@@ -6843,7 +6843,7 @@
           <ul class="list-disc pl-4 space-y-0.5 text-[11px] sm:text-xs">${take[x].why.map(r => `<li>${r[1]}</li>`).join('')}</ul>
           ${ctxHtml[x]}
           <details class="text-[11px]"><summary class="cursor-pointer select-none font-semibold text-sky-700 dark:text-sky-300">See the math</summary>
-            <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums text-[#3d4652] dark:text-[#c3cad3]">${Object.entries(take[x].byCat).filter(([, c]) => Math.abs(c) >= 0.05).map(([c, n]) => `<span>${CAT[c] || c} <strong>${sgn(n)}</strong></span>`).join('')}<span>→ total <strong>${sgn(take[x].score)}</strong></span></div>
+            <div class="mt-1 flex flex-wrap gap-x-3 gap-y-0.5 tabular-nums text-[#3d4652] dark:text-[#c3cad3]">${Object.entries(take[x].byCat).filter(([, c]) => Math.abs(c) >= 0.05).map(([c, n]) => `<span>${CAT[c] || c} <strong>${sgn(n)}</strong></span>`).join('')}<span>→ total <strong>${sgn(take[x].score0)}</strong>${take[x].capped ? `, capped at <strong>${sgn(take[x].score)}</strong>` : ''}</span></div>
             <div class="mt-0.5 text-[10px] text-[#5d6672] dark:text-[#98a2ae]">Take it ≥ +5 · Lean yes ≥ +1.5 · Coin flip · Lean no ≤ −1.5 · Pass ≤ −5. Value counts about 0.3 points per 1% inside the fair range and about 1 point per 1% beyond it.</div>
           </details>
         </div>`;
