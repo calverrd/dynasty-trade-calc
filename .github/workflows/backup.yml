@@ -5,7 +5,8 @@ name: Back up the repo
 #
 # What this protects against: a bad commit, a workflow writing garbage over good data,
 # a file or a folder deleted by mistake, the repo itself deleted. Any of those can be
-# restored from a bundle with: git clone dynasty-trade-calc-YYYY-MM-DD.bundle
+# restored from a bundle: the lines are in its MANIFEST.txt (a plain `git clone` of it brings back main only;
+# the other branches take one more line).
 #
 # What it does NOT protect against: losing the GitHub account, since the artifact lives
 # on GitHub too, and artifacts are deleted after the retention window below. For a copy
@@ -53,6 +54,10 @@ jobs:
           fi
           # --all bundles remote-tracking refs too, so every branch on GitHub is in here, not just
           # main. Compare the commit counts to catch a branch that failed to make it in.
+          # (Dec 24) `git clone` of a bundle copies refs/heads and the tags only, so commits that are only on another
+          # branch (the notes branch, the labs) didn't come along and this check failed on Dec 20 with a good bundle: no
+          # copy was kept that week. The manifest's own second line fetches them; it is run here so the check covers it.
+          git -C restored fetch -q "$PWD/${{ steps.pack.outputs.name }}" '+refs/remotes/origin/*:refs/remotes/origin/*'
           nc=$(git -C restored rev-list --count --all)
           want_nc=$(git rev-list --count --all)
           if [ "$nc" != "$want_nc" ]; then
@@ -74,12 +79,15 @@ jobs:
             echo "files     ${files}"
             echo "bundle    ${{ steps.pack.outputs.name }} ($(du -h '${{ steps.pack.outputs.name }}' | cut -f1))"
             echo
-            echo "To restore the whole repository, history and all:"
+            echo "To restore the whole repository, history, every branch and all:"
             echo "  git clone ${{ steps.pack.outputs.name }} dynasty-trade-calc"
-            echo "Then push it to a new empty GitHub repo:"
             echo "  cd dynasty-trade-calc"
+            echo "  git fetch ../${{ steps.pack.outputs.name }} '+refs/remotes/origin/*:refs/remotes/origin/*'"
+            echo "(the clone alone brings back main and the tags; the fetch brings the other branches)"
+            echo "Then push it to a new empty GitHub repo:"
+            echo "  git remote set-head origin -d"
             echo "  git remote set-url origin https://github.com/<you>/<new-repo>.git"
-            echo "  git push origin --all && git push origin --tags"
+            echo "  git push origin 'refs/remotes/origin/*:refs/heads/*' && git push origin --tags"
             echo "Do NOT use git push --mirror here. Cloning a bundle leaves refs/remotes/origin/*"
             echo "behind, and --mirror pushes those into the new repo as junk refs (tested)."
             echo "Then turn Pages back on in Settings, serving from main at the root, and the site is back."
