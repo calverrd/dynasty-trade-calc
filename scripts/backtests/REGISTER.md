@@ -206,6 +206,10 @@ Base 2025 (the 2026 season) is left out until January. scripts/backtests/winter_
     average, 5 of 5 seasons. January: J51 (the flag), J52 (the price).
 - **For 2027, filed Dec 24 2026 (winter_types/PLAN.md revision 1, `--jan`): 1 look,** base 2025 against the 2026 season with the page's own Win Now values (J50). Pass = above 0 with the whole 90% range for both outcomes.
 
+## The trade log at each trade's own day's prices (its own dataset; section started Dec 24 2026)
+Accepted trades of 2026 in 12-team superflex leagues (data/trades), graded by the page's KTC grade on KeepTradeCut's list of that week (a public archive, not committed). Cap 8 a year. scripts/backtests/offer_line.
+- **Filed before its run (Dec 24):** 1 look. Which gap best tells accepted trades from random swaps, learned before July 1 and checked after, against the page's 12% (N201, R72)?
+
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
   that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season:
