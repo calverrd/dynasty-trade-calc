@@ -1,0 +1,22 @@
+The January rule on each base season look 5 already scored (2004-2023, outcome two seasons on). Full-sample numbers.
+  2004: n 270, log loss -0.0229; passes
+  2005: n 271, log loss +0.0017; log loss missed
+  2006: n 269, log loss +0.0023; log loss missed
+  2007: n 271, log loss +0.0110; log loss missed
+  2008: n 267, log loss -0.0154; passes
+  2009: n 274, log loss -0.0076; passes
+  2010: n 268, log loss -0.0371; passes
+  2011: n 270, log loss -0.0120; everyone missed
+  2012: n 270, log loss +0.0015; log loss missed
+  2013: n 270, log loss -0.0107; passes
+  2014: n 268, log loss -0.0143; passes
+  2015: n 270, log loss -0.0002; everyone missed
+  2016: n 266, log loss -0.0061; everyone missed
+  2017: n 266, log loss -0.0083; passes
+  2018: n 270, log loss -0.0108; passes
+  2019: n 269, log loss -0.0346; passes
+  2020: n 271, log loss -0.0260; everyone missed
+  2021: n 267, log loss -0.0009; passes
+  2022: n 269, log loss -0.0008; passes
+  2023: n 271, log loss -0.0171; passes
+passes in 12 of 20; log loss better in 16, everyone in band 16, every fifth in band 20

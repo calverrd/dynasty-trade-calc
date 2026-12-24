@@ -41,3 +41,6 @@ Odds = chance he plays 8+ games × chance he's a starter if he does, for every r
 
 ## Where I'd look hardest for my own error
 See PLAN.md. The largest: PPG stands in for the page's redraft values, and these are rows lab 53 had already scored.
+
+**January (JAN_PLAN.md, jan_check.py; filed Dec 24, not run):** look 5's 2-year odds, unchanged, on base 2024 with the 2026 season, one look, on the owner's word. Its rule
+would have passed 12 of the 20 seasons already scored.

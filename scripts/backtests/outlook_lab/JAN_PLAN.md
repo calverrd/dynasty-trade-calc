@@ -27,6 +27,11 @@ count on old results to know the rule's strength, not a new look; nothing about 
 
 **Budget:** 1 look, counted in 2027.
 
+**The count (Dec 24, jan_power_out.txt):** the rule passes on 12 of the 20 base seasons, 2004–2023. Log loss was better in 16, everyone
+together in band in 16 (whole seasons drift: 2011, 2015, 2016 and 2020 missed), every fifth in band in all 20. So odds as good as
+these have been would still fail this check about 2 times in 5. A pass means something; one failure alone wouldn't prove them wrong.
+If the reviewer wants a stronger test, the time to change the rule is before the 2026 season is in, not after.
+
 ## Where I'd look hardest for my own error
 - **2026 rookies and 2025 rookies aren't in it.** Base 2024 means players who had 8 games in 2024.
 - **8 games by the end of Week 18** counts a late-season injury as playing. That's how the odds were trained.
