@@ -7,7 +7,8 @@
 //   C. the opened team's roster count is Sleeper's, and the ones with no value are named
 //   D. Trade History's table says how many of a manager's trades are graded
 //   E. the best-fit sweep grades every step at the strength it says (the step equal to Blend's own Auto value was graded at KTC's and FantasyCalc's instead)
-//   F. the sell card says its points are full PPR; the header counts every starter Sleeper does, kicker and defense too; no chip offers a draft slot that's already in the deal
+//   F. the sell card says its points are full PPR; the header counts every starter Sleeper does, kicker and defense too; no chip offers a draft slot that's already in the deal; the
+//      card counts games without an offensive snap and calls them that (a backup who dressed for special teams had "missed" them)
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1] [SHOT=<folder>] node tests/site/check_order_cuts.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment } from './moments.mjs';
@@ -113,6 +114,12 @@ const KTC = new Set(JSON.parse(fs.readFileSync(`${ROOT}/ktc.json`, 'utf8')).play
   const ch = await get(`(() => { const all = P.filter(p => p && p.pick && !p.alt && V[p.id] > 0), who = P.filter(p => p && !p.pick && V[p.id] > 4000); let hit = null; for (let sl = 1; sl <= 12 && !hit; sl++) { const pk = PICK_LOOKUP['2027_1_' + sl]; for (const w of who) { const g = evalIds([pk, pk], [w.id]).gapPct; if (g < 5 && evalIds([pk], [w.id]).gapPct > 6 && all.every(x => x.id === pk || evalIds([pk, x.id], [w.id]).gapPct > g)) { hit = { pk, w: w.id, g }; break; } } }
     if (!hit) return null; st.tA = st.tB = ''; st.A = [{ id: hit.pk }]; st.B = [{ id: hit.w }]; switchTab('calc'); renderCalc(); return { ...hit, chips: [...document.querySelectorAll('#balanceChips button')].map(b => Number(b.dataset.id)) }; })()`);
   ok('F a slot already in the deal isn\'t offered again', ch && ch.chips.length > 0 && !ch.chips.includes(ch.pk), J(ch));
+  { // the stats file has a row only for a week with an offensive snap or a stat: the card's count, from that file
+    const st26 = B.files['data/stats/2026.json'](JSON.parse(fs.readFileSync(path.join(ROOT, 'data/stats/2026.json'), 'utf8'))), wks = {}, cand = []; Object.values(st26.players).forEach(p => p.rows.forEach(r => (wks[r[1]] = wks[r[1]] || new Set()).add(r[0])));
+    const by = JSON.parse(await ev(`JSON.stringify(Object.fromEntries(P.filter(p => p && !p.pick && p.sleeperId && OWN[p.id] && OWN[p.id] !== ME && V[p.id] >= 1500 && !(DEPTH && DEPTH.out && DEPTH.out[p.sleeperId])).map(p => [p.name, [p.id, OWN[p.id], p.pos]])))`));
+    Object.values(st26.players).forEach(p => { const w = p.rows.map(r => r[0]), tm = p.rows.length && p.rows[0][1], T1 = tm && [...wks[tm]].sort((a, b) => a - b); if (!T1 || !by[p.n] || p.rows.some(r => r[1] !== tm)) return; const miss = T1.length - w.length; if (miss >= 2 && T1.filter(x => x > Math.max(...w)).length < 2) cand.push([p.n, by[p.n][0], by[p.n][1], miss, tm === 'LA' ? 'LAR' : tm, T1.length]); });
+    const [nm, id, own, miss, tm, n] = cand[0] || []; await ev(`(st.tA = ME, st.tB = ${J(own)}, st.A = [{ id: T[ME].ids[5] }], st.B = [{ id: ${id} }], switchTab('calc'), renderCalc(), true)`); for (let i = 0; i < 20 && !(await ev('!!TAKE_CTX.by')); i++) await sleep(300); await ev('(renderCalc(), true)'); const t = await text(S, 'tradeTake');
+    ok('F a week without an offensive snap is called that, and counted right', cand.length > 5 && t.includes(`no offensive snaps in ${miss} of ${tm}'s ${n} games`), J([cand.length, nm, miss, tm, n, (t.match(/Worth knowing.{0,300}/) || [''])[0]])); }
   ok('F the sell card says its points are full PPR', /Every PPG here is full PPR/.test(await ev(`(renderSellCard(), document.getElementById('sellCard').textContent)`))); ok('D to F: no page errors', !S.errs.length, S.errs.join(' | ')); await S.ctx.close();
 }
 await browser.close(); srv.close(); console.log(`\ncheck_order_cuts: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

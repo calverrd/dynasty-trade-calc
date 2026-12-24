@@ -41,7 +41,8 @@ script, its population and both rules were written before the first run.
     node scripts/backtests/draft_order/other_leagues.mjs
 
 344 league-seasons have a finished bracket. `playoffRun` reads all 344, and has Sleeper's own champion and runner-up in
-all 344. 273 of them held a rookie draft the next year:
+all 344. Cut off after each round, it reads all 1,028, with everyone already out where he went out. 273 of the leagues
+held a rookie draft the next year:
 
 | Rule for the playoff teams (1,654 picks) | Exact | Average miss | Closer in |
 |---|---|---|---|

@@ -6717,8 +6717,8 @@
             if (p.pos !== 'QB' && l4.length >= 2 && sn < 50) bits.push(`${Math.round(sn)}% of snaps over his last ${l4.length} games`);
             const tm = rows[rows.length - 1].tm, weeks = [...(TAKE_CTX.tw[tm] || [])].sort((a, b) => a - b), lastW = rows[rows.length - 1].w;
             const miss = weeks.length - rows.filter(r => r.tm === tm).length, since = weeks.filter(w => w > lastW).length;
-            if (since >= 2 && !(inj && inj.lastW != null)) bits.push(`hasn't played since Week ${lastW} (${since} ${esc(tm)} games)`);
-            else if (rows.every(r => r.tm === tm) && miss >= 2) bits.push(`missed ${miss} of ${esc(tm)}'s ${weeks.length} games`);
+            if (since >= 2 && !(inj && inj.lastW != null)) bits.push(`no offensive snaps since Week ${lastW} (${since} ${esc(teamKey(tm))} games)`);   // (Dec 24) a week with only special-teams snaps has no row in the stats file, so "missed" and "hasn't played" were wrong for backups who dressed (7 of 14 "missed" for one who sat out 1)
+            else if (rows.every(r => r.tm === tm) && miss >= 2) bits.push(`no offensive snaps in ${miss} of ${esc(teamKey(tm))}'s ${weeks.length} games`);
           }
           if (bits.length) out.push(`<li><strong>${esc(p.name)}:</strong> ${bits.join('; ').replace(/\.$/, '')}.</li>`);
         });
@@ -8303,7 +8303,7 @@
                       <span class="flex items-center gap-1.5 min-w-0">${posTag(P[id].pos)} <span class="min-w-0"><button type="button" data-player="${id}" class="font-semibold truncate hover:underline cursor-pointer text-left">${esc(P[id].name)}</button>${injMark(P[id])}${(() => { const bb = bucketBadge(P[id]); return bb ? `<span class="ml-1 whitespace-nowrap">${bb}</span>` : ''; })()}${(() => { const sp = mktSpread(P[id]); return sp != null && Math.abs(sp) >= 10 ? `<span class="ml-1 text-[10px] font-bold ${sp > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="KTC vs FantasyCalc (Trade Chart)">KTC ${sp > 0 ? '+' : '−'}${Math.abs(Math.round(sp))}%</span>` : ''; })()}</span></span>
                       <span class="flex items-center gap-1.5 shrink-0"><span class="font-bold">${fmt(V[id])}</span><button type="button" data-smartadd="${id}" title="Add to the calculator" class="px-1.5 rounded text-[10px] font-bold bg-emerald-600/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white cursor-pointer">+ Calc</button></span>
                     </div>`).join('')}
-                    ${none.length ? `<div data-novalue="1" class="py-1 text-[#5d6672] dark:text-[#98a2ae]">No trade value: ${none.map(x => (x.n ? `${esc(x.n)}${x.pos ? ` (${esc(x.pos)})` : ''}` : 'a player our list doesn\'t have')).join(', ')}.</div>` : ''}
+                    ${none.length ? `<div data-novalue="1" class="py-1 text-[#5d6672] dark:text-[#98a2ae]">No trade value: ${none.filter(x => x.n).map(x => `${esc(x.n)}${x.pos ? ` (${x.pos === 'DEF' ? 'D/ST' : esc(x.pos)})` : ''}`).concat((k => (k ? [`${k} our player list has no name for`] : []))(none.filter(x => !x.n).length)).join(', ')}.</div>` : ''}
                   </div>
                 </div>
                 <div>
@@ -12036,7 +12036,7 @@
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
       ['Dec 24', 'League: the projected draft order follows the playoffs. Playoff teams pick in the order they go out, the champion last, and a team that has lost its Toilet Bowl game no longer shows at 1.01. All nine rookie drafts that three of the built-in leagues have held since 2024 went that way. An order your league sets on Sleeper still comes first.'],
-      ['Dec 24', 'Trade Calc: the trade card\'s roster line. A player sent from an IR or taxi slot frees no active spot, and when someone has to go, a player with no trade value goes first (a spare kicker or defense too). Scout\'s likely drop goes by the same rule. League: a team\'s roster count is Sleeper\'s, and Trade History says how many trades are graded.'],
+      ['Dec 24', 'Trade Calc: the trade card\'s roster line. A player sent from an IR or taxi slot frees no active spot, and when someone has to go, a player with no trade value goes first (a spare kicker or defense too). Scout\'s likely drop goes by the same rule. The card also said a backup "missed" games he only played on special teams; it says no offensive snaps now. League: a team\'s roster count is Sleeper\'s, and Trade History says how many trades are graded.'],
       ['Dec 24', 'Draft Board: two new views beside Picks. Players shows everyone as a tile in market order and greys them out as they\'re drafted, so what\'s still lit is what\'s left; a yellow ring means he\'s slid. Odds is a heat map of the chance each player is still there at each of your picks. The next-pick panel names who\'s likely to be there and what waiting a turn costs at each position. The odds come from 2,464 real rookie drafts, and work from a ranked list alone. Replays of the 2026 draft go by where 1,220 superflex leagues took each player that spring.'],
       ['Dec 24', 'Ready for winter. Once the season is over, a player on an injury list counts in Win Now again: those values are about next season by then, and his injury is already in the price. And next year\'s rookies, who join the price lists in mid-February, don\'t count as free agents until your league holds its own rookie draft.'],
       ['Dec 24', 'League → Draft & Picks: Roster room. Each team\'s players plus the rookies its picks bring, against its roster spots: who has to cut or trade before next season, and which of the players they\'d let go are good enough for a spot in your league.'],
