@@ -37,7 +37,7 @@
     help: '<path d="M9 9.2a3 3 0 1 1 4.400 2.700c-.9.500-1.400 1.100-1.400 2.100M12 17.500h.01"/>', team: '<path d="M4 11l8-7 8 7v9H4z"/>', trade: '<path d="M4 9h15l-4-4M20 15H5l4 4"/>',
     players: '<circle cx="9" cy="8" r="3.600"/><path d="M2.500 20c.5-4 3-6 6.500-6s6 2 6.500 6M16 4.800a3.600 3.600 0 0 1 0 6.400M18.500 14.500c1.800.9 2.800 2.800 3 5.500"/>', models: '<path d="M4 17l5-6 4 3 7-9M20 5v5M20 5h-5"/>', more: '<path d="M5 12h.01M12 12h.01M19 12h.01"/>'
   };
-  var built = false, watch = [], cur = '';
+  var built = false, lost = false, watch = [], cur = '';
 
   function tabNow() { var s = all('main > section[id^="view-"]').find(function (x) { return !x.classList.contains('hidden'); }); return s ? s.id.slice(5) : ''; }
   /* the page's own link for a tab does the switching, so the last rookie position, the address and Back behave as they do now */
@@ -110,9 +110,15 @@
     built = true; build.sync = sync; sync();
   }
 
+  function css() { if (document.getElementById('tidy-css')) return; var l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; l.href = './tidy.css'; (document.head || H).appendChild(l);
+    var hold = el('style', {}, 'html.tidy body > header > div > :not(#tidyTop), html.tidy #nlBar { display: none !important; }'), done = function () { if (hold.parentNode) hold.parentNode.removeChild(hold); };   // until the sheet is in
+    (document.head || H).appendChild(hold); l.onload = done; l.onerror = function () { lost = true; done(); apply(); }; }   // no sheet, no new layout: the usual page
+  /* this runs in the head, before the page is drawn: on, the usual bars never flash up first */
+  if (wanted() && small.matches) { css(); H.classList.add('tidy'); }
+
   function apply() {
-    var on = wanted() && small.matches, was = H.classList.contains('tidy'), l = document.getElementById('tidy-css');
-    if (on && !l) { l = document.createElement('link'); l.id = 'tidy-css'; l.rel = 'stylesheet'; l.href = './tidy.css'; (document.head || H).appendChild(l); }
+    var on = wanted() && small.matches && !lost, was = built && H.classList.contains('tidy'), l = document.getElementById('tidy-css');
+    if (on) css();
     if (!on && l) l.parentNode.removeChild(l);
     if (on) build();
     H.classList.toggle('tidy', on && built); if (built) ['tidyTop', 'tidyBar'].forEach(function (id) { var e = document.getElementById(id); e.hidden = !on; e.style.display = on ? '' : 'none'; });   // the style sheet is gone when it's off

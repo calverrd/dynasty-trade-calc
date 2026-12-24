@@ -19,9 +19,10 @@ Object.keys(body).filter(k => k.startsWith(`/league/${A}`)).forEach(k => { body[
 const LONG = 'Ten <b>teams</b> & "friends" with a very long name'; body[`/league/${B}`].league_id = B; body[`/league/${B}`].name = LONG;
 body[`/league/${B}/users`].forEach((u, i) => { u.metadata = { team_name: `The Extraordinarily Long <i>Team</i> Name Number ${i + 1}` }; });
 
-const MODE = { bare: false, down: false }, ASKED = [];   // bare: index.html as if tidy.js had never been added
+const MODE = { bare: false, down: false, nocss: false }, ASKED = [];   // bare: index.html as if tidy.js had never been added
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u); ASKED.push(u);
+  if (MODE.nocss && u === '/tidy.css') { r.writeHead(503); r.end(); return; }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let b = fs.readFileSync(f); if (u === '/index.html') { b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`); if (MODE.bare) b = b.replace(TAG, ''); }
   r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
@@ -174,7 +175,9 @@ for (const width of [390, 1280]) {
   ok('scrolled down, the tabs stay and the title row goes', await vis(page, '#tidyTop .td-tabs') && !(await vis(page, '#tidyTop .td-row'))); await page.evaluate(() => scrollTo(0, 0)); await sleep(400); ok('and it comes back at the top', await vis(page, '#tidyTop .td-row'));
 
   // ---- 2 it lasts, and it leaves cleanly
+  await page.addInitScript(() => { window.__old = 0; window.__frames = 0; const look = () => { const e = document.getElementById('leagueSel'), b = document.getElementById('nlBar'); if (e || b) window.__frames++; if ((e && e.offsetHeight) || (b && b.offsetHeight)) window.__old++; requestAnimationFrame(look); }; requestAnimationFrame(look); });
   await page.reload(); await css(); await until(READY); await settle(page, 1200); ok('still on after a reload', await on(page) && await vis(page, '#tidyBar'));
+  { const f = await page.evaluate(() => [window.__old, window.__frames]); ok('and the usual bars never flash up while it loads', f[1] > 5 && f[0] === 0, f); }
   await page.click('#tidyBar [data-tdbar="more"]'); await sleep(200); await page.click('#nlSheet [data-tidysw]'); await settle(page, 900);
   ok('off from the same place: the usual bars are back and nothing of the new layout is left showing', !(await on(page)) && await vis(page, '#nlBar') && await vis(page, '#leagueSel') && !(await vis(page, '#tidyTop')) && !(await vis(page, '#tidyBar')) && !(await page.locator('#tidy-css').count()));
   const HEAD1 = await page.evaluate(() => { const h = document.querySelector('body > header').cloneNode(true); const n = h.querySelector('#tidyTop'); if (n) n.remove(); return h.innerHTML.replace(/\s+/g, ' '); }); const strip = s => s.replace(/\d+ (sec|min)s? ago|\d{1,2}:\d{2}( [AP]M)?/g, '#'); ok('the header is as it was', strip(HEAD1) === strip(HEAD0), `${HEAD0.length} ${HEAD1.length}`);
@@ -194,7 +197,9 @@ for (const width of [390, 1280]) {
 { const { ctx, page, until } = await open({ q: '?layout=0', store: { dtc_tidy: '1' } }); await until(READY); await settle(page); ok('?layout=0: off for this visit, the saved choice kept', !(await on(page)) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === '1'); await ctx.close(); }
 { const { ctx, page, until, errs } = await open({ width: 1280, height: 800, store: { dtc_tidy: '1' } }); await until(READY); await settle(page); ok('saved as on, a computer still gets the usual page', !(await on(page)) && !(await page.locator('#tidyTop, #tidyBar, #tidy-css').count()) && !errs.length); await ctx.close(); }
 
-// ================================================================ 5: no league, and a sync that fails
+// ================================================================ 5: its style sheet doesn't come; no league; a sync that fails
+{ MODE.nocss = true; const { ctx, page, until, errs } = await open({ store: { dtc_tidy: '1' } }); await until(READY); await settle(page); MODE.nocss = false;
+  ok("switched on, but its style sheet doesn't come: the usual page, whole, and the choice kept", !(await on(page)) && await vis(page, '#nlBar') && await vis(page, '#leagueSel') && !(await vis(page, '#tidyTop')) && !(await vis(page, '#tidyBar')) && !errs.length && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === '1', errs); await ctx.close(); }
 { const { ctx, page, errs } = await open({ saved: [], active: '', store: { dtc_tidy: '1' } }); await settle(page, 2500); await shot(page, 'tidy_noleague');
   ok('no league saved: the bars are there, nothing breaks, and a league can be added from settings', await vis(page, '#tidyBar') && await vis(page, '#tidyTop .td-tabs') && !errs.length && await wide(page) <= 0 && await (async () => { await page.evaluate(() => { document.querySelectorAll('[role="dialog"]').forEach(d => { if (d.offsetHeight) { const x = d.querySelector('[data-close], [id*="Close"], [aria-label*="lose"]'); if (x) x.click(); } }); }); await page.click('[data-td="set"]'); await sleep(300); return vis(page, '#btnOpenLeagueModal'); })(), errs); await ctx.close(); }
 { const { ctx, page, until } = await open({ store: { dtc_tidy: '1' } }); await until(READY); await settle(page, 1500); const pill = () => page.evaluate(() => document.getElementById('syncPill').textContent.trim()), w0 = await vis(page, '.td-warn'), p0 = await pill();
