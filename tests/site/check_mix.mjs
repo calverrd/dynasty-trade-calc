@@ -148,6 +148,11 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok('390: draws with no page error', !errs.length, errs.join(' | '));
   if (process.env.TW_CSS) ok('390: no sideways scroll', over <= 1, over);
+  // (Dec 24) the note over the table: scoring and build date in view, the rest folded, and a fold he opened stays open when the table draws again
+  const fold = () => page.evaluate(() => { const d = document.querySelector('#projPane details[data-projhow]'); return d && { open: d.open, h: d.parentElement.getBoundingClientRect().height, seen: d.parentElement.innerText.replace(/\s+/g, ' '), all: d.textContent }; });
+  const f0 = await fold(); await page.evaluate(() => document.querySelector('#projPane details[data-projhow] > summary')?.click()); await page.waitForTimeout(200); await ev(page, 'renderProj(), 1'); await page.waitForTimeout(200); const f1 = await fold();
+  ok('390: the note starts folded, with the scoring and the build date in view', !!f0 && !f0.open && f0.h < 90 && /Week 16 projections, .*(scoring|full PPR)/.test(f0.seen) && /Built Dec 22, \d+:48\s[AP]M [A-Z]+[^.]*\./.test(f0.seen) && !/weighed by a model/.test(f0.seen) && /weighed by a model/.test(f0.all), JSON.stringify(f0 && { ...f0, all: 0 }));
+  ok('390: opened, it stays open when the table draws again', !!f1 && f1.open && /weighed by a model/.test(f1.seen), JSON.stringify(f1 && { ...f1, all: 0, seen: 0 }));
   await page.close();
 }
 { // 8. last week's tags
