@@ -1,5 +1,5 @@
 # What does a future pick really buy? A little less than KTC says (Dec 24 2026; PLAN.md, pick_price.mjs, pick_price_out.txt)
-5,304 deals of 2026 in 12-team superflex leagues where one asset went for one to four players and nothing else, at KTC's list of that week: 2,899 times a player, 2,405 times a pick. What was given for a pick says which player it would have bought. Plan and code were committed before the one
+Deals of 2026 in 12-team superflex leagues where one asset went for one to four players and nothing else, at KTC's list of that week: 2,405 for a pick, and 2,899 prices for a player to compare them with (a player for a player counts both ways, so the output's "5304 deals" is prices, not deals). What was given for a pick says which player it would have bought. Plan and code were committed before the one
 run (597dd74).
 
 | Price in real trades against KTC's Mid | January to June | July to December 23 |
@@ -16,5 +16,5 @@ run (597dd74).
 **Where I'd look hardest for my own error**
 - The log doesn't say whose pick it is. If the picks that trade are later than Mid on average, 1% to 5% of the gap is that.
 - The method check was 1.00 and 1.01, so the lines themselves aren't the source.
-- Deals for players alone are a clean corner, 5,304 of the year's trades. Most deals mix.
+- Deals for players alone are a clean corner. Most deals mix.
 - One year. January's prices next year are the test of whether the gap stays this size.
