@@ -1,7 +1,7 @@
 # J64. One draft list a league: half the market's price, half our value
 
 Owner, Dec 24 2026: "The goal is to beat the market", with one list someone who knows nothing about the rookies could draft straight off; "It could be a toggle that just automatically sorts the prospects."
-**Status: built on branch `draft-list`, not live.** No ranking changes before Week 18 is over. It ships, or doesn't, by the 2024 rule below.
+**Status: built on branch `draft-list`, not live.** No ranking changes before Week 18 is over. It ships, or doesn't, by the 2024 rule below. Fable read it the same day; what that changed is in "Fable's read", and the rule was tightened for it before any 2024 result was opened.
 
 ## The list (frozen Dec 24 2026)
 `value = sqrt(what his market place returns x what our odds say he's worth)`. Sort by it; take the top name left. Both halves are in the league's own points over a replacement, Years 1-5.
@@ -16,13 +16,23 @@ Everything below had been seen before this folder was written, so `--history` is
 3. Does our value say anything the price doesn't? Yes in superflex: price + ours beat price alone in 5 of 5 classes with real prices (2019-2023); 1QB 4 of 5, range touching 0.
 4. Weights 0, .25, .5, .75, 1 on ours, each also with a "wait if he'll last" rule: .5 best or tied; waiting added nothing worth its trouble. Weight picked on the other classes, one for all leagues: .5 in 13 of 13.
 5. Draft slot in place of the odds: no gain in superflex, about half of it in 1QB. **So the superflex gain is the site's odds, and those were designed on these same classes** (each class is scored by a fit that never saw it, but the inputs were chosen with all of them in view).
-6. Real drafts of 2021-2023 replayed: superflex +0.5, 162 drafts, +16% over the managers' own picks; the 44 begun within three days of the NFL draft, +28%; up in all three classes. 1QB, 34 drafts: +10%, and -17% for 2023. The owner's own two finished 2023 drafts: about even in one, behind in the other.
+6. Real drafts of 2021-2023 replayed (out/checks.txt): superflex +0.5, 162 drafts, +9% over the managers' own picks (2021 even, 2022 even, 2023 +16%); the 44 begun within three days of the NFL draft, +24%, up in all three classes. 1QB, 34 drafts: +10%, and -17% for 2023. (This said +16%, +28% and "up in all three classes" for the 162: the sandbox's numbers, not this code's. Fable caught it.) The owner's own two finished 2023 drafts: about even in one, behind in the other.
 7. 24 other settings: up in 24. Trade value two and three years later (public values): about even with the market. **It wins on points, not shown on price.**
 
 8. After the list was frozen, a look back (pairs.py, out/pairs.txt; decides nothing): two men at one position whom our odds and the price order differently, League A. Where the list sided with us our man gave more 62 times, theirs 35; where it sided with the price, 64 to 62. Receivers with real prices, list with the price: 16 to 28.
    League C: 45 to 35, and 44 to 53. Within a position our odds alone are no better than the price; the blend backs them where the gap is big.
 
-**The clean rebuild (out/history.txt):** four leagues together +17.0% over the market [+8.5, +26.0] on Years 1-3, up in 12 of 13 classes; +10.2% without the two best. **By league it's uneven:** A +8.2%, B +9.0% (superflex prices), C +22.1%, D +28.7% (one-QB prices, where most of the past prices are a stand-in and real drafts were weakest, item 6). The sandbox version built the list on whichever years it was graded on and was up in 10 of 13; this one always builds on Years 1-5.
+**The clean rebuild (out/history.txt):** four leagues together +17.0% over the market [+8.5, +26.0] on Years 1-3, up in 12 of 13 classes; +10.2% without the two best. The 12 of 13 comes from averaging two kinds of league whose good years barely overlap: each league alone is up in 9 of 13, superflex together +8.6% and one-QB together +25.4%, 9 of 13 each. **By league it's uneven:** A +8.2%, B +9.0% (superflex prices), C +22.1%, D +28.7% (one-QB prices, where most of the past prices are a stand-in and real drafts were weakest, item 6). The sandbox version built the list on whichever years it was graded on and was up in 10 of 13; this one always builds on Years 1-5.
+
+## Fable's read (Dec 24): the arithmetic holds, the +17% doesn't travel
+It rebuilt the whole thing in its own code (+17.2%, 12 of 13, the same 2024 lists) and then asked what a new class should expect. Each point was rerun here with this lab's code (`--checks`, out/checks.txt) before anything was changed.
+- **With draft slot in place of the site's odds** (same formula, nothing tuned): superflex -0.9%, one QB +11.7%, four together +5.4%. So the superflex gain is the odds and nothing else, and those were designed on these classes.
+- **Worths and curve from classes already finished at the time** (2019-2023): A +8, B +9, C +9, D +15; leaving out only the class itself flatters the one-QB leagues.
+- **The one-QB gain is mostly quarterbacks** (94% and 81% of it, with RBs making up what WRs and TEs lose; Fable counts five men as 71% to 82%). Over 2021-2023, the classes with real one-QB prices, C -2.5% and D -3.2%.
+- **In superflex it is running backs:** 107% and 98% of the gain.
+- **The room matters:** if the others follow the market half as closely as real drafts do, superflex +6.0% and one QB +14.9%.
+- **What to expect of a new class:** Fable says about +6%, about +5% in superflex, one QB somewhere from 0 to +20, with one class swinging about 15 points in superflex and 34 in one QB. That's the figure to use, not +17%.
+- It found no class's own results in its own list. It couldn't check whether the odds' inputs were picked with the 2024 class's seasons already known; if any were, 2024 isn't fully clean either.
 
 ## The market orders (market_orders.csv: class, place, position, NFL pick; no league or draft in it)
 2019 and 2020: public dynasty values from the weeks after the draft. 2021-2024: median place in real Sleeper rookie drafts, started within 3 days of the NFL draft where there are 10 or more (superflex), else the whole summer's (1QB).
@@ -30,10 +40,19 @@ Everything below had been seen before this folder was written, so `--history` is
 
 ## The 2024 test (one look; runs once, after the 2026 season is final)
 - **Rows:** the 2024 class, Years 1-3 (2024-2026), Leagues A-D. **Its results haven't been opened by this lab.** Its lists are locked: `locked_2024.csv`, sha256 `4013b121c09489c08ce99cd397dc41071ec6cf1d5a4b28f144722424399e1675`, built from classes 2011-2023, the odds frozen in `../prospects_v3/live_on_b2s.csv` (Dec 22) and 2024's draft prices.
-- **Main:** the list's haul over the market's from every seat, % of the usual market haul, four leagues averaged.
-- **Rule.** SHIP: main above 0, and the 14-class average's 90% range above 0. SHIP, LABELED "IN TESTING": main at or below 0 but not under the floor, same range. DON'T SHIP: main under the floor, or the range touches 0. Floor = the worst one class in twenty should be, from 2011-2023 (out/history.json: average +17.0, sd 20.1, floor -16.0).
-- **What one class can say.** Not much. If the history is right, main is above 0 about 4 times in 5; if there's nothing there, 1 in 2. A pass is a small step, a result under the floor a real one. The 2025 class repeats it in January 2028. Two classes in a row below 0 and it comes off (JANUARY_PROCESS section 2's removal rule).
-- **Reported, not a bar:** 2024's real superflex drafts, replayed. (`../j33_rookie_order/fetch_drafts.py` makes the file, outside the repo.)
+- **Main:** the list's haul over the market's from every seat, % of the usual market haul. Two mains, judged apart: superflex (Leagues A and B averaged) and one QB (C and D).
+- **Rule (changed Dec 24 after Fable's read, before any 2024 result was opened; stricter than the first one).** Each kind of league on its own:
+
+| 2024 | The sort in that kind of league | What its note says |
+|---|---|---|
+| above 0 | goes on, labeled "In testing" | "On the 2024 class, its first clean test, it was N% ahead of the market. 2025 is next." |
+| 0 or below, not under the floor | goes on, labeled "In testing" | "On the 2024 class, its first clean test, it was N% behind the market. 2025 is next." |
+| under the floor | doesn't go on | nothing: the button isn't there |
+
+  Floor = the worst one class in twenty should be, from 2011-2023 (out/history.json): superflex -15.7, one QB -30.9. **The label comes off only when 2024 and 2025 are both above 0** (January 2028). Both at or below 0, and the sort comes off (JANUARY_PROCESS section 2's removal rule).
+- **What was dropped:** a plain SHIP on 2024 alone, one verdict for all four leagues, and "the 14-class average's range above 0", which could never have decided anything (it only failed far under the floor).
+- **What one class can say.** Not much. At the +5% to expect in superflex, 2024 is above 0 about 6 times in 10; with nothing there, 5 in 10. Two in a row above 0 with nothing there: 1 in 4.
+- **Reported, not a bar, one cut:** 2024's real superflex drafts with TE +0.5, all of them, replayed: against the managers' own picks and against the market from the same seats. (`../j33_rookie_order/fetch_drafts.py` makes the file, outside the repo.)
 - If January's refit changes the odds, the list is rebuilt on the new ones and `--history` run again before it goes live; the 2024 verdict is for these odds.
 
 ## The page (draft-board.html, Best available)
@@ -44,7 +63,7 @@ A fourth sort, "Draft list". It sorts the rookies by the value above for the lea
 50/50; Years 1-5; 6 games; 60 picks; teams / 2; the file's settings grid; a rookie with no odds keeps his market place. NUMBERS.md N228 to N230.
 
 ## Where I'd look hardest for my own error
-1. **The odds were designed on these classes.** Item 5. 2024 is the first clean one.
+1. **The odds were designed on these classes.** Item 5 and Fable's read. 2024 is the first clean one.
 2. **2017 and 2020 carry a lot.** history.txt prints the average without the two best classes.
 3. **Eight of 13 classes have no real prices.** The stand-in is NFL order; a real room of 2015 would have been sharper.
 4. **The list is built on Years 1-5 and graded on Years 1-3.** A class's own Years 1-5 never reach its list, but 2022 and 2023 can't teach it five-year worth yet.

@@ -14,11 +14,10 @@ def lock(lab, raw, out):
     pd.DataFrame(r, columns=["league", "market_place", "name", "pos", "pick", "value", "list_place"]).to_csv(out, index=False); return hashlib.sha256(open(out, "rb").read()).hexdigest()
 
 
-def verdict(main, all_, floor, boot):
-    """main = the 2024 class, four leagues together; all_ = 2011-2024 by class; floor = the worst one class in twenty should be (PLAN.md)"""
-    lo = boot(all_)[0]
-    if lo <= 0 or main < floor: return "DON'T SHIP"
-    return "SHIP" if main > 0 else "SHIP, LABELED IN TESTING"
+def verdict(main, floor):
+    """one kind of league (superflex or one QB): main = the 2024 class, its two leagues together; floor = the worst one class in twenty should be (PLAN.md)"""
+    if main < floor: return "DON'T SHIP"
+    return "SHIP, LABELED IN TESTING" + ("" if main > 0 else "; the page says it was behind the market on 2024")
 
 
 def run(lab, raw, drafts, say):
@@ -27,9 +26,8 @@ def run(lab, raw, drafts, say):
     say(f"The 2024 class, Years 1-3 (2024-2026). Lists locked Dec 24 2026, sha256 {sha[:12]}")
     for k, (l, fmt, R) in lab.LEAGUES.items():
         q = Q[Q.league == k].sort_values("market_place"); y = A.worth(l, 3, [2024]); w = np.array([y[at[(p, n)]] for p, n in zip(q.pos, q.pick)]); m, x = lab.sim(-q.market_place.values.astype(float), q.value.values, w, l["teams"], R); g[k] = 100 * (x - m) / H["base"][k]; say(f"  League {k}: market {m:.0f}, list {x:.0f} ({g[k]:+.1f}% of the usual market haul)")
-    main = float(np.mean(list(g.values()))); all_ = list(H["by_class"].values()) + [main]; say(f"  MAIN, four together: {main:+.1f}%"); say(f"  With 2024 in, 14 classes: {lab.line(all_)}"); say(f"VERDICT: {verdict(main, all_, H['floor'], lab.boot)}  (floor {H['floor']:+.1f}%)")
+    for p, ks in lab.PAIRS.items(): main = float(np.mean([g[k] for k in ks])); fl = H["pairs"][p]["floor"]; say(f"MAIN, {p} (League {' and '.join(ks)}): {main:+.1f}%. VERDICT: {verdict(main, fl)}  (floor {fl:+.1f}%)"); say(f"  reported, with 2024 in, 14 classes: {lab.line(list(H['pairs'][p]['by_class'].values()) + [main])}")
     if drafts:
         lab.load_ids(A, raw); d = json.load(open(drafts))["drafts"]
-        for n, t, days in (("+0.5, first 3 days", .5, 3), ("+0.5, all", .5, None), ("no premium, all", 0, None)):
-            r = lab.replay(A, d, [2024], days, True, t)
-            if len(r): say(f"  reported, real superflex drafts {n}: {len(r)} drafts, list {r.list.mean():.0f} against the managers' own {r.real.mean():.0f} ({100 * (r.list.mean() / r.real.mean() - 1):+.0f}%); better from {100 * r.win.mean():.0f}% of seats, worse from {100 * r.lose.mean():.0f}%")
+        r = lab.replay(A, d, [2024], None, True, .5)      # one cut, named in PLAN.md before the look
+        if len(r): say(f"  reported, real drafts, superflex, TE +0.5: {lab.replay_line(r)}")

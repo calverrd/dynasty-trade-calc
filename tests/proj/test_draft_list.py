@@ -20,10 +20,11 @@ class DraftList(unittest.TestCase):
         r = subprocess.run([sys.executable, "-I", os.path.join(LAB, "lab.py"), "--jan", d], capture_output=True, text=True); self.assertNotEqual(r.returncode, 0); self.assertIn("isn't final", r.stderr)
 
     def test_the_rule(self):
-        H = json.load(open(os.path.join(LAB, "out", "history.json"))); past = list(H["by_class"].values()); v = lambda m, p=past: jan.verdict(m, p + [m], H["floor"], lab.boot)
-        self.assertEqual(v(12), "SHIP"); self.assertEqual(v(0.1), "SHIP"); self.assertEqual(v(-8), "SHIP, LABELED IN TESTING"); self.assertEqual(v(H["floor"] - .1), "DON'T SHIP")
-        self.assertEqual(v(5, [1, -1] * 6), "DON'T SHIP")      # a good year on top of nothing isn't enough
-        self.assertAlmostEqual(H["floor"], np.mean(past) - 1.645 * np.std(past, ddof=1), places=1); self.assertEqual(len(past), 13)
+        H = json.load(open(os.path.join(LAB, "out", "history.json"))); plan = open(os.path.join(LAB, "PLAN.md")).read(); self.assertEqual(set(H["pairs"]), set(lab.PAIRS))
+        for p, q in H["pairs"].items():      # superflex and one QB are judged apart, each by its own floor
+            past, fl = list(q["by_class"].values()), q["floor"]; self.assertEqual(len(past), 13); self.assertAlmostEqual(fl, np.mean(past) - 1.645 * np.std(past, ddof=1), places=1); self.assertIn(f"{fl:.1f}", plan)
+            self.assertEqual(jan.verdict(40, fl), "SHIP, LABELED IN TESTING"); self.assertEqual(jan.verdict(.1, fl), "SHIP, LABELED IN TESTING")      # one good class never takes the label off
+            self.assertIn("LABELED", jan.verdict(-.1, fl)); self.assertIn("behind the market", jan.verdict(-.1, fl)); self.assertEqual(jan.verdict(fl - .1, fl), "DON'T SHIP")
 
     def test_the_locked_lists(self):
         f = os.path.join(LAB, "locked_2024.csv"); self.assertIn(hashlib.sha256(open(f, "rb").read()).hexdigest(), open(os.path.join(LAB, "PLAN.md")).read())
