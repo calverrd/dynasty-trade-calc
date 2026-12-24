@@ -46,6 +46,13 @@ say("\ncheck, passing game: what happened / the sum of the parts")
 for nm, m in (("rain 1+ mm with wind 15+", rainy & (wd >= 15)), ("rain 1+ mm with wind 10+", rainy & (wd >= 10)), ("Big (-10 or worse)", out & (fit["pass"] <= -10)), ("Some (-5 to -10)", out & (fit["pass"] <= -5) & (fit["pass"] > -10)),
               ("Slight (-2 to -5)", out & (fit["pass"] <= -2) & (fit["pass"] > -5)), ("None", out & (fit["pass"] > -2))):
     a, b, c = said(m); say(f"{nm}: {c} games ({100 * c / out.sum():.1f}% of outdoor games), {a:+.1f} / {b:+.1f}")
+say("\nout of sample: each season 2010-2026 by parts fit on the seasons before it (passing game)"); sea = g.season.to_numpy()[use]; oos = np.full(n, np.nan)
+for y in range(2010, 2027): b = solve(X, "pass", (sea < y).astype(float)); oos[sea == y] = 100 * (X[sea == y][:, 1:] @ b[1:])
+new = out & (sea >= 2010) & (Y["pass"][1] > 0); act = Y["pass"][0] / np.where(Y["pass"][1] > 0, Y["pass"][1], np.nan) - 1; base = 100 * np.average(act[new & (np.abs(oos) < 0.5)], weights=Y["pass"][1][new & (np.abs(oos) < 0.5)])
+for nm, m in (("Big", oos <= -10), ("Some", (oos <= -5) & (oos > -10)), ("Slight", (oos <= -2) & (oos > -5)), ("None", oos > -2)):
+    q = new & m; w = Y["pass"][1][q]; d = rng.integers(0, q.sum(), (N, int(q.sum()))); r = 100 * (act[q][d] * w[d]).sum(1) / w[d].sum(1) - base
+    say(f"{nm}: {int(q.sum())} games, {100 * np.average(act[q], weights=w) - base:+.1f} [{np.percentile(r, 5):+.1f}, {np.percentile(r, 95):+.1f}] / {np.average(oos[q], weights=w):+.1f}")
+say(f"correlation, {int(new.sum())} outdoor games: {np.corrcoef(oos[new], act[new])[0, 1]:.2f}")
 page = {"note": "What each kind of weather has added to or taken off fantasy points, in percent, against an ordinary day outdoors: [change, low, high], 90% range. scripts/backtests/weather_report (PLAN.md, second step). Read by the Weather tab only",
         "seasons": [2000, 2026], "through": int(g[g.season == 2026].week.max()), "games": int(known.sum()), "indoor_games": int(C["Indoors"].sum()), "cols": list(GROUP),
         "parts": {nm: {"g": int(m.sum()), "v": [[round(x, 1) for x in R[k][i + 1]] for k in GROUP]} for i, (nm, m) in enumerate(terms)}}

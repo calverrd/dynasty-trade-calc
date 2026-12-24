@@ -60,3 +60,7 @@ A game can sit in more than one class, as real games do.
   A change is shown as not clear when none of its parts is clear by itself.
 - Check, printed: the sum of the parts against what happened in games with rain and wind of 15+, with rain and any wind of 10+, and in every game at each level.
 - The heavier-is-worse rule holds here too: within a kind, a heavier part that isn't at least as bad (passing game) takes the lighter one's number for that kind, both fit as one term.
+
+## Third step: the same sums on seasons they never saw (filed Dec 23, after the second step's results, before its run)
+- For each season 2010–2026, the parts are fit on the seasons before it and added up for its games (same classes, same pooling as the final fit). Printed: what happened at each level, and the correlation of the
+  sums with what happened, game by game. A check only. If the "Big" games don't come in at least 5% under, the tab says the numbers are what has happened and gives no level.
