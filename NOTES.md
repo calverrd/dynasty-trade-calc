@@ -942,6 +942,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
     0.40, and 5,021 real star-for-pieces deals of 2026 fit at 1.05 where they come out even at 2.00. A league with ten uneven trades goes 29% of the way to that number. The strength at which the star's side is ahead in half the deals finds the true one. Two questions for January, the
     settings being the owner's (P15): that measure instead, and whether a league's going rate belongs in the grade at all, since most of what a star costs above KTC's formula is the price of a roster spot (with it counted the two sides are even, on the day and 26 weeks later).
     R48 (how far a league's own trades should move it) comes after that.
+  - J55. The chance a rookie is still there at your pick (filed Dec 24; scripts/backtests/rookie_lasts, branch `swarm/dec-updates`; three looks, plans filed first). Learned on 197 rookie drafts of 2025, tested on 248 of 2026: a plain curve on how far his KTC rank is from the pick
+    holds in every band (said 30%, there 27%; 50%, 46%; 72%, 69%; squared error 0.0677 against 0.0903 for strict KTC order). It doesn't once a draft is under way (said 30%, there 37%), so it shows only on a board nobody has picked from, and only after the NFL draft (late April), as tested.
+    On the Draft Board, on the owner's say, before the spring drafts. The 2027 class is its next test.
   - J49. The trade card's roster points between January and a league's rookie draft (filed Dec 24, from Roster room). The card counts today's open spots, so two players for one can read as free when the rookies will need the spot. Candidate: while the
     draft is ahead, the cut goes by Roster room's count and is worth what he has above the league's last spot (`rosterRoom`), for both teams. It changes the card's score, so it goes through the card replay (scripts/log/card_replay.mjs) and Lab 61's check first.
   **February (the Feb 20 pre-draft rebuild):**
