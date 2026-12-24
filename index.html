@@ -3934,12 +3934,12 @@
     // still on the old one shows last season's rosters under a green "Live". Nothing in the old league points to the new one: once its season is complete, your leagues for the next season
     // (or a commissioner's) are looked through for the one that came from it (its previous_league_id). Found: a bar on every page, and a line on My Players, with a button that moves you over.
     // ============================================================================
-    const RENEW = { by: {}, lists: {}, no: {} };   // by: old ID -> { id, name, season }; lists: one manager's leagues in one season, asked for once; no: "Not now", for this visit
+    const RENEW = { by: {}, lists: {}, no: {} };   // by: old ID -> { id, name, season }; lists: one manager's leagues in one season { at, p }: one answer serves every league that asks within a minute, and a later Sync asks again (it may have renewed since); no: "Not now", for this visit
     async function renewAsk(l, users) {
       const y = Number(l && l.season) + 1, me = String((l && l.me) || '').trim().toLowerCase(), U = users || []; if (!l || !l.id || l.status !== 'complete' || !y || RENEW.by[l.id]) return;
       // your own leagues first, then a commissioner's: the team may be under another username next season, and a visitor has none
       for (const u of new Set([...U.filter(x => x && me && String(x.display_name || '').toLowerCase() === me), ...U.filter(x => x && x.is_owner).slice(0, 2)])) {
-        const k = `${u.user_id}/leagues/nfl/${y}`, a = await (RENEW.lists[k] = RENEW.lists[k] || fetch(`https://api.sleeper.app/v1/user/${k}`).then(r => (r.ok ? r.json() : null)).catch(() => null));
+        const k = `${u.user_id}/leagues/nfl/${y}`, c = RENEW.lists[k] && Date.now() - RENEW.lists[k].at < 6e4 ? RENEW.lists[k] : (RENEW.lists[k] = { at: Date.now(), p: fetch(`https://api.sleeper.app/v1/user/${k}`).then(r => (r.ok ? r.json() : null)).catch(() => null) }), a = await c.p;
         if (!Array.isArray(a)) { delete RENEW.lists[k]; continue; }   // didn't answer: the next load asks again
         a.forEach(z => { const id = String((z && z.previous_league_id) || ''), sv = id && savedLeagues.find(s => s.id === id); if (sv) RENEW.by[id] = { id: String(z.league_id), name: z.name || sv.name, season: y }; });   // one list tells about every saved league in it
         if (RENEW.by[l.id]) { renewDraw(); mypRedraw(); return; }
