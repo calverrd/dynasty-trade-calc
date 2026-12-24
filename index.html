@@ -6323,8 +6323,9 @@
         // Picks that would bring the deal inside the Fair range once the value adjustment is applied
         const seenNames = new Set();
         // picks the short side's team actually owns come first (tagged), then generic picks
-        const shortTeam = shortSide === 'A' ? st.tA : st.tB, inDeal = new Set([...st.A, ...st.B].map(x => x.id));
-        const ownedPk = new Set(shortTeam && T[shortTeam] ? (T[shortTeam].pk || []).map(([id]) => id).filter(id => !inDeal.has(id)) : []);
+        const shortTeam = shortSide === 'A' ? st.tA : st.tB, mineIn = (shortSide === 'A' ? st.A : st.B).map(x => x.id), times = (L, id) => L.filter(x => x === id).length;
+        // (Dec 24) his while he owns more of it than he's sending: the other side's 2029 1st has the same row, and kept his own from being offered first and tagged
+        const pkIds = shortTeam && T[shortTeam] ? (T[shortTeam].pk || []).map(([id]) => id) : [], ownedPk = new Set(pkIds.filter(id => times(pkIds, id) > times(mineIn, id) && !inTradeOnce(id)));
         const fitCands = pool => pool
           .map(p => {
             const A2 = shortSide === 'A' ? [...st.A, { id: p.id }] : st.A;
@@ -6336,7 +6337,7 @@
           .map(x => x.p);
         const own = fitCands(P.filter(p => p.pick && ownedPk.has(p.id) && V[p.id] > 0)).slice(0, 3);
         own.forEach(p => seenNames.add(`${p.year}_${p.rd}_${p.tier}`));
-        const gen = fitCands(P.filter(p => p.pick && !p.alt && !ownedPk.has(p.id) && !(p.slot && inDeal.has(p.id)) && V[p.id] > 0))   // (Dec 24) not a slot already in the deal: there's only one 2027 1.24
+        const gen = fitCands(P.filter(p => p.pick && !p.alt && !ownedPk.has(p.id) && !inTradeOnce(p.id) && V[p.id] > 0))   // (Dec 24) not a slot already in the deal: there's only one 2027 1.24
           .filter(p => { const k = `${p.year}_${p.rd}_${p.tier}`; if (seenNames.has(k)) return false; seenNames.add(k); return true; });
         const pickCands = [...own, ...gen].slice(0, 4);
         chips.innerHTML = pickCands.length
