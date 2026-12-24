@@ -1,0 +1,33 @@
+Test 4. Real rookie drafts finished by noon CT on the Sunday after the NFL draft, and by the days after (drafts in this sample; superflex in brackets)
+2021 all 159 Sun noon: 0 (0) Sun midnight: 1 (0) Tue: 13 (9) Fri: 36 (26) +2 weeks: 87 (63) | started by Sunday midnight 32
+2022 all 267 Sun noon: 0 (0) Sun midnight: 4 (2) Tue: 16 (11) Fri: 50 (40) +2 weeks: 131 (108) | started by Sunday midnight 45
+2023 all 638 Sun noon: 0 (0) Sun midnight: 5 (2) Tue: 25 (20) Fri: 102 (87) +2 weeks: 325 (274) | started by Sunday midnight 73
+2024 all 746 Sun noon: 0 (0) Sun midnight: 8 (6) Tue: 31 (29) Fri: 132 (122) +2 weeks: 411 (357) | started by Sunday midnight 91
+2025 all 836 Sun noon: 0 (0) Sun midnight: 4 (3) Tue: 29 (28) Fri: 98 (86) +2 weeks: 378 (337) | started by Sunday midnight 81
+2026 all 910 Sun noon: 1 (1) Sun midnight: 3 (3) Tue: 24 (23) Fri: 116 (108) +2 weeks: 385 (357) | started by Sunday midnight 99
+names in the top 40 not matched: {(2021, 'Kylin Hill'): 51, (2021, 'Javian Hawkins'): 38, (2021, 'Tamorrion Terry'): 13, (2022, 'Carson Strong'): 10, (2022, 'Jalen Wydermyer'): 7, (2021, 'Jonathan Taylor'): 6, (2021, 'CeeDee Lamb'): 6, (2021, "D'Andre Swift"): 6}
+{2021: 159, 2022: 267, 2023: 638, 2024: 700, 2025: 700} drafts used
+G 0.39600 ['2021: 0.3785 (a 0.50 s 0.264)', '2022: 0.4423 (a 0.50 s 0.262)', '2023: 0.3733 (a 0.50 s 0.283)', '2024: 0.3899 (a 0.50 s 0.282)']
+N 0.37934 ['2021: 0.3640 (a 0.50 s 0.316)', '2022: 0.4225 (a 0.50 s 0.303)', '2023: 0.3634 (a 0.50 s 0.321)', '2024: 0.3675 (a 0.50 s 0.321)']
+L 0.37259 ['2021: 0.3593 (a 0.49 s 0.179)', '2022: 0.4125 (a 0.49 s 0.171)', '2023: 0.3594 (a 0.49 s 0.183)', '2024: 0.3592 (a 0.49 s 0.184)']
+shape: L
+2021: rows 176008, log loss race 0.3593 | ghosts 0.4290 (gap -0.0696 [-0.0748,-0.0638]) | plain spread 0.4135 (gap -0.0542 [-0.0708,-0.0394]) | Brier 0.1124 vs 0.1325 | right side of 50%: 84.3% vs 83.4%
+2022: rows 292755, log loss race 0.4125 | ghosts 0.4582 (gap -0.0458 [-0.0524,-0.0388]) | plain spread 0.4288 (gap -0.0163 [-0.0229,-0.0102]) | Brier 0.1263 vs 0.1435 | right side of 50%: 82.5% vs 82.0%
+2023: rows 689331, log loss race 0.3594 | ghosts 0.4282 (gap -0.0688 [-0.0716,-0.0656]) | plain spread 0.3929 (gap -0.0335 [-0.0383,-0.0300]) | Brier 0.1120 vs 0.1313 | right side of 50%: 84.6% vs 84.0%
+2024: rows 756329, log loss race 0.3592 | ghosts 0.4202 (gap -0.0610 [-0.0646,-0.0567]) | plain spread 0.3924 (gap -0.0332 [-0.0367,-0.0303]) | Brier 0.1112 vs 0.1279 | right side of 50%: 84.6% vs 84.6%
+calibration, the four held-out classes together (bin, share of rows, said, happened):
+  0%  12.3%  3.3%  5.9%
+  10%  5.3%  14.6%  13.9%
+  20%  4.8%  24.9%  21.6%
+  30%  4.6%  35.1%  31.5%
+  40%  4.8%  45.1%  41.0%
+  50%  5.2%  54.9%  53.0%
+  60%  6.8%  65.0%  65.2%
+  70%  9.0%  75.3%  76.8%
+  80%  15.2%  85.6%  88.0%
+  90%  32.1%  95.8%  96.4%
+FROZEN for 2025: shape L a 0.4932 s 0.1790
+
+real	3m5.773s
+user	5m47.952s
+sys	0m0.657s

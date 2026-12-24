@@ -66,3 +66,14 @@ Seen after test 1, on the development classes from pick 1 (`top` in lab_mix.py):
 - **Pass rule:** lower log loss than L in all four development classes held out, and the first three places from pick 1 (m = 1, 2, 3, 5, 8, 12) within 10 points on average
   (mean absolute gap, classes alike) and closer than L's. Then once on 2025. It is 2025's second use, so a pass there is weaker evidence than test 1's; it ships only if it beats L there too.
 - If it passes, tests 2 and 3 are run again with M (test 2 is only reported; test 3 keeps its rule).
+
+## Test 5: drafts still under way (filed Dec 24, 9:05 a.m., before any run)
+Test 4's count: next to no draft has finished by the Sunday after the NFL draft, when the owner's leagues draft, but about one in ten has started. Sleeper shows a live
+draft's picks as they're made. Does reading them help on that Sunday?
+- **Which drafts are scored:** those that started from noon that Saturday to midnight that Monday, classes 2021-2025. What's in hand for each: other drafts of its class and format
+  that had started by then. Sleeper doesn't say when each pick was made, so a draft's picks are spread evenly from its start to its last pick (an assumption: slow drafts
+  start fast, so it probably undercounts what would be in hand).
+- **Use:** a draft with c picks in says something about a player if he's been taken (log of his pick) or if c is past 1.25 x his place so far (then log of 1.25 x c). Each
+  player gets his own n; mixing as in test 3, with test 3's numbers, nothing refitted.
+- **Against:** the list alone, and the list with finished drafts only. **Pass rule:** lower log loss than both in at least 4 of 5 classes, and the 90% range of the gap to the
+  list alone below zero over all of them. 2025 is in it, so this is not a held-out result for the numbers, only a test of the idea.

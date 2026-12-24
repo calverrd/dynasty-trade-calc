@@ -1,0 +1,9 @@
+names in the top 40 not matched: {(2021, 'Kylin Hill'): 51, (2021, 'Javian Hawkins'): 38, (2021, 'Tamorrion Terry'): 13, (2022, 'Carson Strong'): 10, (2022, 'Jalen Wydermyer'): 7, (2021, 'Jonathan Taylor'): 6, (2021, 'CeeDee Lamb'): 6, (2021, "D'Andre Swift"): 6}
+{2021: 159, 2022: 267, 2023: 638, 2024: 700, 2025: 700} drafts used
+02-20 classes [2022, 2023, 2024, 2025] a 4.737 s 0.309 log loss 0.4809; with the draft-day spread 0.5565; by class ['0.504', '0.453', '0.455', '0.511']
+03-15 classes [2021, 2022, 2023, 2024, 2025] a 10.068 s 0.223 log loss 0.4819; with the draft-day spread 0.5353; by class ['0.449', '0.538', '0.526', '0.427', '0.470']
+04-15 classes [2021, 2022, 2023, 2024, 2025] a 5.092 s 0.223 log loss 0.4489; with the draft-day spread 0.4749; by class ['0.442', '0.494', '0.433', '0.412', '0.463']
+
+real	2m54.214s
+user	5m38.118s
+sys	0m0.664s
