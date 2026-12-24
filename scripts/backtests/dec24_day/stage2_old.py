@@ -32,7 +32,7 @@ if SHUF:   # results handed to other players of the same position and class-bloc
 # ---- what is scored: after team games 4, 8 and 12 of Year 2 (hits in Year 2 or 3); the end of Year 2 for those who missed (hits in Year 3); games 4, 8 and 12 of Year 3 for those who missed Year 2
 def rows(D):
     D = D[D.hit3.notna()].copy(); a = (D.si == 2) & (D.end == 0) & (D.k >= D.pos.map(S2.FIRST_K)); b = (D.si == 2) & (D.end == 1) & (D.hit2 == 0); c = (D.si == 3) & (D.end == 0) & (D.hit2 == 0) & (D.k >= D.pos.map(S2.FIRST_K))
-    D["part"] = np.select([a, b, c], ["in Year 2", "after Year 2", "in Year 3"], ""); D = D[D.part != ""].copy(); D["y"] = np.where(D.part == "in Year 2", np.maximum(D.hit2, D.hit3), D.hit3).astype(float); D["w"] = 1 / D.groupby("gid").k.transform("size"); return D.reset_index(drop=True)
+    D["part"] = np.select([a, b, c], ["in Year 2", "after Year 2", "in Year 3"], ""); D = D[D.part != ""].copy(); D["y"] = np.where(D.part == "in Year 2", np.maximum(D.hit2, D.hit3), D.hit3).astype(float); D["w"] = 1 / D.groupby(["gid", "part"]).k.transform("size"); return D.reset_index(drop=True)   # amendment 1: once in each part (once overall gave a Year 2 hit, who has no later rows, more weight than a miss)
 TF = lambda P: P[(P.end == 0) & ((P.si == 2) | (P.hit2 == 0)) & (P.imposs == 0)]            # fit_models' own training rows
 TN = lambda P: P[(P.si == 2) & (P.hit2 == 0) & P.hit3.notna()]
 FY, NY = (lambda q: q.hit_s.values.astype(float)), (lambda q: q.hit3.values.astype(float)); wF = lambda q: (1 / q.groupby(["gid", "si"]).k.transform("size")).values; wN = lambda q: (1 / q.groupby("gid").k.transform("size")).values

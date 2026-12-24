@@ -96,7 +96,7 @@ NOTES (J46c) has a third. So this is a repeat on seen seasons with a slightly fu
 The redraft site's rates (its scripts/backtests/scoring_extras) carried over. `counts.py`: our finished games against Sleeper's own first-down counts, and what Sleeper projects over what players get. `bonuses.mjs`: in the two
 built-in leagues that score yardage bonuses or 50-yard touchdowns, the points added on 2026 Weeks 1-15 against the real ones. Both read files saved from Sleeper's public stats and projections pages.
 
-## Part S. The Year 2-3 odds after the rookie year (stage 2), and the 1999-2010 classes (filed Dec 24, 9:50 am, before any score)
+## Part S. The Year 2-3 odds after the rookie year (stage 2), and the 1999-2010 classes (filed Dec 24 before any score, commit 0b02249)
 **Why.** Part R tested the end-of-rookie-year odds on classes nobody had scored. The update those players get in Years 2 and 3 (scripts/y2/y2_stage2.py: F, a hit this season; N, a hit next season for a player who misses this one) has only
 ever been read on the classes it is fit on. Its fits are thin: N learns from 5 to 20 hits a position.
 **Data.** The live builder's own panel and inputs (after team games 4, 8, 12 and the end of each season), on end-of-rookie-year odds held out by class: 1999-2010 by the fit on 2011-2023 (part R), 2011-2023 each class by the
@@ -110,3 +110,9 @@ others. WR, RB, QB before 2011 (no TE: snaps). QBs who sat as rookies are left o
 Results shuffled between players of a position are run first and must not pass. A pass changes nothing on the page now: model definitions are frozen until after Week 18, so it goes to Fable for January.
 **My odds:** S1 holds 90%; S2 25%; S3 20% (R2 and P1 both said no).
 **Where I'd look hardest for my own error:** the old classes' starting odds rest on the pick's usual prior (part R), so S1's "frozen" side is a little weaker than the page's; and 2011-2023 has been read many times for stage 1, once for stage 2's strength C.
+
+**Amendment 1 (Dec 24, after S1 and the development runs, before any score on 2011-2023).** A player counted once over all his rows. Someone who hits in Year 2 has 3 rows and someone who misses has 7, so each row of a hit weighed more than
+twice a miss's, and that rewards any form that says more. Seen in S1's said-against-did line (said 34%, "did" 53%). Now he counts once in each part (in Year 2, after Year 2, in Year 3), where everybody has the same number of rows. S1 is
+printed again with it. The development runs weren't affected (F is weighed by player and season, N among players who missed). The rule doesn't change.
+**S1 shuffled** says nothing: the frozen side isn't refit, so on shuffled results any fit near the average beats it. S2 and S3 refit both sides, so their shuffles count.
+**Development picks (out/stage2_dev.txt):** F the average of today's and one fit at strength 1.0 (-0.0015 [-0.0048, +0.0021], 8 of 12); N one fit at 0.3 (-0.0114 [-0.0215, -0.0018], 6 of 12).
