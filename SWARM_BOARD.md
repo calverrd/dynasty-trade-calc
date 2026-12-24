@@ -1035,3 +1035,11 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Tests: all 41 site checks and 26 other test files pass on 1c03b01 (check_moments 5,024 of 5,024). check_scout_audit 50 (was 36), tests/proj/test_two_way.py 5 (new). Not run here: the six that need raw downloads, a props log or the
   owner's name list.
 - Gemini, Dec 23, on eb1289d: all three confirmed, no blockers. Main merged in after its pass changed no file a page reads (January plans only). Pushed Dec 23 (the owner typed it).
+
+### Log — Scoring code for J33, J34 part A and J39 with J30 (Dec 23, branch `jan-code-dec23` off main 98cad5e)
+- Owner, on starting the code now and running nothing until Week 18 is over: "yes".
+- New: scripts/backtests/season_final.py (the guard), j33_rookie_order, j34_line_days, j39_neutral (PLAN.md and code in each), tests/proj/test_jan_labs.py. The plans' text moved out of jan_more/PLANS.md. JANUARY_RUNBOOK.md steps 17 to 19; NOTES J33 to J39.
+- No page, builder, model or data file changed. Nothing real was scored. Run on real files, without a score of anything new: J33's and J34's step 0 (both equal today's), J39's row check, and the lines' history.
+- Tests: 25, all passing; 21 deliberate breaks of the code, all caught (two weren't at first, and got better tests).
+- Found on the way: J7's Tuesday reading has to come from the saved Tuesday snapshots, so it has Weeks 14 to 17 at most.
+- Needs: Gemini's pass on the code; J7's REGISTER line and Tuesday script; the owner's `push`.

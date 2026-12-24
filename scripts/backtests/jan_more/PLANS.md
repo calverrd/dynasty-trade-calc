@@ -4,7 +4,7 @@ Owner, Dec 23: "yes. write the plans for january." They come from a read of abou
 
 **Numbers:** first filed as J32 to J38, and moved up one the same day (J33 to J39): J32 went to a player-card item on main. Gemini's reviews of Dec 23 use the old numbers.
 
-**Status: drafts, nothing registered.** Rule 10 wants a plan and its scoring code in one commit before the first run. The code isn't written, so each section
+**Status: J33, J34 part A and J39 are filed with their code (Dec 23). The rest are drafts, nothing registered.** Rule 10 wants a plan and its scoring code in one commit before the first run, so each section
 moves into its own folder with its script, and is frozen there, after Fable's review of the plans (JANUARY_PROCESS §3, "before the first run"). Gemini reviewed them Dec 23; what came of it is at the end.
 No number, model or page changes from this file.
 
@@ -38,63 +38,13 @@ The weekly set has its 8 looks for 2027, the lowest at 35%, so under the owner's
 
 ## J33. The real order of rookie drafts
 
-**Question.** The pick odds (data/pick-odds) have no past rookie draft position to rest on, so N71 stands in for it: NFL pick order with RBs moved up 18 (R39: "against
-the few seasons of real rookie ADP that can be found"). Sleeper has the real drafts. How far off is the stand-in, and what do the odds look like with it fixed?
-
-**Rows.** Finished rookie drafts in dynasty leagues the trade log already knows, and the same leagues in earlier years (`previous_league_id`). A rookie draft: at
-least 75% of its picks from that year's class, 12+ picks, 8–14 teams for the main test, no keepers, and held after that year's NFL draft (the stand-in is NFL pick order; 10 of 329 were held before it). Superflex and 1QB apart. Classes 2021–2026: Sleeper has almost none before
-(2 superflex drafts each in 2019 and 2020), which is the reason for the window (rule 5).
-
-**The pick odds rest on nine classes, 2015–2023** (`CLASSES`, build_pick_odds.py). Real drafts exist for the last three.
-
-**What's done (a correction, no look).** In a class with 20+ real drafts of the format, a player's place is his real average slot. 2015–2020, and any class or format with fewer, keep the stand-in with RB 18. Every cell that changes is listed, with the count of players who change group; the owner decides.
-- **Players in fewer than half the drafts** (16 to 39 a class so far, against 46 in half or more) have no fair average: the drafts that skipped them don't count against it. They go after the last player with a real slot, in the stand-in's order.
-- **TE premium.** The page labels these slots "mostly TE-premium leagues". They are: 7 of 8 superflex drafts seen for 2021, 19 of 24 for 2022, 31 of 40 for 2023. With a premium TEs go 2.2 slots earlier, QBs 1.2 later, RBs and WRs within 0.5. The order without a premium is printed beside it, and a format that reaches 20 drafts a class on its own gets its own order in place of the label.
-
-**Dropped: a refit of the shift (Fable, Dec 23).** New leagues of the same six classes can't tell us more about 2015–2020 than the drafts already seen, whose answer is half known (below). RB 18 stays for the older classes until other evidence turns up. That may be a second source of rookie-only drafts with older seasons: **first check, before anything is planned on it: does it reach 2015, and can superflex and TE premium be told apart?**
-Both are open questions (NOTES, J41).
-
-**Reported, not a bar:** for 2021–2023, what the rebuilt odds say at each real draft slot against what those players did.
-
-**Seen (Dec 23).** 335 rookie drafts from 110 leagues. Superflex gap by RB shift: 0 → 5.91, 18 → 5.35, 24 → 5.26, 30 → 5.18, **36 → 5.12**, 42 → 5.16. With TEs down 20 as well, 4.93.
-1QB (139 players, 2024–26): 6.68 at 18, 6.20 at 42 or more. Best shift by class 60 / 39 / 42 / 21 / 36 / 48, so the exact number is soft. Odds rebuilt at 36: superflex picks 9–12, 54% → 50%;
-5–8, 54% → 56%; 1QB 5–8, 61% → 53%; most others within 4 points.
-**Seen again (Dec 23, after Gemini's note on classes).** The refit's own comparison (one RB shift, S1; a shift each for RB, TE and QB, S2) run on those same drafts: S1 −0.20 slots [−0.37, +0.06], S2 −0.30 [−0.55, −0.04], each better in 5 of 6 classes (2024 the exception). That is why it was dropped.
-
-**Checks.** At RB 18 the rebuild equals the live file cell for cell (it did). A draft with a third of its picks veterans has to be thrown out by the filter. Sleeper calls: about 1,250 for 110
-leagues, 8 a second; 600 leagues is under 20 minutes on GitHub Actions.
-
-**Hand-set.** 75%, 12 picks, 8–14 teams, half the drafts, 20 drafts a class and format.
-
-**Where I'd look hardest for my own error.** The leagues aren't random: they are reached from a few seed leagues, so their managers may draft alike. Split them by seed and by size and see whether the slots
-move. And the table now mixes two kinds of class: real slots for three, a stand-in for six. A group's hit rate can move only because the two kinds disagree; print each group's rate for the two apart.
+**Filed with its code, Dec 23: ../j33_rookie_order/PLAN.md.** That file is the plan now; this section is only a pointer.
 
 ---
 
 ## J34. Lines as they stood on each build day
 
-**Question.** The projection is trained and graded on closing lines, but the page shows a Tuesday number built on Tuesday's lines. METHODS lists this as a weak spot. How much of what the backtests credit
-to the lines is there on a Tuesday?
-
-**Rows.** The git history of nflverse's schedule file holds the lines as posted, many commits a day. The last commit before each day the page rebuilds: Tuesday 3 p.m. Eastern, Wednesday, Thursday and Saturday mornings, and Sunday an hour before the early games (stats-refresh.yml, proj-refresh.yml). Seasons 2021–2025, Weeks 2–18, walk-forward;
-2020 has only 85% of the lines and is reported apart; nothing exists before (rule 5). 2026 Weeks 2–18 are a check, not a decider (already a veto season).
-
-**Part A, an audit (no look, no pass rule).** The shipped model, trained as today, scored on closing lines (what we report), on each build day's lines (what the page had), and on no lines (each team's average implied points in this season's earlier weeks only, pulled toward last season's; never the week being scored or later ones).
-Report squared error, bias and start / sit pairs by position, and the share of the lines' gain that is left on each day. METHODS and How it works take the table, not one Tuesday number.
-**J7 depends on it.** Rule, to be written in REGISTER before the read: J7 ships only if it passes on Tuesday's lines **and** on closing ones. The audit can stop J7; it can't pass it.
-
-**Part B, one look (waits for a slot, and for part A).** It runs only if part A shows a third or more of the lines' gain gone on Tuesday: with less than that there's too little for a shrink to win back. One extra shrink on the line inputs: distance from the team's average so far, times s, with s fit on earlier seasons only. 2020's lines (85% there) are the seed for 2021 and are not scored, which leaves five scored seasons, 2021–2025. Pass: squared error lower on Tuesday-built numbers with its range
-below 0, at least 4 of 5 seasons, bias rule kept.
-
-**Seen (Dec 23).** Even weeks 2–16: every line present 2021–2026; the commit used was 0.2 hours old in the middle case, 15.7 at most. From Tuesday to kickoff a team's implied points move 0.73 on average, and 2 or more in 7% of
-cases. No projection has been scored on them. Lines for later weeks are in the history only for some seasons (next week: 38% in 2021, 93% in 2023, 90% in 2026, about none otherwise), so Schedule Edge's look-ahead can't be tested this way.
-
-**Checks.** The commit's time, not the file's date, sets "as of"; a test plants a line posted at 3:01 p.m. and it must not be used. On Sunday's last commit the lines equal today's file.
-
-**Hand-set.** The five times above (when the refreshes run); a third.
-
-**Where I'd look hardest for my own error.** A commit can carry an old line: check that lines do move within the week. Injury tags have the same fault (the backtest knows Sunday's), and this doesn't touch it, so don't call the result
-"what a Tuesday number is worth".
+**Filed with its code, Dec 23: ../j34_line_days/PLAN.md.** That file is the plan now; this section is only a pointer. Part B isn't written: it needs part A's answer and a slot.
 
 ---
 
@@ -231,16 +181,7 @@ yes / no as a percent it is better in all five on both questions, and 60 drafts 
 
 ## J39. Neutral-site games (bug fix)
 
-**What's wrong.** The schedule file names a home team in games abroad, and build_proj.py gives it the home edge. It also trusts that file's roof: for 2025's games abroad it holds the listed home team's own US stadium, and for 2026 it calls Melbourne, Paris and Munich domes, which are open-air.
-
-**Size.** 65 regular-season games since 2013, 7 in 2025 and 9 in 2026, every one already played. So **no projection on the site is wrong because of it today**, and nothing needs to go out before January. The home flag moves a QB 0.52 points, others 0.02–0.07; the indoor flag QB 0.44, WR 0.47.
-
-**Do.** `is_home` = 0 for both teams when `location` is "Neutral"; the roof from stadiums.json by stadium. That file already has 2026's nine right: Melbourne, Paris and Munich open, Madrid's Bernabéu retractable. For a retractable roof the schedule file's open / closed is kept (it says closed for Week 9), as at the five US ones. So no neutral game is made outdoors just for being abroad. And the 2025 games' real stadiums are added by hand from the league's schedule. Two of 2025's roofs are wrong for it: Week 1 (São Paulo, listed as a dome) and Week 10 (Berlin, listed closed) were open-air. Week 11 (Madrid) is listed as the home team's outdoor stadium, so that roof's state that day has to be looked up. Rio 2026 is marked `open`, which the builder already reads as
-outdoors (`is_dome` counts only dome and closed). Same rule in Schedule Edge and wherever else both files are joined. With J30, in one rebuild, each reported alone.
-
-**Test.** Walk-forward error by season, before and after, reported. It stops only if error is worse with its range clear of 0: "not worse in every season" would fail by noise. With 130 team-games it can't be shown to help, and doesn't need to be.
-
-**Where I'd look hardest for my own error.** Some "Neutral" games are moved home games (weather, a stadium in use), where the listed home team may have had the crowd. Read Dec 23, with Fable's list: six of the 65 are moved US home games, Buffalo at Ford Field (2014, 2022), San Francisco's three in Arizona (2020) and New Orleans in Jacksonville (2021). They lose the home edge too: the team wasn't at home, and the crowd was thin or absent.
+**Filed with its code, Dec 23: ../j39_neutral/PLAN.md.** That file is the plan now; this section is only a pointer.
 
 ---
 

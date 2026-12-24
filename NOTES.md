@@ -883,8 +883,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - J33 to J39. Seven more, drafted Dec 23 (owner: "yes. write the plans for january."): scripts/backtests/jan_more/PLANS.md. J33 real rookie draft
     order for the pick odds, 2021–2023 only (a correction, not a test); J34 lines as they stood on each build day (part A before J7 is read; J7 must pass on both); J35 Questionable teammates (parked: too small to see); J36 FantasyCalc's own
     adjustment for uneven trades (when 300 new trades are in, about April); J37 wind gusts (logged from now, tested after 2027); J38 a percent for "will he last to my next pick" (2027
-    drafts, two windows; **a task before the draft:** the script that rebuilds the board's daily order and a daily count of picks made, on `main` from draft night); J39 neutral-site games. J34 B and J37 have no slot in 2027's weekly budget. Drafts: each needs its scoring code in the same commit (rule 10),
-    before a run. Gemini and Fable reviewed them Dec 23, J33's rewrite included.
+    drafts, two windows; **a task before the draft:** the script that rebuilds the board's daily order and a daily count of picks made, on `main` from draft night); J39 neutral-site games. J34 B and J37 have no slot in 2027's weekly budget. Gemini and Fable reviewed them Dec 23, J33's rewrite included.
+    **J33, J34 part A and J39 (with J30) have their scoring code (Dec 23, branch `jan-code-dec23`):** scripts/backtests/j33_rookie_order, j34_line_days, j39_neutral, each with its PLAN.md; commands in JANUARY_RUNBOOK.md, steps 17 to 19;
+    25 tests in tests/proj/test_jan_labs.py. Nothing has been scored, and the scripts refuse to before the season is final. The other plans still need theirs (rule 10). Still to write before J7 is read: its Tuesday reading, from the
+    saved Tuesday snapshots (Weeks 14–17 at most), and its line in REGISTER.
   - J40. Sleeper's "NA" tag (not active; filed Dec 23, from Gemini's read of the tag lists). 14 of the 15 players who carry it in the Week 16 projections have no team. The other is Rashod Bateman ("Personal"):
     Sleeper projects nothing for him, our model 6.2, and Proj shows 1.9 with NA beside him. Whether NA should mean 0, as Out does, can't be told yet: he is the only one in the projection logs of Weeks 13–16. Do: count
     who played among players tagged NA with a team, from the logs by then, and put it in `INJ_OUT_WK` and the builder's `RULED_OUT` (which has no NFI either) if hardly any did.
