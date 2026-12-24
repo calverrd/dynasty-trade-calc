@@ -1,0 +1,36 @@
+name: News feed trial
+
+# A one-day trial on its own branch; the live site and main never see it (scripts/news/trial.py says why). Three jobs in a row, about 16 hours,
+# so it covers a day's practice reports and an evening game. Each saves its counts to this branch when it ends.
+on:
+  push:
+    branches: [news-trial]
+    paths: ["scripts/news/trial.py", ".github/workflows/news-trial.yml"]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: news-trial
+  cancel-in-progress: true
+
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      max-parallel: 1
+      matrix:
+        part: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: news-trial
+      - name: Watch the feed
+        run: python3 -u scripts/news/trial.py news-trial/seen.json
+      - name: Save the counts
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add news-trial && (git diff --cached --quiet || (git commit -qm "News trial: counts" && git push origin HEAD:news-trial))
