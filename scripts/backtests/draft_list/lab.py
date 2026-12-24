@@ -230,6 +230,9 @@ def main():
                 what[k] = {p: 100 * v / sum(t_.values()) for p, v in t_.items()}
             say("F4. Share of the gain by position: " + "; ".join(f"{k} " + ", ".join(f"{p} {v:+.0f}%" for p, v in d_.items()) for k, d_ in what.items()))
             w0 = lab.worth; lab.worth = lambda l, H, classes: w0(l, H, classes, True); show("F8. The floor of 0 on the whole window instead of each season", gains(lab, 3, C)); lab.worth = w0
+            import itertools
+            four = dict(LEAGUES); LEAGUES.clear(); [LEAGUES.__setitem__(f"{t}|{sf}|{te}|{wr}", (L(t, 2, wr, 2, sf, tep=te), "sf" if sf else "1qb", 4)) for t, sf, te, wr in itertools.product((10, 12, 14), (1, 0), (0., .5, 1.), (2, 3))]; G = gains(lab, 3, C); LEAGUES.clear(); LEAGUES.update(four)
+            for sf, n in ((1, "superflex"), (0, "one QB")): q = [np.mean([v[0] for v in G[k].values()]) for k in G if k.split("|")[1] == str(sf)]; say(f"Item 7. {len(q)} other {n} settings (10, 12, 14 teams; TE 0, .5, 1; 2 or 3 WR; 2 RB, 2 FLEX): up in {sum(x > 0 for x in q)}, {min(q):+.1f}% to {max(q):+.1f}%")
             say("F5. 2019-2023, worths and curve from classes already finished then: " + ", ".join(f"{k} {np.mean(v):+.1f}" for k, v in r.items()))
             if len(a) > 2:
                 load_ids(lab, raw); d = json.load(open(a[2]))["drafts"]; say("F2. Real drafts of 2021-2023")
