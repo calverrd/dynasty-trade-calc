@@ -1509,6 +1509,25 @@
       let k = 0; for (let i = 0; i < n; i++) if (!order[i]) order[i] = rest[k++];
       return { order, note: `${done.join(', ')} set by Sleeper's ${tb1 || tb3 ? 'Toilet Bowl' : ''}${(tb1 || tb3) && ch ? ' and ' : ''}${ch ? 'championship' : ''} results` };
     }
+    // (Dec 24) How far each team gets in a bracket's race for first place: the round it goes out in, or one past the last round for the winner. A game Sleeper has settled counts as settled. One still to
+    // play goes to the better record (fav: 0 = best), so nobody is shown at a pick he can't land any more. A pairing Sleeper hasn't posted is best against worst of those left. null: no bracket that adds up
+    function playoffRun(arr, fav) {
+      const B = (Array.isArray(arr) ? arr : []).filter(e => e && Number(e.r) > 0), R = Math.max(0, ...B.map(e => Number(e.r))), num = v => (v == null ? null : Number(v));
+      const out = new Map(), won = {}, left = new Set(); let decided = 0, games = 0;
+      for (let r = 1; r <= R; r++) {
+        const gs = brTitleGames(B, r).map(e => ({ e, t: [1, 2].map(i => { const f = e[`t${i}_from`]; return num(e[`t${i}`]) ?? (f && f.w != null ? won[f.w] ?? null : null); }) }));
+        if (r === 1) { gs.forEach(g => g.t.forEach(t => left.add(t))); brTitleGames(B, 2).forEach(e => [e.t1, e.t2].forEach(t => { if (t != null) left.add(Number(t)); })); }   // round 2's teams: those with a bye
+        if (!gs.length || left.has(null) || (r > 1 && left.size !== 2 * gs.length)) return null;
+        const free = [...left].filter(t => !gs.some(g => g.t.includes(t))).sort((a, b) => fav(a) - fav(b));
+        if (r > 1) gs.forEach(g => { if (g.t[0] == null) g.t[0] = free.shift(); if (g.t[1] == null) g.t[1] = free.pop(); });
+        for (const { e, t: [a, b] } of gs) {
+          const w = e.w != null ? Number(e.w) : fav(a) <= fav(b) ? a : b; if (a == null || b == null || a === b || (w !== a && w !== b)) return null;
+          games++; if (e.w != null) decided++; won[e.m] = w; out.set(w === a ? b : a, r); left.delete(w === a ? b : a);
+        }
+      }
+      if (left.size !== 1) return null;
+      out.set([...left][0], R + 1); return { out, R, decided, games };
+    }
     const LEAGUE_RULES = { '1312492943805779968': QUOTA_LOTTERY_RULES, '1180587471338332160': QUOTA_LOTTERY_RULES, '1312070951269076992': DIV_BRACKET_RULES, '1181014173902921728': DIV_BRACKET_RULES };
     // (Dec 24) a league that renews gets a new ID: its rules are found by this one, by the IDs the saved league had before (was; see renewSwitch) or by last year's
     const rulesOf = l => (l ? [l.id, ...(l.was || []), l.prevId].map(id => LEAGUE_RULES[id]).find(Boolean) : null) || null;
@@ -3477,7 +3496,7 @@
         const fcUrl = `./data/fc/fc-${numQbs === 2 ? 'sf' : '1qb'}-ppr${fcPpr === 0.5 ? '05' : fcPpr}-none.json`;
 
         FC_CAPPED = false;
-        // Toilet Bowl leagues (League C): Sleeper's brackets fix picks 1–4 and 11–12 once those games are played
+        // Toilet Bowl leagues (League C): Sleeper's brackets fix picks 1–4 and 11–12 once those games are played. (Dec 24) Every league: they say which playoff team picks when (playoffRun)
         const tbLeague = rulesOf(activeLeague)?.draft === 'toiletbowl';
         // (Dec 24) Leagues renew for the next season around New Year's and hold their rookie draft in spring, about four months later. Every pick of that draft used to drop off the
         // site the day a league renewed: its season was the new one, so the next draft was taken to be the year after. Until it's held, this season's picks are still picks, in the
@@ -3485,7 +3504,8 @@
         const early = beforeDraft(activeLeague), lastId = early && Number(activeLeague.prevId) ? activeLeague.prevId : activeLeague.id;
         const ask = path => fetch(`https://api.sleeper.app/v1/${path}`).then(r => (r.ok ? r.json() : null)).catch(() => null), did = early && activeLeague.draftId;
         const earlyP = Promise.all([lastId !== activeLeague.id ? ask(`league/${lastId}/rosters`) : null, did ? ask(`draft/${did}`) : null, did && activeLeague.status === 'drafting' ? ask(`draft/${did}/picks`) : null]);
-        const bracketP = tbLeague ? Promise.all(['losers_bracket', 'winners_bracket'].map(b => fetch(`https://api.sleeper.app/v1/league/${lastId}/${b}`).then(r => (r.ok ? r.json() : [])).catch(() => [])))
+        const poOn = early ? lastId !== activeLeague.id : /^(post_season|complete)$/.test(activeLeague.status);   // Sleeper's status from the first playoff week on
+        const bracketP = tbLeague || poOn ? Promise.all(['losers_bracket', 'winners_bracket'].map(b => (b === 'losers_bracket' && !tbLeague ? [] : fetch(`https://api.sleeper.app/v1/league/${lastId}/${b}`).then(r => (r.ok ? r.json() : r.status === 404 ? [] : null)).catch(() => null))))
           : Promise.resolve([[], []]);
         const [fcRes, uRes, rRes, tpRes] = await Promise.all([
           fetch(fcUrl, { cache: 'no-cache' }).catch(() => ({ ok: false })),
@@ -3736,37 +3756,36 @@
         // that misses the playoffs would project behind a 17–11 Top Division team that makes them.
         const lr = rulesOf(activeLeague);
         const dq = lr?.quota;
+        const pfOf = r => (r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100;
+        const best = stand.slice().sort((a, b) => (winsOf(b) - winsOf(a)) || (pfOf(b) - pfOf(a))), fav = rid => best.findIndex(r => r.roster_id === rid);   // the field is by record
+        // (Dec 24) The playoff teams pick in the order they go out, the champion last: true of all 9 rookie drafts League A, B and D have held after a season on Sleeper (60 picks). Worst record first, the
+        // rule here before, put a team 1.9 picks off on average; with round 1 in it's 0.8, with the whole bracket 0.4 (scripts/backtests/draft_order). Out in the same round: worst record first, as before
+        const [lbr, wbr] = orderSet ? [[], []] : await bracketP; if (run !== SYNC_RUN) return;
+        if (!lbr || !wbr) sleeperBad.push('playoff bracket');
+        const here = x => (x && x.decided && [...x.out.keys()].every(rid => fav(rid) >= 0) ? x : null), po = here(playoffRun(wbr, fav));   // from the first result on: before it, a guess at every game does no better (2.0)
+        let field = po ? new Set(po.out.keys()) : null; BRACKET_NOTE = '';
+        const byRun = x => (a, b) => x.out.get(a.roster_id) - x.out.get(b.roster_id);
         if (orderSet) sortedForDraft.sort((a, b) => setAt.get(a.roster_id) - setAt.get(b.roster_id));
         else if (lr?.bracket && stand.some(r => Number(r.settings?.division))) {
           // League C: the 4 teams outside the division bracket play the Toilet Bowl for 1–4; project its favorite (best
           // record, then PF) at 1.01. Then the playoff field worst-first for 5–12 (the final decides 11 and 12).
-          const pfOf = r => (r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100;
-          const best = stand.slice().sort((a, b) => (winsOf(b) - winsOf(a)) || (pfOf(b) - pfOf(a)));
-          const field = new Set(playoffSeeds(best.map((_, i) => i), lr.bracket.length, null, best.map(r => Number(r.settings?.division) || 0), lr.bracket).map(i => best[i].roster_id));
-          const out = best.filter(r => !field.has(r.roster_id)), inn = sortedForDraft.filter(r => field.has(r.roster_id));
+          field = field || new Set(playoffSeeds(best.map((_, i) => i), lr.bracket.length, null, best.map(r => Number(r.settings?.division) || 0), lr.bracket).map(i => best[i].roster_id));
+          const out = best.filter(r => !field.has(r.roster_id)), inn = sortedForDraft.filter(r => field.has(r.roster_id)), tb = here(playoffRun(lbr, fav));
+          // (Dec 24) the brackets rule picks out before they settle them: a team that has lost can't be in either final (League C's 1.01 went to one that had)
+          if (tb && out.every(r => tb.out.has(r.roster_id)) && tb.out.size === out.length) { const p3 = lbr.find(e => e.p === 3 && e.w != null); out.sort((a, b) => byRun(tb)(b, a) || (p3 ? (b.roster_id === p3.w) - (a.roster_id === p3.w) : 0)); }
+          if (po) inn.sort((a, b) => Math.max(po.R - 1, po.out.get(a.roster_id)) - Math.max(po.R - 1, po.out.get(b.roster_id)));   // 5–10 by record, whichever round they went out in
           sortedForDraft.splice(0, sortedForDraft.length, ...out, ...inn);
-        } else if (activeLeague.draftOrder === 'maxpf' && !dq && !lr?.bracket) {
+        } else {
           // Max PF (League A, owner Nov 25): lowest Max PF orders the non-playoff teams only; the playoff field (top
-          // playoffTeams by record, then PF) picks after them, worst record first, the same as the League tab's model
-          const pfOf = r => (r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100;
-          const best = stand.slice().sort((a, b) => (winsOf(b) - winsOf(a)) || (pfOf(b) - pfOf(a)));
-          const field = new Set(best.slice(0, Math.min(best.length, Number(activeLeague.playoffTeams) || 6)).map(r => r.roster_id));   // N109
-          const out = sortedForDraft.filter(r => !field.has(r.roster_id));
-          const inn = best.filter(r => field.has(r.roster_id)).reverse();
-          sortedForDraft.splice(0, sortedForDraft.length, ...out, ...inn);
-        } else if (dq && stand.some(r => Number(r.settings?.division))) {
-          const pfOf = r => (r.settings?.fpts || 0) + (r.settings?.fpts_decimal || 0) / 100;
-          const best = stand.slice().sort((a, b) => (winsOf(b) - winsOf(a)) || (pfOf(b) - pfOf(a)));   // the field is by record
-          const field = new Set(playoffSeeds(best.map((_, i) => i), 0, dq, best.map(r => Number(r.settings?.division) || 0)).map(i => best[i].roster_id));
-          const out = sortedForDraft.filter(r => !field.has(r.roster_id)), inn = sortedForDraft.filter(r => field.has(r.roster_id));
-          sortedForDraft.splice(0, sortedForDraft.length, ...out, ...inn);
+          // playoffTeams by record, then PF) picks after them
+          if (!field && activeLeague.draftOrder === 'maxpf' && !dq && !lr?.bracket) field = new Set(best.slice(0, Math.min(best.length, Number(activeLeague.playoffTeams) || 6)).map(r => r.roster_id));   // N109
+          else if (!field && dq && stand.some(r => Number(r.settings?.division))) field = new Set(playoffSeeds(best.map((_, i) => i), 0, dq, best.map(r => Number(r.settings?.division) || 0)).map(i => best[i].roster_id));
+          if (field) { const inn = best.filter(r => field.has(r.roster_id)).reverse(); if (po) inn.sort(byRun(po)); sortedForDraft.splice(0, sortedForDraft.length, ...sortedForDraft.filter(r => !field.has(r.roster_id)), ...inn); }
         }
-
-        BRACKET_NOTE = '';
+        if (po) BRACKET_NOTE = po.decided < po.games ? 'playoff games already played are counted, and those still to play go to the better record' : 'the playoffs are over, so this is how they finished';
         if (tbLeague && !orderSet) {
-          const [lbr, wbr] = await bracketP; if (run !== SYNC_RUN) return;
           const pinned = applyBracketPins(sortedForDraft, lbr, wbr);
-          if (pinned) { sortedForDraft.splice(0, sortedForDraft.length, ...pinned.order); BRACKET_NOTE = pinned.note; }
+          if (pinned) { sortedForDraft.splice(0, sortedForDraft.length, ...pinned.order); BRACKET_NOTE = `${BRACKET_NOTE ? BRACKET_NOTE + '; ' : ''}${pinned.note}`; }
         }
 
         const slotByRosterId = {};
@@ -8136,7 +8155,7 @@
         // (Dec 24) renewed, and the draft still to come: whose order this is
         const own = !!(DRAFT_DUE && DRAFT_DUE.set), from = document.getElementById('draftOrderFrom'); from.classList.toggle('hidden', !DRAFT_DUE); document.getElementById('draftOrderBy').classList.toggle('hidden', own);
         from.textContent = own ? 'Your league set this order on Sleeper.' : `By last season's final standings, until your league sets the order on Sleeper.`; document.getElementById('draftOrderWord').textContent = own ? 'The' : 'Projected';
-        draftSub.textContent = own ? `The ${DRAFT_YEARS[0]} draft hasn't been held yet, so its picks are still in play, each at its real slot.${scaleNote}` : `${DRAFT_DUE ? `The ${DRAFT_YEARS[0]} draft hasn't been held yet, so its picks are still in play. ` : ''}${activeLeague.draftOrder === 'maxpf' ? 'Teams that miss the playoffs pick first, lowest Max PF first (Max PF = what the best possible lineup would have scored each week); the playoff teams pick after them, worst record first.' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties); this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (the Draft Board has each slot's lottery odds).` : rulesOf(activeLeague)?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.${BRACKET_NOTE ? ' ' + BRACKET_NOTE : ''}` : 'Worst record picks first (lower PF breaks ties).'} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
+        draftSub.textContent = own ? `The ${DRAFT_YEARS[0]} draft hasn't been held yet, so its picks are still in play, each at its real slot.${scaleNote}` : `${DRAFT_DUE ? `The ${DRAFT_YEARS[0]} draft hasn't been held yet, so its picks are still in play. ` : ''}${activeLeague.draftOrder === 'maxpf' ? 'Teams that miss the playoffs pick first, lowest Max PF first (Max PF = what the best possible lineup would have scored each week); the playoff teams pick after them in the order they go out, the champion last.' : activeLeague.draftLottery ? `Projected by standings (worst record first, lower PF breaks ties), with the playoff teams last in the order they go out; this league uses a weighted lottery, so ${DRAFT_YEARS[0]} .01–.10 picks in every round are valued at the lottery average for their projected slot (the Draft Board has each slot's lottery odds).` : rulesOf(activeLeague)?.draft === 'toiletbowl' ? `Toilet Bowl league: the 4 non-playoff teams play for picks 1–4 (winner gets 1.01), other playoff teams pick 5–10 worst record first, runner-up 11, champion 12; projected by standings until those games are final.` : 'Worst record picks first (lower PF breaks ties), with the playoff teams last in the order they go out, the champion last.'}${BRACKET_NOTE ? ` ${BRACKET_NOTE.charAt(0).toUpperCase()}${BRACKET_NOTE.slice(1)}.` : ''} Saved per league. Sets Early (1–${earlyCut}), Mid (${earlyCut + 1}–${midCut}), and Late (${midCut + 1}–${nTeams}) ${DRAFT_YEARS[0]} pick tiers. ${DRAFT_YEARS[0]} picks are valued at their projected slot (e.g. 1.03).${scaleNote}`;
       }
 
       document.querySelectorAll('.draft-yr').forEach(el => { el.textContent = DRAFT_YEARS[0]; });
@@ -12251,9 +12270,9 @@
       const AB_CH = [];   // (Dec 9) the status pills, kept for the New look's chip strip
       const pill = (k, v, tip) => { try { AB_CH.push([k, v, tip || '']); } catch (e) { /* AB_CH not made yet */ } return `<span class="px-2 py-1 rounded-full border border-[#e3e6eb] dark:border-[#2a3039] bg-[#f6f7f9] dark:bg-[#0f1216]"${tip ? ` title="${esc(tip)}"` : ''}><span class="text-[#5d6672] dark:text-[#98a2ae]">${k}</span> <strong>${v}</strong></span>`; };
       const draftRule = l => { const r = rulesOf(l) || {};
-        if (l.draftOrder === 'maxpf') return 'lowest Max PF first among non-playoff teams, then the playoff field';
+        if (l.draftOrder === 'maxpf') return 'lowest Max PF first among non-playoff teams, then the playoff field in the order it goes out';
         if (r.bracket) return 'Toilet Bowl for 1.01–1.04, then the playoff field worst-first (bracket results pin slots)';
-        return (r.quota ? 'teams outside the division playoff quotas first, ' : '') + (l.draftLottery ? 'standings + weighted lottery' : 'standings'); };
+        return (r.quota ? 'teams outside the division playoff quotas first, ' : '') + (l.draftLottery ? 'standings + weighted lottery' : 'standings') + ', playoff teams last in the order they go out'; };
       const hist = HISTORY && HISTORY.dates ? Math.min(30, HISTORY.dates.length) : null;
       const lg = activeLeague || {};
       const fmtLg = synced ? `${esc(lg.name || 'League')} · ${lg.numTeams || dash}T · ${useSfValues(lg) ? (lg.isSf ? 'SF' : '1-QB, SF values') : '1-QB'}${lg.tep ? ` · ${lg.tep} TEP` : ''}` : dash;

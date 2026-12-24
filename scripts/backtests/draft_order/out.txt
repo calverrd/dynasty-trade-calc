@@ -1,0 +1,9 @@
+Leagues A, B and D: 9 rookie drafts held after a season with a finished bracket. Playoff teams' picks in the order they went out: 9 of 9 (A 3/3, B 3/3, D 3/3)
+rule for the playoff teams                    picks  exact  average miss  worst
+order they go out: before any game              60      9          2.00      7
+worst record first (before)                     60      9          1.93      7
+order they go out: round 1 in                   60     26          0.83      3
+order they go out: round 2 in                   60     34          0.53      3
+order they go out: all results in               60     42          0.40      3
+Teams outside the playoffs, Leagues A and D, by the rule the page already had (Max PF, record): 36 of 36 picks exact
+League C, by its own rule, every result in: 12 of 12 picks exact
