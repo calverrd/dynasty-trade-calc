@@ -3,6 +3,7 @@
   python3 -I lab.py --history RAW            the list against the market, classes 2011-2023 (out/history.txt)
   python3 -I lab.py --settings RAW           which league settings move the list enough to keep in the file (out/settings.txt)
   python3 -I lab.py --build RAW OUT.json     data/draft-list.json: what each outcome and each rookie pick is worth, by league settings
+  python3 -I lab.py --cases RAW LIST.json    tests/site/fixtures/draft_list_cases.json: the 2023 class valued here, for the page's own maths to match
   python3 -I lab.py --jan RAW [DRAFTS.json]  the 2024 class, once (out/jan.txt). Refuses until the 2026 regular season is final
 
 RAW: stats_player_week_YYYY.csv (2011 on), draft_picks.csv and games.csv from nflverse (scripts/refresh/fetch_nflverse.py). Everything else is in the repo:
@@ -162,14 +163,14 @@ def load_ids(lab, raw):
 
 
 # ---- the page's file: one row a league setting. Dimensions kept: --settings
-GRID = dict(teams=(10, 12, 14, 24), sf=(0, 1), tep=(0.0, 0.5, 1.0), ptd=(4.0, 6.0), rec=(0.5, 1.0), wr=(2, 3), fx=(1, 2, 3))
+GRID = dict(teams=(10, 12, 14, 24), sf=(0, 1), tep=(0.0, 0.5, 1.0), rec=(0.5, 1.0), rb=(1, 2), wr=(2, 3), fx=(1, 2, 3))      # left out: passing TDs, interceptions, bonuses (under half a place)
 def cell(lab, l, fmt, O, learn=range(2011, 2024)):
     y = lab.worth(l, YEARS, learn); return [[int(round(v)) for v in lab.tier_worth(y, p)] for p in POS], [round(float(v), 5) for v in lab.curve(y, O[fmt])]
 
 
 def main():
     a = sys.argv[1:]
-    if not a or a[0] not in ("--history", "--settings", "--build", "--jan"): sys.exit(__doc__)
+    if not a or a[0] not in ("--history", "--settings", "--build", "--cases", "--jan"): sys.exit(__doc__)
     from stamp import stamp
     raw = a[1]; say_ = []
     def say(s=""): print(s, flush=True); say_.append(s)
@@ -178,7 +179,7 @@ def main():
         from season_final import require_final
         require_final(f"{raw}/games.csv"); import jan; jan.run(sys.modules[__name__], raw, a[2] if len(a) > 2 else None, say); f = "jan.txt"
     else:
-        lab = Lab(raw, 2025); C = list(range(2011, 2024))
+        lab = Lab(raw, 2025); C = list(range(2011, 2024))      # through 2025: no 2024-2026 class is ever asked for (worth())
         if a[0] == "--history":
             import jan; sha = jan.lock(sys.modules[__name__], raw, os.path.join(HERE, "locked_2024.csv")); say(f"locked_2024.csv sha256 {sha}")
             say(f"rows: drafted QB / RB / WR / TE with model odds, classes 2011-2023 ({int((lab.D.yr <= 2023).sum())} men); results through 2025; no 2024-2026 class is graded. One team drafts off the list from every seat, 1,500 drafts a seat; the rest draft by the market")
@@ -186,7 +187,7 @@ def main():
                 G = gains(lab, H, cl); say(f"\nGraded on Years 1-{H} worth, {len(cl)} classes: % over the market's haul")
                 for k in G: say(f"  League {k}: market {np.mean([v[1] for v in G[k].values()]):.0f}, list {np.mean([v[2] for v in G[k].values()]):.0f}: {line([v[0] for v in G[k].values()])}; real prices (2019 on) {line([v[0] for c, v in G[k].items() if c >= 2019])}")
                 p = {c: np.mean([G[k][c][0] for k in G]) for c in cl}; say(f"  All four together: {line(list(p.values()))}; by class " + ", ".join(f"{c} {v:+.0f}" for c, v in p.items())); say("  Without the two best classes: " + f"{np.mean(sorted(p.values())[:-2]):+.1f}%")
-                if H == 3: v = np.array(list(p.values())); fl = float(v.mean() - 1.645 * v.std(ddof=1)); say(f"  One class: spread (sd) {v.std(ddof=1):.0f} points; the worst one in twenty should be, if the average is right: {fl:+.1f}%"); json.dump(dict(base={k: float(np.mean([q[1] for q in G[k].values()])) for k in G}, by_class={str(c): float(x) for c, x in p.items()}, floor=round(fl, 1)), open(os.path.join(HERE, "out", "history.json"), "w"), indent=1)
+                if H == 3: v = np.array(list(p.values())); fl = float(v.mean() - 1.645 * v.std(ddof=1)); say(f"  One class: spread (sd) {v.std(ddof=1):.0f} points; the worst one in twenty should be, if the average is right: {fl:+.1f}%"); json.dump(dict(by_league={k: round(float(np.mean([q[0] for q in G[k].values()])), 1) for k in G}, base={k: float(np.mean([q[1] for q in G[k].values()])) for k in G}, by_class={str(c): float(x) for c, x in p.items()}, floor=round(fl, 1)), open(os.path.join(HERE, "out", "history.json"), "w"), indent=1)
             say("\nOther weights on the market's price (Years 1-3, four leagues together; 0.5 was seen before it was frozen)")
             for w in (1.0, .75, .5, .25, 0.0): G = gains(lab, 3, C, w); say(f"  {w:4.2f}: {line([np.mean([G[k][c][0] for k in G]) for c in C])}")
             f = "history.txt"
@@ -197,16 +198,22 @@ def main():
             A, B_, C_ = LEAGUES["A"][0], LEAGUES["B"][0], LEAGUES["C"][0]; say("How far a man in the list's first 36 moves when one setting changes (classes 2021-2023, order only, no results)")
             for nm, l, m, x in [("teams 12 -> 10", A, dict(A, teams=10), "sf"), ("teams 12 -> 14", A, dict(A, teams=14), "sf"), ("teams 12 -> 24, one QB", C_, dict(C_, teams=24), "sf"), ("RB spots 2 -> 1", A, dict(A, RB=1), "sf"), ("RB spots 2 -> 1, one QB", C_, dict(C_, RB=1), "1qb"), ("WR spots 3 -> 2", A, dict(A, WR=2), "sf"), ("FLEX 3 -> 1", A, dict(A, fx=1), "sf"),
                                 ("superflex -> one QB, market held", A, dict(A, sf=0), "sf"), ("TE premium .5 -> 0", A, dict(A, tep=0.), "sf"), ("TE premium .5 -> 1", A, dict(A, tep=1.), "sf"), ("catch 1 -> .5", A, dict(A, rec=.5), "sf"), ("passing TD 6 -> 4", A, dict(A, ptd=4.), "sf"), ("passing TD 6 -> 4, one QB", C_, dict(C_, ptd=4.), "1qb"), ("interception -2 -> -4", A, dict(A, pint=-4.), "sf"), ("100-yard bonuses off", A, dict(A, b100=0.), "sf"), (".05 -> .04 a passing yard, one QB", C_, dict(C_, py=.04), "1qb")]: say(f"  {nm:36s} {diff(l, m, x)}")
-            say("The owner's leagues against the file's nearest row"); near = lambda l: dict(l, RB=2, py=.04, pint=-2., b100=0.)
+            say("The owner's leagues against the file's nearest row"); near = lambda l: dict(l, py=.04, pint=-2., b100=0.)
             for k, (l, x, _) in LEAGUES.items(): say(f"  League {k}: {diff(l, near(l), x)}")
             f = "settings.txt"
+        if a[0] == "--cases":
+            J = json.load(open(a[2])); out = []
+            for k, (l, fmt, _) in LEAGUES.items():
+                sf = l["sf"]; key = f"{l['teams']}|{sf}|{l['tep']:g}|{l['rec']:g}|{l['RB']}|{l['WR']}|{l['fx']}"; w = J["rows"][key]; o = lab.orders(fmt)[2023]; e = np.array([lab.P[i] @ np.array(w[4 * POS.index(lab.D.pos[i]):][:4], float) for i in o]); v = value(w[16:], np.arange(1, len(o) + 1), e)
+                out.append(dict(key=key, rows=[[lab.D.pos[i], n + 1, float(lab.D.t[i]), float(lab.D.h[i]), float(lab.D.s[i]), round(float(x), 6)] for n, (i, x) in enumerate(zip(o, v))]))
+            json.dump(out, open(os.path.join(ROOT, "tests", "site", "fixtures", "draft_list_cases.json"), "w"), separators=(",", ":")); say(f"{len(out)} leagues, {sum(len(c['rows']) for c in out)} values"); return
         if a[0] == "--build":
             import itertools
             O = {x: {c: o for c, o in lab.orders(x).items() if c <= 2023} for x in ("sf", "1qb")}; rows = {}
-            for t, s, te, p, r, wr, fx in itertools.product(*GRID.values()):
+            for t, s, te, r, rb, wr, fx in itertools.product(*GRID.values()):
                 if t == 24 and s: continue      # 24 teams can't start two QBs each
-                fmt = "sf" if s or t == 24 else "1qb"; q, b = cell(lab, L(t, 2, wr, fx, s, rec=r, tep=te, ptd=p), fmt, O); rows[f"{t}|{s}|{te:g}|{p:g}|{r:g}|{wr}|{fx}"] = [v for z in q for v in z] + b
-            h = open(os.path.join(HERE, "out", "history.txt")).read(); out = dict(version="draft-list 2026-12-24", w=W_MARKET, years=YEARS, classes=[2011, 2023], through=2025, marks=MARKS, key=["teams", "superflex", "TE bonus", "passing TD", "catch", "WR spots", "flex spots"], grid={k: list(v) for k, v in GRID.items()}, cols=[f"{p}{i}" for p in POS for i in ("star", "hit", "starter", "bust")] + ["b0", "b1", "b2"], rows=rows)
+                fmt = "sf" if s or t == 24 else "1qb"; q, b = cell(lab, L(t, rb, wr, fx, s, rec=r, tep=te), fmt, O); rows[f"{t}|{s}|{te:g}|{r:g}|{rb}|{wr}|{fx}"] = [v for z in q for v in z] + b
+            h = json.load(open(os.path.join(HERE, "out", "history.json"))); out = dict(version="draft-list 2026-12-24", w=W_MARKET, years=YEARS, classes=[2011, 2023], through=2025, record=dict(avg=round(float(np.mean(list(h["by_class"].values()))), 1), up=sum(v > 0 for v in h["by_class"].values()), n=len(h["by_class"]), sf=sorted(int(h["by_league"][k]) for k in "AB"), oneqb=sorted(int(h["by_league"][k]) for k in "CD")), marks=MARKS, key=["teams", "superflex", "TE bonus", "catch", "RB spots", "WR spots", "flex spots"], grid={k: list(v) for k, v in GRID.items()}, cols=[f"{p}{i}" for p in POS for i in ("star", "hit", "starter", "bust")] + ["b0", "b1", "b2"], rows=rows)
             json.dump(out, open(a[2], "w"), separators=(",", ":")); say(f"wrote {len(rows)} rows, {os.path.getsize(a[2]) // 1024} KB"); return
     open(os.path.join(HERE, "out", f), "w").write("\n".join(say_) + "\n")
 

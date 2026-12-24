@@ -145,6 +145,11 @@ jobs:
         if: always()
         run: node tests/site/check_draft_board.mjs .   # Tailwind from its CDN: the phone check measures the layout
 
+      # the board's Draft list sort (J64, Dec 24): the page's maths against the lab's, the league's row, the order, "Take next", what it says without odds or a file
+      - name: Draft list
+        if: always()
+        run: node tests/site/check_draft_list.mjs .   # Tailwind from its CDN, as above
+
       # the Draft Board's real-draft averages (scripts/drafts/rookie_adp.py, Dec 24) against a made-up Sleeper; no network, a few seconds
       - name: Rookie draft averages
         if: always()
