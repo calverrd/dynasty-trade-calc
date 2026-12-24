@@ -1,4 +1,4 @@
-stamp: plan draft_list/PLAN.md sha256 3954bffad8e1, commit b0a2a8b at 2026-12-24T16:14:11-06:00, EDITED SINCE THAT COMMIT; script sha256 0cbf5c7c3cb4 (not committed as run); run started 2026-12-24T16:15:52-06:00
+stamp: plan draft_list/PLAN.md sha256 3954bffad8e1, commit 116e8eb at 2026-12-24T16:16:49-06:00; script sha256 0cbf5c7c3cb4; run started 2026-12-24T16:17:11-06:00
 As frozen: superflex +8.6% [+2.3, +14.9], up in 9 of 13; oneqb +25.4% [+10.2, +40.5], up in 9 of 13
     by league A +8.2, B +9.0, C +22.1, D +28.7; 2021-2023 only A +10.7, B +15.6, C -2.5, D -3.2
 F1. Odds from draft slot alone, nothing tuned: superflex -0.9% [-6.0, +3.8], up in 6 of 13; oneqb +11.7% [-2.0, +25.4], up in 8 of 13
