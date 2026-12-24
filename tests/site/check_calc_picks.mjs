@@ -66,7 +66,7 @@ async function picksFor(n, sf, rounds, extra, more = {}) {
 }
 
 const SHAPES = [];
-for (const n of [8, 10, 12, 14, 24, 32]) for (const sf of [true, false]) SHAPES.push([n, sf]);
+const ONLY12 = process.env.ONLY12 === '1'; for (const n of [8, 10, 12, 14, 24, 32]) for (const sf of [true, false]) if (!ONLY12 || (n === 12 && sf)) SHAPES.push([n, sf]);   // ONLY12=1: the 12-team superflex league alone, to try one change quickly
 let shapesWithPast = 0, reachable = SHAPES.length;
 // C (12-team superflex only; Dec 14, TC-C2): the trade analysis' Consolidation line says what the totals carry. Blend at
 // x0.00 has no value adjustment (the two sources' shares mixed); at x1.00 the KTC-style adjustment goes to the side with the
@@ -153,6 +153,6 @@ const q1 = body => `JSON.stringify((() => { ${body} })())`;
   const near = (a, b) => a && a.length === b.length && a.every((v, i) => Math.abs(v - b[i]) < 5e-4); ok('H. the odds of a split are the exact coin-flip ones', H && near(H.p, [0.0386, 0.1460, 0.0386, 1, 0.0625, 0.0313, 1]), JSON.stringify(H && H.p)); ok(`H. leagues of 12 random swaps are told a source fits better in ${H ? H.rand : '-'} of 150`, H && H.rand <= 15, H && H.rand);
   ok('H. one that trades by KTC is told so, one by FantasyCalc too', H && H.byK.better === 'ktc' && H.byK.k === 14 && H.byF.better === 'fc' && H.byF.k === 0, JSON.stringify(H && [H.byK, H.byF])); ok('H. four trades are never enough', H && H.few.better === null, JSON.stringify(H && H.few));
   ok(`H. the League tab says it in those words: ${H ? H.box.slice(-150) : ''}`, H && /KTC has \d+ of these \d+ trades closer to even, FantasyCalc \d+\. (That could easily be luck|That's more than luck)/.test(H.box) && /luck, so neither/.test(H.box) === !/★/.test(H.box) && !/noticeably better/.test(H.box), H && H.box); ok('E F G no page errors', !S.errs.length, S.errs.join(' | ')); }
-ok(`every shape where rule B can apply had picks for it (${shapesWithPast} of ${reachable})`, reachable >= 8 && shapesWithPast === reachable);
+if (!ONLY12) ok(`every shape where rule B can apply had picks for it (${shapesWithPast} of ${reachable})`, reachable >= 8 && shapesWithPast === reachable);
 console.log(`\n## Calculator picks: ${pass} of ${pass + fail} passed`);
 await browser.close(); srv.close(); process.exit(fail ? 1 : 0);
