@@ -5,6 +5,8 @@
 //   3. a player with no "rf" (past seasons, or a file built before) keeps v2, to the digit;
 //   4. the rest-of-season finish odds are read at the v2 forecast on every game, as before v3 (role_v3/finish_lookup.py), not at the number shown;
 //   5. a game row shows both as they stood after that game (later games never leak in);
+//   7. (Dec 24) his next game's number: the forecast equals the lab's fit on those 60 player-weeks (fixtures/rf4.json), the score and the finish odds don't move, and it is used only for the
+//      forecast as it stands today: right week, right season, a team that plays, rows that run through his latest game; no file, last week's file or a bye = the number from before;
 //   6. Stats -> Players, the Usage Chart's role view and a player card draw at 1280 and 390 with no page error, on a stats file with "rf" and on one without.
 // Usage: node tests/site/check_role.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, TW_CSS, PORT (default 8794).
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -21,11 +23,12 @@ const SF = JSON.parse(fs.readFileSync(path.join(ROOT, `data/stats/${CUR}.json`),
 const withRf = JSON.parse(JSON.stringify(SF)), noRf = JSON.parse(JSON.stringify(SF));
 Object.values(withRf.players).forEach((p, i) => { if (['RB', 'WR', 'TE'].includes(p.pos) && !p.rf) p.rf = [i % 3 ? 4 + (i % 17) : null, 1 + (i % 9), 1 + ((i * 7) % 262)]; });
 Object.values(noRf.players).forEach(p => { delete p.rf; });
-let serve = withRf;
+let serve = withRf, nextGame = null;   // nextGame: data/next-game.json (null = no such file)
 
 const HOOK_AT = '    function all() {';
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
+  if (u === '/data/next-game.json') { r.writeHead(nextGame ? 200 : 404, { 'content-type': 'application/json' }); r.end(nextGame ? JSON.stringify(nextGame) : ''); return; }
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let body = u === `/data/stats/${CUR}.json` ? JSON.stringify(serve) : fs.readFileSync(f);
   if (u === '/index.html') body = body.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
@@ -77,6 +80,12 @@ const asRow = g => ({ w: g.w, snpp: g.snpp, rsh: g.rsh, tsh: g.tsh, aysh: g.aysh
   ok('no "rf": v2, to the digit', R.every(r => r.v2v === 2 && Math.abs(r.v2 - r.v2raw) < 1e-9));
   ok('finish odds are read at v2 on every game, the live page\'s number', R.every(r => Math.abs(r.comp - r.v2raw) < 1e-9));
   ok('which is not the number shown (so the lookup was tested)', R.filter(r => Math.abs(r.comp - r.proj) > 0.3).length > 40, R.filter(r => Math.abs(r.comp - r.proj) > 0.3).length);
+  const N4 = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/site/fixtures/rf4.json'), 'utf8')).rows;
+  const Q = await page.evaluate(([fx, nx]) => { window.__fx = fx; window.__nx = nx; return window.__ev(`window.__fx.map((x, i) => { const a = usageScore(x.pos, x.h, x.h, x.rf, window.__nx[i].nx), b = usageScore(x.pos, x.h, x.h, x.rf); return { p: a.proj, raw: a.projRaw, s: a.score - b.score, c: a.comp - b.comp, d: a.proj - b.proj, f: a.nx, g: b.nx }; })`); },
+    [FX.map(x => ({ ...x, h: x.h.map(asRow) })), N4]);
+  ok('with his next game\'s number: the lab\'s fit', Math.max(...Q.map((r, i) => Math.abs(r.p - N4[i].want))) < 0.006, Math.max(...Q.map((r, i) => Math.abs(r.p - N4[i].want))));
+  ok('which moves the forecast, up and down, and with no number for him too', Q.some(r => r.d > 0.5) && Q.some(r => r.d < -0.5) && N4.some(x => x.nx === null) && Q.every((r, i) => N4[i].nx !== null || Math.abs(r.d) > 0.01), JSON.stringify(Q.slice(0, 5).map(r => r.d)));
+  ok('and never the score or the finish odds\' lookup', Q.every(r => r.s === 0 && r.c === 0 && r.f === true && r.g === false && r.raw === r.p));
   // 5. a game row = the forecast after that game
   await statsReady(page);
   const g = await ev(page, `(() => { const F = STATS.files[STATS.index.current]; const pl = F.players.filter(p => p.pos === 'WR' && p.rf && p.rows.length >= 8)[3], mid = pl.rows[4];
@@ -103,6 +112,19 @@ for (const [tag, file, width] of [['390, with rf', withRf, 390], ['1280, a file 
   const n = await page.evaluate(() => document.body.textContent.match(/≈\d+\.\d/g)?.length || 0), over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   ok(`${tag}: forecasts drawn`, n >= 15, n); if (process.env.TW_CSS && width < 500) ok(`${tag}: no sideways scroll`, over <= 1, over);
   ok(`${tag}: no page error`, !errs.length, errs.join(' | ')); await page.close();
+}
+// 7. which week's file counts, and for which rows
+{
+  serve = withRf; const W = SF.weeks, last = Object.values(withRf.players).filter(p => p.pos === 'WR' && p.sl && p.rows.length >= 8 && p.rows[p.rows.length - 1][0] === W), [A, B, C] = last, tm = p => p.rows[p.rows.length - 1][SF.cols.indexOf('tm')];
+  const off = tm(C), file = (o = {}) => ({ season: SF.season, week: W + 1, built: '2026-12-24T14:00Z', teams: [...new Set(last.map(tm))].filter(t => t !== off), p: { [A.sl]: 25.5 }, ...o });
+  const see = async f => { nextGame = f; const { page, errs } = await open(1280); await statsReady(page); await ev(page, `(() => { switchTab('stats'); STV.sub = 'players'; STV.pos = 'WR'; renderStats(); return 1; })()`); await page.waitForTimeout(500);
+    const r = await page.evaluate(sl => window.__ev(`(() => { const F = STATS.files[STATS.index.current]; return ${JSON.stringify(sl)}.map(s => { const pl = F.players.find(p => p.sl === s), a = statsAgg(pl, pl.rows, STATS_STD_SC, 'WR'), l4 = statsAgg(pl, pl.rows.slice(-4), STATS_STD_SC, 'WR'), old = statsAgg(pl, pl.rows.slice(0, -1), STATS_STD_SC, 'WR'), b = usageScore('WR', pl.rows, pl.rows, pl.rf), bo = usageScore('WR', pl.rows.slice(0, -1), pl.rows.slice(0, -1), pl.rf);
+      return { nx: pl.nx === undefined ? 'none' : pl.nx, moved: a.usageProj - b.proj, four: l4.usageProj - b.proj, old: old.usageProj - bo.proj, score: a.usage - b.score }; }); })()`), [A.sl, B.sl, C.sl]); await page.close(); return { r, errs }; };
+  const now = await see(file()), [a, b, c] = now.r;
+  ok('this week\'s file: his number, no number for him, and a bye told apart', a.nx === 25.5 && b.nx === null && c.nx === 'none' && a.moved > 1 && Math.abs(b.moved) > 0.001 && c.moved === 0, JSON.stringify(now.r));
+  ok('the season and Last 4 read it alike; rows that stop earlier don\'t', Math.abs(a.moved - a.four) < 1e-9 && a.old === 0 && b.old === 0, JSON.stringify(now.r)); ok('the score stays', now.r.every(x => x.score === 0)); ok('no page error with it', !now.errs.length, now.errs.join(' | '));
+  for (const [n, f] of [['no file', null], ['last week\'s file', file({ week: W })], ['another season\'s', file({ season: SF.season - 1 })], ['a broken one', { season: SF.season, week: W + 1 }]]) { const x = await see(f); ok(`${n}: the forecast from before`, x.r.every(y => y.moved === 0 && y.nx === 'none') && !x.errs.length, JSON.stringify(x)); }
+  serve = { ...withRf, final: true }; const fin = await see(file()); ok('a finished season: the forecast from before', fin.r.every(y => y.moved === 0), JSON.stringify(fin.r));
 }
 await browser.close(); srv.close();
 console.log(`## Role Forecast v3 and the usage score\n\n${passes.map(p => `- ${p}`).join('\n')}\n${fails.length ? `\n**${fails.length} failed**\n\n${fails.map(f => `- ${f}`).join('\n')}` : `\nAll ${passes.length} checks passed.`}`);

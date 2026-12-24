@@ -253,7 +253,7 @@ jobs:
           fi
           # the projections outputs (same list as proj-refresh.yml); each added only if it exists, so one missing file
           # can't make git add skip the rest
-          for p in data/proj.json data/ros.json data/lines.json data/venues.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
+          for p in data/proj.json data/ros.json data/next-game.json data/lines.json data/venues.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log data/streamers.json data/streamlog data/stream-scorecard.json; do
             if [ -e "$p" ]; then git add "$p"; fi
           done
           if git diff --cached --quiet; then

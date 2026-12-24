@@ -125,6 +125,11 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - **the 0–100 score:** his role this season. Snap share, rush share, target share, air-yard share and PPR points a game, over his last 4 games and his season,
     each also × 4 ÷ (games + 4) so a short season counts for less, plus his last 1 and 2 games against his season (27 inputs);
   - **the ≈ number:** the PPR PPG expected over his next 4 games. The same 27 inputs plus last season's PPG, draft pick and NFL Years 1–3 (37).
+  - **Since Dec 24 the ≈ number also leans toward Sleeper's projection for his next game** (N225; dec24_day, part U; data/next-game.json, from every projections run): part of the gap between the two, more while his season is young.
+    It is the one input that knows a starter ahead of him went down or is coming back. Used only for the forecast as it stands today; a bye, an old row, a past season or a missing file keeps the number without it.
+    The 0–100 score never reads it. **Tested** on 2022–2025, each season by a fit on earlier ones, with Sleeper's numbers moved back to early in the week (21,188 forecasts): average miss RB 3.124 → 3.054
+    [change −0.098, −0.042], WR 2.874 → 2.804 [−0.092, −0.050], TE 1.959 → 1.916 [−0.063, −0.025], 4 of 4 seasons each. 2026 through Week 15: −0.079, −0.080 and, at TE, −0.004 (nothing).
+    Those seasons had been read by earlier Role Forecast labs, and a close relative of this form had passed on them the day before.
 - **One definition of a game:** 1+ offensive snap, or something in the box score. The version before (v2, N59–N60) was fit on season files that leave
   out most games without a touch and shown on one that has them, so it ran high.
 - **Fit:** one ridge per position, 2013–2025. **Data needed:** "rf" on each player in the season file (scripts/build_stats.py). Past seasons don't have it until

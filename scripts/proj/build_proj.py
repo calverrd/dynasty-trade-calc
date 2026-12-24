@@ -557,6 +557,7 @@ def main():
     team_of = {str(a): b for a, b in zip(rt.sleeper_id, rt.team) if isinstance(a, str)}
     feed_team = {str(x["player_id"]): TEAM_FIX.get(x.get("team") or "", x.get("team") or "") for x in sl_feed if x.get("player_id")}
     write_json_atomic(OUT, carry_over(doc, prev, team_of, feed_team, set(teams_todo)))
+    next_game(sl_feed, g_cur, cur, wk)
     # line snapshot for this run (closing lines vs run-day lines, checked next offseason)
     log = os.path.join(os.path.dirname(OUT), "lines-log.csv")
     snap = todo[["season", "week", "home_team", "away_team", "spread_line", "total_line"]].copy()
@@ -564,6 +565,22 @@ def main():
     log_lines(log, snap, kept)
     print(f"Wrote {OUT}: {len(P)} players, {cur} week {wk}")
     snapshot(doc, todo, sl_feed, MX)
+
+
+def next_game(feed, g_cur, cur, wk):
+    """(Dec 24 2026) data/next-game.json: Sleeper's full-PPR number for the coming week, RB / WR / TE, for the usage forecast (index.html RF4_W; NUMBERS N225). teams: every team with a game that
+    week, so the page can tell "no number for him" from a bye. An empty feed leaves the last file; the page only reads one made for the week after its stats."""
+    p = {}
+    for x in feed or []:
+        st, pos = x.get("stats") or {}, (x.get("player") or {}).get("position")
+        if x.get("player_id") and pos in ("RB", "WR", "TE", "FB") and float(st.get("pts_ppr") or 0) > 0:
+            p[str(x["player_id"])] = round(float(st["pts_ppr"]), 2)
+    if not p:
+        return None
+    g = g_cur[g_cur.week == wk]
+    doc = {"season": int(cur), "week": int(wk), "built": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%MZ"), "teams": sorted({*g.home_team, *g.away_team}), "p": p}
+    write_json_atomic(os.path.join(os.path.dirname(OUT), "next-game.json"), doc)
+    return doc
 
 
 def carry_over(doc, prev, team_of, feed_team, teams_todo):

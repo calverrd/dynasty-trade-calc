@@ -5,6 +5,7 @@
   - Sleeper's feed added up by team: against the betting line, his share, his place at his position, this week's QB against the team's QBs so far.
   - Fails soft: no feed, the consensus on, or any trouble means the model from before (mix_model.json); no rosters means those inputs are blank.
   - Each past week's QBs are read from Sleeper once and kept.
+  - data/next-game.json, the usage forecast's next game: who is in it, and that an empty feed leaves it alone.
 Usage: python3 tests/proj/test_team_context.py
 """
 import ast, contextlib, io, json, os, sys, tempfile, unittest
@@ -138,6 +139,24 @@ class Build(unittest.TestCase):
 
     def test_main_uses_it(self):
         self.assertEqual(SRC.count("ctx = add_context("), 1); self.assertEqual(SRC.count("team=ctx is not None"), 1)
+
+
+class NextGame(unittest.TestCase):
+    """data/next-game.json (build_proj.next_game): what the usage forecast reads of his next game; the page's side is tests/site/check_role.mjs."""
+    def test_file(self):
+        from datetime import datetime, timezone
+        with tempfile.TemporaryDirectory() as d:
+            f = os.path.join(d, "next-game.json"); go = builder("next_game", "write_json_atomic", OUT=os.path.join(d, "proj.json"), datetime=datetime, timezone=timezone)["next_game"]
+            g = pd.DataFrame({"week": [5, 5, 6], "home_team": ["LA", "DEN", "KC"], "away_team": ["SEA", "NYJ", "BUF"]}); go(FEED, g, 2026, 5)
+            with open(f) as fh: x = json.load(fh)
+            self.assertEqual((x["season"], x["week"], x["teams"]), (2026, 5, ["DEN", "LA", "NYJ", "SEA"])); self.assertEqual(x["p"], {"2": 12.0, "3": 6.0, "4": 10.0, "7": 8.0})      # no QB, no kicker, nobody at 0
+            self.assertIsNone(go([], g, 2026, 6))                                                                                                                             # no feed: the last file stays, and the page won't use it for another week
+            with open(f) as fh: self.assertEqual(json.load(fh), x)
+
+    def test_main_writes_it(self):
+        self.assertEqual(SRC.count("next_game(sl_feed, g_cur, cur, wk)"), 1)
+        for w in ("proj-refresh", "stats-refresh"):
+            with open(os.path.join(ROOT, ".github", "workflows", w + ".yml")) as fh: self.assertIn("data/next-game.json", fh.read())
 
 
 if __name__ == "__main__":

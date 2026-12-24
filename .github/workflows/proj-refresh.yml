@@ -165,7 +165,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log
-          for p in data/venues.json data/streamers.json data/streamlog data/stream-scorecard.json; do if [ -e "$p" ]; then git add "$p"; fi; done
+          for p in data/next-game.json data/venues.json data/streamers.json data/streamlog data/stream-scorecard.json; do if [ -e "$p" ]; then git add "$p"; fi; done
           if git diff --cached --quiet; then
             echo "No changes."
           else

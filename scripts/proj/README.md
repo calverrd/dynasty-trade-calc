@@ -17,6 +17,8 @@ The page (Stats tab → Projections, League tab → Matchups) shows, since Dec 2
   it has done to that position since 2000. Written as "wx": {built, games, adj: {team: percents}}; the page multiplies Proj by it in any scoring. Ranges, the logs and Streamers take it from there; D/ST has none.
   A game under way keeps what the last run gave it. One request to Open-Meteo a run; no answer = the last run's numbers for up to 24 hours, else none. `PROJ_WX_OFF=1` turns it off. The older WR-only rain (`weather.py`) stays a shadow log: `PROJ_WEATHER_WR=1` on top
   would count rain twice.
+- **His next game, for the usage forecast** (Dec 24 2026; `next_game` → `data/next-game.json`; NUMBERS N225): Sleeper's full-PPR number for the coming week, RB / WR / TE, and the teams that play. The Stats tab's ≈ PPG reads it
+  when it is for the week after the stats on file, and shows the number without it otherwise.
 - **The Weather tab's schedule** (`build_venues.py` → `data/venues.json`): every game's kickoff and stadium, from the same games.csv. New stadium: add its coordinates to stadiums.json.
 - **Later in the week** (`carry_over`): teams that have played keep their p, m, r and weather from the earlier run, so their number doesn't change after kickoff. "mix" describes this run only.
 - **The expert consensus** can be a third source between the two steps. It is built, tested and off (`CONSENSUS_ON`): it needs its publisher's permission, then the owner's call (N177).
