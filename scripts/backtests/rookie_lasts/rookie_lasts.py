@@ -1,6 +1,7 @@
 # Who will still be there at your pick? Plan and pass rule: PLAN.md, filed with this script before any scored run. Prints pooled numbers only.
 # usage: python3 -I rookie_lasts.py KTC_WEEKLY_DIR DRAFTS_DIR LEAGUES_JSON SLEEPER_PLAYERS_JSON     (all private or public archives, not committed)
 #        the same with --curve at the end     (revision 1: the plain curve on rank)
+#        the same with --live at the end      (revision 2: a draft under way)
 #        python3 -I rookie_lasts.py --selftest
 import csv, datetime as dt, glob, json, os, re, sys
 import numpy as np
@@ -113,6 +114,35 @@ def cverdict(R, p):
     y, s, n = (np.array([z[i] for z in R], float) for i in (5, 4, 1)); d = (p - y) ** 2 - (s - y) ** 2; q = boot([z[0] for z in R], d); band = [(lo, hi, int(m.sum()), p[m].mean() if m.any() else 0, y[m].mean() if m.any() else 0) for lo, hi in BANDS for m in [(p >= lo) & (p < hi)]]; e = n <= 12
     return {'m': ((p - y) ** 2).mean(), 's': ((s - y) ** 2).mean(), 'd': d.mean(), 'q': q, 'band': band, 'early': d[e].mean(), 'ok': (q[1] < 0, all(abs(b[3] - b[4]) <= .06 for b in band if b[2] >= 200), d[e].mean() <= .002)}
 
+# ---- revision 2: a draft under way
+KS, MS = (3, 6, 12, 18, 24), (2, 4, 6, 9, 13)
+def states(X):   # league, picks made, picks from now, overall pick, rank among those left, there, strict order
+    R = []
+    for x in X:
+        seq = x['seq']; when = {int(i): t + 1 for t, i in enumerate(seq) if i >= 0}; m0 = min(TOP + 24, len(x['b']['v']))
+        for k in KS:
+            gone = {int(i) for i in seq[:k] if i >= 0}; left = [i for i in range(m0) if i not in gone][:30]
+            for m in MS:
+                n = k + m
+                if len(seq) < n - 1: continue
+                for r, i in enumerate(left): R.append((x['lg'], k, m, n, r + 1, 1. if when.get(i, 999) >= n else 0., 1. if r + 1 >= m else 0.))
+    return R
+def lx(R, a, c): r, m, n = (np.array([z[i] for z in R], float) for i in (4, 2, 3)); return (r - m) / (m ** a * n ** c)
+def lfit(R, a, c):
+    x, y = lx(R, a, c), np.array([z[5] for z in R]); sd = np.abs(x).mean(); X = np.stack([np.ones_like(x), np.minimum(x, 0) / sd, np.maximum(x, 0) / sd], 1); f = lambda q: (np.mean(np.logaddexp(0, -(2 * y - 1) * (X @ q))), -((2 * y - 1) / (1 + np.exp((2 * y - 1) * (X @ q)))) @ X / len(y)); q = minimize(f, np.zeros(3), jac=True, method='BFGS').x; q[1:] /= sd; return q
+def lp(R, a, c, q): x = lx(R, a, c); return 1 / (1 + np.exp(-(q[0] + q[1] * np.minimum(x, 0) + q[2] * np.maximum(x, 0))))
+def lchoose(R):
+    lg = sorted({z[0] for z in R}); fold = {l: i % 5 for i, l in enumerate(np.random.default_rng(1).permutation(lg))}; F = np.array([fold[z[0]] for z in R]); y = np.array([z[5] for z in R]); out = {}
+    for a in (.25, .5, .75, 1.):
+        for c in (0., .25, .5):
+            e = np.zeros(len(R))
+            for k in range(5): tr = [z for z, f in zip(R, F) if f != k]; te = [z for z, f in zip(R, F) if f == k]; e[F == k] = (lp(te, a, c, lfit(tr, a, c)) - y[F == k]) ** 2
+            out[(a, c)] = e.mean()
+    return out, min(out, key=out.get)
+def lbands(R, p): y = np.array([z[5] for z in R]); return [(lo, hi, int(m.sum()), p[m].mean() if m.any() else 0, y[m].mean() if m.any() else 0) for lo, hi in BANDS for m in [(p >= lo) & (p < hi)]]
+def lverdict(R, p):
+    y, s = (np.array([z[i] for z in R]) for i in (5, 6)); d = (p - y) ** 2 - (s - y) ** 2; q = boot([z[0] for z in R], d); live = lbands(R, p); return {'m': ((p - y) ** 2).mean(), 's': ((s - y) ** 2).mean(), 'd': d.mean(), 'q': q, 'live': live, 'ok': (q[1] < 0, all(abs(x[3] - x[4]) <= .06 for x in live if x[2] >= 200))}
+
 def selftest():
     ok = n = 0
     def t(m, c, x=''):
@@ -133,6 +163,8 @@ def selftest():
     w = verdict(cases(world([1.2, -1.5, 0, 0, 0, 0], 2026, 120, mk(2), 5), q), curve(cases(A, None))); t('drafts far looser than the ones it learned from fail the bands', not w['ok'][2]); z = verdict(cases([{**x, 'seq': np.arange(48), 'left': None} for x in B], q), curve(cases(A, None))); t('drafts in strict KTC order fail the first check', not z['ok'][0] and z['strict'] < 1e-9, f"{z['strict']:.4f}")
     S = simulate(mk(2), False, q, 37); t('nobody gone before pick 1; one player a pick goes, or someone else', np.allclose(S[1], 1) and all(0 <= (60 - S[k].sum()) <= k - 1 + 1e-9 for k in range(1, 38)) and all((S[k + 1] <= S[k] + 1e-12).all() for k in range(1, 37)))
     RA, RB = cases(A, None), cases(B, None); o, (a, two) = cchoose(RA); cq = cfit(RA, a, two); cv2 = cverdict(RB, cp(RB, a, two, cq)); t('the curve: chosen and fitted on one class, passes on drafts of the same kind', all(cv2['ok']) and len(set(o.values())) == len(o), f"a {a}, {'two slopes' if two else 'one'}; {cv2['m']:.4f} against {cv2['s']:.4f}"); RL = cases(world([1.2, -1.5, 0, 0, 0, 0], 2026, 120, mk(2), 5), None); t('the curve: far looser drafts fail its bands', not cverdict(RL, cp(RL, a, two, cq))['ok'][1]); RS = cases([{**x, 'seq': np.arange(48), 'left': None} for x in B], None); t('the curve: strict drafts fail it', not cverdict(RS, cp(RS, a, two, cq))['ok'][0])
+    rk = np.arange(1, 61); wob = lambda n, seed: [{**B[0], 'lg': f'L{g}', 'seq': np.argsort(rk + .45 * rk ** .75 * np.random.default_rng(seed + g).logistic(size=60))[:48], 'left': None} for g in range(n)]; SA, SB = states(wob(120, 100)), states(wob(200, 900)); o3, (a3, c3) = lchoose(SA); q3 = lfit(SA, a3, c3); v3 = lverdict(SB, lp(SB, a3, c3, q3)); t('a draft under way: passes on drafts that wobble around KTC\'s order, more the later it gets', all(v3['ok']) and len(set(o3.values())) == 12, f"a {a3}, c {c3}; {v3['m']:.4f} against {v3['s']:.4f}"); SL = states(world([1.2, -1.5, 0, 0, 0, 0], 2026, 120, mk(2), 5)); t('a draft under way: far looser drafts fail its bands', not lverdict(SL, lp(SL, a3, c3, q3))['ok'][1])
+    x0 = {**B[0], 'seq': np.array([2, 0, -1, 1, 5, 3, 4] + list(range(6, 30))), 'left': None}; Z = [z for z in states([x0]) if z[1] == 6]; t('ranks count from what is left, and someone else\'s pick takes nobody off the board', [z[4] for z in Z[:3]] == [1, 2, 3] and Z[0][5] == (1. if x0['seq'][6] != 4 else 0.) and len({(z[2], z[4]) for z in Z}) == len(Z), str(Z[0][2:6]))
     LL = {D('2026-04-21'): {}, D('2026-05-02'): {}, D('2026-05-05'): {}}; t('the list: never one from before the NFL draft, never more than 8 days off', near(LL, D('2026-04-28'), 2026) == D('2026-05-02') and near(LL, D('2026-05-20'), 2026) is None and near(LL, D('2026-05-04'), 2026) == D('2026-05-05'))
     print(f'{ok} of {n} passed'); sys.exit(0 if ok == n else 1)
 
@@ -140,6 +172,14 @@ if __name__ == '__main__':
     if sys.argv[1] == '--selftest': selftest()
     X, why = load(*sys.argv[1:5]); A = [x for x in X if x['yr'] == 2025]; B = [x for x in X if x['yr'] == 2026]; pct = lambda z: f'{100 * z:.0f}%'
     print(f"WHO WILL STILL BE THERE. {len(X)} rookie drafts of public 12-team superflex leagues: {len(A)} of 2025 to learn from ({sum(len(x['seq']) for x in A)} picks), {len(B)} of 2026 to test on ({sum(len(x['seq']) for x in B)} picks)\n  left out: " + ', '.join(f'{k} {v}' for k, v in sorted(why.items(), key=lambda z: -z[1])))
+    if '--live' in sys.argv:
+        SA, SB = states(A), states(B); o, (a, c) = lchoose(SA); q = lfit(SA, a, c); p = lp(SB, a, c, q); v = lverdict(SB, p)
+        print('  2025, five folds, squared error: ' + ', '.join(f'a {k[0]:g} c {k[1]:g} {e:.5f}' for k, e in o.items()) + f"\n  -> a {a:g}, c {c:g}: {', '.join(f'{z:.3f}' for z in q)}")
+        print(f"LOOK 3, the 2026 drafts under way: {len(SB)} cases. Squared error {v['m']:.4f}, strict KTC order {v['s']:.4f} ({v['d']:+.4f} [{v['q'][0]:+.4f}, {v['q'][1]:+.4f}])")
+        for lo, hi, m, s0, z in v['live']: print(f"  said {pct(lo)} to {pct(min(hi, 1))}: {m} cases, said {pct(s0)}, there {pct(z)}")
+        print(f"  checks: beats strict order {v['ok'][0]}, every band within 6 points {v['ok'][1]}\n  RULE -> {'PASS' if all(v['ok']) else 'no'}")
+        for k in KS: print(f'  after {k} picks, squared error: ' + ', '.join(f"{m} from now {np.mean([(pp - z[5]) ** 2 for z, pp in zip(SB, p) if z[1] == k and z[2] == m]):.3f} (strict {np.mean([(z[6] - z[5]) ** 2 for z in SB if z[1] == k and z[2] == m]):.3f})" for m in MS))
+        sys.exit(0)
     if '--curve' in sys.argv:
         RA, RB = cases(A, None), cases(B, None); o, (a, two) = cchoose(RA); q = cfit(RA, a, two); p = cp(RB, a, two, q); v = cverdict(RB, p); y = np.array([z[5] for z in RB]); n_ = np.array([z[1] for z in RB]); rk = np.array([z[2] for z in RB])
         print('  2025, five folds, squared error: ' + ', '.join(f"a {k[0]:g} {'two slopes' if k[1] else 'one'} {e:.5f}" for k, e in o.items()) + f"\n  -> a {a:g}, {'two slopes' if two else 'one slope'}: {', '.join(f'{z:.3f}' for z in q)}")

@@ -40,3 +40,14 @@ drafts; the winner is fitted on all of 2025 and frozen. No values, no positions.
 - **Passes** on the 2026 class = (1) squared error below strict KTC order with the whole 90% range below 0; (2) every band with 200 cases or more within 6 points; (3) in picks 1 to 12 no worse than strict order by more than 0.002.
 - **What I've seen:** its cousin's squared error on 2026 (0.0689, a = 0.5, one slope). Not its bands, and not the other forms.
 - **A pass** makes it January's candidate for the Draft Board, on the owner's say, with the 2027 drafts as its next test. **Anything else** closes the question until the 2027 class has drafted.
+
+# Revision 2 (filed Dec 24 2026, after the second look, before the third one runs)
+
+**The second look passed.** On the 2026 class the plain curve (a = 0.75, two slopes, learned on 2025) had a squared error of 0.0677 against 0.0903 for strict KTC order, every band within 4 points, and it was better than strict order in picks 1 to 12 too.
+
+## Look 3 of 8: during the draft
+Before a draft his rank and the pick both count from 1. Once it's under way they count from what's left: rank r among the rookies still there, your pick the m-th from now, pick n overall. The formula: (r − m) / (m^a · n^c), two slopes. a is picked from 0.25, 0.5, 0.75 and 1, c from 0, 0.25
+and 0.5, by the five-fold squared error on 2025's drafts, over boards after 3, 6, 12, 18 and 24 picks and picks 2, 4, 6, 9 and 13 from now; the winner is fitted on all of 2025 and frozen. Look 2's curve stays the one for a board nobody has picked from. (The self-test showed, before any real
+draft, that one formula can't do both: on made-up drafts it fits a board under way and misses the opening one, or the other way round.)
+- **Passes** on the 2026 class = (1) squared error below strict order with the whole 90% range below 0, and (2) every band with 200 cases or more within 6 points.
+- **A pass** adds live drafts to the candidate. **Anything else:** the chances show only until the first pick.

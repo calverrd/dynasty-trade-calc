@@ -228,6 +228,8 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
 - **Filed before its run (Dec 24): 1 look.** Learned on the 2025 class, tested on 2026: the chance a rookie is still there at a pick, against strict KTC order.
   - **Result (Dec 24): no.** Squared error 0.0726 against 0.0903 for strict order (−0.0177 [−0.0195, −0.0162]) on 248 drafts of 2026, but a plain curve on rank does better (0.0689), and one band is off by 7 points.
 - **Revision 1 (filed Dec 24 before its run): 1 look,** 2 of 8 for 2026: the plain curve itself, its form picked on 2025, its bands on 2026 never seen.
+  - **Result (Dec 24): pass.** Squared error 0.0677 against 0.0903 (−0.0226 [−0.0240, −0.0214]), every band within 4 points, better than strict order in picks 1 to 12 as well.
+- **Revision 2 (filed Dec 24 before its run): 1 look,** 3 of 8 for 2026: the same chance once a draft is under way, counted from who's left.
 
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
