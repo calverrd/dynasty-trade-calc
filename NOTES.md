@@ -954,6 +954,9 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - J57. The built-in leagues' IDs once they've renewed (filed Dec 24; early January, as soon as the last of the four has its new one). The page finds and offers the new league by itself, but the four IDs written in index.html, the Draft Board's default and the trade crawler's seeds stay last
     season's. Until they're changed, the weekly trade-card log (R43, scripts/log/card_log.mjs) reads the finished leagues and misses every trade of the winter, the busiest months for it. Give each new entry its old ID in `was`, so a browser that still has the old one drops it (`notPast`), and check that
     a saved username and draft order survive.
+  - J58. A startup league drafted in winter (filed Dec 24, from Sleeper's own 2027 leagues that night). It's `in_season` the day its startup ends, so `beforeDraft` says no and the page takes the next rookie draft to be the year after: the rookie draft it still holds in spring is missing, with the picks already traded
+    in it (one league had 62 of 2027 to 2029). The live page does the same. A startup finished before the NFL draft can't have had that year's rookies in it, so its rookie draft is ahead until a rookies-only draft is complete or September. There's no last season to order it by, so those picks would show without
+    a slot, at Mid.
   - J49. The trade card's roster points between January and a league's rookie draft (filed Dec 24, from Roster room). The card counts today's open spots, so two players for one can read as free when the rookies will need the spot. Candidate: while the
     draft is ahead, the cut goes by Roster room's count and is worth what he has above the league's last spot (`rosterRoom`), for both teams. It changes the card's score, so it goes through the card replay (scripts/log/card_replay.mjs) and Lab 61's check first.
   **February (the Feb 20 pre-draft rebuild):**
