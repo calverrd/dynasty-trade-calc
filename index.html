@@ -2511,6 +2511,9 @@
 
     // the browser's saved list, without broken rows; null when there's none. LG_KNOWN: that list, league by league, as this tab last read or wrote it
     const lgStored = () => { try { const a = JSON.parse(localStorage.getItem(LEAGUES_KEY) || 'null'); return Array.isArray(a) ? a.filter(l => l && l.id) : null; } catch (e) { return null; } };
+    // (Dec 24) last season's entry of a league that has moved to its new ID (its was) goes: a tab still open on it would write it back beside the new one, and My Players would count that team twice.
+    // Kept: the one this tab is showing, and one added back by hand to look at (keep)
+    const notPast = (a, open) => { const past = new Set(a.flatMap(l => l.was || [])); return a.filter(l => !past.has(l.id) || l.keep || l.id === open); };
     let LG_KNOWN = new Map(); const lgNote = a => { LG_KNOWN = new Map(a.map(l => [l.id, { ...l }])); };
     function loadSavedLeagues() {
       // (Dec 10, owner's call on audit R12-02) The built-in leagues are the owner's. A browser that has never saved a
@@ -2549,7 +2552,8 @@
         }
       } catch (e) {}
       let activeId = null; try { activeId = localStorage.getItem(ACTIVE_LG_KEY); } catch (e) { /* storage off: the page used to stop here, with no league and no values */ }
-      activeLeague = { ...(savedLeagues.find(l => l.id === activeId) || savedLeagues[0]) };
+      savedLeagues = notPast(savedLeagues);
+      activeLeague = { ...(savedLeagues.find(l => l.id === activeId) || savedLeagues.find(l => (l.was || []).includes(activeId)) || savedLeagues[0]) };
       lgNote(lgStored() || []);
     }
 
@@ -2564,6 +2568,7 @@
             if (!was && !l) savedLeagues.push(x);
             if (was && l) Object.keys(x).forEach(k => { if (j(x[k]) !== j(was[k]) && j(l[k]) === j(was[k])) l[k] = x[k]; }); });
         }
+        savedLeagues = notPast(savedLeagues, activeLeague.id);
         localStorage.setItem(LEAGUES_KEY, JSON.stringify(savedLeagues));
         lgNote(savedLeagues);   // after the write: one that didn't fit isn't in the browser, and the next sync would read the older list there as another tab's change
         localStorage.setItem(ACTIVE_LG_KEY, activeLeague.id);
@@ -3368,7 +3373,7 @@
     // a line that says to sync a league: while the saved one is loading, or when it didn't load, that's what it says instead
     const syncHint = how => { const nm = activeLeague.name || 'your league'; return owners.length || !activeLeague.id ? how : !SYNC_FAILED ? `Loading ${nm}…` : SYNC_FAILED === 'gone' ? `Sleeper can't find ${nm}.` : `${nm} didn't load. Try Sync in the top bar.`; };
     // the league at the top didn't load: the last one's teams don't stay up under its name
-    function clearTeams() { T = {}; OWN = {}; SID_OWNER = {}; RID_TO_KEY = {}; SLOT_BY_RID = {}; owners = []; TEAMS_LID = null; TRADE_HISTORY = null; BRACKET_NOTE = ''; }
+    function clearTeams() { DRAFT_DUE = null; T = {}; OWN = {}; SID_OWNER = {}; RID_TO_KEY = {}; SLOT_BY_RID = {}; owners = []; TEAMS_LID = null; TRADE_HISTORY = null; BRACKET_NOTE = ''; }
     // A trade, the Finder's player and an open card know a player by his place in P. A new P has him somewhere else: a trade built while the page was loading, or before a
     // QB setting change, turned into other players. They move with him; one the new list doesn't have leaves the trade, and its name is returned
     function movePids(from, to, tradeOnly) {
@@ -3483,7 +3488,8 @@
         if (run !== SYNC_RUN) return;
         why = 'other';
         // a brand-new league has nobody on a roster before its startup draft; one with players and no last year counts when the draft to come is for rookies only (player_type 1)
-        const due = early && (rosters || []).some(r => (r.players || []).length) && (lastId !== activeLeague.id || Number(draft?.settings?.player_type) === 1);
+        // a rookies-only draft that's complete was this season's, even while the league itself is still marked as before it
+        const due = early && !(draft && draft.status === 'complete' && Number(draft.settings?.player_type) === 1) && (rosters || []).some(r => (r.players || []).length) && (lastId !== activeLeague.id || Number(draft?.settings?.player_type) === 1);
         // whose records make the projected order: each team's from last season; a team that's new this year has none, so it goes first
         const stand = due && Array.isArray(lastR) ? rosters.map(r => ({ ...r, settings: (lastR.find(x => x.roster_id === r.roster_id) || r).settings })) : (rosters || []);
         if (due && lastId !== activeLeague.id && !Array.isArray(lastR)) sleeperBad.push('last season\'s standings');
@@ -3935,12 +3941,12 @@
         <div class="flex flex-wrap gap-2 shrink-0">${b('go', `Switch to ${x.season}`, 'bg-blue-600 hover:bg-blue-700 text-white')}${more ? b('all', `Switch all ${more + 1}`, line) : ''}${b('no', 'Not now', line)}</div></div>`;
     }
     // last season's entry, moved to the new league: its place in the list, your username, its QB setting and draft order stay; was: the IDs it had before (its house rules go by them: rulesOf)
-    const renewed = (old, id, more) => ({ ...old, ...more, id: String(id), was: [...new Set([...(old.was || []), old.id])] });
+    const renewed = (old, id, more) => ({ ...old, ...more, keep: undefined, id: String(id), was: [...new Set([...(old.was || []), old.id])] });
     function renewSwitch(oldId) {
       const x = RENEW.by[oldId], i = savedLeagues.findIndex(l => l.id === oldId); if (!x || i < 0) return;
       const have = savedLeagues.find(l => l.id === x.id), next = renewed(savedLeagues[i], x.id, have || { name: x.name, season: x.season, status: '', prevId: oldId }); savedLeagues[i] = next; savedLeagues = savedLeagues.filter(l => l === next || l.id !== x.id);
       const open = activeLeague.id === oldId; if (open) { activeLeague = { ...next }; st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null; st.acquire = null; ALL_IDEAS = null; ALL_RUN++; }
-      saveLeaguesToStorage(); applyActiveLeagueConfig(); toast(`${next.name}: you're on the ${x.season} league now.`); if (open) syncAll(true); else mypLoad();
+      saveLeaguesToStorage(); applyActiveLeagueConfig(); toast(`${next.name}: you're on the ${x.season} league now.`); if (open) syncAll(true);
     }
     document.addEventListener('click', e => { const b = e.target.closest('button[data-renew]'); if (!b) return; const id = b.dataset.v; if (b.dataset.renew === 'no') { RENEW.no[id] = true; renewDraw(); return; }
       if (b.dataset.renew === 'all') savedLeagues.map(l => l.id).filter(x => x !== id && RENEW.by[x]).forEach(x => renewSwitch(x)); renewSwitch(id); });   // the open one last: its load is the one that's seen
@@ -15344,7 +15350,7 @@
           const old = savedLeagues.find(l => l.id !== meta.id && l.id === meta.prevId);   // (Dec 24) last season's league, renewed: this one takes its place, with your settings
           if (old && !savedLeagues.some(l => l.id === meta.id)) savedLeagues[savedLeagues.indexOf(old)] = renewed(old, meta.id, meta);
           const idx = savedLeagues.findIndex(l => l.id === meta.id), was = savedLeagues[idx] || {};
-          const entry = { ...was, ...meta, me: user || was.me || '', qbValMode: was.qbValMode || 'auto' };   // no username: the league is shown with no team as yours; one already here keeps its own, and its settings
+          const entry = { ...was, ...meta, me: user || was.me || '', qbValMode: was.qbValMode || 'auto', ...(savedLeagues.some(l => l.id !== meta.id && (l.was || []).includes(meta.id)) ? { keep: true } : {}) };   // keep: last season's league, added back to look at. No username: the league is shown with no team as yours; one already here keeps its own, and its settings
           if (idx >= 0) savedLeagues[idx] = entry;
           else savedLeagues.push(entry);
           activeLeague = { ...entry };
