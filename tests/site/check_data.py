@@ -408,6 +408,13 @@ try:
             badr.append(f"{sid}: mix {v}")
     if MX and T and len(MX) < 5 * len(T):
         badr.append(f"mix: {len(MX)} players for {len(T)} teams (expected 5+ a team)")
+    # (Dec 24) his next game's number for the usage forecast (build_proj.py next_game; the page reads it only when its week follows the stats file's): made with proj.json, so the same season and week
+    if os.path.exists(os.path.join(ROOT, "data/next-game.json")):
+        ng = load("data/next-game.json"); np_, nt = ng.get("p") or {}, ng.get("teams") or []
+        if (ng.get("season"), ng.get("week")) != (pj.get("season"), pj.get("week")):
+            badr.append(f"next-game.json is for {ng.get('season')} week {ng.get('week')}, proj.json for {pj.get('season')} week {pj.get('week')}")
+        if not 20 <= len(nt) <= 32 or len(np_) < 8 * len(nt) or not all(fin(v) and 0 < v <= 45 for v in np_.values()):
+            badr.append(f"next-game.json: {len(np_)} players for {len(nt)} teams (expected 8+ a team, each over 0 and up to 45 points)")
     sm = load("data/streamers.json"); C = sm.get("cols") or []
     oi = C.index("odds") if "odds" in C else None
     for r in sm.get("rows") or []:

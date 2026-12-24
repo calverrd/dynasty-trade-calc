@@ -7500,7 +7500,7 @@
     function ideaGapTag(g, send, recv, who) {
       const t = Math.abs(g) <= 2 ? ['Even', 'text-emerald-600 dark:text-emerald-400'] : g > 0 ? ['Edge', 'text-blue-600 dark:text-blue-400'] : ['Pay', 'text-amber-700 dark:text-amber-400'];
       const sg = ideaSrcGaps(send, recv), mixed = Math.abs(sg[0] - sg[1]) > 20;
-      const pct = `${g >= 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}%`;
+      const pct = `${Math.abs(g) < 0.05 ? '' : g > 0 ? '+' : '−'}${Math.abs(g).toFixed(1)}%`;
       return `<span class="flex items-center gap-1 shrink-0">${mixed ? `<span class="px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-800 dark:text-amber-300 text-[10px] font-extrabold" title="KTC ${sg[0] >= 0 ? '+' : '−'}${Math.abs(sg[0]).toFixed(1)}% vs FantasyCalc ${sg[1] >= 0 ? '+' : '−'}${Math.abs(sg[1]).toFixed(1)}% for ${esc(who)}">Mixed market</span>` : ''}<span class="text-[11px] font-bold ${t[1]}" title="+ means ${esc(who)} receives more value">${t[0]} ${pct}</span></span>`;
     }
     function acquireIdeas(targetId) {
