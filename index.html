@@ -5369,6 +5369,9 @@
     // Which value-adjustment strength makes this league's recent real trades look fairest?
     // Only 2-team trades from the last 120 days where every asset still has a value are used
     // (values are today's, so older trades say more about value changes than about the formula).
+    const SRC_LUCK = 0.05;   // NUMBERS.md N213
+    // the chance of a split at least this lopsided if every trade were a coin flip (exact, both ways)
+    const evenOdds = (k, n) => { let c = Math.pow(2, -n), tail = 0; for (let i = 0; i <= Math.min(k, n - k); i++) { tail += c; c *= (n - i) / (i + 1); } return Math.min(1, 2 * tail); };
     function calibrateAdj(graded) {
       const cutoff = Date.now() - 120 * 864e5;   // fit settings (120 days, 4 trades, 0-1.50 by 0.05, median): NUMBERS.md N100
       const usable = graded.filter(g => g.sides.length === 2 && g.when.getTime() >= cutoff
@@ -5386,7 +5389,11 @@
         const gaps = usable.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m, srcAdj(m)).gapPct);   // (Dec 17, swarm Pass 2) each source at its own adjustment, as the trade analysis grades it: on Auto, KTC and FC were at the slider's value while Blend's legs were at their Auto values
         return { m, label, med: median(gaps), fairShare: gaps.filter(x => x <= st.fair).length / gaps.length };
       }).sort((a, b) => a.med - b.med);
-      if (!fitSet.length) return { n: usable.length, uneven: 0, sources };
+      // (J59) is one of the two markets closer to this league's trades than luck would have it? Trade by trade, which one has it nearer to even, and an exact two-sided test on the count (5%). The medians alone said "noticeably
+      // better" at 2 points apart: in made-up leagues of 12 random swaps, which follow neither market, that was 53% of the time (a star on FantasyCalc 45%, Blend 34%, KTC 22%)
+      const duel = (() => { const G = usable.map(g => ['ktc', 'fc'].map(m => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m, srcAdj(m)).gapPct)).filter(([k, f]) => Math.abs(k - f) > 1e-9), n = G.length, k = G.filter(([a, b]) => a < b).length;
+        return { n, k, better: evenOdds(k, n) < SRC_LUCK ? (2 * k > n ? 'ktc' : 'fc') : null }; })();
+      if (!fitSet.length) return { n: usable.length, uneven: 0, sources, duel };
       let best = null;
       const curve = [];
       for (let k = 0; k <= 1.5001; k += 0.05) {
@@ -5408,7 +5415,7 @@
         return b.k;
       };
       const bestK = bestFor('ktc'), bestF = bestFor('fc'), bestB = bestFor('blend');
-      return { n: usable.length, uneven, bestK, bestF, bestB, best: best.k, bestMed: best.med, ktcMed: at(1), offMed: at(0), curMed: at(Math.round(st.adj * 20) / 20), sources };
+      return { n: usable.length, uneven, bestK, bestF, bestB, best: best.k, bestMed: best.med, ktcMed: at(1), offMed: at(0), curMed: at(Math.round(st.adj * 20) / 20), sources, duel };
     }
 
     function renderTradeHistory() {
@@ -5439,10 +5446,11 @@
       });
       const rows = Object.entries(sum).sort((a, b) => b[1].net - a[1].net);
       const cal = calibrateAdj(graded);
-      const srcHtml = cal.sources ? `            <div class="pt-1 border-t border-blue-500/15"><strong>Which source fits your league best</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap on the same trades, ${st.adjAuto ? 'each at its own Auto adjustment' : `adj. ×${st.adj.toFixed(2)}`} — lower = closer to what your league mates accept)</span></div>
-            <div class="flex flex-wrap gap-1.5">${cal.sources.map((r, i) => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${i === 0 ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-800 dark:text-emerald-200' : 'border-[#e3e6eb] dark:border-[#2a3039]'}">${i === 0 ? '★ ' : ''}${esc(r.label)}: ${r.med.toFixed(1)}% · ${Math.round(r.fairShare * 100)}% graded fair</span>`).join('')}
-              ${cal.sources[0].m !== st.src ? `<button type="button" data-usesrc="${cal.sources[0].m}" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Use ${esc(cal.sources[0].label.split(' (')[0])}</button>` : ''}</div>
-            <div class="text-[#5d6672] dark:text-[#98a2ae]">${cal.sources[1].med - cal.sources[0].med < 2 ? 'The sources are within 2 points of each other here, so no source clearly fits your league better — keep using the consensus check.' : `${esc(cal.sources[0].label.split(' (')[0])} matches your league’s accepted trades noticeably better.`}</div>` : '';
+      const SN = { ktc: 'KTC', fc: 'FantasyCalc' }, du = cal.duel || { n: 0, k: 0, better: null }, nK = du.k, nF = du.n - du.k;
+      const srcHtml = cal.sources ? `            <div class="pt-1 border-t border-blue-500/15"><strong>Which source fits your league best</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(median gap on the same trades, ${st.adjAuto ? 'each at its own Auto adjustment' : `adj. ×${st.adj.toFixed(2)}`})</span></div>
+            <div class="flex flex-wrap gap-1.5">${cal.sources.map(r => `<span class="px-2 py-0.5 rounded-md text-[11px] font-semibold border ${r.m === du.better ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-800 dark:text-emerald-200' : 'border-[#e3e6eb] dark:border-[#2a3039]'}">${r.m === du.better ? '★ ' : ''}${esc(r.label)}: ${r.med.toFixed(1)}% · ${Math.round(r.fairShare * 100)}% graded fair</span>`).join('')}
+              ${du.better && du.better !== st.src ? `<button type="button" data-usesrc="${du.better}" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Use ${SN[du.better]}</button>` : ''}</div>
+            <div class="text-[#5d6672] dark:text-[#98a2ae]" data-srcduel>${!du.n ? 'KTC and FantasyCalc grade these trades the same.' : `KTC has ${nK} of these ${du.n} trades closer to even, FantasyCalc ${nF}. ${du.better ? `That's more than luck would give (fewer than 1 league in 20 would look like this by chance), so ${SN[du.better]} is the better guide to what your league accepts.` : 'That could easily be luck, so neither one is the better guide to your league. Keep using both.'}`}</div>` : '';
       const calHtml = cal.best == null
         ? `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>Value adjustment check:</strong> needs at least 4 recent (last 120 days) two-team trades with every asset still valued, and at least one uneven trade (like 1-for-2) — found ${cal.n}${cal.n >= 4 ? ', none uneven' : ''}. Using the source's default setting.${srcHtml ? `<div class="mt-1.5 space-y-1 text-xs text-[#111827] dark:text-[#e5e7eb]">${srcHtml}</div>` : ''}</div>`
         : `<div class="p-2.5 rounded-xl bg-blue-500/5 border border-blue-500/25 text-xs space-y-1">
