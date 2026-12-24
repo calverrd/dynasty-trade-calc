@@ -31,3 +31,18 @@ clipped to ±0.5. That is three numbers: intercept, edge slope and Hit slope, wi
   tenth with 2,000+ trades. The page then gets the three coefficients and the season range, rounded to the nearest 5.
 - **Card wording:** it states the support ("simulated player-for-player trades on 2020–2024 values; not tested with
   picks").
+
+## Hold on KTC's own prices (Dec 23 2026; KTC_PLAN.md, ktc_check.py, ktc_check_out.txt)
+Two looks on KTC's preseason superflex values 2020–2026 (a public archive, not committed), each year on the 2026 scale by rank, the
+top 200 at the start. Plan and code were committed before the one run (af8b59c).
+
+- **H1, the live curve: it holds.** In near-even simulated trades, Hold's side was ahead **60%** of the time after one year (n 4,017;
+  starts 2020–2025) and **62%** after two (n 3,395; starts 2020–2024). The page says 58% and 61%, from expert values. Above 50% in
+  every start year (lowest: 53%, 2025), Hold weight above 0 in every one, and 52% / 50% with the ages shuffled.
+  - Where the curve and KTC part ways, top 139, 2 years on (said / did, as a share of what 21–23-year-olds keep): RB 27+ 0.63 / 0.77 (36
+    players), QB 30+ 0.69 / 0.82 (30), QB 21–25 1.00 / 0.91 (71), RB 25–26 0.80 / 0.72 (60). WR and TE match within 0.05 at every
+    age. For January's refit, not a change now: five overlapping starts and small cells.
+- **H2, the forecast gap: no.** Knowing that a player's forecast points (outlook lab) are worth more than his price doesn't say
+  anything about his price later: squared error +0.0006 [−0.0019, +0.0031] at 24 months, −0.0002 [−0.0013, +0.0010] at 12. By
+  September the market already has what last season's numbers say. No "cheap for his forecast" list.
+- The 2027 list's "replication on a second market" is this look, so that slot is free.

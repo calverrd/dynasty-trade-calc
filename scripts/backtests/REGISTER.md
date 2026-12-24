@@ -328,6 +328,8 @@ those looks are counted there.
   curve (1); a replication on a second market's history (1).
   - **Brought forward to 2026 (filed Dec 23, scripts/backtests/hold_read/KTC_PLAN.md, before any run): 2 looks.** H1: the replication, the live curve on KTC's own
     preseason prices 2020-2026. H2: a new one, whether a player whose forecast points are worth more than his price gains on players like him.
+    - **Results (Dec 23, hold_read/README.md): H1 holds** (Hold's side ahead 60% after 1 year and 62% after 2, above 50% in every start year; the page
+      says 58% / 61%). **H2: no** (+0.0006 [-0.0019, +0.0031] at 24 months). The replication's 2027 slot is free.
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 
