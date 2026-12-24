@@ -36,9 +36,11 @@ const ra = body[`/league/${A}/rosters`], rb = body[`/league/${B}/rosters`], mine
 co.co_owners = ['coo']; body[`/league/${B}/users`].push({ user_id: 'coo', display_name: 'CoBoss', metadata: {} });
 // three of A's best are free agents in B (their B team dropped them)
 const DROPPED = mineA.filter(s => rb.some(r => r !== co && r.players.includes(s))).slice(0, 3); rb.forEach(r => { r.players = r.players.filter(s => !DROPPED.includes(s)); });
-mineA.push('KICKER1', 'DEN'); ra[0].reserve = [mineA[20]]; ra[0].taxi = [mineA[21]];
+// (Dec 24) on both teams the two least valuable are the ones in an IR slot and on the taxi squad, so "your lowest there" has to look past them
+const [TAXI, STASH] = mineA.slice(-2); mineA.push('KICKER1', 'DEN'); ra[0].reserve = [STASH]; ra[0].taxi = [TAXI];
+{ const w = s => ((by.get(s).oneQBValues || {}).tep || {}).value || 0, L = co.players.slice().sort((a, b) => w(a) - w(b)); co.reserve = [L[0]]; co.taxi = [L[1]]; }
 // hurt: one of A's in his IR slot, one of A's on IR with a slot open, one of B's out, one of B's doubtful; a healthy team-mate's tag is Questionable
-const HURT = { [mineA[20]]: 'IR', [mineA[6]]: 'IR', [co.players[5]]: 'Out', [co.players[9]]: 'Doubtful', [co.players[12]]: 'Questionable' };
+const HURT = { [STASH]: 'IR', [mineA[6]]: 'IR', [co.players[5]]: 'Out', [co.players[9]]: 'Doubtful', [co.players[12]]: 'Questionable' };
 const DEPTH = JSON.parse(fs.readFileSync(`${ROOT}/depth.json`, 'utf8')); DEPTH.updatedAt = new Date().toISOString(); DEPTH.inj = {}; DEPTH.out = {};
 Object.values(DEPTH.teams).forEach(l => l.forEach(z => { z.inj = ''; })); Object.entries(HURT).forEach(([s, t]) => { DEPTH.inj[s] = [t, 'Knee']; });
 
@@ -48,6 +50,7 @@ const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
   if ((BLOCK.ktc && /^\/ktc(-history)?\.json$/.test(u)) || (BLOCK.depth && u === '/depth.json')) { r.writeHead(500); r.end(); return; }
   if (u === '/depth.json') { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(DEPTH)); return; }
+  if (u === '/ktc.json') { const k = JSON.parse(fs.readFileSync(f, 'utf8')); k.players.find(p => String(p.sleeperId) === mineA[0]).team = 'ZZZ'; r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(k)); return; }   // KTC still has my best player on another team: Sleeper's list knows better
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
   r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
@@ -121,13 +124,13 @@ const tot = [...own.values()].flat().reduce((a, x) => a + x[1], 0), v = s => own
   ok(`yours in one league, free in another: ${free.length}, most valuable there first, above my lowest`, (await txt('[data-mypsec="free"] h3')).endsWith(`(${free.length})`) && free.length >= 3 && F.length === Math.min(free.length, free.length <= 12 ? 12 : 10) && F.every((x, i) => x.includes(nm(free[i][0])) && x.includes(free[i][2].toLocaleString()) && x.includes(`your lowest there: ${lowNm(free[i][1], free[i][1] === A ? ra[0] : co)}, ${low(free[i][1], free[i][1] === A ? ra[0] : co).toLocaleString()}`)), [F[0], free[0]]);
   ok('nobody listed as free is on a team there', free.every(([s, lid]) => !has(lid).has(s)) && F.length <= 12);
 
-  ok('IR slots come from Sleeper, also for a league never opened in this browser', await ev(`mypData().L.map(x => x.irOpen).slice(0, 2).join() === '1,2'`), await ev(`mypData().L.map(x => x.irOpen).join()`));
+  ok('IR slots come from Sleeper, also for a league never opened in this browser', await ev(`mypData().L.map(x => x.irOpen).slice(0, 2).join() === '1,1'`), await ev(`mypData().L.map(x => x.irOpen).join()`));
 
   // hurt
-  const H = (await page.locator('[data-mypsec="hurt"] li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()), want = [mineA[20], mineA[6]].sort((a, b) => v(b) - v(a)).concat([co.players[5], co.players[9]]);
+  const H = (await page.locator('[data-mypsec="hurt"] li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()), want = [STASH, mineA[6]].sort((a, b) => v(b) - v(a)).concat([co.players[5], co.players[9]]);
   ok('hurt: reserve lists first, then out, then doubtful; Questionable stays off it', H.length === 4 && H.every((x, i) => x.includes(nm(want[i]))), H);
   ok('hurt: the share riding on each is the one it\'s sorted by', H.every((x, i) => x.endsWith(`${pct(v(want[i]))} of your value`)), H);
-  const slotRow = H.find(x => x.includes(nm(mineA[20]))), openRow = H.find(x => x.includes(nm(mineA[6]))); ok('the one in an IR slot says so; the one who isn\'t, with a slot open, says which league', slotRow.includes('IR slot') && !slotRow.includes('Open IR slot') && openRow.includes('Open IR slot in Test League'), H);
+  const slotRow = H.find(x => x.includes(nm(STASH))), openRow = H.find(x => x.includes(nm(mineA[6]))); ok('the one in an IR slot says so; the one who isn\'t, with a slot open, says which league', slotRow.includes('IR slot') && !slotRow.includes('Open IR slot') && openRow.includes('Open IR slot in Test League'), H);
   ok('kickers and defenses count for nothing and are said to', (await txt('#mypRoot details summary')) === 'How this works' && (await page.locator('#mypRoot details p').textContent()).includes('2 of yours aren\'t on it'));
 
   ok('one row a player, however many leagues he is free in, and everyone on it is free there', await page.locator('[data-mypsec="free"] li').count() === new Set(free.map(f => f[0])).size);

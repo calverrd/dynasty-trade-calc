@@ -216,6 +216,11 @@ jobs:
         if: always()
         run: node tests/site/check_mine.mjs .
 
+      # (Dec 24) a league that renews for the next season: found and offered, every pick of its rookie draft still there until it's held, in last season's order or the one set on Sleeper
+      - name: A league's new year
+        if: always()
+        run: node tests/site/check_new_year.mjs .
+
       - name: Schedule Edge roster column
         if: always()
         run: node tests/site/check_se_roster.mjs .

@@ -1,0 +1,176 @@
+// A league's new year (Dec 24 2026). Sleeper gives a renewed league a new ID; its rookie draft is about four months later. Before this, a page on the old league kept showing last season's
+// rosters as live, and one on the new league had lost every pick of the draft still to come. Made-up league (fixture.mjs, moments.mjs) and its made-up renewal, no network.
+//   A. the old league, its season complete: found among your leagues for the next season, offered on every page, asked for once, "Not now"
+//   B. the switch: its place in the list, username, QB setting and draft order stay; the old ID isn't put back, also in the owner's browser (the built-in leagues)
+//   C. the new league before its draft: every pick of this season's draft is owned as Sleeper has it, and each team is worth exactly what it was in the old league
+//   D. the order: last season's finals until it's set on Sleeper, then the set one (Sleeper's slot table without a set order is only its numbering); the Draft Board too
+//   E. house rules (lottery, Toilet Bowl) carry over; a lottery whose order is set isn't averaged any more
+//   F. while the draft is on, picks already made are gone; once it's held, or in September, or in a league before its startup draft, the next draft is the year after
+//   G. last season's standings don't load: the page says so
+//   H. + League with the new league's link; My Players' line; January, with the 2026 NFL season still on: no junk on any tab; phones
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1] [ONLY=<letters of the parts below>] node tests/site/check_new_year.mjs [root]
+import http from 'http'; import fs from 'fs'; import path from 'path';
+import { buildMoment, forecast } from './moments.mjs';
+const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799), OFF = process.env.OFFLINE === '1', FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
+const { chromium } = await import(process.env.PW_MODULE || 'playwright');
+const L = '900000000000000001', N = '900000000000000002', O = '900000000000000003', D = '900000000000000099', H = { rules: '' };   // O: another league of yours, not renewed
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace('    function all() {', '    window.__ev = s => eval(s);\n    function all() {').replace('const LEAGUE_RULES = { ', () => `const LEAGUE_RULES = { ${H.rules}`);
+  if (u === '/draft-board.html') b = b.toString('utf8').replace('    function render() {', '    window.__ev = s => eval(s);\n    function render() {');
+  r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
+}).listen(PORT);
+const part = k => !process.env.ONLY || process.env.ONLY.includes(k);
+let pass = 0, fail = 0; const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x != null ? ' :: ' + String(x).slice(0, 420) : ''}`); return c; };
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+const TRADED = [{ season: '2027', round: 1, roster_id: 3, owner_id: 1 }, { season: '2027', round: 2, roster_id: 5, owner_id: 1 }, { season: '2027', round: 1, roster_id: 9, owner_id: 7 }, { season: '2028', round: 1, roster_id: 1, owner_id: 4 }];
+const JAN = { now: '2027-01-20T18:00Z', week: 2, type: 'post' };
+// o: now / week / type (the NFL's), status of the new league, order (user -> slot, set on Sleeper), made (picks of its draft already made), old: false = no last season, empty: nobody on a
+// roster yet, kind: the draft's player_type, div: two divisions of six, renewed: false = it hasn't
+function world(o = {}) {
+  const B = buildMoment(FIX, { ...JAN, ...(o.M || {}) }), b = B.body, copy = structuredClone, lg = b[`/league/${L}`], R = b[`/league/${L}/rosters`];
+  if (o.div) R.forEach((r, i) => { r.settings.division = i < 6 ? 1 : 2; });
+  b[`/league/${L}/traded_picks`] = TRADED; lg.draft_id = '1';
+  const zero = r => ({ ...copy(r), players: o.empty ? null : r.players, starters: o.empty ? null : r.starters, settings: { wins: 0, losses: 0, ties: 0, fpts: 0, ...(o.div ? { division: r.settings.division } : {}) } });
+  if (o.renewed !== false) {
+    b[`/league/${N}`] = { ...copy(lg), league_id: N, season: '2027', status: o.status || 'pre_draft', previous_league_id: o.old === false ? null : L, draft_id: D };
+    b[`/league/${N}/users`] = copy(b[`/league/${L}/users`]); b[`/league/${N}/rosters`] = R.map(zero); b[`/league/${N}/traded_picks`] = TRADED;
+    const slots = Object.fromEntries(R.map(r => [r.roster_id, r.roster_id]));   // no order set: roster 1 first
+    if (o.order) R.forEach(r => { slots[o.order[r.owner_id]] = r.roster_id; });
+    b[`/draft/${D}`] = { draft_id: D, league_id: N, season: '2027', status: o.status === 'in_season' ? 'complete' : o.status || 'pre_draft', type: 'linear', settings: { rounds: 4, teams: 12, player_type: o.kind == null ? 1 : o.kind }, draft_order: o.order || null, slot_to_roster_id: slots };
+    b[`/draft/${D}/picks`] = o.made || []; b[`/league/${N}/drafts`] = [b[`/draft/${D}`]];
+  }
+  b[`/league/${O}`] = { ...copy(lg), league_id: O, name: 'Other League' }; ['users', 'rosters', 'traded_picks'].forEach(k => { b[`/league/${O}/${k}`] = b[`/league/${L}/${k}`]; });
+  b['/user/u1/leagues/nfl/2027'] = [{ league_id: '5', previous_league_id: '4', name: 'Another one' }, ...(o.renewed === false ? [] : [copy(b[`/league/${N}`])])];
+  return B;
+}
+const lgOf = (id, x = {}) => ({ id, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto', ...x });
+async function open(o, { id = L, saved, dead, width = 1280, hash = 'calc', tw = 0 } = {}) {
+  const B = world(o), S = { dead: dead || (() => false), n: {} }, ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'America/Chicago' }), page = await ctx.newPage(), errs = [];
+  await page.clock.setFixedTime(new Date((o.M || JAN).now || JAN.now)); page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
+  await page.addInitScript(([a, s]) => { try { if (!localStorage.getItem('dtv_hub_leagues_v2')) { localStorage.setItem('dtv_hub_active_league_v2', a); localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify(s)); } } catch (e) { /* */ } }, [id, saved || [lgOf(id)]]);
+  const js = (route, x) => route.fulfill({ body: JSON.stringify(x), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
+  await page.route(/./, route => {
+    const url = route.request().url(), u = new URL(url), p = u.pathname.replace('/v1', ''); S.n[p] = (S.n[p] || 0) + 1;
+    if (S.dead(url)) return u.host.startsWith('localhost') ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ status: 503, body: '', headers: { 'access-control-allow-origin': '*' } });
+    if (u.host.startsWith('localhost')) { const f = u.pathname.slice(1); return B.files[f] && fs.existsSync(path.join(ROOT, f)) ? js(route, B.files[f](JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')))) : route.continue(); }
+    if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
+    if (/api\.sleeper\.com/.test(u.host)) return js(route, B.sleeperProj(url));
+    if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) return js(route, B.schedOf(+u.pathname.split('/').pop())); return js(route, B.body[p] !== undefined ? B.body[p] : []); }
+    if (/open-meteo/.test(u.host)) return js(route, forecast(url));
+    if (/fantasycalc/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });
+    return route.fulfill({ body: '' });
+  });
+  const ev = s => page.evaluate(x => window.__ev(x), s), css = async () => { if (OFF && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') }); };
+  const ready = async (n = 12) => { for (let i = 0; i < 40; i++) { try { if (await ev(`owners.length >= ${n} && !!V`)) break; } catch (e) { /* */ } await sleep(300); } await sleep(700); };
+  await page.goto(`http://localhost:${PORT}/index.html#${hash}`); await css(); await ready();
+  return { B, S, ctx, page, errs, ev, ready, css, bar: () => page.evaluate(() => { const e = document.getElementById('renewBar'); return e && !e.classList.contains('hidden') ? e.innerText.replace(/\s+/g, ' ').trim() : ''; }) };
+}
+const TEAMS = `Object.fromEntries(owners.map(o => [T[o].rid, { v: T[o].ids.concat(T[o].pk.map(x => x[0])).reduce((s, i) => s + (V[i] || 0), 0), slot: T[o].slot, pk: T[o].pk.map(x => P[x[0]].name).sort() }]))`;
+const J = x => JSON.stringify(x), own = (y, rds = 4) => { const by = {}; for (let r = 1; r <= 12; r++) by[r] = 0; for (let rd = 1; rd <= rds; rd++) for (let r = 1; r <= 12; r++) { const t = TRADED.find(z => z.season === String(y) && z.round === rd && z.roster_id === r); by[t ? t.owner_id : r]++; } return by; };
+const count = (T, y) => Object.fromEntries(Object.entries(T).map(([r, t]) => [r, t.pk.filter(n => n.startsWith(`${y} `)).length]));
+const strip = page => page.evaluate(() => ({ t: document.getElementById('draftOrderStrip').closest('#view-league > *').querySelector('h2').textContent.replace(/\s+/g, ' ').trim(), from: (e => (e.classList.contains('hidden') ? '' : e.textContent))(document.getElementById('draftOrderFrom')), by: !document.getElementById('draftOrderBy').classList.contains('hidden'), sub: document.getElementById('draftOrderSub').textContent, cells: [...document.getElementById('draftOrderStrip').children].map(c => [...c.children].map(z => z.textContent.replace(/\s+/g, ' ').trim())) }));
+
+// ---- A, B: the old league, then the switch
+let before = null;
+if (part('A')) {
+  const S = await open({}), { page, ev } = S; { await ev(`switchTab('league')`); await sleep(600); const st = await strip(page); ok('D the old league\'s strip says nothing about last season', st.t === 'Projected 2027 Draft Order' && !st.from && st.by && !/hasn't been held/.test(st.sub), J([st.t, st.from, st.sub])); } before = JSON.parse(await ev(`JSON.stringify(${TEAMS})`));
+  const t = await S.bar(); ok('A the renewed league is offered: its name, the new season, what this page still has', /Test League has renewed for 2027\./.test(t) && /still has the 2026 rosters/.test(t) && /Switch to 2027/.test(t) && /Not now/.test(t), t);
+  let on = true; for (const tab of ['league', 'mine', 'scout', 'weather', 'about', 'chart']) { await ev(`switchTab('${tab}')`); await sleep(250); on = on && !!(await S.bar()); } ok('A it stays up from page to page', on);
+  ok('A your leagues are asked for once a visit', S.S.n['/user/u1/leagues/nfl/2027'] === 1, S.S.n['/user/u1/leagues/nfl/2027']);
+  const mine = async () => { await ev(`switchTab('mine')`); await sleep(900); return page.evaluate(() => document.getElementById('mypRoot').innerText.replace(/\s+/g, ' ')); }, line = /Test League has renewed for 2027, so what's here is last season's roster\. Switch to 2027/;
+  ok('H My Players doesn\'t repeat the bar', !line.test(await mine())); await page.click('button[data-renew="no"]'); ok('A "Not now" puts it away', !(await S.bar())); { const m = await mine(); ok('H then My Players still says it', line.test(m), m.slice(0, 500)); } await ev(`syncLiveSleeperAndFC(true)`); await sleep(1500); ok('A and it stays away after another sync', !(await S.bar()));
+  await ev(`RENEW.no = {}; renewDraw(); savedLeagues[0].draftOrder = 'maxpf'; savedLeagues[0].qbValMode = '1qb'; savedLeagues.push({ ...savedLeagues[0], id: '7', name: 'Second' }); saveLeaguesToStorage(); 1`);
+  await page.click('button[data-renew="go"]'); await sleep(400); await S.ready(); await sleep(900);
+  const sv = JSON.parse(await page.evaluate(() => localStorage.getItem('dtv_hub_leagues_v2'))), a = sv[0];
+  ok('B the switch: the new ID in the old one\'s place, your username, QB setting and draft order kept', sv.length === 2 && a.id === N && sv[1].id === '7' && a.me === 'Team1' && a.qbValMode === '1qb' && a.draftOrder === 'maxpf' && J(a.was) === J([L]), J(sv.map(l => [l.id, l.me, l.qbValMode, l.draftOrder, l.was])));
+  const now = JSON.parse(await ev(`JSON.stringify([activeLeague.id, activeLeague.season, owners.length, document.getElementById('leagueSel').value, localStorage.getItem('dtv_hub_active_league_v2')])`)); ok('B the page is on the new league', now[0] === N && now[1] === 2027 && now[2] === 12 && now[3] === N && now[4] === N, J(now));
+  ok('B and the offer is gone', !(await S.bar()));
+  await page.reload(); await S.css(); await S.ready(); ok('B still so after a reload', await ev('activeLeague.id') === N && await ev('savedLeagues.length') === 2 && await ev('DRAFT_YEARS[0]') === 2027, await ev('JSON.stringify(savedLeagues.map(l => l.id))'));
+  ok('A B no page errors', !S.errs.length, S.errs.join(' | ')); await S.ctx.close();
+}
+if (part('B')) { // the owner's browser: built-in leagues are put back when missing, but not one that is already in its new year
+  const S = await open({}, { id: N, saved: [lgOf(N)] }), defs = JSON.parse(await S.ev('JSON.stringify(DEFAULT_LEAGUES.map(d => [d.id, d.me]))'));
+  const run = (list, url = '') => S.ev(`(() => { localStorage.setItem(LEAGUES_KEY, ${J(J(list))}); history.replaceState(null, '', ${J(`/index.html${url}`)}); loadSavedLeagues(); return JSON.stringify(savedLeagues.map(l => l.id)); })()`).then(JSON.parse);
+  const a = await run([lgOf(N, { me: defs[0][1], was: [defs[0][0]] }), lgOf(defs[1][0], { me: defs[1][1] })]); ok('B a built-in league in its new year isn\'t put back beside itself; the missing ones still are', !a.includes(defs[0][0]) && a.includes(N) && defs.slice(1).every(d => a.includes(d[0])) && a.length === defs.length, J(a));
+  const b = await run([lgOf(N, { me: defs[0][1], was: [defs[0][0]] })], `?me=${defs[0][1]}`); ok('B nor by the ?me= link', !b.includes(defs[0][0]) && b.length === defs.length, J(b)); await S.ctx.close();
+}
+if (part('N')) for (const [nm, o, x] of [['the league hasn\'t renewed', { renewed: false }], ['its season isn\'t complete', { M: { now: '2026-12-27T19:30Z', week: 16, type: 'regular' } }], ['no username saved', {}, { saved: [lgOf(L, { me: '' })] }], ['Sleeper doesn\'t answer about your leagues', {}, { dead: u => /\/user\//.test(u) }]]) {
+  const S = await open(o, x); ok(`A nothing is offered when ${nm}`, !(await S.bar()) && await S.ev('activeLeague.id') === L, await S.bar());
+  if (/hasn't/.test(nm)) { await S.ev('syncLiveSleeperAndFC(true)'); await sleep(1800); ok('A and your leagues are asked for once a visit, found or not', S.S.n['/user/u1/leagues/nfl/2027'] === 1, S.S.n['/user/u1/leagues/nfl/2027']); }
+  if (/complete/.test(nm)) ok('A and nothing is asked for during a season', !S.S.n['/user/u1/leagues/nfl/2027']);
+  if (/answer/.test(nm)) { for (let i = 0; i < 25 && (S.S.n['/user/u1/leagues/nfl/2027'] || 0) < 3; i++) await sleep(300); await sleep(500);   // newlook.js asks three times
+    S.S.dead = () => false; await S.ev('syncLiveSleeperAndFC(true)'); await sleep(2200); ok('A the next sync asks again', /renewed for 2027/.test(await S.bar())); } await S.ctx.close();
+}
+if (part('M')) { // a league that isn't the open one: My Players finds it and switches it, and the open one stays
+  const S = await open({}, { id: O, saved: [lgOf(O, { name: 'Other League' }), lgOf(L, { qbValMode: '1qb' })] }), { page, ev } = S, txt = () => page.evaluate(() => document.getElementById('mypRoot').innerText.replace(/\s+/g, ' '));
+  await ev(`switchTab('mine')`); await sleep(1500); const t = await txt(); ok('H My Players says a league that isn\'t open has renewed', /Test League has renewed for 2027/.test(t) && !/Other League has renewed/.test(t) && !(await S.bar()), t.slice(0, 500));
+  await page.click('#mypRoot button[data-myp="renew"]'); await sleep(1800); const sv = JSON.parse(await page.evaluate(() => localStorage.getItem('dtv_hub_leagues_v2'))), u = await txt();
+  ok('H its switch is saved at once and the open league stays open', J(sv.map(l => [l.id, l.qbValMode])) === J([[O, 'auto'], [N, '1qb']]) && await ev('activeLeague.id') === O, J(sv.map(l => [l.id, l.qbValMode]))); ok('H and the page has the new league', !/has renewed/.test(u) && /2 of 2|On more than one of your teams \(24\)/.test(u), u.slice(0, 600)); await S.ctx.close();
+}
+// ---- C, D: the new league before its draft
+if (part('C')) {
+  if (!before) { const O = await open({}); before = JSON.parse(await O.ev(`JSON.stringify(${TEAMS})`)); await O.ctx.close(); }
+  const S = await open({}, { id: N }), { page, ev } = S, T = JSON.parse(await ev(`JSON.stringify(${TEAMS})`)), yrs = JSON.parse(await ev('JSON.stringify([DRAFT_YEARS, DRAFT_DUE])'));
+  ok('C the next draft is this season\'s own, still to come', J(yrs) === J([[2027, 2028, 2029], { set: false }]), J(yrs));
+  ok('C every 2027 pick is with the team Sleeper has it with', J(count(T, 2027)) === J(own(2027)) && Object.values(count(T, 2027)).reduce((a, b) => a + b) === 48, J(count(T, 2027)));
+  ok('C each team is worth exactly what it was in the old league, to the pick', J(T) === J(before), Object.keys(T).filter(r => J(T[r]) !== J(before[r])).map(r => `${r}: ${T[r].v} / ${before[r].v} slot ${T[r].slot} / ${before[r].slot}`).join('; '));
+  await page.evaluate(() => { try { localStorage.setItem('dtc_lgsub', 'draft'); } catch (e) { /* */ } }); await ev(`switchTab('league')`); await sleep(900);
+  const st = await strip(page), R = S.B.body[`/league/${L}/rosters`], want = S.B.order.slice(), rec = r => `${R[r - 1].settings.wins}-${R[r - 1].settings.losses}`;
+  ok('D the strip: projected, and why', st.t === 'Projected 2027 Draft Order' && st.by && st.from === 'By last season\'s final standings, until your league sets the order on Sleeper.' && /^The 2027 draft hasn't been held yet, so its picks are still in play\. Worst record picks first/.test(st.sub), J([st.t, st.from, st.sub]));
+  ok('D worst record of last season first, with that record', st.cells.length === 12 && st.cells.every((c, i) => { const r = want[11 - i]; return c[1] === `Team ${r}` && c[2].startsWith(`${rec(r)} · `) && !/ 0 PF$/.test(c[2]); }), J(st.cells));
+  ok('C a 2027 pick can be put in a trade', await ev(`(() => { const id = T.team1.pk.find(x => P[x[0]].year === 2027 && P[x[0]].rd === 1)[0]; return V[id] > 0 && !!P[id].slot; })()`));
+  ok('C no page errors', !S.errs.length, S.errs.join(' | ')); await ev(`switchTab('draft')`); await sleep(3500);
+  const fr = page.frames().find(f => f.url().includes('draft-board.html')), M = await fr.evaluate(() => { const m = window.__ev('model()'); return { season: m.season, src: m.orderSrc, slots: m.slotRid, own: m.rows.flatMap(r => r.cells.filter(Boolean).map(c => `${c.r}.${c.s}:${c.owner}`)), pk: window.__ev('CTX.pk && CTX.pk.year') }; });
+  ok('D the Draft Board: the same order, called projected, with this draft\'s values', M.season === 2027 && M.pk === 2027 && /^projected order/.test(M.src) && Object.entries(M.slots).every(([s, r]) => T[r].slot === Number(s)), J([M.season, M.pk, M.src, M.slots])); await S.ctx.close();
+}
+if (part('D')) { // the order set on Sleeper
+  const order = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`u${i + 1}`, ((i * 5) % 12) + 1])), S = await open({ order }, { id: N }), { page, ev } = S, T = JSON.parse(await ev(`JSON.stringify(${TEAMS})`));
+  ok('D the order set on Sleeper wins', Object.entries(T).every(([r, t]) => t.slot === order[`u${r}`]) && await ev('DRAFT_DUE.set') === true, J(Object.entries(T).map(([r, t]) => [r, t.slot, order[`u${r}`]])));
+  const p = `2027 1.${String(order.u3).padStart(2, '0')}`; ok('D and each pick is named and priced by it', T[1].pk.includes(p) && T[1].pk.includes(`2027 1.${String(order.u1).padStart(2, '0')}`), J(T[1].pk));
+  await page.evaluate(() => { try { localStorage.setItem('dtc_lgsub', 'draft'); } catch (e) { /* */ } }); await ev(`switchTab('league')`); await sleep(900); const st = await strip(page);
+  ok('D the strip says whose order it is', st.t === 'The 2027 Draft Order' && !st.by && st.from === 'Your league set this order on Sleeper.' && /^The 2027 draft hasn't been held yet, so its picks are still in play, each at its real slot\.$/.test(st.sub.trim()), J([st.t, st.by, st.from, st.sub]));
+  await ev(`switchTab('draft')`); await sleep(3500); const fr = page.frames().find(f => f.url().includes('draft-board.html')), M = await fr.evaluate(() => { const m = window.__ev('model()'); return { src: m.orderSrc, slots: m.slotRid }; });
+  ok('D the Draft Board: Sleeper\'s order', M.src === 'Sleeper draft order' && Object.entries(M.slots).every(([s, r]) => T[r].slot === Number(s)), J(M)); await S.ctx.close();
+}
+// ---- E: house rules
+if (part('E')) {
+  H.rules = `'${L}': QUOTA_LOTTERY_RULES, `; const lot = { draftOrder: 'standings', draftLottery: true }, LV = `JSON.stringify([!!rulesOf(activeLeague), [1, 5, 10, 11].map(s => !!P[PICK_LOOKUP['2027_1_' + s]].lot), SLOT_BY_RID])`;
+  const A = await open({ div: true }, { saved: [lgOf(L, lot)] }), a = JSON.parse(await A.ev(LV)); await A.ctx.close();
+  const Q = await open({ div: true }, { id: N, saved: [lgOf(N, lot)] }), q = JSON.parse(await Q.ev(LV)); ok('E the lottery and the division quotas carry over by last year\'s ID', a[0] && J(a) === J(q) && J(q[1]) === J([true, true, true, false]), `${J(a)} | ${J(q)}`); await Q.ctx.close();
+  const order = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`u${i + 1}`, 12 - i])), W = await open({ div: true, order }, { id: N, saved: [lgOf(N, lot)] }), w = JSON.parse(await W.ev(LV)); ok('E once the lottery\'s order is set, no pick is an average of the draw', w[0] && w[1].every(x => !x), J(w)); await W.ctx.close();
+  ok('E and by the IDs a saved league had before', await (async () => { const Z = await open({}, { id: N, saved: [lgOf(N)] }), r = await Z.ev(`[rulesOf({ id: 'x', was: ['y', '${L}'], prevId: 'z' }), rulesOf({ id: 'x', was: ['y'], prevId: 'z' }), rulesOf(null)].map(x => (x ? 1 : 0)).join('')`); await Z.ctx.close(); return r === '100'; })());
+  H.rules = `'${L}': DIV_BRACKET_RULES, `;   // the Toilet Bowl's picks come from last season's brackets
+  const C1 = await open({ M: { ...JAN, field: 8, div: true } }, { saved: [lgOf(L)] }), c1 = await C1.ev('JSON.stringify([SLOT_BY_RID, BRACKET_NOTE])'); await C1.ctx.close();
+  const C2 = await open({ M: { ...JAN, field: 8, div: true } }, { id: N }), c2 = await C2.ev('JSON.stringify([SLOT_BY_RID, BRACKET_NOTE])'); ok('E Toilet Bowl and final results of last season still pin their picks', c1 === c2 && /set by Sleeper's Toilet Bowl/.test(c2), `${c1} | ${c2}`); await C2.ctx.close(); H.rules = '';
+}
+// ---- F: the draft on, held, or elsewhere
+if (part('F')) {
+  const made = [[1, 1], [1, 2], [1, 3], [2, 1]].map(([round, draft_slot], i) => ({ round, draft_slot, pick_no: i + 1, roster_id: 1, player_id: String(i), is_keeper: null })), S = await open({ status: 'drafting', made }, { id: N }), T = JSON.parse(await S.ev(`JSON.stringify(${TEAMS})`)), all = Object.values(T).flatMap(t => t.pk);
+  ok('F while the draft is on, picks already made are gone and the rest are still there', !['2027 1.01', '2027 1.02', '2027 1.03', '2027 2.01'].some(n => all.includes(n)) && all.filter(n => n.startsWith('2027 ')).length === 44, all.filter(n => n.startsWith('2027 ')).length); await S.ctx.close();
+}
+if (part('F')) for (const [nm, o, x, y0] of [['the draft is held (August)', { status: 'in_season', M: { now: '2027-08-20T18:00Z', week: 1, type: 'pre' } }, {}, 2028], ['September comes and it was never held on Sleeper', { M: { now: '2027-09-02T18:00Z', week: 4, type: 'pre' } }, {}, 2028], ['August 31, not held yet', { M: { now: '2027-08-31T18:00Z', week: 4, type: 'pre' } }, {}, 2027],
+  ['a first-year league with players and a rookie draft to come', { old: false }, {}, 2027], ['a first-year league drafting from everyone', { old: false, kind: 0 }, {}, 2028], ['a league before its startup draft', { old: false, empty: true }, {}, 2028]]) {
+  const S = await open(o, { id: N, ...x }); const g = await S.ev('DRAFT_YEARS[0]'); ok(`F ${nm}: the next draft is ${y0}`, g === y0, g); await S.ctx.close();
+}
+// ---- G: last season's standings don't come
+if (part('G')) { const S = await open({}, { id: N, dead: u => new RegExp(`league/${L}/rosters`).test(u) }), x = JSON.parse(await S.ev(`JSON.stringify([document.getElementById('syncPill').textContent, document.getElementById('syncStatus').textContent, DRAFT_YEARS[0]])`)); ok('G last season\'s standings don\'t load: the page says so, the picks stay', x[0] === 'Sleeper unavailable' && /last season's standings/.test(x[1]) && x[2] === 2027, J(x)); await S.ctx.close(); }
+// ---- H: + League with the new link; J: January's and February's tabs; P: phones
+if (part('H')) {
+  const S = await open({}, { saved: [lgOf(L, { qbValMode: '1qb', draftOrder: 'maxpf' }), lgOf('7')] }), { page, ev } = S;
+  await page.evaluate(id => { document.getElementById('btnOpenLeagueModal').click(); document.getElementById('newLeagueInput').value = `https://sleeper.com/leagues/${id}/team`; document.getElementById('newLeagueUser').value = ''; document.getElementById('btnAddLeague').click(); }, N); await sleep(2500);
+  const sv = JSON.parse(await ev('JSON.stringify(savedLeagues.map(l => [l.id, l.me, l.qbValMode, l.draftOrder, l.was || null]))')); ok('H + League with the new link takes last season\'s place', sv.length === 2 && J(sv[0]) === J([N, 'Team1', '1qb', 'maxpf', [L]]) && sv[1][0] === '7', J(sv)); await S.ctx.close();
+}
+const JUNK = /\bNaN\b|\bundefined\b|\[object |\bInfinity\b|Invalid Date|\bnull\b/;
+if (part('J')) for (const [nm, M] of [['Jan 6, Week 18 still to play', { now: '2027-01-06T18:00Z', week: 18, type: 'regular' }], ['February', { now: '2027-02-20T18:00Z', week: 0, type: 'off' }]]) for (const width of [1280, 390]) {
+  const S = await open({ M }, { id: N, width }), { page, ev } = S, junk = [], wide = []; await ev('muEnsureNames()');
+  for (const tab of ['calc', 'chart', 'league', 'mine', 'scout', 'stats', 'weather', 'trades', 'draft', 'about']) {
+    for (const sub of tab === 'league' ? ['rankings', 'season', 'draft', 'history'] : ['']) { if (sub) await page.evaluate(k => { try { localStorage.setItem('dtc_lgsub', k); } catch (e) { /* */ } }, sub); await ev(`switchTab('${tab}')`); await sleep(tab === 'draft' ? 2500 : 700);
+      const t = await page.evaluate(() => document.querySelector('main').innerText), m = JUNK.exec(t); if (m) junk.push(`${tab}/${sub}: ${t.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' ')}`);
+      if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) wide.push(`${tab}/${sub}`); } }
+  ok(`H ${nm}, the new league at ${width}: no junk on any tab, nothing scrolls sideways, no page errors`, !junk.length && !wide.length && !S.errs.length, [...junk, ...wide, ...S.errs].join(' | ')); await S.ctx.close();
+}
+if (part('P')) { const S = await open({}, { width: 390, hash: 'league' }), z = await S.page.evaluate(() => { const e = document.getElementById('renewBar'), r = e.getBoundingClientRect(); return { w: r.width, r: r.right, b: [...e.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().height)) }; }); ok('H the bar on a phone: inside the screen, buttons a thumb can hit', z.r <= 390 && z.b.length === 2 && z.b.every(h => h >= 44), J(z)); await S.ctx.close(); }
+await browser.close(); srv.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

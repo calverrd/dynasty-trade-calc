@@ -484,7 +484,9 @@
 
       // slot → original roster: slot_to_roster_id → draft_order (user → slot) → hub's projected order → roster_id
       let slotRid = {}, orderSrc = '';
-      if (d?.slot_to_roster_id && Object.keys(d.slot_to_roster_id).length) {
+      // (Dec 24) before a league sets its order (no draft_order yet), Sleeper's slot table is only its numbering, roster 1 first: the board called that the "Sleeper draft order"
+      const unset = d && d.status === 'pre_draft' && !Object.keys(d.draft_order || {}).length;
+      if (!unset && d?.slot_to_roster_id && Object.keys(d.slot_to_roster_id).length) {
         Object.entries(d.slot_to_roster_id).forEach(([s, rid]) => { if (rid != null) slotRid[s] = Number(rid); });
         orderSrc = 'Sleeper draft order';
       }
