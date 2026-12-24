@@ -29,3 +29,18 @@ For a line x: the share of real trades with a gap of x or less, minus the share 
 - The page asks for both sources to agree; this has KTC's daily prices only.
 - Some logged trades are dumps between friends or teams that quit. They're in here, and they make the line wider.
 - Picks are priced at Mid. A real late first looks like an overpay here.
+
+# Revision 1 (filed Dec 24 2026, after the look above, before the second one runs)
+
+**The first look passed:** on KTC's grade the best line is 44% (40% on the second half by itself), and 86% of accepted trades are past 12%. That's because KTC's grade charges for the best player even one for one: 5,000 for 4,800 reads as 19%. So on the page the
+12% line is really decided by FantasyCalc's grade, which charges a seventh as much, and one line can't serve both.
+
+## Look 2: a line for each source, and the page's rule with both
+- **FantasyCalc's line:** learned the same way (whole percents, five random swaps each) on player-for-player trades of Feb 1 to May 4 2026, at FantasyCalc's own superflex values of that day (a public archive of its answers; it has no picks), at the page's
+  strength for FantasyCalc (0.15). The list on or before the trade's day, at most 4 days old.
+- **The rule as the page uses it:** an offer is "too lopsided" when it's past the line on both sources. Checked on player-for-player trades of Nov 25 to Dec 23 2026, both sources at that day's values from this repo's own history files: the new pair (44% on KTC, the learned
+  line on FantasyCalc) against 12% and 12%.
+- **Passes** = the new pair flags random swaps more often than accepted trades by a wider margin than 12 / 12 does, with the whole 90% range of the difference above 0 (2,000 draws). Then the pair is January's candidate for N201. **Anything else:** N201 stays at 12% with
+  this on its record.
+- **Reported:** how many accepted trades each rule flags, and how many random swaps.
+- **Where I'd look hardest:** a spring line checked in winter, and only without picks, which most trades have. The Fair setting's "2 × Fair" part of the rule isn't touched.

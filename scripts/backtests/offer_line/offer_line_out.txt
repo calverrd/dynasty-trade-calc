@@ -1,0 +1,8 @@
+OFFER LINE. 13398 accepted trades graded at KTC's prices of their own week (5610 before July 1 2026, 7788 after), 5 random swaps each; 105 lists, 2024-08-23 to 2026-12-23
+  left out: not 12-team superflex 14083, a tight end in a premium league 3334, a pick KTC didn't price 3045, no list within 8 days 708, a player KTC didn't price 397, FAAB, or nothing on a side 360, more than two sides 182
+THE LOOK. Best line on the first half: 44% (real within it 83%, random 45%); on the second half by itself: 40%
+  second half, line 44 against 12: tells them apart by 39.8 points against 10.3; difference 29.5 [28.5, 30.5]
+  RULE: better than 12 ok; within 5 points of the second half's own ok -> PASS
+REPORTED. Accepted trades past a line (random swaps in brackets): 12% 86% (96%), 15% 80% (94%), 20% 69% (90%), 25% 58% (85%), 30% 46% (79%), 40% 24% (63%), 50% 9% (45%); the middle trade 28%, 8 in 10 within 42%, 9 in 10 within 49%
+  by kind: one for one (3943) past 12% 90%, best line 46%; uneven (7399) past 12% 85%, best line 44%; players only (2332) past 12% 83%, best line 40%; with picks (11066) past 12% 86%, best line 44%
+  by month, past 12%: 2026-01 84% (273), 2026-02 83% (422), 2026-03 87% (835), 2026-04 85% (1423), 2026-05 87% (2053), 2026-06 83% (604), 2026-07 85% (585), 2026-08 84% (1058), 2026-09 85% (1379), 2026-10 86% (1967), 2026-11 85% (1974), 2026-12 88% (825)
