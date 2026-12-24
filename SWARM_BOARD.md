@@ -1311,3 +1311,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - **FantasyPros' official API** (news by player and type). Live news needs the $8.99-a-month plan or a Hall of Fame subscription; the free key gives sample data. Terms: personal, non-commercial use, credit shown, no more than 100 calls a day, no product that competes with theirs; a public site isn't mentioned. The owner has a
     request to send them; nothing is built on it before they say yes. A key goes in GitHub's secrets, never in the page.
 - January items filed tonight: J46 to J59 (NOTES). Next free J60, N214, R73. For a reviewer: `january_tests.zip`.
+- Dec 24, afternoon, owner: "You can work on 3 then" (retest the January calculator changes on the day's live version). Branch **`calc-january-2`** on main a7d2add replaces `calc-january`; not pushed. J56 now waits for a final draft order; J59 names no source (scripts/backtests/source_fit: 1 look, leagues don't lean); one wrong sentence
+  under Value adjustment fixed. check_calc_picks 75 → 83; 27 planted faults, each caught (one got through first: the slot-list check had stopped reaching the new rule). Replay: 0 of 114 calls change. JANUARY_PROCESS §12. Gemini hasn't read J56's and J59's new parts.
+- Next free J64, N228, R74 (Dec 24, afternoon; N209, N210, N213 retired).

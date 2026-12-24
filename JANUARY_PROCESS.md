@@ -330,12 +330,17 @@ Nothing here needs a fit: every number is on file, each with its plan in scripts
 On J56 it would wait for this spring's trades, or cap the 1.01 at "KTC's own 1.22×, not 1.30×". Those are the same price said two ways: 1.30 × KTC's *Early 1st* is 1.22 to 1.23 × *the page's line* at slot 1 (8,458 against 6,897 on Dec 23), KTC's own slot list. What's built is already that cap; the 9 trades alone
 would say 1.36 × the line, about 9,380. Taking 1.22 × Early would give 7,937, under KTC's own list. So the choice left is January or after the spring's trades. Say so in the next brief.
 
-**Built on branch `calc-january`** (one commit each, tests in check_calc_picks parts D to H), but for J52. **They move grades or values, so they go together, in this order, after one card replay with each alone and all at once** (scripts/log/card_replay.mjs; then check_calc_picks and check_arch_cal):
+**Retested on Dec 24's live version** (owner, that afternoon; branch **`calc-january-2`**, on main a7d2add, replaces `calc-january`). Two of the five changed, and Gemini hasn't read that yet:
+- **J56:** the 1.01 gets its own price only once the draft order is final (`orderFinal`). The first version gave it to whoever was projected there, in October too, and all of its evidence is on slots people already knew. One of the trades in the first replay had a pick like that: it was shown at 1.01 and couldn't land there.
+- **J59:** the "which source fits your league best" box names no source any more. Its coin flip was the wrong yardstick (a random superflex league with 20 trades got a name 17.5% of the time), and leagues don't lean at all (scripts/backtests/source_fit, one look, filed first). N213 is retired.
+- **Replay again,** 57 trades of the owner's four leagues, live against the new one, as of today and as January will look: no call changes in 114 sides, a side's score moves 0.22 on average, all of it J54's. The first replay's three: two sat on a line at Dec 23's prices, the third was the pick above.
+
+**Built on branch `calc-january-2`** (one commit each, tests in check_calc_picks parts D to H), but for J52. **They move grades or values, so they go together, in this order, after one card replay with each alone and all at once** (scripts/log/card_replay.mjs; then check_calc_picks and check_arch_cal):
 1. **J54, Auto off for KTC:** KTC grades at 1.00 in every league (league_rate, adj_year). The settings are the owner's (P15).
 2. **J52, a future first by the third its team's lineup is in,** instead of Mid for everyone, and **J51,** the ⚑ for thin lineups only (future_firsts).
-3. **J56, the 1.01 at 1.30 × Early** (slot_price). It didn't pass as filed: people paid more than the plan allowed for. The owner's call with a reviewer's, not a pass.
+3. **J56, the 1.01 at 1.30 × Early once the order is final** (slot_price). It didn't pass as filed: people paid more than the plan allowed for. The owner's call with a reviewer's, not a pass.
 4. **J53, the offer check's line,** last, because it reads the grades the first three change (offer_line). Re-run its report on the final settings before setting 44 / 36.
 
-**Display only, any time after Week 18:** J47 (e), a likely price a year out on the player card (branch `price-range`); J55, who might still be there, on the Draft Board (branch `still-there`; it shows from the NFL draft on, so by April).
+**Display only, any time after Week 18:** J47 (e), a likely price a year out on the player card (branch `price-range`); J55, who might still be there: live since Dec 24 as the Draft Board's Odds view, by another chat's build, so branch `still-there` is done with.
 
 **Its own check first:** J50, team types between seasons by the lineup (`winter_types.py --jan`, once the 2026 season is over). **With Roster room:** J49, the trade card's roster points before the rookie draft.

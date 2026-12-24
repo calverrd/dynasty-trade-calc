@@ -1,0 +1,6 @@
+WHICH SOURCE FITS A LEAGUE? Two-team trades of Aug 26 to Dec 23 2026 in public 12-team superflex dynasty leagues: 2411; left out: no price on one source 219, nothing on a side 11, tie 0, a week that didn't load 0
+  graded 2181 trades in 300 leagues, KTC at x1 on 2026-12-24's prices, FantasyCalc at x0.15 on 2026-12-24's; 9950 pairs in one league (2568 more share a player or pick)
+LOOK. Alike within a league: -0.018; 95% of shuffles are under 0.015; 96.1% of shuffles are as high
+  RULE -> they don't, or too little to name
+REPORTED. KTC is closer to even in 40.6%: 1-1 40.6% (96), 1-1 premium 47.3% (643), 1-2 43.8% (64), 1-2 premium 32.9% (496), 2-2 41.9% (31), 2-2 premium 37.4% (206), even 66.7% (12), even premium 32.4% (74), uneven 46.4% (84), uneven premium 40.0% (475)
+  leagues with 4 or more: 205. Told one source fits better: by the coin flip 4 (chance alone gives 8.5), against the average 6 (chance 5.9)

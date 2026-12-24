@@ -247,6 +247,7 @@ Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan
     1.22 (2026) times the page's price. The owner's call with a reviewer's (NOTES J56).
   - **For 2027 (filed Dec 24 2026): 1 look,** the same on the trades of Jan 1 2027 to the rookie drafts, 330 leagues or more. Pass = picks 1.03 to 1.12 within 10% and the 1.01's whole 90% range above 1.05.
 - **Which source fits a league (scripts/backtests/source_fit/PLAN.md, filed Dec 24 before its run): 1 look,** 4 of 8 for 2026: are two trades of one league alike in which source calls them closer to even, past chance and by at least 0.05? (NOTES J59: the League tab's "which source fits your league best"; the coin flip behind its verdict is the wrong yardstick.)
+  - **Result (Dec 24, source_fit/README.md): they don't lean.** −0.018 on 9,950 pairs of 2,181 trades in 300 leagues; 95% of shuffles are under 0.015; it asked for 0.05. January's version of the box names no source.
 
 ## Rookie drafts of public leagues (its own dataset; section started Dec 24 2026)
 The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues, against KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/rookie_lasts.
