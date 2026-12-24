@@ -18,7 +18,7 @@
 - **Waiting for his push:** `scoring-fix` (the lineup check benches a starter on his bye; the range drawer's line for players shown under 5 points, N227; nine site checks that leaned on the day's prices; J60 and J61 on the January list), this branch from b15e86f on, and the redraft branch `dec24-same-numbers`
   (his word of Dec 23 there: model upgrades after Week 18).
 - **Afternoon labs:** parts V to Z: why the shared second-year fit helps (sharing, not a tighter fit), what the 2024 class can say about it (it can stop it, not confirm it), and the projection ranges (two repairs, neither passes its own rule).
-- **Review file:** `Dec_24_review.zip`, one for Fable and Gemini. Gemini, about 1 p.m.: sections 1 to 8 confirmed, no blockers; its claims were checked against the code (NOTES on main). Fable, about 1:25 p.m.: sections 1, 2 and 8 to 10; keep everything live, five small rewordings, a January gate for the shared Year 2-3 fit (y2_shared/PLAN.md, draft). Its two code-only points were run here (part AA): the ranges one holds, the stand-in odds one doesn't.
+- **Review file:** `Dec_24_review.zip`, one for Fable and Gemini. Gemini, about 1 p.m.: sections 1 to 8 confirmed, no blockers; its claims were checked against the code (NOTES on main). Fable, about 1:25 p.m.: sections 1, 2 and 8 to 10; keep everything live, five small rewordings, a January gate for the shared Year 2-3 fit (y2_shared/PLAN.md, draft). Its two code-only points were run here (part AA): the ranges one holds, the stand-in odds one doesn't. Gemini confirmed the five rewordings about 2 p.m.; live on the owner's push.
 - **For the January chain:** M held on 1999-2010 (REGISTER, Year 2-3). Its gate and tripwire stand as filed.
 
 ### Pass 1 — Gemini (Auditor / Spec)
