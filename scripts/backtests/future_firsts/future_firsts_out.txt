@@ -1,0 +1,14 @@
+WHOSE FUTURE FIRST? January's teams and where next season put their first: 4892 teams, 152 league chains, base seasons 2020-2024
+LOOKS 1 and 2. The page's two flags
+  thin lineup: 60% of 1253 flagged firsts landed early, 23% of the rest; +37 points [+34, +40]; 2020 +39, 2021 +35, 2022 +35, 2023 +38, 2024 +39 -> HOLDS
+  aging roster: 31% of 1253 flagged firsts landed early, 33% of the rest; -2 points [-5, -0]; 2020 -3, 2021 -1, 2022 -11, 2023 -1, 2024 +1 -> no
+  both flags 54% (358), thin only 63% (895), aging only 22% (895), neither 24% (2744)
+  by lineup third (weakest, middle, best): lands early / mid / late 55% / 33% / 12%; 29% / 38% / 33%; 13% / 29% / 58%; price 5,282, 5,010, 4,815 (Mid 4,860)
+LOOK 3. A price by the team it comes from, against one price for all (root mean squared error, KTC points; the difference is in squared points)
+  against Mid for everyone: 497 -> 422; -68,770 [-73,533, -64,097]; 2020 -58,951, 2021 -62,516, 2022 -66,951, 2023 -68,563, 2024 -72,977 -> ok
+  against one average: 464 -> 422; -36,784 [-41,331, -32,331]; 2020 -25,318, 2021 -30,324, 2022 -35,123, 2023 -36,664, 2024 -41,052 -> ok
+REPORTED. Two seasons on (3076 teams, base 2020-2023)
+  thin lineup: 51% of 787 flagged firsts landed early, 27% of the rest; +24 points [+21, +28]; 2020 +29, 2021 +18, 2022 +25, 2023 +25
+  aging roster: 41% of 787 flagged firsts landed early, 30% of the rest; +11 points [+7, +15]; 2020 +13, 2021 +3, 2022 +13, 2023 +13
+  both flags 59% (215), thin only 48% (572), aging only 34% (572), neither 24% (1717)
+  by lineup third (weakest, middle, best): lands early / mid / late 48% / 32% / 20%; 31% / 38% / 31%; 18% / 30% / 52%; price 5,207, 5,031, 4,872 (Mid 4,860)

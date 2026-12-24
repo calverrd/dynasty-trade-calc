@@ -202,6 +202,8 @@ Base 2025 (the 2026 season) is left out until January. scripts/backtests/winter_
     beside it: the best lineup by dynasty value, 0.485 and 0.503.
 - **Whose future first (scripts/backtests/future_firsts/PLAN.md, filed Dec 24 before its run): 3 looks,** so 4 of 8 for 2026: (1) the page's thin-lineup flag and (2) its aging-roster flag, each against where the pick landed next season; (3) a
   future first priced by the lineup third of the team it comes from, against Mid for everyone.
+  - **Results (Dec 24, future_firsts/README.md):** (1) holds: 60% of flagged firsts landed early, 23% of the rest. (2) no: 31% against 33% (two seasons on, 41% against 30%, reported). (3) passes: error 497 to 422 against Mid, 464 to 422 against one
+    average, 5 of 5 seasons. January: J51 (the flag), J52 (the price).
 - **For 2027, filed Dec 24 2026 (winter_types/PLAN.md revision 1, `--jan`): 1 look,** base 2025 against the 2026 season with the page's own Win Now values (J50). Pass = above 0 with the whole 90% range for both outcomes.
 
 ## Weekly projections 2013–2026
