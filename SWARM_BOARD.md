@@ -1023,5 +1023,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   re-scored with other classes only (a second look at 2022-2026, marked as one).
 - Gemini, second pass, Dec 23: the logger confirmed (nothing reads `gust_mph`), and the revised plans confirmed, J38's wider calibration bar included ("fair").
 - Fable reviewed J33 to J39 on Dec 23: J35 parked, J36 moved to about April, J38's bar and odds changed, J34 scored by build day. Table at the end of PLANS.md.
-- Needs: Fable's read of the rewritten J33 and the redraft site's waiver-bid plan; then the scoring code.
+- Fable's second read (J33 as rewritten, J38, the redraft site's waiver bids), Gemini agreeing: adopted whole. J33 is a correction only, J38 has two windows, J41 filed. Pushed Dec 23 (the owner typed it).
+- Needs: the scoring code, one plan at a time; and J38's logging task before the NFL draft.
 - Renumbered J32-J38 to J33-J39: main's J32 is a player-card item filed the same day.
