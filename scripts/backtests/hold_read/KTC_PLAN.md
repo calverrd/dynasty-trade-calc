@@ -61,3 +61,22 @@ Does a player whose expected points are worth more than his price gain on player
 | H1's bar | 55%, 5 of 6 and 4 of 5 | no source: halfway from a coin flip to the page's 61% |
 | Forecast sum | years 1 + 2 + 3, no discount | no source; the plainest version |
 | Clip | ±1 (log) | no source |
+
+# Revision 1 (filed Dec 23 2026, after H1 and H2, before H3 runs)
+
+## Look H3: when the experts and KTC disagree, who's right a year later?
+The leads lab (Dec 19, lead 5) found the two disagree in a steady way: experts rank older receivers higher and the youngest players
+lower than KTC. It couldn't say who was right, because no past KTC values were on file, and set up a year of logging instead.
+The archive answers it now.
+- **Experts:** DynastyProcess superflex consensus ranks (public, weekly, by git history), the last file on or before Sept 1 of each start
+  year: about the archive's date. Ranked among QB / RB / WR / TE and read off the same 2026 KTC scale.
+- **Gap `g`** = log of the experts' value minus log of KTC's, clipped to ±1. Above 0 = the experts have him higher.
+- **Rows:** the same top 200 at the start by KTC, rookies included, that the experts also list.
+- **Baseline and test:** H2's, unchanged: position, the age curve and today's KTC price, plus `γ × g`, one start year left out.
+- **Pass:** H2's rule, unchanged, with the range at two-sided 90% / 3 looks. A pass is provisional: a candidate for showing the experts'
+  view beside KTC's with this record, graded again on the forward log.
+- **Reported:** the same for receivers 28 and over and for players 23 and under, where they disagree most; and the other direction (does the
+  experts' price move toward KTC's?), which says who leads.
+- **Where I'd look hardest:** both lists are noisy measures of one thing, so some pull toward each other is certain. The question is size,
+  and whether the price already in the baseline explains it. A stale expert file would look like the experts being wrong, not
+  right.

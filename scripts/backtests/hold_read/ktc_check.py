@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Hold on KTC's own prices (H1) and the forecast gap (H2). Plan and pass rules: KTC_PLAN.md, filed with this script before any run.
 usage: python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON [--selftest]
+       python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h3 DP_CLONE   # KTC_PLAN.md revision 1: experts against KTC
 REPO's index.html gives the live curve; RAW_DIR as outlook_lab/outlook.py; the archive is {cols, rows}, one row per player-year."""
-import ast, json, os, re, runpy, sys
+import ast, csv, io, json, os, re, runpy, subprocess, sys
 import numpy as np, pandas as pd
 
 ROOT, RAW, KTC = os.path.abspath(sys.argv[1]), os.path.abspath(sys.argv[2]), os.path.abspath(sys.argv[3]); SELF = "--selftest" in sys.argv
@@ -89,12 +90,12 @@ def fold_errors(D, col, extra):
     return e, co
 
 
-def h2(D, col, floor_name=""):
+def h2(D, col, k=K):
     a, _ = fold_errors(D, col, []); b, co = fold_errors(D, col, ["g"]); d2, d1 = b ** 2 - a ** 2, np.abs(b) - np.abs(a); ids = D.id.values; u, inv = np.unique(ids, return_inverse=True)
     sm, ct = np.bincount(inv, d2), np.bincount(inv); r = np.random.default_rng(17); bs = []
     for _ in range(NB):
         w = np.bincount(r.integers(0, len(u), len(u)), minlength=len(u)); bs.append((w * sm).sum() / (w * ct).sum())
-    q = 100 * 0.10 / K / 2; by = pd.Series(d2).groupby(D.season.values).mean()
+    q = 100 * 0.10 / k / 2; by = pd.Series(d2).groupby(D.season.values).mean()
     return dict(d=float(d2.mean()), base=float((a ** 2).mean()), lo=float(np.percentile(bs, q)), hi=float(np.percentile(bs, 100 - q)), won=int((by < 0).sum()), of=len(by), mae=float(d1.mean()), co=co, res=a)
 
 
@@ -102,6 +103,48 @@ def h2_rule(R):
     m, y = R["v24"], R["v12"]
     return {"24 months, range below 0": m["hi"] < 0, "5 of 5 start years": m["won"] == m["of"], "12 months": y["d"] < 0, "γ above 0 in every fit": all(c > 0 for c in m["co"] + y["co"]),
             "half the floor and absolute error": R["half"]["d"] < 0 and m["mae"] < 0}
+
+
+# ---------------- H3 (revision 1): the experts against KTC ----------------
+def dp_file(clone, day):
+    """DynastyProcess values-players.csv as of `day`: (its date, rows)."""
+    git = lambda *a: subprocess.run(["git", "-C", clone, *a], capture_output=True, text=True, check=True).stdout
+    V = sorted((l.split()[::-1] for l in git("log", "--format=%H %ad", "--date=short", "--", "files/values-players.csv").splitlines()), key=lambda x: x[0]); d, h = [v for v in V if v[0] <= day][-1]
+    return d, list(csv.DictReader(io.StringIO(git("show", f"{h}:files/values-players.csv"))))
+
+
+def expert_values(rows, C):
+    """{FantasyPros id: value on the 2026 KTC scale} from the superflex consensus rank among QB / RB / WR / TE."""
+    L = []
+    for r in rows:
+        try: e = float(r["ecr_2qb"])
+        except (KeyError, TypeError, ValueError): continue
+        if r.get("pos") in POS4 and r.get("fp_id") and np.isfinite(e): L.append((e, str(r["fp_id"]).split(".")[0]))
+    L.sort(); assert len({i for _, i in L}) == len(L), "an id twice in one file"; return {i: max(C[min(k, len(C) - 1)], C[FLOOR_RANK - 1]) for k, (_, i) in enumerate(L)}
+
+
+def h3_rows(M, C, clone):
+    M = M.copy(); M["fp"] = [str(x).split(".")[0] if x == x and x is not None else None for x in M.fantasypros_id]; E = {}
+    for y in STARTS: day, rows = dp_file(clone, f"{y}-09-01"); E[y] = expert_values(rows, C); print(f"  {y}: experts' file of {day}, {len(E[y])} players; {sum(f in E[y] for f in M[M.season == y].fp)} of {int((M.season == y).sum())} of KTC's top 200 in it")
+    M["ve"] = [E[y].get(f, np.nan) for y, f in zip(M.season, M.fp)]; M["ve1"] = [E.get(y + 1, {}).get(f, np.nan) for y, f in zip(M.season, M.fp)]
+    D = M[M.ve.notna()].reset_index(drop=True); D["lv"] = np.log(D.v); D["g"] = np.clip(np.log(D.ve) - D.lv, -1, 1); return D
+
+
+def h3(clone):
+    d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, _ = panel(rows, age2y)
+    print("LOOK H3 (KTC_PLAN.md, revision 1). Experts' superflex rank against KTC's, both on the 2026 KTC scale. Top 200 by KTC at the start, 2020-2025"); D = h3_rows(M, C, clone); Mh, _, _ = panel(rows, age2y, 0.5)
+    Dh = D.drop(columns=["v24"]).merge(Mh[["id", "season", "v24"]], on=["id", "season"]); k = 3; w = lambda X: X[X.v24.notna()].reset_index(drop=True); R = {"v12": h2(D, "v12", k), "v24": h2(w(D), "v24", k), "half": h2(w(Dh), "v24", k)}
+    print(f"  {len(D)} player-years (12 months), {int(D.v24.notna().sum())} (24). Typical gap {100 * np.expm1(D.g.abs().median()):.0f}%; log change in KTC value from the start year's average, one start year left out")
+    for c, nm in (("v12", "12 months"), ("v24", "24 months"), ("half", "24 months, half the floor")):
+        x = R[c]; print(f"  {nm}: squared error {x['base']:.4f} -> {x['base'] + x['d']:.4f}, {x['d']:+.4f} [{x['lo']:+.4f}, {x['hi']:+.4f}], better in {x['won']} of {x['of']} start years; absolute error {x['mae']:+.4f}; γ " + " ".join(f"{v:+.2f}" for v in x["co"]))
+    ok = h2_rule(R); print("  RULE: " + "; ".join(f"{a} {'ok' if v else 'NO'}" for a, v in ok.items()) + f" -> {'PASS (provisional)' if all(ok.values()) else 'no'}")
+    for c, nm in (("v12", "12 months"), ("v24", "24 months")):
+        z = D[D[c].notna()].reset_index(drop=True); res = pd.Series(R[c]["res"]); f = z.groupby("season").g.transform(lambda v: pd.qcut(v, 5, labels=False))
+        print(f"  reported, {nm}: beat players of the same age, price and position, by fifth (KTC higher to experts higher): " + ", ".join(f"{100 * (res[f == i] > 0).mean():.0f}% ({100 * np.expm1(res[f == i].mean()):+.0f}%)" for i in range(5)))
+        for lab, m in (("receivers 28 and over", (z.pos == "WR") & (z.age >= 28)), ("23 and under", z.age < 24), ("QB", z.pos == "QB"), ("RB", z.pos == "RB"), ("WR", z.pos == "WR"), ("TE", z.pos == "TE")):
+            hi, lo = m & (z.g > 0.10), m & (z.g < -0.10); print(f"    {lab}: experts 10%+ higher {100 * (res[hi] > 0).mean():.0f}% beat, {100 * np.expm1(res[hi].mean()):+.0f}% (n {int(hi.sum())}); KTC 10%+ higher {100 * (res[lo] > 0).mean():.0f}%, {100 * np.expm1(res[lo].mean()):+.0f}% (n {int(lo.sum())})")
+    z = D[D.ve1.notna() & (D.season <= 2024)]; y = np.log(z.ve1) - np.log(z.ve); X = np.column_stack([pd.get_dummies(z.season).values.astype(float), pd.get_dummies(z.pos).values.astype(float)[:, 1:], np.log(z.a2), np.log(z.ve), -z.g]); b = np.linalg.lstsq(X, y.values, rcond=None)[0]
+    print(f"  reported, the other way: the experts' own value a year later moves {b[-1]:+.2f} toward KTC's per unit of gap (n {len(z)}); KTC's moves {np.mean(R['v12']['co']):+.2f} toward the experts'")
 
 
 def forecasts():
@@ -157,8 +200,13 @@ def selftest():
         d = base.copy(); mis = r.normal(0, .35, n); d["v"] = np.exp(fair + mis + r.normal(0, .5, n) * (gm == 0)); lv = np.log(d.v); d["a2"] = [age2y(p, a) for p, a in zip(d.pos, d.age)]
         for c in ("v12", "v24"): d[c] = np.exp(np.log(d.a2) * .7 - gm * mis - 0.15 * (lv - lv.mean()) + r.normal(0, .3, n)) - 1
         d = gaps(d); R = {"v12": h2(d, "v12"), "v24": h2(d, "v24"), "half": h2(d, "v24")}; t(nm, all(h2_rule(R).values()) == want, f"{R['v24']['d']:+.4f} [{R['v24']['lo']:+.4f}, {R['v24']['hi']:+.4f}]")
+    ev = expert_values([dict(pos="QB", fp_id="11", ecr_2qb="2.5"), dict(pos="PICK", fp_id="9", ecr_2qb="1"), dict(pos="WR", fp_id="12.0", ecr_2qb="1.2"), dict(pos="RB", fp_id="13", ecr_2qb="NA"), dict(pos="RB", fp_id="", ecr_2qb="3")], C); t("H3: ranks skip picks, blanks and players without an id", ev == {"12": C[0], "11": C[1]})
+    for nm, share, want in (("H3: experts who know something are found", 0.45, True), ("H3: experts who only add noise aren't", 0.0, False)):
+        d = base.copy(); truth = r.normal(0, .3, n); d["v"] = np.exp(7.5 + 0.05 * d.E + truth + r.normal(0, .25, n)); lv = np.log(d.v); d["lv"] = lv; d["a2"] = [age2y(p, a) for p, a in zip(d.pos, d.age)]; d["g"] = np.clip((share > 0) * (7.5 + 0.05 * d.E + truth - lv) + r.normal(0, .15, n), -1, 1)
+        for c in ("v12", "v24"): d[c] = np.exp(np.log(d.a2) * .7 + share * (7.5 + 0.05 * d.E + truth - lv) - 0.1 * (lv - lv.mean()) + r.normal(0, .3, n)) - 1
+        R = {"v12": h2(d, "v12", 3), "v24": h2(d, "v24", 3), "half": h2(d, "v24", 3)}; t(nm, all(h2_rule(R).values()) == want, f"{R['v24']['d']:+.4f} [{R['v24']['lo']:+.4f}, {R['v24']['hi']:+.4f}]")
     print(f"{sum(ok)} of {len(ok)} passed"); sys.exit(0 if all(ok) else 1)
 
 
 if __name__ == "__main__":
-    selftest() if SELF else main()
+    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else main()
