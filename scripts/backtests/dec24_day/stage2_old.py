@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """The live Year 2-3 update (scripts/y2/y2_stage2.py) on the 1999-2010 classes, and two ways to better it (PLAN.md, part S).
-usage: RAW_DIR LAB_DIR REPO python3 stage2_old.py check | dev | confirm FORM_F FORM_N | more   [--shuffle]
+usage: RAW_DIR LAB_DIR REPO python3 stage2_old.py check | dev | shrink | confirm FORM_F FORM_N | more   [--shuffle]
 check: today's form fit on 2011-2023, scored once on 1999-2010. dev: forms compared inside 1999-2010 only. confirm: the form dev picked, scored once on 2011-2023, each class held out.
-more: today's form with 1999-2010 added to its training, scored on 2011-2023."""
+more: today's form with 1999-2010 added to its training, scored on 2011-2023.
+shrink (part V): inside 1999-2010 only, today's separate fits held tighter or looser, beside the shared ones."""
 import os, sys, warnings
 import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -49,10 +50,11 @@ def lr(X, y, w, C):
 def one(tr, te, kind, form, era=False):
     """form: 'own' = today's (a fit for each position, y2_stage2.py's inputs and strengths); 'poolC' = one fit for all positions at strength C; 'avgC' = the average of the two, in log-odds"""
     q, y, w = (TF(tr), FY, wF) if kind == "F" else (TN(tr), NY, wN); FE = (S2.FXP if kind == "F" else S2.NXP); r = np.full(len(te), np.nan)
+    mult = float(form[3:]) if form.startswith("own") and form != "own" else 1.   # part V: 'own0.3' = today's fits at 0.3 times their strength C
     if form != "pool" and not form.startswith("pool"):
         for p in te.pos.unique():
-            a, i = q[q.pos == p], (te.pos == p).values; e = [["old"]] if era else [[]]; c = FE[p] + e[0]; r[i] = lr(a[c].values.astype(float), y(a), w(a), S2.C_POS[p])(te[i][c].values.astype(float))
-        if form == "own": return r
+            a, i = q[q.pos == p], (te.pos == p).values; e = [["old"]] if era else [[]]; c = FE[p] + e[0]; r[i] = lr(a[c].values.astype(float), y(a), w(a), S2.C_POS[p] * mult)(te[i][c].values.astype(float))
+        if form.startswith("own"): return r
     C = float(form[4:] if form.startswith("pool") else form[3:]); g = lr(cols(q, kind), y(q), w(q), C)(cols(te, kind)); return g if form.startswith("pool") else sig((lgt(g) + lgt(r)) / 2)
 def odds(tr, te, f="own", n="own", era=False):   # apply_models' rules
     F = np.where(te.imposs == 1, 0., one(tr, te, "F", f, era)); Nn = one(tr, te, "N", n, era); return np.where(te.part == "in Year 2", F + (1 - F) * Nn, np.where(te.part == "after Year 2", Nn, F))
@@ -70,8 +72,8 @@ if WHAT == "check":
     show("today's update against the frozen end-of-rookie-year odds", RO, "frozen", "now")
     for p, x in RO.groupby("part"): show(f"  {p}", x, "frozen", "now")
     print("  frozen, said / did:", said(RO, "frozen")); print("  today's, said / did:", said(RO, "now"))
-elif WHAT == "dev":
-    head(RO, "development, classes 1999-2010 only"); FO = [f"{a}{c}" for a in ("pool", "avg") for c in (.1, .3, 1.)]; f = TF(O).copy(); f = f[f.hit3.notna()]; f["w"] = wF(f); f["y"] = f.hit_s.astype(float); n = TN(O).copy(); n["w"] = wN(n); n["y"] = n.hit3.astype(float)
+elif WHAT in ("dev", "shrink"):
+    head(RO, "development, classes 1999-2010 only"); FO = [f"{a}{c}" for a in ("pool", "avg") for c in (.1, .3, 1.)] if WHAT == "dev" else ["own0.03", "own0.1", "own0.3", "own3", "pool0.3", "avg1.0"]; f = TF(O).copy(); f = f[f.hit3.notna()]; f["w"] = wF(f); f["y"] = f.hit_s.astype(float); n = TN(O).copy(); n["w"] = wN(n); n["y"] = n.hit3.astype(float)
     for lab, q, k in (("F, this season", f, "F"), ("N, next season for those who missed", n, "N")):
         for form in ["own"] + FO:
             q[form] = np.nan

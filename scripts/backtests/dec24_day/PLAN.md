@@ -161,3 +161,14 @@ when averaged; that is M's idea on the old target. RB's own form lost on two bac
 ### Part S, after the score: where the gain sits (out/stage2_redteam.txt)
 Rebuilt with separate code for the fits: -0.0069 both ways. Each class left out: -0.0064 to -0.0079. Each position left out: -0.0042 (without TE) to -0.0099. 620 of 739 players get closer odds, 119 don't; the ten that help most carry -0.0037
 and the ten that hurt most +0.0026; without the ten best the rest still gives -0.0032. On rows where either form said 5-95%, -0.0143.
+
+## Part V. Is it sharing, or only holding the fits tighter? (filed Dec 24, late morning, before any run)
+**Why.** Part S's shared fit gained on shuffled results too, so part of its gain is from overfitting less. If holding today's four separate fits tighter (a smaller strength C) gains as much, that is the smaller change to bring in January, and the shared
+form needs a better reason than its score.
+**What.** `stage2_old.py shrink`, inside 1999-2010 only: today's separate fits at 0.03, 0.1, 0.3 and 3 times their strength, beside the two shared forms part S picked there (N one fit at 0.3, F the average at 1.0). Each class held out, WR / RB / QB, the same rows.
+**This can't pass or fail anything.** It is a third read of the development classes, and 2011-2023 isn't scored. It only words the question for Fable:
+- *sharing matters* if the best tighter separate fit gives less than half of the shared fit's gain on N (part S: -0.0114);
+- *mostly shrinkage* if it gives three quarters or more; anything between is "both".
+Run once more with results shuffled (seed 7), to see how much each gains on noise. **My odds:** mostly shrinkage 45%, both 30%, sharing 25%.
+**Where I'd look hardest for my own error:** N has few hits here, so the forms may not be told apart; the split above is on point estimates.
+
