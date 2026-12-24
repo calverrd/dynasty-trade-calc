@@ -173,6 +173,10 @@ side checks are in prospects_v3/looks.
 - **Lines marked stopped that it reopened, for itself only:** schedule strength, draft age, college seasons, size and speed, value-chart points. Schedule and age came
   back only inside its WR, RB and TE production inputs; seasons is an input at its WR; the rest didn't help.
 
+**Dec 24 2026, owner's request ("Continue to refine our rookie and prospect models"; scripts/backtests/dec24_day, PLAN.md part P, filed before scoring; scored in 2026, so outside 2027's eight; k = 1):** the live forms on B2S with the 2005-2010 classes
+added to the fit (483 players, an era column). **Doesn't pass:** pooled -0.0005 [90% -0.0036, +0.0020], 7 of 13 classes; walk-forward -0.0023, through 0; the same hits among the top names at WR, RB and TE, one fewer at QB. More of the same players isn't what it lacks.
+Nothing comes off the January list; 2024-2026 weren't read.
+
 ## Next-year odds (age / Year 1–3 players)
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
@@ -286,6 +290,10 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   - **Result (Dec 23, first and only run):** all three families −0.062 [−0.119, −0.006], 5 of 5 seasons: qualifies on the forecasts alone, and ships. What falls only −0.039 [−0.085, +0.003]. On the number the page shows (with the
     learned correction) −0.036 [−0.089, +0.022], 4 of 5. Looked at afterwards, not used: by kind of forecast; heat went the wrong way (January, J45).
 
+- **Dec 24 (owner: "Refine our usage score and projections"; scripts/backtests/dec24_day, PLAN.md part W, filed before scoring; scored in 2026; k = 1):** the learned mix with team context: Sleeper's feed added up by team against the line and itself, his share, teammates out
+  or back, his QB, rest. Inputs chosen on 2018-2021 (9 kinds, 8 combinations, 9 strengths tried there).
+  - **Passes, 2022-2025 once:** against the live number -0.166 [95% -0.214, -0.118], 4 of 4; as the site builds it -0.150 [-0.198, -0.101]. Start / sit pairs 57.0% -> 57.4%. **2026 Weeks 1-15 (second use for this tool, a veto only):** -0.046 [-0.147, +0.041]. Built.
+  - **Tried in development and stopped:** hurt exits from play-by-play, defenders and linemen ruled out, the Schedule Edge inside the mix, the other team's sums. **Thrown out as a leak:** our own numbers added up over the players who took the field.
 - **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
   new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
   - Block A, fourth-down go rate in field goal range, close games (win probability 20–80%) (1);
@@ -308,6 +316,11 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   - **Not a look, a change checked and undone (`finish_lookup.py`, no plan filed first):** reading the finish odds, or the old forecast, on games with a touch only. Top-24 odds on 2013–2015 go from 4.8% said, 4.7%
     done to 7.9% said; the old forecast misses by more at all three positions. The live lookup stays until the January rebuild.
   - Dec 21's "last-season PPG at WR only" and "no draft capital" were on 2016–2025 with the old game counts; here the earlier seasons chose the form.
+
+- **Dec 24, owner's request (scripts/backtests/dec24_day, PLAN.md part U, filed before scoring; scored in 2026; k = 1, three positions):** the ≈ PPG with his next game's projection (gap, gap x thin, no number), Sleeper's numbers moved back to early in the week. A close relative of what another chat
+  passed Dec 23 (one weight) and of NOTES' J46(c), so a repeat on seen seasons.
+  - **Passes, 2022-2025 walk-forward:** miss RB 3.124 -> 3.054, WR 2.874 -> 2.804, TE 1.959 -> 1.916, 4 of 4 seasons each, ranges below 0; 2026: RB -0.079, WR -0.080, TE -0.004.
+  - **Stopped (2013-2021, development):** his own hurt exits and missing teammates as inputs (RB -0.04 squared error, nothing at WR and TE); the Schedule Edge of his next four games.
 
 ## K / D/ST (its own dataset; section started Dec 21 2026)
 - **Dec 23 (owner; weather_proj/PLAN.md, as under Weekly projections; k = 2):** the same form on K2 (1) and on the live D/ST formula (1), measured weather 2010–2026 and game-day forecasts 2022–2026. **Result:** kickers −0.080 [−0.136, −0.024], 4 of 5: ships. D/ST +0.013 [−0.014, +0.041], 7 of 17: doesn't.
@@ -458,6 +471,11 @@ those looks are counted there.
   - **Career number** (a hit season at any point; an ordinary logistic on draft-day odds and points shown, classes 2011-2020): two versions. The first ran 20-25% low at WR and TE and was replaced (PLAN.md, Amendment 1).
     It is context on the tab, not a ranking, and it runs high after one to three games.
   - **Seen on 2011-2023, for whoever files the next rookie look:** points a game against usage at RB and TE, points per healthy game at RB and TE, per game played at QB.
+- **M on classes it never saw, Dec 24 2026 (scripts/backtests/dec24_day, PLAN.md part R, filed before scoring; owner's request; k = 3).** The live frame back to 1999, with 2003-2008's targets read from play text (99-100% of player-games match where both exist) and the pick's
+  usual odds in place of pre-draft odds, on both sides. WR / RB / QB, 457 rookies, 77 hits, 12 classes nobody had scored.
+  - **R1, M holds:** fit on 2011-2023, scored once on 1999-2010: every week 0.3680 -> 0.3598, -0.0082 [90% -0.0118, -0.0047], 9 of 12; season end -0.0122 [-0.0161, -0.0082], 11 of 12. S -0.0049 and Y -0.0132 there. **M's January gate and its 2024 tripwire stay as filed** (FREEZE.md);
+    this is evidence for them, not in place of them. For Fable: Y did better than M here and worse on 2019-2023.
+  - **R2, more classes in training: no.** Today's model -0.0009 [95% -0.0080, +0.0053], M -0.0002 [-0.0057, +0.0045].
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

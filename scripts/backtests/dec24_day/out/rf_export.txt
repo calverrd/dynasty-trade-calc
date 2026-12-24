@@ -1,0 +1,9 @@
+1. the same weights, his next game's last number before kickoff: Sleeper's, and the site's shown number (rows that have both, 2022-2025)
+   RB n 4849: forecast alone 3.229, + Sleeper's 3.175 (squared 16.98), + the shown number 3.202 (17.09); early-week Sleeper 3.173
+   WR n 8392: forecast alone 2.963, + Sleeper's 2.886 (squared 14.49), + the shown number 2.897 (14.52); early-week Sleeper 2.892
+   TE n 4925: forecast alone 2.132, + Sleeper's 2.079 (squared 8.19), + the shown number 2.100 (8.24); early-week Sleeper 2.083
+
+2. weights on 2018-2025: [intercept, gap, gap x thin, no number, no number x forecast]
+   RB [0.34011, 0.16432, 0.23345, -0.83653, -0.0004175]
+   WR [-0.022311, 0.2079, 0.31691, 0.080629, -0.064163]
+   TE [0.12846, 0.22063, 0.27648, -0.13344, -0.051558]

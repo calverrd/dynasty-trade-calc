@@ -1,0 +1,12 @@
+# ≈ PPG with his next game's projection, early-week numbers, 2022-2025 walk-forward: 21188 forecasts
+                                                      RB                          WR                          TE
+                               dMSE    miss   bias  rank    dMSE    miss   bias  rank    dMSE    miss   bias  rank 
+live                          +1.301  3.261  +0.40 0.765  +1.762  3.023  +0.27 0.755  +0.605  2.082  +0.22 0.769
+rf                            +0.000  3.124  +0.24 0.785  +0.000  2.874  +0.28 0.777  +0.000  1.959  -0.02 0.784
+one weight                    -0.536  3.031  -0.02 0.794  -0.452  2.811  +0.18 0.781  -0.269  1.908  -0.12 0.790
+new                           -0.550  3.054  +0.24 0.797  -0.473  2.804  +0.15 0.782  -0.289  1.916  -0.06 0.791
+weights [gap, gap x thin, no number, no number x forecast], last season: {'RB': [0.162, 0.233, -0.849, 0.004], 'WR': [0.2, 0.343, 0.03, -0.062], 'TE': [0.21, 0.277, -0.092, -0.066]}
+RB: miss 3.124 -> 3.054 (-0.069 [98.3% -0.098, -0.042]), 4 of 4 | squared -0.550 [-0.840, -0.272] | rank +0.0119 | bias +0.24 -> +0.24 | where Sleeper has a number: forecast 3.197, Sleeper 3.435, new 3.138 | [np.True_, np.True_, np.True_, np.True_, np.True_]
+WR: miss 2.874 -> 2.804 (-0.070 [98.3% -0.092, -0.050]), 4 of 4 | squared -0.473 [-0.640, -0.307] | rank +0.0052 | bias +0.28 -> +0.15 | where Sleeper has a number: forecast 2.953, Sleeper 2.987, new 2.880 | [np.True_, np.True_, np.True_, np.True_, np.True_]
+TE: miss 1.959 -> 1.916 (-0.043 [98.3% -0.063, -0.025]), 4 of 4 | squared -0.289 [-0.459, -0.142] | rank +0.0073 | bias -0.02 -> -0.06 | where Sleeper has a number: forecast 2.126, Sleeper 2.193, new 2.077 | [np.True_, np.True_, np.True_, np.True_, np.True_]
+=> PASS

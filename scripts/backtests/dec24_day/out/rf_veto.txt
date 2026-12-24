@@ -1,0 +1,12 @@
+# ≈ PPG with his next game's projection, early-week numbers, 2026, next game through Week 15 (veto): 4330 forecasts
+                                                      RB                          WR                          TE
+                               dMSE    miss   bias  rank    dMSE    miss   bias  rank    dMSE    miss   bias  rank 
+live                          +0.851  3.280  +0.23 0.800  +1.739  2.929  +0.03 0.751  +0.724  2.024  +0.52 0.765
+rf                            +0.000  3.130  -0.06 0.819  +0.000  2.744  -0.08 0.777  +0.000  1.871  +0.39 0.802
+one weight                    -0.748  3.043  -0.18 0.828  -0.647  2.669  -0.18 0.787  -0.105  1.847  +0.29 0.800
+new                           -0.944  3.051  +0.05 0.831  -0.598  2.665  -0.23 0.787  -0.077  1.867  +0.39 0.802
+weights [gap, gap x thin, no number, no number x forecast], last season: {'RB': [0.164, 0.233, -0.837, -0.0], 'WR': [0.208, 0.317, 0.081, -0.064], 'TE': [0.221, 0.276, -0.133, -0.052]}
+RB: miss 3.130 -> 3.051 (-0.079 [98.3% -0.144, -0.011]), 1 of 1 | squared -0.944 [-1.679, -0.257] | rank +0.0116 | bias -0.06 -> +0.05 | where Sleeper has a number: forecast 3.232, Sleeper 3.357, new 3.165 | [np.True_, np.True_, np.True_, np.True_, np.True_]
+WR: miss 2.744 -> 2.665 (-0.080 [98.3% -0.132, -0.029]), 1 of 1 | squared -0.598 [-1.031, -0.199] | rank +0.0105 | bias -0.08 -> -0.23 | where Sleeper has a number: forecast 2.761, Sleeper 2.819, new 2.675 | [np.True_, np.True_, np.True_, np.True_, np.False_]
+TE: miss 1.871 -> 1.867 (-0.004 [98.3% -0.041, +0.036]), 1 of 1 | squared -0.077 [-0.356, +0.210] | rank +0.0001 | bias +0.39 -> +0.39 | where Sleeper has a number: forecast 1.925, Sleeper 2.033, new 1.925 | [np.False_, np.True_, np.False_, np.True_, np.True_]
+=> veto read above

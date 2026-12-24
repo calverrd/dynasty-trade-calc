@@ -10,6 +10,13 @@
 - [ ] **Shadow-score P-04 hit window:** Switch to Years 1–3 in shadow mode and compare drift on prospects/buckets before promoting.
 
 ## Handoff Log
+### Dec 24, day lab — Claude (Opus 5.6), another chat, at the owner's request (7:30 a.m. to 1 p.m.)
+- **Labs:** scripts/backtests/dec24_day (PLAN.md: parts R, P, W, U; out/ has every printout). REGISTER has the looks.
+- **To main (owner typed push, 8:37 a.m.):** Proj with team context (scripts/proj/team_context.py, mix_model_team.json, build_proj.py, mix.py, index.html, tests/proj/test_team_context.py) and named library versions (scripts/requirements.txt, tests/site/check_pins.py, 12 workflows).
+  **Needs Gemini's confirmation pass.** The redraft site needs the same files.
+- **Not built:** the usage forecast with his next game's projection passes (part U); page work to follow.
+- **For the January chain:** M held on 1999-2010 (REGISTER, Year 2-3). Its gate and tripwire stand as filed.
+
 ### Pass 1 — Gemini (Auditor / Spec)
 - Status: Ready
 - Notes: (Write exact spec, formula checks, or red-team edge cases here.)
