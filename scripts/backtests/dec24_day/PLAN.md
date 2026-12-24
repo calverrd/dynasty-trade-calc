@@ -213,3 +213,9 @@ the eight ends miss 20% by less on average than live's, and the range error isn'
 - **What a second try has to settle first, in writing:** a low end near 0 can't be met to the point (many of these weeks end at exactly 0, and the page rounds the end to a tenth). It isn't rescored here with rounded ends: I've seen the numbers.
 - **What went to the page's branch:** one line in the range drawer for RB / WR / TE shown under 5 points (N227). The ranges stay as they are; J60 on the January list.
 
+## Part Z. What could the 2024 class alone say about the shared second-year fit? (filed Dec 24, before the run)
+**Why.** Part S left its clean test to the 2024 class. One class has about 60 rookies and a handful of hits, so before anybody files that test: how often would one class show the gain if it's real, and how often if there's nothing there?
+**What** (`stage2_power.py`): part S's pair against today's update, class by class on 2011-2023, each held out, on real results and on eight shuffles (seeds 1 to 8). No new form and no new decision: the same comparison, split by class. Reported: the share of single classes that come out better, and by how
+much, real against shuffled.
+**Read it so:** if a single shuffled class comes out better nearly as often as a real one, the 2024 class can only stop the form (a clear loss), not confirm it, and January's plan should say that.
+
