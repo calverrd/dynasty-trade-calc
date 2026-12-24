@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml", "scripts/drafts/rookie_adp.py"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -144,6 +144,11 @@ jobs:
       - name: Draft Board
         if: always()
         run: node tests/site/check_draft_board.mjs .   # Tailwind from its CDN: the phone check measures the layout
+
+      # the Draft Board's real-draft averages (scripts/drafts/rookie_adp.py, Dec 24) against a made-up Sleeper; no network, a few seconds
+      - name: Rookie draft averages
+        if: always()
+        run: python3 tests/site/check_rookie_adp.py .
 
       # the calculator's draft-pick values on made-up leagues of 8-32 teams (Dec 14, Gemini's trade calculator confirmation):
       # no later pick worth more, one FantasyCalc / KTC ratio past the priced rounds, and the Consolidation line's wording

@@ -69,14 +69,17 @@
     html.nl .db-ctl { display: flex; }
     html.nl .db-ctl select { flex: 1; min-width: 0; min-height: 44px; border-radius: 12px; padding: 0 10px; font-size: 13px; font-weight: 600; border: 1px solid #d6dbe3; background: #fff; }
     html.nl.dark .db-ctl select { border-color: #2e3540; background: #111418; color: #f3f5f7; }
-    html.nl #dbNlSub { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: #e9ecf0; font-size: 13px; font-weight: 700; }
+    html.nl #dbNlSub { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 12px; background: #e9ecf0; font-size: 13px; font-weight: 700; }
     html.nl.dark #dbNlSub { background: #171b21; }
     html.nl #dbNlSub button { min-height: 44px; border-radius: 9px; color: #697480; }
     html.nl.dark #dbNlSub button { color: #98a3af; }
     html.nl #dbNlSub button[aria-selected="true"] { background: #2563eb; color: #fff; }
-    @media (min-width: 640px) { html.nl #dbNlSub, html.nl #dbNlTeam { display: none; } }
+    @media (min-width: 640px) { html.nl #dbNlTeam, html.nl #dbNlSub [data-dbsub="avail"] { display: none; } html.nl #dbNlSub { grid-template-columns: repeat(3, 9rem); justify-content: start; width: max-content; } }
     @media (max-width: 639px) {
       html.nl #chips { display: none; }
+      /* (Dec 24) phones: the switch right under the title, then the next pick, then the view; order modes and the team strip go below it */
+      html.nl main > header { order: -6; } html.nl #replay { order: -5; } html.nl #dbNlSub { order: -4; } html.nl #nextpick { order: -3; } html.nl #dbNlTeam { order: -2; }
+      html.nl #modes, html.nl #lotpanel { order: 1; } html.nl main[data-dbsub="players"] #modes, html.nl main[data-dbsub="odds"] #modes, html.nl main[data-dbsub="players"] #summary, html.nl main[data-dbsub="odds"] #summary { display: none; }
       html.nl main[data-dbsub="board"] #rail, html.nl main[data-dbsub="avail"] div:has(> div > #board) { display: none; }
     }
     /* the bar: same colours as the hub's pick-odds graph (emerald / amber / rose), numbers on the segments */
@@ -120,6 +123,64 @@
     html.nl .db-swap[aria-pressed="true"] { border-style: solid; border-color: #0284c7; color: #0284c7; background: rgba(14,165,233,.1); }
     html.nl .db-more { width: 100%; min-height: 44px; margin-top: 8px; border-radius: 12px; border: 1px solid #d6dbe3; font-size: 12px; font-weight: 700; }
     html.nl.dark .db-more { border-color: #2e3540; }
+    /* ---- (Dec 24, owner) Players (every player as a tile in market order, greyed out once he's drafted) and Odds (the
+       chance he's still there at each of your picks). One switch with Picks and, on phones, Best available. ---- */
+    #dbNlSub { display: grid; gap: 4px; }
+    .v-qb { --pc: #ec4899; } .v-rb { --pc: #10b981; } .v-wr { --pc: #0ea5e9; } .v-te { --pc: #f59e0b; }
+    .pb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 4px 8px; }
+    .pb-chip { min-height: 36px; padding: 0 12px; border-radius: 10px; font-size: 12px; font-weight: 700; background: #eef1f5; color: #4b5563; }
+    .dark .pb-chip { background: #1a1f26; color: #b6bfca; }
+    .pb-chip[aria-pressed="true"] { background: #2563eb; color: #fff; }
+    .pb-seg { display: inline-flex; border-radius: 10px; overflow: hidden; } .pb-seg .pb-chip { border-radius: 0; }
+    .pb-note { font-size: 11.5px; line-height: 1.45; color: #5b6572; margin: 0 4px 8px; } .dark .pb-note { color: #98a3af; }
+    .pb-rd { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; margin-top: 8px; padding: 0 2px; font-size: 12px; font-weight: 800; }
+    .pb-rd small { font-weight: 600; font-size: 11px; color: #697480; } .dark .pb-rd small { color: #98a3af; }
+    .pb-rd::after { content: ''; flex: 1; height: 1px; background: rgba(120,130,145,.28); align-self: center; }
+    .pb { display: grid; grid-template-columns: repeat(auto-fill, minmax(82px, 1fr)); grid-auto-flow: dense; gap: 6px; padding: 0 4px 4px; }
+    @media (min-width: 900px) { .pb { grid-template-columns: repeat(12, minmax(0, 1fr)); } }
+    .pb-t { position: relative; min-width: 0; min-height: 78px; padding: 6px 7px 5px; border-radius: 11px; text-align: left; line-height: 1.15; overflow: hidden; display: flex; flex-direction: column;
+      background: color-mix(in srgb, var(--pc) 24%, #fff); border: 1.5px solid color-mix(in srgb, var(--pc) 62%, #fff); color: #14181d; transition: opacity .25s, filter .25s; }
+    .dark .pb-t { background: color-mix(in srgb, var(--pc) 34%, #0d1014); border-color: color-mix(in srgb, var(--pc) 72%, #0d1014); color: #f6f7f9; }
+    .pb-t .l1 { display: flex; justify-content: space-between; gap: 4px; font: 700 10px/1.2 'JetBrains Mono', ui-monospace, monospace; opacity: .86; }
+    .pb-t .fn { margin-top: 5px; font-size: 10.5px; opacity: .86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pb-t .ln { font-size: 13px; font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pb-t .l4 { margin-top: auto; padding-top: 4px; display: flex; justify-content: space-between; gap: 4px; font: 700 10px/1.2 'JetBrains Mono', ui-monospace, monospace; white-space: nowrap; }
+    .pb-t.gone { background: #e8ebef; border-color: #dfe3e8; color: #6b7480; box-shadow: none; }
+    .dark .pb-t.gone { background: #14171c; border-color: #1f242b; color: #7d8793; }
+    .pb-t.gone .ln { font-weight: 700; text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(120,130,145,.8); }
+    .pb-t.gone.mine { border-color: #7c3aed; }
+    .pb-t.fell { box-shadow: 0 0 0 2px #facc15; }
+    .pb-t.dim { opacity: .22; }
+    .pb-t[aria-expanded="true"] { box-shadow: 0 0 0 2px #3b82f6; }
+    .pb-fell { background: #facc15; color: #1c1917; border-radius: 4px; padding: 0 4px; }
+    .pb-more { grid-column: 1 / -1; border-radius: 12px; border: 1px solid #d6dbe3; background: #fff; padding: 10px 12px; font-size: 12.5px; }
+    .dark .pb-more { border-color: #2e3540; background: #0f1216; }
+    .pb-od { display: flex; gap: 6px; overflow-x: auto; margin-top: 8px; padding-bottom: 2px; }
+    .pb-od > span { flex: none; min-width: 52px; text-align: center; border-radius: 8px; padding: 4px 6px; font: 700 13px/1.2 'JetBrains Mono', ui-monospace, monospace; }
+    .pb-od small { display: block; font: 600 10px/1.3 'Inter', system-ui, sans-serif; }
+    .hm { background: rgb(var(--hl)); color: #14181d; }   /* the League tab's red → yellow → green in light; deeper stops in dark, white text 4.5:1 or better */
+    .dark .hm { background: rgb(var(--hd)); color: #fff; }
+    .hm-wrap { overflow-x: auto; }
+    table.hm-t { border-collapse: separate; border-spacing: 3px; width: 100%; font-size: 12px; } table.hm-t.few { width: auto; } .hm-t.few td.c { min-width: 72px; } .hm-t.few .who { width: 190px; }
+    .hm-t th, .hm-t td { padding: 0; }
+    .hm-t thead th, .hm-t .hd td { font: 700 11px/1.2 'JetBrains Mono', ui-monospace, monospace; color: #5b6572; text-align: center; padding: 5px 0 3px; white-space: nowrap; }
+    .dark .hm-t thead th, .dark .hm-t .hd td { color: #aab4bf; }
+    .hm-t .mine { color: #6d28d9; } .dark .hm-t .mine { color: #c4b5fd; }
+    .hm-t .who { position: sticky; left: 0; z-index: 2; text-align: left; background: #fff; min-width: 128px; max-width: 190px; width: 32%; }
+    .dark .hm-t .who { background: #0f1216; }
+    .hm-t td.c { height: 38px; min-width: 46px; text-align: center; border-radius: 7px; font: 700 12.5px/1 'JetBrains Mono', ui-monospace, monospace; }
+    .hm-t td.c.at { outline: 2px solid #7c3aed; outline-offset: -2px; }
+    .hm-n { display: flex; align-items: center; gap: 6px; min-height: 38px; padding-right: 4px; width: 100%; text-align: left; }
+    .hm-n i { flex: none; width: 4px; align-self: stretch; margin: 3px 0; border-radius: 3px; background: var(--pc); }
+    .hm-n b { display: block; font-size: 12.5px; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .hm-n small { display: block; font-size: 10.5px; line-height: 1.25; color: #5b6572; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .dark .hm-n small { color: #98a3af; }
+    .wt { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+    @media (min-width: 720px) { .wt { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+    .wt > div { border-radius: 10px; padding: 7px 9px; border-left: 4px solid var(--pc); background: #f5f7f9; font-size: 11.5px; line-height: 1.35; min-width: 0; }
+    .dark .wt > div { background: #171b21; }
+    .wt b { font-size: 12.5px; } .wt .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wt .cost { float: right; font: 700 12px/1.3 'JetBrains Mono', ui-monospace, monospace; }
+    #nextpick .worst { color: #b91c1c; } .dark #nextpick .worst { color: #fca5a5; }
     /* (Dec 9 audit R14-05) inside the hub at 390 px (Classic) the page measured 52 px wider than its frame, so the whole
        board page slid sideways; only the board table (#board, its own scroller) should scroll */
     @media (max-width: 639px) { body { overflow-x: clip; } }   /* clip, not hidden: no new scroll box, so sticky parts still stick */
@@ -207,6 +268,9 @@
     // spelling variants (Sleeper / prospect list / KTC: KC = Kevin Concepcion, Cam = Cameron Ward…) map to one key,
     // from the hub's alias table, so a drafted player always leaves Best available
     let ALIAS = {};
+    // (Dec 24) lookups keyed by name and built from a file: built when the file lands, and again when the hub's nicknames do. A file that
+    // came first left out everyone the hub knows by another spelling (KC Concepcion had no tier here, and no real-draft average).
+    const KEYED = [], keyed = f => { KEYED.push(f); f(); };
     // (Dec 14, F14 after-the-draft audit) the big board's nicknames: a copy of scripts/predraft/sync_boards.py ALIAS, as
     // prospects.html PROS_ALIAS and index.html BOARD_ALIAS are (check_prospects.mjs fails if one drifts). The prospect
     // list uses the real name; a draft file, Sleeper's pick or the model files after the draft may use the nickname, and
@@ -217,7 +281,7 @@
     // the hub's values are keyed by its own spelling: re-key them through keyName (the higher value wins a shared key)
     const reKey = v => { const m = {}; Object.entries(v || {}).forEach(([k, x]) => { const i = k.indexOf('|'), kk = `${k.slice(0, i)}|${keyName(k.slice(i + 1))}`;
       if (!m[kk] || (x[0] || 0) > (m[kk][0] || 0)) m[kk] = x; }); return m; };
-    function setAliases(a) { const m = {}; Object.entries(a || {}).forEach(([x, y]) => { const kx = keyName0(x), ky = keyName0(y); if (kx && ky && kx !== ky) m[kx] = ky; }); ALIAS = m; }
+    function setAliases(a) { const m = {}; Object.entries(a || {}).forEach(([x, y]) => { const kx = keyName0(x), ky = keyName0(y); if (kx && ky && kx !== ky) m[kx] = ky; }); ALIAS = m; KEYED.forEach(f => f()); }
     let VALUES = null, VALUE_LABEL = '', PROS = null, VALUES_FROM_HUB = false;
     // Tapping a projected pick on the Prospects tab writes an override here. Reading it means one edit moves both
     // tabs, so shuffling the board actually reorders Best available and the ghost picks. Its key is the Prospects
@@ -291,7 +355,7 @@
     const esbBar = o => o ? `<div class="flex h-[3px] rounded-sm overflow-hidden mt-0.5" title="Hit ${o[0]}% · Starter only ${o[1]}% · Bust ${o[2]}%"><div class="bg-emerald-500" style="width:${o[0]}%"></div><div class="bg-amber-400" style="width:${o[1]}%"></div><div class="bg-rose-500" style="width:${o[2]}%"></div></div>` : '';
     // ---------- New look (Dec 8, Gemini's Models design; the html.nl CSS above). Classic never reaches any of this. ----------
     const NLON = () => document.documentElement.classList.contains('nl');
-    const NLX = { sub: null, all: false, lastNl: null, team: '', key: '' };
+    const NLX = { sub: null, all: false, lastNl: null, team: '', key: '', how: false, fold: false };
     // prospect-model tier colours, as on the Prospects tab (Blue Chip blue, Cornerstone green)
     const TIER_CLS = { 'Blue Chip': 'bg-sky-500/15 text-sky-700 dark:text-sky-300', Cornerstone: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', Contributor: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', Upside: 'bg-amber-500/20 text-amber-700 dark:text-amber-300', Longshot: 'bg-rose-500/15 text-rose-700 dark:text-rose-300' };
     const tierChip = t => TIER_CLS[t] ? `<span class="db-tag ${TIER_CLS[t]}">${esc(t)}</span>` : '';
@@ -308,8 +372,7 @@
     function dbNlOn(M, x) {
       const main = document.querySelector('main');
       if (!document.getElementById('nl-inter')) { const l = document.createElement('link'); l.id = 'nl-inter'; l.rel = 'stylesheet'; l.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap'; document.head.appendChild(l); }
-      if (!NLX.sub) { try { NLX.sub = localStorage.getItem('dtc_dbsub') === 'avail' ? 'avail' : 'board'; } catch (e) { NLX.sub = 'board'; } }
-      main.dataset.dbsub = NLX.sub;
+      main.dataset.dbsub = viewNow(window.innerWidth < 640);
       // phones: a team select instead of the chip wall (same data-hl highlight, same saved choice)
       let tw = document.getElementById('dbNlTeam');
       if (!tw) { tw = document.createElement('div'); tw.id = 'dbNlTeam'; tw.className = 'db-ctl'; tw.innerHTML = '<select id="dbNlTeamSel" aria-label="Highlight a team\'s picks"></select>'; $('#chips').after(tw); }
@@ -321,10 +384,11 @@
       const oh = opts.join(''), sel = tw.firstElementChild;
       if (oh !== NLX.team) { sel.innerHTML = oh; NLX.team = oh; }   // a live redraw doesn't close an open picker
       sel.value = x.hl == null ? 'ALL' : String(x.hl);
-      // phones: Board | Best available
+      // Picks | Players | Odds, and on phones Best available (desktop always shows it under the board)
       let sw = document.getElementById('dbNlSub');
       if (!sw) { sw = document.createElement('div'); sw.id = 'dbNlSub'; sw.setAttribute('role', 'tablist'); $('#rail').parentElement.before(sw); }
-      sw.innerHTML = [['board', `Board (${M.total})`], ['avail', `Best available (${x.avail})`]].map(([k, l]) => `<button type="button" role="tab" data-dbsub="${k}" aria-selected="${NLX.sub === k}">${l}</button>`).join('');
+      const cur = main.dataset.dbsub;
+      sw.innerHTML = [['board', 'Picks'], ['players', 'Players'], ['odds', 'Odds'], ['avail', 'Best left']].map(([k, l]) => `<button type="button" role="tab" data-dbsub="${k}" aria-selected="${cur === k}">${l}</button>`).join('');
       // what the bar means, above the board (kept across redraws, so it stays open)
       let key = document.getElementById('dbNlKey');
       if (!x.odds) { key?.remove(); NLX.key = ''; return; }
@@ -353,7 +417,7 @@
         const mine = c.owner === me, onClock = M.clock === c.no;
         const who = swapOn ? `<button type="button" data-swap="${slotOf(c.orig)}" aria-pressed="${ORD.swapSel === slotOf(c.orig)}" class="db-swap text-xs min-w-0 truncate" title="Swap ${esc(name(c.orig))}'s slot">${esc(short(name(c.orig), 18))} ⇄</button>`
           : `<b class="text-[13px] truncate min-w-0 ${mine ? 'text-violet-700 dark:text-violet-300' : ''}">${esc(short(name(c.owner), 22))}</b>`;
-        const what = p ? `<span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Picked</span>${posTag(pos)}<b class="truncate">${star}${esc(pickName(p))}</b>`
+        const what = p ? `<span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Picked</span>${posTag(pos)}<b class="truncate">${star}${esc(pickName(p))}</b>${M.offBy ? M.offBy(c.no) : ''}`
           : g ? `<span class="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Ghost</span>${posTag(g.pos)}<span class="italic font-semibold truncate">${star}${esc(g.name)}</span>${ghostOdds(g) ? `<b class="num shrink-0" data-ghodds>${ghostOdds(g)}</b>` : ''}`
           : onClock ? '<span class="font-bold text-sky-700 dark:text-sky-300">On the clock</span>' : '<span class="text-slate-500 dark:text-slate-400">Open</span>';
         const cls = ['db-pk', mine ? 'db-me' : '', onClock ? 'db-clock' : '', found ? 'find-hit' : '', hl != null && c.owner !== hl && !found ? 'db-dim' : ''].filter(Boolean).join(' ');
@@ -553,7 +617,8 @@
     ['WR', 'RB', 'TE', 'QB'].forEach(pos => fetch(`./data/predraft-${pos.toLowerCase()}.json`, { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (!d || !d.rows) return;
       const F = d.fields, ix = k => F.indexOf(k), oc = pos === 'WR' ? 'p14' : 'ph', head = pos === 'WR' ? 14 : d.head;
-      d.rows.forEach(a => { const k = `${pos}|${keyName(a[ix('n')])}`, yr = a[ix('yr')]; if (!MODEL_DB[k] || MODEL_DB[k].yr < yr) MODEL_DB[k] = { tier: a[ix('tier')], odds: a[ix(oc)], head, yr, bd: a[ix('bd')] }; });
+      keyed(() => { Object.keys(MODEL_DB).forEach(k => { if (k.startsWith(`${pos}|`)) delete MODEL_DB[k]; });
+        d.rows.forEach(a => { const k = `${pos}|${keyName(a[ix('n')])}`, yr = a[ix('yr')]; if (!MODEL_DB[k] || MODEL_DB[k].yr < yr) MODEL_DB[k] = { tier: a[ix('tier')], odds: a[ix(oc)], head, yr, bd: a[ix('bd')] }; }); });
       MODEL_IN.add(pos);
       try { render(); } catch (e) { /* not ready */ }
     }).catch(() => {}));
@@ -561,7 +626,8 @@
     const B2DB = {};   // pos|keyName -> { yr, pb } (newest class wins)
     fetch('./data/predraft-b2s.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => {
       if (!d || !d.pos) return;
-      Object.entries(d.pos).forEach(([pos, v]) => (v.rows || []).forEach(([n, yr, pb]) => { const k = `${pos}|${keyName(n)}`; if (!B2DB[k] || B2DB[k].yr < yr) B2DB[k] = { yr, pb }; }));
+      keyed(() => { Object.keys(B2DB).forEach(k => delete B2DB[k]);
+        Object.entries(d.pos).forEach(([pos, v]) => (v.rows || []).forEach(([n, yr, pb]) => { const k = `${pos}|${keyName(n)}`; if (!B2DB[k] || B2DB[k].yr < yr) B2DB[k] = { yr, pb }; })); });
       try { render(); } catch (e) { /* not ready */ }
     }).catch(() => {});
     const tierIx = t => { const i = TIERS.indexOf(t); return i < 0 ? 9 : i; };
@@ -696,6 +762,75 @@
     }
     const fmtV = v => v == null ? '' : Number(v).toLocaleString();
 
+    // ---------- will he still be there? (Dec 24; plan, code and results: scripts/backtests/draft_avail) ----------
+    // A race: each player has an arrival time, log T = log(place + a) + s x a random draw, and whoever arrives first is
+    // picked first. "place" is his spot in this board's order, so a list is enough; no ADP is needed. Given who's gone
+    // after c picks, his odds to last m more picks = S(t1) / S(t0), with t0 where c arrivals are expected among everyone
+    // and t1 where m more are expected among those left. No random numbers: the same board always gives the same odds.
+    // The numbers (NUMBERS.md N214) were fitted on 2,464 real rookie drafts, classes 2021-2025: post = the list as it stood on draft
+    // day; pre = the list from before the NFL draft, which is much less sure: early = mid-February's (used from the day the board
+    // opens), late = mid-April's (used from March 15); adp = where real drafts have him, k = how many of them the list is worth.
+    const RACE = { shape: 'L', extra: 30, post: { a: 5.63, s: 0.141 }, early: { a: 4.74, s: 0.309 }, late: { a: 5.09, s: 0.223 }, adp: { a: 9.01, s: 0.077, k: 1.08 } };
+    const erfc = x => { const z = Math.abs(x), t = 1 / (1 + 0.5 * z);   // Numerical Recipes' erfcc, good to 1.2e-7
+      const r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+      return x >= 0 ? r : 2 - r; };
+    const SURV = { G: z => Math.exp(-Math.exp(z)), N: z => 0.5 * erfc(z * Math.SQRT1_2), L: z => 1 / (1 + Math.exp(z)) };
+    // items: [{ k, l (log place), s (spread), gone }] in any order; c = picks made. Returns m => Map(k -> odds).
+    function race(items, c, par, shape = RACE.shape) {
+      const F = SURV[shape], far = items.reduce((t, i) => (i.l > t.l ? i : t), { l: 0, s: par.s }), mx = Math.exp(far.l), off = Math.max(0, c - items.filter(i => i.gone).length);
+      const all = items.map(i => ({ k: i.k, l: i.l, s: i.s, on: !i.gone }));
+      for (let j = 0; j < RACE.extra; j++) all.push({ k: null, l: Math.log(mx + 1 + j), s: far.s, on: j >= off });   // names off the list, so late picks can go to them
+      const solve = (f, target, lo) => { let hi = 16; for (let i = 0; i < 40; i++) { const u = (lo + hi) / 2; if (f(u) < target) lo = u; else hi = u; } return (lo + hi) / 2; };
+      const t0 = c > 0 ? solve(u => all.reduce((t, i) => t + 1 - F((u - i.l) / i.s), 0), c, -8) : null;
+      const left = all.filter(i => i.on); left.forEach(i => { i.S0 = t0 == null ? 1 : Math.max(1e-12, F((t0 - i.l) / i.s)); });
+      const memo = {};
+      return m => {
+        if (memo[m]) return memo[m];
+        const out = new Map(), mm = Math.min(m, left.length - 0.5);
+        if (m <= 0) { left.forEach(i => { if (i.k) out.set(i.k, 1); }); return (memo[m] = out); }
+        const t1 = solve(u => left.reduce((t, i) => t + 1 - F((u - i.l) / i.s) / i.S0, 0), mm, t0 == null ? -8 : t0);
+        left.forEach(i => { if (i.k) out.set(i.k, Math.min(1, F((t1 - i.l) / i.s) / i.S0)); });
+        return (memo[m] = out);
+      };
+    }
+    // this board's odds: at(pick number) -> Map(k -> odds he's there when that pick comes up). A finished draft (not in
+    // replay) is read as it stood before pick 1, so the odds can be held against what happened.
+    // Average picks in real rookie drafts of public leagues (data/rookie-adp.json, scripts/drafts/rookie_adp.py): the geometric
+    // mean pick, by class and format, drafts still under way included; a finished draft he wasn't taken in counts as 1.25 x its
+    // length. A past class is ordered by them (today's values already know how the season went). The class being drafted mixes
+    // them with this board's order, player by player: the drafts that say something about him against RACE.adp.k for the list. None yet = the list alone.
+    let RADP = null;
+    fetch('./data/rookie-adp.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.classes) { keyed(() => { RADP = {};
+      Object.entries(d.classes).forEach(([y, f]) => { RADP[y] = {}; Object.entries(f).forEach(([k, v]) => { const m = {}; v.p.forEach(([n, pos, x, , c]) => { m[`${pos}|${keyName(n)}`] = [x, c ?? v.n]; }); RADP[y][k] = { n: v.n, live: v.live || 0, len: v.len, m }; }); }); });
+      try { render(); } catch (e) { /* not ready */ } } }).catch(() => {});
+    function placeAll(M, PL) {
+      const F = RADP && RADP[M.season] && RADP[M.season][CTX.sf ? 'sf' : 'oneqb'], all = [...PL.all.values()].sort(byMarket), st = stage(M);
+      const old = !!F && M.season < nextSeason();
+      all.forEach((e, i) => { const mk = i + 1, r = F && F.m[e.k], w = !F ? 0 : old ? 1 : r ? r[1] / (r[1] + RACE.adp.k) : 0;   // w = how much the real drafts count for him
+        if (!w) { e.lx = Math.log(mk + st.a); e.sx = st.s; e.at = mk; return; }
+        const g = Math.log(r ? r[0] : 1.25 * F.len + mk / 100), x = Math.exp(w * g + (1 - w) * Math.log(mk + st.a));
+        e.lx = Math.log(x + w * RACE.adp.a); e.sx = Math.sqrt(w * RACE.adp.s ** 2 + (1 - w) * st.s ** 2); e.at = Math.exp(w * g + (1 - w) * Math.log(mk)); });
+      if (F) all.sort((a, b) => a.at - b.at);
+      all.forEach((e, i) => { e.pl = i + 1; });
+      return { order: all, adp: F ? F.n : 0, live: F ? F.live : 0, old };
+    }
+    function boardOdds(M, PL) {
+      const done = !!(M.d && M.clock == null && M.madeShown >= M.total), { order, adp, live, old } = placeAll(M, PL);
+      const made = new Set(); M.rows.forEach(r => r.cells.forEach(c => { if (c && c.made) made.add(pkKey(c.made)); }));
+      const items = z => order.map(e => ({ k: e.k, l: e.lx, s: e.sx, gone: !z && made.has(e.k) })), par = stage(M);
+      const open = []; M.rows.forEach(r => r.cells.forEach(c => { if (c && (done || !c.made)) open.push(c.no); })); open.sort((a, b) => a - b);
+      const c0 = done ? 0 : M.madeShown, R = race(items(done), c0, par), R0 = c0 ? race(items(true), 0, par) : R;
+      return { done, order, adp, live, old, open, at: no => R(open.filter(x => x < no).length), start: no => R0(no - 1), now: open[0] ?? null };
+    }
+    const drafted = M => !!(DRAFT_LATEST && Number(DRAFT_LATEST.season) >= M.season);   // that class's NFL draft is in
+    const stage = M => (drafted(M) ? RACE.post : Date.now() < Date.UTC(M.season, 2, 15) ? RACE.early : RACE.late);
+    const pct = p => p == null ? '' : p >= 0.995 ? '>99%' : p < 0.005 ? '<1%' : `${Math.round(100 * p)}%`;
+    // heat for a chance: 0 red, 50% yellow, 100% green
+    const HMX = { l: [[230, 124, 115], [255, 214, 102], [87, 187, 138]], d: [[143, 42, 42], [140, 102, 20], [20, 112, 70]] };
+    function hmStyle(p) { const x = Math.max(0, Math.min(1, p || 0)) * 2, i = Math.min(1, Math.floor(x)), f = x - i, c = H => H[i].map((v, k) => Math.round(v + (H[i + 1][k] - v) * f)).join(','); return ` style="--hl:${c(HMX.l)};--hd:${c(HMX.d)}"`; }
+    const SUNK = 0.03;   // the heat map folds away whoever is less likely than this at every pick shown (N214)
+    const SLID = 0.25;   // "slid": the odds before the draft gave him 25% or less to last this long (N214)
+
     const meRid = M => { const t = Object.values(M.team).find(t => t.dn.toLowerCase() === CTX.me); return t ? t.rid : null; };
 
     // ---------- render ----------
@@ -795,11 +930,15 @@
         sum.classList.remove('hidden');
       } else sum.classList.add('hidden');
 
-      const PL = pool(M), GALL = ghosts(M, PL.avail), GH = OPT.ghost ? GALL : { g: {}, at: {} };
-      const madeAt = {};
-      M.rows.forEach(row => row.cells.forEach(c => { if (c && c.made) madeAt[pkKey(c.made)] = c; }));
+      const offBy = no => { const e = M.madeEnt && M.madeEnt[no]; if (!e || !e.pl) return ''; const d = no - e.pl;   // + = he lasted past his spot, − = taken before it; 3+ picks only
+        return Math.abs(d) < 3 ? '' : ` <span class="num font-bold ${d > 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}" title="${d > 0 ? `Went ${d} picks after his spot (${e.pl})` : `Went ${-d} picks before his spot (${e.pl})`}">${d > 0 ? '+' + d : '−' + -d}</span>`; };
+      const PL = pool(M), OD = boardOdds(M, PL);
+      if (OD.old) PL.byOrder = OD.order.filter(e => PL.avail.includes(e));   // a past class: ghosts and "likely there" in the order real drafts took them, not by today's values
+      const GH = OPT.ghost ? ghosts(M, PL.byOrder || PL.avail) : { g: {}, at: {} };
+      const madeAt = {}; M.madeEnt = {};
+      M.rows.forEach(row => row.cells.forEach(c => { if (c && c.made) { madeAt[pkKey(c.made)] = c; M.madeEnt[c.no] = PL.all.get(pkKey(c.made)); } }));
       renderRail(M, PL, GH, me, madeAt, name);
-      renderNext(M, PL, GALL, hl != null ? hl : me, me, name);
+      renderNext(M, PL, OD, hl != null ? hl : me, me, name);
 
       // grid: columns = draft slots (like Sleeper), rows = rounds
       const W = M.N > 14 ? 'w-[6.25rem]' : 'w-[7.25rem]';
@@ -821,7 +960,7 @@
           const ckey = p ? pkKey(p) : (GH.g[c.no] ? GH.g[c.no].k : null);
           const star = ckey && STARS.has(ckey) ? '<span class="text-amber-500" title="Starred target">★</span> ' : '';
           if (p) {
-            inner = `<div class="font-bold truncate">${star}${esc(pickName(p))}</div><div class="text-[10px] truncate ${POS[pos]?.txt || 'text-slate-500'}">${esc(pos || '')}${p.metadata?.team ? ' · ' + esc(p.metadata.team) : ''}</div>`;
+            inner = `<div class="font-bold truncate">${star}${esc(pickName(p))}</div><div class="text-[10px] truncate ${POS[pos]?.txt || 'text-slate-500'}">${esc(pos || '')}${p.metadata?.team ? ' · ' + esc(p.metadata.team) : ''}${offBy(c.no)}</div>`;
           } else if (onClock) {
             const e = GH.g[c.no];
             inner = `<div class="font-bold text-sky-700 dark:text-sky-300">On the clock</div><div class="text-[10px] truncate ${e ? 'italic ' + POS[e.pos].txt : 'text-slate-500 dark:text-slate-400'}">${e ? 'ghost: ' + esc(e.name) + (ghostOdds(e) ? ' · ' + ghostOdds(e) : '') : esc(name(c.owner))}</div>`;
@@ -844,7 +983,14 @@
         }
         return `<tr><td class="rd-col bg-white dark:bg-slate-900 pr-1.5 pl-1 text-[11px] font-semibold text-slate-500 align-middle whitespace-nowrap">Rd ${row.r}${M.type === 'snake' ? (row.fwd ? ' →' : ' ←') : ''}</td>${cells.join('')}</tr>`;
       }).join('');
-      if (PHONE) { $('#board').innerHTML = NLON() ? phoneListNl(M, STT, heat, GH, me, hl, name) : phoneList(M, STT, heat, GH, me, hl, name); }
+      const view = viewNow(PHONE);
+      $('#ghostChk').closest('label').classList.toggle('hidden', view !== 'board');
+      M.offBy = offBy;
+      if (view === 'players' || view === 'odds') {
+        const bx = $('#board').querySelector('.hm-wrap'), sx = bx ? bx.scrollLeft : 0;   // a live redraw keeps the sideways scroll
+        $('#board').innerHTML = view === 'players' ? playersView(M, PL, OD, madeAt, hl != null ? hl : me, me, name) : oddsView(M, PL, OD, madeAt, hl != null ? hl : me, me, name);
+        const b2 = $('#board').querySelector('.hm-wrap'); if (b2) b2.scrollLeft = sx;
+      } else if (PHONE) { $('#board').innerHTML = NLON() ? phoneListNl(M, STT, heat, GH, me, hl, name) : phoneList(M, STT, heat, GH, me, hl, name); }
       else $('#board').innerHTML = `<table class="border-separate" style="border-spacing:0"><thead><tr><th class="rd-col bg-white dark:bg-slate-900"></th>${head.join('')}</tr></thead><tbody>${body}</tbody></table>`;
       if (FIND_SCROLL) {
         FIND_SCROLL = false;
@@ -858,8 +1004,88 @@
       if (d && d.status === 'drafting') notes.push(`Auto-sync every ${POLL_MS / 1000} s while the draft is live${S.paused ? ' (paused by you)' : ''}.`);
       if (S.err) notes.push(`⚠ ${S.err}`);
       $('#note').textContent = notes.join(' ');
-      if (NLON()) dbNlOn(M, { count, tot, me, hl, name, avail: PL.avail.length, odds: Object.values(STT).some(x => x.odds) });
+      if (NLON()) dbNlOn(M, { count, tot, me, hl, name, avail: PL.avail.length, odds: view === 'board' && Object.values(STT).some(x => x.odds) });
       post();
+    }
+    // Picks | Players | Odds (and, on phones, Best available); the choice is remembered on this device
+    const VIEWS = ['board', 'players', 'odds', 'avail'];
+    function viewNow(phone) {
+      if (!NLX.sub) { let v = null; try { v = localStorage.getItem('dtc_dbsub'); } catch (e) { /* no storage */ } NLX.sub = VIEWS.includes(v) ? v : 'board'; }
+      return !phone && NLX.sub === 'avail' ? 'board' : NLX.sub;
+    }
+    const VW = { open: null, more: {}, cols: 'mine' };
+    const VC = pos => `v-${String(pos).toLowerCase()}`;
+    const posChips = () => ['ALL', 'QB', 'RB', 'WR', 'TE'].map(p => `<button type="button" class="pb-chip" data-opt="pos" data-val="${p}" aria-pressed="${OPT.pos === p}">${p === 'ALL' ? 'All' : p}</button>`).join('');
+    const openOf = (M, rid, done) => { const a = []; M.rows.forEach(r => r.cells.forEach(c => { if (c && (done || !c.made) && c.owner === rid) a.push(c); })); return a.sort((x, y) => x.no - y.no); };
+    const splitName = n => { const i = String(n).indexOf(' '); return i < 0 ? ['', n] : [n.slice(0, i), n.slice(i + 1)]; };
+
+    // every player as a tile, in this board's order; greyed out once he's drafted, so what's still lit is what's left
+    function playersView(M, PL, OD, madeAt, rid, me, name) {
+      const clock = OD.done ? null : OD.now, size = Math.ceil((M.total + M.N) / M.N) * M.N, list = VW.more.players ? OD.order : OD.order.slice(0, size), out = [];
+      const s0 = clock ? OD.start(clock) : null, nm = {}; OD.order.forEach(e => { nm[e.pos] = (nm[e.pos] || 0) + 1; e.pr = nm[e.pos]; });
+      const picks = openOf(M, rid, OD.done).filter((c, i, a) => a.length === 1 || c.no !== OD.now || OD.done).slice(0, 8);
+      let slid = 0;
+      const tile = e => {
+        const g = madeAt[e.k], [f, l] = splitName(e.name), d = g ? g.no - e.pl : 0, fell = !g && clock && e.pl < clock && (s0.get(e.k) ?? 1) <= SLID ? clock - e.pl : 0;
+        if (fell) slid++;
+        const dim = OPT.pos !== 'ALL' && e.pos !== OPT.pos, star = STARS.has(e.k) ? '★' : '';
+        const tip = g ? `${e.name} went ${g.label} to ${name(g.owner)}; his spot here is ${e.pl}` : `${e.name}: spot ${e.pl}${e.hit != null ? `, hit ${e.hit}% (${e.src})` : ''}${fell ? `. Still here ${fell} picks past his spot` : ''}`;
+        return `<button type="button" data-tile="${esc(e.k)}" aria-expanded="${VW.open === e.k}" title="${esc(tip)}" class="pb-t ${VC(e.pos)}${g ? ' gone' : ''}${g && g.owner === me ? ' mine' : ''}${fell ? ' fell' : ''}${dim ? ' dim' : ''}">
+          <span class="l1"><span>${e.pl}</span><span>${star}${esc(e.pos)}${e.pr}</span></span><span class="fn">${esc(f)}</span><span class="ln"${l.length > 9 ? ` style="font-size:${l.length > 11 ? 10.5 : 11.5}px"` : ''}>${esc(l)}</span>
+          <span class="l4">${g ? `<span>${g.label}</span><span class="${d >= 3 ? 'text-emerald-700 dark:text-emerald-400' : d <= -3 ? 'text-rose-700 dark:text-rose-400' : ''}">${d > 0 ? '+' + d : d < 0 ? '−' + -d : 'even'}</span>` : `<span>${e.hit != null ? `${e.hit}% hit` : e.vet ? 'vet' : '—'}</span>${fell ? `<span class="pb-fell">+${fell}</span>` : ''}`}</span></button>${VW.open === e.k ? card(e, g) : ''}`;
+      };
+      const card = (e, g) => {
+        const chips = picks.map(c => { const p = OD.at(c.no).get(e.k); return p == null ? '' : `<span class="hm"${hmStyle(p)}>${pct(p)}<small>${c.label}</small></span>`; }).join('');
+        return `<div class="pb-more" data-card><div class="flex flex-wrap items-center gap-2"><b class="text-sm">${esc(e.name)}</b>${posTag(e.pos)}${tierChip(e.tier)}
+            <button type="button" data-star="${esc(e.k)}" aria-pressed="${STARS.has(e.k)}" class="ml-auto pb-chip">${STARS.has(e.k) ? '★ Target' : '☆ Make him a target'}</button></div>
+          <div class="mt-1">${g ? `<b>Drafted ${g.label}</b> by ${esc(name(g.owner))}. ` : ''}${e.hit != null ? `<b class="num">${e.hit}%</b> hit (${HIT_MARK[e.pos]}+ PPG)` : 'No hit odds yet'}${e.b2 != null ? ` · projected best 2 years <b class="num">${e.b2.toFixed(1)}</b>` : ''}${e.val || e.est ? ` · value <b class="num">${e.val ? '' : '~'}${fmtV(e.val || e.est)}</b>` : ''}</div>
+          ${!g && chips ? `<div class="mt-2 text-[11px] font-semibold">Chance he's still there at ${rid === me ? 'your' : esc(name(rid)) + "'s"} picks</div><div class="pb-od">${chips}</div>` : ''}</div>`;
+      };
+      const body = [];
+      for (let i = 0; i < list.length; i += M.N) {
+        const row = list.slice(i, i + M.N), left = row.filter(e => !madeAt[e.k]).length, r = i / M.N + 1;
+        body.push(`<div class="pb-rd">${r <= M.R ? `Round ${r}` : 'After the last pick'} <small>${left === row.length ? `spots ${i + 1}–${i + row.length}` : left ? `${left} of ${row.length} left` : 'all gone'}</small></div>${row.map(tile).join('')}`);
+      }
+      out.push(`<div class="pb-bar">${posChips()}</div>`);
+      out.push(`<p class="pb-note">${OD.old ? `In the order ${OD.adp.toLocaleString()} real ${CTX.sf ? 'superflex' : '1QB'} drafts took them that year` : OD.adp ? `In this board's order mixed with ${OD.adp.toLocaleString()} real drafts of this class${OD.live ? ` (${OD.live} still under way)` : ''}` : `In market order${PL.hasEst && !PL.hasVal ? ' (estimates until this class has values)' : ''}`}. Grey = drafted, with where he went and how many picks before (−) or after (+) his spot.${clock && M.madeShown ? ` Yellow = he's slid: he had a 25% chance or less to last this long${slid ? '' : ' (nobody right now)'}.` : ''} Tap a player for his odds.</p>`);
+      out.push(`<div class="pb">${body.join('')}${list.length < OD.order.length ? `<button type="button" class="pb-chip" style="grid-column:1/-1" data-vmore="players">Show all ${OD.order.length}</button>` : ''}</div>`);
+      return out.join('');
+    }
+
+    // the heat map: rows = players still there, columns = your picks (or every pick)
+    function oddsView(M, PL, OD, madeAt, rid, me, name) {
+      const mine = openOf(M, rid, OD.done), every = VW.cols === 'all' || !mine.length, who = rid === me ? 'your' : `${name(rid)}'s`;
+      const all = []; M.rows.forEach(r => r.cells.forEach(c => { if (c && (OD.done || !c.made)) all.push(c); })); all.sort((a, b) => a.no - b.no);
+      const cols0 = every ? all : mine, up = !OD.done && cols0.length > 1 && cols0[0].no === OD.now, cols = up ? cols0.slice(1) : cols0;   // the pick that's up has everyone at 100%
+      if (!cols.length) return '<p class="pb-note">No open picks left in this draft.</p>';
+      const last = cols[cols.length - 1].no, star = e => STARS.has(e.k);
+      const list = OD.order.filter(e => (OD.done || !madeAt[e.k]) && (OPT.pos === 'ALL' || e.pos === OPT.pos)).sort((a, b) => star(b) - star(a) || a.pl - b.pl);
+      const O = cols.map(c => OD.at(c.no));
+      // a late first pick opened on a wall of red: whoever is under 3% at every pick shown is named in one line instead (Show all brings the rows back)
+      const lost = OD.done || VW.more.odds ? [] : list.filter(e => !star(e) && e.pl <= last && O.every(o => (o.get(e.k) || 0) < SUNK)), sunk = new Set(lost);
+      const want = list.filter(e => (star(e) || e.pl <= last + 12) && !sunk.has(e)), shown = VW.more.odds ? list : want.slice(0, 48);
+      const hd = cols.map(c => `<th scope="col" class="${c.owner === rid ? 'mine' : ''}" title="${esc(name(c.owner))}, pick ${c.no}">${c.label}</th>`).join(''), hd2 = cols.map(c => `<td class="${c.owner === rid ? 'mine' : ''}">${c.label}</td>`).join('');
+      const row = (e, i) => {
+        const g = OD.done ? madeAt[e.k] : null, sub = [`${e.pos} · ${e.hit != null ? `${e.hit}% hit` : 'no odds yet'}`, g ? `went ${g.label}` : ''].filter(Boolean).join(' · ');
+        const cells = cols.map((c, j) => { const p = O[j].get(e.k); return `<td class="c hm${g && g.no === c.no ? ' at' : ''}"${hmStyle(p)} title="${esc(`${e.name} at ${c.label}: ${pct(p)}`)}">${pct(p)}</td>`; }).join('');
+        return `${i && i % 12 === 0 ? `<tr class="hd"><td class="who"></td>${hd2}</tr>` : ''}<tr data-odds="${esc(e.k)}"><th scope="row" class="who ${VC(e.pos)}"><button type="button" class="hm-n" data-star="${esc(e.k)}" aria-pressed="${star(e)}" title="${star(e) ? 'Unstar' : 'Star'} ${esc(e.name)}"><i></i><span class="min-w-0"><b>${star(e) ? '<span class="text-amber-500">★</span> ' : ''}${esc(e.name)}</b><small>${esc(sub)}</small></span></button></th>${cells}</tr>`;
+      };
+      const pre = !drafted(M);
+      return `<div class="pb-bar">${posChips()}<span class="pb-seg ml-auto"><button type="button" class="pb-chip" data-vcols="mine" aria-pressed="${!every}">${rid === me ? 'My picks' : esc(short(name(rid), 14))}</button><button type="button" class="pb-chip" data-vcols="all" aria-pressed="${every}">Every pick</button></span></div>
+        <p class="pb-note">${OD.done ? `This draft is over: these are the odds as they stood before pick 1, and the outlined cell is where he went. Use Replay to see them at any point.` : `The chance each player is still there at ${every ? 'each pick' : `${esc(who)} picks`}, given who's gone so far.${up ? ` ${cols0[0].label} is up now, so it isn't shown: everyone is there.` : ''}`}${pre ? ` <b>Early read:</b> the NFL draft hasn't happened. Lists this early miss a lot, so these odds are wide on purpose and tighten in the spring.` : ''}${OD.adp || OD.done ? '' : ` Trust the No. 1 player's odds least: a ranking can't tell a runaway from a toss-up, and past No. 1s went with the first pick more often than this says.`} Tap a name to star him.</p>
+        ${lost.length ? `<p class="pb-note" data-sunk="${lost.length}"><b>Under 3% to reach ${cols[0].label}:</b> ${lost.slice(0, 8).map(e => esc(e.name)).join(', ')}${lost.length > 8 ? ` and ${lost.length - 8} more` : ''}.</p>` : ''}
+        <div class="hm-wrap scroll-thin"><table class="hm-t${cols.length < 4 ? ' few' : ''}"><thead><tr><th class="who"></th>${hd}</tr></thead><tbody>${shown.map(row).join('') || '<tr><td>No players match.</td></tr>'}</tbody></table></div>
+        ${shown.length < list.length ? `<button type="button" class="pb-chip w-full mt-2" data-vmore="odds">Show all ${list.length}</button>` : ''}`;
+    }
+
+    // what waiting costs: the best player likely to be left at each position at one pick and at the next one after it
+    function waitCost(PL, OD, c1, c2) {
+      const p1 = OD.at(c1.no), p2 = OD.at(c2.no);
+      return ['QB', 'RB', 'WR', 'TE'].map(pos => {
+        const list = PL.avail.filter(e => e.pos === pos && (e.val ?? e.est) > 0).sort(byMarket);
+        const best = P => { let none = 1, ev = 0, top = null, tp = 0; for (const e of list) { const p = P.get(e.k) || 0, q = none * p; ev += q * (e.val ?? e.est); if (q > tp) { tp = q; top = e; } none *= 1 - p; if (none < 1e-4) break; } return { ev, top }; };
+        const a = best(p1), b = best(p2); return a.top && b.top ? { pos, a: a.top, b: b.top, cost: a.ev > 0 ? 1 - b.ev / a.ev : 0, lost: a.ev - b.ev } : null;
+      }).filter(Boolean);
     }
     // Phones: one column, round by round, with round / my-picks filters (a 24-team board is 96 picks). The board lives in
     // an iframe that grows to its full height, so a sticky bar can't stick; "on the clock" leads the list instead.
@@ -927,8 +1153,8 @@
           ${shown.length ? `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${shown.map(row).join('')}</div>` : `<div class="text-xs text-slate-500 py-3">${PL.size ? 'Everyone in the pool has been drafted.' : `No ${M.season} player list yet. Prospects come from the Prospects tab; drafted players appear as picks are made.`}</div>`}
           ${list.length > shown.length ? `<button data-opt="more" class="mt-2 w-full text-xs font-semibold py-1 rounded-md bg-slate-100 dark:bg-slate-800">Show all ${list.length}</button>` : ''}</div>`;
     }
-    // next open pick for the highlighted team (or you) + tier runout before it, using the market-rank projection
-    function renderNext(M, PL, G, rid, me, name) {
+    // next open pick for the highlighted team (or you), who's likely left, tier runout and what waiting costs, from the odds above
+    function renderNext(M, PL, OD, rid, me, name) {
       const box = $('#nextpick');
       const open = [];
       M.rows.forEach(row => row.cells.forEach(c => { if (c && !c.made) open.push(c); }));
@@ -947,13 +1173,20 @@
       ['QB', 'RB', 'WR', 'TE'].forEach(pos => {
         const top = PL.avail.filter(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2);   // the rookie class, not the veteran pool; Contributor or better (N111; TE / QB: Cornerstone or better, 25%+)
         if (!top.length) { if ([...PL.all.values()].some(e => e.pos === pos && !e.vet && tierIx(e.tier) <= 2)) alerts.push({ pos, now: 0, left: [] }); return; }
-        const left = top.filter(e => !(G.at[e.k] && G.at[e.k].no < next.no));
-        if (left.length <= 2) alerts.push({ pos, now: top.length, left });   // 2 or fewer left by your pick (N111)
+        const od = OD.at(next.no), left = top.filter(e => (od.get(e.k) || 0) >= 0.5), exp = top.reduce((t, e) => t + (od.get(e.k) || 0), 0);
+        if (exp <= 2.5) alerts.push({ pos, now: top.length, left, exp });   // 2 or fewer expected by your pick, rounded (N111)
       });
-      const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} ${runLbl(a.pos)}-or-better left now, ~${a.left.length} by ${next.label}` : `${runLbl(a.pos)}-or-better all gone`}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
+      const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} ${runLbl(a.pos)}-or-better left now${away ? `, about ${a.exp < 1 ? a.exp.toFixed(1) : Math.round(a.exp)} by ${next.label}` : ''}` : `${runLbl(a.pos)}-or-better all gone`}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
+      const od1 = OD.at(next.no), likely = away ? (PL.byOrder || PL.avail).filter(e => (e.val ?? e.est) > 0 && (od1.get(e.k) || 0) >= 0.4).slice(0, 4) : [];
+      const W = mine[1] ? waitCost(PL, OD, next, mine[1]) : [], worst = W.length ? W.reduce((a, b) => (b.lost > a.lost ? b : a)) : null;
+      const like = likely.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-2 text-xs"><span class="text-[11px] font-bold text-slate-500">Best with a real chance to be there:</span>${likely.map(e => `<span class="hm num rounded-md px-1.5 py-0.5 font-bold"${hmStyle(od1.get(e.k))}>${esc(e.name)} ${pct(od1.get(e.k))}</span>`).join('')}</div>` : '';
+      const wait = W.length ? `<div class="mt-2 text-[11px] font-bold text-slate-500">If you wait from ${next.label} to ${mine[1].label}, the best one likely left goes from → to:</div><div class="wt" data-wait>${W.map(w => `<div class="${VC(w.pos)}" title="${esc(`${w.pos}: the expected market value of the best one left falls ${Math.round(100 * w.cost)}% between ${next.label} and ${mine[1].label}`)}"><span class="cost${w === worst ? ' worst' : ''}">−${Math.round(100 * Math.max(0, w.cost))}%</span><b>${w.pos}</b>${w === worst ? ' <span class="text-[10px] font-bold worst">costs most</span>' : ''}<div class="nm">${esc(w.a.name)}</div><div class="nm text-slate-500 dark:text-slate-400">→ ${esc(w.b.name)}</div></div>`).join('')}</div>` : '';
+      const fold = window.innerWidth < 640 && (W.length || alerts.length);
       box.innerHTML = `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">${head}${then ? `<span class="text-slate-500 text-xs">then ${then}</span>` : ''}</div>
-        ${alerts.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5"><span class="text-[11px] font-bold text-slate-500">Tier runout:</span>${alerts.map(chip).join('')}</div>
-          <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor; TEs and QBs have no Contributor tier, so Blue Chip / Cornerstone), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">${MODEL_IN.size < 4 ? 'Tier runout needs all four prospect model files, and they haven\'t all loaded.' : `No position is projected to run out of Contributor-or-better players (TE / QB: Cornerstone-or-better) before ${next.label}.`}</p>`}`;
+        ${like}${fold ? `<details class="mt-1" data-fold><summary class="cursor-pointer text-xs font-semibold py-2">${W.length ? `Waiting until ${mine[1].label} costs most at ${worst.pos} <span class="num worst">−${Math.round(100 * worst.cost)}%</span>` : alerts.some(a => a.now) ? `Good ones running out by ${next.label}: ${alerts.filter(a => a.now).map(a => a.pos).join(', ')}` : 'Tier runout'}</summary>` : ''}${alerts.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-2"><span class="text-[11px] font-bold text-slate-500">Tier runout:</span>${alerts.map(chip).join('')}</div>` : `<p class="text-[11px] text-slate-500 mt-1">${MODEL_IN.size < 4 ? 'Tier runout needs all four prospect model files, and they haven\'t all loaded.' : `No position is projected to run out of Contributor-or-better players (TE / QB: Cornerstone-or-better) before ${next.label}.`}</p>`}${wait}
+        <details data-how class="mt-2 text-[10.5px] text-slate-500 dark:text-slate-400"><summary class="cursor-pointer font-semibold">How these are worked out</summary><p class="mt-1">The odds are the Odds view's: the chance each player lasts to a pick, from his spot in this board's order and who's gone. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor; TEs and QBs have no Contributor tier, so Blue Chip / Cornerstone), not hit %; the names in brackets have a 50% chance or better. Waiting: the expected market value of the best one left at the position at each pick. It's about price, not who to take.</p></details>${fold ? '</details>' : ''}`;
+      const det = box.querySelector('details[data-how]'); det.open = NLX.how; det.addEventListener('toggle', () => { NLX.how = det.open; });
+      const fd = box.querySelector('details[data-fold]'); if (fd) { fd.open = NLX.fold; fd.addEventListener('toggle', e => { if (e.target === fd) NLX.fold = fd.open; }); }
       box.classList.remove('hidden');
     }
     const pickName = p => [p.metadata?.first_name, p.metadata?.last_name].filter(Boolean).join(' ') || `Player ${p.player_id}`;
@@ -997,6 +1230,13 @@
     });
     let rsz = null;
     window.addEventListener('resize', () => { clearTimeout(rsz); rsz = setTimeout(render, 150); });
+    // the two new views: a tile's card, Show all, My picks / Every pick
+    document.addEventListener('click', e => {
+      const t = e.target.closest('[data-tile]'), m = e.target.closest('[data-vmore]'), v = e.target.closest('[data-vcols]');
+      if (t) { VW.open = VW.open === t.dataset.tile ? null : t.dataset.tile; render(); }
+      else if (m) { VW.more[m.dataset.vmore] = true; render(); }
+      else if (v) { VW.cols = v.dataset.vcols; render(); }
+    });
     // New look: Board | Best available, Show all, the team select; finding a player from Best available on a phone
     // jumps to the board, where he is
     document.addEventListener('click', e => {

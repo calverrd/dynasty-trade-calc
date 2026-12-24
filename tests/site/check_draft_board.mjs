@@ -24,6 +24,11 @@
 //   9. phones (390): a ghost pick's card shows his own odds and the pick's labeled history; Board and Best available,
 //      nothing scrolls sideways; also with text set 0.8 px wider per letter
 //      (fonts differ by device: on the GitHub runner Best available ran 15 px past the edge, where the page clips it)
+//  10. (Dec 24) the Players and Odds views: the race's odds against the lab's own program (fixtures/race_cases.json), with a wrong
+//      shape failing; every pick takes exactly one player out of the odds; a slider makes the players behind him last longer;
+//      drafted players are the grey tiles and no one else, with the right pick and distance from their spot; the heat map's cells
+//      are the odds at those picks; a past class goes by real drafts' average picks (data/rookie-adp.json), the next one by the
+//      market until it has some; what waiting costs; a slid player; both views on a phone
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_draft_board.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -243,6 +248,67 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
     live && NICK && dr.gone.every(Boolean) && dr.realGone && dr.dupes === 0 && dr.nickKey === 'daylansmothers', JSON.stringify(dr));
   ok(`live draft: ghost picks skip the 3 made picks; the clock is on pick ${dr.clock}`, dr.made.length === 3 && dr.ghostOnMade === 0 && dr.clock === 4, JSON.stringify(dr));
   ok('replay to pick 1: one pick shown, picks 2-3 back in Best available, the clock on pick 2', dr.replay.shown === 1 && dr.replay.clock === 2 && dr.replay.back && dr.replay.first, JSON.stringify(dr.replay));
+  // 10. Players and Odds, on the same live draft (3 picks made)
+  const CASES = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/site/fixtures/race_cases.json'), 'utf8')).cases;
+  const rc = await FJ(`(() => { const T = ${JSON.stringify(CASES)}; const gapOf = (t, shape) => { const items = Array.from({ length: t.n }, (_, i) => ({ k: 'p' + (i + 1), l: Math.log(i + 1 + t.a), s: t.s, gone: t.gone.includes(i + 1) }));
+      const P = race(items, t.gone.length, { a: t.a, s: t.s }, shape)(t.m); return Math.max(...t.odds.map((o, i) => t.gone.includes(i + 1) ? (P.has('p' + (i + 1)) ? 9 : 0) : Math.abs(P.get('p' + (i + 1)) - o))); };
+    return { worst: Math.max(...T.map(t => gapOf(t, t.shape))), wrong: Math.min(...T.filter(t => t.m > 2).map(t => gapOf(t, t.shape === 'G' ? 'N' : 'G'))) }; })()`);
+  ok(`odds: the page's race matches the lab's program on ${CASES.length} cases (largest gap ${rc.worst.toExponential(1)})`, rc.worst < 2e-4, JSON.stringify(rc));
+  ok(`odds negative control: another shape is off by ${(100 * rc.wrong).toFixed(1)} points or more on every case`, rc.wrong > 0.004, JSON.stringify(rc));
+  const od = await FJ(`(() => { S.hl = 5; const M = model(), PL = pool(M), O = boardOdds(M, PL), gone = S.picks.map(p => pkKey(p)), names = O.order.map(e => e.k), lost = no => O.at(no).size - [...O.at(no).values()].reduce((a, b) => a + b, 0);
+    const p1 = O.at(O.now), a = O.at(10), b = O.at(30);
+    // the same board, but the player in spot 1 is still there instead of the one in spot 30: whoever comes next lasts longer
+    const items = z => O.order.map((e, i) => ({ k: e.k, l: e.lx, s: e.sx, gone: z.includes(i) })), std = race(items([0, 1, 2]), 3, RACE.early)(6), slide = race(items([1, 2, 30]), 3, RACE.early)(6);
+    return { now: O.now, done: O.done, adp: O.adp, up: [...p1.values()].every(x => x === 1), noGone: gone.every(k => !a.has(k)), falls: [...b].every(([k, x]) => x <= a.get(k) + 1e-9), l10: lost(10), l30: lost(30), order: JSON.stringify(names) === JSON.stringify([...PL.all.values()].sort(byMarket).map(e => e.k)),
+      slide: [3, 4, 5, 8].map(i => slide.get(names[i]) - std.get(names[i])) }; })()`);
+  ok(`odds: the pick that's up (${od.now}) has everyone at 100%, drafted players aren't in them, and they only fall`, od.now === 4 && !od.done && od.up && od.noGone && od.falls, JSON.stringify(od));
+  // the 30 extra names behind the list take a little of it: never more than the picks in between, and nearly all of them
+  ok(`odds: 6 picks in between take ${od.l10.toFixed(2)} players out, 26 take ${od.l30.toFixed(2)}`, od.l10 > 5.9 && od.l10 <= 6.001 && od.l30 > 25.5 && od.l30 <= 26.001, JSON.stringify(od));
+  ok(`odds: with the favorite still there, the players behind him last longer (${od.slide.map(x => '+' + (100 * x).toFixed(1)).join(', ')} points)`, od.slide.every(x => x > 0.005), JSON.stringify(od.slide));
+  ok('odds: a class with no real drafts yet goes by the market alone', od.adp === 0 && od.order, JSON.stringify({ adp: od.adp }));
+  const pv = await FJ(`(() => { document.querySelector('#dbNlSub [data-dbsub="players"]').click(); const M = model(), PL = pool(M), O = boardOdds(M, PL), t = [...document.querySelectorAll('[data-tile]')], g = t.filter(x => x.classList.contains('gone'));
+    const spot = k => O.order.findIndex(e => e.k === k) + 1;
+    const out = { n: t.length, order: JSON.stringify(t.map(x => x.dataset.tile)) === JSON.stringify(O.order.slice(0, t.length).map(e => e.k)), want: S.picks.map(p => [pkKey(p), p.pick_no - spot(pkKey(p)), spot(pkKey(p)) <= t.length]), got: g.map(x => [x.dataset.tile, x.querySelector('.l4').innerText.replace(/\\s+/g, ' ').trim()]), bad: ${BAD}.test(document.getElementById('board').innerText) };
+    t.find(x => !x.classList.contains('gone')).click(); const c = document.querySelector('[data-card]'); out.card = c ? c.innerText : ''; document.querySelector('[data-tile][aria-expanded="true"]').click(); out.closed = !document.querySelector('[data-card]');
+    S.replay = 0; render(); out.none = document.querySelectorAll('[data-tile].gone').length; S.replay = null; render(); return out; })()`);
+  const dTxt = d => (d > 0 ? '+' + d : d < 0 ? '−' + -d : 'even'), wantG = pv.want.filter(x => x[2]);
+  ok(`Players: ${pv.n} tiles in the board's order; the ${wantG.length} drafted ones are the grey ones, each with his pick and distance (${pv.got.map(x => x[1]).join(' · ')}); replay to pick 0 lights them again`,
+    pv.n === 60 && pv.order && !pv.bad && pv.got.length === wantG.length && wantG.every(w => (pv.got.find(g => g[0] === w[0]) || ['', ''])[1].endsWith(dTxt(w[1]))) && pv.none === 0, JSON.stringify(pv));
+  ok('Players: a tap opens his card with his odds, another closes it', /Chance he's still there/.test(pv.card) && /%/.test(pv.card) && pv.closed, pv.card);
+  const hv = await FJ(`(() => { document.querySelector('#dbNlSub [data-dbsub="odds"]').click(); const M = model(), PL = pool(M), O = boardOdds(M, PL), cols = openOf(M, 5, false).filter(c => c.no !== O.now), heads = [...document.querySelectorAll('.hm-t thead th')].slice(1).map(x => x.textContent.trim());
+    const rows = [...document.querySelectorAll('.hm-t [data-odds]')], bad = rows.filter(r => { const k = r.dataset.odds, c = [...r.querySelectorAll('td.c')].map(x => x.textContent); return cols.some((q, i) => c[i] !== pct(O.at(q.no).get(k))); }).map(r => r.dataset.odds);
+    const gone = S.picks.map(p => pkKey(p)), out = { heads, want: cols.map(c => c.label), n: rows.length, bad, gone: rows.filter(r => gone.includes(r.dataset.odds)).length };
+    document.querySelector('[data-vcols="all"]').click(); out.every = document.querySelectorAll('.hm-t thead th').length - 1; out.open = O.open.length - 1; document.querySelector('[data-vcols="mine"]').click();
+    const warn = () => /Trust the No. 1 player's odds least/.test([...document.querySelectorAll('.pb-note')].map(x => x.textContent).join(' ')), keepA = RADP, f1 = { n: 50, live: 0, len: 48, m: { [O.order[0].k]: [1.2, 50] } };
+    out.warn = warn(); RADP = { [M.season]: { sf: f1, oneqb: f1 } }; render(); out.warnReal = warn(); RADP = keepA; render();
+    const w = [...document.querySelectorAll('#nextpick [data-wait] > div')].map(x => x.innerText.replace(/\\s+/g, ' ')); out.wait = w;
+    const W = waitCost(PL, O, openOf(M, 5, false)[0], openOf(M, 5, false)[1]); out.costs = W.map(x => x.cost); S.hl = undefined; document.querySelector('#dbNlSub [data-dbsub="board"]').click(); return out; })()`);
+  ok(`Odds: a column for each open pick of the highlighted team (${hv.heads.join(', ')}), ${hv.n} players, every cell the odds at that pick, no drafted player; Every pick shows all ${hv.every} still to come`,
+    JSON.stringify(hv.heads) === JSON.stringify(hv.want) && hv.n > 30 && !hv.bad.length && hv.gone === 0 && hv.every === hv.open, JSON.stringify(hv));
+  // whoever is under 3% at every pick shown is named in one line, not given a red row; nobody else is missing
+  const sk = await FJ(`(() => { document.querySelector('#dbNlSub [data-dbsub="odds"]').click(); const out = [], keepA = RADP, M1 = model(), m = {}; [...pool(M1).all.values()].sort(byMarket).forEach((e, i) => { m[e.k] = [i + 1, 50]; }); const v = { n: 50, live: 0, len: 48, m };
+    // from a list alone, and with 50 real drafts behind it (sharper odds, so more of them are out of reach)
+    for (const real of [0, 1]) for (let r = 1; r <= 12; r++) { RADP = real ? { [M1.season]: { sf: v, oneqb: v } } : keepA; S.hl = r; render(); const M = model(), O = boardOdds(M, pool(M)), cols = openOf(M, r, false).filter(c => c.no !== O.now); if (!cols.length) continue;
+      const P = cols.map(c => O.at(c.no)), low = O.order.filter(e => P[0].has(e.k) && e.pl <= cols[cols.length - 1].no && P.every(p => p.get(e.k) < 0.03)).map(e => e.k), rows = [...document.querySelectorAll('.hm-t [data-odds]')].map(x => x.dataset.odds), el = document.querySelector('[data-sunk]');
+      out.push({ r, low: low.length, line: el ? +el.dataset.sunk : 0, both: rows.filter(k => low.includes(k)).length, real, top: rows[0] === O.order.filter(e => P[0].has(e.k) && !low.includes(e.k))[0].k }); }
+    RADP = keepA; S.hl = undefined; document.querySelector('#dbNlSub [data-dbsub="board"]').click(); return out; })()`);
+  ok(`Odds: players under 3% at every pick shown are named in one line, not given a row (${sk.map(x => x.low).join(', ')} by team)`, sk.length > 8 && sk.some(x => x.low > 0) && sk.some(x => !x.low) && sk.every(x => x.line === x.low && !x.both && x.top), JSON.stringify(sk));
+  ok("Odds: from a ranking alone it says to trust the No. 1 player's odds least; with real drafts of the class it doesn't", hv.warn && !hv.warnReal, JSON.stringify([hv.warn, hv.warnReal]));
+  ok(`what waiting costs: four positions, none below zero (${hv.wait.map(x => x.split(' ').slice(0, 1) + ' ' + (x.match(/−\d+%/) || [''])[0]).join(' · ')})`, hv.wait.length === 4 && hv.costs.every(x => x >= 0 && x <= 1), JSON.stringify(hv));
+  // a slid player: with picks 1-3 replaced by three from the middle of the board, the player in spot 1 is still there at pick 16
+  const sl = await FJ(`(() => { const keep = S.picks, M0 = model(), PL0 = pool(M0), O0 = boardOdds(M0, PL0), mk = (e, no) => ({ pick_no: no, round: Math.ceil(no / 12), roster_id: ((no - 1) % 12) + 1, player_id: 'z' + no, metadata: { first_name: e.name.split(' ')[0], last_name: e.name.split(' ').slice(1).join(' '), position: e.pos } });
+    S.picks = O0.order.slice(1, 16).map((e, i) => mk(e, i + 1)); document.querySelector('#dbNlSub [data-dbsub="players"]').click(); const f = [...document.querySelectorAll('[data-tile].fell')].map(x => [x.dataset.tile, x.querySelector('.pb-fell').textContent]);
+    S.picks = O0.order.slice(0, 15).map((e, i) => mk(e, i + 1)); render(); const none = document.querySelectorAll('[data-tile].fell').length;
+    S.picks = [0, 1, 2, 3, 5, 6, 7, 8].map((j, i) => mk(O0.order[j], i + 1)); render(); const near = document.querySelectorAll('[data-tile].fell').length; S.picks = keep; document.querySelector('#dbNlSub [data-dbsub="board"]').click(); return { first: O0.order[0].k, f, none, near }; })()`);
+  ok(`slid: the player in spot 1 still there at pick 16 is ringed (${JSON.stringify(sl.f)}); nobody is when the first 15 go in order, or when the player in spot 5 is there at pick 9`, sl.near === 0 && sl.f.length === 1 && sl.f[0][0] === sl.first && sl.f[0][1] === '+15' && sl.none === 0, JSON.stringify(sl));
+  // the hub's nicknames can land after the data files: whoever goes by another name there must still be found in them
+  const nk = await FJ(`(() => { const A = ALIAS, k = 'WR|kevinconcepcion', has = () => [!!MODEL_DB[k], !!B2DB[k], !!(RADP && RADP['2026'].sf.m[k])], was = has(); ALIAS = {}; KEYED.forEach(f => f()); const without = has(); setAliases(A); return { n: Object.keys(A).length, was, without, after: has() }; })()`);
+  ok(`nicknames that land after the files: the lookups are built again (KC Concepcion: ${nk.without} without them, ${nk.after} with)`, nk.n > 5 && nk.after.every(Boolean) && nk.was.every(Boolean) && nk.without.some(x => !x), JSON.stringify(nk));
+  // real drafts' average picks: a past class goes by them; the next class mixes them in by how many there are
+  const ra = await FJ(`(() => { const keepA = RADP, M = model(), PL = pool(M), mk = [...PL.all.values()].sort(byMarket), last = mk[29].k, m = {}; mk.forEach((e, i) => { m[e.k] = i + 1.5; }); m[last] = 1.0;   // everyone else goes where the market has him
+       const put = n => { const mm = Object.fromEntries(Object.entries(m).map(([k, x]) => [k, [x, n]])), v = { n, live: 0, len: 48, m: mm }; RADP = { [M.season]: { sf: v, oneqb: v } }; return placeAll(M, PL).order.findIndex(e => e.k === last) + 1; };
+    const out = { none: (RADP = null, placeAll(M, PL).order.findIndex(e => e.k === last) + 1), few: put(2), many: put(400), old: (() => { const M0 = { ...M, season: M.season - 1 }, mm = Object.fromEntries(Object.entries(m).map(([k, x]) => [k, [x, 2]])), v = { n: 2, live: 0, len: 48, m: mm }; RADP = { [M0.season]: { sf: v, oneqb: v } }; return placeAll(M0, PL).order.findIndex(e => e.k === last) + 1; })() }; RADP = keepA; out.file = RADP ? Object.fromEntries(Object.entries(RADP).map(([y, f]) => [y, Object.fromEntries(Object.entries(f).map(([k, v]) => [k, [v.n, Object.keys(v.m).length]]))])) : null; placeAll(M, PL); return out; })()`);
+  ok(`real drafts: a player the market has 30th and every draft took first moves up with more drafts (${ra.none} → ${ra.few} → ${ra.many}), and in a past class he's first at once; the file has ${JSON.stringify(ra.file)}`, ra.old === 1 && ra.none === 30 && ra.few < 30 && ra.many === 1 && ra.few > ra.many && ra.file && ra.file['2026'] && ra.file['2026'].sf[0] >= 100, JSON.stringify(ra));
   MODE.draft = false;
   ok('no page errors at 1280', !errs.length, errs.join(' | '));
   await ctx.close();
@@ -277,17 +343,17 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
   for (const sp of ['0', '0.8px']) {
     const wide = {};
     await fev(`(() => { let st = document.getElementById('__sp'); if (!st) { st = document.createElement('style'); st.id = '__sp'; document.head.append(st); } st.textContent = ${JSON.stringify(sp)} === '0' ? '' : 'body * { letter-spacing: ${sp} !important; }'; return true; })()`);
-    for (const s of ['board', 'avail']) {
+    for (const s of ['board', 'players', 'odds', 'avail']) {
       await fev(`(() => { const b = document.querySelector('#dbNlSub [data-dbsub="${s}"]'); if (b) b.click(); return true; })()`); await sleep(800);
-      wide[s] = { hub: await page.evaluate(() => document.documentElement.scrollWidth), frame: await FJ(`({ w: document.documentElement.scrollWidth, vw: window.innerWidth, sub: NLX.sub })`) };
+      wide[s] = { hub: await page.evaluate(() => document.documentElement.scrollWidth), frame: await FJ(`({ w: Math.max(document.documentElement.scrollWidth, ...[...document.querySelectorAll('.pb, .pb-t, .hm-wrap, #nextpick, #dbNlSub')].map(x => Math.ceil(x.getBoundingClientRect().right))), vw: window.innerWidth, sub: NLX.sub })`) };   // the page clips what's too wide, so the new parts' own edges are measured
     }
     if (sp === '0') {
       await fev(`(() => { const b = document.querySelector('#dbNlSub [data-dbsub="board"]'); if (b) b.click(); return true; })()`); await sleep(800);
       const pc = await FJ(`(() => { const k = [...document.querySelectorAll('#board .db-pk')].find(d => d.querySelector('[data-ghodds]')); return k ? { gh: k.querySelector('[data-ghodds]').textContent, pk: (k.querySelector('[data-pkodds] .db-hit') || {}).textContent } : null; })()`);
       ok(`phones: a ghost pick's card shows his own odds (${pc && pc.gh}) and the pick's labeled history (${pc && pc.pk && pc.pk.trim()})`, pc && /^\d+%$/.test(pc.gh) && /^(picks? \d|lottery avg)/.test((pc.pk || '').trim()), JSON.stringify(pc));
     }
-    ok(`phones (390${sp === '0' ? '' : ', text ' + sp + ' wider a letter'}): Board and Best available stay inside the screen (${JSON.stringify(wide)})`,
-      ready && Object.values(wide).every(x => x.hub <= 390 && x.frame.w <= x.frame.vw) && wide.board.frame.sub === 'board' && wide.avail.frame.sub === 'avail', JSON.stringify(wide));
+    ok(`phones (390${sp === '0' ? '' : ', text ' + sp + ' wider a letter'}): all four views stay inside the screen (${JSON.stringify(wide)})`,
+      ready && Object.entries(wide).every(([k, x]) => x.hub <= 390 && x.frame.w <= x.frame.vw && x.frame.sub === k), JSON.stringify(wide));
   }
   ok('no page errors at 390', !errs.length, errs.join(' | '));
   await ctx.close();

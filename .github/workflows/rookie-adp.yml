@@ -1,0 +1,69 @@
+name: Rookie draft averages
+
+# Average picks in real rookie drafts of public Sleeper leagues -> data/rookie-adp.json (the Draft Board's order and odds,
+# scripts/drafts/rookie_adp.py). Every two hours from the last days of April through May 9, because the owner's leagues draft on the
+# Sunday after the NFL draft and the drafts still under way that day carry most of the news (scripts/backtests/draft_avail, test 5);
+# once a day after that through August. Before the NFL draft is over the script stops at once.
+# About 3,000 leagues at 5 calls a second: 10-12 minutes, inside the script's own 25.
+on:
+  schedule:
+    - cron: "5 */2 25-30 4 *"
+    - cron: "5 */2 1-9 5 *"
+    - cron: "5 10 10-31 5 *"
+    - cron: "5 10 * 6-8 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: rookie-adp
+  cancel-in-progress: false
+
+jobs:
+  read:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      # the league list is the trade log's (its cache, read only); the drafts already read are this job's own cache. Neither is published.
+      - name: Restore the league list
+        uses: actions/cache/restore@v4
+        with:
+          path: .trade-state
+          key: trade-state-none
+          restore-keys: trade-state-
+      - name: Restore the drafts already read
+        uses: actions/cache/restore@v4
+        with:
+          path: .adp-state
+          key: adp-state-${{ github.run_id }}
+          restore-keys: adp-state-
+      - name: Read the drafts
+        env:
+          TRADE_STATE: .trade-state/leagues.json
+          ADP_STATE: .adp-state/rookie-drafts.json
+        run: python scripts/drafts/rookie_adp.py . "$(date -u +%Y)"
+      - name: Save the drafts read
+        if: success()
+        uses: actions/cache/save@v4
+        with:
+          path: .adp-state
+          key: adp-state-${{ github.run_id }}
+      - name: Commit if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/rookie-adp.json
+          if git diff --cached --quiet; then echo "Nothing new."; else
+            git commit -m "Rookie draft averages ($(date -u +%FT%H:%MZ))"
+            for i in 1 2 3; do
+              if git pull --rebase origin main && git push origin HEAD:main; then break; fi
+              git rebase --abort 2>/dev/null || true
+              if [ "$i" = 3 ]; then echo "::error::push failed 3 times"; exit 1; fi
+              sleep $((i * 15))
+            done
+          fi
