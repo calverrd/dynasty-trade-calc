@@ -1078,4 +1078,6 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Kickoffs since 2020 (2026 as scheduled) with a run in the 48 hours before, old lines then new: Thursday 0 to 129 of 129, Friday 0 to 10 of 10, Saturday 39 to 51 of 51 (the 1pm games). Wednesday (5) and Tuesday (4) games still have none: the manual button.
 - Tests: 6 and the logger's own 22, all passing; 12 deliberate breaks of the schedule, all caught.
 - Found, not changed: a week's file also takes the next week's early games (the 7-day window, N121) and, after Week 18, playoff games; `load_week` in props_implied.py reads them all. Filter by kickoff before the January props lab.
-- Needs: Gemini's check, then the owner's `push`.
+- Gemini, Dec 24, on 90d99bc: no blockers; the wrong-week filter waits for January. Its one edge case, a 1pm Eastern Saturday game in January, would have no run in its last 48 hours: none since 2020, and the manual button covers it.
+- One correction to its reply: the five Wednesday games since 2020 are 2020 (1), Christmas 2024 (2) and 2026 (2: the opener and Thanksgiving Eve). None is left this season; look again when the 2027 schedule is out.
+- Needs: the owner's `push`.
