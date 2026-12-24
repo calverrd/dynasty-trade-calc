@@ -33,6 +33,7 @@ league(C, { n: 8, sf: true, tep: 0, order: p => p.superflexValues?.value || 0, u
 league(D, { n: 8, sf: true, tep: 0, order: p => p.superflexValues?.value || 0, users: i => `Fourth${i}`, name: 'Fourth' });
 league(E, { n: 12, sf: true, tep: 0, order: p => (p.superflexValues?.value || 0) * (p.position === 'WR' ? 1.2 : 1), users: i => `Fifth${i}`, name: 'Fifth' });
 const ra = body[`/league/${A}/rosters`], rb = body[`/league/${B}/rosters`], mineA = ra[0].players, co = rb[4];
+body[`/league/${B}`].settings.reserve_allow_out = 1;   // B lets an Out player sit in an IR slot; A doesn't say, so it doesn't
 co.co_owners = ['coo']; body[`/league/${B}/users`].push({ user_id: 'coo', display_name: 'CoBoss', metadata: {} });
 // three of A's best are free agents in B (their B team dropped them)
 const DROPPED = mineA.filter(s => rb.some(r => r !== co && r.players.includes(s))).slice(0, 3); rb.forEach(r => { r.players = r.players.filter(s => !DROPPED.includes(s)); });
@@ -131,8 +132,12 @@ const tot = [...own.values()].flat().reduce((a, x) => a + x[1], 0), v = s => own
   ok('hurt: reserve lists first, then out, then doubtful; Questionable stays off it', H.length === 4 && H.every((x, i) => x.includes(nm(want[i]))), H);
   ok('hurt: the share riding on each is the one it\'s sorted by', H.every((x, i) => x.endsWith(`${pct(v(want[i]))} of your value`)), H);
   const slotRow = H.find(x => x.includes(nm(STASH))), openRow = H.find(x => x.includes(nm(mineA[6]))); ok('the one in an IR slot says so; the one who isn\'t, with a slot open, says which league', slotRow.includes('IR slot') && !slotRow.includes('Open IR slot') && openRow.includes('Open IR slot in Test League'), H);
+  { const o = H.find(x => x.includes(nm(co.players[5]))), d = H.find(x => x.includes(nm(co.players[9]))); ok('Out with a slot open: offered it where the league allows that; Doubtful isn\'t', /Open IR slot in Ten <b>teams/.test(o) && !/Open IR slot/.test(d), [o, d]); }
+  { const r = await J(`[[[], 'IR'], [[], 'PUP'], [[], 'Out'], [['out'], 'Out'], [['out'], 'Doubtful'], [['doubtful'], 'Doubtful'], [['sus'], 'suspended'], [['out'], 'Sus'], [['out', 'doubtful', 'sus'], 'Questionable'], [['out'], '']].map(([a, i]) => (irTakes({ irAlso: a }, i) ? 1 : 0)).join('')`); ok('who may go in an IR slot: IR and PUP anywhere, the rest by the league\'s own setting', r === '1101011000', r); }
   ok('kickers and defenses count for nothing and are said to', (await txt('#mypRoot details summary')) === 'How this works' && (await page.locator('#mypRoot details p').textContent()).includes('2 of yours aren\'t on it'));
 
+  { await ev(`switchTab('scout')`); await sleep(900); const w = await ev(`document.getElementById('waiverDrop').textContent`), [a, b] = [await ev(`irWho({ irAlso: ['out', 'sus'] })`), await ev(`irWho({})`)]; await ev(`switchTab('mine')`); await sleep(400);
+    ok('Scout says who the open IR slot is for, by this league\'s setting', /open IR slot/.test(w) && w.includes('a player on IR or PUP, not one who\'s only Out: this league doesn\'t allow it') && !/if Sleeper allows/.test(w) && a === 'a player on IR or PUP, or Out or suspended: this league allows it' && b === 'a player on IR or PUP', [w, a, b]); }
   ok('one row a player, however many leagues he is free in, and everyone on it is free there', await page.locator('[data-mypsec="free"] li').count() === new Set(free.map(f => f[0])).size);
 
   // try again

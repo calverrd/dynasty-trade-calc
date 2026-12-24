@@ -3299,6 +3299,7 @@
         // leagues use the second, so reading only the first reported 0 everywhere, League A and League D
         // included, and the drop advice never offered an IR stash it had room for
         irSlots: (d.roster_positions || []).filter(s => s === 'IR').length || Number((d.settings || {}).reserve_slots) || 0,
+        irAlso: ['out', 'doubtful', 'sus'].filter(k => Number((d.settings || {})[`reserve_allow_${k}`]) === 1),   // who else than IR and PUP may go there (irTakes)
         taxiSlots: Number((d.settings || {}).taxi_slots) || 0, taxiYears: Number((d.settings || {}).taxi_years) || 0, taxiVets: Number((d.settings || {}).taxi_allow_vets) === 1,   // years: the most years of experience allowed on the taxi squad, 0 = any
         isSf,
         ppr: typeof sc.rec === 'number' ? sc.rec : 1,
@@ -8509,6 +8510,11 @@
       return ids.filter(id => P[id] && !P[id].pick && !lu.has(id) && !res.has(id) && !tx.has(id) && !keep.has(id))
         .sort((a, b) => keyFn(a) - keyFn(b) || (Number(P[b].age) || 0) - (Number(P[a].age) || 0));
     }
+    // (Dec 24) who may go in an IR slot: IR and PUP anywhere; Out, Doubtful and suspended players only where the league allows it. On 157 public leagues with IR slots (counts only), all 124 Out
+    // players sitting in one were in the 104 leagues that do. A league saved before this has no list yet: its next sync brings it
+    const IR_TAG = { out: [/^Out/i, 'Out'], doubtful: [/^Doubtful/i, 'Doubtful'], sus: [/^Sus/i, 'suspended'] };
+    const irTakes = (l, inj) => /^(IR|PUP|NFI)/i.test(inj || '') || ((l && l.irAlso) || []).some(k => IR_TAG[k] && IR_TAG[k][0].test(inj || ''));
+    const irWho = l => { const a = ((l && l.irAlso) || []).filter(k => IR_TAG[k]).map(k => IR_TAG[k][1]); return `a player on IR or PUP${a.length ? `, or ${a.join(' or ')}: this league allows it` : l && l.irAlso ? ', not one who\'s only Out: this league doesn\'t allow it' : ''}`; };
     function irOpenSlots(teamKey) { const n = Number(activeLeague.irSlots) || 0, t = T[teamKey] || {}; return n ? Math.max(0, n - (t.nRes != null ? t.nRes : (t.res || []).length)) : 0; }
     const archMode = a => a === 'contender' ? 'compete' : a === 'rebuild' ? 'rebuild' : 'balanced';
     // One line above the list: who you'd likely drop for an add, by mode (IR and taxi players never count)
@@ -8526,8 +8532,8 @@
       const nmMode = { compete: 'Contender', rebuild: 'Rebuild', balanced: 'Retool' }[mode];   // (Dec 11, Fable R29-01) the Glossary's stance words
       el.classList.remove('hidden');
       el.innerHTML = open != null && open > 0
-        ? `<strong>${open} open roster spot${open === 1 ? '' : 's'}</strong>: you can add without dropping anyone.${irOpen ? ` Plus <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong> for a player tagged as out (if Sleeper allows him there).` : ''}`
-        : low ? `${add ? `<strong>Top add that starts for you:</strong> ${esc(add.p.name)} (${esc(add.slot.replace(/^Starts for you \(|\)$/g, ''))}). ` : ''}<strong>Likely drop (${nmMode}):</strong> ${esc(P[low].name)} (${P[low].pos}${P[low].age ? `, ${Number(P[low].age).toFixed(0)}` : ''}), your ${lbl} on the bench. IR and taxi players aren't counted. The trade card uses the same rule for cuts.${irOpen ? ` You also have <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong>: a player tagged as out can go there with no drop (if Sleeper allows him).` : ''}`
+        ? `<strong>${open} open roster spot${open === 1 ? '' : 's'}</strong>: you can add without dropping anyone.${irOpen ? ` Plus <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong> (${irWho(activeLeague)}).` : ''}`
+        : low ? `${add ? `<strong>Top add that starts for you:</strong> ${esc(add.p.name)} (${esc(add.slot.replace(/^Starts for you \(|\)$/g, ''))}). ` : ''}<strong>Likely drop (${nmMode}):</strong> ${esc(P[low].name)} (${P[low].pos}${P[low].age ? `, ${Number(P[low].age).toFixed(0)}` : ''}), your ${lbl} on the bench. IR and taxi players aren't counted. The trade card uses the same rule for cuts.${irOpen ? ` You also have <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong>, no drop needed (${irWho(activeLeague)}).` : ''}`
         : 'No bench players to drop.';
     }
     function syncWaiverMode() {
@@ -9168,7 +9174,7 @@
       const frees = !many ? '' : box('free', `<div><h3 class="text-sm font-bold">Yours in one league, free in another (${free.length})</h3><p class="text-xs ${MUTED}">Nobody has him there, and KTC has him above the least valuable player on your active roster.</p></div>${free.length ? list('free', free, f => row(f.p, `${f.at.map(a => `<span class="w-full flex flex-wrap items-center gap-1"><span class="font-bold text-emerald-700 dark:text-emerald-300">Free in</span> ${chip(a.x.nm)} <span class="text-[11px] ${MUTED}">your lowest there: ${esc(a.x.low.name)}, ${fmt(a.x.low.val)}</span></span>`).join('')}<span class="text-[11px] ${MUTED}">Yours in</span> ${ons(f.p)}`, `<div class="font-bold">${fmt(f.v)}</div>`)) : '<p class="text-xs">None right now.</p>'}`);
       // hurt, everywhere: worst first
       const sev = i => (/^(IR|PUP|NFI|Sus)/i.test(i) ? 0 : /^Out/i.test(i) ? 1 : /^Doubtful/i.test(i) ? 2 : 3), hurt = D.P.filter(p => INJ_OUT_WK.test(p.inj)).sort((a, b) => sev(a.inj) - sev(b.inj) || b.v - a.v);
-      const stash = p => (/^(IR|PUP|NFI)/i.test(p.inj) ? p.on.filter(o => !o.slot && o.row.irOpen > 0) : []);
+      const stash = p => p.on.filter(o => !o.slot && o.row.irOpen > 0 && irTakes(o.row.l, p.inj));
       const hurts = box('hurt', `<div><h3 class="text-sm font-bold">Hurt (${hurt.length})</h3><p class="text-xs ${MUTED}">Out, doubtful or on a reserve list, by Sleeper's tags this morning.</p></div>${!DEPTH ? '<p class="text-xs">The injury report didn\'t load. Sync to try again.</p>' : hurt.length ? list('hurt', hurt, p => { const s = stash(p); return row(p, `${ons(p)}${s.length ? `<span class="text-[11px] font-semibold text-amber-800 dark:text-amber-300">${many ? `Open IR slot in ${s.map(o => esc(o.row.nm)).join(', ')}` : 'You have an open IR slot'}</span>` : ''}`, riding(p)); }) : '<p class="text-xs">Nobody. Every player of yours is healthy.</p>'}`);
       const other = D.ok.reduce((s, x) => s + x.other, 0), how = `<details class="text-[11px] ${MUTED}"><summary class="cursor-pointer select-none font-semibold">How this works</summary><p class="mt-1 leading-relaxed">A player costs something different in each league, so he's priced by that league's rules: superflex or one quarterback, and its tight end premium. Rank is your players' total against every other team's in the same league. KTC lists about ${LIVE_KTC_ARRAY.filter(p => ['QB', 'RB', 'WR', 'TE'].includes(String(p.position).toUpperCase())).length} players${other ? `; ${other} of yours aren't on it (kickers, defenses and deep stashes) and count for nothing here` : ''}. Leagues come from this browser's list: add or remove them with + League.</p></details>`;
       el.innerHTML = head + dup + sits + frees + hurts + how;
@@ -9477,7 +9483,7 @@
                 const tk = teamKey(p.team), mine = myStartRB.find(r => teamKey(r.team) === tk), bf = mine ? cuffs.get(tk) : null;
                 if (bf && bf.rb1.pid === mine.id && bf.rb2.sid === sidOf(p)) { sc *= 1.15; cuff = true; tg.push([`Handcuff to ${mine.name}`, 'sky']); }
               }
-              if (out) { sc *= 0.3; tg.push([`${out.replace(/^currently /, '')}: no help this season`, 'rose']); if (irOpen) tg.push(['Open IR slot: stash with no drop', 'sky']); }
+              if (out) { sc *= 0.3; tg.push([`${out.replace(/^currently /, '')}: no help this season`, 'rose']); if (irOpen && irTakes(activeLeague, out.replace(/^on /, ''))) tg.push(['Open IR slot: stash with no drop', 'sky']); }
               if (stale && !out) { sc *= 0.3; tg.push([unsigned ? 'No NFL team' : `Missed last ${missed} team games`, 'rose']); }
               if (live && !hasR && !(est > 0)) sc = (cuff ? -1e6 : -2e6) + sc;   // lower tier (no redraft value, no usage); your handcuffs lead it
             } else {
@@ -9485,7 +9491,7 @@
               two.set(p.id, sc);   // shown as "2-yr" (the aging-vet penalty below only moves him down the list)
               const old = age && age >= (TAKE_OLD_AGE[p.pos] || 99);
               if (old) { sc *= 0.4; tg.push(['Aging vet', 'rose']); }   // 0.4 and TAKE_OLD_AGE: NUMBERS.md N148 (no source, R61)
-              if (out && !old) tg.push([irOpen ? 'IR stash · open IR slot, no drop' : 'IR stash', 'sky']);
+              if (out && !old) tg.push([irOpen && irTakes(activeLeague, out.replace(/^on /, '')) ? 'IR stash · open IR slot, no drop' : 'IR stash', 'sky']);
               const y = cls.get(p.id);
               if (y && SIGNALS && y === SIGNALS.season) tg.push(['Rookie', 'emerald']);
               else if (y && SIGNALS && y === SIGNALS.season - 1) tg.push(['Yr 2', 'emerald']);
@@ -10521,9 +10527,12 @@
     const ptsOf = m => Number(m.custom_points != null ? m.custom_points : m.points) || 0;
     // asOf (week-by-week trend only): { G, w, pf, N } replays the season from the end of week G with records and points
     // rebuilt from the matchups and N runs; not cached, and today's rosters still set the Win Now term
+    // (Dec 24) a renewed league has no schedule on Sleeper before its rookie draft: every week comes back empty. With nobody to play, every simulated season was the same, so the first few teams on
+    // the list read 100% to make the playoffs and the rest 0%, and a trade's strip said the same of its two. No games, no odds
+    const poNoGames = d => !!d && !d.weeks.some(wk => (wk || []).some(m => m && (m.matchup_id || Number(m.points) > 0)));
     function playoffModel(asOf) {
       const d = playoffData();
-      if (!d) return null;
+      if (!d || poNoGames(d)) return null;
       const keys = owners.slice();
       const n = keys.length;
       const wn = {}; keys.forEach(k => { wn[k] = winNowOf(T[k].ids); });
@@ -11455,6 +11464,7 @@
         el.innerHTML = playoffFailed() ? cardHead('Playoff odds', 'No odds right now: Sleeper didn\'t send all of this season\'s matchups.') + PO_AGAIN : cardHead('Playoff odds', 'Loading this season\'s matchups from Sleeper…');
         return;
       }
+      if (poNoGames(playoffData())) { el.innerHTML = cardHead('Playoff odds', `Sleeper hasn't posted this league's ${activeLeague.season ? `${activeLeague.season} ` : ''}schedule yet. The odds start when it has.`); return; }
       const sim = simulatePlayoffs();
       if (!sim) return;
       if (sim.left === 0 && renderPlayoffNow(el)) return;
@@ -11943,6 +11953,7 @@
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
       ['Dec 24', 'League → Draft & Picks: Roster room. Each team\'s players plus the rookies its picks bring, against its roster spots: who has to cut or trade before next season, and which of the players they\'d let go are good enough for a spot in your league.'],
+      ['Dec 24', 'IR slots: Scout and My Players go by your league\'s own rule for who may sit in one. Out, Doubtful and suspended players count only where the league allows it (it used to say “if Sleeper allows him”).'],
       ['Dec 24', 'Leagues that renew for 2027 (most do around New Year\'s): the site finds the new league and offers to switch, and your settings come along. Until now it would have kept showing the old league\'s last rosters. And in the new league every 2027 rookie pick would have been missing until the draft; they stay now, in last season\'s order until your league sets its own on Sleeper.'],
       ['Dec 24', 'My Team: a My Players tab. Every league you\'ve saved, side by side: where you stand in player value, who\'s on more than one of your teams, how much of your value rides on one player or one NFL team, who\'s hurt, and players of yours that nobody has in another of your leagues.'],
       ['Dec 24', 'Weather: a game more than 36 hours away now says “Early look” beside its level, since a forecast that far out can change a lot.'],
