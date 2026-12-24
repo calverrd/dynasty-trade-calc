@@ -1236,5 +1236,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - Checks on the version pushed (main ce581e5, 6955966 and ba04b2f merged in): every page check; check_paths 413, check_sync 173, check_se_edge 56, check_mix 49, check_card 143, the season check 5,024. 44 planted faults since the morning's push, each caught. On the owner's four leagues, 34 places
     each, only the schedule ranks read differently (all four end in Week 17).
   - check_card's new resync check read a waiver row's "+2 more" as a place in the list; it goes by the player's Sleeper ID since this branch, so the check does too (1f6c611).
-  - Gemini: `after_audit_review.zip` and `after_audit_2.zip` read in full, confirmed but for the last find, fixed as 9103bab. **Waiting for its confirmation of that one** (`playoff_load_fix.zip`), and for its audit of the Cheat Sheet (`cheat_sheet_review.zip`).
+  - Gemini: `after_audit_review.zip` and `after_audit_2.zip` read in full, confirmed but for the last find, fixed as 9103bab; it confirmed that one the same evening (`playoff_load_fix.zip`), no blockers. It audited the Cheat Sheet that evening too (`cheat_sheet_review.zip`, the live version, c66686b), no blockers, so nothing live waits for it now. One label it noted is filed as J43.
   - January: J40 (the NA tag; J32 to J39 are other chats'), next free J41.
