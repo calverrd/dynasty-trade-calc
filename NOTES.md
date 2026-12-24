@@ -841,6 +841,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     Second round the same night (leads_lab README): an athletic composite like the public score (adds nothing to the
     pick at any position), a bias shift on Sleeper's feed (worse at every position). Weak lead only: WR shares with
     garbage time removed (−0.0035, 4 of 5, at the edge of the bar): one blend-centred check in January.
+    Third round, Dec 23 (leads_lab README; reported by another chat, not re-run here): receiver separation for next-season PPG adds nothing (WR +0.005, TE +0.011 average miss; adjusted for depth and cushion
+    the same). Weak lead only: TE yards after the catch over expected (−0.093 [−0.232, +0.048], 5 of 9 seasons). ESPN's Open Score is untested: it needs a hand copy.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

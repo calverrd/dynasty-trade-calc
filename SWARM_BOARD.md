@@ -1238,3 +1238,14 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   - check_card's new resync check read a waiver row's "+2 more" as a place in the list; it goes by the player's Sleeper ID since this branch, so the check does too (1f6c611).
   - Gemini: `after_audit_review.zip` and `after_audit_2.zip` read in full, confirmed but for the last find, fixed as 9103bab; it confirmed that one the same evening (`playoff_load_fix.zip`), no blockers. It audited the Cheat Sheet that evening too (`cheat_sheet_review.zip`, the live version, c66686b), no blockers, so nothing live waits for it now. One label it noted is filed as J43.
   - January: J40 (the NA tag; J32 to J39 are other chats'), next free J41.
+- Dec 23 (evening), branch `weather-report` (8514ab8, dd4b4c0, on main 6027213): **not pushed; with Gemini** (bundle `weather_review.zip`). Owner, 6:42: "I really like this weekly weather report. Can we add something like this under our weekly tab?"; 7:37, on
+  weather in Proj: "No. If it effects our projections, i want it implemented immediately. That would effect the decision i'm making this season", and "how does weather effect kickers and dst". So it's the one number change before Week 18 ends.
+  - **Weekly → Weather:** live forecast for every outdoor game, what that kind of weather has done to points at each position since 2000 (5,080 outdoor games), his players, and whether Proj has it yet.
+  - **Weather in Proj** (scripts/proj/wx.py; N203, N205, N206): QB, RB, WR, TE and K outdoors, from 36 hours before kickoff. Squared error a player-game, game-day forecasts 2022–2026, seasons not used in the fit: −0.062 [−0.119, −0.006], 5 of 5
+    seasons, on the simple blend (27,878 rows); −0.036 [−0.089, +0.022], 4 of 5, on the number the page shows (27,810); kickers −0.080 [−0.136, −0.024], 4 of 5 (2,280 team-games); D/ST +0.013 [−0.014, +0.041], 7 of 17, so none.
+  - **Weekly projections also run Monday and Friday** (14:23 UTC).
+  - Files: index.html, scripts/proj/{wx,build_venues,build_proj,scorecard,kdst_log,build_streamers}.py, data/{venues,weather-effect}.json, .github/workflows/{proj-refresh,stats-refresh,site-checks,proj-leakage}.yml, scripts/backtests/{weather_report,weather_proj}/,
+    tests/site/{check_weather.mjs,check_data.py,check_kdst.mjs,check_proj_ranges.mjs,moments.mjs,check_moments.mjs,check_site.mjs,check_paths.mjs}, tests/proj/{test_wx,test_venues,check_asof_leakage}.py, NOTES, NUMBERS (N202–N206), METHODS, READMEs.
+  - Checks: check_weather 204, test_wx 21, test_venues 19, 66 planted faults (35 page, 21 builder, 10 data file), the leakage audit, the real builder on Dec 24, on Monday Dec 21 and on Sunday Dec 20 at 2 p.m., every page check, also with weather in the live file.
+  - January: J45 (refit the shares, heat by itself, showers, the old rain logger). Next free J46.
+- Dec 23: the receiver-separation look from another chat is in leads_lab/README.md (third round) and NOTES: not pursued.

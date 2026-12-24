@@ -200,6 +200,8 @@ side checks are in prospects_v3/looks.
   - what falls, wind and temperature (1); what falls only (1).
   - Two ways to qualify are fixed in the plan: on the forecasts alone, or on the measured weather with the forecasts agreeing.
   - The weather count itself (scripts/backtests/weather_report, same branch) is a display count against players' own averages; no form of the projection was scored in it, so it isn't a look.
+  - **Result (Dec 23, first and only run):** all three families −0.062 [−0.119, −0.006], 5 of 5 seasons: qualifies on the forecasts alone, and ships. What falls only −0.039 [−0.085, +0.003]. On the number the page shows (with the
+    learned correction) −0.036 [−0.089, +0.022], 4 of 5. Looked at afterwards, not used: by kind of forecast; heat went the wrong way (January, J45).
 
 - **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
   new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
@@ -225,7 +227,7 @@ side checks are in prospects_v3/looks.
   - Dec 21's "last-season PPG at WR only" and "no draft capital" were on 2016–2025 with the old game counts; here the earlier seasons chose the form.
 
 ## K / D/ST (its own dataset; section started Dec 21 2026)
-- **Dec 23 (owner; weather_proj/PLAN.md, as under Weekly projections; k = 2):** the same form on K2 (1) and on the live D/ST formula (1), measured weather 2010–2026 and game-day forecasts 2022–2026.
+- **Dec 23 (owner; weather_proj/PLAN.md, as under Weekly projections; k = 2):** the same form on K2 (1) and on the live D/ST formula (1), measured weather 2010–2026 and game-day forecasts 2022–2026. **Result:** kickers −0.080 [−0.136, −0.024], 4 of 5: ships. D/ST +0.013 [−0.014, +0.041], 7 of 17: doesn't.
 - Earlier: the Dec 9-10 kicker refit check, k_dome_wind, dst_lab (QB, SOS, pace, weather). **Lab F was run Dec 18 and failed for both** (jan_prework/out/lab_f.txt); entries calling it "never run" are out of date.
 - **Dec 21, filed before scoring (scripts/backtests/kdst_new/PLAN.md; scored in 2026; k = 3):** kicker averaged with Sleeper (1); D/ST averaged with Sleeper (1); D/ST built from parts (1).
   **Not built (Fable review 13): too small to matter, and it also had the spread, which the comparison model didn't.** Scored Dec 21 (out/lab.txt): the parts model passes, small (pairs right 60.1% -> 60.4%, +0.27 [+0.04, +0.50], 18 of 24 seasons). Neither average passes.

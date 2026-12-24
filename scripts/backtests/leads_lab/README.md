@@ -34,3 +34,21 @@ simulation (QB–WR +0.33, QB vs the opposing D/ST −0.37) is for player-level 
 whose spread already includes teammates moving together. Its zero-clamped normals: our simulator doesn't clamp.
 The college QB metrics article (TANY/A, EPA, QBR, rushing share, pressure-to-sack) is graded on draft slot, not NFL
 results; QB lab (Dec 14) already tried rushing share, passing efficiency and sack rate, and none passed.
+
+## Third round (Dec 23): receiver separation. Reported by another chat; not re-run here and no code on file
+
+Tested Dec 23, not pursued: receiver separation (NFL Next Gen Stats, via nflverse) for next-season PPG. A quick look on a simple stand-in, not the live models.
+
+- **Setup:** 2016–2024 stats predicting 2017–2025 PPG, 6+ games both years, NGS-listed players only (729 WR and 250 TE player-seasons), each season held out. Base: PPG, targets a game, target share, age,
+  log pick. PPR, TE 1.5 a catch.
+- **Change in average miss when added** (minus = better; 97.5% range):
+
+| Input | WR | TE |
+|---|---|---|
+| Separation | +0.005 [−0.001, +0.010] | +0.011 [−0.013, +0.034] |
+| Separation adjusted for depth and cushion | +0.008 [−0.002, +0.019] | +0.003 [−0.006, +0.012] |
+| Yards after the catch over expected | +0.007 [−0.014, +0.028] | −0.093 [−0.232, +0.048], better in 5 of 9 seasons |
+
+- **Only weak lead:** TE yards after the catch over expected. A possible January retest, with its own plan first.
+- **Untested:** ESPN's Open Score. Its page blocks automated tools, so it needs a hand copy of 2017–2025.
+- **Checked, nothing to use:** nfl-tracks, espn-scores, espn_scraper, sportsdataverse-py.
