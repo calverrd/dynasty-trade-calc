@@ -882,6 +882,7 @@
       <!-- Team timeline, pick ownership -->
       <div id="timelineCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
       <div id="pickGridCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
+      <div id="roomCard" class="hidden bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-2.5"></div>
 
       <!-- League Trade History (graded at today's values) -->
       <div class="bg-white dark:bg-[#171b21] border border-[#e3e6eb] dark:border-[#2a3039] rounded-xl p-4 space-y-3">
@@ -3299,6 +3300,7 @@
         // leagues use the second, so reading only the first reported 0 everywhere, League A and League D
         // included, and the drop advice never offered an IR stash it had room for
         irSlots: (d.roster_positions || []).filter(s => s === 'IR').length || Number((d.settings || {}).reserve_slots) || 0,
+        taxiSlots: Number((d.settings || {}).taxi_slots) || 0, taxiYears: Number((d.settings || {}).taxi_years) || 0, taxiVets: Number((d.settings || {}).taxi_allow_vets) === 1,   // years: the most years of experience allowed on the taxi squad, 0 = any
         isSf,
         ppr: typeof sc.rec === 'number' ? sc.rec : 1,
         tep: typeof sc.bonus_rec_te === 'number' ? sc.bonus_rec_te : 0,
@@ -3783,6 +3785,7 @@
             // ids / res / tx keep only valued players, so kickers, defenses and unvalued players were missing from the count.
             nAct: (r.players || []).filter(sid => !(r.reserve || []).includes(sid) && !(r.taxi || []).includes(sid)).length,
             nRes: (r.reserve || []).length,   // (Dec 9 audit R10-01) IR slots used, from Sleeper's own list (K, DEF and unvalued players too)
+            sids: (r.players || []).map(String), taxi: new Set((r.taxi || []).map(String)), nextPicks: 0,   // (Dec 24) everyone by Sleeper id; how many picks it has in the next rookie draft, every round (Roster room)
             offSids: muOffOf(r),   // (Dec 22) everyone in an IR or taxi slot by Sleeper id, valued or not: the lineup check can't start them
             pk: []
           };
@@ -3794,6 +3797,7 @@
           tradedMap.set(`${tp.season}_${tp.round}_${tp.roster_id}`, tp.owner_id);
         });
 
+        for (let rd = 1; rd <= (activeLeague.rounds || 4); rd++) (rosters || []).forEach(r => { const to = tradedMap.get(`${y0}_${rd}_${r.roster_id}`), k = rosterIdToKey[to != null ? to : r.roster_id]; if (newT[k] && !gone.has(`${rd}_${slotByRosterId[r.roster_id]}`)) newT[k].nextPicks++; });
         DRAFT_YEARS.forEach(yr => {
           for (let rd = 1; rd <= maxRd; rd++) {
             (rosters || []).forEach(origR => {
@@ -8321,7 +8325,7 @@
     function lgSub() { let s = 'rankings'; try { s = localStorage.getItem('dtc_lgsub') || 'rankings'; } catch (e) { /* storage off */ } return LG_SUBS.some(x => x[0] === s) ? s : 'rankings'; }
     function lgSecs() {   // each card of the tab: [element, sub-tab, order inside it]
       const card = id => { const el = document.getElementById(id); return el ? el.closest('#view-league > *') : null; };
-      return [[card('draftOrderStrip'), 'draft', 1], [card('pickGridCard'), 'draft', 2], [card('timelineCard'), 'draft', 3],
+      return [[card('draftOrderStrip'), 'draft', 1], [card('pickGridCard'), 'draft', 2], [card('roomCard'), 'draft', 3], [card('timelineCard'), 'draft', 4],
         [card('matchupsCard'), 'season', 1], [card('sellCard'), 'season', 2], [card('playoffCard'), 'season', 3],
         [card('leagueBody'), 'rankings', 1], [card('tradeHistoryBox'), 'history', 1]].filter(x => x[0]);
     }
@@ -10077,6 +10081,45 @@
         </table></div>`;
     }
 
+    // ---- Roster room for the next rookie draft (Dec 24 2026) ----
+    // Each team's players plus the rookies its picks bring, against its roster spots. A team past the limit has to cut or trade someone before the season, the least valuable first, a late pick
+    // among them. What that costs is only what's above the last spot in the league: with 240 spots in all, the 240th best player or pick (free agents included). Below that, someone as good is
+    // free, and a plain sum of trade values (up to 17,000 a team in the owner's leagues) said "lost" about players nobody would pick up.
+    // IR players count (their spots are gone once they're healthy in spring). Kickers, defenses and the spots they start in don't. A taxi spot helps only if someone may sit there: a rookie, or a
+    // player with few enough years in the league (Sleeper's taxi_years: the most years of experience allowed, 0 = any; true in 151 of 153 public leagues), and he has to be on the taxi squad
+    // already unless the league lets veterans be put there.
+    let ROOM_YR = { k: '', y: 0 };
+    function rosterRoom() {
+      const lg = activeLeague, y = DRAFT_YEARS[0], N = MU.names && MU.names.p, slots = lg.startSlots || []; if (!N || !Object.keys(N).length || !Number(lg.rosterCap) || slots.some(s => /^(DL|DE|DT|LB|DB|CB|S|IDP_FLEX)$/.test(s))) return null;   // defensive players have no price here
+      // the season Sleeper's years of experience are about: most drafted players' draft year + their years
+      const k = `${Object.keys(MODEL_DY).length}|${MU.names.updatedAt}`; if (ROOM_YR.k !== k) { const by = {}; Object.values(N).forEach(x => { const dy = x[3] === '' || x[3] == null ? 0 : MODEL_DY[`${x[1]}|${normName(x[0])}`]; if (dy) by[dy + Number(x[3])] = (by[dy + Number(x[3])] || 0) + 1; });
+        ROOM_YR = { k, y: Number((Object.entries(by).sort((a, b) => b[1] - a[1])[0] || [])[0]) || 0 }; }
+      const cur = ROOM_YR.y || y - 1, stays = sid => { const e = N[sid] && N[sid][3]; return !lg.taxiYears || (e !== '' && e != null && Number(e) + y - cur <= lg.taxiYears); };
+      const spots = Number(lg.rosterCap) - slots.filter(s => /^(K|DEF)$/.test(s)).length, tx = Number(lg.taxiSlots) || 0, all = [];
+      P.forEach((p, id) => { if (!p.pick && !/^(K|DEF|DST)$/.test(p.pos)) all.push(V[id] || 0); });
+      const rows = owners.map(o => {
+        const t = T[o], ids = (t.sids || []).filter(sid => { const pid = SLEEPER_TO_PID.get(sid), pos = pid != null && P[pid] ? P[pid].pos : N[sid] ? N[sid][1] : /^[A-Z]{2,3}$/.test(sid) ? 'DEF' : ''; return !/^(K|DEF)$/.test(pos); });
+        const L = ids.map(sid => { const pid = SLEEPER_TO_PID.get(sid), p = pid != null ? P[pid] : null; return { n: p ? p.name : N[sid] ? N[sid][0] : `#${sid}`, pid: p ? pid : null, v: p ? V[pid] || 0 : 0 }; });
+        const pk = (t.pk || []).filter(([id]) => P[id] && P[id].year === y && P[id].rd <= (lg.rounds || 4)).map(([id]) => ({ n: P[id].name, v: V[id] || 0 })); while (pk.length < t.nextPicks) pk.push({ n: `${y} late pick`, v: 0 }); all.push(...pk.map(x => x.v));
+        const taxi = Math.min(tx, pk.length + ids.filter(sid => (lg.taxiVets || t.taxi.has(sid)) && stays(sid)).length), over = ids.length + pk.length - spots - taxi;
+        return { o, n: ids.length, pk: pk.length, taxi, over, go: [...L, ...pk].sort((a, b) => a.v - b.v || a.n.localeCompare(b.n)).slice(0, Math.max(0, over)).reverse() };
+      });
+      const cap = rows.reduce((s, r) => s + spots + r.taxi, 0), last = all.sort((a, b) => b - a)[cap - 1] || 0;
+      rows.forEach(r => { r.miss = r.go.filter(x => x.v > last); r.cost = r.miss.reduce((s, x) => s + x.v - last, 0); });
+      return { y, spots, tx, cap, last, rows: rows.sort((a, b) => b.cost - a.cost || b.over - a.over || T[a.o].n.localeCompare(T[b.o].n)) };
+    }
+    function renderRoom() {
+      const el = document.getElementById('roomCard'); if (!el) return; if (owners.length < 4) { el.classList.add('hidden'); return; } muEnsureNames();
+      const R = rosterRoom(); el.classList.toggle('hidden', !R); if (!R) { el.innerHTML = ''; return; }
+      const tag = r => (r.over > 0 ? `<span class="font-bold text-rose-700 dark:text-rose-300">${r.over} over</span>` : r.over < 0 ? `<span class="font-bold text-emerald-700 dark:text-emerald-300">${-r.over} open</span>` : '<span class="font-semibold">Full</span>');
+      const nm = x => `${x.pid != null ? `<button type="button" data-player="${x.pid}" class="font-semibold hover:underline cursor-pointer">${esc(x.n)}</button>` : `<span class="font-semibold">${esc(x.n)}</span>`} <span class="${MUTED}">${fmt(x.v)}</span>`;
+      const me = R.rows.find(r => r.o === ME), pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`, k = me ? me.miss.length : 0;
+      const mine = !me ? '' : `<p class="text-xs"><b>${me.over > 0 ? `You'd be ${me.over} over` : me.over < 0 ? `You'd have ${pl(-me.over, 'open spot')}` : 'You\'d be full'}</b>: ${pl(me.n, 'player')} and ${pl(me.pk, 'rookie')} for ${pl(R.spots, 'spot')}${me.taxi ? ` and ${me.taxi} on the taxi squad` : ''}. ${me.over <= 0 ? 'You can take the extra player from a team that has too many.' : k ? `${k === me.over ? (k === 1 ? 'The one who\'d go is' : 'All of them are') : `${k} of those who'd go ${k === 1 ? 'is' : 'are'}`} good enough for a spot in this league: ${me.miss.map(nm).join(', ')}. Trade ${k === 1 ? 'him' : 'them'} before the draft, two players for one if you can.` : 'Nobody you\'d let go is better than what\'s on the last spots in this league, so it costs you next to nothing.'}</p>`;
+      el.innerHTML = cardHead(`Roster room for the ${R.y} draft`, `Who has more players and rookies than spots, and who's good enough to be missed. Each team's players plus the rookies its ${R.y} picks bring, against its roster spots. A team past the limit has to cut or trade its least valuable pieces before the season; a late pick can be one of them. No room for him = worth more than the last spot in this league: ${R.cap} spots in all, and the ${R.cap}th best player or rookie, free agents included, is worth ${fmt(R.last)} by the values in the header. Anyone below that can be replaced for free. Those named are the ones to ask about: offer one better player for two. Players on IR count, since those spots are gone once they're healthy in spring. Kickers, defenses and the spots they start in don't.${R.tx ? ` Taxi spots count as far as a team has someone who may sit there: its rookies, and ${activeLeague.taxiYears ? `players with ${activeLeague.taxiYears} year${activeLeague.taxiYears === 1 ? '' : 's'} or less in the league` : 'anyone'}${activeLeague.taxiVets ? '' : ' who\'s on the squad already'}.` : ''} Picks are the ones each team owns today.`) + mine
+        + `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse"><thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th><th class="px-1.5 text-left">Room</th><th class="hidden sm:table-cell px-1.5 text-right">Players</th><th class="hidden sm:table-cell px-1.5 text-right">Rookies</th><th class="pl-2 sm:pl-4 text-left">Good enough, but no room for him</th></tr></thead>
+          <tbody>${R.rows.map(r => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1.5 pr-2 font-semibold whitespace-nowrap"><span class="inline-block align-bottom truncate max-w-[7.5rem] sm:max-w-none">${esc(T[r.o].n)}</span>${r.o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td><td class="px-1.5 whitespace-nowrap">${tag(r)}</td><td class="hidden sm:table-cell px-1.5 text-right tabular-nums">${r.n}</td><td class="hidden sm:table-cell px-1.5 text-right tabular-nums">${r.pk}</td><td class="pl-2 sm:pl-4 py-1.5">${r.miss.length ? r.miss.map(nm).join(', ') : `<span class="${MUTED}">${r.over > 0 ? 'Nobody' : '–'}</span>`}</td></tr>`).join('')}</tbody></table></div>`;
+    }
+
     // ---- Handcuffs + stash alerts: RB1 / RB2 on each NFL team ----
     // depth.json (daily, from Sleeper's players file): RBs in depth-chart order with injury status.
     // bf.json (weekly, from nflverse): each RB's share of his team's RB work over its last 4 games.
@@ -10727,7 +10770,7 @@
       if (MU.names || MU.namesLoading) return;
       MU.namesLoading = true;
       fetch('./data/sleeper-names.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); csRedraw(); wxRedraw(); if (st.tab === 'stats' && STV.sub === 'usage' && UV.rook) renderUsage(); if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); });
+        .then(j => { MU.names = j && j.p ? j : { p: {} }; MU.namesLoading = false; renderMatchups(); renderRoom(); csRedraw(); wxRedraw(); if (st.tab === 'stats' && STV.sub === 'usage' && UV.rook) renderUsage(); if (st.tab === 'stats' && STV.sub === 'proj') renderProj(); });
     }
     // (Dec 23) A bracket or a week Sleeper didn't send isn't one it hasn't posted: the cards said "hasn't posted this league's bracket yet" and "No game" for the whole visit.
     // They say it didn't come, and it's asked for again after a minute, or at once with Try again
@@ -11517,7 +11560,7 @@
       renderTradeIdeas();
       renderLeague();
       renderSellCard();
-      try { renderPlayoffCard(); renderMatchups(); renderTimeline(); renderPickGrid(); } catch (e) { console.error(e); }
+      try { renderPlayoffCard(); renderMatchups(); renderTimeline(); renderPickGrid(); renderRoom(); } catch (e) { console.error(e); }
       sendLeagueToFrames();
       if (st.tab === 'scout') renderScoutTab();   // on other tabs Scout renders when it's opened (switchTab)
       else if (!NLON()) scNlOff();
@@ -11900,6 +11943,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 24', 'League → Draft & Picks: Roster room. Each team\'s players plus the rookies its picks bring, against its roster spots: who has to cut or trade before next season, and which of the players they\'d let go are good enough for a spot in your league.'],
       ['Dec 24', 'Leagues that renew for 2027 (most do around New Year\'s): the site finds the new league and offers to switch, and your settings come along. Until now it would have kept showing the old league\'s last rosters. And in the new league every 2027 rookie pick would have been missing until the draft; they stay now, in last season\'s order until your league sets its own on Sleeper.'],
       ['Dec 24', 'My Team: a My Players tab. Every league you\'ve saved, side by side: where you stand in player value, who\'s on more than one of your teams, how much of your value rides on one player or one NFL team, who\'s hurt, and players of yours that nobody has in another of your leagues.'],
       ['Dec 24', 'Weather: a game more than 36 hours away now says “Early look” beside its level, since a forecast that far out can change a lot.'],
