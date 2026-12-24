@@ -1,0 +1,63 @@
+# Hold on KTC's own prices, and does a player forecast add to it? (filed Dec 23 2026 with ktc_check.py, before any run; shadow)
+
+**Why now.** The live Hold read (the trade card's 2-year edge, "Est. in 2 yrs", the Finder's rebuild sort) uses AGE_2Y, a curve
+of how much trade value a position keeps at each age. It was fit and tested on expert values (DynastyProcess, 2020–2024
+starts) put on KTC's scale by rank. The site shows KTC, which is crowd values. REGISTER.md lists "a replication on a second
+market's history" for 2027, because no such history was on hand. A public archive of KTC's preseason superflex values for
+2020–2026 now is (one value per player a year, marked "actual"; its 2014–2019 values are estimates and aren't used). This
+brings that look forward. The archive isn't committed: it shows no license.
+
+**Seen before this plan:** coverage only (315–536 players a year with a value; ids and ages nearly complete; 242–358 of a year's
+players still listed two years on). No change in value has been read. The scale drifts: the 200th player was worth 995 in 2020
+and 2,395 in 2026, so raw changes would mostly measure the drift.
+
+## Panel
+- **Start years 2020–2025** for one year on (6), **2020–2024** for two (5). One market, five or six overlapping starts: enough to
+  say no, not enough to say yes for good.
+- **Value = the 2026 list's value at the player's overall rank that year.** Every year is on one scale, as fit2b.py and dp_hist.py
+  do. A player no longer listed is worth the 400th player's value (fit2b.py's floor).
+- QB / RB / WR / TE in the top 200 at the start (what a 12-team league trades), age known.
+
+## Look H1: the live curve on KTC's prices
+bt3c.py's own trade simulation, run from its file: 3,000 random 1–3 for 1–3 trades per start year, sides within 15%. Statistic:
+in near-even trades (Market within 5 points) where Hold favors a side by more than 5, how often that side is ahead. The curve is
+read from index.html, unchanged.
+- **It holds if:** Hold's side is ahead in at least 55% of near-even trades after one year and after two, above 50% in at least 5 of 6 and
+  4 of 5 start years, and the Hold weight is above 0 in every start year. (The page says 58% and 61%.)
+- **If it doesn't,** the page's Hold record needs a line saying so, and the 2-year edge's place in the verdict goes to the
+  owner.
+- Printed beside it: the same with the ages shuffled (should be 50%); the top 139 (worth 3,000+ in 2026); the curve against
+  KTC's median kept share by position and age band.
+
+## Look H2: the forecast gap
+Does a player whose expected points are worth more than his price gain on players like him?
+- **Forecast:** outlook_lab's walk-forward PPG 1, 2 and 3 seasons out (its code, fits only on seasons finished before the start
+  year), added up. Players with 8+ games the season before.
+- **Gap `g`** = the price his forecast, position and age usually fetch that year (log price on the forecast sum and age, one line per
+  position with a level per start year) minus his price, in logs, clipped to ±1. Above 0 = cheap for what he's expected to do.
+- **Baseline:** log change in value on the curve (log), the price today (log) and position. The price has to be in it: a cheap
+  player tends to rise for no other reason than being cheap, and the gap is partly price.
+- **Test:** the baseline plus `γ × g` against the baseline, fit leaving one start year out, on changes measured from that year's
+  average. **Pass** = squared error lower at 24 months with the whole player-cluster range (3,000 draws, two-sided 90% / 2 looks) below
+  0; better in 5 of 5 start years at 24 months; better at 12; γ above 0 in every fit; and the same direction with half the floor
+  value and on absolute error.
+- **A pass is provisional** (REGISTER's rule for five start years). It would be a candidate for a "cheap / pricey for his forecast"
+  line, checked on the forward log of the card's own values before it could show.
+
+## Where I'd look hardest for my own error
+- **Overlap.** Two-year windows from five consecutive starts share seasons, so "5 of 5" is closer to two or three independent
+  tries.
+- **Ranks, not values.** Putting every year on the 2026 scale fixes the drift but assumes a rank is worth the same in every year.
+- **The archive.** Someone else collected it. Checked against what's public: the top six each year are the names you'd expect, and
+  the 2026 list matches this site's own KTC file in order (printed as step 0).
+- **What the forecast can't see.** By September the market knows the trades, injuries and depth charts of the summer. The forecast
+  only knows last season. That works against H2, not for it.
+
+## Hand-set numbers
+| Number | Value | Source on record |
+|---|---|---|
+| Pool | top 200 | no source: about what a 12-team league trades |
+| Floor | the 400th player's value | fit2b.py |
+| H1's bar | 55%, 5 of 6 and 4 of 5 | no source: halfway from a coin flip to the page's 61% |
+| Forecast sum | years 1 + 2 + 3, no discount | no source; the plainest version |
+| Clip | ±1 (log) | no source |

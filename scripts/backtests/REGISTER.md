@@ -326,6 +326,8 @@ those looks are counted there.
   on the 2-year value change, leaving one season out, against the age curve alone (1).
 - Hold: value level added to the 2-year curve (1); a pieces term, 2-for-1 and up (1); league fit vs the default
   curve (1); a replication on a second market's history (1).
+  - **Brought forward to 2026 (filed Dec 23, scripts/backtests/hold_read/KTC_PLAN.md, before any run): 2 looks.** H1: the replication, the live curve on KTC's own
+    preseason prices 2020-2026. H2: a new one, whether a player whose forecast points are worth more than his price gains on players like him.
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 
