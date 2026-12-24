@@ -230,6 +230,8 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
 - **Revision 1 (filed Dec 24 before its run): 1 look,** 2 of 8 for 2026: the plain curve itself, its form picked on 2025, its bands on 2026 never seen.
   - **Result (Dec 24): pass.** Squared error 0.0677 against 0.0903 (−0.0226 [−0.0240, −0.0214]), every band within 4 points, better than strict order in picks 1 to 12 as well.
 - **Revision 2 (filed Dec 24 before its run): 1 look,** 3 of 8 for 2026: the same chance once a draft is under way, counted from who's left.
+  - **Result (Dec 24): no.** Squared error 0.0801 against 0.1140 for strict order (−0.0339 [−0.0354, −0.0326]), but the 20-40% band said 30% and 37% were there. Before a draft starts only (January, NOTES J55).
+- **For 2027 (filed Dec 24 2026): 3 looks** on the 2027 class, the same three forms learned on 2025 and 2026 together.
 
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
