@@ -3264,8 +3264,12 @@
       rush_att: 'car', rush_yd: 'ry', rush_td: 'rtd', rush_2pt: 'r2', rush_fd: 'rfd',
       rec: 'rec', rec_yd: 'cy', rec_td: 'ctd', rec_2pt: 'c2', rec_fd: 'cfd', fum: 'fum', fum_lost: 'fl', st_td: 'sttd',
       pass_td_40p: 'ptd40', pass_td_50p: 'ptd50', rush_td_40p: 'rtd40', rush_td_50p: 'rtd50', rec_td_40p: 'ctd40', rec_td_50p: 'ctd50' };
-    // Per-game yardage bonuses. Sleeper lists them as ranges (100–199, 200+), so by default a 200-yard game earns only the
-    // 200+ bonus; STATS_BONUS_STACK = true pays both. To be confirmed against Sleeper's own weekly points.
+    // (Dec 24) nflverse counts a touchdown as a first down and Sleeper doesn't: first downs minus touchdowns = Sleeper's count in all but 7 of 10,800 player-games, 2025 and 2026 Weeks 1-15 (before: 2,624 off).
+    const STATS_FD_TD = { pass_fd: 'ptd', rush_fd: 'rtd', rec_fd: 'ctd' };
+    // Sleeper's extra points for a first down by position (a quarterback's count his passing ones), a 20-carry game and a 25-completion game
+    const STATS_POS_FD = { bonus_fd_qb: 'QB', bonus_fd_rb: 'RB', bonus_fd_wr: 'WR', bonus_fd_te: 'TE' }, STATS_COUNT = { bonus_rush_att_20: ['car', 20], bonus_pass_cmp_25: ['cmp', 25] };
+    // Per-game yardage bonuses. Sleeper lists them as ranges (100–199, 200+), so a 200-yard game earns only the 200+ bonus, and nothing in a league that has only the
+    // 100-199 one (Dec 24: checked against Sleeper's own weekly points in 1,003 leagues, redraft-trade-calc scripts/backtests/scoring_extras); STATS_BONUS_STACK = true pays both.
     let STATS_BONUS_STACK = false;
     const STATS_BONUS = [['bonus_pass_yd_300', 'py', 300, 'bonus_pass_yd_400'], ['bonus_pass_yd_400', 'py', 400, null],
       ['bonus_rush_yd_100', 'ry', 100, 'bonus_rush_yd_200'], ['bonus_rush_yd_200', 'ry', 200, null],
@@ -3281,7 +3285,7 @@
     }
     // Offensive keys a league scores that the stats rows can't count (shown on the tab so a total is never silently off)
     function statsScoringGaps(sc) {
-      const known = new Set([...Object.keys(STATS_LINEAR), 'pass_inc', ...STATS_BONUS.map(b => b[0]), ...Object.keys(STATS_POS_REC)]);
+      const known = new Set([...Object.keys(STATS_LINEAR), 'pass_inc', ...STATS_BONUS.map(b => b[0]), ...Object.keys(STATS_POS_REC), ...Object.keys(STATS_POS_FD), ...Object.keys(STATS_COUNT), 'bonus_rush_td_qb']);
       return Object.keys(sc || {}).filter(k => !known.has(k));
     }
     function statsRowObj(cols, row) { const o = {}; cols.forEach((c, i) => { o[c] = row[i]; }); return o; }
@@ -3289,6 +3293,11 @@
       sc = sc && Object.keys(sc).length ? sc : STATS_STD_SC;
       let pts = 0;
       for (const k in STATS_LINEAR) if (sc[k]) pts += sc[k] * (Number(r[STATS_LINEAR[k]]) || 0);
+      const n = c => Number(r[c]) || 0;
+      for (const k in STATS_FD_TD) if (sc[k]) pts -= sc[k] * n(STATS_FD_TD[k]);
+      for (const k in STATS_POS_FD) if (sc[k] && pos === STATS_POS_FD[k]) pts += sc[k] * (n('pfd') - n('ptd') + n('rfd') - n('rtd') + n('cfd') - n('ctd'));
+      for (const k in STATS_COUNT) if (sc[k] && n(STATS_COUNT[k][0]) >= STATS_COUNT[k][1]) pts += sc[k];
+      if (sc.bonus_rush_td_qb && pos === 'QB') pts += sc.bonus_rush_td_qb * n('rtd');
       if (sc.pass_inc) pts += sc.pass_inc * Math.max(0, (Number(r.att) || 0) - (Number(r.cmp) || 0));
       for (const k in STATS_POS_REC) if (sc[k] && pos === STATS_POS_REC[k]) pts += sc[k] * (Number(r.rec) || 0);
       const rry = (Number(r.ry) || 0) + (Number(r.cy) || 0);
@@ -3296,7 +3305,7 @@
         if (!sc[k]) return;
         const v = stat === 'rry' ? rry : (Number(r[stat]) || 0);
         if (v < cut) return;
-        if (!STATS_BONUS_STACK && next && sc[next] && v >= STATS_NEXT_CUT[next]) return;   // the higher range pays instead
+        if (!STATS_BONUS_STACK && next && v >= STATS_NEXT_CUT[next]) return;   // the higher range pays instead, if the league has it
         pts += sc[k];
       });
       return Math.round(pts * 100) / 100;
@@ -9283,7 +9292,7 @@
     function csRate(p, stats, sc) {
       const o = {}; stats.forEach((k, i) => { o[k] = Number(p.pg[i]) || 0; });
       o.rush_att = o.carries; o[`bonus_rec_${String(p.pos).toLowerCase()}`] = o.rec; o[{ QB: 'pass_2pt', RB: 'rush_2pt' }[p.pos] || 'rec_2pt'] = o.two_pt;
-      return Math.max(0, projPts(o, sc));
+      return Math.max(0, projOff(o, sc, p.pos, true));
     }
     // every player's points by week: { weeks (left to play), w0 (the week it opens on), w1 (Proj's week), ros (is there a rest-of-season file), rows by position }
     function csData() {
@@ -11987,6 +11996,7 @@
     const ABOUT_CHANGES = [
       ['Dec 24', 'Ready for winter. Once the season is over, a player on an injury list counts in Win Now again: those values are about next season by then, and his injury is already in the price. And next year\'s rookies, who join the price lists in mid-February, don\'t count as free agents until your league holds its own rookie draft.'],
       ['Dec 24', 'League → Draft & Picks: Roster room. Each team\'s players plus the rookies its picks bring, against its roster spots: who has to cut or trade before next season, and which of the players they\'d let go are good enough for a spot in your league.'],
+      ['Dec 24', 'Leagues that score first downs, yardage bonuses or long touchdowns: Proj and the Cheat Sheet now work these out from a player\'s yards, catches, carries and touchdowns. Sleeper projects about 2.5 times as many first downs as players get, and no yardage bonuses or long touchdowns at all. In finished games on Stats, a touchdown no longer counts as a first down as well, which is how Sleeper scores it. Leagues that score none of these see no change.'],
       ['Dec 24', 'Role Forecast: the ≈ PPG now leans toward Sleeper\'s projection for his next game, so it moves when a starter ahead of him goes down or comes back. On 2022–2025, seasons it had never seen, its average miss over the next four games fell from 3.12 to 3.05 for RBs, 2.87 to 2.80 for WRs and 1.96 to 1.92 for TEs. The 0–100 score is still only his role.'],
       ['Dec 24', 'Projections: Proj now checks his whole team too. Sleeper projects players one at a time; the model now looks at whether those numbers add up for the team against the betting line, which teammates are out or coming back, who his QB is, and the rest days. On 2022–2025, seasons it had never seen, that lowered its error in all 4, by about as much as the Dec 22 change did. Most numbers move by a few tenths; it settles about 3 more close start / sit calls right in 1,000.'],
       ['Dec 24', 'IR slots: Scout and My Players go by your league\'s own rule for who may sit in one. Out, Doubtful and suspended players count only where the league allows it (it used to say “if Sleeper allows him”).'],
@@ -14150,6 +14160,64 @@
       if (typeof sc.fgmiss === 'number' && stats.fgmiss == null) t += sc.fgmiss * Object.keys(stats).filter(k => /^fgmiss_/.test(k)).reduce((a, k) => a + (Number(stats[k]) || 0), 0);
       return t;
     }
+    // (Dec 24) Scoring extras: first downs, 40-yard plays, long touchdowns, catches by length and yardage bonuses, worked out from a projected line's yards, catches, carries and touchdowns. Sleeper
+    // projects some of these far too high, the same way every season (first downs about 2.5 times what players get, catches of 40+ yards 4 times), and has no yardage bonuses; the rest-of-season line has
+    // none of them. The redraft site's code and numbers (engines/extras.js; its scripts/backtests/scoring_extras): 2021-2025, each season by a fit on earlier ones, in the scoring of the 106 public leagues of
+    // 1,003 that count first downs, squared error 145.6 -> 137.2, 5 of 5 seasons; 2026 once, 138.8 -> 132.9. It mends how many points, not who scores more. NUMBERS N226.
+    // stat -> [the projected stats it comes from, {position: a rate for each}]
+    const XT_RATES = {
+      pass_fd: [['pass_yd'], { QB: [0.04] }],
+      rush_fd: [['rush_att', 'rush_yd'], { QB: [0.2672, 0.0089], RB: [0.082, 0.0251], WR: [0.0, 0.0401], TE: [0.0, 0.0921] }],
+      rec_fd: [['rec_yd', 'rec'], { RB: [0.0119, 0.1974], WR: [0.0236, 0.2079], TE: [0.0382, 0.046] }],
+      pass_cmp_40p: [['pass_yd'], { QB: [0.0019] }],
+      rush_40p: [['rush_yd'], { QB: [0.0005], RB: [0.0011], WR: [0.0012], TE: [0.0027] }],
+      rec_40p: [['rec_yd'], { RB: [0.0012], WR: [0.0024], TE: [0.0008] }],
+      pass_td_40p: [['pass_td'], { QB: [0.106] }],
+      pass_td_50p: [['pass_td'], { QB: [0.0639] }],
+      rush_td_40p: [['rush_td'], { QB: [0.0239], RB: [0.0713], WR: [0.1192] }],
+      rush_td_50p: [['rush_td'], { QB: [0.013], RB: [0.0469], WR: [0.0477] }],
+      rec_td_40p: [['rec_td'], { RB: [0.0742], WR: [0.1411], TE: [0.0347] }],
+      rec_td_50p: [['rec_td'], { RB: [0.0494], WR: [0.0851], TE: [0.0187] }],
+      pass_int_td: [['pass_int'], { QB: [0.0813] }],
+      rec_0_4: [['rec'], { RB: [0.3069], WR: [0.1382], TE: [0.1735] }],
+      rec_5_9: [['rec'], { RB: [0.3495], WR: [0.3176], TE: [0.3812] }],
+      rec_10_19: [['rec'], { RB: [0.2077], WR: [0.3177], TE: [0.3102] }],
+      rec_20_29: [['rec'], { RB: [0.0407], WR: [0.1023], TE: [0.0888] }],
+      rec_30_39: [['rec'], { RB: [0.0109], WR: [0.0369], TE: [0.0235] }]
+    };
+    // bonus -> [the projected number it hangs on, the least of it worth looking at, {position: [a, b]}]: chance = 1 / (1 + e^-(a + b ln x)), of landing in the bonus's own range
+    const XT_ODDS = {
+      bonus_pass_yd_300: ['pass_yd', 100, { QB: [-23.778, 4.031] }],
+      bonus_pass_yd_400: ['pass_yd', 100, { QB: [-33.099, 5.265] }],
+      bonus_rush_yd_100: ['rush_yd', 15, { QB: [-18.882, 4.036], RB: [-12.912, 2.701] }],
+      bonus_rush_yd_200: ['rush_yd', 15, { RB: [-31.772, 6.149] }],
+      bonus_rec_yd_100: ['rec_yd', 15, { RB: [-11.477, 1.995], WR: [-13.521, 2.842], TE: [-16.1, 3.417] }],
+      bonus_rec_yd_200: ['rec_yd', 15, { WR: [-27.889, 5.223] }],
+      bonus_rush_rec_yd_100: ['rush_rec_yd', 20, { QB: [-18.005, 3.815], RB: [-13.862, 2.95], WR: [-13.422, 2.818], TE: [-15.998, 3.396] }],
+      bonus_rush_rec_yd_200: ['rush_rec_yd', 20, { RB: [-31.108, 5.883], WR: [-30.268, 5.752] }],
+      bonus_pass_cmp_25: ['pass_cmp', 10, { QB: [-13.806, 4.184] }],
+      bonus_rush_att_20: ['rush_att', 5, { RB: [-12.472, 4.1] }]
+    };
+    // what the rest-of-season line leaves out: passing numbers from attempts, fumbles from fumbles lost. Sleeper's weekly numbers for these are about right, so this week keeps them
+    const XT_ATT = { pass_cmp: 0.648, pass_inc: 0.352, pass_sack: 0.072 }, XT_FUM = { QB: 2.46, RB: 1.76, WR: 1.92, TE: 2.11 };
+    const XT_FD = { QB: 'bonus_fd_qb', RB: 'bonus_fd_rb', WR: 'bonus_fd_wr', TE: 'bonus_fd_te' };
+    const XT_KEYS = new Set([...Object.keys(XT_RATES), ...Object.keys(XT_ODDS), ...Object.values(XT_FD)]);
+    function xtLine(line, pos) {
+      const x = k => (k === 'rush_rec_yd' ? (Number(line.rush_yd) || 0) + (Number(line.rec_yd) || 0) : Number(line[k]) || 0), out = {};
+      for (const [k, [from, by]] of Object.entries(XT_RATES)) out[k] = by[pos] ? Math.max(0, from.reduce((a, f, i) => a + by[pos][i] * x(f), 0)) : 0;
+      for (const [k, [from, least, by]] of Object.entries(XT_ODDS)) { const v = x(from); out[k] = by[pos] && v >= least ? 1 / (1 + Math.exp(-(by[pos][0] + by[pos][1] * Math.log(v)))) : 0; }
+      out[XT_FD[pos]] = out.rush_fd + out.rec_fd + out.pass_fd;
+      return out;
+    }
+    // a QB / RB / WR / TE line in a scoring map: Sleeper's numbers, but the extras from xtLine. rosLine: a rest-of-season line (csRate)
+    function projOff(stats, sc, pos, rosLine) {
+      if (!XT_FD[pos]) return projPts(stats, sc);
+      let line = stats;
+      if (rosLine) { const add = { fum: XT_FUM[pos] * (Number(stats.fum_lost) || 0) }; for (const k in XT_ATT) add[k] = XT_ATT[k] * (Number(stats.pass_att) || 0); line = { ...stats, ...add }; }
+      if (!Object.keys(sc).some(k => sc[k] && XT_KEYS.has(k))) return projPts(line, sc);
+      const plain = {}; for (const k in sc) if (!XT_KEYS.has(k)) plain[k] = sc[k];
+      return projPts(line, plain) + projPts(xtLine(line, pos), sc);
+    }
     const PROJ_QB6 = { pass_yd: 0.04, pass_td: 6, pass_int: -4, rush_yd: 0.1, rush_td: 6, fum_lost: -2 };
     // (Dec 22) A tag left over from last week. On a Tuesday Sleeper still lists last week's inactives as Out, and each of them projected 0 (Dec 22: 27 players, 18.2 points for
     // Amon-Ra St. Brown), in the lineup check, win chances and title odds too. The tag is set aside when Sleeper itself expects him back: its return date is on or before
@@ -14200,9 +14268,9 @@
       const six = pos === 'QB' && (Number(sc.pass_td) || 0) >= 5 && o && o[1] != null;
       let v, slv = null, oSc = null;
       if (s && s.stats) {
-        slv = projPts(s.stats, sc);
+        slv = projOff(s.stats, sc, pos);
         // (Dec 8) ours in this league's scoring: our PPR number plus the same scoring adjustment Sleeper's own line gets
-        // (TE premium, 4-pt TDs, bonuses come from Sleeper's stat projection), so Proj sits between Sleeper and Ours.
+        // (TE premium, 4-pt TDs from Sleeper's stat projection; first downs, long plays and yardage bonuses from projOff), so Proj sits between Sleeper and Ours.
         // (Dec 11, Fable R30-02) Our PPR number counts an interception -2 (nflverse); Sleeper's stored pts_ppr counts it
         // -1, so for QBs its side of the gap is pts_ppr - pass_int: same rule both sides (the 6-point branch already is).
         const slPpr = (Number(s.stats.pts_ppr) || 0) - (pos === 'QB' ? (Number(s.stats.pass_int) || 0) : 0);

@@ -13,6 +13,8 @@
 //      the final injury report isn't due (every kickoff day of the week, minute by minute around midnight, and across the clock change); then Proj, the kicker number, the range, the table
 //      and the comparison treat him as playing and say "was Out"; without a return date, with a later one or unprojected he stays at 0.
 //   9. (Dec 23, Gemini) every tag that rules a player out does so for a receiver and a kicker alike: 0, no range, a dash under Ours, and the comparison says why.
+//  10. (Dec 24) first downs, long plays and yardage bonuses: a projected line's come from his yards, catches, carries and touchdowns, the same numbers as the redraft site's
+//      (fixtures/extras.json), this week and the rest of the season; in a finished game a touchdown isn't a first down as well, as Sleeper counts it; standard scoring doesn't move.
 // Failure injection: the old formula on the same players must fail 1 and 3.
 // Usage: node tests/site/check_mix.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8793).
 import http from 'http'; import fs from 'fs'; import path from 'path';
@@ -200,6 +202,26 @@ const proj = (page, sid, sc = 'STATS_STD_SC') => ev(page, `(r => r && { v: r.v, 
   ok('the Ours column has a dash beside a 0, our number beside the others', OUT.every(t => rows[t] === undefined || rows[t].trim() === '—') && Object.keys(rows).filter(t => OUT.includes(t)).length > 0 && ['Questionable', 'None'].every(t => /12\.0/.test(rows[t] || '')), JSON.stringify(rows));
   const cmp = async t => { await ev(page, `(() => { PROJ.cmp = ['${9301 + ALL.indexOf(t)}', '${9301 + ALL.indexOf('')}']; return 1; })()`); return (await ev(page, 'projCmpHtml()')).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' '); }, said = []; for (const t of ALL) said.push([t, /listed Out or Doubtful, on IR, PUP or suspended projects 0/.test(await cmp(t))]);
   ok('the comparison says why he projects 0', said.every(([t, x]) => x === OUT.includes(t)), JSON.stringify(said)); ok('tags: no page error', !errs.length, errs.join(' | ')); await page.close();
+}
+{
+  const { page, errs } = await open(1280), FX = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/site/fixtures/extras.json'), 'utf8')).rows;
+  const got = JSON.parse(await ev(page, `JSON.stringify(${JSON.stringify(FX)}.map(x => [projOff(x.line, x.sc, x.pos), projOff(x.line, x.sc, x.pos, true), projPts(x.line, x.sc)]))`));
+  const gap = i => Math.max(...FX.map((x, k) => Math.abs(got[k][i] - x[i ? 'ros' : 'week'])));
+  ok(`extras: ${FX.length} lines score as on the redraft site, this week and rest of season`, gap(0) < 1e-4 && gap(1) < 1e-4, `${gap(0)} ${gap(1)}`);
+  ok('failure injection: Sleeper\'s own first downs give other numbers', FX.filter((x, k) => Math.abs(got[k][2] - x.week) > 0.5).length >= 6);
+  // through the page: a receiver Sleeper gives 10 first downs, in a league that pays a point for each (0.0236 a yard + 0.2079 a catch = 3.14), and one that pays 3 for 100 yards
+  const sl = { ...SLP, 9002: P('WR', { ...WR, pts_ppr: 17, rec_fd: 10 }) }; await set(page, doc(), sl);
+  const FD = '{ ...STATS_STD_SC, rec_fd: 1 }', a = await proj(page, 9002), b = await proj(page, 9002, FD), c = await proj(page, 9002, '{ ...STATS_STD_SC, bonus_rec_yd_100: 3 }');
+  ok('extras: standard scoring is as it was', near(a.sl, 17) && near(a.v, 15.8), JSON.stringify(a));
+  ok('extras: a point a first down adds 3.1, not Sleeper\'s 10', near(b.sl, 17 + 80 * 0.0236 + 6 * 0.2079) && near(b.v, b.sl - 1.2), JSON.stringify(b));
+  ok('extras: 3 points for 100 yards count by his chance of getting there', near(c.sl, 17 + 3 / (1 + Math.exp(13.521 - 2.842 * Math.log(80)))), JSON.stringify(c));
+  const ros = await ev(page, `[csRate({ pos: 'WR', pg: [6, 80, 0.5] }, ['rec', 'rec_yd', 'rec_td'], STATS_STD_SC), csRate({ pos: 'WR', pg: [6, 80, 0.5] }, ['rec', 'rec_yd', 'rec_td'], ${FD})]`);
+  ok('extras: the Cheat Sheet\'s later weeks count first downs too', near(ros[0], 17) && near(ros[1], 20.14), JSON.stringify(ros));
+  const g = await ev(page, `[statsPoints({ rec: 7, cy: 90, ctd: 2, cfd: 6 }, 'WR', { rec_fd: 1 }), statsPoints({ car: 18, ry: 70, rtd: 1, rfd: 5, rec: 2, cy: 12, cfd: 1 }, 'RB', { rush_fd: 0.5, rec_fd: 1 }), statsPoints({ py: 250, ptd: 3, pfd: 14 }, 'QB', { pass_fd: 0.5 }),
+    statsPoints({ pfd: 14, ptd: 3, rfd: 2, rtd: 1 }, 'QB', { bonus_fd_qb: 1 }), statsPoints({ cfd: 6, ctd: 2, rfd: 1 }, 'WR', { bonus_fd_wr: 1, bonus_fd_te: 5 }), statsPoints({ cy: 205 }, 'WR', { bonus_rec_yd_100: 3 }), statsPoints({ cy: 205 }, 'WR', { bonus_rec_yd_100: 3, bonus_rec_yd_200: 5 }),
+    statsPoints({ car: 20 }, 'RB', { bonus_rush_att_20: 2 }), statsPoints({ car: 19 }, 'RB', { bonus_rush_att_20: 2 }), statsPoints({ cmp: 25 }, 'QB', { bonus_pass_cmp_25: 1 }), statsPoints({ rtd: 2 }, 'QB', { bonus_rush_td_qb: 1 }), statsPoints({ rtd: 2 }, 'RB', { bonus_rush_td_qb: 1 })]`);
+  ok('finished games: first downs, position and count bonuses as Sleeper scores them', JSON.stringify(g) === JSON.stringify([4, 3, 5.5, 12, 5, 0, 5, 2, 0, 1, 2, 0]), JSON.stringify(g));
+  ok('extras: no page error', !errs.length, errs[0]); await page.close();
 }
 await browser.close(); srv.close();
 console.log(`## Projections: the learned mix\n\n${passes.map(p => `- ${p}`).join('\n')}\n${fails.length ? `\n**${fails.length} failed**\n\n${fails.map(f => `- ${f}`).join('\n')}` : `\nAll ${passes.length} checks passed.`}`);
