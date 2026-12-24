@@ -200,6 +200,8 @@ Base 2025 (the 2026 season) is left out until January. scripts/backtests/winter_
 - **Filed before its run (Dec 24):** 1 look. In January, does the lineup order next season better than last season's record does (`teamArchetype` between seasons)?
   - **Result (Dec 24, winter_types/README.md): pass.** Rank correlation with next season's share of wins 0.416 against 0.368 (+0.048 [+0.033, +0.063]), with its Max PF 0.431 against 0.376 (+0.055 [+0.040, +0.070]); 5 of 5 base seasons. Reported
     beside it: the best lineup by dynasty value, 0.485 and 0.503.
+- **Whose future first (scripts/backtests/future_firsts/PLAN.md, filed Dec 24 before its run): 3 looks,** so 4 of 8 for 2026: (1) the page's thin-lineup flag and (2) its aging-roster flag, each against where the pick landed next season; (3) a
+  future first priced by the lineup third of the team it comes from, against Mid for everyone.
 - **For 2027, filed Dec 24 2026 (winter_types/PLAN.md revision 1, `--jan`): 1 look,** base 2025 against the 2026 season with the page's own Win Now values (J50). Pass = above 0 with the whole 90% range for both outcomes.
 
 ## Weekly projections 2013–2026
