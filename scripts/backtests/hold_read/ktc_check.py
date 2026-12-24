@@ -119,7 +119,7 @@ def dp_file(clone, day):
 
 
 def expert_values(rows, C):
-    """{FantasyPros id: value on the 2026 KTC scale} from the superflex consensus rank among QB / RB / WR / TE."""
+    """{the id file's "fantasypros_id": value on the 2026 KTC scale} from the superflex consensus rank among QB / RB / WR / TE."""
     L = []
     for r in rows:
         try: e = float(r["ecr_2qb"])

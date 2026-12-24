@@ -20,7 +20,7 @@ def scale():
 
 
 def people():
-    """{FantasyPros id: (draft year, birth date)} and the same by Sleeper id."""
+    """{the id file's "fantasypros_id": (draft year, birth date)} and the same by Sleeper id."""
     F, S = {}, {}
     for r in csv.DictReader(open(IDS, encoding="utf-8")):
         if not r["draft_year"].isdigit() or r["birthdate"] in ("", "NA"): continue
