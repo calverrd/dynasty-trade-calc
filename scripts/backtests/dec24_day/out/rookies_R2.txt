@@ -1,0 +1,3 @@
+prior from the pick, WR: r2 0.77; odds at picks 5 / 32 / 100: 67% / 34% / 11%
+prior from the pick, RB: r2 0.90; odds at picks 5 / 32 / 100: 95% / 55% / 15%
+prior from the pick, QB: r2 0.85; odds at picks 5 / 32 / 100: 51% / 19% / 8%

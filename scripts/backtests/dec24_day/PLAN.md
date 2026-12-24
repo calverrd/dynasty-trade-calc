@@ -23,3 +23,11 @@ season end not worse, no position worse by more than 0.005.
 
 **Where I'd look hardest for my own error:** the pick-curve prior is weaker than real pre-draft odds, so R1 leans on rookie production more than the live page does; a gain there could
 come from M using points per game for WRs, not from its shape. And scoring was lower before 2011, so said-versus-did there can run high for both.
+
+## Part P. The prospect models and the 2005-2010 classes (filed before any score)
+**P1 (1 look): more classes in training.** The live forms on B2S, exactly as the Prospects 2.0 Beta tab has them (main: prospects_v3/live_on_b2s.py; QB's best single season), each with the
+2005-2010 classes added to the fit (483 more drafted players; inputs from that folder's files) and one 0/1 column for the era. Scored on 2011-2023, each class held out, all four positions
+together at the headline marks (WR 14+, RB 14+, TE 12+, QB 20+). Those older classes were only ever a sealed test for that project, never training data.
+Pass = pooled log loss below the same forms without them, 90% range (13 classes resampled) below 0, better in more than half the classes, walk-forward 2016-23 below 0, no position worse by
+more than 0.005. Printed beside it, not part of the rule: three marks averaged, AUC, hits among the top names. Shuffled results first.
+**Expected:** small. The Dec 21 look that added 1999-2010 to the pick curve alone gave -0.0010 [-0.0048, +0.0026].

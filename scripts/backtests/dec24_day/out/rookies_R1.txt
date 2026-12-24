@@ -1,0 +1,16 @@
+prior from the pick, WR: r2 0.77; odds at picks 5 / 32 / 100: 67% / 34% / 11%
+prior from the pick, RB: r2 0.90; odds at picks 5 / 32 / 100: 95% / 55% / 15%
+prior from the pick, QB: r2 0.85; odds at picks 5 / 32 / 100: 51% / 19% / 8%
+settings picked on 2011-2023: (3.0, 10.0, 0.5)
+
+Population: classes 1999-2010, never scored by these models; 457 players, 77 hits (WR 233/40, RB 156/33, QB 68/4), 4758 player-weeks
+M against today's, every week: 0.3680 -> 0.3598, -0.0082 [90% -0.0118, -0.0047], better in 9 of 12 | WR -0.0083  RB -0.0095  TE +nan  QB -0.0051
+M against today's, season end: 0.3643 -> 0.3521, -0.0122 [90% -0.0161, -0.0082], better in 11 of 12 | WR -0.0118  RB -0.0160  TE +nan  QB -0.0049
+S against today's, every week: 0.3680 -> 0.3631, -0.0049 [90% -0.0087, -0.0012], better in 9 of 12 | WR -0.0087  RB -0.0037  TE +nan  QB +0.0055
+S against today's, season end: 0.3643 -> 0.3546, -0.0097 [90% -0.0158, -0.0036], better in 9 of 12 | WR -0.0113  RB -0.0143  TE +nan  QB +0.0060
+Y against today's, every week: 0.3680 -> 0.3548, -0.0132 [90% -0.0201, -0.0063], better in 9 of 12 | WR -0.0130  RB -0.0155  TE +nan  QB -0.0086
+Y against today's, season end: 0.3643 -> 0.3442, -0.0201 [90% -0.0277, -0.0123], better in 9 of 12 | WR -0.0191  RB -0.0267  TE +nan  QB -0.0085
+  o: AUC QB 0.781  RB 0.817  WR 0.837 | said/did 0-10% 3%/5% (n 260); 10-25% 16%/16% (n 93); 25-50% 36%/35% (n 54); 50-75% 61%/53% (n 34); 75-101% 86%/69% (n 16)
+  S: AUC QB 0.781  RB 0.843  WR 0.838 | said/did 0-10% 3%/4% (n 257); 10-25% 17%/18% (n 91); 25-50% 38%/36% (n 61); 50-75% 62%/55% (n 31); 75-101% 85%/65% (n 17)
+  Y: AUC QB 0.844  RB 0.854  WR 0.841 | said/did 0-10% 3%/4% (n 253); 10-25% 16%/15% (n 91); 25-50% 37%/32% (n 63); 50-75% 62%/61% (n 36); 75-101% 83%/71% (n 14)
+  M: AUC QB 0.812  RB 0.842  WR 0.840 | said/did 0-10% 3%/5% (n 256); 10-25% 16%/18% (n 95); 25-50% 38%/30% (n 60); 50-75% 63%/61% (n 31); 75-101% 85%/73% (n 15)
