@@ -1,0 +1,219 @@
+// Self-test of the opt-in New layout for phones (tidy.js, tidy.css). Headless Chromium, two made-up leagues, no network. The usual layout is the yardstick:
+// every number and name is read there first and has to be the same with the switch on (CLAUDE.md rule 4):
+//   1. off (the default) nothing changes: no class, no style sheet asked for, no new bar, and the page's text and markup match a copy without tidy.js, on a phone and a computer
+//   2. on from More -> New layout; it survives a reload; off again puts the page back; ?layout=1 / ?layout=0 count for the visit only; another tab's switch carries over
+//   3. every page the menu has (read from the menu, so a new page has to be given a place) is reached by its section's tabs or More, with the right title, tab and button lit, and nothing scrolls sideways at 360 or 390
+//   4. the bottom bar: the page last open in a section comes back, a second tap goes to its first page at the top, More lists what has no button of its own; Back works
+//   5. the bar at the top: the league picker is the page's own (names with markup too), the settings button brings the usual rows, help opens "How to use this tab", the KTC and FantasyCalc links are always in view, a sync that fails says so
+//   6. League and Trade Chart rows: the same teams, players, order and numbers as the usual layout; nothing overlaps or is cut off, with long names too; a tap opens the rest
+//   7. text is readable (4.5 to 1) in light and dark without Glass; every new button is 44px or more
+//   8. wider than a phone it's never on, and turning the phone or resizing switches both ways
+// Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [BROWSER=webkit] OFFLINE=1 [TW_CSS=<compiled css>] [SHOTS=<folder>] node tests/site/check_tidy.mjs [repo root]
+import http from 'http'; import fs from 'fs'; import path from 'path';
+import { buildLeague } from './fixture.mjs';
+
+const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8861), HOOK_AT = '    function all() {', TAG = '<script src="./tidy.js"></script>';
+const chromium = (await import(process.env.PW_MODULE || 'playwright'))[process.env.BROWSER || 'chromium'];   // BROWSER=webkit: Safari's engine
+const { body } = buildLeague(ROOT), A = Object.keys(body).map(k => (k.match(/^\/league\/(\d+)$/) || [])[1]).find(Boolean), B = '900000000000000002';
+Object.keys(body).filter(k => k.startsWith(`/league/${A}`)).forEach(k => { body[k.replace(A, B)] = structuredClone(body[k]); });
+const LONG = 'Ten <b>teams</b> & "friends" with a very long name'; body[`/league/${B}`].league_id = B; body[`/league/${B}`].name = LONG;
+body[`/league/${B}/users`].forEach((u, i) => { u.metadata = { team_name: `The Extraordinarily Long <i>Team</i> Name Number ${i + 1}` }; });
+
+const MODE = { bare: false, down: false }, ASKED = [];   // bare: index.html as if tidy.js had never been added
+const srv = http.createServer((q, r) => {
+  const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u); ASKED.push(u);
+  if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
+  let b = fs.readFileSync(f); if (u === '/index.html') { b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`); if (MODE.bare) b = b.replace(TAG, ''); }
+  r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
+}).listen(PORT);
+if (!fs.readFileSync(`${ROOT}/index.html`, 'utf8').includes(TAG)) throw new Error('index.html does not load tidy.js');
+const cfg = (lid, name) => ({ id: lid, name, numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'team1', qbValMode: 'auto', playoffTeams: 6, playoffWeekStart: 15, irSlots: 2 });
+const LA = cfg(A, 'Test League'), LB = cfg(B, LONG);
+const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
+let pass = 0, fail = 0; const ok = (m, c, x) => { c ? pass++ : fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x !== undefined ? ' :: ' + String(typeof x === 'string' ? x : JSON.stringify(x)).slice(0, 600) : ''}`); };
+const sleep = ms => new Promise(r => setTimeout(r, ms)), eq = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+async function open({ width = 390, height = 844, hash = 'league', q = '', store = {}, saved = [LA, LB], active = saved[0] && saved[0].id } = {}) {
+  const phone = width < 768, ctx = await browser.newContext({ viewport: { width, height }, hasTouch: phone, isMobile: phone }), page = await ctx.newPage(), errs = [];
+  page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
+  await page.addInitScript(([lg, sv, x]) => { try { if (!sessionStorage.getItem('__seeded')) { if (lg) localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', sv); Object.keys(x).forEach(k => localStorage.setItem(k, x[k])); sessionStorage.setItem('__seeded', '1'); } } catch (e) { /* */ } }, [active, JSON.stringify(saved), store]);
+  await page.route(/^https?:\/\/(?!localhost)/, async route => {
+    const u = new URL(route.request().url());
+    if (/cdn\.tailwindcss\.com/.test(u.host)) return process.env.OFFLINE === '1' ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
+    if (/api\.sleeper\.app/.test(u.host)) { if (MODE.down) return route.fulfill({ status: 503, body: 'x' }); const b = body[u.pathname.replace('/v1', '')]; return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' }); }
+    return /fantasycalc|sleeper\.com/.test(u.host) ? route.fulfill({ status: 500, body: 'x' }) : route.fulfill({ body: '' });
+  });
+  const css = async () => { if (process.env.OFFLINE === '1' && process.env.TW_CSS) await page.addStyleTag({ content: fs.readFileSync(process.env.TW_CSS, 'utf8') }).then(h => h.evaluate(n => { n.setAttribute('data-tw', ''); document.head.prepend(n); })); };
+  await page.goto(`http://localhost:${PORT}/index.html${q}#${hash}`); await css();
+  const ev = s => page.evaluate(x => window.__ev(x), s), until = async (e, ms = 30000) => { const t0 = Date.now(); while (Date.now() - t0 < ms) { try { if (await ev(e)) return true; } catch (x) { /* */ } await sleep(150); } return false; };
+  return { ctx, page, errs, ev, until, css };
+}
+const READY = `!!LIVE_KTC_ARRAY && !!TEAMS_LID && TEAMS_LID === activeLeague.id`, shot = async (page, n) => { if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/${n}.png` }); };
+const on = p => p.evaluate(() => document.documentElement.classList.contains('tidy')), wide = p => p.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+const settle = async (page, ms = 700) => { await sleep(ms); await page.evaluate(() => document.fonts && document.fonts.ready); };
+// what the page says, every tab's section, without the one row tidy.js adds to the More menu
+const TEXT = () => { const c = document.body.cloneNode(true); c.querySelectorAll('script, style, iframe, [data-tidysw]').forEach(x => x.remove()); return c.innerHTML.replace(/\d+ (sec|min)s? ago|\d{1,2}:\d{2}( [AP]M)?/g, '#').replace(/\s+/g, ' '); };
+const heads = p => p.evaluate(() => [document.querySelector('#tidyTop .td-title').textContent, (document.querySelector('#tidyTop .td-tabs [aria-current]') || {}).textContent || '', (document.querySelector('#tidyBar [aria-current]') || {}).textContent || '']);
+const vis = (p, s) => p.evaluate(x => { const e = document.querySelector(x); if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(e).visibility !== 'hidden'; }, s);
+
+// ================================================================ 1: off
+for (const width of [390, 1280]) {
+  const got = [], TABS = ['league', 'calc', 'chart', 'stats', 'scout', 'about'];
+  for (const bare of [true, false]) {
+    MODE.bare = bare; ASKED.length = 0; const { ctx, page, errs, ev, until } = await open({ width }); const ready = await until(READY); const o = {};
+    for (const t of TABS) { await ev(`(switchTab('${t}'), 1)`); await settle(page, 900); o[t] = await page.evaluate(TEXT); }
+    got.push(o); ok(`${width}, ${bare ? 'without tidy.js' : 'with it, switched off'}: the page loads with no error`, ready && !errs.length, errs);
+    if (!bare) { ok(`${width}: off means no class, no bar and no style sheet asked for`, !(await on(page)) && !(await page.locator('#tidyTop, #tidyBar, #tidy-css').count()) && ASKED.includes('/tidy.js') && !ASKED.includes('/tidy.css'), ASKED.filter(x => /tidy/.test(x)));
+      ok(`${width}: the switch is there, and says Off`, await page.locator('#nlSheet [data-tidysw] [data-tidylbl]').textContent() === 'Off'); }
+    await ctx.close();
+  }
+  MODE.bare = false; TABS.forEach(t => { const a = got[0][t], b = got[1][t]; let i = 0; while (i < a.length && a[i] === b[i]) i++; ok(`${width}: ${t} is the same page, mark for mark, as one that never had tidy.js`, a === b && a.length > 5000, `${a.length} vs ${b.length}: ${a.slice(i - 60, i + 80)} <> ${b.slice(i - 60, i + 80)}`); });
+}
+
+// ================================================================ 2-6: a phone, on from the menu
+{
+  const { ctx, page, errs, ev, until, css } = await open(); await until(READY); await settle(page, 1200);
+  const vals = () => page.evaluate(() => [...document.querySelectorAll('#lgCards [data-lgcard]')].map(c => c.textContent.replace(/\s+/g, ' ').trim()));
+  const chart = () => page.evaluate(() => [...document.querySelectorAll('#chartMobList [data-cid]')].map(r => [r.dataset.cid, r.querySelector('[data-player]').textContent, r.querySelector('.cm-val').textContent].join('|')));
+  const was = await vals(), hd0 = await page.evaluate(() => document.querySelector('body > header').offsetHeight); await ev(`(switchTab('chart'), 1)`); await settle(page); const wasChart = await chart(), wasH = await page.evaluate(() => document.querySelector('#chartMobList [data-cid]').offsetHeight);
+  await ev(`(switchTab('league'), 1)`); await settle(page);
+  const wasRow = await page.evaluate(() => document.querySelector('#lgCards [data-lgcard]').offsetHeight), HEAD0 = await page.evaluate(() => { const h = document.querySelector('body > header').cloneNode(true); return h.innerHTML.replace(/\s+/g, ' '); });
+  const usual = []; for (const s of ['#leagueSel', '#btnOpenLeagueModal', '#btnOpenSync', '#valToggle', '#btnTheme']) if (await vis(page, s)) usual.push(s);
+  await page.click('#nlBar [data-nlsheet="more"]'); await page.click('#nlSheet [data-tidysw]'); await page.waitForFunction(() => { const l = document.getElementById('tidy-css'); return l && l.sheet; }); await settle(page);
+  ok('More -> New layout turns it on and closes the menu', await on(page) && !(await vis(page, '#nlSheet')) && await page.locator('[data-tidylbl]').first().textContent() === 'On');
+  await shot(page, 'tidy_league');
+  const hd1 = await page.evaluate(() => document.querySelector('body > header').offsetHeight);
+  ok(`the bar at the top is shorter than the usual one (${hd0}px to ${hd1}px), and the page starts right under it`, hd1 < hd0 && hd1 > 80 && await page.evaluate(() => { const g = document.querySelector('#view-league').getBoundingClientRect().top - document.querySelector('body > header').getBoundingClientRect().bottom; return g >= 0 && g <= 16; }));
+  ok('the usual bottom bar and header rows are out of the way', !(await vis(page, '#nlBar')) && !(await vis(page, '#leagueSel')) && !(await vis(page, '#btnOpenSync')));
+
+  // ---- 6a League rows
+  const now = await vals();
+  ok(`League: the same ${was.length} teams in the same order, every word and number the usual cards have`, was.length === 12 && eq(was, now) && /#1/.test(was[0]) && new Set(was).size === 12, [was.findIndex((x, i) => x !== now[i]), was[0], now[0]]);
+  const rows = p => p.evaluate(() => { const bad = [], hs = []; document.querySelectorAll('#lgCards [data-lgcard]').forEach((c, i) => { const o = c.querySelector('[data-openrow]'), R = e => e.getBoundingClientRect(), cr = R(c); hs.push(Math.round(cr.height));
+    const left = [...o.children[0].children[0].children].flatMap(x => x.children.length ? [...x.children] : [x]).filter(x => R(x).width > 0), cells = [...o.children[1].children], val = o.children[0].children[1];
+    left.forEach(x => { const r = R(x), box = x.parentElement, clip = getComputedStyle(box).overflowX === 'hidden' ? R(box).right : 1e9, vr = Math.min(r.right, clip); if (x.classList.contains('border') && r.right > clip + 0.5) bad.push(`${i}: ${x.textContent.trim()} cut off`);
+      cells.concat(val.firstElementChild || val).forEach(y => { const q = R(y); if (vr > q.left + 0.5 && r.left < q.right && r.bottom > q.top + 1 && r.top < q.bottom - 1) bad.push(`${i}: ${x.textContent.trim().slice(0, 24)} x ${y.textContent.trim()}`); }); });
+    cells.concat(val.firstElementChild || val).forEach(y => { const g = getComputedStyle(y), q = R(y); if (g.visibility !== 'visible' || +g.opacity < 0.5 || q.width < 20 || q.height < 10) bad.push(`${i}: ${y.textContent.trim()} can't be seen`); });
+    cells.forEach(x => { if (x.scrollWidth > x.clientWidth + 1) bad.push(`${i}: ${x.textContent} cut off`); if (R(x).right > innerWidth) bad.push(`${i}: off the screen`); }); if (cells.length !== 4) bad.push(`${i}: ${cells.length} cells`); }); return { bad, hs }; });
+  const R0 = await rows(page); ok(`League rows are slim (${wasRow}px to ${Math.max(...R0.hs)}px at most), nothing overlaps or is cut off`, Math.max(...R0.hs) <= 72 && wasRow > 100 && !R0.bad.length, R0);
+  // the longest a second line gets: a renewed league says which season the record is from
+  const SEC = '#lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :first-child', longer = v => page.evaluate(([q, x]) => document.querySelectorAll(q).forEach(e => { if (x) { e.dataset.was = e.textContent; e.textContent = x; } else e.textContent = e.dataset.was; }), [SEC, v]);
+  for (const w of [390, 360]) { await page.setViewportSize({ width: w, height: 844 }); await longer('10-12-1 in 2026'); await settle(page, 300); const r = await rows(page); ok(`${w}, with the longest record a row can have: the need stays whole and clear of the position ranks`, !r.bad.length && Math.max(...r.hs) <= 72, r); await longer(''); }
+  await page.setViewportSize({ width: 390, height: 844 }); await settle(page, 300);
+  await page.locator('#lgCards [data-openrow]').nth(2).click(); await settle(page);
+  ok('a tap on a row opens it: Ideas, Trade and the roster show, on that row only', await page.evaluate(() => { const c = [...document.querySelectorAll('#lgCards [data-lgcard]')], h = c.map(x => x.offsetHeight), t = [...c[2].querySelectorAll('button')].filter(x => x.offsetHeight).map(x => x.textContent.trim()); return h[2] > 300 && h.filter(x => x > 80).length === 1 && t.some(x => /^Ideas/.test(x)) && t.some(x => /^Trade/.test(x)) && /Roster/.test(c[2].innerText); }), await page.evaluate(() => [...document.querySelectorAll('#lgCards [data-lgcard]')].map(x => x.offsetHeight)));
+  await page.locator('#lgCards [data-openrow]').nth(2).click(); await settle(page, 400);
+  ok('and another tap closes it', await page.evaluate(() => document.querySelectorAll('#lgCards [data-lgcard]')[2].offsetHeight <= 72));
+
+  // ---- 3 every page has a place
+  const pages = await page.evaluate(() => [...new Set([...document.querySelectorAll('#nlSheet a[data-tab], #hdrTabs a[data-tab]')].map(a => a.dataset.tab))]);
+  const PLACE = { league: ['My Team', 'League', 'My Team'], mine: ['My Team', 'My Players', 'My Team'], calc: ['Trade', 'Calculator', 'Trade'], trades: ['Trade', 'Real trades', 'Trade'], chart: ['Players', 'Values', 'Players'], stats: ['Players', 'Stats', 'Players'], scout: ['Players', 'Scout', 'Players'],
+    rookies: ['Models', 'Rookies', 'Models'], pros: ['Models', 'Prospects', 'Models'], draft: ['Models', 'Draft', 'Models'], buckets: ['Models', 'Buckets', 'Models'], report: ['Weekly', 'Report', 'More'], weather: ['Weekly', 'Weather', 'More'], about: ['How it works', '', 'More'] };
+  const extra = pages.filter(t => !PLACE[t] && !/^(qbs|rbs|tes)$/.test(t)); ok(`every page in the usual menu (${pages.length}) has a place in this one`, pages.length >= 14 && !extra.length && Object.keys(PLACE).every(t => pages.includes(t)), { pages, extra });
+  const TABBAR = { 'My Team': 'team', Trade: 'trade', Players: 'players', Models: 'models' };
+  for (const w of [390, 360]) { await page.setViewportSize({ width: w, height: 844 }); const bad = [];
+    for (const [t, want] of Object.entries(PLACE)) {
+      if (TABBAR[want[2]]) { await page.click(`#tidyBar [data-tdbar="${TABBAR[want[2]]}"]`); await sleep(150); await page.locator('#tidyTop .td-tabs a', { hasText: want[1] }).first().click(); }
+      else { await page.click('#tidyBar [data-tdbar="more"]'); await sleep(150); await page.locator(`#nlSheet a[data-tab="${t}"]:visible`).first().click(); }
+      await settle(page, 500); const h = await heads(page), x = await wide(page), tab = await ev(`st.tab`); const shown = await vis(page, `#view-${t}`);
+      const cut = await page.evaluate(() => { const n = document.querySelector('#tidyTop .td-tabs'); return n.scrollWidth - n.clientWidth; }), fc = await page.evaluate(() => ['keeptradecut.com', 'fantasycalc.com'].every(u => [...document.querySelectorAll(`#tidyTop a[href*="${u}"]`)].some(a => { const r = a.getBoundingClientRect(); return r.width > 20 && r.top >= 0 && r.right <= innerWidth; })));
+      if (!eq(h, want) || x > 0 || !shown || (t !== 'rookies' && tab !== t) || cut > 0 || !fc) bad.push({ t, h, x, tab, shown, cut, fc });
+      if (w === 390) await shot(page, `tidy_${t}`);
+    }
+    ok(`${w}: all ${Object.keys(PLACE).length} pages open from their own button, light the right tab, show both source links and don't scroll sideways`, !bad.length, bad); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const t of ['rbs', 'tes']) { await ev(`(switchTab('${t}'), 1)`); await settle(page, 500); ok(`Rookies at ${t}: still Models, Rookies`, eq(await heads(page), ['Models', 'Rookies', 'Models']), await heads(page)); }
+
+  // ---- 4 the bottom bar
+  const tap = async g => { await page.click(`#tidyBar [data-tdbar="${g}"]`); await settle(page, 500); };
+  await tap('players'); await page.locator('#tidyTop .td-tabs a', { hasText: 'Scout' }).click(); await settle(page, 500); await tap('trade'); await tap('players');
+  ok('a section comes back to the page you left it on', (await heads(page))[1] === 'Scout', await heads(page));
+  await page.evaluate(() => scrollTo(0, 500)); await sleep(300); await tap('players'); ok('a second tap goes to its first page, at the top', (await heads(page))[1] === 'Values' && await page.evaluate(() => scrollY) < 5, await heads(page));
+  await tap('trade'); await page.goBack(); await settle(page, 700); ok("the phone's Back goes to the page before, and the bars follow", (await heads(page))[0] === 'Players', await heads(page));
+  await page.click('#tidyBar [data-tdbar="more"]'); await sleep(300); await shot(page, 'tidy_more');
+  const more = await page.evaluate(() => [...document.querySelectorAll('#nlSheet a, #nlSheet button')].filter(x => x.offsetHeight).map(x => (x.querySelector('.nl-it-t, span') || x).textContent.trim()));
+  ok('More lists Weekly Report, Weather, Search, How it works, the switches and the other site, and no page that has a button', ['Weekly Report', 'Weather', 'Search', 'How it works', 'Light / dark', 'New layout', 'Glass'].every(x => more.some(y => y.startsWith(x))) && more.some(x => /^Keeper/.test(x)) && !more.some(x => /^(League|My Players|Trade|Stats|Scout|Rookies|Prospects|Draft|Profile)/.test(x)) && more.indexOf('Weekly Report') < more.indexOf('Search') && more.length === new Set(more).size, more);
+{ const at = await page.evaluate(() => { const r = document.querySelector('#tidyBar [data-tdbar="more"]').getBoundingClientRect(), e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !!(e && e.closest('a[href], [data-tidysw]')); }); ok("a second tap on More can't land on a link", !at); }
+  await page.evaluate(() => document.querySelector('#nlSheet [data-nlclose]').click());
+
+  // ---- 5 the bar at the top
+  const HOW = await page.evaluate(() => [...document.querySelectorAll('main details.tidy-how')].map(d => d.closest('[id^="view-"]').id).filter(x => x !== 'view-league')); let hbad = [];
+  for (const t of Object.keys(PLACE).filter(x => x !== 'league')) { await ev(`(switchTab('${t}'), 1)`); await settle(page, 300); const has = HOW.includes(`view-${t}`), b = await vis(page, '#tidyTop [data-td="help"]'), hid = !(await vis(page, `#view-${t} details.tidy-how`)); if (b !== has || !hid) hbad.push([t, has, b, hid]); if (has) { await page.click('[data-td="help"]'); await sleep(250); const op = await page.evaluate(x => { const d = document.querySelector(`#view-${x} details.tidy-how`), r = d.getBoundingClientRect(); return d.open && r.height > 60 && r.top < innerHeight; }, t); await page.click('[data-td="help"]'); await sleep(150); if (!op || await vis(page, `#view-${t} details.tidy-how`)) hbad.push([t, 'opens', op]); } }
+  ok(`"How to use this tab" is behind the ? button on the ${HOW.length} pages that have one, and there's no ? on the others`, HOW.length >= 3 && !hbad.length, { HOW, hbad });
+  await ev(`(switchTab('league'), 1)`); await settle(page, 400); hbad = [];
+  for (const [x, id] of [['rankings', '#lgRankHow'], ['draft', '#lgDraftHow'], ['season', ''], ['history', '']]) { await page.click(`#lgTabs [data-lgsub="${x}"]`); await settle(page, 400); const b = await vis(page, '#tidyTop [data-td="help"]'); if (b !== !!id) hbad.push([x, b]); if (!id) continue; const shut = !(await vis(page, id)); await page.click('[data-td="help"]'); await sleep(250); const op = await page.evaluate(q => { const d = document.querySelector(q), r = d.getBoundingClientRect(); return d.open && r.height > 40 && r.top < innerHeight; }, id); await page.click('[data-td="help"]'); await sleep(200); if (!shut || !op || await vis(page, id)) hbad.push([x, shut, op]); }
+  ok("League: the ? opens the open sub-tab's own notes, and isn't there on the two that have none", !hbad.length, hbad); await page.click('#lgTabs [data-lgsub="rankings"]');
+  await ev(`(switchTab('calc'), 1)`); await settle(page, 400); await page.click('[data-td="set"]'); await settle(page, 400); await shot(page, 'tidy_settings');
+  const need = ['#leagueSel', '#btnOpenLeagueModal', '#btnOpenSync', '#valToggle', '#btnTheme'].filter(s => usual.includes(s) || s !== '#btnTheme'); const seen = []; for (const s of need) if (!(await vis(page, s))) seen.push(s);
+  ok('the settings button brings the league box, + League, Sync and the value settings', !seen.length && await page.evaluate(() => [...document.querySelectorAll('#valBar input[type="range"]')].filter(x => x.offsetHeight).length >= 2) && await wide(page) <= 0, seen);
+  await page.evaluate(() => { const i = document.querySelectorAll('#valBar input[type="range"]')[0]; i.value = 100; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); });
+  await page.click('[data-td="set"]'); await settle(page, 400); ok('and puts them away again', !(await vis(page, '#leagueSel')) && !(await vis(page, '#valBar input[type="range"]')));
+  const opt = await page.evaluate(() => [document.getElementById('leagueSel'), document.querySelector('.td-lg select')].map(s => [...s.options].map(o => o.value + o.textContent).join('/')));
+  ok("the league picker lists the page's own leagues, markup and all", opt[0] === opt[1] && opt[0].includes(LONG.slice(0, 20)) && await page.locator('#tidyTop b').count() === 0, opt);
+  await ev(`(switchTab('league'), 1)`); await page.selectOption('.td-lg select', B); await until(`activeLeague.id === '${B}' && TEAMS_LID === '${B}'`); await settle(page, 900);
+  ok('picking a league there switches the page to it', await ev(`activeLeague.id`) === B && await page.evaluate(() => document.getElementById('leagueSel').value) === B && (await page.locator('.td-lg span').textContent()).startsWith('Ten <b>teams'), await page.locator('.td-lg span').textContent());
+  await shot(page, 'tidy_long');
+  for (const w of [390, 360]) { await page.setViewportSize({ width: w, height: 844 }); await settle(page, 500); const r = await rows(page), top = await page.evaluate(() => { const q = s => document.querySelector(s).getBoundingClientRect(); return q('.td-lg').right <= q('.td-src').left && q('.td-src').right <= innerWidth; });
+    ok(`${w}, long league and team names: rows stay slim, nothing overlaps or is cut off, the source links stay in view`, Math.max(...r.hs) <= 72 && !r.bad.length && top && await wide(page) <= 0, { r, top }); }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.selectOption('.td-lg select', A); await until(`TEAMS_LID === '${A}'`); await settle(page, 800);
+
+  // ---- 6b Trade Chart rows
+  await ev(`(switchTab('chart'), 1)`); await settle(page, 700); await page.evaluate(() => { const i = document.querySelectorAll('#valBar input[type="range"]')[0]; i.value = 50; i.dispatchEvent(new Event('input', { bubbles: true })); i.dispatchEvent(new Event('change', { bubbles: true })); }); await settle(page, 700);
+  const nc = await chart(), ch = await page.evaluate(() => [...document.querySelectorAll('#chartMobList [data-cid]')].map(x => x.offsetHeight));
+  ok(`Trade Chart: the same ${nc.length} rows, names and values as the usual list, none taller than 68px (the first was ${wasH}px)`, nc.length >= 100 && eq(nc, wasChart) && Math.max(...ch) <= 68 && Math.min(...ch) >= 44, { d: nc.findIndex((x, i) => x !== wasChart[i]), max: Math.max(...ch) });
+  await page.locator('#chartMobList [data-cid] .cm-val').nth(1).click(); await settle(page, 400); await shot(page, 'tidy_chart_open');
+  ok("a tap opens a player's details", await page.evaluate(() => { const r = document.querySelectorAll('#chartMobList [data-cid]')[1]; return r.classList.contains('cm-open') && /KTC \/ FC/.test(r.innerText) && /Side B/.test(r.innerText); }));
+  await page.locator('#chartMobList [data-cid]').nth(1).locator('[data-player]').click(); await settle(page, 700); ok('his name still opens his card', await page.evaluate(() => [...document.querySelectorAll('[role="dialog"]')].some(d => d.offsetHeight > 200)));
+  await page.keyboard.press('Escape'); await settle(page, 400);
+
+  // ---- 7 sizes
+  await ev(`(switchTab('league'), 1)`); await settle(page, 400);
+  const small = await page.evaluate(() => [...document.querySelectorAll('#tidyTop button, #tidyTop .td-tabs a, #tidyTop select, #tidyBar button')].filter(x => x.offsetHeight).map(x => [x.textContent.trim().slice(0, 14) || x.getAttribute('aria-label'), x.offsetWidth, x.offsetHeight]).filter(x => x[2] < 44 || x[1] < 40)); ok('every new button is 44px tall or more', !small.length, small);
+  ok('the bottom bar never covers the end of the page', await page.evaluate(async () => { scrollTo(0, document.body.scrollHeight); await new Promise(r => setTimeout(r, 400)); const b = document.getElementById('tidyBar').getBoundingClientRect(), m = document.querySelector('main').getBoundingClientRect(); return m.bottom <= b.top + 12; }));
+  ok('scrolled down, the tabs stay and the title row goes', await vis(page, '#tidyTop .td-tabs') && !(await vis(page, '#tidyTop .td-row'))); await page.evaluate(() => scrollTo(0, 0)); await sleep(400); ok('and it comes back at the top', await vis(page, '#tidyTop .td-row'));
+
+  // ---- 2 it lasts, and it leaves cleanly
+  await page.reload(); await css(); await until(READY); await settle(page, 1200); ok('still on after a reload', await on(page) && await vis(page, '#tidyBar'));
+  await page.click('#tidyBar [data-tdbar="more"]'); await sleep(200); await page.click('#nlSheet [data-tidysw]'); await settle(page, 900);
+  ok('off from the same place: the usual bars are back and nothing of the new layout is left showing', !(await on(page)) && await vis(page, '#nlBar') && await vis(page, '#leagueSel') && !(await vis(page, '#tidyTop')) && !(await vis(page, '#tidyBar')) && !(await page.locator('#tidy-css').count()));
+  const HEAD1 = await page.evaluate(() => { const h = document.querySelector('body > header').cloneNode(true); const n = h.querySelector('#tidyTop'); if (n) n.remove(); return h.innerHTML.replace(/\s+/g, ' '); }); const strip = s => s.replace(/\d+ (sec|min)s? ago|\d{1,2}:\d{2}( [AP]M)?/g, '#'); ok('the header is as it was', strip(HEAD1) === strip(HEAD0), `${HEAD0.length} ${HEAD1.length}`);
+  { const h = () => page.evaluate(() => document.querySelector('body > header').offsetHeight), left = await h(); await page.reload(); await css(); await until(READY); await settle(page, 1200); const fresh = await h(); ok(`and the header is as tall as on a fresh page (${fresh}px)`, left === fresh && !(await on(page)) && fresh > hd1, [left, fresh, hd0]); }
+  await page.click('#nlBar [data-nlsheet="more"]'); await sleep(200); ok("and the usual More doesn't carry the weekly pages", !(await vis(page, '#nlSheet a[data-tab="report"]')) && !(await vis(page, '#nlSheet a[data-tab="league"]')));
+  await page.evaluate(() => document.querySelector('#nlSheet [data-nlclose]').click());
+  const p2 = await ctx.newPage(); await p2.goto(`http://localhost:${PORT}/tidy.css`); await p2.evaluate(() => localStorage.setItem('dtc_tidy', '1')); await settle(page, 700); ok('switched on in another tab, this one follows', await on(page)); await p2.close();
+  // ---- 8 wider than a phone
+  await page.setViewportSize({ width: 1000, height: 700 }); await settle(page, 500); ok('at 1000 wide it steps aside', !(await on(page)) && !(await vis(page, '#tidyBar')) && await vis(page, '#nlNav'));
+  await page.setViewportSize({ width: 390, height: 844 }); await settle(page, 700); ok('and comes back on a phone', await on(page) && await vis(page, '#tidyBar'));
+  await page.setViewportSize({ width: 700, height: 844 }); await settle(page, 700); ok('700 wide (a big phone or a small tablet): on, nothing sideways, the page under the bar', await on(page) && await wide(page) <= 0 && await page.evaluate(() => document.querySelector('#view-league').getBoundingClientRect().top >= document.querySelector('body > header').getBoundingClientRect().bottom - 1)); await shot(page, 'tidy_700');
+  ok('no error on the page in all that', !errs.length, errs); await ctx.close();
+}
+
+// ================================================================ 2: one visit
+{ const { ctx, page, until } = await open({ q: '?layout=1' }); await until(READY); await settle(page); ok('?layout=1: on for this visit, nothing saved', await on(page) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === null); await ctx.close(); }
+{ const { ctx, page, until } = await open({ q: '?layout=0', store: { dtc_tidy: '1' } }); await until(READY); await settle(page); ok('?layout=0: off for this visit, the saved choice kept', !(await on(page)) && await page.evaluate(() => localStorage.getItem('dtc_tidy')) === '1'); await ctx.close(); }
+{ const { ctx, page, until, errs } = await open({ width: 1280, height: 800, store: { dtc_tidy: '1' } }); await until(READY); await settle(page); ok('saved as on, a computer still gets the usual page', !(await on(page)) && !(await page.locator('#tidyTop, #tidyBar, #tidy-css').count()) && !errs.length); await ctx.close(); }
+
+// ================================================================ 5: no league, and a sync that fails
+{ const { ctx, page, errs } = await open({ saved: [], active: '', store: { dtc_tidy: '1' } }); await settle(page, 2500); await shot(page, 'tidy_noleague');
+  ok('no league saved: the bars are there, nothing breaks, and a league can be added from settings', await vis(page, '#tidyBar') && await vis(page, '#tidyTop .td-tabs') && !errs.length && await wide(page) <= 0 && await (async () => { await page.evaluate(() => { document.querySelectorAll('[role="dialog"]').forEach(d => { if (d.offsetHeight) { const x = d.querySelector('[data-close], [id*="Close"], [aria-label*="lose"]'); if (x) x.click(); } }); }); await page.click('[data-td="set"]'); await sleep(300); return vis(page, '#btnOpenLeagueModal'); })(), errs); await ctx.close(); }
+{ const { ctx, page, until } = await open({ store: { dtc_tidy: '1' } }); await until(READY); await settle(page, 1500); const pill = () => page.evaluate(() => document.getElementById('syncPill').textContent.trim()), w0 = await vis(page, '.td-warn'), p0 = await pill();
+  ok(`a good sync ("${p0}") takes no room`, /^Live\b/.test(p0) ? !w0 : w0, [p0, w0]);
+  const say = async t => { await page.evaluate(x => { document.getElementById('syncPill').textContent = x; }, t); await sleep(200); return [await vis(page, '.td-warn'), await vis(page, '.td-lg i')]; };
+  const h0 = await page.evaluate(() => document.querySelector('body > header').offsetHeight), live = await say('Live · synced 2m ago'), busy = await say('Syncing…'), h1 = await page.evaluate(() => document.querySelector('body > header').offsetHeight), old = await say('From Wed, Dec 23: press Sync'), bad = await say('Sleeper didn\'t answer · <b>old rosters</b>');
+  ok('while it syncs, the word sits next to the league and the page doesn\'t move', eq(live, [false, false]) && eq(busy, [false, true]) && (w0 || h0 === h1), [live, busy, h0, h1]);
+  ok('a page from another day, or a sync that failed, says so in the bar in the same words', eq(old, [true, false]) && eq(bad, [true, false]) && await page.locator('.td-warn').textContent() === 'Sleeper didn\'t answer · <b>old rosters</b>' && await page.locator('.td-warn b').count() === 0, await page.locator('.td-warn').textContent()); await shot(page, 'tidy_warn');
+  await page.click('.td-warn'); await settle(page, 500); ok('and a tap on it opens Sync', await page.evaluate(() => { const m = document.getElementById('syncModal'); return !!m && m.offsetHeight > 200; }));
+  await ctx.close(); }
+
+// ================================================================ 7: readable, light and dark, Glass off
+for (const dark of [true, false]) {
+  const { ctx, page, until } = await open({ store: { dtc_tidy: '1', dtc_glass: '0' } }); await until(READY); await settle(page);
+  await page.evaluate(d => { if (document.documentElement.classList.contains('dark') !== d) document.getElementById('btnTheme').click(); }, dark); await settle(page, 700); await shot(page, `tidy_${dark ? 'dark' : 'light'}`);
+  const low = await page.evaluate(() => { const P = c => (c.match(/[\d.]+/g) || []).map(Number), L = c => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
+    const over = (a, b) => { const k = a[3] === undefined ? 1 : a[3]; return [0, 1, 2].map(i => a[i] * k + b[i] * (1 - k)); }, bg = e => { const st = []; for (let x = e; x; x = x.parentElement) { const c = P(getComputedStyle(x).backgroundColor); if (c.length && c[3] !== 0) st.push(c); } let o = document.documentElement.classList.contains('dark') ? [15, 18, 22] : [255, 255, 255]; st.reverse().forEach(c => { o = over(c, o); }); return o; };
+    return [...document.querySelectorAll('.td-title, .td-lg span, .td-src, .td-src a, .td-tabs a, .td-round, #tidyBar button')].filter(e => e.offsetHeight).map(e => { const b = bg(e), t = over(P(getComputedStyle(e).color), b), x = L(t), y = L(b); return [e.textContent.trim().slice(0, 16) || e.getAttribute('aria-label'), Math.round(10 * (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)) / 10]; }).filter(z => z[1] < 4.5); });
+  ok(`${dark ? 'dark' : 'light'}, Glass off: every word in both bars reads at 4.5 to 1 or better`, !low.length, low); await ctx.close();
+}
+
+console.log(`\n${pass} passed, ${fail} failed`); await browser.close(); srv.close(); process.exit(fail ? 1 : 0);

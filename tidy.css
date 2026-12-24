@@ -1,0 +1,122 @@
+/* tidy.css: the opt-in "New layout" for phones (Dec 24 2026). tidy.js links this file only while the switch is on
+   (More -> New layout), and only under 768px wide; every rule is also under html.tidy. Off = the usual page, untouched.
+   It hides and lays out what's already on the page. No number is drawn here. Works with Glass on or off, light or dark. */
+
+html.tidy {
+  --td-ink: #0f172a; --td-mut: #5d6672; --td-line: rgba(15, 23, 42, .1); --td-btn: #ffffff; --td-btnline: #d6dbe3; --td-acc: #2563eb; --td-on: rgba(37, 99, 235, .1);
+}
+html.tidy.dark {
+  --td-ink: #f1f5f9; --td-mut: #a3adba; --td-line: rgba(255, 255, 255, .09); --td-btn: rgba(255, 255, 255, .06); --td-btnline: rgba(255, 255, 255, .14); --td-acc: #7db4ff; --td-on: rgba(255, 255, 255, .15);
+}
+
+/* ---- the top bar: the page, the league, three buttons; the usual header rows open under it from the settings button ---- */
+html.tidy body > header > div { padding: 10px 16px 0; }
+html.tidy body > header > div > :not(#tidyTop) { display: none !important; }
+html.tidy.tidy-set body > header > div > :nth-child(2):not(#tidyTop) { display: flex !important; padding: 12px 0; border-top: 1px solid var(--td-line); margin: 0; }
+html.tidy.tidy-set body > header > div > :nth-child(2) > :first-child { display: none; }   /* the logo and title: the bar has them */
+html.tidy.tidy-set body > header [data-hdr-extra] { display: flex !important; }
+html.tidy.tidy-set body > header #headerSubtitle { display: none !important; }
+html.tidy.tidy-set body > header :is(#leagueSel, #btnOpenLeagueModal, #btnOpenSync) { min-height: 44px; }
+html.tidy #tidyTop { color: var(--td-ink); }
+html.tidy #tidyTop .td-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+html.tidy #tidyTop .td-title { font-size: 26px; line-height: 32px; font-weight: 700; letter-spacing: -.02em; }
+html.tidy #tidyTop .td-sub { display: flex; align-items: center; justify-content: space-between; gap: 14px; height: 22px; font-size: 13px; color: var(--td-mut); white-space: nowrap; }
+html.tidy #tidyTop .td-lg { position: relative; display: inline-flex; align-items: center; gap: 3px; min-width: 0; flex: 0 1 auto; }
+html.tidy #tidyTop .td-lg > span { overflow: hidden; text-overflow: ellipsis; }
+html.tidy #tidyTop .td-lg svg { width: 14px; height: 14px; flex: none; }
+html.tidy #tidyTop .td-lg select { position: absolute; left: 0; right: 0; top: -14px; height: 44px; width: 100%; opacity: 0; font-size: 16px; cursor: pointer; }
+html.tidy #tidyTop .td-lg:focus-within { outline: 2px solid var(--td-acc); outline-offset: 3px; border-radius: 6px; }
+html.tidy #tidyTop .td-src { font-size: 11px; flex: none; }
+html.tidy #tidyTop .td-src a { text-decoration: underline; text-underline-offset: 2px; padding-block: 12px; }
+html.tidy #tidyTop .td-btns { display: flex; gap: 7px; flex: none; }
+html.tidy #tidyTop .td-round { width: 44px; height: 44px; border-radius: 22px; display: grid; place-items: center; border: 1px solid var(--td-btnline); background: var(--td-btn); color: inherit; cursor: pointer; }
+html.tidy.glass #tidyTop .td-round { box-shadow: inset 0 1px 0 var(--g-rim-t); }
+html.tidy #tidyTop .td-round[hidden] { display: none; }
+html.tidy #tidyTop .td-round[aria-expanded="true"] { background: var(--td-acc); border-color: var(--td-acc); color: #fff; }
+html.tidy.dark #tidyTop .td-round[aria-expanded="true"] { color: #0b0e13; }
+html.tidy #tidyTop .td-round svg { width: 20px; height: 20px; }
+html.tidy #tidyTop .td-warn { display: block; width: 100%; min-height: 44px; margin: 0 0 -6px; padding: 0; border: 0; background: none; text-align: left; font-size: 12px; font-weight: 600; color: #a34a06; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+html.tidy #tidyTop :is(.td-warn, .td-lg i)[hidden] { display: none; }
+html.tidy #tidyTop .td-lg i { flex: none; font-style: normal; font-size: 11px; font-weight: 600; color: #a34a06; }
+html.tidy.dark #tidyTop .td-lg i { color: #f3c04b; }
+html.tidy.dark #tidyTop .td-warn { color: #f3c04b; }
+html.tidy #tidyTop .td-tabs { display: flex; gap: 22px; margin-top: 2px; overflow-x: auto; scrollbar-width: none; }
+html.tidy #tidyTop .td-tabs::-webkit-scrollbar { display: none; }
+html.tidy #tidyTop .td-tabs[hidden] { display: none; }
+html.tidy #tidyTop .td-tabs a { flex: none; height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 500; color: var(--td-mut); }
+html.tidy #tidyTop .td-tabs a[aria-current] { color: var(--td-ink); font-weight: 600; box-shadow: inset 0 -3px 0 #3f8cff; }
+html.tidy body > header.hdr-compact #tidyTop :is(.td-row, .td-sub, .td-warn) { display: none; }   /* scrolled down: the tabs stay, the title row comes back at the top */
+
+/* the row of tabs replaces these */
+html.tidy #tradeBar { display: none !important; }
+/* "How to use this tab": behind the ? button */
+html.tidy details.tidy-how:not(.tidy-shown) { display: none; }
+html.tidy main > :not(.hidden) > details.tidy-how.tidy-shown { order: -1 !important; margin-bottom: 14px !important; }   /* first on the page, wherever it usually sits */
+
+/* ---- the bottom bar ---- */
+html.tidy #nlBar { display: none !important; }
+html.tidy #tidyBar { position: fixed; z-index: 40; left: 12px; right: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 5px; box-sizing: border-box; border-radius: 32px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); max-width: 460px; margin: 0 auto;
+  background: #ffffff; border: 1px solid var(--td-btnline); box-shadow: 0 10px 30px -6px rgba(15, 23, 42, .18); }
+html.tidy.dark #tidyBar { background: #171b21; box-shadow: 0 14px 36px -6px rgba(0, 0, 0, .55); }
+html.tidy.glass #tidyBar { background: rgba(var(--g-rgb), var(--g-a)); -webkit-backdrop-filter: blur(var(--g-blur)) saturate(185%); backdrop-filter: blur(var(--g-blur)) saturate(185%); border-color: var(--g-border); box-shadow: inset 0 1px 0 var(--g-rim-t), var(--g-shadow); }
+html.tidy #tidyBar button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: none; border-radius: 27px; font-size: 11px; line-height: 14px; font-weight: 600; color: var(--td-mut); cursor: pointer; }
+html.tidy.dark #tidyBar button { color: #d5dbe3; }
+html.tidy #tidyBar button[aria-current] { background: var(--td-on); color: var(--td-acc); }
+html.tidy #tidyBar svg { width: 22px; height: 22px; }
+html.tidy body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+@media (prefers-reduced-transparency: reduce) { html.tidy.glass #tidyBar { background: #ffffff; -webkit-backdrop-filter: none; backdrop-filter: none; } html.tidy.glass.dark #tidyBar { background: #171b21; } }
+
+/* ---- pages: less air around the first thing ---- */
+html.tidy main { padding-top: 10px; }
+html.tidy main > [id^="view-"][id] { margin-top: 0; }
+
+/* ---- League -> Rankings: slim rows. The Ideas and Trade buttons, the fit line and the roster come with a tap ---- */
+html.tidy #view-league [data-lgsec="rankings"] { background: none !important; border: 0; padding: 0; box-shadow: none; }
+html.tidy #view-league [data-lgsec="rankings"] h2 { display: none; }
+html.tidy #lgCards { margin: 0 -12px; border-top: 1px solid var(--td-line); }
+html.tidy #lgCards > [data-lgcard] { margin: 0; padding: 8px 14px; border: 0; border-bottom: 1px solid var(--td-line); border-radius: 0; background: none; box-shadow: none; }
+html.tidy #lgCards > .ring-1 { background: rgba(63, 140, 255, .1); }
+html.tidy #lgCards [data-openrow] { position: relative; }
+html.tidy #lgCards [data-openrow] > * { margin: 0; }
+html.tidy #lgCards [data-openrow] > :nth-child(2) { position: absolute; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 41px); gap: 2px; font-size: 10px; letter-spacing: -.02em; }
+html.tidy #lgCards [data-openrow] > :nth-child(2) > * { padding: 2px 0; white-space: nowrap; }
+html.tidy #lgCards [data-openrow] > :first-child { min-height: 42px; }
+html.tidy #lgCards [data-openrow] > :first-child > :first-child > :first-child { flex-wrap: nowrap; }
+html.tidy #lgCards [data-openrow] > :first-child > :first-child > :first-child > :not(strong) { flex: none; }
+html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) { flex-wrap: nowrap; overflow: hidden; max-width: calc(100vw - 206px); margin-top: 3px; }
+html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > * { flex: none; }
+html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }   /* short of room, the record gives way, not the need */
+html.tidy #lgCards [data-openrow] > :first-child > :first-child > :nth-child(2) > :nth-child(n+3) { display: none; }
+html.tidy #lgCards [data-openrow] > :first-child > :last-child { line-height: 1.2; }
+html.tidy #lgCards [data-openrow] > :first-child > :last-child > :nth-child(2) { display: none; }   /* "Total value": the Sort box over the list says it */
+html.tidy #lgCards [data-lgcard]:not(:has(> .border-t)) [data-openrow] ~ * { display: none; }
+html.tidy #lgCards [data-lgcard]:not(:has(> .border-t)) [data-openrow] > :nth-child(3) { display: none; }
+html.tidy #lgCards [data-lgcard]:has(> .border-t) [data-openrow] > :nth-child(3) { padding-top: 8px; }
+html.tidy #lgCards [data-lgcard]:has(> .border-t) [data-openrow] > :nth-child(2) { bottom: 26px; }
+
+/* the notes that explain a list (its colours, its tags, how it's ranked) open with the ? button too */
+html.tidy:not(.tidy-help) :is(#chartOwnerKey, #chartStratToggle) { display: none !important; }
+html.tidy :is(#lgRankHow, #lgDraftHow):not(.tidy-shown) { display: none; }
+
+/* ---- Trade Calc: the five buttons on one line ---- */
+html.tidy #calcActions > div:last-child { grid-template-columns: repeat(5, auto); gap: 5px; }
+html.tidy #calcActions button { padding-left: 3px; padding-right: 3px; }
+
+/* ---- Trade Chart: slim rows, the list first; the pick-odds fold after it. A tap still opens a row's details ---- */
+html.tidy #view-chart:not(.hidden) { display: flex; flex-direction: column; }
+html.tidy #view-chart > details:not(.tidy-how) { order: 2; margin-top: 16px; }
+html.tidy #view-chart > details:not(.tidy-how) ~ div { background: none !important; border: 0; padding: 0; box-shadow: none; margin-top: 0; }
+html.tidy #chartMobList { margin: 0 -12px; border-top: 1px solid var(--td-line); }
+html.tidy #chartMobList .cm-row { padding: 7px 12px; border: 0; border-bottom: 1px solid var(--td-line); min-height: 58px; box-sizing: border-box; }
+html.tidy #chartMobList .cm-row > :first-child { min-height: 44px; }
+html.tidy #chartMobList .cm-row button[data-player] { min-height: 0; min-width: 0; padding-block: 13px; margin-block: -13px; font-size: 15px; font-weight: 600; }
+html.tidy #chartMobList .cm-row:not(.cm-open) .cm-more { display: none; }
+html.tidy #chartMobList .cm-val { font-size: 15px; }
+
+/* ---- More: the pages with a button or a tab of their own aren't listed twice; the link to the other site stays ---- */
+html.tidy #nlSheet [data-nlsheetgroup="weekly"] :is(a[data-tab="scout"], a[data-tab="stats"]) { display: none; }
+html.tidy #nlSheet [data-nlsheetgroup="team"] :is(a[data-tab], .uppercase) { display: none; }
+html.tidy #nlSheet .nl-sheet-panel { display: flex; flex-direction: column; }   /* pages first, the other site's link after them (never at the bottom: a second tap on More would land on it) */
+html.tidy #nlSheet [data-nlsheetgroup="weekly"] { order: 1; }
+html.tidy #nlSheet [data-nlsheetgroup="team"] { order: 2; margin-bottom: 14px; }
+html.tidy #nlSheet [data-nlsheetgroup="more"] { order: 3; }

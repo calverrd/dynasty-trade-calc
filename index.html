@@ -21,6 +21,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 <link rel="stylesheet" href="./newlook.css">
 <script src="./newlook.js"></script>
+<script src="./tidy.js"></script>   <!-- (Dec 24) the opt-in New layout for phones: off by default, More -> New layout -->
   <style>
     /* desktop reads like 110% browser zoom; embedded tabs (iframes) scale with it, phones unchanged */
     @media (min-width: 1024px) { html { zoom: 1.1; } }
@@ -12042,6 +12043,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 24', 'New layout for phones, to try: More → New layout. One slim bar at the top, five buttons at the bottom, and one-line-a-team rows on League and Trade Chart. Off unless you turn it on; the numbers are the same either way.'],
       ['Dec 24', 'League: the projected draft order follows the playoffs. Playoff teams pick in the order they go out, the champion last, and a team that has lost its Toilet Bowl game no longer shows at 1.01. All nine rookie drafts that three of the built-in leagues have held since 2024 went that way. An order your league sets on Sleeper still comes first.'],
       ['Dec 24', 'Trade Calc: the trade card\'s roster line. A player sent from an IR or taxi slot frees no active spot, and when someone has to go, a player with no trade value goes first (a spare kicker or defense too). Scout\'s likely drop goes by the same rule. The card also said a backup "missed" games he only played on special teams; it says no offensive snaps now. Ask AI: the text says KTC and FantasyCalc each use their own scale (it said FantasyCalc\'s were converted). League: a team\'s roster count is Sleeper\'s, and Trade History says how many trades are graded.'],
       ['Dec 24', 'Draft Board: two new views beside Picks. Players shows everyone as a tile in market order and greys them out as they\'re drafted, so what\'s still lit is what\'s left; a yellow ring means he\'s slid. Odds is a heat map of the chance each player is still there at each of your picks. The next-pick panel names who\'s likely to be there and what waiting a turn costs at each position. The odds come from 2,464 real rookie drafts, and work from a ranked list alone. Replays of the 2026 draft go by where 1,220 superflex leagues took each player that spring.'],
