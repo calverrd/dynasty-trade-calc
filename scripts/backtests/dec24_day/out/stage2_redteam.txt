@@ -1,0 +1,8 @@
+scikit-learn: -0.00690
+separate code: -0.00692
+each class left out: 2011 -0.0073  2012 -0.0079  2013 -0.0068  2014 -0.0073  2015 -0.0064  2016 -0.0071  2017 -0.0065  2018 -0.0073  2019 -0.0069  2020 -0.0067  2021 -0.0064  2022 -0.0066  2023 -0.0064
+each position left out: WR -0.0099  RB -0.0085  TE -0.0042  QB -0.0062
+rows whose answer was still open and said 5-95% by either: -0.0143
+players helped 620, hurt 119; the ten that help most carry -0.0037, the ten that hurt most +0.0026; without the ten best -0.0032
+  help most: Kyle Pitts TE 2021 -0.0010, Todd Gurley RB 2015 -0.0005, Kenny Golladay WR 2017 -0.0005, Jordan Reed TE 2013 -0.0004, Rashee Rice WR 2023 -0.0003, Dak Prescott QB 2016 -0.0003
+  hurt most: Shane Vereen RB 2011 +0.0004, Tyler Boyd WR 2016 +0.0004, Dawson Knox TE 2019 +0.0003, Will Dissly TE 2018 +0.0003, Najee Harris RB 2021 +0.0003, Robert Griffin III QB 2012 +0.0002

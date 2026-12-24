@@ -157,3 +157,7 @@ when averaged; that is M's idea on the old target. RB's own form lost on two bac
 - **Gate passed:** on 1999-2010 the average beat the live one converted by -0.0087 [95% -0.0181, -0.0014], 9 of 12 classes (out/rookies2_avg_old.txt).
 - **Score: no.** 2011-2023, 312 rookies, 64 hits: 0.3100 -> 0.3093, -0.0008 [95% -0.0183, +0.0204], better in 9 of 13; RB -0.0009, QB -0.0003. Games 4-15 -0.0031, through 0; the ladder of marks -0.0185. The first condition fails, so the shuffles weren't run.
 - **Why it's closer than its record of classes:** the sure ones. At 95% and up the average said 99% and 88% hit (16 rookies); the same two backs of 2012 that sank 2.0's own form at RB are in it. The tab stays as it is.
+
+### Part S, after the score: where the gain sits (out/stage2_redteam.txt)
+Rebuilt with separate code for the fits: -0.0069 both ways. Each class left out: -0.0064 to -0.0079. Each position left out: -0.0042 (without TE) to -0.0099. 620 of 739 players get closer odds, 119 don't; the ten that help most carry -0.0037
+and the ten that hurt most +0.0026; without the ten best the rest still gives -0.0032. On rows where either form said 5-95%, -0.0143.
