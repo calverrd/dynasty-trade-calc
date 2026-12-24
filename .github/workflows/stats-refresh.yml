@@ -64,7 +64,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install pandas numpy scikit-learn
+        run: pip install -r scripts/requirements.txt
 
       # ---------------- 1. Stats ----------------
       - name: Download nflverse data

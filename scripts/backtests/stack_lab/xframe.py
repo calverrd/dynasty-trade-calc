@@ -10,7 +10,7 @@ sys.path[:0]=[_HERE,_os.path.join(_os.path.dirname(_HERE),'stack_lab')]; warning
 from plib import frame, POS
 RAW = RAW_
 d = frame(); D = d['df']; D = D.loc[:, ~D.columns.duplicated()].copy()
-D = D.sort_values(['player_id', 'season', 'week']).reset_index(drop=True)
+D['player_id'] = D.player_id.astype(object); D = D.sort_values(['player_id', 'season', 'week']).reset_index(drop=True)
 F = d['F']; FC = d['F_COMP']
 LAG = ["ppr", "xfp", "targets", "target_share", "carries", "carry_share", "attempts", "air_yards", "wopr", "qb6", "snap", "ay_share"]
 g = D.groupby(['player_id', 'season'], sort=False); key = [D.player_id, D.season]
@@ -34,7 +34,7 @@ ids = pd.read_csv(f'{RAW}/db_playerids.csv', low_memory=False).dropna(subset=['p
 pl = pd.read_csv(f'{RAW}/players.csv', low_memory=False).dropna(subset=['pfr_id', 'gsis_id']).drop_duplicates('pfr_id')
 m = {**dict(zip(pl.pfr_id, pl.gsis_id)), **dict(zip(ids.pfr_id, ids.gsis_id))}
 sn = pd.concat([pd.read_csv(f'{RAW}/snaps_{y}.csv', low_memory=False) for y in range(2013, 2027)])
-sn = sn[(sn.game_type == 'REG') & (sn.offense_snaps > 0)].copy(); sn['player_id'] = sn.pfr_player_id.map(m)
+sn = sn[(sn.game_type == 'REG') & (sn.offense_snaps > 0)].copy(); sn['player_id'] = sn.pfr_player_id.map(m).astype(object)
 ps = D.groupby(['player_id', 'season']).position.last().to_dict(); pa = D.groupby('player_id').position.last().to_dict()
 sn['position'] = [ps.get((a, y)) or pa.get(a) for a, y in zip(sn.player_id, sn.season)]
 sn = sn.dropna(subset=['player_id', 'position']).drop_duplicates(['player_id', 'season', 'week'])[['player_id', 'season', 'week', 'team', 'position', 'offense_pct', 'offense_snaps']]
@@ -47,7 +47,7 @@ X['onfield'] = (X.offense_snaps.fillna(0) > 0) | X.touch          # a game playe
 X['ppr'] = X.ppr.fillna(0.0); X = X[X.season >= 2013].drop(columns=['tm2', 'pos2', 'attempts', 'carries', 'targets'])
 # the builder's team codes come from the stats file; check they agree where both exist
 X['t'] = X.season * 100 + X.week
-X = X.sort_values('t').reset_index(drop=True)
+X['player_id'] = X.player_id.astype(object); X = X.sort_values('t').reset_index(drop=True)
 A = P.sort_values('t')
 W = pd.merge_asof(X[['player_id', 'season', 't']], A[['player_id', 'season', 't'] + WITHIN].assign(lw=A.week), on='t', by=['player_id', 'season'], allow_exact_matches=False)
 C = pd.merge_asof(X[['player_id', 't']], A[['player_id', 't'] + CROSS].assign(lt=A.t), on='t', by='player_id', allow_exact_matches=False)

@@ -33,7 +33,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install pandas numpy scikit-learn
+        run: pip install -r scripts/requirements.txt
 
       - name: Clone DynastyProcess history (blobless, only what's needed)
         run: git clone --filter=blob:none --no-checkout https://github.com/dynastyprocess/data.git dp

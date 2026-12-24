@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -41,6 +41,11 @@ jobs:
       - name: Data files
         if: always()
         run: python3 tests/site/check_data.py .
+
+      # (Dec 24) every library a job installs has its version named, so a release can't move a number or stop a Sunday build
+      - name: Library versions
+        if: always()
+        run: python3 tests/site/check_pins.py . --selftest
 
       - name: KTC name matching
         if: always()
@@ -192,7 +197,7 @@ jobs:
           OFFLINE: "1"
         # (Dec 22) pandas: the test holds the page's kicker and D/ST numbers against scripts/proj/kdst_log.py, which imports it
         run: |
-          pip install -q pandas
+          pip install -q -r scripts/requirements.txt
           node tests/site/check_kdst.mjs .
 
       # (Dec 18) Schedule Edge's Roster column: every listed player's line names the team the page's ownership maps say,

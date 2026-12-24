@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install
-        run: pip install pandas numpy scikit-learn
+        run: pip install -r scripts/requirements.txt
 
       # (Dec 22) the learned mix against the scored model, its fallbacks, retractable roofs, the scorecard's mix block; the stats file's "rf" block;
       # kicker and D/ST scoring rules and the kicker formula

@@ -27,7 +27,7 @@ jobs:
         with:
           python-version: "3.12"
       - if: inputs.lab == 'dec10'
-        run: pip install numpy
+        run: pip install -r scripts/requirements.txt
       - if: inputs.lab == 'lab59'
         uses: actions/setup-node@v6
         with:
