@@ -45,8 +45,8 @@ goes through Gemini's audit and confirmation pass (rule 7) before it's called do
 
 ## Folded into the January merge (not runs)
 
-- **One engine for both sites (Dec 24; Gemini confirmed, waiting for Fable):** the plan is in the redraft repo, `docs/one-engine-plan.md`. This merge comes first in it. On Dec 24 this branch's copies of the builders,
-  workflows and index.html were older than main's (17 files in scripts/proj and 16 workflows differ), so keep main's and carry over only what's staged here, one item at a time. The projection mix and weather refits come after
+- **One engine for both sites (Dec 24; Gemini confirmed, the owner skipped Fable's read of this one):** the plan is in the redraft repo, `docs/one-engine-plan.md`. This merge comes first in it. On Dec 24 this branch's copies of the builders,
+  workflows and index.html were older than main's (17 files in scripts/proj and 16 workflows differ), so keep main's and carry over only what's staged here, one item at a time: list what that is before merging (the plan's first check). The projection mix and weather refits come after
   the plan's Step 2; Schedule Edge, Role Forecast and kicker / D/ST refits after its Step 3.
 - Staged page changes (Dec 18): index.html `JAN = { j10, j17 }` (both false) and the QB branch of nextYearInfo (needs
   nextYear.QB). `?jan=1` previews J10 and J17 in one tab. tests/site/check_jan_staged.mjs: zero change while off (usage

@@ -13,7 +13,7 @@
 ### Dec 24, one engine for both sites — Claude (Opus 5.6), another chat, at the owner's request
 - **Plan only, no code and no numbers.** One `engine/` folder here, copied to the redraft site, so a weekly model gets changed once. It's in the redraft repo: `docs/one-engine-plan.md`.
 - **Reviewed:** Gemini confirmed version 2 the same day. The owner decided: redraft's catch-up (`dec24-same-numbers`) waits until after Week 18; shared data follows by itself, shared code waits for his "push"; expert ranks stay on redraft only.
-  **Remind him: Fable reads the plan before any code.**
+  He also skipped Fable's read of this plan ("I trust that Gemini covered it well enough"). The other January checkpoints for Fable stand. The plan ends with five checks to do before building.
 - **Files changed:** `scripts/backtests/JANUARY_RUNBOOK.md` (the merge comes first, and which refits follow which step), this board.
 
 ### Dec 24, day lab — Claude (Opus 5.6), another chat, at the owner's request (7:30 a.m. to 1 p.m.)
