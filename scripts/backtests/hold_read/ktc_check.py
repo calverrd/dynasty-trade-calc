@@ -4,6 +4,7 @@ usage: python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON [--selftest]
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h3 DP_CLONE   # KTC_PLAN.md revision 1: experts against KTC
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --panel OUT     # the panel for shape.mjs (revision 2)
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h5            # KTC_PLAN.md revision 3: rookies
+       python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h6 DP_CLONE PLAYERIDS_CSV   # revision 4: a likely range a year out
 REPO's index.html gives the live curve; RAW_DIR as outlook_lab/outlook.py; the archive is {cols, rows}, one row per player-year."""
 import ast, csv, io, json, os, re, runpy, subprocess, sys
 import numpy as np, pandas as pd
@@ -177,6 +178,69 @@ def h5():
         print("    by start year: " + ", ".join(f"{int(s)} {100 * (res[(z.g == 1) & (z.season == s)] > 0).mean():.0f}% ({100 * np.expm1(res[(z.g == 1) & (z.season == s)].mean()):+.0f}%)" for s in sorted(z.season.unique())))
 
 
+QS = (0.10, 0.25, 0.50, 0.75, 0.90)
+
+
+class Ranges:
+    """Five quantile regressions of the log change on position, log age curve and log price; percentiles kept in order."""
+    def __init__(self, D, y):
+        from sklearn.linear_model import QuantileRegressor
+        self.m = float(np.log(D.v).mean()); X = self.x(D); self.f = [QuantileRegressor(quantile=q, alpha=0.0, fit_intercept=False, solver="highs").fit(X, y) for q in QS]
+
+    def x(self, D): return np.column_stack([(D.pos == p).values.astype(float) for p in POS4] + [np.log(D.a2.values), np.log(D.v.values) - self.m])
+    def predict(self, D): return np.sort(np.column_stack([f.predict(self.x(D)) for f in self.f]), axis=1)
+
+
+def pinball(P, y):
+    e = y[:, None] - P; q = np.array(QS); return np.maximum(q * e, (q - 1) * e).mean(1)
+
+
+def h6_score(D, col="v12"):
+    """One start year left out: the ranges and the baseline (each position's own percentiles), row by row."""
+    y = np.log(1 + D[col].values); P, B = np.full((len(D), 5), np.nan), np.full((len(D), 5), np.nan)
+    for s in sorted(D.season.unique()):
+        te = (D.season == s).values; P[te] = Ranges(D[~te], y[~te]).predict(D[te])
+        for p in POS4: m = te & (D.pos == p).values; B[m] = np.quantile(y[~te & (D.pos == p).values], QS)
+    return y, P, B
+
+
+def holds(P, y, m=None): m = np.ones(len(y), bool) if m is None else np.asarray(m); return 100 * ((y >= P[:, 1]) & (y <= P[:, 3]))[m].mean(), 100 * ((y >= P[:, 0]) & (y <= P[:, 4]))[m].mean()
+
+
+def h6_rule(D, y, P, B, dec=None, k=6):
+    d = pinball(P, y) - pinball(B, y); u, inv = np.unique(D.id.values, return_inverse=True); sm, ct = np.bincount(inv, d), np.bincount(inv); r = np.random.default_rng(23); bs = []
+    for _ in range(NB): w = np.bincount(r.integers(0, len(u), len(u)), minlength=len(u)); bs.append((w * sm).sum() / (w * ct).sum())
+    q = 100 * 0.10 / k / 2; by = pd.Series(d).groupby(D.season.values).mean(); lo, hi = np.percentile(bs, q), np.percentile(bs, 100 - q)
+    G = {**{p: D.pos == p for p in POS4}, "top 50": D["rank"] <= 50, "51-100": D["rank"].between(51, 100), "101-200": D["rank"] > 100, "24 and under": D.age < 25, "25-27": (D.age >= 25) & (D.age < 28), "28 and over": D.age >= 28}
+    g = {n: (*holds(P, y, m), int(np.sum(m))) for n, m in G.items()}; a, b = holds(P, y)
+    ok = {"pinball loss": hi < 0 and (by < 0).sum() >= min(5, len(by)), "all together": 44 <= a <= 56 and 74 <= b <= 86, "every group": all(40 <= x[0] <= 60 for x in g.values()), "from December": dec is None or (40 <= dec[0] <= 60 and 70 <= dec[1] <= 90)}
+    return dict(d=float(d.mean()), base=float(pinball(B, y).mean()), lo=float(lo), hi=float(hi), won=int((by < 0).sum()), of=len(by), all=(a, b), g=g, ok=ok)
+
+
+def december(clone, ids, C, age2y):
+    """The experts' top 200 on Dec 20, 2021-2025, and the same players 12 months on, on the KTC scale."""
+    birth = {r["fantasypros_id"].split(".")[0]: r["birthdate"] for r in csv.DictReader(open(ids, encoding="utf-8")) if r["fantasypros_id"] not in ("", "NA") and r["birthdate"] not in ("", "NA")}; floor = C[FLOOR_RANK - 1]; out = []
+    for y in range(2021, 2026):
+        (d0, A), (d1, B) = dp_file(clone, f"{y}-12-25"), dp_file(clone, f"{y + 1}-12-25"); pos = {r["fp_id"].split(".")[0]: r["pos"] for r in A if r.get("fp_id")}; a, b = expert_values(A, C), expert_values(B, C); print(f"    {y}: {d0} to {d1}")
+        for i, v in sorted(a.items(), key=lambda z: -z[1])[:POOL]:
+            if i in birth: ag = (pd.Timestamp(d0) - pd.Timestamp(birth[i])).days / 365.25; out.append(dict(id=i, season=y, pos=pos[i], age=ag, a2=age2y(pos[i], ag), v=v, y=np.log(b.get(i, floor) / v)))
+    return pd.DataFrame(out)
+
+
+def h6(clone, ids):
+    d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, _ = panel(rows, age2y)
+    print("LOOK H6 (KTC_PLAN.md, revision 4). The likely range of a player's KTC price a year out: quantile regressions on position, age curve and price. Top 200 on Sept 1, one start year left out")
+    y, P, B = h6_score(M); print("  From December (the experts' prices):"); E = december(clone, ids, C, age2y); PE = Ranges(M, y).predict(E); dec = holds(PE, E.y.values); R = h6_rule(M, y, P, B, dec)
+    print(f"  12 months, {len(M)} player-years: pinball loss {R['base']:.4f} -> {R['base'] + R['d']:.4f}, {R['d']:+.4f} [{R['lo']:+.4f}, {R['hi']:+.4f}], better in {R['won']} of {R['of']} start years")
+    print(f"  the likely range (25th-75th) held {R['all'][0]:.0f}% and the wide one (10th-90th) {R['all'][1]:.0f}%; by group, likely / wide: " + ", ".join(f"{n} {a:.0f} / {b:.0f} ({c})" for n, (a, b, c) in R["g"].items()))
+    print(f"  by start year: " + ", ".join(f"{int(s)} {holds(P, y, M.season == s)[0]:.0f} / {holds(P, y, M.season == s)[1]:.0f}" for s in sorted(M.season.unique()))); print(f"  from December, {len(E)} player-years: {dec[0]:.0f}% / {dec[1]:.0f}%")
+    print("  RULE: " + "; ".join(f"{a} {'ok' if v else 'NO'}" for a, v in R["ok"].items()) + f" -> {'PASS' if all(R['ok'].values()) else 'no'}")
+    W = M[M.v24.notna()].reset_index(drop=True); y2, P2, B2 = h6_score(W, "v24"); R2 = h6_rule(W, y2, P2, B2); print(f"  reported, 24 months ({len(W)}): pinball {R2['d']:+.4f}, better in {R2['won']} of {R2['of']}; held {R2['all'][0]:.0f}% / {R2['all'][1]:.0f}%; by group " + ", ".join(f"{n} {a:.0f}" for n, (a, b, c) in R2["g"].items()))
+    F = Ranges(M, y); print("  reported, examples (a price of 6,000 / 3,500, 12 months on: 10th, 25th, middle, 75th, 90th):")
+    for p, a in (("WR", 23), ("WR", 28), ("RB", 23), ("RB", 27), ("QB", 25), ("QB", 32), ("TE", 24)):
+        X = pd.DataFrame([dict(pos=p, a2=age2y(p, a + .5), v=v) for v in (6000, 3500)]); Q = np.exp(F.predict(X)) * X.v.values[:, None]; print(f"    {p} {a}: " + " | ".join(" ".join(f"{z:,.0f}" for z in q) for q in Q))
+
+
 def export(out):
     d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, floor = panel(rows, age2y)
     P = [dict(season=int(s), id=i, pos=p, age=float(a), a2=float(z), rank=int(k), v=float(v), w12=float(v * (1 + x)), w24=float(v * (1 + y)) if y == y else None, off12=bool(abs(v * (1 + x) - floor) < 1e-6), off24=bool(y == y and abs(v * (1 + y) - floor) < 1e-6))
@@ -239,8 +303,12 @@ def selftest():
         z = d.copy(); z["a2"] = [age2y(p, a) for p, a in zip(z.pos, z.age)]; ro = np.array([fr[i] == s_ for i, s_ in zip(z.id, z.season)])
         for c in ("v12", "v24"): z[c] = np.exp(np.log(z.a2) * .7 + up * ro - 0.1 * (np.log(z.v) - 7) + r.normal(0, .3, n)) - 1
         z = flag_rookies(z, fr); R = {"v12": h2(z, "v12", 5), "v24": h2(z, "v24", 5), "half": h2(z, "v24", 5)}; t(nm, all(h2_rule(R).values()) == want and int(z.g.sum()) == int(ro.sum()), f"{int(z.g.sum())} rookies, {R['v24']['d']:+.4f} [{R['v24']['lo']:+.4f}, {R['v24']['hi']:+.4f}]")
+    n6 = 1200; z = pd.DataFrame(dict(id=[f"q{i % 400}" for i in range(n6)], season=[2020 + i // 200 for i in range(n6)], pos=[POS4[i % 4] for i in range(n6)], age=21 + 11 * r.random(n6), rank=[i % 200 + 1 for i in range(n6)])); z["v"] = 9999 * np.exp(-z["rank"] / 140.0); z["a2"] = [age2y(p, a) for p, a in zip(z.pos, z.age)]
+    wide = 0.15 + 0.45 * (z["rank"] / 200); z["v12"] = np.exp(0.8 * np.log(z.a2) + r.normal(0, 1, n6) * wide) - 1; y_, P_, B_ = h6_score(z); R = h6_rule(z, y_, P_, B_); t("H6: ranges that widen with price and age are found, and hold what they should", all(R["ok"].values()), f"{R['d']:+.4f}, {R['all'][0]:.0f}% / {R['all'][1]:.0f}%")
+    z["v12"] = np.exp(r.normal(0, 1, n6) * 0.35) - 1; y_, P_, B_ = h6_score(z); R = h6_rule(z, y_, P_, B_); t("H6: nothing to find beyond the position reads as no gain", not R["ok"]["pinball loss"], f"{R['d']:+.4f}")
+    y_, P_, B_ = h6_score(z.assign(v12=lambda q: np.exp(r.normal(0, 1, n6) * np.where(q.season == 2023, 1.6, 0.2)) - 1)); t("H6: a year unlike the others breaks the coverage, and it shows", abs(holds(P_, y_, z.season == 2023)[0] - 50) > 15); t("H6: percentiles never cross", (np.diff(P_, axis=1) >= 0).all())
     print(f"{sum(ok)} of {len(ok)} passed"); sys.exit(0 if all(ok) else 1)
 
 
 if __name__ == "__main__":
-    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else h5() if "--h5" in sys.argv else main()
+    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else h5() if "--h5" in sys.argv else h6(*sys.argv[sys.argv.index("--h6") + 1:][:2]) if "--h6" in sys.argv else main()

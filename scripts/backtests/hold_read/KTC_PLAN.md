@@ -114,3 +114,32 @@ seasons. The common advice is the opposite: sell rookies before they play.
 - **Where I'd look hardest:** rookies who bust stay on KTC's list for years, and a player off the list is worth the floor, so neither
   should flatter them. Rookies swing more than veterans: a few stars can carry an average, so the share that beat like players is
   printed beside it.
+
+# Revision 4 (filed Dec 24 2026, after H1–H5, before H6 runs)
+
+## Look H6: a likely range for a player's price a year from now
+The site says what a player is worth today and one number for two years out. Neither says how sure to be. A 23-year-old receiver and a
+28-year-old back at the same price are very different risks.
+- **Range:** the 10th, 25th, 50th, 75th and 90th percentile of his value 12 months on, from five quantile regressions of the log change on
+  position, the age curve (log) and today's price (log). Each percentile has its own slopes, so the range can widen or narrow
+  with price and age. Percentiles are put in order where they cross. The likely range is the 25th to the 75th: half of players like him.
+- **Learned on** this panel (top 200, starts 2020–2025), scored one start year left out.
+- **Baseline:** each position's plain percentiles, no age or price.
+- **Pass = all four:**
+  1. average pinball loss over the five percentiles below the baseline's, with the whole player-cluster range (3,000 draws, two-sided
+     90% / 6 looks) below 0, and better in at least 5 of 6 start years;
+  2. the likely range holds 44–56% of players and the 10th–90th holds 74–86%, all together;
+  3. the likely range holds 40–60% in every position, in every price group (top 50, 51–100, 101–200) and every age group (24 and under, 25–27, 28 and over);
+  4. **from today's time of year:** learned on KTC's Septembers and read off for the experts' prices on Dec 20 (2021–2025 starts, 12 months on, same scale),
+     the likely range holds 40–60% and the wide one 70–90%. The card is read all year, not only on Sept 1.
+- **If it passes,** it's a January candidate for the player card's Value tab ("in a year, half of players like him are worth X to Y"), and the owner sees
+  it first. The page would hold the fitted numbers, not the archive.
+- **Reported:** 24 months the same way; five known players' ranges as examples.
+- **Where I'd look hardest:** six starts share players and years, so "half of players like him" rests on fewer independent years than it sounds.
+  The floor (the 400th player's value) stops the low end from falling further, which flatters the ranges of cheap players.
+  Test 4 swaps two things at once, the source and the date.
+
+| Number | Value | Source on record |
+|---|---|---|
+| Percentiles | 10 / 25 / 50 / 75 / 90 | the site's other ranges use the middle half and 80% |
+| Coverage bands | ±6 all together, ±10 by group, ±10 in December | no source: about two standard errors at these counts |
