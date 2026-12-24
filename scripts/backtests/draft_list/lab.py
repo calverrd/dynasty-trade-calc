@@ -15,7 +15,7 @@ import pandas as pd
 import statsmodels.api as sm
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
-sys.path.insert(0, os.path.dirname(HERE))
+sys.path[:0] = [HERE, os.path.dirname(HERE)]
 warnings.filterwarnings("ignore")
 POS = ["QB", "RB", "WR", "TE"]
 W_MARKET = 0.5          # NUMBERS.md N228: the market's half of the list
