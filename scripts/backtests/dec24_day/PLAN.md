@@ -193,3 +193,15 @@ against before is printed with it; it isn't part of the rule. 2026 Weeks 1-15 an
 (`train` in build_proj.py). With a fifth of the rows at exactly 0 the low-end model never moves off 0 (every game is at or above it, so no split helps), and its low ends came out at 0 for WR and TE. That is my rows, not the page's. Seen in that run: the high ends, 22.7-23.4%, about
 the same before and after. Now the models learn from the builder's own rows and the rule is read on those, as on Dec 18. The games without a touch are printed beside it, for a question the first run raised: the page's low end leaves them out. The bar doesn't change.
 
+### Results of part X (out/range_check.txt)
+- **Today's change didn't move the ranges.** 2022-2025, the builder's own rows, below / above: before 18.2% / 22.1%, now 18.1% / 22.3%; no tail moved by more than 0.4 points; the range error is a hair lower (-0.0019 [-0.0036, -0.0002]).
+- **By the bar two positions are outside, before today as after:** QB 16.7% / 23.3%, TE 17.1% / 24.0%. On Dec 18, around the older blend, QB was 22.3% / 20.1%. The centre has sat a little low since Dec 22's mix, and nobody had read the ranges on it.
+- **The page's low end leaves out games without a touch.** It says "1 in 5 weeks below"; counting the weeks he was on the field and never got the ball it's 24% (RB), 29% (WR) and 38% (TE), nearly all of it players shown under 5 points. At 5+ points it's 17-19%.
+
+## Part Y. Two repairs to the low and high ends (filed Dec 24, before any run)
+**What** (`range_fix.py`): **B** teaches the same models on every game he was on the field for. **C** is B with each end moved in or out by position, by the factor that would have put a fifth of earlier seasons' games past it (between 0.5 and 2). The middle and the shown number don't change.
+**Rule, two looks (97.5% ranges):** 2023-2025, walk-forward, games he was on the field for: (1) every tail at every position 17-23%; (2) range error below live's with its range below 0, all positions together; (3) no position worse with its range wholly above 0; (4) 2026 Weeks 1-15:
+the eight ends miss 20% by less on average than live's, and the range error isn't worse with its range above 0. If both pass, C only if its eight ends miss by less on 2023-2025, else B.
+**If it passes** it goes to the owner as a change to the weekly ranges (ranges.py, build_ranges, the factors with a NUMBERS row), not onto the page by itself. **My odds:** B 40% (its high end stays at 22-24%), C 65%.
+**Where I'd look hardest for my own error:** 2022-2025 is where parts W and X were read. On the field means a snap count above 0, which is known after the game: right for scoring, and the page says "weeks", so its words have to say "weeks he plays".
+
