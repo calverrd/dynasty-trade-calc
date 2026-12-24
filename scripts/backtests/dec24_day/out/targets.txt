@@ -1,0 +1,9 @@
+2002 not caught 6977 | text names a receiver 6513 | matched 6445 | against the feed: player-games equal 99.2%, totals 16759 vs 16853, players 20+ targets off by 3+ : 3 of 247
+2003 not caught 6800 | text names a receiver 6467 | matched 6382
+2004 not caught 6584 | text names a receiver 6291 | matched 6200
+2005 not caught 6677 | text names a receiver 6388 | matched 6321
+2006 not caught 6590 | text names a receiver 6337 | matched 6272
+2007 not caught 6621 | text names a receiver 6347 | matched 6279
+2008 not caught 6445 | text names a receiver 6182 | matched 6140
+2009 not caught 6659 | text names a receiver 6427 | matched 6427 | against the feed: player-games equal 100.0%, totals 16802 vs 16803, players 20+ targets off by 3+ : 0 of 235
+2010 not caught 6777 | text names a receiver 6526 | matched 6468 | against the feed: player-games equal 99.5%, totals 16961 vs 17027, players 20+ targets off by 3+ : 1 of 240
