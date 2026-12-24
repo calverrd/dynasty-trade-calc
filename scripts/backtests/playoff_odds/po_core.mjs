@@ -54,7 +54,7 @@ export function loadCore(html) {
   const { PO_N, ptsOf, fns } = coreSource(html);
   const factory = new Function('env', `
     const { owners, T, activeLeague } = env;
-    const LEAGUE_RULES = { [activeLeague.id]: env.rules || undefined };
+    const LEAGUE_RULES = { [activeLeague.id]: env.rules || undefined }, rulesOf = l => LEAGUE_RULES[l.id] || null;   // (Dec 24) the page asks for them through rulesOf
     const PLAYOFF = { key: env.dataKey || 'lab' };
     let PO_MODEL = { key: '', m: null };
     const PO_N = ${PO_N};

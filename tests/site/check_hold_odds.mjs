@@ -17,24 +17,22 @@ for (const [e, d, want] of [[0, 0, 50], [25, 0, 70], [-25, 0, 30], [80, 0.5, 85]
 }
 ok('Hold odds: the clamp binds (edge 45 and 80 read the same)', holdHitOdds(45, 0) === holdHitOdds(80, 0), `${holdHitOdds(45, 0)} vs ${holdHitOdds(80, 0)}`);
 ok('Hold odds: the clamp is not degenerate (edge 30 reads below edge 45)', holdHitOdds(30, 0) < holdHitOdds(45, 0), `${holdHitOdds(30, 0)} vs ${holdHitOdds(45, 0)}`);
-const pickFor = season => new Function('activeLeague', pick + '\nreturn overallPickValue12T;')({ season });
+const pickFor = first => new Function('DRAFT_YEARS', pick + '\nreturn overallPickValue12T;')([first, first + 1, first + 2]);   // (Dec 24) by the next draft's year: in a renewed league that's its own season
 const base = o => Math.round(8200 * Math.exp(-0.062 * Math.max(1, o - 1)) + 80);
-for (const season of [2026, '2026']) {
-  const f = pickFor(season);
-  for (const [yr, m] of [[2027, 1.0], [2028, 0.90], [2029, 0.82], [2030, 0.82]]) {
+for (const first of [2027, 2028]) {
+  const f = pickFor(first);
+  for (const [yr, m] of [[first, 1.0], [first + 1, 0.90], [first + 2, 0.82], [String(first + 3), 0.82]]) {
     const got = f(6, yr), want = Math.round(base(6) * m);
-    ok(`pick fallback, season ${JSON.stringify(season)}, ${yr}`, got === want, `got ${got}, want ${want} (x${m})`);
+    ok(`pick fallback, next draft ${first}, ${yr}`, got === want, `got ${got}, want ${want} (x${m})`);
   }
 }
 // the default year when a pick has none (applyLeaguePickScaling): a string season once made it "20261"
 const scaleSrc = cut('function applyLeaguePickScaling(', 'pickObj.k = Math.round(scaled * 1.04);\n    }');
-for (const season of [2026, '2026']) {
-  const lg = { season, numTeams: 10 }, scale = new Function('activeLeague', pick + '\n' + scaleSrc + '\nreturn applyLeaguePickScaling;')(lg);
+for (const first of [2027, 2028]) {
+  const scale = new Function('activeLeague', 'DRAFT_YEARS', pick + '\n' + scaleSrc + '\nreturn applyLeaguePickScaling;')({ season: '2026', numTeams: 10 }, [first, first + 1, first + 2]);
   const po = { rd: 1, tier: 'Mid' }; scale(po);
-  const want = pickFor(season)((Math.ceil(10 / 3) + 1 + Math.ceil(20 / 3)) / 2, 2027);
-  ok(`pick with no year, season ${JSON.stringify(season)}, 10 teams: next draft's full value`, po.f === want, `got ${po.f}, want ${want}`);
+  const want = pickFor(first)((Math.ceil(10 / 3) + 1 + Math.ceil(20 / 3)) / 2, first);
+  ok(`pick with no year, next draft ${first}, 10 teams: that draft's full value`, po.f === want, `got ${po.f}, want ${want}`);
 }
-const f27 = pickFor('2027');
-ok('pick fallback rolls over: season "2027" gives 2028 the full value', f27(6, 2028) === Math.round(base(6)), `got ${f27(6, 2028)}`);
 console.log('## Hold odds and pick fallback\n' + passes.map(p => '- ' + p).join('\n') + (fails.length ? '\n## FAIL\n' + fails.map(p => '- ' + p).join('\n') : ''));
 process.exit(fails.length ? 1 : 0);

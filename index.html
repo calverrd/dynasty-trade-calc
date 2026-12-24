@@ -2606,8 +2606,7 @@
       const base = 8200 * Math.exp(-0.062 * Math.max(1, overallPick - 1)) + 80;
       // (Dec 20, Fable's fourth review) the discount goes by years out from the league's next draft, not by calendar year,
       // so it rolls over with the season (it was hard-coded to 2027 / 2028). 1.0 / 0.90 / 0.82: NUMBERS N156 (no source).
-      // season as a number: the league load stores Number(d.season), but a league saved by an older page may hold a string
-      const out = Number(year) - DRAFT_YEARS[0];   // (Dec 24) the next draft can be this season's own
+      const out = Number(year) - DRAFT_YEARS[0];   // (Dec 24) the next draft can be this season's own, in a league that has renewed
       const yrMult = out <= 0 ? 1.0 : out === 1 ? 0.90 : 0.82;
       return Math.round(base * yrMult);
     }
