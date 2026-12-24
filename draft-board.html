@@ -927,6 +927,30 @@
           ${shown.length ? `<div class="grid sm:grid-cols-2 xl:grid-cols-3 gap-x-5">${shown.map(row).join('')}</div>` : `<div class="text-xs text-slate-500 py-3">${PL.size ? 'Everyone in the pool has been drafted.' : `No ${M.season} player list yet. Prospects come from the Prospects tab; drafted players appear as picks are made.`}</div>`}
           ${list.length > shown.length ? `<button data-opt="more" class="mt-2 w-full text-xs font-semibold py-1 rounded-md bg-slate-100 dark:bg-slate-800">Show all ${list.length}</button>` : ''}</div>`;
     }
+    // ---------- the chance a rookie is still there at a pick (Dec 24 2026; NOTES J55, scripts/backtests/rookie_lasts) ----------
+    // Learned on 197 rookie drafts of 2025 and tested on 248 of 2026 (public 12-team superflex leagues, each at KTC's list of that week): a curve on how far his KTC rank in the class is from the pick. Said 30%, there 27%; 50%, 46%; 72%, 69%.
+    // Shown only where it was tested: after the NFL draft, before anyone has picked (once a draft is under way it failed), 12 teams, superflex, rookies only. Picks 1 to 3 are out: the top few go in KTC's order.
+    const LASTS = { at: 0.771, before: 3.402, after: 2.273, pow: 0.75, from: 4, to: 48, rows: 10, least: 0.1 };   // NUMBERS.md N210
+    const lastsAt = (rank, pick) => { const x = (rank - pick) / Math.pow(pick, LASTS.pow); return 1 / (1 + Math.exp(-(LASTS.at + (x < 0 ? LASTS.before : LASTS.after) * x))); };
+    // each rookie's KTC superflex rank in the class (what the test used, whatever source the hub is on), or null on a board the test doesn't cover
+    function lastsRanks(M, PL) {
+      if (M.madeCount || (M.d && M.d.status !== 'pre_draft') || M.N !== 12 || !CTX.sf || CTX.vetPool || !KTC_RAW || !DRAFT_LATEST || Number(DRAFT_LATEST.season) !== M.season) return null;
+      const v = ktcVals(KTC_RAW), val = e => (v[e.k] && v[e.k][0]) || 0, L = [...PL.all.values()].filter(e => !e.vet && val(e) > 0).sort((a, b) => val(b) - val(a) || a.name.localeCompare(b.name));
+      return L.length >= 24 ? new Map(L.map((e, i) => [e.k, i + 1])) : null;   // fewer than two rounds of rookies on the list: too early
+    }
+    let LAST_AT = null;   // the pick the list starts from (its number), your first one until another is tapped
+    const lastsTxt = p => (p < 0.05 ? '<5%' : p > 0.95 ? '95%+' : `${Math.round(100 * p)}%`);
+    function lastsCard(M, PL, mine, own) {
+      const R = lastsRanks(M, PL), cols = mine.filter(c => c.no >= LASTS.from && c.no <= LASTS.to).slice(0, 3);
+      if (!R || !cols.length) return '';
+      const at = cols.find(c => c.no === LAST_AT) || cols[0];
+      const all = [...R].map(([k, rank]) => ({ e: PL.all.get(k), rank })), star = all.filter(x => STARS.has(x.e.k)), rest = all.filter(x => !STARS.has(x.e.k) && lastsAt(x.rank, at.no) >= LASTS.least).slice(0, LASTS.rows);
+      const cls = p => (p >= 0.75 ? 'text-emerald-700 dark:text-emerald-400' : p >= 0.4 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-700 dark:text-rose-400');
+      const row = x => `<tr data-lasts="${esc(x.e.k)}" class="border-t border-slate-100 dark:border-slate-800"><td class="num pr-2 text-right text-slate-500 dark:text-slate-400">${x.rank}</td><td class="py-1 pr-2 w-full max-w-0"><div class="truncate"><span class="font-bold ${POS[x.e.pos].txt}">${x.e.pos}</span> <span class="font-semibold">${STARS.has(x.e.k) ? '<span class="text-amber-500" title="Starred target">★</span> ' : ''}${esc(x.e.name)}</span></div></td><td class="num px-1.5 text-right text-slate-500 dark:text-slate-400">${x.e.hit != null ? x.e.hit + '%' : '–'}</td>${cols.map(c => { const p = lastsAt(x.rank, c.no); return `<td class="num pl-2 text-right font-bold ${cls(p)}">${lastsTxt(p)}</td>`; }).join('')}</tr>`;
+      return `<div id="lasts" class="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 max-w-xl"><div class="text-xs font-extrabold">Who might still be there</div>
+        <table class="mt-1 w-full text-xs" style="border-spacing:0"><thead><tr class="text-[10.5px] text-slate-500 dark:text-slate-400"><th class="pr-2 text-right font-semibold" title="His KTC superflex rank among this year's rookies">KTC</th><th class="text-left font-semibold">Rookie</th><th class="px-1.5 text-right font-semibold" title="The prospect model's odds of a hit season, as in Best available">Hit</th>${cols.map(c => `<th class="pl-2 text-right" title="Pick ${c.no}">${cols.length > 1 ? `<button type="button" data-lastat="${c.no}" aria-pressed="${c === at}" aria-label="Start the list at ${c.label}" class="num min-h-[44px] sm:min-h-0 font-bold ${c === at ? 'text-violet-700 dark:text-violet-300 underline underline-offset-2' : 'text-slate-500 dark:text-slate-400'}">${c.label}</button>` : `<span class="num font-bold text-violet-700 dark:text-violet-300">${c.label}</span>`}</th>`).join('')}</tr></thead><tbody>${star.concat(rest).map(row).join('')}</tbody></table>
+        <details class="mt-1"><summary class="cursor-pointer text-[11px] text-slate-500 dark:text-slate-400">How this works</summary><p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">The chance each rookie lasts to ${own} pick${cols.length === 1 ? '' : 's'} ${cols.length > 1 ? ' (tap one to start the list there)' : ''}, from 445 rookie drafts of public 12-team superflex leagues in 2025 and 2026. It goes only by how far his KTC rank is from the pick: the rookie ranked right at the pick was still there about two times in three. Learned on 2025 and checked on 2026: when it said 30%, 27% were there; when it said 72%, 69% were. It doesn't know what a team needs. Picks 1 to 3 are left out, since the top few go in order, and the table goes away once the draft starts, where it didn't hold up.</p></details></div>`;
+    }
     // next open pick for the highlighted team (or you) + tier runout before it, using the market-rank projection
     function renderNext(M, PL, G, rid, me, name) {
       const box = $('#nextpick');
@@ -953,12 +977,13 @@
       const chip = a => `<span class="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-xs font-semibold ${a.left.length ? 'bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-200' : 'bg-rose-100 text-rose-800 dark:bg-rose-500/15 dark:text-rose-200'}" title="${esc(a.left.map(e => e.name + ' (' + e.tier + ')').join(', ') || 'none projected')}">${a.pos}: ${a.now ? `${a.now} ${runLbl(a.pos)}-or-better left now, ~${a.left.length} by ${next.label}` : `${runLbl(a.pos)}-or-better all gone`}${a.left.length ? ' (' + esc(a.left.map(e => e.name).join(', ')) + ')' : ''}</span>`;
       box.innerHTML = `<div class="flex flex-wrap items-baseline gap-x-2 gap-y-1">${head}${then ? `<span class="text-slate-500 text-xs">then ${then}</span>` : ''}</div>
         ${alerts.length ? `<div class="flex flex-wrap items-center gap-1.5 mt-1.5"><span class="text-[11px] font-bold text-slate-500">Tier runout:</span>${alerts.map(chip).join('')}</div>
-          <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor; TEs and QBs have no Contributor tier, so Blue Chip / Cornerstone), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">${MODEL_IN.size < 4 ? 'Tier runout needs all four prospect model files, and they haven\'t all loaded.' : `No position is projected to run out of Contributor-or-better players (TE / QB: Cornerstone-or-better) before ${next.label}.`}</p>`}`;
+          <p class="text-[10.5px] text-slate-500 dark:text-slate-400 mt-1">Projection: each pick before yours takes the best player left by market rank, like the ghost picks. Tiers are the Prospect Model's, within position (Blue Chip / Cornerstone / Contributor; TEs and QBs have no Contributor tier, so Blue Chip / Cornerstone), not hit %.</p>` : `<p class="text-[11px] text-slate-500 mt-1">${MODEL_IN.size < 4 ? 'Tier runout needs all four prospect model files, and they haven\'t all loaded.' : `No position is projected to run out of Contributor-or-better players (TE / QB: Cornerstone-or-better) before ${next.label}.`}</p>`}${lastsCard(M, PL, mine, rid === me ? 'your' : 'this team\'s')}`;
       box.classList.remove('hidden');
     }
     const pickName = p => [p.metadata?.first_name, p.metadata?.last_name].filter(Boolean).join(' ') || `Player ${p.player_id}`;
 
     // ---------- events ----------
+    document.addEventListener('click', e => { const b = e.target.closest('[data-lastat]'); if (b) { LAST_AT = Number(b.dataset.lastat); render(); } });
     document.addEventListener('click', e => {
       const st = e.target.closest('[data-star]');
       if (st) { const k = st.dataset.star; STARS.has(k) ? STARS.delete(k) : STARS.add(k); saveStars(); render(); return; }

@@ -24,6 +24,8 @@
 //   9. phones (390): a ghost pick's card shows his own odds and the pick's labeled history; Board and Best available,
 //      nothing scrolls sideways; also with text set 0.8 px wider per letter
 //      (fonts differ by device: on the GitHub runner Best available ran 15 px past the edge, where the page clips it)
+//  10. "Who might still be there" (NOTES J55), with the made-up class on KTC's list: each chance is the lab's curve on his KTC superflex rank and the team's own picks, worked out here a second time; targets
+//      lead; another team's picks when it's highlighted; no table before the NFL draft, once a pick is made, in a one-QB league, one that isn't 12 teams, one that drafts veterans too, or with the class not on KTC
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_draft_board.mjs [repo root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildLeague } from './fixture.mjs';
@@ -34,12 +36,16 @@ const HUB_HOOK = '    function all() {', PAGE_HOOK = '    function render() {';
 const FX = path.join(ROOT, 'tests/site/fixtures/postdraft');
 const POST = { '/draft_latest.json': 'draft_latest.json', '/data/predraft-wr.json': 'predraft-wr.json', '/data/predraft-rb.json': 'predraft-rb.json',
   '/data/predraft-te.json': 'predraft-te.json', '/data/predraft-qb.json': 'predraft-qb.json', '/data/predraft-b2s.json': 'predraft-b2s.json' };
-const MODE = { post: false, draft: false };
+const MODE = { post: false, draft: false, ktc: false };
+// part 10: ktc.json with the made-up class on it, its order nothing like the NFL draft's, and the 1QB order the other way round
+const CLS = Object.keys(JSON.parse(fs.readFileSync(path.join(FX, 'draft_latest.json'), 'utf8')).picks).filter(k => /\|(QB|RB|WR|TE)$/.test(k)).map((k, i) => ({ k, o: (i * 23) % 61 + i / 100 })).sort((a, b) => a.o - b.o).slice(0, 52).map((x, i) => ({ n: x.k.slice(0, x.k.lastIndexOf('|')), pos: x.k.slice(x.k.lastIndexOf('|') + 1), sf: Math.round(7000 * Math.pow(0.95, i)), one: 1000 + 50 * i }));
+const ktcWith = L => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, 'ktc.json'), 'utf8')); d.players.push(...L.map(c => ({ playerName: c.n, position: c.pos, team: 'FA', superflexValues: { value: c.sf }, oneQBValues: { value: c.one }, age: 22, sleeperId: null }))); return JSON.stringify(d); };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]);
   const f = MODE.post && POST[u] ? path.join(FX, POST[u]) : path.join(ROOT, u === '/' ? '/index.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let b = fs.readFileSync(f);
+  if (u === '/ktc.json' && MODE.ktc) b = Buffer.from(ktcWith(MODE.ktc === 'few' ? CLS.slice(0, 20) : CLS));
   if (u === '/index.html') b = b.toString('utf8').replace(HUB_HOOK, `    window.__ev = s => eval(s);\n${HUB_HOOK}`);
   if (u === '/draft-board.html' || u === '/prospects.html') b = b.toString('utf8').replace(PAGE_HOOK, `    window.__ev = s => eval(s);\n${PAGE_HOOK}`);
   r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
@@ -291,6 +297,31 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
   }
   ok('no page errors at 390', !errs.length, errs.join(' | '));
   await ctx.close();
+}
+
+// ================================================================ 10: who might still be there (NOTES J55)
+{
+  const curve = (r, n) => { const x = (r - n) / n ** 0.75; return 1 / (1 + Math.exp(-(0.771 + (r < n ? 3.402 : 2.273) * x))); }, say = p => (p < 0.05 ? '<5%' : p > 0.95 ? '95%+' : `${Math.round(100 * p)}%`);
+  const READ = `(() => { const b = document.getElementById('lasts'); if (!b) return null; return { cols: [...b.querySelectorAll('thead th')].slice(3).map(x => [x.textContent, +x.title.replace('Pick ', '')]), rows: [...b.querySelectorAll('tbody tr')].map(r => ({ k: r.dataset.lasts, c: [...r.cells].map(x => x.innerText.trim()) })), txt: b.innerText, how: b.querySelector('details p').textContent }; })()`;
+  const go = async (o, w = 1280) => { Object.assign(MODE, { post: true, draft: false, ktc: true }, o); const S = await open(w); await S.until(() => S.fev(`!!KTC_RAW && !!DRAFT_LATEST && DRAFT_LATEST.season === ${o.post === false ? 2026 : 2027}`), 20000); await S.fev('render()'); return S; };
+  const S = await go({}), { fev, FJ } = S, a = await FJ(READ), rank = new Map(await FJ(`${JSON.stringify(CLS)}.map((c, i) => [c.pos + '|' + keyName(c.n), i + 1])`)), mine = await FJ(`(() => { const M = model(), me = meRid(M); return M.rows.flatMap(r => r.cells.filter(c => c && !c.made && c.owner === me)).map(c => [c.label, c.no]).sort((x, y) => x[1] - y[1]); })()`);
+  const want = mine.filter(c => c[1] >= 4 && c[1] <= 48).slice(0, 3), right = (t, cols) => t.rows.every(r => rank.has(r.k) && r.c[0] === String(rank.get(r.k)) && cols.every((c, i) => r.c[3 + i] === say(curve(rank.get(r.k), c[1]))));
+  ok(`still there: a table for your next picks (${want.map(c => c[0]).join(', ')}), each chance the lab's curve on his KTC superflex rank (${a && a.rows.length} rookies)`, S.ready && a && JSON.stringify(a.cols) === JSON.stringify(want) && a.rows.length === 10 && right(a, want), JSON.stringify(a && { c: a.cols, r: a.rows.slice(0, 3) }) + JSON.stringify(want));
+  const rk = a ? a.rows.map(r => rank.get(r.k)) : []; ok('still there: in KTC order, starting at the first rookie with a 10% chance to last to your next pick', rk.every((r, i) => !i || r === rk[i - 1] + 1) && curve(rk[0], want[0][1]) >= .1 && (rk[0] === 1 || curve(rk[0] - 1, want[0][1]) < .1), rk.join());
+  ok('still there: the hit odds are the ones in Best available', (await FJ(`${JSON.stringify(a ? a.rows.map(r => [r.k, r.c[2]]) : [])}.every(([k, t]) => { const e = pool(model()).all.get(k); return t === (e.hit != null ? e.hit + '%' : '–'); })`)) === true); ok('still there: the shares it was checked at are in "How this works"', a && /said 30%, 27% were there; when it said 72%, 69% were/.test(a.how) && !BAD.test(a.txt + a.how));
+  const tap = async i => { const hit = await FJ(`(() => { const b = document.querySelectorAll('#lasts [data-lastat]')[${i}], r = b.getBoundingClientRect(), z = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); b.click(); return !!z && (z === b || b.contains(z)); })()`); return hit; }, hit = await tap(1), t2 = await FJ(READ), r2 = t2.rows.map(r => rank.get(r.k)); ok(`still there: a tap on ${want[1][0]} starts the list there, the same chances beside it`, right(t2, want) && curve(r2[0], want[1][1]) >= .1 && curve(r2[0] - 1, want[1][1]) < .1 && r2[0] > rk[0] && hit, `${hit} ${r2.join()}`); await tap(0); ok('still there: and back', JSON.stringify((await FJ(READ)).rows) === JSON.stringify(a.rows));
+  const top = [...rank].find(x => x[1] === 1)[0]; await fev(`(STARS.add(${JSON.stringify(top)}), render())`); const st = await FJ(READ); ok('still there: a starred target leads, however small his chance', st && st.rows[0].k === top && st.rows.length === 11 && st.rows[0].c[3] === say(curve(1, want[0][1])) && right(st, want), JSON.stringify(st && st.rows[0])); await fev(`(STARS.delete(${JSON.stringify(top)}), saveStars(), render())`);
+  const oth = await FJ(`(() => { const M = model(), by = {}; M.rows.forEach(r => r.cells.forEach(c => { if (c && !c.made) (by[c.owner] = by[c.owner] || []).push([c.label, c.no]); })); const e = Object.entries(by).map(([k, v]) => [+k, v.sort((x, y) => x[1] - y[1])]).find(([k, v]) => k !== meRid(M) && v[0][1] <= 3); S.hl = e[0]; render(); return e; })()`), ot = await FJ(READ), ow = oth[1].filter(c => c[1] >= 4 && c[1] <= 48).slice(0, 3);
+  ok(`still there: another team highlighted (its first pick is ${oth[1][0][0]}): its own picks, none before the 4th`, ot && JSON.stringify(ot.cols) === JSON.stringify(ow) && right(ot, ow) && /this team's picks/.test(ot.how), JSON.stringify(ot && ot.cols)); await fev('(S.hl = null, render())');
+  const off = async (nm, on, undo) => { await fev(on); const x = await FJ(READ); await fev(undo); const y = await FJ(READ); return [nm, x === null && y !== null]; }, no = [await off('one QB', '(CTX.sf = false, render())', '(CTX.sf = true, render())'), await off('drafts veterans', '(CTX.vetPool = true, render())', '(CTX.vetPool = false, render())'), ['14 or 10 teams', false]];
+  no[2][1] = (await FJ(`(() => { const M = model(), PL = pool(M); return [!!lastsRanks(M, PL), !!lastsRanks({ ...M, N: 14 }, PL), !!lastsRanks({ ...M, N: 10 }, PL)]; })()`)).join() === 'true,false,false';
+  ok(`still there: not where it wasn't tested (${no.map(x => x[0]).join(', ')})`, no.every(x => x[1]), JSON.stringify(no)); ok('still there: no page errors', !S.errs.length, S.errs.join(' | ')); await S.ctx.close();
+  const none = []; for (const [nm, o] of [['before the NFL draft', { post: false }], ['two picks in', { draft: true }], ['20 of the class on KTC', { ktc: 'few' }], ['none of it on KTC', { ktc: false }]]) { const Z = await go(o), z = await Z.FJ(READ), nx = await Z.fev(`!document.getElementById('nextpick').classList.contains('hidden')`); none.push([nm, z === null && nx === true]); await Z.ctx.close(); }
+  ok(`still there: no table ${none.map(x => x[0]).join(', ')}; the next-pick card is still there`, none.every(x => x[1]), JSON.stringify(none));
+  DRAFT.status = 'pre_draft'; const keep = PICKS.splice(0); { const Z = await go({ draft: true }), z = await Z.FJ(READ); ok('still there: a draft set up on Sleeper with nobody picked yet has the table', z && z.rows.length === 10, JSON.stringify(z && z.cols)); await Z.ctx.close(); } DRAFT.status = 'drafting'; PICKS.push(...keep);
+  { const Z = await go({}, 390), w = await Z.FJ(`({ t: !!document.getElementById('lasts'), w: document.documentElement.scrollWidth, vw: window.innerWidth, name: Math.min(...[...document.querySelectorAll('#lasts tbody td:nth-child(2)')].map(x => x.getBoundingClientRect().width)) })`); ok(`still there: fits a phone, with room for the names (${Math.round(w.name)} px)`, w.t && w.w <= w.vw && w.name >= 90, JSON.stringify(w)); if (process.env.SHOTS) { const el = await Z.fr.$('#nextpick'); await el.screenshot({ path: path.join(process.env.SHOTS, 'lasts_390.png') }); } await Z.ctx.close(); }
+  if (process.env.SHOTS) { const Z = await go({}), el = await Z.fr.$('#nextpick'); await el.screenshot({ path: path.join(process.env.SHOTS, 'lasts_1280.png') }); await Z.ctx.close(); }
+  Object.assign(MODE, { post: false, draft: false, ktc: false });
 }
 
 await browser.close(); srv.close();
