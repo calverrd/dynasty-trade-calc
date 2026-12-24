@@ -252,7 +252,7 @@ export function buildDepthChart(all, gidBySl = statsGidBySleeper()) {
   return { updatedAt: new Date().toISOString(), count, cols: ["sid", "n", "slot", "o", "inj", "gid"], teams };
 }
 
-// data/sleeper-names.json: Sleeper id -> [name, position, team, yearsExp?] for every fantasy-position player who is active, on a
+// data/sleeper-names.json: Sleeper id -> [name, position, team, yearsExp?, rookieYear?] for every fantasy-position player who is active, on a
 // team, or ranked, so the League tab's Matchups box score can name kickers, defenses and deep bench players without
 // the browser downloading Sleeper's full players file. Team defenses have no full_name: "Philadelphia Eagles", else
 // the team code. Built from the same once-a-day download as depth.json.
@@ -268,8 +268,10 @@ export function buildNames(all) {
       ? (`${x.first_name || ""} ${x.last_name || ""}`.trim() || id)
       : (x.full_name || `${x.first_name || ""} ${x.last_name || ""}`.trim());
     if (!n) continue;
-    const yx = Number(x.years_exp);
-    p[id] = Number.isFinite(yx) ? [n, pos, x.team || "", yx] : [n, pos, x.team || ""];   // 4th = Sleeper years_exp (0 = rookie; the Usage Chart's Rookies filter)
+    // 4th = Sleeper years_exp (0 = rookie; the Usage Chart's Rookies filter). 5th (Dec 24 2026), only for a man with no season behind him: his rookie year.
+    // From February the coming class has 0 years as well, and the page has to know them apart: a league's free agents don't include players its own draft is still to come for
+    const yx = Number(x.years_exp), ry = yx > 0 ? 0 : Number((x.metadata || {}).rookie_year) || 0;
+    p[id] = ry ? [n, pos, x.team || "", 0, ry] : Number.isFinite(yx) ? [n, pos, x.team || "", yx] : [n, pos, x.team || ""];
   }
   return { updatedAt: new Date().toISOString(), count: Object.keys(p).length, p };
 }

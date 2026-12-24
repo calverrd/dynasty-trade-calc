@@ -3,7 +3,7 @@
 // build_context.py), (2) the six spellings that left KTC players
 // without a Sleeper ID on Dec 13 2026 now match, (3) ordinary players still match, (4) two-way players get a names-file
 // entry under their offensive position, (5) yesterday's IDs fill today's misses only while Sleeper still lists them at that
-// position (Dec 14, TC-C3). Usage: node tests/site/check_ktc_names.mjs [repo root]
+// position (Dec 14, TC-C3), (6) the names file's 5th column, a rookie's class (Dec 24). Usage: node tests/site/check_ktc_names.mjs [repo root]
 import fs from 'fs'; import path from 'path'; import { pathToFileURL } from 'url';
 const ROOT = path.resolve(process.argv[2] || '.');
 const job = await import(pathToFileURL(path.join(ROOT, 'scripts/update-ktc.mjs')).href);
@@ -39,6 +39,11 @@ const sl = {
   s11: { full_name: 'Josh Allen', position: 'QB', team: 'BUF', active: true },
   s12: { full_name: 'Josh Allen', position: 'LB', team: 'JAX', active: true },              // same name, not a fantasy position
   s13: { full_name: 'Sam Safety', position: 'S', fantasy_positions: ['S', 'DB'], team: 'NE', active: true },   // IDP only
+  s14: { full_name: 'Coming Back', position: 'RB', team: null, active: true, years_exp: 0, metadata: { rookie_year: '2027' } },     // a prospect on Sleeper before the NFL draft
+  s15: { full_name: 'Ray Rookie', position: 'WR', team: 'NYJ', active: true, years_exp: 0, metadata: { rookie_year: '2026' } },
+  s16: { full_name: 'Val Veteran', position: 'WR', team: 'NYJ', active: true, years_exp: 6, metadata: { rookie_year: '2020' } },
+  s17: { full_name: 'No Class', position: 'TE', team: 'NYJ', active: true, years_exp: 0, metadata: null },
+  s18: { full_name: 'No Years', position: 'TE', team: 'NYJ', active: true, years_exp: null, metadata: { rookie_year: '2026' } },
 };
 const ktc = [
   ['Chigoziem Okonkwo', 'TE', 's1'], ['Kenneth Gainwell', 'RB', 's2'], ['Bam Knight', 'RB', 's3'], ['Matthew Hibner', 'TE', 's4'],
@@ -52,6 +57,7 @@ const names = job.buildNames(sl).p;
 check('Travis Hunter in the names file as WR', names.s6 && names.s6[1] === 'WR', JSON.stringify(names.s6 || null));
 check('IDP-only player left out of the names file', !names.s13, JSON.stringify(names.s13 || null));
 check('defensive namesake left out of the names file', !names.s12, JSON.stringify(names.s12 || null));
+check('5th column: his class for a man with no season behind him, nothing for a veteran or when Sleeper doesn\'t say', JSON.stringify([names.s14, names.s15, names.s16, names.s17, names.s18]) === JSON.stringify([['Coming Back', 'RB', '', 0, 2027], ['Ray Rookie', 'WR', 'NYJ', 0, 2026], ['Val Veteran', 'WR', 'NYJ', 6], ['No Class', 'TE', 'NYJ', 0], ['No Years', 'TE', 'NYJ', 0, 2026]]), JSON.stringify([names.s14, names.s15, names.s16, names.s17, names.s18]));
 
 // (Dec 14, Gemini's trade calculator confirmation TC-C3) yesterday's Sleeper ID fills today's miss only while today's
 // Sleeper list still has it under the same offensive position; a match found today is never replaced

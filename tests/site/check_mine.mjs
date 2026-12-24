@@ -51,6 +51,7 @@ const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
   if ((BLOCK.ktc && /^\/ktc(-history)?\.json$/.test(u)) || (BLOCK.depth && u === '/depth.json')) { r.writeHead(500); r.end(); return; }
   if (u === '/depth.json') { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(DEPTH)); return; }
+  if (u === '/data/depth-chart.json') { const d = JSON.parse(fs.readFileSync(f, 'utf8')); Object.values(d.teams).forEach(l => l.forEach(z => { z[4] = z[0] === mineA[0] ? 'Questionable' : ''; })); if (!Object.values(d.teams).some(l => l.some(z => z[0] === mineA[0]))) d.teams.CIN.push([mineA[0], 'My best', 'WR', 9, 'Questionable', '']); r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); return; }   // Questionable is only in this file
   if (u === '/ktc.json') { const k = JSON.parse(fs.readFileSync(f, 'utf8')); k.players.find(p => String(p.sleeperId) === mineA[0]).team = 'ZZZ'; r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(k)); return; }   // KTC still has my best player on another team: Sleeper's list knows better
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
@@ -127,6 +128,7 @@ const tot = [...own.values()].flat().reduce((a, x) => a + x[1], 0), v = s => own
 
   ok('IR slots come from Sleeper, also for a league never opened in this browser', await ev(`mypData().L.map(x => x.irOpen).slice(0, 2).join() === '1,1'`), await ev(`mypData().L.map(x => x.irOpen).join()`));
 
+  ok('a player who\'s only Questionable wears the tag without Scout being opened first, and isn\'t on the hurt list', /Questionable/.test((await page.locator('[data-mypsec="value"] li').allInnerTexts()).find(x => x.includes(nm(mineA[0]))) || '') && !(await txt('[data-mypsec="hurt"]')).includes(nm(mineA[0])), nm(mineA[0]));
   // hurt
   const H = (await page.locator('[data-mypsec="hurt"] li').allInnerTexts()).map(x => x.replace(/\s+/g, ' ').trim()), want = [STASH, mineA[6]].sort((a, b) => v(b) - v(a)).concat([co.players[5], co.players[9]]);
   ok('hurt: reserve lists first, then out, then doubtful; Questionable stays off it', H.length === 4 && H.every((x, i) => x.includes(nm(want[i]))), H);

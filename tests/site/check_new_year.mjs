@@ -8,6 +8,9 @@
 //   F. while the draft is on, picks already made are gone; once it's held, or in September, or in a league before its startup draft, the next draft is the year after
 //   G. last season's standings don't load: the page says so
 //   H. + League with the new league's link; My Players' line; January, with the 2026 NFL season still on: no junk on any tab; phones
+//   L. the same day in the old league and the renewed one: the pages read the same, but for the lines that say what season they're about
+//   I. injury lists stop counting once the 18 weeks are played, and count again in August
+//   K. the coming rookie class, on both price lists from mid-February, isn't a free agent anywhere until the league's own rookie draft is held
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1] [ONLY=<letters of the parts below>] node tests/site/check_new_year.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment, forecast } from './moments.mjs';
@@ -45,21 +48,23 @@ function world(o = {}) {
   b[`/league/${O}`] = { ...copy(lg), league_id: O, name: 'Other League' }; ['users', 'rosters', 'traded_picks'].forEach(k => { b[`/league/${O}/${k}`] = b[`/league/${L}/${k}`]; });
   const list = has => [{ league_id: '5', previous_league_id: '4', name: 'Another one' }, ...(has && o.renewed !== false ? [copy(b[`/league/${N}`])] : []), ...(o.both ? [{ league_id: O2, previous_league_id: O, name: 'Other League' }] : [])];   // Team2 is the commissioner
   b['/user/u1/leagues/nfl/2027'] = list(o.mine !== false); b['/user/u2/leagues/nfl/2027'] = b['/user/u3/leagues/nfl/2027'] = list(true); if (o.com !== false) b[`/league/${L}/users`][1].is_owner = true;
+  if (o.edit) o.edit(B);
   return B;
 }
 const lgOf = (id, x = {}) => ({ id, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto', ...x });
-async function open(o, { id = L, saved, dead, width = 1280, hash = 'calc', tw = 0 } = {}) {
+async function open(o, { id = L, saved, dead, slow, width = 1280, hash = 'calc', tw = 0 } = {}) {
   const B = world(o), S = { dead: dead || (() => false), n: {} }, ctx = await browser.newContext({ viewport: { width, height: 900 }, timezoneId: 'America/Chicago' }), page = await ctx.newPage(), errs = [];
   await page.clock.setFixedTime(new Date((o.M || JAN).now || JAN.now)); page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
   await page.addInitScript(([a, s]) => { try { if (!localStorage.getItem('dtv_hub_leagues_v2')) { localStorage.setItem('dtv_hub_active_league_v2', a); localStorage.setItem('dtv_hub_leagues_v2', JSON.stringify(s)); } } catch (e) { /* */ } }, [id, saved || [lgOf(id)]]);
   const js = (route, x) => route.fulfill({ body: JSON.stringify(x), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });
-  await page.route(/./, route => {
-    const url = route.request().url(), u = new URL(url), p = u.pathname.replace('/v1', ''); S.n[p] = (S.n[p] || 0) + 1;
+  await page.route(/./, async route => {
+    const url = route.request().url(); if (slow && slow.test(url)) await sleep(6000); const u = new URL(url), p = u.pathname.replace('/v1', ''); S.n[p] = (S.n[p] || 0) + 1;
     if (S.dead(url)) return u.host.startsWith('localhost') ? route.fulfill({ status: 404, body: '' }) : route.fulfill({ status: 503, body: '', headers: { 'access-control-allow-origin': '*' } });
     if (u.host.startsWith('localhost')) { const f = u.pathname.slice(1); return B.files[f] && fs.existsSync(path.join(ROOT, f)) ? js(route, B.files[f](JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8')))) : route.continue(); }
     if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
     if (/api\.sleeper\.com/.test(u.host)) return js(route, B.sleeperProj(url));
-    if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) return js(route, B.schedOf(+u.pathname.split('/').pop())); return js(route, B.body[p] !== undefined ? B.body[p] : []); }
+    if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) { const y = +u.pathname.split('/').pop(); return js(route, y === 2027 && ((o.M || JAN).now || JAN.now) < '2027-05-13' ? [] : B.schedOf(y)); }   // the NFL posts its schedule in May: Sleeper's 2027 list was empty on Dec 24 2026
+      return js(route, B.body[p] !== undefined ? B.body[p] : []); }
     if (/open-meteo/.test(u.host)) return js(route, forecast(url));
     if (/fantasycalc/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });
     return route.fulfill({ body: '' });
@@ -134,7 +139,7 @@ if (part('M')) { // a league that isn't the open one: My Players finds it and sw
 if (part('C')) {
   if (!before) { const O = await open({}); before = JSON.parse(await O.ev(`JSON.stringify(${TEAMS})`)); await O.ctx.close(); }
   const S = await open({}, { id: N }), { page, ev } = S, T = JSON.parse(await ev(`JSON.stringify(${TEAMS})`)), yrs = JSON.parse(await ev('JSON.stringify([DRAFT_YEARS, DRAFT_DUE])'));
-  ok('C the next draft is this season\'s own, still to come', J(yrs) === J([[2027, 2028, 2029], { set: false }]), J(yrs));
+  ok('C the next draft is this season\'s own, still to come', J(yrs) === J([[2027, 2028, 2029], { set: false, last: 2026 }]), J(yrs));
   ok('C every 2027 pick is with the team Sleeper has it with', J(count(T, 2027)) === J(own(2027)) && Object.values(count(T, 2027)).reduce((a, b) => a + b) === 48, J(count(T, 2027)));
   ok('C each team is worth exactly what it was in the old league, to the pick', J(T) === J(before), Object.keys(T).filter(r => J(T[r]) !== J(before[r])).map(r => `${r}: ${T[r].v} / ${before[r].v} slot ${T[r].slot} / ${before[r].slot}`).join('; '));
   await page.evaluate(() => { try { localStorage.setItem('dtc_lgsub', 'draft'); } catch (e) { /* */ } }); await ev(`switchTab('league')`); await sleep(900);
@@ -185,6 +190,59 @@ if (part('G')) { const S = await open({}, { id: N, dead: u => new RegExp(`league
 if (part('H')) {
   const S = await open({}, { saved: [lgOf(L, { qbValMode: '1qb', draftOrder: 'maxpf' }), lgOf('7')] }), { page, ev } = S, add = id => page.evaluate(id => { document.getElementById('btnOpenLeagueModal').click(); document.getElementById('newLeagueInput').value = `https://sleeper.com/leagues/${id}/team`; document.getElementById('newLeagueUser').value = ''; document.getElementById('btnAddLeague').click(); }, id); await add(N); await sleep(2500);
   const sv = JSON.parse(await ev('JSON.stringify(savedLeagues.map(l => [l.id, l.me, l.qbValMode, l.draftOrder, l.was || null]))')); ok('H + League with the new link takes last season\'s place', sv.length === 2 && J(sv[0]) === J([N, 'Team1', '1qb', 'maxpf', [L]]) && sv[1][0] === '7', J(sv)); await add(L); await sleep(2500); const s2 = JSON.parse(await ev('JSON.stringify([savedLeagues.map(l => [l.id, !!l.keep]), activeLeague.id])')); ok('H and last season\'s can be added back to look at', J(s2) === J([[[N, false], ['7', false], [L, true]], L]), J(s2)); await S.page.click('button[data-renew="go"]').catch(() => {}); await sleep(1500); const s3 = JSON.parse(await ev('JSON.stringify([savedLeagues.map(l => [l.id, l.me, l.qbValMode, !!l.keep]), activeLeague.id])')); ok('H and switching from there leaves one entry, with the new league\'s settings', J(s3) === J([[['7', 'Team1', 'auto', false], [N, 'Team1', '1qb', false]], N]), J(s3)); await S.ctx.close();
+}
+// ---- L: what a renewal changes on the pages, on the same day
+if (part('L')) {
+  const TR = `(() => { const k = r => owners.find(o => T[o].rid === r), a = k(1), b = k(3), top = o => T[o].ids.slice().sort((x, y) => V[y] - V[x]); st.tA = a; st.tB = b; st.A = [{ id: top(a)[0], via: '' }]; st.B = [{ id: top(b)[1], via: '' }, { id: top(b)[4], via: '' }, { id: T[b].pk[0][0], via: '' }]; renderCalc(); return true; })()`, got = {};
+  for (const id of [L, N]) { const S = await open({}, { id, saved: [lgOf(id, id === N ? { was: [L] } : {})] }), { page, ev } = S, X = got[id] = {}, main = () => page.evaluate(() => document.querySelector('main').innerText.split('\n').map(x => x.trim()).filter(Boolean)); await ev('muEnsureNames()'); await ev(TR); await sleep(2500); X['a trade'] = await main();
+    for (const [t, sub] of [['chart'], ['league', 'rankings'], ['league', 'draft'], ['scout', 'signals'], ['scout', 'waivers'], ['scout', 'cheat']]) { await ev(`switchTab('${t}')`);
+      if (t === 'league') await page.click(`#lgTabs [data-lgsub="${sub}"]`); if (t === 'scout') await page.evaluate(k => { document.querySelector(`#scTabs [data-scsub="${k === 'cheat' ? 'waivers' : k}"]`).click(); if (k !== 'signals') document.querySelector(`[data-wview="${k === 'cheat' ? 'cheat' : 'list'}"]`).click(); }, sub); await sleep(1500); X[`${t} ${sub || ''}`.trim()] = await main(); }
+    X.arch = await ev(`JSON.stringify(owners.map(o => teamArchetype(o).label))`); X.errs = S.errs; X.season = await ev('scoutSeason()'); await S.ctx.close(); }
+  const A = got[L], B = got[N], plain = (k, x) => (/^league/.test(k) ? x.map(l => l.replace(/ in 2026$/, '').replace(/2026 (?=(RECORD|MAX PF)\b)/g, '')).filter(l => !/^(Season over|Not started|By last season's final standings.*)$/.test(l)) : x);
+  for (const k of Object.keys(A).filter(k => Array.isArray(A[k]) && k !== 'errs')) { const a = plain(k, A[k]), b = plain(k, B[k]), i = a.findIndex((l, j) => l !== b[j]); ok(`L ${k}: the same after the renewal as before it, line for line (${a.length})`, a.length > 20 && a.length === b.length && i < 0, i < 0 ? `${a.length} / ${b.length}` : `${a[i]} -> ${b[i]}`); }
+  ok('L team types too: Contender, Retool and Rebuild go by last season until the draft', A.arch === B.arch && new Set(JSON.parse(B.arch)).size === 3, `${A.arch} | ${B.arch}`);
+  ok('L and the renewed league says which season its records and Max PF are from', B['league rankings'].some(l => /^\d+-\d+ · Max PF [\d,]+ in 2026$/.test(l)) && B['league rankings'].some(l => /2026 RECORD\s+2026 MAX PF/.test(l)) && !A['league rankings'].some(l => /in 2026$|2026 RECORD/.test(l)), J(B['league rankings'].filter(l => /Max PF|RECORD/i.test(l)).slice(0, 3)));
+  ok('L the NFL season in view is the one just played', A.season === 2026 && B.season === 2026 && !A.errs.length && !B.errs.length, J([A.season, B.season, A.errs, B.errs]));
+}
+// ---- I: injury lists
+if (part('I')) {
+  const S = await open({ renewed: false, M: { now: '2026-12-27T19:30Z', week: 16, type: 'regular' } }), { page, ev } = S, at = async iso => { await page.clock.setFixedTime(new Date(iso)); return JSON.parse(await ev(`(() => { recompute(); const full = solveLineup(T.team1.ids, id => P[id].rdv || 0, waiverFill('rdv')).total; return JSON.stringify([seasonDone(), longOut(${hurt}, 'team1'), longOut(${slot}, 'team1'), Math.round(winNowOf(T.team1.ids)) === Math.round(full)]); })()`)); };
+  const [hurt, slot] = JSON.parse(await ev(`(() => { const a = T.team1.ids.slice().sort((x, y) => (P[y].rdv || 0) - (P[x].rdv || 0)); DEPTH = { teams: {}, inj: {}, out: { [sidOf(P[a[0]])]: 'IR' } }; T.team1.res = [a[1]]; return JSON.stringify([a[0], a[1]]); })()`));
+  const last = S.B.schedOf(2026).filter(g => g.week === 18).map(g => g.date).sort().pop(), sun = JSON.parse(await ev(`JSON.stringify([weekSunday(2026, 1), weekSunday(2026, 18), weekSunday(2027, 1)].map(d => d.toISOString().slice(0, 10)))`)); ok('I Week 1 and Week 18 by the calendar, and the season\'s last game', J(sun) === J(['2026-09-13', '2027-01-10', '2027-09-12']) && last <= '2027-01-10', J([sun, last]));
+  const wk16 = await at('2026-12-27T19:30Z'), wk18 = await at('2027-01-11T05:00Z'), over = await at('2027-01-11T14:00Z'), feb = await at('2027-02-20T18:00Z'), jul = await at('2027-07-31T18:00Z');
+  ok('I during the season, through Week 18\'s Sunday night: a man on IR and one in an IR slot are out of Win Now', J(wk16) === J([false, 'on IR', 'currently in an IR slot', false]) && J(wk18) === J(wk16), J([wk16, wk18]));
+  ok('I from the Monday after, all winter: both count at what they\'re worth', [over, feb, jul].every(x => J(x) === J([true, null, null, true])), J([over, feb, jul])); await S.ctx.close();
+  const A = await open({ status: 'in_season', M: { now: '2027-08-20T18:00Z', week: 1, type: 'pre' } }, { id: N }), x = JSON.parse(await A.ev(`(() => { const a = T.team1.ids[0]; DEPTH = { teams: {}, inj: {}, out: { [sidOf(P[a])]: 'PUP' } }; return JSON.stringify([scoutSeason(), seasonDone(), longOut(a, 'team1')]); })()`)); ok('I in August, with a new season in view, they\'re out again', J(x) === J([2027, false, 'on PUP']), J(x)); await A.ctx.close();
+}
+// ---- K: the coming rookie class
+if (part('K')) {
+  const board = pos => { const d = JSON.parse(fs.readFileSync(path.join(ROOT, `data/predraft-${pos}.json`), 'utf8')), i = d.fields.indexOf('n'), y = d.fields.indexOf('yr'), on = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'ktc.json'), 'utf8')).players.map(p => p.playerName)); return d.rows.find(r => r[y] === 2027 && !on.has(r[i]))[i]; };
+  const wr = board('wr'), qb = board('qb'), vet = board('rb'), all = [['Prospect Alpha', 'RB', '99001', 6300, 4600, [0, 2027]], [wr, 'WR', '', 6100, 0, null], [qb, 'QB', '99003', 5600, 3100, [0]], [vet, 'RB', '99004', 4100, 1500, [5]], ['Undrafted Echo', 'WR', '99005', 3900, 900, [0, 2026]]], names = all.slice(0, 3).map(x => x[0]);   // his class from Sleeper; from our board, without a Sleeper ID; from our board; a veteran nobody has, with a prospect's name; one of last year's rookies nobody has
+  const edit = B => {
+    const was = B.files['ktc.json'] || (d => d), n0 = B.files['data/sleeper-names.json'] || (d => d), f = 'data/fc/fc-sf-ppr1-none.json', f0 = B.files[f] || (d => d);
+    B.files['ktc.json'] = d => { const x = was(d), t = v => ({ value: v, tep: { value: v }, tepp: { value: v }, teppp: { value: v } }); return { ...x, players: x.players.concat(all.map(([n, pos, sid, v]) => ({ playerName: n, position: pos, team: 'FA', superflexValues: t(v), oneQBValues: t(v), age: 21.5, ...(sid ? { sleeperId: sid } : {}) }))) }; };
+    B.files['data/sleeper-names.json'] = d => { const x = n0(d); return { ...x, p: { ...x.p, ...Object.fromEntries(all.filter(a => a[2]).map(([n, pos, sid, , , c]) => [sid, [n, pos, '', ...c]])) } }; };
+    B.files[f] = d => { const x = f0(d); return { ...x, players: x.players.concat(all.filter(a => a[2]).map(([n, pos, sid, v, r]) => [sid, n, pos, 'FA', 21.5, v, r, 0])) }; };
+    [N, O].forEach(id => { const R = B.body[`/league/${id}/rosters`]; if (id === O && R) B.body[`/league/${id}/rosters`] = R.map((r, i) => (i ? r : { ...r, players: r.players.concat('99001') })); });   // the other league has held its draft: he's on your team there
+  };
+  const Q = `JSON.stringify((() => { const id = n => P.findIndex(p => p.name === n), C = ${J(all.map(a => a[0]))}.map(id), lv = (kind, pos, skip) => { const x = P.filter(p => p && !p.pick && p.pos === pos && !OWN[p.id] && !skip.includes(p.id) && !longOut(p.id, null)).map(p => (kind === 'rdv' ? p.rdv || 0 : V[p.id] || 0)).filter(v => v > 0).sort((a, b) => b - a); return x.length >= 3 ? x[1] : -1; }, no = C.slice(0, 3);
+    return { C, not: C.map(i => i >= 0 && notYet(P[i])), free: C.map(i => i >= 0 && isFree(P[i])), fas: topFreeAgents('retool', 6).map(i => P[i].name), lvl: ['QB', 'RB', 'WR'].map(pos => [waiverLevel('dyn')[pos], lv('dyn', pos, no), lv('dyn', pos, [])]), own: C.map(ownTxt), room: (r => r && [r.last, r.cap])(rosterRoom()), V: C.map(i => V[i]) }; })())`;
+  const room = (S, skip) => S.ev(`JSON.stringify((() => { const R = rosterRoom(), a = P.filter(p => !p.pick && !/^(K|DEF|DST)$/.test(p.pos) && !${J(skip)}.includes(p.name)).map(p => V[p.id] || 0).concat(owners.flatMap(o => { const k = T[o].pk.filter(x => P[x[0]].year === R.y && P[x[0]].rd <= 4).map(x => V[x[0]] || 0); while (k.length < T[o].nextPicks) k.push(0); return k; })).sort((x, y) => y - x); return [R.last, a[R.cap - 1]]; })())`).then(JSON.parse);
+  for (const [nm, o, x] of [['March, a league that hasn\'t renewed', { renewed: false }, {}], ['March, the renewed league', {}, { id: N }]]) {
+    const S = await open({ ...o, edit, M: { now: '2027-03-10T18:00Z', week: 0, type: 'off' } }, x), { page, ev } = S; await ev('muEnsureNames()'); await sleep(900); const q = JSON.parse(await ev(Q));
+    ok(`K ${nm}: next year's rookies are on the price list, and they aren't free agents; a veteran and last year's rookie are`, q.C.every(i => i >= 0) && q.V.every(v => v > 3000) && J(q.not) === J([true, true, true, false, false]) && J(q.free) === J([false, false, false, true, true]), J(q));
+    ok(`K ${nm}: nor among the best adds, nor in the waiver level that fills an empty spot`, q.fas.slice(0, 2).join() === `${vet},Undrafted Echo` && !q.fas.some(n => names.includes(n)) && q.lvl.every(([got, want, wrong]) => got === want || want < 0) && q.lvl.some(([got, , wrong]) => got !== wrong), J([q.fas, q.lvl]));
+    ok(`K ${nm}: the chart and the player card say what he is`, J(q.own) === J(['2027 rookie', '2027 rookie', '2027 rookie', 'Free Agent', 'Free Agent']), J(q.own)); const r = await room(S, names); ok(`K ${nm}: the league's last spot isn't pushed up by them (each pick is already a rookie)`, r[0] === r[1] && r[0] > 0, J(r));
+    await ev(`switchTab('scout')`); await page.evaluate(() => { document.querySelector('#scTabs [data-scsub="waivers"]').click(); document.querySelector('[data-wview="list"]').click(); }); await sleep(1500); const w = await page.evaluate(() => document.getElementById('waiverBody').innerText); ok(`K ${nm}: Waivers doesn't list them`, w.includes(vet) && /Undrafted Echo/.test(w) && !names.some(n => w.includes(n)), w.slice(0, 300));
+    const tr = await ev(`(() => { const a = 'team1', b = 'team3', top = o => T[o].ids.slice().sort((x, y) => V[y] - V[x]); activeLeague.rosterCap = T[a].nAct; st.tA = a; st.tB = b; st.A = [{ id: top(a)[2], via: '' }, { id: top(a)[6], via: '' }]; st.B = [{ id: top(b)[0], via: '' }]; switchTab('calc'); renderCalc(); return true; })()`); await sleep(1500); const t = await page.evaluate(() => document.getElementById('tradeTake').textContent.replace(/\s+/g, ' ')); ok(`K ${nm}: a trade that opens a spot counts the veteran for it, not a rookie`, tr && new RegExp(`top free agents? for a [^:]*: ${vet}`).test(t) && !names.some(n => t.includes(n)), (t.match(/Opens a roster spot[^.]*\./) || [t.slice(0, 200)])[0]);
+    ok(`K ${nm}: no page errors`, !S.errs.length, S.errs.join(' | ')); await S.ctx.close();
+  }
+  { const S = await open({ edit, status: 'in_season', done: true, M: { now: '2027-05-20T18:00Z', week: 0, type: 'off' } }, { id: N }), q = JSON.parse(await S.ev(Q)); ok('K once the league has held its draft, one nobody took is a free agent', J(q.free) === J([true, true, true, true, true]) && names.includes(q.fas[0]), J([q.free, q.fas])); await S.ctx.close(); }
+  { const S = await open({ edit, M: { now: '2027-03-10T18:00Z', week: 0, type: 'off' } }, { id: N, dead: u => /sleeper-names/.test(u) }), q = JSON.parse(await S.ev(Q)); ok('K without the names file our own board still knows most of them', J(q.not.filter((x, i) => i !== 3)) === J([false, true, true, false]) && !S.errs.length, J([q.not, S.errs])); await S.ctx.close(); }
+  { const S = await open({ edit, M: { now: '2027-03-10T18:00Z', week: 0, type: 'off' } }, { id: N, slow: /sleeper-names/ }), a = JSON.parse(await S.ev(Q)); for (let i = 0; i < 40 && !(await S.ev('!!SL_YEAR')); i++) await sleep(300); await sleep(600); const b = JSON.parse(await S.ev(Q)); ok('K when the names file comes late, the lists made without it are made again', a.fas[0] === 'Prospect Alpha' && b.fas[0] === vet && b.lvl.every(([got, want]) => got === want || want < 0), J([a.fas.slice(0, 2), b.fas.slice(0, 2)])); await S.ctx.close(); }
+  { // My Players: on your team where the draft has been held, still to be drafted in the renewed one
+    const mk = held => ({ edit: B => { edit(B); if (held) { B.body[`/league/${N}`].status = 'in_season'; } B.body[`/league/${O}`] = { ...B.body[`/league/${O}`], season: '2027', status: 'in_season' }; }, M: { now: '2027-05-20T18:00Z', week: 0, type: 'off' } }), free = async held => { const S = await open(mk(held), { id: N, saved: [lgOf(N, { name: 'Late Draft' }), lgOf(O, { name: 'Early Draft' })] }); await S.ev(`switchTab('mine')`); await sleep(2200); const t = await S.page.evaluate(() => (document.querySelector('[data-mypsec="free"]') || { innerText: '' }).innerText); await S.ctx.close(); return t; };
+    const a = await free(false), b = await free(true); ok('K My Players: a rookie of yours isn\'t "free" in a league whose draft is still to come, and is once it\'s held', /free in another/i.test(a) && !/Prospect Alpha/.test(a) && /Prospect Alpha/.test(b), `${a.slice(0, 200)} | ${b.slice(0, 200)}`); }
 }
 const JUNK = /\bNaN\b|\bundefined\b|\[object |\bInfinity\b|Invalid Date|\bnull\b/;
 if (part('J')) for (const [nm, M] of [['Jan 6, Week 18 still to play', { now: '2027-01-06T18:00Z', week: 18, type: 'regular' }], ['February', { now: '2027-02-20T18:00Z', week: 0, type: 'off' }]]) for (const width of [1280, 390]) {
