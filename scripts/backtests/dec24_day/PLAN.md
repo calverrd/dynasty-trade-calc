@@ -31,3 +31,36 @@ together at the headline marks (WR 14+, RB 14+, TE 12+, QB 20+). Those older cla
 Pass = pooled log loss below the same forms without them, 90% range (13 classes resampled) below 0, better in more than half the classes, walk-forward 2016-23 below 0, no position worse by
 more than 0.005. Printed beside it, not part of the rule: three marks averaged, AUC, hits among the top names. Shuffled results first.
 **Expected:** small. The Dec 21 look that added 1999-2010 to the pick curve alone gave -0.0010 [-0.0048, +0.0026].
+
+### Results of parts R and P (written after the runs; out/)
+- **R1: M holds.** On 457 WR / RB / QB rookies of 1999-2010 that no version had seen: every-week log loss 0.3680 -> 0.3598, -0.0082 [90% -0.0118, -0.0047], better in 9 of 12 classes; season end
+  0.3643 -> 0.3521, -0.0122 [-0.0161, -0.0082], 11 of 12; better at WR, RB and QB. On shuffled results it had no edge (+0.0065). S and Y are better there too (-0.0049, -0.0132).
+- **R2: no.** Adding those classes to the fit: today's model -0.0009 [95% -0.0080, +0.0053], M -0.0002 [-0.0057, +0.0045].
+- **P1: no.** -0.0005 [90% -0.0036, +0.0020], 7 of 13 classes; same hits among the top names at WR, RB and TE, one fewer at QB.
+
+## Part W. The weekly projection: team context (filed Dec 24 before any 2022+ score)
+**Idea.** The live number corrects each player on his own inputs. Sleeper projects players one by one, and nobody checks that a team adds up. New inputs, all known before kickoff:
+- **teammates** (wkfeat.py): target and carry share normally held by teammates ruled out of this game (Out / Doubtful on the final report, or a reserve list), the same averaged over his own last 4 games, and
+  the difference, so a teammate coming *back* counts (the live inputs only see one leaving); the difference again within his position;
+- **Sleeper's own numbers added up by team** (wk_lib.py `context`): touchdowns against the betting line's team total, passing yards and touchdowns against the receivers' sum, team sums, his share of
+  targets, carries and points, and how far that is from his real recent share;
+- **his place in the group**: his rank at his position on his team, the points of the others there; **his QB**: the same one as last game, his number against this team's QBs so far;
+- **rest** days, each side.
+**Development, 2018-2021 only, each season held out** (wk_dev.py, wk_dev2.py; 9 kinds of input, 8 combinations, 9 strengths of fit). Against the shipped form's -0.070: the four and rest, -0.227 squared error,
+4 of 4 seasons, every position. Tried and left out: hurt exits, defenders and linemen ruled out, the Schedule Edge, the other team's sums (nothing, or no more once these are in).
+- **A leak found and dropped in development:** one more input, our own numbers added up by team, was made from players who ended up on the field, so it knew who sat. It's gone; every team input is now made from Sleeper's
+  whole feed (wk_lib.py `feed`), whoever played.
+- **What Sleeper's archive knows:** it's the number at kickoff. Of players it has at 5+ points 0.1-0.8% a season didn't play, and 2-11% of the Questionables who sat still have a number: late scratches are out of the feed. So the
+  gain was split in development: team-weeks where no Questionable teammate sat, -0.22 to -0.23 on 14,705 rows; the others -0.13 to -0.26 on 4,665. It isn't about late scratches.
+**Frozen form.** stack_lab's own-model form (ridge penalty 3000 by position and trees, averaged, on what the fixed blend missed), its inputs plus `NEW` in wk_lib.py. Nothing else changes. No expert ranks.
+**Score (1 look; 2022-2025 walk-forward, once).** Against **the live number** (E+ fit with the ranks in and served with them blank, as the site runs it). Passes if:
+1. squared error lower with its 95% range (3,000 draws, the wider of player and season-week clusters) below 0;
+2. better in 3 of 4 seasons, and no position worse with its range wholly above 0;
+3. bias-matched miss not higher;
+4. start/sit pairs not lower;
+5. still lower on team-weeks where no Questionable teammate sat.
+**Then** 2026 Weeks 1-15 once, as a veto only: it fails if its range is wholly above 0. Those weeks were used once before for this tool, so they aren't fresh; Weeks 16-18 aren't touched.
+**Then, early in the week** (`--early`): every projected player moved back by a real first-run-to-last-run move, each team's sums made again. If it doesn't hold there (range below 0, 3 of 4 seasons), the new inputs are for game-day runs only.
+Before all of it, `--shuffle`: the new inputs handed to other players of the same position and week must not help.
+**Where I'd look hardest for my own error:** 2022-2025 has now been read by several weekly labs (this form isn't one of them, and nothing here was chosen on it). Rows are players who were on the field, for every column alike.
+Reserve-list status comes from nflverse's weekly rosters; the live build has to get the same from what it can download that morning.

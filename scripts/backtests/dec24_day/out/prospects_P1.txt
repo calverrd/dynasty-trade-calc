@@ -1,0 +1,33 @@
+WR: 414 players of 2011-2023 (39 at 14+), 195 of 2005-2010 added (12 hits)
+RB: 283 players of 2011-2023 (36 at 14+), 121 of 2005-2010 added (16 hits)
+TE: 183 players of 2011-2023 (14 at 12+), 92 of 2005-2010 added (7 hits)
+QB: 150 players of 2011-2023 (30 at 20+), 75 of 2005-2010 added (2 hits)
+
+all four: error 0.2625 -> 0.2621
+  headline mark, each class held out: -0.0005 [90% -0.0036, +0.0020], better in 7 of 13
+  three marks averaged: +0.0008 [90% -0.0018, +0.0029], better in 3 of 13
+  walk-forward 2016-23, headline: -0.0023 [90% -0.0076, +0.0017], better in 4 of 8
+
+WR: error 0.2519 -> 0.2511
+  headline mark, each class held out: -0.0008 [90% -0.0030, +0.0016], better in 8 of 13
+  three marks averaged: -0.0001 [90% -0.0025, +0.0025], better in 6 of 13
+  walk-forward 2016-23, headline: +0.0005 [90% -0.0018, +0.0030], better in 3 of 8
+  AUC 0.822 -> 0.826; hits in the top 20 names 9 -> 9; average said 0.093 -> 0.093, did 0.094
+
+RB: error 0.2744 -> 0.2740
+  headline mark, each class held out: -0.0004 [90% -0.0104, +0.0070], better in 4 of 13
+  three marks averaged: +0.0006 [90% -0.0059, +0.0054], better in 3 of 13
+  walk-forward 2016-23, headline: -0.0106 [90% -0.0314, +0.0043], better in 5 of 8
+  AUC 0.863 -> 0.863; hits in the top 12 names 10 -> 10; average said 0.127 -> 0.126, did 0.127
+
+TE: error 0.2132 -> 0.2138
+  headline mark, each class held out: +0.0006 [90% -0.0032, +0.0045], better in 7 of 13
+  three marks averaged: +0.0031 [90% +0.0006, +0.0057], better in 5 of 13
+  walk-forward 2016-23, headline: -0.0005 [90% -0.0052, +0.0028], better in 3 of 8
+  AUC 0.869 -> 0.862; hits in the top 10 names 5 -> 5; average said 0.076 -> 0.076, did 0.077
+
+QB: error 0.3296 -> 0.3287
+  headline mark, each class held out: -0.0009 [90% -0.0053, +0.0034], better in 7 of 13
+  three marks averaged: +0.0008 [90% -0.0038, +0.0057], better in 8 of 13
+  walk-forward 2016-23, headline: +0.0026 [90% -0.0068, +0.0113], better in 3 of 8
+  AUC 0.868 -> 0.869; hits in the top 23 names 17 -> 16; average said 0.201 -> 0.191, did 0.200
