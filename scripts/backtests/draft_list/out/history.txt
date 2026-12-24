@@ -1,24 +1,24 @@
-stamp: plan draft_list/PLAN.md sha256 9702b50f7928, commit 9ea80ed at 2026-12-24T16:50:28-06:00, EDITED SINCE THAT COMMIT; script sha256 d1892b561701 (not committed as run); run started 2026-12-24T17:13:30-06:00
-locked_2024.csv sha256 4013b121c09489c08ce99cd397dc41071ec6cf1d5a4b28f144722424399e1675
+stamp: plan draft_list/PLAN.md sha256 9702b50f7928, commit 30895ed at 2026-12-24T17:13:47-06:00; script sha256 57bdd348194c (not committed as run); run started 2026-12-24T17:14:44-06:00
+locked_2024.csv sha256 180f274aae21ed88d26255a1b2da2166617af1ecce11aa46f2013f517b664e22
 rows: drafted QB / RB / WR / TE with model odds, classes 2011-2023 (1030 men); results through 2025; no 2024-2026 class is graded. One team drafts off the list from every seat, 1,500 drafts a seat; the rest draft by the market
 
 Graded on Years 1-3 worth, 13 classes: % over the market's haul
-  League A: market 299, list 323: +8.2% [+1.5, +14.9], up in 9 of 13; real prices (2019 on) +9.4% [-2.2, +20.9], up in 4 of 5
-  League B: market 239, list 260: +9.0% [+2.7, +15.3], up in 9 of 13; real prices (2019 on) +13.8% [+0.2, +27.4], up in 4 of 5
-  League C: market 170, list 208: +22.1% [+9.3, +35.2], up in 9 of 13; real prices (2019 on) +18.6% [-17.1, +54.3], up in 3 of 5
-  League D: market 159, list 205: +28.7% [+10.8, +46.7], up in 9 of 13; real prices (2019 on) +21.0% [-21.8, +63.7], up in 3 of 5
-  All four together: +17.0% [+8.5, +26.0], up in 12 of 13; by class 2011 +17, 2012 +3, 2013 +21, 2014 -10, 2015 +22, 2016 +1, 2017 +65, 2018 +24, 2019 +19, 2020 +44, 2021 +2, 2022 +11, 2023 +2
-  Without the two best classes: +10.2%
-  superflex pair (League A and B): +8.6% [+2.3, +14.9], up in 9 of 13; one class's sd 15 points, floor -15.7%; by class 2011 -5, 2012 -10, 2013 +13, 2014 -11, 2015 +16, 2016 +7, 2017 +39, 2018 +5, 2019 +10, 2020 +8, 2021 +14, 2022 -5, 2023 +31
-  oneqb pair (League C and D): +25.4% [+10.2, +40.5], up in 9 of 13; one class's sd 34 points, floor -30.9%; by class 2011 +40, 2012 +15, 2013 +29, 2014 -10, 2015 +28, 2016 -6, 2017 +91, 2018 +43, 2019 +28, 2020 +79, 2021 -10, 2022 +28, 2023 -26
+  League A: market 299, list 324: +8.2% [+4.2, +12.4], up in 9 of 13; real prices (2019 on) +9.0% [+2.1, +16.0], up in 4 of 5
+  League B: market 239, list 259: +8.3% [+4.8, +11.7], up in 11 of 13; real prices (2019 on) +10.7% [+5.4, +15.9], up in 5 of 5
+  League C: market 170, list 189: +11.1% [+5.5, +17.2], up in 10 of 13; real prices (2019 on) +5.6% [-3.0, +14.3], up in 3 of 5
+  League D: market 159, list 185: +16.3% [+9.2, +23.4], up in 10 of 13; real prices (2019 on) +12.3% [-1.3, +26.0], up in 3 of 5
+  All four together: +11.0% [+7.2, +15.3], up in 13 of 13; by class 2011 +13, 2012 +4, 2013 +15, 2014 +3, 2015 +13, 2016 +2, 2017 +37, 2018 +8, 2019 +13, 2020 +12, 2021 +2, 2022 +12, 2023 +8
+  Without the two best classes: +8.2%
+  superflex pair (League A and B): +8.2% [+4.6, +12.0], up in 10 of 13; one class's sd 9 points, floor -6.3%; by class 2011 -4, 2012 -1, 2013 +15, 2014 +4, 2015 +11, 2016 +7, 2017 +28, 2018 -2, 2019 +12, 2020 +7, 2021 +10, 2022 +3, 2023 +19
+  oneqb pair (League C and D): +13.7% [+7.4, +20.3], up in 10 of 13; one class's sd 14 points, floor -10.0%; by class 2011 +30, 2012 +8, 2013 +14, 2014 +2, 2015 +16, 2016 -2, 2017 +47, 2018 +18, 2019 +14, 2020 +17, 2021 -5, 2022 +20, 2023 -2
 
 Graded on Years 1-5 worth, 11 classes: % over the market's haul
-  League A: market 489, list 539: +10.4% [+3.2, +18.1], up in 9 of 11; real prices (2019 on) +9.8% [-13.2, +32.8], up in 2 of 3
-  League B: market 383, list 424: +10.6% [+3.7, +18.2], up in 8 of 11; real prices (2019 on) +18.4% [-15.4, +52.2], up in 2 of 3
-  League C: market 282, list 358: +26.9% [+13.5, +40.3], up in 10 of 11; real prices (2019 on) +26.5% [-46.3, +99.3], up in 2 of 3
-  League D: market 259, list 359: +38.6% [+20.5, +58.5], up in 9 of 11; real prices (2019 on) +34.1% [-39.9, +108.0], up in 2 of 3
-  All four together: +21.6% [+12.3, +32.2], up in 9 of 11; by class 2011 +29, 2012 -2, 2013 +24, 2014 -0, 2015 +14, 2016 +14, 2017 +72, 2018 +21, 2019 +31, 2020 +35, 2021 +1
-  Without the two best classes: +14.5%
+  League A: market 489, list 533: +9.0% [+4.8, +13.6], up in 9 of 11; real prices (2019 on) +9.7% [+1.2, +18.2], up in 3 of 3
+  League B: market 383, list 415: +8.3% [+4.0, +12.8], up in 9 of 11; real prices (2019 on) +12.1% [-3.5, +27.7], up in 3 of 3
+  League C: market 282, list 321: +13.9% [+7.4, +21.3], up in 10 of 11; real prices (2019 on) +8.9% [-9.2, +27.0], up in 2 of 3
+  League D: market 259, list 309: +19.2% [+11.6, +28.1], up in 10 of 11; real prices (2019 on) +14.0% [-8.2, +36.2], up in 2 of 3
+  All four together: +12.6% [+8.1, +17.9], up in 11 of 11; by class 2011 +19, 2012 +2, 2013 +14, 2014 +10, 2015 +11, 2016 +6, 2017 +40, 2018 +4, 2019 +18, 2020 +12, 2021 +4
+  Without the two best classes: +8.9%
 
 Other weights on the market's price (Years 1-3, four leagues together; 0.5 was seen before it was frozen)
   1.00: +0.0% [+0.0, +0.0], up in 0 of 13

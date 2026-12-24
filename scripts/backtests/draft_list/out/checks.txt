@@ -1,21 +1,21 @@
-stamp: plan draft_list/PLAN.md sha256 f30ce5f56bf6, commit 9ea80ed at 2026-12-24T16:50:28-06:00; script sha256 5ee413127a3b; run started 2026-12-24T16:50:56-06:00
-As frozen: superflex +8.6% [+2.3, +14.9], up in 9 of 13; oneqb +25.4% [+10.2, +40.5], up in 9 of 13
-    by league A +8.2, B +9.0, C +22.1, D +28.7; 2021-2023 only A +10.7, B +15.6, C -2.5, D -3.2
-F1. Odds from draft slot alone, nothing tuned: superflex -0.9% [-6.0, +3.8], up in 6 of 13; oneqb +11.7% [-2.0, +25.4], up in 8 of 13
-    by league A -2.6, B +0.8, C +8.8, D +14.7; 2021-2023 only A -3.7, B +5.1, C -23.8, D -18.9
-F8. The other teams' spread 0.0385 (real drafts: 0.077): superflex +10.5% [+1.4, +19.8], up in 9 of 13; oneqb +32.5% [+10.8, +55.1], up in 9 of 13
-    by league A +10.6, B +10.5, C +27.6, D +37.3; 2021-2023 only A +13.2, B +18.1, C -4.8, D -3.8
-F8. The other teams' spread 0.154 (real drafts: 0.077): superflex +6.0% [+2.2, +9.8], up in 10 of 13; oneqb +14.9% [+7.1, +22.4], up in 10 of 13
-    by league A +5.6, B +6.5, C +13.2, D +16.5; 2021-2023 only A +7.7, B +11.0, C -1.0, D -0.2
-F8. The other teams' spread 0.308 (real drafts: 0.077): superflex +3.8% [+1.5, +6.2], up in 9 of 13; oneqb +7.4% [+3.8, +11.2], up in 11 of 13
-    by league A +3.5, B +4.2, C +7.2, D +7.6; 2021-2023 only A +2.9, B +7.7, C -0.8, D +0.2
-F4. Share of the gain by position: A QB -11%, RB +107%, WR +10%, TE -6%; B QB -26%, RB +98%, WR +16%, TE +12%; C QB +94%, RB +50%, WR -25%, TE -19%; D QB +81%, RB +88%, WR -54%, TE -15%
-F8. The floor of 0 on the whole window instead of each season: superflex +8.2% [+2.1, +14.2], up in 9 of 13; oneqb +18.1% [+4.9, +31.8], up in 7 of 13
-    by league A +7.4, B +9.0, C +16.0, D +20.2; 2021-2023 only A +13.3, B +15.0, C -3.0, D -0.5
-Item 7. 18 other superflex settings (10, 12, 14 teams; TE 0, .5, 1; 2 or 3 WR; 2 RB, 2 FLEX): up in 18, +7.5% to +14.1%
-Item 7. 18 other one QB settings (10, 12, 14 teams; TE 0, .5, 1; 2 or 3 WR; 2 RB, 2 FLEX): up in 18, +8.6% to +16.9%
-F5. 2019-2023, worths and curve from classes already finished then: A +8.0, B +9.2, C +9.4, D +15.4
+stamp: plan draft_list/PLAN.md sha256 9702b50f7928, commit 30895ed at 2026-12-24T17:13:47-06:00; script sha256 57bdd348194c (not committed as run); run started 2026-12-24T17:13:51-06:00
+As frozen: superflex +8.2% [+4.6, +12.0], up in 10 of 13; oneqb +13.7% [+7.4, +20.3], up in 10 of 13
+    by league A +8.2, B +8.3, C +11.1, D +16.3; 2021-2023 only A +9.9, B +10.9, C +1.8, D +7.3
+F1. Odds from draft slot alone, nothing tuned: superflex -0.2% [-3.2, +2.8], up in 6 of 13; oneqb +5.8% [-0.6, +11.9], up in 10 of 13
+    by league A -1.3, B +1.0, C +3.6, D +8.0; 2021-2023 only A -0.4, B +1.4, C -8.4, D -4.6
+F8. The other teams' spread 0.0385 (real drafts: 0.077): superflex +11.0% [+5.8, +16.3], up in 11 of 13; oneqb +16.1% [+7.4, +25.3], up in 9 of 13
+    by league A +10.9, B +11.0, C +12.9, D +19.3; 2021-2023 only A +13.2, B +14.9, C +1.9, D +9.2
+F8. The other teams' spread 0.154 (real drafts: 0.077): superflex +5.3% [+3.0, +7.7], up in 10 of 13; oneqb +8.8% [+5.1, +12.7], up in 10 of 13
+    by league A +5.2, B +5.5, C +7.2, D +10.4; 2021-2023 only A +6.0, B +7.1, C +1.1, D +4.8
+F8. The other teams' spread 0.308 (real drafts: 0.077): superflex +3.3% [+2.0, +4.8], up in 11 of 13; oneqb +5.0% [+3.1, +7.1], up in 11 of 13
+    by league A +3.2, B +3.5, C +4.1, D +6.0; 2021-2023 only A +2.7, B +4.6, C +0.6, D +3.1
+F4. Share of the gain by position: A QB -7%, RB +77%, WR +35%, TE -5%; B QB -21%, RB +76%, WR +36%, TE +9%; C QB +67%, RB +69%, WR -15%, TE -21%; D QB +68%, RB +83%, WR -32%, TE -19%
+F8. The floor of 0 on the whole window instead of each season: superflex +8.4% [+4.4, +12.8], up in 10 of 13; oneqb +10.7% [+4.3, +17.5], up in 10 of 13
+    by league A +8.6, B +8.2, C +8.1, D +13.2; 2021-2023 only A +11.0, B +11.4, C +1.4, D +5.0
+Item 7. 18 other superflex settings (10, 12, 14 teams; TE 0, .5, 1; 2 or 3 WR; 2 RB, 2 FLEX): up in 18, +5.2% to +14.2%
+Item 7. 18 other one QB settings (10, 12, 14 teams; TE 0, .5, 1; 2 or 3 WR; 2 RB, 2 FLEX): up in 18, +5.1% to +11.4%
+F5. 2019-2023, worths and curve from classes already finished then: A +9.5, B +9.9, C +6.4, D +8.6
 F2. Real drafts of 2021-2023
-  superflex, TE +0.5, all: 162 drafts, list 324 v the managers' own 297 (+9.3%) and 285 by the market from the same seats (+13.7%); against the managers by class 2021 -0% (29), 2022 -0% (49), 2023 +16% (84); better from 50% of seats, worse from 42%
-  superflex, TE +0.5, begun within 3 days: 44 drafts, list 351 v the managers' own 282 (+24.4%) and 307 by the market from the same seats (+14.3%); against the managers by class 2021 +14% (10), 2022 +21% (12), 2023 +30% (22); better from 59% of seats, worse from 34%
-  one QB, all: 34 drafts, list 158 v the managers' own 145 (+9.5%) and 140 by the market from the same seats (+13.3%); against the managers by class 2021 +14% (9), 2022 +63% (12), 2023 -17% (13); better from 57% of seats, worse from 31%
+  superflex, TE +0.5, all: 162 drafts, list 320 v the managers' own 297 (+7.9%) and 285 by the market from the same seats (+12.2%); against the managers by class 2021 -6% (29), 2022 +12% (49), 2023 +9% (84); better from 49% of seats, worse from 39%
+  superflex, TE +0.5, begun within 3 days: 44 drafts, list 334 v the managers' own 282 (+18.3%) and 307 by the market from the same seats (+8.8%); against the managers by class 2021 +3% (10), 2022 +24% (12), 2023 +21% (22); better from 54% of seats, worse from 35%
+  one QB, all: 34 drafts, list 149 v the managers' own 145 (+3.1%) and 140 by the market from the same seats (+6.7%); against the managers by class 2021 +10% (9), 2022 +42% (12), 2023 -18% (13); better from 49% of seats, worse from 35%

@@ -20,7 +20,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.pat
 sys.path[:0] = [HERE, os.path.dirname(HERE)]
 warnings.filterwarnings("ignore")
 POS = ["QB", "RB", "WR", "TE"]
-W_MARKET = 0.5          # NUMBERS.md N229: the market's half of the list
+W_MARKET = 0.75         # NUMBERS.md N229: the market's half of the list
 YEARS = 5               # N230: worth = Years 1-5 (Years 1-3 is what a class is graded on)
 MIN_G = 6               # N230: games a man needs to count toward the lineups and the replacement level
 CURVE_SLOTS = 60        # N230: rookie picks the market's worth curve is learned on
