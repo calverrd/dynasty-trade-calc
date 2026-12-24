@@ -1199,7 +1199,7 @@
           <div><dt class="inline font-bold">Small sample</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">A Prospect Model tier with fewer than 15 past players.</dd></div>
           <div><dt class="inline font-bold">You / FA</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Owner on Tier Grid chips; other owners are in the tooltip.</dd></div>
           <div><dt class="inline font-bold">Contender / Retool / Rebuild</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Team tag from record plus lineup rank (math above); tilts Scout lists and the card. A rule, not a tested forecast of where a team is headed.</dd></div>
-          <div><dt class="inline font-bold">⚑ on a pick</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Future 1st owned by a top-quarter-age or bottom-quarter-lineup roster.</dd></div>
+          <div><dt class="inline font-bold">⚑ on a pick</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Future 1st from a team with a bottom-quarter lineup, or for the last year shown a top-quarter age.</dd></div>
           <div><dt class="inline font-bold">C: / R: Buy · Hold · Sell</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Strategy call (beta) for a contender and a rebuilder, from dynasty rank vs redraft rank (rule above). Not Scout's BUY / SELL.</dd></div>
           <div><dt class="inline font-bold">Fair · Slight edge · Lopsided</dt> <dd class="inline text-[#5d6672] dark:text-[#98a2ae]">Trade Calc verdict: within Fair, up to 2.4 × Fair, or more.</dd></div>
         </dl>
@@ -10162,12 +10162,14 @@
           (grid[o][k] = grid[o][k] || []).push(via === 'own' ? 'own' : via);
         });
       });
-      // Teams whose own future 1sts could land early: an aging roster (value-weighted age in the league's top quarter)
-      // or a thin starting lineup (bottom quarter of the league). A flag, not a projection.
+      // Teams whose own future 1sts could land early (J51): a thin starting lineup (bottom quarter of the league), and for the draft two seasons on an aging roster too (value-weighted age in the top quarter).
+      // On 4,892 teams of real leagues, 60% of thin teams' firsts landed in the first third after the next season, 23% of the others', and 51% against 27% two seasons on. Aging said nothing about the next season (31% against
+      // 33%: old rosters are built to win now) and a little about the one after (41% against 30%). A flag, not a projection (scripts/backtests/future_firsts; NUMBERS.md N212)
       const prof = (() => { try { return getLeaguePartnerProfiles().rows; } catch (e) { return []; } })();
-      const q = Math.max(1, Math.round(prof.length / 4)), weakOrigin = {};
-      prof.filter(r => r.age != null).sort((a, b) => b.age - a.age).slice(0, q).forEach(r => { weakOrigin[r.o] = `aging, avg ${r.age.toFixed(1)}`; });
-      prof.slice().sort((a, b) => a.startVal - b.startVal).slice(0, q).forEach(r => { weakOrigin[r.o] = weakOrigin[r.o] ? `${weakOrigin[r.o]}, thin lineup` : 'thin lineup'; });
+      const q = Math.max(1, Math.round(prof.length / 4)), aging = {}, thin = new Set();
+      prof.filter(r => r.age != null).sort((a, b) => b.age - a.age).slice(0, q).forEach(r => { aging[r.o] = `aging, avg ${r.age.toFixed(1)}`; });
+      prof.slice().sort((a, b) => a.startVal - b.startVal).slice(0, q).forEach(r => { thin.add(r.o); });
+      const weakOrigin = (k, y) => [thin.has(k) ? 'thin lineup' : '', y > DRAFT_YEARS[1] && aging[k] || ''].filter(Boolean).join(', ');
       const firsts = o => DRAFT_YEARS.reduce((s, y) => s + ((grid[o][`${y}_1`] || []).length), 0);
       const byFirsts = owners.slice().sort((a, b) => firsts(b) - firsts(a) || (T[a].slot || 99) - (T[b].slot || 99));
       const cell = (o, y, rd) => {
@@ -10175,10 +10177,10 @@
         const n = v.length, others = v.filter(x => x !== 'own');
         const cls = n === 0 ? 'bg-rose-500/12 text-rose-700 dark:text-rose-300' : n >= 2 ? 'bg-emerald-500/20 text-emerald-800 dark:text-emerald-200 font-extrabold' : '';
         const tip = n ? v.map(x => (x === 'own' ? 'own pick' : `via ${x}`)).join(', ') : 'traded away';
-        const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x === 'own' ? o : owners.find(k => T[k].n === x)).filter(k => k && weakOrigin[k]) : [];
-        return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${esc(T[k].n)} (${weakOrigin[k]})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
+        const flagged = rd === 1 && y > DRAFT_YEARS[0] ? v.map(x => x === 'own' ? o : owners.find(k => T[k].n === x)).filter(k => k && weakOrigin(k, y)) : [];
+        return `<td class="py-1 px-1 text-center tabular-nums ${cls}" title="${esc(tip)}${flagged.length ? ` · could land early: ${flagged.map(k => `${esc(T[k].n)} (${weakOrigin(k, y)})`).join(', ')}` : ''}">${n || '–'}${others.length ? '<sup>*</sup>' : ''}${flagged.length ? '<span class="text-amber-600 dark:text-amber-400" aria-label="could land early"> ⚑</span>' : ''}</td>`;
       };
-      el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks): rounds 1–${maxRd} of ${DRAFT_YEARS[0]}, rounds 1–2 after${(activeLeague.rounds || 4) > 2 ? ` (the league drafts ${activeLeague.rounds || 4}, all in Trade Calc)` : ''}. Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st from a team with an aging roster or a thin lineup, so it could land early (hover for whose; a rule, not tested on past drafts).`) +
+      el.innerHTML = cardHead('Pick ownership', `How many of each future pick every team holds (from Sleeper's traded picks): rounds 1–${maxRd} of ${DRAFT_YEARS[0]}, rounds 1–2 after${(activeLeague.rounds || 4) > 2 ? ` (the league drafts ${activeLeague.rounds || 4}, all in Trade Calc)` : ''}. Green = extra picks, red = traded away, * = includes a pick acquired from another team (hover for whose). Sorted by total 1sts. ⚑ = a future 1st that could land early (hover for whose): from a team with a thin lineup, or for ${DRAFT_YEARS[2]} an aging roster. On 4,892 teams of real leagues, 60% of the thin ones' firsts landed in the first third after the next season, 23% of the others'; an aging roster only told anything two seasons on (41% against 30%).`) +
         `<div class="overflow-x-auto"><table class="w-full text-xs border-collapse">
           <thead><tr class="text-[10px] uppercase tracking-wider ${MUTED}"><th class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] text-left py-1 pr-2">Team</th>${cols.map(([y, rd]) => `<th class="px-1 text-center">'${String(y).slice(2)} ${ORD_NAME[rd]}</th>`).join('')}<th class="px-1 text-center">1sts</th></tr></thead>
           <tbody>${byFirsts.map(o => `<tr class="border-t border-[#eef0f4] dark:border-[#232933]"><td class="sticky left-0 z-[1] bg-white dark:bg-[#171b21] py-1 pr-2 font-semibold whitespace-nowrap">${esc(T[o].n)}${o === ME ? ' <span class="text-[10px] px-1 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>${cols.map(([y, rd]) => cell(o, y, rd)).join('')}<td class="px-1 text-center font-extrabold">${firsts(o)}</td></tr>`).join('')}</tbody>
@@ -12555,7 +12557,7 @@
         [[['YOU', 'bg-blue-600 text-white'], ['FA', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300']], null, 'Your player (some lists, like Schedule Edge, say MY), or a free agent, in your synced league.'],
         [[['C: BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'], ['R: HOLD', 'bg-slate-400/15 text-[#5d6672] dark:text-[#98a2ae]'], ['SELL', 'bg-rose-500/15 text-rose-700 dark:text-rose-300']], null, 'Strategy call (beta), player card and Trade Chart: Buy / Hold / Sell for a contender (C:) and a rebuilder (R:), from his dynasty rank vs his redraft rank. Not Scout\'s BUY / SELL (those are above).'],
         [[['FAIR', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'], ['SLIGHT EDGE', 'bg-amber-500/15 text-amber-800 dark:text-amber-300'], ['LOPSIDED', 'bg-rose-500/15 text-rose-700 dark:text-rose-300']], null, 'Trade Calc verdict: within Fair (±5% by default), up to 2.4 × Fair, or more.'],
-        ['⚑ on a pick', 'bg-purple-500/15 text-purple-700 dark:text-purple-300', 'A future 1st owned by a top-quarter-age or bottom-quarter-lineup roster.'],
+        ['⚑ on a pick', 'bg-purple-500/15 text-purple-700 dark:text-purple-300', 'A future 1st from a team whose lineup is in the league\'s bottom quarter, or for the last year shown, whose roster is in the oldest quarter.'],
         ['Small sample', 'border border-amber-400/60 text-amber-700 dark:text-amber-300', 'A Prospect Model tier with fewer than 15 past players.']
       ]]
     ];
