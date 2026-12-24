@@ -180,6 +180,8 @@ Player-seasons with 8+ games, base 1999–2024, and what the player did 1, 2 and
   4. those odds with games, career stage and draft slot added.
   - **Results (Dec 23, outlook_lab/README.md): none passed.** 1: +0.002 [-0.020, +0.024] in tilted leagues, the curve stays. 2: nothing. 3: log
     loss -0.0345 [-0.0555, -0.0125] against the table's method, but the top fifth said 84% and did 78% (5 points allowed). 4: worse.
+- **Outlook lab, revision 1 (filed Dec 23 before its run): 1 look**, so 7 of 8 for 2026: two-part starter odds 2 and 3 years out (plays 8+ games ×
+  starter if he plays) for every rostered player. If it fails, no eighth form this year.
 - Base season 2025 stays unseen for January (J2, J4, J10, J11).
 
 ## Weekly projections 2013–2026

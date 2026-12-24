@@ -94,3 +94,36 @@ position's fit leans on; leave-one-season-out versions of looks 1 and 2.
 | Age knots | 10th / 50th / 90th percentile | the usual restricted cubic spline placement |
 | Marks | 12+ RB / WR / TE, 16+ QB, 8+ games | the sell table and J11 (N146, N145) |
 | Bar | lab 53's rule, Bonferroni 4 | lab 53's plan; four looks |
+
+# Revision 1 (filed Dec 23 2026, after looks 1–4 and before look 5 runs)
+
+**Seen first:** where look 3's miss sits. At 2 years, players it gave 90%+ (94% on average, n 78) did it 76% of the time, and only
+86% of them played 8 games that season at all. The same at 3 years (94% said, 71% did, 79% played). So one formula on points
+per game runs past the ceiling that availability sets.
+
+## Look 5 (7 of 8 for this dataset in 2026): two-part starter odds, for every rostered player
+**Odds = chance he plays 8+ games that season × chance he's a starter if he does.** Two logistic fits per position and distance.
+- **Rows:** 8+ games this season and in the top 45 QB / 90 RB / 108 WR / 36 TE by PPG (position's scoring, as looks 3–4), base
+  2000 on. Not only current starters: a 9-point receiver has odds too.
+- **Outcome:** as look 3 (12+ RB / WR / TE, 16+ QB, 8+ games), 2 and 3 seasons later.
+- **Inputs, both parts:** PPG, age (the smooth curve), last season's PPG (this season's when missing, with the veteran flag).
+  Games share, career stage and the draft slopes come in at a weight of 0, 0.1, 0.3 or 1, chosen by season folds inside the
+  training rows, so they can drop out. L2, C 1.
+- **Baseline:** one logistic on PPG and age (C 1), fit on the same rows.
+- **Walk-forward from base 2004.** Ranges: season resamples, two-sided 90% with Bonferroni 5.
+
+**Pass = all of these:**
+1. pooled log loss at 2 years below the baseline's with the whole range below 0; better at 3 years; no position worse at 2;
+2. calibration at 2 and at 3 years: slope 0.8–1.25 and every fifth within 5 points; at 2 years the top tenth within 5 too;
+3. on look 3's own rows (current starters): log loss at 2 years no worse than look 3's short form, and the top fifth within 5.
+
+**If it passes** it's a January candidate for a new player-card line ("still a starter in 2 / 3 seasons") and nothing more: it
+is scored once on the 2026 season (base 2024 at 2 years, base 2023 at 3), which nobody has seen, and that result goes to the
+owner before anything ships.
+**If it fails,** the card gets no such line. The eighth look isn't spent on another form this year.
+
+| Number | Value | Source on record |
+|---|---|---|
+| Weights tried | 0 / 0.1 / 0.3 / 1 | no source; chosen inside each fit |
+| C | 1 | the shipped WR formula |
+| Bars | as look 3, plus the top tenth | look 3's miss was at the top |

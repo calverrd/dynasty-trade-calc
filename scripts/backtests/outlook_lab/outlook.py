@@ -3,6 +3,7 @@
 before the first scored run.
 
 usage: python3 -I outlook.py REPO RAW_DIR            # the scored run (prints everything; writes nothing)
+       python3 -I outlook.py REPO RAW_DIR --look5     # PLAN.md revision 1: two-part odds
        python3 -I outlook.py REPO RAW_DIR --selftest # made-up careers only: no real season is read or scored
 RAW_DIR: nflverse stats_1999.csv .. stats_2025.csv (weekly player stats) and players.csv.
 
@@ -301,6 +302,91 @@ def main():
     print(f"\n{time.time() - t0:.0f} seconds")
 
 
+# ---------------- look 5 (PLAN.md, revision 1): plays x starter if he plays ----------------
+K5 = 5
+CORE2 = ["ppg", "ag1", "ag2", "prevf", "vetnoprev"]
+MORE2 = ["gshare", "st0", "st1", "st23", "lpE", "lpM", "lpL"]
+WTS = (0.0, 0.1, 0.3, 1.0)
+
+
+def odds_all(raw, h, last=2025):
+    """Every rostered player's rows (not only current starters), with whether he played 8+ games and was a starter h seasons on."""
+    weeks = pd.concat([pd.read_csv(f"{raw}/stats_{y}.csv", low_memory=False, usecols=lambda c: c in NL.WEEK_COLS) for y in range(1999, last + 1)])
+    pl = pd.read_csv(f"{raw}/players.csv", low_memory=False); info = pl.dropna(subset=["gsis_id"]).drop_duplicates("gsis_id").set_index("gsis_id")
+    out = []
+    for pos in POS4:
+        ss = NL.season_table(weeks, pl, pos); ok = ss[ss.gp >= NL.MIN_GAMES]; P = {(p, s): v for p, s, v in zip(ok.player_id, ok.season, ok.ppg)}
+        B = ok[ok.season.between(2000, last - h) & ok.age.notna()].copy(); B["pos"] = pos
+        B = B[B.groupby("season").ppg.rank(ascending=False, method="first") <= FITN[pos]].reset_index(drop=True)
+        then = [P.get((p, s + h)) for p, s in zip(B.player_id, B.season)]
+        B["play"] = [int(v is not None) for v in then]; B["y"] = [int(v is not None and v >= MARK[pos]) for v in then]
+        B["prev"] = [P.get((p, s - 1), np.nan) for p, s in zip(B.player_id, B.season)]
+        B = B.join(info[["rookie_season", "draft_pick"]], on="player_id"); B["exp"] = B.season - B.rookie_season
+        pk = np.where(B.draft_pick.notna(), np.minimum(B.draft_pick.fillna(1), UNDRAFTED - 1), UNDRAFTED); B["lp"] = np.log(np.maximum(pk, 1)) - LP0
+        B["gshare"] = np.minimum(B.gp / np.where(B.season >= 2021, 17, 16), 1.0); out.append(stages(B))
+    return pd.concat(out).reset_index(drop=True)
+
+
+class Part:
+    """One logistic: the core inputs, and the extra ones at the weight that did best in season folds of the training rows."""
+    def __init__(self, tr, y, more=True):
+        self.k = np.percentile(tr.age, [10, 50, 90]); X = self.raw(tr); self.mu, self.sd = X.mean(0), X.std(0) + 1e-9; Z = (X - self.mu) / self.sd
+        y = np.asarray(y); f = tr.season.values % 5; best = None
+        for w in (WTS if more else (0.0,)):
+            e = 0.0
+            for g in np.unique(f):
+                m = f != g
+                if len(np.unique(y[m])) < 2: continue
+                p = self.fit(Z[m], y[m], w).predict_proba(self.wt(Z[~m], w))[:, 1]; e += NL.logloss(p, y[~m]) * (~m).sum()
+            if best is None or e < best[0] - 1e-9: best = (e, w)
+        self.w = best[1]; self.m = self.fit(Z, y, self.w)
+
+    def raw(self, D): return D.assign(ag1=D.age, ag2=spline(D.age.values, self.k))[CORE2 + MORE2].values.astype(float)
+    @staticmethod
+    def wt(Z, w): return np.hstack([Z[:, :len(CORE2)], Z[:, len(CORE2):] * w])
+    def fit(self, Z, y, w): return LogisticRegression(C=1.0, max_iter=4000).fit(self.wt(Z, w), y)
+    def predict(self, D): return self.m.predict_proba(self.wt((self.raw(D) - self.mu) / self.sd, self.w))[:, 1]
+
+
+def two_part(B, h, only=None):
+    for c in ("p0", "pa", "pb", "p5"): B[c] = np.nan
+    W = []
+    for s in range(WF0, int(B.season.max()) + 1):
+        if only is not None and s not in only: continue
+        for pos in POS4:
+            tr = B[(B.pos == pos) & (B.season <= s - h)]; m = (B.pos == pos) & (B.season == s); te = B[m]
+            if not len(te) or len(tr) < 60 or tr.y.nunique() < 2: continue
+            f0 = NL.fit(tr.assign(x_ppg=tr.ppg), ["x_ppg", "age"], 1.0); B.loc[m, "p0"] = NL.predict(f0, te.assign(x_ppg=te.ppg))
+            a = Part(tr, tr.play.values); t2 = tr[tr.play == 1]; b = Part(t2, t2.y.values); W.append((s, pos, a.w, b.w))
+            B.loc[m, "pa"] = a.predict(te); B.loc[m, "pb"] = b.predict(te); B.loc[m, "p5"] = B.loc[m, "pa"] * B.loc[m, "pb"]
+    return B[B.p5.notna()].reset_index(drop=True), pd.DataFrame(W, columns=["s", "pos", "wa", "wb"])
+
+
+def look5():
+    ship = json.load(open(f"{ROOT}/data/age-curves.json"))["sell"]["table"]; D, cal = {}, {}
+    print("LOOK 5 (PLAN.md, revision 1). Two-part starter odds. Population: 8+ games, top 45 QB / 90 RB / 108 WR / 36 TE by PPG; walk-forward, base 2004 on.")
+    print("Outcome: 12+ RB / WR (PPR), 12+ TE (1.5 a catch), 16+ QB (6-point passing TDs), 8+ games, that many seasons later. Log loss, full sample; ranges: 5,000 season resamples, two-sided 90% / 5.")
+    for h in (2, 3):
+        b, W = two_part(odds_all(RAW, h), h); d = NL.season_diff_range(b, b.p5.values, b.p0.values, K5, NB); posd = {p: NL.logloss(g.p5, g.y) - NL.logloss(g.p0, g.y) for p, g in b.groupby("pos")}
+        f = pd.qcut(b.p5, 5, labels=False, duplicates="drop"); fifths = [(100 * g.p5.mean(), 100 * g.y.mean(), len(g)) for _, g in b.groupby(f)]; top = b[b.p5 >= b.p5.quantile(.9)]; sl = slope(b.p5.values, b.y.values)
+        D[h], cal[h] = (d, posd), (sl, fifths, (100 * top.p5.mean(), 100 * top.y.mean()))
+        print(f"\n  {h} years (n {len(b)}, {b.y.mean():.0%} did, {b.play.mean():.0%} played): log loss PPG + age {NL.logloss(b.p0, b.y):.4f}, two-part {NL.logloss(b.p5, b.y):.4f}")
+        print(f"    two-part - baseline {d[0]:+.4f} [{d[1]:+.4f}, {d[2]:+.4f}], better in {d[3]} of {d[4]} | " + ", ".join(f"{p} {v:+.4f}" for p, v in posd.items()))
+        print("    said / did by fifth: " + ", ".join(f"{a:.0f} / {c:.0f}" for a, c, _ in fifths) + f"; top tenth {cal[h][2][0]:.0f} / {cal[h][2][1]:.0f}; slope {sl:.2f}")
+        print(f"    parts, said / did: plays {b.pa.mean():.0%} / {b.play.mean():.0%}; starter if he plays {b[b.play == 1].pb.mean():.0%} / {b[b.play == 1].y.mean():.0%}")
+        for nm, m in (("24 and under", b.age < 25), ("25-28", (b.age >= 25) & (b.age < 29)), ("29 and over", b.age >= 29), ("not a starter now", b.ppg < b.pos.map(MARK)), ("starter now", b.ppg >= b.pos.map(MARK))):
+            g = b[m]; print(f"      {nm:18s} said {g.p5.mean():.0%}, did {g.y.mean():.0%} (n {len(g)}); log loss {NL.logloss(g.p5, g.y):.4f} against {NL.logloss(g.p0, g.y):.4f}")
+        print("    weight of the extra inputs, share of fits at 0 / 0.1 / 0.3 / 1: plays " + " / ".join(f"{(W.wa == w).mean():.0%}" for w in WTS) + "; starter " + " / ".join(f"{(W.wb == w).mean():.0%}" for w in WTS))
+        c = odds_fold(odds_rows(RAW, h), h, ship).merge(b[["player_id", "season", "p5"]], on=["player_id", "season"], how="left"); miss = int(c.p5.isna().sum()); c = c[c.p5.notna()]
+        ff = pd.qcut(c.p5, 5, labels=False); t5 = c[ff == 4]; e = NL.season_diff_range(c.reset_index(drop=True), c.p5.values, c.ps.values, K5, NB)
+        D[(h, "now")] = (NL.logloss(c.p5, c.y), NL.logloss(c.ps, c.y), 100 * t5.p5.mean(), 100 * t5.y.mean())
+        print(f"    current starters (look 3's rows, n {len(c)}, {miss} outside the pool): two-part {D[(h, 'now')][0]:.4f}, look 3's form {D[(h, 'now')][1]:.4f}; {e[0]:+.4f} [{e[1]:+.4f}, {e[2]:+.4f}]; top fifth said {D[(h, 'now')][2]:.0f}, did {D[(h, 'now')][3]:.0f}")
+    r = {"2 years, range below 0": D[2][0][2] < 0, "3 years": D[3][0][0] < 0, "every position at 2": all(v <= 0 for v in D[2][1].values()),
+         "calibration": all(0.8 <= cal[h][0] <= 1.25 and all(abs(a - c) <= 5 for a, c, _ in cal[h][1]) for h in (2, 3)) and abs(cal[2][2][0] - cal[2][2][1]) <= 5,
+         "current starters": D[(2, "now")][0] <= D[(2, "now")][1] and abs(D[(2, "now")][2] - D[(2, "now")][3]) <= 5}
+    print("\n  LOOK 5 RULE: " + "; ".join(f"{k} {'ok' if v else 'NO'}" for k, v in r.items()) + f" -> {'PASS' if all(r.values()) else 'no'}")
+
+
 # ---------------- self-test on made-up careers ----------------
 def fake(raw, kind, seed=7, n_new=(9, 24, 30, 10)):
     """27 seasons of made-up careers. 'curve': next PPG is this PPG x the shipped curve and nothing else matters.
@@ -357,6 +443,12 @@ def selftest():
         t("the same for the 2-year odds, all three forms", eq)
         m = o0.merge(q0[["player_id", "season", "n2"]], on=["player_id", "season"]); w = m[m.pos.isin(["RB", "WR"])]; t("the 2-year outcome is the season two years on", ((w.n2 >= 12).astype(int) == w.y).all() and len(w) > 200, f"n {len(w)}")
         t("a coin-flip outcome gives no edge", abs(shuffled(q0)) < 0.06, f"{shuffled(q0):+.3f}")
+        z0, z1 = odds_all(raw, 2), odds_all(bad, 2); u0, u1 = two_part(z0, 2, [S])[0], two_part(z1, 2, [S])[0]
+        x, y = u0.set_index("player_id").p5.sort_index(), u1.set_index("player_id").p5.sort_index(); t("look 5: later seasons never reach 2012's odds", len(x) > 100 and np.allclose(x, y), f"n {len(x)}")
+        u, W = two_part(odds_all(raw, 2), 2, range(2010, 2022)); f = pd.qcut(u.p5, 5, labels=False); gap = max(abs(100 * (g.p5.mean() - g.y.mean())) for _, g in u.groupby(f))
+        t("look 5: honest odds in a world with a flat chance of dropping out", gap < 5 and u.pa.max() < 0.99, f"worst fifth off by {gap:.1f} points")
+        t("look 5: both parts multiply to the odds, and nobody's a starter who didn't play", np.allclose(u.pa * u.pb, u.p5) and not (u.y > u.play).any())
+        v = u.copy(); v["y"] = np.random.default_rng(4).permutation(v.y.values); t("look 5: a shuffled outcome gives a flat calibration slope", abs(slope(v.p5.values, v.y.values)) < 0.15)
         q2 = q0.copy(); q2["draft_pick"] = np.nan; t("every fit's inputs are finite", np.isfinite(q0[[c for c in COLS if c in q0]].values).all() and np.isfinite(q0.fdpg.values).all())
     print(f"{sum(ok)} of {len(ok)} passed"); sys.exit(0 if all(ok) else 1)
 
@@ -368,4 +460,4 @@ def shuffled(q):
 
 
 if __name__ == "__main__":
-    selftest() if SELF else main()
+    selftest() if SELF else look5() if "--look5" in sys.argv else main()
