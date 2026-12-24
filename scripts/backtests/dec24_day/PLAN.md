@@ -89,7 +89,7 @@ NOTES (J46c) has a third. So this is a repeat on seen seasons with a slightly fu
 - **Passed at all three positions, 2022-2025** (21,188 forecasts): miss RB 3.124 -> 3.054 (-0.069 [98.3% -0.098, -0.042]), WR 2.874 -> 2.804 (-0.070 [-0.092, -0.050]), TE 1.959 -> 1.916 (-0.043 [-0.063, -0.025]), 4 of 4 seasons
   each; squared error -0.550, -0.473, -0.289, every range below 0; rank order up a little.
 - **2026 through Week 15, once, as a veto:** RB -0.079, WR -0.080, TE -0.004 (its range through 0). Not vetoed. WRs' lean went from 0.08 to 0.23 low.
-- Next-game numbers shuffled between players: no gain, so the grader isn't handing it out.
+- Next-game numbers shuffled between players (out/rf_shuffle.txt): miss +0.003, -0.003, +0.015, no pass, so the grader is not handing it out.
 - Shipped as `RF4_W` in index.html, fit on 2018-2025 (rf_export.py; tests/site/fixtures/rf4.json holds the page to the fit). One plain weight did about as well (squared error -0.536 at RB against -0.550).
 
 ## Beside the plan: first downs and yardage bonuses (first_downs/; a bug fix, not a model test)
