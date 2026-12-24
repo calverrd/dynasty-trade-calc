@@ -2536,7 +2536,7 @@
         savedLeagues = [{ ...DEFAULT_LEAGUES[0], me: '' }];
       } else if (savedLeagues.some(l => DEFAULT_LEAGUES.some(d => d.id === l.id && l.me && l.me === d.me))) {
         DEFAULT_LEAGUES.forEach(def => {   // the owner's browser: keep every built-in league there
-          if (!savedLeagues.some(l => l.id === def.id || (l.was || []).includes(def.id))) savedLeagues.push({ ...def });   // (Dec 24) or already in its new year
+          if (!savedLeagues.some(l => l.id === def.id)) savedLeagues.push({ ...def });   // (Dec 24) one that's already in its new year goes again below (notPast)
         });
       }
       // One-time: apply the owner's draft-order rules to already-saved copies of the default leagues
