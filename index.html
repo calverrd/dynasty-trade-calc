@@ -1186,7 +1186,7 @@
             <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
             <li>Roster spot: ±min(6, value of the cut or of the top free agents ÷ larger side × 60).</li>
             <li>This-season line: weight × clamp(lineup % change × scale, ±25) × 0.6; scale = clamp(0.178 ÷ CV, 0.65, 1.25), CV = within-team weekly SD ÷ mean weekly score this season (3+ weeks), else √(starters ÷ 11).</li>
-            <li>Team tag: Contender = win% ≥ 58% (4+ games), or ≥ 50% with a top-quarter lineup; Rebuild = win% ≤ 36%, or ≤ 42% with a bottom-35% lineup; else Retool. Under 4 games, lineup rank alone (top / bottom third). Lineup = this season's Win Now lineup (FantasyCalc redraft values, long-term injured left out), or dynasty starting value before redraft values load.</li>
+            <li>Team tag: Contender = win% ≥ 58% (4+ games), or ≥ 50% with a top-quarter lineup; Rebuild = win% ≤ 36%, or ≤ 42% with a bottom-35% lineup; else Retool. Under 4 games, and in a renewed league until its draft, lineup rank alone (top / bottom third). Lineup = the Win Now lineup (FantasyCalc redraft values; long-term injured left out while the season is on), or dynasty starting value before redraft values load.</li>
           </ul>
         </details>
       </div>
@@ -2983,7 +2983,8 @@
       const t = T[ownerKey];
       if (!t) return { archetype: 'neutral', label: 'Retool', team: { r: '0-0' } };
       const [w = 0, l = 0, ti = 0] = String(t.r || '0-0').split('-').map(x => Number(x) || 0);
-      const results = w + l + ti, games = activeLeague.median ? results / 2 : results;   // median leagues log two results a week
+      const results = w + l + ti, last = DRAFT_DUE && DRAFT_DUE.last, games = last ? 0 : activeLeague.median ? results / 2 : results;   // median leagues log two results a week. (Dec 24) last: in a renewed league the record shown is last season's, and
+      // its new season has no games: the lineup decides, the better guide to next season anyway (rank correlation with next season's wins 0.42 to 0.49 against the record's 0.37; 414 pairs of seasons of real leagues, scripts/backtests/winter_types)
       const wp = results ? (w + 0.5 * ti) / results : 0.5;
       // lineup leg = this season's strength (Win Now: FantasyCalc redraft values, long-term injured left out, the
       // Power Rankings measure) once redraft values are loaded; dynasty starting value before that
@@ -3760,7 +3761,7 @@
 
         const slotByRosterId = {};
         sortedForDraft.forEach((r, i) => { slotByRosterId[r.roster_id] = i + 1; });
-        const played = new Map(stand.map(r => [r.roster_id, r.settings]));   // (Dec 24) until its draft is held, a renewed league's records and points are last season's: the order, the team types and the rankings go by them
+        const played = new Map(stand.map(r => [r.roster_id, r.settings]));   // (Dec 24) until its draft is held, a renewed league's records and points are last season's: the order goes by them, and the rankings show them
 
         (rosters || []).forEach(r => {
           const u = userMap.get(r.owner_id) || {};
@@ -6441,7 +6442,7 @@
       }
       const POSS = ['QB', 'RB', 'WR', 'TE'];
       const W = { contender: [1.0, 0.25], retool: [0.5, 0.5], rebuild: [0.15, 1.0], neutral: [0.5, 0.5] };
-      const CAT = { value: 'Value', agree: 'Sources', now: 'This season', fut: '2-yr value', fit: 'Fit', age: 'Aging', roster: 'Roster / cuts', rookie: 'Rookie flag', trend: '30-day move', picks: 'Pick timing', depth: 'League depth' };
+      const CAT = { value: 'Value', agree: 'Sources', now: seasonDone() ? 'Next season' : 'This season', fut: '2-yr value', fit: 'Fit', age: 'Aging', roster: 'Roster / cuts', rookie: 'Rookie flag', trend: '30-day move', picks: 'Pick timing', depth: 'League depth' };
       const take = {}, nowP = {};   // nowP: this-season lineup % change per side, for the one-line "why"
       sides.forEach(x => {
         const k = key[x], arch = teams ? takeArch(k) : { archetype: 'neutral', label: '' }, A0 = arch.archetype;
@@ -6468,7 +6469,7 @@
           const hurt = inPl.map(p => [p, longOut(p.id, key[other(x)])]).filter(([, w]) => w);
           const nowAfter = hurt.length ? teamStrength(ctx.afterIds[k].filter(id => !hurt.some(([p]) => p.id === id)), [], true)[ctx.nowCat] : ctx.after[k][ctx.nowCat];
           const b = ctx.before[k][ctx.nowCat] || 1, nowPct = ((nowAfter || 0) - b) / b * 100;
-          const lbl = ctx.nowCat === 'NOW' ? 'this-season lineup (FantasyCalc redraft)' : 'starting lineup';
+          const lbl = ctx.nowCat === 'NOW' ? `${seasonDone() ? 'next' : 'this'}-season lineup (FantasyCalc redraft)` : 'starting lineup';
           const lsc = lineupScale().k;   // scaled before the ±25% cap; the text keeps the plain % change
           nowP[x] = nowPct;
           rw.now = nowPct; rw.lsc = lsc; rw.hurt = hurt.length;   // (R43 raw) This season change, its scale, incoming players out long-term
@@ -11981,9 +11982,10 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 24', 'Ready for winter. Once the season is over, a player on an injury list counts in Win Now again: those values are about next season by then, and his injury is already in the price. And next year\'s rookies, who join the price lists in mid-February, don\'t count as free agents until your league holds its own rookie draft.'],
       ['Dec 24', 'League → Draft & Picks: Roster room. Each team\'s players plus the rookies its picks bring, against its roster spots: who has to cut or trade before next season, and which of the players they\'d let go are good enough for a spot in your league.'],
       ['Dec 24', 'IR slots: Scout and My Players go by your league\'s own rule for who may sit in one. Out, Doubtful and suspended players count only where the league allows it (it used to say “if Sleeper allows him”).'],
-      ['Dec 24', 'Leagues that renew for 2027 (most do around New Year\'s): the site finds the new league and offers to switch, and your settings come along. Until now it would have kept showing the old league\'s last rosters. And in the new league every 2027 rookie pick would have been missing until the draft; they stay now, in last season\'s order until your league sets its own on Sleeper.'],
+      ['Dec 24', 'Leagues that renew for 2027 (most do around New Year\'s): the site finds the new league and offers to switch, and your settings come along. Until your new league\'s draft, records and Max PF are last season\'s, and say so. Until now it would have kept showing the old league\'s last rosters. And in the new league every 2027 rookie pick would have been missing until the draft; they stay now, in last season\'s order until your league sets its own on Sleeper.'],
       ['Dec 24', 'My Team: a My Players tab. Every league you\'ve saved, side by side: where you stand in player value, who\'s on more than one of your teams, how much of your value rides on one player or one NFL team, who\'s hurt, and players of yours that nobody has in another of your leagues.'],
       ['Dec 24', 'Weather: a game more than 36 hours away now says “Early look” beside its level, since a forecast that far out can change a lot.'],
       ['Dec 23', 'Proj has the weather in it: from 36 hours before kickoff, rain, snow, wind, heat and cold in the forecast move QBs, RBs, WRs, TEs and kickers, by a share of what they have done to that position since 2000. With a game-day forecast, rain takes about 6% off a QB or WR, heavy rain 12–16%, wind of 20+ mph 12–13%. A chip on Projections shows how much. In a test on 2022–2026 it made the projections better in 4 of 5 seasons (kickers 4 of 5). D/ST is unchanged: the other team\'s betting line already has the weather in it.'],
