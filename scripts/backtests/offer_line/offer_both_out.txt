@@ -1,0 +1,6 @@
+OFFER LINE, BOTH SOURCES. FantasyCalc's line from 341 player-for-player trades, Feb 1 to May 4 2026 (54 lists): 36% (tells real from random by 54 points; 12% by 32)
+THE LOOK. 242 player-for-player trades, Nov 25 to Dec 23 2026 (24 days with both sources). Too lopsided = past the line on both:
+  44% on KTC and 36% on FantasyCalc: 12% of accepted trades, 57% of random swaps
+  12% on both (the page): 58% and 89%
+  difference in how well they tell them apart: 13.7 points [8.1, 19.4] -> PASS
+REPORTED. KTC / FantasyCalc: accepted, random: 44 / 15: 17%, 60%; 44 / 20: 15%, 59%; 44 / 25: 15%, 59%; 44 / 30: 14%, 58%

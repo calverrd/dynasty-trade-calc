@@ -211,6 +211,8 @@ Accepted trades of 2026 in 12-team superflex leagues (data/trades), graded by th
 - **Filed before its run (Dec 24):** 1 look. Which gap best tells accepted trades from random swaps, learned before July 1 and checked after, against the page's 12% (N201, R72)?
   - **Result (Dec 24): pass on KTC's grade alone.** The best line is 44% (40% on the second half by itself); it tells accepted trades from random swaps by 39.8 points against 10.3 for 12% (+29.5 [+28.5, +30.5]). 86% of accepted trades are past 12% on that grade.
 - **Revision 1 (filed Dec 24 before its run): 1 look,** 2 of 8 for 2026. The page asks for both sources: a line for FantasyCalc learned on its own spring values, and the pair (44% on KTC, that line) against 12 / 12 on Nov 25 to Dec 23.
+  - **Result (Dec 24): pass.** FantasyCalc's line is 36% (341 trades, Feb 1 to May 4). On 242 trades of Nov 25 to Dec 23 the pair 44 / 36 flags 12% of accepted trades and 57% of random swaps, 12 / 12 flags 58% and 89%: 13.7 points better [8.1, 19.4]. January's candidate
+    for N201 on the owner's say (NOTES J53).
 
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
