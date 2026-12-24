@@ -1511,10 +1511,10 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - **Looked at, not changed.** The card still counts this season's lineup after a league's trade deadline (the owner's call, filed before). Teams out in the same round pick by worst record or by their placement game: a coin flip (133 of 272 pairs in the other
     leagues), so worst record stays. The career badges' counts come from the prospect files and weren't touched: scored their way (6-point passing TDs, 2 off for an
     interception), 218 of 231 equal Sleeper's season totals and 13 are one season apart, each a season right at the line (those files count games with a stat, Sleeper games dressed). League B's second round followed Sleeper's bracket, not a re-seeding, for the fourth season of four (`playoff_seed_type`; the January item on the season simulation).
-  - Checks: `check_order_cuts.mjs` (new, 60; 38 fail on the page before). `moments.mjs` now says `post_season` in the playoff weeks, as Sleeper does. **Already failing on main that morning, from the day's prices and
-    projections:** three checks in `check_new_year` part L (the last result's line, and a trade's reasons in another order; the test allows for both now), one in `check_scout_audit` (SC-B3, at both widths) two in `check_matchups` (parts A and B) and 11 in
-    `check_paths` (Z: the values' date in other time zones; K: a waiver row's notes), and one in
-    `check_mine` (nobody on two teams): those are left as they are.
+  - Checks: `check_order_cuts.mjs` (new, 60; 38 fail on the page before). `moments.mjs` now says `post_season` in the playoff weeks, as Sleeper does. **Already failing on main that day, because they lean on the
+    day's prices and projections:** `check_new_year` part L (3 on the morning's prices, 1 on midday's: a league with no games yet scales the card's lineup line by its starters, not by last season's scores, so a close call can
+    differ after a renewal), `check_scout_audit` (SC-B3), `check_matchups` (parts A and B), `check_mine` (who's on two teams) and `check_paths` (Z: the values' date in other time zones; K: a waiver row's notes). Two lines of
+    part L are allowed for now; the rest are left as they are.
 - **My Players: every saved league at once (Dec 24; live that morning).** Owner, Dec 23, 10:26 p.m.: "start exploring ways to make all of the ideas and features better … specifically look at the dynasty side of it". The site
   only ever looked at the open league. My Team → My Players (`#mine`, `renderMyPlayers`, `mypData`) reads your roster in every league saved in this browser and puts them side by side:
   - each league: your rank by player value, record, how many are hurt; a tap opens it. Who's on more than one of your teams. Share of all your value by player (top 8) and by NFL team (top 6). Players of yours nobody has in another
