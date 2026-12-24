@@ -28,3 +28,15 @@ Every 2026 draft, picks 4, 7, 10, 13, 16, 19, 22, 25, 31 and 37, the 48 best roo
 - **Need isn't in it.** A team with four quarterbacks takes fewer. A board that knows the rosters could do better.
 - **Prices up to 8 days off,** in the weeks when rookies move the most. The live page has the day's.
 - **Drafts that take weeks** see news the starting list doesn't have.
+
+# Revision 1 (filed Dec 24 2026, after the look above, before the second one runs)
+
+**The first look: no.** The model beat strict KTC order (squared error 0.0726 against 0.0903), but the plain curve on rank did better still (0.0689), and one band was off by more than 6 points (said 31%, there 24%). The 2026 class went much closer to KTC's order at the top than
+2025's did: the best player left was the pick 61% of the time in round 1, against 50%.
+
+## Look 2 of 8: the plain curve itself
+The chance he's there = a logistic curve on how far his rank is from the pick, (rank − n) / n^a, with one slope for players ranked before the pick and one for players after it, or a single slope. a is picked from 0, 0.25, 0.5, 0.75 and 1, and one slope or two, by the five-fold squared error on 2025's
+drafts; the winner is fitted on all of 2025 and frozen. No values, no positions.
+- **Passes** on the 2026 class = (1) squared error below strict KTC order with the whole 90% range below 0; (2) every band with 200 cases or more within 6 points; (3) in picks 1 to 12 no worse than strict order by more than 0.002.
+- **What I've seen:** its cousin's squared error on 2026 (0.0689, a = 0.5, one slope). Not its bands, and not the other forms.
+- **A pass** makes it January's candidate for the Draft Board, on the owner's say, with the 2027 drafts as its next test. **Anything else** closes the question until the 2027 class has drafted.

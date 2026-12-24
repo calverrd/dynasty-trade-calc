@@ -226,6 +226,8 @@ Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan
 ## Rookie drafts of public leagues (its own dataset; section started Dec 24 2026)
 The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues, against KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/rookie_lasts.
 - **Filed before its run (Dec 24): 1 look.** Learned on the 2025 class, tested on 2026: the chance a rookie is still there at a pick, against strict KTC order.
+  - **Result (Dec 24): no.** Squared error 0.0726 against 0.0903 for strict order (−0.0177 [−0.0195, −0.0162]) on 248 drafts of 2026, but a plain curve on rank does better (0.0689), and one band is off by 7 points.
+- **Revision 1 (filed Dec 24 before its run): 1 look,** 2 of 8 for 2026: the plain curve itself, its form picked on 2025, its bands on 2026 never seen.
 
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
