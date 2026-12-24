@@ -339,6 +339,8 @@ those looks are counted there.
     experts over the next 1 and 2 years? (Leads lab, lead 5, was left waiting for a year of logging.)
     - **Result (Dec 23): no** (-0.0015 [-0.0039, +0.0009] at 24 months, 4 of 5 start years). KTC leads: the experts' price moves 0.67 of the gap toward KTC's in a
       year, KTC's 0.21 toward theirs. Lead 5 is closed.
+  - **KTC_PLAN.md revision 2 (filed Dec 23, before its run): 1 look.** H4: at a price the page's KTC grade calls even, which side is ahead 1 and 2 years on, the one with
+    the best player or the one with more pieces?
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 

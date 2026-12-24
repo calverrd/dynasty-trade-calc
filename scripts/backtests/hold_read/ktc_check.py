@@ -2,6 +2,7 @@
 """Hold on KTC's own prices (H1) and the forecast gap (H2). Plan and pass rules: KTC_PLAN.md, filed with this script before any run.
 usage: python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON [--selftest]
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h3 DP_CLONE   # KTC_PLAN.md revision 1: experts against KTC
+       python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --panel OUT     # the panel for shape.mjs (revision 2)
 REPO's index.html gives the live curve; RAW_DIR as outlook_lab/outlook.py; the archive is {cols, rows}, one row per player-year."""
 import ast, csv, io, json, os, re, runpy, subprocess, sys
 import numpy as np, pandas as pd
@@ -155,6 +156,13 @@ def forecasts():
     q = q[q.season.between(2019, 2024) & q.fit]; q["E"] = q.O1 + q.O2 + q.O3; return q.assign(year=q.season + 1)[["player_id", "year", "E", "ppg"]]
 
 
+def export(out):
+    d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, floor = panel(rows, age2y)
+    P = [dict(season=int(s), id=i, pos=p, age=float(a), a2=float(z), rank=int(k), v=float(v), w12=float(v * (1 + x)), w24=float(v * (1 + y)) if y == y else None, off12=bool(abs(v * (1 + x) - floor) < 1e-6), off24=bool(y == y and abs(v * (1 + y) - floor) < 1e-6))
+         for s, i, p, a, z, k, v, x, y in zip(M.season, M.id, M.pos, M.age, M.a2, M["rank"], M.v, M.v12, M.v24)]
+    json.dump({"top": float(C[0]), "floor": float(floor), "players": P}, open(out, "w")); print(f"{len(P)} player-years; at the floor a year on {sum(p['off12'] for p in P)}, two years on {sum(p['off24'] for p in P)}")
+
+
 def main():
     d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, floor = panel(rows, age2y); G = bt3c()
     print(f"HOLD ON KTC'S OWN PRICES. Preseason superflex values, 2020-2026, each year put on the 2026 scale by rank; top {POOL} at the start (n {len(M)} player-years, starts 2020-2025); off the list = {floor:.0f}, the 400th player's.")
@@ -209,4 +217,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else main()
+    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else main()

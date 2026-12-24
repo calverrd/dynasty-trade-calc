@@ -80,3 +80,22 @@ The archive answers it now.
 - **Where I'd look hardest:** both lists are noisy measures of one thing, so some pull toward each other is certain. The question is size,
   and whether the price already in the baseline explains it. A stale expert file would look like the experts being wrong, not
   right.
+
+# Revision 2 (filed Dec 23 2026, after H1–H3, before H4 runs)
+
+## Look H4: at a fair price, is it better to end up with the best player or with more pieces?
+Dynasty's most repeated rule is "get the best player in the deal". The calculator already charges for it: KTC's value adjustment
+makes the side taking one star pay extra. Nobody here has checked whether that price turns out fair a year or two later.
+- **Trades:** one player for two, and one for three, drawn at random from a start year's top 200 (KTC scale, as H1), 3,000 of each per start
+  year. The one is worth more than any piece. Kept only if the page's own KTC grade (evalValues at strength 1.00, read from
+  index.html) calls it even within 5%.
+- **Later:** the same packages graded the same way on KTC's values 1 and 2 years on. **Statistic:** how often the side that got the one
+  player is ahead.
+- **A finding** needs the same side ahead in at least 55% of trades at both distances, in at least 5 of 6 and 5 of 5 start years, for one-for-two and
+  one-for-three alike, and still so when a player who fell off KTC's list counts as 0 instead of the 400th player's value (a
+  dropped player is worth nothing to a real roster, and pieces fall off more).
+- **Anything else reads "no lean":** the adjustment is a fair price, and the rule of thumb is already in it. That's a useful answer too.
+- **Reported:** by how good the one is (top 12, 13–36, 37 and later), his age (24 and under, 25–27, 28 and over) and position; and only the trades
+  where the age curve sees no edge (Hold within 5 points), so this isn't H1 again.
+- **Where I'd look hardest:** packages at random aren't the ones managers offer, and pieces cost roster spots that no value counts. The
+  grade is KTC's formula at both ends, so if the formula is off, it's off twice in the same direction.
