@@ -182,6 +182,8 @@ Player-seasons with 8+ games, base 1999–2024, and what the player did 1, 2 and
     loss -0.0345 [-0.0555, -0.0125] against the table's method, but the top fifth said 84% and did 78% (5 points allowed). 4: worse.
 - **Outlook lab, revision 1 (filed Dec 23 before its run): 1 look**, so 7 of 8 for 2026: two-part starter odds 2 and 3 years out (plays 8+ games ×
   starter if he plays) for every rostered player. If it fails, no eighth form this year.
+  - **Result (Dec 23): no, by one condition.** At 2 years it met all of them (-0.0104 [-0.0171, -0.0041] against PPG and age, slope 1.01, top tenth 76%
+    said, 74% did). At 3 years one fifth said 28% and did 21%. The 2-year odds alone need the owner's say and the unseen 2026 season (J46).
 - Base season 2025 stays unseen for January (J2, J4, J10, J11).
 
 ## Weekly projections 2013–2026

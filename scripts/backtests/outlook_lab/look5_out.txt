@@ -1,0 +1,29 @@
+LOOK 5 (PLAN.md, revision 1). Two-part starter odds. Population: 8+ games, top 45 QB / 90 RB / 108 WR / 36 TE by PPG; walk-forward, base 2004 on.
+Outcome: 12+ RB / WR (PPR), 12+ TE (1.5 a catch), 16+ QB (6-point passing TDs), 8+ games, that many seasons later. Log loss, full sample; ranges: 5,000 season resamples, two-sided 90% / 5.
+
+  2 years (n 5387, 23% did, 61% played): log loss PPG + age 0.3975, two-part 0.3871
+    two-part - baseline -0.0104 [-0.0171, -0.0041], better in 16 of 20 | QB -0.0133, RB -0.0046, TE -0.0284, WR -0.0083
+    said / did by fifth: 2 / 2, 7 / 6, 16 / 13, 33 / 29, 66 / 65; top tenth 76 / 74; slope 1.01
+    parts, said / did: plays 64% / 61%; starter if he plays 39% / 38%
+      24 and under       said 30%, did 27% (n 1983); log loss 0.4528 against 0.4691
+      25-28              said 23%, did 21% (n 2232); log loss 0.3609 against 0.3654
+      29 and over        said 20%, did 19% (n 1172); log loss 0.3260 against 0.3376
+      not a starter now  said 12%, did 10% (n 3647); log loss 0.2846 against 0.2908
+      starter now        said 52%, did 50% (n 1740); log loss 0.6019 against 0.6213
+    weight of the extra inputs, share of fits at 0 / 0.1 / 0.3 / 1: plays 1% / 34% / 65% / 0%; starter 42% / 25% / 28% / 5%
+    current starters (look 3's rows, n 1740, 0 outside the pool): two-part 0.6019, look 3's form 0.6156; -0.0137 [-0.0303, +0.0019]; top fifth said 81, did 76
+
+  3 years (n 5116, 19% did, 49% played): log loss PPG + age 0.3747, two-part 0.3671
+    two-part - baseline -0.0076 [-0.0141, +0.0008], better in 17 of 19 | QB -0.0271, RB +0.0021, TE -0.0145, WR -0.0071
+    said / did by fifth: 2 / 2, 6 / 5, 14 / 10, 28 / 21, 57 / 56; top tenth 68 / 63; slope 1.00
+    parts, said / did: plays 53% / 49%; starter if he plays 41% / 38%
+      24 and under       said 28%, did 25% (n 1865); log loss 0.4583 against 0.4698
+      25-28              said 19%, did 16% (n 2122); log loss 0.3204 against 0.3208
+      29 and over        said 14%, did 15% (n 1129); log loss 0.3041 against 0.3188
+      not a starter now  said 11%, did 9% (n 3475); log loss 0.2675 against 0.2684
+      starter now        said 43%, did 40% (n 1641); log loss 0.5779 against 0.5997
+    weight of the extra inputs, share of fits at 0 / 0.1 / 0.3 / 1: plays 1% / 14% / 79% / 5%; starter 64% / 22% / 9% / 4%
+    current starters (look 3's rows, n 1641, 0 outside the pool): two-part 0.5779, look 3's form 0.5965; -0.0186 [-0.0384, -0.0000]; top fifth said 73, did 67
+
+  LOOK 5 RULE: 2 years, range below 0 ok; 3 years ok; every position at 2 ok; calibration NO; current starters ok -> no
+
