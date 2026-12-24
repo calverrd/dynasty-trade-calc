@@ -27,7 +27,8 @@ Dec 14 (QBs on TE's four tiers) adds: tiers vs odds. The QB and TE files' tiers 
   tier is the one its odds fall in; data/rookie-y2.json's pd / ptier equal the pre-draft files' (planted errors caught).
 Dec 23 (the Weather tab) adds: data/venues.json and data/weather-effect.json. The season's games are lines.json's, the current
   week's kickoffs are streamers.json's (all written by the same runs), every team plays once a week, and each stadium has a
-  place to ask the forecast for (a NOTE when one hasn't: add it to scripts/proj/stadiums.json).
+  place to ask the forecast for (a NOTE when one hasn't: add it to scripts/proj/stadiums.json). And the weather in data/proj.json
+  ("wx"): games of the file's week inside 36 hours, the kinds the effect file has, both teams of a game alike.
 Usage: python3 tests/site/check_data.py [repo root]"""
 import csv, json, math, os, re, sys
 from datetime import datetime, timezone
@@ -439,7 +440,20 @@ try:
     if set(W) != set("little rain heavy snow deep w10 w20 cold bitter hot indoors".split()) or we.get("cols") != ["pass", "QB", "RB", "WR", "TE", "K", "DST"]:
         badr.append(f"weather-effect.json: parts {sorted(W)}, columns {we.get('cols')}")
     badr += [f"weather-effect.json {k}: {x.get('g')} games, {x.get('v')}" for k, x in W.items() if not (x.get("g") or 0) > 20 or len(x["v"]) != 7 or len(x["ok"]) != 7 or not all(-60 <= lo <= v <= hi <= 60 for v, lo, hi in x["v"])]
-    (fails.append(("Weather tab files", "; ".join(badr[:4]))) if badr else passes.append(f"Weather tab: {len(G)} games of {vn.get('season')} at {len(ST)} stadiums, the same as lines.json's and streamers.json's; {len(W)} kinds of weather"))
+    # and what the last projections run put into Proj (proj.json "wx", scripts/proj/wx.py): this week's games inside 36 hours, both teams of a game alike, only where there's weather
+    pj = load("data/proj.json"); wxd = pj.get("wx"); inproj = "no forecast in this projections run"
+    if wxd is not None:
+        wk = {f"{r[2]}@{r[1]}" for r in G if r[0] == pj.get("week")}; GM, AD = wxd.get("games") or {}, wxd.get("adj") or {}; of = {t: k for k in GM for t in k.split("@")}
+        if not re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\dZ", str(wxd.get("built"))) or pj.get("season") != vn.get("season"):
+            badr.append(f"proj.json wx: built {wxd.get('built')!r}, season {pj.get('season')}")
+        badr += [f"proj.json wx {k}: {g}" for k, g in GM.items() if k not in wk or not 0 < (g.get("lead") or 0) <= 36 or set(g.get("parts") or []) - (set(W) - {"indoors"}) or (g.get("roof") != "open" and g.get("parts"))]
+        badr += [f"proj.json wx {t}: {a} in {of.get(t)}" for t, a in AD.items() if t not in of or not GM[of[t]].get("parts") or set(a) != {"QB", "RB", "WR", "TE", "K"} or not all(-50 <= v <= 25 for v in a.values()) or any(AD.get(o) != a for o in of[t].split("@"))]
+        badr += [f"proj.json wx {k}: {g['parts']} but nothing moved" for k, g in GM.items() if g.get("parts") and k.split("@")[0] not in AD]
+        blank = [k for k, g in GM.items() if g.get("none")]
+        if blank:
+            notes.append(("Weather in Proj", f"the forecast came back empty for {', '.join(blank)}"))
+        inproj = f"{len(AD) // 2} games with weather in Proj of {len(GM)} inside 36 hours"
+    (fails.append(("Weather tab files", "; ".join(badr[:4]))) if badr else passes.append(f"Weather tab: {len(G)} games of {vn.get('season')} at {len(ST)} stadiums, the same as lines.json's and streamers.json's; {len(W)} kinds of weather; {inproj}"))
 except Exception as e:  # noqa: BLE001
     fails.append(("Weather tab files", str(e)[:160]))
 

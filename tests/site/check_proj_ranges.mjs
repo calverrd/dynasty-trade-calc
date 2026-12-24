@@ -73,7 +73,7 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
   r: { '9001': [6.0, 11.0, 18.0, 12.0], '9002': [3.1, 6.4, 10.2, 7.0] },
   r_info: { method: { QB: 'qgbm_swap', RB: 'qgbm_swap', WR: 'qgbm_swap', TE: 'qgbm_swap' }, kdst: { K: { method: 'flat', q: [0.5, 1.0, 1.5] },
     DST: { method: 'scaled', q: [-1.7, -0.3, 1.7], rows: 12219, seasons: [1999, 2025] } } },
-  wx: { built: '2026-12-18T11:30Z', applied: false } })`;
+  wx: { built: '2026-12-18T11:30Z', games: { 'NE@KC': { lead: 12, roof: 'open', parts: [] } }, adj: {} } })`;
 
 // ---------------------------------------------------------------- 1-5: the drawer's own text
 {
@@ -96,7 +96,8 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
       vp, tiny: H({ ...r, sid: '9005', v: 0.4 }, { ...STATS_STD_SC, rec: 0.5 }),
       none: H({ ...r, sid: '9003' }, STATS_STD_SC), out: H({ ...r, inj: 'Out' }, STATS_STD_SC), moved: H({ ...r, v: 13.0 }, STATS_STD_SC),
       kStd: H(k, STATS_STD_SC, { sc: K_STD_SC }, true), kOther: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, fgm_50p: 6 } }, true),
-      kWithOff: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, rec: 1, pass_td: 6 } }, true) };
+      kWithOff: H(k, STATS_STD_SC, { sc: { ...K_STD_SC, rec: 1, pass_td: 6 } }, true),
+      wx: [{ built: '2026-12-18T11:30Z', games: {}, adj: {} }, null].map(w => { const w0 = PROJ.doc.wx; PROJ.doc.wx = w; try { return H(r, STATS_STD_SC); } finally { PROJ.doc.wx = w0; } }) };
   })()`);
   ok('full PPR: Floor / Median / Ceiling with the numbers', /Floor · P20 6\.0/.test(R.ppr) && /Median · P50 11\.0/.test(R.ppr) && /Ceiling · P80 18\.0/.test(R.ppr), R.ppr.slice(0, 200));
   ok('full PPR: mean above the median is explained', /Proj 12\.0 is the average week, so it sits above the median/.test(R.ppr), R.ppr.slice(0, 300));
@@ -117,7 +118,8 @@ const DOC = `({ season: 2026, week: 15, built: '2026-12-18T12:00Z', blend: PROJ_
   ok('K: flat band in standard kicker scoring', /Floor · P20 4\.0/.test(R.kStd) && /Median · P50 8\.0/.test(R.kStd) && /Ceiling · P80 12\.0/.test(R.kStd), R.kStd.slice(0, 200));
   ok('K: other kicker scoring hides it', /standard kicker scoring; this league scores kickers differently/.test(R.kOther));
   ok('K: offensive keys don\'t affect the kicker check', /Floor · P20 4\.0/.test(R.kWithOff));
-  ok('badge: build time and weather checked, not applied', /Built .*Weather checked, not applied/.test(R.ppr), R.ppr.slice(-160));
+  ok('badge: build time, and the forecast Proj has in it', /Built .*Weather in Proj: forecast of Fri, Dec 18, 5:30/.test(R.ppr), R.ppr.slice(-160));
+  ok('badge: no game inside 36 hours of that run, and a run with no forecast', /Weather goes into Proj 36 hours before kickoff/.test(R.wx[0]) && !/forecast of/.test(R.wx[0]) && /No forecast in this build/.test(R.wx[1]), R.wx.map(x => x.slice(-120)));
   ok('no page errors (1280)', !errs.length, errs.join(' | '));
   await page.close();
 }

@@ -19,7 +19,7 @@ Written to $GITHUB_OUTPUT when it is set:
 A file that can't be read, or a column that is gone, ends in an error with no go= line: the workflow then builds as it always did
 and ends red.
 
-no_stats() is the stats half for y2_model.py and y2_stage2.py, which also run on Thursday, Saturday and Sunday: a game counts for
+no_stats() is the stats half for y2_model.py and y2_stage2.py, which also run on Monday, Thursday, Friday, Saturday and Sunday: a game counts for
 the Year 2-3 odds once its stats are in. Standard library only, so tests/site/check_tuesday_games.py runs it without pandas.
 """
 import collections

@@ -6,7 +6,7 @@ name: Projection leakage audit
 # Starts when the builder or the test changes, and by hand.
 on:
   push:
-    paths: ["scripts/proj/build_proj.py", "scripts/proj/build_lines.py", "scripts/proj/mix.py", "scripts/proj/mix_model.json", "scripts/proj/scorecard.py", "scripts/proj/kdst_log.py", "scripts/build_stats.py", "scripts/proj/ros_model.py", "scripts/proj/ros_coef.json", "scripts/proj/build_ros.py", "scripts/proj/build_venues.py", "scripts/proj/weather.py", "scripts/proj/stadiums.json", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
+    paths: ["scripts/proj/build_proj.py", "scripts/proj/build_lines.py", "scripts/proj/mix.py", "scripts/proj/mix_model.json", "scripts/proj/scorecard.py", "scripts/proj/kdst_log.py", "scripts/build_stats.py", "scripts/proj/ros_model.py", "scripts/proj/ros_coef.json", "scripts/proj/build_ros.py", "scripts/proj/build_venues.py", "scripts/proj/wx.py", "scripts/proj/weather.py", "scripts/proj/stadiums.json", "data/weather-effect.json", "tests/site/fixtures/wx_classes.json", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
   workflow_dispatch:
 
 permissions:
@@ -42,6 +42,10 @@ jobs:
       # (Dec 23) the Weather tab's schedule: made-up seasons through the real builder, bad ones kept out, the committed file against the real schedule
       - name: Where and when each game is
         run: python tests/proj/test_venues.py
+
+      # (Dec 23) the weather in Proj: the kinds of weather against the page's own, the percents by hand, which games and hours, a service that fails, what a played team keeps, the log
+      - name: Weather in the projection
+        run: python tests/proj/test_wx.py
 
       - name: As-of leakage audit
         run: python tests/proj/check_asof_leakage.py "$RUNNER_TEMP/proj-raw"

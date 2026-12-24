@@ -580,7 +580,7 @@ def carry_over(doc, prev, team_of, feed_team, teams_todo):
     # (Dec 23) the weather that was in the number a played team showed before kickoff stays in it
     wx_was, wx_now = prev.get("wx") or {}, doc.get("wx") or {}
     wx_adj = {t: v for t, v in (wx_was.get("adj") or {}).items() if played(t) and t not in (wx_now.get("adj") or {})}
-    wx_games = {k: v for k, v in (wx_was.get("games") or {}).items() if k not in (wx_now.get("games") or {}) and all(played(t) for t in k.split("@"))}
+    wx_games = {k: {"at": wx_was.get("built"), **v} for k, v in (wx_was.get("games") or {}).items() if k not in (wx_now.get("games") or {}) and all(played(t) for t in k.split("@"))}
     if wx_adj or wx_games:
         out["wx"] = {**{"built": wx_was.get("built")}, **wx_now, "adj": {**wx_adj, **(wx_now.get("adj") or {})}, "games": {**wx_games, **(wx_now.get("games") or {})}}
     mix = {sid: v for sid, v in (prev.get("m") or {}).items() if sid not in now and (sid in keep or (sid not in doc["p"] and played(team_of.get(sid) or feed_team.get(sid))))}

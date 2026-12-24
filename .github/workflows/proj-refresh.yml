@@ -9,6 +9,8 @@ name: Weekly projections
 # plus a manual "Run workflow" button. Tuesday (new lines + the Year 2 odds the Weekly Report needs) is now part of
 # stats-refresh.yml's Tuesday refresh, right after the stats build, so the two can't drift apart on GitHub's clock.
 # Its projections steps are copies of the ones below: keep the two in step.
+# (Dec 23 2026) Monday and Friday mornings too. The weather in Proj (scripts/proj/wx.py) is worth most from a game-day forecast, and Monday night, Black Friday and Christmas Day
+# had only the one from the day before. Other teams' numbers stay as their last run left them (build_proj.py carry_over).
 # (Dec 10, patch 106) Two more Sunday runs after the inactive lists post (about 90 minutes before kickoff): one for
 # the 1pm Eastern games (about 11:45am Eastern) and one for the 4pm games (about 3:05pm Eastern). build_proj.py then
 # reads Sleeper's live statuses, so a player Questionable on Friday's report who is inactive counts as out and his
@@ -17,7 +19,9 @@ name: Weekly projections
 # that day's Eastern offset and skips the other.
 on:
   schedule:
+    - cron: "23 14 * 1,9-12 1"
     - cron: "23 14 * 1,9-12 4"
+    - cron: "23 14 * 1,9-12 5"
     - cron: "23 15 * 1,9-12 6"
     - cron: "7 15 * 1,9-12 0"
     - cron: "41 15 * 1,9-12 0"

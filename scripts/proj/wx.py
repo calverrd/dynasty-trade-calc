@@ -3,7 +3,8 @@
 In a game outdoors, each kind of weather in the forecast moves Proj by a share of what it has done to that position since 2000.
   change  data/weather-effect.json, the count behind the Weather tab (scripts/backtests/weather_report)
   share   how much of the change the shown number still misses x how much of a forecast's change comes true (SHARE, NUMBERS N205)
-Tested on seasons it hadn't seen, with the game-day forecasts of 2022-2026 (scripts/backtests/weather_proj): QB / RB / WR / TE better in 5 of 5 seasons, kickers in 4 of 5.
+Tested on seasons it hadn't seen, with the game-day forecasts of 2022-2026 (scripts/backtests/weather_proj): QB / RB / WR / TE squared error -0.062 [-0.119, -0.006] on the fixed blend, better in 5 of 5 seasons,
+and -0.036 [-0.089, +0.022], 4 of 5, on the number the page shows (with the learned correction); kickers -0.080 [-0.136, -0.024], 4 of 5.
 D/ST didn't pass and gets nothing: its projection reads the opponent's implied total, and the weather is in there.
 
 build_proj.py calls adjust() and writes the answer into data/proj.json as "wx": {built, games: {"HOU@PHI": {...}}, adj: {team: {QB, RB, WR, TE, K: percent}}}.
@@ -134,25 +135,48 @@ def adjust(todo, now=None, ask=fetch, effect=None):
     return out
 
 
+def under_way(todo, now):
+    """"AWAY@HOME" of the games that have kicked off and are still in todo: the final score isn't posted until hours later, so the Sunday afternoon run still has the noon games."""
+    out = set()
+    for r in todo.itertuples(index=False):
+        try:
+            if weather.kickoff_utc(r.gameday, r.gametime) <= now:
+                out.add(f"{r.away_team}@{r.home_team}")
+        except (TypeError, ValueError):
+            pass   # no time posted
+    return out
+
+
+def only(old, keys):
+    """The part of an earlier run's block for these games. "at" on a game: when its own forecast was made, if that isn't the block's "built"."""
+    teams = {t for k in keys for t in k.split("@")}
+    return {"games": {k: {"at": old["built"], **g} for k, g in (old.get("games") or {}).items() if k in keys}, "adj": {t: a for t, a in (old.get("adj") or {}).items() if t in teams}}
+
+
 def for_build(todo, prev, season, week, now=None, ask=fetch):
-    """adjust(), or on trouble the last run's numbers for the same week if they're under a day old, or None. Never raises: a projection run goes on without the weather."""
-    now = now or datetime.now(timezone.utc)
+    """adjust(), or on trouble the last run's numbers for the same week if they're under a day old, or None. A game under way keeps what the last run gave it, whatever happens now, so no number
+    changes after kickoff (a game whose score is in: build_proj.py carry_over). Never raises: a projection run goes on without the weather."""
+    now = now or datetime.now(timezone.utc); w = None; old = (prev or {}).get("wx") if (prev or {}).get("season") == season and (prev or {}).get("week") == week else None
     try:
         w = adjust(todo, now, ask); n = sum("parts" in g for g in w["games"].values())
         print(f"  weather in Proj: {len(w['games'])} games inside {FAR_H} hours, {n} outdoors with a forecast, {len(w['adj']) // 2} with weather that moves it: "
               + ", ".join(f"{k} {'+'.join(g['parts'])} (WR {w['adj'][k.split('@')[1]]['WR']:+.1f}%)" for k, g in w["games"].items() if k.split("@")[1] in w["adj"]))
-        return w
     except Exception as e:  # noqa: BLE001
         print(f"::warning::weather in Proj: no forecast this run ({type(e).__name__}: {str(e)[:160]})")
-    old = (prev or {}).get("wx") or {}
     try:
-        if (prev or {}).get("season") == season and (prev or {}).get("week") == week and old.get("adj") is not None and now - datetime.strptime(old["built"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) < timedelta(hours=KEEP_H):
-            left = {t for r in todo.itertuples(index=False) for t in (r.home_team, r.away_team)}
+        if not old or old.get("adj") is None:
+            return w
+        todo_keys = {f"{r.away_team}@{r.home_team}" for r in todo.itertuples(index=False)}; on = only(old, under_way(todo, now))
+        if w is None and now - datetime.strptime(old["built"], "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc) < timedelta(hours=KEEP_H):
             print("  weather in Proj: the last run's forecast stands in")
-            return {"built": old["built"], "games": {k: g for k, g in old["games"].items() if set(k.split("@")) <= left}, "adj": {t: a for t, a in old["adj"].items() if t in left}, "kept": 1}
-    except (KeyError, TypeError, ValueError):
+            return {"built": old["built"], **only(old, todo_keys), "kept": 1}
+        if on["games"]:
+            print(f"  weather in Proj: under way, as the last run had them: {', '.join(sorted(on['games']))}")
+            w = w or {"built": old["built"], "games": {}, "adj": {}}
+            w["games"].update(on["games"]); w["adj"].update(on["adj"])
+    except (KeyError, TypeError, ValueError, AttributeError):
         pass
-    return None
+    return w
 
 
 def of(w, team, pos):

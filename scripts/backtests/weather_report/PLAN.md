@@ -3,7 +3,8 @@
 Filed Dec 23 2026 with its code, before any fantasy result was read. Owner, Dec 23: "I really like this weekly weather report. Can we add something like this under our weekly tab?" He shared an outside
 weather study for ideas. Its numbers aren't used here: every number on the tab comes from this count.
 
-**What it is.** A count for display. No projection, value, rank or odds reads it, so there is no model to pass or fail. It answers one question: in games with this weather, how did players do against
+**What it is.** A count for display. No projection, value, rank or odds reads it, so there is no model to pass or fail. (Later the same day the owner asked for the weather in Proj: `../weather_proj` tests a share of
+these numbers against the shown projection, with its own plan and pass rule.) It answers one question: in games with this weather, how did players do against
 their own other games that season?
 
 ## Window

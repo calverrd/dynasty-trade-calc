@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -299,6 +299,14 @@ jobs:
         env:
           JOBS: 3
         run: node tests/site/check_paths.mjs .
+
+      # (Dec 23, owner) Weekly -> Weather and the weather in Proj, on a made-up sky: hours, kinds, levels, what's left of a week, a service that fails, every number in the words against
+      # the labs' printouts, Proj in three scorings. In this job because `check` has 4 minutes to spare. LIVE: one real request to the forecast service, noted (not failed) if it's down
+      - name: Weather
+        if: always()
+        env:
+          LIVE: "1"
+        run: node tests/site/check_weather.mjs .   # Tailwind from its CDN: the phone check measures the layout
 
   # (Dec 23) the same, in Safari's engine: a phone's browser is most often Safari, and every other check runs in Chrome. New here, so a failure shows on the job without
   # failing the run; take continue-on-error off once it has passed a few times

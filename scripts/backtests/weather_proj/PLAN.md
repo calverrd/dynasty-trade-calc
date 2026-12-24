@@ -79,7 +79,8 @@ Squared error a player-game (a team-game for K and D/ST) against the shown numbe
 
 - **Chosen: A for QB, RB, WR and TE, and the kickers' form. D/ST stays as it is:** its projection reads the opponent's implied total, and the weather is in there.
 - **On the exact shipped form** (with the learned correction) A lowers squared error by 0.036, which is what the rule asks, but its range crosses 0 [-0.089, +0.022]; 4 of 5 seasons. The correction already trims some of it: that number ran 0.24
-  too high on the games A moves, against 0.41 for the fixed blend, and 0.05 too low after. Levelled -0.055 [-0.115, +0.002].
+  too high on the games A moves, against 0.41 for the fixed blend, and 0.05 too low after. Levelled -0.055 [-0.115, +0.002]. That number runs 0.07 low on every other game too, so after the change weather games miss by what the rest do.
+  **The site quotes this one** (4 of 5 seasons), not the fixed blend's 5 of 5: it's the number people see.
 - **What it does on the games it moves** (6,157 player-games in 342 games, 2022-2026): shown minus actual +0.41 before, +0.11 after; moved by -4.0% on average. Kickers +0.57 before, +0.30 after.
 - **It decides few lineups:** start/sit pairs 66.92% to 66.96%.
 - Better positions first: WR -0.072 [-0.138, -0.003]; QB -0.241 [-0.544, +0.069]; TE -0.025 [-0.067, +0.016]; RB -0.013 [-0.054, +0.034]. No position is worse.
@@ -93,3 +94,23 @@ Squared error a player-game (a team-game for K and D/ST) against the shown numbe
 | the same, 12 to 36 hours | 0.839 x 0.678 | 1.000 x 0.728 | 0.555 x 0.958 |
 | Kickers, within 12 hours | 0.381 x 0.918 | 1.000 x 0.903 | 0.624 x 0.918 |
 | the same, 12 to 36 hours | 0.381 x 0.797 | 1.000 x 0.720 | 0.624 x 0.851 |
+
+## After the verdict (looked at Dec 23, nothing changed for it)
+- **A second calculation with separate code** (`second.py`: its own joins and fits, the live builder's own rule for a forecast's kinds) gives test 2 as -0.061 on the same 27,878 rows. It fits *left* with parts that saw the training
+  seasons, so its shares are higher (rain 0.97-1.00, temperature 0.54-0.82) and the answer is the same.
+- **By kind of forecast, 2022-2026** (a game can be in several): how far Proj was above what happened, for players projected at 8+ points, before and after.
+
+| Forecast | Games | Before | After | Squared error, all rows |
+|---|---|---|---|---|
+| Heavy rain | 17 | +1.38 | -0.06 | -1.18 |
+| Rain | 74 | +0.86 | +0.05 | -0.28 |
+| A little rain | 33 | +0.22 | -0.09 | -0.19 |
+| Wind 20+ | 3 | +1.96 | +0.77 | -3.34 |
+| Wind 10-19 | 166 | +0.66 | +0.25 | -0.41 |
+| 20 °F or colder | 14 | +1.70 | +0.77 | -1.47 |
+| 21-32 °F | 40 | -0.43 | -0.68 | -0.02 |
+| Above 85 °F | 49 | -0.39 | -0.83 | **+0.42** |
+| Snow / heavy snow | 5 / 2 | | | too few to read |
+
+- **Heat went the wrong way in these seasons.** It's one part of the family that passed, and it can't matter before September. Taking it out now would be picking after looking: it goes to January's refit as its own question (NOTES J45).
+

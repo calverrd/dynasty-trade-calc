@@ -6,7 +6,7 @@
 //     (DEF_STD_SC / K_STD_SC) even when its settings carry its own (A gets made-up DEF / K keys to prove it)
 //   - Stats -> Projections has the K pill
 //   - the header search lists a D/ST
-//   - (Dec 22) the page's kicker and D/ST projections, every team, this week through Week 18, equal scripts/proj/kdst_log.py ours() in standard scoring
+//   - (Dec 22) the page's kicker and D/ST projections, every team, this week through Week 18, equal scripts/proj/kdst_log.py ours() in standard scoring (Dec 23: this week's kickers by the weather in proj.json, as the script's own log has them)
 //     (the number the live record grades), to the two decimals the script keeps; and in a league that pays kickers 1.5x, the kicker number is 1.5x
 //   - (Dec 22) a league that pays for fourth-down stops (B: 2 each) gets them: every past D/ST game against the season file's rows by hand, a file with no stop4
 //     column scored as before, every team's projection up and the league average up by 2 x the stops a game
@@ -114,12 +114,12 @@ for (const [kd, name] of [[false, 'A (no K / DEF slot)'], [true, 'B (starts a K 
       return JSON.stringify({ doc: !!PROJ.doc, pills: [...document.querySelectorAll('[data-projpos]')].map(b => b.dataset.projpos) }); })()`).then(JSON.parse);
     ok(`${tag}: Projections has the K pill`, pj.doc ? pj.pills.includes('K') : false, JSON.stringify(pj));
     if (!kd && width === 1280) {   // the page against the script, all teams and weeks left
-      const py = `import sys, json, importlib.util\nsys.argv=['kdst_log.py','/none','data']\ns=importlib.util.spec_from_file_location('m','scripts/proj/kdst_log.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\np=json.load(open('data/proj.json')); print(json.dumps({'s':int(p['season']),'w':int(p['week']),'o':{w:m.ours(int(p['season']),w) for w in range(int(p['week']),19)}}))`;
+      const py = `import sys, json, importlib.util\nsys.argv=['kdst_log.py','/none','data']\ns=importlib.util.spec_from_file_location('m','scripts/proj/kdst_log.py'); m=importlib.util.module_from_spec(s); s.loader.exec_module(m)\np=json.load(open('data/proj.json')); print(json.dumps({'wx':(p.get('wx') or {}).get('adj') or {},'s':int(p['season']),'w':int(p['week']),'o':{w:m.ours(int(p['season']),w) for w in range(int(p['week']),19)}}))`;
       const S = JSON.parse(execFileSync('python3', ['-c', py], { cwd: ROOT, maxBuffer: 16 << 20 }).toString());
       const P = await ev(`(async () => { linesLoad(); for (let i = 0; i < 60 && !LINES.data; i++) await new Promise(r => setTimeout(r, 200)); const F = STATS.files[STATS.index.current], LX = linesIdx(), K = kProjector(F, K_STD_SC, false), D = dstProjector(F, DEF_STD_SC, false, LX), x15 = Object.fromEntries(Object.entries(K_STD_SC).map(([a, b]) => [a, b * 1.5])), K15 = kProjector(F, x15, false), o = {};
         (LINES.data.g || []).forEach(a => [[teamKey(a[1]), teamKey(a[2])], [teamKey(a[2]), teamKey(a[1])]].forEach(([t, v]) => { const k = K.projOf(t, v, a[0]), d = D.projOf(t, v, a[0]), k15 = K15.projOf(t, v, a[0]); o[a[0] + '|' + t] = [k && k.pj, d && d.pj, k15 && k15.pj]; })); return JSON.stringify(o); })()`).then(JSON.parse);
       let n = 0, bk = 0, bd = 0, b15 = 0, worst = '';
-      Object.entries(S.o).forEach(([w, T]) => Object.entries(T).forEach(([t, v]) => { const g = P[`${w}|${t === 'LA' ? 'LAR' : t}`]; n++; if (!g || Math.abs(g[0] - v[0]) > 0.00501) { bk++; worst = `K ${w} ${t} page ${g && g[0]} script ${v[0]}`; } if (!g || Math.abs(g[1] - v[1]) > 0.00501) { bd++; worst = `D/ST ${w} ${t} page ${g && g[1]} script ${v[1]}`; } if (!g || Math.abs(g[2] - 1.5 * g[0]) > 1e-6) b15++; }));
+      Object.entries(S.o).forEach(([w, T]) => Object.entries(T).forEach(([t, v]) => { const g = P[`${w}|${t === 'LA' ? 'LAR' : t}`], want = v[0] * (1 + (+w === S.w && S.wx[t] ? S.wx[t].K : 0) / 100); n++; if (!g || Math.abs(g[0] - want) > 0.00501) { bk++; worst = `K ${w} ${t} page ${g && g[0]} script ${want}`; } if (!g || Math.abs(g[1] - v[1]) > 0.00501) { bd++; worst = `D/ST ${w} ${t} page ${g && g[1]} script ${v[1]}`; } if (!g || Math.abs(g[2] - 1.5 * g[0]) > 1e-6) b15++; }));
       ok(`${tag}: kicker projections = the script's, ${n} team-games from Week ${S.w} on`, n >= 60 && !bk, `${bk} differ, ${worst}`);
       ok(`${tag}: D/ST projections = the script's, ${n} team-games`, n >= 60 && !bd, `${bd} differ, ${worst}`);
       ok(`${tag}: kickers paid 1.5x project 1.5x`, n >= 60 && !b15, b15);

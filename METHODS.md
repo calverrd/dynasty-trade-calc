@@ -48,6 +48,17 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   3. Built, tested and **off**: the expert consensus ranks as a third source between the two steps (N177). The owner set that feed as comparison only, and its publisher's terms call for permission first.
   - The builder writes it as points to add to Sleeper's number, so late news in Sleeper's feed moves Proj in full. Other scoring keeps the same points;
     QBs in 6-point leagues scale them (N179). With no mix in the file the page shows step 1.
+- **The weather in it, since Dec 23 2026** (scripts/proj/wx.py; weather_proj; N203, N205, N206). From 36 hours before kickoff, in a game outdoors, that number × (1 + a percent for the position).
+  - **The percent** adds up the game's kinds of weather (what falls, wind, cold or heat): each kind's own change in points since 2000 (section 13) × a share. The share is what the shown number still
+    misses × how much of a forecast's change comes true: within 12 hours 68% of what falls, 93% of wind, 54% of temperature; from 12 to 36 hours 57, 73 and 53. Kickers 35, 90, 57, then 30, 72, 53. D/ST none.
+  - So with a game-day forecast rain takes 5.7% off a QB, 5.6 WR, 3.6 TE, 2.6 RB; heavy rain 15.5, 12.0, 9.1, 3.3; wind of 20+ mph 13.3, 12.0, 7.6, 2.7.
+  - **Tested on game-day forecasts of 2022–2026** (27,878 player-games, each season by changes and shares fit on earlier ones, how much of a forecast comes true on the other seasons): squared error
+    −0.062 [−0.119, −0.006] on step 1, 5 of 5 seasons; **on the shown number −0.036 [−0.089, +0.022], 4 of 5.** With the weather that fell, 2020–2026: −0.118 [−0.186, −0.050], 6 of 7. A day ahead,
+    2024–2026: −0.061 [−0.130, +0.008], 2 of 3. Of 200 shuffled skies none did as well.
+  - The shown number ran 0.24 points too high in the games it moves; after, 0.05 too low, about what it runs in every other game (0.07). It settles few lineups: pairs in the right order 66.77% to 66.81%.
+  - **Kickers** (2,280 team-games): −0.080 [−0.136, −0.024], 4 of 5 seasons. **D/ST** didn't pass (+0.013 [−0.014, +0.041], 7 of 17): its projection reads the other team's implied total, and the weather is in that.
+  - **Weak spots:** heavy rain is 17 forecast games and 20+ mph wind 3; games above 85 °F went the wrong way (+0.42 on their rows; January, J45); the live service counts showers, which the lab's forecast
+    file left out, so live games will read as wet a little more often; the number is as of the last projections run, not the forecast on the Weather tab.
 - **Tested on seasons it never saw** (players on the field, projected above 0 by Sleeper; no stat line = 0 points; full-sample differences, 95% ranges):
   - 2022–2025, 23,144 player-games: squared error −0.136 [−0.194, −0.076] against step 1 alone, −0.499 [−0.628, −0.376] against Sleeper; 4 of 4 seasons each.
   - 2026 Weeks 1–15, 4,987: −0.162 [−0.321, −0.004] and −0.398 [−0.637, −0.158]. By position against step 1: QB −0.95, RB −0.16, TE −0.16, WR +0.01.
@@ -270,6 +281,21 @@ are under `scripts/backtests/`. Results quoted here are the ones recorded in the
   - the rebuilder's young BUY passed a pre-registered test (62% right, edge +6.6);
   - each tag shows its own record on the page.
 - **Weak spots:** the individual cut points (R42); the team-type labels the tags use (N94, R44).
+
+## 13. Weather tab (Weekly → Weather)
+
+- **What it shows** (Dec 23 2026; `renderWeather` in index.html; N202–N204): this week's games with a live forecast from the hour of kickoff on, and what that kind of weather has done to fantasy points.
+  The tab only shows; Proj takes a share of the same numbers by itself (section 2).
+- **The change in points** (scripts/backtests/weather_report, data/weather-effect.json): every regular-season game 2000 to 2026 Week 15, 5,080 outdoors with the weather measured during the game and 1,745
+  indoors. Each game and position: points (full PPR; the site's standard for K and D/ST) ÷ the same players' averages in their other games that season, minus 1. Least squares on yes / no terms, all at
+  once: a little rain, rain, heavy rain, snow, heavy snow, wind 10–19, wind 20+, 21–32 °F, 20 °F or colder, above 85 °F, indoors. The reference is an ordinary day outdoors.
+- **A game adds up its parts.** Its level is the passing game's sum (QB, WR and TE pooled): −10% or worse Big, −5% Some, −2% Slight.
+- **Tested:** each season 2010–2026 by parts fit on the seasons before it (3,129 outdoor games): Big games came in −13.8% [−16.4, −11.0] where −14.6% was expected, Some −6.7 / −7.7, Slight −3.0 / −2.8,
+  None −0.5 / −0.1. For one game it says little: the correlation of the sum with what happened is 0.15.
+- **The forecast:** Open-Meteo's, asked for by the visitor's own browser. How good it has been on 2022–2026 games: of those called wet on game day (a 50% chance or 1+ mm) 64% were; a day ahead 1+ mm came
+  true in 63%, 6+ mm in 27% (11 games).
+- **Weak spots:** two sources of measured weather meet at 2021; the older one is an hourly station reading, the newer a weather model's average over a few miles, which finds small rain in more games. Heavy snow
+  is 32 games and 20+ mph wind 103. A roof that can open counts as closed (N180's reason; those stayed shut in about 8 games of 10 since 2021).
 
 ---
 
