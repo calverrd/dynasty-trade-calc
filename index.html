@@ -2627,8 +2627,10 @@
           : '1-QB';
       const tepLabel = activeLeague.tep ? ` · ${activeLeague.tep} TEP` : '';
       const startN = (activeLeague.slots || []).length || 10;
+      // (Dec 24) Sleeper's starters, all of them: a league that starts nine read "Start 7", its kicker and defense not mentioned (no trade value, so the lineups here leave them out)
+      const others = ['K', 'DEF', 'IDP'].map(k => [k, (activeLeague.startSlots || []).filter(x => (k === 'IDP' ? /^(DL|DE|DT|LB|DB|CB|S|IDP_FLEX)$/.test(x) : x === k)).length]).filter(x => x[1]).map(([k, n]) => ` + ${n > 1 ? `${n} ` : ''}${k === 'DEF' ? 'D/ST' : k}`).join('');
       if (subEl) {
-        subEl.textContent = `${activeLeague.numTeams}-Team · ${qbLabel} · ${activeLeague.ppr} PPR${tepLabel} · Start ${startN}`;
+        subEl.textContent = `${activeLeague.numTeams}-Team · ${qbLabel} · ${activeLeague.ppr} PPR${tepLabel} · Start ${startN}${others}`;
       }
       if (sel) {
         sel.innerHTML = savedLeagues.map(l =>
@@ -2805,7 +2807,7 @@
     // blend weight (each normalized to its own top value), so a Blend verdict always lands between the
     // KTC and FC verdicts. Mixing asset values first could put it outside them, because FC is
     // rescaled onto KTC's curve and the value adjustment is non-linear.
-    function evalIds(aIds, bIds, mode, strength) {
+    function evalIds(aIds, bIds, mode, strength, given) {
       mode = mode || st.src;
       if (mode !== 'blend') {
         const mv = modeValues(mode);
@@ -2813,7 +2815,8 @@
       }
       // Auto: each leg at its own source's Auto strength (KTC ×1.00-ish, FC ×0.15-ish), so Blend always lands between the
       // KTC and FC verdicts shown beside it. A hand-set slider applies the one strength to both legs.
-      const autoLegs = st.adjAuto && (strength == null || Math.abs(strength - srcAdj('blend')) < 1e-9);   // an explicit sweep value (calibration) is used as given
+      const autoLegs = st.adjAuto && !given && (strength == null || Math.abs(strength - srcAdj('blend')) < 1e-9);   // given: a sweep value (calibrateAdj) is used as it is. (Dec 24) Without it, the one step
+      // of the sweep that equals Blend's own Auto value was graded on the Auto legs instead: League C's best fit read ×0.50, and it's about ×0.30
       const kS = autoLegs ? srcAdj('ktc') : strength, fS = autoLegs ? srcAdj('fc') : strength;
       return blendOnRows(mixEvals(evalIds(aIds, bIds, 'ktc', kS), evalIds(aIds, bIds, 'fc', fS)), aIds, bIds);
     }
@@ -5368,7 +5371,7 @@
       let best = null;
       const curve = [];
       for (let k = 0; k <= 1.5001; k += 0.05) {
-        const gaps = fitSet.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), st.src, k).gapPct);
+        const gaps = fitSet.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), st.src, k, true).gapPct);
         const med = median(gaps);
         curve.push([Math.round(k * 100) / 100, med]);
         if (!best || med < best.med - 1e-9) best = { k: Math.round(k * 100) / 100, med };
@@ -5380,7 +5383,7 @@
       const bestFor = m => {
         let b = null;
         for (let k = 0; k <= 1.5001; k += 0.05) {
-          const med = median(fitSet.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m, k).gapPct));
+          const med = median(fitSet.map(g => evalIds(g.sides[0].got.map(x => x.id), g.sides[1].got.map(x => x.id), m, k, true).gapPct));
           if (!b || med < b.med - 1e-9) b = { k: Math.round(k * 100) / 100, med };
         }
         return b.k;
@@ -5400,7 +5403,9 @@
       // Per-manager summary: value received minus value sent, at today's values
       const sum = {};
       let nIncomplete = 0;
+      const made = {};   // (Dec 24) every trade a manager made; the table's numbers are from the graded ones only, and its count said so nowhere
       graded.forEach(g => {
+        g.sides.forEach(sd => { if (!sd.prevMgr) { const k = sd.key || `rid${sd.rid}`; made[k] = (made[k] || 0) + 1; } });
         if (g.incomplete) { nIncomplete++; return; }
         g.sides.forEach(sd => {
           if (sd.prevMgr) return;   // (L-03) last season, before this roster changed hands
@@ -5445,18 +5450,18 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-sm">
             <thead><tr class="border-b border-[#e3e6eb] dark:border-[#2a3039] text-[11px] uppercase tracking-wider text-[#5d6672] dark:text-[#98a2ae]">
-              <th class="py-2 pr-2">Manager</th><th class="py-2 pr-2 text-right">Trades</th><th class="py-2 pr-2 text-right">Won / Lost</th><th class="py-2 pl-2 text-right">Net value (today)</th></tr></thead>
+              <th class="py-2 pr-2">Manager</th><th class="py-2 pr-2 text-right">Trades graded</th><th class="py-2 pr-2 text-right">Won / Lost</th><th class="py-2 pl-2 text-right">Net value (today)</th></tr></thead>
             <tbody class="divide-y divide-[#eef0f4] dark:divide-[#232933]">
               ${rows.map(([k, r]) => `<tr data-thfilter="${esc(k)}" class="hover:bg-[#f6f7f9] dark:hover:bg-[#1e242d] cursor-pointer ${filt === k ? 'bg-blue-500/10' : ''}">
                 <td class="py-2 pr-2 font-semibold">${esc(r.name)}${k === ME ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600 dark:text-blue-400">YOU</span>' : ''}</td>
-                <td class="py-2 pr-2 text-right">${r.n}</td>
+                <td class="py-2 pr-2 text-right whitespace-nowrap">${r.n} of ${made[k]}</td>
                 <td class="py-2 pr-2 text-right text-[#5d6672] dark:text-[#98a2ae]">${r.won} / ${r.lost}</td>
                 <td class="py-2 pl-2 text-right font-extrabold ${r.net >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}">${r.net >= 0 ? '+' : '−'}${fmt(Math.abs(r.net))}</td></tr>`).join('')}
             </tbody>
           </table>
         </div>
         <div class="flex items-center justify-between gap-2 pt-1">
-          <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${filt === 'ALL' ? `${graded.length} trades` : `${list.length} trades involving ${esc(sum[filt]?.name || '')} · <button type="button" data-thfilter="ALL" class="font-bold text-blue-600 dark:text-blue-400 cursor-pointer">show all</button>`}</div>
+          <div class="text-[11px] text-[#5d6672] dark:text-[#98a2ae]">${filt === 'ALL' ? `${graded.length} trades${nIncomplete ? `, ${graded.length - nIncomplete} graded: the rest include something with no value today, like a used pick` : ''}` : `${list.length} trades involving ${esc(sum[filt]?.name || '')} · <button type="button" data-thfilter="ALL" class="font-bold text-blue-600 dark:text-blue-400 cursor-pointer">show all</button>`}</div>
         </div>
         <div class="space-y-2 max-h-[32rem] overflow-y-auto pr-1">
           ${list.slice(0, thCap).map(g => `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-xs space-y-1.5">
@@ -6328,7 +6333,7 @@
           .map(x => x.p);
         const own = fitCands(P.filter(p => p.pick && ownedPk.has(p.id) && V[p.id] > 0)).slice(0, 3);
         own.forEach(p => seenNames.add(`${p.year}_${p.rd}_${p.tier}`));
-        const gen = fitCands(P.filter(p => p.pick && !p.alt && !ownedPk.has(p.id) && V[p.id] > 0))
+        const gen = fitCands(P.filter(p => p.pick && !p.alt && !ownedPk.has(p.id) && !(p.slot && inDeal.has(p.id)) && V[p.id] > 0))   // (Dec 24) not a slot already in the deal: there's only one 2027 1.24
           .filter(p => { const k = `${p.year}_${p.rd}_${p.tier}`; if (seenNames.has(k)) return false; seenNames.add(k); return true; });
         const pickCands = [...own, ...gen].slice(0, 4);
         chips.innerHTML = pickCands.length
@@ -9818,7 +9823,7 @@
       const mine = (T[ME].ids || []).map(id => P[id]).filter(p => p && sellInfo(p) && sellInfo(p).flag)
         .sort((a, b) => (sellInfo(a).odds ?? 101) - (sellInfo(b).odds ?? 101));   // (patch 120) no-percent rows last
       el.classList.remove('hidden');
-      const sellSub = `Players on your roster at the age where production usually drops. The % is how often similar players (position, age, PPG) posted 12+ PPG again the next season, 2015–2024. RBs fall off at 27; WRs under 15 PPG at 29 and everyone at 31; TEs under 14.4 PPG at 31. QBs don't show an age cliff. Buyers = contenders weakest at that position.`;
+      const sellSub = `Players on your roster at the age where production usually drops. The % is how often similar players (position, age, PPG) posted 12+ PPG again the next season, 2015–2024. Every PPG here is full PPR, whatever your league scores. RBs fall off at 27; WRs under 15 PPG at 29 and everyone at 31; TEs under 14.4 PPG at 31. QBs don't show an age cliff. Buyers = contenders weakest at that position.`;
       const head = NLON() ? lgFoldHead('Sell windows on your roster', sellSub)   // New look: the method behind a tap
         : `<div><h2 class="text-sm font-bold">Sell windows on your roster</h2>
         <p class="text-xs text-[#5d6672] dark:text-[#98a2ae]">${sellSub}</p></div>`;

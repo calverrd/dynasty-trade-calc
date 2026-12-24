@@ -85,7 +85,7 @@ export function buildMoment(ROOT, M) {
     [wb, lb].forEach(B => B.forEach(g => { if (g.r === r - 1) g.w = g.l = null; if (g.r >= r) ['t1', 't2'].forEach((k, i) => { if (g[`${k}_from`] || (M.reseed && g.r === 2 && i)) g[k] = null; }); }));
     for (let w = M.week; w <= 18; w++) body[`/league/${L}/matchups/${w}`] = order.map(rid => mk(rid, null, w)); }   // Sleeper has everyone's lineup for the weeks to come, with no opponent
   if (M.tie) { const rs = body[`/league/${L}/matchups/${M.week}`]; [seed(4), seed(5)].forEach(t => { rs.find(x => x.roster_id === t).custom_points = 111.1; }); const g = wb[0]; [g.t1, g.t2] = [seed(5), seed(4)]; if (M.tie === 'settled') { g.w = seed(5); g.l = seed(4); } }
-  Object.assign(league, { season: String(season), status: M.fresh ? M.status || 'pre_draft' : M.type === 'regular' && M.week <= 17 ? 'in_season' : 'complete' });
+  Object.assign(league, { season: String(season), status: M.fresh ? M.status || 'pre_draft' : M.type === 'regular' && M.week <= 17 ? (M.week > regEnd ? 'post_season' : 'in_season') : 'complete' });   // (Dec 24) post_season from the first playoff week: what Sleeper says, and what the page now asks
   Object.assign(league.settings, { playoff_teams: field, playoff_type: 0, playoff_round_type: M.twoWeek ? 2 : 0, playoff_seed_type: M.reseed ? 1 : 0, playoff_type: M.consol ? 1 : 0, playoff_week_start: regEnd + 1, leg: M.week });
   body['/state/nfl'] = { season: String(M.stateSeason || season), season_type: M.type, week: M.week, display_week: M.week, leg: M.week, league_season: String(season), previous_season: String(season - 1) };
   // the weekly files: week and season moved; a projections run lists the teams still to play at its last build (Sunday 3:57 p.m. Eastern at the latest)

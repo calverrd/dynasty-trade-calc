@@ -344,6 +344,11 @@ jobs:
         if: always()
         run: node tests/site/check_room.mjs .
 
+      # (Dec 24) the League and Trade Calc numbers that didn't match Sleeper: the draft order once the playoffs are on, who a trade makes you cut, roster counts, trades graded, the best-fit sweep (about half a minute)
+      - name: Draft order, cuts and roster counts
+        if: always()
+        run: node tests/site/check_order_cuts.mjs .
+
   # (Dec 23) the same, in Safari's engine: a phone's browser is most often Safari, and every other check runs in Chrome. New here, so a failure shows on the job without
   # failing the run; take continue-on-error off once it has passed a few times
   safari:
