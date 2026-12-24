@@ -214,6 +214,9 @@ Accepted trades of 2026 in 12-team superflex leagues (data/trades), graded by th
   - **Result (Dec 24): pass.** FantasyCalc's line is 36% (341 trades, Feb 1 to May 4). On 242 trades of Nov 25 to Dec 23 the pair 44 / 36 flags 12% of accepted trades and 57% of random swaps, 12 / 12 flags 58% and 89%: 13.7 points better [8.1, 19.4]. January's candidate
     for N201 on the owner's say (NOTES J53).
 
+- **What a star really costs (scripts/backtests/adj_year/PLAN.md, filed Dec 24 before its run): 2 looks,** so 4 of 8 for 2026: (3) the strength of KTC's star premium at which accepted star-for-pieces deals come out even, against the page's 1.00; (4) the same deals 26 weeks
+  later: is the side with the pieces ahead?
+
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
   that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season:

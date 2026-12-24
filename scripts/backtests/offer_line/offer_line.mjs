@@ -2,14 +2,14 @@
 // usage: node offer_line.mjs REPO KTC_WEEKLY_DIR     (ktc_<date>.csv: name, position, player_id, ktc_value; not committed)
 //        node offer_line.mjs REPO --both FC_DIR     (revision 1; d_<date>.json: FantasyCalc's superflex dynasty answers from a public archive, not committed)
 //        node offer_line.mjs REPO --selftest
-import fs from 'fs'; import path from 'path'; import { loadPage, fmtOf } from '../lab62/l62core.mjs';
+import fs from 'fs'; import path from 'path'; import { fileURLToPath } from 'url'; import { loadPage, fmtOf } from '../lab62/l62core.mjs';
 const [ROOT, DIR, DIR2] = process.argv.slice(2), page = loadPage(ROOT), SPLIT = Date.UTC(2026, 6, 1) / 1000, LINES = Array.from({ length: 60 }, (_, i) => i + 1), NR = 5, NB = 2000, MAXAGE = 8;
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const pct = x => `${(100 * x).toFixed(0)}%`;
 
 function csv(f) { const [h, ...L] = fs.readFileSync(f, 'utf8').trim().split(/\r?\n/), split = l => { const o = []; let c = '', q = false; for (const ch of l) { if (ch === '"') q = !q; else if (ch === ',' && !q) { o.push(c); c = ''; } else c += ch; } o.push(c); return o; }, H = split(h); return L.map(l => Object.fromEntries(split(l).map((v, i) => [H[i], v]))); }
 // one list -> { sid -> [value, position], pick table, the top player's value }
-function lists(dir) {
+export function lists(dir) {
   return fs.readdirSync(dir).filter(f => /^ktc_\d{4}-\d\d-\d\d\.csv$/.test(f)).sort().map(f => { const R = csv(path.join(dir, f)), v = new Map(), picks = []; let top = 0;
     for (const r of R) { const x = Number(r.ktc_value) || 0; if (!(x > 0)) continue; if (/^(QB|RB|WR|TE)$/.test(r.position)) { top = Math.max(top, x); if (r.player_id && r.player_id !== 'NA') v.set(String(r.player_id), [x, r.position]); } else if (/^20\d\d (Early|Mid|Late) /.test(r.name)) picks.push([r.name, x]); }
     return { day: f.slice(4, 14), t: Date.parse(f.slice(4, 14) + 'T00:00Z') / 1000, v, table: page.pick.buildPickTable(picks), top }; });
@@ -18,7 +18,7 @@ const listOf = (L, t) => { let k = null; for (const l of L) if (l.t <= t) k = l;
 const pickVal = (l, p, n) => { const [y, r] = String(p).split('.').map(Number); if (!(r >= 1 && r <= 4)) return 0; const v = page.pick.pickValueFrom(l.table, y, r, null, n); return v > 0 ? Math.round(v) : 0; };
 const gap = (a, b, top) => page.evalValues(a, b, 1, top).gapPct;
 
-function read(root) { const rows = []; for (const f of fs.readdirSync(path.join(root, 'data/trades')).filter(x => /^\d{4}-\d{2}\.json$/.test(x)).sort()) { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/trades', f), 'utf8')), F = Object.fromEntries(d.fields.map((k, i) => [k, i])); for (const x of d.rows) rows.push({ t: x[F.t], qb: x[F.qb], tep: x[F.tep] || 0, n: x[F.teams], sides: x[F.sides] }); } return rows; }
+export function read(root) { const rows = []; for (const f of fs.readdirSync(path.join(root, 'data/trades')).filter(x => /^\d{4}-\d{2}\.json$/.test(x)).sort()) { const d = JSON.parse(fs.readFileSync(path.join(root, 'data/trades', f), 'utf8')), F = Object.fromEntries(d.fields.map((k, i) => [k, i])); for (const x of d.rows) rows.push({ t: x[F.t], qb: x[F.qb], tep: x[F.tep] || 0, n: x[F.teams], sides: x[F.sides] }); } return rows; }
 
 export function grade(rows, L, seed = 5) {
   const why = {}, no = k => { why[k] = (why[k] || 0) + 1; }, T = [];
@@ -64,7 +64,8 @@ function both(dir) {
   const R = [15, 20, 25, 30].map(f => { const z = flagged(B, X, f); return `${X} / ${f}: ${pct(z.real)}, ${pct(z.random)}`; }); console.log('REPORTED. KTC / FantasyCalc: accepted, random: ' + R.join('; ')); process.exit(0);
 }
 
-if (DIR === '--selftest') {
+const MAIN = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);   // adj_year.mjs imports the loaders
+if (MAIN && DIR === '--selftest') {
   let ok = 0, n = 0; const t = (m, c, x) => { n++; if (c) ok++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${x == null ? '' : `  (${x})`}`); };
   const r = rng(1), v = new Map(Array.from({ length: 200 }, (_, i) => [String(i), [9999 * Math.exp(-i / 60), 'WR']])), mk = (day, w) => ({ day, t: Date.parse(day + 'T00:00Z') / 1000, v: w || v, table: page.pick.buildPickTable([['2027 Early 1st', 6000], ['2027 Mid 1st', 5000], ['2027 Late 1st', 4500]]), top: 9999 }), L = [mk('2026-03-01'), mk('2026-09-01')], at = d => Date.parse(d + 'T12:00Z') / 1000;
   t('the list on or before the day, no older than 8 days', listOf(L, at('2026-03-05')).day === '2026-03-01' && listOf(L, at('2026-02-20')) === null && listOf(L, at('2026-03-12')) === null); t('a pick at Mid; a fifth-rounder isn\'t priced', pickVal(L[0], '2027.1', 12) === 5000 && pickVal(L[0], '2027.5', 12) === 0, pickVal(L[0], '2027.1', 12));
@@ -77,7 +78,8 @@ if (DIR === '--selftest') {
     const T = asBoth(players(rows, L2, 0, 9e9, 4)), c = pairCheck(T, [40, 18], [12, 12]); t('two sources: people who refuse only what is past 40 and 18 on both; that pair beats 12 and 12, and flags none of theirs', c.lo > 0 && flagged(T, 40, 18).real === 0 && flagged(T, 12, 12).real > .2, `${(100 * c.d).toFixed(0)} points`); t('the page\'s own strengths are used', ST.ktc === 1 && ST.fc === 0.15, JSON.stringify(ST)); }
   console.log(`${ok} of ${n} passed`); process.exit(ok === n ? 0 : 1);
 }
-if (DIR === '--both') both(DIR2);
+if (MAIN && DIR === '--both') both(DIR2);
+if (MAIN) {
 const L = lists(DIR), rows = read(ROOT), { T, why } = grade(rows, L), H1 = T.filter(x => x.t < SPLIT), H2 = T.filter(x => x.t >= SPLIT), b1 = best(H1), b2 = best(H2), c = check(H2, b1.x), past = (X, x) => X.filter(t => t.g > x).length / X.length, rnd = (X, x) => X.flatMap(t => t.r).filter(q => q > x).length / (X.length * NR), q = (X, p) => { const s = X.map(t => t.g).sort((a, b) => a - b); return s[Math.floor(p * (s.length - 1))]; };
 console.log(`OFFER LINE. ${T.length} accepted trades graded at KTC's prices of their own week (${H1.length} before July 1 2026, ${H2.length} after), ${NR} random swaps each; ${L.length} lists, ${L[0].day} to ${L[L.length - 1].day}\n  left out: ${Object.entries(why).sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${v}`).join(', ')}`);
 console.log(`THE LOOK. Best line on the first half: ${b1.x}% (real within it ${pct(1 - past(H1, b1.x))}, random ${pct(1 - rnd(H1, b1.x))}); on the second half by itself: ${b2.x}%\n  second half, line ${b1.x} against 12: tells them apart by ${(100 * J(H2, b1.x)).toFixed(1)} points against ${(100 * J(H2, 12)).toFixed(1)}; difference ${(100 * c.d).toFixed(1)} [${(100 * c.lo).toFixed(1)}, ${(100 * c.hi).toFixed(1)}]`);
@@ -85,3 +87,4 @@ console.log(`  RULE: better than 12 ${c.lo > 0 ? 'ok' : 'NO'}; within 5 points o
 console.log(`REPORTED. Accepted trades past a line (random swaps in brackets): ${[12, 15, 20, 25, 30, 40, 50].map(x => `${x}% ${pct(past(T, x))} (${pct(rnd(T, x))})`).join(', ')}; the middle trade ${q(T, .5).toFixed(0)}%, 8 in 10 within ${q(T, .8).toFixed(0)}%, 9 in 10 within ${q(T, .9).toFixed(0)}%`);
 const cnt = x => x.pl.map((p, i) => p.length + x.pk[i].length), G = [['one for one', x => cnt(x).join() === '1,1'], ['uneven', x => cnt(x)[0] !== cnt(x)[1]], ['players only', x => !x.pk.flat().length], ['with picks', x => x.pk.flat().length > 0]]; console.log('  by kind: ' + G.map(([k, f]) => { const X = T.filter(f); return `${k} (${X.length}) past 12% ${pct(past(X, 12))}, best line ${best(X).x}%`; }).join('; '));
 console.log('  by month, past 12%: ' + [...new Set(T.map(x => x.m))].map(m => { const X = T.filter(x => x.m === m); return `${m} ${pct(past(X, 12))} (${X.length})`; }).join(', '));
+}
