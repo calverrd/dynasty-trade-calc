@@ -15,6 +15,8 @@
 
 The other slots don't: 1.02 is at 1.02 in trades, 0.94 and 0.96 by the rookie taken, 1.04 by KTC's lists; the rest of round 1 is within about a tenth, trades a little above the page and rookies a little below.
 
+**What it brought back (counted after the run).** 34 trades had the 2026 1.01 in them, 17 of them the 1.01 by itself. In 11 of those 17 it brought back two or more assets each worth a late first or better at KTC's price that week; twice it went for one player.
+
 **Why the page is low.** It draws a line through Early (slot 2.5) and Mid (6.5) and runs it on to slot 1. The step from the second pick to the first is bigger than the line's.
 
 **For January (NOTES J56), the owner's call with a reviewer's,** since it didn't pass as filed: price the 1.01 at KTC's own shape, 1.30 times Early. On today's list that's about 8,500 for a 2027 1.01 in place of 6,929. The 1.02 and later stay on the line.
