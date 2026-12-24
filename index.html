@@ -403,7 +403,7 @@
             <input id="blendSlider" type="range" min="0" max="100" step="5" value="50" class="w-16 accent-blue-600 cursor-pointer" />
           </label>
           <span class="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-[11px] font-medium text-[#5d6672] dark:text-[#98a2ae]">
-            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto starts from a default for each value source (KTC ×1.00, Blend ×0.50, FC ×0.15) and moves toward your league's recent trades as more uneven trades come in. Blend's Auto never goes below ×0.40 (×0.50 in leagues that start 8 or fewer).">
+            <label class="flex items-center gap-1.5" title="Value adjustment for the side giving up the better single asset. ×1.00 = KeepTradeCut's setting, 0 = off. Auto keeps KTC at its own ×1.00; FC (from ×0.15) and Blend (from ×0.50) move toward your league's recent trades as more uneven trades come in. Blend's Auto never goes below ×0.40 (×0.50 in leagues that start 8 or fewer).">
               <span>Value adj. <strong id="adjLbl" class="text-[#111827] dark:text-white">×1.00</strong></span>
               <input id="adjSlider" type="range" min="0" max="1.5" step="0.05" value="1" class="w-16 accent-blue-600 cursor-pointer" />
             </label>
@@ -1180,7 +1180,7 @@
         <details class="rounded-lg border border-[#e3e6eb] dark:border-[#2a3039] px-3 py-2">
           <summary class="cursor-pointer font-bold">Show the math</summary>
           <ul class="list-disc pl-5 mt-2 space-y-1.5 text-[#3d4652] dark:text-[#c3cad3] font-mono text-[11px] leading-relaxed">
-            <li>Auto adj = start + (league fit − start) × uneven ÷ (uneven + 25). Start: KTC 1.00 · FC 0.15. Blend on Auto grades its KTC and FC legs at each source's own factor. Blend's own Auto factor (0.50 start, moved toward Blend's own fit, never below 0.40, or 0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card's Hold read and 2-year line, and the Finder's Hold. Set by hand, the slider's one value grades both legs and the 2-year value.</li>
+            <li>Auto adj: KTC 1.00, in every league. FC = 0.15 + (league fit − 0.15) × uneven ÷ (uneven + 25). Blend on Auto grades its KTC and FC legs at each source's own factor. Blend's own Auto factor (0.50 start, moved toward Blend's own fit, never below 0.40, or 0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card's Hold read and 2-year line, and the Finder's Hold. Set by hand, the slider's one value grades both legs and the 2-year value.</li>
             <li>Value adjustment: each asset's raw adjustment grows faster than its value (≈10% of value for depth, up to ≈42% for the best player); the credit is figured for the side holding the best single player, even when its raw total is the smaller one, and sized to the extra the other side would need to add; when the other side's package is the more consolidated one, the credit goes to that side instead.</li>
             <li>Spread % = (KTC − rank-matched FC) ÷ max(KTC, FC) × 100. Blank under 1,000 or when only one source lists him.</li>
             <li>Fair squeeze: gap z (%) inside ±Fair scores z × 0.3; beyond it, sign(z) × (|z| − 0.7 × Fair).</li>
@@ -5305,9 +5305,9 @@
       return { t, sides, verdict, incomplete, faabOnly, faab, cons: typeof cons !== 'undefined' ? cons : null, when: new Date(t.status_updated || t.created || 0) };
     }
     // ---- Auto value adjustment ----
-    // Each source starts from its own default (KTC's calculator uses x1.00; FantasyCalc's steeper curve
-    // already prices studs, so it starts near 0; Blend sits between) and moves toward this league's
-    // best fit by uneven / (uneven + 25): 10 uneven trades = under a third of the way, 25 = half, 75 = three quarters.
+    // KTC keeps its own x1.00 (J54, below). FantasyCalc (whose steeper curve already prices studs, so it starts near 0) and
+    // Blend (between the two) start from their own default and move toward this league's best fit by
+    // uneven / (uneven + 25): 10 uneven trades = under a third of the way, 25 = half, 75 = three quarters.
     // Blend's Auto never drops below x0.40, or x0.50 in leagues that start 8 or fewer (fewer starters make studs worth
     // more, not less; League C's 9 trades alone had pulled it to x0.26, Nov 29).
     // On Auto, Blend grades a trade with its KTC and FC legs, each at that source's own Auto value (evalIds); Blend's own
@@ -5315,6 +5315,9 @@
     // starts and pull: NUMBERS.md P15 (the owner's setting; Lab 62 tested the start and the owner kept it, Dec 13; the pull
     // couldn't be tested → R48)
     const ADJ_PRIOR = { ktc: 1.0, blend: 0.5, fc: 0.15 };
+    // (J54) KTC's stays at its own ×1.00 in every league. A league's trades used to move it, to anywhere from 0.71 to 1.28, and on 330 real leagues that came no closer to what the league paid next (mean miss 1.217 with it,
+    // 1.219 without): leagues don't have a price of their own, and the fit reads low. FantasyCalc's and Blend's own weren't tested and still move (scripts/backtests/league_rate; NUMBERS.md P15)
+    const ADJ_OWN = { ktc: true };
     const ADJ_SHRINK_N = 25;
     function adjFloor(src) {
       if (src !== 'blend') return 0;
@@ -5329,7 +5332,7 @@
     function autoAdjFor(src) {
       const prior = ADJ_PRIOR[src] ?? 1;
       const f = AUTO_FIT;
-      const fit = f && f.league === activeLeague.id && (src !== 'blend' || f.w === st.w) ? f.fit[src] : null;
+      const fit = !ADJ_OWN[src] && f && f.league === activeLeague.id && (src !== 'blend' || f.w === st.w) ? f.fit[src] : null;
       const floor = adjFloor(src);
       if (fit == null) return { k: Math.max(floor, prior), prior, fit: null, uneven: 0, n: f && f.league === activeLeague.id ? f.n : null, floor, floored: false };
       const u = f.uneven || 0;
@@ -5352,6 +5355,7 @@
     }
     function autoAdjNote() {
       const a = autoAdjFor(st.src);
+      if (ADJ_OWN[st.src]) return "KTC's own setting, in every league";
       if (a.fit != null) return a.floored ? `floor ×${a.floor.toFixed(2)}; the fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'} is lower` : `fit from ${a.uneven} uneven trade${a.uneven === 1 ? '' : 's'}`;
       if (a.n != null) return 'too few recent trades to fit — source default';
       return 'source default until league trades load';
@@ -5438,14 +5442,14 @@
         ? `<div class="p-2.5 rounded-xl bg-[#f6f7f9] dark:bg-[#0f1216] border border-[#e3e6eb] dark:border-[#2a3039] text-[11px] text-[#5d6672] dark:text-[#98a2ae]"><strong>Value adjustment check:</strong> needs at least 4 recent (last 120 days) two-team trades with every asset still valued, and at least one uneven trade (like 1-for-2) — found ${cal.n}${cal.n >= 4 ? ', none uneven' : ''}. Using the source's default setting.${srcHtml ? `<div class="mt-1.5 space-y-1 text-xs text-[#111827] dark:text-[#e5e7eb]">${srcHtml}</div>` : ''}</div>`
         : `<div class="p-2.5 rounded-xl bg-blue-500/5 border border-blue-500/25 text-xs space-y-1">
             <div><strong>Value adjustment vs. your league’s real trades</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${cal.n} recent two-team trades, ${cal.uneven} uneven)</span></div>
-            <div>Median gap between sides in the uneven trades: <strong>${cal.ktcMed.toFixed(1)}%</strong> at KTC’s setting (×1.00) · <strong>${cal.offMed.toFixed(1)}%</strong> with no adjustment · best fit <strong>×${cal.best.toFixed(2)}</strong> (${cal.bestMed.toFixed(1)}%).</div>
-            <div class="text-[#5d6672] dark:text-[#98a2ae]">Only uneven trades (like 1-for-2) move with this setting, so the fit uses those: <strong>${cal.uneven}</strong> of the ${cal.n}${cal.uneven < 10 ? ' — too few to pin the setting down; treat the best fit as rough' : ''}. Graded on each source alone, KTC fits best at ×${cal.bestK.toFixed(2)} and FantasyCalc at ×${cal.bestF.toFixed(2)}.</div>
-            <div class="text-[#5d6672] dark:text-[#98a2ae]">${Math.abs(cal.best - 1) <= 0.15 ? 'Your league trades about the way KTC’s adjustment expects.' : cal.best < 1 ? 'Your league pays less of a premium for studs than KTC assumes.' : 'Your league pays more of a premium for studs than KTC assumes.'} Accepted trades aren’t all fair, so treat this as a sanity check — a small sample can swing it.
+            <div>Median gap between sides in the uneven trades: <strong>${cal.ktcMed.toFixed(1)}%</strong> at KTC’s setting (×1.00) · <strong>${cal.offMed.toFixed(1)}%</strong> with no adjustment · smallest at <strong>×${cal.best.toFixed(2)}</strong> (${cal.bestMed.toFixed(1)}%).</div>
+            <div class="text-[#5d6672] dark:text-[#98a2ae]">Only uneven trades (like 1-for-2) move with this setting, so these numbers use those: <strong>${cal.uneven}</strong> of the ${cal.n}. Graded on each source alone, the gap is smallest at ×${cal.bestK.toFixed(2)} on KTC and ×${cal.bestF.toFixed(2)} on FantasyCalc. The smallest gap isn't the right setting: a lower one brings the sides closer in almost any trade.
               ${(() => { const a = autoAdjFor(st.src), bl = st.src === 'blend', aK = autoAdjFor('ktc'), aF = autoAdjFor('fc'), pctOf = z => z.fit != null ? Math.round(100 * z.uneven / (z.uneven + ADJ_SHRINK_N)) : 0;
                 const kTxt = bl ? `KTC ×${aK.k.toFixed(2)} / FC ×${aF.k.toFixed(2)}` : `×${a.k.toFixed(2)}`;
-                const why = bl ? `Blend grades the KTC half at KTC's Auto and the FantasyCalc half at FantasyCalc's; each starts at its default (×${aK.prior.toFixed(2)} / ×${aF.prior.toFixed(2)}) and moves ${pctOf(aK)}% of the way to its best fit, based on ${aK.uneven} uneven trades`
+                const why = bl ? `Blend grades the KTC half at KTC's own ×${aK.k.toFixed(2)}, whatever your league's trades say, and the FantasyCalc half at FantasyCalc's Auto, which starts at ×${aF.prior.toFixed(2)} and moves ${pctOf(aF)}% of the way to its best fit, based on ${aF.uneven} uneven trades`
+                  : ADJ_OWN[st.src] ? `KTC's own setting. Your league's trades don't move it: on 330 real leagues, a league's past trades said nothing about what it paid next`
                   : `starts at ×${a.prior.toFixed(2)} and moves ${pctOf(a)}% of the way to the best fit, based on ${a.uneven} uneven trades`;
-                return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>${kTxt}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${why})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Apply best fit (Auto ${kTxt})</button>`}</span>`; })()}
+                return `<span class="block mt-0.5">Auto for ${esc(st.src === 'ktc' ? 'KTC' : st.src === 'fc' ? 'FantasyCalc' : 'Blend')}: <strong>${kTxt}</strong> <span class="text-[#5d6672] dark:text-[#98a2ae]">(${why})</span>${st.adjAuto ? ' <span class="px-1.5 py-0.5 rounded bg-blue-500/12 text-blue-700 dark:text-blue-300 text-[10px] font-bold">In use</span>' : ` <button type="button" data-useadj="auto" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white cursor-pointer">Back to Auto (${kTxt})</button>`}</span>`; })()}
               ${Math.abs(st.adj - 1) > 0.001 || st.adjAuto ? `<button type="button" data-useadj="1" class="ml-1 px-2 py-0.5 rounded-md text-[11px] font-bold border border-blue-500/40 text-blue-700 dark:text-blue-300 cursor-pointer">Back to KTC ×1.00</button>` : ''}</div>
             ${srcHtml}
           </div>`;
@@ -12332,7 +12336,7 @@
         ['SF values in 1-QB leagues', '20+ starting QBs league-wide', 'Every tab'],
         ['Blend', 'Each side graded on KTC and FC separately, mixed by the blend weight, so the verdict sits between the two. Totals: Raw = the sum of the side\'s Blend row values; one side gets the adjustment that puts the totals at that mixed verdict', 'Calculator, Finder'],
         ['FantasyCalc-only players', 'A player FantasyCalc lists but KTC doesn\'t rank (KTC ranks 500 assets): his KTC value is KTC\'s lowest listed value at his position at most, and Blend mixes that with FantasyCalc\'s. FantasyCalc mode shows FantasyCalc\'s own number', 'Chart, Calculator'],
-        ['Value adjustment', 'Auto by default. Start: KTC ×1.00 · FC ×0.15, moved toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor; Blend\'s own Auto factor (×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card\'s Hold read and the Finder\'s Hold (math below)', 'Calculator, Finder, League'],
+        ['Value adjustment', 'Auto by default. KTC at its own ×1.00 in every league: on 330 real leagues, a league\'s past trades said nothing about what it paid next. FC starts at ×0.15 and moves toward the league fit as uneven trades come in. Blend on Auto grades its KTC and FC legs at each source\'s own factor; Blend\'s own Auto factor (×0.50 start, never below ×0.40, or ×0.50 in leagues that start 8 or fewer) sets the 2-year value on Blend: the card\'s Hold read and the Finder\'s Hold (math below)', 'Calculator, Finder, League'],
         ['Fair range', '±5% of the larger side by default (slider)', 'Calculator'],
         ['Consensus caps', 'KTC and FantasyCalc vote (Blend doesn\'t). Both say you lose → Coin flip at best. One says you lose by more than Fair → Lean yes at best ("split market"). Value line uses the median when sources split', 'Card, Finder'],
         ['2-year edge', 'Adjusted values, today and in 2 years. Players: value × the share of market value players that age kept 2 years later in DynastyProcess history 2020–2024 (fades from ~23 for RBs, ~26 for WRs and TEs, ~31 for QBs; thin old ages follow a smooth decay; 21–22 get 3% / 1%). Picks: the next draft held flat, later years rise to today\'s next-draft pick at the same round and tier', 'Card, Finder, Est. in 2 yrs, Finder rebuild sort'],
@@ -12411,7 +12415,7 @@
       'SF values in 1-QB leagues': ['values', 'calc', 'A 1-QB league uses superflex values once 20+ QBs start league-wide.'],
       'Blend': ['values', 'calc', 'Each side is graded on KTC and FantasyCalc separately, then mixed, so the verdict sits between the two.'],
       'FantasyCalc-only players': ['values', 'chart', 'A player only FantasyCalc lists gets at most KTC\'s lowest value at his position on the KTC side.'],
-      'Value adjustment': ['team', 'calc', 'Two good players don\'t automatically beat one great one; the premium tunes itself to your league\'s trades.'],
+      'Value adjustment': ['team', 'calc', 'Two good players don\'t automatically beat one great one: the side with the best player gets a premium.'],
       'Fair range': ['team', 'calc', 'Within ±5% of the larger side is fair (you can move the slider).'],
       'Consensus caps': ['team', 'calc', 'KTC and FantasyCalc vote: if both say you lose, the best call is Coin flip.'],
       '2-year edge': ['team', 'calc', 'The same trade on values 2 years out, from how players of each age held value in 2020–2024.'],
