@@ -1497,14 +1497,15 @@ different filter, and it silently looks like a worse model rather than a wrong t
   Rosters, records, points, Max PF, picks owned, every price, rank, total, grade, title chance and age were right. No model, weight or price changed. What was wrong:
   - **The projected draft order ignored the playoffs' results** (`playoffRun`). League C had 1.01 on a team that had lost its Toilet Bowl game (1.03 at best), with the right two teams on the Title odds card beside it. In Leagues A, B and D
     the whole playoff field stood worst record first. All 9 drafts those three have held after a season on Sleeper went in the order the teams were knocked out, champion last. On their 60 picks the old rule missed by 1.9 on average; with round 1 in
-    it's 0.8, with every result 0.4 (scripts/backtests/draft_order). Nothing changes before the first result, and an order set on Sleeper still wins. The rule for A, B and D is read off those drafts, not a rules sheet: **the owner's word is still wanted.**
-    To take it back for those three, delete `if (po) inn.sort(byRun(po));`.
+    it's 0.8, with every result 0.4 (scripts/backtests/draft_order). On 273 other public dynasty leagues of the same managers
+    (never looked at before; 1,654 picks) it's 0.32 against 1.30, closer in 249 and further in 6. Nothing changes before the first result, and an order set on Sleeper still wins. For A, B and D it's read off drafts, not a rules sheet: **the owner's word is still
+    wanted.** To take it back for those three, delete `if (po) inn.sort(byRun(po));`.
   - **The trade card's cuts** (`net`, `noValue`, `freeCuts`). A man sent from IR or the taxi squad counted as opening an active spot, and players nobody has a value for, spare kickers and spare defenses were never offered as the cut. On 12,000 sides of random
     near-even trades 2,633 cut or spot lines were wrong, now none; the call changed on 541 (4.5%). Scout's likely drop is the same helper and moves with it (scripts/backtests/roster_cuts).
   - **Small ones:** Roster (n) left out everyone with no value; Trade History's Trades column counted graded trades only and didn't say so; the best-fit sweep graded the step equal to Blend's Auto value on the two sources' own strengths (League C read
     ×0.50, it's about ×0.30; no grade uses it today); the sell card's PPG is full PPR and didn't say so in a half-PPR league; "Start 7" in leagues that start nine; a balance chip could offer a draft slot already in the deal.
-  - **Looked at, not changed.** The card still counts this season's lineup after a league's trade deadline (the owner's call, filed before). Out in the same round, neither tie rule is clearly better: worst record first held in 6 of the 9 drafts, the loser of the
-    placement game first in 8. League B's second round followed Sleeper's bracket, not a re-seeding, for the fourth season of four (`playoff_seed_type`; the January item on the season simulation).
+  - **Looked at, not changed.** The card still counts this season's lineup after a league's trade deadline (the owner's call, filed before). Teams out in the same round pick by worst record or by their placement game: a coin flip (133 of 272 pairs in the other
+    leagues), so worst record stays. League B's second round followed Sleeper's bracket, not a re-seeding, for the fourth season of four (`playoff_seed_type`; the January item on the season simulation).
   - Checks: `check_order_cuts.mjs` (new, 50; 31 fail on the page before). `moments.mjs` now says `post_season` in the playoff weeks, as Sleeper does.
 - **My Players: every saved league at once (Dec 24; live that morning).** Owner, Dec 23, 10:26 p.m.: "start exploring ways to make all of the ideas and features better … specifically look at the dynasty side of it". The site
   only ever looked at the open league. My Team → My Players (`#mine`, `renderMyPlayers`, `mypData`) reads your roster in every league saved in this browser and puts them side by side:

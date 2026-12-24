@@ -32,5 +32,26 @@ drafted from. Run Dec 24 2026.
 - The teams outside the playoffs were already right: 36 of 36 picks exact in Leagues A and D (League B draws its first ten).
 - League C, by its own rule (`DIV_BRACKET_RULES`): 12 of 12 with every result in.
 
-**What it can't say.** Whether another league does the same. A league that doesn't can set its order on Sleeper, which
-the page uses as soon as it's there.
+## Other leagues
+
+The rule was read off the same 9 drafts it's graded on above, so `other_leagues.mjs` asks the question of leagues it
+never saw: every public dynasty league of the four leagues' 55 managers, seasons 2024 and 2025, the four left out. The
+script, its population and both rules were written before the first run.
+
+    node scripts/backtests/draft_order/other_leagues.mjs
+
+344 league-seasons have a finished bracket. `playoffRun` reads all 344, and has Sleeper's own champion and runner-up in
+all 344. 273 of them held a rookie draft the next year:
+
+| Rule for the playoff teams (1,654 picks) | Exact | Average miss | Closer in |
+|---|---|---|---|
+| Worst record first | 478 | 1.30 | 6 leagues |
+| In the order they go out | 1,232 | 0.32 | 249 leagues |
+
+18 leagues come out the same. In 255 of 273 the playoff teams picked round by round exactly.
+
+**Second look** (added after seeing the first): teams out in the same round, by their placement game against worst record
+first. Where the two differ, worst record picked first in 133 of 272 pairs, a coin flip. Worst record stays.
+
+**What it can't say.** Leagues of the same managers aren't a random draw of all leagues. A league that does it another
+way can set its order on Sleeper, which the page uses as soon as it's there.
