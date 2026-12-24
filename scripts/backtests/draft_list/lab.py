@@ -184,6 +184,13 @@ def cell(lab, l, fmt, O, learn=range(2011, 2024)):
     y = lab.worth(l, YEARS, learn); return [[int(round(v)) for v in lab.tier_worth(y, p)] for p in POS], [round(float(v), 5) for v in lab.curve(y, O[fmt])]
 
 
+def tested(record, J):
+    """January's outcome (out/jan.json, written by jan.run) into the page's file: the class and the % for PLAN's sentence, and off for a kind of league under its floor. The page reads both
+    (dlNote, dlOff), so nothing on it is edited with the result in hand"""
+    for p, q in J["pairs"].items(): record["pairs"][p]["tests"] = [dict(cls=J["cls"], pct=q["main"])]; record["pairs"][p].update(dict(off=True) if q["verdict"] == "DON'T SHIP" else {})
+    return record
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] not in ("--history", "--checks", "--settings", "--build", "--cases", "--jan"): sys.exit(__doc__)
@@ -262,6 +269,8 @@ def main():
                 if t == 24 and s: continue      # 24 teams can't start two QBs each
                 fmt = "sf" if s or t == 24 else "1qb"; q, b = cell(lab, L(t, rb, wr, fx, s, rec=r, tep=te), fmt, O); rows[f"{t}|{s}|{te:g}|{r:g}|{rb}|{wr}|{fx}"] = [v for z in q for v in z] + b
             h = json.load(open(os.path.join(HERE, "out", "history.json"))); out = dict(version="draft-list 2026-12-24", w=W_MARKET, years=YEARS, classes=[2011, 2023], through=2025, record=dict(avg=round(float(np.mean(list(h["by_class"].values()))), 1), up=sum(v > 0 for v in h["by_class"].values()), n=len(h["by_class"]), pairs={p: dict(avg=round(float(np.mean(list(v["by_class"].values()))), 1), up=sum(x > 0 for x in v["by_class"].values()), sd=round(float(np.std(list(v["by_class"].values()), ddof=1)), 1), last3=round(float(np.mean([v["by_class"][str(c)] for c in (2021, 2022, 2023)])), 1)) for p, v in h["pairs"].items()}), marks=MARKS, key=["teams", "superflex", "TE bonus", "catch", "RB spots", "WR spots", "flex spots"], grid={k: list(v) for k, v in GRID.items()}, cols=[f"{p}{i}" for p in POS for i in ("star", "hit", "starter", "bust")] + ["b0", "b1", "b2"], rows=rows)
+            jf = os.path.join(HERE, "out", "jan.json")
+            if os.path.exists(jf): tested(out["record"], json.load(open(jf)))
             json.dump(out, open(a[2], "w"), separators=(",", ":")); say(f"wrote {len(rows)} rows, {os.path.getsize(a[2]) // 1024} KB"); return
     open(os.path.join(HERE, "out", f), "w").write("\n".join(say_) + "\n")
 
