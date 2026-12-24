@@ -1041,4 +1041,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - index.html: `RISER_BUY` (new), `riserCall`, the Buy card's line, the card's WATCH sentence, two How it works badges, one What changed line. report.html: `upTag` (new), both mover cards. NOTES, NUMBERS (N44: no new number, its 8 is read in two more places).
 - No model, projection, odds or ranking changed. The last four editions: 15 of 29 BUY tags on Scout become WATCH; no other tag on Scout moves.
 - NOTES also files J44 (the audits' model ideas) and the small things they left.
-- Tests: check_scout_audit 58 (was 50), check_report (one new check). Gemini, Dec 23, on 5cae7bd: confirmed, no blockers. It goes to main on the owner's typed `push`.
+- Tests: check_scout_audit 58 (was 50), check_report (one new check). Gemini, Dec 23, on 5cae7bd: confirmed, no blockers. All 41 site checks pass. Pushed Dec 23 (the owner typed it).
