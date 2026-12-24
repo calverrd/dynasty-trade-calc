@@ -22,4 +22,5 @@ last). That's a fact about what people accept, not a reason to change the grade:
 - 12 teams and superflex only. A 24-team league may well trade differently; Lab 62 saw low fits there, by the measure that reads low.
 - KTC only. FantasyCalc's strength (0.15) moves by the same rule and wasn't tested here.
 - 2,402 trades from before May 2025 have no price list near them and were left out.
-- Break-even strengths pile up at 0 and at the top of the grid (3.05), so the miss is a blunt score. A difference between leagues large enough to matter would still show: in made-up leagues that each trade at their own strength (0.5 to 2.5) the own rate cuts the miss by 19%.
+- 35% of the deals aren't even at 3.00, the top of the grid, so the miss is a blunt score. Checked after the run with the pieces' edge at 1.00 in its place: 1.4% of the spread is between leagues, and shuffling the deals among leagues gives up to 1.7% one time in twenty.
+- A difference between leagues large enough to matter would show: in made-up leagues that each trade at their own strength (0.5 to 2.5) the own rate cuts the miss by 19%. A league has 6 of these deals in the middle case, so a small difference could still hide.
