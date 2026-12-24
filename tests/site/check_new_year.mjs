@@ -44,7 +44,7 @@ function world(o = {}) {
   }
   b[`/league/${O}`] = { ...copy(lg), league_id: O, name: 'Other League' }; ['users', 'rosters', 'traded_picks'].forEach(k => { b[`/league/${O}/${k}`] = b[`/league/${L}/${k}`]; });
   const list = has => [{ league_id: '5', previous_league_id: '4', name: 'Another one' }, ...(has && o.renewed !== false ? [copy(b[`/league/${N}`])] : []), ...(o.both ? [{ league_id: O2, previous_league_id: O, name: 'Other League' }] : [])];   // Team2 is the commissioner
-  b['/user/u1/leagues/nfl/2027'] = list(o.mine !== false); b['/user/u2/leagues/nfl/2027'] = list(true); if (o.com !== false) b[`/league/${L}/users`][1].is_owner = true;
+  b['/user/u1/leagues/nfl/2027'] = list(o.mine !== false); b['/user/u2/leagues/nfl/2027'] = b['/user/u3/leagues/nfl/2027'] = list(true); if (o.com !== false) b[`/league/${L}/users`][1].is_owner = true;
   return B;
 }
 const lgOf = (id, x = {}) => ({ id, name: 'Test League', numTeams: 12, isSf: true, ppr: 1, tep: 0, rounds: 4, slots: ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], me: 'Team1', qbValMode: 'auto', ...x });
@@ -110,6 +110,10 @@ if (part('N')) for (const [nm, o, x] of [['your team there is under another user
 if (part('M')) { // two of yours have renewed: one list tells about both, and one tap moves both
   const S = await open({ both: true }, { saved: [lgOf(O, { name: 'Other League', draftOrder: 'maxpf' }), lgOf(L), lgOf('7', { name: 'Third' })], id: L }), t = await S.bar(); ok('A two of yours have renewed: the bar says so, from one request', /Another of your leagues has renewed too\. Switch to 2027 ?Switch all 2 ?Not now$/.test(t) && S.S.n['/user/u1/leagues/nfl/2027'] === 1, t);
   await S.page.click('button[data-renew="all"]'); await sleep(500); await S.ready(); const sv = JSON.parse(await S.page.evaluate(() => localStorage.getItem('dtv_hub_leagues_v2'))); ok('B "Switch all" moves both, each in its place with its settings, and opens this one', J(sv.map(l => [l.id, l.draftOrder || '', (l.was || []).join()])) === J([[O2, 'maxpf', O], [N, '', L], ['7', '', '']]) && await S.ev('activeLeague.id') === N && !(await S.bar()), J(sv.map(l => [l.id, l.draftOrder, l.was]))); await S.ctx.close();
+}
+if (part('M')) { // a team of yours under another username: the open league's lists don't know about it, so My Players asks for itself
+  const S = await open({ mine: false, com: false }, { id: O, saved: [lgOf(O, { name: 'Other League' }), lgOf(L, { me: 'Team3' })] }); await S.ev(`switchTab('mine')`); await sleep(1800);
+  const t = await S.page.evaluate(() => document.getElementById('mypRoot').innerText.replace(/\s+/g, ' ')); ok('H My Players asks for each league under its own username', /Test League has renewed for 2027/.test(t), J(Object.keys(S.S.n).filter(k => /user/.test(k)))); await S.ctx.close();
 }
 if (part('M')) { // a league that isn't the open one: My Players finds it and switches it, and the open one stays
   const S = await open({}, { id: O, saved: [lgOf(O, { name: 'Other League' }), lgOf(L, { qbValMode: '1qb' })] }), { page, ev } = S, txt = () => page.evaluate(() => document.getElementById('mypRoot').innerText.replace(/\s+/g, ' '));
