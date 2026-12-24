@@ -95,3 +95,18 @@ NOTES (J46c) has a third. So this is a repeat on seen seasons with a slightly fu
 ## Beside the plan: first downs and yardage bonuses (first_downs/; a bug fix, not a model test)
 The redraft site's rates (its scripts/backtests/scoring_extras) carried over. `counts.py`: our finished games against Sleeper's own first-down counts, and what Sleeper projects over what players get. `bonuses.mjs`: in the two
 built-in leagues that score yardage bonuses or 50-yard touchdowns, the points added on 2026 Weeks 1-15 against the real ones. Both read files saved from Sleeper's public stats and projections pages.
+
+## Part S. The Year 2-3 odds after the rookie year (stage 2), and the 1999-2010 classes (filed Dec 24, 9:50 am, before any score)
+**Why.** Part R tested the end-of-rookie-year odds on classes nobody had scored. The update those players get in Years 2 and 3 (scripts/y2/y2_stage2.py: F, a hit this season; N, a hit next season for a player who misses this one) has only
+ever been read on the classes it is fit on. Its fits are thin: N learns from 5 to 20 hits a position.
+**Data.** The live builder's own panel and inputs (after team games 4, 8, 12 and the end of each season), on end-of-rookie-year odds held out by class: 1999-2010 by the fit on 2011-2023 (part R), 2011-2023 each class by the
+others. WR, RB, QB before 2011 (no TE: snaps). QBs who sat as rookies are left out on both sides. A player counts once. Outcome: a season at the mark in Year 2 or 3 (8+ games), as the page says it. Classes after 2023 aren't loaded.
+- **S1 (a check, no look at a new form):** today's update, fit on 2011-2023, scored once on 1999-2010, against the frozen end-of-rookie-year odds. *Holds* = log loss lower with its 90% range (12 classes resampled) below 0 and lower in more than half the classes.
+  Said against did is printed beside it.
+- **S2 (1 look): one fit for all positions,** the idea that made M better: point gaps as a share of the mark, shared slopes, each position's own level. F and N each pick from 7 forms (today's; one fit at strength 0.1, 0.3, 1.0; its average with today's at the same
+  three) **inside 1999-2010 only,** by lowest held-out log loss there. If both pick today's, there is nothing to confirm. The picked pair is scored once on 2011-2023, each class held out.
+- **S3 (1 look): more classes in training.** Today's form with 1999-2010 added and one 0/1 column for the era.
+**Pass, S2 and S3 alike:** log loss below today's, 97.5% range (two looks) below 0; better in more than half of the 13 classes; lower when only classes two or more years older are trained on (2018-2023); no position worse by more than 0.005.
+Results shuffled between players of a position are run first and must not pass. A pass changes nothing on the page now: model definitions are frozen until after Week 18, so it goes to Fable for January.
+**My odds:** S1 holds 90%; S2 25%; S3 20% (R2 and P1 both said no).
+**Where I'd look hardest for my own error:** the old classes' starting odds rest on the pick's usual prior (part R), so S1's "frozen" side is a little weaker than the page's; and 2011-2023 has been read many times for stage 1, once for stage 2's strength C.
