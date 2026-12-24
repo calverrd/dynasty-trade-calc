@@ -1,0 +1,23 @@
+# the frozen form on the module's inputs, 2022-2025 walk-forward
+                  RMSE     dMSE     MAE   bmMAE   bias   dMSE by position / by season
+module          5.8360  -0.1503  4.2167  4.2264  -0.05   QB -0.241 RB -0.241 WR -0.127 TE -0.060 | 2022 -0.163 2023 -0.183 2024 -0.101 2025 -0.153
+report not in, reserve lists only  5.8361  -0.1493  4.2118  4.2267  -0.07   QB -0.256 RB -0.255 WR -0.115 TE -0.056 | 2022 -0.182 2023 -0.175 2024 -0.083 2025 -0.157
+report not in, out = no Sleeper number  5.8360  -0.1507  4.2216  4.2260  -0.03   QB -0.220 RB -0.234 WR -0.131 TE -0.071 | 2022 -0.176 2023 -0.198 2024 -0.093 2025 -0.135
+
+module against live: squared error -0.1503 [95% -0.1982, -0.1007] (player clusters), better in 4 of 4 seasons | 2022 -0.163 2023 -0.183 2024 -0.101 2025 -0.153
+   QB -0.241 [-0.473, -0.011] n 2196   RB -0.241 [-0.360, -0.118] n 5750   WR -0.127 [-0.197, -0.057] n 9667   TE -0.060 [-0.115, +0.000] n 5531
+   bias-matched miss -0.0051; start/sit 57.34% vs 56.95% (52171 pairs); bias -0.05 (was +0.01)
+
+report not in, reserve lists only against live: squared error -0.1493 [95% -0.2014, -0.1006] (player clusters), better in 4 of 4 seasons | 2022 -0.182 2023 -0.175 2024 -0.083 2025 -0.157
+   QB -0.256 [-0.493, -0.034] n 2196   RB -0.255 [-0.376, -0.135] n 5750   WR -0.115 [-0.194, -0.036] n 9667   TE -0.056 [-0.111, +0.003] n 5531
+   bias-matched miss -0.0048; start/sit 57.30% vs 56.88% (52173 pairs); bias -0.07 (was +0.01)
+
+report not in, out = no Sleeper number against live: squared error -0.1507 [95% -0.1986, -0.1027] (player clusters), better in 4 of 4 seasons | 2022 -0.176 2023 -0.198 2024 -0.093 2025 -0.135
+   QB -0.220 [-0.454, -0.006] n 2196   RB -0.234 [-0.346, -0.115] n 5750   WR -0.131 [-0.200, -0.061] n 9667   TE -0.071 [-0.132, -0.014] n 5531
+   bias-matched miss -0.0055; start/sit 57.32% vs 56.90% (52174 pairs); bias -0.03 (was +0.01)
+
+2026 Weeks 1-15
+                  RMSE     dMSE     MAE   bmMAE   bias   dMSE by position / by season
+module          5.7510  -0.0404  4.1138  4.1216  -0.10   QB -0.106 RB -0.094 WR +0.009 TE -0.045 | 2026 -0.040
+report not in, reserve lists only  5.7494  -0.0580  4.1067  4.1201  -0.12   QB -0.146 RB -0.073 WR -0.018 TE -0.075 | 2026 -0.058
+report not in, out = no Sleeper number  5.7490  -0.0628  4.1182  4.1207  -0.07   QB -0.193 RB -0.065 WR -0.055 TE -0.030 | 2026 -0.063
