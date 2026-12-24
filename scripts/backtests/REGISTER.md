@@ -198,6 +198,9 @@ Weekly player values May 2020 – Dec 2026 by stretch of the year (scripts/backt
 Public Sleeper leagues found through a few dozen managers and back through each league's previous one: 414 pairs of seasons (base 2020–2024), 152 league chains, 4,892 teams. Raw answers stay private.
 Base 2025 (the 2026 season) is left out until January. scripts/backtests/winter_types.
 - **Filed before its run (Dec 24):** 1 look. In January, does the lineup order next season better than last season's record does (`teamArchetype` between seasons)?
+  - **Result (Dec 24, winter_types/README.md): pass.** Rank correlation with next season's share of wins 0.416 against 0.368 (+0.048 [+0.033, +0.063]), with its Max PF 0.431 against 0.376 (+0.055 [+0.040, +0.070]); 5 of 5 base seasons. Reported
+    beside it: the best lineup by dynasty value, 0.485 and 0.503.
+- **For 2027, filed Dec 24 2026 (winter_types/PLAN.md revision 1, `--jan`): 1 look,** base 2025 against the 2026 season with the page's own Win Now values (J50). Pass = above 0 with the whole 90% range for both outcomes.
 
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items

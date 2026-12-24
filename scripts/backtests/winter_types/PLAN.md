@@ -49,3 +49,12 @@ averaged; the correlations by base season.
 | January's values | Jan 10 | no source: after the season, before most renewals are a month old |
 | 15 players a team | 15 | no source: leaves out empty and orphan teams |
 | Range | 90%, 5,000 draws | this repo's labs |
+
+# Revision 1: January's one check (filed Dec 24 2026, after the look above, before the 2026 season is over)
+The look passed on base 2020–2024, with points a game standing in for the page's Win Now. This checks the page's own rule on the season nobody has scored.
+- **Leagues:** the same filters, base season 2025, next season 2026. Their 2026 rosters and records are fetched again after Jan 5 2027 (`--jan` refuses to run before that, or under 80 pairs).
+- **Guide W:** the best starting lineup by FantasyCalc's redraft values of Feb 1 2026 (from a public archive of its own answers, the field the page calls Win Now), on January's rosters. IR players count, as `dec24` has it.
+- **One look: W minus R.** Pass = above 0 for both outcomes, with the whole 90% range above 0 (5,000 draws of whole chains). On made-up leagues with a lead of about the size seen above, it passes 17 times in 20; with no lead, 0 in 20.
+- **A pass:** team types go by the lineup from the day the season is over (`seasonDone`) until four games of the next one, in every league, on the owner's say. **Anything else:** nothing changes, and the renewed leagues' types stay as they are.
+- **Reported:** the lineup by points a game, the lineup and the roster by dynasty value, and Max PF. If the dynasty lineup beats W by as much as it beat points a game here, that's a new plan for next winter, not a switch.
+- **Command:** `python3 -I winter_types.py REPO SLEEPER_RAW DP_CLONE PLAYERIDS_CSV STATS_DIR --jan FC_JSON`. The archive's file and the leagues' raw answers are private copies; the owner's chat has them, and both can be fetched again.

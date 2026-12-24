@@ -2,9 +2,11 @@
 """Team types in winter. Plan and pass rule: PLAN.md, filed with this script before any scored run.
 usage: python3 -I winter_types.py REPO SLEEPER_RAW DP_CLONE PLAYERIDS_CSV STATS_DIR            # the scored run: counts and averages only
        python3 -I winter_types.py REPO SLEEPER_RAW DP_CLONE PLAYERIDS_CSV STATS_DIR --coverage # how many pairs, no records or points
+       python3 -I winter_types.py REPO SLEEPER_RAW DP_CLONE PLAYERIDS_CSV STATS_DIR --jan FC_JSON   # PLAN.md revision 1: January's one check, base 2025 only
        python3 -I winter_types.py --selftest
 SLEEPER_RAW: one JSON file per answer, league_<id>.json and league_<id>_rosters.json (private, never committed); DP_CLONE: dynastyprocess/data;
-STATS_DIR: nflverse stats_<year>.csv (weekly player stats). Nothing printed names a league, a team or a manager."""
+STATS_DIR: nflverse stats_<year>.csv (weekly player stats); FC_JSON: FantasyCalc's superflex dynasty answer of Feb 1 2026 from a public archive ("players": sleeperId, position, redraftValue).
+Nothing printed names a league, a team or a manager."""
 import csv, datetime as dt, io, json, os, subprocess, sys
 import numpy as np, pandas as pd
 from scipy.stats import rankdata
@@ -63,10 +65,10 @@ def scale(root):
     d = json.load(open(os.path.join(root, "ktc-history.json")))["days"]; return np.sort([v[0] for k, v in d[max(d)].items() if k.split("|")[-1] in POS4 and v[0]])[::-1].astype(float)
 
 
-def january(clone, C):
+def january(clone, C, base=BASE):
     git = lambda *a: subprocess.run(["git", "-C", clone, *a], capture_output=True, text=True, check=True).stdout
     H = [(dt.date.fromisoformat(d), h) for h, d in (l.split() for l in git("log", "--format=%H %ad", "--date=short", "--", "files/values-players.csv").splitlines())]; out, used = {}, {}
-    for y in BASE:
+    for y in base:
         t = dt.date(y + 1, 1, 10); d, h = min(H, key=lambda x: abs((x[0] - t).days)); used[y] = d; R = list(csv.DictReader(io.StringIO(git("show", f"{h}:files/values-players.csv"))))
         for k in ("ecr_2qb", "ecr_1qb"):
             L = []
@@ -79,7 +81,7 @@ def january(clone, C):
 
 
 # ---------------- leagues ----------------
-def pairs(raw):
+def pairs(raw, base=BASE):
     """(old league, its rosters, new league, its rosters, chain) for every pair the plan keeps, and why the others went"""
     J = lambda f: json.load(open(os.path.join(raw, f))); L = {}
     for f in os.listdir(raw):
@@ -89,7 +91,7 @@ def pairs(raw):
     def no(k): why[k] = why.get(k, 0) + 1
     for n in L.values():
         o = L.get(str(n.get("previous_league_id") or "0"))
-        if not o or int(o["season"]) not in BASE: continue
+        if not o or int(o["season"]) not in base: continue
         if int(n["season"]) != int(o["season"]) + 1: no("not the next season"); continue
         if n.get("status") != "complete" or o.get("status") != "complete": no("not complete"); continue
         if (n["settings"].get("type"), o["settings"].get("type")) != (2, 2): no("not dynasty both years"); continue
@@ -118,12 +120,21 @@ def guides(o, A, B, y, S, J, ids):
     return pd.DataFrame(rows)
 
 
-def cors(T): return {f"{g}{k}": spear(T[g], T[k]) for g in T.columns if g in GUIDES + ("RL",) for k in ("w", "m")}
+def cors(T): return {f"{g}{k}": spear(T[g], T[k]) for g in T.columns if g in GUIDES + ("RL", "W") for k in ("w", "m")}
 
 
 def boot(D, chain, seed=7):
     """90% range of the mean of D over whole chains"""
     r = np.random.default_rng(seed); u, i = np.unique(chain, return_inverse=True); s, n = np.bincount(i, D), np.bincount(i); k = r.integers(0, len(u), (NB, len(u))); return np.percentile(s[k].sum(1) / n[k].sum(1), [5, 95])
+
+
+def one_season(C, chain, g="W"):
+    """revision 1's rule: on one season, the guide's lead over the record has its whole 90% range above 0, for both outcomes"""
+    ok, out = True, []
+    for k, nm in (("w", "share of wins"), ("m", "Max PF")):
+        D = (C[g + k] - C["R" + k]).values; lo, hi = boot(D, chain); good = D.mean() > 0 and lo > 0; ok &= good
+        out.append(f"  2026's {nm}: Win Now lineup {C[g + k].mean():.3f}, record {C['R' + k].mean():.3f}; difference {D.mean():+.3f} [{lo:+.3f}, {hi:+.3f}] -> {'ok' if good else 'no'}")
+    return ok, out
 
 
 def verdict(C, y, chain):
@@ -161,6 +172,23 @@ def run(root, raw, clone, idf, stats, cover):
         print(f"  {nm:28s} " + "; ".join(f"{q} {A[q][0]} teams: {A[q][1] / A[q][0]:.3f}, {100 * A[q][2] / A[q][0]:.0f}%" for q in ("Contender", "Retool", "Rebuild")))
 
 
+def jan(root, raw, clone, idf, stats, fc):
+    """PLAN.md revision 1: base 2025 against the 2026 season, once, with the page's own Win Now values"""
+    if dt.date.today() < dt.date(2027, 1, 5): sys.exit("the 2026 season isn't over: leagues are complete from Jan 5 2027")
+    X, why = pairs(raw, (2025,)); print(f"WINTER TEAM TYPES, JANUARY. Base 2025: {len(X)} league pairs, {len({c for *_, c in X})} chains; left out: " + ", ".join(f"{k} {v}" for k, v in why.items()))
+    if len(X) < 80: sys.exit("under 80 pairs: fetch more leagues before the run")
+    ids = {"gsis": {}, "fp": {}}
+    for r in csv.DictReader(open(idf, encoding="utf-8")):
+        s = r["sleeper_id"].split(".")[0]
+        for k, c in (("gsis", "gsis_id"), ("fp", "fantasypros_id")):
+            if s not in ("", "NA") and r[c] not in ("", "NA"): ids[k][s] = r[c].split(".")[0] if k == "fp" else r[c]
+    S = seasons(stats, (2024, 2025)); J, used = january(clone, scale(root), (2025,)); F = {str(p["sleeperId"]): (p["position"], float(p.get("redraftValue") or 0)) for p in json.load(open(fc))["players"]}
+    T = [guides(o, A, B, 2025, S, J, ids) for o, A, n, B, c in X]
+    for t, (o, A, *_) in zip(T, X): sl = [s for s in o["roster_positions"] if s in SLOT]; t["W"] = [lineup([F[str(p)] for p in r["players"] if str(p) in F], sl) for r in A]
+    C = pd.DataFrame([cors(t) for t in T]); ok, L = one_season(C, np.array([c for *_, c in X])); print("\n".join(L)); print(f"  RULE -> {'PASS' if ok else 'no'}")
+    print("REPORTED (share of wins / Max PF): " + "; ".join(f"{nm} {C[g + 'w'].mean():.3f} / {C[g + 'm'].mean():.3f}" for g, nm in (("L", "lineup by points a game"), ("S", "lineup by dynasty value"), ("V", "roster by dynasty value"), ("M", "Max PF"))))
+
+
 def selftest():
     ok = []
     def t(n, c, note=""): ok.append(bool(c)); print(("ok   " if c else "FAIL ") + n + (f"  ({note})" if note else ""))
@@ -178,9 +206,15 @@ def selftest():
         for _ in range(n): s = r.normal(size=12); R_, L_ = a * s + r.normal(size=12), b * s + r.normal(size=12); o.append(cors(pd.DataFrame(dict(R=R_, L=L_, w=s + r.normal(size=12), m=s + r.normal(size=12) * .6))))
         return verdict(pd.DataFrame(o), y, ch)[0]
     t("a better lineup guide passes", world(.5, 1.5)); t("a better record guide doesn't", not world(1.5, .5)); t("two equal guides don't, most of the time", sum(world(1, 1) for _ in range(20)) <= 3)
+    def year(a, b, n=130):
+        o = []
+        for _ in range(n): s = r.normal(size=12); o.append(cors(pd.DataFrame(dict(R=a * s + r.normal(size=12), W=b * s + r.normal(size=12), w=s + r.normal(size=12), m=s + r.normal(size=12) * .6))))
+        return one_season(pd.DataFrame(o), np.arange(n))[0]
+    p = sum(year(.55, .75) for _ in range(20)); q = sum(year(.6, .6) for _ in range(20)); t("January's one season: a lead of about the size seen so far is found most of the time, and an even race seldom passes", p >= 14 and q <= 3, f"{p} and {q} of 20")
     print(f"{sum(ok)} of {len(ok)} passed"); sys.exit(0 if all(ok) else 1)
 
 
 if __name__ == "__main__":
     if "--selftest" in sys.argv: selftest()
+    if "--jan" in sys.argv: jan(*sys.argv[1:6], sys.argv[7]); sys.exit()
     run(*sys.argv[1:6], "--coverage" in sys.argv)
