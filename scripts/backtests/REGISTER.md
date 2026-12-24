@@ -222,6 +222,8 @@ Accepted trades of 2026 in 12-team superflex leagues (data/trades), graded by th
 ## Public leagues' own trades, league known (its own dataset; section started Dec 24 2026)
 Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan 2025 to Dec 23 2026 at KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/league_rate.
 - **Filed before its run (Dec 24): 2 looks.** (1) Does a league have its own price for a star, one that carries to its later trades? (2) Is the calculator's Auto adjustment closer to what a league pays next than plain 1.00? (R47, R48, NOTES J54)
+  - **Results (Dec 24, league_rate/README.md):** (1) no: the league's own rate misses by 1.025, the market's by 1.025 (+0.001 [−0.001, +0.002]); 0.2% of the spread between deals is between leagues. (2) no difference: Auto 1.217, plain 1.00 1.219 (−0.002 [−0.006, +0.002]).
+    January's candidate: stop moving the grade by a league's own trades, on the owner's say.
 
 ## Rookie drafts of public leagues (its own dataset; section started Dec 24 2026)
 The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues, against KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/rookie_lasts.
