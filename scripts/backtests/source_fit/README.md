@@ -1,5 +1,5 @@
 # Do leagues lean toward KTC or FantasyCalc? No (Dec 24 2026; PLAN.md, source_fit.mjs, source_fit_out.txt)
-300 public 12-team superflex dynasty leagues, their two-team trades of Aug 26 to Dec 23 2026 at Dec 24's prices on both sources, as League → Trade History grades them: 2,411 trades, 2,181 graded. Plan and code were committed before the one run (31c41e7).
+300 public 12-team superflex dynasty leagues, their two-team trades of Aug 26 to Dec 23 2026 at Dec 24's prices on both sources, as League → Trade History grades them: 2,411 trades, 2,181 graded. Plan and code were committed before the one run (3b04b85).
 
 **The question:** the box "Which source fits your league best" can only say something true if a league's trades go one way more than anyone's.
 
