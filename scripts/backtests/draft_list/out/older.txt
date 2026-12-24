@@ -1,4 +1,4 @@
-stamp: plan draft_list/PLAN.md sha256 9702b50f7928, commit 30895ed at 2026-12-24T17:13:47-06:00; script sha256 7a2498e6cadf (not committed as run); run started 2026-12-24T17:16:12-06:00
+stamp: plan draft_list/PLAN.md sha256 f84a86cb876d, commit 7b8bfc3 at 2026-12-24T17:18:33-06:00; script sha256 7a2498e6cadf; run started 2026-12-24T17:20:23-06:00
 rows: drafted QB / RB / WR / TE of 2005-2010 with odds (483 men), odds from a fit on 2011-2023; worths and curve from 2011-2023; stand-in prices (N71); weight on the market 0.75; Years 1-3, % over the market's haul, 1,500 drafts a seat
 superflex (League A and B), the site's odds: +3.6% [-5.4, +12.7], ahead in 3 of 6; 2005 +7, 2006 -3, 2007 -1, 2008 +22, 2009 +7, 2010 -10
 superflex (League A and B), draft slot in their place: +6.1% [-0.6, +12.8], ahead in 5 of 6; 2005 +6, 2006 +10, 2007 +5, 2008 +18, 2009 +6, 2010 -7

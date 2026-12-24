@@ -1,4 +1,4 @@
-stamp: plan draft_list/PLAN.md sha256 9702b50f7928, commit 30895ed at 2026-12-24T17:13:47-06:00; script sha256 57bdd348194c (not committed as run); run started 2026-12-24T17:15:28-06:00
+stamp: plan draft_list/PLAN.md sha256 f84a86cb876d, commit 7b8bfc3 at 2026-12-24T17:18:33-06:00; script sha256 f2335fff5aa8; run started 2026-12-24T17:19:38-06:00
 How far a man in the list's first 36 moves when one setting changes (classes 2021-2023, order only, no results)
   teams 12 -> 10                       0.16 places on average, most 2
   teams 12 -> 14                       0.31 places on average, most 3

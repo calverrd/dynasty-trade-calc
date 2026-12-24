@@ -1,4 +1,4 @@
-stamp: plan draft_list/PLAN.md sha256 9702b50f7928, commit 30895ed at 2026-12-24T17:13:47-06:00; script sha256 57bdd348194c (not committed as run); run started 2026-12-24T17:14:44-06:00
+stamp: plan draft_list/PLAN.md sha256 f84a86cb876d, commit 7b8bfc3 at 2026-12-24T17:18:33-06:00; script sha256 f2335fff5aa8; run started 2026-12-24T17:18:34-06:00
 locked_2024.csv sha256 180f274aae21ed88d26255a1b2da2166617af1ecce11aa46f2013f517b664e22
 rows: drafted QB / RB / WR / TE with model odds, classes 2011-2023 (1030 men); results through 2025; no 2024-2026 class is graded. One team drafts off the list from every seat, 1,500 drafts a seat; the rest draft by the market
 
@@ -20,7 +20,7 @@ Graded on Years 1-5 worth, 11 classes: % over the market's haul
   All four together: +12.6% [+8.1, +17.9], up in 11 of 11; by class 2011 +19, 2012 +2, 2013 +14, 2014 +10, 2015 +11, 2016 +6, 2017 +40, 2018 +4, 2019 +18, 2020 +12, 2021 +4
   Without the two best classes: +8.9%
 
-Other weights on the market's price (Years 1-3, four leagues together; 0.5 was seen before it was frozen)
+Other weights on the market's price (Years 1-3, four leagues together; all five were seen before 0.75 was settled on)
   1.00: +0.0% [+0.0, +0.0], up in 0 of 13
   0.75: +11.0% [+7.2, +15.3], up in 13 of 13
   0.50: +17.0% [+8.5, +26.0], up in 12 of 13
