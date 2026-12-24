@@ -87,6 +87,13 @@ async function text(page, tab) {
   if (FRAME[tab]) for (const fr of page.frames()) if (fr.url().includes(FRAME[tab])) { try { out.push(await fr.evaluate(() => document.body.innerText)); } catch (e) { /* gone */ } }
   return out.join('\n');
 }
+// what's inside a closed fold isn't in innerText, so a wrong word there went by every check ("undefined →" beside Weather on How it works, live from Dec 23, 10 p.m.; found by the weekly log's own page check, which reads every text node)
+async function folds(page, tab) {
+  const q = () => [...(document.querySelector('main') || document.body).querySelectorAll('details:not([open])')].filter(d => d.getClientRects().length && !d.parentElement.closest('details:not([open])') && !d.closest('[data-pagecheck="skip"]'))
+    .map(d => { const c = d.cloneNode(true); c.querySelectorAll('script, style, [data-pagecheck="skip"]').forEach(e => e.remove()); return c.textContent.replace(/\s+/g, ' '); }).join('\n'), out = [await page.evaluate(q)];
+  if (FRAME[tab]) for (const fr of page.frames()) if (fr.url().includes(FRAME[tab])) { try { out.push(await fr.evaluate(q)); } catch (e) { /* gone */ } }
+  return out.join('\n');
+}
 const JUNK = /\bNaN\b|\bundefined\b|\[object |\bInfinity\b|Invalid Date|\bnull\b/, STUCK = /^.*\bLoading\b.*$/gm;
 async function league(name, M, S) {
   const p0 = M.pws || 15, { B, page, ev } = S, live = M.type === 'regular', w = M.week, wk = B.sched.filter(g => g.week === w), all = live && wk.every(g => g.status === 'complete'), any = live && wk.some(g => g.status !== 'pre_game');
@@ -160,6 +167,7 @@ async function read(name, S, width) {
     for (let i = 0; i < 5 && (STUCK.lastIndex = 0, STUCK.test(x)); i++) { await sleep(1500); x = await text(page, t); } STUCK.lastIndex = 0;   // an answer that's lost is asked for twice more, 0.7 and 2 seconds apart
     ok(`${at}: no page errors`, errs.length === n0, errs.slice(n0, n0 + 2).join(' | '));
     const j = x.match(JUNK); ok(`${at}: no junk values`, !j, j && x.slice(Math.max(0, j.index - 80), j.index + 60).replace(/\s+/g, ' '));
+    const fo = await folds(page, t), jf = fo.match(JUNK); ok(`${at}: nor inside a closed fold`, !jf, jf && fo.slice(Math.max(0, jf.index - 80), jf.index + 60));
     // after the season, and in its first weeks (each of these was wrong before Dec 21)
     const T0 = ALL[name], end = T0 && !T0.fresh && (T0.type !== 'regular' || T0.week > (T0.pws || 15) + 2);
     if (end && t === 'scout' && sub === 'signals') ok(`${at}: no weekly fill-ins after the league's last week`, /Season over/i.test(x) && !/Injury fill-ins/.test(x), x.slice(0, 200));

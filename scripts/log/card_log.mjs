@@ -133,6 +133,19 @@ function cardsInPage(sinceMs, undo) {
   return out;
 }
 
+// (Dec 24) The built-in leagues' IDs are last season's from the day a league renews, and every trade after that is in the
+// new league: a log still reading the old one misses the whole winter, and it only looks back CARD_DAYS. The page finds the
+// new league itself once the old season is complete (renewAsk, index.html 8A), so the log moves over the way its button does.
+// Returns null when there's nothing to move to (not renewed, or Sleeper didn't say within MOVE_MS), true once the new league
+// is up, false if it didn't load. Nothing is saved: the log sets the built-in list again before every league.
+export const MOVE_MS = 10000;   // plumbing, not a NUMBERS.md row
+export async function moveOver(ev, until) {
+  const id = JSON.stringify(await ev('activeLeague.id'));
+  if (await ev('activeLeague.status') !== 'complete' || !(await until(`!!RENEW.by[${id}]`, MOVE_MS))) return null;
+  await ev(`(renewSwitch(${id}), 1)`);
+  return until(`activeLeague.id !== ${id} && TEAMS_LID === activeLeague.id && owners.length > 0`, 60000);
+}
+
 // ev(expr) evaluates in the page; until(expr, ms) waits for it to be true. Returns this league's cards entry.
 export async function logCards(ev, until, now = Date.now(), readyMs = READY_MS) {
   // the card's self-loading data first (February to August nothing earlier in the run waits for them)

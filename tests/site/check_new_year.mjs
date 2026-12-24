@@ -11,9 +11,11 @@
 //   L. the same day in the old league and the renewed one: the pages read the same, but for the lines that say what season they're about
 //   I. injury lists stop counting once the 18 weeks are played, and count again in August
 //   K. the coming rookie class, on both price lists from mid-February, isn't a free agent anywhere until the league's own rookie draft is held
+//   W. the weekly trade-card log opens the built-in IDs: it moves over to a renewed league and reads the trades made there
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [V=1] [ONLY=<letters of the parts below>] node tests/site/check_new_year.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment, forecast } from './moments.mjs';
+import { logCards, moveOver } from '../../scripts/log/card_log.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799), OFF = process.env.OFFLINE === '1', FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
 const L = '900000000000000001', N = '900000000000000002', O = '900000000000000003', O2 = '900000000000000004', D = '900000000000000099', H = { rules: '' };   // O: another league of yours, not renewed
@@ -270,6 +272,14 @@ if (part('J')) for (const [nm, M] of [['Jan 6, Week 18 still to play', { now: '2
       const t = await page.evaluate(() => document.querySelector('main').innerText), m = JUNK.exec(t); if (m) junk.push(`${tab}/${sub}: ${t.slice(Math.max(0, m.index - 60), m.index + 40).replace(/\s+/g, ' ')}`);
       if (await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1)) wide.push(`${tab}/${sub}`); } }
   ok(`H ${nm}, the new league at ${width}: no junk on any tab, nothing scrolls sideways, no page errors`, !junk.length && !wide.length && !S.errs.length, [...junk, ...wide, ...S.errs].join(' | ')); await S.ctx.close();
+}
+if (part('W')) for (const [nm, o, want] of [['renewed', {}, true], ['not renewed', { renewed: false }, null], ['still in its season', { M: { now: '2026-12-27T19:30Z', week: 16, type: 'regular' } }, null]]) {
+  const S = await open({ ...o, edit: B => { const R = B.body[`/league/${N}/rosters`] || B.body[`/league/${L}/rosters`], [x, y] = [R[0].players[0], R[1].players[0]], id = o.renewed === false || o.M ? L : N, at = Date.parse((o.M || JAN).now) - 864e5;
+    B.body[`/league/${id}/transactions/1`] = [{ transaction_id: '777', type: 'trade', status: 'complete', leg: 1, created: at, status_updated: at, roster_ids: [1, 2], adds: { [x]: 1, [y]: 2 }, drops: { [x]: 2, [y]: 1 }, draft_picks: [], waiver_budget: [] }]; } });
+  const until = async (x, ms) => { for (const t0 = Date.now(); Date.now() - t0 < Math.min(ms, 15000);) { try { if (await S.ev(x)) return true; } catch (e) { /* */ } await sleep(250); } return false; };
+  const t0 = Date.now(), got = await moveOver(S.ev, until), id = await S.ev('activeLeague.id'); ok(`W ${nm}: the log ${want ? 'moves over' : 'stays where it is'}`, got === want && id === (want ? N : L) && await S.ev('owners.length') === 12, J([got, id]));
+  if (/season/.test(nm)) ok('W and during a season it doesn\'t wait', Date.now() - t0 < 2000, Date.now() - t0);
+  const c = await logCards(S.ev, until, Date.parse((o.M || JAN).now), 3000); ok(`W ${nm}: the trade there is on the log, both sides read`, (c.trades || []).length === 1 && c.trades[0].A.call && c.trades[0].B.call && c.trades[0].teams === true, J(c).slice(0, 400)); ok(`W ${nm}: no page errors`, !S.errs.length, S.errs.join(' | ')); await S.ctx.close();
 }
 if (part('P')) { const S = await open({}, { width: 390, hash: 'league' }), z = await S.page.evaluate(() => { const e = document.getElementById('renewBar'), r = e.getBoundingClientRect(); return { w: r.width, r: r.right, b: [...e.querySelectorAll('button')].map(b => Math.round(b.getBoundingClientRect().height)) }; }); ok('H the bar on a phone: inside the screen, buttons a thumb can hit', z.r <= 390 && z.b.length === 2 && z.b.every(h => h >= 44), J(z)); await S.ctx.close(); }
 await browser.close(); srv.close(); console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -29,7 +29,7 @@ import fs from 'fs';
 import http from 'http';
 import os from 'os';
 import path from 'path';
-import { logCards, CARD_FIELDS } from './card_log.mjs';
+import { logCards, moveOver, CARD_FIELDS } from './card_log.mjs';
 
 const [REPO, OUT] = [process.argv[2] || '.', process.argv[3] || 'data/pred-log'];
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -101,6 +101,7 @@ for (let i = 0; i < leagues.length; i++) {
   try {
     await open(DL, L.id, 'new');
     if (!(await until('owners.length > 0 && activeLeague && activeLeague.id', 60000))) { out.note = 'league did not load'; doc.leagues.push(out); continue; }
+    if (await moveOver(ev, until) === false) { out.note = 'renewed league did not load'; doc.leagues.push(out); continue; }   // (Dec 24) a renewed league is read under its new ID; season says which
     Object.assign(out, JSON.parse(await ev(`JSON.stringify({ season: Number(activeLeague.season) || null, week: (() => { try { return activeWeekNow(); } catch (e) { return null; } })(), src: st.src, w: st.w })`)));
     if (!CARDS_ONLY) {   // the in-season calls (February to August the run logs the trade cards only)
     // strategy tags (the four data files they need load on their own; give them time)
@@ -148,11 +149,12 @@ console.log(`page_log: wrote ${file} (${doc.leagues.map(l => `${l.key}: ${l.tags
 
 // 2. page check: every tab, first league; visible text only (the main page and its frames)
 const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/g;
-const TABS = ['calc', 'chart', 'trades', 'league', 'stats', 'report', 'scout', 'buckets', 'qbs', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'];
+const TABS = ['calc', 'chart', 'trades', 'league', 'mine', 'stats', 'report', 'weather', 'scout', 'buckets', 'qbs', 'rookies', 'rbs', 'tes', 'pros', 'draft', 'about'];
 const hits = [], detail = [];   // hits: committed (where + what); detail: console only (with the text around it)
 for (const look of ['new']) {   // (Dec 10, patch 107) Classic is retired: one look to check
   errs.length = 0;
   await open(DL, leagues[0] && leagues[0].id, look);
+  if (await until('owners.length > 0', 30000)) await moveOver(ev, until);   // the league people look at
   await sleep(5000);
   for (const t of TABS) {
     try { await ev(`switchTab('${t}')`); } catch (e) { hits.push(`${look} ${t}: switchTab failed`); continue; }

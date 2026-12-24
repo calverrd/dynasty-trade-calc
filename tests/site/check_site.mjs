@@ -159,6 +159,16 @@ try {
         await deepCheck(`${tab} → ${sub}`, tab);
       }
     }
+    if (width === 1280) {   // (Dec 24) How it works, every section with every fold: "undefined →" sat beside Weather in a closed one, where the text on screen doesn't reach
+      await ev(page, `switchTab('about')`); await page.waitForTimeout(800); const bad = [];
+      for (const sub of await page.evaluate(() => [...document.querySelectorAll('#abNlTabs [data-absub]')].map(b => b.dataset.absub))) {
+        await page.evaluate(v => document.querySelector(`#abNlTabs [data-absub="${v}"]`).click(), sub); await page.waitForTimeout(400);
+        const t = await page.evaluate(() => { const c = document.getElementById('abNl').cloneNode(true); c.querySelectorAll('[data-pagecheck="skip"]').forEach(e => e.remove()); return c.textContent.replace(/\s+/g, ' '); }), m = /\bNaN\b|\bundefined\b|\[object |\bnull\b|\$\{/.exec(t);
+        if (t.length < 800) bad.push(`${sub}: only ${t.length} characters`); else if (m) bad.push(`${sub}: …${t.slice(Math.max(0, m.index - 60), m.index + 30)}…`);
+      }
+      const odd = JSON.parse(await ev(page, `JSON.stringify(Object.keys(AB_META).filter(k => !ABOUT_R.some(r => r[0] === k)).concat(ABOUT_R.map(r => r[0]).filter(k => !AB_META[k])))`)); if (odd.length) bad.push(`a rule without its line, or a line without its rule: ${odd.join(', ')}`);   // My Players had its line and no rule, so it never showed
+      if (bad.length) fail('How it works, inside its folds', bad.join(' | ')); else pass('How it works: every section reads clean, inside its closed folds too');
+    }
     await ev(page, `switchTab('report')`); await page.waitForTimeout(2500);
     const rf = page.frames().find(fr => fr.url().includes('report.html'));
     if (rf) {
