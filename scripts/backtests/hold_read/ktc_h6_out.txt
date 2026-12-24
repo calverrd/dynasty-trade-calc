@@ -1,0 +1,21 @@
+LOOK H6 (KTC_PLAN.md, revision 4). The likely range of a player's KTC price a year out: quantile regressions on position, age curve and price. Top 200 on Sept 1, one start year left out
+  From December (the experts' prices):
+    2021: 2021-12-24 to 2022-12-23
+    2022: 2022-12-23 to 2023-12-22
+    2023: 2023-12-22 to 2024-12-20
+    2024: 2024-12-20 to 2025-12-19
+    2025: 2025-12-19 to 2026-12-18
+  12 months, 1200 player-years: pinball loss 0.1007 -> 0.0971, -0.0036 [-0.0054, -0.0016], better in 6 of 6 start years
+  the likely range (25th-75th) held 50% and the wide one (10th-90th) 80%; by group, likely / wide: QB 50 / 79 (214), RB 50 / 80 (354), WR 50 / 80 (480), TE 48 / 79 (152), top 50 52 / 78 (300), 51-100 43 / 77 (300), 101-200 52 / 82 (600), 24 and under 46 / 78 (561), 25-27 53 / 81 (367), 28 and over 53 / 83 (272)
+  by start year: 2020 48 / 74, 2021 48 / 81, 2022 50 / 83, 2023 50 / 76, 2024 49 / 81, 2025 53 / 82
+  from December, 1000 player-years: 62% / 88%
+  RULE: pinball loss ok; all together ok; every group ok; from December NO -> no
+  reported, 24 months (1000): pinball -0.0068, better in 5 of 5; held 50% / 79%; by group QB 49, RB 50, WR 50, TE 51, top 50 51, 51-100 50, 101-200 49, 24 and under 47, 25-27 56, 28 and over 48
+  reported, examples (a price of 6,000 / 3,500, 12 months on: 10th, 25th, middle, 75th, 90th):
+    WR 23: 3,902 4,580 5,449 6,083 7,454 | 1,877 2,456 3,062 3,669 4,799
+    WR 28: 3,565 4,073 4,972 5,619 6,700 | 1,714 2,185 2,794 3,389 4,314
+    RB 23: 3,533 4,399 5,569 6,576 7,331 | 1,699 2,359 3,129 3,966 4,721
+    RB 27: 3,159 3,806 4,973 5,961 6,427 | 1,519 2,041 2,794 3,595 4,138
+    QB 25: 3,455 4,234 5,595 6,680 8,019 | 1,661 2,271 3,144 4,029 5,163
+    QB 32: 3,183 3,809 5,150 6,217 7,282 | 1,531 2,043 2,894 3,749 4,689
+    TE 24: 4,592 5,156 5,516 6,038 6,990 | 2,208 2,766 3,099 3,642 4,501

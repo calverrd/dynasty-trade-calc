@@ -5,6 +5,7 @@ usage: python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON [--selftest]
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --panel OUT     # the panel for shape.mjs (revision 2)
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h5            # KTC_PLAN.md revision 3: rookies
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h6 DP_CLONE PLAYERIDS_CSV   # revision 4: a likely range a year out
+       python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h7 FC_HISTORY_JSON PLAYERIDS_CSV   # revision 5: those ranges on FantasyCalc's 2026
 REPO's index.html gives the live curve; RAW_DIR as outlook_lab/outlook.py; the archive is {cols, rows}, one row per player-year."""
 import ast, csv, io, json, os, re, runpy, subprocess, sys
 import numpy as np, pandas as pd
@@ -241,6 +242,18 @@ def h6(clone, ids):
         X = pd.DataFrame([dict(pos=p, a2=age2y(p, a + .5), v=v) for v in (6000, 3500)]); Q = np.exp(F.predict(X)) * X.v.values[:, None]; print(f"    {p} {a}: " + " | ".join(" ".join(f"{z:,.0f}" for z in q) for q in Q))
 
 
+def h7(fc, ids, a="2026-01-01", b="2026-12-23"):
+    d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, floor = panel(rows, age2y); F = Ranges(M, np.log(1 + M.v12.values))
+    H = json.load(open(fc))["players"]; birth = {r["sleeper_id"].split(".")[0]: r["birthdate"] for r in csv.DictReader(open(ids, encoding="utf-8")) if r["sleeper_id"] not in ("", "NA") and r["birthdate"] not in ("", "NA")}
+    at = lambda t: {i: max(C[min(k, len(C) - 1)], floor) for k, i in enumerate(sorted((i for i, h in H.items() if h["v"].get(t)), key=lambda i: -H[i]["v"][t]))}; A, B = at(a), at(b)
+    E = pd.DataFrame([dict(id=i, pos=H[i]["pos"], v=v, rank=k + 1, age=(pd.Timestamp(a) - pd.Timestamp(birth[i])).days / 365.25, y=np.log(B.get(i, floor) / v)) for k, (i, v) in enumerate(sorted(A.items(), key=lambda z: -z[1])[:POOL]) if i in birth]); E["a2"] = [age2y(p, x) for p, x in zip(E.pos, E.age)]
+    P = F.predict(E); y = E.y.values; x, w = holds(P, y); below, above = 100 * (y < P[:, 1]).mean(), 100 * (y > P[:, 3]).mean()
+    print(f"LOOK H7 (KTC_PLAN.md, revision 5), a diagnostic. H6's ranges, learned on KTC's Septembers, on FantasyCalc's own prices from {a} to {b}: its top {POOL}, {len(E)} with a birth date ({len(A)} players had a value on the first day, {len(B)} on the last)")
+    print(f"  the likely range held {x:.0f}% and the wide one {w:.0f}%; {below:.0f}% ended under the likely range, {above:.0f}% over it"); G = [(p, E.pos == p) for p in POS4] + [("top 50", E["rank"] <= 50), ("51-100", E["rank"].between(51, 100)), ("101-200", E["rank"] > 100), ("24 and under", E.age < 25), ("25-27", (E.age >= 25) & (E.age < 28)), ("28 and over", E.age >= 28)]
+    print("  by group, likely / wide: " + ", ".join(f"{n} {holds(P, y, m)[0]:.0f} / {holds(P, y, m)[1]:.0f} ({int(m.sum())})" for n, m in G)); print(f"  typical change either way: FantasyCalc {100 * np.expm1(np.median(np.abs(y))):.0f}%, KTC Sept to Sept {100 * np.expm1(np.median(np.abs(np.log(1 + M.v12)))):.0f}%")
+    print("  READING -> " + ("the experts' slow prices were the problem: January re-files H6 with a market that moves" if 40 <= x <= 60 and 70 <= w <= 90 else "prices move less from a winter start: January's version learns its width by time of year" if x > 60 else "the ranges are too narrow here: H6 needs more than a new check"))
+
+
 def export(out):
     d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, floor = panel(rows, age2y)
     P = [dict(season=int(s), id=i, pos=p, age=float(a), a2=float(z), rank=int(k), v=float(v), w12=float(v * (1 + x)), w24=float(v * (1 + y)) if y == y else None, off12=bool(abs(v * (1 + x) - floor) < 1e-6), off24=bool(y == y and abs(v * (1 + y) - floor) < 1e-6))
@@ -311,4 +324,4 @@ def selftest():
 
 
 if __name__ == "__main__":
-    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else h5() if "--h5" in sys.argv else h6(*sys.argv[sys.argv.index("--h6") + 1:][:2]) if "--h6" in sys.argv else main()
+    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else h5() if "--h5" in sys.argv else h6(*sys.argv[sys.argv.index("--h6") + 1:][:2]) if "--h6" in sys.argv else h7(*sys.argv[sys.argv.index("--h7") + 1:][:2]) if "--h7" in sys.argv else main()

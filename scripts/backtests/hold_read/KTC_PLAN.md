@@ -143,3 +143,17 @@ The site says what a player is worth today and one number for two years out. Nei
 |---|---|---|
 | Percentiles | 10 / 25 / 50 / 75 / 90 | the site's other ranges use the middle half and 80% |
 | Coverage bands | ±6 all together, ±10 by group, ±10 in December | no source: about two standard errors at these counts |
+
+# Revision 5 (filed Dec 24 2026, after H6, before H7 runs)
+
+**H6's result is a no and stays one:** three of its four checks passed, and the fourth (from December, on the experts' prices) held 62% where 60% was the most
+allowed. The range is too wide there. That check changed the source and the date together, so it can't say which one did it.
+
+## Look H7, a diagnostic: the same ranges on FantasyCalc's own prices, Jan 1 to Dec 23 2026
+FantasyCalc's values come from real trades and move daily, as KTC's do; its public history covers 2026. The ranges are H6's, learned on KTC's
+Septembers, unchanged. Players: its top 200 on Jan 1 2026, on the same scale by rank.
+- **It decides what January files, not whether anything ships.** If the likely range holds 40–60% and the wide one 70–90%, the experts' slow prices were the
+  problem, and January re-files H6 with a crowd or trade market as the out-of-season check. If the likely range holds more than 60%, prices really
+  do move less from a winter start, and January's version has to learn its width by time of year.
+- **Limits:** one year, and only players still on FantasyCalc's list in December 2026 (anyone who fell off is missing, which can only make
+  the ranges look better at the low end). The value calendar read group averages of these prices from Feb 15 on; no player's range has been.
