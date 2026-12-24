@@ -225,6 +225,8 @@ Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan
   - **Results (Dec 24, league_rate/README.md):** (1) no: the league's own rate misses by 1.025, the market's by 1.025 (+0.001 [−0.001, +0.002]); 0.2% of the spread between deals is between leagues. (2) no difference: Auto 1.217, plain 1.00 1.219 (−0.002 [−0.006, +0.002]).
     January's candidate: stop moving the grade by a league's own trades, on the owner's say.
 
+- **What the 1.01 costs (scripts/backtests/slot_price/PLAN.md, filed Dec 24 before its run): 1 look,** 3 of 8 for 2026: what people gave for the 1.01 in trades of Jan 1 2026 to their rookie draft, against the page's price and KTC's own slot list of September (N81, R40).
+
 ## Rookie drafts of public leagues (its own dataset; section started Dec 24 2026)
 The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues, against KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/rookie_lasts.
 - **Filed before its run (Dec 24): 1 look.** Learned on the 2025 class, tested on 2026: the chance a rookie is still there at a pick, against strict KTC order.
