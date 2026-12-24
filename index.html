@@ -6900,7 +6900,7 @@
       const nmRe = (() => { const ns = ['A', 'B'].filter(x => c.nm[x]).sort((x, y) => c.nm[y].length - c.nm[x].length); return ns.length ? { re: new RegExp(ns.map(x => c.nm[x].replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g'), by: Object.fromEntries(ns.map(x => [c.nm[x], label[x]])) } : null; })();
       const unname = t => nmRe ? String(t || '').replace(nmRe.re, m => nmRe.by[m]) : String(t || '');
       const hasPick = c.list.A.concat(c.list.B).some(e => P[e.id] && P[e.id].pick);
-      const L = activeLeague || {}, slots = (L.slots || []).join(' / ');
+      const L = activeLeague || {}, slots = (L.startSlots && L.startSlots.length ? L.startSlots : L.slots || []).join(' / ');   // (Dec 24) Sleeper's, kicker and defense included
       const out = [];
       out.push(`I play in a ${L.numTeams || 12}-team dynasty fantasy football league on Sleeper: ${L.isSf ? 'superflex' : '1QB'}, ${L.ppr === 1 ? 'full PPR' : L.ppr === 0.5 ? 'half PPR' : L.ppr ? L.ppr + ' PPR' : 'standard scoring'}${L.tep ? `, TE premium (+${L.tep} per TE catch)` : ''}.${slots ? ' Starting lineup: ' + slots + '.' : ''}`);
       out.push(me ? 'Please evaluate this trade from MY side, then say whether the other team would likely accept.' : 'Please evaluate this trade for both sides, then say which side I should want to be on.');
@@ -6908,7 +6908,8 @@
       out.push('', 'THE TRADE');
       out.push(`${me ? 'I give' : 'Side A gives'}:`); c.list[gx].forEach(e => out.push(line(e)));
       out.push(`${me ? 'I get' : 'Side A gets'}:`); c.list[ox].forEach(e => out.push(line(e)));
-      out.push('Values are on my calculator\'s scale: FantasyCalc numbers are converted to KTC\'s scale, so they won\'t match FantasyCalc\'s own site.');
+      // (Dec 24) it said FantasyCalc's were converted to KTC's scale; they're FantasyCalc's own, so half of KTC's number is no disagreement
+      out.push('Each source uses its own scale: these are KTC\'s and FantasyCalc\'s own numbers (a player only one of them prices has the other\'s worked out from it), and FantasyCalc\'s fall off much faster below the stars. Compare the two sides within one source, not one source\'s number with the other\'s.');
       if (c.teams) {
         const team = x => {
           const t = T[c.key[x]]; if (!t) return;
@@ -12042,7 +12043,7 @@
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
       ['Dec 24', 'League: the projected draft order follows the playoffs. Playoff teams pick in the order they go out, the champion last, and a team that has lost its Toilet Bowl game no longer shows at 1.01. All nine rookie drafts that three of the built-in leagues have held since 2024 went that way. An order your league sets on Sleeper still comes first.'],
-      ['Dec 24', 'Trade Calc: the trade card\'s roster line. A player sent from an IR or taxi slot frees no active spot, and when someone has to go, a player with no trade value goes first (a spare kicker or defense too). Scout\'s likely drop goes by the same rule. The card also said a backup "missed" games he only played on special teams; it says no offensive snaps now. League: a team\'s roster count is Sleeper\'s, and Trade History says how many trades are graded.'],
+      ['Dec 24', 'Trade Calc: the trade card\'s roster line. A player sent from an IR or taxi slot frees no active spot, and when someone has to go, a player with no trade value goes first (a spare kicker or defense too). Scout\'s likely drop goes by the same rule. The card also said a backup "missed" games he only played on special teams; it says no offensive snaps now. Ask AI: the text says KTC and FantasyCalc each use their own scale (it said FantasyCalc\'s were converted). League: a team\'s roster count is Sleeper\'s, and Trade History says how many trades are graded.'],
       ['Dec 24', 'Draft Board: two new views beside Picks. Players shows everyone as a tile in market order and greys them out as they\'re drafted, so what\'s still lit is what\'s left; a yellow ring means he\'s slid. Odds is a heat map of the chance each player is still there at each of your picks. The next-pick panel names who\'s likely to be there and what waiting a turn costs at each position. The odds come from 2,464 real rookie drafts, and work from a ranked list alone. Replays of the 2026 draft go by where 1,220 superflex leagues took each player that spring.'],
       ['Dec 24', 'Ready for winter. Once the season is over, a player on an injury list counts in Win Now again: those values are about next season by then, and his injury is already in the price. And next year\'s rookies, who join the price lists in mid-February, don\'t count as free agents until your league holds its own rookie draft.'],
       ['Dec 24', 'League → Draft & Picks: Roster room. Each team\'s players plus the rookies its picks bring, against its roster spots: who has to cut or trade before next season, and which of the players they\'d let go are good enough for a spot in your league.'],

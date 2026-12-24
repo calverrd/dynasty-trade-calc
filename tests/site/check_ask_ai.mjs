@@ -91,7 +91,7 @@ if (ready && hasFn) {
   ok('B. rosters by position', /\n- QB: /.test(txt) && /\n- WR: /.test(txt));
   ok('B. the reads and the verdict caveat', /- Market value today:/.test(txt) && /- Hold \(edge in 2 years/.test(txt) && /- Hit \(expected hit seasons/.test(txt) && /rules-based read whose weights are judgment calls/.test(txt));
   ok('B. news first, with the no-search fallback', /FIRST: search the web/.test(txt) && /If you can't search the web, say so/.test(txt));
-  ok('B. the scale note', /FantasyCalc numbers are converted to KTC's scale/.test(txt));
+  ok('B. the scale note: each source on its own scale (Dec 24: it said FantasyCalc\'s were converted to KTC\'s, and they aren\'t)', /Each source uses its own scale/.test(txt) && !/converted/.test(txt));
   const lg = JSON.parse(await ev(`JSON.stringify({ tep: activeLeague.tep || 0, slots: (activeLeague.slots || []).join(' / '), sf: !!activeLeague.isSf })`));
   ok('B. league settings follow the page', /12-team dynasty/.test(txt) && (lg.sf ? /superflex/.test(txt) : /1QB/.test(txt)) && (lg.tep ? txt.includes(`TE premium (+${lg.tep}`) : !/TE premium/.test(txt)) && txt.includes(`Starting lineup: ${lg.slots}.`), JSON.stringify(lg));
   ok('B. stamped "Copied <date>"', /\(Copied \d{4}-\d{2}-\d{2} from my dynasty trade calculator\./.test(txt));
