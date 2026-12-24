@@ -223,6 +223,7 @@ Accepted trades of 2026 in 12-team superflex leagues (data/trades), graded by th
   - **Results (Dec 24, pick_price/README.md): no steady gap, twice, as filed (more than 10% in both halves).** Firsts 0.89 [0.85, 0.92] and 0.94 [0.92, 0.97]; seconds 0.93 [0.89, 0.96] and 0.85 [0.83, 0.87]. KTC has future picks a little high, this year's at par.
 
 - **Which players go for less than KTC says (scripts/backtests/type_price/PLAN.md, filed Dec 24 before its run): 1 look,** 7 of 8 for 2026: eleven kinds by position and age, 99.5% ranges, both halves of the year.
+  - **Result (Dec 24, type_price/README.md): none off.** KTC's prices are fair by kind; a lean only, quarterbacks 4% to 16% dearer in trades, young receivers 4% to 5% cheaper.
 
 ## Public leagues' own trades, league known (its own dataset; section started Dec 24 2026)
 Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan 2025 to Dec 23 2026 at KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/league_rate.
