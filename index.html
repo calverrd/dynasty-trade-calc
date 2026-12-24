@@ -3922,15 +3922,17 @@
       for (const u of new Set([...U.filter(x => x && me && String(x.display_name || '').toLowerCase() === me), ...U.filter(x => x && x.is_owner).slice(0, 2)])) {
         const k = `${u.user_id}/leagues/nfl/${y}`, a = await (RENEW.lists[k] = RENEW.lists[k] || fetch(`https://api.sleeper.app/v1/user/${k}`).then(r => (r.ok ? r.json() : null)).catch(() => null));
         if (!Array.isArray(a)) { delete RENEW.lists[k]; continue; }   // didn't answer: the next load asks again
-        const x = a.find(z => z && String(z.previous_league_id) === String(l.id)); if (x) { RENEW.by[l.id] = { id: String(x.league_id), name: x.name || l.name, season: y }; renewDraw(); mypRedraw(); return; }
+        a.forEach(z => { const id = String((z && z.previous_league_id) || ''), sv = id && savedLeagues.find(s => s.id === id); if (sv) RENEW.by[id] = { id: String(z.league_id), name: z.name || sv.name, season: y }; });   // one list tells about every saved league in it
+        if (RENEW.by[l.id]) { renewDraw(); mypRedraw(); return; }
       }
     }
     function renewDraw() {
       const el = document.getElementById('renewBar'); if (!el) return; const x = RENEW.by[activeLeague.id], on = !!x && !RENEW.no[activeLeague.id];
       el.classList.toggle('hidden', !on); if (!on) { el.innerHTML = ''; return; }
       const b = (k, t, c) => `<button type="button" data-renew="${k}" data-v="${esc(activeLeague.id)}" class="min-h-[44px] sm:min-h-0 px-3 py-1.5 rounded-lg font-bold cursor-pointer ${c}">${t}</button>`;
-      el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><p class="min-w-0"><b>${esc(activeLeague.name || 'This league')} has renewed for ${x.season}.</b> Trades and pickups since then are only in the new league. This page still has the ${x.season - 1} rosters.</p>
-        <div class="flex gap-2 shrink-0">${b('go', `Switch to ${x.season}`, 'bg-blue-600 hover:bg-blue-700 text-white')}${b('no', 'Not now', 'border border-[#d6dbe3] dark:border-[#2e3540]')}</div></div>`;
+      const more = savedLeagues.filter(l => l.id !== activeLeague.id && RENEW.by[l.id]).length, line = 'border border-[#d6dbe3] dark:border-[#2e3540]';
+      el.innerHTML = `<div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-2"><p class="min-w-0"><b>${esc(activeLeague.name || 'This league')} has renewed for ${x.season}.</b> Trades and pickups since then are only in the new league. This page still has the ${x.season - 1} rosters.${more ? (more === 1 ? ' Another of your leagues has renewed too.' : ` ${more} of your other leagues have renewed too.`) : ''}</p>
+        <div class="flex flex-wrap gap-2 shrink-0">${b('go', `Switch to ${x.season}`, 'bg-blue-600 hover:bg-blue-700 text-white')}${more ? b('all', `Switch all ${more + 1}`, line) : ''}${b('no', 'Not now', line)}</div></div>`;
     }
     // last season's entry, moved to the new league: its place in the list, your username, its QB setting and draft order stay; was: the IDs it had before (its house rules go by them: rulesOf)
     const renewed = (old, id, more) => ({ ...old, ...more, id: String(id), was: [...new Set([...(old.was || []), old.id])] });
@@ -3940,7 +3942,8 @@
       const open = activeLeague.id === oldId; if (open) { activeLeague = { ...next }; st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null; st.acquire = null; ALL_IDEAS = null; ALL_RUN++; }
       saveLeaguesToStorage(); applyActiveLeagueConfig(); toast(`${next.name}: you're on the ${x.season} league now.`); if (open) syncAll(true); else mypLoad();
     }
-    document.addEventListener('click', e => { const b = e.target.closest('button[data-renew]'); if (!b) return; if (b.dataset.renew === 'no') { RENEW.no[b.dataset.v] = true; renewDraw(); } else renewSwitch(b.dataset.v); });
+    document.addEventListener('click', e => { const b = e.target.closest('button[data-renew]'); if (!b) return; const id = b.dataset.v; if (b.dataset.renew === 'no') { RENEW.no[id] = true; renewDraw(); return; }
+      if (b.dataset.renew === 'all') savedLeagues.map(l => l.id).filter(x => x !== id && RENEW.by[x]).forEach(x => renewSwitch(x)); renewSwitch(id); });   // the open one last: its load is the one that's seen
 
     // ============================================================================
     // 8B. VALUE HISTORY (ktc-history.json), TRENDS, TRENDING ADDS, TRADE HISTORY, QUICK FACTS

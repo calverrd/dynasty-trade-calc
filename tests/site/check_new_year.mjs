@@ -13,7 +13,7 @@ import http from 'http'; import fs from 'fs'; import path from 'path';
 import { buildMoment, forecast } from './moments.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8799), OFF = process.env.OFFLINE === '1', FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
-const L = '900000000000000001', N = '900000000000000002', O = '900000000000000003', D = '900000000000000099', H = { rules: '' };   // O: another league of yours, not renewed
+const L = '900000000000000001', N = '900000000000000002', O = '900000000000000003', O2 = '900000000000000004', D = '900000000000000099', H = { rules: '' };   // O: another league of yours, not renewed
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
@@ -28,7 +28,7 @@ const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath
 const TRADED = [{ season: '2027', round: 1, roster_id: 3, owner_id: 1 }, { season: '2027', round: 2, roster_id: 5, owner_id: 1 }, { season: '2027', round: 1, roster_id: 9, owner_id: 7 }, { season: '2028', round: 1, roster_id: 1, owner_id: 4 }];
 const JAN = { now: '2027-01-20T18:00Z', week: 2, type: 'post' };
 // o: now / week / type (the NFL's), status of the new league, order (user -> slot, set on Sleeper), made (picks of its draft already made), old: false = no last season, empty: nobody on a
-// roster yet, kind: the draft's player_type, mine: false = the new league isn't among your own, com: false = no commissioner is flagged, div: two divisions of six, renewed: false = it hasn't
+// roster yet, kind: the draft's player_type, mine: false = the new league isn't among your own, com: false = no commissioner is flagged, both: the other league has renewed as well, div: two divisions of six, renewed: false = it hasn't
 function world(o = {}) {
   const B = buildMoment(FIX, { ...JAN, ...(o.M || {}) }), b = B.body, copy = structuredClone, lg = b[`/league/${L}`], R = b[`/league/${L}/rosters`];
   if (o.div) R.forEach((r, i) => { r.settings.division = i < 6 ? 1 : 2; });
@@ -43,7 +43,7 @@ function world(o = {}) {
     b[`/draft/${D}/picks`] = o.made || []; b[`/league/${N}/drafts`] = [b[`/draft/${D}`]];
   }
   b[`/league/${O}`] = { ...copy(lg), league_id: O, name: 'Other League' }; ['users', 'rosters', 'traded_picks'].forEach(k => { b[`/league/${O}/${k}`] = b[`/league/${L}/${k}`]; });
-  const list = has => [{ league_id: '5', previous_league_id: '4', name: 'Another one' }, ...(has && o.renewed !== false ? [copy(b[`/league/${N}`])] : [])];   // Team2 is the commissioner
+  const list = has => [{ league_id: '5', previous_league_id: '4', name: 'Another one' }, ...(has && o.renewed !== false ? [copy(b[`/league/${N}`])] : []), ...(o.both ? [{ league_id: O2, previous_league_id: O, name: 'Other League' }] : [])];   // Team2 is the commissioner
   b['/user/u1/leagues/nfl/2027'] = list(o.mine !== false); b['/user/u2/leagues/nfl/2027'] = list(true); if (o.com !== false) b[`/league/${L}/users`][1].is_owner = true;
   return B;
 }
@@ -107,6 +107,10 @@ if (part('N')) for (const [nm, o, x] of [['the league hasn\'t renewed', { renewe
 }
 if (part('N')) for (const [nm, o, x] of [['your team there is under another username, or somebody else\'s', { mine: false }, {}], ['there\'s no username (a visitor)', {}, { saved: [lgOf(L, { me: '' })] }]]) {
   const S = await open(o, x); ok(`A found through a commissioner when ${nm}`, /renewed for 2027/.test(await S.bar()), J(Object.keys(S.S.n).filter(k => /user/.test(k)))); await S.ctx.close(); }
+if (part('M')) { // two of yours have renewed: one list tells about both, and one tap moves both
+  const S = await open({ both: true }, { saved: [lgOf(O, { name: 'Other League', draftOrder: 'maxpf' }), lgOf(L), lgOf('7', { name: 'Third' })], id: L }), t = await S.bar(); ok('A two of yours have renewed: the bar says so, from one request', /Another of your leagues has renewed too\. Switch to 2027 ?Switch all 2 ?Not now$/.test(t) && S.S.n['/user/u1/leagues/nfl/2027'] === 1, t);
+  await S.page.click('button[data-renew="all"]'); await sleep(500); await S.ready(); const sv = JSON.parse(await S.page.evaluate(() => localStorage.getItem('dtv_hub_leagues_v2'))); ok('B "Switch all" moves both, each in its place with its settings, and opens this one', J(sv.map(l => [l.id, l.draftOrder || '', (l.was || []).join()])) === J([[O2, 'maxpf', O], [N, '', L], ['7', '', '']]) && await S.ev('activeLeague.id') === N && !(await S.bar()), J(sv.map(l => [l.id, l.draftOrder, l.was]))); await S.ctx.close();
+}
 if (part('M')) { // a league that isn't the open one: My Players finds it and switches it, and the open one stays
   const S = await open({}, { id: O, saved: [lgOf(O, { name: 'Other League' }), lgOf(L, { qbValMode: '1qb' })] }), { page, ev } = S, txt = () => page.evaluate(() => document.getElementById('mypRoot').innerText.replace(/\s+/g, ' '));
   await ev(`switchTab('mine')`); await sleep(1500); const t = await txt(); ok('H My Players says a league that isn\'t open has renewed', /Test League has renewed for 2027/.test(t) && !/Other League has renewed/.test(t) && !(await S.bar()), t.slice(0, 500));
