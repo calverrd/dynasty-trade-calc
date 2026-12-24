@@ -99,3 +99,18 @@ makes the side taking one star pay extra. Nobody here has checked whether that p
   where the age curve sees no edge (Hold within 5 points), so this isn't H1 again.
 - **Where I'd look hardest:** packages at random aren't the ones managers offer, and pieces cost roster spots that no value counts. The
   grade is KTC's formula at both ends, so if the formula is off, it's off twice in the same direction.
+
+# Revision 3 (filed Dec 23 2026, after H1–H4 and the value calendar, before H5 runs)
+
+## Look H5: do rookies gain on players of the same price?
+**Where it comes from:** the value calendar's table. On expert ranks, that year's rookies gained on the market in 6 of 6 seasons and 5 of 5
+winters. It was noticed, not predicted, on the same years this panel covers, so H5 checks it on a second market but not on new
+seasons. The common advice is the opposite: sell rookies before they play.
+- **Rookie** = first NFL season is the start year (nflverse players file). Value on Sept 1 of that year, before he has played.
+- **Test:** H2's, unchanged: position, the age curve and today's KTC price, plus a rookie flag, one start year left out.
+- **Pass:** H2's rule, unchanged, with the range at two-sided 90% / 5 looks. A pass is provisional, and it would be a candidate for the Hold
+  read's January refit (the curve knows age, not that a player is a rookie), not a change now.
+- **Reported:** by position; by price (top 50, 51–100, 101–200); second-year players the same way.
+- **Where I'd look hardest:** rookies who bust stay on KTC's list for years, and a player off the list is worth the floor, so neither
+  should flatter them. Rookies swing more than veterans: a few stars can carry an average, so the share that beat like players is
+  printed beside it.

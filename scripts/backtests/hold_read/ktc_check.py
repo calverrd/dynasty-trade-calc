@@ -3,6 +3,7 @@
 usage: python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON [--selftest]
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h3 DP_CLONE   # KTC_PLAN.md revision 1: experts against KTC
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --panel OUT     # the panel for shape.mjs (revision 2)
+       python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h5            # KTC_PLAN.md revision 3: rookies
 REPO's index.html gives the live curve; RAW_DIR as outlook_lab/outlook.py; the archive is {cols, rows}, one row per player-year."""
 import ast, csv, io, json, os, re, runpy, subprocess, sys
 import numpy as np, pandas as pd
@@ -156,6 +157,26 @@ def forecasts():
     q = q[q.season.between(2019, 2024) & q.fit]; q["E"] = q.O1 + q.O2 + q.O3; return q.assign(year=q.season + 1)[["player_id", "year", "E", "ppg"]]
 
 
+def flag_rookies(M, first):
+    """g = 1 for a player whose first NFL season is the start year (None = unknown, dropped)."""
+    D = M.copy(); D["first"] = [first.get(i) for i in D.id]; D = D[D["first"].notna()].reset_index(drop=True); D["yr"] = (D.season - D["first"]).astype(int); D["g"] = (D.yr == 0).astype(float); D["lv"] = np.log(D.v); return D
+
+
+def h5():
+    d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); k = 5
+    pl = pd.read_csv(os.path.join(RAW, "players.csv"), low_memory=False).dropna(subset=["gsis_id", "rookie_season"]).drop_duplicates("gsis_id"); first = dict(zip(pl.gsis_id, pl.rookie_season.astype(int)))
+    M, _, _ = panel(rows, age2y); Mh, _, _ = panel(rows, age2y, 0.5); D, Dh = flag_rookies(M, first), flag_rookies(Mh, first); w = lambda X: X[X.v24.notna()].reset_index(drop=True); R = {"v12": h2(D, "v12", k), "v24": h2(w(D), "v24", k), "half": h2(w(Dh), "v24", k)}
+    print(f"LOOK H5 (KTC_PLAN.md, revision 3). Rookies against players of the same price, position and age curve. Top 200 by KTC on Sept 1, 2020-2025; {len(D)} player-years ({len(M) - len(D)} without a first season on file, dropped), rookies " + ", ".join(f"{int(s)} {int(n)}" for s, n in D[D.g == 1].groupby("season").size().items()))
+    for c, nm in (("v12", "12 months"), ("v24", "24 months"), ("half", "24 months, half the floor")):
+        x = R[c]; print(f"  {nm}: squared error {x['base']:.4f} -> {x['base'] + x['d']:.4f}, {x['d']:+.4f} [{x['lo']:+.4f}, {x['hi']:+.4f}], better in {x['won']} of {x['of']} start years; absolute error {x['mae']:+.4f}; a rookie's extra " + " ".join(f"{100 * np.expm1(v):+.0f}%" for v in x["co"]))
+    ok = h2_rule(R); print("  RULE: " + "; ".join(f"{a} {'ok' if v else 'NO'}" for a, v in ok.items()) + f" -> {'PASS (provisional)' if all(ok.values()) else 'no'}")
+    for c, nm in (("v12", "12 months"), ("v24", "24 months")):
+        z = D[D[c].notna()].reset_index(drop=True); res = pd.Series(R[c]["res"]); say = lambda m: f"{100 * (res[m] > 0).mean():.0f}% beat like players, {100 * np.expm1(res[m].mean()):+.0f}% on average (n {int(m.sum())})"
+        print(f"  reported, {nm}: rookies {say(z.g == 1)}; second-year players {say(z.yr == 1)}; everyone later {say(z.yr >= 2)}")
+        for lab, m in [(p, z.pos == p) for p in POS4] + [("top 50", z["rank"] <= 50), ("51-100", z["rank"].between(51, 100)), ("101-200", z["rank"] > 100)]: print(f"    rookies, {lab}: {say(m & (z.g == 1))}")
+        print("    by start year: " + ", ".join(f"{int(s)} {100 * (res[(z.g == 1) & (z.season == s)] > 0).mean():.0f}% ({100 * np.expm1(res[(z.g == 1) & (z.season == s)].mean()):+.0f}%)" for s in sorted(z.season.unique())))
+
+
 def export(out):
     d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, floor = panel(rows, age2y)
     P = [dict(season=int(s), id=i, pos=p, age=float(a), a2=float(z), rank=int(k), v=float(v), w12=float(v * (1 + x)), w24=float(v * (1 + y)) if y == y else None, off12=bool(abs(v * (1 + x) - floor) < 1e-6), off24=bool(y == y and abs(v * (1 + y) - floor) < 1e-6))
@@ -213,8 +234,13 @@ def selftest():
         d = base.copy(); truth = r.normal(0, .3, n); d["v"] = np.exp(7.5 + 0.05 * d.E + truth + r.normal(0, .25, n)); lv = np.log(d.v); d["lv"] = lv; d["a2"] = [age2y(p, a) for p, a in zip(d.pos, d.age)]; d["g"] = np.clip((share > 0) * (7.5 + 0.05 * d.E + truth - lv) + r.normal(0, .15, n), -1, 1)
         for c in ("v12", "v24"): d[c] = np.exp(np.log(d.a2) * .7 + share * (7.5 + 0.05 * d.E + truth - lv) - 0.1 * (lv - lv.mean()) + r.normal(0, .3, n)) - 1
         R = {"v12": h2(d, "v12", 3), "v24": h2(d, "v24", 3), "half": h2(d, "v24", 3)}; t(nm, all(h2_rule(R).values()) == want, f"{R['v24']['d']:+.4f} [{R['v24']['lo']:+.4f}, {R['v24']['hi']:+.4f}]")
+    d = base.copy(); d["first"] = 0; d["v"] = np.exp(7 + r.normal(0, .5, n)); fr = {i: 2020 + k % 6 for k, i in enumerate(sorted(set(d.id)))}
+    for nm, up, want in (("H5: rookies who gain are found", 0.35, True), ("H5: rookies like anyone else aren't", 0.0, False)):
+        z = d.copy(); z["a2"] = [age2y(p, a) for p, a in zip(z.pos, z.age)]; ro = np.array([fr[i] == s_ for i, s_ in zip(z.id, z.season)])
+        for c in ("v12", "v24"): z[c] = np.exp(np.log(z.a2) * .7 + up * ro - 0.1 * (np.log(z.v) - 7) + r.normal(0, .3, n)) - 1
+        z = flag_rookies(z, fr); R = {"v12": h2(z, "v12", 5), "v24": h2(z, "v24", 5), "half": h2(z, "v24", 5)}; t(nm, all(h2_rule(R).values()) == want and int(z.g.sum()) == int(ro.sum()), f"{int(z.g.sum())} rookies, {R['v24']['d']:+.4f} [{R['v24']['lo']:+.4f}, {R['v24']['hi']:+.4f}]")
     print(f"{sum(ok)} of {len(ok)} passed"); sys.exit(0 if all(ok) else 1)
 
 
 if __name__ == "__main__":
-    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else main()
+    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else h5() if "--h5" in sys.argv else main()

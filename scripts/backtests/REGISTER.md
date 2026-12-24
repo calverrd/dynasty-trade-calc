@@ -190,6 +190,7 @@ Player-seasons with 8+ games, base 1999–2024, and what the player did 1, 2 and
 Weekly player values May 2020 – Dec 2026 by stretch of the year (scripts/backtests/value_calendar/PLAN.md, filed before any run). Cap 8 a year.
 - **1 look for 2026:** does each position-and-age group gain or lose at the same times every year? Learned on expert ranks, checked on FantasyCalc's own
   daily values for 2026, which no lab has read.
+  - **Result (Dec 23): no.** The learned calendar saved 0.0% over a steady rate (shuffles as good 9.1% of the time), better in 4 of 7 years, and didn't carry to FantasyCalc.
 
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
@@ -342,6 +343,8 @@ those looks are counted there.
   - **KTC_PLAN.md revision 2 (filed Dec 23, before its run): 1 look.** H4: at a price the page's KTC grade calls even, which side is ahead 1 and 2 years on, the one with
     the best player or the one with more pieces?
     - **Result (Dec 23): no lean** (the best-player side ahead 48% after 1 year, 48-50% after 2; 45-55% in every start year). The KTC grade's price for a star holds up over time.
+  - **KTC_PLAN.md revision 3 (filed Dec 23, before its run): 1 look.** H5: do rookies gain on players of the same price from Sept 1 on? Noticed in the value calendar's
+    table on the same years, so not new seasons.
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 
