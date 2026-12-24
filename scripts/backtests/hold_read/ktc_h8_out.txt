@@ -1,0 +1,7 @@
+LOOK H8 (KTC_PLAN.md, revision 6). H6's ranges, learned on the September starts already over, on KTC's own prices from one December to the next
+  2024-12-19 to 2025-12-16: 200 of the top 200 with a birth date; ranges from 2020-2023
+  2025-12-23 to 2026-12-22: 200 of the top 200 with a birth date; ranges from 2020-2024
+  both winters, 400 players: the likely range held 56% and the wide one 86%; 18% ended under the likely range, 27% over it; by winter 2024 57 / 88, 2025 54 / 85
+  RULE: both winters together ok; each by itself ok -> PASS
+  reported, likely / wide: QB 62 / 86 (66), RB 61 / 83 (114), WR 53 / 91 (163), TE 44 / 81 (57), top 50 55 / 85 (100), 51-100 47 / 88 (100), 101-200 60 / 86 (200), 24 and under 57 / 88 (188), 25-27 52 / 86 (126), 28 and over 56 / 85 (86)
+  off KTC's list a year later: 2% at the floor value

@@ -71,6 +71,8 @@ top 200 at the start. Plan and code were committed before the one run (af8b59c).
 - **H7, a diagnostic (revision 5, ktc_h7_out.txt): the source was the problem, not the date.** The same ranges on FantasyCalc's own prices, Jan 1 to
   Dec 23 2026, held 53% and 86%, inside H6's limits. The experts' ranks move less than a market does. Read the low end with care: 12% ended
   under the likely range and 35% over it, because players who fell off FantasyCalc's list during 2026 can't be asked for.
-  - H6 stays a no. **January re-files it** with a moving market as the out-of-season check (NOTES J47), and if it passes, the owner sees a
-    "half of players like him are worth X to Y in a year" line for the player card. What it would say today, 12 months out: a 23-year-old
-    receiver priced at 6,000, 4,580 to 6,083; a 27-year-old back, 3,806 to 5,961; a 32-year-old quarterback, 3,809 to 6,217.
+- **H8, the same ranges on KTC's own winters (revision 6, ktc_h8_out.txt): pass.** A weekly archive of KTC's list turned up the same night, so January's re-run could be done on the source the ranges were learned from. From December to December, with
+  ranges learned only on what was over by then, the likely range held **56%** and the wide one **86%** of 400 players (57 / 88 in 2024–25, 54 / 85 in 2025–26; 40–60 and 70–90 allowed). By position 44–62%. A little wide, if anything: 18% ended
+  under the likely range and 27% over it. With H6's other three checks, all four have now been met, the fourth on KTC itself.
+  - **For the owner, after Week 18:** a line on the player card, "in a year, half of players like him are worth X to Y". What it would say today, 12 months out: a 23-year-old receiver priced at 6,000, 4,580 to 6,083; a 27-year-old back,
+    3,806 to 5,961; a 32-year-old quarterback, 3,809 to 6,217. KTC's eight looks for 2026 are used up: the next clean reading is December 2027.
