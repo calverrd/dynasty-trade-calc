@@ -9,7 +9,7 @@ const listAt = (L, t) => { let k = null; for (const l of L) if (l.t <= t) k = l;
 export function rowsOf(rows, L, ages = {}) {
   const out = []; for (const x of rows) { if (x.sides.length !== 2 || x.n !== 12 || fmtOf(x) !== 'sf' || x.sides.some(s => s[2] > 0)) continue; const l = listAt(L, x.t); if (!l) continue; const pl = p => { const z = l.v.get(String(p)); return z && !(x.tep >= .5 && z[1] === 'TE') ? z[0] : 0; };
     for (const [a, b] of [[x.sides[0], x.sides[1]], [x.sides[1], x.sides[0]]]) { if (a[0].length + a[1].length !== 1 || b[1].length || b[0].length < 1 || b[0].length > 4) continue; const g = b[0].map(pl); if (g.some(v => !v)) continue; const S = g.reduce((s, v) => s + v, 0), A = b[0].map((p, i) => [ages[p], g[i]]).filter(z => z[0] > 0), age = A.length ? A.reduce((s, z) => s + z[0] * z[1], 0) / A.reduce((s, z) => s + z[1], 0) : null;
-      if (a[0].length) { const v = pl(a[0][0]); if (v) out.push({ t: x.t, k: g.length, v, S, yr: null, rd: null, age }); } else { const [y, r] = String(a[1][0]).split('.').map(Number), v = r <= 3 ? mid(l, y, r) : 0; if (v) out.push({ t: x.t, k: g.length, v, S, yr: y, rd: r, age }); } } }
+      if (a[0].length) { const v = pl(a[0][0]); if (v) out.push({ t: x.t, k: g.length, v, S, yr: null, rd: null, age, who: String(a[0][0]), pos: l.v.get(String(a[0][0]))[1], id: x }); } else { const [y, r] = String(a[1][0]).split('.').map(Number), v = r <= 3 ? mid(l, y, r) : 0; if (v) out.push({ t: x.t, k: g.length, v, S, yr: y, rd: r, age }); } } }
   return out;
 }
 const z1 = (r, W) => W[r.k] ? (Math.log(r.S) - W[r.k].a) / W[r.k].b - Math.log(r.v) : null;
