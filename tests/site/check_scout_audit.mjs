@@ -7,6 +7,7 @@
 //   SC-A5 (page source) one inactive chip on a waiver row, not two
 //   SC-B1 to SC-B6 (Dec 21) injuries at every position in "Starts for you", the injured-starters strip, waiver rows and riser cards
 //   SC-C1 to SC-C7 (Dec 23) "Starts for you" needs this week's projections to agree (it went by redraft value alone); C1, C2, C4, C5 and C7 fail before the fix
+//   SC-D1 to SC-D4 (Dec 23) a riser the Weekly Report wrote no note for: WATCH when he's expected under 8 points, on Scout and on the player card; D1 and D4 fail before the fix
 // The server / league harness is check_se_roster.mjs's. Tailwind: live from the CDN in Actions; offline, OFFLINE=1 (and
 // optionally TW_JS=<a Tailwind browser build>).
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] [OFFLINE=1 TW_JS=<file>] node tests/site/check_scout_audit.mjs [repo root] [--index <page>]
@@ -168,6 +169,18 @@ for (const width of [1280, 390]) {
   ok(`${width}: SC-C5 projections still loading: no tag yet, one redraw when they're in, then the tag`, c.skip || (c.c5 === '' && c.c5n === 1 && starts(c.c5b)), cs);
   ok(`${width}: SC-C6 projections that didn't load: by value, as before`, c.skip || starts(c.c6), cs);
   ok(`${width}: SC-C7 the projections are a week behind the pickup: the Cheat Sheet's number for the coming week decides`, c.skip || (starts(c.c7a) && c.c7b === ''), cs);
+  // SC-D: one riser on another roster; expect next, the late check and the note made up here
+  const d = await ev(page, `(() => { const D0 = DEPTH, R0 = SCOUT_RPT, T0 = SCOUT_RPT_TRIED, p = P.find(q => q && !q.pick && !q.alt && q.pos === 'WR' && OWN[q.id] && OWN[q.id] !== ME && V[q.id] > 0 && sidOf(q));
+    DEPTH = { updatedAt: '', teams: {}, out: {}, inj: {} }; SCOUT_RPT_TRIED = true;
+    const at = (exp, late, note) => { const m = { n: p.name, pos: 'WR', tm: p.team, now: 44, was: 20, exp, why: [], log: [], late }; SCOUT_RPT = { ed: { recap: 14, up: [m], hot: [], cold: [], graded: { late: { off_beat: 40, clean_beat: 70 } } }, art: { notes: note ? { [p.name]: note } : {} } };
+      renderBuySell(); const c = document.querySelector('[data-bscard="buy"]'), b = c.querySelector('[data-player="' + p.id + '"]'); let r = b; while (r && !/items-start justify-between|items-center justify-between gap-2 min-h/.test(r.className)) r = r.parentElement;
+      const t = r ? r.textContent.replace(/\\s+/g, ' ') : ''; return { tag: (t.match(/WAIT A GAME|WATCH|HOLD|BUY/) || ['BUY'])[0], offer: /Offer →/.test(t), call: riserCall(m, p), n: SC_NL.buy, badge: (pmnSignalList(p) || []).map(x => String(x[0])).filter(x => /^ROLE RISER/.test(x)) }; };
+    const o = { small: at(5.1), none: at(null), at8: at(8), just: at(7.9), off: at(5.1, { off: true, w: 14, snap: 20, snap_was: 60, role: 10, role_was: 40 }), hold: at(5.1, null, { tag: 'HOLD', t: 'Borrowed.' }), buy: at(13.5, null, { tag: 'BUY', t: 'Role score 20 to 44.' }) };
+    DEPTH = D0; SCOUT_RPT = R0; SCOUT_RPT_TRIED = T0; try { renderBuySell(); } catch (e) { /* */ } return o; })()`), ds = JSON.stringify(d);
+  ok(`${width}: SC-D1 a riser with no note, expected under 8: WATCH, no Offer, not counted as a target`, ['small', 'none', 'just'].every(k => d[k].call === 'WATCH' && d[k].tag === 'WATCH' && !d[k].offer && !d[k].n), ds);
+  ok(`${width}: SC-D2 expected 8 or more: still BUY, with Offer`, ['at8', 'buy'].every(k => d[k].call === 'BUY' && d[k].tag === 'BUY' && d[k].offer && d[k].n === 1), ds);
+  ok(`${width}: SC-D3 a newest game that fell off is WAIT A GAME, and the report's own HOLD wins`, d.off.call === 'WAIT A GAME' && d.hold.call === 'HOLD', ds);
+  ok(`${width}: SC-D4 the player card says the same`, d.small.badge[0] === 'ROLE RISER · WATCH' && d.at8.badge[0] === 'ROLE RISER · BUY', ds);
   ok(`${width}: no page errors`, !errs.filter(e => !/tailwind is not defined/.test(e)).length, errs.join(' | '));
   await page.close();
 }

@@ -1036,6 +1036,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   owner's name list.
 - Gemini, Dec 23, on eb1289d: all three confirmed, no blockers. Main merged in after its pass changed no file a page reads (January plans only). Pushed Dec 23 (the owner typed it).
 
+### Log — Small risers read WATCH everywhere (Dec 23, branch `fix/small-risers` off main 98cad5e)
+- Owner, asked whether small risers should read WATCH or BUY in both places (WATCH recommended): "go with that".
+- index.html: `RISER_BUY` (new), `riserCall`, the Buy card's line, the card's WATCH sentence, two How it works badges, one What changed line. report.html: `upTag` (new), both mover cards. NOTES, NUMBERS (N44: no new number, its 8 is read in two more places).
+- No model, projection, odds or ranking changed. The last four editions: 15 of 29 BUY tags on Scout become WATCH; no other tag on Scout moves.
+- NOTES also files J44 (the audits' model ideas) and the small things they left.
+- Tests: check_scout_audit 58 (was 50), check_report (one new check). Gemini, Dec 23, on 5cae7bd: confirmed, no blockers. All 41 site checks pass. Pushed Dec 23 (the owner typed it).
+
 ### Log — Scoring code for J33, J34 part A and J39 with J30 (Dec 23, branch `jan-code-dec23` off main 98cad5e)
 - Owner, on starting the code now and running nothing until Week 18 is over: "yes".
 - New: scripts/backtests/season_final.py (the guard), j33_rookie_order, j34_line_days, j39_neutral (PLAN.md and code in each), tests/proj/test_jan_labs.py. The plans' text moved out of jan_more/PLANS.md. JANUARY_RUNBOOK.md steps 17 to 19; NOTES J33 to J39.

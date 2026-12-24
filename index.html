@@ -4490,7 +4490,7 @@
         const wkT = `Weekly Report Week ${R.recap}: `, role = u ? `${wkT}role ${Math.round(u.was)} → ${Math.round(u.now)}, ${INJ_OUT_WK.test(sit) ? `${sit.split(' ')[0]} now` : `expect ${u.exp != null ? u.exp.toFixed(1) : '—'} PPG next`}` : '';
         if (call === 'WAIT A GAME' && LG) out.push(['ROLE RISER · WAIT A GAME', `${role}. ${ul}. Only ${LG.off_beat}% of risers whose newest game fell off like that gained on similar players' trade values over six weeks, against ${LG.clean_beat}%${VG ? ` (${VG.seasons})` : ''}`, 'amber']);
         else if (call === 'INJURY') out.push(['ROLE RISER · INJURY', `${role}, so he isn't a buy while he's out`, 'down']);
-        else if (call && call !== 'BUY') out.push([`ROLE RISER · ${call}`, `${wkT}${rptNoteTxt(u) || role.slice(wkT.length) + '.'}${call === 'WATCH' ? ' Still a small number, so the report says watch, not buy.' : ''}`, 'amber']);
+        else if (call && call !== 'BUY') out.push([`ROLE RISER · ${call}`, `${wkT}${rptNoteTxt(u) || role.slice(wkT.length) + '.'}${call === 'WATCH' ? ' Still a small role, so the report says watch, not buy.' : ''}`, 'amber']);
         else if (u) out.push(['ROLE RISER · BUY', `${role}${VG ? `; ${VG.up_beat}% of risers gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of those valued under ${VG.cheap.toLocaleString()}, ${VG.up_priced_beat}% of pricier ones; ${VG.seasons})` : ''}${ul ? `. ${ul}` : ''}`, 'up']);
         if (h) out.push(['RUNNING HOT · HOLD', `${wkT}${h[4].toFixed(1)} PPR PPG on ${aNum(h[5].toFixed(1))}-point PPR workload: plan on fewer points${VG ? `, but don't sell on it (${VG.hot_beat}% gained on similar players' trade values over six weeks)` : ''}`, 'amber', VG ? VG.hot_beat : null]);   // its record goes along: pmnWhyBoth quotes it
         if (c) out.push(['RUNNING COLD · SELL-LEAN', `${wkT}${c[4].toFixed(1)} PPR PPG on ${aNum(c[5].toFixed(1))}-point PPR workload${VG ? `; only ${VG.cold_beat}% kept up with similar players' trade values over six weeks` : ''}`, 'down']);
@@ -9431,11 +9431,14 @@
     // (Dec 22, card audit) shared with the player card, which had a rule of its own. A riser's tag: the Weekly Report column's own call when
     // it makes one (HOLD = a borrowed role, WATCH = a small role or, when his newest game fell off, WAIT A GAME), else BUY / WAIT A GAME
     // (Dec 9 Scout audit S-02). (Dec 21) Today's status, not Tuesday's: a riser now on IR (or PUP / NFI / suspended) isn't a buy, as in the report itself.
+    // (Dec 23) No note: the column's own line for a small role (write_column.py: expect next under 8 is WATCH, not BUY; NUMBERS.md N44). It writes
+    // nothing about the smallest risers, and those read BUY here. report.html's upTag is the same rule.
+    const RISER_BUY = 8;
     const rptNote = m => (SCOUT_RPT && SCOUT_RPT.art && SCOUT_RPT.art.notes && SCOUT_RPT.art.notes[m.n]) || null;
     function riserCall(m, q) {
       if (/^(IR|PUP|NFI|Sus)/i.test(q ? String(injNow(q) || '') : '')) return 'INJURY';
       const ed = SCOUT_RPT && SCOUT_RPT.ed, nt = rptNote(m), t = nt && nt.tag, off = !!(ed && ed.graded && ed.graded.late && m.late && m.late.off);
-      return t ? (t === 'WATCH' && off ? 'WAIT A GAME' : t) : off ? 'WAIT A GAME' : 'BUY';
+      return t ? (t === 'WATCH' && off ? 'WAIT A GAME' : t) : off ? 'WAIT A GAME' : (Number(m.exp) || 0) < RISER_BUY ? 'WATCH' : 'BUY';
     }
     const rptNoteTxt = m => { const nt = rptNote(m); return nt && nt.t ? nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '') : ''; };
     // an edition's calls are graded over the next six weeks (graded.value: up_beat, hot_beat, cold_beat); past that they are over. NUMBERS.md N193
@@ -9548,7 +9551,7 @@
           return rowHtml(x.p, x.o, `${tg !== 'BUY' && !NL ? scTag(tg) + ' ' : ''}Role ${Math.round(m.was)} → ${Math.round(m.now)} · ${out ? `${esc(sit.split(' ')[0])} now` : `expect ${m.exp != null ? m.exp.toFixed(1) : '—'} PPG next`}`,
             (nt ? esc(nt.t.replace(/^Takeaway \d+\.\s*/, '').replace(/\s*His newest game fell off: wait a game\./, '').replace(out ? /[.;]?\s*(?:Plan on|expect) about [\d.]+ a game\./ : /$^/, '.')) : esc((m.why || []).join('; '))) + (lt ? `<div class="font-semibold text-violet-700 dark:text-violet-300">${esc(lt)}</div>` : '') + (rg ? `<div>${rg}</div>` : ''), x.o && x.o !== ME && tg === 'BUY' ? offerBtn(x.p) : '', tg, 'buy'); }),
         notYet || (view === 'mine' ? 'No role risers on your roster this week.' : 'No role risers on other rosters this week.'), rptWk,
-        (VG ? `${VG.up_beat}% gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of cheaper risers, ${VG.up_priced_beat}% of those valued ${VG.cheap.toLocaleString()}+, marked mostly priced).` : 'Role score up 8+ over his last 3 games.') + ' Tags follow the Weekly Report column when it makes a call (HOLD: borrowed role; WATCH: small role); otherwise BUY, or WAIT A GAME when his newest game fell off (listed last).');
+        (VG ? `${VG.up_beat}% gained on similar players' trade values over six weeks (${VG.up_cheap_beat}% of cheaper risers, ${VG.up_priced_beat}% of those valued ${VG.cheap.toLocaleString()}+, marked mostly priced).` : 'Role score up 8+ over his last 3 games.') + ` Tags are the Weekly Report\'s: HOLD for a borrowed role, WATCH for one that is still small (expect next under ${RISER_BUY}), WAIT A GAME when his newest game fell off (listed last), otherwise BUY.`);
       // 2. Age sells
       const sells = [];
       P.forEach(p => { if (!p || p.pick) return; const si = sellInfo(p); if (!si || !si.flag) return; const o = OWN[p.id]; if (!keep(o, 'sell')) return;
@@ -11537,6 +11540,7 @@
     // ---- How it works: live status row + rules table (read only from state already loaded; no fetches) ----
     // "What changed recently" on How it works: hand-kept (the commit log is mostly data refreshes). Add one line per ship.
     const ABOUT_CHANGES = [
+      ['Dec 23', 'Scout and the player card: a role riser expected under 8 points a game reads WATCH, as the Weekly Report already tagged small roles. The smallest ones had no note there, so Scout called them BUY; they now read WATCH in the report too.'],
       ['Dec 23', 'Scout & Waivers: "Starts for you" now needs this week\'s projections to agree. It went by season value alone, and about 4 in 10 tags named a player projected below the one he\'d replace. One who only makes your lineup this week reads "Wk N fill-in".'],
       ['Dec 23', 'Stats: Travis Hunter\'s catches and carries count. The stats source lists him as a cornerback, so this season showed 13 games of zeros.'],
       ['Dec 23', 'Calculator: the "Likely rejected" note now reads "Lopsided your way". It shows when KTC and FantasyCalc both have you winning by more than 12%, and more than half of the accepted trades we checked were past that.'],
@@ -11984,12 +11988,12 @@
     // Badges & tags, one glossary (colors as on the pages that show them)
     const AB_BADGES = [
       ['Scout and Weekly Report', [
-        ['BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', 'Role riser: his role score jumped over his last 3 games. 69% gained on similar players\' trade values over six weeks (75% of those valued under 4,100; pricier ones are marked mostly priced). Scout shows the Weekly Report column\'s own tag for a riser when it gives one (HOLD, WATCH), so both pages make the same call.'],
+        ['BUY', 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', 'Role riser: his role score jumped over his last 3 games. 69% gained on similar players\' trade values over six weeks (75% of those valued under 4,100; pricier ones are marked mostly priced). A riser expected under 8 points a game reads WATCH, and a borrowed role HOLD, on Scout and in the Weekly Report.'],
         ['WAIT A GAME', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'A riser whose newest game fell off (snap share or role score 15+ under his other recent games). Wait one game.'],
         ['HOLD', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'Running hot (points over his workload: they usually dip, but values kept rising), or a role borrowed while a teammate is out.'],
         ['SELL-LEAN', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Running cold on a big workload: only 39% kept up with similar players\' trade values over six weeks (about −2% on KTC\'s scale) and points barely bounce. The same word on Scout and the Weekly Report since Dec 9 (the report said SELL).'],
         ['SELL NOW · SELL WINDOW', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'At the age where players like him usually decline, with his odds to post 12+ PPG again next season.'],
-        ['WATCH', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'Weekly Report: a small rising role, or newest game under half his usual snaps.'],
+        ['WATCH', 'bg-amber-400/20 text-amber-800 dark:text-amber-300', 'Scout and Weekly Report: a rising role that is still small (expect next under 8 points a game). Weekly Report: a faller whose newest game was under half his usual snaps.'],
         ['DOWNGRADE', 'bg-rose-500/15 text-rose-700 dark:text-rose-300', 'Weekly Report: one of the biggest role drops (drops stick more than jumps).'],
         ['INJURY', 'bg-violet-500/15 text-violet-700 dark:text-violet-300', 'Weekly Report: a drop with a Sleeper injury status behind it.'],
         ['INFO', 'bg-blue-600/15 text-blue-700 dark:text-blue-300', 'Young players\' live Year 2–3 odds: information only (the market already prices them about right).']
