@@ -1080,4 +1080,13 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Found, not changed: a week's file also takes the next week's early games (the 7-day window, N121) and, after Week 18, playoff games; `load_week` in props_implied.py reads them all. Filter by kickoff before the January props lab.
 - Gemini, Dec 24, on 90d99bc: no blockers; the wrong-week filter waits for January. Its one edge case, a 1pm Eastern Saturday game in January, would have no run in its last 48 hours: none since 2020, and the manual button covers it.
 - One correction to its reply: the five Wednesday games since 2020 are 2020 (1), Christmas 2024 (2) and 2026 (2: the opener and Thanksgiving Eve). None is left this season; look again when the 2027 schedule is out.
-- Needs: the owner's `push`.
+- Pushed Dec 24 (the owner typed it).
+
+### Log — J64: when our number and Sleeper's are far apart (Dec 24, branch `jan-gap-dec24` off main 9fd76d6, not pushed)
+- Owner, on writing it up for the January list: "Yes." Plan and code in one commit, before any run on 2022–2025 (rule 10). For Gemini to check first; nothing goes up until he types `push`.
+- New: scripts/backtests/j64_gap (PLAN.md, check.py, peek.py, out/peek.txt), tests/proj/test_j64_gap.py. NOTES J64, JANUARY_RUNBOOK step 21, and the line above that the prop runs were pushed.
+- No page, builder, model, number or data file changed; no NUMBERS rows (the lab's own cuts are in its plan).
+- Run: peek.py only, on 2026 Weeks 13–15, which had been seen. check.py hasn't touched real data: its input is rebuilt in January, and the guard stops it until the season is final.
+- Tests: 12, all passing; 18 deliberate breaks of the check, all caught.
+- Claude's mistake: the first quick look, given to the owner in chat, said Sleeper was closer 32 of 41 times and read it as a warning. On averages the number on the page was about right for those players. The plan reads averages and squared error for that reason.
+- Needs: Gemini's check, then the owner's `push`.

@@ -27,7 +27,7 @@ RAW = a folder with nflverse `stats_<year>.csv` (weekly player stats, 1999-2026)
 | 15 | J10 Strong role split, fresh check | `python3 -I scripts/backtests/j10_strong_role/j10.py . OUT --season 2026` | j10_strong_role/PLAN.md: the split holds if 2026's halves keep their order; then set `JAN.j10` true (staged) |
 | 16 | B2S migration (WR / RB / TE) | `python3 -I scripts/backtests/b2s_migration/b2s_dataset.py . RAW --picks RAW/draft_picks.csv --out OUT.csv --lcs 2026`, then the per-mark run (script written from PLAN_permark.md before the run) | b2s_migration/PLAN_permark.md (the single-curve forms in PLAN.md failed the Dec 18 preview); TE's tier rung: 12+ if 2011-2024 hold 15+ TEs there, else today's TE tiers (owner, Dec 18) |
 
-Added Dec 23 (J33, J34 part A, J39 with J30; each folder's PLAN.md is the rule). RAW here is build_proj.py's folder; every path but the script's is outside the repo:
+Added Dec 23 (J33, J34 part A, J39 with J30; each folder's PLAN.md is the rule) and Dec 24 (J64). RAW here is build_proj.py's folder; every path but the script's is outside the repo:
 
 | Order | Item | Command | Rule / decision |
 |---|---|---|---|
@@ -35,6 +35,7 @@ Added Dec 23 (J33, J34 part A, J39 with J30; each folder's PLAN.md is the rule).
 | 18 | J34 A lines by build day | `python3 -I scripts/backtests/j34_line_days/lines_asof.py NFLDATA RAW/games.csv LINES.csv`, then `lab.py --step0 FRAME`, `lab.py --score FRAME LINES.csv RAW/games.csv` | an audit; before J7 (step 5) is read. NFLDATA = a full clone of nflverse/nfldata; FRAME = stack_lab/dump_frame.py's pickle |
 | 19 | J33 real rookie order | `python3 -I scripts/backtests/j33_rookie_order/fetch_drafts.py index.html DRAFTS.json`, `lab.py --step0 RAW`, `--counts DRAFTS.json RAW/db_playerids.csv`, `--build RAW DRAFTS.json RAW/db_playerids.csv OUT` | a correction: the owner reads the changes and decides. RAW = build_pick_odds.py's folder, games.csv in it; run the pick-odds workflow first, so step 0 compares the same seasons |
 | 20 | J7 betting-line step | the stack_lab files first (its README, from `fetch.py` through `ecr.py`, then `dev2.py` and `nocons.py`), then `python3 -I scripts/backtests/j7_lines_step/lab.py --step0 LAB RAW .` and `--score LAB RAW . LINES.csv` | must pass on closing **and** Tuesday's lines, against the learned mix; 2026 and the live record can veto. After 17 and 18. LAB and RAW are stack_lab's two folders, LINES.csv is step 18's |
+| 21 | J64 far from Sleeper's number | dec24_day's files first (its README on `swarm/dec-updates`, through `wk_page.py`), then `python3 -I scripts/backtests/j64_gap/check.py --step0 LAB` and `--run LAB RAW` | j64_gap/PLAN.md: a check, not a look. "NOTHING LEFT" closes it; "FIRES" goes to the owner before anything is built. After 20, on the number the page shows by then |
 
 With step 16 (B2S migration, January; owner / Gemini Dec 18: not during the freeze): rebuild
 data/predraft_dataset.csv with build.py. It picks up the Dec 11 college-name fix (college_seasons for 5 drafted WRs:
