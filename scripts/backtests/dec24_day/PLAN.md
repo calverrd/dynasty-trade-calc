@@ -189,3 +189,7 @@ against before is printed with it; it isn't part of the rule. 2026 Weeks 1-15 an
 **My odds:** still inside at all four 75%; WR or TE high end the likeliest to slip.
 **Where I'd look hardest for my own error:** `td_dep` comes from another copy of the builder's frame; the weather percent isn't in either centre; 2022-2025 rows are the ones part W was scored on.
 
+**Amendment 1 (after a first run that was wrong; out/range_check_run1.txt).** The first run taught the range models on every player who was on the field, 0-point games without a touch included. The live builder learns only from games with a target, a carry or a pass
+(`train` in build_proj.py). With a fifth of the rows at exactly 0 the low-end model never moves off 0 (every game is at or above it, so no split helps), and its low ends came out at 0 for WR and TE. That is my rows, not the page's. Seen in that run: the high ends, 22.7-23.4%, about
+the same before and after. Now the models learn from the builder's own rows and the rule is read on those, as on Dec 18. The games without a touch are printed beside it, for a question the first run raised: the page's low end leaves them out. The bar doesn't change.
+
