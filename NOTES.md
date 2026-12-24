@@ -928,6 +928,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
   - J48. Free agents between the NFL draft and a league's own rookie draft (filed Dec 24, with the new-year fix). **Before Apr 20 2027.** From late April KTC and FantasyCalc price the 2027 rookies, and until a league drafts nobody has
     them, so they'd read as its best free agents: Scout's adds, the trade card's "opens a roster spot" points, My Players' "free in another". While `DRAFT_DUE` is set, leave that class out of every free-agent list (their draft year is in the model
     files after the NFL draft; Sleeper's years of experience alone can't tell two classes apart in spring). Test it with tests/site/fixtures/postdraft.
+  - J49. The trade card's roster points between January and a league's rookie draft (filed Dec 24, from Roster room). The card counts today's open spots, so two players for one can read as free when the rookies will need the spot. Candidate: while the
+    draft is ahead, the cut goes by Roster room's count and is worth what he has above the league's last spot (`rosterRoom`), for both teams. It changes the card's score, so it goes through the card replay (scripts/log/card_replay.mjs) and Lab 61's check first.
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).
@@ -1344,7 +1346,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     players where its `reserve_allow_` settings say so. On 157 public leagues with IR slots, all 124 Out players in one were in the 104 leagues that allow it. Scout's line and tags and My Players use it.
   - **No number moves for a league that hasn't renewed.** Team values, slots and picks in the made-up league are the same to the digit before and after the change, and the same in the old league and its renewal before the draft.
   - **Checks:** tests/site/check_new_year.mjs, 70; 46 planted bugs, all caught. Tried privately on real Sleeper answers: two public leagues that renewed last winter and never drafted (every pick with the team Sleeper has it with, last season's order), and the
-    owner's four leagues of last season, each found and switched to this season's.
+    owner's four leagues of last season, each found and switched to this season's. And a rehearsal on the owner's four leagues as they'll be the day after they renew (real players, picks, owners and house rules; 0-0, before the draft): offered, switched,
+    and every one of the 60 teams with the same value, slots and picks, all 240 picks of the 2027 drafts among them. On the live page those 240 were gone and the owner's team read 11 to 15% lower in three of the four.
   - **Where I'd look hardest for my own error:** (1) No league here has renewed yet this winter. The shape is from last winter's: two renewed leagues that never drafted and 140 old and new pairs. When the first of the owner's renews, look
     at it on the page the same day. (2) A league that drafts away from Sleeper keeps its picks on the page until Sept 1 (its rookies would be on rosters and its picks too). (3) A snake rookie draft (3 of 92 rookies-only drafts) is still
     priced as linear, as before. (4) `drafting`: whether Sleeper puts a drafted player on the roster at once or at the end isn't known, so a team can be short a player for the days a slow draft takes.
