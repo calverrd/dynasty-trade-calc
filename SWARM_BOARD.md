@@ -1070,3 +1070,12 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Gemini, Dec 24, on f8c046d: no blockers, keep all 13 rows. Its optional guard isn't needed (NOTES).
 - Owner, Dec 24: yes to spare defenses as the first cut; the draft order as built, D's from its three drafts. "Push when ready". Pushed Dec 24.
 - Still to come: Fable's pass.
+
+### Log — Prop logger on Thursdays and Fridays (Dec 24, branch `props-thu-fri-dec24` off main 0828f8f, not pushed)
+- Owner, on adding Thursday and Friday runs so those games' prop lines are saved too: "Yes". For Gemini to check first; nothing goes live until he types `push`.
+- propslog.yml: three cron lines (Thu 22:07 UTC September to December, Thu 15:37 November and December, Fri 15:37 September, November and December) and the comments above them. NUMBERS: N228 (new, run times), N126 (runs a week), the section's branch name.
+- New: tests/proj/test_props_schedule.py (6 tests, by hand, no network). The logger, its other three lines, every page, model and data file are unchanged.
+- Kickoffs since 2020 (2026 as scheduled) with a run in the 48 hours before, old lines then new: Thursday 0 to 129 of 129, Friday 0 to 10 of 10, Saturday 39 to 51 of 51 (the 1pm games). Wednesday (5) and Tuesday (4) games still have none: the manual button.
+- Tests: 6 and the logger's own 22, all passing; 12 deliberate breaks of the schedule, all caught.
+- Found, not changed: a week's file also takes the next week's early games (the 7-day window, N121) and, after Week 18, playoff games; `load_week` in props_implied.py reads them all. Filter by kickoff before the January props lab.
+- Needs: Gemini's check, then the owner's `push`.

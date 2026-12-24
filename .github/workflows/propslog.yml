@@ -4,11 +4,20 @@ name: Prop logger (shadow)
 # Nothing reads that folder yet, and nothing here touches data/proj.json or any live page.
 # Scheduled runs (cron is UTC, no daylight-time switch; the windows are wide): Sat 1pm / 2pm Eastern,
 # Sun 10am-11am Eastern and Sun 11:30am-12:30pm Eastern, before the 1pm and 4pm kickoffs. Plus the manual button.
+# (Dec 24 2026, owner) Thursday and Friday games too; before, no run came between the Sunday before and their kickoff (N228):
+#   Thu 5:07pm / 6:07pm Eastern, September to December, before Thursday night. No Thursday games in January.
+#   Thu 10:37am Eastern, November and December, before Thanksgiving's 12:30pm and 4:30pm games (and a Thursday Christmas).
+#   Fri 10:37am / 11:37am Eastern, before the Week 1 Friday game, Black Friday and a Friday Christmas. No Friday games in October or January.
+# GitHub starts these jobs 26 to 75 minutes late here (Dec 13-24); the tightest line is set 1 hour 53 minutes before its kickoff.
+# tests/proj/test_props_schedule.py checks the lines below against real kickoffs. Not covered: Wednesday games (use the button).
 # GitHub only fires schedule triggers from the DEFAULT branch, so the cron runs start once this file is on main.
 # Until then use "Run workflow" on main.
-# Runtime check (CLAUDE.md rule 4): at most 1 + 1 + 1 + 16 = 19 calls per run, 3 runs a week, against a 1,000/day quota.
+# Runtime check (CLAUDE.md rule 4): at most 1 + 1 + 1 + 16 = 19 calls per run, 6 runs a week and 2 a day, against a 1,000/day quota.
 on:
   schedule:
+    - cron: "7 22 * 9-12 4"
+    - cron: "37 15 * 11,12 4"
+    - cron: "37 15 * 9,11,12 5"
     - cron: "0 18 * * 6"
     - cron: "0 15 * * 0"
     - cron: "30 16 * * 0"

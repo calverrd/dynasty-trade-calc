@@ -417,7 +417,7 @@ build_matrix.py and export_bucket_stats.py, which read the owner's Hit Rates she
 
 ## Prop logger, shadow only (`scripts/proj/fetch_props.py`, `.github/workflows/propslog.yml`)
 
-Logs PropLine NFL player props to `data/propslog/` on `swarm/dec-updates`. Nothing reads that folder yet. These numbers
+Logs PropLine NFL player props to `data/propslog/` on `main`. Nothing reads that folder yet. These numbers
 only decide what gets logged and when the logger stops, so they don't change any projection, odds or grade.
 
 | # | Number | Value | What it does | Source | Status |
@@ -427,8 +427,9 @@ only decide what gets logged and when the logger stops, so they don't change any
 | N123 | Retries (`MAX_RETRIES`, `RETRY_CAP_S`) | 1 retry; wait at most 60 s | One retry on 429 (honouring `Retry-After`) or a network error; a second 429 ends the run as `rate_limited` | Standard retry practice; no test on record | Reason on record: keeps a run inside the 10-minute job timeout |
 | N124 | Request timeout (`TIMEOUT_S`) | 20 s | Per-request timeout | Set by hand; no test on record | No source → rework list |
 | N125 | Per-event fallback cap (`MAX_EVENTS`) | 16 games | Most per-event odds calls in one run, used only when the bulk call returns no props for a game | About one slate of games (at most 16 in a week). Runtime check: at most 19 calls per run. | Reason on record: a week's slate fits the daily quota |
-| N126 | Runs kept per week file (`MAX_RUNS`) | 8 | Older runs are dropped from `data/propslog/<season>-w<week>.json` | Three scheduled runs a week plus manual runs; no test on record | No source → rework list |
+| N126 | Runs kept per week file (`MAX_RUNS`) | 8 | Older runs are dropped from `data/propslog/<season>-w<week>.json` | Up to six scheduled runs a week (three until Dec 24 2026) plus manual runs. Only the run summaries are cut; every game keeps its last prices | No source → rework list |
 | N127 | Core markets (`CORE_MARKETS`) | 9 keys: `player_pass_yds`, `player_pass_tds`, `player_pass_interceptions`, `player_rush_yds`, `player_reception_yds`, `player_receptions`, `player_anytime_td`, `player_field_goals_made`, `player_kicking_points` | The only markets logged and requested (filter and fallback). The other 27 confirmed keys (IDP, 1st / 2+ / 3+ TD, quarter / half, alt ladders, etc.) are dropped. | Chosen for fantasy scoring and kicking. The 9 keys are all in PropLine's confirmed list (run 50289563401, 36 keys listed). | Reason on record (fantasy scoring); no test on record |
+| N228 | Run times (the `cron` lines in propslog.yml) | Thu 22:07 UTC (Sep–Dec), Thu 15:37 (Nov, Dec), Fri 15:37 (Sep, Nov, Dec), Sat 18:00, Sun 15:00 and 16:30 | When the week's prices are saved. A game keeps the last ones saved before its kickoff | Thu and Fri added Dec 24 2026 (owner), set about 2 hours before the earliest kickoff each has to beat, since GitHub starts jobs late here (26 to 75 minutes, Dec 13–24). Sat and Sun: set by hand Dec 18, no source on record | Thu / Fri: reason on record, checked on every Friday and Thursday-afternoon kickoff since 2020 and 2026's Thursday nights (tests/proj/test_props_schedule.py). Sat / Sun → rework list |
 
 
 ## Post-Week 18 projections bundle, staged (`scripts/proj/build_proj.py`, `scripts/proj/weather.py`; `swarm/dec-updates`)
