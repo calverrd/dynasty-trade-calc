@@ -152,3 +152,8 @@ when averaged; that is M's idea on the old target. RB's own form lost on two bac
 **Gate:** 1999-2010, each class held out, draft slot for draft-day odds. If the average isn't below the live one there at season end, it stops.
 **Score (1 look):** 2011-2023, the same six conditions as part T, on RB and QB together, against the live one converted. The shuffles are 10 again.
 **Seen already:** both models' own scores on 2011-2023 (rookies_v2/scorecard.txt), so an average doing well there is no surprise. **My odds:** 45%.
+
+### Result of part T2
+- **Gate passed:** on 1999-2010 the average beat the live one converted by -0.0087 [95% -0.0181, -0.0014], 9 of 12 classes (out/rookies2_avg_old.txt).
+- **Score: no.** 2011-2023, 312 rookies, 64 hits: 0.3100 -> 0.3093, -0.0008 [95% -0.0183, +0.0204], better in 9 of 13; RB -0.0009, QB -0.0003. Games 4-15 -0.0031, through 0; the ladder of marks -0.0185. The first condition fails, so the shuffles weren't run.
+- **Why it's closer than its record of classes:** the sure ones. At 95% and up the average said 99% and 88% hit (16 rookies); the same two backs of 2012 that sank 2.0's own form at RB are in it. The tab stays as it is.
