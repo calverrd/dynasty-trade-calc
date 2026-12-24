@@ -4,7 +4,7 @@ usage: python3 -I calendar_lab.py REPO DP_CLONE PLAYERIDS_CSV --fetch FC_HISTORY
        python3 -I calendar_lab.py REPO DP_CLONE PLAYERIDS_CSV --run FC_HISTORY_JSON     # the scored run
        python3 -I calendar_lab.py REPO DP_CLONE PLAYERIDS_CSV --selftest
 DP_CLONE: github.com/dynastyprocess/data; PLAYERIDS_CSV: its db_playerids.csv; REPO: this repo (ktc-history.json gives today's KTC scale)."""
-import csv, datetime as dt, io, json, os, subprocess, sys, time, urllib.request
+import csv, datetime as dt, io, json, os, subprocess, sys, time, urllib.error, urllib.request
 import numpy as np, pandas as pd
 
 ROOT, DP, IDS = sys.argv[1:4]; MODE = sys.argv[4]
@@ -128,14 +128,18 @@ def fc_snap(path):
 
 def fetch(path):
     ua = {"User-Agent": "dynasty-trade-calc research (github.com/calverrd/dynasty-trade-calc)"}; get = lambda u: json.load(urllib.request.urlopen(urllib.request.Request(u, headers=ua), timeout=60)); base = "https://api.fantasycalc.com"
-    L = [p["player"] for p in get(f"{base}/values/current?isDynasty=true&numQbs=2&numTeams=12&ppr=1") if p["player"]["position"] in POS4 and p["player"].get("sleeperId")]; out = {}
+    L = [p["player"] for p in get(f"{base}/values/current?isDynasty=true&numQbs=2&numTeams=12&ppr=1") if p["player"]["position"] in POS4 and p["player"].get("sleeperId")]; out, bad = {}, []
     if os.path.exists(path): out = json.load(open(path))["players"]
     for n, p in enumerate(L):
         if str(p["sleeperId"]) in out: continue
-        time.sleep(1.0); h = get(f"{base}/trades/implied/{p['id']}?isDynasty=true&numQbs=2").get("historicalValues") or []
+        for wait in (1.0, 6.0):   # one retry; a player whose page keeps failing is skipped and named
+            time.sleep(wait)
+            try: h = get(f"{base}/trades/implied/{p['id']}?isDynasty=true&numQbs=2").get("historicalValues") or []; break
+            except (urllib.error.URLError, ValueError): h = None
+        if h is None: bad.append(p["name"]); continue
         out[str(p["sleeperId"])] = {"pos": p["position"], "name": p["name"], "v": {f"{x['date'][6:]}-{x['date'][:2]}-{x['date'][3:5]}": x["value"] for x in h}}
         if n % 25 == 0 or n == len(L) - 1: json.dump({"players": out}, open(path, "w"))
-    json.dump({"players": out}, open(path, "w")); print(f"{len(out)} players, {sum(len(h['v']) for h in out.values())} daily values")
+    json.dump({"players": out}, open(path, "w")); print(f"{len(out)} players, {sum(len(h['v']) for h in out.values())} daily values" + (f"; not served: {', '.join(bad)}" if bad else ""))
 
 
 def table(X, title):
