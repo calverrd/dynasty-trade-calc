@@ -221,6 +221,11 @@ jobs:
         if: always()
         run: node tests/site/check_new_year.mjs .
 
+      # (Dec 24) player card -> Value -> A year from now: the likely range of his KTC price, against the file it comes from
+      - name: Price range on the card
+        if: always()
+        run: node tests/site/check_price_range.mjs .
+
       # (Dec 24) League -> Draft & Picks -> Roster room: every team's room and who'd be missed, worked out again under eight kinds of roster rules
       - name: Roster room
         if: always()

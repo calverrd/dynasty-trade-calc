@@ -924,7 +924,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     should look at where KTC differs: RB 27+ kept 0.77 against the curve's 0.63, QB 30+ 0.82 / 0.69, QB 21-25 0.91 / 1.00 (30-71 players each). (c) The 2027 look "a replication on a second market" is done, so its slot is free.
     (e) A likely range for a player's price a year out (H6, H8): **all four checks met.** On KTC's Septembers it held 50% and 80% exactly, 48-53% every start year; from December, on the experts' slow prices, 62% (60 allowed), so it stayed a no
     until a weekly archive of KTC's own list turned up the same night: from December to December, with ranges learned only on what was over by then, 56% / 86% of 400 players (H8, filed before its run). For the owner after Week 18: "in a year, half
-    of players like him are worth X to Y" on the player card.
+    of players like him are worth X to Y" on the player card. **Built on its own branch, `price-range`** (`priceYear`, `pmnYearPanel`, data/price-range.json: the fitted numbers, no archive; check_price_range.mjs, 12): the card's Value tab, superflex
+    leagues, KTC's top 200. If the value curve AGE_2Y is refit in January, refit these with it (they lean on it).
     (d) Tested and dropped, so nobody runs them again: a forecast-against-price gap, the experts' view beside KTC's (KTC leads), a best time of year to buy or sell, and rookies on Sept 1 (fading; the 2026 class is the next reading).
   - J48. Free agents and the coming rookies (filed Dec 24). **Built the same night** (branch `dec24`; "Winter, checked against last winter's own price lists" below), when last winter's lists showed them there from mid-February, not late April. Left: look at
     Waivers on the first day the 2027 class is on KTC (about Feb 17), and again the day after the NFL draft.

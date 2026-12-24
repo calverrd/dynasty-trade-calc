@@ -4933,6 +4933,23 @@
       if (p.lot) { const mix = [0, 0, 0], base = (p.rd - 1) * (activeLeague.numTeams || 12); p.lot.forEach((q, j) => { const r = ODDS.find(x => base + j + 1 >= x[0] && base + j + 1 <= x[1]); if (r) [2, 3, 4].forEach((c, i) => { mix[i] += q * r[c]; }); }); b = [0, 0, ...mix.map(Math.round)]; }
       return { o, e: b[2], s: b[3], bu: b[4] };
     }
+    // What a player's KTC price tends to be a year on (Dec 24 2026; H6 and H8 in scripts/backtests/hold_read/KTC_PLAN.md): the middle half and the middle 80% of players at his position, his age and his price,
+    // from KTC's September lists since 2020 (data/price-range.json, NUMBERS N209). Checked from December to December on lists it hadn't learned from. Superflex prices, KTC's top 200 only: nothing else was tested
+    let PRANGE = null, PRANGE_TRIED = false;
+    function prangeLoad() { if (PRANGE_TRIED) return; PRANGE_TRIED = true; fetch('./data/price-range.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).then(d => { if (d && d.b && d.b.length === 5) { PRANGE = d; if (NLON() && pmIsOpen()) renderPmNl(); } }).catch(() => {}); }
+    function priceYear(p) {
+      if (!PRANGE || !p || p.pick || !Number(p.age) || !(p.kSf > 0) || !useSfValues(activeLeague) || notYet(p)) return null;
+      const i = PRANGE.pos.indexOf(p.pos); if (i < 0 || P.filter(q => q && !q.pick && PRANGE.pos.includes(q.pos) && q.kSf > p.kSf).length >= PRANGE.top) return null;
+      const a = Math.log(age2y(p.pos, Number(p.age))), x = Math.log(p.kSf) - PRANGE.m; return PRANGE.b.map(b => Math.min(9999, p.kSf * Math.exp(b[i] + b[4] * a + b[5] * x))).sort((u, w) => u - w);   // 9,999 is KTC's top
+    }
+    function pmnYearPanel(p) {
+      if (!PRANGE) { prangeLoad(); return ''; } const q = priceYear(p); if (!q) return '';
+      const r = v => fmt(Math.round(v / 50) * 50), lo = Math.min(q[0], p.kSf) * 0.95, hi = Math.max(q[4], p.kSf) * 1.03, at = v => `${(100 * (v - lo) / (hi - lo)).toFixed(1)}%`, w = (a, b) => `${(100 * (b - a) / (hi - lo)).toFixed(1)}%`, H = PRANGE.held;
+      return `<div class="pmn-panel p-3.5 space-y-2.5" data-pmnyear>${pmnLbl('A year from now · KTC, superflex')}
+          <p class="text-sm font-semibold leading-snug">Half of players like him are worth <span class="pmn-mono font-extrabold">${r(q[1])}</span> to <span class="pmn-mono font-extrabold">${r(q[3])}</span>.</p>
+          <div class="relative h-7" aria-hidden="true"><div class="absolute top-1/2 -translate-y-1/2 h-1.5 rounded-full bg-blue-500/25" style="left:${at(q[0])};width:${w(q[0], q[4])}"></div><div class="absolute top-1/2 -translate-y-1/2 h-3.5 rounded-full bg-blue-600" style="left:${at(q[1])};width:${w(q[1], q[3])}"></div><div class="absolute inset-y-0 w-0.5 bg-[#14181d] dark:bg-[#f3f5f7]" style="left:${at(p.kSf)}"></div></div>
+          <p class="text-[11px] ${PMN_MUT} leading-relaxed">The line is today's ${fmt(p.kSf)}. The pale bar holds 8 in 10: ${r(q[0])} to ${r(q[4])}. Like him = ${p.pos === 'RB' ? 'an' : 'a'} ${p.pos} his age at his price, on KTC's lists since ${String(PRANGE.starts).slice(0, 4)}. On its last two winters the first range held ${H.half}% of ${H.players} players, the second ${H.eight}%.</p></div>`;
+    }
     function pmnRenderValue(p) {
       const box = document.getElementById('pmnValue');
       const gm = graphMode(p), gName = gm === 'blend' ? `Blend (${st.w}% KTC)` : SRC_NAME[gm];
@@ -4967,7 +4984,7 @@
       const rg = ['7', '30', 'all'].map(k => `<button type="button" data-pmnrange="${k}" aria-pressed="${String(range) === k}" class="pmn-h44 min-w-[44px] px-3 font-semibold cursor-pointer ${String(range) === k ? 'bg-blue-600 text-white' : ''}">${k === 'all' ? 'All' : k + 'D'}</button>`).join('');
       const blendWhy = legs ? `<p class="text-[10.5px] ${PMN_MUT} leading-snug px-0.5">Blend: FantasyCalc is first put on KTC's scale by rank (the KTC value at his FantasyCalc rank), then the two are averaged ${st.w} / ${100 - st.w}.${kL === fL ? ' Both sources rank him at the same spot, so his blend equals his KTC value.' : ''} The trends and graph below use the same blend.</p>` : '';
       const ktcWhy = gm === 'ktc' && st.src !== 'ktc' && (p.ktcKey || !ktcMissing()) ? (p.pick ? 'picks: KTC history only' : 'not enough FantasyCalc history for him') : '';
-      box.innerHTML = `<div class="grid grid-cols-2 gap-2">${tiles}</div>${blendWhy}${pick}${pmnTradesPanel(p)}
+      box.innerHTML = `<div class="grid grid-cols-2 gap-2">${tiles}</div>${blendWhy}${pick}${pmnYearPanel(p)}${pmnTradesPanel(p)}
         <div class="pmn-panel p-3.5 space-y-2.5">
           <div class="flex items-center justify-between gap-2">${pmnLbl(`${esc(gName)} value${ktcWhy ? ` <span class="normal-case font-normal tracking-normal">(${ktcWhy})</span>` : ''}`)}<div class="inline-flex rounded-lg border border-[#e3e6eb] dark:border-[#262b33] overflow-hidden text-[11px] pmn-tile">${rg}</div></div>
           <div class="${PMN_MUT}">${lineChartSvg(ser.map(x => ({ d: x.d, y: x.v })), { color: '#2563eb', label: `${gName} value` })}</div>

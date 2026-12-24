@@ -1,0 +1,68 @@
+{
+ "about": "How a player's KeepTradeCut superflex price moves in a year: five percentiles (10, 25, 50, 75, 90) of the log change, each a quantile regression on position, the log of AGE_2Y's age curve and the log price less m. Learned on the top 200 of KTC's September lists, starts 2020-2025 (1,200 player-years). scripts/backtests/hold_read/KTC_PLAN.md, H6 and H8. Refit with AGE_2Y.",
+ "starts": "2020-2025",
+ "n": 1200,
+ "top": 200,
+ "pos": [
+  "QB",
+  "RB",
+  "WR",
+  "TE"
+ ],
+ "q": [
+  10,
+  25,
+  50,
+  75,
+  90
+ ],
+ "m": 8.282903,
+ "b": [
+  [
+   -0.69747,
+   -0.65928,
+   -0.57945,
+   -0.41682,
+   0.38412,
+   0.35833
+  ],
+  [
+   -0.40843,
+   -0.34984,
+   -0.33505,
+   -0.21642,
+   0.4973,
+   0.15577
+  ],
+  [
+   -0.09492,
+   -0.0835,
+   -0.12528,
+   -0.11308,
+   0.38883,
+   0.06946
+  ],
+  [
+   0.1365,
+   0.13478,
+   0.03959,
+   0.03216,
+   0.33718,
+   -0.06192
+  ],
+  [
+   0.37093,
+   0.29993,
+   0.29326,
+   0.22904,
+   0.45218,
+   -0.18319
+  ]
+ ],
+ "held": {
+  "winters": 2,
+  "players": 400,
+  "half": 56,
+  "eight": 86
+ }
+}
