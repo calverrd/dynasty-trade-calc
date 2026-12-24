@@ -18,7 +18,7 @@ export const rule3 = (e, r) => ((r[0][0] > 1 && r[1][0] > 1) || (r[0][1] < 1 && 
 
 const pk = (l, p) => { const [y, r] = String(p).split('.').map(Number), v = page.pick.pickValueFrom(l.table, y, r, null, 12); return v > 0 ? Math.round(v) : 0; };
 // T: graded trades -> star-for-pieces deals (and how many uneven ones aren't)
-export function stars(T) { const X = [], other = []; for (const x of T) { const n = [0, 1].map(i => x.pl[i].length + x.pk[i].length); if (n[0] === n[1]) continue; const m = n[0] > n[1] ? 0 : 1, S = [m, 1 - m].map(i => ({ pl: x.pl[i], pk: x.pk[i], v: x.pl[i].map(p => x.l.v.get(p)[0]).concat(x.pk[i].map(p => pk(x.l, p))) })), o = { t: x.t, a: S[0].v, b: S[1].v, A: S[0], B: S[1], l: x.l, top: x.l.top, shape: `${S[1].v.length} for ${S[0].v.length}`, picks: x.pk.flat().length > 0, star: Math.max(...S[1].v) }; (Math.max(...S[1].v) > Math.max(...S[0].v) ? X : other).push(o); } return { X, other }; }
+export function stars(T) { const X = [], other = []; for (const x of T) { const n = [0, 1].map(i => x.pl[i].length + x.pk[i].length); if (n[0] === n[1]) continue; const m = n[0] > n[1] ? 0 : 1, S = [m, 1 - m].map(i => ({ pl: x.pl[i], pk: x.pk[i], v: x.pl[i].map(p => x.l.v.get(p)[0]).concat(x.pk[i].map(p => pk(x.l, p))) })), o = { t: x.t, lg: x.lg, a: S[0].v, b: S[1].v, A: S[0], B: S[1], l: x.l, top: x.l.top, shape: `${S[1].v.length} for ${S[0].v.length}`, picks: x.pk.flat().length > 0, star: Math.max(...S[1].v) }; (Math.max(...S[1].v) > Math.max(...S[0].v) ? X : other).push(o); } return { X, other }; }
 
 // ---- look 4: the same deals on the list 26 weeks later
 export function later(X, L, from = day('2025-12-31'), to = day('2026-06-25')) {

@@ -27,7 +27,7 @@ export function grade(rows, L, seed = 5) {
     const l = listOf(L, x.t); if (!l) { no('no list within 8 days'); continue; }
     const P = x.sides.map(s => s[0].map(p => l.v.get(String(p)))); if (P.flat().some(p => !p)) { no('a player KTC didn\'t price'); continue; } if (x.tep >= 0.5 && P.flat().some(p => p[1] === 'TE')) { no('a tight end in a premium league'); continue; }
     const K = x.sides.map(s => s[1].map(p => pickVal(l, p, 12))); if (K.flat().some(v => !v)) { no('a pick KTC didn\'t price'); continue; }
-    T.push({ t: x.t, m: new Date(x.t * 1000).toISOString().slice(0, 7), l, pl: x.sides.map(s => s[0].map(String)), pk: x.sides.map(s => s[1].map(String)), g: gap(P[0].map(p => p[0]).concat(K[0]), P[1].map(p => p[0]).concat(K[1]), l.top) });
+    T.push({ t: x.t, lg: x.lg, m: new Date(x.t * 1000).toISOString().slice(0, 7), l, pl: x.sides.map(s => s[0].map(String)), pk: x.sides.map(s => s[1].map(String)), g: gap(P[0].map(p => p[0]).concat(K[0]), P[1].map(p => p[0]).concat(K[1]), l.top) });
   }
   // random swaps of the same shape, drawn from what was traded that month and priced on the same list
   const r = rng(seed), pool = {}; for (const x of T) { const p = pool[x.m] = pool[x.m] || { pl: [], pk: [] }; p.pl.push(...x.pl.flat()); p.pk.push(...x.pk.flat()); }
