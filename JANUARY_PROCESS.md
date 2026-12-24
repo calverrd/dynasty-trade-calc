@@ -325,7 +325,7 @@ table used `up` (best season ever, career to date); January redoes it on the Yea
 ## 12. Trade calculator, picks and the Draft Board (tests of Dec 23–24)
 Nothing here needs a fit: every number is on file, each with its plan in scripts/backtests/. What's needed is a reviewer's read of those tests, then the owner's yes or no on each.
 
-**They move grades or values, so they go together, in this order, after one card replay with each alone and all at once** (scripts/log/card_replay.mjs; then check_calc_picks and check_arch_cal):
+**Built on branch `calc-january`** (one commit each, tests in check_calc_picks parts D to G), but for J52. **They move grades or values, so they go together, in this order, after one card replay with each alone and all at once** (scripts/log/card_replay.mjs; then check_calc_picks and check_arch_cal):
 1. **J54, Auto off for KTC:** KTC grades at 1.00 in every league (league_rate, adj_year). The settings are the owner's (P15).
 2. **J52, a future first by the third its team's lineup is in,** instead of Mid for everyone, and **J51,** the ⚑ for thin lineups only (future_firsts).
 3. **J56, the 1.01 at 1.30 × Early** (slot_price). It didn't pass as filed: people paid more than the plan allowed for. The owner's call with a reviewer's, not a pass.

@@ -24,7 +24,7 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
 - Year 2–3 QB passing quality ("QB quality for young players", stopped under next-year odds).
 
 **Prospect classes 2011–2023 (8 slots):**
-1. sack rate 25%;
+1. sack rate 25% (**partly seen Dec 24 2026**, through its relative, pressure-to-sack rate: see the prospect section. Fable to re-rank);
 2. WR EPA, frozen form 20%;
 3. early declare, pooled 20%;
 4. breakout from games-played shares 20%;
@@ -133,6 +133,13 @@ little, while late-season usage is less likely and would matter more (Fable 9b).
   pick; a search of the frame's college and combine columns. F0: the odds shown before the draft are calibrated.
 - E: WR Day 3 flag, judged on classes 1999-2010 (1). F: a slope and shift on the odds shown before the draft, graded on
   ESPN's boards 2011-2021 (1).
+
+**Dec 24 2026, another chat at the owner's request (reported, not re-run here; scripts/backtests/leads_lab/README.md, fourth round; scored in 2026, so outside 2027's eight; k = 3):** plan and pass rule locked first, 2024–2026 not used, one score each.
+- QB pressure-to-sack rate (1): 5.7% less error on 88 QBs, a range through 0, worse in Round 1. Not proven, not ruled out.
+- Injury-shortened seasons counted another way (1): 0.3% less error, four players change side. Too small.
+- School track record against draft slot, WR and RB (1): 0.7% more error. **Stopped.**
+- **For Fable at the first January checkpoint:** that chat keeps one more look for pressure-to-sack rate, on the 2024 class after Week 18. A look counts in the year it's scored, so it would be one of 2027's eight, and all eight are named. It's a close relative of the first of them, QB sack rate,
+  which qb_lab scored once (Dec 14: nothing). One slot for the two, and one form, picked before any run. The class has 11 drafted QBs, so it can't settle either by itself.
 
 **Dec 21-22 2026, a side project at the owner's request ("Create the best wr prospect model you can", then RB, TE and QB; scripts/backtests/prospects_v3, on
 the branch beta/prospects-2 off main). About 360 looks on WR, 90 on RB, 125 on TE, 85 on QB: far past the cap of 8, on the owner's say.**

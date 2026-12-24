@@ -843,6 +843,8 @@ different filter, and it silently looks like a worse model rather than a wrong t
     garbage time removed (−0.0035, 4 of 5, at the edge of the bar): one blend-centred check in January.
     Third round, Dec 23 (leads_lab README; reported by another chat, not re-run here): receiver separation for next-season PPG adds nothing (WR +0.005, TE +0.011 average miss; adjusted for depth and cushion
     the same). Weak lead only: TE yards after the catch over expected (−0.093 [−0.232, +0.048], 5 of 9 seasons). ESPN's Open Score is untested: it needs a hand copy.
+    Fourth round, Dec 24 (the same README; reported by another chat, not re-run here): three prospect ideas, none in the model. QB pressure-to-sack rate 5.7% less error on 88 QBs, could be luck, worse in Round 1; injury-shortened seasons 0.3% less; school track record (WR, RB) 0.7% more.
+    Don't run them again. The one more look on the 2024 class would use one of 2027's eight; Fable decides whether it or its relative, QB sack rate, gets the slot (REGISTER.md).
   **February (the Feb 20 pre-draft rebuild):**
   - F1. Compare the rebuild's breakout ages with the eleven set by hand in patch 121; add Marquise Brown (2019) to
     check_data.py's list; expect early declare to flip for Fuller and Brown (their college seasons now read).

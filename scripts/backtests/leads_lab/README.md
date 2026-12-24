@@ -52,3 +52,17 @@ Tested Dec 23, not pursued: receiver separation (NFL Next Gen Stats, via nflvers
 - **Only weak lead:** TE yards after the catch over expected. A possible January retest, with its own plan first.
 - **Untested:** ESPN's Open Score. Its page blocks automated tools, so it needs a hand copy of 2017–2025.
 - **Checked, nothing to use:** nfl-tracks, espn-scores, espn_scraper, sportsdataverse-py.
+
+## Fourth round (Dec 24): three prospect ideas. Reported by another chat; not re-run here and no code on file
+Tested Dec 24 at the owner's request, each scored once, with the plan and pass rule locked first and the 2024–2026 classes left out. From that chat's summary (its own write-up is `three-idea-test-results.md`, with the owner). Error = against today's model for the position. **None goes in the model.**
+
+| Idea | Error | Verdict there |
+|---|---|---|
+| QB pressure-to-sack rate (college, a published list) | 5.7% lower, could be luck | Not proven |
+| Injury-shortened seasons | 0.3% lower | Too small to matter |
+| School track record (WR, RB) | 0.7% higher | Drop |
+
+- **Pressure-to-sack rate, 88 QBs:** worse in Round 1, where first-round hits had a slightly worse rate than the misses. The gain is in later rounds, where four of them hit, and most of it goes without Gardner Minshew. With 88 QBs a stat as useful as rushing share would pass that test about 9% of the time, so it isn't ruled out.
+- **Injury-shortened seasons:** four players crossed the hit line (Doug Martin, Tank Dell, Julius Thomas, Hunter Henry). The order of players didn't change.
+- **School track record:** how a school's earlier players did against their draft slot says almost nothing about the next one.
+- **What it touches here:** QB sack rate, first on the 2027 list, is a close relative, and qb_lab scored it once already (Dec 14: +0.0006 [−0.0050, +0.0069], 129 QBs). See REGISTER.md.
