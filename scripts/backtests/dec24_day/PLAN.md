@@ -195,7 +195,7 @@ the same before and after. Now the models learn from the builder's own rows and 
 
 ### Results of part X (out/range_check.txt)
 - **Today's change didn't move the ranges.** 2022-2025, the builder's own rows, below / above: before 18.2% / 22.1%, now 18.1% / 22.3%; no tail moved by more than 0.4 points; the range error is a hair lower (-0.0019 [-0.0036, -0.0002]).
-- **By the bar two positions are outside, before today as after:** QB 16.7% / 23.3%, TE 17.1% / 24.0%. On Dec 18, around the older blend, QB was 22.3% / 20.1%. The centre has sat a little low since Dec 22's mix, and nobody had read the ranges on it.
+- **By the bar two positions are outside, before today as after:** QB 16.7% / 23.3%, TE 17.1% / 24.0%. On Dec 18, around the older blend and on more rows (2,620, some without a Sleeper number), QB was 22.3% / 20.1%. Nobody had read the ranges around Dec 22's mix; whether the mix moved them isn't tested here.
 - **The page's low end leaves out games without a touch.** It says "1 in 5 weeks below"; counting the weeks he was on the field and never got the ball it's 24% (RB), 29% (WR) and 38% (TE), nearly all of it players shown under 5 points. At 5+ points it's 17-19%.
 
 ## Part Y. Two repairs to the low and high ends (filed Dec 24, before any run)
@@ -204,4 +204,12 @@ the same before and after. Now the models learn from the builder's own rows and 
 the eight ends miss 20% by less on average than live's, and the range error isn't worse with its range above 0. If both pass, C only if its eight ends miss by less on 2023-2025, else B.
 **If it passes** it goes to the owner as a change to the weekly ranges (ranges.py, build_ranges, the factors with a NUMBERS row), not onto the page by itself. **My odds:** B 40% (its high end stays at 22-24%), C 65%.
 **Where I'd look hardest for my own error:** 2022-2025 is where parts W and X were read. On the field means a snap count above 0, which is known after the game: right for scoring, and the page says "weeks", so its words have to say "weeks he plays".
+
+### Results of part Y (written after the run; out/range_fix.txt)
+- **By the rule neither passes.** Three of the four conditions hold for both. The first doesn't: B leaves WR and TE low ends at 23.1% and 29.8%, and C leaves RB's at 16.8% and TE's at 24.4%.
+- **C is much closer than live all the same.** 2023-2025, every game he was on the field for: 27.8% under and 19.1% over today, 20.4% and 20.1% with C; the eight ends miss 20% by 1.4 points on average, was 4.9 (2026: 1.9, was 6.7). Range error -0.0530 [97.5% -0.0626, -0.0445], and
+  -0.0618 in 2026.
+- **Nearly all of it is players shown under 5 points.** There 33% (RB), 43% (WR) and 48% (TE) of weeks end under today's low end. At 8 or more it's 15-18%, and neither repair is told from live there.
+- **What a second try has to settle first, in writing:** a low end near 0 can't be met to the point (many of these weeks end at exactly 0, and the page rounds the end to a tenth). It isn't rescored here with rounded ends: I've seen the numbers.
+- **What went to the page's branch:** one line in the range drawer for RB / WR / TE shown under 5 points (N227). The ranges stay as they are; J60 on the January list.
 

@@ -1,0 +1,42 @@
+2023 factors from earlier seasons (low, high): {'QB': (0.86, 0.97), 'RB': (1.0, 1.04), 'TE': (1.0, 1.16), 'WR': (1.0, 1.16)}
+2024 factors from earlier seasons (low, high): {'QB': (0.85, 1.08), 'RB': (1.0, 1.05), 'TE': (1.0, 1.18), 'WR': (1.0, 1.23)}
+2025 factors from earlier seasons (low, high): {'QB': (0.85, 1.16), 'RB': (1.0, 1.09), 'TE': (1.0, 1.18), 'WR': (1.0, 1.2)}
+2026 factors from earlier seasons (low, high): {'QB': (0.87, 1.12), 'RB': (1.0, 1.06), 'TE': (1.0, 1.16), 'WR': (1.0, 1.17)}
+
+share of games below the low end / above the high end (20% / 20% is right); range error against live, 97.5% ranges by player
+
+2023-2025, every game he was on the field for
+all          17225 | live 27.8% / 19.1% | B 22.6% / 22.7% | C 20.4% / 20.1% | B range error -0.0581 [-0.0685, -0.0484] | C range error -0.0530 [-0.0626, -0.0445] | width 8.5, 8.7, 9.2
+QB            1649 | live 16.7% / 24.0% | B 16.4% / 23.7% | C 20.6% / 22.3% | B range error -0.0002 [-0.0106, +0.0109] | C range error -0.0079 [-0.0224, +0.0048] | width 12.4, 12.5, 11.9
+RB            4245 | live 22.7% / 18.1% | B 17.2% / 21.6% | C 16.8% / 20.1% | B range error -0.0228 [-0.0370, -0.0095] | C range error -0.0198 [-0.0334, -0.0080] | width 9.4, 9.4, 9.5
+WR            7291 | live 28.8% / 19.3% | B 23.1% / 23.0% | C 20.2% / 19.8% | B range error -0.0569 [-0.0717, -0.0435] | C range error -0.0510 [-0.0638, -0.0396] | width 8.3, 8.5, 9.2
+TE            4040 | live 35.8% / 17.9% | B 29.8% / 22.8% | C 24.4% / 19.9% | B range error -0.1210 [-0.1492, -0.0943] | C range error -0.1099 [-0.1354, -0.0863] | width 5.2, 5.0, 5.5
+
+shown at 8+ points
+QB            1622 | live 16.3% / 24.3% | B 16.2% / 23.8% | C 20.3% / 22.4% | B range error -0.0013 [-0.0114, +0.0097] | C range error -0.0096 [-0.0238, +0.0039] | width 12.4, 12.5, 12.0
+RB            1909 | live 16.6% / 20.8% | B 15.7% / 21.6% | C 15.8% / 20.3% | B range error +0.0013 [-0.0095, +0.0121] | C range error +0.0014 [-0.0091, +0.0115] | width 12.8, 12.8, 13.2
+WR            2880 | live 18.1% / 22.3% | B 17.5% / 22.5% | C 17.5% / 18.9% | B range error -0.0067 [-0.0157, +0.0020] | C range error -0.0067 [-0.0169, +0.0041] | width 12.4, 12.4, 13.4
+TE             821 | live 15.2% / 21.6% | B 13.4% / 21.8% | C 13.4% / 19.2% | B range error -0.0089 [-0.0308, +0.0087] | C range error -0.0106 [-0.0342, +0.0109] | width 11.3, 11.4, 12.2
+shown under 5
+RB            1563 | live 33.1% / 15.2% | B 21.3% / 23.0% | C 20.0% / 21.4% | B range error -0.0624 [-0.0910, -0.0352] | C range error -0.0553 [-0.0800, -0.0302] | width 5.0, 3.7, 4.0
+WR            2989 | live 43.1% / 16.2% | B 32.4% / 24.4% | C 25.9% / 21.0% | B range error -0.1131 [-0.1358, -0.0893] | C range error -0.1026 [-0.1218, -0.0820] | width 4.5, 3.1, 3.7
+TE            2450 | live 48.5% / 14.3% | B 40.7% / 21.8% | C 31.9% / 18.7% | B range error -0.1937 [-0.2264, -0.1607] | C range error -0.1728 [-0.2018, -0.1432] | width 3.8, 2.7, 3.3
+
+only games with a touch
+QB            1647 | live 16.6% / 24.0% | B 16.4% / 23.7% | C 20.5% / 22.3% | B range error +0.0022 [-0.0079, +0.0128] | C range error -0.0061 [-0.0195, +0.0082] | width 12.4, 12.5, 11.9
+RB            3959 | live 17.3% / 19.4% | B 12.9% / 23.1% | C 12.9% / 21.6% | B range error +0.0134 [+0.0050, +0.0217] | C range error +0.0120 [+0.0039, +0.0201] | width 10.2, 10.1, 10.4
+WR            6214 | live 17.8% / 22.7% | B 15.5% / 27.0% | C 14.8% / 23.2% | B range error +0.0445 [+0.0352, +0.0539] | C range error +0.0345 [+0.0263, +0.0432] | width 9.6, 9.6, 10.4
+TE            3055 | live 16.3% / 23.7% | B 13.4% / 30.1% | C 12.9% / 26.3% | B range error +0.0585 [+0.0469, +0.0710] | C range error +0.0423 [+0.0320, +0.0532] | width 6.4, 7.1, 7.5
+
+2026 Weeks 1-15 (veto)
+all           4987 | live 31.5% / 18.8% | B 26.7% / 23.6% | C 21.8% / 20.9% | B range error -0.0614 [-0.0782, -0.0452] | C range error -0.0618 [-0.0771, -0.0472] | width 7.7, 8.1, 8.5
+QB             448 | live 17.9% / 24.1% | B 17.9% / 24.3% | C 21.0% / 21.4% | B range error +0.0058 [-0.0179, +0.0280] | C range error -0.0064 [-0.0299, +0.0179] | width 12.8, 12.9, 12.8
+RB            1170 | live 24.4% / 17.6% | B 18.5% / 21.6% | C 20.6% / 19.3% | B range error -0.0226 [-0.0482, +0.0005] | C range error -0.0241 [-0.0481, -0.0027] | width 9.6, 9.6, 9.8
+WR            2015 | live 29.3% / 20.9% | B 25.9% / 26.4% | C 19.9% / 23.8% | B range error -0.0386 [-0.0635, -0.0155] | C range error -0.0448 [-0.0681, -0.0244] | width 7.5, 7.7, 8.2
+TE            1354 | live 45.5% / 15.0% | B 37.9% / 20.8% | C 25.8% / 17.8% | B range error -0.1510 [-0.1904, -0.1128] | C range error -0.1382 [-0.1750, -0.1023] | width 4.4, 3.7, 4.1
+
+B: average miss of the eight ends 4.9% -> 3.8% (2026: 6.7% -> 5.1%); every tail 17-23%, range error lower, no position worse, 2026 agrees: [False, np.True_, True, np.True_] => NO PASS
+
+C: average miss of the eight ends 4.9% -> 1.4% (2026: 6.7% -> 1.9%); every tail 17-23%, range error lower, no position worse, 2026 agrees: [False, np.True_, True, np.True_] => NO PASS
+
+factors from 2022-2025 (what a live version would carry): {"QB": [0.868, 1.123], "RB": [0.997, 1.056], "TE": [1.0, 1.161], "WR": [1.0, 1.167]}

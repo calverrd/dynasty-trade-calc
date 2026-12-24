@@ -294,6 +294,8 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   or back, his QB, rest. Inputs chosen on 2018-2021 (9 kinds, 8 combinations, 9 strengths tried there).
   - **Passes, 2022-2025 once:** against the live number -0.166 [95% -0.214, -0.118], 4 of 4; as the site builds it -0.150 [-0.198, -0.101]. Start / sit pairs 57.0% -> 57.4%. **2026 Weeks 1-15 (second use for this tool, a veto only):** -0.046 [-0.147, +0.041]. Built.
   - **Tried in development and stopped:** hurt exits from play-by-play, defenders and linemen ruled out, the Schedule Edge inside the mix, the other team's sums. **Thrown out as a leak:** our own numbers added up over the players who took the field.
+- **The projection ranges, Dec 24 2026 (scripts/backtests/dec24_day, PLAN.md parts X and Y, each filed before its run; scored in 2026; k = 2 after one check).** Check: the day's new projections didn't move them (18.1% under, 22.3% over on the builder's rows; 18.2% / 22.1% before).
+  Two repairs scored on 2023-2025, every game he was on the field for: neither passes its own rule (all eight ends 17-23%). C (learn from games without a touch too, then a factor per position and end): 27.8% / 19.1% -> 20.4% / 20.1%, range error -0.0530 [97.5% -0.0626, -0.0445], 2026 agrees; RB low 16.8%, TE low 24.4%. J60 in January.
 - **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
   new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
   - Block A, fourth-down go rate in field goal range, close games (win probability 20–80%) (1);
