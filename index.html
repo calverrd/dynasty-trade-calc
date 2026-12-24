@@ -1549,6 +1549,7 @@
     // (Dec 9: Rodgers still PIT, Daniel Jones still IND, Aiyuk still SF), and Schedule Edge, depth charts and player
     // cards all read p.team. Players Sleeper doesn't list keep their source team.
     let SL_TEAM = null;   // Map: Sleeper id -> current team code ('' = free agent)
+    let SL_WHO = null;   // (Dec 24) Map: Sleeper id -> [name, position], for players on a roster with no trade value (noValue)
     let SL_YEAR = null;   // (Dec 24) Map: Sleeper id -> [years of experience, his rookie year or 0 (5th column)], for rookieYr
     function slTeamApply() {
       if (!SL_TEAM) return 0;
@@ -1567,12 +1568,13 @@
     fetch('./data/sleeper-names.json', { cache: 'no-cache' }).then(r => (r.ok ? r.json() : null)).catch(() => null).then(j => {
       if (!j || !j.p) return;
       SL_TEAM = new Map(Object.entries(j.p).map(([sid, x]) => [sid, x && x[2] ? String(x[2]) : '']));
+      SL_WHO = new Map(Object.entries(j.p).map(([sid, x]) => [sid, [String((x && x[0]) || ''), String((x && x[1]) || '')]]));
       SL_YEAR = new Map(Object.entries(j.p).filter(([, x]) => x && x.length > 3).map(([sid, x]) => [sid, [Number(x[3]) || 0, Number(x[4]) || 0]]));
       KDEF_SEARCH = Object.entries(j.p).filter(([, x]) => x && ((x[1] === 'K' && x[2]) || x[1] === 'DEF')).map(([sid, x]) => {
         const def = x[1] === 'DEF', tm = String(x[2] || sid);
         return { sid, pos: def ? 'DEF' : 'K', team: tm, name: def ? `${x[0]} D/ST` : x[0], key: normName(def ? `${x[0]} ${tm} D/ST ${tm} DEF ${tm} D` : `${x[0]} ${tm} K`) };
       });
-      if (P.length && (slTeamApply() || P.some(notYet))) recompute();
+      if (P.length && (slTeamApply() || P.some(notYet) || owners.length)) recompute();   // owners: the league came first, and its cards were drawn without the names
     });
 
     const st = {
@@ -6518,15 +6520,17 @@
           if (fixed) add(3, `Fixes a weak spot: ${fixed.pos} #${fixed.r0} → #${fixed.r1} by total ${fixed.pos} value${startTxt(fixed)}${fixed.pos === weakest.pos ? ', their worst position' : ''}.`, 'fit');
           if (broke) add(-3, `Opens a hole: ${broke.pos} drops #${broke.r0} → #${broke.r1} of ${n} by total ${broke.pos} value${startTxt(broke)}.`, 'fit');
           // roster spots: on uneven deals, who gets cut and who actually starts
-          const net = inPl.length - outPl.length, t = T[k];
+          // (Dec 24) a player sent from an IR or taxi slot frees no active spot (he counted as one: the cuts came out one short, or a spot "opened" that didn't)
+          const t = T[k], off = new Set([...(t.res || []), ...(t.tx || [])]), net = inPl.length - outPl.filter(p => !off.has(p.id)).length;
           if (net > 0 && activeLeague.rosterCap) {
             const active = t.nAct != null ? t.nAct : (t.ids || []).filter(id => !(t.res || []).includes(id) && !(t.tx || []).includes(id)).length;
             const open = Math.max(0, activeLeague.rosterCap - active), cuts = Math.max(0, net - open);
             if (cuts) {
-              const pool = benchCutOrder(k, ctx.afterIds[k], archMode(A0), inPl.map(p => p.id)).slice(0, cuts);
+              const free = freeCuts(k).slice(0, cuts), pool = benchCutOrder(k, ctx.afterIds[k], archMode(A0), inPl.map(p => p.id)).slice(0, cuts - free.length);
               const cost = pool.reduce((s0, id) => s0 + (V[id] || 0), 0);
-              rw.cut = pool.length ? cost : null;   // (R43 raw) value cut to make room
-              if (pool.length) add(-Math.min(6, cost / maxT * 100 * 0.6), `Has to cut ${pool.map(id => P[id]?.name).filter(Boolean).join(', ')} to make room (${fmt(cost)} value).`, 'roster');
+              rw.cut = pool.length || free.length ? cost : null;   // (R43 raw) value cut to make room
+              if (pool.length) add(-Math.min(6, cost / maxT * 100 * 0.6), `Has to cut ${[...free.map(x => x.n), ...pool.map(id => P[id]?.name)].filter(Boolean).join(', ')} to make room (${fmt(cost)} value).`, 'roster');
+              else if (free.length) add(0, `Has to cut ${free.map(x => x.n).join(', ')} to make room (no trade value).`, 'roster');
             } else if (net > 0) add(0, `Has ${open} open roster spot${open === 1 ? '' : 's'}, so no cuts needed.`, 'roster');
           }
           // the mirror: sending more players than you get back opens roster spots, worth the best free agents
@@ -8264,6 +8268,7 @@
           const POS_ORDER = { QB: 0, RB: 1, WR: 2, TE: 3 };
           const byPos = st.rosterSort === 'pos';
           const pl = (r.t.ids || []).filter(id => P[id]).sort((a, b) => byPos ? ((POS_ORDER[P[a].pos] ?? 9) - (POS_ORDER[P[b].pos] ?? 9)) || (V[b] - V[a]) : V[b] - V[a]);
+          const none = noValue(r.o);   // (Dec 24) the count is Sleeper's: kickers, defenses and players on neither value list are named under the others
           const pks = (r.t.pk || []).filter(([id]) => P[id]).sort((a, b) => byPos ? (P[a[0]].year - P[b[0]].year) || (P[a[0]].rd - P[b[0]].rd) || ((P[a[0]].slot || 99) - (P[b[0]].slot || 99)) : V[b[0]] - V[a[0]]);
           const sortBtn = (k, l) => `<button type="button" data-rostersort="${k}" class="px-2.5 py-1 font-semibold cursor-pointer ${st.rosterSort === k ? 'bg-blue-600 text-white' : 'text-[#5d6672] dark:text-[#98a2ae] hover:bg-[#eef0f4] dark:hover:bg-[#232933]'}">${l}</button>`;
           const sortBar = `<div class="flex items-center gap-2 text-xs"><span class="font-semibold text-[#5d6672] dark:text-[#98a2ae]">Sort players and picks by</span><div class="inline-flex rounded-lg border border-[#d6dbe3] dark:border-[#2e3540] overflow-hidden bg-white dark:bg-[#171b21]">${sortBtn('value', 'Value')}${sortBtn('pos', 'Position')}</div></div>`;
@@ -8287,12 +8292,13 @@
               ${sortBar}
               <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                 <div>
-                  <div class="font-bold mb-1.5">Roster (${pl.length})</div>
+                  <div class="font-bold mb-1.5">Roster (${pl.length + none.length})</div>
                   <div class="space-y-1 max-h-56 overflow-y-auto pr-1">
                     ${pl.map(id => `${posHead(id)}<div class="flex items-center justify-between gap-2 py-1 border-b border-[#e3e6eb] dark:border-[#232933]">
                       <span class="flex items-center gap-1.5 min-w-0">${posTag(P[id].pos)} <span class="min-w-0"><button type="button" data-player="${id}" class="font-semibold truncate hover:underline cursor-pointer text-left">${esc(P[id].name)}</button>${injMark(P[id])}${(() => { const bb = bucketBadge(P[id]); return bb ? `<span class="ml-1 whitespace-nowrap">${bb}</span>` : ''; })()}${(() => { const sp = mktSpread(P[id]); return sp != null && Math.abs(sp) >= 10 ? `<span class="ml-1 text-[10px] font-bold ${sp > 0 ? 'text-amber-700 dark:text-amber-300' : 'text-sky-700 dark:text-sky-300'}" title="KTC vs FantasyCalc (Trade Chart)">KTC ${sp > 0 ? '+' : '−'}${Math.abs(Math.round(sp))}%</span>` : ''; })()}</span></span>
                       <span class="flex items-center gap-1.5 shrink-0"><span class="font-bold">${fmt(V[id])}</span><button type="button" data-smartadd="${id}" title="Add to the calculator" class="px-1.5 rounded text-[10px] font-bold bg-emerald-600/12 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-600 hover:text-white cursor-pointer">+ Calc</button></span>
                     </div>`).join('')}
+                    ${none.length ? `<div data-novalue="1" class="py-1 text-[#5d6672] dark:text-[#98a2ae]">No trade value: ${none.map(x => (x.n ? `${esc(x.n)}${x.pos ? ` (${esc(x.pos)})` : ''}` : 'a player our list doesn\'t have')).join(', ')}.</div>` : ''}
                   </div>
                 </div>
                 <div>
@@ -8563,6 +8569,16 @@
       return ids.filter(id => P[id] && !P[id].pick && !lu.has(id) && !res.has(id) && !tx.has(id) && !keep.has(id))
         .sort((a, b) => keyFn(a) - keyFn(b) || (Number(P[b].age) || 0) - (Number(P[a].age) || 0));
     }
+    // (Dec 24) A team's players KeepTradeCut and FantasyCalc have no value for, by Sleeper's own list: ids holds valued players only, so nobody here was ever offered as the cut (a team with three spare
+    // quarterbacks on nobody's list "had to cut" one with value), and the League tab's roster count left them out. off: in an IR or taxi slot. A Sleeper id our names file doesn't have is left nameless
+    const noValue = teamKey => { const t = T[teamKey] || {}, off = new Set(t.offSids || []); return (t.sids || []).filter(sid => { const pid = SLEEPER_TO_PID.get(sid); return pid == null || !P[pid]; })
+      .map(sid => { const w = (SL_WHO && SL_WHO.get(sid)) || []; return { sid, n: w[0] || '', pos: w[1] || (/^[A-Z]{2,3}$/.test(sid) ? 'DEF' : ''), off: off.has(sid) }; }); };
+    // Of those, the ones he can cut at no cost before anyone with value. A kicker or a defense only past the league's starting slots; a defensive player never (none has a price here, good or bad)
+    function freeCuts(teamKey) {
+      const slots = activeLeague.startSlots, need = pos => (slots ? slots.filter(x => x === pos).length : 1), all = noValue(teamKey).filter(x => !x.off && x.n), out = all.filter(x => /^(QB|RB|WR|TE)$/.test(x.pos));
+      ['K', 'DEF'].forEach(pos => { const have = all.filter(x => x.pos === pos); for (let i = need(pos); i < have.length; i++) out.push({ sid: '', n: pos === 'K' ? 'a spare kicker' : 'a spare defense', pos, off: false }); });
+      return out;
+    }
     // (Dec 24) who may go in an IR slot: IR and PUP anywhere; Out, Doubtful and suspended players only where the league allows it. On 157 public leagues with IR slots (counts only), all 124 Out
     // players sitting in one were in the 104 leagues that do. A league saved before this has no list yet: its next sync brings it
     const IR_TAG = { out: [/^Out/i, 'Out'], doubtful: [/^Doubtful/i, 'Doubtful'], sus: [/^Sus/i, 'suspended'] };
@@ -8579,14 +8595,14 @@
       const res = new Set(t.res || []), tx = new Set(t.tx || []);
       const active = (t.ids || []).filter(id => !res.has(id) && !tx.has(id));
       const open = activeLeague.rosterCap ? activeLeague.rosterCap - (t.nAct != null ? t.nAct : active.length) : null;   // (Dec 9, S-01)
-      const low = benchCutOrder(ME, t.ids || [], mode)[0];
+      const free = freeCuts(ME)[0], low = benchCutOrder(ME, t.ids || [], mode)[0];   // free: (Dec 24) someone on neither value list goes first
       const irOpen = irOpenSlots(ME);
       const lbl = { compete: 'lowest value now or long-term', rebuild: 'lowest value in 2 years', balanced: 'lowest dynasty value' }[mode];
       const nmMode = { compete: 'Contender', rebuild: 'Rebuild', balanced: 'Retool' }[mode];   // (Dec 11, Fable R29-01) the Glossary's stance words
       el.classList.remove('hidden');
       el.innerHTML = open != null && open > 0
         ? `<strong>${open} open roster spot${open === 1 ? '' : 's'}</strong>: you can add without dropping anyone.${irOpen ? ` Plus <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong> (${irWho(activeLeague)}).` : ''}`
-        : low ? `${add ? `<strong>Top add that starts for you:</strong> ${esc(add.p.name)} (${esc(add.slot.replace(/^Starts for you \(|\)$/g, ''))}). ` : ''}<strong>Likely drop (${nmMode}):</strong> ${esc(P[low].name)} (${P[low].pos}${P[low].age ? `, ${Number(P[low].age).toFixed(0)}` : ''}), your ${lbl} on the bench. IR and taxi players aren't counted. The trade card uses the same rule for cuts.${irOpen ? ` You also have <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong>, no drop needed (${irWho(activeLeague)}).` : ''}`
+        : low || free ? `${add ? `<strong>Top add that starts for you:</strong> ${esc(add.p.name)} (${esc(add.slot.replace(/^Starts for you \(|\)$/g, ''))}). ` : ''}<strong>Likely drop (${nmMode}):</strong> ${free ? `${esc(free.n)}${free.sid ? ` (${free.pos})` : ''}, who has no trade value` : `${esc(P[low].name)} (${P[low].pos}${P[low].age ? `, ${Number(P[low].age).toFixed(0)}` : ''}), your ${lbl} on the bench`}. IR and taxi players aren't counted. The trade card uses the same rule for cuts.${irOpen ? ` You also have <strong>${irOpen} open IR slot${irOpen === 1 ? '' : 's'}</strong>, no drop needed (${irWho(activeLeague)}).` : ''}`
         : 'No bench players to drop.';
     }
     function syncWaiverMode() {
