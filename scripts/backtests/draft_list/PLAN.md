@@ -19,6 +19,9 @@ Everything below had been seen before this folder was written, so `--history` is
 6. Real drafts of 2021-2023 replayed: superflex +0.5, 162 drafts, +16% over the managers' own picks; the 44 begun within three days of the NFL draft, +28%; up in all three classes. 1QB, 34 drafts: +10%, and -17% for 2023. The owner's own two finished 2023 drafts: about even in one, behind in the other.
 7. 24 other settings: up in 24. Trade value two and three years later (public values): about even with the market. **It wins on points, not shown on price.**
 
+8. After the list was frozen, a look back (pairs.py, out/pairs.txt; decides nothing): two men at one position whom our odds and the price order differently, League A. Where the list sided with us our man gave more 62 times, theirs 35; where it sided with the price, 64 to 62. Receivers with real prices, list with the price: 16 to 28.
+   League C: 45 to 35, and 44 to 53. Within a position our odds alone are no better than the price; the blend backs them where the gap is big.
+
 **The clean rebuild (out/history.txt):** four leagues together +17.0% over the market [+8.5, +26.0] on Years 1-3, up in 12 of 13 classes; +10.2% without the two best. **By league it's uneven:** A +8.2%, B +9.0% (superflex prices), C +22.1%, D +28.7% (one-QB prices, where most of the past prices are a stand-in and real drafts were weakest, item 6). The sandbox version built the list on whichever years it was graded on and was up in 10 of 13; this one always builds on Years 1-5.
 
 ## The market orders (market_orders.csv: class, place, position, NFL pick; no league or draft in it)
