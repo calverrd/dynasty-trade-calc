@@ -194,6 +194,11 @@ Weekly player values May 2020 – Dec 2026 by stretch of the year (scripts/backt
   daily values for 2026, which no lab has read.
   - **Result (Dec 23): no.** The learned calendar saved 0.0% over a steady rate (shuffles as good 9.1% of the time), better in 4 of 7 years, and didn't carry to FantasyCalc.
 
+## Real dynasty leagues, one season to the next (its own dataset; section started Dec 24 2026)
+Public Sleeper leagues found through a few dozen managers and back through each league's previous one: 414 pairs of seasons (base 2020–2024), 152 league chains, 4,892 teams. Raw answers stay private.
+Base 2025 (the 2026 season) is left out until January. scripts/backtests/winter_types.
+- **Filed before its run (Dec 24):** 1 look. In January, does the lineup order next season better than last season's record does (`teamArchetype` between seasons)?
+
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
   that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season:
