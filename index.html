@@ -2040,7 +2040,7 @@
     }
     function careerBadge(p, m) {
       const hi = m.M.names ? Math.max(1, ((MODEL_MARKS[p.pos] || []).indexOf(m.M.head))) : 2, n = (m.r.sc6 || [])[hi] || 0;
-      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${n ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-slate-500/12 text-slate-600 dark:text-slate-300'}" title="Seasons over ${m.M.head} PPG${p.pos === 'TE' ? ' (1.5 TEP)' : ''} (8+ games) since his ${m.r.yr} rookie year. Pre-draft: ${esc(m.r.tier)}${m.r.odds != null ? ` · ${Math.floor(m.r.odds)}%` : ''}">${n}× ${m.M.head}+</span>`;
+      return `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${n ? 'bg-emerald-500/12 text-emerald-700 dark:text-emerald-300' : 'bg-slate-500/12 text-slate-600 dark:text-slate-300'}" title="Seasons at ${m.M.head}+ PPG${p.pos === 'TE' ? ' (1.5 TEP)' : p.pos === 'QB' ? ' (6-pt passing TDs)' : ''} (8+ games) since his ${m.r.yr} rookie year. Pre-draft: ${esc(m.r.tier)}${m.r.odds != null ? ` · ${Math.floor(m.r.odds)}%` : ''}">${n}× ${m.M.head}+</span>`;
     }
     // O3: rookie production already near his hit mark while the Year 2 model still has him under 25% (a market price on
     // the PPG, not the odds): 85%+ of the mark, 6+ games
