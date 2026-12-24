@@ -1062,7 +1062,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   gave is off, its conclusion right: the mix's weight on the expert ranks is 0.35, not 0; with the ranks off there is nothing to weigh, so mixed = today's blend.
 - Needs: the owner's `push`.
 
-### Log — Every number on League, Trade Calc and Trade Chart against Sleeper (Dec 24, branch `check-dec24` off main 76c96cd)
+### Log — Every number on League, Trade Calc and Trade Chart against Sleeper (Dec 24, branch `check-dec24` off main 84ab897)
 - Owner: check every number on the three tabs for the four leagues, bugs only, own branch, no push, a report for Fable and Gemini.
 - index.html: `playoffRun` (new), the draft order in `syncLiveSleeperAndFC`, `noValue` and `freeCuts` (new), the trade card's roster lines, `renderWaiverDrop`, `evalIds` / `calibrateAdj` (a flag), `renderTradeHistory`, the team detail's roster, `renderSellCard`'s words, the header line, the balance chips, the card's games-without-a-snap lines, Ask AI's line on the two scales, two What changed lines.
 - New: scripts/backtests/draft_order, scripts/backtests/roster_cuts, tests/site/check_order_cuts.mjs. Changed: tests/site/moments.mjs (post_season), tests/site/check_new_year.mjs (the new order; two lines that move with the day's data), tests/site/check_ask_ai.mjs (the scale line), scripts/log/card_log.mjs (a field's description), site-checks.yml, tests/site/README.md, NOTES.
