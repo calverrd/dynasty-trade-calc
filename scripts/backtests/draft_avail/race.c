@@ -3,12 +3,15 @@
 #include <stdlib.h>
 #include <string.h>
 #define MX 2048
-static inline double Sf(int f,double z){ if(f==0) return exp(-exp(z)); if(f==1) return 0.5*erfc(z*0.7071067811865476); return 1/(1+exp(z)); }
+static double EPS=0.1,KAP=5;   /* shape 3 (M): a logistic that is KAP times as wide with chance EPS */
+void mix(double e,double k){ EPS=e; KAP=k; }
+static inline double Sf(int f,double z){ if(f==3) return (1-EPS)/(1+exp(z))+EPS/(1+exp(z/KAP)); if(f==0) return exp(-exp(z)); if(f==1) return 0.5*erfc(z*0.7071067811865476); return 1/(1+exp(z)); }
 /* expected arrivals by u among the n names in w (1/S0 each, 0 = not in play) */
 static double arr(int f,int n,const double*lx,const double*is,const double*w,double u){ double e=0;
   if(f==0) for(int i=0;i<n;i++) e+=w[i]>0?1-exp(-exp((u-lx[i])*is[i]))*w[i]:0;
   else if(f==1) for(int i=0;i<n;i++) e+=w[i]>0?1-0.5*erfc((u-lx[i])*is[i]*0.7071067811865476)*w[i]:0;
-  else for(int i=0;i<n;i++) e+=w[i]>0?1-w[i]/(1+exp((u-lx[i])*is[i])):0;
+  else if(f==2) for(int i=0;i<n;i++) e+=w[i]>0?1-w[i]/(1+exp((u-lx[i])*is[i])):0;
+  else { double E=EPS,ik=1/KAP; for(int i=0;i<n;i++){ double z=(u-lx[i])*is[i]; e+=w[i]>0?1-w[i]*((1-E)/(1+exp(z))+E/(1+exp(z*ik))):0; } }
   return e; }
 /* Illinois: the u where arr = target, to 1e-5 of a pick */
 static double solve(int f,int n,const double*lx,const double*is,const double*w,double t,double lo,double hi){

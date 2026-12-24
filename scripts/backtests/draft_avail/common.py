@@ -87,7 +87,8 @@ def fit(bs,f,x0=(.5,.45),w=None):
         if a<-.4 or a>30 or s<.02 or s>5: return 9
         for b in bs: l,c=b.run(f,a,s); t+=l.sum()/c.sum()
         return t/len(bs)
-    r=minimize(L,[np.log(x0[0]+.5),np.log(x0[1])],method='Nelder-Mead',options=dict(xatol=.004,fatol=2e-6,maxiter=120)); return np.exp(r.x[0])-.5,np.exp(r.x[1]),r.fun
+    v=np.array([np.log(x0[0]+.5),np.log(x0[1])])   # the simplex is given: scipy's default step for a start of 0 (a = 0.5) is 0.00025, and a never moved (found after the first dev run)
+    r=minimize(L,v,method='Nelder-Mead',options=dict(xatol=.004,fatol=2e-6,maxiter=120,initial_simplex=np.array([v,v+[.6,0],v+[0,-.4]]))); return np.exp(r.x[0])-.5,np.exp(r.x[1]),r.fun
 
 loss=lambda p,y:-np.where(y,np.log(np.clip(p,.005,.995)),np.log(1-np.clip(p,.005,.995)))
 def boot(g,dn,D,seed=1,B=2000):

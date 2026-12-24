@@ -53,3 +53,16 @@ with more drafts doesn't count more. At most 700 drafts a class (random, seed 20
 Known limits, before running: classes share their surprises (every draft of a class sees the same slider), so the honest sample is 5 or 6
 classes, not thousands of drafts; the site ranks by market value, not by this consensus list, and no archive of those values exists for
 past draft days, so its spread is assumed to be the list's.
+
+**After the first development run (Dec 24, 8:40 a.m.; classes 2021-2024 only, `out/dev_first_run.txt`).** The fit's `a` sat at its starting value in every fold: the
+optimizer's default first step from a start of 0 (log of a + 0.5 = 1) is 0.00025. Fixed by giving the first steps; nothing else changed. The run was repeated on the
+same four classes (`out/dev.txt`) before 2025 was opened.
+
+## Test 1b: the top of the list (filed Dec 24, 9:00 a.m., after test 1 had passed on 2025, before any run of this form)
+Seen after test 1, on the development classes from pick 1 (`top` in lab_mix.py): the list's first player was said to last past pick 1 53% of the time and did
+36%; after 12 picks, said 1%, happened 6%. So the form is too unsure at the top and too sure that nobody slides far. The pooled calibration hides it.
+- **New shape M:** a logistic that is k times as wide with chance e: usually sharp, now and then way off. Two more numbers (e, k), fitted with a and s.
+- **Rows** gain m = 1 and 2, so that the next pick or two counts in the fit. L is refitted on the same rows.
+- **Pass rule:** lower log loss than L in all four development classes held out, and the first three places from pick 1 (m = 1, 2, 3, 5, 8, 12) within 10 points on average
+  (mean absolute gap, classes alike) and closer than L's. Then once on 2025. It is 2025's second use, so a pass there is weaker evidence than test 1's; it ships only if it beats L there too.
+- If it passes, tests 2 and 3 are run again with M (test 2 is only reported; test 3 keeps its rule).

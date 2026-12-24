@@ -39,7 +39,7 @@ def fit3(sets,f,al,sl,need_list=True):
         t=0
         for it in sets: l,c=bunch(it,al,sl,a,s,k,need_list).run(f,0,1); t+=l.sum()/c.sum()
         return t/len(sets)
-    r=minimize(Lo,[.1,np.log(.3),np.log(4)][:3 if need_list else 2],method='Nelder-Mead',options=dict(xatol=.01,fatol=3e-6,maxiter=110)); return r.x[0],np.exp(r.x[1]),np.exp(r.x[2]) if need_list else 0,r.fun
+    v=np.array([.1,np.log(.3),np.log(4)][:3 if need_list else 2]); r=minimize(Lo,v,method='Nelder-Mead',options=dict(xatol=.01,fatol=3e-6,maxiter=130,initial_simplex=np.vstack([v]+[v+d*np.eye(len(v))[i] for i,d in enumerate((.6,-.4,.8)[:len(v)])]))); return r.x[0],np.exp(r.x[1]),np.exp(r.x[2]) if need_list else 0,r.fun
 B_=[(0,0),(1,5),(6,20),(21,60),(61,9999)]
 def compare(y,it,b,b0,f,lab0):
     r=b.run(f,0,1,True)[2]; r0=b0.run(*lab0[0],True)[2]; Y=r[1]==1; g=loss(r[0],Y)-loss(r0[0],Y); lo,hi=boot(g,r[2],b.D); n=np.array([i['n'] for i in it])[r[2]]
