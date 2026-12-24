@@ -154,8 +154,8 @@ def only(old, keys):
 
 
 def for_build(todo, prev, season, week, now=None, ask=fetch):
-    """adjust(), or on trouble the last run's numbers for the same week if they're under a day old, or None. A game under way keeps what the last run gave it, whatever happens now, so no number
-    changes after kickoff (a game whose score is in: build_proj.py carry_over). Never raises: a projection run goes on without the weather."""
+    """adjust(), or on trouble the last run's numbers for the same week if they're under a day old, or None. A game under way keeps what the last run gave it, whatever happens now, so the
+    weather in a number doesn't change after kickoff (a game whose score is in: build_proj.py carry_over). Never raises: a projection run goes on without the weather."""
     now = now or datetime.now(timezone.utc); w = None; old = (prev or {}).get("wx") if (prev or {}).get("season") == season and (prev or {}).get("week") == week else None
     try:
         w = adjust(todo, now, ask); n = sum("parts" in g for g in w["games"].values())
