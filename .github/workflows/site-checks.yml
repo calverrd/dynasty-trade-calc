@@ -150,6 +150,11 @@ jobs:
         if: always()
         run: node tests/site/check_draft_list.mjs .   # Tailwind from its CDN, as above
 
+      # the same functions lifted out of the page and run in Node (Dec 24, Fable's second read): odd leagues, a rookie with no odds, the note. No browser, about a second
+      - name: Draft list, the maths alone
+        if: always()
+        run: node tests/site/check_draft_list_maths.mjs .
+
       # the Draft Board's real-draft averages (scripts/drafts/rookie_adp.py, Dec 24) against a made-up Sleeper; no network, a few seconds
       - name: Rookie draft averages
         if: always()

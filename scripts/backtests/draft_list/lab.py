@@ -37,14 +37,14 @@ LEAGUES = {"A": (L(12, 2, 3, 3, 1, tep=.5, b100=1.0), "sf", 4), "B": (L(24, 1, 2
 
 
 class Lab:
-    def __init__(self, raw, last):
-        """last = the last season whose results may be read"""
+    def __init__(self, raw, last, first=2011, odds=None):
+        """last = the last season whose results may be read; first, odds: older.py's, for classes 2005-2010"""
         c = ["player_id", "position", "season", "week", "season_type", "passing_yards", "passing_tds", "passing_interceptions", "sack_fumbles_lost", "passing_2pt_conversions", "rushing_yards", "rushing_tds",
              "rushing_fumbles_lost", "rushing_2pt_conversions", "receptions", "receiving_yards", "receiving_tds", "receiving_fumbles_lost", "receiving_2pt_conversions", "special_teams_tds"]
-        w = pd.concat([pd.read_csv(f"{raw}/stats_player_week_{y}.csv", usecols=c, low_memory=False) for y in range(2011, last + 1)], ignore_index=True)
+        w = pd.concat([pd.read_csv(f"{raw}/stats_player_week_{y}.csv", usecols=c, low_memory=False) for y in range(first, last + 1)], ignore_index=True)
         w["position"] = w.position.replace({"FB": "RB", "HB": "RB"}); self.w = w[(w.season_type == "REG") & w.position.isin(POS)].fillna(0).reset_index(drop=True); self.last = last; self._s = {}; self._f = {}
         d = pd.read_csv(f"{raw}/draft_picks.csv", low_memory=False); d["position"] = d.position.replace({"FB": "RB", "HB": "RB"}); d = d[d.position.isin(POS)][["season", "pick", "position", "gsis_id"]].rename(columns={"season": "yr", "position": "pos"})
-        o = pd.read_csv(os.path.join(HERE, "..", "prospects_v3", "live_on_b2s.csv")); o = o[o.pick.notna() & (o.yr <= 2026)]; o["pick"] = o.pick.astype(int)
+        o = pd.read_csv(os.path.join(HERE, "..", "prospects_v3", "live_on_b2s.csv")) if odds is None else odds; o = o[o.pick.notna() & (o.yr <= 2026)]; o["pick"] = o.pick.astype(int)
         down = lambda v: np.floor((v + 1e-9) * 10) / 10      # as the page's file rounds them
         D = d.merge(o[["pos", "yr", "pick", "name", "p_head", "p_second", "p_top", "best_two"]], on=["pos", "yr", "pick"]); D["h"], D["s"], D["t"] = down(D.p_head), down(D.p_second), down(D.p_top)
         D["b2"] = (np.floor((D.best_two.fillna(0) + 1e-9) * 100) / 100); self.D = D.sort_values(["yr", "pick"]).reset_index(drop=True)
@@ -184,6 +184,12 @@ def cell(lab, l, fmt, O, learn=range(2011, 2024)):
     y = lab.worth(l, YEARS, learn); return [[int(round(v)) for v in lab.tier_worth(y, p)] for p in POS], [round(float(v), 5) for v in lab.curve(y, O[fmt])]
 
 
+def tested(record, J):
+    """January's outcome (out/jan.json, written by jan.run) into the page's file: the class and the % for PLAN's sentence, and off for a kind of league under its floor. The page reads both (dlNote, dlOff), so nothing on it is edited with the result in hand"""
+    for p, q in J["pairs"].items(): record["pairs"][p]["tests"] = [dict(cls=J["cls"], pct=q["main"])]; record["pairs"][p].update(dict(off=True) if q["verdict"] == "DON'T SHIP" else {})
+    return record
+
+
 def main():
     a = sys.argv[1:]
     if not a or a[0] not in ("--history", "--checks", "--settings", "--build", "--cases", "--jan"): sys.exit(__doc__)
@@ -262,6 +268,8 @@ def main():
                 if t == 24 and s: continue      # 24 teams can't start two QBs each
                 fmt = "sf" if s or t == 24 else "1qb"; q, b = cell(lab, L(t, rb, wr, fx, s, rec=r, tep=te), fmt, O); rows[f"{t}|{s}|{te:g}|{r:g}|{rb}|{wr}|{fx}"] = [v for z in q for v in z] + b
             h = json.load(open(os.path.join(HERE, "out", "history.json"))); out = dict(version="draft-list 2026-12-24", w=W_MARKET, years=YEARS, classes=[2011, 2023], through=2025, record=dict(avg=round(float(np.mean(list(h["by_class"].values()))), 1), up=sum(v > 0 for v in h["by_class"].values()), n=len(h["by_class"]), pairs={p: dict(avg=round(float(np.mean(list(v["by_class"].values()))), 1), up=sum(x > 0 for x in v["by_class"].values()), sd=round(float(np.std(list(v["by_class"].values()), ddof=1)), 1), last3=round(float(np.mean([v["by_class"][str(c)] for c in (2021, 2022, 2023)])), 1)) for p, v in h["pairs"].items()}), marks=MARKS, key=["teams", "superflex", "TE bonus", "catch", "RB spots", "WR spots", "flex spots"], grid={k: list(v) for k, v in GRID.items()}, cols=[f"{p}{i}" for p in POS for i in ("star", "hit", "starter", "bust")] + ["b0", "b1", "b2"], rows=rows)
+            jf = os.path.join(HERE, "out", "jan.json")
+            if os.path.exists(jf): tested(out["record"], json.load(open(jf)))
             json.dump(out, open(a[2], "w"), separators=(",", ":")); say(f"wrote {len(rows)} rows, {os.path.getsize(a[2]) // 1024} KB"); return
     open(os.path.join(HERE, "out", f), "w").write("\n".join(say_) + "\n")
 
