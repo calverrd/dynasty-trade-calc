@@ -53,8 +53,8 @@ for nm, m in (("Big", oos <= -10), ("Some", (oos <= -5) & (oos > -10)), ("Slight
     q = new & m; w = Y["pass"][1][q]; d = rng.integers(0, q.sum(), (N, int(q.sum()))); r = 100 * (act[q][d] * w[d]).sum(1) / w[d].sum(1) - base
     say(f"{nm}: {int(q.sum())} games, {100 * np.average(act[q], weights=w) - base:+.1f} [{np.percentile(r, 5):+.1f}, {np.percentile(r, 95):+.1f}] / {np.average(oos[q], weights=w):+.1f}")
 say(f"correlation, {int(new.sum())} outdoor games: {np.corrcoef(oos[new], act[new])[0, 1]:.2f}")
-page = {"note": "What each kind of weather has added to or taken off fantasy points, in percent, against an ordinary day outdoors: [change, low, high], 90% range. scripts/backtests/weather_report (PLAN.md, second step). Read by the Weather tab only",
+page = {"note": "What each kind of weather has added to or taken off fantasy points, in percent, against an ordinary day outdoors: v = [change, low, high] with a 90% range, ok = 1 when the range leaves out 0. scripts/backtests/weather_report (PLAN.md, second step). Read by the Weather tab only",
         "seasons": [2000, 2026], "through": int(g[g.season == 2026].week.max()), "games": int(known.sum()), "indoor_games": int(C["Indoors"].sum()), "cols": list(GROUP),
-        "parts": {nm: {"g": int(m.sum()), "v": [[round(x, 1) for x in R[k][i + 1]] for k in GROUP]} for i, (nm, m) in enumerate(terms)}}
+        "parts": {nm: {"g": int(m.sum()), "v": [[round(x, 1) for x in R[k][i + 1]] for k in GROUP], "ok": [int(not (R[k][i + 1][1] <= 0 <= R[k][i + 1][2])) for k in GROUP]} for i, (nm, m) in enumerate(terms)}}
 if OUT: json.dump(page, open(OUT, "w"), separators=(",", ":"))
 open(f"{HERE}/out/parts.txt", "w").write("\n".join(lines) + "\n")

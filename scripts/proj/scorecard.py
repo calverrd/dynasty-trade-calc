@@ -54,6 +54,9 @@ The learned mix (Dec 22 2026, scripts/proj/mix.py): from the first run that logs
 blend. "mix" grades it beside the blend and Sleeper on the same players; "blend" stays the old fixed-weight number in every block, so the older
 tests keep their yardstick.
 
+Weather in the shown number (Dec 23 2026, scripts/proj/wx.py): from the first run that logs it (the snapshot's "wx": a percent by team and position) "weather" grades the players it moved,
+the shown number beside the same number without it.
+
 Usage: python scripts/proj/scorecard.py RAW_DIR DATA_DIR   (RAW_DIR = build_proj.py's download folder)
 """
 from __future__ import annotations
@@ -285,14 +288,14 @@ def main():
         rows, qb_rule = [], {"fixed": 0, "old": 0}
         for sid, (a_ppr, a_qb6) in act.items():
             # final = last snapshot before this player's team kicked off; first = the week's earliest snapshot
-            row = None
+            row, wxs = None, None
             for s, t in zip(snaps, runs):
                 r = s["p"].get(sid)
                 if r is None:
                     continue
                 tm = r[5]
                 if tm and tm in ko and t < ko[tm]:
-                    row = (r, s["run"])
+                    row, wxs = (r, s["run"]), (s.get("wx") or {}).get(tm) or {}
             first = next((s["p"][sid] for s, t in zip(snaps, runs) if sid in s["p"] and s["p"][sid][5] in ko and t < ko[s["p"][sid][5]]), None)
             if row is None or first is None:
                 continue
@@ -307,6 +310,8 @@ def main():
             rec = dict(sid=sid, stat=sid in stat, onfield=sid in onfield, pos=pos, tm=r[5], actual=a_ppr, ours=r[0], sleeper=r[2], blend=r[2] + wt * (r[0] - r[2]), run=run)
             if len(r) > 8 and r[8] is not None:   # the learned mix, when this run logged it: what the page showed
                 rec.update(shown=float(r[8]), ranked=len(r) > 9 and r[9] is not None)
+                if wxs.get(pos):
+                    rec.update(no_wx=float(r[8]) / (1 + float(wxs[pos]) / 100))
             f0 = list(first); f0[2] = sl_ppr(f0)
             if f0[0] is not None and f0[2] is not None:
                 rec.update(ours_first=f0[0], sleeper_first=f0[2], blend_first=f0[2] + wt * (f0[0] - f0[2]))
@@ -337,6 +342,9 @@ def main():
         mx = df.dropna(subset=["shown"]) if "shown" in df.columns else pd.DataFrame()
         if len(mx):
             wk["mix"] = {**grade(mx, ["sleeper", "blend", "shown"]), "ranked": int(mx.ranked.astype(bool).sum())}
+        wx = df.dropna(subset=["no_wx"]) if "no_wx" in df.columns else pd.DataFrame()
+        if len(wx):
+            wk["weather"] = grade(wx, ["no_wx", "shown"])
         fd = df.dropna(subset=["ours_first"])
         if len(fd) and len(snaps) > 1:
             wk["first_vs_final"] = {"first_run": snaps[0]["run"], "n": int(len(fd)),

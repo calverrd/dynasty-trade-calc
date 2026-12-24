@@ -13,6 +13,14 @@ function kickoffs(ROOT, shift = 0) {
   return g;
 }
 const hash = s => { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return (h >>> 0) / 2 ** 32; };
+// (Dec 23) the forecast service (api.open-meteo.com), as it answers the Weather tab: one place by itself, several as a list. A place and an hour always get the same made-up weather: colder
+// the farther from the equator, now and then wind, rain or snow. sky(lat, lon, ms) changes any part of an hour: { t °F, w mph, g gust, p chance %, mm, sn cm of snow, c sky code }
+const FC = { temperature_2m: 't', wind_speed_10m: 'w', wind_gusts_10m: 'g', precipitation_probability: 'p', precipitation: 'mm', snowfall: 'sn', weather_code: 'c' };
+export function forecast(url, sky = () => ({})) {
+  const q = new URL(url).searchParams, la = q.get('latitude').split(',').map(Number), lo = q.get('longitude').split(',').map(Number), time = [], r1 = x => Math.round(x * 10) / 10; for (let t = Date.parse(`${q.get('start_date')}T00:00Z`); t <= Date.parse(`${q.get('end_date')}T23:00Z`); t += H) time.push(t);
+  const one = (a, o, t) => { const d = `${a}|${o}|${Math.floor(t / 864e5)}`, T = r1(100 - 1.6 * Math.abs(a) + 24 * (hash(d + 't') - 0.5)), w = r1(3 + 22 * hash(d + 'w') ** 2), wet = hash(d + 'r') > 0.6, mm = wet ? r1(3 * hash(`${d}${t}`)) : 0; return { t: T, w, g: r1(w * 1.7), p: wet ? 60 : 5, mm, sn: T <= 34 ? r1(mm * 0.9) : 0, c: wet ? (T <= 34 ? 73 : 63) : 2, ...sky(a, o, t) }; };
+  const L = la.map((a, i) => { const v = time.map(t => one(a, lo[i], t)); return { latitude: a, longitude: lo[i], hourly: { time: time.map(t => new Date(t).toISOString().slice(0, 16)), ...Object.fromEntries(q.get('hourly').split(',').map(k => [k, v.map(z => z[FC[k]])])) } }; }); return L.length === 1 ? L[0] : L;
+}
 // M: { now (ISO), week, type: regular / post / off / pre, season, field (playoff teams), fresh (a new league year), pws (first
 //   playoff week, 15), reseed / twoWeek (Sleeper's playoff settings), div (4 divisions), kdef (a kicker and a D/ST start),
 //   hurt (a starter in a game being played goes Out), tie (the 4 v 5 seeds' game ends level, not yet settled by Sleeper; 'settled': Sleeper has it for the lower seed, as after a commissioner's change),
@@ -84,7 +92,9 @@ export function buildMoment(ROOT, M) {
   const pw = M.projWeek != null ? M.projWeek : Math.max(1, Math.min(18, M.type === 'regular' ? M.week : 18)), wkG = KO.filter(g => g.week === pw), sun = Math.max(...wkG.filter(g => new Date(g.date + 'T12:00Z').getUTCDay() === 0).map(g => g.ko)), built = Math.min(now, sun - 4.4 * H);
   const ps = M.projSeason || season, files = {
     'data/proj.json': b => ({ ...b, season: ps, week: pw, built: new Date(built).toISOString().slice(0, 16) + 'Z', teams: wkG.filter(g => g.ko > built).flatMap(g => [g.home, g.away]).map(t => ALIAS[t] || t).sort() }),
-    'data/streamers.json': b => ({ ...b, season: ps, week: pw, run: new Date(built).toISOString().slice(0, 16) + 'Z', ko: Object.fromEntries(wkG.flatMap(g => [g.home, g.away].map(t => [ALIAS[t] || t, new Date(g.ko).toISOString().slice(0, 16) + 'Z']))) }) };
+    'data/streamers.json': b => ({ ...b, season: ps, week: pw, run: new Date(built).toISOString().slice(0, 16) + 'Z', ko: Object.fromEntries(wkG.flatMap(g => [g.home, g.away].map(t => [ALIAS[t] || t, new Date(g.ko).toISOString().slice(0, 16) + 'Z']))) }),
+    // the Weather tab's schedule, on this world's kickoffs: the 2026 file as it stood on Dec 23 2026 (the live one becomes the next season's); written by the same runs as proj.json
+    'data/venues.json': () => { const v = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/site/fixtures/venues-2026.json'), 'utf8')), at = r => KO.find(g => g.week === r[0] && (ALIAS[g.home] || g.home) === r[1]).ko + (ps - season) * 364 * 864e5; return { ...v, season: ps, g: v.g.map(r => [r[0], r[1], r[2], new Date(at(r)).toISOString().slice(0, 16) + 'Z', r[4]]) }; } };
   // season stats as they stood after the last Tuesday refresh
   const thru = M.season && M.season > 2026 ? 18 : M.type === 'regular' ? M.week - 1 : 18;
   files['data/stats/2026.json'] = b => { const o = { ...b, final: thru >= 18 && !!b.final, weeks: Math.min(b.weeks, thru), players: {} };   // (Dec 22) once the real season is over its file says final; at a moment inside it, it isn't

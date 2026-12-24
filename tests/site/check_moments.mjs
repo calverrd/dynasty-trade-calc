@@ -16,7 +16,7 @@
 // Failures: Sleeper down, matchups / schedule / brackets down, no projections file, last week's projections, each data file missing.
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=] OFFLINE=1 [TW_CSS=] [ONLY=<moment,..>] [SHARD=1/2] [V=1: list passes too] [DUMP=<folder for each tab's text>] node tests/site/check_moments.mjs [root]
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildMoment } from './moments.mjs';
+import { buildMoment, forecast } from './moments.mjs';
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8798), OFF = process.env.OFFLINE === '1', DUMP = process.env.DUMP || '', ONLY = (process.env.ONLY || '').split(',').filter(Boolean);
 const FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');   // the fixture's data come from this checkout, also when ROOT is an older one
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
@@ -49,7 +49,8 @@ const bad = re => u => re.test(u);
 const FAILS = { 'sleeper-down': { at: 'wk10-sun-mid', dead: bad(/api\.sleeper\./) }, 'matchups-down': { at: 'wk15-mon-night', dead: bad(/\/matchups\//) }, 'schedule-down': { at: 'wk15-mon-night', dead: bad(/\/schedule\//) },
   'brackets-down': { at: 'wk15-mon-night', dead: bad(/_bracket/) }, 'state-down': { at: 'wk15-mon-night', dead: bad(/\/state\/nfl/) }, 'no-proj-file': { at: 'wk15-mon-night', dead: bad(/data\/proj\.json/) },
   'proj-feed-down': { at: 'wk15-mon-night', dead: bad(/api\.sleeper\.com/), league: true }, 'stale-proj': { at: 'wk15-wed', M: { projWeek: 14 } }, 'no-stats': { at: 'wk15-wed', dead: bad(/data\/stats\//) }, 'no-lines': { at: 'wk15-wed', dead: bad(/data\/lines\.json/) },
-  'no-depth-chart': { at: 'wk15-wed', dead: bad(/data\/(depth-chart|player-context|age-curves)\.json/) }, 'no-boards': { at: 'wk15-wed', dead: bad(/data\/(rookie-y2|pick-odds|board-consensus|[a-z]+-board|predraft-[a-z0-9]+|prospects-2028|prospects-beta|rookies-beta)\.json/) }, 'no-reports': { at: 'wk15-wed', dead: bad(/data\/(reports\/|streamers|stream-scorecard|proj-scorecard|kdst-scorecard|finish-ranges)/) } };
+  'no-depth-chart': { at: 'wk15-wed', dead: bad(/data\/(depth-chart|player-context|age-curves)\.json/) }, 'no-boards': { at: 'wk15-wed', dead: bad(/data\/(rookie-y2|pick-odds|board-consensus|[a-z]+-board|predraft-[a-z0-9]+|prospects-2028|prospects-beta|rookies-beta)\.json/) }, 'no-reports': { at: 'wk15-wed', dead: bad(/data\/(reports\/|streamers|stream-scorecard|proj-scorecard|kdst-scorecard|finish-ranges)/) },
+  'forecast-down': { at: 'wk15-wed', dead: bad(/open-meteo/) }, 'no-venues': { at: 'wk15-wed', dead: bad(/data\/(venues|weather-effect)\.json/) } };
 let pass = 0, fail = 0; const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ok = (m, c, x) => { if (c) pass++; else fail++; if (!c || process.env.V) console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x != null ? ' :: ' + String(x).slice(0, 420) : ''}`); return c; };
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -67,6 +68,7 @@ async function open(M, dead, width) {
     if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? route.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }) : route.continue();
     if (/api\.sleeper\.com/.test(u.host)) return js(route, B.sleeperProj(url));
     if (/api\.sleeper\.app/.test(u.host)) { if (/schedule\/nfl/.test(u.pathname)) return js(route, B.schedOf(+u.pathname.split('/').pop())); const b = B.body[u.pathname.replace('/v1', '')]; return js(route, b !== undefined ? b : []); }
+    if (/open-meteo/.test(u.host)) return js(route, forecast(url));   // the Weather tab's forecast (Dec 23)
     if (/fantasycalc/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });
     return route.fulfill({ body: '' });
   });
@@ -138,7 +140,7 @@ async function league(name, M, S) {
 const ALL = { ...MOMENTS, ...Object.fromEntries(Object.entries(FAILS).filter(([k]) => k !== 'no-stats' && k !== 'sleeper-down').map(([k, F]) => [k, { ...MOMENTS[F.at], ...(F.M || {}) }])) };
 const wk0 = iso => new Date(Date.parse(iso) - 5 * 36e5).toISOString().slice(0, 10);   // the date in Eastern time
 const TABS = [['calc'], ['chart'], ['trades'], ['league', 'rankings'], ['league', 'season'], ['league', 'draft'], ['league', 'history'], ['rbs'], ['rbs', 'beta'], ['pros'], ['pros', 'beta'], ['draft'], ['buckets'], ['scout', 'signals'], ['scout', 'depth'], ['scout', 'waivers'], ['scout', 'cheat'], ['scout', 'movers'],
-  ['stats', 'players'], ['stats', 'proj'], ['stats', 'stream'], ['stats', 'usage'], ['report'], ['about']];
+  ['stats', 'players'], ['stats', 'proj'], ['stats', 'stream'], ['stats', 'usage'], ['report'], ['weather'], ['about']];
 async function read(name, S, width) {
   const { page, ev, errs } = S;
   for (const [t, sub] of TABS) {
@@ -177,6 +179,13 @@ async function read(name, S, width) {
       if (wk.some(g => g.status !== 'pre_game') && wk.some(g => g.status === 'pre_game' && g.date > wk0(T0.now))) { const card = await page.evaluate(() => { const e = document.getElementById('scoutInjury'); return e ? [...e.querySelectorAll('div')].filter(d => !d.querySelector('div')).map(d => d.textContent).filter(z => /^(Your bench|Best free agents):/.test(z)).join(' ') : ''; });
         const late = Object.values(B.names).filter(z => { const s1 = B.statusOf(T0.week, z[2]); return s1 && s1 !== 'pre_game' && card.includes(`${z[0]} `); }).map(z => z[0]); ok(`${at}: no fill-in whose game has started`, !late.length, late.join(', ')); } }
     if (T0 && T0.type === 'regular' && t === 'stats' && sub === 'proj' && S.B.sched.some(g => g.week === T0.week && g.status === 'complete') && name in MOMENTS) ok(`${at}: players who have played are marked`, / · played/.test(x), x.slice(400, 600));
+    // (Dec 23) Weather: the week with a game still to finish, each game of it once: a card outdoors, a row under Indoors, or the line of games already played; after the last one, and until the next season's file is there, it says the season is over
+    if (T0 && t === 'weather' && name !== 'no-venues') {
+      const end4 = g => Date.parse(g.ko) + 4 * 36e5, V = S.B.files['data/venues.json'](), G = V.g.map(([w, h, a, ko]) => ({ w, h, a, ko })), key = z => ({ LA: 'LAR' }[z] || z), wk = Math.min(...G.filter(g => end4(g) > Date.parse(T0.now)).map(g => g.w)), now = Date.parse(T0.now);
+      if (!isFinite(wk)) ok(`${at}: says the season is over`, /The regular season is over/.test(x) && /What weather has done to fantasy points/.test(x), x.slice(0, 200));
+      else { const L = await page.evaluate(() => [[...document.querySelectorAll('#wxRoot [data-wxgame]')].map(e => e.dataset.wxgame), [...document.querySelectorAll('#wxRoot [data-wxin]')].map(e => e.dataset.wxin), ((document.querySelector('#wxRoot [data-wxdone]') || { textContent: '' }).textContent.match(/@ [A-Z]+/g) || []).map(z => z.slice(2)), [...document.querySelectorAll('#wxRoot [data-wxlevel]')].length]), W = G.filter(g => g.w === wk);
+        ok(`${at}: Week ${wk}, every game once, the finished ones in their line`, new RegExp(`Weather · Week ${wk}\\b`).test(x) && JSON.stringify([...L[0], ...L[1], ...L[2]].sort()) === JSON.stringify(W.map(g => key(g.h)).sort()) && JSON.stringify(L[2].slice().sort()) === JSON.stringify(W.filter(g => end4(g) <= now).map(g => key(g.h)).sort()), L);
+        if (name === 'forecast-down') ok(`${at}: says the forecast didn't load`, /The forecast didn't load\. Try again/.test(x) && !L[3], x.slice(0, 200)); else ok(`${at}: a level on every outdoor game within two weeks`, L[3] === (Math.min(...W.map(g => Date.parse(g.ko))) - now > 15 * 864e5 ? 0 : L[0].length), [L[3], L[0].length]); } }
     const s = x.match(STUCK); ok(`${at}: nothing stuck loading`, !s, s && [...new Set(s)].slice(0, 3).join(' | '));
     if (name === 'sleeper-down' && t === 'league') ok(`${at}: a saved league isn't "no league"`, /Sleeper isn't answering/.test(x) && !/No league synced yet/.test(x), x.slice(0, 160));
     const loop = Object.entries(S.D.n).filter(([, c]) => c > 12); ok(`${at}: no file asked for over and over`, !loop.length, loop.map(([u, c]) => `${u} ×${c}`).join(', '));

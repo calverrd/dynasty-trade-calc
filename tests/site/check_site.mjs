@@ -9,7 +9,7 @@
 // Usage: node tests/site/check_site.mjs [repo root]. Env: PW_MODULE (path to playwright), OFFLINE=1 + TW_CSS (no network:
 // stub Tailwind's CDN and the NFL schedule), PORT.
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildLeague } from './fixture.mjs';
+import { buildLeague } from './fixture.mjs'; import { forecast } from './moments.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.');
 const PORT = +(process.env.PORT || 8790), OFFLINE = !!process.env.OFFLINE;
@@ -39,7 +39,7 @@ const srv = http.createServer((q, r) => {
 }).listen(PORT);
 
 const { L, body: SL } = buildLeague(ROOT);
-const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'about'];
+const TABS = ['calc', 'chart', 'trades', 'league', 'rookies', 'pros', 'draft', 'buckets', 'scout', 'stats', 'report', 'weather', 'about'];
 const PICK = JSON.parse(fs.readFileSync(path.join(ROOT, 'data/pick-odds.json'), 'utf8'));
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});   // CHROME_PATH: local runs
 
@@ -64,6 +64,7 @@ async function openSite(width, query = '') {
       return route.fulfill({ body: JSON.stringify(b !== undefined ? b : []), contentType: 'application/json' });
     }
     if (/api\.fantasycalc\.com|api\.sleeper\.com/.test(u.host)) return route.fulfill({ status: 500, body: 'x' });   // the site falls back to the repo's copies
+    if (/open-meteo/.test(u.host)) return route.fulfill({ body: JSON.stringify(forecast(u.href)), contentType: 'application/json', headers: { 'access-control-allow-origin': '*' } });   // the Weather tab's forecast (Dec 23)
     return route.fulfill({ body: '' });   // fonts, avatars, anything else: empty
   });
   await page.goto(`http://localhost:${PORT}/index.html${query}#calc`);

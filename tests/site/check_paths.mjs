@@ -1,6 +1,6 @@
 // The same place reached by a different road must read the same (Dec 23 2026). The other page checks open one league with everything loaded; these bugs lived in between: another league
 // was up before, a file landed late, an answer was lost, a slider went out and back. Two made-up leagues, Alpha (superflex, full PPR) and Bravo (one QB, half PPR, a kicker and a
-// D/ST, 8 playoff teams, divisions), 26 tabs and sub-tabs plus a built trade and four player cards. No live league, no network.
+// D/ST, 8 playoff teams, divisions), 27 tabs and sub-tabs plus a built trade and four player cards. No live league, no network.
 //   R. Bravo opened, or switched to from Alpha; Alpha opened, or gone back to: every place reads the same
 //   O. a tab opened before the league is in, its answers landing in a random order: it ends up as it reads with everything there
 //   D. the injury file last: lineups, waiver levels and the best free agents leave out long-term injured players all the same
@@ -22,7 +22,7 @@
 //   P. a phone: Back with a filter sheet open leaves none over the next tab; a phone turned gets the lists of its new width; Profile Buckets' table fits the width it's drawn at
 // Usage: [OFFLINE=1 TW_CSS=<sheet>] node tests/site/check_paths.mjs [repo root]. Env: PW_MODULE, CHROME_PATH, PORT (default 8830), ONLY=R,O (sections), JOBS (pages at once, default 2), BROWSER=webkit (Safari's engine), V=1.
 import http from 'http'; import fs from 'fs'; import path from 'path';
-import { buildMoment } from './moments.mjs';
+import { buildMoment, forecast } from './moments.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8830), OFF = process.env.OFFLINE === '1', ONLY = (process.env.ONLY || '').split(',').filter(Boolean), JOBS = +(process.env.JOBS || 2);
 const BROWSER = process.env.BROWSER || 'chromium', { [BROWSER]: engine } = await import(process.env.PW_MODULE || 'playwright');
@@ -37,7 +37,7 @@ const srv = http.createServer((q, r) => {
 const browser = await engine.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
 const M = { now: '2026-12-17T18:00Z', week: 15, type: 'regular' }, LB = '900000000000000002', NAME = { A: 'Alpha', B: 'Bravo' };
 const rand = a => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const DATA = url => /json|sleeper/.test(url) && !/\.(html|js|css)(\?|$)/.test(url);
+const DATA = url => /json|sleeper|open-meteo/.test(url) && !/\.(html|js|css)(\?|$)/.test(url);
 
 // o: { on: 'A' | 'B', hash, width, tz, tweak: (Sleeper's answers, the open league's id) => changes, store: {localStorage}, bare (nothing saved: the site's own first league, answered as Alpha), pre: a function run before the page, proj: Sleeper's projections => changed, delay: url => ms, noWait, edit: { file: json => json } }. S.gate: a RegExp whose answers wait while it's set; S.fail: { re, st } (no st: the connection drops)
 async function open(o = {}) {
@@ -62,6 +62,7 @@ async function open(o = {}) {
     if (/cdn\.tailwindcss\.com/.test(u.host)) return OFF ? r.fulfill({ body: 'window.tailwind = window.tailwind || {};', contentType: 'text/javascript' }).catch(() => 0) : r.continue().catch(() => 0);
     if (/api\.sleeper\.com/.test(u.host)) return js(r, (o.proj || (x => x))(A.sleeperProj(url)));
     if (/api\.sleeper\.app/.test(u.host)) { const q = o.bare && body[p] === undefined ? p.replace(/^\/league\/\d+/, `/league/${LA}`) : p, x = /schedule\/nfl/.test(p) ? A.schedOf(+p.split('/').pop()) : body[q] !== undefined ? body[q] : []; return js(r, q !== p && x.league_id ? { ...x, league_id: p.split('/')[2] } : x); }
+    if (/open-meteo/.test(u.host)) return js(r, forecast(url));   // the Weather tab's forecast (Dec 23)
     return /fantasycalc/.test(u.host) ? js(r, {}, 500) : r.fulfill({ body: '' }).catch(() => 0); });
   // offline: the sheet goes into every page, the embedded ones too, as Tailwind's own script does on the site (a heading in capitals reads in capitals)
   if (OFF && process.env.TW_CSS) await page.addInitScript(css => { const add = () => { const s = document.createElement('style'); s.textContent = css; document.head.appendChild(s); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', add); else add(); }, fs.readFileSync(process.env.TW_CSS, 'utf8'));
@@ -79,7 +80,7 @@ async function open(o = {}) {
   S.done = async m => { ok(`${m}: no page errors`, !errs.length, errs.slice(0, 2)); await ctx.close(); };
   if (!o.noWait) { await S.in(on); await S.idle(); } return S;
 }
-const PLACES = ['calc', 'chart', 'league/rankings', 'league/season', 'league/draft', 'league/history', 'rookies', 'rbs/beta', 'pros', 'draft', 'buckets', 'trades', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'scout/movers', 'stats/players', 'stats/proj', 'stats/stream', 'stats/usage', 'report', 'about',
+const PLACES = ['calc', 'chart', 'league/rankings', 'league/season', 'league/draft', 'league/history', 'rookies', 'rbs/beta', 'pros', 'draft', 'buckets', 'trades', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'scout/movers', 'stats/players', 'stats/proj', 'stats/stream', 'stats/usage', 'report', 'weather', 'about',
   'calc/trade', 'card/Josh Allen|QB|overview', 'card/Josh Allen|QB|value', 'card/Puka Nacua|WR|outlook', 'card/Puka Nacua|WR|stats'];
 const FRAME = { trades: 'trades.html', draft: 'draft-board.html', buckets: 'bucket-explorer.html', report: 'report.html', pros: 'prospects.html', rbs: 'rookies-beta.html' };
 async function go(S, place) { const { page, ev } = S, i = place.indexOf('/'), t = i < 0 ? place : place.slice(0, i), sub = i < 0 ? '' : place.slice(i + 1);
@@ -109,7 +110,7 @@ const RUN = {
     ok('R. the two leagues do read differently', PLACES.filter(p => a0[p] !== direct[p]).length > 20); await S.pick('B'); same('R. Bravo, opened or switched to', direct, await read(S)); await S.pick('A'); same('R. Alpha, opened or gone back to', a0, await read(S)); await S.done('R. Alpha, Bravo, Alpha');
   },
   O: async () => {
-    const W = await open({ on: 'B' }); await read(W); const PL = ['chart', 'league/season', 'league/draft', 'league/history', 'buckets', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'scout/movers', 'stats/players', 'stats/proj', 'stats/stream', 'stats/usage', 'about'], warm = await read(W, PL); await W.done('O. everything there');
+    const W = await open({ on: 'B' }); await read(W); const PL = ['chart', 'league/season', 'league/draft', 'league/history', 'buckets', 'scout/signals', 'scout/depth', 'scout/waivers', 'scout/cheat', 'scout/movers', 'stats/players', 'stats/proj', 'stats/stream', 'stats/usage', 'weather', 'about'], warm = await read(W, PL); await W.done('O. everything there');
     let i = 0; for (const p of PL) { const seed = +(process.env.SEED || 1) * 1000 + i++, rnd = rand(seed), S = await open({ on: 'B', hash: `#${p.split('/')[0]}`, noWait: true, delay: url => (DATA(url) ? 2500 * rnd() : 0) });
       await go(S, p).catch(() => 0); await S.in('B'); await go(S, p); await S.idle(3); const x = await settle(S, p); ok(`O. ${p}, opened early, answers in random order (seed ${seed})`, x === warm[p], apart(warm[p], x)); await S.done(`O. ${p}`); }
   },
@@ -184,7 +185,7 @@ const RUN = {
     const S = await open({ on: 'A' }), line = () => S.page.$eval('#statsScoring', e => e.textContent); for (const sub of ['usage', 'stream', 'proj', 'players']) { await S.pick('A'); await go(S, `stats/${sub}`); await sleep(300); ok(`S. Stats ${sub}: Alpha's scoring line`, /^Points: Alpha scoring/.test(await line()), await line()); await S.pick('B'); await sleep(200); ok(`S. Stats ${sub}, Bravo picked while it's open: Bravo's`, /^Points: Bravo scoring/.test(await line()), await line()); } await S.done('S. the scoring line');
   },
   K: async () => {
-    const off = () => ['localStorage', 'sessionStorage'].forEach(k => Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } })), PL = ['calc', 'chart', 'league/rankings', 'league/season', 'scout/signals', 'scout/waivers', 'stats/players', 'report', 'about'];
+    const off = () => ['localStorage', 'sessionStorage'].forEach(k => Object.defineProperty(window, k, { configurable: true, get() { throw new DOMException('The operation is insecure.', 'SecurityError'); } })), PL = ['calc', 'chart', 'league/rankings', 'league/season', 'scout/signals', 'scout/waivers', 'stats/players', 'report', 'weather', 'about'];
     const V = await open({ bare: true, noWait: true, hash: '?me=Team1#calc' }); await V.until('owners.length === 12'); await V.idle(3); const fresh = await read(V, PL); await V.done('K. a first visit');
     const S = await open({ bare: true, noWait: true, hash: '?me=Team1#calc', pre: off }); if (!ok('K. storage off: a league loads', await S.until('owners.length === 12'), S.errs.slice(0, 2))) await S.ctx.close();
     else { await S.idle(3); same('K. storage off, as a first visit', fresh, await read(S, PL));
@@ -224,7 +225,7 @@ const RUN = {
     ok('K. a waiver row opened out is remembered by player', kept.length > 0 && kept.every((x, i) => x[0] === sid[i]), [kept.slice(0, 3), sid.slice(0, 3)]); const n0 = kept.length; await click(E, '#view-scout [data-wexp]'); await sleep(300); ok('K. and shows all of his notes', await E.page.evaluate(() => document.querySelectorAll('#view-scout [data-wexp]').length) === n0 - 1); await E.done('K. a waiver row opened out');
   },
   L: async () => {
-    const SUN = { now: '2026-12-20T18:00Z', week: 15, type: 'regular' }, WED = { now: '2026-12-23T18:00Z', week: 16, type: 'regular' }, PL = ['calc/trade', 'league/season', 'scout/waivers', 'stats/players', 'stats/proj', 'stats/stream', 'report'];
+    const SUN = { now: '2026-12-20T18:00Z', week: 15, type: 'regular' }, WED = { now: '2026-12-23T18:00Z', week: 16, type: 'regular' }, PL = ['calc/trade', 'league/season', 'scout/waivers', 'stats/players', 'stats/proj', 'stats/stream', 'report', 'weather'];
     const F = await open({ on: 'B', M: WED }), fresh = await read(F, PL), trade = S => S.ev(`JSON.stringify([st.A, st.B].map(x => x.map(a => P[a.id].name)).concat([T[st.tA].n, T[st.tB].n, st.tab]))`), pill = S => S.page.$eval('#syncPill', e => e.textContent); await F.done('L. opened on Wednesday');
     for (const [nm, act] of [['coming back to it', S => S.away(() => S.later(WED))], ['Sync', async S => { await S.later(WED); await click(S, '#btnSyncLive'); }]]) {
       const S = await open({ on: 'B', M: SUN }); await read(S, PL.slice(1)); await go(S, 'calc/trade'); const t0 = await trade(S); ok(`L. open since Sunday, ${nm}: the page is loaded again`, await S.again(() => act(S))); const t1 = await trade(S); ok(`L. ${nm}: with the trade, its teams and the tab`, t0 === t1, [t0, t1]); same(`L. open since Sunday, ${nm}`, fresh, await read(S, PL)); await S.done(`L. ${nm}`); }

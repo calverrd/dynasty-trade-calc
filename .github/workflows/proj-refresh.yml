@@ -93,6 +93,12 @@ jobs:
         continue-on-error: true
         run: python scripts/proj/build_lines.py proj_raw data/lines.json
 
+      # (Dec 23 2026, owner) the Weather tab's schedule: when and where each game is, from the same games.csv. The forecast itself is asked for by the page
+      - name: Where and when each game is (data/venues.json)
+        id: venues
+        continue-on-error: true
+        run: python scripts/proj/build_venues.py proj_raw data/venues.json
+
       # K and D/ST: freeze ours + Sleeper's pre-kickoff projections (data/projlog/*-kdst.json) and grade finished weeks
       # (data/kdst-scorecard.json): live check of the 2023-2025 backtest, incl. weekday vs closing lines
       - name: K / D/ST snapshot + scorecard
@@ -155,7 +161,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/proj.json data/lines.json data/lines-log.csv data/projlog data/proj-scorecard.json data/kdst-scorecard.json data/rookie-y2.json data/y2-log
-          for p in data/streamers.json data/streamlog data/stream-scorecard.json; do if [ -e "$p" ]; then git add "$p"; fi; done
+          for p in data/venues.json data/streamers.json data/streamlog data/stream-scorecard.json; do if [ -e "$p" ]; then git add "$p"; fi; done
           if git diff --cached --quiet; then
             echo "No changes."
           else
@@ -177,7 +183,7 @@ jobs:
       # (Dec 8) The steps above that may fail without stopping the run: report any that did, after the commit, so GitHub
       # emails and the badge isn't green. outcome, not conclusion (continue-on-error turns a failure's conclusion into success).
       - name: Report a failed projections step
-        if: ${{ !cancelled() && (steps.lines.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
+        if: ${{ !cancelled() && (steps.lines.outcome == 'failure' || steps.venues.outcome == 'failure' || steps.kdst.outcome == 'failure' || steps.grade.outcome == 'failure' || steps.y2.outcome == 'failure' || steps.y2s2.outcome == 'failure' || steps.y2log.outcome == 'failure' || steps.stream.outcome == 'failure' || steps.sgrade.outcome == 'failure') }}
         run: |
-          echo "::error::A projections step failed this run (lines ${{ steps.lines.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); data/proj.json and everything that worked were saved."
+          echo "::error::A projections step failed this run (lines ${{ steps.lines.outcome }}, venues ${{ steps.venues.outcome }}, K/DST ${{ steps.kdst.outcome }}, scorecard ${{ steps.grade.outcome }}, Year 2 ${{ steps.y2.outcome }}, Year 2 stage 2 ${{ steps.y2s2.outcome }}, Year 2 log ${{ steps.y2log.outcome }}, streamers ${{ steps.stream.outcome }}, streamer grades ${{ steps.sgrade.outcome }}); data/proj.json and everything that worked were saved."
           exit 1

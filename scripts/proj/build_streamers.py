@@ -298,6 +298,9 @@ def main():
         w = float(blend.get(pos, 0))
         pr = r[2] + w * (r[0] - r[2]) if r[0] is not None and r[2] is not None else r[2] if r[2] is not None else r[0]
         p6 = r[3] + w * (r[1] - r[3]) if pos == "QB" and r[1] is not None and r[3] is not None else None
+        # (Dec 23) this run's weather for his team (scripts/proj/wx.py), on a number the mix isn't in; the logged shown number below has it already
+        x = 1 + float((((src[t].get("wx") or {}).get(t) or {}).get(pos)) or 0) / 100
+        pr, p6 = None if pr is None else pr * x, None if p6 is None else p6 * x
         # (Dec 22 2026) the page's own number once a run logs it: the learned mix (scripts/proj/mix.py), and for QBs in 6-point leagues
         # the page's scaling of it (index.html projOf, NUMBERS N179)
         if len(r) > 8 and r[8] is not None and r[2] is not None:

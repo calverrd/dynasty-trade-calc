@@ -21,3 +21,10 @@ Big (-10 or worse): 398 games (7.8% of outdoor games), -15.5 / -15.1
 Some (-5 to -10): 500 games (9.8% of outdoor games), -5.4 / -6.8
 Slight (-2 to -5): 1500 games (29.5% of outdoor games), -3.5 / -3.2
 None: 2680 games (52.8% of outdoor games), -0.1 / -0.1
+
+out of sample: each season 2010-2026 by parts fit on the seasons before it (passing game)
+Big: 246 games, -13.8 [-16.4, -11.0] / -14.6
+Some: 276 games, -6.7 [-9.1, -4.3] / -7.7
+Slight: 896 games, -3.0 [-4.4, -1.5] / -2.8
+None: 1711 games, -0.5 [-1.5, +0.6] / -0.1
+correlation, 3129 outdoor games: 0.15
