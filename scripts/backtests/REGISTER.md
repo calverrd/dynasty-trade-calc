@@ -170,6 +170,16 @@ side checks are in prospects_v3/looks.
 - contracts_lab: own cap share, new paid competition, both (WR, TE).
 - Near-miss items 8–9 and R2-E / R2-F: young WR / TE cap share, log pick, Years 1–4, QB quality, QB change.
 
+## Team timeline and the multi-year outlook (its own dataset; section started Dec 23 2026)
+Player-seasons with 8+ games, base 1999–2024, and what the player did 1, 2 and 3 seasons later. Cap 8 a year.
+- **Lab 53 (Dec 12): 2 looks**, a flat ratio and a rebuilt age curve against the shipped one. Neither passed.
+- **Outlook lab (scripts/backtests/outlook_lab/PLAN.md, filed Dec 23 before any scored run): 4 looks**, so 6 of 8 for 2026:
+  1. a player forecast (his last two seasons, games, age, career stage, draft slot) against the shipped curve, as the Team timeline;
+  2. the same plus first downs per game;
+  3. odds a current starter is one again 2 (and 3) years out: the shipped WR formula's four inputs against the sell table's method;
+  4. those odds with games, career stage and draft slot added.
+- Base season 2025 stays unseen for January (J2, J4, J10, J11).
+
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
   that passed, under bias-matched scoring (JANUARY_PROCESS §7), on 2026 as the unseen season:
