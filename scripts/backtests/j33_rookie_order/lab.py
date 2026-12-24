@@ -29,7 +29,7 @@ def rookies(d, ids):
 
 def slots(drafts, ids, season, sf, tep=None):
     """{Sleeper id: middle slot} over that class's drafts. A draft that didn't take a player counts as "after the last pick", so somebody taken in most drafts isn't flattered by the ones that left
-    him out; anyone taken in under half has no slot. Returns (slots, drafts used, players under half)."""
+    him out; anyone taken in half or fewer has no slot. Returns (slots, drafts used, players under half)."""
     O = [o for d in drafts if d["season"] == season and d["sf"] == sf and (tep is None or (d["tep"] > 0) == tep) and (o := rookies(d, ids))]; at = [{p: i + 1 for i, p in enumerate(o)} for o in O]; every = {p for a in at for p in a}; out, under = {}, 0
     for p in every:
         got = [a[p] for a in at if p in a]

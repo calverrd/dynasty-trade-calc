@@ -1041,5 +1041,9 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - New: scripts/backtests/season_final.py (the guard), j33_rookie_order, j34_line_days, j39_neutral (PLAN.md and code in each), tests/proj/test_jan_labs.py. The plans' text moved out of jan_more/PLANS.md. JANUARY_RUNBOOK.md steps 17 to 19; NOTES J33 to J39.
 - No page, builder, model or data file changed. Nothing real was scored. Run on real files, without a score of anything new: J33's and J34's step 0 (both equal today's), J39's row check, and the lines' history.
 - Tests: 25, all passing; 21 deliberate breaks of the code, all caught (two weren't at first, and got better tests).
-- Found on the way: J7's Tuesday reading has to come from the saved Tuesday snapshots, so it has Weeks 14 to 17 at most.
-- Needs: Gemini's pass on the code; J7's REGISTER line and Tuesday script; the owner's `push`.
+- Gemini, the same evening, on 68f55fe: nothing wrong in any of the six points. Not read: the tests, the docs, the plans and the two live builders.
+- Checked against the code, all of it holds. Its note that the Raiders' 2020 "last season" falls back to the league average is right and touches 2020 only, which is reported apart. Its point on ties showed the J33 plan's words were
+  loose: a player taken in exactly half the drafts has no slot either. Words fixed, code the same.
+- Claude's mistake: the bundle asked Gemini for a J7 bar on four Tuesday weeks (it said 3 of 4). JANUARY_PROCESS §7 had stopped week counts on Dec 20. J7's Tuesday reading is its 2022-2025 backtest on Tuesday's lines; live weeks only veto. NOTES, the runbook and
+  the J34 plan now say so.
+- Needs: J7's script and plan (one commit, before the read); the owner's `push`.
