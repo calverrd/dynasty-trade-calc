@@ -8,6 +8,9 @@ The page (Stats tab → Projections, League tab → Matchups) shows, since Dec 2
     "m"     = shown − Sleeper                     written to proj.json; the page adds it to Sleeper's live number in the league's scoring
                                                   (QBs where a passing TD pays 5+: scaled by Sleeper's 6-point number over its 4-point one)
 
+- **Team context** (Dec 24 2026; `team_context.py`, `mix_model_team.json`; NUMBERS N220–N224; scripts/backtests/dec24_day): the correction also reads his team. Sleeper's feed added up by team against the betting line and
+  against itself, his share of it, teammates out or back (weekly rosters, the injury report, Sleeper's reserve tags), this week's QB against the team's QBs so far (Sleeper's past weeks, read once each and kept in
+  data/projlog/qbs), rest days. No feed, the consensus on, or an error: the log says so and the mix runs on `mix_model.json`, the Dec 22 model. No roster file: those inputs are blank. `PROJ_TEAM_OFF=1` turns it off.
 - **Fallback:** no "m" in the file (an older build, a failed step, `PROJ_MIX_OFF=1`) and the page shows step 1, the number it showed before; QBs in 6-point leagues then use the
   6-point versions of both sides. An input the model expects and the build doesn't have (`check_inputs`) also switches the mix off for that run, and the log names it.
 - **The weather** (Dec 23 2026; `wx.py`; NUMBERS N203, N205, N206; scripts/backtests/weather_proj): from 36 hours before kickoff, each kind of weather in a game's forecast moves QB, RB, WR, TE and K by a share of what
@@ -19,7 +22,8 @@ The page (Stats tab → Projections, League tab → Matchups) shows, since Dec 2
 - **The expert consensus** can be a third source between the two steps. It is built, tested and off (`CONSENSUS_ON`): it needs its publisher's permission, then the owner's call (N177).
 - **Tested** (scripts/backtests/stack_lab; games with an offensive snap that Sleeper projected above 0): squared error against step 1 −0.136 [−0.194, −0.076] on 2022–2025 (4 of 4
   seasons) and −0.162 [−0.321, −0.004] in 2026 Weeks 1–15; close start/sit pairs 57.3% right, against 57.0% for step 1 and 56.5% for Sleeper, 2022–2026.
-- **Refit** each January: `scripts/backtests/stack_lab/export_model.py` writes mix_model.json; `make_fixture.py` rewrites the test's fixture from the same fit.
+- **Tested with team context** (dec24_day, the same games): −0.150 [−0.200, −0.099] against the Dec 22 version on 2022–2025 (4 of 4), −0.040 [−0.142, +0.051] in 2026 Weeks 1–15; pairs 57.5% right against Sleeper's 56.4%, 2022–2026.
+- **Refit** each January: `scripts/backtests/stack_lab/export_model.py` writes mix_model.json; `make_fixture.py` rewrites the test's fixture from the same fit. Then dec24_day: `wk_module.py build`, `export_team.py` (mix_model_team.json and its fixture).
 - **Retractable roofs** (N180): nflverse leaves them blank until the game is over; an upcoming one counts as closed (`fill_roofs`, here and in build_lines.py).
 
 The tables below are from the two weeks before that, for step 1 ("Blend") and our own number.

@@ -6,7 +6,7 @@ name: Projection leakage audit
 # Starts when the builder or the test changes, and by hand.
 on:
   push:
-    paths: ["scripts/proj/build_proj.py", "scripts/proj/build_lines.py", "scripts/proj/mix.py", "scripts/proj/mix_model.json", "scripts/proj/scorecard.py", "scripts/proj/kdst_log.py", "scripts/build_stats.py", "scripts/proj/ros_model.py", "scripts/proj/ros_coef.json", "scripts/proj/build_ros.py", "scripts/proj/build_venues.py", "scripts/proj/wx.py", "scripts/proj/weather.py", "scripts/proj/stadiums.json", "data/weather-effect.json", "tests/site/fixtures/wx_classes.json", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
+    paths: ["scripts/proj/build_proj.py", "scripts/proj/build_lines.py", "scripts/proj/mix.py", "scripts/proj/mix_model.json", "scripts/proj/team_context.py", "scripts/proj/mix_model_team.json", "scripts/requirements.txt", "scripts/proj/scorecard.py", "scripts/proj/kdst_log.py", "scripts/build_stats.py", "scripts/proj/ros_model.py", "scripts/proj/ros_coef.json", "scripts/proj/build_ros.py", "scripts/proj/build_venues.py", "scripts/proj/wx.py", "scripts/proj/weather.py", "scripts/proj/stadiums.json", "data/weather-effect.json", "tests/site/fixtures/wx_classes.json", "tests/proj/**", ".github/workflows/proj-leakage.yml"]
   workflow_dispatch:
 
 permissions:
@@ -32,6 +32,10 @@ jobs:
 
       # (Dec 22) the learned mix against the scored model, its fallbacks, retractable roofs, the scorecard's mix block; the stats file's "rf" block;
       # kicker and D/ST scoring rules and the kicker formula
+      # (Dec 24) team context in the mix: against the scored model, teammates out and back on a made-up team, nothing read from the week itself, every way it can fail
+      - name: Team context
+        run: python tests/proj/test_team_context.py
+
       - name: Mix, roofs and role inputs
         run: python -m unittest discover -s tests/proj -p "test_mix.py" && python -m unittest discover -s tests/proj -p "test_role_priors.py" && python -m unittest discover -s tests/proj -p "test_two_way.py" && python -m unittest discover -s tests/proj -p "test_kdst.py" && python -m unittest discover -s tests/proj -p "test_dec22_fixes.py"
 
