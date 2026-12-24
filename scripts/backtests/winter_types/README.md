@@ -15,7 +15,7 @@ Average rank correlation inside each league.
 - **The look:** lineup minus record, +0.048 [+0.033, +0.063] for wins and +0.055 [+0.040, +0.070] for Max PF, above 0 in 5 of 5 base seasons for both.
 - **As types** (reported): teams the record rule calls contenders won 59.7% of next season's games and its rebuilders 39.4%. The lineup rule by points: 60.9% and 38.8%; by dynasty value: 62.6% and 36.5%, and 55%
   of its contenders were in the top third by Max PF next season, against 49%.
-- Next year isn't far from a coin toss either way: a third or more of January's contenders by any rule finish outside the top half.
+- It's a loose guide either way: about half of January's contenders, by any of the three rules, finished outside the top third by Max PF (45 to 51%).
 - Dynasty value wasn't the look, only reported beside it. It holds in every base season, and by more than the lineup by points.
 
 **What it means for the page.** Between seasons `teamArchetype` should go by where the best lineup ranks (the rule it already uses in a season's first weeks), from the day the season is over. A renewed league does that already: its new season
