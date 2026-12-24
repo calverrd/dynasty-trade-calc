@@ -881,14 +881,16 @@ different filter, and it silently looks like a worse model rather than a wrong t
     the 411 with a row were 20.9 to 27 in their draft years (the 27 is right: Devaughn Vele). 68 have none. Look before the 2027 class comes in (April). (c) Prospects 2.0 Beta, All: a row's id
     is class and pick, no two alike in 1,277 rows; with the position in it, none ever could be.
   - J33 to J39. Seven more, drafted Dec 23 (owner: "yes. write the plans for january."): scripts/backtests/jan_more/PLANS.md. J33 real rookie draft
-    order for the pick odds; J34 lines as they stood on Tuesday (part A before J7 is read); J35 Questionable teammates; J36 FantasyCalc's own
-    adjustment for uneven trades; J37 wind gusts (logged from now, tested after 2027); J38 a percent for "will he last to my next pick" (2027
-    drafts); J39 neutral-site games. J34 B, J35 and J37 have no slot in 2027's weekly budget. Drafts: each needs its scoring code in the same commit (rule 10),
-    and Fable's and Gemini's review, before a run.
+    order for the pick odds, 2021–2023 only (a correction, not a test); J34 lines as they stood on each build day (part A before J7 is read; J7 must pass on both); J35 Questionable teammates (parked: too small to see); J36 FantasyCalc's own
+    adjustment for uneven trades (when 300 new trades are in, about April); J37 wind gusts (logged from now, tested after 2027); J38 a percent for "will he last to my next pick" (2027
+    drafts, two windows; **a task before the draft:** the script that rebuilds the board's daily order and a daily count of picks made, on `main` from draft night); J39 neutral-site games. J34 B and J37 have no slot in 2027's weekly budget. Drafts: each needs its scoring code in the same commit (rule 10),
+    before a run. Gemini and Fable reviewed them Dec 23, J33's rewrite included.
   - J40. Sleeper's "NA" tag (not active; filed Dec 23, from Gemini's read of the tag lists). 14 of the 15 players who carry it in the Week 16 projections have no team. The other is Rashod Bateman ("Personal"):
     Sleeper projects nothing for him, our model 6.2, and Proj shows 1.9 with NA beside him. Whether NA should mean 0, as Out does, can't be told yet: he is the only one in the projection logs of Weeks 13–16. Do: count
     who played among players tagged NA with a team, from the logs by then, and put it in `INJ_OUT_WK` and the builder's `RULED_OUT` (which has no NFI either) if hardly any did.
-  - J41. Two-way players in the projections (filed Dec 23, with the stats fix). (a) scripts/proj/build_proj.py and ros_model.py drop them the same way (`position.isin(POS)`), so Travis Hunter has no number
+  - J41. A second source of rookie-only drafts (filed Dec 23, from Fable's read of J33). MyFantasyLeague has an export of rookie-only draft positions. If it covers the older classes it could replace the stand-in (RB 18) for 2015–2020 in the pick odds.
+    First check, nothing else before it: does it reach 2015, and can superflex and TE premium be told apart? Neither is known. Read its terms too.
+  - J42. Two-way players in the projections (filed Dec 23, with the stats fix). (a) scripts/proj/build_proj.py and ros_model.py drop them the same way (`position.isin(POS)`), so Travis Hunter has no number
     of ours and no rest of season on the Cheat Sheet. Both fit on those rows, build_proj on every run, so letting them in moves everyone a little: January, with the refits. The page drops Sleeper's
     number for him too: its feed lists him at DB, and `projOf` reads the feed's position before our names file's (WR), so he shows no projection and counts 0 in lineups (Sleeper had him at 3.6 for
     Week 16). Whoever changes that line checks who else comes in with him: the names file has fullbacks as RBs. (b) Finished seasons keep their files: his rookie season (7 games, 63.8 points) isn't
@@ -1450,7 +1452,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     load there is no tag; if they don't, value decides, as before. Points and values are never mixed in one lineup.
   - Travis Hunter: nflverse lists him at CB, so build_stats.py dropped his rows and the snap-count step put his games back with zeros. A player listed elsewhere now counts at the position that step gives
     him (`offense_pos`). In 2026 that is only him (12 catches for 123 yards, 6 carries for 45). Fullbacks the snap counts list at FB stay out: the site's own list calls six of them RBs.
-    data/stats/2026.json has his entry from the new builder and is otherwise the file that was there. Left for January: J41.
+    data/stats/2026.json has his entry from the new builder and is otherwise the file that was there. Left for January: J42.
   - The offer check says "Lopsided your way", not "Likely rejected" (N201).
   - Tests: check_scout_audit 50 (7 new at each width, 5 fail before), tests/proj/test_two_way.py (5, 2 fail before).
 - **Player card audit, the whole card (Dec 22; owner: "Parts of it have been checked, but never the whole card"; branch `card-audit`).** The five
