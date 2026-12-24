@@ -282,7 +282,7 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
     const warn = () => /Trust the No. 1 player's odds least/.test([...document.querySelectorAll('.pb-note')].map(x => x.textContent).join(' ')), keepA = RADP, f1 = { n: 50, live: 0, len: 48, m: { [O.order[0].k]: [1.2, 50] } };
     out.warn = warn(); RADP = { [M.season]: { sf: f1, oneqb: f1 } }; render(); out.warnReal = warn(); RADP = keepA; render();
     const w = [...document.querySelectorAll('#nextpick [data-wait] > div')].map(x => x.innerText.replace(/\\s+/g, ' ')); out.wait = w;
-    const W = waitCost(PL, O, openOf(M, 5, false)[0], openOf(M, 5, false)[1]); out.costs = W.map(x => x.cost); S.hl = undefined; document.querySelector('#dbNlSub [data-dbsub="board"]').click(); return out; })()`);
+    const W = waitCost(PL, O, openOf(M, 5, false)[0], openOf(M, 5, false)[1]); out.costs = W.map(x => x.cost); out.lost = W.map(x => lostTxt(x)); S.hl = undefined; document.querySelector('#dbNlSub [data-dbsub="board"]').click(); return out; })()`);
   ok(`Odds: a column for each open pick of the highlighted team (${hv.heads.join(', ')}), ${hv.n} players, every cell the odds at that pick, no drafted player; Every pick shows all ${hv.every} still to come`,
     JSON.stringify(hv.heads) === JSON.stringify(hv.want) && hv.n > 30 && !hv.bad.length && hv.gone === 0 && hv.every === hv.open, JSON.stringify(hv));
   // whoever is under 3% at every pick shown is named in one line, not given a red row; nobody else is missing
@@ -294,7 +294,8 @@ const BAD = /\$\{|\bNaN\b|\bundefined\b|\[object Object\]/;
     RADP = keepA; S.hl = undefined; document.querySelector('#dbNlSub [data-dbsub="board"]').click(); return out; })()`);
   ok(`Odds: players under 3% at every pick shown are named in one line, not given a row (${sk.map(x => x.low).join(', ')} by team)`, sk.length > 8 && sk.some(x => x.low > 0) && sk.some(x => !x.low) && sk.every(x => x.line === x.low && !x.both && x.top), JSON.stringify(sk));
   ok("Odds: from a ranking alone it says to trust the No. 1 player's odds least; with real drafts of the class it doesn't", hv.warn && !hv.warnReal, JSON.stringify([hv.warn, hv.warnReal]));
-  ok(`what waiting costs: four positions, none below zero (${hv.wait.map(x => x.split(' ').slice(0, 1) + ' ' + (x.match(/−\d+%/) || [''])[0]).join(' · ')})`, hv.wait.length === 4 && hv.costs.every(x => x >= 0 && x <= 1), JSON.stringify(hv));
+  ok(`what waiting costs: four positions, none below zero (${hv.wait.map(x => x.split(' ').slice(0, 1) + ' ' + (x.match(/−[\d,]+/) || [''])[0]).join(' · ')}), and "costs most" is on the largest`, hv.wait.length === 4 && hv.costs.every(x => x >= 0 && x <= 1)
+    && hv.wait.every((x, i) => x.includes(`−${hv.lost[i]} `) || x.includes(`−${hv.lost[i]}`)) && hv.wait.filter(x => /costs most/.test(x)).length === 1 && (n => n[hv.wait.findIndex(x => /costs most/.test(x))] === Math.max(...n))(hv.lost.map(x => +x.replace(/,/g, ''))), JSON.stringify(hv));
   // a slid player: with picks 1-3 replaced by three from the middle of the board, the player in spot 1 is still there at pick 16
   const sl = await FJ(`(() => { const keep = S.picks, M0 = model(), PL0 = pool(M0), O0 = boardOdds(M0, PL0), mk = (e, no) => ({ pick_no: no, round: Math.ceil(no / 12), roster_id: ((no - 1) % 12) + 1, player_id: 'z' + no, metadata: { first_name: e.name.split(' ')[0], last_name: e.name.split(' ').slice(1).join(' '), position: e.pos } });
     S.picks = O0.order.slice(1, 16).map((e, i) => mk(e, i + 1)); document.querySelector('#dbNlSub [data-dbsub="players"]').click(); const f = [...document.querySelectorAll('[data-tile].fell')].map(x => [x.dataset.tile, x.querySelector('.pb-fell').textContent]);
