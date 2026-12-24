@@ -184,6 +184,8 @@ Player-seasons with 8+ games, base 1999–2024, and what the player did 1, 2 and
   starter if he plays) for every rostered player. If it fails, no eighth form this year.
   - **Result (Dec 23): no, by one condition.** At 2 years it met all of them (-0.0104 [-0.0171, -0.0041] against PPG and age, slope 1.01, top tenth 76%
     said, 74% did). At 3 years one fifth said 28% and did 21%. The 2-year odds alone need the owner's say and the unseen 2026 season (J46).
+- **For 2027, filed Dec 24 2026 (scripts/backtests/outlook_lab/JAN_PLAN.md, jan_check.py): 1 look,** if the owner says so after a reviewer has read it: look 5's 2-year starter odds, unchanged, on base 2024 with the 2026 season (nobody has scored it). Three conditions with
+  bars from the odds' own standard errors. A count of how often the rule passes on the 20 base seasons look 5 already scored is no new look.
 - Base season 2025 stays unseen for January (J2, J4, J10, J11).
 
 ## Value calendar (its own dataset; section started Dec 23 2026)
