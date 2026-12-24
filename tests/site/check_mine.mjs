@@ -46,12 +46,12 @@ const DEPTH = JSON.parse(fs.readFileSync(`${ROOT}/depth.json`, 'utf8')); DEPTH.u
 Object.values(DEPTH.teams).forEach(l => l.forEach(z => { z.inj = ''; })); Object.entries(HURT).forEach(([s, t]) => { DEPTH.inj[s] = [t, 'Knee']; });
 
 // ---------------------------------------------------------------- the page
-const BLOCK = { ktc: false, depth: false };
+const BLOCK = { ktc: false, depth: false, late: false };   // late: the depth-chart file takes 4 seconds
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
   if ((BLOCK.ktc && /^\/ktc(-history)?\.json$/.test(u)) || (BLOCK.depth && u === '/depth.json')) { r.writeHead(500); r.end(); return; }
   if (u === '/depth.json') { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(DEPTH)); return; }
-  if (u === '/data/depth-chart.json') { const d = JSON.parse(fs.readFileSync(f, 'utf8')); Object.values(d.teams).forEach(l => l.forEach(z => { z[4] = z[0] === mineA[0] ? 'Questionable' : ''; })); if (!Object.values(d.teams).some(l => l.some(z => z[0] === mineA[0]))) d.teams.CIN.push([mineA[0], 'My best', 'WR', 9, 'Questionable', '']); r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); return; }   // Questionable is only in this file
+  if (u === '/data/depth-chart.json') { const d = JSON.parse(fs.readFileSync(f, 'utf8')); Object.values(d.teams).forEach(l => l.forEach(z => { z[4] = z[0] === mineA[0] ? 'Questionable' : ''; })); if (!Object.values(d.teams).some(l => l.some(z => z[0] === mineA[0]))) d.teams.CIN.push([mineA[0], 'My best', 'WR', 9, 'Questionable', '']); setTimeout(() => { r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(d)); }, BLOCK.late ? 4000 : 0); return; }   // Questionable is only in this file
   if (u === '/ktc.json') { const k = JSON.parse(fs.readFileSync(f, 'utf8')); k.players.find(p => String(p.sleeperId) === mineA[0]).team = 'ZZZ'; r.writeHead(200, { 'content-type': 'application/json' }); r.end(JSON.stringify(k)); return; }   // KTC still has my best player on another team: Sleeper's list knows better
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
   let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
@@ -187,6 +187,7 @@ for (const [what, saved, want] of [['one league', [LA], /Add another league to s
   ok('prices that didn\'t load: it says so, with no numbers made up', /prices didn't load/.test(x) && !/#\d/.test(x) && errs.length === 0, [x, errs]); BLOCK.ktc = false; await ctx.close();
 }
 {
+  { BLOCK.late = true; const z = await open([LA, LB]), tag = async () => /Questionable/.test((await z.page.locator('[data-mypsec="value"] li').allInnerTexts()).find(x => x.includes(nm(mineA[0]))) || ''); await z.until(`st.tab === 'mine' && !!LIVE_KTC_ARRAY && !!MYP.rows && MYP.busy === '' && TEAMS_LID`); const a = await tag(); await z.until('!!DC.data'); await sleep(500); const b = await tag(); ok('a tag that comes late is put on when it comes', !a && b, [a, b]); BLOCK.late = false; await z.ctx.close(); }
   BLOCK.depth = true; const { ctx, errs, until, txt } = await open([LA, LB]); await until(`st.tab === 'mine' && !!LIVE_KTC_ARRAY && !!MYP.rows && MYP.busy === '' && TEAMS_LID`); await sleep(800); const x = await txt('[data-mypsec="hurt"]');
   ok('an injury report that didn\'t load isn\'t "nobody hurt"', /injury report didn't load/.test(x) && !/healthy/.test(x) && errs.length === 0, [x, errs]); BLOCK.depth = false; await ctx.close();
 }
