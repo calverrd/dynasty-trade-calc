@@ -180,3 +180,12 @@ Run once more with results shuffled (seed 7), to see how much each gains on nois
 - **This season (F): today's fits may be held a little tight.** At 3 times the strength -0.0038 [90% -0.0053, -0.0023], 10 of 12 classes, and worse on shuffled results. Not taken further: the lab that chose the strength (y2_stage2/, C 0.1 / 0.3 / 1.0) has already shown strength 1.0
   about level with 0.3 on 2011-2023, so there is nothing fresh left to confirm it on. If F is refit in January, 0.3 and 1.0 for F alone is a fair pair to file.
 
+## Part X. Do the low and high ends still fit the new number? (filed Dec 24, before any run)
+**Why.** Every projection shows a range (P20 to P80) around the number. The range models were passed on Dec 18 around the blend, and again on Dec 22's learned mix by nobody: the centre has moved twice since. Part W went live today and moved it a second time. If a
+number now knows more about his team, its ends could be too wide, too narrow or off to one side.
+**What.** `range_check.py`: the production code (scripts/proj/ranges.py) on 2022-2025, each season's range models fit on 2021 to the season before, centred on the page's number before today and on today's, the same rows.
+**Rule (the lab's own bar, NUMBERS N136):** at each position 17-23% of games land below the low end and 17-23% above the high end, on 2022-2025 together. If a tail is outside, the ranges need a fix and the page a note until then. The range error (mean pinball loss) now
+against before is printed with it; it isn't part of the rule. 2026 Weeks 1-15 and players who moved a point or more are printed beside it.
+**My odds:** still inside at all four 75%; WR or TE high end the likeliest to slip.
+**Where I'd look hardest for my own error:** `td_dep` comes from another copy of the builder's frame; the weather percent isn't in either centre; 2022-2025 rows are the ones part W was scored on.
+
