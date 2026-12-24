@@ -9,6 +9,7 @@
 //   6. January from the file: with no outcome on file the note says January; with one it gives PLAN.md's sentence, ahead or behind, outside the fold; a kind of league marked off has no list
 //      and says why, and the other kind is untouched
 //   7. the note's words follow the file's weight (0.5, 0.75, anything else)
+//   8. the note's line on the classes the odds never saw is the file's
 // Usage: node tests/site/check_draft_list_maths.mjs [repo root]
 import fs from 'fs'; import path from 'path';
 const ROOT = path.resolve(process.argv[2] || '.'), html = fs.readFileSync(path.join(ROOT, 'draft-board.html'), 'utf8').split('\n'), J = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
@@ -45,7 +46,7 @@ ok('3b. no odds: the others keep the order they had among themselves', res.every
 // 4
 const note = drop => { const { order, R } = rank(drop, [P.S.league.total_rosters, P.S.league.roster_positions, P.S.league.scoring_settings]); return P.dlNote(M, { dl: R, all: new Map(order.map(e => [e.k, e])) }); }, txt = s => s.replace(/<details.*$/s, '').replace(/<[^>]+>/g, '');
 row(12, ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], { rec: 1 }); const a4 = note([]);
-ok('4a. note: a league the file has reads as before, nothing about a nearest setting', /12 teams, superflex, 2 RB, 2 WR, 2 FLEX, full PPR, no TE premium\. <b>In testing\.<\/b> <details/.test(a4) && !/nearest/.test(a4) && /Expect less from a new class/.test(a4), a4);
+ok('4a. note: a league the file has reads as before, nothing about a nearest setting', /12 teams, superflex, 2 RB, 2 WR, 2 FLEX, full PPR, no TE premium\. <b>In testing\.<\/b>( On the \d{4} class, its first clean test, [^<]*)? <details/.test(a4) && !/nearest/.test(a4) && /Expect less from a new class/.test(a4), a4);
 row(16, ['QB', 'RB', 'RB', 'WR', 'WR', 'WR', 'WR', 'TE'], { rec: 0, bonus_rec_te: 1.5 }); const b4 = note([]);
 ok(`4b. note: a league it doesn't have says so ("${txt(b4).split('league: ')[1]}")`, /14 teams, one QB, 2 RB, 3 WR, 1 FLEX, half PPR, TE \+1 \(the nearest setting on file; yours has 16 teams, 4 WR, no FLEX, no points a catch, TE \+1\.5\)\. /.test(b4), b4);
 const c4 = note([3, 9]), d4 = note([3]); ok('4c. note: how many have no odds is outside the fold, one or several', / 2 without odds sit at their market place\./.test(txt(c4)) && / 1 without odds sits at his market place\./.test(txt(d4)) && !/without odds/.test(txt(a4)), txt(c4));
@@ -66,5 +67,7 @@ const nx = P.dlNext({ avail: full.filter(e => e.dl > 2).map(e => ({ ...e, hit: n
   const words = w => { use((p, d) => { d.w = w; }); return txt(fold(sfL)).split(' for this league')[0]; }, w7 = [.5, .75, .6].map(words);
   ok("7. the note's words follow the file's weight: a half, three quarters, anything else in per cent", w7[0] === "Take the top name left. Half is the market's price, half is our value" && w7[1] === "Take the top name left. Three quarters is the market's price, a quarter is our value" && w7[2] === "Take the top name left. 60% is the market's price, 40% is our value", w7);
   P.setDL(DLfile); }
+{ const q = DLfile.record.pairs, say = lg => { const { order, R } = rank([], lg); return P.dlNote(M, { dl: R, all: new Map(order.map(e => [e.k, e])) }); }, a = say([12, ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', 'SUPER_FLEX'], { rec: 1 }]), b = say([12, std, { rec: 1 }]), want = o => `(2005–2010) it was ${Math.abs(Math.round(o.list))}% ${o.list < 0 ? 'behind' : 'ahead'}, ${o.list > o.slot ? 'better than' : 'no better than'} with his NFL pick`;
+  ok(`8. the note gives the older classes as the file has them, each kind of league its own ("${want(q.superflex.older)}")`, a.includes(want(q.superflex.older)) && b.includes(want(q.oneqb.older)), [a.slice(-500), b.slice(-500)]); }
 ok("2. the page's passing-TD figure is the file's, 6", P.DL_PTD === 6);
 console.log(`\n${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

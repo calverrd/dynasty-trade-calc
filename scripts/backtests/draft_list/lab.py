@@ -1,4 +1,4 @@
-"""J65. One rookie draft list a league: half the market's price, half our value. PLAN.md has the rule; the frozen formula is in value().
+"""J65. One rookie draft list a league: three quarters the market's price, a quarter our value. PLAN.md has the rule; the frozen formula is in value().
 
   python3 -I lab.py --history RAW            the list against the market, classes 2011-2023 (out/history.txt)
   python3 -I lab.py --checks RAW [DRAFTS.json]  what Fable asked for (Dec 24): draft slot in place of the odds, past classes only, a looser room, real drafts (out/checks.txt)
@@ -112,7 +112,7 @@ class Lab:
 
 
 def F(b, s): s = np.asarray(s, float); return np.maximum(np.exp(b[0] + b[1] * np.log(s) + b[2] * s), 1.0)
-def value(b, place, e, w=W_MARKET): return F(b, place) ** w * np.maximum(e, 1.0) ** (1 - w)      # THE LIST, frozen Dec 24 2026: sort by this, take the top name left
+def value(b, place, e, w=W_MARKET): return F(b, place) ** w * np.maximum(e, 1.0) ** (1 - w)      # THE LIST, frozen Dec 24 2026, its weight that evening: sort by this, take the top name left
 
 
 # ---- whole drafts: one team drafts off a list, the rest take the market's next man with the spread real drafts show (N214: a 9.01, s 0.077)
@@ -210,7 +210,7 @@ def main():
                 for k in G: say(f"  League {k}: market {np.mean([v[1] for v in G[k].values()]):.0f}, list {np.mean([v[2] for v in G[k].values()]):.0f}: {line([v[0] for v in G[k].values()])}; real prices (2019 on) {tline([v[0] for c, v in G[k].items() if c >= 2019])}")
                 p = {c: np.mean([G[k][c][0] for k in G]) for c in cl}; say(f"  All four together: {line(list(p.values()))}; by class " + ", ".join(f"{c} {v:+.0f}" for c, v in p.items())); say("  Without the two best classes: " + f"{np.mean(sorted(p.values())[:-2]):+.1f}%")
                 if H == 3: v = np.array(list(p.values())); Q = {p: pair(G, p, cl) for p in PAIRS}; [say(f"  {p} pair (League {' and '.join(PAIRS[p])}): {line(list(Q[p].values()))}; one class's sd {np.std(list(Q[p].values()), ddof=1):.0f} points, floor {floor(Q[p].values()):+.1f}%; by class " + ", ".join(f"{c} {x:+.0f}" for c, x in Q[p].items())) for p in PAIRS]; json.dump(dict(by_league={k: round(float(np.mean([q[0] for q in G[k].values()])), 1) for k in G}, base={k: float(np.mean([q[1] for q in G[k].values()])) for k in G}, by_class={str(c): float(x) for c, x in p.items()}, pairs={p: dict(floor=round(floor(Q[p].values()), 1), by_class={str(c): x for c, x in Q[p].items()}) for p in PAIRS}), open(os.path.join(HERE, "out", "history.json"), "w"), indent=1)
-            say("\nOther weights on the market's price (Years 1-3, four leagues together; 0.5 was seen before it was frozen)")
+            say("\nOther weights on the market's price (Years 1-3, four leagues together; all five were seen before 0.75 was settled on)")
             for w in (1.0, .75, .5, .25, 0.0): G = gains(lab, 3, C, w); say(f"  {w:4.2f}: {line([np.mean([G[k][c][0] for k in G]) for c in C])}")
             f = "history.txt"
         if a[0] == "--checks":
@@ -268,6 +268,7 @@ def main():
                 if t == 24 and s: continue      # 24 teams can't start two QBs each
                 fmt = "sf" if s or t == 24 else "1qb"; q, b = cell(lab, L(t, rb, wr, fx, s, rec=r, tep=te), fmt, O); rows[f"{t}|{s}|{te:g}|{r:g}|{rb}|{wr}|{fx}"] = [v for z in q for v in z] + b
             h = json.load(open(os.path.join(HERE, "out", "history.json"))); out = dict(version="draft-list 2026-12-24", w=W_MARKET, years=YEARS, classes=[2011, 2023], through=2025, record=dict(avg=round(float(np.mean(list(h["by_class"].values()))), 1), up=sum(v > 0 for v in h["by_class"].values()), n=len(h["by_class"]), pairs={p: dict(avg=round(float(np.mean(list(v["by_class"].values()))), 1), up=sum(x > 0 for x in v["by_class"].values()), sd=round(float(np.std(list(v["by_class"].values()), ddof=1)), 1), last3=round(float(np.mean([v["by_class"][str(c)] for c in (2021, 2022, 2023)])), 1)) for p, v in h["pairs"].items()}), marks=MARKS, key=["teams", "superflex", "TE bonus", "catch", "RB spots", "WR spots", "flex spots"], grid={k: list(v) for k, v in GRID.items()}, cols=[f"{p}{i}" for p in POS for i in ("star", "hit", "starter", "bust")] + ["b0", "b1", "b2"], rows=rows)
+            for p, q in json.load(open(os.path.join(HERE, "out", "older.json"))).items(): out["record"]["pairs"][p]["older"] = q      # older.py: 2005-2010, classes the odds never trained on
             jf = os.path.join(HERE, "out", "jan.json")
             if os.path.exists(jf): tested(out["record"], json.load(open(jf)))
             json.dump(out, open(a[2], "w"), separators=(",", ":")); say(f"wrote {len(rows)} rows, {os.path.getsize(a[2]) // 1024} KB"); return

@@ -4,7 +4,7 @@
                                    stood when live_on_b2s.csv was last built (git archive b58a137 data scripts): the live files it reads have moved on since. It first rebuilds 2011-2023 with
                                    each class left out and stops unless that is the file on record, so this is also the check on the RB odds that Fable's reads could only lean on
   python3 -I older.py RAW          the list on 2005-2010, Years 1-3 (out/older.txt). RAW as for lab.py, plus stats_player_week_2005.csv to _2010.csv"""
-import os, sys
+import json, os, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [HERE, os.path.dirname(HERE)]
 import numpy as np, pandas as pd
 OLD = list(range(2005, 2011)); ODDS = os.path.join(HERE, "older_odds.csv")
@@ -39,8 +39,10 @@ def main():
             for c in OLD:
                 d = D[D.yr == c]; key = d.pick - 18 * (d.pos == "RB") + (0 if fmt == "sf" else 40) * (d.pos == "QB"); o = list(d.assign(k=key).sort_values(["k", "pick"]).index); pl = np.arange(1, len(o) + 1); e = np.array([P[i] @ W[D.pos[i]] for i in o]); r[c] = Z.sim(-pl.astype(float), Z.value(b, pl, e), y3[o].values, l["teams"], R)
             base = np.mean([m for m, _ in r.values()]); G[n][k] = {c: 100 * (x - m) / base for c, (m, x) in r.items()}
+    J = {}
     for p, ks in Z.PAIRS.items():
-        for n in G: v = np.array([np.mean([G[n][k][c] for k in ks]) for c in OLD]); h = T_.ppf(.95, 5) * v.std(ddof=1) / 6 ** .5; say(f"{p} (League {' and '.join(ks)}), {n}: {v.mean():+.1f}% [{v.mean() - h:+.1f}, {v.mean() + h:+.1f}], ahead in {int((v > 0).sum())} of 6; " + ", ".join(f"{c} {x:+.0f}" for c, x in zip(OLD, v)))
+        for n in G: v = np.array([np.mean([G[n][k][c] for k in ks]) for c in OLD]); h = T_.ppf(.95, 5) * v.std(ddof=1) / 6 ** .5; say(f"{p} (League {' and '.join(ks)}), {n}: {v.mean():+.1f}% [{v.mean() - h:+.1f}, {v.mean() + h:+.1f}], ahead in {int((v > 0).sum())} of 6; " + ", ".join(f"{c} {x:+.0f}" for c, x in zip(OLD, v))); J.setdefault(p, []).append(round(float(v.mean()), 1))
+    json.dump({p: dict(list=a, slot=b) for p, (a, b) in J.items()}, open(os.path.join(HERE, "out", "older.json"), "w"))      # lab.py --build puts it in the page's file: the note says how the older classes went
     open(os.path.join(HERE, "out", "older.txt"), "w").write("\n".join(say_) + "\n")
 
 

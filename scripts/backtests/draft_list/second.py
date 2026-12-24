@@ -32,7 +32,7 @@ def past(w):
     return {p: float(np.mean([np.mean(r[k]) for k in ks])) for p, ks in Z.PAIRS.items()}
 def row(G, p):
     v = np.array(list(Z.pair(G, p, C).values())); return f"{v.mean():+5.1f}%, one class's sd {v.std(ddof=1):4.1f}, worst class {v.min():+5.1f}, up in {int((v > 0).sum()):2d} of 13, floor {Z.floor(v):+5.1f}, 2021-2023 {v[-3:].mean():+5.1f}"
-print("\nW. The weight on the market, by kind of league (0.5 is the frozen list)")
+print("\nW. The weight on the market, by kind of league (0.5 was the list when this was written)")
 for w in (0.5, 0.625, 0.75, 0.875):
     A.P = keep; G = Z.gains(A, 3, C, w); G5 = Z.gains(A, 5, list(range(2011, 2022)), w); pa = past(w); A.P = P2; U = Z.gains(A, 3, C, w); A.P = keep
     for p in Z.PAIRS:
