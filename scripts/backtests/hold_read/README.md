@@ -51,3 +51,10 @@ top 200 at the start. Plan and code were committed before the one run (af8b59c).
   other direction is the finding: over the next year the experts' price moves **0.67** of the gap toward KTC's, and KTC's moves **0.21** toward
   theirs. KTC leads. So the experts don't belong in the calculator as a third source, and the year of logging the leads lab
   planned (lead 5) isn't needed.
+- **H4, the best player or more pieces (revision 2, shape.mjs, shape_out.txt): no lean.** One player for two or three, at a price the page's own
+  KTC grade calls even within 5% (36,000 simulated trades, starts 2020–2025). The side that got the one player was ahead 48% after a
+  year and 48–50% after two, and between 45% and 55% in every start year. Counting players who fell off the list as 0 moves it to
+  48–49% and 49–53%. So the value adjustment is a fair price for a star over time, not only what people accept, and "get the best
+  player in the deal" is already in the grade.
+  - Reported, not a rule: his age is what splits it. One player aged 24 or under was ahead 55% / 57% (1 / 2 years, 16,721 trades); 25–27,
+    45% / 46%; 28 or over, 38% / 36% (6,766). That is the Hold read (H1) seen from another side.

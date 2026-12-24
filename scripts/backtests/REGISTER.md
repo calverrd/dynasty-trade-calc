@@ -341,6 +341,7 @@ those looks are counted there.
       year, KTC's 0.21 toward theirs. Lead 5 is closed.
   - **KTC_PLAN.md revision 2 (filed Dec 23, before its run): 1 look.** H4: at a price the page's KTC grade calls even, which side is ahead 1 and 2 years on, the one with
     the best player or the one with more pieces?
+    - **Result (Dec 23): no lean** (the best-player side ahead 48% after 1 year, 48-50% after 2; 45-55% in every start year). The KTC grade's price for a star holds up over time.
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 
