@@ -1,0 +1,9 @@
+classes 2011-2023, each held out (TE has no older classes): 621 players, 3999 rows, 114 hits in Year 2 or 3 | QB 84, RB 222, WR 315 | SHUFFLED
+1999-2010 added to the fit, against today's: 0.3237 -> 0.3210, -0.0027 [97.5% -0.0060, +0.0005], better in 10 of 13 | WR -0.0039  RB -0.0012  QB -0.0023
+  after Year 2: 0.2138 -> 0.2100, -0.0038 [90% -0.0084, +0.0010], better in 8 of 13 | WR -0.0065  RB +0.0014  QB -0.0076
+  in Year 2: 0.4991 -> 0.4950, -0.0042 [90% -0.0081, -0.0003], better in 7 of 13 | WR -0.0050  RB -0.0041  QB -0.0010
+  in Year 3: 0.2296 -> 0.2296, +0.0000 [90% -0.0038, +0.0036], better in 7 of 13 | WR +0.0000  RB -0.0004  QB +0.0012
+  only classes two years older or more (plus 1999-2010), 2018-2023: 0.3117 -> 0.3034, -0.0083 [90% -0.0126, -0.0042], better in 5 of 6 | WR -0.0129  RB -0.0085  QB +0.0123
+  today's, said / did: 0-10% 5%/6% (n 562); 10-25% 16%/17% (n 584); 25-50% 30%/21% (n 88)
+  new, said / did: 0-10% 5%/6% (n 559); 10-25% 15%/17% (n 599); 25-50% 28%/18% (n 80)
+[np.False_, np.True_, np.True_, np.True_] => NO PASS

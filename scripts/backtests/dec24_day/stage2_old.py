@@ -6,7 +6,7 @@ more: today's form with 1999-2010 added to its training, scored on 2011-2023."""
 import os, sys, warnings
 import numpy as np, pandas as pd
 from sklearn.linear_model import LogisticRegression
-warnings.filterwarnings("ignore"); RAW, LAB, REPO = (os.environ[k] for k in ("RAW_DIR", "LAB_DIR", "REPO")); WHAT = sys.argv[1]; SHUF = "--shuffle" in sys.argv; ARGS = [a for a in sys.argv[2:] if not a.startswith("--")]
+warnings.filterwarnings("ignore"); RAW, LAB, REPO = (os.environ[k] for k in ("RAW_DIR", "LAB_DIR", "REPO")); WHAT = sys.argv[1]; SHUF = "--shuffle" in sys.argv; SEED = int(os.environ.get("SHUF_SEED", 7)); ARGS = [a for a in sys.argv[2:] if not a.startswith("--")]
 sys.path.insert(0, os.path.join(REPO, "scripts/y2")); sys.argv = ["x"]
 import y2_stage2 as S2
 S2.time.time = lambda: 0.; os_get = S2.get   # files on disk count as fresh: nothing is downloaded
@@ -25,7 +25,7 @@ def panel(E):
 N, O = panel(new), panel(old); N["old"], O["old"] = 0., 1.; O = O[O.pos != "TE"].copy()
 if SHUF:   # results handed to other players of the same position and class-block: nothing may help
     for D in (N, O):
-        g = D.drop_duplicates("gid")[["gid", "pos"]].copy(); g["to"] = g.groupby("pos").gid.transform(lambda s: s.sample(frac=1, random_state=7).values); src = {}
+        g = D.drop_duplicates("gid")[["gid", "pos"]].copy(); g["to"] = g.groupby("pos").gid.transform(lambda s: s.sample(frac=1, random_state=SEED).values); src = {}
         for r in D.drop_duplicates(["gid", "si"]).itertuples(): src[(r.gid, r.si)] = (r.hit_s, r.hit2, r.hit3)
         to = dict(zip(g.gid, g.to)); z = [src.get((to[a], b), src.get((to[a], 2), (0, 0, 0))) for a, b in zip(D.gid, D.si)]; D["hit_s"], D["hit2"], D["hit3"] = [np.array([v[j] for v in z], float) for j in range(3)]
 

@@ -476,6 +476,11 @@ those looks are counted there.
   - **R1, M holds:** fit on 2011-2023, scored once on 1999-2010: every week 0.3680 -> 0.3598, -0.0082 [90% -0.0118, -0.0047], 9 of 12; season end -0.0122 [-0.0161, -0.0082], 11 of 12. S -0.0049 and Y -0.0132 there. **M's January gate and its 2024 tripwire stay as filed** (FREEZE.md);
     this is evidence for them, not in place of them. For Fable: Y did better than M here and worse on 2019-2023.
   - **R2, more classes in training: no.** Today's model -0.0009 [95% -0.0080, +0.0053], M -0.0002 [-0.0057, +0.0045].
+- **The Year 2-3 update (y2_stage2.py), Dec 24 2026 (scripts/backtests/dec24_day, PLAN.md part S, filed before scoring; owner's request; k = 2, plus one check).** Its own panel, back to 1999.
+  - **Check: today's update holds on 1999-2010** (0.3215 -> 0.2048 against the frozen end-of-rookie-year odds, 12 of 12 classes).
+  - **One fit for all four positions** (F: averaged with today's; N: alone; picked inside 1999-2010): 2011-2023 held out -0.0069 [97.5% -0.0100, -0.0033], 12 of 13, no position worse, -0.0116 walk-forward, 6 of 6. **Not a clean pass:** shuffled results
+    passed too (nine shuffles -0.0011 to -0.0050), because separate fits overfit more. Waits for Fable's read; its clean test would be the 2024 class after Week 18.
+  - **1999-2010 added to its training: no** (-0.0022 [-0.0048, +0.0003], 8 of 13).
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

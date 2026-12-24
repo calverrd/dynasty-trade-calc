@@ -116,3 +116,13 @@ twice a miss's, and that rewards any form that says more. Seen in S1's said-agai
 printed again with it. The development runs weren't affected (F is weighed by player and season, N among players who missed). The rule doesn't change.
 **S1 shuffled** says nothing: the frozen side isn't refit, so on shuffled results any fit near the average beats it. S2 and S3 refit both sides, so their shuffles count.
 **Development picks (out/stage2_dev.txt):** F the average of today's and one fit at strength 1.0 (-0.0015 [-0.0048, +0.0021], 8 of 12); N one fit at 0.3 (-0.0114 [-0.0215, -0.0018], 6 of 12).
+
+### Results of part S (written after the runs; out/stage2_*.txt)
+- **S1: today's update holds.** On 457 WR / RB / QB of 1999-2010 it cuts the error of the frozen end-of-rookie-year odds by a third: 0.3215 -> 0.2048, -0.1167 [90% -0.1348, -0.0994], better in 12 of 12 classes and at every position. It ran a little low
+  in the middle there (said 34%, 41% hit; said 61%, 75% hit).
+- **S2: better in 12 of 13 classes, but not a clean pass.** 2011-2023, each held out: 0.1628 -> 0.1559, -0.0069 [97.5% -0.0100, -0.0033]; WR -0.003, RB -0.003, TE -0.020, QB -0.013; better in all three parts; -0.0116 with only older classes in
+  training, 6 of 6. All four conditions met. **The rule also said shuffled results must not pass, and they did** (-0.0031, first seed). With eight more shuffles (out/stage2_shuffles.txt; run after the score, to size it) noise gives -0.0011 to -0.0050,
+  -0.0030 on average, and passes 2 times in 9. Four separate fits on few hits overfit more than one shared fit does, so a pooled form gains on noise too. The real gain is bigger than all nine, by about 0.004 over the average. So: less error on
+  players it hadn't seen, part of it from overfitting less, and the control I filed was the wrong one for a form like this. By the letter it isn't a pass.
+- **S3: no, by a hair.** -0.0022 [97.5% -0.0048, +0.0003], 8 of 13; -0.0056 with only older classes in training, 5 of 6. Shuffled: -0.0027, no pass.
+- **For Fable.** Is S2 worth a gate next to M's? The clean test is the 2024 class once Year 3 is over (after Week 18): this form, fit on 2011-2023, against today's, once. Nothing here has read a class after 2023, and nothing live changes.
