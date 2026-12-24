@@ -1061,3 +1061,10 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Checked on the real files, no scores: nobody is on the field twice. At most 55 player-weeks since 2022 (72 of about 216,000 projected points, 0.03%) could be counted twice, men whose Sleeper ID has no match: too few to matter. One reason it
   gave is off, its conclusion right: the mix's weight on the expert ranks is 0.35, not 0; with the ranks off there is nothing to weigh, so mixed = today's blend.
 - Needs: the owner's `push`.
+
+### Log — Every number on League, Trade Calc and Trade Chart against Sleeper (Dec 24, branch `check-dec24` off main dcec4bc)
+- Owner: check every number on the three tabs for the four leagues, bugs only, own branch, no push, a report for Fable and Gemini.
+- index.html: `playoffRun` (new), the draft order in `syncLiveSleeperAndFC`, `noValue` and `freeCuts` (new), the trade card's roster lines, `renderWaiverDrop`, `evalIds` / `calibrateAdj` (a flag), `renderTradeHistory`, the team detail's roster, `renderSellCard`'s words, the header line, the balance chips, two What changed lines.
+- New: scripts/backtests/draft_order, scripts/backtests/roster_cuts, tests/site/check_order_cuts.mjs. Changed: tests/site/moments.mjs (post_season), site-checks.yml, tests/site/README.md, NOTES.
+- No model, weight, odds, tier or price changed; no NUMBERS rows. Backtests: draft order 1.93 picks off to 0.40 (60 picks, 9 drafts); cut and spot lines wrong 2,633 to 0 of 24,000.
+- Needs: Fable's and Gemini's pass, the owner's word on the playoff teams' draft order in Leagues A, B and D, the owner's `push`.
