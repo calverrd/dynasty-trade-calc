@@ -54,7 +54,7 @@ async function picksFor(n, sf, rounds, extra, more = {}) {
   let ready = false;
   for (let i = 0; i < 150 && !ready; i++) { try { ready = await ev(`activeLeague.id === '${L}' && owners.length === ${n} && P.filter(p => p.pick).length >= ${n * rounds}`); } catch (e) { /* */ } if (!ready) await sleep(400); }
   const out = ready ? JSON.parse(await ev(`JSON.stringify({ y0: (activeLeague.season || 2026) + 1, maxRd: Math.max(...P.filter(p => p.pick).map(p => p.rd)),
-      picks: P.filter(p => p.pick && !p.alt).map(p => ({ y: p.year, rd: p.rd, s: p.slot, k: p.k, f: p.f, name: p.name })) })`)) : null;
+      picks: P.filter(p => p.pick && !p.alt).map(p => ({ y: p.year, rd: p.rd, s: p.slot, k: p.k, f: p.f, fr: p.fRaw, name: p.name })) })`)) : null;
   const ex = ready && extra ? await extra(ev) : null;
   await ctx.close();
   return { ready, out, errs, ex };
@@ -104,7 +104,7 @@ for (const [n, sf] of SHAPES) {
       past.forEach((p, i) => { if (Math.abs(r[i] - med) > 0.01 * med) badB.push(`${p.name} f/k ${r[i].toFixed(3)} vs ${med.toFixed(3)}`); });
     }
   }
-  { const y = out.y0, at = s0 => out.picks.find(p => p.y === y && p.rd === 1 && p.s === s0), E = rdp(`${y} Early 1st`, sf), M = rdp(`${y} Mid 1st`, sf), line = s0 => Math.round(E - (E - M) * ((s0 - .5) / 12 - 1 / 6) * 3); ok(`${tag}: D. the 1.01 is KTC's Early 1st x 1.30 (${at(1).k}), the 1.02 on the line (${at(2).k})`, E > 0 && at(1).k === Math.round(1.3 * E) && Math.abs(at(2).k - line(2)) <= 1, JSON.stringify([at(1), at(2), E, M, line(2)])); }
+  { const y = out.y0, at = s0 => out.picks.find(p => p.y === y && p.rd === 1 && p.s === s0), E = rdp(`${y} Early 1st`, sf), M = rdp(`${y} Mid 1st`, sf), line = s0 => Math.round(E - (E - M) * ((s0 - .5) / 12 - 1 / 6) * 3), F = JSON.parse(fs.readFileSync(path.join(ROOT, `data/fc/fc-${sf ? 'sf' : '1qb'}-ppr1-none.json`), 'utf8')).picks, fe = t => F.find(r => r[0] === `${y} 1st (${t})`)[1], fc1 = Math.round(Math.min(fe('Early') + (fe('Early') - fe('Mid')) * .375, fe('Early') * 1.15)); ok(`${tag}: D. the 1.01 is KTC's Early 1st x 1.30 (${at(1).k}), the 1.02 on the line (${at(2).k})`, E > 0 && at(1).k === Math.round(1.3 * E) && Math.abs(at(2).k - line(2)) <= 1 && Math.abs(at(1).fr - fc1) <= 1, JSON.stringify([at(1), at(2), E, M, line(2), fc1])); }
   ok(`${tag}: A. no later pick worth more, in any year (${out.picks.length} picks)`, !badA.length, badA.slice(0, 4).join(' | '));
   // B can't apply where every pick is inside the priced rounds (n x 5 <= 48: 8 teams); said so, not skipped quietly
   if (n * 5 <= 48) { reachable--; ok(`${tag}: B. not reachable here (${n} x 5 = ${n * 5} picks, all inside overall 48), and none read past it`, pastN === 0, `${pastN} picks past 48`); continue; }
