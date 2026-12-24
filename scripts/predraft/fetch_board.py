@@ -49,10 +49,11 @@ def parse(html, pos):
     """A row reads: overall rank, the name, then either POSn and the school (to Dec 14, 2026) or the school and POSn
     (since Dec 21, 2026), then the measurements. POSn anchors it.
 
-    The rank is the nearest number before POSn and the name is the cell right after the rank; a cell left between the
-    name and POSn is the school, otherwise the school follows POSn. (Dec 24, 2026) The name used to be read as the cell
-    just before POSn. When the site moved the school there, every name came back as a school; the overlap check in main()
-    refused it, so the board stayed at Dec 14 instead of going wrong.
+    The rank is the nearest number before POSn. The name is the first cell after the rank, past the initials the new page
+    puts there in place of a photo; a cell left between the name and POSn is the school, otherwise it follows POSn.
+    (Dec 24, 2026) The name used to be read as the cell just before POSn. When the site moved the school there, every
+    name came back as a school; the overlap check in main() refused it, so the board stayed at Dec 14 instead of going
+    wrong.
     """
     L = r"[^\W\d_]"                                                      # any letter, accents included
     lines, out, seen = text_of(html), [], set()
@@ -60,10 +61,12 @@ def parse(html, pos):
         m = re.fullmatch(rf"{pos}(\d{{1,3}})", ln)                      # the position-rank cell, e.g. WR12
         if not m:
             continue
-        at = next((i - b for b in range(2, 5) if i - b >= 0 and re.fullmatch(r"\d{1,3}", lines[i - b])), None)
+        at = next((i - b for b in range(2, 6) if i - b >= 0 and re.fullmatch(r"\d{1,3}", lines[i - b])), None)
         if at is None:                                                  # the overall rank: the nearest number before it
             continue
-        between = lines[at + 1:i]                                       # the name, and the school when it comes first
+        between = lines[at + 1:i]                                       # [initials], the name, and the school when it comes first
+        if len(between) > 1 and re.fullmatch(rf"{L}{{1,3}}", between[0]) and between[0].isupper():
+            between = between[1:]                                       # the initials that stand in for his photo ("TG")
         name = between[0]
         if not re.fullmatch(rf"{L}(?:{L}|['’.\- ]){{2,40}}", name) or norm(name) in seen:
             continue

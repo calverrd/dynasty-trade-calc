@@ -4,6 +4,7 @@
 Dec 21, 2026: the site moved the school ahead of the position rank, the reader took schools for names, and its own
 overlap check refused the page, so the board stayed at Dec 14. The rows below are a few real ones from that page.
   1. school before POSn (now) and school after it (to Dec 14) give the same players, ranks and schools;
+  1b. the initials the new page has between the rank and the name are never a name (the first fix read a page summary that left them out, and found nobody on Dec 24);
   2. the trend's number at the end of a row is never the next row's rank; &, ( ), hyphens and accents survive;
   3. two players from one school are both read (the old reader dropped the second as a repeat);
   4. main() writes a good page, and still refuses one whose names don't match the board on disk.
@@ -20,11 +21,12 @@ ROWS = [(1, "Jeremiah Smith", "Ohio State"), (5, "Charlie Becker", "Indiana"), (
         (102, "Mario Craver", "Texas A&amp;M"), (546, "Lynn Wyche-El", "Youngstown State"), (897, "Maleek Huggins", "Miami (OH)"), (950, "José O'Neal Jr.", "San José State")]
 
 
-def page(rows, pos="WR", new=True):
+def page(rows, pos="WR", new=True, initials=True):
+    ini = lambda n: "".join(w[0] for w in n.replace("-", " ").split())[:2].upper()   # what stands in for the photo: "TG"
     out = ["<html><script>var x = 'WR1';</script><table><tr><th>Overall</th><th>Player</th><th>School</th><th>Position Rank</th></tr>"]
     for k, (rank, name, school) in enumerate(rows, 1):
         sch, pr = f'<td><img alt="logo"><span>{school}</span></td>', f"<td><b>{pos}{k}</b></td>"
-        out.append(f'<tr><td>{rank}</td><td><a href="/p/{k}">{name}</a></td>' + (sch + pr if new else pr + sch)
+        out.append(f'<tr><td>{rank}</td><td>' + (f'<span>{ini(name)}</span><img alt="" src="p.webp">' if new and initials else "") + f'<a href="/p/{k}">{name}</a></td>' + (sch + pr if new else pr + sch)
                    + f"<td>6′3″</td><td>216 lb</td><td>Junior</td><td>{rank + .4}</td><td>▲ <i>{k + 2}</i></td><td></td></tr>")
     return "".join(out) + "</table></html>"
 
@@ -32,9 +34,16 @@ def page(rows, pos="WR", new=True):
 class Reader(unittest.TestCase):
     def test_both_orders(self):
         want = [(n, r, k, s.replace("&amp;", "&")) for k, (r, n, s) in enumerate(ROWS, 1)]
-        for new in (True, False):
-            got = [(p["n"], p["rank"], p["posrank"], p["school"]) for p in fb.parse(page(ROWS, new=new), "WR")]
-            self.assertEqual(got, want, "school first" if new else "school last")
+        for new, ini in ((True, True), (True, False), (False, False)):
+            got = [(p["n"], p["rank"], p["posrank"], p["school"]) for p in fb.parse(page(ROWS, new=new, initials=ini), "WR")]
+            self.assertEqual(got, want, f"school {'first' if new else 'last'}, initials {ini}")
+
+    def test_the_page_as_it_is(self):
+        """Three rows' text in the order the live tight end page has it (Dec 24, read in a browser): initials that look like a position (Rocky Beers, Willie Rodriguez), a three-letter school"""
+        rows = [("25", "TG", "TreyDez Green", "LSU", "TE1", "6′7″", "237 lb", "29.4", "▼ 1"), ("140", "RB", "Rocky Beers", "Oklahoma", "TE6", "6′5″", "240 lb", "135.9", "▲ 82"), ("157", "WR", "Willie Rodriguez", "Kentucky", "TE8", "6′4″", "249 lb", "148.9", "▲ 3")]
+        html = "".join("<article><div><span>" + "</span><div>".join(r[:5]) + "</div></div><dl><dt>Ht</dt><dd>" + r[5] + "</dd><dt>Wt</dt><dd>" + r[6] + "</dd><dt>Class</dt><dd>Junior</dd><dt>Avg</dt><dd>" + r[7] + "</dd><dt>Trend</dt><dd>" + r[8] + "</dd></dl></article>" for r in rows)
+        self.assertEqual([(p["rank"], p["n"], p["school"], p["posrank"]) for p in fb.parse(html, "TE")], [(25, "TreyDez Green", "LSU", 1), (140, "Rocky Beers", "Oklahoma", 6), (157, "Willie Rodriguez", "Kentucky", 8)])
+        self.assertEqual(fb.parse(html, "RB") + fb.parse(html, "WR"), [])
 
     def test_other_positions_ignored(self):
         self.assertEqual(fb.parse(page(ROWS), "TE"), [])
