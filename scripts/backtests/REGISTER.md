@@ -219,6 +219,8 @@ Accepted trades of 2026 in 12-team superflex leagues (data/trades), graded by th
   - **Results (Dec 24, adj_year/README.md):** (3) no: 1.60 [1.50, 1.75] before July 1 and 2.20 [2.10, 2.30] after, both above 1.00 but further apart than the plan allows; 1.00 stays. (4) no lean: the pieces' side is ahead 59% 26 weeks later, 47% with the roster spots counted (62% and
     43% on the day). Seen on the way: `calibrateAdj`'s smallest-gap measure reads low (January, NOTES J54).
 
+- **What a future pick buys (scripts/backtests/pick_price/PLAN.md, filed Dec 24 before its run): 2 looks,** so 6 of 8 for 2026: the price of (5) future firsts and (6) future seconds in deals for players alone, against KTC's Mid, each half of the year on its own.
+
 ## Public leagues' own trades, league known (its own dataset; section started Dec 24 2026)
 Up to 330 public 12-team superflex dynasty leagues, their accepted trades of Jan 2025 to Dec 23 2026 at KeepTradeCut's list of the week. Raw answers stay private. Cap 8 a year. scripts/backtests/league_rate.
 - **Filed before its run (Dec 24): 2 looks.** (1) Does a league have its own price for a star, one that carries to its later trades? (2) Is the calculator's Auto adjustment closer to what a league pays next than plain 1.00? (R47, R48, NOTES J54)
