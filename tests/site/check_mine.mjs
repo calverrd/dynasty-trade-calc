@@ -154,6 +154,10 @@ const tot = [...own.values()].flat().reduce((a, x) => a + x[1], 0), v = s => own
   await ev(`(MYP.at = Date.now() - 61e3, mypRedraw(), true)`); ok('and it is asked again after a minute, not ten', await until(`!MYP.rows.some(x => x.bad)`));
   const c0 = CALLS.length; await ev(`(mypRedraw(), true)`); await sleep(300); ok('a redraw soon after asks Sleeper for nothing', !CALLS.slice(c0).some(p => /rosters|users/.test(p)));
 
+  // last season's copy of a league that's here too (added back to look at, or both years added by hand): his team counts once
+  { const n0 = await ev(`mypData().L.length`), k = `savedLeagues.push({ ...savedLeagues.find(l => l.id === '${B}'), id: 'old1', name: 'Last year' })`, seen = async (x, y) => ev(`(() => { const keep = savedLeagues.slice(), now = savedLeagues.find(l => l.id === '${B}'), was = now.was, prev = now.prevId; ${k}; ${x}; const r = [mypLeagues().length, mypLeagues().some(l => l.id === 'old1')].join(); savedLeagues.length = 0; savedLeagues.push(...keep); now.was = was; now.prevId = prev; return r; })()`);
+    ok('last season\'s copy of a league isn\'t counted beside it, known by "was" or by Sleeper\'s own link; another league is', await seen(`now.was = ['old1']`) === `${n0},false` && await seen(`now.prevId = 'old1'`) === `${n0},false` && await seen('') === `${n0 + 1},true`, [n0, await seen(`now.was = ['old1']`), await seen('')]); }
+
   // an old answer landing late
   const now = structuredClone(ra), gone = mineA[0]; SLOW.set(`/league/${A}/rosters`, [1500, structuredClone(ra)]); await ev(`(mypLoad(true), true)`); await sleep(150);
   now[0].players = now[0].players.filter(s => s !== gone); body[`/league/${A}/rosters`] = now; await ev(`(MYP.busy = '', mypLoad(true), true)`); await sleep(2200);

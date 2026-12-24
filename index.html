@@ -3957,7 +3957,8 @@
     const renewed = (old, id, more) => ({ ...old, ...more, keep: undefined, id: String(id), was: [...new Set([...(old.was || []), old.id])] });
     function renewSwitch(oldId) {
       const x = RENEW.by[oldId], i = savedLeagues.findIndex(l => l.id === oldId); if (!x || i < 0) return;
-      const have = savedLeagues.find(l => l.id === x.id), next = renewed(savedLeagues[i], x.id, have || { name: x.name, season: x.season, status: '', prevId: oldId }); savedLeagues[i] = next; savedLeagues = savedLeagues.filter(l => l === next || l.id !== x.id);
+      // both years were saved (the new one added by hand): what's set on the new entry stays, what isn't comes from the old one
+      const o = savedLeagues[i], have = savedLeagues.find(l => l.id === x.id), next = renewed(o, x.id, have ? { ...have, me: have.me || o.me, draftOrder: have.draftOrder || o.draftOrder, qbValMode: have.qbValMode && have.qbValMode !== 'auto' ? have.qbValMode : o.qbValMode } : { name: x.name, season: x.season, status: '', prevId: oldId }); savedLeagues[i] = next; savedLeagues = savedLeagues.filter(l => l === next || l.id !== x.id);
       const open = activeLeague.id === oldId; if (open) { activeLeague = { ...next }; st.A = []; st.B = []; st.tA = ''; st.tB = ''; st.open = null; st.acquire = null; ALL_IDEAS = null; ALL_RUN++; }
       saveLeaguesToStorage(); applyActiveLeagueConfig(); toast(`${next.name}: you're on the ${x.season} league now.`); if (open) syncAll(true);
     }
@@ -9133,7 +9134,8 @@
     // Players only, no picks. Read when the tab opens and again after 10 minutes; nothing is saved or sent anywhere. tests/site/check_mine.mjs.
     // ============================================================================
     const MYP = { key: '', at: 0, rows: null, busy: '', run: 0, all: {}, ktc: 0 }, MYP_KEEP = 6e5, MYP_AGAIN = 6e4, MYP_CAP = 10;   // display: a list's first 10; a league that didn't answer is asked again after a minute
-    const mypLeagues = () => { const seen = new Set(); return savedLeagues.filter(l => l && l.id && !seen.has(l.id) && seen.add(l.id)); };
+    // not last season's copy of a league that's here too: his team would count twice
+    const mypLeagues = () => { const seen = new Set(), past = new Set(savedLeagues.flatMap(l => (l ? [...(l.was || []), String(l.prevId || '')] : []))); return savedLeagues.filter(l => l && l.id && !past.has(l.id) && !seen.has(l.id) && seen.add(l.id)); };
     function mypLoad(force) {
       if (!LIVE_KTC_ARRAY && (force || !MYP.ktc)) { MYP.ktc = 1; fetchHostedKtc().then(() => { MYP.ktc = 2; mypRedraw(); }); }   // prices come with the open league's sync; when that league won't load, they're asked for here
       const L = mypLeagues(), key = L.map(l => l.id).join(','), old = MYP.rows && MYP.rows.some(x => x.bad) ? MYP_AGAIN : MYP_KEEP;
