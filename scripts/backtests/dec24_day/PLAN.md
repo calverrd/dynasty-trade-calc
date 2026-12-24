@@ -233,3 +233,19 @@ stand-ins. *The discount:* M's margin on real odds over its margin on stand-ins 
 **No tenth shuffle for part S:** part Z ran eight more (seeds 1 to 8), so there are seventeen. The biggest gives -0.0050 (seeds 2 and 11), the real gain is -0.0069.
 **My odds:** D24-05 holds 85%; the stand-ins flatter M 55%.
 
+### Results of part AA (written after the runs; out/range_rescore.txt, out/standin_check.txt)
+- **AA1: D24-05 holds.** Half of B's "below" weeks at WR (11.9 of 23.1 points) and three quarters at TE (22.6 of 29.8) are 0-point weeks against a low end the page would show as 0.0. So "TE's floor at 24.4%" said little about how far C misses. Live's floors don't have this (0.3 to 1.1 points).
+  **One detail differs from the review:** what moves C's TE share from B's 29.8% isn't the quarter-point minimum (B with a factor of exactly 1 gives 29.0%). It's a low-end factor a hair above 1 (1.0001 to 1.0002), which pushes a floor of 0.0004 to 0. Same lesson: noise.
+- **Scored its way** (rounded, ties counted), 2023-2025: C is inside at every position; live is outside at WR, TE and QB. By shown points it's plainer: under 5, live fails and C passes; **at 8 and up neither repair helps the low end** (TE 15% live, 13-14% with C), and at 5 to 8 C's RB and TE floors are too low. At QB C is right everywhere (20-21% / 22-23%).
+  2026: the same picture, but C's WR high end is at 23.5-23.9%. No verdict from this: I'd seen the shares. J60 takes it as two jobs, quarterbacks and players shown under 5.
+- **Blank weeks** (on the field, 0 points), 2022-2025, shown under 5: RB 22%, WR 46%, TE 49%; 5 to 8: 3%, 14%, 9%; 8 and up: 0-4%.
+- **AA2: the stand-in odds don't flatter M.** 621 WR / RB / QB of 2011-2023, each class held out: M's margin is -0.0059 on real odds and -0.0056 on stand-ins; the swap changes it by +0.0003 [90% -0.0002, +0.0008]. Nor Y (-0.0084 and -0.0078). The swap costs all three about the same (+0.005). So R1's -0.0082 needs no discount on this
+  account. **What it can't show:** the curve is fit on 2011-2023 picks, and may fit 1999-2010 worse.
+
+### After Fable's review (Dec 24): how to read parts S, U, W and Z
+- **S:** by the letter not a pass, and it stays recorded so. The plain shuffle was the wrong control for a shared form; its -0.0030 isn't luck to subtract. "Better in all four positions" is true in sign; the sizes to trust are WR and RB, about -0.003 each. The walk-forward row (-0.0116) starts from rookie-year odds that hold out one class at a
+  time, so later classes are in them, on both sides. January's gate is drafted in ../y2_shared/PLAN.md.
+- **U:** one plain weight does as well on average miss (RB 3.031, WR 2.811, TE 1.908, against 3.054, 2.804, 1.916). J62 files it as the default at January's refit. In 2026 the shipped form's lean at WR went from 0.08 to 0.23 low.
+- **W:** the nearest number to what a weekday page gets is -0.13 (team-weeks without a late scratch), not -0.166, and 2026's -0.046 is smaller than each of the four earlier seasons. Read the real edge nearer to that.
+- **Z:** 68% isn't the rate with nothing there, since the shared form really is better on shuffled results; for two level forms it would be 50%.
+

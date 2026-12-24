@@ -295,7 +295,7 @@ The rookie drafts of 2025 and 2026 in the same public 12-team superflex leagues,
   - **Passes, 2022-2025 once:** against the live number -0.166 [95% -0.214, -0.118], 4 of 4; as the site builds it -0.150 [-0.198, -0.101]. Start / sit pairs 57.0% -> 57.4%. **2026 Weeks 1-15 (second use for this tool, a veto only):** -0.046 [-0.147, +0.041]. Built.
   - **Tried in development and stopped:** hurt exits from play-by-play, defenders and linemen ruled out, the Schedule Edge inside the mix, the other team's sums. **Thrown out as a leak:** our own numbers added up over the players who took the field.
 - **The projection ranges, Dec 24 2026 (scripts/backtests/dec24_day, PLAN.md parts X and Y, each filed before its run; scored in 2026; k = 2 after one check).** Check: the day's new projections didn't move them (18.1% under, 22.3% over on the builder's rows; 18.2% / 22.1% before).
-  Two repairs scored on 2023-2025, every game he was on the field for: neither passes its own rule (all eight ends 17-23%). C (learn from games without a touch too, then a factor per position and end): 27.8% / 19.1% -> 20.4% / 20.1%, range error -0.0530 [97.5% -0.0626, -0.0445], 2026 agrees; RB low 16.8%, TE low 24.4%. J60 in January.
+  Two repairs scored on 2023-2025, every game he was on the field for: neither passes its own rule (all eight ends 17-23%). C (learn from games without a touch too, then a factor per position and end): 27.8% / 19.1% -> 20.4% / 20.1%, range error -0.0530 [97.5% -0.0626, -0.0445], 2026 agrees; RB low 16.8%, TE low 24.4%. J60 in January. Fable (D24-05): those low-end shares turn on floors a hair above 0; rechecked and true (part AA). J60 is rescored with rounded ends and ties counted.
 - **Dec 21 (owner): kicker "where drives stall" lab** (scripts/backtests/k_drive_stall/PLAN.md; January, shadow; a
   new lab with a new kind of input, not a second look). k = 3, Bonferroni 3:
   - Block A, fourth-down go rate in field goal range, close games (win probability 20–80%) (1);
@@ -481,6 +481,7 @@ those looks are counted there.
   - **R1, M holds:** fit on 2011-2023, scored once on 1999-2010: every week 0.3680 -> 0.3598, -0.0082 [90% -0.0118, -0.0047], 9 of 12; season end -0.0122 [-0.0161, -0.0082], 11 of 12. S -0.0049 and Y -0.0132 there. **M's January gate and its 2024 tripwire stay as filed** (FREEZE.md);
     this is evidence for them, not in place of them. For Fable: Y did better than M here and worse on 2019-2023.
   - **R2, more classes in training: no.** Today's model -0.0009 [95% -0.0080, +0.0053], M -0.0002 [-0.0057, +0.0045].
+  - **Did the stand-in odds help it (Fable, D24-12; part AA)? No:** on 2011-2023, held out, M's margin is -0.0059 with real pre-draft odds and -0.0056 with stand-ins.
 - **The Year 2-3 update (y2_stage2.py), Dec 24 2026 (scripts/backtests/dec24_day, PLAN.md part S, filed before scoring; owner's request; k = 2, plus one check).** Its own panel, back to 1999.
   - **Check: today's update holds on 1999-2010** (0.3215 -> 0.2048 against the frozen end-of-rookie-year odds, 12 of 12 classes).
   - **One fit for all four positions** (F: averaged with today's; N: alone; picked inside 1999-2010): 2011-2023 held out -0.0069 [97.5% -0.0100, -0.0033], 12 of 13, no position worse, -0.0116 walk-forward, 6 of 6. **Not a clean pass:** shuffled results
@@ -488,6 +489,7 @@ those looks are counted there.
   - **1999-2010 added to its training: no** (-0.0022 [-0.0048, +0.0003], 8 of 13).
   - **Why the shared fit helps (PLAN.md part V, filed before its run; development classes 1999-2010 only, no new score on 2011-2023):** it's the sharing, not only a tighter fit. For the next-season step, today's separate fits held tighter gain -0.0011 at best, the shared fit -0.0114.
   - **What the 2024 class can say (part Z):** one class comes out better 92% of the time on real results and 68% on shuffled ones, so it can stop the form, not confirm it.
+  - **Fable's review (Dec 24):** not a pass by the letter, but it earns a January gate, after M's: y2_shared/PLAN.md (draft, not filed).
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

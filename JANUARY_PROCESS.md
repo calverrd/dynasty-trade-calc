@@ -69,6 +69,7 @@ Gemini's confirmation pass still follows for any page change.
 2. challengers;
 3. refit;
 4. Year 2–3 challenger M: its gate, then the 2024 tripwire (it took the TE lab's place Dec 21; that lab's two looks were scored early and failed);
+   then the shared Year 2–3 update, if its plan is filed by then (y2_shared/PLAN.md, a draft from Fable's Dec 24 review): it reads the odds M's gate settles;
 5. the Hold rookie-odds test.
 
 - **What depends on what:**

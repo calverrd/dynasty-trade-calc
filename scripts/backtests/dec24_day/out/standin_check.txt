@@ -1,0 +1,21 @@
+classes 2011-2023, each held out: 621 WR / RB / QB, 114 hits, 7169 player-weeks
+M against today's, every week, real odds: 0.3357 -> 0.3298, -0.0059 [90% -0.0099, -0.0019], better in 10 of 13 | WR -0.0089  RB -0.0034  TE +nan  QB -0.0015
+M against today's, every week, stand-in odds: 0.3404 -> 0.3348, -0.0056 [90% -0.0095, -0.0017], better in 9 of 13 | WR -0.0087  RB -0.0031  TE +nan  QB -0.0007
+   the stand-in odds change M's margin by +0.0003 [90% -0.0002, +0.0008]
+Y against today's, every week, real odds: 0.3357 -> 0.3273, -0.0084 [90% -0.0164, -0.0004], better in 9 of 13 | WR -0.0137  RB -0.0051  TE +nan  QB +0.0025
+Y against today's, every week, stand-in odds: 0.3404 -> 0.3326, -0.0078 [90% -0.0155, -0.0001], better in 7 of 13 | WR -0.0132  RB -0.0045  TE +nan  QB +0.0036
+   the stand-in odds change Y's margin by +0.0006 [90% -0.0004, +0.0016]
+   what the swap costs each model, every week: today's +0.0047, Y +0.0053, M +0.0050
+M against today's, season end, real odds: 0.3207 -> 0.3142, -0.0065 [90% -0.0117, -0.0013], better in 10 of 13 | WR -0.0083  RB -0.0040  TE +nan  QB -0.0064
+M against today's, season end, stand-in odds: 0.3249 -> 0.3186, -0.0063 [90% -0.0114, -0.0011], better in 9 of 13 | WR -0.0083  RB -0.0036  TE +nan  QB -0.0061
+   the stand-in odds change M's margin by +0.0002 [90% -0.0003, +0.0008]
+Y against today's, season end, real odds: 0.3207 -> 0.3124, -0.0083 [90% -0.0187, +0.0024], better in 8 of 13 | WR -0.0109  RB -0.0051  TE +nan  QB -0.0072
+Y against today's, season end, stand-in odds: 0.3249 -> 0.3170, -0.0079 [90% -0.0180, +0.0027], better in 9 of 13 | WR -0.0108  RB -0.0042  TE +nan  QB -0.0068
+   the stand-in odds change Y's margin by +0.0004 [90% -0.0008, +0.0016]
+   what the swap costs each model, season end: today's +0.0042, Y +0.0046, M +0.0044
+
+ratio, real margin over stand-in margin, every week: 1.00 => part R's -0.0082 reads as about -0.0082 with real odds
+
+real	2m36.411s
+user	2m35.221s
+sys	0m0.241s
