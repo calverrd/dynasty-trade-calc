@@ -1089,4 +1089,5 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Run: peek.py only, on 2026 Weeks 13–15, which had been seen. check.py hasn't touched real data: its input is rebuilt in January, and the guard stops it until the season is final.
 - Tests: 12, all passing; 18 deliberate breaks of the check, all caught.
 - Claude's mistake: the first quick look, given to the owner in chat, said Sleeper was closer 32 of 41 times and read it as a warning. On averages the number on the page was about right for those players. The plan reads averages and squared error for that reason.
-- Needs: Gemini's check, then the owner's `push`.
+- Gemini, Dec 24, on 20ae236: no blockers, all five points confirmed (a check rather than a look; the rule; check.py against the plan; one capped form; worth its place). Checked: the guard does run before step 0 and the bands. The 2% it quotes for a false alarm is Claude's own simulation, not a second one.
+- Pushed Dec 24 (the owner typed it).
