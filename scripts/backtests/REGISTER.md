@@ -484,6 +484,7 @@ those looks are counted there.
   - **One fit for all four positions** (F: averaged with today's; N: alone; picked inside 1999-2010): 2011-2023 held out -0.0069 [97.5% -0.0100, -0.0033], 12 of 13, no position worse, -0.0116 walk-forward, 6 of 6. **Not a clean pass:** shuffled results
     passed too (nine shuffles -0.0011 to -0.0050), because separate fits overfit more. Waits for Fable's read; its clean test would be the 2024 class after Week 18.
   - **1999-2010 added to its training: no** (-0.0022 [-0.0048, +0.0003], 8 of 13).
+  - **Why the shared fit helps (PLAN.md part V, filed before its run; development classes 1999-2010 only, no new score on 2011-2023):** it's the sharing, not only a tighter fit. For the next-season step, today's separate fits held tighter gain -0.0011 at best, the shared fit -0.0114.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

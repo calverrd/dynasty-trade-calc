@@ -172,3 +172,11 @@ form needs a better reason than its score.
 Run once more with results shuffled (seed 7), to see how much each gains on noise. **My odds:** mostly shrinkage 45%, both 30%, sharing 25%.
 **Where I'd look hardest for my own error:** N has few hits here, so the forms may not be told apart; the split above is on point estimates.
 
+### Results of part V (written after the runs; out/stage2_shrink.txt, out/stage2_shrink_shuffle.txt)
+- **Sharing matters.** Next season (N), 1999-2010: today's separate fits held tighter gain -0.0011 [90% -0.0061, +0.0035] at best (0.3 times the strength) and lose at 0.1 and 0.03 times (+0.0053, +0.0196). One shared fit gains -0.0114 [-0.0217, -0.0019]. A tenth of the gain, so by the rule
+  above it's the sharing.
+- **On shuffled results tighter fits do help** (-0.0024 to -0.0041), as they should where there is nothing to learn, and the shared fit gains more (-0.0065). On real results tighter doesn't help and sharing still does. So the shuffle that part S failed doesn't mean the shared
+  form is only a tighter one; it also doesn't say how much of the gain is luck. The 2024 class does.
+- **This season (F): today's fits may be held a little tight.** At 3 times the strength -0.0038 [90% -0.0053, -0.0023], 10 of 12 classes, and worse on shuffled results. Not taken further: the lab that chose the strength (y2_stage2/, C 0.1 / 0.3 / 1.0) has already shown strength 1.0
+  about level with 0.3 on 2011-2023, so there is nothing fresh left to confirm it on. If F is refit in January, 0.3 and 1.0 for F alone is a fair pair to file.
+
