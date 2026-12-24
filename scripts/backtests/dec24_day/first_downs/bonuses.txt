@@ -1,0 +1,10 @@
+league 1 {"rush_td_50p":3,"pass_td_50p":3,"rec_td_50p":3}
+  QB n 444: extras a game, Sleeper's own 0.00, ours 0.28, real 0.36 | squared error 109.62 -> 109.50
+  RB n 534: extras a game, Sleeper's own 0.00, ours 0.09, real 0.08 | squared error 61.36 -> 61.38
+  WR n 738: extras a game, Sleeper's own 0.00, ours 0.09, real 0.13 | squared error 64.74 -> 64.79
+  TE n 296: extras a game, Sleeper's own 0.00, ours 0.02, real 0.02 | squared error 43.64 -> 43.67
+league 4 {"bonus_rec_yd_100":1,"bonus_rush_yd_100":1,"bonus_pass_yd_400":2,"bonus_pass_yd_300":1,"bonus_rec_yd_200":2,"bonus_rush_yd_200":2}
+  QB n 444: extras a game, Sleeper's own 0.00, ours 0.17, real 0.19 | squared error 96.85 -> 96.73
+  RB n 534: extras a game, Sleeper's own 0.00, ours 0.17, real 0.16 | squared error 61.77 -> 61.76
+  WR n 738: extras a game, Sleeper's own 0.00, ours 0.15, real 0.15 | squared error 65.11 -> 65.14
+  TE n 296: extras a game, Sleeper's own 0.00, ours 0.05, real 0.05 | squared error 57.78 -> 57.90

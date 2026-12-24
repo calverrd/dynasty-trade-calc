@@ -1,0 +1,4 @@
+2025 player-games 5426 | first downs differ from Sleeper: as now 1396 | minus touchdowns 2 [("D'Andre Swift", 17, (0, 1, 1), (0, 2.0, 1.0)), ('C.J. Stroud', 15, (10, 2, 0), (10.0, 1.0, 0))]
+   projected / real: {'pass_fd': 2.49, 'rush_fd': 2.17, 'rec_fd': 2.59, 'rec_40p': 4.79, 'rec_yd': 1.06, 'rush_yd': 1.05, 'pass_yd': 1.02, 'bonus_rec_yd_100': 0.0, 'bonus_rush_yd_100': 0.0, 'bonus_pass_yd_300': 0.0}
+2026 player-games 5374 | first downs differ from Sleeper: as now 1228 | minus touchdowns 5 [('Mike Evans', 3, (0, 0, 2), (0, 0, 1.0)), ('Deebo Samuel Sr.', 3, (0, 1, -1), (0, 1.0, 0)), ('Javonte Williams', 8, (0, 4, 0), (0, 3.0, 0)), ('Michael Penix Jr.', 9, (6, 3, 0), (6.0, 2.0, 0))]
+   projected / real: {'pass_fd': 2.45, 'rush_fd': 2.16, 'rec_fd': 2.49, 'rec_40p': 3.61, 'rec_yd': 1.02, 'rush_yd': 1.06, 'pass_yd': 1.0, 'bonus_rec_yd_100': 0.0, 'bonus_rush_yd_100': 0.0, 'bonus_pass_yd_300': 0.0}

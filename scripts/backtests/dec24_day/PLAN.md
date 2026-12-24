@@ -84,3 +84,14 @@ NOTES (J46c) has a third. So this is a repeat on seen seasons with a slightly fu
 **Frozen form:** forecast + a (gap) + b (gap x thin) + c (no number) + d (no number x forecast), gap = Sleeper's early-week number - forecast; ridge 30 by position, on RF3 forecasts from fits without that season.
 **Score:** 2022-2025 walk-forward once (k = 3 positions, 98.3% ranges by player): miss lower with its range below 0, 3 of 4 seasons, squared error the same, rank order not lower, bias not worse by more than 0.05. Then 2026 as a veto.
 **The 0-100 score doesn't change whatever this says** (owner, Dec 13: it stays a read of usage).
+
+### Results of part U (written after the runs; out/rf_confirm.txt, rf_veto.txt, rf_export.txt)
+- **Passed at all three positions, 2022-2025** (21,188 forecasts): miss RB 3.124 -> 3.054 (-0.069 [98.3% -0.098, -0.042]), WR 2.874 -> 2.804 (-0.070 [-0.092, -0.050]), TE 1.959 -> 1.916 (-0.043 [-0.063, -0.025]), 4 of 4 seasons
+  each; squared error -0.550, -0.473, -0.289, every range below 0; rank order up a little.
+- **2026 through Week 15, once, as a veto:** RB -0.079, WR -0.080, TE -0.004 (its range through 0). Not vetoed. WRs' lean went from 0.08 to 0.23 low.
+- Next-game numbers shuffled between players: no gain, so the grader isn't handing it out.
+- Shipped as `RF4_W` in index.html, fit on 2018-2025 (rf_export.py; tests/site/fixtures/rf4.json holds the page to the fit). One plain weight did about as well (squared error -0.536 at RB against -0.550).
+
+## Beside the plan: first downs and yardage bonuses (first_downs/; a bug fix, not a model test)
+The redraft site's rates (its scripts/backtests/scoring_extras) carried over. `counts.py`: our finished games against Sleeper's own first-down counts, and what Sleeper projects over what players get. `bonuses.mjs`: in the two
+built-in leagues that score yardage bonuses or 50-yard touchdowns, the points added on 2026 Weeks 1-15 against the real ones. Both read files saved from Sleeper's public stats and projections pages.
