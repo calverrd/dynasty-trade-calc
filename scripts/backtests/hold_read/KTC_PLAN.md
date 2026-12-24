@@ -157,3 +157,22 @@ Septembers, unchanged. Players: its top 200 on Jan 1 2026, on the same scale by 
   do move less from a winter start, and January's version has to learn its width by time of year.
 - **Limits:** one year, and only players still on FantasyCalc's list in December 2026 (anyone who fell off is missing, which can only make
   the ranges look better at the low end). The value calendar read group averages of these prices from Feb 15 on; no player's range has been.
+
+# Revision 6 (filed Dec 24 2026, after H1–H7, before H8 runs)
+
+A weekly public archive of KTC's own list turned up tonight (August 2024 to now; not committed). January's plan for H6 was to run its fourth check again on a market that moves. KTC's own winters are the closest thing to it: the source the ranges were learned
+on, from the time of year they'd be read. This is the last of KTC's eight looks for 2026.
+
+## Look H8: H6's ranges on KTC's own prices, from one December to the next
+- **Two winters:** Dec 19 2024 to Dec 16 2025, and Dec 23 2025 to Dec 22 2026: the lists nearest Dec 21, a year apart. Top 200 at the start among QB / RB / WR / TE, read off the same 2026 scale by rank; a player off the list a year later is worth the
+  400th player's value, as in H6.
+- **Learned only on what was known by then:** the 2024 winter reads ranges learned on the September starts 2020–2023, the 2025 winter on 2020–2024. Nothing else about them changes.
+- **Pass = H6's fourth check, unchanged:** over both winters the likely range (25th–75th) holds 40–60% and the wide one (10th–90th) 70–90%. And no winter by itself outside 35–65% and 65–95%, since a year's prices move together.
+- **What a pass means:** all four of H6's checks have then been met, the fourth on KTC itself. It becomes a card line for the owner to say yes or no to after Week 18 ("in a year, half of players like him are worth X to Y"), and J47's re-run in
+  January is done. **Anything else:** no line, and the ranges wait for more years.
+- **Reported:** by position, price and age; how many ended under the likely range and over it.
+- **Where I'd look hardest:** the second winter is the same year H7 looked at on another market, so it isn't fresh in spirit; the first is. Two winters are two draws of what the whole market did.
+
+| Number | Value | Source on record |
+|---|---|---|
+| Each winter by itself | 35–65%, 65–95% | no source: the pooled limits, five points wider for half the players |

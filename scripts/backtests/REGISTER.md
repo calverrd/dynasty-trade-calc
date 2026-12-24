@@ -360,7 +360,8 @@ those looks are counted there.
     - **Result (Dec 24): no, by one check of four.** On KTC the likely range held 50% and the wide one 80%, 48-53% in every start year, 43-53% in every group. From December, on the experts' prices, it held 62% (60 allowed): too wide.
   - **Revision 5 (filed Dec 24, before its run): 1 look, a diagnostic.** H7: H6's ranges on FantasyCalc's own 2026 prices, to say whether the source or the date made them too wide. It can't pass H6.
     - **Result (Dec 24): the source.** They held 53% and 86% on FantasyCalc, inside H6's limits. January re-files H6 with a moving market as its out-of-season check.
-  - **KTC's own prices, 2020-2026: 7 looks used in 2026 (H1-H7), cap 8.**
+  - **Revision 6 (filed Dec 24, before its run): 1 look.** H8: H6's fourth check on KTC's own winters (Dec 2024 to Dec 2025, Dec 2025 to Dec 2026, a weekly archive), with ranges learned only on what was over by then.
+  - **KTC's own prices, 2020-2026: 8 looks used in 2026 (H1-H8), cap 8: full.**
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 

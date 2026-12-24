@@ -6,6 +6,7 @@ usage: python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON [--selftest]
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h5            # KTC_PLAN.md revision 3: rookies
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h6 DP_CLONE PLAYERIDS_CSV   # revision 4: a likely range a year out
        python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h7 FC_HISTORY_JSON PLAYERIDS_CSV   # revision 5: those ranges on FantasyCalc's 2026
+       python3 -I ktc_check.py REPO RAW_DIR KTC_ARCHIVE_JSON --h8 KTC_WEEKLY_DIR PLAYERIDS_CSV    # revision 6: and on KTC's own winters (ktc_<date>.csv: name, position, player_id, ktc_value)
 REPO's index.html gives the live curve; RAW_DIR as outlook_lab/outlook.py; the archive is {cols, rows}, one row per player-year."""
 import ast, csv, io, json, os, re, runpy, subprocess, sys
 import numpy as np, pandas as pd
@@ -254,6 +255,34 @@ def h7(fc, ids, a="2026-01-01", b="2026-12-23"):
     print("  READING -> " + ("the experts' slow prices were the problem: January re-files H6 with a market that moves" if 40 <= x <= 60 and 70 <= w <= 90 else "prices move less from a winter start: January's version learns its width by time of year" if x > 60 else "the ranges are too narrow here: H6 needs more than a new check"))
 
 
+WINTERS = (("2024-12-19", "2025-12-16"), ("2025-12-23", "2026-12-22"))
+
+
+def winter(A, B, birth, C, floor, age2y, day, season):
+    """[(id, position, price)] at both ends -> the top 200 at the start with a birth date, and each one's change on the 2026 scale by rank"""
+    at = lambda L: {i: max(C[min(k, len(C) - 1)], floor) for k, (i, p, v) in enumerate(sorted((x for x in L if x[1] in POS4 and x[2] > 0), key=lambda x: -x[2]))}; a, b, pos = at(A), at(B), {i: p for i, p, v in A}
+    E = pd.DataFrame([dict(id=i, pos=pos[i], v=v, rank=k + 1, age=(pd.Timestamp(day) - pd.Timestamp(birth[i])).days / 365.25, y=np.log(b.get(i, floor) / v), season=season) for k, (i, v) in enumerate(sorted(a.items(), key=lambda z: -z[1])[:POOL]) if i in birth])
+    E["a2"] = [age2y(p, x) for p, x in zip(E.pos, E.age)]; return E
+
+
+def h8_rule(P, y, season):
+    a = holds(P, y); by = {int(s): holds(P, y, season == s) for s in sorted(set(season))}; return {"both winters together": 40 <= a[0] <= 60 and 70 <= a[1] <= 90, "each by itself": all(35 <= x[0] <= 65 and 65 <= x[1] <= 95 for x in by.values())}, a, by
+
+
+def h8(folder, ids):
+    d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, floor = panel(rows, age2y)
+    birth = {r["sleeper_id"].split(".")[0]: r["birthdate"] for r in csv.DictReader(open(ids, encoding="utf-8")) if r["sleeper_id"] not in ("", "NA") and r["birthdate"] not in ("", "NA")}
+    read = lambda t: [(r["player_id"] if r["player_id"] not in ("", "NA") else r["name"], r["position"], float(r["ktc_value"])) for r in csv.DictReader(open(os.path.join(folder, f"ktc_{t}.csv"), encoding="utf-8"))]; E, P = [], []
+    print("LOOK H8 (KTC_PLAN.md, revision 6). H6's ranges, learned on the September starts already over, on KTC's own prices from one December to the next")
+    for a, b in WINTERS:
+        y0 = int(a[:4]); T = M[M.season < y0]; e = winter(read(a), read(b), birth, C, floor, age2y, a, y0); E.append(e); P.append(Ranges(T, np.log(1 + T.v12.values)).predict(e)); print(f"  {a} to {b}: {len(e)} of the top {POOL} with a birth date; ranges from {int(T.season.min())}-{int(T.season.max())}")
+    E, P = pd.concat(E, ignore_index=True), np.vstack(P); y = E.y.values; ok, al, by = h8_rule(P, y, E.season.values); below, above = 100 * (y < P[:, 1]).mean(), 100 * (y > P[:, 3]).mean()
+    print(f"  both winters, {len(E)} players: the likely range held {al[0]:.0f}% and the wide one {al[1]:.0f}%; {below:.0f}% ended under the likely range, {above:.0f}% over it; by winter " + ", ".join(f"{s} {x[0]:.0f} / {x[1]:.0f}" for s, x in by.items()))
+    print("  RULE: " + "; ".join(f"{k} {'ok' if v else 'NO'}" for k, v in ok.items()) + f" -> {'PASS' if all(ok.values()) else 'no'}")
+    G = [(p, E.pos == p) for p in POS4] + [("top 50", E["rank"] <= 50), ("51-100", E["rank"].between(51, 100)), ("101-200", E["rank"] > 100), ("24 and under", E.age < 25), ("25-27", (E.age >= 25) & (E.age < 28)), ("28 and over", E.age >= 28)]
+    print("  reported, likely / wide: " + ", ".join(f"{n} {holds(P, y, m)[0]:.0f} / {holds(P, y, m)[1]:.0f} ({int(m.sum())})" for n, m in G)); print(f"  off KTC's list a year later: {100 * np.mean([v <= np.log(floor / x) + 1e-9 for v, x in zip(y, E.v)]):.0f}% at the floor value")
+
+
 def export(out):
     d = json.load(open(KTC)); rows = [dict(zip(d["cols"], r)) for r in d["rows"]]; age2y = live_curve(open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()); M, C, floor = panel(rows, age2y)
     P = [dict(season=int(s), id=i, pos=p, age=float(a), a2=float(z), rank=int(k), v=float(v), w12=float(v * (1 + x)), w24=float(v * (1 + y)) if y == y else None, off12=bool(abs(v * (1 + x) - floor) < 1e-6), off24=bool(y == y and abs(v * (1 + y) - floor) < 1e-6))
@@ -320,8 +349,12 @@ def selftest():
     wide = 0.15 + 0.45 * (z["rank"] / 200); z["v12"] = np.exp(0.8 * np.log(z.a2) + r.normal(0, 1, n6) * wide) - 1; y_, P_, B_ = h6_score(z); R = h6_rule(z, y_, P_, B_); t("H6: ranges that widen with price and age are found, and hold what they should", all(R["ok"].values()), f"{R['d']:+.4f}, {R['all'][0]:.0f}% / {R['all'][1]:.0f}%")
     z["v12"] = np.exp(r.normal(0, 1, n6) * 0.35) - 1; y_, P_, B_ = h6_score(z); R = h6_rule(z, y_, P_, B_); t("H6: nothing to find beyond the position reads as no gain", not R["ok"]["pinball loss"], f"{R['d']:+.4f}")
     y_, P_, B_ = h6_score(z.assign(v12=lambda q: np.exp(r.normal(0, 1, n6) * np.where(q.season == 2023, 1.6, 0.2)) - 1)); t("H6: a year unlike the others breaks the coverage, and it shows", abs(holds(P_, y_, z.season == 2023)[0] - 50) > 15); t("H6: percentiles never cross", (np.diff(P_, axis=1) >= 0).all())
+    CC = np.linspace(9999, 100, 500); L0 = [(f"w{i}", POS4[i % 4], 9000. - i) for i in range(300)] + [("pick", "PICK", 9999.)]; L1 = [(i, p, v) for i, p, v in L0 if i != "w3"]; e = winter(L0, L1, {f"w{i}": "2000-06-01" for i in range(300) if i != 5}, CC, CC[399], age2y, "2025-12-20", 2025)
+    t("H8: picks aren't ranked, a player without a birth date is left out, one off the list falls to the floor, and the rest move up a spot", len(e) == POOL - 1 and e.v.iloc[0] == CC[0] and np.isclose(e.y[e.id == "w3"].iloc[0], np.log(CC[399] / CC[3])) and np.isclose(e.y[e.id == "w10"].iloc[0], np.log(CC[9] / CC[10])) and np.isclose(e.y[e.id == "w0"].iloc[0], 0), f"{len(e)}")
+    q = np.tile([-1., -.5, 0., .5, 1.], (400, 1)); s0 = np.repeat([2024, 2025], 200); u = r.normal(0, .74, 400); u2 = u * np.repeat([.3, 2.2], 200)
+    t("H8: its rule: even coverage passes, one tight and one wild winter don't", all(h8_rule(q, u, s0)[0].values()) and not all(h8_rule(q, u2, s0)[0].values()))
     print(f"{sum(ok)} of {len(ok)} passed"); sys.exit(0 if all(ok) else 1)
 
 
 if __name__ == "__main__":
-    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else h5() if "--h5" in sys.argv else h6(*sys.argv[sys.argv.index("--h6") + 1:][:2]) if "--h6" in sys.argv else h7(*sys.argv[sys.argv.index("--h7") + 1:][:2]) if "--h7" in sys.argv else main()
+    selftest() if SELF else h3(sys.argv[sys.argv.index("--h3") + 1]) if "--h3" in sys.argv else export(sys.argv[sys.argv.index("--panel") + 1]) if "--panel" in sys.argv else h5() if "--h5" in sys.argv else h6(*sys.argv[sys.argv.index("--h6") + 1:][:2]) if "--h6" in sys.argv else h7(*sys.argv[sys.argv.index("--h7") + 1:][:2]) if "--h7" in sys.argv else h8(*sys.argv[sys.argv.index("--h8") + 1:][:2]) if "--h8" in sys.argv else main()
