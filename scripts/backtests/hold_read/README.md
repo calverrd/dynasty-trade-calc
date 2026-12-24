@@ -58,3 +58,8 @@ top 200 at the start. Plan and code were committed before the one run (af8b59c).
   player in the deal" is already in the grade.
   - Reported, not a rule: his age is what splits it. One player aged 24 or under was ahead 55% / 57% (1 / 2 years, 16,721 trades); 25–27,
     45% / 46%; 28 or over, 38% / 36% (6,766). That is the Hold read (H1) seen from another side.
+- **H5, rookies on Sept 1 against players of the same price (revision 3, ktc_h5_out.txt): no.** They did gain more on average, 10% over a
+  year and 13% over two (57% and 61% beat like players; n 228 / 184), but not reliably enough: −0.0020 [−0.0045, +0.0004] at 12 months,
+  −0.0023 [−0.0065, +0.0022] at 24, better in 4 of 6 and 4 of 5 start years. It has faded: +21%, +6%, +16%, +15%, +5% and +1% for the 2020 to 2025
+  starts. The top-50 rookies did best (81% of 31 ahead after two years), a small group picked out after looking. Nothing to
+  change; the 2026 class is the next clean reading, in Sept 2027.

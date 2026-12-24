@@ -345,6 +345,8 @@ those looks are counted there.
     - **Result (Dec 23): no lean** (the best-player side ahead 48% after 1 year, 48-50% after 2; 45-55% in every start year). The KTC grade's price for a star holds up over time.
   - **KTC_PLAN.md revision 3 (filed Dec 23, before its run): 1 look.** H5: do rookies gain on players of the same price from Sept 1 on? Noticed in the value calendar's
     table on the same years, so not new seasons.
+    - **Result (Dec 23): no** (-0.0023 [-0.0065, +0.0022] at 24 months, 4 of 5 start years). Rookies gained 10-13% more on average, fading to +1% for the 2025 starts.
+  - **KTC's own prices, 2020-2026: 5 looks used in 2026 (H1-H5), cap 8.**
 - Year 2–3: usage per game played (2); late-season usage (1); target and air-yard share (1); routes at season end (2);
   QB passing quality (1).
 
