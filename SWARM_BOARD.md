@@ -1071,6 +1071,27 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Owner, Dec 24: yes to spare defenses as the first cut; the draft order as built, D's from its three drafts. "Push when ready". Pushed Dec 24.
 - Still to come: Fable's pass.
 
+### Log — Prop logger on Thursdays and Fridays (Dec 24, branch `props-thu-fri-dec24` off main 0828f8f, not pushed)
+- Owner, on adding Thursday and Friday runs so those games' prop lines are saved too: "Yes". For Gemini to check first; nothing goes live until he types `push`.
+- propslog.yml: three cron lines (Thu 22:07 UTC September to December, Thu 15:37 November and December, Fri 15:37 September, November and December) and the comments above them. NUMBERS: N228 (new, run times), N126 (runs a week), the section's branch name.
+- New: tests/proj/test_props_schedule.py (6 tests, by hand, no network). The logger, its other three lines, every page, model and data file are unchanged.
+- Kickoffs since 2020 (2026 as scheduled) with a run in the 48 hours before, old lines then new: Thursday 0 to 129 of 129, Friday 0 to 10 of 10, Saturday 39 to 51 of 51 (the 1pm games). Wednesday (5) and Tuesday (4) games still have none: the manual button.
+- Tests: 6 and the logger's own 22, all passing; 12 deliberate breaks of the schedule, all caught.
+- Found, not changed: a week's file also takes the next week's early games (the 7-day window, N121) and, after Week 18, playoff games; `load_week` in props_implied.py reads them all. Filter by kickoff before the January props lab.
+- Gemini, Dec 24, on 90d99bc: no blockers; the wrong-week filter waits for January. Its one edge case, a 1pm Eastern Saturday game in January, would have no run in its last 48 hours: none since 2020, and the manual button covers it.
+- One correction to its reply: the five Wednesday games since 2020 are 2020 (1), Christmas 2024 (2) and 2026 (2: the opener and Thanksgiving Eve). None is left this season; look again when the 2027 schedule is out.
+- Pushed Dec 24 (the owner typed it).
+
+### Log — J64: when our number and Sleeper's are far apart (Dec 24, branch `jan-gap-dec24` off main 9fd76d6, not pushed)
+- Owner, on writing it up for the January list: "Yes." Plan and code in one commit, before any run on 2022–2025 (rule 10). For Gemini to check first; nothing goes up until he types `push`.
+- New: scripts/backtests/j64_gap (PLAN.md, check.py, peek.py, out/peek.txt), tests/proj/test_j64_gap.py. NOTES J64, JANUARY_RUNBOOK step 21, and the line above that the prop runs were pushed.
+- No page, builder, model, number or data file changed; no NUMBERS rows (the lab's own cuts are in its plan).
+- Run: peek.py only, on 2026 Weeks 13–15, which had been seen. check.py hasn't touched real data: its input is rebuilt in January, and the guard stops it until the season is final.
+- Tests: 12, all passing; 18 deliberate breaks of the check, all caught.
+- Claude's mistake: the first quick look, given to the owner in chat, said Sleeper was closer 32 of 41 times and read it as a warning. On averages the number on the page was about right for those players. The plan reads averages and squared error for that reason.
+- Gemini, Dec 24, on 20ae236: no blockers, all five points confirmed (a check rather than a look; the rule; check.py against the plan; one capped form; worth its place). Checked: the guard does run before step 0 and the bands. The 2% it quotes for a false alarm is Claude's own simulation, not a second one.
+- Pushed Dec 24 (the owner typed it).
+
 ### Log — J65, the draft list (Dec 24, branch `draft-list` off main a7d2add)
 - Owner: optimize rookie drafts by league settings; "Back test it. Find something that works."; "Yes. It could be a toggle that just automatically sorts the prospects."; "We better have fable and Gemini double check your work."
 - New: scripts/backtests/draft_list (PLAN.md, lab.py, jan.py, sim.c, market_orders.csv, locked_2024.csv, out/), data/draft-list.json, tests/site/check_draft_list.mjs with its fixture, tests/proj/test_draft_list.py.
@@ -1078,4 +1099,4 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Result, classes 2011-2023: +17.0% over the market [+8.5, +26.0], up in 12 of 13; superflex 8-9%, one QB 22-28%. Not a clean test (PLAN.md). 2024-2026 results not opened.
 - Tests: 18 page checks, 6 lab tests; the January run rehearsed on scrambled stats outside the repo.
 - Fable's read (Dec 24): its own rebuild gives +17.2%, no leak found, verdict "ship labeled, with the claim cut down first". Rerun here (`lab.py --checks`, out/checks.txt) and taken: item 6's real-draft numbers were the sandbox's and wrong (+16% is +9%); the page no longer quotes a one-QB gain; superflex and one QB judged apart in January; the label stays through the 2025 class; the 14-class clause dropped.
-- Not live and not pushed. Needs: Gemini's read, the 2024 class, the owner's `push`.
+- Branch pushed Dec 24 (the owner typed it); not on main and not live. Renumbered that afternoon: it was J64, N228 to N230 and step 21 until main took those. Needs: Gemini's read, the 2024 class, the owner's `push` for main.
