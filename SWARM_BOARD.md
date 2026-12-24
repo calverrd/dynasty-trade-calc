@@ -14,7 +14,11 @@
 - **Labs:** scripts/backtests/dec24_day (PLAN.md: parts R, P, W, U; out/ has every printout). REGISTER has the looks.
 - **To main (owner typed push, 8:37 a.m.):** Proj with team context (scripts/proj/team_context.py, mix_model_team.json, build_proj.py, mix.py, index.html, tests/proj/test_team_context.py) and named library versions (scripts/requirements.txt, tests/site/check_pins.py, 12 workflows).
   **Needs Gemini's confirmation pass.** The redraft site needs the same files.
-- **Not built:** the usage forecast with his next game's projection passes (part U); page work to follow.
+- **To main (owner typed push, 10:04 a.m.):** 0159b28 and 74823cb: the usage forecast with his next game (part U, `data/next-game.json`), first downs and yardage bonuses, the big-board reader, the weekly backup, the folded Projections note. **Needs Gemini's confirmation pass.**
+- **Waiting for his push:** `scoring-fix` (the lineup check benches a starter on his bye; the range drawer's line for players shown under 5 points, N227; nine site checks that leaned on the day's prices; J60 and J61 on the January list), this branch from b15e86f on, and the redraft branch `dec24-same-numbers`
+  (his word of Dec 23 there: model upgrades after Week 18).
+- **Afternoon labs:** parts V to Z: why the shared second-year fit helps (sharing, not a tighter fit), what the 2024 class can say about it (it can stop it, not confirm it), and the projection ranges (two repairs, neither passes its own rule).
+- **Review file:** `Dec_24_review.zip`, one for Fable and Gemini.
 - **For the January chain:** M held on 1999-2010 (REGISTER, Year 2-3). Its gate and tripwire stand as filed.
 
 ### Pass 1 — Gemini (Auditor / Spec)
