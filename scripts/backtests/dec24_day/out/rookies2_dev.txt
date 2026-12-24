@@ -1,0 +1,5 @@
+development, classes 1999-2010 only, season end: 626 rookies with 2+ games, 68 hits (QB 4 of 68, RB 30 of 166, TE 11 of 126, WR 23 of 266)
+  pool4 against a fit for each position: 0.2076 -> 0.2156, +0.0080 [90% +0.0016, +0.0148], better in 5 of 12 | WR -0.0008  RB +0.0170  TE +0.0040  QB +0.0280 | ladder +0.0055
+  pool3 against a fit for each position: 0.2076 -> 0.2114, +0.0039 [90% -0.0015, +0.0100], better in 5 of 12 | WR -0.0023  RB +0.0156  TE +0.0036  QB +0.0000 | ladder +0.0014
+  avg4 against a fit for each position: 0.2076 -> 0.2097, +0.0021 [90% -0.0010, +0.0056], better in 6 of 12 | WR -0.0007  RB +0.0066  TE -0.0003  QB +0.0067 | ladder -0.0003
+  avg3 against a fit for each position: 0.2076 -> 0.2085, +0.0010 [90% -0.0018, +0.0040], better in 5 of 12 | WR -0.0015  RB +0.0064  TE -0.0005  QB -0.0000 | ladder -0.0008

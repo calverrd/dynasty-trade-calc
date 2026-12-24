@@ -140,3 +140,15 @@ year is a QB's hit on both sides. Pass, all six:
 **What a pass means:** nothing goes on the tab by itself. It goes to Fable and the owner; 2024-2026 stay shut (the files hold those classes; they are dropped as they are read).
 **My odds:** 25%. WR's own form was already strong, and TE's lead rests on 13 hits.
 **Where I'd look hardest for my own error:** 1999-2010 also picked one setting of 2.0 (per healthy game), and 2011-2023 has been read by 2.0's own test, its review and part S; pooling was chosen after seeing it help in part S on nearly the same players.
+
+### Result of part T
+**Stopped in development; 2011-2023 wasn't scored.** On 1999-2010 none of the four forms beats a fit for each position: one for all +0.0080 [90% +0.0016, +0.0148], three together +0.0039, the averages +0.0021 and +0.0010 (out/rookies2_dev.txt). RB is worse in every one.
+2.0's steps are fit on points, which every rookie has, not on a handful of hits, so its separate fits don't overfit the way part S's did.
+
+## Part T2. Rookies 2.0 at RB and QB: averaging the two models (filed Dec 24 before any run)
+**Why.** The tab shows 2.0's own form at WR and TE, and the live rookie model converted at RB and QB, where 2.0's own form didn't beat it (error 0.2919 against 0.2885 at RB; 0.4424 against 0.4240 for quarterbacks still open). Two different models that are about level often beat both
+when averaged; that is M's idea on the old target. RB's own form lost on two backs it was nearly certain about, and an average can't be that sure. At WR the average was tried on Dec 22 and lost (+0.0103), so WR and TE aren't in this.
+**Form, no choices:** the mean of the two, in log-odds. A finished 20+ year is a QB's hit on every side.
+**Gate:** 1999-2010, each class held out, draft slot for draft-day odds. If the average isn't below the live one there at season end, it stops.
+**Score (1 look):** 2011-2023, the same six conditions as part T, on RB and QB together, against the live one converted. The shuffles are 10 again.
+**Seen already:** both models' own scores on 2011-2023 (rookies_v2/scorecard.txt), so an average doing well there is no surprise. **My odds:** 45%.
