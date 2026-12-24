@@ -1062,9 +1062,11 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   gave is off, its conclusion right: the mix's weight on the expert ranks is 0.35, not 0; with the ranks off there is nothing to weigh, so mixed = today's blend.
 - Needs: the owner's `push`.
 
-### Log — Every number on League, Trade Calc and Trade Chart against Sleeper (Dec 24, branch `check-dec24` off main 84ab897)
+### Log — Every number on League, Trade Calc and Trade Chart against Sleeper (Dec 24, branch `check-dec24` off main 251b23a)
 - Owner: check every number on the three tabs for the four leagues, bugs only, own branch, no push, a report for Fable and Gemini.
 - index.html: `playoffRun` (new), the draft order in `syncLiveSleeperAndFC`, `noValue` and `freeCuts` (new), the trade card's roster lines, `renderWaiverDrop`, `evalIds` / `calibrateAdj` (a flag), `renderTradeHistory`, the team detail's roster, `renderSellCard`'s words, the header line, the balance chips, the card's games-without-a-snap lines, Ask AI's line on the two scales, two What changed lines.
 - New: scripts/backtests/draft_order, scripts/backtests/roster_cuts, tests/site/check_order_cuts.mjs. Changed: tests/site/moments.mjs (post_season), tests/site/check_new_year.mjs (the new order; two lines that move with the day's data), tests/site/check_ask_ai.mjs (the scale line), scripts/log/card_log.mjs (a field's description), site-checks.yml, tests/site/README.md, NOTES.
 - No model, weight, odds, tier or price changed; no NUMBERS rows. Backtests: draft order 1.93 picks off to 0.40 (60 picks, 9 drafts), 1.30 to 0.32 on 273 other leagues; cut and spot lines wrong 2,633 to 0 of 24,000.
-- Needs: Fable's and Gemini's pass, the owner's word on the playoff teams' draft order in Leagues A, B and D, the owner's `push`.
+- Gemini, Dec 24, on f8c046d: no blockers, keep all 13 rows. Its optional guard isn't needed (NOTES).
+- Owner, Dec 24: yes to spare defenses as the first cut; the draft order as built, D's from its three drafts. "Push when ready". Pushed Dec 24.
+- Still to come: Fable's pass.
