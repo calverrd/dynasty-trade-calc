@@ -46,30 +46,31 @@ def text_of(html):
 
 
 def parse(html, pos):
-    """A row reads: overall rank, the name, POSn, then the school, height, weight. POSn anchors it.
+    """A row reads: overall rank, the name, then either POSn and the school (to Dec 14, 2026) or the school and POSn
+    (since Dec 21, 2026), then the measurements. POSn anchors it.
 
-    The name is the cell BEFORE POSn and the rank the number before that; the school follows POSn. Reading
-    forward instead returns the school for every player, which is what the first live run did, so the order
-    here is not a detail: it is the whole parse.
+    The rank is the nearest number before POSn and the name is the cell right after the rank; a cell left between the
+    name and POSn is the school, otherwise the school follows POSn. (Dec 24, 2026) The name used to be read as the cell
+    just before POSn. When the site moved the school there, every name came back as a school; the overlap check in main()
+    refused it, so the board stayed at Dec 14 instead of going wrong.
     """
+    L = r"[^\W\d_]"                                                      # any letter, accents included
     lines, out, seen = text_of(html), [], set()
     for i, ln in enumerate(lines):
         m = re.fullmatch(rf"{pos}(\d{{1,3}})", ln)                      # the position-rank cell, e.g. WR12
         if not m:
             continue
-        name = lines[i - 1] if i else ""                                # the name sits just before it
-        rank = None
-        for back in range(2, 5):                                        # the overall rank sits just before the name
-            if i - back >= 0 and re.fullmatch(r"\d{1,3}", lines[i - back]):
-                rank = int(lines[i - back]); break
-        if rank is None:
+        at = next((i - b for b in range(2, 5) if i - b >= 0 and re.fullmatch(r"\d{1,3}", lines[i - b])), None)
+        if at is None:                                                  # the overall rank: the nearest number before it
             continue
-        if not re.fullmatch(r"[A-Za-z][A-Za-z'’.\- ]{2,40}", name) or norm(name) in seen:
+        between = lines[at + 1:i]                                       # the name, and the school when it comes first
+        name = between[0]
+        if not re.fullmatch(rf"{L}(?:{L}|['’.\- ]){{2,40}}", name) or norm(name) in seen:
             continue
         seen.add(norm(name))
-        after = [x for x in lines[i + 1:i + 3] if not re.fullmatch(r"[\d.%'\"\s-]*", x)]
-        out.append(dict(n=name, pos=pos, rank=rank, posrank=int(m.group(1)),
-                        school=after[0] if after and re.fullmatch(r"[A-Za-z][A-Za-z'’.&\- ()]{1,30}", after[0]) else ""))
+        after = between[1:2] or [x for x in lines[i + 1:i + 3] if not re.fullmatch(r"[\d.%'\"\s-]*", x)]
+        out.append(dict(n=name, pos=pos, rank=int(lines[at]), posrank=int(m.group(1)),
+                        school=after[0] if after and re.fullmatch(rf"{L}(?:{L}|['’.&\- ()]){{1,30}}", after[0]) else ""))
     return out
 
 

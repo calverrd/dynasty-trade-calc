@@ -8,7 +8,7 @@ name: Site checks
 on:
   push:
     branches: [main]
-    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
+    paths: ["*.html", "newlook.js", "newlook.css", "glass.css", "beta-classes.js", "ktc.json", "data/**", "tests/site/**", "scripts/update-ktc.mjs", "scripts/log/card_log.mjs", "scripts/log/card_replay.mjs", "scripts/trades/crawl_trades.py", "scripts/predraft/sync_boards.py", "scripts/predraft/fetch_board.py", "tests/predraft/test_fetch_board.py", "scripts/snapshot_class.py", "scripts/requirements.txt", "scripts/refresh/check_games.py", "scripts/backtests/rookies_v2/**", "scripts/backtests/weather_report/out/**", "scripts/backtests/weather_proj/out/**", ".github/workflows/stats-refresh.yml", ".github/workflows/site-checks.yml"]
   schedule:
     - cron: "47 12 * * *"     # daily, 12:47 UTC (6:47am Central), after the 11:17 value update
   workflow_dispatch:
@@ -83,6 +83,11 @@ jobs:
       - name: Prospects page
         if: always()
         run: node tests/site/check_prospects.mjs .
+
+      # the big board's reader (Dec 24): the source's old and new column orders, and the check that refuses a misread page
+      - name: Big board reader
+        if: always()
+        run: python3 -W ignore tests/predraft/test_fetch_board.py
 
       # the Prospects page's 2028 watch list and look-back (Dec 21, owner): the file's rows and odds, the filed notes, no
       # position totals, filters, look-back years, markup in a name as text, a missing file hidden, phones

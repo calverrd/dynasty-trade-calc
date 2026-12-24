@@ -1,0 +1,64 @@
+#!/usr/bin/env python3
+"""scripts/predraft/fetch_board.py reads the big board's position pages in both column orders it has used.
+
+Dec 21, 2026: the site moved the school ahead of the position rank, the reader took schools for names, and its own
+overlap check refused the page, so the board stayed at Dec 14. The rows below are a few real ones from that page.
+  1. school before POSn (now) and school after it (to Dec 14) give the same players, ranks and schools;
+  2. the trend's number at the end of a row is never the next row's rank; &, ( ), hyphens and accents survive;
+  3. two players from one school are both read (the old reader dropped the second as a repeat);
+  4. main() writes a good page, and still refuses one whose names don't match the board on disk.
+Reads no network and writes only in a temporary folder. Usage: python3 tests/predraft/test_fetch_board.py
+"""
+import json, os, sys, tempfile, unittest
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "scripts", "predraft"))
+import fetch_board as fb  # noqa: E402
+
+ROWS = [(1, "Jeremiah Smith", "Ohio State"), (5, "Charlie Becker", "Indiana"), (26, "Nick Marsh", "Indiana"), (53, "Ryan Coleman-Williams", "Alabama"),
+        (102, "Mario Craver", "Texas A&amp;M"), (546, "Lynn Wyche-El", "Youngstown State"), (897, "Maleek Huggins", "Miami (OH)"), (950, "José O'Neal Jr.", "San José State")]
+
+
+def page(rows, pos="WR", new=True):
+    out = ["<html><script>var x = 'WR1';</script><table><tr><th>Overall</th><th>Player</th><th>School</th><th>Position Rank</th></tr>"]
+    for k, (rank, name, school) in enumerate(rows, 1):
+        sch, pr = f'<td><img alt="logo"><span>{school}</span></td>', f"<td><b>{pos}{k}</b></td>"
+        out.append(f'<tr><td>{rank}</td><td><a href="/p/{k}">{name}</a></td>' + (sch + pr if new else pr + sch)
+                   + f"<td>6′3″</td><td>216 lb</td><td>Junior</td><td>{rank + .4}</td><td>▲ <i>{k + 2}</i></td><td></td></tr>")
+    return "".join(out) + "</table></html>"
+
+
+class Reader(unittest.TestCase):
+    def test_both_orders(self):
+        want = [(n, r, k, s.replace("&amp;", "&")) for k, (r, n, s) in enumerate(ROWS, 1)]
+        for new in (True, False):
+            got = [(p["n"], p["rank"], p["posrank"], p["school"]) for p in fb.parse(page(ROWS, new=new), "WR")]
+            self.assertEqual(got, want, "school first" if new else "school last")
+
+    def test_other_positions_ignored(self):
+        self.assertEqual(fb.parse(page(ROWS), "TE"), [])
+
+    def run_main(self, names, disk):
+        with tempfile.TemporaryDirectory() as d:
+            os.makedirs(os.path.join(d, "data")); out = os.path.join(d, "data", "board-consensus.json")
+            json.dump({"draft_class": 2027, "board_date": "2026-12-14", "players": [dict(n=n, pos="WR", rank=i, posrank=i, school="") for i, n in enumerate(disk, 1)]}, open(out, "w"))
+            for j, pos in enumerate(fb.POS):
+                rows = [(4 * i + j + 1, n, "Ohio State") for i, n in enumerate(names[j::4])]
+                open(os.path.join(d, f"{pos.lower()}.html"), "w", encoding="utf-8").write(page(rows, pos))
+            with mock.patch.object(sys, "argv", ["fetch_board.py", d, f"--from-dir={d}"]), mock.patch("builtins.print"):
+                fb.main()
+            return json.load(open(out))
+
+    def test_writes_and_refuses(self):
+        abc = "abcdefghijklmnopqrstuvwxyz"
+        names = [f"Pat {abc[i // 26].upper()}{abc[i % 26]}son" for i in range(120)]
+        good = self.run_main(names, names[:100])
+        self.assertEqual((len(good["players"]), good["counts"], good["players"][0]["school"]), (120, dict(QB=30, RB=30, WR=30, TE=30), "Ohio State"))
+        self.assertNotEqual(good["board_date"], "2026-12-14")
+        bad = self.run_main(names, [n.replace("Pat", "Sam") for n in names])       # nobody on the page is on the board we have
+        self.assertEqual((bad["board_date"], len(bad["players"])), ("2026-12-14", 120))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -69,10 +69,12 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ]; then
+          # (Dec 24) and any day while the board on file is over a week old, so a Monday that failed is tried again the next day
+          age=$(python -c "import json, datetime as d; print((d.datetime.now(d.timezone.utc).date() - d.date.fromisoformat(json.load(open('data/board-consensus.json'))['board_date'])).days)" || echo 99)
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ "$(date -u +%u)" = "1" ] || [ "$age" -gt 7 ]; then
             python scripts/predraft/fetch_board.py . ${{ inputs.board_check && '--check' || '' }}
           else
-            echo "Not Monday (UTC): the board refreshes on Mondays or on a manual run."
+            echo "Not Monday (UTC) and the board is $age days old: it refreshes on Mondays, on a manual run, or when it is over a week old."
           fi
 
       # copy the shared consensus big-board ranks into the QB / RB / TE / WR boards; hand-typed ranks are kept
