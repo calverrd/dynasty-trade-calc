@@ -452,6 +452,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     for next season if it misses less in at least 4 of Weeks 13-17 and start / sit isn't worse; else it stays a
     scorecard line.
     **That rule was stopped Dec 20 (JANUARY_PROCESS §7, `swarm/dec-updates`):** J7 is judged on `tdgm` in the 2022-2025 backtest, bias-matched, on closing and on Tuesday's lines (J34); the live weeks can only veto.
+    Plan and code filed Dec 23: scripts/backtests/j7_lines_step. The yardstick is the number the page shows now, the learned mix, not the old blend. JANUARY_RUNBOOK step 20.
     **N1 cutover (Dec 18 2026): from Week 16 the projection trains from 2013, not 2020 (NUMBERS N1).** Weeks 13-15 of
     this check were graded on the 2020-trained projection, Weeks 16-17 on the 2013-trained one. Both sides of the
     comparison use our projection, so the switch moves both; read Weeks 13-15 and 16-17 apart before calling it.
@@ -887,7 +888,7 @@ different filter, and it silently looks like a worse model rather than a wrong t
     drafts, two windows; **a task before the draft:** the script that rebuilds the board's daily order and a daily count of picks made, on `main` from draft night); J39 neutral-site games. J34 B and J37 have no slot in 2027's weekly budget. Gemini and Fable reviewed them Dec 23, J33's rewrite included.
     **J33, J34 part A and J39 (with J30) have their scoring code (Dec 23, branch `jan-code-dec23`):** scripts/backtests/j33_rookie_order, j34_line_days, j39_neutral, each with its PLAN.md; commands in JANUARY_RUNBOOK.md, steps 17 to 19;
     25 tests in tests/proj/test_jan_labs.py. Nothing has been scored, and the scripts refuse to before the season is final. The other plans still need theirs (rule 10). Gemini read the code that evening and found nothing wrong.
-    Still to write before J7 is read: its backtest under the Dec 20 rule, on closing and on Tuesday's lines.
+    J7's own backtest, on closing and on Tuesday's lines, was filed the same evening (scripts/backtests/j7_lines_step; 14 tests, tests/proj/test_j7_lab.py).
   - J40. Sleeper's "NA" tag (not active; filed Dec 23, from Gemini's read of the tag lists). 14 of the 15 players who carry it in the Week 16 projections have no team. The other is Rashod Bateman ("Personal"):
     Sleeper projects nothing for him, our model 6.2, and Proj shows 1.9 with NA beside him. Whether NA should mean 0, as Out does, can't be told yet: he is the only one in the projection logs of Weeks 13–16. Do: count
     who played among players tagged NA with a team, from the logs by then, and put it in `INJ_OUT_WK` and the builder's `RULED_OUT` (which has no NFI either) if hardly any did.

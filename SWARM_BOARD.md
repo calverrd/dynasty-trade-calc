@@ -1053,4 +1053,7 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
   loose: a player taken in exactly half the drafts has no slot either. Words fixed, code the same.
 - Claude's mistake: the bundle asked Gemini for a J7 bar on four Tuesday weeks (it said 3 of 4). JANUARY_PROCESS §7 had stopped week counts on Dec 20. J7's Tuesday reading is its 2022-2025 backtest on Tuesday's lines; live weeks only veto. NOTES, the runbook and
   the J34 plan now say so.
-- Needs: J7's script and plan (one commit, before the read); the owner's `push`.
+- Owner, on writing J7's plan and script next: "yes". New: scripts/backtests/j7_lines_step (PLAN.md, lab.py), tests/proj/test_j7_lab.py (14 tests; 28 deliberate breaks, all caught, two after better tests). Runbook step 20.
+- What changed from the old J7: the yardstick is the learned mix the page has shown since Dec 22, not the blend; it must pass on closing and on Tuesday's lines; 2026 and the live record can only veto.
+- Run on real files: step 0 only (the step equals scorecard.py's on every saved snapshot; the shown number rebuilt equals Dec 22's printout). Nothing scored.
+- Needs: Gemini's pass on J7's plan and code; the owner's `push`.
