@@ -216,21 +216,6 @@ jobs:
         if: always()
         run: node scripts/backtests/playoff_odds/po_core_step0.mjs . && node scripts/backtests/lab61/r44.mjs --selftest
 
-      # (Dec 24) My Team -> My Players: five made-up leagues, every number worked out again from ktc.json and the rosters
-      - name: My Players
-        if: always()
-        run: node tests/site/check_mine.mjs .
-
-      # (Dec 24) a league that renews for the next season: found and offered, every pick of its rookie draft still there until it's held, in last season's order or the one set on Sleeper
-      - name: A league's new year
-        if: always()
-        run: node tests/site/check_new_year.mjs .
-
-      # (Dec 24) League -> Draft & Picks -> Roster room: every team's room and who'd be missed, worked out again under eight kinds of roster rules
-      - name: Roster room
-        if: always()
-        run: node tests/site/check_room.mjs .
-
       - name: Schedule Edge roster column
         if: always()
         run: node tests/site/check_se_roster.mjs .
@@ -295,7 +280,7 @@ jobs:
         run: node tests/site/check_matchups.mjs .
 
   # (Dec 22-23) what happens in between: a league loading, failing, or picked while another loads; then the same place reached by another road (another league was up before, a file
-  # landed late, an answer was lost, a slider went out and back). Its own job: `check` already takes 18 of its 25 minutes.
+  # landed late, an answer was lost, a slider went out and back). Its own job: `check` takes 21 of its 25 minutes (Dec 24).
   between:
     runs-on: ubuntu-latest
     timeout-minutes: 25
@@ -327,6 +312,22 @@ jobs:
         env:
           LIVE: "1"
         run: node tests/site/check_weather.mjs .   # Tailwind from its CDN: the phone check measures the layout
+
+      # (Dec 24) these three moved here from `check`: with them it ran 27 minutes, past its 25, and GitHub cancelled it with every step passed. This job ran 11 without them. Before adding a check to a job, add up its last run
+      # (Dec 24) My Team -> My Players: five made-up leagues, every number worked out again from ktc.json and the rosters
+      - name: My Players
+        if: always()
+        run: node tests/site/check_mine.mjs .
+
+      # (Dec 24) a league that renews for the next season: found and offered, every pick of its rookie draft still there until it's held, in last season's order or the one set on Sleeper
+      - name: A league's new year
+        if: always()
+        run: node tests/site/check_new_year.mjs .
+
+      # (Dec 24) League -> Draft & Picks -> Roster room: every team's room and who'd be missed, worked out again under eight kinds of roster rules
+      - name: Roster room
+        if: always()
+        run: node tests/site/check_room.mjs .
 
   # (Dec 23) the same, in Safari's engine: a phone's browser is most often Safari, and every other check runs in Chrome. New here, so a failure shows on the job without
   # failing the run; take continue-on-error off once it has passed a few times
