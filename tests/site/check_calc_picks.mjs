@@ -11,6 +11,8 @@
 //      rounding of picks worth a few hundred). Decaying raw FantasyCalc values and mapping them after breaks it.
 //      An 8-team league has no pick past overall 48 at 5 rounds: the test says so for those two shapes.
 //   C. (12-team superflex) the Consolidation line at Blend x0.00, x1.00 and on a near-total blowout (TC-C2)
+//   D. the 1.01 (Dec 24 2026, NOTES J56): KTC's half is 1.30 x its Early 1st in every shape, the 1.02 stays on the line through Early and Mid, FantasyCalc's half is untouched; a list that prices single
+//      slots prices the 1.01 itself; a lottery league averages the new price in
 // Negative controls: on b09f236 (before TC-C1 and TC-C2) A and B fail in the 14-32 team shapes (a 14-team 5.01 above the 4.14);
 // on 514e1c2 (before 8d64fd9) B fails in the 24- and 32-team shapes (rounds 3-4's FantasyCalc half 1.8x-6.4x KTC).
 // Usage: PW_MODULE=<playwright> [CHROME_PATH=<chrome>] OFFLINE=1 node tests/site/check_calc_picks.mjs [repo root]
@@ -19,11 +21,13 @@ import { buildLeague } from './fixture.mjs';
 
 const ROOT = path.resolve(process.argv[2] || '.'), PORT = +(process.env.PORT || 8794);
 const { chromium } = await import(process.env.PW_MODULE || 'playwright');
-const HOOK_AT = '    function all() {';
+const HOOK_AT = '    function all() {', MODE = { slots: false, lottery: false };
+const KTC = JSON.parse(fs.readFileSync(path.join(ROOT, 'ktc.json'), 'utf8')), rdp = (nm, sf) => { const p = KTC.players.find(x => x.position === 'RDP' && x.playerName === nm); return p ? (sf ? p.superflexValues : p.oneQBValues).value : 0; };
 const srv = http.createServer((q, r) => {
   const u = decodeURIComponent(q.url.split('?')[0]), f = path.join(ROOT, u === '/' ? '/index.html' : u);
   if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); r.end(); return; }
-  let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`);
+  let b = fs.readFileSync(f); if (u === '/index.html') b = b.toString('utf8').replace(HOOK_AT, `    window.__ev = s => eval(s);\n${HOOK_AT}`).replace('const LEAGUE_RULES = { ', () => `const LEAGUE_RULES = { ${MODE.lottery ? `'900000000000000001': QUOTA_LOTTERY_RULES, ` : ''}`);
+  if (u === '/ktc.json' && MODE.slots) b = Buffer.from(JSON.stringify({ ...KTC, players: KTC.players.concat(Array.from({ length: 12 }, (_, i) => { const v = 9000 - 400 * i; return { playerName: `2027 Pick 1.${String(i + 1).padStart(2, '0')}`, position: 'RDP', superflexValues: { value: v }, oneQBValues: { value: v } }; })) }));
   r.writeHead(200, { 'content-type': f.endsWith('.html') ? 'text/html' : f.endsWith('.json') ? 'application/json' : f.endsWith('.css') ? 'text/css' : 'text/javascript' }); r.end(b);
 }).listen(PORT);
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {});
@@ -31,10 +35,10 @@ let pass = 0, fail = 0;
 const ok = (m, c, x) => { if (c) pass++; else fail++; console.log(`${c ? 'ok  ' : 'FAIL'} ${m}${!c && x ? ' :: ' + String(x).slice(0, 400) : ''}`); };
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
-async function picksFor(n, sf, rounds, extra) {
+async function picksFor(n, sf, rounds, extra, more = {}) {
   const { L, body } = buildLeague(ROOT, { n, sf, rounds });
   const slots = ['QB', 'RB', 'RB', 'WR', 'WR', 'TE', 'FLEX', 'FLEX', sf ? 'SUPER_FLEX' : 'FLEX'];
-  const saved = [{ id: L, name: 'Test League', numTeams: n, isSf: sf, ppr: 1, tep: 0, rounds, slots, me: 'Team1', qbValMode: sf ? 'sf' : '1qb', playoffTeams: 6, playoffWeekStart: 15 }];
+  const saved = [{ id: L, name: 'Test League', numTeams: n, isSf: sf, ppr: 1, tep: 0, rounds, slots, me: 'Team1', qbValMode: sf ? 'sf' : '1qb', playoffTeams: 6, playoffWeekStart: 15, ...more }];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }), page = await ctx.newPage(), errs = [];
   page.on('pageerror', e => errs.push(String(e.message || e).slice(0, 200)));
   await page.addInitScript(([lg, s]) => { try { localStorage.setItem('dtv_hub_active_league_v2', lg); localStorage.setItem('dtv_hub_leagues_v2', s); } catch (e) { /* */ } }, [L, JSON.stringify(saved)]);
@@ -100,12 +104,16 @@ for (const [n, sf] of SHAPES) {
       past.forEach((p, i) => { if (Math.abs(r[i] - med) > 0.01 * med) badB.push(`${p.name} f/k ${r[i].toFixed(3)} vs ${med.toFixed(3)}`); });
     }
   }
+  { const y = out.y0, at = s0 => out.picks.find(p => p.y === y && p.rd === 1 && p.s === s0), E = rdp(`${y} Early 1st`, sf), M = rdp(`${y} Mid 1st`, sf), line = s0 => Math.round(E - (E - M) * ((s0 - .5) / 12 - 1 / 6) * 3); ok(`${tag}: D. the 1.01 is KTC's Early 1st x 1.30 (${at(1).k}), the 1.02 on the line (${at(2).k})`, E > 0 && at(1).k === Math.round(1.3 * E) && Math.abs(at(2).k - line(2)) <= 1, JSON.stringify([at(1), at(2), E, M, line(2)])); }
   ok(`${tag}: A. no later pick worth more, in any year (${out.picks.length} picks)`, !badA.length, badA.slice(0, 4).join(' | '));
   // B can't apply where every pick is inside the priced rounds (n x 5 <= 48: 8 teams); said so, not skipped quietly
   if (n * 5 <= 48) { reachable--; ok(`${tag}: B. not reachable here (${n} x 5 = ${n * 5} picks, all inside overall 48), and none read past it`, pastN === 0, `${pastN} picks past 48`); continue; }
   if (pastN >= 2) shapesWithPast++;
   ok(`${tag}: B. one FantasyCalc / KTC ratio past the priced rounds (${pastN} picks)`, pastN >= 2 && !badB.length, pastN < 2 ? 'fewer than 2 picks past overall 48' : badB.slice(0, 4).join(' | '));
 }
+{ MODE.slots = true; const S = await picksFor(12, true, 4), a = S.out.picks.filter(p => p.y === S.out.y0 && p.rd === 1).map(p => p.k); ok('D. a list with single slots on it: each slot at its own price, the 1.01 too', a.length === 12 && a.every((v, i) => Math.abs(v - (9000 - 400 * i)) <= 1), JSON.stringify(a)); MODE.slots = false; }
+{ MODE.lottery = true; const S = await picksFor(12, true, 4, ev => ev(`JSON.stringify(P.filter(p => p.lot && p.rd === 1).map(p => [p.slot, p.k, p.lot, p.ex.k, p.fRaw, p.ex.fRaw]))`).then(JSON.parse), { draftLottery: true, draftOrder: 'standings' }), X = S.ex || [], one = X.map(x => x[3]);
+  ok(`D. a lottery league: each slot is the average of where it can land, the 1.01 at its new price (${X.length ? X[0][1] : '-'} for the first)`, X.length === 10 && one[0] === Math.round(1.3 * rdp(`${S.out.y0} Early 1st`, true)) && X.every(x => Math.abs(x[1] - x[2].reduce((t, q, j) => t + q * one[j], 0)) <= 1.5) && Math.abs(X.reduce((t, x) => t + x[1], 0) - one.reduce((t, v) => t + v, 0)) <= 10, JSON.stringify(X.slice(0, 2)).slice(0, 380)); MODE.lottery = false; }
 ok(`every shape where rule B can apply had picks for it (${shapesWithPast} of ${reachable})`, reachable >= 8 && shapesWithPast === reachable);
 console.log(`\n## Calculator picks: ${pass} of ${pass + fail} passed`);
 await browser.close(); srv.close(); process.exit(fail ? 1 : 0);
