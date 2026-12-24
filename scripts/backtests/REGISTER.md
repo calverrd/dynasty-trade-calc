@@ -216,6 +216,8 @@ Accepted trades of 2026 in 12-team superflex leagues (data/trades), graded by th
 
 - **What a star really costs (scripts/backtests/adj_year/PLAN.md, filed Dec 24 before its run): 2 looks,** so 4 of 8 for 2026: (3) the strength of KTC's star premium at which accepted star-for-pieces deals come out even, against the page's 1.00; (4) the same deals 26 weeks
   later: is the side with the pieces ahead?
+  - **Results (Dec 24, adj_year/README.md):** (3) no: 1.60 [1.50, 1.75] before July 1 and 2.20 [2.10, 2.30] after, both above 1.00 but further apart than the plan allows; 1.00 stays. (4) no lean: the pieces' side is ahead 59% 26 weeks later, 47% with the roster spots counted (62% and
+    43% on the day). Seen on the way: `calibrateAdj`'s smallest-gap measure reads low (January, NOTES J54).
 
 ## Weekly projections 2013–2026
 - **Dec 20 (owner, after Fable's fifth review): weekly second looks dropped.** January re-scores only the weekly items
