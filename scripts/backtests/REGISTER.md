@@ -487,6 +487,7 @@ those looks are counted there.
     passed too (nine shuffles -0.0011 to -0.0050), because separate fits overfit more. Waits for Fable's read; its clean test would be the 2024 class after Week 18.
   - **1999-2010 added to its training: no** (-0.0022 [-0.0048, +0.0003], 8 of 13).
   - **Why the shared fit helps (PLAN.md part V, filed before its run; development classes 1999-2010 only, no new score on 2011-2023):** it's the sharing, not only a tighter fit. For the next-season step, today's separate fits held tighter gain -0.0011 at best, the shared fit -0.0114.
+  - **What the 2024 class can say (part Z):** one class comes out better 92% of the time on real results and 68% on shuffled ones, so it can stop the form, not confirm it.
 - **TE Year 2–3 lab** (scripts/backtests/y2_te_r13_r15/PLAN.md, filed Dec 21; January, shadow): pdl prior (1); C 0.1
   and 1.0 (2); start game 2, 6, 8 (3). k = 6, Bonferroni 6. It replaces the script's 40-cell grid.
 - The Hold rookie-odds look above now has its plan: scripts/backtests/hold_read/ROOKIE_PLAN.md (filed Dec 21).

@@ -219,3 +219,7 @@ the eight ends miss 20% by less on average than live's, and the range error isn'
 much, real against shuffled.
 **Read it so:** if a single shuffled class comes out better nearly as often as a real one, the 2024 class can only stop the form (a clear loss), not confirm it, and January's plan should say that.
 
+### Results of part Z (written after the run; out/stage2_power.txt)
+- **One class can stop this form, not confirm it.** A single class comes out better 92% of the time on real results (12 of 13) and 68% on shuffled ones (71 of 104). A gain of 0.005 or more: 62% against 29%; 0.01 or more: 31% against 12%.
+- So a win on the 2024 class alone would move the odds by about a third. January's plan for it should say what a loss does (the form is dropped) and what a win doesn't do (prove it), and lean on the held-out classes, the older classes and Fable's read for the rest.
+
