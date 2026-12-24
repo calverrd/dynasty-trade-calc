@@ -4,7 +4,7 @@
 #include <stdio.h>
 #include <math.h>
 #define MP 100
-static unsigned long long S = 88172645463325252ULL;
+static unsigned long long S = 0x139408dcbbf7a44ULL;
 static double U(void) { S ^= S << 13; S ^= S >> 7; S ^= S << 17; return ((S >> 11) + 0.5) / 9007199254740992.0; }
 int main(void) {
   int P, T, R, N; double a, s, v[2][MP], y[MP], mu[MP], sum[2] = {0, 0};

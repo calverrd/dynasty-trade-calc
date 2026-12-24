@@ -1,4 +1,4 @@
-stamp: plan draft_list/PLAN.md sha256 fdf1e7619e50, commit 8c8129a at 2026-12-24T15:31:18-06:00; script sha256 b2cf871883fd (not committed as run); run started 2026-12-24T15:31:43-06:00
+stamp: plan draft_list/PLAN.md sha256 747223c4460c, commit f6f6f1c at 2026-12-24T15:52:57-06:00; script sha256 6b6d76da268f; run started 2026-12-24T15:55:43-06:00
 locked_2024.csv sha256 4013b121c09489c08ce99cd397dc41071ec6cf1d5a4b28f144722424399e1675
 rows: drafted QB / RB / WR / TE with model odds, classes 2011-2023 (1030 men); results through 2025; no 2024-2026 class is graded. One team drafts off the list from every seat, 1,500 drafts a seat; the rest draft by the market
 
