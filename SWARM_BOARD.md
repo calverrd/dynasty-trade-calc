@@ -1027,11 +1027,11 @@ Please audit and upgrade the Trade Log crawler (`scripts/trades/crawl_trades.py`
 - Needs: the scoring code, one plan at a time; and J38's logging task before the NFL draft.
 - Renumbered J32-J38 to J33-J39: main's J32 is a player-card item filed the same day.
 
-### Log — Three fixes from the Dec 23 audits (Dec 23, branch `fix/dec23-top3` off main 77c9fcf; not pushed)
+### Log — Three fixes from the Dec 23 audits (Dec 23, branch `fix/dec23-top3` off main 77c9fcf)
 - Owner, on building the fixes Gemini had confirmed as bugs, on a copy, packed for its confirmation pass: "yes". A fourth, Schedule Edge's Week 18, was dropped here: it went live the same afternoon from `after-audit`.
 - index.html: `lineupFit`, `pickupPts`, `fitRedraw` (new), `rosLoad`, `projRerender`; the offer check's banner; How it works. scripts/build_stats.py: `offense_pos` (new). data/stats/2026.json: one player's entry (Travis Hunter), the
   other 618 the same. NOTES (J42, the audit table), NUMBERS (N201, R72). .github/workflows/proj-leakage.yml runs the new test.
 - No model, weight or projection formula changed. All 60 teams of the owner's four leagues: "Starts for you" 228 tags to 108, those that don't raise the team's best projected lineup 120 to 0; fill-ins 19 to 135.
 - Tests: all 41 site checks and 26 other test files pass on 1c03b01 (check_moments 5,024 of 5,024). check_scout_audit 50 (was 36), tests/proj/test_two_way.py 5 (new). Not run here: the six that need raw downloads, a props log or the
   owner's name list.
-- Waiting for Gemini's confirmation pass.
+- Gemini, Dec 23, on eb1289d: all three confirmed, no blockers. Main merged in after its pass changed no file a page reads (January plans only). Pushed Dec 23 (the owner typed it).
